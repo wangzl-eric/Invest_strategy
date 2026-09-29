@@ -26,6 +26,7 @@ Usage:
     pnl = get_daily_pnl(currency="USD")
 """
 import logging
+import os
 import uuid
 from datetime import date, datetime
 from typing import Any, Dict, Optional, Union
@@ -485,7 +486,9 @@ def import_trades_from_flex(
 
                 # Create trade record
                 trade = Trade(
-                    account_id=str(row.get("account_id", "UXXXXXXX")),
+                    account_id=str(
+                        row.get("account_id", os.getenv("IBKR_ACCOUNT_ID", ""))
+                    ),
                     exec_id=exec_id,
                     exec_time=trade_date,
                     symbol=str(row.get("symbol", "")),
