@@ -139,6 +139,31 @@ and writes the result back to `data/market_data/prices/` automatically.
 | `polygon` | US equities adjusted | `POLYGON_API_KEY` (env) |
 | `ibkr` | live/paper quotes | TWS running locally |
 
+### Futures & options chains (Databento, not via `get_data`)
+
+Daily CME term structures and option surfaces are read straight from the lake —
+they are ingested and verified with the `data-verify` skill, never fetched ad hoc.
+
+| Dataset | Path (`data_lake/clean/databento/…/1d/`) | Grain |
+|---|---|---|
+| CME futures chain | `futures_chain/cme/root=<ROOT>/part-000.parquet` | (session_date, root, rank) |
+| ES options chain | `options_chain/cme_es/year=YYYY/month=MM/part-000.parquet` | (session_date, instrument_id) |
+
+```python
+import pandas as pd
+cl = pd.read_parquet("data_lake/clean/databento/futures_chain/cme/1d/root=CL")
+curve = cl.pivot(index="session_date", columns="rank", values="settle")
+```
+
+Rules for these datasets:
+- Price = `settle` (CME settlement). A row with NaN `settle` is a real gap, not a
+  rank shift; `settle_final == False` means preliminary; `settle_conflict == True`
+  must not be used until reviewed.
+- Point in time: every value has `*_available_at` (UTC receipt time). OI / volume
+  for session t arrive the next day — lag by `available_at`, not by `session_date`.
+- Only use a version whose `_ingest_manifest.json` has `status: success` and whose
+  verification report the user signed off (docs/guides/data_verification_sop.md).
+
 ---
 
 ## Maintaining This Skill
