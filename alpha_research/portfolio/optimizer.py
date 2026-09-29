@@ -38,6 +38,16 @@ def mean_variance_optimize(
     cfg = cfg or OptimizationConfig()
 
     assets = expected_returns.index
+    n = len(assets)
+
+    # Box bounds + fully-invested constraint are jointly feasible only if
+    # n * min_weight <= 1 <= n * max_weight (e.g. the 0.10 default cap needs >= 10 assets).
+    if not n * float(cfg.min_weight) <= 1.0 <= n * float(cfg.max_weight):
+        raise RuntimeError(
+            f"Optimization infeasible: sum(w) == 1 cannot hold with {n} assets and "
+            f"weight bounds [{cfg.min_weight}, {cfg.max_weight}]"
+        )
+
     mu = expected_returns.astype(float).values
     Sigma = cov.reindex(index=assets, columns=assets).astype(float).values
 
@@ -73,7 +83,9 @@ def mean_variance_optimize(
         constraints.append(cp.norm1(w) <= float(cfg.target_gross))
 
     prob = cp.Problem(obj, constraints)
-    prob.solve(solver=cp.OSQP, verbose=False)
+    # Interior-point (Clarabel, bundled with cvxpy >= 1.4) rather than OSQP: OSQP's default
+    # tolerances overshoot the weight caps / gross limit by up to ~4e-4.
+    prob.solve(solver=cp.CLARABEL, verbose=False)
 
     if w.value is None:
         raise RuntimeError(f"Optimization failed (status={prob.status})")

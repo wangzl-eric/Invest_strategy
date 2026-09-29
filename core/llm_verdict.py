@@ -254,6 +254,34 @@ async def generate_hybrid_verdict(
 # ============================================================================
 
 
+def _load_backtest_researcher():
+    """Import BacktestResearcher from the optional quant-backtest-research skill.
+
+    The skill lives outside the repo (``.cursor/skills/quant-backtest-research``,
+    untracked), so it is an optional dependency, mirroring the 503 handling in
+    ``dashboard/backend/api/research_routes.py``.
+    """
+    import sys
+    from pathlib import Path
+
+    skill_path = (
+        Path(__file__).parent.parent / ".cursor" / "skills" / "quant-backtest-research"
+    )
+    if skill_path.exists() and str(skill_path) not in sys.path:
+        sys.path.insert(0, str(skill_path))
+    try:
+        from researcher import BacktestResearcher
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            "run_verdict needs BacktestResearcher from the optional "
+            f"quant-backtest-research skill, expected at {skill_path}. "
+            "Install the skill there, or call generate_hybrid_verdict() with an "
+            "existing BacktestReport.",
+            name=exc.name,
+        ) from exc
+    return BacktestResearcher
+
+
 async def run_verdict(
     returns: Union[List[float], np.ndarray, pd.Series],
     benchmarks: Optional[Dict[str, Union[List[float], np.ndarray, pd.Series]]] = None,
@@ -302,16 +330,7 @@ async def run_verdict(
         ... )
         >>> print(result['verdict'])
     """
-    # Import from skill
-    import sys
-    from pathlib import Path
-
-    skill_path = (
-        Path(__file__).parent.parent / ".cursor" / "skills" / "quant-backtest-research"
-    )
-    if str(skill_path) not in sys.path:
-        sys.path.insert(0, str(skill_path))
-    from researcher import BacktestResearcher
+    BacktestResearcher = _load_backtest_researcher()
 
     # Convert returns to pandas Series
     if isinstance(returns, (list, np.ndarray)):

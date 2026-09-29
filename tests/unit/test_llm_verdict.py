@@ -1,7 +1,6 @@
 """Tests for LLM verdict functionality."""
 
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pandas as pd
@@ -11,6 +10,7 @@ from core.llm_verdict import (
     _apply_override_policy,
     _build_summary,
     _get_verdict_severity,
+    _load_backtest_researcher,
     generate_hybrid_verdict,
     run_verdict,
     verdict,
@@ -329,8 +329,24 @@ class TestGenerateHybridVerdict:
 class TestRunVerdict:
     """Test the main run_verdict function."""
 
+    @pytest.fixture(autouse=True)
+    def fake_researcher(self):
+        """Stub BacktestResearcher, which comes from an optional out-of-repo skill."""
+        researcher_cls = MagicMock(name="BacktestResearcher")
+        with patch(
+            "core.llm_verdict._load_backtest_researcher", return_value=researcher_cls
+        ):
+            yield researcher_cls
+
+    def test_missing_researcher_skill_raises_clear_error(self):
+        """Without the optional skill, the error names the dependency to install."""
+        # _load_backtest_researcher is the real loader (imported before patching).
+        with patch.dict("sys.modules", {"researcher": None}):
+            with pytest.raises(ModuleNotFoundError, match="quant-backtest-research"):
+                _load_backtest_researcher()
+
     @pytest.mark.asyncio
-    async def test_run_verdict_with_numpy_arrays(self):
+    async def test_run_verdict_with_numpy_arrays(self, fake_researcher):
         """Test with numpy array inputs."""
         returns = np.random.randn(100) * 0.01
         benchmarks = {"SPY": np.random.randn(100) * 0.01}
@@ -386,6 +402,16 @@ class TestRunVerdict:
 
             assert result["verdict"] == "PROCEED"
             assert "summary" in result
+
+            researcher_kwargs = fake_researcher.call_args.kwargs
+            assert isinstance(researcher_kwargs["returns"], pd.Series)
+            assert isinstance(researcher_kwargs["benchmark_returns"]["SPY"], pd.Series)
+            assert researcher_kwargs["hypothesis"] == "Test hypothesis"
+            mock_hybrid.assert_awaited_once_with(
+                report=fake_researcher.return_value.run_full_analysis.return_value,
+                use_llm=False,
+                allow_loosening=False,
+            )
 
     @pytest.mark.asyncio
     async def test_run_verdict_with_pandas_series(self):

@@ -1,9 +1,8 @@
 """Unit tests for data processor."""
-from datetime import datetime, timedelta
+from contextlib import contextmanager
 
 import numpy as np
 import pandas as pd
-import pytest
 
 from core.data_processor import DataProcessor
 
@@ -100,8 +99,15 @@ class TestDataProcessor:
         assert max_dd <= 0.0
         assert not np.isnan(max_dd)
 
-    def test_daily_returns_empty(self):
+    def test_daily_returns_empty(self, test_db, monkeypatch):
         """Test daily returns with no data."""
+
+        # Query the in-memory test DB, not whatever ibkr_analytics.db sits in the cwd.
+        @contextmanager
+        def _test_db_context():
+            yield test_db
+
+        monkeypatch.setattr("core.data_processor.get_db_context", _test_db_context)
         processor = DataProcessor()
         returns_df = processor.calculate_daily_returns("NONEXISTENT_ACCOUNT")
 
