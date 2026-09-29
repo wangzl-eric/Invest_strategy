@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
+# 2026-09-30: data-layer history moved to docs/data/DATA_TRACKER.md
 
 > Master tracker for all strategy proposals. Updated after each review cycle.
 
@@ -683,3 +684,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: COMPLETE
 
 *Last updated: 2026-06-24*
+
+### 2026-09-30 — Data-layer work moved to its own tracker
+- Data ingestion / verification / sign-off history now lives in `docs/data/DATA_TRACKER.md` (generated from `docs/data/ledger.jsonl`; ingests and verifications record themselves, the rest via `python -m alpha_research.quant_data.tracker`).
+- The Databento CME entries of 2026-09-28 → 2026-09-30 were moved verbatim to `docs/data/history/2026-09_databento_cme_setup.md`.
+- Status: COMPLETE
