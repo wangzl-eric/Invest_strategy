@@ -76,4 +76,4 @@ De Prado is dismantling a specific, widespread false comfort: "my CV (even walk-
 - [ ] Read **Ch. 12 "Backtesting through Cross-Validation"** (CPCV) next — it extends this to the backtest itself and is the direct parent of our `cpcv_split`.
 - [ ] Read **Ch. 11 "The Dangers of Backtesting"** for the *second* failure mode (multiple testing / selection bias) this chapter defers — pairs with our `stats/multiple_testing.py` and `minimum_backtest.py`.
 - [ ] Trace whether `alpha_research/review` passes real `label_end_times` into `purged_kfold_split`; if not, open a documentation/issue note (do not assume a bug).
-- [ ] Optional (ask first): replicate the $k \to T$ leakage detector on `purged_kfold_split` with synthetic overlapping labels via `/get-market-data` + a notebook in this study folder.
+- [ ] Optional (ask first): replicate the $k \to T$ leakage detector on `purged_kfold_split` with synthetic overlapping labels via `/data_fetcher` + a notebook in this study folder.

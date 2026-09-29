@@ -32,7 +32,7 @@ Start with a clear, specific question:
 
 ### 2. Load Data
 
-Use the unified data layer (`/get-market-data` skill) for access:
+Use the unified data layer (`/data_fetcher` skill) for access:
 
 ```python
 from alpha_research.quant_data.api import get_prices, get_fred
