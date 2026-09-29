@@ -13,7 +13,7 @@ from alpha_research.portfolio.optimizer import (
 def has_cvxpy():
     """Check if cvxpy is installed."""
     try:
-        import cvxpy
+        import cvxpy  # noqa: F401 (availability probe)
 
         return True
     except ImportError:
@@ -21,6 +21,21 @@ def has_cvxpy():
 
 
 skip_if_no_cvxpy = pytest.mark.skipif(not has_cvxpy(), reason="cvxpy not installed")
+
+
+def _universe(n=12):
+    """Toy n-asset problem (0.0004 variance, 0.0001 covariance).
+
+    The default 0.10 weight cap can only be fully invested with n >= 10 assets.
+    """
+    assets = [f"A{i:02d}" for i in range(n)]
+    expected_returns = pd.Series(np.linspace(0.0008, 0.0015, n), index=assets)
+    cov = pd.DataFrame(0.0001 + 0.0003 * np.eye(n), index=assets, columns=assets)
+    return assets, expected_returns, cov
+
+
+# The returns fixtures have only 3-4 assets, too few for the default 0.10 cap.
+SMALL_UNIVERSE_CFG = OptimizationConfig(max_weight=0.60, min_weight=-0.10)
 
 
 class TestOptimizationConfig:
@@ -59,24 +74,12 @@ class TestMeanVarianceOptimize:
     @pytest.mark.skipif(not has_cvxpy(), reason="cvxpy not installed")
     def test_basic_optimization(self):
         """Test basic mean-variance optimization."""
-        assets = ["AAPL", "MSFT", "GOOGL"]
-        expected_returns = pd.Series([0.001, 0.0015, 0.0008], index=assets)
-
-        # Simple covariance matrix
-        cov = pd.DataFrame(
-            [
-                [0.0004, 0.0001, 0.0001],
-                [0.0001, 0.0004, 0.0001],
-                [0.0001, 0.0001, 0.0004],
-            ],
-            index=assets,
-            columns=assets,
-        )
+        assets, expected_returns, cov = _universe()
 
         weights = mean_variance_optimize(expected_returns=expected_returns, cov=cov)
 
         assert isinstance(weights, pd.Series)
-        assert len(weights) == 3
+        assert len(weights) == len(assets)
         assert all(asset in weights.index for asset in assets)
         # Weights should sum to 1 (or very close due to numerical precision)
         assert abs(weights.sum() - 1.0) < 1e-6
@@ -87,18 +90,8 @@ class TestMeanVarianceOptimize:
     @pytest.mark.skipif(not has_cvxpy(), reason="cvxpy not installed")
     def test_optimization_with_prev_weights(self):
         """Test optimization with previous weights (turnover penalty)."""
-        assets = ["AAPL", "MSFT", "GOOGL"]
-        expected_returns = pd.Series([0.001, 0.0015, 0.0008], index=assets)
-        cov = pd.DataFrame(
-            [
-                [0.0004, 0.0001, 0.0001],
-                [0.0001, 0.0004, 0.0001],
-                [0.0001, 0.0001, 0.0004],
-            ],
-            index=assets,
-            columns=assets,
-        )
-        prev_weights = pd.Series([0.33, 0.33, 0.34], index=assets)
+        assets, expected_returns, cov = _universe()
+        prev_weights = pd.Series(1.0 / len(assets), index=assets)
 
         cfg = OptimizationConfig(turnover_aversion=0.5)
         weights = mean_variance_optimize(
@@ -114,17 +107,7 @@ class TestMeanVarianceOptimize:
     @pytest.mark.skipif(not has_cvxpy(), reason="cvxpy not installed")
     def test_optimization_with_target_gross(self):
         """Test optimization with target gross exposure constraint."""
-        assets = ["AAPL", "MSFT", "GOOGL"]
-        expected_returns = pd.Series([0.001, 0.0015, 0.0008], index=assets)
-        cov = pd.DataFrame(
-            [
-                [0.0004, 0.0001, 0.0001],
-                [0.0001, 0.0004, 0.0001],
-                [0.0001, 0.0001, 0.0004],
-            ],
-            index=assets,
-            columns=assets,
-        )
+        assets, expected_returns, cov = _universe()
 
         cfg = OptimizationConfig(target_gross=1.5)
         weights = mean_variance_optimize(
@@ -134,6 +117,13 @@ class TestMeanVarianceOptimize:
         assert isinstance(weights, pd.Series)
         gross_exposure = weights.abs().sum()
         assert gross_exposure <= 1.5 + 1e-6  # Allow small numerical error
+
+    def test_infeasible_bounds_raise(self):
+        """Weight caps that cannot sum to 1 raise a descriptive RuntimeError."""
+        assets, expected_returns, cov = _universe(n=3)
+
+        with pytest.raises(RuntimeError, match="infeasible"):
+            mean_variance_optimize(expected_returns=expected_returns, cov=cov)
 
     def test_optimization_requires_cvxpy(self, monkeypatch):
         """Test that optimization requires cvxpy."""
@@ -151,7 +141,10 @@ class TestWeightsFromAlpha:
         alpha = pd.Series([0.001, 0.0015, 0.0008], index=sample_returns_df.columns)
 
         weights = weights_from_alpha(
-            alpha=alpha, returns=sample_returns_df, cov_method="ledoit_wolf"
+            alpha=alpha,
+            returns=sample_returns_df,
+            cov_method="ledoit_wolf",
+            cfg=SMALL_UNIVERSE_CFG,
         )
 
         assert isinstance(weights, pd.Series)
@@ -164,7 +157,10 @@ class TestWeightsFromAlpha:
         alpha = pd.Series([0.001, 0.0015, 0.0008], index=sample_returns_df.columns)
 
         weights = weights_from_alpha(
-            alpha=alpha, returns=sample_returns_df, cov_method="sample"
+            alpha=alpha,
+            returns=sample_returns_df,
+            cov_method="sample",
+            cfg=SMALL_UNIVERSE_CFG,
         )
 
         assert isinstance(weights, pd.Series)

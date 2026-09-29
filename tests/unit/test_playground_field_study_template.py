@@ -32,15 +32,15 @@ def test_field_study_template_executes_with_stubbed_helpers(monkeypatch):
             0.2, index=returns.index
         ),
     )
-    monkeypatch.setattr(
-        _api,
-        "get_prices",
-        lambda ticker, **_: (
-            _fake_price_frame("SPY", 100.0)
-            if ticker == "SPY"
-            else _fake_price_frame("TLT", 80.0)
-        ),
-    )
+    price_calls = []
+
+    def _fake_get_prices(ticker, **kwargs):
+        price_calls.append((ticker, kwargs))
+        if ticker == "SPY":
+            return _fake_price_frame("SPY", 100.0)
+        return _fake_price_frame("TLT", 80.0)
+
+    monkeypatch.setattr(_api, "get_prices", _fake_get_prices)
 
     fake_viz_helpers = ModuleType("knowledge.shared.viz_helpers")
 
@@ -65,6 +65,7 @@ def test_field_study_template_executes_with_stubbed_helpers(monkeypatch):
 
     spec.loader.exec_module(module)
 
-    assert module.PRICE_DATASET == "equities"
+    assert [ticker for ticker, _ in price_calls] == ["SPY", "TLT"]
+    assert all(kw["start"] == module.START_DATE for _, kw in price_calls)
     assert not module.data.empty
     assert list(module.data.columns) == ["SPY", "TLT"]
