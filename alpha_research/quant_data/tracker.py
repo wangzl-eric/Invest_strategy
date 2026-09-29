@@ -1,0 +1,279 @@
+"""Data tracker — append-only ledger of data-layer events + a rendered Markdown view.
+
+``docs/data/ledger.jsonl`` is the source of truth: one JSON event per line, never
+edited. ``docs/data/DATA_TRACKER.md`` is generated from it (current status per
+dataset, open known issues, dated log) and must not be edited by hand; the
+pre-commit hook runs ``check`` to keep the two in sync.
+
+Events are written automatically by the ingest pipelines (``kind="ingest"``) and
+the verification scripts (``kind="verify"``); people and agents add the rest with
+the CLI:
+
+    python -m alpha_research.quant_data.tracker note     <dataset> "text"
+    python -m alpha_research.quant_data.tracker signoff  <dataset> --status WARN --by user --report <path>
+    python -m alpha_research.quant_data.tracker issue    <dataset> FUT-KI-5 "what" --workaround "..."
+    python -m alpha_research.quant_data.tracker resolve  <dataset> FUT-KI-5 "how it was fixed"
+    python -m alpha_research.quant_data.tracker vendor   <dataset> VA-007 "what" --status "ticket draft"
+    python -m alpha_research.quant_data.tracker render | check
+
+Standard library only, so the pre-commit hook runs without the project env.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Optional
+
+log = logging.getLogger(__name__)
+
+KINDS = ("ingest", "verify", "signoff", "issue", "resolve", "vendor", "note")
+_REPO = Path(__file__).resolve().parents[2]
+
+
+def _paths() -> tuple[Path, Path]:
+    base = Path(os.getenv("DATA_TRACKER_DIR", str(_REPO / "docs" / "data")))
+    return base / "ledger.jsonl", base / "DATA_TRACKER.md"
+
+
+def read_events() -> list[dict[str, Any]]:
+    ledger, _ = _paths()
+    if not ledger.exists():
+        return []
+    return [
+        json.loads(line) for line in ledger.read_text().splitlines() if line.strip()
+    ]
+
+
+def record(
+    kind: str,
+    dataset: str,
+    summary: str,
+    *,
+    status: str = "",
+    ref: str = "",
+    item_id: str = "",
+    details: Optional[dict[str, Any]] = None,
+    when: Optional[str] = None,
+) -> dict[str, Any]:
+    """Append one event and re-render the tracker. Returns the event."""
+    if kind not in KINDS:
+        raise ValueError(f"kind must be one of {KINDS}, got {kind!r}")
+    ts = when or datetime.now(timezone.utc).isoformat(timespec="seconds")
+    event = {
+        "ts": ts,
+        "date": ts[:10],
+        "kind": kind,
+        "dataset": dataset,
+        "summary": summary,
+    }
+    for k, v in (("status", status), ("ref", ref), ("id", item_id)):
+        if v:
+            event[k] = v
+    if details:
+        event["details"] = details
+    ledger, md = _paths()
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    with ledger.open("a") as f:
+        f.write(
+            json.dumps(event, ensure_ascii=False, sort_keys=True, default=str) + "\n"
+        )
+    md.write_text(render(read_events()))
+    return event
+
+
+def record_safely(*args: Any, **kwargs: Any) -> None:
+    """``record`` for pipelines: a tracker failure must never fail an ingest."""
+    try:
+        record(*args, **kwargs)
+    except Exception as e:  # noqa: BLE001
+        log.warning("data tracker: could not record event (%s)", e)
+
+
+def record_ingest(dataset: str, manifest: Any, manifest_path: Any = "") -> None:
+    """Record a finished ingest from an ``IngestManifest`` (success or failure)."""
+    out = getattr(manifest, "outputs", {}) or {}
+    anomalies = getattr(manifest, "anomalies", {}) or {}
+    summary = (
+        f"rows {out['rows']:,}"
+        if "rows" in out
+        else f"{len(getattr(manifest, 'files', []))} files"
+    )
+    if out.get("sessions"):
+        summary += f", sessions {out['sessions'][0]} → {out['sessions'][-1]}"
+    if manifest.status != "success":
+        summary = f"FAILED: {manifest.error[:200]}"
+    record_safely(
+        "ingest",
+        dataset,
+        summary,
+        status=manifest.status,
+        ref=str(manifest_path),
+        details={"jobs": getattr(manifest, "jobs", {}), "anomalies": anomalies},
+    )
+
+
+# ---------------------------------------------------------------- rendering
+
+
+def _state(
+    events: list[dict[str, Any]]
+) -> tuple[dict[str, dict], dict[tuple[str, str], dict]]:
+    datasets: dict[str, dict] = {}
+    issues: dict[tuple[str, str], dict] = {}
+    for e in events:
+        d = datasets.setdefault(e["dataset"], {})
+        if e["kind"] in ("ingest", "verify", "signoff"):
+            d[e["kind"]] = e
+        elif e["kind"] in ("issue", "vendor"):
+            issues[(e["dataset"], e["id"])] = {**e, "open": True}
+        elif e["kind"] == "resolve" and (e["dataset"], e["id"]) in issues:
+            issues[(e["dataset"], e["id"])].update(open=False, resolved=e)
+    return datasets, issues
+
+
+def _cell(e: Optional[dict[str, Any]], with_summary: bool = False) -> str:
+    if not e:
+        return "—"
+    s = f"{e.get('status', '')} {e['date']}".strip()
+    return f"{s} · {e['summary']}" if with_summary else s
+
+
+def render(events: list[dict[str, Any]]) -> str:
+    datasets, issues = _state(events)
+    lines = [
+        "# Data Tracker",
+        "",
+        "<!-- GENERATED from docs/data/ledger.jsonl by alpha_research/quant_data/tracker.py."
+        " Do not edit; add events with the CLI. -->",
+        "",
+        "Every data-layer event: ingests and verifications (recorded automatically),"
+        " sign-offs, known issues, vendor anomalies and notes. Procedure:"
+        " `docs/guides/data_verification_sop.md`; exceptions: `config/data_exceptions.yaml`.",
+        "",
+        "## Status by dataset",
+        "",
+        "| Dataset | Last ingest | Last verification | Sign-off | Open issues |",
+        "|---|---|---|---|---|",
+    ]
+    for name in sorted(datasets):
+        d = datasets[name]
+        open_ids = [
+            i for (ds, i), v in sorted(issues.items()) if ds == name and v["open"]
+        ]
+        lines.append(
+            f"| `{name}` | {_cell(d.get('ingest'), True)} | {_cell(d.get('verify'))} "
+            f"| {_cell(d.get('signoff'))} | {', '.join(open_ids) or '—'} |"
+        )
+    open_items = [v for v in issues.values() if v["open"]]
+    lines += ["", f"## Open known issues ({len(open_items)})", ""]
+    if not open_items:
+        lines.append("None.")
+    for v in sorted(open_items, key=lambda x: (x["dataset"], x["id"])):
+        extra = v.get("details", {})
+        lines.append(
+            f"- **{v['id']}** (`{v['dataset']}`, {v['kind']}, since {v['date']}) — {v['summary']}"
+        )
+        for key in ("workaround", "fix", "status_note"):
+            if extra.get(key):
+                lines.append(f"  - {key.replace('_', ' ')}: {extra[key]}")
+    lines += ["", "## Log", ""]
+    by_date: dict[str, list[dict[str, Any]]] = {}
+    for e in events:
+        by_date.setdefault(e["date"], []).append(e)
+    for day in sorted(by_date, reverse=True):
+        lines += [f"### {day}", ""]
+        for e in by_date[day]:
+            tag = e["kind"] + (f" {e['status']}" if e.get("status") else "")
+            ident = f" **{e['id']}**" if e.get("id") else ""
+            ref = f" ([ref]({_link(e['ref'])}))" if e.get("ref") else ""
+            lines.append(f"- `{tag}` `{e['dataset']}`{ident} — {e['summary']}{ref}")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _link(ref: str) -> str:
+    p = Path(ref) if Path(ref).is_absolute() else _REPO / ref
+    try:
+        return os.path.relpath(p.resolve(), _paths()[1].parent.resolve())
+    except ValueError:
+        return ref
+
+
+# ---------------------------------------------------------------- CLI
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    p = argparse.ArgumentParser(
+        prog="python -m alpha_research.quant_data.tracker",
+        description=__doc__.split("\n")[0],
+    )
+    sub = p.add_subparsers(dest="cmd", required=True)
+    n = sub.add_parser("note", help="free-text note on a dataset")
+    n.add_argument("dataset")
+    n.add_argument("text")
+    n.add_argument("--ref", default="", help="path or URL with the details")
+    s = sub.add_parser("signoff", help="record a sign-off of the latest verification")
+    s.add_argument("dataset")
+    s.add_argument("--status", required=True, choices=["PASS", "WARN"])
+    s.add_argument("--by", required=True)
+    s.add_argument("--report", default="")
+    s.add_argument("--text", default="signed off")
+    for name, kind in (("issue", "issue"), ("vendor", "vendor")):
+        i = sub.add_parser(name, help=f"open a {kind} item")
+        i.add_argument("dataset")
+        i.add_argument("id")
+        i.add_argument("text")
+        i.add_argument("--workaround", default="")
+        i.add_argument("--fix", default="")
+        i.add_argument("--status", dest="status_note", default="")
+        i.add_argument("--ref", default="")
+    r = sub.add_parser("resolve", help="close a known issue or vendor item")
+    r.add_argument("dataset")
+    r.add_argument("id")
+    r.add_argument("text")
+    sub.add_parser("render", help="re-render DATA_TRACKER.md from the ledger")
+    sub.add_parser(
+        "check", help="fail if DATA_TRACKER.md is out of sync with the ledger"
+    )
+    a = p.parse_args(argv)
+
+    _, md = _paths()
+    if a.cmd == "render":
+        md.write_text(render(read_events()))
+    elif a.cmd == "check":
+        if not md.exists() or md.read_text() != render(read_events()):
+            print(
+                f"{md} is out of sync with the ledger — run: python -m alpha_research.quant_data.tracker render"
+            )
+            return 1
+    elif a.cmd == "note":
+        record("note", a.dataset, a.text, ref=a.ref)
+    elif a.cmd == "signoff":
+        record(
+            "signoff",
+            a.dataset,
+            a.text,
+            status=a.status,
+            ref=a.report,
+            details={"by": a.by},
+        )
+    elif a.cmd in ("issue", "vendor"):
+        extra = {
+            k: getattr(a, k)
+            for k in ("workaround", "fix", "status_note")
+            if getattr(a, k)
+        }
+        record(a.cmd, a.dataset, a.text, item_id=a.id, ref=a.ref, details=extra or None)
+    elif a.cmd == "resolve":
+        record("resolve", a.dataset, a.text, item_id=a.id)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

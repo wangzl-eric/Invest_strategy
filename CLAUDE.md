@@ -186,6 +186,20 @@ The mandatory path from idea to pool (philosophy & methodology:
 
 For Parquet data lake: define tickers in `core/market_data_store.py`, map to file path, use Data Manager UI or `POST /api/data/pull`.
 
+## Data Work Tracking (MANDATORY)
+
+Data-layer work (ingestion, verification, sign-offs, known issues, vendor anomalies) is
+logged in `docs/data/DATA_TRACKER.md`, **not** in the strategy tracker. That file is
+generated from the append-only `docs/data/ledger.jsonl` — never edit either by hand.
+
+- Ingest pipelines and verification scripts record their own events (`tracker.record_ingest` /
+  `record_safely`); new pipelines and verifiers must do the same.
+- Everything else goes through the CLI: `python -m alpha_research.quant_data.tracker
+  {note,signoff,issue,vendor,resolve} <dataset> ...` (dataset = lake slug, e.g.
+  `databento/futures_chain/cme/1d`). Long narratives go in `docs/data/history/` and are
+  linked with `--ref`.
+- Pre-commit (`check-data-tracker`) fails if the rendered file is out of sync with the ledger.
+
 ## Research Work Tracking (MANDATORY)
 
 Any work — code, fixes, analysis, or discussion — that directly addresses topics covered in `research/` **must** be logged with a timestamp, regardless of which files are actually modified. This includes:
