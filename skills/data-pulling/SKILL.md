@@ -73,6 +73,9 @@ Read [source-map.md](references/source-map.md) when you need the exact asset-cla
 - For FX, distinguish spot history from carry or rollover inputs.
 - If IBKR is unavailable, say so explicitly instead of silently downgrading quality.
 - If coverage is incomplete, list the missing symbols or series IDs.
+- New or backfilled datasets (e.g. Databento futures / options chains) follow
+  `docs/guides/data_verification_sop.md` and the `data-verify` skill: use only
+  versions with a successful ingest manifest and a signed-off verification report.
 
 ## Output Contract
 

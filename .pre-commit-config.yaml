@@ -60,3 +60,10 @@ repos:
         language: system
         pass_filenames: false
         files: ^knowledge/(brain|reports)/.*\.md$
+      # Data tracker (2026-09-30): DATA_TRACKER.md is generated from ledger.jsonl.
+      - id: check-data-tracker
+        name: data tracker in sync with its ledger
+        entry: env PYTHONPATH=. python3 -m alpha_research.quant_data.tracker check
+        language: system
+        pass_filenames: false
+        files: ^docs/data/(ledger\.jsonl|DATA_TRACKER\.md)$

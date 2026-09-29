@@ -1,0 +1,50 @@
+# Data exceptions and sign-offs (docs/guides/data_verification_sop.md).
+# One entry per dataset version. `exceptions` are accepted WARN items;
+# `known_issues` are accepted for now but still need a fix — research must work around them.
+
+- dataset: databento/futures_chain/cme/1d
+  version: ingest 2026-09-29 (jobs GLBX-20260929-GDBRY9WD7X / GLBX-20260929-NEFQXYQ5JG)
+  report: data/verification/databento/futures_chain/cme/2026-09-30/report.json
+  status: WARN
+  signed_off_by: user
+  signed_off_at: 2026-09-30
+  exceptions:
+    - check_id: L2_calendar
+      key: 2014-06-12, 2014-09-23, 2014-09-24, 2014-09-25, 2020-02-27, 2020-06-30
+      justification: vendor-degraded dates with no settlement records at Databento; sessions absent, treat as missing (never zero or forward-filled)
+      evidence: docs/data/vendor_anomalies.md VA-003
+    - check_id: L2_nan_settle
+      key: 25 rows — first listing day of GC/SI serial months (20), SR3 serial months 2022-07-22 (4), RTYM8 2017-07-06 (1)
+      justification: newly listed contract, no settle and no OI on its first day
+      evidence: report.json L2_nan_settle; contract first_seen == session_date
+    - check_id: L2_roll_before_expiry
+      key: SR3 2022-07-22 (SR3K2 becomes rank 0)
+      justification: CME listed SR3 serial months; SR3K2 expires before SR3M2, so expiry ranking is correct — but it is illiquid (OI 15)
+      evidence: report.json L2_roll_before_expiry
+    - check_id: L5_yahoo
+      key: GC equal 62% / within 0.5% 86%; ES equal 86% / within 0.5% 99.95%
+      justification: accepted at sign-off; GC cause (serial months as rank 0 vs Yahoo active month) not yet confirmed
+      evidence: report.json L5_yahoo
+    - check_id: L3_moves_gt_25pct
+      key: 13 moves (CL Apr-2020, NGG2 2022-01-27, NG Jan–Feb 2026, SI 2026-01-30)
+      justification: 8 front-month moves equal Yahoo prev and current close exactly; 5 non-front moves consistent with the front month on the same day (SI) or with the Apr-2020 WTI event (CL)
+      evidence: cross-check run 2026-09-30 (Yahoo CL=F / NG=F / SI=F)
+  known_issues:
+    - id: FUT-KI-1
+      what: phantom Sunday sessions GC 2011-08-07 (3 NaN rows) and CL 2014-02-23 (5 NaN rows + CLJ4 settle 102.21 vs Friday 102.20)
+      cause: legacy-feed Sunday re-sends carrying a Sunday ts_ref (VA-006)
+      workaround: drop sessions that are not exchange trading days
+      fix: drop non-exchange sessions in the pipeline; verifier must FAIL on sessions outside the exchange calendar
+    - id: FUT-KI-2
+      what: RTY sessions 2017-07-06 and 2017-07-07 precede the CME launch (2017-07-10); no OI; causes the RTY "early roll" flag
+      workaround: start RTY at 2017-07-10
+      fix: trim pre-launch sessions
+    - id: FUT-KI-3
+      what: 25 NaN settles on expiry day of the expiring equity-index contract (ES/NQ/RTY/SDA 2015-09 → 2019-03, NG 2010-11-24)
+      cause: unknown — final settlement (SOQ) record missing; raw not yet checked (vendor gap vs our filter)
+      workaround: roll before expiry (rank 1 on expiry day)
+      fix: inspect raw statistics for those dates
+    - id: FUT-KI-4
+      what: expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months, SR3 serials from 2022-07-22)
+      workaround: filter to active months or pick by OI when building continuous research series
+      fix: add an active-month / OI-based continuous series to the research API

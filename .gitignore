@@ -61,6 +61,10 @@ htmlcov/
 # Data lake (generated)
 data_lake/
 
+# IBKR account data (Flex statements, portfolio exports) — never commit, repo is public
+data/flex_reports/
+data/pa_reports/
+
 # Backtest run bundles (generated per-run artifacts; the spec is the manifest)
 data/backtest_runs/
 
@@ -85,3 +89,6 @@ knowledge/reports/**/*.pdf
 # Obsidian UI state — rewrites on every pane move; vault settings stay versioned.
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+
+# Vendor SDK/doc clones (reference only; re-clone with git)
+external/
