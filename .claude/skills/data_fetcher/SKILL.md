@@ -4,7 +4,10 @@ description: >
   Unified market data interface — NL ticker resolution, local-first Parquet
   lookup with API fallback, and code generation. Use whenever a researcher,
   agent, or user says "pull data for X", "get prices for Y", or "fetch macro
-  series Z". Owns the documentation and Python scripts for the data layer.
+  series Z", or whenever querying prices, macro series, FX, crypto, or any
+  market data in research or knowledge-study notebooks. Owns the documentation
+  and Python scripts for the data layer. (Replaces the retired
+  /get-market-data skill.)
 ---
 
 # data_fetcher Skill
@@ -14,7 +17,7 @@ description: >
 This skill is the single entry point for all market data work:
 1. **Resolve** natural-language queries → canonical ticker IDs
 2. **Generate** ready-to-run `get_data()` code cells
-3. **Detect gaps** — report local Parquet coverage vs API fetch requirement
+3. **Detect gaps** — report local vs API coverage from `data/market_data/catalog.json`
 4. **Maintain** the Python scripts and their inline documentation
 
 ---
@@ -65,11 +68,19 @@ Use `resolve_strict(query)` from `alpha_research/quant_data/ticker_map.py`.
 | "breakeven inflation", "TIPS spread" | `T10YIE` | fred | macro |
 | "fed balance sheet", "QE" | `WALCL` | fred | macro |
 
-For **unrecognised terms**, raise `ValueError` and show `resolve_strict()` suggestions.
+For **unrecognised terms**, `resolve_strict()` raises `ValueError` whose message
+carries up to 5 suggestions — surface them to the user rather than guessing.
+Lookup is an exact, case-insensitive match on the canonical ID or an alias.
 
 ---
 
-## Step 2 — Check Local Coverage
+## Step 2 — Check Local Coverage (gap detection)
+
+Report local vs API coverage from `data/market_data/catalog.json` (auto-updated
+on every pull — never edit it by hand). The catalog is keyed by **dataset**
+(`equities`, `fx`, `commodities`, `rates_yf`, `treasury_yields`,
+`macro_indicators`, `fed_liquidity`, `ibkr_*`), not by ticker; each entry holds
+`source`, `start_date`, `end_date`, `tickers`, `row_count`, `last_updated`.
 
 ```python
 import json
@@ -77,15 +88,30 @@ from pathlib import Path
 
 catalog_path = Path("data/market_data/catalog.json")
 catalog = json.loads(catalog_path.read_text()) if catalog_path.exists() else {}
-coverage = catalog.get("DGS10")  # → {"start": "2000-01-03", "end": "2026-03-24"} or None
+
+def local_coverage(canonical_id: str):
+    """(dataset, start_date, end_date) if the ticker is cached locally, else None."""
+    for dataset, entry in catalog.items():
+        if canonical_id in entry.get("tickers", []):
+            return dataset, entry["start_date"], entry["end_date"]
+    return None
+
+local_coverage("WALCL")  # → ("fed_liquidity", "2024-02-26", "2026-02-27")
 ```
+
+Caveats: the date range is per **dataset**, so an individual ticker may start
+later than `start_date`; and the catalog stores the source's own symbol, which
+can differ from the canonical ID (e.g. yfinance `^VIX` vs FRED `VIXCLS`, IBKR
+`EURUSD` vs `EURUSD=X`) — a miss on the canonical ID means "will fetch", not
+"doesn't exist". Do not rely on `api._catalog_coverage()`; it looks tickers up
+as top-level keys and never matches the dataset-keyed catalog.
 
 Report format:
 ```
 [TICKER RESOLUTION]
-Input: "10-year treasury yield, S&P 500"
-Resolved: DGS10 (FRED, macro), SPY (yfinance, etf)
-Local coverage: DGS10 ✓ (2000-01-03 – 2026-03-24)  |  SPY ✗ (not cached — will fetch)
+Input: "fed balance sheet, S&P 500"
+Resolved: WALCL (fred, macro), SPY (yfinance, etf)
+Local coverage: WALCL ✓ fed_liquidity (2024-02-26 – 2026-02-27)  |  SPY ✗ (not cached — will fetch from yfinance)
 ```
 
 ---

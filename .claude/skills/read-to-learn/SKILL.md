@@ -28,7 +28,7 @@ review. It complements the existing tools — it does not replace them:
 |------|-----|
 | **`/read-to-learn`** (this) | Read a source → methodology-first notes + scoring |
 | `/read-industrial-report` | Digest a practitioner/industry report → fixed 3-part study note |
-| `/get-market-data` | Pull data if you choose to replicate a claim |
+| `/data_fetcher` | Pull data if you choose to replicate a claim |
 | `market-study` skill | Exploratory data study (correlation/regime/event) |
 | `/explain-mechanism` | Explain an instrument, spread, or convention at desk level → answer in chat, no file |
 | `cerebro` agent | Discover *new* papers, manage the reading queue |
@@ -54,7 +54,7 @@ not a license to backtest here.
 
 Use when the user wants to **learn from a specific piece of material**: a PDF in
 `knowledge/sources/`, a URL, an arXiv/SSRN id, or a chapter of a book
-already being studied. Do **not** use for: pulling data (`/get-market-data`),
+already being studied. Do **not** use for: pulling data (`/data_fetcher`),
 formal strategy research (`skills/rigorous-backtest`), or instrument/convention
 mechanics Q&A with no source document (`/explain-mechanism`).
 
@@ -193,7 +193,7 @@ read with no parent study, the note plus its `INDEX.md` row is the whole deliver
   sentence that fails it.
 - End with **2–4 concrete "what to do next"** items framed as learning, not
   trading: a follow-up paper, a mechanism to unpack with `/explain-mechanism`, or — if the user
-  asked — a claim to replicate via `/get-market-data` + `market-study`.
+  asked — a claim to replicate via `/data_fetcher` + `market-study`.
 
 ---
 
@@ -235,7 +235,7 @@ report digests go to `knowledge/reports/` via `/read-industrial-report`.
 ## Optional: replicate a claim (only when asked)
 
 If the user wants to test whether a result holds on our data, stay lightweight:
-1. Pull data via the **`/get-market-data`** skill (`quant_data.api.get_data`,
+1. Pull data via the **`/data_fetcher`** skill (`alpha_research.quant_data.api.get_data`,
    local-Parquet-first). There is no legacy `data_helpers.py` shim — do not
    reference one; shared plotting helpers live in `knowledge.shared.viz_helpers`.
 2. Reproduce *one* central claim, save a notebook + figures into the study folder's

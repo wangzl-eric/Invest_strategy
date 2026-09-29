@@ -39,7 +39,7 @@ this one answers a question:
 | **`/explain-mechanism`** (this) | Explain an instrument / spread / convention → conversational answer, **no file written** |
 | `/read-to-learn` | Study a paper or book chapter → methodology-first note in `knowledge/papers/` or `knowledge/books/` |
 | `/read-industrial-report` | Digest a practitioner report → three-part digest in `knowledge/reports/` |
-| `/get-market-data` | Pull the data, if you decide to measure the thing just explained |
+| `/data_fetcher` | Pull the data, if you decide to measure the thing just explained |
 | `market-study` skill | Exploratory data study (correlation / regime / event) |
 | `cerebro` agent | Discover *new* papers, manage the reading queue |
 
@@ -64,7 +64,7 @@ rate), a convention (matched maturity, day count, delivery option), or a piece o
 plumbing (repo, margin, clearing, securities lending, settlement).
 
 Do **not** use for: digesting a specific document (`/read-to-learn`,
-`/read-industrial-report`), pulling data (`/get-market-data`), formal strategy work
+`/read-industrial-report`), pulling data (`/data_fetcher`), formal strategy work
 (`skills/rigorous-backtest`), or questions about this repo's own code and statistics
 machinery — answer those directly.
 
@@ -387,7 +387,7 @@ Run these before sending. Every mandatory workflow step has a row here.
    chose to make the arithmetic legible* — introduce it as such ("take a 5y 2% bond at
    95.00"). **You do not have live levels.** Never state a current market level, spread,
    or funding rate; where one is needed, say so and name the series to pull
-   (`/get-market-data`, `quant_data.api.get_data`). A hedged fabrication ("the basis is
+   (`/data_fetcher`, `alpha_research.quant_data.api.get_data`). A hedged fabrication ("the basis is
    around −30bp") is worse than an admitted gap — it is unfalsifiable inside the
    conversation.
 4. **Never state a convention flat.** Sign, day count, quoting basis, notional basis are

@@ -58,7 +58,7 @@ from alpha_research.quant_data.api import get_fred
 vix = get_fred("VIXCLS", start="2015-01-01").set_index("date")["value"]
 ```
 
-Natural-language tickers resolve too — see the `/get-market-data` skill.
+Natural-language tickers resolve too — see the `/data_fetcher` skill.
 
 ### 4. Analyze & visualize
 
@@ -151,7 +151,7 @@ ranks = momentum.rank(axis=1, pct=True)
 ## Getting Help
 
 - **`QUICK_REFERENCE.md`** — detailed data/plotting reference
-- **`/get-market-data`** — data pulls with NL ticker resolution
+- **`/data_fetcher`** — data pulls with NL ticker resolution
 - **`/read-to-learn`** — study a paper or book chapter properly
 - **Field primers** — `knowledge/fields/<field>/README.md`
 

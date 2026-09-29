@@ -63,7 +63,7 @@ review. It is the report-shaped sibling of `/read-to-learn`:
 | **`/read-industrial-report`** (this) | Digest a practitioner/industry report → fixed 3-part study note |
 | `/read-to-learn` | Deep methodology-mindset study of a paper, article, or book chapter |
 | `/explain-mechanism` | Explain an instrument, spread, or convention at desk level → answer in chat, no file |
-| `/get-market-data` | Pull data if you choose to check a claim |
+| `/data_fetcher` | Pull data if you choose to check a claim |
 | `cerebro` agent | Discover new reports/papers, manage the reading queue |
 
 Pick **this** skill when the source is a *report* that packages a house view for a
@@ -83,7 +83,7 @@ teaches method → `/read-to-learn`.
 
 Use when the user hands over a report (a PDF, a URL, a pasted document, or a file
 already in the repo) and wants it **digested** into the standard study format. Do
-**not** use for: pulling data (`/get-market-data`), formal strategy research
+**not** use for: pulling data (`/data_fetcher`), formal strategy research
 (`skills/rigorous-backtest`), or instrument/convention mechanics Q&A with no source
 document (`/explain-mechanism`).
 
