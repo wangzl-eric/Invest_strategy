@@ -29,7 +29,7 @@ test:
 
 # Run tests with coverage
 test-cov:
-	python -m pytest tests/unit/ --cov=core --cov=dashboard.backend --cov=alpha_research.portfolio --cov=alpha_research.backtests --cov=alpha_research.execution --cov-report=term-missing
+	python -m pytest tests/unit/ --cov=core --cov=dashboard.backend --cov=alpha_research.portfolio --cov=alpha_research.backtests --cov=alpha_research.execution --cov=alpha_research.review --cov=alpha_research.quant_data --cov-report=term-missing
 
 # Run linters
 lint:
