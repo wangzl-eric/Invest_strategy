@@ -77,6 +77,8 @@ def manifest_spec_hash(manifest: "Any") -> str:
         ),
         "promotion_rules": manifest.promotion_rules.model_dump(mode="json"),
     }
+    if getattr(manifest, "evidence_tier", "novel") != "novel":  # keep old hashes stable
+        spec["evidence_tier"] = manifest.evidence_tier
     signal_inputs = getattr(manifest, "signal_inputs", None)
     if signal_inputs:  # only when set, so existing specs keep their hash
         spec["signal_inputs"] = sorted(signal_inputs)

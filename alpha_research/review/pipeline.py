@@ -62,6 +62,7 @@ from alpha_research.backtests.stats import (
     walk_forward_split,
 )
 from alpha_research.backtests.strategies.manifest import StrategyManifest, load_manifest
+from alpha_research.factory.config import FactoryConfig, load_factory_config
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.quant_data.qc import run_price_qc
 from alpha_research.review.engine import (
@@ -335,20 +336,29 @@ def _evaluate_gates(
     battery: Dict[str, Any],
     cost_rows: List[Dict[str, float]],
     correlations: Dict[str, Any],
+    metrics: Optional[Dict[str, float]] = None,
+    config: Optional[FactoryConfig] = None,
 ) -> Dict[str, Any]:
-    """Evaluate candidate->paper gates against pre-committed promotion rules."""
-    rules = manifest.promotion_rules
+    """Candidate->paper gates + kill thresholds, from factory_config.yaml.
+
+    Gate thresholds are the config's, tightened (never loosened) by the
+    manifest's promotion rules. Any kill threshold breach -> KILL; otherwise
+    PASS when every gate passes, else REVISE.
+    """
+    config = config or load_factory_config()
+    thr = config.effective_gates(manifest.promotion_rules, manifest.evidence_tier)
     gates: Dict[str, Any] = {}
 
     gates["psr"] = {
         "value": battery["psr"],
-        "threshold": rules.min_psr,
-        "passed": battery["psr"] >= rules.min_psr,
+        "threshold": thr["min_psr"],
+        "passed": battery["psr"] >= thr["min_psr"],
     }
     gates["dsr"] = {
         "value": battery["dsr"],
-        "threshold": rules.min_dsr,
-        "passed": battery["dsr"] >= rules.min_dsr,
+        "threshold": thr["min_dsr"],
+        "evidence_tier": manifest.evidence_tier,
+        "passed": battery["dsr"] >= thr["min_dsr"],
     }
     gates["minbtl"] = {
         "value": battery["n_days"],
@@ -358,7 +368,7 @@ def _evaluate_gates(
 
     # Cost survival: Sharpe must stay positive at the survival multiplier.
     survival_rows = [
-        r for r in cost_rows if r["cost_multiplier"] >= rules.cost_multiplier_survival
+        r for r in cost_rows if r["cost_multiplier"] >= thr["cost_multiplier_survival"]
     ]
     survival_row = min(
         survival_rows, key=lambda r: r["cost_multiplier"], default=cost_rows[-1]
@@ -373,17 +383,72 @@ def _evaluate_gates(
     max_corr = correlations.get("max_abs_correlation")
     gates["correlation"] = {
         "value": max_corr,
-        "threshold": rules.max_abs_correlation,
-        "passed": True if max_corr is None else max_corr <= rules.max_abs_correlation,
+        "threshold": thr["max_abs_correlation"],
+        "passed": True if max_corr is None else max_corr <= thr["max_abs_correlation"],
         "note": "no active pool strategies to compare" if max_corr is None else "",
     }
 
+    kills = _kill_checks(config.kill_thresholds(), battery, cost_rows, metrics or {})
     all_passed = all(g["passed"] for g in gates.values())
+    if any(k["breached"] for k in kills.values()):
+        verdict = "KILL"
+    else:
+        verdict = "PASS" if all_passed else "REVISE"
     return {
         "gates": gates,
+        "kills": kills,
         "all_passed": all_passed,
-        "verdict": "PASS" if all_passed else "REVISE",
+        "verdict": verdict,
     }
+
+
+def _kill_checks(
+    thresholds: Dict[str, float],
+    battery: Dict[str, Any],
+    cost_rows: List[Dict[str, float]],
+    metrics: Dict[str, float],
+) -> Dict[str, Dict[str, Any]]:
+    """Kill thresholds (factory_config gates.kill_thresholds); None = not measurable."""
+    kills: Dict[str, Dict[str, Any]] = {}
+    sharpe = metrics.get("sharpe_ratio")
+    if sharpe is not None and "standalone_sharpe_min" in thresholds:
+        kills["standalone_sharpe"] = {
+            "value": sharpe,
+            "threshold": thresholds["standalone_sharpe_min"],
+            "breached": sharpe < thresholds["standalone_sharpe_min"],
+        }
+    mdd = metrics.get("max_drawdown")
+    if mdd is not None and "max_drawdown_limit" in thresholds:
+        kills["max_drawdown"] = {
+            "value": mdd,
+            "threshold": thresholds["max_drawdown_limit"],
+            "breached": mdd < thresholds["max_drawdown_limit"],
+        }
+    row3 = next((r for r in cost_rows if r["cost_multiplier"] == 3.0), None)
+    if row3 is not None and "cost_3x_sharpe_min" in thresholds:
+        kills["cost_3x_sharpe"] = {
+            "value": row3["sharpe_ratio"],
+            "threshold": thresholds["cost_3x_sharpe_min"],
+            "breached": row3["sharpe_ratio"] < thresholds["cost_3x_sharpe_min"],
+        }
+    oos = battery.get("walkforward_oos_sharpe_mean")
+    if (
+        sharpe is not None
+        and sharpe > 0
+        and oos is not None
+        and "is_oos_sharpe_ratio_min" in thresholds
+    ):
+        ratio = oos / sharpe
+        kills["is_oos_ratio"] = {
+            "value": ratio,
+            "threshold": thresholds["is_oos_sharpe_ratio_min"],
+            "breached": ratio < thresholds["is_oos_sharpe_ratio_min"],
+        }
+    return kills
+
+
+class IterationCapError(RuntimeError):
+    """The hypothesis version has used up its formal review runs (factory_config)."""
 
 
 def _default_tradable_registry() -> TradableRegistry:
@@ -462,6 +527,22 @@ def _verdict_markdown(
             f"| {name} | {value_s} | {g['threshold']} | "
             f"{'✅' if g['passed'] else '❌'} |"
         )
+    kills = gate_result.get("kills") or {}
+    if kills:
+        lines += [
+            "",
+            "## Kill thresholds (factory_config — any breach = KILL)",
+            "",
+            "| check | value | threshold | breached |",
+            "|-------|-------|-----------|----------|",
+        ]
+        for name, k in kills.items():
+            lines.append(
+                f"| {name} | {k['value']:.3f} | {k['threshold']} | "
+                f"{'❌' if k['breached'] else '✅'} |"
+            )
+    if gate_result.get("provisional_reason"):
+        lines += ["", f"**PROVISIONAL:** {gate_result['provisional_reason']}"]
     lines += [
         "",
         "_PASS means the rigor gates are satisfied; promotion to paper remains "
@@ -489,6 +570,8 @@ def run_review(
     register: bool = True,
     use_ledger: bool = True,
     tradable_registry: Optional[TradableRegistry] = None,
+    factory_config: Optional[FactoryConfig] = None,
+    over_cap_reason: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Run the full rigor battery for one manifest and register the result.
 
@@ -544,15 +627,29 @@ def run_review(
         "n_trials_declared": manifest.n_trials,
         "n_trials_effective": manifest.n_trials,
     }
+    config = factory_config or load_factory_config()
     if use_ledger:
         try:
             trial = ledger.plan_trial(hypothesis_id, spec_hash, manifest.n_trials)
-        except Exception as exc:  # never block a review on ledger I/O
-            logger.warning(
-                "Trial ledger unavailable; falling back to manifest n_trials=%d: %s",
+        except Exception as exc:  # fail closed: the verdict becomes PROVISIONAL
+            logger.error(
+                "Trial ledger unavailable — verdict will be PROVISIONAL "
+                "(manifest n_trials=%d used): %s",
                 manifest.n_trials,
                 exc,
             )
+    cap = config.iteration_cap()
+    if trial.get("available") and trial.get("prior_runs_this_version", 0) >= cap:
+        if not over_cap_reason:
+            raise IterationCapError(
+                f"{hypothesis_id} v{trial['version']} already has "
+                f"{trial['prior_runs_this_version']} formal runs (cap {cap}). Change the "
+                "spec (a new version, counted in n_trials) or pass an audited "
+                "over_cap_reason."
+            )
+        logger.warning(
+            "Iteration cap overridden for %s: %s", hypothesis_id, over_cap_reason
+        )
 
     start = manifest.backtest_start or "2010-01-01"
     end = manifest.backtest_end or str(pd.Timestamp.today().date())
@@ -632,10 +729,21 @@ def run_review(
     correlations = _pool_correlations(
         primary.daily_returns, manifest.strategy_id, run_manager, pool
     )
-    gate_result = _evaluate_gates(manifest, battery, cost_rows, correlations)
+    gate_result = _evaluate_gates(
+        manifest,
+        battery,
+        cost_rows,
+        correlations,
+        metrics=primary.metrics,
+        config=config,
+    )
     gate_result = _apply_compliance(
         gate_result, weights, tradable_registry or _default_tradable_registry()
     )
+    if not trial.get("available") and gate_result["verdict"] != "NON_TRADABLE":
+        # No trial ledger -> DSR deflation is unverified: fail closed.
+        gate_result["verdict"] = "PROVISIONAL"
+        gate_result["provisional_reason"] = "trial ledger unavailable"
 
     # ------------------------------------------------------------------
     # 5. Artifacts under a run_id
@@ -684,6 +792,8 @@ def run_review(
             "n_trials_declared": manifest.n_trials,
             "n_trials_effective": trial["n_trials_effective"],
             "ledger_available": trial.get("available", False),
+            "iteration_cap": cap,
+            "over_cap_reason": over_cap_reason,
         },
     )
     verdict_md = _verdict_markdown(
@@ -757,17 +867,11 @@ def run_review(
     # ------------------------------------------------------------------
     # 6. Pool registration + trial-ledger write
     # ------------------------------------------------------------------
-    # PROVISIONAL (compliance unchecked) never touches the pool.
-    if register and gate_result["verdict"] != "PROVISIONAL":
-        pool.register(manifest, manifest_path=manifest_path)
-        pool.attach_run(
-            manifest.strategy_id, run_id=run_id, verdict=gate_result["verdict"]
-        )
-
     # The ledger row is the system of record for FDR/iteration-cap control.
     # Written even when register=False (an exploratory run still consumed a
-    # trial); failures here are logged, never fatal to the review.
-    if use_ledger:
+    # trial). A failed write fails CLOSED: the verdict becomes PROVISIONAL and
+    # the pool is not touched.
+    if use_ledger and trial.get("available"):
         try:
             ledger.record(
                 hypothesis_id=trial["hypothesis_id"],
@@ -783,8 +887,23 @@ def run_review(
                 n_trials_declared=manifest.n_trials,
                 n_trials_effective=trial["n_trials_effective"],
             )
-        except Exception as exc:  # don't lose a completed review on a write error
-            logger.warning("Failed to append trial-ledger row: %s", exc)
+        except Exception as exc:
+            logger.error("Trial-ledger write failed — verdict PROVISIONAL: %s", exc)
+            gate_result["verdict"] = "PROVISIONAL"
+            gate_result["provisional_reason"] = f"trial ledger write failed: {exc}"
+            run_manager.save_json_artifact(run_id, "gates.json", gate_result)
+            with open(run_dir / "verdict.md", "a") as fh:
+                fh.write(
+                    "\n**Verdict downgraded to PROVISIONAL:** the trial-ledger write "
+                    "failed, so this run is not counted for DSR/FDR.\n"
+                )
+
+    # PROVISIONAL (compliance or ledger unverified) never touches the pool.
+    if register and gate_result["verdict"] != "PROVISIONAL":
+        pool.register(manifest, manifest_path=manifest_path)
+        pool.attach_run(
+            manifest.strategy_id, run_id=run_id, verdict=gate_result["verdict"]
+        )
 
     logger.info(
         "Review complete: %s run_id=%s verdict=%s",
