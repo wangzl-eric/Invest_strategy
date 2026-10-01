@@ -38,6 +38,16 @@ def main(argv: list[str] | None = None) -> int:
         "--no-register", action="store_true", help="Do not touch the strategy pool"
     )
     p_run.add_argument(
+        "--final",
+        action="store_true",
+        help="Final run: unlock the embargo window (once per spec version)",
+    )
+    p_run.add_argument(
+        "--over-cap-reason",
+        default=None,
+        help="Audited reason to exceed the per-version iteration cap",
+    )
+    p_run.add_argument(
         "--output-dir", default=DEFAULT_RUN_ROOT, help="Run artifact root"
     )
 
@@ -84,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
             force=args.force,
             tearsheet=not args.no_tearsheet,
             register=not args.no_register,
+            final=args.final,
+            over_cap_reason=args.over_cap_reason,
         )
         print(
             json.dumps(

@@ -141,6 +141,9 @@ class StrategyManifest(BaseModel):
     # Pre-declared on the idea card; selects the DSR gate (factory_config):
     # documented (>= 2 independent OOS studies) or novel. Never changed after the fact.
     evidence_tier: Literal["documented", "novel"] = "novel"
+    # Idea cards this strategy implements (knowledge/reports/IDEAS.md ids); metadata,
+    # not part of the economic spec hash.
+    idea_ids: List[str] = Field(default_factory=list)
     promotion_rules: PromotionRules = Field(default_factory=PromotionRules)
     proposal_path: Optional[str] = None
     author: str = ""

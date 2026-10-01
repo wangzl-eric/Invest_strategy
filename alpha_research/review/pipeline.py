@@ -32,6 +32,7 @@ Artifact set per run (under ``data/backtest_runs/<run_id>/``):
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
@@ -447,6 +448,102 @@ def _kill_checks(
     return kills
 
 
+def _apply_embargo_check(
+    gate_result: Dict[str, Any],
+    daily_returns: pd.Series,
+    battery: Dict[str, Any],
+    embargo_start: Any,
+) -> Dict[str, Any]:
+    """Final run only: the embargo window must agree with the full sample.
+
+    Its annualised Sharpe must have the full sample's sign and lie inside the
+    full-sample bootstrap 95% CI. Exposes regime-fitting; it cannot validate
+    Sharpe and does not claim to. A failure downgrades PASS to REVISE.
+    """
+    window = daily_returns[daily_returns.index > pd.Timestamp(embargo_start)]
+    full = daily_returns
+    sd_w, sd_f = window.std(), full.std()
+    sr_w = (
+        float(window.mean() / sd_w * np.sqrt(252))
+        if len(window) > 20 and sd_w > 0
+        else float("nan")
+    )
+    sr_f = float(full.mean() / sd_f * np.sqrt(252)) if sd_f > 0 else float("nan")
+    lo, hi = (battery.get("sharpe_ci_95") or [float("nan"), float("nan")])[:2]
+    passed = bool(
+        np.isfinite(sr_w)
+        and np.sign(sr_w) == np.sign(sr_f)
+        and (not np.isfinite(lo) or lo <= sr_w <= hi)
+    )
+    gate_result["gates"]["embargo"] = {
+        "value": sr_w,
+        "threshold": f"sign({sr_f:.3f}) and within CI [{lo:.3f}, {hi:.3f}]",
+        "window_start": str(embargo_start),
+        "n_days": int(len(window)),
+        "passed": passed,
+    }
+    if not passed and gate_result["verdict"] == "PASS":
+        gate_result["verdict"] = "REVISE"
+    gate_result["all_passed"] = gate_result["all_passed"] and passed
+    return gate_result
+
+
+def _frame_hash(obj: Any) -> str:
+    """Content hash of a DataFrame/Series (every cell, index included)."""
+    if obj is None:
+        return ""
+    hashed = pd.util.hash_pandas_object(obj, index=True).values
+    return hashlib.sha256(hashed.tobytes()).hexdigest()
+
+
+def _data_lineage(
+    prices: pd.DataFrame,
+    macro: Optional[Dict[str, pd.Series]],
+    *,
+    start: str,
+    end: str,
+    requested_end: str,
+    final: bool,
+    embargo_months: int,
+    loaders: Any,
+) -> Dict[str, Any]:
+    """What data this run saw: window, per-series coverage, content hashes."""
+    series: Dict[str, Any] = {}
+    for col in prices.columns:
+        s = prices[col].dropna()
+        series[str(col)] = {
+            "kind": "price",
+            "first": str(s.index.min().date()) if len(s) else None,
+            "last": str(s.index.max().date()) if len(s) else None,
+            "rows": int(len(s)),
+            "sha256": _frame_hash(s),
+        }
+    for sid, s in (macro or {}).items():
+        s = s.dropna() if s is not None else pd.Series(dtype=float)
+        series[str(sid)] = {
+            "kind": "macro",
+            "first": str(s.index.min().date()) if len(s) else None,
+            "last": str(s.index.max().date()) if len(s) else None,
+            "rows": int(len(s)),
+            "sha256": _frame_hash(s),
+        }
+    combined = hashlib.sha256(
+        "|".join(f"{k}:{v['sha256']}" for k, v in sorted(series.items())).encode()
+    ).hexdigest()
+    return {
+        "window": {
+            "start": start,
+            "research_end": end,
+            "requested_end": requested_end,
+            "final_run": final,
+            "embargo_months": embargo_months,
+        },
+        "loaders": [getattr(fn, "__qualname__", repr(fn)) for fn in loaders],
+        "series": series,
+        "data_hash": combined,
+    }
+
+
 class IterationCapError(RuntimeError):
     """The hypothesis version has used up its formal review runs (factory_config)."""
 
@@ -572,6 +669,7 @@ def run_review(
     tradable_registry: Optional[TradableRegistry] = None,
     factory_config: Optional[FactoryConfig] = None,
     over_cap_reason: Optional[str] = None,
+    final: bool = False,
 ) -> Dict[str, Any]:
     """Run the full rigor battery for one manifest and register the result.
 
@@ -652,7 +750,15 @@ def run_review(
         )
 
     start = manifest.backtest_start or "2010-01-01"
-    end = manifest.backtest_end or str(pd.Timestamp.today().date())
+    requested_end = manifest.backtest_end or str(pd.Timestamp.today().date())
+    # Embargo (research clock): every non-final run is blind to the most recent
+    # `embargo_months`; only the single final run (--final) sees them.
+    embargo_months = config.embargo_months()
+    embargo_start = (
+        pd.Timestamp(requested_end) - pd.DateOffset(months=embargo_months)
+    ).date()
+    end = requested_end if final else str(embargo_start)
+    forced_reasons: List[str] = []
 
     # ------------------------------------------------------------------
     # 1. Data
@@ -663,9 +769,23 @@ def run_review(
     prices = price_loader(price_tickers, start, end)
     if prices is None or prices.empty:
         raise RuntimeError(f"price loader returned no data for {price_tickers}")
+    # Hard research-clock cutoff, whatever the loader returned.
+    attrs = dict(prices.attrs)
+    prices = prices.loc[: pd.Timestamp(end)]
+    prices.attrs.update(attrs)
 
     macro_ids = [r.id for r in manifest.data_requirements if r.kind == "macro"]
     macro = macro_loader(macro_ids, start, end, prices.index) if macro_ids else None
+    missing_inputs = [
+        sid
+        for sid in macro_ids
+        if not macro or macro.get(sid) is None or macro[sid].dropna().empty
+    ]
+    if missing_inputs:
+        msg = f"declared data requirements returned no data: {missing_inputs}"
+        if not force:
+            raise RuntimeError(msg + " — fix the data or pass force=True")
+        forced_reasons.append(msg)
 
     # ------------------------------------------------------------------
     # 2. QC preflight
@@ -681,6 +801,11 @@ def run_review(
     if qc_report.failed and not force:
         raise RuntimeError(
             "Data QC failed — fix the data or pass force=True.\n" + qc_report.summary()
+        )
+    if qc_report.failed:
+        forced_reasons.append(
+            "data QC FAIL overridden: "
+            + "; ".join(f"{f.ticker}:{f.check}" for f in qc_report.failures)
         )
 
     # ------------------------------------------------------------------
@@ -737,6 +862,10 @@ def run_review(
         metrics=primary.metrics,
         config=config,
     )
+    if final:
+        gate_result = _apply_embargo_check(
+            gate_result, primary.daily_returns, battery, embargo_start
+        )
     gate_result = _apply_compliance(
         gate_result, weights, tradable_registry or _default_tradable_registry()
     )
@@ -744,11 +873,26 @@ def run_review(
         # No trial ledger -> DSR deflation is unverified: fail closed.
         gate_result["verdict"] = "PROVISIONAL"
         gate_result["provisional_reason"] = "trial ledger unavailable"
+    if forced_reasons:
+        gate_result["forced_reasons"] = forced_reasons
+        if gate_result["verdict"] not in ("NON_TRADABLE", "PROVISIONAL"):
+            gate_result["verdict"] = "FORCED"
+    lineage = _data_lineage(
+        prices,
+        macro,
+        start=start,
+        end=end,
+        requested_end=requested_end,
+        final=final,
+        embargo_months=embargo_months,
+        loaders=(price_loader, macro_loader),
+    )
 
     # ------------------------------------------------------------------
     # 5. Artifacts under a run_id
     # ------------------------------------------------------------------
     run_cfg = run_manager.create_run(
+        data_hash=lineage["data_hash"],
         strategy_name=manifest.strategy_id,
         params=dict(manifest.params),
         description=manifest.description or manifest.name,
@@ -772,6 +916,7 @@ def run_review(
 
     run_manager.save_text_artifact(run_id, "manifest_snapshot.yaml", manifest.to_yaml())
     run_manager.save_json_artifact(run_id, "qc_report.json", qc_report.to_dict())
+    run_manager.save_json_artifact(run_id, "data_lineage.json", lineage)
     run_manager.save_json_artifact(run_id, "stats_battery.json", battery)
     run_manager.save_json_artifact(run_id, "performance.json", performance)
     run_manager.save_json_artifact(run_id, "engine_reconciliation.json", reconciliation)
@@ -794,6 +939,8 @@ def run_review(
             "ledger_available": trial.get("available", False),
             "iteration_cap": cap,
             "over_cap_reason": over_cap_reason,
+            "final_run": final,
+            "evidence_tier": manifest.evidence_tier,
         },
     )
     verdict_md = _verdict_markdown(
@@ -886,6 +1033,9 @@ def run_review(
                 dsr=battery["dsr"],
                 n_trials_declared=manifest.n_trials,
                 n_trials_effective=trial["n_trials_effective"],
+                evidence_tier=manifest.evidence_tier,
+                final_run=final,
+                idea_ids=list(manifest.idea_ids),
             )
         except Exception as exc:
             logger.error("Trial-ledger write failed — verdict PROVISIONAL: %s", exc)

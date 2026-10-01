@@ -27,7 +27,7 @@ import hashlib
 import json
 import logging
 import re
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 from sqlalchemy.orm import Session
@@ -183,6 +183,9 @@ class TrialLedger:
         dsr: Optional[float],
         n_trials_declared: int,
         n_trials_effective: int,
+        evidence_tier: str = "novel",
+        final_run: bool = False,
+        idea_ids: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """Append one immutable trial row for a completed review run."""
 
@@ -200,6 +203,9 @@ class TrialLedger:
                 dsr=_nan_to_none(dsr),
                 n_trials_declared=int(n_trials_declared),
                 n_trials_effective=int(n_trials_effective),
+                evidence_tier=evidence_tier,
+                final_run=bool(final_run),
+                idea_ids=",".join(idea_ids or []),
             )
             session.add(row)
             session.flush()
@@ -262,6 +268,9 @@ def _to_dict(row: ExperimentLedger) -> Dict[str, Any]:
         "dsr": row.dsr,
         "n_trials_declared": row.n_trials_declared,
         "n_trials_effective": row.n_trials_effective,
+        "evidence_tier": row.evidence_tier,
+        "final_run": bool(row.final_run),
+        "idea_ids": [i for i in (row.idea_ids or "").split(",") if i],
         "created_at": row.created_at.isoformat() if row.created_at else None,
     }
 
