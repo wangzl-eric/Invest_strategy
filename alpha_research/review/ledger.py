@@ -77,6 +77,9 @@ def manifest_spec_hash(manifest: "Any") -> str:
         ),
         "promotion_rules": manifest.promotion_rules.model_dump(mode="json"),
     }
+    signal_inputs = getattr(manifest, "signal_inputs", None)
+    if signal_inputs:  # only when set, so existing specs keep their hash
+        spec["signal_inputs"] = sorted(signal_inputs)
     blob = json.dumps(spec, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
