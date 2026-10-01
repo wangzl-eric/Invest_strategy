@@ -13,7 +13,7 @@ to (and must not) pre-shift its own output.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict
+from typing import Dict, Optional
 
 import numpy as np
 import pandas as pd
@@ -29,6 +29,9 @@ class BacktestResult:
     equity_curve: pd.DataFrame  # columns: date, portfolio_value
     weights: pd.DataFrame  # effective (post-shift) weights
     metrics: Dict[str, float] = field(default_factory=dict)
+    # Daily returns in excess of the risk-free rate (== daily_returns when no
+    # cash rate is given). Sharpe, PSR and DSR are computed on these.
+    excess_returns: Optional[pd.Series] = None
 
 
 def run_weights_backtest(
@@ -38,6 +41,8 @@ def run_weights_backtest(
     cost_bps: float = 5.0,
     shift_bars: int = 1,
     initial_cash: float = 100_000.0,
+    cash_rate: Optional[pd.Series] = None,
+    financing_spread: float = 0.0,
 ) -> BacktestResult:
     """Backtest target weights against close prices.
 
@@ -49,6 +54,11 @@ def run_weights_backtest(
             signal bar, 2 = conservative next-bar approximation). See
             ``ExecutionConvention.shift_bars``.
         initial_cash: Starting equity for the equity curve.
+        cash_rate: Optional DAILY risk-free rate (decimal, date-indexed, PIT).
+            The cash weight ``1 - sum(w)`` earns it when positive; when the book
+            is levered (``sum(w) > 1``) the borrowed amount pays it plus
+            ``financing_spread``. Metrics then use excess returns.
+        financing_spread: Annual spread over the risk-free rate on borrowing.
 
     Returns:
         BacktestResult with net daily returns, equity curve, effective
@@ -101,6 +111,15 @@ def run_weights_backtest(
 
     net = (gross - costs).astype(float)
 
+    excess = net
+    if cash_rate is not None:
+        rf = cash_rate.reindex(net.index).ffill().fillna(0.0)
+        cash_w = 1.0 - w_eff.sum(axis=1)
+        borrow = rf + financing_spread / TRADING_DAYS
+        net = net + np.where(cash_w >= 0, cash_w * rf, cash_w * borrow)
+        net = pd.Series(net, index=w_eff.index, dtype=float)
+        excess = net - rf
+
     equity = (1.0 + net).cumprod() * initial_cash
     peak = equity.cummax()
     drawdown = (equity - peak) / peak
@@ -108,7 +127,9 @@ def run_weights_backtest(
     n_days = len(net)
     vol = float(net.std() * np.sqrt(TRADING_DAYS))
     sharpe = (
-        float(net.mean() / net.std() * np.sqrt(TRADING_DAYS)) if net.std() > 0 else 0.0
+        float(excess.mean() / excess.std() * np.sqrt(TRADING_DAYS))
+        if excess.std() > 0
+        else 0.0
     )
     total_return = float(equity.iloc[-1] / initial_cash - 1.0)
 
@@ -131,6 +152,7 @@ def run_weights_backtest(
         equity_curve=equity_curve,
         weights=w_eff,
         metrics=metrics,
+        excess_returns=excess,
     )
 
 
@@ -154,6 +176,8 @@ def equal_weight_baseline(
     rebalance: str = "monthly",
     cost_bps: float = 5.0,
     shift_bars: int = 1,
+    cash_rate: Optional[pd.Series] = None,
+    financing_spread: float = 0.0,
 ) -> BacktestResult:
     """Equal-weight buy-and-rebalance baseline over the same universe.
 
@@ -167,7 +191,14 @@ def equal_weight_baseline(
     w = pd.DataFrame(np.nan, index=px.index, columns=px.columns)
     mask = px.index.isin(rebal_dates) | (px.index == px.index[0])
     w.loc[mask, :] = 1.0 / n
-    return run_weights_backtest(w, px, cost_bps=cost_bps, shift_bars=shift_bars)
+    return run_weights_backtest(
+        w,
+        px,
+        cost_bps=cost_bps,
+        shift_bars=shift_bars,
+        cash_rate=cash_rate,
+        financing_spread=financing_spread,
+    )
 
 
 __all__ = ["BacktestResult", "run_weights_backtest", "equal_weight_baseline"]
