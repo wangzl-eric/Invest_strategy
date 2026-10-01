@@ -67,6 +67,12 @@ class ExecutionConvention(str, Enum):
 
     @property
     def shift_bars(self) -> int:
+        """Bars between decision and the first earned return.
+
+        ``t+1_open`` uses true open fills when open prices are available
+        (engine ``open_prices``, shift 1); the 2-bar shift is its fallback.
+        ``t+1_close`` is exact at 2 bars (fill at close t+1, earn t+1 -> t+2).
+        """
         return 1 if self is ExecutionConvention.T_CLOSE else 2
 
 
@@ -78,9 +84,15 @@ class RebalanceSpec(BaseModel):
 
 
 class CostModelSpec(BaseModel):
-    """Cost model reference. ``proportional`` charges ``bps`` on turnover."""
+    """Cost model reference.
 
-    id: str = "proportional"  # proportional | equity_default
+    ``id``: ``proportional`` charges ``bps`` on turnover; ``ibkr_fixed`` /
+    ``ibkr_tiered`` charge IBKR commissions (per share, per-order minimum) at the
+    factory's design capital plus ``bps`` as half-spread slippage. ``None`` uses
+    factory_config ``costs.default_model``.
+    """
+
+    id: Optional[str] = None  # None | proportional | ibkr_fixed | ibkr_tiered
     bps: float = 5.0
 
 

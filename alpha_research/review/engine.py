@@ -13,7 +13,7 @@ to (and must not) pre-shift its own output.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, Optional
+from typing import Callable, Dict, Optional
 
 import numpy as np
 import pandas as pd
@@ -43,6 +43,8 @@ def run_weights_backtest(
     initial_cash: float = 100_000.0,
     cash_rate: Optional[pd.Series] = None,
     financing_spread: float = 0.0,
+    cost_fn: Optional[Callable[[pd.DataFrame, pd.DataFrame], pd.Series]] = None,
+    open_prices: Optional[pd.DataFrame] = None,
 ) -> BacktestResult:
     """Backtest target weights against close prices.
 
@@ -59,6 +61,13 @@ def run_weights_backtest(
             is levered (``sum(w) > 1``) the borrowed amount pays it plus
             ``financing_spread``. Metrics then use excess returns.
         financing_spread: Annual spread over the risk-free rate on borrowing.
+        cost_fn: Optional cost model ``f(abs weight changes, prices) -> daily cost
+            as a fraction of NAV`` (e.g. ``costs.ibkr.IBKRFixedCost``); replaces
+            the flat ``cost_bps`` charge when given.
+        open_prices: When given, positions decided at the close of *t* are
+            filled at the OPEN of *t+1* (MOO): day *t+1* earns the overnight gap
+            on the previous holdings and open->close on the new ones. Requires
+            ``shift_bars=1``.
 
     Returns:
         BacktestResult with net daily returns, equity curve, effective
@@ -80,6 +89,14 @@ def run_weights_backtest(
 
     px = prices[common].sort_index()
     rets = px.pct_change()
+    if open_prices is not None:
+        if shift_bars != 1:
+            raise ValueError(
+                "open-price fills require shift_bars=1 (decide at t, fill at t+1 open)"
+            )
+        op = open_prices.reindex(index=px.index, columns=common)
+        gap = op / px.shift(1) - 1.0  # previous holdings: close(t) -> open(t+1)
+        intraday = px / op - 1.0  # new holdings: open(t+1) -> close(t+1)
 
     # NaN semantics (formal, shared with the native engine):
     #   * an all-NaN row issues no target -> the previous target is held;
@@ -101,13 +118,23 @@ def run_weights_backtest(
             f"only {len(w_eff)} usable bars after alignment — too short to review"
         )
 
-    gross = (w_eff * rets).sum(axis=1)
+    if open_prices is not None:
+        w_prev = w_eff.shift(1).fillna(0.0)
+        gross = (w_prev * gap.loc[w_eff.index]).fillna(0.0).sum(axis=1) + (
+            w_eff * intraday.loc[w_eff.index]
+        ).fillna(0.0).sum(axis=1)
+    else:
+        gross = (w_eff * rets).sum(axis=1)
 
     # Turnover: one-way sum of |weight changes|; day 1 = full entry.
     dw = w_eff.diff().abs()
     dw.iloc[0] = w_eff.iloc[0].abs()
     turnover = dw.sum(axis=1)
-    costs = turnover * (cost_bps / 10_000.0)
+    if cost_fn is not None:
+        fill_px = (op if open_prices is not None else px).loc[w_eff.index]
+        costs = cost_fn(dw, fill_px).reindex(w_eff.index).fillna(0.0)
+    else:
+        costs = turnover * (cost_bps / 10_000.0)
 
     net = (gross - costs).astype(float)
 
@@ -178,6 +205,8 @@ def equal_weight_baseline(
     shift_bars: int = 1,
     cash_rate: Optional[pd.Series] = None,
     financing_spread: float = 0.0,
+    cost_fn: Optional[Callable[[pd.DataFrame, pd.DataFrame], pd.Series]] = None,
+    open_prices: Optional[pd.DataFrame] = None,
 ) -> BacktestResult:
     """Equal-weight buy-and-rebalance baseline over the same universe.
 
@@ -198,6 +227,8 @@ def equal_weight_baseline(
         shift_bars=shift_bars,
         cash_rate=cash_rate,
         financing_spread=financing_spread,
+        cost_fn=cost_fn,
+        open_prices=open_prices,
     )
 
 

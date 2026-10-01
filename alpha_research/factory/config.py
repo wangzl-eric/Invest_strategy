@@ -71,6 +71,12 @@ class FactoryConfig:
     def risk_free_series(self) -> str:
         return str(self._get("costs", "risk_free_series"))
 
+    def default_cost_model(self) -> str:
+        return str(self._get("costs", "default_model"))
+
+    def design_capital(self) -> float:
+        return float(self._get("capital", "design"))
+
     def financing_spread(self) -> float:
         return float(self._get("costs", "financing_spread"))
 
