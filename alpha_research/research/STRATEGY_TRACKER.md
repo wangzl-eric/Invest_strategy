@@ -2,6 +2,7 @@
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
 # 2026-09-30: data-layer history moved to docs/data/DATA_TRACKER.md
 # 2026-10-01: EXECUTION_PLAN v2 — next-gen research factory plan + factory_config v2
+# 2026-10-02: Phase 0 progress (WP-0.0–0.5), sector_rotation_v1 retired, two folders marked _blocked
 
 > Master tracker for all strategy proposals. Updated after each review cycle.
 
@@ -18,12 +19,12 @@
 
 | # | Strategy | Researcher | Asset Class | Verdict | Priority | Round | Lessons Applied | Folder |
 |---|----------|-----------|-------------|---------|----------|-------|-----------------|--------|
-| 1 | Cross-Sectional Equity Momentum | Elena | Equity | CONDITIONAL | 3 | — | — | `equity_momentum_2026-03-13_conditional/` |
+| 1 | Cross-Sectional Equity Momentum | Elena | Equity | CONDITIONAL | 3 | — | — | `equity_momentum_2026-03-13_blocked/` |
 | 2 | Sector Rotation (Macro-Linked) | Elena | Equity/Macro | CONDITIONAL | 4 | — | — | `sector_rotation_2026-03-13_conditional/` |
 | 3 | Vol-Scaled Momentum | Elena | Equity | REJECTED | — | 3 | [L1, L2, L3](#lessons-from-rejections) | `vol_scaled_momentum_2026-03-13_rejected/` |
 | 4 | Yield Curve Steepener/Flattener | Marco | Rates | REJECTED | — | — | — | `yield_curve_2026-03-13_rejected/` |
 | 5 | Commodity Momentum + Inflation | Marco | Commodities | REJECTED | — | — | — | `commodity_momentum_2026-03-13_rejected/` |
-| 6 | FX Carry + Momentum | Marco | FX | CONDITIONAL | 1 | — | — | `fx_carry_2026-03-13_conditional/` |
+| 6 | FX Carry + Momentum | Marco | FX | CONDITIONAL | 1 | — | — | `fx_carry_2026-03-13_blocked/` |
 | 7 | VIX Regime (VRP + Term Structure) | Elena + Marco | Equity/Vol | REJECTED | — | 2 | [L4, L5, L6, L7](#lessons-from-rejections) | `vix_regime_2026-03-15_rejected/` |
 | 8 | Quality + Safe-Haven Overlay | Elena | Equity/Multi-Asset | IN REVIEW | 2 | — | — | `quality_safe_haven_2026-03-17_in_review/` |
 
@@ -276,7 +277,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 ### 2026-06-12 — Platform execution plan finalized (roadmap → actionable WPs)
 - Reviewed the `next_gen_investment_plan.md` brief against the actual codebase and produced `EXECUTION_PLAN.md` (repo root): 4 phases, ~24 work packages with file-level anchors, acceptance criteria, and phase gates, sized for agent-assisted execution
 - **Design decisions locked (D1–D8):** pool = YAML manifests in git + SQLite state table (no MLflow); futures data = vendor-agnostic schema with Databento first (Norgate updater is Windows-only — blocker on macOS); **single-name equity track merged into factor-ETF rotation** (IBKR per-order minimums make 100+ name L/S non-viable at $25–100k); daily ops = standalone launchd script; Dash pool UI cut from Phase 1, point-in-time FRED layer added; strategy contract = weights-DataFrame entrypoint on builder/walkforward; Backtrader demoted to validation-only; Cerebro frozen
-- **Affects existing strategies:** `sector_rotation_2026-03-13_conditional` becomes the Phase 1 reference strategy (WP-1.6; its PM requirements — XLI, FRED publication-lag handling, pre-committed regime rules, EW benchmark — are now explicit work items); `equity_momentum_2026-03-13_conditional` superseded by factor-ETF rotation (WP-2.6) with an active-return correlation gate vs sector rotation
+- **Affects existing strategies:** `sector_rotation_2026-03-13_conditional` becomes the Phase 1 reference strategy (WP-1.6; its PM requirements — XLI, FRED publication-lag handling, pre-committed regime rules, EW benchmark — are now explicit work items); `equity_momentum_2026-03-13_blocked` superseded by factor-ETF rotation (WP-2.6) with an active-return correlation gate vs sector rotation
 - **Promotion gate reframed:** the 3–6 month paper record validates operations/consistency, not Sharpe; candidate→paper defaults DSR>0 @95%, PSR(SR★=0)>0.90, survives 2× costs, |corr|<0.4 vs pool
 - Files modified: created `EXECUTION_PLAN.md`; discussion only otherwise
 - Status: COMPLETE (planning) — execution begins at WP-1.1
@@ -720,3 +721,27 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   from the tree (kept locally).
 - Next: WP-0.0 (baseline: cherry-pick the test fix, shared DB/lake roots, dead hooks) on owner go.
 - Status: COMPLETE (plan); implementation IN PROGRESS from WP-0.0
+
+### 2026-10-02 — EXECUTION_PLAN v2 Phase 0: foundation repairs (WP-0.0 → WP-0.5)
+- WP-0.0 (PR #12): DB / lake / run bundles resolve to the main checkout (`core/paths.py`);
+  root cause of the empty trial ledger was a CWD-relative sqlite URL in `config/app_config.yaml`.
+- WP-0.1 (PR #13): tradable-instrument registry (local-only list) + review verdicts NON_TRADABLE /
+  PROVISIONAL + promotion precondition. `sector_rotation_v1` re-run → NON_TRADABLE; first ledger row.
+- WP-0.2 (PR #14): `get_data` no longer truncates history (both-ends cache check, never-shrinking
+  write-back cache); QC fails unconfirmed start gaps.
+- WP-0.3 (PRs #15, #16): gates read `factory_config.yaml`; KILL verdict; ledger fails closed;
+  iteration cap; 18-month embargo + `--final`; `data_lineage.json`; FORCED verdict; PSR and MinBTL
+  kurtosis terms fixed (PSR/DSR were overstated before).
+- WP-0.4 (PRs #17, #18): spanning-alpha gate; cash/financing leg and excess-return Sharpe; t+1
+  open (MOO) fills; IBKR commission models.
+- WP-0.5 (this session): legacy code deletions in progress (Backtrader layer, builder, walkforward,
+  cerebro, execution/portfolio prototypes, dead data connectors). Research hygiene done here:
+  - `sector_rotation_v1` **retired** in the pool (non-tradable universe; under the v2 gates:
+    DSR 0.81, spanning alpha t 1.37, max DD −35% → gate verdict KILL).
+  - `equity_momentum_2026-03-13` and `fx_carry_2026-03-13` folders renamed `_conditional` →
+    `_blocked` (instruments not tradable; a `BLOCKED.md` in each explains what would unblock).
+  - `vol_conditioned_reversal_v1`: already in the graveyard (2026-06-14); its manifest stays in
+    `research/pool/` because eight documents link to it.
+- Files (this PR): `alpha_research/research/strategies/*_blocked/`, `factory/hypothesis_queue.yaml`,
+  link updates in `knowledge/brain/VERDICTS.md`, `knowledge/reports/IDEAS.md` and three report digests.
+- Status: IN PROGRESS (Phase 0; WP-0.6 next)

@@ -285,7 +285,7 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-014](#idea-014) contrast: stops overpaying vs literal transfer · [IDEA-018](#idea-018) compounds: both inflate the same t-stat · [IDEA-027](#idea-027) when to pay for convexity · [IDEA-020](#idea-020) the payoff it mis-scores · [IDEA-019](#idea-019) the moments a selector must span · [IDEA-034](#idea-034) score the hedge on its tail, not Sharpe
 *literature:* [carr_wu_vrp_2009](../papers/paper_notes_carr_wu_vrp_2009.md) · [cremers_halling_weinbaum_2015](../papers/paper_notes_cremers_halling_weinbaum_2015.md) · [rates_vrp](../papers/paper_notes_rates_vrp.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md) · [2026-06-24_volatility_workstation](../studies/2026-06-24_volatility_workstation/README.md)
-*platform:* [vol_conditioned_reversal_v1 manifest](../../alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml) · [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_conditional/proposal.md)
+*platform:* [vol_conditioned_reversal_v1 manifest](../../alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml) · [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
 
 **Statement.** A selection or evaluation statistic must span the moments the premium actually lives in. Where the P&L identity is quadratic in a state variable (P&L ~ 0.5*Gamma*S^2*(sigma_IV^2 - sigma_RV^2)*dt) or the premium exists to compensate crash risk, a Sharpe- or carry-to-vol ranking is a category error: it loads onto the very risk being paid for and reports it as skill. Skew, kurtosis and max drawdown become mandatory columns, and the selector itself should be penalised by the higher moments rather than reported next to them.
 
@@ -683,7 +683,7 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-003](#idea-003) the moments a selector must span · [IDEA-023](#idea-023) the funder leg it misses · [IDEA-026](#idea-026) the horizon it misses
 *literature:* [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md)
-*platform:* [fx_carry proposal — ranks on raw rate diffs](../../alpha_research/research/strategies/fx_carry_2026-03-13_conditional/proposal.md) · [sector_rotation_v1 manifest](../../alpha_research/research/pool/sector_rotation_v1/manifest.yaml)
+*platform:* [fx_carry proposal — ranks on raw rate diffs](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md) · [sector_rotation_v1 manifest](../../alpha_research/research/pool/sector_rotation_v1/manifest.yaml)
 
 **Statement.** Before trusting any cross-sectional ranking statistic, rank-correlate it against the total expected return it is meant to proxy, computed on the same author's own inputs. A selector built from one component of expected return while a forecast of the other exists will systematically misselect: here carry vs the firm's own 12m forecast total return has Spearman +0.19 across 21 currencies (+0.47 dropping two capital-controlled names), and the resulting book picks a leg forecast to lose 2.33% over one forecast to make 6.11%.
 
@@ -692,7 +692,7 @@ lines freely — which is why the graph is one component rather than six.*
 | | | |
 |---|:--:|---|
 | Economic rationale | **2/5** | Mechanically true and useful, but no compensated risk and no constrained counterparty — it prevents a loss rather than earning a premium. Scoring it higher would misrepresent what kind of claim it is. |
-| Durability | **5/5** | A consistency check on a selector; cannot be arbitraged and does not decay with regime. The specific failure recurs — this repo's own fx_carry_2026-03-13_conditional proposal ranks on raw rate differentials with no drift term (verified present). |
+| Durability | **5/5** | A consistency check on a selector; cannot be arbitraged and does not decay with regime. The specific failure recurs — this repo's own fx_carry_2026-03-13_blocked proposal ranks on raw rate differentials with no drift term (verified present). |
 | Testability | **5/5** | Requires only two vectors: selector score and any expected-return proxy. Verified runnable today against every runner in alpha_research/backtests/runners/ (sector_rotation.py, vol_conditioned_reversal.py) with no new data at all. |
 
 **Evidence so far.** In-sample, single vintage, and against a forecast rather than realised returns. The +0.19/+0.47 Spearman is computed on one forecast table dated 29 Jul 2026, so it demonstrates that two rankings disagree — it does not establish that the carry-only ranking loses money. No historical version exists.
@@ -781,7 +781,7 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-019](#idea-019) selector must span the funder · [IDEA-020](#idea-020) the convexity of the funding leg · [IDEA-026](#idea-026) annualise the carry pickup · [IDEA-011](#idea-011) the official reaction on the funding leg
 *literature:* [asness2013_fx](../papers/paper_notes_asness2013_fx.md) · [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md) · [du_tepper_verdelhan2018](../papers/paper_notes_du_tepper_verdelhan2018.md)
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md)
-*platform:* [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_conditional/proposal.md)
+*platform:* [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
 
 **Statement.** In any carry book the short (funding) leg is a first-order decision, not a residual: switching funder changes the carry numerator and the volatility denominator simultaneously, and because the USD is the dominant common factor in EM FX volatility, funding in a non-USD currency can raise carry and lower cross volatility at once. For an identical MXN long, carry-to-vol is 2.07x higher funded in EUR than USD (1.49x more carry x 1.39x less vol), and EUR-funded vol is lower for 8 of 9 legible crosses.
 
@@ -856,7 +856,7 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-019](#idea-019) same class of selector error · [IDEA-023](#idea-023) carry net of the funder · [IDEA-038](#idea-038) level vs pace is the same split · [IDEA-042](#idea-042) size the flow per unit time · [IDEA-002](#idea-002) a target published with no horizon · [IDEA-029](#idea-029) annualise before trading it
 *literature:* [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md) · [asness_value_momentum_2013](../papers/paper_notes_asness_value_momentum_2013.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
-*platform:* [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_conditional/proposal.md)
+*platform:* [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
 
 **Statement.** Every level claim must be converted to a per-unit-time rate through its delivery or reversion horizon and compared against the competing rate over the same period, before it becomes a position. Three forms: target divided by carry defines an implicit maximum holding period and therefore an implicit stop; a valuation gap becomes an annual drag of gap x (1 - 2^(-1/h)) that must be netted against carry pickup before ranking; and an announced flow effect delivered over years must be divided by that horizon and set against the instrument's realised weekly volatility. A published target with no horizon has not specified a trade.
 
@@ -1139,7 +1139,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *related:* [IDEA-013](#idea-013) the fee audit built on it · [IDEA-009](#idea-009) its hedge value is duration-bounded · [IDEA-010](#idea-010) its sample ends at publication · [IDEA-018](#idea-018) its breadth is self-correlated
 *literature:* [moskowitz_tsmom_2012](../papers/paper_notes_moskowitz_tsmom_2012.md) · [hurst2013](../papers/paper_notes_hurst2013.md) · [geczy2017](../papers/paper_notes_geczy2017.md) · [asness_momentum_fact_fiction_2014](../papers/paper_notes_asness_momentum_fact_fiction_2014.md) · [daniel_moskowitz_crashes_2016](../papers/paper_notes_daniel_moskowitz_crashes_2016.md)
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md) · [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
-*platform:* [equity_momentum proposal](../../alpha_research/research/strategies/equity_momentum_2026-03-13_conditional/proposal.md) · [vol_scaled_momentum proposal](../../alpha_research/research/strategies/vol_scaled_momentum_2026-03-13_rejected/proposal.md)
+*platform:* [equity_momentum proposal](../../alpha_research/research/strategies/equity_momentum_2026-03-13_blocked/proposal.md) · [vol_scaled_momentum proposal](../../alpha_research/research/strategies/vol_scaled_momentum_2026-03-13_rejected/proposal.md)
 
 **Statement.** Take the sign of each market's trailing 12-month excess return as a directional signal, size every position to a constant ex-ante volatility target, rebalance monthly, and aggregate across equity index, bond, FX and commodity markets. Refinements to the signal add little; breadth and risk-equalized sizing do the work.
 
