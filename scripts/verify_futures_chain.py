@@ -3,7 +3,8 @@
 Checks (docs/guides/data_verification_sop.md):
   L1  primary-key uniqueness, sentinel leakage
   L2  NaN settles inside the depth, sessions vs exchange calendars (holidays must be
-      NYSE-closed days; gaps on NYSE-open days are listed), rank-0 roll continuity
+      NYSE-closed days; gaps on NYSE-open days are listed), weekend sessions (FAIL),
+      rank-0 roll continuity
   L3  non-positive settles (only exceptions allowed), contract daily moves > 25%
   L4  settle / OI availability never before the session
   L5  ZQ identity: expiry-day settle vs 100 − mean daily EFFR (FRED DFF, direct API);
@@ -124,8 +125,19 @@ def main() -> None:
             "extra_on_nyse_open_days": [
                 str(d.date()) for d in extra.intersection(nyse)
             ],
+            # sessions outside the exchange calendar (listed for review: the calendar
+            # library misses some real CME sessions, e.g. Good Fridays for CMES)
+            "extra_not_in_exchange_calendar": [str(d.date()) for d in extra],
         }
     f["L2_calendar"] = cal_rows
+    # a CME trade date is never a weekend (VA-006: phantom Sunday sessions)
+    f["L2_weekend_sessions"] = sorted(
+        {
+            f"{r} {d.date()}"
+            for r, d in zip(ch.root, ch.session_date)
+            if d.dayofweek >= 5
+        }
+    )
     r0 = ch[ch["rank"] == 0].sort_values(["root", "session_date"]).copy()
     r0["prev_sym"], r0["prev_exp"] = (
         r0.groupby("root").raw_symbol.shift(),
@@ -223,6 +235,7 @@ def main() -> None:
     fail = (
         f["L1_dup_keys"]
         or f["L1_sentinel"]
+        or f["L2_weekend_sessions"]
         or f["L3_non_positive_unexpected"]
         or f["L4_settle_before_session"]
         or f["L6_golden_failures"]

@@ -51,6 +51,7 @@ from alpha_research.quant_data.io.databento_batch import (
     data_files_by_month,
     download_verified,
     fetch_condition,
+    interior_gaps,
     job_files,
     summarize_condition,
     wait_until_done,
@@ -140,6 +141,42 @@ class _MonthLoader:
         return _Month(frames["statistics"], frames["definition"])
 
 
+def prove_empty_months(loader: "_MonthLoader", gaps: list[str]) -> dict[str, str]:
+    """Accept a month without statistics only if no option contract was live in it.
+
+    Weekly series have whole months with no listed contract (E5A: no 5th Monday;
+    E3A 2023-01: the 3rd Monday is a holiday); Databento then has no statistics
+    file and, usually, no definitions file either. When definitions exist they must
+    hold only contracts that expired before the month or list after it (E5A 2017-06:
+    re-sent definitions of contracts that expired 2017-05-30). Any live call/put →
+    the statistics are really missing → fail.
+    """
+    empty: dict[str, str] = {}
+    for month in gaps:
+        if month not in loader.by_month["definition"]:
+            empty[month] = "no definitions"
+            continue
+        defs = loader.load(month).defs
+        m0 = pd.Timestamp(f"{month}-01", tz="UTC")
+        m1 = m0 + pd.offsets.MonthBegin(1)
+        live = (
+            defs[
+                defs["instrument_class"].isin(["C", "P"])
+                & (defs["expiration"] >= m0)
+                & (defs["activation"] < m1)
+            ]
+            if len(defs)
+            else defs
+        )
+        if len(live):
+            raise IngestIntegrityError(
+                f"statistics missing for {month} but {len(live)} contracts were live "
+                f"(e.g. {live['raw_symbol'].iloc[0]})"
+            )
+        empty[month] = "definitions hold no live contract"
+    return empty
+
+
 def ingest_option_chain(
     *,
     parent: str,
@@ -198,19 +235,26 @@ def ingest_option_chain(
             manifest.jobs = jobs
             log.info("jobs %s", jobs)
 
-            files, by_month, job_counts = {}, {}, {}
+            files, by_month, job_counts, windows = {}, {}, {}, {}
             for schema, job_id in jobs.items():
                 details = wait_until_done(client, job_id)
                 job_counts[schema] = int(details["record_count"])
                 files[schema] = job_files(client, job_id)
                 by_month[schema] = data_files_by_month(files[schema], schema)
+                windows[schema] = (details["start"][:10], details["end"][:10])
+            loader = _MonthLoader(client, parent, jobs, files, by_month, tmp, manifest)
+            empty = prove_empty_months(
+                loader, interior_gaps(by_month["statistics"], *windows["statistics"])
+            )
+            manifest.request["empty_months"] = empty
+            for schema, job_id in jobs.items():
                 # leading months without files = product not yet listed (EW3 from 2016)
                 leading = check_file_coverage(
                     by_month[schema],
-                    details["start"][:10],
-                    details["end"][:10],
+                    *windows[schema],
                     f"{schema} job {job_id}",
                     allow_leading_gap=True,
+                    allowed_gaps=empty,
                 )
                 manifest.request[f"{schema}_months_before_inception"] = len(leading)
             no_defs = sorted(set(by_month["statistics"]) - set(by_month["definition"]))
@@ -225,7 +269,6 @@ def ingest_option_chain(
             months = sorted(by_month["statistics"])
             done = {m for m in months if partition_path(clean_root, m).exists()}
             log.info("%d months, %d already written", len(months), len(done))
-            loader = _MonthLoader(client, parent, jobs, files, by_month, tmp, manifest)
             cache: dict[str, _Month] = {}
             anomaly_counts: dict[str, int] = {}
 
@@ -278,7 +321,8 @@ def ingest_option_chain(
             # parent symbology it resolves at the request start and misses instruments
             # listed (or ids recycled) within the window — measured −6% on E1D.OPT,
             # while the batch files matched the job's own record_count exactly.
-            if loader.loaded == set(months):
+            # (loaded ⊇ months: empty-month proofs also read their definition files)
+            if set(months) <= loader.loaded:
                 for schema in SCHEMAS:
                     check_record_count(
                         job_counts[schema],

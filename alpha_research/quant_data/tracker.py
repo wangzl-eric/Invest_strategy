@@ -72,7 +72,7 @@ def record(
         "dataset": dataset,
         "summary": summary,
     }
-    for k, v in (("status", status), ("ref", ref), ("id", item_id)):
+    for k, v in (("status", status), ("ref", _portable_ref(ref)), ("id", item_id)):
         if v:
             event[k] = v
     if details:
@@ -87,6 +87,19 @@ def record(
     return event
 
 
+def _portable_ref(ref: Any) -> str:
+    """Repo-relative form of a path inside the repo (the ledger is committed to a
+    public repo: never store a machine's absolute paths). URLs and paths outside
+    the repo are returned unchanged."""
+    ref = str(ref or "")
+    if not ref or "://" in ref or not os.path.isabs(ref):
+        return ref
+    try:
+        return Path(ref).resolve().relative_to(_REPO.resolve()).as_posix()
+    except ValueError:
+        return ref
+
+
 def record_safely(*args: Any, **kwargs: Any) -> None:
     """``record`` for pipelines: a tracker failure must never fail an ingest."""
     try:
@@ -99,6 +112,13 @@ def record_ingest(dataset: str, manifest: Any, manifest_path: Any = "") -> None:
     """Record a finished ingest from an ``IngestManifest`` (success or failure)."""
     out = getattr(manifest, "outputs", {}) or {}
     anomalies = getattr(manifest, "anomalies", {}) or {}
+    # month-partitioned pipelines (options) report rows per month written in this run
+    monthly = {k: v for k, v in out.items() if isinstance(v, dict) and "rows" in v}
+    if monthly and "rows" not in out:
+        out = {
+            "rows": sum(v["rows"] for v in monthly.values()),
+            "sessions": [min(monthly), max(monthly)],
+        }
     summary = (
         f"rows {out['rows']:,}"
         if "rows" in out

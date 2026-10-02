@@ -3,24 +3,29 @@
 # `known_issues` are accepted for now but still need a fix — research must work around them.
 
 - dataset: databento/futures_chain/cme/1d
-  version: ingest 2026-09-29 (jobs GLBX-20260929-GDBRY9WD7X / GLBX-20260929-NEFQXYQ5JG)
-  report: data/verification/databento/futures_chain/cme/2026-09-30/report.json
+  version: ingest 2026-09-30 (rebuild; jobs GLBX-20260929-GDBRY9WD7X / GLBX-20260929-NEFQXYQ5JG), 260,259 rows
+  report: data/verification/databento/futures_chain/cme/2026-10-01/report.json
   status: WARN
   signed_off_by: user
-  signed_off_at: 2026-09-30
+  signed_off_at: 2026-10-02
+  supersedes: ingest 2026-09-29 (260,269 rows, signed off 2026-09-30). Only differences — 2 phantom Sunday sessions removed (10 rows), GCZ1 2011-08-05 open interest 382,256 -> 373,525 (Monday publication instead of the Sunday re-send)
   exceptions:
     - check_id: L2_calendar
       key: 2014-06-12, 2014-09-23, 2014-09-24, 2014-09-25, 2020-02-27, 2020-06-30
       justification: vendor-degraded dates with no settlement records at Databento; sessions absent, treat as missing (never zero or forward-filled)
       evidence: docs/data/vendor_anomalies.md VA-003
     - check_id: L2_nan_settle
-      key: 25 rows — first listing day of GC/SI serial months (20), SR3 serial months 2022-07-22 (4), RTYM8 2017-07-06 (1)
+      key: 25 of the 50 NaN rows — first listing day of GC/SI serial months (20), SR3 serial months 2022-07-22 (4), RTYM8 2017-07-06 (1); the other 25 are FUT-KI-3
       justification: newly listed contract, no settle and no OI on its first day
       evidence: report.json L2_nan_settle; contract first_seen == session_date
     - check_id: L2_roll_before_expiry
       key: SR3 2022-07-22 (SR3K2 becomes rank 0)
       justification: CME listed SR3 serial months; SR3K2 expires before SR3M2, so expiry ranking is correct — but it is illiquid (OI 15)
       evidence: report.json L2_roll_before_expiry
+    - check_id: L2_calendar_extra
+      key: sessions outside the exchange_calendars calendar — 2010-12-24, Good Fridays (2011-04-22 … 2023-04-07, 2026-04-03 for rates), 2018-12-05, 2025-01-09 (commodities and rates)
+      justification: real CME sessions (abbreviated trading days); the calendar library is incomplete
+      evidence: report.json L2_calendar.extra_not_in_exchange_calendar; no weekend sessions (L2_weekend_sessions empty)
     - check_id: L5_yahoo
       key: GC equal 62% / within 0.5% 86%; ES equal 86% / within 0.5% 99.95%
       justification: accepted at sign-off; GC cause (serial months as rank 0 vs Yahoo active month) not yet confirmed
@@ -29,12 +34,11 @@
       key: 13 moves (CL Apr-2020, NGG2 2022-01-27, NG Jan–Feb 2026, SI 2026-01-30)
       justification: 8 front-month moves equal Yahoo prev and current close exactly; 5 non-front moves consistent with the front month on the same day (SI) or with the Apr-2020 WTI event (CL)
       evidence: cross-check run 2026-09-30 (Yahoo CL=F / NG=F / SI=F)
-  known_issues:
+  resolved_issues:
     - id: FUT-KI-1
-      what: phantom Sunday sessions GC 2011-08-07 (3 NaN rows) and CL 2014-02-23 (5 NaN rows + CLJ4 settle 102.21 vs Friday 102.20)
-      cause: legacy-feed Sunday re-sends carrying a Sunday ts_ref (VA-006)
-      workaround: drop sessions that are not exchange trading days
-      fix: drop non-exchange sessions in the pipeline; verifier must FAIL on sessions outside the exchange calendar
+      what: phantom Sunday sessions GC 2011-08-07 and CL 2014-02-23 (VA-006)
+      resolved: 2026-10-02 — pipeline drops weekend trade dates (`weekend_session`); verifier fails on weekend sessions
+  known_issues:
     - id: FUT-KI-2
       what: RTY sessions 2017-07-06 and 2017-07-07 precede the CME launch (2017-07-10); no OI; causes the RTY "early roll" flag
       workaround: start RTY at 2017-07-10
@@ -48,3 +52,32 @@
       what: expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months, SR3 serials from 2022-07-22)
       workaround: filter to active months or pick by OI when building continuous research series
       fix: add an active-month / OI-based continuous series to the research API
+
+- dataset: databento/options_chain/cme_*/1d   # 26 E-mini S&P option parents: ES, EW, EW1-4, E1A-E5D
+  version: rebuild 2026-09-30 → 2026-10-01 (point-in-time identities, SOP E20), 48,950,698 rows
+  report: data/verification/databento/options_chain/cme/2026-10-01/report.json
+  status: WARN
+  signed_off_by: user
+  signed_off_at: 2026-10-02
+  exceptions:
+    - check_id: L1_conflict
+      key: E4C — E4CV5 C10100, session 2025-09-19 (the only FAIL item of the report)
+      justification: far out-of-the-money call (strike 10100, ES ~6700). Two final-actual settles, 0.05 then 0.00, no preliminary to corroborate; the later 0.00 is kept (settle_conflict = True). Immaterial
+      evidence: cme_e4c _anomalies final_conflict rows, 2025-09-21 / 2025-09-22
+    - check_id: P3d_cross_series
+      key: 39 contracts, E2CF5 vs E2DF5, sessions 2024-12-30 and 2024-12-31
+      justification: E2DF5 expiry moved 2025-01-09 → 01-08 (market closure); in the two sessions after the revision the twin contracts settle 2–3 ticks apart. CME settles them separately
+      evidence: report.json cross_series, examples.cross
+    - check_id: P3b_P3c_expiry_day
+      key: options expiring on the session (457 parity regressions; rows per parent in report.json expiry_day_rows_excluded)
+      justification: same-day expiries settle against the 15:00 CT futures fixing, not the daily settle (median 4.4 bp apart; largest on 2018-02-05, 2020-03-16) — excluded from the forward-vs-futures and lower-bound checks
+      evidence: report.json parity_expiry_day_excluded
+    - check_id: verifier_thresholds
+      key: lower-bound tolerance 2 ticks, all-strike discount factor, same-day expiries excluded
+      justification: revised after runs 1–2 with measured reasons (SOP E22); identity errors (hundreds of points) still fail
+      evidence: scripts/verify_option_chains.py header; docs/guides/data_verification_sop.md E20–E22
+  notes_for_research:
+    - identify contracts by (underlying, expiration, strike, option_type) — never by instrument_id (recycled)
+    - expiration is point in time (a revision applies from the day it was received)
+    - CME's discounting sits above EFFR (implied rate median +15 bp, wide dispersion) — take the discount factor from put-call parity, not from FRED
+    - on its expiry day an option's settle reflects the 15:00 CT fixing, not the futures daily settle

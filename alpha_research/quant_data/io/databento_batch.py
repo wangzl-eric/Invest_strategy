@@ -23,7 +23,7 @@ import warnings
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 import pandas as pd
 
@@ -156,15 +156,17 @@ def check_file_coverage(
     end: str,
     what: str,
     allow_leading_gap: bool = False,
+    allowed_gaps: Iterable[str] = (),
 ) -> list[str]:
     """L0.2: one data file per month in the window.
 
     With ``allow_leading_gap`` the months before the first data file are accepted
     (product inception: EW3 options only exist from 2016) and returned so the
-    caller can record them; any gap after the first data month still fails.
+    caller can record them. Later gaps fail unless listed in ``allowed_gaps`` —
+    months the caller has proven empty (see ``interior_gaps``).
     """
     months = expected_months(start, end)
-    missing = sorted(set(months) - set(by_month))
+    missing = sorted(set(months) - set(by_month) - set(allowed_gaps))
     leading: list[str] = []
     if allow_leading_gap and by_month:
         first = min(by_month)
@@ -175,6 +177,14 @@ def check_file_coverage(
             f"{what}: {len(missing) or len(months)} month file(s) missing: {missing[:12]}"
         )
     return leading
+
+
+def interior_gaps(by_month: dict[str, str], start: str, end: str) -> list[str]:
+    """Months without a file after the first data month (candidates for proof)."""
+    if not by_month:
+        return []
+    first = min(by_month)
+    return [m for m in expected_months(start, end) if m > first and m not in by_month]
 
 
 def check_record_count(expected: int, got: int, what: str) -> None:
