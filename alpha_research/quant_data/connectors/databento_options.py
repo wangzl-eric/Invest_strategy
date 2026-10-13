@@ -20,7 +20,7 @@ from alpha_research.quant_data.connectors.databento_futures import (
     STAT_COLUMNS,
     _anomalies,
     attach_identity,
-    identities,
+    identity_versions,
     normalize_statistics_with_anomalies,
 )
 
@@ -67,7 +67,8 @@ def reduce_statistics(stats: pd.DataFrame) -> pd.DataFrame:
 
 
 def reduce_definitions(defs: pd.DataFrame) -> pd.DataFrame:
-    """One row per instrument identity, **all classes** (index = ts_recv kept).
+    """One row per definition version, **all classes**, at its FIRST receipt
+    (index = ts_recv): identity assignment is point in time on first receipt.
 
     Spreads (T/M) are kept on purpose: a recycled id's non-option periods must
     resolve to their own identity instead of looking unmapped.
@@ -75,10 +76,12 @@ def reduce_definitions(defs: pd.DataFrame) -> pd.DataFrame:
     if defs.empty:
         return pd.DataFrame(columns=_DEF_COLS)
     cols = [c for c in _DEF_COLS if c in defs.columns]
-    d = defs[cols].sort_index()
+    d = defs[cols].sort_index(kind="mergesort")
     keep = (
         ~d.reset_index(drop=True)
-        .duplicated(["instrument_id", "raw_symbol", "expiration"], keep="last")
+        .duplicated(
+            ["instrument_id", "raw_symbol", "expiration", "strike_price"], keep="first"
+        )
         .to_numpy()
     )
     return d[keep]
@@ -88,10 +91,10 @@ def build_option_chain_with_anomalies(
     stats: pd.DataFrame, defs: pd.DataFrame
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     daily, anom = normalize_statistics_with_anomalies(stats)
-    ident = identities(reduce_definitions(defs))
-    if daily.empty or ident.empty:
+    versions = identity_versions(reduce_definitions(defs))
+    if daily.empty or versions.empty:
         return pd.DataFrame(columns=list(OPTION_CHAIN_COLUMNS)), anom
-    chain, id_anom = attach_identity(daily, ident)
+    chain, id_anom = attach_identity(daily, versions)
     if len(id_anom):
         anom = id_anom if anom.empty else pd.concat([anom, id_anom], ignore_index=True)
     chain = chain[

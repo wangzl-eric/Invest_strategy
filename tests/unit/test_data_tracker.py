@@ -81,3 +81,34 @@ def test_pipeline_hook_never_raises(monkeypatch):
         lambda *a, **k: (_ for _ in ()).throw(OSError("read-only")),
     )
     tracker.record_safely("note", DS, "x")  # logs a warning, does not raise
+
+
+def test_record_ingest_sums_monthly_outputs(tmp_tracker):
+    m = SimpleNamespace(
+        status="success",
+        error="",
+        outputs={"2024-01": {"rows": 10}, "2024-02": {"rows": 5}},
+        anomalies={},
+        jobs={},
+        files=[],
+    )
+    tracker.record_ingest("databento/options_chain/cme_es/1d", m)
+    assert tracker.read_events()[0]["summary"] == "rows 15, sessions 2024-01 → 2024-02"
+
+
+def test_refs_inside_the_repo_are_stored_relative(tmp_path, monkeypatch):
+    """The ledger is committed to a public repo: no absolute local paths in `ref`."""
+    from alpha_research.quant_data import tracker
+
+    monkeypatch.setenv("DATA_TRACKER_DIR", str(tmp_path))
+    inside = tracker._REPO / "data_lake" / "clean" / "x" / "_ingest_manifest.json"
+    event = tracker.record("note", "x/y/z/1d", "abs ref", ref=str(inside))
+    assert event["ref"] == "data_lake/clean/x/_ingest_manifest.json"
+    assert str(tracker._REPO) not in (tmp_path / "ledger.jsonl").read_text()
+    # relative refs, URLs and paths outside the repo are left alone
+    assert tracker._portable_ref("docs/data/x.md") == "docs/data/x.md"
+    assert tracker._portable_ref("https://example.com/a") == "https://example.com/a"
+    assert (
+        tracker._portable_ref("/nonexistent/elsewhere.json")
+        == "/nonexistent/elsewhere.json"
+    )

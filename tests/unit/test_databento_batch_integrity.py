@@ -22,6 +22,7 @@ from alpha_research.quant_data.io.databento_batch import (
     download_verified,
     expected_months,
     file_window,
+    interior_gaps,
     summarize_condition,
 )
 
@@ -192,3 +193,30 @@ def test_leading_gap_allowed_for_product_inception_but_not_interior_gap():
     assert leading == ["2015-11", "2015-12"]
     with pytest.raises(IngestIntegrityError):  # strict mode (futures) still fails
         check_file_coverage(by_month, "2015-11-01", "2016-03-01", "s")
+
+
+def test_interior_gap_passes_only_when_proven_empty():
+    files = {
+        "glbx-mdp3-20170501-20170531.statistics.dbn.zst": {},
+        "glbx-mdp3-20170801-20170831.statistics.dbn.zst": {},
+    }
+    by_month = data_files_by_month(files, "statistics")
+    gaps = interior_gaps(by_month, "2017-04-01", "2017-09-01")
+    assert gaps == ["2017-06", "2017-07"]  # leading 2017-04 is not interior
+    with pytest.raises(IngestIntegrityError, match="2017-07"):  # half proven
+        check_file_coverage(
+            by_month,
+            "2017-04-01",
+            "2017-09-01",
+            "s",
+            allow_leading_gap=True,
+            allowed_gaps=["2017-06"],
+        )
+    check_file_coverage(
+        by_month,
+        "2017-04-01",
+        "2017-09-01",
+        "s",
+        allow_leading_gap=True,
+        allowed_gaps=gaps,
+    )

@@ -169,21 +169,22 @@ def normalize_definitions(defs: pd.DataFrame) -> pd.DataFrame:
 IDENTITY_EXPIRY_GAP = pd.Timedelta(days=30)
 
 
-def identities(defs: pd.DataFrame) -> pd.DataFrame:
-    """One row per instrument *identity*, each with an [activation, expiration] interval.
+def identity_versions(defs: pd.DataFrame) -> pd.DataFrame:
+    """Every distinct definition *version*, each tagged with its identity ``_ident``.
 
-    CME recycles instrument ids: in live data (E1D.OPT, 2026) id 42993174 was
-    E1DN6 P6940 until 2026-07-02 and E1DV6 P7475 from 2026-08-21. Keying terms on
-    instrument_id alone attributes one contract's settles to another.
+    A version is (instrument_id, raw_symbol, expiration, class, strike) with
+    ``first_seen`` = its earliest receipt (re-sends — e.g. month-start snapshots of
+    contracts that already expired — never create a new version).
 
-    CME also revises a contract's expiration timestamp (GCX1: 18:30 → 17:30 UTC on
-    2021-11-26; SDA Dec contracts moved a day). Definitions of the same
-    (instrument_id, raw_symbol) whose expirations are within 30 days are one
-    identity — the latest-received definition wins, activation is the earliest.
-    Farther apart they are distinct (raw symbols use a 1-digit year and repeat).
-
-    Finally, identities of one id whose [activation, expiration] intervals overlap
-    are merged (symbol renames); non-overlapping ones (recycling) stay distinct.
+    Versions of one id are ordered by ``first_seen``. A version continues the
+    previous identity only if it is the same contract: same class and strike,
+    expiration within 30 days (CME revises expirations: GCX1 18:30 → 17:30 UTC in
+    2021; SDA and E2DF5 moved a day; ES options renamed "EZH1 C0670" -> "ESH1 C0670"
+    in 2010) AND it appeared before that contract expired. Otherwise the id was
+    recycled to a new contract (E1D.OPT: id 42993174 = E1DN6 P6940 until 2026-07-02,
+    E1DV6 P7475 from 2026-08-21; id 42382116 = E1DJ4 C6800 until 2024-04-04, then
+    E1DK4 C4555). Contract listing ``activation`` is NOT used to order identities:
+    it dates the whole expiry series, not the moment a strike received this id.
     """
     cols = [
         "instrument_id",
@@ -191,99 +192,138 @@ def identities(defs: pd.DataFrame) -> pd.DataFrame:
         "expiration",
         "activation",
         "instrument_class",
+        "first_seen",
+        "_ident",
     ]
     if defs.empty:
         return pd.DataFrame(columns=cols)
     d = defs.reset_index()
     if "ts_recv" not in d.columns:
         d = d.assign(ts_recv=pd.NaT)
-    if "activation" not in d.columns:
-        d = d.assign(activation=pd.NaT)
+    for c in ("activation", "strike_price"):
+        if c not in d.columns:
+            d = d.assign(**{c: pd.NaT if c == "activation" else np.nan})
     d["expiration"] = pd.to_datetime(d["expiration"], utc=True)
     d["activation"] = pd.to_datetime(d["activation"], utc=True)
-    d = d.sort_values("ts_recv", kind="mergesort").drop_duplicates(
-        ["instrument_id", "raw_symbol", "expiration"], keep="last"
+    d["ts_recv"] = pd.to_datetime(d["ts_recv"], utc=True)
+    # no receipt time (hand-built frames): fall back to the listing time
+    d["first_seen"] = (
+        d["ts_recv"]
+        .fillna(d["activation"])
+        .fillna(pd.Timestamp("1970-01-01", tz="UTC"))
     )
-    d = d.sort_values(["instrument_id", "raw_symbol", "expiration"], kind="mergesort")
-    key = [d["instrument_id"], d["raw_symbol"]]
-    new_cluster = d.groupby(key)["expiration"].diff() > IDENTITY_EXPIRY_GAP
-    d["_cluster"] = new_cluster.groupby(key).cumsum()
-    gkey = ["instrument_id", "raw_symbol", "_cluster"]
-    first_activation = d.groupby(gkey)["activation"].transform("min")
-    d = d.assign(activation=first_activation).sort_values("ts_recv", kind="mergesort")
-    d = d.drop_duplicates(gkey, keep="last")
+    vkey = [
+        "instrument_id",
+        "raw_symbol",
+        "expiration",
+        "instrument_class",
+        "strike_price",
+    ]
+    d = d.sort_values("first_seen", kind="mergesort")
+    first_seen = d.groupby(vkey, dropna=False)["first_seen"].transform("min")
+    d = d.drop_duplicates(vkey, keep="last").assign(first_seen=first_seen)
+    d = d.sort_values(["instrument_id", "first_seen"], kind="mergesort").reset_index(
+        drop=True
+    )
 
-    # Same id, overlapping [activation, expiration] = the same contract under a
-    # renamed symbol (ES options: "EZH1 C0670" -> "ESH1 C0670" in 2010; "ESZ5 C0800"
-    # vs " ESZ5 C800" in 2024). CME only recycles an id after the previous holder
-    # expired, so recycled identities never overlap and stay separate.
-    d = d.sort_values(["instrument_id", "activation", "expiration"], kind="mergesort")
-    known = d["activation"].notna()
-    prev_max_exp = d.groupby("instrument_id")["expiration"].transform(
-        lambda x: x.cummax().shift()
+    prev = d.groupby("instrument_id")[
+        ["instrument_class", "strike_price", "expiration"]
+    ].shift()
+    same_terms = (d["instrument_class"] == prev["instrument_class"]) & (
+        (d["strike_price"] == prev["strike_price"])
+        | (d["strike_price"].isna() & prev["strike_price"].isna())
     )
-    new_group = ~known | prev_max_exp.isna() | (d["activation"] > prev_max_exp)
-    d["_grp"] = new_group.groupby(d["instrument_id"]).cumsum()
-    d["activation"] = d.groupby(["instrument_id", "_grp"])["activation"].transform(
+    close_expiry = (d["expiration"] - prev["expiration"]).abs() <= IDENTITY_EXPIRY_GAP
+    while_alive = d["first_seen"] <= prev["expiration"]
+    new_ident = ~(same_terms & close_expiry & while_alive)
+    d["_ident"] = new_ident.groupby(d["instrument_id"]).cumsum()
+    d["activation"] = d.groupby(["instrument_id", "_ident"])["activation"].transform(
         "min"
     )
-    d = d.sort_values("ts_recv", kind="mergesort").drop_duplicates(
-        ["instrument_id", "_grp"], keep="last"
+    return d.drop(columns=[c for c in ("ts_recv", "index") if c in d.columns])
+
+
+def identities(defs: pd.DataFrame) -> pd.DataFrame:
+    """One row per identity (the contract universe): latest version's terms and
+    symbol, earliest activation and first receipt. See ``identity_versions``."""
+    v = identity_versions(defs)
+    if v.empty:
+        return v.drop(columns="_ident")
+    g = v.groupby(["instrument_id", "_ident"])
+    first_seen = g["first_seen"].transform("min")
+    latest = v.assign(first_seen=first_seen).drop_duplicates(
+        ["instrument_id", "_ident"], keep="last"
     )
-    return d.drop(
-        columns=[c for c in ("ts_recv", "index", "_cluster", "_grp") if c in d.columns]
-    ).reset_index(drop=True)
+    return latest.drop(columns="_ident").reset_index(drop=True)
 
 
 def attach_identity(
-    daily: pd.DataFrame, ident: pd.DataFrame
+    daily: pd.DataFrame, defs_or_versions: pd.DataFrame
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Attach to each (instrument_id, session_date) row the identity valid on that session.
+    """Attach to each (instrument_id, session_date) row the contract that held the id.
 
-    Valid means activation day <= session <= expiration day (missing activation =
-    unbounded below). Rows with no valid identity (``unmapped_instrument``) or
-    several (``identity_ambiguous``) are dropped and returned as anomalies.
+    Point in time: only versions first received on or before the session day count,
+    and the contract must not have expired before the session (expiration as known
+    then). If two contracts qualify — an id recycled on the old holder's expiry day —
+    the older one keeps that session. Within one contract the latest-known version
+    supplies the terms (expiration revisions are not applied retroactively); the
+    symbol is the contract's latest name (renames are cosmetic). Rows with no holder
+    are dropped as ``unmapped_instrument``.
     """
     empty = pd.DataFrame(columns=list(ANOMALY_COLUMNS))
     if daily.empty:
         return daily, empty
+    v = (
+        defs_or_versions
+        if "_ident" in defs_or_versions.columns
+        else identity_versions(defs_or_versions)
+    )
+    name = v.drop_duplicates(["instrument_id", "_ident"], keep="last").set_index(
+        ["instrument_id", "_ident"]
+    )["raw_symbol"]
+    ident_first = (
+        v.groupby(["instrument_id", "_ident"])["first_seen"]
+        .min()
+        .rename("_ident_first")
+    )
     m = (
         daily.reset_index(drop=True)
         .reset_index(names="_row")
-        .merge(ident, on="instrument_id", how="left")
+        .merge(v, on="instrument_id", how="left")
+        .join(ident_first, on=["instrument_id", "_ident"])
     )
+    seen_day = m["first_seen"].dt.tz_localize(None).dt.normalize()
     exp_day = m["expiration"].dt.tz_localize(None).dt.normalize()
-    act_day = m["activation"].dt.tz_localize(None).dt.normalize()
-    inside = (
-        m["expiration"].notna()
-        & (exp_day >= m["session_date"])
-        & (act_day.isna() | (act_day <= m["session_date"]))
+    known = m["expiration"].notna() & (seen_day <= m["session_date"])
+    # latest known version of each contract as of the session
+    m = m[known].sort_values(["_row", "_ident", "first_seen"], kind="mergesort")
+    m = m.drop_duplicates(["_row", "_ident"], keep="last")
+    m = m[exp_day.loc[m.index] >= m["session_date"]]
+    # recycled on the old holder's expiry day: the older contract keeps the session
+    m = m.sort_values(["_row", "_ident_first"], kind="mergesort").drop_duplicates(
+        "_row", keep="first"
     )
-    hits = inside.groupby(m["_row"]).sum()
-    anomalies = []
-    for kind, rows in (
-        ("unmapped_instrument", hits[hits == 0].index),
-        ("identity_ambiguous", hits[hits > 1].index),
-    ):
-        if len(rows):
-            bad = daily.reset_index(drop=True).loc[rows]
-            a = bad.assign(
-                stat_type=np.nan,
-                ts_recv=bad.get("settle_available_at"),
-                price=bad.get("settle"),
-                quantity=np.nan,
-            )
-            anomalies.append(
-                _anomalies(
-                    a, kind, "no single definition valid on this session; dropped"
-                )
-            )
+    m["raw_symbol"] = name.reindex(
+        pd.MultiIndex.from_frame(m[["instrument_id", "_ident"]])
+    ).to_numpy()
+    unmapped = sorted(set(range(len(daily))) - set(m["_row"]))
+    anom = empty
+    if unmapped:
+        bad = daily.reset_index(drop=True).loc[unmapped]
+        a = bad.assign(
+            stat_type=np.nan,
+            ts_recv=bad.get("settle_available_at"),
+            price=bad.get("settle"),
+            quantity=np.nan,
+        )
+        anom = _anomalies(
+            a, "unmapped_instrument", "no contract held this id on the session; dropped"
+        )
     ok = (
-        m[inside & m["_row"].map(hits).eq(1)]
-        .drop(columns="_row")
+        m.sort_values("_row")
+        .drop(columns=["_row", "first_seen", "_ident", "_ident_first"])
         .reset_index(drop=True)
     )
-    anom = pd.concat(anomalies, ignore_index=True) if anomalies else empty
     return ok, anom
 
 
@@ -324,6 +364,19 @@ def clean_statistics(stats: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         )
     s.loc[bad_q, "quantity"] = np.nan
     s.loc[bad_p, "price"] = np.nan
+
+    # CME trade dates are Monday–Friday (the Sunday-evening open belongs to Monday).
+    # A weekend ts_ref is a re-send, never a session: GC 2011-08-07 and CL 2014-02-23
+    # (Sundays; Friday's settles re-sent plus a spurious CLJ4 102.21 vs 102.20), ES
+    # options 2023-07-15 and 2024-12-07 (Saturdays). VA-006.
+    weekend = s["session_date"].notna() & (s["session_date"].dt.dayofweek >= 5)
+    if weekend.any():
+        anomalies.append(
+            _anomalies(
+                s[weekend], "weekend_session", "trade date on a weekend; excluded"
+            )
+        )
+        s = s[~weekend]
 
     # A settle for session D is struck during D's US hours, so a settle record
     # received before D 00:00 UTC (the evening that opens trade date D) is the

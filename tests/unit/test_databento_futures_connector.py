@@ -521,3 +521,18 @@ def test_config_requires_key(monkeypatch):
     )  # force the no-dotenv path; repo .env is not read
     with pytest.raises(ValueError):
         mod.DatabentoConfig.from_env()
+
+
+def test_weekend_trade_date_is_excluded():
+    """Real pattern (CL 2014-02-23, a Sunday): Friday's settles re-sent with a Sunday ts_ref,
+    plus a spurious CLJ4 102.21 (Friday settled 102.20)."""
+    daily, anom = normalize_statistics_with_anomalies(
+        _stats(
+            [
+                _stat("2014-02-21 19:30", 1, "2014-02-21", 3, 102.20, flags=3),
+                _stat("2014-02-23 19:00", 1, "2014-02-23", 3, 102.21, flags=3),
+            ]
+        )
+    )
+    assert daily["session_date"].tolist() == [pd.Timestamp("2014-02-21")]
+    assert anom["kind"].tolist() == ["weekend_session"]
