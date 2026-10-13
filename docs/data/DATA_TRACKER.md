@@ -8,6 +8,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 | Dataset | Last ingest | Last verification | Sign-off | Open issues |
 |---|---|---|---|---|
+| `databento/bars/cme_futures/1m` | success 2026-10-12 · rows 88,143,269, sessions 2010-06-06 → 2026-09-27 | WARN 2026-10-12 | WARN 2026-10-13 | — |
 | `databento/futures_chain/cme/1d` | success 2026-09-30 · rows 260,259, sessions 2010-06-07 → 2026-09-25 | WARN 2026-09-30 | WARN 2026-10-02 | FUT-KI-2, FUT-KI-3, FUT-KI-4, VA-001, VA-003 |
 | `databento/options_chain/cme_e1a/1d` | success 2026-10-01 · 230 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_e1b/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
@@ -58,6 +59,20 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: in ticket draft, user to submit
 
 ## Log
+
+### 2026-10-13
+
+- `signoff WARN` `databento/bars/cme_futures/1m` — 1-minute bars signed off (88,143,269 bars). Exceptions: vendor-degraded dates without settles; legacy ES/NQ volume ratio; revised settle-in-range gate (liquid contract-days). ([ref](../../data/verification/databento/bars/cme_futures/2026-10-13/report.json))
+- `note` `databento/bars/cme_futures/1m` — Trade-date rule: Chicago time + 7 h; holiday Globex sessions roll to the next session (chain sessions ∪ traded vendor-degraded days — exchange_calendars counts holiday sessions as sessions, so it is not the reference). Settlement-minute discovery matched every root's official window. ([ref](../../config/data_exceptions.yaml))
+
+### 2026-10-12
+
+- `ingest success` `databento/bars/cme_futures/1m` — rows 88,143,269, sessions 2010-06-06 → 2026-09-27 ([ref](../../data_lake/clean/databento/bars/cme_futures/1m/_ingest_manifest.json))
+- `verify FAIL` `databento/bars/cme_futures/1m` — rows 88,143,269; L1 clean=True; weekend bars 0; golden True ([ref](../../data/verification/databento/bars/cme_futures/2026-10-12/report.json))
+- `ingest success` `databento/bars/cme_futures/1m` — rows 88,143,269, sessions 2010-06-06 → 2026-09-27 ([ref](../../data_lake/clean/databento/bars/cme_futures/1m/_ingest_manifest.json))
+- `verify WARN` `databento/bars/cme_futures/1m` — rows 88,143,269; L1 clean=True; weekend bars 0; golden True ([ref](../../data/verification/databento/bars/cme_futures/2026-10-12/report.json))
+- `ingest success` `databento/bars/cme_futures/1m` — rows 88,143,269, sessions 2010-06-06 → 2026-09-27 ([ref](../../data_lake/clean/databento/bars/cme_futures/1m/_ingest_manifest.json))
+- `verify WARN` `databento/bars/cme_futures/1m` — rows 88,143,269; L1 clean=True; weekend bars 0; golden True ([ref](../../data/verification/databento/bars/cme_futures/2026-10-13/report.json))
 
 ### 2026-10-02
 

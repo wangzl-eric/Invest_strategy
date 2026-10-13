@@ -81,3 +81,28 @@
     - expiration is point in time (a revision applies from the day it was received)
     - CME's discounting sits above EFFR (implied rate median +15 bp, wide dispersion) — take the discount factor from put-call parity, not from FRED
     - on its expiry day an option's settle reflects the 15:00 CT fixing, not the futures daily settle
+
+- dataset: databento/bars/cme_futures/1m
+  version: ingest 2026-10-13 (job GLBX-20261002-3SP47JRMNA, definitions GLBX-20260929-NEFQXYQ5JG), 88,143,269 bars, 15 roots, continuous c.0-c.2 resolved to contracts
+  report: data/verification/databento/bars/cme_futures/2026-10-13/report.json
+  status: WARN
+  signed_off_by: user
+  signed_off_at: 2026-10-13
+  exceptions:
+    - check_id: L2_bar_dates_not_chain_sessions
+      key: 2020-02-27, 2020-06-30 (all roots with bars those days)
+      justification: vendor-degraded dates — bars exist but the settle chain has no settlements (VA-003); nothing to reconcile against
+      evidence: report.json per_root.bar_dates_not_chain_sessions_examples
+    - check_id: L5_volume_ratio
+      key: ES / NQ rank 0, 4–6% of sessions, almost all 2010–2012
+      justification: Globex bar volume exceeds the legacy-feed cleared volume by a median 0.3% (p90 1%); legacy (< 2015-11) cleared-volume semantics, a few days near 2x look like partial records. Volume ratio is informational; prices unaffected
+      evidence: verification run 2026-10-13 (ES 179 days, NQ 251 days > 1)
+    - check_id: verifier_thresholds
+      key: settle-in-range gate on liquid contract-days (>= 60 traded minutes, any rank), equity-index expiry days and vendor-degraded dates excluded
+      justification: revised after run 1 — rank 0 of GC/SI/HG/SR3/SDA is often an illiquid serial month (FUT-KI-4) whose settle comes from spreads; measured 99.2–100% per root on liquid days
+      evidence: scripts/verify_futures_bars.py header
+  notes_for_research:
+    - join bars to the settle chain on (trade_date, raw_symbol); take front / active contract from the chain, not from a continuous symbol
+    - ts_event = bar OPEN (UTC); the settlement bar is e.g. 13:28 CT for CL (14:28–14:30 ET window), 14:59 CT for ES
+    - a missing minute means no trade, never zero volume
+    - holiday Globex trading carries the next trade date (rolled in the pipeline)
