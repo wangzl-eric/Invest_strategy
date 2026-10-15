@@ -40,7 +40,7 @@ class PnLScheduler:
                     extra={"timestamp": start_ts, "account_id": self.account_id},
                 )
 
-                ibkr_client = IBKRClient()
+                ibkr_client = IBKRClient.shared("dashboard")
                 data_fetcher = DataFetcher(ibkr_client)
 
                 # Connect, fetch account snapshot AND PnL, then disconnect

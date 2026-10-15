@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """Start the IBKR data scheduler to automatically fetch account data."""
-import sys
 import asyncio
 import logging
+import sys
 from pathlib import Path
 
 # Script lives in bin/; add repo root (its parent) to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from dashboard.backend.scheduler import scheduler
-from core.ibkr_client import IBKRClient
+from core.ibkr_client import IBKRClient  # noqa: E402 (after the sys.path insert)
+from dashboard.backend.scheduler import scheduler  # noqa: E402
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -30,11 +29,13 @@ async def main():
         logger.info("No account ID provided. Will auto-detect from IBKR.")
 
     # Create and connect IBKR client
-    ibkr_client = IBKRClient()
+    ibkr_client = IBKRClient.shared("scheduler")
 
     logger.info("Connecting to IBKR TWS/Gateway...")
     if not await ibkr_client.connect():
-        logger.error("Failed to connect to IBKR. Make sure TWS/Gateway is running and API is enabled.")
+        logger.error(
+            "Failed to connect to IBKR. Make sure TWS/Gateway is running and API is enabled."
+        )
         sys.exit(1)
 
     logger.info("Successfully connected to IBKR!")
@@ -43,16 +44,20 @@ async def main():
     if not account_id:
         try:
             account_summary = await ibkr_client.get_account_summary()
-            account_id = account_summary.get('AccountId')
+            account_id = account_summary.get("AccountId")
             if account_id:
                 logger.info(f"Auto-detected account ID: {account_id}")
             else:
-                logger.warning("Could not auto-detect account ID. Please provide it as an argument.")
+                logger.warning(
+                    "Could not auto-detect account ID. Please provide it as an argument."
+                )
         except Exception as e:
             logger.warning(f"Could not auto-detect account ID: {e}")
 
     if not account_id:
-        logger.error("Account ID is required. Usage: python start_scheduler.py <ACCOUNT_ID>")
+        logger.error(
+            "Account ID is required. Usage: python start_scheduler.py <ACCOUNT_ID>"
+        )
         await ibkr_client.disconnect()
         sys.exit(1)
 

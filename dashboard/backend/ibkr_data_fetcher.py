@@ -136,7 +136,7 @@ class IBKRDataFetcher:
         if self._client is None:
             from core.ibkr_client import IBKRClient
 
-            self._client = IBKRClient()
+            self._client = IBKRClient.shared("dashboard")
         return self._client
 
     async def fetch_equities(

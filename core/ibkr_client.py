@@ -1,13 +1,35 @@
-"""IBKR API client wrapper with connection management and error handling."""
+"""IBKR API client wrapper with connection management and error handling.
+
+Read-only by default (``settings.ibkr.readonly``): analytics never places orders;
+also enable *Read-Only API* in IB Gateway. Each component connects with its own
+client id (``IBKRClient(component="dashboard")``) so concurrent processes do not
+kick each other off (IB error 326).
+
+Sources of truth: account P&L comes from IB's PnL subscription (``reqPnL``); trade
+history beyond the current day comes from Flex statements, not from this API.
+"""
 import asyncio
 import logging
+import math
 import os
+import re
 import time
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 import pandas as pd
-from ib_insync import IB, Contract, Forex, Future, Stock
+from ib_insync import (
+    IB,
+    ContFuture,
+    Contract,
+    ExecutionFilter,
+    Forex,
+    Future,
+    FuturesOption,
+    Index,
+    Option,
+    Stock,
+)
 
 from core.config import settings
 
@@ -21,7 +43,7 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
-# Valid durations for historical data requests
+# Common durations for historical data requests (any "<n> S|D|W|M|Y" is accepted)
 HISTORICAL_DURATIONS = [
     "1 D",
     "2 D",
@@ -44,7 +66,9 @@ HISTORICAL_DURATIONS = [
     "2 Y",
     "3 Y",
     "5 Y",
+    "10 Y",
 ]
+_DURATION_RE = re.compile(r"^[1-9]\d* [SDWMY]$")
 
 # Valid intervals for historical data
 HISTORICAL_INTERVALS = [
@@ -71,12 +95,54 @@ HISTORICAL_INTERVALS = [
     "1 month",
 ]
 
+# IB's "no value" markers: NaN, and DBL_MAX / INT_MAX for unset numeric fields
+_UNSET = 1.7976931348623157e308
+
+
+def _num(value: Any) -> Optional[float]:
+    """IB number -> float; None for missing, NaN or IB's unset marker. Zero stays zero."""
+    if value is None:
+        return None
+    try:
+        x = float(value)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(x) or math.isinf(x) or abs(x) >= _UNSET or x == 2147483647:
+        return None
+    return x
+
+
+def duration_for_range(start: datetime, end: datetime) -> str:
+    """Smallest IB duration string that covers [start, end]."""
+    days = max(1, (pd.Timestamp(end) - pd.Timestamp(start)).days + 1)
+    if days <= 365:
+        return f"{days} D"
+    return f"{math.ceil(days / 365)} Y"
+
+
+_SHARED: Dict[str, "IBKRClient"] = {}
+
 
 class IBKRClient:
-    """IBKR API client with automatic reconnection and error handling."""
+    """IBKR API client with automatic reconnection and error handling.
 
-    def __init__(self):
+    Use ``IBKRClient.shared(component)`` in long-running processes; construct
+    directly only for a one-off connection with its own client id.
+    """
+
+    def __init__(
+        self, component: Optional[str] = None, client_id: Optional[int] = None
+    ):
+        """``component``: dashboard | scheduler | research | execution — picks the
+        fixed client id (settings.ibkr.client_id_<component>); ``client_id`` overrides.
+        """
         self.ib = IB()
+        self.component = component
+        self.client_id = (
+            client_id
+            if client_id is not None
+            else settings.ibkr.client_id_for(component)
+        )
         self.connected = False
         self.connection_attempts = 0
         self.max_retries = 5
@@ -84,27 +150,31 @@ class IBKRClient:
         self._handlers_setup = False
         self._setup_event_handlers()
 
+    @classmethod
+    def shared(cls, component: str = "research") -> "IBKRClient":
+        """One connection per component per process (a second connection with the same
+        client id would kick the first off). ``disconnect()`` on a shared client is a
+        no-op unless ``force=True``: callers that "clean up" after a request must not
+        close the connection everyone else is using."""
+        client = _SHARED.get(component)
+        if client is None:
+            client = cls(component=component)
+            client._shared = True
+            _SHARED[component] = client
+        return client
+
     def _setup_event_handlers(self):
         """Set up event handlers for connection, disconnection, and errors."""
         if self._handlers_setup:
             return
-
-        # Set up disconnect handler
         self.ib.disconnectedEvent += self._on_disconnect
-
-        # Set up error handler to catch login/connection issues
         self.ib.errorEvent += self._on_error
-
-        # Set up connected event handler
         self.ib.connectedEvent += self._on_connected
-
         self._handlers_setup = True
 
     def _on_connected(self):
         """Handle successful connection event."""
-        logger.info(
-            "IBKR connection established - login notification should appear in TWS/Gateway"
-        )
+        logger.info("IBKR connection established (clientId=%s)", self.client_id)
         self.connected = True
 
     def _on_disconnect(self):
@@ -114,40 +184,40 @@ class IBKRClient:
 
     def _on_error(self, reqId, errorCode, errorString, contract):
         """Handle error events from IBKR."""
-        # Error code 502 = Couldn't connect to TWS. Valid id is -1.
-        # Error code 504 = Not connected
-        # Error code 1100 = Connectivity between IB and TWS has been lost
-        # Error code 1101 = Connectivity between IB and TWS has been restored
-        # Error code 1102 = Not connected
-        # Error code 2119 = A socket connection was established to the server, but the login process failed
-        # Error code 2104 = A market data farm is connected
-        # Error code 2106 = A historical data farm connection is OK
-
-        if errorCode in [502, 504, 1100, 1102]:
+        # 326  = client id already in use
+        # 502  = couldn't connect to TWS/Gateway; 504 = not connected
+        # 1100 = connectivity lost; 1101/1102 = restored
+        # 2119 = socket established but login failed
+        # 2104/2106/2158 = market / historical / sec-def data farm OK (informational)
+        # 162  = historical data pacing violation or no data; 354/10167 = no market data subscription
+        if errorCode == 326:
+            logger.error(
+                "IBKR client id %s already in use — another process uses this component's id",
+                self.client_id,
+            )
+            self.connected = False
+        elif errorCode in [502, 504, 1100]:
             logger.warning(f"IBKR connection error (code {errorCode}): {errorString}")
             self.connected = False
         elif errorCode == 2119:
             logger.error(f"IBKR login failed (code {errorCode}): {errorString}")
-            logger.error("Please check TWS/Gateway and approve the connection request")
             self.connected = False
-        elif errorCode == 1101:
+        elif errorCode in [1101, 1102]:
             logger.info(f"IBKR connection restored (code {errorCode}): {errorString}")
             self.connected = True
-        elif errorCode in [2104, 2106]:
-            # These are informational messages, not errors
-            logger.debug(f"IBKR info (code {errorCode}): {errorString}")
-        elif errorCode > 2000:
-            # Server errors (2000+) are usually informational
+        elif errorCode in [354, 10167, 10168]:
+            logger.info(
+                f"IBKR market data not subscribed (code {errorCode}): {errorString}"
+            )
+        elif errorCode >= 2000:
             logger.debug(f"IBKR server message (code {errorCode}): {errorString}")
         else:
-            # Other errors
             logger.warning(f"IBKR error (code {errorCode}): {errorString}")
 
     async def connect(self) -> bool:
         """Connect to IBKR with circuit breaker protection."""
         try:
             if ibkr_circuit_breaker:
-                # Check if circuit is open before attempting async connect
                 if ibkr_circuit_breaker.state.value == "open":
                     from datetime import datetime as _dt
 
@@ -164,109 +234,85 @@ class IBKRClient:
 
                 result = await self._connect_impl()
 
-                if ibkr_circuit_breaker:
-                    if result:
-                        ibkr_circuit_breaker.failure_count = 0
-                        if ibkr_circuit_breaker.state.value == "half_open":
-                            ibkr_circuit_breaker.success_count += 1
-                            if ibkr_circuit_breaker.success_count >= 2:
-                                ibkr_circuit_breaker.state = CircuitState.CLOSED
-                    else:
-                        ibkr_circuit_breaker.failure_count += 1
-                        from datetime import datetime as _dt
+                if result:
+                    ibkr_circuit_breaker.failure_count = 0
+                    if ibkr_circuit_breaker.state.value == "half_open":
+                        ibkr_circuit_breaker.success_count += 1
+                        if ibkr_circuit_breaker.success_count >= 2:
+                            ibkr_circuit_breaker.state = CircuitState.CLOSED
+                else:
+                    ibkr_circuit_breaker.failure_count += 1
+                    from datetime import datetime as _dt
 
-                        ibkr_circuit_breaker.last_failure_time = _dt.utcnow()
-                        if (
-                            ibkr_circuit_breaker.failure_count
-                            >= ibkr_circuit_breaker.failure_threshold
-                        ):
-                            ibkr_circuit_breaker.state = CircuitState.OPEN
-                            logger.warning(
-                                f"Circuit breaker OPEN after {ibkr_circuit_breaker.failure_count} failures"
-                            )
-
+                    ibkr_circuit_breaker.last_failure_time = _dt.utcnow()
+                    if (
+                        ibkr_circuit_breaker.failure_count
+                        >= ibkr_circuit_breaker.failure_threshold
+                    ):
+                        ibkr_circuit_breaker.state = CircuitState.OPEN
+                        logger.warning(
+                            f"Circuit breaker OPEN after {ibkr_circuit_breaker.failure_count} failures"
+                        )
                 return result
-            else:
-                return await self._connect_impl()
+            return await self._connect_impl()
         except Exception as e:
             logger.error(f"Circuit breaker prevented connection: {e}")
             return False
 
     async def _connect_impl(self) -> bool:
-        """Connect to IBKR TWS/Gateway.
-
-        Note: When connecting, TWS/Gateway will show a popup asking you to
-        confirm the connection. You must approve this in TWS/Gateway for the
-        connection to succeed.
-        """
+        """Connect to IB Gateway / TWS (read-only unless settings.ibkr.readonly is False)."""
         if self.connected and self.ib.isConnected():
             return True
 
-        # Ensure event handlers are set up
         self._setup_event_handlers()
 
         for attempt in range(self.max_retries):
             try:
                 logger.info(
-                    f"Attempting to connect to IBKR at {settings.ibkr.host}:{settings.ibkr.port} "
-                    f"(attempt {attempt + 1}/{self.max_retries})"
+                    "Connecting to IBKR at %s:%s clientId=%s readonly=%s (attempt %d/%d)",
+                    settings.ibkr.host,
+                    settings.ibkr.port,
+                    self.client_id,
+                    settings.ibkr.readonly,
+                    attempt + 1,
+                    self.max_retries,
                 )
-                logger.info(
-                    "NOTE: If this is the first connection, TWS/Gateway will show a popup. "
-                    "Please approve the connection in TWS/Gateway."
-                )
-
                 await self.ib.connectAsync(
                     host=settings.ibkr.host,
                     port=settings.ibkr.port,
-                    clientId=settings.ibkr.client_id,
+                    clientId=self.client_id,
                     timeout=settings.ibkr.timeout,
+                    readonly=settings.ibkr.readonly,
                 )
-
-                # Wait for connection + initial account data subscription
-                await asyncio.sleep(1)
-
-                # Verify connection is actually established
                 if self.ib.isConnected():
                     self.connected = True
                     self.connection_attempts = 0
-                    logger.info("Successfully connected to IBKR")
-
-                    # Wait for account data to arrive (TWS streams it after connect)
-                    for _wait in range(10):
+                    # 3 = delayed (free); live needs a market data subscription
+                    self.ib.reqMarketDataType(settings.ibkr.market_data_type)
+                    for _ in range(10):  # account data streams in after connect
                         if self.ib.accountValues():
-                            logger.info("Account data is ready")
                             break
                         await asyncio.sleep(0.5)
                     else:
                         logger.warning(
                             "Account data not received within 5 s — queries may return empty results"
                         )
-
                     return True
-                else:
-                    logger.warning(
-                        "Connection call succeeded but connection not established"
-                    )
-                    self.connected = False
+                logger.warning(
+                    "Connection call returned but connection not established"
+                )
+                self.connected = False
 
             except Exception as e:
                 self.connection_attempts += 1
-                error_msg = str(e)
-
-                # Check if error is related to login/connection
-                if "login" in error_msg.lower() or "connection" in error_msg.lower():
-                    logger.warning(
-                        f"Connection attempt {attempt + 1} failed: {e}\n"
-                        "This may be because:\n"
-                        "1. TWS/Gateway is not running\n"
-                        "2. The connection request was not approved in TWS/Gateway\n"
-                        "3. The port number is incorrect\n"
-                        "4. API access is not enabled in TWS/Gateway settings"
-                    )
-                else:
-                    logger.warning(f"Connection attempt {attempt + 1} failed: {e}")
-
+                logger.warning(
+                    "Connection attempt %d failed: %s — is IB Gateway running and logged in, "
+                    "API enabled, port %s correct, and client id %s free?",
+                    attempt + 1,
+                    e,
+                    settings.ibkr.port,
+                    self.client_id,
+                )
                 if attempt < self.max_retries - 1:
                     await asyncio.sleep(self.retry_delay)
                 else:
@@ -277,7 +323,6 @@ class IBKRClient:
 
     async def ensure_connected(self) -> bool:
         """Ensure connection is active, reconnect if necessary."""
-        # Check both our internal state and the actual IB connection status
         if not self.connected or not self.ib.isConnected():
             logger.info(
                 "Connection lost or not established, attempting to reconnect..."
@@ -286,230 +331,190 @@ class IBKRClient:
             return await self.connect()
         return True
 
-    async def disconnect(self):
-        """Disconnect from IBKR."""
-        if self.connected:
+    async def disconnect(self, force: bool = False):
+        """Disconnect from IBKR (ignored for a shared client unless ``force``)."""
+        if getattr(self, "_shared", False) and not force:
+            logger.debug("disconnect() ignored on the shared %s client", self.component)
+            return
+        if self.ib.isConnected():
             try:
                 self.ib.disconnect()
-                self.connected = False
                 logger.info("Disconnected from IBKR")
             except Exception as e:
                 logger.error(f"Error disconnecting: {e}")
+        self.connected = False
+
+    # ------------------------------------------------------------------ account
+
+    def _account(self, account_id: Optional[str]) -> str:
+        if account_id:
+            return account_id
+        accounts = self.ib.managedAccounts()
+        if accounts:
+            return accounts[0]
+        return os.getenv("IBKR_ACCOUNT_ID", "") or getattr(
+            settings.ibkr, "account_id", ""
+        )
 
     async def get_account_summary(
         self, account_id: Optional[str] = None
     ) -> Dict[str, Any]:
-        """Get account summary."""
+        """Account summary (base currency values)."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
-        try:
-            account_values = self.ib.accountValues(account_id)
-
-            summary = {}
-            for av in account_values:
-                if av.tag in [
-                    "TotalCashValue",
-                    "NetLiquidation",
-                    "BuyingPower",
-                    "GrossPositionValue",
-                    "AvailableFunds",
-                    "ExcessLiquidity",
-                ]:
-                    try:
-                        summary[av.tag] = float(av.value)
-                    except (ValueError, TypeError):
-                        summary[av.tag] = av.value
-
-            # Get account ID if not provided
-            if account_id is None and account_values:
-                summary["AccountId"] = account_values[0].account
-
-            # Fallback to configured account ID from env / config
-            if "AccountId" not in summary and account_id:
-                summary["AccountId"] = account_id
-            if "AccountId" not in summary:
-                env_acct = os.getenv("IBKR_ACCOUNT_ID", "") or getattr(
-                    settings.ibkr, "account_id", ""
-                )
-                if env_acct:
-                    summary["AccountId"] = env_acct
-                    logger.info(f"Using configured IBKR_ACCOUNT_ID: {env_acct}")
-
-            return summary
-
-        except Exception as e:
-            logger.error(f"Error fetching account summary: {e}")
-            raise
+        account = self._account(account_id)
+        tags = {
+            "TotalCashValue",
+            "NetLiquidation",
+            "BuyingPower",
+            "GrossPositionValue",
+            "AvailableFunds",
+            "ExcessLiquidity",
+        }
+        # IB may send a tag once per currency plus a "BASE" row converted to the
+        # account's base currency: prefer BASE, else the single reported row.
+        rows: Dict[str, Any] = {}
+        for av in self.ib.accountValues(account):
+            if av.tag in tags and (av.tag not in rows or av.currency == "BASE"):
+                rows[av.tag] = av
+        summary: Dict[str, Any] = {}
+        for tag, av in rows.items():
+            value = _num(av.value)
+            summary[tag] = value if value is not None else av.value
+        # base currency = the currency NetLiquidation is reported in (IB's "Currency"
+        # row for BASE literally holds the value "BASE", so it cannot be used)
+        nl = [
+            av
+            for av in self.ib.accountValues(account)
+            if av.tag == "NetLiquidation" and av.currency != "BASE"
+        ]
+        summary["Currency"] = nl[0].currency if nl else None
+        summary["AccountId"] = account or None
+        return summary
 
     async def get_positions(
         self, account_id: Optional[str] = None
     ) -> list[Dict[str, Any]]:
-        """Get current positions with market data using portfolio().
-
-        Uses ib.portfolio() which returns PortfolioItem objects that already contain
-        marketPrice, marketValue, and unrealizedPnL from IBKR.
-        """
+        """Current positions with IB's mark, market value and unrealized PnL."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
-        try:
-            # Use portfolio() which returns PortfolioItem with market data included
-            portfolio_items = self.ib.portfolio(account_id)
-
-            result = []
-            for item in portfolio_items:
-                position_data = {
+        result = []
+        for item in self.ib.portfolio(self._account(account_id)):
+            c = item.contract
+            result.append(
+                {
                     "account": item.account,
                     "contract": {
-                        "symbol": item.contract.symbol,
-                        "secType": item.contract.secType,
-                        "currency": item.contract.currency,
-                        "exchange": item.contract.exchange
-                        or item.contract.primaryExchange,
+                        "conId": c.conId,
+                        "symbol": c.symbol,
+                        "localSymbol": c.localSymbol,
+                        "secType": c.secType,
+                        "currency": c.currency,
+                        "exchange": c.exchange or c.primaryExchange,
+                        "multiplier": c.multiplier or None,
+                        "expiry": c.lastTradeDateOrContractMonth or None,
+                        "strike": _num(c.strike) or None,
+                        "right": c.right or None,
                     },
-                    "position": item.position,
-                    "avgCost": float(item.averageCost) if item.averageCost else 0.0,
-                    "marketPrice": float(item.marketPrice)
-                    if item.marketPrice
-                    else None,
-                    "marketValue": float(item.marketValue)
-                    if item.marketValue
-                    else None,
-                    "unrealizedPnL": float(item.unrealizedPNL)
-                    if item.unrealizedPNL
-                    else None,
+                    "position": _num(item.position),
+                    # IB averageCost includes the multiplier for futures and options
+                    "avgCost": _num(item.averageCost),
+                    "marketPrice": _num(item.marketPrice),
+                    "marketValue": _num(item.marketValue),
+                    "unrealizedPnL": _num(item.unrealizedPNL),
+                    "realizedPnL": _num(item.realizedPNL),
                 }
+            )
+        return result
 
-                logger.debug(
-                    f"Position {item.contract.symbol}: "
-                    f"qty={item.position}, avgCost={item.averageCost}, "
-                    f"marketPrice={item.marketPrice}, marketValue={item.marketValue}, "
-                    f"unrealizedPnL={item.unrealizedPNL}"
-                )
+    async def get_pnl(
+        self, account_id: Optional[str] = None, wait_seconds: float = 5.0
+    ) -> Dict[str, Any]:
+        """Account P&L from IB's PnL subscription (``reqPnL``).
 
-                result.append(position_data)
-
-            return result
-
-        except Exception as e:
-            logger.error(f"Error fetching positions: {e}")
-            raise
-
-    async def get_pnl(self, account_id: Optional[str] = None) -> Dict[str, Any]:
-        """Get PnL information using portfolio data for accurate unrealized PnL.
-
-        Uses ib.portfolio() to get accurate unrealized PnL from IBKR,
-        and calculates realized PnL from the difference.
+        IB reports ``dailyPnL`` (today), ``unrealizedPnL`` and ``realizedPnL`` (as
+        defined by IB's account PnL). Values IB has not sent yet are None — never 0.
+        The previous implementation derived realized PnL as NetLiquidation − cash −
+        cost basis − unrealized, which is ~0 by construction.
         """
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
+        account = self._account(account_id)
+        summary = await self.get_account_summary(account)
+        pnl = self.ib.reqPnL(account)
         try:
-            account_summary = await self.get_account_summary(account_id)
-
-            # Use portfolio() which has accurate market data and unrealized PnL
-            portfolio_items = self.ib.portfolio(account_id)
-
-            # Calculate total unrealized PnL from alpha_research.portfolio items
-            total_unrealized_pnl = sum(
-                float(item.unrealizedPNL) if item.unrealizedPNL else 0.0
-                for item in portfolio_items
+            deadline = time.monotonic() + wait_seconds
+            while time.monotonic() < deadline and _num(pnl.dailyPnL) is None:
+                await asyncio.sleep(0.2)
+            daily, unrealized, realized = (
+                _num(pnl.dailyPnL),
+                _num(pnl.unrealizedPnL),
+                _num(pnl.realizedPnL),
             )
+        finally:
+            self.ib.cancelPnL(account)
 
-            net_liquidation = account_summary.get("NetLiquidation", 0)
-            total_cash = account_summary.get("TotalCashValue", 0)
-
-            # Calculate realized PnL
-            # Realized PnL = NetLiquidation - TotalCash - GrossPositionValue + (GrossPositionValue - Cost basis)
-            # Simplified: NetLiquidation - TotalCash - UnrealizedPnL gives approximately realized + cost basis
-            # More accurate: use the difference between current value and cost
-            total_cost_basis = sum(
-                float(item.averageCost) * float(item.position)
-                if item.averageCost
-                else 0.0
-                for item in portfolio_items
-            )
-
-            # Realized PnL = NetLiquidation - TotalCash - TotalCostBasis - UnrealizedPnL
-            # This represents profits/losses from closed positions
-            realized_pnl = (
-                net_liquidation - total_cash - total_cost_basis - total_unrealized_pnl
-            )
-
-            # Total PnL = Realized + Unrealized
-            total_pnl = realized_pnl + total_unrealized_pnl
-
-            pnl = {
-                "accountId": account_summary.get("AccountId") or account_id,
-                "netLiquidation": net_liquidation,
-                "totalCash": total_cash,
-                "unrealizedPnL": total_unrealized_pnl,
-                "realizedPnL": realized_pnl,
-                "totalPnL": total_pnl,
-                "timestamp": time.time(),
-            }
-
-            logger.info(
-                f"Computed PnL snapshot: netLiq=${net_liquidation:,.2f}, "
-                f"unrealizedPnL=${total_unrealized_pnl:,.2f}, "
-                f"realizedPnL=${realized_pnl:,.2f}, totalPnL=${total_pnl:,.2f}"
-            )
-
-            return pnl
-
-        except Exception as e:
-            logger.error(f"Error fetching PnL: {e}")
-            raise
+        total = (
+            None if unrealized is None or realized is None else unrealized + realized
+        )
+        return {
+            "accountId": account or None,
+            "netLiquidation": summary.get("NetLiquidation"),
+            "totalCash": summary.get("TotalCashValue"),
+            "dailyPnL": daily,
+            "unrealizedPnL": unrealized,
+            "realizedPnL": realized,
+            "totalPnL": total,
+            "timestamp": time.time(),
+        }
 
     async def get_trades(
         self, account_id: Optional[str] = None
     ) -> list[Dict[str, Any]]:
-        """Get trade history."""
+        """Executions IB still holds (``reqExecutions``): the current trading day, or up
+        to 7 days if enabled in Gateway settings. Full history comes from Flex."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
-        try:
-            fills = self.ib.fills()
-
-            result = []
-            for fill in fills:
-                if account_id and fill.execution.account != account_id:
-                    continue
-
-                trade_data = {
-                    "account": fill.execution.account,
+        account = self._account(account_id)
+        fills = await self.ib.reqExecutionsAsync(
+            ExecutionFilter(acctCode=account or "")
+        )
+        result = []
+        for fill in fills:
+            if account and fill.execution.acctNumber != account:
+                continue
+            ex, c = fill.execution, fill.contract
+            report = fill.commissionReport
+            result.append(
+                {
+                    "account": ex.acctNumber,
                     "contract": {
-                        "symbol": fill.contract.symbol,
-                        "secType": fill.contract.secType,
-                        "currency": fill.contract.currency,
+                        "conId": c.conId,
+                        "symbol": c.symbol,
+                        "localSymbol": c.localSymbol,
+                        "secType": c.secType,
+                        "currency": c.currency,
                     },
                     "execution": {
-                        "execId": fill.execution.execId,
-                        "time": fill.execution.time.isoformat()
-                        if fill.execution.time
-                        else None,
-                        "side": fill.execution.side,
-                        "shares": float(fill.execution.shares),
-                        "price": float(fill.execution.price),
-                        "cumQty": float(fill.execution.cumQty),
-                        "avgPrice": float(fill.execution.avgPrice),
+                        "execId": ex.execId,
+                        "time": ex.time.isoformat() if ex.time else None,
+                        "side": ex.side,
+                        "shares": _num(ex.shares),
+                        "price": _num(ex.price),
+                        "cumQty": _num(ex.cumQty),
+                        "avgPrice": _num(ex.avgPrice),
                     },
-                    "commission": float(fill.commissionReport.commission)
-                    if fill.commissionReport
-                    else 0.0,
+                    "commission": _num(report.commission) if report else None,
+                    "realizedPnL": _num(report.realizedPNL) if report else None,
                 }
-                result.append(trade_data)
+            )
+        return result
 
-            return result
-
-        except Exception as e:
-            logger.error(f"Error fetching trades: {e}")
-            raise
-
-    # --------------------------------------------------------------------------
-    # Historical Data Methods
-    # --------------------------------------------------------------------------
+    # ---------------------------------------------------------------- contracts
 
     def _create_contract(
         self,
@@ -520,27 +525,51 @@ class IBKRClient:
         expiry: Optional[str] = None,
         strike: Optional[float] = None,
         opt_type: Optional[str] = None,
+        multiplier: Optional[str] = None,
     ) -> Contract:
-        """Create an IBKR contract object."""
+        """Build an IB contract. Unsupported types or missing option terms raise
+        ValueError (they used to fall back to a Stock silently)."""
+        currency = currency or "USD"
+        sec_type = (sec_type or "").upper()
         if sec_type == "STK":
-            # Ensure currency is set for stocks
-            if currency is None:
-                currency = "USD"
-            contract = Stock(symbol, exchange, currency)
-        elif sec_type == "CASH":
-            # For forex, symbol is the full pair like "EURUSD"
-            # Don't pass currency - the pair contains both currencies
-            contract = Forex(symbol, exchange if exchange else "IDEALPRO")
-        elif sec_type == "FUT":
-            contract = Future(symbol, exchange, currency, expiry)
-        elif sec_type in ["OPT", "FOP"]:
-            contract = Stock(symbol, exchange, currency)  # Base for options
-            # Note: Options require more complex contract specification
-            # For options, use get_options_chain() instead
-        else:
-            contract = Stock(symbol, exchange, currency)
+            return Stock(symbol, exchange or "SMART", currency)
+        if sec_type == "CASH":
+            # symbol is the full pair, e.g. "EURUSD"
+            return Forex(symbol, exchange or "IDEALPRO")
+        if sec_type == "IND":
+            return Index(symbol, exchange or "CBOE", currency)
+        if sec_type == "FUT":
+            if expiry:
+                return Future(symbol, expiry, exchange or "CME", currency=currency)
+            return ContFuture(symbol, exchange or "CME", currency=currency)
+        if sec_type in ("OPT", "FOP"):
+            if not (expiry and strike and opt_type):
+                raise ValueError(
+                    f"{sec_type} {symbol}: expiry, strike and opt_type (C/P) are required"
+                )
+            right = opt_type.upper()[0]
+            if sec_type == "OPT":
+                return Option(
+                    symbol,
+                    expiry,
+                    float(strike),
+                    right,
+                    exchange or "SMART",
+                    multiplier or "",
+                    currency,
+                )
+            return FuturesOption(
+                symbol,
+                expiry,
+                float(strike),
+                right,
+                exchange or "CME",
+                multiplier or "",
+                currency,
+            )
+        raise ValueError(f"Unsupported sec_type {sec_type!r} for {symbol}")
 
-        return contract
+    # ---------------------------------------------------------- historical data
 
     async def get_historical_data(
         self,
@@ -553,50 +582,37 @@ class IBKRClient:
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
         outside_rth: bool = False,
+        expiry: Optional[str] = None,
+        what_to_show: Optional[str] = None,
     ) -> pd.DataFrame:
-        """Fetch historical OHLCV data from IBKR.
+        """Fetch historical OHLCV bars.
 
-        Args:
-            symbol: Ticker symbol (e.g., "AAPL", "EUR/USD")
-            sec_type: Security type - "STK" (stock), "CASH" (forex), "FUT" (future)
-            exchange: Exchange (e.g., "SMART", "IDEALPRO" for forex, "CME" for futures)
-            currency: Currency (e.g., "USD", "EUR")
-            duration: How far back - "1 D", "1 W", "1 M", "1 Y", "2 Y", etc.
-            interval: Bar size - "1 min", "5 mins", "1 hour", "1 day", etc.
-            start_date: Start date for historical data (optional, overrides duration)
-            end_date: End date for historical data (optional, defaults to now)
-            outside_rth: Include data outside regular trading hours
+        With ``start_date`` the request duration is derived from [start_date,
+        end_date] (end defaults to now) instead of the fixed ``duration``. Intraday
+        bar dates are UTC; daily bars are exchange dates. IB paces historical
+        requests (error 162) — callers looping over many symbols must space them.
 
-        Returns:
-            DataFrame with columns: date, open, high, low, close, volume
+        Returns: DataFrame with columns date, open, high, low, close, volume.
         """
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
-        # Validate duration and interval
-        if duration not in HISTORICAL_DURATIONS:
-            logger.warning(
-                f"Invalid duration '{duration}', using '1 Y'. Valid: {HISTORICAL_DURATIONS}"
-            )
-            duration = "1 Y"
-
+        if start_date is not None:
+            duration = duration_for_range(start_date, end_date or datetime.now())
+        if not _DURATION_RE.match(duration):
+            raise ValueError(f"Invalid duration {duration!r}: expected '<n> S|D|W|M|Y'")
         if interval not in HISTORICAL_INTERVALS:
-            logger.warning(
-                f"Invalid interval '{interval}', using '1 day'. Valid: {HISTORICAL_INTERVALS}"
+            raise ValueError(
+                f"Invalid interval {interval!r}. Valid: {HISTORICAL_INTERVALS}"
             )
-            interval = "1 day"
 
-        # Create contract
-        contract = self._create_contract(symbol, sec_type, exchange, currency)
-
-        # Add generic ticks to request
-        # For stocks: whatToShow='TRADES', 'MIDPOINT', 'BID', 'ASK', 'BID_ASK'
-        what_to_show = "TRADES"
-        if sec_type == "CASH":
-            what_to_show = "MIDPOINT"  # Forex doesn't have trades in the same way
+        contract = self._create_contract(
+            symbol, sec_type, exchange, currency, expiry=expiry
+        )
+        if what_to_show is None:
+            what_to_show = "MIDPOINT" if sec_type == "CASH" else "TRADES"
 
         try:
-            # Use reqHistoricalDataAsync for historical data
             bars = await self.ib.reqHistoricalDataAsync(
                 contract=contract,
                 endDateTime=end_date.strftime("%Y%m%d %H:%M:%S") if end_date else "",
@@ -604,44 +620,36 @@ class IBKRClient:
                 barSizeSetting=interval,
                 whatToShow=what_to_show,
                 useRTH=not outside_rth,
-                formatDate=2,  # Unix timestamp format
+                formatDate=2,  # intraday bars as UTC datetimes
             )
-
-            if not bars:
-                logger.warning(f"No historical data returned for {symbol}")
-                return pd.DataFrame()
-
-            # Convert to DataFrame
-            df = pd.DataFrame(
-                [
-                    {
-                        "date": bar.date,
-                        "open": bar.open,
-                        "high": bar.high,
-                        "low": bar.low,
-                        "close": bar.close,
-                        "volume": bar.volume,
-                    }
-                    for bar in bars
-                ]
-            )
-
-            # Normalize dates - IBKR returns datetime, but start/end may be date
-            if start_date:
-                if hasattr(start_date, "date"):
-                    start_date = pd.Timestamp(start_date)
-                df = df[pd.to_datetime(df["date"]) >= pd.to_datetime(start_date)]
-            if end_date:
-                if hasattr(end_date, "date"):
-                    end_date = pd.Timestamp(end_date)
-                df = df[pd.to_datetime(df["date"]) <= pd.to_datetime(end_date)]
-
-            logger.info(f"Fetched {len(df)} bars for {symbol} ({sec_type})")
-            return df
-
         except Exception as e:
             logger.error(f"Error fetching historical data for {symbol}: {e}")
             raise
+
+        if not bars:
+            logger.warning(f"No historical data returned for {symbol}")
+            return pd.DataFrame(
+                columns=["date", "open", "high", "low", "close", "volume"]
+            )
+
+        df = pd.DataFrame(
+            [
+                {
+                    "date": bar.date,
+                    "open": bar.open,
+                    "high": bar.high,
+                    "low": bar.low,
+                    "close": bar.close,
+                    "volume": bar.volume,
+                }
+                for bar in bars
+            ]
+        )
+        dates = pd.to_datetime(df["date"], utc=True).dt.tz_localize(None)
+        if start_date is not None:
+            df = df[dates >= pd.Timestamp(start_date)]
+        logger.info(f"Fetched {len(df)} bars for {symbol} ({sec_type})")
+        return df.reset_index(drop=True)
 
     async def get_realtime_bars(
         self,
@@ -652,61 +660,17 @@ class IBKRClient:
         duration: str = "5 D",
         interval: str = "1 min",
     ) -> pd.DataFrame:
-        """Fetch real-time (live) bars from IBKR.
-
-        This is similar to historical data but uses the real-time data farm.
-        Useful for getting the most recent data quickly.
-
-        Args:
-            symbol: Ticker symbol
-            sec_type: Security type
-            exchange: Exchange
-            currency: Currency
-            duration: How far back
-            interval: Bar size
-
-        Returns:
-            DataFrame with OHLCV data
-        """
-        if not await self.ensure_connected():
-            raise ConnectionError("Not connected to IBKR")
-
-        contract = self._create_contract(symbol, sec_type, exchange, currency)
-
-        try:
-            bars = await self.ib.reqHistoricalDataAsync(
-                contract=contract,
-                endDateTime="",
-                durationStr=duration,
-                barSizeSetting=interval,
-                whatToShow="TRADES",
-                useRTH=False,
-                formatDate=2,
-                keepUpToDate=True,  # Request real-time updates
-            )
-
-            if not bars:
-                return pd.DataFrame()
-
-            df = pd.DataFrame(
-                [
-                    {
-                        "date": bar.date,
-                        "open": bar.open,
-                        "high": bar.high,
-                        "low": bar.low,
-                        "close": bar.close,
-                        "volume": bar.volume,
-                    }
-                    for bar in bars
-                ]
-            )
-
-            return df
-
-        except Exception as e:
-            logger.error(f"Error fetching realtime bars for {symbol}: {e}")
-            raise
+        """Most recent bars (a one-shot historical request; no streaming subscription
+        is left open)."""
+        return await self.get_historical_data(
+            symbol,
+            sec_type,
+            exchange,
+            currency,
+            duration=duration,
+            interval=interval,
+            outside_rth=True,
+        )
 
     async def get_quote(
         self,
@@ -714,261 +678,196 @@ class IBKRClient:
         sec_type: str = "STK",
         exchange: str = "SMART",
         currency: str = "USD",
+        wait_seconds: float = 3.0,
+        **contract_terms: Any,
     ) -> Dict[str, Any]:
-        """Get current quote for a symbol.
-
-        Args:
-            symbol: Ticker symbol
-            sec_type: Security type
-            exchange: Exchange
-            currency: Currency
-
-        Returns:
-            Dict with bid, ask, last, volume, etc.
-        """
+        """Current quote (delayed unless a live subscription exists — see
+        settings.ibkr.market_data_type). The subscription is always cancelled."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
-        contract = self._create_contract(symbol, sec_type, exchange, currency)
-
-        # Request market data - use wrapper that handles async properly
+        contract = self._create_contract(
+            symbol, sec_type, exchange, currency, **contract_terms
+        )
         ticker = self.ib.reqMktData(contract, "", False, False)
-
-        # Wait briefly for data to arrive
-        await asyncio.sleep(0.5)
-
-        return {
-            "symbol": symbol,
-            "bid": ticker.bid,
-            "ask": ticker.ask,
-            "last": ticker.last,
-            "bid_size": ticker.bidSize,
-            "ask_size": ticker.askSize,
-            "last_size": ticker.lastSize,
-            "volume": ticker.volume,
-            "close": ticker.close,
-            "high": ticker.high,
-            "low": ticker.low,
-            "timestamp": datetime.now().isoformat(),
-        }
+        try:
+            deadline = time.monotonic() + wait_seconds
+            while time.monotonic() < deadline:
+                if any(
+                    _num(x) is not None
+                    for x in (ticker.bid, ticker.ask, ticker.last, ticker.close)
+                ):
+                    break
+                await asyncio.sleep(0.1)
+            return {
+                "symbol": symbol,
+                "bid": _num(ticker.bid),
+                "ask": _num(ticker.ask),
+                "last": _num(ticker.last),
+                "bid_size": _num(ticker.bidSize),
+                "ask_size": _num(ticker.askSize),
+                "last_size": _num(ticker.lastSize),
+                "volume": _num(ticker.volume),
+                "close": _num(ticker.close),
+                "high": _num(ticker.high),
+                "low": _num(ticker.low),
+                "market_data_type": getattr(ticker, "marketDataType", None),
+                "timestamp": datetime.now().isoformat(),
+            }
+        finally:
+            self.ib.cancelMktData(contract)
 
     async def search_symbols(
         self, symbol: str, exchange: str = "SMART"
     ) -> List[Dict[str, Any]]:
-        """Search for symbols in IBKR database.
-
-        Args:
-            symbol: Search pattern (can be partial)
-            exchange: Exchange to search in
-
-        Returns:
-            List of matching contracts with details
-        """
+        """Search IB's symbol database."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
-
         try:
-            # Use IB's symbol search
-            contracts = await self.ib.reqMatchingSymbolsAsync(symbol)
-
-            results = []
-            for contract in contracts:
-                results.append(
-                    {
-                        "symbol": contract.symbol,
-                        "sec_type": contract.secType,
-                        "exchange": contract.exchange,
-                        "currency": contract.currency,
-                        "description": contract.description,
-                        "contract_id": contract.conId,
-                    }
-                )
-
-            return results
-
+            descriptions = await self.ib.reqMatchingSymbolsAsync(symbol)
         except Exception as e:
             logger.error(f"Error searching symbols for {symbol}: {e}")
             return []
+        return [
+            {
+                "symbol": d.contract.symbol,
+                "sec_type": d.contract.secType,
+                "exchange": d.contract.primaryExchange,
+                "currency": d.contract.currency,
+                "derivative_sec_types": list(d.derivativeSecTypes or []),
+                "contract_id": d.contract.conId,
+            }
+            for d in descriptions or []
+        ]
 
     async def get_contract_details(
-        self, symbol: str, exchange: str = "SMART", currency: str = "USD"
+        self,
+        symbol: str,
+        exchange: str = "SMART",
+        currency: str = "USD",
+        sec_type: str = "STK",
+        **contract_terms: Any,
     ) -> List[Dict[str, Any]]:
-        """Get detailed contract information.
-
-        Args:
-            symbol: Ticker symbol
-            exchange: Exchange
-            currency: Currency
-
-        Returns:
-            List of contract details (may include multiple contracts like options)
-        """
+        """Contract details for any supported sec_type (was hard-wired to stocks)."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
-        contract = Stock(symbol, exchange, currency)
-
+        contract = self._create_contract(
+            symbol, sec_type, exchange, currency, **contract_terms
+        )
         try:
             details = await self.ib.reqContractDetailsAsync(contract)
-
-            results = []
-            for detail in details:
-                results.append(
-                    {
-                        "contract_id": detail.contract.conId,
-                        "symbol": detail.contract.symbol,
-                        "sec_type": detail.contract.secType,
-                        "exchange": detail.contract.exchange,
-                        "primary_exchange": detail.contract.primaryExchange,
-                        "currency": detail.contract.currency,
-                        "strike": detail.contract.strike,
-                        "expiry": detail.contract.lastTradeDateOrContractMonth,
-                        "right": detail.contract.right,
-                        "multiplier": detail.contract.multiplier,
-                        "market_name": detail.marketName,
-                        "min_tick": detail.minTick,
-                        "order_types": detail.orderTypes,
-                        "valid_exchanges": detail.validExchanges,
-                        "long_name": detail.longName,
-                        "industry": detail.industry,
-                        "category": detail.category,
-                        "subcategory": detail.subcategory,
-                    }
-                )
-
-            return results
-
         except Exception as e:
             logger.error(f"Error getting contract details for {symbol}: {e}")
             return []
+        return [
+            {
+                "contract_id": d.contract.conId,
+                "symbol": d.contract.symbol,
+                "local_symbol": d.contract.localSymbol,
+                "sec_type": d.contract.secType,
+                "exchange": d.contract.exchange,
+                "primary_exchange": d.contract.primaryExchange,
+                "currency": d.contract.currency,
+                "strike": _num(d.contract.strike) or None,
+                "expiry": d.contract.lastTradeDateOrContractMonth or None,
+                "right": d.contract.right or None,
+                "multiplier": d.contract.multiplier or None,
+                "market_name": d.marketName,
+                "min_tick": _num(d.minTick),
+                "order_types": d.orderTypes,
+                "valid_exchanges": d.validExchanges,
+                "long_name": d.longName,
+                "industry": d.industry,
+                "category": d.category,
+                "subcategory": d.subcategory,
+            }
+            for d in details
+        ]
 
     async def get_options_chain(
-        self, underlying_symbol: str, exchange: str = "SMART", currency: str = "USD"
+        self,
+        underlying_symbol: str,
+        exchange: str = "SMART",
+        currency: str = "USD",
+        underlying_sec_type: str = "STK",
     ) -> Dict[str, Any]:
-        """Get options chain for an underlying symbol.
-
-        Args:
-            underlying_symbol: Stock symbol (e.g., "AAPL")
-            exchange: Exchange
-            currency: Currency
-
-        Returns:
-            Dict with expiry dates and strikes for calls and puts
-        """
+        """Expirations and strikes for options on a stock / ETF / index (sec-def params)."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
-        # Get contract details to find the contract ID
-        details = await self.get_contract_details(underlying_symbol, exchange, currency)
-
+        details = await self.get_contract_details(
+            underlying_symbol, exchange, currency, sec_type=underlying_sec_type
+        )
         if not details:
             logger.warning(f"No contract details found for {underlying_symbol}")
             return {}
-
-        contract_id = details[0]["contract_id"]
-
-        # Request options chains
         try:
-            # Request security definition options parameters
             chains = await self.ib.reqSecDefOptParamsAsync(
                 underlyingSymbol=underlying_symbol,
-                exchange=exchange,
-                secType="STK",
-                underlyingConId=contract_id,
+                futFopExchange="",
+                underlyingSecType=underlying_sec_type,
+                underlyingConId=details[0]["contract_id"],
             )
-
-            if not chains:
-                logger.warning(f"No options chain found for {underlying_symbol}")
-                return {}
-
-            result = {
-                "underlying": underlying_symbol,
-                "exchanges": [],
-                "expirations": set(),
-                "strikes": set(),
-                "chains": [],
-            }
-
-            for chain in chains:
-                result["exchanges"].append(chain.exchange)
-
-                for expiry in chain.expirations:
-                    result["expirations"].add(expiry)
-
-                for strike in chain.strikes:
-                    result["strikes"].add(strike)
-
-                result["chains"].append(
-                    {
-                        "exchange": chain.exchange,
-                        "expirations": list(chain.expirations),
-                        "strikes": list(chain.strikes),
-                        "underlying_con_id": chain.underlyingConId,
-                        "trading_class": chain.tradingClass,
-                    }
-                )
-
-            # Convert sets to sorted lists for JSON serialization
-            result["expirations"] = sorted(list(result["expirations"]))
-            result["strikes"] = sorted([float(s) for s in result["strikes"]])
-
-            return result
-
         except Exception as e:
             logger.error(f"Error getting options chain for {underlying_symbol}: {e}")
             return {}
+        if not chains:
+            logger.warning(f"No options chain found for {underlying_symbol}")
+            return {}
+        return {
+            "underlying": underlying_symbol,
+            "exchanges": [c.exchange for c in chains],
+            "expirations": sorted({e for c in chains for e in c.expirations}),
+            "strikes": sorted({float(s) for c in chains for s in c.strikes}),
+            "chains": [
+                {
+                    "exchange": c.exchange,
+                    "expirations": sorted(c.expirations),
+                    "strikes": sorted(float(s) for s in c.strikes),
+                    "underlying_con_id": c.underlyingConId,
+                    "trading_class": c.tradingClass,
+                    "multiplier": c.multiplier,
+                }
+                for c in chains
+            ],
+        }
 
     async def get_futures_chain(
         self, symbol: str, exchange: str = "CME", currency: str = "USD"
     ) -> Dict[str, Any]:
-        """Get futures chain for a symbol (e.g., "ES" for E-mini S&P 500).
-
-        Args:
-            symbol: Futures symbol (e.g., "ES", "CL", "GC")
-            exchange: Exchange (e.g., "CME", "NYMEX", "COMEX")
-            currency: Currency
-
-        Returns:
-            Dict with available contract months
-        """
+        """Listed contract months of a future (e.g. "ES", "CL" on NYMEX)."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
-
-        contract = Future(symbol, exchange, currency)
-
         try:
-            details = await self.ib.reqContractDetailsAsync(contract)
-
-            expirations = set()
-            contracts = []
-
-            for detail in details:
-                if detail.contract.lastTradeDateOrContractMonth:
-                    expirations.add(detail.contract.lastTradeDateOrContractMonth)
-                    contracts.append(
-                        {
-                            "contract_id": detail.contract.conId,
-                            "symbol": detail.contract.symbol,
-                            "exchange": detail.contract.exchange,
-                            "expiry": detail.contract.lastTradeDateOrContractMonth,
-                            "multiplier": detail.contract.multiplier,
-                            "long_name": detail.longName,
-                        }
-                    )
-
-            return {
-                "symbol": symbol,
-                "exchange": exchange,
-                "currency": currency,
-                "expirations": sorted(list(expirations)),
-                "contracts": contracts,
-            }
-
+            details = await self.ib.reqContractDetailsAsync(
+                Future(symbol, exchange=exchange, currency=currency)
+            )
         except Exception as e:
             logger.error(f"Error getting futures chain for {symbol}: {e}")
             return {}
+        contracts = [
+            {
+                "contract_id": d.contract.conId,
+                "symbol": d.contract.symbol,
+                "local_symbol": d.contract.localSymbol,
+                "exchange": d.contract.exchange,
+                "expiry": d.contract.lastTradeDateOrContractMonth,
+                "multiplier": d.contract.multiplier,
+                "long_name": d.longName,
+            }
+            for d in details
+            if d.contract.lastTradeDateOrContractMonth
+        ]
+        return {
+            "symbol": symbol,
+            "exchange": exchange,
+            "currency": currency,
+            "expirations": sorted({c["expiry"] for c in contracts}),
+            "contracts": sorted(contracts, key=lambda c: c["expiry"]),
+        }
 
-    # ============== News Methods ==============
+    # --------------------------------------------------------------------- news
 
     async def get_news_articles(
         self,
@@ -979,72 +878,53 @@ class IBKRClient:
         provider_code: str = "IBKR",
         max_articles: int = 10,
     ) -> List[Dict[str, Any]]:
-        """Fetch news articles for a contract from IBKR.
+        """Recent headlines for a contract (``reqHistoricalNews``).
 
-        Args:
-            symbol: Ticker symbol (e.g., "AAPL", "EURUSD")
-            sec_type: Security type - "STK" (stock), "CASH" (forex), "FUT" (future),
-                     "IND" (index), "OPT" (option)
-            exchange: Exchange (e.g., "SMART", "CME", "IDEALPRO")
-            currency: Currency (e.g., "USD", "EUR")
-            provider_code: News provider code (default: "IBKR")
-                Common providers: "IBKR" (free), "DJ" (Dow Jones),
-                "NEO" (AEX), "MII" (Merrill), "BZ" (Benzinga),
-                "YA" (Yahoo), "X" (Reuters)
-            max_articles: Maximum number of articles to return
-
-        Returns:
-            List of dictionaries with article details:
-            - id: Article ID
-            - title: Article headline
-            - source: News source
-            - timestamp: Publication datetime
-            - summary: Article summary
-            - url: Link to full article
+        ``provider_code``: one code, several joined by "+", or "ALL" (also the legacy
+        default "IBKR") for every provider the account is entitled to (``reqNewsProviders``). Free providers
+        are typically BRFG / BRFUPDN / DJNL; others need subscriptions.
+        Returns dicts: id, title, source, timestamp (datetime), summary, url.
         """
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
-        # Create contract
         contract = self._create_contract(symbol, sec_type, exchange, currency)
-
         try:
-            # Get list of available news article IDs for this contract
-            news_tick = await self.ib.reqMktData(
-                contract=contract,
-                genericTickList="100",  # 100 = news tick type
-                snapshot=False,
-                regulatory=False,
+            qualified = await self.ib.qualifyContractsAsync(contract)
+            if not qualified or not qualified[0].conId:
+                logger.warning(f"Could not qualify {symbol} ({sec_type}) for news")
+                return []
+            providers = await self.ib.reqNewsProvidersAsync()
+            entitled = [p.code for p in providers or []]
+            if provider_code.upper() in ("ALL", "IBKR"):  # "IBKR" = legacy default
+                codes = entitled
+            else:
+                codes = [c for c in provider_code.split("+") if c in entitled]
+            if not codes:
+                logger.warning(
+                    f"No entitled news provider among {provider_code!r} (entitled: {entitled})"
+                )
+                return []
+            news = await self.ib.reqHistoricalNewsAsync(
+                qualified[0].conId, "+".join(codes), "", "", max_articles
             )
-
-            # Wait for news data to arrive
-            await asyncio.sleep(2)
-
-            # Get the news provider codes
-            articles = []
-            if hasattr(news_tick, "news") and news_tick.news:
-                # Parse news data
-                for news_item in news_tick.news[:max_articles]:
-                    articles.append(
-                        {
-                            "id": getattr(news_item, "articleId", ""),
-                            "title": getattr(news_item, "headline", ""),
-                            "source": getattr(news_item, "source", ""),
-                            "timestamp": getattr(news_item, "time", None),
-                            "summary": getattr(news_item, "summary", ""),
-                            "url": getattr(news_item, "url", ""),
-                        }
-                    )
-
-            # Cancel the news subscription
-            self.ib.cancelMktData(news_tick)
-
-            logger.info(f"Fetched {len(articles)} news articles for {symbol}")
-            return articles
-
         except Exception as e:
             logger.error(f"Error fetching news for {symbol}: {e}")
             raise
+
+        articles = [
+            {
+                "id": n.articleId,
+                "title": n.headline,
+                "source": n.providerCode,
+                "timestamp": n.time,
+                "summary": "",
+                "url": "",
+            }
+            for n in news or []
+        ]
+        logger.info(f"Fetched {len(articles)} news articles for {symbol}")
+        return articles
 
     async def get_news_for_contract(
         self,
@@ -1053,128 +933,62 @@ class IBKRClient:
         exchange: str = "SMART",
         currency: str = "USD",
     ) -> pd.DataFrame:
-        """Fetch news headlines for a contract as a DataFrame.
-
-        This is a higher-level method that returns news in a DataFrame format
-        similar to the NewsAPI integration.
-
-        Args:
-            symbol: Ticker symbol
-            sec_type: Security type
-            exchange: Exchange
-            currency: Currency
-
-        Returns:
-            DataFrame with columns: [date, title, source, url]
-        """
+        """Headlines as a DataFrame: date, title, source, url."""
         articles = await self.get_news_articles(
-            symbol=symbol,
-            sec_type=sec_type,
-            exchange=exchange,
-            currency=currency,
+            symbol=symbol, sec_type=sec_type, exchange=exchange, currency=currency
         )
-
         if not articles:
             return pd.DataFrame(columns=["date", "title", "source", "url"])
-
-        # Convert to DataFrame
         df = pd.DataFrame(articles)
-
-        # Parse timestamps
-        if "timestamp" in df.columns:
-            df["date"] = pd.to_datetime(df["timestamp"], unit="s", errors="coerce")
-            df = df.drop(columns=["timestamp"])
-
-        # Reorder columns
-        df = df[["date", "title", "source", "url"]]
-
-        return df
+        df["date"] = pd.to_datetime(df["timestamp"], errors="coerce")
+        return df[["date", "title", "source", "url"]]
 
     async def get_market_bulletins(
-        self,
-        all_messages: bool = True,
+        self, all_messages: bool = True, wait_seconds: float = 2.0
     ) -> List[Dict[str, Any]]:
-        """Fetch IBKR market-wide news bulletins.
-
-        These are system-wide news messages from Interactive Brokers
-        including market events, trading halts, exchange notices, etc.
-
-        Args:
-            all_messages: If True, get all messages; if False, only new ones
-
-        Returns:
-            List of bulletin dictionaries:
-            - msg_id: Bulletin ID
-            - timestamp: Bulletin timestamp
-            - headline: Bulletin headline
-            - message: Bulletin content
-            - exchange: Affected exchange
-        """
+        """IB news bulletins (exchange notices, halts). Subscribes, waits, reads,
+        cancels — ib_insync has no async bulletin request."""
         if not await self.ensure_connected():
             raise ConnectionError("Not connected to IBKR")
 
+        self.ib.reqNewsBulletins(all_messages)
         try:
-            # Request news bulletins
-            bulletins = await self.ib.reqNewsBulletinsAsync(all_messages)
-
-            result = []
-            for bull in bulletins:
-                result.append(
-                    {
-                        "msg_id": getattr(bull, "msgId", ""),
-                        "timestamp": getattr(bull, "time", None),
-                        "headline": getattr(bull, "headline", ""),
-                        "message": getattr(bull, "message", ""),
-                        "exchange": getattr(bull, "exchange", ""),
-                    }
-                )
-
-            logger.info(f"Fetched {len(result)} market bulletins")
-            return result
-
-        except Exception as e:
-            logger.error(f"Error fetching market bulletins: {e}")
-            raise
+            await asyncio.sleep(wait_seconds)
+            bulletins = list(self.ib.newsBulletins())
+        finally:
+            self.ib.cancelNewsBulletins()
+        result = [
+            {
+                "msg_id": b.msgId,
+                "msg_type": b.msgType,
+                "message": b.message,
+                "exchange": b.origExchange,
+            }
+            for b in bulletins
+        ]
+        logger.info(f"Fetched {len(result)} market bulletins")
+        return result
 
     def __del__(self):
-        """Cleanup on deletion."""
-        if self.connected:
-            try:
-                asyncio.create_task(self.disconnect())
-            except Exception:
-                pass
+        """Close the socket synchronously (no event loop needed)."""
+        try:
+            if self.ib.isConnected():
+                self.ib.disconnect()
+        except Exception:
+            pass
 
 
 # ============== News Provider Constants ==============
 
-# Available news provider codes via IBKR TWS API
-# Reference: https://www.interactivebrokers.com/en/trading/ib-api.php
+# Common news provider codes; the account's entitled list comes from reqNewsProviders.
 NEWS_PROVIDERS = {
-    "IBKR": "IBKR News (Free)",
-    "DJ": "Dow Jones",
-    "NEO": "AEX (NEO)",
-    "MII": "Merrill",
-    "BZ": "Benzinga",
-    "YA": "Yahoo",
-    "FLY": "Fly (Graham)",
-    "GCR": "Graham",
-    "NZ": "NZE (New Zealand)",
-    "PS": "PCA",
-    "RB": "RBC",
-    "DK": "Danske",
-    "X": "Reuters",
-    "R": "Reuters",
-    "O": "Optionetics",
-    "V": "Barchart",
-    "BB": "Barchart",
-    "BS": "Blue Stock",
-    "WIR": "Wirral",
-    "BGC": "BGC Partners",
-    "C": "Citi",
-    "BRF": "Benzinga Pro",
-    "I": "Informa",
-    "M": "MNI",
-    "Q": "Briefing",
-    "Z": "Wolfe Research",
-    "HK": "Hong Kong",
+    "BRFG": "Briefing.com General Market Columns (free)",
+    "BRFUPDN": "Briefing.com Analyst Actions (free)",
+    "DJNL": "Dow Jones Newsletters (free)",
+    "DJ-N": "Dow Jones News Service",
+    "DJ-RT": "Dow Jones Trader News",
+    "BZ": "Benzinga Pro",
+    "FLY": "Fly on the Wall",
+    "MT": "Midnight Trader",
+    "IBKR": "All providers the account is entitled to (legacy default)",
 }

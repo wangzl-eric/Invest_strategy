@@ -101,7 +101,7 @@ async def get_equity_news(request: EquityNewsRequest):
         }
         ```
     """
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
     try:
         await client.connect()
         articles = await client.get_news_articles(
@@ -131,7 +131,7 @@ async def get_equity_news_df(request: EquityNewsRequest):
     Returns news in a flat DataFrame format with columns:
     [date, title, source, url]
     """
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
     try:
         await client.connect()
         df = await client.get_news_for_contract(
@@ -167,7 +167,7 @@ async def get_forex_news(request: ForexNewsRequest):
         }
         ```
     """
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
     try:
         await client.connect()
         # Extract quote currency from pair
@@ -207,7 +207,7 @@ async def get_futures_news(request: FuturesNewsRequest):
         }
         ```
     """
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
     try:
         await client.connect()
         articles = await client.get_news_articles(
@@ -245,7 +245,7 @@ async def get_index_news(request: IndexNewsRequest):
         }
         ```
     """
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
     try:
         await client.connect()
         articles = await client.get_news_articles(
@@ -278,7 +278,7 @@ async def get_market_bulletins(all_messages: bool = True):
     Query Parameters:
         - all_messages: If true, get all messages; if false, only new ones
     """
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
     try:
         await client.connect()
         bulletins = await client.get_market_bulletins(all_messages)
@@ -306,7 +306,7 @@ async def get_portfolio_news(request: PortfolioNewsRequest):
         }
         ```
     """
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
     try:
         await client.connect()
         service = NewsService(ib_client=client)

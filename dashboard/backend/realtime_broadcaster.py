@@ -6,10 +6,10 @@ from typing import Any, Dict, Optional
 
 from sqlalchemy import desc
 
-from dashboard.backend.data_fetcher import DataFetcher
 from core.database import get_db_context
 from core.ibkr_client import IBKRClient
 from core.models import AccountSnapshot, PnLHistory, Position
+from dashboard.backend.data_fetcher import DataFetcher
 from dashboard.backend.websocket_manager import manager
 
 logger = logging.getLogger(__name__)
@@ -35,7 +35,7 @@ class RealtimeBroadcaster:
             return
 
         self.running = True
-        self.ibkr_client = IBKRClient()
+        self.ibkr_client = IBKRClient.shared("dashboard")
         self.data_fetcher = DataFetcher(self.ibkr_client)
         self._task = asyncio.create_task(self._broadcast_loop())
         logger.info("Real-time broadcaster started")
@@ -275,7 +275,7 @@ class RealtimeBroadcaster:
         """Manually trigger an update fetch and broadcast."""
         try:
             if not self.ibkr_client or not self.data_fetcher:
-                self.ibkr_client = IBKRClient()
+                self.ibkr_client = IBKRClient.shared("dashboard")
                 self.data_fetcher = DataFetcher(self.ibkr_client)
 
             # Connect if needed

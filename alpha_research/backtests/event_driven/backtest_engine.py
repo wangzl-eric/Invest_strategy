@@ -1056,7 +1056,7 @@ class LiveTradingEngine:
         commission: float = 0.001,
         host: str = "127.0.0.1",
         port: int = 7496,
-        client_id: int = 1,
+        client_id: int = 10,  # execution component id (core.config client_id_execution)
     ):
         """
         Initialize the live trading engine.

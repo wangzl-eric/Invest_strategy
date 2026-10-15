@@ -4,7 +4,6 @@ Unit tests for backtest_engine module.
 
 import os
 import sys
-from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -16,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def has_backtrader():
     """Check if backtrader is installed."""
     try:
-        import backtrader
+        import backtrader  # noqa: F401
 
         return True
     except ImportError:
@@ -55,7 +54,9 @@ class TestParquetDataFeed:
 
     def test_parquet_datafeed_creation(self):
         """Test ParquetDataFeed can be created."""
-        from alpha_research.backtests.event_driven.backtest_engine import ParquetDataFeed
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            ParquetDataFeed,
+        )
 
         df = pd.DataFrame(
             {
@@ -77,28 +78,36 @@ class TestMakeIBKRDataName:
 
     def test_stock_contract(self):
         """Test stock contract format."""
-        from alpha_research.backtests.event_driven.backtest_engine import make_ibkr_dataname
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            make_ibkr_dataname,
+        )
 
         result = make_ibkr_dataname("AAPL", "STK", "SMART", "USD")
         assert result == "AAPL-STK-SMART-USD"
 
     def test_index_contract(self):
         """Test index contract format."""
-        from alpha_research.backtests.event_driven.backtest_engine import make_ibkr_dataname
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            make_ibkr_dataname,
+        )
 
         result = make_ibkr_dataname("VIX", "IND", "CBOE", "USD")
         assert result == "VIX-IND-CBOE-USD"
 
     def test_future_contract(self):
         """Test futures contract format."""
-        from alpha_research.backtests.event_driven.backtest_engine import make_ibkr_dataname
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            make_ibkr_dataname,
+        )
 
         result = make_ibkr_dataname("ES", "FUT", "GLOBEX", "USD", "202412")
         assert result == "ES-FUT-GLOBEX-USD-202412"
 
     def test_option_contract(self):
         """Test option contract format."""
-        from alpha_research.backtests.event_driven.backtest_engine import make_ibkr_dataname
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            make_ibkr_dataname,
+        )
 
         result = make_ibkr_dataname(
             "SPX", "OPT", "CBOE", "USD", "20241220", 5000, "CALL"
@@ -107,7 +116,9 @@ class TestMakeIBKRDataName:
 
     def test_minimal_params(self):
         """Test with only symbol (default STK, SMART, USD applied)."""
-        from alpha_research.backtests.event_driven.backtest_engine import make_ibkr_dataname
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            make_ibkr_dataname,
+        )
 
         # With only symbol, defaults are applied: STK, SMART, USD
         result = make_ibkr_dataname("AAPL")
@@ -156,7 +167,10 @@ class TestBacktestEngine:
 
     def test_add_data_creates_cerebro(self):
         """Test adding data creates cerebro."""
-        from alpha_research.backtests.event_driven.backtest_engine import BacktestEngine, IBKRDataFeed
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            BacktestEngine,
+            IBKRDataFeed,
+        )
 
         engine = BacktestEngine()
         df = pd.DataFrame(
@@ -177,7 +191,10 @@ class TestBacktestEngine:
 
     def test_add_strategy_creates_cerebro(self):
         """Test adding strategy creates cerebro."""
-        from alpha_research.backtests.event_driven.backtest_engine import BacktestEngine, create_momentum_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            BacktestEngine,
+            create_momentum_strategy,
+        )
 
         engine = BacktestEngine()
         engine.add_strategy(create_momentum_strategy("Test", {"period": 10}))
@@ -217,7 +234,9 @@ class TestStrategyFactories:
 
     def test_create_momentum_strategy(self):
         """Test momentum strategy creation."""
-        from alpha_research.backtests.event_driven.backtest_engine import create_momentum_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            create_momentum_strategy,
+        )
 
         StrategyClass = create_momentum_strategy(
             "TestMomentum", {"period": 20, "threshold": 0.5}
@@ -231,7 +250,9 @@ class TestStrategyFactories:
 
     def test_create_mean_reversion_strategy(self):
         """Test mean reversion strategy creation."""
-        from alpha_research.backtests.event_driven.backtest_engine import create_mean_reversion_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            create_mean_reversion_strategy,
+        )
 
         StrategyClass = create_mean_reversion_strategy(
             "TestMR", {"period": 30, "std_dev": 1.5}
@@ -242,7 +263,9 @@ class TestStrategyFactories:
 
     def test_create_signal_strategy(self):
         """Test signal strategy creation."""
-        from alpha_research.backtests.event_driven.backtest_engine import create_signal_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            create_signal_strategy,
+        )
 
         signals = pd.DataFrame(
             {"signal": [0, 1, 0, -1, 1]}, index=pd.date_range("2023-01-01", periods=5)
@@ -316,7 +339,9 @@ class TestLiveTradingEngine:
 
     def test_live_engine_init(self):
         """Test live engine initialization."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+        )
 
         engine = LiveTradingEngine(
             cash=100000, commission=0.001, host="127.0.0.1", port=7496, client_id=42
@@ -330,18 +355,22 @@ class TestLiveTradingEngine:
 
     def test_live_engine_default_params(self):
         """Test live engine default parameters."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+        )
 
         engine = LiveTradingEngine()
 
         assert engine.host == "127.0.0.1"
         assert engine.port == 7496
-        assert engine.client_id == 1
+        assert engine.client_id == 10  # execution component id
         assert engine.cerebro is None
 
     def test_stop_sets_flag(self):
         """Test stop method sets is_running to False."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+        )
 
         engine = LiveTradingEngine()
         engine.is_running = True
@@ -356,7 +385,9 @@ class TestEdgeCases:
 
     def test_signal_strategy_with_empty_signals(self):
         """Test signal strategy with empty signals DataFrame."""
-        from alpha_research.backtests.event_driven.backtest_engine import create_signal_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            create_signal_strategy,
+        )
 
         empty_signals = pd.DataFrame({"signal": []})
 
@@ -365,7 +396,9 @@ class TestEdgeCases:
 
     def test_signal_strategy_with_non_datetime_index(self):
         """Test signal strategy converts non-datetime index."""
-        from alpha_research.backtests.event_driven.backtest_engine import create_signal_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            create_signal_strategy,
+        )
 
         signals = pd.DataFrame({"signal": [1, -1, 0]})  # No index set
 
@@ -394,7 +427,9 @@ class TestLiveTradingEngineExtended:
 
     def test_init_store_and_broker(self):
         """Test _init_store_and_broker creates required objects."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+        )
 
         engine = LiveTradingEngine(cash=75000, commission=0.002)
 
@@ -409,7 +444,9 @@ class TestLiveTradingEngineExtended:
 
     def test_add_live_data_creates_cerebro(self):
         """Test add_live_data initializes cerebro if needed."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+        )
 
         engine = LiveTradingEngine()
 
@@ -426,7 +463,10 @@ class TestLiveTradingEngineExtended:
 
     def test_add_strategy_requires_cerebro(self):
         """Test add_strategy requires initialization."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine, create_momentum_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+            create_momentum_strategy,
+        )
 
         engine = LiveTradingEngine()
 
@@ -436,7 +476,9 @@ class TestLiveTradingEngineExtended:
 
     def test_run_live_raises_without_strategy(self):
         """Test run_live raises if no strategy added."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+        )
 
         engine = LiveTradingEngine()
 
@@ -508,7 +550,7 @@ class TestEquityCurve:
 
         # Run a simple backtest
         engine.add_strategy(create_momentum_strategy("Test", {"period": 1}))
-        result = engine.run_backtest()
+        engine.run_backtest()
 
         # Now get equity curve - returns empty for now but tests the flow
         curve = engine.get_equity_curve()
@@ -520,7 +562,9 @@ class TestLiveContracts:
 
     def test_add_live_data_stores_contract_info(self):
         """Test add_live_data stores contract info."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+        )
 
         engine = LiveTradingEngine()
 
@@ -533,7 +577,9 @@ class TestLiveContracts:
 
     def test_add_multiple_live_data_feeds(self):
         """Test adding multiple live data feeds."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+        )
 
         engine = LiveTradingEngine()
 
@@ -549,7 +595,10 @@ class TestRunLiveAsync:
     @pytest.mark.asyncio
     async def test_run_live_async(self):
         """Test async live trading method."""
-        from alpha_research.backtests.event_driven.backtest_engine import LiveTradingEngine, create_momentum_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            LiveTradingEngine,
+            create_momentum_strategy,
+        )
 
         engine = LiveTradingEngine()
         engine.add_strategy(create_momentum_strategy())
@@ -594,7 +643,9 @@ class TestAdditionalCoverage:
 
     def test_strategy_notify_order_buy(self):
         """Test strategy order notification for buy."""
-        from alpha_research.backtests.event_driven.backtest_engine import create_momentum_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            create_momentum_strategy,
+        )
 
         StrategyClass = create_momentum_strategy("Test", {"period": 1})
 
@@ -605,7 +656,6 @@ class TestAdditionalCoverage:
         """Test strategy order notification for sell."""
         from alpha_research.backtests.event_driven.backtest_engine import (
             create_mean_reversion_strategy,
-            create_momentum_strategy,
         )
 
         StrategyClass = create_mean_reversion_strategy("TestMR", {"period": 1})
@@ -615,7 +665,9 @@ class TestAdditionalCoverage:
 
     def test_signal_strategy_with_series_signal(self):
         """Test signal strategy - just check class creation."""
-        from alpha_research.backtests.event_driven.backtest_engine import create_signal_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            create_signal_strategy,
+        )
 
         # Create signals as a Series
         signals = pd.Series(
@@ -632,7 +684,10 @@ class TestMoreBacktestEngine:
 
     def test_add_data_with_name(self):
         """Test adding data with custom name."""
-        from alpha_research.backtests.event_driven.backtest_engine import BacktestEngine, IBKRDataFeed
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            BacktestEngine,
+            IBKRDataFeed,
+        )
 
         engine = BacktestEngine()
         df = pd.DataFrame(
@@ -654,7 +709,10 @@ class TestMoreBacktestEngine:
 
     def test_add_multiple_strategies(self):
         """Test adding multiple strategies."""
-        from alpha_research.backtests.event_driven.backtest_engine import BacktestEngine, create_momentum_strategy
+        from alpha_research.backtests.event_driven.backtest_engine import (
+            BacktestEngine,
+            create_momentum_strategy,
+        )
 
         engine = BacktestEngine()
 

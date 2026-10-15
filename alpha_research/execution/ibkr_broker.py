@@ -54,7 +54,7 @@ class IBKRBroker(Broker):
         self,
         host: str = "127.0.0.1",
         port: int = DEFAULT_PAPER_PORT,
-        client_id: int = 1,
+        client_id: int = 10,  # execution component id (core.config client_id_execution)
         timeout: float = 30.0,
     ):
         self.host = host

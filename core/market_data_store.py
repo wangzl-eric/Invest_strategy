@@ -438,7 +438,7 @@ class MarketDataStore:
             return 0
 
         async def fetch_all():
-            client = IBKRClient()
+            client = IBKRClient.shared("research")
             if not await client.connect():
                 logger.error("Could not connect to IBKR")
                 return []

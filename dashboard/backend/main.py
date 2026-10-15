@@ -176,7 +176,7 @@ async def startup_event():
         logger.warning(f"Failed to start alert scheduler: {e}")
     # Register IBKR broker
     try:
-        ibkr_client = IBKRClient()
+        ibkr_client = IBKRClient.shared("dashboard")
         ibkr_adapter = IBKRBrokerAdapter(ibkr_client)
         broker_manager.register_broker("ibkr", ibkr_adapter)
         logger.info("IBKR broker registered")
@@ -336,7 +336,7 @@ async def detailed_health_check():
 
         if result == 0:
             # Port is open, try actual connection
-            ibkr_client = IBKRClient()
+            ibkr_client = IBKRClient.shared("dashboard")
             connected = await ibkr_client.connect()
             await ibkr_client.disconnect()
 
