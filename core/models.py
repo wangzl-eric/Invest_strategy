@@ -10,6 +10,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
@@ -89,6 +90,87 @@ class PnLHistory(Base):
         Float
     )  # Daily return: (net_liquidation_today / net_liquidation_yesterday) - 1
     cumulative_return = Column(Float)  # Cumulative return from start of series
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CashTransaction(Base):
+    """Cash movement from an IBKR Flex <CashTransaction> row.
+
+    Dividends, withholding tax, broker interest, fees and deposits/withdrawals.
+    ``is_external_flow`` marks owner capital flows (deposits/withdrawals), which
+    are stripped out when computing returns; everything else is P&L.
+    """
+
+    __tablename__ = "cash_transactions"
+    __table_args__ = (
+        UniqueConstraint("account_id", "transaction_id", name="uq_cash_txn"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    transaction_id = Column(String, nullable=False)
+
+    date_time = Column(DateTime, nullable=False)
+    report_date = Column(DateTime, nullable=False, index=True)
+    settle_date = Column(DateTime)
+
+    type = Column(String, nullable=False, index=True)
+    is_external_flow = Column(Boolean, nullable=False, default=False)
+    description = Column(String)
+    symbol = Column(String)
+    conid = Column(String)
+    asset_category = Column(String)
+
+    currency = Column(String, nullable=False)
+    amount = Column(Float, nullable=False)
+    fx_rate_to_base = Column(Float, nullable=False, default=1.0)
+    amount_in_base = Column(Float, nullable=False)
+    base_currency = Column(String)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class MTMPerformanceSummary(Base):
+    """Period mark-to-market P&L per underlying, in base currency.
+
+    From IBKR Flex <MTMPerformanceSummaryInBase>. One row per
+    (account, statement period, underlying); a re-import of the same period
+    replaces the period's rows.
+    """
+
+    __tablename__ = "mtm_performance_summary"
+    __table_args__ = (
+        UniqueConstraint(
+            "account_id", "from_date", "to_date", "row_key", name="uq_mtm_perf_row"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    from_date = Column(DateTime, nullable=False, index=True)
+    to_date = Column(DateTime, nullable=False, index=True)
+    # conid for securities, description for account-level lines (FX, interest)
+    row_key = Column(String, nullable=False)
+
+    symbol = Column(String)
+    description = Column(String)
+    conid = Column(String)
+    asset_category = Column(String)
+    underlying_symbol = Column(String)
+    base_currency = Column(String)
+
+    prev_close_quantity = Column(Float)
+    prev_close_price = Column(Float)
+    close_quantity = Column(Float)
+    close_price = Column(Float)
+
+    transaction_mtm = Column(Float)
+    prior_open_mtm = Column(Float)
+    commissions = Column(Float)
+    other = Column(Float)
+    total = Column(Float)
+    total_with_accruals = Column(Float)
 
     created_at = Column(DateTime, default=datetime.utcnow)
 

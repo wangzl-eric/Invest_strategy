@@ -22,7 +22,7 @@ Usage:
 """
 import logging
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from io import StringIO
 from pathlib import Path
@@ -49,6 +49,9 @@ class FlexParseResult:
     performance: pd.DataFrame = field(default_factory=lambda: pd.DataFrame())
     account_summary: pd.DataFrame = field(default_factory=lambda: pd.DataFrame())
     cash_transactions: pd.DataFrame = field(default_factory=lambda: pd.DataFrame())
+    # Daily NAV in base currency (EquitySummaryByReportDateInBase)
+    equity_summary: pd.DataFrame = field(default_factory=lambda: pd.DataFrame())
+    base_currency: str = ""
 
     # Metadata
     parse_errors: List[str] = field(default_factory=list)
@@ -644,12 +647,68 @@ class FlexParser:
                 result.positions = pd.DataFrame(positions_data)
                 result.sections_found.append("positions")
 
+            self._parse_xml_activity_sections(root, result)
+
         except ET.ParseError as e:
             result.parse_errors.append(f"XML Parse Error: {str(e)}")
         except Exception as e:
             result.parse_errors.append(f"Error parsing XML: {str(e)}")
 
         return result
+
+    def _parse_xml_activity_sections(
+        self, root: ET.Element, result: FlexParseResult
+    ) -> None:
+        """Daily NAV, cash transactions and MTM performance as DataFrames.
+
+        The attribute mapping lives in FlexQueryClient so the API path and
+        this file path read the XML identically.
+        """
+        from core.flex_query_client import FlexQueryClient
+
+        client = FlexQueryClient(token="")
+
+        equity = client._parse_equity_summary(root, result.account_id)
+        if equity:
+            result.equity_summary = pd.DataFrame([asdict(e) for e in equity])
+            result.base_currency = equity[-1].currency
+            result.sections_found.append("equity_summary")
+
+        cash = client._parse_cash_transactions(
+            root, result.account_id, result.base_currency
+        )
+        if cash:
+            result.cash_transactions = pd.DataFrame([c.to_dict() for c in cash])
+            result.cash_transactions["is_external_flow"] = [
+                c.is_external_flow for c in cash
+            ]
+            result.sections_found.append("cash_transactions")
+
+        mtm = client._parse_mtm_performance(root, result.account_id)
+        if mtm:
+            # Same column names as the CSV position-MTM section
+            result.performance = pd.DataFrame(
+                [
+                    {
+                        "account_id": m.account_id,
+                        "symbol": m.symbol,
+                        "description": m.description,
+                        "conid": m.conid,
+                        "asset_class": m.asset_category,
+                        "quantity": m.close_quantity,
+                        "close_price": m.close_price,
+                        "mtm_pnl": m.transaction_mtm,
+                        "prior_mtm_pnl": m.prior_open_mtm,
+                        "commissions": m.commissions,
+                        "other": m.other,
+                        "total_pnl": m.total,
+                        "total_pnl_with_accruals": m.total_with_accruals,
+                        "currency": result.base_currency,
+                    }
+                    for m in mtm
+                ]
+            )
+            result.sections_found.append("mtm_performance")
 
 
 # ============================================================================

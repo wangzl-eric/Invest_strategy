@@ -15,10 +15,7 @@ from core.config import settings
 from core.data_processor import DataProcessor
 from core.database import get_db
 from core.db_utils import import_all_flex_data
-from core.flex_importer import (
-    import_flex_query_result,
-    import_mark_to_market_performance_csv,
-)
+from core.flex_importer import import_flex_query_result
 from core.flex_query_client import FlexQueryClient, FlexQueryError
 from core.ibkr_client import IBKRClient
 from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Position, Trade
@@ -526,87 +523,23 @@ async def fetch_all_flex_query_reports(
                 }
 
                 if auto_import:
-                    # For mark-to-market performance, the daily series lives in the saved CSV.
-                    # Import that directly into pnl_history as one row per day.
-                    csv_file_path = None
-
-                    # Check if saved file is CSV
-                    if result.saved_file_path and str(result.saved_file_path).endswith(
-                        ".csv"
-                    ):
-                        csv_file_path = result.saved_file_path
-                    # Fallback: If XML was returned but CSV might exist, check the directory
-                    elif query.type == "mark-to-market" and result.saved_file_path:
-                        from pathlib import Path
-
-                        saved_path = Path(result.saved_file_path)
-                        # Look for CSV files in the same directory with similar name (performance*.csv)
-                        # Try multiple patterns to find CSV files
-                        patterns = [
-                            f"{saved_path.stem.split('_')[0]}*.csv",  # performance*.csv
-                            "performance*.csv",  # Any performance CSV
-                            "*.csv",  # Any CSV in directory
-                        ]
-                        csv_files = []
-                        for pattern in patterns:
-                            csv_files.extend(list(saved_path.parent.glob(pattern)))
-                            if csv_files:
-                                break
-
-                        if csv_files:
-                            # Use the most recent CSV file
-                            csv_file_path = str(
-                                max(csv_files, key=lambda p: p.stat().st_mtime)
-                            )
-                            logger.info(
-                                f"Found CSV file in directory (fallback): {csv_file_path}"
-                            )
-                            # Update result.saved_file_path to point to CSV for consistency
-                            result.saved_file_path = csv_file_path
-
-                    if csv_file_path and query.type == "mark-to-market":
-                        logger.info(
-                            f"Importing mark-to-market daily series from CSV: {csv_file_path}"
-                        )
-                        perf_stats = import_mark_to_market_performance_csv(
-                            csv_file_path,
-                            account_id=result.account_id or None,
-                        )
-                        # Count as imported/updated/skipped under pnl
-                        import_stats["pnl"]["imported"] += int(
-                            perf_stats.get("imported", 0)
-                        )
-                        import_stats["pnl"]["skipped"] += int(
-                            perf_stats.get("skipped", 0)
-                        )
-                        # treat updates as "imported" for summary purposes
-                        import_stats["pnl"]["imported"] += int(
-                            perf_stats.get("updated", 0)
-                        )
-                        import_stats["total_imported"] += int(
-                            perf_stats.get("imported", 0)
-                        ) + int(perf_stats.get("updated", 0))
-                        import_stats["total_skipped"] += int(
-                            perf_stats.get("skipped", 0)
-                        )
-                        total_imported += int(perf_stats.get("imported", 0)) + int(
-                            perf_stats.get("updated", 0)
-                        )
-                        total_skipped += int(perf_stats.get("skipped", 0))
-                    else:
-                        logger.info(
-                            f"Auto-importing all data from '{query.name}' to database..."
-                        )
-                        full_import_stats = import_all_flex_data(result)
-                        import_stats = full_import_stats.get("stats", import_stats)
-                        import_stats["total_imported"] = full_import_stats.get(
-                            "total_imported", 0
-                        )
-                        import_stats["total_skipped"] = full_import_stats.get(
-                            "total_skipped", 0
-                        )
-                        total_imported += import_stats["total_imported"]
-                        total_skipped += import_stats["total_skipped"]
+                    # One path for every query type: the XML statement carries
+                    # daily NAV (EquitySummaryByReportDateInBase), cash
+                    # transactions and MTMPerformanceSummaryInBase alongside
+                    # trades and positions, replacing the old mark-to-market CSV.
+                    logger.info(
+                        f"Auto-importing all data from '{query.name}' to database..."
+                    )
+                    full_import_stats = import_all_flex_data(result)
+                    import_stats = full_import_stats.get("stats", import_stats)
+                    import_stats["total_imported"] = full_import_stats.get(
+                        "total_imported", 0
+                    )
+                    import_stats["total_skipped"] = full_import_stats.get(
+                        "total_skipped", 0
+                    )
+                    total_imported += import_stats["total_imported"]
+                    total_skipped += import_stats["total_skipped"]
 
                 results.append(
                     {
@@ -629,6 +562,8 @@ async def fetch_all_flex_query_reports(
                             "positions": import_stats["positions"],
                             "pnl": import_stats["pnl"],
                             "account_snapshots": import_stats["account_snapshots"],
+                            "cash_transactions": import_stats.get("cash_transactions"),
+                            "mtm_performance": import_stats.get("mtm_performance"),
                             "total_imported": import_stats["total_imported"],
                             "total_skipped": import_stats["total_skipped"],
                         },
@@ -666,7 +601,10 @@ async def fetch_all_flex_query_reports(
                 "auto_import": auto_import,
                 "total_new_records": total_imported,
                 "total_duplicates_skipped": total_skipped,
-                "note": "Includes trades, positions, PnL history, and account snapshots",
+                "note": (
+                    "Includes trades, positions, daily PnL history, account "
+                    "snapshots, cash transactions and MTM performance"
+                ),
             },
             "results": results,
             "errors": errors if errors else None,

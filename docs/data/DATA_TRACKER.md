@@ -60,6 +60,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-10-16
+
+- `note` `ibkr/account_data` — Flex activity XML import extended: daily NAV (EquitySummaryByReportDateInBase) -> pnl_history + account_snapshots with flow-adjusted total_pnl; CashTransaction -> new cash_transactions table; MTMPerformanceSummaryInBase -> new mtm_performance_summary table (replaces the retired mark-to-market CSV path). Base currency read from the statement. Re-import is idempotent. ([ref](../guides/FLEX_QUERY_SETUP.md))
+
 ### 2026-10-13
 
 - `signoff WARN` `databento/bars/cme_futures/1m` — 1-minute bars signed off (88,143,269 bars). Exceptions: vendor-degraded dates without settles; legacy ES/NQ volume ratio; revised settle-in-range gate (liquid contract-days). ([ref](../../data/verification/databento/bars/cme_futures/2026-10-13/report.json))
