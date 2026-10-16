@@ -117,7 +117,7 @@ literature is also unusually strong ([[CONCEPT-009-time-series-momentum]]).
 <a id="verdict-005"></a>
 ### VERDICT-005 · fx_carry + momentum — CONDITIONAL
 
-`fx` · 2026-03-13 · conditional after **1 round** · [`fx_carry_2026-03-13_conditional`](../../alpha_research/research/strategies/fx_carry_2026-03-13_conditional/proposal.md)
+`fx` · 2026-03-13 · conditional after **1 round** · [`fx_carry_2026-03-13_blocked`](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
 
 **Numbers.** Pure carry, unhedged: Sharpe ≈ 0.3, dominated by crash events.
 
@@ -138,7 +138,7 @@ landing directly on committed code.**
 <a id="verdict-006"></a>
 ### VERDICT-006 · equity_momentum (cross-sectional) — CONDITIONAL
 
-`equity` · 2026-03-13 · conditional after **3 rounds** · [`equity_momentum_2026-03-13_conditional`](../../alpha_research/research/strategies/equity_momentum_2026-03-13_conditional/proposal.md)
+`equity` · 2026-03-13 · conditional after **3 rounds** · [`equity_momentum_2026-03-13_blocked`](../../alpha_research/research/strategies/equity_momentum_2026-03-13_blocked/proposal.md)
 
 **Status.** Conditional, awaiting a full round-one with proper factor analysis (alphalens-reloaded was
 installed for this). Cross-sectional 12−1 momentum is among the most replicated factors, so the open
