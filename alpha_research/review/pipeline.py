@@ -75,6 +75,7 @@ from alpha_research.review.ledger import (
     manifest_spec_hash,
 )
 from alpha_research.review.validation import reconcile_event_driven
+from core.universe import TradableRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -382,6 +383,31 @@ def _evaluate_gates(
     }
 
 
+def _default_tradable_registry() -> TradableRegistry:
+    """Local compliance list ∩ core pool (tests patch this to allow-all)."""
+    return TradableRegistry.load()
+
+
+def _apply_compliance(
+    gate_result: Dict[str, Any], weights: pd.DataFrame, registry: TradableRegistry
+) -> Dict[str, Any]:
+    """Overlay the tradability check on the gate verdict.
+
+    Only instruments the strategy actually trades (any non-zero weight) are
+    checked; signal inputs never are. Non-tradable -> NON_TRADABLE; no local
+    list -> PROVISIONAL (fail closed: the pool is not touched).
+    """
+    traded = [c for c in weights.columns if weights[c].fillna(0.0).abs().gt(0).any()]
+    check = registry.check(traded)
+    gate_result["compliance"] = check.to_dict()
+    gate_result["gate_verdict"] = gate_result["verdict"]
+    if check.passed is False:
+        gate_result["verdict"] = "NON_TRADABLE"
+    elif check.passed is None:
+        gate_result["verdict"] = "PROVISIONAL"
+    return gate_result
+
+
 def _verdict_markdown(
     manifest: StrategyManifest,
     run_id: str,
@@ -414,6 +440,18 @@ def _verdict_markdown(
         "| gate | value | threshold | passed |",
         "|------|-------|-----------|--------|",
     ]
+    compliance = gate_result.get("compliance")
+    if compliance is not None:
+        if compliance["passed"] is None:
+            status = "UNCHECKED — local tradable list missing (verdict PROVISIONAL)"
+        elif compliance["passed"]:
+            status = "all traded instruments tradable"
+        else:
+            status = "NOT TRADABLE: " + ", ".join(compliance["not_tradable"])
+        lines.insert(
+            lines.index("## Gates (candidate → paper, pre-committed in manifest)") - 1,
+            f"- compliance: {status}",
+        )
     for name, g in gate_result["gates"].items():
         value = g["value"]
         value_s = f"{value:.3f}" if isinstance(value, float) else str(value)
@@ -447,6 +485,7 @@ def run_review(
     tearsheet: bool = True,
     register: bool = True,
     use_ledger: bool = True,
+    tradable_registry: Optional[TradableRegistry] = None,
 ) -> Dict[str, Any]:
     """Run the full rigor battery for one manifest and register the result.
 
@@ -586,6 +625,9 @@ def run_review(
         primary.daily_returns, manifest.strategy_id, run_manager, pool
     )
     gate_result = _evaluate_gates(manifest, battery, cost_rows, correlations)
+    gate_result = _apply_compliance(
+        gate_result, weights, tradable_registry or _default_tradable_registry()
+    )
 
     # ------------------------------------------------------------------
     # 5. Artifacts under a run_id
@@ -707,7 +749,8 @@ def run_review(
     # ------------------------------------------------------------------
     # 6. Pool registration + trial-ledger write
     # ------------------------------------------------------------------
-    if register:
+    # PROVISIONAL (compliance unchecked) never touches the pool.
+    if register and gate_result["verdict"] != "PROVISIONAL":
         pool.register(manifest, manifest_path=manifest_path)
         pool.attach_run(
             manifest.strategy_id, run_id=run_id, verdict=gate_result["verdict"]

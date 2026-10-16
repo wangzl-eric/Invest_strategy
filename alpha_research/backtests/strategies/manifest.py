@@ -124,7 +124,9 @@ class StrategyManifest(BaseModel):
     strategy_id: str
     name: str
     track: Track
-    universe: List[str]
+    universe: List[str]  # the TRADED instruments — must be tradable (core.universe)
+    # Instruments used only as signal inputs (never traded); may be non-tradable.
+    signal_inputs: List[str] = Field(default_factory=list)
     entrypoint: str  # "package.module:function"
     params: Dict[str, Any] = Field(default_factory=dict)
     rebalance: RebalanceSpec = Field(default_factory=RebalanceSpec)
@@ -174,6 +176,11 @@ class StrategyManifest(BaseModel):
         if v < 1:
             raise ValueError("n_trials must be >= 1")
         return v
+
+    @property
+    def trade_universe(self) -> List[str]:
+        """Instruments the strategy trades (alias of ``universe``)."""
+        return list(self.universe)
 
     # ------------------------------------------------------------------
     # IO + entrypoint resolution
