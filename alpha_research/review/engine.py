@@ -71,9 +71,14 @@ def run_weights_backtest(
     px = prices[common].sort_index()
     rets = px.pct_change()
 
-    # Align weights to the price calendar: a target set on day t holds
-    # (ffill) until the next target. Then apply the execution shift.
-    w = weights[common].sort_index().reindex(px.index).ffill()
+    # NaN semantics (formal, shared with the native engine):
+    #   * an all-NaN row issues no target -> the previous target is held;
+    #   * within an issued row, a NaN cell means NO position (weight 0).
+    # Issued targets then hold (ffill) until the next one; the execution shift
+    # is applied afterwards.
+    w = weights[common].sort_index()
+    issued = w.notna().any(axis=1)
+    w = w[issued].fillna(0.0).reindex(px.index).ffill()
     w_eff = w.shift(shift_bars)
 
     # Drop warmup rows where no position exists yet
