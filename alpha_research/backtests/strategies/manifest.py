@@ -33,7 +33,7 @@ import re
 from datetime import date
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Literal, Optional
 
 import yaml
 from pydantic import BaseModel, Field, field_validator
@@ -107,11 +107,12 @@ class PromotionRules(BaseModel):
     ``paper -> live`` gates are evaluated against the forward paper record.
     """
 
-    # candidate -> paper
-    min_dsr: float = 0.95  # DSR > 0 at 95% confidence
-    min_psr: float = 0.90  # PSR vs SR*=0
-    cost_multiplier_survival: float = 2.0  # Sharpe must stay > 0 at this multiple
-    max_abs_correlation: float = 0.4  # vs any active pool strategy
+    # candidate -> paper. None = use factory_config.yaml (the single source of
+    # truth); a set value can only TIGHTEN the config gate, never loosen it.
+    min_dsr: Optional[float] = None
+    min_psr: Optional[float] = None
+    cost_multiplier_survival: Optional[float] = None  # Sharpe > 0 at this multiple
+    max_abs_correlation: Optional[float] = None  # vs any active pool strategy
     # paper -> live (evaluated outside the backtest review)
     min_paper_trading_days: int = 60
     realized_vol_tolerance: float = 0.25  # |realized - design| / design
@@ -137,6 +138,9 @@ class StrategyManifest(BaseModel):
     backtest_start: Optional[str] = None  # ISO date
     backtest_end: Optional[str] = None  # ISO date
     n_trials: int = 1  # declared strategy variations tried — feeds DSR honestly
+    # Pre-declared on the idea card; selects the DSR gate (factory_config):
+    # documented (>= 2 independent OOS studies) or novel. Never changed after the fact.
+    evidence_tier: Literal["documented", "novel"] = "novel"
     promotion_rules: PromotionRules = Field(default_factory=PromotionRules)
     proposal_path: Optional[str] = None
     author: str = ""

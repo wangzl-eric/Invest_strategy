@@ -73,7 +73,7 @@ class TestRunReview:
             tearsheet=False,
         )
 
-        assert result["verdict"] in ("PASS", "REVISE")
+        assert result["verdict"] in ("PASS", "REVISE", "KILL")
         assert result["qc_status"] in ("pass", "warn")
 
         run_dir = Path(result["artifacts"]["run_dir"])
@@ -211,7 +211,7 @@ class TestRunReview:
         corr_gate = result["gate_result"]["gates"]["correlation"]
         assert corr_gate["value"] == pytest.approx(1.0, abs=1e-6)
         assert not corr_gate["passed"]
-        assert result["verdict"] == "REVISE"
+        assert result["verdict"] in ("REVISE", "KILL")  # never PASS with a failed gate
 
     def test_no_register_leaves_pool_untouched(self, tmp_path, pool):
         run_review(

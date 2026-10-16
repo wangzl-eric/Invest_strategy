@@ -126,7 +126,7 @@ class TestReviewVerdicts:
         )
         result, pool = self._run(tmp_path, test_db, reg)
         assert result["verdict"] == "NON_TRADABLE"
-        assert result["gate_result"]["gate_verdict"] in ("PASS", "REVISE")
+        assert result["gate_result"]["gate_verdict"] in ("PASS", "REVISE", "KILL")
         assert set(result["gate_result"]["compliance"]["not_tradable"]) <= {
             "XLK",
             "XLF",
