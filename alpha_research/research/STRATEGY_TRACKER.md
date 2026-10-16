@@ -1,6 +1,7 @@
 # Strategy Tracker
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
 # 2026-09-30: data-layer history moved to docs/data/DATA_TRACKER.md
+# 2026-10-01: EXECUTION_PLAN v2 — next-gen research factory plan + factory_config v2
 
 > Master tracker for all strategy proposals. Updated after each review cycle.
 
@@ -689,3 +690,33 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Data ingestion / verification / sign-off history now lives in `docs/data/DATA_TRACKER.md` (generated from `docs/data/ledger.jsonl`; ingests and verifications record themselves, the rest via `python -m alpha_research.quant_data.tracker`).
 - The Databento CME entries of 2026-09-28 → 2026-09-30 were moved verbatim to `docs/data/history/2026-09_databento_cme_setup.md`.
 - Status: COMPLETE
+
+### 2026-10-01 — Next-gen research factory plan: EXECUTION_PLAN v2 + factory_config v2
+- Why: owner asked for an evaluation of the backtest infrastructure and data against his
+  signal → aggregation → backtest framework, and an executable research-factory plan. A
+  five-part read-only audit plus line-level verification found: the roadmap conflicts with the
+  personal-trading compliance list (sector_rotation_v1's SPDR sectors, MTUM, FX ETFs and
+  commodity micros are not tradable); no standalone signal layer (46 IDEAS, 0 tested); fail-open
+  validation (`get_data` truncation, CWD-relative DB so worktree ledgers vanish — experiment_ledger
+  has 0 rows, absolute-only gates, nothing reads factory_config); ~21 failing unit tests at HEAD
+  (fix `ee99905` unmerged); prototype aggregation/execution (sum(w)=1, broken IBKR order path, no
+  daily ops).
+- Decisions (owner Q&A, ~60 answers; full table in EXECUTION_PLAN.md §1, D1–D20): tradable =
+  local compliance list ∩ committed core pool (40–60 ETFs, rule-based), ETFs long-only; signal-first
+  research unit with a quick screen (BH-adjusted p ≤ 0.067 ≈ t ≥ 1.5) whose trials count toward DSR;
+  gates led by spanning alpha (t ≥ 1.96) with DSR tiered by pre-declared evidence (documented ≥ 0.80
+  / novel ≥ 0.95), standalone Sharpe kill 0.3, 18-month embargo; promotion numbers from a native
+  executable replay (integer shares, IBKR costs, t+1 open, cash/financing legs); two-level
+  aggregation (simple within, ERC across, 10% vol, risk contribution ≤ 40%, gross ≤ 1.5×, drawdown
+  tiers −10%/−20%); tracks A cross-asset trend → C Treasury duration → B commodity-ETF carry → D
+  equity sleeve, derivatives in Phase 6; $0 data budget; persona agent teams retired → three
+  skills; canon → PLAYBOOK + factory_config + this tracker; legacy code deleted; ops canary for the
+  paper loop if no strategy passes by Feb 2027.
+- `sector_rotation_v1` will be retired in WP-0.5 (non-tradable universe; alpha vs SPY −0.57%/yr).
+- Files: `EXECUTION_PLAN.md` (v2, rewritten), `alpha_research/research/factory/factory_config.yaml`
+  (v2 numbers), pointers to v2 in `next_gen_investment_plan.md`,
+  `alpha_research/research/RESEARCH_PHILOSOPHY.md` and `docs/guides/alpha_factory_workflow.md`,
+  `.gitignore` (`config/local/`, IBKR account-page exports), two IBKR account-page PDFs removed
+  from the tree (kept locally).
+- Next: WP-0.0 (baseline: cherry-pick the test fix, shared DB/lake roots, dead hooks) on owner go.
+- Status: COMPLETE (plan); implementation IN PROGRESS from WP-0.0

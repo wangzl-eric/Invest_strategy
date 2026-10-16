@@ -1,376 +1,475 @@
-# Execution Plan — Full-Lifecycle Quant Platform
+# Execution Plan v2 — Next-Gen Research Factory
 
-> **Created:** 2026-06-12 · **Owner:** Zelin (solo decision-maker)
-> **Supersedes the roadmap section of** `next_gen_investment_plan.md` (the brief remains the
-> source for constraints and success criteria; this file is the actionable build plan).
-> **Executing agent:** work packages (WPs) are sized for one focused agent session each.
-> Hand a WP to the agent verbatim, together with the *Conventions* section below.
+> **Version 2 · 2026-10-01** · Owner: Zelin (solo decision-maker) · Drafted with Claude from a
+> five-part read-only audit of the repo, an owner Q&A of ~60 decisions, and line-level
+> verification of every finding cited below.
+> **Supersedes the v1 roadmap (2026-06-12).** v1's Phase 1 deliverables (manifest contract, PIT
+> layer, QC preflight, one-call review, pool registry) remain the foundation; v1 Phases 2–4 are
+> re-planned here (status map in §9). The origin brief (`next_gen_investment_plan.md`) still holds
+> where not overridden.
+> **Executing agent:** each work package (WP) ships as one or more small PRs (≤ ~400 changed lines
+> of code each). Start a WP only when the owner says so. Read §2 before every WP.
+> **Precedence:** numbers → `alpha_research/research/factory/factory_config.yaml` (v2) wins;
+> decisions → §1 of this file wins; principles → `alpha_research/research/RESEARCH_PHILOSOPHY.md`
+> until `PLAYBOOK.md` replaces it (WP-2.6).
 
 ---
 
-## 1. Locked decisions (do not relitigate without owner sign-off)
+## 0. Why v2 — verified findings (2026-10-01)
 
-| # | Decision | Choice | Rationale |
-|---|----------|--------|-----------|
-| D1 | Strategy pool store | **YAML manifests in git + SQLite state table** (`core/models.py`) | Manifests (spec, promotion rules) are reviewable/diffable in git; mutable lifecycle state is transactional in the existing DB. No MLflow — a tracking server for one user is operational debt. |
-| D2 | Futures data vendor | **Vendor-agnostic schema; Databento first.** Final vendor commitment stays open. | Databento is API-native and works on macOS (Norgate's updater is Windows-only). Continuous contracts are built in-house (WP-2.3). Schema must allow swapping/adding vendors without touching research code. |
-| D3 | Cross-sectional equity track | **Merged into the ETF track as factor-ETF rotation.** No single-name equity. | IBKR per-order minimums make 100+ name L/S non-viable at $25–100k; merging removes the survivorship-free equity universe requirement (and most of Norgate's value). |
-| D4 | Daily ops scheduling | **Standalone idempotent script + macOS launchd** (pattern: `scripts/com.ibkr.pa_automation.plist`) | Trading must not depend on dashboard uptime. Heartbeat alerts on *silence*, not just on error. |
-| D5 | Phase 1 scope | **Dash pool dashboard cut from Phase 1** (deferred to Phase 4); **point-in-time FRED layer added** | PIT bugs corrupt every macro-tilted backtest; the UI corrupts nothing by not existing. |
-| D6 | Strategy contract | **`weights_fn(data) → DataFrame[date × ticker]` of target weights**, adapted to `builder.py` + `walkforward.py` only; Backtrader layer is validation-only | Collapses the three incompatible strategy shapes (signals.py / runners / Backtrader) into one contract without rewriting all engines. |
-| D7 | Backtest engines | Vectorized `builder.py` is primary; `event_driven/` (Backtrader) is validation/execution-sim only; **no further investment in Backtrader** | Backtrader is unmaintained; daily-bar strategies don't need it as primary. |
-| D8 | Cerebro pipeline | **Frozen.** No new work; not on the critical path | 7 proposals, 0 implementations — idea supply is not the constraint. |
+The owner's investment process, simplified: **signal generation → signal aggregation → backtest**.
+Phase 1 built a rigorous *strategy-level* gate, but the audit found:
 
-**Resulting strategy mix (revised from brief):** 1× ETF sector/macro rotation, 1–2× CTA futures
-(trend; carry if term-structure data is clean), 1× factor-ETF rotation. Target 3–4 live
-strategies, judged by *blended portfolio behavior* (vol on target, designed correlations),
-not by count.
+1. **Compliance breaks the v1 roadmap.** Only instruments on the owner's personal-trading
+   compliance list (plus futures/options on listed ETFs/indices, pending broker permissions) are
+   tradable. The only pool candidate, `sector_rotation_v1`, trades SPDR sector ETFs that are not on
+   the list; v1's MTUM rotation, FX ETFs and commodity micro futures are not tradable either. v1
+   predates the compliance confirmation (2026-09-28).
+2. **The signal layer barely exists.** No standalone signal object (scores are computed inside
+   runners and discarded), no IC / decay / turnover evaluation, and the weights contract only passes
+   close prices + PIT macro. 46 mechanisms in `knowledge/reports/IDEAS.md`, 0 tested. Legacy
+   `SignalBlender`, `compute_features` and `PortfolioBuilder.compute_signals` crash.
+3. **Validation fails open.**
+   - `quant_data.api.get_data` silently truncates history (DFF returns 60 rows; SPY/TLT/GLD start
+     in 2024). 26 tickers this plan needs are not in `ticker_map`, so `get_data` raises for them.
+   - The DB URL is CWD-relative (`sqlite:///./ibkr_analytics.db`): every worktree silently gets its
+     own empty DB. `experiment_ledger` has 0 rows; trial-ledger failures only log a warning.
+   - Gates test absolute Sharpe only: `sector_rotation_v1` has PSR 0.999 but alpha vs SPY of
+     −0.57%/yr. Only PASS/REVISE verdicts exist. Nothing reads `factory_config.yaml`.
+   - ~21 unit tests fail on the current branch; the fix (`ee99905`) sits on an unmerged branch.
+4. **Aggregation and execution are prototypes.** The optimizer hard-codes `sum(w) == 1`; there is no
+   allocator, integer sizing or instrument master; the IBKR order path uses a wrong `placeOrder`
+   signature; daily ops, reconciliation and heartbeat do not exist.
+5. **The process is heavy and throughput is zero.** No strategy-research commit since 2026-06-17;
+   the last idea produced 3,133 lines of stage documents before a 279-line backtest — negative even
+   gross — killed it.
 
-**Known risk of D3:** sector rotation and factor-ETF rotation are both long-only US-equity-beta
-heavy. WP-2.6 carries an explicit correlation gate — if pairwise correlation of *active returns*
-exceeds 0.6, one of them gets redesigned (absolute-momentum cash filter, beta hedge) or dropped.
+**Goal (6 months, 2026-10 → 2027-03):** a research factory that is *signal-first,
+compliance-native and honestly gated*; run four ETF-executed tracks through it (promote or KILL
+honestly); start the unattended paper-trading clock. **Success = the factory runs honestly — not
+"a strategy must pass".**
+
+---
+
+## 1. Decisions (D-series v2, owner-approved 2026-10-01)
+
+| # | Decision | vs v1 |
+|---|---|---|
+| D1 | Pool store: YAML manifests in git + SQLite state. No MLflow. | kept |
+| D2 | Data: Databento CME (GLBX.MDP3, included plan) + yfinance / Stooq / FRED / Cboe CSVs. **Budget $0/month.** CME futures and options are **signal inputs** until compliance clears them. | revises D2 |
+| D3 | **Tradable = local compliance list ∩ committed core pool** (40–60 ETFs, chosen by a pre-committed rule). ETFs are long-only; shorts only via futures/options (Phase 6). Non-tradable instruments are signal inputs only. The full compliance list is never committed. Tracks: **A cross-asset trend → C Treasury duration → B commodity-ETF carry → D equity sleeve**; derivatives in Phase 6. `sector_rotation_v1` retires. | replaces D3 |
+| D4 | Daily ops: idempotent scripts + macOS launchd on the owner's Mac + IB Gateway + IBC; email alerts; heartbeat-on-silence. | kept, extended |
+| D5 | Dash: no new features in this plan; reporting via email digest + markdown run reports. | replaces D5 |
+| D6 | Two contracts: **signal** `signal_fn(bundle, params) → scores[date × instrument]` and **weights v2** (`trade_universe` vs `signal_inputs`), composed by a generic composite runner. v1 manifests keep working via an adapter. | replaces D6 |
+| D7 | Engines: vectorized `review/engine.py` = screening; the native event-driven engine = **executable replay that produces promotion numbers**. Backtrader layer, `builder.py`, `walkforward.py` are deleted. | replaces D7 |
+| D8 | Cerebro deleted (was frozen). Idea intake = IDEAS cards + owner selection. | replaces D8 |
+| D9 | Research unit = **signal**. A **quick screen** precedes any proposal; screen trials count toward DSR through signal families. | new |
+| D10 | Gates: **marginal contribution first** — spanning alpha t ≥ 1.96 vs [benchmark, EW baseline, active pool]; **DSR tiered by pre-declared evidence tier** (documented ≥ 0.80 / novel ≥ 0.95); standalone Sharpe kill 0.3; 18-month embargo; quick screen passes at BH-adjusted p ≤ 0.067 (≈ t ≥ 1.5). | new |
+| D11 | Execution convention: signals after the close, fills at the **next open (MOO)**; daily check + no-trade band. | new |
+| D12 | Aggregation: within a strategy — simple combination (EW z-score or trailing-IC weights shrunk to EW); across strategies — ERC with Ledoit-Wolf, 10% vol target, risk contribution ≤ 40%, gross ≤ 1.5×. Mean-variance only as a challenger. | new |
+| D13 | Risk: portfolio drawdown tiers −10% → halve gross, −20% → flatten + owner review; strategy −15% → review. Idle cash in BIL/SGOV with cash yield modelled; Sharpe on excess returns. | new |
+| D14 | Capital: design $100k; first live ≈ $50k (paper book NAV $50k); executability reported at $25k / $50k / $100k. | new |
+| D15 | Owner capacity 5–10 h/week; Claude implements; small PRs. WIP: quick-screen queue ≤ 3, one formal candidate in flight. Weekly email digest on Saturday morning (owner's local time). | new |
+| D16 | Persona agent teams (research + knowledge playground) retire → three skills (`idea-card`, `quick-screen`, `adversarial-review`). Canon collapses to `PLAYBOOK.md` + `factory_config.yaml` + `STRATEGY_TRACKER.md` (plus DATA_TRACKER/SOP and this plan). Legacy code is deleted (git history keeps it). | new |
+| D17 | ML: evidence first — ML is just another `signal_fn` (purged CV, PBO, out-of-sample predictions only). News: free sources (GDELT, free API tiers) archived forward; no news signals until history accrues. | new |
+| D18 | Ops canary: if no research strategy has passed by Feb 2027, a vol-targeted risk-parity canary on the core pool runs the paper loop (ops validation only; never registered in the pool). | new |
+| D19 | Taxable account: report the short/long-term gain mix; no tax optimisation in this plan. | new |
+| D20 | Costs: IBKR Fixed commission model by default (conservative) until the owner confirms Fixed vs Tiered. | new |
 
 ---
 
 ## 2. Conventions for the executing agent (read before every WP)
 
-1. Environment: `conda activate ibkr-analytics && export PYTHONPATH=.` — run from repo root.
-2. Every WP ends with `make lint && make test` green. New code gets unit tests under
-   `tests/unit/` using the fixtures in `tests/conftest.py` (`test_db` for anything touching SQLite).
-3. Respect import layering: `core/` imports nothing internal; `alpha_research/` imports `core/`
-   only; `dashboard/` may import both. Never import from `dashboard.backend` in research code.
-4. Look-ahead discipline (CLAUDE.md): every `[0]`-bar access in signal code carries a comment
-   justifying it; weights at date *t* may use only data with timestamp ≤ *t* (post PIT-shift),
-   executed per the manifest's `execution_convention`.
-5. Research-tracker logging is **mandatory**: every WP session appends one entry to
-   `alpha_research/research/STRATEGY_TRACKER.md` (date, what changed, files, status).
-6. One WP per branch/session. Do not start a WP whose listed dependencies aren't merged.
-7. Do not modify `alpha_research/cerebro/` (frozen, D8). Do not add MLflow dependencies (D1).
-8. Secrets/keys (e.g. `DATABENTO_API_KEY`) go through `core/config.py` Pydantic settings + `.env`,
-   never hardcoded.
-9. If a WP forces a design decision not covered by D1–D8, **stop and ask the owner** rather
-   than improvising infra.
+1. Environment: `conda activate ibkr-analytics && export PYTHONPATH=.`; run from the repo (or worktree) root.
+2. Branching: until the data branch merges into `main`, WP branches start from
+   `reports-idea-library`. One WP part per branch; PRs ≤ ~400 changed lines of code (pure deletions
+   may be larger); every PR description carries a short summary and the acceptance checklist.
+   Never commit data files while a Databento backfill is still appending to `docs/data/ledger.jsonl`.
+3. Shared state: from WP-0.0 on, the DB, `data_lake/` and `data/backtest_runs/` resolve to the main
+   checkout (via the git common dir), so worktrees share one ledger, pool and lake. Before WP-0.0
+   lands, run reviews from the main checkout only.
+4. Every PR ends with `make lint && make test` green (the baseline is green only after WP-0.0). New
+   modules ≥ 70% line coverage (`pytest --cov=<module>`). Tests use the `tests/conftest.py`
+   fixtures (`test_db` for SQLite).
+5. Layering: `core/` imports nothing internal; `alpha_research/` imports `core/`; `dashboard/` may
+   import both.
+6. Look-ahead: signals and weights at *t* use only data *available* at or before *t* (availability
+   time, not reference date). Never pre-shift. Every new feature or signal gets a
+   truncation-invariance test (template: `tests/unit/test_sector_rotation_strategy.py::
+   test_no_lookahead_truncation_invariance`).
+7. Tracking: research work → `alpha_research/research/STRATEGY_TRACKER.md` (one entry per session);
+   data work → `python -m alpha_research.quant_data.tracker` (never hand-edit
+   `docs/data/DATA_TRACKER.md` or `ledger.jsonl`).
+8. Public repo: never commit the compliance list, employer names, account IDs, statements,
+   NAV-bearing notebook outputs or credentials. Check staged files before every commit. Secrets go
+   through `core/config.py` + `.env`.
+9. Gates and risk limits are owner-only: no agent edits `gates`, `kill_thresholds` or `risk_limits`
+   in `factory_config.yaml`, or a manifest's promotion rules, except as an owner-approved change
+   with a tracker entry.
+10. If a WP forces a decision not covered in §1, stop and ask the owner.
+11. Do not add MLflow (D1) or a second backtest engine (D7); extend in place.
 
 ---
 
-## 3. Phase 1 — One-button research loop (ETF track, $0 data)
+## 3. Target architecture
 
-**Theme:** one canonical strategy contract, one mandatory review pipeline, a real pool registry,
-proven end-to-end by the sector-rotation strategy.
-**Gate to start:** none. **Data spend:** $0.
+### 3.1 Three stages → eight layers
 
-### WP-1.1 Strategy contract & manifest schema
-*Depends on: —*
+```
+L0 Tradability & compliance (local list ∩ core pool; signal inputs unrestricted)
+L1 Data (verified ingest → one PIT research facade → read-time verification gate)
+L2 Idea funnel (reports / papers → IDEAS cards → owner selects)
+L3 Signals (PIT feature functions → signal_fn → evaluation battery → quick screen)   ← signal generation
+L4 Construction (within: combine signals + construct; across: ERC allocator)        ← signal aggregation
+L5 Validation (vectorized screen → formal review + v2 gates → executable replay)     ← backtest
+L6 Pool & portfolio (lifecycle, correlation matrix, DAC, portfolio replay vs 60/40)
+L7 Operations (daily paper run → reconciliation → shadow book → health → email)
+   └ feedback: ledger / FDR, graveyard, verdicts written back to IDEAS status, decay → new ideas ──► L2
+```
 
-- New `alpha_research/backtests/strategies/manifest.py`:
-  - Pydantic `StrategyManifest`: `strategy_id`, `name`, `track` (enum: `etf_rotation | cta_futures | factor_etf`),
-    `universe` (explicit tickers or named universe ref), `entrypoint` (`"module:function"`),
-    `rebalance` (freq + execution_convention, e.g. `t+1_open`), `cost_model` (id + params),
-    `data_requirements` (series/tickers + source), `benchmark`, `naive_baseline`,
-    `promotion_rules` (structured block — thresholds in §6 are defaults), `proposal_path`,
-    `author`, `created`.
-  - Weights contract documented in the module docstring: entrypoint returns
-    `pd.DataFrame` (DatetimeIndex × ticker columns, values = target weights; NaN = no position).
-- Manifests live at `alpha_research/research/pool/<strategy_id>/manifest.yaml`.
-- Loader with validation errors that name the offending field; round-trip (load → dump → load) stable.
-- Tests: `tests/unit/test_manifest.py` (valid example, missing-field rejection, bad-enum rejection).
+### 3.2 Where the owner's framework lives
 
-**Acceptance:** example manifest for `sector_rotation` validates; invalid manifests fail with
-clear messages; lint/test green.
+| Framework element | Home |
+|---|---|
+| Sell-side / paper distillation, native ideas | L2 IDEAS cards |
+| Stocks, indices, futures, options, volume, news | L1 facade kinds: `etf_bars` (OHLCV incl. volume), indices and the ^VIX family (signal-only), `futures_curve`, `option_features`, `events`, `news` |
+| Basic processing, feature engineering | L3 PIT feature functions (pure, truncation-tested); heavy derived datasets (curves, option surfaces) materialised into the lake in L1 |
+| ML models | L3, as one more `signal_fn` (WP-2.7) |
+| Discrete direction vs continuous indicator | `SignalManifest.kind = direction / continuous / gate` |
+| Portfolio optimisation → buy / sell / hold | L4 construction + allocator → `sizing` (integer shares) → L7 orders |
+| Backtest (return, Sharpe, drawdown) | L5 screen → review → replay |
 
-### WP-1.2 Point-in-time FRED layer
-*Depends on: —*
+### 3.3 Key contracts
 
-- Publication-lag metadata per FRED series (a `publication_lag_days` map — conservative defaults:
-  CPI/employment-style monthly releases ≈ 45/7 days, market-derived daily series = 1 day) in
-  `alpha_research/quant_data/pit.py`, with series metadata sourced from / aligned with
-  `core/market_data_service.py`.
-- `quant_data/api.get_data(..., pit=True)` shifts macro series availability dates; **`pit=True`
-  is the default** for FRED series; `pit=False` requires explicit opt-out and logs a warning.
-- Tests proving: CPI value for month *M* is unavailable until *M+45d*; `T10Y2Y` shifts 1 day.
+- **TradableRegistry** (`core/universe.py`).
+  - Local file `config/local/tradable_instruments.yaml` (gitignored), generated by
+    `scripts/build_tradable_registry.py --pdf <local path>`; stores ticker, region, asset class and
+    name only — never internal IDs or ISINs.
+  - Index rows are recognised by the asset-class column (some index rows carry region `USA`).
+  - Intersected with the committed `config/universe/core_etfs.yaml`.
+  - Derivative status: ES/NQ/RTY + MES/MNQ/M2K and SPX/XSP/RUT/NDX/VIX options →
+    `pending_permissions`; ES futures options → `pending_compliance`; ZN/ZQ/SR3 and commodity
+    futures → `signal_only`.
+  - Without the local file, paper/live layers fail closed; unit tests use a synthetic fixture.
+- **Shared roots.** DB, `data_lake/` and `data/backtest_runs/` resolve to the main checkout root
+  (git common dir), overridable by environment variables.
+- **Research facade** `quant_data/research.py: load(kind, ids, start, end, research_clock)`.
+  - Lake-only, PIT by availability time by default.
+  - Refuses unverified datasets unless `allow_unverified=True`; stamps the verification id on the
+    returned frame.
+  - `research_clock` is the embargo cutoff: every input is hard-truncated by availability time.
+  - Tickers come from the TradableRegistry and declared signal inputs, not `ticker_map` strict mode.
+- **SignalManifest** + `signal_fn(bundle, params) → DataFrame[date × instrument]` (new package
+  `alpha_research/signals/`).
+  - Fields: `signal_id, family, idea_ids, evidence_tier (documented | novel), kind,
+    scope (time_series | cross_sectional), primary_horizon, inputs, target_universe, params,
+    n_trials`.
+  - Output is unshifted; scores persist to `data/signal_runs/<id>/<spec_hash>/scores.parquet`
+    (gitignored).
+- **Evaluation battery** (`signals/evaluate.py`).
+  - Forward excess returns measured from the **t+1 open**, h ∈ {1, 5, 21, 63}; **only the
+    pre-declared `primary_horizon` gates**, the rest are diagnostics.
+  - IC / rank-IC t-stats: Newey-West (lag = h) on the daily IC series, plus a non-overlapping
+    subsample as a robustness check.
+  - Also: decay and half-life, score autocorrelation and implied turnover, quantile spreads
+    (gross / net), long-flat and top-k-vs-EW returns, regime-split IC, incremental IC and spanning
+    regression vs naive baselines (EW, inverse-vol, 12-1 momentum). The embargo window is excluded.
+- **StrategyManifest v2.**
+  - `trade_universe` (must be tradable) separate from `signal_inputs`.
+  - New blocks: `signals`, `combine {ew_z | ic_weighted(lookback, shrink)}`,
+    `construct {ts_vol_target | xs_rank_topk | risk_parity, vol_target, caps, long_only, gross_max,
+    no_trade_band, cash_instrument}`, `benchmark`, `idea_ids`, `evidence_tier`.
+  - Generic runner `alpha_research/backtests/runners/composite.py:build_weights`; v1 manifests run
+    through an adapter.
+- **Verdicts:** `PASS | REVISE | KILL | NON_TRADABLE | FORCED | PROVISIONAL`. A ledger-write
+  failure or a missing compliance list yields PROVISIONAL and leaves the pool untouched.
 
-**Acceptance:** a backtest consuming CPI via `get_data` cannot see it before publication;
-tests demonstrate the shift; existing callers still pass.
+### 3.4 Statistical conventions (pre-committed; numbers live in `factory_config.yaml`)
 
-### WP-1.3 Data QC preflight
-*Depends on: —*
+- **Quick screen:** one-sided p from the HAC t-stat at the primary horizon; Benjamini–Hochberg
+  across every signal spec of the same family in the ledger. Pass = BH-adjusted p ≤ 0.067
+  (≈ t ≥ 1.5), beats the naive baselines, and IC half-life ≥ the rebalance period.
+- **n_trials for DSR:** max(manifest floor, distinct strategy specs of the hypothesis) **plus** the
+  number of distinct signal specs screened in each component signal family (conservative sum).
+- **DSR tiers:** `documented` (≥ 2 independent out-of-sample studies of the same mechanism, with
+  notes in `knowledge/papers/`) → DSR ≥ 0.80; `novel` → DSR ≥ 0.95. The tier is written to the
+  ledger at card time and cannot change afterwards. Sharpe needed (15y daily, current DSR
+  implementation):
 
-- `alpha_research/quant_data/qc.py`: per-ticker checks — missing bars vs trading calendar
-  (reuse `alpha_research/backtests/calendar.py`), stale-price runs (N identical closes),
-  extreme-return flags (>|25%| daily for ETFs), coverage vs the manifest's requested date range.
-  Optional cross-source spot check (yfinance vs Stooq closes, tolerance 50 bps).
-- Emits a `QCReport` dataclass → JSON artifact; severity levels `pass | warn | fail`.
-- Tests with synthetic corrupted series.
+  | trials N | DSR ≥ 0.80 | DSR ≥ 0.95 |
+  |---|---|---|
+  | 1 | 0.22 | 0.42 |
+  | 3 | 0.45 | 0.66 |
+  | 10 | 0.67 | 0.88 |
+  | 20 | 0.76 | 0.97 |
 
-**Acceptance:** QC on the current `data/market_data/prices` ETF set runs clean or surfaces real
-issues; `fail` is machine-readable for WP-1.4 to block on.
+- **Excess returns:** risk-free = FRED DTB3 (PIT, 1-day lag). Cash leg = actual BIL (2007+) /
+  SGOV (2020+) returns. Financing for gross > 1 = rf + 1.5% (configurable).
+- **Spanning alpha:** daily excess returns regressed (Newey-West OLS) on [strategy benchmark, EW
+  baseline of the trade universe, every active pool stream]; t ≥ 1.96. With an empty pool, the
+  first two only.
+- **Replay vs vectorized:** report ΔSharpe; |Δ| > 0.15 → PROVISIONAL until explained in the
+  verdict. Flag when the $50k replay Sharpe differs from the $100k one by > 0.1.
+- **Trend sanity (Track A, pre-committed):** (i) the self-built naive CME long/short trend
+  correlates ≥ 0.5 with DBMF/KMLM over 2019+; (ii) the ETF trend correlates ≥ 0.3 with the naive
+  trend; (iii) the ETF trend's mean return in the worst 10% of 60/40 months is > 0 (crisis
+  convexity).
+- **Survivorship:** universes expand dynamically with inception dates and a historical-liquidity
+  admission rule; closed ETFs cannot be recovered — the residual bias is stated in every report.
+- **Calibration discipline:** any threshold change prompted by Track A results must land (with a
+  tracker entry) before the next track's formal run.
 
-### WP-1.4 One-call review pipeline
-*Depends on: WP-1.1, WP-1.2, WP-1.3*
+### 3.5 Research flow (replaces the S0–S7 stage stack)
 
-- `python -m alpha_research.review run <manifest.yaml>` (new package `alpha_research/review/`),
-  wiring existing pieces into one library call:
-  1. Load + validate manifest → **QC preflight** (block on `fail` unless `--force`).
-  2. Primary backtest via `backtests/builder.py` under the weights contract (D6 adapter).
-  3. `backtests/walkforward.py` walk-forward.
-  4. Full stats battery from `backtests/stats/`: PSR, DSR (with declared trial count), MinBTL,
-     block-bootstrap CI, rolling Sharpe, regime-conditional Sharpe.
-  5. Cost sensitivity 1×/2×/3×; parameter sensitivity ±20%/±40% on declared params.
-  6. `correlation_with_existing()` vs all non-retired pool strategies.
-  7. QuantStats tearsheet + review bundle via `backtests/reporting/review.py`, registered under a
-     `run_id` via `backtests/run_manager.py`; `scripts/generate_backtest_review.py` becomes a thin wrapper.
-- Fixed artifact set per run: `manifest_snapshot.yaml`, `qc_report.json`, `metrics.json`,
-  `stats_battery.json`, `sensitivity.json`, `correlations.json`, `tearsheet.html`, `verdict.md`.
-- Deterministic: seeded; re-run on same commit+data reproduces metrics.
-- Integration test on a synthetic 3-ticker dataset (fast, in CI).
-
-**Acceptance:** one command, full artifact set, reproducible `run_id`; synthetic-data
-integration test green.
-
-### WP-1.5 Pool registry (SQLite state + CLI)
-*Depends on: WP-1.1*
-
-- `core/models.py`: `StrategyPoolEntry` table — `strategy_id`, `state`
-  (`candidate | paper | live | retired`), `manifest_path`, `latest_run_id`, `registered_at`,
-  `state_history` (JSON list of `{state, at, reason}`), `health` (JSON, written by Phase 4 reports).
-- `alpha_research/pool/registry.py`: `register(manifest)`, `set_state()` (validated transitions:
-  `candidate→paper→live`; `→retired` from any), `list_entries()`, `get(strategy_id)`,
-  `attach_run(strategy_id, run_id)`.
-- CLI: `python -m alpha_research.pool list | show <id> | promote <id> --to paper --reason "..."`.
-- WP-1.4 auto-registers/updates the pool entry on review completion.
-- Tests on the `test_db` fixture, including illegal-transition rejection.
-
-**Acceptance:** register → review → `pool list` shows the entry with latest `run_id`; transitions
-audited in `state_history`.
-
-### WP-1.6 Reference strategy: ETF sector/macro rotation
-*Depends on: WP-1.1–WP-1.5*
-
-Implements `alpha_research/research/strategies/sector_rotation_2026-03-13_conditional/proposal.md`,
-**closing its PM requirements first**:
-
-- Add XLI to `config/` ticker universe; pull missing data via the data layer.
-- Regime rules pre-committed: write the exact macro-tilt rules into the manifest/proposal
-  **before** running the first backtest (anti-data-mining requirement from the PM review).
-- Signals: `MacroTiltSignal`, `RelativeStrengthSignal` added to
-  `backtests/strategies/signals.py`; strategy module
-  `alpha_research/backtests/runners/sector_rotation.py` exposes the weights-contract entrypoint
-  (compose with existing `MomentumSignal(lookback=126, skip=21)`).
-- FRED inputs via PIT layer (WP-1.2). Naive baseline: equal-weight 11 sectors, monthly.
-- Run the full WP-1.4 review; register as `candidate`; record the verdict **whatever it is** —
-  Phase 1's goal is the loop, not a pass.
-
-**Acceptance:** full battery artifacts exist; pool entry live; tracker updated; proposal's
-"Requirements for Approval" checklist all checked or explicitly waived in writing.
-
-### WP-1.7 Phase 1 gate review
-*Depends on: all above*
-
-- Reproducibility check: re-run WP-1.6's review from a clean checkout; metrics match.
-- Demonstrate zero manual notebook steps end-to-end.
-- Write gate sign-off into `STRATEGY_TRACKER.md`.
-
-**Phase 1 exit criteria:** ☐ one command takes manifest → pool entry with full battery
-☐ reproducible `run_id`s ☐ sector-rotation registered with verdict ☐ PIT default-on with tests
-☐ $0 spent.
-
-**Phase 1 biggest risk:** engine-contract fragmentation (trying to adapt all three engines).
-**Mitigation:** D6 — adapt `builder.py`/`walkforward.py` only; Backtrader gets a one-way adapter
-later, and only if cheap.
+```
+IDEAS card (owner picks) → quick screen (signal_fn + screen, ≤ 1 day, queue ≤ 3)
+  → pass (BH p ≤ 0.067): 1-page proposal + adversarial-review (contradicting evidence + data assessment)
+  → ≤ 2 formal review runs (embargo excluded) → final run (embargo unlocked, once)
+  → owner promotes (pool promote) → paper → live gate
+  every step writes the ledger; KILL → graveyard + IDEAS status write-back
+```
 
 ---
 
-## 4. Phase 2 — Futures data + CTA + factor-ETF track
+## 4. Roadmap
 
-**Gate to start:** Phase 1 exit criteria signed off.
-**Data spend begins here** (Databento historical is largely one-off; expect well under the
-$78/mo placeholder; hard ceiling $150/mo).
+### Phase 0 — Foundation (October)
 
-### WP-2.1 Vendor-agnostic futures schema + contract specs
-*Depends on: Phase 1 gate*
+**WP-0.0 Baseline** — *depends on: —*
+- Cherry-pick `ee99905` (fixes ~21 failing unit tests; its 8 files are unchanged since the fork,
+  so it should apply cleanly) and `22b36a6` (skills consolidation; small manual conflict in
+  `.claude/skills/data_fetcher/SKILL.md`).
+- `core/config.py`: shared roots for the DB, lake and run bundles (see §3.3).
+- Remove the two dead `PostToolUse` hooks in `.claude/settings.json` (they call scripts at a path
+  that no longer exists).
+- Add `alpha_research.review`, `alpha_research.quant_data` and `alpha_research.signals` to the
+  coverage scope.
+- Once the Databento backfill finishes, and with owner approval, commit the pending data work
+  (`quant_data/lake.py`, `scripts/verify_option_chains.py`, tests, tracker files) as its own PR.
+- **Acceptance:** `make test` green; a review launched from a worktree writes its ledger row into
+  the main DB.
 
-- `alpha_research/quant_data/futures/contracts.yaml` + Pydantic models in
-  `quant_data/futures/spec.py`: per root — exchange, currency, multiplier, tick size/value,
-  contract months, micro flag, IBKR commission + exchange fees (all-in per side), initial-margin
-  estimate. Seed with: MES, MNQ, MYM, M2K, MCL, MGC (+ ES, NQ, CL, GC full-size for reference).
-  Full fidelity from day one — it's ~30 rows of static YAML.
-- Bar schema (vendor-agnostic): `(date, contract_id, root, open, high, low, close, volume, open_interest)`
-  → Parquet under `data/market_data/futures/`, registered in the existing catalog/DuckDB flow.
+**WP-0.1 Compliance gate** — *depends on: 0.0*
+- `scripts/build_tradable_registry.py` (parses a local file only; tests use a synthetic fixture),
+  `core/universe.py`, `config/local/` gitignored.
+- Manifest: split `trade_universe` / `signal_inputs`. Review emits `NON_TRADABLE`.
+  `pool.set_state('paper')` requires a tradable universe.
+- **Acceptance:** re-running `sector_rotation_v1` yields NON_TRADABLE; `git grep` finds no list
+  content or employer information.
 
-**Acceptance:** specs load + validate; a unit test computes notional and per-side cost for MES
-from the table alone.
+**WP-0.2 Data read-path repair** — *depends on: 0.0*
+- `get_data`: merge-append write-back (pattern: `core/market_data_store.py:_append_parquet`);
+  cache validity checks start, end and inception; unsupported sources raise.
+- QC: a start-side gap FAILs unless it matches the documented inception date.
+- `git rm` the truncated, tracked cache fragments under `data/market_data/`.
+- Lake readers: read-time verification gate (tracker state), verification id stamped on frames.
+- Update the `data_fetcher` skill and the data-sources memory note.
+- **Acceptance:** a regression test reproducing the DFF case gets full history; tracker events
+  recorded.
 
-### WP-2.2 Databento connector + ingestion
-*Depends on: WP-2.1*
+**WP-0.3 Review fails closed** — *depends on: 0.0*
+- Ledger failure → PROVISIONAL (pool untouched).
+- `alpha_research/factory/config.py` loads `factory_config.yaml`; manifests may tighten, never
+  loosen, its gates.
+- Verdicts KILL / FORCED / PROVISIONAL; iteration cap 3; `--final` + `research_clock` implement the
+  18-month embargo.
+- `data_lineage.json` + `data_hash` (reuse `alpha_research/backtests/cache.py:SignalCache.compute_data_hash`);
+  assert every declared data requirement is non-empty; formal NaN semantics (all-NaN row = hold,
+  partial NaN = error) in both engines.
+- Fix the PSR kurtosis term with known-answer tests.
+- New ledger columns (`family`, `evidence_tier`, `idea_ids`) through a hand-written idempotent
+  migration script (the repo has no Alembic).
+- **Acceptance:** a review with empty macro inputs is stopped; review runs write ledger rows.
 
-- `quant_data/connectors/databento.py` (historical daily OHLCV, GLBX.MDP3, by parent symbol →
-  individual contract series), conforming to `connectors/base.py`; `DATABENTO_API_KEY` via
-  `core/config.py`.
-- Ingestion pipeline entry in `quant_data/pipelines/` (pattern: `ingest_bars.py`); log the
-  actual dollar cost of the historical pull in the tracker.
-- **Vendor-agnostic check:** research code reads only the WP-2.1 schema, never Databento types.
+**WP-0.4 Gates v2 + realism** — *depends on: 0.3*
+- Spanning alpha; tiered DSR; standalone Sharpe kill 0.3.
+- Cash / financing legs and excess-return Sharpe (§3.4).
+- Vectorized `t+1_open`: split close→open (not earned) from open→close, replacing the 2-bar shift.
+- `cost_model.id` resolves to a real `CostModel` (IBKR Fixed default).
+- **Acceptance:** known-answer tests; a before/after gate comparison report.
 
-**Acceptance:** ≥10 years of daily bars for the 6 micro roots (or their full-size ancestors where
-micros are young) land in Parquet; QC (WP-1.3) passes; no vendor types leak past the connector.
+**WP-0.5a/b/c Deletions** — *depends on: 0.0* (grep every importer before deleting; lint/test
+green; the dashboard still starts)
+- **a** `backtests/builder.py`, `backtests/walkforward.py`, `backtests/event_driven/` (with
+  `tests/unit/test_backtest_engine.py` and the related parts of `test_bugfixes.py` /
+  `test_phase1_gates.py`), `strategies/auto_signals/`, `strategies/metadata.py` (with
+  `dashboard/backend/attribution_engine.py`, `dashboard/backend/api/attribution_routes.py` and the
+  re-export in `strategies/__init__.py`), `reporting/templates/`; rename `reconcile_event_driven`
+  (it is a reference numpy loop, not an event-driven engine).
+- **b** `alpha_research/cerebro/` with its dashboard router, panels and tests.
+- **c** `execution/{strategy_runner,sim_broker}.py`, `portfolio/rebalancer.py`,
+  `backtests/forward_pass/`, `scripts/run_paper_trader.py`, `quant_data/duckdb_store.py`, the
+  polygon / ecb connectors, `features/features.py` FeaturePipeline, dead `research_routes`
+  endpoints, duplicate test pairs, the repo-root `skills/`, empty files; rewrite `AGENTS.md`
+  briefly.
+- Pool hygiene: `sector_rotation_v1` → retired (non-tradable universe);
+  `vol_conditioned_reversal` → graveyard; `equity_momentum` / `fx_carry` strategy folders renamed
+  `_blocked`.
 
-### WP-2.3 Continuous-contract builder + reconciliation
-*Depends on: WP-2.2*
+**WP-0.6 Team retirement + doc triage** — *depends on: 0.5*
+- Archive `.claude/agents/*`, `knowledge/agents/` and the agent-deck / playground scripts.
+- Every gate table becomes a pointer to `factory_config.yaml`.
+- CLAUDE.md: architecture tree, real tracker path, agent-deck sections removed.
+- Skills: drop references to `get_data` internals, polygon and cerebro.
+- **Acceptance:** no dead paths; one gate table; IDEAS/brain integrity hooks pass.
 
-- `quant_data/futures/continuous.py`: roll rule (volume/OI crossover with calendar-days-before-expiry
-  fallback), producing per root: **Panama (difference) back-adjusted series**, **unadjusted chain**,
-  and a **roll-calendar table** (dates + from/to contracts). Term-structure snapshots retained for
-  future carry signals.
-- **Reconciliation tests (the critical deliverable):** contract-level PnL vs adjusted-series PnL
-  for 2 roots × 2 years must match to the dollar; roll counts match the calendar.
-- External sanity: eyeball-compare one adjusted series against a public reference; document.
+### Phase 1 — Data rails (late October – November)
 
-**Acceptance:** reconciliation tests green and kept in CI. *A silent back-adjustment error
-inflates trend Sharpe — this WP is not done until the reconciliation passes.*
+| WP | Deliverables |
+|---|---|
+| **1.1a ETF/FRED verified ingest** | Extend `quant_data/pipelines/ingest_bars.py` and `connectors/stooq.py`: raw OHLCV, dividends and splits stored separately, total return derived; QC (open within high/low); inception dates; ingest manifest + tracker. FRED: only the series in use + DTB3, with lag metadata. |
+| **1.1b Core pool selection** | Unverified stats pull for every US ETF on the local list → `scripts/select_core_etfs.py` applies the pre-committed rule (one per exposure bucket; inception ≥ 10y; ADV threshold) → `config/universe/core_etfs.yaml` reviewed in the PR → SOP sign-off for the core pool only. Also benchmarks (SPY, IEF), cash (BIL, SGOV) and signal-only inputs (SPDR sectors, DBMF/KMLM, ^VIX family, Cboe VX CSVs). |
+| **1.1c Research facade** | `quant_data/research.py`; the review's default loaders switch to the read-only lake facade (no network in reviews). |
+| **1.2 ES options verification + IV features** | As soon as the backfill finishes: run P3 (put-call parity, no-arbitrage, futures-settle alignment via `underlying_id`) and sign off. `quant_data/options/`: Black-76 IV (exercise style per parent from the 1.3 spec table); constant-maturity features (ATM IV30, 25Δ risk reversal, term slope, VRP, skew) written PIT to `data_lake/features/options/`. |
+| **1.3 Futures specs + continuous + curve features** | `quant_data/futures/{contracts.yaml,spec.py,continuous.py}` for the 15 roots + micros: OI/volume-crossover rolls with a days-to-expiry fallback, active months (FUT-KI-3/4), Panama / ratio / unadjusted series + roll table. `quant_data/futures/curve_features.py`: carry, slope, curvature, roll yield (OI publishes next day — align by availability). Dollar-exact reconciliation tests for ES and CL. |
+| **1.4 1-minute futures backfill** | Starts right after the options backfill: confirm $0 via `get_cost`, check disk (27 GiB free on 2026-10-01); shrink to c.0 or a subset of roots if short. SOP ingest; range-vol and overnight-gap features. |
+| **1.5 Events & news** | Macro event calendar (FOMC / CPI / NFP release timestamps) into the lake. Survey GDELT and free news-API tiers (history depth, rate limits, PIT semantics); archive the chosen one forward daily (launchd, receipt timestamps). No news signals until history accrues. |
 
-### WP-2.4 Futures cost model + integer vol-target sizing
-*Depends on: WP-2.1, WP-2.3*
+### Phase 2 — Signal factory (November – December)
 
-- `backtests/costs/futures.py`: per-side commission+fees from the spec table; spread = 1 tick ×
-  tick value; roll cost = 2 sides per roll per contract held (driven by the roll calendar).
-  **No market-impact term** (irrelevant at this AUM).
-- `alpha_research/portfolio/sizing.py`: per-instrument vol-targeted sizing with **integer contract
-  rounding** + no-trade band.
-- **Granularity report** (markdown artifact): at $25k/$50k/$100k, can a 10%-vol book across the
-  6 micros express the signal? Min/max positions per instrument, rounding-error vol contribution.
+| WP | Deliverables |
+|---|---|
+| **2.1 Signal contract** | `alpha_research/signals/{spec,bundle,store,registry,features/}`; parametrised truncation-invariance test over every registered feature and signal. |
+| **2.2 Evaluation battery + screen CLI** | `python -m alpha_research.signals screen <signal.yaml>` → `signal_eval.json` + a one-page markdown verdict; ledger rows per family, FDR, evidence tier. Port the fold-IC logic of `run_signal_research_ml`, then delete the legacy `strategies/signals.py`. |
+| **2.3 Construction / combination + composite runner + manifest v2** | `portfolio/{construct,combine}.py`: cross-sectional z-score / rank, per-asset vol targeting, asset-class risk parity, caps, long-only, no-trade band, idle cash to BIL/SGOV, gross ≤ 1.5×. Combination weights count toward `n_trials`. |
+| **2.4 Idea funnel + three skills** | IDEAS card fields (`tradable_via`, signal sketch, data needs, predicted correlation family, `evidence_tier`, lifecycle status) with integrity-check and `kb_index` updates; a queue-view CLI; skills `idea-card`, `quick-screen`, `adversarial-review`; `read-industrial-report` and `read-to-learn` also emit card fields. |
+| **2.5 Weekly digest** | Move `NotificationService` to `core/`; `scripts/weekly_digest.py` + launchd (Saturday morning, owner's local time): pool states, ledger totals per family, FDR, quick-screen results, open data issues, paper ops (later). |
+| **2.6 PLAYBOOK** | Written only **after** the new flow runs: `PLAYBOOK.md` (principles + process + commands + artifacts). Archive `RESEARCH_PHILOSOPHY.md`, `docs/guides/alpha_factory_workflow.md`, `docs/guides/strategy_pool_workflow.md`, `next_gen_investment_plan.md`, `alpha_research/research/framework_audit/`, etc. |
+| **2.7 ML scaffolding** (optional, after Track A) | `cpcv_split` with purge/embargo + PBO; an ML `signal_fn` template (ridge / rank models, purged walk-forward, out-of-sample predictions only); YAML model cards. |
 
-**Acceptance:** cost model unit-tested against hand-computed MES round-trip + roll; granularity
-report reviewed by owner before WP-2.5 starts.
+### Phase 3 — Executable replay (December)
 
-### WP-2.5 CTA trend strategy
-*Depends on: WP-2.3, WP-2.4*
+| WP | Deliverables |
+|---|---|
+| **3.1 Instrument master + sizing** | `core/instruments.py` + `config/instruments.yaml`; `portfolio/sizing.py`: weights → integer shares with a no-trade band and minimum-commission drag; granularity report at $25k / $50k / $100k. |
+| **3.2 Native engine inside the review** | Expose the engine's existing `exec_prices` in `native/api.backtest_weights`; pass opens with `execution_delay=1` (MOO). Integer shares, IBKR Fixed costs, cash and financing legs. Fix the duplicate-order bug for delay ≥ 2 and the O(n²) target lookup. Promotion numbers = replay at $100k; also report $50k. |
+| **3.3 Throughput** | Per-stage timings in run artifacts; parallel sensitivity reruns; a no-tearsheet sweep mode. |
 
-- Multi-speed trend: EWMAC-style crossovers (≈16/64, 32/128) + breakout confirmation,
-  per-instrument vol targeting, 6–10 roots; weights-contract entrypoint under
-  `backtests/runners/`; manifest + proposal per R2.
-- Full review pipeline; register as `candidate`.
-- **Sanity gate:** correlation of strategy returns vs SG Trend Index monthly returns — expect
-  ≈0.5–0.7; below ≈0.3 means data or signal is broken → stop and investigate.
+### Phase 4 — Four tracks (December – March, serial)
 
-**Acceptance:** pool entry with full battery incl. futures costs at 1×/2×/3×; SG Trend check
-documented. Carry variant: only if WP-2.3 term-structure data is clean — owner decides after
-seeing it.
+| Track | Trades (core-pool ETFs) | Signal inputs | Construction / benchmark / start |
+|---|---|---|---|
+| **A Cross-asset trend** (first end-to-end) | Equity indices (SPY/IWM/EFA/EEM/EWJ…), rates (SHY/IEF/TLT), TIP, credit (LQD/HYG/EMB), commodities (GLD/SLV/DBO/CPER/DBA/GSG) | Multi-speed EWMAC + breakout | Per-asset vol target + asset-class risk parity, long/flat, idle cash in BIL/SGOV; §3.4 trend sanity checks; from each ETF's inception (cover 2007–08 where possible) |
+| **C Treasury duration** | SHY/IEI/IEF/TLT/ZROZ/TIP/BIL | FRED curve (PIT), ZQ/SR3-implied path (by availability), ZN trend, carry + roll-down | Rotation across durations; benchmark IEF; start as A |
+| **B Commodity-ETF carry** | USO/USL/BNO, UNG, GLD/IAU, SLV, CPER, CORN/SOYB/WEAT, DBA | CME curve carry, slope, roll yield | Long/flat timing + risk parity; benchmark EW commodity ETFs; from 2010-06 |
+| **D Equity sleeve** | QUAL/USMV/VLUE, IWD/IWO/IWN, EFA/EEM/EWJ/VGK/INDA… | SPDR sector signals (input only), momentum, ES-options IV/VRP gate | Cross-sectional top-k; benchmark SPY; start as A |
 
-### WP-2.6 Factor-ETF rotation strategy (replaces single-name equity, D3)
-*Depends on: Phase 1 gate (parallel to WP-2.1–2.5)*
+Each track: card → quick screen → proposal + adversarial review → formal review → final run →
+owner decision. The final tickers come from the core pool (WP-1.1b).
 
-- Universe: liquid factor ETFs (MTUM, VLUE, QUAL, USMV, + candidates from the
-  quality/safe-haven research in `STRATEGY_TRACKER.md`); free data.
-- Relative momentum across factors + **absolute-momentum cash filter** (the decorrelation lever
-  vs sector rotation, D3 risk).
-- **Correlation gate:** pairwise correlation of *active returns* (vs SPY) against sector rotation
-  > 0.6 → redesign or drop one; decision goes to owner.
+### Phase 5 — Portfolio and paper loop (January – March)
 
-**Acceptance:** pool entry with full battery; correlation-gate result documented either way.
+| WP | Deliverables |
+|---|---|
+| **5.1 Allocator** | `portfolio/allocator.py`: ERC + Ledoit-Wolf, 10% vol target, risk contribution ≤ 40%, gross ≤ 1.5×, drawdown tiers; netting → sizing; portfolio replay vs a vol-matched 60/40; correlation-matrix artifact. |
+| **5.2 Execution session rewrite** | On top of `core/ibkr_client.py`: `placeOrder(contract, order)`, `qualifyContracts`, a dedicated clientId, a paper-account guard (`DU*`), MOO/OPG with an LMT fallback, `orderRef` = deterministic intent id, what-if margin check; an `order_intents` state machine; RiskEngine v2 (NAV-relative, fail-closed allowlist, gross, risk budget, drawdown tiers, fat-finger, stale price, max orders per day). Mocked-IB unit tests + a `@requires_ibkr` paper smoke test. |
+| **5.3 Daily ops + canary** | `scripts/run_daily_ops.py`: staged, journaled, idempotent, dry-run by default, degraded mode (QC fail → hold + alert). Scheduled in America/New_York and converted to local time: ~18:30 ET data → QC → signals → allocation → sizing → diff → risk → next-open MOO orders; ~10:00 ET fill reconciliation. IBC + launchd + heartbeat-on-silence + email. The canary (D18) runs here if needed. |
+| **5.4 Reconciliation + shadow book + health** | `scripts/run_reconcile.py`; persisted targets / shares / positions / PnL; `health_json` (realised vs design vol, tracking error vs replay, drawdown vs tiers). |
+| **5.5 Phase gate** | Failure injection (kill the Gateway, stale data, partial fills + re-run). Confirm whether the paper login needs a weekly 2FA; if so, pre-define it as a planned action. Then start the 20 consecutive unattended trading days. |
 
-### WP-2.7 Phase 2 gate
-**Exit criteria:** ☐ ≥3 candidates in pool (sector rotation, CTA trend, factor-ETF) with full
-battery ☐ pairwise correlation matrix artifact across pool ☐ continuous-futures reconciliation
-in CI ☐ data spend logged and ≤ ceiling.
+### Phase 6 — Derivatives (after month 6; requires the compliance answer, IBKR permissions, ~$100k)
 
-**Phase 2 biggest risk:** silently wrong back-adjusted futures (the error flatters you).
-**Mitigation:** WP-2.3's dollar-exact reconciliation + WP-2.5's SG Trend correlation check.
-
----
-
-## 5. Phase 3 — Strategy-level portfolio + unattended paper trading
-
-**Gate to start:** ≥2 pool candidates with pairwise correlation < ~0.4.
-
-### WP-3.1 Strategy-level allocator
-- New `alpha_research/portfolio/strategy_allocator.py`: inputs are pool strategies' **return
-  streams** (not assets). Baseline: risk parity / ERC with Ledoit-Wolf shrinkage (reuse
-  `portfolio/risk.py`); comparison: constrained mean-variance. **Explicit 10% portfolio-vol
-  target** — note the existing `optimizer.py` `sum(w)==1` formulation does *not* apply
-  (futures margin ⇒ capital fractions, not fully-invested weights).
-- Output: capital fraction per strategy → netted instrument-level **integer** targets via WP-2.4
-  sizing.
-- Tests: synthetic 3-stream case with known answer; vol-target realized within tolerance in
-  simulation.
-
-### WP-3.2 Daily ops runner
-- `scripts/run_daily_ops.py` — staged, idempotent, journaled (stage state in DB):
-  `data pull → QC gate → signals → allocator targets → diff vs IBKR paper positions →
-  pre-trade risk (execution/risk.py) → orders (paper, port 7497) → audit (execution/audit.py) →
-  forward-pass snapshot (forward_pass/trade_tracker.py) → notification summary`.
-- `--dry-run` prints intended orders; safe to re-run after partial failure (stages skip if
-  journaled complete). **Degraded mode:** on QC fail or stale data, hold positions + alert,
-  never trade on bad data.
-
-### WP-3.3 Scheduling + heartbeat
-- launchd plist (pattern: `scripts/com.ibkr.pa_automation.plist` + `setup_pa_scheduler.sh`).
-- **Heartbeat on silence:** a separate check (cron or healthcheck-ping service) alerts if the
-  daily job hasn't journaled a completed run by T+X — the dead-cron failure mode is the one that
-  silently costs a month of paper record.
-
-### WP-3.4 Reconciliation + forward pass
-- Nightly `scripts/run_reconcile.py`: expected vs actual positions/fills/PnL from IBKR paper;
-  tolerance config; breaks logged to DB + alert. This log **is** the Phase 4 go-live evidence.
-
-### WP-3.5 Closed-loop rebalancer
-- Drive `portfolio/rebalancer.py` from drift vs allocator targets with no-trade bands sized to
-  micro-contract granularity (WP-2.4) so integer rounding doesn't cause churn.
-
-### WP-3.6 Phase 3 gate
-**Exit criteria:** ☐ **20 consecutive trading days unattended** (zero manual interventions)
-☐ reconciliation within tolerance throughout ☐ every position forward-tracked ☐ heartbeat
-verified by a deliberate kill test. **The promotion clock starts only when this is true.**
-
-**Phase 3 biggest risk:** unattended reliability (IBKR Gateway session expiry, data flakiness,
-scheduler death). **Mitigation:** idempotent staged design, degraded mode, heartbeat-on-silence,
-deliberate failure-injection test before the 20-day clock starts.
-
----
-
-## 6. Phase 4 — Monitoring, gated go-live, refinement loop
-
-**Gate to start:** Phase 3 exit + paper clock running.
-
-### WP-4.1 Pool & live dashboard (the deferred UI, now earns its keep)
-- `dashboard/backend/api/` pool routes reading the registry + latest run artifacts; Dash tab:
-  per-strategy attribution, realized vs design vol, drawdown vs budget, rolling pairwise
-  correlation drift, regime flags, lifecycle states.
-
-### WP-4.2 Promotion gate engine
-- Rules engine reading each manifest's pre-committed `promotion_rules`. **Defaults:**
-  - `candidate → paper`: DSR > 0 at 95% confidence; PSR(SR★=0) > 0.90; survives 2× costs;
-    |corr| < 0.4 vs active pool.
-  - `paper → live`: Phase 3 ops record clean **and** paper returns within the backtest's PSR
-    confidence band for elapsed N **and** realized vol within ±25% of design **and** zero
-    unexplained reconciliation breaks. *(The 3–6-month paper window validates operations and
-    consistency — it cannot statistically validate Sharpe; do not pretend otherwise.)*
-  - Overrides require a written owner note in `state_history`.
-
-### WP-4.3 Monthly strategy-health report
-- Automated job: `sharpe_decay_rate`, `strategy_half_life`, regime-conditional Sharpe,
-  live-vs-backtest tracking error (forward-pass comparison) → written to pool `health` JSON +
-  appended to `STRATEGY_TRACKER.md`. **Retire/refit rules are pre-committed in the manifest at
-  registration** — demotion is mechanical, not a mood.
-
-### WP-4.4 Go-live runbook + capital ramp
-- Runbook: switch paper→live config, capital ramp 25% → 50% → 100% across subsequent months,
-  rollback procedure, kill-switch (flatten-all via `execution/`).
-
-**Phase 4 exit criteria:** ☐ ≥1 strategy live via the gate ☐ monthly health report fully
-automated ☐ one retire-or-refit decision executed by rule ☐ lifecycle loop documented
-(Data → Research → Deploy → Monitor → Research).
-
-**Phase 4 biggest risk:** behavioral — overriding your own gates. **Mitigation:** rules in the
-manifest before the paper period starts; overrides only as written, audited notes.
+- **6.1** Futures economics in the native engine (multipliers, variation margin, rolls, integer
+  micros); MES/MNQ/M2K as trend short legs / hedges.
+- **6.2** Options engine; XSP tail hedge / VRP overlay, backtested on ES options as a proxy (state
+  the basis vs XSP).
+- **6.3** Live-gate engine + capital-ramp runbook.
+- Track D's formal review and WP-2.7 will probably also land here.
 
 ---
 
-## 7. Deferred / open items (revisit at the phase that forces them)
+## 5. Timeline, gates, owner load
 
-- **Final futures vendor commitment** (D2): revisit after WP-2.2 — if Databento ingestion +
-  in-house continuous build is clean, commit; if painful, Norgate-in-VM is the fallback.
-- **CTA carry strategy:** decision after WP-2.3 term-structure quality is known.
-- **Tax-aware allocation:** futures get 60/40 treatment; monthly-turnover ETF strategies generate
-  short-term gains in a taxable account — a structural argument to tilt the allocator toward CTA.
-  Note in WP-3.1 design; no build until Phase 4+.
-- **Fundamentals / single-name equity revival:** only if the factor-ETF track proves too
-  correlated AND capital grows past ~$100k.
+| Month | Main line | Gate |
+|---|---|---|
+| Oct | 0.0–0.6; after the backfill: 1.2 P3, start 1.4 | **G0** tests green; ledger rows in the shared DB; `sector_rotation_v1` re-run → NON_TRADABLE, retired |
+| Nov | 1.1, 1.3, 1.5, 1.2 IV; 2.1, 2.2 | **G1** core ETFs and options P3 signed off; curve-feature tests green; screen CLI runs one signal |
+| Dec | 2.3–2.5; 3.1–3.3; Track A card + quick screen | **G2** ≥ 3 signals screened; replay inside the review; Track A quick-screen verdict |
+| Jan | Track A formal + final; Track C quick screen; 2.6; 5.1 | **G3** honest Track A verdict (calibrate gates here if needed) |
+| Feb | Track C formal; Track B quick screen; 5.2, 5.3 (canary dry-run) | **G4** Track C verdict; 5 consecutive clean dry-run days |
+| Mar | Track B formal; Track D quick screen; 5.4, 5.5 | **G5** paper loop live (canary or promoted strategy); failure injection passed; 20-day clock started |
+
+- **Owner load:** ~55 small PRs over 26 weeks ≈ 2 per week at 15–30 min each, plus a 30-minute
+  weekly decision and proposal / review reading → ~3–5 h/week, within the 5–10 h budget.
+- **Critical path:** 0.0 → 0.2/0.3 → 1.1 → 2.1 → 2.2 → 2.3 → 3.2 → Track A formal review. The
+  allocator needs ≥ 2 strategies to matter; the paper loop does not depend on research outcomes
+  (canary).
+
+---
+
+## 6. Numbers
+
+All tunables — quick screen, `n_trials` rule, gates, kill thresholds, risk limits, WIP, capital,
+execution, costs, data budget, ops — live in `alpha_research/research/factory/factory_config.yaml`
+(v2, 2026-10-01). The code reads it from WP-0.3 on. **The config wins over any prose.**
+
+---
+
+## 7. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Long/flat ETF trend has no short leg → low Sharpe | Marginal-contribution gates + DSR tiers; micro-futures short legs in Phase 6 |
+| Evidence tier gamed (a novel signal labelled "documented") | Tier written to the ledger at card time; adversarial review must verify the cited studies |
+| Free ETF data: adjustment revisions, survivorship | Raw prices + corporate actions stored separately; Stooq cross-check; inception-aware universes; sign-off for the core pool only |
+| A running Databento backfill appends to `docs/data/ledger.jsonl` | No data-file commits until it finishes; docs PRs from a separate worktree |
+| Disk (27 GiB free) | 1.4 checks disk first; the superseded options directory is deleted after P3 (owner); shrink the backfill if needed |
+| Sliding back to docs-before-code | PLAYBOOK only after the flow runs; gates only read from config by code |
+| Public-repo leaks | Compliance list local-only; IBKR account-page PDFs removed from the tree; staged-file checks; gitleaks |
+| Mac downtime / sleep, IBKR session expiry | Heartbeat-on-silence; degraded mode holds positions; IBC; power settings owned by the owner |
+
+---
+
+## 8. Owner actions
+
+1. Ask compliance whether ES futures options and ZN/ZQ/SR3 count as derivatives on listed
+   ETFs/indices.
+2. IBKR: enable futures/options permissions, confirm the margin account; prepare the paper login
+   and IBC credentials (entered by the owner).
+3. Security: rotate IBKR / Flex / FRED credentials; ask GitHub to purge PR refs; rewrite history
+   (git filter-repo) to drop the removed IBKR account-page PDFs.
+4. Mac power / sleep settings; SMTP credentials in `.env`; confirm the commission plan (Fixed vs
+   Tiered).
+5. After P3 passes, confirm deletion of `data_lake/clean/databento/options_chain_pre_identity_fix_2026-09-30/`.
+6. Weekly: review ~2 PRs; read the Saturday digest and take the 30-minute decision; pick idea cards.
+
+---
+
+## 9. v1 work-package status
+
+| v1 WP | Status | v2 home |
+|---|---|---|
+| 1.1 Manifest contract | done | extended in 0.1 / 2.3 |
+| 1.2 PIT FRED layer | done | generalised by the 1.1c research clock |
+| 1.3 QC preflight | done | start-gap rule in 0.2 |
+| 1.4 One-call review | done | hardened in 0.3 / 0.4 / 3.2 |
+| 1.5 Pool registry | done | tradability precondition in 0.1 |
+| 1.6 Sector rotation | done (REVISE) | retired — non-tradable universe (0.5) |
+| 1.7 Phase 1 gate | never signed off | superseded by G0 |
+| 2.1 Futures specs | not started | 1.3 |
+| 2.2 Databento ingest | done differently (settle/OI chains for 15 roots + ES options) | kept |
+| 2.3 Continuous builder | not started | 1.3 |
+| 2.4 Futures costs + sizing | not started | 3.1 (ETF) / 6.1 (futures) |
+| 2.5 CTA trend on micros | infeasible under compliance | Track A (ETF) + 6.1 |
+| 2.6 Factor-ETF rotation (MTUM) | infeasible as specified | Track D |
+| 2.7 Phase 2 gate | — | G2 / G3 |
+| 3.1 Strategy allocator | not started | 5.1 |
+| 3.2–3.3 Daily ops, scheduling, heartbeat | not started | 5.3 |
+| 3.4 Reconciliation | not started | 5.4 |
+| 3.5 Closed-loop rebalancer | not started | 3.1 / 5.1 (no-trade band in sizing) |
+| 3.6 Phase 3 gate | — | 5.5 / G5 |
+| 4.1 Pool dashboard | deferred (D5) | after this plan |
+| 4.2 Promotion gate engine | partly | 0.3 / 0.4 (candidate → paper), 6.3 (paper → live) |
+| 4.3 Health report | not started | 5.4 |
+| 4.4 Go-live runbook | not started | 6.3 |
+
+---
+
+## 10. Deferred / open
+
+- Compliance answers (ES futures options, rate futures) and IBKR permissions → Phase 6.
+- Track D's formal review and WP-2.7 (ML) likely after month 6.
+- Tax-aware allocation; a Dash pool tab.
+- ALFRED vintages for revised macro series (PIT is lag-only today).
+- News signals once ≥ 2 years are archived.
+- XSP/SPX options data is paid → ES options as the backtest proxy until then.
