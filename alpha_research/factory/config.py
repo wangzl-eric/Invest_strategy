@@ -63,6 +63,17 @@ class FactoryConfig:
     def max_abs_correlation(self) -> float:
         return float(self._get("gates", "candidate_to_paper", "max_abs_correlation"))
 
+    def spanning_alpha_min_tstat(self) -> float:
+        return float(
+            self._get("gates", "candidate_to_paper", "spanning_alpha_min_tstat")
+        )
+
+    def risk_free_series(self) -> str:
+        return str(self._get("costs", "risk_free_series"))
+
+    def financing_spread(self) -> float:
+        return float(self._get("costs", "financing_spread"))
+
     # -- kill / rigor --------------------------------------------------------
     def kill_thresholds(self) -> Dict[str, float]:
         return {k: float(v) for k, v in self._get("gates", "kill_thresholds").items()}

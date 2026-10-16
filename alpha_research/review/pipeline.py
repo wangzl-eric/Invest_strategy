@@ -62,6 +62,7 @@ from alpha_research.backtests.stats import (
     sharpe_confidence_interval,
     walk_forward_split,
 )
+from alpha_research.backtests.stats.spanning import spanning_alpha
 from alpha_research.backtests.strategies.manifest import StrategyManifest, load_manifest
 from alpha_research.factory.config import FactoryConfig, load_factory_config
 from alpha_research.pool.registry import PoolRegistry
@@ -237,7 +238,10 @@ def _stats_battery(
 
 
 def _cost_sensitivity(
-    weights: pd.DataFrame, prices: pd.DataFrame, manifest: StrategyManifest
+    weights: pd.DataFrame,
+    prices: pd.DataFrame,
+    manifest: StrategyManifest,
+    cash_kw: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, float]]:
     rows = []
     for mult in COST_MULTIPLIERS:
@@ -246,6 +250,7 @@ def _cost_sensitivity(
             prices,
             cost_bps=manifest.cost_model.bps * mult,
             shift_bars=manifest.rebalance.execution_convention.shift_bars,
+            **(cash_kw or {}),
         )
         rows.append(
             {
@@ -263,6 +268,7 @@ def _param_sensitivity(
     prices: pd.DataFrame,
     macro: Optional[Dict[str, pd.Series]],
     manifest: StrategyManifest,
+    cash_kw: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     """Re-run the strategy with each numeric param scaled +/-20% and +/-40%."""
     rows: List[Dict[str, Any]] = []
@@ -288,6 +294,7 @@ def _param_sensitivity(
                     prices,
                     cost_bps=manifest.cost_model.bps,
                     shift_bars=manifest.rebalance.execution_convention.shift_bars,
+                    **(cash_kw or {}),
                 )
                 row["sharpe_ratio"] = res.metrics["sharpe_ratio"]
             except Exception as exc:  # record, don't abort the battery
@@ -319,7 +326,12 @@ def _pool_correlations(
                 existing[row["strategy_id"]] = other
 
     if not existing:
-        return {"available": True, "n_existing": 0, "max_abs_correlation": None}
+        return {
+            "available": True,
+            "n_existing": 0,
+            "max_abs_correlation": None,
+            "_streams": {},
+        }
 
     corr = correlation_with_existing(returns, existing)
     new_corr = corr["new_strategy"].drop(labels=["new_strategy"], errors="ignore")
@@ -329,6 +341,7 @@ def _pool_correlations(
         "n_existing": len(existing),
         "pairwise": {k: float(v) for k, v in new_corr.items()},
         "max_abs_correlation": float(new_corr.abs().max()) if len(new_corr) else None,
+        "_streams": existing,  # stripped before saving; feeds the spanning regression
     }
 
 
@@ -339,6 +352,7 @@ def _evaluate_gates(
     correlations: Dict[str, Any],
     metrics: Optional[Dict[str, float]] = None,
     config: Optional[FactoryConfig] = None,
+    spanning: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Candidate->paper gates + kill thresholds, from factory_config.yaml.
 
@@ -389,6 +403,19 @@ def _evaluate_gates(
         "note": "no active pool strategies to compare" if max_corr is None else "",
     }
 
+    if spanning is not None:
+        t_min = config.spanning_alpha_min_tstat()
+        gates["spanning_alpha"] = {
+            "value": spanning.get("alpha_tstat"),
+            "threshold": t_min,
+            "alpha_annual": spanning.get("alpha_annual"),
+            "regressors": spanning.get("regressors", []),
+            "passed": bool(
+                spanning.get("available") and spanning["alpha_tstat"] >= t_min
+            ),
+            "note": "" if spanning.get("available") else spanning.get("reason", ""),
+        }
+
     kills = _kill_checks(config.kill_thresholds(), battery, cost_rows, metrics or {})
     all_passed = all(g["passed"] for g in gates.values())
     if any(k["breached"] for k in kills.values()):
@@ -401,6 +428,31 @@ def _evaluate_gates(
         "all_passed": all_passed,
         "verdict": verdict,
     }
+
+
+def _spanning(
+    excess: pd.Series,
+    benchmark_returns: Optional[pd.Series],
+    baseline: BacktestResult,
+    pool_streams: Dict[str, pd.Series],
+    rf_daily: Optional[pd.Series],
+) -> Dict[str, Any]:
+    """Alpha of the candidate's excess returns vs benchmark, EW baseline, pool."""
+    rf = rf_daily if rf_daily is not None else pd.Series(0.0, index=excess.index)
+
+    def _excess(r: pd.Series) -> pd.Series:
+        return r - rf.reindex(r.index).fillna(0.0)
+
+    regressors: Dict[str, pd.Series] = {
+        "ew_baseline": baseline.excess_returns
+        if baseline.excess_returns is not None
+        else baseline.daily_returns
+    }
+    if benchmark_returns is not None:
+        regressors["benchmark"] = _excess(benchmark_returns)
+    for sid, stream in pool_streams.items():
+        regressors[f"pool:{sid}"] = _excess(stream)
+    return spanning_alpha(excess, regressors)
 
 
 def _kill_checks(
@@ -781,6 +833,17 @@ def run_review(
         for sid in macro_ids
         if not macro or macro.get(sid) is None or macro[sid].dropna().empty
     ]
+    # Risk-free rate (annual %, PIT) -> daily decimal: cash leg + excess returns.
+    rf_id = config.risk_free_series()
+    rf_raw = (macro or {}).get(rf_id)
+    if rf_raw is None:
+        rf_raw = (macro_loader([rf_id], start, end, prices.index) or {}).get(rf_id)
+    if rf_raw is None or rf_raw.dropna().empty:
+        missing_inputs.append(rf_id)
+        rf_daily = None
+    else:
+        rf_daily = (rf_raw.reindex(prices.index).ffill() / 100.0 / 252.0).fillna(0.0)
+    cash_kw = {"cash_rate": rf_daily, "financing_spread": config.financing_spread()}
     if missing_inputs:
         msg = f"declared data requirements returned no data: {missing_inputs}"
         if not force:
@@ -818,13 +881,18 @@ def run_review(
 
     shift = manifest.rebalance.execution_convention.shift_bars
     primary: BacktestResult = run_weights_backtest(
-        weights, universe_prices, cost_bps=manifest.cost_model.bps, shift_bars=shift
+        weights,
+        universe_prices,
+        cost_bps=manifest.cost_model.bps,
+        shift_bars=shift,
+        **cash_kw,
     )
     baseline = equal_weight_baseline(
         universe_prices,
         rebalance=manifest.rebalance.frequency,
         cost_bps=manifest.cost_model.bps,
         shift_bars=shift,
+        **cash_kw,
     )
 
     benchmark_returns = None
@@ -844,15 +912,21 @@ def run_review(
     # 4. Battery
     # ------------------------------------------------------------------
     battery = _stats_battery(
-        primary.daily_returns,
+        primary.excess_returns,
         manifest,
         primary.metrics["sharpe_ratio"],
         n_trials_effective=trial["n_trials_effective"],
     )
-    cost_rows = _cost_sensitivity(weights, universe_prices, manifest)
-    param_rows = _param_sensitivity(weights_fn, universe_prices, macro, manifest)
+    cost_rows = _cost_sensitivity(weights, universe_prices, manifest, cash_kw=cash_kw)
+    param_rows = _param_sensitivity(
+        weights_fn, universe_prices, macro, manifest, cash_kw=cash_kw
+    )
     correlations = _pool_correlations(
         primary.daily_returns, manifest.strategy_id, run_manager, pool
+    )
+    pool_streams = correlations.pop("_streams", {})
+    spanning = _spanning(
+        primary.excess_returns, benchmark_returns, baseline, pool_streams, rf_daily
     )
     gate_result = _evaluate_gates(
         manifest,
@@ -861,6 +935,7 @@ def run_review(
         correlations,
         metrics=primary.metrics,
         config=config,
+        spanning=spanning,
     )
     if final:
         gate_result = _apply_embargo_check(
@@ -924,6 +999,7 @@ def run_review(
         run_id, "sensitivity.json", {"cost": cost_rows, "params": param_rows}
     )
     run_manager.save_json_artifact(run_id, "correlations.json", correlations)
+    run_manager.save_json_artifact(run_id, "spanning.json", spanning)
     run_manager.save_json_artifact(run_id, "gates.json", gate_result)
     run_manager.save_json_artifact(
         run_id,

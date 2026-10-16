@@ -77,6 +77,11 @@ _FRED_ENTRIES: list[dict] = [
         ),
     },
     {
+        "id": "DTB3",
+        "name": "3-Month Treasury Bill Secondary Market Rate",
+        "aliases": ("t-bill", "3m t-bill", "tbill", "risk-free rate", "dtb3"),
+    },
+    {
         "id": "DFF",
         "name": "Federal Funds Effective Rate",
         "aliases": ("fed funds", "policy rate", "dff", "fed rate", "ffr"),
