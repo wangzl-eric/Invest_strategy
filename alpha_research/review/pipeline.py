@@ -97,14 +97,17 @@ MacroLoader = Callable[[List[str], str, str, pd.DatetimeIndex], Dict[str, pd.Ser
 
 def default_price_loader(tickers: List[str], start: str, end: str) -> pd.DataFrame:
     """Wide close-price frame via the unified data interface."""
-    from alpha_research.quant_data.api import get_data
+    from alpha_research.quant_data.api import confirmed_inception, get_data
 
     raw = get_data(tickers, start=start, end=end)
     if raw.empty or "ticker" not in raw.columns:
         return pd.DataFrame()
     wide = raw.pivot_table(index="date", columns="ticker", values="close")
     wide.index = pd.to_datetime(wide.index)
-    return wide.sort_index()
+    wide = wide.sort_index()
+    # Lets QC tell genuine late inception from a truncated cache.
+    wide.attrs["inception"] = {t: confirmed_inception(t) for t in wide.columns}
+    return wide
 
 
 def default_macro_loader(
@@ -570,8 +573,13 @@ def run_review(
     # ------------------------------------------------------------------
     # 2. QC preflight
     # ------------------------------------------------------------------
+    # Check coverage against the REQUESTED window (a uniformly truncated history
+    # is invisible if each ticker is only compared with the earliest one).
     qc_report = run_price_qc(
-        prices, start=str(prices.index.min().date()), end=str(prices.index.max().date())
+        prices,
+        start=start,
+        end=str(prices.index.max().date()),
+        inception=prices.attrs.get("inception"),
     )
     if qc_report.failed and not force:
         raise RuntimeError(

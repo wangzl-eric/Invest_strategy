@@ -100,3 +100,35 @@ class TestPriceQC:
         prices.iloc[10, 1] = -5.0
         report = run_price_qc(prices)
         assert "non_positive" in report.summary()
+
+
+@pytest.mark.unit
+class TestStartGapInception:
+    """A start-side gap fails unless the data layer confirmed the inception date."""
+
+    def _late(self):
+        prices = _clean_prices(250)
+        prices.loc[: prices.index[100], "BBB"] = np.nan  # BBB starts ~5 months late
+        return prices
+
+    def test_unconfirmed_gap_fails(self):
+        report = run_price_qc(
+            self._late(), start="2023-01-02", inception={"AAA": None, "BBB": None}
+        )
+        assert report.failed
+        assert any(
+            f.check == "coverage_start" and f.ticker == "BBB" for f in report.failures
+        )
+
+    def test_confirmed_inception_only_warns(self):
+        prices = self._late()
+        first = prices["BBB"].dropna().index.min()
+        report = run_price_qc(prices, start="2023-01-02", inception={"BBB": first})
+        assert not any(f.check == "coverage_start" for f in report.failures)
+        assert any(
+            f.check == "coverage_start" and f.ticker == "BBB" for f in report.warnings
+        )
+
+    def test_no_inception_info_keeps_legacy_warning(self):
+        report = run_price_qc(self._late(), start="2023-01-02")
+        assert not any(f.check == "coverage_start" for f in report.failures)

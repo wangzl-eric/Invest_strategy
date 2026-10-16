@@ -149,7 +149,12 @@ yields = get_fred(["DGS10", "DGS2"], start="2000-01-01")
 - Macro/FRED data → `(date, series_id, value)`
 
 On a cache miss `get_data()` emits `logger.warning("cache miss for %s — fetching from %s", ...)`
-and writes the result back to `data/market_data/prices/` automatically.
+and writes the result to the write-back cache `data/market_data/cache/` (gitignored, in the
+main checkout, shared by all worktrees). Since 2026-10-01 (WP-0.2) the cache is checked at
+**both** ends of the window: if it starts later than requested (and the gap is not a confirmed
+inception date, recorded in `cache/_coverage.json`), the full range is re-pulled and the cache
+replaced by that superset — it never shrinks and never splices adjustment vintages. Legacy
+bundle files under `prices/` and `fred/` are read and merged, never written.
 
 ---
 
@@ -160,10 +165,10 @@ and writes the result back to `data/market_data/prices/` automatically.
 | `yfinance` | equities, ETFs, FX (`=X`), commodities | None |
 | `fred` | macro, treasury yields, credit spreads | `FRED_API_KEY` (env) |
 | `binance` | crypto OHLCV (`*USDT`) | None |
-| `ecb` | EUR-base FX reference rates | None |
-| `stooq` | deep equity history, intl markets | None |
-| `polygon` | US equities adjusted | `POLYGON_API_KEY` (env) |
-| `ibkr` | live/paper quotes | TWS running locally |
+| `akshare[:<dataset>]` | CN/HK/US equities + indices, FX (`akshare:hk_stock`, …) | None |
+
+Any other `source=` (e.g. `stooq`, `ecb`, `polygon`, `ibkr`) raises `ValueError` — there is no
+silent fallback to yfinance any more.
 
 ### Futures & options chains (Databento, not via `get_data`)
 
