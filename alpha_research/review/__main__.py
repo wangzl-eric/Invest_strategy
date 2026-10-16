@@ -18,6 +18,7 @@ from alpha_research.backtests.reporting.professional_report import (
     render_professional_report,
 )
 from alpha_research.backtests.reporting.report import render_backtest_report
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 from alpha_research.review.pipeline import run_review
 
 
@@ -37,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
         "--no-register", action="store_true", help="Do not touch the strategy pool"
     )
     p_run.add_argument(
-        "--output-dir", default="data/backtest_runs", help="Run artifact root"
+        "--output-dir", default=DEFAULT_RUN_ROOT, help="Run artifact root"
     )
 
     p_rep = sub.add_parser(
@@ -55,9 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         default="02_BACKTEST_REPORT.md",
         help="Report filename written into --out",
     )
-    p_rep.add_argument(
-        "--run-root", default="data/backtest_runs", help="Run artifact root"
-    )
+    p_rep.add_argument("--run-root", default=DEFAULT_RUN_ROOT, help="Run artifact root")
 
     p_pro = sub.add_parser(
         "report-pro",
@@ -74,9 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         default="03_PROFESSIONAL_REPORT.md",
         help="Report filename written into --out",
     )
-    p_pro.add_argument(
-        "--run-root", default="data/backtest_runs", help="Run artifact root"
-    )
+    p_pro.add_argument("--run-root", default=DEFAULT_RUN_ROOT, help="Run artifact root")
 
     args = parser.parse_args(argv)
 

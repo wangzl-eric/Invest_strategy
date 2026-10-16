@@ -14,6 +14,8 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
+
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
     import matplotlib
 
@@ -179,7 +181,7 @@ def _gates_table(gates: Dict[str, Any]) -> List[str]:
 def render_backtest_report(
     run_id: str,
     *,
-    run_root: str | Path = "data/backtest_runs",
+    run_root: str | Path = DEFAULT_RUN_ROOT,
     out_dir: Optional[str | Path] = None,
     filename: str = "report.md",
     charts_subdir: str = "charts",

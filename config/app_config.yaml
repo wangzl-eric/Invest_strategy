@@ -49,7 +49,8 @@ flex_query:
     #   description: "Realized gains and losses"
 
 database:
-  url: "sqlite:///./ibkr_analytics.db"  # Use PostgreSQL in production: postgresql://user:password@localhost/dbname
+  # url: default is <main checkout>/ibkr_analytics.db (shared by all git worktrees; core/paths.py).
+  # Override with DB_URL, e.g. postgresql://user:password@localhost/dbname in production.
   echo: false
 
 app:

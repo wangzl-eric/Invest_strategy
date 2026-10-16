@@ -51,7 +51,7 @@ from alpha_research.backtests.reporting.review import (
     ReviewConfig,
     build_review_bundle_from_run,
 )
-from alpha_research.backtests.run_manager import RunManager
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT, RunManager
 from alpha_research.backtests.stats import (
     correlation_with_existing,
     deflated_sharpe_ratio,
@@ -438,7 +438,7 @@ def _verdict_markdown(
 def run_review(
     manifest_or_path: StrategyManifest | str | Path,
     *,
-    output_dir: str = "data/backtest_runs",
+    output_dir: str = DEFAULT_RUN_ROOT,
     price_loader: Optional[PriceLoader] = None,
     macro_loader: Optional[MacroLoader] = None,
     pool: Optional[PoolRegistry] = None,
