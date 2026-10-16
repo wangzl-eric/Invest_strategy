@@ -40,6 +40,7 @@ from typing import Any, Callable, Dict, List, Optional
 import numpy as np
 import pandas as pd
 
+from alpha_research.backtests.costs.ibkr import IBKRFixedCost
 from alpha_research.backtests.reporting.performance import (
     compute_performance_metrics,
     performance_headline,
@@ -63,7 +64,11 @@ from alpha_research.backtests.stats import (
     walk_forward_split,
 )
 from alpha_research.backtests.stats.spanning import spanning_alpha
-from alpha_research.backtests.strategies.manifest import StrategyManifest, load_manifest
+from alpha_research.backtests.strategies.manifest import (
+    ExecutionConvention,
+    StrategyManifest,
+    load_manifest,
+)
 from alpha_research.factory.config import FactoryConfig, load_factory_config
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.quant_data.qc import run_price_qc
@@ -108,6 +113,10 @@ def default_price_loader(tickers: List[str], start: str, end: str) -> pd.DataFra
     wide = raw.pivot_table(index="date", columns="ticker", values="close")
     wide.index = pd.to_datetime(wide.index)
     wide = wide.sort_index()
+    if "open" in raw.columns:  # for t+1_open (MOO) fills
+        opens = raw.pivot_table(index="date", columns="ticker", values="open")
+        opens.index = pd.to_datetime(opens.index)
+        wide.attrs["open"] = opens.sort_index()
     # Lets QC tell genuine late inception from a truncated cache.
     wide.attrs["inception"] = {t: confirmed_inception(t) for t in wide.columns}
     return wide
@@ -237,20 +246,78 @@ def _stats_battery(
     }
 
 
+def _engine_kwargs(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    shift: int,
+    cash_kw: Dict[str, Any],
+    open_px: Optional[pd.DataFrame],
+) -> Callable[[float], Dict[str, Any]]:
+    """Engine kwargs factory: cost model at a multiplier + cash leg + fills.
+
+    ``manifest.cost_model.id`` (or the config default) picks the cost model;
+    IBKR models size orders at the factory's design capital and use ``bps`` as
+    half-spread slippage.
+    """
+    cost_id = manifest.cost_model.id or config.default_cost_model()
+    bps = manifest.cost_model.bps
+    if cost_id not in COST_MODELS:
+        raise ValueError(
+            f"unknown cost model '{cost_id}' (known: {sorted(COST_MODELS)})"
+        )
+
+    def build(mult: float) -> Dict[str, Any]:
+        kw: Dict[str, Any] = {
+            "shift_bars": shift,
+            "cost_bps": bps * mult,
+            "open_prices": open_px,
+            **cash_kw,
+        }
+        fee = COST_MODELS[cost_id]
+        if fee is not None:
+            kw["cost_fn"] = IBKRFixedCost(
+                nav=config.design_capital(), slippage_bps=bps, scale=mult, **fee
+            )
+        return kw
+
+    build.cost_model = cost_id  # type: ignore[attr-defined]
+    return build
+
+
+# cost model id -> IBKR fee schedule (None = flat proportional bps)
+COST_MODELS: Dict[str, Optional[Dict[str, float]]] = {
+    "proportional": None,
+    "ibkr_fixed": {"per_share": 0.005, "min_per_order": 1.0, "max_pct": 0.01},
+    "ibkr_tiered": {"per_share": 0.0035, "min_per_order": 0.35, "max_pct": 0.01},
+}
+
+
+def _ekw(
+    engine_kw: Optional[Callable[[float], Dict[str, Any]]],
+    manifest: StrategyManifest,
+    mult: float,
+) -> Dict[str, Any]:
+    """Engine kwargs at a cost multiplier (legacy flat-bps default)."""
+    if engine_kw is not None:
+        return engine_kw(mult)
+    return {
+        "cost_bps": manifest.cost_model.bps * mult,
+        "shift_bars": manifest.rebalance.execution_convention.shift_bars,
+    }
+
+
 def _cost_sensitivity(
     weights: pd.DataFrame,
     prices: pd.DataFrame,
     manifest: StrategyManifest,
-    cash_kw: Optional[Dict[str, Any]] = None,
+    engine_kw: Optional[Callable[[float], Dict[str, Any]]] = None,
 ) -> List[Dict[str, float]]:
     rows = []
     for mult in COST_MULTIPLIERS:
         res = run_weights_backtest(
             weights,
             prices,
-            cost_bps=manifest.cost_model.bps * mult,
-            shift_bars=manifest.rebalance.execution_convention.shift_bars,
-            **(cash_kw or {}),
+            **_ekw(engine_kw, manifest, mult),
         )
         rows.append(
             {
@@ -268,7 +335,7 @@ def _param_sensitivity(
     prices: pd.DataFrame,
     macro: Optional[Dict[str, pd.Series]],
     manifest: StrategyManifest,
-    cash_kw: Optional[Dict[str, Any]] = None,
+    engine_kw: Optional[Callable[[float], Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
     """Re-run the strategy with each numeric param scaled +/-20% and +/-40%."""
     rows: List[Dict[str, Any]] = []
@@ -292,9 +359,7 @@ def _param_sensitivity(
                 res = run_weights_backtest(
                     w,
                     prices,
-                    cost_bps=manifest.cost_model.bps,
-                    shift_bars=manifest.rebalance.execution_convention.shift_bars,
-                    **(cash_kw or {}),
+                    **_ekw(engine_kw, manifest, 1.0),
                 )
                 row["sharpe_ratio"] = res.metrics["sharpe_ratio"]
             except Exception as exc:  # record, don't abort the battery
@@ -558,6 +623,7 @@ def _data_lineage(
     final: bool,
     embargo_months: int,
     loaders: Any,
+    execution: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """What data this run saw: window, per-series coverage, content hashes."""
     series: Dict[str, Any] = {}
@@ -590,6 +656,7 @@ def _data_lineage(
             "final_run": final,
             "embargo_months": embargo_months,
         },
+        "execution": execution,
         "loaders": [getattr(fn, "__qualname__", repr(fn)) for fn in loaders],
         "series": series,
         "data_hash": combined,
@@ -880,19 +947,22 @@ def run_review(
     _validate_weights(weights, manifest)
 
     shift = manifest.rebalance.execution_convention.shift_bars
+    execution_mode = manifest.rebalance.execution_convention.value
+    open_px = None
+    if manifest.rebalance.execution_convention is ExecutionConvention.T1_OPEN:
+        opens = prices.attrs.get("open")
+        if opens is not None and not opens.empty:
+            open_px = opens.reindex(columns=universe_prices.columns)
+            shift, execution_mode = 1, "t+1_open (MOO fills at open prices)"
+        else:
+            execution_mode = "t+1_open approximated by a 2-bar shift (no open prices)"
+    engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px)
+
     primary: BacktestResult = run_weights_backtest(
-        weights,
-        universe_prices,
-        cost_bps=manifest.cost_model.bps,
-        shift_bars=shift,
-        **cash_kw,
+        weights, universe_prices, **engine_kw(1.0)
     )
     baseline = equal_weight_baseline(
-        universe_prices,
-        rebalance=manifest.rebalance.frequency,
-        cost_bps=manifest.cost_model.bps,
-        shift_bars=shift,
-        **cash_kw,
+        universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
     )
 
     benchmark_returns = None
@@ -917,9 +987,11 @@ def run_review(
         primary.metrics["sharpe_ratio"],
         n_trials_effective=trial["n_trials_effective"],
     )
-    cost_rows = _cost_sensitivity(weights, universe_prices, manifest, cash_kw=cash_kw)
+    cost_rows = _cost_sensitivity(
+        weights, universe_prices, manifest, engine_kw=engine_kw
+    )
     param_rows = _param_sensitivity(
-        weights_fn, universe_prices, macro, manifest, cash_kw=cash_kw
+        weights_fn, universe_prices, macro, manifest, engine_kw=engine_kw
     )
     correlations = _pool_correlations(
         primary.daily_returns, manifest.strategy_id, run_manager, pool
@@ -961,6 +1033,7 @@ def run_review(
         final=final,
         embargo_months=embargo_months,
         loaders=(price_loader, macro_loader),
+        execution={"mode": execution_mode, "cost_model": engine_kw.cost_model},
     )
 
     # ------------------------------------------------------------------
@@ -1031,7 +1104,7 @@ def run_review(
         data_source="quant_data.api (local-first)",
         date_coverage=f"{prices.index.min().date()} → {prices.index.max().date()}",
         execution_convention=manifest.rebalance.execution_convention.value,
-        cost_model=f"{manifest.cost_model.id} {manifest.cost_model.bps}bps",
+        cost_model=f"{engine_kw.cost_model} + {manifest.cost_model.bps}bps",
         benchmark=manifest.benchmark or "",
         naive_baseline=manifest.naive_baseline or "equal_weight",
         hypothesis=manifest.description,
