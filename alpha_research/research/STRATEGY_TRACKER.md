@@ -3,6 +3,7 @@
 # 2026-09-30: data-layer history moved to docs/data/DATA_TRACKER.md
 # 2026-10-01: EXECUTION_PLAN v2 — next-gen research factory plan + factory_config v2
 # 2026-10-02: Phase 0 progress (WP-0.0–0.5), sector_rotation_v1 retired, two folders marked _blocked
+# 2026-10-17: WP-1.3 futures rails — contract specs, continuous series + roll table, curve features
 
 > Master tracker for all strategy proposals. Updated after each review cycle.
 
@@ -745,3 +746,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files (this PR): `alpha_research/research/strategies/*_blocked/`, `factory/hypothesis_queue.yaml`,
   link updates in `knowledge/brain/VERDICTS.md`, `knowledge/reports/IDEAS.md` and three report digests.
 - Status: IN PROGRESS (Phase 0; WP-0.6 next)
+
+### 2026-10-17 — EXECUTION_PLAN v2 Phase 1: WP-1.3 futures specs, continuous series, curve features
+- Why: turns the signed-off Databento CME chain (15 roots, 2010-06 → 2026-09) into research-ready
+  series for Track B (commodity-ETF carry), Track C (ZN/ZQ/SR3 inputs) and Track A's trend sanity
+  check. Futures stay signal inputs only (D2/D3); nothing here sizes a futures position.
+- WP-1.3a (branch `wp-1.3a-futures-continuous`): `quant_data/futures/contracts.yaml` + `spec.py` —
+  the 15 lake roots plus 7 spec-only micros (multiplier, tick, listed/active months, settlement
+  window, last-trade and first-notice rules; the rules reproduce 1,829 of 1,833 lake expiries).
+  `continuous.py` — OI-crossover rolls between active months with a deadline fallback; OI/volume
+  used only from their availability date; never held on its last trading session (FUT-KI-3);
+  serial months never held (FUT-KI-4); Panama / ratio / unadjusted series + roll table with the
+  reason for each roll. On the full lake: 0 holds on or after expiry, 0 non-active holds, ES / CL /
+  GC / ZN P&L reconcile to the dollar over 16 years.
+- Finding: exchange symbols recycle every decade (`ESH7` = March 2017 and March 2027), so keying
+  the chain by `raw_symbol` over the full history silently merges contracts; contracts are keyed
+  `ESH2017` (symbol + expiry).
+- WP-1.3b (curve features): pending.
+- Files: `alpha_research/quant_data/futures/`, `tests/unit/test_futures_{spec,continuous}.py`,
+  `tests/unit/futures_chain_fixtures.py`; data-tracker note on `databento/futures_chain/cme/1d`.
+- Status: IN PROGRESS
