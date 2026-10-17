@@ -60,6 +60,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-10-16
+
+- `note` `databento/futures_chain/cme/1d` — Research continuous series (WP-1.3a): contract specs for the 15 roots + micros (expiry rules reproduce 1,829 of 1,833 lake expiries); OI-crossover rolls between active months with a deadline fallback, OI/volume used from their availability date; Panama / ratio / unadjusted series + roll table. FUT-KI-3 handled by never holding a contract on its last session, FUT-KI-4 by holding active months only — data unchanged, both stay open. Raw symbols recycle every decade (ESH7 = 2017 and 2027): key contracts by symbol + expiry. ([ref](../../alpha_research/quant_data/futures/continuous.py))
+
 ### 2026-10-13
 
 - `signoff WARN` `databento/bars/cme_futures/1m` — 1-minute bars signed off (88,143,269 bars). Exceptions: vendor-degraded dates without settles; legacy ES/NQ volume ratio; revised settle-in-range gate (liquid contract-days). ([ref](../../data/verification/databento/bars/cme_futures/2026-10-13/report.json))

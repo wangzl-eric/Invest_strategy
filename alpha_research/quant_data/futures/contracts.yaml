@@ -1,0 +1,408 @@
+# CME futures contract specifications (WP-1.3, 2026-10-17).
+#
+# The 15 roots in the Databento chain (`databento/futures_chain/cme/1d`, in_lake: true) plus
+# the micros as spec-only entries. Loaded and validated by `spec.py`.
+#
+# Units: `tick_size` is in the lake's settle units (`price_unit`); `multiplier` is USD per
+# 1.0 of that unit, so `tick_value == multiplier * tick_size` (checked at load). ZQ/SR3 list
+# the minimum tick (the nearest expiring month); deferred months trade at twice that.
+# Months are CME month codes (FGHJKMNQUVXZ). `active_months` are the liquid months a
+# continuous series may hold and curve features may use (FUT-KI-4: serial months are
+# listed but illiquid). `settlement_time` is the daily settlement window close, local to
+# `settlement_tz`.
+#
+# Rules (dates only; holidays from `CME_HOLIDAYS` in spec.py). Checked 2026-10-17 against the
+# lake: they reproduce 1,829 of the 1,833 listed expirations; the 4 misses (NGZ0, NGF1, CLZ1,
+# CLZ2) are NYMEX 2010–12 expiries that treated the day after Thanksgiving / 2010-12-31 as
+# non-business days. Continuous series take expiries from the lake, not from these rules.
+#   last_trade.rule
+#     third_friday                  3rd Friday of the contract month (prior bday if a holiday)
+#     before_25th_prior_month       `bdays` business days before the 25th of the prior month
+#                                   (4 / 5 when the 25th is not a business day)
+#     nth_last_bday                 `n`-th last business day of the contract month shifted by
+#                                   `month_offset` (-1 = the prior month)
+#     bday_before_day               business day before calendar `day` of the contract month
+#     bday_before_last_bday         `n` business days before the last business day of the month
+#     bday_before_third_wednesday   business day before the 3rd Wednesday, `month_offset`
+#                                   months after the contract month (SR3 reference quarter)
+#   roll_anchor
+#     last_trade                    cash-settled, or physical with notice after the last trade
+#     first_notice                  physical; first notice = last business day of the prior month
+#   roll_days                       business days before the anchor = soft roll deadline
+#   roll_on                         open_interest | volume — crossover that triggers a roll
+
+defaults:
+  currency: USD
+  roll_days: 2
+  roll_on: open_interest
+
+roots:
+  # --- Energy (NYMEX) ------------------------------------------------------------------
+  CL:
+    name: Light Sweet Crude Oil (WTI)
+    exchange: NYMEX
+    asset_class: energy
+    multiplier: 1000
+    tick_size: 0.01
+    tick_value: 10.0
+    price_unit: USD/bbl
+    listed_months: FGHJKMNQUVXZ
+    active_months: FGHJKMNQUVXZ
+    settlement_time: "14:30"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: before_25th_prior_month, bdays: 3}
+    roll_anchor: last_trade
+    in_lake: true
+  NG:
+    name: Henry Hub Natural Gas
+    exchange: NYMEX
+    asset_class: energy
+    multiplier: 10000
+    tick_size: 0.001
+    tick_value: 10.0
+    price_unit: USD/MMBtu
+    listed_months: FGHJKMNQUVXZ
+    active_months: FGHJKMNQUVXZ
+    settlement_time: "14:30"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: nth_last_bday, n: 3, month_offset: -1}
+    roll_anchor: last_trade
+    in_lake: true
+  MCL:
+    name: Micro WTI Crude Oil
+    micro_of: CL
+    exchange: NYMEX
+    asset_class: energy
+    multiplier: 100
+    tick_size: 0.01
+    tick_value: 1.0
+    price_unit: USD/bbl
+    listed_months: FGHJKMNQUVXZ
+    active_months: FGHJKMNQUVXZ
+    settlement_time: "14:30"
+    settlement_tz: America/New_York
+    settlement_type: cash
+    last_trade: {rule: before_25th_prior_month, bdays: 4}
+    roll_anchor: last_trade
+    in_lake: false
+
+  # --- Metals (COMEX) ------------------------------------------------------------------
+  GC:
+    name: Gold
+    exchange: COMEX
+    asset_class: metals
+    multiplier: 100
+    tick_size: 0.1
+    tick_value: 10.0
+    price_unit: USD/troy oz
+    listed_months: FGHJKMNQUVXZ
+    active_months: GJMQVZ
+    settlement_time: "13:30"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: nth_last_bday, n: 3, month_offset: 0}
+    roll_anchor: first_notice
+    in_lake: true
+  SI:
+    name: Silver
+    exchange: COMEX
+    asset_class: metals
+    multiplier: 5000
+    tick_size: 0.005
+    tick_value: 25.0
+    price_unit: USD/troy oz
+    listed_months: FGHJKMNQUVXZ
+    active_months: HKNUZ
+    settlement_time: "13:25"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: nth_last_bday, n: 3, month_offset: 0}
+    roll_anchor: first_notice
+    in_lake: true
+  HG:
+    name: Copper
+    exchange: COMEX
+    asset_class: metals
+    multiplier: 25000
+    tick_size: 0.0005
+    tick_value: 12.5
+    price_unit: USD/lb
+    listed_months: FGHJKMNQUVXZ
+    active_months: HKNUZ
+    settlement_time: "13:00"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: nth_last_bday, n: 3, month_offset: 0}
+    roll_anchor: first_notice
+    in_lake: true
+  MGC:
+    name: Micro Gold
+    micro_of: GC
+    exchange: COMEX
+    asset_class: metals
+    multiplier: 10
+    tick_size: 0.1
+    tick_value: 1.0
+    price_unit: USD/troy oz
+    listed_months: GJMQVZ
+    active_months: GJMQVZ
+    settlement_time: "13:30"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: nth_last_bday, n: 3, month_offset: 0}
+    roll_anchor: first_notice
+    in_lake: false
+  SIL:
+    name: Micro Silver (1,000 oz)
+    micro_of: SI
+    exchange: COMEX
+    asset_class: metals
+    multiplier: 1000
+    tick_size: 0.005
+    tick_value: 5.0
+    price_unit: USD/troy oz
+    listed_months: FGHJKMNQUVXZ
+    active_months: HKNUZ
+    settlement_time: "13:25"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: nth_last_bday, n: 3, month_offset: 0}
+    roll_anchor: first_notice
+    in_lake: false
+  MHG:
+    name: Micro Copper
+    micro_of: HG
+    exchange: COMEX
+    asset_class: metals
+    multiplier: 2500
+    tick_size: 0.0005
+    tick_value: 1.25
+    price_unit: USD/lb
+    listed_months: FGHJKMNQUVXZ
+    active_months: HKNUZ
+    settlement_time: "13:00"
+    settlement_tz: America/New_York
+    settlement_type: cash
+    last_trade: {rule: nth_last_bday, n: 3, month_offset: 0}
+    roll_anchor: last_trade
+    in_lake: false
+
+  # --- Grains (CBOT; prices in US cents per bushel) -----------------------------------
+  ZC:
+    name: Corn
+    exchange: CBOT
+    asset_class: agriculture
+    multiplier: 50
+    tick_size: 0.25
+    tick_value: 12.5
+    price_unit: USc/bu
+    listed_months: HKNUZ
+    active_months: HKNUZ
+    settlement_time: "13:15"
+    settlement_tz: America/Chicago
+    settlement_type: physical
+    last_trade: {rule: bday_before_day, day: 15}
+    roll_anchor: first_notice
+    in_lake: true
+  ZS:
+    name: Soybeans
+    exchange: CBOT
+    asset_class: agriculture
+    multiplier: 50
+    tick_size: 0.25
+    tick_value: 12.5
+    price_unit: USc/bu
+    listed_months: FHKNQUX
+    active_months: FHKNX
+    settlement_time: "13:15"
+    settlement_tz: America/Chicago
+    settlement_type: physical
+    last_trade: {rule: bday_before_day, day: 15}
+    roll_anchor: first_notice
+    in_lake: true
+  ZW:
+    name: Chicago SRW Wheat
+    exchange: CBOT
+    asset_class: agriculture
+    multiplier: 50
+    tick_size: 0.25
+    tick_value: 12.5
+    price_unit: USc/bu
+    listed_months: HKNUZ
+    active_months: HKNUZ
+    settlement_time: "13:15"
+    settlement_tz: America/Chicago
+    settlement_type: physical
+    last_trade: {rule: bday_before_day, day: 15}
+    roll_anchor: first_notice
+    in_lake: true
+
+  # --- Equity index (CME) --------------------------------------------------------------
+  ES:
+    name: E-mini S&P 500
+    exchange: CME
+    asset_class: equity
+    multiplier: 50
+    tick_size: 0.25
+    tick_value: 12.5
+    price_unit: index points
+    listed_months: HMUZ
+    active_months: HMUZ
+    settlement_time: "15:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: third_friday}
+    roll_anchor: last_trade
+    in_lake: true
+  NQ:
+    name: E-mini Nasdaq-100
+    exchange: CME
+    asset_class: equity
+    multiplier: 20
+    tick_size: 0.25
+    tick_value: 5.0
+    price_unit: index points
+    listed_months: HMUZ
+    active_months: HMUZ
+    settlement_time: "15:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: third_friday}
+    roll_anchor: last_trade
+    in_lake: true
+  RTY:
+    name: E-mini Russell 2000
+    exchange: CME
+    asset_class: equity
+    multiplier: 50
+    tick_size: 0.1
+    tick_value: 5.0
+    price_unit: index points
+    listed_months: HMUZ
+    active_months: HMUZ
+    settlement_time: "15:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: third_friday}
+    roll_anchor: last_trade
+    data_start: "2017-07-10"   # FUT-KI-2: CME launch; earlier lake sessions carry no OI
+    in_lake: true
+  SDA:
+    name: S&P 500 Annual Dividend Index
+    exchange: CME
+    asset_class: equity
+    multiplier: 250
+    tick_size: 0.05
+    tick_value: 12.5
+    price_unit: index points
+    listed_months: Z
+    active_months: Z
+    settlement_time: "15:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: third_friday}
+    roll_anchor: last_trade
+    in_lake: true
+  MES:
+    name: Micro E-mini S&P 500
+    micro_of: ES
+    exchange: CME
+    asset_class: equity
+    multiplier: 5
+    tick_size: 0.25
+    tick_value: 1.25
+    price_unit: index points
+    listed_months: HMUZ
+    active_months: HMUZ
+    settlement_time: "15:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: third_friday}
+    roll_anchor: last_trade
+    in_lake: false
+  MNQ:
+    name: Micro E-mini Nasdaq-100
+    micro_of: NQ
+    exchange: CME
+    asset_class: equity
+    multiplier: 2
+    tick_size: 0.25
+    tick_value: 0.5
+    price_unit: index points
+    listed_months: HMUZ
+    active_months: HMUZ
+    settlement_time: "15:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: third_friday}
+    roll_anchor: last_trade
+    in_lake: false
+  M2K:
+    name: Micro E-mini Russell 2000
+    micro_of: RTY
+    exchange: CME
+    asset_class: equity
+    multiplier: 5
+    tick_size: 0.1
+    tick_value: 0.5
+    price_unit: index points
+    listed_months: HMUZ
+    active_months: HMUZ
+    settlement_time: "15:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: third_friday}
+    roll_anchor: last_trade
+    in_lake: false
+
+  # --- Rates (CBOT / CME) --------------------------------------------------------------
+  ZN:
+    name: 10-Year T-Note
+    exchange: CBOT
+    asset_class: rates
+    multiplier: 1000
+    tick_size: 0.015625
+    tick_value: 15.625
+    price_unit: points of par
+    listed_months: HMUZ
+    active_months: HMUZ
+    settlement_time: "14:00"
+    settlement_tz: America/Chicago
+    settlement_type: physical
+    last_trade: {rule: bday_before_last_bday, n: 7}
+    roll_anchor: first_notice
+    in_lake: true
+  ZQ:
+    name: 30-Day Federal Funds
+    exchange: CBOT
+    asset_class: rates
+    multiplier: 4167
+    tick_size: 0.0025
+    tick_value: 10.4175
+    price_unit: IMM index (100 - rate)
+    listed_months: FGHJKMNQUVXZ
+    active_months: FGHJKMNQUVXZ
+    settlement_time: "14:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: nth_last_bday, n: 1, month_offset: 0}
+    roll_anchor: last_trade
+    in_lake: true
+  SR3:
+    name: Three-Month SOFR
+    exchange: CME
+    asset_class: rates
+    multiplier: 2500
+    tick_size: 0.0025
+    tick_value: 6.25
+    price_unit: IMM index (100 - rate)
+    listed_months: FGHJKMNQUVXZ
+    active_months: HMUZ
+    settlement_time: "14:00"
+    settlement_tz: America/Chicago
+    settlement_type: cash
+    last_trade: {rule: bday_before_third_wednesday, month_offset: 3}
+    roll_anchor: last_trade
+    in_lake: true
