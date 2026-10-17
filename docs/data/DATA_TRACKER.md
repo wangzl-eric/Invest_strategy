@@ -60,6 +60,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-10-17
+
+- `note` `databento/futures_chain/cme/1d` — Research curve features (WP-1.3b): per availability date, front / next / third / far legs with annualised log carry, slope, curvature and realised roll yield; front = nearest eligible active month (FUT-KI-4), contracts past their roll deadline excluded (FUT-KI-3). Carry coverage 73% (ZN, 2-deep chain) to 100% (SR3); SI/HG 81% with serial-month fill-ins flagged; no curvature for the 2-deep chains or GC (4-deep). ([ref](../../alpha_research/quant_data/futures/curve_features.py))
+
 ### 2026-10-16
 
 - `note` `databento/futures_chain/cme/1d` — Research continuous series (WP-1.3a): contract specs for the 15 roots + micros (expiry rules reproduce 1,829 of 1,833 lake expiries); OI-crossover rolls between active months with a deadline fallback, OI/volume used from their availability date; Panama / ratio / unadjusted series + roll table. FUT-KI-3 handled by never holding a contract on its last session, FUT-KI-4 by holding active months only — data unchanged, both stay open. Raw symbols recycle every decade (ESH7 = 2017 and 2027): key contracts by symbol + expiry. ([ref](../../alpha_research/quant_data/futures/continuous.py))

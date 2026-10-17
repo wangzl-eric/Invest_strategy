@@ -751,7 +751,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Why: turns the signed-off Databento CME chain (15 roots, 2010-06 → 2026-09) into research-ready
   series for Track B (commodity-ETF carry), Track C (ZN/ZQ/SR3 inputs) and Track A's trend sanity
   check. Futures stay signal inputs only (D2/D3); nothing here sizes a futures position.
-- WP-1.3a (branch `wp-1.3a-futures-continuous`): `quant_data/futures/contracts.yaml` + `spec.py` —
+- WP-1.3a (PR #25): `quant_data/futures/contracts.yaml` + `spec.py` —
   the 15 lake roots plus 7 spec-only micros (multiplier, tick, listed/active months, settlement
   window, last-trade and first-notice rules; the rules reproduce 1,829 of 1,833 lake expiries).
   `continuous.py` — OI-crossover rolls between active months with a deadline fallback; OI/volume
@@ -762,7 +762,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Finding: exchange symbols recycle every decade (`ESH7` = March 2017 and March 2027), so keying
   the chain by `raw_symbol` over the full history silently merges contracts; contracts are keyed
   `ESH2017` (symbol + expiry).
-- WP-1.3b (curve features): pending.
-- Files: `alpha_research/quant_data/futures/`, `tests/unit/test_futures_{spec,continuous}.py`,
-  `tests/unit/futures_chain_fixtures.py`; data-tracker note on `databento/futures_chain/cme/1d`.
-- Status: IN PROGRESS
+- WP-1.3b (stacked on #25): `curve_features.py` — per availability date, legs front (nearest
+  eligible active month) / next / third / far and annualised log carry, slope (front → furthest
+  active month within a year), curvature (front carry − next carry) and realised roll yield
+  (trailing-year Σ ln(from/to) over the continuous series' rolls). When the 4-deep metals chain
+  holds no next active month, the next listed month fills in and is counted in `serial_legs`.
+  Carry coverage on the lake: CL/NG/ZC/ZW/SDA/ZQ/SR3 ≥ 98%, GC 97%, ZS 94%, ES/NQ/RTY 93–94%, SI/HG
+  81%, ZN 73%; no curvature for the 2-deep chains (ES, NQ, RTY, ZN) or GC.
+- Files: `alpha_research/quant_data/futures/`, `tests/unit/test_futures_{spec,continuous,curve_features}.py`,
+  `tests/unit/futures_chain_fixtures.py`; two data-tracker notes on `databento/futures_chain/cme/1d`.
+- Next: the owner reviews #25 and the 1.3b PR. Track B / C cards can read `futures_curve(root)`.
+- Status: COMPLETE (pending review)
