@@ -15,7 +15,7 @@ import asyncio
 import logging
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 from io import StringIO
 from pathlib import Path
@@ -276,6 +276,27 @@ class FlexQueryError(Exception):
         super().__init__(self.message)
 
 
+# IBKR caps a date-range override (fd/td) at 365 days, inclusive of both ends
+MAX_DATE_RANGE_DAYS = 365
+
+
+def _date_range_params(
+    from_date: Optional[date], to_date: Optional[date]
+) -> Dict[str, str]:
+    """Build the SendRequest ``fd``/``td`` params, validating IBKR's rules."""
+    if from_date is None and to_date is None:
+        return {}
+    if from_date is None or to_date is None:
+        raise ValueError("from_date and to_date must be given together")
+    if from_date > to_date:
+        raise ValueError(f"from_date {from_date} is after to_date {to_date}")
+    if (to_date - from_date).days + 1 > MAX_DATE_RANGE_DAYS:
+        raise ValueError(
+            f"Flex date range {from_date}..{to_date} exceeds {MAX_DATE_RANGE_DAYS} days"
+        )
+    return {"fd": from_date.strftime("%Y%m%d"), "td": to_date.strftime("%Y%m%d")}
+
+
 class FlexQueryClient:
     """Client for IBKR Flex Query Web Service.
 
@@ -304,14 +325,25 @@ class FlexQueryClient:
         self.token = token
         self.timeout = aiohttp.ClientTimeout(total=timeout)
 
-    async def _send_request(self, query_id: str, session: aiohttp.ClientSession) -> str:
+    async def _send_request(
+        self,
+        query_id: str,
+        session: aiohttp.ClientSession,
+        from_date: Optional[date] = None,
+        to_date: Optional[date] = None,
+    ) -> str:
         """Step 1: Send request to generate report.
+
+        Args:
+            from_date, to_date: Optional override of the query's saved period
+                (IBKR ``fd``/``td``; both or neither, at most 365 days).
 
         Returns:
             Reference code to fetch the statement
         """
         url = f"{self.BASE_URL}.SendRequest"
         params = {"t": self.token, "q": query_id, "v": "3"}  # API version
+        params.update(_date_range_params(from_date, to_date))
 
         logger.info(f"Sending Flex Query request for query_id={query_id}")
 
@@ -1216,6 +1248,8 @@ class FlexQueryClient:
         query_name: str = "",
         query_type: str = "activity",
         save_raw: bool = True,
+        from_date: Optional[date] = None,
+        to_date: Optional[date] = None,
     ) -> FlexQueryResult:
         """Fetch and parse a Flex Query statement.
 
@@ -1224,13 +1258,17 @@ class FlexQueryClient:
             query_name: Human-readable name for the query (for file naming)
             query_type: Category for file organization (trades, positions, activity, etc.)
             save_raw: If True, save the raw response to data/flex_reports/
+            from_date, to_date: Optional override of the query's saved period
+                (both or neither, at most 365 days)
 
         Returns:
             FlexQueryResult with all parsed data
         """
         async with aiohttp.ClientSession(timeout=self.timeout) as session:
             # Step 1: Request the report
-            reference_code = await self._send_request(query_id, session)
+            reference_code = await self._send_request(
+                query_id, session, from_date=from_date, to_date=to_date
+            )
 
             # Wait a bit before fetching
             # For mark-to-market queries, wait longer as CSV generation may take more time
