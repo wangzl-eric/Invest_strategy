@@ -317,9 +317,10 @@ def apply_availability(
         # break every downstream arithmetic op.
         out[col] = out[col].mask(_local_date(out[avail_col]) > anchor_date)
 
-    out["reference_date"] = pd.to_datetime(out[time_col])
+    reference = pd.to_datetime(out[time_col])
+    out = out.drop(columns=[time_col])  # before writing `date`: time_col may be "date"
+    out["reference_date"] = reference
     out["date"] = anchor_date
-    out = out.drop(columns=[time_col])
 
     lead = ["date", "reference_date"]
     ordered = lead + [c for c in out.columns if c not in lead]
