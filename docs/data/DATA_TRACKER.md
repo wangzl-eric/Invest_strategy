@@ -36,11 +36,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew2/1d` | success 2026-10-01 · 392 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew3/1d` | success 2026-09-30 · 256 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
+| `fred/macro/global/native` | success 2026-10-18 · rows 177,410, sessions 1919-01-01 → 2026-10-19 | WARN 2026-10-18 | — | FRED-KI-1, FRED-KI-2 |
 | `ibkr/account_data` | — | — | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-10-18 · rows 146,873, sessions 1993-01-29 → 2026-10-16 | WARN 2026-10-18 | — | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-18 · rows 2,443 (dividends, capital gains, splits; 28 symbols) | — | — | — |
 
-## Open known issues (7)
+## Open known issues (9)
 
 - **FUT-KI-2** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag.
   - workaround: start RTY at 2017-07-10
@@ -56,6 +57,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: in ticket draft, user to submit
 - **VA-005** (`databento/options_chain/cme_es/1d`, vendor, since 2026-09-29) — Erroneous 'final' option settlements on 2016-08-22 (0.05) and 2024-02-01 (0.02); handled by preliminary corroboration.
   - status note: in ticket draft, user to submit
+- **FRED-KI-1** (`fred/macro/global/native`, issue, since 2026-10-18) — ICE BofA OAS series (BAMLH0A0HYM2 high yield, BAMLC0A0CM investment grade) are served on FRED as a rolling ~3-year window only (first observation 2023-10-17) under ICE licensing; history before that is not available from FRED. sector_rotation_v1 (retired) used BAMLH0A0HYM2.
+  - workaround: no pre-2023 backtest may use these series; use an ETF-based credit proxy (HYG / LQD vs duration-matched Treasuries, total return) or another licensed source
+  - fix: owner decision on a credit-spread source with full history
+- **FRED-KI-2** (`fred/macro/global/native`, issue, since 2026-10-18) — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01.
+  - workaround: an as-of join carries September forward for one extra month; month-over-month changes across the gap span two months
+  - fix: none (not published); keep the gap explicit, never interpolate
 - **ETF-KI-1** (`yfinance/bars/etf_us/1d`, issue, since 2026-10-18) — Closes on zero-volume sessions are unreliable for thinly traded ETFs: CPER prints -33% / +50% round trips on 2014-12-04/05 and 2015-02-02/03 (volume 0 on the first day). Zero-volume sessions: CPER 329, BNO 27, SOYB 19, USL 11, WEAT 7, EMB 1.
   - workaround: do not treat a zero-volume close as a traded price; mask or carry forward, or start a symbol once it meets a liquidity rule (WP-1.1b admission)
   - fix: liquidity-based admission dates per symbol in the core-pool rule (WP-1.1b)
@@ -69,6 +76,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 2,443 (dividends, capital gains, splits; 28 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 - `verify WARN` `yfinance/bars/etf_us/1d` — sessions 146,873, 28 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check pending ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
 - `issue` `yfinance/bars/etf_us/1d` **ETF-KI-1** — Closes on zero-volume sessions are unreliable for thinly traded ETFs: CPER prints -33% / +50% round trips on 2014-12-04/05 and 2015-02-02/03 (volume 0 on the first day). Zero-volume sessions: CPER 329, BNO 27, SOYB 19, USL 11, WEAT 7, EMB 1. ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
+- `ingest success` `fred/macro/global/native` — rows 177,410, sessions 1919-01-01 → 2026-10-19 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/global/native` — observations 177,410, 31 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+- `verify WARN` `fred/macro/global/native` — observations 177,410, 31 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+- `issue` `fred/macro/global/native` **FRED-KI-1** — ICE BofA OAS series (BAMLH0A0HYM2 high yield, BAMLC0A0CM investment grade) are served on FRED as a rolling ~3-year window only (first observation 2023-10-17) under ICE licensing; history before that is not available from FRED. sector_rotation_v1 (retired) used BAMLH0A0HYM2. ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+- `issue` `fred/macro/global/native` **FRED-KI-2** — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01. ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
 
 ### 2026-10-17
 
