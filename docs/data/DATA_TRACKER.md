@@ -36,10 +36,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew2/1d` | success 2026-10-01 · 392 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew3/1d` | success 2026-09-30 · 256 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `fred/macro/global/native` | success 2026-10-18 · rows 177,410, sessions 1919-01-01 → 2026-10-19 | WARN 2026-10-18 | — | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-10-18 · rows 177,410, sessions 1919-01-01 → 2026-10-19 | WARN 2026-10-18 | WARN 2026-10-18 | FRED-KI-1, FRED-KI-2 |
 | `ibkr/account_data` | — | — | — | — |
-| `yfinance/bars/etf_us/1d` | success 2026-10-18 · rows 146,873, sessions 1993-01-29 → 2026-10-16 | WARN 2026-10-18 | — | ETF-KI-1 |
-| `yfinance/corporate_actions/etf_us/1d` | success 2026-10-18 · rows 2,443 (dividends, capital gains, splits; 28 symbols) | — | — | — |
+| `yfinance/bars/etf_us/1d` | success 2026-10-18 · rows 146,873, sessions 1993-01-29 → 2026-10-16 | WARN 2026-10-18 | WARN 2026-10-18 | ETF-KI-1 |
+| `yfinance/corporate_actions/etf_us/1d` | success 2026-10-18 · rows 2,443 (dividends, capital gains, splits; 28 symbols) | — | WARN 2026-10-18 | — |
 
 ## Open known issues (9)
 
@@ -81,6 +81,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify WARN` `fred/macro/global/native` — observations 177,410, 31 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
 - `issue` `fred/macro/global/native` **FRED-KI-1** — ICE BofA OAS series (BAMLH0A0HYM2 high yield, BAMLC0A0CM investment grade) are served on FRED as a rolling ~3-year window only (first observation 2023-10-17) under ICE licensing; history before that is not available from FRED. sector_rotation_v1 (retired) used BAMLH0A0HYM2. ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
 - `issue` `fred/macro/global/native` **FRED-KI-2** — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01. ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+- `signoff WARN` `yfinance/bars/etf_us/1d` — ETF bars signed off (146,873 sessions, 28 ETFs). Exceptions: IBKR second source pending (PR 22), genuine big moves, flat T-bill closes; ETF-KI-1 open ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
+- `signoff WARN` `yfinance/corporate_actions/etf_us/1d` — corporate actions signed off with the ETF bars (2,443 rows; golden split ratios 4/4) ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
+- `signoff WARN` `fred/macro/global/native` — FRED macro signed off (177,410 observations, 31 series). Exceptions: unpublished observations, IORB future-dated; FRED-KI-1/2 open ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
 
 ### 2026-10-17
 
