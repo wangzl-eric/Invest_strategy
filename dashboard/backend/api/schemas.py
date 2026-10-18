@@ -17,6 +17,8 @@ class AccountSummaryResponse(BaseModel):
     available_funds: Optional[float] = None
     excess_liquidity: Optional[float] = None
     equity: Optional[float] = None
+    # "flex" = official end-of-day close; "tws_provisional" = today's live reading
+    source: Optional[str] = None
 
 
 class PositionResponse(BaseModel):

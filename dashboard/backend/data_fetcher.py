@@ -5,7 +5,8 @@ from typing import Any, Dict, List, Optional
 
 from core.database import get_db_context
 from core.ibkr_client import IBKRClient
-from core.models import AccountSnapshot, PnLHistory, Position, Trade
+from core.live_snapshots import record_live_snapshot
+from core.models import LiveSnapshot, Position, Trade
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +30,12 @@ class DataFetcher:
 
     async def fetch_and_store_account_snapshot(
         self, account_id: Optional[str] = None
-    ) -> AccountSnapshot:
-        """Fetch account summary and store as snapshot."""
+    ) -> LiveSnapshot:
+        """Fetch the account summary and store it as a live (provisional) snapshot.
+
+        End-of-day account values come only from Flex statements; see
+        core.live_snapshots.
+        """
         try:
             account_summary = await self.ibkr_client.get_account_summary(account_id)
             account_id = account_id or account_summary.get("AccountId")
@@ -39,22 +44,19 @@ class DataFetcher:
                 raise ValueError("Account ID not found")
 
             with get_db_context() as db:
-                snapshot = AccountSnapshot(
-                    account_id=account_id,
-                    timestamp=datetime.utcnow(),
-                    total_cash_value=account_summary.get("TotalCashValue"),
+                snapshot = record_live_snapshot(
+                    db,
+                    account_id,
+                    total_cash=account_summary.get("TotalCashValue"),
                     net_liquidation=account_summary.get("NetLiquidation"),
                     buying_power=account_summary.get("BuyingPower"),
                     gross_position_value=account_summary.get("GrossPositionValue"),
                     available_funds=account_summary.get("AvailableFunds"),
                     excess_liquidity=account_summary.get("ExcessLiquidity"),
-                    equity=account_summary.get("NetLiquidation"),
                 )
-                db.add(snapshot)
-                db.flush()
                 # Expunge from session so it can be used after session closes
                 db.expunge(snapshot)
-                logger.info(f"Stored account snapshot for {account_id}")
+                logger.info(f"Stored live account snapshot for {account_id}")
                 return snapshot
 
         except Exception as e:
@@ -105,8 +107,14 @@ class DataFetcher:
             logger.error(f"Error fetching/storing positions: {e}")
             raise
 
-    async def fetch_and_store_pnl(self, account_id: Optional[str] = None) -> PnLHistory:
-        """Fetch PnL data and store in database."""
+    async def fetch_and_store_pnl(
+        self, account_id: Optional[str] = None
+    ) -> LiveSnapshot:
+        """Fetch PnL and store it as a live (provisional) snapshot.
+
+        End-of-day P&L history comes only from Flex statements; see
+        core.live_snapshots.
+        """
         try:
             pnl_data = await self.ibkr_client.get_pnl(account_id)
             logger.info(
@@ -130,24 +138,22 @@ class DataFetcher:
                 raise ValueError("Account ID not found")
 
             with get_db_context() as db:
-                pnl_record = PnLHistory(
-                    account_id=account_id,
-                    date=datetime.utcnow(),
+                pnl_record = record_live_snapshot(
+                    db,
+                    account_id,
                     realized_pnl=pnl_data.get("realizedPnL", 0.0),
                     unrealized_pnl=pnl_data.get("unrealizedPnL", 0.0),
                     total_pnl=pnl_data.get("totalPnL", 0.0),
                     net_liquidation=pnl_data.get("netLiquidation"),
                     total_cash=pnl_data.get("totalCash"),
                 )
-                db.add(pnl_record)
-                db.flush()
                 # Expunge from session
                 db.expunge(pnl_record)
                 logger.info(
-                    "Stored PnL record",
+                    "Stored live PnL snapshot",
                     extra={
                         "account_id": account_id,
-                        "date": pnl_record.date.isoformat(),
+                        "timestamp": pnl_record.timestamp.isoformat(),
                         "realized_pnl": pnl_record.realized_pnl,
                         "unrealized_pnl": pnl_record.unrealized_pnl,
                         "total_pnl": pnl_record.total_pnl,

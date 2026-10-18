@@ -18,6 +18,7 @@ from core.db_utils import import_all_flex_data
 from core.flex_importer import import_flex_query_result
 from core.flex_query_client import FlexQueryClient, FlexQueryError
 from core.ibkr_client import IBKRClient
+from core.live_snapshots import choose_account_summary, latest_live_snapshot
 from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Position, Trade
 from dashboard.backend.api.schemas import (
     AccountSummaryResponse,
@@ -90,17 +91,19 @@ async def get_account_summary(
                     else (user_account_ids[0] if user_account_ids else None)
                 )
 
+        # End-of-day close (Flex) vs today's live TWS reading: show the live one only
+        # once it is newer than the last close, labelled as provisional.
         query = db.query(AccountSnapshot).order_by(desc(AccountSnapshot.timestamp))
-
         if account_id:
             query = query.filter(AccountSnapshot.account_id == account_id)
+        eod = query.first()
+        live = latest_live_snapshot(db, account_id or (eod.account_id if eod else None))
 
-        snapshot = query.first()
-
-        if not snapshot:
+        summary = choose_account_summary(eod, live)
+        if not summary:
             raise HTTPException(status_code=404, detail="No account snapshot found")
 
-        return AccountSummaryResponse(**model_to_dict(snapshot))
+        return AccountSummaryResponse(**summary)
 
     except HTTPException:
         raise
