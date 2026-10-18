@@ -37,10 +37,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew3/1d` | success 2026-09-30 · 256 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `ibkr/account_data` | — | — | — | — |
-| `yfinance/bars/etf_us/1d` | success 2026-10-18 · rows 146,873, sessions 1993-01-29 → 2026-10-16 | — | — | — |
+| `yfinance/bars/etf_us/1d` | success 2026-10-18 · rows 146,873, sessions 1993-01-29 → 2026-10-16 | WARN 2026-10-18 | — | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-18 · rows 2,443 (dividends, capital gains, splits; 28 symbols) | — | — | — |
 
-## Open known issues (7)
+## Open known issues (8)
 
 - **FUT-KI-2** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag.
   - workaround: start RTY at 2017-07-10
@@ -59,6 +59,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: in ticket draft, user to submit
 - **VA-005** (`databento/options_chain/cme_es/1d`, vendor, since 2026-09-29) — Erroneous 'final' option settlements on 2016-08-22 (0.05) and 2024-02-01 (0.02); handled by preliminary corroboration.
   - status note: in ticket draft, user to submit
+- **ETF-KI-1** (`yfinance/bars/etf_us/1d`, issue, since 2026-10-18) — Closes on zero-volume sessions are unreliable for thinly traded ETFs: CPER prints -33% / +50% round trips on 2014-12-04/05 and 2015-02-02/03 (volume 0 on the first day). Zero-volume sessions: CPER 329, BNO 27, SOYB 19, USL 11, WEAT 7, EMB 1.
+  - workaround: do not treat a zero-volume close as a traded price; mask or carry forward, or start a symbol once it meets a liquidity rule (WP-1.1b admission)
+  - fix: liquidity-based admission dates per symbol in the core-pool rule (WP-1.1b)
 
 ## Log
 
@@ -66,6 +69,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 - `ingest success` `yfinance/bars/etf_us/1d` — rows 146,873, sessions 1993-01-29 → 2026-10-16 ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 - `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 2,443 (dividends, capital gains, splits; 28 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `verify WARN` `yfinance/bars/etf_us/1d` — sessions 146,873, 28 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check pending ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
+- `issue` `yfinance/bars/etf_us/1d` **ETF-KI-1** — Closes on zero-volume sessions are unreliable for thinly traded ETFs: CPER prints -33% / +50% round trips on 2014-12-04/05 and 2015-02-02/03 (volume 0 on the first day). Zero-volume sessions: CPER 329, BNO 27, SOYB 19, USL 11, WEAT 7, EMB 1. ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
 
 ### 2026-10-17
 

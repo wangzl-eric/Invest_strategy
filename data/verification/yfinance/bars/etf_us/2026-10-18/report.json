@@ -1,0 +1,327 @@
+{
+  "dataset": "yfinance/bars/etf_us/1d",
+  "run_date": "2026-10-18",
+  "fail": {},
+  "warn": {
+    "L5_second_source": "pending: IBKR sample cross-check after PR 22 (owner 2026-10-18)"
+  },
+  "golden": [
+    {
+      "symbol": "SPY",
+      "session": "2020-03-16",
+      "field": "close",
+      "want": 239.85,
+      "got": 239.85000610351562,
+      "pass": true
+    },
+    {
+      "symbol": "SPY",
+      "session": "2020-03-23",
+      "field": "close",
+      "want": 222.95,
+      "got": 222.9499969482422,
+      "pass": true
+    },
+    {
+      "symbol": "SLV",
+      "session": "2008-07-24",
+      "field": "split_ratio",
+      "want": 10.0,
+      "got": 10.0,
+      "pass": true
+    },
+    {
+      "symbol": "IWM",
+      "session": "2005-06-09",
+      "field": "split_ratio",
+      "want": 2.0,
+      "got": 2.0,
+      "pass": true
+    },
+    {
+      "symbol": "UNG",
+      "session": "2018-01-05",
+      "field": "split_ratio",
+      "want": 0.25,
+      "got": 0.25,
+      "pass": true
+    },
+    {
+      "symbol": "USO",
+      "session": "2020-04-29",
+      "field": "split_ratio",
+      "want": 0.125,
+      "got": 0.125,
+      "pass": true
+    }
+  ],
+  "rows": 146873,
+  "per_symbol": {
+    "SPY": {
+      "rows": 8487,
+      "first": "1993-01-29",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "IWM": {
+      "rows": 6637,
+      "first": "2000-05-26",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "EFA": {
+      "rows": 6322,
+      "first": "2001-08-27",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "EEM": {
+      "rows": 5916,
+      "first": "2003-04-14",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "EWJ": {
+      "rows": 7696,
+      "first": "1996-03-18",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "SHY": {
+      "rows": 6094,
+      "first": "2002-07-30",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_close_run": 5
+      }
+    },
+    "IEF": {
+      "rows": 6094,
+      "first": "2002-07-30",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "TLT": {
+      "rows": 6094,
+      "first": "2002-07-30",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "TIP": {
+      "rows": 5752,
+      "first": "2003-12-05",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "LQD": {
+      "rows": 6094,
+      "first": "2002-07-30",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "HYG": {
+      "rows": 4912,
+      "first": "2007-04-11",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "EMB": {
+      "rows": 4736,
+      "first": "2007-12-19",
+      "last": "2026-10-16",
+      "zero_volume_days": 1,
+      "fail": {},
+      "warn": {}
+    },
+    "GLD": {
+      "rows": 5512,
+      "first": "2004-11-18",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "SLV": {
+      "rows": 5150,
+      "first": "2006-04-28",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "big_move": {
+          "n": 1,
+          "dates": [
+            "2026-01-30"
+          ]
+        }
+      }
+    },
+    "DBO": {
+      "rows": 4977,
+      "first": "2007-01-05",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "CPER": {
+      "rows": 3751,
+      "first": "2011-11-15",
+      "last": "2026-10-16",
+      "zero_volume_days": 329,
+      "fail": {},
+      "warn": {
+        "big_move": {
+          "n": 4,
+          "dates": [
+            "2014-12-04",
+            "2014-12-05",
+            "2015-02-02",
+            "2015-02-03"
+          ]
+        },
+        "stale_close_run": 9
+      }
+    },
+    "DBA": {
+      "rows": 4977,
+      "first": "2007-01-05",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "GSG": {
+      "rows": 5092,
+      "first": "2006-07-21",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "BIL": {
+      "rows": 4878,
+      "first": "2007-05-30",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_close_run": 19
+      }
+    },
+    "SGOV": {
+      "rows": 1604,
+      "first": "2020-06-01",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_close_run": 13
+      }
+    },
+    "USO": {
+      "rows": 5163,
+      "first": "2006-04-10",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "big_move": {
+          "n": 2,
+          "dates": [
+            "2020-03-09",
+            "2020-04-21"
+          ]
+        }
+      }
+    },
+    "USL": {
+      "rows": 4745,
+      "first": "2007-12-06",
+      "last": "2026-10-16",
+      "zero_volume_days": 11,
+      "fail": {},
+      "warn": {}
+    },
+    "UNG": {
+      "rows": 4907,
+      "first": "2007-04-18",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "CORN": {
+      "rows": 4115,
+      "first": "2010-06-09",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "SOYB": {
+      "rows": 3792,
+      "first": "2011-09-19",
+      "last": "2026-10-16",
+      "zero_volume_days": 19,
+      "fail": {},
+      "warn": {}
+    },
+    "WEAT": {
+      "rows": 3792,
+      "first": "2011-09-19",
+      "last": "2026-10-16",
+      "zero_volume_days": 7,
+      "fail": {},
+      "warn": {}
+    },
+    "IAU": {
+      "rows": 5464,
+      "first": "2005-01-28",
+      "last": "2026-10-16",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "BNO": {
+      "rows": 4120,
+      "first": "2010-06-02",
+      "last": "2026-10-16",
+      "zero_volume_days": 27,
+      "fail": {},
+      "warn": {
+        "stale_close_run": 6
+      }
+    }
+  },
+  "status": "WARN",
+  "manifest_started_at": "2026-10-18T06:55:38.616047+00:00",
+  "code": {
+    "git_sha": "0bc23db66221c203d16f621630bd331858d2a4f9",
+    "git_dirty": true,
+    "databento_sdk": "0.87.0",
+    "pandas": "2.1.3"
+  }
+}
