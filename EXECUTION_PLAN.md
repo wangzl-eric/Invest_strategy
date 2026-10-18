@@ -56,7 +56,7 @@ honestly); start the unattended paper-trading clock. **Success = the factory run
 | # | Decision | vs v1 |
 |---|---|---|
 | D1 | Pool store: YAML manifests in git + SQLite state. No MLflow. | kept |
-| D2 | Data: Databento CME (GLBX.MDP3, included plan) + yfinance / Stooq / FRED / Cboe CSVs. **Budget $0/month.** CME futures and options are **signal inputs** until compliance clears them. | revises D2 |
+| D2 | Data: Databento CME (GLBX.MDP3, included plan) + yfinance / FRED / Cboe CSVs (Stooq dropped 2026-10-18: it now blocks scripted downloads). **Budget $0/month.** CME futures and options are **signal inputs** until compliance clears them. | revises D2 |
 | D3 | **Tradable = local compliance list ∩ committed core pool** (40–60 ETFs, chosen by a pre-committed rule). ETFs are long-only; shorts only via futures/options (Phase 6). Non-tradable instruments are signal inputs only. The full compliance list is never committed. Tracks: **A cross-asset trend → C Treasury duration → B commodity-ETF carry → D equity sleeve**; derivatives in Phase 6. `sector_rotation_v1` retires. | replaces D3 |
 | D4 | Daily ops: idempotent scripts + macOS launchd on the owner's Mac + IB Gateway + IBC; email alerts; heartbeat-on-silence. | kept, extended |
 | D5 | Dash: no new features in this plan; reporting via email digest + markdown run reports. | replaces D5 |
@@ -317,7 +317,7 @@ green; the dashboard still starts)
 
 | WP | Deliverables |
 |---|---|
-| **1.1a ETF/FRED verified ingest** | Extend `quant_data/pipelines/ingest_bars.py` and `connectors/stooq.py`: raw OHLCV, dividends and splits stored separately, total return derived; QC (open within high/low); inception dates; ingest manifest + tracker. FRED: only the series in use + DTB3, with lag metadata. |
+| **1.1a ETF/FRED verified ingest** | `connectors/yfinance_etf.py` + `pipelines/ingest_etf_bars.py` (owner 2026-10-18: yfinance primary, Stooq dropped; IBKR sample cross-check after PR 22): raw OHLCV, dividends and splits stored separately, total return derived; dated raw snapshots with revision diff; QC (open within high/low); inception dates; ingest manifest + tracker. Universe `config/universe/etf_lake.yaml` (Track A + cash + commodity ETFs). FRED: the PIT lag-table series + DTB3, with lag metadata. |
 | **1.1b Core pool selection** | Unverified stats pull for every US ETF on the local list → `scripts/select_core_etfs.py` applies the pre-committed rule (one per exposure bucket; inception ≥ 10y; ADV threshold) → `config/universe/core_etfs.yaml` reviewed in the PR → SOP sign-off for the core pool only. Also benchmarks (SPY, IEF), cash (BIL, SGOV) and signal-only inputs (SPDR sectors, DBMF/KMLM, ^VIX family, Cboe VX CSVs). |
 | **1.1c Research facade** | `quant_data/research.py`; the review's default loaders switch to the read-only lake facade (no network in reviews). |
 | **1.2 ES options verification + IV features** | As soon as the backfill finishes: run P3 (put-call parity, no-arbitrage, futures-settle alignment via `underlying_id`) and sign off. `quant_data/options/`: Black-76 IV (exercise style per parent from the 1.3 spec table); constant-maturity features (ATM IV30, 25Δ risk reversal, term slope, VRP, skew) written PIT to `data_lake/features/options/`. |
@@ -411,7 +411,7 @@ execution, costs, data budget, ops — live in `alpha_research/research/factory/
 |---|---|
 | Long/flat ETF trend has no short leg → low Sharpe | Marginal-contribution gates + DSR tiers; micro-futures short legs in Phase 6 |
 | Evidence tier gamed (a novel signal labelled "documented") | Tier written to the ledger at card time; adversarial review must verify the cited studies |
-| Free ETF data: adjustment revisions, survivorship | Raw prices + corporate actions stored separately; Stooq cross-check; inception-aware universes; sign-off for the core pool only |
+| Free ETF data: adjustment revisions, survivorship | Raw prices + corporate actions stored separately; IBKR sample cross-check; inception-aware universes; sign-off for the core pool only |
 | A running Databento backfill appends to `docs/data/ledger.jsonl` | No data-file commits until it finishes; docs PRs from a separate worktree |
 | Disk (27 GiB free) | 1.4 checks disk first; the superseded options directory is deleted after P3 (owner); shrink the backfill if needed |
 | Sliding back to docs-before-code | PLAYBOOK only after the flow runs; gates only read from config by code |
