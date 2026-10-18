@@ -222,6 +222,15 @@ class PerformanceAnalyticsResponse(BaseModel):
     sortino_ratio: Optional[float] = None
     max_drawdown: Optional[float] = None
     calmar_ratio: Optional[float] = Field(None, description="Return / Max Drawdown")
+    money_weighted_return: Optional[float] = Field(
+        None, description="Annualised IRR of deposits/withdrawals and NAV"
+    )
+    money_weighted_return_period: Optional[float] = Field(
+        None, description="Money-weighted return over the whole period"
+    )
+    net_external_flows: Optional[float] = Field(
+        None, description="Deposits minus withdrawals over the period (base ccy)"
+    )
 
     # Time series data
     returns_series: List[Dict[str, Any]] = Field(

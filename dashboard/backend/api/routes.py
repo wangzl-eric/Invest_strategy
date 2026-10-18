@@ -20,6 +20,7 @@ from core.flex_query_client import FlexQueryClient, FlexQueryError
 from core.ibkr_client import IBKRClient
 from core.live_snapshots import choose_account_summary, latest_live_snapshot
 from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Position, Trade
+from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
 from dashboard.backend.api.schemas import (
     AccountSummaryResponse,
     PerformanceMetricResponse,
@@ -60,6 +61,15 @@ def model_to_dict(model_instance, exclude_fields: Optional[List[str]] = None):
             # Convert None to None (keep as is for Optional fields)
             result[c.name] = value
     return result
+
+
+def _finite_or_none(value) -> Optional[float]:
+    """JSON-safe metric: None for NaN/inf/None."""
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if np.isfinite(value) else None
 
 
 @router.get("/account/summary", response_model=AccountSummaryResponse)
@@ -1269,65 +1279,31 @@ async def get_performance_analytics(
         df = df.drop(columns=["cal_date"])
         df = df.set_index("date")
 
-        # Cash-flow-adjusted daily return:
-        # Flex records (total_cash IS NULL): total_pnl is the day's investment
-        # P&L (realized + unrealized + dividends), excludes cash deposits.
-        # Live-API records (total_cash set): total_pnl is cumulative all-time,
-        # so fall back to NAV pct_change.
-        prev_nav = df["net_liquidation"].shift(1)
-        is_flex = df["total_cash"].isna()
-        pnl_return = df["total_pnl"] / prev_nav
-        nav_return = df["net_liquidation"].pct_change()
-
-        df["daily_return"] = nav_return
-        df.loc[is_flex, "daily_return"] = pnl_return[is_flex]
-        logger.info(
-            "Calculated cash-flow-adjusted daily returns (PnL-based for Flex, NAV-based for live)"
-        )
-
-        df = df.dropna(subset=["daily_return"])
-
-        if len(df) < 2:
+        # Time-weighted daily returns net of deposits/withdrawals, and the metric
+        # suite shared with the research backtests (core.returns / core.performance)
+        nav, flows = load_nav_and_flows(db, account_id, start_date, end_date)
+        returns = daily_twr(nav, flows)
+        if len(returns) < 2:
             return PerformanceAnalyticsResponse(
                 account_id=account_id,
-                data_points=len(df),
+                data_points=len(returns),
             )
+        metrics = portfolio_metrics(nav, flows)
+        twr, risk, ra = metrics["twr"], metrics["risk"], metrics["risk_adjusted"]
 
-        returns = df["daily_return"]
+        df = df.loc[df.index.isin(returns.index)].copy()
+        df["daily_return"] = returns.reindex(df.index)
+        cumulative = twr_index(returns)
 
-        # Always compute cumulative return fresh from daily returns
-        cumulative = (1 + returns).cumprod()
-        total_return = float(cumulative.iloc[-1] - 1) if len(cumulative) > 0 else 0.0
-
-        days = (df.index[-1] - df.index[0]).days
-        annualized_return = (
-            float((1 + total_return) ** (365 / max(days, 1)) - 1) if days > 0 else 0
-        )
-        volatility = float(returns.std() * np.sqrt(252))
-        sharpe = (
-            float(np.sqrt(252) * returns.mean() / returns.std())
-            if returns.std() > 0
-            else 0
-        )
-
-        # Sortino ratio
-        downside_returns = returns[returns < 0]
-        downside_std = downside_returns.std() if len(downside_returns) > 0 else 0
-        sortino = (
-            float(np.sqrt(252) * returns.mean() / downside_std)
-            if downside_std > 0
-            else 0
-        )
-
-        # Max drawdown
-        running_max = cumulative.cummax()
-        drawdown = (cumulative - running_max) / running_max
-        max_drawdown = float(drawdown.min())
-
-        # Calmar ratio
-        calmar = (
-            float(annualized_return / abs(max_drawdown)) if max_drawdown != 0 else 0
-        )
+        total_return = twr["total_return"]
+        annualized_return = twr["annualized_return"]  # elapsed calendar time
+        volatility = risk["annual_volatility"]
+        sharpe = ra["sharpe"]
+        sortino = ra["sortino"]
+        max_drawdown = risk["max_drawdown"]
+        calmar = annualized_return / abs(max_drawdown) if max_drawdown < 0 else 0.0
+        money_weighted = metrics["money_weighted"]
+        net_flows = metrics["flows"]["net"]
 
         # Build returns series for frontend
         cum_returns = cumulative - 1  # convert growth factor to return
@@ -1414,13 +1390,17 @@ async def get_performance_analytics(
             period_start=df.index[0].strftime("%Y-%m-%d"),
             period_end=df.index[-1].strftime("%Y-%m-%d"),
             data_points=len(df),
-            total_return=total_return,
-            annualized_return=annualized_return,
-            volatility=volatility,
-            sharpe_ratio=sharpe,
-            sortino_ratio=sortino,
-            max_drawdown=max_drawdown,
-            calmar_ratio=calmar,
+            # NaN (e.g. Sortino with no losing day) is not valid JSON -> null
+            total_return=_finite_or_none(total_return),
+            annualized_return=_finite_or_none(annualized_return),
+            volatility=_finite_or_none(volatility),
+            sharpe_ratio=_finite_or_none(sharpe),
+            money_weighted_return=_finite_or_none(money_weighted["annualized"]),
+            money_weighted_return_period=_finite_or_none(money_weighted["period"]),
+            net_external_flows=_finite_or_none(net_flows),
+            sortino_ratio=_finite_or_none(sortino),
+            max_drawdown=_finite_or_none(max_drawdown),
+            calmar_ratio=_finite_or_none(calmar),
             returns_series=returns_series,
             equity_series=equity_series,
             distribution=distribution,
