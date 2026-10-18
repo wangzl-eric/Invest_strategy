@@ -94,10 +94,19 @@ def _portable_ref(ref: Any) -> str:
     ref = str(ref or "")
     if not ref or "://" in ref or not os.path.isabs(ref):
         return ref
-    try:
-        return Path(ref).resolve().relative_to(_REPO.resolve()).as_posix()
-    except ValueError:
-        return ref
+    roots = [_REPO]
+    try:  # a worktree writes the shared lake / runs in the main checkout
+        from core.paths import shared_root  # stdlib-only module
+
+        roots.append(shared_root())
+    except ImportError:  # pragma: no cover - hook run without the repo on the path
+        pass
+    for root in roots:
+        try:
+            return Path(ref).resolve().relative_to(root.resolve()).as_posix()
+        except ValueError:
+            continue
+    return ref
 
 
 def record_safely(*args: Any, **kwargs: Any) -> None:

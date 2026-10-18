@@ -123,7 +123,7 @@ Python packages (the settings package is `core.config`).
 
 ## Data Flow
 
-IBKR TWS/Gateway (real-time) + Flex Query (historical CSV) + External APIs (yfinance, FRED, Stooq, Binance)
+IBKR TWS/Gateway (real-time) + Flex Query (historical CSV) + External APIs (yfinance, FRED, Binance)
 → Data Fetcher/Processor → SQLite/PostgreSQL (account data) + Parquet data lake (market data via DuckDB)
 → Research/Backtesting → Portfolio Optimization → Execution → Dashboard
 

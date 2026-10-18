@@ -604,7 +604,6 @@ book/paper learning material lives under `knowledge/`.
 | `scripts/add_returns_columns_to_pnl_history.py` | Migration: add return columns to existing data |
 | `scripts/query_pnl_example.py` | Example PnL query script |
 | `scripts/ingest_binance_bars.py` | Ingest crypto bars from Binance into the data lake |
-| `scripts/ingest_stooq_bars.py` | Ingest equity bars from Stooq into the data lake |
 | `scripts/init_quant_data_meta_db.py` | Initialize the quant data metadata database |
 | `scripts/run_paper_trader.py` | Start the paper trading execution runner |
 | `bin/start_scheduler.py` | Start the PnL data fetch scheduler |

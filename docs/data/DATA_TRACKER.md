@@ -37,6 +37,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew3/1d` | success 2026-09-30 · 256 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `ibkr/account_data` | — | — | — | — |
+| `yfinance/bars/etf_us/1d` | success 2026-10-18 · rows 146,873, sessions 1993-01-29 → 2026-10-16 | — | — | — |
+| `yfinance/corporate_actions/etf_us/1d` | success 2026-10-18 · rows 2,443 (dividends, capital gains, splits; 28 symbols) | — | — | — |
 
 ## Open known issues (7)
 
@@ -59,6 +61,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: in ticket draft, user to submit
 
 ## Log
+
+### 2026-10-18
+
+- `ingest success` `yfinance/bars/etf_us/1d` — rows 146,873, sessions 1993-01-29 → 2026-10-16 ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 2,443 (dividends, capital gains, splits; 28 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 
 ### 2026-10-17
 
