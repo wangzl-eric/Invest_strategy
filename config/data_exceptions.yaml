@@ -38,6 +38,9 @@
     - id: FUT-KI-1
       what: phantom Sunday sessions GC 2011-08-07 and CL 2014-02-23 (VA-006)
       resolved: 2026-10-02 — pipeline drops weekend trade dates (`weekend_session`); verifier fails on weekend sessions
+    - id: FUT-KI-4
+      what: expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months, SR3 serials from 2022-07-22)
+      resolved: 2026-10-18 — research series come from `quant_data/futures/continuous.py` (active months only, OI-crossover rolls; WP-1.3a) and `curve_features.py` (WP-1.3b); raw `rank` in `lake.get_futures_chain` still orders by expiry
   known_issues:
     - id: FUT-KI-2
       what: RTY sessions 2017-07-06 and 2017-07-07 precede the CME launch (2017-07-10); no OI; causes the RTY "early roll" flag
@@ -48,10 +51,6 @@
       cause: unknown — final settlement (SOQ) record missing; raw not yet checked (vendor gap vs our filter)
       workaround: roll before expiry (rank 1 on expiry day)
       fix: inspect raw statistics for those dates
-    - id: FUT-KI-4
-      what: expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months, SR3 serials from 2022-07-22)
-      workaround: filter to active months or pick by OI when building continuous research series
-      fix: add an active-month / OI-based continuous series to the research API
 
 - dataset: databento/options_chain/cme_*/1d   # 26 E-mini S&P option parents: ES, EW, EW1-4, E1A-E5D
   version: rebuild 2026-09-30 → 2026-10-01 (point-in-time identities, SOP E20), 48,950,698 rows

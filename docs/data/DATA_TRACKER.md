@@ -9,7 +9,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | Dataset | Last ingest | Last verification | Sign-off | Open issues |
 |---|---|---|---|---|
 | `databento/bars/cme_futures/1m` | success 2026-10-12 · rows 88,143,269, sessions 2010-06-06 → 2026-09-27 | WARN 2026-10-12 | WARN 2026-10-13 | — |
-| `databento/futures_chain/cme/1d` | success 2026-09-30 · rows 260,259, sessions 2010-06-07 → 2026-09-25 | WARN 2026-09-30 | WARN 2026-10-02 | FUT-KI-2, FUT-KI-3, FUT-KI-4, VA-001, VA-003 |
+| `databento/futures_chain/cme/1d` | success 2026-09-30 · rows 260,259, sessions 2010-06-07 → 2026-09-25 | WARN 2026-09-30 | WARN 2026-10-02 | FUT-KI-2, FUT-KI-3, VA-001, VA-003 |
 | `databento/options_chain/cme_e1a/1d` | success 2026-10-01 · 230 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_e1b/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_e1c/1d` | success 2026-10-01 · 242 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
@@ -38,7 +38,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `ibkr/account_data` | — | — | — | — |
 
-## Open known issues (7)
+## Open known issues (6)
 
 - **FUT-KI-2** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag.
   - workaround: start RTY at 2017-07-10
@@ -46,9 +46,6 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FUT-KI-3** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — 25 NaN settles on the expiring equity-index contract's expiry day (ES/NQ/RTY/SDA 2015-09 → 2019-03, NG 2010-11-24); cause unknown.
   - workaround: roll before expiry (rank 1 on expiry day)
   - fix: inspect raw statistics for those dates
-- **FUT-KI-4** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — Expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months; SR3 serials from 2022-07-22, OI 15).
-  - workaround: use active months or pick by OI for continuous research series
-  - fix: active-month / OI-based continuous series in the research API
 - **VA-001** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — Settle record with the wrong trading reference date: CLK0 −37.63 received 2020-04-20 carries ts_ref 2020-04-17.
   - status note: in ticket draft, user to submit
 - **VA-003** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — No settlement statistics on 6 vendor-degraded dates (2014-06-12, 2014-09-23..25, 2020-02-27, 2020-06-30).
@@ -59,6 +56,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: in ticket draft, user to submit
 
 ## Log
+
+### 2026-10-18
+
+- `resolve` `databento/futures_chain/cme/1d` **FUT-KI-4** — Resolved by the research API: quant_data/futures/continuous.py (WP-1.3a, PR #25) holds active months only with OI-crossover rolls, and curve_features.py (WP-1.3b, PR #26) builds legs from active months. Raw rank in lake.get_futures_chain still orders by expiry (documented in its docstring); use continuous()/futures_curve() for research series.
 
 ### 2026-10-17
 
