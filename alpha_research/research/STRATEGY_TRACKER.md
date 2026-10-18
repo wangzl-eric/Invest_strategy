@@ -1,6 +1,7 @@
 # Strategy Tracker
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
 # 2026-09-30: data-layer history moved to docs/data/DATA_TRACKER.md
+# 2026-10-16: curve-carry → commodity ETF exploratory study logged (no Track B card)
 # 2026-10-01: EXECUTION_PLAN v2 — next-gen research factory plan + factory_config v2
 # 2026-10-02: Phase 0 progress (WP-0.0–0.5), sector_rotation_v1 retired, two folders marked _blocked
 # 2026-10-17: WP-1.3 futures rails — contract specs, continuous series + roll table, curve features
@@ -746,6 +747,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files (this PR): `alpha_research/research/strategies/*_blocked/`, `factory/hypothesis_queue.yaml`,
   link updates in `knowledge/brain/VERDICTS.md`, `knowledge/reports/IDEAS.md` and three report digests.
 - Status: IN PROGRESS (Phase 0; WP-0.6 next)
+
+### 2026-10-16 — Exploratory study: CME curve carry vs commodity ETF returns (Track B pre-test)
+- Question: does CME curve carry / roll yield predict next-month returns, or roll drag, of the
+  matching commodity ETF? Pairs CL→USO/USL, NG→UNG, HG→CPER, ZC→CORN, ZS→SOYB, ZW→WEAT, with
+  GC→GLD as the control. Informal `knowledge/` study (no gates), run beside the main line.
+  No data after 2025-03-25, to keep the 18-month embargo window untouched (owner decision).
+- Result: carry predicts roll drag (pass-through 0.8–1.6 by ETF, R² 0.04–0.83) but not
+  next-month ETF returns, on any pair, in the pooled panel or in sub-periods. The pooled
+  pass-through 95% CI (−0.73…0.38) rules out the β ≈ 0.5–1 a tradable carry premium needs;
+  the spot path offsets the roll.
+- Verdict: no Track B idea card as posed. Carried forward: the roll-drag forecast as a cost
+  input / vehicle choice (USO vs USL in steep contango; haircut on UNG / WEAT). A revived carry
+  hypothesis needs a cross-sectional design on a broader futures universe, with the ETF only as
+  the execution leg.
+- Trials: ≈ 84 return-target evaluations listed in the study's `trials_log.md` (they count
+  toward `n_trials` if this family is reopened).
+- Files: `knowledge/studies/2026-10-16_curve_carry_commodity_etf/` (study only; no
+  `alpha_research/` code changed).
+- Status: COMPLETE
 
 ### 2026-10-17 — EXECUTION_PLAN v2 Phase 1: WP-1.3 futures specs, continuous series, curve features
 - Why: turns the signed-off Databento CME chain (15 roots, 2010-06 → 2026-09) into research-ready
