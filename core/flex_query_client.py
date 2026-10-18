@@ -283,6 +283,9 @@ class FlexQueryResult:
     base_currency: Optional[str] = None
     # Latest <ConversionRate> per currency into base_currency
     fx_rates: Dict[str, float] = field(default_factory=dict)
+    # True when the statement has an <OpenPositions> section (even an empty one):
+    # only then does "no positions" mean the account held nothing
+    has_positions_section: bool = False
     # Contract details per conid (SecurityInfo first, then positions / trades)
     instruments: List["FlexInstrument"] = field(default_factory=list)
     # Every <ConversionRate>: (report date, from_currency, to_currency, rate)
@@ -1226,6 +1229,7 @@ class FlexQueryClient:
             fx_rates=self._parse_fx_rates(root, base_currency),
             conversion_rates=self._parse_conversion_rates(root),
             instruments=self._parse_instruments(root),
+            has_positions_section=root.find(".//OpenPositions") is not None,
             raw_xml=response_text,
         )
 

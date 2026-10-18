@@ -60,6 +60,8 @@ class Position(Base):
     exchange = Column(String)
     conid = Column(String, index=True)  # IBKR contract id -> instruments.conid
     multiplier = Column(Float)  # contract multiplier (1 for stocks)
+    # Batch this row belongs to (position_snapshots.snapshot_id); see core.positions
+    snapshot_id = Column(String, index=True)
 
     # Position details
     quantity = Column(Float, nullable=False)
@@ -68,6 +70,25 @@ class Position(Base):
     market_value = Column(Float)
     unrealized_pnl = Column(Float)
 
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class PositionSnapshot(Base):
+    """One complete set of holdings: a TWS fetch or a Flex statement's as-of date.
+
+    Holdings are read per batch, never "latest row per symbol", so a position that
+    is closed simply is not in the next batch. A batch with no position rows means
+    the account held nothing (recorded for Flex only; see core.positions).
+    """
+
+    __tablename__ = "position_snapshots"
+
+    id = Column(Integer, primary_key=True, index=True)
+    snapshot_id = Column(String, unique=True, nullable=False, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    # Flex: report date at midnight; TWS: fetch time (UTC)
+    taken_at = Column(DateTime, nullable=False, index=True)
+    source = Column(String, nullable=False)  # "flex" | "tws" | "tws_legacy"
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

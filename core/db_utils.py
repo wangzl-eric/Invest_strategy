@@ -37,6 +37,7 @@ from sqlalchemy import desc, func
 from core.database import engine, get_db_context, init_db
 from core.flex_parser import load_all_flex_reports
 from core.models import AccountSnapshot, PnLHistory, Position, Trade
+from core.positions import flex_snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -225,12 +226,18 @@ def import_all_flex_data(
                         .first()
                     )
 
+                    snapshot_id = flex_snapshot(
+                        db, pos.account_id or account_id, pos_time
+                    ).snapshot_id
                     if existing:
+                        if existing.snapshot_id is None:
+                            existing.snapshot_id = snapshot_id
                         stats["positions"]["skipped"] += 1
                         continue
 
                     # Create position record
                     db_position = Position(
+                        snapshot_id=snapshot_id,
                         account_id=pos.account_id or account_id,
                         symbol=pos.symbol or "",
                         sec_type=pos.sec_type or "STK",

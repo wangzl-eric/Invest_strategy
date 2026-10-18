@@ -9,6 +9,7 @@ from core.ibkr_client import IBKRClient
 from core.instruments import upsert_instruments
 from core.live_snapshots import record_live_snapshot
 from core.models import LiveSnapshot, Position, Trade
+from core.positions import new_tws_snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,8 @@ class DataFetcher:
 
             stored_positions = []
             with get_db_context() as db:
+                # One batch per fetch (core.positions); an empty fetch records none
+                snapshot = new_tws_snapshot(db, account_id)
                 # Contract details for instruments Flex has not reported yet
                 upsert_instruments(
                     db,
@@ -123,7 +126,8 @@ class DataFetcher:
                     conid = contract.get("conId")
                     position = Position(
                         account_id=pos_data.get("account", account_id),
-                        timestamp=datetime.utcnow(),
+                        timestamp=snapshot.taken_at,
+                        snapshot_id=snapshot.snapshot_id,
                         symbol=contract["symbol"],
                         sec_type=contract.get("secType"),
                         currency=contract.get("currency"),

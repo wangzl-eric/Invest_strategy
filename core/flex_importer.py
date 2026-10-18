@@ -35,6 +35,7 @@ from core.models import (
     Position,
     Trade,
 )
+from core.positions import flex_snapshot
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -635,22 +636,35 @@ def import_trades_from_flex(
     return count
 
 
-def import_positions_from_flex(positions: List["FlexPosition"]) -> int:
+def import_positions_from_flex(
+    positions: List["FlexPosition"],
+    account_id: Optional[str] = None,
+    as_of: Optional[datetime] = None,
+    section_present: bool = False,
+) -> int:
     """Import positions from Flex Query response into database.
+
+    Each statement as-of date is one position batch (core.positions). When the
+    statement has an <OpenPositions> section but no rows, an empty batch is
+    recorded for ``as_of``: the account held nothing that day.
 
     Args:
         positions: List of FlexPosition objects from FlexQueryClient
+        account_id, as_of, section_present: statement account, as-of date, and
+            whether it carried an <OpenPositions> section
 
     Returns:
         Number of positions imported/updated
     """
-    if not positions:
+    if not positions and not (section_present and account_id and as_of):
         logger.info("No positions to import")
         return 0
 
     count = 0
     seen = set()
     with get_db_context() as db:
+        if section_present and account_id and as_of:
+            flex_snapshot(db, account_id, as_of)
         for flex_pos in positions:
             # Positions are point-in-time snapshots: one per (account, symbol,
             # report date), so re-importing the same statement adds nothing.
@@ -667,8 +681,13 @@ def import_positions_from_flex(positions: List["FlexPosition"]) -> int:
                 )
                 .first()
             )
+            snapshot_id = flex_snapshot(
+                db, flex_pos.account_id, flex_pos.report_date
+            ).snapshot_id
             if existing:
                 # Older imports did not store contract details: fill the links only
+                if existing.snapshot_id is None:
+                    existing.snapshot_id = snapshot_id
                 if existing.conid is None and flex_pos.conid:
                     existing.conid = flex_pos.conid
                 if existing.multiplier is None and flex_pos.multiplier:
@@ -684,6 +703,7 @@ def import_positions_from_flex(positions: List["FlexPosition"]) -> int:
                 exchange="",  # Not provided in Flex Query
                 conid=flex_pos.conid,
                 multiplier=flex_pos.multiplier,
+                snapshot_id=snapshot_id,
                 quantity=flex_pos.quantity,
                 avg_cost=flex_pos.cost_basis_price,
                 market_price=flex_pos.market_price,
@@ -1043,7 +1063,12 @@ def import_flex_query_result(result: "FlexQueryResult") -> dict:
     trades_count = import_trades_from_flex(
         result.trades, base_currency=result.base_currency
     )
-    positions_count = import_positions_from_flex(result.positions)
+    positions_count = import_positions_from_flex(
+        result.positions,
+        account_id=result.account_id,
+        as_of=result.to_date,
+        section_present=result.has_positions_section,
+    )
     sections = import_activity_sections(result)
     with get_db_context() as db:
         fx_count = upsert_fx_rates(db, result.conversion_rates)
