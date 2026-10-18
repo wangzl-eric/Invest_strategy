@@ -5,8 +5,8 @@ data_processor) and the live `ibkr_analytics.db`. Decisions below were made by t
 same session.*
 
 **Status: APPROVED by the owner on 2026-10-17.** Phase 0 is in progress: P0.3 done in Client
-Portal; P0.2 script ready — the most recent 365-day window is imported from a saved statement;
-the earlier window is pending because IBKR returned 1001 then the 1025 lockout on 2026-10-17.
+Portal (both sections verified in a 365-day API statement on 2026-10-18); P0.2 — the most recent
+365-day window is imported; the older window awaits a one-off Client Portal download.
 
 ## 1. Goals
 
@@ -79,8 +79,8 @@ Sizes: S ≤ ½ day, M 1–2 days, L 3–5 days. Each WP is one PR with tests.
 | WP | Work | Size | Done when |
 |---|---|---|---|
 | P0.1 | Merge PR #23 (config → query 1674871) and PR #24 (NAV / cash / MTM import) | S | Both on `main` |
-| P0.2 | **Full-history backfill**: `scripts/backfill_flex_history.py` reuses query 1674871 with the API's `fd`/`td` override in ≤ 365-day windows from account opening; one request per window, stops on any error, resumes from saved windows; imports idempotently | M | Trades, cash transactions and daily NAV cover full account life; counts reconcile to Client Portal |
-| P0.3 | Add **Prior Period Positions** (daily price + prior-day MTM P&L per instrument — no quantity field; quantities come from replaying trades) and **Change in NAV** (period roll-forward for reconciliation) to query 1674871, *before* running P0.2 | S | Statement carries both sections; daily per-instrument MTM sums to the NAV change |
+| P0.2 | **Full-history backfill**: the Flex API only serves the query's saved period (last 365 days); its `fd`/`td` date override returned 1001 on every request for this account (2026-10-17/18), so older history is downloaded once from Client Portal (custom date range, XML) and imported with `scripts/import_flex_statements.py` (validates, imports oldest first, idempotent). Daily API fetches keep it current | M | Trades, cash transactions and daily NAV cover full account life; counts reconcile to Client Portal |
+| P0.3 | Add **Prior Period Positions** (daily price + prior-day MTM P&L per instrument — no quantity field; quantities come from replaying trades) and **Change in NAV** (period roll-forward for reconciliation) to query 1674871 | S | Statement carries both sections; daily per-instrument MTM sums to the NAV change |
 
 ### Phase A — accuracy foundation
 
