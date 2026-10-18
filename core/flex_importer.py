@@ -25,6 +25,7 @@ import pandas as pd
 from sqlalchemy import func
 
 from core.database import get_db_context
+from core.fx import upsert_fx_rates
 from core.models import (
     AccountSnapshot,
     CashTransaction,
@@ -1033,6 +1034,8 @@ def import_flex_query_result(result: "FlexQueryResult") -> dict:
     )
     positions_count = import_positions_from_flex(result.positions)
     sections = import_activity_sections(result)
+    with get_db_context() as db:
+        fx_count = upsert_fx_rates(db, result.conversion_rates)
 
     # Statements without daily NAV rows: fall back to one closing-NAV row
     pnl_count = sections["pnl"]["imported"]
@@ -1070,6 +1073,7 @@ def import_flex_query_result(result: "FlexQueryResult") -> dict:
         "pnl_records_imported": pnl_count,
         "cash_transactions_imported": sections["cash_transactions"]["imported"],
         "mtm_performance_rows": sections["mtm_performance"]["imported"],
+        "fx_rates_imported": fx_count,
         "sections": sections,
         "account_id": result.account_id,
         "base_currency": result.base_currency,

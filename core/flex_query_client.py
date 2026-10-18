@@ -19,7 +19,7 @@ from datetime import datetime
 from enum import Enum
 from io import StringIO
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import aiohttp
 import pandas as pd
@@ -261,6 +261,10 @@ class FlexQueryResult:
     base_currency: Optional[str] = None
     # Latest <ConversionRate> per currency into base_currency
     fx_rates: Dict[str, float] = field(default_factory=dict)
+    # Every <ConversionRate>: (report date, from_currency, to_currency, rate)
+    conversion_rates: List[Tuple[datetime, str, str, float]] = field(
+        default_factory=list
+    )
 
     # Raw response storage
     raw_xml: Optional[str] = None
@@ -760,6 +764,21 @@ class FlexQueryClient:
             rates[base_currency] = 1.0
         return rates
 
+    def _parse_conversion_rates(
+        self, root: ET.Element
+    ) -> List[Tuple[datetime, str, str, float]]:
+        """Every daily <ConversionRate> row (rate > 0; IBKR uses -1 for "no rate")."""
+        rows = []
+        for elem in root.findall(".//ConversionRate"):
+            attrs = elem.attrib
+            day = self._parse_date(attrs.get("reportDate"))
+            src, dst = attrs.get("fromCurrency", ""), attrs.get("toCurrency", "")
+            rate = self._parse_float(attrs.get("rate"))
+            if day is None or not src or not dst or rate <= 0:
+                continue
+            rows.append((day, src, dst, rate))
+        return rows
+
     def _parse_account_info(self, root: ET.Element) -> Dict[str, Any]:
         """Parse account information from Flex Query XML."""
         info = {}
@@ -1141,6 +1160,7 @@ class FlexQueryClient:
             total_cash=total_cash,
             base_currency=base_currency or None,
             fx_rates=self._parse_fx_rates(root, base_currency),
+            conversion_rates=self._parse_conversion_rates(root),
             raw_xml=response_text,
         )
 

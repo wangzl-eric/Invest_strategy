@@ -183,8 +183,14 @@ def load_nav_and_flows(
     account_id: str,
     start: Optional[datetime] = None,
     end: Optional[datetime] = None,
+    currency: Optional[str] = None,
 ) -> Tuple[pd.Series, pd.Series]:
-    """End-of-day NAV (pnl_history) and external flows (cash_transactions), base ccy."""
+    """End-of-day NAV (pnl_history) and external flows (cash_transactions).
+
+    In the account's base currency, or in ``currency`` if given: each NAV and each
+    flow converted at its own date's Flex rate (core.fx), so returns in that
+    currency include the FX move — the investor-in-that-currency view.
+    """
     from core.models import CashTransaction, PnLHistory
 
     q = db.query(PnLHistory.date, PnLHistory.net_liquidation).filter(
@@ -216,4 +222,12 @@ def load_nav_and_flows(
         dtype=float,
         name="flows",
     )
+    if currency:
+        from core.fx import FxTable, account_base_currency
+
+        base = account_base_currency(db, account_id)
+        if currency != base:
+            fx = FxTable.from_db(db)
+            nav = fx.convert_series(nav, base, currency).rename("nav")
+            flows = fx.convert_series(flows, base, currency).rename("flows")
     return nav, flows
