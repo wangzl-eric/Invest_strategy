@@ -99,7 +99,7 @@ knowledge/           Component 3 — learning & study material
   tutorials/         Numbered platform tutorials (00-08)
   fields/            Field primers only — taxonomy RETIRED (see knowledge/FIELDS.md)
   sources/           Source PDFs of books and papers
-  shared/            viz_helpers + notebook templates (importable: knowledge.shared.*)
+  shared/            viz_helpers + notebook templates + study_dashboard/ report template (importable: knowledge.shared.*)
 bin/                 Entry scripts & launchers (start.sh/.bat, stop.sh, start_scheduler.py, .app/.command)
 scripts/             Automation (PA downloads, data ingestion, backfill, scheduling, agent-deck teams)
 config/              App config YAML, ticker universe
@@ -284,8 +284,8 @@ knowledge/
 ├── fields/                     # Field primers only — taxonomy RETIRED
 │   └── {field}/{README.md,studies/,notebooks/,data/,agents/}
 ├── sources/                    # Source PDFs of books and papers
-├── shared/                     # viz_helpers.py + notebook templates
-│                               #   (importable as knowledge.shared.*)
+├── shared/                     # viz_helpers.py + notebook templates + study_dashboard/
+│                               #   (importable as knowledge.shared.*; study report template)
 ├── tutorials/                  # Numbered platform tutorials (00_getting_started … 08)
 ├── agents/                     # Study-team agent definitions
 └── skills/                     # market-study (not harness-loaded — see .claude/skills/)

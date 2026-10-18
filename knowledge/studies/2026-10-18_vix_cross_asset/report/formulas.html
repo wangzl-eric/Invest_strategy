@@ -1,0 +1,146 @@
+<details class="how" id="how-conventions"><summary>Conventions used throughout<span class="muted">notation, timing, units</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Daily total return (adjusted close, dividends reinvested)</div><div class="fx-m">$$r_t = \frac{P^{\text{adj}}_t}{P^{\text{adj}}_{t-1}} - 1$$</div></div>
+      <div class="fx"><div class="fx-l">Annualised volatility, in % points (the unit VIX is quoted in)</div><div class="fx-m">$$\sigma^{\text{ann}} = 100\,\sqrt{252}\;\operatorname{sd}(r_t)$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>\(t\) counts NYSE trading sessions. 21 sessions stand in for VIX's 30 calendar days.</li>
+      <li>VIX and VIX3M close at 4:15 pm ET, the ETFs at 4:00 pm. Same-day comparisons ignore that 15-minute gap.</li>
+      <li>FRED series are used on their reference date, not shifted to publication. That is fine for describing same-day moves, but not for a backtest.</li>
+      <li>Everything here is descriptive: no significance tests, no transaction costs, nothing tuned.</li>
+    </ul>
+  </div>
+</details>
+<details class="how" id="how-vix"><summary>Formulas and assumptions<span class="muted">half-life, spike table</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">AR(1) on log VIX, fitted by OLS on daily closes</div><div class="fx-m">$$\ln \mathrm{VIX}_t = a + b\,\ln \mathrm{VIX}_{t-1} + \varepsilon_t$$</div></div>
+      <div class="fx"><div class="fx-l">Half-life of a shock, in sessions (tile above)</div><div class="fx-m">$$h = \frac{\ln 0.5}{\ln b} = \frac{\ln 2}{\kappa}$$</div></div>
+      <div class="fx"><div class="fx-l">The same fit read as a continuous-time OU process (FIRV ch.2), with \(x_t = \ln \mathrm{VIX}_t\)</div><div class="fx-m">$$dx_t = \kappa\,(\mu - x_t)\,dt + \sigma\,dW_t$$</div></div>
+      <div class="fx"><div class="fx-l">Mapping from the AR(1) coefficients, with \(\Delta = 1\) session</div><div class="fx-m">$$\kappa = -\frac{\ln b}{\Delta}, \qquad \mu = \frac{a}{1-b}$$</div></div>
+      <div class="fx"><div class="fx-l">Diffusion and half-life, with \(\sigma_\varepsilon\) the residual standard deviation</div><div class="fx-m">$$\sigma = \sigma_\varepsilon\sqrt{\frac{2\kappa}{1-b^{2}}}, \qquad t_{1/2} = \frac{\ln 2}{\kappa}$$</div></div>
+      <div class="fx"><div class="fx-l">Pre-spike level for a peak \(P\) on day \(t\)</div><div class="fx-m">$$B = \operatorname{median}\left(\mathrm{VIX}_{t-60},\,\dots,\,\mathrm{VIX}_{t-1}\right)$$</div></div>
+      <div class="fx"><div class="fx-l">Sessions to half (spike table)</div><div class="fx-m">$$k^{*} = \min\left\{\,k \ge 0 \;:\; \mathrm{VIX}_{t+k} \le B + \tfrac{1}{2}\,(P - B)\,\right\}$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>Reference: FIRV ch.2 (Huggins &amp; Schaller, <i>Fixed Income Relative Value Analysis</i>, 2nd ed.), your notes in <code>knowledge/books/2026-03-26_fixed_income_relative_value_analysis_2e/notes/ch02_notes.md</code>. The mapping is the same as <code>fit_ou</code> in that book's <code>01_mean_reversion</code> notebook.</li>
+      <li>One fit over every close since 1990, which assumes a single, constant speed of mean reversion. The next section tests that assumption, and it fails.</li>
+      <li>Big spikes revert much faster than that average (see the table), so \(h\) describes the typical drift in calm periods, not the retracement after a spike.</li>
+      <li>Peaks are picked greedily: take the highest close, skip every day within 120 sessions of a peak already chosen, and repeat until there are eight.</li>
+      <li>Closes only. Intraday highs were higher than the peaks shown.</li>
+    </ul>
+  </div>
+</details>
+<details class="how" id="how-ts"><summary>Formulas and assumptions<span class="muted">term-structure ratio, forward return</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Term-structure ratio, from same-day closes (above 1 = backwardation)</div><div class="fx-m">$$R_t = \frac{\mathrm{VIX}_t}{\mathrm{VIX3M}_t}$$</div></div>
+      <div class="fx"><div class="fx-l">SPY total return over the next 21 sessions</div><div class="fx-m">$$F_t = \prod_{i=1}^{21}\left(1 + r^{\text{SPY}}_{t+i}\right) - 1$$</div></div>
+      <div class="fx"><div class="fx-l">Buckets of the ratio (right-closed)</div><div class="fx-m">$$b \in \bigl\{(0,\,0.85],\ (0.85,\,0.95],\ (0.95,\,1],\ (1,\,1.10],\ (1.10,\,\infty)\bigr\}$$</div></div>
+      <div class="fx"><div class="fx-l">Bar height: mean forward return over the \(N_b\) days in bucket \(b\)</div><div class="fx-m">$$\bar F_b = \frac{1}{N_b}\sum_{t\,:\,R_t \in b} F_t$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>No look-ahead: \(R_t\) is known at day \(t\)'s close, and \(F_t\) starts with the next session.</li>
+      <li>Every day is a sample, so consecutive windows share 20 of their 21 returns. The effective sample is roughly \(N_b / 21\), and the extreme bucket covers only a handful of independent episodes.</li>
+      <li>No standard errors yet. This is a description, not a tested signal.</li>
+    </ul>
+  </div>
+</details>
+<details class="how" id="how-vrp"><summary>Formulas and assumptions<span class="muted">volatility risk premium</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">What VIX measures (approximately): 30-day risk-neutral expected variance, as a vol</div><div class="fx-m">$$\mathrm{VIX}_t \approx 100\,\sqrt{\mathbb{E}^{\mathbb{Q}}_t\!\left[\frac{1}{\tau}\int_t^{t+\tau}\sigma_s^2\,ds\right]}, \qquad \tau = 30 \text{ calendar days}$$</div></div>
+      <div class="fx"><div class="fx-l">SPY realised volatility over the next 21 sessions, close to close</div><div class="fx-m">$$\mathrm{RV}^{\text{fwd}}_t = 100\,\sqrt{252}\;\operatorname{sd}\!\left(r^{\text{SPY}}_{t+1},\,\dots,\,r^{\text{SPY}}_{t+21}\right)$$</div></div>
+      <div class="fx"><div class="fx-l">Volatility risk premium, in vol points</div><div class="fx-m">$$\mathrm{VRP}_t = \mathrm{VIX}_t - \mathrm{RV}^{\text{fwd}}_t$$</div></div>
+      <div class="fx"><div class="fx-l">Chart: calendar-month mean. Tile: share of days with a positive premium</div><div class="fx-m">$$\overline{\mathrm{VRP}}_m = \frac{1}{|m|}\sum_{t \in m}\mathrm{VRP}_t, \qquad \text{share} = \frac{1}{N}\sum_{t}\mathbf{1}\{\mathrm{VRP}_t > 0\}$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>This is measured after the fact: \(\mathrm{RV}^{\text{fwd}}_t\) uses volatility that came after \(t\), so it says how well VIX priced what followed. It is not a signal you could trade on day \(t\).</li>
+      <li>The premium compares a vol with a vol, not a variance with a variance. Jensen's gap \(\sqrt{\mathbb{E}[\sigma^2]} \ge \mathbb{E}[\sigma]\), sample error over 21 days, and SPY's small differences from the index are ignored.</li>
+      <li>The sample starts with SPY (February 1993).</li>
+    </ul>
+  </div>
+</details>
+<details class="how" id="how-hedges"><summary>Formulas and assumptions<span class="muted">shock days, worst months, correlation</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">VIX shock day: the top 5% of daily VIX rises</div><div class="fx-m">$$\Delta\mathrm{VIX}_t = \mathrm{VIX}_t - \mathrm{VIX}_{t-1}, \qquad t \in S \iff \Delta\mathrm{VIX}_t \ge q_{0.95}(\Delta\mathrm{VIX})$$</div></div>
+      <div class="fx"><div class="fx-l">Same-day 10-year yield change, in basis points</div><div class="fx-m">$$\Delta y_t = 100\,\bigl(\mathrm{DGS10}_t - \mathrm{DGS10}_{t-1}\bigr)$$</div></div>
+      <div class="fx"><div class="fx-l">Shock-day bar for ETF \(X\) in era \(e\)</div><div class="fx-m">$$\bar r^{X}_{e} = \frac{1}{|S_e|}\sum_{t \in S_e} r^{X}_t, \qquad X \in \{\text{SPY},\,\text{TLT},\,\text{GLD}\}$$</div></div>
+      <div class="fx"><div class="fx-l">Monthly return, and SPY's worst 10% of months</div><div class="fx-m">$$R^{X}_m = \prod_{t \in m}\left(1 + r^{X}_t\right) - 1, \qquad W = \bigl\{\, m : R^{\text{SPY}}_m \le q_{0.10}\bigl(R^{\text{SPY}}\bigr) \bigr\}$$</div></div>
+      <div class="fx"><div class="fx-l">Worst-month bar for ETF \(X\) in era \(e\)</div><div class="fx-m">$$\bar R^{X}_{e} = \frac{1}{|W_e|}\sum_{m \in W_e} R^{X}_m$$</div></div>
+      <div class="fx"><div class="fx-l">Rolling 1-year correlation (chart, sampled each Friday)</div><div class="fx-m">$$\rho_t = \operatorname{corr}\bigl(r^{\text{SPY}}_s,\ r^{X}_s\bigr), \qquad s = t-251,\,\dots,\,t$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>The eras are 2003–2020 and 2021 to 25 Mar 2025. The 2021 split was chosen by eye from the rolling chart, not estimated, so it flatters the contrast.</li>
+      <li>\(q_{0.95}\) and \(q_{0.10}\) are each computed once over the pooled sample, then split by era. Most worst months and shock days fall in the long first era.</li>
+      <li>A day counts only when SPY, TLT and GLD all have a return, so the shock-day and correlation samples really start on 19 Nov 2004, GLD's first day.</li>
+      <li>Missing DGS10 days carry the previous yield forward. The era correlations in the headline are Pearson correlations over every day in the era.</li>
+    </ul>
+  </div>
+</details>
+<details class="how" id="how-othervol"><summary>Formulas and assumptions<span class="muted">vol-index correlation</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Correlation of daily % changes</div><div class="fx-m">$$\rho_Z = \operatorname{corr}\!\left(\frac{\mathrm{VIX}_t}{\mathrm{VIX}_{t-1}} - 1,\ \frac{Z_t}{Z_{t-1}} - 1\right), \qquad Z \in \{\mathrm{MOVE},\,\mathrm{GVZ}\}$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>Each pair uses the days both indices exist on Yahoo Finance: MOVE from November 2002, GVZ from June 2008.</li>
+      <li>A missing close carries the previous one forward, which counts as a zero change that day and pulls \(\rho_Z\) down slightly.</li>
+      <li>MOVE measures Treasury yield vol in basis points (normal vol of one-month Treasury options). VIX and GVZ are in % (lognormal) vol. Only percentage changes are compared, never levels.</li>
+    </ul>
+  </div>
+</details>
+<details class="how" id="how-regimes"><summary>Formulas and assumptions<span class="muted">quintiles, annualising</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Regime of day \(t\): the prior close's quintile, so it is known before day \(t\) trades</div><div class="fx-m">$$k_t = \text{quintile of } \mathrm{VIX}_{t-1}, \qquad k_t \in \{1,\dots,5\}$$</div></div>
+      <div class="fx"><div class="fx-l">Annualised return and volatility within quintile \(k\)</div><div class="fx-m">$$\mu_k = 252 \cdot \frac{1}{N_k}\sum_{t\,:\,k_t = k} r_t, \qquad \sigma_k = \sqrt{252}\;\operatorname{sd}\bigl(r_t : k_t = k\bigr)$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>The quintile edges come from the whole sample's VIX distribution, which nobody knew in real time. That is fine for description, but a trading rule would need expanding or rolling edges.</li>
+      <li>\(\mu_k\) is annualised arithmetically, not compounded, so the high-vol quintiles overstate what compounding would deliver (roughly \(\mu - \tfrac{1}{2}\sigma^2\)).</li>
+    </ul>
+  </div>
+</details>
+<details class="how" id="how-ou"><summary>Formulas and assumptions<span class="muted">OU test, kernel drift, two speeds</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">OU conditional mean over a horizon of \(h\) sessions (FIRV ch.2)</div><div class="fx-m">$$\mathbb{E}\left[x_{t+h} \mid x_t\right] = \mu + (x_t - \mu)\,e^{-\kappa h}$$</div></div>
+      <div class="fx"><div class="fx-l">Implied half-life at horizon \(h\), from the OLS fit \(x_{t+h} = a_h + b_h\,x_t + e_{t+h}\)</div><div class="fx-m">$$t_{1/2}(h) = \frac{h\,\ln 2}{-\ln b_h}$$</div></div>
+      <div class="fx"><div class="fx-l">Under OU, \(b_h = e^{-\kappa h}\), so the implied half-life is the same at every horizon</div><div class="fx-m">$$t_{1/2}(h) = \frac{\ln 2}{\kappa} \quad \text{for all } h$$</div></div>
+      <div class="fx"><div class="fx-l">State-dependent alternative: drift and diffusion are functions of the level</div><div class="fx-m">$$dx_t = m(x_t)\,dt + s(x_t)\,dW_t$$</div></div>
+      <div class="fx"><div class="fx-l">Local-linear kernel estimate of the drift at level \(x\) (Stanton 1997, first order)</div><div class="fx-m">$$\hat m(x) = \hat\alpha_0, \qquad (\hat\alpha_0, \hat\alpha_1) = \arg\min_{\alpha} \sum_t K_\eta(x_t - x)\,\bigl(\Delta x_{t+1} - \alpha_0 - \alpha_1 (x_t - x)\bigr)^2$$</div></div>
+      <div class="fx"><div class="fx-l">Gaussian kernel with Silverman's bandwidth</div><div class="fx-m">$$K_\eta(u) = \exp\!\left(-\frac{u^2}{2\eta^2}\right), \qquad \eta = 1.06\,\hat\sigma_x\,n^{-1/5}$$</div></div>
+      <div class="fx"><div class="fx-l">Kernel estimate of the diffusion (daily volatility of log VIX)</div><div class="fx-m">$$\hat s^{2}(x) = \frac{\sum_t K_\eta(x_t - x)\,\Delta x_{t+1}^{2}}{\sum_t K_\eta(x_t - x)} - \hat m(x)^{2}$$</div></div>
+      <div class="fx"><div class="fx-l">Two-speed fit to the autocorrelation of log VIX, lags 1 to 252</div><div class="fx-m">$$\rho(h) = w\,b_1^{\,h} + (1 - w)\,b_2^{\,h}, \qquad t_{1/2}^{\text{fast}} = \frac{\ln 2}{-\ln b_1}, \quad t_{1/2}^{\text{slow}} = \frac{\ln 2}{-\ln b_2}$$</div></div>
+      <div class="fx"><div class="fx-l">Empirical half-life for starts in level bucket \(B\), where \(m^{*}\) is the level at which \(\hat m = 0\)</div><div class="fx-m">$$k^{*}(B) = \min\Bigl\{\, k \;:\; \overline{x_{t+k} - m^{*}} \le \tfrac{1}{2}\,\overline{x_t - m^{*}} \Bigr\}, \qquad \text{averages over } t : \mathrm{VIX}_t \in B$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>Workflow from FIRV ch.2 (Huggins &amp; Schaller, 2nd ed.): fit a constant-parameter OU as the baseline, then test whether drift and diffusion vary with the state. The chapter's "nonparametric drift and diffusion" step is done here for log VIX, which is still a TODO in the book's own notebook.</li>
+      <li>Kernel drift estimates are known to show false nonlinearity in the tails even when the truth is linear (Chapman &amp; Pearson 2000; see also your Aït-Sahalia 1996 notes). So every estimator here is also run on 200 Gaussian OU paths simulated from the fitted baseline, with the same length and start. The shaded bands are the 5–95% range of those runs.</li>
+      <li>That null has no jumps and no volatility clustering, so it is narrower than a realistic one. The horizon result still clears it by a wide margin. The drift result does not, and is reported as "close to OU".</li>
+      <li>Long-horizon regressions overlap. About 35 years hold only a few dozen independent slow cycles, so the slow half-life is imprecise.</li>
+      <li>The two-speed fit misses the first few days: it implies about 53 sessions at \(h = 1\) against 36 measured. A third, faster part is likely, such as jumps that retrace within days, as in the spike table.</li>
+      <li>The kernel model's half-life by level comes from 4,000 Monte Carlo paths of \(\hat m, \hat s\). It depends only on today's level, so it cannot show memory, which is why it stays near the OU value while the empirical half-life does not.</li>
+      <li>The drift and volatility curves are drawn only where at least 50 effective days sit under the kernel.</li>
+    </ul>
+  </div>
+</details>

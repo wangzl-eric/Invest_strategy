@@ -100,3 +100,6 @@ knowledge/reports/**/*.pdf
 
 # Vendor SDK/doc clones (reference only; re-clone with git)
 external/
+
+# Node tooling (study-dashboard formula renderer)
+node_modules/

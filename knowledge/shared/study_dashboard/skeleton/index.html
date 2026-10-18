@@ -1,0 +1,297 @@
+<!-- Study-dashboard skeleton (knowledge/shared/study_dashboard/TEMPLATE.md).
+     Copy to <study>/report/index.html, then replace every REPLACE marker. Sections are examples:
+     keep the anatomy (claim heading, marked numbers, chart cards, formulas drop-down), not the content.
+     Datasets this example reads:  facts  -> study_facts.csv (table,key,field,value)
+                                   weekly -> weekly.csv (week, series_a, series_b)          -->
+<style>
+.sd { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); }
+.sd h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.sd h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.sd h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.sd p { margin: 0; max-width: 68ch; line-height: 1.5; }
+.sd .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sd .lede { color: var(--color-fg-muted); }
+.sd .head { display: grid; gap: var(--cds-gap-sm); }
+.sd .tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.sd .tile, .sd .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-xs); align-content: start; min-width: 0; }
+.sd .tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.sd .section { display: grid; gap: var(--cds-gap-md); }
+.sd .grid2 { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.sd .grid3 { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.sd .chart { position: relative; min-height: 240px; }
+.sd .chart.sm { min-height: 170px; }
+.sd svg text { fill: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sd .tip { position: absolute; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); pointer-events: none; white-space: nowrap; z-index: 2; }
+.sd .tip .d { color: var(--cds-text-secondary); }
+.sd .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.sd .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sd .tablewrap { overflow-x: auto; }
+.sd table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.sd th, .sd td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.sd th:first-child, .sd td:first-child { text-align: left; }
+.sd th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.sd .neg { color: var(--color-bad); }
+.sd .pos { color: var(--color-ok); }
+.sd .fail { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: inherit; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sd .fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+.sd [data-dash-source-state=empty] { color: transparent; }
+.sd [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+.sd ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--cds-gap-xs); max-width: 72ch; line-height: 1.5; }
+.sd table.src { font-size: var(--cds-font-size-caption); min-width: 40rem; }
+.sd table.src th, .sd table.src td { text-align: left; vertical-align: top; line-height: 1.45; }
+.sd table.src td:first-child { font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.sd .tag { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); white-space: nowrap; }
+.sd .tag.ok { color: var(--color-ok); }
+.sd .tag.warn { color: var(--color-warn); }
+.sd details.how { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-lg); }
+.sd details.how > summary { cursor: pointer; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-xs) 0; }
+.sd details.how > summary .muted { font-weight: 400; margin-left: var(--cds-gap-sm); }
+.sd details.how[open] > summary { margin-bottom: var(--cds-gap-sm); }
+.sd .how-body { display: grid; gap: var(--cds-gap-md); padding-bottom: var(--cds-pad-sm); }
+.sd .how-body h4 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+.sd .fx-list { display: grid; gap: var(--cds-gap-sm); }
+.sd .fx { display: grid; gap: var(--cds-gap-xs); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); min-width: 0; }
+.sd .fx-l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+.sd .fx-m { font-size: var(--cds-font-size-heading); overflow-x: auto; overflow-y: hidden; padding: var(--cds-pad-xs) 0; }
+.sd .mjx-d { display: block; }
+.sd .mjx-d svg { display: block; max-width: none; }
+.sd .mjx-i svg { display: inline; }
+.sd [data-tex]:not(.ready) { font-family: ui-monospace, monospace; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: pre-wrap; }
+</style>
+
+<div class="sd">
+  <header class="head" id="top">
+    <h1>REPLACE: study title</h1>
+    <p class="lede" id="takeaway">REPLACE: the one-sentence finding, with its numbers marked, for example
+      <b data-source="facts" data-field="value" data-where="table=headline&amp;key=metric_a&amp;field=value" data-fmt=".2f" class="dash-skeleton">—</b>
+      before and
+      <b data-source="facts" data-field="value" data-where="table=headline&amp;key=metric_b&amp;field=value" data-fmt=".2f" class="dash-skeleton">—</b> after.</p>
+    <p class="muted">REPLACE: data frequency and range, ending at 25 Mar 2025 (exploratory cutoff). Exploratory study, descriptive statistics only.</p>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><span class="muted">REPLACE: tile name and window</span><span class="big dash-skeleton" data-source="facts" data-field="value" data-where="table=headline&amp;key=metric_a&amp;field=value" data-fmt=".1f">—</span><span class="muted">REPLACE: one-line definition</span></div>
+    <div class="tile"><span class="muted">REPLACE: share of days with …</span><span class="big dash-skeleton" data-source="facts" data-field="value" data-where="table=headline&amp;key=share_c&amp;field=value" data-fmt=".0%">—</span><span class="muted">REPLACE: one-line definition</span></div>
+  </div>
+
+  <section class="section" id="sources">
+    <h2>Where the data come from</h2>
+    <p class="muted">Every series stops at 25 Mar 2025. The files behind this page (downloadable from Sources) are outputs of REPLACE: script name, not raw vendor files.</p>
+    <div class="card"><div class="tablewrap"><table class="src" id="t-sources">
+      <thead><tr><th>Data</th><th>Series</th><th>Origin</th><th>Check status</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td>REPLACE: ETF total returns</td><td>SPY, TLT</td><td>Yahoo Finance via yfinance, stored in the project data lake</td><td><span class="tag ok">Verified, signed off</span></td><td>REPLACE</td></tr>
+        <tr><td>REPLACE: index closes</td><td>^VIX</td><td>Cboe index; daily closes from Yahoo Finance via yfinance</td><td><span class="tag warn">Not verified</span></td><td>REPLACE</td></tr>
+        <tr><td>REPLACE: what is not used</td><td>None yet</td><td>Say what would be better and why it is not here</td><td><span class="tag">Not used</span></td><td>—</td></tr>
+      </tbody></table></div></div>
+    <details class="how" id="how-conventions"></details>
+  </section>
+
+  <section class="section" id="finding-1">
+    <h2>REPLACE: a heading that states the claim, not the topic</h2>
+    <p>REPLACE: two or three sentences; every number is a mark, e.g.
+      <b data-source="facts" data-field="value" data-where="table=headline&amp;key=metric_a&amp;field=value" data-fmt=".1f">—</b>.</p>
+    <div class="grid2">
+      <div class="card"><h3>REPLACE: chart title</h3><span class="muted">REPLACE: units, window, what a reference line means</span>
+        <div class="legend" id="lg-f1" data-source="weekly"></div><div class="chart" id="c-f1" data-source="weekly"></div></div>
+      <div class="card"><h3>REPLACE: table title</h3><span class="muted">REPLACE: what a row is</span>
+        <div class="tablewrap"><table id="t-f1" data-source="f1_rows" data-row-key="key">
+          <thead><tr><th data-field="key">REPLACE: row</th><th data-field="x">x</th><th data-field="y">y</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <details class="how" id="how-finding-1"></details>
+  </section>
+
+  <section class="section" id="method">
+    <h2>Method and limits</h2>
+    <div class="card"><ul>
+      <li>Sources and check status are under “Where the data come from”. Formulas and assumptions are in each section's drop-down.</li>
+      <li>Data stop at 25 Mar 2025: the most recent 18 months are held out for any strategy's final test.</li>
+      <li>REPLACE: overlapping windows, sample start, choices made by eye, what was not tested.</li>
+    </ul></div>
+  </section>
+</div>
+
+<script src="math.js"></script>
+<script>
+(() => {
+  const N = (x) => (x === "" || x == null ? NaN : Number(x));
+  const fmt = { p0: d3.format(".0f"), p1: d3.format(".1f"), c2: d3.format(".2f"), pct0: d3.format(".0%"), pct1: d3.format(".1%"), s1: d3.format("+.1f") };
+  const parseDay = (s) => new Date(s + "T00:00:00Z");
+  function fail(el) { el.innerHTML = ""; const d = document.createElement("div"); d.className = "fail"; d.textContent = "Failed to load"; el.appendChild(d); }
+
+  // Fill every mark on a facts dataset: data-where="table=..&key=..&field=..", format from data-fmt (d3 format).
+  function fillFacts(id, rows) {
+    document.querySelectorAll(`.sd [data-source="${id}"][data-where]`).forEach((el) => {
+      const q = new URLSearchParams(el.dataset.where);
+      const row = rows.find((r) => [...q].every(([k, v]) => String(r[k]) === v));
+      el.classList.remove("dash-skeleton");
+      if (!row) { el.textContent = "—"; return; }
+      const v = Number(row[el.dataset.field || "value"]);
+      el.textContent = Number.isFinite(v) ? d3.format(el.dataset.fmt || ".2~f")(v) : row[el.dataset.field || "value"];
+    });
+  }
+
+  // A table built from facts rows: one row per key of one facts table, one column per field.
+  dash.calc("f1_rows", {
+    inputs: ["facts"], title: "REPLACE: table title", description: "REPLACE: rows of facts table 'f1' pivoted by key.",
+    fn: (facts) => {
+      const by = {};
+      facts.filter((r) => r.table === "f1").forEach((r) => { (by[r.key] ||= { key: r.key })[r.field] = Number(r.value); });
+      return Object.values(by);
+    },
+  });
+
+  function tipBox(container) {
+    let t = container.querySelector(".tip");
+    if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; container.appendChild(t); }
+    return t;
+  }
+  function placeTip(tip, container, x, y) {
+    const w = tip.offsetWidth, cw = container.clientWidth;
+    tip.style.left = Math.max(0, Math.min(cw - w, x + 12)) + "px";
+    tip.style.top = Math.max(0, y - 40) + "px";
+  }
+  function addLine(tip, color, name, val) {
+    const row = document.createElement("div");
+    if (color) { const s = document.createElement("span"); s.className = "sw"; s.style.background = color; row.appendChild(s); }
+    row.appendChild(document.createTextNode(name ? `${name}: ${val}` : val));
+    tip.appendChild(row);
+  }
+
+  // Line chart over dated rows: series = [{key, name, color, fmt}], refs = [y values]
+  function lineChart(el, rows, series, { height = 240, refs = [], yFmt = d3.format(".0f"), yDomain } = {}) {
+    el.innerHTML = "";
+    const W = el.clientWidth || 600, H = height;
+    const pts = rows.map((r) => ({ d: parseDay(r.date || r.week || r.month), ...Object.fromEntries(series.map((s) => [s.key, N(r[s.key])])) }));
+    const vals = pts.flatMap((p) => series.map((s) => p[s.key])).filter(Number.isFinite);
+    if (!vals.length) return;
+    const y = d3.scaleLinear(yDomain || [Math.min(0, d3.min(vals)), d3.max(vals)], [H - 22, 8]).nice();
+    const svg = d3.select(el).append("svg").attr("width", "100%").attr("viewBox", `0 0 ${W} ${H}`);
+    const yTicks = y.ticks(5);
+    const probe = svg.append("text").text(yFmt(yTicks[yTicks.length - 1]));
+    const left = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x = d3.scaleUtc(d3.extent(pts, (p) => p.d), [left, W - 8]);
+    svg.append("g").selectAll("line").data(yTicks).join("line").attr("x1", left).attr("x2", W - 8).attr("y1", y).attr("y2", y).attr("stroke", "var(--cds-chart-grid)");
+    svg.append("g").selectAll("text").data(yTicks).join("text").attr("x", left - 6).attr("y", (d) => y(d) + 4).attr("text-anchor", "end").text(yFmt);
+    const ax = svg.append("g").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickSizeOuter(0));
+    ax.attr("font-size", null).attr("font-family", null); ax.select(".domain").attr("stroke", "var(--cds-chart-axis)"); ax.selectAll(".tick line").attr("stroke", "var(--cds-chart-axis)");
+    refs.forEach((r) => svg.append("line").attr("x1", left).attr("x2", W - 8).attr("y1", y(r)).attr("y2", y(r)).attr("stroke", "var(--cds-chart-reference)").attr("stroke-dasharray", "4 3"));
+    series.forEach((s) => {
+      svg.append("path").datum(pts.filter((p) => Number.isFinite(p[s.key]))).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", 2)
+        .attr("stroke-linejoin", "round").attr("stroke-linecap", "round").attr("d", d3.line().x((p) => x(p.d)).y((p) => y(p[s.key])));
+    });
+    const tip = tipBox(el), rule = svg.append("line").attr("y1", 8).attr("y2", H - 22).attr("stroke", "var(--cds-chart-axis)").attr("opacity", 0);
+    const dots = series.map((s) => svg.append("circle").attr("r", 4).attr("fill", s.color).attr("opacity", 0));
+    const bis = d3.bisector((p) => p.d).center;
+    svg.append("rect").attr("x", left).attr("y", 0).attr("width", W - 8 - left).attr("height", H).attr("fill", "transparent")
+      .on("pointermove", (ev) => {
+        const [mx, my] = d3.pointer(ev), p = pts[bis(pts, x.invert(mx))];
+        rule.attr("x1", x(p.d)).attr("x2", x(p.d)).attr("opacity", 1);
+        tip.innerHTML = ""; const d = document.createElement("div"); d.className = "d"; d.textContent = d3.utcFormat("%b %-d, %Y")(p.d); tip.appendChild(d);
+        series.forEach((s, i) => { const v = p[s.key]; dots[i].attr("cx", x(p.d)).attr("cy", Number.isFinite(v) ? y(v) : -10).attr("opacity", Number.isFinite(v) ? 1 : 0);
+          addLine(tip, series.length > 1 ? s.color : null, series.length > 1 ? s.name : s.name, Number.isFinite(v) ? s.fmt(v) : "—"); });
+        tip.hidden = false; placeTip(tip, el, x(p.d) * el.clientWidth / W, my * el.clientWidth / W);
+      })
+      .on("pointerleave", () => { tip.hidden = true; rule.attr("opacity", 0); dots.forEach((c) => c.attr("opacity", 0)); });
+  }
+
+  // Vertical bars, categories on x; groups = [{key, name, color}] side by side
+  function barChart(el, cats, groups, value, { height = 240, yFmt = d3.format(".1f"), unit = "" } = {}) {
+    el.innerHTML = "";
+    const W = el.clientWidth || 500, H = height;
+    const vals = cats.flatMap((c) => groups.map((g) => value(c, g))).filter(Number.isFinite);
+    const y = d3.scaleLinear([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))], [H - 26, 10]).nice();
+    const svg = d3.select(el).append("svg").attr("width", "100%").attr("viewBox", `0 0 ${W} ${H}`);
+    const yTicks = y.ticks(5);
+    const probe = svg.append("text").text(yFmt(d3.min(yTicks)));
+    const left = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x0 = d3.scaleBand(cats, [left, W - 8]).paddingInner(0.25).paddingOuter(0.1);
+    const x1 = d3.scaleBand(groups.map((g) => g.key), [0, x0.bandwidth()]).padding(0.12);
+    svg.append("g").selectAll("line").data(yTicks).join("line").attr("x1", left).attr("x2", W - 8).attr("y1", y).attr("y2", y).attr("stroke", "var(--cds-chart-grid)");
+    svg.append("g").selectAll("text").data(yTicks).join("text").attr("x", left - 6).attr("y", (d) => y(d) + 4).attr("text-anchor", "end").text(yFmt);
+    svg.append("line").attr("x1", left).attr("x2", W - 8).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "var(--cds-chart-axis)");
+    svg.append("g").selectAll("text").data(cats).join("text").attr("x", (c) => x0(c) + x0.bandwidth() / 2).attr("y", H - 8).attr("text-anchor", "middle").text((c) => c);
+    const tip = tipBox(el);
+    cats.forEach((c) => groups.forEach((g) => {
+      const v = value(c, g); if (!Number.isFinite(v)) return;
+      const bw = Math.min(32, x1.bandwidth()), bx = x0(c) + x1(g.key) + (x1.bandwidth() - bw) / 2;
+      svg.append("rect").attr("x", bx).attr("width", bw).attr("y", Math.min(y(v), y(0))).attr("height", Math.max(1, Math.abs(y(v) - y(0)))).attr("rx", 4).attr("fill", g.color)
+        .on("pointermove", (ev) => { const [mx, my] = d3.pointer(ev, el); tip.innerHTML = ""; const d = document.createElement("div"); d.className = "d"; d.textContent = c; tip.appendChild(d);
+          addLine(tip, groups.length > 1 ? g.color : null, groups.length > 1 ? g.name : "", d3.format("+.2f")(v) + unit); tip.hidden = false; placeTip(tip, el, mx, my); })
+        .on("pointerleave", () => { tip.hidden = true; });
+    }));
+  }
+
+  function legend(el, items) {
+    el.innerHTML = "";
+    items.forEach((it) => { const s = document.createElement("span"); const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = it.color; s.appendChild(sw); s.appendChild(document.createTextNode(it.name)); el.appendChild(s); });
+  }
+
+  function fillTable(table, rows, cols) {
+    const tb = table.querySelector("tbody"); tb.innerHTML = "";
+    rows.forEach((r) => { const tr = document.createElement("tr");
+      cols.forEach(([k, f, cls]) => { const td = document.createElement("td"); const v = r[k]; td.textContent = f ? (Number.isFinite(v) ? f(v) : "—") : v;
+        if (cls && Number.isFinite(v)) td.className = v < 0 ? "neg" : ""; tr.appendChild(td); });
+      tb.appendChild(tr); });
+  }
+
+  // x–y chart over numeric x (optionally log): series = [{key, name, color, dash}], band = {lo, hi, name}
+  function xyChart(el, rows, { x, xLog = false, series, band, refs = [], xTicks, xFmt = d3.format("~g"), yFmt = d3.format(".0f"), vFmt = yFmt, height = 240, xLabel = "" }) {
+    el.innerHTML = "";
+    const W = el.clientWidth || 500, H = height;
+    const pts = rows.map((r) => ({ x: N(r[x]), lo: band ? N(r[band.lo]) : NaN, hi: band ? N(r[band.hi]) : NaN,
+      ...Object.fromEntries(series.map((s) => [s.key, N(r[s.key])])) })).filter((p) => Number.isFinite(p.x)).sort((a, b) => a.x - b.x);
+    const vals = pts.flatMap((p) => [p.lo, p.hi, ...series.map((s) => p[s.key])]).concat(refs).filter(Number.isFinite);
+    if (!vals.length) return;
+    const y = d3.scaleLinear([Math.min(0, d3.min(vals)), d3.max(vals)], [H - 34, 8]).nice();
+    const svg = d3.select(el).append("svg").attr("width", "100%").attr("viewBox", `0 0 ${W} ${H}`);
+    const yTicks = y.ticks(5);
+    const left = Math.ceil(d3.max(yTicks, (t) => { const p = svg.append("text").text(yFmt(t)); const w = p.node().getComputedTextLength(); p.remove(); return w; })) + 10;
+    const xs = (xLog ? d3.scaleLog() : d3.scaleLinear()).domain(d3.extent(pts, (p) => p.x)).range([left, W - 12]);
+    svg.append("g").selectAll("line").data(yTicks).join("line").attr("x1", left).attr("x2", W - 12).attr("y1", y).attr("y2", y).attr("stroke", "var(--cds-chart-grid)");
+    svg.append("g").selectAll("text").data(yTicks).join("text").attr("x", left - 6).attr("y", (d) => y(d) + 4).attr("text-anchor", "end").text(yFmt);
+    const ticks = (xTicks || xs.ticks(5)).filter((t) => t >= xs.domain()[0] && t <= xs.domain()[1]);
+    const ax = svg.append("g").attr("transform", `translate(0,${H - 34})`).call(d3.axisBottom(xs).tickValues(ticks).tickFormat(xFmt).tickSizeOuter(0));
+    ax.attr("font-size", null).attr("font-family", null); ax.select(".domain").attr("stroke", "var(--cds-chart-axis)"); ax.selectAll(".tick line").attr("stroke", "var(--cds-chart-axis)");
+    if (xLabel) svg.append("text").attr("x", (left + W - 12) / 2).attr("y", H - 4).attr("text-anchor", "middle").text(xLabel);
+    if (band) svg.append("path").datum(pts.filter((p) => Number.isFinite(p.lo) && Number.isFinite(p.hi))).attr("fill", "var(--cds-chart-muted)").attr("opacity", 0.28)
+      .attr("d", d3.area().x((p) => xs(p.x)).y0((p) => y(p.lo)).y1((p) => y(p.hi)));
+    refs.forEach((r) => svg.append("line").attr("x1", left).attr("x2", W - 12).attr("y1", y(r)).attr("y2", y(r)).attr("stroke", "var(--cds-chart-reference)").attr("stroke-dasharray", "4 3"));
+    series.forEach((s) => {
+      const ok = pts.filter((p) => Number.isFinite(p[s.key]));
+      svg.append("path").datum(ok).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("stroke-linecap", "round")
+        .attr("stroke-dasharray", s.dash ? "5 4" : null).attr("d", d3.line().x((p) => xs(p.x)).y((p) => y(p[s.key])));
+      if (s.dots) svg.append("g").selectAll("circle").data(ok).join("circle").attr("cx", (p) => xs(p.x)).attr("cy", (p) => y(p[s.key])).attr("r", 3).attr("fill", s.color);
+    });
+    const tip = tipBox(el), rule = svg.append("line").attr("y1", 8).attr("y2", H - 34).attr("stroke", "var(--cds-chart-axis)").attr("opacity", 0);
+    const dots = series.map((s) => svg.append("circle").attr("r", 4).attr("fill", s.color).attr("opacity", 0));
+    svg.append("rect").attr("x", left).attr("y", 0).attr("width", W - 12 - left).attr("height", H).attr("fill", "transparent")
+      .on("pointermove", (ev) => {
+        const [mx, my] = d3.pointer(ev), xv = xs.invert(mx);
+        const p = pts.reduce((a, b) => (Math.abs(b.x - xv) < Math.abs(a.x - xv) ? b : a));
+        rule.attr("x1", xs(p.x)).attr("x2", xs(p.x)).attr("opacity", 1);
+        tip.innerHTML = ""; const d = document.createElement("div"); d.className = "d"; d.textContent = `${xLabel || x}: ${xFmt(p.x)}`; tip.appendChild(d);
+        series.forEach((s, i) => { const v = p[s.key]; dots[i].attr("cx", xs(p.x)).attr("cy", Number.isFinite(v) ? y(v) : -10).attr("opacity", Number.isFinite(v) ? 1 : 0);
+          addLine(tip, s.color, s.name, Number.isFinite(v) ? vFmt(v) : "—"); });
+        if (band && Number.isFinite(p.lo)) addLine(tip, null, band.name, `${vFmt(p.lo)} to ${vFmt(p.hi)}`);
+        tip.hidden = false; placeTip(tip, el, xs(p.x) * el.clientWidth / W, my * el.clientWidth / W);
+      })
+      .on("pointerleave", () => { tip.hidden = true; rule.attr("opacity", 0); dots.forEach((c) => c.attr("opacity", 0)); });
+  }
+
+  const C = dash.colors;
+  dash.onData(() => {
+    const facts = dash.data("facts"), weekly = dash.data("weekly");
+    if (facts.status === "ok") fillFacts("facts", facts.data);
+
+    if (weekly.status === "ok") {
+      const s = [{ key: "series_a", name: "REPLACE A", color: C[0], fmt: fmt.p1 }, { key: "series_b", name: "REPLACE B", color: C[1], fmt: fmt.p1 }];
+      legend(document.getElementById("lg-f1"), s);
+      lineChart(document.getElementById("c-f1"), weekly.data, s, { refs: [0] });
+    } else if (weekly.status === "error") fail(document.getElementById("c-f1"));
+
+    const f1 = dash.data("f1_rows");
+    if (f1.status === "ok") fillTable(document.getElementById("t-f1"), f1.data, [["key"], ["x", fmt.c2], ["y", fmt.c2, 1]]);
+  });
+})();
+</script>

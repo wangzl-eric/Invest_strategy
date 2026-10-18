@@ -1,0 +1,115 @@
+table,key,field,value
+headline,vix_mean,value,19.4636
+headline,vix_median,value,17.62
+headline,vix_p95,value,33.11
+headline,vix_max,value,82.69
+headline,vix_share_above_30,value,0.0811
+headline,vix_half_life_days,value,35.6737
+headline,vix_max_date,value,2020-03-16
+headline,vrp_mean,value,3.6461
+headline,vrp_median,value,4.328
+headline,vrp_share_positive,value,0.8303
+headline,ts_backwardation_share,value,0.1112
+headline,asym_beta_down,value,-1.3852
+headline,asym_beta_up,value,-0.9625
+headline,asym_corr,value,-0.7878
+headline,volcorr_MOVE,value,0.2725
+headline,volcorr_GVZ,value,0.3968
+headline,shock_threshold,value,2.622
+ts_bucket,< 0.85,days,1115
+ts_bucket,< 0.85,fwd21_mean_pct,0.6296
+ts_bucket,< 0.85,hit,0.6422
+ts_bucket,0.85–0.95,days,2333
+ts_bucket,0.85–0.95,fwd21_mean_pct,0.9132
+ts_bucket,0.85–0.95,hit,0.6867
+ts_bucket,0.95–1.00,days,720
+ts_bucket,0.95–1.00,fwd21_mean_pct,1.1418
+ts_bucket,0.95–1.00,hit,0.6653
+ts_bucket,1.00–1.10,days,387
+ts_bucket,1.00–1.10,fwd21_mean_pct,2.6913
+ts_bucket,1.00–1.10,hit,0.7183
+ts_bucket,> 1.10,days,127
+ts_bucket,> 1.10,fwd21_mean_pct,-1.7798
+ts_bucket,> 1.10,hit,0.5669
+shock,2003–2020,days,205
+shock,2003–2020,SPY,-2.6868
+shock,2003–2020,TLT,1.0089
+shock,2003–2020,GLD,-0.1147
+shock,2003–2020,dY10_bp,-5.9805
+shock,2021–2025Q1,days,51
+shock,2021–2025Q1,SPY,-2.1365
+shock,2021–2025Q1,TLT,0.1611
+shock,2021–2025Q1,GLD,-0.1249
+shock,2021–2025Q1,dY10_bp,-0.8039
+worst_months,2003–2020,months,20
+worst_months,2003–2020,SPY,-7.7935
+worst_months,2003–2020,TLT,4.1462
+worst_months,2003–2020,GLD,2.2976
+worst_months,2021–2025Q1,months,7
+worst_months,2021–2025Q1,SPY,-6.6706
+worst_months,2021–2025Q1,TLT,-5.1895
+worst_months,2021–2025Q1,GLD,-1.8938
+corr_era,2003–2020,SPY_TLT,-0.4208
+corr_era,2003–2020,SPY_GLD,0.0389
+corr_era,2003–2020,TLT_GLD,0.1369
+corr_era,2021–2025Q1,SPY_TLT,0.0534
+corr_era,2021–2025Q1,SPY_GLD,0.1563
+corr_era,2021–2025Q1,TLT_GLD,0.2906
+regime,Q1 calm,SPY_ret,5.9082
+regime,Q1 calm,SPY_vol,7.9654
+regime,Q1 calm,TLT_ret,6.1797
+regime,Q1 calm,TLT_vol,10.201
+regime,Q1 calm,GLD_ret,14.7625
+regime,Q1 calm,GLD_vol,15.436
+regime,Q2,SPY_ret,10.4525
+regime,Q2,SPY_vol,10.1575
+regime,Q2,TLT_ret,1.4315
+regime,Q2,TLT_vol,12.4522
+regime,Q2,GLD_ret,-1.4912
+regime,Q2,GLD_vol,14.4924
+regime,Q3,SPY_ret,6.8885
+regime,Q3,SPY_vol,13.3833
+regime,Q3,TLT_ret,13.5758
+regime,Q3,TLT_vol,13.1712
+regime,Q3,GLD_ret,4.1414
+regime,Q3,GLD_vol,15.6973
+regime,Q4,SPY_ret,10.8259
+regime,Q4,SPY_vol,17.1245
+regime,Q4,TLT_ret,0.7621
+regime,Q4,TLT_vol,14.7562
+regime,Q4,GLD_ret,14.042
+regime,Q4,GLD_vol,16.9169
+regime,Q5 stressed,SPY_ret,23.5502
+regime,Q5 stressed,SPY_vol,34.033
+regime,Q5 stressed,TLT_ret,-0.1218
+regime,Q5 stressed,TLT_vol,20.9395
+regime,Q5 stressed,GLD_ret,21.1279
+regime,Q5 stressed,GLD_vol,23.4116
+regime_edges,q1,value,12.9
+regime_edges,q2,value,15.1
+regime_edges,q3,value,18.4
+regime_edges,q4,value,23.7
+episodes,1998-10-08,peak,45.74
+episodes,1998-10-08,pre_level,32.805
+episodes,1998-10-08,days_to_half,4
+episodes,2001-09-20,peak,43.74
+episodes,2001-09-20,pre_level,22.16
+episodes,2001-09-20,days_to_half,6
+episodes,2002-08-05,peak,45.08
+episodes,2002-08-05,pre_level,26.175
+episodes,2002-08-05,days_to_half,4
+episodes,2008-11-20,peak,80.86
+episodes,2008-11-20,pre_level,53.04
+episodes,2008-11-20,days_to_half,2
+episodes,2010-05-20,peak,45.79
+episodes,2010-05-20,pre_level,17.855
+episodes,2010-05-20,days_to_half,5
+episodes,2011-08-08,peak,48.0
+episodes,2011-08-08,pre_level,18.505
+episodes,2011-08-08,days_to_half,5
+episodes,2015-08-24,peak,40.74
+episodes,2015-08-24,pre_level,13.755
+episodes,2015-08-24,days_to_half,3
+episodes,2020-03-16,peak,82.69
+episodes,2020-03-16,pre_level,14.825
+episodes,2020-03-16,days_to_half,14

@@ -70,7 +70,7 @@ knowledge/
 │   └── <YYYY-MM-DD>_<topic>/
 ├── fields/                     # Field primers only (README.md per field)
 ├── sources/                    # Source PDFs
-├── shared/                     # viz_helpers.py + notebook templates
+├── shared/                     # viz_helpers.py + notebook templates + study_dashboard/ (report template)
 ├── tutorials/                  # Numbered platform tutorials (00-08)
 ├── agents/                     # Study-team agent definitions
 └── skills/                     # market-study (not harness-loaded)
@@ -105,6 +105,7 @@ The knowledge tree reuses your existing components:
 - **backend/market_data_store.py** - Parquet data lake
 - **backend/market_data_service.py** - FRED macro data
 - **shared/viz_helpers.py** - Reusable plotting functions
+- **shared/study_dashboard/** - Study report template: CSV writer with embargo check, dashboard page skeleton, LaTeX renderer (`TEMPLATE.md`)
 
 ### Skills
 - **data-pulling** - Pull market data (relaxed validation for playground)
