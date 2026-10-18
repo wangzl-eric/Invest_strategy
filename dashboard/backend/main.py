@@ -5,6 +5,7 @@ from datetime import datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from core.database import init_db
 from core.ibkr_client import IBKRClient
 from dashboard.backend.api.advanced_analytics_routes import (
     router as advanced_analytics_router,
@@ -154,6 +155,12 @@ def get_pnl_scheduler():
 @app.on_event("startup")
 async def startup_event():
     """Application startup hook."""
+    # Create new tables / add new model columns before any request touches them
+    try:
+        init_db()
+    except Exception as e:
+        logger.error(f"Database schema sync failed: {e}")
+
     # Start PnL scheduler for automatic Net Liquidation updates
     try:
         scheduler = get_pnl_scheduler()

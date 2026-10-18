@@ -43,6 +43,21 @@ class PositionResponse(BaseModel):
     value_currency: Optional[str] = None
     market_value_converted: Optional[float] = None
     unrealized_pnl_converted: Optional[float] = None
+    # Contract details (instruments table, by conid) and multiplier-aware values in
+    # the instrument's `currency`: nav_value = contribution to NAV (futures: their
+    # unrealized P&L), exposure = notional (options: on the underlying price; None
+    # when that price is unknown). *_converted are in `value_currency`.
+    conid: Optional[str] = None
+    multiplier: Optional[float] = None
+    asset_category: Optional[str] = None
+    underlying_symbol: Optional[str] = None
+    strike: Optional[float] = None
+    expiry: Optional[datetime] = None
+    put_call: Optional[str] = None
+    nav_value: Optional[float] = None
+    exposure: Optional[float] = None
+    nav_value_converted: Optional[float] = None
+    exposure_converted: Optional[float] = None
 
 
 class PnLResponse(BaseModel):

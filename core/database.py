@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from core.config import settings
 from core.models import Base
+from core.schema_migrations import add_missing_columns
 
 # Create engine
 if settings.database.url.startswith("sqlite"):
@@ -28,8 +29,9 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def init_db():
-    """Initialize database tables."""
+    """Create missing tables, then add model columns missing from existing tables."""
     Base.metadata.create_all(bind=engine)
+    add_missing_columns(engine, Base.metadata)
 
 
 def get_db() -> Generator[Session, None, None]:

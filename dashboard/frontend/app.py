@@ -1629,12 +1629,17 @@ def create_portfolio_tab(data):
     positions = db.get("positions") or flex.get("positions") or []
 
     def display_value(pos):
-        """Market value in the display currency (local value if not converted)."""
-        if pos.get("market_value_converted") is not None:
-            return pos["market_value_converted"]
+        """NAV contribution in the display currency (futures: unrealized P&L).
+
+        Falls back to the converted market value, then a local qty x price x
+        multiplier when the API did not convert.
+        """
+        for key in ("nav_value_converted", "market_value_converted"):
+            if pos.get(key) is not None:
+                return pos[key]
         return pos.get("market_value") or pos.get("quantity", 0) * (
             pos.get("market_price") or 0
-        )
+        ) * (pos.get("multiplier") or 1)
 
     # Create allocation chart
     if positions:
@@ -2861,11 +2866,17 @@ def create_positions_tab(data):
                 continue
 
             price = pos.get("market_price", 0) or pos.get("avg_cost", 0) or 0
-            value = pos.get("market_value") or (qty * price)
+            value = pos.get("market_value") or (
+                qty * price * (pos.get("multiplier") or 1)
+            )
             currency = pos.get("currency") or "USD"
-            # Display-currency value and P&L (local if the API did not convert)
+            # Display-currency NAV contribution and P&L (local if not converted)
             converted = pos.get("market_value_converted") is not None
-            value_display = pos["market_value_converted"] if converted else value
+            value_display = (
+                pos.get("nav_value_converted", pos["market_value_converted"])
+                if converted
+                else value
+            )
             value_ccy = ccy if converted else currency
             pnl = (
                 pos.get("unrealized_pnl_converted")

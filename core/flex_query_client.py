@@ -69,6 +69,7 @@ class FlexTrade:
     underlying_symbol: Optional[str] = None
     multiplier: float = 1.0
     fx_rate_to_base: Optional[float] = None  # trade currency -> account base
+    conid: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for database insertion."""
@@ -109,6 +110,8 @@ class FlexPosition:
 
     report_date: datetime
     asset_category: Optional[str] = None
+    conid: Optional[str] = None
+    multiplier: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary."""
@@ -241,6 +244,25 @@ class FlexMTMPerformance:
 
 
 @dataclass
+class FlexInstrument:
+    """Contract details from <SecurityInfo> (or a position/trade row), keyed by conid."""
+
+    conid: str
+    symbol: str = ""
+    description: str = ""
+    asset_category: str = ""
+    currency: str = ""
+    multiplier: Optional[float] = None
+    underlying_conid: Optional[str] = None
+    underlying_symbol: Optional[str] = None
+    strike: Optional[float] = None
+    expiry: Optional[datetime] = None
+    put_call: Optional[str] = None
+    listing_exchange: Optional[str] = None
+    isin: Optional[str] = None
+
+
+@dataclass
 class FlexQueryResult:
     """Complete result from a Flex Query."""
 
@@ -261,6 +283,8 @@ class FlexQueryResult:
     base_currency: Optional[str] = None
     # Latest <ConversionRate> per currency into base_currency
     fx_rates: Dict[str, float] = field(default_factory=dict)
+    # Contract details per conid (SecurityInfo first, then positions / trades)
+    instruments: List["FlexInstrument"] = field(default_factory=list)
     # Every <ConversionRate>: (report date, from_currency, to_currency, rate)
     conversion_rates: List[Tuple[datetime, str, str, float]] = field(
         default_factory=list
@@ -549,6 +573,7 @@ class FlexQueryClient:
                     asset_category=attrs.get("assetCategory"),
                     underlying_symbol=attrs.get("underlyingSymbol"),
                     multiplier=self._parse_float(attrs.get("multiplier", "1")) or 1.0,
+                    conid=attrs.get("conid") or None,
                     fx_rate_to_base=self._parse_float(attrs.get("fxRateToBase"))
                     or None,
                 )
@@ -613,6 +638,8 @@ class FlexQueryClient:
                     report_date=self._parse_date(attrs.get("reportDate"))
                     or datetime.now(),
                     asset_category=attrs.get("assetCategory"),
+                    conid=attrs.get("conid") or None,
+                    multiplier=self._parse_multiplier(attrs.get("multiplier")),
                 )
 
                 positions.append(position)
@@ -763,6 +790,43 @@ class FlexQueryClient:
         if base_currency:
             rates[base_currency] = 1.0
         return rates
+
+    def _parse_multiplier(self, value: Optional[str]) -> Optional[float]:
+        """Contract multiplier; None when absent (blank / 0 are not real multipliers)."""
+        m = self._parse_float(value) if value not in (None, "") else 0.0
+        return m if m > 0 else None
+
+    def _parse_instruments(self, root: ET.Element) -> List[FlexInstrument]:
+        """Contract details per conid: <SecurityInfo> rows first, then any conid seen
+        only on an <OpenPosition> or <Trade> row (same contract attributes)."""
+        found: Dict[str, FlexInstrument] = {}
+        for tag in ("SecurityInfo", "OpenPosition", "Trade"):
+            for elem in root.findall(f".//{tag}"):
+                attrs = elem.attrib
+                conid = attrs.get("conid")
+                if not conid or conid in found:
+                    continue
+                strike = (
+                    self._parse_float(attrs.get("strike"))
+                    if attrs.get("strike")
+                    else None
+                )
+                found[conid] = FlexInstrument(
+                    conid=conid,
+                    symbol=attrs.get("symbol", ""),
+                    description=attrs.get("description", ""),
+                    asset_category=attrs.get("assetCategory", ""),
+                    currency=attrs.get("currency", ""),
+                    multiplier=self._parse_multiplier(attrs.get("multiplier")),
+                    underlying_conid=attrs.get("underlyingConid") or None,
+                    underlying_symbol=attrs.get("underlyingSymbol") or None,
+                    strike=strike or None,
+                    expiry=self._parse_date(attrs.get("expiry")),
+                    put_call=attrs.get("putCall") or None,
+                    listing_exchange=attrs.get("listingExchange") or None,
+                    isin=attrs.get("isin") or None,
+                )
+        return list(found.values())
 
     def _parse_conversion_rates(
         self, root: ET.Element
@@ -1161,6 +1225,7 @@ class FlexQueryClient:
             base_currency=base_currency or None,
             fx_rates=self._parse_fx_rates(root, base_currency),
             conversion_rates=self._parse_conversion_rates(root),
+            instruments=self._parse_instruments(root),
             raw_xml=response_text,
         )
 
