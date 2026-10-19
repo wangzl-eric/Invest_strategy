@@ -2,7 +2,20 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
+
+from core.provenance import et_instant, report_date, stamp_for
+
+
+class ProvenanceInfo(BaseModel):
+    """Where the numbers in a response come from (core.provenance.Provenance)."""
+
+    as_of: Optional[str] = None  # "YYYY-MM-DD" (report date) or ISO UTC instant
+    as_of_kind: str  # "report_date" | "instant"
+    source: str  # "flex" | "tws_provisional"
+    currency: Optional[str] = None
+    method: str
+    label: str  # e.g. "2026-10-16 close (Flex)"
 
 
 class AccountSummaryResponse(BaseModel):
@@ -21,6 +34,12 @@ class AccountSummaryResponse(BaseModel):
     source: Optional[str] = None
     # Currency of every money field above (the ?ccy= display currency)
     currency: Optional[str] = None
+    provenance: Optional[ProvenanceInfo] = None
+
+    @field_serializer("timestamp")
+    def _timestamp(self, value):
+        # Flex close -> report date; live TWS reading -> UTC instant
+        return stamp_for(self.source, value)
 
 
 class PositionResponse(BaseModel):
@@ -64,6 +83,15 @@ class PositionResponse(BaseModel):
     nav_value_converted: Optional[float] = None
     exposure_converted: Optional[float] = None
 
+    @field_serializer("timestamp", "snapshot_taken_at")
+    def _stamps(self, value):
+        # Flex batch -> statement report date; live TWS batch -> UTC instant
+        return stamp_for(self.snapshot_source, value)
+
+    @field_serializer("expiry")
+    def _expiry(self, value):
+        return report_date(value)
+
 
 class PnLResponse(BaseModel):
     """PnL response."""
@@ -79,6 +107,10 @@ class PnLResponse(BaseModel):
     # Currency of the money fields above (the ?ccy= display currency)
     currency: Optional[str] = None
 
+    @field_serializer("date")
+    def _date(self, value):
+        return report_date(value)  # end-of-day row: its report date
+
 
 class PnLTimeSeriesPoint(BaseModel):
     """Cleaned PnL time series point for charts."""
@@ -93,6 +125,10 @@ class PnLTimeSeriesPoint(BaseModel):
     total_cash: Optional[float] = Field(
         None, description="Total cash in the account at this time"
     )
+
+    @field_serializer("timestamp")
+    def _timestamp(self, value):
+        return report_date(value)  # end-of-day row: its report date
 
 
 class TradeResponse(BaseModel):
@@ -118,6 +154,10 @@ class TradeResponse(BaseModel):
     value_currency: Optional[str] = None
     realized_pnl_converted: Optional[float] = None
 
+    @field_serializer("exec_time")
+    def _exec_time(self, value):
+        return et_instant(value)  # stored as US/Eastern exchange time (Flex)
+
 
 class PerformanceMetricResponse(BaseModel):
     """Performance metric response."""
@@ -137,6 +177,10 @@ class PerformanceMetricResponse(BaseModel):
     avg_win: Optional[float] = None
     avg_loss: Optional[float] = None
     profit_factor: Optional[float] = None
+
+    @field_serializer("date")
+    def _date(self, value):
+        return report_date(value)
 
 
 class ErrorResponse(BaseModel):
@@ -285,10 +329,10 @@ class PerformanceAnalyticsResponse(BaseModel):
     # Benchmark comparison
     benchmark_comparison: Optional[BenchmarkComparisonResponse] = None
 
-
-# =============================================================================
-# Advanced Analytics Schemas
-# =============================================================================
+    # =============================================================================
+    # Advanced Analytics Schemas
+    # =============================================================================
+    provenance: Optional[ProvenanceInfo] = None
 
 
 class OptimizationWeightsResponse(BaseModel):

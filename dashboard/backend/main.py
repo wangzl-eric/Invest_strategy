@@ -68,6 +68,15 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    # Provenance headers on data responses (core.provenance.Provenance.headers)
+    expose_headers=[
+        "X-Data-As-Of",
+        "X-Data-As-Of-Kind",
+        "X-Data-Source",
+        "X-Currency",
+        "X-Method",
+        "X-Data-Label",
+    ],
 )
 
 # Metrics middleware
