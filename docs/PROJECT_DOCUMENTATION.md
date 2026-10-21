@@ -919,7 +919,6 @@ docker-compose -f docker-compose.research.yml up
 | `scripts/automate_pa_daily.py` | Full Portfolio Analyst automation |
 | `scripts/download_portfolio_analyst.py` | Download PA CSV from IBKR |
 | `scripts/import_portfolio_analyst.py` | Import PA CSV to database |
-| `scripts/ingest_stooq_bars.py` | Ingest Stooq OHLCV data |
 | `scripts/ingest_binance_bars.py` | Ingest Binance crypto bars |
 | `scripts/run_paper_trader.py` | Start paper trading runner |
 | `scripts/setup_ibkr.py` | IBKR setup helper |

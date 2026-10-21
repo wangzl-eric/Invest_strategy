@@ -42,7 +42,12 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 import yaml
 
+from core.paths import shared_path
+
 logger = logging.getLogger(__name__)
+
+# Run bundles are gitignored state of the main checkout, shared by every worktree.
+DEFAULT_RUN_ROOT = str(shared_path("data", "backtest_runs"))
 
 # ---------------------------------------------------------------------------
 # Data types
@@ -149,7 +154,7 @@ class RunManager:
         output_dir: Root directory for run artifacts.
     """
 
-    def __init__(self, output_dir: str = "data/backtest_runs"):
+    def __init__(self, output_dir: str = DEFAULT_RUN_ROOT):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
 

@@ -50,10 +50,11 @@ def minimum_backtest_length(
     # Daily (per-period) Sharpe from the annualized input
     sr_daily = observed_sharpe / np.sqrt(252)
 
-    # Excess kurtosis; non-normality adjustment on the SR standard error
-    # (Lo 2002 / Bailey & López de Prado), evaluated at the daily SR.
-    excess_kurt = kurtosis - 3.0
-    adjustment = 1 - skewness * sr_daily + (excess_kurt / 4) * sr_daily**2
+    # Non-normality adjustment on the SR standard error (Bailey & López de Prado
+    # 2012), evaluated at the daily SR: 1 - g3*SR + (g4 - 1)/4 * SR^2 with g4 the
+    # RAW kurtosis (= 3 under normality -> SR^2/2). Fixed 2026-10-01: the old
+    # (g4 - 3)/4 term dropped the SR^2/2 that exists even for normal returns.
+    adjustment = 1 - skewness * sr_daily + ((kurtosis - 1) / 4) * sr_daily**2
     if adjustment <= 0:
         adjustment = 1.0
 

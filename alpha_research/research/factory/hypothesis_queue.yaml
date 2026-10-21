@@ -1,3 +1,4 @@
+# 2026-10-02: strategy-folder references updated (_conditional -> _blocked, EXECUTION_PLAN v2 WP-0.5)
 # Alpha Factory hypothesis queue (S0). Created 2026-06-12.
 # Schema per entry:
 #   id: kebab-case slug
@@ -36,7 +37,7 @@ hypotheses:
     data_readiness: READY     # MTUM/VLUE/QUAL/USMV daily OHLCV free
     evidence_score: null
     status: queued
-    notes: "Supersedes equity_momentum_2026-03-13_conditional per D3 (WP-2.6)"
+    notes: "Supersedes equity_momentum_2026-03-13_blocked per D3 (WP-2.6)"
 
   - id: cta-carry-term-structure
     family: carry
@@ -60,7 +61,7 @@ hypotheses:
     data_readiness: CONDITIONAL   # spot FX free; non-USD short rates partially covered
     evidence_score: null
     status: queued
-    notes: "fx_carry_2026-03-13_conditional proposal exists; PM required non-USD rate series + risk-off overlay"
+    notes: "fx_carry_2026-03-13_blocked proposal exists; PM required non-USD rate series + risk-off overlay"
 
   - id: quality-safe-haven-overlay
     family: defensive

@@ -33,7 +33,7 @@ import re
 from datetime import date
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Literal, Optional
 
 import yaml
 from pydantic import BaseModel, Field, field_validator
@@ -67,6 +67,12 @@ class ExecutionConvention(str, Enum):
 
     @property
     def shift_bars(self) -> int:
+        """Bars between decision and the first earned return.
+
+        ``t+1_open`` uses true open fills when open prices are available
+        (engine ``open_prices``, shift 1); the 2-bar shift is its fallback.
+        ``t+1_close`` is exact at 2 bars (fill at close t+1, earn t+1 -> t+2).
+        """
         return 1 if self is ExecutionConvention.T_CLOSE else 2
 
 
@@ -78,9 +84,15 @@ class RebalanceSpec(BaseModel):
 
 
 class CostModelSpec(BaseModel):
-    """Cost model reference. ``proportional`` charges ``bps`` on turnover."""
+    """Cost model reference.
 
-    id: str = "proportional"  # proportional | equity_default
+    ``id``: ``proportional`` charges ``bps`` on turnover; ``ibkr_fixed`` /
+    ``ibkr_tiered`` charge IBKR commissions (per share, per-order minimum) at the
+    factory's design capital plus ``bps`` as half-spread slippage. ``None`` uses
+    factory_config ``costs.default_model``.
+    """
+
+    id: Optional[str] = None  # None | proportional | ibkr_fixed | ibkr_tiered
     bps: float = 5.0
 
 
@@ -107,11 +119,12 @@ class PromotionRules(BaseModel):
     ``paper -> live`` gates are evaluated against the forward paper record.
     """
 
-    # candidate -> paper
-    min_dsr: float = 0.95  # DSR > 0 at 95% confidence
-    min_psr: float = 0.90  # PSR vs SR*=0
-    cost_multiplier_survival: float = 2.0  # Sharpe must stay > 0 at this multiple
-    max_abs_correlation: float = 0.4  # vs any active pool strategy
+    # candidate -> paper. None = use factory_config.yaml (the single source of
+    # truth); a set value can only TIGHTEN the config gate, never loosen it.
+    min_dsr: Optional[float] = None
+    min_psr: Optional[float] = None
+    cost_multiplier_survival: Optional[float] = None  # Sharpe > 0 at this multiple
+    max_abs_correlation: Optional[float] = None  # vs any active pool strategy
     # paper -> live (evaluated outside the backtest review)
     min_paper_trading_days: int = 60
     realized_vol_tolerance: float = 0.25  # |realized - design| / design
@@ -124,7 +137,9 @@ class StrategyManifest(BaseModel):
     strategy_id: str
     name: str
     track: Track
-    universe: List[str]
+    universe: List[str]  # the TRADED instruments — must be tradable (core.universe)
+    # Instruments used only as signal inputs (never traded); may be non-tradable.
+    signal_inputs: List[str] = Field(default_factory=list)
     entrypoint: str  # "package.module:function"
     params: Dict[str, Any] = Field(default_factory=dict)
     rebalance: RebalanceSpec = Field(default_factory=RebalanceSpec)
@@ -135,6 +150,12 @@ class StrategyManifest(BaseModel):
     backtest_start: Optional[str] = None  # ISO date
     backtest_end: Optional[str] = None  # ISO date
     n_trials: int = 1  # declared strategy variations tried — feeds DSR honestly
+    # Pre-declared on the idea card; selects the DSR gate (factory_config):
+    # documented (>= 2 independent OOS studies) or novel. Never changed after the fact.
+    evidence_tier: Literal["documented", "novel"] = "novel"
+    # Idea cards this strategy implements (knowledge/reports/IDEAS.md ids); metadata,
+    # not part of the economic spec hash.
+    idea_ids: List[str] = Field(default_factory=list)
     promotion_rules: PromotionRules = Field(default_factory=PromotionRules)
     proposal_path: Optional[str] = None
     author: str = ""
@@ -174,6 +195,11 @@ class StrategyManifest(BaseModel):
         if v < 1:
             raise ValueError("n_trials must be >= 1")
         return v
+
+    @property
+    def trade_universe(self) -> List[str]:
+        """Instruments the strategy trades (alias of ``universe``)."""
+        return list(self.universe)
 
     # ------------------------------------------------------------------
     # IO + entrypoint resolution

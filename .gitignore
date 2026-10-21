@@ -61,9 +61,17 @@ htmlcov/
 # Data lake (generated)
 data_lake/
 
+# get_data write-back cache (generated; shared by worktrees via the main checkout)
+data/market_data/cache/
+
 # IBKR account data (Flex statements, portfolio exports) — never commit, repo is public
 data/flex_reports/
 data/pa_reports/
+# IBKR account-page exports (kept locally outside the repo)
+alpha_research/quant_data/*Subscriptions*.pdf
+
+# Local-only config (instrument lists and other private inputs) — never commit
+config/local/
 
 # Backtest run bundles (generated per-run artifacts; the spec is the manifest)
 data/backtest_runs/

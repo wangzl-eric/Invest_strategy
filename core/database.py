@@ -28,8 +28,11 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def init_db():
-    """Initialize database tables."""
+    """Initialize database tables and apply additive column migrations."""
+    from core.db_migrations import ensure_columns
+
     Base.metadata.create_all(bind=engine)
+    ensure_columns(engine)
 
 
 def get_db() -> Generator[Session, None, None]:

@@ -143,7 +143,7 @@
 | L5.3 `yahoo_continuous` | 在非换月日，把 rank 0 结算价和 yfinance 连续合约（`CL=F`、`NG=F`、`GC=F`、`SI=F`、`HG=F`、`ZC=F`、`ZS=F`、`ZW=F`、`ZN=F`、`ES=F`）的收盘价对比：看绝对差的中位数、落在 0.5% 以内的比例、日收益的相关性 | 独立来源 | WARN |
 | L5.4 `index_basis` | ES rank 0 和 SPX 收盘价（`^GSPC`）：日收益相关性 ≥ 0.995，基差落在持有成本的合理区间 | 独立来源 | WARN |
 | L5.5 `vix_replication` | 用 ES 期权结算价按 VIX 方法论计算 30 天方差，和 `^VIX` 收盘比较差异的分布（需要月度到期的期权，见第 8 节） | 端到端 | WARN |
-| L5.6 `etf_second_source` | ETF 价格：yfinance 和 Stooq（仓库已有 connector）比较收盘价、复权收益和分红日期 | 独立来源 | WARN |
+| L5.6 `etf_second_source` | ETF 价格：yfinance 和 IBKR 历史数据抽样比较收盘价、复权收益和分红日期（Stooq 自 2026-10 起用浏览器验证挡住脚本下载，已删除；IBKR 核对等 PR 22 合并后实现，之前判 WARN） | 独立来源 | WARN |
 | L5.7 `retrieval_path` | 随机抽几个月，比较批量下载和流式接口的结果；已经做过一次，80/80 行一致 | 检验我们自己的代码 | FAIL |
 
 ### L6 已知答案测试（黄金样本）

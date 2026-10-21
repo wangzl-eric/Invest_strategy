@@ -1,0 +1,303 @@
+"""Verify the yfinance ETF lake (SOP L0–L7) and write the sign-off report.
+
+Checks (thresholds fixed before the first run, 2026-10-18)
+  L0  manifest status success; snapshot sha256 recomputed = manifest; clean rows = manifest
+  L1  bars schema; unique session per symbol; no NaN prices; naive session dates, UTC availability
+  L2  vs the XNYS calendar: sessions off the calendar FAIL; calendar sessions missing inside
+      [first, last] WARN; first session != Yahoo's first trade date FAIL; last session more
+      than 5 XNYS sessions before the run WARN
+  L3  prices > 0 and volume >= 0 FAIL; open/close outside [low, high] (rel 1e-6) WARN,
+      FAIL above 1% of a symbol's rows; total return vs Yahoo Adj Close: |diff| > 1e-4 on a
+      day without a distribution or split FAIL, > 5e-3 on an event day WARN;
+      |daily total return| > 25% WARN; >= 5 identical closes in a row WARN
+  L4  close_available_at = 16:00 ET of the session FAIL; PIT read keeps the session date
+  L5  second source (IBKR sample) — pending until PR 22 merges: WARN (owner 2026-10-18)
+  L6  golden values from the public record (closes as traded, split ratios) FAIL
+  L7  vendor revisions / deleted sessions vs the previous snapshot WARN
+
+Output: data/verification/yfinance/bars/etf_us/<run date>/report.{json,md}
+Usage:  python -m alpha_research.quant_data.verify_etf
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Any, Optional
+
+import numpy as np
+import pandas as pd
+
+from alpha_research.quant_data.connectors import yfinance_etf as yfe
+from alpha_research.quant_data.paths import DataLakeConfig, dataset_root
+from alpha_research.quant_data.pipelines.ingest_etf_bars import ACTIONS_ID, BARS_ID
+from alpha_research.quant_data.qconfig import QuantDataSettings
+from alpha_research.quant_data.spec import DatasetLayer
+
+REPO = Path(__file__).resolve().parents[2]
+OHLC_FAIL_SHARE = 0.01
+TR_TOL_PLAIN, TR_TOL_EVENT = 1e-4, 5e-3
+BIG_MOVE, STALE_RUN, STALE_SESSIONS = 0.25, 5, 5
+
+#: (symbol, session, field, value) — public record, independent of this pipeline.
+GOLDEN = [
+    ("SPY", "2020-03-16", "close", 239.85),
+    ("SPY", "2020-03-23", "close", 222.95),
+    ("SLV", "2008-07-24", "split_ratio", 10.0),
+    ("IWM", "2005-06-09", "split_ratio", 2.0),
+    ("UNG", "2018-01-05", "split_ratio", 0.25),
+    ("USO", "2020-04-29", "split_ratio", 0.125),
+]
+
+
+def _runs(values: np.ndarray) -> int:
+    """Longest run of identical consecutive values."""
+    if len(values) == 0:
+        return 0
+    change = np.flatnonzero(np.diff(values) != 0)
+    edges = np.concatenate(([-1], change, [len(values) - 1]))
+    return int(np.diff(edges).max())
+
+
+def check_symbol(
+    bars: pd.DataFrame,
+    snap: pd.DataFrame,
+    *,
+    sessions: pd.DatetimeIndex,
+    inception: Optional[str],
+) -> dict[str, Any]:
+    """Every per-symbol check; returns counts and up to 20 example dates each."""
+    fails: dict[str, Any] = {}
+    warns: dict[str, Any] = {}
+
+    def note(bucket: dict, key: str, mask: pd.Series) -> None:
+        if bool(mask.any()):
+            bucket[key] = {
+                "n": int(mask.sum()),
+                "dates": [str(d.date()) for d in bars.loc[mask, "session_date"][:20]],
+            }
+
+    # L1
+    if list(bars.columns) != list(yfe.BARS_COLUMNS):
+        fails["schema"] = list(bars.columns)
+    note(fails, "duplicate_session", bars["session_date"].duplicated())
+    note(fails, "nan_price", bars[["open", "high", "low", "close"]].isna().any(axis=1))
+    if (
+        bars["session_date"].dt.tz is not None
+        or str(bars["close_available_at"].dt.tz) != "UTC"
+    ):
+        fails["timezone"] = True
+
+    # L2
+    days = pd.DatetimeIndex(bars["session_date"])
+    off = ~days.isin(sessions)
+    note(fails, "off_calendar", pd.Series(off, index=bars.index))
+    inside = sessions[(sessions >= days.min()) & (sessions <= days.max())]
+    missing = inside.difference(days)
+    if len(missing):
+        warns["missing_sessions"] = {
+            "n": len(missing),
+            "dates": [str(d.date()) for d in missing[:20]],
+        }
+    if inception and str(days.min().date()) != inception:
+        fails["start_not_inception"] = {
+            "first": str(days.min().date()),
+            "inception": inception,
+        }
+    if (sessions > days.max()).sum() > STALE_SESSIONS:
+        warns["stale_end"] = str(days.max().date())
+
+    # L3
+    note(
+        fails,
+        "non_positive_price",
+        (bars[["open", "high", "low", "close"]] <= 0).any(axis=1),
+    )
+    note(fails, "negative_volume", bars["volume"] < 0)
+    lo = bars[["open", "close"]].min(axis=1) < bars["low"] * (1 - 1e-6)
+    hi = bars[["open", "close"]].max(axis=1) > bars["high"] * (1 + 1e-6)
+    bad = lo | hi
+    note(fails if bad.mean() > OHLC_FAIL_SHARE else warns, "ohlc_outside_range", bad)
+    event = (
+        (snap["dividend"] != 0)
+        | (snap["capital_gain"] != 0)
+        | (snap["split_ratio"] != 1)
+    )
+    diff = (bars["ret_total"] - snap["adj_close"].pct_change()).abs()
+    note(fails, "tr_vs_adj_close_plain", (diff > TR_TOL_PLAIN) & ~event)
+    note(warns, "tr_vs_adj_close_event", (diff > TR_TOL_EVENT) & event)
+    note(warns, "big_move", bars["ret_total"].abs() > BIG_MOVE)
+    longest = _runs(bars["close"].to_numpy())
+    if longest >= STALE_RUN:
+        warns["stale_close_run"] = longest
+
+    # L4
+    expected = (
+        pd.to_datetime(
+            bars["session_date"].dt.strftime("%Y-%m-%d") + f" {yfe.CLOSE_TIME}"
+        )
+        .dt.tz_localize(yfe.ET)
+        .dt.tz_convert("UTC")
+    )
+    note(fails, "availability", bars["close_available_at"] != expected)
+
+    return {
+        "rows": len(bars),
+        "first": str(days.min().date()),
+        "last": str(days.max().date()),
+        "zero_volume_days": int((bars["volume"] == 0).sum()),
+        "fail": fails,
+        "warn": warns,
+    }
+
+
+def golden(
+    bars: dict[str, pd.DataFrame], actions: dict[str, pd.DataFrame]
+) -> list[dict]:
+    out = []
+    for sym, day, field, want in GOLDEN:
+        frame = actions.get(sym) if field == "split_ratio" else bars.get(sym)
+        key = "ex_date" if field == "split_ratio" else "session_date"
+        got = None
+        if frame is not None:
+            row = frame.loc[frame[key] == pd.Timestamp(day), field]
+            got = float(row.iloc[0]) if len(row) else None
+        tol = 1e-9 if field == "split_ratio" else 0.006  # closes are quoted to the cent
+        ok = got is not None and abs(got - want) <= tol
+        out.append(
+            {
+                "symbol": sym,
+                "session": day,
+                "field": field,
+                "want": want,
+                "got": got,
+                "pass": ok,
+            }
+        )
+    return out
+
+
+def verify(
+    settings: Optional[QuantDataSettings] = None, today: Optional[str] = None
+) -> dict:
+    import exchange_calendars as xcals
+
+    settings = settings or QuantDataSettings.from_env()
+    today = today or date.today().isoformat()
+    lake = DataLakeConfig(root=settings.data_lake_root)
+    raw_root = dataset_root(lake, layer=DatasetLayer.RAW, dataset_id=BARS_ID)
+    bars_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=BARS_ID)
+    actions_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=ACTIONS_ID)
+    manifest = json.loads((bars_root / "_ingest_manifest.json").read_text())
+
+    cal = xcals.get_calendar("XNYS", start="1990-01-01")
+    sessions = cal.sessions_in_range(cal.first_session, today).tz_localize(None)
+    report: dict[str, Any] = {
+        "dataset": BARS_ID.slug(),
+        "run_date": today,
+        "fail": {},
+        "warn": {},
+    }
+    if manifest.get("status") != "success":
+        report["fail"]["L0_manifest"] = manifest.get("error", manifest.get("status"))
+
+    per_symbol: dict[str, Any] = {}
+    all_bars: dict[str, pd.DataFrame] = {}
+    all_actions: dict[str, pd.DataFrame] = {}
+    for entry in manifest.get("files", []):
+        sym = entry["symbol"]
+        snap = pd.read_parquet(raw_root / entry["snapshot"])
+        bars = pd.read_parquet(bars_root / f"symbol={sym}" / "part-000.parquet")
+        all_bars[sym] = bars
+        all_actions[sym] = pd.read_parquet(
+            actions_root / f"symbol={sym}" / "part-000.parquet"
+        )
+        res = check_symbol(
+            bars, snap, sessions=sessions, inception=entry.get("inception")
+        )
+        if yfe.snapshot_sha256(snap) != entry["sha256"]:
+            res["fail"]["L0_sha256"] = True
+        if len(bars) != entry["rows"]:
+            res["fail"]["L0_rows"] = {"clean": len(bars), "manifest": entry["rows"]}
+        if entry.get("revised_sessions") or entry.get("deleted_sessions"):
+            res["warn"]["L7_revisions"] = {
+                "revised": entry.get("revised_sessions"),
+                "deleted": entry.get("deleted_sessions"),
+                "sample": entry.get("revision_sample"),
+            }
+        per_symbol[sym] = res
+
+    gold = golden(all_bars, all_actions)
+    if not all(g["pass"] for g in gold):
+        report["fail"]["L6_golden"] = [g for g in gold if not g["pass"]]
+    report["warn"][
+        "L5_second_source"
+    ] = "pending: IBKR sample cross-check after PR 22 (owner 2026-10-18)"
+    report["golden"] = gold
+    report["rows"] = sum(r["rows"] for r in per_symbol.values())
+    report["per_symbol"] = per_symbol
+    any_fail = report["fail"] or any(r["fail"] for r in per_symbol.values())
+    any_warn = report["warn"] or any(r["warn"] for r in per_symbol.values())
+    report["status"] = "FAIL" if any_fail else ("WARN" if any_warn else "PASS")
+    report["manifest_started_at"] = manifest.get("started_at")
+    report["code"] = manifest.get("code")
+    return report
+
+
+def write_report(report: dict, out: Path) -> Path:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(json.dumps(report, indent=2, default=str) + "\n")
+    lines = [
+        f"# ETF bars verification (yfinance) — {report['run_date']}",
+        "",
+        f"**Status: {report['status']}** — {report['rows']:,} sessions, "
+        f"{len(report['per_symbol'])} symbols",
+        "",
+        f"- Dataset-level FAIL: `{json.dumps(report['fail'], default=str)}`",
+        f"- Dataset-level WARN: `{json.dumps(report['warn'], default=str)}`",
+        f"- Golden: {sum(g['pass'] for g in report['golden'])}/{len(report['golden'])} pass",
+        "",
+        "| symbol | sessions | first | last | zero-vol days | FAIL | WARN |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for sym, r in report["per_symbol"].items():
+        fl = ", ".join(
+            f"{k}({v['n']})" if isinstance(v, dict) and "n" in v else k
+            for k, v in r["fail"].items()
+        )
+        wn = ", ".join(
+            f"{k}({v['n']})" if isinstance(v, dict) and "n" in v else k
+            for k, v in r["warn"].items()
+        )
+        lines.append(
+            f"| {sym} | {r['rows']:,} | {r['first']} | {r['last']} | {r['zero_volume_days']} | {fl or '—'} | {wn or '—'} |"
+        )
+    (out / "report.md").write_text("\n".join(lines) + "\n")
+    return out / "report.json"
+
+
+def main() -> int:
+    from alpha_research.quant_data.tracker import record_safely
+
+    report = verify()
+    out = REPO / "data/verification/yfinance/bars/etf_us" / report["run_date"]
+    path = write_report(report, out)
+    n_fail = sum(bool(r["fail"]) for r in report["per_symbol"].values())
+    record_safely(
+        "verify",
+        BARS_ID.slug(),
+        f"sessions {report['rows']:,}, {len(report['per_symbol'])} symbols; "
+        f"symbols with FAIL {n_fail}; golden "
+        f"{sum(g['pass'] for g in report['golden'])}/{len(report['golden'])}; "
+        "IBKR cross-check pending",
+        status=report["status"],
+        ref=str(path),
+    )
+    print("STATUS", report["status"], "->", path)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

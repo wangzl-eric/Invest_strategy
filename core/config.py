@@ -8,14 +8,17 @@ import yaml
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
-# Load .env file if it exists (for environment variables like FLEX_TOKEN)
+from core.paths import repo_root, shared_path
+
+# Load .env file if it exists (for environment variables like FLEX_TOKEN).
+# A worktree has no .env of its own (gitignored), so fall back to the main checkout's.
 try:
     from dotenv import load_dotenv
 
-    # Load .env from project root (parent of backend directory)
-    env_path = Path(__file__).parent.parent / ".env"
-    if env_path.exists():
-        load_dotenv(env_path)
+    for env_path in (repo_root() / ".env", shared_path(".env")):
+        if env_path.exists():
+            load_dotenv(env_path)
+            break
 except ImportError:
     # python-dotenv not installed, skip
     pass
@@ -39,8 +42,11 @@ class IBKRConfig(BaseSettings):
 class DatabaseConfig(BaseSettings):
     """Database configuration."""
 
+    # Absolute path in the main checkout, so every worktree and CWD shares one DB
+    # (pool state + trial ledger). Override with DB_URL.
     url: str = Field(
-        default="sqlite:///./ibkr_analytics.db", description="Database connection URL"
+        default=f"sqlite:///{shared_path('ibkr_analytics.db')}",
+        description="Database connection URL",
     )
     echo: bool = Field(default=False, description="Echo SQL queries")
 

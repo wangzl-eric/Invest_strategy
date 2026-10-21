@@ -38,6 +38,9 @@
     - id: FUT-KI-1
       what: phantom Sunday sessions GC 2011-08-07 and CL 2014-02-23 (VA-006)
       resolved: 2026-10-02 — pipeline drops weekend trade dates (`weekend_session`); verifier fails on weekend sessions
+    - id: FUT-KI-4
+      what: expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months, SR3 serials from 2022-07-22)
+      resolved: 2026-10-18 — research series come from `quant_data/futures/continuous.py` (active months only, OI-crossover rolls; WP-1.3a) and `curve_features.py` (WP-1.3b); raw `rank` in `lake.get_futures_chain` still orders by expiry
   known_issues:
     - id: FUT-KI-2
       what: RTY sessions 2017-07-06 and 2017-07-07 precede the CME launch (2017-07-10); no OI; causes the RTY "early roll" flag
@@ -48,10 +51,6 @@
       cause: unknown — final settlement (SOQ) record missing; raw not yet checked (vendor gap vs our filter)
       workaround: roll before expiry (rank 1 on expiry day)
       fix: inspect raw statistics for those dates
-    - id: FUT-KI-4
-      what: expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months, SR3 serials from 2022-07-22)
-      workaround: filter to active months or pick by OI when building continuous research series
-      fix: add an active-month / OI-based continuous series to the research API
 
 - dataset: databento/options_chain/cme_*/1d   # 26 E-mini S&P option parents: ES, EW, EW1-4, E1A-E5D
   version: rebuild 2026-09-30 → 2026-10-01 (point-in-time identities, SOP E20), 48,950,698 rows
@@ -106,3 +105,59 @@
     - ts_event = bar OPEN (UTC); the settlement bar is e.g. 13:28 CT for CL (14:28–14:30 ET window), 14:59 CT for ES
     - a missing minute means no trade, never zero volume
     - holiday Globex trading carries the next trade date (rolled in the pipeline)
+
+- dataset: yfinance/bars/etf_us/1d   # with yfinance/corporate_actions/etf_us/1d (same ingest)
+  version: ingest 2026-10-18 (yfinance full history, raw snapshot ingest=2026-10-18), 146,873 sessions, 2,443 action rows, 28 ETFs (config/universe/etf_lake.yaml)
+  report: data/verification/yfinance/bars/etf_us/2026-10-18/report.json
+  status: WARN
+  signed_off_by: user
+  signed_off_at: 2026-10-18
+  exceptions:
+    - check_id: L5_second_source
+      key: all symbols
+      justification: Stooq blocks scripted downloads; the IBKR historical sample cross-check is deferred until PR 22 (IBKR client) merges (owner decision 2026-10-18)
+      evidence: report.json warn.L5_second_source
+    - check_id: L3_big_move
+      key: SLV 2026-01-30 (−28.5%), USO 2020-03-09 (−25.3%), USO 2020-04-21 (−25.1%)
+      justification: real market moves (silver crash, also in the signed-off CME SI chain; oil price war; negative WTI)
+      evidence: report.json per_symbol.*.warn.big_move
+    - check_id: L3_stale_close_run
+      key: BIL 19 sessions (2011-07/08), SGOV 13 (2020-10), SHY 5 (2012-12), CPER 9 (2012), BNO 6 (2010)
+      justification: T-bill ETFs priced flat at zero rates; CPER / BNO illiquid early history
+      evidence: report.json per_symbol.*.warn.stale_close_run
+  known_issues:
+    - id: ETF-KI-1
+      what: closes on zero-volume sessions are unreliable (CPER −33% / +50% round trips 2014-12-04/05 and 2015-02-02/03)
+      workaround: never treat a zero-volume close as a traded price; liquidity-based admission dates per symbol
+      fix: liquidity admission rule in the core-pool selection (WP-1.1b)
+
+- dataset: fred/macro/global/native
+  version: ingest 2026-10-18 (FRED latest vintage, raw snapshot ingest=2026-10-18), 177,410 observations, 31 series (quant_data.pit lag table)
+  report: data/verification/fred/macro/global/2026-10-18/report.json
+  status: WARN
+  signed_off_by: user
+  signed_off_at: 2026-10-18
+  exceptions:
+    - check_id: L2_gaps
+      key: CPIAUCSL / CPILFESL / UNRATE 2025-10 (FRED-KI-2); DEXJPUS 1971-08 (FX markets closed, Nixon shock); RRPONTSYD 24 gaps 2010–2013 (facility idle)
+      justification: observations were never published; keep the gaps explicit, never interpolate
+      evidence: report.json per_series.*.warn.gaps
+    - check_id: L2_future_dated
+      key: IORB 2026-10-19
+      justification: administered rate FRED lists one day ahead; availability is still date + 1 day
+      evidence: report.json per_series.IORB.warn
+    - check_id: verifier_thresholds
+      key: L2 gap limit 1.5x native spacing; staleness = lag + one period + 15 days
+      justification: revised after run 1, before sign-off — 2x missed the single missing month of Oct 2025; a fixed limit flagged PCE released on schedule
+      evidence: alpha_research/quant_data/verify_fred.py docstring
+  known_issues:
+    - id: FRED-KI-1
+      what: ICE BofA OAS (BAMLH0A0HYM2, BAMLC0A0CM) available only as a rolling ~3-year window (from 2023-10-17)
+      workaround: no pre-2023 backtest may use them; ETF-based credit proxy or another licensed source
+      fix: owner decision on a credit-spread source
+    - id: FRED-KI-2
+      what: October 2025 CPI / core CPI / UNRATE never published (federal shutdown)
+      workaround: as-of joins carry September one extra month; month-over-month changes span two months
+      fix: none
+  notes_for_research:
+    - values are FRED's latest vintage; lag shifting does not remove revision look-ahead in monthly / quarterly series
