@@ -68,6 +68,7 @@ class FlexTrade:
     asset_category: Optional[str] = None
     underlying_symbol: Optional[str] = None
     multiplier: float = 1.0
+    fx_rate_to_base: Optional[float] = None  # trade currency -> account base
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for database insertion."""
@@ -136,6 +137,26 @@ class FlexCashTransaction:
     transaction_type: str  # Deposits, Withdrawals, Dividends, etc.
     description: str
     symbol: Optional[str] = None
+    # reportDate: the statement day the cash hits; used to align flows with NAV
+    report_date: Optional[datetime] = None
+    settle_date: Optional[datetime] = None
+    fx_rate_to_base: float = 1.0
+    asset_category: Optional[str] = None
+    conid: Optional[str] = None
+
+    @property
+    def amount_in_base(self) -> float:
+        """Amount converted to the account's base currency."""
+        return self.amount * self.fx_rate_to_base
+
+    @property
+    def is_external_flow(self) -> bool:
+        """True for deposits/withdrawals (capital moved in or out by the owner).
+
+        Dividends, withholding tax, interest and fees are investment income or
+        cost and stay inside the return; only external flows are stripped out.
+        """
+        return self.transaction_type.strip().lower() in EXTERNAL_FLOW_TYPES
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary."""
@@ -143,12 +164,80 @@ class FlexCashTransaction:
             "account_id": self.account_id,
             "transaction_id": self.transaction_id,
             "date": self.date,
+            "report_date": self.report_date,
+            "settle_date": self.settle_date,
             "currency": self.currency,
             "amount": self.amount,
+            "fx_rate_to_base": self.fx_rate_to_base,
+            "amount_in_base": self.amount_in_base,
             "type": self.transaction_type,
             "description": self.description,
             "symbol": self.symbol,
+            "asset_category": self.asset_category,
+            "conid": self.conid,
         }
+
+
+# CashTransaction `type` values that are owner capital flows (lower-cased).
+# IBKR has used both spellings across statement versions.
+EXTERNAL_FLOW_TYPES = {
+    "deposits/withdrawals",
+    "deposits & withdrawals",
+    "deposits",
+    "withdrawals",
+}
+
+
+@dataclass
+class FlexEquitySummary:
+    """One day of account NAV from <EquitySummaryByReportDateInBase>.
+
+    All amounts are in the account's base currency (``currency``), which is
+    not necessarily USD.
+    """
+
+    account_id: str
+    report_date: datetime
+    currency: str
+    total: float  # NAV
+    cash: float = 0.0
+    stock: float = 0.0
+    options: float = 0.0
+    commodities: float = 0.0
+    bonds: float = 0.0
+    funds: float = 0.0
+    dividend_accruals: float = 0.0
+    interest_accruals: float = 0.0
+    total_long: float = 0.0
+    total_short: float = 0.0
+
+
+@dataclass
+class FlexMTMPerformance:
+    """One row of <MTMPerformanceSummaryInBase> (period P&L per underlying).
+
+    Amounts are in base currency. Rows without a conid are account-level
+    lines such as "P/L on FX Translation" or "Broker Interest"; the grand
+    "Total P/L" row is dropped at parse time so sums do not double count.
+    """
+
+    account_id: str
+    symbol: str
+    description: str
+    conid: str
+    asset_category: str
+    underlying_symbol: Optional[str] = None
+    report_date: Optional[datetime] = None
+    prev_close_quantity: float = 0.0
+    prev_close_price: float = 0.0
+    close_quantity: float = 0.0
+    close_price: float = 0.0
+    transaction_mtm: float = 0.0
+    prior_open_mtm: float = 0.0
+    commissions: float = 0.0
+    other: float = 0.0
+    total: float = 0.0
+    total_with_accruals: float = 0.0
 
 
 @dataclass
@@ -163,10 +252,15 @@ class FlexQueryResult:
     trades: List[FlexTrade] = field(default_factory=list)
     positions: List[FlexPosition] = field(default_factory=list)
     cash_transactions: List[FlexCashTransaction] = field(default_factory=list)
+    equity_summary: List[FlexEquitySummary] = field(default_factory=list)
+    mtm_performance: List[FlexMTMPerformance] = field(default_factory=list)
 
     # Account summary
     net_liquidation: Optional[float] = None
     total_cash: Optional[float] = None
+    base_currency: Optional[str] = None
+    # Latest <ConversionRate> per currency into base_currency
+    fx_rates: Dict[str, float] = field(default_factory=dict)
 
     # Raw response storage
     raw_xml: Optional[str] = None
@@ -409,14 +503,19 @@ class FlexQueryClient:
         trades = []
 
         # Find all Trade elements (may be nested under Trades or directly under FlexStatement)
-        for trade_elem in root.findall(".//Trade"):
+        trade_elems = root.findall(".//Trade")
+        # ORDER rows aggregate their EXECUTION rows; keep ORDER only when the
+        # query has no execution-level detail, otherwise fills double count.
+        has_executions = any(e.get("levelOfDetail") == "EXECUTION" for e in trade_elems)
+        allowed_levels = {"EXECUTION"} if has_executions else {"EXECUTION", "ORDER"}
+        for trade_elem in trade_elems:
             try:
                 # Get trade attributes
                 attrs = trade_elem.attrib
 
                 # Skip if not a trade execution
                 level_of_detail = attrs.get("levelOfDetail", "")
-                if level_of_detail and level_of_detail not in ["EXECUTION", "ORDER"]:
+                if level_of_detail and level_of_detail not in allowed_levels:
                     continue
 
                 trade = FlexTrade(
@@ -446,10 +545,16 @@ class FlexQueryClient:
                     asset_category=attrs.get("assetCategory"),
                     underlying_symbol=attrs.get("underlyingSymbol"),
                     multiplier=self._parse_float(attrs.get("multiplier", "1")) or 1.0,
+                    fx_rate_to_base=self._parse_float(attrs.get("fxRateToBase"))
+                    or None,
                 )
 
-                # Combine trade date and time if available
-                if trade.trade_time and trade.trade_date:
+                # dateTime ("yyyyMMdd;HHmmss") carries the execution time directly
+                exec_dt = self._parse_date(attrs.get("dateTime"))
+                if exec_dt is not None:
+                    trade.trade_date = exec_dt
+                # Otherwise combine trade date and time if available
+                elif trade.trade_time and trade.trade_date:
                     try:
                         time_parts = trade.trade_time.split(":")
                         if len(time_parts) >= 2:
@@ -477,6 +582,10 @@ class FlexQueryClient:
         for pos_elem in root.findall(".//OpenPosition"):
             try:
                 attrs = pos_elem.attrib
+
+                # LOT rows split a SUMMARY row by tax lot; keep one per position
+                if attrs.get("levelOfDetail") == "LOT":
+                    continue
 
                 position = FlexPosition(
                     account_id=attrs.get("accountId", account_id),
@@ -512,27 +621,39 @@ class FlexQueryClient:
         return positions
 
     def _parse_cash_transactions(
-        self, root: ET.Element, account_id: str
+        self, root: ET.Element, account_id: str, base_currency: str = ""
     ) -> List[FlexCashTransaction]:
-        """Parse cash transactions from Flex Query XML."""
+        """Parse cash transactions from Flex Query XML.
+
+        Only DETAIL rows are kept: a query with the "Summary" option also emits
+        SUMMARY rows that repeat the detail amounts.
+        """
         transactions = []
 
         for trans_elem in root.findall(".//CashTransaction"):
             try:
                 attrs = trans_elem.attrib
 
+                if attrs.get("levelOfDetail", "DETAIL") not in ("DETAIL", ""):
+                    continue
+
+                report_date = self._parse_date(attrs.get("reportDate"))
                 transaction = FlexCashTransaction(
                     account_id=attrs.get("accountId", account_id),
                     transaction_id=attrs.get("transactionID", ""),
-                    date=self._parse_date(
-                        attrs.get("dateTime") or attrs.get("reportDate")
-                    )
+                    date=self._parse_date(attrs.get("dateTime"))
+                    or report_date
                     or datetime.now(),
-                    currency=attrs.get("currency", "USD"),
+                    currency=attrs.get("currency") or base_currency,
                     amount=self._parse_float(attrs.get("amount", "0")),
                     transaction_type=attrs.get("type", ""),
                     description=attrs.get("description", ""),
-                    symbol=attrs.get("symbol"),
+                    symbol=attrs.get("symbol") or None,
+                    report_date=report_date,
+                    settle_date=self._parse_date(attrs.get("settleDate")),
+                    fx_rate_to_base=self._parse_float(attrs.get("fxRateToBase")) or 1.0,
+                    asset_category=attrs.get("assetCategory") or None,
+                    conid=attrs.get("conid") or None,
                 )
 
                 transactions.append(transaction)
@@ -544,16 +665,115 @@ class FlexQueryClient:
         logger.info(f"Parsed {len(transactions)} cash transactions from Flex Query")
         return transactions
 
+    def _parse_equity_summary(
+        self, root: ET.Element, account_id: str
+    ) -> List[FlexEquitySummary]:
+        """Parse daily NAV rows from <EquitySummaryByReportDateInBase>."""
+        rows = []
+
+        for elem in root.findall(".//EquitySummaryByReportDateInBase"):
+            attrs = elem.attrib
+            report_date = self._parse_date(attrs.get("reportDate"))
+            if report_date is None or not attrs.get("total", "").strip():
+                logger.warning("Skipping equity summary row without date or total")
+                continue
+            f = self._parse_float
+            rows.append(
+                FlexEquitySummary(
+                    account_id=attrs.get("accountId", account_id),
+                    report_date=report_date,
+                    currency=attrs.get("currency", ""),
+                    total=f(attrs.get("total")),
+                    cash=f(attrs.get("cash")),
+                    stock=f(attrs.get("stock")),
+                    options=f(attrs.get("options")),
+                    commodities=f(attrs.get("commodities")),
+                    bonds=f(attrs.get("bonds")),
+                    funds=f(attrs.get("funds")),
+                    dividend_accruals=f(attrs.get("dividendAccruals")),
+                    interest_accruals=f(attrs.get("interestAccruals")),
+                    total_long=f(attrs.get("totalLong")),
+                    total_short=f(attrs.get("totalShort")),
+                )
+            )
+
+        rows.sort(key=lambda r: r.report_date)
+        logger.info(f"Parsed {len(rows)} daily equity summary rows from Flex Query")
+        return rows
+
+    def _parse_mtm_performance(
+        self, root: ET.Element, account_id: str
+    ) -> List[FlexMTMPerformance]:
+        """Parse <MTMPerformanceSummaryUnderlying> rows (base currency)."""
+        rows = []
+
+        for elem in root.findall(".//MTMPerformanceSummaryInBase/*"):
+            attrs = elem.attrib
+            symbol = attrs.get("symbol", "")
+            conid = attrs.get("conid", "")
+            description = attrs.get("description", "")
+            if not symbol and not conid and description.lower().startswith("total"):
+                continue  # grand-total row; derivable by summing the others
+            f = self._parse_float
+            rows.append(
+                FlexMTMPerformance(
+                    account_id=attrs.get("accountId", account_id),
+                    symbol=symbol,
+                    description=description,
+                    conid=conid,
+                    asset_category=attrs.get("assetCategory", ""),
+                    underlying_symbol=attrs.get("underlyingSymbol") or None,
+                    report_date=self._parse_date(attrs.get("reportDate")),
+                    prev_close_quantity=f(attrs.get("prevCloseQuantity")),
+                    prev_close_price=f(attrs.get("prevClosePrice")),
+                    close_quantity=f(attrs.get("closeQuantity")),
+                    close_price=f(attrs.get("closePrice")),
+                    transaction_mtm=f(attrs.get("transactionMtm")),
+                    prior_open_mtm=f(attrs.get("priorOpenMtm")),
+                    commissions=f(attrs.get("commissions")),
+                    other=f(attrs.get("other")),
+                    total=f(attrs.get("total")),
+                    total_with_accruals=f(attrs.get("totalWithAccruals")),
+                )
+            )
+
+        logger.info(f"Parsed {len(rows)} MTM performance rows from Flex Query")
+        return rows
+
+    def _parse_fx_rates(self, root: ET.Element, base_currency: str) -> Dict[str, float]:
+        """Latest <ConversionRate> per currency into the base currency."""
+        latest: Dict[str, tuple] = {}
+        for elem in root.findall(".//ConversionRate"):
+            attrs = elem.attrib
+            if base_currency and attrs.get("toCurrency") != base_currency:
+                continue
+            ccy = attrs.get("fromCurrency", "")
+            rate = self._parse_float(attrs.get("rate"))
+            day = attrs.get("reportDate", "")
+            # Negative rates are IBKR's "no rate" sentinel (-1)
+            if not ccy or rate <= 0:
+                continue
+            if ccy not in latest or day > latest[ccy][0]:
+                latest[ccy] = (day, rate)
+        rates = {ccy: rate for ccy, (_, rate) in latest.items()}
+        if base_currency:
+            rates[base_currency] = 1.0
+        return rates
+
     def _parse_account_info(self, root: ET.Element) -> Dict[str, Any]:
         """Parse account information from Flex Query XML."""
         info = {}
 
-        # Look for EquitySummaryInBase or similar elements
+        # Older queries put the totals as attributes on <EquitySummaryInBase>;
+        # with "by report date" they live on its child rows instead (the
+        # container then has no attributes and must not be read as NAV = 0).
         equity_elem = root.find(".//EquitySummaryInBase")
-        if equity_elem is not None:
+        if equity_elem is not None and equity_elem.get("total"):
             attrs = equity_elem.attrib
             info["net_liquidation"] = self._parse_float(attrs.get("total", "0"))
             info["cash"] = self._parse_float(attrs.get("cash", "0"))
+            if attrs.get("currency"):
+                info["currency"] = attrs["currency"]
 
         # Also check AccountInformation
         account_elem = root.find(".//AccountInformation")
@@ -561,7 +781,8 @@ class FlexQueryClient:
             attrs = account_elem.attrib
             info["account_id"] = attrs.get("accountId", "")
             info["account_type"] = attrs.get("accountType", "")
-            info["currency"] = attrs.get("currency", "USD")
+            if attrs.get("currency"):
+                info["currency"] = attrs["currency"]
 
         return info
 
@@ -874,9 +1095,12 @@ class FlexQueryClient:
         logger.info("Detected XML format response")
         root = ET.fromstring(response_text)
 
-        # Get statement info
-        statement = root.find(".//FlexStatement") or root
-        attrs = statement.attrib if hasattr(statement, "attrib") else {}
+        # Get statement info (Element truthiness is its child count, so test
+        # for None explicitly)
+        statement = root.find(".//FlexStatement")
+        if statement is None:
+            statement = root
+        attrs = statement.attrib
 
         account_id = attrs.get("accountId", "")
         from_date = self._parse_date(attrs.get("fromDate")) or datetime.now()
@@ -884,10 +1108,24 @@ class FlexQueryClient:
         generated_at = self._parse_date(attrs.get("whenGenerated")) or datetime.now()
 
         # Parse all sections
+        account_info = self._parse_account_info(root)
+        equity_summary = self._parse_equity_summary(root, account_id)
+        base_currency = (
+            equity_summary[-1].currency if equity_summary else ""
+        ) or account_info.get("currency", "")
         trades = self._parse_trades(root, account_id)
         positions = self._parse_positions(root, account_id)
-        cash_transactions = self._parse_cash_transactions(root, account_id)
-        account_info = self._parse_account_info(root)
+        cash_transactions = self._parse_cash_transactions(
+            root, account_id, base_currency
+        )
+        mtm_performance = self._parse_mtm_performance(root, account_id)
+
+        net_liquidation = account_info.get("net_liquidation")
+        total_cash = account_info.get("cash")
+        if equity_summary:
+            # The latest daily row is the statement's closing NAV
+            net_liquidation = equity_summary[-1].total
+            total_cash = equity_summary[-1].cash
 
         result = FlexQueryResult(
             account_id=account_id or account_info.get("account_id", ""),
@@ -897,8 +1135,12 @@ class FlexQueryClient:
             trades=trades,
             positions=positions,
             cash_transactions=cash_transactions,
-            net_liquidation=account_info.get("net_liquidation"),
-            total_cash=account_info.get("cash"),
+            equity_summary=equity_summary,
+            mtm_performance=mtm_performance,
+            net_liquidation=net_liquidation,
+            total_cash=total_cash,
+            base_currency=base_currency or None,
+            fx_rates=self._parse_fx_rates(root, base_currency),
             raw_xml=response_text,
         )
 

@@ -134,10 +134,34 @@ curl -X POST "http://localhost:8000/api/flex-query/fetch-trades?query_id=789012"
 - Market Price, Market Value
 - Unrealized P&L, Realized P&L
 
-### Cash Transactions (FlexCashTransaction)
-- Date, Amount, Currency
-- Type (Dividend, Deposit, Withdrawal, etc.)
-- Description
+### Cash Transactions (FlexCashTransaction → `cash_transactions` table)
+- Date/time, report date, settle date, amount, currency, `fxRateToBase`
+- Type (Dividends, Withholding Tax, Broker Interest, Deposits/Withdrawals, ...)
+- Description, symbol, conid
+- Only `DETAIL` rows are kept; keyed on `(account_id, transactionID)`
+- `is_external_flow` is true for Deposits/Withdrawals only; dividends, tax and
+  interest stay inside the return
+
+### Daily NAV (EquitySummaryByReportDateInBase → `pnl_history` + `account_snapshots`)
+- One row per `reportDate`, in the account's **base currency** (read from the
+  statement — HKD for this account, not assumed USD)
+- `pnl_history.total_pnl` = NAV(t) − NAV(prev) − deposits/withdrawals with
+  `reportDate` in (prev, t], so `daily_return` is net of capital flows
+- `account_snapshots` carries cash (`total_cash_value`) and gross position value
+
+### MTM Performance (MTMPerformanceSummaryInBase → `mtm_performance_summary` table)
+- Period P&L per underlying in base currency (transaction MTM, prior-open MTM,
+  commissions, other, total), plus account-level lines such as "P/L on FX
+  Translation" and "Broker Interest"; the grand "Total P/L" row is dropped
+- Replaces the retired `mark-to-market` CSV query; a re-import of the same
+  period replaces that period's rows
+
+Every importer is idempotent: re-importing a statement updates rows in place
+and adds nothing. To import a saved statement without calling the API:
+
+```bash
+python -m core.flex_importer data/flex_reports/<date>/activity/<file>.xml
+```
 
 ## Recommended Flex Query Configuration
 
@@ -156,6 +180,13 @@ For a comprehensive trade history query, enable these fields in IBKR:
 - symbol, position, markPrice
 - positionValue, costBasisPrice, costBasisMoney
 - fifoPnlUnrealized, fifoPnlRealized
+
+**Net Asset Value (NAV) in Base:** enable "by report date" so the statement
+carries one `EquitySummaryByReportDateInBase` row per day.
+
+**Cash Transactions:** Detail level (not Summary).
+
+**Mark-to-Market Performance Summary in Base:** all fields.
 
 ## Troubleshooting
 

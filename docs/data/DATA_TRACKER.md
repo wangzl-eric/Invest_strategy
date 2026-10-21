@@ -69,6 +69,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-10-21
+
+- `note` `ibkr/account_data` — Flex activity XML import extended: daily NAV (EquitySummaryByReportDateInBase) -> pnl_history + account_snapshots with flow-adjusted total_pnl; CashTransaction -> new cash_transactions table; MTMPerformanceSummaryInBase -> new mtm_performance_summary table (replaces the retired mark-to-market CSV path). Base currency read from the statement. Re-import is idempotent. ([ref](../guides/FLEX_QUERY_SETUP.md))
+
 ### 2026-10-18
 
 - `resolve` `databento/futures_chain/cme/1d` **FUT-KI-4** — Resolved by the research API: quant_data/futures/continuous.py (WP-1.3a, PR #25) holds active months only with OI-crossover rolls, and curve_features.py (WP-1.3b, PR #26) builds legs from active months. Raw rank in lake.get_futures_chain still orders by expiry (documented in its docstring); use continuous()/futures_curve() for research series.
