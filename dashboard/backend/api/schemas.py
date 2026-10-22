@@ -47,6 +47,11 @@ class PositionResponse(BaseModel):
     # the instrument's `currency`: nav_value = contribution to NAV (futures: their
     # unrealized P&L), exposure = notional (options: on the underlying price; None
     # when that price is unknown). *_converted are in `value_currency`.
+    # Batch the holdings come from: "flex" (statement as-of date) or
+    # "tws_provisional" (today's live fetch); see core.positions
+    snapshot_id: Optional[str] = None
+    snapshot_source: Optional[str] = None
+    snapshot_taken_at: Optional[datetime] = None
     conid: Optional[str] = None
     multiplier: Optional[float] = None
     asset_category: Optional[str] = None

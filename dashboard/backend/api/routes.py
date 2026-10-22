@@ -2,7 +2,7 @@
 import io
 import logging
 import os
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 import numpy as np
@@ -21,7 +21,8 @@ from core.fx import FxTable, account_base_currency
 from core.ibkr_client import IBKRClient
 from core.instruments import instruments_by_conid, position_values
 from core.live_snapshots import choose_account_summary, latest_live_snapshot
-from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Position, Trade
+from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Trade
+from core.positions import latest_positions
 from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
 from dashboard.backend.api.schemas import (
     AccountSummaryResponse,
@@ -156,32 +157,20 @@ async def get_account_summary(
 @router.get("/positions", response_model=List[PositionResponse])
 async def get_positions(
     account_id: Optional[str] = Query(None, description="Account ID"),
+    as_of: Optional[date] = Query(
+        None,
+        description="Holdings from the latest Flex statement on or before this date",
+    ),
     ccy: Optional[str] = Query(
         None, description="Display currency, e.g. HKD or USD (default: account base)"
     ),
     db: Session = Depends(get_db),
 ):
-    """Get current positions."""
+    """Holdings from one position batch (core.positions): the newest by default
+    (today's TWS batch once newer than the last Flex statement, labelled
+    provisional), or the Flex statement on or before ``as_of``."""
     try:
-        query = db.query(Position).order_by(desc(Position.timestamp))
-
-        if account_id:
-            query = query.filter(Position.account_id == account_id)
-
-        # Get latest position for each symbol
-        positions = query.all()
-
-        # Group by symbol and get latest
-        latest_positions = {}
-        for pos in positions:
-            key = f"{pos.account_id}_{pos.symbol}"
-            if (
-                key not in latest_positions
-                or pos.timestamp > latest_positions[key].timestamp
-            ):
-                latest_positions[key] = pos
-
-        result = list(latest_positions.values())
+        snapshot, snapshot_source, result = latest_positions(db, account_id, as_of)
 
         fx, base, target = _currency_context(db, account_id, ccy)
         instruments = instruments_by_conid(db, [p.conid for p in result])
@@ -207,6 +196,8 @@ async def get_positions(
                 underlying_price=held_price.get(underlying) if underlying else None,
             )
             row.update(
+                snapshot_source=snapshot_source,
+                snapshot_taken_at=snapshot.taken_at,
                 multiplier=values["multiplier"],
                 asset_category=category,
                 underlying_symbol=underlying,

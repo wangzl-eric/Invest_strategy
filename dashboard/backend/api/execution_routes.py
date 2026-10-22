@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
-from dashboard.backend.auth import get_current_user_or_api_key
 from core.database import get_db
-from core.models import ExecutionFill, ExecutionOrder, PnLHistory, Position
+from core.models import ExecutionFill, ExecutionOrder, PnLHistory
+from core.positions import latest_positions
+from dashboard.backend.auth import get_current_user_or_api_key
 
 logger = logging.getLogger(__name__)
 
@@ -86,21 +87,15 @@ async def get_strategy_monitor_data(
     db: Session = Depends(get_db),
 ):
     """Aggregate data for the Strategy Monitor panel: positions, target weights placeholder, paper PnL, order log."""
-    # Current positions (latest per symbol)
-    pos_query = db.query(Position).order_by(desc(Position.timestamp))
-    if account_id:
-        pos_query = pos_query.filter(Position.account_id == account_id)
-    positions = pos_query.limit(500).all()
-    latest_positions = {}
-    for p in positions:
-        key = (p.account_id or "", p.symbol)
-        if key not in latest_positions or p.timestamp > latest_positions[key].timestamp:
-            latest_positions[key] = p
+    # Current holdings: one position batch (core.positions)
+    _, _, current = latest_positions(db, account_id)
 
     positions_list = []
     total_mv = 0.0
-    for p in latest_positions.values():
-        mv = p.market_value or (float(p.quantity or 0) * float(p.market_price or 0))
+    for p in current:
+        mv = p.market_value or (
+            float(p.quantity or 0) * float(p.market_price or 0) * (p.multiplier or 1)
+        )
         total_mv += abs(mv)
         positions_list.append(
             {

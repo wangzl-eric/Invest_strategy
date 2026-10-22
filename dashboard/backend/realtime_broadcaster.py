@@ -4,12 +4,11 @@ import logging
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import desc
-
 from core.database import get_db_context
 from core.ibkr_client import IBKRClient
 from core.live_snapshots import latest_live_snapshot
-from core.models import LiveSnapshot, Position
+from core.models import LiveSnapshot, PositionSnapshot
+from core.positions import latest_positions
 from dashboard.backend.data_fetcher import DataFetcher
 from dashboard.backend.websocket_manager import manager
 
@@ -92,27 +91,15 @@ class RealtimeBroadcaster:
         """Broadcast position updates."""
         try:
             with get_db_context() as db:
-                # Get latest positions grouped by account_id
-                latest_positions_query = (
-                    db.query(Position).order_by(desc(Position.timestamp)).all()
-                )
-
-                # Group by account_id and get latest per symbol
+                # Current holdings per account: one position batch (core.positions)
                 positions_by_account: Dict[str, Dict[str, Dict[str, Any]]] = {}
-                for pos in latest_positions_query:
-                    account_id = pos.account_id
-                    symbol = pos.symbol
-
-                    if account_id not in positions_by_account:
-                        positions_by_account[account_id] = {}
-
-                    key = f"{account_id}_{symbol}"
-                    if (
-                        key not in positions_by_account[account_id]
-                        or pos.timestamp
-                        > positions_by_account[account_id][key]["timestamp"]
-                    ):
-                        positions_by_account[account_id][symbol] = {
+                accounts = [
+                    r[0] for r in db.query(PositionSnapshot.account_id).distinct()
+                ]
+                for account_id in accounts:
+                    _, source, rows = latest_positions(db, account_id)
+                    positions_by_account[account_id] = {
+                        pos.symbol: {
                             "symbol": pos.symbol,
                             "sec_type": pos.sec_type,
                             "currency": pos.currency,
@@ -121,10 +108,14 @@ class RealtimeBroadcaster:
                             "market_price": pos.market_price,
                             "market_value": pos.market_value,
                             "unrealized_pnl": pos.unrealized_pnl,
+                            "multiplier": pos.multiplier,
+                            "snapshot_source": source,
                             "timestamp": pos.timestamp.isoformat()
                             if pos.timestamp
                             else None,
                         }
+                        for pos in rows
+                    }
 
                 # Compare with last known state and broadcast changes
                 for account_id, positions in positions_by_account.items():
