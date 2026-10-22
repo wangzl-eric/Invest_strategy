@@ -50,79 +50,37 @@ logger = logging.getLogger(__name__)
 
 
 def calculate_and_update_returns(account_id: str, db) -> None:
+    """Store time-weighted daily_return and cumulative_return on pnl_history rows.
+
+    Uses the shared returns engine (core.returns): flows at end of day, i.e.
+    ``(NAV_t - NAV_{t-1} - deposits/withdrawals in (t-1, t]) / NAV_{t-1}``, with
+    external flows read from cash_transactions. The first NAV row has no return
+    (NULL) and a cumulative return of 0.
     """
-    Calculate cash-flow-adjusted daily_return and cumulative_return for all
-    pnl_history records, excluding the effect of cash deposits / withdrawals.
+    from core.returns import daily_twr, load_nav_and_flows, twr_index
 
-    For Flex-imported records (total_cash IS NULL) the IBKR ``total_pnl``
-    field already represents the day's investment P&L (realized + unrealized +
-    dividends) and does *not* include cash flows, so:
-
-        daily_return = total_pnl / prev_day_net_liquidation
-
-    For live-API records (total_cash IS NOT NULL) ``total_pnl`` is a running
-    all-time cumulative figure, so we fall back to NAV percentage change.
-    """
     records = (
         db.query(PnLHistory)
         .filter(PnLHistory.account_id == account_id)
         .order_by(PnLHistory.date.asc())
         .all()
     )
-
-    if len(records) < 1:
+    if not records:
         return
 
-    data = []
-    for record in records:
-        data.append(
-            {
-                "id": record.id,
-                "date": record.date,
-                "net_liquidation": record.net_liquidation,
-                "total_pnl": record.total_pnl or 0.0,
-                "total_cash": record.total_cash,
-            }
-        )
+    nav, flows = load_nav_and_flows(db, account_id)
+    returns = daily_twr(nav, flows)
+    cumulative = twr_index(returns) - 1.0
+    by_day_return = {ts.date(): float(v) for ts, v in returns.items()}
+    by_day_cum = {ts.date(): float(v) for ts, v in cumulative.items()}
 
-    df = pd.DataFrame(data)
-    df = df.sort_values("date")
-
-    # Deduplicate: keep one record per calendar date (last entry wins)
-    df["cal_date"] = pd.to_datetime(df["date"]).dt.date
-    df = df.drop_duplicates(subset=["cal_date"], keep="last")
-
-    prev_nav = df["net_liquidation"].shift(1)
-
-    # Flex records have total_cash = NULL; their total_pnl is the daily
-    # investment P&L (excludes cash deposits/withdrawals).
-    is_flex = df["total_cash"].isna()
-
-    # PnL-based return for Flex records (cash-flow adjusted)
-    pnl_return = df["total_pnl"] / prev_nav
-
-    # NAV pct_change fallback for live-API records
-    nav_return = df["net_liquidation"].pct_change()
-
-    df["daily_return"] = pd.Series(dtype=float)
-    df.loc[is_flex, "daily_return"] = pnl_return[is_flex]
-    df.loc[~is_flex, "daily_return"] = nav_return[~is_flex]
-
-    df["cumulative_return"] = (1 + df["daily_return"].fillna(0)).cumprod() - 1
-    if len(df) > 0:
-        df.loc[df.index[0], "cumulative_return"] = 0.0
-
-    for _, row in df.iterrows():
-        record_id = row["id"]
-        daily_ret = row["daily_return"] if not pd.isna(row["daily_return"]) else None
-        cum_ret = (
-            row["cumulative_return"] if not pd.isna(row["cumulative_return"]) else 0.0
-        )
-
-        record = db.query(PnLHistory).filter(PnLHistory.id == record_id).first()
-        if record:
-            record.daily_return = float(daily_ret) if daily_ret is not None else None
-            record.cumulative_return = float(cum_ret) if cum_ret is not None else 0.0
+    last_cum = 0.0
+    for record in records:  # date order
+        day = record.date.date()
+        record.daily_return = by_day_return.get(day)
+        # Days without a return (first day, no NAV) carry the running cumulative
+        last_cum = by_day_cum.get(day, last_cum)
+        record.cumulative_return = last_cum
 
 
 def import_mark_to_market_performance_csv(
