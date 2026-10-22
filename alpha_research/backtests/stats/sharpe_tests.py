@@ -50,9 +50,12 @@ def probabilistic_sharpe_ratio(
     skew = stats.skew(excess)
     kurt = stats.kurtosis(excess, fisher=True)  # excess kurtosis
 
-    # Standard error of the Sharpe ratio (Lo 2002, adjusted for non-normality)
+    # Standard error of the Sharpe ratio (Bailey & López de Prado 2012):
+    #   sqrt((1 - g3*SR + (g4 - 1)/4 * SR^2) / (n - 1)) with g4 the RAW kurtosis.
+    # `kurt` is EXCESS kurtosis (g4 - 3), so (g4 - 1)/4 == (kurt + 2)/4. Using
+    # (kurt - 1)/4 understated the SE and overstated PSR/DSR (fixed 2026-10-01).
     sr_daily = mu / sigma
-    se = np.sqrt((1 - skew * sr_daily + ((kurt - 1) / 4) * sr_daily**2) / (n - 1))
+    se = np.sqrt((1 - skew * sr_daily + ((kurt + 2) / 4) * sr_daily**2) / (n - 1))
 
     if se == 0:
         return 0.0

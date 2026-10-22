@@ -793,10 +793,15 @@ class ExperimentLedger(Base):
     # sha256 of the economic spec (entrypoint excluded — see class docstring).
     manifest_hash = Column(String, nullable=False, index=True)
     run_id = Column(String, nullable=False, index=True)
-    verdict = Column(String, default="")  # PASS / REVISE
+    # PASS / REVISE / KILL / NON_TRADABLE / FORCED / PROVISIONAL
+    verdict = Column(String, default="")
     sharpe = Column(Float)  # net Sharpe at 1x costs
     psr = Column(Float)  # probabilistic Sharpe (feeds the FDR pass)
     dsr = Column(Float)  # deflated Sharpe at the effective n_trials
     n_trials_declared = Column(Integer, default=1)  # manifest floor at run time
     n_trials_effective = Column(Integer, default=1)  # ledger-derived count used
+    # v2 (2026-10-01; added to existing DBs by core.db_migrations):
+    evidence_tier = Column(String, default="novel")  # documented | novel (DSR gate)
+    final_run = Column(Boolean, default=False)  # embargo window unlocked
+    idea_ids = Column(String, default="")  # comma-separated IDEA-NNN ids
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)

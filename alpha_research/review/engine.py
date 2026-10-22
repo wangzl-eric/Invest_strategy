@@ -13,7 +13,7 @@ to (and must not) pre-shift its own output.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict
+from typing import Callable, Dict, Optional
 
 import numpy as np
 import pandas as pd
@@ -29,6 +29,9 @@ class BacktestResult:
     equity_curve: pd.DataFrame  # columns: date, portfolio_value
     weights: pd.DataFrame  # effective (post-shift) weights
     metrics: Dict[str, float] = field(default_factory=dict)
+    # Daily returns in excess of the risk-free rate (== daily_returns when no
+    # cash rate is given). Sharpe, PSR and DSR are computed on these.
+    excess_returns: Optional[pd.Series] = None
 
 
 def run_weights_backtest(
@@ -38,6 +41,10 @@ def run_weights_backtest(
     cost_bps: float = 5.0,
     shift_bars: int = 1,
     initial_cash: float = 100_000.0,
+    cash_rate: Optional[pd.Series] = None,
+    financing_spread: float = 0.0,
+    cost_fn: Optional[Callable[[pd.DataFrame, pd.DataFrame], pd.Series]] = None,
+    open_prices: Optional[pd.DataFrame] = None,
 ) -> BacktestResult:
     """Backtest target weights against close prices.
 
@@ -49,6 +56,18 @@ def run_weights_backtest(
             signal bar, 2 = conservative next-bar approximation). See
             ``ExecutionConvention.shift_bars``.
         initial_cash: Starting equity for the equity curve.
+        cash_rate: Optional DAILY risk-free rate (decimal, date-indexed, PIT).
+            The cash weight ``1 - sum(w)`` earns it when positive; when the book
+            is levered (``sum(w) > 1``) the borrowed amount pays it plus
+            ``financing_spread``. Metrics then use excess returns.
+        financing_spread: Annual spread over the risk-free rate on borrowing.
+        cost_fn: Optional cost model ``f(abs weight changes, prices) -> daily cost
+            as a fraction of NAV`` (e.g. ``costs.ibkr.IBKRFixedCost``); replaces
+            the flat ``cost_bps`` charge when given.
+        open_prices: When given, positions decided at the close of *t* are
+            filled at the OPEN of *t+1* (MOO): day *t+1* earns the overnight gap
+            on the previous holdings and open->close on the new ones. Requires
+            ``shift_bars=1``.
 
     Returns:
         BacktestResult with net daily returns, equity curve, effective
@@ -70,10 +89,23 @@ def run_weights_backtest(
 
     px = prices[common].sort_index()
     rets = px.pct_change()
+    if open_prices is not None:
+        if shift_bars != 1:
+            raise ValueError(
+                "open-price fills require shift_bars=1 (decide at t, fill at t+1 open)"
+            )
+        op = open_prices.reindex(index=px.index, columns=common)
+        gap = op / px.shift(1) - 1.0  # previous holdings: close(t) -> open(t+1)
+        intraday = px / op - 1.0  # new holdings: open(t+1) -> close(t+1)
 
-    # Align weights to the price calendar: a target set on day t holds
-    # (ffill) until the next target. Then apply the execution shift.
-    w = weights[common].sort_index().reindex(px.index).ffill()
+    # NaN semantics (formal, shared with the native engine):
+    #   * an all-NaN row issues no target -> the previous target is held;
+    #   * within an issued row, a NaN cell means NO position (weight 0).
+    # Issued targets then hold (ffill) until the next one; the execution shift
+    # is applied afterwards.
+    w = weights[common].sort_index()
+    issued = w.notna().any(axis=1)
+    w = w[issued].fillna(0.0).reindex(px.index).ffill()
     w_eff = w.shift(shift_bars)
 
     # Drop warmup rows where no position exists yet
@@ -86,15 +118,34 @@ def run_weights_backtest(
             f"only {len(w_eff)} usable bars after alignment — too short to review"
         )
 
-    gross = (w_eff * rets).sum(axis=1)
+    if open_prices is not None:
+        w_prev = w_eff.shift(1).fillna(0.0)
+        gross = (w_prev * gap.loc[w_eff.index]).fillna(0.0).sum(axis=1) + (
+            w_eff * intraday.loc[w_eff.index]
+        ).fillna(0.0).sum(axis=1)
+    else:
+        gross = (w_eff * rets).sum(axis=1)
 
     # Turnover: one-way sum of |weight changes|; day 1 = full entry.
     dw = w_eff.diff().abs()
     dw.iloc[0] = w_eff.iloc[0].abs()
     turnover = dw.sum(axis=1)
-    costs = turnover * (cost_bps / 10_000.0)
+    if cost_fn is not None:
+        fill_px = (op if open_prices is not None else px).loc[w_eff.index]
+        costs = cost_fn(dw, fill_px).reindex(w_eff.index).fillna(0.0)
+    else:
+        costs = turnover * (cost_bps / 10_000.0)
 
     net = (gross - costs).astype(float)
+
+    excess = net
+    if cash_rate is not None:
+        rf = cash_rate.reindex(net.index).ffill().fillna(0.0)
+        cash_w = 1.0 - w_eff.sum(axis=1)
+        borrow = rf + financing_spread / TRADING_DAYS
+        net = net + np.where(cash_w >= 0, cash_w * rf, cash_w * borrow)
+        net = pd.Series(net, index=w_eff.index, dtype=float)
+        excess = net - rf
 
     equity = (1.0 + net).cumprod() * initial_cash
     peak = equity.cummax()
@@ -103,7 +154,9 @@ def run_weights_backtest(
     n_days = len(net)
     vol = float(net.std() * np.sqrt(TRADING_DAYS))
     sharpe = (
-        float(net.mean() / net.std() * np.sqrt(TRADING_DAYS)) if net.std() > 0 else 0.0
+        float(excess.mean() / excess.std() * np.sqrt(TRADING_DAYS))
+        if excess.std() > 0
+        else 0.0
     )
     total_return = float(equity.iloc[-1] / initial_cash - 1.0)
 
@@ -126,6 +179,7 @@ def run_weights_backtest(
         equity_curve=equity_curve,
         weights=w_eff,
         metrics=metrics,
+        excess_returns=excess,
     )
 
 
@@ -149,6 +203,10 @@ def equal_weight_baseline(
     rebalance: str = "monthly",
     cost_bps: float = 5.0,
     shift_bars: int = 1,
+    cash_rate: Optional[pd.Series] = None,
+    financing_spread: float = 0.0,
+    cost_fn: Optional[Callable[[pd.DataFrame, pd.DataFrame], pd.Series]] = None,
+    open_prices: Optional[pd.DataFrame] = None,
 ) -> BacktestResult:
     """Equal-weight buy-and-rebalance baseline over the same universe.
 
@@ -162,7 +220,16 @@ def equal_weight_baseline(
     w = pd.DataFrame(np.nan, index=px.index, columns=px.columns)
     mask = px.index.isin(rebal_dates) | (px.index == px.index[0])
     w.loc[mask, :] = 1.0 / n
-    return run_weights_backtest(w, px, cost_bps=cost_bps, shift_bars=shift_bars)
+    return run_weights_backtest(
+        w,
+        px,
+        cost_bps=cost_bps,
+        shift_bars=shift_bars,
+        cash_rate=cash_rate,
+        financing_spread=financing_spread,
+        cost_fn=cost_fn,
+        open_prices=open_prices,
+    )
 
 
 __all__ = ["BacktestResult", "run_weights_backtest", "equal_weight_baseline"]

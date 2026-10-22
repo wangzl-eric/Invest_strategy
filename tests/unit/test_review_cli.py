@@ -4,6 +4,7 @@ import json
 import pytest
 
 import alpha_research.review.__main__ as review_cli
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 
 
 def _stub_result():
@@ -40,7 +41,9 @@ class TestReviewCLI:
         assert captured_run_review["force"] is False
         assert captured_run_review["tearsheet"] is True
         assert captured_run_review["register"] is True
-        assert captured_run_review["output_dir"] == "data/backtest_runs"
+        assert (
+            captured_run_review["output_dir"] == DEFAULT_RUN_ROOT
+        )  # shared main-checkout root
 
         printed = json.loads(capsys.readouterr().out)
         assert printed["run_id"] == "abcd1234"

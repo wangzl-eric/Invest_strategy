@@ -33,7 +33,7 @@ class TestStrategyManifest:
         assert m.track is Track.ETF_ROTATION
         assert m.rebalance.frequency == "monthly"
         assert m.rebalance.execution_convention is ExecutionConvention.T_CLOSE
-        assert m.promotion_rules.min_dsr == 0.95
+        assert m.promotion_rules.min_dsr is None  # defers to factory_config.yaml
         assert m.n_trials == 1
 
     def test_invalid_strategy_id_rejected(self):

@@ -9,7 +9,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | Dataset | Last ingest | Last verification | Sign-off | Open issues |
 |---|---|---|---|---|
 | `databento/bars/cme_futures/1m` | success 2026-10-12 · rows 88,143,269, sessions 2010-06-06 → 2026-09-27 | WARN 2026-10-12 | WARN 2026-10-13 | — |
-| `databento/futures_chain/cme/1d` | success 2026-09-30 · rows 260,259, sessions 2010-06-07 → 2026-09-25 | WARN 2026-09-30 | WARN 2026-10-02 | FUT-KI-2, FUT-KI-3, FUT-KI-4, VA-001, VA-003 |
+| `databento/futures_chain/cme/1d` | success 2026-09-30 · rows 260,259, sessions 2010-06-07 → 2026-09-25 | WARN 2026-09-30 | WARN 2026-10-02 | FUT-KI-2, FUT-KI-3, VA-001, VA-003 |
 | `databento/options_chain/cme_e1a/1d` | success 2026-10-01 · 230 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_e1b/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_e1c/1d` | success 2026-10-01 · 242 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
@@ -36,9 +36,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew2/1d` | success 2026-10-01 · 392 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew3/1d` | success 2026-09-30 · 256 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
+| `fred/macro/global/native` | success 2026-10-18 · rows 177,410, sessions 1919-01-01 → 2026-10-19 | WARN 2026-10-18 | WARN 2026-10-18 | FRED-KI-1, FRED-KI-2 |
 | `ibkr/account_data` | — | — | — | — |
+| `yfinance/bars/etf_us/1d` | success 2026-10-18 · rows 146,873, sessions 1993-01-29 → 2026-10-16 | WARN 2026-10-18 | WARN 2026-10-18 | ETF-KI-1 |
+| `yfinance/corporate_actions/etf_us/1d` | success 2026-10-18 · rows 2,443 (dividends, capital gains, splits; 28 symbols) | — | WARN 2026-10-18 | — |
 
-## Open known issues (7)
+## Open known issues (9)
 
 - **FUT-KI-2** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag.
   - workaround: start RTY at 2017-07-10
@@ -46,9 +49,6 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FUT-KI-3** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — 25 NaN settles on the expiring equity-index contract's expiry day (ES/NQ/RTY/SDA 2015-09 → 2019-03, NG 2010-11-24); cause unknown.
   - workaround: roll before expiry (rank 1 on expiry day)
   - fix: inspect raw statistics for those dates
-- **FUT-KI-4** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — Expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months; SR3 serials from 2022-07-22, OI 15).
-  - workaround: use active months or pick by OI for continuous research series
-  - fix: active-month / OI-based continuous series in the research API
 - **VA-001** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — Settle record with the wrong trading reference date: CLK0 −37.63 received 2020-04-20 carries ts_ref 2020-04-17.
   - status note: in ticket draft, user to submit
 - **VA-003** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — No settlement statistics on 6 vendor-degraded dates (2014-06-12, 2014-09-23..25, 2020-02-27, 2020-06-30).
@@ -57,12 +57,45 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: in ticket draft, user to submit
 - **VA-005** (`databento/options_chain/cme_es/1d`, vendor, since 2026-09-29) — Erroneous 'final' option settlements on 2016-08-22 (0.05) and 2024-02-01 (0.02); handled by preliminary corroboration.
   - status note: in ticket draft, user to submit
+- **FRED-KI-1** (`fred/macro/global/native`, issue, since 2026-10-18) — ICE BofA OAS series (BAMLH0A0HYM2 high yield, BAMLC0A0CM investment grade) are served on FRED as a rolling ~3-year window only (first observation 2023-10-17) under ICE licensing; history before that is not available from FRED. sector_rotation_v1 (retired) used BAMLH0A0HYM2.
+  - workaround: no pre-2023 backtest may use these series; use an ETF-based credit proxy (HYG / LQD vs duration-matched Treasuries, total return) or another licensed source
+  - fix: owner decision on a credit-spread source with full history
+- **FRED-KI-2** (`fred/macro/global/native`, issue, since 2026-10-18) — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01.
+  - workaround: an as-of join carries September forward for one extra month; month-over-month changes across the gap span two months
+  - fix: none (not published); keep the gap explicit, never interpolate
+- **ETF-KI-1** (`yfinance/bars/etf_us/1d`, issue, since 2026-10-18) — Closes on zero-volume sessions are unreliable for thinly traded ETFs: CPER prints -33% / +50% round trips on 2014-12-04/05 and 2015-02-02/03 (volume 0 on the first day). Zero-volume sessions: CPER 329, BNO 27, SOYB 19, USL 11, WEAT 7, EMB 1.
+  - workaround: do not treat a zero-volume close as a traded price; mask or carry forward, or start a symbol once it meets a liquidity rule (WP-1.1b admission)
+  - fix: liquidity-based admission dates per symbol in the core-pool rule (WP-1.1b)
 
 ## Log
 
-### 2026-10-16
+### 2026-10-21
 
 - `note` `ibkr/account_data` — Flex activity XML import extended: daily NAV (EquitySummaryByReportDateInBase) -> pnl_history + account_snapshots with flow-adjusted total_pnl; CashTransaction -> new cash_transactions table; MTMPerformanceSummaryInBase -> new mtm_performance_summary table (replaces the retired mark-to-market CSV path). Base currency read from the statement. Re-import is idempotent. ([ref](../guides/FLEX_QUERY_SETUP.md))
+
+### 2026-10-18
+
+- `resolve` `databento/futures_chain/cme/1d` **FUT-KI-4** — Resolved by the research API: quant_data/futures/continuous.py (WP-1.3a, PR #25) holds active months only with OI-crossover rolls, and curve_features.py (WP-1.3b, PR #26) builds legs from active months. Raw rank in lake.get_futures_chain still orders by expiry (documented in its docstring); use continuous()/futures_curve() for research series.
+- `ingest success` `yfinance/bars/etf_us/1d` — rows 146,873, sessions 1993-01-29 → 2026-10-16 ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 2,443 (dividends, capital gains, splits; 28 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `verify WARN` `yfinance/bars/etf_us/1d` — sessions 146,873, 28 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check pending ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
+- `issue` `yfinance/bars/etf_us/1d` **ETF-KI-1** — Closes on zero-volume sessions are unreliable for thinly traded ETFs: CPER prints -33% / +50% round trips on 2014-12-04/05 and 2015-02-02/03 (volume 0 on the first day). Zero-volume sessions: CPER 329, BNO 27, SOYB 19, USL 11, WEAT 7, EMB 1. ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
+- `ingest success` `fred/macro/global/native` — rows 177,410, sessions 1919-01-01 → 2026-10-19 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/global/native` — observations 177,410, 31 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+- `verify WARN` `fred/macro/global/native` — observations 177,410, 31 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+- `issue` `fred/macro/global/native` **FRED-KI-1** — ICE BofA OAS series (BAMLH0A0HYM2 high yield, BAMLC0A0CM investment grade) are served on FRED as a rolling ~3-year window only (first observation 2023-10-17) under ICE licensing; history before that is not available from FRED. sector_rotation_v1 (retired) used BAMLH0A0HYM2. ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+- `issue` `fred/macro/global/native` **FRED-KI-2** — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01. ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+- `signoff WARN` `yfinance/bars/etf_us/1d` — ETF bars signed off (146,873 sessions, 28 ETFs). Exceptions: IBKR second source pending (PR 22), genuine big moves, flat T-bill closes; ETF-KI-1 open ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
+- `signoff WARN` `yfinance/corporate_actions/etf_us/1d` — corporate actions signed off with the ETF bars (2,443 rows; golden split ratios 4/4) ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-18/report.json))
+- `signoff WARN` `fred/macro/global/native` — FRED macro signed off (177,410 observations, 31 series). Exceptions: unpublished observations, IORB future-dated; FRED-KI-1/2 open ([ref](../../data/verification/fred/macro/global/2026-10-18/report.json))
+
+### 2026-10-17
+
+- `note` `databento/futures_chain/cme/1d` — Research curve features (WP-1.3b): per availability date, front / next / third / far legs with annualised log carry, slope, curvature and realised roll yield; front = nearest eligible active month (FUT-KI-4), contracts past their roll deadline excluded (FUT-KI-3). Carry coverage 73% (ZN, 2-deep chain) to 100% (SR3); SI/HG 81% with serial-month fill-ins flagged; no curvature for the 2-deep chains or GC (4-deep). ([ref](../../alpha_research/quant_data/futures/curve_features.py))
+
+### 2026-10-16
+
+- `note` `databento/futures_chain/cme/1d` — Research continuous series (WP-1.3a): contract specs for the 15 roots + micros (expiry rules reproduce 1,829 of 1,833 lake expiries); OI-crossover rolls between active months with a deadline fallback, OI/volume used from their availability date; Panama / ratio / unadjusted series + roll table. FUT-KI-3 handled by never holding a contract on its last session, FUT-KI-4 by holding active months only — data unchanged, both stay open. Raw symbols recycle every decade (ESH7 = 2017 and 2027): key contracts by symbol + expiry. ([ref](../../alpha_research/quant_data/futures/continuous.py))
 
 ### 2026-10-13
 
@@ -189,17 +222,17 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ### 2026-09-30
 
+- `ingest success` `databento/options_chain/cme_ew1/1d` — rows 2,492,237, months 2010-06 → 2026-09 (196); record counts match job ([ref](../../data_lake/clean/databento/options_chain/cme_ew1/1d/_ingest_manifest.json))
 - `verify WARN` `databento/futures_chain/cme/1d` — rows 260,269; NaN settles 58; early rolls 2; ZQ identity 107/107; golden failures 0 ([ref](../../data/verification/databento/futures_chain/cme/2026-09-30/report.json))
+- `note` `ibkr/account_data` — Account data (.env with credentials, Flex reports, notebook NAV outputs, hardcoded account id) purged from git history; data/flex_reports/ and data/pa_reports/ now git-ignored. Credentials must be rotated.
+- `ingest success` `databento/options_chain/cme_ew2/1d` — rows 2,432,417, months 2010-06 → 2026-09 (196); record counts match job ([ref](../../data_lake/clean/databento/options_chain/cme_ew2/1d/_ingest_manifest.json))
 - `vendor` `databento/futures_chain/cme/1d` **VA-006** — Legacy Sunday re-sends with a Sunday ts_ref create phantom sessions GC 2011-08-07 and CL 2014-02-23. ([ref](vendor_anomalies.md))
 - `issue` `databento/futures_chain/cme/1d` **FUT-KI-1** — Phantom Sunday sessions GC 2011-08-07 (3 NaN rows) and CL 2014-02-23 (5 NaN rows + 1 spurious settle); the calendar check missed them. ([ref](../../config/data_exceptions.yaml))
 - `issue` `databento/futures_chain/cme/1d` **FUT-KI-2** — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag. ([ref](../../config/data_exceptions.yaml))
 - `issue` `databento/futures_chain/cme/1d` **FUT-KI-3** — 25 NaN settles on the expiring equity-index contract's expiry day (ES/NQ/RTY/SDA 2015-09 → 2019-03, NG 2010-11-24); cause unknown. ([ref](../../config/data_exceptions.yaml))
 - `issue` `databento/futures_chain/cme/1d` **FUT-KI-4** — Expiry ranking puts illiquid serial months at rank 0/2 (GC/SI serial months; SR3 serials from 2022-07-22, OI 15). ([ref](../../config/data_exceptions.yaml))
-- `signoff WARN` `databento/futures_chain/cme/1d` — Signed off with FUT-KI-1..4 open; exceptions in config/data_exceptions.yaml. ([ref](../../data/verification/databento/futures_chain/cme/2026-09-30/report.json))
-- `note` `ibkr/account_data` — Account data (.env with credentials, Flex reports, notebook NAV outputs, hardcoded account id) purged from git history; data/flex_reports/ and data/pa_reports/ now git-ignored. Credentials must be rotated.
-- `ingest success` `databento/options_chain/cme_ew1/1d` — rows 2,492,237, months 2010-06 → 2026-09 (196); record counts match job ([ref](../../data_lake/clean/databento/options_chain/cme_ew1/1d/_ingest_manifest.json))
-- `ingest success` `databento/options_chain/cme_ew2/1d` — rows 2,432,417, months 2010-06 → 2026-09 (196); record counts match job ([ref](../../data_lake/clean/databento/options_chain/cme_ew2/1d/_ingest_manifest.json))
 - `ingest success` `databento/options_chain/cme_e2a/1d` — rows 1,153,750, months 2017-04 → 2026-09 (114); record counts match job ([ref](../../data_lake/clean/databento/options_chain/cme_e2a/1d/_ingest_manifest.json))
+- `signoff WARN` `databento/futures_chain/cme/1d` — Signed off with FUT-KI-1..4 open; exceptions in config/data_exceptions.yaml. ([ref](../../data/verification/databento/futures_chain/cme/2026-09-30/report.json))
 - `ingest success` `databento/options_chain/cme_e4a/1d` — rows 1,064,921, months 2017-04 → 2026-09 (114); record counts match job ([ref](../../data_lake/clean/databento/options_chain/cme_e4a/1d/_ingest_manifest.json))
 - `ingest success` `databento/options_chain/cme_e1c/1d` — rows 1,133,791, months 2016-09 → 2026-09 (121); record counts match job ([ref](../../data_lake/clean/databento/options_chain/cme_e1c/1d/_ingest_manifest.json))
 - `ingest success` `databento/options_chain/cme_e2c/1d` — rows 1,146,993, months 2016-09 → 2026-09 (121); record counts match job ([ref](../../data_lake/clean/databento/options_chain/cme_e2c/1d/_ingest_manifest.json))

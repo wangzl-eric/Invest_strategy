@@ -28,6 +28,7 @@ class DatasetFrequency(str, Enum):
     MINUTE = "1m"
     HOUR = "1h"
     DAY = "1d"
+    NATIVE = "native"  # each series at its own release frequency (macro)
 
 
 class MarketDataKind(str, Enum):
@@ -43,6 +44,7 @@ class MarketDataKind(str, Enum):
     FX_RATES = "fx_rates"
     ONCHAIN = "onchain"
     NEWS = "news"
+    MACRO = "macro"
 
 
 @dataclass(frozen=True)

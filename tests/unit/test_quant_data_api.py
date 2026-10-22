@@ -14,11 +14,14 @@ from alpha_research.quant_data.ticker_map import TickerInfo
 
 @pytest.fixture
 def cache_dirs(monkeypatch, tmp_path):
-    """Redirect the prices dir (and a sibling fred/ dir) into tmp_path."""
+    """Redirect legacy prices/fred dirs and the write-back cache into tmp_path."""
     prices = tmp_path / "prices"
     prices.mkdir()
     (tmp_path / "fred").mkdir()
     monkeypatch.setattr(api, "_PRICES_DIR", prices)
+    monkeypatch.setattr(api, "_FRED_DIR", tmp_path / "fred")
+    monkeypatch.setattr(api, "_CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(api, "_COVERAGE_PATH", tmp_path / "cache" / "_coverage.json")
     return tmp_path
 
 
@@ -76,66 +79,45 @@ def _write_fred_parquet(fred_dir, series_id, dates, value, fname):
 
 
 @pytest.mark.unit
-class TestReadParquetPrices:
+class TestReadLocal:
     def test_reads_matching_ticker(self, cache_dirs):
         prices = cache_dirs / "prices"
         _write_price_parquet(prices, "SPY", pd.bdate_range("2020-01-01", periods=20))
-        out = api._read_parquet_prices("SPY", "2020-01-01", "2020-02-01")
-        assert out is not None
-        assert (out["ticker"].str.upper() == "SPY").all()
+        out = api._read_local("SPY", is_macro=False)
+        assert out is not None and (out["ticker"].str.upper() == "SPY").all()
 
-    def test_missing_ticker_returns_none(self, cache_dirs):
+    def test_missing_ticker_or_no_files_returns_none(self, cache_dirs):
+        assert api._read_local("SPY", is_macro=False) is None
+        _write_price_parquet(
+            cache_dirs / "prices", "SPY", pd.bdate_range("2020-01-01", periods=10)
+        )
+        assert api._read_local("TLT", is_macro=False) is None
+
+    def test_unions_fragments_across_files(self, cache_dirs):
+        """A short fragment must never mask a longer history in another file."""
         prices = cache_dirs / "prices"
-        _write_price_parquet(prices, "SPY", pd.bdate_range("2020-01-01", periods=10))
-        assert api._read_parquet_prices("TLT", "2020-01-01", "2020-02-01") is None
-
-    def test_no_files_returns_none(self, cache_dirs):
-        assert api._read_parquet_prices("SPY", "2020-01-01", "2020-02-01") is None
-
-
-@pytest.mark.unit
-class TestReadParquetMacro:
-    def test_prefers_freshest_matching_file(self, cache_dirs):
-        fred = cache_dirs / "fred"
-        # Stale bundle ends earlier; fresh per-series cache ends later.
-        _write_fred_parquet(
-            fred,
-            "DGS10",
-            pd.bdate_range("2020-01-01", periods=10),
-            1.0,
-            "stale.parquet",
+        _write_price_parquet(
+            prices, "SPY", pd.bdate_range("2026-06-01", periods=5), "a_frag.parquet"
         )
-        _write_fred_parquet(
-            fred,
-            "DGS10",
-            pd.bdate_range("2020-01-01", periods=40),
-            2.0,
-            "fresh.parquet",
+        _write_price_parquet(
+            prices, "SPY", pd.bdate_range("2010-01-04", periods=300), "z_long.parquet"
         )
-        out = api._read_parquet_macro("DGS10", "2020-01-01", "2020-04-01")
-        assert out is not None
-        # Fresh file extends further than the stale one
-        assert out["date"].max() > pd.Timestamp("2020-01-20")
+        out = api._read_local("SPY", is_macro=False)
+        assert out["date"].min() == pd.Timestamp("2010-01-04")
+        assert out["date"].max() >= pd.Timestamp("2026-06-01")
+        assert out["date"].is_unique
 
-    def test_searches_fred_dir(self, cache_dirs):
+    def test_macro_searches_fred_dir_and_unions(self, cache_dirs):
         fred = cache_dirs / "fred"
         _write_fred_parquet(
-            fred,
-            "VIXCLS",
-            pd.bdate_range("2021-01-01", periods=30),
-            18.0,
-            "vix.parquet",
+            fred, "DGS10", pd.bdate_range("2020-01-01", periods=10), 1.0, "a.parquet"
         )
-        out = api._read_parquet_macro("VIXCLS", "2021-01-01", "2021-03-01")
-        assert out is not None
-        assert (out["series_id"] == "VIXCLS").all()
-
-    def test_no_match_returns_none(self, cache_dirs):
-        fred = cache_dirs / "fred"
         _write_fred_parquet(
-            fred, "DGS10", pd.bdate_range("2021-01-01", periods=5), 1.0, "x.parquet"
+            fred, "DGS10", pd.bdate_range("2020-01-01", periods=40), 2.0, "b.parquet"
         )
-        assert api._read_parquet_macro("UNRATE", "2021-01-01", "2021-03-01") is None
+        out = api._read_local("DGS10", is_macro=True)
+        assert len(out) == 40 and (out["series_id"] == "DGS10").all()
+        assert api._read_local("UNRATE", is_macro=True) is None
 
 
 # ---------------------------------------------------------------------------
@@ -176,9 +158,11 @@ class TestFetchSingle:
         )
         monkeypatch.setattr(api, "_fetch_yfinance", lambda *a, **k: fresh)
         out = api._fetch_single(_price_info("SPY"), "2020-01-01", "2024-01-10", None)
-        assert (out["close"] == 200.0).all()
-        # Refreshed result written back to cache dir
-        assert (prices / "SPY.parquet").exists()
+        # fresh rows win inside their range; older local rows are kept, never dropped
+        assert (out[out["date"] >= "2024-01-01"]["close"] == 200.0).all()
+        assert out["date"].min() == pd.Timestamp("2020-01-01")
+        # Refreshed result written to the write-back cache
+        assert (cache_dirs / "cache" / "SPY.parquet").exists()
 
     def test_cache_miss_fetches_and_writes(self, cache_dirs, monkeypatch):
         prices = cache_dirs / "prices"
@@ -196,7 +180,8 @@ class TestFetchSingle:
         monkeypatch.setattr(api, "_fetch_yfinance", lambda *a, **k: fetched)
         out = api._fetch_single(_price_info("QQQ"), "2023-01-01", "2023-01-10", None)
         assert not out.empty
-        assert (prices / "QQQ.parquet").exists()
+        assert (cache_dirs / "cache" / "QQQ.parquet").exists()
+        assert not (prices / "QQQ.parquet").exists()
 
     def test_api_failure_falls_back_to_stale_cache(self, cache_dirs, monkeypatch):
         prices = cache_dirs / "prices"
@@ -669,3 +654,73 @@ class TestFetchFred:
         assert list(out.columns) == ["date", "series_id", "value"]
         assert (out["series_id"] == "DGS10").all()
         assert out["value"].tolist() == [3.5, 3.6]
+
+
+def _px(ticker, dates, close=100.0):
+    return pd.DataFrame(
+        {
+            "date": pd.to_datetime(dates),
+            "ticker": ticker,
+            "open": 1.0,
+            "high": 1.0,
+            "low": 1.0,
+            "close": close,
+            "volume": 1,
+        }
+    )
+
+
+@pytest.mark.unit
+class TestTruncationRegression:
+    """The 2026-09-29 bug: DFF cached as a 60-row window masked its full history."""
+
+    def test_short_fragment_triggers_full_refetch(self, cache_dirs, monkeypatch):
+        _write_fred_parquet(
+            cache_dirs / "prices",
+            "DFF",
+            pd.bdate_range("2026-06-01", periods=60),
+            5.3,
+            "DFF.parquet",
+        )
+        calls = []
+
+        def _fred(sid, start, end):
+            calls.append(start)
+            dates = pd.bdate_range(start, end)
+            return pd.DataFrame({"date": dates, "series_id": sid, "value": 1.0})
+
+        monkeypatch.setattr(api, "_fetch_fred", _fred)
+        out = api._fetch_single(_fred_info("DFF"), "2010-01-01", "2026-08-21", None)
+        assert calls == ["2010-01-01"]
+        assert out["date"].min() <= pd.Timestamp("2010-01-04")
+        assert len(out) > 4000
+
+    def test_cache_never_shrinks_on_narrow_request(self, cache_dirs, monkeypatch):
+        monkeypatch.setattr(
+            api, "_fetch_yfinance", lambda t, s, e: _px(t, pd.bdate_range(s, e))
+        )
+        api._fetch_single(_price_info("SPY"), "2010-01-01", "2024-01-10", None)
+        # a narrow, later request must not shrink the cache
+        api._fetch_single(_price_info("SPY"), "2024-06-01", "2024-07-01", None)
+        cached = pd.read_parquet(cache_dirs / "cache" / "SPY.parquet")
+        assert pd.to_datetime(cached["date"]).min() <= pd.Timestamp("2010-01-04")
+
+    def test_confirmed_inception_stops_refetch_loop(self, cache_dirs, monkeypatch):
+        calls = []
+
+        def _yf(t, s, e):
+            calls.append(s)
+            return _px(
+                t, pd.bdate_range(max(pd.Timestamp(s), pd.Timestamp("2018-06-19")), e)
+            )
+
+        monkeypatch.setattr(api, "_fetch_yfinance", _yf)
+        end = date.today().isoformat()
+        api._fetch_single(_price_info("XLC"), "2010-01-01", end, None)
+        assert api.confirmed_inception("XLC") == pd.Timestamp("2018-06-19")
+        api._fetch_single(_price_info("XLC"), "2010-01-01", end, None)
+        assert len(calls) == 1  # second call served from cache: gap is inception
+
+    def test_unsupported_source_raises(self, cache_dirs):
+        with pytest.raises(ValueError, match="not supported"):
+            api._fetch_single(_price_info("SPY"), "2020-01-01", "2020-02-01", "stooq")

@@ -5,6 +5,11 @@
 > `alpha_research/research/RESEARCH_PHILOSOPHY.md` (the constitution / single source of
 > truth) → see its §0 Document Canon for the full map. Roadmap detail now lives in
 > `EXECUTION_PLAN.md`.
+>
+> **2026-10-01:** `EXECUTION_PLAN.md` **v2** (next-gen research factory) supersedes several
+> constraints of this brief — the tradable universe (personal-trading compliance list, ETFs
+> long-only), the strategy tracks, the data budget ($0) and the agent team. Where this brief and
+> v2 disagree, v2 wins.
 
 ## Goal
 

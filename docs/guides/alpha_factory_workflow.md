@@ -1,5 +1,10 @@
 # Alpha Factory — Goal-Oriented Agentic Research Pipeline (v1.0)
 
+> **Superseded 2026-10-01 by `EXECUTION_PLAN.md` v2.** The S0–S7 stage stack, the persona
+> agents and the gate values below are replaced by the v2 research flow (§3.5: card → quick
+> screen → proposal + adversarial review → formal review → final run → owner promotion) and by
+> `factory_config.yaml` v2. Kept for history until `PLAYBOOK.md` lands (WP-2.6).
+
 > Consolidated 2026-06-12. Build + operating spec for the automated quant research
 > workflow: **data in, validated low-correlation strategies out**.
 >

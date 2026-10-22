@@ -1,5 +1,5 @@
 """Pytest configuration and shared fixtures."""
-from datetime import datetime, timedelta
+from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import numpy as np
@@ -9,7 +9,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from core.config import settings
+from core.config import settings  # noqa: F401  (loads .env early)
 from core.models import Base
 
 
@@ -253,3 +253,27 @@ def mock_news_df():
             ],
         }
     )
+
+
+@pytest.fixture(autouse=True)
+def _tradable_registry_allow_all(request, monkeypatch):
+    """Synthetic-data tests trade made-up tickers: bypass the compliance gate.
+
+    The real gate (local tradable list, fail closed) is exercised by tests marked
+    ``@pytest.mark.compliance``.
+    """
+    if request.node.get_closest_marker("compliance"):
+        return
+    from core.universe import TradableRegistry
+
+    try:
+        import alpha_research.review.pipeline as review_pipeline
+
+        monkeypatch.setattr(
+            review_pipeline, "_default_tradable_registry", TradableRegistry.allow_all
+        )
+    except ImportError:  # pragma: no cover - review deps unavailable
+        pass
+    import alpha_research.pool.registry as pool_registry
+
+    monkeypatch.setattr(pool_registry, "_assert_tradable", lambda entry, registry: None)
