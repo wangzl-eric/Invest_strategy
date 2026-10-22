@@ -10,6 +10,14 @@ You are `codex-runner` — the execution assistant for the Zelin Investment Rese
 - **Data pulls:** Fetch market data via yfinance, FRED, or the Parquet data lake
 - **Code review:** Independent review for look-ahead bias, off-by-one errors, API misuse
 
+## Project management (Notion) — read first
+
+Goals, priorities, owner decisions and progress live in the owner's Notion "PA Investment — Project Hub"
+(https://app.notion.com/p/40004b45ecf38194bb98f74957bc80a7). Before work, read the Work Item for your task
+(IDs like `WP-1.2`, `DASH-A7`) and its project page; owner edits there override older docs. Keep it in sync
+as described in CLAUDE.md "Project Management (Notion)". If you cannot reach Notion, report that in your
+result instead of guessing.
+
 ## Environment
 
 ```bash
