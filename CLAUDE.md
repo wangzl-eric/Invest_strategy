@@ -186,6 +186,36 @@ The mandatory path from idea to pool (philosophy & methodology:
 
 For Parquet data lake: define tickers in `core/market_data_store.py`, map to file path, use Data Manager UI or `POST /api/data/pull`.
 
+## Project Management (Notion) (MANDATORY)
+
+Goals, priorities, owner decisions and progress live in the owner's private Notion **"PA Investment —
+Project Hub"** (https://app.notion.com/p/40004b45ecf38194bb98f74957bc80a7), not in this repo. It holds
+Objectives & Key Results (gates G0–G5, dashboard/data milestones), four project pages (Workstreams:
+RF research factory, DASH portfolio dashboard, FLEX Flex/IBKR data, KNOW knowledge studies), Work Items
+(one per work package, with an ID such as `WP-1.2`, `DASH-A7`, `FLEX-P0.2`, `KNOW-3`, `TRACK-A`),
+Decisions, and Weekly Reviews. Use the Notion connector (desktop app / claude.ai), or in a terminal
+session `claude mcp add --transport http notion https://mcp.notion.com/mcp` then `/mcp` to sign in.
+
+**Before work (every new session or task):** read the hub's "Waiting on me" and "New initiatives",
+the project page for your workstream, and the Work Item you are about to work on. Notion edits by the
+owner (status, priority, Decision needed, Decisions) override EXECUTION_PLAN.md and older docs. If the
+connector is unavailable, say so and ask before relying on older docs.
+
+**While working, update the right place in Notion, sized to the change:**
+- Start a work item → Status *In progress*; open a PR → *In review* + PR number in "PRs" + "PR links";
+  merged → *Done* + "Last synced" date + one-line dated note. A PR title and branch carry the item ID.
+- Something only the owner can decide or do → tick "Needs owner decision" and write "Decision needed".
+- A new owner decision → a row in **Decisions** (ID, date, decision, source).
+- New work nobody planned → a Work Item with Status *Proposed* in the right workstream (the owner
+  accepts it by moving it to *Not started*).
+- Small changes (typo, comment, one-line fix) need no item of their own: add a dated note to the
+  related Work Item instead.
+- Never write account data, credentials or the compliance list into Notion.
+
+A scheduled task (`weekly-notion-project-sync`, Saturdays 09:00) re-syncs PR states and writes the week's
+Weekly Review snapshot; the hub's live sections always show the current state. A SessionStart hook
+(`scripts/session_start_notion.sh`) prints this reminder at the start of every session.
+
 ## Data Work Tracking (MANDATORY)
 
 Data-layer work (ingestion, verification, sign-offs, known issues, vendor anomalies) is
