@@ -132,6 +132,27 @@ class LiveSnapshot(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class FxRate(Base):
+    """Daily FX rate from an IBKR Flex <ConversionRate> row: 1 from_currency = rate to_currency.
+
+    IBKR reports every currency into the account's base currency once per report
+    date; core.fx derives inverses and crosses (e.g. HKD -> USD) from these.
+    """
+
+    __tablename__ = "fx_rates"
+    __table_args__ = (
+        UniqueConstraint("date", "from_currency", "to_currency", name="uq_fx_rate"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    date = Column(DateTime, nullable=False, index=True)  # report date, midnight
+    from_currency = Column(String, nullable=False, index=True)
+    to_currency = Column(String, nullable=False, index=True)
+    rate = Column(Float, nullable=False)
+    source = Column(String, nullable=False, default="flex")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class CashTransaction(Base):
     """Cash movement from an IBKR Flex <CashTransaction> row.
 

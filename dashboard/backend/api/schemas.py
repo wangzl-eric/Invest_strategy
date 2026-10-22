@@ -19,6 +19,8 @@ class AccountSummaryResponse(BaseModel):
     equity: Optional[float] = None
     # "flex" = official end-of-day close; "tws_provisional" = today's live reading
     source: Optional[str] = None
+    # Currency of every money field above (the ?ccy= display currency)
+    currency: Optional[str] = None
 
 
 class PositionResponse(BaseModel):
@@ -36,6 +38,11 @@ class PositionResponse(BaseModel):
     market_price: Optional[float] = None
     market_value: Optional[float] = None
     unrealized_pnl: Optional[float] = None
+    # avg_cost / market_price / market_value / unrealized_pnl are in `currency`
+    # (the instrument's); the *_converted values are in `value_currency` (?ccy=)
+    value_currency: Optional[str] = None
+    market_value_converted: Optional[float] = None
+    unrealized_pnl_converted: Optional[float] = None
 
 
 class PnLResponse(BaseModel):
@@ -49,6 +56,8 @@ class PnLResponse(BaseModel):
     total_pnl: Optional[float] = None
     net_liquidation: Optional[float] = None
     total_cash: Optional[float] = None
+    # Currency of the money fields above (the ?ccy= display currency)
+    currency: Optional[str] = None
 
 
 class PnLTimeSeriesPoint(BaseModel):
@@ -84,6 +93,10 @@ class TradeResponse(BaseModel):
     commission: Optional[float] = 0.0
     realized_pnl: Optional[float] = None
     realized_pnl_base: Optional[float] = None
+    # price / commission / realized_pnl are in `currency` (the trade's);
+    # realized_pnl_converted is in `value_currency` (?ccy=)
+    value_currency: Optional[str] = None
+    realized_pnl_converted: Optional[float] = None
 
 
 class PerformanceMetricResponse(BaseModel):
@@ -229,7 +242,10 @@ class PerformanceAnalyticsResponse(BaseModel):
         None, description="Money-weighted return over the whole period"
     )
     net_external_flows: Optional[float] = Field(
-        None, description="Deposits minus withdrawals over the period (base ccy)"
+        None, description="Deposits minus withdrawals over the period"
+    )
+    currency: Optional[str] = Field(
+        None, description="Currency of money values and of the return series"
     )
 
     # Time series data

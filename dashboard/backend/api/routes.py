@@ -17,6 +17,7 @@ from core.database import get_db
 from core.db_utils import import_all_flex_data
 from core.flex_importer import import_flex_query_result
 from core.flex_query_client import FlexQueryClient, FlexQueryError
+from core.fx import FxTable, account_base_currency
 from core.ibkr_client import IBKRClient
 from core.live_snapshots import choose_account_summary, latest_live_snapshot
 from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Position, Trade
@@ -72,10 +73,25 @@ def _finite_or_none(value) -> Optional[float]:
     return value if np.isfinite(value) else None
 
 
+def _currency_context(db: Session, account_id: Optional[str], ccy: Optional[str]):
+    """(FxTable, base currency, display currency); 400 if no rates for the pair."""
+    base = account_base_currency(db, account_id)
+    target = (ccy or base).upper()
+    fx = FxTable.from_db(db)
+    if target != base and fx.rate(base, target, datetime.utcnow()) is None:
+        raise HTTPException(
+            status_code=400, detail=f"No FX rates available for {base} -> {target}"
+        )
+    return fx, base, target
+
+
 @router.get("/account/summary", response_model=AccountSummaryResponse)
 async def get_account_summary(
     account_id: Optional[str] = Query(None, description="Account ID"),
     current_user: Optional = Depends(get_current_user_or_api_key),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get latest account summary."""
@@ -113,6 +129,20 @@ async def get_account_summary(
         if not summary:
             raise HTTPException(status_code=404, detail="No account snapshot found")
 
+        # Both Flex and TWS account values are in the account's base currency
+        fx, base, target = _currency_context(db, summary["account_id"], ccy)
+        for key in (
+            "total_cash_value",
+            "net_liquidation",
+            "buying_power",
+            "gross_position_value",
+            "available_funds",
+            "excess_liquidity",
+            "equity",
+        ):
+            summary[key] = fx.convert(summary[key], base, target, summary["timestamp"])
+        summary["currency"] = target
+
         return AccountSummaryResponse(**summary)
 
     except HTTPException:
@@ -125,6 +155,9 @@ async def get_account_summary(
 @router.get("/positions", response_model=List[PositionResponse])
 async def get_positions(
     account_id: Optional[str] = Query(None, description="Account ID"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get current positions."""
@@ -149,8 +182,23 @@ async def get_positions(
 
         result = list(latest_positions.values())
 
-        return [PositionResponse(**model_to_dict(p)) for p in result]
+        fx, base, target = _currency_context(db, account_id, ccy)
+        out = []
+        for p in result:
+            row = model_to_dict(p)
+            local = p.currency or base
+            row["value_currency"] = target
+            row["market_value_converted"] = fx.convert(
+                p.market_value, local, target, p.timestamp
+            )
+            row["unrealized_pnl_converted"] = fx.convert(
+                p.unrealized_pnl, local, target, p.timestamp
+            )
+            out.append(PositionResponse(**row))
+        return out
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error fetching positions: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -162,6 +210,9 @@ async def get_pnl(
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
     limit: int = Query(100, description="Maximum number of records"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get PnL history."""
@@ -196,7 +247,21 @@ async def get_pnl(
             },
         )
 
-        response = [PnLResponse(**model_to_dict(p)) for p in pnl_records]
+        # pnl_history is in the account's base currency; convert at each row's date
+        fx, base, target = _currency_context(db, account_id, ccy)
+        response = []
+        for p in pnl_records:
+            row = model_to_dict(p)
+            for key in (
+                "realized_pnl",
+                "unrealized_pnl",
+                "total_pnl",
+                "net_liquidation",
+                "total_cash",
+            ):
+                row[key] = fx.convert(row[key], base, target, p.date)
+            row["currency"] = target
+            response.append(PnLResponse(**row))
 
         # Log a small preview of the series for debugging (first/last item only)
         if response:
@@ -222,6 +287,8 @@ async def get_pnl(
 
         return response
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error fetching PnL: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -326,6 +393,9 @@ async def get_trades(
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
     limit: int = Query(100, description="Maximum number of records"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get trade history."""
@@ -343,8 +413,24 @@ async def get_trades(
 
         trades = query.limit(limit).all()
 
-        return [TradeResponse(**model_to_dict(t)) for t in trades]
+        fx, base, target = _currency_context(db, account_id, ccy)
+        out = []
+        for tr in trades:
+            row = model_to_dict(tr)
+            row["value_currency"] = target
+            if tr.realized_pnl_base is not None:
+                row["realized_pnl_converted"] = fx.convert(
+                    tr.realized_pnl_base, tr.base_currency or base, target, tr.exec_time
+                )
+            else:
+                row["realized_pnl_converted"] = fx.convert(
+                    tr.realized_pnl, tr.currency or base, target, tr.exec_time
+                )
+            out.append(TradeResponse(**row))
+        return out
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error fetching trades: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -1191,11 +1277,14 @@ async def get_performance_analytics(
         True, description="Include S&P 500 benchmark comparison"
     ),
     rolling_window: int = Query(30, description="Rolling window for metrics (days)"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get comprehensive performance analytics including returns, metrics, and benchmark comparison."""
     # Try to get from cache first
-    cache_key = f"performance:analytics:{account_id}:{start_date}:{end_date}:{include_benchmark}:{rolling_window}"
+    cache_key = f"performance:analytics:{account_id}:{start_date}:{end_date}:{include_benchmark}:{rolling_window}:{ccy}"
     cached_result = cache_manager.get(cache_key)
     if cached_result is not None:
         return cached_result
@@ -1281,7 +1370,10 @@ async def get_performance_analytics(
 
         # Time-weighted daily returns net of deposits/withdrawals, and the metric
         # suite shared with the research backtests (core.returns / core.performance)
-        nav, flows = load_nav_and_flows(db, account_id, start_date, end_date)
+        fx, base, target = _currency_context(db, account_id, ccy)
+        nav, flows = load_nav_and_flows(
+            db, account_id, start_date, end_date, currency=target
+        )
         returns = daily_twr(nav, flows)
         if len(returns) < 2:
             return PerformanceAnalyticsResponse(
@@ -1293,6 +1385,13 @@ async def get_performance_analytics(
 
         df = df.loc[df.index.isin(returns.index)].copy()
         df["daily_return"] = returns.reindex(df.index)
+        if target != base:  # equity curve in the display currency, at each day's rate
+            df["net_liquidation"] = (
+                nav.groupby(nav.index.normalize()).last().reindex(df.index)
+            )
+            df["total_pnl"] = [
+                fx.convert(v, base, target, day) for day, v in df["total_pnl"].items()
+            ]
         cumulative = twr_index(returns)
 
         total_return = twr["total_return"]
@@ -1398,6 +1497,7 @@ async def get_performance_analytics(
             money_weighted_return=_finite_or_none(money_weighted["annualized"]),
             money_weighted_return_period=_finite_or_none(money_weighted["period"]),
             net_external_flows=_finite_or_none(net_flows),
+            currency=target,
             sortino_ratio=_finite_or_none(sortino),
             max_drawdown=_finite_or_none(max_drawdown),
             calmar_ratio=_finite_or_none(calmar),
