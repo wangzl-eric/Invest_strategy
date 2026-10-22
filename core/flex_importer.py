@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Dict, Iterable, List, Optional
 
 import pandas as pd
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from core.database import get_db_context
 from core.fx import upsert_fx_rates
@@ -550,6 +550,23 @@ def _safe_float(row, col: str) -> Optional[float]:
         return None
 
 
+def trade_exec_id(flex_trade: "FlexTrade") -> Optional[str]:
+    """The trades.exec_id a Flex trade row is stored under; None if it is skipped.
+
+    Rows without a symbol, and summary rows (zero quantity and price), are not
+    trades. Rows without an IBKR execution or trade id get a key built from their
+    details. Shared with core.reconciliation so both count the same trades.
+    """
+    if not flex_trade.symbol or flex_trade.symbol == "nan":
+        return None
+    if flex_trade.quantity == 0 and flex_trade.price == 0:
+        return None
+    exec_id = flex_trade.exec_id or flex_trade.trade_id
+    if not exec_id or exec_id.strip() == "" or exec_id == "nan":
+        exec_id = f"{flex_trade.symbol}_{flex_trade.trade_date.strftime('%Y%m%d%H%M%S')}_{flex_trade.side}_{abs(flex_trade.quantity)}"
+    return exec_id
+
+
 def import_trades_from_flex(
     trades: List["FlexTrade"], base_currency: Optional[str] = None
 ) -> int:
@@ -570,20 +587,9 @@ def import_trades_from_flex(
     seen = set()
     with get_db_context() as db:
         for flex_trade in trades:
-            # Generate a unique exec_id if not provided
-            exec_id = flex_trade.exec_id or flex_trade.trade_id
-            if not exec_id or exec_id.strip() == "" or exec_id == "nan":
-                # Generate exec_id from trade details
-                exec_id = f"{flex_trade.symbol}_{flex_trade.trade_date.strftime('%Y%m%d%H%M%S')}_{flex_trade.side}_{abs(flex_trade.quantity)}"
-
-            # Skip trades with no meaningful data
-            if not flex_trade.symbol or flex_trade.symbol == "nan":
-                logger.debug("Skipping trade with no symbol")
-                continue
-
-            # Skip trades with zero quantity and zero price (summary rows)
-            if flex_trade.quantity == 0 and flex_trade.price == 0:
-                logger.debug(f"Skipping summary row for {flex_trade.symbol}")
+            exec_id = trade_exec_id(flex_trade)
+            if exec_id is None:
+                logger.debug(f"Skipping non-trade row for {flex_trade.symbol!r}")
                 continue
 
             # Check if trade already exists by exec_id (in DB or this batch)
@@ -672,18 +678,25 @@ def import_positions_from_flex(
             if key in seen:
                 continue
             seen.add(key)
+            snapshot_id = flex_snapshot(
+                db, flex_pos.account_id, flex_pos.report_date
+            ).snapshot_id
+            # Match only this Flex batch (or legacy rows without one): a TWS row
+            # for the same symbol and day belongs to its own batch and must not
+            # keep the Flex row out (found by the A7 positions check)
             existing = (
                 db.query(Position)
                 .filter(
                     Position.account_id == flex_pos.account_id,
                     Position.symbol == flex_pos.symbol,
                     func.date(Position.timestamp) == flex_pos.report_date.date(),
+                    or_(
+                        Position.snapshot_id == snapshot_id,
+                        Position.snapshot_id.is_(None),
+                    ),
                 )
                 .first()
             )
-            snapshot_id = flex_snapshot(
-                db, flex_pos.account_id, flex_pos.report_date
-            ).snapshot_id
             if existing:
                 # Older imports did not store contract details: fill the links only
                 if existing.snapshot_id is None:
@@ -1104,6 +1117,8 @@ def import_flex_query_result(result: "FlexQueryResult") -> dict:
                 db.flush()
                 pnl_count = 1
 
+    reconciliation = reconcile_import(result)
+
     return {
         "trades_imported": trades_count,
         "positions_imported": positions_count,
@@ -1117,7 +1132,25 @@ def import_flex_query_result(result: "FlexQueryResult") -> dict:
         "base_currency": result.base_currency,
         "from_date": result.from_date.isoformat(),
         "to_date": result.to_date.isoformat(),
+        "reconciliation": reconciliation,
     }
+
+
+def reconcile_import(result: "FlexQueryResult") -> Optional[dict]:
+    """Run the reconciliation checks (core.reconciliation) on an imported statement.
+
+    Runs after the import is committed and never raises: a failure here is logged
+    and leaves the import as it is.
+    """
+    # Imported here: core.reconciliation imports this module
+    from core.reconciliation import run_reconciliation
+
+    try:
+        with get_db_context() as db:
+            return run_reconciliation(db, result)
+    except Exception:
+        logger.exception("Reconciliation after Flex import failed")
+        return None
 
 
 def import_flex_xml_file(path: str) -> dict:

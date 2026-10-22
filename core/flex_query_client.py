@@ -243,6 +243,51 @@ class FlexMTMPerformance:
     total_with_accruals: float = 0.0
 
 
+# <ChangeInNAV> attributes that are not amounts, or are the roll-forward's ends
+CHANGE_IN_NAV_NON_COMPONENTS = {
+    "accountId",
+    "acctAlias",
+    "model",
+    "currency",
+    "fromDate",
+    "toDate",
+    "startingValue",
+    "endingValue",
+    "twr",
+}
+
+# <ChangeInNAV> components that are owner capital moved in or out (not P&L)
+CHANGE_IN_NAV_FLOW_FIELDS = {
+    "depositsWithdrawals",
+    "internalCashTransfers",
+    "assetTransfers",
+    "paxosTransfers",
+    "excessFundSweep",
+    "debitCardActivity",
+    "billPay",
+    "donations",
+}
+
+
+@dataclass
+class FlexChangeInNav:
+    """The statement period's NAV roll-forward from <ChangeInNAV> (base currency).
+
+    ``endingValue = startingValue + sum(components)``. ``components`` keeps every
+    amount attribute by its Flex name (mtm, dividends, commissions, fxTranslation,
+    depositsWithdrawals, ...) so new IBKR fields are not silently dropped.
+    """
+
+    account_id: str
+    from_date: Optional[datetime]
+    to_date: Optional[datetime]
+    currency: str
+    starting_value: float
+    ending_value: float
+    components: Dict[str, float] = field(default_factory=dict)
+    twr: Optional[float] = None
+
+
 @dataclass
 class FlexInstrument:
     """Contract details from <SecurityInfo> (or a position/trade row), keyed by conid."""
@@ -276,6 +321,8 @@ class FlexQueryResult:
     cash_transactions: List[FlexCashTransaction] = field(default_factory=list)
     equity_summary: List[FlexEquitySummary] = field(default_factory=list)
     mtm_performance: List[FlexMTMPerformance] = field(default_factory=list)
+    # One <ChangeInNAV> per account (empty when the query lacks the section)
+    change_in_nav: List[FlexChangeInNav] = field(default_factory=list)
 
     # Account summary
     net_liquidation: Optional[float] = None
@@ -774,6 +821,38 @@ class FlexQueryClient:
         logger.info(f"Parsed {len(rows)} MTM performance rows from Flex Query")
         return rows
 
+    def _parse_change_in_nav(
+        self, root: ET.Element, account_id: str
+    ) -> List[FlexChangeInNav]:
+        """Parse the period NAV roll-forward(s) from <ChangeInNAV>."""
+        rows = []
+        for elem in root.iter("ChangeInNAV"):
+            attrs = elem.attrib
+            if not attrs.get("endingValue", "").strip():
+                continue
+            components = {}
+            for name, value in attrs.items():
+                if name in CHANGE_IN_NAV_NON_COMPONENTS or not value.strip():
+                    continue
+                try:
+                    components[name] = float(value)
+                except ValueError:
+                    continue  # a text attribute IBKR may add later
+            twr = attrs.get("twr", "").strip()
+            rows.append(
+                FlexChangeInNav(
+                    account_id=attrs.get("accountId", account_id),
+                    from_date=self._parse_date(attrs.get("fromDate")),
+                    to_date=self._parse_date(attrs.get("toDate")),
+                    currency=attrs.get("currency", ""),
+                    starting_value=self._parse_float(attrs.get("startingValue")),
+                    ending_value=self._parse_float(attrs.get("endingValue")),
+                    components=components,
+                    twr=self._parse_float(twr) if twr else None,
+                )
+            )
+        return rows
+
     def _parse_fx_rates(self, root: ET.Element, base_currency: str) -> Dict[str, float]:
         """Latest <ConversionRate> per currency into the base currency."""
         latest: Dict[str, tuple] = {}
@@ -1223,6 +1302,7 @@ class FlexQueryClient:
             cash_transactions=cash_transactions,
             equity_summary=equity_summary,
             mtm_performance=mtm_performance,
+            change_in_nav=self._parse_change_in_nav(root, account_id),
             net_liquidation=net_liquidation,
             total_cash=total_cash,
             base_currency=base_currency or None,

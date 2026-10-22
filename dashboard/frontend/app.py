@@ -14,6 +14,7 @@ from dashboard.frontend.components.cerebro_panel import (
     create_cerebro_tab,
     register_cerebro_callbacks,
 )
+from dashboard.frontend.components.data_health import build_data_health_layout
 from dashboard.frontend.components.data_manager import build_data_manager_layout
 from dashboard.frontend.components.market_panels import build_markets_layout
 from dashboard.frontend.components.money import (
@@ -157,6 +158,7 @@ app.layout = html.Div(
         dcc.Store(
             id="strategy-monitor-store", data=None
         ),  # Store for strategy monitor (orders, fills, positions)
+        dcc.Store(id="data-health-store", data=None),  # Reconciliation runs (A7)
         dcc.Store(
             id="ibkr-status-store", data=None
         ),  # Store for IBKR connection status
@@ -402,6 +404,7 @@ app.layout = html.Div(
                         dbc.Tab(label="🗄 Data", tab_id="data"),
                         dbc.Tab(label="📋 Strategy", tab_id="strategy"),
                         dbc.Tab(label="🧠 Cerebro", tab_id="cerebro"),
+                        dbc.Tab(label="🩺 Data Health", tab_id="data-health"),
                     ],
                     className="mb-4",
                 ),
@@ -1204,6 +1207,24 @@ def fetch_strategy_monitor(active_tab):
 
 
 @callback(
+    Output("data-health-store", "data"),
+    Input("main-tabs", "active_tab"),
+    prevent_initial_call=True,
+)
+def fetch_data_health(active_tab):
+    """Fetch reconciliation runs when the Data Health tab is active."""
+    if active_tab != "data-health":
+        return dash.no_update
+    try:
+        resp = requests.get(f"{API_BASE_URL}/data-health/reconciliation", timeout=10)
+        if resp.status_code == 200:
+            return resp.json()
+    except Exception as e:
+        logger.error(f"Error fetching data health: {e}")
+    return {}
+
+
+@callback(
     Output("tab-content", "children"),
     [
         Input("main-tabs", "active_tab"),
@@ -1215,6 +1236,7 @@ def fetch_strategy_monitor(active_tab):
         Input("data-catalog-store", "data"),
         Input("strategy-monitor-store", "data"),
         Input("source-status-store", "data"),
+        Input("data-health-store", "data"),
     ],
 )
 def render_tab_content(
@@ -1227,6 +1249,7 @@ def render_tab_content(
     catalog_data,
     strategy_data,
     source_status,
+    data_health=None,
 ):
     """Render content based on active tab."""
     if active_tab == "markets":
@@ -1255,6 +1278,9 @@ def render_tab_content(
 
     if active_tab == "cerebro":
         return create_cerebro_tab()
+
+    if active_tab == "data-health":
+        return build_data_health_layout(data_health or {})
 
     # Merge flex data from dedicated store into data for tab functions
     data = data or {"flex": None, "db": {}}

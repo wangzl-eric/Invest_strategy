@@ -32,7 +32,7 @@ from datetime import date, datetime
 from typing import Any, Dict, Optional, Union
 
 import pandas as pd
-from sqlalchemy import desc, func
+from sqlalchemy import desc, func, or_
 
 from core.database import engine, get_db_context, init_db
 from core.flex_parser import load_all_flex_reports
@@ -216,22 +216,29 @@ def import_all_flex_data(
                     # Check if position already exists (by account_id, symbol, and date)
                     pos_time = pos.report_date or result.to_date or datetime.now()
                     pos_date = pos_time.date()
+                    snapshot_id = flex_snapshot(
+                        db, pos.account_id or account_id, pos_time
+                    ).snapshot_id
+                    # Only this Flex batch (or legacy rows) counts as a duplicate:
+                    # a same-day TWS row must not keep the Flex row out
                     existing = (
                         db.query(Position)
                         .filter(
                             Position.account_id == (pos.account_id or account_id),
                             Position.symbol == (pos.symbol or ""),
                             func.date(Position.timestamp) == pos_date,
+                            or_(
+                                Position.snapshot_id == snapshot_id,
+                                Position.snapshot_id.is_(None),
+                            ),
                         )
                         .first()
                     )
-
-                    snapshot_id = flex_snapshot(
-                        db, pos.account_id or account_id, pos_time
-                    ).snapshot_id
                     if existing:
                         if existing.snapshot_id is None:
                             existing.snapshot_id = snapshot_id
+                        if existing.conid is None and pos.conid:
+                            existing.conid = pos.conid
                         stats["positions"]["skipped"] += 1
                         continue
 
@@ -242,6 +249,8 @@ def import_all_flex_data(
                         symbol=pos.symbol or "",
                         sec_type=pos.sec_type or "STK",
                         currency=pos.currency or "USD",
+                        conid=pos.conid,
+                        multiplier=pos.multiplier,
                         quantity=pos.quantity or 0.0,
                         avg_cost=pos.cost_basis_price or 0.0,
                         market_price=pos.market_price or 0.0,
@@ -390,6 +399,8 @@ def import_all_flex_data(
         f"Flex Query import complete: {total_imported} new records, {total_skipped} duplicates skipped"
     )
 
+    from core.flex_importer import reconcile_import
+
     return {
         "status": "success",
         "account_id": account_id,
@@ -398,6 +409,7 @@ def import_all_flex_data(
         "stats": stats,
         "total_imported": total_imported,
         "total_skipped": total_skipped,
+        "reconciliation": reconcile_import(result),
     }
 
 

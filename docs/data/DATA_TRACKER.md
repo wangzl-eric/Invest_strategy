@@ -69,6 +69,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-10-22
+
+- `note` `ibkr/account_data` — DASH-A7: every Flex import now runs reconciliation checks (core/reconciliation.py) stored in reconciliation_results and shown on the Data Health tab: ChangeInNAV P&L vs DB NAV change minus flows, flows, statement trades vs DB, TWS vs Flex positions on the closing day. Also fixed: a same-day TWS position row kept the Flex row out of its batch in both import paths. ([ref](../plans/2026-10-17_dashboard_improvement_plan.md))
+
 ### 2026-10-21
 
 - `note` `ibkr/account_data` — Flex activity XML import extended: daily NAV (EquitySummaryByReportDateInBase) -> pnl_history + account_snapshots with flow-adjusted total_pnl; CashTransaction -> new cash_transactions table; MTMPerformanceSummaryInBase -> new mtm_performance_summary table (replaces the retired mark-to-market CSV path). Base currency read from the statement. Re-import is idempotent. ([ref](../guides/FLEX_QUERY_SETUP.md))
