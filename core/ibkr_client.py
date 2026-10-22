@@ -400,6 +400,13 @@ class IBKRClient:
                         "currency": item.contract.currency,
                         "exchange": item.contract.exchange
                         or item.contract.primaryExchange,
+                        "conId": item.contract.conId or None,
+                        "multiplier": item.contract.multiplier or None,
+                        "strike": item.contract.strike or None,
+                        "right": item.contract.right or None,
+                        "lastTradeDateOrContractMonth": item.contract.lastTradeDateOrContractMonth
+                        or None,
+                        "localSymbol": item.contract.localSymbol or None,
                     },
                     "position": item.position,
                     "avgCost": float(item.averageCost) if item.averageCost else 0.0,

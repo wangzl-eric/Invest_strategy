@@ -19,6 +19,7 @@ from core.flex_importer import import_flex_query_result
 from core.flex_query_client import FlexQueryClient, FlexQueryError
 from core.fx import FxTable, account_base_currency
 from core.ibkr_client import IBKRClient
+from core.instruments import instruments_by_conid, position_values
 from core.live_snapshots import choose_account_summary, latest_live_snapshot
 from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Position, Trade
 from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
@@ -183,17 +184,43 @@ async def get_positions(
         result = list(latest_positions.values())
 
         fx, base, target = _currency_context(db, account_id, ccy)
+        instruments = instruments_by_conid(db, [p.conid for p in result])
+        # Underlying prices for option exposure: from held positions in the underlying
+        held_price = {
+            p.symbol: p.market_price
+            for p in result
+            if p.market_price and (p.sec_type or "STK").upper() in ("STK", "ETF")
+        }
         out = []
         for p in result:
             row = model_to_dict(p)
             local = p.currency or base
-            row["value_currency"] = target
-            row["market_value_converted"] = fx.convert(
-                p.market_value, local, target, p.timestamp
+            inst = instruments.get(p.conid) if p.conid else None
+            category = (inst.asset_category if inst else None) or p.sec_type
+            underlying = inst.underlying_symbol if inst else None
+            values = position_values(
+                p.quantity,
+                p.market_price,
+                category,
+                multiplier=p.multiplier or (inst.multiplier if inst else None),
+                unrealized_pnl=p.unrealized_pnl,
+                underlying_price=held_price.get(underlying) if underlying else None,
             )
-            row["unrealized_pnl_converted"] = fx.convert(
-                p.unrealized_pnl, local, target, p.timestamp
+            row.update(
+                multiplier=values["multiplier"],
+                asset_category=category,
+                underlying_symbol=underlying,
+                strike=inst.strike if inst else None,
+                expiry=inst.expiry if inst else None,
+                put_call=inst.put_call if inst else None,
+                nav_value=values["nav_value"],
+                exposure=values["exposure"],
+                value_currency=target,
             )
+            for key in ("market_value", "unrealized_pnl", "nav_value", "exposure"):
+                row[f"{key}_converted"] = fx.convert(
+                    row[key], local, target, p.timestamp
+                )
             out.append(PositionResponse(**row))
         return out
 

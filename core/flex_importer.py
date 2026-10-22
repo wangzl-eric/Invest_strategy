@@ -26,6 +26,7 @@ from sqlalchemy import func
 
 from core.database import get_db_context
 from core.fx import upsert_fx_rates
+from core.instruments import upsert_instruments
 from core.models import (
     AccountSnapshot,
     CashTransaction,
@@ -585,12 +586,14 @@ def import_trades_from_flex(
                 continue
 
             # Check if trade already exists by exec_id (in DB or this batch)
-            existing = exec_id in seen or (
-                db.query(Trade).filter(Trade.exec_id == exec_id).first() is not None
-            )
+            stored = db.query(Trade).filter(Trade.exec_id == exec_id).first()
+            existing = exec_id in seen or stored is not None
             seen.add(exec_id)
 
             if existing:
+                # Older imports did not store the contract id: fill the link only
+                if stored is not None and stored.conid is None and flex_trade.conid:
+                    stored.conid = flex_trade.conid
                 logger.debug(f"Trade {exec_id} already exists, skipping")
                 continue
 
@@ -616,6 +619,7 @@ def import_trades_from_flex(
                 * (flex_trade.fx_rate_to_base or 1.0),
                 fx_rate_to_base=flex_trade.fx_rate_to_base or 1.0,
                 multiplier=flex_trade.multiplier,
+                conid=flex_trade.conid,
                 order_type=flex_trade.order_type,
                 underlying=flex_trade.underlying_symbol,
                 trade_id=flex_trade.trade_id or None,
@@ -664,6 +668,11 @@ def import_positions_from_flex(positions: List["FlexPosition"]) -> int:
                 .first()
             )
             if existing:
+                # Older imports did not store contract details: fill the links only
+                if existing.conid is None and flex_pos.conid:
+                    existing.conid = flex_pos.conid
+                if existing.multiplier is None and flex_pos.multiplier:
+                    existing.multiplier = flex_pos.multiplier
                 continue
 
             position = Position(
@@ -673,6 +682,8 @@ def import_positions_from_flex(positions: List["FlexPosition"]) -> int:
                 sec_type=flex_pos.sec_type,
                 currency=flex_pos.currency,
                 exchange="",  # Not provided in Flex Query
+                conid=flex_pos.conid,
+                multiplier=flex_pos.multiplier,
                 quantity=flex_pos.quantity,
                 avg_cost=flex_pos.cost_basis_price,
                 market_price=flex_pos.market_price,
@@ -1036,6 +1047,7 @@ def import_flex_query_result(result: "FlexQueryResult") -> dict:
     sections = import_activity_sections(result)
     with get_db_context() as db:
         fx_count = upsert_fx_rates(db, result.conversion_rates)
+        instrument_stats = upsert_instruments(db, result.instruments, source="flex")
 
     # Statements without daily NAV rows: fall back to one closing-NAV row
     pnl_count = sections["pnl"]["imported"]
@@ -1074,6 +1086,7 @@ def import_flex_query_result(result: "FlexQueryResult") -> dict:
         "cash_transactions_imported": sections["cash_transactions"]["imported"],
         "mtm_performance_rows": sections["mtm_performance"]["imported"],
         "fx_rates_imported": fx_count,
+        "instruments_imported": instrument_stats["inserted"],
         "sections": sections,
         "account_id": result.account_id,
         "base_currency": result.base_currency,

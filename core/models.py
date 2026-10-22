@@ -58,6 +58,8 @@ class Position(Base):
     sec_type = Column(String)  # STK, OPT, FUT, etc.
     currency = Column(String)
     exchange = Column(String)
+    conid = Column(String, index=True)  # IBKR contract id -> instruments.conid
+    multiplier = Column(Float)  # contract multiplier (1 for stocks)
 
     # Position details
     quantity = Column(Float, nullable=False)
@@ -130,6 +132,34 @@ class LiveSnapshot(Base):
     total_pnl = Column(Float)
 
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Instrument(Base):
+    """Contract details keyed by IBKR conid (Flex <SecurityInfo> / TWS contract).
+
+    The multiplier turns a price into money: value = qty x price x multiplier x FX
+    (core.instruments). Flex is authoritative; TWS fills in contracts Flex has not
+    reported yet and never overwrites a Flex row.
+    """
+
+    __tablename__ = "instruments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    conid = Column(String, unique=True, nullable=False, index=True)
+    symbol = Column(String, index=True)
+    description = Column(String)
+    asset_category = Column(String)  # STK, OPT, FUT, FOP, CASH, BOND, ...
+    currency = Column(String)
+    multiplier = Column(Float)
+    underlying_conid = Column(String)
+    underlying_symbol = Column(String)
+    strike = Column(Float)
+    expiry = Column(DateTime)
+    put_call = Column(String)  # "C" / "P" for options
+    listing_exchange = Column(String)
+    isin = Column(String)
+    source = Column(String, nullable=False, default="flex")  # "flex" | "tws"
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class FxRate(Base):
@@ -282,6 +312,7 @@ class Trade(Base):
     # Order info
     order_type = Column(String)
     trade_id = Column(String)
+    conid = Column(String, index=True)  # IBKR contract id -> instruments.conid
 
     created_at = Column(DateTime, default=datetime.utcnow)
 

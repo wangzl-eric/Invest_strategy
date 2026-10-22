@@ -1,14 +1,49 @@
 """Data fetching module to retrieve account data from IBKR and store in database."""
 import logging
 from datetime import datetime
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
 from core.database import get_db_context
 from core.ibkr_client import IBKRClient
+from core.instruments import upsert_instruments
 from core.live_snapshots import record_live_snapshot
 from core.models import LiveSnapshot, Position, Trade
 
 logger = logging.getLogger(__name__)
+
+
+def _to_float(value) -> Optional[float]:
+    try:
+        f = float(value)
+    except (TypeError, ValueError):
+        return None
+    return f if f > 0 else None
+
+
+def _tws_instrument(contract: Dict[str, Any]) -> SimpleNamespace:
+    """TWS contract dict -> the attribute shape core.instruments.upsert_instruments reads."""
+    expiry = contract.get("lastTradeDateOrContractMonth")
+    try:
+        expiry = datetime.strptime(expiry[:8], "%Y%m%d") if expiry else None
+    except ValueError:
+        expiry = None
+    conid = contract.get("conId")
+    return SimpleNamespace(
+        conid=str(conid) if conid else None,
+        symbol=contract.get("symbol"),
+        description=contract.get("localSymbol"),
+        asset_category=contract.get("secType"),
+        currency=contract.get("currency"),
+        multiplier=_to_float(contract.get("multiplier")),
+        underlying_symbol=contract.get("symbol")
+        if contract.get("secType") in ("OPT", "FOP", "FUT")
+        else None,
+        strike=_to_float(contract.get("strike")),
+        expiry=expiry,
+        put_call=contract.get("right"),
+        listing_exchange=contract.get("exchange"),
+    )
 
 
 class DataFetcher:
@@ -77,14 +112,24 @@ class DataFetcher:
 
             stored_positions = []
             with get_db_context() as db:
+                # Contract details for instruments Flex has not reported yet
+                upsert_instruments(
+                    db,
+                    [_tws_instrument(p["contract"]) for p in positions_data],
+                    source="tws",
+                )
                 for pos_data in positions_data:
+                    contract = pos_data["contract"]
+                    conid = contract.get("conId")
                     position = Position(
                         account_id=pos_data.get("account", account_id),
                         timestamp=datetime.utcnow(),
-                        symbol=pos_data["contract"]["symbol"],
-                        sec_type=pos_data["contract"].get("secType"),
-                        currency=pos_data["contract"].get("currency"),
-                        exchange=pos_data["contract"].get("exchange"),
+                        symbol=contract["symbol"],
+                        sec_type=contract.get("secType"),
+                        currency=contract.get("currency"),
+                        exchange=contract.get("exchange"),
+                        conid=str(conid) if conid else None,
+                        multiplier=_to_float(contract.get("multiplier")),
                         quantity=float(pos_data["position"]),
                         avg_cost=pos_data.get("avgCost"),
                         market_price=pos_data.get("marketPrice"),
