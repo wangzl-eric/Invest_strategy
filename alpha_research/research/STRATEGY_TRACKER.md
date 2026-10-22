@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
 # 2026-09-30: data-layer history moved to docs/data/DATA_TRACKER.md
 # 2026-10-16: curve-carry → commodity ETF exploratory study logged (no Track B card)
@@ -792,4 +793,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/quant_data/futures/`, `tests/unit/test_futures_{spec,continuous,curve_features}.py`,
   `tests/unit/futures_chain_fixtures.py`; two data-tracker notes on `databento/futures_chain/cme/1d`.
 - Next: the owner reviews #25 and the 1.3b PR. Track B / C cards can read `futures_curve(root)`.
+- Status: COMPLETE (pending review)
+
+### 2026-10-23 — EXECUTION_PLAN v2 Phase 2: WP-2.1 signal contract
+- Why: the research unit becomes a signal (D6, D9). Scores were computed inside runners and
+  discarded; the quick screen (WP-2.2) needs a standalone, PIT-guarded signal object first.
+- `alpha_research/signals/`: `spec.py` (`SignalManifest`: family, evidence tier, kind, scope,
+  primary horizon ∈ {1, 5, 21, 63}, rebalance period, inputs, target universe, params; economic
+  `spec_hash` = the ledger's trial identity), `bundle.py` (`SignalBundle`: wide frames keyed by
+  availability date and hard-truncated at the research clock; lake-only loaders for `etf_bars`,
+  `fred`, `futures_curve` until the WP-1.1c facade lands), `registry.py` (`@feature` pure frame
+  functions, `@signal` `signal_fn(bundle, params)`, score validation), `store.py`
+  (`data/signal_runs/<id>/<spec_hash>/`, gitignored, shared root). Built-ins: `trailing_return`,
+  `realized_vol`, `ts_zscore`, `xs_rank`; signals `tsmom_12_1`, `xsmom_12_1`.
+- PIT guard: `tests/unit/test_signals_truncation.py` is parametrised from the registries, so every
+  registered feature and signal is truncation-tested at three cutoffs; a look-ahead canary proves
+  the check fails when a function peeks ahead.
+- Files: `alpha_research/signals/`, `tests/unit/test_signals_{contract,truncation}.py`, `.gitignore`.
 - Status: COMPLETE (pending review)
