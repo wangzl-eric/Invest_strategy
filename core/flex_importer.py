@@ -933,6 +933,28 @@ def _recompute_flow_adjusted_pnl(
     return updated
 
 
+def recompute_daily_pnl_and_returns(db: "Session", account_id: str) -> int:
+    """Recompute flow-adjusted daily P&L and stored returns over the whole history.
+
+    Needed after rows are removed from pnl_history (e.g. the A1 migration that moved
+    intraday TWS readings out): each day's P&L chains onto the previous remaining
+    close. Returns the number of NAV rows recomputed.
+    """
+    days = [
+        row[0]
+        for row in db.query(PnLHistory.date)
+        .filter(
+            PnLHistory.account_id == account_id,
+            PnLHistory.net_liquidation.isnot(None),
+        )
+        .all()
+    ]
+    count = _recompute_flow_adjusted_pnl(db, account_id, days)
+    calculate_and_update_returns(account_id, db)
+    db.flush()
+    return count
+
+
 def _replace_mtm_performance(
     db: "Session",
     rows: Iterable["FlexMTMPerformance"],

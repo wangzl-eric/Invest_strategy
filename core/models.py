@@ -19,7 +19,10 @@ Base = declarative_base()
 
 
 class AccountSnapshot(Base):
-    """Account snapshot at a point in time."""
+    """End-of-day account values: one row per account per report date (midnight).
+
+    Written only from Flex statements. Intraday TWS readings go to LiveSnapshot.
+    """
 
     __tablename__ = "account_snapshots"
 
@@ -67,7 +70,11 @@ class Position(Base):
 
 
 class PnLHistory(Base):
-    """Historical PnL records."""
+    """End-of-day NAV / P&L: one row per account per report date (midnight).
+
+    Written only from Flex statements (and legacy end-of-day imports); this is the
+    series returns are computed from. Intraday TWS readings go to LiveSnapshot.
+    """
 
     __tablename__ = "pnl_history"
 
@@ -90,6 +97,37 @@ class PnLHistory(Base):
         Float
     )  # Daily return: (net_liquidation_today / net_liquidation_yesterday) - 1
     cumulative_return = Column(Float)  # Cumulative return from start of series
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class LiveSnapshot(Base):
+    """Intraday account / P&L reading from TWS or IB Gateway (provisional).
+
+    Never part of the end-of-day history: the official value for a day is the Flex
+    row in AccountSnapshot / PnLHistory. Rows with source "tws" are pruned after
+    LIVE_RETENTION_DAYS; "tws_legacy" rows (moved out of the EOD tables) are kept.
+    """
+
+    __tablename__ = "live_snapshots"
+
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    source = Column(String, nullable=False, default="tws", index=True)
+
+    # Account values (from the account summary request)
+    net_liquidation = Column(Float)
+    total_cash = Column(Float)
+    buying_power = Column(Float)
+    gross_position_value = Column(Float)
+    available_funds = Column(Float)
+    excess_liquidity = Column(Float)
+
+    # P&L (from the PnL request)
+    realized_pnl = Column(Float)
+    unrealized_pnl = Column(Float)
+    total_pnl = Column(Float)
 
     created_at = Column(DateTime, default=datetime.utcnow)
 

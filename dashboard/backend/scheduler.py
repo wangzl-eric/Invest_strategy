@@ -45,9 +45,9 @@ class PnLScheduler:
 
                 # Connect, fetch account snapshot AND PnL, then disconnect
                 if await ibkr_client.connect():
-                    # Update AccountSnapshot so frontend Net Liquidation card updates
+                    # Live (provisional) readings for the account card; the EOD history
+                    # comes only from Flex (core.live_snapshots)
                     await data_fetcher.fetch_and_store_account_snapshot(self.account_id)
-                    # Update PnLHistory for historical tracking
                     await data_fetcher.fetch_and_store_pnl(self.account_id)
                     await ibkr_client.disconnect()
                 else:
