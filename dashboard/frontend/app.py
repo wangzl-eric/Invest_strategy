@@ -433,15 +433,23 @@ app.layout = html.Div(
 )
 
 
-def create_metric_card(label, value, value_class="neutral", prefix="", suffix=""):
-    """Create a styled metric card."""
-    return html.Div(
-        [
-            html.P(label, className="metric-label"),
-            html.P(f"{prefix}{value}{suffix}", className=f"metric-value {value_class}"),
-        ],
-        className="metric-card",
-    )
+def create_metric_card(
+    label, value, value_class="neutral", prefix="", suffix="", caption=None
+):
+    """Create a styled metric card; ``caption`` is the data provenance line."""
+    children = [
+        html.P(label, className="metric-label"),
+        html.P(f"{prefix}{value}{suffix}", className=f"metric-value {value_class}"),
+    ]
+    if caption:
+        children.append(
+            html.P(
+                caption,
+                className="metric-caption",
+                style={"fontSize": "0.7rem", "color": "#9094a1", "margin": 0},
+            )
+        )
+    return html.Div(children, className="metric-card")
 
 
 def fetch_flex_data():
@@ -464,8 +472,12 @@ def fetch_flex_data():
 
 
 def fetch_db_data(ccy=None):
-    """Fetch data from database APIs, money values converted to ``ccy``."""
-    data = {}
+    """Fetch data from database APIs, money values converted to ``ccy``.
+
+    ``data["provenance"][<key>]`` holds each response's X-Data-Label, e.g.
+    "2026-10-16 close (Flex)" or "2026-10-19 09:30 HKT (TWS, provisional)".
+    """
+    data = {"provenance": {}}
     params = {"ccy": ccy} if ccy else {}
     try:
         # Account summary
@@ -474,11 +486,13 @@ def fetch_db_data(ccy=None):
         )
         if resp.status_code == 200:
             data["account"] = resp.json()
+            data["provenance"]["account"] = resp.headers.get("X-Data-Label")
 
         # Positions
         resp = requests.get(f"{API_BASE_URL}/positions", params=params, timeout=10)
         if resp.status_code == 200:
             data["positions"] = resp.json()
+            data["provenance"]["positions"] = resp.headers.get("X-Data-Label")
 
         # PnL history (get more data for analytics)
         resp = requests.get(
@@ -486,6 +500,7 @@ def fetch_db_data(ccy=None):
         )
         if resp.status_code == 200:
             data["pnl_history"] = resp.json()
+            data["provenance"]["pnl_history"] = resp.headers.get("X-Data-Label")
 
         # Performance metrics (Sharpe, Sortino, max drawdown, etc.)
         resp = requests.get(f"{API_BASE_URL}/performance?limit=365", timeout=10)
@@ -1020,11 +1035,17 @@ def update_summary_metrics(data, flex_store):
     def format_currency(val):
         return fmt_money(val, ccy)
 
+    provenance = db.get("provenance") or {}
+    account_label = provenance.get("account")
+
     return [
         dbc.Col(
             [
                 create_metric_card(
-                    "Net Liquidation", format_currency(net_liq), value_class="neutral"
+                    "Net Liquidation",
+                    format_currency(net_liq),
+                    value_class="neutral",
+                    caption=account_label,
                 )
             ],
             xs=12,
@@ -1034,7 +1055,10 @@ def update_summary_metrics(data, flex_store):
         dbc.Col(
             [
                 create_metric_card(
-                    "Total Cash", format_currency(total_cash), value_class="neutral"
+                    "Total Cash",
+                    format_currency(total_cash),
+                    value_class="neutral",
+                    caption=account_label,
                 )
             ],
             xs=12,
@@ -1051,6 +1075,7 @@ def update_summary_metrics(data, flex_store):
                     else "negative"
                     if total_pnl < 0
                     else "neutral",
+                    caption=provenance.get("pnl_history"),
                 )
             ],
             xs=12,
@@ -1060,7 +1085,10 @@ def update_summary_metrics(data, flex_store):
         dbc.Col(
             [
                 create_metric_card(
-                    "Positions", str(total_positions), value_class="neutral"
+                    "Positions",
+                    str(total_positions),
+                    value_class="neutral",
+                    caption=provenance.get("positions"),
                 )
             ],
             xs=12,
@@ -2804,26 +2832,8 @@ def create_positions_tab(data):
     positions = db.get("positions") or flex.get("positions") or []
     data_source = "Database" if db.get("positions") else "Flex Query"
 
-    # Get latest position timestamp if available
-    latest_timestamp = None
-    if positions:
-        timestamps = []
-        for p in positions:
-            ts = p.get("timestamp")
-            if ts:
-                try:
-                    # Handle both string and datetime objects
-                    if isinstance(ts, str):
-                        # Try parsing ISO format
-                        ts_str = ts.replace("Z", "+00:00") if "Z" in ts else ts
-                        timestamps.append(datetime.fromisoformat(ts_str))
-                    elif isinstance(ts, datetime):
-                        timestamps.append(ts)
-                except Exception as e:
-                    logger.debug(f"Could not parse timestamp {ts}: {e}")
-
-        if timestamps:
-            latest_timestamp = max(timestamps)
+    # Provenance of the holdings (X-Data-Label of /positions)
+    as_of_label = (db.get("provenance") or {}).get("positions")
 
     if not positions:
         return html.Div(
@@ -2968,9 +2978,7 @@ def create_positions_tab(data):
                         },
                     ),
                     html.Span(
-                        f" • Last updated: {latest_timestamp.strftime('%Y-%m-%d %H:%M:%S')}"
-                        if latest_timestamp
-                        else "",
+                        f" • As of: {as_of_label}" if as_of_label else "",
                         style={
                             "color": "#9094a1",
                             "fontSize": "0.85rem",

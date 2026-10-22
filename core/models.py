@@ -293,6 +293,7 @@ class Trade(Base):
     id = Column(Integer, primary_key=True, index=True)
     account_id = Column(String, nullable=False, index=True)
     exec_id = Column(String, unique=True, nullable=False, index=True)
+    # Naive US/Eastern exchange time, as IBKR Flex reports it (core.provenance)
     exec_time = Column(DateTime, nullable=False, index=True)
 
     # Contract details

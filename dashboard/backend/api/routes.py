@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
@@ -23,6 +23,7 @@ from core.instruments import instruments_by_conid, position_values
 from core.live_snapshots import choose_account_summary, latest_live_snapshot
 from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Trade
 from core.positions import latest_positions
+from core.provenance import Provenance, eod_provenance, et_instant, for_source
 from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
 from dashboard.backend.api.schemas import (
     AccountSummaryResponse,
@@ -75,6 +76,16 @@ def _finite_or_none(value) -> Optional[float]:
     return value if np.isfinite(value) else None
 
 
+def _fx_method(base: str, target: str) -> str:
+    return "" if base == target else f"; fx={base}->{target} at each date's Flex rate"
+
+
+def _set_provenance(response: Response, prov: Provenance) -> dict:
+    """Attach provenance headers; returns the dict for a `provenance` body field."""
+    response.headers.update(prov.headers())
+    return prov.to_dict()
+
+
 def _currency_context(db: Session, account_id: Optional[str], ccy: Optional[str]):
     """(FxTable, base currency, display currency); 400 if no rates for the pair."""
     base = account_base_currency(db, account_id)
@@ -89,6 +100,7 @@ def _currency_context(db: Session, account_id: Optional[str], ccy: Optional[str]
 
 @router.get("/account/summary", response_model=AccountSummaryResponse)
 async def get_account_summary(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     current_user: Optional = Depends(get_current_user_or_api_key),
     ccy: Optional[str] = Query(
@@ -144,6 +156,15 @@ async def get_account_summary(
         ):
             summary[key] = fx.convert(summary[key], base, target, summary["timestamp"])
         summary["currency"] = target
+        method = (
+            "flex_equity_summary"
+            if summary["source"] == "flex"
+            else "tws_account_values (BASE rows)"
+        ) + _fx_method(base, target)
+        summary["provenance"] = _set_provenance(
+            response,
+            for_source(summary["source"], summary["timestamp"], target, method),
+        )
 
         return AccountSummaryResponse(**summary)
 
@@ -156,6 +177,7 @@ async def get_account_summary(
 
 @router.get("/positions", response_model=List[PositionResponse])
 async def get_positions(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     as_of: Optional[date] = Query(
         None,
@@ -171,6 +193,8 @@ async def get_positions(
     provisional), or the Flex statement on or before ``as_of``."""
     try:
         snapshot, snapshot_source, result = latest_positions(db, account_id, as_of)
+        if snapshot is not None:
+            snapshot_source = snapshot_source or "flex"
 
         fx, base, target = _currency_context(db, account_id, ccy)
         instruments = instruments_by_conid(db, [p.conid for p in result])
@@ -213,6 +237,15 @@ async def get_positions(
                     row[key], local, target, p.timestamp
                 )
             out.append(PositionResponse(**row))
+        _set_provenance(
+            response,
+            for_source(
+                snapshot_source,
+                snapshot.taken_at if snapshot else None,
+                target,
+                "position_batch; value=qty*price*multiplier" + _fx_method(base, target),
+            ),
+        )
         return out
 
     except HTTPException:
@@ -224,6 +257,7 @@ async def get_positions(
 
 @router.get("/pnl", response_model=List[PnLResponse])
 async def get_pnl(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
@@ -267,7 +301,7 @@ async def get_pnl(
 
         # pnl_history is in the account's base currency; convert at each row's date
         fx, base, target = _currency_context(db, account_id, ccy)
-        response = []
+        rows = []
         for p in pnl_records:
             row = model_to_dict(p)
             for key in (
@@ -279,31 +313,18 @@ async def get_pnl(
             ):
                 row[key] = fx.convert(row[key], base, target, p.date)
             row["currency"] = target
-            response.append(PnLResponse(**row))
+            rows.append(PnLResponse(**row))
 
-        # Log a small preview of the series for debugging (first/last item only)
-        if response:
-            first = response[0]
-            last = response[-1]
-            logger.debug(
-                "PnL response preview",
-                extra={
-                    "first": {
-                        "date": first.date.isoformat(),
-                        "total_pnl": first.total_pnl,
-                        "net_liquidation": first.net_liquidation,
-                    },
-                    "last": {
-                        "date": last.date.isoformat(),
-                        "total_pnl": last.total_pnl,
-                        "net_liquidation": last.net_liquidation,
-                    },
-                },
-            )
-        else:
+        if not rows:
             logger.warning("No PnL records found for query")
-
-        return response
+        latest_day = max((p.date for p in pnl_records), default=None)
+        _set_provenance(
+            response,
+            eod_provenance(
+                latest_day, "flex", target, "flex_eod_nav" + _fx_method(base, target)
+            ),
+        )
+        return rows
 
     except HTTPException:
         raise
@@ -314,6 +335,7 @@ async def get_pnl(
 
 @router.get("/pnl/history", response_model=List[PnLTimeSeriesPoint])
 async def get_pnl_history(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
@@ -367,6 +389,17 @@ async def get_pnl_history(
                 )
             )
 
+        with next(get_db()) as db:
+            base = account_base_currency(db, account_id)
+        _set_provenance(
+            response,
+            eod_provenance(
+                result[-1].timestamp if result else None,
+                "flex",
+                base,
+                "flex_eod_nav",
+            ),
+        )
         return result
 
     except HTTPException:
@@ -378,6 +411,7 @@ async def get_pnl_history(
 
 @router.get("/performance", response_model=List[PerformanceMetricResponse])
 async def get_performance(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
@@ -397,6 +431,15 @@ async def get_performance(
 
         metrics = query.limit(limit).all()
 
+        _set_provenance(
+            response,
+            eod_provenance(
+                max((m.date for m in metrics), default=None),
+                "flex",
+                None,
+                "performance_metrics_table",
+            ),
+        )
         return [PerformanceMetricResponse(**model_to_dict(m)) for m in metrics]
 
     except Exception as e:
@@ -406,6 +449,7 @@ async def get_performance(
 
 @router.get("/trades", response_model=List[TradeResponse])
 async def get_trades(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     symbol: Optional[str] = Query(None, description="Symbol filter"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
@@ -445,6 +489,18 @@ async def get_trades(
                     tr.realized_pnl, tr.currency or base, target, tr.exec_time
                 )
             out.append(TradeResponse(**row))
+        latest = max((tr.exec_time for tr in trades), default=None)
+        response.headers.update(
+            Provenance(
+                as_of=et_instant(latest),
+                as_of_kind="instant",
+                source="flex",
+                currency=target,
+                method="flex_trades; prices in trade currency; exec_time=US/Eastern"
+                + _fx_method(base, target),
+                label=f"trades to {latest:%Y-%m-%d} (Flex)" if latest else "no data",
+            ).headers()
+        )
         return out
 
     except HTTPException:
@@ -1288,6 +1344,7 @@ async def export_report(
 
 @router.get("/performance/analytics")
 async def get_performance_analytics(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
@@ -1305,6 +1362,8 @@ async def get_performance_analytics(
     cache_key = f"performance:analytics:{account_id}:{start_date}:{end_date}:{include_benchmark}:{rolling_window}:{ccy}"
     cached_result = cache_manager.get(cache_key)
     if cached_result is not None:
+        if cached_result.get("provenance"):
+            response.headers.update(Provenance(**cached_result["provenance"]).headers())
         return cached_result
 
     import pandas as pd
@@ -1516,6 +1575,16 @@ async def get_performance_analytics(
             money_weighted_return_period=_finite_or_none(money_weighted["period"]),
             net_external_flows=_finite_or_none(net_flows),
             currency=target,
+            provenance=_set_provenance(
+                response,
+                eod_provenance(
+                    df.index[-1],
+                    "flex",
+                    target,
+                    "twr_end_of_day_flows; ratios=core.performance(252/yr, rf=0); "
+                    "mwr=irr_act365" + _fx_method(base, target),
+                ),
+            ),
             sortino_ratio=_finite_or_none(sortino),
             max_drawdown=_finite_or_none(max_drawdown),
             calmar_ratio=_finite_or_none(calmar),

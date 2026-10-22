@@ -10,6 +10,7 @@ from core.instruments import upsert_instruments
 from core.live_snapshots import record_live_snapshot
 from core.models import LiveSnapshot, Position, Trade
 from core.positions import new_tws_snapshot
+from core.provenance import utc_to_et_naive
 
 logger = logging.getLogger(__name__)
 
@@ -240,7 +241,9 @@ class DataFetcher:
                         continue
 
                     exec_time_str = trade_data["execution"].get("time")
-                    exec_time = (
+                    # trades.exec_time is US/Eastern (the Flex convention); TWS
+                    # reports UTC, so convert before storing
+                    exec_time = utc_to_et_naive(
                         datetime.fromisoformat(exec_time_str)
                         if exec_time_str
                         else datetime.utcnow()
