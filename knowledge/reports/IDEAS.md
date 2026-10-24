@@ -98,9 +98,9 @@ conditioner / risk card with that evidence. Set it with
 | [014](#idea-014) | `signal` | **reserve-satiation-crossing** | 5 | 4 | 3 | **12** |
 | [015](#idea-015) | `signal` | **effective-vs-marginal-rate-refi-runway** | 4 | 5 | 3 | **12** |
 | [016](#idea-016) | `regime` | **flat-balance-sheet-is-tightening** | 4 | 5 | 3 | **12** |
-| [017](#idea-017) | `signal` | **capital-structure-valuation-wedge** | 4 | 4 | 4 | **12** |
 | [018](#idea-018) | `method` | **effective-breadth-discount-for-self-correlated-strategies** | 3 | 5 | 4 | **12** |
 | [019](#idea-019) | `method` | **selector-must-span-total-expected-return** | 2 | 5 | 5 | **12** |
+| [017](#idea-017) | `signal` | **capital-structure-valuation-wedge** | 4 | 4 | 3 | **11** |
 | [020](#idea-020) | `structure` | **buy-convexity-back-inside-the-risk-factor** | 5 | 4 | 2 | **11** |
 | [021](#idea-021) | `signal` | **administered-price-cpi-wedge** | 4 | 4 | 3 | **11** |
 | [022](#idea-022) | `method` | **forced-flow-response-function** | 4 | 4 | 3 | **11** |
@@ -267,7 +267,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-001"></a>
 ### IDEA-001 · stock-bond-correlation-is-the-position-and-the-regime
 
-`regime` · **status: unvalidated** · **15/15**
+`regime` · **status: selected** · **15/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
 *applies to:* Any multi-asset portfolio; SPY vs TLT/DGS10 directly, and the same growth-vs-inflation shock test on Bunds/Euro Stoxx, JGBs/TOPIX, Gilts/FTSE. Actionable decision is the CTA/real-asset allocation size.
 <!-- edges -->
@@ -695,14 +695,14 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-017"></a>
 ### IDEA-017 · capital-structure-valuation-wedge
 
-`signal` · **status: unvalidated** · **12/15**
+`signal` · **status: unvalidated** · **11/15**
 *source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
 *applies to:* US/EUR IG and HY credit vs equity of the same issuer universe. Generalizes wherever a capped and an uncapped claim on the same cash flows are separately benchmarked (preferreds vs common, mezzanine vs equity tranche, sub debt vs equity).
 <!-- edges -->
 *related:* [IDEA-027](#idea-027) attribution picks the instrument · [IDEA-044](#idea-044) is the extreme growth-carried?
 *literature:* [fama_french_1993](../papers/paper_notes_fama_french_1993.md) · [ivashina2015](../papers/paper_notes_ivashina2015.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
-*card:* tradable via `etf` · evidence `novel` · family `value` · data `in_lake` · role `alpha`
+*card:* tradable via `etf` · evidence `novel` · family `value` · data `reachable` · role `alpha`
 *sketch:* HY OAS percentile vs equity valuation percentile → rotate corporate risk between HYG and SPY
 
 **Statement.** When credit spreads sit in their richest decile while equity multiples sit near their historical median, allocate corporate risk to equity rather than credit: both are claims on the same firms' cash flows, but the capped instrument offers historically thin compensation while the uncapped one does not. The percentile SPREAD between the two, not either level in isolation, is the signal.
@@ -713,7 +713,7 @@ lines freely — which is why the graph is one component rather than six.*
 |---|:--:|---|
 | Economic rationale | **4/5** | Named genuinely constrained counterparty. Docked from 5 because forward-P/E percentiles and OAS percentiles are not on a common risk-premium scale — the comparison is percentile-to-percentile, a convenience; a cleaner version compares equity risk premium to spread-implied default compensation net of expected loss. |
 | Durability | **4/5** | Mandates, ratings buckets and LDI reach-for-yield change on a decade timescale. Docked because the percentile mapping is contaminated by index composition drift — post-2009 HY quality improved and duration shortened, so a given spread percentile no longer represents the same risk. |
-| Testability | **4/5** | Verified directly: BAMLH0A0HYM2 returns data through get_data (154 rows on test) and BAMLC0A0CM is registered — the credit leg is NOT a gap, contrary to the source digest. HYG and LQD resolve. Genuine gap is the equity leg: 12m forward P/E needs consensus EPS. Substitutes: Shiller CAPE, trailing earnings, earnings yield minus real yield. |
+| Testability | **3/5** | Verified directly: BAMLH0A0HYM2 returns data through get_data (154 rows on test) and BAMLC0A0CM is registered — the credit leg is NOT a gap, contrary to the source digest. HYG and LQD resolve. Genuine gap is the equity leg: 12m forward P/E needs consensus EPS. Substitutes: Shiller CAPE, trailing earnings, earnings yield minus real yield. *Re-scored 2026-10-25 (4 → 3):* the ICE BofA OAS series in the lake start 2023-10-18 — FRED keeps only three years under the ICE licence — leaving ~18 months before the embargo cutoff, one regime. A testable history needs Moody's Baa − 10y (FRED BAA10Y, 1986+) and Shiller CAPE, both public, neither in the lake: reachable, not in the lake. |
 
 **Evidence so far.** Anecdotal, single cross-sectional snapshot: US HY 279bp at the 95th percentile, EUR HY 256bp at the 98th, IG at the 91st, S&P 12m forward P/E 19.8x at the 58th. No ex-ante test of the wedge as a predictor of subsequent credit-vs-equity relative returns appears anywhere — the wedge justifies a current stance, it is not a validated signal.
 
@@ -1622,6 +1622,8 @@ the outward edges: 85 idea-to-idea anchor links, 57 `*source:*` links from each 
 105 digest back-links to the pool, and per-entry `*literature:*` / `*study:*` / `*platform:*` lines
 pointing into `../papers/`, `../studies/` and `alpha_research/`. 588 relative links now resolve, zero
 broken. **No score, wording or ranking of any entry's analysis was altered.**
+
+**Re-score, 2026-10-25 (owner decision).** [IDEA-017](#idea-017) Testability 4 → 3 (total 12 → 11, card data `reachable`, status back to `unvalidated`): its credit-spread series only reach back to 2023-10 in the lake (FRED's three-year ICE limit), which the original "verified directly" check — rows resolve, not how far back — missed. No other score changed.
 
 **Study pass, 2026-10-24 (two entries from a platform study; owner decision KNOW-5).** The [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) produced three leads. Two are new mechanisms and took the next unused IDs: [IDEA-047](#idea-047) (inversion depth as the stress state, 3/4/4) and [IDEA-048](#idea-048) (two-speed volatility memory, 3/5/5). The third — the 2021 stock–bond break — is the mechanism [IDEA-001](#idea-001) already states, so it was recorded as evidence on that entry rather than minted as a duplicate. Four reciprocal edges were added (047–001, 047–009, 048–024, 048–037); the Shape counts in *How the pool interconnects* describe the 46-idea pool of 2026-08-17. No existing score changed.
 
