@@ -285,6 +285,38 @@ class MTMPerformanceSummary(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class ReconciliationResult(Base):
+    """One reconciliation check of one Flex import (core.reconciliation).
+
+    Each import writes one row per check under a shared ``run_id``; ``status`` is
+    "ok", "warn", "break" or "skipped". Amounts are in ``currency`` (the
+    account's base currency) and the check's own inputs go in ``details_json``.
+    """
+
+    __tablename__ = "reconciliation_results"
+
+    id = Column(Integer, primary_key=True, index=True)
+    run_id = Column(String, nullable=False, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    check_name = Column(String, nullable=False, index=True)
+    status = Column(String, nullable=False, index=True)
+
+    # Statement period the check covers (report dates, midnight)
+    period_start = Column(DateTime)
+    period_end = Column(DateTime, index=True)
+
+    expected = Column(Float)  # the Flex side
+    actual = Column(Float)  # the DB side
+    difference = Column(Float)
+    tolerance = Column(Float)
+    currency = Column(String)
+    message = Column(Text, default="")
+    details_json = Column(Text, default="{}")
+
+    statement_generated_at = Column(DateTime)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+
 class Trade(Base):
     """Trade execution record."""
 

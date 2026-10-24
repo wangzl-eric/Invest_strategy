@@ -77,6 +77,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ### 2026-10-22
 
+- `note` `ibkr/account_data` — DASH-A7: every Flex import now runs reconciliation checks (core/reconciliation.py) stored in reconciliation_results and shown on the Data Health tab: ChangeInNAV P&L vs DB NAV change minus flows, flows, statement trades vs DB, TWS vs Flex positions on the closing day. Also fixed: a same-day TWS position row kept the Flex row out of its batch in both import paths. ([ref](../plans/2026-10-17_dashboard_improvement_plan.md))
 - `ingest success` `features/options/iv_expiry/cme_es/1d` — feature build: rows 107,981, 2010-06-07 → 2026-09-25 ([ref](../../data_lake/features/options/_build_manifest.json))
 - `ingest success` `features/options/iv_cm/cme_es/1d` — feature build: rows 4,097, 2010-06-07 → 2026-09-25 ([ref](../../data_lake/features/options/_build_manifest.json))
 
