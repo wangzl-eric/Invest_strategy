@@ -10,12 +10,18 @@ import plotly.graph_objs as go
 import requests
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html
 
-from dashboard.frontend.components.cerebro_panel import (
-    create_cerebro_tab,
-    register_cerebro_callbacks,
+from dashboard.frontend.components.data_health import (
+    build_data_health_layout,
+    flex_fetch_badge_text,
 )
 from dashboard.frontend.components.data_manager import build_data_manager_layout
 from dashboard.frontend.components.market_panels import build_markets_layout
+from dashboard.frontend.components.money import (
+    DEFAULT_DISPLAY_CURRENCY,
+    DISPLAY_CURRENCIES,
+    currency_symbol,
+    fmt_money,
+)
 from dashboard.frontend.components.strategy_monitor import build_strategy_monitor_layout
 from dashboard.frontend.websocket_client import create_websocket_client_component
 
@@ -152,6 +158,9 @@ app.layout = html.Div(
             id="strategy-monitor-store", data=None
         ),  # Store for strategy monitor (orders, fills, positions)
         dcc.Store(
+            id="data-health-store", data=None
+        ),  # Flex fetch status (A8) + reconciliation runs (A7)
+        dcc.Store(
             id="ibkr-status-store", data=None
         ),  # Store for IBKR connection status
         dcc.Store(
@@ -246,6 +255,22 @@ app.layout = html.Div(
                                                         "marginLeft": "1.5rem",
                                                     },
                                                 ),
+                                                # Display currency (remembered per browser)
+                                                dbc.RadioItems(
+                                                    id="display-currency",
+                                                    options=[
+                                                        {"label": c, "value": c}
+                                                        for c in DISPLAY_CURRENCIES
+                                                    ],
+                                                    value=DEFAULT_DISPLAY_CURRENCY,
+                                                    inline=True,
+                                                    persistence=True,
+                                                    persistence_type="local",
+                                                    className="btn-group ms-3",
+                                                    inputClassName="btn-check",
+                                                    labelClassName="btn btn-outline-secondary btn-sm",
+                                                    labelCheckedClassName="active",
+                                                ),
                                                 dbc.Button(
                                                     [
                                                         html.I(
@@ -326,6 +351,15 @@ app.layout = html.Div(
                                                     color="info",
                                                     outline=True,
                                                 ),
+                                                # Last Flex fetch / next scheduled (A8)
+                                                html.Span(
+                                                    id="flex-fetch-status",
+                                                    style={
+                                                        "fontSize": "0.7rem",
+                                                        "color": "#9094a1",
+                                                        "marginLeft": "0.5rem",
+                                                    },
+                                                ),
                                                 html.A(
                                                     dbc.Button(
                                                         [
@@ -379,7 +413,7 @@ app.layout = html.Div(
                         dbc.Tab(label="🌐 Markets", tab_id="markets"),
                         dbc.Tab(label="🗄 Data", tab_id="data"),
                         dbc.Tab(label="📋 Strategy", tab_id="strategy"),
-                        dbc.Tab(label="🧠 Cerebro", tab_id="cerebro"),
+                        dbc.Tab(label="🩺 Data Health", tab_id="data-health"),
                     ],
                     className="mb-4",
                 ),
@@ -411,15 +445,23 @@ app.layout = html.Div(
 )
 
 
-def create_metric_card(label, value, value_class="neutral", prefix="", suffix=""):
-    """Create a styled metric card."""
-    return html.Div(
-        [
-            html.P(label, className="metric-label"),
-            html.P(f"{prefix}{value}{suffix}", className=f"metric-value {value_class}"),
-        ],
-        className="metric-card",
-    )
+def create_metric_card(
+    label, value, value_class="neutral", prefix="", suffix="", caption=None
+):
+    """Create a styled metric card; ``caption`` is the data provenance line."""
+    children = [
+        html.P(label, className="metric-label"),
+        html.P(f"{prefix}{value}{suffix}", className=f"metric-value {value_class}"),
+    ]
+    if caption:
+        children.append(
+            html.P(
+                caption,
+                className="metric-caption",
+                style={"fontSize": "0.7rem", "color": "#9094a1", "margin": 0},
+            )
+        )
+    return html.Div(children, className="metric-card")
 
 
 def fetch_flex_data():
@@ -431,37 +473,56 @@ def fetch_flex_data():
         )
         if response.status_code == 200:
             return response.json()
-        else:
-            logger.warning(
-                f"Flex Query API returned {response.status_code}: {response.text}"
-            )
-            return None
+        if response.status_code == 429:
+            # Refused by the fetch policy (lockout / back-off / 10-minute gap)
+            return {"blocked": response.json().get("detail", "Flex fetch refused")}
+        logger.warning(
+            f"Flex Query API returned {response.status_code}: {response.text}"
+        )
+        return None
     except Exception as e:
         logger.error(f"Error fetching Flex data: {e}")
         return None
 
 
-def fetch_db_data():
-    """Fetch data from database APIs as fallback."""
-    data = {}
+def fetch_db_data(ccy=None):
+    """Fetch data from database APIs, money values converted to ``ccy``.
+
+    ``data["provenance"][<key>]`` holds each response's X-Data-Label, e.g.
+    "2026-10-16 close (Flex)" or "2026-10-19 09:30 HKT (TWS, provisional)".
+    """
+    data = {"provenance": {}}
+    params = {"ccy": ccy} if ccy else {}
     try:
         # Account summary
-        resp = requests.get(f"{API_BASE_URL}/account/summary", timeout=10)
+        resp = requests.get(
+            f"{API_BASE_URL}/account/summary", params=params, timeout=10
+        )
         if resp.status_code == 200:
             data["account"] = resp.json()
+            data["provenance"]["account"] = resp.headers.get("X-Data-Label")
 
         # Positions
-        resp = requests.get(f"{API_BASE_URL}/positions", timeout=10)
+        resp = requests.get(f"{API_BASE_URL}/positions", params=params, timeout=10)
         if resp.status_code == 200:
             data["positions"] = resp.json()
+            data["provenance"]["positions"] = resp.headers.get("X-Data-Label")
 
         # PnL history (get more data for analytics)
-        resp = requests.get(f"{API_BASE_URL}/pnl?limit=365", timeout=10)
+        resp = requests.get(
+            f"{API_BASE_URL}/pnl", params={"limit": 365, **params}, timeout=10
+        )
         if resp.status_code == 200:
             data["pnl_history"] = resp.json()
+            data["provenance"]["pnl_history"] = resp.headers.get("X-Data-Label")
 
         # Performance metrics (Sharpe, Sortino, max drawdown, etc.)
-        resp = requests.get(f"{API_BASE_URL}/performance?limit=365", timeout=10)
+        # computed on read from the Flex EOD NAV (plan A9), in the display currency
+        resp = requests.get(
+            f"{API_BASE_URL}/performance",
+            params={"limit": 365, **params},
+            timeout=10,
+        )
         if resp.status_code == 200:
             data["performance"] = resp.json()
 
@@ -696,6 +757,7 @@ def track_ibkr_reconnection(status_data, prev_reachable):
         Input("auto-refresh-interval", "n_intervals"),
         Input("realtime-updates-store", "data"),
         Input("ibkr-status-store", "data"),
+        Input("display-currency", "value"),
     ],
     [
         State("flex-data-store", "data"),
@@ -709,6 +771,7 @@ def refresh_data(
     n_intervals,
     realtime_update,
     ibkr_status,
+    display_ccy,
     flex_data,
     prev_reachable,
     auto_refresh_settings,
@@ -766,11 +829,13 @@ def refresh_data(
 
         time.sleep(0.5)
 
-    db_data = fetch_db_data()
+    display_ccy = display_ccy or DEFAULT_DISPLAY_CURRENCY
+    db_data = fetch_db_data(display_ccy)
 
     combined_data = {
         "flex": flex_data,
         "db": db_data,
+        "ccy": display_ccy,  # currency of every converted amount in "db"
     }
 
     update_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -795,6 +860,9 @@ def fetch_flex_query_on_demand(n_clicks):
         return None, "", False, "info"
 
     flex_data = fetch_flex_data()
+
+    if flex_data and flex_data.get("blocked"):
+        return dash.no_update, f"⏸ {flex_data['blocked']}", True, "warning"
 
     if flex_data:
         # Handle new multi-report response format
@@ -823,6 +891,21 @@ def fetch_flex_query_on_demand(n_clicks):
             True,
             "danger",
         )
+
+
+@callback(
+    Output("flex-fetch-status", "children"),
+    [Input("ibkr-status-interval", "n_intervals"), Input("flex-data-store", "data")],
+)
+def update_flex_fetch_status(_n, _flex):
+    """Header line: last Flex fetch and the next scheduled one (our API, not IBKR)."""
+    try:
+        resp = requests.get(f"{API_BASE_URL}/data-health/flex-fetch", timeout=5)
+        if resp.status_code == 200:
+            return flex_fetch_badge_text(resp.json())
+    except Exception as e:
+        logger.debug(f"Flex fetch status unavailable: {e}")
+    return ""
 
 
 @callback(Output("last-update-text", "children"), Input("last-update-store", "data"))
@@ -966,14 +1049,13 @@ def update_summary_metrics(data, flex_store):
     flex = flex_store or data.get("flex") or {}
     db = data.get("db") or {}
     account = db.get("account") or {}
+    ccy = data.get("ccy") or DEFAULT_DISPLAY_CURRENCY
 
-    # Extract values with fallbacks
-    net_liq = flex.get("summary", {}).get("net_liquidation") or account.get(
-        "net_liquidation", 0
-    )
-    total_cash = flex.get("summary", {}).get("total_cash") or account.get(
-        "total_cash_value", 0
-    )
+    # Account values come converted to the display currency; the raw Flex summary
+    # is in the base currency, so it is only a fallback in the default currency
+    flex_summary = flex.get("summary", {}) if ccy == DEFAULT_DISPLAY_CURRENCY else {}
+    net_liq = account.get("net_liquidation") or flex_summary.get("net_liquidation")
+    total_cash = account.get("total_cash_value") or flex_summary.get("total_cash")
     total_positions = flex.get("summary", {}).get("total_positions") or len(
         db.get("positions", [])
     )
@@ -988,15 +1070,19 @@ def update_summary_metrics(data, flex_store):
 
     # Format values
     def format_currency(val):
-        if val is None:
-            return "N/A"
-        return f"${val:,.2f}"
+        return fmt_money(val, ccy)
+
+    provenance = db.get("provenance") or {}
+    account_label = provenance.get("account")
 
     return [
         dbc.Col(
             [
                 create_metric_card(
-                    "Net Liquidation", format_currency(net_liq), value_class="neutral"
+                    "Net Liquidation",
+                    format_currency(net_liq),
+                    value_class="neutral",
+                    caption=account_label,
                 )
             ],
             xs=12,
@@ -1006,7 +1092,10 @@ def update_summary_metrics(data, flex_store):
         dbc.Col(
             [
                 create_metric_card(
-                    "Total Cash", format_currency(total_cash), value_class="neutral"
+                    "Total Cash",
+                    format_currency(total_cash),
+                    value_class="neutral",
+                    caption=account_label,
                 )
             ],
             xs=12,
@@ -1023,6 +1112,7 @@ def update_summary_metrics(data, flex_store):
                     else "negative"
                     if total_pnl < 0
                     else "neutral",
+                    caption=provenance.get("pnl_history"),
                 )
             ],
             xs=12,
@@ -1032,7 +1122,10 @@ def update_summary_metrics(data, flex_store):
         dbc.Col(
             [
                 create_metric_card(
-                    "Positions", str(total_positions), value_class="neutral"
+                    "Positions",
+                    str(total_positions),
+                    value_class="neutral",
+                    caption=provenance.get("positions"),
                 )
             ],
             xs=12,
@@ -1148,6 +1241,29 @@ def fetch_strategy_monitor(active_tab):
 
 
 @callback(
+    Output("data-health-store", "data"),
+    Input("main-tabs", "active_tab"),
+    prevent_initial_call=True,
+)
+def fetch_data_health(active_tab):
+    """Fetch Flex fetch status and reconciliation runs for the Data Health tab."""
+    if active_tab != "data-health":
+        return dash.no_update
+    out = {}
+    for key, path in (
+        ("flex_fetch", "data-health/flex-fetch"),
+        ("reconciliation", "data-health/reconciliation"),
+    ):
+        try:
+            resp = requests.get(f"{API_BASE_URL}/{path}", timeout=10)
+            if resp.status_code == 200:
+                out[key] = resp.json()
+        except Exception as e:
+            logger.error(f"Error fetching {path}: {e}")
+    return out
+
+
+@callback(
     Output("tab-content", "children"),
     [
         Input("main-tabs", "active_tab"),
@@ -1159,6 +1275,7 @@ def fetch_strategy_monitor(active_tab):
         Input("data-catalog-store", "data"),
         Input("strategy-monitor-store", "data"),
         Input("source-status-store", "data"),
+        Input("data-health-store", "data"),
     ],
 )
 def render_tab_content(
@@ -1171,6 +1288,7 @@ def render_tab_content(
     catalog_data,
     strategy_data,
     source_status,
+    data_health=None,
 ):
     """Render content based on active tab."""
     if active_tab == "markets":
@@ -1197,8 +1315,11 @@ def render_tab_content(
     if active_tab == "strategy":
         return build_strategy_monitor_layout(strategy_data or {})
 
-    if active_tab == "cerebro":
-        return create_cerebro_tab()
+    if active_tab == "data-health":
+        data_health = data_health or {}
+        return build_data_health_layout(
+            data_health.get("reconciliation") or {}, data_health.get("flex_fetch")
+        )
 
     # Merge flex data from dedicated store into data for tab functions
     data = data or {"flex": None, "db": {}}
@@ -1595,9 +1716,23 @@ def create_portfolio_tab(data):
     """Create portfolio overview tab."""
     flex = data.get("flex") or {}
     db = data.get("db") or {}
+    ccy = data.get("ccy") or DEFAULT_DISPLAY_CURRENCY
 
-    # Get positions
-    positions = flex.get("positions") or db.get("positions") or []
+    # Get positions (DB rows carry values converted to the display currency)
+    positions = db.get("positions") or flex.get("positions") or []
+
+    def display_value(pos):
+        """NAV contribution in the display currency (futures: unrealized P&L).
+
+        Falls back to the converted market value, then a local qty x price x
+        multiplier when the API did not convert.
+        """
+        for key in ("nav_value_converted", "market_value_converted"):
+            if pos.get(key) is not None:
+                return pos[key]
+        return pos.get("market_value") or pos.get("quantity", 0) * (
+            pos.get("market_price") or 0
+        ) * (pos.get("multiplier") or 1)
 
     # Create allocation chart
     if positions:
@@ -1605,10 +1740,7 @@ def create_portfolio_tab(data):
         allocation_data = {}
         for pos in positions:
             sec_type = pos.get("sec_type", "OTHER")
-            market_value = abs(
-                pos.get("market_value")
-                or pos.get("quantity", 0) * (pos.get("market_price") or 0)
-            )
+            market_value = abs(display_value(pos))
             if sec_type in allocation_data:
                 allocation_data[sec_type] += market_value
             else:
@@ -1657,9 +1789,7 @@ def create_portfolio_tab(data):
     # Top holdings list
     top_holdings = sorted(
         [p for p in positions if p.get("quantity", 0) != 0],
-        key=lambda x: abs(
-            x.get("market_value") or x.get("quantity", 0) * (x.get("market_price") or 0)
-        ),
+        key=lambda x: abs(display_value(x)),
         reverse=True,
     )[:10]
 
@@ -1668,7 +1798,8 @@ def create_portfolio_tab(data):
         symbol = pos.get("symbol", "N/A")
         qty = pos.get("quantity", 0)
         price = pos.get("market_price", 0) or 0
-        value = qty * price if price else pos.get("market_value", 0) or 0
+        local_ccy = pos.get("currency")
+        value = display_value(pos)
 
         holdings_list.append(
             html.Div(
@@ -1685,11 +1816,11 @@ def create_portfolio_tab(data):
                     html.Div(
                         [
                             html.Span(
-                                f"{qty:,.2f} @ ${price:,.2f}",
+                                f"{qty:,.2f} @ {fmt_money(price, local_ccy)}",
                                 className="position-details",
                             ),
                             html.Span(
-                                f" • ${value:,.2f}",
+                                f" • {fmt_money(value, ccy)}",
                                 style={
                                     "color": "#e4e6eb",
                                     "fontWeight": "500",
@@ -1787,7 +1918,7 @@ def create_portfolio_tab(data):
     )
 
 
-def fetch_performance_analytics(start_date=None, end_date=None):
+def fetch_performance_analytics(start_date=None, end_date=None, ccy=None):
     """Fetch comprehensive performance analytics from dashboard.backend with optional date range.
 
     Args:
@@ -1795,7 +1926,7 @@ def fetch_performance_analytics(start_date=None, end_date=None):
         end_date: End date string in format 'YYYY-MM-DD' or None
     """
     try:
-        params = {}
+        params = {"ccy": ccy} if ccy else {}
         if start_date:
             # FastAPI expects ISO format datetime strings
             # Convert 'YYYY-MM-DD' to 'YYYY-MM-DDTHH:MM:SS' format
@@ -1844,7 +1975,10 @@ def create_performance_tab(data, start_date=None, end_date=None):
     performance_data = db.get("performance") or []
 
     # Try to fetch comprehensive analytics from the new endpoint with date range
-    analytics = fetch_performance_analytics(start_date=start_date, end_date=end_date)
+    ccy = data.get("ccy") or DEFAULT_DISPLAY_CURRENCY
+    analytics = fetch_performance_analytics(
+        start_date=start_date, end_date=end_date, ccy=ccy
+    )
 
     # Check if we have any data at all
     has_any_data = bool(
@@ -2262,7 +2396,7 @@ def create_performance_tab(data, start_date=None, end_date=None):
         yaxis=dict(
             gridcolor="rgba(48, 54, 61, 0.5)",
             tickfont=dict(color="#9094a1"),
-            tickprefix="$",
+            tickprefix=f"{currency_symbol(ccy)} ",
             title=dict(text="Account Value", font=dict(color="#9094a1")),
         ),
         margin=dict(t=20, b=40, l=60, r=20),
@@ -2757,33 +2891,14 @@ def create_positions_tab(data):
     """Create detailed positions tab."""
     flex = data.get("flex") or {}
     db = data.get("db") or {}
+    ccy = data.get("ccy") or DEFAULT_DISPLAY_CURRENCY
 
-    # Determine data source
-    positions = flex.get("positions") or db.get("positions") or []
-    data_source = (
-        "Flex Query" if flex.get("positions") else "Database (IBKR TWS/Gateway)"
-    )
+    # Determine data source (DB rows carry values converted to the display currency)
+    positions = db.get("positions") or flex.get("positions") or []
+    data_source = "Database" if db.get("positions") else "Flex Query"
 
-    # Get latest position timestamp if available
-    latest_timestamp = None
-    if positions:
-        timestamps = []
-        for p in positions:
-            ts = p.get("timestamp")
-            if ts:
-                try:
-                    # Handle both string and datetime objects
-                    if isinstance(ts, str):
-                        # Try parsing ISO format
-                        ts_str = ts.replace("Z", "+00:00") if "Z" in ts else ts
-                        timestamps.append(datetime.fromisoformat(ts_str))
-                    elif isinstance(ts, datetime):
-                        timestamps.append(ts)
-                except Exception as e:
-                    logger.debug(f"Could not parse timestamp {ts}: {e}")
-
-        if timestamps:
-            latest_timestamp = max(timestamps)
+    # Provenance of the holdings (X-Data-Label of /positions)
+    as_of_label = (db.get("provenance") or {}).get("positions")
 
     if not positions:
         return html.Div(
@@ -2826,13 +2941,27 @@ def create_positions_tab(data):
                 continue
 
             price = pos.get("market_price", 0) or pos.get("avg_cost", 0) or 0
-            value = pos.get("market_value") or (qty * price)
-            pnl = pos.get("unrealized_pnl")  # Keep None if not present
-            currency = pos.get("currency", "USD")
+            value = pos.get("market_value") or (
+                qty * price * (pos.get("multiplier") or 1)
+            )
+            currency = pos.get("currency") or "USD"
+            # Display-currency NAV contribution and P&L (local if not converted)
+            converted = pos.get("market_value_converted") is not None
+            value_display = (
+                pos.get("nav_value_converted", pos["market_value_converted"])
+                if converted
+                else value
+            )
+            value_ccy = ccy if converted else currency
+            pnl = (
+                pos.get("unrealized_pnl_converted")
+                if converted
+                else pos.get("unrealized_pnl")
+            )  # Keep None if not present
 
             # Determine P&L display (handle None explicitly)
             if pnl is not None:
-                pnl_display = f"${pnl:,.2f}"
+                pnl_display = fmt_money(pnl, value_ccy)
                 pnl_color = (
                     "#34d399" if pnl > 0 else "#f87171" if pnl < 0 else "#9094a1"
                 )
@@ -2847,10 +2976,14 @@ def create_positions_tab(data):
                             symbol, style={"fontWeight": "600", "color": "#4da6ff"}
                         ),
                         html.Td(f"{qty:,.4f}"),
-                        html.Td(f"${price:,.2f}"),
-                        html.Td(f"${value:,.2f}" if value else "N/A"),
+                        html.Td(fmt_money(price, currency)),
+                        html.Td(fmt_money(value, currency) if value else "N/A"),
+                        html.Td(
+                            fmt_money(value_display, value_ccy)
+                            if value_display
+                            else "N/A"
+                        ),
                         html.Td(pnl_display, style={"color": pnl_color}),
-                        html.Td(currency, style={"color": "#9094a1"}),
                     ]
                 )
             )
@@ -2865,9 +2998,9 @@ def create_positions_tab(data):
                                     html.Th("Symbol"),
                                     html.Th("Quantity"),
                                     html.Th("Price"),
-                                    html.Th("Value"),
-                                    html.Th("P&L"),
-                                    html.Th("CCY"),
+                                    html.Th("Value (local)"),
+                                    html.Th(f"Value ({ccy})"),
+                                    html.Th(f"Unrealized P&L ({ccy})"),
                                 ]
                             )
                         ]
@@ -2910,9 +3043,7 @@ def create_positions_tab(data):
                         },
                     ),
                     html.Span(
-                        f" • Last updated: {latest_timestamp.strftime('%Y-%m-%d %H:%M:%S')}"
-                        if latest_timestamp
-                        else "",
+                        f" • As of: {as_of_label}" if as_of_label else "",
                         style={
                             "color": "#9094a1",
                             "fontSize": "0.85rem",
@@ -2984,13 +3115,13 @@ def create_history_tab(data):
                     ),
                     html.Td(side, style={"color": side_color, "fontWeight": "600"}),
                     html.Td(f"{trade.get('quantity', 0):,.2f}"),
-                    html.Td(f"${trade.get('price', 0):,.2f}"),
+                    html.Td(fmt_money(trade.get("price", 0), trade.get("currency"))),
                     html.Td(
-                        f"${trade.get('commission', 0):,.2f}",
+                        fmt_money(trade.get("commission", 0), trade.get("currency")),
                         style={"color": "#f87171"},
                     ),
                     html.Td(
-                        f"${trade.get('realized_pnl', 0):,.2f}"
+                        fmt_money(trade.get("realized_pnl", 0), trade.get("currency"))
                         if trade.get("realized_pnl")
                         else "N/A",
                         style={
@@ -3041,9 +3172,6 @@ def create_history_tab(data):
         ]
     )
 
-
-# Register Cerebro panel callbacks
-register_cerebro_callbacks(app)
 
 # Run the server
 if __name__ == "__main__":

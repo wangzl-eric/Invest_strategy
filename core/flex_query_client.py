@@ -19,7 +19,7 @@ from datetime import datetime
 from enum import Enum
 from io import StringIO
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import aiohttp
 import pandas as pd
@@ -68,6 +68,8 @@ class FlexTrade:
     asset_category: Optional[str] = None
     underlying_symbol: Optional[str] = None
     multiplier: float = 1.0
+    fx_rate_to_base: Optional[float] = None  # trade currency -> account base
+    conid: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for database insertion."""
@@ -108,6 +110,8 @@ class FlexPosition:
 
     report_date: datetime
     asset_category: Optional[str] = None
+    conid: Optional[str] = None
+    multiplier: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary."""
@@ -136,6 +140,26 @@ class FlexCashTransaction:
     transaction_type: str  # Deposits, Withdrawals, Dividends, etc.
     description: str
     symbol: Optional[str] = None
+    # reportDate: the statement day the cash hits; used to align flows with NAV
+    report_date: Optional[datetime] = None
+    settle_date: Optional[datetime] = None
+    fx_rate_to_base: float = 1.0
+    asset_category: Optional[str] = None
+    conid: Optional[str] = None
+
+    @property
+    def amount_in_base(self) -> float:
+        """Amount converted to the account's base currency."""
+        return self.amount * self.fx_rate_to_base
+
+    @property
+    def is_external_flow(self) -> bool:
+        """True for deposits/withdrawals (capital moved in or out by the owner).
+
+        Dividends, withholding tax, interest and fees are investment income or
+        cost and stay inside the return; only external flows are stripped out.
+        """
+        return self.transaction_type.strip().lower() in EXTERNAL_FLOW_TYPES
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary."""
@@ -143,12 +167,144 @@ class FlexCashTransaction:
             "account_id": self.account_id,
             "transaction_id": self.transaction_id,
             "date": self.date,
+            "report_date": self.report_date,
+            "settle_date": self.settle_date,
             "currency": self.currency,
             "amount": self.amount,
+            "fx_rate_to_base": self.fx_rate_to_base,
+            "amount_in_base": self.amount_in_base,
             "type": self.transaction_type,
             "description": self.description,
             "symbol": self.symbol,
+            "asset_category": self.asset_category,
+            "conid": self.conid,
         }
+
+
+# CashTransaction `type` values that are owner capital flows (lower-cased).
+# IBKR has used both spellings across statement versions.
+EXTERNAL_FLOW_TYPES = {
+    "deposits/withdrawals",
+    "deposits & withdrawals",
+    "deposits",
+    "withdrawals",
+}
+
+
+@dataclass
+class FlexEquitySummary:
+    """One day of account NAV from <EquitySummaryByReportDateInBase>.
+
+    All amounts are in the account's base currency (``currency``), which is
+    not necessarily USD.
+    """
+
+    account_id: str
+    report_date: datetime
+    currency: str
+    total: float  # NAV
+    cash: float = 0.0
+    stock: float = 0.0
+    options: float = 0.0
+    commodities: float = 0.0
+    bonds: float = 0.0
+    funds: float = 0.0
+    dividend_accruals: float = 0.0
+    interest_accruals: float = 0.0
+    total_long: float = 0.0
+    total_short: float = 0.0
+
+
+@dataclass
+class FlexMTMPerformance:
+    """One row of <MTMPerformanceSummaryInBase> (period P&L per underlying).
+
+    Amounts are in base currency. Rows without a conid are account-level
+    lines such as "P/L on FX Translation" or "Broker Interest"; the grand
+    "Total P/L" row is dropped at parse time so sums do not double count.
+    """
+
+    account_id: str
+    symbol: str
+    description: str
+    conid: str
+    asset_category: str
+    underlying_symbol: Optional[str] = None
+    report_date: Optional[datetime] = None
+    prev_close_quantity: float = 0.0
+    prev_close_price: float = 0.0
+    close_quantity: float = 0.0
+    close_price: float = 0.0
+    transaction_mtm: float = 0.0
+    prior_open_mtm: float = 0.0
+    commissions: float = 0.0
+    other: float = 0.0
+    total: float = 0.0
+    total_with_accruals: float = 0.0
+
+
+# <ChangeInNAV> attributes that are not amounts, or are the roll-forward's ends
+CHANGE_IN_NAV_NON_COMPONENTS = {
+    "accountId",
+    "acctAlias",
+    "model",
+    "currency",
+    "fromDate",
+    "toDate",
+    "startingValue",
+    "endingValue",
+    "twr",
+}
+
+# <ChangeInNAV> components that are owner capital moved in or out (not P&L)
+CHANGE_IN_NAV_FLOW_FIELDS = {
+    "depositsWithdrawals",
+    "internalCashTransfers",
+    "assetTransfers",
+    "paxosTransfers",
+    "excessFundSweep",
+    "debitCardActivity",
+    "billPay",
+    "donations",
+}
+
+
+@dataclass
+class FlexChangeInNav:
+    """The statement period's NAV roll-forward from <ChangeInNAV> (base currency).
+
+    ``endingValue = startingValue + sum(components)``. ``components`` keeps every
+    amount attribute by its Flex name (mtm, dividends, commissions, fxTranslation,
+    depositsWithdrawals, ...) so new IBKR fields are not silently dropped.
+    """
+
+    account_id: str
+    from_date: Optional[datetime]
+    to_date: Optional[datetime]
+    currency: str
+    starting_value: float
+    ending_value: float
+    components: Dict[str, float] = field(default_factory=dict)
+    twr: Optional[float] = None
+
+
+@dataclass
+class FlexInstrument:
+    """Contract details from <SecurityInfo> (or a position/trade row), keyed by conid."""
+
+    conid: str
+    symbol: str = ""
+    description: str = ""
+    asset_category: str = ""
+    currency: str = ""
+    multiplier: Optional[float] = None
+    underlying_conid: Optional[str] = None
+    underlying_symbol: Optional[str] = None
+    strike: Optional[float] = None
+    expiry: Optional[datetime] = None
+    put_call: Optional[str] = None
+    listing_exchange: Optional[str] = None
+    isin: Optional[str] = None
 
 
 @dataclass
@@ -163,14 +319,57 @@ class FlexQueryResult:
     trades: List[FlexTrade] = field(default_factory=list)
     positions: List[FlexPosition] = field(default_factory=list)
     cash_transactions: List[FlexCashTransaction] = field(default_factory=list)
+    equity_summary: List[FlexEquitySummary] = field(default_factory=list)
+    mtm_performance: List[FlexMTMPerformance] = field(default_factory=list)
+    # One <ChangeInNAV> per account (empty when the query lacks the section)
+    change_in_nav: List[FlexChangeInNav] = field(default_factory=list)
 
     # Account summary
     net_liquidation: Optional[float] = None
     total_cash: Optional[float] = None
+    base_currency: Optional[str] = None
+    # Latest <ConversionRate> per currency into base_currency
+    fx_rates: Dict[str, float] = field(default_factory=dict)
+    # True when the statement has an <OpenPositions> section (even an empty one):
+    # only then does "no positions" mean the account held nothing
+    has_positions_section: bool = False
+    # Contract details per conid (SecurityInfo first, then positions / trades)
+    instruments: List["FlexInstrument"] = field(default_factory=list)
+    # Every <ConversionRate>: (report date, from_currency, to_currency, rate)
+    conversion_rates: List[Tuple[datetime, str, str, float]] = field(
+        default_factory=list
+    )
 
     # Raw response storage
     raw_xml: Optional[str] = None
     saved_file_path: Optional[str] = None  # Path where raw response was saved
+
+
+# IBKR Flex Web Service error code: statement generation in progress (poll again)
+STATEMENT_IN_PROGRESS = "1019"
+# Root elements of a delivered XML statement (anything else is not a statement)
+STATEMENT_ROOT_TAGS = {"FlexQueryResponse", "FlexStatements", "FlexStatement"}
+
+
+def _find_text(root: ET.Element, tag: str) -> Optional[str]:
+    """Text of the direct child ``tag`` of a Flex service response (None if absent).
+
+    Status payloads carry <Status>/<ErrorCode> right under the root; a statement
+    has none there. Compares with None explicitly: an Element without children
+    is falsy.
+    """
+    elem = root.find(tag)
+    if elem is None or elem.text is None:
+        return None
+    return elem.text.strip()
+
+
+def _looks_like_csv(text: str) -> bool:
+    """A CSV/TSV statement body (quoted header row, or comma-separated text)."""
+    head = text[:200]
+    if text.startswith('"') and ("\t" in head or "," in head):
+        return True
+    return len(text) > 100 and "," in head and not text.lstrip().startswith("<")
 
 
 class FlexQueryError(Exception):
@@ -194,10 +393,10 @@ class FlexQueryClient:
         "https://gdcdyn.interactivebrokers.com/Universal/servlet/FlexStatementService"
     )
 
-    # Retry settings
-    MAX_RETRIES = 15  # Increased for CSV format (may take longer to generate)
-    RETRY_DELAY = 3  # seconds between retries
-    CSV_RETRY_DELAY = 6  # Longer delay when waiting for CSV format
+    # Polling while IBKR generates the statement (1019). IBKR allows 10 requests
+    # a minute per token: SendRequest + 6 polls 10 s apart stays under it.
+    POLL_ATTEMPTS = 6
+    POLL_DELAY = 10  # seconds between GetStatement polls
     STATEMENT_READY_WAIT = 5  # seconds to wait before first fetch attempt
 
     def __init__(self, token: str, timeout: int = 60):
@@ -252,6 +451,13 @@ class FlexQueryClient:
     ) -> str:
         """Step 2: Fetch the generated statement.
 
+        Polls the same reference code while IBKR answers 1019 ("statement
+        generation in progress"), at most ``POLL_ATTEMPTS`` times ``POLL_DELAY``
+        apart so the token stays under IBKR's 10-requests-a-minute limit. Any
+        other warning or failure, or an unrecognised response, raises
+        FlexQueryError at once with IBKR's error code: no retries (a burst of
+        requests can lock the token out for hours, error 1025; plan A8).
+
         Args:
             reference_code: Reference code from SendRequest
             session: aiohttp session
@@ -267,110 +473,53 @@ class FlexQueryClient:
         if prefer_csv:
             params["type"] = "CSV"  # Request CSV format
 
-        for attempt in range(self.MAX_RETRIES):
-            logger.info(
-                f"Fetching statement (attempt {attempt + 1}/{self.MAX_RETRIES})"
-            )
+        for attempt in range(self.POLL_ATTEMPTS):
+            if attempt:
+                await asyncio.sleep(self.POLL_DELAY)
+            logger.info(f"Fetching statement (poll {attempt + 1}/{self.POLL_ATTEMPTS})")
 
             async with session.get(url, params=params) as response:
                 response.raise_for_status()
                 response_text = await response.text()
 
-            # Check if response is CSV format (starts with column headers in quotes or comma-separated)
-            # CSV can be tab-separated (TSV) or comma-separated
-            is_csv = (
-                response_text.startswith('"')
-                and ("\t" in response_text[:200] or "," in response_text[:200])
-            ) or (
-                len(response_text) > 100
-                and "," in response_text[:200]
-                and not response_text.strip().startswith("<")
-            )
-
-            if is_csv:
+            if _looks_like_csv(response_text):
                 logger.info("Statement retrieved successfully (CSV format)")
                 return response_text
 
-            # Check if statement is XML format
-            if response_text.startswith(
-                "<FlexQueryResponse"
-            ) or response_text.startswith("<FlexStatementResponse"):
-                # IMPORTANT: XML responses can be either the final report OR a small status payload
-                # like: <Status>Warn</Status><ErrorCode>1019</ErrorCode> (still generating).
-                root = ET.fromstring(response_text)
-
-                status = root.find(".//Status") or root.find("Status")
-                error_code = root.find(".//ErrorCode") or root.find("ErrorCode")
-                error_msg = root.find(".//ErrorMessage") or root.find("ErrorMessage")
-
-                # Hard failure
-                if status is not None and status.text == "Fail":
-                    raise FlexQueryError(
-                        f"Statement fetch failed: {error_msg.text if error_msg is not None else 'Unknown error'}",
-                        error_code.text if error_code is not None else None,
-                    )
-
-                # Still generating
-                if (
-                    status is not None
-                    and status.text == "Warn"
-                    and error_code is not None
-                    and error_code.text == "1019"
-                ):
-                    wait_time = self.CSV_RETRY_DELAY if prefer_csv else self.RETRY_DELAY
-                    logger.info(
-                        f"Statement still generating (XML Warn 1019; waiting for report), waiting {wait_time}s..."
-                    )
-                    await asyncio.sleep(wait_time)
-                    continue
-
-                # Otherwise: treat as final XML report
-                logger.info("Statement retrieved successfully (XML format)")
-                return response_text
-
-            # Check if still generating (small XML response with status)
             try:
                 root = ET.fromstring(response_text)
-                status = root.find("Status")
-                if status is not None and status.text == "Warn":
-                    error_code = root.find("ErrorCode")
-                    if error_code is not None and error_code.text == "1019":
-                        # Statement still being generated - wait longer if we prefer CSV
-                        wait_time = (
-                            self.CSV_RETRY_DELAY if prefer_csv else self.RETRY_DELAY
-                        )
-                        logger.info(
-                            f"Statement still generating (waiting for CSV format), waiting {wait_time}s..."
-                        )
-                        await asyncio.sleep(wait_time)
-                        continue
-                    # Other warning - log it
-                    error_msg = root.find("ErrorMessage")
-                    logger.warning(
-                        f"Flex Query warning: {error_msg.text if error_msg is not None else 'Unknown'}"
-                    )
-                elif status is not None and status.text == "Fail":
-                    error_msg = root.find("ErrorMessage")
-                    raise FlexQueryError(
-                        f"Statement fetch failed: {error_msg.text if error_msg is not None else 'Unknown error'}"
-                    )
             except ET.ParseError:
-                # Not XML - might be CSV or other format
-                # If it's a substantial response (not a small error message), accept it
+                # Not XML: a substantial body is a statement in another format
                 if len(response_text) > 500:
                     logger.info(
                         f"Statement retrieved (non-XML format, {len(response_text)} bytes)"
                     )
                     return response_text
+                raise FlexQueryError(
+                    f"Unrecognised GetStatement response ({len(response_text)} bytes)"
+                )
 
-            # Unexpected response
-            logger.warning(
-                f"Unexpected response ({len(response_text)} bytes), retrying in {self.RETRY_DELAY}s..."
-            )
-            await asyncio.sleep(self.RETRY_DELAY)
+            status = _find_text(root, "Status")
+            if status is None:
+                if root.tag in STATEMENT_ROOT_TAGS:
+                    logger.info("Statement retrieved successfully (XML format)")
+                    return response_text
+                raise FlexQueryError(f"Unrecognised GetStatement response <{root.tag}>")
+
+            error_code = _find_text(root, "ErrorCode")
+            error_msg = _find_text(root, "ErrorMessage") or "Unknown error"
+            if status == "Warn" and error_code == STATEMENT_IN_PROGRESS:
+                logger.info("Statement still generating (1019)")
+                continue
+            if status in ("Warn", "Fail"):
+                raise FlexQueryError(f"Statement fetch failed: {error_msg}", error_code)
+            # Status "Success" on a statement-shaped payload
+            logger.info("Statement retrieved successfully (XML format)")
+            return response_text
 
         raise FlexQueryError(
-            f"Failed to fetch statement after {self.MAX_RETRIES} attempts"
+            f"Statement still generating after {self.POLL_ATTEMPTS} polls",
+            STATEMENT_IN_PROGRESS,
         )
 
     def _parse_date(self, date_str: Optional[str]) -> Optional[datetime]:
@@ -409,14 +558,19 @@ class FlexQueryClient:
         trades = []
 
         # Find all Trade elements (may be nested under Trades or directly under FlexStatement)
-        for trade_elem in root.findall(".//Trade"):
+        trade_elems = root.findall(".//Trade")
+        # ORDER rows aggregate their EXECUTION rows; keep ORDER only when the
+        # query has no execution-level detail, otherwise fills double count.
+        has_executions = any(e.get("levelOfDetail") == "EXECUTION" for e in trade_elems)
+        allowed_levels = {"EXECUTION"} if has_executions else {"EXECUTION", "ORDER"}
+        for trade_elem in trade_elems:
             try:
                 # Get trade attributes
                 attrs = trade_elem.attrib
 
                 # Skip if not a trade execution
                 level_of_detail = attrs.get("levelOfDetail", "")
-                if level_of_detail and level_of_detail not in ["EXECUTION", "ORDER"]:
+                if level_of_detail and level_of_detail not in allowed_levels:
                     continue
 
                 trade = FlexTrade(
@@ -446,10 +600,17 @@ class FlexQueryClient:
                     asset_category=attrs.get("assetCategory"),
                     underlying_symbol=attrs.get("underlyingSymbol"),
                     multiplier=self._parse_float(attrs.get("multiplier", "1")) or 1.0,
+                    conid=attrs.get("conid") or None,
+                    fx_rate_to_base=self._parse_float(attrs.get("fxRateToBase"))
+                    or None,
                 )
 
-                # Combine trade date and time if available
-                if trade.trade_time and trade.trade_date:
+                # dateTime ("yyyyMMdd;HHmmss") carries the execution time directly
+                exec_dt = self._parse_date(attrs.get("dateTime"))
+                if exec_dt is not None:
+                    trade.trade_date = exec_dt
+                # Otherwise combine trade date and time if available
+                elif trade.trade_time and trade.trade_date:
                     try:
                         time_parts = trade.trade_time.split(":")
                         if len(time_parts) >= 2:
@@ -478,6 +639,10 @@ class FlexQueryClient:
             try:
                 attrs = pos_elem.attrib
 
+                # LOT rows split a SUMMARY row by tax lot; keep one per position
+                if attrs.get("levelOfDetail") == "LOT":
+                    continue
+
                 position = FlexPosition(
                     account_id=attrs.get("accountId", account_id),
                     symbol=attrs.get("symbol", ""),
@@ -500,6 +665,8 @@ class FlexQueryClient:
                     report_date=self._parse_date(attrs.get("reportDate"))
                     or datetime.now(),
                     asset_category=attrs.get("assetCategory"),
+                    conid=attrs.get("conid") or None,
+                    multiplier=self._parse_multiplier(attrs.get("multiplier")),
                 )
 
                 positions.append(position)
@@ -512,27 +679,39 @@ class FlexQueryClient:
         return positions
 
     def _parse_cash_transactions(
-        self, root: ET.Element, account_id: str
+        self, root: ET.Element, account_id: str, base_currency: str = ""
     ) -> List[FlexCashTransaction]:
-        """Parse cash transactions from Flex Query XML."""
+        """Parse cash transactions from Flex Query XML.
+
+        Only DETAIL rows are kept: a query with the "Summary" option also emits
+        SUMMARY rows that repeat the detail amounts.
+        """
         transactions = []
 
         for trans_elem in root.findall(".//CashTransaction"):
             try:
                 attrs = trans_elem.attrib
 
+                if attrs.get("levelOfDetail", "DETAIL") not in ("DETAIL", ""):
+                    continue
+
+                report_date = self._parse_date(attrs.get("reportDate"))
                 transaction = FlexCashTransaction(
                     account_id=attrs.get("accountId", account_id),
                     transaction_id=attrs.get("transactionID", ""),
-                    date=self._parse_date(
-                        attrs.get("dateTime") or attrs.get("reportDate")
-                    )
+                    date=self._parse_date(attrs.get("dateTime"))
+                    or report_date
                     or datetime.now(),
-                    currency=attrs.get("currency", "USD"),
+                    currency=attrs.get("currency") or base_currency,
                     amount=self._parse_float(attrs.get("amount", "0")),
                     transaction_type=attrs.get("type", ""),
                     description=attrs.get("description", ""),
-                    symbol=attrs.get("symbol"),
+                    symbol=attrs.get("symbol") or None,
+                    report_date=report_date,
+                    settle_date=self._parse_date(attrs.get("settleDate")),
+                    fx_rate_to_base=self._parse_float(attrs.get("fxRateToBase")) or 1.0,
+                    asset_category=attrs.get("assetCategory") or None,
+                    conid=attrs.get("conid") or None,
                 )
 
                 transactions.append(transaction)
@@ -544,16 +723,199 @@ class FlexQueryClient:
         logger.info(f"Parsed {len(transactions)} cash transactions from Flex Query")
         return transactions
 
+    def _parse_equity_summary(
+        self, root: ET.Element, account_id: str
+    ) -> List[FlexEquitySummary]:
+        """Parse daily NAV rows from <EquitySummaryByReportDateInBase>."""
+        rows = []
+
+        for elem in root.findall(".//EquitySummaryByReportDateInBase"):
+            attrs = elem.attrib
+            report_date = self._parse_date(attrs.get("reportDate"))
+            if report_date is None or not attrs.get("total", "").strip():
+                logger.warning("Skipping equity summary row without date or total")
+                continue
+            f = self._parse_float
+            rows.append(
+                FlexEquitySummary(
+                    account_id=attrs.get("accountId", account_id),
+                    report_date=report_date,
+                    currency=attrs.get("currency", ""),
+                    total=f(attrs.get("total")),
+                    cash=f(attrs.get("cash")),
+                    stock=f(attrs.get("stock")),
+                    options=f(attrs.get("options")),
+                    commodities=f(attrs.get("commodities")),
+                    bonds=f(attrs.get("bonds")),
+                    funds=f(attrs.get("funds")),
+                    dividend_accruals=f(attrs.get("dividendAccruals")),
+                    interest_accruals=f(attrs.get("interestAccruals")),
+                    total_long=f(attrs.get("totalLong")),
+                    total_short=f(attrs.get("totalShort")),
+                )
+            )
+
+        rows.sort(key=lambda r: r.report_date)
+        logger.info(f"Parsed {len(rows)} daily equity summary rows from Flex Query")
+        return rows
+
+    def _parse_mtm_performance(
+        self, root: ET.Element, account_id: str
+    ) -> List[FlexMTMPerformance]:
+        """Parse <MTMPerformanceSummaryUnderlying> rows (base currency)."""
+        rows = []
+
+        for elem in root.findall(".//MTMPerformanceSummaryInBase/*"):
+            attrs = elem.attrib
+            symbol = attrs.get("symbol", "")
+            conid = attrs.get("conid", "")
+            description = attrs.get("description", "")
+            if not symbol and not conid and description.lower().startswith("total"):
+                continue  # grand-total row; derivable by summing the others
+            f = self._parse_float
+            rows.append(
+                FlexMTMPerformance(
+                    account_id=attrs.get("accountId", account_id),
+                    symbol=symbol,
+                    description=description,
+                    conid=conid,
+                    asset_category=attrs.get("assetCategory", ""),
+                    underlying_symbol=attrs.get("underlyingSymbol") or None,
+                    report_date=self._parse_date(attrs.get("reportDate")),
+                    prev_close_quantity=f(attrs.get("prevCloseQuantity")),
+                    prev_close_price=f(attrs.get("prevClosePrice")),
+                    close_quantity=f(attrs.get("closeQuantity")),
+                    close_price=f(attrs.get("closePrice")),
+                    transaction_mtm=f(attrs.get("transactionMtm")),
+                    prior_open_mtm=f(attrs.get("priorOpenMtm")),
+                    commissions=f(attrs.get("commissions")),
+                    other=f(attrs.get("other")),
+                    total=f(attrs.get("total")),
+                    total_with_accruals=f(attrs.get("totalWithAccruals")),
+                )
+            )
+
+        logger.info(f"Parsed {len(rows)} MTM performance rows from Flex Query")
+        return rows
+
+    def _parse_change_in_nav(
+        self, root: ET.Element, account_id: str
+    ) -> List[FlexChangeInNav]:
+        """Parse the period NAV roll-forward(s) from <ChangeInNAV>."""
+        rows = []
+        for elem in root.iter("ChangeInNAV"):
+            attrs = elem.attrib
+            if not attrs.get("endingValue", "").strip():
+                continue
+            components = {}
+            for name, value in attrs.items():
+                if name in CHANGE_IN_NAV_NON_COMPONENTS or not value.strip():
+                    continue
+                try:
+                    components[name] = float(value)
+                except ValueError:
+                    continue  # a text attribute IBKR may add later
+            twr = attrs.get("twr", "").strip()
+            rows.append(
+                FlexChangeInNav(
+                    account_id=attrs.get("accountId", account_id),
+                    from_date=self._parse_date(attrs.get("fromDate")),
+                    to_date=self._parse_date(attrs.get("toDate")),
+                    currency=attrs.get("currency", ""),
+                    starting_value=self._parse_float(attrs.get("startingValue")),
+                    ending_value=self._parse_float(attrs.get("endingValue")),
+                    components=components,
+                    twr=self._parse_float(twr) if twr else None,
+                )
+            )
+        return rows
+
+    def _parse_fx_rates(self, root: ET.Element, base_currency: str) -> Dict[str, float]:
+        """Latest <ConversionRate> per currency into the base currency."""
+        latest: Dict[str, tuple] = {}
+        for elem in root.findall(".//ConversionRate"):
+            attrs = elem.attrib
+            if base_currency and attrs.get("toCurrency") != base_currency:
+                continue
+            ccy = attrs.get("fromCurrency", "")
+            rate = self._parse_float(attrs.get("rate"))
+            day = attrs.get("reportDate", "")
+            # Negative rates are IBKR's "no rate" sentinel (-1)
+            if not ccy or rate <= 0:
+                continue
+            if ccy not in latest or day > latest[ccy][0]:
+                latest[ccy] = (day, rate)
+        rates = {ccy: rate for ccy, (_, rate) in latest.items()}
+        if base_currency:
+            rates[base_currency] = 1.0
+        return rates
+
+    def _parse_multiplier(self, value: Optional[str]) -> Optional[float]:
+        """Contract multiplier; None when absent (blank / 0 are not real multipliers)."""
+        m = self._parse_float(value) if value not in (None, "") else 0.0
+        return m if m > 0 else None
+
+    def _parse_instruments(self, root: ET.Element) -> List[FlexInstrument]:
+        """Contract details per conid: <SecurityInfo> rows first, then any conid seen
+        only on an <OpenPosition> or <Trade> row (same contract attributes)."""
+        found: Dict[str, FlexInstrument] = {}
+        for tag in ("SecurityInfo", "OpenPosition", "Trade"):
+            for elem in root.findall(f".//{tag}"):
+                attrs = elem.attrib
+                conid = attrs.get("conid")
+                if not conid or conid in found:
+                    continue
+                strike = (
+                    self._parse_float(attrs.get("strike"))
+                    if attrs.get("strike")
+                    else None
+                )
+                found[conid] = FlexInstrument(
+                    conid=conid,
+                    symbol=attrs.get("symbol", ""),
+                    description=attrs.get("description", ""),
+                    asset_category=attrs.get("assetCategory", ""),
+                    currency=attrs.get("currency", ""),
+                    multiplier=self._parse_multiplier(attrs.get("multiplier")),
+                    underlying_conid=attrs.get("underlyingConid") or None,
+                    underlying_symbol=attrs.get("underlyingSymbol") or None,
+                    strike=strike or None,
+                    expiry=self._parse_date(attrs.get("expiry")),
+                    put_call=attrs.get("putCall") or None,
+                    listing_exchange=attrs.get("listingExchange") or None,
+                    isin=attrs.get("isin") or None,
+                )
+        return list(found.values())
+
+    def _parse_conversion_rates(
+        self, root: ET.Element
+    ) -> List[Tuple[datetime, str, str, float]]:
+        """Every daily <ConversionRate> row (rate > 0; IBKR uses -1 for "no rate")."""
+        rows = []
+        for elem in root.findall(".//ConversionRate"):
+            attrs = elem.attrib
+            day = self._parse_date(attrs.get("reportDate"))
+            src, dst = attrs.get("fromCurrency", ""), attrs.get("toCurrency", "")
+            rate = self._parse_float(attrs.get("rate"))
+            if day is None or not src or not dst or rate <= 0:
+                continue
+            rows.append((day, src, dst, rate))
+        return rows
+
     def _parse_account_info(self, root: ET.Element) -> Dict[str, Any]:
         """Parse account information from Flex Query XML."""
         info = {}
 
-        # Look for EquitySummaryInBase or similar elements
+        # Older queries put the totals as attributes on <EquitySummaryInBase>;
+        # with "by report date" they live on its child rows instead (the
+        # container then has no attributes and must not be read as NAV = 0).
         equity_elem = root.find(".//EquitySummaryInBase")
-        if equity_elem is not None:
+        if equity_elem is not None and equity_elem.get("total"):
             attrs = equity_elem.attrib
             info["net_liquidation"] = self._parse_float(attrs.get("total", "0"))
             info["cash"] = self._parse_float(attrs.get("cash", "0"))
+            if attrs.get("currency"):
+                info["currency"] = attrs["currency"]
 
         # Also check AccountInformation
         account_elem = root.find(".//AccountInformation")
@@ -561,7 +923,8 @@ class FlexQueryClient:
             attrs = account_elem.attrib
             info["account_id"] = attrs.get("accountId", "")
             info["account_type"] = attrs.get("accountType", "")
-            info["currency"] = attrs.get("currency", "USD")
+            if attrs.get("currency"):
+                info["currency"] = attrs["currency"]
 
         return info
 
@@ -874,9 +1237,12 @@ class FlexQueryClient:
         logger.info("Detected XML format response")
         root = ET.fromstring(response_text)
 
-        # Get statement info
-        statement = root.find(".//FlexStatement") or root
-        attrs = statement.attrib if hasattr(statement, "attrib") else {}
+        # Get statement info (Element truthiness is its child count, so test
+        # for None explicitly)
+        statement = root.find(".//FlexStatement")
+        if statement is None:
+            statement = root
+        attrs = statement.attrib
 
         account_id = attrs.get("accountId", "")
         from_date = self._parse_date(attrs.get("fromDate")) or datetime.now()
@@ -884,10 +1250,24 @@ class FlexQueryClient:
         generated_at = self._parse_date(attrs.get("whenGenerated")) or datetime.now()
 
         # Parse all sections
+        account_info = self._parse_account_info(root)
+        equity_summary = self._parse_equity_summary(root, account_id)
+        base_currency = (
+            equity_summary[-1].currency if equity_summary else ""
+        ) or account_info.get("currency", "")
         trades = self._parse_trades(root, account_id)
         positions = self._parse_positions(root, account_id)
-        cash_transactions = self._parse_cash_transactions(root, account_id)
-        account_info = self._parse_account_info(root)
+        cash_transactions = self._parse_cash_transactions(
+            root, account_id, base_currency
+        )
+        mtm_performance = self._parse_mtm_performance(root, account_id)
+
+        net_liquidation = account_info.get("net_liquidation")
+        total_cash = account_info.get("cash")
+        if equity_summary:
+            # The latest daily row is the statement's closing NAV
+            net_liquidation = equity_summary[-1].total
+            total_cash = equity_summary[-1].cash
 
         result = FlexQueryResult(
             account_id=account_id or account_info.get("account_id", ""),
@@ -897,8 +1277,16 @@ class FlexQueryClient:
             trades=trades,
             positions=positions,
             cash_transactions=cash_transactions,
-            net_liquidation=account_info.get("net_liquidation"),
-            total_cash=account_info.get("cash"),
+            equity_summary=equity_summary,
+            mtm_performance=mtm_performance,
+            change_in_nav=self._parse_change_in_nav(root, account_id),
+            net_liquidation=net_liquidation,
+            total_cash=total_cash,
+            base_currency=base_currency or None,
+            fx_rates=self._parse_fx_rates(root, base_currency),
+            conversion_rates=self._parse_conversion_rates(root),
+            instruments=self._parse_instruments(root),
+            has_positions_section=root.find(".//OpenPositions") is not None,
             raw_xml=response_text,
         )
 

@@ -1,10 +1,13 @@
 # Strategy Tracker
+# 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
+# 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
 # 2026-09-30: data-layer history moved to docs/data/DATA_TRACKER.md
 # 2026-10-16: curve-carry → commodity ETF exploratory study logged (no Track B card)
 # 2026-10-01: EXECUTION_PLAN v2 — next-gen research factory plan + factory_config v2
 # 2026-10-02: Phase 0 progress (WP-0.0–0.5), sector_rotation_v1 retired, two folders marked _blocked
 # 2026-10-17: WP-1.3 futures rails — contract specs, continuous series + roll table, curve features
+# 2026-10-23: WP-0.5a–c deletions + WP-0.6 doc triage (gate table → factory_config.yaml pointer)
 
 > Master tracker for all strategy proposals. Updated after each review cycle.
 
@@ -42,33 +45,14 @@ All folders under `research/strategies/`.
 **L6:** Always compare vs simplest alternative (VRP lost to trailing vol on all metrics)
 **L7:** Daily rebalancing of regime signals generates catastrophic turnover (2430%/yr → 916% weekly)
 
-See `~/.claude/projects/-Users-zelin-Desktop-PA-Investment-Invest-strategy/memory/LESSONS_LEARNED.md` for full details.
+Full write-up: `RESEARCH_PHILOSOPHY.md` §5 and the per-strategy `pm_review.md` files.
 
-## Quantitative Verdict Gates
+## Gates and review flow
 
-A strategy CANNOT receive APPROVED unless ALL gates pass:
-
-| Gate | Threshold |
-|------|-----------|
-| Deflated Sharpe Ratio | > 0 |
-| Walk-forward hit rate | > 55% |
-| Survives 2x realistic costs | Sharpe > 0 |
-| PSR | > 0.80 |
-| Worst regime annual loss | > -15% |
-| LLM verdict | != ABANDON |
-| Strategy half-life | > 2 years |
-| MinBTL | < available data length |
-
-## Multi-Round Challenge Loop
-
-Each strategy goes through a mandatory review process:
-
-1. **Researcher** messages Cerebro for literature briefing
-2. **Researcher** creates strategy folder, writes proposal.md, executes research_r1.ipynb
-3. **PM** reads notebook + Cerebro contradiction search -> Round 1 challenges
-4. **Researcher** addresses challenges in research_r2.ipynb
-5. **PM** verifies fixes -> Round 2 (optional Round 3 if unresolved CRITICAL)
-6. **PM** issues verdict: APPROVED / CONDITIONAL / REJECT
+Gates and kill thresholds live only in `factory/factory_config.yaml` (owner-only; not restated
+here). Review flow: EXECUTION_PLAN.md v2 §3.5 (card → quick screen → proposal + adversarial
+review → formal review → final run → owner promotion). The 2026-03 multi-round persona loop
+(Researcher / PM / Cerebro) and its 8-gate table were retired in WP-0.6.
 
 ## Blocking Requirements (Before ANY Strategy Can Be Trusted)
 
@@ -793,3 +777,62 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `tests/unit/futures_chain_fixtures.py`; two data-tracker notes on `databento/futures_chain/cme/1d`.
 - Next: the owner reviews #25 and the 1.3b PR. Track B / C cards can read `futures_curve(root)`.
 - Status: COMPLETE (pending review)
+
+### 2026-10-23 — EXECUTION_PLAN v2 Phase 2: WP-2.1 signal contract
+- Why: the research unit becomes a signal (D6, D9). Scores were computed inside runners and
+  discarded; the quick screen (WP-2.2) needs a standalone, PIT-guarded signal object first.
+- `alpha_research/signals/`: `spec.py` (`SignalManifest`: family, evidence tier, kind, scope,
+  primary horizon ∈ {1, 5, 21, 63}, rebalance period, inputs, target universe, params; economic
+  `spec_hash` = the ledger's trial identity), `bundle.py` (`SignalBundle`: wide frames keyed by
+  availability date and hard-truncated at the research clock; lake-only loaders for `etf_bars`,
+  `fred`, `futures_curve` until the WP-1.1c facade lands), `registry.py` (`@feature` pure frame
+  functions, `@signal` `signal_fn(bundle, params)`, score validation), `store.py`
+  (`data/signal_runs/<id>/<spec_hash>/`, gitignored, shared root). Built-ins: `trailing_return`,
+  `realized_vol`, `ts_zscore`, `xs_rank`; signals `tsmom_12_1`, `xsmom_12_1`.
+- PIT guard: `tests/unit/test_signals_truncation.py` is parametrised from the registries, so every
+  registered feature and signal is truncation-tested at three cutoffs; a look-ahead canary proves
+  the check fails when a function peeks ahead.
+- Files: `alpha_research/signals/`, `tests/unit/test_signals_{contract,truncation}.py`, `.gitignore`.
+- Status: COMPLETE (pending review)
+
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 2: WP-2.2 evaluation battery + quick screen; IDEA-037 screened
+- Why: G1 needs the screen CLI to run one signal; D9/D10 make the quick screen the gate before any
+  proposal, with screen trials counted per family.
+- `alpha_research/signals/evaluate.py`: forward excess returns from the t+1 open (TR-adjusted open,
+  DTB3 PIT), h ∈ {1, 5, 21, 63}, only the primary horizon gates; daily IC series (cross-sectional:
+  rank IC per date; time-series: undemeaned pooled IC) with Newey-West t (lag = h) plus a
+  non-overlapping check; purged 5-fold IC ported from `run_signal_research_ml`; decay / half-life;
+  score autocorrelation and turnover; quantile spread, long-flat / top-k vs EW books gross and net
+  (flat 5 bps); regime-split IC; incremental IC and spanning alpha vs EW, inverse-vol, 12-1 momentum.
+- `ledger.py` + `core.models.SignalLedger` (new `signal_ledger` table): one row per screen; BH over
+  the latest p of every distinct spec in the family, declared `n_trials` padded as p = 1; the
+  evidence tier is fixed by the first row of a signal_id. `screen.py` + CLI
+  (`python -m alpha_research.signals screen|list|ledger`): research clock = today − 18-month
+  embargo (never later); PASS = BH p ≤ 0.067 ∧ beats every baseline ∧ half-life ≥ rebalance;
+  ledger failure → PROVISIONAL. Artifacts: `signal_eval.json`, `verdict.md` beside the scores.
+- Demo: `alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml` (IDEA-037, 18 Track A ETFs,
+  2006-01 → 2025-04-24). **FAIL**: IC 0.037 (NW t 1.55, BH p 0.060 — passes FDR alone) but the
+  edge is drift — rank IC ≈ 0 (−0.007), equal-weight long has IC 0.091 and Sharpe 0.40 vs the
+  signal book's 0.17 net; joint spanning α 0.3%/yr (t 0.55). Folds positive 5/5, weaker in the
+  second half (0.024 vs 0.050). Ledger row recorded with tier `novel` (owner to confirm on the card).
+- Legacy `backtests/strategies/signals.py` NOT deleted: still imported by `builder.py`,
+  `strategies/__init__.py`, `test_bugfixes.py`, `test_labeling.py` and tutorials — deletable once
+  WP-0.5a removes `builder.py`.
+- Status: COMPLETE (pending review)
+### 2026-10-23 — EXECUTION_PLAN v2 Phase 0: WP-0.5a–c deletions + WP-0.6 doc triage (gate G0)
+- Why: G0 needs the legacy code paths gone and one source of truth for gates and process.
+- WP-0.5a (PR #41): legacy `builder.py`, `walkforward.py`, Backtrader `event_driven/`,
+  `auto_signals/`, signal `metadata.py` deleted; `review.validation.reconcile_event_driven` →
+  `reconcile_reference_loop` (result keys `reference` / `n_bars_reference`; old bundles still render).
+  `attribution_engine` + routes kept for dashboard plan B8 (owner decision flagged).
+- WP-0.5b (PR #42): `alpha_research/cerebro/`, its router and dashboard tab deleted.
+- WP-0.5c (PR #45): execution prototypes, rebalancer, paper-trader script, `duckdb_store`,
+  polygon / ECB connectors, FeaturePipeline, dead research endpoints, duplicate tests, repo-root
+  `skills/` deleted; `forward_pass/` kept for dashboard plan B7 (owner decision flagged).
+- WP-0.6 (this PR): `.claude/agents/`, `knowledge/agents/`, agent-deck / playground scripts and team
+  docs archived under `docs/archive/agent_team/`; gate tables in RESEARCH_PHILOSOPHY.md,
+  research/README.md, this file and strategy_pool_workflow.md replaced by a pointer to
+  `factory_config.yaml`; CLAUDE.md architecture tree, tracker path and team sections updated; skills
+  no longer mention polygon / Cerebro / `get_data` internals.
+- Files: see the four PRs; no strategy, signal or gate value changed.
+- Status: COMPLETE (pending owner review)

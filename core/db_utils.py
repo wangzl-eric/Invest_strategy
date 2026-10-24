@@ -32,11 +32,12 @@ from datetime import date, datetime
 from typing import Any, Dict, Optional, Union
 
 import pandas as pd
-from sqlalchemy import desc, func
+from sqlalchemy import desc, func, or_
 
 from core.database import engine, get_db_context, init_db
 from core.flex_parser import load_all_flex_reports
 from core.models import AccountSnapshot, PnLHistory, Position, Trade
+from core.positions import flex_snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,8 @@ def import_trades_from_flex_result(
     Returns:
         Dict with import statistics
     """
+    # The statement's own base currency wins over the caller's default
+    base_currency = result.base_currency or base_currency
     if not result.trades:
         return {
             "status": "no_trades",
@@ -92,21 +95,19 @@ def import_trades_from_flex_result(
                     skipped += 1
                     continue
 
-                # Get currency and FX rate
-                currency = trade.currency or "USD"
-                # Use FX rates from result if available
-                fx_rate = result.fx_rates.get(
-                    currency, default_fx_rate if currency == "USD" else 1.0
-                )
-                realized_pnl = trade.realized_pnl or 0.0
-
-                # Calculate P&L in base currency
-                if currency == "USD":
-                    realized_pnl_base = realized_pnl * fx_rate
-                elif currency == base_currency:
-                    realized_pnl_base = realized_pnl
+                # Get currency and FX rate: the trade's own fxRateToBase, then
+                # the statement's latest ConversionRate, then the default.
+                currency = trade.currency or base_currency
+                if currency == base_currency:
+                    fx_rate = 1.0
                 else:
-                    realized_pnl_base = realized_pnl
+                    fx_rate = (
+                        trade.fx_rate_to_base
+                        or result.fx_rates.get(currency)
+                        or (default_fx_rate if currency == "USD" else 1.0)
+                    )
+                realized_pnl = trade.realized_pnl or 0.0
+                realized_pnl_base = realized_pnl * fx_rate
 
                 # Create trade record
                 db_trade = Trade(
@@ -128,7 +129,7 @@ def import_trades_from_flex_result(
                     realized_pnl_base=realized_pnl_base,
                     mtm_pnl=0.0,  # Not available in FlexTrade
                     fx_rate_to_base=fx_rate,
-                    base_currency=base_currency or result.base_currency or "HKD",
+                    base_currency=base_currency,
                     underlying=trade.underlying_symbol or None,
                     strike=None,  # Parse from trade if needed
                     expiry=None,
@@ -169,10 +170,13 @@ def import_all_flex_data(
     Import ALL data from a FlexQueryResult into the database:
     - Trades
     - Positions
-    - PnL History
-    - Account Snapshots (if available)
+    - PnL History (daily, from EquitySummaryByReportDateInBase when present)
+    - Account Snapshots
+    - Cash Transactions
+    - MTM Performance Summary
 
-    This function handles deduplication for all data types.
+    This function handles deduplication for all data types; re-importing the
+    same statement adds no rows.
 
     Args:
         result: FlexQueryResult object from FlexQueryClient
@@ -187,9 +191,12 @@ def import_all_flex_data(
         "positions": {"imported": 0, "skipped": 0},
         "pnl": {"imported": 0, "skipped": 0},
         "account_snapshots": {"imported": 0, "skipped": 0},
+        "cash_transactions": {"imported": 0, "skipped": 0},
+        "mtm_performance": {"imported": 0, "skipped": 0},
     }
 
     account_id = result.account_id or "Unknown"
+    base_currency = result.base_currency or base_currency
 
     # Import trades
     if result.trades:
@@ -207,39 +214,52 @@ def import_all_flex_data(
             for pos in result.positions:
                 try:
                     # Check if position already exists (by account_id, symbol, and date)
-                    pos_date = (
-                        result.to_date.date()
-                        if result.to_date
-                        else datetime.now().date()
-                    )
+                    pos_time = pos.report_date or result.to_date or datetime.now()
+                    pos_date = pos_time.date()
+                    snapshot_id = flex_snapshot(
+                        db, pos.account_id or account_id, pos_time
+                    ).snapshot_id
+                    # Only this Flex batch (or legacy rows) counts as a duplicate:
+                    # a same-day TWS row must not keep the Flex row out
                     existing = (
                         db.query(Position)
                         .filter(
                             Position.account_id == (pos.account_id or account_id),
                             Position.symbol == (pos.symbol or ""),
                             func.date(Position.timestamp) == pos_date,
+                            or_(
+                                Position.snapshot_id == snapshot_id,
+                                Position.snapshot_id.is_(None),
+                            ),
                         )
                         .first()
                     )
-
                     if existing:
+                        if existing.snapshot_id is None:
+                            existing.snapshot_id = snapshot_id
+                        if existing.conid is None and pos.conid:
+                            existing.conid = pos.conid
                         stats["positions"]["skipped"] += 1
                         continue
 
                     # Create position record
                     db_position = Position(
+                        snapshot_id=snapshot_id,
                         account_id=pos.account_id or account_id,
                         symbol=pos.symbol or "",
                         sec_type=pos.sec_type or "STK",
                         currency=pos.currency or "USD",
+                        conid=pos.conid,
+                        multiplier=pos.multiplier,
                         quantity=pos.quantity or 0.0,
-                        avg_cost=pos.avg_cost or 0.0,
+                        avg_cost=pos.cost_basis_price or 0.0,
                         market_price=pos.market_price or 0.0,
                         market_value=pos.market_value or 0.0,
                         unrealized_pnl=pos.unrealized_pnl or 0.0,
-                        timestamp=result.to_date or datetime.now(),
+                        timestamp=pos_time,
                     )
                     db.add(db_position)
+                    db.flush()  # visible to the next row's duplicate check
                     stats["positions"]["imported"] += 1
 
                 except Exception as e:
@@ -252,9 +272,23 @@ def import_all_flex_data(
             f"Imported {stats['positions']['imported']} positions, skipped {stats['positions']['skipped']} duplicates"
         )
 
-    # Import PnL History
+    # Daily NAV, cash transactions and MTM performance (activity statement)
+    from core.flex_importer import import_activity_sections
+
+    section_stats = import_activity_sections(result)
+    for key in ("pnl", "account_snapshots", "cash_transactions", "mtm_performance"):
+        s = section_stats.get(key, {})
+        stats[key]["imported"] += s.get("imported", 0)
+        # Updated-in-place rows are not new records
+        stats[key]["skipped"] += s.get("updated", 0) + s.get("skipped", 0)
+
+    # Import PnL History (statements without daily NAV rows only)
     pnl_imported = False
-    if result.net_liquidation is not None and result.to_date:
+    if (
+        not result.equity_summary
+        and result.net_liquidation is not None
+        and result.to_date
+    ):
         with get_db_context() as db:
             try:
                 # Check if PnL record already exists for this date
@@ -317,8 +351,12 @@ def import_all_flex_data(
                     f"Error calculating returns for account {account_id}: {e}"
                 )
 
-    # Import Account Snapshot (if we have net liquidation data)
-    if result.net_liquidation is not None and result.to_date:
+    # Import Account Snapshot (statements without daily NAV rows only)
+    if (
+        not result.equity_summary
+        and result.net_liquidation is not None
+        and result.to_date
+    ):
         with get_db_context() as db:
             try:
                 snapshot_time = result.to_date
@@ -343,7 +381,7 @@ def import_all_flex_data(
                         account_id=account_id,
                         timestamp=snapshot_time,
                         net_liquidation=result.net_liquidation,
-                        total_cash=result.total_cash,
+                        total_cash_value=result.total_cash,
                         equity=result.net_liquidation,  # Use net liquidation as equity
                     )
                     db.add(snapshot)
@@ -354,22 +392,14 @@ def import_all_flex_data(
                 logger.warning(f"Error importing account snapshot: {e}")
                 db.rollback()
 
-    total_imported = (
-        stats["trades"]["imported"]
-        + stats["positions"]["imported"]
-        + stats["pnl"]["imported"]
-        + stats["account_snapshots"]["imported"]
-    )
-    total_skipped = (
-        stats["trades"]["skipped"]
-        + stats["positions"]["skipped"]
-        + stats["pnl"]["skipped"]
-        + stats["account_snapshots"]["skipped"]
-    )
+    total_imported = sum(s["imported"] for s in stats.values())
+    total_skipped = sum(s["skipped"] for s in stats.values())
 
     logger.info(
         f"Flex Query import complete: {total_imported} new records, {total_skipped} duplicates skipped"
     )
+
+    from core.flex_importer import reconcile_import
 
     return {
         "status": "success",
@@ -379,6 +409,7 @@ def import_all_flex_data(
         "stats": stats,
         "total_imported": total_imported,
         "total_skipped": total_skipped,
+        "reconciliation": reconcile_import(result),
     }
 
 

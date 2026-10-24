@@ -45,9 +45,9 @@ class PnLScheduler:
 
                 # Connect, fetch account snapshot AND PnL, then disconnect
                 if await ibkr_client.connect():
-                    # Update AccountSnapshot so frontend Net Liquidation card updates
+                    # Live (provisional) readings for the account card; the EOD history
+                    # comes only from Flex (core.live_snapshots)
                     await data_fetcher.fetch_and_store_account_snapshot(self.account_id)
-                    # Update PnLHistory for historical tracking
                     await data_fetcher.fetch_and_store_pnl(self.account_id)
                     await ibkr_client.disconnect()
                 else:
@@ -131,14 +131,10 @@ class Scheduler:
         try:
             logger.info("Starting scheduled data update...")
 
-            # Fetch all data
+            # Fetch all data. Performance metrics are computed on read from the
+            # Flex EOD NAV (core.account_performance), not stored here.
             result = await self.data_fetcher.fetch_all(account_id)
             account_id = result["account_id"]
-
-            # Calculate performance metrics
-            await asyncio.to_thread(
-                self.data_processor.calculate_performance_metrics, account_id
-            )
 
             # Evaluate alert rules after data update
             try:

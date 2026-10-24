@@ -96,6 +96,15 @@ class FlexQueryConfig(BaseSettings):
         default="", description="Combined activity query ID (deprecated)"
     )
 
+    # One scheduled fetch each morning, Hong Kong time (dashboard plan A8). Never
+    # retried: failures wait for the next morning (core.flex_fetch).
+    scheduled_fetch_enabled: bool = Field(
+        default=True, description="Fetch all queries once each morning (HKT)"
+    )
+    schedule_time_hkt: str = Field(
+        default="08:30", description="HH:MM, Asia/Hong_Kong, of the daily fetch"
+    )
+
     class Config:
         env_prefix = "FLEX_"
 

@@ -10,6 +10,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
@@ -18,7 +19,10 @@ Base = declarative_base()
 
 
 class AccountSnapshot(Base):
-    """Account snapshot at a point in time."""
+    """End-of-day account values: one row per account per report date (midnight).
+
+    Written only from Flex statements. Intraday TWS readings go to LiveSnapshot.
+    """
 
     __tablename__ = "account_snapshots"
 
@@ -54,6 +58,10 @@ class Position(Base):
     sec_type = Column(String)  # STK, OPT, FUT, etc.
     currency = Column(String)
     exchange = Column(String)
+    conid = Column(String, index=True)  # IBKR contract id -> instruments.conid
+    multiplier = Column(Float)  # contract multiplier (1 for stocks)
+    # Batch this row belongs to (position_snapshots.snapshot_id); see core.positions
+    snapshot_id = Column(String, index=True)
 
     # Position details
     quantity = Column(Float, nullable=False)
@@ -65,8 +73,31 @@ class Position(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class PositionSnapshot(Base):
+    """One complete set of holdings: a TWS fetch or a Flex statement's as-of date.
+
+    Holdings are read per batch, never "latest row per symbol", so a position that
+    is closed simply is not in the next batch. A batch with no position rows means
+    the account held nothing (recorded for Flex only; see core.positions).
+    """
+
+    __tablename__ = "position_snapshots"
+
+    id = Column(Integer, primary_key=True, index=True)
+    snapshot_id = Column(String, unique=True, nullable=False, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    # Flex: report date at midnight; TWS: fetch time (UTC)
+    taken_at = Column(DateTime, nullable=False, index=True)
+    source = Column(String, nullable=False)  # "flex" | "tws" | "tws_legacy"
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class PnLHistory(Base):
-    """Historical PnL records."""
+    """End-of-day NAV / P&L: one row per account per report date (midnight).
+
+    Written only from Flex statements (and legacy end-of-day imports); this is the
+    series returns are computed from. Intraday TWS readings go to LiveSnapshot.
+    """
 
     __tablename__ = "pnl_history"
 
@@ -93,6 +124,222 @@ class PnLHistory(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class LiveSnapshot(Base):
+    """Intraday account / P&L reading from TWS or IB Gateway (provisional).
+
+    Never part of the end-of-day history: the official value for a day is the Flex
+    row in AccountSnapshot / PnLHistory. Rows with source "tws" are pruned after
+    LIVE_RETENTION_DAYS; "tws_legacy" rows (moved out of the EOD tables) are kept.
+    """
+
+    __tablename__ = "live_snapshots"
+
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    source = Column(String, nullable=False, default="tws", index=True)
+
+    # Account values (from the account summary request)
+    net_liquidation = Column(Float)
+    total_cash = Column(Float)
+    buying_power = Column(Float)
+    gross_position_value = Column(Float)
+    available_funds = Column(Float)
+    excess_liquidity = Column(Float)
+
+    # P&L (from the PnL request)
+    realized_pnl = Column(Float)
+    unrealized_pnl = Column(Float)
+    total_pnl = Column(Float)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Instrument(Base):
+    """Contract details keyed by IBKR conid (Flex <SecurityInfo> / TWS contract).
+
+    The multiplier turns a price into money: value = qty x price x multiplier x FX
+    (core.instruments). Flex is authoritative; TWS fills in contracts Flex has not
+    reported yet and never overwrites a Flex row.
+    """
+
+    __tablename__ = "instruments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    conid = Column(String, unique=True, nullable=False, index=True)
+    symbol = Column(String, index=True)
+    description = Column(String)
+    asset_category = Column(String)  # STK, OPT, FUT, FOP, CASH, BOND, ...
+    currency = Column(String)
+    multiplier = Column(Float)
+    underlying_conid = Column(String)
+    underlying_symbol = Column(String)
+    strike = Column(Float)
+    expiry = Column(DateTime)
+    put_call = Column(String)  # "C" / "P" for options
+    listing_exchange = Column(String)
+    isin = Column(String)
+    source = Column(String, nullable=False, default="flex")  # "flex" | "tws"
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class FxRate(Base):
+    """Daily FX rate from an IBKR Flex <ConversionRate> row: 1 from_currency = rate to_currency.
+
+    IBKR reports every currency into the account's base currency once per report
+    date; core.fx derives inverses and crosses (e.g. HKD -> USD) from these.
+    """
+
+    __tablename__ = "fx_rates"
+    __table_args__ = (
+        UniqueConstraint("date", "from_currency", "to_currency", name="uq_fx_rate"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    date = Column(DateTime, nullable=False, index=True)  # report date, midnight
+    from_currency = Column(String, nullable=False, index=True)
+    to_currency = Column(String, nullable=False, index=True)
+    rate = Column(Float, nullable=False)
+    source = Column(String, nullable=False, default="flex")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CashTransaction(Base):
+    """Cash movement from an IBKR Flex <CashTransaction> row.
+
+    Dividends, withholding tax, broker interest, fees and deposits/withdrawals.
+    ``is_external_flow`` marks owner capital flows (deposits/withdrawals), which
+    are stripped out when computing returns; everything else is P&L.
+    """
+
+    __tablename__ = "cash_transactions"
+    __table_args__ = (
+        UniqueConstraint("account_id", "transaction_id", name="uq_cash_txn"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    transaction_id = Column(String, nullable=False)
+
+    date_time = Column(DateTime, nullable=False)
+    report_date = Column(DateTime, nullable=False, index=True)
+    settle_date = Column(DateTime)
+
+    type = Column(String, nullable=False, index=True)
+    is_external_flow = Column(Boolean, nullable=False, default=False)
+    description = Column(String)
+    symbol = Column(String)
+    conid = Column(String)
+    asset_category = Column(String)
+
+    currency = Column(String, nullable=False)
+    amount = Column(Float, nullable=False)
+    fx_rate_to_base = Column(Float, nullable=False, default=1.0)
+    amount_in_base = Column(Float, nullable=False)
+    base_currency = Column(String)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class MTMPerformanceSummary(Base):
+    """Period mark-to-market P&L per underlying, in base currency.
+
+    From IBKR Flex <MTMPerformanceSummaryInBase>. One row per
+    (account, statement period, underlying); a re-import of the same period
+    replaces the period's rows.
+    """
+
+    __tablename__ = "mtm_performance_summary"
+    __table_args__ = (
+        UniqueConstraint(
+            "account_id", "from_date", "to_date", "row_key", name="uq_mtm_perf_row"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    from_date = Column(DateTime, nullable=False, index=True)
+    to_date = Column(DateTime, nullable=False, index=True)
+    # conid for securities, description for account-level lines (FX, interest)
+    row_key = Column(String, nullable=False)
+
+    symbol = Column(String)
+    description = Column(String)
+    conid = Column(String)
+    asset_category = Column(String)
+    underlying_symbol = Column(String)
+    base_currency = Column(String)
+
+    prev_close_quantity = Column(Float)
+    prev_close_price = Column(Float)
+    close_quantity = Column(Float)
+    close_price = Column(Float)
+
+    transaction_mtm = Column(Float)
+    prior_open_mtm = Column(Float)
+    commissions = Column(Float)
+    other = Column(Float)
+    total = Column(Float)
+    total_with_accruals = Column(Float)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class ReconciliationResult(Base):
+    """One reconciliation check of one Flex import (core.reconciliation).
+
+    Each import writes one row per check under a shared ``run_id``; ``status`` is
+    "ok", "warn", "break" or "skipped". Amounts are in ``currency`` (the
+    account's base currency) and the check's own inputs go in ``details_json``.
+    """
+
+    __tablename__ = "reconciliation_results"
+
+    id = Column(Integer, primary_key=True, index=True)
+    run_id = Column(String, nullable=False, index=True)
+    account_id = Column(String, nullable=False, index=True)
+    check_name = Column(String, nullable=False, index=True)
+    status = Column(String, nullable=False, index=True)
+
+    # Statement period the check covers (report dates, midnight)
+    period_start = Column(DateTime)
+    period_end = Column(DateTime, index=True)
+
+    expected = Column(Float)  # the Flex side
+    actual = Column(Float)  # the DB side
+    difference = Column(Float)
+    tolerance = Column(Float)
+    currency = Column(String)
+    message = Column(Text, default="")
+    details_json = Column(Text, default="{}")
+
+    statement_generated_at = Column(DateTime)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+
+class FlexFetchLog(Base):
+    """One Flex Web Service fetch attempt (core.flex_fetch, dashboard plan A8).
+
+    ``status``: running / success / locked_out (1025) / deferred (1001, 1018) /
+    error. ``blocked_until`` (naive UTC) is when the next automatic attempt is
+    allowed after a failure. Times are naive UTC instants.
+    """
+
+    __tablename__ = "flex_fetch_log"
+
+    id = Column(Integer, primary_key=True, index=True)
+    trigger = Column(String, nullable=False)  # "scheduled" | "manual"
+    started_at = Column(DateTime, nullable=False, index=True)
+    finished_at = Column(DateTime)
+    status = Column(String, nullable=False, index=True)
+    error_code = Column(String)
+    message = Column(Text, default="")
+    blocked_until = Column(DateTime)
+    queries = Column(String, default="")  # query ids, comma-separated
+    statement_to_date = Column(DateTime)  # latest report date fetched
+    reconciliation_status = Column(String)
+
+
 class Trade(Base):
     """Trade execution record."""
 
@@ -101,6 +348,7 @@ class Trade(Base):
     id = Column(Integer, primary_key=True, index=True)
     account_id = Column(String, nullable=False, index=True)
     exec_id = Column(String, unique=True, nullable=False, index=True)
+    # Naive US/Eastern exchange time, as IBKR Flex reports it (core.provenance)
     exec_time = Column(DateTime, nullable=False, index=True)
 
     # Contract details
@@ -141,12 +389,18 @@ class Trade(Base):
     # Order info
     order_type = Column(String)
     trade_id = Column(String)
+    conid = Column(String, index=True)  # IBKR contract id -> instruments.conid
 
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class PerformanceMetric(Base):
-    """Calculated performance metrics."""
+    """Calculated performance metrics — no longer written or read (plan A9).
+
+    ``/performance`` and the performance export compute these rows on read from the
+    end-of-day NAV (core.account_performance). The table is kept so existing
+    databases keep their schema.
+    """
 
     __tablename__ = "performance_metrics"
 
@@ -632,4 +886,34 @@ class ExperimentLedger(Base):
     evidence_tier = Column(String, default="novel")  # documented | novel (DSR gate)
     final_run = Column(Boolean, default=False)  # embargo window unlocked
     idea_ids = Column(String, default="")  # comma-separated IDEA-NNN ids
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+
+class SignalLedger(Base):
+    """Quick-screen trial ledger — one row per signal screen (WP-2.2, D9/D10).
+
+    The signal-level twin of ``ExperimentLedger``. Trial identity is
+    ``spec_hash`` (the economic spec of a ``SignalManifest``); the
+    Benjamini–Hochberg pass runs over the latest p-value of every distinct spec
+    in a ``family``, and the distinct-spec count per family feeds a strategy's
+    DSR ``n_trials``. ``evidence_tier`` is fixed by the first row of a
+    ``signal_id`` and may not change afterwards.
+    """
+
+    __tablename__ = "signal_ledger"
+
+    id = Column(Integer, primary_key=True, index=True)
+    signal_id = Column(String, nullable=False, index=True)
+    family = Column(String, nullable=False, index=True)
+    spec_hash = Column(String, nullable=False, index=True)
+    evidence_tier = Column(String, default="novel")
+    primary_horizon = Column(Integer)
+    research_clock = Column(String)  # ISO date the screen was blind after
+    ic_mean = Column(Float)  # gating IC statistic at the primary horizon
+    ic_tstat = Column(Float)  # Newey-West, lag = horizon
+    p_value = Column(Float)  # one-sided, raw
+    bh_adjusted_p = Column(Float)  # across the family at screen time
+    n_family_specs = Column(Integer)  # BH family size used
+    verdict = Column(String, default="")  # PASS | FAIL
+    idea_ids = Column(String, default="")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)

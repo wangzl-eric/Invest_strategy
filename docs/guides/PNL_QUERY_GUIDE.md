@@ -632,5 +632,5 @@ from backend.db_utils import (
 ## Next Steps
 
 - Explore the [DATABASE_GUIDE.md](DATABASE_GUIDE.md) for more advanced queries
-- Check [PROJECT_DOCUMENTATION.md](../PROJECT_DOCUMENTATION.md) for full API reference
+- Check the API reference in the root [README.md](../../README.md) (or `/docs` on the running backend)
 - Use the frontend dashboard at `http://localhost:8050` for visual analysis

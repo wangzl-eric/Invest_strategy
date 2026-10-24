@@ -2,14 +2,16 @@
 import io
 import logging
 from datetime import datetime
+from types import SimpleNamespace
 from typing import Optional
 
 import pandas as pd
 from fastapi import HTTPException
 
+from core.account_performance import account_performance, default_account
 from core.data_processor import DataProcessor
 from core.database import get_db_context
-from core.models import PerformanceMetric, Trade
+from core.models import Trade
 
 logger = logging.getLogger(__name__)
 
@@ -91,17 +93,15 @@ def export_performance_excel(
     Returns:
         Excel file as bytes
     """
+    # Computed on read from the Flex EOD NAV (core.account_performance, plan A9)
     with get_db_context() as db:
-        query = db.query(PerformanceMetric).order_by(PerformanceMetric.date.desc())
-
-        if account_id:
-            query = query.filter(PerformanceMetric.account_id == account_id)
-        if start_date:
-            query = query.filter(PerformanceMetric.date >= start_date)
-        if end_date:
-            query = query.filter(PerformanceMetric.date <= end_date)
-
-        metrics = query.all()
+        account_id = account_id or default_account(db)
+        rows = (
+            account_performance(db, account_id, start_date, end_date)
+            if account_id
+            else []
+        )
+    metrics = [SimpleNamespace(**row) for row in reversed(rows)]
 
     if not metrics:
         raise HTTPException(status_code=404, detail="No performance metrics found")

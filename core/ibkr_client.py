@@ -72,6 +72,52 @@ HISTORICAL_INTERVALS = [
 ]
 
 
+SUMMARY_TAGS = (
+    "TotalCashValue",
+    "NetLiquidation",
+    "BuyingPower",
+    "GrossPositionValue",
+    "AvailableFunds",
+    "ExcessLiquidity",
+)
+
+
+def pick_base_account_values(account_values) -> Dict[str, Any]:
+    """Account-summary tags in the account's base currency.
+
+    TWS reports some tags once per currency (e.g. TotalCashValue for USD, HKD and
+    a "BASE" total). For each tag take the "BASE" row, else the row in the base
+    currency (the currency NetLiquidation is reported in), else the only row;
+    ambiguous tags are left out rather than guessed. Adds "Currency" (base code).
+    """
+    by_tag: Dict[str, Dict[str, Any]] = {}
+    for av in account_values:
+        if av.tag in SUMMARY_TAGS:
+            by_tag.setdefault(av.tag, {})[av.currency or ""] = av.value
+
+    base = next(
+        (c for c in by_tag.get("NetLiquidation", {}) if c and c != "BASE"), None
+    )
+    summary: Dict[str, Any] = {}
+    for tag, values in by_tag.items():
+        if "BASE" in values:
+            raw = values["BASE"]
+        elif base in values:
+            raw = values[base]
+        elif len(values) == 1:
+            raw = next(iter(values.values()))
+        else:
+            logger.warning(f"{tag}: no BASE/base-currency row in {sorted(values)}")
+            continue
+        try:
+            summary[tag] = float(raw)
+        except (ValueError, TypeError):
+            summary[tag] = raw
+    if base:
+        summary["Currency"] = base
+    return summary
+
+
 class IBKRClient:
     """IBKR API client with automatic reconnection and error handling."""
 
@@ -306,20 +352,7 @@ class IBKRClient:
         try:
             account_values = self.ib.accountValues(account_id)
 
-            summary = {}
-            for av in account_values:
-                if av.tag in [
-                    "TotalCashValue",
-                    "NetLiquidation",
-                    "BuyingPower",
-                    "GrossPositionValue",
-                    "AvailableFunds",
-                    "ExcessLiquidity",
-                ]:
-                    try:
-                        summary[av.tag] = float(av.value)
-                    except (ValueError, TypeError):
-                        summary[av.tag] = av.value
+            summary = pick_base_account_values(account_values)
 
             # Get account ID if not provided
             if account_id is None and account_values:
@@ -367,6 +400,13 @@ class IBKRClient:
                         "currency": item.contract.currency,
                         "exchange": item.contract.exchange
                         or item.contract.primaryExchange,
+                        "conId": item.contract.conId or None,
+                        "multiplier": item.contract.multiplier or None,
+                        "strike": item.contract.strike or None,
+                        "right": item.contract.right or None,
+                        "lastTradeDateOrContractMonth": item.contract.lastTradeDateOrContractMonth
+                        or None,
+                        "localSymbol": item.contract.localSymbol or None,
                     },
                     "position": item.position,
                     "avgCost": float(item.averageCost) if item.averageCost else 0.0,

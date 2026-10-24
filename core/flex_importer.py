@@ -12,97 +12,78 @@ Usage:
     client = FlexQueryClient(token="your_token")
     result = await client.fetch_statement(query_id="123456")
     count = import_trades_from_flex(result.trades)
+
+    # Import a saved Activity Flex XML (no API call)
+    python -m core.flex_importer data/flex_reports/<date>/activity/<file>.xml
 """
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, Dict, Iterable, List, Optional
 
 import pandas as pd
+from sqlalchemy import func, or_
 
 from core.database import get_db_context
-from core.models import PnLHistory, Position, Trade
+from core.fx import upsert_fx_rates
+from core.instruments import upsert_instruments
+from core.models import (
+    AccountSnapshot,
+    CashTransaction,
+    MTMPerformanceSummary,
+    PnLHistory,
+    Position,
+    Trade,
+)
+from core.positions import flex_snapshot
 
 if TYPE_CHECKING:
-    from core.flex_query_client import FlexPosition, FlexQueryResult, FlexTrade
+    from sqlalchemy.orm import Session
+
+    from core.flex_query_client import (
+        FlexCashTransaction,
+        FlexEquitySummary,
+        FlexMTMPerformance,
+        FlexPosition,
+        FlexQueryResult,
+        FlexTrade,
+    )
 
 logger = logging.getLogger(__name__)
 
 
 def calculate_and_update_returns(account_id: str, db) -> None:
+    """Store time-weighted daily_return and cumulative_return on pnl_history rows.
+
+    Uses the shared returns engine (core.returns): flows at end of day, i.e.
+    ``(NAV_t - NAV_{t-1} - deposits/withdrawals in (t-1, t]) / NAV_{t-1}``, with
+    external flows read from cash_transactions. The first NAV row has no return
+    (NULL) and a cumulative return of 0.
     """
-    Calculate cash-flow-adjusted daily_return and cumulative_return for all
-    pnl_history records, excluding the effect of cash deposits / withdrawals.
+    from core.returns import daily_twr, load_nav_and_flows, twr_index
 
-    For Flex-imported records (total_cash IS NULL) the IBKR ``total_pnl``
-    field already represents the day's investment P&L (realized + unrealized +
-    dividends) and does *not* include cash flows, so:
-
-        daily_return = total_pnl / prev_day_net_liquidation
-
-    For live-API records (total_cash IS NOT NULL) ``total_pnl`` is a running
-    all-time cumulative figure, so we fall back to NAV percentage change.
-    """
     records = (
         db.query(PnLHistory)
         .filter(PnLHistory.account_id == account_id)
         .order_by(PnLHistory.date.asc())
         .all()
     )
-
-    if len(records) < 1:
+    if not records:
         return
 
-    data = []
-    for record in records:
-        data.append(
-            {
-                "id": record.id,
-                "date": record.date,
-                "net_liquidation": record.net_liquidation,
-                "total_pnl": record.total_pnl or 0.0,
-                "total_cash": record.total_cash,
-            }
-        )
+    nav, flows = load_nav_and_flows(db, account_id)
+    returns = daily_twr(nav, flows)
+    cumulative = twr_index(returns) - 1.0
+    by_day_return = {ts.date(): float(v) for ts, v in returns.items()}
+    by_day_cum = {ts.date(): float(v) for ts, v in cumulative.items()}
 
-    df = pd.DataFrame(data)
-    df = df.sort_values("date")
-
-    # Deduplicate: keep one record per calendar date (last entry wins)
-    df["cal_date"] = pd.to_datetime(df["date"]).dt.date
-    df = df.drop_duplicates(subset=["cal_date"], keep="last")
-
-    prev_nav = df["net_liquidation"].shift(1)
-
-    # Flex records have total_cash = NULL; their total_pnl is the daily
-    # investment P&L (excludes cash deposits/withdrawals).
-    is_flex = df["total_cash"].isna()
-
-    # PnL-based return for Flex records (cash-flow adjusted)
-    pnl_return = df["total_pnl"] / prev_nav
-
-    # NAV pct_change fallback for live-API records
-    nav_return = df["net_liquidation"].pct_change()
-
-    df["daily_return"] = pd.Series(dtype=float)
-    df.loc[is_flex, "daily_return"] = pnl_return[is_flex]
-    df.loc[~is_flex, "daily_return"] = nav_return[~is_flex]
-
-    df["cumulative_return"] = (1 + df["daily_return"].fillna(0)).cumprod() - 1
-    if len(df) > 0:
-        df.loc[df.index[0], "cumulative_return"] = 0.0
-
-    for _, row in df.iterrows():
-        record_id = row["id"]
-        daily_ret = row["daily_return"] if not pd.isna(row["daily_return"]) else None
-        cum_ret = (
-            row["cumulative_return"] if not pd.isna(row["cumulative_return"]) else 0.0
-        )
-
-        record = db.query(PnLHistory).filter(PnLHistory.id == record_id).first()
-        if record:
-            record.daily_return = float(daily_ret) if daily_ret is not None else None
-            record.cumulative_return = float(cum_ret) if cum_ret is not None else 0.0
+    last_cum = 0.0
+    for record in records:  # date order
+        day = record.date.date()
+        record.daily_return = by_day_return.get(day)
+        # Days without a return (first day, no NAV) carry the running cumulative
+        last_cum = by_day_cum.get(day, last_cum)
+        record.cumulative_return = last_cum
 
 
 def import_mark_to_market_performance_csv(
@@ -111,6 +92,10 @@ def import_mark_to_market_performance_csv(
 ) -> dict:
     """
     Import IBKR Flex Query 'mark-to-market performance' CSV into `pnl_history` as DAILY rows.
+
+    Legacy: kept for backfilling historical CSVs (scripts/backfill_mtm_from_csv.py).
+    The live path reads daily NAV from the activity statement XML instead
+    (EquitySummaryByReportDateInBase, see import_activity_sections).
 
     This Flex export commonly comes as repeated 2-line blocks:
       - header line
@@ -565,11 +550,31 @@ def _safe_float(row, col: str) -> Optional[float]:
         return None
 
 
-def import_trades_from_flex(trades: List["FlexTrade"]) -> int:
+def trade_exec_id(flex_trade: "FlexTrade") -> Optional[str]:
+    """The trades.exec_id a Flex trade row is stored under; None if it is skipped.
+
+    Rows without a symbol, and summary rows (zero quantity and price), are not
+    trades. Rows without an IBKR execution or trade id get a key built from their
+    details. Shared with core.reconciliation so both count the same trades.
+    """
+    if not flex_trade.symbol or flex_trade.symbol == "nan":
+        return None
+    if flex_trade.quantity == 0 and flex_trade.price == 0:
+        return None
+    exec_id = flex_trade.exec_id or flex_trade.trade_id
+    if not exec_id or exec_id.strip() == "" or exec_id == "nan":
+        exec_id = f"{flex_trade.symbol}_{flex_trade.trade_date.strftime('%Y%m%d%H%M%S')}_{flex_trade.side}_{abs(flex_trade.quantity)}"
+    return exec_id
+
+
+def import_trades_from_flex(
+    trades: List["FlexTrade"], base_currency: Optional[str] = None
+) -> int:
     """Import trades from Flex Query response into database.
 
     Args:
         trades: List of FlexTrade objects from FlexQueryClient
+        base_currency: Account base currency (from the statement)
 
     Returns:
         Number of trades imported (excludes duplicates)
@@ -579,28 +584,23 @@ def import_trades_from_flex(trades: List["FlexTrade"]) -> int:
         return 0
 
     count = 0
+    seen = set()
     with get_db_context() as db:
         for flex_trade in trades:
-            # Generate a unique exec_id if not provided
-            exec_id = flex_trade.exec_id or flex_trade.trade_id
-            if not exec_id or exec_id.strip() == "" or exec_id == "nan":
-                # Generate exec_id from trade details
-                exec_id = f"{flex_trade.symbol}_{flex_trade.trade_date.strftime('%Y%m%d%H%M%S')}_{flex_trade.side}_{abs(flex_trade.quantity)}"
-
-            # Skip trades with no meaningful data
-            if not flex_trade.symbol or flex_trade.symbol == "nan":
-                logger.debug("Skipping trade with no symbol")
+            exec_id = trade_exec_id(flex_trade)
+            if exec_id is None:
+                logger.debug(f"Skipping non-trade row for {flex_trade.symbol!r}")
                 continue
 
-            # Skip trades with zero quantity and zero price (summary rows)
-            if flex_trade.quantity == 0 and flex_trade.price == 0:
-                logger.debug(f"Skipping summary row for {flex_trade.symbol}")
-                continue
-
-            # Check if trade already exists by exec_id
-            existing = db.query(Trade).filter(Trade.exec_id == exec_id).first()
+            # Check if trade already exists by exec_id (in DB or this batch)
+            stored = db.query(Trade).filter(Trade.exec_id == exec_id).first()
+            existing = exec_id in seen or stored is not None
+            seen.add(exec_id)
 
             if existing:
+                # Older imports did not store the contract id: fill the link only
+                if stored is not None and stored.conid is None and flex_trade.conid:
+                    stored.conid = flex_trade.conid
                 logger.debug(f"Trade {exec_id} already exists, skipping")
                 continue
 
@@ -617,7 +617,20 @@ def import_trades_from_flex(trades: List["FlexTrade"]) -> int:
                 price=flex_trade.price,
                 avg_price=flex_trade.price,
                 cum_qty=abs(flex_trade.quantity),
+                proceeds=flex_trade.proceeds,
                 commission=abs(flex_trade.commission),
+                taxes=flex_trade.tax,
+                cost_basis=flex_trade.cost_basis,
+                realized_pnl=flex_trade.realized_pnl,
+                realized_pnl_base=flex_trade.realized_pnl
+                * (flex_trade.fx_rate_to_base or 1.0),
+                fx_rate_to_base=flex_trade.fx_rate_to_base or 1.0,
+                multiplier=flex_trade.multiplier,
+                conid=flex_trade.conid,
+                order_type=flex_trade.order_type,
+                underlying=flex_trade.underlying_symbol,
+                trade_id=flex_trade.trade_id or None,
+                base_currency=base_currency or None,
             )
 
             db.add(trade)
@@ -629,23 +642,71 @@ def import_trades_from_flex(trades: List["FlexTrade"]) -> int:
     return count
 
 
-def import_positions_from_flex(positions: List["FlexPosition"]) -> int:
+def import_positions_from_flex(
+    positions: List["FlexPosition"],
+    account_id: Optional[str] = None,
+    as_of: Optional[datetime] = None,
+    section_present: bool = False,
+) -> int:
     """Import positions from Flex Query response into database.
+
+    Each statement as-of date is one position batch (core.positions). When the
+    statement has an <OpenPositions> section but no rows, an empty batch is
+    recorded for ``as_of``: the account held nothing that day.
 
     Args:
         positions: List of FlexPosition objects from FlexQueryClient
+        account_id, as_of, section_present: statement account, as-of date, and
+            whether it carried an <OpenPositions> section
 
     Returns:
         Number of positions imported/updated
     """
-    if not positions:
+    if not positions and not (section_present and account_id and as_of):
         logger.info("No positions to import")
         return 0
 
     count = 0
+    seen = set()
     with get_db_context() as db:
+        if section_present and account_id and as_of:
+            flex_snapshot(db, account_id, as_of)
         for flex_pos in positions:
-            # Create new position snapshot (positions are point-in-time)
+            # Positions are point-in-time snapshots: one per (account, symbol,
+            # report date), so re-importing the same statement adds nothing.
+            key = (flex_pos.account_id, flex_pos.symbol, flex_pos.report_date.date())
+            if key in seen:
+                continue
+            seen.add(key)
+            snapshot_id = flex_snapshot(
+                db, flex_pos.account_id, flex_pos.report_date
+            ).snapshot_id
+            # Match only this Flex batch (or legacy rows without one): a TWS row
+            # for the same symbol and day belongs to its own batch and must not
+            # keep the Flex row out (found by the A7 positions check)
+            existing = (
+                db.query(Position)
+                .filter(
+                    Position.account_id == flex_pos.account_id,
+                    Position.symbol == flex_pos.symbol,
+                    func.date(Position.timestamp) == flex_pos.report_date.date(),
+                    or_(
+                        Position.snapshot_id == snapshot_id,
+                        Position.snapshot_id.is_(None),
+                    ),
+                )
+                .first()
+            )
+            if existing:
+                # Older imports did not store contract details: fill the links only
+                if existing.snapshot_id is None:
+                    existing.snapshot_id = snapshot_id
+                if existing.conid is None and flex_pos.conid:
+                    existing.conid = flex_pos.conid
+                if existing.multiplier is None and flex_pos.multiplier:
+                    existing.multiplier = flex_pos.multiplier
+                continue
+
             position = Position(
                 account_id=flex_pos.account_id,
                 timestamp=flex_pos.report_date,
@@ -653,6 +714,9 @@ def import_positions_from_flex(positions: List["FlexPosition"]) -> int:
                 sec_type=flex_pos.sec_type,
                 currency=flex_pos.currency,
                 exchange="",  # Not provided in Flex Query
+                conid=flex_pos.conid,
+                multiplier=flex_pos.multiplier,
+                snapshot_id=snapshot_id,
                 quantity=flex_pos.quantity,
                 avg_cost=flex_pos.cost_basis_price,
                 market_price=flex_pos.market_price,
@@ -665,8 +729,339 @@ def import_positions_from_flex(positions: List["FlexPosition"]) -> int:
 
         db.flush()
 
-    logger.info(f"Imported {count} positions from Flex Query")
+    logger.info(f"Imported {count} new positions from Flex Query")
     return count
+
+
+# ============================================================================
+# Activity statement sections (EquitySummaryByReportDateInBase, CashTransaction,
+# MTMPerformanceSummaryInBase)
+# ============================================================================
+
+
+def _midnight(dt: datetime) -> datetime:
+    return dt.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def _upsert_cash_transactions(
+    db: "Session",
+    transactions: Iterable["FlexCashTransaction"],
+    base_currency: Optional[str] = None,
+) -> Dict[str, int]:
+    """Upsert cash transactions keyed by (account_id, transactionID)."""
+    stats = {"imported": 0, "updated": 0, "skipped": 0}
+    seen = set()
+    for txn in transactions:
+        if not txn.transaction_id:
+            # Without IBKR's id there is no stable key to dedupe on
+            logger.warning(f"Skipping cash transaction without id: {txn.description}")
+            stats["skipped"] += 1
+            continue
+        key = (txn.account_id, txn.transaction_id)
+        if key in seen:
+            stats["skipped"] += 1
+            continue
+        seen.add(key)
+
+        values = dict(
+            date_time=txn.date,
+            report_date=_midnight(txn.report_date or txn.date),
+            settle_date=txn.settle_date,
+            type=txn.transaction_type,
+            is_external_flow=txn.is_external_flow,
+            description=txn.description,
+            symbol=txn.symbol,
+            conid=txn.conid,
+            asset_category=txn.asset_category,
+            currency=txn.currency,
+            amount=txn.amount,
+            fx_rate_to_base=txn.fx_rate_to_base,
+            amount_in_base=txn.amount_in_base,
+            base_currency=base_currency,
+        )
+        existing = (
+            db.query(CashTransaction)
+            .filter(
+                CashTransaction.account_id == txn.account_id,
+                CashTransaction.transaction_id == txn.transaction_id,
+            )
+            .first()
+        )
+        if existing:
+            changed = False
+            for col, val in values.items():
+                if getattr(existing, col) != val:
+                    setattr(existing, col, val)
+                    changed = True
+            stats["updated" if changed else "skipped"] += 1
+        else:
+            db.add(
+                CashTransaction(
+                    account_id=txn.account_id,
+                    transaction_id=txn.transaction_id,
+                    **values,
+                )
+            )
+            stats["imported"] += 1
+    db.flush()
+    return stats
+
+
+def _upsert_equity_summary(
+    db: "Session", rows: Iterable["FlexEquitySummary"]
+) -> Dict[str, Dict[str, int]]:
+    """Upsert daily NAV into pnl_history and account_snapshots.
+
+    One row per (account, reportDate at midnight) in each table. The
+    pnl_history row keeps ``total_cash`` NULL: that marks it as a Flex row
+    whose ``total_pnl`` is flow-adjusted (see calculate_and_update_returns).
+    Cash goes to account_snapshots.total_cash_value instead.
+    """
+    stats = {
+        "pnl": {"imported": 0, "updated": 0},
+        "account_snapshots": {"imported": 0, "updated": 0},
+    }
+    for row in rows:
+        day = _midnight(row.report_date)
+
+        pnl = (
+            db.query(PnLHistory)
+            .filter(PnLHistory.account_id == row.account_id, PnLHistory.date == day)
+            .first()
+        )
+        if pnl:
+            pnl.net_liquidation = row.total
+            pnl.total_cash = None
+            stats["pnl"]["updated"] += 1
+        else:
+            db.add(
+                PnLHistory(
+                    account_id=row.account_id,
+                    date=day,
+                    net_liquidation=row.total,
+                    total_cash=None,
+                    realized_pnl=0.0,
+                    unrealized_pnl=0.0,
+                    total_pnl=0.0,  # filled by _recompute_flow_adjusted_pnl
+                )
+            )
+            stats["pnl"]["imported"] += 1
+
+        snap_values = dict(
+            net_liquidation=row.total,
+            equity=row.total,
+            total_cash_value=row.cash,
+            gross_position_value=row.total_long - row.total_short,
+        )
+        snap = (
+            db.query(AccountSnapshot)
+            .filter(
+                AccountSnapshot.account_id == row.account_id,
+                AccountSnapshot.timestamp == day,
+            )
+            .first()
+        )
+        if snap:
+            for col, val in snap_values.items():
+                setattr(snap, col, val)
+            stats["account_snapshots"]["updated"] += 1
+        else:
+            db.add(
+                AccountSnapshot(account_id=row.account_id, timestamp=day, **snap_values)
+            )
+            stats["account_snapshots"]["imported"] += 1
+    db.flush()
+    return stats
+
+
+def _recompute_flow_adjusted_pnl(
+    db: "Session", account_id: str, days: Iterable[datetime]
+) -> int:
+    """Set total_pnl = NAV_t - NAV_prev - external flows in (prev, t].
+
+    Runs from DB state (not the statement alone) so the result does not
+    depend on import order: the previous NAV may come from an earlier import
+    and flows may fall on a weekend between two NAV days. All amounts are in
+    base currency. The first NAV row of an account has no predecessor, so its
+    P&L is left at 0.
+    """
+    days = sorted({_midnight(d) for d in days})
+    if not days:
+        return 0
+
+    prev = (
+        db.query(PnLHistory)
+        .filter(
+            PnLHistory.account_id == account_id,
+            PnLHistory.date < days[0],
+            PnLHistory.net_liquidation.isnot(None),
+        )
+        .order_by(PnLHistory.date.desc())
+        .first()
+    )
+    rows = (
+        db.query(PnLHistory)
+        .filter(
+            PnLHistory.account_id == account_id,
+            PnLHistory.date >= days[0],
+            PnLHistory.date <= days[-1],
+            PnLHistory.net_liquidation.isnot(None),
+        )
+        .order_by(PnLHistory.date.asc())
+        .all()
+    )
+    flows = (
+        db.query(CashTransaction.report_date, CashTransaction.amount_in_base)
+        .filter(
+            CashTransaction.account_id == account_id,
+            CashTransaction.is_external_flow.is_(True),
+            CashTransaction.report_date > (prev.date if prev else days[0]),
+            CashTransaction.report_date < days[-1] + timedelta(days=1),
+        )
+        .all()
+    )
+
+    target = set(days)
+    updated = 0
+    for row in rows:
+        if row.date in target:
+            if prev is None:
+                row.total_pnl = 0.0
+            else:
+                net_flow = sum(amt for d, amt in flows if prev.date < d <= row.date)
+                row.total_pnl = row.net_liquidation - prev.net_liquidation - net_flow
+            updated += 1
+        prev = row
+    db.flush()
+    return updated
+
+
+def recompute_daily_pnl_and_returns(db: "Session", account_id: str) -> int:
+    """Recompute flow-adjusted daily P&L and stored returns over the whole history.
+
+    Needed after rows are removed from pnl_history (e.g. the A1 migration that moved
+    intraday TWS readings out): each day's P&L chains onto the previous remaining
+    close. Returns the number of NAV rows recomputed.
+    """
+    days = [
+        row[0]
+        for row in db.query(PnLHistory.date)
+        .filter(
+            PnLHistory.account_id == account_id,
+            PnLHistory.net_liquidation.isnot(None),
+        )
+        .all()
+    ]
+    count = _recompute_flow_adjusted_pnl(db, account_id, days)
+    calculate_and_update_returns(account_id, db)
+    db.flush()
+    return count
+
+
+def _replace_mtm_performance(
+    db: "Session",
+    rows: Iterable["FlexMTMPerformance"],
+    account_id: str,
+    from_date: datetime,
+    to_date: datetime,
+    base_currency: Optional[str] = None,
+) -> Dict[str, int]:
+    """Replace the MTM performance rows of one statement period.
+
+    Returns ``imported`` (rows new to the period) and ``updated`` (rows that
+    replaced an existing row with the same key).
+    """
+    from_day, to_day = _midnight(from_date), _midnight(to_date)
+    period = db.query(MTMPerformanceSummary).filter(
+        MTMPerformanceSummary.account_id == account_id,
+        MTMPerformanceSummary.from_date == from_day,
+        MTMPerformanceSummary.to_date == to_day,
+    )
+    old_keys = {key for (key,) in period.with_entities(MTMPerformanceSummary.row_key)}
+    period.delete(synchronize_session=False)
+    seen: set = set()
+    for r in rows:
+        row_key = r.conid or r.description or r.symbol
+        if row_key in seen:
+            logger.warning(
+                f"Duplicate MTM performance row for {row_key}; keeping first"
+            )
+            continue
+        seen.add(row_key)
+        db.add(
+            MTMPerformanceSummary(
+                account_id=r.account_id or account_id,
+                from_date=from_day,
+                to_date=to_day,
+                row_key=row_key,
+                symbol=r.symbol,
+                description=r.description,
+                conid=r.conid or None,
+                asset_category=r.asset_category or None,
+                underlying_symbol=r.underlying_symbol,
+                base_currency=base_currency,
+                prev_close_quantity=r.prev_close_quantity,
+                prev_close_price=r.prev_close_price,
+                close_quantity=r.close_quantity,
+                close_price=r.close_price,
+                transaction_mtm=r.transaction_mtm,
+                prior_open_mtm=r.prior_open_mtm,
+                commissions=r.commissions,
+                other=r.other,
+                total=r.total,
+                total_with_accruals=r.total_with_accruals,
+            )
+        )
+    db.flush()
+    return {"imported": len(seen - old_keys), "updated": len(seen & old_keys)}
+
+
+def import_activity_sections(result: "FlexQueryResult") -> dict:
+    """Import NAV, cash transactions and MTM performance from a statement.
+
+    Idempotent: re-importing the same statement updates rows in place and
+    adds nothing. Order matters inside one transaction: cash flows land first
+    so the daily P&L can strip them out of the NAV change.
+    """
+    stats: dict = {
+        "cash_transactions": {"imported": 0, "updated": 0, "skipped": 0},
+        "pnl": {"imported": 0, "updated": 0},
+        "account_snapshots": {"imported": 0, "updated": 0},
+        "mtm_performance": {"imported": 0, "updated": 0},
+    }
+    if not (
+        result.cash_transactions or result.equity_summary or result.mtm_performance
+    ):
+        return stats
+
+    base = result.base_currency
+    with get_db_context() as db:
+        if result.cash_transactions:
+            stats["cash_transactions"] = _upsert_cash_transactions(
+                db, result.cash_transactions, base
+            )
+
+        if result.equity_summary:
+            stats.update(_upsert_equity_summary(db, result.equity_summary))
+            by_account: Dict[str, List[datetime]] = {}
+            for row in result.equity_summary:
+                by_account.setdefault(row.account_id, []).append(row.report_date)
+            for acct, days in by_account.items():
+                _recompute_flow_adjusted_pnl(db, acct, days)
+                calculate_and_update_returns(acct, db)
+
+        if result.mtm_performance:
+            stats["mtm_performance"] = _replace_mtm_performance(
+                db,
+                result.mtm_performance,
+                result.account_id,
+                result.from_date,
+                result.to_date,
+                base,
+            )
+
+    logger.info(f"Imported activity sections for {result.account_id}: {stats}")
+    return stats
 
 
 def import_flex_query_result(result: "FlexQueryResult") -> dict:
@@ -678,45 +1073,106 @@ def import_flex_query_result(result: "FlexQueryResult") -> dict:
     Returns:
         Dictionary with counts of imported items
     """
-    trades_count = import_trades_from_flex(result.trades)
-    positions_count = import_positions_from_flex(result.positions)
+    trades_count = import_trades_from_flex(
+        result.trades, base_currency=result.base_currency
+    )
+    positions_count = import_positions_from_flex(
+        result.positions,
+        account_id=result.account_id,
+        as_of=result.to_date,
+        section_present=result.has_positions_section,
+    )
+    sections = import_activity_sections(result)
+    with get_db_context() as db:
+        fx_count = upsert_fx_rates(db, result.conversion_rates)
+        instrument_stats = upsert_instruments(db, result.instruments, source="flex")
 
-    # Also update PnL history if we have account info
-    pnl_count = 0
-    if result.net_liquidation is not None:
+    # Statements without daily NAV rows: fall back to one closing-NAV row
+    pnl_count = sections["pnl"]["imported"]
+    if not result.equity_summary and result.net_liquidation is not None:
         with get_db_context() as db:
-            # Check if we already have a PnL record for this date
+            day = _midnight(result.to_date)
             existing = (
                 db.query(PnLHistory)
                 .filter(
                     PnLHistory.account_id == result.account_id,
-                    PnLHistory.date
-                    >= result.to_date.replace(hour=0, minute=0, second=0),
-                    PnLHistory.date
-                    <= result.to_date.replace(hour=23, minute=59, second=59),
+                    PnLHistory.date >= day,
+                    PnLHistory.date < day + timedelta(days=1),
                 )
                 .first()
             )
 
             if not existing:
-                pnl_record = PnLHistory(
-                    account_id=result.account_id,
-                    date=result.to_date,
-                    realized_pnl=0.0,  # Not directly available from summary
-                    unrealized_pnl=0.0,
-                    total_pnl=0.0,
-                    net_liquidation=result.net_liquidation,
-                    total_cash=result.total_cash,
+                db.add(
+                    PnLHistory(
+                        account_id=result.account_id,
+                        date=result.to_date,
+                        realized_pnl=0.0,  # Not directly available from summary
+                        unrealized_pnl=0.0,
+                        total_pnl=0.0,
+                        net_liquidation=result.net_liquidation,
+                        total_cash=result.total_cash,
+                    )
                 )
-                db.add(pnl_record)
                 db.flush()
                 pnl_count = 1
+
+    reconciliation = reconcile_import(result)
 
     return {
         "trades_imported": trades_count,
         "positions_imported": positions_count,
         "pnl_records_imported": pnl_count,
+        "cash_transactions_imported": sections["cash_transactions"]["imported"],
+        "mtm_performance_rows": sections["mtm_performance"]["imported"],
+        "fx_rates_imported": fx_count,
+        "instruments_imported": instrument_stats["inserted"],
+        "sections": sections,
         "account_id": result.account_id,
+        "base_currency": result.base_currency,
         "from_date": result.from_date.isoformat(),
         "to_date": result.to_date.isoformat(),
+        "reconciliation": reconciliation,
     }
+
+
+def reconcile_import(result: "FlexQueryResult") -> Optional[dict]:
+    """Run the reconciliation checks (core.reconciliation) on an imported statement.
+
+    Runs after the import is committed and never raises: a failure here is logged
+    and leaves the import as it is.
+    """
+    # Imported here: core.reconciliation imports this module
+    from core.reconciliation import run_reconciliation
+
+    try:
+        with get_db_context() as db:
+            return run_reconciliation(db, result)
+    except Exception:
+        logger.exception("Reconciliation after Flex import failed")
+        return None
+
+
+def import_flex_xml_file(path: str) -> dict:
+    """Parse a saved Flex XML statement and import it (no API call)."""
+    from core.flex_query_client import FlexQueryClient
+
+    text = Path(path).read_text(encoding="utf-8")
+    result = FlexQueryClient(token="").parse_statement(text)
+    result.saved_file_path = str(path)
+    return import_flex_query_result(result)
+
+
+if __name__ == "__main__":
+    import json
+    import sys
+
+    from core.database import init_db
+
+    logging.basicConfig(level=logging.INFO)
+    if len(sys.argv) != 2:
+        sys.exit("usage: python -m core.flex_importer <statement.xml>")
+    init_db()
+    stats = import_flex_xml_file(sys.argv[1])
+    # Counts only; amounts stay in the DB
+    print(json.dumps({k: v for k, v in stats.items() if k != "account_id"}, indent=2))
