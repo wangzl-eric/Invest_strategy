@@ -1,0 +1,29 @@
+# 2026-10-24: created by Claude (Track A, EXECUTION_PLAN v2 Phase 4) BEFORE the screen was run.
+# Params are the published defaults of Carver, Systematic Trading (2015), appendix B — no
+# alternative was tried, so n_trials = 1; the ts_momentum family already holds tsmom_12_1 (FAIL).
+# Universe = the Track A slice of config/universe/core_etfs.yaml (USO, not DBO, by the core rule).
+schema_version: 1
+signal_id: ewmac_multi_track_a
+family: ts_momentum
+idea_ids: [IDEA-037]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: ewmac_multi
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IWM, EFA, EEM, EWJ, SHY, IEF, TLT, TIP, LQD, HYG, EMB, GLD, SLV, USO, CPER, DBA, GSG]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, IWM, EFA, EEM, EWJ, SHY, IEF, TLT, TIP, LQD, HYG, EMB, GLD, SLV, USO, CPER, DBA, GSG]
+params:
+  speeds: [8, 16, 32, 64]
+  vol_span: 36
+n_trials: 1
+start: "2005-01-01"
+author: claude
+created: 2026-10-24
+description: >
+  Carver multi-speed EWMAC (EMA fast vs 4x fast, fast = 8/16/32/64) over price vol, published forecast scalars, capped +-20, equal-weight across speeds, /10. Continuous trend forecast per ETF; monthly horizon and rebalance (Track A construction is monthly).
