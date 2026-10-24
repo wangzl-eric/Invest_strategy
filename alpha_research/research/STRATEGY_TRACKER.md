@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: WP-2.4 idea funnel (card fields, queue, three skills) logged
 # 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
 # 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
 # 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
@@ -856,4 +857,31 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/backtests/costs/ibkr.py`, `alpha_research/review/pipeline.py`,
   `alpha_research/research/factory/factory_config.yaml`, `tests/unit/test_open_fills_costs.py`,
   `knowledge/reports/IDEAS.md`.
+- Status: COMPLETE (pending review)
+
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 2: WP-2.4 idea funnel + three skills
+- Why: the factory's binding constraint is converting ideas into tested results (48 ideas, one
+  screened) — §3.5 needs cards the funnel can queue and a write-back loop from the screen.
+- `knowledge/reports/IDEAS.md`: every entry gains `*card:*` (tradable via · evidence tier · correlation
+  family · data) and `*sketch:*`; a "Card fields and lifecycle" legend; status is now the lifecycle
+  (unvalidated → selected → screening → screened-pass/fail → proposal → formal-review → pooled |
+  graveyard). Back-fill: data read off Testability, evidence `novel` everywhere (owner sets
+  `documented`), tradable via / family / sketch from each entry's own text — 27 ideas are `process`
+  (methods, never queued). IDEA-037 is the first write-back: `screened-fail` with its `*screen:*` line.
+- `scripts/check_ideas_integrity.py` enforces the card grammar, data-vs-Testability, process pairing,
+  the lifecycle values, a `*screen:*` line behind any screened status, and the queue cap of 3.
+  `alpha_research/kb_index` parses cards into a new `cards` table; `agreement()` counts them on both sides.
+- `alpha_research/ideas/` + `python -m alpha_research.ideas {queue,show,status}`: queue score from
+  `factory_config.yaml` `queue_scoring` (evidence, diversification, data readiness, capacity fit,
+  implementation cost); writers are transactional (checker-gated, rollback on red).
+  `python -m alpha_research.signals screen` now records PASS/FAIL on the cards in `idea_ids`
+  (`--no-writeback` to skip); the screen result carries `spec_hash`.
+- Skills: `/idea-card`, `/quick-screen`, `/adversarial-review`; `/read-industrial-report` and
+  `/read-to-learn` emit card fields.
+- Open: queue scores bunch at 0.83–0.97 against `dispatch_threshold` 0.55, so the threshold barely
+  filters — revisit the weights/threshold once a few screens have run (owner's call, gate values).
+- Files: `knowledge/reports/IDEAS.md`, `scripts/check_ideas_integrity.py`, `alpha_research/kb_index/`,
+  `alpha_research/ideas/`, `alpha_research/factory/config.py`, `alpha_research/signals/{__main__,screen}.py`,
+  `.claude/skills/{idea-card,quick-screen,adversarial-review,read-industrial-report,read-to-learn}/`,
+  `tests/unit/test_idea_funnel.py`.
 - Status: COMPLETE (pending review)

@@ -1,0 +1,174 @@
+"""WP-2.4: IDEAS card fields, the queue, lifecycle writers and the parser/checker agreement."""
+
+import importlib.util
+import subprocess
+import sys
+
+import pytest
+
+from alpha_research.factory.config import load_factory_config
+from alpha_research.ideas import funnel
+from alpha_research.kb_index import parser
+
+pytestmark = pytest.mark.unit
+
+CHECKER = parser.ROOT / "scripts" / "check_ideas_integrity.py"
+
+
+def _checker_module():
+    spec = importlib.util.spec_from_file_location("check_ideas_integrity", CHECKER)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def ideas_snapshot():
+    """Writers edit the real pool: restore it byte for byte afterwards."""
+    before = parser.IDEAS.read_bytes()
+    try:
+        yield
+    finally:
+        parser.IDEAS.write_bytes(before)
+
+
+def _atom(
+    nnn,
+    *,
+    status="unvalidated",
+    via="etf",
+    family="macro_regime",
+    data="in_lake",
+    kind="signal",
+    econ=4,
+):
+    return parser.Atom(
+        id=f"IDEA-{nnn}",
+        type="mechanism",
+        slug=f"idea-{nnn}",
+        path="x",
+        kind=kind,
+        status=status,
+        econ=econ,
+        dur=4,
+        test=4,
+        total=econ + 8,
+        card=parser.Card(via, "novel", family, data, sketch="s"),
+    )
+
+
+class TestPoolIntegrity:
+    def test_checker_passes_on_the_committed_pool(self):
+        run = subprocess.run(
+            [sys.executable, str(CHECKER)], capture_output=True, text=True
+        )
+        assert run.returncode == 0, run.stdout
+
+    def test_parser_and_checker_count_alike(self):
+        a = parser.agreement()
+        assert a["entries_parser"] == a["entries_checker"]
+        assert a["edges_parser"] == a["edges_checker"]
+        assert a["cards_parser"] == a["cards_checker"] == a["entries_parser"]
+        assert a["scores_sum_ok"] == a["entries_parser"]
+
+    def test_lifecycle_grammar_is_shared(self):
+        mod = _checker_module()
+        assert tuple(mod.STATUSES) == funnel.STATUSES
+        assert mod.MAX_IN_FLIGHT == funnel.MAX_IN_FLIGHT
+        assert set(funnel.DATA_LEVEL) == mod.DATA_STATES
+
+    def test_every_card_parses(self):
+        mechs = list(parser.mechanisms())
+        assert all(m.card is not None and m.card.sketch for m in mechs)
+        tsmom = next(m for m in mechs if m.id == "IDEA-037")
+        assert tsmom.status == "screened-fail"
+        assert tsmom.card.screens[0] == ("2026-10-24", "FAIL")
+
+
+class TestQueue:
+    def test_ranks_only_screenable_cards(self):
+        atoms = [
+            _atom("001"),
+            _atom("002", via="process", family="process", kind="method"),
+            _atom("003", status="screened-fail"),
+        ]
+        ids = [e.idea_id for e in funnel.queue(load_factory_config(), atoms)]
+        assert ids == ["IDEA-001"]
+
+    def test_crowded_family_and_gap_and_slots(self):
+        cfg = load_factory_config()
+        atoms = [
+            _atom("001", family="carry"),
+            _atom("002", family="value", status="screening"),
+            _atom("003", family="value"),  # its family is already in flight
+            _atom("004", data="gap"),
+            _atom("005", family="credit", econ=5),
+            _atom("006", family="rates_curve", econ=5),
+        ]
+        q = {e.idea_id: e for e in funnel.queue(cfg, atoms)}
+        assert q["IDEA-003"].components["diversification"] == funnel.CROWDED_FAMILY
+        assert q["IDEA-001"].components["diversification"] == 1.0
+        assert not q["IDEA-004"].dispatchable  # data gap
+        # one card in flight leaves two slots, filled best-first
+        assert sum(e.dispatchable for e in q.values()) == funnel.MAX_IN_FLIGHT - 1
+        assert q["IDEA-005"].dispatchable and q["IDEA-006"].dispatchable
+
+    def test_score_is_the_weighted_sum(self):
+        cfg = load_factory_config()
+        e = funnel.queue(cfg, [_atom("001")])[0]
+        w = cfg.queue_weights()
+        assert e.score == pytest.approx(
+            sum(w[k] * e.components[k] for k in w), abs=1e-4
+        )
+
+
+class TestWriters:
+    def test_status_change_and_rollback_on_queue_cap(self, ideas_snapshot):
+        for nnn in ("001", "008", "017"):
+            funnel.set_status(f"IDEA-{nnn}", "selected")
+        before = parser.IDEAS.read_text(encoding="utf-8")
+        with pytest.raises(ValueError, match="at most 3"):
+            funnel.set_status("IDEA-005", "selected")
+        assert parser.IDEAS.read_text(encoding="utf-8") == before  # rolled back
+        with pytest.raises(ValueError):
+            funnel.set_status("IDEA-005", "approved")
+
+    def test_record_screen_writes_line_and_status(self, ideas_snapshot):
+        funnel.record_screen(
+            "IDEA-047",
+            date="2026-10-25",
+            verdict="PASS",
+            signal_id="vix_term_gate",
+            spec_hash="ab" * 32,
+            summary="IC 0.050 (NW t 2.10, BH p 0.04)",
+        )
+        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-047")
+        assert atom.status == "screened-pass"
+        assert atom.card.screens[-1] == ("2026-10-25", "PASS")
+        assert "spec `abababababab`" in atom.body
+
+    def test_provisional_leaves_status(self, ideas_snapshot):
+        funnel.record_screen(
+            "IDEA-008",
+            date="2026-10-25",
+            verdict="PROVISIONAL",
+            signal_id="x",
+            spec_hash="0" * 64,
+            summary="dry run",
+        )
+        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+        assert atom.status == "unvalidated"
+
+    def test_screen_summary(self):
+        result = {
+            "gate_statistic": "ic",
+            "primary": {"mean": 0.0373, "tstat": 1.55},
+            "fdr": {"bh_adjusted_p": 0.0604},
+            "checks": {
+                "baselines": {"failed": ["equal_weight"]},
+                "half_life": {"passed": True},
+            },
+        }
+        assert funnel.screen_summary(result) == (
+            "IC 0.037 (NW t 1.55, BH p 0.06); loses to equal_weight"
+        )
