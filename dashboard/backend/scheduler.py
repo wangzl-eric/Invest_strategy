@@ -131,14 +131,10 @@ class Scheduler:
         try:
             logger.info("Starting scheduled data update...")
 
-            # Fetch all data
+            # Fetch all data. Performance metrics are computed on read from the
+            # Flex EOD NAV (core.account_performance), not stored here.
             result = await self.data_fetcher.fetch_all(account_id)
             account_id = result["account_id"]
-
-            # Calculate performance metrics
-            await asyncio.to_thread(
-                self.data_processor.calculate_performance_metrics, account_id
-            )
 
             # Evaluate alert rules after data update
             try:

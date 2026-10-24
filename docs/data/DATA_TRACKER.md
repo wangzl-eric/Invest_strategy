@@ -69,6 +69,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-10-24
+
+- `note` `ibkr/account_data` — DASH-A9: /performance and the performance export are computed on read from pnl_history (Flex EOD NAV) + external flows via the A2 returns engine (core/account_performance.py, cached by data fingerprint); the performance_metrics table is no longer written or read. ([ref](../plans/2026-10-17_dashboard_improvement_plan.md))
+
 ### 2026-10-21
 
 - `note` `ibkr/account_data` — Flex activity XML import extended: daily NAV (EquitySummaryByReportDateInBase) -> pnl_history + account_snapshots with flow-adjusted total_pnl; CashTransaction -> new cash_transactions table; MTMPerformanceSummaryInBase -> new mtm_performance_summary table (replaces the retired mark-to-market CSV path). Base currency read from the statement. Re-import is idempotent. ([ref](../guides/FLEX_QUERY_SETUP.md))

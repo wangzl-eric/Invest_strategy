@@ -340,7 +340,12 @@ class Trade(Base):
 
 
 class PerformanceMetric(Base):
-    """Calculated performance metrics."""
+    """Calculated performance metrics — no longer written or read (plan A9).
+
+    ``/performance`` and the performance export compute these rows on read from the
+    end-of-day NAV (core.account_performance). The table is kept so existing
+    databases keep their schema.
+    """
 
     __tablename__ = "performance_metrics"
 

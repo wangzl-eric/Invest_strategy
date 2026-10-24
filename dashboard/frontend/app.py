@@ -503,7 +503,12 @@ def fetch_db_data(ccy=None):
             data["provenance"]["pnl_history"] = resp.headers.get("X-Data-Label")
 
         # Performance metrics (Sharpe, Sortino, max drawdown, etc.)
-        resp = requests.get(f"{API_BASE_URL}/performance?limit=365", timeout=10)
+        # computed on read from the Flex EOD NAV (plan A9), in the display currency
+        resp = requests.get(
+            f"{API_BASE_URL}/performance",
+            params={"limit": 365, **params},
+            timeout=10,
+        )
         if resp.status_code == 200:
             data["performance"] = resp.json()
 

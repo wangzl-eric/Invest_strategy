@@ -160,9 +160,9 @@ class TradeResponse(BaseModel):
 
 
 class PerformanceMetricResponse(BaseModel):
-    """Performance metric response."""
+    """One day of account performance (computed on read, core.account_performance)."""
 
-    id: int
+    id: Optional[int] = None  # rows are computed, not stored
     account_id: str
     date: datetime
     daily_return: Optional[float] = None
