@@ -50,6 +50,25 @@ class Atom:
     body: str = ""
     sources: tuple = ()
     edges: tuple = ()
+    card: "Card | None" = None  # mechanisms only (WP-2.4)
+
+
+@dataclasses.dataclass
+class Card:
+    """The funnel fields of a mechanism (legend: IDEAS.md "Card fields and lifecycle")."""
+
+    tradable_via: str
+    evidence_tier: str
+    family: str
+    data: str
+    sketch: str = ""
+    screens: tuple = ()  # (date, verdict) per *screen:* line, oldest first
+
+
+CARD_RE = re.compile(
+    r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`$",
+    re.M,
+)
 
 
 def _frontmatter(text: str) -> dict:
@@ -67,7 +86,7 @@ def _frontmatter(text: str) -> dict:
 
 
 def mechanisms() -> Iterator[Atom]:
-    """Parse the 46-entry single-file mechanism pool."""
+    """Parse the single-file mechanism pool (knowledge/reports/IDEAS.md)."""
     text = IDEAS.read_text(encoding="utf-8")
     parts = re.split(r'\n<a id="idea-(\d{3})"></a>\n### IDEA-\d{3} · (\S+)\n', text)
     rel = str(IDEAS.relative_to(ROOT))
@@ -102,6 +121,18 @@ def mechanisms() -> Iterator[Atom]:
                 r"\[([^\]]+)\]\((\d{4}(?:/\d{2})?/[^)]+\.md)\)", body
             )
         )
+        card = CARD_RE.search(body)
+        if card:
+            sketch = re.search(r"^\*sketch:\* (.+)$", body, re.M)
+            atom.card = Card(
+                *card.groups(),
+                sketch=sketch.group(1).strip() if sketch else "",
+                screens=tuple(
+                    re.findall(
+                        r"^\*screen:\* (\d{4}-\d{2}-\d{2}) · \*\*(\w+)\*\*", body, re.M
+                    )
+                ),
+            )
         line = re.search(r"^\*related:\*(.*)$", body, re.M)
         if line:
             atom.edges = tuple(
@@ -198,6 +229,12 @@ def agreement() -> dict:
             for a in mechs
             if None not in (a.econ, a.dur, a.test)
             and a.econ + a.dur + a.test == a.total
+        ),
+        "cards_parser": sum(1 for a in mechs if a.card is not None),
+        "cards_checker": sum(
+            1
+            for chunk in re.split(r"^### IDEA-", text, flags=re.M)[1:]
+            if CARD_RE.search(chunk)
         ),
         "concepts": len(list(concepts())),
         "verdicts": len(list(verdicts())),
