@@ -1,0 +1,48 @@
+# 2026-10-24: created by Claude (WP-2.2c) and committed BEFORE the first run — pre-registration.
+# Nothing here may change after the run; a change is a new trial (new spec hash, new ledger row).
+# X = the Track A trend gate exactly as in the overlay study (preregistration commit 2cdfdae);
+# Y = a Track D-style equity book: risk parity across SPY/EFA/EEM/EWJ/IWM (equal risk per ETF).
+# n_trials = 3: the multi-asset overlay already tried this X with this rule on another book,
+# this run, and the planned VIX/VIX3M gate on the same Y (skipped: VIX3M not in the lake).
+schema_version: 1
+condition_id: cond_trend_gate_equity_rp
+idea_ids: [IDEA-037]
+evidence_tier: novel
+base:
+  kind: book
+  family: equity_risk_parity
+  universe: [SPY, EFA, EEM, EWJ, IWM]
+  construct:
+    method: risk_parity
+    vol_target: 0.10
+    vol_window: 63
+    cov_window: 252
+    asset_classes: {SPY: SPY, EFA: EFA, EEM: EEM, EWJ: EWJ, IWM: IWM}
+    max_weight: 0.40
+    long_only: true
+    gross_max: 1.0
+  rebalance: monthly
+  cash_instruments: [SGOV, BIL]
+  crisis_benchmark: {SPY: 0.6, IEF: 0.4}
+  cost_model: ibkr_tiered
+  slippage_bps: 5.0
+conditioner:
+  signals:
+    - signal: ewmac_multi
+      params: {speeds: [8, 16, 32, 64], vol_span: 36}
+    - signal: breakout_multi
+      params: {lookbacks: [20, 40, 80, 160, 320]}
+  combine: ew_z
+  cap: 2.0
+  rule: {type: scale, floor: 0.0, cap: 2.0}
+primary_metric: crisis_month_mean
+crisis_quantile: 0.10
+n_trials: 3
+start: "2004-01-01"
+author: claude
+created: 2026-10-24
+description: >
+  Does the Track A trend gate (gate = clip(ew_z(ewmac_multi, breakout_multi), 0, 2) / 2 per ETF, the
+  gated-out weight parked in SGOV/BIL) improve an equity risk-parity book in the worst 10% of 60/40
+  months at matched volatility? Primary: gated minus vol-matched ungated mean return over those
+  months, one-sided paired t, BH in the equity_risk_parity family.

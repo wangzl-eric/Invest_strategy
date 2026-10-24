@@ -5,8 +5,10 @@ description: >
   function, the `signal.yaml`, run `python -m alpha_research.signals screen`, and record the
   verdict on the card and in the signal ledger. Use whenever the user says "screen IDEA-0NN",
   "quick-screen <idea>", "test this idea", "does <signal> have an edge", or picks the next card from
-  the idea queue. One screen per spec, honest n_trials, embargo intact. A PASS hands over to
-  /adversarial-review; it is never a backtest or a promotion.
+  the idea queue. Also the conditional mode — "does X improve Y as a gate", "use <factor> as a
+  conditioner / filter on <signal or book>", "conditional screen" — via
+  `python -m alpha_research.signals condition`. One screen per spec, honest n_trials, embargo
+  intact. A PASS hands over to /adversarial-review; it is never a backtest or a promotion.
 ---
 
 # /quick-screen — card → signal → verdict (≤ 1 day)
@@ -73,3 +75,40 @@ spec to rescue it. A genuinely different mechanism is a new card.
    above, and the trial count.
 3. PASS → `/adversarial-review`. FAIL → the owner picks the next card from
    `python -m alpha_research.ideas queue`.
+
+## 5. Conditional mode — X as a gate on Y (WP-2.2c)
+
+A factor that fails as standalone alpha may still help as a **gate or conditioner** (owner decision
+2026-10-24; Track A: trend failed the IC screen but cut crisis-month losses at matched vol). The
+question changes from "does X predict returns?" to "does Y get better when X gates it?".
+
+1. **Spec, before any run:** `alpha_research/research/conditions/<condition_id>/condition.yaml`
+   (schema: `alpha_research/signals/condition.py:ConditionSpec`) with a dated header and a
+   `preregistration.md` beside it.
+   - `condition_id` starts `cond_`; `idea_ids` = **X's** cards.
+   - `base`: `kind: signal` + `manifest: <Y's signal.yaml>`, or `kind: book` + `family`, `universe`,
+     a composite `construct` block, `cash_instruments`, `crisis_benchmark` (default 60/40 SPY/IEF).
+   - `conditioner`: registered `signals` (+ params), `combine` (`ew_z` | `raw`), optional `inputs`
+     and `broadcast` (one X column gates every instrument), and the `rule` — `scale`
+     (`clip(x, floor, cap)` rescaled to [0, 1]) or `threshold` (`level`, `direction`,
+     `when_true`, `when_false`).
+   - `primary_metric`, declared up front: `delta_ic` for signals (gated − ungated daily IC at Y's
+     primary horizon, same dates, NW t); `crisis_month_mean` or `sharpe` for books, **at matched
+     vol** (the riskier book de-levered into cash). Max drawdown is always reported, never primary.
+   - `n_trials`: every variant of X on Y you have considered, including ones run elsewhere (the
+     Track A overlay counts for the trend gate) and ones you will not run.
+2. **Commit the spec** (and Y's `signal.yaml`). A recorded run refuses an uncommitted or modified spec
+   and stores its commit and sha256.
+3. **Run:** `python -m alpha_research.signals condition <condition.yaml>` — one row in the signal ledger
+   under **Y's** family (BH counts it beside Y's own screens), `condition_eval.json` + `verdict.md`
+   under `data/signal_runs/<condition_id>/<spec_hash>/`. PASS = BH-adjusted p ≤
+   `quick_screen.bh_adjusted_p_max` and a positive primary delta. A missing input (e.g. `^VIX3M`)
+   stops the run (`MissingData`): record the skip, never fetch unverified data into a screen.
+4. **Read it honestly:** for books, compare the **vol-matched** rows — a raw drawdown cut from a gate
+   that holds 40% of the risk is just cash. Count crisis *episodes*, not months.
+5. **Write-back:** off by default. `--writeback` records a `PROVISIONAL` `*screen:*` line on X's cards
+   (status untouched, conditional verdict in the summary) until the card grammar gets a conditional
+   line type; otherwise record the result in `results.md` and the tracker.
+
+Example: `alpha_research/research/conditions/cond_trend_gate_equity_rp/` (trend gate on an equity
+risk-parity book, PASS at matched vol).
