@@ -263,6 +263,8 @@ class TestConstantMaturity:
         rv = F.realized_vol(prices)
         assert rv.dropna().iloc[-1] == pytest.approx(0.01 * np.sqrt(252), rel=1e-9)
         assert rv.iloc[: F.RV_WINDOW].isna().all()
+        # The lake returns microsecond timestamps; the smiles here are nanosecond.
+        rv.index = rv.index.astype("datetime64[us]")
         feats = F.cm_features(smiles, rv)
         np.testing.assert_allclose(feats["vrp"], feats["atm_iv_30"] - feats["rv_21"])
         assert feats["rv_21"].notna().all()

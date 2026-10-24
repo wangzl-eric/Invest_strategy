@@ -181,7 +181,8 @@ def cm_features(smiles: pd.DataFrame, rv: Optional[pd.Series] = None) -> pd.Data
     sess["term_slope"] = sess["atm_iv_90"] - sess["atm_iv_30"]
 
     out = sess.reset_index()
-    out["date"] = pd.to_datetime(out["date"])
+    # merge_asof needs identical datetime units (the lake mixes us and ns).
+    out["date"] = pd.to_datetime(out["date"]).astype("datetime64[ns]")
     if rv is not None and len(rv):
         rv_frame = (
             rv.dropna()
@@ -190,7 +191,7 @@ def cm_features(smiles: pd.DataFrame, rv: Optional[pd.Series] = None) -> pd.Data
             .reset_index()
             .sort_values("date")
         )
-        rv_frame["date"] = pd.to_datetime(rv_frame["date"])
+        rv_frame["date"] = pd.to_datetime(rv_frame["date"]).astype("datetime64[ns]")
         out = pd.merge_asof(out.sort_values("date"), rv_frame, on="date")
     else:
         out["rv_21"] = np.nan

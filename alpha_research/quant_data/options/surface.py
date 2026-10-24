@@ -221,9 +221,11 @@ def attach_forwards(options: pd.DataFrame, futures: pd.DataFrame) -> pd.DataFram
 def attach_rates(options: pd.DataFrame, rates: pd.DataFrame) -> pd.DataFrame:
     """As-of join of the PIT short rate (``date``, ``rate`` in decimal) on ``asof``."""
     r = rates[["date", "rate"]].dropna().copy()
-    r["date"] = pd.to_datetime(r["date"])
+    r["date"] = pd.to_datetime(r["date"]).astype("datetime64[ns]")
     r = r.sort_values("date").drop_duplicates("date", keep="last")
-    left = options.sort_values("asof")
+    left = options.assign(asof=options["asof"].astype("datetime64[ns]")).sort_values(
+        "asof"
+    )
     out = pd.merge_asof(left, r.rename(columns={"date": "asof"}), on="asof")
     return out
 
