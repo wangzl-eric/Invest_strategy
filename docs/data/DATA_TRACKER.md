@@ -38,7 +38,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-10-24 · rows 182,236, sessions 1919-01-01 → 2026-10-26 | WARN 2026-10-24 | WARN 2026-10-18 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-10-24 · rows 182,236, sessions 1919-01-01 → 2026-10-26 | WARN 2026-10-24 | WARN 2026-10-24 | FRED-KI-1, FRED-KI-2 |
 | `ibkr/account_data` | — | — | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
@@ -73,9 +73,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ### 2026-10-24
 
-- `note` `features/options/iv_cm/cme_es/1d` — Sanity check (WP-1.2), data to 2025-03-25: 3,722 rows, all features on every session (rv_21/vrp from day 21). ATM IV30 6.5%–78.3% (min 2017-10-05, max 2020-03-16), median 13.8%; corr with FRED VIXCLS same session 0.988 (levels) / 0.964 (daily changes); VIX exceeds ATM IV30 by 2.8 vol pts on average (skew + variance-swap convexity), most on spike days. RR25 always negative (median -4.9 pts); term slope median +1.3 pts, inverted in stress. Availability lag 0d on 80% of rows, 2–3d on weekends/holidays. 12 sessions superseded on a shared availability date. ([ref](../../data_lake/features/options/_build_manifest.json))
-- `note` `ibkr/account_data` — DASH-A8: Flex fetches now go through core/flex_fetch.py: one scheduled attempt each morning 08:30 HKT plus the manual button (10-minute gap), no retry loops; 1025 and 1001/1018 block automatic fetches until the next day; every attempt logged in flex_fetch_log and shown in the header and Data Health tab. ([ref](../guides/FLEX_QUERY_SETUP.md))
 - `note` `ibkr/account_data` — DASH-A9: /performance and the performance export are computed on read from pnl_history (Flex EOD NAV) + external flows via the A2 returns engine (core/account_performance.py, cached by data fingerprint); the performance_metrics table is no longer written or read. ([ref](../plans/2026-10-17_dashboard_improvement_plan.md))
+- `note` `ibkr/account_data` — DASH-A8: Flex fetches now go through core/flex_fetch.py: one scheduled attempt each morning 08:30 HKT plus the manual button (10-minute gap), no retry loops; 1025 and 1001/1018 block automatic fetches until the next day; every attempt logged in flex_fetch_log and shown in the header and Data Health tab. ([ref](../guides/FLEX_QUERY_SETUP.md))
+- `note` `features/options/iv_cm/cme_es/1d` — Sanity check (WP-1.2), data to 2025-03-25: 3,722 rows, all features on every session (rv_21/vrp from day 21). ATM IV30 6.5%–78.3% (min 2017-10-05, max 2020-03-16), median 13.8%; corr with FRED VIXCLS same session 0.988 (levels) / 0.964 (daily changes); VIX exceeds ATM IV30 by 2.8 vol pts on average (skew + variance-swap convexity), most on spike days. RR25 always negative (median -4.9 pts); term slope median +1.3 pts, inverted in stress. Availability lag 0d on 80% of rows, 2–3d on weekends/holidays. 12 sessions superseded on a shared availability date. ([ref](../../data_lake/features/options/_build_manifest.json))
 - `ingest success` `yfinance/bars/etf_us/1d` — rows 45,341, sessions 2000-05-26 → 2026-10-23 ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 - `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 826 (dividends, capital gains, splits; 9 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 - `verify FAIL` `yfinance/bars/etf_us/1d` — sessions 45,341, 9 symbols; symbols with FAIL 0; golden 0/6; IBKR cross-check pending ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
@@ -88,6 +88,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `signoff WARN` `yfinance/corporate_actions/etf_us/1d` — corporate actions signed off with the ETF bars (WP-1.1b core pool) ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
 - `ingest success` `fred/macro/global/native` — rows 182,236, sessions 1919-01-01 → 2026-10-26 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
 - `verify WARN` `fred/macro/global/native` — observations 182,236, 32 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-10-25/report.json))
+- `signoff WARN` `fred/macro/global/native` — FRED macro signed off incl. the new VXVCLS (VIX3M, 2007-12-05 onward, 1-day PIT lag), 32 series; verify WARN with no failures. Same exceptions as the 2026-10-18 sign-off (FRED-KI-1/2 open); this ingest logged 3 revised and 10 deleted observations. ([ref](../../data/verification/fred/macro/global/2026-10-25/report.json))
 
 ### 2026-10-22
 
