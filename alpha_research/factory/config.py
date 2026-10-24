@@ -90,6 +90,13 @@ class FactoryConfig:
     def embargo_months(self) -> int:
         return int(self._get("rigor", "embargo_months"))
 
+    # -- quick screen (signals) ---------------------------------------------
+    def quick_screen_p_max(self) -> float:
+        return float(self._get("quick_screen", "bh_adjusted_p_max"))
+
+    def quick_screen_baselines(self) -> list:
+        return list(self._get("quick_screen", "must_beat_baselines"))
+
     # ------------------------------------------------------------------
     def effective_gates(
         self, rules: Any, evidence_tier: str = "novel"

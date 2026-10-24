@@ -1,0 +1,49 @@
+# CME E-mini S&P 500 option parents in the Databento lake (WP-1.2, 2026-10-23).
+#
+# One entry per `options_chain/cme_<parent>` universe. Futures economics (multiplier,
+# tick, settlement time / tz) come from the futures spec table
+# (`quant_data/futures/contracts.yaml`, root named in `underlying_root`); this file adds
+# what is specific to the options. Loaded and validated by `options/spec.py`.
+#
+#   exercise    american | european. Only the quarterly ES options are American
+#               (AM-settled into the futures contract on its last trading day); the
+#               end-of-month and weekly parents are European and PM-settled.
+#   cycle       quarterly | monthly | weekly — informational
+#   weekday     expiry weekday of a weekly parent (Mon..Fri)
+#   week        week of the month a weekly parent expires in (1-5)
+#
+# Exercise style decides whether a price is inverted directly with Black-76 or
+# de-Americanised first (Barone-Adesi & Whaley), see `black76.implied_vol`.
+
+defaults:
+  underlying_root: ES
+  exercise: european
+  cycle: weekly
+
+parents:
+  ES:  {exercise: american, cycle: quarterly, name: Quarterly E-mini S&P 500 options}
+  EW:  {cycle: monthly, name: End-of-month E-mini S&P 500 options}
+  EW1: {weekday: Fri, week: 1}
+  EW2: {weekday: Fri, week: 2}
+  EW3: {weekday: Fri, week: 3}
+  EW4: {weekday: Fri, week: 4}
+  E1A: {weekday: Mon, week: 1}
+  E2A: {weekday: Mon, week: 2}
+  E3A: {weekday: Mon, week: 3}
+  E4A: {weekday: Mon, week: 4}
+  E5A: {weekday: Mon, week: 5}
+  E1B: {weekday: Tue, week: 1}
+  E2B: {weekday: Tue, week: 2}
+  E3B: {weekday: Tue, week: 3}
+  E4B: {weekday: Tue, week: 4}
+  E5B: {weekday: Tue, week: 5}
+  E1C: {weekday: Wed, week: 1}
+  E2C: {weekday: Wed, week: 2}
+  E3C: {weekday: Wed, week: 3}
+  E4C: {weekday: Wed, week: 4}
+  E5C: {weekday: Wed, week: 5}
+  E1D: {weekday: Thu, week: 1}
+  E2D: {weekday: Thu, week: 2}
+  E3D: {weekday: Thu, week: 3}
+  E4D: {weekday: Thu, week: 4}
+  E5D: {weekday: Thu, week: 5}

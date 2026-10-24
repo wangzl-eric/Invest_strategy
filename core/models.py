@@ -882,3 +882,33 @@ class ExperimentLedger(Base):
     final_run = Column(Boolean, default=False)  # embargo window unlocked
     idea_ids = Column(String, default="")  # comma-separated IDEA-NNN ids
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+
+class SignalLedger(Base):
+    """Quick-screen trial ledger — one row per signal screen (WP-2.2, D9/D10).
+
+    The signal-level twin of ``ExperimentLedger``. Trial identity is
+    ``spec_hash`` (the economic spec of a ``SignalManifest``); the
+    Benjamini–Hochberg pass runs over the latest p-value of every distinct spec
+    in a ``family``, and the distinct-spec count per family feeds a strategy's
+    DSR ``n_trials``. ``evidence_tier`` is fixed by the first row of a
+    ``signal_id`` and may not change afterwards.
+    """
+
+    __tablename__ = "signal_ledger"
+
+    id = Column(Integer, primary_key=True, index=True)
+    signal_id = Column(String, nullable=False, index=True)
+    family = Column(String, nullable=False, index=True)
+    spec_hash = Column(String, nullable=False, index=True)
+    evidence_tier = Column(String, default="novel")
+    primary_horizon = Column(Integer)
+    research_clock = Column(String)  # ISO date the screen was blind after
+    ic_mean = Column(Float)  # gating IC statistic at the primary horizon
+    ic_tstat = Column(Float)  # Newey-West, lag = horizon
+    p_value = Column(Float)  # one-sided, raw
+    bh_adjusted_p = Column(Float)  # across the family at screen time
+    n_family_specs = Column(Integer)  # BH family size used
+    verdict = Column(String, default="")  # PASS | FAIL
+    idea_ids = Column(String, default="")
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)

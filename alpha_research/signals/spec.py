@@ -1,0 +1,156 @@
+"""Signal manifest: the research unit of the factory (EXECUTION_PLAN.md D6, D9).
+
+A signal is the pair ``(signal.yaml, signal_fn)``:
+
+* The **manifest** (this module) declares the spec — family, evidence tier,
+  inputs, target universe, primary horizon and params. The quick screen
+  (WP-2.2) evaluates one manifest and writes one ledger row per spec.
+
+* The **signal function** (``signal_fn``: a registered name or
+  ``package.module:function``) is a pure function
+
+      signal_fn(bundle, params) -> pd.DataFrame[date x instrument]
+
+  - ``bundle``: a :class:`~alpha_research.signals.bundle.SignalBundle` whose
+    frames are keyed by **availability date** and hard-truncated at the
+    research clock.
+  - It returns **unshifted** scores: the score at *t* uses only data available
+    at or before *t*. The evaluation measures forward returns from the t+1
+    open, so the function must never pre-shift.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from datetime import date
+from pathlib import Path
+from typing import Any, Dict, List, Literal, Optional
+
+import yaml
+from pydantic import BaseModel, Field, field_validator
+
+SCHEMA_VERSION = 1
+HORIZONS = (1, 5, 21, 63)  # factory_config.yaml quick_screen.horizons_days
+INPUT_KINDS = ("etf_bars", "fred", "futures_curve")
+
+_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_]*$")
+
+
+class SignalInput(BaseModel):
+    """One block of bundle data: a lake kind and the ids to load."""
+
+    kind: Literal["etf_bars", "fred", "futures_curve"]
+    ids: List[str]
+
+    @field_validator("ids")
+    @classmethod
+    def _check_ids(cls, v: List[str]) -> List[str]:
+        if not v:
+            raise ValueError("input ids must not be empty")
+        return [str(i).upper() for i in v]
+
+
+class SignalManifest(BaseModel):
+    """The unit the quick screen evaluates and the ledger counts."""
+
+    schema_version: int = SCHEMA_VERSION
+    signal_id: str
+    family: str  # FDR grouping: every spec of a family shares one BH pass
+    idea_ids: List[str] = Field(default_factory=list)
+    # Declared on the idea card, written to the ledger, never changed afterwards.
+    evidence_tier: Literal["documented", "novel"] = "novel"
+    kind: Literal["direction", "continuous", "gate"] = "continuous"
+    scope: Literal["time_series", "cross_sectional"]
+    primary_horizon: int  # trading days; the only horizon that gates
+    rebalance_days: int = 21  # IC half-life must be >= this to pass the screen
+    signal_fn: str
+    inputs: List[SignalInput]
+    target_universe: List[str]
+    params: Dict[str, Any] = Field(default_factory=dict)
+    n_trials: int = 1  # declared variants tried before this spec (a floor)
+    start: Optional[str] = None  # ISO date: earliest data the bundle loads
+    author: str = ""
+    created: Optional[date] = None
+    description: str = ""
+
+    @field_validator("signal_id", "family")
+    @classmethod
+    def _check_slug(cls, v: str) -> str:
+        if not _SLUG_RE.match(v):
+            raise ValueError(f"must be a lowercase slug ([a-z0-9_]), got '{v}'")
+        return v
+
+    @field_validator("primary_horizon")
+    @classmethod
+    def _check_horizon(cls, v: int) -> int:
+        if v not in HORIZONS:
+            raise ValueError(f"primary_horizon must be one of {HORIZONS}, got {v}")
+        return v
+
+    @field_validator("rebalance_days", "n_trials")
+    @classmethod
+    def _check_positive(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("must be >= 1")
+        return v
+
+    @field_validator("target_universe")
+    @classmethod
+    def _check_universe(cls, v: List[str]) -> List[str]:
+        v = [str(t).upper() for t in v]
+        if not v:
+            raise ValueError("target_universe must not be empty")
+        if len(set(v)) != len(v):
+            raise ValueError("target_universe contains duplicate tickers")
+        return v
+
+    def spec_hash(self) -> str:
+        """sha256 of the *economic* spec — the ledger's trial identity.
+
+        Identity, provenance and prose (``signal_id``, ``idea_ids``, tier,
+        author, dates, description) are excluded: renaming a spec is not a new
+        trial, changing what it computes or how it is judged is.
+        """
+        spec = {
+            "family": self.family,
+            "signal_fn": self.signal_fn,
+            "kind": self.kind,
+            "scope": self.scope,
+            "primary_horizon": self.primary_horizon,
+            "rebalance_days": self.rebalance_days,
+            "inputs": sorted(
+                ({"kind": i.kind, "ids": sorted(i.ids)} for i in self.inputs),
+                key=lambda d: d["kind"],
+            ),
+            "target_universe": sorted(self.target_universe),
+            "params": self.params,
+            "start": self.start,
+        }
+        blob = json.dumps(spec, sort_keys=True, default=str)
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+    def to_yaml(self) -> str:
+        data = self.model_dump(mode="json")
+        return yaml.dump(data, default_flow_style=False, sort_keys=False)
+
+
+def load_signal_manifest(path: str | Path) -> SignalManifest:
+    """Load and validate a signal YAML file."""
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"Signal manifest not found: {path}")
+    raw = yaml.safe_load(path.read_text())
+    if not isinstance(raw, dict):
+        raise ValueError(f"Signal manifest {path} did not parse to a mapping")
+    return SignalManifest.model_validate(raw)
+
+
+__all__ = [
+    "HORIZONS",
+    "INPUT_KINDS",
+    "SignalInput",
+    "SignalManifest",
+    "load_signal_manifest",
+]

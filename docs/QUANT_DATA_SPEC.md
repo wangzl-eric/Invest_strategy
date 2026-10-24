@@ -5,9 +5,9 @@ This document defines a **canonical data layer** so you can research multi-asset
 
 ## Existing data sources in this repo
 
-- **IBKR API (TWS/Gateway)** → stored to DB via [`backend/data_fetcher.py`](../backend/data_fetcher.py)
-  - `account_snapshots`, `positions`, `pnl_history`, `trades`, `performance_metrics` in [`backend/models.py`](../backend/models.py)
-- **IBKR Flex Query reports** → stored on disk under `data/flex_reports/` and parsed by [`backend/flex_parser.py`](../backend/flex_parser.py)
+- **IBKR API (TWS/Gateway)** → stored to DB via [`dashboard/backend/data_fetcher.py`](../dashboard/backend/data_fetcher.py)
+  - `account_snapshots`, `positions`, `pnl_history`, `trades`, `performance_metrics` in [`core/models.py`](../core/models.py)
+- **IBKR Flex Query reports** → stored on disk under `data/flex_reports/` and parsed by [`core/flex_parser.py`](../core/flex_parser.py)
 
 ## Canonical data lake layers
 
@@ -21,7 +21,7 @@ Default local location (recommended): `data_lake/`
 
 We identify datasets by:
 
-- **provider**: `ibkr`, `stooq`, `fred`, `polygon`, `binance_public`, etc.
+- **provider**: `ibkr`, `yfinance`, `fred`, `databento`, `binance_public`, etc.
 - **kind**: `bars`, `trades`, `quotes`, `fundamentals`, `fx_rates`, ...
 - **universe**: `us_equities`, `g10_fx`, `crypto_top50`, `multiasset_core`, ...
 - **frequency**: `tick`, `1s`, `1m`, `1h`, `1d`
@@ -93,5 +93,5 @@ Optional:
 
 ## Implementation references
 
-- Dataset spec + enums: [`quant_data/spec.py`](../quant_data/spec.py)
-- Path/partition helpers: [`quant_data/paths.py`](../quant_data/paths.py)
+- Dataset spec + enums: [`alpha_research/quant_data/spec.py`](../alpha_research/quant_data/spec.py)
+- Path/partition helpers: [`alpha_research/quant_data/paths.py`](../alpha_research/quant_data/paths.py)

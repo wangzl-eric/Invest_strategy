@@ -17,7 +17,8 @@ Three implementations are compared:
 2. ``native_parity``   — native engine in ``cost_basis="target"`` mode (emulates
    the vectorized cost convention exactly).
 3. ``reference``       — a dead-simple, dependency-light numpy bar loop defined
-   here as an independent ground truth (the old ``reconcile_event_driven`` body).
+   here as an independent ground truth (wrapped for the review by
+   ``alpha_research.review.validation.reconcile_reference_loop``).
 
 All three are *defined* to be equal; ``compare_engines`` asserts it. The native
 engine's **realistic** mode (``cost_basis="traded"``) is reported alongside but

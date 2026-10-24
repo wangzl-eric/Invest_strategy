@@ -103,7 +103,7 @@ def _make_bundle(run_dir):
                 "reconciled": True,
                 "max_daily_return_divergence": 1e-17,
                 "vectorized": {"sharpe": 0.9},
-                "event_driven": {"sharpe": 0.9},
+                "reference": {"sharpe": 0.9},
             }
         )
     )
@@ -124,6 +124,7 @@ def test_render_backtest_report(tmp_path):
     assert "## Promotion gates" in report
     assert "## Statistical significance" in report
     assert "Engine reconciliation" in report
+    assert "reference-loop Sharpe 0.900" in report  # reads the "reference" key
     assert "✅" in report  # at least one gate / reconciliation tick
     # benchmark + risk sections present
     assert "Vs benchmark" in report

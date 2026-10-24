@@ -17,7 +17,7 @@ Use this skill when:
 - Studying market relationships and regimes
 
 Do NOT use for:
-- Formal strategy research (use rigorous-backtest skill instead)
+- Formal strategy research (use the review pipeline, `python -m alpha_research.review`, instead)
 - Production-ready backtesting
 - PM review or verdict process
 
@@ -188,14 +188,10 @@ Use these as starting points:
 
 When a playground study shows promise:
 
-1. **Check lessons learned** - Review `memory/LESSONS_LEARNED.md`
-2. **Verify data quality** - Ensure data meets research standards
-3. **Message Cerebro** - Request literature briefing
-4. **Create strategy folder** - Use `research/strategies/{name}_{date}_in_review/`
-5. **Use research template** - Switch to formal notebook
-6. **Follow v2 workflow** - Multi-round PM review with gates
-
-See `knowledge/README.md` for full migration path.
+1. **Check lessons learned** - `alpha_research/research/RESEARCH_PHILOSOPHY.md` §5
+2. **Verify data quality** - Ensure data meets research standards (`docs/guides/data_verification_sop.md`)
+3. **Capture an IDEAS card** - `knowledge/reports/IDEAS.md`
+4. **Follow the formal path** - `docs/guides/strategy_pool_workflow.md` (proposal → runner → manifest → review → pool)
 
 ## Example: Quick Correlation Study
 
@@ -244,5 +240,3 @@ print(f"Max correlation: {rolling_corr.max():.2f}")
 - `knowledge/README.md` - Playground overview
 - `knowledge/QUICK_REFERENCE.md` - Common tasks cheat sheet
 - `alpha_research/quant_data/api.py` - Data access functions
-- `knowledge/agents/tutor.md` - Educational guidance
-- `knowledge/agents/explorer.md` - Hypothesis generation
