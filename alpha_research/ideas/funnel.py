@@ -18,9 +18,16 @@ Queue score = Σ weight × component, weights from ``factory_config.yaml`` ``que
   options 0.25;
 * implementation_cost_inverse — by kind: signal 1.0, regime 0.75, everything else 0.5.
 
-Only ``unvalidated`` cards that are not ``process`` are ranked. A card is dispatchable
-when it clears ``dispatch_threshold``, its data is not a gap, and the quick-screen
-queue (``selected`` + ``screening``) has a free slot of the three.
+Only ``unvalidated`` cards with role ``alpha`` are ranked (a ``process`` card never has
+that role). A card is dispatchable when it clears ``dispatch_threshold``, its data is not
+a gap, and the quick-screen queue (``selected`` + ``screening``) has a free slot of the
+three.
+
+Role (owner decision 2026-10-24) says what an idea is *for*: ``alpha`` (a standalone
+return stream), ``conditioner`` (a state variable / gate on another signal), ``risk``
+(sizing, hedging, drawdown control) or ``method`` (process). A ``screened-fail`` card with
+a conditioner/risk role and a ``*role:*`` line is a research input, not the graveyard —
+:func:`inputs` lists them.
 """
 
 from __future__ import annotations
@@ -49,6 +56,9 @@ STATUSES = (
     "pooled",
     "graveyard",
 )
+# Roles — must equal ROLES in scripts/check_ideas_integrity.py (tested).
+ROLES = ("alpha", "conditioner", "risk", "method")
+INPUT_ROLES = ("conditioner", "risk")
 IN_FLIGHT = {"selected", "screening"}
 OCCUPIES_FAMILY = IN_FLIGHT | {"screened-pass", "proposal", "formal-review", "pooled"}
 MAX_IN_FLIGHT = 3
@@ -73,6 +83,18 @@ class QueueEntry:
     sketch: str
 
 
+@dataclasses.dataclass(frozen=True)
+class InputEntry:
+    idea_id: str
+    slug: str
+    role: str
+    status: str
+    family: str
+    tradable_via: str
+    last_screen: Optional[tuple]  # (date, verdict) or None
+    note: str  # the *role:* line, else the sketch
+
+
 def queue(
     cfg: Optional[FactoryConfig] = None,
     atoms: Optional[Sequence[parser.Atom]] = None,
@@ -84,13 +106,18 @@ def queue(
     readiness = cfg.queue_data_readiness()
     threshold = cfg.queue_dispatch_threshold()
 
-    taken = {a.card.family for a in atoms if a.card and a.status in OCCUPIES_FAMILY}
+    # an input does not add a correlated return stream, so only alpha cards crowd a family
+    taken = {
+        a.card.family
+        for a in atoms
+        if a.card and a.card.role == "alpha" and a.status in OCCUPIES_FAMILY
+    }
     slots = max(MAX_IN_FLIGHT - sum(a.status in IN_FLIGHT for a in atoms), 0)
 
     ranked = []
     for a in atoms:
         c = a.card
-        if c is None or a.status != "unvalidated" or c.tradable_via == "process":
+        if c is None or a.status != "unvalidated" or c.role != "alpha":
             continue
         comp = {
             "evidence": (a.econ or 0) / 5.0,
@@ -126,6 +153,32 @@ def queue(
                 c.sketch,
             )
         )
+    return out
+
+
+def inputs(atoms: Optional[Sequence[parser.Atom]] = None) -> List[InputEntry]:
+    """Conditioner and risk cards — kept as research inputs whatever their screen said.
+
+    Ordered conditioner before risk, screened cards first (they carry evidence), then id.
+    """
+    atoms = list(atoms) if atoms is not None else list(parser.mechanisms())
+    out = [
+        InputEntry(
+            a.id,
+            a.slug,
+            a.card.role,
+            a.status or "",
+            a.card.family,
+            a.card.tradable_via,
+            a.card.screens[-1] if a.card.screens else None,
+            a.card.role_note or a.card.sketch,
+        )
+        for a in atoms
+        if a.card and a.card.role in INPUT_ROLES
+    ]
+    out.sort(
+        key=lambda e: (INPUT_ROLES.index(e.role), e.last_screen is None, e.idea_id)
+    )
     return out
 
 
@@ -168,6 +221,44 @@ def set_status(idea_id: str, status: str) -> None:
         )
         if not n:
             raise ValueError(f"{idea_id} has no status field")
+        return text[:a] + block + text[b:]
+
+    _edit(change)
+
+
+def set_role(idea_id: str, role: str, *, date: str = "", note: str = "") -> None:
+    """Set a card's role; with ``note`` also write (or replace) its ``*role:*`` line.
+
+    The checker enforces the pairing rules: ``method`` only on a ``process`` card, never
+    ``alpha`` on one, and a ``screened-fail`` / ``graveyard`` input needs the note.
+    """
+    if role not in ROLES:
+        raise ValueError(f"role '{role}' not in {list(ROLES)}")
+    if note and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        raise ValueError("a *role:* note needs date=YYYY-MM-DD")
+
+    def change(text: str) -> str:
+        a, b = _span(text, idea_id)
+        block, n = re.subn(
+            r"^(\*card:\* .* · role `)\w+(`)$",
+            rf"\g<1>{role}\g<2>",
+            text[a:b],
+            count=1,
+            flags=re.M,
+        )
+        if not n:
+            raise ValueError(f"{idea_id} has no card")
+        block = re.sub(r"^\*role:\* .*\n", "", block, flags=re.M)
+        if role == "alpha":
+            note_line = ""
+        elif note:
+            note_line = f"*role:* {date} · {note}"
+        else:  # keep an existing note when only the role is restated
+            old = re.search(r"^\*role:\* .*$", text[a:b], re.M)
+            note_line = old.group(0) if old else ""
+        if note_line:
+            at = list(re.finditer(r"^\*(screen|sketch):\* .*$", block, re.M))[-1].end()
+            block = block[:at] + "\n" + note_line + block[at:]
         return text[:a] + block + text[b:]
 
     _edit(change)
@@ -230,10 +321,14 @@ def screen_summary(result: dict) -> str:
 
 __all__ = [
     "MAX_IN_FLIGHT",
+    "InputEntry",
     "QueueEntry",
+    "ROLES",
     "STATUSES",
+    "inputs",
     "queue",
     "record_screen",
     "screen_summary",
+    "set_role",
     "set_status",
 ]

@@ -34,6 +34,12 @@ FAMILIES = {
     "process",
 }
 DATA_STATES = {"in_lake", "reachable", "gap"}
+# What the idea is FOR (owner decision 2026-10-24): only `alpha` is queued for the
+# quick-screen; a failed alpha screen with a conditioner/risk role is a research input,
+# not the graveyard. `method` is a process; a process is never a standalone stream.
+ROLES = {"alpha", "conditioner", "risk", "method"}
+# a screened-out card kept as an input must say why, or it reads as dead
+ROLE_NOTE_STATUSES = {"screened-fail", "graveyard"}
 STATUSES = (
     "unvalidated",
     "selected",
@@ -48,7 +54,8 @@ STATUSES = (
 SCREEN_VERDICTS = {"PASS", "FAIL", "PROVISIONAL"}
 MAX_IN_FLIGHT = 3  # EXECUTION_PLAN §3.5: quick-screen queue ≤ 3
 CARD_RE = re.compile(
-    r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`$",
+    r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
+    r" · role `(\w+)`$",
     re.M,
 )
 
@@ -264,12 +271,13 @@ def main() -> int:
                 f"{eid}: needs exactly one well-formed *card:* line, found {len(cards)}"
             )
         else:
-            via, tier, fam, data = cards[0]
+            via, tier, fam, data, role = cards[0]
             for name, value, allowed in (
                 ("tradable via", via, TRADABLE_VIA),
                 ("evidence", tier, EVIDENCE_TIERS),
                 ("family", fam, FAMILIES),
                 ("data", data, DATA_STATES),
+                ("role", role, ROLES),
             ):
                 if value not in allowed:
                     problems.append(
@@ -278,6 +286,12 @@ def main() -> int:
             if (via == "process") != (fam == "process"):
                 problems.append(
                     f"{eid}: tradable via 'process' and family 'process' go together"
+                )
+            if role == "method" and via != "process":
+                problems.append(f"{eid}: role 'method' needs tradable via 'process'")
+            if via == "process" and role == "alpha":
+                problems.append(
+                    f"{eid}: a 'process' card is not a standalone return stream (role 'alpha')"
                 )
             tst = re.search(r"\| Testability \| \*\*(\d)/5\*\*", block)
             if tst and data != data_state(int(tst.group(1))):
@@ -300,6 +314,18 @@ def main() -> int:
                 )
         if status in ("screened-pass", "screened-fail") and not screens:
             problems.append(f"{eid}: status '{status}' needs a *screen:* line")
+        role_notes = re.findall(r"^\*role:\* \d{4}-\d{2}-\d{2} · \S", block, re.M)
+        if len(role_notes) > 1:
+            problems.append(f"{eid}: at most one *role:* line, found {len(role_notes)}")
+        if len(cards) == 1:
+            role = cards[0][4]
+            if role_notes and role == "alpha":
+                problems.append(f"{eid}: a *role:* line explains a non-alpha role")
+            if status in ROLE_NOTE_STATUSES and role != "alpha" and not role_notes:
+                problems.append(
+                    f"{eid}: '{status}' card kept as '{role}' needs a *role:* line "
+                    "(date · the evidence it is still useful)"
+                )
         if status in ("selected", "screening"):
             in_flight.append(eid)
     if len(in_flight) > MAX_IN_FLIGHT:

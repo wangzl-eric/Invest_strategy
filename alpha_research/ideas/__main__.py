@@ -3,6 +3,8 @@
     python -m alpha_research.ideas queue [--all] [--top N]   # ranked cards, dispatchable first
     python -m alpha_research.ideas show IDEA-037             # one card's funnel fields
     python -m alpha_research.ideas status IDEA-047 selected  # move a card along the lifecycle
+    python -m alpha_research.ideas inputs                    # conditioner / risk cards kept as inputs
+    python -m alpha_research.ideas role IDEA-037 conditioner --date 2026-10-24 --note "..."
 """
 
 from __future__ import annotations
@@ -22,6 +24,12 @@ def main(argv=None) -> int:
     st = sub.add_parser("status", help="set a card's lifecycle status")
     st.add_argument("idea_id")
     st.add_argument("status")
+    sub.add_parser("inputs", help="conditioner / risk cards kept as research inputs")
+    r = sub.add_parser("role", help="set a card's role (and its *role:* note)")
+    r.add_argument("idea_id")
+    r.add_argument("role")
+    r.add_argument("--date", default="", help="YYYY-MM-DD, required with --note")
+    r.add_argument("--note", default="", help="the evidence it is still useful")
     a = ap.parse_args(argv)
 
     from alpha_research.ideas import funnel
@@ -44,6 +52,22 @@ def main(argv=None) -> int:
                 f"{e.data:9} {e.slug}"
             )
         print("→ = dispatchable now (score ≥ threshold, data not a gap, a free slot)")
+        print(
+            "alpha cards only — conditioner / risk inputs: python -m alpha_research.ideas inputs"
+        )
+        return 0
+    if a.cmd == "inputs":
+        print(f"{'idea':9} {'role':11} {'status':14} {'family':16} {'screen':16} slug")
+        for e in funnel.inputs():
+            last = " ".join(e.last_screen) if e.last_screen else "—"
+            print(
+                f"{e.idea_id:9} {e.role:11} {e.status:14} {e.family:16} {last:16} {e.slug}"
+            )
+            print(f"{'':10}{e.note}")
+        return 0
+    if a.cmd == "role":
+        funnel.set_role(a.idea_id.upper(), a.role, date=a.date, note=a.note)
+        print(f"{a.idea_id.upper()} role → {a.role}")
         return 0
     if a.cmd == "show":
         idea = a.idea_id.upper()
@@ -58,11 +82,13 @@ def main(argv=None) -> int:
         if c:
             print(
                 f"  tradable via {c.tradable_via} · evidence {c.evidence_tier} · "
-                f"family {c.family} · data {c.data}"
+                f"family {c.family} · data {c.data} · role {c.role}"
             )
             print(f"  sketch: {c.sketch}")
             for date, verdict in c.screens:
                 print(f"  screen {date}: {verdict}")
+            if c.role_note:
+                print(f"  role: {c.role_note}")
         return 0
     funnel.set_status(a.idea_id.upper(), a.status)
     print(f"{a.idea_id.upper()} → {a.status}")

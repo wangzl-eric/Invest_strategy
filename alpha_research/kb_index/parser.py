@@ -61,14 +61,20 @@ class Card:
     evidence_tier: str
     family: str
     data: str
+    role: str = (
+        "alpha"  # alpha | conditioner | risk | method (owner decision 2026-10-24)
+    )
     sketch: str = ""
     screens: tuple = ()  # (date, verdict) per *screen:* line, oldest first
+    role_note: str = ""  # the *role:* line: why a non-alpha card is kept as an input
 
 
 CARD_RE = re.compile(
-    r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`$",
+    r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
+    r" · role `(\w+)`$",
     re.M,
 )
+ROLE_RE = re.compile(r"^\*role:\* (\d{4}-\d{2}-\d{2} · .+)$", re.M)
 
 
 def _frontmatter(text: str) -> dict:
@@ -124,6 +130,7 @@ def mechanisms() -> Iterator[Atom]:
         card = CARD_RE.search(body)
         if card:
             sketch = re.search(r"^\*sketch:\* (.+)$", body, re.M)
+            note = ROLE_RE.search(body)
             atom.card = Card(
                 *card.groups(),
                 sketch=sketch.group(1).strip() if sketch else "",
@@ -132,6 +139,7 @@ def mechanisms() -> Iterator[Atom]:
                         r"^\*screen:\* (\d{4}-\d{2}-\d{2}) · \*\*(\w+)\*\*", body, re.M
                     )
                 ),
+                role_note=note.group(1).strip() if note else "",
             )
         line = re.search(r"^\*related:\*(.*)$", body, re.M)
         if line:
@@ -235,6 +243,15 @@ def agreement() -> dict:
             1
             for chunk in re.split(r"^### IDEA-", text, flags=re.M)[1:]
             if CARD_RE.search(chunk)
+        ),
+        "inputs_parser": sum(
+            1 for a in mechs if a.card and a.card.role in ("conditioner", "risk")
+        ),
+        "inputs_checker": sum(
+            1
+            for chunk in re.split(r"^### IDEA-", text, flags=re.M)[1:]
+            for m in CARD_RE.finditer(chunk)
+            if m.group(5) in ("conditioner", "risk")
         ),
         "concepts": len(list(concepts())),
         "verdicts": len(list(verdicts())),

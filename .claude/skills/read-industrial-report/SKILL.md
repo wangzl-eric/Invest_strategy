@@ -333,11 +333,14 @@ working paper; **this is what carries into stage 2.**
 5b. **Fill the card** (WP-2.4) — every entry carries two machine-read lines right after its edge
    block, before `**Statement.**`, and a new entry starts at `**status: unvalidated**`:
    ```
-   *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake`
+   *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
    *sketch:* one line — the signal you would code (inputs → score → what it trades)
    ```
    `tradable via` ∈ etf · futures · options · signal_only · process (`process` = a method that
    changes how we research or size; it is never queued as a trade, and its family is `process`);
+   `role` ∈ alpha · conditioner · risk · method (what the idea is *for* — a return stream, a gate on
+   another signal, sizing/hedging, or a process; `method` ⇒ `process`, and a `process` card is never
+   `alpha`);
    `evidence` is `novel` unless the owner says the effect is documented; `family` is the predicted
    correlation family (legend in IDEAS.md "Card fields and lifecycle"); `data` is read off
    Testability — 5–4 `in_lake`, 3 `reachable`, 2–1 `gap` (the checker enforces this). See

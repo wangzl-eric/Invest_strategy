@@ -1,4 +1,7 @@
-"""WP-2.4: IDEAS card fields, the queue, lifecycle writers and the parser/checker agreement."""
+"""WP-2.4: IDEAS card fields, the queue, lifecycle writers and the parser/checker agreement.
+
+Card role (owner decision 2026-10-24): alpha / conditioner / risk / method, the inputs view.
+"""
 
 import importlib.util
 import subprocess
@@ -41,6 +44,7 @@ def _atom(
     data="in_lake",
     kind="signal",
     econ=4,
+    role="alpha",
 ):
     return parser.Atom(
         id=f"IDEA-{nnn}",
@@ -53,7 +57,7 @@ def _atom(
         dur=4,
         test=4,
         total=econ + 8,
-        card=parser.Card(via, "novel", family, data, sketch="s"),
+        card=parser.Card(via, "novel", family, data, role, sketch="s"),
     )
 
 
@@ -70,12 +74,14 @@ class TestPoolIntegrity:
         assert a["edges_parser"] == a["edges_checker"]
         assert a["cards_parser"] == a["cards_checker"] == a["entries_parser"]
         assert a["scores_sum_ok"] == a["entries_parser"]
+        assert a["inputs_parser"] == a["inputs_checker"] > 0
 
     def test_lifecycle_grammar_is_shared(self):
         mod = _checker_module()
         assert tuple(mod.STATUSES) == funnel.STATUSES
         assert mod.MAX_IN_FLIGHT == funnel.MAX_IN_FLIGHT
         assert set(funnel.DATA_LEVEL) == mod.DATA_STATES
+        assert set(funnel.ROLES) == mod.ROLES
 
     def test_every_card_parses(self):
         mechs = list(parser.mechanisms())
@@ -84,12 +90,65 @@ class TestPoolIntegrity:
         assert tsmom.status == "screened-fail"
         assert tsmom.card.screens[0] == ("2026-10-24", "FAIL")
 
+    def test_role_backfill(self):
+        cards = {m.id: m.card for m in parser.mechanisms()}
+        for c in cards.values():
+            assert (c.role == "method") <= (c.tradable_via == "process")
+            assert c.role != "alpha" or c.tradable_via != "process"
+        assert cards["IDEA-037"].role == "conditioner"
+        assert (
+            "track_a_trend_overlay_2026-10-24/results.md" in cards["IDEA-037"].role_note
+        )
+        assert cards["IDEA-009"].role == "risk"
+        assert cards["IDEA-047"].role == "conditioner"
+
+
+class TestRoleChecker:
+    """The checker refuses role mistakes: mutate the pool (restored afterwards) and run it."""
+
+    @pytest.mark.parametrize(
+        "old, new, message",
+        [
+            # 017 is an etf card: method needs process
+            (
+                "family `value` · data `in_lake` · role `alpha`",
+                "family `value` · data `in_lake` · role `method`",
+                "role 'method' needs tradable via 'process'",
+            ),
+            # 002 is a process card: never alpha
+            (
+                "family `process` · data `in_lake` · role `method`",
+                "family `process` · data `in_lake` · role `alpha`",
+                "not a standalone return stream",
+            ),
+            (
+                "data `reachable` · role `conditioner`",
+                "data `reachable` · role `hedge`",
+                "card role 'hedge'",
+            ),
+            # a screened-out input without its evidence reads as dead
+            (
+                "*role:* 2026-10-24 · the 12-month",
+                "the 12-month",
+                "needs a *role:* line",
+            ),
+        ],
+    )
+    def test_rejects(self, old, new, message, ideas_snapshot):
+        text = parser.IDEAS.read_text(encoding="utf-8")
+        assert old in text
+        parser.IDEAS.write_text(text.replace(old, new, 1), encoding="utf-8")
+        run = subprocess.run(
+            [sys.executable, str(CHECKER)], capture_output=True, text=True
+        )
+        assert run.returncode == 1 and message in run.stdout, run.stdout
+
 
 class TestQueue:
     def test_ranks_only_screenable_cards(self):
         atoms = [
             _atom("001"),
-            _atom("002", via="process", family="process", kind="method"),
+            _atom("002", via="process", family="process", kind="method", role="method"),
             _atom("003", status="screened-fail"),
         ]
         ids = [e.idea_id for e in funnel.queue(load_factory_config(), atoms)]
@@ -112,6 +171,30 @@ class TestQueue:
         # one card in flight leaves two slots, filled best-first
         assert sum(e.dispatchable for e in q.values()) == funnel.MAX_IN_FLIGHT - 1
         assert q["IDEA-005"].dispatchable and q["IDEA-006"].dispatchable
+
+    def test_inputs_are_not_queued_and_do_not_crowd(self):
+        atoms = [
+            _atom("001", family="carry"),
+            _atom("002", family="value", role="conditioner"),
+            _atom("003", family="value"),
+            _atom("004", family="carry", status="screening", role="risk"),
+        ]
+        q = {e.idea_id: e for e in funnel.queue(load_factory_config(), atoms)}
+        assert set(q) == {"IDEA-001", "IDEA-003"}
+        # a risk card in flight takes a slot but not its family
+        assert q["IDEA-001"].components["diversification"] == 1.0
+
+    def test_inputs_view(self):
+        atoms = [
+            _atom("001"),
+            _atom("002", role="risk"),
+            _atom("003", role="conditioner"),
+            _atom("004", role="conditioner", status="screened-fail"),
+            _atom("005", via="process", family="process", role="method"),
+        ]
+        atoms[3].card.screens = (("2026-10-24", "FAIL"),)
+        ids = [e.idea_id for e in funnel.inputs(atoms)]
+        assert ids == ["IDEA-004", "IDEA-003", "IDEA-002"]
 
     def test_score_is_the_weighted_sum(self):
         cfg = load_factory_config()
@@ -146,6 +229,42 @@ class TestWriters:
         assert atom.status == "screened-pass"
         assert atom.card.screens[-1] == ("2026-10-25", "PASS")
         assert "spec `abababababab`" in atom.body
+
+    def test_set_role_writes_and_keeps_note(self, ideas_snapshot):
+        funnel.set_role(
+            "IDEA-047", "risk", date="2026-10-25", note="cuts drawdown in 2008 and 2020"
+        )
+        c = next(m for m in parser.mechanisms() if m.id == "IDEA-047").card
+        assert (c.role, c.role_note) == (
+            "risk",
+            "2026-10-25 · cuts drawdown in 2008 and 2020",
+        )
+        funnel.set_role(
+            "IDEA-047", "conditioner"
+        )  # note kept when only the role changes
+        c = next(m for m in parser.mechanisms() if m.id == "IDEA-047").card
+        assert c.role == "conditioner" and c.role_note.startswith("2026-10-25")
+        # a later screen goes above the role note, which stays one line
+        funnel.record_screen(
+            "IDEA-047",
+            date="2026-10-26",
+            verdict="FAIL",
+            signal_id="vix_gate",
+            spec_hash="c" * 64,
+            summary="x",
+        )
+        c = next(m for m in parser.mechanisms() if m.id == "IDEA-047").card
+        assert c.screens[-1] == ("2026-10-26", "FAIL") and c.role_note
+
+    def test_set_role_refusals(self, ideas_snapshot):
+        before = parser.IDEAS.read_text(encoding="utf-8")
+        with pytest.raises(ValueError, match="not in"):
+            funnel.set_role("IDEA-047", "hedge")
+        with pytest.raises(ValueError, match="needs date"):
+            funnel.set_role("IDEA-047", "risk", note="x")
+        with pytest.raises(ValueError, match="not a standalone return stream"):
+            funnel.set_role("IDEA-002", "alpha")  # a process card
+        assert parser.IDEAS.read_text(encoding="utf-8") == before
 
     def test_provisional_leaves_status(self, ideas_snapshot):
         funnel.record_screen(
