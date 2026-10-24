@@ -1,0 +1,71 @@
+# Core pool selection rule (EXECUTION_PLAN v2, WP-1.1b) — PRE-COMMITTED 2026-10-24.
+# Written and committed before any statistic was pulled. The rule uses only inception date and
+# trading volume — never returns, Sharpe or any performance number — so it cannot be fitted to
+# a backtest. scripts/select_core_etfs.py applies it and writes config/universe/core_etfs.yaml.
+#
+# Rule, per bucket:
+#   1. candidates = the bucket's list ∩ the local tradable list (config/local/tradable_instruments.yaml,
+#      gitignored; fail closed without it);
+#   2. keep candidates with >= min_history_years of daily history at the selection date and a
+#      median daily dollar volume (close x volume, last adv_window sessions) >= min_dollar_adv;
+#   3. pick the one with the highest median dollar volume (tie: earliest first trade date);
+#   4. an empty bucket is reported, never back-filled by relaxing the thresholds.
+# Changing anything below after the first selection needs a STRATEGY_TRACKER entry and lands
+# before the next track's formal run (EXECUTION_PLAN §3.4 calibration discipline).
+
+version: 1
+min_history_years: 10
+min_dollar_adv: 20000000        # USD, median over adv_window sessions
+adv_window: 252
+
+buckets:                        # bucket: [candidates]   (track that needs it)
+  us_equity_large: [SPY, IVV, VOO]                # A, D
+  us_equity_small: [IWM, IJR, VB]                 # A
+  dev_ex_us_equity: [EFA, IEFA, VEA]              # A, D
+  em_equity: [EEM, IEMG, VWO]                     # A, D
+  japan_equity: [EWJ]                             # A, D
+  europe_equity: [VGK, IEUR]                      # D
+  india_equity: [INDA]                            # D
+  us_quality: [QUAL]                              # D
+  us_min_vol: [USMV]                              # D
+  us_value: [VLUE, IWD]                           # D
+  us_small_value: [IWN]                           # D
+  us_growth: [IWO]                                # D
+  ust_short: [SHY, VGSH, SCHO]                    # A, C
+  ust_belly: [IEI, VGIT]                          # C
+  ust_intermediate: [IEF]                         # A, C
+  ust_long: [TLT, SPTL]                           # A, C
+  ust_strips: [ZROZ]                              # C
+  tips: [TIP, SCHP]                               # A, C
+  ig_credit: [LQD, VCIT, IGIB]                    # A
+  hy_credit: [HYG, JNK, USHY]                     # A
+  em_debt_usd: [EMB, VWOB]                        # A
+  gold: [GLD, IAU]                                # A, B
+  silver: [SLV]                                   # A, B
+  crude_oil: [USO, DBO, USL, BNO]                 # A, B
+  copper: [CPER]                                  # A, B
+  agriculture: [DBA]                              # A, B
+  broad_commodity: [GSG]                          # A
+  natural_gas: [UNG]                              # B
+  corn: [CORN]                                    # B
+  soybeans: [SOYB]                                # B
+  wheat: [WEAT]                                   # B
+
+# Fixed roles — not selected by the rule (EXECUTION_PLAN §3.3, §3.4).
+cash: [BIL, SGOV]               # BIL before SGOV's 2020 inception; exempt from min_history_years
+benchmarks: [SPY, IEF]
+signal_only:                    # inputs only, never traded (not on the tradable list, or ETPs)
+  - XLB
+  - XLE
+  - XLF
+  - XLI
+  - XLK
+  - XLP
+  - XLU
+  - XLV
+  - XLY
+  - DBMF
+  - KMLM
+  - ^VIX
+  - ^VIX3M
+  - ^VIX9D
