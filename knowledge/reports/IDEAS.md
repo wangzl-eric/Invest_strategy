@@ -1253,6 +1253,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *role:* 2026-10-24 · the 12-month trend sign as an overlay on a risk-parity core passed its pre-registered criteria, and its crisis-month benefit survived risk-matching (−0.17% vs −0.75% for a vol-matched core in the worst 10% of 60/40 months; 25 months, ~3 episodes) — crisis insurance, parked as an input for the Phase 5 allocator; see `alpha_research/research/strategies/track_a_trend_overlay_2026-10-24/results.md` (PR #55)
 *sketch:* sign of each ETF's trailing 12-month excess return, sized to constant ex-ante vol
 *screen:* 2026-10-24 · **FAIL** · [`tsmom_12_1_track_a`](../../alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml) · spec `f2314dd5bfc8` · IC 0.037 (NW t 1.55, BH p 0.060 — passes FDR alone) but loses to equal-weight and inverse-vol; rank IC −0.007, joint spanning α 0.3%/yr (t 0.55): the edge is drift, not timing
+*screen:* 2026-10-24 · **FAIL** · [`ewmac_multi_track_a`](../../alpha_research/research/signals/ewmac_multi_track_a/signal.yaml) · spec `95a8b25d070c` · IC 0.053 (NW t 2.14, BH p 0.033); loses to equal_weight, inverse_vol
+*screen:* 2026-10-24 · **FAIL** · [`breakout_multi_track_a`](../../alpha_research/research/signals/breakout_multi_track_a/signal.yaml) · spec `8ac04a8d79cb` · IC 0.060 (NW t 2.52, BH p 0.018); loses to equal_weight, inverse_vol
 
 **Statement.** Take the sign of each market's trailing 12-month excess return as a directional signal, size every position to a constant ex-ante volatility target, rebalance monthly, and aggregate across equity index, bond, FX and commodity markets. Refinements to the signal add little; breadth and risk-equalized sizing do the work.
 

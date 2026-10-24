@@ -1,4 +1,11 @@
 # Strategy Tracker
+# 2026-10-24: Track A trend overlay parked as a crisis-convex input for the Phase 5 allocator (owner)
+# 2026-10-24: Track A re-scoped as a trend overlay on risk parity — pre-registered PASS; risk-matched = crisis insurance
+# 2026-10-24: Track A trend screens (EWMAC, breakout) — both FAIL vs the drift baselines; track paused for the owner
+# 2026-10-24: WP-2.4 idea funnel (card fields, queue, three skills) logged
+# 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
+# 2026-10-24: WP-1.1b core pool selected by a pre-committed rule logged
+# 2026-10-24: WP-2.3 construction/combination + composite runner + manifest v2 logged
 # 2026-10-24: WP-2.3 construction/combination + composite runner + manifest v2 logged
 # 2026-10-24: WP-1.1b core pool selected by a pre-committed rule logged
 # 2026-10-24: KNOW-6 IDEAS card role field (alpha/conditioner/risk/method) logged
@@ -934,6 +941,53 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/ideas/`, `alpha_research/factory/config.py`, `alpha_research/signals/{__main__,screen}.py`,
   `.claude/skills/{idea-card,quick-screen,adversarial-review,read-industrial-report,read-to-learn}/`,
   `tests/unit/test_idea_funnel.py`.
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 1: WP-1.1b core pool selection
+- Why: every track trades only the core pool (§3.3: tradable = local list ∩ core pool); Track A
+  cannot start without it.
+- Rule pre-committed in its own commit before any stats were pulled (`config/universe/core_rule.yaml`,
+  commit ab43b51): per exposure bucket, the tradable candidate with ≥ 10y history and median dollar
+  volume ≥ $20M (252 sessions) and the highest volume wins; no performance number is used; an empty
+  bucket stays empty. Cash BIL/SGOV and benchmarks SPY/IEF are fixed roles.
+- `scripts/select_core_etfs.py` (unverified yfinance stats pull, pure `select()`), output
+  `config/universe/core_etfs.yaml` with a per-candidate audit trail: 28 of 31 buckets filled.
+  Track A universe: SPY IWM EFA EEM EWJ · SHY IEF TLT · TIP · LQD HYG EMB · GLD SLV **USO** CPER DBA
+  GSG. The rule picked **USO over DBO** for crude (DBO median dollar ADV $9.4M < $20M) — USO's April
+  2020 restructuring (1:8 reverse split, multi-month roll) is a known break for Track A/B to handle.
+  Empty: corn, soybeans, wheat (CORN/SOYB/WEAT all below $20M) — Track B's grain sleeve needs a
+  rule change or futures (owner's call).
+- Track C/D picks not yet in the lake (IEI ZROZ VGK INDA QUAL USMV IWD IWN IWO) ingested; the
+  `--symbols` ingest replaced the lake manifest (data tracker ETF-KI-1), fixed by a full re-ingest;
+  `verify_etf` 2026-10-24 = WARN (L5 second source pending), 37 symbols. Core-pool SOP sign-off is
+  the owner's.
+- Effect: `TradableRegistry` now restricts reviews to the core pool.
+- Files: `config/universe/{core_rule,core_etfs,etf_lake}.yaml`, `scripts/select_core_etfs.py`,
+  `tests/unit/test_core_pool_selection.py`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`.
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 2: WP-2.3 construction / combination + composite runner + manifest v2
+- Why: Track A (and every later track) is signals → forecast → vol-targeted, risk-parity weights;
+  without a shared construction layer each strategy would hand-roll it.
+- `alpha_research/portfolio/construct.py`: per-asset vol-scaled positions (forecast/cap × target/σ),
+  asset-class risk parity (equal class budgets, split across live assets), portfolio vol target on
+  the trailing covariance (the diversification multiplier) capped at gross ≤ `gross_max` (≤ 1.5×),
+  long-only + per-asset caps, idle budget to the first trading cash ETF (SGOV before BIL), no-trade
+  band, top-k selection. Reuses the registered `realized_vol` feature.
+- `alpha_research/portfolio/combine.py`: `ew_z` (scale-free: each signal over its expanding mean
+  |score|) and `ic_weighted(lookback, shrink, horizon)` on realised ICs only, both averaging over the
+  signals available.
+- `alpha_research/backtests/runners/composite.py:build_weights` — the generic weights-contract runner:
+  signals scored on a bundle built from the review's own (dividend-adjusted) prices, targets issued on
+  rebalance dates only; top-level params override construct/combine fields so the ±20/40% sensitivity
+  reaches them.
+- `StrategyManifest` v2: optional `signals` / `combine` / `construct` blocks; a `construct` block
+  makes it a composite (entrypoint defaults to the composite runner, schema_version 2); `n_trials` ≥
+  number of component signals (+1 for `ic_weighted`) — combination choices count as trials; blocks
+  enter the trial spec hash; v1 manifests are unchanged (`runner_params() == params`). The review
+  now loads `signal_inputs` prices and passes `runner_params()`.
+- Checks: truncation invariance of the composite, exact PnL reconciliation of a composite through
+  `compare_engines` (vectorized = native parity = reference), vol-target linearity, an end-to-end
+  `run_review` of a v2 manifest.
+- Files: `alpha_research/portfolio/{construct,combine}.py`, `alpha_research/backtests/runners/composite.py`,
+  `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/{pipeline,ledger}.py`,
+  `tests/unit/test_composite_runner.py`.
 - Status: COMPLETE (pending review)
 
 ### 2026-10-24 — KNOW-6: IDEAS card role field (alpha / conditioner / risk / method)
@@ -962,3 +1016,58 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/ideas/`, `.claude/skills/{idea-card,read-industrial-report}/SKILL.md`,
   `tests/unit/test_idea_funnel.py`.
 - Status: COMPLETE (pending review)
+
+### 2026-10-24 — Track A (cross-asset trend): EWMAC and breakout quick screens — FAIL; paused for the owner
+- Signals (`alpha_research/signals/library/trend.py`): Carver multi-speed EWMAC (fast 8/16/32/64 vs
+  4× fast, over EWMA price vol) and breakout (N = 20/40/80/160/320, smoothed N/4), published forecast
+  scalars, capped ±20, equal-weight across speeds — no parameter fitted. Specs committed before the
+  run (`alpha_research/research/signals/{ewmac_multi,breakout_multi}_track_a/`), `n_trials` 1 each,
+  family `ts_momentum` (now 3 specs with tsmom_12_1), tier `novel`, primary horizon 21, rebalance 21,
+  universe = Track A slice of the core pool (USO for crude), sample 2006 → 2025-04-24 (embargo).
+- **EWMAC FAIL** (spec 95a8b25d070c): IC 0.054, NW t 2.14 (non-overlapping 1.89), BH p 0.033 (family
+  of 2 at the time); folds 5/5 positive (IR 1.44); half-life > 126d. **Loses to equal-weight**
+  (baseline IC 0.088) **and inverse-vol** (0.062); rank IC −0.010; joint spanning α 2.2%/yr, t 1.20.
+  Net Sharpe 0.21 vs EW long 0.41; long/flat 0.35. Second half weaker (0.031 vs 0.076).
+- **Breakout FAIL** (spec 8ac04a8d79cb): IC 0.060, NW t 2.52 (non-overlapping 1.96), BH p 0.018 (family
+  of 3); folds 5/5 (IR 1.34). Same failure: EW IC 0.088, rank IC ≈ 0, joint spanning α 2.4%/yr, t 1.26;
+  net Sharpe 0.24 vs EW 0.41; long/flat 0.36.
+- Reading: the pooled time-series IC is mostly the ETFs' common positive drift; the signals carry no
+  cross-sectional information and their timing value over always-long is not significant at monthly
+  horizon. Same pattern as tsmom_12_1 — three trend specs, one conclusion.
+- Funnel: both verdicts were written back to IDEA-037 by the screen CLI (first real use of WP-2.4).
+- Not done (by the owner's stop rule): no proposal, no formal review, no re-scoping. The §3.4 trend
+  sanity checks (crisis convexity, correlation to DBMF/KMLM) are not part of the screen — they are the
+  natural test if Track A is re-scoped as a long/flat overlay on a risk-parity core.
+- Status: BLOCKED (owner decision: kill Track A, re-scope it, or revisit the baseline gate)
+
+### 2026-10-24 — Track A re-scoped (owner option 1): trend overlay on a risk-parity core — pre-registered PASS
+- Pre-registration committed before any run (`alpha_research/research/strategies/track_a_trend_overlay_2026-10-24/preregistration.md`,
+  2cdfdae): core = class risk parity (vol target 10%, gross ≤ 1, cap 0.25, monthly, idle to SGOV/BIL);
+  overlay = core × `clip(ew_z(EWMAC, breakout), 0, 2)/2`, never re-levered; pass = C1 better worst-decile
+  60/40 months, C2 max DD ≤ 0.8× core, C3 Sharpe ≥ core − 0.10. One new spec in `ts_momentum` (4th).
+- Study `scripts/track_a_overlay_study.py` (verified lake, t+1 open, Tiered + pass-through + 5 bps,
+  2005-03 → 2025-04-24): **PASS 3/3** — worst-decile months −0.17% vs −1.83%; max DD −6.1% vs −14.2%;
+  Sharpe 0.33 vs 0.37. §3.4 (iii) (overlay > 0 in those months) fails narrowly. Overlay 62% idle,
+  vol 1.8%, turnover 3.8×/yr.
+- Post-hoc, not part of the verdict: against the core de-levered to the same vol, max DD is equal
+  (−6.0% vs −6.1% — C2 was an exposure artefact), the crisis-month benefit survives (−0.17% vs −0.75%;
+  Oct 2008 −0.0% vs −2.7%, Sep 2022 +0.2% vs −2.0%), Sharpe cost 0.04. Reading: crisis insurance (IDEA-009),
+  not a better portfolio; 25 crisis months ≈ 3 episodes.
+- Next needs the owner: a `trend_overlay` construct method + #51 merged for a formal review, and whether a
+  1.8%-vol crisis sleeve is a pool candidate alone or waits for the Phase 5 allocator.
+- Files: `preregistration.md`, `results.md`, `results.json`, `diagnostic_vol_matched.json`,
+  `scripts/track_a_overlay_study.py`.
+- Status: COMPLETE — parked (see next entry)
+
+### 2026-10-24 — Track A decision: overlay parked for the Phase 5 allocator
+- Owner chose to park the trend overlay as a crisis-convex input to the Phase 5 allocator (WP-5.1)
+  rather than run a standalone formal review: its value is crisis-month behaviour (−0.17% vs −0.75%
+  risk-matched in the worst 60/40 months), which only shows in a combined book; standalone it is a
+  1.8%-vol cash-plus sleeve.
+- Carried into WP-5.1: test the overlay as a sleeve alongside other streams (portfolio-level drawdown
+  and worst-month contribution), with the core levered toward its vol target (gross 1.5) as a variant
+  to declare up front; a `trend_overlay` construct method is needed then.
+- No pool registration, no formal review, no promotion. Track A's trend specs stay in the
+  `ts_momentum` family ledger (4 specs).
+- Files: discussion only (this entry).
+- Status: COMPLETE
