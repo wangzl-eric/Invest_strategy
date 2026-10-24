@@ -13,10 +13,33 @@ invariants the pool depends on.
 """
 import pathlib
 import re
+import subprocess
 import sys
 
-LIB = pathlib.Path(__file__).resolve().parent.parent / "knowledge/reports"
+REPO = pathlib.Path(__file__).resolve().parent.parent
+LIB = REPO / "knowledge/reports"
 IDEAS = LIB / "IDEAS.md"
+
+
+def git_ignored(path: pathlib.Path) -> bool:
+    """True if git ignores ``path`` — a local-only file (e.g. a report PDF under
+    ``knowledge/reports/**/*.pdf``) that a fresh clone or CI never has, so a link to it
+    cannot be required to resolve. Without git, nothing counts as ignored (strict)."""
+    try:
+        run = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(path.parent if path.parent.exists() else REPO),
+                "check-ignore",
+                "-q",
+                str(path),
+            ],
+            capture_output=True,
+        )
+    except OSError:
+        return False
+    return run.returncode == 0
 
 
 def main() -> int:
@@ -123,9 +146,10 @@ def main() -> int:
                 if path:
                     dest = (f.parent / path).resolve()
                     if not dest.exists():
-                        problems.append(
-                            f"{f.relative_to(LIB)}:{lineno} dead link {target}"
-                        )
+                        if not git_ignored(dest):
+                            problems.append(
+                                f"{f.relative_to(LIB)}:{lineno} dead link {target}"
+                            )
                         continue
                     if frag and dest.name != "IDEAS.md":
                         continue
