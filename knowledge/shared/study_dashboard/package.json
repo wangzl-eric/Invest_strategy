@@ -1,0 +1,8 @@
+{
+  "name": "study-dashboard-formulas",
+  "private": true,
+  "description": "Pre-renders a study dashboard's LaTeX drop-downs to SVG (see TEMPLATE.md).",
+  "dependencies": {
+    "mathjax-full": "3.2.1"
+  }
+}

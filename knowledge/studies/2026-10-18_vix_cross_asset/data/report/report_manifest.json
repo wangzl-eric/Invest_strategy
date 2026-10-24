@@ -1,0 +1,110 @@
+{
+ "monthly_vrp": {
+  "bytes": 5884,
+  "columns": [
+   "month",
+   "vrp"
+  ],
+  "description": "Monthly mean of VIX minus SPY's realised volatility over the next 21 sessions, in vol points.",
+  "file": "monthly_vrp.csv",
+  "rows": 386,
+  "sha256": "0f33bc3f6ed8f377fc43daa3877bd0b8b03f962761515c221dc8a52c9bab72f0",
+  "title": "Monthly variance risk premium"
+ },
+ "study_facts": {
+  "bytes": 3753,
+  "columns": [
+   "table",
+   "key",
+   "field",
+   "value"
+  ],
+  "description": "Summary statistics from vix_study.py: VIX level and half-life, VRP, term-structure buckets, shock-day and worst-month returns by era, correlations, VIX-quintile returns, spike episodes.",
+  "file": "study_facts.csv",
+  "rows": 114,
+  "sha256": "ce14e070a72d721d1cd6e2fa04d1e7ac04c36536a54d8c276b40555f26d13b82",
+  "title": "Study statistics"
+ },
+ "vix_drift_curve": {
+  "bytes": 3689,
+  "columns": [
+   "vix",
+   "drift_np_pct",
+   "drift_ou_pct",
+   "null_lo_pct",
+   "null_hi_pct",
+   "sd_np_pct",
+   "sd_ou_pct",
+   "local_obs",
+   "hl_np",
+   "hl_ou"
+  ],
+  "description": "Local-linear kernel drift and kernel diffusion of log VIX by VIX level, with the OU line and the 5\u201395% band from simulated OU paths (vix_drift.py).",
+  "file": "vix_drift_curve.csv",
+  "rows": 60,
+  "sha256": "420ae1cd0e6370414e89f33c1ad13f681cbd6883ac788b9ce3bc1ff447baafef",
+  "title": "VIX drift by level"
+ },
+ "vix_halflife_by_horizon": {
+  "bytes": 306,
+  "columns": [
+   "horizon",
+   "hl_data",
+   "null_lo",
+   "null_hi",
+   "hl_ou",
+   "hl_two_speed"
+  ],
+  "description": "Implied half-life of log VIX from regressions over 1 to 252 sessions, against the OU constant, the simulated-OU band and the two-speed fit (vix_drift.py).",
+  "file": "vix_halflife_by_horizon.csv",
+  "rows": 9,
+  "sha256": "a704252e858f1ab2f92d53273c122debbaa12a392cc66f8ce89f2f5a79a43e65",
+  "title": "Half-life by horizon"
+ },
+ "vix_halflife_by_level": {
+  "bytes": 341,
+  "columns": [
+   "bucket",
+   "vix_median",
+   "days",
+   "hl_empirical",
+   "hl_np_model",
+   "hl_ou"
+  ],
+  "description": "Sessions for the average log-VIX path to close half the gap to equilibrium, by starting VIX bucket: observed, kernel-model Monte Carlo and OU (vix_drift.py).",
+  "file": "vix_halflife_by_level.csv",
+  "rows": 9,
+  "sha256": "af4af8767b354c54b20d596b6483f0bea72c937bee6cdc02c26c9ab9448ba839",
+  "title": "Half-life by VIX level"
+ },
+ "vix_ou_fit": {
+  "bytes": 832,
+  "columns": [
+   "key",
+   "label",
+   "value"
+  ],
+  "description": "OU baseline (FIRV ch.2 mapping), kernel-drift equilibrium, implied half-life by horizon, OU null bound and two-speed fit (vix_drift.py).",
+  "file": "vix_ou_fit.csv",
+  "rows": 16,
+  "sha256": "8cb17c15e2082429be4dba22c51c2679c18f582a8a7538d4fa0ba521b72e911b",
+  "title": "OU fit to log VIX"
+ },
+ "weekly_vol_corr": {
+  "bytes": 63070,
+  "columns": [
+   "week",
+   "vix",
+   "move",
+   "gvz",
+   "ts_ratio",
+   "corr_spy_tlt",
+   "corr_spy_gld"
+  ],
+  "description": "Weekly closes of VIX, MOVE, GVZ and VIX/VIX3M (yfinance), plus rolling 1-year SPY\u2013TLT and SPY\u2013GLD return correlations from the verified ETF lake.",
+  "file": "weekly_vol_corr.csv",
+  "rows": 1839,
+  "sha256": "4d1f1aa6b71ec00c36f777867219c8abd24ab0082a7b567d8ba1856fae806c11",
+  "title": "Weekly vol and correlations"
+ }
+}

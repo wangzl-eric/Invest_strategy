@@ -1,0 +1,17 @@
+key,label,value
+b,AR(1) slope b,0.9808
+kappa_per_session,OU speed κ (per session),0.0194
+mu_vix,OU long-run level e^μ (VIX),18.256
+sigma_annual,"OU σ (annualised, log VIX)",1.0774
+half_life_ou,OU half-life (sessions),35.6737
+eq_np_vix,Kernel-drift equilibrium (VIX),18.2128
+bandwidth_log,Kernel bandwidth (log VIX),0.0592
+n_sessions,Sessions,8873.0
+w_fast,Two-speed fit: weight of fast part,0.2741
+hl_fast,Two-speed fit: fast half-life (sessions),16.731
+hl_slow,Two-speed fit: slow half-life (sessions),269.8925
+hl_h1,Implied half-life at 1-session horizon,35.6737
+hl_h21,Implied half-life at 21-session horizon,66.8372
+hl_h252,Implied half-life at 252-session horizon,170.3952
+null_hl_h252_hi,"OU null, 95th pct at 252 sessions",86.6487
+share_grid_outside_null,Share of VIX grid where kernel drift is outside the OU band,0.1333

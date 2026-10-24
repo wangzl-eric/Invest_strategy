@@ -1,0 +1,31 @@
+<!-- TeX source for the skeleton's drop-downs. Render into the page with:
+     node knowledge/shared/study_dashboard/render_formulas.js formulas.html index.html math.js
+     Display math: $$...$$  ·  inline math: \(...\)  ·  one <details class="how" id="..."> per section. -->
+<details class="how" id="how-conventions"><summary>Conventions used throughout<span class="muted">notation, timing, units</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Daily total return (adjusted close, dividends reinvested)</div><div class="fx-m">$$r_t = \frac{P^{\text{adj}}_t}{P^{\text{adj}}_{t-1}} - 1$$</div></div>
+      <div class="fx"><div class="fx-l">Annualised volatility, in % points</div><div class="fx-m">$$\sigma^{\text{ann}} = 100\,\sqrt{252}\;\operatorname{sd}(r_t)$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>\(t\) counts NYSE trading sessions.</li>
+      <li>REPLACE: close-time mismatches between series, PIT handling of macro data, what is descriptive only.</li>
+    </ul>
+  </div>
+</details>
+<details class="how" id="how-finding-1"><summary>Formulas and assumptions<span class="muted">REPLACE: what this drop-down covers</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">REPLACE: what the chart plots, in words</div><div class="fx-m">$$\rho_t = \operatorname{corr}\bigl(r^{A}_s,\ r^{B}_s\bigr), \qquad s = t-251,\,\dots,\,t$$</div></div>
+      <div class="fx"><div class="fx-l">REPLACE: the null or benchmark the result is compared with</div><div class="fx-m">$$H_0:\ \rho = 0$$</div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>REPLACE: the reference the method follows (book chapter, paper notes in <code>knowledge/</code>).</li>
+      <li>REPLACE: sample, overlapping windows, choices made by eye, what the null leaves out.</li>
+    </ul>
+  </div>
+</details>
