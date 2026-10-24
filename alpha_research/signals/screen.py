@@ -1,0 +1,180 @@
+"""Quick screen: one ``signal.yaml`` → scores → battery → ledger + FDR → verdict.
+
+``python -m alpha_research.signals screen <signal.yaml>`` (EXECUTION_PLAN.md
+§3.5): the gate an idea passes before any proposal is written.
+
+The screen is blind to the embargo window: the research clock defaults to
+``today - rigor.embargo_months`` (factory_config.yaml) and may only move
+earlier. A spec **passes** when all of these hold (numbers from the config):
+
+1. BH-adjusted one-sided p at the primary horizon ≤ ``quick_screen.bh_adjusted_p_max``,
+   the family being every spec of the signal's ``family`` in the ledger;
+2. it beats every naive baseline in ``quick_screen.must_beat_baselines``
+   (higher primary-horizon IC *and* positive spanning alpha of its portfolio);
+3. the IC half-life is at least the declared rebalance period.
+
+A ledger failure leaves the verdict ``PROVISIONAL`` — the trial was not
+counted, so it cannot pass. Artifacts land beside the scores in
+``data/signal_runs/<signal_id>/<spec_hash>/``: ``signal_eval.json`` and
+``verdict.md``.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+import pandas as pd
+
+from alpha_research.factory.config import load_factory_config
+from alpha_research.signals.bundle import bundle_for
+from alpha_research.signals.evaluate import evaluate
+from alpha_research.signals.ledger import SignalLedger
+from alpha_research.signals.registry import compute_scores
+from alpha_research.signals.report import render_verdict
+from alpha_research.signals.spec import SignalManifest, load_signal_manifest
+from alpha_research.signals.store import save_scores
+
+log = logging.getLogger(__name__)
+
+
+def embargo_cutoff(
+    today: Optional[pd.Timestamp] = None, months: Optional[int] = None
+) -> pd.Timestamp:
+    months = load_factory_config().embargo_months() if months is None else months
+    today = pd.Timestamp(today or pd.Timestamp.today()).normalize()
+    return today - pd.DateOffset(months=months)
+
+
+def screen(
+    manifest: SignalManifest | str | Path,
+    *,
+    clock: Optional[str | pd.Timestamp] = None,
+    ledger: Optional[SignalLedger] = None,
+    record: bool = True,
+    root: Optional[Path] = None,
+    settings=None,
+    bundle=None,
+) -> Dict[str, Any]:
+    """Screen one signal spec; returns the ``signal_eval.json`` payload."""
+    if not isinstance(manifest, SignalManifest):
+        manifest = load_signal_manifest(manifest)
+    cfg = load_factory_config()
+    cutoff = embargo_cutoff()
+    research_clock = pd.Timestamp(clock).normalize() if clock else cutoff
+    if research_clock > cutoff:
+        raise ValueError(
+            f"research clock {research_clock.date()} is inside the {cfg.embargo_months()}-month "
+            f"embargo (cutoff {cutoff.date()}); quick screens never see it"
+        )
+    ledger = ledger if ledger is not None else SignalLedger()
+    if record:
+        ledger.check_tier(manifest.signal_id, manifest.evidence_tier)
+
+    if bundle is None:
+        bundle = bundle_for(manifest, research_clock=research_clock, settings=settings)
+    else:  # an injected bundle is still blind past the clock
+        bundle = bundle.truncate(research_clock)
+    scores = compute_scores(manifest, bundle)
+    result = evaluate(manifest, bundle, scores)
+
+    primary = result["primary"]
+    p = primary.get("p_one_sided")
+    fdr: Dict[str, Any] = {"available": False}
+    ledger_error: Optional[str] = None
+    try:
+        fdr = {
+            "available": True,
+            **ledger.bh_adjust(
+                manifest.family, manifest.spec_hash(), p, manifest.n_trials
+            ),
+        }
+    except Exception as exc:  # noqa: BLE001 — a broken ledger must not crash the screen
+        ledger_error = f"{type(exc).__name__}: {exc}"
+        log.error("signal ledger unavailable: %s", ledger_error)
+
+    p_max = cfg.quick_screen_p_max()
+    required = cfg.quick_screen_baselines()
+    checks = {
+        "fdr": {
+            "passed": bool(fdr.get("available") and fdr["bh_adjusted_p"] <= p_max),
+            "value": fdr.get("bh_adjusted_p"),
+            "threshold": p_max,
+        },
+        "baselines": {
+            "passed": all(
+                result["baselines"].get(b, {}).get("beaten", False) for b in required
+            ),
+            "required": required,
+            "failed": [
+                b
+                for b in required
+                if not result["baselines"].get(b, {}).get("beaten", False)
+            ],
+        },
+        "half_life": {
+            "passed": bool(result["decay"]["half_life_ge_rebalance"]),
+            "value": result["decay"]["half_life_days"],
+            "threshold": manifest.rebalance_days,
+        },
+    }
+    verdict = "PASS" if all(c["passed"] for c in checks.values()) else "FAIL"
+
+    if record and ledger_error is None:
+        try:
+            ledger.record(
+                signal_id=manifest.signal_id,
+                family=manifest.family,
+                spec_hash=manifest.spec_hash(),
+                evidence_tier=manifest.evidence_tier,
+                primary_horizon=manifest.primary_horizon,
+                research_clock=str(research_clock.date()),
+                ic_mean=primary.get("mean"),
+                ic_tstat=primary.get("tstat"),
+                p_value=p,
+                bh_adjusted_p=fdr.get("bh_adjusted_p"),
+                n_family_specs=fdr.get("n_family_specs"),
+                verdict=verdict,
+                idea_ids=",".join(manifest.idea_ids),
+            )
+        except Exception as exc:  # noqa: BLE001
+            ledger_error = f"{type(exc).__name__}: {exc}"
+            log.error("signal ledger write failed: %s", ledger_error)
+    if ledger_error is not None or not record:
+        verdict = "PROVISIONAL"
+
+    result.update(
+        {
+            "verdict": verdict,
+            "checks": checks,
+            "fdr": fdr,
+            "ledger": {
+                "recorded": record and ledger_error is None,
+                "error": ledger_error,
+            },
+            "family": manifest.family,
+            "evidence_tier": manifest.evidence_tier,
+            "idea_ids": manifest.idea_ids,
+            "embargo_cutoff": str(cutoff.date()),
+            "screened_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+    )
+    out = save_scores(manifest, scores, research_clock=research_clock, root=root)
+    (out / "signal_eval.json").write_text(json.dumps(result, indent=2, default=_json))
+    (out / "verdict.md").write_text(render_verdict(manifest, result))
+    result["artifacts"] = str(out)
+    return result
+
+
+def _json(o: Any) -> Any:
+    if isinstance(o, (pd.Timestamp,)):
+        return str(o.date())
+    if hasattr(o, "item"):
+        return o.item()
+    return str(o)
+
+
+__all__ = ["embargo_cutoff", "screen"]

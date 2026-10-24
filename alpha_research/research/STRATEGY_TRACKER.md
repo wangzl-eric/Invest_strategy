@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
 # 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
 # 2026-09-30: data-layer history moved to docs/data/DATA_TRACKER.md
@@ -792,6 +793,31 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   registered feature and signal is truncation-tested at three cutoffs; a look-ahead canary proves
   the check fails when a function peeks ahead.
 - Files: `alpha_research/signals/`, `tests/unit/test_signals_{contract,truncation}.py`, `.gitignore`.
+- Status: COMPLETE (pending review)
+
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 2: WP-2.2 evaluation battery + quick screen; IDEA-037 screened
+- Why: G1 needs the screen CLI to run one signal; D9/D10 make the quick screen the gate before any
+  proposal, with screen trials counted per family.
+- `alpha_research/signals/evaluate.py`: forward excess returns from the t+1 open (TR-adjusted open,
+  DTB3 PIT), h ∈ {1, 5, 21, 63}, only the primary horizon gates; daily IC series (cross-sectional:
+  rank IC per date; time-series: undemeaned pooled IC) with Newey-West t (lag = h) plus a
+  non-overlapping check; purged 5-fold IC ported from `run_signal_research_ml`; decay / half-life;
+  score autocorrelation and turnover; quantile spread, long-flat / top-k vs EW books gross and net
+  (flat 5 bps); regime-split IC; incremental IC and spanning alpha vs EW, inverse-vol, 12-1 momentum.
+- `ledger.py` + `core.models.SignalLedger` (new `signal_ledger` table): one row per screen; BH over
+  the latest p of every distinct spec in the family, declared `n_trials` padded as p = 1; the
+  evidence tier is fixed by the first row of a signal_id. `screen.py` + CLI
+  (`python -m alpha_research.signals screen|list|ledger`): research clock = today − 18-month
+  embargo (never later); PASS = BH p ≤ 0.067 ∧ beats every baseline ∧ half-life ≥ rebalance;
+  ledger failure → PROVISIONAL. Artifacts: `signal_eval.json`, `verdict.md` beside the scores.
+- Demo: `alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml` (IDEA-037, 18 Track A ETFs,
+  2006-01 → 2025-04-24). **FAIL**: IC 0.037 (NW t 1.55, BH p 0.060 — passes FDR alone) but the
+  edge is drift — rank IC ≈ 0 (−0.007), equal-weight long has IC 0.091 and Sharpe 0.40 vs the
+  signal book's 0.17 net; joint spanning α 0.3%/yr (t 0.55). Folds positive 5/5, weaker in the
+  second half (0.024 vs 0.050). Ledger row recorded with tier `novel` (owner to confirm on the card).
+- Legacy `backtests/strategies/signals.py` NOT deleted: still imported by `builder.py`,
+  `strategies/__init__.py`, `test_bugfixes.py`, `test_labeling.py` and tutorials — deletable once
+  WP-0.5a removes `builder.py`.
 - Status: COMPLETE (pending review)
 ### 2026-10-23 — EXECUTION_PLAN v2 Phase 0: WP-0.5a–c deletions + WP-0.6 doc triage (gate G0)
 - Why: G0 needs the legacy code paths gone and one source of truth for gates and process.
