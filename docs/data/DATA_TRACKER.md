@@ -36,6 +36,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew2/1d` | success 2026-10-01 · 392 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew3/1d` | success 2026-09-30 · 256 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
+| `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
+| `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/global/native` | success 2026-10-18 · rows 177,410, sessions 1919-01-01 → 2026-10-19 | WARN 2026-10-18 | WARN 2026-10-18 | FRED-KI-1, FRED-KI-2 |
 | `ibkr/account_data` | — | — | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-10-18 · rows 146,873, sessions 1993-01-29 → 2026-10-16 | WARN 2026-10-18 | WARN 2026-10-18 | ETF-KI-1 |
@@ -68,6 +70,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: liquidity-based admission dates per symbol in the core-pool rule (WP-1.1b)
 
 ## Log
+
+### 2026-10-24
+
+- `note` `features/options/iv_cm/cme_es/1d` — Sanity check (WP-1.2), data to 2025-03-25: 3,722 rows, all features on every session (rv_21/vrp from day 21). ATM IV30 6.5%–78.3% (min 2017-10-05, max 2020-03-16), median 13.8%; corr with FRED VIXCLS same session 0.988 (levels) / 0.964 (daily changes); VIX exceeds ATM IV30 by 2.8 vol pts on average (skew + variance-swap convexity), most on spike days. RR25 always negative (median -4.9 pts); term slope median +1.3 pts, inverted in stress. Availability lag 0d on 80% of rows, 2–3d on weekends/holidays. 12 sessions superseded on a shared availability date. ([ref](../../data_lake/features/options/_build_manifest.json))
+
+### 2026-10-22
+
+- `ingest success` `features/options/iv_expiry/cme_es/1d` — feature build: rows 107,981, 2010-06-07 → 2026-09-25 ([ref](../../data_lake/features/options/_build_manifest.json))
+- `ingest success` `features/options/iv_cm/cme_es/1d` — feature build: rows 4,097, 2010-06-07 → 2026-09-25 ([ref](../../data_lake/features/options/_build_manifest.json))
 
 ### 2026-10-21
 
