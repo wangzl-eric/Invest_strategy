@@ -40,8 +40,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/global/native` | success 2026-10-18 · rows 177,410, sessions 1919-01-01 → 2026-10-19 | WARN 2026-10-18 | WARN 2026-10-18 | FRED-KI-1, FRED-KI-2 |
 | `ibkr/account_data` | — | — | — | — |
-| `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-18 | ETF-KI-1 |
-| `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-18 | — |
+| `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
+| `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
 
 ## Open known issues (9)
 
@@ -84,6 +84,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify WARN` `yfinance/bars/etf_us/1d` — sessions 192,354, 37 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check pending ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
 - `issue` `yfinance/bars/etf_us/1d` **ETF-KI-1** — ingest_etf_bars --symbols rewrites _ingest_manifest.json with only the given symbols, so verify_etf (which walks the manifest) loses every other symbol and its golden checks fail with got=null; the bars themselves are untouched
 - `note` `yfinance/bars/etf_us/1d` — WP-1.1b: 9 core-pool picks ingested (IEI, ZROZ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO); full re-ingest 37 symbols, 8 revised sessions; verify 2026-10-24 WARN (L5 second source pending, as signed off 2026-10-18). Core-pool sign-off is the owner's. ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
+- `signoff WARN` `yfinance/bars/etf_us/1d` — owner sign-off 2026-10-25 for the WP-1.1b core pool (37 symbols incl. the 9 new core picks); WARN = L5 IBKR second source still pending, as at the 2026-10-18 sign-off; 8 yfinance revisions logged ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
+- `signoff WARN` `yfinance/corporate_actions/etf_us/1d` — corporate actions signed off with the ETF bars (WP-1.1b core pool) ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
 
 ### 2026-10-22
 

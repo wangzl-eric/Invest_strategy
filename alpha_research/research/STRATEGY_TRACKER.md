@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
 # 2026-10-24: WP-2.2c conditional screen mode; trend gate on equity risk parity — pre-registered PASS at matched vol
 # 2026-10-24: Track A trend overlay parked as a crisis-convex input for the Phase 5 allocator (owner)
 # 2026-10-24: Track A re-scoped as a trend overlay on risk parity — pre-registered PASS; risk-matched = crisis insurance
@@ -1048,4 +1049,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `tests/unit/test_signals_condition.py`, `tests/unit/signal_fixtures.py`,
   `alpha_research/research/conditions/cond_trend_gate_equity_rp/{condition.yaml,preregistration.md,results.md,results.json}`,
   `.claude/skills/quick-screen/SKILL.md`
+- Status: COMPLETE
+
+### 2026-10-25 — Owner decisions after the 2026-10-24 merge queue
+- WP-1.1b: **USO stays** the crude pick (the pre-committed liquidity rule decides; tracks must handle
+  USO's April 2020 restructuring explicitly). **Grain buckets stay empty** — no rule change; grains
+  remain signal-only (CME curves) until futures are allowed (Phase 6). **Core-pool data signed off**
+  by the owner against the 2026-10-24 verification (WARN: IBKR second source pending, as on 10-18).
+- WP-2.4: **queue `dispatch_threshold` stays 0.55**; recalibrate after ~5 screens with a tracker entry
+  (scores currently bunch at 0.83–0.97). Evidence tiers stay `novel` until set card by card.
+- KNOW-6: **IDEA-048 role stays `risk`** (it sizes, it does not gate).
+- IDEA-017: **slot freed** — Testability 4 → 3 (credit spreads only from 2023-10 in the lake; FRED's
+  ICE limit), card data `reachable`, status `unvalidated`. Screening waits for BAA10Y + Shiller CAPE.
+  IDEA-001 stays `selected` (to be tested as a conditioner).
+- WP-2.2c: the **trend gate goes to the Phase 5 allocator** with the Track A overlay (both are crisis
+  insurance). **VIX3M ingest approved** (FRED VXVCLS, verified) to run the pre-registered IDEA-047
+  gate test against a trailing realised-vol gate (VERDICT-002).
+- Files: `knowledge/reports/IDEAS.md` (IDEA-017, IDEA-001), `docs/data/{ledger.jsonl,DATA_TRACKER.md}` (sign-off).
 - Status: COMPLETE
