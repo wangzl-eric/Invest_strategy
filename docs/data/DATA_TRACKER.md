@@ -69,6 +69,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-10-24
+
+- `note` `ibkr/account_data` — DASH-A8: Flex fetches now go through core/flex_fetch.py: one scheduled attempt each morning 08:30 HKT plus the manual button (10-minute gap), no retry loops; 1025 and 1001/1018 block automatic fetches until the next day; every attempt logged in flex_fetch_log and shown in the header and Data Health tab. ([ref](../guides/FLEX_QUERY_SETUP.md))
+
 ### 2026-10-22
 
 - `note` `ibkr/account_data` — DASH-A7: every Flex import now runs reconciliation checks (core/reconciliation.py) stored in reconciliation_results and shown on the Data Health tab: ChangeInNAV P&L vs DB NAV change minus flows, flows, statement trades vs DB, TWS vs Flex positions on the closing day. Also fixed: a same-day TWS position row kept the Flex row out of its batch in both import paths. ([ref](../plans/2026-10-17_dashboard_improvement_plan.md))

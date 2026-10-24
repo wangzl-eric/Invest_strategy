@@ -192,6 +192,13 @@ async def startup_event():
         logger.info("Alert scheduler started")
     except Exception as e:
         logger.warning(f"Failed to start alert scheduler: {e}")
+    # Daily Flex statement fetch (one attempt each morning HKT, never retried)
+    try:
+        from dashboard.backend.flex_scheduler import start_flex_scheduler
+
+        start_flex_scheduler()
+    except Exception as e:
+        logger.warning(f"Failed to start Flex fetch scheduler: {e}")
     # Register IBKR broker
     try:
         ibkr_client = IBKRClient()
@@ -226,6 +233,12 @@ async def shutdown_event():
         logger.info("Alert scheduler stopped")
     except Exception as e:
         logger.warning(f"Error stopping alert scheduler: {e}")
+    try:
+        from dashboard.backend.flex_scheduler import stop_flex_scheduler
+
+        stop_flex_scheduler()
+    except Exception as e:
+        logger.warning(f"Error stopping Flex fetch scheduler: {e}")
 
 
 @app.get("/")
