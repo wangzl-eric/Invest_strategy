@@ -7,11 +7,7 @@
 # 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
 # 2026-10-24: WP-1.1b core pool selected by a pre-committed rule logged
 # 2026-10-24: WP-2.3 construction/combination + composite runner + manifest v2 logged
-# 2026-10-24: WP-2.3 construction/combination + composite runner + manifest v2 logged
-# 2026-10-24: WP-1.1b core pool selected by a pre-committed rule logged
 # 2026-10-24: KNOW-6 IDEAS card role field (alpha/conditioner/risk/method) logged
-# 2026-10-24: WP-2.4 idea funnel (card fields, queue, three skills) logged
-# 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
 # 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
 # 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
@@ -850,32 +846,6 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: see the four PRs; no strategy, signal or gate value changed.
 - Status: COMPLETE (pending owner review)
 
-### 2026-10-24 — EXECUTION_PLAN v2 Phase 2: WP-2.3 construction / combination + composite runner + manifest v2
-- Why: Track A (and every later track) is signals → forecast → vol-targeted, risk-parity weights;
-  without a shared construction layer each strategy would hand-roll it.
-- `alpha_research/portfolio/construct.py`: per-asset vol-scaled positions (forecast/cap × target/σ),
-  asset-class risk parity (equal class budgets, split across live assets), portfolio vol target on
-  the trailing covariance (the diversification multiplier) capped at gross ≤ `gross_max` (≤ 1.5×),
-  long-only + per-asset caps, idle budget to the first trading cash ETF (SGOV before BIL), no-trade
-  band, top-k selection. Reuses the registered `realized_vol` feature.
-- `alpha_research/portfolio/combine.py`: `ew_z` (scale-free: each signal over its expanding mean
-  |score|) and `ic_weighted(lookback, shrink, horizon)` on realised ICs only, both averaging over the
-  signals available.
-- `alpha_research/backtests/runners/composite.py:build_weights` — the generic weights-contract runner:
-  signals scored on a bundle built from the review's own (dividend-adjusted) prices, targets issued on
-  rebalance dates only; top-level params override construct/combine fields so the ±20/40% sensitivity
-  reaches them.
-- `StrategyManifest` v2: optional `signals` / `combine` / `construct` blocks; a `construct` block
-  makes it a composite (entrypoint defaults to the composite runner, schema_version 2); `n_trials` ≥
-  number of component signals (+1 for `ic_weighted`) — combination choices count as trials; blocks
-  enter the trial spec hash; v1 manifests are unchanged (`runner_params() == params`). The review
-  now loads `signal_inputs` prices and passes `runner_params()`.
-- Checks: truncation invariance of the composite, exact PnL reconciliation of a composite through
-  `compare_engines` (vectorized = native parity = reference), vol-target linearity, an end-to-end
-  `run_review` of a v2 manifest.
-- Files: `alpha_research/portfolio/{construct,combine}.py`, `alpha_research/backtests/runners/composite.py`,
-  `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/{pipeline,ledger}.py`,
-  `tests/unit/test_composite_runner.py`.
 ### 2026-10-24 — EXECUTION_PLAN v2 Phase 1: WP-1.1b core pool selection
 - Why: every track trades only the core pool (§3.3: tradable = local list ∩ core pool); Track A
   cannot start without it.
@@ -942,27 +912,6 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/ideas/`, `alpha_research/factory/config.py`, `alpha_research/signals/{__main__,screen}.py`,
   `.claude/skills/{idea-card,quick-screen,adversarial-review,read-industrial-report,read-to-learn}/`,
   `tests/unit/test_idea_funnel.py`.
-### 2026-10-24 — EXECUTION_PLAN v2 Phase 1: WP-1.1b core pool selection
-- Why: every track trades only the core pool (§3.3: tradable = local list ∩ core pool); Track A
-  cannot start without it.
-- Rule pre-committed in its own commit before any stats were pulled (`config/universe/core_rule.yaml`,
-  commit ab43b51): per exposure bucket, the tradable candidate with ≥ 10y history and median dollar
-  volume ≥ $20M (252 sessions) and the highest volume wins; no performance number is used; an empty
-  bucket stays empty. Cash BIL/SGOV and benchmarks SPY/IEF are fixed roles.
-- `scripts/select_core_etfs.py` (unverified yfinance stats pull, pure `select()`), output
-  `config/universe/core_etfs.yaml` with a per-candidate audit trail: 28 of 31 buckets filled.
-  Track A universe: SPY IWM EFA EEM EWJ · SHY IEF TLT · TIP · LQD HYG EMB · GLD SLV **USO** CPER DBA
-  GSG. The rule picked **USO over DBO** for crude (DBO median dollar ADV $9.4M < $20M) — USO's April
-  2020 restructuring (1:8 reverse split, multi-month roll) is a known break for Track A/B to handle.
-  Empty: corn, soybeans, wheat (CORN/SOYB/WEAT all below $20M) — Track B's grain sleeve needs a
-  rule change or futures (owner's call).
-- Track C/D picks not yet in the lake (IEI ZROZ VGK INDA QUAL USMV IWD IWN IWO) ingested; the
-  `--symbols` ingest replaced the lake manifest (data tracker ETF-KI-1), fixed by a full re-ingest;
-  `verify_etf` 2026-10-24 = WARN (L5 second source pending), 37 symbols. Core-pool SOP sign-off is
-  the owner's.
-- Effect: `TradableRegistry` now restricts reviews to the core pool.
-- Files: `config/universe/{core_rule,core_etfs,etf_lake}.yaml`, `scripts/select_core_etfs.py`,
-  `tests/unit/test_core_pool_selection.py`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`.
 ### 2026-10-24 — EXECUTION_PLAN v2 Phase 2: WP-2.3 construction / combination + composite runner + manifest v2
 - Why: Track A (and every later track) is signals → forecast → vol-targeted, risk-parity weights;
   without a shared construction layer each strategy would hand-roll it.
