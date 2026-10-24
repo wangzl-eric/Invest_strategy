@@ -14,6 +14,8 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
+
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
     import matplotlib
 
@@ -179,7 +181,7 @@ def _gates_table(gates: Dict[str, Any]) -> List[str]:
 def render_backtest_report(
     run_id: str,
     *,
-    run_root: str | Path = "data/backtest_runs",
+    run_root: str | Path = DEFAULT_RUN_ROOT,
     out_dir: Optional[str | Path] = None,
     filename: str = "report.md",
     charts_subdir: str = "charts",
@@ -361,13 +363,16 @@ def render_backtest_report(
     # Engine reconciliation
     if recon.get("available"):
         ok = "✅ reconciled" if recon.get("reconciled") else "❌ DIVERGENCE"
+        # "reference" is the numpy reference loop; bundles written before WP-0.5a
+        # stored the same numbers under the misnamed "event_driven" key.
+        ref = recon.get("reference") or recon.get("event_driven") or {}
         L += [
             "## Engine reconciliation",
             "",
-            f"- Vectorized vs independent event-driven replay: **{ok}** "
+            f"- Vectorized vs independent reference-loop replay: **{ok}** "
             f"(max daily divergence {recon.get('max_daily_return_divergence')}).",
             f"- Vectorized Sharpe {_num((recon.get('vectorized') or {}).get('sharpe'))} · "
-            f"event-driven Sharpe {_num((recon.get('event_driven') or {}).get('sharpe'))}.",
+            f"reference-loop Sharpe {_num(ref.get('sharpe'))}.",
             "",
         ]
 

@@ -31,7 +31,6 @@ review. It complements the existing tools — it does not replace them:
 | `/data_fetcher` | Pull data if you choose to replicate a claim |
 | `market-study` skill | Exploratory data study (correlation/regime/event) |
 | `/explain-mechanism` | Explain an instrument, spread, or convention at desk level → answer in chat, no file |
-| `cerebro` agent | Discover *new* papers, manage the reading queue |
 
 **Routing between the two read skills.** Pick **this** one when the source argues from
 evidence a reader could in principle reproduce — academic papers, working papers, book
@@ -55,7 +54,7 @@ not a license to backtest here.
 Use when the user wants to **learn from a specific piece of material**: a PDF in
 `knowledge/sources/`, a URL, an arXiv/SSRN id, or a chapter of a book
 already being studied. Do **not** use for: pulling data (`/data_fetcher`),
-formal strategy research (`skills/rigorous-backtest`), or instrument/convention
+formal strategy research (the review pipeline, `python -m alpha_research.review`), or instrument/convention
 mechanics Q&A with no source document (`/explain-mechanism`).
 
 ---
@@ -154,10 +153,10 @@ strategy, signal, runner, or doc in this repo that the source **validates,
 challenges, or could improve** (e.g. `alpha_research/backtests/runners/...`,
 a `research/pool/<id>/manifest.yaml`, a playground study). If it contradicts or
 exposes an issue in existing code or notes, **flag it explicitly** — this mirrors
-the cerebro contradiction-check rule in CLAUDE.md.
+the paper-notes contradiction rule in CLAUDE.md.
 
 ### 6. Score the source
-Score on the standard playground rubric (1–5 each). Only sources scoring **≥ 3 on
+Score on the standard material-scoring rubric (CLAUDE.md) (1–5 each). Only sources scoring **≥ 3 on
 all three** warrant deeper follow-up or a queue entry.
 
 | Dimension | Question |
@@ -248,10 +247,9 @@ If the user wants to test whether a result holds on our data, stay lightweight:
 ## Graduating to formal research
 
 If a source produces a genuinely tradable, well-formed hypothesis, **do not**
-backtest it here. Follow the migration path in `knowledge/README.md`:
-check lessons learned → message `cerebro` for a literature briefing → create a
-strategy folder → use the formal template → enter the manifest → review → pool
-workflow (`docs/guides/strategy_pool_workflow.md`). Note the candidate in
+backtest it here. Check the lessons in
+`alpha_research/research/RESEARCH_PHILOSOPHY.md` §5, then capture it as an IDEAS card (`knowledge/reports/IDEAS.md`), then follow the formal path in
+`docs/guides/strategy_pool_workflow.md` (proposal → weights-contract runner → manifest → review → pool). Note the candidate in
 `study_hypotheses.md` and stop.
 
 ---

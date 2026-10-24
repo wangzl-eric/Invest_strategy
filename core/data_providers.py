@@ -378,34 +378,6 @@ class IBKRProvider(MarketDataProvider):
             return {}
 
 
-class PolygonProvider(MarketDataProvider):
-    """Polygon.io data provider."""
-
-    def __init__(self, api_key: Optional[str] = None):
-        self.api_key = api_key or None
-        # TODO: Implement Polygon.io client
-
-    def get_historical_data(
-        self,
-        symbol: str,
-        start_date: datetime,
-        end_date: datetime,
-        interval: str = "1d",
-    ) -> pd.DataFrame:
-        """Get historical data from Polygon.io."""
-        # TODO: Implement
-        logger.warning("Polygon.io provider not yet implemented")
-        return pd.DataFrame()
-
-    def get_quote(self, symbol: str) -> Dict:
-        """Get current quote from Polygon.io."""
-        # TODO: Implement
-        return {}
-
-    def get_provider_name(self) -> str:
-        return "Polygon.io"
-
-
 class DataProviderManager:
     """Manages multiple market data providers."""
 

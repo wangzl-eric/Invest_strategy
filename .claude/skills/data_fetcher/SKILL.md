@@ -103,8 +103,7 @@ Caveats: the date range is per **dataset**, so an individual ticker may start
 later than `start_date`; and the catalog stores the source's own symbol, which
 can differ from the canonical ID (e.g. yfinance `^VIX` vs FRED `VIXCLS`, IBKR
 `EURUSD` vs `EURUSD=X`) — a miss on the canonical ID means "will fetch", not
-"doesn't exist". Do not rely on `api._catalog_coverage()`; it looks tickers up
-as top-level keys and never matches the dataset-keyed catalog.
+"doesn't exist".
 
 Report format:
 ```
@@ -148,8 +147,9 @@ yields = get_fred(["DGS10", "DGS2"], start="2000-01-01")
 - Price data → `(date, ticker, open, high, low, close, volume)`
 - Macro/FRED data → `(date, series_id, value)`
 
-On a cache miss `get_data()` emits `logger.warning("cache miss for %s — fetching from %s", ...)`
-and writes the result back to `data/market_data/prices/` automatically.
+On a cache miss `get_data()` logs a warning and fetches from the source. Contract: it never
+returns a window truncated by the local cache (WP-0.2) — if local data does not cover the request,
+the full range is fetched. Treat the cache layout as an implementation detail.
 
 ---
 
@@ -160,10 +160,9 @@ and writes the result back to `data/market_data/prices/` automatically.
 | `yfinance` | equities, ETFs, FX (`=X`), commodities | None |
 | `fred` | macro, treasury yields, credit spreads | `FRED_API_KEY` (env) |
 | `binance` | crypto OHLCV (`*USDT`) | None |
-| `ecb` | EUR-base FX reference rates | None |
-| `stooq` | deep equity history, intl markets | None |
-| `polygon` | US equities adjusted | `POLYGON_API_KEY` (env) |
-| `ibkr` | live/paper quotes | TWS running locally |
+| `akshare[:<dataset>]` | CN/HK/US equities + indices, FX (`akshare:hk_stock`, …) | None |
+
+Any other `source=` raises `ValueError` — there is no silent fallback to yfinance.
 
 ### Futures & options chains (Databento, not via `get_data`)
 

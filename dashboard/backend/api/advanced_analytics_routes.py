@@ -9,6 +9,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
+from core.data_processor import DataProcessor
+from core.database import get_db
+from core.models import AccountSnapshot, Position, Trade
+from core.positions import latest_positions as latest_positions_batch
 from dashboard.backend.advanced_analytics import (
     AttributionAnalyzer,
     FactorAnalyzer,
@@ -25,9 +29,6 @@ from dashboard.backend.api.schemas import (
     OptimizationWeightsResponse,
     StyleAnalysisResponse,
 )
-from core.data_processor import DataProcessor
-from core.database import get_db
-from core.models import AccountSnapshot, Position, Trade
 
 # Try to import from alpha_research.portfolio.advanced_analytics if available (for compatibility)
 try:
@@ -218,25 +219,13 @@ def get_current_positions_with_weights(
     db: Session,
 ) -> pd.Series:
     """Get current portfolio weights from positions."""
-    query = (
-        db.query(Position)
-        .filter(Position.account_id == account_id)
-        .order_by(desc(Position.timestamp))
-    )
-
-    positions = query.all()
+    # Current holdings: one position batch (core.positions)
+    _, _, positions = latest_positions_batch(db, account_id)
 
     if not positions:
         return pd.Series(dtype=float)
 
-    # Get latest position for each symbol
-    latest_positions = {}
-    for pos in positions:
-        if (
-            pos.symbol not in latest_positions
-            or pos.timestamp > latest_positions[pos.symbol].timestamp
-        ):
-            latest_positions[pos.symbol] = pos
+    latest_positions = {pos.symbol: pos for pos in positions}
 
     # Calculate weights
     total_value = sum(p.market_value or 0.0 for p in latest_positions.values())

@@ -56,7 +56,7 @@ validated by `alpha_research/backtests/strategies/manifest.py` (Pydantic). Key f
 | `cost_model` | `proportional` + `bps`; review re-runs at 2× and 3× |
 | `data_requirements` | macro series (kind: `macro`) are loaded PIT-shifted |
 | `n_trials` | **declare honestly** — number of variations tried; feeds DSR & MinBTL |
-| `promotion_rules` | pre-committed gates (defaults: DSR ≥ 0.95, PSR ≥ 0.90, survives 2× costs, \|corr\| ≤ 0.4) |
+| `promotion_rules` | pre-committed gates; defaults come from `alpha_research/research/factory/factory_config.yaml` (`gates:`) and may only be tightened |
 | `proposal_path` | pointer to the narrative/PM-review document |
 
 ## 2. Run the review

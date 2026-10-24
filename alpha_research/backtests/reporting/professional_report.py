@@ -35,6 +35,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
+
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
     import matplotlib
 
@@ -644,7 +646,7 @@ def _methodology_section(
     val_engines = control.get("validation_engines") or []
     if isinstance(val_engines, (list, tuple)):
         val_engines = (
-            ", ".join(map(str, val_engines)) or "event-driven (Backtrader adapter)"
+            ", ".join(map(str, val_engines)) or "independent reference bar loop"
         )
     exec_conv = (
         control.get("execution_convention") or "close-to-next-open (1-bar shift)"
@@ -669,7 +671,7 @@ def _methodology_section(
     if recon.get("available"):
         ok = "reconciled ✅" if recon.get("reconciled") else "DIVERGENCE ❌"
         recon_line = (
-            f"Independent event-driven replay of the vectorized engine: **{ok}** "
+            f"Independent reference-loop replay of the vectorized engine: **{ok}** "
             f"(max daily-return divergence {recon.get('max_daily_return_divergence')})."
         )
 
@@ -740,7 +742,7 @@ def _methodology_section(
         "reported; a result that only works at one setting is treated as fragile.",
         "7. **Out-of-sample consistency** — walk-forward folds and regime-conditional Sharpe "
         "check that the edge is not concentrated in a single period or volatility regime.",
-        "8. **Independent reconciliation** — an event-driven replay must reproduce the "
+        "8. **Independent reconciliation** — a reference-loop replay must reproduce the "
         "vectorized engine's daily returns before the run is trusted.",
         "",
     ]
@@ -890,7 +892,7 @@ def _pm_review_section(
 def render_professional_report(
     run_id: str,
     *,
-    run_root: str | Path = "data/backtest_runs",
+    run_root: str | Path = DEFAULT_RUN_ROOT,
     out_dir: Optional[str | Path] = None,
     filename: str = "03_PROFESSIONAL_REPORT.md",
     charts_subdir: str = "charts_pro",

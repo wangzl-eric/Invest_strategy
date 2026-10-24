@@ -123,6 +123,52 @@ def duration_for_range(start: datetime, end: datetime) -> str:
 _SHARED: Dict[str, "IBKRClient"] = {}
 
 
+SUMMARY_TAGS = (
+    "TotalCashValue",
+    "NetLiquidation",
+    "BuyingPower",
+    "GrossPositionValue",
+    "AvailableFunds",
+    "ExcessLiquidity",
+)
+
+
+def pick_base_account_values(account_values) -> Dict[str, Any]:
+    """Account-summary tags in the account's base currency.
+
+    TWS reports some tags once per currency (e.g. TotalCashValue for USD, HKD and
+    a "BASE" total). For each tag take the "BASE" row, else the row in the base
+    currency (the currency NetLiquidation is reported in), else the only row;
+    ambiguous tags are left out rather than guessed. Adds "Currency" (base code).
+    """
+    by_tag: Dict[str, Dict[str, Any]] = {}
+    for av in account_values:
+        if av.tag in SUMMARY_TAGS:
+            by_tag.setdefault(av.tag, {})[av.currency or ""] = av.value
+
+    base = next(
+        (c for c in by_tag.get("NetLiquidation", {}) if c and c != "BASE"), None
+    )
+    summary: Dict[str, Any] = {}
+    for tag, values in by_tag.items():
+        if "BASE" in values:
+            raw = values["BASE"]
+        elif base in values:
+            raw = values[base]
+        elif len(values) == 1:
+            raw = next(iter(values.values()))
+        else:
+            logger.warning(f"{tag}: no BASE/base-currency row in {sorted(values)}")
+            continue
+        try:
+            summary[tag] = float(raw)
+        except (ValueError, TypeError):
+            summary[tag] = raw
+    if base:
+        summary["Currency"] = base
+    return summary
+
+
 class IBKRClient:
     """IBKR API client with automatic reconnection and error handling.
 
@@ -364,32 +410,9 @@ class IBKRClient:
             raise ConnectionError("Not connected to IBKR")
 
         account = self._account(account_id)
-        tags = {
-            "TotalCashValue",
-            "NetLiquidation",
-            "BuyingPower",
-            "GrossPositionValue",
-            "AvailableFunds",
-            "ExcessLiquidity",
-        }
-        # IB may send a tag once per currency plus a "BASE" row converted to the
-        # account's base currency: prefer BASE, else the single reported row.
-        rows: Dict[str, Any] = {}
-        for av in self.ib.accountValues(account):
-            if av.tag in tags and (av.tag not in rows or av.currency == "BASE"):
-                rows[av.tag] = av
-        summary: Dict[str, Any] = {}
-        for tag, av in rows.items():
-            value = _num(av.value)
-            summary[tag] = value if value is not None else av.value
-        # base currency = the currency NetLiquidation is reported in (IB's "Currency"
-        # row for BASE literally holds the value "BASE", so it cannot be used)
-        nl = [
-            av
-            for av in self.ib.accountValues(account)
-            if av.tag == "NetLiquidation" and av.currency != "BASE"
-        ]
-        summary["Currency"] = nl[0].currency if nl else None
+        # BASE row per tag, else the base-currency row (core.ibkr_client
+        # pick_base_account_values); adds "Currency"
+        summary = pick_base_account_values(self.ib.accountValues(account))
         summary["AccountId"] = account or None
         return summary
 
@@ -417,6 +440,8 @@ class IBKRClient:
                         "expiry": c.lastTradeDateOrContractMonth or None,
                         "strike": _num(c.strike) or None,
                         "right": c.right or None,
+                        "lastTradeDateOrContractMonth": c.lastTradeDateOrContractMonth
+                        or None,
                     },
                     "position": _num(item.position),
                     # IB averageCost includes the multiplier for futures and options

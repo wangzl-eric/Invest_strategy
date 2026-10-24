@@ -67,6 +67,10 @@ Surprises count double — write down what you did *not* expect.
 
 ## Visualizations
 
+For a shareable report, use the study-dashboard template in `knowledge/shared/study_dashboard/`
+(`TEMPLATE.md`): report CSVs written with an embargo check, a page skeleton with chart helpers, and
+LaTeX formula drop-downs. Worked example: `2026-10-18_vix_cross_asset/`.
+
 - `correlation_chart.html` — Rolling correlation over time
 - `regime_comparison.html` — Statistics by regime
 - `drawdown_chart.html` — Drawdown analysis

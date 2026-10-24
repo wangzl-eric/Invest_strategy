@@ -1,0 +1,17 @@
+# ETFs ingested into the verified lake (WP-1.1a, owner decision 2026-10-18).
+# A superset of what research may trade: the core pool (WP-1.1b,
+# config/universe/core_etfs.yaml) is selected by rule later, and tradability is
+# decided by the local compliance list (core/universe.py), never by this file.
+# Source: yfinance daily history (Stooq blocks scripted downloads since 2026-10).
+#
+# Ingest: python -m alpha_research.quant_data.pipelines.ingest_etf_bars
+# Lake:   data_lake/clean/yfinance/{bars,corporate_actions}/etf_us/1d/symbol=*/
+
+track_a:
+  equity: [SPY, IWM, EFA, EEM, EWJ]
+  rates: [SHY, IEF, TLT]
+  inflation: [TIP]
+  credit: [LQD, HYG, EMB]
+  commodities: [GLD, SLV, DBO, CPER, DBA, GSG]
+cash: [BIL, SGOV]
+commodity_extra: [USO, USL, UNG, CORN, SOYB, WEAT, IAU, BNO]

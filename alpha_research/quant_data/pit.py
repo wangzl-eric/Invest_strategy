@@ -65,6 +65,7 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "T10Y2Y": 1,
     "T10YIE": 1,
     "DFF": 1,
+    "DTB3": 1,  # risk-free rate for the review's cash leg / excess returns
     "IORB": 1,
     "BAMLH0A0HYM2": 1,
     "BAMLC0A0CM": 1,

@@ -2,26 +2,40 @@
 import io
 import logging
 import os
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import List, Optional
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
-from core.config import settings
+from core.account_performance import account_performance, default_account
+from core.config import FlexQueryDefinition, settings
 from core.data_processor import DataProcessor
 from core.database import get_db
 from core.db_utils import import_all_flex_data
-from core.flex_importer import (
-    import_flex_query_result,
-    import_mark_to_market_performance_csv,
-)
-from core.flex_query_client import FlexQueryClient, FlexQueryError
+from core.flex_fetch import BLOCKED, BUSY, MANUAL, NOT_CONFIGURED
+from core.flex_fetch import SUCCESS as FETCH_SUCCESS
+from core.flex_fetch import run_fetch
+from core.flex_importer import import_flex_query_result
+from core.flex_query_client import FlexQueryError
+from core.fx import FxTable, account_base_currency
 from core.ibkr_client import IBKRClient
-from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Position, Trade
+from core.instruments import instruments_by_conid, position_values
+from core.live_snapshots import choose_account_summary, latest_live_snapshot
+from core.models import AccountSnapshot, PnLHistory, Trade
+from core.positions import latest_positions
+from core.provenance import (
+    Provenance,
+    eod_provenance,
+    et_instant,
+    for_source,
+    hkt_display,
+    utc_instant,
+)
+from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
 from dashboard.backend.api.schemas import (
     AccountSummaryResponse,
     PerformanceMetricResponse,
@@ -64,10 +78,45 @@ def model_to_dict(model_instance, exclude_fields: Optional[List[str]] = None):
     return result
 
 
+def _finite_or_none(value) -> Optional[float]:
+    """JSON-safe metric: None for NaN/inf/None."""
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if np.isfinite(value) else None
+
+
+def _fx_method(base: str, target: str) -> str:
+    return "" if base == target else f"; fx={base}->{target} at each date's Flex rate"
+
+
+def _set_provenance(response: Response, prov: Provenance) -> dict:
+    """Attach provenance headers; returns the dict for a `provenance` body field."""
+    response.headers.update(prov.headers())
+    return prov.to_dict()
+
+
+def _currency_context(db: Session, account_id: Optional[str], ccy: Optional[str]):
+    """(FxTable, base currency, display currency); 400 if no rates for the pair."""
+    base = account_base_currency(db, account_id)
+    target = (ccy or base).upper()
+    fx = FxTable.from_db(db)
+    if target != base and fx.rate(base, target, datetime.utcnow()) is None:
+        raise HTTPException(
+            status_code=400, detail=f"No FX rates available for {base} -> {target}"
+        )
+    return fx, base, target
+
+
 @router.get("/account/summary", response_model=AccountSummaryResponse)
 async def get_account_summary(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     current_user: Optional = Depends(get_current_user_or_api_key),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get latest account summary."""
@@ -93,17 +142,42 @@ async def get_account_summary(
                     else (user_account_ids[0] if user_account_ids else None)
                 )
 
+        # End-of-day close (Flex) vs today's live TWS reading: show the live one only
+        # once it is newer than the last close, labelled as provisional.
         query = db.query(AccountSnapshot).order_by(desc(AccountSnapshot.timestamp))
-
         if account_id:
             query = query.filter(AccountSnapshot.account_id == account_id)
+        eod = query.first()
+        live = latest_live_snapshot(db, account_id or (eod.account_id if eod else None))
 
-        snapshot = query.first()
-
-        if not snapshot:
+        summary = choose_account_summary(eod, live)
+        if not summary:
             raise HTTPException(status_code=404, detail="No account snapshot found")
 
-        return AccountSummaryResponse(**model_to_dict(snapshot))
+        # Both Flex and TWS account values are in the account's base currency
+        fx, base, target = _currency_context(db, summary["account_id"], ccy)
+        for key in (
+            "total_cash_value",
+            "net_liquidation",
+            "buying_power",
+            "gross_position_value",
+            "available_funds",
+            "excess_liquidity",
+            "equity",
+        ):
+            summary[key] = fx.convert(summary[key], base, target, summary["timestamp"])
+        summary["currency"] = target
+        method = (
+            "flex_equity_summary"
+            if summary["source"] == "flex"
+            else "tws_account_values (BASE rows)"
+        ) + _fx_method(base, target)
+        summary["provenance"] = _set_provenance(
+            response,
+            for_source(summary["source"], summary["timestamp"], target, method),
+        )
+
+        return AccountSummaryResponse(**summary)
 
     except HTTPException:
         raise
@@ -114,33 +188,79 @@ async def get_account_summary(
 
 @router.get("/positions", response_model=List[PositionResponse])
 async def get_positions(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
+    as_of: Optional[date] = Query(
+        None,
+        description="Holdings from the latest Flex statement on or before this date",
+    ),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
-    """Get current positions."""
+    """Holdings from one position batch (core.positions): the newest by default
+    (today's TWS batch once newer than the last Flex statement, labelled
+    provisional), or the Flex statement on or before ``as_of``."""
     try:
-        query = db.query(Position).order_by(desc(Position.timestamp))
+        snapshot, snapshot_source, result = latest_positions(db, account_id, as_of)
+        if snapshot is not None:
+            snapshot_source = snapshot_source or "flex"
 
-        if account_id:
-            query = query.filter(Position.account_id == account_id)
+        fx, base, target = _currency_context(db, account_id, ccy)
+        instruments = instruments_by_conid(db, [p.conid for p in result])
+        # Underlying prices for option exposure: from held positions in the underlying
+        held_price = {
+            p.symbol: p.market_price
+            for p in result
+            if p.market_price and (p.sec_type or "STK").upper() in ("STK", "ETF")
+        }
+        out = []
+        for p in result:
+            row = model_to_dict(p)
+            local = p.currency or base
+            inst = instruments.get(p.conid) if p.conid else None
+            category = (inst.asset_category if inst else None) or p.sec_type
+            underlying = inst.underlying_symbol if inst else None
+            values = position_values(
+                p.quantity,
+                p.market_price,
+                category,
+                multiplier=p.multiplier or (inst.multiplier if inst else None),
+                unrealized_pnl=p.unrealized_pnl,
+                underlying_price=held_price.get(underlying) if underlying else None,
+            )
+            row.update(
+                snapshot_source=snapshot_source,
+                snapshot_taken_at=snapshot.taken_at,
+                multiplier=values["multiplier"],
+                asset_category=category,
+                underlying_symbol=underlying,
+                strike=inst.strike if inst else None,
+                expiry=inst.expiry if inst else None,
+                put_call=inst.put_call if inst else None,
+                nav_value=values["nav_value"],
+                exposure=values["exposure"],
+                value_currency=target,
+            )
+            for key in ("market_value", "unrealized_pnl", "nav_value", "exposure"):
+                row[f"{key}_converted"] = fx.convert(
+                    row[key], local, target, p.timestamp
+                )
+            out.append(PositionResponse(**row))
+        _set_provenance(
+            response,
+            for_source(
+                snapshot_source,
+                snapshot.taken_at if snapshot else None,
+                target,
+                "position_batch; value=qty*price*multiplier" + _fx_method(base, target),
+            ),
+        )
+        return out
 
-        # Get latest position for each symbol
-        positions = query.all()
-
-        # Group by symbol and get latest
-        latest_positions = {}
-        for pos in positions:
-            key = f"{pos.account_id}_{pos.symbol}"
-            if (
-                key not in latest_positions
-                or pos.timestamp > latest_positions[key].timestamp
-            ):
-                latest_positions[key] = pos
-
-        result = list(latest_positions.values())
-
-        return [PositionResponse(**model_to_dict(p)) for p in result]
-
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error fetching positions: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -148,10 +268,14 @@ async def get_positions(
 
 @router.get("/pnl", response_model=List[PnLResponse])
 async def get_pnl(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
     limit: int = Query(100, description="Maximum number of records"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get PnL history."""
@@ -186,32 +310,35 @@ async def get_pnl(
             },
         )
 
-        response = [PnLResponse(**model_to_dict(p)) for p in pnl_records]
+        # pnl_history is in the account's base currency; convert at each row's date
+        fx, base, target = _currency_context(db, account_id, ccy)
+        rows = []
+        for p in pnl_records:
+            row = model_to_dict(p)
+            for key in (
+                "realized_pnl",
+                "unrealized_pnl",
+                "total_pnl",
+                "net_liquidation",
+                "total_cash",
+            ):
+                row[key] = fx.convert(row[key], base, target, p.date)
+            row["currency"] = target
+            rows.append(PnLResponse(**row))
 
-        # Log a small preview of the series for debugging (first/last item only)
-        if response:
-            first = response[0]
-            last = response[-1]
-            logger.debug(
-                "PnL response preview",
-                extra={
-                    "first": {
-                        "date": first.date.isoformat(),
-                        "total_pnl": first.total_pnl,
-                        "net_liquidation": first.net_liquidation,
-                    },
-                    "last": {
-                        "date": last.date.isoformat(),
-                        "total_pnl": last.total_pnl,
-                        "net_liquidation": last.net_liquidation,
-                    },
-                },
-            )
-        else:
+        if not rows:
             logger.warning("No PnL records found for query")
+        latest_day = max((p.date for p in pnl_records), default=None)
+        _set_provenance(
+            response,
+            eod_provenance(
+                latest_day, "flex", target, "flex_eod_nav" + _fx_method(base, target)
+            ),
+        )
+        return rows
 
-        return response
-
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error fetching PnL: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -219,6 +346,7 @@ async def get_pnl(
 
 @router.get("/pnl/history", response_model=List[PnLTimeSeriesPoint])
 async def get_pnl_history(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
@@ -272,6 +400,17 @@ async def get_pnl_history(
                 )
             )
 
+        with next(get_db()) as db:
+            base = account_base_currency(db, account_id)
+        _set_provenance(
+            response,
+            eod_provenance(
+                result[-1].timestamp if result else None,
+                "flex",
+                base,
+                "flex_eod_nav",
+            ),
+        )
         return result
 
     except HTTPException:
@@ -283,39 +422,67 @@ async def get_pnl_history(
 
 @router.get("/performance", response_model=List[PerformanceMetricResponse])
 async def get_performance(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
     limit: int = Query(100, description="Maximum number of records"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
-    """Get performance metrics."""
+    """Daily performance, newest first, computed on read from the Flex EOD NAV.
+
+    TWR net of deposits/withdrawals and ratios over the window up to each day
+    (core.account_performance, cached until the NAV/flows/trades change). Never
+    empty when the account has two or more NAV days.
+    """
     try:
-        query = db.query(PerformanceMetric).order_by(desc(PerformanceMetric.date))
+        account_id = account_id or default_account(db)
+        if not account_id:
+            return []
+        fx, base, target = _currency_context(db, account_id, ccy)
+        rows = account_performance(
+            db,
+            account_id,
+            start_date,
+            end_date,
+            currency=target if target != base else None,
+        )
+        newest = list(reversed(rows))[: max(limit, 0)]
 
-        if account_id:
-            query = query.filter(PerformanceMetric.account_id == account_id)
-        if start_date:
-            query = query.filter(PerformanceMetric.date >= start_date)
-        if end_date:
-            query = query.filter(PerformanceMetric.date <= end_date)
+        _set_provenance(
+            response,
+            eod_provenance(
+                rows[-1]["date"] if rows else None,
+                "flex",
+                target,
+                "twr_on_read_from_flex_eod_nav" + _fx_method(base, target),
+            ),
+        )
+        return [
+            PerformanceMetricResponse(account_id=account_id, **row) for row in newest
+        ]
 
-        metrics = query.limit(limit).all()
-
-        return [PerformanceMetricResponse(**model_to_dict(m)) for m in metrics]
-
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Error fetching performance metrics: {e}")
+        logger.error(f"Error computing performance metrics: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/trades", response_model=List[TradeResponse])
 async def get_trades(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     symbol: Optional[str] = Query(None, description="Symbol filter"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
     limit: int = Query(100, description="Maximum number of records"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get trade history."""
@@ -333,8 +500,36 @@ async def get_trades(
 
         trades = query.limit(limit).all()
 
-        return [TradeResponse(**model_to_dict(t)) for t in trades]
+        fx, base, target = _currency_context(db, account_id, ccy)
+        out = []
+        for tr in trades:
+            row = model_to_dict(tr)
+            row["value_currency"] = target
+            if tr.realized_pnl_base is not None:
+                row["realized_pnl_converted"] = fx.convert(
+                    tr.realized_pnl_base, tr.base_currency or base, target, tr.exec_time
+                )
+            else:
+                row["realized_pnl_converted"] = fx.convert(
+                    tr.realized_pnl, tr.currency or base, target, tr.exec_time
+                )
+            out.append(TradeResponse(**row))
+        latest = max((tr.exec_time for tr in trades), default=None)
+        response.headers.update(
+            Provenance(
+                as_of=et_instant(latest),
+                as_of_kind="instant",
+                source="flex",
+                currency=target,
+                method="flex_trades; prices in trade currency; exec_time=US/Eastern"
+                + _fx_method(base, target),
+                label=f"trades to {latest:%Y-%m-%d} (Flex)" if latest else "no data",
+            ).headers()
+        )
+        return out
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error fetching trades: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -460,12 +655,49 @@ async def get_flex_query_status():
     }
 
 
+def _fetch_summary(run) -> dict:
+    """The fetch-policy part of a Flex endpoint response (core.flex_fetch)."""
+    return {
+        "status": run.status,
+        "message": run.message,
+        "error_code": run.error_code,
+        "blocked_until": utc_instant(run.blocked_until),
+        "retry_after": utc_instant(run.retry_after),
+    }
+
+
+def _raise_if_not_sent(run) -> None:
+    """400 when Flex is not configured; 429 when the fetch policy refused to send."""
+    if run.status == NOT_CONFIGURED:
+        raise HTTPException(status_code=400, detail=run.message)
+    if run.status in (BLOCKED, BUSY):
+        detail = run.message
+        if run.retry_after:
+            detail += f" Next fetch allowed after {hkt_display(run.retry_after)}."
+        raise HTTPException(status_code=429, detail=detail)
+
+
+def _raise_for_failed_fetch(run) -> None:
+    """For single-statement endpoints: raise unless the statement arrived and imported."""
+    _raise_if_not_sent(run)
+    if run.status != FETCH_SUCCESS:
+        status_code = 502 if not run.results else 500
+        raise HTTPException(
+            status_code=status_code, detail=f"Flex Query error: {run.message}"
+        )
+
+
 @router.post("/flex-query/fetch-all-reports")
 async def fetch_all_flex_query_reports(
     auto_import: bool = Query(
         True,
         description="Automatically import new trades to database (deduplicates existing records)",
-    )
+    ),
+    force: bool = Query(
+        False,
+        description="Send even during a 1025 lockout or within 10 minutes of the last "
+        "fetch. Only when you know the lockout has cleared.",
+    ),
 ):
     """Fetch ALL configured Flex Query reports at once.
 
@@ -475,208 +707,92 @@ async def fetch_all_flex_query_reports(
 
     Files are saved to: data/flex_reports/{YYYY-MM-DD}/{type}/{name}_{timestamp}.csv
     New trades are automatically appended to the database (duplicates are skipped).
+
+    Goes through core.flex_fetch (plan A8): one request per query, no retries,
+    429 while IBKR's lockout (1025) or the 10-minute gap between fetches lasts.
     """
-    try:
-        flex_token = settings.flex_query.token
-        queries = settings.flex_query.get_all_queries()
+    if not settings.flex_query.token:
+        logger.warning("Flex Query fetch rejected: token not configured")
+        raise HTTPException(
+            status_code=400,
+            detail="Flex Web Service token not configured in config/app_config.yaml",
+        )
+    queries = settings.flex_query.get_all_queries()
+    if not queries:
+        logger.warning("Flex Query fetch rejected: no queries configured")
+        raise HTTPException(
+            status_code=400,
+            detail="No Flex Queries configured. Add queries to flex_query.queries in config/app_config.yaml",
+        )
 
-        if not flex_token:
-            logger.warning("Flex Query fetch rejected: token not configured")
-            raise HTTPException(
-                status_code=400,
-                detail="Flex Web Service token not configured in config/app_config.yaml",
-            )
+    logger.info(f"Fetching {len(queries)} Flex Query reports...")
+    # One request per query, no retries; refused while a lockout / back-off lasts
+    run = await run_fetch(
+        MANUAL, import_fn=import_all_flex_data if auto_import else None, force=force
+    )
+    _raise_if_not_sent(run)
 
-        if not queries:
-            logger.warning("Flex Query fetch rejected: no queries configured")
-            raise HTTPException(
-                status_code=400,
-                detail="No Flex Queries configured. Add queries to flex_query.queries in config/app_config.yaml",
-            )
+    results = []
+    total_imported = 0
+    total_skipped = 0
+    for outcome in run.results:
+        query, result = outcome.query, outcome.result
+        full_import_stats = outcome.import_stats or {}
+        # One path for every query type: the XML statement carries daily NAV
+        # (EquitySummaryByReportDateInBase), cash transactions and
+        # MTMPerformanceSummaryInBase alongside trades and positions.
+        empty = {"imported": 0, "skipped": 0}
+        import_stats = full_import_stats.get("stats", {})
+        imported = full_import_stats.get("total_imported", 0)
+        skipped = full_import_stats.get("total_skipped", 0)
+        total_imported += imported
+        total_skipped += skipped
+        results.append(
+            {
+                "query_id": query.id,
+                "query_name": query.name,
+                "query_type": query.type,
+                "status": "success",
+                "account_id": result.account_id,
+                "from_date": result.from_date.isoformat() if result.from_date else None,
+                "to_date": result.to_date.isoformat() if result.to_date else None,
+                "trades_count": len(result.trades),
+                "positions_count": len(result.positions),
+                "saved_to": result.saved_file_path,
+                "db_import": {
+                    "trades": import_stats.get("trades", empty),
+                    "positions": import_stats.get("positions", empty),
+                    "pnl": import_stats.get("pnl", empty),
+                    "account_snapshots": import_stats.get("account_snapshots", empty),
+                    "cash_transactions": import_stats.get("cash_transactions"),
+                    "mtm_performance": import_stats.get("mtm_performance"),
+                    "total_imported": imported,
+                    "total_skipped": skipped,
+                },
+                "reconciliation": full_import_stats.get("reconciliation"),
+            }
+        )
 
-        logger.info(f"Fetching {len(queries)} Flex Query reports...")
-
-        client = FlexQueryClient(token=flex_token)
-        results = []
-        errors = []
-        total_imported = 0
-        total_skipped = 0
-
-        for query in queries:
-            try:
-                logger.info(
-                    f"Fetching '{query.name}' (ID: {query.id}, Type: {query.type})"
-                )
-
-                result = await client.fetch_statement(
-                    query_id=query.id,
-                    query_name=query.name,
-                    query_type=query.type,
-                    save_raw=True,
-                )
-
-                # Auto-import ALL data to database (trades, positions, PnL, snapshots)
-                import_stats = {
-                    "trades": {"imported": 0, "skipped": 0},
-                    "positions": {"imported": 0, "skipped": 0},
-                    "pnl": {"imported": 0, "skipped": 0},
-                    "account_snapshots": {"imported": 0, "skipped": 0},
-                    "total_imported": 0,
-                    "total_skipped": 0,
-                }
-
-                if auto_import:
-                    # For mark-to-market performance, the daily series lives in the saved CSV.
-                    # Import that directly into pnl_history as one row per day.
-                    csv_file_path = None
-
-                    # Check if saved file is CSV
-                    if result.saved_file_path and str(result.saved_file_path).endswith(
-                        ".csv"
-                    ):
-                        csv_file_path = result.saved_file_path
-                    # Fallback: If XML was returned but CSV might exist, check the directory
-                    elif query.type == "mark-to-market" and result.saved_file_path:
-                        from pathlib import Path
-
-                        saved_path = Path(result.saved_file_path)
-                        # Look for CSV files in the same directory with similar name (performance*.csv)
-                        # Try multiple patterns to find CSV files
-                        patterns = [
-                            f"{saved_path.stem.split('_')[0]}*.csv",  # performance*.csv
-                            "performance*.csv",  # Any performance CSV
-                            "*.csv",  # Any CSV in directory
-                        ]
-                        csv_files = []
-                        for pattern in patterns:
-                            csv_files.extend(list(saved_path.parent.glob(pattern)))
-                            if csv_files:
-                                break
-
-                        if csv_files:
-                            # Use the most recent CSV file
-                            csv_file_path = str(
-                                max(csv_files, key=lambda p: p.stat().st_mtime)
-                            )
-                            logger.info(
-                                f"Found CSV file in directory (fallback): {csv_file_path}"
-                            )
-                            # Update result.saved_file_path to point to CSV for consistency
-                            result.saved_file_path = csv_file_path
-
-                    if csv_file_path and query.type == "mark-to-market":
-                        logger.info(
-                            f"Importing mark-to-market daily series from CSV: {csv_file_path}"
-                        )
-                        perf_stats = import_mark_to_market_performance_csv(
-                            csv_file_path,
-                            account_id=result.account_id or None,
-                        )
-                        # Count as imported/updated/skipped under pnl
-                        import_stats["pnl"]["imported"] += int(
-                            perf_stats.get("imported", 0)
-                        )
-                        import_stats["pnl"]["skipped"] += int(
-                            perf_stats.get("skipped", 0)
-                        )
-                        # treat updates as "imported" for summary purposes
-                        import_stats["pnl"]["imported"] += int(
-                            perf_stats.get("updated", 0)
-                        )
-                        import_stats["total_imported"] += int(
-                            perf_stats.get("imported", 0)
-                        ) + int(perf_stats.get("updated", 0))
-                        import_stats["total_skipped"] += int(
-                            perf_stats.get("skipped", 0)
-                        )
-                        total_imported += int(perf_stats.get("imported", 0)) + int(
-                            perf_stats.get("updated", 0)
-                        )
-                        total_skipped += int(perf_stats.get("skipped", 0))
-                    else:
-                        logger.info(
-                            f"Auto-importing all data from '{query.name}' to database..."
-                        )
-                        full_import_stats = import_all_flex_data(result)
-                        import_stats = full_import_stats.get("stats", import_stats)
-                        import_stats["total_imported"] = full_import_stats.get(
-                            "total_imported", 0
-                        )
-                        import_stats["total_skipped"] = full_import_stats.get(
-                            "total_skipped", 0
-                        )
-                        total_imported += import_stats["total_imported"]
-                        total_skipped += import_stats["total_skipped"]
-
-                results.append(
-                    {
-                        "query_id": query.id,
-                        "query_name": query.name,
-                        "query_type": query.type,
-                        "status": "success",
-                        "account_id": result.account_id,
-                        "from_date": result.from_date.isoformat()
-                        if result.from_date
-                        else None,
-                        "to_date": result.to_date.isoformat()
-                        if result.to_date
-                        else None,
-                        "trades_count": len(result.trades),
-                        "positions_count": len(result.positions),
-                        "saved_to": result.saved_file_path,
-                        "db_import": {
-                            "trades": import_stats["trades"],
-                            "positions": import_stats["positions"],
-                            "pnl": import_stats["pnl"],
-                            "account_snapshots": import_stats["account_snapshots"],
-                            "total_imported": import_stats["total_imported"],
-                            "total_skipped": import_stats["total_skipped"],
-                        },
-                    }
-                )
-
-            except FlexQueryError as e:
-                logger.error(f"Error fetching '{query.name}': {e.message}")
-                errors.append(
-                    {
-                        "query_id": query.id,
-                        "query_name": query.name,
-                        "status": "error",
-                        "error": e.message,
-                    }
-                )
-            except Exception as e:
-                logger.error(f"Unexpected error fetching '{query.name}': {e}")
-                errors.append(
-                    {
-                        "query_id": query.id,
-                        "query_name": query.name,
-                        "status": "error",
-                        "error": str(e),
-                    }
-                )
-
-        return {
-            "status": "completed",
-            "message": f"Fetched {len(results)} of {len(queries)} reports successfully",
-            "total_queries": len(queries),
-            "successful": len(results),
-            "failed": len(errors),
-            "database": {
-                "auto_import": auto_import,
-                "total_new_records": total_imported,
-                "total_duplicates_skipped": total_skipped,
-                "note": "Includes trades, positions, PnL history, and account snapshots",
-            },
-            "results": results,
-            "errors": errors if errors else None,
-        }
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error fetching Flex Query reports: {e}")
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+    errors = [{**e, "status": "error"} for e in run.errors]
+    return {
+        "status": "completed",
+        "message": f"Fetched {len(results)} of {len(queries)} reports successfully",
+        "total_queries": len(queries),
+        "successful": len(results),
+        "failed": len(errors),
+        "fetch": _fetch_summary(run),
+        "database": {
+            "auto_import": auto_import,
+            "total_new_records": total_imported,
+            "total_duplicates_skipped": total_skipped,
+            "note": (
+                "Includes trades, positions, daily PnL history, account "
+                "snapshots, cash transactions and MTM performance"
+            ),
+        },
+        "results": results,
+        "errors": errors if errors else None,
+    }
 
 
 @router.post("/flex-query/fetch-trades")
@@ -739,11 +855,19 @@ async def fetch_trades_from_flex_query(
         logger.info(f"Fetching trades from Flex Query ID: {flex_query_id}")
 
         # Create client and fetch data
-        client = FlexQueryClient(token=flex_token)
-        result = await client.fetch_statement(flex_query_id)
-
-        # Import trades into database
-        import_result = import_flex_query_result(result)
+        run = await run_fetch(
+            MANUAL,
+            queries=[
+                FlexQueryDefinition(
+                    id=flex_query_id, name="Flex Query", type="activity"
+                )
+            ],
+            token=flex_token,
+            import_fn=import_flex_query_result,
+        )
+        _raise_for_failed_fetch(run)
+        result = run.results[0].result
+        import_result = run.results[0].import_stats or {}
 
         return {
             "status": "success",
@@ -795,8 +919,18 @@ async def get_flex_portfolio_summary(
 
         logger.info(f"Fetching portfolio summary from Flex Query ID: {flex_query_id}")
 
-        client = FlexQueryClient(token=flex_token)
-        result = await client.fetch_statement(flex_query_id)
+        run = await run_fetch(
+            MANUAL,
+            queries=[
+                FlexQueryDefinition(
+                    id=flex_query_id, name="Flex Query", type="activity"
+                )
+            ],
+            token=flex_token,
+            import_fn=None,
+        )
+        _raise_for_failed_fetch(run)
+        result = run.results[0].result
 
         # Parse positions by asset class
         positions_by_class = {}
@@ -909,11 +1043,19 @@ async def fetch_all_from_flex_query(
 
         logger.info(f"Fetching all data from Flex Query ID: {flex_query_id}")
 
-        client = FlexQueryClient(token=flex_token)
-        result = await client.fetch_statement(flex_query_id)
-
-        # Import all data
-        import_result = import_flex_query_result(result)
+        run = await run_fetch(
+            MANUAL,
+            queries=[
+                FlexQueryDefinition(
+                    id=flex_query_id, name="Flex Query", type="activity"
+                )
+            ],
+            token=flex_token,
+            import_fn=import_flex_query_result,
+        )
+        _raise_for_failed_fetch(run)
+        result = run.results[0].result
+        import_result = run.results[0].import_stats or {}
 
         return {
             "status": "success",
@@ -1233,6 +1375,7 @@ async def export_report(
 
 @router.get("/performance/analytics")
 async def get_performance_analytics(
+    response: Response,
     account_id: Optional[str] = Query(None, description="Account ID"),
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
@@ -1240,13 +1383,18 @@ async def get_performance_analytics(
         True, description="Include S&P 500 benchmark comparison"
     ),
     rolling_window: int = Query(30, description="Rolling window for metrics (days)"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
     """Get comprehensive performance analytics including returns, metrics, and benchmark comparison."""
     # Try to get from cache first
-    cache_key = f"performance:analytics:{account_id}:{start_date}:{end_date}:{include_benchmark}:{rolling_window}"
+    cache_key = f"performance:analytics:{account_id}:{start_date}:{end_date}:{include_benchmark}:{rolling_window}:{ccy}"
     cached_result = cache_manager.get(cache_key)
     if cached_result is not None:
+        if cached_result.get("provenance"):
+            response.headers.update(Provenance(**cached_result["provenance"]).headers())
         return cached_result
 
     import pandas as pd
@@ -1328,65 +1476,41 @@ async def get_performance_analytics(
         df = df.drop(columns=["cal_date"])
         df = df.set_index("date")
 
-        # Cash-flow-adjusted daily return:
-        # Flex records (total_cash IS NULL): total_pnl is the day's investment
-        # P&L (realized + unrealized + dividends), excludes cash deposits.
-        # Live-API records (total_cash set): total_pnl is cumulative all-time,
-        # so fall back to NAV pct_change.
-        prev_nav = df["net_liquidation"].shift(1)
-        is_flex = df["total_cash"].isna()
-        pnl_return = df["total_pnl"] / prev_nav
-        nav_return = df["net_liquidation"].pct_change()
-
-        df["daily_return"] = nav_return
-        df.loc[is_flex, "daily_return"] = pnl_return[is_flex]
-        logger.info(
-            "Calculated cash-flow-adjusted daily returns (PnL-based for Flex, NAV-based for live)"
+        # Time-weighted daily returns net of deposits/withdrawals, and the metric
+        # suite shared with the research backtests (core.returns / core.performance)
+        fx, base, target = _currency_context(db, account_id, ccy)
+        nav, flows = load_nav_and_flows(
+            db, account_id, start_date, end_date, currency=target
         )
-
-        df = df.dropna(subset=["daily_return"])
-
-        if len(df) < 2:
+        returns = daily_twr(nav, flows)
+        if len(returns) < 2:
             return PerformanceAnalyticsResponse(
                 account_id=account_id,
-                data_points=len(df),
+                data_points=len(returns),
             )
+        metrics = portfolio_metrics(nav, flows)
+        twr, risk, ra = metrics["twr"], metrics["risk"], metrics["risk_adjusted"]
 
-        returns = df["daily_return"]
+        df = df.loc[df.index.isin(returns.index)].copy()
+        df["daily_return"] = returns.reindex(df.index)
+        if target != base:  # equity curve in the display currency, at each day's rate
+            df["net_liquidation"] = (
+                nav.groupby(nav.index.normalize()).last().reindex(df.index)
+            )
+            df["total_pnl"] = [
+                fx.convert(v, base, target, day) for day, v in df["total_pnl"].items()
+            ]
+        cumulative = twr_index(returns)
 
-        # Always compute cumulative return fresh from daily returns
-        cumulative = (1 + returns).cumprod()
-        total_return = float(cumulative.iloc[-1] - 1) if len(cumulative) > 0 else 0.0
-
-        days = (df.index[-1] - df.index[0]).days
-        annualized_return = (
-            float((1 + total_return) ** (365 / max(days, 1)) - 1) if days > 0 else 0
-        )
-        volatility = float(returns.std() * np.sqrt(252))
-        sharpe = (
-            float(np.sqrt(252) * returns.mean() / returns.std())
-            if returns.std() > 0
-            else 0
-        )
-
-        # Sortino ratio
-        downside_returns = returns[returns < 0]
-        downside_std = downside_returns.std() if len(downside_returns) > 0 else 0
-        sortino = (
-            float(np.sqrt(252) * returns.mean() / downside_std)
-            if downside_std > 0
-            else 0
-        )
-
-        # Max drawdown
-        running_max = cumulative.cummax()
-        drawdown = (cumulative - running_max) / running_max
-        max_drawdown = float(drawdown.min())
-
-        # Calmar ratio
-        calmar = (
-            float(annualized_return / abs(max_drawdown)) if max_drawdown != 0 else 0
-        )
+        total_return = twr["total_return"]
+        annualized_return = twr["annualized_return"]  # elapsed calendar time
+        volatility = risk["annual_volatility"]
+        sharpe = ra["sharpe"]
+        sortino = ra["sortino"]
+        max_drawdown = risk["max_drawdown"]
+        calmar = annualized_return / abs(max_drawdown) if max_drawdown < 0 else 0.0
+        money_weighted = metrics["money_weighted"]
+        net_flows = metrics["flows"]["net"]
 
         # Build returns series for frontend
         cum_returns = cumulative - 1  # convert growth factor to return
@@ -1473,13 +1597,28 @@ async def get_performance_analytics(
             period_start=df.index[0].strftime("%Y-%m-%d"),
             period_end=df.index[-1].strftime("%Y-%m-%d"),
             data_points=len(df),
-            total_return=total_return,
-            annualized_return=annualized_return,
-            volatility=volatility,
-            sharpe_ratio=sharpe,
-            sortino_ratio=sortino,
-            max_drawdown=max_drawdown,
-            calmar_ratio=calmar,
+            # NaN (e.g. Sortino with no losing day) is not valid JSON -> null
+            total_return=_finite_or_none(total_return),
+            annualized_return=_finite_or_none(annualized_return),
+            volatility=_finite_or_none(volatility),
+            sharpe_ratio=_finite_or_none(sharpe),
+            money_weighted_return=_finite_or_none(money_weighted["annualized"]),
+            money_weighted_return_period=_finite_or_none(money_weighted["period"]),
+            net_external_flows=_finite_or_none(net_flows),
+            currency=target,
+            provenance=_set_provenance(
+                response,
+                eod_provenance(
+                    df.index[-1],
+                    "flex",
+                    target,
+                    "twr_end_of_day_flows; ratios=core.performance(252/yr, rf=0); "
+                    "mwr=irr_act365" + _fx_method(base, target),
+                ),
+            ),
+            sortino_ratio=_finite_or_none(sortino),
+            max_drawdown=_finite_or_none(max_drawdown),
+            calmar_ratio=_finite_or_none(calmar),
             returns_series=returns_series,
             equity_series=equity_series,
             distribution=distribution,

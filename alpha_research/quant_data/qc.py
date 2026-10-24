@@ -26,7 +26,7 @@ import json
 import logging
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import pandas as pd
 
@@ -128,6 +128,7 @@ def run_price_qc(
     stale_run_threshold: int = 5,
     extreme_return_threshold: float = 0.25,
     max_extreme_returns: int = 3,
+    inception: Optional[Dict[str, Optional[pd.Timestamp]]] = None,
 ) -> QCReport:
     """Run all QC checks on a wide close-price DataFrame.
 
@@ -143,6 +144,10 @@ def run_price_qc(
         extreme_return_threshold: |daily return| flagged as extreme.
         max_extreme_returns: More extreme returns than this fails the
             ticker (at or below is a warning).
+        inception: Optional ticker -> confirmed inception date (from the data
+            layer's coverage record). When given, a start-side gap FAILS unless
+            the data starts at the confirmed inception; when None (no coverage
+            info, e.g. injected synthetic loaders) the gap only warns.
     """
     has_dt_index = prices is not None and isinstance(prices.index, pd.DatetimeIndex)
     report = QCReport(
@@ -197,13 +202,23 @@ def run_price_qc(
                 )
             )
         if gap_start > coverage_tolerance_days:
+            known = (inception or {}).get(ticker)
+            genuine = known is not None and s.index.min() <= known + pd.Timedelta(
+                days=coverage_tolerance_days
+            )
+            if inception is None or genuine:
+                severity = WARN
+                why = "confirmed inception" if genuine else "late inception?"
+            else:
+                severity = FAIL
+                why = "no confirmed inception — truncated history?"
             report.findings.append(
                 QCFinding(
                     ticker,
                     "coverage_start",
-                    WARN,
+                    severity,
                     f"data starts {s.index.min().date()} vs requested "
-                    f"{report.start} (late inception?)",
+                    f"{report.start} ({why})",
                     value=float(gap_start),
                 )
             )

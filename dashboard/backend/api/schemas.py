@@ -2,7 +2,20 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
+
+from core.provenance import et_instant, report_date, stamp_for
+
+
+class ProvenanceInfo(BaseModel):
+    """Where the numbers in a response come from (core.provenance.Provenance)."""
+
+    as_of: Optional[str] = None  # "YYYY-MM-DD" (report date) or ISO UTC instant
+    as_of_kind: str  # "report_date" | "instant"
+    source: str  # "flex" | "tws_provisional"
+    currency: Optional[str] = None
+    method: str
+    label: str  # e.g. "2026-10-16 close (Flex)"
 
 
 class AccountSummaryResponse(BaseModel):
@@ -17,6 +30,16 @@ class AccountSummaryResponse(BaseModel):
     available_funds: Optional[float] = None
     excess_liquidity: Optional[float] = None
     equity: Optional[float] = None
+    # "flex" = official end-of-day close; "tws_provisional" = today's live reading
+    source: Optional[str] = None
+    # Currency of every money field above (the ?ccy= display currency)
+    currency: Optional[str] = None
+    provenance: Optional[ProvenanceInfo] = None
+
+    @field_serializer("timestamp")
+    def _timestamp(self, value):
+        # Flex close -> report date; live TWS reading -> UTC instant
+        return stamp_for(self.source, value)
 
 
 class PositionResponse(BaseModel):
@@ -34,6 +57,40 @@ class PositionResponse(BaseModel):
     market_price: Optional[float] = None
     market_value: Optional[float] = None
     unrealized_pnl: Optional[float] = None
+    # avg_cost / market_price / market_value / unrealized_pnl are in `currency`
+    # (the instrument's); the *_converted values are in `value_currency` (?ccy=)
+    value_currency: Optional[str] = None
+    market_value_converted: Optional[float] = None
+    unrealized_pnl_converted: Optional[float] = None
+    # Contract details (instruments table, by conid) and multiplier-aware values in
+    # the instrument's `currency`: nav_value = contribution to NAV (futures: their
+    # unrealized P&L), exposure = notional (options: on the underlying price; None
+    # when that price is unknown). *_converted are in `value_currency`.
+    # Batch the holdings come from: "flex" (statement as-of date) or
+    # "tws_provisional" (today's live fetch); see core.positions
+    snapshot_id: Optional[str] = None
+    snapshot_source: Optional[str] = None
+    snapshot_taken_at: Optional[datetime] = None
+    conid: Optional[str] = None
+    multiplier: Optional[float] = None
+    asset_category: Optional[str] = None
+    underlying_symbol: Optional[str] = None
+    strike: Optional[float] = None
+    expiry: Optional[datetime] = None
+    put_call: Optional[str] = None
+    nav_value: Optional[float] = None
+    exposure: Optional[float] = None
+    nav_value_converted: Optional[float] = None
+    exposure_converted: Optional[float] = None
+
+    @field_serializer("timestamp", "snapshot_taken_at")
+    def _stamps(self, value):
+        # Flex batch -> statement report date; live TWS batch -> UTC instant
+        return stamp_for(self.snapshot_source, value)
+
+    @field_serializer("expiry")
+    def _expiry(self, value):
+        return report_date(value)
 
 
 class PnLResponse(BaseModel):
@@ -47,6 +104,12 @@ class PnLResponse(BaseModel):
     total_pnl: Optional[float] = None
     net_liquidation: Optional[float] = None
     total_cash: Optional[float] = None
+    # Currency of the money fields above (the ?ccy= display currency)
+    currency: Optional[str] = None
+
+    @field_serializer("date")
+    def _date(self, value):
+        return report_date(value)  # end-of-day row: its report date
 
 
 class PnLTimeSeriesPoint(BaseModel):
@@ -62,6 +125,10 @@ class PnLTimeSeriesPoint(BaseModel):
     total_cash: Optional[float] = Field(
         None, description="Total cash in the account at this time"
     )
+
+    @field_serializer("timestamp")
+    def _timestamp(self, value):
+        return report_date(value)  # end-of-day row: its report date
 
 
 class TradeResponse(BaseModel):
@@ -82,12 +149,20 @@ class TradeResponse(BaseModel):
     commission: Optional[float] = 0.0
     realized_pnl: Optional[float] = None
     realized_pnl_base: Optional[float] = None
+    # price / commission / realized_pnl are in `currency` (the trade's);
+    # realized_pnl_converted is in `value_currency` (?ccy=)
+    value_currency: Optional[str] = None
+    realized_pnl_converted: Optional[float] = None
+
+    @field_serializer("exec_time")
+    def _exec_time(self, value):
+        return et_instant(value)  # stored as US/Eastern exchange time (Flex)
 
 
 class PerformanceMetricResponse(BaseModel):
-    """Performance metric response."""
+    """One day of account performance (computed on read, core.account_performance)."""
 
-    id: int
+    id: Optional[int] = None  # rows are computed, not stored
     account_id: str
     date: datetime
     daily_return: Optional[float] = None
@@ -102,6 +177,10 @@ class PerformanceMetricResponse(BaseModel):
     avg_win: Optional[float] = None
     avg_loss: Optional[float] = None
     profit_factor: Optional[float] = None
+
+    @field_serializer("date")
+    def _date(self, value):
+        return report_date(value)
 
 
 class ErrorResponse(BaseModel):
@@ -220,6 +299,18 @@ class PerformanceAnalyticsResponse(BaseModel):
     sortino_ratio: Optional[float] = None
     max_drawdown: Optional[float] = None
     calmar_ratio: Optional[float] = Field(None, description="Return / Max Drawdown")
+    money_weighted_return: Optional[float] = Field(
+        None, description="Annualised IRR of deposits/withdrawals and NAV"
+    )
+    money_weighted_return_period: Optional[float] = Field(
+        None, description="Money-weighted return over the whole period"
+    )
+    net_external_flows: Optional[float] = Field(
+        None, description="Deposits minus withdrawals over the period"
+    )
+    currency: Optional[str] = Field(
+        None, description="Currency of money values and of the return series"
+    )
 
     # Time series data
     returns_series: List[Dict[str, Any]] = Field(
@@ -238,10 +329,10 @@ class PerformanceAnalyticsResponse(BaseModel):
     # Benchmark comparison
     benchmark_comparison: Optional[BenchmarkComparisonResponse] = None
 
-
-# =============================================================================
-# Advanced Analytics Schemas
-# =============================================================================
+    # =============================================================================
+    # Advanced Analytics Schemas
+    # =============================================================================
+    provenance: Optional[ProvenanceInfo] = None
 
 
 class OptimizationWeightsResponse(BaseModel):

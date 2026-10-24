@@ -1,0 +1,625 @@
+<style>
+.vx { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); }
+.vx h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.vx h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.vx h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.vx p { margin: 0; max-width: 68ch; line-height: 1.5; }
+.vx .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.vx .lede { color: var(--color-fg-muted); }
+.vx .head { display: grid; gap: var(--cds-gap-sm); }
+.vx .tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.vx .tile, .vx .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-xs); align-content: start; min-width: 0; }
+.vx .tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.vx .section { display: grid; gap: var(--cds-gap-md); }
+.vx .grid2 { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.vx .grid3 { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.vx .chart { position: relative; min-height: 240px; }
+.vx .chart.sm { min-height: 170px; }
+.vx svg text { fill: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.vx .tip { position: absolute; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); pointer-events: none; white-space: nowrap; z-index: 2; }
+.vx .tip .d { color: var(--cds-text-secondary); }
+.vx .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.vx .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.vx .tablewrap { overflow-x: auto; }
+.vx table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.vx th, .vx td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.vx th:first-child, .vx td:first-child { text-align: left; }
+.vx th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.vx .neg { color: var(--color-bad); }
+.vx .pos { color: var(--color-ok); }
+.vx .fail { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: inherit; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.vx .fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+.vx [data-dash-source-state=empty] { color: transparent; }
+.vx [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+.vx ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--cds-gap-xs); max-width: 72ch; line-height: 1.5; }
+.vx table.src { font-size: var(--cds-font-size-caption); min-width: 40rem; }
+.vx table.src th, .vx table.src td { text-align: left; vertical-align: top; line-height: 1.45; }
+.vx table.src td:first-child { font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.vx .tag { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); white-space: nowrap; }
+.vx .tag.ok { color: var(--color-ok); }
+.vx .tag.warn { color: var(--color-warn); }
+.vx details.how { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-lg); }
+.vx details.how > summary { cursor: pointer; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-xs) 0; }
+.vx details.how > summary .muted { font-weight: 400; margin-left: var(--cds-gap-sm); }
+.vx details.how[open] > summary { margin-bottom: var(--cds-gap-sm); }
+.vx .how-body { display: grid; gap: var(--cds-gap-md); padding-bottom: var(--cds-pad-sm); }
+.vx .how-body h4 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+.vx .fx-list { display: grid; gap: var(--cds-gap-sm); }
+.vx .fx { display: grid; gap: var(--cds-gap-xs); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); min-width: 0; }
+.vx .fx-l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+.vx .fx-m { font-size: var(--cds-font-size-heading); overflow-x: auto; overflow-y: hidden; padding: var(--cds-pad-xs) 0; }
+.vx .mjx-d { display: block; }
+.vx .mjx-d svg { display: block; max-width: none; }
+.vx .mjx-i svg { display: inline; }
+.vx [data-tex]:not(.ready) { font-family: ui-monospace, monospace; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: pre-wrap; }
+</style>
+
+<div class="vx">
+  <header class="head" id="top">
+    <h1>VIX and cross-asset volatility</h1>
+    <p class="lede" id="takeaway">Since 2021 long Treasuries stopped hedging equity stress: the daily SPY–TLT correlation moved from
+      <b data-source="facts" data-field="value" data-where="table=corr_era&amp;key=2003–2020&amp;field=SPY_TLT" class="dash-skeleton">—</b> (2003–2020) to
+      <b data-source="facts" data-field="value" data-where="table=corr_era&amp;key=2021–2025Q1&amp;field=SPY_TLT" class="dash-skeleton">—</b> (2021 to March 2025), and in the worst equity months TLT went from
+      <b data-source="facts" data-field="value" data-where="table=worst_months&amp;key=2003–2020&amp;field=TLT" class="dash-skeleton">—</b>% to
+      <b data-source="facts" data-field="value" data-where="table=worst_months&amp;key=2021–2025Q1&amp;field=TLT" class="dash-skeleton">—</b>% on average.</p>
+    <p class="muted">Daily data 1990 → 25 Mar 2025. Exploratory study, descriptive statistics only.</p>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><span class="muted">VIX median, 1990–2025</span><span class="big dash-skeleton" data-source="facts" data-field="value" data-where="table=headline&amp;key=vix_median">—</span><span class="muted">mean <span data-source="facts" data-field="value" data-where="table=headline&amp;key=vix_mean">—</span>, 95th pct <span data-source="facts" data-field="value" data-where="table=headline&amp;key=vix_p95">—</span></span></div>
+    <div class="tile"><span class="muted">Half-life of a VIX shock</span><span class="big dash-skeleton" data-source="facts" data-field="value" data-where="table=headline&amp;key=vix_half_life_days">—</span><span class="muted">trading days, 1-session AR(1) on log VIX; slower at longer horizons</span></div>
+    <div class="tile"><span class="muted">Implied above realised vol</span><span class="big dash-skeleton" data-source="facts" data-field="value" data-where="table=headline&amp;key=vrp_share_positive">—</span><span class="muted">of days; mean gap <span data-source="facts" data-field="value" data-where="table=headline&amp;key=vrp_mean">—</span> vol pts</span></div>
+    <div class="tile"><span class="muted">VIX above VIX3M</span><span class="big dash-skeleton" data-source="facts" data-field="value" data-where="table=headline&amp;key=ts_backwardation_share">—</span><span class="muted">of days since 2006 (inverted curve)</span></div>
+  </div>
+
+  <section class="section" id="sources">
+    <h2>Where the data come from</h2>
+    <p class="muted">Every series stops at 25 Mar 2025. The three files behind this page (downloadable from Sources) are outputs of the study script <code>vix_study.py</code>, not raw vendor files.</p>
+    <div class="card"><div class="tablewrap"><table class="src" id="t-sources">
+      <thead><tr><th>Data</th><th>Series</th><th>Origin</th><th>Check status</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td>ETF total returns</td><td>SPY, TLT, GLD (IEF loaded, not used yet)</td><td>Yahoo Finance via yfinance, stored in the project data lake (daily US ETF bars)</td><td><span class="tag ok">Verified, signed off</span></td><td>Returns, realised vol, correlations, hedge tests</td></tr>
+        <tr><td>Treasury yield and breakeven</td><td>DGS10 (10-year yield), T10YIE (10-year breakeven)</td><td>FRED (St. Louis Fed), stored in the project data lake</td><td><span class="tag ok">Verified, signed off</span></td><td>10-year yield change on VIX shock days; T10YIE is loaded but not charted yet</td></tr>
+        <tr><td>Equity implied vol</td><td>VIX (30-day), VIX3M (3-month)</td><td>Cboe indices; daily closes pulled from Yahoo Finance via yfinance</td><td><span class="tag warn">Not verified</span></td><td>VIX level, spikes, term structure, VRP, regimes</td></tr>
+        <tr><td>Treasury implied vol</td><td>MOVE</td><td>ICE BofA MOVE index; daily closes from Yahoo Finance via yfinance</td><td><span class="tag warn">Not verified</span></td><td>Cross-vol chart and correlation with VIX</td></tr>
+        <tr><td>Gold implied vol</td><td>GVZ</td><td>Cboe Gold ETF Volatility Index; daily closes from Yahoo Finance via yfinance</td><td><span class="tag warn">Not verified</span></td><td>Cross-vol chart and correlation with VIX</td></tr>
+        <tr><td>CME futures and options</td><td>None yet</td><td>CME data (Databento, in the data lake) are not used in this study. ES options are a candidate for rebuilding implied vol from verified data.</td><td><span class="tag">Not used</span></td><td>—</td></tr>
+      </tbody></table></div></div>
+    <details class="how" id="how-conventions"><summary>Conventions used throughout<span class="muted">notation, timing, units</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Daily total return (adjusted close, dividends reinvested)</div><div class="fx-m"><span class="mjx-d" data-tex="m1" role="img" aria-label="r_t = \frac{P^{\text{adj}}_t}{P^{\text{adj}}_{t-1}} - 1">r_t = \frac{P^{\text{adj}}_t}{P^{\text{adj}}_{t-1}} - 1</span></div></div>
+      <div class="fx"><div class="fx-l">Annualised volatility, in % points (the unit VIX is quoted in)</div><div class="fx-m"><span class="mjx-d" data-tex="m2" role="img" aria-label="\sigma^{\text{ann}} = 100\,\sqrt{252}\;\operatorname{sd}(r_t)">\sigma^{\text{ann}} = 100\,\sqrt{252}\;\operatorname{sd}(r_t)</span></div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li><span class="mjx-i" data-tex="m36" role="img" aria-label="t">t</span> counts NYSE trading sessions. 21 sessions stand in for VIX's 30 calendar days.</li>
+      <li>VIX and VIX3M close at 4:15 pm ET, the ETFs at 4:00 pm. Same-day comparisons ignore that 15-minute gap.</li>
+      <li>FRED series are used on their reference date, not shifted to publication. That is fine for describing same-day moves, but not for a backtest.</li>
+      <li>Everything here is descriptive: no significance tests, no transaction costs, nothing tuned.</li>
+    </ul>
+  </div>
+</details>
+  </section>
+
+  <section class="section" id="vix-history">
+    <h2>VIX spends most of its time low and spikes fast</h2>
+    <p>VIX was above 30 on <b data-source="facts" data-field="value" data-where="table=headline&amp;key=vix_share_above_30">—</b> of days. Spikes fade quickly: the largest peaks gave back half their rise within days, and even March 2020 took only about three weeks.</p>
+    <div class="grid2">
+      <div class="card"><h3>VIX, weekly close</h3><span class="muted">Dashed line at 30</span><div class="chart" id="c-vix" data-source="weekly"></div></div>
+      <div class="card"><h3>Largest spikes</h3><span class="muted">Peaks at least 120 sessions apart; pre-spike level = median of the prior 60 sessions</span>
+        <div class="tablewrap"><table id="t-episodes" data-source="episodes" data-row-key="peak_date">
+          <thead><tr><th data-field="peak_date">Peak date</th><th data-field="peak">Peak</th><th data-field="pre_level">Pre-spike</th><th data-field="days_to_half">Sessions to half</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <details class="how" id="how-vix"><summary>Formulas and assumptions<span class="muted">half-life, spike table</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">AR(1) on log VIX, fitted by OLS on daily closes</div><div class="fx-m"><span class="mjx-d" data-tex="m3" role="img" aria-label="\ln \mathrm{VIX}_t = a + b\,\ln \mathrm{VIX}_{t-1} + \varepsilon_t">\ln \mathrm{VIX}_t = a + b\,\ln \mathrm{VIX}_{t-1} + \varepsilon_t</span></div></div>
+      <div class="fx"><div class="fx-l">Half-life of a shock, in sessions (tile above)</div><div class="fx-m"><span class="mjx-d" data-tex="m4" role="img" aria-label="h = \frac{\ln 0.5}{\ln b} = \frac{\ln 2}{\kappa}">h = \frac{\ln 0.5}{\ln b} = \frac{\ln 2}{\kappa}</span></div></div>
+      <div class="fx"><div class="fx-l">The same fit read as a continuous-time OU process (FIRV ch.2), with <span class="mjx-i" data-tex="m37" role="img" aria-label="x_t = \ln \mathrm{VIX}_t">x_t = \ln \mathrm{VIX}_t</span></div><div class="fx-m"><span class="mjx-d" data-tex="m5" role="img" aria-label="dx_t = \kappa\,(\mu - x_t)\,dt + \sigma\,dW_t">dx_t = \kappa\,(\mu - x_t)\,dt + \sigma\,dW_t</span></div></div>
+      <div class="fx"><div class="fx-l">Mapping from the AR(1) coefficients, with <span class="mjx-i" data-tex="m38" role="img" aria-label="\Delta = 1">\Delta = 1</span> session</div><div class="fx-m"><span class="mjx-d" data-tex="m6" role="img" aria-label="\kappa = -\frac{\ln b}{\Delta}, \qquad \mu = \frac{a}{1-b}">\kappa = -\frac{\ln b}{\Delta}, \qquad \mu = \frac{a}{1-b}</span></div></div>
+      <div class="fx"><div class="fx-l">Diffusion and half-life, with <span class="mjx-i" data-tex="m39" role="img" aria-label="\sigma_\varepsilon">\sigma_\varepsilon</span> the residual standard deviation</div><div class="fx-m"><span class="mjx-d" data-tex="m7" role="img" aria-label="\sigma = \sigma_\varepsilon\sqrt{\frac{2\kappa}{1-b^{2}}}, \qquad t_{1/2} = \frac{\ln 2}{\kappa}">\sigma = \sigma_\varepsilon\sqrt{\frac{2\kappa}{1-b^{2}}}, \qquad t_{1/2} = \frac{\ln 2}{\kappa}</span></div></div>
+      <div class="fx"><div class="fx-l">Pre-spike level for a peak <span class="mjx-i" data-tex="m40" role="img" aria-label="P">P</span> on day <span class="mjx-i" data-tex="m41" role="img" aria-label="t">t</span></div><div class="fx-m"><span class="mjx-d" data-tex="m8" role="img" aria-label="B = \operatorname{median}\left(\mathrm{VIX}_{t-60},\,\dots,\,\mathrm{VIX}_{t-1}\right)">B = \operatorname{median}\left(\mathrm{VIX}_{t-60},\,\dots,\,\mathrm{VIX}_{t-1}\right)</span></div></div>
+      <div class="fx"><div class="fx-l">Sessions to half (spike table)</div><div class="fx-m"><span class="mjx-d" data-tex="m9" role="img" aria-label="k^{*} = \min\left\{\,k \ge 0 \;:\; \mathrm{VIX}_{t+k} \le B + \tfrac{1}{2}\,(P - B)\,\right\}">k^{*} = \min\left\{\,k \ge 0 \;:\; \mathrm{VIX}_{t+k} \le B + \tfrac{1}{2}\,(P - B)\,\right\}</span></div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>Reference: FIRV ch.2 (Huggins &amp; Schaller, <i>Fixed Income Relative Value Analysis</i>, 2nd ed.), your notes in <code>knowledge/books/2026-03-26_fixed_income_relative_value_analysis_2e/notes/ch02_notes.md</code>. The mapping is the same as <code>fit_ou</code> in that book's <code>01_mean_reversion</code> notebook.</li>
+      <li>One fit over every close since 1990, which assumes a single, constant speed of mean reversion. The next section tests that assumption, and it fails.</li>
+      <li>Big spikes revert much faster than that average (see the table), so <span class="mjx-i" data-tex="m42" role="img" aria-label="h">h</span> describes the typical drift in calm periods, not the retracement after a spike.</li>
+      <li>Peaks are picked greedily: take the highest close, skip every day within 120 sessions of a peak already chosen, and repeat until there are eight.</li>
+      <li>Closes only. Intraday highs were higher than the peaks shown.</li>
+    </ul>
+  </div>
+</details>
+  </section>
+
+
+  <section class="section" id="ou-test">
+    <h2>VIX is not one mean-reverting process: a fast part fades in weeks, a slow part over a year</h2>
+    <p>Following FIRV ch.2, the OU fit is the baseline and the test is whether its speed depends on the level or on the horizon. The level matters little for the drift: the expected next-session move stays close to the OU line at every VIX level, although log VIX gets more volatile as VIX rises. The horizon matters a lot. Regressing over <i>h</i> sessions gives an implied half-life of
+      <b data-source="ou_fit" data-field="value" data-where="key=hl_h1" class="dash-skeleton">—</b> sessions at one day,
+      <b data-source="ou_fit" data-field="value" data-where="key=hl_h21" class="dash-skeleton">—</b> at a month and
+      <b data-source="ou_fit" data-field="value" data-where="key=hl_h252" class="dash-skeleton">—</b> at a year; simulated OU paths stay below
+      <b data-source="ou_fit" data-field="value" data-where="key=null_hl_h252_hi" class="dash-skeleton">—</b> at a year. A two-speed fit puts
+      <b data-source="ou_fit" data-field="value" data-where="key=w_fast" class="dash-skeleton">—</b> of the variation in a part with a half-life of
+      <b data-source="ou_fit" data-field="value" data-where="key=hl_fast" class="dash-skeleton">—</b> sessions and the rest in one of
+      <b data-source="ou_fit" data-field="value" data-where="key=hl_slow" class="dash-skeleton">—</b>.</p>
+    <div class="grid2">
+      <div class="card"><h3>Implied half-life by forecast horizon</h3><span class="muted">Sessions; shaded = 5–95% range on simulated OU paths</span>
+        <div class="legend" id="lg-hlh" data-source="hl_horizon"></div><div class="chart" id="c-hlh" data-source="hl_horizon"></div></div>
+      <div class="card"><h3>Half-life by starting VIX level</h3><span class="muted">Sessions for the average path to close half the gap to equilibrium; blank when the start is too close to it</span>
+        <div class="tablewrap"><table id="t-hll" data-source="hl_level" data-row-key="bucket">
+          <thead><tr><th data-field="bucket">VIX at start</th><th data-field="days">Days</th><th data-field="hl_empirical">Observed</th><th data-field="hl_np_model">Kernel model</th><th data-field="hl_ou">OU</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><h3>Expected next-session change in VIX, by level</h3><span class="muted">% per session; local-linear kernel estimate vs OU, shaded = OU null band</span>
+        <div class="legend" id="lg-drift" data-source="drift_curve"></div><div class="chart" id="c-drift" data-source="drift_curve"></div></div>
+      <div class="card"><h3>Daily volatility of log VIX, by level</h3><span class="muted">% per session; kernel estimate vs the OU constant</span>
+        <div class="legend" id="lg-diff" data-source="drift_curve"></div><div class="chart" id="c-diff" data-source="drift_curve"></div></div>
+    </div>
+    <details class="how" id="how-ou"><summary>Formulas and assumptions<span class="muted">OU test, kernel drift, two speeds</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">OU conditional mean over a horizon of <span class="mjx-i" data-tex="m65" role="img" aria-label="h">h</span> sessions (FIRV ch.2)</div><div class="fx-m"><span class="mjx-d" data-tex="m27" role="img" aria-label="\mathbb{E}\left[x_{t+h} \mid x_t\right] = \mu + (x_t - \mu)\,e^{-\kappa h}">\mathbb{E}\left[x_{t+h} \mid x_t\right] = \mu + (x_t - \mu)\,e^{-\kappa h}</span></div></div>
+      <div class="fx"><div class="fx-l">Implied half-life at horizon <span class="mjx-i" data-tex="m66" role="img" aria-label="h">h</span>, from the OLS fit <span class="mjx-i" data-tex="m67" role="img" aria-label="x_{t+h} = a_h + b_h\,x_t + e_{t+h}">x_{t+h} = a_h + b_h\,x_t + e_{t+h}</span></div><div class="fx-m"><span class="mjx-d" data-tex="m28" role="img" aria-label="t_{1/2}(h) = \frac{h\,\ln 2}{-\ln b_h}">t_{1/2}(h) = \frac{h\,\ln 2}{-\ln b_h}</span></div></div>
+      <div class="fx"><div class="fx-l">Under OU, <span class="mjx-i" data-tex="m68" role="img" aria-label="b_h = e^{-\kappa h}">b_h = e^{-\kappa h}</span>, so the implied half-life is the same at every horizon</div><div class="fx-m"><span class="mjx-d" data-tex="m29" role="img" aria-label="t_{1/2}(h) = \frac{\ln 2}{\kappa} \quad \text{for all } h">t_{1/2}(h) = \frac{\ln 2}{\kappa} \quad \text{for all } h</span></div></div>
+      <div class="fx"><div class="fx-l">State-dependent alternative: drift and diffusion are functions of the level</div><div class="fx-m"><span class="mjx-d" data-tex="m30" role="img" aria-label="dx_t = m(x_t)\,dt + s(x_t)\,dW_t">dx_t = m(x_t)\,dt + s(x_t)\,dW_t</span></div></div>
+      <div class="fx"><div class="fx-l">Local-linear kernel estimate of the drift at level <span class="mjx-i" data-tex="m69" role="img" aria-label="x">x</span> (Stanton 1997, first order)</div><div class="fx-m"><span class="mjx-d" data-tex="m31" role="img" aria-label="\hat m(x) = \hat\alpha_0, \qquad (\hat\alpha_0, \hat\alpha_1) = \arg\min_{\alpha} \sum_t K_\eta(x_t - x)\,\bigl(\Delta x_{t+1} - \alpha_0 - \alpha_1 (x_t - x)\bigr)^2">\hat m(x) = \hat\alpha_0, \qquad (\hat\alpha_0, \hat\alpha_1) = \arg\min_{\alpha} \sum_t K_\eta(x_t - x)\,\bigl(\Delta x_{t+1} - \alpha_0 - \alpha_1 (x_t - x)\bigr)^2</span></div></div>
+      <div class="fx"><div class="fx-l">Gaussian kernel with Silverman's bandwidth</div><div class="fx-m"><span class="mjx-d" data-tex="m32" role="img" aria-label="K_\eta(u) = \exp\!\left(-\frac{u^2}{2\eta^2}\right), \qquad \eta = 1.06\,\hat\sigma_x\,n^{-1/5}">K_\eta(u) = \exp\!\left(-\frac{u^2}{2\eta^2}\right), \qquad \eta = 1.06\,\hat\sigma_x\,n^{-1/5}</span></div></div>
+      <div class="fx"><div class="fx-l">Kernel estimate of the diffusion (daily volatility of log VIX)</div><div class="fx-m"><span class="mjx-d" data-tex="m33" role="img" aria-label="\hat s^{2}(x) = \frac{\sum_t K_\eta(x_t - x)\,\Delta x_{t+1}^{2}}{\sum_t K_\eta(x_t - x)} - \hat m(x)^{2}">\hat s^{2}(x) = \frac{\sum_t K_\eta(x_t - x)\,\Delta x_{t+1}^{2}}{\sum_t K_\eta(x_t - x)} - \hat m(x)^{2}</span></div></div>
+      <div class="fx"><div class="fx-l">Two-speed fit to the autocorrelation of log VIX, lags 1 to 252</div><div class="fx-m"><span class="mjx-d" data-tex="m34" role="img" aria-label="\rho(h) = w\,b_1^{\,h} + (1 - w)\,b_2^{\,h}, \qquad t_{1/2}^{\text{fast}} = \frac{\ln 2}{-\ln b_1}, \quad t_{1/2}^{\text{slow}} = \frac{\ln 2}{-\ln b_2}">\rho(h) = w\,b_1^{\,h} + (1 - w)\,b_2^{\,h}, \qquad t_{1/2}^{\text{fast}} = \frac{\ln 2}{-\ln b_1}, \quad t_{1/2}^{\text{slow}} = \frac{\ln 2}{-\ln b_2}</span></div></div>
+      <div class="fx"><div class="fx-l">Empirical half-life for starts in level bucket <span class="mjx-i" data-tex="m70" role="img" aria-label="B">B</span>, where <span class="mjx-i" data-tex="m71" role="img" aria-label="m^{*}">m^{*}</span> is the level at which <span class="mjx-i" data-tex="m72" role="img" aria-label="\hat m = 0">\hat m = 0</span></div><div class="fx-m"><span class="mjx-d" data-tex="m35" role="img" aria-label="k^{*}(B) = \min\Bigl\{\, k \;:\; \overline{x_{t+k} - m^{*}} \le \tfrac{1}{2}\,\overline{x_t - m^{*}} \Bigr\}, \qquad \text{averages over } t : \mathrm{VIX}_t \in B">k^{*}(B) = \min\Bigl\{\, k \;:\; \overline{x_{t+k} - m^{*}} \le \tfrac{1}{2}\,\overline{x_t - m^{*}} \Bigr\}, \qquad \text{averages over } t : \mathrm{VIX}_t \in B</span></div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>Workflow from FIRV ch.2 (Huggins &amp; Schaller, 2nd ed.): fit a constant-parameter OU as the baseline, then test whether drift and diffusion vary with the state. The chapter's "nonparametric drift and diffusion" step is done here for log VIX, which is still a TODO in the book's own notebook.</li>
+      <li>Kernel drift estimates are known to show false nonlinearity in the tails even when the truth is linear (Chapman &amp; Pearson 2000; see also your Aït-Sahalia 1996 notes). So every estimator here is also run on 200 Gaussian OU paths simulated from the fitted baseline, with the same length and start. The shaded bands are the 5–95% range of those runs.</li>
+      <li>That null has no jumps and no volatility clustering, so it is narrower than a realistic one. The horizon result still clears it by a wide margin. The drift result does not, and is reported as "close to OU".</li>
+      <li>Long-horizon regressions overlap. About 35 years hold only a few dozen independent slow cycles, so the slow half-life is imprecise.</li>
+      <li>The two-speed fit misses the first few days: it implies about 53 sessions at <span class="mjx-i" data-tex="m73" role="img" aria-label="h = 1">h = 1</span> against 36 measured. A third, faster part is likely, such as jumps that retrace within days, as in the spike table.</li>
+      <li>The kernel model's half-life by level comes from 4,000 Monte Carlo paths of <span class="mjx-i" data-tex="m74" role="img" aria-label="\hat m, \hat s">\hat m, \hat s</span>. It depends only on today's level, so it cannot show memory, which is why it stays near the OU value while the empirical half-life does not.</li>
+      <li>The drift and volatility curves are drawn only where at least 50 effective days sit under the kernel.</li>
+    </ul>
+  </div>
+</details>
+  </section>
+
+  <section class="section" id="term-structure">
+    <h2>An inverted VIX curve marks stress, and extreme inversion has preceded further losses</h2>
+    <p>The ratio of VIX to 3-month VIX sits below 1 in calm markets. Mild inversion (1.00–1.10) was followed by the best average SPY return over the next 21 sessions; beyond 1.10 the average turned negative. Windows overlap and the extreme bucket is small, so treat this as description, not a tested signal.</p>
+    <div class="grid2">
+      <div class="card"><h3>VIX / VIX3M, weekly</h3><span class="muted">Above 1 = backwardation</span><div class="chart" id="c-ts" data-source="weekly"></div></div>
+      <div class="card"><h3>SPY total return over the next 21 sessions, by ratio</h3><span class="muted">Mean %, daily observations 2006–2025</span><div class="chart" id="c-tsb" data-source="ts_buckets"></div></div>
+    </div>
+    <details class="how" id="how-ts"><summary>Formulas and assumptions<span class="muted">term-structure ratio, forward return</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Term-structure ratio, from same-day closes (above 1 = backwardation)</div><div class="fx-m"><span class="mjx-d" data-tex="m10" role="img" aria-label="R_t = \frac{\mathrm{VIX}_t}{\mathrm{VIX3M}_t}">R_t = \frac{\mathrm{VIX}_t}{\mathrm{VIX3M}_t}</span></div></div>
+      <div class="fx"><div class="fx-l">SPY total return over the next 21 sessions</div><div class="fx-m"><span class="mjx-d" data-tex="m11" role="img" aria-label="F_t = \prod_{i=1}^{21}\left(1 + r^{\text{SPY}}_{t+i}\right) - 1">F_t = \prod_{i=1}^{21}\left(1 + r^{\text{SPY}}_{t+i}\right) - 1</span></div></div>
+      <div class="fx"><div class="fx-l">Buckets of the ratio (right-closed)</div><div class="fx-m"><span class="mjx-d" data-tex="m12" role="img" aria-label="b \in \bigl\{(0,\,0.85],\ (0.85,\,0.95],\ (0.95,\,1],\ (1,\,1.10],\ (1.10,\,\infty)\bigr\}">b \in \bigl\{(0,\,0.85],\ (0.85,\,0.95],\ (0.95,\,1],\ (1,\,1.10],\ (1.10,\,\infty)\bigr\}</span></div></div>
+      <div class="fx"><div class="fx-l">Bar height: mean forward return over the <span class="mjx-i" data-tex="m43" role="img" aria-label="N_b">N_b</span> days in bucket <span class="mjx-i" data-tex="m44" role="img" aria-label="b">b</span></div><div class="fx-m"><span class="mjx-d" data-tex="m13" role="img" aria-label="\bar F_b = \frac{1}{N_b}\sum_{t\,:\,R_t \in b} F_t">\bar F_b = \frac{1}{N_b}\sum_{t\,:\,R_t \in b} F_t</span></div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>No look-ahead: <span class="mjx-i" data-tex="m45" role="img" aria-label="R_t">R_t</span> is known at day <span class="mjx-i" data-tex="m46" role="img" aria-label="t">t</span>'s close, and <span class="mjx-i" data-tex="m47" role="img" aria-label="F_t">F_t</span> starts with the next session.</li>
+      <li>Every day is a sample, so consecutive windows share 20 of their 21 returns. The effective sample is roughly <span class="mjx-i" data-tex="m48" role="img" aria-label="N_b / 21">N_b / 21</span>, and the extreme bucket covers only a handful of independent episodes.</li>
+      <li>No standard errors yet. This is a description, not a tested signal.</li>
+    </ul>
+  </div>
+</details>
+  </section>
+
+  <section class="section" id="vrp">
+    <h2>Implied vol usually sits above the vol that follows</h2>
+    <p>The gap between VIX and SPY's realised volatility over the next 21 sessions averaged <b data-source="facts" data-field="value" data-where="table=headline&amp;key=vrp_mean">—</b> vol points (median <b data-source="facts" data-field="value" data-where="table=headline&amp;key=vrp_median">—</b>). It turns sharply negative in the month before a shock, when the volatility that follows outruns what VIX priced: February 2020, September–October 2008, July 2011, January 2018.</p>
+    <div class="card"><h3>VIX minus forward 21-session realised vol, monthly mean</h3><span class="muted">Vol points; below zero = realised vol exceeded implied</span><div class="chart" id="c-vrp" data-source="vrp"></div></div>
+    <details class="how" id="how-vrp"><summary>Formulas and assumptions<span class="muted">volatility risk premium</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">What VIX measures (approximately): 30-day risk-neutral expected variance, as a vol</div><div class="fx-m"><span class="mjx-d" data-tex="m14" role="img" aria-label="\mathrm{VIX}_t \approx 100\,\sqrt{\mathbb{E}^{\mathbb{Q}}_t\!\left[\frac{1}{\tau}\int_t^{t+\tau}\sigma_s^2\,ds\right]}, \qquad \tau = 30 \text{ calendar days}">\mathrm{VIX}_t \approx 100\,\sqrt{\mathbb{E}^{\mathbb{Q}}_t\!\left[\frac{1}{\tau}\int_t^{t+\tau}\sigma_s^2\,ds\right]}, \qquad \tau = 30 \text{ calendar days}</span></div></div>
+      <div class="fx"><div class="fx-l">SPY realised volatility over the next 21 sessions, close to close</div><div class="fx-m"><span class="mjx-d" data-tex="m15" role="img" aria-label="\mathrm{RV}^{\text{fwd}}_t = 100\,\sqrt{252}\;\operatorname{sd}\!\left(r^{\text{SPY}}_{t+1},\,\dots,\,r^{\text{SPY}}_{t+21}\right)">\mathrm{RV}^{\text{fwd}}_t = 100\,\sqrt{252}\;\operatorname{sd}\!\left(r^{\text{SPY}}_{t+1},\,\dots,\,r^{\text{SPY}}_{t+21}\right)</span></div></div>
+      <div class="fx"><div class="fx-l">Volatility risk premium, in vol points</div><div class="fx-m"><span class="mjx-d" data-tex="m16" role="img" aria-label="\mathrm{VRP}_t = \mathrm{VIX}_t - \mathrm{RV}^{\text{fwd}}_t">\mathrm{VRP}_t = \mathrm{VIX}_t - \mathrm{RV}^{\text{fwd}}_t</span></div></div>
+      <div class="fx"><div class="fx-l">Chart: calendar-month mean. Tile: share of days with a positive premium</div><div class="fx-m"><span class="mjx-d" data-tex="m17" role="img" aria-label="\overline{\mathrm{VRP}}_m = \frac{1}{|m|}\sum_{t \in m}\mathrm{VRP}_t, \qquad \text{share} = \frac{1}{N}\sum_{t}\mathbf{1}\{\mathrm{VRP}_t &gt; 0\}">\overline{\mathrm{VRP}}_m = \frac{1}{|m|}\sum_{t \in m}\mathrm{VRP}_t, \qquad \text{share} = \frac{1}{N}\sum_{t}\mathbf{1}\{\mathrm{VRP}_t &gt; 0\}</span></div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>This is measured after the fact: <span class="mjx-i" data-tex="m49" role="img" aria-label="\mathrm{RV}^{\text{fwd}}_t">\mathrm{RV}^{\text{fwd}}_t</span> uses volatility that came after <span class="mjx-i" data-tex="m50" role="img" aria-label="t">t</span>, so it says how well VIX priced what followed. It is not a signal you could trade on day <span class="mjx-i" data-tex="m51" role="img" aria-label="t">t</span>.</li>
+      <li>The premium compares a vol with a vol, not a variance with a variance. Jensen's gap <span class="mjx-i" data-tex="m52" role="img" aria-label="\sqrt{\mathbb{E}[\sigma^2]} \ge \mathbb{E}[\sigma]">\sqrt{\mathbb{E}[\sigma^2]} \ge \mathbb{E}[\sigma]</span>, sample error over 21 days, and SPY's small differences from the index are ignored.</li>
+      <li>The sample starts with SPY (February 1993).</li>
+    </ul>
+  </div>
+</details>
+  </section>
+
+  <section class="section" id="hedges">
+    <h2>Treasuries stopped hedging equity sell-offs after 2021; gold never reliably did on the day</h2>
+    <p>On the 5% of days with the largest VIX rise (≥ <b data-source="facts" data-field="value" data-where="table=headline&amp;key=shock_threshold">—</b> points), TLT used to rally about 1% while the 10-year yield fell about 6 bp. Since 2021 that cushion is close to zero, and in the worst equity months TLT fell alongside stocks.</p>
+    <div class="card"><h3>Rolling 1-year correlation of daily returns with SPY</h3>
+      <div class="legend" id="lg-corr" data-source="weekly"></div>
+      <div class="chart" id="c-corr" data-source="weekly"></div></div>
+    <div class="grid2">
+      <div class="card"><h3>Average return on VIX shock days</h3><span class="muted">%, same day</span><div class="legend" id="lg-shock" data-source="era_compare"></div><div class="chart" id="c-shock" data-source="era_compare"></div></div>
+      <div class="card"><h3>Average return in SPY's worst 10% of months</h3><span class="muted">%, calendar months since 2003</span><div class="legend" id="lg-worst" data-source="era_compare"></div><div class="chart" id="c-worst" data-source="era_compare"></div></div>
+    </div>
+    <details class="how" id="how-hedges"><summary>Formulas and assumptions<span class="muted">shock days, worst months, correlation</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">VIX shock day: the top 5% of daily VIX rises</div><div class="fx-m"><span class="mjx-d" data-tex="m18" role="img" aria-label="\Delta\mathrm{VIX}_t = \mathrm{VIX}_t - \mathrm{VIX}_{t-1}, \qquad t \in S \iff \Delta\mathrm{VIX}_t \ge q_{0.95}(\Delta\mathrm{VIX})">\Delta\mathrm{VIX}_t = \mathrm{VIX}_t - \mathrm{VIX}_{t-1}, \qquad t \in S \iff \Delta\mathrm{VIX}_t \ge q_{0.95}(\Delta\mathrm{VIX})</span></div></div>
+      <div class="fx"><div class="fx-l">Same-day 10-year yield change, in basis points</div><div class="fx-m"><span class="mjx-d" data-tex="m19" role="img" aria-label="\Delta y_t = 100\,\bigl(\mathrm{DGS10}_t - \mathrm{DGS10}_{t-1}\bigr)">\Delta y_t = 100\,\bigl(\mathrm{DGS10}_t - \mathrm{DGS10}_{t-1}\bigr)</span></div></div>
+      <div class="fx"><div class="fx-l">Shock-day bar for ETF <span class="mjx-i" data-tex="m53" role="img" aria-label="X">X</span> in era <span class="mjx-i" data-tex="m54" role="img" aria-label="e">e</span></div><div class="fx-m"><span class="mjx-d" data-tex="m20" role="img" aria-label="\bar r^{X}_{e} = \frac{1}{|S_e|}\sum_{t \in S_e} r^{X}_t, \qquad X \in \{\text{SPY},\,\text{TLT},\,\text{GLD}\}">\bar r^{X}_{e} = \frac{1}{|S_e|}\sum_{t \in S_e} r^{X}_t, \qquad X \in \{\text{SPY},\,\text{TLT},\,\text{GLD}\}</span></div></div>
+      <div class="fx"><div class="fx-l">Monthly return, and SPY's worst 10% of months</div><div class="fx-m"><span class="mjx-d" data-tex="m21" role="img" aria-label="R^{X}_m = \prod_{t \in m}\left(1 + r^{X}_t\right) - 1, \qquad W = \bigl\{\, m : R^{\text{SPY}}_m \le q_{0.10}\bigl(R^{\text{SPY}}\bigr) \bigr\}">R^{X}_m = \prod_{t \in m}\left(1 + r^{X}_t\right) - 1, \qquad W = \bigl\{\, m : R^{\text{SPY}}_m \le q_{0.10}\bigl(R^{\text{SPY}}\bigr) \bigr\}</span></div></div>
+      <div class="fx"><div class="fx-l">Worst-month bar for ETF <span class="mjx-i" data-tex="m55" role="img" aria-label="X">X</span> in era <span class="mjx-i" data-tex="m56" role="img" aria-label="e">e</span></div><div class="fx-m"><span class="mjx-d" data-tex="m22" role="img" aria-label="\bar R^{X}_{e} = \frac{1}{|W_e|}\sum_{m \in W_e} R^{X}_m">\bar R^{X}_{e} = \frac{1}{|W_e|}\sum_{m \in W_e} R^{X}_m</span></div></div>
+      <div class="fx"><div class="fx-l">Rolling 1-year correlation (chart, sampled each Friday)</div><div class="fx-m"><span class="mjx-d" data-tex="m23" role="img" aria-label="\rho_t = \operatorname{corr}\bigl(r^{\text{SPY}}_s,\ r^{X}_s\bigr), \qquad s = t-251,\,\dots,\,t">\rho_t = \operatorname{corr}\bigl(r^{\text{SPY}}_s,\ r^{X}_s\bigr), \qquad s = t-251,\,\dots,\,t</span></div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>The eras are 2003–2020 and 2021 to 25 Mar 2025. The 2021 split was chosen by eye from the rolling chart, not estimated, so it flatters the contrast.</li>
+      <li><span class="mjx-i" data-tex="m57" role="img" aria-label="q_{0.95}">q_{0.95}</span> and <span class="mjx-i" data-tex="m58" role="img" aria-label="q_{0.10}">q_{0.10}</span> are each computed once over the pooled sample, then split by era. Most worst months and shock days fall in the long first era.</li>
+      <li>A day counts only when SPY, TLT and GLD all have a return, so the shock-day and correlation samples really start on 19 Nov 2004, GLD's first day.</li>
+      <li>Missing DGS10 days carry the previous yield forward. The era correlations in the headline are Pearson correlations over every day in the era.</li>
+    </ul>
+  </div>
+</details>
+  </section>
+
+  <section class="section" id="other-vol">
+    <h2>Rates and gold volatility move partly with VIX</h2>
+    <p>Daily changes in VIX correlate <b data-source="facts" data-field="value" data-where="table=headline&amp;key=volcorr_MOVE">—</b> with the MOVE index (Treasury implied vol) and <b data-source="facts" data-field="value" data-where="table=headline&amp;key=volcorr_GVZ">—</b> with GVZ (gold implied vol). Each chart has its own scale: MOVE is in basis points of yield, VIX and GVZ in vol points.</p>
+    <div class="grid3">
+      <div class="card"><h3>VIX</h3><div class="chart sm" id="c-m-vix" data-source="weekly"></div></div>
+      <div class="card"><h3>MOVE</h3><div class="chart sm" id="c-m-move" data-source="weekly"></div></div>
+      <div class="card"><h3>GVZ</h3><div class="chart sm" id="c-m-gvz" data-source="weekly"></div></div>
+    </div>
+    <details class="how" id="how-othervol"><summary>Formulas and assumptions<span class="muted">vol-index correlation</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Correlation of daily % changes</div><div class="fx-m"><span class="mjx-d" data-tex="m24" role="img" aria-label="\rho_Z = \operatorname{corr}\!\left(\frac{\mathrm{VIX}_t}{\mathrm{VIX}_{t-1}} - 1,\ \frac{Z_t}{Z_{t-1}} - 1\right), \qquad Z \in \{\mathrm{MOVE},\,\mathrm{GVZ}\}">\rho_Z = \operatorname{corr}\!\left(\frac{\mathrm{VIX}_t}{\mathrm{VIX}_{t-1}} - 1,\ \frac{Z_t}{Z_{t-1}} - 1\right), \qquad Z \in \{\mathrm{MOVE},\,\mathrm{GVZ}\}</span></div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>Each pair uses the days both indices exist on Yahoo Finance: MOVE from November 2002, GVZ from June 2008.</li>
+      <li>A missing close carries the previous one forward, which counts as a zero change that day and pulls <span class="mjx-i" data-tex="m59" role="img" aria-label="\rho_Z">\rho_Z</span> down slightly.</li>
+      <li>MOVE measures Treasury yield vol in basis points (normal vol of one-month Treasury options). VIX and GVZ are in % (lognormal) vol. Only percentage changes are compared, never levels.</li>
+    </ul>
+  </div>
+</details>
+  </section>
+
+  <section class="section" id="regimes">
+    <h2>Returns by VIX regime</h2>
+    <p>Next-day returns grouped by the prior close's VIX quintile, annualised, from November 2004 (GLD's first day) to March 2025. SPY's volatility is about four times higher in the most stressed fifth than in the calmest; TLT's doubles and gold's rises by about half.</p>
+    <div class="card"><span class="muted">Quintile edges (VIX): <span id="edges" data-source="regime_edges">—</span></span>
+      <div class="tablewrap"><table id="t-regime" data-source="regime" data-row-key="quintile">
+        <thead><tr><th data-field="quintile">Prior VIX quintile</th><th data-field="SPY_ret">SPY return</th><th data-field="SPY_vol">SPY vol</th><th data-field="TLT_ret">TLT return</th><th data-field="TLT_vol">TLT vol</th><th data-field="GLD_ret">GLD return</th><th data-field="GLD_vol">GLD vol</th></tr></thead><tbody></tbody></table></div></div>
+    <details class="how" id="how-regimes"><summary>Formulas and assumptions<span class="muted">quintiles, annualising</span></summary>
+  <div class="how-body">
+    <h4>Formulas</h4>
+    <div class="fx-list">
+      <div class="fx"><div class="fx-l">Regime of day <span class="mjx-i" data-tex="m60" role="img" aria-label="t">t</span>: the prior close's quintile, so it is known before day <span class="mjx-i" data-tex="m61" role="img" aria-label="t">t</span> trades</div><div class="fx-m"><span class="mjx-d" data-tex="m25" role="img" aria-label="k_t = \text{quintile of } \mathrm{VIX}_{t-1}, \qquad k_t \in \{1,\dots,5\}">k_t = \text{quintile of } \mathrm{VIX}_{t-1}, \qquad k_t \in \{1,\dots,5\}</span></div></div>
+      <div class="fx"><div class="fx-l">Annualised return and volatility within quintile <span class="mjx-i" data-tex="m62" role="img" aria-label="k">k</span></div><div class="fx-m"><span class="mjx-d" data-tex="m26" role="img" aria-label="\mu_k = 252 \cdot \frac{1}{N_k}\sum_{t\,:\,k_t = k} r_t, \qquad \sigma_k = \sqrt{252}\;\operatorname{sd}\bigl(r_t : k_t = k\bigr)">\mu_k = 252 \cdot \frac{1}{N_k}\sum_{t\,:\,k_t = k} r_t, \qquad \sigma_k = \sqrt{252}\;\operatorname{sd}\bigl(r_t : k_t = k\bigr)</span></div></div>
+    </div>
+    <h4>Assumptions</h4>
+    <ul>
+      <li>The quintile edges come from the whole sample's VIX distribution, which nobody knew in real time. That is fine for description, but a trading rule would need expanding or rolling edges.</li>
+      <li><span class="mjx-i" data-tex="m63" role="img" aria-label="\mu_k">\mu_k</span> is annualised arithmetically, not compounded, so the high-vol quintiles overstate what compounding would deliver (roughly <span class="mjx-i" data-tex="m64" role="img" aria-label="\mu - \tfrac{1}{2}\sigma^2">\mu - \tfrac{1}{2}\sigma^2</span>).</li>
+    </ul>
+  </div>
+</details>
+  </section>
+
+  <section class="section" id="method">
+    <h2>Method and limits</h2>
+    <div class="card"><ul>
+      <li>Sources and check status for each series are under “Where the data come from” near the top. Formulas and assumptions are in each section's drop-down.</li>
+      <li>Data stop at 25 Mar 2025: the most recent 18 months are held out for any strategy's final test.</li>
+      <li>Forward-return statistics use overlapping 21-session windows, so their effective sample is far smaller than the day counts. No significance tests were run.</li>
+      <li>The 2021 break is one regime change observed over about four years, with seven worst months. It is a hypothesis for the duration track, not a result.</li>
+    </ul></div>
+  </section>
+</div>
+
+<script src="math.js"></script>
+<script>
+(() => {
+  const N = (x) => (x === "" || x == null ? NaN : Number(x));
+  dash.calc("episodes", {
+    inputs: ["facts"], title: "Largest VIX spikes", description: "Spike table rows pivoted from the study facts.",
+    fn: (facts) => {
+      const by = {};
+      facts.filter((r) => r.table === "episodes").forEach((r) => { (by[r.key] ||= { peak_date: r.key })[r.field] = Number(r.value); });
+      return Object.values(by).sort((a, b) => (a.peak_date < b.peak_date ? -1 : 1));
+    },
+  });
+  dash.calc("regime", {
+    inputs: ["facts"], title: "Returns by VIX quintile", description: "Annualised next-day return and vol by prior VIX quintile, pivoted from the study facts.",
+    fn: (facts) => {
+      const by = {};
+      facts.filter((r) => r.table === "regime").forEach((r) => { (by[r.key] ||= { quintile: r.key })[r.field] = Number(r.value); });
+      return Object.values(by);
+    },
+  });
+  dash.calc("regime_edges", {
+    inputs: ["facts"], title: "VIX quintile edges", description: "VIX levels that split the quintiles.",
+    fn: (facts) => facts.filter((r) => r.table === "regime_edges").map((r) => ({ edge: r.key, value: Number(r.value) })),
+  });
+  dash.calc("ts_buckets", {
+    inputs: ["facts"], title: "Forward SPY return by VIX/VIX3M", description: "Mean 21-session forward SPY total return per term-structure bucket.",
+    fn: (facts) => {
+      const by = {};
+      facts.filter((r) => r.table === "ts_bucket").forEach((r) => { (by[r.key] ||= { bucket: r.key })[r.field] = Number(r.value); });
+      return Object.values(by);
+    },
+  });
+  dash.calc("era_compare", {
+    inputs: ["facts"], title: "Hedge behaviour by era", description: "Average SPY, TLT and GLD returns on VIX shock days and in SPY's worst months, by era.",
+    fn: (facts) => facts.filter((r) => (r.table === "shock" || r.table === "worst_months") && ["SPY", "TLT", "GLD"].includes(r.field))
+      .map((r) => ({ table: r.table, era: r.key, asset: r.field, value: Number(r.value) })),
+  });
+
+  const fmt = { p1: d3.format(".1f"), p0: d3.format(".0f"), pct0: d3.format(".0%"), pct1: d3.format(".1%"), c2: d3.format(".2f"), s1: d3.format("+.1f") };
+  const headFmt = { vix_median: fmt.p1, vix_mean: fmt.p1, vix_p95: fmt.p1, vix_half_life_days: fmt.p0, vrp_share_positive: fmt.pct0, vrp_mean: fmt.p1,
+    vrp_median: fmt.p1, ts_backwardation_share: fmt.pct0, vix_share_above_30: fmt.pct1, volcorr_MOVE: fmt.c2, volcorr_GVZ: fmt.c2, shock_threshold: fmt.p1 };
+  const parseDay = (s) => new Date(s + "T00:00:00Z");
+
+  function fail(el) { el.innerHTML = ""; const d = document.createElement("div"); d.className = "fail"; d.textContent = "Failed to load"; el.appendChild(d); }
+
+  function fillMarks(rows) {
+    document.querySelectorAll('.vx [data-source="facts"]').forEach((el) => {
+      const q = new URLSearchParams(el.dataset.where);
+      const row = rows.find((r) => r.table === q.get("table") && r.key === q.get("key") && (q.get("field") ? r.field === q.get("field") : true));
+      el.classList.remove("dash-skeleton");
+      if (!row) { el.textContent = "—"; return; }
+      const v = Number(row.value);
+      const f = q.get("table") === "headline" ? headFmt[q.get("key")] || fmt.p1 : q.get("table") === "corr_era" ? fmt.c2 : fmt.s1;
+      el.textContent = Number.isFinite(v) ? f(v) : row.value;
+    });
+  }
+
+  function tipBox(container) {
+    let t = container.querySelector(".tip");
+    if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; container.appendChild(t); }
+    return t;
+  }
+  function placeTip(tip, container, x, y) {
+    const w = tip.offsetWidth, cw = container.clientWidth;
+    tip.style.left = Math.max(0, Math.min(cw - w, x + 12)) + "px";
+    tip.style.top = Math.max(0, y - 40) + "px";
+  }
+  function addLine(tip, color, name, val) {
+    const row = document.createElement("div");
+    if (color) { const s = document.createElement("span"); s.className = "sw"; s.style.background = color; row.appendChild(s); }
+    row.appendChild(document.createTextNode(name ? `${name}: ${val}` : val));
+    tip.appendChild(row);
+  }
+
+  // Line chart over dated rows: series = [{key, name, color, fmt}], refs = [y values]
+  function lineChart(el, rows, series, { height = 240, refs = [], yFmt = d3.format(".0f"), yDomain } = {}) {
+    el.innerHTML = "";
+    const W = el.clientWidth || 600, H = height;
+    const pts = rows.map((r) => ({ d: parseDay(r.week || r.month), ...Object.fromEntries(series.map((s) => [s.key, N(r[s.key])])) }));
+    const vals = pts.flatMap((p) => series.map((s) => p[s.key])).filter(Number.isFinite);
+    if (!vals.length) return;
+    const y = d3.scaleLinear(yDomain || [Math.min(0, d3.min(vals)), d3.max(vals)], [H - 22, 8]).nice();
+    const svg = d3.select(el).append("svg").attr("width", "100%").attr("viewBox", `0 0 ${W} ${H}`);
+    const yTicks = y.ticks(5);
+    const probe = svg.append("text").text(yFmt(yTicks[yTicks.length - 1]));
+    const left = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x = d3.scaleUtc(d3.extent(pts, (p) => p.d), [left, W - 8]);
+    svg.append("g").selectAll("line").data(yTicks).join("line").attr("x1", left).attr("x2", W - 8).attr("y1", y).attr("y2", y).attr("stroke", "var(--cds-chart-grid)");
+    svg.append("g").selectAll("text").data(yTicks).join("text").attr("x", left - 6).attr("y", (d) => y(d) + 4).attr("text-anchor", "end").text(yFmt);
+    const ax = svg.append("g").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickSizeOuter(0));
+    ax.attr("font-size", null).attr("font-family", null); ax.select(".domain").attr("stroke", "var(--cds-chart-axis)"); ax.selectAll(".tick line").attr("stroke", "var(--cds-chart-axis)");
+    refs.forEach((r) => svg.append("line").attr("x1", left).attr("x2", W - 8).attr("y1", y(r)).attr("y2", y(r)).attr("stroke", "var(--cds-chart-reference)").attr("stroke-dasharray", "4 3"));
+    series.forEach((s) => {
+      svg.append("path").datum(pts.filter((p) => Number.isFinite(p[s.key]))).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", 2)
+        .attr("stroke-linejoin", "round").attr("stroke-linecap", "round").attr("d", d3.line().x((p) => x(p.d)).y((p) => y(p[s.key])));
+    });
+    const tip = tipBox(el), rule = svg.append("line").attr("y1", 8).attr("y2", H - 22).attr("stroke", "var(--cds-chart-axis)").attr("opacity", 0);
+    const dots = series.map((s) => svg.append("circle").attr("r", 4).attr("fill", s.color).attr("opacity", 0));
+    const bis = d3.bisector((p) => p.d).center;
+    svg.append("rect").attr("x", left).attr("y", 0).attr("width", W - 8 - left).attr("height", H).attr("fill", "transparent")
+      .on("pointermove", (ev) => {
+        const [mx, my] = d3.pointer(ev), p = pts[bis(pts, x.invert(mx))];
+        rule.attr("x1", x(p.d)).attr("x2", x(p.d)).attr("opacity", 1);
+        tip.innerHTML = ""; const d = document.createElement("div"); d.className = "d"; d.textContent = d3.utcFormat("%b %-d, %Y")(p.d); tip.appendChild(d);
+        series.forEach((s, i) => { const v = p[s.key]; dots[i].attr("cx", x(p.d)).attr("cy", Number.isFinite(v) ? y(v) : -10).attr("opacity", Number.isFinite(v) ? 1 : 0);
+          addLine(tip, series.length > 1 ? s.color : null, series.length > 1 ? s.name : s.name, Number.isFinite(v) ? s.fmt(v) : "—"); });
+        tip.hidden = false; placeTip(tip, el, x(p.d) * el.clientWidth / W, my * el.clientWidth / W);
+      })
+      .on("pointerleave", () => { tip.hidden = true; rule.attr("opacity", 0); dots.forEach((c) => c.attr("opacity", 0)); });
+  }
+
+  // Vertical bars, categories on x; groups = [{key, name, color}] side by side
+  function barChart(el, cats, groups, value, { height = 240, yFmt = d3.format(".1f"), unit = "" } = {}) {
+    el.innerHTML = "";
+    const W = el.clientWidth || 500, H = height;
+    const vals = cats.flatMap((c) => groups.map((g) => value(c, g))).filter(Number.isFinite);
+    const y = d3.scaleLinear([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))], [H - 26, 10]).nice();
+    const svg = d3.select(el).append("svg").attr("width", "100%").attr("viewBox", `0 0 ${W} ${H}`);
+    const yTicks = y.ticks(5);
+    const probe = svg.append("text").text(yFmt(d3.min(yTicks)));
+    const left = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+    const x0 = d3.scaleBand(cats, [left, W - 8]).paddingInner(0.25).paddingOuter(0.1);
+    const x1 = d3.scaleBand(groups.map((g) => g.key), [0, x0.bandwidth()]).padding(0.12);
+    svg.append("g").selectAll("line").data(yTicks).join("line").attr("x1", left).attr("x2", W - 8).attr("y1", y).attr("y2", y).attr("stroke", "var(--cds-chart-grid)");
+    svg.append("g").selectAll("text").data(yTicks).join("text").attr("x", left - 6).attr("y", (d) => y(d) + 4).attr("text-anchor", "end").text(yFmt);
+    svg.append("line").attr("x1", left).attr("x2", W - 8).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "var(--cds-chart-axis)");
+    svg.append("g").selectAll("text").data(cats).join("text").attr("x", (c) => x0(c) + x0.bandwidth() / 2).attr("y", H - 8).attr("text-anchor", "middle").text((c) => c);
+    const tip = tipBox(el);
+    cats.forEach((c) => groups.forEach((g) => {
+      const v = value(c, g); if (!Number.isFinite(v)) return;
+      const bw = Math.min(32, x1.bandwidth()), bx = x0(c) + x1(g.key) + (x1.bandwidth() - bw) / 2;
+      svg.append("rect").attr("x", bx).attr("width", bw).attr("y", Math.min(y(v), y(0))).attr("height", Math.max(1, Math.abs(y(v) - y(0)))).attr("rx", 4).attr("fill", g.color)
+        .on("pointermove", (ev) => { const [mx, my] = d3.pointer(ev, el); tip.innerHTML = ""; const d = document.createElement("div"); d.className = "d"; d.textContent = c; tip.appendChild(d);
+          addLine(tip, groups.length > 1 ? g.color : null, groups.length > 1 ? g.name : "", d3.format("+.2f")(v) + unit); tip.hidden = false; placeTip(tip, el, mx, my); })
+        .on("pointerleave", () => { tip.hidden = true; });
+    }));
+  }
+
+  function legend(el, items) {
+    el.innerHTML = "";
+    items.forEach((it) => { const s = document.createElement("span"); const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = it.color; s.appendChild(sw); s.appendChild(document.createTextNode(it.name)); el.appendChild(s); });
+  }
+
+  function fillTable(table, rows, cols) {
+    const tb = table.querySelector("tbody"); tb.innerHTML = "";
+    rows.forEach((r) => { const tr = document.createElement("tr");
+      cols.forEach(([k, f, cls]) => { const td = document.createElement("td"); const v = r[k]; td.textContent = f ? (Number.isFinite(v) ? f(v) : "—") : v;
+        if (cls && Number.isFinite(v)) td.className = v < 0 ? "neg" : ""; tr.appendChild(td); });
+      tb.appendChild(tr); });
+  }
+
+  const C = dash.colors;
+
+  // x–y chart over numeric x (optionally log): series = [{key, name, color, dash}], band = {lo, hi, name}
+  function xyChart(el, rows, { x, xLog = false, series, band, refs = [], xTicks, xFmt = d3.format("~g"), yFmt = d3.format(".0f"), vFmt = yFmt, height = 240, xLabel = "" }) {
+    el.innerHTML = "";
+    const W = el.clientWidth || 500, H = height;
+    const pts = rows.map((r) => ({ x: N(r[x]), lo: band ? N(r[band.lo]) : NaN, hi: band ? N(r[band.hi]) : NaN,
+      ...Object.fromEntries(series.map((s) => [s.key, N(r[s.key])])) })).filter((p) => Number.isFinite(p.x)).sort((a, b) => a.x - b.x);
+    const vals = pts.flatMap((p) => [p.lo, p.hi, ...series.map((s) => p[s.key])]).concat(refs).filter(Number.isFinite);
+    if (!vals.length) return;
+    const y = d3.scaleLinear([Math.min(0, d3.min(vals)), d3.max(vals)], [H - 34, 8]).nice();
+    const svg = d3.select(el).append("svg").attr("width", "100%").attr("viewBox", `0 0 ${W} ${H}`);
+    const yTicks = y.ticks(5);
+    const left = Math.ceil(d3.max(yTicks, (t) => { const p = svg.append("text").text(yFmt(t)); const w = p.node().getComputedTextLength(); p.remove(); return w; })) + 10;
+    const xs = (xLog ? d3.scaleLog() : d3.scaleLinear()).domain(d3.extent(pts, (p) => p.x)).range([left, W - 12]);
+    svg.append("g").selectAll("line").data(yTicks).join("line").attr("x1", left).attr("x2", W - 12).attr("y1", y).attr("y2", y).attr("stroke", "var(--cds-chart-grid)");
+    svg.append("g").selectAll("text").data(yTicks).join("text").attr("x", left - 6).attr("y", (d) => y(d) + 4).attr("text-anchor", "end").text(yFmt);
+    const ticks = (xTicks || xs.ticks(5)).filter((t) => t >= xs.domain()[0] && t <= xs.domain()[1]);
+    const ax = svg.append("g").attr("transform", `translate(0,${H - 34})`).call(d3.axisBottom(xs).tickValues(ticks).tickFormat(xFmt).tickSizeOuter(0));
+    ax.attr("font-size", null).attr("font-family", null); ax.select(".domain").attr("stroke", "var(--cds-chart-axis)"); ax.selectAll(".tick line").attr("stroke", "var(--cds-chart-axis)");
+    if (xLabel) svg.append("text").attr("x", (left + W - 12) / 2).attr("y", H - 4).attr("text-anchor", "middle").text(xLabel);
+    if (band) svg.append("path").datum(pts.filter((p) => Number.isFinite(p.lo) && Number.isFinite(p.hi))).attr("fill", "var(--cds-chart-muted)").attr("opacity", 0.28)
+      .attr("d", d3.area().x((p) => xs(p.x)).y0((p) => y(p.lo)).y1((p) => y(p.hi)));
+    refs.forEach((r) => svg.append("line").attr("x1", left).attr("x2", W - 12).attr("y1", y(r)).attr("y2", y(r)).attr("stroke", "var(--cds-chart-reference)").attr("stroke-dasharray", "4 3"));
+    series.forEach((s) => {
+      const ok = pts.filter((p) => Number.isFinite(p[s.key]));
+      svg.append("path").datum(ok).attr("fill", "none").attr("stroke", s.color).attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("stroke-linecap", "round")
+        .attr("stroke-dasharray", s.dash ? "5 4" : null).attr("d", d3.line().x((p) => xs(p.x)).y((p) => y(p[s.key])));
+      if (s.dots) svg.append("g").selectAll("circle").data(ok).join("circle").attr("cx", (p) => xs(p.x)).attr("cy", (p) => y(p[s.key])).attr("r", 3).attr("fill", s.color);
+    });
+    const tip = tipBox(el), rule = svg.append("line").attr("y1", 8).attr("y2", H - 34).attr("stroke", "var(--cds-chart-axis)").attr("opacity", 0);
+    const dots = series.map((s) => svg.append("circle").attr("r", 4).attr("fill", s.color).attr("opacity", 0));
+    svg.append("rect").attr("x", left).attr("y", 0).attr("width", W - 12 - left).attr("height", H).attr("fill", "transparent")
+      .on("pointermove", (ev) => {
+        const [mx, my] = d3.pointer(ev), xv = xs.invert(mx);
+        const p = pts.reduce((a, b) => (Math.abs(b.x - xv) < Math.abs(a.x - xv) ? b : a));
+        rule.attr("x1", xs(p.x)).attr("x2", xs(p.x)).attr("opacity", 1);
+        tip.innerHTML = ""; const d = document.createElement("div"); d.className = "d"; d.textContent = `${xLabel || x}: ${xFmt(p.x)}`; tip.appendChild(d);
+        series.forEach((s, i) => { const v = p[s.key]; dots[i].attr("cx", xs(p.x)).attr("cy", Number.isFinite(v) ? y(v) : -10).attr("opacity", Number.isFinite(v) ? 1 : 0);
+          addLine(tip, s.color, s.name, Number.isFinite(v) ? vFmt(v) : "—"); });
+        if (band && Number.isFinite(p.lo)) addLine(tip, null, band.name, `${vFmt(p.lo)} to ${vFmt(p.hi)}`);
+        tip.hidden = false; placeTip(tip, el, xs(p.x) * el.clientWidth / W, my * el.clientWidth / W);
+      })
+      .on("pointerleave", () => { tip.hidden = true; rule.attr("opacity", 0); dots.forEach((c) => c.attr("opacity", 0)); });
+  }
+
+  const ouFmt = { w_fast: fmt.pct0 };
+  function fillOu(rows) {
+    document.querySelectorAll('.vx [data-source="ou_fit"]').forEach((el) => {
+      const key = new URLSearchParams(el.dataset.where).get("key"), row = rows.find((r) => r.key === key);
+      el.classList.remove("dash-skeleton");
+      el.textContent = row ? (ouFmt[key] || fmt.p0)(Number(row.value)) : "—";
+    });
+  }
+
+  function drawOu() {
+    const ou = dash.data("ou_fit"), hh = dash.data("hl_horizon"), dc = dash.data("drift_curve"), hl = dash.data("hl_level");
+    if (ou.status === "ok") fillOu(ou.data);
+    const muted = "var(--cds-chart-muted)";
+    if (hh.status === "ok") {
+      const s = [{ key: "hl_data", name: "Data", color: C[0], dots: true }, { key: "hl_two_speed", name: "Two-speed fit", color: C[1], dash: true }, { key: "hl_ou", name: "OU (constant)", color: muted }];
+      legend(document.getElementById("lg-hlh"), [...s, { name: "OU null band", color: muted }]);
+      xyChart(document.getElementById("c-hlh"), hh.data, { x: "horizon", xLog: true, series: s, band: { lo: "null_lo", hi: "null_hi", name: "OU null" },
+        xTicks: [1, 5, 21, 63, 252], xFmt: d3.format("d"), vFmt: (v) => fmt.p0(v) + " sessions", xLabel: "Horizon h (sessions)" });
+    } else if (hh.status === "error") fail(document.getElementById("c-hlh"));
+    if (dc.status === "ok") {
+      const rows = dc.data.filter((r) => N(r.local_obs) >= 50);
+      const sd = [{ key: "drift_np_pct", name: "Kernel", color: C[0] }, { key: "drift_ou_pct", name: "OU", color: muted }];
+      legend(document.getElementById("lg-drift"), [...sd, { name: "OU null band", color: muted }]);
+      xyChart(document.getElementById("c-drift"), rows, { x: "vix", xLog: true, series: sd, band: { lo: "null_lo_pct", hi: "null_hi_pct", name: "OU null" }, refs: [0],
+        xTicks: [10, 15, 20, 30, 40], yFmt: d3.format("+.0f"), vFmt: (v) => d3.format("+.2f")(v) + "%", xLabel: "VIX level" });
+      const sv = [{ key: "sd_np_pct", name: "Kernel", color: C[0] }, { key: "sd_ou_pct", name: "OU constant", color: muted }];
+      legend(document.getElementById("lg-diff"), sv);
+      xyChart(document.getElementById("c-diff"), rows, { x: "vix", xLog: true, series: sv, xTicks: [10, 15, 20, 30, 40], yFmt: d3.format(".0f"), vFmt: (v) => fmt.p1(v) + "%", xLabel: "VIX level" });
+    } else if (dc.status === "error") ["c-drift", "c-diff"].forEach((i) => fail(document.getElementById(i)));
+    if (hl.status === "ok") {
+      const rows = hl.data.map((r) => ({ bucket: r.bucket, days: N(r.days), hl_empirical: N(r.hl_empirical), hl_np_model: N(r.hl_np_model), hl_ou: N(r.hl_ou) }));
+      fillTable(document.getElementById("t-hll"), rows, [["bucket"], ["days", d3.format(",")], ["hl_empirical", fmt.p0], ["hl_np_model", fmt.p0], ["hl_ou", fmt.p0]]);
+    }
+  }
+  dash.onData(() => {
+    const facts = dash.data("facts"), weekly = dash.data("weekly"), vrp = dash.data("vrp");
+    drawOu();
+    if (facts.status === "ok") fillMarks(facts.data);
+
+    const ids = ["c-vix", "c-ts", "c-corr", "c-m-vix", "c-m-move", "c-m-gvz"];
+    if (weekly.status === "ok") {
+      const w = weekly.data;
+      lineChart(document.getElementById("c-vix"), w, [{ key: "vix", name: "VIX", color: C[0], fmt: fmt.p1 }], { refs: [30] });
+      lineChart(document.getElementById("c-ts"), w.filter((r) => r.ts_ratio !== ""), [{ key: "ts_ratio", name: "VIX / VIX3M", color: C[0], fmt: fmt.c2 }], { refs: [1], yFmt: d3.format(".1f"), yDomain: [0.6, 1.6] });
+      const cw = w.filter((r) => r.corr_spy_tlt !== "" || r.corr_spy_gld !== "");
+      const corrSeries = [{ key: "corr_spy_tlt", name: "SPY vs TLT", color: C[0], fmt: fmt.c2 }, { key: "corr_spy_gld", name: "SPY vs GLD", color: C[1], fmt: fmt.c2 }];
+      legend(document.getElementById("lg-corr"), corrSeries);
+      lineChart(document.getElementById("c-corr"), cw, corrSeries, { refs: [0], yFmt: d3.format(".1f"), yDomain: [-0.8, 0.6] });
+      lineChart(document.getElementById("c-m-vix"), w, [{ key: "vix", name: "VIX", color: C[0], fmt: fmt.p1 }], { height: 170 });
+      lineChart(document.getElementById("c-m-move"), w.filter((r) => r.move !== ""), [{ key: "move", name: "MOVE", color: C[0], fmt: fmt.p0 }], { height: 170 });
+      lineChart(document.getElementById("c-m-gvz"), w.filter((r) => r.gvz !== ""), [{ key: "gvz", name: "GVZ", color: C[0], fmt: fmt.p1 }], { height: 170 });
+    } else if (weekly.status === "error") ids.forEach((i) => fail(document.getElementById(i)));
+
+    const vEl = document.getElementById("c-vrp");
+    if (vrp.status === "ok") {
+      const rows = vrp.data.filter((r) => r.vrp !== "").map((r) => ({ d: parseDay(r.month), v: N(r.vrp) }));
+      vEl.innerHTML = "";
+      const W = vEl.clientWidth || 700, H = 240;
+      const y = d3.scaleLinear(d3.extent(rows, (r) => r.v), [H - 22, 8]).nice();
+      const svg = d3.select(vEl).append("svg").attr("width", "100%").attr("viewBox", `0 0 ${W} ${H}`);
+      const yt = y.ticks(5), probe = svg.append("text").text(d3.format(".0f")(d3.min(yt))), left = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+      const x = d3.scaleUtc(d3.extent(rows, (r) => r.d), [left, W - 8]);
+      svg.append("g").selectAll("line").data(yt).join("line").attr("x1", left).attr("x2", W - 8).attr("y1", y).attr("y2", y).attr("stroke", "var(--cds-chart-grid)");
+      svg.append("g").selectAll("text").data(yt).join("text").attr("x", left - 6).attr("y", (d) => y(d) + 4).attr("text-anchor", "end").text(d3.format(".0f"));
+      const bw = Math.max(1, (W - 8 - left) / rows.length - 0.5);
+      svg.append("g").selectAll("rect").data(rows).join("rect").attr("x", (r) => x(r.d) - bw / 2).attr("width", bw)
+        .attr("y", (r) => Math.min(y(r.v), y(0))).attr("height", (r) => Math.max(0.5, Math.abs(y(r.v) - y(0))))
+        .attr("fill", (r) => (r.v < 0 ? "var(--cds-chart-status-critical)" : C[0]));
+      svg.append("line").attr("x1", left).attr("x2", W - 8).attr("y1", y(0)).attr("y2", y(0)).attr("stroke", "var(--cds-chart-axis)");
+      const ax = svg.append("g").attr("transform", `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickSizeOuter(0));
+      ax.attr("font-size", null).attr("font-family", null); ax.select(".domain").remove(); ax.selectAll(".tick line").attr("stroke", "var(--cds-chart-axis)");
+      const tip = tipBox(vEl), bis = d3.bisector((r) => r.d).center;
+      svg.append("rect").attr("x", left).attr("width", W - 8 - left).attr("height", H).attr("fill", "transparent")
+        .on("pointermove", (ev) => { const [mx, my] = d3.pointer(ev), r = rows[bis(rows, x.invert(mx))]; tip.innerHTML = ""; const d = document.createElement("div"); d.className = "d"; d.textContent = d3.utcFormat("%b %Y")(r.d); tip.appendChild(d);
+          addLine(tip, null, "", fmt.s1(r.v) + " vol pts"); tip.hidden = false; placeTip(tip, vEl, mx * vEl.clientWidth / W, my * vEl.clientWidth / W); })
+        .on("pointerleave", () => { tip.hidden = true; });
+    } else if (vrp.status === "error") fail(vEl);
+
+    const ep = dash.data("episodes");
+    if (ep.status === "ok") fillTable(document.getElementById("t-episodes"), ep.data, [["peak_date"], ["peak", fmt.p1], ["pre_level", fmt.p1], ["days_to_half", fmt.p0]]);
+    const rg = dash.data("regime");
+    if (rg.status === "ok") fillTable(document.getElementById("t-regime"), rg.data, [["quintile"], ["SPY_ret", fmt.s1, 1], ["SPY_vol", fmt.p1], ["TLT_ret", fmt.s1, 1], ["TLT_vol", fmt.p1], ["GLD_ret", fmt.s1, 1], ["GLD_vol", fmt.p1]]);
+    const ed = dash.data("regime_edges");
+    if (ed.status === "ok") document.getElementById("edges").textContent = ed.data.map((r) => fmt.p1(r.value)).join(" · ");
+
+    const tb = dash.data("ts_buckets");
+    if (tb.status === "ok") {
+      const rows = tb.data;
+      barChart(document.getElementById("c-tsb"), rows.map((r) => r.bucket), [{ key: "m", name: "Mean", color: C[0] }], (c) => rows.find((r) => r.bucket === c).fwd21_mean_pct, { unit: "%" });
+    } else if (tb.status === "error") fail(document.getElementById("c-tsb"));
+
+    const ec = dash.data("era_compare");
+    if (ec.status === "ok") {
+      const eras = [{ key: "2003–2020", name: "2003–2020", color: C[0] }, { key: "2021–2025Q1", name: "2021 – Mar 2025", color: C[1] }];
+      ["lg-shock", "lg-worst"].forEach((id) => legend(document.getElementById(id), eras));
+      const val = (table) => (asset, g) => { const r = ec.data.find((x) => x.table === table && x.asset === asset && x.era === g.key); return r ? r.value : NaN; };
+      barChart(document.getElementById("c-shock"), ["SPY", "TLT", "GLD"], eras, val("shock"), { unit: "%" });
+      barChart(document.getElementById("c-worst"), ["SPY", "TLT", "GLD"], eras, val("worst_months"), { unit: "%" });
+    }
+  });
+})();
+</script>

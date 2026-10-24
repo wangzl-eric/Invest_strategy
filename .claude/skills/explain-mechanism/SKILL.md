@@ -41,18 +41,11 @@ this one answers a question:
 | `/read-industrial-report` | Digest a practitioner report → three-part digest in `knowledge/reports/` |
 | `/data_fetcher` | Pull the data, if you decide to measure the thing just explained |
 | `market-study` skill | Exploratory data study (correlation / regime / event) |
-| `cerebro` agent | Discover *new* papers, manage the reading queue |
 
 **The tiebreaker is the artifact.** Source document in hand and a note should exist
 afterwards → a reading skill. Question in hand and the answer *is* the deliverable →
 here. A question that arises *while* reading is still this skill; answer it in chat
 and let the reading skill own the note.
-
-**Not the `tutor` agent.** `knowledge/agents/tutor.md` is a separate agent-deck /
-codex session launched by `./scripts/launch_playground_team.sh` — unreachable from a
-Claude Code session, and its register is deliberately intuition-before-formulas for a
-beginner. This skill is the **desk register**: identity first, numbers always, sign
-traps and hidden exposures named out loud.
 
 ---
 
@@ -65,7 +58,7 @@ plumbing (repo, margin, clearing, securities lending, settlement).
 
 Do **not** use for: digesting a specific document (`/read-to-learn`,
 `/read-industrial-report`), pulling data (`/data_fetcher`), formal strategy work
-(`skills/rigorous-backtest`), or questions about this repo's own code and statistics
+(the review pipeline, `python -m alpha_research.review`), or questions about this repo's own code and statistics
 machinery — answer those directly.
 
 ## Inputs (infer; never ask)

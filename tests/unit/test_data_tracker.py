@@ -112,3 +112,21 @@ def test_refs_inside_the_repo_are_stored_relative(tmp_path, monkeypatch):
         tracker._portable_ref("/nonexistent/elsewhere.json")
         == "/nonexistent/elsewhere.json"
     )
+
+
+def test_ref_into_the_shared_main_checkout_is_made_relative(tmp_path, monkeypatch):
+    """From a worktree the lake lives in the main checkout (core.paths shared
+    root), outside this checkout: its paths must still be stored relative."""
+    from alpha_research.quant_data import tracker
+    from core import paths
+
+    main = tmp_path / "main_checkout"
+    monkeypatch.setenv(paths.SHARED_ROOT_ENV, str(main))
+    paths.shared_root.cache_clear()
+    try:
+        ref = main / "data_lake" / "clean" / "y" / "_ingest_manifest.json"
+        assert (
+            tracker._portable_ref(str(ref)) == "data_lake/clean/y/_ingest_manifest.json"
+        )
+    finally:
+        paths.shared_root.cache_clear()

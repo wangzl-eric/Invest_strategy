@@ -42,6 +42,30 @@ _ALLOWED_TRANSITIONS: Dict[str, tuple] = {
 }
 
 
+def _assert_tradable(entry: StrategyPoolEntry, registry: Optional[Any]) -> None:
+    """Fail-closed tradability precondition for paper/live (EXECUTION_PLAN v2 WP-0.1)."""
+    from alpha_research.backtests.strategies.manifest import load_manifest
+    from core.universe import TradableRegistry
+
+    registry = registry or TradableRegistry.load()
+    if not registry.available:
+        raise TransitionError(
+            "local tradable list missing (config/local/tradable_instruments.yaml) — "
+            "build it with scripts/build_tradable_registry.py before promoting"
+        )
+    try:
+        manifest = load_manifest(entry.manifest_path)
+    except Exception as exc:  # missing/invalid manifest -> cannot verify -> refuse
+        raise TransitionError(
+            f"cannot verify tradability: manifest unreadable ({exc})"
+        ) from exc
+    check = registry.check(manifest.trade_universe)
+    if not check.passed:
+        raise TransitionError(
+            f"'{entry.strategy_id}' trades non-tradable instruments: {check.not_tradable}"
+        )
+
+
 class TransitionError(ValueError):
     """Raised on an illegal lifecycle transition."""
 
@@ -164,9 +188,19 @@ class PoolRegistry:
     # ------------------------------------------------------------------
 
     def set_state(
-        self, strategy_id: str, new_state: str, *, reason: str
+        self,
+        strategy_id: str,
+        new_state: str,
+        *,
+        reason: str,
+        tradable_registry: Optional[Any] = None,
     ) -> Dict[str, Any]:
-        """Transition a strategy's lifecycle state (validated + audited)."""
+        """Transition a strategy's lifecycle state (validated + audited).
+
+        Moving to ``paper`` or ``live`` requires every traded instrument in the
+        strategy's manifest to be on the local tradable list (fail closed when
+        the list or the manifest is missing).
+        """
         if new_state not in LIFECYCLE_STATES:
             raise TransitionError(
                 f"unknown state '{new_state}' (valid: {LIFECYCLE_STATES})"
@@ -180,6 +214,8 @@ class PoolRegistry:
                     f"illegal transition {entry.state} -> {new_state} for "
                     f"'{strategy_id}' (allowed: {allowed or 'none — terminal state'})"
                 )
+            if new_state in ("paper", "live"):
+                _assert_tradable(entry, tradable_registry)
             history = json.loads(entry.state_history_json or "[]")
             history.append(_history_event(new_state, reason))
             entry.state = new_state

@@ -1,0 +1,229 @@
+"""yfinance ETF daily history -> raw snapshots + clean bars / actions (SOP L0, L7).
+
+Every run fetches each symbol's full history, keeps the as-received frame as a
+dated raw snapshot (content sha256 in the manifest), diffs it against the
+previous snapshot (vendor revisions, SOP L7.3), and rebuilds the clean layer:
+bars as traded with a forward total-return index, and corporate actions. All
+symbols are fetched before anything is written: one failed symbol fails the run
+and leaves the clean layer untouched.
+
+Layout:
+  {lake}/raw/yfinance/bars/etf_us/1d/ingest={YYYY-MM-DD}/{SYMBOL}.parquet
+  {lake}/clean/yfinance/bars/etf_us/1d/symbol={SYMBOL}/part-000.parquet
+  {lake}/clean/yfinance/corporate_actions/etf_us/1d/symbol={SYMBOL}/part-000.parquet
+  {lake}/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json
+
+Usage:
+  python -m alpha_research.quant_data.pipelines.ingest_etf_bars
+  python -m alpha_research.quant_data.pipelines.ingest_etf_bars --symbols SPY,TLT
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import time
+from datetime import date
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+import pandas as pd
+import yaml
+
+from alpha_research.quant_data.connectors import yfinance_etf as yfe
+from alpha_research.quant_data.io.databento_batch import IngestManifest
+from alpha_research.quant_data.meta_db import get_meta_db_context, init_meta_db
+from alpha_research.quant_data.paths import DataLakeConfig, dataset_root
+from alpha_research.quant_data.qconfig import QuantDataSettings
+from alpha_research.quant_data.registry import (
+    finish_ingestion_run,
+    register_dataset_version,
+    start_ingestion_run,
+)
+from alpha_research.quant_data.spec import (
+    DatasetFrequency,
+    DatasetId,
+    DatasetLayer,
+    MarketDataKind,
+)
+from alpha_research.quant_data.tracker import record_ingest, record_safely
+
+log = logging.getLogger(__name__)
+
+UNIVERSE = "etf_us"
+UNIVERSE_FILE = Path(__file__).resolve().parents[3] / "config/universe/etf_lake.yaml"
+BARS_ID = DatasetId("yfinance", MarketDataKind.BARS, UNIVERSE, DatasetFrequency.DAY)
+ACTIONS_ID = DatasetId(
+    "yfinance", MarketDataKind.CORPORATE_ACTIONS, UNIVERSE, DatasetFrequency.DAY
+)
+
+Fetcher = Callable[[str], tuple[pd.DataFrame, dict[str, Any]]]
+
+
+def load_universe(path: Path = UNIVERSE_FILE) -> list[str]:
+    """Every ticker in the (arbitrarily nested) universe file, in file order."""
+
+    def walk(node: Any) -> list[str]:
+        if isinstance(node, dict):
+            return [t for v in node.values() for t in walk(v)]
+        if isinstance(node, list):
+            return [str(t).upper() for t in node]
+        return []
+
+    tickers = walk(yaml.safe_load(Path(path).read_text()))
+    return list(dict.fromkeys(tickers))
+
+
+def previous_snapshot(raw_root: Path, symbol: str, today: str) -> Optional[Path]:
+    """Latest snapshot of ``symbol`` from an ingest day before ``today``."""
+    days = sorted(
+        d
+        for d in raw_root.glob("ingest=*")
+        if d.name.split("=", 1)[1] < today and (d / f"{symbol}.parquet").exists()
+    )
+    return days[-1] / f"{symbol}.parquet" if days else None
+
+
+def _write(df: pd.DataFrame, root: Path, symbol: str) -> None:
+    out = root / f"symbol={symbol}"
+    out.mkdir(parents=True, exist_ok=True)
+    # hive-partitioned: `symbol` lives in the path, not in the file
+    df.to_parquet(out / "part-000.parquet", index=False)
+
+
+def ingest_etf_bars(
+    symbols: list[str],
+    *,
+    fetch: Fetcher = yfe.fetch_history,
+    pause: float = 0.5,
+    settings: Optional[QuantDataSettings] = None,
+    today: Optional[str] = None,
+) -> IngestManifest:
+    settings = settings or QuantDataSettings.from_env()
+    today = today or date.today().isoformat()
+    lake = DataLakeConfig(root=settings.data_lake_root)
+    raw_root = dataset_root(lake, layer=DatasetLayer.RAW, dataset_id=BARS_ID)
+    bars_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=BARS_ID)
+    actions_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=ACTIONS_ID)
+    manifest = IngestManifest(
+        dataset=BARS_ID.slug(),
+        request={"source": "yfinance", "symbols": symbols, "ingest_date": today},
+    )
+
+    init_meta_db(settings)
+    with get_meta_db_context(settings) as db:
+        reg = register_dataset_version(
+            db, ds=BARS_ID, description="yfinance ETF daily bars (as traded) + TR"
+        )
+        run = start_ingestion_run(
+            db, dataset_version_id=reg.dataset_version_id, parameters=manifest.request
+        )
+        try:
+            fetched: dict[str, tuple[pd.DataFrame, dict[str, Any]]] = {}
+            errors: dict[str, str] = {}
+            for i, sym in enumerate(symbols):
+                try:
+                    fetched[sym] = fetch(sym)
+                    if fetched[sym][0].empty:
+                        errors[sym] = "empty history"
+                except Exception as e:  # noqa: BLE001 - collected, run fails below
+                    errors[sym] = f"{type(e).__name__}: {e}"
+                if pause and i < len(symbols) - 1:
+                    time.sleep(pause)
+            if errors:
+                raise RuntimeError(f"fetch failed for {sorted(errors)}: {errors}")
+
+            n_rows = n_actions = n_revised = n_deleted = n_start = 0
+            sessions: list[pd.Timestamp] = []
+            snap_dir = raw_root / f"ingest={today}"
+            snap_dir.mkdir(parents=True, exist_ok=True)
+            for sym, (snap, info) in fetched.items():
+                prev_path = previous_snapshot(raw_root, sym, today)
+                rev = (
+                    yfe.revisions(pd.read_parquet(prev_path), snap)
+                    if prev_path
+                    else pd.DataFrame(columns=["session_date", "fields"])
+                )
+                snap_path = snap_dir / f"{sym}.parquet"
+                snap.to_parquet(snap_path, index=False)
+                bars, actions = yfe.build_clean(snap)
+                _write(bars, bars_root, sym)
+                _write(actions, actions_root, sym)
+
+                first = str(bars["session_date"].iloc[0].date())
+                start_ok = info.get("first_trade_date") in (None, first)
+                deleted = int((rev["fields"] == "deleted").sum())
+                manifest.files.append(
+                    {
+                        "symbol": sym,
+                        "snapshot": f"ingest={today}/{sym}.parquet",
+                        "sha256": yfe.snapshot_sha256(snap),
+                        "rows": len(bars),
+                        "first_session": first,
+                        "last_session": str(bars["session_date"].iloc[-1].date()),
+                        "inception": info.get("first_trade_date"),
+                        "actions": len(actions),
+                        "revised_sessions": len(rev) - deleted,
+                        "deleted_sessions": deleted,
+                        "revision_sample": rev.head(20).astype(str).to_dict("records"),
+                        "previous_snapshot": prev_path.parent.name if prev_path else "",
+                        **{k: v for k, v in info.items() if k != "first_trade_date"},
+                    }
+                )
+                n_rows += len(bars)
+                n_actions += len(actions)
+                n_revised += len(rev) - deleted
+                n_deleted += deleted
+                n_start += 0 if start_ok else 1
+                sessions += [bars["session_date"].min(), bars["session_date"].max()]
+
+            manifest.outputs = {
+                "rows": n_rows,
+                "symbols": len(fetched),
+                "action_rows": n_actions,
+                "sessions": [str(min(sessions).date()), str(max(sessions).date())],
+            }
+            manifest.anomalies = {
+                "revised_sessions": n_revised,
+                "deleted_sessions": n_deleted,
+                "start_not_inception": n_start,
+            }
+            manifest.status = "success"
+            finish_ingestion_run(db, run_id=run.id, status="success")
+        except Exception as e:
+            manifest.status, manifest.error = "failed", str(e)
+            finish_ingestion_run(db, run_id=run.id, status="failed", error=str(e))
+            raise
+        finally:
+            manifest.write(bars_root / "_ingest_manifest.json")
+            stamp = manifest.started_at.replace(":", "").replace("+", "_")
+            manifest.write(raw_root / "_manifests" / f"{stamp}.json")
+            record_ingest(BARS_ID.slug(), manifest, bars_root / "_ingest_manifest.json")
+            if manifest.status == "success":
+                record_safely(
+                    "ingest",
+                    ACTIONS_ID.slug(),
+                    f"rows {manifest.outputs['action_rows']:,} "
+                    f"(dividends, capital gains, splits; {len(fetched)} symbols)",
+                    status="success",
+                    ref=str(bars_root / "_ingest_manifest.json"),
+                )
+    return manifest
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--symbols", help="comma-separated; default: the universe file")
+    args = p.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    symbols = (
+        [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
+        if args.symbols
+        else load_universe()
+    )
+    m = ingest_etf_bars(symbols)
+    print(f"{m.status}: {m.outputs} anomalies={m.anomalies}")
+
+
+if __name__ == "__main__":
+    main()

@@ -6,8 +6,6 @@ import pandas as pd
 from fastapi import APIRouter, Body, HTTPException
 from pydantic import BaseModel
 
-# Note: Vectorized backtest has been deprecated. Use BacktestEngine with Backtrader.
-
 logger = logging.getLogger(__name__)
 
 router = APIRouter()

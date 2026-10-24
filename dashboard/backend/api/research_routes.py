@@ -2,9 +2,7 @@
 
 Provides endpoints for:
 - SQL queries over market data (DuckDB)
-- Feature computation
-- Backtest execution
-- Experiment tracking
+- Feature catalogue listing
 - LLM verdict generation (hybrid rule-based + LLM)
 """
 
@@ -13,34 +11,19 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import pandas as pd
 from fastapi import APIRouter, Body, HTTPException, Query
 
-from core.config import settings
-from dashboard.backend.data_pipeline import data_pipeline
-from core.llm_verdict import generate_hybrid_verdict, run_verdict
 from alpha_research.features.duckdb_utils import get_research_db
-from alpha_research.features.features import compute_features, get_feature_registry
+from alpha_research.features.features import get_feature_registry
+from core.config import settings
+from core.llm_verdict import generate_hybrid_verdict, run_verdict
+from dashboard.backend.data_pipeline import data_pipeline
 
 # Get the project root and optional skill path.
 project_root = Path(__file__).resolve().parents[3]
 skill_path = project_root / ".cursor" / "skills" / "quant-backtest-research"
 if skill_path.exists() and str(skill_path) not in sys.path:
     sys.path.insert(0, str(skill_path))
-
-try:
-    from alpha_research.features.backtest import (
-        BacktestConfig,
-        run_backtest,
-        run_factor_backtest,
-    )
-except ModuleNotFoundError as exc:
-    BacktestConfig = None
-    run_backtest = None
-    run_factor_backtest = None
-    _BACKTEST_IMPORT_ERROR = exc
-else:
-    _BACKTEST_IMPORT_ERROR = None
 
 try:
     from researcher import BacktestResearcher
@@ -61,16 +44,6 @@ def _optional_dependency_detail(feature: str, exc: ModuleNotFoundError) -> str:
         f"{feature} is unavailable because optional dependency "
         f"'{missing_module}' could not be imported."
     )
-
-
-def _require_backtest_support() -> None:
-    if _BACKTEST_IMPORT_ERROR is not None:
-        raise HTTPException(
-            status_code=503,
-            detail=_optional_dependency_detail(
-                "Research backtesting", _BACKTEST_IMPORT_ERROR
-            ),
-        )
 
 
 def _require_researcher_support() -> None:
@@ -264,182 +237,6 @@ async def list_features(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/features/compute")
-async def compute_features_endpoint(
-    data: List[Dict[str, Any]],
-    feature_names: List[str] = Query(
-        ..., description="List of feature names to compute"
-    ),
-    price_col: str = Query("close", description="Price column name"),
-):
-    """Compute features from price data."""
-    try:
-        # Convert to DataFrame
-        df = pd.DataFrame(data)
-
-        # Compute features
-        result_df = compute_features(df, feature_names, price_col)
-
-        return {
-            "status": "success",
-            "row_count": len(result_df),
-            "data": result_df.to_dict(orient="records"),
-        }
-    except Exception as e:
-        logger.error(f"Feature computation failed: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-# ----------------------------------------------------------------------
-# Backtest Endpoints
-# ----------------------------------------------------------------------
-
-
-@router.post("/backtest")
-async def run_backtest_endpoint(
-    data: List[Dict[str, Any]],
-    signals: List[Dict[str, Any]],
-    initial_capital: float = Query(100000, description="Initial capital"),
-    commission: float = Query(0.001, description="Commission per trade"),
-    slippage: float = Query(0.0005, description="Slippage"),
-):
-    """Run a backtest with provided price data and signals.
-
-    Request body should contain:
-    - data: List of {date, close, ...} records
-    - signals: List of {date, signal} records (-1, 0, 1)
-    """
-    try:
-        _require_backtest_support()
-
-        # Convert to DataFrames
-        price_df = pd.DataFrame(data)
-        if "date" in price_df.columns:
-            price_df["date"] = pd.to_datetime(price_df["date"])
-            price_df = price_df.set_index("date")
-
-        signals_df = pd.DataFrame(signals)
-        if "date" in signals_df.columns:
-            signals_df["date"] = pd.to_datetime(signals_df["date"])
-            signals_df = signals_df.set_index("date")
-
-        # Align signals to price data
-        common_idx = price_df.index.intersection(signals_df.index)
-        aligned_signals = (
-            signals_df.loc[common_idx, "signal"]
-            if "signal" in signals_df.columns
-            else signals_df.loc[common_idx, 0]
-        )
-
-        # Create config
-        config = BacktestConfig(
-            initial_capital=initial_capital, commission=commission, slippage=slippage
-        )
-
-        # Run backtest
-        result = run_backtest(price_df, aligned_signals, config)
-
-        return {
-            "status": "success",
-            "metrics": result.metrics,
-            "total_trades": len(result.trades),
-            "equity_curve": result.equity_curve.to_dict(orient="records")
-            if not result.equity_curve.empty
-            else [],
-            "trades": result.trades.to_dict(orient="records")
-            if not result.trades.empty
-            else [],
-        }
-    except Exception as e:
-        logger.error(f"Backtest failed: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@router.post("/backtest/factor")
-async def run_factor_backtest_endpoint(
-    data: List[Dict[str, Any]],
-    factor_name: str = Query(..., description="Factor column name"),
-    direction: str = Query("long_short", description="long_short or long_only"),
-    quantile: float = Query(0.2, description="Top/bottom quantile"),
-    initial_capital: float = Query(100000, description="Initial capital"),
-    commission: float = Query(0.001, description="Commission"),
-    slippage: float = Query(0.0005, description="Slippage"),
-):
-    """Run a factor-based backtest.
-
-    Ranks securities by factor and goes long top quantile, short bottom quantile.
-    """
-    try:
-        _require_backtest_support()
-
-        # Convert to DataFrame
-        df = pd.DataFrame(data)
-
-        if "date" in df.columns:
-            df["date"] = pd.to_datetime(df["date"])
-            df = df.set_index("date")
-
-        # Create config
-        config = BacktestConfig(
-            initial_capital=initial_capital, commission=commission, slippage=slippage
-        )
-
-        # Run factor backtest
-        result = run_factor_backtest(
-            df,
-            factor_name=factor_name,
-            direction=direction,
-            quantile=quantile,
-            config=config,
-        )
-
-        return {
-            "status": "success",
-            "metrics": result.metrics,
-            "total_trades": len(result.trades),
-            "summary": result.summary(),
-        }
-    except Exception as e:
-        logger.error(f"Factor backtest failed: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@router.post("/backtest/mlflow")
-async def run_backtest_with_mlflow(
-    data: List[Dict[str, Any]],
-    signals: List[Dict[str, Any]],
-    experiment_name: Optional[str] = Query(None, description="MLflow experiment name"),
-    run_params: Optional[Dict[str, Any]] = Body(None, description="Parameters to log"),
-    initial_capital: float = Query(100000, description="Initial capital"),
-    commission: float = Query(0.001, description="Commission"),
-    slippage: float = Query(0.0005, description="Slippage"),
-):
-    """Run backtest and log to MLflow."""
-    try:
-        _require_backtest_support()
-
-        # Run backtest
-        result = await run_backtest_endpoint(
-            data, signals, initial_capital, commission, slippage
-        )
-
-        # Create BacktestResult from metrics
-        # (simplified - in production would pass full result)
-
-        logger.info(
-            f"Backtest completed: Sharpe={result['metrics'].get('sharpe_ratio', 0):.2f}"
-        )
-
-        return {
-            "status": "success",
-            "message": "Backtest completed and logged to MLflow",
-            "metrics": result["metrics"],
-        }
-    except Exception as e:
-        logger.error(f"MLflow backtest failed: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
-
-
 # ----------------------------------------------------------------------
 # Catalog / Status Endpoints
 # ----------------------------------------------------------------------
@@ -458,9 +255,6 @@ async def get_research_status():
             duckdb_ok = False
             logger.warning(f"DuckDB check failed: {e}")
 
-        # Check MLflow
-        mlflow_ok = settings.research.mlflow.is_enabled
-
         # Get feature count
         registry = get_feature_registry()
         feature_count = len(registry.list_features())
@@ -468,7 +262,6 @@ async def get_research_status():
         return {
             "status": "ok" if duckdb_ok else "degraded",
             "duckdb": "ok" if duckdb_ok else "error",
-            "mlflow": "enabled" if mlflow_ok else "disabled",
             "features_registered": feature_count,
             "config": {
                 "data_sources": {

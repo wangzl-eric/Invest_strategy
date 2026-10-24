@@ -16,7 +16,7 @@ Artifact set per run (under ``data/backtest_runs/<run_id>/``):
     stats_battery.json      PSR/DSR/MinBTL/CI/segments/regime stats
     performance.json        comprehensive return/risk suite (Sortino/Calmar/CAGR/VaR/
                             CVaR/tail ratio/monthly+yearly tables/alpha-beta vs benchmark)
-    engine_reconciliation.json  vectorized vs independent event-driven cross-check
+    engine_reconciliation.json  vectorized vs independent reference-loop cross-check
     sensitivity.json        cost (1x/2x/3x) and parameter (+/-20/40%) grids
     correlations.json       pairwise correlation vs active pool strategies
     gates.json              promotion-gate evaluation
@@ -32,6 +32,7 @@ Artifact set per run (under ``data/backtest_runs/<run_id>/``):
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
@@ -39,6 +40,7 @@ from typing import Any, Callable, Dict, List, Optional
 import numpy as np
 import pandas as pd
 
+from alpha_research.backtests.costs.ibkr import IBKRFixedCost
 from alpha_research.backtests.reporting.performance import (
     compute_performance_metrics,
     performance_headline,
@@ -51,7 +53,7 @@ from alpha_research.backtests.reporting.review import (
     ReviewConfig,
     build_review_bundle_from_run,
 )
-from alpha_research.backtests.run_manager import RunManager
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT, RunManager
 from alpha_research.backtests.stats import (
     correlation_with_existing,
     deflated_sharpe_ratio,
@@ -61,7 +63,13 @@ from alpha_research.backtests.stats import (
     sharpe_confidence_interval,
     walk_forward_split,
 )
-from alpha_research.backtests.strategies.manifest import StrategyManifest, load_manifest
+from alpha_research.backtests.stats.spanning import spanning_alpha
+from alpha_research.backtests.strategies.manifest import (
+    ExecutionConvention,
+    StrategyManifest,
+    load_manifest,
+)
+from alpha_research.factory.config import FactoryConfig, load_factory_config
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.quant_data.qc import run_price_qc
 from alpha_research.review.engine import (
@@ -74,7 +82,8 @@ from alpha_research.review.ledger import (
     derive_hypothesis_id,
     manifest_spec_hash,
 )
-from alpha_research.review.validation import reconcile_event_driven
+from alpha_research.review.validation import reconcile_reference_loop
+from core.universe import TradableRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -96,14 +105,21 @@ MacroLoader = Callable[[List[str], str, str, pd.DatetimeIndex], Dict[str, pd.Ser
 
 def default_price_loader(tickers: List[str], start: str, end: str) -> pd.DataFrame:
     """Wide close-price frame via the unified data interface."""
-    from alpha_research.quant_data.api import get_data
+    from alpha_research.quant_data.api import confirmed_inception, get_data
 
     raw = get_data(tickers, start=start, end=end)
     if raw.empty or "ticker" not in raw.columns:
         return pd.DataFrame()
     wide = raw.pivot_table(index="date", columns="ticker", values="close")
     wide.index = pd.to_datetime(wide.index)
-    return wide.sort_index()
+    wide = wide.sort_index()
+    if "open" in raw.columns:  # for t+1_open (MOO) fills
+        opens = raw.pivot_table(index="date", columns="ticker", values="open")
+        opens.index = pd.to_datetime(opens.index)
+        wide.attrs["open"] = opens.sort_index()
+    # Lets QC tell genuine late inception from a truncated cache.
+    wide.attrs["inception"] = {t: confirmed_inception(t) for t in wide.columns}
+    return wide
 
 
 def default_macro_loader(
@@ -230,16 +246,78 @@ def _stats_battery(
     }
 
 
+def _engine_kwargs(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    shift: int,
+    cash_kw: Dict[str, Any],
+    open_px: Optional[pd.DataFrame],
+) -> Callable[[float], Dict[str, Any]]:
+    """Engine kwargs factory: cost model at a multiplier + cash leg + fills.
+
+    ``manifest.cost_model.id`` (or the config default) picks the cost model;
+    IBKR models size orders at the factory's design capital and use ``bps`` as
+    half-spread slippage.
+    """
+    cost_id = manifest.cost_model.id or config.default_cost_model()
+    bps = manifest.cost_model.bps
+    if cost_id not in COST_MODELS:
+        raise ValueError(
+            f"unknown cost model '{cost_id}' (known: {sorted(COST_MODELS)})"
+        )
+
+    def build(mult: float) -> Dict[str, Any]:
+        kw: Dict[str, Any] = {
+            "shift_bars": shift,
+            "cost_bps": bps * mult,
+            "open_prices": open_px,
+            **cash_kw,
+        }
+        fee = COST_MODELS[cost_id]
+        if fee is not None:
+            kw["cost_fn"] = IBKRFixedCost(
+                nav=config.design_capital(), slippage_bps=bps, scale=mult, **fee
+            )
+        return kw
+
+    build.cost_model = cost_id  # type: ignore[attr-defined]
+    return build
+
+
+# cost model id -> IBKR fee schedule (None = flat proportional bps)
+COST_MODELS: Dict[str, Optional[Dict[str, float]]] = {
+    "proportional": None,
+    "ibkr_fixed": {"per_share": 0.005, "min_per_order": 1.0, "max_pct": 0.01},
+    "ibkr_tiered": {"per_share": 0.0035, "min_per_order": 0.35, "max_pct": 0.01},
+}
+
+
+def _ekw(
+    engine_kw: Optional[Callable[[float], Dict[str, Any]]],
+    manifest: StrategyManifest,
+    mult: float,
+) -> Dict[str, Any]:
+    """Engine kwargs at a cost multiplier (legacy flat-bps default)."""
+    if engine_kw is not None:
+        return engine_kw(mult)
+    return {
+        "cost_bps": manifest.cost_model.bps * mult,
+        "shift_bars": manifest.rebalance.execution_convention.shift_bars,
+    }
+
+
 def _cost_sensitivity(
-    weights: pd.DataFrame, prices: pd.DataFrame, manifest: StrategyManifest
+    weights: pd.DataFrame,
+    prices: pd.DataFrame,
+    manifest: StrategyManifest,
+    engine_kw: Optional[Callable[[float], Dict[str, Any]]] = None,
 ) -> List[Dict[str, float]]:
     rows = []
     for mult in COST_MULTIPLIERS:
         res = run_weights_backtest(
             weights,
             prices,
-            cost_bps=manifest.cost_model.bps * mult,
-            shift_bars=manifest.rebalance.execution_convention.shift_bars,
+            **_ekw(engine_kw, manifest, mult),
         )
         rows.append(
             {
@@ -257,6 +335,7 @@ def _param_sensitivity(
     prices: pd.DataFrame,
     macro: Optional[Dict[str, pd.Series]],
     manifest: StrategyManifest,
+    engine_kw: Optional[Callable[[float], Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
     """Re-run the strategy with each numeric param scaled +/-20% and +/-40%."""
     rows: List[Dict[str, Any]] = []
@@ -280,8 +359,7 @@ def _param_sensitivity(
                 res = run_weights_backtest(
                     w,
                     prices,
-                    cost_bps=manifest.cost_model.bps,
-                    shift_bars=manifest.rebalance.execution_convention.shift_bars,
+                    **_ekw(engine_kw, manifest, 1.0),
                 )
                 row["sharpe_ratio"] = res.metrics["sharpe_ratio"]
             except Exception as exc:  # record, don't abort the battery
@@ -313,7 +391,12 @@ def _pool_correlations(
                 existing[row["strategy_id"]] = other
 
     if not existing:
-        return {"available": True, "n_existing": 0, "max_abs_correlation": None}
+        return {
+            "available": True,
+            "n_existing": 0,
+            "max_abs_correlation": None,
+            "_streams": {},
+        }
 
     corr = correlation_with_existing(returns, existing)
     new_corr = corr["new_strategy"].drop(labels=["new_strategy"], errors="ignore")
@@ -323,6 +406,7 @@ def _pool_correlations(
         "n_existing": len(existing),
         "pairwise": {k: float(v) for k, v in new_corr.items()},
         "max_abs_correlation": float(new_corr.abs().max()) if len(new_corr) else None,
+        "_streams": existing,  # stripped before saving; feeds the spanning regression
     }
 
 
@@ -331,20 +415,30 @@ def _evaluate_gates(
     battery: Dict[str, Any],
     cost_rows: List[Dict[str, float]],
     correlations: Dict[str, Any],
+    metrics: Optional[Dict[str, float]] = None,
+    config: Optional[FactoryConfig] = None,
+    spanning: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Evaluate candidate->paper gates against pre-committed promotion rules."""
-    rules = manifest.promotion_rules
+    """Candidate->paper gates + kill thresholds, from factory_config.yaml.
+
+    Gate thresholds are the config's, tightened (never loosened) by the
+    manifest's promotion rules. Any kill threshold breach -> KILL; otherwise
+    PASS when every gate passes, else REVISE.
+    """
+    config = config or load_factory_config()
+    thr = config.effective_gates(manifest.promotion_rules, manifest.evidence_tier)
     gates: Dict[str, Any] = {}
 
     gates["psr"] = {
         "value": battery["psr"],
-        "threshold": rules.min_psr,
-        "passed": battery["psr"] >= rules.min_psr,
+        "threshold": thr["min_psr"],
+        "passed": battery["psr"] >= thr["min_psr"],
     }
     gates["dsr"] = {
         "value": battery["dsr"],
-        "threshold": rules.min_dsr,
-        "passed": battery["dsr"] >= rules.min_dsr,
+        "threshold": thr["min_dsr"],
+        "evidence_tier": manifest.evidence_tier,
+        "passed": battery["dsr"] >= thr["min_dsr"],
     }
     gates["minbtl"] = {
         "value": battery["n_days"],
@@ -354,7 +448,7 @@ def _evaluate_gates(
 
     # Cost survival: Sharpe must stay positive at the survival multiplier.
     survival_rows = [
-        r for r in cost_rows if r["cost_multiplier"] >= rules.cost_multiplier_survival
+        r for r in cost_rows if r["cost_multiplier"] >= thr["cost_multiplier_survival"]
     ]
     survival_row = min(
         survival_rows, key=lambda r: r["cost_multiplier"], default=cost_rows[-1]
@@ -369,17 +463,233 @@ def _evaluate_gates(
     max_corr = correlations.get("max_abs_correlation")
     gates["correlation"] = {
         "value": max_corr,
-        "threshold": rules.max_abs_correlation,
-        "passed": True if max_corr is None else max_corr <= rules.max_abs_correlation,
+        "threshold": thr["max_abs_correlation"],
+        "passed": True if max_corr is None else max_corr <= thr["max_abs_correlation"],
         "note": "no active pool strategies to compare" if max_corr is None else "",
     }
 
+    if spanning is not None:
+        t_min = config.spanning_alpha_min_tstat()
+        gates["spanning_alpha"] = {
+            "value": spanning.get("alpha_tstat"),
+            "threshold": t_min,
+            "alpha_annual": spanning.get("alpha_annual"),
+            "regressors": spanning.get("regressors", []),
+            "passed": bool(
+                spanning.get("available") and spanning["alpha_tstat"] >= t_min
+            ),
+            "note": "" if spanning.get("available") else spanning.get("reason", ""),
+        }
+
+    kills = _kill_checks(config.kill_thresholds(), battery, cost_rows, metrics or {})
     all_passed = all(g["passed"] for g in gates.values())
+    if any(k["breached"] for k in kills.values()):
+        verdict = "KILL"
+    else:
+        verdict = "PASS" if all_passed else "REVISE"
     return {
         "gates": gates,
+        "kills": kills,
         "all_passed": all_passed,
-        "verdict": "PASS" if all_passed else "REVISE",
+        "verdict": verdict,
     }
+
+
+def _spanning(
+    excess: pd.Series,
+    benchmark_returns: Optional[pd.Series],
+    baseline: BacktestResult,
+    pool_streams: Dict[str, pd.Series],
+    rf_daily: Optional[pd.Series],
+) -> Dict[str, Any]:
+    """Alpha of the candidate's excess returns vs benchmark, EW baseline, pool."""
+    rf = rf_daily if rf_daily is not None else pd.Series(0.0, index=excess.index)
+
+    def _excess(r: pd.Series) -> pd.Series:
+        return r - rf.reindex(r.index).fillna(0.0)
+
+    regressors: Dict[str, pd.Series] = {
+        "ew_baseline": baseline.excess_returns
+        if baseline.excess_returns is not None
+        else baseline.daily_returns
+    }
+    if benchmark_returns is not None:
+        regressors["benchmark"] = _excess(benchmark_returns)
+    for sid, stream in pool_streams.items():
+        regressors[f"pool:{sid}"] = _excess(stream)
+    return spanning_alpha(excess, regressors)
+
+
+def _kill_checks(
+    thresholds: Dict[str, float],
+    battery: Dict[str, Any],
+    cost_rows: List[Dict[str, float]],
+    metrics: Dict[str, float],
+) -> Dict[str, Dict[str, Any]]:
+    """Kill thresholds (factory_config gates.kill_thresholds); None = not measurable."""
+    kills: Dict[str, Dict[str, Any]] = {}
+    sharpe = metrics.get("sharpe_ratio")
+    if sharpe is not None and "standalone_sharpe_min" in thresholds:
+        kills["standalone_sharpe"] = {
+            "value": sharpe,
+            "threshold": thresholds["standalone_sharpe_min"],
+            "breached": sharpe < thresholds["standalone_sharpe_min"],
+        }
+    mdd = metrics.get("max_drawdown")
+    if mdd is not None and "max_drawdown_limit" in thresholds:
+        kills["max_drawdown"] = {
+            "value": mdd,
+            "threshold": thresholds["max_drawdown_limit"],
+            "breached": mdd < thresholds["max_drawdown_limit"],
+        }
+    row3 = next((r for r in cost_rows if r["cost_multiplier"] == 3.0), None)
+    if row3 is not None and "cost_3x_sharpe_min" in thresholds:
+        kills["cost_3x_sharpe"] = {
+            "value": row3["sharpe_ratio"],
+            "threshold": thresholds["cost_3x_sharpe_min"],
+            "breached": row3["sharpe_ratio"] < thresholds["cost_3x_sharpe_min"],
+        }
+    oos = battery.get("walkforward_oos_sharpe_mean")
+    if (
+        sharpe is not None
+        and sharpe > 0
+        and oos is not None
+        and "is_oos_sharpe_ratio_min" in thresholds
+    ):
+        ratio = oos / sharpe
+        kills["is_oos_ratio"] = {
+            "value": ratio,
+            "threshold": thresholds["is_oos_sharpe_ratio_min"],
+            "breached": ratio < thresholds["is_oos_sharpe_ratio_min"],
+        }
+    return kills
+
+
+def _apply_embargo_check(
+    gate_result: Dict[str, Any],
+    daily_returns: pd.Series,
+    battery: Dict[str, Any],
+    embargo_start: Any,
+) -> Dict[str, Any]:
+    """Final run only: the embargo window must agree with the full sample.
+
+    Its annualised Sharpe must have the full sample's sign and lie inside the
+    full-sample bootstrap 95% CI. Exposes regime-fitting; it cannot validate
+    Sharpe and does not claim to. A failure downgrades PASS to REVISE.
+    """
+    window = daily_returns[daily_returns.index > pd.Timestamp(embargo_start)]
+    full = daily_returns
+    sd_w, sd_f = window.std(), full.std()
+    sr_w = (
+        float(window.mean() / sd_w * np.sqrt(252))
+        if len(window) > 20 and sd_w > 0
+        else float("nan")
+    )
+    sr_f = float(full.mean() / sd_f * np.sqrt(252)) if sd_f > 0 else float("nan")
+    lo, hi = (battery.get("sharpe_ci_95") or [float("nan"), float("nan")])[:2]
+    passed = bool(
+        np.isfinite(sr_w)
+        and np.sign(sr_w) == np.sign(sr_f)
+        and (not np.isfinite(lo) or lo <= sr_w <= hi)
+    )
+    gate_result["gates"]["embargo"] = {
+        "value": sr_w,
+        "threshold": f"sign({sr_f:.3f}) and within CI [{lo:.3f}, {hi:.3f}]",
+        "window_start": str(embargo_start),
+        "n_days": int(len(window)),
+        "passed": passed,
+    }
+    if not passed and gate_result["verdict"] == "PASS":
+        gate_result["verdict"] = "REVISE"
+    gate_result["all_passed"] = gate_result["all_passed"] and passed
+    return gate_result
+
+
+def _frame_hash(obj: Any) -> str:
+    """Content hash of a DataFrame/Series (every cell, index included)."""
+    if obj is None:
+        return ""
+    hashed = pd.util.hash_pandas_object(obj, index=True).values
+    return hashlib.sha256(hashed.tobytes()).hexdigest()
+
+
+def _data_lineage(
+    prices: pd.DataFrame,
+    macro: Optional[Dict[str, pd.Series]],
+    *,
+    start: str,
+    end: str,
+    requested_end: str,
+    final: bool,
+    embargo_months: int,
+    loaders: Any,
+    execution: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """What data this run saw: window, per-series coverage, content hashes."""
+    series: Dict[str, Any] = {}
+    for col in prices.columns:
+        s = prices[col].dropna()
+        series[str(col)] = {
+            "kind": "price",
+            "first": str(s.index.min().date()) if len(s) else None,
+            "last": str(s.index.max().date()) if len(s) else None,
+            "rows": int(len(s)),
+            "sha256": _frame_hash(s),
+        }
+    for sid, s in (macro or {}).items():
+        s = s.dropna() if s is not None else pd.Series(dtype=float)
+        series[str(sid)] = {
+            "kind": "macro",
+            "first": str(s.index.min().date()) if len(s) else None,
+            "last": str(s.index.max().date()) if len(s) else None,
+            "rows": int(len(s)),
+            "sha256": _frame_hash(s),
+        }
+    combined = hashlib.sha256(
+        "|".join(f"{k}:{v['sha256']}" for k, v in sorted(series.items())).encode()
+    ).hexdigest()
+    return {
+        "window": {
+            "start": start,
+            "research_end": end,
+            "requested_end": requested_end,
+            "final_run": final,
+            "embargo_months": embargo_months,
+        },
+        "execution": execution,
+        "loaders": [getattr(fn, "__qualname__", repr(fn)) for fn in loaders],
+        "series": series,
+        "data_hash": combined,
+    }
+
+
+class IterationCapError(RuntimeError):
+    """The hypothesis version has used up its formal review runs (factory_config)."""
+
+
+def _default_tradable_registry() -> TradableRegistry:
+    """Local compliance list ∩ core pool (tests patch this to allow-all)."""
+    return TradableRegistry.load()
+
+
+def _apply_compliance(
+    gate_result: Dict[str, Any], weights: pd.DataFrame, registry: TradableRegistry
+) -> Dict[str, Any]:
+    """Overlay the tradability check on the gate verdict.
+
+    Only instruments the strategy actually trades (any non-zero weight) are
+    checked; signal inputs never are. Non-tradable -> NON_TRADABLE; no local
+    list -> PROVISIONAL (fail closed: the pool is not touched).
+    """
+    traded = [c for c in weights.columns if weights[c].fillna(0.0).abs().gt(0).any()]
+    check = registry.check(traded)
+    gate_result["compliance"] = check.to_dict()
+    gate_result["gate_verdict"] = gate_result["verdict"]
+    if check.passed is False:
+        gate_result["verdict"] = "NON_TRADABLE"
+    elif check.passed is None:
+        gate_result["verdict"] = "PROVISIONAL"
+    return gate_result
 
 
 def _verdict_markdown(
@@ -414,6 +724,18 @@ def _verdict_markdown(
         "| gate | value | threshold | passed |",
         "|------|-------|-----------|--------|",
     ]
+    compliance = gate_result.get("compliance")
+    if compliance is not None:
+        if compliance["passed"] is None:
+            status = "UNCHECKED — local tradable list missing (verdict PROVISIONAL)"
+        elif compliance["passed"]:
+            status = "all traded instruments tradable"
+        else:
+            status = "NOT TRADABLE: " + ", ".join(compliance["not_tradable"])
+        lines.insert(
+            lines.index("## Gates (candidate → paper, pre-committed in manifest)") - 1,
+            f"- compliance: {status}",
+        )
     for name, g in gate_result["gates"].items():
         value = g["value"]
         value_s = f"{value:.3f}" if isinstance(value, float) else str(value)
@@ -421,6 +743,22 @@ def _verdict_markdown(
             f"| {name} | {value_s} | {g['threshold']} | "
             f"{'✅' if g['passed'] else '❌'} |"
         )
+    kills = gate_result.get("kills") or {}
+    if kills:
+        lines += [
+            "",
+            "## Kill thresholds (factory_config — any breach = KILL)",
+            "",
+            "| check | value | threshold | breached |",
+            "|-------|-------|-----------|----------|",
+        ]
+        for name, k in kills.items():
+            lines.append(
+                f"| {name} | {k['value']:.3f} | {k['threshold']} | "
+                f"{'❌' if k['breached'] else '✅'} |"
+            )
+    if gate_result.get("provisional_reason"):
+        lines += ["", f"**PROVISIONAL:** {gate_result['provisional_reason']}"]
     lines += [
         "",
         "_PASS means the rigor gates are satisfied; promotion to paper remains "
@@ -438,7 +776,7 @@ def _verdict_markdown(
 def run_review(
     manifest_or_path: StrategyManifest | str | Path,
     *,
-    output_dir: str = "data/backtest_runs",
+    output_dir: str = DEFAULT_RUN_ROOT,
     price_loader: Optional[PriceLoader] = None,
     macro_loader: Optional[MacroLoader] = None,
     pool: Optional[PoolRegistry] = None,
@@ -447,6 +785,10 @@ def run_review(
     tearsheet: bool = True,
     register: bool = True,
     use_ledger: bool = True,
+    tradable_registry: Optional[TradableRegistry] = None,
+    factory_config: Optional[FactoryConfig] = None,
+    over_cap_reason: Optional[str] = None,
+    final: bool = False,
 ) -> Dict[str, Any]:
     """Run the full rigor battery for one manifest and register the result.
 
@@ -502,18 +844,40 @@ def run_review(
         "n_trials_declared": manifest.n_trials,
         "n_trials_effective": manifest.n_trials,
     }
+    config = factory_config or load_factory_config()
     if use_ledger:
         try:
             trial = ledger.plan_trial(hypothesis_id, spec_hash, manifest.n_trials)
-        except Exception as exc:  # never block a review on ledger I/O
-            logger.warning(
-                "Trial ledger unavailable; falling back to manifest n_trials=%d: %s",
+        except Exception as exc:  # fail closed: the verdict becomes PROVISIONAL
+            logger.error(
+                "Trial ledger unavailable — verdict will be PROVISIONAL "
+                "(manifest n_trials=%d used): %s",
                 manifest.n_trials,
                 exc,
             )
+    cap = config.iteration_cap()
+    if trial.get("available") and trial.get("prior_runs_this_version", 0) >= cap:
+        if not over_cap_reason:
+            raise IterationCapError(
+                f"{hypothesis_id} v{trial['version']} already has "
+                f"{trial['prior_runs_this_version']} formal runs (cap {cap}). Change the "
+                "spec (a new version, counted in n_trials) or pass an audited "
+                "over_cap_reason."
+            )
+        logger.warning(
+            "Iteration cap overridden for %s: %s", hypothesis_id, over_cap_reason
+        )
 
     start = manifest.backtest_start or "2010-01-01"
-    end = manifest.backtest_end or str(pd.Timestamp.today().date())
+    requested_end = manifest.backtest_end or str(pd.Timestamp.today().date())
+    # Embargo (research clock): every non-final run is blind to the most recent
+    # `embargo_months`; only the single final run (--final) sees them.
+    embargo_months = config.embargo_months()
+    embargo_start = (
+        pd.Timestamp(requested_end) - pd.DateOffset(months=embargo_months)
+    ).date()
+    end = requested_end if final else str(embargo_start)
+    forced_reasons: List[str] = []
 
     # ------------------------------------------------------------------
     # 1. Data
@@ -524,19 +888,54 @@ def run_review(
     prices = price_loader(price_tickers, start, end)
     if prices is None or prices.empty:
         raise RuntimeError(f"price loader returned no data for {price_tickers}")
+    # Hard research-clock cutoff, whatever the loader returned.
+    attrs = dict(prices.attrs)
+    prices = prices.loc[: pd.Timestamp(end)]
+    prices.attrs.update(attrs)
 
     macro_ids = [r.id for r in manifest.data_requirements if r.kind == "macro"]
     macro = macro_loader(macro_ids, start, end, prices.index) if macro_ids else None
+    missing_inputs = [
+        sid
+        for sid in macro_ids
+        if not macro or macro.get(sid) is None or macro[sid].dropna().empty
+    ]
+    # Risk-free rate (annual %, PIT) -> daily decimal: cash leg + excess returns.
+    rf_id = config.risk_free_series()
+    rf_raw = (macro or {}).get(rf_id)
+    if rf_raw is None:
+        rf_raw = (macro_loader([rf_id], start, end, prices.index) or {}).get(rf_id)
+    if rf_raw is None or rf_raw.dropna().empty:
+        missing_inputs.append(rf_id)
+        rf_daily = None
+    else:
+        rf_daily = (rf_raw.reindex(prices.index).ffill() / 100.0 / 252.0).fillna(0.0)
+    cash_kw = {"cash_rate": rf_daily, "financing_spread": config.financing_spread()}
+    if missing_inputs:
+        msg = f"declared data requirements returned no data: {missing_inputs}"
+        if not force:
+            raise RuntimeError(msg + " — fix the data or pass force=True")
+        forced_reasons.append(msg)
 
     # ------------------------------------------------------------------
     # 2. QC preflight
     # ------------------------------------------------------------------
+    # Check coverage against the REQUESTED window (a uniformly truncated history
+    # is invisible if each ticker is only compared with the earliest one).
     qc_report = run_price_qc(
-        prices, start=str(prices.index.min().date()), end=str(prices.index.max().date())
+        prices,
+        start=start,
+        end=str(prices.index.max().date()),
+        inception=prices.attrs.get("inception"),
     )
     if qc_report.failed and not force:
         raise RuntimeError(
             "Data QC failed — fix the data or pass force=True.\n" + qc_report.summary()
+        )
+    if qc_report.failed:
+        forced_reasons.append(
+            "data QC FAIL overridden: "
+            + "; ".join(f"{f.ticker}:{f.check}" for f in qc_report.failures)
         )
 
     # ------------------------------------------------------------------
@@ -548,14 +947,22 @@ def run_review(
     _validate_weights(weights, manifest)
 
     shift = manifest.rebalance.execution_convention.shift_bars
+    execution_mode = manifest.rebalance.execution_convention.value
+    open_px = None
+    if manifest.rebalance.execution_convention is ExecutionConvention.T1_OPEN:
+        opens = prices.attrs.get("open")
+        if opens is not None and not opens.empty:
+            open_px = opens.reindex(columns=universe_prices.columns)
+            shift, execution_mode = 1, "t+1_open (MOO fills at open prices)"
+        else:
+            execution_mode = "t+1_open approximated by a 2-bar shift (no open prices)"
+    engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px)
+
     primary: BacktestResult = run_weights_backtest(
-        weights, universe_prices, cost_bps=manifest.cost_model.bps, shift_bars=shift
+        weights, universe_prices, **engine_kw(1.0)
     )
     baseline = equal_weight_baseline(
-        universe_prices,
-        rebalance=manifest.rebalance.frequency,
-        cost_bps=manifest.cost_model.bps,
-        shift_bars=shift,
+        universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
     )
 
     benchmark_returns = None
@@ -563,11 +970,11 @@ def run_review(
         benchmark_returns = prices[manifest.benchmark].pct_change().dropna()
 
     # Comprehensive return/risk metrics (always-on, dependency-light) + an
-    # independent event-driven cross-check of the vectorized engine.
+    # independent reference-loop cross-check of the vectorized engine.
     performance = compute_performance_metrics(
         primary.daily_returns, benchmark=benchmark_returns
     )
-    reconciliation = reconcile_event_driven(
+    reconciliation = reconcile_reference_loop(
         weights, universe_prices, cost_bps=manifest.cost_model.bps, shift_bars=shift
     )
 
@@ -575,22 +982,65 @@ def run_review(
     # 4. Battery
     # ------------------------------------------------------------------
     battery = _stats_battery(
-        primary.daily_returns,
+        primary.excess_returns,
         manifest,
         primary.metrics["sharpe_ratio"],
         n_trials_effective=trial["n_trials_effective"],
     )
-    cost_rows = _cost_sensitivity(weights, universe_prices, manifest)
-    param_rows = _param_sensitivity(weights_fn, universe_prices, macro, manifest)
+    cost_rows = _cost_sensitivity(
+        weights, universe_prices, manifest, engine_kw=engine_kw
+    )
+    param_rows = _param_sensitivity(
+        weights_fn, universe_prices, macro, manifest, engine_kw=engine_kw
+    )
     correlations = _pool_correlations(
         primary.daily_returns, manifest.strategy_id, run_manager, pool
     )
-    gate_result = _evaluate_gates(manifest, battery, cost_rows, correlations)
+    pool_streams = correlations.pop("_streams", {})
+    spanning = _spanning(
+        primary.excess_returns, benchmark_returns, baseline, pool_streams, rf_daily
+    )
+    gate_result = _evaluate_gates(
+        manifest,
+        battery,
+        cost_rows,
+        correlations,
+        metrics=primary.metrics,
+        config=config,
+        spanning=spanning,
+    )
+    if final:
+        gate_result = _apply_embargo_check(
+            gate_result, primary.daily_returns, battery, embargo_start
+        )
+    gate_result = _apply_compliance(
+        gate_result, weights, tradable_registry or _default_tradable_registry()
+    )
+    if not trial.get("available") and gate_result["verdict"] != "NON_TRADABLE":
+        # No trial ledger -> DSR deflation is unverified: fail closed.
+        gate_result["verdict"] = "PROVISIONAL"
+        gate_result["provisional_reason"] = "trial ledger unavailable"
+    if forced_reasons:
+        gate_result["forced_reasons"] = forced_reasons
+        if gate_result["verdict"] not in ("NON_TRADABLE", "PROVISIONAL"):
+            gate_result["verdict"] = "FORCED"
+    lineage = _data_lineage(
+        prices,
+        macro,
+        start=start,
+        end=end,
+        requested_end=requested_end,
+        final=final,
+        embargo_months=embargo_months,
+        loaders=(price_loader, macro_loader),
+        execution={"mode": execution_mode, "cost_model": engine_kw.cost_model},
+    )
 
     # ------------------------------------------------------------------
     # 5. Artifacts under a run_id
     # ------------------------------------------------------------------
     run_cfg = run_manager.create_run(
+        data_hash=lineage["data_hash"],
         strategy_name=manifest.strategy_id,
         params=dict(manifest.params),
         description=manifest.description or manifest.name,
@@ -614,6 +1064,7 @@ def run_review(
 
     run_manager.save_text_artifact(run_id, "manifest_snapshot.yaml", manifest.to_yaml())
     run_manager.save_json_artifact(run_id, "qc_report.json", qc_report.to_dict())
+    run_manager.save_json_artifact(run_id, "data_lineage.json", lineage)
     run_manager.save_json_artifact(run_id, "stats_battery.json", battery)
     run_manager.save_json_artifact(run_id, "performance.json", performance)
     run_manager.save_json_artifact(run_id, "engine_reconciliation.json", reconciliation)
@@ -621,6 +1072,7 @@ def run_review(
         run_id, "sensitivity.json", {"cost": cost_rows, "params": param_rows}
     )
     run_manager.save_json_artifact(run_id, "correlations.json", correlations)
+    run_manager.save_json_artifact(run_id, "spanning.json", spanning)
     run_manager.save_json_artifact(run_id, "gates.json", gate_result)
     run_manager.save_json_artifact(
         run_id,
@@ -634,6 +1086,10 @@ def run_review(
             "n_trials_declared": manifest.n_trials,
             "n_trials_effective": trial["n_trials_effective"],
             "ledger_available": trial.get("available", False),
+            "iteration_cap": cap,
+            "over_cap_reason": over_cap_reason,
+            "final_run": final,
+            "evidence_tier": manifest.evidence_tier,
         },
     )
     verdict_md = _verdict_markdown(
@@ -648,7 +1104,7 @@ def run_review(
         data_source="quant_data.api (local-first)",
         date_coverage=f"{prices.index.min().date()} → {prices.index.max().date()}",
         execution_convention=manifest.rebalance.execution_convention.value,
-        cost_model=f"{manifest.cost_model.id} {manifest.cost_model.bps}bps",
+        cost_model=f"{engine_kw.cost_model} + {manifest.cost_model.bps}bps",
         benchmark=manifest.benchmark or "",
         naive_baseline=manifest.naive_baseline or "equal_weight",
         hypothesis=manifest.description,
@@ -707,16 +1163,11 @@ def run_review(
     # ------------------------------------------------------------------
     # 6. Pool registration + trial-ledger write
     # ------------------------------------------------------------------
-    if register:
-        pool.register(manifest, manifest_path=manifest_path)
-        pool.attach_run(
-            manifest.strategy_id, run_id=run_id, verdict=gate_result["verdict"]
-        )
-
     # The ledger row is the system of record for FDR/iteration-cap control.
     # Written even when register=False (an exploratory run still consumed a
-    # trial); failures here are logged, never fatal to the review.
-    if use_ledger:
+    # trial). A failed write fails CLOSED: the verdict becomes PROVISIONAL and
+    # the pool is not touched.
+    if use_ledger and trial.get("available"):
         try:
             ledger.record(
                 hypothesis_id=trial["hypothesis_id"],
@@ -731,9 +1182,27 @@ def run_review(
                 dsr=battery["dsr"],
                 n_trials_declared=manifest.n_trials,
                 n_trials_effective=trial["n_trials_effective"],
+                evidence_tier=manifest.evidence_tier,
+                final_run=final,
+                idea_ids=list(manifest.idea_ids),
             )
-        except Exception as exc:  # don't lose a completed review on a write error
-            logger.warning("Failed to append trial-ledger row: %s", exc)
+        except Exception as exc:
+            logger.error("Trial-ledger write failed — verdict PROVISIONAL: %s", exc)
+            gate_result["verdict"] = "PROVISIONAL"
+            gate_result["provisional_reason"] = f"trial ledger write failed: {exc}"
+            run_manager.save_json_artifact(run_id, "gates.json", gate_result)
+            with open(run_dir / "verdict.md", "a") as fh:
+                fh.write(
+                    "\n**Verdict downgraded to PROVISIONAL:** the trial-ledger write "
+                    "failed, so this run is not counted for DSR/FDR.\n"
+                )
+
+    # PROVISIONAL (compliance or ledger unverified) never touches the pool.
+    if register and gate_result["verdict"] != "PROVISIONAL":
+        pool.register(manifest, manifest_path=manifest_path)
+        pool.attach_run(
+            manifest.strategy_id, run_id=run_id, verdict=gate_result["verdict"]
+        )
 
     logger.info(
         "Review complete: %s run_id=%s verdict=%s",

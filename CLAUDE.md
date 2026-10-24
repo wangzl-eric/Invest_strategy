@@ -60,38 +60,39 @@ core/                Shared infrastructure (bottom layer — imports nothing int
 dashboard/           Component 1 — IBKR portfolio analytics + market-data app
   backend/           FastAPI API service (imports core.* for infra)
     api/             Route handlers (15+ routers: auth, backtest, data, market, news, research, etc.)
-    research/        Feature engineering (features.py), DuckDB helpers
     main.py          App entry point — CORS, metrics, rate limiting, APScheduler
   frontend/          Dash web dashboard (CYBORG dark theme)
     app.py           Entry point, callbacks, tab rendering
-    components/      UI panels (charts, positions table, market panels, data manager, cerebro)
+    components/      UI panels (charts, positions table, market panels, data manager, strategy monitor)
 alpha_research/      Component 2 — alpha research & backtesting infrastructure
   backtests/         Backtesting engines
-    builder.py       Vectorized backtesting
-    walkforward.py   Walk-forward analysis
-    event_driven/    Event-driven engine (Backtrader adapter) — validation/execution-sim only
-    forward_pass/    Forward-pass tracking & comparison
-    strategies/      Signal framework, Backtrader compatibility
+    native/          Native event-driven engine (orders, fills, cash) — executable replay (D7)
+    equivalence.py   Cross-engine equivalence harness + numpy reference loop
+    forward_pass/    Forward-pass tracking & comparison (kept for dashboard plan B7)
+    strategies/      Pure-pandas signal framework + labeling
       manifest.py    Strategy manifest schema + weights contract (pool registration unit)
     runners/         Weights-contract strategy entrypoints (sector_rotation, momentum, ...)
     stats/           Statistical tests (PSR, deflated Sharpe, CPCV, bootstrap)
     costs/           Transaction cost & slippage models
+    reporting/       Performance suite + Markdown / professional reports
   review/            One-call review pipeline: manifest → QC → backtest → rigor battery
                      → artifacts under run_id → pool (python -m alpha_research.review)
   pool/              Strategy pool registry: lifecycle candidate→paper→live→retired,
                      SQLite state + CLI (python -m alpha_research.pool)
-  portfolio/         Portfolio optimization (CVXPY mean-variance, risk parity, rebalancing)
-  execution/         Trade execution framework (runner, risk, sim_broker, audit)
-  quant_data/        Data lake & market data pipelines (connectors, pipelines, duckdb_store, registry)
+  factory/           Loader for research/factory/factory_config.yaml (gates, kill thresholds, risk limits)
+  features/          DuckDB research helpers + legacy feature catalogue (metadata only)
+  portfolio/         Portfolio optimization (CVXPY mean-variance, risk parity, blending)
+  execution/         Trade execution framework (runner, risk, brokers, audit)
+  quant_data/        Data lake & market data pipelines (connectors, pipelines, futures, lake, registry)
     pit.py           Point-in-time FRED layer (publication-lag shifting; default-on in get_data)
     qc.py            Data QC preflight (missing bars, stale prices, extreme returns)
-  cerebro/           AI-powered research discovery (arXiv, SSRN, blogs, scoring, proposals) — FROZEN (D8)
+  kb_index/          Indexer for knowledge/brain + IDEAS.md (data_lake/brain.sqlite)
   research/          Strategy research notes, tracker, external ideas (docs only)
+    factory/         factory_config.yaml (the one gate table) + hypothesis queue
     pool/            Git-versioned strategy manifests (<strategy_id>/manifest.yaml)
-  notebooks/templates/  Scaffolds for a new research notebook
 knowledge/           Component 3 — learning & study material
   brain/             Concept/verdict knowledge base (indexed by alpha_research/kb_index)
-  domains/           Domain KBs (KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md) — written by kb-curator
+  domains/           Domain KBs (KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md)
   papers/            Paper notes + INDEX.md
   reports/           Practitioner report library (by year/month) + IDEAS.md
   books/             Book chapter notes ({date}_{book}/notes/chXX_notes.md)
@@ -99,9 +100,9 @@ knowledge/           Component 3 — learning & study material
   tutorials/         Numbered platform tutorials (00-08)
   fields/            Field primers only — taxonomy RETIRED (see knowledge/FIELDS.md)
   sources/           Source PDFs of books and papers
-  shared/            viz_helpers + notebook templates (importable: knowledge.shared.*)
+  shared/            viz_helpers + notebook templates + study_dashboard/ report template (importable: knowledge.shared.*)
 bin/                 Entry scripts & launchers (start.sh/.bat, stop.sh, start_scheduler.py, .app/.command)
-scripts/             Automation (PA downloads, data ingestion, backfill, scheduling, agent-deck teams)
+scripts/             Automation (PA downloads, data ingestion, backfill, verification, scheduling, hooks)
 config/              App config YAML, ticker universe
 data/                Flex reports (CSV), market data (Parquet), catalog.json
 data_lake/           DuckDB research lake (research.duckdb)
@@ -123,7 +124,7 @@ Python packages (the settings package is `core.config`).
 
 ## Data Flow
 
-IBKR TWS/Gateway (real-time) + Flex Query (historical CSV) + External APIs (yfinance, FRED, Stooq, Binance)
+IBKR TWS/Gateway (real-time) + Flex Query (historical CSV) + External APIs (yfinance, FRED, Binance)
 → Data Fetcher/Processor → SQLite/PostgreSQL (account data) + Parquet data lake (market data via DuckDB)
 → Research/Backtesting → Portfolio Optimization → Execution → Dashboard
 
@@ -186,6 +187,36 @@ The mandatory path from idea to pool (philosophy & methodology:
 
 For Parquet data lake: define tickers in `core/market_data_store.py`, map to file path, use Data Manager UI or `POST /api/data/pull`.
 
+## Project Management (Notion) (MANDATORY)
+
+Goals, priorities, owner decisions and progress live in the owner's private Notion **"PA Investment —
+Project Hub"** (https://app.notion.com/p/40004b45ecf38194bb98f74957bc80a7), not in this repo. It holds
+Objectives & Key Results (gates G0–G5, dashboard/data milestones), four project pages (Workstreams:
+RF research factory, DASH portfolio dashboard, FLEX Flex/IBKR data, KNOW knowledge studies), Work Items
+(one per work package, with an ID such as `WP-1.2`, `DASH-A7`, `FLEX-P0.2`, `KNOW-3`, `TRACK-A`),
+Decisions, and Weekly Reviews. Use the Notion connector (desktop app / claude.ai), or in a terminal
+session `claude mcp add --transport http notion https://mcp.notion.com/mcp` then `/mcp` to sign in.
+
+**Before work (every new session or task):** read the hub's "Waiting on me" and "New initiatives",
+the project page for your workstream, and the Work Item you are about to work on. Notion edits by the
+owner (status, priority, Decision needed, Decisions) override EXECUTION_PLAN.md and older docs. If the
+connector is unavailable, say so and ask before relying on older docs.
+
+**While working, update the right place in Notion, sized to the change:**
+- Start a work item → Status *In progress*; open a PR → *In review* + PR number in "PRs" + "PR links";
+  merged → *Done* + "Last synced" date + one-line dated note. A PR title and branch carry the item ID.
+- Something only the owner can decide or do → tick "Needs owner decision" and write "Decision needed".
+- A new owner decision → a row in **Decisions** (ID, date, decision, source).
+- New work nobody planned → a Work Item with Status *Proposed* in the right workstream (the owner
+  accepts it by moving it to *Not started*).
+- Small changes (typo, comment, one-line fix) need no item of their own: add a dated note to the
+  related Work Item instead.
+- Never write account data, credentials or the compliance list into Notion.
+
+A scheduled task (`weekly-notion-project-sync`, Saturdays 09:00) re-syncs PR states and writes the week's
+Weekly Review snapshot; the hub's live sections always show the current state. A SessionStart hook
+(`scripts/session_start_notion.sh`) prints this reminder at the start of every session.
+
 ## Data Work Tracking (MANDATORY)
 
 Data-layer work (ingestion, verification, sign-offs, known issues, vendor anomalies) is
@@ -202,14 +233,13 @@ generated from the append-only `docs/data/ledger.jsonl` — never edit either by
 
 ## Research Work Tracking (MANDATORY)
 
-Any work — code, fixes, analysis, or discussion — that directly addresses topics covered in `research/` **must** be logged with a timestamp, regardless of which files are actually modified. This includes:
+Any work — code, fixes, analysis, or discussion — that directly addresses topics covered in `alpha_research/research/` **must** be logged with a timestamp, regardless of which files are actually modified. This includes:
 
-- Fixes or changes to `backtests/`, `portfolio/`, `execution/`, `backend/`, etc. that are motivated by a research finding or strategy requirement
+- Fixes or changes to `alpha_research/{backtests,review,portfolio,execution}/`, `dashboard/backend/`, etc. that are motivated by a research finding or strategy requirement
 - Conversations or analysis that resolve open questions in a strategy doc
 - New signals, parameter changes, or risk rule adjustments tied to a research strategy
-- Any work on the Cerebro pipeline that feeds into research proposals
 
-**Format — append to `research/STRATEGY_TRACKER.md` under the relevant strategy or topic section:**
+**Format — append to `alpha_research/research/STRATEGY_TRACKER.md` under the relevant strategy or topic section:**
 ```
 ### YYYY-MM-DD — <short description>
 - What changed / what was discussed and why
@@ -218,46 +248,10 @@ Any work — code, fixes, analysis, or discussion — that directly addresses to
 ```
 
 **Rules:**
-- Log the date and a one-line summary as a comment (`# YYYY-MM-DD: <what>`) at the top of any edited `research/` file.
-- If creating a new file under `research/`, add the creation date and author context in the file header.
+- Log the date and a one-line summary as a comment (`# YYYY-MM-DD: <what>`) at the top of any edited `alpha_research/research/` file.
+- If creating a new file under `alpha_research/research/`, add the creation date and author context in the file header.
 - Do not batch multiple days of work into a single entry — one entry per session.
-- The tracker (`research/STRATEGY_TRACKER.md`) is the source of truth for all research-related history.
-
-## Agent-Deck (Multi-Agent Session Manager)
-
-The research team uses [agent-deck](https://github.com/asheshgoplani/agent-deck) for session management, worktree isolation, and cross-model orchestration.
-
-```bash
-# Launch research team
-./scripts/launch_research_team.sh <strategy_name> <researcher>  # elena or marco
-
-# Inspect effective models + override points
-./scripts/show_agent_team.sh
-
-# Cleanup
-./scripts/cleanup_research_team.sh          # stop sessions (preserve worktrees)
-./scripts/cleanup_research_team.sh --remove # full teardown
-
-# TUI
-agent-deck                                  # open session manager
-```
-
-**Session architecture:**
-- Researchers (Marco, Elena) and Dev each get isolated git worktrees
-- PM and Cerebro work on main branch
-- Codex (GPT-5.4) assists with backtest execution, parameter sweeps, and code review
-- Conductor session orchestrates the v2 challenge loop automatically
-- MCP socket pooling shares servers across all sessions
-
-**Key commands from TUI:** `/` fuzzy search, `G` global search, fork sessions for A/B research exploration.
-
-**Config:** `~/.agent-deck/config.toml` | Conductor: `~/.agent-deck/conductor/research/CLAUDE.md`
-
-**Model defaults and overrides:**
-- Claude-role defaults live in `.claude/agents/*.md` frontmatter (`model:`). This is the shared source of truth for Claude subagents and the `agent-deck` launcher.
-- One-off `agent-deck` launch overrides use env vars like `RESEARCH_PM_MODEL=sonnet` or `RESEARCH_DATA_MODEL=opus` before `./scripts/launch_research_team.sh`.
-- Codex runner override uses `RESEARCH_CODEX_MODEL=...`.
-- `scripts/sync_agents.sh` attempts to refresh the saved `agent-deck` session command when `.claude/agents/*.md` changes, then notifies the live session to re-read its identity file; restart the session when you want the new model to take effect.
+- The tracker (`alpha_research/research/STRATEGY_TRACKER.md`) is the source of truth for all research-related history.
 
 ## Knowledge Base (Learning & Study Platform)
 
@@ -271,7 +265,7 @@ knowledge/
 ├── brain/                      # Concept/verdict KB — the durable, indexed core
 │   ├── CONCEPTS.md  VERDICTS.md  INBOX.md  CAPTURE.md  HOWTO.md
 │   └── concepts/CONCEPT-NNN-*.md
-├── domains/                    # Domain KBs, written by kb-curator
+├── domains/                    # Domain KBs
 │   └── KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md
 ├── papers/                     # Paper notes (read-to-learn) + INDEX.md
 ├── reports/                    # Practitioner report library (read-industrial-report)
@@ -282,12 +276,11 @@ knowledge/
 ├── studies/                    # Dated topic investigations (cross-field)
 │   └── {date}_{topic}/{README,FINDINGS_LOG}.md + notebooks/ + data/
 ├── fields/                     # Field primers only — taxonomy RETIRED
-│   └── {field}/{README.md,studies/,notebooks/,data/,agents/}
+│   └── {field}/{README.md,studies/,notebooks/,data/}
 ├── sources/                    # Source PDFs of books and papers
-├── shared/                     # viz_helpers.py + notebook templates
-│                               #   (importable as knowledge.shared.*)
+├── shared/                     # viz_helpers.py + notebook templates + study_dashboard/
+│                               #   (importable as knowledge.shared.*; study report template)
 ├── tutorials/                  # Numbered platform tutorials (00_getting_started … 08)
-├── agents/                     # Study-team agent definitions
 └── skills/                     # market-study (not harness-loaded — see .claude/skills/)
 ```
 
@@ -319,21 +312,14 @@ knowledge/
 | Dimension | Description |
 |-----------|-------------|
 | Credibility (1–5) | Author reputation, publication venue, methodology soundness |
-| Relevance (1–5) | Direct applicability to quant research and current playground scope |
+| Relevance (1–5) | Direct applicability to quant research and the current research scope |
 | Actionability (1–5) | Can findings be implemented, tested, or studied concretely? |
 
 Only materials scoring ≥ 3 in all three dimensions warrant deeper follow-up.
 
-**Agents:**
-- **Cerebro** — Paper discovery, reading queue management, literature maps, adjacent field expansion. Scores all related materials on credibility, relevance, and actionability. When writing paper notes, MUST explicitly check if any paper findings contradict, expose issues in, or validate existing strategy code, signals, or notebooks in the codebase. Flag any discrepancies directly in the paper notes.
-- **Tutor** — Explains concepts, methods, and reading content. For books: tracks progression and author intent. For articles: unpacks focus, story, and validation paths
-- **Explorer** — Generates study ideas from readings. MUST invoke brainstorm skill to relate main topics with materials available online. Surfaces connections across domains
-- **Dev** — Notebook scaffolding, tooling, and reproducible study infrastructure
-
-**Playground team scripts:**
-- `./scripts/launch_playground_team.sh "topic"` — launches Explorer, Tutor, Cerebro, and Dev for paper reading and knowledge expansion
-- `./scripts/cleanup_playground_team.sh` — stops playground team sessions
-- `./scripts/show_playground_team.sh` — shows effective models and override points
+**Paper notes:** when writing paper notes, explicitly check whether the paper's findings
+contradict, expose issues in, or validate existing strategy code, signals or notebooks in the
+codebase, and flag any discrepancy directly in the note.
 
 **Directory structure:**
 - Book chapter notes live under `knowledge/books/<date>_<book>/`
@@ -352,17 +338,13 @@ Only materials scoring ≥ 3 in all three dimensions warrant deeper follow-up.
 
 **Markdown math rendering:**
 - All markdown notes must use standard LaTeX delimiters: `$...$` for inline, `$$...$$` for display math
-- Dev must review all markdown files produced and fix any math formatting issues before considering work complete
+- Review every markdown file you produce and fix math formatting before considering the work complete
 
 **Leverages existing infrastructure:**
 - Data: `quant_data/`, `market_data_store`, `market_data_service`
-- Skills: `data-pulling` (relaxed validation), `market-intelligence-synthesizer`
-- Notebooks: Complements existing tutorials in `notebooks/`
+- Skills: `data_fetcher`, `read-to-learn`, `read-industrial-report`, `explain-mechanism` (`.claude/skills/`)
+- Notebooks: complements the tutorials in `knowledge/tutorials/`
 
-**Completion protocol:** When any agent finishes a task, it MUST send a summary message to `conductor-playground` via agent-deck without waiting to be asked. Include: what was completed, files created or modified, and suggested next steps.
-
-**Migration to research:** When playground study shows promise, follow migration path in `playground/README.md` (check lessons learned, message Cerebro, create strategy folder, use formal template, follow v2 workflow).
-
-## Gotchas
-
-See `~/.claude/projects/-Users-zelin-Desktop-PA-Investment-Invest-strategy/memory/GOTCHAS.md` for detailed technical pitfalls (14 gotchas across 8 categories: Dash, FastAPI, FRED, yfinance, Backtrader, Pandas, DuckDB, Jupyter).
+**Migration to research:** when a study shows promise, capture it as an IDEAS card
+(`knowledge/reports/IDEAS.md`), then follow the formal path in "Strategy Pool & One-Call Review"
+above (proposal → weights-contract runner → manifest → review).

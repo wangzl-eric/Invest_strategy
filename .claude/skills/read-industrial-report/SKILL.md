@@ -64,7 +64,6 @@ review. It is the report-shaped sibling of `/read-to-learn`:
 | `/read-to-learn` | Deep methodology-mindset study of a paper, article, or book chapter |
 | `/explain-mechanism` | Explain an instrument, spread, or convention at desk level → answer in chat, no file |
 | `/data_fetcher` | Pull data if you choose to check a claim |
-| `cerebro` agent | Discover new reports/papers, manage the reading queue |
 
 Pick **this** skill when the source is a *report* that packages a house view for a
 decision — sell-side and broker notes, consulting decks, central-bank and policy notes,
@@ -84,7 +83,7 @@ teaches method → `/read-to-learn`.
 Use when the user hands over a report (a PDF, a URL, a pasted document, or a file
 already in the repo) and wants it **digested** into the standard study format. Do
 **not** use for: pulling data (`/data_fetcher`), formal strategy research
-(`skills/rigorous-backtest`), or instrument/convention mechanics Q&A with no source
+(the review pipeline, `python -m alpha_research.review`), or instrument/convention mechanics Q&A with no source
 document (`/explain-mechanism`).
 
 ---
@@ -178,7 +177,7 @@ where one exists.
 ### 4. Connect to the platform (mandatory — every digest)
 Name the specific strategy, signal, runner, manifest, dataset, or note in *this repo*
 the report touches, and say whether it **validates, challenges, or could improve** it.
-Flag contradictions explicitly — this mirrors the cerebro contradiction-check rule in
+Flag contradictions explicitly — this mirrors the paper-notes contradiction rule in
 CLAUDE.md, and industry/sell-side reports are the *most* likely to cut against a live
 signal, so this section is never optional. Candidate anchors:
 `alpha_research/backtests/runners/`, `alpha_research/research/pool/<id>/manifest.yaml`,
@@ -348,7 +347,7 @@ working paper; **this is what carries into stage 2.**
 ### 8. Close the loop
 - Math in markdown uses standard LaTeX delimiters: `$...$` inline, `$$...$$` display.
   Fix any malformed math before finishing.
-- Score the source on the standard playground rubric (Credibility / Relevance /
+- Score the source on the standard material-scoring rubric (CLAUDE.md) (Credibility / Relevance /
   Actionability, 1–5 each) in the header — be honest; a glossy bank report can still
   be low-actionability. Only sources scoring ≥ 3 on all three warrant a follow-up.
 - Add a row to `knowledge/reports/INDEX.md` (create it if missing), in the

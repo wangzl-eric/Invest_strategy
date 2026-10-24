@@ -9,14 +9,8 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from core.database import get_db_context
-from core.models import (
-    Alert,
-    AlertChannel,
-    AlertHistory,
-    AlertRule,
-    PnLHistory,
-    Position,
-)
+from core.models import Alert, AlertChannel, AlertHistory, AlertRule, PnLHistory
+from core.positions import latest_positions
 from dashboard.backend.notifications import NotificationService
 
 logger = logging.getLogger(__name__)
@@ -191,16 +185,9 @@ class AlertEngine:
         symbol = config.get("symbol")
         max_notional = config.get("max_notional", 0)
 
-        # Get latest positions
-        positions = (
-            db.query(Position)
-            .filter(
-                Position.account_id == rule.account_id,
-                Position.symbol == symbol if symbol else True,
-            )
-            .order_by(desc(Position.timestamp))
-            .all()
-        )
+        # Current holdings only (one position batch), not every historical row
+        _, _, current = latest_positions(db, rule.account_id)
+        positions = [p for p in current if not symbol or p.symbol == symbol]
 
         triggered = False
         violating_positions = []

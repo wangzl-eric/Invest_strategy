@@ -15,19 +15,12 @@
         ]
       }
     ],
-    "PostToolUse": [
+    "SessionStart": [
       {
-        "matcher": "Write|Edit",
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/zelin/Desktop/PA Investment/Invest_strategy/scripts/sync_agents.sh",
-            "async": true
-          },
-          {
-            "type": "command",
-            "command": "/Users/zelin/Desktop/PA Investment/Invest_strategy/scripts/sync_playground_agents.sh",
-            "async": true
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/scripts/session_start_notion.sh\""
           }
         ]
       }

@@ -2,17 +2,22 @@
 import asyncio
 import logging
 from datetime import datetime
-from typing import Any, Dict, Optional
-
-from sqlalchemy import desc
+from typing import Any, Dict, List, Optional
 
 from core.database import get_db_context
 from core.ibkr_client import IBKRClient
-from core.models import AccountSnapshot, PnLHistory, Position
+from core.live_snapshots import latest_live_snapshot
+from core.models import LiveSnapshot, PositionSnapshot
+from core.positions import latest_positions
 from dashboard.backend.data_fetcher import DataFetcher
 from dashboard.backend.websocket_manager import manager
 
 logger = logging.getLogger(__name__)
+
+
+def _live_account_ids(db) -> List[str]:
+    """Accounts with live (TWS) readings in the retention window."""
+    return [row[0] for row in db.query(LiveSnapshot.account_id).distinct().all()]
 
 
 class RealtimeBroadcaster:
@@ -86,27 +91,15 @@ class RealtimeBroadcaster:
         """Broadcast position updates."""
         try:
             with get_db_context() as db:
-                # Get latest positions grouped by account_id
-                latest_positions_query = (
-                    db.query(Position).order_by(desc(Position.timestamp)).all()
-                )
-
-                # Group by account_id and get latest per symbol
+                # Current holdings per account: one position batch (core.positions)
                 positions_by_account: Dict[str, Dict[str, Dict[str, Any]]] = {}
-                for pos in latest_positions_query:
-                    account_id = pos.account_id
-                    symbol = pos.symbol
-
-                    if account_id not in positions_by_account:
-                        positions_by_account[account_id] = {}
-
-                    key = f"{account_id}_{symbol}"
-                    if (
-                        key not in positions_by_account[account_id]
-                        or pos.timestamp
-                        > positions_by_account[account_id][key]["timestamp"]
-                    ):
-                        positions_by_account[account_id][symbol] = {
+                accounts = [
+                    r[0] for r in db.query(PositionSnapshot.account_id).distinct()
+                ]
+                for account_id in accounts:
+                    _, source, rows = latest_positions(db, account_id)
+                    positions_by_account[account_id] = {
+                        pos.symbol: {
                             "symbol": pos.symbol,
                             "sec_type": pos.sec_type,
                             "currency": pos.currency,
@@ -115,10 +108,14 @@ class RealtimeBroadcaster:
                             "market_price": pos.market_price,
                             "market_value": pos.market_value,
                             "unrealized_pnl": pos.unrealized_pnl,
+                            "multiplier": pos.multiplier,
+                            "snapshot_source": source,
                             "timestamp": pos.timestamp.isoformat()
                             if pos.timestamp
                             else None,
                         }
+                        for pos in rows
+                    }
 
                 # Compare with last known state and broadcast changes
                 for account_id, positions in positions_by_account.items():
@@ -164,30 +161,21 @@ class RealtimeBroadcaster:
         """Broadcast P&L updates."""
         try:
             with get_db_context() as db:
-                # Get latest P&L for each account
-                latest_pnl_query = (
-                    db.query(PnLHistory).order_by(desc(PnLHistory.date)).all()
-                )
-
+                # Latest live (TWS) P&L reading per account — never the EOD history
                 pnl_by_account: Dict[str, Dict[str, Any]] = {}
-                for pnl in latest_pnl_query:
-                    account_id = pnl.account_id
-                    # Compare datetime objects, not strings
-                    existing_date = pnl_by_account.get(account_id, {}).get("_date_obj")
-                    if (
-                        account_id not in pnl_by_account
-                        or (pnl.date and existing_date and pnl.date > existing_date)
-                        or (pnl.date and not existing_date)
-                    ):
-                        pnl_by_account[account_id] = {
-                            "_date_obj": pnl.date,  # Keep datetime for comparison
-                            "date": pnl.date.isoformat() if pnl.date else None,
-                            "realized_pnl": pnl.realized_pnl,
-                            "unrealized_pnl": pnl.unrealized_pnl,
-                            "total_pnl": pnl.total_pnl,
-                            "net_liquidation": pnl.net_liquidation,
-                            "total_cash": pnl.total_cash,
-                        }
+                for account_id in _live_account_ids(db):
+                    pnl = latest_live_snapshot(db, account_id, field="total_pnl")
+                    if pnl is None:
+                        continue
+                    pnl_by_account[account_id] = {
+                        "date": pnl.timestamp.isoformat(),
+                        "realized_pnl": pnl.realized_pnl,
+                        "unrealized_pnl": pnl.unrealized_pnl,
+                        "total_pnl": pnl.total_pnl,
+                        "net_liquidation": pnl.net_liquidation,
+                        "total_cash": pnl.total_cash,
+                        "source": "tws_provisional",
+                    }
 
                 # Broadcast changes
                 for account_id, pnl_data in pnl_by_account.items():
@@ -214,42 +202,23 @@ class RealtimeBroadcaster:
         """Broadcast account snapshot updates."""
         try:
             with get_db_context() as db:
-                # Get latest account snapshots
-                latest_snapshots_query = (
-                    db.query(AccountSnapshot)
-                    .order_by(desc(AccountSnapshot.timestamp))
-                    .all()
-                )
-
+                # Latest live (TWS) account reading per account — never the EOD history
                 snapshots_by_account: Dict[str, Dict[str, Any]] = {}
-                for snapshot in latest_snapshots_query:
-                    account_id = snapshot.account_id
-                    # Compare datetime objects, not strings
-                    existing_timestamp = snapshots_by_account.get(account_id, {}).get(
-                        "_timestamp_obj"
-                    )
-                    if (
-                        account_id not in snapshots_by_account
-                        or (
-                            snapshot.timestamp
-                            and existing_timestamp
-                            and snapshot.timestamp > existing_timestamp
-                        )
-                        or (snapshot.timestamp and not existing_timestamp)
-                    ):
-                        snapshots_by_account[account_id] = {
-                            "_timestamp_obj": snapshot.timestamp,  # Keep datetime for comparison
-                            "timestamp": snapshot.timestamp.isoformat()
-                            if snapshot.timestamp
-                            else None,
-                            "net_liquidation": snapshot.net_liquidation,
-                            "total_cash_value": snapshot.total_cash_value,
-                            "buying_power": snapshot.buying_power,
-                            "gross_position_value": snapshot.gross_position_value,
-                            "available_funds": snapshot.available_funds,
-                            "excess_liquidity": snapshot.excess_liquidity,
-                            "equity": snapshot.equity,
-                        }
+                for account_id in _live_account_ids(db):
+                    snapshot = latest_live_snapshot(db, account_id)
+                    if snapshot is None:
+                        continue
+                    snapshots_by_account[account_id] = {
+                        "timestamp": snapshot.timestamp.isoformat(),
+                        "net_liquidation": snapshot.net_liquidation,
+                        "total_cash_value": snapshot.total_cash,
+                        "buying_power": snapshot.buying_power,
+                        "gross_position_value": snapshot.gross_position_value,
+                        "available_funds": snapshot.available_funds,
+                        "excess_liquidity": snapshot.excess_liquidity,
+                        "equity": snapshot.net_liquidation,
+                        "source": "tws_provisional",
+                    }
 
                 # Broadcast changes
                 for account_id, snapshot_data in snapshots_by_account.items():

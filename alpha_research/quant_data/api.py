@@ -38,11 +38,18 @@ from alpha_research.quant_data.ticker_map import (  # noqa: E402
     TickerInfo,
     resolve_strict,
 )
+from core.paths import shared_path  # noqa: E402
 
 log = logging.getLogger(__name__)
 
-_PRICES_DIR = _REPO_ROOT / "data" / "market_data" / "prices"
+_PRICES_DIR = (
+    _REPO_ROOT / "data" / "market_data" / "prices"
+)  # legacy bundles (read-only)
+_FRED_DIR = _REPO_ROOT / "data" / "market_data" / "fred"  # legacy bundles (read-only)
 _CATALOG_PATH = _REPO_ROOT / "data" / "market_data" / "catalog.json"
+# Write-back cache: gitignored state of the main checkout, shared by all worktrees.
+_CACHE_DIR = shared_path("data", "market_data", "cache")
+_COVERAGE_PATH = _CACHE_DIR / "_coverage.json"
 
 
 # ---------------------------------------------------------------------------
@@ -73,66 +80,88 @@ def _catalog_coverage(ticker: str) -> Optional[tuple[str, str]]:
 # ---------------------------------------------------------------------------
 
 
-def _read_parquet_prices(ticker: str, start: str, end: str) -> Optional[pd.DataFrame]:
-    """Try to read price data for *ticker* from the local Parquet lake."""
-    candidates = list(_PRICES_DIR.glob("*.parquet")) if _PRICES_DIR.exists() else []
-    for parquet_file in candidates:
-        try:
-            df = pd.read_parquet(parquet_file)
-            col_ticker = (
-                "ticker"
-                if "ticker" in df.columns
-                else ("symbol" if "symbol" in df.columns else None)
-            )
-            if col_ticker is None:
-                continue
-            mask = df[col_ticker].str.upper() == ticker.upper()
-            if not mask.any():
-                continue
-            sub = df[mask].copy()
-            date_col = "date" if "date" in sub.columns else "timestamp"
-            sub[date_col] = pd.to_datetime(sub[date_col])
-            sub = sub[(sub[date_col] >= start) & (sub[date_col] <= end)]
-            if not sub.empty:
-                return sub
-        except Exception:
-            continue
+def _id_frame(df: pd.DataFrame, canonical_id: str) -> Optional[pd.DataFrame]:
+    """Rows of *df* for one ticker/series, with a datetime ``date`` column."""
+    id_col = next(
+        (c for c in ("ticker", "symbol", "series_id") if c in df.columns), None
+    )
+    if id_col is None:
+        return None
+    sub = df[df[id_col].astype(str).str.upper() == canonical_id.upper()].copy()
+    if sub.empty:
+        return None
+    date_col = "date" if "date" in sub.columns else "timestamp"
+    sub["date"] = pd.to_datetime(sub[date_col])
+    if date_col != "date":
+        sub = sub.drop(columns=[date_col])
+    return sub
+
+
+def _cache_file(canonical_id: str) -> Path:
+    return _CACHE_DIR / f"{canonical_id.replace('=', '_').replace('/', '_')}.parquet"
+
+
+def _load_coverage() -> dict:
+    try:
+        return json.loads(_COVERAGE_PATH.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _record_coverage(canonical_id: str, queried_from: str, first_date) -> None:
+    cov = _load_coverage()
+    prev = cov.get(canonical_id, {})
+    queried = min(queried_from, prev.get("queried_from", queried_from))
+    cov[canonical_id] = {
+        "queried_from": queried,
+        "first_date": str(pd.Timestamp(first_date).date()),
+    }
+    _CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    _COVERAGE_PATH.write_text(json.dumps(cov, indent=1, sort_keys=True))
+
+
+def confirmed_inception(canonical_id: str) -> Optional[pd.Timestamp]:
+    """First available date when the source was queried from before it.
+
+    If the source was asked for data from ``queried_from`` and returned nothing
+    before ``first_date``, a start-side gap down to ``first_date`` is genuine
+    inception, not a truncated cache.
+    """
+    rec = _load_coverage().get(canonical_id)
+    if not rec:
+        return None
+    if pd.Timestamp(rec["queried_from"]) <= pd.Timestamp(rec["first_date"]):
+        return pd.Timestamp(rec["first_date"])
     return None
 
 
-def _read_parquet_macro(series_id: str, start: str, end: str) -> Optional[pd.DataFrame]:
-    """Try to read macro/FRED data for *series_id* from the local Parquet lake.
+def _read_local(canonical_id: str, is_macro: bool) -> Optional[pd.DataFrame]:
+    """Union of every local copy of one instrument (cache wins on duplicate dates).
 
-    Searches both the prices dir and the FRED store
-    (``data/market_data/fred/*.parquet``, long format date/series_id/value).
+    Reads the write-back cache plus the legacy bundle files (prices/ and fred/),
+    so a short fragment can never mask a longer history held elsewhere.
     """
-    candidates = list(_PRICES_DIR.glob("*.parquet")) if _PRICES_DIR.exists() else []
-    fred_dir = _PRICES_DIR.parent / "fred"
-    if fred_dir.exists():
-        candidates += list(fred_dir.glob("*.parquet"))
-
-    # Multiple files can hold the same series (stale bundles vs refreshed
-    # per-series caches) — return the match with the freshest end date.
-    best: Optional[pd.DataFrame] = None
-    for parquet_file in candidates:
+    frames = []
+    cache = _cache_file(canonical_id)
+    legacy = sorted(_PRICES_DIR.glob("*.parquet")) if _PRICES_DIR.exists() else []
+    if is_macro and _FRED_DIR.exists():
+        legacy += sorted(_FRED_DIR.glob("*.parquet"))
+    for path in ([cache] if cache.exists() else []) + legacy:
         try:
-            df = pd.read_parquet(parquet_file)
-            id_col = "series_id" if "series_id" in df.columns else None
-            if id_col is None:
-                continue
-            mask = df[id_col].str.upper() == series_id.upper()
-            if not mask.any():
-                continue
-            sub = df[mask].copy()
-            sub["date"] = pd.to_datetime(sub["date"])
-            sub = sub[(sub["date"] >= start) & (sub["date"] <= end)]
-            if sub.empty:
-                continue
-            if best is None or sub["date"].max() > best["date"].max():
-                best = sub
+            sub = _id_frame(pd.read_parquet(path), canonical_id)
         except Exception:
             continue
-    return best
+        if sub is not None:
+            frames.append(sub)
+    if not frames:
+        return None
+    merged = pd.concat(frames, ignore_index=True)
+    merged = merged.drop_duplicates(subset="date", keep="first")
+    return merged.sort_values("date").reset_index(drop=True)
+
+
+def _window(df: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+    return df[(df["date"] >= pd.Timestamp(start)) & (df["date"] <= pd.Timestamp(end))]
 
 
 # ---------------------------------------------------------------------------
@@ -295,54 +324,62 @@ def _today() -> str:
     return date.today().isoformat()
 
 
+SUPPORTED_SOURCES = ("yfinance", "fred", "binance", "akshare")
+
+
 def _fetch_single(
     info: TickerInfo, start: str, end: str, source: Optional[str]
 ) -> pd.DataFrame:
-    """Fetch one instrument: local first, then API fallback.
+    """Fetch one instrument for [start, end]: local first, then API.
 
-    The local cache is used only when it covers the requested *end* within
-    a per-source staleness tolerance (prices: 7 days, macro: 75 days to
-    accommodate monthly publication lags); otherwise the API is queried and
-    the cache refreshed. Start-side gaps are left to the QC layer — they
-    are usually genuine instrument inception, not cache problems.
+    The local copy is used only if it covers BOTH ends of the window: the end
+    within a staleness tolerance (prices 7 days, macro 75 days for monthly
+    publication lags), and the start within 7 days — or back to a confirmed
+    inception date. Otherwise the source is re-queried for the full range
+    [min(start, cached start), end] and the cache is replaced by that fresh,
+    single-vintage superset, so it never shrinks and never splices vintages.
     """
     effective_source = source or info.source
+    if effective_source and effective_source.split(":", 1)[0] not in SUPPORTED_SOURCES:
+        raise ValueError(
+            f"source '{effective_source}' is not supported by get_data "
+            f"(supported: {SUPPORTED_SOURCES})"
+        )
+    is_macro = effective_source == "fred"
+    staleness_tolerance_days = 75 if is_macro else 7
+    cid = info.canonical_id
 
-    # Try local cache first
-    if effective_source == "fred":
-        local = _read_parquet_macro(info.canonical_id, start, end)
-        staleness_tolerance_days = 75
-    else:
-        local = _read_parquet_prices(info.canonical_id, start, end)
-        staleness_tolerance_days = 7
-
+    local = _read_local(cid, is_macro)
     if local is not None and not local.empty:
-        cached_end = pd.to_datetime(local["date"]).max()
-        if cached_end >= pd.Timestamp(end) - pd.Timedelta(
+        cached_start, cached_end = local["date"].min(), local["date"].max()
+        inception = confirmed_inception(cid)
+        end_ok = cached_end >= pd.Timestamp(end) - pd.Timedelta(
             days=staleness_tolerance_days
-        ):
-            return local
+        )
+        start_ok = cached_start <= pd.Timestamp(start) + pd.Timedelta(days=7) or (
+            inception is not None and cached_start <= inception
+        )
+        if end_ok and start_ok:
+            return _window(local, start, end)
         log.warning(
-            "local cache for %s ends %s but %s requested — refreshing from %s",
-            info.canonical_id,
+            "local cache for %s covers %s → %s but %s → %s requested — refreshing from %s",
+            cid,
+            cached_start.date(),
             cached_end.date(),
+            start,
             end,
             effective_source,
         )
-
-    if local is None or local.empty:
-        # Cache miss — fetch from API
-        log.warning(
-            "cache miss for %s — fetching from %s",
-            info.canonical_id,
-            effective_source,
-        )
+        fetch_start = min(pd.Timestamp(start), cached_start).date().isoformat()
+    else:
+        log.warning("cache miss for %s — fetching from %s", cid, effective_source)
+        fetch_start = start
 
     try:
-        if effective_source == "fred":
-            df = _fetch_fred(info.canonical_id, start, end)
+        if is_macro:
+            df = _fetch_fred(cid, fetch_start, end)
         elif effective_source == "binance":
-            df = _fetch_binance(info.canonical_id, start, end)
+            df = _fetch_binance(cid, fetch_start, end)
         elif effective_source and effective_source.startswith("akshare"):
             # "akshare" or "akshare:<dataset>" (default dataset: us_stock)
             dataset = (
@@ -350,35 +387,45 @@ def _fetch_single(
                 if ":" in effective_source
                 else "us_stock"
             )
-            df = _fetch_akshare(info.canonical_id, start, end, dataset)
+            df = _fetch_akshare(cid, fetch_start, end, dataset)
         else:
-            df = _fetch_yfinance(info.canonical_id, start, end)
+            df = _fetch_yfinance(cid, fetch_start, end)
     except Exception as exc:
         if local is not None and not local.empty:
             log.warning(
                 "API refresh for %s failed (%s) — using stale local cache",
-                info.canonical_id,
+                cid,
                 exc,
             )
-            return local
+            return _window(local, start, end)
         raise
 
     if df.empty:
         if local is not None and not local.empty:
             log.warning(
-                "API refresh for %s returned no rows — using stale local cache",
-                info.canonical_id,
+                "API refresh for %s returned no rows — using stale local cache", cid
             )
-            return local
+            return _window(local, start, end)
         return df
 
-    # Write back to prices dir so next read hits cache
-    _PRICES_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = (
-        _PRICES_DIR / f"{info.canonical_id.replace('=', '_').replace('/', '_')}.parquet"
-    )
-    df.to_parquet(out_path, index=False)
-    return df
+    df = df.copy()
+    df["date"] = pd.to_datetime(df["date"])
+    fresh = df.sort_values("date").reset_index(drop=True)
+    if local is not None and not local.empty:
+        # keep only local rows the fresh pull cannot cover (outside its range)
+        outside = local[
+            (local["date"] < fresh["date"].min())
+            | (local["date"] > fresh["date"].max())
+        ]
+        fresh = (
+            pd.concat([fresh, outside[fresh.columns.intersection(outside.columns)]])
+            .sort_values("date")
+            .reset_index(drop=True)
+        )
+    _CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    fresh.to_parquet(_cache_file(cid), index=False)
+    _record_coverage(cid, fetch_start, df["date"].min())
+    return _window(fresh, start, end)
 
 
 def get_data(
@@ -398,10 +445,10 @@ def get_data(
         end:       ISO date string (default: today).
         frequency: '1d' (default), '1w', or '1m'. Only '1d' is currently
                    fetched from APIs; resampling applied for others.
-        source:    Force a specific connector: 'yfinance'|'fred'|'stooq'|
-                   'ecb'|'binance'|'polygon'|'ibkr'|'akshare'. Auto-detected
-                   if None. akshare accepts a dataset suffix, e.g.
-                   'akshare:hk_stock' or 'akshare:cn_stock' (default us_stock).
+        source:    Force a specific connector: 'yfinance' | 'fred' | 'binance' |
+                   'akshare[:<dataset>]' (e.g. 'akshare:hk_stock'; default
+                   dataset us_stock). Auto-detected if None. Any other source
+                   raises ValueError (no silent fallback to yfinance).
         pit:       Point-in-time mode (default True). Macro/FRED results
                    have their dates shifted from reference date to a
                    conservative availability date (publication lag), with

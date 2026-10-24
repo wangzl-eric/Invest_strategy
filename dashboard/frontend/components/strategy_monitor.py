@@ -3,6 +3,8 @@
 import dash_bootstrap_components as dbc
 from dash import html
 
+from dashboard.frontend.components.money import fmt_money
+
 # Professional lightweight palette
 GREEN = "#34d399"
 RED = "#f87171"
@@ -36,6 +38,8 @@ def build_strategy_monitor_layout(data: dict) -> html.Div:
     pnl_summary = data.get("pnl_summary") or {}
     orders = data.get("orders") or []
     fills = data.get("fills") or []
+    # Strategy-runner orders default to USD (core.models.ExecutionOrder.currency)
+    book_ccy = data.get("currency") or "USD"
 
     # Positions table
     pos_rows = []
@@ -44,6 +48,7 @@ def build_strategy_monitor_layout(data: dict) -> html.Div:
         mv = p.get("market_value", 0)
         px = p.get("market_price", 0)
         sym = p.get("symbol", "")
+        row_ccy = p.get("currency") or book_ccy
         weight_pct = (abs(mv) / total_mv * 100) if total_mv > 0 else 0
         pos_rows.append(
             html.Tr(
@@ -52,8 +57,12 @@ def build_strategy_monitor_layout(data: dict) -> html.Div:
                         sym, style={"fontFamily": "JetBrains Mono", "fontWeight": 600}
                     ),
                     html.Td(f"{qty:,.2f}", style={"fontFamily": "JetBrains Mono"}),
-                    html.Td(f"${px:,.2f}", style={"fontFamily": "JetBrains Mono"}),
-                    html.Td(f"${mv:,.2f}", style={"fontFamily": "JetBrains Mono"}),
+                    html.Td(
+                        fmt_money(px, row_ccy), style={"fontFamily": "JetBrains Mono"}
+                    ),
+                    html.Td(
+                        fmt_money(mv, row_ccy), style={"fontFamily": "JetBrains Mono"}
+                    ),
                     html.Td(
                         f"{weight_pct:.1f}%",
                         style={"fontFamily": "JetBrains Mono", "color": MUTED},
@@ -112,7 +121,8 @@ def build_strategy_monitor_layout(data: dict) -> html.Div:
                 [
                     html.P("Recent PnL (7d)", className="metric-label"),
                     html.P(
-                        f"${total_recent:,.2f}", className=f"metric-value {pnl_class}"
+                        fmt_money(total_recent, book_ccy),
+                        className=f"metric-value {pnl_class}",
                     ),
                 ],
                 className="metric-card",
@@ -120,7 +130,9 @@ def build_strategy_monitor_layout(data: dict) -> html.Div:
             html.Div(
                 [
                     html.P("Portfolio Value", className="metric-label"),
-                    html.P(f"${total_mv:,.2f}", className="metric-value neutral"),
+                    html.P(
+                        fmt_money(total_mv, book_ccy), className="metric-value neutral"
+                    ),
                 ],
                 className="metric-card",
             ),
@@ -224,7 +236,9 @@ def build_strategy_monitor_layout(data: dict) -> html.Div:
                         style={"fontFamily": "JetBrains Mono"},
                     ),
                     html.Td(
-                        f"${f.get('fill_price', 0):,.2f}",
+                        fmt_money(
+                            f.get("fill_price", 0), f.get("currency") or book_ccy
+                        ),
                         style={"fontFamily": "JetBrains Mono"},
                     ),
                 ]

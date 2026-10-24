@@ -1,13 +1,14 @@
 """Data processor for calculating performance metrics."""
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
 
 from core.database import get_db_context
-from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Trade
+from core.models import AccountSnapshot, PnLHistory, Trade
+from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
 
 logger = logging.getLogger(__name__)
 
@@ -185,102 +186,6 @@ class DataProcessor:
                 "profit_factor": 0.0,
             }
 
-    def calculate_performance_metrics(
-        self, account_id: str, date: Optional[datetime] = None
-    ) -> PerformanceMetric:
-        """Calculate and store performance metrics for a given date."""
-        if date is None:
-            date = datetime.utcnow()
-
-        # Get date range (last 30 days for calculations)
-        end_date = date
-        start_date = date - timedelta(days=30)
-
-        # Calculate returns
-        returns_df = self.calculate_daily_returns(account_id, start_date, end_date)
-
-        if returns_df.empty or len(returns_df) < 2:
-            logger.warning(
-                f"Insufficient data for performance metrics for {account_id}"
-            )
-            # Return a default PerformanceMetric object to satisfy type checking
-            return PerformanceMetric(
-                account_id=account_id,
-                date=date,
-                daily_return=0.0,
-                cumulative_return=0.0,
-                sharpe_ratio=0.0,
-                sortino_ratio=0.0,
-                max_drawdown=0.0,
-                total_trades=0,
-                winning_trades=0,
-                losing_trades=0,
-                win_rate=0.0,
-                avg_win=0.0,
-                avg_loss=0.0,
-                profit_factor=0.0,
-            )
-
-        daily_returns = returns_df["daily_return"].dropna()
-        cumulative_return = (
-            returns_df["cumulative_return"].iloc[-1] if len(returns_df) > 0 else 0.0
-        )
-        equity = returns_df["equity"]
-
-        # Ensure we have valid Series for calculations
-        if not isinstance(daily_returns, pd.Series):
-            daily_returns = pd.Series(daily_returns).dropna()
-        if not isinstance(equity, pd.Series):
-            equity = pd.Series(equity)
-
-        # Calculate metrics (handle empty series)
-        if len(daily_returns) < 2:
-            sharpe = 0.0
-            sortino = 0.0
-        else:
-            sharpe = self.calculate_sharpe_ratio(daily_returns)
-            sortino = self.calculate_sortino_ratio(daily_returns)
-
-        if len(equity) < 2:
-            max_drawdown = 0.0
-        else:
-            max_drawdown = self.calculate_max_drawdown(equity)
-
-        trade_stats = self.calculate_trade_statistics(account_id, start_date, end_date)
-
-        # Store metrics
-        with get_db_context() as db:
-            # Get daily return (last non-null value)
-            daily_return = 0.0
-            if len(daily_returns) > 0:
-                try:
-                    daily_return = float(daily_returns.iloc[-1])
-                except (IndexError, ValueError, TypeError):
-                    daily_return = 0.0
-
-            metric = PerformanceMetric(
-                account_id=account_id,
-                date=date,
-                daily_return=daily_return,
-                cumulative_return=float(cumulative_return)
-                if cumulative_return is not None
-                else 0.0,
-                sharpe_ratio=float(sharpe) if sharpe is not None else 0.0,
-                sortino_ratio=float(sortino) if sortino is not None else 0.0,
-                max_drawdown=float(max_drawdown) if max_drawdown is not None else 0.0,
-                total_trades=trade_stats.get("total_trades", 0),
-                winning_trades=trade_stats.get("winning_trades", 0),
-                losing_trades=trade_stats.get("losing_trades", 0),
-                win_rate=float(trade_stats.get("win_rate", 0.0)),
-                avg_win=float(trade_stats.get("avg_win", 0.0)),
-                avg_loss=float(trade_stats.get("avg_loss", 0.0)),
-                profit_factor=float(trade_stats.get("profit_factor", 0.0)),
-            )
-            db.add(metric)
-            db.flush()
-            logger.info(f"Calculated and stored performance metrics for {account_id}")
-            return metric
-
     def get_pnl_history(
         self,
         account_id: str,
@@ -393,36 +298,42 @@ class DataProcessor:
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
     ) -> pd.DataFrame:
-        """
-        Get daily returns series from PnL history.
+        """Daily time-weighted returns from the end-of-day NAV, net of cash flows.
 
-        Returns DataFrame with columns:
-        - date
-        - daily_return
-        - cumulative_return
-        - net_liquidation
+        Columns: date, daily_return, cumulative_return, net_liquidation, total_pnl.
+        Deposits/withdrawals are stripped (core.returns, flows at end of day).
         """
-        df = self.get_pnl_history(account_id, start_date, end_date)
-
-        if df.empty or len(df) < 2:
+        with get_db_context() as db:
+            nav, flows = load_nav_and_flows(db, account_id, start_date, end_date)
+        returns = daily_twr(nav, flows)
+        if returns.empty:
             return pd.DataFrame()
 
-        df["date"] = pd.to_datetime(df["date"])
-        df = df.sort_values("date").drop_duplicates(subset=["date"], keep="last")
-
-        # Calculate returns from net_liquidation
-        df["daily_return"] = df["net_liquidation"].pct_change()
-        df["cumulative_return"] = (1 + df["daily_return"]).cumprod() - 1
-
-        return df[
-            [
-                "date",
-                "daily_return",
-                "cumulative_return",
-                "net_liquidation",
-                "total_pnl",
-            ]
-        ].dropna()
+        pnl = self.get_pnl_history(account_id, start_date, end_date)
+        pnl_by_day = (
+            pnl.assign(day=pd.to_datetime(pnl["date"]).dt.normalize())
+            .drop_duplicates("day", keep="last")
+            .set_index("day")
+            if not pnl.empty
+            else pd.DataFrame()
+        )
+        df = pd.DataFrame(
+            {
+                "date": returns.index,
+                "daily_return": returns.to_numpy(),
+                "cumulative_return": (twr_index(returns) - 1.0).to_numpy(),
+                "net_liquidation": nav.groupby(nav.index.normalize())
+                .last()
+                .reindex(returns.index)
+                .to_numpy(),
+            }
+        )
+        df["total_pnl"] = (
+            pnl_by_day["total_pnl"].reindex(returns.index).to_numpy()
+            if not pnl_by_day.empty
+            else np.nan
+        )
+        return df
 
     def get_comprehensive_metrics(
         self,
@@ -430,23 +341,16 @@ class DataProcessor:
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
     ) -> Dict[str, Any]:
-        """
-        Calculate comprehensive performance metrics from PnL history.
+        """Account performance metrics from the shared engine (core.returns).
 
-        Returns dictionary with:
-        - total_return
-        - annualized_return
-        - volatility
-        - sharpe_ratio
-        - sortino_ratio
-        - max_drawdown
-        - calmar_ratio
-        - var_95
-        - cvar_95
+        Ratios (Sharpe, Sortino, Calmar, VaR) come from core.performance on the
+        time-weighted series, 252 periods/year, risk-free 0. ``annualized_return``
+        uses elapsed calendar time. Adds money-weighted return and net flows.
         """
-        df = self.get_returns_series(account_id, start_date, end_date)
-
-        if df.empty or len(df) < 2:
+        with get_db_context() as db:
+            nav, flows = load_nav_and_flows(db, account_id, start_date, end_date)
+        m = portfolio_metrics(nav, flows)
+        if not m.get("available"):
             return {
                 "total_return": 0.0,
                 "annualized_return": 0.0,
@@ -457,54 +361,29 @@ class DataProcessor:
                 "calmar_ratio": 0.0,
                 "var_95": 0.0,
                 "cvar_95": 0.0,
-                "data_points": len(df),
+                "money_weighted_return": None,
+                "net_external_flows": 0.0,
+                "data_points": max(len(nav) - 1, 0),
             }
 
-        returns = df["daily_return"].dropna()
-
-        # Total and annualized return
-        total_return = float((1 + returns).prod() - 1)
-        days = (df["date"].iloc[-1] - df["date"].iloc[0]).days
-        annualized_return = (
-            float((1 + total_return) ** (365 / max(days, 1)) - 1) if days > 0 else 0
-        )
-
-        # Volatility
-        volatility = float(returns.std() * np.sqrt(252))
-
-        # Sharpe ratio
-        sharpe = self.calculate_sharpe_ratio(returns)
-
-        # Sortino ratio
-        sortino = self.calculate_sortino_ratio(returns)
-
-        # Max drawdown
-        max_drawdown = self.calculate_max_drawdown(df["net_liquidation"])
-
-        # Calmar ratio
-        calmar = (
-            float(annualized_return / abs(max_drawdown)) if max_drawdown != 0 else 0
-        )
-
-        # VaR and CVaR
-        var_95 = float(np.percentile(returns, 5))
-        cvar_95 = (
-            float(returns[returns <= var_95].mean())
-            if len(returns[returns <= var_95]) > 0
-            else var_95
-        )
-
+        twr, risk, ra = m["twr"], m["risk"], m["risk_adjusted"]
+        max_dd = risk["max_drawdown"]
         return {
-            "total_return": total_return,
-            "annualized_return": annualized_return,
-            "volatility": volatility,
-            "sharpe_ratio": sharpe,
-            "sortino_ratio": sortino,
-            "max_drawdown": max_drawdown,
-            "calmar_ratio": calmar,
-            "var_95": var_95,
-            "cvar_95": cvar_95,
-            "data_points": len(df),
-            "period_start": df["date"].iloc[0].strftime("%Y-%m-%d"),
-            "period_end": df["date"].iloc[-1].strftime("%Y-%m-%d"),
+            "total_return": twr["total_return"],
+            "annualized_return": twr["annualized_return"],
+            "volatility": risk["annual_volatility"],
+            "sharpe_ratio": ra["sharpe"],
+            "sortino_ratio": ra["sortino"],
+            "max_drawdown": max_dd,
+            "calmar_ratio": twr["annualized_return"] / abs(max_dd)
+            if max_dd < 0
+            else 0.0,
+            "var_95": risk["var_95_daily"],
+            "cvar_95": risk["cvar_95_daily"],
+            "money_weighted_return": m["money_weighted"]["annualized"],
+            "money_weighted_return_period": m["money_weighted"]["period"],
+            "net_external_flows": m["flows"]["net"],
+            "data_points": m["window"]["n_days"],
+            "period_start": twr["start"],
+            "period_end": twr["end"],
         }

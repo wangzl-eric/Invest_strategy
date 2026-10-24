@@ -31,10 +31,9 @@ The playground is a **separate space** from the formal research workflow (`resea
 | Aspect | Formal research (`alpha_research/`) | Knowledge tree (`knowledge/`) |
 |--------|----------------------|---------------------------|
 | **Purpose** | Production strategies | Learning & exploration |
-| **Rigor** | 11 quantitative gates, PM review | No gates, no formal review |
-| **Agents** | PM (gatekeeper), Cerebro (challenge) | Tutor (guide), Explorer (suggest) |
+| **Rigor** | Gates in `factory_config.yaml`, owner promotion | No gates, no formal review |
 | **Output** | Strategy folders, verdicts | Study folders, observations |
-| **Backtest** | Mandatory (walk-forward, costs) | Optional (visualization focus) |
+| **Backtest** | Mandatory (one-call review) | Optional (visualization focus) |
 | **Timeline** | Multi-round review (days/weeks) | Single session (hours) |
 | **Documentation** | STRATEGY_TRACKER.md | Lightweight `studies/<topic>/README.md` |
 
@@ -70,9 +69,8 @@ knowledge/
 │   └── <YYYY-MM-DD>_<topic>/
 ├── fields/                     # Field primers only (README.md per field)
 ├── sources/                    # Source PDFs
-├── shared/                     # viz_helpers.py + notebook templates
+├── shared/                     # viz_helpers.py + notebook templates + study_dashboard/ (report template)
 ├── tutorials/                  # Numbered platform tutorials (00-08)
-├── agents/                     # Study-team agent definitions
 └── skills/                     # market-study (not harness-loaded)
 ```
 
@@ -101,71 +99,30 @@ Read them for orientation; file the work itself in `studies/`.
 The knowledge tree reuses your existing components:
 
 ### Data Access
-- **alpha_research/quant_data/** - `api.get_data()`, DuckDB store, connectors (Binance, Stooq, Polygon, ECB FX)
-- **backend/market_data_store.py** - Parquet data lake
-- **backend/market_data_service.py** - FRED macro data
+- **alpha_research/quant_data/** - `api.get_data()`, lake, connectors (yfinance, FRED, Databento, Binance, akshare)
+- **core/market_data_store.py** - Parquet data lake
+- **core/market_data_service.py** - FRED macro data
 - **shared/viz_helpers.py** - Reusable plotting functions
+- **shared/study_dashboard/** - Study report template: CSV writer with embargo check, dashboard page skeleton, LaTeX renderer (`TEMPLATE.md`)
 
-### Skills
-- **data-pulling** - Pull market data (relaxed validation for playground)
-- **market-intelligence-synthesizer** - Read research reports and articles
-
-### Agents (Advisory Mode)
-- **Cerebro** - Literature search and research discovery
-- **Data** - Data coverage and source selection
-- **Marco/Elena** - Domain expertise (no gatekeeper role)
+### Skills (`.claude/skills/`)
+- **data_fetcher** - Pull market data
+- **read-to-learn** / **read-industrial-report** - Study papers, books and practitioner reports
+- **explain-mechanism** - Desk-level explanation of an instrument or convention
 
 ### Existing Notebooks
 The playground complements (not replaces) existing tutorials:
-- `tutorials/01_beginner_research.ipynb` - Backtrader basics
-- `tutorials/06_portfolio_builder.ipynb` - Portfolio optimization
 - `tutorials/04_signal_research.ipynb` - Signal development
 
-## Agents
-
-### Tutor Agent
-Educational guide that explains concepts and suggests next steps WITHOUT enforcing rigor gates.
-
-**Note:** `tutor` is an agent-deck / codex session, launched by
-`./scripts/launch_playground_team.sh` — it is *not* a slash command and is not
-reachable from an ordinary Claude Code session. For market-mechanism Q&A from a
-Claude Code session, use the skill instead:
+## Mechanism Q&A
 
 ```bash
 # Explain a market instrument, spread, or convention (desk register)
 /explain-mechanism "how does the cross-currency basis actually work?"
 ```
 
-### Explorer Agent
-Hypothesis generation agent that suggests interesting market relationships and study ideas.
-
-```bash
-# Invoke explorer for ideas
-/explorer "What's interesting in the market right now?"
-```
-
-## Playground Agent-Deck Team
-
-For paper reading and knowledge-scope expansion, you can launch a dedicated `agent-deck` team:
-
-```bash
-# Show defaults and override points
-./scripts/show_playground_team.sh
-
-# Launch playground team
-./scripts/launch_playground_team.sh "volatility regime papers"
-
-# Stop sessions
-./scripts/cleanup_playground_team.sh
-```
-
-Team roles:
-- **Explorer** — turns readings into study ideas and open hypotheses
-- **Tutor** — explains concepts, methods, and reading paths
-- **Cerebro** — builds reading queues and expands adjacent literature scope
-- **Dev** — helps reproduce ideas in notebooks, helpers, and lightweight tooling
-
-Model defaults are summarized in `PLAYGROUND_TEAM_MODELS.md`. Persistent defaults live in `knowledge/agents/*.md` frontmatter (`runtime:` and `model:`). One-off launch overrides use env vars like `PLAYGROUND_CEREBRO_MODEL=sonnet` or `PLAYGROUND_EXPLORER_RUNTIME=claude`.
+The Tutor / Explorer / Cerebro / Dev agent-deck team was retired in WP-0.6 (definitions archived
+under `docs/archive/agent_team/`).
 
 ## Starting a New Study
 
@@ -190,11 +147,9 @@ See [GET_STARTED_QUICK.md](GET_STARTED_QUICK.md) for detailed workflow.
 When a playground study shows promise:
 
 1. **Review prior verdicts** - Check `brain/VERDICTS.md` and the relevant `domains/KNOWLEDGE_*.md`
-2. **Check data requirements** - Verify data quality meets research standards
-3. **Message Cerebro** - Request literature briefing
-4. **Create strategy folder** - Use `research/strategies/{name}_{date}_in_review/`
-5. **Use research template** - Switch to formal notebook template
-6. **Follow v2 workflow** - Multi-round PM review with quantitative gates
+2. **Check data requirements** - Verify data quality meets research standards (`docs/guides/data_verification_sop.md`)
+3. **Capture an IDEAS card** - `reports/IDEAS.md`
+4. **Follow the formal path** - `docs/guides/strategy_pool_workflow.md` (proposal → weights-contract runner → manifest → review → pool)
 
 ## Common Tasks
 
@@ -203,13 +158,13 @@ See [QUICK_REFERENCE.md](QUICK_REFERENCE.md) for detailed reference on:
 - Creating visualizations
 - Computing correlations
 - Identifying regimes
-- Using agents
+- Mechanism Q&A
 
 See [GET_STARTED_QUICK.md](GET_STARTED_QUICK.md) for quick start workflow and common analysis patterns.
 
 ## Getting Help
 
-- **Mechanism Q&A**: `/explain-mechanism "your question"` (the `tutor` agent is an agent-deck/codex session, launched by `./scripts/launch_playground_team.sh`, not a slash command)
+- **Mechanism Q&A**: `/explain-mechanism "your question"`
 - **Documentation**: See QUICK_REFERENCE.md
-- **Existing tutorials**: Check `notebooks/` directory
-- **Research workflow**: See `research/README.md`
+- **Existing tutorials**: Check `tutorials/`
+- **Research workflow**: See `alpha_research/research/README.md`
