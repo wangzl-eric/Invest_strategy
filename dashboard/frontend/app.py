@@ -10,10 +10,6 @@ import plotly.graph_objs as go
 import requests
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html
 
-from dashboard.frontend.components.cerebro_panel import (
-    create_cerebro_tab,
-    register_cerebro_callbacks,
-)
 from dashboard.frontend.components.data_health import build_data_health_layout
 from dashboard.frontend.components.data_manager import build_data_manager_layout
 from dashboard.frontend.components.market_panels import build_markets_layout
@@ -403,7 +399,6 @@ app.layout = html.Div(
                         dbc.Tab(label="🌐 Markets", tab_id="markets"),
                         dbc.Tab(label="🗄 Data", tab_id="data"),
                         dbc.Tab(label="📋 Strategy", tab_id="strategy"),
-                        dbc.Tab(label="🧠 Cerebro", tab_id="cerebro"),
                         dbc.Tab(label="🩺 Data Health", tab_id="data-health"),
                     ],
                     className="mb-4",
@@ -1275,9 +1270,6 @@ def render_tab_content(
 
     if active_tab == "strategy":
         return build_strategy_monitor_layout(strategy_data or {})
-
-    if active_tab == "cerebro":
-        return create_cerebro_tab()
 
     if active_tab == "data-health":
         return build_data_health_layout(data_health or {})
@@ -3133,9 +3125,6 @@ def create_history_tab(data):
         ]
     )
 
-
-# Register Cerebro panel callbacks
-register_cerebro_callbacks(app)
 
 # Run the server
 if __name__ == "__main__":

@@ -414,5 +414,5 @@ Once email alerts are working:
 4. Monitor alerts via the API or dashboard
 
 For more information, see:
-- Full alert setup guide: `docs/ALERT_SETUP_GUIDE.md`
+- Full alert setup guide: `docs/guides/ALERT_SETUP_GUIDE.md`
 - API documentation: `http://localhost:8000/docs`

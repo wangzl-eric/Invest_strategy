@@ -710,5 +710,5 @@ def comprehensive_risk_analysis(account_id):
 
 For more information:
 - API Documentation: `http://localhost:8000/docs`
-- Advanced Analytics Guide: `docs/ADVANCED_ANALYTICS_USAGE.md`
+- Advanced Analytics Guide: `docs/guides/ADVANCED_ANALYTICS_USAGE.md`
 - Source Code: `backend/advanced_analytics.py`

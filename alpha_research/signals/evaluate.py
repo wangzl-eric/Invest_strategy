@@ -1,0 +1,569 @@
+"""Evaluation battery for one signal (EXECUTION_PLAN.md v2 §3.3, WP-2.2).
+
+Everything is measured against **forward excess returns from the t+1 open**:
+a score known after the close of *t* is traded at the next open (D11), so the
+label for horizon *h* is ``open[t+1+h] / open[t+1] - 1`` on the total-return
+adjusted open, minus the risk-free carry (FRED DTB3, PIT) over the same days.
+
+The daily information coefficient (IC) series is the unit of inference:
+
+* ``cross_sectional`` — per date, the correlation across instruments of score
+  and forward return (Spearman = ``rank_ic``, Pearson = ``ic``; >= 3 names).
+* ``time_series`` — per date, the mean over instruments of
+  ``(score / rms(score)) x (fwd / rms(fwd))`` per instrument: an *undemeaned*
+  pooled correlation, so getting the direction right counts. ``rank_ic`` is
+  the same with each series replaced by its centred time-series rank (drift
+  removed: pure timing).
+
+Overlapping *h*-day labels make the daily IC series autocorrelated, so the
+t-stat is Newey-West with ``lag = h``; a non-overlapping subsample (every
+*h*-th date) is reported as a robustness check. **Only the pre-declared
+primary horizon gates**; the rest are diagnostics.
+
+Also reported: purged K-fold IC (the fold logic ported from the legacy
+``run_signal_research_ml``), decay and half-life, score autocorrelation and
+implied turnover, quantile spreads (cross-sectional), long-flat / top-k vs EW
+portfolio returns gross and net of costs, regime-split IC, and incremental IC
+plus spanning alpha vs the naive baselines (EW, inverse-vol, 12-1 momentum).
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, Optional
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+from alpha_research.signals.bundle import SignalBundle
+from alpha_research.signals.features.price import realized_vol, trailing_return, xs_rank
+from alpha_research.signals.spec import HORIZONS, SignalManifest
+
+TRADING_DAYS = 252
+DECAY_LAGS = (0, 1, 2, 5, 10, 21, 42, 63, 126)
+MIN_XS_NAMES = 3
+
+
+# ---------------------------------------------------------------------------
+# Labels
+# ---------------------------------------------------------------------------
+
+
+def adjusted_open(bundle: SignalBundle, universe) -> pd.DataFrame:
+    """Open on the total-return scale: ``open x tr_index / close``.
+
+    The day's adjustment factor applies to its open too (an ex-dividend open
+    is already ex), so open-to-open returns include distributions.
+    """
+    o, c, tr = (
+        bundle.etf(f).reindex(columns=universe) for f in ("open", "close", "tr_index")
+    )
+    return o * tr / c
+
+
+def risk_free_daily(bundle: SignalBundle, index: pd.DatetimeIndex) -> pd.Series:
+    """DTB3 (annual %, PIT by availability) as a daily simple rate; 0 when absent."""
+    try:
+        dtb3 = bundle.macro()["DTB3"]
+    except KeyError:
+        return pd.Series(0.0, index=index)
+    return (
+        dtb3.reindex(index.union(dtb3.index)).ffill().reindex(index) / 100.0 / 360.0
+    ).fillna(0.0)
+
+
+def forward_excess_returns(
+    adj_open: pd.DataFrame, rf: pd.Series, h: int
+) -> pd.DataFrame:
+    """Return from the t+1 open to the t+1+h open, minus ``h`` days of rf known at t."""
+    fwd = adj_open.shift(-(1 + h)) / adj_open.shift(-1) - 1.0
+    return fwd.sub(rf * h, axis=0)
+
+
+def open_to_open_returns(adj_open: pd.DataFrame) -> pd.DataFrame:
+    """``r[t]`` = return from the open of t-1 to the open of t."""
+    return adj_open / adj_open.shift(1) - 1.0
+
+
+# ---------------------------------------------------------------------------
+# IC series and inference
+# ---------------------------------------------------------------------------
+
+
+def _rms(x: pd.DataFrame) -> pd.Series:
+    return np.sqrt((x**2).mean())
+
+
+def _centred_rank(x: pd.DataFrame) -> pd.DataFrame:
+    return 2.0 * x.rank(pct=True) - 1.0
+
+
+def daily_ic(scores: pd.DataFrame, fwd: pd.DataFrame, scope: str) -> pd.DataFrame:
+    """Daily ``ic`` and ``rank_ic`` (see module docstring for each scope)."""
+    s, f = scores.align(fwd, join="inner")
+    both = s.notna() & f.notna()
+    s, f = s.where(both), f.where(both)
+    if scope == "cross_sectional":
+        enough = both.sum(axis=1) >= MIN_XS_NAMES
+        s, f = s[enough], f[enough]
+        ic = s.sub(s.mean(1), axis=0).mul(f.sub(f.mean(1), axis=0)).sum(1) / (
+            s.std(1, ddof=0) * f.std(1, ddof=0) * both[enough].sum(1)
+        )
+        rs, rf_ = s.rank(axis=1), f.rank(axis=1)
+        rank_ic = rs.corrwith(rf_, axis=1)
+        out = pd.DataFrame({"ic": ic, "rank_ic": rank_ic})
+    else:
+        ic = (s / _rms(s)).mul(f / _rms(f)).mean(axis=1)
+        rank_ic = _centred_rank(s).mul(_centred_rank(f)).mean(axis=1) * 3.0
+        out = pd.DataFrame({"ic": ic, "rank_ic": rank_ic})
+    return out.replace([np.inf, -np.inf], np.nan).dropna(how="all")
+
+
+def hac_mean_test(x: pd.Series, lag: int) -> Dict[str, Any]:
+    """Mean of ``x`` with a Newey-West (Bartlett, ``lag``) t-stat; one-sided p."""
+    x = x.dropna()
+    n = len(x)
+    if n < max(30, 3 * lag):
+        return {
+            "n_obs": n,
+            "mean": float(x.mean()) if n else None,
+            "tstat": None,
+            "p_one_sided": None,
+        }
+    e = (x - x.mean()).to_numpy()
+    var = e @ e / n
+    for k in range(1, lag + 1):
+        var += 2.0 * (1.0 - k / (lag + 1.0)) * (e[k:] @ e[:-k]) / n
+    se = np.sqrt(max(var, 1e-300) / n)
+    t = float(x.mean() / se)
+    return {
+        "n_obs": n,
+        "mean": float(x.mean()),
+        "tstat": t,
+        "p_one_sided": float(stats.norm.sf(t)),
+    }
+
+
+def _plain_t(x: pd.Series) -> Optional[float]:
+    x = x.dropna()
+    if len(x) < 10 or x.std() == 0:
+        return None
+    return float(x.mean() / (x.std(ddof=1) / np.sqrt(len(x))))
+
+
+def ic_summary(ic: pd.DataFrame, h: int) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    for col in ("ic", "rank_ic"):
+        series = ic[col].dropna()
+        test = hac_mean_test(series, lag=h)
+        out[col] = {
+            **test,
+            "std": float(series.std()) if len(series) > 1 else None,
+            "pct_positive": float((series > 0).mean()) if len(series) else None,
+            "tstat_nonoverlap": _plain_t(series.iloc[::h]),
+            "n_nonoverlap": int(len(series.iloc[::h])),
+        }
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Fold IC (ported from the legacy run_signal_research_ml)
+# ---------------------------------------------------------------------------
+
+
+def fold_ic(
+    scores: pd.DataFrame,
+    fwd: pd.DataFrame,
+    scope: str,
+    h: int,
+    n_splits: int = 5,
+    embargo_pct: float = 0.01,
+) -> Dict[str, Any]:
+    """IC and directional accuracy on purged K-fold test folds.
+
+    Ported from ``run_signal_research_ml``: folds are contiguous blocks of
+    signal dates; a label's outcome window ends ``h`` sessions after entry and
+    is purged from training (labels here are forward returns, not
+    triple-barrier). The screen fits nothing, so only the *test* folds matter:
+    the per-fold IC shows whether the edge is spread over time or one block.
+    """
+    from alpha_research.backtests.stats.cross_validation import purged_kfold_split
+
+    ic = daily_ic(scores, fwd, scope)["ic"].dropna()
+    if len(ic) < n_splits * 20:
+        return {"available": False, "reason": f"only {len(ic)} IC dates"}
+    dates = ic.index
+    ends = pd.Series(dates.to_series().shift(-h).fillna(dates[-1]).values, index=dates)
+    splits = purged_kfold_split(
+        dates, n_splits=n_splits, embargo_pct=embargo_pct, label_end_times=ends
+    )
+    s, f = scores.align(fwd, join="inner")
+    folds = []
+    for _, test_idx in splits:
+        test_dates = dates[test_idx]
+        st, ft = s.loc[test_dates].stack(), f.loc[test_dates].stack()
+        st, ft = st.align(ft, join="inner")
+        nz = (ft != 0) & (st != 0)
+        acc = (
+            float((np.sign(st[nz]) == np.sign(ft[nz])).mean())
+            if nz.sum() >= 5
+            else None
+        )
+        folds.append(
+            {
+                "start": str(test_dates[0].date()),
+                "end": str(test_dates[-1].date()),
+                "mean_ic": float(ic.loc[test_dates].mean()),
+                "accuracy": acc,
+            }
+        )
+    fold_ics = np.array([fd["mean_ic"] for fd in folds])
+    std = float(fold_ics.std())
+    return {
+        "available": True,
+        "folds": folds,
+        "mean_ic": float(fold_ics.mean()),
+        "ic_std": std,
+        "ic_ir": float(fold_ics.mean() / std) if std > 0 else None,
+        "n_positive": int((fold_ics > 0).sum()),
+        "n_folds": len(folds),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Decay, turnover, portfolios
+# ---------------------------------------------------------------------------
+
+
+def decay(
+    scores: pd.DataFrame, fwd: pd.DataFrame, scope: str, rebalance_days: int
+) -> Dict[str, Any]:
+    """Mean IC of the score lagged *k* sessions against the primary-horizon label.
+
+    ``half_life`` is the first lag (linearly interpolated) at which the IC
+    falls to half its lag-0 value; ``None`` when it never does within the grid.
+    """
+    curve = {
+        k: float(daily_ic(scores.shift(k), fwd, scope)["ic"].mean()) for k in DECAY_LAGS
+    }
+    ic0 = curve[0]
+    half_life: Optional[float]
+    if not np.isfinite(ic0) or ic0 <= 0:
+        half_life = 0.0
+    else:
+        half_life = None
+        lags = list(DECAY_LAGS)
+        for a, b in zip(lags, lags[1:]):
+            ya, yb = curve[a], curve[b]
+            if np.isfinite(yb) and yb <= ic0 / 2:
+                half_life = (
+                    float(a + (b - a) * (ya - ic0 / 2) / (ya - yb))
+                    if ya != yb
+                    else float(b)
+                )
+                break
+    return {
+        "ic_by_lag": {str(k): v for k, v in curve.items()},
+        "half_life_days": half_life,
+        "half_life_ge_rebalance": half_life is None or half_life >= rebalance_days,
+    }
+
+
+def positions(
+    scores: pd.DataFrame, scope: str, kind: str = "continuous"
+) -> pd.DataFrame:
+    """Unit-gross positions per date: XS scores demeaned (dollar-neutral)."""
+    s = np.sign(scores) if kind == "direction" else scores
+    if scope == "cross_sectional":
+        s = s.sub(s.mean(axis=1), axis=0)
+    gross = s.abs().sum(axis=1)
+    return s.div(gross.where(gross > 0), axis=0).fillna(0.0)
+
+
+def held(weights: pd.DataFrame, rebalance_days: int) -> pd.DataFrame:
+    """Weights refreshed every ``rebalance_days`` sessions, held in between."""
+    mask = np.arange(len(weights)) % rebalance_days == 0
+    return (
+        weights.where(pd.Series(mask, index=weights.index), np.nan).ffill().fillna(0.0)
+    )
+
+
+def portfolio_returns(
+    weights: pd.DataFrame,
+    r_oo: pd.DataFrame,
+    rf: pd.Series,
+    *,
+    rebalance_days: int,
+    cost_bps: float,
+    self_financing: bool,
+) -> pd.DataFrame:
+    """Daily gross / net excess returns of trading ``weights`` at the next open.
+
+    Weights decided after the close of t are held over [open t+1, open t+2],
+    which ``r_oo`` books on t+2: hence the 2-session shift. Costs are charged
+    on the turnover at each open. Long-only books earn returns in excess of rf;
+    dollar-neutral (self-financing) books are already excess.
+    """
+    w = held(weights.reindex(columns=r_oo.columns).fillna(0.0), rebalance_days)
+    ret = r_oo if self_financing else r_oo.sub(rf, axis=0)
+    gross = (w.shift(2) * ret).sum(axis=1, min_count=1)
+    turnover = w.diff().abs().sum(axis=1).shift(2)
+    net = gross - turnover * cost_bps / 1e4
+    return pd.DataFrame({"gross": gross, "net": net, "turnover": turnover}).dropna()
+
+
+def perf(r: pd.Series) -> Dict[str, Optional[float]]:
+    r = r.dropna()
+    if len(r) < 20 or r.std() == 0:
+        return {"ann_return": None, "ann_vol": None, "sharpe": None}
+    vol = float(r.std() * np.sqrt(TRADING_DAYS))
+    ann = float(r.mean() * TRADING_DAYS)
+    return {"ann_return": ann, "ann_vol": vol, "sharpe": ann / vol}
+
+
+def turnover_stats(
+    scores: pd.DataFrame, scope: str, kind: str, rebalance_days: int
+) -> Dict[str, Any]:
+    ac1 = scores.apply(lambda c: c.autocorr(1)).mean()
+    acr = scores.apply(lambda c: c.autocorr(rebalance_days)).mean()
+    w = held(positions(scores, scope, kind), rebalance_days)
+    per_day = w.diff().abs().sum(axis=1)
+    return {
+        "score_autocorr_1d": float(ac1),
+        f"score_autocorr_{rebalance_days}d": float(acr),
+        "annual_turnover": float(per_day.mean() * TRADING_DAYS),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Baselines (factory_config.yaml quick_screen.must_beat_baselines)
+# ---------------------------------------------------------------------------
+
+
+def baseline_scores(
+    bundle: SignalBundle, universe, scope: str
+) -> Dict[str, pd.DataFrame]:
+    tr = bundle.etf("tr_index").reindex(columns=universe)
+    ew = tr.notna().astype(float).where(tr.notna())
+    inv_vol = 1.0 / realized_vol(tr, 63)
+    mom = trailing_return(tr, 252, 21)
+    if scope == "cross_sectional":
+        mom = xs_rank(mom)
+    return {"equal_weight": ew, "inverse_vol": inv_vol, "momentum_12_1": mom}
+
+
+def _residualise(
+    scores: pd.DataFrame, base: Dict[str, pd.DataFrame], scope: str
+) -> pd.DataFrame:
+    """Score with the baselines' linear content removed (per date XS, per instrument TS)."""
+    usable = {k: v for k, v in base.items() if v.stack().std() > 0}
+    if scope == "cross_sectional":
+        out = pd.DataFrame(index=scores.index, columns=scores.columns, dtype=float)
+        for t in scores.index:
+            X = pd.DataFrame({k: v.loc[t] for k, v in usable.items() if t in v.index})
+            y = scores.loc[t]
+            frame = pd.concat([y.rename("y"), X], axis=1).dropna()
+            frame = frame.loc[:, frame.std() > 0] if len(frame) else frame
+            if "y" not in frame or len(frame) < frame.shape[1] + 2:
+                continue
+            A = np.column_stack(
+                [np.ones(len(frame)), frame.drop(columns="y").to_numpy()]
+            )
+            beta, *_ = np.linalg.lstsq(A, frame["y"].to_numpy(), rcond=None)
+            out.loc[t, frame.index] = frame["y"].to_numpy() - A @ beta
+        return out
+    out = scores.copy() * np.nan
+    for col in scores.columns:
+        frame = pd.concat(
+            {"y": scores[col], **{k: v[col] for k, v in usable.items()}}, axis=1
+        ).dropna()
+        if len(frame) < 60:
+            continue
+        A = np.column_stack([np.ones(len(frame)), frame.drop(columns="y").to_numpy()])
+        beta, *_ = np.linalg.lstsq(A, frame["y"].to_numpy(), rcond=None)
+        out.loc[frame.index, col] = frame["y"].to_numpy() - A @ beta + beta[0]
+    return out
+
+
+# ---------------------------------------------------------------------------
+# The battery
+# ---------------------------------------------------------------------------
+
+
+def evaluate(
+    manifest: SignalManifest,
+    bundle: SignalBundle,
+    scores: pd.DataFrame,
+    *,
+    cost_bps: float = 5.0,
+) -> Dict[str, Any]:
+    """Run the full battery; returns a JSON-serialisable dict (``signal_eval.json``)."""
+    from alpha_research.backtests.stats.spanning import spanning_alpha
+
+    universe = list(manifest.target_universe)
+    scope, kind, h = manifest.scope, manifest.kind, manifest.primary_horizon
+    rb = manifest.rebalance_days
+    scores = scores.reindex(columns=universe)
+    adj = adjusted_open(bundle, universe).reindex(scores.index)
+    rf = risk_free_daily(bundle, scores.index)
+    fwd = {k: forward_excess_returns(adj, rf, k) for k in HORIZONS}
+    r_oo = open_to_open_returns(adj)
+
+    horizons = {
+        str(k): ic_summary(daily_ic(scores, fwd[k], scope), k) for k in HORIZONS
+    }
+    primary_ic = daily_ic(scores, fwd[h], scope)
+    gate_col = "rank_ic" if scope == "cross_sectional" else "ic"
+
+    # regime splits on the primary-horizon IC
+    halves = np.array_split(primary_ic.index, 2)
+    ew_ret = r_oo.mean(axis=1)
+    vol = ew_ret.rolling(63, min_periods=63).std()
+    high_vol = vol > vol.expanding(min_periods=252).median()
+    regimes = {
+        "first_half": primary_ic.loc[halves[0], gate_col],
+        "second_half": primary_ic.loc[halves[1], gate_col],
+        "high_vol": primary_ic[gate_col][
+            high_vol.reindex(primary_ic.index).fillna(False)
+        ],
+        "low_vol": primary_ic[gate_col][
+            ~high_vol.reindex(primary_ic.index).fillna(True)
+        ],
+    }
+
+    # portfolios
+    self_fin = scope == "cross_sectional"
+    sig_pf = portfolio_returns(
+        positions(scores, scope, kind),
+        r_oo,
+        rf,
+        rebalance_days=rb,
+        cost_bps=cost_bps,
+        self_financing=self_fin,
+    )
+    ew_w = positions(scores.notna().astype(float).where(scores.notna()), "time_series")
+    ew_pf = portfolio_returns(
+        ew_w, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
+    )
+    portfolios: Dict[str, Any] = {
+        "signal": {"gross": perf(sig_pf["gross"]), "net": perf(sig_pf["net"])},
+        "equal_weight_long": perf(ew_pf["net"]),
+    }
+    if scope == "time_series":
+        lf = positions((scores > 0).astype(float).where(scores.notna()), "time_series")
+        lf_pf = portfolio_returns(
+            lf, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
+        )
+        portfolios["long_flat"] = {
+            "gross": perf(lf_pf["gross"]),
+            "net": perf(lf_pf["net"]),
+        }
+    else:
+        k = max(1, len(universe) // 3)
+        top = scores.rank(axis=1, ascending=False) <= k
+        tk = positions(top.astype(float).where(scores.notna()), "time_series")
+        tk_pf = portfolio_returns(
+            tk, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
+        )
+        portfolios[f"top_{k}"] = {
+            "gross": perf(tk_pf["gross"]),
+            "net": perf(tk_pf["net"]),
+        }
+        portfolios["top_minus_ew_net"] = perf((tk_pf["net"] - ew_pf["net"]).dropna())
+        nq = max(2, min(5, len(universe) // 2))
+        q = scores.rank(axis=1, pct=True)
+        spread = fwd[h].where(q > 1 - 1 / nq).mean(axis=1) - fwd[h].where(
+            q <= 1 / nq
+        ).mean(axis=1)
+        portfolios["quantile_spread"] = {"n_quantiles": nq, **hac_mean_test(spread, h)}
+
+    # baselines: IC, spanning alpha and incremental IC
+    base = baseline_scores(bundle, universe, scope)
+    base_rows: Dict[str, Any] = {}
+    regressors: Dict[str, pd.Series] = {}
+    for name, b in base.items():
+        b = b.reindex(scores.index)
+        b_ic = daily_ic(b, fwd[h], scope)
+        b_pf = portfolio_returns(
+            positions(b, scope),
+            r_oo,
+            rf,
+            rebalance_days=rb,
+            cost_bps=cost_bps,
+            self_financing=self_fin,
+        )
+        degenerate = b_pf["net"].abs().sum() == 0
+        if not degenerate:
+            regressors[name] = b_pf["net"]
+        span = (
+            spanning_alpha(sig_pf["net"], {name: b_pf["net"]})
+            if not degenerate
+            else {
+                "available": False,
+                "reason": "baseline has no position in this scope",
+            }
+        )
+        b_mean = (
+            float(b_ic[gate_col].mean())
+            if gate_col in b_ic and b_ic[gate_col].notna().any()
+            else None
+        )
+        s_mean = float(primary_ic[gate_col].mean())
+        ic_ok = b_mean is None or s_mean > b_mean
+        span_ok = (not span.get("available")) or span["alpha_tstat"] > 0
+        base_rows[name] = {
+            "ic_mean": b_mean,
+            "spanning": span,
+            "beaten": bool(ic_ok and span_ok),
+        }
+    resid = _residualise(
+        scores, {k: v.reindex(scores.index) for k, v in base.items()}, scope
+    )
+    incremental = ic_summary(daily_ic(resid, fwd[h], scope), h)
+    joint = (
+        spanning_alpha(sig_pf["net"], regressors)
+        if regressors
+        else {"available": False, "reason": "no usable baselines"}
+    )
+
+    return {
+        "signal_id": manifest.signal_id,
+        "spec_hash": manifest.spec_hash(),
+        "scope": scope,
+        "kind": kind,
+        "primary_horizon": h,
+        "rebalance_days": rb,
+        "gate_statistic": gate_col,
+        "cost_bps_one_way": cost_bps,
+        "sample": {
+            "first_score": str(scores.dropna(how="all").index.min().date()),
+            "last_score": str(scores.dropna(how="all").index.max().date()),
+            "research_clock": str(bundle.research_clock.date()),
+            "n_instruments": len(universe),
+        },
+        "primary": horizons[str(h)][gate_col],
+        "horizons": horizons,
+        "fold_ic": fold_ic(scores, fwd[h], scope, h),
+        "decay": decay(scores, fwd[h], scope, rb),
+        "turnover": turnover_stats(scores, scope, kind, rb),
+        "regimes": {k: hac_mean_test(v, h) for k, v in regimes.items()},
+        "portfolios": portfolios,
+        "baselines": base_rows,
+        "beats_baselines": all(r["beaten"] for r in base_rows.values()),
+        "incremental_ic": incremental[gate_col],
+        "spanning_vs_baselines": joint,
+    }
+
+
+__all__ = [
+    "adjusted_open",
+    "daily_ic",
+    "decay",
+    "evaluate",
+    "fold_ic",
+    "forward_excess_returns",
+    "hac_mean_test",
+    "ic_summary",
+    "portfolio_returns",
+    "positions",
+]

@@ -1,4 +1,4 @@
-"""Tests for the comprehensive performance metrics + event-driven reconciliation
+"""Tests for the comprehensive performance metrics + reference-loop reconciliation
 (the shared backtester's enriched output layer, 2026-06-14)."""
 import numpy as np
 import pandas as pd
@@ -9,7 +9,7 @@ from alpha_research.backtests.reporting.performance import (
     performance_headline,
 )
 from alpha_research.review.engine import run_weights_backtest
-from alpha_research.review.validation import reconcile_event_driven
+from alpha_research.review.validation import reconcile_reference_loop
 
 
 def _returns(n=600, mu=0.0005, sigma=0.01, seed=5):
@@ -92,18 +92,18 @@ class TestEngineReconciliation:
     @pytest.mark.parametrize("shift", [1, 2])
     def test_reconciles_with_vectorized_engine(self, shift):
         w, px = _weights_and_prices()
-        rec = reconcile_event_driven(w, px, cost_bps=5.0, shift_bars=shift)
+        rec = reconcile_reference_loop(w, px, cost_bps=5.0, shift_bars=shift)
         assert rec["available"]
         assert rec["reconciled"], rec
         assert rec["max_daily_return_divergence"] < 1e-9
         # the independent loop should match the engine's Sharpe to ~6 dp
         vec = run_weights_backtest(w, px, cost_bps=5.0, shift_bars=shift)
-        assert abs(rec["event_driven"]["sharpe"] - vec.metrics["sharpe_ratio"]) < 1e-6
+        assert abs(rec["reference"]["sharpe"] - vec.metrics["sharpe_ratio"]) < 1e-6
 
     def test_dollar_neutral_long_short_reconciles(self):
         w, px = _weights_and_prices()
         # turn it into a L/S book: long AAA/BBB, short CCC/DDD
         w = w.copy()
         w[["CCC", "DDD"]] = -w[["CCC", "DDD"]]
-        rec = reconcile_event_driven(w, px, cost_bps=8.0, shift_bars=2)
+        rec = reconcile_reference_loop(w, px, cost_bps=8.0, shift_bars=2)
         assert rec["available"] and rec["reconciled"], rec

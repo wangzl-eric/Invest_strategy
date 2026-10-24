@@ -1,0 +1,30 @@
+# 2026-10-24: created by Claude (WP-2.2) as the first quick screen run end to end (IDEA-037).
+# evidence_tier is "novel" (the stricter DSR gate) until the owner sets the tier on the IDEA-037
+# card (WP-2.4); the ledger fixes it on the first recorded screen.
+schema_version: 1
+signal_id: tsmom_12_1_track_a
+family: ts_momentum
+idea_ids: [IDEA-037]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: tsmom_12_1
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IWM, EFA, EEM, EWJ, SHY, IEF, TLT, TIP, LQD, HYG, EMB, GLD, SLV, DBO, CPER, DBA, GSG]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, IWM, EFA, EEM, EWJ, SHY, IEF, TLT, TIP, LQD, HYG, EMB, GLD, SLV, DBO, CPER, DBA, GSG]
+params:
+  lookback: 252
+  skip: 21
+  vol_window: 63
+n_trials: 1
+start: "2005-01-01"
+author: claude
+created: 2026-10-24
+description: >
+  Time-series momentum on the Track A ETF lake: the 12-1 total return over its 63-day realised
+  vol, per ETF (Moskowitz, Ooi & Pedersen 2012). Continuous score, monthly horizon and rebalance.

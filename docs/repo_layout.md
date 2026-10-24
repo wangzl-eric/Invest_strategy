@@ -4,10 +4,10 @@ This repository is a **layered architecture**: a shared infrastructure package a
 
 - **`core/`** — shared infrastructure: config, DB (models/database/persistence), IBKR broker client, market-data platform, Flex ingestion, LLM plumbing. Depends on nothing internal.
 - **`dashboard/`** — IBKR portfolio analytics & market-price application (FastAPI backend + Dash frontend)
-- **`alpha_research/`** — alpha research & backtesting infrastructure (signal/backtest/portfolio/execution libraries, data ingestion, research notes, notebooks, and the Cerebro discovery pipeline)
+- **`alpha_research/`** — alpha research & backtesting infrastructure (review pipeline, strategy pool, backtest/portfolio/execution libraries, data ingestion, research notes)
 - **`knowledge/`** — learning & study material: the indexed concept/verdict KB (`brain/`), domain KBs, paper and practitioner-report notes, book chapter notes, dated topic studies, and source PDFs
 
-For the end-to-end research flow, see [`docs/data_backtest_report_pipeline.md`](./data_backtest_report_pipeline.md).
+For the end-to-end research flow, see [`docs/guides/strategy_pool_workflow.md`](./guides/strategy_pool_workflow.md).
 
 Imports use real, component-qualified paths (`from core.config import settings`, `from alpha_research.portfolio... import`) with repo root on `PYTHONPATH` (pytest sets `pythonpath = .`). There are **no compatibility symlinks** — the packages are real directories and the dependency graph is a DAG (see Import Layering below).
 
@@ -18,17 +18,15 @@ Imports use real, component-qualified paths (`from core.config import settings`,
 | `core/` | Infrastructure | Active | Config, DB/persistence, IBKR client, market-data platform, Flex ingestion, LLM plumbing (bottom layer) |
 | `dashboard/backend/` | Dashboard | Active | FastAPI service, IBKR integration, APIs (imports `core.*`) |
 | `dashboard/frontend/` | Dashboard | Active | Dash dashboard for monitoring and controls |
-| `alpha_research/backtests/` | Alpha research | Active | Signal research, walk-forward analysis, stats, reporting |
+| `alpha_research/backtests/` | Alpha research | Active | Native event-driven engine, runners, signals, stats, costs, reporting |
 | `alpha_research/review/` | Alpha research | Active | One-call review pipeline: manifest → QC → backtest → rigor battery → run artifacts → pool (`python -m alpha_research.review`) |
 | `alpha_research/pool/` | Alpha research | Active | Strategy pool registry: lifecycle state machine + CLI (`python -m alpha_research.pool`) |
-| `alpha_research/portfolio/` | Alpha research | Active | Alpha blending, optimization, risk analytics, rebalancing |
+| `alpha_research/portfolio/` | Alpha research | Active | Alpha blending, optimization, risk analytics |
 | `alpha_research/execution/` | Alpha research | Active | Paper/live order flow, broker abstraction, risk checks |
-| `alpha_research/quant_data/` | Alpha research | Active | Data-ingestion code, schemas, connectors, registry, DuckDB helpers, PIT layer (`pit.py`), QC preflight (`qc.py`) |
-| `alpha_research/research/` | Alpha research | Active | Strategy notes, reviews, tracker, framework audits; `research/pool/` holds git-versioned strategy manifests |
-| `alpha_research/notebooks/templates/` | Alpha research | Active | Scaffolds for a new research notebook |
-| `alpha_research/cerebro/` | Alpha research | Experimental | Research-ingestion and idea-generation pipeline |
+| `alpha_research/quant_data/` | Alpha research | Active | Data-ingestion code, schemas, connectors, lake, registry, PIT layer (`pit.py`), QC preflight (`qc.py`) |
+| `alpha_research/research/` | Alpha research | Active | Strategy notes, reviews, tracker, framework audits; `research/factory/factory_config.yaml` holds every gate; `research/pool/` holds git-versioned strategy manifests |
 | `knowledge/brain/` | Knowledge | Active | Concept/verdict KB — indexed into `data_lake/brain.sqlite` by `alpha_research/kb_index/`, pre-commit guarded |
-| `knowledge/domains/` | Knowledge | Active | Domain KBs (`KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md`) written by `kb-curator` |
+| `knowledge/domains/` | Knowledge | Active | Domain KBs (`KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md`) |
 | `knowledge/{papers,reports,books}/` | Knowledge | Active | Paper notes, practitioner report library (+ `IDEAS.md`), book chapter notes |
 | `knowledge/{studies,tutorials}/` | Knowledge | Active | Dated topic investigations (+ `_legacy/`); numbered platform tutorials |
 | `knowledge/fields/` | Knowledge | Reference | Field primers — taxonomy retired 2026-08-18, see `knowledge/FIELDS.md` |
@@ -76,8 +74,8 @@ compatibility symlinks; an earlier transition used them but imports are now expl
 
 ### Backtesting
 
-- `alpha_research/backtests/` is the research framework: signals, portfolio builder, walk-forward analysis, statistics, reporting.
-- `alpha_research/backtests/event_driven/backtest_engine.py` is the event-driven execution adapter around Backtrader — **validation/execution-sim only** (EXECUTION_PLAN.md decision D7). The primary research path is the weights-contract vectorized engine in `alpha_research/review/engine.py`, driven by strategy manifests (see `docs/guides/strategy_pool_workflow.md`).
+- The primary research path is the weights-contract vectorized engine in `alpha_research/review/engine.py`, driven by strategy manifests (see `docs/guides/strategy_pool_workflow.md`).
+- `alpha_research/backtests/native/` is the native event-driven engine (orders, fills, cash) used for executable replay (EXECUTION_PLAN.md decision D7). Both reconcile against the numpy reference loop in `alpha_research/backtests/equivalence.py`.
 
 ### `dashboard/`
 
@@ -87,7 +85,8 @@ compatibility symlinks; an earlier transition used them but imports are now expl
 ### Backtesting engine
 
 - The in-house engine under `alpha_research/backtests/` is the single supported
-  backtesting framework (vectorized builder, walk-forward, event-driven engine, stats).
+  backtesting framework (review engine, native engine, stats). The legacy builder, walk-forward
+  and Backtrader adapter were removed in WP-0.5a.
 - The former QuantConnect Lean workspace (`qc_lean/`) has been **removed/deprecated**;
   do not reintroduce an external engine without a deliberate decision.
 
@@ -96,11 +95,11 @@ compatibility symlinks; an earlier transition used them but imports are now expl
 - Put API, DB, broker, and scheduler code in `dashboard/backend/`.
 - Put UI code in `dashboard/frontend/`.
 - Put reusable research logic in `alpha_research/{backtests,portfolio,execution,quant_data}/`.
-- Put strategy notes in `alpha_research/research/`; notebook scaffolds in `alpha_research/notebooks/templates/`.
+- Put strategy notes in `alpha_research/research/`; study notebook templates in `knowledge/shared/`.
 - Put platform tutorials in `knowledge/tutorials/` and worked studies in `knowledge/studies/`.
 - Put book/paper learning material and study notes in `knowledge/`.
 - Put raw or generated files in `data/`.
-- Keep optional or experimental integrations clearly marked (`alpha_research/cerebro/`).
+- Keep optional or experimental integrations clearly marked.
 
 ## Completed Refactors
 
@@ -108,5 +107,5 @@ The major structural cleanups are done:
 
 - Three-component split (`dashboard/`, `alpha_research/`, `knowledge/`) with explicit imports (no symlinks).
 - `core/` extracted as the shared-infrastructure bottom layer — the dashboard↔research cycle is broken.
-- `dashboard/backend/backtest_engine.py` shim removed; import `alpha_research.backtests.event_driven.backtest_engine` directly.
+- Legacy engines (builder, walk-forward, Backtrader adapter), Cerebro and the execution prototypes removed (WP-0.5a–c).
 - QuantConnect Lean (`qc_lean/`) removed in favor of the in-house engine.
