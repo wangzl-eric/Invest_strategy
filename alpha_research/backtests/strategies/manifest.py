@@ -36,9 +36,13 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Literal, Optional
 
 import yaml
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 SCHEMA_VERSION = 1
+# v2 (WP-2.3): a manifest with a ``construct`` block runs through the generic composite
+# runner; ``signals`` / ``combine`` / ``construct`` are part of the economic spec.
+COMPOSITE_ENTRYPOINT = "alpha_research.backtests.runners.composite:build_weights"
+GROSS_MAX_LIMIT = 1.5
 
 _ENTRYPOINT_RE = re.compile(r"^[A-Za-z_][\w\.]*:[A-Za-z_]\w*$")
 _STRATEGY_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_]*$")
@@ -130,8 +134,47 @@ class PromotionRules(BaseModel):
     realized_vol_tolerance: float = 0.25  # |realized - design| / design
 
 
+class SignalRef(BaseModel):
+    """One component signal of a composite (a registered ``@signal`` or ``module:fn``)."""
+
+    signal: str
+    params: Dict[str, Any] = Field(default_factory=dict)
+    label: Optional[str] = None  # distinguishes two uses of one signal
+
+
+class CombineSpec(BaseModel):
+    """How component signals become one forecast (``alpha_research.portfolio.combine``)."""
+
+    method: Literal["ew_z", "ic_weighted"] = "ew_z"
+    lookback: int = 252
+    shrink: float = Field(0.5, ge=0.0, le=1.0)
+    horizon: int = 21
+    cap: float = 2.0
+
+
+class ConstructSpec(BaseModel):
+    """Forecast → weights (``alpha_research.portfolio.construct``)."""
+
+    method: Literal["ts_vol_target", "xs_rank_topk", "risk_parity"] = "ts_vol_target"
+    vol_target: float = Field(0.10, gt=0.0)
+    vol_window: int = 63
+    cov_window: int = 252
+    forecast_cap: float = 2.0
+    asset_classes: Dict[str, str] = Field(default_factory=dict)  # ticker -> class
+    max_weight: float = Field(0.25, gt=0.0)
+    long_only: bool = True
+    gross_max: float = Field(1.0, gt=0.0, le=GROSS_MAX_LIMIT)
+    no_trade_band: float = Field(0.0, ge=0.0)
+    cash_instruments: List[str] = Field(default_factory=list)  # preference order
+    top_k: Optional[int] = None
+
+
 class StrategyManifest(BaseModel):
     """The unit of registration into the strategy pool."""
+
+    # ``construct`` is the YAML key; the attribute is ``construction`` because
+    # ``BaseModel.construct`` already exists.
+    model_config = ConfigDict(populate_by_name=True)
 
     schema_version: int = SCHEMA_VERSION
     strategy_id: str
@@ -140,7 +183,9 @@ class StrategyManifest(BaseModel):
     universe: List[str]  # the TRADED instruments — must be tradable (core.universe)
     # Instruments used only as signal inputs (never traded); may be non-tradable.
     signal_inputs: List[str] = Field(default_factory=list)
-    entrypoint: str  # "package.module:function"
+    entrypoint: Optional[
+        str
+    ] = None  # "package.module:function"; v2 defaults to composite
     params: Dict[str, Any] = Field(default_factory=dict)
     rebalance: RebalanceSpec = Field(default_factory=RebalanceSpec)
     cost_model: CostModelSpec = Field(default_factory=CostModelSpec)
@@ -161,6 +206,62 @@ class StrategyManifest(BaseModel):
     author: str = ""
     created: Optional[date] = None
     description: str = ""
+    # v2 composite blocks (WP-2.3); absent on v1 manifests
+    signals: List[SignalRef] = Field(default_factory=list)
+    combine: Optional[CombineSpec] = None
+    construction: Optional[ConstructSpec] = Field(None, alias="construct")
+
+    @model_validator(mode="after")
+    def _check_composite(self) -> "StrategyManifest":
+        if self.construction is None:
+            if self.signals or self.combine is not None:
+                raise ValueError("signals/combine need a construct block (manifest v2)")
+            if not self.entrypoint:
+                raise ValueError("entrypoint is required without a construct block")
+            return self
+        self.schema_version = max(self.schema_version, 2)
+        if not self.entrypoint:
+            self.entrypoint = COMPOSITE_ENTRYPOINT
+        if self.construction.method != "risk_parity" and not self.signals:
+            raise ValueError(
+                f"construct method '{self.construction.method}' needs signals"
+            )
+        # every component signal is a trial; choosing IC weights is one more
+        floor = len(self.signals) + (
+            1
+            if self.combine is not None and self.combine.method == "ic_weighted"
+            else 0
+        )
+        if self.n_trials < floor:
+            raise ValueError(
+                f"n_trials {self.n_trials} < {floor}: each component signal (and an "
+                "ic_weighted combination) counts as a trial"
+            )
+        unknown = set(self.construction.cash_instruments) - set(self.universe)
+        if unknown:
+            raise ValueError(
+                f"cash_instruments must be in the universe: {sorted(unknown)}"
+            )
+        return self
+
+    @property
+    def is_composite(self) -> bool:
+        return self.construction is not None
+
+    def runner_params(
+        self, overrides: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """What the weights function receives: ``params`` (+ the v2 blocks for a composite)."""
+        params = {**self.params, **(overrides or {})}
+        if not self.is_composite:
+            return params
+        return {
+            "signals": [s.model_dump(mode="json") for s in self.signals],
+            "combine": self.combine.model_dump(mode="json") if self.combine else None,
+            "construct": self.construction.model_dump(mode="json"),
+            "rebalance": self.rebalance.frequency,
+            **params,
+        }
 
     @field_validator("strategy_id")
     @classmethod
@@ -173,8 +274,8 @@ class StrategyManifest(BaseModel):
 
     @field_validator("entrypoint")
     @classmethod
-    def _check_entrypoint(cls, v: str) -> str:
-        if not _ENTRYPOINT_RE.match(v):
+    def _check_entrypoint(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not _ENTRYPOINT_RE.match(v):
             raise ValueError(
                 f"entrypoint must look like 'package.module:function', got '{v}'"
             )
@@ -217,7 +318,7 @@ class StrategyManifest(BaseModel):
         return func
 
     def to_yaml(self) -> str:
-        data = self.model_dump(mode="json")
+        data = self.model_dump(mode="json", by_alias=True)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:
@@ -246,6 +347,10 @@ __all__ = [
     "CostModelSpec",
     "DataRequirement",
     "PromotionRules",
+    "SignalRef",
+    "CombineSpec",
+    "ConstructSpec",
+    "COMPOSITE_ENTRYPOINT",
     "StrategyManifest",
     "load_manifest",
 ]
