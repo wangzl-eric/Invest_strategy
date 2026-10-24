@@ -32,6 +32,11 @@ _FRED_ENTRIES: list[dict] = [
         "name": "CBOE Volatility Index (VIX)",
         "aliases": ("vix", "fear index", "volatility index"),
     },
+    {
+        "id": "VXVCLS",
+        "name": "CBOE S&P 500 3-Month Volatility Index (VIX3M)",
+        "aliases": ("vix3m", "vxv", "3-month vix"),
+    },
     {"id": "VVIX", "name": "VIX of VIX", "aliases": ("vvix",)},
     {
         "id": "DGS10",
@@ -391,6 +396,7 @@ def auto_detect_source(ticker: str) -> str:
         "BAML",
         "WALCL",
         "VIXCLS",
+        "VXVCLS",
         "VVIX",
         "UNRATE",
         "CPIAUCSL",

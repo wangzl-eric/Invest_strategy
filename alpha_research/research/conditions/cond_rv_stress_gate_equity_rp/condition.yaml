@@ -1,0 +1,43 @@
+# 2026-10-25: created by Claude and committed BEFORE the first run — pre-registration.
+# The VERDICT-002 comparator for cond_vix_term_gate_equity_rp: the equity book goes to cash on days
+# SPY's 21-day realised vol exceeds its own EXPANDING 97.5th percentile (no future data; about as
+# frequent as VIX/VIX3M > 1.10). Data from 2007-01 so the expanding window starts with VIX3M.
+# Y and n_trials as in cond_vix_term_gate_equity_rp.
+schema_version: 1
+condition_id: cond_rv_stress_gate_equity_rp
+idea_ids: [IDEA-047]
+evidence_tier: novel
+base:
+  kind: book
+  family: equity_risk_parity
+  universe: [SPY, EFA, EEM, EWJ, IWM]
+  construct:
+    method: risk_parity
+    vol_target: 0.10
+    vol_window: 63
+    cov_window: 252
+    asset_classes: {SPY: SPY, EFA: EFA, EEM: EEM, EWJ: EWJ, IWM: IWM}
+    max_weight: 0.40
+    long_only: true
+    gross_max: 1.0
+  rebalance: monthly
+  cash_instruments: [SGOV, BIL]
+  crisis_benchmark: {SPY: 0.6, IEF: 0.4}
+  cost_model: ibkr_tiered
+  slippage_bps: 5.0
+conditioner:
+  signals:
+    - signal: rv_stress
+      params: {symbol: SPY, window: 21, q: 0.975, min_periods: 252}
+  combine: raw
+  broadcast: RV_STRESS
+  rule: {type: threshold, level: 1.0, direction: above, when_true: 0.0, when_false: 1.0}
+primary_metric: crisis_month_mean
+crisis_quantile: 0.10
+n_trials: 3
+start: "2007-01-01"
+author: claude
+created: 2026-10-25
+description: >
+  Comparator: does switching the equity risk-parity book to cash when SPY's 21-day realised vol
+  exceeds its expanding 97.5th percentile improve its worst 10% of 60/40 months at matched vol?

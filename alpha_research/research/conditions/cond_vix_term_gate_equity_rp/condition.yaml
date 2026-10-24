@@ -1,0 +1,52 @@
+# 2026-10-25: created by Claude (owner decision WP-2.2c: ingest VIX3M, test IDEA-047) and committed
+# BEFORE the first run — pre-registration. Nothing here may change after the run.
+# X = VIX/VIX3M (FRED VIXCLS/VXVCLS, availability-dated, VIX3M from 2007-12); the whole equity
+# book goes to cash (SGOV/BIL) on days the ratio closes above 1.10, else unchanged.
+# CAVEAT, stated up front: the 1.10 level comes from the 2026-10-18 VIX study (IDEA-047's card),
+# whose sample overlaps this window — an in-sample threshold that biases the test in X's favour.
+# Y = the same equity risk-parity book as cond_trend_gate_equity_rp (SPY/EFA/EEM/EWJ/IWM).
+# n_trials = 3 in the equity_risk_parity family: the trend gate (run 2026-10-24), this, and the
+# realised-vol comparator cond_rv_stress_gate_equity_rp (VERDICT-002).
+schema_version: 1
+condition_id: cond_vix_term_gate_equity_rp
+idea_ids: [IDEA-047]
+evidence_tier: novel
+base:
+  kind: book
+  family: equity_risk_parity
+  universe: [SPY, EFA, EEM, EWJ, IWM]
+  construct:
+    method: risk_parity
+    vol_target: 0.10
+    vol_window: 63
+    cov_window: 252
+    asset_classes: {SPY: SPY, EFA: EFA, EEM: EEM, EWJ: EWJ, IWM: IWM}
+    max_weight: 0.40
+    long_only: true
+    gross_max: 1.0
+  rebalance: monthly
+  cash_instruments: [SGOV, BIL]
+  crisis_benchmark: {SPY: 0.6, IEF: 0.4}
+  cost_model: ibkr_tiered
+  slippage_bps: 5.0
+conditioner:
+  signals:
+    - signal: vix_term_ratio
+      params: {num: VIXCLS, den: VXVCLS}
+  combine: raw
+  inputs:
+    - kind: fred
+      ids: [VIXCLS, VXVCLS]
+  broadcast: VIX_TERM
+  rule: {type: threshold, level: 1.10, direction: above, when_true: 0.0, when_false: 1.0}
+primary_metric: crisis_month_mean
+crisis_quantile: 0.10
+n_trials: 3
+start: "2004-01-01"
+author: claude
+created: 2026-10-25
+description: >
+  Does switching the equity risk-parity book to cash when VIX/VIX3M > 1.10 improve its worst
+  10% of 60/40 months at matched volatility? Primary: gated minus vol-matched ungated mean over those
+  months, one-sided paired t, BH in the equity_risk_parity family. Read beside the realised-vol
+  comparator: if the comparator does as well, the term structure adds nothing (VERDICT-002).
