@@ -15,8 +15,8 @@
 >
 > Grounding: `alpha_research/research/RESEARCH_PHILOSOPHY.md` (**the constitution / single
 > source of truth** — principles, rigor battery, 11-gate checklist, capital policy) ·
-> `EXECUTION_PLAN.md` (D1–D8) · `.claude/agents/*.md` (agent protocols, source of truth) ·
-> `docs/RESEARCH_TEAM_MODELS.md` (per-role models = per-stage cost lever).
+> `EXECUTION_PLAN.md` (D1–D8) · `docs/archive/agent_team/claude_agents/*.md` (agent protocols, source of truth) ·
+> `docs/archive/agent_team/RESEARCH_TEAM_MODELS.md` (per-role models = per-stage cost lever).
 
 ---
 
@@ -110,7 +110,7 @@ is **renamed on verdict change** — the filesystem is the pipeline state displa
 - **Exit:** pre-registration hash recorded.
 
 **S3 — Adversarial review (PM touchpoint 1: spec-level)** · *Owner: PM agent*
-- **Hard-stops (from `.claude/agents/pm.md` — a review without them is invalid):**
+- **Hard-stops (from `docs/archive/agent_team/claude_agents/pm.md` — a review without them is invalid):**
   `[CEREBRO CONTRADICTION]` and `[DATA ASSESSMENT]` in hand before any challenge is
   written. Data NO/CONDITIONAL blocks approval until resolved.
 - **Challenges:** mechanism, costs at our capital, PIT/data lags, baseline beatability,
@@ -221,7 +221,7 @@ Sized to the real bottleneck — owner review time (8–15 h/wk), never compute:
 Full downstream queue ⇒ upstream dispatch blocked (Conductor moves to the next
 constraint). Per-hypothesis LLM budget cap in the Conductor config; breach ⇒ human
 check-in, not silent burn. Cost lever = per-role model assignment
-(`RESEARCH_<AGENT>_MODEL=`, see `docs/RESEARCH_TEAM_MODELS.md`): **downgrade a model
+(`RESEARCH_<AGENT>_MODEL=`, see `docs/archive/agent_team/RESEARCH_TEAM_MODELS.md`): **downgrade a model
 before you ever downgrade a stage's rigor.**
 
 ---
@@ -250,7 +250,7 @@ suggested next step). **The Conductor — not the agent — decides dispatch.**
 ## 7. Team collaboration & feedback loop
 
 The team is an **adversarial, artifact-mediated** loop, not a relay. Per-role behavior is
-specified in `.claude/agents/*.md` (**the source of truth for agent protocols**); this
+specified in `docs/archive/agent_team/claude_agents/*.md` (**the source of truth for agent protocols**); this
 section is the loop those agents run, mapped onto the stages (§2). Chat coordinates;
 **artifacts are state** — every challenge, verdict, and revision is a file in the strategy
 folder, never a lost message.
@@ -305,10 +305,10 @@ or `promotion_rules`.**
 - ✅ `experiment_ledger` table + write-hook in `run_review` — DSR/MinBTL deflate by the
   ledger-derived effective `n_trials` (manifest = floor); trial identity excludes the
   entrypoint so the multi-impl cross-check is one trial, not N (`alpha_research/review/ledger.py`)
-- ☐ **Protocol sync:** update `.claude/agents/*.md` — they predate Phase 1 and still
+- ☐ **Protocol sync:** update `docs/archive/agent_team/claude_agents/*.md` — they predate Phase 1 and still
   treat Codex-executed notebooks as the canonical validation path; the manifest →
   review pipeline supersedes it for execution (notebooks remain for exploration).
-  `scripts/sync_agents.sh` propagates automatically via the PostToolUse hook.
+  `docs/archive/agent_team/scripts/sync_agents.sh` propagates automatically via the PostToolUse hook.
 
 **F-1 (with Phase 2 — semi-automated):**
 - Conductor session runs SENSE/DIAGNOSE from `factory_config.yaml` + queue + pool and

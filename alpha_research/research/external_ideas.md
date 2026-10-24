@@ -1,4 +1,5 @@
 # External Research Ideas — Quant Finance
+# 2026-10-23: WP-0.6 — Cerebro references marked historical (package removed in WP-0.5b)
 
 *Compiled: 2026-03-13*
 
@@ -446,11 +447,11 @@ HRP significantly outperforms Markowitz, CLA, and equal-weight allocations OOS (
 - Regularization techniques prevent overfitting in automated signal generation
 
 **Relevance to Our Platform:** 75/100
-- Directly relevant to Cerebro signal generation pipeline (`cerebro/signal_generator.py`)
+- Was relevant to the Cerebro signal-generation pipeline (removed in WP-0.5b)
 - Suggests our LLM-based signal generation needs explicit regularization (e.g., complexity penalties, cross-validation)
 - Validates the Cerebro approach but warns of overfitting risk
 
-**Applicability:** Add regularization to `cerebro/signal_generator.py` — penalize complex signals, require OOS validation before proposal
+**Applicability:** Historical — Cerebro was removed in WP-0.5b. The lesson (penalize complex auto-generated signals, require OOS validation before proposal) applies to any future signal generator.
 
 ---
 

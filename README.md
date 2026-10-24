@@ -2,7 +2,7 @@
 
 A full-stack quantitative analytics platform for Interactive Brokers (IBKR) accounts. Covers the entire workflow from data ingestion and research through backtesting, portfolio optimization, execution, and real-time monitoring with alerts.
 
-Agent-team model defaults and override points live in [`RESEARCH_TEAM_MODELS.md`](./RESEARCH_TEAM_MODELS.md) and [`PLAYGROUND_TEAM_MODELS.md`](./PLAYGROUND_TEAM_MODELS.md). For the live resolved state, run `./scripts/show_agent_team.sh` or `./scripts/show_playground_team.sh`.
+Goals, priorities and progress live in the owner's Notion Project Hub (see `CLAUDE.md`, "Project Management (Notion)"); the roadmap is `EXECUTION_PLAN.md`.
 
 ---
 
@@ -40,7 +40,7 @@ Agent-team model defaults and override points live in [`RESEARCH_TEAM_MODELS.md`
 
 > **Interactive Diagram**: Open [`docs/architecture_overview.drawio`](./docs/architecture_overview.drawio) in [draw.io](https://app.diagrams.net/) to view and edit the interactive architecture diagram.
 >
-> **Pipeline Map**: See [`docs/data_backtest_report_pipeline.md`](./docs/data_backtest_report_pipeline.md) for the canonical data -> backtest -> report flow and boundary decisions.
+> **Pipeline Map**: See [`docs/guides/strategy_pool_workflow.md`](./docs/guides/strategy_pool_workflow.md) and [`docs/guides/backtest_output_reference.md`](./docs/guides/backtest_output_reference.md) for the data -> review -> pool flow and its artifacts.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────┐
@@ -95,16 +95,16 @@ Agent-team model defaults and override points live in [`RESEARCH_TEAM_MODELS.md`
 │  ┌──────────────────────────────┐  ┌─────────────────────────────────────────────┐ │
 │  │    BACKTESTING ENGINE        │  │    SIGNAL RESEARCH                         │ │
 │  │  ┌────────────────────────┐  │  │  ┌─────────────────────────────────────┐   │ │
-│  │  │   Backtrader          │  │  │  │  backtests/strategies/               │   │ │
+│  │  │   Native engine       │  │  │  │  backtests/strategies/               │   │ │
 │  │  │   Event-driven        │  │  │  │  - MomentumSignal                    │   │ │
 │  │  │   - Realistic fills   │  │  │  │  - CarrySignal                       │   │ │
 │  │  │   - Commission model  │  │  │  │  - MeanReversionSignal               │   │ │
 │  │  └───────────┬────────────┘  │  │  │  - BlendedSignals                    │   │ │
 │  │              │                │  │  └─────────────────────────────────────┘   │ │
 │  │  ┌──────────▼────────────┐   │  │  ┌─────────────────────────────────────┐   │ │
-│  │  │   FORWARD-PASS        │   │  │  │  backtests/builder.py               │   │ │
-│  │  │   TRACKING             │   │  │  │  - Signal → Alpha → Weights          │   │ │
-│  │  │   - Signal context    │   │  │  │  - Portfolio optimization            │   │ │
+│  │  │   FORWARD-PASS        │   │  │  │  review/ (one-call review)          │   │ │
+│  │  │   TRACKING             │   │  │  │  - Manifest → QC → backtest → gates  │   │ │
+│  │  │   - Signal context    │   │  │  │  - Artifacts → strategy pool         │   │ │
 │  │  │   - Predictions       │   │  │  └─────────────────────────────────────┘   │ │
 │  │  │   - Confidence        │   │  │                                            │ │
 │  │  └───────────────────────┘   │  │  backtests/forward_pass/                   │ │
@@ -206,7 +206,7 @@ This platform follows a **discretionary-systematic hybrid** approach:
 | Area | Capabilities |
 |------|-------------|
 | **IBKR Integration** | Live connection via TWS/Gateway, Flex Query Web Service, Portfolio Analyst CSV import |
-| **Data Ingestion** | Multi-vendor connectors (Stooq, Polygon, Binance, ECB FX, yfinance), canonical schema normalization |
+| **Data Ingestion** | Multi-vendor connectors (yfinance, FRED, Databento, Binance, akshare), canonical schema normalization |
 | **Database** | SQLAlchemy ORM, SQLite/PostgreSQL, time-series DB support (TimescaleDB, InfluxDB) |
 | **API** | FastAPI with Swagger/ReDoc, JWT + API key auth, RBAC, rate limiting, CORS |
 | **Dashboard** | Plotly Dash with dark theme, account summary, positions, PnL charts, trade history, performance metrics |
@@ -258,7 +258,7 @@ bottom, then three product components that build on it.
 |-------------------|------------|---------|
 | **Core infrastructure** (bottom layer) | `core/` | Config, DB models/persistence, IBKR client + circuit breaker, market-data platform, Flex ingestion, LLM plumbing. Imports nothing internal |
 | **Dashboard application** | `dashboard/backend/`, `dashboard/frontend/`, `data/` | API, broker/account workflows, monitoring UI, stored operational data |
-| **Alpha research & backtesting** | `alpha_research/{backtests,portfolio,execution,quant_data,cerebro,research,notebooks}/` | data ingestion, signal research, strategy testing, optimization, paper-trading prep |
+| **Alpha research & backtesting** | `alpha_research/{backtests,review,pool,portfolio,execution,quant_data,research}/` | data ingestion, signal research, strategy testing, optimization, paper-trading prep |
 | **Knowledge base** | `knowledge/{brain,domains,papers,reports,books,studies,fields,sources}/` | learning material, paper/report notes, and the indexed concept KB |
 
 **Layering rule:** `core/` imports nothing internal; `alpha_research/` and
@@ -272,7 +272,7 @@ A few intentional overlaps:
 
 - `data/` stores files on disk; `alpha_research/quant_data/` is the code package that ingests/manages them.
 - `data_lake/` is the DuckDB research lake (`research.duckdb`), separate from `data/`.
-- `alpha_research/backtests/` is the research framework; `alpha_research/backtests/event_driven/backtest_engine.py` is the canonical event-driven engine (import it directly).
+- `alpha_research/review/` is the one-call review pipeline (vectorized weights-contract engine); `alpha_research/backtests/native/` is the native event-driven engine used for executable replay.
 
 See [`docs/repo_layout.md`](./docs/repo_layout.md) for the maintained stack map and cleanup guidance.
 
@@ -286,7 +286,7 @@ See [`docs/repo_layout.md`](./docs/repo_layout.md) for the maintained stack map 
 
 FastAPI application that wires together all routers, middleware, and lifecycle hooks.
 
-- **Routers** registered at startup: core routes, auth, backtest, advanced analytics, alerts, reporting, market data, news, attribution, data management, execution, research, and WebSocket — plus an optional Cerebro router. See the route table below for prefixes.
+- **Routers** registered at startup: core routes, auth, backtest, advanced analytics, alerts, reporting, market data, news, attribution, data management, execution, research, and WebSocket. See the route table below for prefixes.
 - **Middleware:** CORS, custom metrics collection (`MetricsMiddleware`), rate limiting.
 - **Lifecycle hooks:** on startup the app launches the real-time broadcaster, alert/data schedulers (APScheduler), and registers the IBKR broker adapter. On shutdown it tears them down gracefully.
 
@@ -339,7 +339,6 @@ FastAPI application that wires together all routers, middleware, and lifecycle h
 | `websocket_routes.py` | `/api` | WebSocket endpoint for real-time PnL/position streaming |
 | `schemas.py` | — | Pydantic request/response models for all endpoints |
 
-> Cerebro's research-discovery router (`/api/cerebro`) is registered conditionally when the optional `alpha_research/cerebro/` package is available.
 
 ### 2. IBKR Integration
 
@@ -449,10 +448,6 @@ The `alpha_research/portfolio/` package implements a research-to-execution pipel
 **Advanced analytics** (`alpha_research/portfolio/advanced_analytics.py`):
 - Extended analytics for portfolio-level metrics.
 
-**Rebalancer** (`alpha_research/portfolio/rebalancer.py`):
-- Automated rebalancing with configurable drift threshold, minimum interval, and dry-run mode.
-- Computes target weights, diffs against current positions, generates orders, and routes them through the execution runner.
-
 **Backend analytics** (`dashboard/backend/advanced_analytics.py`):
 - `PortfolioOptimizer` with four strategies: Markowitz, risk parity, Black-Litterman, minimum variance.
 - `MonteCarloSimulator` for forward-looking return distribution estimation.
@@ -460,17 +455,12 @@ The `alpha_research/portfolio/` package implements a research-to-execution pipel
 
 ### 6. Backtesting Engine
 
-The platform uses Backtrader for event-driven backtesting:
+Every strategy is a weights-contract runner plus a manifest, evaluated by one shared backtester:
 
-**BacktestEngine** (`alpha_research/backtests/event_driven/backtest_engine.py`) — for realistic simulation:
-- Implements full backtesting workflow with order execution
-- Supports multiple data feeds for multi-asset strategies
-- Custom strategies extend `bt.Strategy`
-- Returns comprehensive metrics including Sharpe, max drawdown, total return
-
-**Metrics** (`alpha_research/backtests/metrics.py`): `annualized_sharpe`, `max_drawdown`, `total_return`.
-
-**Core types** (`alpha_research/backtests/core.py`): `CostModel`, `SlippageModel`, `BacktestResult`.
+- **Review pipeline** (`alpha_research/review/`, `python -m alpha_research.review run <manifest>`): vectorized weights-contract engine, QC preflight, walk-forward, PSR/DSR/MinBTL, cost and parameter sensitivity, reports, pool registration. See `docs/guides/strategy_pool_workflow.md`.
+- **Native engine** (`alpha_research/backtests/native/`): event-driven bar loop with orders, fills and cash, used for executable replay (`docs/guides/native_engine_user_guide.md`).
+- **Equivalence harness** (`alpha_research/backtests/equivalence.py`): a numpy reference loop that both engines must reconcile with.
+- **Costs and stats**: `alpha_research/backtests/costs/`, `alpha_research/backtests/stats/`.
 
 ### 7. Execution Framework
 
@@ -483,8 +473,6 @@ The `alpha_research/execution/` package bridges backtesting signals to real/pape
 - Returns `RiskDecision(allowed, reason, context)`.
 
 **Broker interface** (`alpha_research/execution/broker.py`): abstract `Broker` protocol + `IBKRBroker` implementation.
-
-**Simulated broker** (`alpha_research/execution/sim_broker.py`): in-memory order matching for paper trading.
 
 **Runner** (`alpha_research/execution/runner.py`):
 - `ExecutionRunner` takes a broker, price getter, and risk engine.
@@ -506,14 +494,15 @@ The `alpha_research/quant_data/` package provides a vendor-agnostic research dat
 
 | Connector | Source | Data |
 |-----------|--------|------|
-| `stooq.py` | Stooq.com | Free daily OHLCV (global equities) |
-| `polygon.py` | Polygon.io | Paid tick/bar data |
+| `yfinance_etf.py` | Yahoo Finance | ETF daily OHLCV, dividends, splits |
+| `fred_series.py` | FRED | Macro series (point-in-time lag metadata) |
+| `databento_{bars,futures,options}.py` | Databento | CME futures bars, futures and options chains |
+| `akshare_global.py` | akshare | Global market data |
 | `binance_public.py` | Binance REST | Public klines (crypto) |
-| `ecb_fx.py` | ECB Data API | EUR-based daily FX rates |
 
 **Storage:**
 - `parquet_writer.py` — writes normalized DataFrames to Parquet with date partitioning.
-- `duckdb_store.py` — creates DuckDB views over Parquet globs for fast ad-hoc SQL.
+- `lake.py` — read/write layer over the Parquet data lake.
 - `meta_db.py` / `meta_models.py` — metadata catalog tracking ingested datasets.
 
 **Pipelines** (`alpha_research/quant_data/pipelines/ingest_bars.py`): orchestrates fetch → normalize → validate → write for bar data.
@@ -572,16 +561,14 @@ The `alpha_research/quant_data/` package provides a vendor-agnostic research dat
 
 ### 12. Research Notebooks
 
-Exploratory notebooks live under `alpha_research/notebooks/` (with `templates/` and a
-`research/` subfolder):
+Tutorials and study notebooks live under `knowledge/` (formal strategy research goes through the review pipeline, not notebooks):
 
 | Notebook | Purpose |
 |----------|---------|
-| `alpha_research/notebooks/templates/` | Scaffolds for a new research notebook |
+| `knowledge/shared/` | Notebook templates + `viz_helpers` for studies |
 | `knowledge/tutorials/00_getting_started.ipynb` | Data access and platform tour |
-| `knowledge/tutorials/0{1,2,3}_*_research.ipynb` | Progressive research workflow tutorials |
-| `knowledge/tutorials/04_signal_research.ipynb` / `06_portfolio_builder.ipynb` | Signal construction and portfolio building walkthroughs |
-| `knowledge/tutorials/05_backtest_robustness.ipynb` | PSR, deflated Sharpe, CPCV and other robustness checks |
+| `knowledge/tutorials/04_signal_research.ipynb` | Signal construction walkthrough |
+| `knowledge/tutorials/_legacy/` | Pre-v2 tutorials (Backtrader engine, builder, walk-forward) — no longer run |
 | `knowledge/tutorials/07_pnl_query.ipynb` / `08_verdict_example.ipynb` | PnL querying; a worked LLM verdict |
 | `knowledge/studies/_legacy/` | Older worked studies (VIX/options, MSFT-BTC, account analysis) |
 | `scripts/test_connection.py` | Quick IBKR connection smoke test |
@@ -605,7 +592,6 @@ book/paper learning material lives under `knowledge/`.
 | `scripts/query_pnl_example.py` | Example PnL query script |
 | `scripts/ingest_binance_bars.py` | Ingest crypto bars from Binance into the data lake |
 | `scripts/init_quant_data_meta_db.py` | Initialize the quant data metadata database |
-| `scripts/run_paper_trader.py` | Start the paper trading execution runner |
 | `bin/start_scheduler.py` | Start the PnL data fetch scheduler |
 | `scripts/test_ibkr_connection.py` | Test IBKR TWS/Gateway connectivity |
 
@@ -807,7 +793,6 @@ Access:
 | `TRACING_ENABLED` | `false` | Enable OpenTelemetry tracing |
 | `OTLP_ENDPOINT` | — | OTLP collector endpoint |
 | `LOG_FORMAT` | `text` | Set to `json` for structured logging |
-| `POLYGON_API_KEY` | — | Polygon.io API key |
 | `KILL_SWITCH` | — | Set to `true` to halt all order submission |
 | `QWEN_API_KEY` | — | Qwen/DashScope API key for LLM attribution |
 | `QWEN_MODEL` | `qwen-turbo` | Qwen model name |
@@ -873,7 +858,6 @@ pytest tests/integration/
 | `tests/unit/test_risk.py` | Risk model (covariance, stress) |
 | `tests/unit/test_execution_risk.py` | Pre-trade risk checks |
 | `tests/unit/test_data_processor.py` | Performance metric calculations |
-| `tests/unit/test_blend.py` | Alpha blending |
 | `tests/unit/test_portfolio_optimizer.py` | Markowitz/risk parity |
 | `tests/unit/test_news_service.py` | News service and API routes |
 | `tests/unit/test_forward_pass.py` | Forward-pass tracking and comparison |
@@ -896,13 +880,12 @@ Invest_strategy/
 │   ├── backend/                # FastAPI service, IBKR integration, persistence, APIs
 │   └── frontend/               # Plotly Dash monitoring UI
 ├── alpha_research/             # Component 2 — alpha research & backtesting
-│   ├── backtests/              # Backtests, walk-forward, event-driven engine, stats
+│   ├── backtests/              # Native engine, runners, stats, costs, reporting
+│   ├── review/ pool/           # One-call review pipeline + strategy pool
 │   ├── portfolio/              # Blending and optimization
 │   ├── execution/              # Paper/live execution path
-│   ├── quant_data/             # Ingestion code, connectors, registry, DuckDB
-│   ├── cerebro/                # Optional research-ingestion extension
-│   ├── research/               # Strategy notes, audits, reviews, trackers
-│   └── notebooks/templates/    # Scaffolds for a new research notebook
+│   ├── quant_data/             # Ingestion code, connectors, lake, registry
+│   └── research/               # Strategy notes, factory config, pool manifests, tracker
 ├── knowledge/                  # Component 3 — learning & study material
 │   ├── brain/                  # Concept/verdict KB (indexed, pre-commit guarded)
 │   ├── domains/                # KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md
