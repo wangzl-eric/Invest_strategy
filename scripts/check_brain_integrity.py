@@ -19,6 +19,7 @@ Invariants:
 """
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -27,6 +28,28 @@ CONCEPTS_DIR = BRAIN / "concepts"
 INDEX = BRAIN / "CONCEPTS.md"
 VERDICTS = BRAIN / "VERDICTS.md"
 IDEAS = ROOT / "knowledge/reports/IDEAS.md"
+
+
+def git_ignored(path: pathlib.Path) -> bool:
+    """True if git ignores ``path`` — a local-only file (e.g. a report PDF under
+    ``knowledge/reports/**/*.pdf``) that a fresh clone or CI never has, so a link to it
+    cannot be required to resolve. Without git, nothing counts as ignored (strict)."""
+    try:
+        run = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(path.parent if path.parent.exists() else ROOT),
+                "check-ignore",
+                "-q",
+                str(path),
+            ],
+            capture_output=True,
+        )
+    except OSError:
+        return False
+    return run.returncode == 0
+
 
 REQUIRED_FM = ("type", "id", "slug", "domain", "status")
 VALID_STATUS = {"stable", "contested", "unsettled"}
@@ -235,7 +258,7 @@ def main() -> int:
                     continue
                 path, _, frag = target.partition("#")
                 dest = (f.parent / path).resolve() if path else f
-                if path and not dest.exists():
+                if path and not dest.exists() and not git_ignored(dest):
                     problems.append(
                         f"{f.relative_to(BRAIN)}:{lineno} dead link {target}"
                     )

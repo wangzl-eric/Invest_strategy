@@ -6,6 +6,11 @@
 # 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
 # 2026-10-24: WP-1.1b core pool selected by a pre-committed rule logged
 # 2026-10-24: WP-2.3 construction/combination + composite runner + manifest v2 logged
+# 2026-10-24: WP-2.3 construction/combination + composite runner + manifest v2 logged
+# 2026-10-24: WP-1.1b core pool selected by a pre-committed rule logged
+# 2026-10-24: KNOW-6 IDEAS card role field (alpha/conditioner/risk/method) logged
+# 2026-10-24: WP-2.4 idea funnel (card fields, queue, three skills) logged
+# 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
 # 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
 # 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
@@ -844,6 +849,53 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: see the four PRs; no strategy, signal or gate value changed.
 - Status: COMPLETE (pending owner review)
 
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 2: WP-2.3 construction / combination + composite runner + manifest v2
+- Why: Track A (and every later track) is signals → forecast → vol-targeted, risk-parity weights;
+  without a shared construction layer each strategy would hand-roll it.
+- `alpha_research/portfolio/construct.py`: per-asset vol-scaled positions (forecast/cap × target/σ),
+  asset-class risk parity (equal class budgets, split across live assets), portfolio vol target on
+  the trailing covariance (the diversification multiplier) capped at gross ≤ `gross_max` (≤ 1.5×),
+  long-only + per-asset caps, idle budget to the first trading cash ETF (SGOV before BIL), no-trade
+  band, top-k selection. Reuses the registered `realized_vol` feature.
+- `alpha_research/portfolio/combine.py`: `ew_z` (scale-free: each signal over its expanding mean
+  |score|) and `ic_weighted(lookback, shrink, horizon)` on realised ICs only, both averaging over the
+  signals available.
+- `alpha_research/backtests/runners/composite.py:build_weights` — the generic weights-contract runner:
+  signals scored on a bundle built from the review's own (dividend-adjusted) prices, targets issued on
+  rebalance dates only; top-level params override construct/combine fields so the ±20/40% sensitivity
+  reaches them.
+- `StrategyManifest` v2: optional `signals` / `combine` / `construct` blocks; a `construct` block
+  makes it a composite (entrypoint defaults to the composite runner, schema_version 2); `n_trials` ≥
+  number of component signals (+1 for `ic_weighted`) — combination choices count as trials; blocks
+  enter the trial spec hash; v1 manifests are unchanged (`runner_params() == params`). The review
+  now loads `signal_inputs` prices and passes `runner_params()`.
+- Checks: truncation invariance of the composite, exact PnL reconciliation of a composite through
+  `compare_engines` (vectorized = native parity = reference), vol-target linearity, an end-to-end
+  `run_review` of a v2 manifest.
+- Files: `alpha_research/portfolio/{construct,combine}.py`, `alpha_research/backtests/runners/composite.py`,
+  `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/{pipeline,ledger}.py`,
+  `tests/unit/test_composite_runner.py`.
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 1: WP-1.1b core pool selection
+- Why: every track trades only the core pool (§3.3: tradable = local list ∩ core pool); Track A
+  cannot start without it.
+- Rule pre-committed in its own commit before any stats were pulled (`config/universe/core_rule.yaml`,
+  commit ab43b51): per exposure bucket, the tradable candidate with ≥ 10y history and median dollar
+  volume ≥ $20M (252 sessions) and the highest volume wins; no performance number is used; an empty
+  bucket stays empty. Cash BIL/SGOV and benchmarks SPY/IEF are fixed roles.
+- `scripts/select_core_etfs.py` (unverified yfinance stats pull, pure `select()`), output
+  `config/universe/core_etfs.yaml` with a per-candidate audit trail: 28 of 31 buckets filled.
+  Track A universe: SPY IWM EFA EEM EWJ · SHY IEF TLT · TIP · LQD HYG EMB · GLD SLV **USO** CPER DBA
+  GSG. The rule picked **USO over DBO** for crude (DBO median dollar ADV $9.4M < $20M) — USO's April
+  2020 restructuring (1:8 reverse split, multi-month roll) is a known break for Track A/B to handle.
+  Empty: corn, soybeans, wheat (CORN/SOYB/WEAT all below $20M) — Track B's grain sleeve needs a
+  rule change or futures (owner's call).
+- Track C/D picks not yet in the lake (IEI ZROZ VGK INDA QUAL USMV IWD IWN IWO) ingested; the
+  `--symbols` ingest replaced the lake manifest (data tracker ETF-KI-1), fixed by a full re-ingest;
+  `verify_etf` 2026-10-24 = WARN (L5 second source pending), 37 symbols. Core-pool SOP sign-off is
+  the owner's.
+- Effect: `TradableRegistry` now restricts reviews to the core pool.
+- Files: `config/universe/{core_rule,core_etfs,etf_lake}.yaml`, `scripts/select_core_etfs.py`,
+  `tests/unit/test_core_pool_selection.py`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`.
 ### 2026-10-24 — Owner decisions: Tiered costs (RF-OWN-1), Track B reshaped, VIX leads to the idea pool (KNOW-5)
 - RF-OWN-1 / D20: the owner's account is on IBKR **Tiered**. `factory_config.yaml` `costs.default_model`
   → `ibkr_tiered`. The preset now charges the third-party fees Tiered bills on top of the broker
@@ -936,6 +988,33 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/portfolio/{construct,combine}.py`, `alpha_research/backtests/runners/composite.py`,
   `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/{pipeline,ledger}.py`,
   `tests/unit/test_composite_runner.py`.
+- Status: COMPLETE (pending review)
+
+### 2026-10-24 — KNOW-6: IDEAS card role field (alpha / conditioner / risk / method)
+- Why: owner decision 2026-10-24 — a factor that fails as standalone alpha can still help research
+  indirectly (conditioner, risk input, replication elsewhere); the funnel must record that instead of
+  letting a `screened-fail` card read as dead. Prompted by Track A: IDEA-037 failed the quick screen,
+  but the trend overlay's crisis-month benefit survived risk-matching (−0.17% vs −0.75% in the worst
+  60/40 months) and was parked for the Phase 5 allocator.
+- Grammar: a 5th field on every `*card:*` line, `role` ∈ alpha · conditioner · risk · method, plus an
+  optional `*role:*` line (date · evidence). No new lifecycle status — status stays the alpha-funnel
+  stage, role says what the idea is for; a `screened-fail`/`graveyard` card with a non-alpha role must
+  carry the `*role:*` line. Pairing: `method` ⇒ `tradable via process`; a `process` card is never
+  `alpha` (it may be `risk`/`conditioner` — IDEA-009, IDEA-048), so the brief's strict "method ⇔
+  process" was relaxed to keep those two assignments without re-carding them.
+- Back-fill (48 cards, no score or wording changes): process → method (25), others → alpha (17),
+  overrides: IDEA-037 conditioner (with the Track A evidence), IDEA-047 conditioner, IDEA-021
+  conditioner (sketch feeds rates signals), IDEA-009 risk, IDEA-011 risk (carry position-management
+  overlay), IDEA-048 risk (text is about the vol scaler used for sizing; brief suggested conditioner —
+  flagged for the owner). Borderline alpha cards left as alpha for owner review: IDEA-007, 016, 045.
+- Funnel: the queue ranks only `unvalidated` alpha cards, and only alpha cards crowd a family;
+  `python -m alpha_research.ideas inputs` lists conditioner/risk cards with evidence;
+  `python -m alpha_research.ideas role` writes role + note (checker-gated). kb_index `cards.role`,
+  `cards.role_note`; `agreement()` counts inputs on both sides. `/idea-card` and
+  `/read-industrial-report` skills updated.
+- Files: `knowledge/reports/IDEAS.md`, `scripts/check_ideas_integrity.py`, `alpha_research/kb_index/`,
+  `alpha_research/ideas/`, `.claude/skills/{idea-card,read-industrial-report}/SKILL.md`,
+  `tests/unit/test_idea_funnel.py`.
 - Status: COMPLETE (pending review)
 
 ### 2026-10-24 — Track A (cross-asset trend): EWMAC and breakout quick screens — FAIL; paused for the owner
