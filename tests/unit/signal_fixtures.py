@@ -54,3 +54,26 @@ def market(
 def planted_signal(bundle: SignalBundle, params) -> pd.DataFrame:
     """``signal_fn`` returning the planted score (scaled by ``params['sign']``)."""
     return bundle.curve("carry") * params.get("sign", 1.0)
+
+
+def regime_market(n: int = 1600, seed: int = 5, h: int = 21) -> SignalBundle:
+    """``market()`` whose planted score is right in even months and inverted in odd ones.
+
+    ``futures_curve.slope`` holds the regime flag (1 = even month), known at *t*: a
+    conditioner that reads it gates the score off exactly when the score is wrong.
+    """
+    bundle = market(n=n, seed=seed, h=h)
+    carry = bundle.curve("carry")
+    even = pd.Series(carry.index.month % 2 == 0, index=carry.index)
+    sign = even.map({True: 1.0, False: -1.0})
+    flag = pd.DataFrame(
+        {c: even.astype(float) for c in carry.columns}, index=carry.index
+    )
+    data = {k: dict(v) for k, v in bundle.data.items()}
+    data["futures_curve"] = {"carry": carry.mul(sign, axis=0), "slope": flag}
+    return SignalBundle(research_clock=bundle.research_clock, data=data)
+
+
+def curve_field(bundle: SignalBundle, params) -> pd.DataFrame:
+    """``signal_fn`` returning one ``futures_curve`` field (``params['field']``)."""
+    return bundle.curve(params.get("field", "carry")) * params.get("sign", 1.0)

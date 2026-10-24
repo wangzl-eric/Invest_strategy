@@ -1,6 +1,7 @@
 """CLI for the signal layer.
 
     python -m alpha_research.signals screen <signal.yaml> [--clock YYYY-MM-DD] [--no-ledger]
+    python -m alpha_research.signals condition <condition.yaml> [--clock] [--no-ledger] [--writeback]
     python -m alpha_research.signals list                 # registered features and signals
     python -m alpha_research.signals ledger [--family F]  # screen history
 """
@@ -29,6 +30,21 @@ def main(argv=None) -> int:
         action="store_true",
         help="do not record the verdict on the IDEAS cards in idea_ids (WP-2.4)",
     )
+    cd = sub.add_parser(
+        "condition", help="conditional screen: does X improve Y as a gate (WP-2.2c)"
+    )
+    cd.add_argument("spec")
+    cd.add_argument("--clock", help="research clock (at or before the embargo cutoff)")
+    cd.add_argument(
+        "--no-ledger",
+        action="store_true",
+        help="dry run: no ledger row, no commit check (verdict PROVISIONAL)",
+    )
+    cd.add_argument(
+        "--writeback",
+        action="store_true",
+        help="also record the result on X's IDEAS cards (as a PROVISIONAL line)",
+    )
     sub.add_parser("list", help="registered features and signals")
     lg = sub.add_parser("ledger", help="screen history")
     lg.add_argument("--family")
@@ -45,6 +61,16 @@ def main(argv=None) -> int:
         )
         if not args.no_writeback and result["verdict"] in ("PASS", "FAIL"):
             _write_back(result, args.manifest)
+        return 0
+    if args.cmd == "condition":
+        from alpha_research.signals.condition import condition, condition_summary
+
+        result = condition(args.spec, clock=args.clock, record=not args.no_ledger)
+        print(
+            f"{result['verdict']}  {condition_summary(result)}  -> {result['artifacts']}"
+        )
+        if args.writeback and result["ledger"]["recorded"]:
+            _write_back_condition(result, args.spec)
         return 0
     if args.cmd == "list":
         from alpha_research.signals.registry import features, signals
@@ -87,6 +113,31 @@ def _write_back(result: dict, manifest_path: str) -> None:
             print(f"  recorded on {idea}")
         except (KeyError, ValueError) as exc:
             # the screen stands; the card needs a hand
+            print(f"  could not record on {idea}: {exc}")
+
+
+def _write_back_condition(result: dict, spec_path: str) -> None:
+    """A conditional result on X's cards: PROVISIONAL, so X's own status is untouched.
+
+    The card grammar has no conditional line type yet (follow-up); the conditional
+    verdict travels in the summary.
+    """
+    from alpha_research.ideas import record_screen
+    from alpha_research.signals.condition import condition_summary
+
+    for idea in result.get("idea_ids") or []:
+        try:
+            record_screen(
+                idea,
+                date=result["screened_at"][:10],
+                verdict="PROVISIONAL",
+                signal_id=result["condition_id"],
+                spec_hash=result["spec_hash"],
+                summary=condition_summary(result),
+                manifest_path=spec_path,
+            )
+            print(f"  recorded on {idea}")
+        except (KeyError, ValueError) as exc:
             print(f"  could not record on {idea}: {exc}")
 
 
