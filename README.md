@@ -706,9 +706,8 @@ book/paper learning material lives under `knowledge/`.
 | Method | Path | Description |
 |--------|------|-------------|
 | POST | `/api/attribution/run` | Run PnL attribution with LLM explanation |
-| POST | `/api/attribution/daily` | Run daily attribution for all signals |
+| POST | `/api/attribution/daily` | Run daily attribution for the portfolio |
 | GET | `/api/attribution/history` | Fetch attribution history |
-| GET | `/api/attribution/signals` | List available signals for attribution |
 | GET | `/api/attribution/llm-status` | Check LLM configuration status |
 
 ### Data Management
