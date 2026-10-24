@@ -11,6 +11,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
+from core.account_performance import account_performance, default_account
 from core.config import FlexQueryDefinition, settings
 from core.data_processor import DataProcessor
 from core.database import get_db
@@ -24,7 +25,7 @@ from core.fx import FxTable, account_base_currency
 from core.ibkr_client import IBKRClient
 from core.instruments import instruments_by_conid, position_values
 from core.live_snapshots import choose_account_summary, latest_live_snapshot
-from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Trade
+from core.models import AccountSnapshot, PnLHistory, Trade
 from core.positions import latest_positions
 from core.provenance import (
     Provenance,
@@ -426,34 +427,48 @@ async def get_performance(
     start_date: Optional[datetime] = Query(None, description="Start date"),
     end_date: Optional[datetime] = Query(None, description="End date"),
     limit: int = Query(100, description="Maximum number of records"),
+    ccy: Optional[str] = Query(
+        None, description="Display currency, e.g. HKD or USD (default: account base)"
+    ),
     db: Session = Depends(get_db),
 ):
-    """Get performance metrics."""
+    """Daily performance, newest first, computed on read from the Flex EOD NAV.
+
+    TWR net of deposits/withdrawals and ratios over the window up to each day
+    (core.account_performance, cached until the NAV/flows/trades change). Never
+    empty when the account has two or more NAV days.
+    """
     try:
-        query = db.query(PerformanceMetric).order_by(desc(PerformanceMetric.date))
-
-        if account_id:
-            query = query.filter(PerformanceMetric.account_id == account_id)
-        if start_date:
-            query = query.filter(PerformanceMetric.date >= start_date)
-        if end_date:
-            query = query.filter(PerformanceMetric.date <= end_date)
-
-        metrics = query.limit(limit).all()
+        account_id = account_id or default_account(db)
+        if not account_id:
+            return []
+        fx, base, target = _currency_context(db, account_id, ccy)
+        rows = account_performance(
+            db,
+            account_id,
+            start_date,
+            end_date,
+            currency=target if target != base else None,
+        )
+        newest = list(reversed(rows))[: max(limit, 0)]
 
         _set_provenance(
             response,
             eod_provenance(
-                max((m.date for m in metrics), default=None),
+                rows[-1]["date"] if rows else None,
                 "flex",
-                None,
-                "performance_metrics_table",
+                target,
+                "twr_on_read_from_flex_eod_nav" + _fx_method(base, target),
             ),
         )
-        return [PerformanceMetricResponse(**model_to_dict(m)) for m in metrics]
+        return [
+            PerformanceMetricResponse(account_id=account_id, **row) for row in newest
+        ]
 
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Error fetching performance metrics: {e}")
+        logger.error(f"Error computing performance metrics: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 

@@ -1,13 +1,13 @@
 """Data processor for calculating performance metrics."""
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
 
 from core.database import get_db_context
-from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Trade
+from core.models import AccountSnapshot, PnLHistory, Trade
 from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
 
 logger = logging.getLogger(__name__)
@@ -185,102 +185,6 @@ class DataProcessor:
                 "avg_loss": 0.0,
                 "profit_factor": 0.0,
             }
-
-    def calculate_performance_metrics(
-        self, account_id: str, date: Optional[datetime] = None
-    ) -> PerformanceMetric:
-        """Calculate and store performance metrics for a given date."""
-        if date is None:
-            date = datetime.utcnow()
-
-        # Get date range (last 30 days for calculations)
-        end_date = date
-        start_date = date - timedelta(days=30)
-
-        # Calculate returns
-        returns_df = self.calculate_daily_returns(account_id, start_date, end_date)
-
-        if returns_df.empty or len(returns_df) < 2:
-            logger.warning(
-                f"Insufficient data for performance metrics for {account_id}"
-            )
-            # Return a default PerformanceMetric object to satisfy type checking
-            return PerformanceMetric(
-                account_id=account_id,
-                date=date,
-                daily_return=0.0,
-                cumulative_return=0.0,
-                sharpe_ratio=0.0,
-                sortino_ratio=0.0,
-                max_drawdown=0.0,
-                total_trades=0,
-                winning_trades=0,
-                losing_trades=0,
-                win_rate=0.0,
-                avg_win=0.0,
-                avg_loss=0.0,
-                profit_factor=0.0,
-            )
-
-        daily_returns = returns_df["daily_return"].dropna()
-        cumulative_return = (
-            returns_df["cumulative_return"].iloc[-1] if len(returns_df) > 0 else 0.0
-        )
-        equity = returns_df["equity"]
-
-        # Ensure we have valid Series for calculations
-        if not isinstance(daily_returns, pd.Series):
-            daily_returns = pd.Series(daily_returns).dropna()
-        if not isinstance(equity, pd.Series):
-            equity = pd.Series(equity)
-
-        # Calculate metrics (handle empty series)
-        if len(daily_returns) < 2:
-            sharpe = 0.0
-            sortino = 0.0
-        else:
-            sharpe = self.calculate_sharpe_ratio(daily_returns)
-            sortino = self.calculate_sortino_ratio(daily_returns)
-
-        if len(equity) < 2:
-            max_drawdown = 0.0
-        else:
-            max_drawdown = self.calculate_max_drawdown(equity)
-
-        trade_stats = self.calculate_trade_statistics(account_id, start_date, end_date)
-
-        # Store metrics
-        with get_db_context() as db:
-            # Get daily return (last non-null value)
-            daily_return = 0.0
-            if len(daily_returns) > 0:
-                try:
-                    daily_return = float(daily_returns.iloc[-1])
-                except (IndexError, ValueError, TypeError):
-                    daily_return = 0.0
-
-            metric = PerformanceMetric(
-                account_id=account_id,
-                date=date,
-                daily_return=daily_return,
-                cumulative_return=float(cumulative_return)
-                if cumulative_return is not None
-                else 0.0,
-                sharpe_ratio=float(sharpe) if sharpe is not None else 0.0,
-                sortino_ratio=float(sortino) if sortino is not None else 0.0,
-                max_drawdown=float(max_drawdown) if max_drawdown is not None else 0.0,
-                total_trades=trade_stats.get("total_trades", 0),
-                winning_trades=trade_stats.get("winning_trades", 0),
-                losing_trades=trade_stats.get("losing_trades", 0),
-                win_rate=float(trade_stats.get("win_rate", 0.0)),
-                avg_win=float(trade_stats.get("avg_win", 0.0)),
-                avg_loss=float(trade_stats.get("avg_loss", 0.0)),
-                profit_factor=float(trade_stats.get("profit_factor", 0.0)),
-            )
-            db.add(metric)
-            db.flush()
-            logger.info(f"Calculated and stored performance metrics for {account_id}")
-            return metric
 
     def get_pnl_history(
         self,

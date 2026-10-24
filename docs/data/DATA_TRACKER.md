@@ -73,6 +73,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ### 2026-10-24
 
+- `note` `ibkr/account_data` — DASH-A9: /performance and the performance export are computed on read from pnl_history (Flex EOD NAV) + external flows via the A2 returns engine (core/account_performance.py, cached by data fingerprint); the performance_metrics table is no longer written or read. ([ref](../plans/2026-10-17_dashboard_improvement_plan.md))
 - `note` `ibkr/account_data` — DASH-A8: Flex fetches now go through core/flex_fetch.py: one scheduled attempt each morning 08:30 HKT plus the manual button (10-minute gap), no retry loops; 1025 and 1001/1018 block automatic fetches until the next day; every attempt logged in flex_fetch_log and shown in the header and Data Health tab. ([ref](../guides/FLEX_QUERY_SETUP.md))
 - `note` `features/options/iv_cm/cme_es/1d` — Sanity check (WP-1.2), data to 2025-03-25: 3,722 rows, all features on every session (rv_21/vrp from day 21). ATM IV30 6.5%–78.3% (min 2017-10-05, max 2020-03-16), median 13.8%; corr with FRED VIXCLS same session 0.988 (levels) / 0.964 (daily changes); VIX exceeds ATM IV30 by 2.8 vol pts on average (skew + variance-swap convexity), most on spike days. RR25 always negative (median -4.9 pts); term slope median +1.3 pts, inverted in stress. Availability lag 0d on 80% of rows, 2–3d on weekends/holidays. 12 sessions superseded on a shared availability date. ([ref](../../data_lake/features/options/_build_manifest.json))
 
