@@ -248,8 +248,10 @@ If the user wants to test whether a result holds on our data, stay lightweight:
 
 If a source produces a genuinely tradable, well-formed hypothesis, **do not**
 backtest it here. Check the lessons in
-`alpha_research/research/RESEARCH_PHILOSOPHY.md` §5, then capture it as an IDEAS card (`knowledge/reports/IDEAS.md`), then follow the formal path in
-`docs/guides/strategy_pool_workflow.md` (proposal → weights-contract runner → manifest → review → pool). Note the candidate in
+`alpha_research/research/RESEARCH_PHILOSOPHY.md` §5, then capture it as an IDEAS card with `/idea-card` (`knowledge/reports/IDEAS.md` — the card's
+`*card:*` / `*sketch:*` lines are what the funnel queues on), then let the funnel take it:
+`python -m alpha_research.ideas queue` → `/quick-screen` → `/adversarial-review` on a PASS → the
+formal path in `docs/guides/strategy_pool_workflow.md` (proposal → runner → manifest → review → pool). Note the candidate in
 `study_hypotheses.md` and stop.
 
 ---

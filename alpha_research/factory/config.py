@@ -97,6 +97,17 @@ class FactoryConfig:
     def quick_screen_baselines(self) -> list:
         return list(self._get("quick_screen", "must_beat_baselines"))
 
+    # -- idea queue (WP-2.4) ------------------------------------------------
+    def queue_weights(self) -> Dict[str, float]:
+        return {k: float(v) for k, v in self._get("queue_scoring", "weights").items()}
+
+    def queue_data_readiness(self) -> Dict[str, float]:
+        raw = self._get("queue_scoring", "data_readiness_values")
+        return {k: float(v) for k, v in raw.items()}
+
+    def queue_dispatch_threshold(self) -> float:
+        return float(self._get("queue_scoring", "dispatch_threshold"))
+
     # ------------------------------------------------------------------
     def effective_gates(
         self, rules: Any, evidence_tier: str = "novel"

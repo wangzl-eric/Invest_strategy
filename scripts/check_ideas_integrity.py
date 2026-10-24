@@ -13,10 +13,79 @@ invariants the pool depends on.
 """
 import pathlib
 import re
+import subprocess
 import sys
 
-LIB = pathlib.Path(__file__).resolve().parent.parent / "knowledge/reports"
+REPO = pathlib.Path(__file__).resolve().parent.parent
+LIB = REPO / "knowledge/reports"
 IDEAS = LIB / "IDEAS.md"
+
+# Card grammar (WP-2.4). Legend: "Card fields and lifecycle" in IDEAS.md.
+TRADABLE_VIA = {"etf", "futures", "options", "signal_only", "process"}
+EVIDENCE_TIERS = {"documented", "novel"}
+FAMILIES = {
+    "ts_momentum",
+    "xs_momentum",
+    "carry",
+    "value",
+    "defensive_vol",
+    "macro_regime",
+    "flow_positioning",
+    "rates_curve",
+    "credit",
+    "process",
+}
+DATA_STATES = {"in_lake", "reachable", "gap"}
+# What the idea is FOR (owner decision 2026-10-24): only `alpha` is queued for the
+# quick-screen; a failed alpha screen with a conditioner/risk role is a research input,
+# not the graveyard. `method` is a process; a process is never a standalone stream.
+ROLES = {"alpha", "conditioner", "risk", "method"}
+# a screened-out card kept as an input must say why, or it reads as dead
+ROLE_NOTE_STATUSES = {"screened-fail", "graveyard"}
+STATUSES = (
+    "unvalidated",
+    "selected",
+    "screening",
+    "screened-pass",
+    "screened-fail",
+    "proposal",
+    "formal-review",
+    "pooled",
+    "graveyard",
+)
+SCREEN_VERDICTS = {"PASS", "FAIL", "PROVISIONAL"}
+MAX_IN_FLIGHT = 3  # EXECUTION_PLAN §3.5: quick-screen queue ≤ 3
+CARD_RE = re.compile(
+    r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
+    r" · role `(\w+)`$",
+    re.M,
+)
+
+
+def data_state(testability: int) -> str:
+    """Testability score -> the card's data field (5-4 lake, 3 public source, 2-1 gap)."""
+    return "in_lake" if testability >= 4 else "reachable" if testability == 3 else "gap"
+
+
+def git_ignored(path: pathlib.Path) -> bool:
+    """True if git ignores ``path`` — a local-only file (e.g. a report PDF under
+    ``knowledge/reports/**/*.pdf``) that a fresh clone or CI never has, so a link to it
+    cannot be required to resolve. Without git, nothing counts as ignored (strict)."""
+    try:
+        run = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(path.parent if path.parent.exists() else REPO),
+                "check-ignore",
+                "-q",
+                str(path),
+            ],
+            capture_output=True,
+        )
+    except OSError:
+        return False
+    return run.returncode == 0
 
 
 def main() -> int:
@@ -123,9 +192,10 @@ def main() -> int:
                 if path:
                     dest = (f.parent / path).resolve()
                     if not dest.exists():
-                        problems.append(
-                            f"{f.relative_to(LIB)}:{lineno} dead link {target}"
-                        )
+                        if not git_ignored(dest):
+                            problems.append(
+                                f"{f.relative_to(LIB)}:{lineno} dead link {target}"
+                            )
                         continue
                     if frag and dest.name != "IDEAS.md":
                         continue
@@ -209,6 +279,84 @@ def main() -> int:
             problems.append(
                 f"{head.split(' ')[0]}: scores {parts} do not sum to {stated.group(1)}"
             )
+
+    # Card fields and lifecycle (WP-2.4, 2026-10-24) — the funnel queues on these, so a
+    # malformed card silently drops an idea from the queue. alpha_research/kb_index/parser.py
+    # reads the same grammar; parser.agreement() asserts the two still count alike.
+    in_flight = []
+    for block in re.split(r"^### ", text, flags=re.M)[1:]:
+        head = block.split("\n", 1)[0]
+        if not head.startswith("IDEA-"):
+            continue
+        eid = head.split(" ")[0]
+        cards = CARD_RE.findall(block)
+        if len(cards) != 1:
+            problems.append(
+                f"{eid}: needs exactly one well-formed *card:* line, found {len(cards)}"
+            )
+        else:
+            via, tier, fam, data, role = cards[0]
+            for name, value, allowed in (
+                ("tradable via", via, TRADABLE_VIA),
+                ("evidence", tier, EVIDENCE_TIERS),
+                ("family", fam, FAMILIES),
+                ("data", data, DATA_STATES),
+                ("role", role, ROLES),
+            ):
+                if value not in allowed:
+                    problems.append(
+                        f"{eid}: card {name} '{value}' not in {sorted(allowed)}"
+                    )
+            if (via == "process") != (fam == "process"):
+                problems.append(
+                    f"{eid}: tradable via 'process' and family 'process' go together"
+                )
+            if role == "method" and via != "process":
+                problems.append(f"{eid}: role 'method' needs tradable via 'process'")
+            if via == "process" and role == "alpha":
+                problems.append(
+                    f"{eid}: a 'process' card is not a standalone return stream (role 'alpha')"
+                )
+            tst = re.search(r"\| Testability \| \*\*(\d)/5\*\*", block)
+            if tst and data != data_state(int(tst.group(1))):
+                problems.append(
+                    f"{eid}: card data '{data}' disagrees with Testability {tst.group(1)}/5"
+                )
+        if not re.search(r"^\*sketch:\* \S", block, re.M):
+            problems.append(f"{eid}: missing *sketch:* line")
+        status = re.search(r"^`\w+` · \*\*status: ([^*]+)\*\*", block, re.M)
+        status = status.group(1).strip() if status else None
+        if status not in STATUSES:
+            problems.append(f"{eid}: status '{status}' not in {list(STATUSES)}")
+        screens = re.findall(
+            r"^\*screen:\* \d{4}-\d{2}-\d{2} · \*\*(\w+)\*\*", block, re.M
+        )
+        for verdict in screens:
+            if verdict not in SCREEN_VERDICTS:
+                problems.append(
+                    f"{eid}: screen verdict '{verdict}' not in {sorted(SCREEN_VERDICTS)}"
+                )
+        if status in ("screened-pass", "screened-fail") and not screens:
+            problems.append(f"{eid}: status '{status}' needs a *screen:* line")
+        role_notes = re.findall(r"^\*role:\* \d{4}-\d{2}-\d{2} · \S", block, re.M)
+        if len(role_notes) > 1:
+            problems.append(f"{eid}: at most one *role:* line, found {len(role_notes)}")
+        if len(cards) == 1:
+            role = cards[0][4]
+            if role_notes and role == "alpha":
+                problems.append(f"{eid}: a *role:* line explains a non-alpha role")
+            if status in ROLE_NOTE_STATUSES and role != "alpha" and not role_notes:
+                problems.append(
+                    f"{eid}: '{status}' card kept as '{role}' needs a *role:* line "
+                    "(date · the evidence it is still useful)"
+                )
+        if status in ("selected", "screening"):
+            in_flight.append(eid)
+    if len(in_flight) > MAX_IN_FLIGHT:
+        problems.append(
+            f"{len(in_flight)} cards selected/screening ({', '.join(in_flight)}); "
+            f"the quick-screen queue holds at most {MAX_IN_FLIGHT}"
+        )
 
     if problems:
         print(f"FAIL  {len(problems)} problem(s) in the idea pool:")

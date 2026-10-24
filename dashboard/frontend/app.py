@@ -15,6 +15,7 @@ from dashboard.frontend.components.data_health import (
     flex_fetch_badge_text,
 )
 from dashboard.frontend.components.data_manager import build_data_manager_layout
+from dashboard.frontend.components.ideas import build_ideas_layout
 from dashboard.frontend.components.market_panels import build_markets_layout
 from dashboard.frontend.components.money import (
     DEFAULT_DISPLAY_CURRENCY,
@@ -160,6 +161,7 @@ app.layout = html.Div(
         dcc.Store(
             id="data-health-store", data=None
         ),  # Flex fetch status (A8) + reconciliation runs (A7)
+        dcc.Store(id="ideas-store", data=None),  # idea pool (GET /api/ideas)
         dcc.Store(
             id="ibkr-status-store", data=None
         ),  # Store for IBKR connection status
@@ -414,6 +416,7 @@ app.layout = html.Div(
                         dbc.Tab(label="🗄 Data", tab_id="data"),
                         dbc.Tab(label="📋 Strategy", tab_id="strategy"),
                         dbc.Tab(label="🩺 Data Health", tab_id="data-health"),
+                        dbc.Tab(label="💡 Ideas", tab_id="ideas"),
                     ],
                     className="mb-4",
                 ),
@@ -1264,6 +1267,24 @@ def fetch_data_health(active_tab):
 
 
 @callback(
+    Output("ideas-store", "data"),
+    Input("main-tabs", "active_tab"),
+    prevent_initial_call=True,
+)
+def fetch_ideas(active_tab):
+    """Fetch the idea pool each time the Ideas tab is opened (always current)."""
+    if active_tab != "ideas":
+        return dash.no_update
+    try:
+        resp = requests.get(f"{API_BASE_URL}/ideas", timeout=10)
+        if resp.status_code == 200:
+            return resp.json()
+    except Exception as e:
+        logger.error(f"Error fetching ideas: {e}")
+    return {}
+
+
+@callback(
     Output("tab-content", "children"),
     [
         Input("main-tabs", "active_tab"),
@@ -1276,6 +1297,7 @@ def fetch_data_health(active_tab):
         Input("strategy-monitor-store", "data"),
         Input("source-status-store", "data"),
         Input("data-health-store", "data"),
+        Input("ideas-store", "data"),
     ],
 )
 def render_tab_content(
@@ -1289,6 +1311,7 @@ def render_tab_content(
     strategy_data,
     source_status,
     data_health=None,
+    ideas_data=None,
 ):
     """Render content based on active tab."""
     if active_tab == "markets":
@@ -1314,6 +1337,15 @@ def render_tab_content(
 
     if active_tab == "strategy":
         return build_strategy_monitor_layout(strategy_data or {})
+
+    if active_tab == "ideas":
+        # Re-render only on tab switch or new idea data: other stores refresh on a timer and
+        # rebuilding would wipe the table's filter/sort and the open idea.
+        if ctx.triggered_id not in (None, "main-tabs", "ideas-store"):
+            return dash.no_update
+        if ideas_data is None:
+            return html.Div(dbc.Spinner(color="primary"), style={"padding": "3rem"})
+        return build_ideas_layout(ideas_data)
 
     if active_tab == "data-health":
         data_health = data_health or {}
