@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: KNOW-6 IDEAS card role field (alpha/conditioner/risk/method) logged
 # 2026-10-24: WP-2.4 idea funnel (card fields, queue, three skills) logged
 # 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
 # 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
@@ -883,5 +884,32 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md`, `scripts/check_ideas_integrity.py`, `alpha_research/kb_index/`,
   `alpha_research/ideas/`, `alpha_research/factory/config.py`, `alpha_research/signals/{__main__,screen}.py`,
   `.claude/skills/{idea-card,quick-screen,adversarial-review,read-industrial-report,read-to-learn}/`,
+  `tests/unit/test_idea_funnel.py`.
+- Status: COMPLETE (pending review)
+
+### 2026-10-24 — KNOW-6: IDEAS card role field (alpha / conditioner / risk / method)
+- Why: owner decision 2026-10-24 — a factor that fails as standalone alpha can still help research
+  indirectly (conditioner, risk input, replication elsewhere); the funnel must record that instead of
+  letting a `screened-fail` card read as dead. Prompted by Track A: IDEA-037 failed the quick screen,
+  but the trend overlay's crisis-month benefit survived risk-matching (−0.17% vs −0.75% in the worst
+  60/40 months) and was parked for the Phase 5 allocator.
+- Grammar: a 5th field on every `*card:*` line, `role` ∈ alpha · conditioner · risk · method, plus an
+  optional `*role:*` line (date · evidence). No new lifecycle status — status stays the alpha-funnel
+  stage, role says what the idea is for; a `screened-fail`/`graveyard` card with a non-alpha role must
+  carry the `*role:*` line. Pairing: `method` ⇒ `tradable via process`; a `process` card is never
+  `alpha` (it may be `risk`/`conditioner` — IDEA-009, IDEA-048), so the brief's strict "method ⇔
+  process" was relaxed to keep those two assignments without re-carding them.
+- Back-fill (48 cards, no score or wording changes): process → method (25), others → alpha (17),
+  overrides: IDEA-037 conditioner (with the Track A evidence), IDEA-047 conditioner, IDEA-021
+  conditioner (sketch feeds rates signals), IDEA-009 risk, IDEA-011 risk (carry position-management
+  overlay), IDEA-048 risk (text is about the vol scaler used for sizing; brief suggested conditioner —
+  flagged for the owner). Borderline alpha cards left as alpha for owner review: IDEA-007, 016, 045.
+- Funnel: the queue ranks only `unvalidated` alpha cards, and only alpha cards crowd a family;
+  `python -m alpha_research.ideas inputs` lists conditioner/risk cards with evidence;
+  `python -m alpha_research.ideas role` writes role + note (checker-gated). kb_index `cards.role`,
+  `cards.role_note`; `agreement()` counts inputs on both sides. `/idea-card` and
+  `/read-industrial-report` skills updated.
+- Files: `knowledge/reports/IDEAS.md`, `scripts/check_ideas_integrity.py`, `alpha_research/kb_index/`,
+  `alpha_research/ideas/`, `.claude/skills/{idea-card,read-industrial-report}/SKILL.md`,
   `tests/unit/test_idea_funnel.py`.
 - Status: COMPLETE (pending review)
