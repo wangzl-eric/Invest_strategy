@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: WP-2.3 construction/combination + composite runner + manifest v2 logged
 # 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
 # 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
@@ -836,3 +837,31 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   no longer mention polygon / Cerebro / `get_data` internals.
 - Files: see the four PRs; no strategy, signal or gate value changed.
 - Status: COMPLETE (pending owner review)
+
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 2: WP-2.3 construction / combination + composite runner + manifest v2
+- Why: Track A (and every later track) is signals → forecast → vol-targeted, risk-parity weights;
+  without a shared construction layer each strategy would hand-roll it.
+- `alpha_research/portfolio/construct.py`: per-asset vol-scaled positions (forecast/cap × target/σ),
+  asset-class risk parity (equal class budgets, split across live assets), portfolio vol target on
+  the trailing covariance (the diversification multiplier) capped at gross ≤ `gross_max` (≤ 1.5×),
+  long-only + per-asset caps, idle budget to the first trading cash ETF (SGOV before BIL), no-trade
+  band, top-k selection. Reuses the registered `realized_vol` feature.
+- `alpha_research/portfolio/combine.py`: `ew_z` (scale-free: each signal over its expanding mean
+  |score|) and `ic_weighted(lookback, shrink, horizon)` on realised ICs only, both averaging over the
+  signals available.
+- `alpha_research/backtests/runners/composite.py:build_weights` — the generic weights-contract runner:
+  signals scored on a bundle built from the review's own (dividend-adjusted) prices, targets issued on
+  rebalance dates only; top-level params override construct/combine fields so the ±20/40% sensitivity
+  reaches them.
+- `StrategyManifest` v2: optional `signals` / `combine` / `construct` blocks; a `construct` block
+  makes it a composite (entrypoint defaults to the composite runner, schema_version 2); `n_trials` ≥
+  number of component signals (+1 for `ic_weighted`) — combination choices count as trials; blocks
+  enter the trial spec hash; v1 manifests are unchanged (`runner_params() == params`). The review
+  now loads `signal_inputs` prices and passes `runner_params()`.
+- Checks: truncation invariance of the composite, exact PnL reconciliation of a composite through
+  `compare_engines` (vectorized = native parity = reference), vol-target linearity, an end-to-end
+  `run_review` of a v2 manifest.
+- Files: `alpha_research/portfolio/{construct,combine}.py`, `alpha_research/backtests/runners/composite.py`,
+  `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/{pipeline,ledger}.py`,
+  `tests/unit/test_composite_runner.py`.
+- Status: COMPLETE (pending review)
