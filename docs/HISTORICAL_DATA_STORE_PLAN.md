@@ -18,7 +18,7 @@ I inventoried the existing data layer before drafting. Five findings drive the d
 | Consumers | **Zero** outside its own package | Everything |
 
 `research.duckdb` and `quant_data_meta.db` have never been created. Yet `README.md:501-517`,
-`docs/PROJECT_DOCUMENTATION.md:389-441` and `.claude/agents/data.md:56-63` document this
+`docs/archive/PROJECT_DOCUMENTATION.md:389-441` and `docs/archive/agent_team/claude_agents/data.md:56-63` document this
 scaffolding as live infrastructure — so agents are being told to query a database that
 does not exist. This plan either lights it up or deletes it; the current half-state is the
 worst of both.
@@ -222,8 +222,8 @@ rollback path until Phase 5.
 ### Phase 5 — Retire the old surface
 - Delete or fold in the unused scaffolding (`paths.py`, `duckdb_store.py`,
   `io/parquet_writer.py`, `pipelines/ingest_bars.py`) depending on what Phase 3 absorbed.
-- Correct `README.md`, `docs/PROJECT_DOCUMENTATION.md`, `docs/QUANT_DATA_SPEC.md`,
-  `CLAUDE.md`, and `.claude/agents/data.md` — they currently describe infrastructure that
+- Correct `README.md`, `docs/archive/PROJECT_DOCUMENTATION.md`, `docs/QUANT_DATA_SPEC.md`,
+  `CLAUDE.md`, and `docs/archive/agent_team/claude_agents/data.md` — they currently describe infrastructure that
   does not exist (§1.1).
 - **Git hygiene**: stop tracking the 31 Parquet blobs; gitignore `data/market_data/`, add a
   `make data-bootstrap` that rebuilds from connectors, and keep `catalog.json` (small, text,

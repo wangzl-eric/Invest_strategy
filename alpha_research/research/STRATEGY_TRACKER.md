@@ -5,6 +5,7 @@
 # 2026-10-01: EXECUTION_PLAN v2 — next-gen research factory plan + factory_config v2
 # 2026-10-02: Phase 0 progress (WP-0.0–0.5), sector_rotation_v1 retired, two folders marked _blocked
 # 2026-10-17: WP-1.3 futures rails — contract specs, continuous series + roll table, curve features
+# 2026-10-23: WP-0.5a–c deletions + WP-0.6 doc triage (gate table → factory_config.yaml pointer)
 
 > Master tracker for all strategy proposals. Updated after each review cycle.
 
@@ -42,33 +43,14 @@ All folders under `research/strategies/`.
 **L6:** Always compare vs simplest alternative (VRP lost to trailing vol on all metrics)
 **L7:** Daily rebalancing of regime signals generates catastrophic turnover (2430%/yr → 916% weekly)
 
-See `~/.claude/projects/-Users-zelin-Desktop-PA-Investment-Invest-strategy/memory/LESSONS_LEARNED.md` for full details.
+Full write-up: `RESEARCH_PHILOSOPHY.md` §5 and the per-strategy `pm_review.md` files.
 
-## Quantitative Verdict Gates
+## Gates and review flow
 
-A strategy CANNOT receive APPROVED unless ALL gates pass:
-
-| Gate | Threshold |
-|------|-----------|
-| Deflated Sharpe Ratio | > 0 |
-| Walk-forward hit rate | > 55% |
-| Survives 2x realistic costs | Sharpe > 0 |
-| PSR | > 0.80 |
-| Worst regime annual loss | > -15% |
-| LLM verdict | != ABANDON |
-| Strategy half-life | > 2 years |
-| MinBTL | < available data length |
-
-## Multi-Round Challenge Loop
-
-Each strategy goes through a mandatory review process:
-
-1. **Researcher** messages Cerebro for literature briefing
-2. **Researcher** creates strategy folder, writes proposal.md, executes research_r1.ipynb
-3. **PM** reads notebook + Cerebro contradiction search -> Round 1 challenges
-4. **Researcher** addresses challenges in research_r2.ipynb
-5. **PM** verifies fixes -> Round 2 (optional Round 3 if unresolved CRITICAL)
-6. **PM** issues verdict: APPROVED / CONDITIONAL / REJECT
+Gates and kill thresholds live only in `factory/factory_config.yaml` (owner-only; not restated
+here). Review flow: EXECUTION_PLAN.md v2 §3.5 (card → quick screen → proposal + adversarial
+review → formal review → final run → owner promotion). The 2026-03 multi-round persona loop
+(Researcher / PM / Cerebro) and its 8-gate table were retired in WP-0.6.
 
 ## Blocking Requirements (Before ANY Strategy Can Be Trusted)
 
@@ -793,3 +775,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `tests/unit/futures_chain_fixtures.py`; two data-tracker notes on `databento/futures_chain/cme/1d`.
 - Next: the owner reviews #25 and the 1.3b PR. Track B / C cards can read `futures_curve(root)`.
 - Status: COMPLETE (pending review)
+
+### 2026-10-23 — EXECUTION_PLAN v2 Phase 0: WP-0.5a–c deletions + WP-0.6 doc triage (gate G0)
+- Why: G0 needs the legacy code paths gone and one source of truth for gates and process.
+- WP-0.5a (PR #41): legacy `builder.py`, `walkforward.py`, Backtrader `event_driven/`,
+  `auto_signals/`, signal `metadata.py` deleted; `review.validation.reconcile_event_driven` →
+  `reconcile_reference_loop` (result keys `reference` / `n_bars_reference`; old bundles still render).
+  `attribution_engine` + routes kept for dashboard plan B8 (owner decision flagged).
+- WP-0.5b (PR #42): `alpha_research/cerebro/`, its router and dashboard tab deleted.
+- WP-0.5c (PR #45): execution prototypes, rebalancer, paper-trader script, `duckdb_store`,
+  polygon / ECB connectors, FeaturePipeline, dead research endpoints, duplicate tests, repo-root
+  `skills/` deleted; `forward_pass/` kept for dashboard plan B7 (owner decision flagged).
+- WP-0.6 (this PR): `.claude/agents/`, `knowledge/agents/`, agent-deck / playground scripts and team
+  docs archived under `docs/archive/agent_team/`; gate tables in RESEARCH_PHILOSOPHY.md,
+  research/README.md, this file and strategy_pool_workflow.md replaced by a pointer to
+  `factory_config.yaml`; CLAUDE.md architecture tree, tracker path and team sections updated; skills
+  no longer mention polygon / Cerebro / `get_data` internals.
+- Files: see the four PRs; no strategy, signal or gate value changed.
+- Status: COMPLETE (pending owner review)

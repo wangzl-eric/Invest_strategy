@@ -1,5 +1,6 @@
 # Investment Research Philosophy & Methodology
 # 2026-10-01: pointer to EXECUTION_PLAN v2 (decisions, tracks and gates revised)
+# 2026-10-23: WP-0.6 — gate tables replaced by a pointer to factory_config.yaml; agent team retired
 
 > **2026-10-01 — read with `EXECUTION_PLAN.md` v2.** v2 (owner-approved) revises the strategy
 > mix (§1), the gate values (§4) and the division of labour (§8): tradable = personal-trading
@@ -28,7 +29,7 @@ specs.
 |---|---|---|
 | **Why / principles** (science + art) | *Why this edge, what rigor, what discipline* | **this file** — the constitution |
 | **How it's orchestrated** (logistics) | *Which idea to work, stage flow, WIP, factory rigor* | `docs/guides/alpha_factory_workflow.md` |
-| **Team collaboration & feedback** | *The adversarial challenge loop, hard-stops, who-challenges-whom, knowledge capture* | `docs/guides/alpha_factory_workflow.md` §7 + `.claude/agents/*.md` (per-role protocols) |
+| **Team collaboration & feedback** | *The adversarial challenge loop, hard-stops, who-challenges-whom, knowledge capture* | `docs/guides/alpha_factory_workflow.md` §7 + `docs/archive/agent_team/claude_agents/*.md` (per-role protocols) |
 | **The numbers** (tunables) | *Every threshold, limit, weight, gate value* | `alpha_research/research/factory/factory_config.yaml` |
 | **The commands** (hands-on) | *How to actually run manifest → review → pool* | `docs/guides/strategy_pool_workflow.md` |
 | **The build plan** | *Locked decisions D1–D8, work packages, phase gates* | `EXECUTION_PLAN.md` |
@@ -73,7 +74,7 @@ overfitting, not of skill.
    Changing them afterward requires bumping `n_trials` — the deflation follows you.
 5. **Economic rationale is a hard requirement.** Every proposal must explain *why the edge
    exists and who is on the other side* (risk premium, behavioral, structural/flows) with
-   literature support — and Cerebro briefings must include *contradicting* evidence, not
+   literature support — and literature briefings must include *contradicting* evidence, not
    just confirmation.
 6. **Process over outcome.** A REVISE verdict on a marginal strategy is the system working,
    not failing. We promote on rule satisfaction, demote on rule violation, and treat
@@ -109,28 +110,14 @@ Every strategy enters the pool through one door —
 | **Baseline** | Equal-weight buy-and-rebalance over the same universe, same costs | Lesson L1/L6: most "alpha" is beta plus complexity |
 | **Significance** | PSR (vs SR\*=0), DSR (deflated by declared `n_trials`), MinBTL vs sample length, block-bootstrap CI | Multiple-testing honesty; a 14-year monthly strategy with 10 trials is *marginal*, and the numbers should say so |
 | **Robustness** | Cost sensitivity 1×/2×/3×; every numeric parameter ±20%/±40%; walk-forward segment Sharpes | Edges that die at 2× costs or ±20% parameters are noise |
-| **Portfolio fit** | Pairwise correlation vs every active pool strategy, gate \|ρ\| ≤ 0.4 | We are buying diversification, not collecting strategies |
+| **Portfolio fit** | Pairwise correlation and spanning alpha vs every active pool strategy | We are buying diversification, not collecting strategies |
 | **Regime honesty** | Regime-conditional Sharpe (vol terciles) | A strategy that only works in low-vol is a different product |
 
-Default promotion gates (overridable per manifest, but pre-committed at registration):
-**DSR ≥ 0.95, PSR ≥ 0.90, Sharpe > 0 at 2× costs, |ρ| ≤ 0.4 vs pool.**
-
-**The 11-gate kill checklist** (gates 1–8 machine-checked in S5; 9–11 PM/owner judgment).
-Thresholds mirror `factory_config.yaml` — **config wins on any disagreement**:
-
-| # | Gate | Kill threshold | Owner |
-|---|------|----------------|-------|
-| 1 | Annualised Sharpe (IS) | < 0.5 | auto (S5) |
-| 2 | Annualised Sharpe (OOS walk-forward) | < 0.3 | auto (S5) |
-| 3 | Max drawdown | > −30% | auto (S5) |
-| 4 | PSR vs benchmark | < 95% confidence | auto (S5) |
-| 5 | Deflated Sharpe (multiple-testing corrected) | < 0 | auto (S5) |
-| 6 | IS/OOS Sharpe ratio | < 0.5 (overfitting proxy) | auto (S5) |
-| 7 | MinBTL (minimum backtest length) | exceeds available history | auto (S5) |
-| 8 | Cost sensitivity (3× costs) | Sharpe < 0 | auto (S5) |
-| 9 | Spanning-alpha t-stat vs existing streams | < 1.96 | auto (F-1) / PM until then |
-| 10 | Capacity estimate at our AUM | < AUM target | PM/owner |
-| 11 | Economic rationale | no credible mechanism | PM/owner |
+**Gates and kill thresholds** (promotion gates, evidence-tiered DSR, spanning alpha, kill
+thresholds, paper→live checks) live in one place only:
+`alpha_research/research/factory/factory_config.yaml` (`gates:`), read by the review through
+`alpha_research.factory`. Manifests may tighten them, never loosen them. This file does not
+restate the numbers.
 
 ## 5. Lessons we paid for (from rejected strategies — full detail in the tracker)
 
@@ -177,10 +164,7 @@ checks.
 | Who | Owns |
 |---|---|
 | **Zelin (solo PM/owner)** | All go/no-go decisions: promotion, demotion, capital, data spend, design changes (D1–D8) |
-| **Researchers (Elena/Marco)** | Hypotheses, proposals, signal design — every claim challenged in the v2 loop |
-| **PM agent** | Adversarial review; realistic alpha haircuts; verdict recommendations |
-| **Cerebro** | Literature briefings incl. *contradicting* evidence (currently frozen as a build target, D8) |
-| **Dev/Codex** | Framework integrity, execution, test coverage — the machinery that makes rigor cheap |
+| **Claude sessions** | Proposals, adversarial review, implementation and tests, under EXECUTION_PLAN.md v2 (the persona agent team and Cerebro were retired in WP-0.5b/0.6; definitions archived under `docs/archive/agent_team/`) |
 
 The review pipeline renders verdicts; **only the human promotes.**
 

@@ -19,7 +19,7 @@ This checklist is intentionally conservative.
 
 ## 3) Paper trading phase
 
-- Run in `sim` mode first (`scripts/run_paper_trader.py`)
+- Run in `sim` mode first (the paper runner is rebuilt in Phase 5; the old `scripts/run_paper_trader.py` was removed in WP-0.5c)
 - Then run against IBKR **paper** account only (once IBKR broker is implemented/validated)
 - Verify audit trail in DB:
   - `execution_orders`
