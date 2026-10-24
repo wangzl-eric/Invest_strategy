@@ -70,6 +70,7 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "BAMLH0A0HYM2": 1,
     "BAMLC0A0CM": 1,
     "VIXCLS": 1,
+    "VXVCLS": 1,  # CBOE 3-month VIX (VIX3M); 2026-10-25, IDEA-047 term-structure gate
     "DTWEXBGS": 1,
     "DEXUSEU": 1,
     "DEXJPUS": 1,

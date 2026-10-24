@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
 # 2026-10-24: WP-2.2c conditional screen mode; trend gate on equity risk parity — pre-registered PASS at matched vol
 # 2026-10-24: Track A trend overlay parked as a crisis-convex input for the Phase 5 allocator (owner)
@@ -1051,6 +1052,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `.claude/skills/quick-screen/SKILL.md`
 - Status: COMPLETE
 
+### 2026-10-25 — IDEA-047: VIX/VIX3M gate on equity risk parity — FAIL (pre-registered, with comparator)
+- Data: FRED VXVCLS (VIX3M) added to the PIT lag table (1 day) and ingested (full FRED re-ingest,
+  32 series; verify_fred WARN, no failures); in the lake from 2007-12-05.
+- Signals: `vix_term_ratio` (VIX/VIX3M) and `rv_stress` (SPY 21d realised vol over its expanding
+  97.5th percentile — the VERDICT-002 comparator), both point-in-time, truncation-tested.
+- Specs committed before running (dfc4e84): Y = the equity risk-parity book of the trend-gate test;
+  gate = whole book to cash on stressed days; family `equity_risk_parity`, n_trials 3. The VIX
+  spec states up front that its 1.10 level is in-sample (from the 2026-10-18 study).
+- **VIX/VIX3M > 1.10: FAIL** — crisis-month delta +0.27% at matched vol, t 0.48, BH p 0.475
+  (21 months, 14 episodes; gate off ~2% of days). Secondary, untested: max DD −18.5% vs −24.5%,
+  Sharpe 0.28 vs 0.19. **Comparator: FAIL** — +0.11%, t 0.40; max DD −27.6%, Sharpe 0.24.
+- Reading: directionally the term structure beats trailing vol (contrary to VERDICT-002), but the
+  primary test fails and the threshold was in-sample. IDEA-047 stays a `conditioner` card with this
+  evidence. A retest needs an out-of-sample threshold or a continuous gate — a new trial.
+- Files: `alpha_research/quant_data/{pit,ticker_map}.py`, `alpha_research/signals/library/stress.py`,
+  `alpha_research/research/conditions/{cond_vix_term_gate_equity_rp,cond_rv_stress_gate_equity_rp}/`,
+  `knowledge/reports/IDEAS.md` (IDEA-047 evidence), `docs/data/` (ingest records).
 ### 2026-10-25 — Owner decisions after the 2026-10-24 merge queue
 - WP-1.1b: **USO stays** the crude pick (the pre-committed liquidity rule decides; tracks must handle
   USO's April 2020 restructuring explicitly). **Grain buckets stay empty** — no rule change; grains

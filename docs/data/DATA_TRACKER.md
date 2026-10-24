@@ -38,7 +38,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-10-18 · rows 177,410, sessions 1919-01-01 → 2026-10-19 | WARN 2026-10-18 | WARN 2026-10-18 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-10-24 · rows 182,236, sessions 1919-01-01 → 2026-10-26 | WARN 2026-10-24 | WARN 2026-10-24 | FRED-KI-1, FRED-KI-2 |
 | `ibkr/account_data` | — | — | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
@@ -86,6 +86,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `note` `yfinance/bars/etf_us/1d` — WP-1.1b: 9 core-pool picks ingested (IEI, ZROZ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO); full re-ingest 37 symbols, 8 revised sessions; verify 2026-10-24 WARN (L5 second source pending, as signed off 2026-10-18). Core-pool sign-off is the owner's. ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
 - `signoff WARN` `yfinance/bars/etf_us/1d` — owner sign-off 2026-10-25 for the WP-1.1b core pool (37 symbols incl. the 9 new core picks); WARN = L5 IBKR second source still pending, as at the 2026-10-18 sign-off; 8 yfinance revisions logged ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
 - `signoff WARN` `yfinance/corporate_actions/etf_us/1d` — corporate actions signed off with the ETF bars (WP-1.1b core pool) ([ref](../../data/verification/yfinance/bars/etf_us/2026-10-24/report.json))
+- `ingest success` `fred/macro/global/native` — rows 182,236, sessions 1919-01-01 → 2026-10-26 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/global/native` — observations 182,236, 32 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-10-25/report.json))
+- `signoff WARN` `fred/macro/global/native` — FRED macro signed off incl. the new VXVCLS (VIX3M, 2007-12-05 onward, 1-day PIT lag), 32 series; verify WARN with no failures. Same exceptions as the 2026-10-18 sign-off (FRED-KI-1/2 open); this ingest logged 3 revised and 10 deleted observations. ([ref](../../data/verification/fred/macro/global/2026-10-25/report.json))
 
 ### 2026-10-22
 
