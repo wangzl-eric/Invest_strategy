@@ -243,6 +243,51 @@ class FlexMTMPerformance:
     total_with_accruals: float = 0.0
 
 
+# <ChangeInNAV> attributes that are not amounts, or are the roll-forward's ends
+CHANGE_IN_NAV_NON_COMPONENTS = {
+    "accountId",
+    "acctAlias",
+    "model",
+    "currency",
+    "fromDate",
+    "toDate",
+    "startingValue",
+    "endingValue",
+    "twr",
+}
+
+# <ChangeInNAV> components that are owner capital moved in or out (not P&L)
+CHANGE_IN_NAV_FLOW_FIELDS = {
+    "depositsWithdrawals",
+    "internalCashTransfers",
+    "assetTransfers",
+    "paxosTransfers",
+    "excessFundSweep",
+    "debitCardActivity",
+    "billPay",
+    "donations",
+}
+
+
+@dataclass
+class FlexChangeInNav:
+    """The statement period's NAV roll-forward from <ChangeInNAV> (base currency).
+
+    ``endingValue = startingValue + sum(components)``. ``components`` keeps every
+    amount attribute by its Flex name (mtm, dividends, commissions, fxTranslation,
+    depositsWithdrawals, ...) so new IBKR fields are not silently dropped.
+    """
+
+    account_id: str
+    from_date: Optional[datetime]
+    to_date: Optional[datetime]
+    currency: str
+    starting_value: float
+    ending_value: float
+    components: Dict[str, float] = field(default_factory=dict)
+    twr: Optional[float] = None
+
+
 @dataclass
 class FlexInstrument:
     """Contract details from <SecurityInfo> (or a position/trade row), keyed by conid."""
@@ -276,6 +321,8 @@ class FlexQueryResult:
     cash_transactions: List[FlexCashTransaction] = field(default_factory=list)
     equity_summary: List[FlexEquitySummary] = field(default_factory=list)
     mtm_performance: List[FlexMTMPerformance] = field(default_factory=list)
+    # One <ChangeInNAV> per account (empty when the query lacks the section)
+    change_in_nav: List[FlexChangeInNav] = field(default_factory=list)
 
     # Account summary
     net_liquidation: Optional[float] = None
@@ -296,6 +343,33 @@ class FlexQueryResult:
     # Raw response storage
     raw_xml: Optional[str] = None
     saved_file_path: Optional[str] = None  # Path where raw response was saved
+
+
+# IBKR Flex Web Service error code: statement generation in progress (poll again)
+STATEMENT_IN_PROGRESS = "1019"
+# Root elements of a delivered XML statement (anything else is not a statement)
+STATEMENT_ROOT_TAGS = {"FlexQueryResponse", "FlexStatements", "FlexStatement"}
+
+
+def _find_text(root: ET.Element, tag: str) -> Optional[str]:
+    """Text of the direct child ``tag`` of a Flex service response (None if absent).
+
+    Status payloads carry <Status>/<ErrorCode> right under the root; a statement
+    has none there. Compares with None explicitly: an Element without children
+    is falsy.
+    """
+    elem = root.find(tag)
+    if elem is None or elem.text is None:
+        return None
+    return elem.text.strip()
+
+
+def _looks_like_csv(text: str) -> bool:
+    """A CSV/TSV statement body (quoted header row, or comma-separated text)."""
+    head = text[:200]
+    if text.startswith('"') and ("\t" in head or "," in head):
+        return True
+    return len(text) > 100 and "," in head and not text.lstrip().startswith("<")
 
 
 class FlexQueryError(Exception):
@@ -319,10 +393,10 @@ class FlexQueryClient:
         "https://gdcdyn.interactivebrokers.com/Universal/servlet/FlexStatementService"
     )
 
-    # Retry settings
-    MAX_RETRIES = 15  # Increased for CSV format (may take longer to generate)
-    RETRY_DELAY = 3  # seconds between retries
-    CSV_RETRY_DELAY = 6  # Longer delay when waiting for CSV format
+    # Polling while IBKR generates the statement (1019). IBKR allows 10 requests
+    # a minute per token: SendRequest + 6 polls 10 s apart stays under it.
+    POLL_ATTEMPTS = 6
+    POLL_DELAY = 10  # seconds between GetStatement polls
     STATEMENT_READY_WAIT = 5  # seconds to wait before first fetch attempt
 
     def __init__(self, token: str, timeout: int = 60):
@@ -377,6 +451,13 @@ class FlexQueryClient:
     ) -> str:
         """Step 2: Fetch the generated statement.
 
+        Polls the same reference code while IBKR answers 1019 ("statement
+        generation in progress"), at most ``POLL_ATTEMPTS`` times ``POLL_DELAY``
+        apart so the token stays under IBKR's 10-requests-a-minute limit. Any
+        other warning or failure, or an unrecognised response, raises
+        FlexQueryError at once with IBKR's error code: no retries (a burst of
+        requests can lock the token out for hours, error 1025; plan A8).
+
         Args:
             reference_code: Reference code from SendRequest
             session: aiohttp session
@@ -392,110 +473,53 @@ class FlexQueryClient:
         if prefer_csv:
             params["type"] = "CSV"  # Request CSV format
 
-        for attempt in range(self.MAX_RETRIES):
-            logger.info(
-                f"Fetching statement (attempt {attempt + 1}/{self.MAX_RETRIES})"
-            )
+        for attempt in range(self.POLL_ATTEMPTS):
+            if attempt:
+                await asyncio.sleep(self.POLL_DELAY)
+            logger.info(f"Fetching statement (poll {attempt + 1}/{self.POLL_ATTEMPTS})")
 
             async with session.get(url, params=params) as response:
                 response.raise_for_status()
                 response_text = await response.text()
 
-            # Check if response is CSV format (starts with column headers in quotes or comma-separated)
-            # CSV can be tab-separated (TSV) or comma-separated
-            is_csv = (
-                response_text.startswith('"')
-                and ("\t" in response_text[:200] or "," in response_text[:200])
-            ) or (
-                len(response_text) > 100
-                and "," in response_text[:200]
-                and not response_text.strip().startswith("<")
-            )
-
-            if is_csv:
+            if _looks_like_csv(response_text):
                 logger.info("Statement retrieved successfully (CSV format)")
                 return response_text
 
-            # Check if statement is XML format
-            if response_text.startswith(
-                "<FlexQueryResponse"
-            ) or response_text.startswith("<FlexStatementResponse"):
-                # IMPORTANT: XML responses can be either the final report OR a small status payload
-                # like: <Status>Warn</Status><ErrorCode>1019</ErrorCode> (still generating).
-                root = ET.fromstring(response_text)
-
-                status = root.find(".//Status") or root.find("Status")
-                error_code = root.find(".//ErrorCode") or root.find("ErrorCode")
-                error_msg = root.find(".//ErrorMessage") or root.find("ErrorMessage")
-
-                # Hard failure
-                if status is not None and status.text == "Fail":
-                    raise FlexQueryError(
-                        f"Statement fetch failed: {error_msg.text if error_msg is not None else 'Unknown error'}",
-                        error_code.text if error_code is not None else None,
-                    )
-
-                # Still generating
-                if (
-                    status is not None
-                    and status.text == "Warn"
-                    and error_code is not None
-                    and error_code.text == "1019"
-                ):
-                    wait_time = self.CSV_RETRY_DELAY if prefer_csv else self.RETRY_DELAY
-                    logger.info(
-                        f"Statement still generating (XML Warn 1019; waiting for report), waiting {wait_time}s..."
-                    )
-                    await asyncio.sleep(wait_time)
-                    continue
-
-                # Otherwise: treat as final XML report
-                logger.info("Statement retrieved successfully (XML format)")
-                return response_text
-
-            # Check if still generating (small XML response with status)
             try:
                 root = ET.fromstring(response_text)
-                status = root.find("Status")
-                if status is not None and status.text == "Warn":
-                    error_code = root.find("ErrorCode")
-                    if error_code is not None and error_code.text == "1019":
-                        # Statement still being generated - wait longer if we prefer CSV
-                        wait_time = (
-                            self.CSV_RETRY_DELAY if prefer_csv else self.RETRY_DELAY
-                        )
-                        logger.info(
-                            f"Statement still generating (waiting for CSV format), waiting {wait_time}s..."
-                        )
-                        await asyncio.sleep(wait_time)
-                        continue
-                    # Other warning - log it
-                    error_msg = root.find("ErrorMessage")
-                    logger.warning(
-                        f"Flex Query warning: {error_msg.text if error_msg is not None else 'Unknown'}"
-                    )
-                elif status is not None and status.text == "Fail":
-                    error_msg = root.find("ErrorMessage")
-                    raise FlexQueryError(
-                        f"Statement fetch failed: {error_msg.text if error_msg is not None else 'Unknown error'}"
-                    )
             except ET.ParseError:
-                # Not XML - might be CSV or other format
-                # If it's a substantial response (not a small error message), accept it
+                # Not XML: a substantial body is a statement in another format
                 if len(response_text) > 500:
                     logger.info(
                         f"Statement retrieved (non-XML format, {len(response_text)} bytes)"
                     )
                     return response_text
+                raise FlexQueryError(
+                    f"Unrecognised GetStatement response ({len(response_text)} bytes)"
+                )
 
-            # Unexpected response
-            logger.warning(
-                f"Unexpected response ({len(response_text)} bytes), retrying in {self.RETRY_DELAY}s..."
-            )
-            await asyncio.sleep(self.RETRY_DELAY)
+            status = _find_text(root, "Status")
+            if status is None:
+                if root.tag in STATEMENT_ROOT_TAGS:
+                    logger.info("Statement retrieved successfully (XML format)")
+                    return response_text
+                raise FlexQueryError(f"Unrecognised GetStatement response <{root.tag}>")
+
+            error_code = _find_text(root, "ErrorCode")
+            error_msg = _find_text(root, "ErrorMessage") or "Unknown error"
+            if status == "Warn" and error_code == STATEMENT_IN_PROGRESS:
+                logger.info("Statement still generating (1019)")
+                continue
+            if status in ("Warn", "Fail"):
+                raise FlexQueryError(f"Statement fetch failed: {error_msg}", error_code)
+            # Status "Success" on a statement-shaped payload
+            logger.info("Statement retrieved successfully (XML format)")
+            return response_text
 
         raise FlexQueryError(
-            f"Failed to fetch statement after {self.MAX_RETRIES} attempts"
+            f"Statement still generating after {self.POLL_ATTEMPTS} polls",
+            STATEMENT_IN_PROGRESS,
         )
 
     def _parse_date(self, date_str: Optional[str]) -> Optional[datetime]:
@@ -772,6 +796,38 @@ class FlexQueryClient:
             )
 
         logger.info(f"Parsed {len(rows)} MTM performance rows from Flex Query")
+        return rows
+
+    def _parse_change_in_nav(
+        self, root: ET.Element, account_id: str
+    ) -> List[FlexChangeInNav]:
+        """Parse the period NAV roll-forward(s) from <ChangeInNAV>."""
+        rows = []
+        for elem in root.iter("ChangeInNAV"):
+            attrs = elem.attrib
+            if not attrs.get("endingValue", "").strip():
+                continue
+            components = {}
+            for name, value in attrs.items():
+                if name in CHANGE_IN_NAV_NON_COMPONENTS or not value.strip():
+                    continue
+                try:
+                    components[name] = float(value)
+                except ValueError:
+                    continue  # a text attribute IBKR may add later
+            twr = attrs.get("twr", "").strip()
+            rows.append(
+                FlexChangeInNav(
+                    account_id=attrs.get("accountId", account_id),
+                    from_date=self._parse_date(attrs.get("fromDate")),
+                    to_date=self._parse_date(attrs.get("toDate")),
+                    currency=attrs.get("currency", ""),
+                    starting_value=self._parse_float(attrs.get("startingValue")),
+                    ending_value=self._parse_float(attrs.get("endingValue")),
+                    components=components,
+                    twr=self._parse_float(twr) if twr else None,
+                )
+            )
         return rows
 
     def _parse_fx_rates(self, root: ET.Element, base_currency: str) -> Dict[str, float]:
@@ -1223,6 +1279,7 @@ class FlexQueryClient:
             cash_transactions=cash_transactions,
             equity_summary=equity_summary,
             mtm_performance=mtm_performance,
+            change_in_nav=self._parse_change_in_nav(root, account_id),
             net_liquidation=net_liquidation,
             total_cash=total_cash,
             base_currency=base_currency or None,

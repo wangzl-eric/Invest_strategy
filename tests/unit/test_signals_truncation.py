@@ -1,0 +1,98 @@
+"""Truncation invariance over EVERY registered feature and signal (WP-2.1).
+
+The PIT guard of EXECUTION_PLAN.md §2.6: a value at *t* must not change when
+data after *t* is removed. The test is parametrised from the registries, so a
+new ``@feature`` / ``@signal`` is covered the moment it is registered.
+"""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from alpha_research.signals.bundle import KIND_FIELDS, SignalBundle
+from alpha_research.signals.registry import Registered, features, signals
+
+IDS = {
+    "etf_bars": ["SPY", "TLT", "GLD", "EEM", "HYG"],
+    "fred": ["DTB3", "T10Y2Y"],
+    "futures_curve": ["CL", "GC"],
+}
+CUTOFFS = (180, 320, 450)  # row positions in the 520-session calendar
+
+
+def _synthetic_bundle(n: int = 520, seed: int = 7) -> SignalBundle:
+    rng = np.random.default_rng(seed)
+    idx = pd.bdate_range("2018-01-02", periods=n)
+    data = {}
+    for kind, fields in KIND_FIELDS.items():
+        ids = IDS[kind]
+        frames = {}
+        for f in fields:
+            if kind == "etf_bars" and f not in ("volume",):
+                rets = rng.normal(0.0003, 0.01, (n, len(ids)))
+                vals = 100 * np.exp(np.cumsum(rets, axis=0))
+            else:
+                vals = rng.normal(0, 1, (n, len(ids))).cumsum(axis=0)
+            frame = pd.DataFrame(vals, index=idx, columns=ids)
+            frame.iloc[:40, 0] = np.nan  # a late-inception instrument
+            frames[f] = frame
+        data[kind] = frames
+    return SignalBundle(research_clock=idx[-1], data=data)
+
+
+def _assert_prefix_equal(full: pd.DataFrame, trunc: pd.DataFrame, cutoff) -> None:
+    assert trunc.index.max() <= cutoff
+    common = full.index.intersection(trunc.index)
+    left, right = full.loc[common], trunc.loc[common]
+    assert int(right.notna().sum().sum()) > 0, "vacuous: no values before the cutoff"
+    pd.testing.assert_frame_equal(left, right, atol=1e-12, rtol=0, check_freq=False)
+
+
+FEATURES = features()
+SIGNALS = signals()
+
+
+def test_registries_are_populated():
+    assert {"trailing_return", "realized_vol", "ts_zscore", "xs_rank"} <= set(FEATURES)
+    assert {"tsmom_12_1", "xsmom_12_1"} <= set(SIGNALS)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", sorted(FEATURES))
+@pytest.mark.parametrize("cut", CUTOFFS)
+def test_feature_truncation_invariance(name, cut):
+    entry: Registered = FEATURES[name]
+    bundle = _synthetic_bundle()
+    cutoff = bundle.calendar[cut]
+    frame = bundle.get(*entry.source)
+    full = entry.fn(frame, **entry.example_params)
+    trunc = entry.fn(bundle.truncate(cutoff).get(*entry.source), **entry.example_params)
+    _assert_prefix_equal(full, trunc, cutoff)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", sorted(SIGNALS))
+@pytest.mark.parametrize("cut", CUTOFFS)
+def test_signal_truncation_invariance(name, cut):
+    entry: Registered = SIGNALS[name]
+    bundle = _synthetic_bundle()
+    assert set(entry.inputs) <= set(bundle.data), f"{name} needs {entry.inputs}"
+    cutoff = bundle.calendar[cut]
+    full = entry.fn(bundle, dict(entry.example_params))
+    trunc = entry.fn(bundle.truncate(cutoff), dict(entry.example_params))
+    _assert_prefix_equal(full, trunc, cutoff)
+
+
+@pytest.mark.unit
+def test_guard_catches_a_lookahead_feature():
+    """The check has teeth: a feature peeking one row ahead fails it."""
+    bundle = _synthetic_bundle()
+    cutoff = bundle.calendar[CUTOFFS[0]]
+
+    def peek(px):
+        return px.shift(-1) / px - 1.0
+
+    full = peek(bundle.etf("tr_index"))
+    trunc = peek(bundle.truncate(cutoff).etf("tr_index"))
+    with pytest.raises(AssertionError):
+        _assert_prefix_equal(full, trunc, cutoff)

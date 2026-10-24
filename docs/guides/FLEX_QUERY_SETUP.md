@@ -195,9 +195,10 @@ carries one `EquitySummaryByReportDateInBase` row per day.
 - Check the Query ID is correct
 - Ensure the query is active in IBKR
 
-### "Statement still generating"
+### "Statement still generating" (1019)
 - Large date ranges take longer to generate
-- The system will retry automatically (up to 10 times)
+- The client polls the same reference code at most 6 times, 10 s apart, then gives up
+  until the next attempt (see *Fetch schedule and error policy* below)
 
 ### "No trades found"
 - Verify the query includes the "Trades" section
@@ -216,42 +217,24 @@ carries one `EquitySummaryByReportDateInBase` row per day.
 - Consider using environment variables: `FLEX_TOKEN=xxx`
 - The token allows read-only access to your account data
 
-## Example: Scheduled Daily Import
+## Fetch schedule and error policy
 
-Add to your scheduler or cron job:
+Every fetch goes through `core/flex_fetch.py` (dashboard plan A8, 2026-10-23). There are
+**no retry loops**: a burst of requests can lock the token out for hours (error 1025).
 
-```python
-# scripts/daily_flex_import.py
-import asyncio
-import logging
-from backend.flex_query_client import FlexQueryClient
-from backend.flex_importer import import_flex_query_result
-from backend.config import settings
+- **Scheduled**: the backend fetches every configured query once each morning at
+  `flex_query.schedule_time_hkt` (default `08:30`, Asia/Hong_Kong). If the backend was
+  down at that time, it makes this morning's attempt a minute after it starts. Turn it
+  off with `flex_query.scheduled_fetch_enabled: false` (env `FLEX_SCHEDULED_FETCH_ENABLED`).
+- **Manual**: the dashboard's *Fetch Flex Query* button (`POST /api/flex-query/fetch-all-reports`)
+  and the other `/api/flex-query/*` fetch endpoints. They answer **429** within 10 minutes
+  of the previous attempt and during a 1025 lockout; `?force=true` overrides both (only
+  when you know the lockout has cleared).
+- **Errors**: one request per query, and no further queries after an IBKR error.
+  `1025` and `1001` / `1018` block automatic fetches until the next day's slot; any other
+  error waits for the next scheduled morning.
+- **Status**: every attempt is stored in `flex_fetch_log`; `GET /api/data-health/flex-fetch`
+  returns the last attempt, last success and next slot. The dashboard header and the
+  Data Health tab show them.
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-async def daily_import():
-    if not settings.flex_query.is_configured:
-        logger.error("Flex Query not configured")
-        return
-
-    client = FlexQueryClient(token=settings.flex_query.token)
-    query_id = settings.flex_query.trade_query_id or settings.flex_query.activity_query_id
-
-    try:
-        result = await client.fetch_statement(query_id)
-        import_result = import_flex_query_result(result)
-        logger.info(f"Daily import complete: {import_result}")
-    except Exception as e:
-        logger.error(f"Daily import failed: {e}")
-
-if __name__ == "__main__":
-    asyncio.run(daily_import())
-```
-
-Run daily:
-```bash
-# Add to crontab
-0 6 * * * cd /path/to/project && conda run -n ibkr-analytics python scripts/daily_flex_import.py
-```
+Do not add a cron job that calls `FlexQueryClient` directly: it would bypass this policy.

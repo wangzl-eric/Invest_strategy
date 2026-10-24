@@ -17,6 +17,11 @@ Gates (from research/STRATEGY_TRACKER.md + PM advisory):
   9. Dynamic rebalancing produces finite equity curve
  10. CostModel (CompositeCostModel) integrates with vectorized backtest
  11. Trading-day alignment via exchange_calendars (no holiday rows in output)
+
+Gates 3 and 9 (and the max-drawdown half of gate 5) were exercised through the
+legacy ``backtests/builder.py`` PortfolioBuilder; those tests were removed with
+that module in WP-0.5a. Cost and execution behaviour of the engines that remain
+is covered by test_review_pipeline / test_native_engine / test_engine_equivalence.
 """
 
 from __future__ import annotations
@@ -38,31 +43,6 @@ def has_exchange_calendars() -> bool:
         return True
     except ImportError:
         return False
-
-
-def make_prices(n: int = 1500, seed: int = 42, tickers=None):
-    """Synthetic OHLCV price data."""
-    rng = np.random.RandomState(seed)
-    dates = pd.bdate_range("2018-01-01", periods=n)
-
-    if tickers is None:
-        close = 100 * np.exp(np.cumsum(rng.normal(0.0003, 0.01, n)))
-        return pd.DataFrame(
-            {
-                "open": close * (1 + rng.normal(0, 0.001, n)),
-                "high": close * (1 + abs(rng.normal(0, 0.005, n))),
-                "low": close * (1 - abs(rng.normal(0, 0.005, n))),
-                "close": close,
-                "volume": rng.randint(1000, 10000, n),
-            },
-            index=dates,
-        )
-
-    data = {}
-    for ticker in tickers:
-        close = 100 * np.exp(np.cumsum(rng.normal(0.0003, 0.01, n)))
-        data[ticker] = close
-    return pd.DataFrame(data, index=dates)
 
 
 def make_returns(n: int = 1000, sharpe: float = 0.7, seed: int = 42) -> pd.Series:
@@ -113,50 +93,6 @@ class TestGate2WalkForwardHitRate:
 
 
 # ===========================================================================
-# Gate 3: Survives 2x realistic costs
-# ===========================================================================
-
-
-class TestGate3CostSurvival:
-    def test_cost_model_integrates_with_backtest(self):
-        """Gate 3: CompositeCostModel wires into PortfolioBuilder.backtest()."""
-        from alpha_research.backtests.builder import PortfolioBuilder, PortfolioConfig
-        from alpha_research.backtests.costs import CompositeCostModel, ProportionalCostModel
-
-        prices = make_prices(500, tickers=["A", "B"])
-        config = PortfolioConfig(
-            universe=["A", "B"],
-            optimization="equal_weight",
-            rebalance_frequency="monthly",
-            commission=0.0,  # Use cost_model instead
-        )
-
-        builder = PortfolioBuilder(config)
-        builder.prices = prices
-        builder.data = {t: prices[[t]] for t in prices.columns}
-        builder.weights = pd.Series({"A": 0.5, "B": 0.5})
-
-        # 2x realistic cost: 20 bps proportional
-        cost_2x = CompositeCostModel(models=(ProportionalCostModel(cost_bps=20.0),))
-        result = builder.backtest(cost_model=cost_2x, dynamic_reoptimize=False)
-
-        assert "total_return" in result
-        assert np.isfinite(result["total_return"]), "total_return must be finite"
-        assert "daily_returns" in result
-
-        # Cost version should have lower return than zero-cost
-        builder_nc = PortfolioBuilder(config)
-        builder_nc.prices = prices
-        builder_nc.data = {t: prices[[t]] for t in prices.columns}
-        builder_nc.weights = pd.Series({"A": 0.5, "B": 0.5})
-        result_nc = builder_nc.backtest(cost_model=None, dynamic_reoptimize=False)
-
-        assert (
-            result["total_return"] <= result_nc["total_return"]
-        ), "Costs must reduce total return"
-
-
-# ===========================================================================
 # Gate 4: PSR > 0.80
 # ===========================================================================
 
@@ -201,22 +137,6 @@ class TestGate5RegimeLoss:
         assert (
             "bull" in result or "bear" in result or len(result) > 0
         ), "Must return at least one regime"
-
-    def test_max_drawdown_computable(self):
-        """Gate 5: max drawdown can be extracted from PortfolioBuilder backtest."""
-        from alpha_research.backtests.builder import PortfolioBuilder, PortfolioConfig
-
-        prices = make_prices(500, tickers=["A", "B"])
-        config = PortfolioConfig(universe=["A", "B"], optimization="equal_weight")
-        builder = PortfolioBuilder(config)
-        builder.prices = prices
-        builder.data = {t: prices[[t]] for t in prices.columns}
-        builder.weights = pd.Series({"A": 0.5, "B": 0.5})
-        result = builder.backtest(dynamic_reoptimize=False)
-
-        assert "max_drawdown" in result
-        assert result["max_drawdown"] <= 0, "Max drawdown must be <= 0"
-        assert np.isfinite(result["max_drawdown"]), "Max drawdown must be finite"
 
 
 # ===========================================================================
@@ -285,39 +205,6 @@ class TestGate8MinBTL:
         assert (
             n_obs > minbtl
         ), f"Available data ({n_obs} days) must exceed MinBTL ({minbtl} days)"
-
-
-# ===========================================================================
-# Gate 9: Dynamic rebalancing produces finite equity curve
-# ===========================================================================
-
-
-class TestGate9DynamicRebalancing:
-    def test_dynamic_reoptimize_produces_finite_curve(self):
-        """Gate 9: backtest(dynamic_reoptimize=True) produces finite equity curve."""
-        from alpha_research.backtests.builder import PortfolioBuilder, PortfolioConfig
-
-        prices = make_prices(500, tickers=["SPY", "TLT", "GLD"])
-        config = PortfolioConfig(
-            universe=["SPY", "TLT", "GLD"],
-            optimization="equal_weight",
-            rebalance_frequency="monthly",
-        )
-        builder = PortfolioBuilder(config)
-        builder.prices = prices
-        builder.data = {t: prices[[t]] for t in prices.columns}
-        builder.weights = pd.Series({"SPY": 1 / 3, "TLT": 1 / 3, "GLD": 1 / 3})
-        result = builder.backtest(dynamic_reoptimize=True)
-
-        assert "equity_curve" in result
-        equity = result["equity_curve"]
-        assert len(equity) > 0, "Equity curve must be non-empty"
-        assert np.all(
-            np.isfinite(equity["portfolio_value"].values)
-        ), "All equity values must be finite"
-        assert np.all(
-            equity["portfolio_value"].values > 0
-        ), "Portfolio value must be positive"
 
 
 # ===========================================================================

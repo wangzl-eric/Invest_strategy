@@ -17,6 +17,7 @@ from dashboard.backend.api.alert_routes import router as alert_router
 from dashboard.backend.api.attribution_routes import router as attribution_router
 from dashboard.backend.api.auth_routes import router as auth_router
 from dashboard.backend.api.backtest_routes import router as backtest_router
+from dashboard.backend.api.data_health_routes import router as data_health_router
 from dashboard.backend.api.data_routes import router as data_router
 from dashboard.backend.api.execution_routes import router as execution_router
 from dashboard.backend.api.market_routes import router as market_router
@@ -122,17 +123,11 @@ app.include_router(market_router, prefix="/api", tags=["market-data"])
 app.include_router(news_router, prefix="/api", tags=["news"])
 app.include_router(attribution_router, prefix="/api", tags=["attribution"])
 app.include_router(data_router, prefix="/api", tags=["data-management"])
+app.include_router(data_health_router, prefix="/api", tags=["data-health"])
 app.include_router(execution_router, prefix="/api", tags=["execution"])
 app.include_router(research_router, prefix="/api", tags=["research"])
 if websocket_router:
     app.include_router(websocket_router, prefix="/api", tags=["websocket"])
-
-try:
-    from alpha_research.cerebro.api.cerebro_routes import router as cerebro_router
-
-    app.include_router(cerebro_router, prefix="/api/cerebro", tags=["cerebro"])
-except ImportError:
-    pass
 
 
 # Metrics endpoint
@@ -190,6 +185,13 @@ async def startup_event():
         logger.info("Alert scheduler started")
     except Exception as e:
         logger.warning(f"Failed to start alert scheduler: {e}")
+    # Daily Flex statement fetch (one attempt each morning HKT, never retried)
+    try:
+        from dashboard.backend.flex_scheduler import start_flex_scheduler
+
+        start_flex_scheduler()
+    except Exception as e:
+        logger.warning(f"Failed to start Flex fetch scheduler: {e}")
     # Register IBKR broker
     try:
         ibkr_client = IBKRClient()
@@ -224,6 +226,12 @@ async def shutdown_event():
         logger.info("Alert scheduler stopped")
     except Exception as e:
         logger.warning(f"Error stopping alert scheduler: {e}")
+    try:
+        from dashboard.backend.flex_scheduler import stop_flex_scheduler
+
+        stop_flex_scheduler()
+    except Exception as e:
+        logger.warning(f"Error stopping Flex fetch scheduler: {e}")
 
 
 @app.get("/")

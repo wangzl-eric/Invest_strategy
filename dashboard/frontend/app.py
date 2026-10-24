@@ -10,9 +10,9 @@ import plotly.graph_objs as go
 import requests
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html
 
-from dashboard.frontend.components.cerebro_panel import (
-    create_cerebro_tab,
-    register_cerebro_callbacks,
+from dashboard.frontend.components.data_health import (
+    build_data_health_layout,
+    flex_fetch_badge_text,
 )
 from dashboard.frontend.components.data_manager import build_data_manager_layout
 from dashboard.frontend.components.market_panels import build_markets_layout
@@ -157,6 +157,9 @@ app.layout = html.Div(
         dcc.Store(
             id="strategy-monitor-store", data=None
         ),  # Store for strategy monitor (orders, fills, positions)
+        dcc.Store(
+            id="data-health-store", data=None
+        ),  # Flex fetch status (A8) + reconciliation runs (A7)
         dcc.Store(
             id="ibkr-status-store", data=None
         ),  # Store for IBKR connection status
@@ -348,6 +351,15 @@ app.layout = html.Div(
                                                     color="info",
                                                     outline=True,
                                                 ),
+                                                # Last Flex fetch / next scheduled (A8)
+                                                html.Span(
+                                                    id="flex-fetch-status",
+                                                    style={
+                                                        "fontSize": "0.7rem",
+                                                        "color": "#9094a1",
+                                                        "marginLeft": "0.5rem",
+                                                    },
+                                                ),
                                                 html.A(
                                                     dbc.Button(
                                                         [
@@ -401,7 +413,7 @@ app.layout = html.Div(
                         dbc.Tab(label="🌐 Markets", tab_id="markets"),
                         dbc.Tab(label="🗄 Data", tab_id="data"),
                         dbc.Tab(label="📋 Strategy", tab_id="strategy"),
-                        dbc.Tab(label="🧠 Cerebro", tab_id="cerebro"),
+                        dbc.Tab(label="🩺 Data Health", tab_id="data-health"),
                     ],
                     className="mb-4",
                 ),
@@ -461,11 +473,13 @@ def fetch_flex_data():
         )
         if response.status_code == 200:
             return response.json()
-        else:
-            logger.warning(
-                f"Flex Query API returned {response.status_code}: {response.text}"
-            )
-            return None
+        if response.status_code == 429:
+            # Refused by the fetch policy (lockout / back-off / 10-minute gap)
+            return {"blocked": response.json().get("detail", "Flex fetch refused")}
+        logger.warning(
+            f"Flex Query API returned {response.status_code}: {response.text}"
+        )
+        return None
     except Exception as e:
         logger.error(f"Error fetching Flex data: {e}")
         return None
@@ -847,6 +861,9 @@ def fetch_flex_query_on_demand(n_clicks):
 
     flex_data = fetch_flex_data()
 
+    if flex_data and flex_data.get("blocked"):
+        return dash.no_update, f"⏸ {flex_data['blocked']}", True, "warning"
+
     if flex_data:
         # Handle new multi-report response format
         successful = flex_data.get("successful", 0)
@@ -874,6 +891,21 @@ def fetch_flex_query_on_demand(n_clicks):
             True,
             "danger",
         )
+
+
+@callback(
+    Output("flex-fetch-status", "children"),
+    [Input("ibkr-status-interval", "n_intervals"), Input("flex-data-store", "data")],
+)
+def update_flex_fetch_status(_n, _flex):
+    """Header line: last Flex fetch and the next scheduled one (our API, not IBKR)."""
+    try:
+        resp = requests.get(f"{API_BASE_URL}/data-health/flex-fetch", timeout=5)
+        if resp.status_code == 200:
+            return flex_fetch_badge_text(resp.json())
+    except Exception as e:
+        logger.debug(f"Flex fetch status unavailable: {e}")
+    return ""
 
 
 @callback(Output("last-update-text", "children"), Input("last-update-store", "data"))
@@ -1209,6 +1241,29 @@ def fetch_strategy_monitor(active_tab):
 
 
 @callback(
+    Output("data-health-store", "data"),
+    Input("main-tabs", "active_tab"),
+    prevent_initial_call=True,
+)
+def fetch_data_health(active_tab):
+    """Fetch Flex fetch status and reconciliation runs for the Data Health tab."""
+    if active_tab != "data-health":
+        return dash.no_update
+    out = {}
+    for key, path in (
+        ("flex_fetch", "data-health/flex-fetch"),
+        ("reconciliation", "data-health/reconciliation"),
+    ):
+        try:
+            resp = requests.get(f"{API_BASE_URL}/{path}", timeout=10)
+            if resp.status_code == 200:
+                out[key] = resp.json()
+        except Exception as e:
+            logger.error(f"Error fetching {path}: {e}")
+    return out
+
+
+@callback(
     Output("tab-content", "children"),
     [
         Input("main-tabs", "active_tab"),
@@ -1220,6 +1275,7 @@ def fetch_strategy_monitor(active_tab):
         Input("data-catalog-store", "data"),
         Input("strategy-monitor-store", "data"),
         Input("source-status-store", "data"),
+        Input("data-health-store", "data"),
     ],
 )
 def render_tab_content(
@@ -1232,6 +1288,7 @@ def render_tab_content(
     catalog_data,
     strategy_data,
     source_status,
+    data_health=None,
 ):
     """Render content based on active tab."""
     if active_tab == "markets":
@@ -1258,8 +1315,11 @@ def render_tab_content(
     if active_tab == "strategy":
         return build_strategy_monitor_layout(strategy_data or {})
 
-    if active_tab == "cerebro":
-        return create_cerebro_tab()
+    if active_tab == "data-health":
+        data_health = data_health or {}
+        return build_data_health_layout(
+            data_health.get("reconciliation") or {}, data_health.get("flex_fetch")
+        )
 
     # Merge flex data from dedicated store into data for tab functions
     data = data or {"flex": None, "db": {}}
@@ -3112,9 +3172,6 @@ def create_history_tab(data):
         ]
     )
 
-
-# Register Cerebro panel callbacks
-register_cerebro_callbacks(app)
 
 # Run the server
 if __name__ == "__main__":

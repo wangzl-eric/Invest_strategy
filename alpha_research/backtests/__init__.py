@@ -1,4 +1,4 @@
-"""Backtesting framework using Backtrader."""
+"""Backtesting framework (weights-contract runners, native engine, stats, costs)."""
 
 from alpha_research.backtests.cache import SignalCache
 from alpha_research.backtests.forward_pass import (

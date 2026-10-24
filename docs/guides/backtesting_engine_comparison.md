@@ -166,7 +166,7 @@ around a single proven economics, cross-checked on every run:
   bar loop, and assert all three agree to machine precision. The native
   *realistic* mode (`cost_basis="traded"`) is reported alongside; its divergence
   (drift-correction turnover + decision-to-fill gap) is surfaced explicitly.
-- **One reference loop.** The review pipeline's `reconcile_event_driven` gate now
+- **One reference loop.** The review pipeline's `reconcile_reference_loop` gate (renamed from `reconcile_event_driven` in WP-0.5a) now
   delegates to `equivalence.reference_returns`, so the review and the equivalence
   tests exercise the *same* independent implementation (3 hand-written
   return-engines collapsed to vectorized + native, with reconcile a thin wrapper).

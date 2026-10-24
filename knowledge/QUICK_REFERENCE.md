@@ -221,7 +221,7 @@ fig.write_html(study_dir / 'correlation_chart.html')
 fig.write_image(study_dir / 'correlation_chart.png')
 ```
 
-## Using Agents
+## Mechanism Q&A
 
 ### Mechanism Q&A (`/explain-mechanism`)
 
@@ -232,26 +232,6 @@ first, numbers always, sign traps and hidden exposures named. Writes no file.
 /explain-mechanism "what is an asset swap spread?"
 /explain-mechanism "describe the cash flows for a variance swap"
 /explain-mechanism "what exposure is an invoice spread payer taking?"
-```
-
-### Tutor Agent (Educational Guidance)
-
-`tutor` is an agent-deck / codex session launched by
-`./scripts/launch_playground_team.sh` — **not** a slash command, and not reachable
-from an ordinary Claude Code session. Its register is intuition-before-formulas for
-a beginner; use `/explain-mechanism` above for the desk register.
-
-### Explorer Agent (Hypothesis Generation)
-
-```bash
-# Get study ideas
-/explorer "What's interesting in the market right now?"
-
-# Suggest relationships
-/explorer "What assets should I analyze together?"
-
-# Identify anomalies
-/explorer "Are there any unusual patterns in recent data?"
 ```
 
 ## Data Sources
@@ -337,8 +317,7 @@ print(merged.groupby('regime')['returns'].agg(['mean', 'std', 'count']))
 - **Iterate fast**: No need for statistical rigor in playground
 - **Document findings**: Save interesting observations to findings.md
 - **Graduate to research**: When ready, follow migration path in README.md
-- **Leverage skills**: Use `/data-pulling` for data, `/market-intelligence-synthesizer` for articles
-- **Ask agents**: Tutor for learning, Explorer for ideas
+- **Leverage skills**: `/data_fetcher` for data, `/read-industrial-report` and `/read-to-learn` for reading, `/explain-mechanism` for Q&A
 
 ## Next Steps
 
@@ -346,4 +325,4 @@ print(merged.groupby('regime')['returns'].agg(['mean', 'std', 'count']))
 2. Try loading data with `alpha_research.quant_data.api`
 3. Create your first visualization
 4. Save your first study
-5. Ask Tutor agent for guidance
+5. Ask `/explain-mechanism` when a mechanism is unclear
