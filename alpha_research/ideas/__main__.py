@@ -59,7 +59,7 @@ def main(argv=None) -> int:
     if a.cmd == "inputs":
         print(f"{'idea':9} {'role':11} {'status':14} {'family':16} {'screen':16} slug")
         for e in funnel.inputs():
-            last = " ".join(e.last_screen) if e.last_screen else "—"
+            last = " ".join(e.last_screen[:2]) if e.last_screen else "—"
             print(
                 f"{e.idea_id:9} {e.role:11} {e.status:14} {e.family:16} {last:16} {e.slug}"
             )
@@ -85,8 +85,10 @@ def main(argv=None) -> int:
                 f"family {c.family} · data {c.data} · role {c.role}"
             )
             print(f"  sketch: {c.sketch}")
-            for date, verdict in c.screens:
-                print(f"  screen {date}: {verdict}")
+            for sc in c.screens:
+                print(f"  screen {sc.date}: {sc.verdict} · {sc.signal or '?'}")
+                if sc.summary:
+                    print(f"    {sc.summary}")
             if c.role_note:
                 print(f"  role: {c.role_note}")
         return 0

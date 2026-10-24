@@ -15,7 +15,7 @@ from __future__ import annotations
 import dataclasses
 import pathlib
 import re
-from typing import Iterator
+from typing import Iterator, NamedTuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 IDEAS = ROOT / "knowledge/reports/IDEAS.md"
@@ -53,6 +53,16 @@ class Atom:
     card: "Card | None" = None  # mechanisms only (WP-2.4)
 
 
+class Screen(NamedTuple):
+    """One ``*screen:*`` line: ``date · **VERDICT** · signal · spec `hash` · summary``."""
+
+    date: str
+    verdict: str
+    signal: str = ""
+    spec: str = ""
+    summary: str = ""
+
+
 @dataclasses.dataclass
 class Card:
     """The funnel fields of a mechanism (legend: IDEAS.md "Card fields and lifecycle")."""
@@ -65,13 +75,20 @@ class Card:
         "alpha"  # alpha | conditioner | risk | method (owner decision 2026-10-24)
     )
     sketch: str = ""
-    screens: tuple = ()  # (date, verdict) per *screen:* line, oldest first
+    screens: tuple = ()  # Screen per *screen:* line, oldest first
     role_note: str = ""  # the *role:* line: why a non-alpha card is kept as an input
 
 
 CARD_RE = re.compile(
     r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
     r" · role `(\w+)`$",
+    re.M,
+)
+# the label is `id` or [`id`](path to signal.yaml); signal / spec / summary are optional so
+# a hand-written line still yields its date and verdict
+SCREEN_RE = re.compile(
+    r"^\*screen:\* (\d{4}-\d{2}-\d{2}) · \*\*(\w+)\*\*"
+    r"(?: · \[?`([^`]+)`(?:\]\([^)]*\))?)?(?: · spec `(\w+)`)?(?: · (.+))?$",
     re.M,
 )
 ROLE_RE = re.compile(r"^\*role:\* (\d{4}-\d{2}-\d{2} · .+)$", re.M)
@@ -135,9 +152,8 @@ def mechanisms() -> Iterator[Atom]:
                 *card.groups(),
                 sketch=sketch.group(1).strip() if sketch else "",
                 screens=tuple(
-                    re.findall(
-                        r"^\*screen:\* (\d{4}-\d{2}-\d{2}) · \*\*(\w+)\*\*", body, re.M
-                    )
+                    Screen(*(g or "" for g in m.groups()))
+                    for m in SCREEN_RE.finditer(body)
                 ),
                 role_note=note.group(1).strip() if note else "",
             )

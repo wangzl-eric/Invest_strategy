@@ -91,7 +91,7 @@ class InputEntry:
     status: str
     family: str
     tradable_via: str
-    last_screen: Optional[tuple]  # (date, verdict) or None
+    last_screen: Optional[parser.Screen]  # the latest *screen:* line, or None
     note: str  # the *role:* line, else the sketch
 
 
@@ -256,8 +256,8 @@ def set_role(idea_id: str, role: str, *, date: str = "", note: str = "") -> None
         else:  # keep an existing note when only the role is restated
             old = re.search(r"^\*role:\* .*$", text[a:b], re.M)
             note_line = old.group(0) if old else ""
-        if note_line:
-            at = list(re.finditer(r"^\*(screen|sketch):\* .*$", block, re.M))[-1].end()
+        if note_line:  # right under the card, away from where screens are appended
+            at = re.search(r"^\*card:\* .*$", block, re.M).end()
             block = block[:at] + "\n" + note_line + block[at:]
         return text[:a] + block + text[b:]
 

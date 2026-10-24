@@ -4,6 +4,7 @@ Card role (owner decision 2026-10-24): alpha / conditioner / risk / method, the 
 """
 
 import importlib.util
+import re
 import subprocess
 import sys
 
@@ -88,7 +89,22 @@ class TestPoolIntegrity:
         assert all(m.card is not None and m.card.sketch for m in mechs)
         tsmom = next(m for m in mechs if m.id == "IDEA-037")
         assert tsmom.status == "screened-fail"
-        assert tsmom.card.screens[0] == ("2026-10-24", "FAIL")
+        assert tsmom.card.screens[0][:2] == ("2026-10-24", "FAIL")
+
+    def test_screen_lines_parse_signal_spec_and_summary(self):
+        tsmom = next(m for m in parser.mechanisms() if m.id == "IDEA-037")
+        sc = tsmom.card.screens[0]
+        assert (sc.signal, sc.spec) == ("tsmom_12_1_track_a", "f2314dd5bfc8")
+        assert sc.summary.startswith("IC 0.037") and sc.summary.endswith("not timing")
+
+    def test_show_prints_each_screen(self, capsys):
+        from alpha_research.ideas.__main__ import main
+
+        assert main(["show", "IDEA-037"]) == 0
+        out = capsys.readouterr().out
+        assert "screen 2026-10-24: FAIL · tsmom_12_1_track_a" in out
+        assert "IC 0.037 (NW t 1.55" in out
+        assert "role: 2026-10-24 · the 12-month trend sign" in out
 
     def test_role_backfill(self):
         cards = {m.id: m.card for m in parser.mechanisms()}
@@ -192,7 +208,7 @@ class TestQueue:
             _atom("004", role="conditioner", status="screened-fail"),
             _atom("005", via="process", family="process", role="method"),
         ]
-        atoms[3].card.screens = (("2026-10-24", "FAIL"),)
+        atoms[3].card.screens = (parser.Screen("2026-10-24", "FAIL"),)
         ids = [e.idea_id for e in funnel.inputs(atoms)]
         assert ids == ["IDEA-004", "IDEA-003", "IDEA-002"]
 
@@ -227,7 +243,13 @@ class TestWriters:
         )
         atom = next(m for m in parser.mechanisms() if m.id == "IDEA-047")
         assert atom.status == "screened-pass"
-        assert atom.card.screens[-1] == ("2026-10-25", "PASS")
+        assert atom.card.screens[-1] == parser.Screen(
+            "2026-10-25",
+            "PASS",
+            "vix_term_gate",
+            "abababababab",
+            "IC 0.050 (NW t 2.10, BH p 0.04)",
+        )
         assert "spec `abababababab`" in atom.body
 
     def test_set_role_writes_and_keeps_note(self, ideas_snapshot):
@@ -254,7 +276,10 @@ class TestWriters:
             summary="x",
         )
         c = next(m for m in parser.mechanisms() if m.id == "IDEA-047").card
-        assert c.screens[-1] == ("2026-10-26", "FAIL") and c.role_note
+        assert c.screens[-1][:2] == ("2026-10-26", "FAIL") and c.role_note
+        # the note sits right under *card:*, so appended screens never touch it (merge-safe)
+        body = next(m for m in parser.mechanisms() if m.id == "IDEA-047").body
+        assert re.search(r"^\*card:\* .*\n\*role:\* 2026-10-25 · ", body, re.M)
 
     def test_set_role_refusals(self, ideas_snapshot):
         before = parser.IDEAS.read_text(encoding="utf-8")

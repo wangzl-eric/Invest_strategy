@@ -75,7 +75,7 @@ Follow `/read-industrial-report` step 7 (type, mechanism, scores, merge check, n
 
 A factor that fails as standalone alpha can still help research indirectly — as a conditioner, a
 risk input, or replicated in another market. Status stays what the screen said (`screened-fail`);
-the **role** records the new use, and a `*role:*` line carries the evidence (required on a
+the **role** records the new use, and a `*role:*` line right under `*card:*` carries the evidence (required on a
 `screened-fail` / `graveyard` card with a non-alpha role, or it reads as dead):
 
 ```

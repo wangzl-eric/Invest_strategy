@@ -48,8 +48,8 @@ Every entry carries a machine-read card under its edge block, so the funnel can 
 
 ```
 *card:* tradable via `etf` · evidence `novel` · family `ts_momentum` · data `in_lake` · role `alpha`
+*role:* 2026-10-24 · only on a non-alpha card, right under *card:*: the evidence it is still useful (required once screened out)
 *sketch:* one line — the signal you would code
-*role:* 2026-10-24 · only on a non-alpha card: the evidence it is still useful (required once screened out)
 ```
 
 | Field | Values | Meaning |
@@ -1250,9 +1250,9 @@ The source note evidences the second half without stating it: in its 1-month gri
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md) · [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
 *platform:* [equity_momentum proposal](../../alpha_research/research/strategies/equity_momentum_2026-03-13_blocked/proposal.md) · [vol_scaled_momentum proposal](../../alpha_research/research/strategies/vol_scaled_momentum_2026-03-13_rejected/proposal.md)
 *card:* tradable via `etf` · evidence `novel` · family `ts_momentum` · data `in_lake` · role `conditioner`
+*role:* 2026-10-24 · the 12-month trend sign as an overlay on a risk-parity core passed its pre-registered criteria, and its crisis-month benefit survived risk-matching (−0.17% vs −0.75% for a vol-matched core in the worst 10% of 60/40 months; 25 months, ~3 episodes) — crisis insurance, parked as an input for the Phase 5 allocator; see `alpha_research/research/strategies/track_a_trend_overlay_2026-10-24/results.md` (PR #55)
 *sketch:* sign of each ETF's trailing 12-month excess return, sized to constant ex-ante vol
 *screen:* 2026-10-24 · **FAIL** · [`tsmom_12_1_track_a`](../../alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml) · spec `f2314dd5bfc8` · IC 0.037 (NW t 1.55, BH p 0.060 — passes FDR alone) but loses to equal-weight and inverse-vol; rank IC −0.007, joint spanning α 0.3%/yr (t 0.55): the edge is drift, not timing
-*role:* 2026-10-24 · the 12-month trend sign as an overlay on a risk-parity core passed its pre-registered criteria, and its crisis-month benefit survived risk-matching (−0.17% vs −0.75% for a vol-matched core in the worst 10% of 60/40 months; 25 months, ~3 episodes) — crisis insurance, parked as an input for the Phase 5 allocator; see `alpha_research/research/strategies/track_a_trend_overlay_2026-10-24/results.md` (PR #55)
 
 **Statement.** Take the sign of each market's trailing 12-month excess return as a directional signal, size every position to a constant ex-ante volatility target, rebalance monthly, and aggregate across equity index, bond, FX and commodity markets. Refinements to the signal add little; breadth and risk-equalized sizing do the work.
 
