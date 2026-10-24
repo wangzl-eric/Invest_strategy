@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: WP-1.1b core pool selected by a pre-committed rule logged
 # 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
 # 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
@@ -836,3 +837,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   no longer mention polygon / Cerebro / `get_data` internals.
 - Files: see the four PRs; no strategy, signal or gate value changed.
 - Status: COMPLETE (pending owner review)
+
+### 2026-10-24 — EXECUTION_PLAN v2 Phase 1: WP-1.1b core pool selection
+- Why: every track trades only the core pool (§3.3: tradable = local list ∩ core pool); Track A
+  cannot start without it.
+- Rule pre-committed in its own commit before any stats were pulled (`config/universe/core_rule.yaml`,
+  commit ab43b51): per exposure bucket, the tradable candidate with ≥ 10y history and median dollar
+  volume ≥ $20M (252 sessions) and the highest volume wins; no performance number is used; an empty
+  bucket stays empty. Cash BIL/SGOV and benchmarks SPY/IEF are fixed roles.
+- `scripts/select_core_etfs.py` (unverified yfinance stats pull, pure `select()`), output
+  `config/universe/core_etfs.yaml` with a per-candidate audit trail: 28 of 31 buckets filled.
+  Track A universe: SPY IWM EFA EEM EWJ · SHY IEF TLT · TIP · LQD HYG EMB · GLD SLV **USO** CPER DBA
+  GSG. The rule picked **USO over DBO** for crude (DBO median dollar ADV $9.4M < $20M) — USO's April
+  2020 restructuring (1:8 reverse split, multi-month roll) is a known break for Track A/B to handle.
+  Empty: corn, soybeans, wheat (CORN/SOYB/WEAT all below $20M) — Track B's grain sleeve needs a
+  rule change or futures (owner's call).
+- Track C/D picks not yet in the lake (IEI ZROZ VGK INDA QUAL USMV IWD IWN IWO) ingested; the
+  `--symbols` ingest replaced the lake manifest (data tracker ETF-KI-1), fixed by a full re-ingest;
+  `verify_etf` 2026-10-24 = WARN (L5 second source pending), 37 symbols. Core-pool SOP sign-off is
+  the owner's.
+- Effect: `TradableRegistry` now restricts reviews to the core pool.
+- Files: `config/universe/{core_rule,core_etfs,etf_lake}.yaml`, `scripts/select_core_etfs.py`,
+  `tests/unit/test_core_pool_selection.py`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`.
+- Status: COMPLETE (pending review)

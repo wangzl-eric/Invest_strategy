@@ -15,3 +15,7 @@ track_a:
   commodities: [GLD, SLV, DBO, CPER, DBA, GSG]
 cash: [BIL, SGOV]
 commodity_extra: [USO, USL, UNG, CORN, SOYB, WEAT, IAU, BNO]
+# 2026-10-24 (WP-1.1b): core-pool picks for Tracks C and D not ingested before
+core_extra:
+  rates: [IEI, ZROZ]
+  equity: [VGK, INDA, QUAL, USMV, IWD, IWN, IWO]
