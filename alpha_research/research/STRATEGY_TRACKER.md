@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: Track A trend overlay parked as a crisis-convex input for the Phase 5 allocator (owner)
 # 2026-10-24: Track A re-scoped as a trend overlay on risk parity — pre-registered PASS; risk-matched = crisis insurance
 # 2026-10-24: Track A trend screens (EWMAC, breakout) — both FAIL vs the drift baselines; track paused for the owner
 # 2026-10-24: WP-2.4 idea funnel (card fields, queue, three skills) logged
@@ -977,4 +978,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   1.8%-vol crisis sleeve is a pool candidate alone or waits for the Phase 5 allocator.
 - Files: `preregistration.md`, `results.md`, `results.json`, `diagnostic_vol_matched.json`,
   `scripts/track_a_overlay_study.py`.
-- Status: BLOCKED (owner decision)
+- Status: COMPLETE — parked (see next entry)
+
+### 2026-10-24 — Track A decision: overlay parked for the Phase 5 allocator
+- Owner chose to park the trend overlay as a crisis-convex input to the Phase 5 allocator (WP-5.1)
+  rather than run a standalone formal review: its value is crisis-month behaviour (−0.17% vs −0.75%
+  risk-matched in the worst 60/40 months), which only shows in a combined book; standalone it is a
+  1.8%-vol cash-plus sleeve.
+- Carried into WP-5.1: test the overlay as a sleeve alongside other streams (portfolio-level drawdown
+  and worst-month contribution), with the core levered toward its vol target (gross 1.5) as a variant
+  to declare up front; a `trend_overlay` construct method is needed then.
+- No pool registration, no formal review, no promotion. Track A's trend specs stay in the
+  `ts_momentum` family ledger (4 specs).
+- Files: discussion only (this entry).
+- Status: COMPLETE
