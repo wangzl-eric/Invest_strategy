@@ -127,13 +127,6 @@ app.include_router(research_router, prefix="/api", tags=["research"])
 if websocket_router:
     app.include_router(websocket_router, prefix="/api", tags=["websocket"])
 
-try:
-    from alpha_research.cerebro.api.cerebro_routes import router as cerebro_router
-
-    app.include_router(cerebro_router, prefix="/api/cerebro", tags=["cerebro"])
-except ImportError:
-    pass
-
 
 # Metrics endpoint
 @app.get("/metrics")

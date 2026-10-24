@@ -10,7 +10,6 @@ from core.database import SessionLocal
 from core.llm_client import QwenLLMClient
 from core.models import PnLAttribution, PnLHistory
 from dashboard.backend.news_service import NewsService
-from alpha_research.backtests.strategies import SIGNAL_METADATA, get_signal_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -81,20 +80,6 @@ class AttributionEngine:
             )
         else:
             return abs(pnl_change_pct) >= SIGNAL_PCT_THRESHOLD
-
-    def get_positions_for_signal(self, signal_name: str) -> List[str]:
-        """Get position symbols for a signal/portfolio.
-
-        Args:
-            signal_name: Name of signal or portfolio
-
-        Returns:
-            List of position symbols
-        """
-        metadata = get_signal_metadata(signal_name)
-        if metadata and metadata.get("positions"):
-            return metadata["positions"]
-        return []
 
     def get_previous_summaries(
         self,
@@ -255,7 +240,7 @@ class AttributionEngine:
 
         Args:
             scope: 'portfolio' or 'signal'
-            target_name: Name of target (e.g., 'main_portfolio', 'momentum_tech')
+            target_name: Name of target (e.g., 'main_portfolio' or a strategy id)
             account_id: Account ID (optional)
             date: Date being analyzed
             pnl_change_pct: Percent PnL change
@@ -273,16 +258,14 @@ class AttributionEngine:
             f"${pnl_change_dollar:+.2f} ({pnl_change_pct:+.2f}%)"
         )
 
-        # Get strategy metadata
-        metadata = get_signal_metadata(target_name) or {}
-        strategy_thesis = metadata.get("thesis", "No thesis available")
-        expected_behavior = metadata.get("regime_preference", "normal")
-        factor_exposure = metadata.get("factors", [])
+        # No per-strategy metadata registry exists (the placeholder signal-metadata
+        # table was removed in WP-0.5a), so the prompt gets neutral defaults.
+        strategy_thesis = "No thesis available"
+        expected_behavior = "normal"
+        factor_exposure: List[str] = []
 
-        # Get position symbols
+        # Position symbols come from the caller
         position_symbols = positions or []
-        if not position_symbols:
-            position_symbols = self.get_positions_for_signal(target_name)
 
         # Fetch news
         news_articles = []
@@ -403,14 +386,15 @@ class AttributionEngine:
         account_id: str,
         date: Optional[datetime] = None,
     ) -> List[PnLAttribution]:
-        """Run daily attribution for portfolio and all signals.
+        """Run daily attribution for the portfolio.
 
         Args:
             account_id: Account ID
             date: Date to analyze (defaults to today)
 
         Returns:
-            List of created attribution records
+            List of created attribution records (empty when the portfolio PnL
+            change does not cross the trigger threshold)
         """
         date = date or datetime.now()
 
@@ -437,28 +421,6 @@ class AttributionEngine:
                 trigger_type="threshold_portfolio",
             )
             results.append(attr)
-
-        # Run attribution for each known signal
-        for signal_name in SIGNAL_METADATA.keys():
-            if signal_name == "main_portfolio":
-                continue  # Already done
-
-            # Get signal-specific PnL (placeholder - would need signal PnL tracking)
-            # For now, use portfolio data as proxy
-            signal_attr = await self.run_attribution(
-                scope="signal",
-                target_name=signal_name,
-                account_id=account_id,
-                date=date,
-                pnl_change_pct=pnl_data["pnl_change_pct"],  # Would be signal-specific
-                pnl_change_dollar=pnl_data[
-                    "pnl_change_dollar"
-                ],  # Would be signal-specific
-                previous_pnl=pnl_data["previous_pnl"],
-                current_pnl=pnl_data["current_pnl"],
-                trigger_type="threshold_signal",
-            )
-            results.append(signal_attr)
 
         return results
 

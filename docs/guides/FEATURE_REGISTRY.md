@@ -54,7 +54,7 @@ The Feature Registry provides centralized definitions for quantitative features 
 ## Using Features in Python
 
 ```python
-from alpha_research.features.features import compute_features, get_feature_registry
+from alpha_research.features.features import get_feature_registry
 
 # Get registry
 registry = get_feature_registry()
@@ -65,17 +65,10 @@ print(f"Total features: {len(features)}")
 
 # List by category
 momentum_features = registry.list_features(FeatureCategory.MOMENTUM)
-
-# Compute features from price data
-import pandas as pd
-df = pd.DataFrame({
-    'date': ['2024-01-01', '2024-01-02', ...],
-    'close': [100.0, 101.0, ...]
-})
-
-# Compute specific features
-result = compute_features(df, ['momentum_20d', 'volatility_60d'], price_col='close')
 ```
+
+The catalogue is metadata only: the computation layer (`compute_features`, `FeaturePipeline`)
+was removed in WP-0.5c. New features belong to the signal contract (EXECUTION_PLAN.md, WP-2.1).
 
 ## Using Features via API
 
@@ -85,18 +78,6 @@ curl http://localhost:8000/api/research/features
 
 # List momentum features
 curl "http://localhost:8000/api/research/features?category=momentum"
-
-# Compute features
-curl -X POST "http://localhost:8000/api/research/features/compute" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "data": [
-      {"date": "2024-01-01", "close": 100},
-      {"date": "2024-01-02", "close": 101}
-    ],
-    "feature_names": ["momentum_20d", "volatility_60d"],
-    "price_col": "close"
-  }'
 ```
 
 ## Adding Custom Features

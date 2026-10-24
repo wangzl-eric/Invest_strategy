@@ -16,7 +16,7 @@ Artifact set per run (under ``data/backtest_runs/<run_id>/``):
     stats_battery.json      PSR/DSR/MinBTL/CI/segments/regime stats
     performance.json        comprehensive return/risk suite (Sortino/Calmar/CAGR/VaR/
                             CVaR/tail ratio/monthly+yearly tables/alpha-beta vs benchmark)
-    engine_reconciliation.json  vectorized vs independent event-driven cross-check
+    engine_reconciliation.json  vectorized vs independent reference-loop cross-check
     sensitivity.json        cost (1x/2x/3x) and parameter (+/-20/40%) grids
     correlations.json       pairwise correlation vs active pool strategies
     gates.json              promotion-gate evaluation
@@ -82,7 +82,7 @@ from alpha_research.review.ledger import (
     derive_hypothesis_id,
     manifest_spec_hash,
 )
-from alpha_research.review.validation import reconcile_event_driven
+from alpha_research.review.validation import reconcile_reference_loop
 from core.universe import TradableRegistry
 
 logger = logging.getLogger(__name__)
@@ -970,11 +970,11 @@ def run_review(
         benchmark_returns = prices[manifest.benchmark].pct_change().dropna()
 
     # Comprehensive return/risk metrics (always-on, dependency-light) + an
-    # independent event-driven cross-check of the vectorized engine.
+    # independent reference-loop cross-check of the vectorized engine.
     performance = compute_performance_metrics(
         primary.daily_returns, benchmark=benchmark_returns
     )
-    reconciliation = reconcile_event_driven(
+    reconciliation = reconcile_reference_loop(
         weights, universe_prices, cost_bps=manifest.cost_model.bps, shift_bars=shift
     )
 

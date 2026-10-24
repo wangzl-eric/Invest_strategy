@@ -112,8 +112,8 @@ you recorded a conclusion, not a method.
 - **What:** Name the specific strategy / signal / runner / manifest / doc / study in
   *this repo* the source touches.
 - **Ask:** Does it **validate**, **challenge**, or **could improve** that artifact? If
-  it contradicts existing code or notes, flag it explicitly (the cerebro
-  contradiction-check rule). Candidate anchors:
+  it contradicts existing code or notes, flag it explicitly (the paper-notes
+  contradiction rule in CLAUDE.md). Candidate anchors:
   - `alpha_research/backtests/runners/` — weights-contract entrypoints
   - `alpha_research/research/pool/<id>/manifest.yaml` — pooled strategies
   - `alpha_research/backtests/stats/` — PSR, deflated Sharpe, CPCV, bootstrap

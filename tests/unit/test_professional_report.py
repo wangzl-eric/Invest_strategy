@@ -153,7 +153,7 @@ def _base_bundle(run_dir, *, n=900):
                 "reconciled": True,
                 "max_daily_return_divergence": 1e-16,
                 "vectorized": {"sharpe": 0.9},
-                "event_driven": {"sharpe": 0.9},
+                "reference": {"sharpe": 0.9},
             }
         )
     )
@@ -162,7 +162,7 @@ def _base_bundle(run_dir, *, n=900):
             {
                 "control": {
                     "primary_engine": "weights_contract_vectorized",
-                    "validation_engines": ["event-driven (Backtrader adapter)"],
+                    "validation_engines": ["independent reference bar loop"],
                     "data_source": "quant_data.api (local-first)",
                     "date_coverage": "2018-01-01 → 2021-06-30",
                     "execution_convention": "close_to_next_open",

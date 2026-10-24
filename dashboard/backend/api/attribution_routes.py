@@ -7,8 +7,8 @@ from typing import List, Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from dashboard.backend.attribution_engine import AttributionEngine
 from core.config import settings
+from dashboard.backend.attribution_engine import AttributionEngine
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +22,7 @@ class AttributionRequest(BaseModel):
     """Request model for running attribution."""
 
     scope: str = "signal"  # 'portfolio' or 'signal'
-    target_name: str  # e.g., 'main_portfolio', 'momentum_tech'
+    target_name: str  # e.g., 'main_portfolio' or a strategy id
     account_id: Optional[str] = None
     date: Optional[str] = None  # ISO format date string
     pnl_change_pct: float
@@ -76,12 +76,6 @@ class AttributionHistoryResponse(BaseModel):
 
     attributions: List[AttributionResponse]
     total: int
-
-
-class SignalListResponse(BaseModel):
-    """Response model for available signals."""
-
-    signals: dict  # {signal_name: metadata}
 
 
 class LLMCreditsResponse(BaseModel):
@@ -156,12 +150,11 @@ async def run_attribution(request: AttributionRequest):
 
 @router.post("/daily", response_model=List[AttributionResponse])
 async def run_daily_attribution(request: DailyAttributionRequest):
-    """Run daily attribution for portfolio and all signals.
+    """Run daily attribution for the portfolio.
 
     This endpoint:
     1. Checks if portfolio PnL crosses threshold
     2. If yes, runs attribution for portfolio
-    3. Runs attribution for each known signal
     """
     try:
         # Parse date if provided
@@ -292,14 +285,6 @@ async def get_attribution_history(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/signals", response_model=SignalListResponse)
-async def get_available_signals():
-    """Get list of available signals with their metadata."""
-    from alpha_research.backtests.strategies import SIGNAL_METADATA
-
-    return SignalListResponse(signals=SIGNAL_METADATA)
-
-
 @router.get("/config/status", response_model=LLMCreditsResponse)
 async def get_llm_status():
     """Check if LLM is configured."""
@@ -317,12 +302,10 @@ async def get_llm_status():
 async def health_check():
     """Health check for attribution service."""
     from core.llm_client import QwenLLMClient
-    from alpha_research.backtests.strategies import SIGNAL_METADATA
 
     client = QwenLLMClient()
 
     return {
         "status": "healthy",
         "llm_configured": client.is_configured,
-        "available_signals": len(SIGNAL_METADATA),
     }
