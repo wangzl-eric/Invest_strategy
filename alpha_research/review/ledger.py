@@ -82,6 +82,12 @@ def manifest_spec_hash(manifest: "Any") -> str:
     signal_inputs = getattr(manifest, "signal_inputs", None)
     if signal_inputs:  # only when set, so existing specs keep their hash
         spec["signal_inputs"] = sorted(signal_inputs)
+    if getattr(manifest, "construction", None) is not None:  # v2 composite (WP-2.3)
+        spec["signals"] = [s.model_dump(mode="json") for s in manifest.signals]
+        spec["combine"] = (
+            manifest.combine.model_dump(mode="json") if manifest.combine else None
+        )
+        spec["construct"] = manifest.construction.model_dump(mode="json")
     blob = json.dumps(spec, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 

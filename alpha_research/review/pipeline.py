@@ -359,8 +359,7 @@ def _param_sensitivity(
     for pname, pval in numeric_params.items():
         for scale in PARAM_SCALES:
             scaled = type(pval)(pval * scale) if isinstance(pval, int) else pval * scale
-            params = dict(manifest.params)
-            params[pname] = scaled
+            params = manifest.runner_params({pname: scaled})
             row: Dict[str, Any] = {
                 "param": pname,
                 "scale": scale,
@@ -895,8 +894,9 @@ def run_review(
     # 1. Data
     # ------------------------------------------------------------------
     price_tickers = list(manifest.universe)
-    if manifest.benchmark and manifest.benchmark not in price_tickers:
-        price_tickers.append(manifest.benchmark)
+    for extra in [manifest.benchmark, *manifest.signal_inputs]:
+        if extra and extra not in price_tickers:
+            price_tickers.append(extra)
     prices = price_loader(price_tickers, start, end)
     if prices is None or prices.empty:
         raise RuntimeError(f"price loader returned no data for {price_tickers}")
@@ -955,7 +955,14 @@ def run_review(
     # ------------------------------------------------------------------
     weights_fn = manifest.resolve_entrypoint()
     universe_prices = prices[[t for t in manifest.universe if t in prices.columns]]
-    weights = weights_fn(universe_prices, macro, dict(manifest.params))
+    signal_cols = [t for t in manifest.signal_inputs if t in prices.columns]
+    weights = weights_fn(
+        prices[list(universe_prices.columns) + signal_cols]
+        if signal_cols
+        else universe_prices,
+        macro,
+        manifest.runner_params(),
+    )
     _validate_weights(weights, manifest)
 
     shift = manifest.rebalance.execution_convention.shift_bars
