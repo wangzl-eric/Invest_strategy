@@ -16,7 +16,7 @@
 > kept, with the gap recorded. **Every entry is a transferable mechanism, not a house call** — if it
 > could not be applied to a different market next year, it does not belong here.
 
-*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list.*
+*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed.*
 
 ---
 
@@ -58,6 +58,7 @@ that `*related:*` edges are reciprocal, and that every relative link in the libr
 | [010](#idea-010) | `risk` | **publication-date-ends-the-in-sample** | 4 | 5 | 4 | **13** |
 | [011](#idea-011) | `risk` | **official-fx-reaction-function-overlay** | 4 | 4 | 5 | **13** |
 | [012](#idea-012) | `risk` | **trailing-window-buffer-undersizing** | 4 | 4 | 5 | **13** |
+| [048](#idea-048) | `method` | **vol-memory-has-two-speeds** | 3 | 5 | 5 | **13** |
 | [013](#idea-013) | `method` | **mechanical-replicant-as-fee-and-skill-audit** | 5 | 4 | 3 | **12** |
 | [014](#idea-014) | `signal` | **reserve-satiation-crossing** | 5 | 4 | 3 | **12** |
 | [015](#idea-015) | `signal` | **effective-vs-marginal-rate-refi-runway** | 4 | 5 | 3 | **12** |
@@ -74,6 +75,7 @@ that `*related:*` edges are reciprocal, and that every relative link in the libr
 | [026](#idea-026) | `risk` | **annualise-the-level-claim-against-the-competing-rate** | 3 | 4 | 4 | **11** |
 | [027](#idea-027) | `method` | **risk-attribution-selects-hedge-instrument** | 3 | 4 | 4 | **11** |
 | [028](#idea-028) | `method` | **decompose-the-headline-aggregate** | 2 | 5 | 4 | **11** |
+| [047](#idea-047) | `regime` | **vix-term-inversion-depth-is-the-stress-state** | 3 | 4 | 4 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [030](#idea-030) | `signal` | **wam-drift-reveals-tenor-demand** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
@@ -234,9 +236,9 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
 *applies to:* Any multi-asset portfolio; SPY vs TLT/DGS10 directly, and the same growth-vs-inflation shock test on Bunds/Euro Stoxx, JGBs/TOPIX, Gilts/FTSE. Actionable decision is the CTA/real-asset allocation size.
 <!-- edges -->
-*related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance
+*related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance · [IDEA-047](#idea-047) the other stress-state variable
 *literature:* [bridgewater2012](../papers/paper_notes_bridgewater2012.md) · [campbell_shiller_1988](../papers/paper_notes_campbell_shiller_1988.md)
-*study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
+*study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md) · [2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
 
 **Statement.** The stock-bond correlation sign is both a position you implicitly hold and the regime variable that selects your diversifier. Growth shocks make bonds hedge equities; inflation/discount-rate shocks make them fall together. Any risk-balanced or levered balanced portfolio is economically short that correlation, so size on the prevailing shock mix rather than the historical average, and when the sign turns positive buy diversification elsewhere (trend, real assets, options) instead of rebalancing into bonds.
 
@@ -248,7 +250,7 @@ lines freely — which is why the graph is one component rather than six.*
 | Durability | **5/5** | Rooted in monetary-policy regime and inflation anchoring — the 1970s-80s positive era and 1998-2020 negative era each ran ~two decades. Supplies the mechanism for the switch, so it survives the switch. |
 | Testability | **5/5** | Verified: SPY, TLT, DGS10, T10YIE, CPIAUCSL all resolve through get_data. T5YIE and DFII10 sit in treasury_yields.parquet but raise ValueError — one registry line each, not a data gap. |
 
-**Evidence so far.** Descriptive and partly self-contradictory. GOAL Exhibit 49 documents the +0.4 to +0.7 correlation shift since 2024; the risk-parity note cites 2022 as a single ex-post counterexample. No systematic regime classification, no count of prior positive-correlation episodes, no ex-ante test. GOAL Exhibits 21-22 show vol-target and momentum overlays recently underperforming static 60/40, cutting against the naive prescription — worth keeping.
+**Evidence so far.** Descriptive and partly self-contradictory. GOAL Exhibit 49 documents the +0.4 to +0.7 correlation shift since 2024; the risk-parity note cites 2022 as a single ex-post counterexample. No systematic regime classification, no count of prior positive-correlation episodes, no ex-ante test. GOAL Exhibits 21-22 show vol-target and momentum overlays recently underperforming static 60/40, cutting against the naive prescription — worth keeping. *Added 2026-10-24 from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md):* daily SPY–TLT correlation went from −0.42 (2003–2020) to +0.05 (2021 – Mar 2025); in SPY's worst 10% of months TLT returned +4.1% before 2021 and −5.2% after (only 7 post-2021 months), and on VIX shock days TLT's +1.0% cushion shrank to +0.2%. One regime over ~4 years, overlapping windows, no significance test — descriptive support for the sign flip, still no ex-ante classification.
 
 **To test later.** SPY and TLT/IEF daily returns (in lake); FRED CPIAUCSL, T10YIE, T5YIE, DGS10, DFII10, INDPRO/PAYEMS for the growth leg; rolling 60d/126d correlation plus a shock decomposition labelling each month growth- or inflation-dominated; a self-built TSMOM composite for the trend-diversifier leg.
 
@@ -432,7 +434,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
 *applies to:* Any trend or MA overlay used as a portfolio hedge; equally applicable to vol-targeting and risk-parity de-risking rules, which share the latency property.
 <!-- edges -->
-*related:* [IDEA-034](#idea-034) why a bleeding hedge gets cut · [IDEA-037](#idea-037) the rule whose latency this bounds · [IDEA-018](#idea-018) hedge value and independence in tension · [IDEA-001](#idea-001) the correlation regime that makes a diversifier necessary
+*related:* [IDEA-034](#idea-034) why a bleeding hedge gets cut · [IDEA-037](#idea-037) the rule whose latency this bounds · [IDEA-018](#idea-018) hedge value and independence in tension · [IDEA-001](#idea-001) the correlation regime that makes a diversifier necessary · [IDEA-047](#idea-047) an ex-ante read of crash duration
 *literature:* [hurst2013](../papers/paper_notes_hurst2013.md) · [daniel_moskowitz_crashes_2016](../papers/paper_notes_daniel_moskowitz_crashes_2016.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
 *platform:* [vol_scaled_momentum proposal](../../alpha_research/research/strategies/vol_scaled_momentum_2026-03-13_rejected/proposal.md)
@@ -804,7 +806,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](2025/11/rates_gs_vol-strategies_2025-11-13.md)
 *applies to:* Any term structure explained by a factor model: implied vol surfaces, the yield curve, credit spread curves by maturity bucket, commodity forward curves.
 <!-- edges -->
-*related:* [IDEA-033](#idea-033) residual is model error at the long end · [IDEA-045](#idea-045) the state variable it scopes · [IDEA-007](#idea-007) the term-premium component it scopes
+*related:* [IDEA-033](#idea-033) residual is model error at the long end · [IDEA-045](#idea-045) the state variable it scopes · [IDEA-007](#idea-007) the term-premium component it scopes · [IDEA-048](#idea-048) the volatility case of horizon matching
 *literature:* [diebold2006](../papers/paper_notes_diebold2006.md) · [nelson1987](../papers/paper_notes_nelson1987.md) · [svensson1994](../papers/paper_notes_svensson1994.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
 
@@ -1136,7 +1138,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
 *applies to:* Any liquid market with a continuous price history; applied to 67 equity index / bond / FX / commodity markets, and transfers to single names, crypto and rates without modification.
 <!-- edges -->
-*related:* [IDEA-013](#idea-013) the fee audit built on it · [IDEA-009](#idea-009) its hedge value is duration-bounded · [IDEA-010](#idea-010) its sample ends at publication · [IDEA-018](#idea-018) its breadth is self-correlated
+*related:* [IDEA-013](#idea-013) the fee audit built on it · [IDEA-009](#idea-009) its hedge value is duration-bounded · [IDEA-010](#idea-010) its sample ends at publication · [IDEA-018](#idea-018) its breadth is self-correlated · [IDEA-048](#idea-048) the vol estimate it scales by
 *literature:* [moskowitz_tsmom_2012](../papers/paper_notes_moskowitz_tsmom_2012.md) · [hurst2013](../papers/paper_notes_hurst2013.md) · [geczy2017](../papers/paper_notes_geczy2017.md) · [asness_momentum_fact_fiction_2014](../papers/paper_notes_asness_momentum_fact_fiction_2014.md) · [daniel_moskowitz_crashes_2016](../papers/paper_notes_daniel_moskowitz_crashes_2016.md)
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md) · [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
 *platform:* [equity_momentum proposal](../../alpha_research/research/strategies/equity_momentum_2026-03-13_blocked/proposal.md) · [vol_scaled_momentum proposal](../../alpha_research/research/strategies/vol_scaled_momentum_2026-03-13_rejected/proposal.md)
@@ -1371,6 +1373,52 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 **To test later.** BLS/FRED-ALFRED release calendar for NFP, CPI and FOMC dates; daily and intraday futures returns to isolate release-day moves; the threshold-proximity and saturation state variables from [IDEA-036](#idea-036) and [IDEA-040](#idea-040); for the structure itself, CME bond-future option implied vols or USD swaption surfaces (gap).
 
+<a id="idea-047"></a>
+### IDEA-047 · vix-term-inversion-depth-is-the-stress-state
+
+`regime` · **status: unvalidated** · **11/15**
+*source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
+*applies to:* Any equity sleeve that can be cut or hedged on a daily clock — SPY/QQQ/IWM and the sector ETFs here; the same read from VSTOXX term structure on Euro Stoxx, and from front-vs-second-month implied vol on any index option market with a listed curve.
+<!-- edges -->
+*related:* [IDEA-001](#idea-001) the other stress-state variable · [IDEA-009](#idea-009) an ex-ante read of crash duration
+
+**Statement.** The VIX/VIX3M ratio measures how much more the market pays for one month of protection than for three; a ratio above 1 says near-term stress is priced above the medium-term level. The information is in the *depth* of the inversion, not its sign: shallow inversion has historically been followed by rebounds, deep inversion by further losses. A gate for the equity sleeve should therefore key on a high threshold (around 1.10) and be tested as a state variable, not wired in at 1.0.
+
+**Mechanism — who pays, why it persists.** Front-month index protection is bought by holders who must hedge now — vol-targeting and risk-parity books de-risking on realised-vol triggers, dealers short gamma, mandated hedgers ahead of reporting dates — and they pay up for the next 30 days regardless of the 3-month view. A deep inversion means that forced demand is still arriving faster than it is absorbed, the state in which deleveraging has not finished; a shallow inversion is typically the end of a short shock, when buyers of protection are about to become sellers of it. Plausible, with named forced buyers, but the split between "not finished" and "about to rebound" is read off one study, not a modelled flow.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | Forced hedgers are identified, but no study has measured their flow against the ratio; the non-monotone result (rebound at 1.00–1.10, losses above 1.10) is an observation the mechanism accommodates rather than predicts. |
+| Durability | **4/5** | Listed VIX futures and the vol-target/risk-parity complex that buys near-dated protection are structural since 2006; the threshold level itself may drift with the size of that complex. |
+| Testability | **4/5** | VIX and VIX3M are in the lake via yfinance (unverified vendor series); a CBOE-sourced or ES-options-derived term structure (WP-1.2 IV features) would make it a verified input. |
+
+**Evidence so far.** From the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) (data to 2025-03-25): VIX > VIX3M on 11% of days since 2006. Mean next-21-session SPY return by VIX/VIX3M bucket: below 0.85 → +0.6%, 1.00–1.10 → +2.7%, above 1.10 → −1.8% (127 overlapping days, so the effective sample is a handful of episodes). No significance test; one study; the deep-inversion bucket is dominated by 2008 and 2020.
+
+**To test later.** VIX, VIX3M (lake), SPY/QQQ/IWM; count independent episodes rather than days; test the gate as a sizing state in the Track D sleeve through the WP-2.2 screen with the embargo intact; compare against a realised-vol gate to see whether the term structure adds anything beyond trailing vol.
+
+<a id="idea-048"></a>
+### IDEA-048 · vol-memory-has-two-speeds
+
+`method` · **status: unvalidated** · **13/15**
+*source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
+*applies to:* Every volatility estimate the platform sizes with — the vol scaling in trend (TSMOM) and risk-parity sleeves, vol-targeted overlays, stop and buffer calibration — on any asset whose volatility clusters: equity indices, rates, FX, commodities.
+<!-- edges -->
+*related:* [IDEA-024](#idea-024) the volatility case of horizon matching · [IDEA-037](#idea-037) the vol estimate it scales by
+
+**Statement.** Volatility does not mean-revert at one speed. A shock's first leg fades in days to a few weeks, but the calm or stressed regime it belongs to persists for about a year. A single half-life — one EWMA span, one OU κ — blends the two, so it is too slow to follow a spike and too fast to remember the regime. Size with a two-factor estimate (fast + slow component), or at minimum a half-life matched to the holding horizon, instead of ln2/κ from a one-session fit.
+
+**Mechanism — who pays, why it persists.** This is a statistical property, not a premium: fast decay comes from liquidity shocks and forced flow clearing within days; the slow component is the macro and policy regime, which changes on business-cycle clocks. The payoff is avoided mis-sizing — a vol-targeter on one short span re-levers into a regime that is still stressed and de-levers late into a calm one — so the "counterparty" is our own sizing error, which is why the economic score is modest.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | No payer: the gain is better risk estimation, not a transfer. The two-speed structure has a clear economic reading (liquidity shocks vs regimes), which keeps it above a pure pattern. |
+| Durability | **5/5** | Long memory in volatility is one of the most stable stylised facts in finance, documented across asset classes and decades; it does not depend on anyone failing to notice it. |
+| Testability | **5/5** | Everything needed is in the lake (VIX, ETF returns); the study's `vix_drift.py` already fits the horizon half-lives and the two-component autocorrelation. |
+
+**Evidence so far.** From the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), log VIX 1990–2025: a constant OU fit gives a 36-session half-life, but the half-life implied at horizon h is 36 sessions at h=1, 67 at h=21 and 170 at h=252, outside the band of 200 simulated OU paths from h ≈ 5. The autocorrelation fits ρ(h) ≈ 0.27·b₁ʰ + 0.73·b₂ʰ with half-lives of 17 and 270 sessions; the largest spikes retrace half in 2–6 sessions, so there is likely a third, jump-like fast part. Caveats: overlapping long-horizon regressions, few independent slow cycles in 35 years, a Gaussian null without jumps. Shown on implied vol (VIX), not yet on the realised-vol estimates the sleeves actually use.
+
+**To test later.** Repeat the horizon half-life test on realised vol of SPY, TLT, GLD and the futures roots; compare a one-span EWMA against a two-component estimate as the vol scaler in the Track A TSMOM signal ([IDEA-037](#idea-037)) on forecast error and on turnover; the gain must survive the WP-2.2 screen, since a better vol estimate often only changes turnover.
+
 ---
 
 ## Merges and independent arrivals
@@ -1439,6 +1487,8 @@ the outward edges: 85 idea-to-idea anchor links, 57 `*source:*` links from each 
 105 digest back-links to the pool, and per-entry `*literature:*` / `*study:*` / `*platform:*` lines
 pointing into `../papers/`, `../studies/` and `alpha_research/`. 588 relative links now resolve, zero
 broken. **No score, wording or ranking of any entry's analysis was altered.**
+
+**Study pass, 2026-10-24 (two entries from a platform study; owner decision KNOW-5).** The [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) produced three leads. Two are new mechanisms and took the next unused IDs: [IDEA-047](#idea-047) (inversion depth as the stress state, 3/4/4) and [IDEA-048](#idea-048) (two-speed volatility memory, 3/5/5). The third — the 2021 stock–bond break — is the mechanism [IDEA-001](#idea-001) already states, so it was recorded as evidence on that entry rather than minted as a duplicate. Four reciprocal edges were added (047–001, 047–009, 048–024, 048–037); the Shape counts in *How the pool interconnects* describe the 46-idea pool of 2026-08-17. No existing score changed.
 
 Repairing the references came first, because linkifying a wrong ID only makes it wrong and clickable.
 Nine references pointed at the wrong entry — the 2026-08-11 pass above fixed thirteen and left these,
