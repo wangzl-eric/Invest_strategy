@@ -20,6 +20,7 @@ from dashboard.backend.api.backtest_routes import router as backtest_router
 from dashboard.backend.api.data_health_routes import router as data_health_router
 from dashboard.backend.api.data_routes import router as data_router
 from dashboard.backend.api.execution_routes import router as execution_router
+from dashboard.backend.api.ideas_routes import router as ideas_router
 from dashboard.backend.api.market_routes import router as market_router
 from dashboard.backend.api.news_routes import router as news_router
 from dashboard.backend.api.reporting_routes import router as reporting_router
@@ -124,6 +125,7 @@ app.include_router(news_router, prefix="/api", tags=["news"])
 app.include_router(attribution_router, prefix="/api", tags=["attribution"])
 app.include_router(data_router, prefix="/api", tags=["data-management"])
 app.include_router(data_health_router, prefix="/api", tags=["data-health"])
+app.include_router(ideas_router, prefix="/api", tags=["ideas"])
 app.include_router(execution_router, prefix="/api", tags=["execution"])
 app.include_router(research_router, prefix="/api", tags=["research"])
 if websocket_router:

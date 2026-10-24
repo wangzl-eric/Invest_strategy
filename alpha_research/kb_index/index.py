@@ -58,6 +58,23 @@ CREATE TABLE IF NOT EXISTS sources (
 CREATE VIRTUAL TABLE IF NOT EXISTS atoms_fts
     USING fts5(id UNINDEXED, slug, body, tokenize='porter unicode61');
 
+-- Funnel fields of mechanisms (WP-2.4): the queue reads these.
+CREATE TABLE IF NOT EXISTS cards (
+    atom_id       TEXT PRIMARY KEY,
+    tradable_via  TEXT NOT NULL,
+    evidence_tier TEXT NOT NULL,
+    family        TEXT NOT NULL,
+    data          TEXT NOT NULL,
+    role          TEXT NOT NULL DEFAULT 'alpha',
+    sketch        TEXT,
+    n_screens     INTEGER NOT NULL DEFAULT 0,
+    last_screen   TEXT,
+    last_verdict  TEXT,
+    role_note     TEXT
+);
+CREATE INDEX IF NOT EXISTS cards_family ON cards(family);
+CREATE INDEX IF NOT EXISTS cards_role   ON cards(role);
+
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
@@ -86,6 +103,10 @@ def connect() -> sqlite3.Connection:
     DB.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB)
     con.row_factory = sqlite3.Row
+    # the index is disposable: a cards table from before the role field is rebuilt
+    cols = {r[1] for r in con.execute("PRAGMA table_info(cards)")}
+    if cols and "role" not in cols:
+        con.execute("DROP TABLE cards")
     con.executescript(SCHEMA)
     return con
 
@@ -97,6 +118,7 @@ def build() -> dict:
         con.execute("DELETE FROM edges")
         con.execute("DELETE FROM sources")
         con.execute("DELETE FROM atoms_fts")
+        con.execute("DELETE FROM cards")
         atoms = parser.all_atoms()
         for a in atoms:
             con.execute(
@@ -121,6 +143,25 @@ def build() -> dict:
                 "INSERT INTO atoms_fts (id,slug,body) VALUES (?,?,?)",
                 (a.id, a.slug.replace("-", " "), a.body),
             )
+            if a.card is not None:
+                c = a.card
+                last = c.screens[-1] if c.screens else (None, None)
+                con.execute(
+                    "INSERT INTO cards VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    (
+                        a.id,
+                        c.tradable_via,
+                        c.evidence_tier,
+                        c.family,
+                        c.data,
+                        c.role,
+                        c.sketch,
+                        len(c.screens),
+                        last[0],
+                        last[1],
+                        c.role_note,
+                    ),
+                )
             for s in a.sources:
                 con.execute("INSERT OR IGNORE INTO sources VALUES (?,?)", (a.id, s))
             for e in a.edges:

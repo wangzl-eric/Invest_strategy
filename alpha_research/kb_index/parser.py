@@ -15,7 +15,7 @@ from __future__ import annotations
 import dataclasses
 import pathlib
 import re
-from typing import Iterator
+from typing import Iterator, NamedTuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 IDEAS = ROOT / "knowledge/reports/IDEAS.md"
@@ -50,6 +50,48 @@ class Atom:
     body: str = ""
     sources: tuple = ()
     edges: tuple = ()
+    card: "Card | None" = None  # mechanisms only (WP-2.4)
+
+
+class Screen(NamedTuple):
+    """One ``*screen:*`` line: ``date · **VERDICT** · signal · spec `hash` · summary``."""
+
+    date: str
+    verdict: str
+    signal: str = ""
+    spec: str = ""
+    summary: str = ""
+
+
+@dataclasses.dataclass
+class Card:
+    """The funnel fields of a mechanism (legend: IDEAS.md "Card fields and lifecycle")."""
+
+    tradable_via: str
+    evidence_tier: str
+    family: str
+    data: str
+    role: str = (
+        "alpha"  # alpha | conditioner | risk | method (owner decision 2026-10-24)
+    )
+    sketch: str = ""
+    screens: tuple = ()  # Screen per *screen:* line, oldest first
+    role_note: str = ""  # the *role:* line: why a non-alpha card is kept as an input
+
+
+CARD_RE = re.compile(
+    r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
+    r" · role `(\w+)`$",
+    re.M,
+)
+# the label is `id` or [`id`](path to signal.yaml); signal / spec / summary are optional so
+# a hand-written line still yields its date and verdict
+SCREEN_RE = re.compile(
+    r"^\*screen:\* (\d{4}-\d{2}-\d{2}) · \*\*(\w+)\*\*"
+    r"(?: · \[?`([^`]+)`(?:\]\([^)]*\))?)?(?: · spec `(\w+)`)?(?: · (.+))?$",
+    re.M,
+)
+ROLE_RE = re.compile(r"^\*role:\* (\d{4}-\d{2}-\d{2} · .+)$", re.M)
 
 
 def _frontmatter(text: str) -> dict:
@@ -67,7 +109,7 @@ def _frontmatter(text: str) -> dict:
 
 
 def mechanisms() -> Iterator[Atom]:
-    """Parse the 46-entry single-file mechanism pool."""
+    """Parse the single-file mechanism pool (knowledge/reports/IDEAS.md)."""
     text = IDEAS.read_text(encoding="utf-8")
     parts = re.split(r'\n<a id="idea-(\d{3})"></a>\n### IDEA-\d{3} · (\S+)\n', text)
     rel = str(IDEAS.relative_to(ROOT))
@@ -102,6 +144,19 @@ def mechanisms() -> Iterator[Atom]:
                 r"\[([^\]]+)\]\((\d{4}(?:/\d{2})?/[^)]+\.md)\)", body
             )
         )
+        card = CARD_RE.search(body)
+        if card:
+            sketch = re.search(r"^\*sketch:\* (.+)$", body, re.M)
+            note = ROLE_RE.search(body)
+            atom.card = Card(
+                *card.groups(),
+                sketch=sketch.group(1).strip() if sketch else "",
+                screens=tuple(
+                    Screen(*(g or "" for g in m.groups()))
+                    for m in SCREEN_RE.finditer(body)
+                ),
+                role_note=note.group(1).strip() if note else "",
+            )
         line = re.search(r"^\*related:\*(.*)$", body, re.M)
         if line:
             atom.edges = tuple(
@@ -198,6 +253,21 @@ def agreement() -> dict:
             for a in mechs
             if None not in (a.econ, a.dur, a.test)
             and a.econ + a.dur + a.test == a.total
+        ),
+        "cards_parser": sum(1 for a in mechs if a.card is not None),
+        "cards_checker": sum(
+            1
+            for chunk in re.split(r"^### IDEA-", text, flags=re.M)[1:]
+            if CARD_RE.search(chunk)
+        ),
+        "inputs_parser": sum(
+            1 for a in mechs if a.card and a.card.role in ("conditioner", "risk")
+        ),
+        "inputs_checker": sum(
+            1
+            for chunk in re.split(r"^### IDEA-", text, flags=re.M)[1:]
+            for m in CARD_RE.finditer(chunk)
+            if m.group(5) in ("conditioner", "risk")
         ),
         "concepts": len(list(concepts())),
         "verdicts": len(list(verdicts())),

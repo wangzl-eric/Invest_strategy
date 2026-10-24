@@ -54,6 +54,42 @@ class TestIBKRFixed:
         )
 
 
+class TestIBKRTiered:
+    def test_pass_through_fees_sit_outside_the_minimum_and_cap(self):
+        px = pd.DataFrame({"A": 100.0}, index=IDX[:1])
+        tiered = IBKRFixedCost(
+            nav=50_000,
+            per_share=0.0035,
+            min_per_order=0.35,
+            pass_through_per_share=0.0018,
+            regulatory_bps=0.14,
+        )
+        # $200 = 2 sh: commission floored at $0.35, then pass-through + SEC on top
+        small = pd.DataFrame({"A": [0.004]}, index=IDX[:1])
+        assert tiered(small, px).iloc[0] == pytest.approx(
+            (0.35 + 2 * 0.0018 + 200 * 0.14e-4) / 50_000
+        )
+        # $40 at $0.01 = 4000 sh: commission capped at 1% ($0.40), pass-through is not
+        cheap = pd.DataFrame({"A": 0.01}, index=IDX[:1])
+        tiny = pd.DataFrame({"A": [0.0008]}, index=IDX[:1])
+        assert tiered(tiny, cheap).iloc[0] == pytest.approx(
+            (0.40 + 4000 * 0.0018 + 40 * 0.14e-4) / 50_000
+        )
+
+    def test_zero_pass_through_is_the_fixed_formula(self):
+        px = pd.DataFrame({"A": 37.0, "B": 412.0}, index=IDX)
+        dw = pd.DataFrame(
+            {"A": [0.3, 0.0, 0.05, 0.0, 0.2], "B": [0.1, 0.02, 0.0, 0.4, 0.0]},
+            index=IDX,
+        )
+        pd.testing.assert_series_equal(
+            IBKRFixedCost(nav=80_000)(dw, px),
+            IBKRFixedCost(nav=80_000, pass_through_per_share=0.0, regulatory_bps=0.0)(
+                dw, px
+            ),
+        )
+
+
 class TestOpenFills:
     def test_new_position_earns_open_to_close_old_earns_gap(self):
         idx = pd.bdate_range("2024-01-01", periods=25)
@@ -106,7 +142,7 @@ def _lineage(r):
 class TestReviewResolution:
     def test_default_cost_model_comes_from_config(self, tmp_path, test_db):
         r = _run(tmp_path, test_db, _make_manifest())
-        assert _lineage(r)["execution"]["cost_model"] == "ibkr_fixed"
+        assert _lineage(r)["execution"]["cost_model"] == "ibkr_tiered"
 
     def test_explicit_proportional_is_respected(self, tmp_path, test_db):
         r = _run(

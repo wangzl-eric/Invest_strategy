@@ -37,7 +37,7 @@ execution:
   no_trade_band: true
 
 costs:
-  default_model: ibkr_fixed      # switch to ibkr_tiered once the owner confirms the commission plan
+  default_model: ibkr_tiered     # owner's plan, confirmed 2026-10-24 (RF-OWN-1, D20)
   financing_spread: 0.015        # added to the risk-free rate on gross exposure > 1
   risk_free_series: DTB3         # FRED, PIT (1-day lag)
   cash_instruments: [BIL, SGOV]  # BIL before SGOV's 2020 inception

@@ -156,6 +156,7 @@ def screen(
                 "error": ledger_error,
             },
             "family": manifest.family,
+            "spec_hash": manifest.spec_hash(),
             "evidence_tier": manifest.evidence_tier,
             "idea_ids": manifest.idea_ids,
             "embargo_cutoff": str(cutoff.date()),

@@ -330,6 +330,21 @@ working paper; **this is what carries into stage 2.**
      the regime ending.
    - **Testability** — 5 = data already in the lake; 3 = reachable public source; 1 = needs
      proprietary data (swaption vols, dealer inventory, OIS strips). **Name the series or the gap.**
+5b. **Fill the card** (WP-2.4) — every entry carries two machine-read lines right after its edge
+   block, before `**Statement.**`, and a new entry starts at `**status: unvalidated**`:
+   ```
+   *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
+   *sketch:* one line — the signal you would code (inputs → score → what it trades)
+   ```
+   `tradable via` ∈ etf · futures · options · signal_only · process (`process` = a method that
+   changes how we research or size; it is never queued as a trade, and its family is `process`);
+   `role` ∈ alpha · conditioner · risk · method (what the idea is *for* — a return stream, a gate on
+   another signal, sizing/hedging, or a process; `method` ⇒ `process`, and a `process` card is never
+   `alpha`);
+   `evidence` is `novel` unless the owner says the effect is documented; `family` is the predicted
+   correlation family (legend in IDEAS.md "Card fields and lifecycle"); `data` is read off
+   Testability — 5–4 `in_lake`, 3 `reachable`, 2–1 `gap` (the checker enforces this). See
+   `/idea-card` for the full rules.
 6. **Check for an existing entry first.** The same mechanism arriving from a second, independent
    report is *one* idea with two sources — and the independent arrival is itself evidence worth
    noting. Merge into the existing entry and strengthen its mechanism write-up; do not create a
@@ -339,7 +354,7 @@ working paper; **this is what carries into stage 2.**
    and re-scoring an idea re-sorts the pool, so renumbering on every pass silently invalidates
    every cross-reference in the library. Rank is a *display order*, not an identity. A new idea
    takes the next unused number regardless of where it sorts.
-8. **Verify before finishing:** `python3 scripts/check_ideas_integrity.py` — checks IDs are unique
+8. **Verify before finishing:** `python3 scripts/check_ideas_integrity.py` — checks every card is well formed, IDs are unique
    and anchored, the summary table matches the entries and is sorted, each entry's three scores sum
    to its stated total, and every `IDEA-0NN` referenced anywhere in the library resolves. Fix any
    failure; do not hand back a pool that fails this.

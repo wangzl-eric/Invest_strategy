@@ -16,7 +16,7 @@
 > kept, with the gap recorded. **Every entry is a transferable mechanism, not a house call** — if it
 > could not be applied to a different market next year, it does not belong here.
 
-*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list.*
+*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed.*
 
 ---
 
@@ -42,6 +42,41 @@ that `*related:*` edges are reciprocal, and that every relative link in the libr
 
 ---
 
+## Card fields and lifecycle (WP-2.4, 2026-10-24)
+
+Every entry carries a machine-read card under its edge block, so the funnel can queue it:
+
+```
+*card:* tradable via `etf` · evidence `novel` · family `ts_momentum` · data `in_lake` · role `alpha`
+*role:* 2026-10-24 · only on a non-alpha card, right under *card:*: the evidence it is still useful (required once screened out)
+*sketch:* one line — the signal you would code
+```
+
+| Field | Values | Meaning |
+|---|---|---|
+| tradable via | `etf` · `futures` · `options` · `signal_only` · `process` | how it would be traded today; `process` = a method that changes research or sizing, never queued as a trade |
+| evidence | `documented` · `novel` | the DSR tier; `novel` (stricter) until the owner sets it — the signal ledger fixes it on the first screen |
+| family | `ts_momentum` · `xs_momentum` · `carry` · `value` · `defensive_vol` · `macro_regime` · `flow_positioning` · `rates_curve` · `credit` · `process` | the predicted correlation family — screens are counted and FDR-corrected per family |
+| data | `in_lake` · `reachable` · `gap` | read off Testability (≥4 / 3 / ≤2) and checked against it |
+| role | `alpha` · `conditioner` · `risk` · `method` | what the idea is *for* (owner decision 2026-10-24): `alpha` a standalone return stream; `conditioner` a state variable or gate that improves another signal or strategy; `risk` sizing, hedging or drawdown control; `method` a process — only on `tradable via process`, and a `process` card is never `alpha` |
+
+**Status** is the lifecycle: `unvalidated` (in the pool) → `selected` → `screening` → `screened-pass` /
+`screened-fail` → `proposal` → `formal-review` → `pooled`, or `graveyard` on a KILL. Each screen adds a
+`*screen:*` line (date, verdict, signal spec, key numbers); a `screened-*` status without one fails the
+integrity check. The queue (`python -m alpha_research.ideas queue`) ranks `unvalidated` cards with role
+`alpha` by the `queue_scoring` weights in `factory_config.yaml`; at most three cards are in
+`selected`/`screening` at once.
+
+**Role is not status.** Status says where an idea stands in the *alpha* funnel; role says what it is
+for. A factor that fails the screen as standalone alpha can still help research indirectly — as a
+conditioner, a risk input, or replicated in another market — so a `screened-fail` (or `graveyard`) card
+with role `conditioner` / `risk` is a **research input, not dead**: it must carry a `*role:*` line (date
+· the evidence it is still useful, with a link), and `python -m alpha_research.ideas inputs` lists every
+conditioner / risk card with that evidence. Set it with
+`python -m alpha_research.ideas role IDEA-0NN conditioner --date YYYY-MM-DD --note "..."`.
+
+---
+
 ## The pool at a glance
 
 | # | Type | Idea | Econ | Dur | Test | Total |
@@ -58,6 +93,7 @@ that `*related:*` edges are reciprocal, and that every relative link in the libr
 | [010](#idea-010) | `risk` | **publication-date-ends-the-in-sample** | 4 | 5 | 4 | **13** |
 | [011](#idea-011) | `risk` | **official-fx-reaction-function-overlay** | 4 | 4 | 5 | **13** |
 | [012](#idea-012) | `risk` | **trailing-window-buffer-undersizing** | 4 | 4 | 5 | **13** |
+| [048](#idea-048) | `method` | **vol-memory-has-two-speeds** | 3 | 5 | 5 | **13** |
 | [013](#idea-013) | `method` | **mechanical-replicant-as-fee-and-skill-audit** | 5 | 4 | 3 | **12** |
 | [014](#idea-014) | `signal` | **reserve-satiation-crossing** | 5 | 4 | 3 | **12** |
 | [015](#idea-015) | `signal` | **effective-vs-marginal-rate-refi-runway** | 4 | 5 | 3 | **12** |
@@ -74,6 +110,7 @@ that `*related:*` edges are reciprocal, and that every relative link in the libr
 | [026](#idea-026) | `risk` | **annualise-the-level-claim-against-the-competing-rate** | 3 | 4 | 4 | **11** |
 | [027](#idea-027) | `method` | **risk-attribution-selects-hedge-instrument** | 3 | 4 | 4 | **11** |
 | [028](#idea-028) | `method` | **decompose-the-headline-aggregate** | 2 | 5 | 4 | **11** |
+| [047](#idea-047) | `regime` | **vix-term-inversion-depth-is-the-stress-state** | 3 | 4 | 4 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [030](#idea-030) | `signal` | **wam-drift-reveals-tenor-demand** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
@@ -234,9 +271,11 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
 *applies to:* Any multi-asset portfolio; SPY vs TLT/DGS10 directly, and the same growth-vs-inflation shock test on Bunds/Euro Stoxx, JGBs/TOPIX, Gilts/FTSE. Actionable decision is the CTA/real-asset allocation size.
 <!-- edges -->
-*related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance
+*related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance · [IDEA-047](#idea-047) the other stress-state variable
 *literature:* [bridgewater2012](../papers/paper_notes_bridgewater2012.md) · [campbell_shiller_1988](../papers/paper_notes_campbell_shiller_1988.md)
-*study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
+*study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md) · [2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
+*sketch:* rolling 63/126d SPY–TLT correlation sign (growth vs inflation shock mix) sets the bond weight and switches the diversifier to trend/real assets when positive
 
 **Statement.** The stock-bond correlation sign is both a position you implicitly hold and the regime variable that selects your diversifier. Growth shocks make bonds hedge equities; inflation/discount-rate shocks make them fall together. Any risk-balanced or levered balanced portfolio is economically short that correlation, so size on the prevailing shock mix rather than the historical average, and when the sign turns positive buy diversification elsewhere (trend, real assets, options) instead of rebalancing into bonds.
 
@@ -248,7 +287,7 @@ lines freely — which is why the graph is one component rather than six.*
 | Durability | **5/5** | Rooted in monetary-policy regime and inflation anchoring — the 1970s-80s positive era and 1998-2020 negative era each ran ~two decades. Supplies the mechanism for the switch, so it survives the switch. |
 | Testability | **5/5** | Verified: SPY, TLT, DGS10, T10YIE, CPIAUCSL all resolve through get_data. T5YIE and DFII10 sit in treasury_yields.parquet but raise ValueError — one registry line each, not a data gap. |
 
-**Evidence so far.** Descriptive and partly self-contradictory. GOAL Exhibit 49 documents the +0.4 to +0.7 correlation shift since 2024; the risk-parity note cites 2022 as a single ex-post counterexample. No systematic regime classification, no count of prior positive-correlation episodes, no ex-ante test. GOAL Exhibits 21-22 show vol-target and momentum overlays recently underperforming static 60/40, cutting against the naive prescription — worth keeping.
+**Evidence so far.** Descriptive and partly self-contradictory. GOAL Exhibit 49 documents the +0.4 to +0.7 correlation shift since 2024; the risk-parity note cites 2022 as a single ex-post counterexample. No systematic regime classification, no count of prior positive-correlation episodes, no ex-ante test. GOAL Exhibits 21-22 show vol-target and momentum overlays recently underperforming static 60/40, cutting against the naive prescription — worth keeping. *Added 2026-10-24 from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md):* daily SPY–TLT correlation went from −0.42 (2003–2020) to +0.05 (2021 – Mar 2025); in SPY's worst 10% of months TLT returned +4.1% before 2021 and −5.2% after (only 7 post-2021 months), and on VIX shock days TLT's +1.0% cushion shrank to +0.2%. One regime over ~4 years, overlapping windows, no significance test — descriptive support for the sign flip, still no ex-ante classification.
 
 **To test later.** SPY and TLT/IEF daily returns (in lake); FRED CPIAUCSL, T10YIE, T5YIE, DGS10, DFII10, INDPRO/PAYEMS for the growth leg; rolling 60d/126d correlation plus a shock decomposition labelling each month growth- or inflation-dominated; a self-built TSMOM composite for the trend-diversifier leg.
 
@@ -260,6 +299,8 @@ lines freely — which is why the graph is one component rather than six.*
 *applies to:* Any packaged derivative sold alongside a directional view: swaption ladders and 1x2s in rates, structured notes and autocallables in equities, range accruals and dual-currency deposits in FX, accumulators in commodities.
 <!-- edges -->
 *related:* [IDEA-020](#idea-020) same convexity geometry, sell side · [IDEA-043](#idea-043) score direction and packaging apart · [IDEA-026](#idea-026) a target with no horizon
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Compute a packaged trade's payoff geometry independently of its label before accepting it: maximum profit, the point at which being right stops paying, and the breakeven expressed in the same units as the seller's own volatility statistics. A direction call and the structure sold alongside it are two different products deserving two different credibility scores — the direction is free to publish, the structure is inventory.
 
@@ -286,6 +327,8 @@ lines freely — which is why the graph is one component rather than six.*
 *literature:* [carr_wu_vrp_2009](../papers/paper_notes_carr_wu_vrp_2009.md) · [cremers_halling_weinbaum_2015](../papers/paper_notes_cremers_halling_weinbaum_2015.md) · [rates_vrp](../papers/paper_notes_rates_vrp.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md) · [2026-06-24_volatility_workstation](../studies/2026-06-24_volatility_workstation/README.md)
 *platform:* [vol_conditioned_reversal_v1 manifest](../../alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml) · [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** A selection or evaluation statistic must span the moments the premium actually lives in. Where the P&L identity is quadratic in a state variable (P&L ~ 0.5*Gamma*S^2*(sigma_IV^2 - sigma_RV^2)*dt) or the premium exists to compensate crash risk, a Sharpe- or carry-to-vol ranking is a category error: it loads onto the very risk being paid for and reports it as skill. Skew, kurtosis and max drawdown become mandatory columns, and the selector itself should be penalised by the higher moments rather than reported next to them.
 
@@ -311,6 +354,8 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-001](#idea-001) the correlation it is short · [IDEA-008](#idea-008) the premium for levering it · [IDEA-025](#idea-025) where the Sharpe gain is not
 *literature:* [bridgewater2012](../papers/paper_notes_bridgewater2012.md)
 *platform:* [advanced_analytics.py](../../alpha_research/portfolio/advanced_analytics.py)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Restate any allocation in risk-contribution space before calling it diversified. When two sleeves differ in volatility by a factor k, capital weights understate the high-vol sleeve's variance share by roughly k-squared; at k=3 a 60/40 split is ~90% equity risk. Applies within sleeves too — sector, country and factor weights lie the same way.
 
@@ -336,6 +381,8 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-006](#idea-006) contrast: OPPOSITE sign, never aggregate · [IDEA-042](#idea-042) tension: sizes the effect down · [IDEA-030](#idea-030) reads the same tenor demand · [IDEA-007](#idea-007) supplies the global duration channel
 *literature:* [litterman1991](../papers/paper_notes_litterman1991.md) · [bernanke2020](../papers/paper_notes_bernanke2020.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
+*card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `reachable` · role `alpha`
+*sketch:* issuance share minus purchase share by tenor bucket → underweight the duration ETF (SHY/IEF/TLT) in the losing sector
 
 **Statement.** The published sovereign issuance calendar combined with the central bank's purchase-taper schedule identifies WHICH curve sector underperforms, independent of the level view: the loser is the tenor that simultaneously loses the central bank's price-insensitive bid and lacks a natural mandated buyer, while the tenor whose supply is cut below mandated-buyer absorption capacity gets structurally over-bid. Express as a curve fly shorting the squeezed body, not as an outright duration short.
 
@@ -359,6 +406,8 @@ lines freely — which is why the graph is one component rather than six.*
 *applies to:* JGBs and JPY rates in the source instance; generalises to NBIM, Korean NPS, Dutch/Danish pensions in the EUR long end, and month/quarter-end rebalancing of US 60/40 and target-date mandates.
 <!-- edges -->
 *related:* [IDEA-005](#idea-005) contrast: OPPOSITE sign, never aggregate · [IDEA-022](#idea-022) contrast: forced but trend-following · [IDEA-030](#idea-030) the same holder's tenor drift · [IDEA-035](#idea-035) the demand-side falsification
+*card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `reachable` · role `alpha`
+*sketch:* drift of a 60/40 book from its band near month/quarter end → lean with the rebalancing flow into the leg that fell (SPY vs TLT)
 
 **Statement.** A large asset owner held to a benchmark band rebalances into whatever fell, so its flow is a decreasing function of the asset's own return — stabilising by construction and mechanically incapable of generating a trend. Sign and rough size are computable ex ante from public target weights, band limits, AUM and observable sleeve returns. Treat it as forecastable liquidity supply, and never aggregate it with momentum-driven flow, which carries the opposite sign convention.
 
@@ -385,6 +434,8 @@ lines freely — which is why the graph is one component rather than six.*
 *literature:* [cochrane_piazzesi_2005](../papers/paper_notes_cochrane_piazzesi_2005.md) · [kimwright2005](../papers/paper_notes_kimwright2005.md) · [duffee2002](../papers/paper_notes_duffee2002.md) · [litterman1991](../papers/paper_notes_litterman1991.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
 *platform:* [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md)
+*card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `reachable` · role `alpha`
+*sketch:* split a 10y move into term premium vs expected path (ACM) → size the long-duration response only to the term-premium part
 
 **Statement.** When transmitting a global rate move to any long-dated risky duration, decompose the driver before sizing the response: foreign and EM 10y local yields load on the US term-premium component roughly 3x more strongly than on the risk-neutral expected-policy-path component (median t of 6-8 vs about 2 across 16 EMs). A 25bp UST selloff driven by term premium is a materially different event for foreign long ends than the same 25bp driven by repricing the Fed path.
 
@@ -410,6 +461,8 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-004](#idea-004) the risk-weight identity · [IDEA-025](#idea-025) not merged: return source vs diagnostic · [IDEA-001](#idea-001) the correlation the leverage rides on
 *literature:* [frazzini_pedersen_bab_2014](../papers/paper_notes_frazzini_pedersen_bab_2014.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
+*card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `alpha`
+*sketch:* hold the low-vol, high-Sharpe sleeve vol-targeted up rather than the high-vol sleeve at 1x
 
 **Statement.** Prefer levering a high-Sharpe low-volatility asset up to your target volatility over holding a lower-Sharpe high-volatility asset at 1x. The compensation is not for bearing volatility, it is for being willing and able to borrow — so how you reach target vol is a return source, not plumbing.
 
@@ -432,10 +485,12 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
 *applies to:* Any trend or MA overlay used as a portfolio hedge; equally applicable to vol-targeting and risk-parity de-risking rules, which share the latency property.
 <!-- edges -->
-*related:* [IDEA-034](#idea-034) why a bleeding hedge gets cut · [IDEA-037](#idea-037) the rule whose latency this bounds · [IDEA-018](#idea-018) hedge value and independence in tension · [IDEA-001](#idea-001) the correlation regime that makes a diversifier necessary
+*related:* [IDEA-034](#idea-034) why a bleeding hedge gets cut · [IDEA-037](#idea-037) the rule whose latency this bounds · [IDEA-018](#idea-018) hedge value and independence in tension · [IDEA-001](#idea-001) the correlation regime that makes a diversifier necessary · [IDEA-047](#idea-047) an ex-ante read of crash duration
 *literature:* [hurst2013](../papers/paper_notes_hurst2013.md) · [daniel_moskowitz_crashes_2016](../papers/paper_notes_daniel_moskowitz_crashes_2016.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
 *platform:* [vol_scaled_momentum proposal](../../alpha_research/research/strategies/vol_scaled_momentum_2026-03-13_rejected/proposal.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `risk`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** A trend or moving-average rule hedges only those drawdowns lasting longer than its signal latency. All three canonical crisis wins (1929-32, 2000-02, 2008) are multi-month-to-multi-year declines; a 12-month lookback cannot flip short inside a one-month crash. The right question about any trend allocation is not 'does it have crisis alpha' but 'does its lookback match the duration of the crisis I am hedging' — a design parameter, not an empirical discovery.
 
@@ -462,6 +517,8 @@ lines freely — which is why the graph is one component rather than six.*
 *literature:* [baltussen2021](../papers/paper_notes_baltussen2021.md) · [geczy2017](../papers/paper_notes_geczy2017.md)
 *study:* [2026-06-17_advances_financial_ml](../books/2026-06-17_advances_financial_ml/study_hypotheses.md)
 *platform:* [manifest.py — no publication_date field](../../alpha_research/backtests/strategies/manifest.py) · [pit.py — the series-level analogue](../../alpha_research/quant_data/pit.py)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Treat the publication date of any vendor-authored strategy note as the exact end of its in-sample period, and size on post-publication evidence only — or, absent enough post-publication history, haircut the reported Sharpe by roughly a third to a half before it enters any allocation. Extend the same rule to internal backtests whose parameters were chosen while looking at the full sample.
 
@@ -489,6 +546,8 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-031](#idea-031) trigger is direction of travel, not level · [IDEA-023](#idea-023) the funder whose vol it manages
 *literature:* [fama1984](../papers/paper_notes_fama1984.md) · [obstfeld2005](../papers/paper_notes_obstfeld2005.md) · [gopinath2021](../papers/paper_notes_gopinath2021.md)
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md)
+*card:* tradable via `signal_only` · evidence `novel` · family `macro_regime` · data `in_lake` · role `risk`
+*sketch:* realised FX vol and level vs the authority's past intervention triggers → intervention-risk state (FX not in the ETF list)
 
 **Statement.** Where an official body defends a currency, the tradable edge is not direction but the authority's reaction function, which is triggered by realized volatility and momentum extremes rather than by a price level. Convert it into a position-management overlay on the carry trade: cut or flatten at a momentum extreme (14-day RSI > 80), exit on the shock day (a daily range several times normal), and re-enter roughly one month after the intervention once the pair has bottomed and rebounded.
 
@@ -513,6 +572,8 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-039](#idea-039) the backstop that censored the window · [IDEA-014](#idea-014) the crossing the buffer must survive
 *study:* [2026-06-17_advances_financial_ml](../books/2026-06-17_advances_financial_ml/study_hypotheses.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** A tail buffer calibrated on a trailing window that excludes the regime it must survive is systematically undersized — here a buffer matched the trailing-12-month 95th percentile (\$211bn) rather than the full post-2019 p95 (\$290bn, +45%), with p99 at \$414bn and observed max \$568bn. Second and less obvious: the sign of the correction flips with an unstated framing choice — a buffer read as releasable capacity adds headroom, read as a floor that must survive a shock it subtracts. Force the framing to be stated before accepting any capacity number.
 
@@ -537,6 +598,8 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-037](#idea-037) the replicant itself · [IDEA-010](#idea-010) date the R-squared · [IDEA-018](#idea-018) discount its breadth
 *literature:* [funghsieh2004](../papers/paper_notes_funghsieh2004.md) · [hurst2013](../papers/paper_notes_hurst2013.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Before paying for any active manager or manager index, regress its returns on the cheapest mechanical rule that could plausibly generate them. The R^2 is the share of the product you can buy for near-zero cost; only the residual justifies a fee. Here a single vol-scaled 12-month sign rule explained a CTA index with R^2 > 0.9 — roughly 90% of the managed-futures industry is a replicable factor wearing a 2-and-20 wrapper.
 
@@ -561,6 +624,8 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-016](#idea-016) the drain that brings the crossing · [IDEA-039](#idea-039) confounds the same tail · [IDEA-012](#idea-012) trailing buffers undersize it · [IDEA-003](#idea-003) contrast: this one is literal money
 *literature:* [bernanke2020](../papers/paper_notes_bernanke2020.md)
+*card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `reachable` · role `alpha`
+*sketch:* SOFR minus IORB crossing zero as reserves fall → front-end / duration tilt
 
 **Statement.** The tradeable variable is not the level of reserves but the crossing point: the reserve share at which secured overnight funding crosses from below to above the policy floor. Because reserve demand is convex — flat when abundant, steep near satiation — a slope fitted across the abundant regime understates the near-satiation slope by several multiples, so a planned linear drain overshoots its funding-cost target and funding-stress hedges are systematically underpriced as the crossing approaches.
 
@@ -584,6 +649,8 @@ lines freely — which is why the graph is one component rather than six.*
 *applies to:* Sovereign bonds/CDS of post-ZIRP issuers (JGBs, Bunds, Gilts, USTs); corporate credit of 2020-21 termed-out issuers; equity of levered names carrying legacy low-coupon debt.
 <!-- edges -->
 *related:* [IDEA-028](#idea-028) recompute the ratio first · [IDEA-032](#idea-032) the override that explains it away · [IDEA-021](#idea-021) the other arithmetic-not-behaviour wedge
+*card:* tradable via `etf` · evidence `novel` · family `credit` · data `reachable` · role `alpha`
+*sketch:* gap between effective and marginal corporate borrowing rates → cut HYG/LQD as the refinancing runway shortens
 
 **Statement.** An issuer's effective interest cost (interest paid divided by debt outstanding) can sit far below the marginal market rate for a decade after rates rise, because the legacy low-coupon stock only reprices as it matures. The spread between marginal and effective rate, combined with the maturity schedule, is a public dated calendar of when reported leverage and coverage must deteriorate regardless of any policy or management decision. Rank issuers by (marginal - effective) x (share of debt maturing within N years).
 
@@ -608,6 +675,8 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-014](#idea-014) where the drain is heading · [IDEA-028](#idea-028) measure in the binding unit · [IDEA-042](#idea-042) free float as the denominator
 *literature:* [bernanke2020](../papers/paper_notes_bernanke2020.md)
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `reachable` · role `alpha`
+*sketch:* Fed asset growth vs its neutral growth identity → liquidity regime for duration and equity sizing
 
 **Statement.** A central bank's neutral asset growth rate is strictly positive and computable from an identity: dA = g_C*C + g_T*TGA + rho*g_B*B. Holding the balance sheet flat therefore drains reserves at (g_C*C + g_T*TGA)/B + rho*g_B per year — 1.16pp of bank assets per year in the US today. 'No change to the balance sheet' is a tightening announcement, and the true policy axis is grow-at-neutral vs grow-below-neutral vs flat, only the first of which is neutral.
 
@@ -633,6 +702,8 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-027](#idea-027) attribution picks the instrument · [IDEA-044](#idea-044) is the extreme growth-carried?
 *literature:* [fama_french_1993](../papers/paper_notes_fama_french_1993.md) · [ivashina2015](../papers/paper_notes_ivashina2015.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
+*card:* tradable via `etf` · evidence `novel` · family `value` · data `in_lake` · role `alpha`
+*sketch:* HY OAS percentile vs equity valuation percentile → rotate corporate risk between HYG and SPY
 
 **Statement.** When credit spreads sit in their richest decile while equity multiples sit near their historical median, allocate corporate risk to equity rather than credit: both are claims on the same firms' cash flows, but the capped instrument offers historically thin compensation while the uncapped one does not. The percentile SPREAD between the two, not either level in isolation, is the signal.
 
@@ -659,6 +730,8 @@ lines freely — which is why the graph is one component rather than six.*
 *literature:* [baltussen2021](../papers/paper_notes_baltussen2021.md)
 *study:* [2026-06-17_advances_financial_ml](../books/2026-06-17_advances_financial_ml/study_hypotheses.md)
 *platform:* [cross_validation.py](../../alpha_research/backtests/stats/cross_validation.py)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** When breadth is offered in place of a mechanism, discount it by the strategy's own cross-market position correlation. 67 markets x 135 years is not 9,000 independent observations if the strategy systematically holds the same directional bet in every market at once. And the property that most compresses effective breadth is precisely the property being sold: crisis alpha exists because all sleeves go short together.
 
@@ -684,6 +757,8 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-003](#idea-003) the moments a selector must span · [IDEA-023](#idea-023) the funder leg it misses · [IDEA-026](#idea-026) the horizon it misses
 *literature:* [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md)
 *platform:* [fx_carry proposal — ranks on raw rate diffs](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md) · [sector_rotation_v1 manifest](../../alpha_research/research/pool/sector_rotation_v1/manifest.yaml)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Before trusting any cross-sectional ranking statistic, rank-correlate it against the total expected return it is meant to proxy, computed on the same author's own inputs. A selector built from one component of expected return while a forecast of the other exists will systematically misselect: here carry vs the firm's own 12m forecast total return has Spearman +0.19 across 21 currencies (+0.47 dropping two capital-controlled names), and the resulting book picks a leg forecast to lose 2.33% over one forecast to make 6.11%.
 
@@ -709,6 +784,8 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-003](#idea-003) why Sharpe cannot score it · [IDEA-034](#idea-034) carry-positive alternative · [IDEA-046](#idea-046) the event-dated version · [IDEA-031](#idea-031) when convexity is cheap · [IDEA-002](#idea-002) the same geometry from the buy side · [IDEA-023](#idea-023) the funding leg's convexity
 *literature:* [carr_wu_vrp_2009](../papers/paper_notes_carr_wu_vrp_2009.md) · [rates_vrp](../papers/paper_notes_rates_vrp.md)
 *study:* [2026-06-24_volatility_workstation](../studies/2026-06-24_volatility_workstation/README.md)
+*card:* tradable via `options` · evidence `novel` · family `carry` · data `gap` · role `alpha`
+*sketch:* pair the short-convexity carry leg with long convexity at the same factor's tail
 
 **Statement.** Manufacture a carry sleeve's diversification inside the sleeve by pairing the short-convexity leg with long convexity bought at the point of the same risk factor where mandated protection demand is NOT concentrated — short front gamma against long back-dated vega, or short a funding currency for carry while long its calls. Paying away part of the carry to buy the tail back from the same market converts a procyclical strategy into a near-zero-correlation one, and that convexity is cheapest exactly when carry is widest and short positioning most crowded.
 
@@ -732,6 +809,8 @@ lines freely — which is why the graph is one component rather than six.*
 *applies to:* Inflation swaps, linkers and front-end rates in any jurisdiction with active fiscal price intervention: Japan now, Euro-area energy caps 2022-23, UK energy price guarantee, US ACA/health-CPI methodology shifts.
 <!-- edges -->
 *related:* [IDEA-028](#idea-028) decompose the print · [IDEA-015](#idea-015) the other arithmetic-not-behaviour wedge
+*card:* tradable via `signal_only` · evidence `novel` · family `macro_regime` · data `reachable` · role `conditioner`
+*sketch:* legislated share of a CPI print → strip it from inflation surprises before they drive rates signals
 
 **Statement.** A measurable share of any CPI print is set by legislation rather than markets — fuel-tax changes, tuition waivers, capped utilities, administered health prices. These enter the index with a magnitude and a date that are public in advance and exit exactly 12 months later. Forecast the legislated wedge separately from the market-priced core, and trade the divergence between the mechanical path of the published fixing and the smoothed path priced by inflation markets and embedded in backward-looking policy reaction functions.
 
@@ -756,6 +835,8 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) not merged: OPPOSITE sign · [IDEA-040](#idea-040) when the cohort has no room left · [IDEA-036](#idea-036) how synchronised the triggers are · [IDEA-001](#idea-001) the portfolio that forces it
 *literature:* [bridgewater2012](../papers/paper_notes_bridgewater2012.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** For any cohort that trades by a replicable rule under a capacity or volatility constraint, the research deliverable is the conditional flow response function — projected net flow under up/base/down price paths at multiple horizons — not the estimated position level. The level is a stock; the derivative with respect to price is the tradable object. Any inverse-volatility sizing rule carrying leverage converts a volatility spike into a mechanical, calendar-predictable sale, so build the deleveraging schedule explicitly and choose to pre-empt it or supply liquidity into it.
 
@@ -782,6 +863,8 @@ lines freely — which is why the graph is one component rather than six.*
 *literature:* [asness2013_fx](../papers/paper_notes_asness2013_fx.md) · [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md) · [du_tepper_verdelhan2018](../papers/paper_notes_du_tepper_verdelhan2018.md)
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md)
 *platform:* [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** In any carry book the short (funding) leg is a first-order decision, not a residual: switching funder changes the carry numerator and the volatility denominator simultaneously, and because the USD is the dominant common factor in EM FX volatility, funding in a non-USD currency can raise carry and lower cross volatility at once. For an identical MXN long, carry-to-vol is 2.07x higher funded in EUR than USD (1.49x more carry x 1.39x less vol), and EUR-funded vol is lower for 8 of 9 legible crosses.
 
@@ -804,9 +887,11 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](2025/11/rates_gs_vol-strategies_2025-11-13.md)
 *applies to:* Any term structure explained by a factor model: implied vol surfaces, the yield curve, credit spread curves by maturity bucket, commodity forward curves.
 <!-- edges -->
-*related:* [IDEA-033](#idea-033) residual is model error at the long end · [IDEA-045](#idea-045) the state variable it scopes · [IDEA-007](#idea-007) the term-premium component it scopes
+*related:* [IDEA-033](#idea-033) residual is model error at the long end · [IDEA-045](#idea-045) the state variable it scopes · [IDEA-007](#idea-007) the term-premium component it scopes · [IDEA-048](#idea-048) the volatility case of horizon matching
 *literature:* [diebold2006](../papers/paper_notes_diebold2006.md) · [nelson1987](../papers/paper_notes_nelson1987.md) · [svensson1994](../papers/paper_notes_svensson1994.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** A factor model's explanatory power is not uniform across a term structure — it holds only where the horizon of the explanatory variables spans the horizon of the instrument. Cyclical macro variables explain short-dated implied vol well (adj. R^2 ~0.7-0.85) and long-dated poorly (~0.3-0.4), because long-dated instruments price regime-change risk beyond any forecast panel's reach. Report fit across the whole grid, and refuse to let a short-horizon result be generalised in prose to 'the surface'.
 
@@ -831,6 +916,8 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-008](#idea-008) not merged: diagnostic vs return source · [IDEA-001](#idea-001) the correlation that fails with financing · [IDEA-004](#idea-004) the identity it corrects
 *literature:* [frazzini_pedersen_bab_2014](../papers/paper_notes_frazzini_pedersen_bab_2014.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Leverage is Sharpe-neutral before financing costs and Sharpe-negative after, so none of a levered balanced portfolio's claimed improvement comes from leverage itself — all of it comes from the correlation matrix. The right diagnostic is the break-even financing spread at which the levered balanced portfolio stops beating the unlevered concentrated one; that spread is the actual margin of safety.
 
@@ -857,6 +944,8 @@ lines freely — which is why the graph is one component rather than six.*
 *literature:* [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md) · [asness_value_momentum_2013](../papers/paper_notes_asness_value_momentum_2013.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
 *platform:* [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Every level claim must be converted to a per-unit-time rate through its delivery or reversion horizon and compared against the competing rate over the same period, before it becomes a position. Three forms: target divided by carry defines an implicit maximum holding period and therefore an implicit stop; a valuation gap becomes an annual drag of gap x (1 - 2^(-1/h)) that must be netted against carry pickup before ranking; and an announced flow effect delivered over years must be divided by that horizon and set against the instrument's realised weekly volatility. A published target with no horizon has not specified a trade.
 
@@ -881,6 +970,8 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-003](#idea-003) moments the hedge choice depends on · [IDEA-044](#idea-044) same decompose-before-acting move · [IDEA-017](#idea-017) the wedge it instruments · [IDEA-034](#idea-034) whether the hedge survives
 *literature:* [ang_hodrick_xing_zhang_2006](../papers/paper_notes_ang_hodrick_xing_zhang_2006.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** The level of a drawdown-probability estimate tells you nothing about how to hedge; its attribution does. Risk attributed to valuation carries no timing content — the level is highly persistent and the trigger exogenous — so the efficient response is time-limited convexity. Risk attributed to deteriorating growth is trending and serially correlated, so the efficient response is simply reducing exposure. Decompose the model output before choosing the instrument.
 
@@ -905,6 +996,8 @@ lines freely — which is why the graph is one component rather than six.*
 <!-- edges -->
 *related:* [IDEA-041](#idea-041) not merged: arithmetic vs dependency · [IDEA-016](#idea-016) the reserves half · [IDEA-015](#idea-015) the growth-arithmetic half · [IDEA-042](#idea-042) the denominator version · [IDEA-021](#idea-021) recompute the print first
 *platform:* [professional_report.py — no contribution table](../../alpha_research/backtests/reporting/professional_report.py) · [report.py](../../alpha_research/backtests/reporting/report.py)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Recompute every headline aggregate from its components before treating it as information, and measure in the units of the constraint that actually binds. Annual-average growth mechanically embeds the prior year's within-year path, so a series can print decelerating annual growth while quarter-on-quarter momentum accelerates — report carryover, Q4/Q4 and annual-average together. Central-bank liquidity is reserves divided by commercial-bank assets, never headline balance-sheet size, whose week-to-week momentum is near-uncorrelated with the liquidity that prices the front end.
 
@@ -938,6 +1031,8 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *related:* [IDEA-038](#idea-038) reaction function vs priced path · [IDEA-026](#idea-026) annualise before trading it
 *literature:* [obstfeld2005](../papers/paper_notes_obstfeld2005.md)
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md)
+*card:* tradable via `signal_only` · evidence `novel` · family `rates_curve` · data `gap` · role `alpha`
+*sketch:* ex-ante real policy rate buffer across central banks → sort front-end reaction to a supply shock (non-US futures)
 
 **Statement.** Under a supply-driven inflation shock, the cross-section of central-bank reaction — and therefore local front-end direction — sorts on the ex-ante real policy rate buffer (policy rate minus forward-looking CPI), not on the country's exposure to the shock. Large restrictive buffers look through the shock or even cut; negative buffers must hike to rebuild regardless of oil exposure. Critically, the buffer is convention-sensitive: India swings 2.7pp purely on which fiscal-year CPI forecast is used, so the sort key must be convention-standardised before it is a signal.
 
@@ -963,6 +1058,8 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *related:* [IDEA-042](#idea-042) free float the WAM drift implies · [IDEA-005](#idea-005) which sector loses its buyer · [IDEA-006](#idea-006) the same mandated holder
 *literature:* [litterman1991](../papers/paper_notes_litterman1991.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
+*card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `gap` · role `alpha`
+*sketch:* drift in a mandated holder's portfolio WAM → its true duration demand, tilt IEF/TLT
 
 **Statement.** Read a large mandated holder's duration demand from the drift in its portfolio weighted-average maturity, not from its stated policy or notional purchases: a holder whose WAM is falling replaces less than 100% of annual maturity decay and is therefore a net supplier of duration to the market even while it is a net buyer of bonds. It is the cleanest available falsification of any 'constrained buyer supports the long end' story.
 
@@ -988,6 +1085,8 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *related:* [IDEA-033](#idea-033) residual, then direction · [IDEA-011](#idea-011) the official-flow instance · [IDEA-045](#idea-045) the competing read of flat regimes · [IDEA-036](#idea-036) distance as the state variable · [IDEA-020](#idea-020) when the convexity is cheapest · [IDEA-044](#idea-044) confirmed or unconfirmed extreme
 *literature:* [asness_value_momentum_2013](../papers/paper_notes_asness_value_momentum_2013.md) · [moskowitz_tsmom_2012](../papers/paper_notes_moskowitz_tsmom_2012.md)
 *study:* [2026-06-24_volatility_workstation](../studies/2026-06-24_volatility_workstation/README.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** The same level is two different states depending on how you got there, so condition on the direction of travel rather than the level. Take a valuation or mean-reversion entry only when the variable is both stretched AND already moving back toward fair value — 'rich and falling' and 'rich and rising' are different states at identical levels, and only the first is paid. The same discipline applies to the vol estimate: realized volatility is directionally asymmetric (here 4.81bp/day in a rally regime vs 3.65 in a sell-off vs 2.75 unconditional) and frequently points opposite to option skew, so measure it conditionally and treat the cheap side that realizes faster as systematically under-priced gamma.
 
@@ -1011,6 +1110,8 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *applies to:* Capex-sensitive equities (industrials, capital goods, semis) across countries; extends to credit and housing cycles wherever a datable cycle-length distribution exists.
 <!-- edges -->
 *related:* [IDEA-041](#idea-041) count the nodes behind the override · [IDEA-043](#idea-043) the publisher who writes it · [IDEA-015](#idea-015) the runway an override explains away
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** When a forecast explicitly cites a base rate and then overrides it with qualitative differentiators — 'this cycle is different because X, Y, Z' — treat the override itself as a marker of elevated reversion risk rather than as evidence against it. Quantitative form: cycle age relative to the empirical distribution of historical cycle lengths gives a hazard rate; use that hazard as a conditioning variable on cyclical exposure, and treat the narrative case for extension as a contrarian input.
 
@@ -1036,6 +1137,8 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *related:* [IDEA-024](#idea-024) where the residual stops meaning anything · [IDEA-031](#idea-031) rich AND falling · [IDEA-045](#idea-045) what the residual scales with
 *literature:* [campbell_shiller_1988](../papers/paper_notes_campbell_shiller_1988.md)
 *study:* [2026-06-24_volatility_workstation](../studies/2026-06-24_volatility_workstation/README.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** For any premium-harvesting trade whose price level is itself driven by observable fundamentals, build the timing signal on the residual from a fundamentals fair-value model, not on a z-score of the level against its own history. Where fundamentals explain 70-85% of the level, a level z-score is predominantly a fundamentals reading with the premium buried inside its noise.
 
@@ -1060,6 +1163,8 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 <!-- edges -->
 *related:* [IDEA-009](#idea-009) the duration its payoff depends on · [IDEA-020](#idea-020) buy the tail inside the factor instead · [IDEA-003](#idea-003) score it on the tail, not Sharpe · [IDEA-027](#idea-027) whether the hedge survives the committee
 *literature:* [hurst2013](../papers/paper_notes_hurst2013.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Prefer crisis hedges whose expected carry is positive or zero over hedges that bleed, even at the cost of a weaker or slower payoff. A negative-carry hedge (option premium, or a fee-laden fund) must be timed, and timing failures are governance failures rather than market failures: the position gets cut after a few quiet quarters, precisely before it would have paid. A positive-expected-return hedge can be held permanently, so its realized hedge value is far closer to its theoretical hedge value.
 
@@ -1083,6 +1188,8 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *applies to:* Government bonds and retail savings instruments under any retail-access policy — Japan NISA, UK ISA and retail gilts, Italy BTP Italia, US TreasuryDirect / I-bonds, India retail G-sec.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) the flow it falsifies · [IDEA-043](#idea-043) the house that published it
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** A policy that widens retail access to an asset — a tax wrapper, a retail bond programme, app distribution — moves nothing if a near-substitute is already accessible and unbought; that is a revealed-preference falsification available before any post-policy flow data arrives. Household participation is set by a reservation yield, not by tax status, so causality runs yield to retail ownership, not ownership to yield: rising retail ownership is a symptom of cheapening, not a cause of richening.
 
@@ -1108,6 +1215,8 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *related:* [IDEA-040](#idea-040) saturation is the other half · [IDEA-046](#idea-046) when the trigger resolves · [IDEA-022](#idea-022) the flow the trigger produces · [IDEA-031](#idea-031) distance as the state variable
 *literature:* [moskowitz_tsmom_2012](../papers/paper_notes_moskowitz_tsmom_2012.md)
 *platform:* [sector_rotation_v1 manifest](../../alpha_research/research/pool/sector_rotation_v1/manifest.yaml)
+*card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `in_lake` · role `alpha`
+*sketch:* cross-sectional dispersion of distance-to-trend-trigger (vol units) across the Track A ETFs → crowding / synchronised-flow state
 
 **Statement.** Across a panel of correlated markets, measure each one's distance to its trend trigger in volatility units and take the cross-sectional dispersion. Low dispersion — everything sitting near its threshold at once — means a common shock triggers synchronized same-direction flow and amplifies; high dispersion means the shock is absorbed by whichever market is closest and the panel diverges rather than moves together.
 
@@ -1132,14 +1241,18 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-037"></a>
 ### IDEA-037 · tsmom-12m-sign-vol-scaled-cross-asset
 
-`signal` · **status: unvalidated** · **10/15**
+`signal` · **status: screened-fail** · **10/15**
 *source:* [2013 · factor_aqr_managed-futures_2013](2013/factor_aqr_managed-futures_2013.md)
 *applies to:* Any liquid market with a continuous price history; applied to 67 equity index / bond / FX / commodity markets, and transfers to single names, crypto and rates without modification.
 <!-- edges -->
-*related:* [IDEA-013](#idea-013) the fee audit built on it · [IDEA-009](#idea-009) its hedge value is duration-bounded · [IDEA-010](#idea-010) its sample ends at publication · [IDEA-018](#idea-018) its breadth is self-correlated
+*related:* [IDEA-013](#idea-013) the fee audit built on it · [IDEA-009](#idea-009) its hedge value is duration-bounded · [IDEA-010](#idea-010) its sample ends at publication · [IDEA-018](#idea-018) its breadth is self-correlated · [IDEA-048](#idea-048) the vol estimate it scales by
 *literature:* [moskowitz_tsmom_2012](../papers/paper_notes_moskowitz_tsmom_2012.md) · [hurst2013](../papers/paper_notes_hurst2013.md) · [geczy2017](../papers/paper_notes_geczy2017.md) · [asness_momentum_fact_fiction_2014](../papers/paper_notes_asness_momentum_fact_fiction_2014.md) · [daniel_moskowitz_crashes_2016](../papers/paper_notes_daniel_moskowitz_crashes_2016.md)
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md) · [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
 *platform:* [equity_momentum proposal](../../alpha_research/research/strategies/equity_momentum_2026-03-13_blocked/proposal.md) · [vol_scaled_momentum proposal](../../alpha_research/research/strategies/vol_scaled_momentum_2026-03-13_rejected/proposal.md)
+*card:* tradable via `etf` · evidence `novel` · family `ts_momentum` · data `in_lake` · role `conditioner`
+*role:* 2026-10-24 · the 12-month trend sign as an overlay on a risk-parity core passed its pre-registered criteria, and its crisis-month benefit survived risk-matching (−0.17% vs −0.75% for a vol-matched core in the worst 10% of 60/40 months; 25 months, ~3 episodes) — crisis insurance, parked as an input for the Phase 5 allocator; see `alpha_research/research/strategies/track_a_trend_overlay_2026-10-24/results.md` (PR #55)
+*sketch:* sign of each ETF's trailing 12-month excess return, sized to constant ex-ante vol
+*screen:* 2026-10-24 · **FAIL** · [`tsmom_12_1_track_a`](../../alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml) · spec `f2314dd5bfc8` · IC 0.037 (NW t 1.55, BH p 0.060 — passes FDR alone) but loses to equal-weight and inverse-vol; rank IC −0.007, joint spanning α 0.3%/yr (t 0.55): the edge is drift, not timing
 
 **Statement.** Take the sign of each market's trailing 12-month excess return as a directional signal, size every position to a constant ex-ante volatility target, rebalance monthly, and aggregate across equity index, bond, FX and commodity markets. Refinements to the signal add little; breadth and risk-equalized sizing do the work.
 
@@ -1163,6 +1276,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *applies to:* Any policy rate with a liquid meeting-dated OIS or futures strip — Fed (fed funds futures / SOFR), ECB (ESTR), BoE (SONIA), BoJ (TONA/JSCC), plus EM CBs with liquid meeting swaps.
 <!-- edges -->
 *related:* [IDEA-026](#idea-026) level vs rate, same discipline · [IDEA-029](#idea-029) the reaction function it prices
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Invert a meeting-dated OIS strip into cumulative and marginal hike probabilities — P_i = (OIS_i - r_0)/step, marginal = jump/step — to separate whether your disagreement with the market is about the terminal LEVEL or about the PACE. The distinction determines the correct expression: a pure level disagreement is a far-forward or terminal-sector trade, a pace disagreement is a calendar/meeting-dated steepener, and mis-diagnosing it means being right on the view and losing on the structure.
 
@@ -1187,6 +1302,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 <!-- edges -->
 *related:* [IDEA-012](#idea-012) the buffer it silently inflates · [IDEA-014](#idea-014) the crossing it may be masking
 *literature:* [bernanke2020](../papers/paper_notes_bernanke2020.md) · [ivashina2015](../papers/paper_notes_ivashina2015.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `gap` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Any estimate of system resilience — or of a tail hedge's payoff — computed from data after a backstop facility was widened is measuring the backstop, not the system. The private-demand story and the facility-subsidy story generate identical observables, so 'how much room is there' silently becomes 'how far can we lean on a facility never tested at scale.' Date every facility change, split the sample there, and if the discriminating event will never be run, report the parameter as unidentified rather than as an estimate. Trading corollary: after a backstop is strengthened, the historical tail both overstates the payoff and invalidates the base rate used to price it.
 
@@ -1210,6 +1327,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *applies to:* Bond futures in the source; generalizes to any market with a measurable positioning proxy — equity index futures, FX, energy. The state variable is 'position relative to own capacity bound', not the position sign.
 <!-- edges -->
 *related:* [IDEA-036](#idea-036) proximity is the other half · [IDEA-022](#idea-022) the flow function it bounds · [IDEA-046](#idea-046) the date it resolves on
+*card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `reachable` · role `alpha`
+*sketch:* replicated trend-follower position at the extreme of its trailing range → one-sided forward flow, trim with it
 
 **Statement.** When a rule-based cohort's replicated position sits at the extreme of its own trailing range, the forward flow distribution becomes one-sided — it can buy on a rally and also buy on a selloff, because it has no room to add. The disappearance of that asymmetry, the down-scenario flow flipping from positive to negative, is the signal that the crowded state has normalized, and it is more informative than the position level itself.
 
@@ -1235,6 +1354,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *related:* [IDEA-018](#idea-018) contrast: this one is prose-level only · [IDEA-028](#idea-028) not merged: dependency vs arithmetic · [IDEA-032](#idea-032) the override it audits · [IDEA-043](#idea-043) same publisher-quality family
 *study:* [2026-06-17_advances_financial_ml](../books/2026-06-17_advances_financial_ml/study_hypotheses.md)
 *platform:* [cross_validation.py](../../alpha_research/backtests/stats/cross_validation.py)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `gap` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Count the number of independent models behind a claim, not the number of numbers in front of it, and size positions to independent estimated nodes rather than to conclusions. Six scenario figures from one undisclosed model corroborate each other by construction and constitute one piece of evidence; several apparently separate conclusions descending from a single fitted regression have perfectly correlated forecast errors, so the trades expressing them are one trade and any scenario analysis built on them overstates diversification.
 
@@ -1260,6 +1381,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *related:* [IDEA-005](#idea-005) tension: shrinks its 3-6bp to ~1.2bp · [IDEA-030](#idea-030) WAM drift reads the same float · [IDEA-016](#idea-016) reserves as the same denominator · [IDEA-007](#idea-007) beta into the global duration pool · [IDEA-026](#idea-026) flow converted to a rate · [IDEA-028](#idea-028) the denominator version
 *literature:* [bernanke2020](../papers/paper_notes_bernanke2020.md) · [du_tepper_verdelhan2018](../papers/paper_notes_du_tepper_verdelhan2018.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
+*card:* tradable via `process` · evidence `novel` · family `process` · data `gap` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Size official-sector flow as a change in free float — outstanding minus price-insensitive holders, above all the central bank — never in absolute terms or as a share of gross outstanding; and estimate the ppt-to-basis-point coefficient in the target market and regime rather than transplanting it, because post-2008 the basis is set by intermediary balance-sheet capacity at least as much as by supply. Corollary: when a headline result is the product of two independently estimated inputs, verify each separately, because errors in opposite directions are invisible in the product.
 
@@ -1283,6 +1406,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *applies to:* Sell-side, broker and consulting research inputs across all asset classes; any publisher maintaining both a narrative product and a tracked idea list.
 <!-- edges -->
 *related:* [IDEA-010](#idea-010) publication-date discipline, per-house · [IDEA-032](#idea-032) the override as a tell · [IDEA-041](#idea-041) count the models behind the call · [IDEA-002](#idea-002) score the packaging apart from the call · [IDEA-035](#idea-035) the house that published it
+*card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
+*sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** Score the publisher, not the prose. Archive every dated forecast alongside a falsifiable pace number and the same publisher's contemporaneous trade book, then score realized-vs-forecast pace and carry the resulting bias forward as an explicit prior. Two tells: a published institutional central path is the SLOW end of the distribution rather than its centre (direction repeatedly right, pace repeatedly understated in the same direction), and a directional conclusion argued at length but absent from the same house's idea list is prose, not a position. Discount any printed reward:risk whose stop has been revised into profit.
 
@@ -1308,6 +1433,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *related:* [IDEA-027](#idea-027) attribution decides the response · [IDEA-017](#idea-017) the risk-appetite wedge · [IDEA-031](#idea-031) confirmed or unconfirmed extreme
 *literature:* [hong_stein_disagreement_2007](../papers/paper_notes_hong_stein_disagreement_2007.md)
 *platform:* [vol_conditioned_reversal_v1 manifest](../../alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml)
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `reachable` · role `alpha`
+*sketch:* positioning / risk-appetite extreme not confirmed by the growth factor → contrarian SPY tilt
 
 **Statement.** A positioning or risk-appetite extreme is only a contrarian signal when it is not confirmed by the underlying growth factor. Decompose the composite into orthogonal drivers — growth, policy/liquidity, currency — and read which one carries the extreme: an extreme carried by the growth component tends to persist and should be held through, while one carried by the policy/liquidity component with growth neutral is a melt-up and is fragile.
 
@@ -1333,6 +1460,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *related:* [IDEA-033](#idea-033) the fair-value model it needs · [IDEA-031](#idea-031) flat regimes read the other way · [IDEA-024](#idea-024) horizon scoping of the same fit
 *literature:* [rates_vrp](../papers/paper_notes_rates_vrp.md)
 *study:* [2026-06-24_volatility_workstation](../studies/2026-06-24_volatility_workstation/README.md) · [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
+*card:* tradable via `options` · evidence `novel` · family `carry` · data `reachable` · role `alpha`
+*sketch:* sell index insurance only when the vol term structure prices dispersion (steep, not flat)
 
 **Statement.** The compensation for selling insurance scales with how much dispersion the underlying term structure is actually pricing. When the forward curve is compressed near perceived neutral, the market prices little uncertainty about the path, implied vol trades close to its fundamental fair value, and the risk-premium buffer thins — so the same strategy earns a fraction of its unconditional return-to-vol. Size the sleeve off that state variable, not off trailing P&L.
 
@@ -1356,6 +1485,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *applies to:* Rates futures options and swaptions around NFP/CPI/central-bank dates; equally applicable to equity index options around CPI/FOMC.
 <!-- edges -->
 *related:* [IDEA-036](#idea-036) proximity conditions it · [IDEA-040](#idea-040) saturation conditions it · [IDEA-020](#idea-020) the convexity it would buy
+*card:* tradable via `options` · evidence `novel` · family `defensive_vol` · data `gap` · role `alpha`
+*sketch:* buy convexity into scheduled releases when the trend panel is saturated and near its triggers
 
 **Statement.** Trend-threshold crossings are not uniformly distributed in time — they cluster on scheduled macro releases, because that is when enough information arrives at once to gap price through a trigger. So when a panel is both positioning-saturated and sitting close to its thresholds, the right expression is convexity into the known release date rather than a directional position: the timing is public, the direction is not.
 
@@ -1370,6 +1501,56 @@ The source note evidences the second half without stating it: in its 1-month gri
 **Evidence so far.** None quantitative. One instance — a stronger-than-expected NFP reversing Europe's incipient breakout — described narratively. An anecdote consistent with the idea, not evidence for it.
 
 **To test later.** BLS/FRED-ALFRED release calendar for NFP, CPI and FOMC dates; daily and intraday futures returns to isolate release-day moves; the threshold-proximity and saturation state variables from [IDEA-036](#idea-036) and [IDEA-040](#idea-040); for the structure itself, CME bond-future option implied vols or USD swaption surfaces (gap).
+
+<a id="idea-047"></a>
+### IDEA-047 · vix-term-inversion-depth-is-the-stress-state
+
+`regime` · **status: unvalidated** · **11/15**
+*source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
+*applies to:* Any equity sleeve that can be cut or hedged on a daily clock — SPY/QQQ/IWM and the sector ETFs here; the same read from VSTOXX term structure on Euro Stoxx, and from front-vs-second-month implied vol on any index option market with a listed curve.
+<!-- edges -->
+*related:* [IDEA-001](#idea-001) the other stress-state variable · [IDEA-009](#idea-009) an ex-ante read of crash duration
+*card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `conditioner`
+*sketch:* VIX/VIX3M above ~1.10 → cut the equity sleeve; shallow inversion is not a signal
+
+**Statement.** The VIX/VIX3M ratio measures how much more the market pays for one month of protection than for three; a ratio above 1 says near-term stress is priced above the medium-term level. The information is in the *depth* of the inversion, not its sign: shallow inversion has historically been followed by rebounds, deep inversion by further losses. A gate for the equity sleeve should therefore key on a high threshold (around 1.10) and be tested as a state variable, not wired in at 1.0.
+
+**Mechanism — who pays, why it persists.** Front-month index protection is bought by holders who must hedge now — vol-targeting and risk-parity books de-risking on realised-vol triggers, dealers short gamma, mandated hedgers ahead of reporting dates — and they pay up for the next 30 days regardless of the 3-month view. A deep inversion means that forced demand is still arriving faster than it is absorbed, the state in which deleveraging has not finished; a shallow inversion is typically the end of a short shock, when buyers of protection are about to become sellers of it. Plausible, with named forced buyers, but the split between "not finished" and "about to rebound" is read off one study, not a modelled flow.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | Forced hedgers are identified, but no study has measured their flow against the ratio; the non-monotone result (rebound at 1.00–1.10, losses above 1.10) is an observation the mechanism accommodates rather than predicts. |
+| Durability | **4/5** | Listed VIX futures and the vol-target/risk-parity complex that buys near-dated protection are structural since 2006; the threshold level itself may drift with the size of that complex. |
+| Testability | **4/5** | VIX and VIX3M are in the lake via yfinance (unverified vendor series); a CBOE-sourced or ES-options-derived term structure (WP-1.2 IV features) would make it a verified input. |
+
+**Evidence so far.** From the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) (data to 2025-03-25): VIX > VIX3M on 11% of days since 2006. Mean next-21-session SPY return by VIX/VIX3M bucket: below 0.85 → +0.6%, 1.00–1.10 → +2.7%, above 1.10 → −1.8% (127 overlapping days, so the effective sample is a handful of episodes). No significance test; one study; the deep-inversion bucket is dominated by 2008 and 2020.
+
+**To test later.** VIX, VIX3M (lake), SPY/QQQ/IWM; count independent episodes rather than days; test the gate as a sizing state in the Track D sleeve through the WP-2.2 screen with the embargo intact; compare against a realised-vol gate to see whether the term structure adds anything beyond trailing vol.
+
+<a id="idea-048"></a>
+### IDEA-048 · vol-memory-has-two-speeds
+
+`method` · **status: unvalidated** · **13/15**
+*source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
+*applies to:* Every volatility estimate the platform sizes with — the vol scaling in trend (TSMOM) and risk-parity sleeves, vol-targeted overlays, stop and buffer calibration — on any asset whose volatility clusters: equity indices, rates, FX, commodities.
+<!-- edges -->
+*related:* [IDEA-024](#idea-024) the volatility case of horizon matching · [IDEA-037](#idea-037) the vol estimate it scales by
+*card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `risk`
+*sketch:* — method: changes how we research or size, not a trade on its own
+
+**Statement.** Volatility does not mean-revert at one speed. A shock's first leg fades in days to a few weeks, but the calm or stressed regime it belongs to persists for about a year. A single half-life — one EWMA span, one OU κ — blends the two, so it is too slow to follow a spike and too fast to remember the regime. Size with a two-factor estimate (fast + slow component), or at minimum a half-life matched to the holding horizon, instead of ln2/κ from a one-session fit.
+
+**Mechanism — who pays, why it persists.** This is a statistical property, not a premium: fast decay comes from liquidity shocks and forced flow clearing within days; the slow component is the macro and policy regime, which changes on business-cycle clocks. The payoff is avoided mis-sizing — a vol-targeter on one short span re-levers into a regime that is still stressed and de-levers late into a calm one — so the "counterparty" is our own sizing error, which is why the economic score is modest.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | No payer: the gain is better risk estimation, not a transfer. The two-speed structure has a clear economic reading (liquidity shocks vs regimes), which keeps it above a pure pattern. |
+| Durability | **5/5** | Long memory in volatility is one of the most stable stylised facts in finance, documented across asset classes and decades; it does not depend on anyone failing to notice it. |
+| Testability | **5/5** | Everything needed is in the lake (VIX, ETF returns); the study's `vix_drift.py` already fits the horizon half-lives and the two-component autocorrelation. |
+
+**Evidence so far.** From the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), log VIX 1990–2025: a constant OU fit gives a 36-session half-life, but the half-life implied at horizon h is 36 sessions at h=1, 67 at h=21 and 170 at h=252, outside the band of 200 simulated OU paths from h ≈ 5. The autocorrelation fits ρ(h) ≈ 0.27·b₁ʰ + 0.73·b₂ʰ with half-lives of 17 and 270 sessions; the largest spikes retrace half in 2–6 sessions, so there is likely a third, jump-like fast part. Caveats: overlapping long-horizon regressions, few independent slow cycles in 35 years, a Gaussian null without jumps. Shown on implied vol (VIX), not yet on the realised-vol estimates the sleeves actually use.
+
+**To test later.** Repeat the horizon half-life test on realised vol of SPY, TLT, GLD and the futures roots; compare a one-span EWMA against a two-component estimate as the vol scaler in the Track A TSMOM signal ([IDEA-037](#idea-037)) on forecast error and on turnover; the gain must survive the WP-2.2 screen, since a better vol estimate often only changes turnover.
 
 ---
 
@@ -1439,6 +1620,8 @@ the outward edges: 85 idea-to-idea anchor links, 57 `*source:*` links from each 
 105 digest back-links to the pool, and per-entry `*literature:*` / `*study:*` / `*platform:*` lines
 pointing into `../papers/`, `../studies/` and `alpha_research/`. 588 relative links now resolve, zero
 broken. **No score, wording or ranking of any entry's analysis was altered.**
+
+**Study pass, 2026-10-24 (two entries from a platform study; owner decision KNOW-5).** The [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) produced three leads. Two are new mechanisms and took the next unused IDs: [IDEA-047](#idea-047) (inversion depth as the stress state, 3/4/4) and [IDEA-048](#idea-048) (two-speed volatility memory, 3/5/5). The third — the 2021 stock–bond break — is the mechanism [IDEA-001](#idea-001) already states, so it was recorded as evidence on that entry rather than minted as a duplicate. Four reciprocal edges were added (047–001, 047–009, 048–024, 048–037); the Shape counts in *How the pool interconnects* describe the 46-idea pool of 2026-08-17. No existing score changed.
 
 Repairing the references came first, because linkifying a wrong ID only makes it wrong and clickable.
 Nine references pointed at the wrong entry — the 2026-08-11 pass above fixed thirteen and left these,

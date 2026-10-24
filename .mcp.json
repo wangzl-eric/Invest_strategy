@@ -1,18 +1,14 @@
 {
   "mcpServers": {
     "exa": {
-      "command": "agent-deck",
+      "command": "npx",
       "args": [
-        "mcp-proxy",
-        "/tmp/agentdeck-mcp-exa.sock"
-      ]
-    },
-    "filesystem": {
-      "command": "agent-deck",
-      "args": [
-        "mcp-proxy",
-        "/tmp/agentdeck-mcp-filesystem.sock"
-      ]
+        "-y",
+        "exa-mcp-server@3.4.2"
+      ],
+      "env": {
+        "EXA_API_KEY": "${EXA_API_KEY}"
+      }
     }
   }
 }

@@ -24,6 +24,11 @@ def main(argv=None) -> int:
         action="store_true",
         help="dry run: no ledger row (verdict PROVISIONAL)",
     )
+    sc.add_argument(
+        "--no-writeback",
+        action="store_true",
+        help="do not record the verdict on the IDEAS cards in idea_ids (WP-2.4)",
+    )
     sub.add_parser("list", help="registered features and signals")
     lg = sub.add_parser("ledger", help="screen history")
     lg.add_argument("--family")
@@ -38,6 +43,8 @@ def main(argv=None) -> int:
             f"{result['verdict']}  {result['signal_id']}  {result['gate_statistic']}={p['mean']:.4f} "
             f"t={p['tstat']:.2f}  BH p={result['fdr'].get('bh_adjusted_p')}  -> {result['artifacts']}"
         )
+        if not args.no_writeback and result["verdict"] in ("PASS", "FAIL"):
+            _write_back(result, args.manifest)
         return 0
     if args.cmd == "list":
         from alpha_research.signals.registry import features, signals
@@ -60,6 +67,27 @@ def main(argv=None) -> int:
     ]
     print("no screens recorded" if df.empty else df[cols].to_string(index=False))
     return 0
+
+
+def _write_back(result: dict, manifest_path: str) -> None:
+    """Record a PASS/FAIL on every IDEAS card the signal declares (idea funnel, WP-2.4)."""
+    from alpha_research.ideas import record_screen, screen_summary
+
+    for idea in result.get("idea_ids") or []:
+        try:
+            record_screen(
+                idea,
+                date=result["screened_at"][:10],
+                verdict=result["verdict"],
+                signal_id=result["signal_id"],
+                spec_hash=result.get("spec_hash", ""),
+                summary=screen_summary(result),
+                manifest_path=manifest_path,
+            )
+            print(f"  recorded on {idea}")
+        except (KeyError, ValueError) as exc:
+            # the screen stands; the card needs a hand
+            print(f"  could not record on {idea}: {exc}")
 
 
 if __name__ == "__main__":
