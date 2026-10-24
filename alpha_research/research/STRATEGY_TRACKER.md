@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: Track A re-scoped as a trend overlay on risk parity — pre-registered PASS; risk-matched = crisis insurance
 # 2026-10-24: Track A trend screens (EWMAC, breakout) — both FAIL vs the drift baselines; track paused for the owner
 # 2026-10-24: WP-2.4 idea funnel (card fields, queue, three skills) logged
 # 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
@@ -958,3 +959,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   sanity checks (crisis convexity, correlation to DBMF/KMLM) are not part of the screen — they are the
   natural test if Track A is re-scoped as a long/flat overlay on a risk-parity core.
 - Status: BLOCKED (owner decision: kill Track A, re-scope it, or revisit the baseline gate)
+
+### 2026-10-24 — Track A re-scoped (owner option 1): trend overlay on a risk-parity core — pre-registered PASS
+- Pre-registration committed before any run (`alpha_research/research/strategies/track_a_trend_overlay_2026-10-24/preregistration.md`,
+  2cdfdae): core = class risk parity (vol target 10%, gross ≤ 1, cap 0.25, monthly, idle to SGOV/BIL);
+  overlay = core × `clip(ew_z(EWMAC, breakout), 0, 2)/2`, never re-levered; pass = C1 better worst-decile
+  60/40 months, C2 max DD ≤ 0.8× core, C3 Sharpe ≥ core − 0.10. One new spec in `ts_momentum` (4th).
+- Study `scripts/track_a_overlay_study.py` (verified lake, t+1 open, Tiered + pass-through + 5 bps,
+  2005-03 → 2025-04-24): **PASS 3/3** — worst-decile months −0.17% vs −1.83%; max DD −6.1% vs −14.2%;
+  Sharpe 0.33 vs 0.37. §3.4 (iii) (overlay > 0 in those months) fails narrowly. Overlay 62% idle,
+  vol 1.8%, turnover 3.8×/yr.
+- Post-hoc, not part of the verdict: against the core de-levered to the same vol, max DD is equal
+  (−6.0% vs −6.1% — C2 was an exposure artefact), the crisis-month benefit survives (−0.17% vs −0.75%;
+  Oct 2008 −0.0% vs −2.7%, Sep 2022 +0.2% vs −2.0%), Sharpe cost 0.04. Reading: crisis insurance (IDEA-009),
+  not a better portfolio; 25 crisis months ≈ 3 episodes.
+- Next needs the owner: a `trend_overlay` construct method + #51 merged for a formal review, and whether a
+  1.8%-vol crisis sleeve is a pool candidate alone or waits for the Phase 5 allocator.
+- Files: `preregistration.md`, `results.md`, `results.json`, `diagnostic_vol_matched.json`,
+  `scripts/track_a_overlay_study.py`.
+- Status: BLOCKED (owner decision)
