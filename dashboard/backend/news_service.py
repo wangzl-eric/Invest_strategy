@@ -43,7 +43,7 @@ class NewsService:
     def ib_client(self) -> IBKRClient:
         """Get or create IBKR client."""
         if self._ib_client is None:
-            self._ib_client = IBKRClient()
+            self._ib_client = IBKRClient.shared("dashboard")
         return self._ib_client
 
     async def get_equity_news(

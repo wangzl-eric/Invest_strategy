@@ -5,8 +5,8 @@ from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
-from dashboard.backend.data_pipeline import data_pipeline
 from core.market_data_store import market_data_store
+from dashboard.backend.data_pipeline import data_pipeline
 
 router = APIRouter()
 
@@ -190,7 +190,7 @@ async def ibkr_subscription_status():
     """Check if IBKR Gateway/TWS is connected and get subscription info."""
     from core.ibkr_client import IBKRClient
 
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
 
     try:
         # Try to connect
@@ -232,7 +232,7 @@ async def ibkr_symbol_search(
     """Search for symbols in IBKR's database."""
     from core.ibkr_client import IBKRClient
 
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
 
     try:
         connected = await client.connect()
@@ -256,7 +256,7 @@ async def pull_ibkr_options(
     """Get options chain for an underlying symbol."""
     from core.ibkr_client import IBKRClient
 
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
 
     try:
         connected = await client.connect()
@@ -300,7 +300,7 @@ async def ibkr_quote(
     """Get real-time quote from IBKR."""
     from core.ibkr_client import IBKRClient
 
-    client = IBKRClient()
+    client = IBKRClient.shared("dashboard")
 
     try:
         connected = await client.connect()

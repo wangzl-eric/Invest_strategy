@@ -8,8 +8,8 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from core.config import settings
-from core.ibkr_client import IBKRClient
+from core.config import settings  # noqa: E402 (after the sys.path insert)
+from core.ibkr_client import IBKRClient  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -24,7 +24,7 @@ async def test_connection():
     print("=" * 70)
     print()
 
-    print(f"Configuration:")
+    print("Configuration:")
     print(f"  Host: {settings.ibkr.host}")
     print(f"  Port: {settings.ibkr.port}")
     print(f"  Client ID: {settings.ibkr.client_id}")
@@ -59,7 +59,7 @@ async def test_connection():
     print()
     print("Attempting to connect to IBKR...")
 
-    client = IBKRClient()
+    client = IBKRClient(client_id=90)  # one-off diagnostic: its own id, never clashes
 
     try:
         connected = await client.connect()

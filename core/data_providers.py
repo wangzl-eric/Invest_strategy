@@ -126,7 +126,7 @@ class IBKRProvider(MarketDataProvider):
         if self._client is None:
             from core.ibkr_client import IBKRClient
 
-            self._client = IBKRClient()
+            self._client = IBKRClient.shared("research")
         return self._client
 
     async def _ensure_connected(self) -> bool:
@@ -187,29 +187,17 @@ class IBKRProvider(MarketDataProvider):
             sec_type = "CASH"
             exchange = "IDEALPRO"
 
-        # Check if it's a futures symbol
-        futures_symbols = [
-            "ES",
-            "NQ",
-            "YM",
-            "RTY",
-            "CL",
-            "GC",
-            "SI",
-            "NG",
-            "ZB",
-            "ZN",
-            "ZF",
-            "ZT",
-            "HE",
-            "LE",
-            "ZS",
-            "ZM",
-            "ZO",
-        ]
-        if symbol in futures_symbols:
+        # Futures: the exchange matters (CL is NYMEX, GC COMEX, ZN CBOT — a CME-only
+        # lookup never resolved them); no expiry -> IB continuous future (ContFuture)
+        futures_exchanges = {
+            "ES": "CME", "NQ": "CME", "RTY": "CME", "HE": "CME", "LE": "CME",
+            "YM": "CBOT", "ZB": "CBOT", "ZN": "CBOT", "ZF": "CBOT", "ZT": "CBOT",
+            "ZS": "CBOT", "ZM": "CBOT", "ZO": "CBOT", "ZC": "CBOT", "ZW": "CBOT",
+            "CL": "NYMEX", "NG": "NYMEX", "GC": "COMEX", "SI": "COMEX", "HG": "COMEX",
+        }  # fmt: skip
+        if symbol in futures_exchanges:
             sec_type = "FUT"
-            exchange = "CME"
+            exchange = futures_exchanges[symbol]
 
         try:
             # Run async method synchronously

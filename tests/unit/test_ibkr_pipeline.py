@@ -1,8 +1,7 @@
 """Unit tests for IBKR data pipeline components."""
-import json
 from datetime import datetime, timedelta
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, Mock, patch
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -354,14 +353,12 @@ class TestIBKRClientEdgeCases:
         assert contract.exchange == "IDEALPRO"
 
     def test_create_contract_unknown_sec_type(self):
-        """Test creating contract with unknown security type defaults to stock."""
+        """An unknown security type raises instead of silently becoming a Stock."""
         from core.ibkr_client import IBKRClient
 
         client = IBKRClient()
-        contract = client._create_contract("UNKNOWN", "UNKNOWN", "SMART", "USD")
-
-        # Should default to Stock
-        assert hasattr(contract, "symbol")
+        with pytest.raises(ValueError, match="Unsupported sec_type"):
+            client._create_contract("UNKNOWN", "UNKNOWN", "SMART", "USD")
 
     def test_get_historical_data_with_datetime_dates(self):
         """Test filtering with datetime.date objects."""
@@ -369,7 +366,7 @@ class TestIBKRClientEdgeCases:
 
         from core.ibkr_client import IBKRClient
 
-        client = IBKRClient()
+        IBKRClient()
 
         # Create sample data
         df = pd.DataFrame(
@@ -399,7 +396,7 @@ class TestIBKRClientEdgeCases:
         """Test duration mapping for short periods."""
         from core.ibkr_client import IBKRClient
 
-        client = IBKRClient()
+        IBKRClient()
 
         # Test that duration is correctly calculated
         start = datetime(2024, 1, 1)
@@ -410,8 +407,6 @@ class TestIBKRClientEdgeCases:
 
     def test_duration_mapping_1_month(self):
         """Test duration mapping for 1 month."""
-        from core.ibkr_client import IBKRClient
-
         start = datetime(2024, 1, 1)
         end = datetime(2024, 2, 1)
         days_diff = (end - start).days
@@ -421,8 +416,6 @@ class TestIBKRClientEdgeCases:
 
     def test_duration_mapping_1_year(self):
         """Test duration mapping for 1 year."""
-        from core.ibkr_client import IBKRClient
-
         start = datetime(2024, 1, 1)
         end = datetime(2025, 1, 1)
         days_diff = (end - start).days
@@ -431,8 +424,6 @@ class TestIBKRClientEdgeCases:
 
     def test_duration_mapping_2_years(self):
         """Test duration mapping for 2+ years."""
-        from core.ibkr_client import IBKRClient
-
         start = datetime(2022, 1, 1)
         end = datetime(2024, 12, 31)
         days_diff = (end - start).days
@@ -744,7 +735,7 @@ class TestTickerUniverse:
 
     def test_ticker_universe_has_required_lists(self):
         """Test ticker universe has all required lists."""
-        from config.ticker_universe import (
+        from config.ticker_universe import (  # noqa: F401 (import = existence check)
             FOREX_EM,
             FOREX_MAJOR,
             FOREX_MINOR,

@@ -556,7 +556,7 @@ async def fetch_data_now(
         )
 
         # Create IBKR client and data fetcher
-        ibkr_client = IBKRClient()
+        ibkr_client = IBKRClient.shared("dashboard")
         data_fetcher = DataFetcher(ibkr_client)
 
         # Connect to IBKR

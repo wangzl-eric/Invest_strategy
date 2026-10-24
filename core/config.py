@@ -29,11 +29,33 @@ class IBKRConfig(BaseSettings):
 
     host: str = Field(default="127.0.0.1", description="IBKR TWS/Gateway host")
     port: int = Field(
-        default=7497,
-        description="IBKR TWS/Gateway port (7497 for paper, 7496 for live)",
+        default=4002,
+        description="IB Gateway 4002 paper / 4001 live; TWS 7497 paper / 7496 live",
     )
-    client_id: int = Field(default=1, description="Client ID for IBKR connection")
+    client_id: int = Field(
+        default=3, description="Client ID when no component is given (research)"
+    )
+    # One fixed client id per component: two connections with the same id kick each
+    # other off (IB error 326). Override with IBKR_CLIENT_ID_<COMPONENT>.
+    client_id_dashboard: int = Field(default=1)
+    client_id_scheduler: int = Field(default=2)
+    client_id_research: int = Field(default=3)
+    client_id_execution: int = Field(default=10)
+    readonly: bool = Field(
+        default=True,
+        description="Connect read-only (no orders). Also enable Read-Only API in Gateway.",
+    )
+    market_data_type: int = Field(
+        default=3,
+        description="1 live, 2 frozen, 3 delayed (free), 4 delayed-frozen",
+    )
     timeout: int = Field(default=30, description="Connection timeout in seconds")
+
+    def client_id_for(self, component: Optional[str]) -> int:
+        """Client id of a component (dashboard, scheduler, research, execution)."""
+        if not component:
+            return self.client_id
+        return int(getattr(self, f"client_id_{component}"))
 
     class Config:
         env_prefix = "IBKR_"

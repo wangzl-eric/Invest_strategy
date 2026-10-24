@@ -40,7 +40,7 @@ class RealtimeBroadcaster:
             return
 
         self.running = True
-        self.ibkr_client = IBKRClient()
+        self.ibkr_client = IBKRClient.shared("dashboard")
         self.data_fetcher = DataFetcher(self.ibkr_client)
         self._task = asyncio.create_task(self._broadcast_loop())
         logger.info("Real-time broadcaster started")
@@ -244,7 +244,7 @@ class RealtimeBroadcaster:
         """Manually trigger an update fetch and broadcast."""
         try:
             if not self.ibkr_client or not self.data_fetcher:
-                self.ibkr_client = IBKRClient()
+                self.ibkr_client = IBKRClient.shared("dashboard")
                 self.data_fetcher = DataFetcher(self.ibkr_client)
 
             # Connect if needed

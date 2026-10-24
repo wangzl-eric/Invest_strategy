@@ -52,7 +52,7 @@ class DataFetcher:
     """Fetches data from IBKR and stores it in the database."""
 
     def __init__(self, ibkr_client: Optional[IBKRClient] = None):
-        self.ibkr_client = ibkr_client or IBKRClient()
+        self.ibkr_client = ibkr_client or IBKRClient.shared("dashboard")
 
     def _model_to_dict(
         self, model_instance, exclude_fields: Optional[List[str]] = None

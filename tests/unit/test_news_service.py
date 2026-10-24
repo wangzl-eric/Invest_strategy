@@ -29,12 +29,13 @@ class TestNewsService:
 
         with patch("dashboard.backend.news_service.IBKRClient") as mock_client_class:
             mock_client_instance = Mock()
-            mock_client_class.return_value = mock_client_instance
+            mock_client_class.shared.return_value = mock_client_instance
 
             service = NewsService()
             client = service.ib_client
 
-            mock_client_class.assert_called_once()
+            # the dashboard shares one connection per process (client id conflicts otherwise)
+            mock_client_class.shared.assert_called_once_with("dashboard")
             assert client is mock_client_instance
 
     def test_ib_client_property_returns_existing(self, mock_ibkr_client):
@@ -351,7 +352,8 @@ class TestNewsRoutesEndpoints:
         )
 
         with patch(
-            "dashboard.backend.api.news_routes.IBKRClient", return_value=mock_client
+            "dashboard.backend.api.news_routes.IBKRClient.shared",
+            return_value=mock_client,
         ):
             request = EquityNewsRequest(symbol="AAPL", max_articles=5)
             result = await get_equity_news(request)
@@ -385,7 +387,8 @@ class TestNewsRoutesEndpoints:
         )
 
         with patch(
-            "dashboard.backend.api.news_routes.IBKRClient", return_value=mock_client
+            "dashboard.backend.api.news_routes.IBKRClient.shared",
+            return_value=mock_client,
         ):
             request = EquityNewsRequest(symbol="AAPL")
             result = await get_equity_news_df(request)
@@ -406,7 +409,8 @@ class TestNewsRoutesEndpoints:
         mock_client.get_news_articles = AsyncMock(return_value=[])
 
         with patch(
-            "dashboard.backend.api.news_routes.IBKRClient", return_value=mock_client
+            "dashboard.backend.api.news_routes.IBKRClient.shared",
+            return_value=mock_client,
         ):
             request = ForexNewsRequest(pair="EURUSD", max_articles=10)
             result = await get_forex_news(request)
@@ -429,7 +433,8 @@ class TestNewsRoutesEndpoints:
         mock_client.get_news_articles = AsyncMock(return_value=[])
 
         with patch(
-            "dashboard.backend.api.news_routes.IBKRClient", return_value=mock_client
+            "dashboard.backend.api.news_routes.IBKRClient.shared",
+            return_value=mock_client,
         ):
             request = FuturesNewsRequest(symbol="ES", exchange="CME")
             result = await get_futures_news(request)
@@ -449,7 +454,8 @@ class TestNewsRoutesEndpoints:
         mock_client.get_news_articles = AsyncMock(return_value=[])
 
         with patch(
-            "dashboard.backend.api.news_routes.IBKRClient", return_value=mock_client
+            "dashboard.backend.api.news_routes.IBKRClient.shared",
+            return_value=mock_client,
         ):
             request = IndexNewsRequest(symbol="SPX")
             result = await get_index_news(request)
@@ -479,7 +485,8 @@ class TestNewsRoutesEndpoints:
         )
 
         with patch(
-            "dashboard.backend.api.news_routes.IBKRClient", return_value=mock_client
+            "dashboard.backend.api.news_routes.IBKRClient.shared",
+            return_value=mock_client,
         ):
             result = await get_market_bulletins(all_messages=True)
 
@@ -511,7 +518,8 @@ class TestNewsRoutesEndpoints:
         )
 
         with patch(
-            "dashboard.backend.api.news_routes.IBKRClient", return_value=mock_ib_client
+            "dashboard.backend.api.news_routes.IBKRClient.shared",
+            return_value=mock_ib_client,
         ), patch(
             "dashboard.backend.api.news_routes.NewsService",
             return_value=mock_news_service,
@@ -542,7 +550,8 @@ class TestNewsRoutesErrorHandling:
         mock_client.connect = AsyncMock(side_effect=Exception("Connection failed"))
 
         with patch(
-            "dashboard.backend.api.news_routes.IBKRClient", return_value=mock_client
+            "dashboard.backend.api.news_routes.IBKRClient.shared",
+            return_value=mock_client,
         ):
             request = EquityNewsRequest(symbol="AAPL")
             with pytest.raises(HTTPException) as exc_info:
@@ -563,7 +572,7 @@ class TestNewsServiceContextManager:
         mock_client.disconnect = AsyncMock()
 
         with patch(
-            "dashboard.backend.news_service.IBKRClient", return_value=mock_client
+            "dashboard.backend.news_service.IBKRClient.shared", return_value=mock_client
         ):
             async with NewsService() as service:
                 assert service is not None
