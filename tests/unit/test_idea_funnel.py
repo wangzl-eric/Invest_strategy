@@ -125,10 +125,10 @@ class TestRoleChecker:
     @pytest.mark.parametrize(
         "old, new, message",
         [
-            # 017 is an etf card: method needs process
+            # 017 is an etf card (data reachable since its 2026-10-25 re-score): method needs process
             (
-                "family `value` · data `in_lake` · role `alpha`",
-                "family `value` · data `in_lake` · role `method`",
+                "family `value` · data `reachable` · role `alpha`",
+                "family `value` · data `reachable` · role `method`",
                 "role 'method' needs tradable via 'process'",
             ),
             # 002 is a process card: never alpha
