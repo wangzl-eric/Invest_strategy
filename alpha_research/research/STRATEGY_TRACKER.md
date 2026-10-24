@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: Track A trend screens (EWMAC, breakout) — both FAIL vs the drift baselines; track paused for the owner
 # 2026-10-24: WP-2.4 idea funnel (card fields, queue, three skills) logged
 # 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
 # 2026-10-24: WP-1.1b core pool selected by a pre-committed rule logged
@@ -934,3 +935,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/{pipeline,ledger}.py`,
   `tests/unit/test_composite_runner.py`.
 - Status: COMPLETE (pending review)
+
+### 2026-10-24 — Track A (cross-asset trend): EWMAC and breakout quick screens — FAIL; paused for the owner
+- Signals (`alpha_research/signals/library/trend.py`): Carver multi-speed EWMAC (fast 8/16/32/64 vs
+  4× fast, over EWMA price vol) and breakout (N = 20/40/80/160/320, smoothed N/4), published forecast
+  scalars, capped ±20, equal-weight across speeds — no parameter fitted. Specs committed before the
+  run (`alpha_research/research/signals/{ewmac_multi,breakout_multi}_track_a/`), `n_trials` 1 each,
+  family `ts_momentum` (now 3 specs with tsmom_12_1), tier `novel`, primary horizon 21, rebalance 21,
+  universe = Track A slice of the core pool (USO for crude), sample 2006 → 2025-04-24 (embargo).
+- **EWMAC FAIL** (spec 95a8b25d070c): IC 0.054, NW t 2.14 (non-overlapping 1.89), BH p 0.033 (family
+  of 2 at the time); folds 5/5 positive (IR 1.44); half-life > 126d. **Loses to equal-weight**
+  (baseline IC 0.088) **and inverse-vol** (0.062); rank IC −0.010; joint spanning α 2.2%/yr, t 1.20.
+  Net Sharpe 0.21 vs EW long 0.41; long/flat 0.35. Second half weaker (0.031 vs 0.076).
+- **Breakout FAIL** (spec 8ac04a8d79cb): IC 0.060, NW t 2.52 (non-overlapping 1.96), BH p 0.018 (family
+  of 3); folds 5/5 (IR 1.34). Same failure: EW IC 0.088, rank IC ≈ 0, joint spanning α 2.4%/yr, t 1.26;
+  net Sharpe 0.24 vs EW 0.41; long/flat 0.36.
+- Reading: the pooled time-series IC is mostly the ETFs' common positive drift; the signals carry no
+  cross-sectional information and their timing value over always-long is not significant at monthly
+  horizon. Same pattern as tsmom_12_1 — three trend specs, one conclusion.
+- Funnel: both verdicts were written back to IDEA-037 by the screen CLI (first real use of WP-2.4).
+- Not done (by the owner's stop rule): no proposal, no formal review, no re-scoping. The §3.4 trend
+  sanity checks (crisis convexity, correlation to DBMF/KMLM) are not part of the screen — they are the
+  natural test if Track A is re-scoped as a long/flat overlay on a risk-parity core.
+- Status: BLOCKED (owner decision: kill Track A, re-scope it, or revisit the baseline gate)
