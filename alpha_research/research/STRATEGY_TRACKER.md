@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: owner decisions RF-OWN-1 (Tiered costs), TRACK-B reshape, KNOW-5 (IDEA-047/048) logged
 # 2026-10-24: WP-2.2 quick screen + IDEA-037 TSMOM screen (FAIL) logged
 # 2026-10-23: WP-2.1 signal contract (alpha_research/signals) logged
 # 2026-03-15: Fix rebalance_frequency passthrough bug in builder.py (Dev)
@@ -836,3 +837,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   no longer mention polygon / Cerebro / `get_data` internals.
 - Files: see the four PRs; no strategy, signal or gate value changed.
 - Status: COMPLETE (pending owner review)
+
+### 2026-10-24 — Owner decisions: Tiered costs (RF-OWN-1), Track B reshaped, VIX leads to the idea pool (KNOW-5)
+- RF-OWN-1 / D20: the owner's account is on IBKR **Tiered**. `factory_config.yaml` `costs.default_model`
+  → `ibkr_tiered`. The preset now charges the third-party fees Tiered bills on top of the broker
+  commission, outside its minimum and 1% cap: `pass_through_per_share` 0.0018 (exchange at the opening-
+  auction rate since fills are MOO, NSCC/DTC clearing, FINRA TAF on the sell half) and `regulatory_bps`
+  0.14 (SEC Section 31 on the sell half). Estimates as of today — revisit when the schedules change.
+  Every review from now on (and the WP-2.2 replay, which reads the same default) uses Tiered; earlier
+  runs keep `ibkr_fixed` in their lineage.
+- TRACK-B: the curve-carry study (#28) showed carry explains roll drag but does not predict ETF excess
+  returns. Track B is reshaped: carry becomes a roll-cost filter / overlay on the Track A trend signal,
+  not a standalone signal. No code yet.
+- KNOW-5: the VIX cross-asset study's three leads went to `knowledge/reports/IDEAS.md` — IDEA-047
+  (VIX/VIX3M inversion depth as a Track D stress gate, 3/4/4) and IDEA-048 (two-speed vol memory for
+  vol-targeting, 3/5/5) are new; the 2021 stock–bond break was recorded as evidence on IDEA-001
+  (Track C) instead of a duplicate ID.
+- Files: `alpha_research/backtests/costs/ibkr.py`, `alpha_research/review/pipeline.py`,
+  `alpha_research/research/factory/factory_config.yaml`, `tests/unit/test_open_fills_costs.py`,
+  `knowledge/reports/IDEAS.md`.
+- Status: COMPLETE (pending review)
