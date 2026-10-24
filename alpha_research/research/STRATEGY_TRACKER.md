@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-24: WP-2.2c conditional screen mode; trend gate on equity risk parity — pre-registered PASS at matched vol
 # 2026-10-24: Track A trend overlay parked as a crisis-convex input for the Phase 5 allocator (owner)
 # 2026-10-24: Track A re-scoped as a trend overlay on risk parity — pre-registered PASS; risk-matched = crisis insurance
 # 2026-10-24: Track A trend screens (EWMAC, breakout) — both FAIL vs the drift baselines; track paused for the owner
@@ -991,4 +992,32 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - No pool registration, no formal review, no promotion. Track A's trend specs stay in the
   `ts_momentum` family ledger (4 specs).
 - Files: discussion only (this entry).
+- Status: COMPLETE
+
+### 2026-10-24 — WP-2.2c: conditional screen mode; trend gate on an equity risk-parity book — PASS at matched vol
+- Owner decision 2026-10-24: factors that fail as standalone alpha may still help as gates or
+  conditioners. New mode `python -m alpha_research.signals condition <condition.yaml>`
+  (`alpha_research/signals/condition.py`): Y = a signal.yaml or a composite book, X = registered
+  signals + a gating rule (`scale` / `threshold`), primary metric declared up front — ΔIC / ΔIC-t at
+  the primary horizon for signals; worst-decile-60/40-month mean or Sharpe for books, raw and **at
+  matched vol** (riskier book de-levered into cash; max DD always reported, never primary).
+- Multiplicity: each conditional test is one trial in **Y's** family of the signal ledger
+  (`signal_id` = `cond_…`); the spec must be committed before a recorded run (commit + sha256 stored);
+  research clock ≤ embargo cutoff. Write-back to X's cards is behind `--writeback` (PROVISIONAL line,
+  status untouched) until the card grammar has a conditional line type.
+- First run, pre-registered in 77324e2 before it ran: `cond_trend_gate_equity_rp` — the Track A trend
+  gate (`clip(ew_z(ewmac_multi, breakout_multi), 0, 2)/2` per ETF) on risk parity over
+  SPY/EFA/EEM/EWJ/IWM, 2004-05 → 2025-04-24, Tiered + 5 bps. Spec `1466c375f901`, family
+  `equity_risk_parity`, n_trials floor 3. **PASS**: worst-10% 60/40 months −0.89% gated vs −1.59%
+  ungated at matched vol (k = 0.41), paired t 2.53, BH p 0.027; Sharpe 0.28 both (difference t −0.05);
+  matched-vol max DD −10.5% vs −11.9%; raw DD −27.6% → −10.5% is mostly cash (mean gate 0.39);
+  turnover 3.0× vs 0.9×/yr. 26 crisis months, 18 episodes, but the tail is 2008–09 and 2022.
+- IDEA-047 VIX/VIX3M gate: **not run** — `^VIX3M` is not in the yfinance lake and FRED `VXVCLS` is not
+  in the FRED lake; nothing fetched.
+- No formal review, pool registration or gate change. Owner to decide how the trend conditioner is
+  used (Phase 5 allocator input, or a gated Track D sleeve proposal).
+- Files: `alpha_research/signals/condition.py`, `alpha_research/signals/__main__.py`,
+  `tests/unit/test_signals_condition.py`, `tests/unit/signal_fixtures.py`,
+  `alpha_research/research/conditions/cond_trend_gate_equity_rp/{condition.yaml,preregistration.md,results.md,results.json}`,
+  `.claude/skills/quick-screen/SKILL.md`
 - Status: COMPLETE
