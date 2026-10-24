@@ -2,8 +2,9 @@
 
 Evaluates a target-weights DataFrame (the manifest entrypoint's output)
 against close prices under an explicit execution convention. This is the
-review pipeline's primary engine; the event-driven (Backtrader) layer is
-validation-only (EXECUTION_PLAN.md, locked decision D7).
+review pipeline's primary engine; the native event-driven engine
+(``alpha_research.backtests.native``) is the executable-replay layer
+(EXECUTION_PLAN.md, decision D7).
 
 Execution model: weights computed from data up to bar *t* are shifted by
 ``shift_bars`` before earning returns, so the strategy function never needs

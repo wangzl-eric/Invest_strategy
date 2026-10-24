@@ -27,7 +27,7 @@ Plus (not markdown — canonical homes, linked from `00`):
 | File | Owner / stage | Purpose |
 |---|---|---|
 | `00_BRIEFING.md` | Researcher (S0/S2) | The single front page. Status header → description → **trade expression (maps 1:1 to manifest params)** → economic rationale (incl. key supporting *and* contradicting evidence) → **pre-committed kill thresholds** (the pre-registration; timestamped — changing them later bumps `n_trials`). |
-| `01_RESEARCH_LOG.md` | Researcher + Cerebro (S0–S3) | The audit trail. One dated section per stage: framing, the full literature survey (contradictions/decay/crowding/prior-art), proposal drafting + conflicts resolved, revision rounds, and every owner decision. This is what makes `n_trials` honest. |
+| `01_RESEARCH_LOG.md` | Researcher (S0–S3) | The audit trail. One dated section per stage: framing, the full literature survey (contradictions/decay/crowding/prior-art), proposal drafting + conflicts resolved, revision rounds, and every owner decision. This is what makes `n_trials` honest. |
 | `02_BACKTEST_REPORT.md` | **Generated** (S5) | Results with embedded charts + metric/gate/significance/sensitivity tables + engine reconciliation. **Do not hand-edit.** Produced by `python -m alpha_research.review run …` (into the run bundle) and rendered into the strategy folder with `python -m alpha_research.review report <run_id> --out <this folder>`. |
 | `03_PM_REVIEW.md` | PM (S3/S6) | Adversarial review: challenges (mechanism, costs, PIT, baselines, lessons), an explicit "requirements for approval" checklist, and the verdict. One `## ROUND N` section per round (≤2). |
 

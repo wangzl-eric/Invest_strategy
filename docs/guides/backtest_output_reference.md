@@ -86,10 +86,9 @@ Every run emits the same comprehensive set:
 - **QuantStats** (`quantstats`, in `requirements.txt`) — the HTML tear sheet
   (`reporting/review.py::generate_quantstats_tearsheet`). Our in-house `performance.json`
   covers the metrics dependency-free so reviews are complete even without it.
-- **Backtrader** (`backtrader`, in `requirements.txt`) — the heavyweight event-driven
-  execution-sim adapter (`backtests/event_driven/`) for fill/slippage realism (D7,
-  validation-only). The always-on `engine_reconciliation.json` is the lightweight
-  engine-agreement check that runs every review without the dependency.
+- Fill/slippage realism comes from the in-house native engine (`backtests/native/`, D7);
+  the Backtrader adapter was removed in WP-0.5a. The always-on `engine_reconciliation.json`
+  is the lightweight engine-agreement check that runs every review.
 
 ## Adding a node — checklist
 

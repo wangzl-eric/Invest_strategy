@@ -1,14 +1,13 @@
-"""Signal registry: Backtrader-native signal components.
+"""Signal registry: pure-pandas signal components.
 
-This module provides signals that work with Backtrader's event-driven framework.
-Two usage modes:
-1. Research mode: compute_signal_pandas() - pure pandas, no Backtrader
-2. Backtest mode: use SignalStrategy class - native Backtrader integration
+``BaseSignal`` subclasses compute signal scores from price frames; the registry,
+``SignalBlender`` and the ``run_signal_research*`` helpers build on them. No
+backtest-engine dependency (the Backtrader strategy glue was removed in WP-0.5a).
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Type, Union
+from typing import Dict, List, Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -396,188 +395,6 @@ _init_defaults()
 
 
 # ============================================================================
-# Backtrader Integration - Create Strategy from Signal
-# ============================================================================
-
-
-def create_signal_strategy(
-    signal_class: Type[BaseSignal],
-    signal_params: Optional[Dict] = None,
-    threshold: float = 0.0,
-) -> type:
-    """
-    Create a Backtrader Strategy class from a signal class.
-
-    This provides native Backtrader compatibility while using our signal system.
-
-    Args:
-        signal_class: Signal class (e.g., MomentumSignal)
-        signal_params: Parameters for the signal
-        threshold: Signal threshold for entry/exit
-
-    Returns:
-        Backtrader Strategy class
-
-    Example:
-        from alpha_research.backtests.strategies import create_signal_strategy, MomentumSignal
-
-        StrategyClass = create_signal_strategy(MomentumSignal, {'lookback': 60, 'skip': 21})
-        cerebro.addstrategy(StrategyClass)
-    """
-    import backtrader as bt
-
-    signal_params = signal_params or {}
-
-    class SignalStrategy(bt.Strategy):
-        params = (("threshold", threshold),)
-
-        def __init__(self):
-            # Create signal instance
-            self.signal = signal_class(**signal_params)
-            self.order = None
-            # Store price history for signal computation
-            self._price_history = []
-
-        def notify_order(self, order):
-            if order.status in [order.Completed]:
-                self.order = None
-
-        def next(self):
-            if self.order:
-                return
-
-            # Get current close
-            close = self.data.close[0]
-            self._price_history.append(close)
-
-            # Keep only lookback period
-            lookback = getattr(self.signal, "lookback", 60)
-            if len(self._price_history) > lookback + 20:
-                self._price_history.pop(0)
-
-            # Need enough data
-            if len(self._price_history) < lookback:
-                return
-
-            # Compute signal using pandas
-            prices_df = pd.DataFrame({"close": self._price_history})
-            sig_values = self.signal.compute(prices_df)
-
-            # Get latest signal value
-            if isinstance(sig_values, pd.Series):
-                sig = sig_values.iloc[-1]
-            else:
-                sig = sig_values
-
-            # Convert to position
-            position = np.sign(sig) if not pd.isna(sig) else 0
-
-            # Execute based on signal
-            if position > self.params.threshold:
-                if not self.position:
-                    self.order = self.buy()
-            elif position < -self.params.threshold:
-                if self.position:
-                    self.order = self.sell()
-            elif position == 0:
-                if self.position:
-                    self.order = self.close()
-
-    # Set strategy name
-    SignalStrategy.__name__ = f"Signal_{signal_class.__name__}"
-    return SignalStrategy
-
-
-def create_blended_strategy(
-    signal_classes: List[Type[BaseSignal]],
-    signal_params: Optional[List[Dict]] = None,
-    weights: Optional[List[float]] = None,
-    threshold: float = 0.0,
-) -> type:
-    """
-    Create a Backtrader Strategy class from multiple blended signals.
-
-    Args:
-        signal_classes: List of signal classes
-        signal_params: List of parameter dicts for each signal
-        weights: Weights for blending
-        threshold: Signal threshold for entry/exit
-
-    Returns:
-        Backtrader Strategy class
-    """
-    import backtrader as bt
-
-    signal_params = signal_params or [{}] * len(signal_classes)
-    weights = weights or [1.0 / len(signal_classes)] * len(signal_classes)
-
-    class BlendedSignalStrategy(bt.Strategy):
-        params = (("threshold", threshold),)
-
-        def __init__(self):
-            # Create signal instances
-            self.signals = [
-                sig_class(**params)
-                for sig_class, params in zip(signal_classes, signal_params)
-            ]
-            self.weights = weights
-            self.order = None
-            self._price_history = []
-
-        def notify_order(self, order):
-            if order.status in [order.Completed]:
-                self.order = None
-
-        def next(self):
-            if self.order:
-                return
-
-            # Get current close
-            close = self.data.close[0]
-            self._price_history.append(close)
-
-            # Keep only lookback period
-            lookback = max(getattr(s, "lookback", 60) for s in self.signals)
-            if len(self._price_history) > lookback + 20:
-                self._price_history.pop(0)
-
-            if len(self._price_history) < lookback:
-                return
-
-            # Compute blended signal
-            blended = 0
-            prices_df = pd.DataFrame({"close": self._price_history})
-
-            for sig, weight in zip(self.signals, self.weights):
-                sig_values = sig.compute(prices_df)
-                if isinstance(sig_values, pd.Series):
-                    sig_val = sig_values.iloc[-1]
-                else:
-                    sig_val = sig_values
-
-                # Normalize
-                if not pd.isna(sig_val):
-                    blended += sig_val * weight
-
-            # Convert to position
-            position = np.sign(blended) if not pd.isna(blended) else 0
-
-            # Execute
-            if position > self.params.threshold:
-                if not self.position:
-                    self.order = self.buy()
-            elif position < -self.params.threshold:
-                if self.position:
-                    self.order = self.sell()
-            elif position == 0:
-                if self.position:
-                    self.order = self.close()
-
-    BlendedSignalStrategy.__name__ = "BlendedSignalStrategy"
-    return BlendedSignalStrategy
-
-
-# ============================================================================
 # Signal Research Utilities
 # ============================================================================
 
@@ -822,6 +639,4 @@ __all__ = [
     "list_signals",
     "run_signal_research",
     "run_signal_research_ml",
-    "create_signal_strategy",
-    "create_blended_strategy",
 ]

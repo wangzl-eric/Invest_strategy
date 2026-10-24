@@ -145,12 +145,9 @@ backtests/
 │   └── vol_conditioned_reversal.py
 ├── stats/              # PSR, deflated Sharpe, MinBTL, CPCV, bootstrap
 ├── costs/              # Transaction-cost & slippage models
-├── strategies/         # Signal library, metadata, triple-barrier labeling
+├── strategies/         # Signal library, triple-barrier labeling, manifest schema
 ├── forward_pass/       # Prediction-vs-actual dual tracking & attribution
-├── reporting/          # performance metrics + chart/markdown reports
-├── builder.py          # Higher-level signals → alpha → weights pipeline
-├── walkforward.py      # Walk-forward / grid-search analysis
-└── event_driven/       # Optional Backtrader execution-sim adapter
+└── reporting/          # performance metrics + chart/markdown reports
 ```
 
 Related (outside this package): `alpha_research/review/` (the one-call review

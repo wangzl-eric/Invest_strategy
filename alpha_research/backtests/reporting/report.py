@@ -363,13 +363,16 @@ def render_backtest_report(
     # Engine reconciliation
     if recon.get("available"):
         ok = "✅ reconciled" if recon.get("reconciled") else "❌ DIVERGENCE"
+        # "reference" is the numpy reference loop; bundles written before WP-0.5a
+        # stored the same numbers under the misnamed "event_driven" key.
+        ref = recon.get("reference") or recon.get("event_driven") or {}
         L += [
             "## Engine reconciliation",
             "",
-            f"- Vectorized vs independent event-driven replay: **{ok}** "
+            f"- Vectorized vs independent reference-loop replay: **{ok}** "
             f"(max daily divergence {recon.get('max_daily_return_divergence')}).",
             f"- Vectorized Sharpe {_num((recon.get('vectorized') or {}).get('sharpe'))} · "
-            f"event-driven Sharpe {_num((recon.get('event_driven') or {}).get('sharpe'))}.",
+            f"reference-loop Sharpe {_num(ref.get('sharpe'))}.",
             "",
         ]
 
