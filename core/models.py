@@ -317,6 +317,29 @@ class ReconciliationResult(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
 
 
+class FlexFetchLog(Base):
+    """One Flex Web Service fetch attempt (core.flex_fetch, dashboard plan A8).
+
+    ``status``: running / success / locked_out (1025) / deferred (1001, 1018) /
+    error. ``blocked_until`` (naive UTC) is when the next automatic attempt is
+    allowed after a failure. Times are naive UTC instants.
+    """
+
+    __tablename__ = "flex_fetch_log"
+
+    id = Column(Integer, primary_key=True, index=True)
+    trigger = Column(String, nullable=False)  # "scheduled" | "manual"
+    started_at = Column(DateTime, nullable=False, index=True)
+    finished_at = Column(DateTime)
+    status = Column(String, nullable=False, index=True)
+    error_code = Column(String)
+    message = Column(Text, default="")
+    blocked_until = Column(DateTime)
+    queries = Column(String, default="")  # query ids, comma-separated
+    statement_to_date = Column(DateTime)  # latest report date fetched
+    reconciliation_status = Column(String)
+
+
 class Trade(Base):
     """Trade execution record."""
 

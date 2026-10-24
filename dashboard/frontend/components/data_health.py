@@ -1,8 +1,9 @@
-"""Data Health panel: reconciliation of each Flex import (dashboard plan A7).
+"""Data Health panel: Flex fetch status (plan A8) and import reconciliation (A7).
 
-Shows the newest reconciliation run check by check (NAV identity, flows, trade
-count, TWS vs Flex positions) and the recent run history. Data comes from
-``GET /api/data-health/reconciliation``.
+Shows the last Flex fetch attempt / success and the next scheduled one
+(``GET /api/data-health/flex-fetch``), then the newest reconciliation run check by
+check (NAV identity, flows, trade count, TWS vs Flex positions) and the recent run
+history (``GET /api/data-health/reconciliation``).
 """
 
 import dash_bootstrap_components as dbc
@@ -21,6 +22,12 @@ STATUS_STYLE = {
     "warn": (YELLOW, "WARN"),
     "break": (RED, "BREAK"),
     "skipped": (MUTED, "SKIPPED"),
+    # Flex fetch attempts (core.flex_fetch)
+    "success": (GREEN, "OK"),
+    "running": (YELLOW, "RUNNING"),
+    "deferred": (YELLOW, "DEFERRED"),
+    "locked_out": (RED, "LOCKED OUT"),
+    "error": (RED, "ERROR"),
 }
 
 CHECK_LABELS = {
@@ -186,6 +193,100 @@ def build_reconciliation_section(data: dict) -> html.Div:
     )
 
 
-def build_data_health_layout(reconciliation: dict) -> html.Div:
+def flex_fetch_badge_text(status: dict) -> str:
+    """One-line Flex fetch status for the header, e.g.
+    "Flex ✓ 2026-10-23 08:30 HKT · next 2026-10-24 08:30 HKT"."""
+    if not status:
+        return ""
+    last = status.get("last_attempt")
+    nxt = status.get("next_scheduled_hkt")
+    if not last:
+        text = "Flex: never fetched"
+    elif last.get("status") == "success":
+        text = f"Flex ✓ {last.get('started_at_hkt')}"
+    else:
+        code = f" {last['error_code']}" if last.get("error_code") else ""
+        label = STATUS_STYLE.get(last.get("status"), (MUTED, last.get("status")))[1]
+        text = f"Flex ✗ {label.lower()}{code} {last.get('started_at_hkt')}"
+    if not status.get("manual_allowed") and status.get("blocked_until"):
+        text += " · blocked"
+    if nxt and status.get("scheduled_enabled"):
+        text += f" · next {nxt}"
+    return text
+
+
+def _attempt_row(label: str, row: dict) -> html.Tr:
+    if not row:
+        return html.Tr([html.Td(label), html.Td("—", colSpan=4)])
+    return html.Tr(
+        [
+            html.Td(label),
+            html.Td(status_badge(row.get("status"))),
+            html.Td(row.get("started_at_hkt") or "—", style=_MONO),
+            html.Td(
+                f"statement to {row['statement_to_date']}"
+                if row.get("statement_to_date")
+                else ""
+            ),
+            html.Td(
+                " ".join(
+                    part
+                    for part in (
+                        row.get("trigger"),
+                        f"IBKR {row['error_code']}" if row.get("error_code") else "",
+                        row.get("message") or "",
+                    )
+                    if part
+                ),
+                style={"color": MUTED},
+            ),
+        ]
+    )
+
+
+def build_flex_fetch_section(status: dict) -> html.Div:
+    """Last Flex fetch, last success, schedule and whether a manual fetch is allowed."""
+    if not status:
+        return html.Div()
+    if status.get("manual_allowed"):
+        manual = "Manual fetch allowed now."
+    else:
+        manual = f"Manual fetch not sent now: {status.get('manual_reason')}"
+    schedule = (
+        f"Scheduled daily at {status.get('schedule_time_hkt')} HKT; next "
+        f"{status.get('next_scheduled_hkt')}."
+        if status.get("scheduled_enabled")
+        else "Scheduled fetch disabled."
+    )
+    return html.Div(
+        [
+            html.Div("Flex fetch", className="section-title"),
+            html.P(
+                f"{schedule} One request per query, never retried. {manual}",
+                style={"color": MUTED, "fontSize": "0.85rem"},
+            ),
+            dbc.Table(
+                html.Tbody(
+                    [
+                        _attempt_row("Last attempt", status.get("last_attempt")),
+                        _attempt_row("Last success", status.get("last_success")),
+                    ]
+                ),
+                bordered=False,
+                size="sm",
+                className="table-dark",
+            ),
+        ],
+        className="data-card",
+        style={"marginBottom": "1rem"},
+    )
+
+
+def build_data_health_layout(reconciliation: dict, flex_fetch: dict = None) -> html.Div:
     """The Data Health tab."""
-    return html.Div([build_reconciliation_section(reconciliation)])
+    return html.Div(
+        [
+            build_flex_fetch_section(flex_fetch or {}),
+            build_reconciliation_section(reconciliation),
+        ]
+    )

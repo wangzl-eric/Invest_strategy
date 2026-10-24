@@ -11,19 +11,29 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
-from core.config import settings
+from core.config import FlexQueryDefinition, settings
 from core.data_processor import DataProcessor
 from core.database import get_db
 from core.db_utils import import_all_flex_data
+from core.flex_fetch import BLOCKED, BUSY, MANUAL, NOT_CONFIGURED
+from core.flex_fetch import SUCCESS as FETCH_SUCCESS
+from core.flex_fetch import run_fetch
 from core.flex_importer import import_flex_query_result
-from core.flex_query_client import FlexQueryClient, FlexQueryError
+from core.flex_query_client import FlexQueryError
 from core.fx import FxTable, account_base_currency
 from core.ibkr_client import IBKRClient
 from core.instruments import instruments_by_conid, position_values
 from core.live_snapshots import choose_account_summary, latest_live_snapshot
 from core.models import AccountSnapshot, PerformanceMetric, PnLHistory, Trade
 from core.positions import latest_positions
-from core.provenance import Provenance, eod_provenance, et_instant, for_source
+from core.provenance import (
+    Provenance,
+    eod_provenance,
+    et_instant,
+    for_source,
+    hkt_display,
+    utc_instant,
+)
 from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
 from dashboard.backend.api.schemas import (
     AccountSummaryResponse,
@@ -630,12 +640,49 @@ async def get_flex_query_status():
     }
 
 
+def _fetch_summary(run) -> dict:
+    """The fetch-policy part of a Flex endpoint response (core.flex_fetch)."""
+    return {
+        "status": run.status,
+        "message": run.message,
+        "error_code": run.error_code,
+        "blocked_until": utc_instant(run.blocked_until),
+        "retry_after": utc_instant(run.retry_after),
+    }
+
+
+def _raise_if_not_sent(run) -> None:
+    """400 when Flex is not configured; 429 when the fetch policy refused to send."""
+    if run.status == NOT_CONFIGURED:
+        raise HTTPException(status_code=400, detail=run.message)
+    if run.status in (BLOCKED, BUSY):
+        detail = run.message
+        if run.retry_after:
+            detail += f" Next fetch allowed after {hkt_display(run.retry_after)}."
+        raise HTTPException(status_code=429, detail=detail)
+
+
+def _raise_for_failed_fetch(run) -> None:
+    """For single-statement endpoints: raise unless the statement arrived and imported."""
+    _raise_if_not_sent(run)
+    if run.status != FETCH_SUCCESS:
+        status_code = 502 if not run.results else 500
+        raise HTTPException(
+            status_code=status_code, detail=f"Flex Query error: {run.message}"
+        )
+
+
 @router.post("/flex-query/fetch-all-reports")
 async def fetch_all_flex_query_reports(
     auto_import: bool = Query(
         True,
         description="Automatically import new trades to database (deduplicates existing records)",
-    )
+    ),
+    force: bool = Query(
+        False,
+        description="Send even during a 1025 lockout or within 10 minutes of the last "
+        "fetch. Only when you know the lockout has cleared.",
+    ),
 ):
     """Fetch ALL configured Flex Query reports at once.
 
@@ -645,149 +692,92 @@ async def fetch_all_flex_query_reports(
 
     Files are saved to: data/flex_reports/{YYYY-MM-DD}/{type}/{name}_{timestamp}.csv
     New trades are automatically appended to the database (duplicates are skipped).
+
+    Goes through core.flex_fetch (plan A8): one request per query, no retries,
+    429 while IBKR's lockout (1025) or the 10-minute gap between fetches lasts.
     """
-    try:
-        flex_token = settings.flex_query.token
-        queries = settings.flex_query.get_all_queries()
+    if not settings.flex_query.token:
+        logger.warning("Flex Query fetch rejected: token not configured")
+        raise HTTPException(
+            status_code=400,
+            detail="Flex Web Service token not configured in config/app_config.yaml",
+        )
+    queries = settings.flex_query.get_all_queries()
+    if not queries:
+        logger.warning("Flex Query fetch rejected: no queries configured")
+        raise HTTPException(
+            status_code=400,
+            detail="No Flex Queries configured. Add queries to flex_query.queries in config/app_config.yaml",
+        )
 
-        if not flex_token:
-            logger.warning("Flex Query fetch rejected: token not configured")
-            raise HTTPException(
-                status_code=400,
-                detail="Flex Web Service token not configured in config/app_config.yaml",
-            )
+    logger.info(f"Fetching {len(queries)} Flex Query reports...")
+    # One request per query, no retries; refused while a lockout / back-off lasts
+    run = await run_fetch(
+        MANUAL, import_fn=import_all_flex_data if auto_import else None, force=force
+    )
+    _raise_if_not_sent(run)
 
-        if not queries:
-            logger.warning("Flex Query fetch rejected: no queries configured")
-            raise HTTPException(
-                status_code=400,
-                detail="No Flex Queries configured. Add queries to flex_query.queries in config/app_config.yaml",
-            )
+    results = []
+    total_imported = 0
+    total_skipped = 0
+    for outcome in run.results:
+        query, result = outcome.query, outcome.result
+        full_import_stats = outcome.import_stats or {}
+        # One path for every query type: the XML statement carries daily NAV
+        # (EquitySummaryByReportDateInBase), cash transactions and
+        # MTMPerformanceSummaryInBase alongside trades and positions.
+        empty = {"imported": 0, "skipped": 0}
+        import_stats = full_import_stats.get("stats", {})
+        imported = full_import_stats.get("total_imported", 0)
+        skipped = full_import_stats.get("total_skipped", 0)
+        total_imported += imported
+        total_skipped += skipped
+        results.append(
+            {
+                "query_id": query.id,
+                "query_name": query.name,
+                "query_type": query.type,
+                "status": "success",
+                "account_id": result.account_id,
+                "from_date": result.from_date.isoformat() if result.from_date else None,
+                "to_date": result.to_date.isoformat() if result.to_date else None,
+                "trades_count": len(result.trades),
+                "positions_count": len(result.positions),
+                "saved_to": result.saved_file_path,
+                "db_import": {
+                    "trades": import_stats.get("trades", empty),
+                    "positions": import_stats.get("positions", empty),
+                    "pnl": import_stats.get("pnl", empty),
+                    "account_snapshots": import_stats.get("account_snapshots", empty),
+                    "cash_transactions": import_stats.get("cash_transactions"),
+                    "mtm_performance": import_stats.get("mtm_performance"),
+                    "total_imported": imported,
+                    "total_skipped": skipped,
+                },
+                "reconciliation": full_import_stats.get("reconciliation"),
+            }
+        )
 
-        logger.info(f"Fetching {len(queries)} Flex Query reports...")
-
-        client = FlexQueryClient(token=flex_token)
-        results = []
-        errors = []
-        total_imported = 0
-        total_skipped = 0
-
-        for query in queries:
-            try:
-                logger.info(
-                    f"Fetching '{query.name}' (ID: {query.id}, Type: {query.type})"
-                )
-
-                result = await client.fetch_statement(
-                    query_id=query.id,
-                    query_name=query.name,
-                    query_type=query.type,
-                    save_raw=True,
-                )
-
-                # Auto-import ALL data to database (trades, positions, PnL, snapshots)
-                import_stats = {
-                    "trades": {"imported": 0, "skipped": 0},
-                    "positions": {"imported": 0, "skipped": 0},
-                    "pnl": {"imported": 0, "skipped": 0},
-                    "account_snapshots": {"imported": 0, "skipped": 0},
-                    "total_imported": 0,
-                    "total_skipped": 0,
-                }
-
-                if auto_import:
-                    # One path for every query type: the XML statement carries
-                    # daily NAV (EquitySummaryByReportDateInBase), cash
-                    # transactions and MTMPerformanceSummaryInBase alongside
-                    # trades and positions, replacing the old mark-to-market CSV.
-                    logger.info(
-                        f"Auto-importing all data from '{query.name}' to database..."
-                    )
-                    full_import_stats = import_all_flex_data(result)
-                    import_stats = full_import_stats.get("stats", import_stats)
-                    import_stats["total_imported"] = full_import_stats.get(
-                        "total_imported", 0
-                    )
-                    import_stats["total_skipped"] = full_import_stats.get(
-                        "total_skipped", 0
-                    )
-                    total_imported += import_stats["total_imported"]
-                    total_skipped += import_stats["total_skipped"]
-
-                results.append(
-                    {
-                        "query_id": query.id,
-                        "query_name": query.name,
-                        "query_type": query.type,
-                        "status": "success",
-                        "account_id": result.account_id,
-                        "from_date": result.from_date.isoformat()
-                        if result.from_date
-                        else None,
-                        "to_date": result.to_date.isoformat()
-                        if result.to_date
-                        else None,
-                        "trades_count": len(result.trades),
-                        "positions_count": len(result.positions),
-                        "saved_to": result.saved_file_path,
-                        "db_import": {
-                            "trades": import_stats["trades"],
-                            "positions": import_stats["positions"],
-                            "pnl": import_stats["pnl"],
-                            "account_snapshots": import_stats["account_snapshots"],
-                            "cash_transactions": import_stats.get("cash_transactions"),
-                            "mtm_performance": import_stats.get("mtm_performance"),
-                            "total_imported": import_stats["total_imported"],
-                            "total_skipped": import_stats["total_skipped"],
-                        },
-                    }
-                )
-
-            except FlexQueryError as e:
-                logger.error(f"Error fetching '{query.name}': {e.message}")
-                errors.append(
-                    {
-                        "query_id": query.id,
-                        "query_name": query.name,
-                        "status": "error",
-                        "error": e.message,
-                    }
-                )
-            except Exception as e:
-                logger.error(f"Unexpected error fetching '{query.name}': {e}")
-                errors.append(
-                    {
-                        "query_id": query.id,
-                        "query_name": query.name,
-                        "status": "error",
-                        "error": str(e),
-                    }
-                )
-
-        return {
-            "status": "completed",
-            "message": f"Fetched {len(results)} of {len(queries)} reports successfully",
-            "total_queries": len(queries),
-            "successful": len(results),
-            "failed": len(errors),
-            "database": {
-                "auto_import": auto_import,
-                "total_new_records": total_imported,
-                "total_duplicates_skipped": total_skipped,
-                "note": (
-                    "Includes trades, positions, daily PnL history, account "
-                    "snapshots, cash transactions and MTM performance"
-                ),
-            },
-            "results": results,
-            "errors": errors if errors else None,
-        }
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Error fetching Flex Query reports: {e}")
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+    errors = [{**e, "status": "error"} for e in run.errors]
+    return {
+        "status": "completed",
+        "message": f"Fetched {len(results)} of {len(queries)} reports successfully",
+        "total_queries": len(queries),
+        "successful": len(results),
+        "failed": len(errors),
+        "fetch": _fetch_summary(run),
+        "database": {
+            "auto_import": auto_import,
+            "total_new_records": total_imported,
+            "total_duplicates_skipped": total_skipped,
+            "note": (
+                "Includes trades, positions, daily PnL history, account "
+                "snapshots, cash transactions and MTM performance"
+            ),
+        },
+        "results": results,
+        "errors": errors if errors else None,
+    }
 
 
 @router.post("/flex-query/fetch-trades")
@@ -850,11 +840,19 @@ async def fetch_trades_from_flex_query(
         logger.info(f"Fetching trades from Flex Query ID: {flex_query_id}")
 
         # Create client and fetch data
-        client = FlexQueryClient(token=flex_token)
-        result = await client.fetch_statement(flex_query_id)
-
-        # Import trades into database
-        import_result = import_flex_query_result(result)
+        run = await run_fetch(
+            MANUAL,
+            queries=[
+                FlexQueryDefinition(
+                    id=flex_query_id, name="Flex Query", type="activity"
+                )
+            ],
+            token=flex_token,
+            import_fn=import_flex_query_result,
+        )
+        _raise_for_failed_fetch(run)
+        result = run.results[0].result
+        import_result = run.results[0].import_stats or {}
 
         return {
             "status": "success",
@@ -906,8 +904,18 @@ async def get_flex_portfolio_summary(
 
         logger.info(f"Fetching portfolio summary from Flex Query ID: {flex_query_id}")
 
-        client = FlexQueryClient(token=flex_token)
-        result = await client.fetch_statement(flex_query_id)
+        run = await run_fetch(
+            MANUAL,
+            queries=[
+                FlexQueryDefinition(
+                    id=flex_query_id, name="Flex Query", type="activity"
+                )
+            ],
+            token=flex_token,
+            import_fn=None,
+        )
+        _raise_for_failed_fetch(run)
+        result = run.results[0].result
 
         # Parse positions by asset class
         positions_by_class = {}
@@ -1020,11 +1028,19 @@ async def fetch_all_from_flex_query(
 
         logger.info(f"Fetching all data from Flex Query ID: {flex_query_id}")
 
-        client = FlexQueryClient(token=flex_token)
-        result = await client.fetch_statement(flex_query_id)
-
-        # Import all data
-        import_result = import_flex_query_result(result)
+        run = await run_fetch(
+            MANUAL,
+            queries=[
+                FlexQueryDefinition(
+                    id=flex_query_id, name="Flex Query", type="activity"
+                )
+            ],
+            token=flex_token,
+            import_fn=import_flex_query_result,
+        )
+        _raise_for_failed_fetch(run)
+        result = run.results[0].result
+        import_result = run.results[0].import_stats or {}
 
         return {
             "status": "success",
