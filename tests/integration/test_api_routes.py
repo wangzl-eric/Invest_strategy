@@ -1,25 +1,47 @@
 """Integration tests for API routes."""
 from datetime import datetime, timedelta
-from unittest.mock import MagicMock, patch
+from pathlib import Path
 
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from dashboard.backend.main import app
+from core.database import get_db
 from core.models import AccountSnapshot, PnLHistory, Position, Trade
+from dashboard.backend.main import app
+
+# The verdict endpoints need the optional quant-backtest-research skill, which lives
+# outside the repo (see core.llm_verdict); without it they correctly return 500.
+VERDICT_SKILL = (
+    Path(__file__).resolve().parents[2]
+    / ".cursor"
+    / "skills"
+    / "quant-backtest-research"
+)
+needs_verdict_skill = pytest.mark.skipif(
+    not VERDICT_SKILL.is_dir(),
+    reason="optional quant-backtest-research skill not installed",
+)
 
 
 @pytest.fixture
-def client(mock_db_session):
-    """Create test client with mocked database."""
-    return TestClient(app)
+def client(test_db):
+    """Test client whose requests use the in-memory test database, never the real one."""
+
+    def _override_get_db():
+        yield test_db
+
+    app.dependency_overrides[get_db] = _override_get_db
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.pop(get_db, None)
 
 
 @pytest.fixture
-def sample_data(mock_db_session):
-    """Create sample data in test database."""
-    db = mock_db_session
+def sample_data(test_db):
+    """Create sample data in the in-memory test database."""
+    db = test_db
 
     # Create account snapshot
     snapshot = AccountSnapshot(
@@ -84,6 +106,7 @@ class TestHealthEndpoints:
 class TestResearchVerdictEndpoints:
     """Test research verdict API endpoints."""
 
+    @needs_verdict_skill
     def test_verdict_endpoint_rule_based_only(self, client):
         """Test /api/research/verdict with LLM disabled."""
         # Generate sample returns
@@ -150,6 +173,7 @@ class TestResearchVerdictEndpoints:
         assert "spy_correlation" in beta
         assert "verdict" in beta
 
+    @needs_verdict_skill
     def test_verdict_endpoint_without_benchmarks(self, client):
         """Test /api/research/verdict without benchmark data."""
         np.random.seed(42)
@@ -167,6 +191,7 @@ class TestResearchVerdictEndpoints:
         assert data["status"] == "success"
         assert "verdict" in data
 
+    @needs_verdict_skill
     def test_verdict_endpoint_with_hypothesis_only(self, client):
         """Test /api/research/verdict with hypothesis only."""
         np.random.seed(42)
@@ -205,6 +230,7 @@ class TestResearchVerdictEndpoints:
         response = client.post("/api/research/verdict", json=request_data)
         assert response.status_code == 422  # Validation error
 
+    @needs_verdict_skill
     def test_verdict_from_report_endpoint(self, client):
         """Test /api/research/verdict/from-report endpoint."""
         # Create a mock report
