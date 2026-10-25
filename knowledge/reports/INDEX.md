@@ -62,6 +62,9 @@ reports/
   (as opposed to a source report) takes the `.digest.pdf` suffix.
 - Undated practitioner classics (AQR 2013, Bridgewater 2012) get a year folder with no month.
 - Genuine academic finance papers go to `../papers/` via `/read-to-learn` instead.
+- **`private/<YYYY>/<MM>/` is git-ignored** and holds digests of issuers whose terms forbid
+  AI use or redistribution — all Goldman Sachs digests since 2026-10-25 (KNOW-7). Their rows
+  and `IDEAS.md` links stay below; the files exist only on the owner's machine.
 
 **Tag vocabulary** — exactly one per report:
 
@@ -82,14 +85,14 @@ reports/
 
 | Tag | Digest | Report | Issuer / type | Published | C/R/A | Learning |
 |---|---|---|---|---|:--:|:--:|
-| `macro` | [em-trader](2026/07/macro_gs_em-trader_2026-07-30.md) | The EM Trader: Curves, Chips, Crude and Carry | Goldman Sachs — GIR EM strategy (Trivedi, Koul, Suwanapruti et al.) | 2026-07-30 | 4/4/3 | **direct** · useful <br><sub>rank 2/10</sub> |
-| `crossasset` | [goal-kickstart](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) | GOAL Kickstart: Tracking Micro and Macro Risks into the Summer Holidays | Goldman Sachs — sell-side cross-asset strategy (Portfolio Strategy Research) | 2026-07-27 | 5/5/4 | **direct** · limited <br><sub>rank 7/10</sub> |
-| `flows` | [japan-savings-jgb-demand](2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md) | Global Markets Daily: Can Japanese Savings Boost JGBs? | Goldman Sachs — GIR Economics Research (Cole, Rosenberg) | 2026-07-20 | 4/4/2 | **direct** · useful <br><sub>rank 5/10</sub> |
-| `flows` | [cta-bond-futures](2026/06/flows_gs_cta-bond-futures_2026-06-09.md) | 【GS先物】CTA グローバル債券先物 週次アップデート (CTA Global Bond Futures Weekly) | Goldman Sachs — FICC Futures Sales desk color (not GIR) | 2026-06-09 *(re-digested in place 2026-08-11 and 2026-08-15)* | 3/4/3 | **direct** · limited <br><sub>rank 10/10</sub> |
-| `macro` | [jpy-macro-trading](2026/04/macro_gs_jpy-macro-trading_2026-04-07.md) | 2026 Q2 Trade Ideas from JPY Macro Trading **+** 2026 Top Trades from JPY Macro Trading — digested as a pair | Goldman Sachs Japan — FICC & Equities desk color, six JPY desks (not GIR) | 2026-04-07 *(pairs with [2025-12-26](2025/12/macro_gs_jpy-macro-trading_2025-12-26.pdf))* | 3/4/4 | **direct** · useful <br><sub>rank 1/10</sub> |
-| `rates` | [fed-balance-sheet](2026/05/rates_gs_fed-balance-sheet_2026-05-21.md) | Global Markets Analyst: Revisiting the Outlook for the Fed's Balance Sheet | Goldman Sachs — GIR Economics Research (William Marshall) | 2026-05-21 | 5/4/3 | **direct** · useful <br><sub>rank 4/10</sub> |
-| `economics` | [japan-outlook](2026/01/economics_gs_japan-outlook_2026-01-06.md) | 2026 Japan Economic Outlook: Steady Fundamentals, Policy Risks Ahead | Goldman Sachs — sell-side macro research (GIR, Japan Economics Analyst) | 2026-01-06 | 5/4/3 | **direct** · limited <br><sub>rank 6/10</sub> |
-| `rates` | [vol-strategies](2025/11/rates_gs_vol-strategies_2025-11-13.md) | A Macro User's Guide to Interest Rates Volatility Strategies | Goldman Sachs — GIR sell-side research (Global Interest Rates Strategy) | 2025-11-13 | 5/4/3 | **direct** · limited <br><sub>rank 8/10</sub> |
+| `macro` | [em-trader](private/2026/07/macro_gs_em-trader_2026-07-30.md) | The EM Trader: Curves, Chips, Crude and Carry | Goldman Sachs — GIR EM strategy (Trivedi, Koul, Suwanapruti et al.) | 2026-07-30 | 4/4/3 | **direct** · useful <br><sub>rank 2/10</sub> |
+| `crossasset` | [goal-kickstart](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) | GOAL Kickstart: Tracking Micro and Macro Risks into the Summer Holidays | Goldman Sachs — sell-side cross-asset strategy (Portfolio Strategy Research) | 2026-07-27 | 5/5/4 | **direct** · limited <br><sub>rank 7/10</sub> |
+| `flows` | [japan-savings-jgb-demand](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md) | Global Markets Daily: Can Japanese Savings Boost JGBs? | Goldman Sachs — GIR Economics Research (Cole, Rosenberg) | 2026-07-20 | 4/4/2 | **direct** · useful <br><sub>rank 5/10</sub> |
+| `flows` | [cta-bond-futures](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) | 【GS先物】CTA グローバル債券先物 週次アップデート (CTA Global Bond Futures Weekly) | Goldman Sachs — FICC Futures Sales desk color (not GIR) | 2026-06-09 *(re-digested in place 2026-08-11 and 2026-08-15)* | 3/4/3 | **direct** · limited <br><sub>rank 10/10</sub> |
+| `macro` | [jpy-macro-trading](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md) | 2026 Q2 Trade Ideas from JPY Macro Trading **+** 2026 Top Trades from JPY Macro Trading — digested as a pair | Goldman Sachs Japan — FICC & Equities desk color, six JPY desks (not GIR) | 2026-04-07 *(pairs with [2025-12-26](private/2025/12/macro_gs_jpy-macro-trading_2025-12-26.pdf))* | 3/4/4 | **direct** · useful <br><sub>rank 1/10</sub> |
+| `rates` | [fed-balance-sheet](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md) | Global Markets Analyst: Revisiting the Outlook for the Fed's Balance Sheet | Goldman Sachs — GIR Economics Research (William Marshall) | 2026-05-21 | 5/4/3 | **direct** · useful <br><sub>rank 4/10</sub> |
+| `economics` | [japan-outlook](private/2026/01/economics_gs_japan-outlook_2026-01-06.md) | 2026 Japan Economic Outlook: Steady Fundamentals, Policy Risks Ahead | Goldman Sachs — sell-side macro research (GIR, Japan Economics Analyst) | 2026-01-06 | 5/4/3 | **direct** · limited <br><sub>rank 6/10</sub> |
+| `rates` | [vol-strategies](private/2025/11/rates_gs_vol-strategies_2025-11-13.md) | A Macro User's Guide to Interest Rates Volatility Strategies | Goldman Sachs — GIR sell-side research (Global Interest Rates Strategy) | 2025-11-13 | 5/4/3 | **direct** · limited <br><sub>rank 8/10</sub> |
 | `factor` | [aqr-managed-futures](2013/factor_aqr_managed-futures_2013.md) | Demystifying Managed Futures | AQR — practitioner note | 2013 | 5/5/5 | **indirect** · useful <br><sub>rank 3/10</sub> |
 | `factor` | [bridgewater-risk-parity](2012/factor_bridgewater_risk-parity_2012.md) | Risk Parity Is about Balance | Bridgewater — buy-side note | 2012 | 4/5/5 | **indirect** · limited <br><sub>rank 9/10</sub> |
 

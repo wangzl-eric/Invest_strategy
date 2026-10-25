@@ -15,7 +15,7 @@ python-dotenv==1.0.0
 pyyaml==6.0.1
 psycopg2-binary==2.9.9
 aiohttp>=3.9.0
-httpx>=0.25.0
+httpx>=0.25.0,<0.28  # starlette 0.27 TestClient passes app= to httpx.Client (removed in 0.28)
 
 # Research data layer
 duckdb>=0.9.0

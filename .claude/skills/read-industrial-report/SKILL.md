@@ -105,6 +105,13 @@ skill **creates the year/month directory, moves the source PDF into it, and rena
 to match the digest's stem (step 6). Don't ask the user where to put it or hand back a
 digest that leaves the source under its original vendor filename.
 
+**Check the issuer's terms before reading.** Some research terms forbid giving the
+research to an AI system at all. **Goldman Sachs Research** does (terms of use checked
+2026-10-25, KNOW-7): do not digest a GS note unless the user confirms GS has given written
+consent — say so and stop. Older GS digests live in the git-ignored
+`knowledge/reports/private/<YYYY>/<MM>/`; any digest of a restricted issuer, if ever
+allowed, is filed there too, never in the public library.
+
 ---
 
 ## Workflow
