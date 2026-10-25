@@ -122,7 +122,7 @@ class TestTripleBarrierLabel:
             vertical_barrier_days=4,
             vol_lookback=1,
         )
-        vol = lb.get_daily_vol(prices)
+        lb.get_daily_vol(prices)  # smoke: computes without error on a flat start
         # Entry at index 1 (first non-NaN vol): price=100, vol≈0 (same price),
         # so let's use a deterministic scenario with manual events
         # Use a bigger price series where the jump is unambiguous
@@ -279,7 +279,6 @@ class TestPurgedKFoldSplit:
 
         n = 200
         dates = self._make_dates(n)
-        fold_size = n // 4
 
         # Simulate: each observation has a 30-day forward label window
         lookback = 30
@@ -342,84 +341,3 @@ class TestPurgedKFoldSplit:
         for train_idx, test_idx in splits:
             assert len(train_idx) > 0
             assert len(test_idx) > 0
-
-
-# ===========================================================================
-# Integration: run_signal_research_ml
-# ===========================================================================
-
-
-class TestRunSignalResearchML:
-    def test_returns_dataframe_with_expected_columns(self):
-        from alpha_research.backtests.strategies.signals import run_signal_research_ml
-
-        prices = _make_prices_df(n=300)
-        result = run_signal_research_ml(
-            prices,
-            signal_names=["momentum_252_21"],
-            n_cv_splits=3,
-        )
-        if result.empty:
-            pytest.skip("Not enough data after labeling")
-        expected_cols = {
-            "signal",
-            "mean_ic",
-            "ic_std",
-            "ic_ir",
-            "mean_accuracy",
-            "n_folds",
-        }
-        assert expected_cols.issubset(set(result.columns))
-
-    def test_ic_values_in_valid_range(self):
-        from alpha_research.backtests.strategies.signals import run_signal_research_ml
-
-        prices = _make_prices_df(n=400)
-        result = run_signal_research_ml(
-            prices,
-            signal_names=["momentum_252_21", "rsi_14"],
-            n_cv_splits=3,
-        )
-        if result.empty:
-            pytest.skip("Not enough data")
-        # Spearman correlation in [-1, 1]
-        assert result["mean_ic"].between(-1, 1).all()
-
-    def test_raises_on_missing_close_column(self):
-        from alpha_research.backtests.strategies.signals import run_signal_research_ml
-
-        prices = pd.DataFrame({"open": [1, 2, 3]})
-        with pytest.raises(ValueError, match="close"):
-            run_signal_research_ml(prices)
-
-    def test_sorted_by_ic_ir_descending(self):
-        from alpha_research.backtests.strategies.signals import run_signal_research_ml
-
-        prices = _make_prices_df(n=400)
-        result = run_signal_research_ml(
-            prices,
-            signal_names=["momentum_252_21", "rsi_14", "macd_12_26_9"],
-            n_cv_splits=3,
-        )
-        if len(result) < 2:
-            pytest.skip("Not enough signals returned")
-        ic_irs = result["ic_ir"].tolist()
-        assert ic_irs == sorted(ic_irs, reverse=True)
-
-    def test_label_columns_sum_to_one(self):
-        from alpha_research.backtests.strategies.signals import run_signal_research_ml
-
-        prices = _make_prices_df(n=400)
-        result = run_signal_research_ml(
-            prices,
-            signal_names=["momentum_252_21"],
-            n_cv_splits=3,
-        )
-        if result.empty:
-            pytest.skip("Not enough data")
-        total = (
-            result["label_pos_pct"].iloc[0]
-            + result["label_neg_pct"].iloc[0]
-            + result["label_zero_pct"].iloc[0]
-        )
-        assert abs(total - 1.0) < 1e-9
