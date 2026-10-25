@@ -1,48 +1,11 @@
 """Backtest strategies package.
 
-Pure-pandas signal definitions (``BaseSignal`` subclasses + registry), the
-triple-barrier labeler and the strategy manifest schema.
+The triple-barrier labeler and the strategy manifest schema. Signal definitions live in
+``alpha_research.signals`` (signal contract, registry and evaluation battery, WP-2.1/2.2);
+the legacy ``BaseSignal`` framework was removed in WP-2.2b.
 """
 from alpha_research.backtests.strategies.labeling import TripleBarrierLabeler
-from alpha_research.backtests.strategies.signals import (
-    BaseSignal,
-    BollingerPositionSignal,
-    CarrySignal,
-    MACDSignal,
-    MeanReversionSignal,
-    MomentumSignal,
-    RSISignal,
-    SignalBlender,
-    SMACrossoverSignal,
-    VolatilitySignal,
-    get_signal,
-    list_signals,
-    register,
-    run_signal_research,
-    run_signal_research_ml,
-)
 
 __all__ = [
-    # Base classes
-    "BaseSignal",
-    # Signal classes
-    "MomentumSignal",
-    "CarrySignal",
-    "MeanReversionSignal",
-    "VolatilitySignal",
-    "RSISignal",
-    "MACDSignal",
-    "SMACrossoverSignal",
-    "BollingerPositionSignal",
-    # Blending
-    "SignalBlender",
-    # Registry
-    "register",
-    "get_signal",
-    "list_signals",
-    # Research
-    "run_signal_research",
-    "run_signal_research_ml",
-    # Labeling
     "TripleBarrierLabeler",
 ]
