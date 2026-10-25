@@ -24,6 +24,18 @@ from dashboard.frontend.components.money import (
     fmt_money,
 )
 from dashboard.frontend.components.strategy_monitor import build_strategy_monitor_layout
+from dashboard.frontend.theme import (
+    AMBER,
+    BLUE,
+    GRAPH_CONFIG,
+    GREEN,
+    MUTED,
+    RED,
+    SERIES,
+    TEXT,
+    rgba,
+    signed_color,
+)
 from dashboard.frontend.websocket_client import create_websocket_client_component
 
 logger = logging.getLogger(__name__)
@@ -32,8 +44,9 @@ logger = logging.getLogger(__name__)
 app = dash.Dash(
     __name__,
     external_stylesheets=[
-        dbc.themes.CYBORG,  # Dark theme
-        "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap",
+        dbc.themes.CYBORG,  # Dark theme, retuned by assets/custom.css
+        dbc.icons.FONT_AWESOME,
+        "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
     ],
     suppress_callback_exceptions=True,
     meta_tags=[
@@ -84,54 +97,9 @@ app.clientside_callback(
 # API base URL
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000/api")
 
-# Custom CSS - minimal additions beyond custom.css
-CUSTOM_STYLES = """<style>
-    /* Import external styles - see custom.css for full design system */
-
-    /* Page loading animation */
-    #page-loading {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: var(--bg-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 9999;
-        transition: opacity 0.3s ease;
-    }
-
-    #page-loading.hidden {
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    /* Inline loading indicator */
-    #inline-loading {
-        display: none;
-    }
-
-    /* Chart container */
-    .chart-container {
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
-        padding: var(--spacing-md);
-        margin-bottom: var(--spacing-lg);
-    }
-</style>"""
 # App layout
 app.layout = html.Div(
     [
-        # Inject custom styles
-        html.Div(
-            dangerously_allow_html=True,
-            children=CUSTOM_STYLES,
-        )
-        if hasattr(html.Div, "dangerously_allow_html")
-        else dcc.Markdown(CUSTOM_STYLES, dangerously_allow_html=True),
         # WebSocket client for real-time updates
         create_websocket_client_component(API_BASE_URL),
         # Stores for data
@@ -212,190 +180,109 @@ app.layout = html.Div(
             children=[],
             style={"display": "none"},
         ),
-        # Header
+        # Header: title + controls on one bar, connection / freshness line below
         html.Div(
-            [
-                dbc.Container(
-                    [
-                        dbc.Row(
-                            [
-                                dbc.Col(
-                                    [
-                                        html.H1(
-                                            "Portfolio Analytics",
-                                            className="dashboard-title",
-                                        ),
-                                    ],
-                                    width=6,
-                                ),
-                                dbc.Col(
-                                    [
-                                        html.Div(
-                                            [
-                                                html.Span(
-                                                    id="connection-status",
-                                                    children=[
-                                                        html.Span(
-                                                            className="status-indicator disconnected",
-                                                            id="status-indicator",
-                                                        ),
-                                                        html.Span(
-                                                            "Checking…",
-                                                            id="connection-status-text",
-                                                            style={
-                                                                "fontSize": "0.85rem",
-                                                                "color": "#9094a1",
-                                                            },
-                                                        ),
-                                                    ],
-                                                ),
-                                                html.Span(
-                                                    id="last-update-text",
-                                                    style={
-                                                        "fontSize": "0.75rem",
-                                                        "color": "#9094a1",
-                                                        "marginLeft": "1.5rem",
-                                                    },
-                                                ),
-                                                # Display currency (remembered per browser)
-                                                dbc.RadioItems(
-                                                    id="display-currency",
-                                                    options=[
-                                                        {"label": c, "value": c}
-                                                        for c in DISPLAY_CURRENCIES
-                                                    ],
-                                                    value=DEFAULT_DISPLAY_CURRENCY,
-                                                    inline=True,
-                                                    persistence=True,
-                                                    persistence_type="local",
-                                                    className="btn-group ms-3",
-                                                    inputClassName="btn-check",
-                                                    labelClassName="btn btn-outline-secondary btn-sm",
-                                                    labelCheckedClassName="active",
-                                                ),
-                                                dbc.Button(
-                                                    [
-                                                        html.I(
-                                                            className="fas fa-sync-alt me-2"
-                                                        ),
-                                                        "Refresh",
-                                                    ],
-                                                    id="refresh-btn",
-                                                    className="refresh-btn ms-3",
-                                                    size="sm",
-                                                ),
-                                                # Auto-refresh controls
-                                                dbc.Button(
-                                                    [
-                                                        html.I(
-                                                            className="fas fa-clock me-2"
-                                                        ),
-                                                        "Auto",
-                                                    ],
-                                                    id="auto-refresh-toggle",
-                                                    size="sm",
-                                                    color="secondary",
-                                                    outline=True,
-                                                    className="ms-2",
-                                                    title="Toggle auto-refresh",
-                                                    style={"minWidth": "60px"},
-                                                ),
-                                                dcc.Dropdown(
-                                                    id="auto-refresh-interval-dropdown",
-                                                    options=[
-                                                        {
-                                                            "label": "1 min",
-                                                            "value": "1",
-                                                        },
-                                                        {
-                                                            "label": "5 min",
-                                                            "value": "5",
-                                                        },
-                                                        {
-                                                            "label": "15 min",
-                                                            "value": "15",
-                                                        },
-                                                        {
-                                                            "label": "30 min",
-                                                            "value": "30",
-                                                        },
-                                                    ],
-                                                    value="5",
-                                                    clearable=False,
-                                                    searchable=False,
-                                                    style={
-                                                        "width": "80px",
-                                                        "fontSize": "0.75rem",
-                                                        "display": "inline-block",
-                                                        "verticalAlign": "middle",
-                                                        "marginLeft": "0.25rem",
-                                                    },
-                                                ),
-                                                html.Span(
-                                                    id="auto-refresh-status",
-                                                    style={
-                                                        "fontSize": "0.7rem",
-                                                        "color": "#9094a1",
-                                                        "marginLeft": "0.5rem",
-                                                        "fontStyle": "italic",
-                                                    },
-                                                ),
-                                                dbc.Button(
-                                                    [
-                                                        html.I(
-                                                            className="fas fa-download me-2"
-                                                        ),
-                                                        "Fetch Flex Query",
-                                                    ],
-                                                    id="fetch-flex-btn",
-                                                    className="ms-2",
-                                                    size="sm",
-                                                    color="info",
-                                                    outline=True,
-                                                ),
-                                                # Last Flex fetch / next scheduled (A8)
-                                                html.Span(
-                                                    id="flex-fetch-status",
-                                                    style={
-                                                        "fontSize": "0.7rem",
-                                                        "color": "#9094a1",
-                                                        "marginLeft": "0.5rem",
-                                                    },
-                                                ),
-                                                html.A(
-                                                    dbc.Button(
-                                                        [
-                                                            html.I(
-                                                                className="fas fa-sign-in-alt me-2"
-                                                            ),
-                                                            "IBKR Login",
-                                                        ],
-                                                        size="sm",
-                                                        color="secondary",
-                                                        outline=True,
-                                                        className="ms-2",
-                                                    ),
-                                                    href="https://www.interactivebrokers.com/sso/Login",
-                                                    target="_blank",
-                                                    rel="noopener noreferrer",
-                                                ),
-                                            ],
-                                            style={
-                                                "display": "flex",
-                                                "alignItems": "center",
-                                                "justifyContent": "flex-end",
-                                            },
-                                        )
-                                    ],
-                                    width=6,
-                                ),
-                            ],
-                            align="center",
-                        ),
-                    ],
-                    fluid=True,
-                ),
-            ],
+            dbc.Container(
+                [
+                    html.Div(
+                        [
+                            html.H1("Portfolio Analytics", className="dashboard-title"),
+                            html.Div(
+                                [
+                                    # Display currency (remembered per browser)
+                                    dbc.RadioItems(
+                                        id="display-currency",
+                                        options=[
+                                            {"label": c, "value": c}
+                                            for c in DISPLAY_CURRENCIES
+                                        ],
+                                        value=DEFAULT_DISPLAY_CURRENCY,
+                                        inline=True,
+                                        persistence=True,
+                                        persistence_type="local",
+                                        className="segmented",
+                                        inputClassName="btn-check",
+                                        labelClassName="btn btn-outline-secondary btn-sm",
+                                        labelCheckedClassName="active",
+                                    ),
+                                    html.Span(className="control-divider"),
+                                    dbc.Button(
+                                        [html.I(className="fas fa-rotate"), "Refresh"],
+                                        id="refresh-btn",
+                                        color="primary",  # the header's one primary action
+                                        size="sm",
+                                    ),
+                                    # Auto-refresh controls
+                                    dbc.Button(
+                                        [html.I(className="fas fa-clock"), "Auto"],
+                                        id="auto-refresh-toggle",
+                                        size="sm",
+                                        color="secondary",
+                                        outline=True,
+                                        title="Toggle auto-refresh",
+                                    ),
+                                    dcc.Dropdown(
+                                        id="auto-refresh-interval-dropdown",
+                                        options=[
+                                            {"label": f"{m} min", "value": str(m)}
+                                            for m in (1, 5, 15, 30)
+                                        ],
+                                        value="5",
+                                        clearable=False,
+                                        searchable=False,
+                                        style={"width": "88px"},
+                                    ),
+                                    html.Span(className="control-divider"),
+                                    dbc.Button(
+                                        [
+                                            html.I(className="fas fa-download"),
+                                            "Fetch Flex Query",
+                                        ],
+                                        id="fetch-flex-btn",
+                                        size="sm",
+                                        color="secondary",
+                                        outline=True,
+                                    ),
+                                    html.A(
+                                        [
+                                            html.I(
+                                                className="fas fa-arrow-up-right-from-square"
+                                            ),
+                                            "IBKR Login",
+                                        ],
+                                        href="https://www.interactivebrokers.com/sso/Login",
+                                        target="_blank",
+                                        rel="noopener noreferrer",
+                                        className="btn btn-sm btn-ghost",
+                                    ),
+                                ],
+                                className="header-controls",
+                            ),
+                        ],
+                        className="header-bar",
+                    ),
+                    html.Div(
+                        [
+                            html.Span(
+                                id="connection-status",
+                                children=[
+                                    html.Span(
+                                        className="status-indicator disconnected",
+                                        id="status-indicator",
+                                    ),
+                                    html.Span("Checking…", id="connection-status-text"),
+                                ],
+                            ),
+                            html.Span(id="last-update-text"),
+                            html.Span(id="auto-refresh-status"),
+                            # Last Flex fetch / next scheduled (A8)
+                            html.Span(id="flex-fetch-status"),
+                        ],
+                        className="header-status",
+                    ),
+                ],
+                fluid=True,
+            ),
             className="dashboard-header",
         ),
         # Main content
@@ -408,15 +295,18 @@ app.layout = html.Div(
                     id="main-tabs",
                     active_tab="portfolio",
                     children=[
-                        dbc.Tab(label="📊 Portfolio", tab_id="portfolio"),
-                        dbc.Tab(label="📈 Performance", tab_id="performance"),
-                        dbc.Tab(label="💹 Positions", tab_id="positions"),
-                        dbc.Tab(label="📋 History", tab_id="history"),
-                        dbc.Tab(label="🌐 Markets", tab_id="markets"),
-                        dbc.Tab(label="🗄 Data", tab_id="data"),
-                        dbc.Tab(label="📋 Strategy", tab_id="strategy"),
-                        dbc.Tab(label="🩺 Data Health", tab_id="data-health"),
-                        dbc.Tab(label="💡 Ideas", tab_id="ideas"),
+                        dbc.Tab(label=label, tab_id=tab_id)
+                        for label, tab_id in (
+                            ("Portfolio", "portfolio"),
+                            ("Performance", "performance"),
+                            ("Positions", "positions"),
+                            ("History", "history"),
+                            ("Markets", "markets"),
+                            ("Data", "data"),
+                            ("Strategy", "strategy"),
+                            ("Data Health", "data-health"),
+                            ("Ideas", "ideas"),
+                        )
                     ],
                     className="mb-4",
                 ),
@@ -434,10 +324,7 @@ app.layout = html.Div(
                     },
                     children=[
                         dbc.Spinner(size="sm", color="primary"),
-                        html.Span(
-                            " Updating...",
-                            style={"marginLeft": "8px", "fontSize": "12px"},
-                        ),
+                        html.Span("Updating…", className="ms-2"),
                     ],
                 ),
             ],
@@ -457,13 +344,7 @@ def create_metric_card(
         html.P(f"{prefix}{value}{suffix}", className=f"metric-value {value_class}"),
     ]
     if caption:
-        children.append(
-            html.P(
-                caption,
-                className="metric-caption",
-                style={"fontSize": "0.7rem", "color": "#9094a1", "margin": 0},
-            )
-        )
+        children.append(html.P(caption, className="metric-caption"))
     return html.Div(children, className="metric-card")
 
 
@@ -635,19 +516,11 @@ def update_ibkr_status_ui(status_data):
         age_sec = info.get("age_seconds")
         stale = info.get("stale", True)
         age_text = _format_age(age_sec)
-        chip_color = "#f87171" if stale else "#34d399"
         freshness_chips.append(
             html.Span(
-                f"{label}: {age_text}",
-                style={
-                    "fontSize": "0.7rem",
-                    "color": chip_color,
-                    "border": f"1px solid {chip_color}",
-                    "borderRadius": "4px",
-                    "padding": "1px 6px",
-                    "marginLeft": "6px",
-                    "fontFamily": "'JetBrains Mono', monospace",
-                },
+                f"{label} {age_text}",
+                className="chip",
+                style={"color": RED if stale else GREEN, "marginLeft": "0.5rem"},
             )
         )
 
@@ -672,21 +545,13 @@ def update_ibkr_status_ui(status_data):
                         html.Span(
                             "— IBKR is connected but some data hasn't been refreshed recently. "
                             "Click Refresh to pull fresh data.",
-                            style={"fontWeight": "normal"},
                         ),
                     ],
-                    style={
-                        "display": "flex",
-                        "alignItems": "center",
-                        "flexWrap": "wrap",
-                        "gap": "0.25rem",
-                    },
                 ),
             ],
             color="info",
             dismissable=True,
             is_open=True,
-            style={"margin": "0", "borderRadius": "0", "fontSize": "0.85rem"},
         )
         return (
             "status-indicator connected",
@@ -708,21 +573,13 @@ def update_ibkr_status_ui(status_data):
                         html.Span(
                             f"— cannot reach {host}:{port}. "
                             "Start TWS or IB Gateway to enable live data, order execution, and real-time updates.",
-                            style={"fontWeight": "normal"},
                         ),
                     ],
-                    style={
-                        "display": "flex",
-                        "alignItems": "center",
-                        "flexWrap": "wrap",
-                        "gap": "0.25rem",
-                    },
                 ),
             ],
             color="warning",
             dismissable=True,
             is_open=True,
-            style={"margin": "0", "borderRadius": "0", "fontSize": "0.85rem"},
         )
         return (
             "status-indicator disconnected",
@@ -1319,17 +1176,10 @@ def render_tab_content(
             return build_markets_layout(market_data, mover_news_data)
         return html.Div(
             [
-                dbc.Spinner(color="primary", size="lg"),
-                html.P(
-                    "Loading market data...",
-                    style={
-                        "color": "#9094a1",
-                        "marginTop": "1rem",
-                        "textAlign": "center",
-                    },
-                ),
+                dbc.Spinner(color="primary"),
+                html.P("Loading market data…", className="mt-3"),
             ],
-            style={"textAlign": "center", "padding": "3rem"},
+            className="empty-state",
         )
 
     if active_tab == "data":
@@ -1344,7 +1194,7 @@ def render_tab_content(
         if ctx.triggered_id not in (None, "main-tabs", "ideas-store"):
             return dash.no_update
         if ideas_data is None:
-            return html.Div(dbc.Spinner(color="primary"), style={"padding": "3rem"})
+            return html.Div(dbc.Spinner(color="primary"), className="empty-state")
         return build_ideas_layout(ideas_data)
 
     if active_tab == "data-health":
@@ -1379,8 +1229,8 @@ def render_tab_content(
     if not has_any_data:
         return html.Div(
             [
-                html.Div("📊", className="empty-state-icon"),
-                html.H4("No portfolio data loaded."),
+                html.I(className="fas fa-chart-pie empty-state-icon"),
+                html.H4("No portfolio data loaded"),
                 html.P(
                     "Click 'Refresh' to load from database, or 'Fetch Flex Query' to retrieve from IBKR."
                 ),
@@ -1412,12 +1262,7 @@ _HIST_PERIODS = [
 ]
 
 _HIST_CHART_LAYOUT = dict(
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(color="#e4e6eb", family="Inter, sans-serif"),
-    xaxis=dict(gridcolor="rgba(42,46,53,0.5)", tickfont=dict(color="#9094a1")),
-    yaxis=dict(gridcolor="rgba(42,46,53,0.5)", tickfont=dict(color="#9094a1")),
-    margin=dict(t=40, b=40, l=55, r=20),
+    margin=dict(t=40, b=40, l=56, r=20),
     hovermode="x unified",
     height=350,
 )
@@ -1445,16 +1290,12 @@ def expand_historical_chart(n_clicks_list):
         )
         if resp.status_code != 200:
             return html.P(
-                f"Could not load history for {ticker}",
-                style={"color": "#f87171", "textAlign": "center"},
+                f"Could not load history for {ticker}", className="note text-neg"
             )
         payload = resp.json()
         points = payload.get("data") or []
         if not points:
-            return html.P(
-                f"No historical data for {ticker}",
-                style={"color": "#9094a1", "textAlign": "center"},
-            )
+            return html.P(f"No historical data for {ticker}", className="note")
 
         dates = [p["date"] for p in points]
         closes = [p["close"] for p in points]
@@ -1465,78 +1306,49 @@ def expand_historical_chart(n_clicks_list):
                 x=dates,
                 y=closes,
                 mode="lines",
-                line=dict(color="#4da6ff", width=2),
+                line=dict(color=BLUE, width=2),
                 hovertemplate="%{x}<br>%{y:,.4f}<extra></extra>",
                 name=ticker,
             )
         )
-        fig.update_layout(
-            **_HIST_CHART_LAYOUT,
-            title=dict(
-                text=f"{ticker} — 1 Year History",
-                font=dict(size=14, color="#e4e6eb"),
-            ),
-        )
+        fig.update_layout(**_HIST_CHART_LAYOUT, title=f"{ticker} — 1 year history")
 
-        period_buttons = []
-        for label, days in _HIST_PERIODS:
-            is_active = label == "1Y"
-            period_buttons.append(
-                html.Button(
-                    label,
-                    id={"type": "hist-period-btn", "index": f"{ticker}_{days}"},
-                    n_clicks=0,
-                    style={
-                        "background": "#4da6ff" if is_active else "#181b1f",
-                        "color": "#fff" if is_active else "#9094a1",
-                        "border": "1px solid #2a2e35",
-                        "borderRadius": "4px",
-                        "padding": "4px 12px",
-                        "marginRight": "6px",
-                        "cursor": "pointer",
-                        "fontSize": "0.8rem",
-                    },
-                )
+        period_buttons = [
+            dbc.Button(
+                label,
+                id={"type": "hist-period-btn", "index": f"{ticker}_{days}"},
+                n_clicks=0,
+                size="sm",
+                color="secondary",
+                outline=True,
+                active=label == "1Y",
             )
+            for label, days in _HIST_PERIODS
+        ]
 
         return html.Div(
             [
                 html.Div(
                     [
-                        html.Div(
-                            period_buttons,
-                            style={"display": "flex", "marginBottom": "0.5rem"},
-                        ),
-                        html.Button(
+                        html.Div(period_buttons, className="segmented"),
+                        dbc.Button(
                             "Close",
                             id="close-hist-chart",
                             n_clicks=0,
-                            style={
-                                "background": "transparent",
-                                "color": "#9094a1",
-                                "border": "1px solid #2a2e35",
-                                "borderRadius": "4px",
-                                "padding": "4px 12px",
-                                "cursor": "pointer",
-                                "fontSize": "0.8rem",
-                                "marginLeft": "auto",
-                            },
+                            size="sm",
+                            className="btn-ghost ms-auto",
                         ),
                     ],
-                    style={"display": "flex", "alignItems": "center"},
+                    className="d-flex align-items-center mb-2",
                 ),
-                dcc.Graph(figure=fig, config={"displayModeBar": False}),
+                dcc.Graph(figure=fig, config=GRAPH_CONFIG),
             ],
             className="data-card",
-            style={"padding": "1rem"},
         )
 
     except Exception as e:
         logger.error(f"Historical chart error for {ticker}: {e}")
-        return html.P(
-            f"Error loading chart: {e}",
-            style={"color": "#f87171", "textAlign": "center"},
-        )
+        return html.P(f"Error loading chart: {e}", className="note text-neg")
 
 
 # ---------------------------------------------------------------------------
@@ -1563,7 +1375,7 @@ def trigger_data_pull(n_clicks, source, asset_class, tickers_str, start_date, en
 
     tickers = [t.strip() for t in (tickers_str or "").split(",") if t.strip()]
     if not tickers:
-        return html.P("Enter at least one ticker", style={"color": "#f87171"})
+        return html.P("Enter at least one ticker", className="note text-neg")
 
     try:
         resp = requests.post(
@@ -1581,11 +1393,11 @@ def trigger_data_pull(n_clicks, source, asset_class, tickers_str, start_date, en
             data = resp.json()
             return html.P(
                 f"Job {data.get('job_id')} started — status: {data.get('status')}",
-                style={"color": "#34d399"},
+                className="note text-pos",
             )
-        return html.P(f"Error: {resp.status_code}", style={"color": "#f87171"})
+        return html.P(f"Error: {resp.status_code}", className="note text-neg")
     except Exception as e:
-        return html.P(f"Request failed: {e}", style={"color": "#f87171"})
+        return html.P(f"Request failed: {e}", className="note text-neg")
 
 
 @callback(
@@ -1602,12 +1414,11 @@ def trigger_update_all(n_clicks):
         if resp.status_code == 200:
             data = resp.json()
             return html.P(
-                f"Update job {data.get('job_id')} started",
-                style={"color": "#34d399"},
+                f"Update job {data.get('job_id')} started", className="note text-pos"
             )
-        return html.P(f"Error: {resp.status_code}", style={"color": "#f87171"})
+        return html.P(f"Error: {resp.status_code}", className="note text-neg")
     except Exception as e:
-        return html.P(f"Request failed: {e}", style={"color": "#f87171"})
+        return html.P(f"Request failed: {e}", className="note text-neg")
 
 
 @callback(
@@ -1637,16 +1448,14 @@ def render_data_preview(n_clicks, asset_class, tickers_str, start_date, end_date
     try:
         resp = requests.get(f"{API_BASE_URL}/data/query", params=params, timeout=30)
         if resp.status_code != 200:
-            return html.P(
-                f"Query error: {resp.status_code}", style={"color": "#f87171"}
-            )
+            return html.P(f"Query error: {resp.status_code}", className="note text-neg")
 
         payload = resp.json()
         rows = payload.get("rows", [])
         total = payload.get("total", 0)
 
         if not rows:
-            return html.P("No data found for this query.", style={"color": "#9094a1"})
+            return html.P("No data found for this query.", className="note")
 
         df = pd.DataFrame(rows)
         value_col = "close" if "close" in df.columns else "value"
@@ -1664,35 +1473,14 @@ def render_data_preview(n_clicks, asset_class, tickers_str, start_date, end_date
                 )
             )
         fig.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#e4e6eb"),
-            xaxis=dict(gridcolor="rgba(42,46,53,0.5)"),
-            yaxis=dict(gridcolor="rgba(42,46,53,0.5)"),
-            margin=dict(t=30, b=40, l=55, r=20),
+            margin=dict(t=30, b=40, l=56, r=20),
             hovermode="x unified",
             height=350,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+            legend=dict(xanchor="left", x=0),
         )
 
         preview_cols = list(df.columns)
-        table_header = [
-            html.Thead(
-                html.Tr(
-                    [
-                        html.Th(
-                            c,
-                            style={
-                                "color": "#9094a1",
-                                "fontSize": "0.75rem",
-                                "textTransform": "uppercase",
-                            },
-                        )
-                        for c in preview_cols
-                    ]
-                )
-            )
-        ]
+        table_header = [html.Thead(html.Tr([html.Th(c) for c in preview_cols]))]
         table_rows = []
         for _, row in df.tail(20).iterrows():
             table_rows.append(
@@ -1700,11 +1488,7 @@ def render_data_preview(n_clicks, asset_class, tickers_str, start_date, end_date
                     [
                         html.Td(
                             str(row[c]) if row[c] is not None else "—",
-                            style={
-                                "fontFamily": "'JetBrains Mono', monospace",
-                                "fontSize": "0.8rem",
-                                "color": "#e4e6eb",
-                            },
+                            className="num",
                         )
                         for c in preview_cols
                     ]
@@ -1714,19 +1498,13 @@ def render_data_preview(n_clicks, asset_class, tickers_str, start_date, end_date
         return html.Div(
             [
                 html.P(
-                    f"Showing {min(len(rows), 500)} of {total} rows",
-                    style={
-                        "color": "#9094a1",
-                        "fontSize": "0.8rem",
-                        "marginBottom": "0.5rem",
-                    },
+                    f"Showing {min(len(rows), 500)} of {total} rows", className="note"
                 ),
-                dcc.Graph(figure=fig, config={"displayModeBar": False}),
+                dcc.Graph(figure=fig, config=GRAPH_CONFIG),
                 html.Div(
                     dbc.Table(
                         table_header + [html.Tbody(table_rows)],
                         bordered=False,
-                        dark=True,
                         hover=True,
                         size="sm",
                     ),
@@ -1741,7 +1519,7 @@ def render_data_preview(n_clicks, asset_class, tickers_str, start_date, end_date
         )
 
     except Exception as e:
-        return html.P(f"Error: {e}", style={"color": "#f87171"})
+        return html.P(f"Error: {e}", className="note text-neg")
 
 
 def create_portfolio_tab(data):
@@ -1779,23 +1557,19 @@ def create_portfolio_tab(data):
                 allocation_data[sec_type] = market_value
 
         # Create pie chart
-        colors = ["#4da6ff", "#34d399", "#a78bfa", "#fbbf24", "#f87171", "#9094a1"]
         fig_allocation = go.Figure(
             data=[
                 go.Pie(
                     labels=list(allocation_data.keys()),
                     values=list(allocation_data.values()),
                     hole=0.6,
-                    marker=dict(colors=colors[: len(allocation_data)]),
+                    marker=dict(colors=SERIES[: len(allocation_data)]),
                     textinfo="label+percent",
                     textposition="outside",
-                    textfont=dict(color="#e4e6eb", size=12),
                 )
             ]
         )
         fig_allocation.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
             showlegend=False,
             margin=dict(t=20, b=20, l=20, r=20),
             height=300,
@@ -1805,14 +1579,11 @@ def create_portfolio_tab(data):
                     x=0.5,
                     y=0.5,
                     font_size=14,
-                    font_color="#e4e6eb",
                     showarrow=False,
                 )
             ],
         )
-        allocation_chart = dcc.Graph(
-            figure=fig_allocation, config={"displayModeBar": False}
-        )
+        allocation_chart = dcc.Graph(figure=fig_allocation, config=GRAPH_CONFIG)
     else:
         allocation_chart = html.Div(
             "No position data available", className="empty-state"
@@ -1849,15 +1620,10 @@ def create_portfolio_tab(data):
                         [
                             html.Span(
                                 f"{qty:,.2f} @ {fmt_money(price, local_ccy)}",
-                                className="position-details",
+                                className="position-details num",
                             ),
                             html.Span(
-                                f" • {fmt_money(value, ccy)}",
-                                style={
-                                    "color": "#e4e6eb",
-                                    "fontWeight": "500",
-                                    "marginLeft": "0.5rem",
-                                },
+                                fmt_money(value, ccy), className="position-value"
                             ),
                         ]
                     ),
@@ -1870,27 +1636,29 @@ def create_portfolio_tab(data):
     account_info = (
         html.Div(
             [
-                html.P(
+                html.Div(
                     [
-                        html.Strong("Account: "),
-                        html.Span(
-                            flex.get("account_id", "N/A"), style={"color": "#4da6ff"}
-                        ),
+                        html.Span("Account", className="kv-label"),
+                        html.Span(flex.get("account_id", "N/A"), className="kv-value"),
                     ]
                 ),
-                html.P(
+                html.Div(
                     [
-                        html.Strong("Period: "),
+                        html.Span("Period", className="kv-label"),
                         html.Span(
-                            f"{flex.get('from_date', 'N/A')[:10] if flex.get('from_date') else 'N/A'} to {flex.get('to_date', 'N/A')[:10] if flex.get('to_date') else 'N/A'}"
+                            f"{flex.get('from_date', 'N/A')[:10] if flex.get('from_date') else 'N/A'} to {flex.get('to_date', 'N/A')[:10] if flex.get('to_date') else 'N/A'}",
+                            className="kv-value",
                         ),
                     ]
                 ),
             ],
-            style={"fontSize": "0.85rem", "color": "#9094a1"},
+            className="kv-grid",
         )
         if flex
-        else html.Div()
+        else html.P(
+            "Fetch the Flex Query to show the account and statement period.",
+            className="note",
+        )
     )
 
     return html.Div(
@@ -2025,7 +1793,7 @@ def create_performance_tab(data, start_date=None, end_date=None):
     if not has_any_data:
         return html.Div(
             [
-                html.Div("📈", className="empty-state-icon"),
+                html.I(className="fas fa-chart-line empty-state-icon"),
                 html.H4("No performance data available"),
                 html.P("Historical P&L data will appear here once available."),
                 html.P(
@@ -2034,11 +1802,6 @@ def create_performance_tab(data, start_date=None, end_date=None):
                         html.Br(),
                         "ensure you have PnL history records in the database.",
                     ],
-                    style={
-                        "fontSize": "0.9rem",
-                        "color": "#9094a1",
-                        "marginTop": "1rem",
-                    },
                 ),
             ],
             className="empty-state",
@@ -2277,10 +2040,10 @@ def create_performance_tab(data, start_date=None, end_date=None):
                 x=portfolio_dates,
                 y=portfolio_cum_returns,
                 mode="lines",
-                name="Portfolio (Cumulative Return)",
-                line=dict(color="#4da6ff", width=2),
+                name="Portfolio",
+                line=dict(color=BLUE, width=2),
                 fill="tozeroy",
-                fillcolor="rgba(88, 166, 255, 0.1)",
+                fillcolor=rgba(BLUE, 0.08),
             )
         )
 
@@ -2291,8 +2054,8 @@ def create_performance_tab(data, start_date=None, end_date=None):
                 x=benchmark_dates,
                 y=benchmark_cum_returns,
                 mode="lines",
-                name="S&P 500 (Cumulative Return)",
-                line=dict(color="#f87171", width=2, dash="dash"),
+                name="S&P 500",
+                line=dict(color=MUTED, width=1.5, dash="dash"),
             )
         )
 
@@ -2305,31 +2068,12 @@ def create_performance_tab(data, start_date=None, end_date=None):
             x=0.5,
             y=0.5,
             showarrow=False,
-            font=dict(size=14, color="#9094a1"),
+            font=dict(color=MUTED),
         )
 
     fig_returns.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1,
-            font=dict(color="#e4e6eb"),
-        ),
-        xaxis=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
-        ),
-        yaxis=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
-            ticksuffix="%",
-            title=dict(text="Cumulative Return", font=dict(color="#9094a1")),
-        ),
-        margin=dict(t=40, b=40, l=60, r=20),
+        yaxis=dict(ticksuffix="%", title="Cumulative return"),
+        margin=dict(t=30, b=40, l=60, r=20),
         height=350,
         hovermode="x unified",
     )
@@ -2353,8 +2097,8 @@ def create_performance_tab(data, start_date=None, end_date=None):
                     x=[b * 100 for b in bins],  # Convert to percentage
                     y=counts,
                     name="Daily Returns",
-                    marker_color="#4da6ff",
-                    opacity=0.7,
+                    marker_color=BLUE,
+                    opacity=0.75,
                 )
             )
 
@@ -2364,10 +2108,10 @@ def create_performance_tab(data, start_date=None, end_date=None):
                 fig_dist.add_vline(
                     x=var_95 * 100,
                     line_dash="dash",
-                    line_color="#f87171",
-                    annotation_text=f"VaR 95%: {var_95*100:.2f}%",
+                    line_color=RED,
+                    annotation_text=f"VaR 95%: {var_95 * 100:.2f}%",
                     annotation_position="top right",
-                    annotation_font_color="#f87171",
+                    annotation_font_color=RED,
                 )
     elif not df.empty and "daily_return" in df.columns:
         returns = df["daily_return"].dropna() * 100
@@ -2376,25 +2120,14 @@ def create_performance_tab(data, start_date=None, end_date=None):
                 x=returns,
                 nbinsx=50,
                 name="Daily Returns",
-                marker_color="#4da6ff",
-                opacity=0.7,
+                marker_color=BLUE,
+                opacity=0.75,
             )
         )
 
     fig_dist.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
-            ticksuffix="%",
-            title=dict(text="Daily Return", font=dict(color="#9094a1")),
-        ),
-        yaxis=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
-            title=dict(text="Frequency", font=dict(color="#9094a1")),
-        ),
+        xaxis=dict(ticksuffix="%", title="Daily return"),
+        yaxis=dict(title="Frequency"),
         margin=dict(t=20, b=40, l=60, r=20),
         height=300,
         showlegend=False,
@@ -2412,25 +2145,14 @@ def create_performance_tab(data, start_date=None, end_date=None):
                 y=df["net_liquidation"],
                 mode="lines",
                 name="Net Liquidation",
-                line=dict(color="#34d399", width=2),
+                line=dict(color=GREEN, width=2),
                 fill="tozeroy",
-                fillcolor="rgba(63, 185, 80, 0.1)",
+                fillcolor=rgba(GREEN, 0.08),
             )
         )
 
     fig_equity.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
-        ),
-        yaxis=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
-            tickprefix=f"{currency_symbol(ccy)} ",
-            title=dict(text="Account Value", font=dict(color="#9094a1")),
-        ),
+        yaxis=dict(tickprefix=f"{currency_symbol(ccy)} ", title="Account value"),
         margin=dict(t=20, b=40, l=60, r=20),
         height=300,
         hovermode="x unified",
@@ -2453,8 +2175,8 @@ def create_performance_tab(data, start_date=None, end_date=None):
                     x=dates,
                     y=rolling_sharpe,
                     mode="lines",
-                    name="30-Day Rolling Sharpe",
-                    line=dict(color="#4da6ff", width=2.5),  # Blue, thicker line
+                    name="30-day rolling Sharpe",
+                    line=dict(color=BLUE, width=2),
                     yaxis="y",
                     hovertemplate="<b>%{fullData.name}</b><br>Date: %{x}<br>Sharpe: %{y:.2f}<extra></extra>",
                 )
@@ -2466,46 +2188,23 @@ def create_performance_tab(data, start_date=None, end_date=None):
                     x=dates,
                     y=[v * 100 for v in rolling_vol],  # Convert to percentage
                     mode="lines",
-                    name="30-Day Rolling Volatility",
-                    line=dict(
-                        color="#f87171", width=2.5, dash="dot"
-                    ),  # Red, dotted line, different from Sharpe
+                    name="30-day rolling volatility",
+                    line=dict(color=AMBER, width=2, dash="dot"),
                     yaxis="y2",
                     hovertemplate="<b>%{fullData.name}</b><br>Date: %{x}<br>Volatility: %{y:.2f}%<extra></extra>",
                 )
             )
 
     fig_rolling.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1,
-            font=dict(color="#e4e6eb"),
-        ),
-        xaxis=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
-        ),
-        yaxis=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
-            title=dict(text="Sharpe Ratio", font=dict(color="#4da6ff")),
-        ),
+        yaxis=dict(title=dict(text="Sharpe ratio", font=dict(color=BLUE))),
         yaxis2=dict(
-            gridcolor="rgba(48, 54, 61, 0.5)",
-            tickfont=dict(color="#9094a1"),
             ticksuffix="%",
-            title=dict(
-                text="Volatility", font=dict(color="#f87171")
-            ),  # Match line color
+            title=dict(text="Volatility", font=dict(color=AMBER)),  # match line colour
             overlaying="y",
             side="right",
+            showgrid=False,
         ),
-        margin=dict(t=40, b=40, l=60, r=60),
+        margin=dict(t=30, b=40, l=60, r=60),
         height=300,
         hovermode="x unified",
     )
@@ -2517,152 +2216,42 @@ def create_performance_tab(data, start_date=None, end_date=None):
     if analytics and analytics.get("benchmark_comparison"):
         bc = analytics["benchmark_comparison"]
         if not bc.get("error"):
+            alpha = bc.get("alpha", 0) or 0
+            bench_ret = bc.get("benchmark_cumulative_return", 0) or 0
+
+            def stat(label, text, color=TEXT):
+                return html.Div(
+                    [
+                        html.Span(label, className="kv-label"),
+                        html.Span(text, className="kv-value", style={"color": color}),
+                    ]
+                )
+
             benchmark_card = html.Div(
                 [
                     html.H5(
                         "Benchmark Comparison (vs S&P 500)", className="section-title"
                     ),
-                    dbc.Row(
+                    html.Div(
                         [
-                            dbc.Col(
-                                [
-                                    html.Div(
-                                        [
-                                            html.Span(
-                                                "Beta: ", style={"color": "#9094a1"}
-                                            ),
-                                            html.Span(
-                                                f"{bc.get('beta', 0):.2f}",
-                                                style={
-                                                    "color": "#e4e6eb",
-                                                    "fontWeight": "600",
-                                                },
-                                            ),
-                                        ]
-                                    ),
-                                ],
-                                width=4,
+                            stat("Beta", f"{bc.get('beta', 0):.2f}"),
+                            stat("Alpha", f"{alpha * 100:.2f}%", signed_color(alpha)),
+                            stat("Correlation", f"{bc.get('correlation', 0):.2f}"),
+                            stat("Info ratio", f"{bc.get('information_ratio', 0):.2f}"),
+                            stat(
+                                "Tracking error",
+                                f"{(bc.get('tracking_error', 0) or 0) * 100:.2f}%",
                             ),
-                            dbc.Col(
-                                [
-                                    html.Div(
-                                        [
-                                            html.Span(
-                                                "Alpha: ", style={"color": "#9094a1"}
-                                            ),
-                                            html.Span(
-                                                f"{bc.get('alpha', 0)*100:.2f}%",
-                                                style={
-                                                    "color": "#34d399"
-                                                    if (bc.get("alpha", 0) or 0) > 0
-                                                    else "#f87171",
-                                                    "fontWeight": "600",
-                                                },
-                                            ),
-                                        ]
-                                    ),
-                                ],
-                                width=4,
-                            ),
-                            dbc.Col(
-                                [
-                                    html.Div(
-                                        [
-                                            html.Span(
-                                                "Correlation: ",
-                                                style={"color": "#9094a1"},
-                                            ),
-                                            html.Span(
-                                                f"{bc.get('correlation', 0):.2f}",
-                                                style={
-                                                    "color": "#e4e6eb",
-                                                    "fontWeight": "600",
-                                                },
-                                            ),
-                                        ]
-                                    ),
-                                ],
-                                width=4,
-                            ),
-                        ]
-                    ),
-                    dbc.Row(
-                        [
-                            dbc.Col(
-                                [
-                                    html.Div(
-                                        [
-                                            html.Span(
-                                                "Info Ratio: ",
-                                                style={"color": "#9094a1"},
-                                            ),
-                                            html.Span(
-                                                f"{bc.get('information_ratio', 0):.2f}",
-                                                style={
-                                                    "color": "#e4e6eb",
-                                                    "fontWeight": "600",
-                                                },
-                                            ),
-                                        ]
-                                    ),
-                                ],
-                                width=4,
-                            ),
-                            dbc.Col(
-                                [
-                                    html.Div(
-                                        [
-                                            html.Span(
-                                                "Tracking Error: ",
-                                                style={"color": "#9094a1"},
-                                            ),
-                                            html.Span(
-                                                f"{(bc.get('tracking_error', 0) or 0)*100:.2f}%",
-                                                style={
-                                                    "color": "#e4e6eb",
-                                                    "fontWeight": "600",
-                                                },
-                                            ),
-                                        ]
-                                    ),
-                                ],
-                                width=4,
-                            ),
-                            dbc.Col(
-                                [
-                                    html.Div(
-                                        [
-                                            html.Span(
-                                                "S&P 500 Return: ",
-                                                style={"color": "#9094a1"},
-                                            ),
-                                            html.Span(
-                                                f"{(bc.get('benchmark_cumulative_return', 0) or 0)*100:.2f}%",
-                                                style={
-                                                    "color": "#34d399"
-                                                    if (
-                                                        bc.get(
-                                                            "benchmark_cumulative_return",
-                                                            0,
-                                                        )
-                                                        or 0
-                                                    )
-                                                    > 0
-                                                    else "#f87171",
-                                                    "fontWeight": "600",
-                                                },
-                                            ),
-                                        ]
-                                    ),
-                                ],
-                                width=4,
+                            stat(
+                                "S&P 500 return",
+                                f"{bench_ret * 100:.2f}%",
+                                signed_color(bench_ret),
                             ),
                         ],
-                        className="mt-2",
+                        className="kv-grid",
                     ),
                 ],
                 className="data-card",
-                style={"marginTop": "1rem"},
             )
 
     # =========================================================================
@@ -2671,134 +2260,41 @@ def create_performance_tab(data, start_date=None, end_date=None):
     # Display current date range
     date_range_display = ""
     if start_date and end_date:
-        date_range_display = f"Showing: {start_date} to {end_date}"
+        date_range_display = f"Showing {start_date} to {end_date}"
     elif start_date:
-        date_range_display = f"From: {start_date}"
+        date_range_display = f"From {start_date}"
     elif end_date:
-        date_range_display = f"Until: {end_date}"
+        date_range_display = f"Until {end_date}"
     else:
-        date_range_display = "Showing: All data"
+        date_range_display = "Showing all data"
 
-    date_range_controls = dbc.Row(
+    date_range_controls = html.Div(
         [
-            dbc.Col(
+            html.Span("Range", className="form-label mb-0"),
+            html.Div(
                 [
-                    html.Div(
-                        [
-                            html.Div(
-                                [
-                                    html.Label(
-                                        "Quick Select:",
-                                        style={
-                                            "fontSize": "0.85rem",
-                                            "color": "#9094a1",
-                                            "marginRight": "0.5rem",
-                                            "fontWeight": "500",
-                                        },
-                                    ),
-                                    dbc.ButtonGroup(
-                                        [
-                                            dbc.Button(
-                                                "1W",
-                                                id="date-range-1w",
-                                                size="sm",
-                                                outline=True,
-                                                color="secondary",
-                                                className="me-1",
-                                            ),
-                                            dbc.Button(
-                                                "1M",
-                                                id="date-range-1m",
-                                                size="sm",
-                                                outline=True,
-                                                color="secondary",
-                                                className="me-1",
-                                            ),
-                                            dbc.Button(
-                                                "6M",
-                                                id="date-range-6m",
-                                                size="sm",
-                                                outline=True,
-                                                color="secondary",
-                                                className="me-1",
-                                            ),
-                                            dbc.Button(
-                                                "12M",
-                                                id="date-range-12m",
-                                                size="sm",
-                                                outline=True,
-                                                color="secondary",
-                                                className="me-1",
-                                            ),
-                                            dbc.Button(
-                                                "All",
-                                                id="date-range-all",
-                                                size="sm",
-                                                outline=True,
-                                                color="secondary",
-                                            ),
-                                        ],
-                                        className="me-3",
-                                    ),
-                                    html.Label(
-                                        "Custom Range:",
-                                        style={
-                                            "fontSize": "0.85rem",
-                                            "color": "#9094a1",
-                                            "marginRight": "0.5rem",
-                                            "marginLeft": "1rem",
-                                            "fontWeight": "500",
-                                        },
-                                    ),
-                                    dcc.DatePickerRange(
-                                        id="performance-date-picker",
-                                        start_date=start_date,
-                                        end_date=end_date,
-                                        display_format="YYYY-MM-DD",
-                                        style={"fontSize": "0.85rem"},
-                                        className="me-2",
-                                    ),
-                                    dbc.Button(
-                                        "Apply",
-                                        id="apply-date-range",
-                                        size="sm",
-                                        color="primary",
-                                        className="ms-2",
-                                    ),
-                                ],
-                                style={
-                                    "display": "flex",
-                                    "alignItems": "center",
-                                    "flexWrap": "wrap",
-                                    "gap": "0.5rem",
-                                },
-                            ),
-                            html.Div(
-                                [
-                                    html.Span(
-                                        date_range_display,
-                                        style={
-                                            "fontSize": "0.75rem",
-                                            "color": "#4da6ff",
-                                            "fontStyle": "italic",
-                                            "marginTop": "0.5rem",
-                                        },
-                                    )
-                                ],
-                                style={"marginTop": "0.5rem"},
-                            ),
-                        ],
-                        style={
-                            "padding": "1rem",
-                            "background": "rgba(33, 38, 45, 0.5)",
-                            "borderRadius": "8px",
-                            "marginBottom": "1.5rem",
-                        },
+                    dbc.Button(
+                        label,
+                        id=f"date-range-{label.lower()}",
+                        size="sm",
+                        outline=True,
+                        color="secondary",
                     )
+                    for label in ("1W", "1M", "6M", "12M", "All")
                 ],
-                width=12,
+                className="segmented",
             ),
-        ]
+            html.Span("Custom", className="form-label mb-0 ms-2"),
+            dcc.DatePickerRange(
+                id="performance-date-picker",
+                start_date=start_date,
+                end_date=end_date,
+                display_format="YYYY-MM-DD",
+            ),
+            dbc.Button("Apply", id="apply-date-range", size="sm", color="primary"),
+            html.Span(date_range_display, className="ms-auto text-accent"),
+        ],
+        className="info-strip",
     )
 
     # =========================================================================
@@ -2812,108 +2308,40 @@ def create_performance_tab(data, start_date=None, end_date=None):
     else:
         chart_title = "Cumulative Returns"
 
+    def chart_card(title, fig, note=None):
+        return html.Div(
+            [
+                html.H5(title, className="section-title"),
+                html.P(note, className="note") if note else None,
+                dcc.Graph(figure=fig, config=GRAPH_CONFIG),
+            ],
+            className="data-card",
+        )
+
+    has_rolling = bool(
+        analytics
+        and analytics.get("rolling_metrics")
+        and analytics["rolling_metrics"].get("dates")
+    )
+
     return html.Div(
         [
-            # Date Range Controls
             date_range_controls,
-            # Metrics Cards
             metrics_row,
-            # Cumulative Returns Chart
+            chart_card(
+                chart_title,
+                fig_returns,
+                "Both lines show cumulative return (%) from the start of the period.",
+            ),
+            benchmark_card or html.Div(),
             dbc.Row(
                 [
-                    dbc.Col(
-                        [
-                            html.Div(
-                                [
-                                    html.H5(chart_title, className="section-title"),
-                                    html.P(
-                                        "Both lines show cumulative returns (%) from the start of the period",
-                                        style={
-                                            "fontSize": "0.75rem",
-                                            "color": "#9094a1",
-                                            "marginBottom": "0.5rem",
-                                            "fontStyle": "italic",
-                                        },
-                                    ),
-                                    dcc.Graph(
-                                        figure=fig_returns,
-                                        config={"displayModeBar": False},
-                                    ),
-                                ],
-                                className="data-card",
-                            ),
-                        ]
-                    ),
+                    dbc.Col(chart_card("Returns Distribution", fig_dist), md=6),
+                    dbc.Col(chart_card("Account Value Over Time", fig_equity), md=6),
                 ]
             ),
-            # Benchmark stats card
-            benchmark_card if benchmark_card else html.Div(),
-            # Two column layout for distribution and equity
-            dbc.Row(
-                [
-                    dbc.Col(
-                        [
-                            html.Div(
-                                [
-                                    html.H5(
-                                        "Returns Distribution",
-                                        className="section-title",
-                                    ),
-                                    dcc.Graph(
-                                        figure=fig_dist,
-                                        config={"displayModeBar": False},
-                                    ),
-                                ],
-                                className="data-card",
-                            ),
-                        ],
-                        md=6,
-                    ),
-                    dbc.Col(
-                        [
-                            html.Div(
-                                [
-                                    html.H5(
-                                        "Account Value Over Time",
-                                        className="section-title",
-                                    ),
-                                    dcc.Graph(
-                                        figure=fig_equity,
-                                        config={"displayModeBar": False},
-                                    ),
-                                ],
-                                className="data-card",
-                            ),
-                        ],
-                        md=6,
-                    ),
-                ]
-            ),
-            # Rolling Metrics
-            dbc.Row(
-                [
-                    dbc.Col(
-                        [
-                            html.Div(
-                                [
-                                    html.H5(
-                                        "Rolling Performance Metrics (30-Day)",
-                                        className="section-title",
-                                    ),
-                                    dcc.Graph(
-                                        figure=fig_rolling,
-                                        config={"displayModeBar": False},
-                                    ),
-                                ],
-                                className="data-card",
-                            ),
-                        ]
-                    ),
-                ]
-            )
-            if analytics
-            and analytics.get("rolling_metrics")
-            and analytics["rolling_metrics"].get("dates")
+            chart_card("Rolling Performance Metrics (30-Day)", fig_rolling)
+            if has_rolling
             else html.Div(),
         ]
     )
@@ -2935,7 +2363,7 @@ def create_positions_tab(data):
     if not positions:
         return html.Div(
             [
-                html.Div("📋", className="empty-state-icon"),
+                html.I(className="fas fa-layer-group empty-state-icon"),
                 html.H4("No positions found"),
                 html.P("Your current positions will appear here."),
                 html.P(
@@ -2944,11 +2372,6 @@ def create_positions_tab(data):
                         html.Br(),
                         "click 'Fetch Flex Query' to get historical positions from IBKR Flex Query.",
                     ],
-                    style={
-                        "fontSize": "0.9rem",
-                        "color": "#9094a1",
-                        "marginTop": "1rem",
-                    },
                 ),
             ],
             className="empty-state",
@@ -2994,28 +2417,30 @@ def create_positions_tab(data):
             # Determine P&L display (handle None explicitly)
             if pnl is not None:
                 pnl_display = fmt_money(pnl, value_ccy)
-                pnl_color = (
-                    "#34d399" if pnl > 0 else "#f87171" if pnl < 0 else "#9094a1"
-                )
+                pnl_color = signed_color(pnl)
             else:
                 pnl_display = "N/A"
-                pnl_color = "#9094a1"
+                pnl_color = MUTED
 
             rows.append(
                 html.Tr(
                     [
+                        html.Td(symbol, className="position-symbol"),
+                        html.Td(f"{qty:,.4f}", className="num-r"),
+                        html.Td(fmt_money(price, currency), className="num-r"),
                         html.Td(
-                            symbol, style={"fontWeight": "600", "color": "#4da6ff"}
+                            fmt_money(value, currency) if value else "N/A",
+                            className="num-r",
                         ),
-                        html.Td(f"{qty:,.4f}"),
-                        html.Td(fmt_money(price, currency)),
-                        html.Td(fmt_money(value, currency) if value else "N/A"),
                         html.Td(
                             fmt_money(value_display, value_ccy)
                             if value_display
-                            else "N/A"
+                            else "N/A",
+                            className="num-r",
                         ),
-                        html.Td(pnl_display, style={"color": pnl_color}),
+                        html.Td(
+                            pnl_display, className="num-r", style={"color": pnl_color}
+                        ),
                     ]
                 )
             )
@@ -3024,29 +2449,21 @@ def create_positions_tab(data):
             table = html.Table(
                 [
                     html.Thead(
-                        [
-                            html.Tr(
-                                [
-                                    html.Th("Symbol"),
-                                    html.Th("Quantity"),
-                                    html.Th("Price"),
-                                    html.Th("Value (local)"),
-                                    html.Th(f"Value ({ccy})"),
-                                    html.Th(f"Unrealized P&L ({ccy})"),
-                                ]
-                            )
-                        ]
+                        html.Tr(
+                            [
+                                html.Th("Symbol"),
+                                html.Th("Quantity", className="num-r"),
+                                html.Th("Price", className="num-r"),
+                                html.Th("Value (local)", className="num-r"),
+                                html.Th(f"Value ({ccy})", className="num-r"),
+                                html.Th(f"Unrealized P&L ({ccy})", className="num-r"),
+                            ]
+                        )
                     ),
                     html.Tbody(rows),
-                ],
-                style={
-                    "width": "100%",
-                    "borderCollapse": "collapse",
-                    "fontSize": "0.9rem",
-                },
+                ]
             )
 
-            # Add custom styling for table
             table_card = html.Div(
                 [
                     html.H5(f"{sec_type} ({len(rows)})", className="section-title"),
@@ -3055,42 +2472,17 @@ def create_positions_tab(data):
                 className="data-card",
             )
 
-            sections.append(dbc.Col([table_card], xs=12, lg=6))
+            sections.append(dbc.Col([table_card], xs=12))
 
-    # Add data source info at the top
+    # Data source info at the top
     data_source_info = html.Div(
         [
-            html.P(
-                [
-                    html.Span(
-                        "Data source: ",
-                        style={"color": "#9094a1", "fontSize": "0.85rem"},
-                    ),
-                    html.Span(
-                        data_source,
-                        style={
-                            "color": "#4da6ff",
-                            "fontSize": "0.85rem",
-                            "fontWeight": "500",
-                        },
-                    ),
-                    html.Span(
-                        f" • As of: {as_of_label}" if as_of_label else "",
-                        style={
-                            "color": "#9094a1",
-                            "fontSize": "0.85rem",
-                            "marginLeft": "1rem",
-                        },
-                    ),
-                ]
-            ),
+            html.Span(["Data source ", html.Span(data_source, className="value")]),
+            html.Span(["As of ", html.Span(as_of_label, className="value")])
+            if as_of_label
+            else None,
         ],
-        style={
-            "marginBottom": "1rem",
-            "padding": "0.5rem 1rem",
-            "background": "rgba(88, 166, 255, 0.1)",
-            "borderRadius": "8px",
-        },
+        className="info-strip",
     )
 
     return html.Div([data_source_info, dbc.Row(sections)])
@@ -3105,12 +2497,11 @@ def create_history_tab(data):
     if not recent_trades:
         return html.Div(
             [
-                html.Div("📜", className="empty-state-icon"),
+                html.I(className="fas fa-clock-rotate-left empty-state-icon"),
                 html.H4("No trade history available"),
                 html.P(
                     "Your recent trades will appear here once you configure a Flex Query with trade data."
                 ),
-                html.Hr(),
                 html.P(
                     [
                         "To enable trade history:",
@@ -3121,7 +2512,6 @@ def create_history_tab(data):
                         html.Br(),
                         "3. Create/Edit query to include 'Trades' section",
                     ],
-                    style={"fontSize": "0.9rem", "color": "#9094a1"},
                 ),
             ],
             className="empty-state",
@@ -3131,7 +2521,7 @@ def create_history_tab(data):
     rows = []
     for trade in recent_trades:
         side = trade.get("side", "N/A")
-        side_color = "#34d399" if side == "BUY" else "#f87171"
+        realized = trade.get("realized_pnl")
 
         rows.append(
             html.Tr(
@@ -3139,28 +2529,28 @@ def create_history_tab(data):
                     html.Td(
                         trade.get("trade_date", "N/A")[:10]
                         if trade.get("trade_date")
-                        else "N/A"
+                        else "N/A",
+                        className="num",
                     ),
+                    html.Td(trade.get("symbol", "N/A"), className="position-symbol"),
                     html.Td(
-                        trade.get("symbol", "N/A"),
-                        style={"fontWeight": "600", "color": "#4da6ff"},
+                        side, className="text-pos" if side == "BUY" else "text-neg"
                     ),
-                    html.Td(side, style={"color": side_color, "fontWeight": "600"}),
-                    html.Td(f"{trade.get('quantity', 0):,.2f}"),
-                    html.Td(fmt_money(trade.get("price", 0), trade.get("currency"))),
+                    html.Td(f"{trade.get('quantity', 0):,.2f}", className="num-r"),
+                    html.Td(
+                        fmt_money(trade.get("price", 0), trade.get("currency")),
+                        className="num-r",
+                    ),
                     html.Td(
                         fmt_money(trade.get("commission", 0), trade.get("currency")),
-                        style={"color": "#f87171"},
+                        className="num-r text-dim",
                     ),
                     html.Td(
-                        fmt_money(trade.get("realized_pnl", 0), trade.get("currency"))
-                        if trade.get("realized_pnl")
+                        fmt_money(realized, trade.get("currency"))
+                        if realized
                         else "N/A",
-                        style={
-                            "color": "#34d399"
-                            if (trade.get("realized_pnl") or 0) > 0
-                            else "#f87171"
-                        },
+                        className="num-r",
+                        style={"color": signed_color(realized)},
                     ),
                 ]
             )
@@ -3169,27 +2559,20 @@ def create_history_tab(data):
     table = html.Table(
         [
             html.Thead(
-                [
-                    html.Tr(
-                        [
-                            html.Th("Date"),
-                            html.Th("Symbol"),
-                            html.Th("Side"),
-                            html.Th("Qty"),
-                            html.Th("Price"),
-                            html.Th("Commission"),
-                            html.Th("Realized P&L"),
-                        ]
-                    )
-                ]
+                html.Tr(
+                    [
+                        html.Th("Date"),
+                        html.Th("Symbol"),
+                        html.Th("Side"),
+                        html.Th("Qty", className="num-r"),
+                        html.Th("Price", className="num-r"),
+                        html.Th("Commission", className="num-r"),
+                        html.Th("Realized P&L", className="num-r"),
+                    ]
+                )
             ),
             html.Tbody(rows),
-        ],
-        style={
-            "width": "100%",
-            "borderCollapse": "collapse",
-            "fontSize": "0.9rem",
-        },
+        ]
     )
 
     return html.Div(

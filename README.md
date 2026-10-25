@@ -414,14 +414,16 @@ Three complementary data paths connect to Interactive Brokers:
 
 **Components** (`dashboard/frontend/components/`):
 
-- `charts.py` — reusable Plotly chart builders
-- `metrics_cards.py` — KPI card layout
-- `performance_metrics.py` — risk metric displays
-- `pnl_chart.py` — PnL waterfall and time-series charts
-- `positions_table.py` — positions data table
-- `trade_history.py` — trade log component
 - `market_panels.py` — Markets tab: sparklines, rate/FX/equity/commodity panels, curves, Fed QE/QT monitor
 - `data_manager.py` — Data Manager tab: catalog table, pull form, data viewer
+- `strategy_monitor.py`, `data_health.py`, `ideas.py` — Strategy, Data Health and Ideas tabs
+- `money.py` — currency formatting (HKD / USD display toggle)
+
+**Design system:** `dashboard/frontend/theme.py` (colour tokens, type scale, the default
+`pa_dark` Plotly template) mirrors the CSS variables in `dashboard/frontend/assets/custom.css`,
+which also retunes the CYBORG Bootstrap theme. One family (Inter, tabular figures for numbers);
+use the CSS classes (`section-title`, `note`, `num-r`, `chip`, `info-strip`, …) rather than
+inline colours or font sizes.
 
 **Real-time:** `dashboard/frontend/websocket_client.py` and `dashboard/frontend/realtime_integration.js` connect to the backend WebSocket for live PnL/position updates.
 
