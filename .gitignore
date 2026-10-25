@@ -93,6 +93,9 @@ config/ibkr_config.yaml
 # The source reports are third-party sell-side research (several stamped "for the
 # exclusive use of ..."), and this repo is public — do not commit them.
 knowledge/reports/**/*.pdf
+# Digests of sources whose terms forbid AI use or redistribution (e.g. Goldman Sachs
+# Research, terms checked 2026-10-25) stay local too — KNOW-7.
+knowledge/reports/private/
 
 # Obsidian UI state — rewrites on every pane move; vault settings stay versioned.
 .obsidian/workspace.json
