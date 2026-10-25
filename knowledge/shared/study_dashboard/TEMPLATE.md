@@ -90,6 +90,26 @@ report can be rebuilt from the repo.
 - **Unverified inputs** (for example yfinance index closes) are labelled as such in the sources
   table and used as signals only.
 
+## Idea study pages (2026-10-25)
+
+Every card in the idea pool also gets a study page in this format, generated on request rather
+than published: `idea/page.html` is this skeleton's `<style>` block and chart helpers copied
+verbatim (a test keeps them in sync), plus two local stand-ins for the Dashboard runtime — the
+theme variables and a `dash` shim over datasets embedded in the page. d3 and MathJax load from a
+CDN, so the formulas drop-downs render live instead of through `render_formulas.js`.
+
+- **Data:** `alpha_research.ideas.study.idea_study(id)` — the card and entry sections from
+  `IDEAS.md`, every quick screen's `signal_eval.json` and every conditional test's
+  `condition_eval.json` that names the idea, in the `facts` / table shapes above.
+- **Page:** `dashboard/backend/idea_study_page.py` renders it with the anatomy above (claim
+  headings, marked numbers, chart cards with their baseline, a formulas drop-down per section,
+  method and limits) and serves it at `GET /api/ideas/{IDEA-NNN}/study`.
+- **Entry point:** the dashboard's 💡 Ideas tab — the Study column and the detail panel link to
+  each page. Pages are always current: they read the pool and the screen outputs on each request.
+
+Use the full workflow above (CSVs, Dashboard artifact) for a study you want to keep and share;
+the idea pages are the always-live view of the funnel.
+
 ## Chart helpers in the skeleton
 
 All of them size from the container width and draw tooltips that stay inside the card.

@@ -17,6 +17,12 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000/api")
 
+
+def study_url(idea_id: str) -> str:
+    """The idea's study page (study-dashboard template), served by the backend."""
+    return f"{API_BASE_URL}/ideas/{idea_id}/study"
+
+
 GREEN = "#34d399"
 RED = "#f87171"
 YELLOW = "#fbbf24"
@@ -40,6 +46,7 @@ STATUS_COLOR = {
 }
 COLUMNS = [
     ("id", "Idea"),
+    ("study", "Study"),
     ("slug", "Name"),
     ("kind", "Type"),
     ("status", "Status"),
@@ -94,13 +101,25 @@ def build_ideas_layout(data: dict) -> html.Div:
         style={"marginBottom": "12px"},
     )
     rows = [
-        {**r, "queue_score": r["queue_score"] if r["queue_score"] is not None else ""}
+        {
+            **r,
+            "queue_score": r["queue_score"] if r["queue_score"] is not None else "",
+            "study": f"[open ↗]({study_url(r['id'])})",
+        }
         for r in ideas
     ]
     table = dash_table.DataTable(
         id="ideas-table",
         data=rows,
-        columns=[{"id": k, "name": n} for k, n in COLUMNS],
+        columns=[
+            {
+                "id": k,
+                "name": n,
+                **({"presentation": "markdown"} if k == "study" else {}),
+            }
+            for k, n in COLUMNS
+        ],
+        markdown_options={"link_target": "_blank"},
         sort_action="native",
         filter_action="native",
         page_action="native",
@@ -157,7 +176,7 @@ def build_ideas_layout(data: dict) -> html.Div:
         tooltip_duration=None,
     )
     hint = html.Div(
-        "Click a row to open the idea. Type in the filter row to search (e.g. FAIL, etf, >12).",
+        "Click a row for its card below, or Study → open ↗ for the full study dashboard in a new tab. Type in the filter row to search (e.g. FAIL, etf, >12).",
         style={"color": MUTED, "fontSize": "0.8rem", "margin": "6px 0 16px"},
     )
     detail = dcc.Loading(html.Div(id="idea-detail"), type="dot", color=BLUE)
@@ -231,6 +250,12 @@ def build_idea_detail(idea: dict) -> html.Div:
             html.H4(
                 f"{idea['id']} · {idea['slug']}",
                 style={"color": TEXT, "marginBottom": "6px"},
+            ),
+            html.A(
+                "Open study dashboard ↗",
+                href=study_url(idea["id"]),
+                target="_blank",
+                style={"color": BLUE, "display": "block", "marginBottom": "8px"},
             ),
             _badge(idea.get("kind") or "", BLUE),
             _badge(idea.get("status") or "", status_color),
