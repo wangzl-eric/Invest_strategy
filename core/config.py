@@ -198,7 +198,16 @@ class MarketDataConfig(BaseSettings):
 
 
 class LLMConfig(BaseSettings):
-    """LLM (Qwen/DashScope) configuration for attribution."""
+    """LLM configuration for attribution and summaries.
+
+    Both providers speak the OpenAI-compatible chat API; ``llm_provider`` picks
+    which key / model / base URL the clients use. max_tokens and temperature are
+    shared.
+    """
+
+    llm_provider: str = Field(
+        default="qwen", description="Active provider: qwen | deepseek"
+    )
 
     qwen_api_key: str = Field(default="", description="Qwen/DashScope API key")
     qwen_model: str = Field(default="qwen-turbo", description="Qwen model to use")
@@ -211,18 +220,52 @@ class LLMConfig(BaseSettings):
         default=0.3, description="Temperature for generation"
     )
 
+    deepseek_api_key: str = Field(default="", description="DeepSeek API key")
+    deepseek_model: str = Field(
+        default="deepseek-flash",
+        description="DeepSeek model: deepseek-flash | deepseek-v4-pro",
+    )
+    deepseek_base_url: str = Field(
+        default="https://api.deepseek.com", description="DeepSeek API base URL"
+    )
+
     class Config:
         env_prefix = ""
-        env_mapping = {"qwen_api_key": "QWEN_API_KEY"}
+        env_mapping = {
+            "qwen_api_key": "QWEN_API_KEY",
+            "deepseek_api_key": "DEEPSEEK_API_KEY",
+        }
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         if not self.qwen_api_key:
             self.qwen_api_key = os.getenv("QWEN_API_KEY", "")
+        if not self.deepseek_api_key:
+            self.deepseek_api_key = os.getenv("DEEPSEEK_API_KEY", "")
+
+    def _provider_field(self, name: str) -> str:
+        provider = self.llm_provider.lower()
+        if provider not in ("qwen", "deepseek"):
+            raise ValueError(
+                f"Unknown LLM_PROVIDER {self.llm_provider!r}; use qwen or deepseek"
+            )
+        return getattr(self, f"{provider}_{name}")
+
+    @property
+    def api_key(self) -> str:
+        return self._provider_field("api_key")
+
+    @property
+    def model(self) -> str:
+        return self._provider_field("model")
+
+    @property
+    def base_url(self) -> str:
+        return self._provider_field("base_url")
 
     @property
     def is_configured(self) -> bool:
-        return bool(self.qwen_api_key)
+        return bool(self.api_key)
 
 
 class DataSourceConfig(BaseSettings):
