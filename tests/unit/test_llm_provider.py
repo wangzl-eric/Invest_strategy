@@ -19,6 +19,7 @@ class TestLLMConfigProvider:
         assert cfg.api_key == "q-key"
         assert cfg.model == cfg.qwen_model
         assert cfg.base_url == cfg.qwen_base_url
+        assert cfg.max_tokens == cfg.qwen_max_tokens
         assert cfg.is_configured
 
     def test_deepseek_provider_from_env(self, monkeypatch):
@@ -28,6 +29,7 @@ class TestLLMConfigProvider:
         assert cfg.api_key == "d-key"
         assert cfg.model == "deepseek-flash"
         assert cfg.base_url == "https://api.deepseek.com"
+        assert cfg.max_tokens == 8000  # room for v4-pro reasoning before the answer
         assert cfg.is_configured
 
     def test_deepseek_model_override(self, monkeypatch):

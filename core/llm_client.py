@@ -94,7 +94,7 @@ Output in JSON format:
         self.api_key = api_key or self._config.api_key
         self.model = model or self._config.model
         self.base_url = base_url or self._config.base_url
-        self.max_tokens = max_tokens or self._config.qwen_max_tokens
+        self.max_tokens = max_tokens or self._config.max_tokens
         self.temperature = temperature or self._config.qwen_temperature
 
     @property

@@ -201,7 +201,7 @@ class LLMConfig(BaseSettings):
     """LLM configuration for attribution and summaries.
 
     Both providers speak the OpenAI-compatible chat API; ``llm_provider`` picks
-    which key / model / base URL the clients use. max_tokens and temperature are
+    which key / model / base URL / max_tokens the clients use. Temperature is
     shared.
     """
 
@@ -227,6 +227,11 @@ class LLMConfig(BaseSettings):
     )
     deepseek_base_url: str = Field(
         default="https://api.deepseek.com", description="DeepSeek API base URL"
+    )
+    # deepseek-v4-pro reasons before answering and its reasoning counts against
+    # max_tokens: 2,000 went entirely on reasoning in the 2026-10-25 live test.
+    deepseek_max_tokens: int = Field(
+        default=8000, description="Max tokens in response, reasoning included"
     )
 
     class Config:
@@ -262,6 +267,10 @@ class LLMConfig(BaseSettings):
     @property
     def base_url(self) -> str:
         return self._provider_field("base_url")
+
+    @property
+    def max_tokens(self) -> int:
+        return self._provider_field("max_tokens")
 
     @property
     def is_configured(self) -> bool:
