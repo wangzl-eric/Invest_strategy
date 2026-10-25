@@ -268,7 +268,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-001 · stock-bond-correlation-is-the-position-and-the-regime
 
 `regime` · **status: selected** · **15/15**
-*source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
+*source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
 *applies to:* Any multi-asset portfolio; SPY vs TLT/DGS10 directly, and the same growth-vs-inflation shock test on Bunds/Euro Stoxx, JGBs/TOPIX, Gilts/FTSE. Actionable decision is the CTA/real-asset allocation size.
 <!-- edges -->
 *related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance · [IDEA-047](#idea-047) the other stress-state variable
@@ -295,7 +295,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-002 · structure-geometry-vs-stated-view
 
 `structure` · **status: unvalidated** · **14/15**
-*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
+*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
 *applies to:* Any packaged derivative sold alongside a directional view: swaption ladders and 1x2s in rates, structured notes and autocallables in equities, range accruals and dual-currency deposits in FX, accumulators in commodities.
 <!-- edges -->
 *related:* [IDEA-020](#idea-020) same convexity geometry, sell side · [IDEA-043](#idea-043) score direction and packaging apart · [IDEA-026](#idea-026) a target with no horizon
@@ -320,7 +320,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-003 · moments-must-match-the-premium
 
 `method` · **status: unvalidated** · **14/15**
-*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/07 · macro_gs_em-trader_2026-07-30](2026/07/macro_gs_em-trader_2026-07-30.md) **← independent arrival in 2+ reports**
+*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md) **← independent arrival in 2+ reports**
 *applies to:* Universal to option-like, convexity and carry structures: rates and equity vol selling, FX and credit carry, EM local receivers, commodity roll. Immediately applicable to this repo's vol_conditioned_reversal_v1 and fx_carry proposals.
 <!-- edges -->
 *related:* [IDEA-014](#idea-014) contrast: stops overpaying vs literal transfer · [IDEA-018](#idea-018) compounds: both inflate the same t-stat · [IDEA-027](#idea-027) when to pay for convexity · [IDEA-020](#idea-020) the payoff it mis-scores · [IDEA-019](#idea-019) the moments a selector must span · [IDEA-034](#idea-034) score the hedge on its tail, not Sharpe
@@ -375,7 +375,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-005 · issuance-mix-taper-sector-loser
 
 `signal` · **status: unvalidated** · **13/15**
-*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
+*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
 *applies to:* Any sovereign curve with a tapering central bank and tenor-clustered domestic ALM buyers: JGBs, USTs vs QT redemption caps plus quarterly refunding, Gilts vs LDI at the long end, Bunds vs PEPP/APP reinvestment.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) contrast: OPPOSITE sign, never aggregate · [IDEA-042](#idea-042) tension: sizes the effect down · [IDEA-030](#idea-030) reads the same tenor demand · [IDEA-007](#idea-007) supplies the global duration channel
@@ -402,7 +402,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-006 · mandate-rebalancing-is-contrarian-flow
 
 `signal` · **status: unvalidated** · **13/15**
-*source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
+*source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
 *applies to:* JGBs and JPY rates in the source instance; generalises to NBIM, Korean NPS, Dutch/Danish pensions in the EUR long end, and month/quarter-end rebalancing of US 60/40 and target-date mandates.
 <!-- edges -->
 *related:* [IDEA-005](#idea-005) contrast: OPPOSITE sign, never aggregate · [IDEA-022](#idea-022) contrast: forced but trend-following · [IDEA-030](#idea-030) the same holder's tenor drift · [IDEA-035](#idea-035) the demand-side falsification
@@ -427,7 +427,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-007 · term-premium-not-risk-neutral-transmission
 
 `regime` · **status: unvalidated** · **13/15**
-*source:* [2026/07 · macro_gs_em-trader_2026-07-30](2026/07/macro_gs_em-trader_2026-07-30.md)
+*source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
 *applies to:* EM local 10y, JGBs, Bunds, Gilts, long-dated credit; by extension long-duration equity and infrastructure.
 <!-- edges -->
 *related:* [IDEA-042](#idea-042) free float sets the local beta · [IDEA-005](#idea-005) who withdraws from which sector · [IDEA-024](#idea-024) horizon of the explaining variables
@@ -540,7 +540,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-011 · official-fx-reaction-function-overlay
 
 `risk` · **status: unvalidated** · **13/15**
-*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
+*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
 *applies to:* Any managed or defended currency with a published or inferable official reaction function — USD/JPY (MoF), CHF (SNB), CNH (PBoC fixing band), EM carry pairs with reserve-financed defence; transposable to commodity price bands and circuit-breaker markets.
 <!-- edges -->
 *related:* [IDEA-031](#idea-031) trigger is direction of travel, not level · [IDEA-023](#idea-023) the funder whose vol it manages
@@ -567,7 +567,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-012 · trailing-window-buffer-undersizing
 
 `risk` · **status: unvalidated** · **13/15**
-*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
+*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
 *applies to:* Universal — any buffer, margin, VaR limit, stop-loss or 'excess capacity' claim; any sell-side or regulatory estimate of how much a system can absorb.
 <!-- edges -->
 *related:* [IDEA-039](#idea-039) the backstop that censored the window · [IDEA-014](#idea-014) the crossing the buffer must survive
@@ -619,7 +619,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-014 · reserve-satiation-crossing
 
 `signal` · **status: unvalidated** · **12/15**
-*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
+*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
 *applies to:* Repo-IORB / SOFR-IORB spreads and their tails; front-end bills; by extension 2s10s and any levered position whose funding leg reprices. Same convex-demand-near-satiation structure applies to collateral specials.
 <!-- edges -->
 *related:* [IDEA-016](#idea-016) the drain that brings the crossing · [IDEA-039](#idea-039) confounds the same tail · [IDEA-012](#idea-012) trailing buffers undersize it · [IDEA-003](#idea-003) contrast: this one is literal money
@@ -645,7 +645,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-015 · effective-vs-marginal-rate-refi-runway
 
 `signal` · **status: unvalidated** · **12/15**
-*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](2026/01/economics_gs_japan-outlook_2026-01-06.md)
+*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md)
 *applies to:* Sovereign bonds/CDS of post-ZIRP issuers (JGBs, Bunds, Gilts, USTs); corporate credit of 2020-21 termed-out issuers; equity of levered names carrying legacy low-coupon debt.
 <!-- edges -->
 *related:* [IDEA-028](#idea-028) recompute the ratio first · [IDEA-032](#idea-032) the override that explains it away · [IDEA-021](#idea-021) the other arithmetic-not-behaviour wedge
@@ -670,7 +670,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-016 · flat-balance-sheet-is-tightening
 
 `regime` · **status: unvalidated** · **12/15**
-*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
+*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
 *applies to:* Front-end rates and funding spreads in any reserve system; sharpest where currency growth is fast — an EM central bank with 8-12%/yr currency growth has a far larger neutral expansion rate and a much faster passive drain.
 <!-- edges -->
 *related:* [IDEA-014](#idea-014) where the drain is heading · [IDEA-028](#idea-028) measure in the binding unit · [IDEA-042](#idea-042) free float as the denominator
@@ -696,7 +696,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-017 · capital-structure-valuation-wedge
 
 `signal` · **status: unvalidated** · **11/15**
-*source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
+*source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
 *applies to:* US/EUR IG and HY credit vs equity of the same issuer universe. Generalizes wherever a capped and an uncapped claim on the same cash flows are separately benchmarked (preferreds vs common, mezzanine vs equity tranche, sub debt vs equity).
 <!-- edges -->
 *related:* [IDEA-027](#idea-027) attribution picks the instrument · [IDEA-044](#idea-044) is the extreme growth-carried?
@@ -751,7 +751,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-019 · selector-must-span-total-expected-return
 
 `method` · **status: unvalidated** · **12/15**
-*source:* [2026/07 · macro_gs_em-trader_2026-07-30](2026/07/macro_gs_em-trader_2026-07-30.md)
+*source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
 *applies to:* Any cross-sectional ranking — FX carry, equity factor scores, credit relative value, commodity roll yield, and in-house signal construction generally.
 <!-- edges -->
 *related:* [IDEA-003](#idea-003) the moments a selector must span · [IDEA-023](#idea-023) the funder leg it misses · [IDEA-026](#idea-026) the horizon it misses
@@ -778,7 +778,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-020 · buy-convexity-back-inside-the-risk-factor
 
 `structure` · **status: unvalidated** · **11/15**
-*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
+*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
 *applies to:* Rates vol (short gamma vs long vega), equity vol (front-month vs back-month), FX (short JPY/CHF carry vs long its convexity), credit (near-dated tranche risk vs far-dated protection); any premium-harvesting sleeve with a term structure of convexity.
 <!-- edges -->
 *related:* [IDEA-003](#idea-003) why Sharpe cannot score it · [IDEA-034](#idea-034) carry-positive alternative · [IDEA-046](#idea-046) the event-dated version · [IDEA-031](#idea-031) when convexity is cheap · [IDEA-002](#idea-002) the same geometry from the buy side · [IDEA-023](#idea-023) the funding leg's convexity
@@ -805,7 +805,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-021 · administered-price-cpi-wedge
 
 `signal` · **status: unvalidated** · **11/15**
-*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](2026/01/economics_gs_japan-outlook_2026-01-06.md)
+*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md)
 *applies to:* Inflation swaps, linkers and front-end rates in any jurisdiction with active fiscal price intervention: Japan now, Euro-area energy caps 2022-23, UK energy price guarantee, US ACA/health-CPI methodology shifts.
 <!-- edges -->
 *related:* [IDEA-028](#idea-028) decompose the print · [IDEA-015](#idea-015) the other arithmetic-not-behaviour wedge
@@ -830,7 +830,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-022 · forced-flow-response-function
 
 `method` · **status: unvalidated** · **11/15**
-*source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 2+ reports**
+*source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 2+ reports**
 *applies to:* Levered risk-parity, vol-target and managed-volatility portfolios cross-asset; the flow lands in equity index and government bond futures. Applies wherever CTA/vol-target AUM is material relative to depth.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) not merged: OPPOSITE sign · [IDEA-040](#idea-040) when the cohort has no room left · [IDEA-036](#idea-036) how synchronised the triggers are · [IDEA-001](#idea-001) the portfolio that forces it
@@ -856,7 +856,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-023 · funding-leg-as-first-order-choice
 
 `structure` · **status: unvalidated** · **11/15**
-*source:* [2026/07 · macro_gs_em-trader_2026-07-30](2026/07/macro_gs_em-trader_2026-07-30.md)
+*source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
 *applies to:* Any carry book: EM FX, G10 FX, and by extension cross-currency-funded credit, rates or commodity carry.
 <!-- edges -->
 *related:* [IDEA-019](#idea-019) selector must span the funder · [IDEA-020](#idea-020) the convexity of the funding leg · [IDEA-026](#idea-026) annualise the carry pickup · [IDEA-011](#idea-011) the official reaction on the funding leg
@@ -884,7 +884,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-024 · horizon-match-regressors-to-instrument
 
 `method` · **status: unvalidated** · **11/15**
-*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](2025/11/rates_gs_vol-strategies_2025-11-13.md)
+*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md)
 *applies to:* Any term structure explained by a factor model: implied vol surfaces, the yield curve, credit spread curves by maturity bucket, commodity forward curves.
 <!-- edges -->
 *related:* [IDEA-033](#idea-033) residual is model error at the long end · [IDEA-045](#idea-045) the state variable it scopes · [IDEA-007](#idea-007) the term-premium component it scopes · [IDEA-048](#idea-048) the volatility case of horizon matching
@@ -937,7 +937,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-026 · annualise-the-level-claim-against-the-competing-rate
 
 `risk` · **status: unvalidated** · **11/15**
-*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](2026/04/macro_gs_jpy-macro-trading_2026-04-07.md) , [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md) , [2026/07 · macro_gs_em-trader_2026-07-30](2026/07/macro_gs_em-trader_2026-07-30.md) **← independent arrival in 2+ reports**
+*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md) , [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md) , [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md) **← independent arrival in 2+ reports**
 *applies to:* Any negative-carry RV position (curve trades, cash-futures basis, credit curves, commodity calendars); any carry-vs-value ranking (FX, credit spread vs expected default drift, commodity roll vs inventory normalisation); any government bond, FX or equity market on official-flow, SWF-reallocation or QT/issuance-remit headlines.
 <!-- edges -->
 *related:* [IDEA-019](#idea-019) same class of selector error · [IDEA-023](#idea-023) carry net of the funder · [IDEA-038](#idea-038) level vs pace is the same split · [IDEA-042](#idea-042) size the flow per unit time · [IDEA-002](#idea-002) a target published with no horizon · [IDEA-029](#idea-029) annualise before trading it
@@ -965,7 +965,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-027 · risk-attribution-selects-hedge-instrument
 
 `method` · **status: unvalidated** · **11/15**
-*source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
+*source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
 *applies to:* Any asset with a listed options market and a decomposable risk model — S&P puts vs cutting equity beta, CDX payers vs spread-duration cuts, FX equivalents.
 <!-- edges -->
 *related:* [IDEA-003](#idea-003) moments the hedge choice depends on · [IDEA-044](#idea-044) same decompose-before-acting move · [IDEA-017](#idea-017) the wedge it instruments · [IDEA-034](#idea-034) whether the hedge survives
@@ -991,7 +991,7 @@ lines freely — which is why the graph is one component rather than six.*
 ### IDEA-028 · decompose-the-headline-aggregate
 
 `method` · **status: unvalidated** · **11/15**
-*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](2026/01/economics_gs_japan-outlook_2026-01-06.md) , [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](2026/05/rates_gs_fed-balance-sheet_2026-05-21.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 3 reports**
+*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md) , [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 3 reports**
 *applies to:* Any macro series where an annual average is the headline (GDP, IP, retail sales, credit growth), and any central-bank reserve system used as a conditioning variable for duration, credit or risk-asset exposure — US, ECB (banknotes + government deposits), BoJ (current-account balances). Extended 2026-08-15 to **any published figure accompanied by a breakdown** — scenario grids, sector attributions, flow decompositions, P&L attributions, index contributions.
 <!-- edges -->
 *related:* [IDEA-041](#idea-041) not merged: arithmetic vs dependency · [IDEA-016](#idea-016) the reserves half · [IDEA-015](#idea-015) the growth-arithmetic half · [IDEA-042](#idea-042) the denominator version · [IDEA-021](#idea-021) recompute the print first
@@ -1025,7 +1025,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 ### IDEA-029 · real-rate-buffer-supply-shock-reaction
 
 `regime` · **status: unvalidated** · **10/15**
-*source:* [2026/07 · macro_gs_em-trader_2026-07-30](2026/07/macro_gs_em-trader_2026-07-30.md)
+*source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
 *applies to:* EM local front-ends and EM FX under a commodity/supply shock; generalises to any inflation-targeting complex facing a common shock, with the DM vs EM split of 2021-22 as the natural out-of-sample analogue.
 <!-- edges -->
 *related:* [IDEA-038](#idea-038) reaction function vs priced path · [IDEA-026](#idea-026) annualise before trading it
@@ -1052,7 +1052,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 ### IDEA-030 · wam-drift-reveals-tenor-demand
 
 `signal` · **status: unvalidated** · **10/15**
-*source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
+*source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
 *applies to:* Long-end government curves wherever a large mandated holder's maturity profile is disclosed — JGB 20s/30s, USTs via SOMA's maturity ladder, gilts via the APF, EUR long end via insurer regulatory filings.
 <!-- edges -->
 *related:* [IDEA-042](#idea-042) free float the WAM drift implies · [IDEA-005](#idea-005) which sector loses its buyer · [IDEA-006](#idea-006) the same mandated holder
@@ -1079,7 +1079,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 ### IDEA-031 · direction-of-travel-conditioning
 
 `regime` · **status: unvalidated** · **10/15**
-*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](2026/04/macro_gs_jpy-macro-trading_2026-04-07.md) **← independent arrival in 2+ reports**
+*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md) **← independent arrival in 2+ reports**
 *applies to:* Any carry or mean-reversion sleeve: equity and rates vol selling, credit spread carry, FX carry, commodity calendar carry, cross-sectional value overlays. For the vol half, any market with an options skew and a measurable positioning imbalance — the direction of the asymmetry flips with positioning and must be re-measured per market and regime.
 <!-- edges -->
 *related:* [IDEA-033](#idea-033) residual, then direction · [IDEA-011](#idea-011) the official-flow instance · [IDEA-045](#idea-045) the competing read of flat regimes · [IDEA-036](#idea-036) distance as the state variable · [IDEA-020](#idea-020) when the convexity is cheapest · [IDEA-044](#idea-044) confirmed or unconfirmed extreme
@@ -1106,7 +1106,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 ### IDEA-032 · base-rate-override-tell
 
 `method` · **status: unvalidated** · **10/15**
-*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](2026/01/economics_gs_japan-outlook_2026-01-06.md)
+*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md)
 *applies to:* Capex-sensitive equities (industrials, capital goods, semis) across countries; extends to credit and housing cycles wherever a datable cycle-length distribution exists.
 <!-- edges -->
 *related:* [IDEA-041](#idea-041) count the nodes behind the override · [IDEA-043](#idea-043) the publisher who writes it · [IDEA-015](#idea-015) the runway an override explains away
@@ -1131,7 +1131,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 ### IDEA-033 · fair-value-residual-not-level-zscore
 
 `method` · **status: unvalidated** · **10/15**
-*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](2025/11/rates_gs_vol-strategies_2025-11-13.md)
+*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md)
 *applies to:* Any market where an insurance-like premium is embedded in a price with identifiable fundamental drivers: equity vol vs macro dispersion, rates vol, credit spreads vs default fundamentals, FX carry vs rate differentials and terms of trade.
 <!-- edges -->
 *related:* [IDEA-024](#idea-024) where the residual stops meaning anything · [IDEA-031](#idea-031) rich AND falling · [IDEA-045](#idea-045) what the residual scales with
@@ -1184,7 +1184,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 ### IDEA-035 · retail-access-revealed-preference-test
 
 `method` · **status: unvalidated** · **10/15**
-*source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
+*source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
 *applies to:* Government bonds and retail savings instruments under any retail-access policy — Japan NISA, UK ISA and retail gilts, Italy BTP Italia, US TreasuryDirect / I-bonds, India retail G-sec.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) the flow it falsifies · [IDEA-043](#idea-043) the house that published it
@@ -1209,7 +1209,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 ### IDEA-036 · threshold-proximity-dispersion
 
 `signal` · **status: unvalidated** · **10/15**
-*source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
+*source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
 *applies to:* Panels of correlated futures: global bond futures, global equity index futures, the G10 FX complex, the energy strip.
 <!-- edges -->
 *related:* [IDEA-040](#idea-040) saturation is the other half · [IDEA-046](#idea-046) when the trigger resolves · [IDEA-022](#idea-022) the flow the trigger produces · [IDEA-031](#idea-031) distance as the state variable
@@ -1274,7 +1274,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-038 · ois-strip-level-vs-pace
 
 `method` · **status: unvalidated** · **10/15**
-*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
+*source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
 *applies to:* Any policy rate with a liquid meeting-dated OIS or futures strip — Fed (fed funds futures / SOFR), ECB (ESTR), BoE (SONIA), BoJ (TONA/JSCC), plus EM CBs with liquid meeting swaps.
 <!-- edges -->
 *related:* [IDEA-026](#idea-026) level vs rate, same discipline · [IDEA-029](#idea-029) the reaction function it prices
@@ -1299,7 +1299,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-039 · backstop-censors-the-tail
 
 `method` · **status: unvalidated** · **9/15**
-*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
+*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
 *applies to:* Any market with an official or quasi-official backstop: repo/funding after a standing-facility redesign, peripheral euro sovereign spreads after OMT/TPI, bank funding under deposit insurance, cleared-derivative tails after a default-fund top-up, equity vol under a perceived central-bank put.
 <!-- edges -->
 *related:* [IDEA-012](#idea-012) the buffer it silently inflates · [IDEA-014](#idea-014) the crossing it may be masking
@@ -1325,7 +1325,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-040 · positioning-saturation-one-sided-flow
 
 `regime` · **status: unvalidated** · **9/15**
-*source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
+*source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
 *applies to:* Bond futures in the source; generalizes to any market with a measurable positioning proxy — equity index futures, FX, energy. The state variable is 'position relative to own capacity bound', not the position sign.
 <!-- edges -->
 *related:* [IDEA-036](#idea-036) proximity is the other half · [IDEA-022](#idea-022) the flow function it bounds · [IDEA-046](#idea-046) the date it resolves on
@@ -1350,7 +1350,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-041 · count-independent-estimates-not-outputs
 
 `risk` · **status: unvalidated** · **9/15**
-*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](2026/01/economics_gs_japan-outlook_2026-01-06.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 2+ reports**
+*source:* [2026/01 · economics_gs_japan-outlook_2026-01-06](private/2026/01/economics_gs_japan-outlook_2026-01-06.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 2+ reports**
 *applies to:* Not market-specific. Applies to every external research digest, every vendor signal, every multi-scenario table, and most acutely to rates + FX + cyclical-equity packages sold as one theme.
 <!-- edges -->
 *related:* [IDEA-018](#idea-018) contrast: this one is prose-level only · [IDEA-028](#idea-028) not merged: dependency vs arithmetic · [IDEA-032](#idea-032) the override it audits · [IDEA-043](#idea-043) same publisher-quality family
@@ -1377,7 +1377,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-042 · free-float-denominator-and-market-specific-beta
 
 `method` · **status: unvalidated** · **8/15**
-*source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
+*source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
 *applies to:* Government bond swap spreads, asset swaps and cash-futures bases in any QE-affected market — JGB, UST, Bund, Gilt — and any market where an official holder owns a large disclosed non-trading stock.
 <!-- edges -->
 *related:* [IDEA-005](#idea-005) tension: shrinks its 3-6bp to ~1.2bp · [IDEA-030](#idea-030) WAM drift reads the same float · [IDEA-016](#idea-016) reserves as the same denominator · [IDEA-007](#idea-007) beta into the global duration pool · [IDEA-026](#idea-026) flow converted to a rate · [IDEA-028](#idea-028) the denominator version
@@ -1404,7 +1404,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-043 · publisher-credibility-ledger
 
 `method` · **status: unvalidated** · **8/15**
-*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](2026/05/rates_gs_fed-balance-sheet_2026-05-21.md) , [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md) **← independent arrival in 2+ reports**
+*source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md) , [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md) **← independent arrival in 2+ reports**
 *applies to:* Sell-side, broker and consulting research inputs across all asset classes; any publisher maintaining both a narrative product and a tracked idea list.
 <!-- edges -->
 *related:* [IDEA-010](#idea-010) publication-date discipline, per-house · [IDEA-032](#idea-032) the override as a tell · [IDEA-041](#idea-041) count the models behind the call · [IDEA-002](#idea-002) score the packaging apart from the call · [IDEA-035](#idea-035) the house that published it
@@ -1429,7 +1429,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-044 · sentiment-extreme-needs-driver-check
 
 `regime` · **status: unvalidated** · **8/15**
-*source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
+*source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
 *applies to:* Any market with a cross-asset risk-appetite composite — equity index timing, credit beta sizing, cross-asset risk budgeting; maps directly onto the entry filter for this repo's vol_conditioned_reversal_v1.
 <!-- edges -->
 *related:* [IDEA-027](#idea-027) attribution decides the response · [IDEA-017](#idea-017) the risk-appetite wedge · [IDEA-031](#idea-031) confirmed or unconfirmed extreme
@@ -1456,7 +1456,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-045 · premium-scales-with-priced-dispersion
 
 `regime` · **status: unvalidated** · **6/15**
-*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](2025/11/rates_gs_vol-strategies_2025-11-13.md)
+*source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md)
 *applies to:* Vol-carry in rates first, but the general form — scale carry to the dispersion embedded in the relevant term structure — transfers to FX carry, credit, and commodity carry.
 <!-- edges -->
 *related:* [IDEA-033](#idea-033) the fair-value model it needs · [IDEA-031](#idea-031) flat regimes read the other way · [IDEA-024](#idea-024) horizon scoping of the same fit
@@ -1483,7 +1483,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 ### IDEA-046 · calendar-clustered-trigger-resolution
 
 `structure` · **status: unvalidated** · **5/15**
-*source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
+*source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
 *applies to:* Rates futures options and swaptions around NFP/CPI/central-bank dates; equally applicable to equity index options around CPI/FOMC.
 <!-- edges -->
 *related:* [IDEA-036](#idea-036) proximity conditions it · [IDEA-040](#idea-040) saturation conditions it · [IDEA-020](#idea-020) the convexity it would buy
