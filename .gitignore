@@ -96,6 +96,10 @@ knowledge/reports/**/*.pdf
 # Digests of sources whose terms forbid AI use or redistribution (e.g. Goldman Sachs
 # Research, terms checked 2026-10-25) stay local too — KNOW-7.
 knowledge/reports/private/
+# Research feed: licensed source text/PDFs and their digests, plus local-only
+# connectors for those sources — KNOW-7.
+data/research_feed/private/
+local/
 
 # Obsidian UI state — rewrites on every pane move; vault settings stay versioned.
 .obsidian/workspace.json

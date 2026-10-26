@@ -107,10 +107,10 @@ digest that leaves the source under its original vendor filename.
 
 **Check the issuer's terms before reading.** Some research terms forbid giving the
 research to an AI system at all. **Goldman Sachs Research** does (terms of use checked
-2026-10-25, KNOW-7): do not digest a GS note unless the user confirms GS has given written
-consent — say so and stop. Older GS digests live in the git-ignored
-`knowledge/reports/private/<YYYY>/<MM>/`; any digest of a restricted issuer, if ever
-allowed, is filed there too, never in the public library.
+2026-10-25). The owner has decided to digest GS notes anyway, at their own risk (Notion
+decision DK1, KNOW-7). So digest them, but file every GS digest, and the digest of any other
+restricted issuer, only in the git-ignored `knowledge/reports/private/<YYYY>/<MM>/`, never
+in the public library. Their IDEAS harvest keeps the mechanism, not the house numbers.
 
 ---
 
