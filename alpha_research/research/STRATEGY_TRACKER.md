@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-26: IDEA-001 stock-bond correlation regime — rolling-rho and HMM quick screens both FAIL (TRACK-C)
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
 # 2026-10-24: WP-2.2c conditional screen mode; trend gate on equity risk parity — pre-registered PASS at matched vol
@@ -1084,4 +1085,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   insurance). **VIX3M ingest approved** (FRED VXVCLS, verified) to run the pre-registered IDEA-047
   gate test against a trailing realised-vol gate (VERDICT-002).
 - Files: `knowledge/reports/IDEAS.md` (IDEA-017, IDEA-001), `docs/data/{ledger.jsonl,DATA_TRACKER.md}` (sign-off).
+- Status: COMPLETE
+
+### 2026-10-26 — TRACK-C: IDEA-001 stock-bond correlation regime — rolling ρ and HMM quick screens FAIL
+- Owner picked IDEA-001 (feeds Track C) and the spec: alpha screen, 126-day window, bonds + real
+  assets, continuous ρ; mid-session asked for a hidden-state model, and chose rolling ρ + a 2-state
+  Gaussian HMM as two specs. Both committed before running (4b76dbb); n_trials 12 on both (8 rolling
+  variants, the conditional 60/40 bond-leg gate, HMM raw vs vol-standardised, Kalman β).
+- Scores: TLT/IEF −ρ, TIP/GLD/GSG +ρ, 21d horizon and rebalance, clock 2025-04-26.
+- **Rolling ρ (spec def9b1063282): FAIL** — IC 0.0023, NW t 0.08, BH p 1.0; loses to EW (IC 0.093),
+  inverse-vol, 12-1 momentum; joint spanning α −2.1%/yr (t −1.64); folds 1/5 positive.
+- **HMM (spec db0b9ffbc9de): FAIL** — IC −0.0007, t −0.02, BH p 1.0; halves +0.073 / −0.075 (sign flip).
+- Diagnostic: from the 2016 refit on, both HMM states have ρ ≈ −0.3 and split by volatility, so the
+  HMM never registered the 2021 switch (rolling ρ turned positive May 2021). The rolling read caught
+  the switch and still had zero IC, so the estimator was not the binding constraint. No re-run.
+- Open for the owner: the hedging reading (conditional gate on a 60/40 bond leg) is untested and
+  inside the declared n_trials; IDEA-001 may fit role `conditioner` better than `alpha`.
+- Files: `alpha_research/signals/library/regime.py`, `tests/unit/test_regime_hmm.py`,
+  `alpha_research/research/signals/{stock_bond_corr_regime_idea001,stock_bond_hmm_regime_idea001}/`,
+  `knowledge/reports/IDEAS.md` (IDEA-001 screen lines + evidence)
 - Status: COMPLETE
