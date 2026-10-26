@@ -13,6 +13,23 @@ import dash_bootstrap_components as dbc
 import requests
 from dash import Input, Output, callback, dash_table, dcc, html
 
+from dashboard.frontend.theme import AMBER as YELLOW
+from dashboard.frontend.theme import (
+    BG,
+    BLUE,
+    BORDER,
+    BORDER_SUBTLE,
+    CODE,
+    FONT_SANS,
+    FS_SM,
+    GREEN,
+    MUTED,
+    RED,
+    SURFACE,
+)
+from dashboard.frontend.theme import TEXT as THEME_TEXT
+from dashboard.frontend.theme import chip, rgba
+
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000/api")
@@ -23,14 +40,7 @@ def study_url(idea_id: str) -> str:
     return f"{API_BASE_URL}/ideas/{idea_id}/study"
 
 
-GREEN = "#34d399"
-RED = "#f87171"
-YELLOW = "#fbbf24"
-BLUE = "#60a5fa"
-MUTED = "#9094a1"
-TEXT = "#e4e6eb"
-PANEL = "#1e2130"
-BORDER = "#2d3142"
+TEXT = THEME_TEXT
 
 VERDICT_COLOR = {"PASS": GREEN, "FAIL": RED, "PROVISIONAL": YELLOW}
 STATUS_COLOR = {
@@ -61,18 +71,7 @@ COLUMNS = [
 
 
 def _badge(text, color):
-    return html.Span(
-        text,
-        style={
-            "border": f"1px solid {color}",
-            "color": color,
-            "borderRadius": "10px",
-            "padding": "1px 8px",
-            "fontSize": "0.75rem",
-            "marginRight": "6px",
-            "whiteSpace": "nowrap",
-        },
-    )
+    return chip(text, color, marginRight="0.375rem")
 
 
 def build_ideas_layout(data: dict) -> html.Div:
@@ -81,24 +80,30 @@ def build_ideas_layout(data: dict) -> html.Div:
     if not ideas:
         return html.Div(
             "No ideas loaded — is the backend running (GET /api/ideas)?",
-            style={"color": MUTED, "padding": "2rem"},
+            className="empty-state",
         )
     counts = data.get("status_counts") or {}
     header = html.Div(
         [
-            html.Span(
-                f"{len(ideas)} ideas", style={"color": TEXT, "marginRight": "12px"}
+            html.Div(
+                [
+                    html.H4("Idea Pool", className="page-title"),
+                    html.P(
+                        f"{len(ideas)} ideas from knowledge/reports/IDEAS.md · screening "
+                        f"slots {data.get('in_flight', 0)}/{data.get('max_in_flight', 3)}",
+                        className="page-subtitle",
+                    ),
+                ],
+                className="page-header mb-2",
             ),
-            *[
-                _badge(f"{k} {v}", STATUS_COLOR.get(k, MUTED))
-                for k, v in sorted(counts.items())
-            ],
-            html.Span(
-                f"screening slots {data.get('in_flight', 0)}/{data.get('max_in_flight', 3)}",
-                style={"color": MUTED, "marginLeft": "12px", "fontSize": "0.85rem"},
+            html.Div(
+                [
+                    _badge(f"{k} {v}", STATUS_COLOR.get(k, MUTED))
+                    for k, v in sorted(counts.items())
+                ],
+                className="mb-3",
             ),
-        ],
-        style={"marginBottom": "12px"},
+        ]
     )
     rows = [
         {
@@ -126,22 +131,33 @@ def build_ideas_layout(data: dict) -> html.Div:
         page_size=15,
         style_table={"overflowX": "auto"},
         style_cell={
-            "backgroundColor": PANEL,
+            "backgroundColor": SURFACE,
             "color": TEXT,
-            "border": f"1px solid {BORDER}",
+            "border": "none",
+            "borderBottom": f"1px solid {BORDER_SUBTLE}",
             "textAlign": "left",
-            "padding": "6px 10px",
-            "fontSize": "0.85rem",
+            "padding": "7px 12px",
+            "fontFamily": FONT_SANS,
+            "fontSize": FS_SM,
+            "fontVariantNumeric": "tabular-nums",
             "maxWidth": "320px",
             "overflow": "hidden",
             "textOverflow": "ellipsis",
         },
         style_header={
-            "backgroundColor": "#151823",
+            "backgroundColor": SURFACE,
             "color": MUTED,
-            "fontWeight": "bold",
+            "fontWeight": 500,
+            "fontSize": "0.6875rem",
+            "textTransform": "uppercase",
+            "letterSpacing": "0.06em",
+            "borderBottom": f"1px solid {BORDER}",
         },
-        style_filter={"backgroundColor": "#151823", "color": TEXT},
+        style_filter={
+            "backgroundColor": BG,
+            "color": TEXT,
+            "borderBottom": f"1px solid {BORDER}",
+        },
         style_data_conditional=[
             *[
                 {
@@ -150,7 +166,7 @@ def build_ideas_layout(data: dict) -> html.Div:
                         "column_id": "last_verdict",
                     },
                     "color": c,
-                    "fontWeight": "bold",
+                    "fontWeight": 600,
                 }
                 for v, c in VERDICT_COLOR.items()
             ],
@@ -166,7 +182,12 @@ def build_ideas_layout(data: dict) -> html.Div:
             ],
             {
                 "if": {"state": "active"},
-                "backgroundColor": "#2a3a5a",
+                "backgroundColor": rgba(BLUE, 0.12),
+                "border": f"1px solid {BLUE}",
+            },
+            {
+                "if": {"state": "selected"},
+                "backgroundColor": rgba(BLUE, 0.12),
                 "border": f"1px solid {BLUE}",
             },
         ],
@@ -175,9 +196,9 @@ def build_ideas_layout(data: dict) -> html.Div:
         ],
         tooltip_duration=None,
     )
-    hint = html.Div(
+    hint = html.P(
         "Click a row for its card below, or Study → open ↗ for the full study dashboard in a new tab. Type in the filter row to search (e.g. FAIL, etf, >12).",
-        style={"color": MUTED, "fontSize": "0.8rem", "margin": "6px 0 16px"},
+        className="note mt-2 mb-3",
     )
     detail = dcc.Loading(html.Div(id="idea-detail"), type="dot", color=BLUE)
     return html.Div([header, table, hint, detail])
@@ -188,10 +209,10 @@ def _section(title, text):
         return None
     return html.Div(
         [
-            html.H6(title, style={"color": MUTED, "marginBottom": "4px"}),
-            dcc.Markdown(text, style={"color": TEXT}),
+            html.H6(title, className="section-title mb-1"),
+            dcc.Markdown(text, className="md-body"),
         ],
-        style={"marginBottom": "14px"},
+        className="mb-3",
     )
 
 
@@ -207,39 +228,30 @@ def _screen_card(s: dict):
     body = [
         html.Div(
             [
-                html.Strong(
-                    s["verdict"], style={"color": color, "marginRight": "10px"}
+                _badge(s["verdict"], color),
+                html.Code(s["signal_id"], className="me-2"),
+                html.Span(
+                    [f"{s['date']} · spec ", html.Code(s["spec"], style=CODE)],
+                    className="text-dim fs-sm",
                 ),
-                html.Code(s["signal_id"], style={"marginRight": "10px"}),
-                html.Span(f"{s['date']} · spec {s['spec']}", style={"color": MUTED}),
             ]
         ),
-        html.Div(s["summary"], style={"color": TEXT, "margin": "6px 0"}),
+        html.Div(s["summary"], className="fs-sm my-2"),
     ]
     if s.get("verdict_md"):
         body.append(
             html.Details(
                 [
-                    html.Summary(
-                        "Full screen report", style={"color": BLUE, "cursor": "pointer"}
-                    ),
+                    html.Summary("Full screen report"),
                     dcc.Markdown(
-                        _demote_headings(s["verdict_md"]),
-                        style={"color": TEXT, "marginTop": "8px", "fontSize": "0.8rem"},
+                        _demote_headings(s["verdict_md"]), className="md-body mt-2"
                     ),
                 ]
             )
         )
     else:
-        body.append(html.Div("screen report not found locally", style={"color": MUTED}))
-    return dbc.Card(
-        dbc.CardBody(body),
-        style={
-            "backgroundColor": "#151823",
-            "border": f"1px solid {color}",
-            "marginBottom": "10px",
-        },
-    )
+        body.append(html.Div("screen report not found locally", className="note"))
+    return html.Div(body, className="callout", style={"borderLeftColor": color})
 
 
 def build_idea_detail(idea: dict) -> html.Div:
@@ -247,15 +259,20 @@ def build_idea_detail(idea: dict) -> html.Div:
     status_color = STATUS_COLOR.get(idea.get("status"), MUTED)
     header = html.Div(
         [
-            html.H4(
-                f"{idea['id']} · {idea['slug']}",
-                style={"color": TEXT, "marginBottom": "6px"},
-            ),
-            html.A(
-                "Open study dashboard ↗",
-                href=study_url(idea["id"]),
-                target="_blank",
-                style={"color": BLUE, "display": "block", "marginBottom": "8px"},
+            html.Div(
+                [
+                    html.H4(f"{idea['id']} · {idea['slug']}", className="page-title"),
+                    html.A(
+                        [
+                            html.I(className="fas fa-arrow-up-right-from-square"),
+                            " Open study dashboard",
+                        ],
+                        href=study_url(idea["id"]),
+                        target="_blank",
+                        className="btn btn-sm btn-outline-secondary ms-auto",
+                    ),
+                ],
+                className="d-flex align-items-start gap-3 mb-2",
             ),
             _badge(idea.get("kind") or "", BLUE),
             _badge(idea.get("status") or "", status_color),
@@ -265,7 +282,7 @@ def build_idea_detail(idea: dict) -> html.Div:
             _badge(f"data {idea.get('data')}", MUTED),
             _badge(f"evidence {idea.get('evidence_tier')}", MUTED),
         ],
-        style={"marginBottom": "12px"},
+        className="mb-3",
     )
     scores = html.Table(
         html.Tbody(
@@ -274,39 +291,32 @@ def build_idea_detail(idea: dict) -> html.Div:
                     [
                         html.Td(
                             n["axis"],
-                            style={
-                                "color": MUTED,
-                                "paddingRight": "12px",
-                                "verticalAlign": "top",
-                            },
+                            className="text-dim",
+                            style={"verticalAlign": "top", "whiteSpace": "nowrap"},
                         ),
                         html.Td(
                             f"{n['score']}/5",
-                            style={
-                                "color": TEXT,
-                                "paddingRight": "12px",
-                                "verticalAlign": "top",
-                            },
+                            className="num",
+                            style={"verticalAlign": "top"},
                         ),
-                        html.Td(
-                            n["note"], style={"color": TEXT, "fontSize": "0.85rem"}
-                        ),
+                        html.Td(n["note"]),
                     ]
                 )
                 for n in idea.get("score_notes") or []
             ]
         ),
-        style={"marginBottom": "14px"},
+        className="mb-3",
     )
     related = (
         html.Div(
             [
-                html.H6("Related ideas", style={"color": MUTED, "marginBottom": "4px"}),
+                html.H6("Related ideas", className="section-title mb-1"),
                 html.Ul(
                     [
-                        html.Li(f"{r['id']} — {r['reason']}", style={"color": TEXT})
+                        html.Li(f"{r['id']} — {r['reason']}")
                         for r in idea.get("related") or []
-                    ]
+                    ],
+                    className="fs-sm",
                 ),
             ]
         )
@@ -316,42 +326,37 @@ def build_idea_detail(idea: dict) -> html.Div:
     screens = idea.get("screens") or []
     screen_block = html.Div(
         [
-            html.H6(
-                f"Screens ({len(screens)})",
-                style={"color": MUTED, "marginBottom": "6px"},
-            ),
+            html.H6(f"Screens ({len(screens)})", className="section-title mb-2"),
             *(
                 [_screen_card(s) for s in reversed(screens)]
                 if screens
-                else [html.Div("Not screened yet.", style={"color": MUTED})]
+                else [html.P("Not screened yet.", className="note")]
             ),
         ],
-        style={"marginBottom": "14px"},
+        className="mb-3",
     )
     left = [
         _section("Sketch — the signal you would code", idea.get("sketch")),
         _section("Statement", idea.get("statement")),
         _section("Mechanism — who pays, why it persists", idea.get("mechanism")),
         _section("Applies to", idea.get("applies_to")),
-        html.H6("Scores", style={"color": MUTED, "marginBottom": "4px"}),
+        html.H6("Scores", className="section-title mb-1"),
         scores,
         _section("Evidence so far", idea.get("evidence")),
         _section("To test later", idea.get("to_test")),
         related,
     ]
-    return dbc.Card(
-        dbc.CardBody(
-            [
-                header,
-                dbc.Row(
-                    [
-                        dbc.Col([c for c in left if c is not None], md=7),
-                        dbc.Col(screen_block, md=5),
-                    ]
-                ),
-            ]
-        ),
-        style={"backgroundColor": PANEL, "border": f"1px solid {BORDER}"},
+    return html.Div(
+        [
+            header,
+            dbc.Row(
+                [
+                    dbc.Col([c for c in left if c is not None], md=7),
+                    dbc.Col(screen_block, md=5),
+                ]
+            ),
+        ],
+        className="data-card",
     )
 
 
@@ -370,11 +375,12 @@ def show_idea(active_cell):
         if resp.status_code == 200:
             return build_idea_detail(resp.json())
         return html.Div(
-            f"{idea_id}: {resp.status_code} {resp.text[:200]}", style={"color": RED}
+            f"{idea_id}: {resp.status_code} {resp.text[:200]}",
+            className="note text-neg",
         )
     except Exception as e:  # backend down
         logger.error(f"Error fetching idea {idea_id}: {e}")
-        return html.Div(f"Could not load {idea_id}: {e}", style={"color": RED})
+        return html.Div(f"Could not load {idea_id}: {e}", className="note text-neg")
 
 
 __all__ = ["build_ideas_layout", "build_idea_detail"]

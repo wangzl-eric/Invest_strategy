@@ -10,21 +10,29 @@ import dash_bootstrap_components as dbc
 import plotly.graph_objs as go
 from dash import dcc, html
 
+from dashboard.frontend.theme import AMBER as YELLOW
+from dashboard.frontend.theme import (
+    BLUE,
+    FS_BASE,
+    FS_SM,
+    FS_XS,
+    GRAPH_CONFIG,
+    GREEN,
+    MUTED,
+    NUM,
+    PURPLE,
+    RED,
+    SERIES,
+)
+from dashboard.frontend.theme import TEXT as TEXT_PRIMARY
+from dashboard.frontend.theme import rgba
+
 # ---------------------------------------------------------------------------
 # Shared styling helpers
 # ---------------------------------------------------------------------------
 
 _CARD_STYLE = "data-card"
 _SECTION_TITLE = "section-title"
-
-# Professional lightweight palette
-GREEN = "#34d399"
-RED = "#f87171"
-BLUE = "#4da6ff"
-MUTED = "#9094a1"
-TEXT_PRIMARY = "#e4e6eb"
-YELLOW = "#fbbf24"
-PURPLE = "#a78bfa"
 
 # ---------------------------------------------------------------------------
 # Instrument definitions (shown as browser tooltip on hover)
@@ -116,13 +124,10 @@ def _format_price(val, decimals=2):
 
 
 def _mono(text, color=TEXT_PRIMARY, bold=False):
+    """A number in the table style (tabular figures); name kept for callers."""
     return html.Span(
         text,
-        style={
-            "fontFamily": "'JetBrains Mono', monospace",
-            "color": color,
-            "fontWeight": "600" if bold else "400",
-        },
+        style={**NUM, "color": color, "fontWeight": "600" if bold else "400"},
     )
 
 
@@ -132,25 +137,45 @@ def _table_row(cells, header=False):
     return html.Tr([tag(text, style=style) for text, style in cells])
 
 
+# Header alignment follows the cells below it (numbers right, short codes centred)
+_RIGHT = {
+    "Yield",
+    "Value",
+    "1D",
+    "1W",
+    "1M",
+    "1D%",
+    "1W%",
+    "1M%",
+    "Spot",
+    "Level",
+    "Price",
+    "Return",
+    "Z-Score",
+    "Change",
+    "Level (T$)",
+    "Date",
+    "As Of",
+    "Source",
+}
+_CENTER = {"Tenor", "Region", "Group", "Class", "Freq", "30d", ""}
+
+
 def _data_table(headers, rows):
-    """Build a styled html.Table."""
+    """Build a styled html.Table (its look comes from the table rules in custom.css)."""
     header_cells = [
         (
             h,
-            {
-                "color": MUTED,
-                "fontWeight": "500",
-                "fontSize": "0.75rem",
-                "textTransform": "uppercase",
-                "letterSpacing": "0.5px",
-                "paddingBottom": "0.75rem",
-            },
+            {"textAlign": "right"}
+            if h in _RIGHT
+            else {"textAlign": "center"}
+            if h in _CENTER
+            else {},
         )
         for h in headers
     ]
     return html.Table(
-        [html.Thead(_table_row(header_cells, header=True)), html.Tbody(rows)],
-        style={"width": "100%", "borderCollapse": "collapse", "fontSize": "0.9rem"},
+        [html.Thead(_table_row(header_cells, header=True)), html.Tbody(rows)]
     )
 
 
@@ -184,22 +209,14 @@ def _build_sparkline(points, width=100, height=28):
     Now interactive - hover shows tooltip with date and value.
     """
     if not points or len(points) < 2:
-        return html.Span("—", style={"color": MUTED, "fontSize": "0.75rem"})
+        return html.Span("—", style={"color": MUTED, "fontSize": FS_XS})
 
     vals = [p.get("close") or p.get("value") for p in points]
     vals = [v for v in vals if v is not None]
     if len(vals) < 2:
-        return html.Span("—", style={"color": MUTED, "fontSize": "0.75rem"})
+        return html.Span("—", style={"color": MUTED, "fontSize": FS_XS})
 
     color = GREEN if vals[-1] >= vals[0] else RED
-
-    # Convert hex to rgba for fillcolor
-    def hex_to_rgba(hex_color, alpha=0.1):
-        hex_color = hex_color.lstrip("#")
-        r = int(hex_color[0:2], 16)
-        g = int(hex_color[2:4], 16)
-        b = int(hex_color[4:6], 16)
-        return f"rgba({r},{g},{b},{alpha})"
 
     # Extract dates for hover tooltip
     dates = [p.get("date", "") for p in points if p.get("close") or p.get("value")]
@@ -215,15 +232,13 @@ def _build_sparkline(points, width=100, height=28):
             mode="lines",
             line=dict(color=color, width=1.5),
             fill="tozeroy",
-            fillcolor=hex_to_rgba(color),
+            fillcolor=rgba(color, 0.1),
             hoverinfo="text",
             text=hover_text,
         )
     )
     fig.update_layout(
         margin=dict(t=0, b=0, l=0, r=0),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
         xaxis=dict(visible=False),
         yaxis=dict(visible=False),
         height=height,
@@ -291,9 +306,9 @@ def _safe_round(v, digits=2):
 
 _CHG_COL = {
     "color": MUTED,
-    "fontFamily": "'JetBrains Mono', monospace",
+    **NUM,
     "textAlign": "right",
-    "fontSize": "0.8rem",
+    "fontSize": FS_SM,
     "whiteSpace": "nowrap",
 }
 
@@ -331,14 +346,14 @@ def build_rates_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div
                             {
                                 "color": MUTED,
                                 "textAlign": "center",
-                                "fontSize": "0.85rem",
+                                "fontSize": FS_SM,
                             },
                         ),
                         (
                             _format_price(val, 3),
                             {
                                 "color": BLUE,
-                                "fontFamily": "'JetBrains Mono', monospace",
+                                **NUM,
                                 "textAlign": "right",
                             },
                         ),
@@ -346,7 +361,7 @@ def build_rates_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div
                             _format_change(chg),
                             {
                                 "color": _change_color(chg),
-                                "fontFamily": "'JetBrains Mono', monospace",
+                                **NUM,
                                 "textAlign": "right",
                             },
                         ),
@@ -359,18 +374,17 @@ def build_rates_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div
                         (
                             item.get("date", ""),
                             {
+                                **NUM,
                                 "color": MUTED,
-                                "fontSize": "0.8rem",
+                                "fontSize": FS_SM,
                                 "textAlign": "right",
                             },
                         ),
                         (
                             source_display,
                             {
-                                "color": "#22c55e"
-                                if "IBKR" in source_display
-                                else MUTED,
-                                "fontSize": "0.75rem",
+                                "color": GREEN if "IBKR" in source_display else MUTED,
+                                "fontSize": FS_XS,
                                 "fontWeight": "600",
                                 "textAlign": "right",
                             },
@@ -384,12 +398,8 @@ def build_rates_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div
                 [
                     html.Div(
                         "Treasury Futures (Real-time)",
-                        style={
-                            "color": "#22c55e",
-                            "fontSize": "0.7rem",
-                            "fontWeight": "600",
-                            "marginBottom": "0.25rem",
-                        },
+                        className="group-label",
+                        style={"color": GREEN},
                     ),
                     _data_table(
                         [
@@ -449,14 +459,14 @@ def build_rates_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div
                                 {
                                     "color": MUTED,
                                     "textAlign": "center",
-                                    "fontSize": "0.85rem",
+                                    "fontSize": FS_SM,
                                 },
                             ),
                             (
                                 val_display,
                                 {
                                     "color": BLUE,
-                                    "fontFamily": "'JetBrains Mono', monospace",
+                                    **NUM,
                                     "textAlign": "right",
                                 },
                             ),
@@ -464,7 +474,7 @@ def build_rates_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div
                                 _format_change(chg),
                                 {
                                     "color": _change_color(chg),
-                                    "fontFamily": "'JetBrains Mono', monospace",
+                                    **NUM,
                                     "textAlign": "right",
                                 },
                             ),
@@ -483,16 +493,17 @@ def build_rates_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div
                             (
                                 item.get("date", ""),
                                 {
+                                    **NUM,
                                     "color": MUTED,
-                                    "fontSize": "0.8rem",
+                                    "fontSize": FS_SM,
                                     "textAlign": "right",
                                 },
                             ),
                             (
                                 "FRED",
                                 {
-                                    "color": "#f59e0b",
-                                    "fontSize": "0.75rem",
+                                    "color": YELLOW,
+                                    "fontSize": FS_XS,
                                     "fontWeight": "600",
                                     "textAlign": "right",
                                 },
@@ -504,19 +515,7 @@ def build_rates_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div
             sections.append(
                 html.Div(
                     [
-                        html.Div(
-                            cat_label,
-                            style={
-                                "color": PURPLE,
-                                "fontSize": "0.75rem",
-                                "fontWeight": "600",
-                                "textTransform": "uppercase",
-                                "letterSpacing": "0.5px",
-                                "padding": "0.5rem 0 0.25rem 0",
-                                "borderBottom": f"1px solid {MUTED}33",
-                                "marginTop": "0.5rem",
-                            },
-                        ),
+                        html.Div(cat_label, className="group-label"),
                         _data_table(
                             [
                                 "Instrument",
@@ -574,7 +573,7 @@ def build_fx_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div:
                         {
                             "color": BLUE,
                             "fontWeight": "600",
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                         },
                     ),
                     (_tooltip_name(item.get("name", ""), ticker=ticker), {}),
@@ -582,7 +581,7 @@ def build_fx_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div:
                         _format_price(price, 4),
                         {
                             "color": TEXT_PRIMARY,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -590,7 +589,7 @@ def build_fx_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div:
                         _format_change(chg_pct, "%"),
                         {
                             "color": _change_color(chg_pct),
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -602,7 +601,12 @@ def build_fx_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div:
                     ),
                     (
                         item.get("date", ""),
-                        {"color": MUTED, "fontSize": "0.8rem", "textAlign": "right"},
+                        {
+                            **NUM,
+                            "color": MUTED,
+                            "fontSize": FS_SM,
+                            "textAlign": "right",
+                        },
                     ),
                 ]
             )
@@ -614,13 +618,13 @@ def build_fx_panel(data: dict, sparklines: Optional[dict] = None) -> html.Div:
         headline = [
             html.Div(
                 [
-                    html.Span("DXY ", style={"color": MUTED, "fontSize": "0.85rem"}),
+                    html.Span("DXY ", style={"color": MUTED, "fontSize": FS_SM}),
                     _mono(_format_price(dxy.get("price"), 2), BLUE, bold=True),
                     html.Span(
                         f" {_format_change(dxy_chg, '%')}",
                         style={
                             "color": _change_color(dxy_chg),
-                            "fontSize": "0.85rem",
+                            "fontSize": FS_SM,
                             "marginLeft": "0.5rem",
                         },
                     ),
@@ -672,7 +676,7 @@ def build_equities_panel(data: dict, sparklines: Optional[dict] = None) -> html.
                         _format_price(price, 2),
                         {
                             "color": TEXT_PRIMARY,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -680,7 +684,7 @@ def build_equities_panel(data: dict, sparklines: Optional[dict] = None) -> html.
                         _format_change(chg_pct, "%"),
                         {
                             "color": _change_color(chg_pct),
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -692,7 +696,12 @@ def build_equities_panel(data: dict, sparklines: Optional[dict] = None) -> html.
                     ),
                     (
                         item.get("date", ""),
-                        {"color": MUTED, "fontSize": "0.8rem", "textAlign": "right"},
+                        {
+                            **NUM,
+                            "color": MUTED,
+                            "fontSize": FS_SM,
+                            "textAlign": "right",
+                        },
                     ),
                 ]
             )
@@ -739,7 +748,7 @@ def build_commodities_panel(data: dict, sparklines: Optional[dict] = None) -> ht
                         f"${_format_price(price, 2)}",
                         {
                             "color": TEXT_PRIMARY,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -747,7 +756,7 @@ def build_commodities_panel(data: dict, sparklines: Optional[dict] = None) -> ht
                         _format_change(chg_pct, "%"),
                         {
                             "color": _change_color(chg_pct),
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -759,7 +768,12 @@ def build_commodities_panel(data: dict, sparklines: Optional[dict] = None) -> ht
                     ),
                     (
                         item.get("date", ""),
-                        {"color": MUTED, "fontSize": "0.8rem", "textAlign": "right"},
+                        {
+                            **NUM,
+                            "color": MUTED,
+                            "fontSize": FS_SM,
+                            "textAlign": "right",
+                        },
                     ),
                 ]
             )
@@ -791,7 +805,7 @@ def build_macro_panel(data: dict) -> html.Div:
         return html.Div(
             [
                 html.H5("Macro Pulse", className=_SECTION_TITLE),
-                html.P(note, style={"color": YELLOW, "fontSize": "0.85rem"}),
+                html.P(note, style={"color": YELLOW, "fontSize": FS_SM}),
             ],
             className=_CARD_STYLE,
         )
@@ -809,7 +823,7 @@ def build_macro_panel(data: dict) -> html.Div:
                         f"{_format_price(val, 2)} {unit}",
                         {
                             "color": BLUE,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -817,17 +831,22 @@ def build_macro_panel(data: dict) -> html.Div:
                         _format_change(chg),
                         {
                             "color": _change_color(chg),
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
                     (
                         item.get("freq", ""),
-                        {"color": MUTED, "textAlign": "center", "fontSize": "0.8rem"},
+                        {"color": MUTED, "textAlign": "center", "fontSize": FS_SM},
                     ),
                     (
                         item.get("date", ""),
-                        {"color": MUTED, "fontSize": "0.8rem", "textAlign": "right"},
+                        {
+                            **NUM,
+                            "color": MUTED,
+                            "fontSize": FS_SM,
+                            "textAlign": "right",
+                        },
                     ),
                 ]
             )
@@ -846,7 +865,7 @@ def build_macro_panel(data: dict) -> html.Div:
                 note,
                 style={
                     "color": YELLOW,
-                    "fontSize": "0.8rem",
+                    "fontSize": FS_SM,
                     "marginBottom": "0.75rem",
                 },
             )
@@ -885,7 +904,7 @@ def build_what_changed_panel(data: dict) -> html.Div:
                             "This panel highlights instruments whose daily return exceeds the threshold vs their 20-day realized volatility.",
                             style={
                                 "color": MUTED,
-                                "fontSize": "0.8rem",
+                                "fontSize": FS_SM,
                                 "textAlign": "center",
                             },
                         ),
@@ -921,7 +940,7 @@ def build_what_changed_panel(data: dict) -> html.Div:
                         f"{arrow}",
                         {
                             "color": arrow_color,
-                            "fontSize": "0.9rem",
+                            "fontSize": FS_BASE,
                             "textAlign": "center",
                         },
                     ),
@@ -931,13 +950,13 @@ def build_what_changed_panel(data: dict) -> html.Div:
                     ),
                     (
                         item.get("asset_class", ""),
-                        {"color": PURPLE, "fontSize": "0.8rem", "textAlign": "center"},
+                        {"color": PURPLE, "fontSize": FS_SM, "textAlign": "center"},
                     ),
                     (
                         _format_price(item.get("price"), 2),
                         {
                             "color": TEXT_PRIMARY,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -945,7 +964,7 @@ def build_what_changed_panel(data: dict) -> html.Div:
                         _format_change(ret_pct, "%"),
                         {
                             "color": _change_color(ret_pct),
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -953,7 +972,7 @@ def build_what_changed_panel(data: dict) -> html.Div:
                         f"{z:.2f}\u03C3" if z is not None else "—",
                         {
                             "color": z_color,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                             **z_style,
                         },
@@ -969,7 +988,7 @@ def build_what_changed_panel(data: dict) -> html.Div:
             html.H5("What Changed", className=_SECTION_TITLE),
             html.P(
                 f"Instruments with |z-score| > {threshold:.1f}\u03C3 vs 20-day realized vol, ranked by magnitude",
-                style={"color": MUTED, "fontSize": "0.8rem", "marginBottom": "0.75rem"},
+                className="note",
             ),
             html.Div(table, style={"overflowX": "auto"}),
         ],
@@ -1015,7 +1034,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
                             error,
                             style={
                                 "color": MUTED,
-                                "fontSize": "0.8rem",
+                                "fontSize": FS_SM,
                                 "textAlign": "center",
                             },
                         ),
@@ -1049,7 +1068,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
             f"AI-powered analysis of today's market movers • Confidence: {confidence:.0%}"
             if confidence > 0
             else "AI-powered analysis of today's market movers",
-            style={"color": MUTED, "fontSize": "0.75rem", "marginBottom": "0.75rem"},
+            style={"color": MUTED, "fontSize": FS_XS, "marginBottom": "0.75rem"},
         ),
     ]
 
@@ -1062,7 +1081,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
                         "Market:",
                         style={
                             "color": MUTED,
-                            "fontSize": "0.85rem",
+                            "fontSize": FS_SM,
                             "marginRight": "0.5rem",
                         },
                     ),
@@ -1071,7 +1090,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
                         style={
                             "color": sentiment_color,
                             "fontWeight": "700",
-                            "fontSize": "0.85rem",
+                            "fontSize": FS_SM,
                             "backgroundColor": f"{sentiment_color}20",
                             "padding": "0.2rem 0.5rem",
                             "borderRadius": "4px",
@@ -1086,21 +1105,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
     if key_themes:
         theme_badges = []
         for theme in key_themes[:5]:
-            theme_badges.append(
-                html.Span(
-                    theme,
-                    style={
-                        "display": "inline-block",
-                        "backgroundColor": "rgba(77, 166, 255, 0.15)",
-                        "color": BLUE,
-                        "padding": "0.2rem 0.5rem",
-                        "borderRadius": "12px",
-                        "fontSize": "0.75rem",
-                        "marginRight": "0.4rem",
-                        "marginBottom": "0.4rem",
-                    },
-                )
-            )
+            theme_badges.append(html.Span(theme, className="pill"))
         children.append(
             html.Div(
                 [
@@ -1108,7 +1113,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
                         "Themes: ",
                         style={
                             "color": MUTED,
-                            "fontSize": "0.8rem",
+                            "fontSize": FS_SM,
                             "fontWeight": "500",
                         },
                     ),
@@ -1123,23 +1128,9 @@ def build_mover_news_panel(data: dict) -> html.Div:
         children.append(
             html.Div(
                 [
-                    html.P(
-                        market_narrative,
-                        style={
-                            "color": TEXT_PRIMARY,
-                            "fontSize": "0.9rem",
-                            "lineHeight": "1.5",
-                            "marginBottom": "0",
-                        },
-                    ),
+                    html.P(market_narrative),
                 ],
-                style={
-                    "backgroundColor": "rgba(0,0,0,0.2)",
-                    "padding": "0.75rem",
-                    "borderRadius": "6px",
-                    "marginBottom": "1rem",
-                    "borderLeft": f"3px solid {BLUE}",
-                },
+                className="callout",
             )
         )
 
@@ -1148,15 +1139,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
         children.append(
             html.Div(
                 [
-                    html.P(
-                        "Mover Analysis",
-                        style={
-                            "color": MUTED,
-                            "fontSize": "0.8rem",
-                            "fontWeight": "600",
-                            "marginBottom": "0.5rem",
-                        },
-                    ),
+                    html.Div("Mover Analysis", className="section-title mb-2"),
                 ]
             )
         )
@@ -1183,7 +1166,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
                                     style={
                                         "color": arrow_color,
                                         "fontWeight": "600",
-                                        "fontSize": "0.9rem",
+                                        "fontSize": FS_BASE,
                                         "marginRight": "0.5rem",
                                     },
                                 ),
@@ -1191,36 +1174,20 @@ def build_mover_news_panel(data: dict) -> html.Div:
                                     f"{ret_pct:+.2f}%",
                                     style={
                                         "color": arrow_color,
-                                        "fontFamily": "'JetBrains Mono', monospace",
-                                        "fontSize": "0.85rem",
+                                        **NUM,
+                                        "fontSize": FS_SM,
                                     },
                                 ),
                             ],
                             style={"marginBottom": "0.25rem"},
                         ),
-                        html.P(
-                            summary,
-                            style={
-                                "color": TEXT_PRIMARY,
-                                "fontSize": "0.8rem",
-                                "marginBottom": "0.25rem",
-                            },
-                        ),
-                        html.P(
-                            f"Driver: {driver}" if driver else "",
-                            style={
-                                "color": MUTED,
-                                "fontSize": "0.75rem",
-                                "fontStyle": "italic" if driver else "normal",
-                            },
-                        ),
+                        html.P(summary, className="mb-1"),
+                        html.P(f"Driver: {driver}", className="caption")
+                        if driver
+                        else None,
                     ],
-                    style={
-                        "backgroundColor": "rgba(0,0,0,0.15)",
-                        "padding": "0.6rem",
-                        "borderRadius": "6px",
-                        "marginBottom": "0.5rem",
-                    },
+                    className="callout",
+                    style={"borderLeftColor": arrow_color},
                 )
             )
 
@@ -1231,7 +1198,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
             pattern_items.append(
                 html.Li(
                     pattern,
-                    style={"color": TEXT_PRIMARY, "fontSize": "0.8rem"},
+                    style={"color": TEXT_PRIMARY, "fontSize": FS_SM},
                 )
             )
         children.append(
@@ -1241,7 +1208,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
                         "Patterns",
                         style={
                             "color": MUTED,
-                            "fontSize": "0.8rem",
+                            "fontSize": FS_SM,
                             "fontWeight": "600",
                             "marginBottom": "0.25rem",
                         },
@@ -1272,7 +1239,7 @@ def build_mover_news_panel(data: dict) -> html.Div:
                         "Requires IBKR connection and QWEN_API_KEY configured.",
                         style={
                             "color": MUTED,
-                            "fontSize": "0.75rem",
+                            "fontSize": FS_XS,
                             "textAlign": "center",
                         },
                     ),
@@ -1283,21 +1250,9 @@ def build_mover_news_panel(data: dict) -> html.Div:
     return html.Div(children, className=_CARD_STYLE)
 
 
+# Fonts, colours, grid and legend come from the pa_dark template (theme.py)
 _CHART_LAYOUT = dict(
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(color=TEXT_PRIMARY, family="Inter, sans-serif"),
-    legend=dict(
-        orientation="h",
-        yanchor="bottom",
-        y=1.02,
-        xanchor="right",
-        x=1,
-        font=dict(color=TEXT_PRIMARY, size=11),
-    ),
-    xaxis=dict(gridcolor="rgba(48,54,61,0.5)", tickfont=dict(color=MUTED)),
-    yaxis=dict(gridcolor="rgba(48,54,61,0.5)", tickfont=dict(color=MUTED)),
-    margin=dict(t=35, b=40, l=55, r=20),
+    margin=dict(t=35, b=40, l=56, r=20),
     hovermode="x unified",
 )
 
@@ -1354,20 +1309,20 @@ def build_curves_panel(curves: dict) -> html.Div:
                         [
                             html.Span(
                                 "Yield & Swap Curves",
-                                style={"fontWeight": "600", "fontSize": "0.95rem"},
+                                className="subsection-title",
                             ),
                             html.Span(
                                 f"  as of {date_label}" if date_label else "",
                                 style={
                                     "color": MUTED,
-                                    "fontSize": "0.8rem",
+                                    "fontSize": FS_SM,
                                     "marginLeft": "0.75rem",
                                 },
                             ),
                         ],
                         style={"marginBottom": "0.5rem"},
                     ),
-                    dcc.Graph(figure=fig_yc, config={"displayModeBar": False}),
+                    dcc.Graph(figure=fig_yc, config=GRAPH_CONFIG),
                 ]
             )
         )
@@ -1399,16 +1354,16 @@ def build_curves_panel(curves: dict) -> html.Div:
                         [
                             html.Span(
                                 "Swap Spreads",
-                                style={"fontWeight": "600", "fontSize": "0.95rem"},
+                                className="subsection-title",
                             ),
                             html.Span(
                                 " (Swap Rate − Treasury Yield)",
-                                style={"color": MUTED, "fontSize": "0.8rem"},
+                                style={"color": MUTED, "fontSize": FS_SM},
                             ),
                         ],
                         style={"marginBottom": "0.5rem"},
                     ),
-                    dcc.Graph(figure=fig_ss, config={"displayModeBar": False}),
+                    dcc.Graph(figure=fig_ss, config=GRAPH_CONFIG),
                 ]
             )
         )
@@ -1437,15 +1392,8 @@ def build_curves_panel(curves: dict) -> html.Div:
         charts.append(
             html.Div(
                 [
-                    html.Div(
-                        "Implied Forward Rates",
-                        style={
-                            "fontWeight": "600",
-                            "fontSize": "0.95rem",
-                            "marginBottom": "0.5rem",
-                        },
-                    ),
-                    dcc.Graph(figure=fig_fwd, config={"displayModeBar": False}),
+                    html.Div("Implied Forward Rates", className="subsection-title"),
+                    dcc.Graph(figure=fig_fwd, config=GRAPH_CONFIG),
                 ]
             )
         )
@@ -1471,8 +1419,8 @@ _FED_SERIES_COLORS = {
     "RRPONTSYD": YELLOW,
     "WRESBAL": GREEN,
     "WTREGEN": PURPLE,
-    "TREAST": "#79c0ff",
-    "WSHOMCB": "#f0883e",
+    "TREAST": SERIES[5],
+    "WSHOMCB": SERIES[6],
 }
 
 
@@ -1498,7 +1446,7 @@ def build_fed_liquidity_panel(data: dict) -> html.Div:
                         f"{_format_price(val, 3)} T$" if val is not None else "—",
                         {
                             "color": BLUE,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -1506,17 +1454,22 @@ def build_fed_liquidity_panel(data: dict) -> html.Div:
                         _format_change(chg, " T$") if chg is not None else "—",
                         {
                             "color": _change_color(chg),
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
                     (
                         item.get("freq", ""),
-                        {"color": MUTED, "textAlign": "center", "fontSize": "0.8rem"},
+                        {"color": MUTED, "textAlign": "center", "fontSize": FS_SM},
                     ),
                     (
                         item.get("date", ""),
-                        {"color": MUTED, "fontSize": "0.8rem", "textAlign": "right"},
+                        {
+                            **NUM,
+                            "color": MUTED,
+                            "fontSize": FS_SM,
+                            "textAlign": "right",
+                        },
                     ),
                 ]
             )
@@ -1586,16 +1539,16 @@ def build_fed_liquidity_panel(data: dict) -> html.Div:
                         [
                             html.Span(
                                 "Fed Balance Sheet Components",
-                                style={"fontWeight": "600", "fontSize": "0.95rem"},
+                                className="subsection-title",
                             ),
                             html.Span(
                                 " (2-year history)",
-                                style={"color": MUTED, "fontSize": "0.8rem"},
+                                style={"color": MUTED, "fontSize": FS_SM},
                             ),
                         ],
                         style={"marginBottom": "0.5rem"},
                     ),
-                    dcc.Graph(figure=fig_main, config={"displayModeBar": False}),
+                    dcc.Graph(figure=fig_main, config=GRAPH_CONFIG),
                 ]
             )
         )
@@ -1636,16 +1589,16 @@ def build_fed_liquidity_panel(data: dict) -> html.Div:
                         [
                             html.Span(
                                 "SOMA Holdings",
-                                style={"fontWeight": "600", "fontSize": "0.95rem"},
+                                className="subsection-title",
                             ),
                             html.Span(
                                 " (Treasuries + MBS)",
-                                style={"color": MUTED, "fontSize": "0.8rem"},
+                                style={"color": MUTED, "fontSize": FS_SM},
                             ),
                         ],
                         style={"marginBottom": "0.5rem"},
                     ),
-                    dcc.Graph(figure=fig_soma, config={"displayModeBar": False}),
+                    dcc.Graph(figure=fig_soma, config=GRAPH_CONFIG),
                 ]
             )
         )
@@ -1655,7 +1608,7 @@ def build_fed_liquidity_panel(data: dict) -> html.Div:
             html.H5("Fed QE / QT Monitor", className=_SECTION_TITLE),
             html.P(
                 "Net Liquidity = Fed Assets − TGA − RRP  |  Hover instrument names for definitions",
-                style={"color": MUTED, "fontSize": "0.8rem", "marginBottom": "0.75rem"},
+                className="note",
             ),
             html.Div(table, style={"overflowX": "auto", "marginBottom": "1.5rem"}),
             html.Div(charts),
@@ -1732,7 +1685,7 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
                         f"{target:.2f}%",
                         {
                             "color": BLUE,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -1748,7 +1701,7 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
                         f"{sofr:.2f}%",
                         {
                             "color": TEXT_PRIMARY,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -1770,7 +1723,7 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
                         f"{effr:.2f}%",
                         {
                             "color": TEXT_PRIMARY,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -1791,7 +1744,7 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
                         f"{two_y:.2f}%",
                         {
                             "color": TEXT_PRIMARY,
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -1807,7 +1760,7 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
                         f"{spread:+.2f}%",
                         {
                             "color": _change_color(spread),
-                            "fontFamily": "'JetBrains Mono', monospace",
+                            **NUM,
                             "textAlign": "right",
                         },
                     ),
@@ -1829,14 +1782,12 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
                         f"{d}d",
                         style={
                             "color": MUTED,
-                            "fontSize": "0.75rem",
+                            "fontSize": FS_XS,
                             "minWidth": "28px",
                             "display": "inline-block",
                         },
                     ),
-                    html.Span(
-                        lbl, style={"color": TEXT_PRIMARY, "fontSize": "0.85rem"}
-                    ),
+                    html.Span(lbl, style={"color": TEXT_PRIMARY, "fontSize": FS_SM}),
                 ],
                 style={"display": "flex", "gap": "0.5rem", "marginBottom": "0.25rem"},
             )
@@ -1847,7 +1798,7 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
             html.H5("Central Bank Meeting Tracker", className=_SECTION_TITLE),
             html.P(
                 "FOMC countdown | Policy rates | 2Y-FF spread as proxy for implied path. Meeting-specific probabilities require CME Fed Funds futures.",
-                style={"color": MUTED, "fontSize": "0.8rem", "marginBottom": "0.75rem"},
+                className="note",
             ),
             html.Div(
                 [
@@ -1857,7 +1808,7 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
                                 [
                                     html.Span(
                                         "Next FOMC: ",
-                                        style={"color": MUTED, "fontSize": "0.9rem"},
+                                        style={"color": MUTED, "fontSize": FS_BASE},
                                     ),
                                     *countdown_parts,
                                 ],
@@ -1873,7 +1824,7 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
                                 "Upcoming",
                                 style={
                                     "color": MUTED,
-                                    "fontSize": "0.75rem",
+                                    "fontSize": FS_XS,
                                     "textTransform": "uppercase",
                                     "letterSpacing": "0.5px",
                                     "marginBottom": "0.5rem",
@@ -1946,90 +1897,51 @@ def build_markets_layout(overview: dict, mover_news_data: dict = None) -> html.D
                 "IBKR not connected - market data unavailable. ",
                 html.Span(
                     "Start IB Gateway or TWS to enable live data.",
-                    style={"color": MUTED, "fontSize": "0.8rem"},
+                    style={"color": MUTED, "fontSize": FS_SM},
                 ),
             ],
             style={
-                "backgroundColor": "rgba(251, 191, 36, 0.1)",
+                "backgroundColor": rgba(YELLOW, 0.1),
                 "border": f"1px solid {YELLOW}",
                 "borderRadius": "4px",
                 "padding": "0.5rem 1rem",
                 "marginBottom": "1rem",
                 "color": YELLOW,
-                "fontSize": "0.85rem",
+                "fontSize": FS_SM,
             },
         )
 
     # Build the layout
+    def source_chip(label, source):
+        return html.Span(
+            f"{label} {source}",
+            className="chip",
+            style={"color": GREEN if source == "IBKR" else MUTED},
+        )
+
     children = [
         html.Div(
             [
-                html.Div(
+                html.Span(
                     [
-                        html.Span(
-                            "Market data as of ",
-                            style={"color": MUTED, "fontSize": "0.8rem"},
-                        ),
+                        "Market data as of ",
                         html.Span(
                             timestamp[:19].replace("T", " ") if timestamp else "—",
-                            style={
-                                "color": BLUE,
-                                "fontSize": "0.8rem",
-                                "fontWeight": "600",
-                            },
+                            className="value num",
                         ),
-                    ],
-                    style={"flex": "1", "textAlign": "left"},
+                    ]
                 ),
-                html.Div(
+                html.Span(
                     [
-                        html.Span(
-                            "Sources: ", style={"color": MUTED, "fontSize": "0.75rem"}
-                        ),
-                        html.Span(
-                            f"FX: {fx_source}",
-                            style={
-                                "color": GREEN if fx_source == "IBKR" else MUTED,
-                                "fontSize": "0.75rem",
-                                "fontWeight": "500",
-                                "marginRight": "0.75rem",
-                            },
-                        ),
-                        html.Span(
-                            f"Equities: {equities_source}",
-                            style={
-                                "color": GREEN if equities_source == "IBKR" else MUTED,
-                                "fontSize": "0.75rem",
-                                "fontWeight": "500",
-                                "marginRight": "0.75rem",
-                            },
-                        ),
-                        html.Span(
-                            f"Commodities: {commodities_source}",
-                            style={
-                                "color": GREEN
-                                if commodities_source == "IBKR"
-                                else MUTED,
-                                "fontSize": "0.75rem",
-                                "fontWeight": "500",
-                            },
-                        ),
+                        html.Span("Sources", className="me-2"),
+                        source_chip("FX", fx_source),
+                        source_chip("Equities", equities_source),
+                        source_chip("Commodities", commodities_source),
                     ],
-                    style={
-                        "flex": "1",
-                        "textAlign": "right",
-                        "display": "flex",
-                        "justifyContent": "flex-end",
-                    },
+                    className="ms-auto",
                 ),
             ],
-            style={
-                "marginBottom": "1rem",
-                "display": "flex",
-                "flexDirection": "row",
-                "alignItems": "center",
-                "gap": "1rem",
-            },
+            className="info-strip",
         ),
     ]
 

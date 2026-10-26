@@ -10,12 +10,8 @@ import dash_bootstrap_components as dbc
 from dash import html
 
 from dashboard.frontend.components.money import fmt_money
-
-GREEN = "#34d399"
-RED = "#f87171"
-YELLOW = "#fbbf24"
-MUTED = "#9094a1"
-TEXT_PRIMARY = "#e4e6eb"
+from dashboard.frontend.theme import AMBER as YELLOW
+from dashboard.frontend.theme import GREEN, MUTED, RED, chip
 
 STATUS_STYLE = {
     "ok": (GREEN, "OK"),
@@ -40,23 +36,13 @@ CHECK_LABELS = {
 # Checks whose expected/actual are money amounts (the others are counts)
 _MONEY_CHECKS = {"nav_identity", "flows"}
 
-_MONO = {"fontFamily": "JetBrains Mono"}
+# Left accent of the reconciliation card by overall status
+_ACCENT = {"ok": "accent-ok", "warn": "accent-warn", "break": "accent-break"}
 
 
 def status_badge(status: str) -> html.Span:
     color, label = STATUS_STYLE.get(status, (MUTED, (status or "?").upper()))
-    return html.Span(
-        label,
-        style={
-            "color": color,
-            "border": f"1px solid {color}",
-            "borderRadius": "4px",
-            "padding": "0 0.4rem",
-            "fontSize": "0.75rem",
-            "fontWeight": 600,
-            **_MONO,
-        },
-    )
+    return chip(label, color)
 
 
 def _value(check: dict, key: str) -> str:
@@ -74,9 +60,9 @@ def _checks_table(run: dict) -> dbc.Table:
             [
                 html.Th("Check"),
                 html.Th("Status"),
-                html.Th("Flex (expected)"),
-                html.Th("DB (actual)"),
-                html.Th("Difference"),
+                html.Th("Flex (expected)", className="num-r"),
+                html.Th("DB (actual)", className="num-r"),
+                html.Th("Difference", className="num-r"),
                 html.Th("Detail"),
             ]
         )
@@ -89,10 +75,10 @@ def _checks_table(run: dict) -> dbc.Table:
                 [
                     html.Td(CHECK_LABELS.get(name, name)),
                     html.Td(status_badge(check.get("status"))),
-                    html.Td(_value(check, "expected"), style=_MONO),
-                    html.Td(_value(check, "actual"), style=_MONO),
-                    html.Td(_value(check, "difference"), style=_MONO),
-                    html.Td(check.get("message", ""), style={"color": MUTED}),
+                    html.Td(_value(check, "expected"), className="num-r"),
+                    html.Td(_value(check, "actual"), className="num-r"),
+                    html.Td(_value(check, "difference"), className="num-r"),
+                    html.Td(check.get("message", ""), className="text-dim"),
                 ]
             )
         )
@@ -101,7 +87,6 @@ def _checks_table(run: dict) -> dbc.Table:
         bordered=False,
         hover=True,
         size="sm",
-        className="table-dark",
     )
 
 
@@ -112,10 +97,10 @@ def _history_table(runs: list) -> dbc.Table:
         rows.append(
             html.Tr(
                 [
-                    html.Td(run.get("created_at") or "—", style=_MONO),
+                    html.Td(run.get("created_at") or "—", className="num"),
                     html.Td(
                         f"{run.get('period_start')} → {run.get('period_end')}",
-                        style=_MONO,
+                        className="num",
                     ),
                     html.Td(status_badge(run.get("status"))),
                     *[
@@ -143,7 +128,6 @@ def _history_table(runs: list) -> dbc.Table:
         bordered=False,
         hover=True,
         size="sm",
-        className="table-dark",
     )
 
 
@@ -157,39 +141,32 @@ def build_reconciliation_section(data: dict) -> html.Div:
                 html.P(
                     "No reconciliation runs yet. They run automatically after each "
                     "Flex import.",
-                    style={"color": MUTED},
+                    className="note",
                 ),
             ],
             className="data-card",
         )
-    color = STATUS_STYLE.get(latest.get("status"), (MUTED, ""))[0]
+    accent = _ACCENT.get(latest.get("status"), "")
     return html.Div(
         [
             html.Div(
                 [
-                    html.Span(
-                        "Reconciliation — latest import ", className="section-title"
-                    ),
+                    html.Span("Reconciliation — latest import", className="me-2"),
                     status_badge(latest.get("status")),
                 ],
-                style={"marginBottom": "0.5rem"},
+                className="section-title",
             ),
             html.P(
                 f"Account {latest.get('account_id')} · statement "
                 f"{latest.get('period_start')} → {latest.get('period_end')} · "
                 f"checked {latest.get('created_at')}",
-                style={"color": MUTED, "fontSize": "0.85rem"},
+                className="note",
             ),
             _checks_table(latest),
-            html.Div(
-                "Recent imports",
-                className="section-title",
-                style={"marginTop": "1.5rem"},
-            ),
+            html.Div("Recent imports", className="section-title mt-4"),
             _history_table(data.get("runs") or []),
         ],
-        className="data-card",
-        style={"borderLeft": f"3px solid {color}"},
+        className=f"data-card {accent}",
     )
 
 
@@ -222,7 +199,7 @@ def _attempt_row(label: str, row: dict) -> html.Tr:
         [
             html.Td(label),
             html.Td(status_badge(row.get("status"))),
-            html.Td(row.get("started_at_hkt") or "—", style=_MONO),
+            html.Td(row.get("started_at_hkt") or "—", className="num"),
             html.Td(
                 f"statement to {row['statement_to_date']}"
                 if row.get("statement_to_date")
@@ -238,7 +215,7 @@ def _attempt_row(label: str, row: dict) -> html.Tr:
                     )
                     if part
                 ),
-                style={"color": MUTED},
+                className="text-dim",
             ),
         ]
     )
@@ -263,7 +240,7 @@ def build_flex_fetch_section(status: dict) -> html.Div:
             html.Div("Flex fetch", className="section-title"),
             html.P(
                 f"{schedule} One request per query, never retried. {manual}",
-                style={"color": MUTED, "fontSize": "0.85rem"},
+                className="note",
             ),
             dbc.Table(
                 html.Tbody(
@@ -274,11 +251,9 @@ def build_flex_fetch_section(status: dict) -> html.Div:
                 ),
                 bordered=False,
                 size="sm",
-                className="table-dark",
             ),
         ],
         className="data-card",
-        style={"marginBottom": "1rem"},
     )
 
 
@@ -286,6 +261,17 @@ def build_data_health_layout(reconciliation: dict, flex_fetch: dict = None) -> h
     """The Data Health tab."""
     return html.Div(
         [
+            html.Div(
+                [
+                    html.H4("Data Health", className="page-title"),
+                    html.P(
+                        "Flex fetch schedule and the reconciliation checks run after "
+                        "each import.",
+                        className="page-subtitle",
+                    ),
+                ],
+                className="page-header",
+            ),
             build_flex_fetch_section(flex_fetch or {}),
             build_reconciliation_section(reconciliation),
         ]

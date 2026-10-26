@@ -12,14 +12,8 @@ from typing import Optional
 import dash_bootstrap_components as dbc
 from dash import dcc, html
 
-# Shared colour tokens (keep in sync with market_panels.py)
-GREEN = "#34d399"
-RED = "#f87171"
-BLUE = "#4da6ff"
-MUTED = "#9094a1"
-TEXT_PRIMARY = "#e4e6eb"
-YELLOW = "#fbbf24"
-PURPLE = "#a78bfa"
+from dashboard.frontend.theme import AMBER as YELLOW
+from dashboard.frontend.theme import BLUE, GREEN, MUTED, RED, chip
 
 _CARD_STYLE = "data-card"
 _SECTION_TITLE = "section-title"
@@ -50,7 +44,7 @@ _DATA_SOURCE_OPTIONS = [
 def _freshness_badge(last_updated: Optional[str]):
     """Return a coloured badge indicating data freshness."""
     if not last_updated:
-        return html.Span("No data", style={"color": MUTED, "fontSize": "0.75rem"})
+        return chip("No data", MUTED)
 
     try:
         dt = datetime.fromisoformat(last_updated)
@@ -66,17 +60,7 @@ def _freshness_badge(last_updated: Optional[str]):
     except Exception:
         color, label = MUTED, "?"
 
-    return html.Span(
-        label,
-        style={
-            "color": color,
-            "fontSize": "0.75rem",
-            "fontWeight": "600",
-            "padding": "2px 8px",
-            "borderRadius": "10px",
-            "border": f"1px solid {color}44",
-        },
-    )
+    return chip(label, color)
 
 
 def _source_status_badge(status: str) -> html.Span:
@@ -87,18 +71,7 @@ def _source_status_badge(status: str) -> html.Span:
         "unavailable": RED,
         "unknown": MUTED,
     }
-    color = colors.get(status, MUTED)
-    return html.Span(
-        status.upper(),
-        style={
-            "color": color,
-            "fontSize": "0.7rem",
-            "fontWeight": "600",
-            "padding": "2px 6px",
-            "borderRadius": "4px",
-            "border": f"1px solid {color}44",
-        },
-    )
+    return chip(status.upper(), colors.get(status, MUTED))
 
 
 def _build_source_status_panel(source_info: dict) -> html.Div:
@@ -110,35 +83,15 @@ def _build_source_status_panel(source_info: dict) -> html.Div:
     for source, info in source_info.items():
         status = info.get("status", "unknown")
         badges.append(
-            html.Div(
+            html.Span(
                 [
-                    html.Span(
-                        source.upper(),
-                        style={
-                            "color": TEXT_PRIMARY,
-                            "fontSize": "0.8rem",
-                            "fontWeight": "600",
-                            "marginRight": "8px",
-                        },
-                    ),
+                    html.Span(source.upper(), className="value me-2"),
                     _source_status_badge(status),
-                ],
-                style={"display": "inline-block", "marginRight": "16px"},
+                ]
             )
         )
 
-    return html.Div(
-        [
-            html.Span("Sources: ", style={"color": MUTED, "fontSize": "0.8rem"}),
-            *badges,
-        ],
-        style={
-            "marginBottom": "1rem",
-            "padding": "0.5rem",
-            "backgroundColor": "#161b22",
-            "borderRadius": "6px",
-        },
-    )
+    return html.Div([html.Span("Sources"), *badges], className="info-strip")
 
 
 def _build_catalog_table(catalog: dict) -> html.Div:
@@ -148,7 +101,7 @@ def _build_catalog_table(catalog: dict) -> html.Div:
             [
                 html.P(
                     "No data stored yet. Use the pull form below or click 'Update All' to populate the data lake.",
-                    style={"color": MUTED, "textAlign": "center", "padding": "2rem 0"},
+                    className="empty-state",
                 ),
             ]
         )
@@ -156,16 +109,7 @@ def _build_catalog_table(catalog: dict) -> html.Div:
     header = html.Thead(
         html.Tr(
             [
-                html.Th(
-                    h,
-                    style={
-                        "color": MUTED,
-                        "fontWeight": "500",
-                        "fontSize": "0.75rem",
-                        "textTransform": "uppercase",
-                        "letterSpacing": "0.5px",
-                    },
-                )
+                html.Th(h, className="num-r" if h in ("Rows", "Size") else None)
                 for h in [
                     "Dataset",
                     "Source",
@@ -193,50 +137,24 @@ def _build_catalog_table(catalog: dict) -> html.Div:
         rows.append(
             html.Tr(
                 [
-                    html.Td(key, style={"color": BLUE, "fontWeight": "600"}),
-                    html.Td(
-                        entry.get("source", "—"),
-                        style={"color": PURPLE, "fontSize": "0.85rem"},
-                    ),
+                    html.Td(key, className="position-symbol"),
+                    html.Td(entry.get("source", "—"), className="text-dim"),
                     html.Td(
                         ticker_display,
                         style={
-                            "color": TEXT_PRIMARY,
-                            "fontSize": "0.8rem",
                             "maxWidth": "250px",
                             "overflow": "hidden",
                             "textOverflow": "ellipsis",
                         },
                         title=", ".join(tickers),
                     ),
-                    html.Td(
-                        date_range,
-                        style={
-                            "fontFamily": "'JetBrains Mono', monospace",
-                            "fontSize": "0.8rem",
-                            "color": TEXT_PRIMARY,
-                        },
-                    ),
-                    html.Td(
-                        f"{entry.get('row_count', 0):,}",
-                        style={
-                            "fontFamily": "'JetBrains Mono', monospace",
-                            "textAlign": "right",
-                            "color": TEXT_PRIMARY,
-                        },
-                    ),
+                    html.Td(date_range, className="num"),
+                    html.Td(f"{entry.get('row_count', 0):,}", className="num-r"),
                     html.Td(
                         f"{entry.get('file_size_mb', 0):.1f} MB",
-                        style={
-                            "fontFamily": "'JetBrains Mono', monospace",
-                            "textAlign": "right",
-                            "color": MUTED,
-                        },
+                        className="num-r text-dim",
                     ),
-                    html.Td(
-                        _freshness_badge(entry.get("last_updated")),
-                        style={"textAlign": "center"},
-                    ),
+                    html.Td(_freshness_badge(entry.get("last_updated"))),
                 ]
             )
         )
@@ -245,7 +163,6 @@ def _build_catalog_table(catalog: dict) -> html.Div:
         dbc.Table(
             [header, html.Tbody(rows)],
             bordered=False,
-            dark=True,
             hover=True,
             size="sm",
         ),
@@ -264,23 +181,12 @@ def _build_pull_form() -> html.Div:
                 [
                     dbc.Col(
                         [
-                            html.Label(
-                                "Source",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("Source", className="form-label"),
                             dcc.Dropdown(
                                 id="data-source-select",
                                 options=_DATA_SOURCE_OPTIONS,
                                 value="auto",
                                 clearable=False,
-                                style={
-                                    "backgroundColor": "#181b1f",
-                                    "color": TEXT_PRIMARY,
-                                },
                             ),
                         ],
                         xs=12,
@@ -289,22 +195,13 @@ def _build_pull_form() -> html.Div:
                     dbc.Col(
                         [
                             html.Label(
-                                "Asset Class / Category",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
+                                "Asset Class / Category", className="form-label"
                             ),
                             dcc.Dropdown(
                                 id="data-asset-select",
                                 options=_YF_ASSET_OPTIONS + _FRED_CATEGORY_OPTIONS,
                                 value="equities",
                                 clearable=False,
-                                style={
-                                    "backgroundColor": "#181b1f",
-                                    "color": TEXT_PRIMARY,
-                                },
                             ),
                         ],
                         xs=12,
@@ -313,22 +210,12 @@ def _build_pull_form() -> html.Div:
                     dbc.Col(
                         [
                             html.Label(
-                                "Tickers (comma-separated)",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
+                                "Tickers (comma-separated)", className="form-label"
                             ),
                             dbc.Input(
                                 id="data-tickers-input",
                                 placeholder="e.g. ^GSPC, ^NDX, AAPL",
                                 value="",
-                                style={
-                                    "backgroundColor": "#181b1f",
-                                    "color": TEXT_PRIMARY,
-                                    "border": "1px solid #2a2e35",
-                                },
                             ),
                         ],
                         xs=12,
@@ -336,19 +223,11 @@ def _build_pull_form() -> html.Div:
                     ),
                     dbc.Col(
                         [
-                            html.Label(
-                                "Start Date",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("Start Date", className="form-label"),
                             dcc.DatePickerSingle(
                                 id="data-start-date",
                                 date=two_years_ago,
                                 display_format="YYYY-MM-DD",
-                                style={"backgroundColor": "#181b1f"},
                             ),
                         ],
                         xs=6,
@@ -356,19 +235,11 @@ def _build_pull_form() -> html.Div:
                     ),
                     dbc.Col(
                         [
-                            html.Label(
-                                "End Date",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("End Date", className="form-label"),
                             dcc.DatePickerSingle(
                                 id="data-end-date",
                                 date=today,
                                 display_format="YYYY-MM-DD",
-                                style={"backgroundColor": "#181b1f"},
                             ),
                         ],
                         xs=6,
@@ -376,14 +247,7 @@ def _build_pull_form() -> html.Div:
                     ),
                     dbc.Col(
                         [
-                            html.Label(
-                                "\u00A0",
-                                style={
-                                    "display": "block",
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("\u00A0", className="form-label"),
                             dbc.Button(
                                 "Pull Data",
                                 id="data-pull-btn",
@@ -398,7 +262,7 @@ def _build_pull_form() -> html.Div:
                 ],
                 className="g-2 align-items-end",
             ),
-            html.Div(id="data-pull-status", style={"marginTop": "0.5rem"}),
+            html.Div(id="data-pull-status", className="mt-2"),
         ]
     )
 
@@ -411,23 +275,12 @@ def _build_preview_form() -> html.Div:
                 [
                     dbc.Col(
                         [
-                            html.Label(
-                                "Dataset",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("Dataset", className="form-label"),
                             dcc.Dropdown(
                                 id="data-preview-asset",
                                 options=_YF_ASSET_OPTIONS + _FRED_CATEGORY_OPTIONS,
                                 value="equities",
                                 clearable=False,
-                                style={
-                                    "backgroundColor": "#181b1f",
-                                    "color": TEXT_PRIMARY,
-                                },
                             ),
                         ],
                         xs=12,
@@ -435,23 +288,11 @@ def _build_preview_form() -> html.Div:
                     ),
                     dbc.Col(
                         [
-                            html.Label(
-                                "Tickers (optional)",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("Tickers (optional)", className="form-label"),
                             dbc.Input(
                                 id="data-preview-tickers",
                                 placeholder="e.g. ^GSPC, ^NDX",
                                 value="",
-                                style={
-                                    "backgroundColor": "#181b1f",
-                                    "color": TEXT_PRIMARY,
-                                    "border": "1px solid #2a2e35",
-                                },
                             ),
                         ],
                         xs=12,
@@ -459,14 +300,7 @@ def _build_preview_form() -> html.Div:
                     ),
                     dbc.Col(
                         [
-                            html.Label(
-                                "Start",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("Start", className="form-label"),
                             dcc.DatePickerSingle(
                                 id="data-preview-start",
                                 date=None,
@@ -478,14 +312,7 @@ def _build_preview_form() -> html.Div:
                     ),
                     dbc.Col(
                         [
-                            html.Label(
-                                "End",
-                                style={
-                                    "color": MUTED,
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("End", className="form-label"),
                             dcc.DatePickerSingle(
                                 id="data-preview-end",
                                 date=None,
@@ -497,18 +324,11 @@ def _build_preview_form() -> html.Div:
                     ),
                     dbc.Col(
                         [
-                            html.Label(
-                                "\u00A0",
-                                style={
-                                    "display": "block",
-                                    "fontSize": "0.8rem",
-                                    "marginBottom": "4px",
-                                },
-                            ),
+                            html.Label("\u00A0", className="form-label"),
                             dbc.Button(
                                 "Preview",
                                 id="data-preview-btn",
-                                color="info",
+                                color="secondary",
                                 size="sm",
                                 outline=True,
                                 className="w-100",
@@ -521,7 +341,7 @@ def _build_preview_form() -> html.Div:
                 className="g-2 align-items-end",
             ),
             dcc.Loading(
-                html.Div(id="data-preview-container", style={"marginTop": "1rem"}),
+                html.Div(id="data-preview-container", className="mt-3"),
                 type="dot",
                 color=BLUE,
             ),
@@ -546,20 +366,13 @@ def build_data_manager_layout(catalog: dict, source_info: dict = None) -> html.D
             # Header
             html.Div(
                 [
-                    html.H4(
-                        "Data Manager",
-                        style={"color": TEXT_PRIMARY, "marginBottom": "0.25rem"},
-                    ),
+                    html.H4("Data Manager", className="page-title"),
                     html.P(
                         "Browse stored market data, trigger new pulls, and preview time series.",
-                        style={
-                            "color": MUTED,
-                            "fontSize": "0.85rem",
-                            "marginBottom": "0",
-                        },
+                        className="page-subtitle",
                     ),
                 ],
-                style={"marginBottom": "0.5rem"},
+                className="page-header",
             ),
             # Source Status Panel
             _build_source_status_panel(source_info or {}),
@@ -568,33 +381,21 @@ def build_data_manager_layout(catalog: dict, source_info: dict = None) -> html.D
                 [
                     html.Div(
                         [
-                            html.H5(
-                                "Data Catalog",
-                                className=_SECTION_TITLE,
-                                style={"display": "inline-block"},
-                            ),
+                            html.H5("Data Catalog", className=_SECTION_TITLE),
                             dbc.Button(
-                                "Update All",
+                                [html.I(className="fas fa-rotate"), "Update All"],
                                 id="data-update-all-btn",
-                                color="success",
+                                color="secondary",
                                 size="sm",
                                 outline=True,
-                                style={"float": "right"},
                             ),
                         ],
-                        style={
-                            "display": "flex",
-                            "justifyContent": "space-between",
-                            "alignItems": "center",
-                        },
+                        className="d-flex justify-content-between align-items-start",
                     ),
-                    html.Div(
-                        id="data-update-all-status", style={"marginBottom": "0.5rem"}
-                    ),
+                    html.Div(id="data-update-all-status"),
                     _build_catalog_table(catalog),
                 ],
                 className=_CARD_STYLE,
-                style={"marginBottom": "1.5rem"},
             ),
             # Section 2: Pull Data
             html.Div(
@@ -602,29 +403,17 @@ def build_data_manager_layout(catalog: dict, source_info: dict = None) -> html.D
                     html.H5("Pull Data", className=_SECTION_TITLE),
                     html.P(
                         "Download historical data from yfinance, FRED, or IBKR and store in the Parquet data lake.",
-                        style={
-                            "color": MUTED,
-                            "fontSize": "0.8rem",
-                            "marginBottom": "0.75rem",
-                        },
+                        className="note",
                     ),
                     _build_pull_form(),
                 ],
                 className=_CARD_STYLE,
-                style={"marginBottom": "1.5rem"},
             ),
             # Section 3: Data Viewer
             html.Div(
                 [
                     html.H5("Data Viewer", className=_SECTION_TITLE),
-                    html.P(
-                        "Query and visualise stored time series.",
-                        style={
-                            "color": MUTED,
-                            "fontSize": "0.8rem",
-                            "marginBottom": "0.75rem",
-                        },
-                    ),
+                    html.P("Query and visualise stored time series.", className="note"),
                     _build_preview_form(),
                 ],
                 className=_CARD_STYLE,
