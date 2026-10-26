@@ -267,7 +267,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-001"></a>
 ### IDEA-001 · stock-bond-correlation-is-the-position-and-the-regime
 
-`regime` · **status: selected** · **15/15**
+`regime` · **status: screening** · **15/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
 *applies to:* Any multi-asset portfolio; SPY vs TLT/DGS10 directly, and the same growth-vs-inflation shock test on Bunds/Euro Stoxx, JGBs/TOPIX, Gilts/FTSE. Actionable decision is the CTA/real-asset allocation size.
 <!-- edges -->

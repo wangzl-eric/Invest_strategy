@@ -1,0 +1,41 @@
+# 2026-10-26: created by Claude (TRACK-C) as the IDEA-001 quick screen; written and committed
+# BEFORE any run. Owner chose the spec on 2026-10-26: alpha screen, 126-day window, bonds + real
+# assets, continuous rho. Nothing here may change after the run; a change is a new trial.
+# Params from the mechanism, not data: 126 days (half a year) sits on the multi-year regime clock
+# and does not flip on a single shock; 21-day horizon/rebalance = the monthly allocation decision.
+# n_trials = 12 (shared by both IDEA-001 specs): rolling window {63, 126} x universe {bonds only,
+# bonds + real assets} x form {sign, continuous} = 8, the conditional gate on a 60/40 bond leg (not
+# run), HMM on raw vs vol-standardised returns = 2, Kalman time-varying beta = 1.
+# Caveat recorded up front: the pre-embargo sample holds ~one regime switch (2021), already seen
+# descriptively in the 2026-10-18 VIX cross-asset study — low power, partly seen data.
+schema_version: 1
+signal_id: stock_bond_corr_regime_idea001
+family: macro_regime
+idea_ids: [IDEA-001]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: stock_bond_corr_regime
+inputs:
+  - kind: etf_bars
+    ids: [SPY, TLT, IEF, TIP, GLD, GSG]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [TLT, IEF, TIP, GLD, GSG]
+params:
+  equity: SPY
+  bond: TLT
+  window: 126
+  hedges: [TLT, IEF]
+  diversifiers: [TIP, GLD, GSG]
+n_trials: 12
+start: "2003-01-01"
+author: claude
+created: 2026-10-26
+description: >
+  IDEA-001: the trailing 126-day SPY-TLT daily-return correlation rho is the growth-vs-inflation
+  shock-mix regime. Duration ETFs (TLT, IEF) score -rho (hold them while they hedge equities);
+  real-asset diversifiers (TIP, GLD, GSG) score +rho (hold them when bonds stop hedging).
+  Continuous score, monthly horizon and rebalance.
