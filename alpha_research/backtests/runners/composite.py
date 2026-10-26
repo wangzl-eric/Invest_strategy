@@ -18,7 +18,9 @@ Construct methods:
 * ``ts_vol_target`` — per-asset vol-scaled forecasts, asset-class risk parity, portfolio vol
   target, caps, idle cash, no-trade band (Track A);
 * ``risk_parity`` — the same with a constant long forecast (no signals needed);
-* ``xs_rank_topk`` — equal weight on the top-k combined scores, then the portfolio vol target.
+* ``xs_rank_topk`` — equal weight on the top-k combined scores, then the portfolio vol target;
+* ``fixed_weights`` — constant targets from ``construct.weights`` (e.g. a 60/40 book), issued on
+  rebalance dates where every weighted instrument has a price; no signals, no vol target.
 """
 
 from __future__ import annotations
@@ -50,6 +52,7 @@ CONSTRUCT_DEFAULTS: Dict[str, Any] = {
     "no_trade_band": 0.0,
     "cash_instruments": [],
     "top_k": None,
+    "weights": {},
 }
 COMBINE_DEFAULTS: Dict[str, Any] = {
     "method": "ew_z",
@@ -94,6 +97,26 @@ def signal_scores(
     return out
 
 
+def fixed_weights(
+    prices: pd.DataFrame, weights: Dict[str, float], cash: list, rebalance: str
+) -> pd.DataFrame:
+    """Constant targets on rebalance dates where every weighted instrument has a price."""
+    if not weights:
+        raise ValueError("construct method 'fixed_weights' needs construct.weights")
+    missing = sorted(set(weights) - set(prices.columns))
+    if missing:
+        raise ValueError(f"fixed_weights: no prices for {missing}")
+    tradables = prices.drop(columns=cash)
+    rebal = rebalance_dates(tradables.index, rebalance)
+    live = tradables.loc[rebal, list(weights)].notna().all(axis=1)
+    rows = rebal[live.values]
+    targets = pd.DataFrame(0.0, index=rows, columns=tradables.columns)
+    for t, w in weights.items():
+        targets[t] = float(w)
+    targets = cons.add_cash(targets, prices, cash)
+    return targets.reindex(prices.index)
+
+
 def build_weights(
     prices: pd.DataFrame, macro: Optional[dict], params: Dict[str, Any]
 ) -> pd.DataFrame:
@@ -104,6 +127,10 @@ def build_weights(
     signals = list(params.get("signals") or [])
     cash = [t for t in c["cash_instruments"] if t in prices.columns]
     tradables = prices.drop(columns=cash)
+    if c["method"] == "fixed_weights":
+        return fixed_weights(
+            prices, c["weights"], cash, params.get("rebalance", "monthly")
+        )
     if c["method"] != "risk_parity" and not signals:
         raise ValueError(f"construct method '{c['method']}' needs at least one signal")
 
@@ -148,4 +175,10 @@ def build_weights(
     return targets.reindex(prices.index)
 
 
-__all__ = ["build_weights", "signal_scores", "CONSTRUCT_DEFAULTS", "COMBINE_DEFAULTS"]
+__all__ = [
+    "build_weights",
+    "fixed_weights",
+    "signal_scores",
+    "CONSTRUCT_DEFAULTS",
+    "COMBINE_DEFAULTS",
+]

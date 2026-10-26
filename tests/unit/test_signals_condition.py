@@ -307,3 +307,67 @@ def test_a_cash_cut_is_no_improvement_at_matched_vol():
         ungated, gated, rf, bench, crisis_quantile=0.1, primary_metric="sharpe"
     )
     assert sharpe["primary"]["delta"] == pytest.approx(0.0, abs=1e-9)
+
+
+# --------------------------------------------------------- one-leg gating (2026-10-27)
+
+
+def _leg_spec(**cond):
+    return ConditionSpec.model_validate(
+        {
+            "condition_id": "cond_leg_gate",
+            "base": {
+                "kind": "book",
+                "family": "test_book",
+                "universe": TICKERS[:2],
+                "construct": {
+                    "method": "fixed_weights",
+                    "weights": {TICKERS[0]: 0.6, TICKERS[1]: 0.4},
+                },
+                "crisis_benchmark": {TICKERS[0]: 0.6, TICKERS[1]: 0.4},
+            },
+            "conditioner": {
+                "signals": [{"signal": "ewmac_multi", "params": {"speeds": [8, 16]}}],
+                "combine": "raw",
+                "rule": {"type": "threshold", "level": 0.0, "direction": "below"},
+                **cond,
+            },
+            "primary_metric": "crisis_month_mean",
+        }
+    )
+
+
+def test_gated_instruments_gate_only_that_leg():
+    full = market()
+    spec = _leg_spec(gated_instruments=[TICKERS[1].lower()])
+    assert spec.conditioner.gated_instruments == [TICKERS[1]]
+    g = gate_frame(spec.conditioner, full, TICKERS[:2])
+    assert (g[TICKERS[0]] == 1.0).all()
+    assert set(g[TICKERS[1]].dropna().unique()) <= {0.0, 1.0}
+    assert (g[TICKERS[1]] == 0.0).any()
+    books = book_weights(spec, full)
+    rows = books["gated"].dropna(how="all").index
+    assert np.allclose(books["gated"].loc[rows, TICKERS[0]], 0.6)
+    assert np.allclose(books["ungated"].loc[rows, TICKERS[1]], 0.4)
+
+
+def test_gated_instruments_must_be_in_y():
+    spec = _leg_spec(gated_instruments=["ZZZ"])
+    with pytest.raises(MissingData, match="not in Y"):
+        gate_frame(spec.conditioner, market(), TICKERS[:2])
+
+
+def test_new_field_keeps_recorded_spec_hashes():
+    from alpha_research.signals.condition import load_condition_spec
+
+    root = "alpha_research/research/conditions"
+    recorded = {
+        "cond_trend_gate_equity_rp": "1466c375f901c50297fb15e8958aa84ff4e18843d6cbbc9e06d188da209bf1e6",
+        "cond_vix_term_gate_equity_rp": "75f68e9a2edb876f217c7d7e7c16e7ba4cf340078f58c9fc56790d2ea3a04c8f",
+        "cond_rv_stress_gate_equity_rp": "c761ce2f5f43e81823367327eea7c1bc34cb9de2acd4147ba3ab79e1c30db04d",
+    }
+    for cid, h in recorded.items():
+        assert load_condition_spec(f"{root}/{cid}/condition.yaml").spec_hash() == h
+    assert (
+        _leg_spec(gated_instruments=[TICKERS[1]]).spec_hash() != _leg_spec().spec_hash()
+    )
