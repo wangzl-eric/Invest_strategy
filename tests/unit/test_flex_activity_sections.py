@@ -19,6 +19,7 @@ from core.models import (
     AccountSnapshot,
     Base,
     CashTransaction,
+    FxRate,
     MTMPerformanceSummary,
     PnLHistory,
     Position,
@@ -346,6 +347,21 @@ class TestImportActivitySections:
         assert second["cash_transactions_imported"] == 0
         assert second["mtm_performance_rows"] == 0
         assert _table_counts(flex_db) == counts
+
+    def test_fetch_all_reports_path_upserts_fx_rates(self, flex_db):
+        # DASH-A10: the "fetch all reports" button (core.db_utils.import_all_flex_data)
+        # goes through import_flex_query_result, so it stores FX rates too.
+        from core.db_utils import import_all_flex_data
+
+        out = import_all_flex_data(_parse(STATEMENT_XML))
+
+        rates = {
+            (r.from_currency, r.date): r.rate
+            for r in flex_db.query(FxRate).filter(FxRate.to_currency == "HKD")
+        }
+        assert rates[("USD", datetime(2026, 1, 13))] == pytest.approx(7.8)
+        assert out["fx_rates_imported"] >= 2
+        assert "instruments_imported" in out
 
     def test_overlapping_statement_chains_onto_earlier_nav(self, flex_db):
         from core.flex_importer import import_flex_query_result
