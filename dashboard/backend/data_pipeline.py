@@ -223,6 +223,10 @@ class UnifiedDataPipeline:
             normalized_source = _normalize_source(source)
             normalized_asset = (asset_class or "").lower().strip()
             key = _LEGACY_DATASET_MAP.get((normalized_source, normalized_asset), "")
+            # No source (Data Viewer) or "auto" (pull form default): the dashboard's
+            # asset-class options are canonical dataset keys, each with its own source
+            if not key and normalized_source in ("", "auto"):
+                key = normalized_asset
 
         if key not in _DATASET_SPECS:
             available = ", ".join(sorted(_DATASET_SPECS))

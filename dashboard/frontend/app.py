@@ -131,6 +131,9 @@ app.layout = html.Div(
         ),  # Flex fetch status (A8) + reconciliation runs (A7)
         dcc.Store(id="ideas-store", data=None),  # idea pool (GET /api/ideas)
         dcc.Store(
+            id="hist-chart-state", data=None
+        ),  # Markets expanded chart {ticker, days}
+        dcc.Store(
             id="ibkr-status-store", data=None
         ),  # Store for IBKR connection status
         dcc.Store(
@@ -1141,6 +1144,16 @@ def fetch_ideas(active_tab):
     return {}
 
 
+# Stores that may re-render each self-contained tab (see render_tab_content)
+_TAB_STORES = {
+    "markets": ("market-data-store", "mover-news-store"),
+    "data": ("data-catalog-store", "source-status-store"),
+    "strategy": ("strategy-monitor-store",),
+    "data-health": ("data-health-store",),
+    "ideas": ("ideas-store",),
+}
+
+
 @callback(
     Output("tab-content", "children"),
     [
@@ -1156,6 +1169,7 @@ def fetch_ideas(active_tab):
         Input("data-health-store", "data"),
         Input("ideas-store", "data"),
     ],
+    State("hist-chart-state", "data"),
 )
 def render_tab_content(
     active_tab,
@@ -1169,11 +1183,26 @@ def render_tab_content(
     source_status,
     data_health=None,
     ideas_data=None,
+    hist_state=None,
 ):
     """Render content based on active tab."""
+    # Tabs fed by their own store re-render only on a tab switch or when that store
+    # changes: the portfolio stores refresh on a timer, and rebuilding these tabs would
+    # wipe form messages, an expanded chart, or the Ideas table's filter and open idea.
+    own_stores = _TAB_STORES.get(active_tab)
+    if own_stores is not None and ctx.triggered_id not in (
+        None,
+        "main-tabs",
+        *own_stores,
+    ):
+        return dash.no_update
+
     if active_tab == "markets":
         if market_data:
-            return build_markets_layout(market_data, mover_news_data)
+            # an open history chart is redrawn into the rebuilt tab (15 s refresh)
+            return build_markets_layout(
+                market_data, mover_news_data, historical=historical_chart(hist_state)
+            )
         return html.Div(
             [
                 dbc.Spinner(color="primary"),
@@ -1189,10 +1218,6 @@ def render_tab_content(
         return build_strategy_monitor_layout(strategy_data or {})
 
     if active_tab == "ideas":
-        # Re-render only on tab switch or new idea data: other stores refresh on a timer and
-        # rebuilding would wipe the table's filter/sort and the open idea.
-        if ctx.triggered_id not in (None, "main-tabs", "ideas-store"):
-            return dash.no_update
         if ideas_data is None:
             return html.Div(dbc.Spinner(color="primary"), className="empty-state")
         return build_ideas_layout(ideas_data)
@@ -1269,23 +1294,50 @@ _HIST_CHART_LAYOUT = dict(
 
 
 @callback(
-    Output("historical-chart-container", "children"),
+    Output("hist-chart-state", "data"),
     Input({"type": "instrument-name", "index": ALL}, "n_clicks"),
+    Input({"type": "hist-period-btn", "index": ALL}, "n_clicks"),
+    Input({"type": "hist-close-btn", "index": ALL}, "n_clicks"),
     prevent_initial_call=True,
 )
-def expand_historical_chart(n_clicks_list):
-    """Show a full historical chart when an instrument name is clicked."""
-    if not ctx.triggered_id or not any(n_clicks_list):
-        return dash.no_update
+def select_historical_chart(_names, _periods, _closes):
+    """Which instrument / period the expanded chart shows (None = closed).
 
-    ticker = ctx.triggered_id.get("index", "")
-    if not ticker:
+    Kept in a store outside the Markets tab so the chart survives the tab's 15 s
+    refresh; inserting new buttons fires this with n_clicks None/0, which is ignored.
+    """
+    trig = ctx.triggered_id
+    if not trig or not ctx.triggered[0].get("value"):
         return dash.no_update
+    if trig["type"] == "hist-close-btn":
+        return None
+    if trig["type"] == "hist-period-btn":
+        ticker, days = trig["index"].rsplit("_", 1)
+        return {"ticker": ticker, "days": int(days)}
+    return {"ticker": trig["index"], "days": 365}
+
+
+@callback(
+    Output("historical-chart-container", "children"),
+    Input("hist-chart-state", "data"),
+    prevent_initial_call=True,
+)
+def render_historical_chart(state):
+    """Redraw the expanded chart when an instrument, period or Close is clicked."""
+    return historical_chart(state)
+
+
+def historical_chart(state):
+    """The expanded history chart for ``{ticker, days}``, or None when closed."""
+    if not state or not state.get("ticker"):
+        return None
+    ticker, days = state["ticker"], state.get("days", 365)
+    label = next((lbl for lbl, d in _HIST_PERIODS if d == days), f"{days}d")
 
     try:
         resp = requests.get(
             f"{API_BASE_URL}/market/historical/{ticker}",
-            params={"days": 365},
+            params={"days": days},
             timeout=30,
         )
         if resp.status_code != 200:
@@ -1311,19 +1363,19 @@ def expand_historical_chart(n_clicks_list):
                 name=ticker,
             )
         )
-        fig.update_layout(**_HIST_CHART_LAYOUT, title=f"{ticker} — 1 year history")
+        fig.update_layout(**_HIST_CHART_LAYOUT, title=f"{ticker} — {label} history")
 
         period_buttons = [
             dbc.Button(
-                label,
-                id={"type": "hist-period-btn", "index": f"{ticker}_{days}"},
+                lbl,
+                id={"type": "hist-period-btn", "index": f"{ticker}_{d}"},
                 n_clicks=0,
                 size="sm",
                 color="secondary",
                 outline=True,
-                active=label == "1Y",
+                active=d == days,
             )
-            for label, days in _HIST_PERIODS
+            for lbl, d in _HIST_PERIODS
         ]
 
         return html.Div(
@@ -1333,7 +1385,7 @@ def expand_historical_chart(n_clicks_list):
                         html.Div(period_buttons, className="segmented"),
                         dbc.Button(
                             "Close",
-                            id="close-hist-chart",
+                            id={"type": "hist-close-btn", "index": ticker},
                             n_clicks=0,
                             size="sm",
                             className="btn-ghost ms-auto",
