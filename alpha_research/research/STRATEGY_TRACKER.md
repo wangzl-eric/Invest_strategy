@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-27: IDEA-001 hedging test (ρ gate on the 60/40 bond leg) — FAIL; IDEA-001 re-roled conditioner (TRACK-C)
 # 2026-10-26: IDEA-001 stock-bond correlation regime — rolling-rho and HMM quick screens both FAIL (TRACK-C)
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
@@ -1104,4 +1105,20 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/signals/library/regime.py`, `tests/unit/test_regime_hmm.py`,
   `alpha_research/research/signals/{stock_bond_corr_regime_idea001,stock_bond_hmm_regime_idea001}/`,
   `knowledge/reports/IDEAS.md` (IDEA-001 screen lines + evidence)
+- Status: COMPLETE
+
+### 2026-10-27 — TRACK-C: IDEA-001 hedging test — ρ gate on the 60/40 bond leg FAIL; re-roled conditioner
+- Owner asked for the untested hedging reading. Spec committed before running (a925d0b):
+  `cond_sbcorr_gate_6040_bond_leg` — static 60/40 SPY/IEF, IEF to cash when the trailing 126d
+  SPY–TLT ρ > 0; primary = crisis-month mean at matched vol; family `balanced_6040`; n_trials 12
+  (estimator × rule × destination). Pre-registration states the 2022 effect was already known.
+- **FAIL** (spec a03fd002a0e9): Δ +0.15% (−4.28% vs −4.42%), t 1.55, raw p 0.067, BH p 0.80;
+  27 crisis months / 19 episodes; Sharpe 0.61 vs 0.62, max DD unchanged. The gain is essentially
+  Sep 2022 (−5.8% vs −7.4%); the 126d window turned too late for Apr 2022.
+- IDEA-001 → role `conditioner` (with a *role:* note); input for the Phase 5 allocator (WP-5.1).
+- Code: composite construct method `fixed_weights`; `conditioner.gated_instruments` (gate one leg;
+  empty keeps recorded spec hashes — pinned in a test).
+- Files: `alpha_research/backtests/runners/composite.py`, `alpha_research/signals/condition.py`,
+  `tests/unit/{test_composite_runner,test_signals_condition}.py`,
+  `alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg/`, `knowledge/reports/IDEAS.md`
 - Status: COMPLETE
