@@ -1853,12 +1853,15 @@ def build_cb_meeting_panel(data: dict) -> html.Div:
 # ---------------------------------------------------------------------------
 
 
-def build_markets_layout(overview: dict, mover_news_data: dict = None) -> html.Div:
+def build_markets_layout(
+    overview: dict, mover_news_data: dict = None, historical=None
+) -> html.Div:
     """Assemble the full Markets tab layout from an overview API response.
 
     Args:
         overview: The market overview data from /market/overview endpoint
         mover_news_data: Optional mover news data with LLM summary from /market/mover-news
+        historical: Children for the expanded history chart, kept open across refreshes
     """
     rates_data = overview.get("rates") or {}
     fx_data = overview.get("fx") or {}
@@ -2004,7 +2007,7 @@ def build_markets_layout(overview: dict, mover_news_data: dict = None) -> html.D
             [
                 dbc.Col(
                     dcc.Loading(
-                        html.Div(id="historical-chart-container"),
+                        html.Div(historical, id="historical-chart-container"),
                         type="dot",
                         color=BLUE,
                     ),

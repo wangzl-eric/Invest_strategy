@@ -108,3 +108,28 @@ def test_start_refresh_job_tracks_completion(monkeypatch):
     assert status is not None
     assert status["status"] == "completed"
     assert status["rows_written"] == 12
+
+
+def test_resolve_dataset_from_dashboard_forms():
+    """DASH-C11: what the Data tab sends — pull (source "auto") and Data Viewer (no source)."""
+    from dashboard.frontend.components.data_manager import (
+        _DATA_SOURCE_OPTIONS,
+        _FRED_CATEGORY_OPTIONS,
+        _YF_ASSET_OPTIONS,
+    )
+
+    pipeline = UnifiedDataPipeline()
+    assert "auto" in {o["value"] for o in _DATA_SOURCE_OPTIONS}
+    for option in _YF_ASSET_OPTIONS + _FRED_CATEGORY_OPTIONS:
+        asset = option["value"]
+        assert pipeline.resolve_dataset(source="auto", asset_class=asset).key == asset
+        assert pipeline.resolve_dataset(asset_class=asset).key == asset
+
+    # an explicit source still goes through the legacy map, and mismatches still fail
+    assert pipeline.resolve_dataset(source="ibkr", asset_class="equities").key == "ibkr_equities"
+    try:
+        pipeline.resolve_dataset(source="yfinance", asset_class="treasury_yields")
+    except ValueError as exc:
+        assert "Unknown dataset selection" in str(exc)
+    else:
+        raise AssertionError("yfinance + treasury_yields should not resolve")
