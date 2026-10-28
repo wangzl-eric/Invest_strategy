@@ -8,34 +8,34 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 | Dataset | Last ingest | Last verification | Sign-off | Open issues |
 |---|---|---|---|---|
-| `databento/bars/cme_futures/1m` | success 2026-10-12 · rows 88,143,269, sessions 2010-06-06 → 2026-09-27 | WARN 2026-10-12 | WARN 2026-10-13 | — |
-| `databento/futures_chain/cme/1d` | success 2026-09-30 · rows 260,259, sessions 2010-06-07 → 2026-09-25 | WARN 2026-09-30 | WARN 2026-10-02 | FUT-KI-2, FUT-KI-3, VA-001, VA-003 |
-| `databento/options_chain/cme_e1a/1d` | success 2026-10-01 · 230 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e1b/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e1c/1d` | success 2026-10-01 · 242 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e1d/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e2a/1d` | success 2026-10-01 · 228 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e2b/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e2c/1d` | success 2026-10-01 · 242 files | PASS 2026-10-01 | WARN 2026-10-02 | — |
-| `databento/options_chain/cme_e2d/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | WARN 2026-10-02 | — |
-| `databento/options_chain/cme_e3a/1d` | success 2026-10-01 · 224 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e3b/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e3c/1d` | success 2026-10-01 · 242 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e3d/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e4a/1d` | success 2026-10-01 · 228 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e4b/1d` | success 2026-10-01 · 108 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e4c/1d` | success 2026-10-01 · 240 files | FAIL 2026-10-01 | WARN 2026-10-02 | — |
-| `databento/options_chain/cme_e4d/1d` | success 2026-10-01 · 106 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e5a/1d` | success 2026-10-01 · 105 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e5b/1d` | success 2026-10-01 · 60 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e5c/1d` | success 2026-10-01 · 102 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_e5d/1d` | success 2026-10-01 · 60 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_es/1d` | success 2026-09-30 · 392 files | PASS 2026-10-01 | PASS 2026-10-02 | VA-002, VA-005 |
-| `databento/options_chain/cme_ew/1d` | success 2026-10-01 · 106 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_ew1/1d` | success 2026-10-01 · 286 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_ew2/1d` | success 2026-10-01 · 392 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_ew3/1d` | success 2026-09-30 · 256 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
-| `databento/options_chain/cme_ew4/1d` | success 2026-10-01 · 390 files | PASS 2026-10-01 | PASS 2026-10-02 | — |
+| `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
+| `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, VA-001, VA-003 |
+| `databento/options_chain/cme_e1a/1d` | success 2026-10-26 · rows 19,754, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e1b/1d` | success 2026-10-26 · rows 20,626, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e1c/1d` | success 2026-10-26 · rows 22,656, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e1d/1d` | success 2026-10-26 · rows 21,430, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e2a/1d` | success 2026-10-26 · rows 23,688, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e2b/1d` | success 2026-10-26 · rows 21,692, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e2c/1d` | success 2026-10-26 · rows 23,086, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e2d/1d` | success 2026-10-26 · rows 21,962, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e3a/1d` | success 2026-10-26 · rows 24,100, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e3b/1d` | success 2026-10-26 · rows 22,258, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e3c/1d` | success 2026-10-26 · rows 23,342, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e3d/1d` | success 2026-10-26 · rows 23,000, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e4a/1d` | success 2026-10-26 · rows 23,218, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e4b/1d` | success 2026-10-26 · rows 21,372, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e4c/1d` | success 2026-10-26 · rows 22,536, sessions 2026-09 → 2026-10 | FAIL 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e4d/1d` | success 2026-10-26 · rows 22,824, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e5a/1d` | success 2026-10-26 · rows 0, sessions 2026-07 → 2026-07 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e5b/1d` | success 2026-10-26 · rows 11,068, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e5c/1d` | success 2026-10-26 · rows 0, sessions 2026-08 → 2026-08 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_e5d/1d` | success 2026-10-26 · rows 9,926, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_es/1d` | success 2026-10-26 · rows 115,558, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | VA-002, VA-005 |
+| `databento/options_chain/cme_ew/1d` | success 2026-10-26 · rows 115,706, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_ew1/1d` | success 2026-10-26 · rows 27,904, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_ew2/1d` | success 2026-10-26 · rows 28,340, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_ew3/1d` | success 2026-10-26 · rows 204,758, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_ew4/1d` | success 2026-10-26 · rows 29,714, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/global/native` | success 2026-10-24 · rows 182,236, sessions 1919-01-01 → 2026-10-26 | WARN 2026-10-24 | WARN 2026-10-24 | FRED-KI-1, FRED-KI-2 |
@@ -43,8 +43,13 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (9)
+## Open known issues (11)
 
+- **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
+  - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
+  - fix: None planned: the CME plan has lapsed (DX5); trim if the bars are ever re-ingested.
+- **VA-007** (`databento/bars/cme_futures/1m`, vendor, since 2026-10-27) — Doubled 1-minute bar volume on four UTC days (2011-05-09, 2011-11-28, 2013-05-07, 2013-06-04): every bar's volume was exactly 2x in the 2026-10-02 job; re-published correctly in the 2026-10-26 job (OHLC unchanged). 190/196 month files byte-identical; 2011-12 changed hash with no field change.
+  - status note: fixed by the vendor (no ticket)
 - **FUT-KI-2** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag.
   - workaround: start RTY at 2017-07-10
   - fix: trim pre-launch sessions
@@ -70,6 +75,104 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: merge the new symbols' entries into the existing manifest instead of replacing it
 
 ## Log
+
+### 2026-10-28
+
+- `signoff WARN` `databento/futures_chain/cme/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74), sessions to 2026-10-23; findings identical to the 2026-10-01 run (ZQ identity 107/107, golden 0 failures); history unchanged ([ref](../../data/verification/databento/futures_chain/cme/2026-10-26/report.json))
+- `signoff WARN` `databento/bars/cme_futures/1m` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-13 run; VA-007 doubled-volume days fixed by the vendor; BARS-KI-1 (trade date 2026-10-26 partial) open ([ref](../../data/verification/databento/bars/cme_futures/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e1a/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e1b/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e1c/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e1d/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e2a/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e2b/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e2c/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e2d/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e3a/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e3b/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e3c/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e3d/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e4a/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e4b/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e4c/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run. Exception unchanged: E4CV5 C10100 2025-09-19 final conflict (0.05 vs 0.00, far OTM) kept at 0.00 ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e4d/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e5a/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e5b/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e5c/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_e5d/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_es/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_ew/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_ew1/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_ew2/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_ew3/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `signoff WARN` `databento/options_chain/cme_ew4/1d` — owner sign-off 2026-10-28 of the final CME top-up (DATA-1, PR #74); findings identical to the 2026-10-01 run ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+
+### 2026-10-27
+
+- `note` `databento/futures_chain/cme/1d` — Top-up before the CME plan lapsed (owner, 2026-10-26; decision DX5): full re-pull 2010-06-06 → 2026-10-26 (jobs GLBX-20261026-86PPA5ESFG / -VWKTDFBBDJ), 20 new sessions 2026-09-28 → 2026-10-23. Diff against the old version rebuilt from its kept raw files: all 260,259 earlier rows identical (raw_symbol, settle, OI, volume); the only change is the 71 rows of 2026-09-25 gaining settle_final (late finals). Anomaly counts reproduce exactly on the old raw with current code; inferred_session 566,096 → 564,536 comes from vendor re-processing of the legacy feed (rows unchanged). New vendor-degraded dates 2022-11-06 (Sun) and 2026-10-24 (Sat), no sessions. The 7 non-final rows in the new sessions are all last-trading-day rows, never final in history since 2016. ([ref](../../data/verification/databento/futures_chain/cme/2026-10-26/report.json))
+- `note` `databento/options_chain/cme_es/1d` — Top-up of all 26 ES-family option parents (owner, 2026-10-26; DX5): per parent the old job's last month (flagged last_month_may_lack_late_records; 2026-09 for 23 parents, E5A 2026-07, E5C 2026-08) was moved to raw/.../_superseded/2026-10-26-topup/ and rebuilt from new jobs ending 2026-10-26, with October written new; months before stay from the 2026-09-29 jobs. Each clean _ingest_manifest.json now describes the top-up run only — the full-history manifests are kept under raw/.../_manifests/. Diff of every rebuilt month vs the moved copy up to 2026-09-25: no missing or extra rows, no settle / OI / volume / strike / expiry change; settle_final changed only on 2026-09-25, all False → True (late finals). Record counts match each job exactly.
+- `vendor` `databento/bars/cme_futures/1m` **VA-007** — Doubled 1-minute bar volume on four UTC days (2011-05-09, 2011-11-28, 2013-05-07, 2013-06-04): every bar's volume was exactly 2x in the 2026-10-02 job; re-published correctly in the 2026-10-26 job (OHLC unchanged). 190/196 month files byte-identical; 2011-12 changed hash with no field change. ([ref](vendor_anomalies.md))
+- `issue` `databento/bars/cme_futures/1m` **BARS-KI-1** — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
+- `note` `databento/futures_chain/cme/1d` — CME data frozen: the owner let the Databento CME plan lapse after this top-up (DX5, 2026-10-26). Futures settles, the 26 ES option chains and 1-minute bars end at the 2026-10-23 session; no further GLBX.MDP3 pulls until DX5 is revisited.
+- `verify PASS` `databento/options_chain/cme_e1a/1d` — rows 1,061,368; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.029 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e1b/1d` — rows 578,502; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.018 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e1c/1d` — rows 1,146,912; no-arb violation rate 0.00%; lower-bound 0.02%; parity median 0.027 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e1d/1d` — rows 575,388; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.019 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e2a/1d` — rows 1,165,838; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.026 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e2b/1d` — rows 571,932; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.018 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e2c/1d` — rows 1,159,777; no-arb violation rate 0.00%; lower-bound 0.02%; parity median 0.028 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e2d/1d` — rows 587,726; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.019 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e3a/1d` — rows 1,014,320; no-arb violation rate 0.00%; lower-bound 0.01%; parity median 0.029 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e3b/1d` — rows 575,022; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.018 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e3c/1d` — rows 1,135,807; no-arb violation rate 0.00%; lower-bound 0.03%; parity median 0.028 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e3d/1d` — rows 770,884; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.018 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e4a/1d` — rows 1,077,014; no-arb violation rate 0.00%; lower-bound 0.01%; parity median 0.028 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e4b/1d` — rows 554,764; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.018 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify FAIL` `databento/options_chain/cme_e4c/1d` — rows 1,131,850; no-arb violation rate 0.00%; lower-bound 0.03%; parity median 0.028 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e4d/1d` — rows 524,970; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.017 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e5a/1d` — rows 239,628; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.026 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e5b/1d` — rows 109,598; no-arb violation rate 0.01%; lower-bound 0.00%; parity median 0.018 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e5c/1d` — rows 239,012; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.026 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_e5d/1d` — rows 129,860; no-arb violation rate 0.00%; lower-bound 0.00%; parity median 0.018 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_es/1d` — rows 9,328,116; no-arb violation rate 0.03%; lower-bound 0.00%; parity median 0.082 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_ew/1d` — rows 11,161,079; no-arb violation rate 0.01%; lower-bound 0.01%; parity median 0.11 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_ew1/1d` — rows 2,505,852; no-arb violation rate 0.00%; lower-bound 0.03%; parity median 0.068 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_ew2/1d` — rows 2,446,198; no-arb violation rate 0.00%; lower-bound 0.04%; parity median 0.062 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_ew3/1d` — rows 7,200,049; no-arb violation rate 0.00%; lower-bound 0.01%; parity median 0.05 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+- `verify PASS` `databento/options_chain/cme_ew4/1d` — rows 2,432,682; no-arb violation rate 0.00%; lower-bound 0.02%; parity median 0.064 bp vs futures ([ref](../../data/verification/databento/options_chain/cme/2026-10-27/report.json))
+
+### 2026-10-26
+
+- `ingest success` `databento/options_chain/cme_e1b/1d` — rows 20,626, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e1b/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e1a/1d` — rows 19,754, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e1a/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e1c/1d` — rows 22,656, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e1c/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e1d/1d` — rows 21,430, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e1d/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e2a/1d` — rows 23,688, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e2a/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e2b/1d` — rows 21,692, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e2b/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e2c/1d` — rows 23,086, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e2c/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e2d/1d` — rows 21,962, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e2d/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e3a/1d` — rows 24,100, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e3a/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e3b/1d` — rows 22,258, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e3b/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e3c/1d` — rows 23,342, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e3c/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e3d/1d` — rows 23,000, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e3d/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e4a/1d` — rows 23,218, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e4a/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e4b/1d` — rows 21,372, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e4b/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e4c/1d` — rows 22,536, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e4c/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e4d/1d` — rows 22,824, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e4d/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e5a/1d` — rows 0, sessions 2026-07 → 2026-07 ([ref](../../data_lake/clean/databento/options_chain/cme_e5a/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e5b/1d` — rows 11,068, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e5b/1d/_ingest_manifest.json))
+- `ingest success` `databento/futures_chain/cme/1d` — rows 261,679, sessions 2010-06-07 → 2026-10-23 ([ref](../../data_lake/clean/databento/futures_chain/cme/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e5c/1d` — rows 0, sessions 2026-08 → 2026-08 ([ref](../../data_lake/clean/databento/options_chain/cme_e5c/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_e5d/1d` — rows 9,926, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_e5d/1d/_ingest_manifest.json))
+- `verify WARN` `databento/futures_chain/cme/1d` — rows 261,679; NaN settles 50; early rolls 2; ZQ identity 107/107; golden failures 0 ([ref](../../data/verification/databento/futures_chain/cme/2026-10-26/report.json))
+- `ingest success` `databento/options_chain/cme_es/1d` — rows 115,558, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_es/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_ew/1d` — rows 115,706, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_ew/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_ew1/1d` — rows 27,904, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_ew1/1d/_ingest_manifest.json))
+- `ingest success` `databento/bars/cme_futures/1m` — rows 88,644,491, sessions 2010-06-06 → 2026-10-26 ([ref](../../data_lake/clean/databento/bars/cme_futures/1m/_ingest_manifest.json))
+- `verify WARN` `databento/bars/cme_futures/1m` — rows 88,644,491; L1 clean=True; weekend bars 0; golden True ([ref](../../data/verification/databento/bars/cme_futures/2026-10-27/report.json))
+- `ingest success` `databento/options_chain/cme_ew2/1d` — rows 28,340, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_ew2/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_ew3/1d` — rows 204,758, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_ew3/1d/_ingest_manifest.json))
+- `ingest success` `databento/options_chain/cme_ew4/1d` — rows 29,714, sessions 2026-09 → 2026-10 ([ref](../../data_lake/clean/databento/options_chain/cme_ew4/1d/_ingest_manifest.json))
 
 ### 2026-10-24
 

@@ -103,6 +103,22 @@ the sessions are absent from the chain (reported as WARN by
   preliminary settle (`final_conflict_resolved`); latest-wins would have kept 0.02.
 - Status: **added to the ticket draft**.
 
+## VA-007 — Doubled 1-minute bar volume on four days (fixed by the vendor)
+
+- Found: 2026-10-27, comparing the 2026-10-02 `ohlcv-1m` job (GLBX-20261002-3SP47JRMNA) with
+  the 2026-10-26 top-up job (GLBX-20261026-GXEU5UGFN4) month file by month file. Dataset
+  GLBX.MDP3, schema `ohlcv-1m`, continuous c.0–c.2 of the 15 lake roots.
+- 190 of 196 monthly files are byte-identical. Five changed hash with the same record count;
+  in four of them **every** bar of one UTC day had exactly twice the re-published volume
+  (OHLC unchanged): 2011-05-09 (18,201 bars), 2011-11-28 (20,802), 2013-05-07 (17,594),
+  2013-06-04 (20,073); all roots on the day. 2011-12 changed hash with no change in any bar
+  field. The re-published values are the correct ones (vendor re-processing).
+- Impact: the bars ingested 2026-10-12 carried the doubled volumes on those days; nothing in
+  research used 1-minute volume (WP-1.4 features not built). The settle chain is unaffected.
+- Our handling: the 2026-10-26 re-ingest replaced them. Re-verify on every vendor revision
+  (compare month-file hashes against the previous job before replacing the lake).
+- Status: informational — fixed by the vendor (no ticket).
+
 ---
 
 ## Ticket draft (Databento support)
