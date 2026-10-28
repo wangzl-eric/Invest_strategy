@@ -40,7 +40,7 @@ from typing import Any, Callable, Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from alpha_research.backtests.costs.ibkr import IBKRFixedCost
+from alpha_research.backtests.costs.ibkr import COST_MODELS, IBKRFixedCost
 from alpha_research.backtests.reporting.performance import (
     compute_performance_metrics,
     performance_headline,
@@ -282,26 +282,6 @@ def _engine_kwargs(
 
     build.cost_model = cost_id  # type: ignore[attr-defined]
     return build
-
-
-# cost model id -> IBKR fee schedule (None = flat proportional bps)
-# ibkr_tiered third-party fees (2026-10-24 estimates; revisit when IBKR or the
-# SEC change their schedules):
-#   pass_through_per_share = 0.0015 exchange (opening-auction rate: fills are MOO)
-#                          + 0.0002 clearing (NSCC/DTC)
-#                          + 0.0001 FINRA TAF (0.000166/share sold, ~half of turnover)
-#   regulatory_bps = 0.14 (SEC Section 31, USD 27.80 per million sold, ~half of turnover)
-COST_MODELS: Dict[str, Optional[Dict[str, float]]] = {
-    "proportional": None,
-    "ibkr_fixed": {"per_share": 0.005, "min_per_order": 1.0, "max_pct": 0.01},
-    "ibkr_tiered": {
-        "per_share": 0.0035,
-        "min_per_order": 0.35,
-        "max_pct": 0.01,
-        "pass_through_per_share": 0.0018,
-        "regulatory_bps": 0.14,
-    },
-}
 
 
 def _ekw(

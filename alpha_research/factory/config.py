@@ -77,6 +77,12 @@ class FactoryConfig:
     def design_capital(self) -> float:
         return float(self._get("capital", "design"))
 
+    def first_live_capital(self) -> float:
+        return float(self._get("capital", "first_live"))
+
+    def report_levels(self) -> list:
+        return [float(x) for x in self._get("capital", "report_levels")]
+
     def financing_spread(self) -> float:
         return float(self._get("costs", "financing_spread"))
 
