@@ -96,7 +96,7 @@ knowledge/           Component 3 — learning & study material
   papers/            Paper notes + INDEX.md
   reports/           Practitioner report library (by year/month) + IDEAS.md
   books/             Book chapter notes ({date}_{book}/notes/chXX_notes.md)
-  studies/           Dated topic investigations ({date}_{topic}/) + _legacy/
+  studies/           Dated topic investigations ({date}_{topic}/ + study.yaml) + generated INDEX.md + _legacy/
   tutorials/         Numbered platform tutorials (00-08)
   fields/            Field primers only — taxonomy RETIRED (see knowledge/FIELDS.md)
   sources/           Source PDFs of books and papers
@@ -273,8 +273,8 @@ knowledge/
 │   └── INDEX.md  IDEAS.md  LEARNING_ROADMAP.md
 ├── books/                      # Book chapter notes
 │   └── {date}_{book}/notes/chXX_notes.md
-├── studies/                    # Dated topic investigations (cross-field)
-│   └── {date}_{topic}/{README,FINDINGS_LOG}.md + notebooks/ + data/
+├── studies/                    # Dated topic investigations (cross-field) + INDEX.md (generated)
+│   └── {date}_{topic}/{README,FINDINGS_LOG}.md + study.yaml + notebooks/ + data/
 ├── fields/                     # Field primers only — taxonomy RETIRED
 │   └── {field}/{README.md,studies/,notebooks/,data/}
 ├── sources/                    # Source PDFs of books and papers
@@ -283,6 +283,12 @@ knowledge/
 ├── tutorials/                  # Numbered platform tutorials (00_getting_started … 08)
 └── skills/                     # market-study (not harness-loaded — see .claude/skills/)
 ```
+
+**Study registry:** every dated study folder has a `study.yaml` (question, status, data cutoff,
+inputs and their check status, report, linked IDEAS cards, verdict, next step; schema in
+`knowledge/studies/TEMPLATE.md`). `python -m knowledge.shared.study_registry {list,show,check,index}`;
+`INDEX.md` is generated, and pre-commit (`check-study-registry`) enforces the schema, the 2025-03-25
+exploratory cutoff (unless `cutoff_override`), reciprocal IDEAS links and INDEX sync.
 
 **Integrity:** `brain/` and `reports/IDEAS.md` are machine-indexed into
 `data_lake/brain.sqlite` by `alpha_research/kb_index/` and guarded in

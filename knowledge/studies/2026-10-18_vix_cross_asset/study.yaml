@@ -1,0 +1,30 @@
+# Study registry entry (KNOW-4, backfilled 2026-10-28). Schema: knowledge/studies/TEMPLATE.md.
+id: 2026-10-18_vix_cross_asset
+date: 2026-10-18
+title: VIX and cross-asset volatility
+question: >-
+  How does VIX behave, and how do Treasuries, gold and equities behave around it? Extended
+  2026-10-19 with the FIRV ch.2 test: is log VIX a single OU process?
+status: complete
+data_cutoff: 2025-03-25
+inputs:
+  - name: SPY, TLT, IEF, GLD total returns
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: DGS10, T10YIE
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: ^VIX, ^VIX3M, ^MOVE, ^GVZ index closes
+    source: yfinance index closes, pulled live by vix_study.py
+    check: unverified
+    note: signal-only; a rerun can move the numbers slightly
+report: https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC
+ideas: [IDEA-001, IDEA-047, IDEA-048]
+verdict: >-
+  The stock–bond hedge broke in 2021 (daily SPY–TLT correlation −0.42 in 2003–2020, +0.05 from
+  2021). Log VIX is not one OU process: it mean-reverts at two speeds (implied half-life 36
+  sessions at h=1, 170 at h=252). VIX/VIX3M inversion marks the stress state.
+next_step: >-
+  Leads carded (KNOW-5): IDEA-001 evidence, IDEA-047 inversion gate (conditional test FAIL
+  2026-10-25), IDEA-048 two-speed vol memory. Open: show two-speed memory on realised vol and on
+  a verified implied-vol series (ES options in the lake).
