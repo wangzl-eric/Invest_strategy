@@ -1,0 +1,38 @@
+# 2026-10-28: created by Claude (Track C, EXECUTION_PLAN v2 §4) — pre-registered before any run;
+# see alpha_research/research/strategies/track_c_duration_2026-10-28/preregistration.md.
+# Spec 4 of 5 in the Track C rates_curve plan: the priced 12-month policy change (ZQ strip).
+# Horizon 63: policy cycles run quarters to years and the strip covers one year; 63 is the
+# longest horizon the screen allows. Rebalance monthly. Sign from Cieslak (2018): the priced
+# direction under-predicts the cycle, so priced cuts -> long duration.
+schema_version: 1
+signal_id: policy_path_zq_idea050
+family: rates_curve
+idea_ids: [IDEA-050]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 63
+rebalance_days: 21
+signal_fn: policy_path_priced_change
+inputs:
+  - kind: etf_bars
+    ids: [SHY, IEI, IEF, TLT, ZROZ]
+  - kind: fred
+    ids: [DTB3]
+  - kind: futures_curve
+    ids: [ZQ]
+target_universe: [SHY, IEI, IEF, TLT, ZROZ]
+params:
+  root: ZQ
+  field: slope
+  targets: [SHY, IEI, IEF, TLT, ZROZ]
+  ffill_limit: 5
+# n_trials = the whole Track C rates_curve plan (2026-10-28); see duration_carry_ts_idea049.
+n_trials: 5
+start: "2010-06-01"
+author: claude
+created: 2026-10-28
+description: >
+  Minus the ZQ curve slope (annualised log change of the IMM price from the front to the
+  furthest active month within a year; > 0 = hikes priced), broadcast to every duration ETF:
+  long duration when the strip prices cuts, underweight when it prices hikes.

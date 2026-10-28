@@ -16,7 +16,7 @@
 > kept, with the gap recorded. **Every entry is a transferable mechanism, not a house call** — if it
 > could not be applied to a different market next year, it does not belong here.
 
-*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed.*
+*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed.*
 
 ---
 
@@ -94,6 +94,7 @@ conditioner / risk card with that evidence. Set it with
 | [011](#idea-011) | `risk` | **official-fx-reaction-function-overlay** | 4 | 4 | 5 | **13** |
 | [012](#idea-012) | `risk` | **trailing-window-buffer-undersizing** | 4 | 4 | 5 | **13** |
 | [048](#idea-048) | `method` | **vol-memory-has-two-speeds** | 3 | 5 | 5 | **13** |
+| [049](#idea-049) | `signal` | **duration-carry-is-the-visible-term-premium** | 4 | 4 | 5 | **13** |
 | [013](#idea-013) | `method` | **mechanical-replicant-as-fee-and-skill-audit** | 5 | 4 | 3 | **12** |
 | [014](#idea-014) | `signal` | **reserve-satiation-crossing** | 5 | 4 | 3 | **12** |
 | [015](#idea-015) | `signal` | **effective-vs-marginal-rate-refi-runway** | 4 | 5 | 3 | **12** |
@@ -121,6 +122,7 @@ conditioner / risk card with that evidence. Set it with
 | [036](#idea-036) | `signal` | **threshold-proximity-dispersion** | 3 | 3 | 4 | **10** |
 | [037](#idea-037) | `signal` | **tsmom-12m-sign-vol-scaled-cross-asset** | 3 | 3 | 4 | **10** |
 | [038](#idea-038) | `method` | **ois-strip-level-vs-pace** | 2 | 5 | 3 | **10** |
+| [050](#idea-050) | `signal` | **priced-policy-path-underestimates-the-cycle** | 3 | 3 | 4 | **10** |
 | [039](#idea-039) | `method` | **backstop-censors-the-tail** | 3 | 4 | 2 | **9** |
 | [040](#idea-040) | `regime` | **positioning-saturation-one-sided-flow** | 3 | 3 | 3 | **9** |
 | [041](#idea-041) | `risk` | **count-independent-estimates-not-outputs** | 2 | 5 | 2 | **9** |
@@ -271,7 +273,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
 *applies to:* Any multi-asset portfolio; SPY vs TLT/DGS10 directly, and the same growth-vs-inflation shock test on Bunds/Euro Stoxx, JGBs/TOPIX, Gilts/FTSE. Actionable decision is the CTA/real-asset allocation size.
 <!-- edges -->
-*related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance · [IDEA-047](#idea-047) the other stress-state variable
+*related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance · [IDEA-047](#idea-047) the other stress-state variable · [IDEA-049](#idea-049) decides whether duration is paid as a hedge or as a premium
 *literature:* [bridgewater2012](../papers/paper_notes_bridgewater2012.md) · [campbell_shiller_1988](../papers/paper_notes_campbell_shiller_1988.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md) · [2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
@@ -430,7 +432,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
 *applies to:* EM local 10y, JGBs, Bunds, Gilts, long-dated credit; by extension long-duration equity and infrastructure.
 <!-- edges -->
-*related:* [IDEA-042](#idea-042) free float sets the local beta · [IDEA-005](#idea-005) who withdraws from which sector · [IDEA-024](#idea-024) horizon of the explaining variables
+*related:* [IDEA-042](#idea-042) free float sets the local beta · [IDEA-005](#idea-005) who withdraws from which sector · [IDEA-024](#idea-024) horizon of the explaining variables · [IDEA-049](#idea-049) the visible part of the premium
 *literature:* [cochrane_piazzesi_2005](../papers/paper_notes_cochrane_piazzesi_2005.md) · [kimwright2005](../papers/paper_notes_kimwright2005.md) · [duffee2002](../papers/paper_notes_duffee2002.md) · [litterman1991](../papers/paper_notes_litterman1991.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
 *platform:* [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md)
@@ -1277,7 +1279,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
 *applies to:* Any policy rate with a liquid meeting-dated OIS or futures strip — Fed (fed funds futures / SOFR), ECB (ESTR), BoE (SONIA), BoJ (TONA/JSCC), plus EM CBs with liquid meeting swaps.
 <!-- edges -->
-*related:* [IDEA-026](#idea-026) level vs rate, same discipline · [IDEA-029](#idea-029) the reaction function it prices
+*related:* [IDEA-026](#idea-026) level vs rate, same discipline · [IDEA-029](#idea-029) the reaction function it prices · [IDEA-050](#idea-050) the trade built on the strip's direction
 *card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
 *sketch:* — method: changes how we research or size, not a trade on its own
 
@@ -1554,6 +1556,59 @@ The source note evidences the second half without stating it: in its 1-month gri
 
 **To test later.** Repeat the horizon half-life test on realised vol of SPY, TLT, GLD and the futures roots; compare a one-span EWMA against a two-component estimate as the vol scaler in the Track A TSMOM signal ([IDEA-037](#idea-037)) on forecast error and on turnover; the gain must survive the WP-2.2 screen, since a better vol estimate often only changes turnover.
 
+<a id="idea-049"></a>
+### IDEA-049 · duration-carry-is-the-visible-term-premium
+
+`signal` · **status: screening** · **13/15**
+*source:* [plan · EXECUTION_PLAN v2 §4, Track C Treasury duration](../../EXECUTION_PLAN.md)
+*applies to:* Any government curve traded as a ladder of duration buckets — the US Treasury ETFs SHY/IEI/IEF/TLT/ZROZ here; Bund, Gilt and JGB futures by tenor; the same arithmetic on swap curves.
+<!-- edges -->
+*related:* [IDEA-001](#idea-001) decides whether duration is paid as a hedge or as a premium · [IDEA-007](#idea-007) the premium it makes visible · [IDEA-050](#idea-050) the expected-path half of the same yield
+*literature:* [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md) · [campbell_shiller_1988](../papers/paper_notes_campbell_shiller_1988.md) · [cochrane_piazzesi_2005](../papers/paper_notes_cochrane_piazzesi_2005.md)
+*study:* [2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) · [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
+*platform:* [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md)
+*card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
+*sketch:* FRED curve knots (DTB3, DGS2/5/10/30, PIT) → per duration ETF at its maturity M and duration D: carry y(M) − y(3m) plus roll-down D·(y(M) − y(M−1)), divided by D → hold duration in proportion to it over time, or rank the buckets by it, monthly
+
+**Statement.** A duration bucket earns, if the curve does not move, its yield over the funding rate plus the price gain from rolling down the curve for a year. That number — carry plus roll-down — is the part of the term premium you can read off today's curve without a model. Divided by duration it is the yield rise the bucket can absorb before it loses money against cash, which makes it comparable across the ladder. It answers two questions at once: whether to hold duration at all (positive, large carry → long; negative carry on an inverted curve → you are paying for a hedge), and which bucket pays most per unit of rate risk.
+
+**Mechanism — who pays, why it persists.** Holding duration bears the risk of rate rises and inflation surprises, and the term premium is the compensation; carry is its observable proxy (expected return if the curve is unchanged). Who pays it: the Treasury and other borrowers who want fixed-rate funding for longer than savers want to lend. Who accepts less than fair: price-insensitive duration buyers — LDI and pension schemes matching liabilities, banks holding HQLA, reserve managers, and the Fed under QE (2009–2021), which compressed the premium for a decade. The premium's sign is set by whether bonds hedge equities ([IDEA-001](#idea-001)): while stock–bond correlation was negative investors accepted a low premium for the hedge; after the 2021 break (VIX study: TLT's cushion in SPY's worst months went from +4.1% to −5.2%) duration lost that value, so the premium it must pay should rise.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **4/5** | A compensated risk with a named payer and named price-insensitive buyers, and carry predicts bond returns across countries in published work. Not 5: the counterparty is diffuse and the premium was near zero or negative for a decade under QE. |
+| Durability | **4/5** | Carry and slope predictability recur across decades and markets; the risk is a policy regime (QE, yield-curve control) that pins the premium, and the 2021 break shows its hedge-value sign can switch. |
+| Testability | **5/5** | Every input is in the lake: FRED DTB3/DGS2/DGS5/DGS10/DGS30 from 1990 (DGS30 has values through the 2002–06 suspension in this vintage), SHY/IEF/TLT from 2002, IEI 2007, ZROZ 2009. No real curve (DFII5/10) yet, so TIP is left out. |
+
+**Evidence so far.** Published, not yet ours: Koijen, Moskowitz, Pedersen & Vrugt (2018) find carry predicts government bond returns across countries; Campbell & Shiller (1991) and Fama & Bliss (1987) find the slope predicts US excess bond returns over time. The platform's only earlier attempt, the [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md) (T10Y2Y z-score + WALCL, March 2026), was rejected unrun for two years of history and no futures; both gaps are now closed. The [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)'s 2021 break means any result must be read before and after 2021.
+
+**To test later.** Time-series and cross-sectional quick screens on SHY/IEI/IEF/TLT/ZROZ from 2003 to the embargo clock, with the IC split at 2021; ZN futures carry (2010+, 2-deep chain) as a cross-check; DFII5/DFII10 in the lake to bring TIP in on real carry.
+
+<a id="idea-050"></a>
+### IDEA-050 · priced-policy-path-underestimates-the-cycle
+
+`signal` · **status: screening** · **10/15**
+*source:* [plan · EXECUTION_PLAN v2 §4, Track C Treasury duration](../../EXECUTION_PLAN.md)
+*applies to:* Any policy rate with a listed monthly or meeting-dated strip — fed funds (ZQ) and three-month SOFR (SR3) futures here; ESTR, SONIA and TONA strips abroad — and the duration buckets that load on the front end.
+<!-- edges -->
+*related:* [IDEA-049](#idea-049) the term-premium half of the same yield · [IDEA-038](#idea-038) the strip arithmetic it reads
+*card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
+*sketch:* ZQ curve slope (front → furthest active month within a year, PIT) = the priced 12-month policy change → long duration when cuts are priced, underweight when hikes are, quarterly horizon
+
+**Statement.** The fed funds strip prices the path of the policy rate. Fed cycles are persistent — the reaction function is smoothed, and easing runs fastest in recessions nobody forecast — and both markets and surveys have systematically under-predicted how far a cycle runs, most of all in easing cycles. If the priced path underestimates persistence, the *direction* of the priced change is itself a signal: when cuts are priced, more come than priced and duration earns more than its carry; when hikes are priced, more come and duration loses.
+
+**Mechanism — who pays, why it persists.** Not a compensated risk: an expectation error. Cieslak (2018, RFS) traces much of the predictability of bond excess returns to errors in short-rate expectations concentrated in easing cycles. It persists because the Fed itself moves gradually while forecasters extrapolate a mean-reverting path, and because recessions are under-forecast. No constrained counterparty is identified — whoever hedges at priced levels (mortgage servicers, banks) loses on it, but nothing forces them to. Piazzesi & Swanson (2008) cut the other way: futures rates carry a time-varying risk premium, so part of a priced hike is premium, not expectation.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | A documented expectation error with a plausible persistence story, but no payer who must trade, and the risk-premium reading of the same strip argues the opposite sign in part. |
+| Durability | **3/5** | Bound to the policy regime: gradualism and forward guidance produce it; a Fed that front-loads, or a market that learns, removes it. The 2022 hiking cycle was under-priced, which fits. |
+| Testability | **4/5** | ZQ (from 2010-06) and SR3 (from 2018-05) chains are in the lake and signed off WARN, but CME history is frozen at the 2026-10-23 session: a live version needs a new source (e.g. FRED DGS2 − DFF as a proxy). |
+
+**Evidence so far.** Published, not ours: Cieslak (2018); Piazzesi & Swanson (2008) as the counterweight. None on the platform.
+
+**To test later.** The ZQ quick screen on SHY/IEI/IEF/TLT/ZROZ from 2010-06 to the embargo clock; an SR3 version (better one-year coverage, 2018+); FRED DGS2 − DFF as a live-feasible proxy if either passes.
+
 ---
 
 ## Merges and independent arrivals
@@ -1624,6 +1679,8 @@ pointing into `../papers/`, `../studies/` and `alpha_research/`. 588 relative li
 broken. **No score, wording or ranking of any entry's analysis was altered.**
 
 **Re-score, 2026-10-25 (owner decision).** [IDEA-017](#idea-017) Testability 4 → 3 (total 12 → 11, card data `reachable`, status back to `unvalidated`): its credit-spread series only reach back to 2023-10 in the lake (FRED's three-year ICE limit), which the original "verified directly" check — rows resolve, not how far back — missed. No other score changed.
+
+**Track C pass, 2026-10-28 (two entries from the execution plan).** EXECUTION_PLAN v2 §4 names Track C's inputs; two of them are distinct mechanisms with no entry yet and took the next unused IDs: [IDEA-049](#idea-049) (duration carry + roll-down, 4/4/5) and [IDEA-050](#idea-050) (the priced policy path, 3/3/4). The third input, ZN trend, is the Treasury slice of the trend family already screened in Track A ([IDEA-037](#idea-037)) and got no entry. Three reciprocal edges were added (049–001, 049–007, 050–038). No existing score changed.
 
 **Study pass, 2026-10-24 (two entries from a platform study; owner decision KNOW-5).** The [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) produced three leads. Two are new mechanisms and took the next unused IDs: [IDEA-047](#idea-047) (inversion depth as the stress state, 3/4/4) and [IDEA-048](#idea-048) (two-speed volatility memory, 3/5/5). The third — the 2021 stock–bond break — is the mechanism [IDEA-001](#idea-001) already states, so it was recorded as evidence on that entry rather than minted as a duplicate. Four reciprocal edges were added (047–001, 047–009, 048–024, 048–037); the Shape counts in *How the pool interconnects* describe the 46-idea pool of 2026-08-17. No existing score changed.
 
