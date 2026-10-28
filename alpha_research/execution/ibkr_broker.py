@@ -39,6 +39,7 @@ def _ib_fill_to_fill(ib_fill) -> Fill:
         commission=comm,
         venue=exec_obj.exchange or "IBKR",
         exec_id=exec_obj.execId or "",
+        order_ref=getattr(exec_obj, "orderRef", "") or "",
     )
 
 
@@ -113,6 +114,8 @@ class IBKRBroker(Broker):
             else float(order.quantity)
         )
         ib_order = MarketOrder(order.side, qty)
+        if order.order_ref:
+            ib_order.orderRef = order.order_ref  # comes back as Flex orderReference
 
         order_id = next(self._order_id_gen)
         trade = self._ib.placeOrder(order_id, contract, ib_order)
