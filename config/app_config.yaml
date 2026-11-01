@@ -1,5 +1,6 @@
 # Application Configuration
 
+# IBKR_* env vars (shell or .env) win over the values in this block.
 ibkr:
   host: "127.0.0.1"
   port: 7496  # 7497 for paper trading, 7496 for live trading
