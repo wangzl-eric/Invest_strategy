@@ -4,6 +4,7 @@ Usage (from repo root, PYTHONPATH=.):
 
     python -m alpha_research.review run alpha_research/research/pool/<id>/manifest.yaml
     python -m alpha_research.review run <manifest> --force --no-tearsheet
+    python -m alpha_research.review run <manifest> --sweep --workers 4
     python -m alpha_research.review report <run_id> --out <strategy_folder>
     python -m alpha_research.review report-pro <run_id> --out <strategy_folder>
 """
@@ -46,6 +47,17 @@ def main(argv: list[str] | None = None) -> int:
         "--over-cap-reason",
         default=None,
         help="Audited reason to exceed the per-version iteration cap",
+    )
+    p_run.add_argument(
+        "--sweep",
+        action="store_true",
+        help="Fast mode: same gates and ledger row, no reports or pool (still a trial)",
+    )
+    p_run.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Processes for parameter reruns (default: auto, only when they are slow)",
     )
     p_run.add_argument(
         "--output-dir", default=DEFAULT_RUN_ROOT, help="Run artifact root"
@@ -96,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
             register=not args.no_register,
             final=args.final,
             over_cap_reason=args.over_cap_reason,
+            sweep=args.sweep,
+            workers=args.workers,
         )
         print(
             json.dumps(
@@ -104,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
                     "verdict": result["verdict"],
                     "qc_status": result["qc_status"],
                     "sharpe_ratio": result["metrics"]["sharpe_ratio"],
+                    "seconds": result["timings"]["total_s"],
                     "artifacts": result["artifacts"],
                 },
                 indent=2,

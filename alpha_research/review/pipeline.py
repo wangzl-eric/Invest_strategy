@@ -27,6 +27,7 @@ Artifact set per run (under ``data/backtest_runs/<run_id>/``):
     review.json / review.md / quantstats_report.html  (reporting layer)
     weights.parquet / prices.parquet / benchmarks.parquet  support frames for the
                             professional report (effective weights, universe prices, benchmark level)
+    timings.json            per-stage wall-clock seconds and how the reruns ran (WP-3.3)
     report.md + charts/     auto-generated chart-embedded report (deliverable artifact 02;
                             re-render into a strategy folder with `review report <run_id>`)
     03_PROFESSIONAL_REPORT.md + charts_pro/  presentation-grade report (deliverable artifact 03;
@@ -37,8 +38,12 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import multiprocessing
+import os
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from time import perf_counter
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -86,6 +91,7 @@ from alpha_research.review.ledger import (
     manifest_spec_hash,
 )
 from alpha_research.review.replay import run_replays
+from alpha_research.review.timing import StageTimer
 from alpha_research.review.validation import reconcile_reference_loop
 from core.universe import TradableRegistry
 
@@ -97,6 +103,11 @@ PARAM_SCALES = (0.6, 0.8, 1.2, 1.4)
 # evaluate this many non-overlapping out-of-sample windows marching forward.
 N_WALKFORWARD_WINDOWS = 6
 WALKFORWARD_ANCHOR_FRAC = 0.4
+# Parameter reruns move to worker processes only when the remaining serial work is
+# estimated above this: spawning workers costs ~4 s (they re-import the stack), so
+# on today's runners (0.2 s a rerun) serial is faster.
+PARALLEL_MIN_SECONDS = 8.0
+MAX_AUTO_WORKERS = 4
 
 PriceLoader = Callable[[List[str], str, str], pd.DataFrame]
 MacroLoader = Callable[[List[str], str, str, pd.DatetimeIndex], Dict[str, pd.Series]]
@@ -348,41 +359,80 @@ def _cost_sensitivity(
     return rows
 
 
+def _param_rerun(task: Dict[str, Any]) -> Dict[str, Any]:
+    """One parameter rerun (module-level so worker processes can run it)."""
+    row = dict(task["row"])
+    try:
+        w = task["weights_fn"](task["prices"], task["macro"], task["params"])
+        res = run_weights_backtest(w, task["prices"], **task["engine_kwargs"])
+        row["sharpe_ratio"] = res.metrics["sharpe_ratio"]
+    except Exception as exc:  # record, don't abort the battery
+        row["error"] = str(exc)
+    return row
+
+
+def _run_reruns(
+    tasks: List[Dict[str, Any]], workers: Optional[int]
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Run the reruns in order; returns ``(rows, how they ran)``.
+
+    ``workers``: 1 = serial; n > 1 = n worker processes; None = auto, which times the
+    first rerun and goes parallel only past ``PARALLEL_MIN_SECONDS``. The results are
+    the same either way: a rerun is a pure function of its task.
+    """
+    if not tasks:
+        return [], {"reruns": 0, "mode": "serial", "workers": 1}
+    start = perf_counter()
+    rows = [_param_rerun(tasks[0])] if workers is None else []
+    pending = tasks[len(rows) :]
+    n = workers
+    if workers is None:
+        estimate = (perf_counter() - start) * len(pending)
+        n = 1
+        if estimate > PARALLEL_MIN_SECONDS:
+            n = min(MAX_AUTO_WORKERS, os.cpu_count() or 1)
+    if n > 1 and pending:
+        try:
+            ctx = multiprocessing.get_context("spawn")  # fork is unsafe on macOS
+            with ProcessPoolExecutor(n, mp_context=ctx) as pool:
+                rows += list(pool.map(_param_rerun, pending))
+            return rows, {"reruns": len(tasks), "mode": "processes", "workers": n}
+        except Exception as exc:  # pickling or a broken pool: reruns still complete
+            logger.warning("Parallel reruns failed, running serially: %s", exc)
+    rows += [_param_rerun(t) for t in pending]
+    return rows, {"reruns": len(tasks), "mode": "serial", "workers": 1}
+
+
 def _param_sensitivity(
     weights_fn: Callable,
     prices: pd.DataFrame,
     macro: Optional[Dict[str, pd.Series]],
     manifest: StrategyManifest,
     engine_kw: Optional[Callable[[float], Dict[str, Any]]] = None,
-) -> List[Dict[str, Any]]:
+    workers: Optional[int] = 1,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Re-run the strategy with each numeric param scaled +/-20% and +/-40%."""
-    rows: List[Dict[str, Any]] = []
     numeric_params = {
         k: v
         for k, v in manifest.params.items()
         if isinstance(v, (int, float)) and not isinstance(v, bool)
     }
+    engine_kwargs = _ekw(engine_kw, manifest, 1.0)
+    tasks: List[Dict[str, Any]] = []
     for pname, pval in numeric_params.items():
         for scale in PARAM_SCALES:
             scaled = type(pval)(pval * scale) if isinstance(pval, int) else pval * scale
-            params = manifest.runner_params({pname: scaled})
-            row: Dict[str, Any] = {
-                "param": pname,
-                "scale": scale,
-                "value": scaled,
-            }
-            try:
-                w = weights_fn(prices, macro, params)
-                res = run_weights_backtest(
-                    w,
-                    prices,
-                    **_ekw(engine_kw, manifest, 1.0),
-                )
-                row["sharpe_ratio"] = res.metrics["sharpe_ratio"]
-            except Exception as exc:  # record, don't abort the battery
-                row["error"] = str(exc)
-            rows.append(row)
-    return rows
+            tasks.append(
+                {
+                    "row": {"param": pname, "scale": scale, "value": scaled},
+                    "weights_fn": weights_fn,
+                    "prices": prices,
+                    "macro": macro,
+                    "params": manifest.runner_params({pname: scaled}),
+                    "engine_kwargs": engine_kwargs,
+                }
+            )
+    return _run_reruns(tasks, workers)
 
 
 def _pool_correlations(
@@ -839,6 +889,8 @@ def run_review(
     factory_config: Optional[FactoryConfig] = None,
     over_cap_reason: Optional[str] = None,
     final: bool = False,
+    sweep: bool = False,
+    workers: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Run the full rigor battery for one manifest and register the result.
 
@@ -858,11 +910,23 @@ def run_review(
             ledger and append a trial row. The manifest ``n_trials`` is a floor;
             the ledger is what makes DSR honest across repeated runs (the
             factory's multiple-testing control, §4.1).
+        sweep: Fast mode for parameter sweeps. Same primary stream, battery, gates
+            and ledger row; skips the tear sheet, both reports, the first-live
+            replay, the granularity report and the parameter reruns, and never
+            touches the pool (the bundle is not a full one). A sweep run still
+            counts as a trial.
+        workers: Parameter reruns: 1 = serial, n = n processes, None = auto
+            (processes only when the reruns are slow enough to pay for them).
 
     Returns:
         Dict with ``run_id``, ``verdict``, ``metrics``, ``gate_result``,
         ``artifacts`` (paths), and ``qc_status``.
     """
+    if sweep and final:
+        raise ValueError("the final run needs the full bundle: sweep cannot be final")
+    if sweep:
+        tearsheet, register = False, False
+    timer = StageTimer()
     if isinstance(manifest_or_path, (str, Path)):
         manifest = load_manifest(manifest_or_path)
         manifest_path = str(manifest_or_path)
@@ -929,6 +993,8 @@ def run_review(
     end = requested_end if final else str(embargo_start)
     forced_reasons: List[str] = []
 
+    timer.lap("setup")
+
     # ------------------------------------------------------------------
     # 1. Data
     # ------------------------------------------------------------------
@@ -968,6 +1034,8 @@ def run_review(
             raise RuntimeError(msg + " — fix the data or pass force=True")
         forced_reasons.append(msg)
 
+    timer.lap("data")
+
     # ------------------------------------------------------------------
     # 2. QC preflight
     # ------------------------------------------------------------------
@@ -988,6 +1056,8 @@ def run_review(
             "data QC FAIL overridden: "
             + "; ".join(f"{f.ticker}:{f.check}" for f in qc_report.failures)
         )
+
+    timer.lap("qc")
 
     # ------------------------------------------------------------------
     # 3. Strategy weights (the contract) + primary backtest
@@ -1016,11 +1086,14 @@ def run_review(
             execution_mode = "t+1_open approximated by a 2-bar shift (no open prices)"
     engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px)
 
+    timer.lap("weights")
+
     # D7: the vectorized run is the screen; the integer-share replay at design
     # capital is the primary stream every promotion number below reads.
     vectorized: BacktestResult = run_weights_backtest(
         weights, universe_prices, **engine_kw(1.0)
     )
+    timer.lap("vectorized")
     primary, replay_native, replay = run_replays(
         weights,
         universe_prices,
@@ -1031,7 +1104,9 @@ def run_review(
         shift_bars=shift,
         open_prices=open_px,
         rf_daily=rf_daily,
+        sweep=sweep,
     )
+    timer.lap("replay")
     baseline = equal_weight_baseline(
         universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
     )
@@ -1049,6 +1124,8 @@ def run_review(
         weights, universe_prices, cost_bps=manifest.cost_model.bps, shift_bars=shift
     )
 
+    timer.lap("baseline_performance_reconciliation")
+
     # ------------------------------------------------------------------
     # 4. Battery
     # ------------------------------------------------------------------
@@ -1058,12 +1135,23 @@ def run_review(
         primary.metrics["sharpe_ratio"],
         n_trials_effective=trial["n_trials_effective"],
     )
+    timer.lap("battery")
     cost_rows = _cost_sensitivity(
         weights, universe_prices, manifest, engine_kw=engine_kw
     )
-    param_rows = _param_sensitivity(
-        weights_fn, universe_prices, macro, manifest, engine_kw=engine_kw
-    )
+    timer.lap("cost_sensitivity")
+    param_rows: List[Dict[str, Any]] = []
+    param_mode: Dict[str, Any] = {"reruns": 0, "mode": "skipped (sweep)", "workers": 1}
+    if not sweep:  # informational: no gate or kill check reads these rows
+        param_rows, param_mode = _param_sensitivity(
+            weights_fn,
+            universe_prices,
+            macro,
+            manifest,
+            engine_kw=engine_kw,
+            workers=workers,
+        )
+    timer.lap("param_sensitivity")
     correlations = _pool_correlations(
         primary.daily_returns, manifest.strategy_id, run_manager, pool
     )
@@ -1112,6 +1200,8 @@ def run_review(
             "band_source": replay["band_source"],
         },
     )
+
+    timer.lap("gates")
 
     # ------------------------------------------------------------------
     # 5. Artifacts under a run_id
@@ -1193,6 +1283,7 @@ def run_review(
         manifest, run_id, metrics, baseline.metrics, gate_result, trial, replay
     )
     run_manager.save_text_artifact(run_id, "verdict.md", verdict_md)
+    timer.lap("artifacts")
 
     review_config = ReviewConfig(
         strategy_archetype=manifest.track.value,
@@ -1218,6 +1309,8 @@ def run_review(
         title=manifest.name,
     )
 
+    timer.lap("review_bundle_tearsheet")
+
     # Optional richer artifacts consumed by the professional report (artifact 03):
     # effective post-shift weights, the universe price frame, and the benchmark price
     # level. Additive bundle files — they unlock the buy/sell markers, buy-and-hold
@@ -1240,22 +1333,25 @@ def run_review(
     # Auto-render the chart-embedded markdown report (deliverable artifact 02) into the
     # run bundle. Never fail a completed review on report rendering.
     report_info: Dict[str, Any] = {"report_path": None}
-    try:
-        report_info = render_backtest_report(
-            run_id, run_root=output_dir, strategy_name=manifest.name
-        )
-    except Exception as exc:  # pragma: no cover - defensive
-        logger.warning("Backtest report rendering failed: %s", exc)
+    if not sweep:
+        try:
+            report_info = render_backtest_report(
+                run_id, run_root=output_dir, strategy_name=manifest.name
+            )
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.warning("Backtest report rendering failed: %s", exc)
 
     # Auto-render the professional, presentation-grade report (deliverable artifact 03)
     # into the run bundle. Additive — sits alongside artifact 02; never fails the review.
     pro_report_info: Dict[str, Any] = {"report_path": None}
-    try:
-        pro_report_info = render_professional_report(
-            run_id, run_root=output_dir, strategy_name=manifest.name
-        )
-    except Exception as exc:  # pragma: no cover - defensive
-        logger.warning("Professional report rendering failed: %s", exc)
+    if not sweep:
+        try:
+            pro_report_info = render_professional_report(
+                run_id, run_root=output_dir, strategy_name=manifest.name
+            )
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.warning("Professional report rendering failed: %s", exc)
+    timer.lap("reports")
 
     # ------------------------------------------------------------------
     # 6. Pool registration + trial-ledger write
@@ -1301,6 +1397,10 @@ def run_review(
             manifest.strategy_id, run_id=run_id, verdict=gate_result["verdict"]
         )
 
+    timer.lap("ledger_pool")
+    timings = timer.to_dict(sweep=sweep, param_reruns=param_mode)
+    run_manager.save_json_artifact(run_id, "timings.json", timings)
+
     logger.info(
         "Review complete: %s run_id=%s verdict=%s",
         manifest.strategy_id,
@@ -1315,6 +1415,7 @@ def run_review(
         "performance": performance,
         "reconciliation": reconciliation,
         "replay": replay,
+        "timings": timings,
         "gate_result": gate_result,
         "trial": trial,
         "qc_status": qc_report.status,

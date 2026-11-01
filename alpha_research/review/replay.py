@@ -170,16 +170,20 @@ def run_replays(
     shift_bars: int,
     open_prices: Optional[pd.DataFrame] = None,
     rf_daily: Optional[pd.Series] = None,
+    sweep: bool = False,
 ) -> Tuple[BacktestResult, NativeResult, Dict[str, Any]]:
     """Replay at design and first-live capital.
 
     Returns ``(primary, native, payload)``: the design-capital replay as the review's
     primary result, the native result behind it (trades, positions), and the
-    ``replay.json`` payload.
+    ``replay.json`` payload. ``sweep`` keeps only the design-capital replay (what the
+    gates read) and skips the first-live replay and the granularity report.
     """
     band, band_source = replay_band(config)
     design = config.design_capital()
     capitals: List[float] = list(dict.fromkeys([design, config.first_live_capital()]))
+    if sweep:
+        capitals = [design]
     rows: Dict[str, Dict[str, Any]] = {}
     primary: Optional[BacktestResult] = None
     primary_native: Optional[NativeResult] = None
@@ -214,7 +218,9 @@ def run_replays(
         "capitals": rows,
         "vectorized": dict(screening.metrics),
         "gap_vs_vectorized": _gap(primary, screening),
-        "granularity": granularity_report(
+        "granularity": None
+        if sweep
+        else granularity_report(
             weights[symbols],
             prices[symbols],
             config.report_levels(),
