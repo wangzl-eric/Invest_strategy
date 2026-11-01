@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-01: WP-1.5 macro event calendar in the lake; GDELT finance news archived forward (no news signals)
 # 2026-11-01: WP-1.4 range-vol and overnight-gap features built from the 1-minute bars
 # 2026-10-28: WP-1.1c research facade — reviews and signal bundles read the verified lake only (no network)
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
@@ -1123,3 +1124,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/signals/{bundle,spec}.py`, `tests/unit/test_range_features.py`, `tests/unit/test_signals_truncation.py`,
   `docs/data/` (ingest record and note).
 - Status: COMPLETE
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 1: WP-1.5 events and news
+- Event calendar: `official/events/us_macro/native`, 885 rows, 2000 to the published schedule. FOMC
+  statements come from the Fed's calendar pages (FRED release 101 is dated almost daily, so it is
+  unusable); CPI and NFP come from FRED's release calendar, keeping headline dates only (the calendar
+  also lists CPI seasonal-factor revisions and NFP corrections). Verified WARN, 13/13 known dates.
+  **Needs the owner's sign-off before the facade will serve it.**
+- News: surveyed GDELT and free API tiers, chose the GDELT GKG 15-minute files (no key or quota; the
+  DOC API returned 429 on every call). `gdelt/news/gkg_finance/native` keeps finance-theme article
+  metadata per UTC day with a receipt time. No news signal; reads stay refused until sign-off (D17).
+- A daily launchd job and installer are committed but not installed: it must run from the main
+  checkout after merge (`bash scripts/setup_events_news.sh`).
+- Files: `alpha_research/quant_data/connectors/{macro_calendar,gdelt_gkg}.py`,
+  `alpha_research/quant_data/pipelines/{ingest_events,archive_news}.py`,
+  `alpha_research/quant_data/{verify_events,research,spec}.py`, `scripts/{run,setup}_events_news.sh`,
+  `scripts/launchd/`, `tests/unit/test_events_news.py`,
+  `docs/data/history/2026-11-01_news_source_survey.md`, `docs/data/` (records),
+  `data/verification/official/`.
+- Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)

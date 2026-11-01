@@ -40,7 +40,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/global/native` | success 2026-10-24 · rows 182,236, sessions 1919-01-01 → 2026-10-26 | WARN 2026-10-24 | WARN 2026-10-24 | FRED-KI-1, FRED-KI-2 |
+| `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
+| `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
 
@@ -84,6 +86,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `features/futures/range_vol/cme/1d` — feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 ([ref](../../data_lake/features/futures/range_vol/cme/1d/_build_manifest.json))
 - `issue` `features/futures/range_vol/cme/1d` **RANGE-KI-1** — Held contract has no 1-minute bars on some sessions: the bars cover the three nearest expiries (c.0-c.2) and serial months can sit in front of the held active month (FUT-KI-4). Sessions without bars: GC 876, HG 1040, SI 1101, ZS 404, SR3 1235, ZQ 139, SDA 253 (others 0-7). Those rows are NaN. ZQ, SR3 and SDA are also too thin in the day session (under 60 traded minutes on most sessions).
 - `note` `features/futures/range_vol/cme/1d` — Sanity check (WP-1.4), sessions 2010-06-08 to 2026-10-23: ES Yang-Zhang 21d vs trailing close-to-close vol: correlation 0.969, median ratio 1.015; vs ATM IV30 0.839. Median overnight variance share ES 36%, CL 43%, ZN 33%. Largest gaps fall on known events: ES 2020-03-18/16/09 (-7.6%/-7.3%/-7.3%), CL 2020-03-09 (-27%) and 2020-04-21 (-31%), ZN 2016-06-24 (+1.6%). Traded day-session minutes match the windows: ES 390, CL 330, ZN 400. Derived dataset: the research facade gates it on the bars and the settle chain, so it has no sign-off of its own.
+- `ingest success` `official/events/us_macro/native` — rows 885 ([ref](../../data_lake/clean/official/events/us_macro/native/_ingest_manifest.json))
+- `verify WARN` `official/events/us_macro/native` — events 885; golden 13/13 ([ref](../../data/verification/official/events/us_macro/2026-11-01/report.json))
+- `ingest success` `gdelt/news/gkg_finance/native` — rows 6,436, sessions 2026-10-31 → 2026-10-31 ([ref](../../data_lake/clean/gdelt/news/gkg_finance/native/_manifests/2026-10-31.json))
+- `note` `gdelt/news/gkg_finance/native` — Source chosen after a survey of GDELT and free news-API tiers: GDELT GKG 15-minute files (no key, no quota). DOC API returned 429 on every call. Forward archive only, keyed by receipt time; first day 2026-10-31. No sign-off on purpose: facade reads stay refused until history accrues (D17). Daily launchd job awaits install from the main checkout after merge. ([ref](history/2026-11-01_news_source_survey.md))
+- `note` `official/events/us_macro/native` — Sources: Federal Reserve calendar pages for FOMC (FRED release 101 is dated almost daily, unusable) and FRED release calendar for CPI and NFP, headline dates only: FRED also lists CPI seasonal-factor revisions and NFP corrections. Rows 885 to the published schedule, 323 CPI, 323 NFP, 239 FOMC. Verification WARN: the three NFP outside_window dates are the real shutdown-delayed releases (2013-10-22, 2025-11-20, 2025-12-16). Awaiting owner sign-off. ([ref](../../data/verification/official/events/us_macro/2026-11-01/report.json))
 
 ### 2026-10-28
 
