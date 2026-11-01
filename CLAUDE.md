@@ -75,7 +75,7 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
     stats/           Statistical tests (PSR, deflated Sharpe, CPCV, bootstrap)
     costs/           Transaction cost & slippage models
     reporting/       Performance suite + Markdown / professional reports
-  review/            One-call review pipeline: manifest → QC → backtest → rigor battery
+  review/            One-call review pipeline: manifest → QC → backtest + replay → rigor battery
                      → artifacts under run_id → pool (python -m alpha_research.review)
   pool/              Strategy pool registry: lifecycle candidate→paper→live→retired,
                      SQLite state + CLI (python -m alpha_research.pool)
@@ -161,8 +161,9 @@ The mandatory path from idea to pool (philosophy & methodology:
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`
    (schema: `alpha_research/backtests/strategies/manifest.py`). Declare `n_trials`
    honestly — it feeds the DSR gate. Promotion rules are pre-committed here.
-4. `python -m alpha_research.review run <manifest>` — runs QC preflight, vectorized
-   backtest, walk-forward segments, PSR/DSR/MinBTL/bootstrap CI, cost (1×/2×/3×) and
+4. `python -m alpha_research.review run <manifest>` — runs QC preflight, a vectorized
+   backtest (the screen), an **integer-share replay on the native engine at design and
+   first-live capital** (the promotion numbers, `replay.json`, D7), walk-forward segments, PSR/DSR/MinBTL/bootstrap CI, cost (1×/2×/3×) and
    parameter (±20/40%) sensitivity, correlation vs active pool, equal-weight baseline,
    a **comprehensive performance suite** (`performance.json`: Sortino/Calmar/CAGR/VaR/
    CVaR/tail ratio/monthly+yearly tables/alpha-beta vs benchmark), an **independent

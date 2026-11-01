@@ -35,6 +35,38 @@ class BacktestResult:
     excess_returns: Optional[pd.Series] = None
 
 
+def summary_metrics(
+    net: pd.Series,
+    excess: pd.Series,
+    turnover: pd.Series,
+    cost_bps: float,
+    initial_cash: float = 100_000.0,
+) -> Dict[str, float]:
+    """Headline metrics of a net return stream (Sharpe on excess returns)."""
+    equity = (1.0 + net).cumprod() * initial_cash
+    peak = equity.cummax()
+    drawdown = (equity - peak) / peak
+
+    n_days = len(net)
+    vol = float(net.std() * np.sqrt(TRADING_DAYS))
+    sharpe = (
+        float(excess.mean() / excess.std() * np.sqrt(TRADING_DAYS))
+        if excess.std() > 0
+        else 0.0
+    )
+    total_return = float(equity.iloc[-1] / initial_cash - 1.0)
+    return {
+        "total_return": total_return,
+        "annualized_return": float((1 + total_return) ** (TRADING_DAYS / n_days) - 1),
+        "volatility": vol,
+        "sharpe_ratio": sharpe,
+        "max_drawdown": float(drawdown.min()),
+        "annual_turnover": float(turnover.mean() * TRADING_DAYS),
+        "cost_bps": float(cost_bps),
+        "n_days": float(n_days),
+    }
+
+
 def run_weights_backtest(
     weights: pd.DataFrame,
     prices: pd.DataFrame,
@@ -149,28 +181,7 @@ def run_weights_backtest(
         excess = net - rf
 
     equity = (1.0 + net).cumprod() * initial_cash
-    peak = equity.cummax()
-    drawdown = (equity - peak) / peak
-
-    n_days = len(net)
-    vol = float(net.std() * np.sqrt(TRADING_DAYS))
-    sharpe = (
-        float(excess.mean() / excess.std() * np.sqrt(TRADING_DAYS))
-        if excess.std() > 0
-        else 0.0
-    )
-    total_return = float(equity.iloc[-1] / initial_cash - 1.0)
-
-    metrics = {
-        "total_return": total_return,
-        "annualized_return": float((1 + total_return) ** (TRADING_DAYS / n_days) - 1),
-        "volatility": vol,
-        "sharpe_ratio": sharpe,
-        "max_drawdown": float(drawdown.min()),
-        "annual_turnover": float(turnover.mean() * TRADING_DAYS),
-        "cost_bps": float(cost_bps),
-        "n_days": float(n_days),
-    }
+    metrics = summary_metrics(net, excess, turnover, cost_bps, initial_cash)
 
     equity_curve = pd.DataFrame(
         {"date": equity.index, "portfolio_value": equity.values}
@@ -233,4 +244,9 @@ def equal_weight_baseline(
     )
 
 
-__all__ = ["BacktestResult", "run_weights_backtest", "equal_weight_baseline"]
+__all__ = [
+    "BacktestResult",
+    "equal_weight_baseline",
+    "run_weights_backtest",
+    "summary_metrics",
+]

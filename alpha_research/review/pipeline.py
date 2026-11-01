@@ -13,6 +13,9 @@ Artifact set per run (under ``data/backtest_runs/<run_id>/``):
     metrics.json            primary backtest metrics (RunManager)
     daily_returns.parquet   net daily returns
     equity_curve.parquet    equity curve
+    replay.json             executable replay: design + first-live capital, gap vs the
+                            vectorized engine, band, granularity report (WP-3.2)
+    replay_trades.parquet / replay_positions.parquet  fills and share holdings at design capital
     stats_battery.json      PSR/DSR/MinBTL/CI/segments/regime stats
     performance.json        comprehensive return/risk suite (Sortino/Calmar/CAGR/VaR/
                             CVaR/tail ratio/monthly+yearly tables/alpha-beta vs benchmark)
@@ -82,6 +85,7 @@ from alpha_research.review.ledger import (
     derive_hypothesis_id,
     manifest_spec_hash,
 )
+from alpha_research.review.replay import run_replays
 from alpha_research.review.validation import reconcile_reference_loop
 from core.universe import TradableRegistry
 
@@ -713,6 +717,25 @@ def _apply_compliance(
     return gate_result
 
 
+def _replay_line(replay: Dict[str, Any]) -> str:
+    """One verdict bullet: what the numbers above are and what else was run."""
+    design = f"{replay['design_capital']:.0f}"
+    others = [
+        f"USD {float(k):,.0f} Sharpe `{v['sharpe_ratio']:.3f}`"
+        for k, v in replay["capitals"].items()
+        if k != design
+    ]
+    band = f"{replay['band']:.2%}"
+    if replay["band_source"] != "factory_config":
+        band += " (provisional)"
+    text = (
+        f"- numbers above: executable replay at USD {replay['design_capital']:,.0f} "
+        f"(whole shares, fills {replay['fills']}, {replay['cost_model']}, band {band}); "
+        f"vectorized Sharpe `{replay['vectorized']['sharpe_ratio']:.3f}`"
+    )
+    return text + "".join(f"; {o}" for o in others)
+
+
 def _verdict_markdown(
     manifest: StrategyManifest,
     run_id: str,
@@ -720,6 +743,7 @@ def _verdict_markdown(
     baseline_metrics: Dict[str, float],
     gate_result: Dict[str, Any],
     trial: Optional[Dict[str, Any]] = None,
+    replay: Optional[Dict[str, Any]] = None,
 ) -> str:
     trial = trial or {}
     n_decl = trial.get("n_trials_declared", manifest.n_trials)
@@ -745,6 +769,11 @@ def _verdict_markdown(
         "| gate | value | threshold | passed |",
         "|------|-------|-----------|--------|",
     ]
+    if replay is not None:
+        lines.insert(
+            lines.index("## Gates (candidate → paper, pre-committed in manifest)") - 1,
+            _replay_line(replay),
+        )
     compliance = gate_result.get("compliance")
     if compliance is not None:
         if compliance["passed"] is None:
@@ -987,8 +1016,21 @@ def run_review(
             execution_mode = "t+1_open approximated by a 2-bar shift (no open prices)"
     engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px)
 
-    primary: BacktestResult = run_weights_backtest(
+    # D7: the vectorized run is the screen; the integer-share replay at design
+    # capital is the primary stream every promotion number below reads.
+    vectorized: BacktestResult = run_weights_backtest(
         weights, universe_prices, **engine_kw(1.0)
+    )
+    primary, replay_native, replay = run_replays(
+        weights,
+        universe_prices,
+        vectorized,
+        config=config,
+        cost_id=engine_kw.cost_model,
+        bps=manifest.cost_model.bps,
+        shift_bars=shift,
+        open_prices=open_px,
+        rf_daily=rf_daily,
     )
     baseline = equal_weight_baseline(
         universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
@@ -1062,7 +1104,13 @@ def run_review(
         final=final,
         embargo_months=embargo_months,
         loaders=(price_loader, macro_loader),
-        execution={"mode": execution_mode, "cost_model": engine_kw.cost_model},
+        execution={
+            "mode": execution_mode,
+            "cost_model": engine_kw.cost_model,
+            "engine": replay["engine"],
+            "band": replay["band"],
+            "band_source": replay["band_source"],
+        },
     )
 
     # ------------------------------------------------------------------
@@ -1078,6 +1126,7 @@ def run_review(
     run_id = run_cfg.run_id
 
     metrics = dict(primary.metrics)
+    metrics["vectorized_sharpe_ratio"] = vectorized.metrics["sharpe_ratio"]
     metrics["baseline_sharpe_ratio"] = baseline.metrics["sharpe_ratio"]
     metrics["sharpe_vs_baseline"] = (
         metrics["sharpe_ratio"] - baseline.metrics["sharpe_ratio"]
@@ -1089,6 +1138,25 @@ def run_review(
     run_dir = run_manager.get_run_dir(run_id)
     primary.daily_returns.to_frame("returns").to_parquet(
         run_dir / "daily_returns.parquet", engine="pyarrow"
+    )
+
+    run_manager.save_json_artifact(run_id, "replay.json", replay)
+    pd.DataFrame(
+        [
+            {
+                "date": t.dt,
+                "symbol": t.symbol,
+                "quantity": t.quantity,
+                "price": t.price,
+                "commission": t.commission,
+                "slippage": t.slippage,
+            }
+            for t in replay_native.trades
+        ],
+        columns=["date", "symbol", "quantity", "price", "commission", "slippage"],
+    ).to_parquet(run_dir / "replay_trades.parquet", engine="pyarrow")
+    replay_native.positions.reset_index(names="date").to_parquet(
+        run_dir / "replay_positions.parquet", engine="pyarrow"
     )
 
     run_manager.save_text_artifact(run_id, "manifest_snapshot.yaml", manifest.to_yaml())
@@ -1122,13 +1190,13 @@ def run_review(
         },
     )
     verdict_md = _verdict_markdown(
-        manifest, run_id, metrics, baseline.metrics, gate_result, trial
+        manifest, run_id, metrics, baseline.metrics, gate_result, trial, replay
     )
     run_manager.save_text_artifact(run_id, "verdict.md", verdict_md)
 
     review_config = ReviewConfig(
         strategy_archetype=manifest.track.value,
-        primary_engine="weights_contract_vectorized",
+        primary_engine=replay["engine"],
         report_backend="quantstats" if tearsheet else "none",
         data_source="quant_data.research (verified lake, no network)",
         date_coverage=f"{prices.index.min().date()} → {prices.index.max().date()}",
@@ -1246,6 +1314,7 @@ def run_review(
         "battery": battery,
         "performance": performance,
         "reconciliation": reconciliation,
+        "replay": replay,
         "gate_result": gate_result,
         "trial": trial,
         "qc_status": qc_report.status,

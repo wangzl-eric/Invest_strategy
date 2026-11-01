@@ -96,6 +96,54 @@ def size_book(
     return np.where(priced, new, current)
 
 
+class ShareSizer:
+    """Per-bar integer sizing for the native replay (``WeightsStrategy(sizer=...)``).
+
+    Holds the instrument terms for a fixed symbol list so each bar costs one
+    ``size_book`` call. ``__call__`` maps a target-weight dict, decision prices,
+    current (in-flight-inclusive) positions and equity to whole-lot holdings.
+    """
+
+    def __init__(
+        self,
+        symbols: Sequence[str],
+        *,
+        band: float = 0.0,
+        rounding: str = "down",
+        master: Optional[InstrumentMaster] = None,
+    ) -> None:
+        if rounding not in ROUNDING:
+            raise ValueError(f"rounding must be one of {ROUNDING}")
+        self.symbols = list(symbols)
+        self.band = float(band)
+        self.rounding = rounding
+        master = master if master is not None else load_instrument_master()
+        self.lots, self.mult = _lot_terms(self.symbols, master)
+        self.unknown_instruments = master.unknown(self.symbols)
+
+    def __call__(
+        self,
+        target: Dict[str, float],
+        prices: Dict[str, float],
+        positions: Dict[str, float],
+        equity: float,
+    ) -> Dict[str, float]:
+        tw = np.array([target.get(s, 0.0) for s in self.symbols], dtype=float)
+        px = np.array([prices.get(s, np.nan) for s in self.symbols], dtype=float)
+        cur = np.array([positions.get(s, 0.0) for s in self.symbols], dtype=float)
+        new = size_book(
+            tw,
+            px,
+            self.mult,
+            self.lots,
+            cur,
+            equity,
+            band=self.band,
+            rounding=self.rounding,
+        )
+        return dict(zip(self.symbols, new))
+
+
 @dataclass
 class RebalanceResult:
     """One rebalance: holdings, orders and their cost (USD unless noted)."""
@@ -340,6 +388,7 @@ def granularity_markdown(report: Dict[str, object]) -> str:
 
 __all__ = [
     "RebalanceResult",
+    "ShareSizer",
     "granularity_markdown",
     "granularity_report",
     "rebalance",

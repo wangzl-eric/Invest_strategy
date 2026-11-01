@@ -10,6 +10,7 @@ proposal.md ──► weights entrypoint ──► manifest.yaml ──► pytho
                                                               │
                        data QC preflight ◄────────────────────┤
                        vectorized backtest + EW baseline      │
+                       integer-share replay (promotion nos.)  │
                        walk-forward segments                  │
                        PSR / DSR / MinBTL / bootstrap CI      │
                        cost 1×/2×/3× + params ±20/40%         │

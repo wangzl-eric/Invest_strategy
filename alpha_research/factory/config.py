@@ -86,6 +86,11 @@ class FactoryConfig:
     def financing_spread(self) -> float:
         return float(self._get("costs", "financing_spread"))
 
+    def no_trade_band_weight(self) -> Optional[float]:
+        """``execution.no_trade_band_weight`` (per name), or None when unset."""
+        value = (self.raw.get("execution") or {}).get("no_trade_band_weight")
+        return None if value is None else float(value)
+
     # -- kill / rigor --------------------------------------------------------
     def kill_thresholds(self) -> Dict[str, float]:
         return {k: float(v) for k, v in self._get("gates", "kill_thresholds").items()}
