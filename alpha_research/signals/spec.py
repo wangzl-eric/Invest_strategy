@@ -41,7 +41,7 @@ _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_]*$")
 class SignalInput(BaseModel):
     """One block of bundle data: a lake kind and the ids to load."""
 
-    kind: Literal["etf_bars", "fred", "futures_curve"]
+    kind: Literal["etf_bars", "fred", "futures_curve", "option_features"]
     ids: List[str]
 
     @field_validator("ids")

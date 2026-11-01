@@ -250,33 +250,56 @@ def levered_weights(prices, macro, params):
 
 @pytest.mark.unit
 class TestDefaultLoaders:
+    """The defaults read the research facade (full coverage: test_research_facade)."""
+
+    @staticmethod
+    def _bars(tickers):
+        dates = list(pd.bdate_range("2020-01-01", periods=3))
+        rows = [
+            {
+                "date": d,
+                "reference_date": d,
+                "id": t,
+                "open": 99.0,
+                "close": 100.0,
+                "tr_index": 110.0 + i,
+            }
+            for t in tickers
+            for i, d in enumerate(dates)
+        ]
+        frame = pd.DataFrame(rows)
+        frame.attrs.update(verification=["etf@ts"], missing=[])
+        return frame
+
     def test_default_price_loader_pivots(self, monkeypatch):
         from alpha_research.review import pipeline
 
-        long_df = pd.DataFrame(
-            {
-                "date": list(pd.bdate_range("2020-01-01", periods=3)) * 2,
-                "ticker": ["SPY"] * 3 + ["TLT"] * 3,
-                "close": [100.0, 101.0, 102.0, 50.0, 49.0, 51.0],
-            }
+        monkeypatch.setattr(
+            "alpha_research.quant_data.research.load",
+            lambda kind, ids, start, end, research_clock: self._bars(ids),
         )
         monkeypatch.setattr(
-            "alpha_research.quant_data.api.get_data",
-            lambda tickers, start, end: long_df.copy(),
+            "alpha_research.quant_data.research.etf_inception",
+            lambda ids: {t: None for t in ids},
         )
         wide = pipeline.default_price_loader(["SPY", "TLT"], "2020-01-01", "2020-02-01")
         assert list(wide.columns) == ["SPY", "TLT"]
         assert isinstance(wide.index, pd.DatetimeIndex)
         assert wide.index.is_monotonic_increasing
+        assert wide["SPY"].iloc[0] == 110.0  # total-return index, not the raw close
+        assert wide.attrs["verification"] == ["etf@ts"]
 
-    def test_default_price_loader_empty(self, monkeypatch):
+    def test_default_price_loader_missing_ticker_raises(self, monkeypatch):
         from alpha_research.review import pipeline
 
-        monkeypatch.setattr(
-            "alpha_research.quant_data.api.get_data",
-            lambda tickers, start, end: pd.DataFrame(),
-        )
-        assert pipeline.default_price_loader(["SPY"], "2020-01-01", "2020-02-01").empty
+        def load(kind, ids, start, end, research_clock):
+            frame = self._bars(["SPY"])
+            frame.attrs["missing"] = ["XLK"]
+            return frame
+
+        monkeypatch.setattr("alpha_research.quant_data.research.load", load)
+        with pytest.raises(pipeline.MissingLakeDataError, match="XLK"):
+            pipeline.default_price_loader(["SPY", "XLK"], "2020-01-01", "2020-02-01")
 
     def test_default_macro_loader_no_ids(self):
         from alpha_research.review import pipeline
@@ -291,29 +314,28 @@ class TestDefaultLoaders:
         raw = pd.DataFrame(
             {
                 "date": pd.bdate_range("2020-01-01", periods=5),
-                "series_id": "DGS10",
+                "id": "DGS10",
                 "value": [1.0, 1.1, 1.2, 1.3, 1.4],
             }
         )
+        raw.attrs["verification"] = ["fred@ts"]
         monkeypatch.setattr(
-            "alpha_research.quant_data.api.get_data",
-            lambda series_ids, start, end, source, pit: raw.copy(),
-        )
-        monkeypatch.setattr(
-            "alpha_research.quant_data.pit.as_of_series",
-            lambda raw_df, sid, index: pd.Series(1.0, index=index),
+            "alpha_research.quant_data.research.load",
+            lambda kind, ids, start, end, research_clock: raw.copy(),
         )
         out = pipeline.default_macro_loader(["DGS10"], "2020-01-01", "2020-02-01", idx)
         assert "DGS10" in out
         assert out["DGS10"].index.equals(idx)
+        assert out["DGS10"].iloc[-1] == 1.4
+        assert out["DGS10"].attrs["verification"] == ["fred@ts"]
 
     def test_default_macro_loader_empty_raw(self, monkeypatch):
         from alpha_research.review import pipeline
 
         idx = pd.bdate_range("2020-01-01", periods=5)
         monkeypatch.setattr(
-            "alpha_research.quant_data.api.get_data",
-            lambda series_ids, start, end, source, pit: pd.DataFrame(),
+            "alpha_research.quant_data.research.load",
+            lambda kind, ids, start, end, research_clock: pd.DataFrame(),
         )
         assert (
             pipeline.default_macro_loader(["DGS10"], "2020-01-01", "2020-02-01", idx)

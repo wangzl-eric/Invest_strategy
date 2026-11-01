@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-28: WP-1.1c research facade — reviews and signal bundles read the verified lake only (no network)
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
 # 2026-10-24: WP-2.2c conditional screen mode; trend gate on equity risk parity — pre-registered PASS at matched vol
@@ -1084,4 +1085,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   insurance). **VIX3M ingest approved** (FRED VXVCLS, verified) to run the pre-registered IDEA-047
   gate test against a trailing realised-vol gate (VERDICT-002).
 - Files: `knowledge/reports/IDEAS.md` (IDEA-017, IDEA-001), `docs/data/{ledger.jsonl,DATA_TRACKER.md}` (sign-off).
+- Status: COMPLETE
+
+### 2026-10-28 — EXECUTION_PLAN v2 Phase 1: WP-1.1c research facade
+- New `alpha_research/quant_data/research.py`: `load(kind, ids, start, end, research_clock)` over
+  the lake only (no network). Kinds: `etf_bars`, `fred`, `futures_curve`, `option_features`. Rows
+  are keyed by availability date; the research clock cuts by availability. A read is refused
+  (`UnverifiedDataError`) unless every source dataset has a PASS / WARN sign-off in the data ledger
+  (`allow_unverified=True` for exploration only). Derived kinds are gated on their source chains.
+  The sign-off ids used are stamped on `frame.attrs["verification"]`.
+- Review defaults switch to the facade. Prices are the lake's forward **total-return index** (before:
+  the yfinance adjusted close), with the open on the same basis for t+1-open fills. Inception = the
+  first lake session (full-history ingest). The lineage in `review.json` lists the sign-off ids.
+  A ticker outside the ETF lake now raises `MissingLakeDataError` instead of downloading. The
+  sector SPDRs of the two retired strategies are not in the lake, so a re-run of those reviews
+  needs an ingest first.
+- Signal bundle loaders now go through the facade (same gate); new bundle kind `option_features`
+  (WP-1.2 IV features, `bundle.options(field)`).
+- Files: `alpha_research/quant_data/research.py`, `alpha_research/review/pipeline.py`,
+  `alpha_research/signals/{bundle,spec}.py`, `alpha_research/backtests/reporting/professional_report.py`,
+  `docs/guides/strategy_pool_workflow.md`, `tests/unit/test_research_facade.py`, `tests/unit/test_review_pipeline.py`,
+  `tests/unit/test_signals_truncation.py`.
 - Status: COMPLETE
