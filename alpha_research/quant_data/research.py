@@ -28,6 +28,11 @@ Usage::
     bars = research.load("etf_bars", ["SPY", "TLT"], "2015-01-01", research_clock="2024-12-31")
     bars.attrs["verification"]        # ['yfinance/bars/etf_us/1d@2026-10-24T16:26:21+00:00']
     close = research.wide(bars, "tr_index")
+
+``events`` and ``news`` are long-only (their fields are not numeric): use
+:func:`load`, not :func:`wide`. No news kind is in the signal bundle, and the news
+dataset has no sign-off, so a read needs ``allow_unverified=True`` until history
+has accrued (EXECUTION_PLAN D17).
 """
 
 from __future__ import annotations
@@ -226,6 +231,38 @@ def _read_option_features(ids, start, end, settings) -> pd.DataFrame:
     return _long(df, "underlying", KINDS["option_features"].fields)
 
 
+def _read_events(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.lake import scan
+
+    df = scan(
+        kind="events",
+        universe="us_macro",
+        provider="official",
+        start=start,
+        end=end,
+        filters={"event": list(ids)},
+        settings=settings,
+    )
+    return _long(df, "event", KINDS["events"].fields)
+
+
+def _read_news(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.lake import scan
+
+    df = scan(
+        kind="news",
+        universe="gkg_finance",
+        provider="gdelt",
+        start=start,
+        end=end,
+        settings=settings,
+    )
+    if not df.empty:  # an article with two topics is one row per topic here
+        df = df.assign(topic=df["topics"].str.split(";")).explode("topic")
+        df = df[df["topic"].isin(ids)]
+    return _long(df, "topic", KINDS["news"].fields)
+
+
 def _read_futures_range_vol(ids, start, end, settings) -> pd.DataFrame:
     from alpha_research.quant_data.futures.range_features import read_features
 
@@ -266,6 +303,16 @@ KINDS: Dict[str, Kind] = {
         reader=_read_futures_curve,
         datasets=lambda ids: ("databento/futures_chain/cme/1d",),
         fields=("carry", "slope", "curvature", "roll_yield"),
+    ),
+    "events": Kind(
+        reader=_read_events,
+        datasets=lambda ids: ("official/events/us_macro/native",),
+        fields=("event_at", "scheduled", "time_exact", "has_sep"),
+    ),
+    "news": Kind(
+        reader=_read_news,
+        datasets=lambda ids: ("gdelt/news/gkg_finance/native",),
+        fields=("published_at", "source", "url", "title", "tone"),
     ),
     "futures_range_vol": Kind(
         reader=_read_futures_range_vol,
