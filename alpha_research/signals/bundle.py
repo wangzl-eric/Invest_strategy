@@ -28,6 +28,18 @@ KIND_FIELDS: Dict[str, tuple[str, ...]] = {
     "etf_bars": ("open", "high", "low", "close", "volume", "ret_total", "tr_index"),
     "fred": ("value",),
     "futures_curve": ("carry", "slope", "curvature", "roll_yield"),
+    "futures_range_vol": (
+        "gap",
+        "intraday",
+        "parkinson_21",
+        "garman_klass_21",
+        "rogers_satchell_21",
+        "rv_5m_21",
+        "yang_zhang_21",
+        "gap_vol_21",
+        "overnight_share_21",
+        "gap_z",
+    ),
     "option_features": (
         "atm_iv_30",
         "atm_iv_90",
@@ -78,6 +90,10 @@ class SignalBundle:
 
     def curve(self, field_name: str = "carry") -> pd.DataFrame:
         return self.get("futures_curve", field_name)
+
+    def range_vol(self, field_name: str = "yang_zhang_21") -> pd.DataFrame:
+        """Range-vol and overnight-gap features by futures root."""
+        return self.get("futures_range_vol", field_name)
 
     def options(self, field_name: str = "atm_iv_30") -> pd.DataFrame:
         """Constant-maturity option features by underlying (e.g. ``ES``)."""
