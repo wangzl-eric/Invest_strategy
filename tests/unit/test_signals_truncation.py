@@ -16,6 +16,7 @@ IDS = {
     "etf_bars": ["SPY", "TLT", "GLD", "EEM", "HYG"],
     "fred": ["DTB3", "T10Y2Y"],
     "futures_curve": ["CL", "GC"],
+    "option_features": ["ES"],
 }
 CUTOFFS = (180, 320, 450)  # row positions in the 520-session calendar
 

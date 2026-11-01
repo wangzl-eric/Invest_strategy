@@ -105,9 +105,18 @@ are allowed; `retired` is terminal. Every transition is appended to `state_histo
 timestamp and reason. State lives in the `strategy_pool` table (`core/models.py`); the
 manifest in git remains the canonical spec.
 
-## 4. Point-in-time discipline (macro data)
+## 4. Point-in-time discipline and the research facade
 
-`quant_data.api.get_data` ships macro/FRED series **availability-dated by default**
+Reviews and signal bundles read data only through the research facade
+`alpha_research/quant_data/research.py` (`load(kind, ids, start, end, research_clock)`):
+the verified lake only, no network. Every row is keyed by the date it became known; the research
+clock (the embargo cutoff) cuts by that date. A read is refused unless every source dataset has a
+PASS / WARN sign-off in `docs/data/ledger.jsonl`, and the sign-offs used are listed in the run's
+data lineage. Review prices are the lake's total-return index. A ticker that is not in the lake
+fails the review: add it to `config/universe/etf_lake.yaml`, ingest it and sign it off first.
+
+For ad-hoc work outside reviews,
+`quant_data.api.get_data` (local first, network fallback) ships macro/FRED series **availability-dated by default**
 (`pit=True`): each observation's date is shifted by a conservative publication lag
 (`quant_data/pit.py`, e.g. CPI +45d, employment +38d, market-derived series +1d; unknown
 series get a spacing-based conservative fallback + warning). The original reference date is
