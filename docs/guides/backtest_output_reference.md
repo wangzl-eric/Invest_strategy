@@ -3,7 +3,8 @@
 > Created 2026-06-14. How a strategy plugs into the **one shared backtester**, and the
 > full set of results every run produces. Grounding: `RESEARCH_PHILOSOPHY.md` §4 (rigor
 > battery), `docs/guides/alpha_factory_workflow.md` (stages), `strategy_pool_workflow.md`
-> (commands). The engine is `alpha_research/review/` (vectorized, primary; D7).
+> (commands). The engine is `alpha_research/review/`: the vectorized run is the screen, and
+> the integer-share replay on the native engine produces the promotion numbers (D7, WP-3.2).
 
 ## The shared backtester is a node graph
 
@@ -55,7 +56,9 @@ Every run emits the same comprehensive set:
 |---|---|
 | `metrics.json` | headline: Sharpe, ann. return/vol, max DD, turnover, **+ CAGR, Sortino, Calmar, tail ratio, win rate, profit factor, max-DD duration** |
 | `performance.json` | **comprehensive return/risk suite** (see groups below) |
-| `engine_reconciliation.json` | vectorized engine vs an **independent event-driven replay** — `reconciled: true` corroborates the result; a divergence flags a shift/cost/look-ahead bug |
+| `replay.json` | **executable replay** (WP-3.2): whole shares, IBKR per-order commissions, next-open fills, cash and financing, at design and first-live capital; the gap vs the vectorized run, the no-trade band and its source, and the granularity report at $25k / $50k / $100k. `metrics.json`, `daily_returns.parquet` and the battery all read the design-capital replay |
+| `replay_trades.parquet` / `replay_positions.parquet` | every fill, and daily share holdings, at design capital |
+| `engine_reconciliation.json` | vectorized engine vs an **independent reference loop** — `reconciled: true` corroborates the result; a divergence flags a shift/cost/look-ahead bug |
 | `stats_battery.json` | PSR, DSR (deflated by ledger n_trials), MinBTL, Sharpe CI, walk-forward segments, regime-conditional Sharpe |
 | `sensitivity.json` | cost 1×/2×/3× and every numeric parameter ±20/40% |
 | `correlations.json` | pairwise \|ρ\| vs every active pool strategy |

@@ -53,7 +53,9 @@ class Context:
         self.prices = prices  # latest close per symbol at `now`
         self.equity = equity
         self.current_weights = weights
-        self.positions = positions  # symbol -> share quantity
+        # symbol -> share quantity, INCLUDING orders already sent but not yet
+        # filled (execution_delay >= 2), so a strategy never re-sends them.
+        self.positions = positions
         self.pending_orders: List[Order] = []
         self._target_weights: Optional[Dict[str, float]] = None
 
@@ -74,6 +76,11 @@ class Context:
         current_value = self.positions.get(symbol, 0.0) * price
         delta_shares = (target_value - current_value) / price
         self.order_shares(symbol, delta_shares)
+
+    def order_target_shares(self, shares: Dict[str, float]) -> None:
+        """Trade every symbol in ``shares`` (or held) to that share count."""
+        for sym in sorted(set(shares) | set(self.positions)):
+            self.order_shares(sym, shares.get(sym, 0.0) - self.positions.get(sym, 0.0))
 
     def order_target_weights(self, weights: Dict[str, float]) -> None:
         """Rebalance the whole book to a ``{symbol: weight}`` target map.
@@ -132,6 +139,11 @@ class WeightsStrategy(Strategy):
     (default) it re-issues a full rebalance every bar (matching the vectorized
     engine's daily mark-to-target); set it False to trade only when the target
     row actually changes (lower turnover, more realistic).
+
+    ``sizer`` (e.g. ``alpha_research.portfolio.sizing.ShareSizer``) switches to
+    integer shares: ``sizer(target, prices, positions, equity) -> {symbol:
+    shares}``; its no-trade band and one-lot hysteresis decide whether a bar
+    trades, so the strategy checks every bar (D11: daily check + band).
     """
 
     def __init__(
@@ -140,29 +152,45 @@ class WeightsStrategy(Strategy):
         *,
         name: str = "weights",
         rebalance_every_bar: bool = True,
+        sizer: Optional[
+            Callable[
+                [Dict[str, float], Dict[str, float], Dict[str, float], float],
+                Dict[str, float],
+            ]
+        ] = None,
     ) -> None:
         if not isinstance(weights.index, pd.DatetimeIndex):
             raise ValueError("weights must have a DatetimeIndex")
         self.weights = weights.sort_index()
         self.name = name
         self.rebalance_every_bar = rebalance_every_bar
+        self.sizer = sizer
         self._last_target: Optional[Dict[str, float]] = None
+        # Issued rows only: an all-NaN row means "no new target — hold the
+        # previous one" (the weights-contract rule). Looked up by binary search
+        # (O(log n) per bar instead of slicing the frame every bar).
+        issued = self.weights.dropna(how="all")
+        self._issued_index = issued.index
+        self._issued_rows = [
+            {k: float(v) for k, v in row.items() if v == v}  # drop NaNs
+            for row in issued.to_dict("records")
+        ]
 
     def _target_as_of(self, now: datetime) -> Optional[Dict[str, float]]:
-        rows = self.weights.loc[:now]
-        if rows.empty:
+        pos = self._issued_index.searchsorted(pd.Timestamp(now), side="right") - 1
+        if pos < 0:
             return None
-        # Carry forward the most recent *issued* target: an all-NaN row means
-        # "no new target — hold the previous one" (the weights-contract rule).
-        issued = rows.dropna(how="all")
-        if issued.empty:
-            return None
-        latest = issued.iloc[-1]
-        return {k: float(v) for k, v in latest.items() if v == v}  # drop NaNs
+        return self._issued_rows[pos]
 
     def on_bar(self, ctx: Context) -> None:
         target = self._target_as_of(ctx.now)
         if target is None:
+            return
+        if self.sizer is not None:
+            ctx._target_weights = dict(target)
+            ctx.order_target_shares(
+                self.sizer(target, ctx.prices, ctx.positions, ctx.equity)
+            )
             return
         if not self.rebalance_every_bar and target == self._last_target:
             return

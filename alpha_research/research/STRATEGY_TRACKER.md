@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-01: WP-3.2 native replay is the review's primary stream; band width left to the owner
 # 2026-10-28: WP-3.1 instrument master + integer sizing; granularity report at 25k/50k/100k
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
@@ -1103,3 +1104,33 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/backtests/costs/ibkr.py`, `alpha_research/review/pipeline.py` (import only),
   `alpha_research/factory/config.py`, `tests/unit/test_sizing.py`.
 - Status: COMPLETE (PR open)
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 3: WP-3.2 native engine inside the review
+- `alpha_research/review/replay.py`: the review replays the weights through the native engine at
+  design (USD 100k) and first-live (USD 50k) capital, with whole shares, IBKR per-order commissions,
+  slippage on the fill, next-open fills and a cash and financing leg. **The USD 100k replay is now the
+  primary stream** for metrics, PSR/DSR, kills, spanning and correlations. Cost and parameter
+  sensitivity and the equal-weight baseline stay vectorized. New artifacts: `replay.json`,
+  `replay_trades.parquet`, `replay_positions.parquet`.
+- Engine fixes: `exec_prices` exposed in `backtest_weights` (MOO = opens + `execution_delay=1`);
+  orders in flight now count as held, which stops duplicate orders at delay >= 2 (the new test fails
+  without the fix); target lookup is a binary search instead of a frame slice per bar; the first fill
+  day stays in the return stream (it was dropped with its commission for delay >= 1).
+- Band width: `execution.no_trade_band` is `true` in `factory_config.yaml` but has no width, and that
+  file is owner-only. The replay uses a provisional 1% (`PROVISIONAL_BAND`, `band_source` in
+  `replay.json`) until the owner sets `execution.no_trade_band_weight`. An agent edit to the config
+  was made and reverted the same session; it was never committed.
+- Bridge, Track A risk-parity book, lake data to 2025-04-24, Tiered + 2 bps, USD 100k: vectorized
+  frictionless Sharpe 0.412 → replay frictionless 0.403 (0.12 bp/day apart: the engines reconcile) →
+  whole shares 0.405 → 1% band 0.441 → commission 0.439 → slippage 0.438. Vectorized net is 0.390.
+- Warning: the replay beats the vectorized run only because of the band. Replay Sharpe by band on the
+  same window: 0% 0.357, 0.25% 0.397, 0.5% 0.406, 1% 0.438, 2% 0.427, 3% 0.368, 5% 0.439. Noisy and
+  not monotonic, a 0.08 range on one book, so the band must be set on cost and tracking grounds and
+  never chosen from Sharpe. The return gap to vectorized sits mostly in 2008, 2009 and 2020.
+- Limits: review prices are back-adjusted, so past share counts and per-share fees are approximate;
+  no volume limit at the open.
+- Files: `alpha_research/review/{replay,pipeline,engine}.py`,
+  `alpha_research/backtests/native/{api,engine,strategy}.py`, `alpha_research/backtests/costs/ibkr.py`,
+  `alpha_research/portfolio/sizing.py`, `alpha_research/factory/config.py`,
+  `alpha_research/backtests/reporting/professional_report.py`, docs, `tests/unit/test_replay.py`.
+- Status: COMPLETE (PR open; band width waits on the owner)

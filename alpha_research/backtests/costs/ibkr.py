@@ -29,6 +29,8 @@ from typing import Dict, Optional
 import numpy as np
 import pandas as pd
 
+from alpha_research.backtests.costs.transaction_costs import CostModel
+
 # cost model id -> IBKR fee schedule (None = flat proportional bps)
 # ibkr_tiered third-party fees (2026-10-24 estimates; revisit when IBKR or the
 # SEC change their schedules):
@@ -103,6 +105,16 @@ class IBKRFixedCost:
         return float(self.order_fees([shares], [price])[0][0])
 
 
+@dataclass(frozen=True)
+class IBKRCommission(CostModel):
+    """``CostModel`` adapter: the native broker's per-fill commission (USD)."""
+
+    schedule: IBKRFixedCost
+
+    def calculate_cost(self, quantity: float, price: float, **context) -> float:
+        return self.schedule.commission(quantity, price)
+
+
 def ibkr_cost(cost_id: str, nav: float, **kw) -> Optional[IBKRFixedCost]:
     """``IBKRFixedCost`` for a ``COST_MODELS`` id (None for ``proportional``)."""
     if cost_id not in COST_MODELS:
@@ -113,4 +125,4 @@ def ibkr_cost(cost_id: str, nav: float, **kw) -> Optional[IBKRFixedCost]:
     return None if fee is None else IBKRFixedCost(nav=nav, **fee, **kw)
 
 
-__all__ = ["COST_MODELS", "IBKRFixedCost", "ibkr_cost"]
+__all__ = ["COST_MODELS", "IBKRCommission", "IBKRFixedCost", "ibkr_cost"]
