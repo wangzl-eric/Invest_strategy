@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-10-28: WP-3.1 instrument master + integer sizing; granularity report at 25k/50k/100k
 # 2026-11-01: WP-1.5 macro event calendar in the lake; GDELT finance news archived forward (no news signals)
 # 2026-11-01: WP-1.4 range-vol and overnight-gap features built from the 1-minute bars
 # 2026-10-28: WP-1.1c research facade — reviews and signal bundles read the verified lake only (no network)
@@ -1089,6 +1090,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md` (IDEA-017, IDEA-001), `docs/data/{ledger.jsonl,DATA_TRACKER.md}` (sign-off).
 - Status: COMPLETE
 
+### 2026-10-28 — EXECUTION_PLAN v2 Phase 3: WP-3.1 instrument master + integer sizing
+- `config/instruments.yaml` + `core/instruments.py` (`InstrumentSpec`, `load_instrument_master`):
+  lot size, multiplier, tick and currency for every lake ETF and the core pool (a test keeps them in
+  sync). Extends the dashboard A4 instrument layer instead of a second module.
+- `alpha_research/portfolio/sizing.py`: weights → whole-lot shares (round toward zero), one-lot
+  hysteresis (no churn from a fee or a cent of drift), a no-trade band (a zero target always exits),
+  IBKR per-order fees and the minimum-commission drag; `granularity_report` at the factory's report
+  levels. `costs/ibkr.py` gains `order_fees` and now holds the `COST_MODELS` presets.
+- Finding (equal-weight monthly book, 18 Track A ETFs, lake closes 2012-01 → 2025-04, Tiered): with no
+  band, re-trading daily drift costs ~43–50 bps/yr of NAV, almost all of it the USD 0.35 minimum
+  (500–1,400 orders/yr). A 1% band cuts it to 0.5–1.5 bps/yr (11–12 orders/yr) at the price of ~6%
+  mean tracking error to target. The WP-3.2 replay therefore needs a band (or trade-on-change).
+- Files: `config/instruments.yaml`, `core/instruments.py`, `alpha_research/portfolio/sizing.py`,
+  `alpha_research/backtests/costs/ibkr.py`, `alpha_research/review/pipeline.py` (import only),
+  `alpha_research/factory/config.py`, `tests/unit/test_sizing.py`.
+- Status: COMPLETE (PR open)
 ### 2026-10-28 — EXECUTION_PLAN v2 Phase 1: WP-1.1c research facade
 - New `alpha_research/quant_data/research.py`: `load(kind, ids, start, end, research_clock)` over
   the lake only (no network). Kinds: `etf_bars`, `fred`, `futures_curve`, `option_features`. Rows
