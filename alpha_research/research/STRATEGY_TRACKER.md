@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-01: WP-1.4 range-vol and overnight-gap features built from the 1-minute bars
 # 2026-10-28: WP-1.1c research facade — reviews and signal bundles read the verified lake only (no network)
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
@@ -1106,4 +1107,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/signals/{bundle,spec}.py`, `alpha_research/backtests/reporting/professional_report.py`,
   `docs/guides/strategy_pool_workflow.md`, `tests/unit/test_research_facade.py`, `tests/unit/test_review_pipeline.py`,
   `tests/unit/test_signals_truncation.py`.
+- Status: COMPLETE
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 1: WP-1.4 range-vol and overnight-gap features
+- New `alpha_research/quant_data/futures/range_features.py`: daily, per root, on the contract held
+  going into the session (known strictly before it). Parkinson, Garman-Klass, Rogers-Satchell, 5-minute
+  realised vol, Yang-Zhang, overnight gap, gap vol, overnight variance share, gap z-score. Day session =
+  the conventional open to the settlement time; gaps are same-contract, so a roll is never a gap.
+- New `lake.get_futures_bars`; facade kind `futures_range_vol`, gated on the 1-minute bars and the settle
+  chain; bundle accessor `bundle.range_vol(field)`.
+- Sanity on ES, CL, ZN: ES Yang-Zhang 21d vs trailing close-to-close vol 0.97 correlation, median ratio
+  1.015. Largest gaps fall on known events (ES March 2020; CL 2020-03-09 and April 2020; ZN 2016-06-24).
+- Features only: no signal was tested, so nothing here adds a trial.
+- Files: `alpha_research/quant_data/{lake,research}.py`, `alpha_research/quant_data/futures/range_features.py`,
+  `alpha_research/signals/{bundle,spec}.py`, `tests/unit/test_range_features.py`, `tests/unit/test_signals_truncation.py`,
+  `docs/data/` (ingest record and note).
 - Status: COMPLETE

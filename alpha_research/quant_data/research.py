@@ -18,7 +18,7 @@ data through :func:`load`. Three rules hold here, in one place:
    a warning and records the gap on the frame. The sign-offs used are stamped
    on ``frame.attrs["verification"]`` so every artifact can cite them.
 
-Derived kinds (``futures_curve``, ``option_features``) are computed from or
+Derived kinds (``futures_curve``, ``futures_range_vol``, ``option_features``) are computed from or
 built on signed-off chains; they are gated on those source datasets.
 
 Usage::
@@ -226,6 +226,19 @@ def _read_option_features(ids, start, end, settings) -> pd.DataFrame:
     return _long(df, "underlying", KINDS["option_features"].fields)
 
 
+def _read_futures_range_vol(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.futures.range_features import read_features
+
+    try:
+        df = read_features(settings=settings)
+    except FileNotFoundError:
+        df = pd.DataFrame()
+    if not df.empty:
+        ref = pd.to_datetime(df["reference_date"])
+        df = df[(ref >= start) & (ref <= end) & df["root"].isin(ids)]
+    return _long(df, "root", KINDS["futures_range_vol"].fields)
+
+
 def _option_feature_inputs(ids: Sequence[str]) -> tuple[str, ...]:
     """The signed-off inputs of the IV build (its manifest ``inputs``)."""
     from alpha_research.quant_data.options.spec import load_parents
@@ -253,6 +266,25 @@ KINDS: Dict[str, Kind] = {
         reader=_read_futures_curve,
         datasets=lambda ids: ("databento/futures_chain/cme/1d",),
         fields=("carry", "slope", "curvature", "roll_yield"),
+    ),
+    "futures_range_vol": Kind(
+        reader=_read_futures_range_vol,
+        datasets=lambda ids: (
+            "databento/bars/cme_futures/1m",
+            "databento/futures_chain/cme/1d",
+        ),
+        fields=(
+            "gap",
+            "intraday",
+            "parkinson_21",
+            "garman_klass_21",
+            "rogers_satchell_21",
+            "rv_5m_21",
+            "yang_zhang_21",
+            "gap_vol_21",
+            "overnight_share_21",
+            "gap_z",
+        ),
     ),
     "option_features": Kind(
         reader=_read_option_features,
