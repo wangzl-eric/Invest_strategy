@@ -30,6 +30,7 @@ make serve-frontend                    # Dash on :8050
 
 # Strategy pool & one-call review (Phase 1, see EXECUTION_PLAN.md)
 python -m alpha_research.review run alpha_research/research/pool/<id>/manifest.yaml
+python -m alpha_research.review run <manifest> --sweep --workers 4   # fast: no reports or pool, still a trial
 python -m alpha_research.review report <run_id> --out <strategy_folder>      # chart-embedded 02_BACKTEST_REPORT.md
 python -m alpha_research.review report-pro <run_id> --out <strategy_folder>  # presentation-grade 03_PROFESSIONAL_REPORT.md
 python -m alpha_research.pool list                                  # pool overview

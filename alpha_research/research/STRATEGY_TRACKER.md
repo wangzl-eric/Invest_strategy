@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-01: WP-3.3 review throughput: stage timings, adaptive parallel reruns, sweep mode
 # 2026-11-01: WP-3.2 native replay is the review's primary stream; band width left to the owner
 # 2026-10-28: WP-3.1 instrument master + integer sizing; granularity report at 25k/50k/100k
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
@@ -1134,3 +1135,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/portfolio/sizing.py`, `alpha_research/factory/config.py`,
   `alpha_research/backtests/reporting/professional_report.py`, docs, `tests/unit/test_replay.py`.
 - Status: COMPLETE (PR open; band width waits on the owner)
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 3: WP-3.3 throughput
+- `timings.json` in every run bundle (`alpha_research/review/timing.py`).
+- Parameter reruns can run in worker processes. Measured on the Track A book: threads gain nothing
+  and spawned workers lose (risk parity 2.7 s serial vs 4.6 s; EWMAC + breakout 4.0 s vs 5.2 s),
+  since starting workers costs about 4 s. So the default is adaptive: time the first rerun, use
+  processes only above 8 s of estimated work. It does not fire on today's runners; on a synthetic
+  1 s CPU rerun it takes 16 reruns from 16.1 s to 8.2 s. Results match serial exactly (tested).
+- `--sweep`: same primary stream, battery, gates and ledger row; no tear sheet, reports, first-live
+  replay, granularity or parameter reruns, and no pool write. A sweep run still counts as a trial
+  and cannot be the final run.
+- Timing, one review of the Track A risk-parity book, three runs each: `main` 10.5 s, full review with
+  replay 12.9 s, sweep 6.1 s. QuantStats is not installed in the env, so no figure includes a tear
+  sheet.
+- Found, not fixed (Proposed Work Item): parameter sensitivity reads `manifest.params` only, so a v2
+  composite with its numbers in `construct` gets no reruns, and the reruns omit `signal_inputs`.
+- Files: `alpha_research/review/{timing,pipeline,replay,__main__}.py`, docs,
+  `tests/unit/test_review_throughput.py`, `tests/unit/test_review_cli.py`.
+- Status: COMPLETE (PR open)
