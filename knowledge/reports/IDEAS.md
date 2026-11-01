@@ -1559,7 +1559,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-049"></a>
 ### IDEA-049 · duration-carry-is-the-visible-term-premium
 
-`signal` · **status: screening** · **13/15**
+`signal` · **status: screened-pass** · **13/15**
 *source:* [plan · EXECUTION_PLAN v2 §4, Track C Treasury duration](../../EXECUTION_PLAN.md)
 *applies to:* Any government curve traded as a ladder of duration buckets — the US Treasury ETFs SHY/IEI/IEF/TLT/ZROZ here; Bund, Gilt and JGB futures by tenor; the same arithmetic on swap curves.
 <!-- edges -->
@@ -1569,6 +1569,8 @@ The source note evidences the second half without stating it: in its 1-month gri
 *platform:* [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md)
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* FRED curve knots (DTB3, DGS2/5/10/30, PIT) → per duration ETF at its maturity M and duration D: carry y(M) − y(3m) plus roll-down D·(y(M) − y(M−1)), divided by D → hold duration in proportion to it over time, or rank the buckets by it, monthly
+*screen:* 2026-10-28 · **PASS** · [`duration_carry_ts_idea049`](../../alpha_research/research/signals/duration_carry_ts_idea049/signal.yaml) · spec `ac9aa96981da` · IC 0.223 (NW t 2.64, BH p 0.021)
+*screen:* 2026-10-28 · **FAIL** · [`duration_carry_xs_idea049`](../../alpha_research/research/signals/duration_carry_xs_idea049/signal.yaml) · spec `7b57ae7e7e19` · RANK_IC -0.064 (NW t -1.76, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** A duration bucket earns, if the curve does not move, its yield over the funding rate plus the price gain from rolling down the curve for a year. That number — carry plus roll-down — is the part of the term premium you can read off today's curve without a model. Divided by duration it is the yield rise the bucket can absorb before it loses money against cash, which makes it comparable across the ladder. It answers two questions at once: whether to hold duration at all (positive, large carry → long; negative carry on an inverted curve → you are paying for a hedge), and which bucket pays most per unit of rate risk.
 
@@ -1578,22 +1580,23 @@ The source note evidences the second half without stating it: in its 1-month gri
 |---|:--:|---|
 | Economic rationale | **4/5** | A compensated risk with a named payer and named price-insensitive buyers, and carry predicts bond returns across countries in published work. Not 5: the counterparty is diffuse and the premium was near zero or negative for a decade under QE. |
 | Durability | **4/5** | Carry and slope predictability recur across decades and markets; the risk is a policy regime (QE, yield-curve control) that pins the premium, and the 2021 break shows its hedge-value sign can switch. |
-| Testability | **5/5** | Every input is in the lake: FRED DTB3/DGS2/DGS5/DGS10/DGS30 from 1990 (DGS30 has values through the 2002–06 suspension in this vintage), SHY/IEF/TLT from 2002, IEI 2007, ZROZ 2009. No real curve (DFII5/10) yet, so TIP is left out. |
+| Testability | **5/5** | Every input is in the lake: FRED DTB3/DGS2/DGS5/DGS10/DGS30 from 1990 (DGS30 has values through the 2002–06 suspension, provenance unchecked), SHY/IEF/TLT from 2002, IEI 2007, ZROZ 2009. No real curve (DFII5/10) yet, so TIP is left out. |
 
-**Evidence so far.** Published, not yet ours: Koijen, Moskowitz, Pedersen & Vrugt (2018) find carry predicts government bond returns across countries; Campbell & Shiller (1991) and Fama & Bliss (1987) find the slope predicts US excess bond returns over time. The platform's only earlier attempt, the [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md) (T10Y2Y z-score + WALCL, March 2026), was rejected unrun for two years of history and no futures; both gaps are now closed. The [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)'s 2021 break means any result must be read before and after 2021.
+**Evidence so far.** Published, not yet ours: Koijen, Moskowitz, Pedersen & Vrugt (2018) find carry predicts government bond returns across countries; Campbell & Shiller (1991) and Fama & Bliss (1987) find the slope predicts US excess bond returns over time. The platform's only earlier attempt, the [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md) (T10Y2Y z-score + WALCL, March 2026), was rejected unrun for two years of history and no futures; both gaps are now closed. The [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)'s 2021 break means any result must be read before and after 2021. *Added 2026-11-01 from the quick screens and the [adversarial review](../../alpha_research/research/strategies/track_c_duration_2026-10-28/proposal.md):* the time-series spec passed (IC 0.223, t 2.64, BH p 0.021, n_trials 5) but **no-go for a formal review**: an always-long score already gets IC 0.180, the edge over it is 0.043 (t 0.74), and the tradable long/flat book nets Sharpe 0.361 against 0.365 for IEF (α t 0.53). IC 0.410 in the first half, 0.036 in the second; a 38-month half-life means a handful of cycles. Since 2021 it did better than always long (IC −0.156 vs −0.325, rank IC +0.279, t 1.22), but long/flat lost like IEF. The cross-sectional spec failed with the wrong sign in all five folds (rank IC −0.064). Real, small, and not tradable long-only on these ETFs.
 
 **To test later.** Time-series and cross-sectional quick screens on SHY/IEI/IEF/TLT/ZROZ from 2003 to the embargo clock, with the IC split at 2021; ZN futures carry (2010+, 2-deep chain) as a cross-check; DFII5/DFII10 in the lake to bring TIP in on real carry.
 
 <a id="idea-050"></a>
 ### IDEA-050 · priced-policy-path-underestimates-the-cycle
 
-`signal` · **status: screening** · **10/15**
+`signal` · **status: screened-fail** · **10/15**
 *source:* [plan · EXECUTION_PLAN v2 §4, Track C Treasury duration](../../EXECUTION_PLAN.md)
 *applies to:* Any policy rate with a listed monthly or meeting-dated strip — fed funds (ZQ) and three-month SOFR (SR3) futures here; ESTR, SONIA and TONA strips abroad — and the duration buckets that load on the front end.
 <!-- edges -->
 *related:* [IDEA-049](#idea-049) the term-premium half of the same yield · [IDEA-038](#idea-038) the strip arithmetic it reads
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* ZQ curve slope (front → furthest active month within a year, PIT) = the priced 12-month policy change → long duration when cuts are priced, underweight when hikes are, quarterly horizon
+*screen:* 2026-10-28 · **FAIL** · [`policy_path_zq_idea050`](../../alpha_research/research/signals/policy_path_zq_idea050/signal.yaml) · spec `5baf309c2999` · IC 0.069 (NW t 0.58, BH p 0.704); loses to equal_weight, inverse_vol, momentum_12_1
 
 **Statement.** The fed funds strip prices the path of the policy rate. Fed cycles are persistent — the reaction function is smoothed, and easing runs fastest in recessions nobody forecast — and both markets and surveys have systematically under-predicted how far a cycle runs, most of all in easing cycles. If the priced path underestimates persistence, the *direction* of the priced change is itself a signal: when cuts are priced, more come than priced and duration earns more than its carry; when hikes are priced, more come and duration loses.
 
@@ -1605,7 +1608,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 | Durability | **3/5** | Bound to the policy regime: gradualism and forward guidance produce it; a Fed that front-loads, or a market that learns, removes it. The 2022 hiking cycle was under-priced, which fits. |
 | Testability | **4/5** | ZQ (from 2010-06) and SR3 (from 2018-05) chains are in the lake and signed off WARN, but CME history is frozen at the 2026-10-23 session: a live version needs a new source (e.g. FRED DGS2 − DFF as a proxy). |
 
-**Evidence so far.** Published, not ours: Cieslak (2018); Piazzesi & Swanson (2008) as the counterweight. None on the platform.
+**Evidence so far.** Published, not ours: Cieslak (2018); Piazzesi & Swanson (2008) as the counterweight. *Added 2026-11-01:* the ZQ quick screen **failed** (IC 0.069, t 0.58, BH p 0.70, below every baseline, folds positive 2/5, IC −0.110 in the first half and +0.248 in the second); priced cuts did not predict duration returns over 2010-06 to 2025-04 ([review](../../alpha_research/research/strategies/track_c_duration_2026-10-28/proposal.md)).
 
 **To test later.** The ZQ quick screen on SHY/IEI/IEF/TLT/ZROZ from 2010-06 to the embargo clock; an SR3 version (better one-year coverage, 2018+); FRED DGS2 − DFF as a live-feasible proxy if either passes.
 

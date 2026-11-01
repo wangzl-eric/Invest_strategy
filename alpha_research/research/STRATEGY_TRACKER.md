@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-01: Track C duration — IDEA-049 carry time-series PASS, adversarial review NO-GO; cross-section and ZQ path FAIL (pre-registered)
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
 # 2026-10-24: WP-2.2c conditional screen mode; trend gate on equity risk parity — pre-registered PASS at matched vol
@@ -1085,3 +1086,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   gate test against a trailing realised-vol gate (VERDICT-002).
 - Files: `knowledge/reports/IDEAS.md` (IDEA-017, IDEA-001), `docs/data/{ledger.jsonl,DATA_TRACKER.md}` (sign-off).
 - Status: COMPLETE
+
+### 2026-11-01 — Track C (Treasury duration): IDEA-049/050 quick screens and adversarial review — NO-GO
+- New cards IDEA-049 (duration carry + roll-down) and IDEA-050 (priced policy path), family `rates_curve`, evidence `novel`; the plan's Track C inputs picked them, under the owner's "don't wait for me". IDEA-001's regime line is PR #73; ZN trend not re-screened (Track A's trend family failed with SHY/IEF/TLT/TIP).
+- Three specs pre-registered before any run (`96acde7`), n_trials 5 (the whole family plan, two considered and not run). Universe SHY/IEI/IEF/TLT/ZROZ; TIP needs a real curve, BIL is cash. Clock 2025-04-28, embargo intact.
+- `duration_carry_ts_idea049` (`ac9aa96981da`): **PASS**, IC 0.223, NW t 2.64, BH p 0.021, half-life > 126d, joint spanning α 1.0%/yr (t 1.51).
+- `duration_carry_xs_idea049` (`7b57ae7e7e19`): **FAIL**, rank IC −0.064, t −1.76, BH p 1.0, folds positive 0/5.
+- `policy_path_zq_idea050` (`5baf309c2999`): **FAIL**, IC 0.069, t 0.58, BH p 0.70, below every baseline.
+- Adversarial review of the PASS: **NO-GO**. Timing or drift: always-long IC is 0.180, the edge is 0.043 (t 0.74). Tradable long/flat nets Sharpe 0.361 vs IEF 0.365 (α 0.50%/yr, t 0.53). First half IC 0.410, second 0.036; 38-month half-life. 2021 split: IC −0.156 vs −0.325 always long, rank IC +0.279 (t 1.22), long/flat −0.67 vs IEF −0.63. Not an artefact (survives sample and duration sensitivity).
+- IDEA-049 left at `screened-pass` per the skill (the later XS FAIL had overwritten the status: the screen writes the last verdict to the card). No formal review, no final run, no promotion.
+- Files: `alpha_research/signals/library/rates.py`, `tests/unit/test_signals_rates.py`, `alpha_research/research/signals/{duration_carry_ts_idea049,duration_carry_xs_idea049,policy_path_zq_idea050}/signal.yaml`, `alpha_research/research/strategies/track_c_duration_2026-10-28/{preregistration,proposal}.md`, `adversarial_diagnostics.py`, `knowledge/reports/IDEAS.md`.
+- Status: COMPLETE (owner may overrule the no-go)
