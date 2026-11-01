@@ -571,6 +571,46 @@ def get_futures_chain(
     return _finalize(df, pit=pit, time_col=time_col, anchor=pit_anchor)
 
 
+def get_futures_bars(
+    roots: str | Sequence[str],
+    start: str | _date | pd.Timestamp = "2010-01-01",
+    end: Optional[str | _date | pd.Timestamp] = None,
+    *,
+    columns: Optional[Sequence[str]] = None,
+    universe: str = "cme_futures",
+    settings: QuantDataSettings | None = None,
+) -> pd.DataFrame:
+    """CME futures 1-minute bars, per contract, for one or more roots.
+
+    ``start``/``end`` bound ``trade_date``. A bar is known when it closes, so
+    there is no PIT re-keying. ``ts_event`` is the bar's open (UTC) and a missing
+    minute means no trade. Prefer a narrow ``columns``: one root is up to 14M rows.
+    """
+    wanted = [roots] if isinstance(roots, str) else list(roots)
+    start_d = _as_date(start)
+    end_d = _as_date(end) if end is not None else pd.Timestamp.today().date()
+    found = datasets(
+        kind="bars", universe=universe, provider="databento", settings=settings
+    )
+    if not found:
+        return pd.DataFrame()
+    ds = found[0]
+    names = [*_schema_names(ds), "root", "year"]
+    clause, vals = _in_predicate("root", wanted)
+    where = [
+        clause,
+        "year BETWEEN ? AND ?",
+        '"trade_date" BETWEEN ? AND ?',
+    ]
+    return _scan(
+        [ds.glob()],
+        columns=_select_columns(names, columns, pit=False),
+        where=where,
+        params=[*vals, start_d.year, end_d.year, start_d, end_d],
+        partition_keys=ds.partition_keys,
+    )
+
+
 def get_option_chain(
     parents: Optional[str | Sequence[str]] = None,
     start: str | _date | pd.Timestamp = "2010-01-01",

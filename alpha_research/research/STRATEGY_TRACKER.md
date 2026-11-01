@@ -1,5 +1,8 @@
 # Strategy Tracker
 # 2026-10-28: WP-3.1 instrument master + integer sizing; granularity report at 25k/50k/100k
+# 2026-11-01: WP-1.5 macro event calendar in the lake; GDELT finance news archived forward (no news signals)
+# 2026-11-01: WP-1.4 range-vol and overnight-gap features built from the 1-minute bars
+# 2026-10-28: WP-1.1c research facade — reviews and signal bundles read the verified lake only (no network)
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
 # 2026-10-24: WP-2.2c conditional screen mode; trend gate on equity risk parity — pre-registered PASS at matched vol
@@ -1103,3 +1106,57 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/backtests/costs/ibkr.py`, `alpha_research/review/pipeline.py` (import only),
   `alpha_research/factory/config.py`, `tests/unit/test_sizing.py`.
 - Status: COMPLETE (PR open)
+### 2026-10-28 — EXECUTION_PLAN v2 Phase 1: WP-1.1c research facade
+- New `alpha_research/quant_data/research.py`: `load(kind, ids, start, end, research_clock)` over
+  the lake only (no network). Kinds: `etf_bars`, `fred`, `futures_curve`, `option_features`. Rows
+  are keyed by availability date; the research clock cuts by availability. A read is refused
+  (`UnverifiedDataError`) unless every source dataset has a PASS / WARN sign-off in the data ledger
+  (`allow_unverified=True` for exploration only). Derived kinds are gated on their source chains.
+  The sign-off ids used are stamped on `frame.attrs["verification"]`.
+- Review defaults switch to the facade. Prices are the lake's forward **total-return index** (before:
+  the yfinance adjusted close), with the open on the same basis for t+1-open fills. Inception = the
+  first lake session (full-history ingest). The lineage in `review.json` lists the sign-off ids.
+  A ticker outside the ETF lake now raises `MissingLakeDataError` instead of downloading. The
+  sector SPDRs of the two retired strategies are not in the lake, so a re-run of those reviews
+  needs an ingest first.
+- Signal bundle loaders now go through the facade (same gate); new bundle kind `option_features`
+  (WP-1.2 IV features, `bundle.options(field)`).
+- Files: `alpha_research/quant_data/research.py`, `alpha_research/review/pipeline.py`,
+  `alpha_research/signals/{bundle,spec}.py`, `alpha_research/backtests/reporting/professional_report.py`,
+  `docs/guides/strategy_pool_workflow.md`, `tests/unit/test_research_facade.py`, `tests/unit/test_review_pipeline.py`,
+  `tests/unit/test_signals_truncation.py`.
+- Status: COMPLETE
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 1: WP-1.4 range-vol and overnight-gap features
+- New `alpha_research/quant_data/futures/range_features.py`: daily, per root, on the contract held
+  going into the session (known strictly before it). Parkinson, Garman-Klass, Rogers-Satchell, 5-minute
+  realised vol, Yang-Zhang, overnight gap, gap vol, overnight variance share, gap z-score. Day session =
+  the conventional open to the settlement time; gaps are same-contract, so a roll is never a gap.
+- New `lake.get_futures_bars`; facade kind `futures_range_vol`, gated on the 1-minute bars and the settle
+  chain; bundle accessor `bundle.range_vol(field)`.
+- Sanity on ES, CL, ZN: ES Yang-Zhang 21d vs trailing close-to-close vol 0.97 correlation, median ratio
+  1.015. Largest gaps fall on known events (ES March 2020; CL 2020-03-09 and April 2020; ZN 2016-06-24).
+- Features only: no signal was tested, so nothing here adds a trial.
+- Files: `alpha_research/quant_data/{lake,research}.py`, `alpha_research/quant_data/futures/range_features.py`,
+  `alpha_research/signals/{bundle,spec}.py`, `tests/unit/test_range_features.py`, `tests/unit/test_signals_truncation.py`,
+  `docs/data/` (ingest record and note).
+- Status: COMPLETE
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 1: WP-1.5 events and news
+- Event calendar: `official/events/us_macro/native`, 885 rows, 2000 to the published schedule. FOMC
+  statements come from the Fed's calendar pages (FRED release 101 is dated almost daily, so it is
+  unusable); CPI and NFP come from FRED's release calendar, keeping headline dates only (the calendar
+  also lists CPI seasonal-factor revisions and NFP corrections). Verified WARN, 13/13 known dates.
+  **Needs the owner's sign-off before the facade will serve it.**
+- News: surveyed GDELT and free API tiers, chose the GDELT GKG 15-minute files (no key or quota; the
+  DOC API returned 429 on every call). `gdelt/news/gkg_finance/native` keeps finance-theme article
+  metadata per UTC day with a receipt time. No news signal; reads stay refused until sign-off (D17).
+- A daily launchd job and installer are committed but not installed: it must run from the main
+  checkout after merge (`bash scripts/setup_events_news.sh`).
+- Files: `alpha_research/quant_data/connectors/{macro_calendar,gdelt_gkg}.py`,
+  `alpha_research/quant_data/pipelines/{ingest_events,archive_news}.py`,
+  `alpha_research/quant_data/{verify_events,research,spec}.py`, `scripts/{run,setup}_events_news.sh`,
+  `scripts/launchd/`, `tests/unit/test_events_news.py`,
+  `docs/data/history/2026-11-01_news_source_survey.md`, `docs/data/` (records),
+  `data/verification/official/`.
+- Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)
