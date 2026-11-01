@@ -2,8 +2,8 @@
 
 ``run_review`` is the single supported path from a strategy manifest to a
 strategy-pool entry. Data loaders are injectable so the full pipeline runs
-offline in tests; the defaults use ``quant_data.api.get_data`` (local
-Parquet first, API fallback, PIT-shifted macro).
+offline in tests; the defaults read the verified lake through the research
+facade ``quant_data.research`` (no network; PIT; refused unless signed off).
 
 Artifact set per run (under ``data/backtest_runs/<run_id>/``):
 
@@ -114,42 +114,64 @@ MacroLoader = Callable[[List[str], str, str, pd.DatetimeIndex], Dict[str, pd.Ser
 
 
 # ---------------------------------------------------------------------------
-# Default data loaders (quant_data.api; local Parquet first)
+# Default data loaders: the research facade (read-only lake, no network)
 # ---------------------------------------------------------------------------
 
 
-def default_price_loader(tickers: List[str], start: str, end: str) -> pd.DataFrame:
-    """Wide close-price frame via the unified data interface."""
-    from alpha_research.quant_data.api import confirmed_inception, get_data
+class MissingLakeDataError(RuntimeError):
+    """A review asked for ids the verified lake does not hold."""
 
-    raw = get_data(tickers, start=start, end=end)
-    if raw.empty or "ticker" not in raw.columns:
-        return pd.DataFrame()
-    wide = raw.pivot_table(index="date", columns="ticker", values="close")
-    wide.index = pd.to_datetime(wide.index)
-    wide = wide.sort_index()
-    if "open" in raw.columns:  # for t+1_open (MOO) fills
-        opens = raw.pivot_table(index="date", columns="ticker", values="open")
-        opens.index = pd.to_datetime(opens.index)
-        wide.attrs["open"] = opens.sort_index()
-    # Lets QC tell genuine late inception from a truncated cache.
-    wide.attrs["inception"] = {t: confirmed_inception(t) for t in wide.columns}
+
+def default_price_loader(tickers: List[str], start: str, end: str) -> pd.DataFrame:
+    """Wide total-return price frame from the verified ETF lake.
+
+    ``close`` is the forward total-return index (dividends reinvested), so
+    returns are total returns; ``attrs["open"]`` is the open on the same basis
+    (``open * tr_index / close``) for t+1-open fills. Every ticker must be in
+    the lake — reviews never fall back to the network.
+    """
+    from alpha_research.quant_data import research
+
+    bars = research.load("etf_bars", tickers, start, end, research_clock=end)
+    if bars.attrs["missing"]:
+        raise MissingLakeDataError(
+            f"not in the verified ETF lake: {bars.attrs['missing']}. Add them to "
+            "config/universe/etf_lake.yaml, ingest (python -m "
+            "alpha_research.quant_data.pipelines.ingest_etf_bars --symbols ...) "
+            "and sign off, or pass price_loader= for an offline fixture."
+        )
+    tr = research.wide(bars, "tr_index")
+    close = research.wide(bars, "close")
+    opens = research.wide(bars, "open") * tr / close
+    wide = tr
+    wide.attrs = {
+        "open": opens,
+        # Lets QC tell genuine late inception from a truncated history.
+        "inception": research.etf_inception(list(wide.columns)),
+        "verification": bars.attrs["verification"],
+    }
     return wide
 
 
 def default_macro_loader(
     series_ids: List[str], start: str, end: str, index: pd.DatetimeIndex
 ) -> Dict[str, pd.Series]:
-    """PIT-shifted macro series aligned to the price calendar (as-of ffill)."""
-    from alpha_research.quant_data.api import get_data
+    """PIT macro series from the verified FRED lake, as-of aligned to ``index``."""
+    from alpha_research.quant_data import research
     from alpha_research.quant_data.pit import as_of_series
 
     if not series_ids:
         return {}
-    raw = get_data(series_ids, start=start, end=end, source="fred", pit=True)
+    raw = research.load("fred", series_ids, start, end, research_clock=end)
     if raw.empty:
         return {}
-    return {sid: as_of_series(raw, sid, index) for sid in series_ids}
+    raw = raw.rename(columns={"id": "series_id"})
+    out = {}
+    for sid in series_ids:
+        s = as_of_series(raw, sid, index)
+        s.attrs["verification"] = raw.attrs["verification"]
+        out[sid] = s
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -703,6 +725,14 @@ def _data_lineage(
         },
         "execution": execution,
         "loaders": [getattr(fn, "__qualname__", repr(fn)) for fn in loaders],
+        "verification": sorted(
+            {
+                vid
+                for obj in [prices, *(macro or {}).values()]
+                if obj is not None
+                for vid in obj.attrs.get("verification", [])
+            }
+        ),
         "series": series,
         "data_hash": combined,
     }
@@ -1259,7 +1289,7 @@ def run_review(
         strategy_archetype=manifest.track.value,
         primary_engine=replay["engine"],
         report_backend="quantstats" if tearsheet else "none",
-        data_source="quant_data.api (local-first)",
+        data_source="quant_data.research (verified lake, no network)",
         date_coverage=f"{prices.index.min().date()} → {prices.index.max().date()}",
         execution_convention=manifest.rebalance.execution_convention.value,
         cost_model=f"{engine_kw.cost_model} + {manifest.cost_model.bps}bps",
@@ -1417,4 +1447,9 @@ def _validate_weights(weights: pd.DataFrame, manifest: StrategyManifest) -> None
         )
 
 
-__all__ = ["run_review", "default_price_loader", "default_macro_loader"]
+__all__ = [
+    "MissingLakeDataError",
+    "run_review",
+    "default_price_loader",
+    "default_macro_loader",
+]

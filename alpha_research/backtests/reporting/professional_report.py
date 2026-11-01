@@ -649,8 +649,8 @@ def _methodology_section(
     periodic = perf.get("periodic", {})
 
     data_source = control.get("data_source") or (
-        "quant_data.api — local Parquet lake first, API fallback "
-        "(yfinance / FRED / Stooq); macro series are point-in-time shifted"
+        "quant_data.research — the verified Parquet lake (no network); "
+        "every series is keyed by availability date (point in time)"
     )
     date_coverage = control.get("date_coverage") or (
         f"{win.get('start', '?')} → {win.get('end', '?')}"
