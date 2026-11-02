@@ -63,7 +63,9 @@ Every entry carries a machine-read card under its edge block, so the funnel can 
 **Status** is the lifecycle: `unvalidated` (in the pool) → `selected` → `screening` → `screened-pass` /
 `screened-fail` → `proposal` → `formal-review` → `pooled`, or `graveyard` on a KILL. Each screen adds a
 `*screen:*` line (date, verdict, signal spec, key numbers); a `screened-*` status without one fails the
-integrity check. The queue (`python -m alpha_research.ideas queue`) ranks `unvalidated` cards with role
+integrity check. A card can carry several specs, so a verdict only moves status forward: a PASS sets
+`screened-pass` (also from `screened-fail`), a FAIL never takes a card off `screened-pass`, and a card at
+`proposal` or later, or in `graveyard`, keeps its status and only gains the line. The queue (`python -m alpha_research.ideas queue`) ranks `unvalidated` cards with role
 `alpha` by the `queue_scoring` weights in `factory_config.yaml`; at most three cards are in
 `selected`/`screening` at once.
 

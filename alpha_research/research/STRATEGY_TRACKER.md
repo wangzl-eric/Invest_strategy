@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-01: WP-2.4 screen write-back no longer erases a PASS or regresses a later status
 # 2026-11-01: WP-3.3 review throughput: stage timings, adaptive parallel reruns, sweep mode
 # 2026-11-01: WP-3.2 native replay is the review's primary stream; band width left to the owner
 # 2026-10-28: WP-3.1 instrument master + integer sizing; granularity report at 25k/50k/100k
@@ -1090,6 +1091,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   insurance). **VIX3M ingest approved** (FRED VXVCLS, verified) to run the pre-registered IDEA-047
   gate test against a trailing realised-vol gate (VERDICT-002).
 - Files: `knowledge/reports/IDEAS.md` (IDEA-017, IDEA-001), `docs/data/{ledger.jsonl,DATA_TRACKER.md}` (sign-off).
+- Status: COMPLETE
+### 2026-11-01 — WP-2.4: a later screen no longer erases a card's PASS
+- `record_screen` set the card status to whichever verdict ran last, so on IDEA-049 the
+  `duration_carry_xs_idea049` FAIL overwrote the `duration_carry_ts_idea049` PASS and the status had to
+  be corrected by hand. It would also have pulled a card back from `proposal` onward.
+- The `*screen:*` line is always written; the status now moves only forward (`SCREEN_MOVES`): a PASS
+  sets `screened-pass` (also from `screened-fail`), a FAIL never moves a card off `screened-pass`, and
+  `proposal`, `formal-review`, `pooled`, `graveyard` are left alone. A no-go card kept at `screened-pass`
+  by the adversarial review therefore stays there, and still occupies its family in the queue.
+- Tooling only: no recorded verdict, card status or ledger row changed.
+- Files: `alpha_research/ideas/funnel.py`, `tests/unit/test_idea_funnel.py`,
+  `.claude/skills/quick-screen/SKILL.md`, `knowledge/reports/IDEAS.md` (lifecycle text).
 - Status: COMPLETE
 
 ### 2026-10-28 — EXECUTION_PLAN v2 Phase 3: WP-3.1 instrument master + integer sizing

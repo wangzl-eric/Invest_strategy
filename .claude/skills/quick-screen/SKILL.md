@@ -50,9 +50,13 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
 
 - The research clock defaults to today minus the 18-month embargo; never pass a later `--clock`.
 - The CLI writes `signal_eval.json` + `verdict.md` under `data/signal_runs/<id>/<spec_hash>/`,
-  a `signal_ledger` row, and — for PASS or FAIL — a `*screen:*` line plus the
-  `screened-pass` / `screened-fail` status on every card in `idea_ids`. `--no-ledger` is a dry run
-  (verdict PROVISIONAL, nothing recorded); use it only to debug the function.
+  a `signal_ledger` row, and — for PASS or FAIL — a `*screen:*` line on every card in `idea_ids`.
+  `--no-ledger` is a dry run (verdict PROVISIONAL, nothing recorded); use it only to debug the
+  function.
+- The verdict moves a card's status only forward: a PASS sets `screened-pass` (also from
+  `screened-fail`), a FAIL sets `screened-fail` unless the card is already `screened-pass`, so a
+  card with several specs keeps its PASS. A card at `proposal` or later, or in `graveyard`, keeps
+  its status and only gains the line.
 - PASS = BH-adjusted p ≤ `quick_screen.bh_adjusted_p_max` **and** beats every baseline in
   `must_beat_baselines` (higher primary IC and positive spanning α) **and** IC half-life ≥ rebalance.
 
@@ -65,8 +69,8 @@ Open `verdict.md`. Before writing anything, answer in the PR / tracker:
 - Does it **span** the baselines (joint spanning α and its t), or is it a re-labelled momentum /
   inverse-vol book?
 
-A FAIL is a result: record it, keep the card in `screened-fail`, and do **not** re-run a tweaked
-spec to rescue it. A genuinely different mechanism is a new card.
+A FAIL is a result: record it, leave the card's status as the CLI set it, and do **not** re-run a
+tweaked spec to rescue it. A genuinely different mechanism is a new card.
 
 ## 4. Finish
 
