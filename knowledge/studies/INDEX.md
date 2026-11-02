@@ -1,0 +1,53 @@
+# Study Index
+
+<!-- GENERATED from knowledge/studies/*/study.yaml by knowledge/shared/study_registry.py. Do not edit; edit the study.yaml and run: python -m knowledge.shared.study_registry index -->
+
+Every dated study under `knowledge/studies/`, newest first. Each folder's `study.yaml` is the source; `python -m knowledge.shared.study_registry show <id>` adds the data ledger's current status of each lake input. Exploratory data stop at 2025-03-25 unless a study records an override.
+
+| Study | Date | Status | Data to | Report | IDEAS cards |
+|---|---|---|---|---|---|
+| [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048) |
+| [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
+| [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## VIX and cross-asset volatility
+
+`2026-10-18_vix_cross_asset` · complete · data to 2025-03-25
+
+- **Question**: How does VIX behave, and how do Treasuries, gold and equities behave around it? Extended 2026-10-19 with the FIRV ch.2 test: is log VIX a single OU process?
+- **Verdict**: The stock–bond hedge broke in 2021 (daily SPY–TLT correlation −0.42 in 2003–2020, +0.05 from 2021). Log VIX is not one OU process: it mean-reverts at two speeds (implied half-life 36 sessions at h=1, 170 at h=252). VIX/VIX3M inversion marks the stress state.
+- **Next step**: Leads carded (KNOW-5): IDEA-001 evidence, IDEA-047 inversion gate (conditional test FAIL 2026-10-25), IDEA-048 two-speed vol memory. Open: show two-speed memory on realised vol and on a verified implied-vol series (ES options in the lake).
+
+| Input | From | Check |
+|---|---|---|
+| SPY, TLT, IEF, GLD total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
+| DGS10, T10YIE | lake `fred/macro/global/native` | signed-off |
+| ^VIX, ^VIX3M, ^MOVE, ^GVZ index closes | yfinance index closes, pulled live by vix_study.py | unverified — signal-only; a rerun can move the numbers slightly |
+
+## Curve carry vs commodity-ETF returns
+
+`2026-10-16_curve_carry_commodity_etf` · complete · data to 2025-03-25
+
+- **Question**: Does CME futures curve carry predict the next-month return, or the roll drag, of the matching commodity ETF (USO, USL, UNG, CPER, CORN, SOYB, WEAT; GLD as the low-carry control)?
+- **Verdict**: Carry explains roll drag almost mechanically but does not predict ETF excess returns on any of the eight pairs, the pooled panel or sub-periods. No Track B idea card as posed.
+- **Next step**: none — closed; Track B needs a different hypothesis than time-series curve carry.
+
+| Input | From | Check |
+|---|---|---|
+| CME daily futures chain (CL, NG, HG, GC, ZC, ZS, ZW) | lake `databento/futures_chain/cme/1d` | signed-off — WARN sign-off 2026-10-02; FUT-KI-3/4, VA-001, VA-003 handled in curve_carry.py |
+| ETF adjusted closes | yfinance, cached in data/etf_adjclose_yf.csv | spot-checked — no verified ETF ingest at the time; two CPER print errors nulled |
+| 3-month T-bill (DTB3) | FRED, cached in data/fred_DTB3.csv | unverified |
+
+## Volatility workstation
+
+`2026-06-24_volatility_workstation` · archived · data to 2026-06-23
+
+- **Question**: A data bench, not a single question: how do VIX, the dollar index, gold, the S&P 500, OIS rates and the Fed ON RRP facility move together, and does the ON RRP drain line up with the equity rally?
+- **Verdict**: No formal claim. Descriptive panels only; the ON RRP drain vs equity rally relationship was left open (no lead/lag or Granger test).
+- **Next step**: Superseded by 2026-10-18_vix_cross_asset for VIX work. If revisited: test ON RRP → equities formally with data to the cutoff.
+- **Cutoff override**: Built 2026-06-24, before the 2025-03-25 exploratory embargo rule; its cached parquet runs to the pull date. Descriptive only. Anything carried forward must be re-run with data to the cutoff.
+
+| Input | From | Check |
+|---|---|---|
+| VIX, OIS (SOFR, EFFR), ON RRP | FRED (VIXCLS, SOFR, EFFR, RRPONTSYD) via vol_data.py, cached in data/ | unverified |
+| US dollar index, gold spot and futures, S&P 500 | akshare (EastMoney, Sina) with yfinance fallbacks via vol_data.py, cached in data/ | unverified |

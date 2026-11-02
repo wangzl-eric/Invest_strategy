@@ -9,6 +9,42 @@ This is exploratory work — no rigor gates, no PSR/DSR, no PM review. Those bel
 
 ---
 
+## Registry entry (`study.yaml`, required)
+
+Every dated study folder also carries a `study.yaml` (KNOW-4). It feeds the generated
+`knowledge/studies/INDEX.md` and is checked by pre-commit (`check-study-registry`):
+
+```yaml
+id: YYYY-MM-DD_topic          # = folder name
+date: YYYY-MM-DD              # = folder date prefix
+title: Short title
+question: The one question the study asks
+status: active                # active | complete | archived
+data_cutoff: 2025-03-25       # ≤ 2025-03-25 (exploratory embargo) ...
+# cutoff_override: why        # ... unless this says why not
+inputs:                       # at least one; exactly one of dataset / source each
+  - name: SPY, TLT total returns
+    dataset: yfinance/bars/etf_us/1d   # lake slug, must be in docs/data/ledger.jsonl
+    check: signed-off                  # signed-off | verified (lake only) | spot-checked | unverified
+  - name: ^VIX closes
+    source: yfinance, pulled live
+    check: unverified
+    note: optional caveat
+report: report/index.html     # path in this folder, a URL, or null
+ideas: [IDEA-001]             # IDEAS cards; each must link to ../studies/<id>/ and vice versa
+verdict: ""                   # required once status is complete
+next_step: ""                 # required unless archived; write "none" if there is none
+```
+
+```bash
+python -m knowledge.shared.study_registry list            # all studies
+python -m knowledge.shared.study_registry show <id>       # one study + the ledger's current input status
+python -m knowledge.shared.study_registry check           # what pre-commit runs
+python -m knowledge.shared.study_registry index           # re-render INDEX.md after editing a study.yaml
+```
+
+---
+
 ## Study Information
 
 - **Date**: YYYY-MM-DD
@@ -92,6 +128,7 @@ LaTeX formula drop-downs. Worked example: `2026-10-18_vix_cross_asset/`.
 ```
 <YYYY-MM-DD>_<topic>/
 ├── README.md          # this file
+├── study.yaml         # registry entry (see above)
 ├── FINDINGS_LOG.md    # one line per session
 ├── notebooks/         # analysis notebooks
 ├── data/              # study-specific cached data

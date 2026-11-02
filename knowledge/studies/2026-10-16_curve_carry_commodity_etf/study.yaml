@@ -1,0 +1,27 @@
+# Study registry entry (KNOW-4, backfilled 2026-10-28). Schema: knowledge/studies/TEMPLATE.md.
+id: 2026-10-16_curve_carry_commodity_etf
+date: 2026-10-16
+title: Curve carry vs commodity-ETF returns
+question: >-
+  Does CME futures curve carry predict the next-month return, or the roll drag, of the matching
+  commodity ETF (USO, USL, UNG, CPER, CORN, SOYB, WEAT; GLD as the low-carry control)?
+status: complete
+data_cutoff: 2025-03-25
+inputs:
+  - name: CME daily futures chain (CL, NG, HG, GC, ZC, ZS, ZW)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+    note: WARN sign-off 2026-10-02; FUT-KI-3/4, VA-001, VA-003 handled in curve_carry.py
+  - name: ETF adjusted closes
+    source: yfinance, cached in data/etf_adjclose_yf.csv
+    check: spot-checked
+    note: no verified ETF ingest at the time; two CPER print errors nulled
+  - name: 3-month T-bill (DTB3)
+    source: FRED, cached in data/fred_DTB3.csv
+    check: unverified
+report: notebooks/01_curve_carry_vs_etf.ipynb
+ideas: []
+verdict: >-
+  Carry explains roll drag almost mechanically but does not predict ETF excess returns on any of
+  the eight pairs, the pooled panel or sub-periods. No Track B idea card as posed.
+next_step: none — closed; Track B needs a different hypothesis than time-series curve carry.
