@@ -10,8 +10,12 @@ IBKR Pro *Tiered* (2026-10-24, owner's plan — RF-OWN-1): the broker commission
 (USD 0.0035 per share, minimum USD 0.35, maximum 1% of trade value) excludes the
 third-party fees, which are billed on top and are not subject to the minimum or
 the cap: ``pass_through_per_share`` (exchange + clearing + FINRA TAF) and
-``regulatory_bps`` (SEC Section 31 fee). See ``COST_MODELS`` in
-``alpha_research.review.pipeline`` for the values and their derivation.
+``regulatory_bps`` (SEC Section 31 fee). ``COST_MODELS`` below holds the values
+and their derivation.
+
+``order_fee`` prices one order in shares (integer sizing and the native replay,
+WP-3.1/3.2); ``__call__`` prices weight changes for the vectorized engine. Both
+apply the same schedule.
 
 The fee depends on the book's dollar size, so the model needs ``nav`` (the
 design capital from factory_config). Costs are returned as a fraction of NAV.
@@ -20,8 +24,31 @@ design capital from factory_config). Costs are returned as a fraction of NAV.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Dict, Optional
 
+import numpy as np
 import pandas as pd
+
+from alpha_research.backtests.costs.transaction_costs import CostModel
+
+# cost model id -> IBKR fee schedule (None = flat proportional bps)
+# ibkr_tiered third-party fees (2026-10-24 estimates; revisit when IBKR or the
+# SEC change their schedules):
+#   pass_through_per_share = 0.0015 exchange (opening-auction rate: fills are MOO)
+#                          + 0.0002 clearing (NSCC/DTC)
+#                          + 0.0001 FINRA TAF (0.000166/share sold, ~half of turnover)
+#   regulatory_bps = 0.14 (SEC Section 31, USD 27.80 per million sold, ~half of turnover)
+COST_MODELS: Dict[str, Optional[Dict[str, float]]] = {
+    "proportional": None,
+    "ibkr_fixed": {"per_share": 0.005, "min_per_order": 1.0, "max_pct": 0.01},
+    "ibkr_tiered": {
+        "per_share": 0.0035,
+        "min_per_order": 0.35,
+        "max_pct": 0.01,
+        "pass_through_per_share": 0.0018,
+        "regulatory_bps": 0.14,
+    },
+}
 
 
 @dataclass(frozen=True)
@@ -48,5 +75,54 @@ class IBKRFixedCost:
         slip = notional * self.slippage_bps / 10_000.0
         return ((fee + slip).sum(axis=1) / self.nav) * self.scale
 
+    def order_fees(self, shares, prices):
+        """Per-order fees for arrays of signed share orders and prices (USD).
 
-__all__ = ["IBKRFixedCost"]
+        Returns ``(fee, min_drag)``: the commission (broker fee floored at the
+        minimum and capped at ``max_pct`` of trade value, plus the Tiered
+        pass-through and regulatory fees) and how much of it the per-order minimum
+        adds over the per-share rate. Zero for zero orders or missing prices.
+        Slippage is not included (the replay applies it to the fill price).
+        """
+        qty = np.abs(np.asarray(shares, dtype=float))
+        px = np.asarray(prices, dtype=float)
+        live = (qty > 0) & np.isfinite(px) & (px > 0)
+        qty = np.where(live, qty, 0.0)
+        notional = qty * np.where(live, px, 0.0)
+        per_share = qty * self.per_share
+        broker = np.minimum(
+            np.maximum(per_share, self.min_per_order), notional * self.max_pct
+        )
+        fee = broker + qty * self.pass_through_per_share
+        fee = fee + notional * self.regulatory_bps / 10_000.0
+        drag = np.maximum(broker - per_share, 0.0)
+        fee = np.where(live, fee, 0.0) * self.scale
+        drag = np.where(live, drag, 0.0) * self.scale
+        return fee, drag
+
+    def commission(self, shares: float, price: float) -> float:
+        """Commission in USD for one order of ``shares`` (either sign) at ``price``."""
+        return float(self.order_fees([shares], [price])[0][0])
+
+
+@dataclass(frozen=True)
+class IBKRCommission(CostModel):
+    """``CostModel`` adapter: the native broker's per-fill commission (USD)."""
+
+    schedule: IBKRFixedCost
+
+    def calculate_cost(self, quantity: float, price: float, **context) -> float:
+        return self.schedule.commission(quantity, price)
+
+
+def ibkr_cost(cost_id: str, nav: float, **kw) -> Optional[IBKRFixedCost]:
+    """``IBKRFixedCost`` for a ``COST_MODELS`` id (None for ``proportional``)."""
+    if cost_id not in COST_MODELS:
+        raise ValueError(
+            f"unknown cost model '{cost_id}' (known: {sorted(COST_MODELS)})"
+        )
+    fee = COST_MODELS[cost_id]
+    return None if fee is None else IBKRFixedCost(nav=nav, **fee, **kw)
+
+
+__all__ = ["COST_MODELS", "IBKRCommission", "IBKRFixedCost", "ibkr_cost"]

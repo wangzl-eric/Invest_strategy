@@ -531,7 +531,11 @@ class TestVerdictSync:
         """Test that verdict() works as sync wrapper."""
         returns = np.random.randn(100) * 0.01
 
-        with patch("core.llm_verdict.run_verdict") as mock_run:
+        # nest_asyncio.apply() rewires asyncio for the whole process: later TestClient requests then
+        # leave AnyIO worker threads running, and pytest passes but never exits.
+        with patch("core.llm_verdict.run_verdict") as mock_run, patch(
+            "nest_asyncio.apply"
+        ):
             mock_run.return_value = {
                 "verdict": "PROCEED",
                 "summary": "test",

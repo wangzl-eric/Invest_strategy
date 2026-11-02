@@ -12,6 +12,7 @@ from core.account_performance import account_performance, default_account
 from core.data_processor import DataProcessor
 from core.database import get_db_context
 from core.models import Trade
+from core.strategy_tags import effective_strategy
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +65,7 @@ def export_trades_excel(
                 "Realized PnL": trade.realized_pnl,
                 "Currency": trade.currency,
                 "Exchange": trade.exchange,
+                "Strategy": effective_strategy(trade.strategy_id),
             }
         )
 

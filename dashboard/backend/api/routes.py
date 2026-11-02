@@ -36,6 +36,7 @@ from core.provenance import (
     utc_instant,
 )
 from core.returns import daily_twr, load_nav_and_flows, portfolio_metrics, twr_index
+from core.strategy_tags import effective_strategy
 from dashboard.backend.api.schemas import (
     AccountSummaryResponse,
     PerformanceMetricResponse,
@@ -43,6 +44,8 @@ from dashboard.backend.api.schemas import (
     PnLTimeSeriesPoint,
     PositionResponse,
     TradeResponse,
+    TradeStrategyResponse,
+    TradeStrategyUpdate,
 )
 from dashboard.backend.auth import (
     get_current_user_or_api_key,
@@ -58,6 +61,7 @@ from dashboard.backend.export import (
     export_trades_excel,
     get_export_filename,
 )
+from dashboard.backend.tags import clear_strategy, set_strategy, source_of
 
 logger = logging.getLogger(__name__)
 
@@ -505,6 +509,8 @@ async def get_trades(
         for tr in trades:
             row = model_to_dict(tr)
             row["value_currency"] = target
+            row["strategy_id"] = effective_strategy(tr.strategy_id)
+            row["strategy_source"] = source_of(tr)
             if tr.realized_pnl_base is not None:
                 row["realized_pnl_converted"] = fx.convert(
                     tr.realized_pnl_base, tr.base_currency or base, target, tr.exec_time
@@ -533,6 +539,29 @@ async def get_trades(
     except Exception as e:
         logger.error(f"Error fetching trades: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.patch("/trades/{trade_id}/strategy", response_model=TradeStrategyResponse)
+async def update_trade_strategy(
+    trade_id: int, body: TradeStrategyUpdate, db: Session = Depends(get_db)
+):
+    """Tag one trade by hand (blank drops the tag). An explicit edit overrides the order's tag."""
+    trade = db.get(Trade, trade_id)
+    if trade is None:
+        raise HTTPException(status_code=404, detail="Trade not found")
+    try:
+        if (body.strategy_id or "").strip():
+            set_strategy([trade], body.strategy_id, force=True)
+        else:
+            clear_strategy([trade])
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    db.commit()
+    return TradeStrategyResponse(
+        id=trade.id,
+        strategy_id=effective_strategy(trade.strategy_id),
+        strategy_source=source_of(trade),
+    )
 
 
 @router.post("/fetch-data")

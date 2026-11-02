@@ -24,6 +24,7 @@ from dashboard.frontend.components.money import (
     fmt_money,
 )
 from dashboard.frontend.components.strategy_monitor import build_strategy_monitor_layout
+from dashboard.frontend.components.trade_blotter import build_trade_blotter
 from dashboard.frontend.theme import (
     AMBER,
     BLUE,
@@ -96,6 +97,7 @@ app.clientside_callback(
 
 # API base URL
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000/api")
+TRADES_SHOWN = 500  # newest trades in the History tab; the tag CLI reaches all of them
 
 # App layout
 app.layout = html.Div(
@@ -130,6 +132,7 @@ app.layout = html.Div(
             id="data-health-store", data=None
         ),  # Flex fetch status (A8) + reconciliation runs (A7)
         dcc.Store(id="ideas-store", data=None),  # idea pool (GET /api/ideas)
+        dcc.Store(id="trades-store", data=None),  # blotter (GET /api/trades)
         dcc.Store(
             id="hist-chart-state", data=None
         ),  # Markets expanded chart {ticker, days}
@@ -1094,13 +1097,20 @@ def fetch_strategy_monitor(active_tab):
     """Fetch strategy monitor data when Strategy tab is active."""
     if active_tab != "strategy":
         return dash.no_update
+    data = {}
     try:
         resp = requests.get(f"{API_BASE_URL}/execution/strategy-monitor", timeout=15)
         if resp.status_code == 200:
-            return resp.json()
+            data = resp.json()
     except Exception as e:
         logger.error(f"Error fetching strategy monitor: {e}")
-    return {}
+    try:
+        resp = requests.get(f"{API_BASE_URL}/execution/strategy-books", timeout=15)
+        if resp.status_code == 200:
+            data["sub_books"] = resp.json()
+    except Exception as e:
+        logger.error(f"Error fetching strategy books: {e}")
+    return data
 
 
 @callback(
@@ -1144,8 +1154,29 @@ def fetch_ideas(active_tab):
     return {}
 
 
+@callback(
+    Output("trades-store", "data"),
+    Input("main-tabs", "active_tab"),
+    prevent_initial_call=True,
+)
+def fetch_trades(active_tab):
+    """Fetch the blotter each time the History tab is opened (always current)."""
+    if active_tab != "history":
+        return dash.no_update
+    try:
+        resp = requests.get(
+            f"{API_BASE_URL}/trades", params={"limit": TRADES_SHOWN}, timeout=10
+        )
+        if resp.status_code == 200:
+            return resp.json()
+    except Exception as e:
+        logger.error(f"Error fetching trades: {e}")
+    return []
+
+
 # Stores that may re-render each self-contained tab (see render_tab_content)
 _TAB_STORES = {
+    "history": ("trades-store",),
     "markets": ("market-data-store", "mover-news-store"),
     "data": ("data-catalog-store", "source-status-store"),
     "strategy": ("strategy-monitor-store",),
@@ -1168,6 +1199,7 @@ _TAB_STORES = {
         Input("source-status-store", "data"),
         Input("data-health-store", "data"),
         Input("ideas-store", "data"),
+        Input("trades-store", "data"),
     ],
     State("hist-chart-state", "data"),
 )
@@ -1183,12 +1215,14 @@ def render_tab_content(
     source_status,
     data_health=None,
     ideas_data=None,
+    trades_data=None,
     hist_state=None,
 ):
     """Render content based on active tab."""
     # Tabs fed by their own store re-render only on a tab switch or when that store
     # changes: the portfolio stores refresh on a timer, and rebuilding these tabs would
-    # wipe form messages, an expanded chart, or the Ideas table's filter and open idea.
+    # wipe form messages, an expanded chart, a Strategy tag being typed in the History
+    # table, or the Ideas table's filter and open idea.
     own_stores = _TAB_STORES.get(active_tab)
     if own_stores is not None and ctx.triggered_id not in (
         None,
@@ -1221,6 +1255,9 @@ def render_tab_content(
         if ideas_data is None:
             return html.Div(dbc.Spinner(color="primary"), className="empty-state")
         return build_ideas_layout(ideas_data)
+
+    if active_tab == "history":
+        return create_history_tab(trades_data)
 
     if active_tab == "data-health":
         data_health = data_health or {}
@@ -1269,8 +1306,6 @@ def render_tab_content(
         return create_performance_tab(data, start_date=start_date, end_date=end_date)
     elif active_tab == "positions":
         return create_positions_tab(data)
-    elif active_tab == "history":
-        return create_history_tab(data)
 
     return html.Div("Select a tab")
 
@@ -2540,13 +2575,12 @@ def create_positions_tab(data):
     return html.Div([data_source_info, dbc.Row(sections)])
 
 
-def create_history_tab(data):
-    """Create trade history tab."""
-    flex = data.get("flex") or {}
+def create_history_tab(trades):
+    """Create trade history tab: the blotter over the trades in the database."""
+    if trades is None:  # first open, fetch_trades has not answered yet
+        return html.Div(dbc.Spinner(color="primary"), className="empty-state")
 
-    recent_trades = flex.get("recent_trades") or []
-
-    if not recent_trades:
+    if not trades:
         return html.Div(
             [
                 html.I(className="fas fa-clock-rotate-left empty-state-icon"),
@@ -2569,75 +2603,7 @@ def create_history_tab(data):
             className="empty-state",
         )
 
-    # Create trades table
-    rows = []
-    for trade in recent_trades:
-        side = trade.get("side", "N/A")
-        realized = trade.get("realized_pnl")
-
-        rows.append(
-            html.Tr(
-                [
-                    html.Td(
-                        trade.get("trade_date", "N/A")[:10]
-                        if trade.get("trade_date")
-                        else "N/A",
-                        className="num",
-                    ),
-                    html.Td(trade.get("symbol", "N/A"), className="position-symbol"),
-                    html.Td(
-                        side, className="text-pos" if side == "BUY" else "text-neg"
-                    ),
-                    html.Td(f"{trade.get('quantity', 0):,.2f}", className="num-r"),
-                    html.Td(
-                        fmt_money(trade.get("price", 0), trade.get("currency")),
-                        className="num-r",
-                    ),
-                    html.Td(
-                        fmt_money(trade.get("commission", 0), trade.get("currency")),
-                        className="num-r text-dim",
-                    ),
-                    html.Td(
-                        fmt_money(realized, trade.get("currency"))
-                        if realized
-                        else "N/A",
-                        className="num-r",
-                        style={"color": signed_color(realized)},
-                    ),
-                ]
-            )
-        )
-
-    table = html.Table(
-        [
-            html.Thead(
-                html.Tr(
-                    [
-                        html.Th("Date"),
-                        html.Th("Symbol"),
-                        html.Th("Side"),
-                        html.Th("Qty", className="num-r"),
-                        html.Th("Price", className="num-r"),
-                        html.Th("Commission", className="num-r"),
-                        html.Th("Realized P&L", className="num-r"),
-                    ]
-                )
-            ),
-            html.Tbody(rows),
-        ]
-    )
-
-    return html.Div(
-        [
-            html.Div(
-                [
-                    html.H5("Recent Trades", className="section-title"),
-                    html.Div(table, style={"overflowX": "auto"}),
-                ],
-                className="data-card",
-            ),
-        ]
-    )
+    return html.Div([build_trade_blotter(trades)])
 
 
 # Run the server

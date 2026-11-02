@@ -1,5 +1,11 @@
 # Strategy Tracker
 # 2026-11-01: WP-2.4 screen write-back no longer erases a PASS or regresses a later status
+# 2026-11-01: WP-3.3 review throughput: stage timings, adaptive parallel reruns, sweep mode
+# 2026-11-01: WP-3.2 native replay is the review's primary stream; band width left to the owner
+# 2026-10-28: WP-3.1 instrument master + integer sizing; granularity report at 25k/50k/100k
+# 2026-11-01: WP-1.5 macro event calendar in the lake; GDELT finance news archived forward (no news signals)
+# 2026-11-01: WP-1.4 range-vol and overnight-gap features built from the 1-minute bars
+# 2026-10-28: WP-1.1c research facade — reviews and signal bundles read the verified lake only (no network)
 # 2026-10-25: VIX3M ingested; IDEA-047 VIX/VIX3M gate and its realised-vol comparator — both FAIL (pre-registered)
 # 2026-10-25: owner decisions on WP-1.1b, WP-2.4, KNOW-6, WP-2.2c, IDEA-017 logged
 # 2026-10-24: WP-2.2c conditional screen mode; trend gate on equity risk parity — pre-registered PASS at matched vol
@@ -1098,3 +1104,123 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/ideas/funnel.py`, `tests/unit/test_idea_funnel.py`,
   `.claude/skills/quick-screen/SKILL.md`, `knowledge/reports/IDEAS.md` (lifecycle text).
 - Status: COMPLETE
+
+### 2026-10-28 — EXECUTION_PLAN v2 Phase 3: WP-3.1 instrument master + integer sizing
+- `config/instruments.yaml` + `core/instruments.py` (`InstrumentSpec`, `load_instrument_master`):
+  lot size, multiplier, tick and currency for every lake ETF and the core pool (a test keeps them in
+  sync). Extends the dashboard A4 instrument layer instead of a second module.
+- `alpha_research/portfolio/sizing.py`: weights → whole-lot shares (round toward zero), one-lot
+  hysteresis (no churn from a fee or a cent of drift), a no-trade band (a zero target always exits),
+  IBKR per-order fees and the minimum-commission drag; `granularity_report` at the factory's report
+  levels. `costs/ibkr.py` gains `order_fees` and now holds the `COST_MODELS` presets.
+- Finding (equal-weight monthly book, 18 Track A ETFs, lake closes 2012-01 → 2025-04, Tiered): with no
+  band, re-trading daily drift costs ~43–50 bps/yr of NAV, almost all of it the USD 0.35 minimum
+  (500–1,400 orders/yr). A 1% band cuts it to 0.5–1.5 bps/yr (11–12 orders/yr) at the price of ~6%
+  mean tracking error to target. The WP-3.2 replay therefore needs a band (or trade-on-change).
+- Files: `config/instruments.yaml`, `core/instruments.py`, `alpha_research/portfolio/sizing.py`,
+  `alpha_research/backtests/costs/ibkr.py`, `alpha_research/review/pipeline.py` (import only),
+  `alpha_research/factory/config.py`, `tests/unit/test_sizing.py`.
+- Status: COMPLETE (PR open)
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 3: WP-3.2 native engine inside the review
+- `alpha_research/review/replay.py`: the review replays the weights through the native engine at
+  design (USD 100k) and first-live (USD 50k) capital, with whole shares, IBKR per-order commissions,
+  slippage on the fill, next-open fills and a cash and financing leg. **The USD 100k replay is now the
+  primary stream** for metrics, PSR/DSR, kills, spanning and correlations. Cost and parameter
+  sensitivity and the equal-weight baseline stay vectorized. New artifacts: `replay.json`,
+  `replay_trades.parquet`, `replay_positions.parquet`.
+- Engine fixes: `exec_prices` exposed in `backtest_weights` (MOO = opens + `execution_delay=1`);
+  orders in flight now count as held, which stops duplicate orders at delay >= 2 (the new test fails
+  without the fix); target lookup is a binary search instead of a frame slice per bar; the first fill
+  day stays in the return stream (it was dropped with its commission for delay >= 1).
+- Band width: `execution.no_trade_band` is `true` in `factory_config.yaml` but has no width, and that
+  file is owner-only. The replay uses a provisional 1% (`PROVISIONAL_BAND`, `band_source` in
+  `replay.json`) until the owner sets `execution.no_trade_band_weight`. An agent edit to the config
+  was made and reverted the same session; it was never committed.
+- Bridge, Track A risk-parity book, lake data to 2025-04-24, Tiered + 2 bps, USD 100k: vectorized
+  frictionless Sharpe 0.412 → replay frictionless 0.403 (0.12 bp/day apart: the engines reconcile) →
+  whole shares 0.405 → 1% band 0.441 → commission 0.439 → slippage 0.438. Vectorized net is 0.390.
+- Warning: the replay beats the vectorized run only because of the band. Replay Sharpe by band on the
+  same window: 0% 0.357, 0.25% 0.397, 0.5% 0.406, 1% 0.438, 2% 0.427, 3% 0.368, 5% 0.439. Noisy and
+  not monotonic, a 0.08 range on one book, so the band must be set on cost and tracking grounds and
+  never chosen from Sharpe. The return gap to vectorized sits mostly in 2008, 2009 and 2020.
+- Limits: review prices are back-adjusted, so past share counts and per-share fees are approximate;
+  no volume limit at the open.
+- Files: `alpha_research/review/{replay,pipeline,engine}.py`,
+  `alpha_research/backtests/native/{api,engine,strategy}.py`, `alpha_research/backtests/costs/ibkr.py`,
+  `alpha_research/portfolio/sizing.py`, `alpha_research/factory/config.py`,
+  `alpha_research/backtests/reporting/professional_report.py`, docs, `tests/unit/test_replay.py`.
+- Status: COMPLETE (PR open; band width waits on the owner)
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 3: WP-3.3 throughput
+- `timings.json` in every run bundle (`alpha_research/review/timing.py`).
+- Parameter reruns can run in worker processes. Measured on the Track A book: threads gain nothing
+  and spawned workers lose (risk parity 2.7 s serial vs 4.6 s; EWMAC + breakout 4.0 s vs 5.2 s),
+  since starting workers costs about 4 s. So the default is adaptive: time the first rerun, use
+  processes only above 8 s of estimated work. It does not fire on today's runners; on a synthetic
+  1 s CPU rerun it takes 16 reruns from 16.1 s to 8.2 s. Results match serial exactly (tested).
+- `--sweep`: same primary stream, battery, gates and ledger row; no tear sheet, reports, first-live
+  replay, granularity or parameter reruns, and no pool write. A sweep run still counts as a trial
+  and cannot be the final run.
+- Timing, one review of the Track A risk-parity book, three runs each: `main` 10.5 s, full review with
+  replay 12.9 s, sweep 6.1 s. QuantStats is not installed in the env, so no figure includes a tear
+  sheet.
+- Found, not fixed (Proposed Work Item): parameter sensitivity reads `manifest.params` only, so a v2
+  composite with its numbers in `construct` gets no reruns, and the reruns omit `signal_inputs`.
+- Files: `alpha_research/review/{timing,pipeline,replay,__main__}.py`, docs,
+  `tests/unit/test_review_throughput.py`, `tests/unit/test_review_cli.py`.
+- Status: COMPLETE (PR open)
+### 2026-10-28 — EXECUTION_PLAN v2 Phase 1: WP-1.1c research facade
+- New `alpha_research/quant_data/research.py`: `load(kind, ids, start, end, research_clock)` over
+  the lake only (no network). Kinds: `etf_bars`, `fred`, `futures_curve`, `option_features`. Rows
+  are keyed by availability date; the research clock cuts by availability. A read is refused
+  (`UnverifiedDataError`) unless every source dataset has a PASS / WARN sign-off in the data ledger
+  (`allow_unverified=True` for exploration only). Derived kinds are gated on their source chains.
+  The sign-off ids used are stamped on `frame.attrs["verification"]`.
+- Review defaults switch to the facade. Prices are the lake's forward **total-return index** (before:
+  the yfinance adjusted close), with the open on the same basis for t+1-open fills. Inception = the
+  first lake session (full-history ingest). The lineage in `review.json` lists the sign-off ids.
+  A ticker outside the ETF lake now raises `MissingLakeDataError` instead of downloading. The
+  sector SPDRs of the two retired strategies are not in the lake, so a re-run of those reviews
+  needs an ingest first.
+- Signal bundle loaders now go through the facade (same gate); new bundle kind `option_features`
+  (WP-1.2 IV features, `bundle.options(field)`).
+- Files: `alpha_research/quant_data/research.py`, `alpha_research/review/pipeline.py`,
+  `alpha_research/signals/{bundle,spec}.py`, `alpha_research/backtests/reporting/professional_report.py`,
+  `docs/guides/strategy_pool_workflow.md`, `tests/unit/test_research_facade.py`, `tests/unit/test_review_pipeline.py`,
+  `tests/unit/test_signals_truncation.py`.
+- Status: COMPLETE
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 1: WP-1.4 range-vol and overnight-gap features
+- New `alpha_research/quant_data/futures/range_features.py`: daily, per root, on the contract held
+  going into the session (known strictly before it). Parkinson, Garman-Klass, Rogers-Satchell, 5-minute
+  realised vol, Yang-Zhang, overnight gap, gap vol, overnight variance share, gap z-score. Day session =
+  the conventional open to the settlement time; gaps are same-contract, so a roll is never a gap.
+- New `lake.get_futures_bars`; facade kind `futures_range_vol`, gated on the 1-minute bars and the settle
+  chain; bundle accessor `bundle.range_vol(field)`.
+- Sanity on ES, CL, ZN: ES Yang-Zhang 21d vs trailing close-to-close vol 0.97 correlation, median ratio
+  1.015. Largest gaps fall on known events (ES March 2020; CL 2020-03-09 and April 2020; ZN 2016-06-24).
+- Features only: no signal was tested, so nothing here adds a trial.
+- Files: `alpha_research/quant_data/{lake,research}.py`, `alpha_research/quant_data/futures/range_features.py`,
+  `alpha_research/signals/{bundle,spec}.py`, `tests/unit/test_range_features.py`, `tests/unit/test_signals_truncation.py`,
+  `docs/data/` (ingest record and note).
+- Status: COMPLETE
+
+### 2026-11-01 — EXECUTION_PLAN v2 Phase 1: WP-1.5 events and news
+- Event calendar: `official/events/us_macro/native`, 885 rows, 2000 to the published schedule. FOMC
+  statements come from the Fed's calendar pages (FRED release 101 is dated almost daily, so it is
+  unusable); CPI and NFP come from FRED's release calendar, keeping headline dates only (the calendar
+  also lists CPI seasonal-factor revisions and NFP corrections). Verified WARN, 13/13 known dates.
+  **Needs the owner's sign-off before the facade will serve it.**
+- News: surveyed GDELT and free API tiers, chose the GDELT GKG 15-minute files (no key or quota; the
+  DOC API returned 429 on every call). `gdelt/news/gkg_finance/native` keeps finance-theme article
+  metadata per UTC day with a receipt time. No news signal; reads stay refused until sign-off (D17).
+- A daily launchd job and installer are committed but not installed: it must run from the main
+  checkout after merge (`bash scripts/setup_events_news.sh`).
+- Files: `alpha_research/quant_data/connectors/{macro_calendar,gdelt_gkg}.py`,
+  `alpha_research/quant_data/pipelines/{ingest_events,archive_news}.py`,
+  `alpha_research/quant_data/{verify_events,research,spec}.py`, `scripts/{run,setup}_events_news.sh`,
+  `scripts/launchd/`, `tests/unit/test_events_news.py`,
+  `docs/data/history/2026-11-01_news_source_survey.md`, `docs/data/` (records),
+  `data/verification/official/`.
+- Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)

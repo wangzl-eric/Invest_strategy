@@ -14,12 +14,22 @@ instrument's own currency (convert with core.fx afterwards):
 
 A missing multiplier is 1 for cash-like and stock categories; for derivatives it is
 unknown (None) rather than guessed.
+
+**Instrument master** (WP-3.1): the contract terms that turn a target weight into an
+order (lot size, multiplier, tick, currency), keyed by symbol and loaded from
+``config/instruments.yaml``. Sizing (``alpha_research.portfolio.sizing``) and the
+native replay read it; the conid table above stays the account-side record.
 """
 
+from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, Iterable, Optional
+from pathlib import Path
+from typing import Dict, Iterable, Mapping, Optional, Union
+
+import yaml
 
 from core.models import Instrument
+from core.paths import repo_root
 
 FUTURES = {"FUT"}
 OPTIONS = {"OPT", "FOP", "FSFOP", "WAR"}
@@ -137,3 +147,112 @@ def instruments_by_conid(db, conids: Iterable[str]) -> Dict[str, Instrument]:
         i.conid: i
         for i in db.query(Instrument).filter(Instrument.conid.in_(conids)).all()
     }
+
+
+# ---------------------------------------------------------------------------
+# Instrument master (WP-3.1): symbol -> contract terms for sizing and replay
+# ---------------------------------------------------------------------------
+
+INSTRUMENT_MASTER_PATH = repo_root() / "config" / "instruments.yaml"
+
+_SPEC_DEFAULTS = {
+    "sec_type": "ETF",
+    "currency": "USD",
+    "multiplier": 1.0,
+    "lot_size": 1,
+    "min_tick": 0.01,
+    "exchange": "SMART",
+}
+
+
+@dataclass(frozen=True)
+class InstrumentSpec:
+    """Contract terms for one tradable symbol.
+
+    ``known`` is False for a symbol the master does not list (the defaults were
+    applied); callers that must fail closed check it.
+    """
+
+    symbol: str
+    sec_type: str = "ETF"
+    currency: str = "USD"
+    multiplier: float = 1.0
+    lot_size: int = 1
+    min_tick: float = 0.01
+    exchange: str = "SMART"
+    known: bool = True
+
+    @property
+    def lot_value_per_price(self) -> float:
+        """Money per 1.0 of price for one lot: lot_size x multiplier."""
+        return self.lot_size * self.multiplier
+
+
+class InstrumentMaster:
+    """Symbol -> ``InstrumentSpec`` with the file's defaults for unlisted symbols."""
+
+    def __init__(
+        self,
+        specs: Mapping[str, InstrumentSpec],
+        defaults: Optional[Mapping[str, object]] = None,
+    ) -> None:
+        self._specs = dict(specs)
+        self._defaults = {**_SPEC_DEFAULTS, **dict(defaults or {})}
+
+    def __contains__(self, symbol: str) -> bool:
+        return symbol in self._specs
+
+    def __len__(self) -> int:
+        return len(self._specs)
+
+    @property
+    def symbols(self):
+        return sorted(self._specs)
+
+    def get(self, symbol: str, *, strict: bool = False) -> InstrumentSpec:
+        """The spec for ``symbol``; unlisted -> defaults with ``known=False``.
+
+        ``strict=True`` raises ``KeyError`` for an unlisted symbol instead.
+        """
+        spec = self._specs.get(symbol)
+        if spec is not None:
+            return spec
+        if strict:
+            raise KeyError(f"{symbol} is not in the instrument master")
+        return _make_spec(symbol, self._defaults, {}, known=False)
+
+    def unknown(self, symbols: Iterable[str]) -> list:
+        """Symbols the master does not list (sorted)."""
+        return sorted(s for s in set(symbols) if s not in self._specs)
+
+
+def _make_spec(symbol: str, defaults: Mapping, overrides: Mapping, *, known: bool):
+    merged = {**defaults, **dict(overrides or {})}
+    unknown_keys = set(merged) - set(_SPEC_DEFAULTS)
+    if unknown_keys:
+        raise ValueError(f"{symbol}: unknown instrument fields {sorted(unknown_keys)}")
+    lot = int(merged["lot_size"])
+    mult = float(merged["multiplier"])
+    if lot < 1 or mult <= 0 or float(merged["min_tick"]) <= 0:
+        raise ValueError(f"{symbol}: lot_size, multiplier and min_tick must be > 0")
+    return InstrumentSpec(
+        symbol=symbol,
+        sec_type=str(merged["sec_type"]),
+        currency=str(merged["currency"]),
+        multiplier=mult,
+        lot_size=lot,
+        min_tick=float(merged["min_tick"]),
+        exchange=str(merged["exchange"]),
+        known=known,
+    )
+
+
+def load_instrument_master(path: Optional[Union[Path, str]] = None) -> InstrumentMaster:
+    """Load ``config/instruments.yaml`` (or ``path``) into an ``InstrumentMaster``."""
+    raw = yaml.safe_load(Path(path or INSTRUMENT_MASTER_PATH).read_text()) or {}
+    defaults = {**_SPEC_DEFAULTS, **(raw.get("defaults") or {})}
+    specs = {
+        str(sym): _make_spec(str(sym), defaults, over or {}, known=True)
+        for sym, over in (raw.get("instruments") or {}).items()
+    }
+    return InstrumentMaster(specs, defaults)

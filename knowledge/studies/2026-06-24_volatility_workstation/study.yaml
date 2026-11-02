@@ -1,0 +1,28 @@
+# Study registry entry (KNOW-4, backfilled 2026-10-28). Schema: knowledge/studies/TEMPLATE.md.
+id: 2026-06-24_volatility_workstation
+date: 2026-06-24
+title: Volatility workstation
+question: >-
+  A data bench, not a single question: how do VIX, the dollar index, gold, the S&P 500, OIS
+  rates and the Fed ON RRP facility move together, and does the ON RRP drain line up with the
+  equity rally?
+status: archived
+data_cutoff: 2026-06-23
+cutoff_override: >-
+  Built 2026-06-24, before the 2025-03-25 exploratory embargo rule; its cached parquet runs to
+  the pull date. Descriptive only. Anything carried forward must be re-run with data to the cutoff.
+inputs:
+  - name: VIX, OIS (SOFR, EFFR), ON RRP
+    source: FRED (VIXCLS, SOFR, EFFR, RRPONTSYD) via vol_data.py, cached in data/
+    check: unverified
+  - name: US dollar index, gold spot and futures, S&P 500
+    source: akshare (EastMoney, Sina) with yfinance fallbacks via vol_data.py, cached in data/
+    check: unverified
+report: notebooks/00_volatility_workstation.ipynb
+ideas: [IDEA-003, IDEA-020, IDEA-031, IDEA-033, IDEA-045]
+verdict: >-
+  No formal claim. Descriptive panels only; the ON RRP drain vs equity rally relationship was
+  left open (no lead/lag or Granger test).
+next_step: >-
+  Superseded by 2026-10-18_vix_cross_asset for VIX work. If revisited: test ON RRP → equities
+  formally with data to the cutoff.

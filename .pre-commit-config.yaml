@@ -60,6 +60,14 @@ repos:
         language: system
         pass_filenames: false
         files: ^knowledge/(brain|reports)/.*\.md$
+      # Study registry (KNOW-4, 2026-10-28): every dated study has a valid study.yaml,
+      # IDEAS cards and studies link both ways, INDEX.md is in sync.
+      - id: check-study-registry
+        name: study registry (study.yaml schema, embargo, IDEAS links, INDEX sync)
+        entry: env PYTHONPATH=. python3 -m knowledge.shared.study_registry check
+        language: system
+        pass_filenames: false
+        files: ^knowledge/(studies/|reports/IDEAS\.md$|shared/study_registry\.py$)
       # Data tracker (2026-09-30): DATA_TRACKER.md is generated from ledger.jsonl.
       - id: check-data-tracker
         name: data tracker in sync with its ledger

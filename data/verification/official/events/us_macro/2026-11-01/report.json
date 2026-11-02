@@ -1,0 +1,115 @@
+{
+  "run_date": "2026-11-01",
+  "status": "WARN",
+  "rows": 885,
+  "fail": {},
+  "per_event": {
+    "CPI": {
+      "rows": 323,
+      "first": "2000-01-14",
+      "last": "2026-12-10",
+      "fail": {},
+      "warn": {}
+    },
+    "FOMC": {
+      "rows": 239,
+      "first": "2000-02-02",
+      "last": "2027-12-08",
+      "fail": {},
+      "warn": {}
+    },
+    "NFP": {
+      "rows": 323,
+      "first": "2000-01-07",
+      "last": "2026-12-04",
+      "fail": {},
+      "warn": {
+        "outside_window": [
+          "2013-10-22",
+          "2025-11-20",
+          "2025-12-16"
+        ]
+      }
+    }
+  },
+  "golden": [
+    {
+      "event": "CPI",
+      "date": "2013-10-30",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "CPI",
+      "date": "2025-10-24",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "CPI",
+      "date": "2024-02-13",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "CPI",
+      "date": "2024-02-09",
+      "expected": false,
+      "pass": true
+    },
+    {
+      "event": "CPI",
+      "date": "2000-02-18",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "NFP",
+      "date": "2013-10-22",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "NFP",
+      "date": "2020-04-03",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "NFP",
+      "date": "2024-08-02",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "NFP",
+      "date": "2024-08-21",
+      "expected": false,
+      "pass": true
+    },
+    {
+      "event": "FOMC",
+      "date": "2008-12-16",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "FOMC",
+      "date": "2020-03-15",
+      "expected": true,
+      "pass": true
+    },
+    {
+      "event": "FOMC",
+      "date": "2020-03-18",
+      "expected": false,
+      "pass": true
+    },
+    {
+      "event": "FOMC",
+      "date": "2001-09-17",
+      "expected": true,
+      "pass": true
+    }
+  ]
+}

@@ -1,15 +1,18 @@
 """API routes for execution orders, fills, and strategy monitor."""
 
 import logging
+from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
+from core.account_performance import default_account
 from core.database import get_db
 from core.models import ExecutionFill, ExecutionOrder, PnLHistory
 from core.positions import latest_positions
+from core.strategy_books import books_summary, strategy_books
 from dashboard.backend.auth import get_current_user_or_api_key
 
 logger = logging.getLogger(__name__)
@@ -78,6 +81,24 @@ async def get_execution_fills(
         .all()
     )
     return {"fills": [_fill_to_dict(f) for f in fills]}
+
+
+@router.get("/strategy-books")
+async def get_strategy_books(
+    account_id: Optional[str] = Query(None),
+    as_of: Optional[date] = Query(None, description="Newest Flex day to include"),
+    current_user: Optional = Depends(get_current_user_or_api_key),
+    db: Session = Depends(get_db),
+):
+    """Per-strategy positions rebuilt from tagged trades, vs the Flex account positions.
+
+    One row per symbol on the newest day: ``books`` + ``unassigned`` = ``account``.
+    ``days_checked`` / ``days_unassigned`` cover every Flex day up to ``as_of``.
+    """
+    account = account_id or default_account(db)
+    if account is None:
+        return books_summary([])
+    return books_summary(strategy_books(db, account, end=as_of))
 
 
 @router.get("/strategy-monitor")
