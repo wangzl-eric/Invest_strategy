@@ -1097,13 +1097,20 @@ def fetch_strategy_monitor(active_tab):
     """Fetch strategy monitor data when Strategy tab is active."""
     if active_tab != "strategy":
         return dash.no_update
+    data = {}
     try:
         resp = requests.get(f"{API_BASE_URL}/execution/strategy-monitor", timeout=15)
         if resp.status_code == 200:
-            return resp.json()
+            data = resp.json()
     except Exception as e:
         logger.error(f"Error fetching strategy monitor: {e}")
-    return {}
+    try:
+        resp = requests.get(f"{API_BASE_URL}/execution/strategy-books", timeout=15)
+        if resp.status_code == 200:
+            data["sub_books"] = resp.json()
+    except Exception as e:
+        logger.error(f"Error fetching strategy books: {e}")
+    return data
 
 
 @callback(
