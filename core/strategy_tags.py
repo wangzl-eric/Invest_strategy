@@ -3,8 +3,10 @@
 The execution runner stamps every order's IBKR ``orderRef`` with
 ``"<strategy_id>|<run_id>"``. IBKR returns it unchanged as ``orderReference`` in
 the Flex Trades section, so each executed trade can be attributed to the strategy
-that sent it. Trades with no parseable tag stay untagged (``strategy_id`` NULL);
-manual tagging (B2) assigns those.
+that sent it. Trades with no parseable tag stay untagged (``strategy_id`` NULL) and
+read as ``discretionary`` (B2), so every trade has exactly one strategy. NULL is kept
+rather than written as ``discretionary`` so a later statement can still tag the
+trade: only an explicit tag is ever protected from an import.
 """
 
 from typing import Optional, Tuple
@@ -13,6 +15,35 @@ ORDER_REF_SEPARATOR = "|"
 
 # Strategy of trades nobody tagged: placed by hand in TWS or before tagging existed
 DISCRETIONARY = "discretionary"
+
+# Where a trade's strategy comes from
+SOURCE_ORDER_REF = "order_ref"  # the order carried it
+SOURCE_MANUAL = "manual"  # tagged by hand (B2)
+SOURCE_DEFAULT = "default"  # untagged, reads as discretionary
+
+
+def validate_strategy_id(strategy_id: Optional[str]) -> str:
+    """``strategy_id`` stripped; ValueError if it is blank or breaks the tag format."""
+    cleaned = (strategy_id or "").strip()
+    if not cleaned:
+        raise ValueError("strategy_id must not be blank")
+    if ORDER_REF_SEPARATOR in cleaned:
+        raise ValueError(f"strategy_id must not contain {ORDER_REF_SEPARATOR!r}")
+    return cleaned
+
+
+def effective_strategy(strategy_id: Optional[str]) -> str:
+    """The strategy a trade belongs to: its tag, else ``discretionary``."""
+    return strategy_id or DISCRETIONARY
+
+
+def strategy_source(strategy_id: Optional[str], order_ref: Optional[str]) -> str:
+    """Where a stored ``strategy_id`` came from, given the trade's order reference."""
+    if not strategy_id:
+        return SOURCE_DEFAULT
+    if parse_order_ref(order_ref)[0] == strategy_id:
+        return SOURCE_ORDER_REF
+    return SOURCE_MANUAL
 
 
 def format_order_ref(strategy_id: str, run_id: str = "") -> str:
