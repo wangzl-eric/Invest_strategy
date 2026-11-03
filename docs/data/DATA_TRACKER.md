@@ -42,7 +42,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `fred/macro/global/native` | success 2026-10-24 · rows 182,236, sessions 1919-01-01 → 2026-10-26 | WARN 2026-10-24 | WARN 2026-10-24 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
-| `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | — | — |
+| `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
 
@@ -80,6 +80,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: merge the new symbols' entries into the existing manifest instead of replacing it
 
 ## Log
+
+### 2026-11-03
+
+- `signoff WARN` `official/events/us_macro/native` — signed off ([ref](../../data/verification/official/events/us_macro/2026-11-01/report.json))
 
 ### 2026-11-01
 
