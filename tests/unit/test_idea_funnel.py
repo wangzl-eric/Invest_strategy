@@ -62,6 +62,17 @@ def _atom(
     )
 
 
+def _screen(idea_id, verdict, signal_id):
+    funnel.record_screen(
+        idea_id,
+        date="2026-10-28",
+        verdict=verdict,
+        signal_id=signal_id,
+        spec_hash="d" * 64,
+        summary="x",
+    )
+
+
 class TestPoolIntegrity:
     def test_checker_passes_on_the_committed_pool(self):
         run = subprocess.run(
@@ -302,6 +313,52 @@ class TestWriters:
         )
         atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
         assert atom.status == "unvalidated"
+
+    @pytest.mark.parametrize(
+        "verdicts, status",
+        [
+            (["PASS"], "screened-pass"),
+            (["FAIL"], "screened-fail"),
+            (["PASS", "FAIL"], "screened-pass"),  # a later spec keeps the PASS
+            (["FAIL", "PASS"], "screened-pass"),  # any spec may lift the card
+            (["FAIL", "FAIL"], "screened-fail"),
+            (["PASS", "FAIL", "PROVISIONAL"], "screened-pass"),
+            (["FAIL", "PROVISIONAL"], "screened-fail"),
+        ],
+    )
+    def test_screen_status_across_specs(self, ideas_snapshot, verdicts, status):
+        funnel.set_status("IDEA-008", "screening")
+        for i, verdict in enumerate(verdicts):
+            _screen("IDEA-008", verdict, f"spec_{i}")
+        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+        assert atom.status == status
+        assert [s.verdict for s in atom.card.screens] == verdicts
+
+    def test_kept_pass_still_occupies_its_family(self, ideas_snapshot):
+        for verdict in ("PASS", "FAIL"):
+            _screen("IDEA-008", verdict, verdict.lower())
+        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+        assert atom.status in funnel.OCCUPIES_FAMILY
+
+    @pytest.mark.parametrize("status", ["selected", "screening"])
+    def test_first_verdict_leaves_the_quick_screen_queue(self, ideas_snapshot, status):
+        funnel.set_status("IDEA-008", status)
+        _screen("IDEA-008", "FAIL", "spec")
+        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+        assert atom.status == "screened-fail"
+
+    @pytest.mark.parametrize(
+        "status", ["proposal", "formal-review", "pooled", "graveyard"]
+    )
+    @pytest.mark.parametrize("verdict", ["PASS", "FAIL", "PROVISIONAL"])
+    def test_screen_line_never_regresses_a_later_status(
+        self, ideas_snapshot, status, verdict
+    ):
+        funnel.set_status("IDEA-008", status)
+        _screen("IDEA-008", verdict, "late_spec")
+        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+        assert atom.status == status
+        assert atom.card.screens[-1].verdict == verdict
 
     def test_screen_summary(self):
         result = {

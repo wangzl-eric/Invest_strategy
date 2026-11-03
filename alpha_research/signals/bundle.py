@@ -8,29 +8,48 @@ cutoff: every frame is hard-truncated at it, so nothing after the clock can
 reach a signal, and :meth:`SignalBundle.truncate` gives the view an earlier
 clock would have had — the basis of the truncation-invariance test.
 
-Loaders are lake-only (no network). They read the verified lakes directly
-until the research facade (``quant_data/research.py``, WP-1.1c) lands, which
-will add the verification gate in one place.
+Loaders go through the research facade (``quant_data/research.py``): lake
+only (no network), PIT, and refused unless the dataset is signed off; each
+frame carries the sign-off ids in ``frame.attrs["verification"]``.
 """
 
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence
+from typing import Callable, Dict, List, Mapping, Optional, Sequence
 
 import pandas as pd
 
 from alpha_research.quant_data.qconfig import QuantDataSettings
 from alpha_research.signals.spec import SignalInput, SignalManifest
 
-log = logging.getLogger(__name__)
-
 #: Fields each kind exposes (wide frames, one per field).
 KIND_FIELDS: Dict[str, tuple[str, ...]] = {
     "etf_bars": ("open", "high", "low", "close", "volume", "ret_total", "tr_index"),
     "fred": ("value",),
     "futures_curve": ("carry", "slope", "curvature", "roll_yield"),
+    "futures_range_vol": (
+        "gap",
+        "intraday",
+        "parkinson_21",
+        "garman_klass_21",
+        "rogers_satchell_21",
+        "rv_5m_21",
+        "yang_zhang_21",
+        "gap_vol_21",
+        "overnight_share_21",
+        "gap_z",
+    ),
+    "option_features": (
+        "atm_iv_30",
+        "atm_iv_90",
+        "rr25_30",
+        "bf25_30",
+        "skew_30",
+        "term_slope",
+        "rv_21",
+        "vrp",
+    ),
 }
 
 Frames = Dict[str, pd.DataFrame]  # field -> wide frame
@@ -72,6 +91,14 @@ class SignalBundle:
     def curve(self, field_name: str = "carry") -> pd.DataFrame:
         return self.get("futures_curve", field_name)
 
+    def range_vol(self, field_name: str = "yang_zhang_21") -> pd.DataFrame:
+        """Range-vol and overnight-gap features by futures root."""
+        return self.get("futures_range_vol", field_name)
+
+    def options(self, field_name: str = "atm_iv_30") -> pd.DataFrame:
+        """Constant-maturity option features by underlying (e.g. ``ES``)."""
+        return self.get("option_features", field_name)
+
     @property
     def calendar(self) -> pd.DatetimeIndex:
         """Trading sessions: the ETF bar dates, else the union of every frame."""
@@ -96,84 +123,32 @@ def _cut(frame: pd.DataFrame, clock: pd.Timestamp) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------
-# Lake loaders (PIT by availability date)
+# Loaders: the research facade (lake only, PIT, verification-gated)
 # ---------------------------------------------------------------------------
 
 
-def _wide(long: pd.DataFrame, id_col: str, fields: Sequence[str]) -> Frames:
-    """Pivot a PIT long frame to one wide frame per field.
+def _facade_loader(kind: str) -> Loader:
+    def load(ids, start, end, settings) -> Frames:
+        from alpha_research.quant_data import research
 
-    Two sessions can become known on the same day (a holiday publication
-    backlog); the later session wins, as it is the newer information.
-    """
-    if long.empty:
-        return {f: pd.DataFrame(dtype=float) for f in fields}
-    long = long.sort_values(["date", "reference_date"])
-    long = long.drop_duplicates(["date", id_col], keep="last")
-    out: Frames = {}
-    for f in fields:
-        wide = long.pivot(index="date", columns=id_col, values=f).sort_index()
-        wide.index = pd.DatetimeIndex(wide.index).normalize()
-        wide.columns.name = None
-        out[f] = wide.astype(float)
-    return out
+        return research.load_wide(
+            kind,
+            ids,
+            start,
+            end,
+            research_clock=end,
+            fields=KIND_FIELDS[kind],
+            settings=settings,
+        )
 
-
-def load_etf_bars(ids, start, end, settings) -> Frames:
-    from alpha_research.quant_data.lake import scan
-
-    long = scan(
-        kind="bars",
-        universe="etf_us",
-        provider="yfinance",
-        start=start,
-        end=end,
-        filters={"symbol": list(ids)},
-        settings=settings,
-    )
-    _warn_missing("etf_bars", ids, long.get("symbol"))
-    return _wide(long, "symbol", KIND_FIELDS["etf_bars"])
+    load.__qualname__ = f"research.load[{kind}]"
+    return load
 
 
-def load_fred(ids, start, end, settings) -> Frames:
-    from alpha_research.quant_data.lake import scan
-
-    long = scan(
-        kind="macro",
-        universe="global",
-        provider="fred",
-        start=start,
-        end=end,
-        filters={"series_id": list(ids)},
-        settings=settings,
-    )
-    _warn_missing("fred", ids, long.get("series_id"))
-    return _wide(long, "series_id", KIND_FIELDS["fred"])
-
-
-def load_futures_curve(ids, start, end, settings) -> Frames:
-    from alpha_research.quant_data.futures.curve_features import futures_curve
-
-    fields = KIND_FIELDS["futures_curve"]
-    per_root = {r: futures_curve(r, start, end, settings=settings) for r in ids}
-    return {
-        f: pd.DataFrame({r: df[f] for r, df in per_root.items()}).astype(float)
-        for f in fields
-    }
-
-
-def _warn_missing(kind: str, ids: Iterable[str], got: Optional[pd.Series]) -> None:
-    have = set() if got is None else set(got.unique())
-    missing = sorted(set(ids) - have)
-    if missing:
-        log.warning("%s: no lake rows for %s", kind, missing)
-
-
-LOADERS: Dict[str, Loader] = {
-    "etf_bars": load_etf_bars,
-    "fred": load_fred,
-    "futures_curve": load_futures_curve,
-}
+LOADERS: Dict[str, Loader] = {kind: _facade_loader(kind) for kind in KIND_FIELDS}
+load_etf_bars = LOADERS["etf_bars"]
+load_fred = LOADERS["fred"]
+load_futures_curve = LOADERS["futures_curve"]
 
 
 def load_bundle(

@@ -57,6 +57,12 @@ class BacktestEngine:
             1 = fill at the next bar (≡ ``shift_bars=2``).
         exec_prices: Optional separate execution-price frame (e.g. opens). When
             given, fills use these prices; valuation still uses ``prices``.
+            Opens with ``execution_delay=1`` = decide at the close of *t*, fill
+            at the open of *t+1* (MOO, D11).
+        cash_rate: Optional DAILY risk-free rate (decimal, date-indexed, PIT).
+            Cash held into bar *t* earns ``cash_rate[t]``; a negative balance
+            (margin) pays it plus ``financing_spread / 252``.
+        financing_spread: Annual spread over the risk-free rate on borrowing.
         analyzers: Analyzer instances to run (default: the standard four).
     """
 
@@ -70,6 +76,8 @@ class BacktestEngine:
         allow_short: bool = True,
         execution_delay: int = 0,
         exec_prices: Optional[pd.DataFrame] = None,
+        cash_rate: Optional[pd.Series] = None,
+        financing_spread: float = 0.0,
         analyzers: Optional[List[Analyzer]] = None,
     ) -> None:
         if not isinstance(prices.index, pd.DatetimeIndex):
@@ -96,6 +104,13 @@ class BacktestEngine:
         )
         self.initial_cash = float(initial_cash)
         self.execution_delay = int(execution_delay)
+        self.cash_rate = (
+            cash_rate.reindex(self.prices.index).ffill().fillna(0.0)
+            if cash_rate is not None
+            else None
+        )
+        self.financing_spread = float(financing_spread)
+        self.total_interest = 0.0
         self.broker = SimBroker(
             initial_cash=initial_cash,
             cost_model=cost_model,
@@ -128,19 +143,41 @@ class BacktestEngine:
         position_rows: Dict[pd.Timestamp, Dict[str, float]] = {}
         turnover_records: Dict[pd.Timestamp, float] = {}
         pending: Dict[int, List] = {}
+        # symbol -> shares sent but not yet filled (only non-empty for delay >= 2)
+        in_flight: Dict[str, float] = {}
+        fill_bars: List[int] = []
+        close_arr = self.prices.to_numpy(dtype=float)
+        exec_arr = self.exec_prices.to_numpy(dtype=float)
+        rate_arr = (
+            self.cash_rate.to_numpy(dtype=float) if self.cash_rate is not None else None
+        )
+        daily_spread = self.financing_spread / TRADING_DAYS
 
         for i, d in enumerate(index):
-            close_row = self.prices.iloc[i]
-            close_prices = {s: float(close_row[s]) for s in symbols}
-            exec_row = self.exec_prices.iloc[i]
-            exec_prices = {s: float(exec_row[s]) for s in symbols}
+            close_prices = dict(zip(symbols, close_arr[i].tolist()))
+            exec_prices = dict(zip(symbols, exec_arr[i].tolist()))
+
+            # 0. Cash leg: once the book is live, the balance held overnight into
+            #    bar i earns (or, when negative, pays) that day's rate. The warm-up
+            #    is skipped so sizing starts from exactly initial_cash.
+            if rate_arr is not None and self.broker.trades:
+                cash = self.broker.account.cash
+                rate = rate_arr[i] if cash >= 0 else rate_arr[i] + daily_spread
+                interest = cash * rate
+                self.broker.account.cash += interest
+                self.total_interest += interest
 
             # 1. Fill any orders scheduled to execute on this bar (delay > 0).
             traded_notional = 0.0
             for order in pending.pop(i, []):
+                in_flight[order.symbol] = in_flight.get(order.symbol, 0.0) - float(
+                    order.quantity
+                )
                 trade = self.broker.execute(order, exec_prices.get(order.symbol), d)
                 if trade is not None:
                     traded_notional += trade.notional
+            if traded_notional > 0:
+                fill_bars.append(i)
 
             # 2. Decision: hand the strategy state through `now` (no future rows).
             #    NO-LOOK-AHEAD GUARANTEE: history is sliced to [:i+1] so its last
@@ -157,15 +194,21 @@ class BacktestEngine:
                     f"decision bar ({history.index[-1]} > {d})"
                 )
             pre_equity = self.broker.equity(close_prices)
+            positions = {
+                s: p.quantity for s, p in self.broker.account.positions.items()
+            }
+            # Orders already sent (delay >= 2) count as held, so the strategy
+            # does not send them again.
+            for sym, qty in in_flight.items():
+                if abs(qty) > 1e-12:
+                    positions[sym] = positions.get(sym, 0.0) + qty
             ctx = Context(
                 now=d,
                 history=history,
                 prices=close_prices,
                 equity=pre_equity,
                 weights=self.broker.weights(close_prices),
-                positions={
-                    s: p.quantity for s, p in self.broker.account.positions.items()
-                },
+                positions=positions,
             )
             strat.on_bar(ctx)
 
@@ -179,6 +222,10 @@ class BacktestEngine:
                 exec_idx = i + delay
                 if exec_idx < len(index):
                     pending.setdefault(exec_idx, []).extend(ctx.pending_orders)
+                    for order in ctx.pending_orders:
+                        in_flight[order.symbol] = in_flight.get(
+                            order.symbol, 0.0
+                        ) + float(order.quantity)
 
             # 4. Record post-bar state (marked at this bar's close).
             equity_records[d] = self.broker.equity(close_prices)
@@ -193,7 +240,13 @@ class BacktestEngine:
         strat.on_finish()
 
         return self._build_result(
-            index, symbols, equity_records, weight_rows, position_rows, turnover_records
+            index,
+            symbols,
+            equity_records,
+            weight_rows,
+            position_rows,
+            turnover_records,
+            first_fill=fill_bars[0] if fill_bars else None,
         )
 
     # -- assembly ----------------------------------------------------------
@@ -205,6 +258,7 @@ class BacktestEngine:
         weight_rows: Dict,
         position_rows: Dict,
         turnover_records: Dict,
+        first_fill: Optional[int] = None,
     ) -> BacktestResult:
         equity_full = pd.Series(equity_records).reindex(index)
         positions_full = (
@@ -215,6 +269,9 @@ class BacktestEngine:
 
         # Trim warm-up: returns begin the bar AFTER the first non-flat position,
         # matching run_weights_backtest's `valid` mask (first earning day).
+        # With a delayed fill (execution_delay >= 1) the first position opens
+        # DURING a bar (e.g. at its open), so that bar already earns open->close
+        # and pays the entry commission: returns begin there instead.
         # Returns are computed on the FULL equity series first, then sliced, so
         # the first earning day's return is not lost to pct_change's leading NaN.
         has_pos = (
@@ -223,9 +280,17 @@ class BacktestEngine:
             else pd.Series(False, index=index)
         )
         returns_full = equity_full.pct_change()
-        if has_pos.any() and index.get_loc(has_pos.idxmax()) + 1 < len(index):
-            first_earn = index[index.get_loc(has_pos.idxmax()) + 1]
-            returns = returns_full.loc[first_earn:]
+        first_pos = index.get_loc(has_pos.idxmax()) if has_pos.any() else None
+        if (
+            first_pos is not None
+            and self.execution_delay > 0
+            and first_fill is not None
+            and first_fill <= first_pos
+            and first_fill > 0
+        ):
+            returns = returns_full.iloc[first_fill:]
+        elif first_pos is not None and first_pos + 1 < len(index):
+            returns = returns_full.iloc[first_pos + 1 :]
         else:
             returns = returns_full.dropna()
 
@@ -324,6 +389,7 @@ class BacktestEngine:
             "annual_turnover": float(turnover.mean() * TRADING_DAYS),
             "total_commission": float(self.broker.total_commission),
             "total_slippage": float(self.broker.total_slippage),
+            "total_interest": float(self.total_interest),
             "n_days": float(n),
         }
 

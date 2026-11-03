@@ -62,6 +62,13 @@ INPUT_ROLES = ("conditioner", "risk")
 IN_FLIGHT = {"selected", "screening"}
 OCCUPIES_FAMILY = IN_FLIGHT | {"screened-pass", "proposal", "formal-review", "pooled"}
 MAX_IN_FLIGHT = 3
+# verdict → (new status, statuses it may move). A card can carry several specs, so a FAIL
+# never takes back a PASS; from proposal on the card is past the screen.
+UNSCREENED = {"unvalidated"} | IN_FLIGHT
+SCREEN_MOVES = {
+    "PASS": ("screened-pass", UNSCREENED | {"screened-fail"}),
+    "FAIL": ("screened-fail", UNSCREENED),
+}
 
 DATA_LEVEL = {"in_lake": "READY", "reachable": "CONDITIONAL", "gap": "BLOCKED"}
 CAPACITY = {"etf": 1.0, "futures": 0.5, "signal_only": 0.5, "options": 0.25}
@@ -274,17 +281,19 @@ def record_screen(
     summary: str,
     manifest_path: Optional[str] = None,
 ) -> None:
-    """Append a ``*screen:*`` line to the card; PASS/FAIL also set the status.
+    """Append a ``*screen:*`` line to the card; PASS/FAIL may also move the status.
 
-    PROVISIONAL (no ledger row) is recorded but leaves the status alone: it is not a
-    verdict the funnel may act on.
+    The line is always written. The status moves only along ``SCREEN_MOVES``: a PASS
+    lifts a ``screened-fail`` card, a FAIL leaves a ``screened-pass`` card where it is,
+    and neither touches ``proposal`` onward. PROVISIONAL (no ledger row) is recorded but
+    leaves the status alone: it is not a verdict the funnel may act on.
     """
     label = f"`{signal_id}`"
     if manifest_path:
         rel = os.path.relpath(os.path.abspath(manifest_path), parser.IDEAS.parent)
         label = f"[{label}]({rel.replace(os.sep, '/')})"
     line = f"*screen:* {date} · **{verdict}** · {label} · spec `{spec_hash[:12]}` · {summary}"
-    status = {"PASS": "screened-pass", "FAIL": "screened-fail"}.get(verdict)
+    status, movable = SCREEN_MOVES.get(verdict, (None, set()))
 
     def change(text: str) -> str:
         a, b = _span(text, idea_id)
@@ -294,10 +303,9 @@ def record_screen(
             raise ValueError(f"{idea_id} has no card to record a screen on")
         at = anchors[-1].end()
         block = block[:at] + "\n" + line + block[at:]
-        if status:
-            block = re.sub(
-                r"\*\*status: [^*]+\*\*", f"**status: {status}**", block, count=1
-            )
+        current = re.search(r"\*\*status: ([^*]+)\*\*", block)
+        if current and current.group(1) in movable:
+            block = block.replace(current.group(0), f"**status: {status}**", 1)
         return text[:a] + block + text[b:]
 
     _edit(change)

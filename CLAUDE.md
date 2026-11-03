@@ -30,6 +30,7 @@ make serve-frontend                    # Dash on :8050
 
 # Strategy pool & one-call review (Phase 1, see EXECUTION_PLAN.md)
 python -m alpha_research.review run alpha_research/research/pool/<id>/manifest.yaml
+python -m alpha_research.review run <manifest> --sweep --workers 4   # fast: no reports or pool, still a trial
 python -m alpha_research.review report <run_id> --out <strategy_folder>      # chart-embedded 02_BACKTEST_REPORT.md
 python -m alpha_research.review report-pro <run_id> --out <strategy_folder>  # presentation-grade 03_PROFESSIONAL_REPORT.md
 python -m alpha_research.pool list                                  # pool overview
@@ -75,7 +76,7 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
     stats/           Statistical tests (PSR, deflated Sharpe, CPCV, bootstrap)
     costs/           Transaction cost & slippage models
     reporting/       Performance suite + Markdown / professional reports
-  review/            One-call review pipeline: manifest → QC → backtest → rigor battery
+  review/            One-call review pipeline: manifest → QC → backtest + replay → rigor battery
                      → artifacts under run_id → pool (python -m alpha_research.review)
   pool/              Strategy pool registry: lifecycle candidate→paper→live→retired,
                      SQLite state + CLI (python -m alpha_research.pool)
@@ -96,7 +97,7 @@ knowledge/           Component 3 — learning & study material
   papers/            Paper notes + INDEX.md
   reports/           Practitioner report library (by year/month) + IDEAS.md
   books/             Book chapter notes ({date}_{book}/notes/chXX_notes.md)
-  studies/           Dated topic investigations ({date}_{topic}/) + _legacy/
+  studies/           Dated topic investigations ({date}_{topic}/ + study.yaml) + generated INDEX.md + _legacy/
   tutorials/         Numbered platform tutorials (00-08)
   fields/            Field primers only — taxonomy RETIRED (see knowledge/FIELDS.md)
   sources/           Source PDFs of books and papers
@@ -161,8 +162,9 @@ The mandatory path from idea to pool (philosophy & methodology:
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`
    (schema: `alpha_research/backtests/strategies/manifest.py`). Declare `n_trials`
    honestly — it feeds the DSR gate. Promotion rules are pre-committed here.
-4. `python -m alpha_research.review run <manifest>` — runs QC preflight, vectorized
-   backtest, walk-forward segments, PSR/DSR/MinBTL/bootstrap CI, cost (1×/2×/3×) and
+4. `python -m alpha_research.review run <manifest>` — runs QC preflight, a vectorized
+   backtest (the screen), an **integer-share replay on the native engine at design and
+   first-live capital** (the promotion numbers, `replay.json`, D7), walk-forward segments, PSR/DSR/MinBTL/bootstrap CI, cost (1×/2×/3×) and
    parameter (±20/40%) sensitivity, correlation vs active pool, equal-weight baseline,
    a **comprehensive performance suite** (`performance.json`: Sortino/Calmar/CAGR/VaR/
    CVaR/tail ratio/monthly+yearly tables/alpha-beta vs benchmark), an **independent
@@ -273,8 +275,8 @@ knowledge/
 │   └── INDEX.md  IDEAS.md  LEARNING_ROADMAP.md
 ├── books/                      # Book chapter notes
 │   └── {date}_{book}/notes/chXX_notes.md
-├── studies/                    # Dated topic investigations (cross-field)
-│   └── {date}_{topic}/{README,FINDINGS_LOG}.md + notebooks/ + data/
+├── studies/                    # Dated topic investigations (cross-field) + INDEX.md (generated)
+│   └── {date}_{topic}/{README,FINDINGS_LOG}.md + study.yaml + notebooks/ + data/
 ├── fields/                     # Field primers only — taxonomy RETIRED
 │   └── {field}/{README.md,studies/,notebooks/,data/}
 ├── sources/                    # Source PDFs of books and papers
@@ -283,6 +285,12 @@ knowledge/
 ├── tutorials/                  # Numbered platform tutorials (00_getting_started … 08)
 └── skills/                     # market-study (not harness-loaded — see .claude/skills/)
 ```
+
+**Study registry:** every dated study folder has a `study.yaml` (question, status, data cutoff,
+inputs and their check status, report, linked IDEAS cards, verdict, next step; schema in
+`knowledge/studies/TEMPLATE.md`). `python -m knowledge.shared.study_registry {list,show,check,index}`;
+`INDEX.md` is generated, and pre-commit (`check-study-registry`) enforces the schema, the 2025-03-25
+exploratory cutoff (unless `cutoff_override`), reciprocal IDEAS links and INDEX sync.
 
 **Integrity:** `brain/` and `reports/IDEAS.md` are machine-indexed into
 `data_lake/brain.sqlite` by `alpha_research/kb_index/` and guarded in

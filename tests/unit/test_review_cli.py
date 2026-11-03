@@ -13,6 +13,7 @@ def _stub_result():
         "verdict": "PASS",
         "qc_status": "pass",
         "metrics": {"sharpe_ratio": 1.234},
+        "timings": {"total_s": 1.5},
         "artifacts": {"run_dir": "/tmp/runs/abcd1234"},
     }
 
@@ -51,6 +52,12 @@ class TestReviewCLI:
         assert printed["qc_status"] == "pass"
         assert printed["sharpe_ratio"] == 1.234
         assert printed["artifacts"] == {"run_dir": "/tmp/runs/abcd1234"}
+
+    def test_sweep_and_workers_passthrough(self, captured_run_review, capsys):
+        assert review_cli.main(["run", "m.yaml", "--sweep", "--workers", "3"]) == 0
+        assert captured_run_review["sweep"] is True
+        assert captured_run_review["workers"] == 3
+        assert json.loads(capsys.readouterr().out)["seconds"] == 1.5
 
     def test_flags_passthrough(self, captured_run_review, capsys):
         rc = review_cli.main(

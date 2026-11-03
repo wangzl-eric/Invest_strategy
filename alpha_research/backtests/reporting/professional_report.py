@@ -204,6 +204,19 @@ def _seasonal_decompose(returns: pd.Series) -> Dict[str, pd.Series]:
     }
 
 
+def _engine_sentence(primary_engine: str) -> str:
+    if primary_engine == "native_replay":
+        return (
+            "the native event-driven engine replaying the weights in whole shares with "
+            "IBKR per-order commissions and a cash and financing leg "
+            "(`alpha_research.review.replay`)."
+        )
+    return (
+        "a vectorized weights-contract backtester "
+        "(`alpha_research.review.engine.run_weights_backtest`)."
+    )
+
+
 def _buy_sell_markers(
     weights: pd.DataFrame, max_markers: int = 40
 ) -> Tuple[pd.DatetimeIndex, pd.DatetimeIndex]:
@@ -636,8 +649,8 @@ def _methodology_section(
     periodic = perf.get("periodic", {})
 
     data_source = control.get("data_source") or (
-        "quant_data.api — local Parquet lake first, API fallback "
-        "(yfinance / FRED / Stooq); macro series are point-in-time shifted"
+        "quant_data.research — the verified Parquet lake (no network); "
+        "every series is keyed by availability date (point in time)"
     )
     date_coverage = control.get("date_coverage") or (
         f"{win.get('start', '?')} → {win.get('end', '?')}"
@@ -713,10 +726,9 @@ def _methodology_section(
         "",
         "### Backtest engine",
         "",
-        f"- **Primary engine:** `{primary_engine}` — a vectorized weights-contract backtester "
-        "(`alpha_research.review.engine.run_weights_backtest`). Target weights at date $t$ use "
-        "only data $\\le t$; the engine applies the execution shift, so strategies never "
-        "pre-shift their own output.",
+        f"- **Primary engine:** `{primary_engine}` — {_engine_sentence(primary_engine)} "
+        "Target weights at date $t$ use only data $\\le t$; the engine applies the "
+        "execution convention, so strategies never pre-shift their own output.",
         f"- **Execution convention:** {exec_conv}.",
         f"- **Cost model:** {cost_model}, charged on one-way turnover each rebalance.",
         f"- **Validation engine(s):** {val_engines} — used only to cross-check the primary "

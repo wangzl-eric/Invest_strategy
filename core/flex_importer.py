@@ -36,6 +36,7 @@ from core.models import (
     Trade,
 )
 from core.positions import flex_snapshot
+from core.strategy_tags import parse_order_ref
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -597,10 +598,15 @@ def import_trades_from_flex(
             existing = exec_id in seen or stored is not None
             seen.add(exec_id)
 
+            strategy_id, _ = parse_order_ref(flex_trade.order_ref)
             if existing:
                 # Older imports did not store the contract id: fill the link only
                 if stored is not None and stored.conid is None and flex_trade.conid:
                     stored.conid = flex_trade.conid
+                # Same for the strategy tag; never overwrite one (e.g. a manual tag)
+                if stored is not None and stored.strategy_id is None and strategy_id:
+                    stored.strategy_id = strategy_id
+                    stored.order_ref = flex_trade.order_ref
                 logger.debug(f"Trade {exec_id} already exists, skipping")
                 continue
 
@@ -631,6 +637,8 @@ def import_trades_from_flex(
                 underlying=flex_trade.underlying_symbol,
                 trade_id=flex_trade.trade_id or None,
                 base_currency=base_currency or None,
+                order_ref=flex_trade.order_ref or None,
+                strategy_id=strategy_id,
             )
 
             db.add(trade)

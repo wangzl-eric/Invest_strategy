@@ -70,6 +70,7 @@ class FlexTrade:
     multiplier: float = 1.0
     fx_rate_to_base: Optional[float] = None  # trade currency -> account base
     conid: Optional[str] = None
+    order_ref: Optional[str] = None  # orderReference: "<strategy_id>|<run_id>"
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for database insertion."""
@@ -603,6 +604,7 @@ class FlexQueryClient:
                     conid=attrs.get("conid") or None,
                     fx_rate_to_base=self._parse_float(attrs.get("fxRateToBase"))
                     or None,
+                    order_ref=attrs.get("orderReference") or None,
                 )
 
                 # dateTime ("yyyyMMdd;HHmmss") carries the execution time directly
@@ -1017,6 +1019,11 @@ class FlexQueryClient:
                     ),
                     multiplier=self._parse_float(str(row.get("Multiplier", "1")))
                     or 1.0,
+                    order_ref=(
+                        str(row["OrderReference"]).strip() or None
+                        if pd.notna(row.get("OrderReference"))
+                        else None
+                    ),
                 )
 
                 trades.append(trade)

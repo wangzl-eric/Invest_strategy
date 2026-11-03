@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field, field_serializer
 
 from core.provenance import et_instant, report_date, stamp_for
+from core.strategy_tags import DISCRETIONARY, SOURCE_DEFAULT
 
 
 class ProvenanceInfo(BaseModel):
@@ -153,10 +154,27 @@ class TradeResponse(BaseModel):
     # realized_pnl_converted is in `value_currency` (?ccy=)
     value_currency: Optional[str] = None
     realized_pnl_converted: Optional[float] = None
+    # Every trade has one strategy: its tag, else "discretionary" (plan B2)
+    strategy_id: str = DISCRETIONARY
+    strategy_source: str = SOURCE_DEFAULT  # order_ref / manual / default (untagged)
 
     @field_serializer("exec_time")
     def _exec_time(self, value):
         return et_instant(value)  # stored as US/Eastern exchange time (Flex)
+
+
+class TradeStrategyUpdate(BaseModel):
+    """Manual strategy tag for one trade; blank or null drops the manual tag."""
+
+    strategy_id: Optional[str] = None
+
+
+class TradeStrategyResponse(BaseModel):
+    """A trade's strategy after a tag edit."""
+
+    id: int
+    strategy_id: str
+    strategy_source: str
 
 
 class PerformanceMetricResponse(BaseModel):
