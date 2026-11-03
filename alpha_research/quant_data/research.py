@@ -1,0 +1,494 @@
+"""Research facade — the one read path from the verified lake to research (WP-1.1c).
+
+Every research consumer (the signal bundle, the one-call review) reads market
+data through :func:`load`. Three rules hold here, in one place:
+
+1. **Lake only.** Nothing in this module touches the network: data that is not
+   in the lake is missing, and the caller is told which ids to ingest.
+2. **Point in time by availability.** Rows are keyed by ``date`` = the day the
+   value became *known* (``quant_data.lake`` re-keys every dataset that carries
+   ``*_available_at`` companions); the day it describes is ``reference_date``.
+   ``start``/``end`` bound the reference date; ``research_clock`` (the embargo
+   cutoff) hard-truncates by availability, so nothing known after the clock
+   can reach research.
+3. **Verified or refused.** A kind reads from one or more lake datasets; each
+   must carry a PASS or WARN sign-off in the data ledger
+   (``docs/data/ledger.jsonl``) or :func:`load` raises
+   :class:`UnverifiedDataError` — unless ``allow_unverified=True``, which logs
+   a warning and records the gap on the frame. The sign-offs used are stamped
+   on ``frame.attrs["verification"]`` so every artifact can cite them.
+
+Derived kinds (``futures_curve``, ``futures_range_vol``, ``option_features``) are computed from or
+built on signed-off chains; they are gated on those source datasets.
+
+Usage::
+
+    from alpha_research.quant_data import research
+
+    bars = research.load("etf_bars", ["SPY", "TLT"], "2015-01-01", research_clock="2024-12-31")
+    bars.attrs["verification"]        # ['yfinance/bars/etf_us/1d@2026-10-24T16:26:21+00:00']
+    close = research.wide(bars, "tr_index")
+
+``events`` and ``news`` are long-only (their fields are not numeric): use
+:func:`load`, not :func:`wide`. No news kind is in the signal bundle, and the news
+dataset has no sign-off, so a read needs ``allow_unverified=True`` until history
+has accrued (EXECUTION_PLAN D17).
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from datetime import date as _date
+from typing import Callable, Dict, Iterable, List, Optional, Sequence
+
+import pandas as pd
+
+from alpha_research.quant_data.qconfig import QuantDataSettings
+
+log = logging.getLogger(__name__)
+
+#: Sign-off statuses that make a dataset usable for research.
+VERIFIED_STATUSES = ("PASS", "WARN")
+
+Reader = Callable[
+    [List[str], pd.Timestamp, pd.Timestamp, QuantDataSettings], pd.DataFrame
+]
+
+
+class UnverifiedDataError(RuntimeError):
+    """A research read touched a dataset without a PASS / WARN sign-off."""
+
+
+@dataclass(frozen=True)
+class Verification:
+    """The latest sign-off of one lake dataset, from the data ledger."""
+
+    dataset: str
+    status: str
+    ts: str
+    ref: str = ""
+
+    @property
+    def id(self) -> str:
+        return f"{self.dataset}@{self.ts}"
+
+    @property
+    def ok(self) -> bool:
+        return self.status in VERIFIED_STATUSES
+
+
+@dataclass(frozen=True)
+class Kind:
+    """One facade kind: what it reads, which datasets gate it, what it returns."""
+
+    reader: Reader
+    datasets: Callable[[Sequence[str]], tuple[str, ...]]
+    fields: tuple[str, ...]
+
+
+# ---------------------------------------------------------------------------
+# Verification gate
+# ---------------------------------------------------------------------------
+
+
+def verification(
+    dataset: str, events: Optional[Iterable[dict]] = None
+) -> Optional[Verification]:
+    """The latest sign-off of ``dataset`` in the data ledger, or ``None``."""
+    from alpha_research.quant_data import tracker
+
+    latest = None
+    for e in tracker.read_events() if events is None else events:
+        if e.get("kind") == "signoff" and e.get("dataset") == dataset:
+            latest = e  # the ledger is append-only: the last one wins
+    if latest is None:
+        return None
+    return Verification(
+        dataset=dataset,
+        status=str(latest.get("status", "")).upper(),
+        ts=latest["ts"],
+        ref=latest.get("ref", ""),
+    )
+
+
+def check_verified(
+    datasets: Sequence[str], *, allow_unverified: bool = False
+) -> tuple[list[Verification], list[str]]:
+    """Gate a read on ``datasets``; returns (sign-offs used, unverified slugs).
+
+    Raises :class:`UnverifiedDataError` when any dataset lacks a PASS / WARN
+    sign-off and ``allow_unverified`` is false.
+    """
+    from alpha_research.quant_data import tracker
+
+    events = tracker.read_events()
+    used: list[Verification] = []
+    bad: list[str] = []
+    for slug in datasets:
+        v = verification(slug, events)
+        if v is not None and v.ok:
+            used.append(v)
+        else:
+            bad.append(f"{slug} ({v.status if v else 'no sign-off'})")
+    if bad and not allow_unverified:
+        raise UnverifiedDataError(
+            "research read refused — not signed off PASS/WARN in the data ledger: "
+            + ", ".join(bad)
+            + ". Verify and sign off (docs/guides/data_verification_sop.md) "
+            "or pass allow_unverified=True for exploration only."
+        )
+    if bad:
+        log.warning("allow_unverified=True: reading %s", ", ".join(bad))
+    return used, bad
+
+
+# ---------------------------------------------------------------------------
+# Readers (lake only; long frames keyed by availability date)
+# ---------------------------------------------------------------------------
+
+
+def _long(df: pd.DataFrame, id_col: str, fields: Sequence[str]) -> pd.DataFrame:
+    """Normalise a PIT lake frame to ``date, reference_date, id, *fields``."""
+    cols = ["date", "reference_date", "id", *fields]
+    if df.empty:
+        return pd.DataFrame(columns=cols)
+    out = df.rename(columns={id_col: "id"})
+    if "reference_date" not in out.columns:
+        out["reference_date"] = out["date"]
+    for col in ("date", "reference_date"):
+        out[col] = pd.to_datetime(out[col]).dt.normalize()
+    return out[cols]
+
+
+def _read_etf_bars(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.lake import scan
+
+    df = scan(
+        kind="bars",
+        universe="etf_us",
+        provider="yfinance",
+        start=start,
+        end=end,
+        filters={"symbol": list(ids)},
+        settings=settings,
+    )
+    return _long(df, "symbol", KINDS["etf_bars"].fields)
+
+
+def _read_fred(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.lake import scan
+
+    df = scan(
+        kind="macro",
+        universe="global",
+        provider="fred",
+        start=start,
+        end=end,
+        filters={"series_id": list(ids)},
+        settings=settings,
+    )
+    return _long(df, "series_id", KINDS["fred"].fields)
+
+
+def _read_futures_curve(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.futures.curve_features import futures_curve
+
+    parts = []
+    for root in ids:
+        df = futures_curve(root, start, end, settings=settings)
+        if df.empty:
+            continue
+        df = df.rename_axis("date").reset_index()
+        df["root"] = root
+        parts.append(df)
+    df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    return _long(df, "root", KINDS["futures_curve"].fields)
+
+
+#: Option-feature underlyings -> built feature dataset (WP-1.2).
+OPTION_FEATURE_UNDERLYINGS = {"ES": "cme_es"}
+
+
+def _read_option_features(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.options.features import read_features
+
+    unknown = sorted(set(ids) - set(OPTION_FEATURE_UNDERLYINGS))
+    if unknown:
+        raise KeyError(
+            f"option_features: no feature dataset for {unknown}; "
+            f"have {sorted(OPTION_FEATURE_UNDERLYINGS)}"
+        )
+    if not ids:
+        return _long(pd.DataFrame(), "underlying", KINDS["option_features"].fields)
+    try:
+        df = read_features("iv_cm", settings=settings)
+    except FileNotFoundError:
+        df = pd.DataFrame()
+    if not df.empty:
+        ref = pd.to_datetime(df["reference_date"])
+        df = df[(ref >= start) & (ref <= end)].assign(underlying="ES")
+    return _long(df, "underlying", KINDS["option_features"].fields)
+
+
+def _read_events(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.lake import scan
+
+    df = scan(
+        kind="events",
+        universe="us_macro",
+        provider="official",
+        start=start,
+        end=end,
+        filters={"event": list(ids)},
+        settings=settings,
+    )
+    return _long(df, "event", KINDS["events"].fields)
+
+
+def _read_news(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.lake import scan
+
+    df = scan(
+        kind="news",
+        universe="gkg_finance",
+        provider="gdelt",
+        start=start,
+        end=end,
+        settings=settings,
+    )
+    if not df.empty:  # an article with two topics is one row per topic here
+        df = df.assign(topic=df["topics"].str.split(";")).explode("topic")
+        df = df[df["topic"].isin(ids)]
+    return _long(df, "topic", KINDS["news"].fields)
+
+
+def _read_futures_range_vol(ids, start, end, settings) -> pd.DataFrame:
+    from alpha_research.quant_data.futures.range_features import read_features
+
+    try:
+        df = read_features(settings=settings)
+    except FileNotFoundError:
+        df = pd.DataFrame()
+    if not df.empty:
+        ref = pd.to_datetime(df["reference_date"])
+        df = df[(ref >= start) & (ref <= end) & df["root"].isin(ids)]
+    return _long(df, "root", KINDS["futures_range_vol"].fields)
+
+
+def _option_feature_inputs(ids: Sequence[str]) -> tuple[str, ...]:
+    """The signed-off inputs of the IV build (its manifest ``inputs``)."""
+    from alpha_research.quant_data.options.spec import load_parents
+
+    if not ids:
+        return ()
+    chains = [
+        f"databento/options_chain/{p.universe}/1d" for p in load_parents().values()
+    ]
+    return ("databento/futures_chain/cme/1d", "fred/macro/global/native", *chains)
+
+
+KINDS: Dict[str, Kind] = {
+    "etf_bars": Kind(
+        reader=_read_etf_bars,
+        datasets=lambda ids: ("yfinance/bars/etf_us/1d",),
+        fields=("open", "high", "low", "close", "volume", "ret_total", "tr_index"),
+    ),
+    "fred": Kind(
+        reader=_read_fred,
+        datasets=lambda ids: ("fred/macro/global/native",),
+        fields=("value",),
+    ),
+    "futures_curve": Kind(
+        reader=_read_futures_curve,
+        datasets=lambda ids: ("databento/futures_chain/cme/1d",),
+        fields=("carry", "slope", "curvature", "roll_yield"),
+    ),
+    "events": Kind(
+        reader=_read_events,
+        datasets=lambda ids: ("official/events/us_macro/native",),
+        fields=("event_at", "scheduled", "time_exact", "has_sep"),
+    ),
+    "news": Kind(
+        reader=_read_news,
+        datasets=lambda ids: ("gdelt/news/gkg_finance/native",),
+        fields=("published_at", "source", "url", "title", "tone"),
+    ),
+    "futures_range_vol": Kind(
+        reader=_read_futures_range_vol,
+        datasets=lambda ids: (
+            "databento/bars/cme_futures/1m",
+            "databento/futures_chain/cme/1d",
+        ),
+        fields=(
+            "gap",
+            "intraday",
+            "parkinson_21",
+            "garman_klass_21",
+            "rogers_satchell_21",
+            "rv_5m_21",
+            "yang_zhang_21",
+            "gap_vol_21",
+            "overnight_share_21",
+            "gap_z",
+        ),
+    ),
+    "option_features": Kind(
+        reader=_read_option_features,
+        datasets=_option_feature_inputs,
+        fields=(
+            "atm_iv_30",
+            "atm_iv_60",
+            "atm_iv_90",
+            "iv_25c_30",
+            "iv_25p_30",
+            "rr25_30",
+            "bf25_30",
+            "skew_30",
+            "term_slope",
+            "rv_21",
+            "vrp",
+        ),
+    ),
+}
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+
+def _ts(
+    value: str | _date | pd.Timestamp | None, default: pd.Timestamp
+) -> pd.Timestamp:
+    return default if value is None else pd.Timestamp(value).normalize()
+
+
+def load(
+    kind: str,
+    ids: Sequence[str],
+    start: str | _date | pd.Timestamp = "1990-01-01",
+    end: str | _date | pd.Timestamp | None = None,
+    research_clock: str | _date | pd.Timestamp | None = None,
+    *,
+    allow_unverified: bool = False,
+    settings: QuantDataSettings | None = None,
+) -> pd.DataFrame:
+    """Read ``ids`` of one ``kind`` from the lake, PIT and cut at the clock.
+
+    Returns a long frame ``date, reference_date, id, *fields`` sorted by
+    ``date, id``. ``date`` is the availability date; ``start``/``end`` bound
+    ``reference_date``; rows with ``date > research_clock`` are dropped
+    (``research_clock`` defaults to ``end``, then today).
+
+    ``attrs``: ``kind``, ``research_clock``, ``verification`` (sign-off ids
+    used), ``unverified`` (datasets read under ``allow_unverified``) and
+    ``missing`` (requested ids with no rows).
+    """
+    if kind not in KINDS:
+        raise KeyError(f"unknown research kind {kind!r}; have {sorted(KINDS)}")
+    spec = KINDS[kind]
+    ids = list(dict.fromkeys(ids))
+    today = pd.Timestamp.today().normalize()
+    end_ts = _ts(end, _ts(research_clock, today))
+    clock = _ts(research_clock, end_ts)
+    used, bad = check_verified(spec.datasets(ids), allow_unverified=allow_unverified)
+
+    settings = settings or QuantDataSettings.from_env()
+    frame = spec.reader(ids, _ts(start, pd.Timestamp("1990-01-01")), end_ts, settings)
+    frame = frame[frame["date"] <= clock]
+    frame = frame.sort_values(["date", "id", "reference_date"]).reset_index(drop=True)
+
+    missing = sorted(set(ids) - set(frame["id"].unique()))
+    if missing:
+        log.warning("%s: no lake rows for %s", kind, missing)
+    frame.attrs.update(
+        kind=kind,
+        research_clock=str(clock.date()),
+        verification=[v.id for v in used],
+        unverified=bad,
+        missing=missing,
+    )
+    return frame
+
+
+def etf_inception(
+    ids: Sequence[str], settings: QuantDataSettings | None = None
+) -> Dict[str, Optional[pd.Timestamp]]:
+    """First lake session per ETF, from the Parquet footers (no row data read).
+
+    The ETF ingest fetches each symbol's full history, so this is the confirmed
+    inception: it lets QC tell a late listing from a truncated history.
+    """
+    from alpha_research.quant_data import lake
+
+    found = lake.datasets(
+        kind="bars", universe="etf_us", provider="yfinance", settings=settings
+    )
+    out: Dict[str, Optional[pd.Timestamp]] = {}
+    for sym in ids:
+        first = None
+        if found:
+            for path in (found[0].root / f"symbol={sym}").glob("*.parquet"):
+                _, lo, _ = lake._footer_summary(path, "session_date")
+                if lo is not None and (first is None or pd.Timestamp(lo) < first):
+                    first = pd.Timestamp(lo).normalize()
+        out[sym] = first
+    return out
+
+
+def wide(frame: pd.DataFrame, field: str) -> pd.DataFrame:
+    """One field of a :func:`load` frame as ``DatetimeIndex (availability) x id``.
+
+    Two reference sessions can become known on the same day (a publication
+    backlog after a holiday); the later session wins, as it is the newer
+    information.
+    """
+    if frame.empty:
+        out = pd.DataFrame(dtype=float)
+    else:
+        last = frame.drop_duplicates(["date", "id"], keep="last")
+        out = last.pivot(index="date", columns="id", values=field).sort_index()
+        out.index = pd.DatetimeIndex(out.index)
+        out.columns.name = None
+        out = out.astype(float)
+    out.index.name = None
+    out.attrs.update(frame.attrs)
+    return out
+
+
+def load_wide(
+    kind: str,
+    ids: Sequence[str],
+    start: str | _date | pd.Timestamp = "1990-01-01",
+    end: str | _date | pd.Timestamp | None = None,
+    research_clock: str | _date | pd.Timestamp | None = None,
+    *,
+    fields: Optional[Sequence[str]] = None,
+    allow_unverified: bool = False,
+    settings: QuantDataSettings | None = None,
+) -> Dict[str, pd.DataFrame]:
+    """:func:`load`, pivoted to one wide frame per field (each stamped)."""
+    frame = load(
+        kind,
+        ids,
+        start,
+        end,
+        research_clock,
+        allow_unverified=allow_unverified,
+        settings=settings,
+    )
+    return {f: wide(frame, f) for f in (fields or KINDS[kind].fields)}
+
+
+__all__ = [
+    "KINDS",
+    "UnverifiedDataError",
+    "Verification",
+    "check_verified",
+    "etf_inception",
+    "load",
+    "load_wide",
+    "verification",
+    "wide",
+]

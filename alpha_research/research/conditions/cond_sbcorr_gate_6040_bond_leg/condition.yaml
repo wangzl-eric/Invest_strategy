@@ -1,0 +1,45 @@
+# 2026-10-27: created by Claude (TRACK-C) and committed BEFORE the first run — pre-registration.
+# Nothing here may change after the run; a change is a new trial (new spec hash, new ledger row).
+# IDEA-001 hedging reading (owner request 2026-10-27): when the trailing 126-day SPY-TLT
+# correlation is positive, bonds stop hedging equities, so the bond leg of a 60/40 book is moved
+# to cash. Y = static 60/40 SPY/IEF, monthly rebalance; only the IEF leg is gated.
+# n_trials = 12: rho estimator {rolling 126d, rolling 63d, HMM} x rule {threshold at 0, continuous
+# scale} x destination of the bond weight {cash, real assets} — all considered, one run.
+# See preregistration.md for what is already known about this sample.
+schema_version: 1
+condition_id: cond_sbcorr_gate_6040_bond_leg
+idea_ids: [IDEA-001]
+evidence_tier: novel
+base:
+  kind: book
+  family: balanced_6040
+  universe: [SPY, IEF]
+  construct:
+    method: fixed_weights
+    weights: {SPY: 0.6, IEF: 0.4}
+  rebalance: monthly
+  cash_instruments: [SGOV, BIL]
+  crisis_benchmark: {SPY: 0.6, IEF: 0.4}
+  cost_model: ibkr_tiered
+  slippage_bps: 5.0
+conditioner:
+  signals:
+    - signal: stock_bond_corr_regime
+      params: {equity: SPY, bond: TLT, window: 126, hedges: [IEF], diversifiers: []}
+  combine: raw
+  inputs:
+    - kind: etf_bars
+      ids: [TLT]
+  gated_instruments: [IEF]
+  rule: {type: threshold, level: 0.0, direction: below, when_true: 0.0, when_false: 1.0}
+primary_metric: crisis_month_mean
+crisis_quantile: 0.10
+n_trials: 12
+start: "2003-01-01"
+author: claude
+created: 2026-10-27
+description: >
+  Does dropping the bond leg of a 60/40 SPY/IEF book to cash whenever the trailing 126-day SPY-TLT
+  daily-return correlation is positive (gate on IEF = 0 when -rho < 0, else 1) improve the book in
+  the worst 10% of 60/40 months at matched volatility? Primary: gated minus vol-matched ungated
+  mean return over those months, one-sided paired t, BH in the balanced_6040 family.

@@ -9,13 +9,14 @@ This runner is intentionally simple:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Dict, Iterable, Optional
 
 from alpha_research.execution.audit import record_fill, record_order, record_risk_event
 from alpha_research.execution.broker import Broker
 from alpha_research.execution.risk import RiskEngine, RiskLimits, RiskState
 from alpha_research.execution.types import Fill, OrderRequest
+from core.strategy_tags import format_order_ref, parse_order_ref
 
 PriceGetter = Callable[[str], float]
 
@@ -24,6 +25,10 @@ PriceGetter = Callable[[str], float]
 class RunnerConfig:
     mode: str = "paper"  # paper/live/sim
     account_id: str = ""
+    # Strategy attribution (dashboard plan B1): every order is sent with
+    # IBKR orderRef "<strategy_id>|<run_id>"; empty strategy_id sends no tag
+    strategy_id: str = ""
+    run_id: str = ""
 
 
 class ExecutionRunner:
@@ -43,7 +48,14 @@ class ExecutionRunner:
 
     def submit_orders(self, orders: Iterable[OrderRequest]) -> list[int]:
         order_row_ids: list[int] = []
+        order_ref = (
+            format_order_ref(self.cfg.strategy_id, self.cfg.run_id)
+            if self.cfg.strategy_id
+            else ""
+        )
         for o in orders:
+            if order_ref and not o.order_ref:
+                o = replace(o, order_ref=order_ref)
             px = float(self.price_getter(o.symbol))
             decision = self.risk_engine.check_order(state=self.state, order=o, price=px)
             if not decision.allowed:
@@ -63,6 +75,7 @@ class ExecutionRunner:
                     mode=self.cfg.mode,
                     account_id=self.cfg.account_id,
                     order=o,
+                    strategy_id=self.cfg.strategy_id,
                     status="rejected",
                     error=decision.reason,
                 )
@@ -73,6 +86,7 @@ class ExecutionRunner:
                 account_id=self.cfg.account_id,
                 order=o,
                 status="submitted",
+                strategy_id=self.cfg.strategy_id,
             )
             try:
                 self.broker.submit_order(o)
@@ -87,6 +101,7 @@ class ExecutionRunner:
                     mode=self.cfg.mode,
                     account_id=self.cfg.account_id,
                     order=o,
+                    strategy_id=self.cfg.strategy_id,
                     status="rejected",
                     error=str(e),
                 )
@@ -110,8 +125,15 @@ class ExecutionRunner:
         fills: list[Fill] = self.broker.poll_fills()
         for f in fills:
             oid = (order_id_map or {}).get(f.exec_id, 0)
+            # The fill's own orderRef names its strategy; else a fill linked to one
+            # of this runner's orders belongs to the runner's strategy
+            strategy_id = parse_order_ref(f.order_ref)[0] or ""
             if oid == 0:
                 # No linkage available; still record fill with order_id NULL-like (0)
                 oid = None  # type: ignore[assignment]
-            fill_row_ids.append(record_fill(order_id=oid, fill=f))  # type: ignore[arg-type]
+            elif not strategy_id:
+                strategy_id = self.cfg.strategy_id
+            fill_row_ids.append(
+                record_fill(order_id=oid, fill=f, strategy_id=strategy_id)  # type: ignore[arg-type]
+            )
         return fill_row_ids

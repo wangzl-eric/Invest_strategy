@@ -13,7 +13,12 @@ researcher never has to touch the broker/analyzer plumbing for a basic run:
 
 ``shift_bars`` maps to the engine's ``execution_delay`` as ``shift_bars - 1`` so
 the execution convention lines up exactly with the vectorized engine and the
-manifest ``ExecutionConvention``.
+manifest ``ExecutionConvention``. ``exec_prices`` (opens) is the one exception:
+like ``open_prices`` in the vectorized engine it needs ``shift_bars=1`` and fills
+at the next bar's open (``execution_delay=1``, MOO, D11).
+
+``sizer``, ``cost_model``, ``cash_rate`` and ``financing_spread`` turn the run into
+the executable replay of WP-3.2 (see ``alpha_research.review.replay``).
 """
 
 from __future__ import annotations
@@ -46,6 +51,11 @@ def backtest_weights(
     rebalance_every_bar: bool = True,
     cost_basis: str = "traded",
     analyzers: Optional[list] = None,
+    exec_prices: Optional[pd.DataFrame] = None,
+    cost_model: Optional[CostModel] = None,
+    sizer: Optional[Callable] = None,
+    cash_rate: Optional[pd.Series] = None,
+    financing_spread: float = 0.0,
 ) -> BacktestResult:
     """Backtest a target-weights frame with the native event-driven engine.
 
@@ -64,13 +74,30 @@ def backtest_weights(
       ``review.engine.run_weights_backtest`` bit-for-bit. Use this to verify the
       two engines agree (see ``backtests.equivalence``). ``slippage_bps`` is
       ignored in parity mode (the vectorized engine has no slippage concept).
+
+    Replay arguments (``"traded"`` only):
+
+    * ``exec_prices`` — fill prices, e.g. opens: decide at the close of *t*, fill
+      at the open of *t+1* (needs ``shift_bars=1``);
+    * ``cost_model`` — commission model; replaces the flat ``cost_bps``;
+    * ``sizer`` — ``WeightsStrategy`` integer sizing (``portfolio.sizing.ShareSizer``);
+    * ``cash_rate`` / ``financing_spread`` — daily rate on cash, plus an annual
+      spread on borrowing.
     """
     if shift_bars < 1:
         raise ValueError("shift_bars must be >= 1 (0 would be look-ahead)")
     if cost_basis not in ("traded", "target"):
         raise ValueError("cost_basis must be 'traded' or 'target'")
+    if exec_prices is not None and shift_bars != 1:
+        raise ValueError(
+            "exec_prices fills require shift_bars=1 (decide at t, fill at t+1)"
+        )
 
     if cost_basis == "target":
+        if any(x is not None for x in (exec_prices, cost_model, sizer, cash_rate)):
+            raise ValueError(
+                "parity mode (cost_basis='target') takes no replay arguments"
+            )
         return _backtest_weights_parity(
             weights,
             prices,
@@ -82,19 +109,22 @@ def backtest_weights(
             analyzers=analyzers,
         )
 
-    cost_model: CostModel = ProportionalCostModel(cost_bps=cost_bps)
+    commission: CostModel = cost_model or ProportionalCostModel(cost_bps=cost_bps)
     slippage_model: SlippageModel = FixedSlippageModel(slippage_bps=slippage_bps)
     engine = BacktestEngine(
         prices,
         initial_cash=initial_cash,
-        cost_model=cost_model,
+        cost_model=commission,
         slippage_model=slippage_model,
         allow_short=allow_short,
-        execution_delay=shift_bars - 1,
+        execution_delay=1 if exec_prices is not None else shift_bars - 1,
+        exec_prices=exec_prices,
+        cash_rate=cash_rate,
+        financing_spread=financing_spread,
         analyzers=analyzers if analyzers is not None else default_analyzers(),
     )
     engine.set_strategy(
-        WeightsStrategy(weights, rebalance_every_bar=rebalance_every_bar)
+        WeightsStrategy(weights, rebalance_every_bar=rebalance_every_bar, sizer=sizer)
     )
     return engine.run()
 

@@ -391,6 +391,10 @@ class Trade(Base):
     trade_id = Column(String)
     conid = Column(String, index=True)  # IBKR contract id -> instruments.conid
 
+    # Strategy attribution (plan B1): Flex orderReference "<strategy_id>|<run_id>"
+    order_ref = Column(String)  # raw IBKR order reference, as Flex reports it
+    strategy_id = Column(String, index=True)  # NULL = untagged
+
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
@@ -456,6 +460,10 @@ class ExecutionOrder(Base):
     external_order_id = Column(String, index=True)  # IBKR orderId or simulator id
     error = Column(Text, default="")
 
+    # Strategy attribution (plan B1); order_ref is the IBKR orderRef sent
+    strategy_id = Column(String, index=True)
+    order_ref = Column(String)
+
 
 class ExecutionFill(Base):
     """Fills produced by the broker (paper or live)."""
@@ -473,6 +481,7 @@ class ExecutionFill(Base):
     commission = Column(Float, default=0.0)
     venue = Column(String, default="")
     exec_id = Column(String, index=True)
+    strategy_id = Column(String, index=True)  # plan B1
 
 
 class RiskEvent(Base):

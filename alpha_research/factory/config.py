@@ -77,8 +77,19 @@ class FactoryConfig:
     def design_capital(self) -> float:
         return float(self._get("capital", "design"))
 
+    def first_live_capital(self) -> float:
+        return float(self._get("capital", "first_live"))
+
+    def report_levels(self) -> list:
+        return [float(x) for x in self._get("capital", "report_levels")]
+
     def financing_spread(self) -> float:
         return float(self._get("costs", "financing_spread"))
+
+    def no_trade_band_weight(self) -> Optional[float]:
+        """``execution.no_trade_band_weight`` (per name), or None when unset."""
+        value = (self.raw.get("execution") or {}).get("no_trade_band_weight")
+        return None if value is None else float(value)
 
     # -- kill / rigor --------------------------------------------------------
     def kill_thresholds(self) -> Dict[str, float]:

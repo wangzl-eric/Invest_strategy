@@ -1,0 +1,66 @@
+# Instrument master for sizing and executable replay (EXECUTION_PLAN v2, WP-3.1).
+#
+# Contract terms that turn a target weight into an order: share lot, price
+# multiplier, tick and currency. Read by core.instruments.load_instrument_master;
+# used by alpha_research/portfolio/sizing.py and the native replay (WP-3.2).
+#
+# Every entry inherits `defaults` and overrides only what differs. Covers the
+# verified ETF lake (config/universe/etf_lake.yaml) and the core pool
+# (config/universe/core_etfs.yaml); a unit test keeps the three in sync.
+# Tradability is NOT decided here — that is core.universe (local compliance list).
+#
+# Orders route SMART; the primary exchange and conid are resolved by
+# qualifyContracts in the execution session (WP-5.2), not stored here.
+version: 1
+
+defaults:
+  sec_type: ETF
+  currency: USD
+  multiplier: 1.0
+  lot_size: 1        # whole shares: IBKR fractional shares are not used for MOO orders
+  min_tick: 0.01
+  exchange: SMART
+
+instruments:
+  # Equity
+  SPY: {}
+  IWM: {}
+  EFA: {}
+  EEM: {}
+  EWJ: {}
+  VGK: {}
+  INDA: {}
+  QUAL: {}
+  USMV: {}
+  IWD: {}
+  IWN: {}
+  IWO: {}
+  # Rates and inflation
+  SHY: {}
+  IEI: {}
+  IEF: {}
+  TLT: {}
+  ZROZ: {}
+  TIP: {}
+  # Credit
+  LQD: {}
+  HYG: {}
+  EMB: {}
+  # Commodities
+  GLD: {}
+  IAU: {}
+  SLV: {}
+  DBO: {}
+  USO: {}
+  USL: {}
+  BNO: {}
+  UNG: {}
+  CPER: {}
+  DBA: {}
+  GSG: {}
+  CORN: {}
+  SOYB: {}
+  WEAT: {}
+  # Cash
+  BIL: {}
+  SGOV: {}

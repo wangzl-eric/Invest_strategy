@@ -63,7 +63,9 @@ Every entry carries a machine-read card under its edge block, so the funnel can 
 **Status** is the lifecycle: `unvalidated` (in the pool) → `selected` → `screening` → `screened-pass` /
 `screened-fail` → `proposal` → `formal-review` → `pooled`, or `graveyard` on a KILL. Each screen adds a
 `*screen:*` line (date, verdict, signal spec, key numbers); a `screened-*` status without one fails the
-integrity check. The queue (`python -m alpha_research.ideas queue`) ranks `unvalidated` cards with role
+integrity check. A card can carry several specs, so a verdict only moves status forward: a PASS sets
+`screened-pass` (also from `screened-fail`), a FAIL never takes a card off `screened-pass`, and a card at
+`proposal` or later, or in `graveyard`, keeps its status and only gains the line. The queue (`python -m alpha_research.ideas queue`) ranks `unvalidated` cards with role
 `alpha` by the `queue_scoring` weights in `factory_config.yaml`; at most three cards are in
 `selected`/`screening` at once.
 
@@ -269,15 +271,18 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-001"></a>
 ### IDEA-001 · stock-bond-correlation-is-the-position-and-the-regime
 
-`regime` · **status: selected** · **15/15**
+`regime` · **status: screened-fail** · **15/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md) **← independent arrival in 2+ reports**
 *applies to:* Any multi-asset portfolio; SPY vs TLT/DGS10 directly, and the same growth-vs-inflation shock test on Bunds/Euro Stoxx, JGBs/TOPIX, Gilts/FTSE. Actionable decision is the CTA/real-asset allocation size.
 <!-- edges -->
 *related:* [IDEA-004](#idea-004) measures it · [IDEA-008](#idea-008) supplies the premium · [IDEA-025](#idea-025) prices the financing leg · [IDEA-009](#idea-009) picks the diversifier when the sign flips · [IDEA-022](#idea-022) who is forced to rebalance · [IDEA-047](#idea-047) the other stress-state variable · [IDEA-049](#idea-049) decides whether duration is paid as a hedge or as a premium
 *literature:* [bridgewater2012](../papers/paper_notes_bridgewater2012.md) · [campbell_shiller_1988](../papers/paper_notes_campbell_shiller_1988.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md) · [2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
-*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `conditioner`
+*role:* 2026-10-27 · fails as alpha (rolling-ρ and HMM quick screens, IC ≈ 0) and as a standalone gate (ρ > 0 → 60/40 bond leg to cash: +0.15% in the worst 10% of 60/40 months at matched vol, t 1.55, BH p 0.80 with 12 trials), but the hedge failure shows up with the right sign in the one positive-ρ crisis (Sep 2022: −5.8% vs −7.4%) — kept as an input for the Phase 5 allocator; see `alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg/results.md`
 *sketch:* rolling 63/126d SPY–TLT correlation sign (growth vs inflation shock mix) sets the bond weight and switches the diversifier to trend/real assets when positive
+*screen:* 2026-10-26 · **FAIL** · [`stock_bond_corr_regime_idea001`](../../alpha_research/research/signals/stock_bond_corr_regime_idea001/signal.yaml) · spec `def9b1063282` · IC 0.002 (NW t 0.08, BH p 1.0); loses to equal_weight, inverse_vol, momentum_12_1
+*screen:* 2026-10-26 · **FAIL** · [`stock_bond_hmm_regime_idea001`](../../alpha_research/research/signals/stock_bond_hmm_regime_idea001/signal.yaml) · spec `db0b9ffbc9de` · IC -0.001 (NW t -0.02, BH p 1.0); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** The stock-bond correlation sign is both a position you implicitly hold and the regime variable that selects your diversifier. Growth shocks make bonds hedge equities; inflation/discount-rate shocks make them fall together. Any risk-balanced or levered balanced portfolio is economically short that correlation, so size on the prevailing shock mix rather than the historical average, and when the sign turns positive buy diversification elsewhere (trend, real assets, options) instead of rebalancing into bonds.
 
@@ -289,7 +294,7 @@ lines freely — which is why the graph is one component rather than six.*
 | Durability | **5/5** | Rooted in monetary-policy regime and inflation anchoring — the 1970s-80s positive era and 1998-2020 negative era each ran ~two decades. Supplies the mechanism for the switch, so it survives the switch. |
 | Testability | **5/5** | Verified: SPY, TLT, DGS10, T10YIE, CPIAUCSL all resolve through get_data. T5YIE and DFII10 sit in treasury_yields.parquet but raise ValueError — one registry line each, not a data gap. |
 
-**Evidence so far.** Descriptive and partly self-contradictory. GOAL Exhibit 49 documents the +0.4 to +0.7 correlation shift since 2024; the risk-parity note cites 2022 as a single ex-post counterexample. No systematic regime classification, no count of prior positive-correlation episodes, no ex-ante test. GOAL Exhibits 21-22 show vol-target and momentum overlays recently underperforming static 60/40, cutting against the naive prescription — worth keeping. *Added 2026-10-24 from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md):* daily SPY–TLT correlation went from −0.42 (2003–2020) to +0.05 (2021 – Mar 2025); in SPY's worst 10% of months TLT returned +4.1% before 2021 and −5.2% after (only 7 post-2021 months), and on VIX shock days TLT's +1.0% cushion shrank to +0.2%. One regime over ~4 years, overlapping windows, no significance test — descriptive support for the sign flip, still no ex-ante classification.
+**Evidence so far.** Descriptive and partly self-contradictory. GOAL Exhibit 49 documents the +0.4 to +0.7 correlation shift since 2024; the risk-parity note cites 2022 as a single ex-post counterexample. No systematic regime classification, no count of prior positive-correlation episodes, no ex-ante test. GOAL Exhibits 21-22 show vol-target and momentum overlays recently underperforming static 60/40, cutting against the naive prescription — worth keeping. *Added 2026-10-24 from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md):* daily SPY–TLT correlation went from −0.42 (2003–2020) to +0.05 (2021 – Mar 2025); in SPY's worst 10% of months TLT returned +4.1% before 2021 and −5.2% after (only 7 post-2021 months), and on VIX shock days TLT's +1.0% cushion shrank to +0.2%. One regime over ~4 years, overlapping windows, no significance test — descriptive support for the sign flip, still no ex-ante classification. *Added 2026-10-26 from the quick screens:* as a return predictor the regime fails — trailing 126d ρ (which turned positive May 2021) and a 2-state HMM both give 21d IC ≈ 0 on TLT/IEF (−ρ) and TIP/GLD/GSG (+ρ), below every baseline; the HMM's states split by volatility after 2016 and missed the switch ([results](../../alpha_research/research/signals/stock_bond_hmm_regime_idea001/results.md)). The hedging reading (bond leg of a balanced book) is still untested.
 
 **To test later.** SPY and TLT/IEF daily returns (in lake); FRED CPIAUCSL, T10YIE, T5YIE, DGS10, DFII10, INDPRO/PAYEMS for the growth leg; rolling 60d/126d correlation plus a shock decomposition labelling each month growth- or inflation-dominated; a self-built TSMOM composite for the trend-diversifier leg.
 

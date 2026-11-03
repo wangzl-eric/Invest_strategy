@@ -20,6 +20,7 @@ class OrderRequest:
     sec_type: str = "STK"
     currency: str = "USD"
     exchange: str = ""
+    order_ref: str = ""  # IBKR orderRef, "<strategy_id>|<run_id>" (core.strategy_tags)
 
 
 @dataclass(frozen=True)
@@ -32,3 +33,4 @@ class Fill:
     commission: float = 0.0
     venue: str = ""
     exec_id: str = ""
+    order_ref: str = ""  # orderRef of the order this fill belongs to
