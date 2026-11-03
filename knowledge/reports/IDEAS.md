@@ -461,7 +461,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-008"></a>
 ### IDEA-008 · leverage-aversion-premium
 
-`structure` · **status: unvalidated** · **13/15**
+`structure` · **status: screening** · **13/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md)
 *applies to:* Cross-asset (levered bonds vs equities) and the within-equity low-beta version; generalizes to any market with a structurally leverage-constrained investor base.
 <!-- edges -->
