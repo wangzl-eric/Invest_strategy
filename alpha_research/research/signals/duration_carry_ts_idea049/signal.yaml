@@ -1,0 +1,42 @@
+# 2026-10-28: created by Claude (Track C, EXECUTION_PLAN v2 §4) — pre-registered before any run;
+# see alpha_research/research/strategies/track_c_duration_2026-10-28/preregistration.md.
+# Spec 1 of 5 in the Track C rates_curve plan: when to hold duration (time series).
+# Horizon 63: term-premium predictability is a slow, quarters-to-years effect (Fama-Bliss,
+# Campbell-Shiller); 63 is the longest horizon the screen allows. Rebalance monthly.
+schema_version: 1
+signal_id: duration_carry_ts_idea049
+family: rates_curve
+idea_ids: [IDEA-049]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 63
+rebalance_days: 21
+signal_fn: duration_carry_rolldown
+inputs:
+  - kind: etf_bars
+    ids: [SHY, IEI, IEF, TLT, ZROZ]
+  - kind: fred
+    ids: [DTB3, DGS2, DGS5, DGS10, DGS30]
+target_universe: [SHY, IEI, IEF, TLT, ZROZ]
+params:
+  knots: {DTB3: 0.25, DGS2: 2.0, DGS5: 5.0, DGS10: 10.0, DGS30: 30.0}
+  # [maturity, modified duration] in years: long-run iShares fact-sheet values, constant
+  etfs:
+    SHY: [1.9, 1.9]
+    IEI: [4.6, 4.3]
+    IEF: [8.3, 7.3]
+    TLT: [25.5, 16.8]
+    ZROZ: [27.0, 26.5]
+  per_duration: true
+  ffill_limit: 5
+# n_trials = the whole Track C rates_curve plan (2026-10-28): carry TS, carry XS, the March 2026
+# T10Y2Y z-score (considered, not run), ZQ policy path, DGS2-DFF policy path (considered, not run).
+n_trials: 5
+start: "2003-01-01"
+author: claude
+created: 2026-10-28
+description: >
+  Duration carry + roll-down per unit of duration on the US Treasury ETF ladder, from the FRED
+  constant-maturity curve (PIT, linear interpolation): (y(M) - y(3m) + D (y(M) - y(M-1))) / D.
+  Time series: hold each bucket in proportion to its carry (Koijen et al. 2018 bond carry).
