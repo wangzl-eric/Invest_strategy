@@ -1,0 +1,46 @@
+# 2026-10-26: created by Claude (TRACK-C) as the second IDEA-001 quick screen; written and
+# committed together with stock_bond_corr_regime_idea001, BEFORE either run. Owner asked for a
+# hidden-state regime model (2026-10-26) and chose rolling rho + HMM as two pre-registered specs.
+# Model: 2-state Gaussian HMM on daily SPY/TLT total returns, each over its trailing 63-day vol
+# (known at t-1) so the states separate co-movement, not vol level. EM refit every 252 sessions on
+# an expanding window (first fit after 756 sessions = 3 years), applied only to later rows; the
+# score uses the FORWARD-FILTERED state probabilities: rho_t = sum_k P(s_t = k | x_<=t) rho_k.
+# Same universe, scoring, horizon and rebalance as the rolling spec, so the two differ only in
+# the rho estimator. Params from the mechanism: 2 states = growth vs inflation shock regimes;
+# yearly refit and a 3-year burn-in, not tuned.
+# n_trials = 12 (shared by both IDEA-001 specs): see stock_bond_corr_regime_idea001/signal.yaml.
+# Caveat recorded up front: ~one regime switch (2021) before the clock, already seen descriptively.
+schema_version: 1
+signal_id: stock_bond_hmm_regime_idea001
+family: macro_regime
+idea_ids: [IDEA-001]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: stock_bond_hmm_regime
+inputs:
+  - kind: etf_bars
+    ids: [SPY, TLT, IEF, TIP, GLD, GSG]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [TLT, IEF, TIP, GLD, GSG]
+params:
+  equity: SPY
+  bond: TLT
+  n_states: 2
+  vol_window: 63
+  min_train: 756
+  refit_days: 252
+  hedges: [TLT, IEF]
+  diversifiers: [TIP, GLD, GSG]
+n_trials: 12
+start: "2003-01-01"
+author: claude
+created: 2026-10-26
+description: >
+  IDEA-001 with a hidden-state estimator: a 2-state Gaussian HMM on vol-standardised SPY/TLT daily
+  returns gives the filtered probability of the hedging (rho < 0) and co-moving (rho > 0) regimes;
+  the score is the filtered expected correlation. Duration ETFs (TLT, IEF) score -rho, real-asset
+  diversifiers (TIP, GLD, GSG) score +rho. Continuous score, monthly horizon and rebalance.

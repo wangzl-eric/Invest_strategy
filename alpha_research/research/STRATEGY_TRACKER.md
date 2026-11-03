@@ -1,4 +1,6 @@
 # Strategy Tracker
+# 2026-10-27: IDEA-001 hedging test (ρ gate on the 60/40 bond leg) — FAIL; IDEA-001 re-roled conditioner (TRACK-C)
+# 2026-10-26: IDEA-001 stock-bond correlation regime — rolling-rho and HMM quick screens both FAIL (TRACK-C)
 # 2026-11-01: WP-2.4 screen write-back no longer erases a PASS or regresses a later status
 # 2026-11-01: WP-3.3 review throughput: stage timings, adaptive parallel reruns, sweep mode
 # 2026-11-01: WP-3.2 native replay is the review's primary stream; band width left to the owner
@@ -1091,6 +1093,41 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   insurance). **VIX3M ingest approved** (FRED VXVCLS, verified) to run the pre-registered IDEA-047
   gate test against a trailing realised-vol gate (VERDICT-002).
 - Files: `knowledge/reports/IDEAS.md` (IDEA-017, IDEA-001), `docs/data/{ledger.jsonl,DATA_TRACKER.md}` (sign-off).
+- Status: COMPLETE
+
+### 2026-10-26 — TRACK-C: IDEA-001 stock-bond correlation regime — rolling ρ and HMM quick screens FAIL
+- Owner picked IDEA-001 (feeds Track C) and the spec: alpha screen, 126-day window, bonds + real
+  assets, continuous ρ; mid-session asked for a hidden-state model, and chose rolling ρ + a 2-state
+  Gaussian HMM as two specs. Both committed before running (4b76dbb); n_trials 12 on both (8 rolling
+  variants, the conditional 60/40 bond-leg gate, HMM raw vs vol-standardised, Kalman β).
+- Scores: TLT/IEF −ρ, TIP/GLD/GSG +ρ, 21d horizon and rebalance, clock 2025-04-26.
+- **Rolling ρ (spec def9b1063282): FAIL** — IC 0.0023, NW t 0.08, BH p 1.0; loses to EW (IC 0.093),
+  inverse-vol, 12-1 momentum; joint spanning α −2.1%/yr (t −1.64); folds 1/5 positive.
+- **HMM (spec db0b9ffbc9de): FAIL** — IC −0.0007, t −0.02, BH p 1.0; halves +0.073 / −0.075 (sign flip).
+- Diagnostic: from the 2016 refit on, both HMM states have ρ ≈ −0.3 and split by volatility, so the
+  HMM never registered the 2021 switch (rolling ρ turned positive May 2021). The rolling read caught
+  the switch and still had zero IC, so the estimator was not the binding constraint. No re-run.
+- Open for the owner: the hedging reading (conditional gate on a 60/40 bond leg) is untested and
+  inside the declared n_trials; IDEA-001 may fit role `conditioner` better than `alpha`.
+- Files: `alpha_research/signals/library/regime.py`, `tests/unit/test_regime_hmm.py`,
+  `alpha_research/research/signals/{stock_bond_corr_regime_idea001,stock_bond_hmm_regime_idea001}/`,
+  `knowledge/reports/IDEAS.md` (IDEA-001 screen lines + evidence)
+- Status: COMPLETE
+
+### 2026-10-27 — TRACK-C: IDEA-001 hedging test — ρ gate on the 60/40 bond leg FAIL; re-roled conditioner
+- Owner asked for the untested hedging reading. Spec committed before running (a925d0b):
+  `cond_sbcorr_gate_6040_bond_leg` — static 60/40 SPY/IEF, IEF to cash when the trailing 126d
+  SPY–TLT ρ > 0; primary = crisis-month mean at matched vol; family `balanced_6040`; n_trials 12
+  (estimator × rule × destination). Pre-registration states the 2022 effect was already known.
+- **FAIL** (spec a03fd002a0e9): Δ +0.15% (−4.28% vs −4.42%), t 1.55, raw p 0.067, BH p 0.80;
+  27 crisis months / 19 episodes; Sharpe 0.61 vs 0.62, max DD unchanged. The gain is essentially
+  Sep 2022 (−5.8% vs −7.4%); the 126d window turned too late for Apr 2022.
+- IDEA-001 → role `conditioner` (with a *role:* note); input for the Phase 5 allocator (WP-5.1).
+- Code: composite construct method `fixed_weights`; `conditioner.gated_instruments` (gate one leg;
+  empty keeps recorded spec hashes — pinned in a test).
+- Files: `alpha_research/backtests/runners/composite.py`, `alpha_research/signals/condition.py`,
+  `tests/unit/{test_composite_runner,test_signals_condition}.py`,
+  `alpha_research/research/conditions/cond_sbcorr_gate_6040_bond_leg/`, `knowledge/reports/IDEAS.md`
 - Status: COMPLETE
 ### 2026-11-01 — WP-2.4: a later screen no longer erases a card's PASS
 - `record_screen` set the card status to whichever verdict ran last, so on IDEA-049 the

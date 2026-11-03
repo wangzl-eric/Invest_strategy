@@ -146,6 +146,9 @@ class Conditioner(BaseModel):
     cap: float = 2.0  # ew_z clip
     inputs: List[SignalInput] = Field(default_factory=list)  # beyond Y's own
     broadcast: Optional[str] = None  # one column of X gates every instrument
+    # gate only these columns of Y (e.g. the bond leg of a 60/40 book); the rest keep
+    # gate 1. Empty = gate every column (the original behaviour).
+    gated_instruments: List[str] = Field(default_factory=list)
     rule: GateRule
 
     @model_validator(mode="after")
@@ -154,6 +157,7 @@ class Conditioner(BaseModel):
             raise ValueError("conditioner needs at least one signal")
         if self.combine == "raw" and len(self.signals) != 1:
             raise ValueError("combine 'raw' takes exactly one signal")
+        self.gated_instruments = [str(t).upper() for t in self.gated_instruments]
         return self
 
 
@@ -247,9 +251,14 @@ class ConditionSpec(BaseModel):
         m = self.base_manifest()
         if m is not None:
             base = {"kind": "signal", "spec_hash": m.spec_hash()}
+        cond = self.conditioner.model_dump(mode="json")
+        if not cond[
+            "gated_instruments"
+        ]:  # keeps hashes of specs written before the field
+            del cond["gated_instruments"]
         spec = {
             "base": base,
-            "conditioner": self.conditioner.model_dump(mode="json"),
+            "conditioner": cond,
             "primary_metric": self.primary_metric,
             "crisis_quantile": self.crisis_quantile,
             "start": self.start,
@@ -340,16 +349,28 @@ def conditioner_forecast(cond: Conditioner, bundle: SignalBundle) -> pd.DataFram
 def gate_frame(
     cond: Conditioner, bundle: SignalBundle, columns: List[str]
 ) -> pd.DataFrame:
-    """The gate for every column of Y (broadcast from one X column, or per instrument)."""
+    """The gate for every column of Y (broadcast from one X column, or per instrument).
+
+    With ``gated_instruments`` only those columns are gated; the others hold gate 1.
+    """
     g = gate_from(conditioner_forecast(cond, bundle), cond.rule)
+    targets = list(columns)
+    if cond.gated_instruments:
+        unknown = sorted(set(cond.gated_instruments) - set(columns))
+        if unknown:
+            raise MissingData(f"gated_instruments {unknown} are not in Y")
+        targets = [c for c in columns if c in cond.gated_instruments]
     if cond.broadcast:
         if cond.broadcast not in g.columns:
             raise MissingData(f"broadcast column '{cond.broadcast}' not in X")
-        return pd.DataFrame({c: g[cond.broadcast] for c in columns}, index=g.index)
-    missing = sorted(set(columns) - set(g.columns))
-    if missing:
-        raise MissingData(f"conditioner has no gate for {missing}; use broadcast")
-    return g[columns]
+        gated = {c: g[cond.broadcast] for c in targets}
+    else:
+        missing = sorted(set(targets) - set(g.columns))
+        if missing:
+            raise MissingData(f"conditioner has no gate for {missing}; use broadcast")
+        gated = {c: g[c] for c in targets}
+    ones = pd.Series(1.0, index=g.index)
+    return pd.DataFrame({c: gated.get(c, ones) for c in columns}, index=g.index)
 
 
 def gated_scores(scores: pd.DataFrame, gate: pd.DataFrame) -> Dict[str, pd.DataFrame]:

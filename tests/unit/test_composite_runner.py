@@ -291,3 +291,36 @@ class TestReviewEndToEnd:
             Path(r["artifacts"]["run_dir"], "sensitivity.json").read_text()
         )
         assert any(row.get("param") == "vol_target" for row in sens["params"])
+
+
+class TestFixedWeights:
+    """2026-10-27 (TRACK-C): constant-weight books such as 60/40 for conditional screens."""
+
+    def _params(self, weights):
+        return {
+            "construct": {
+                "method": "fixed_weights",
+                "weights": weights,
+                "cash_instruments": ["SGOV"],
+            },
+            "rebalance": "monthly",
+        }
+
+    def test_constant_targets_on_rebalance_dates(self):
+        w = build_weights(_prices(), None, self._params({"EQ1": 0.6, "BD1": 0.4}))
+        rows = w.dropna(how="all")
+        assert len(rows) > 30
+        assert (rows["EQ1"] == 0.6).all() and (rows["BD1"] == 0.4).all()
+        assert (rows[["EQ2", "CM1", "SGOV"]] == 0.0).all().all()
+
+    def test_partial_weights_park_the_rest_in_cash(self):
+        w = build_weights(_prices(), None, self._params({"EQ1": 0.6}))
+        rows = w.dropna(how="all")
+        late = rows.index > _prices().index[300]
+        assert np.allclose(rows.loc[late, "SGOV"], 0.4)
+
+    def test_needs_weights_with_prices(self):
+        with pytest.raises(ValueError, match="needs construct.weights"):
+            build_weights(_prices(), None, self._params({}))
+        with pytest.raises(ValueError, match="no prices"):
+            build_weights(_prices(), None, self._params({"ZZZ": 1.0}))
