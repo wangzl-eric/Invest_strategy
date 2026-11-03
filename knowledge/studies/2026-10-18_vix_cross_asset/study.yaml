@@ -19,7 +19,7 @@ inputs:
     check: unverified
     note: signal-only; a rerun can move the numbers slightly
 report: https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC
-ideas: [IDEA-001, IDEA-047, IDEA-048]
+ideas: [IDEA-001, IDEA-047, IDEA-048, IDEA-049, IDEA-050]
 verdict: >-
   The stock–bond hedge broke in 2021 (daily SPY–TLT correlation −0.42 in 2003–2020, +0.05 from
   2021). Log VIX is not one OU process: it mean-reverts at two speeds (implied half-life 36
