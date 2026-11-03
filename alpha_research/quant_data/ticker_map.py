@@ -122,6 +122,41 @@ _FRED_ENTRIES: list[dict] = [
         "aliases": ("fed balance sheet", "fed assets", "walcl", "qe"),
     },
     {
+        "id": "TREAST",
+        "name": "Fed Treasury Holdings (Total, Wednesday Level)",
+        "aliases": ("fed treasury holdings", "soma treasuries", "treast"),
+    },
+    {
+        "id": "TREAS15",
+        "name": "Fed Treasury Holdings Maturing Within 15 Days",
+        "aliases": ("soma treasuries under 15 days",),
+    },
+    {
+        "id": "TREAS1590",
+        "name": "Fed Treasury Holdings Maturing in 16-90 Days",
+        "aliases": ("soma treasuries 16-90 days",),
+    },
+    {
+        "id": "TREAS911Y",
+        "name": "Fed Treasury Holdings Maturing in 91 Days-1 Year",
+        "aliases": ("soma treasuries 91 days to 1 year",),
+    },
+    {
+        "id": "TREAS1T5",
+        "name": "Fed Treasury Holdings Maturing in 1-5 Years",
+        "aliases": ("soma treasuries 1-5 years",),
+    },
+    {
+        "id": "TREAS5T10",
+        "name": "Fed Treasury Holdings Maturing in 5-10 Years",
+        "aliases": ("soma treasuries 5-10 years",),
+    },
+    {
+        "id": "TREAS10Y",
+        "name": "Fed Treasury Holdings Maturing in Over 10 Years",
+        "aliases": ("soma treasuries over 10 years",),
+    },
+    {
         "id": "T10YIE",
         "name": "10-Year Breakeven Inflation Rate",
         "aliases": ("breakeven inflation", "tips spread", "inflation expectations"),
@@ -395,6 +430,7 @@ def auto_detect_source(ticker: str) -> str:
         "T10Y",
         "BAML",
         "WALCL",
+        "TREAS",
         "VIXCLS",
         "VXVCLS",
         "VVIX",

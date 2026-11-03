@@ -42,7 +42,12 @@ class SignalInput(BaseModel):
     """One block of bundle data: a lake kind and the ids to load."""
 
     kind: Literal[
-        "etf_bars", "fred", "futures_curve", "futures_range_vol", "option_features"
+        "etf_bars",
+        "fred",
+        "futures_curve",
+        "futures_range_vol",
+        "option_features",
+        "treasury_auctions",
     ]
     ids: List[str]
 

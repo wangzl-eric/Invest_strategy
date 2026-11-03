@@ -55,6 +55,15 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     # Weekly balance-sheet style (published within days of reference)
     "WALCL": 2,
     "WTREGEN": 2,
+    # H.4.1 Treasuries held outright by remaining maturity (Wednesday level, released
+    # Thursday 16:30 ET); 2026-11-04, IDEA-005 Fed purchase share by sector
+    "TREAST": 2,
+    "TREAS15": 2,
+    "TREAS1590": 2,
+    "TREAS911Y": 2,
+    "TREAS1T5": 2,
+    "TREAS5T10": 2,
+    "TREAS10Y": 2,
     "RRPONTSYD": 1,
     "ICSA": 5,
     # Daily market-derived series (published next business day)

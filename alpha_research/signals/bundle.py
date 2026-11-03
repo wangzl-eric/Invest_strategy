@@ -27,6 +27,13 @@ from alpha_research.signals.spec import SignalInput, SignalManifest
 KIND_FIELDS: Dict[str, tuple[str, ...]] = {
     "etf_bars": ("open", "high", "low", "close", "volume", "ret_total", "tr_index"),
     "fred": ("value",),
+    "treasury_auctions": (
+        "offering_amt",
+        "total_accepted",
+        "soma_accepted",
+        "public_accepted",
+        "n_auctions",
+    ),
     "futures_curve": ("carry", "slope", "curvature", "roll_yield"),
     "futures_range_vol": (
         "gap",
