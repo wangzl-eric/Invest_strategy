@@ -408,7 +408,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-006"></a>
 ### IDEA-006 · mandate-rebalancing-is-contrarian-flow
 
-`signal` · **status: unvalidated** · **13/15**
+`signal` · **status: screening** · **13/15**
 *source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
 *applies to:* JGBs and JPY rates in the source instance; generalises to NBIM, Korean NPS, Dutch/Danish pensions in the EUR long end, and month/quarter-end rebalancing of US 60/40 and target-date mandates.
 <!-- edges -->

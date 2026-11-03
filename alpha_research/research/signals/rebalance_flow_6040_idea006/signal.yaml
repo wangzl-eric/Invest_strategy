@@ -1,0 +1,64 @@
+# 2026-11-03: created by Claude (screen-idea-006 session) — pre-registered quick screen of IDEA-006
+# (mandate-rebalancing-is-contrarian-flow). Committed before any run; one spec, run once.
+#
+# Hypothesis. A 60/40 mandate on a calendar rule rebalances in the last week of the month into the
+# sleeve that fell since the last month-end. Its flow is known ex ante from the month-to-date
+# drift, so in that week the drift predicts the next day's SPY return with a negative sign and the
+# bond leg's with a positive sign (Harvey, Mazzoleni & Melone 2025, NBER w33554: an equity
+# overweight is followed by ~17bp lower equity returns "over the next day"; their calendar rule
+# trades "the last week of each month"; 60/40 on ES and 10y T-note futures, 1997-2023, in-sample).
+#
+# Params come from the source and the card, not from data:
+#   - equity_weight 0.6 and the calendar rule: the paper's 60/40 calendar rebalancer.
+#   - window_days 5: "the last week of each month" (the last 5 weekdays, holidays ignored).
+#   - drift book SPY/IEF: IEF (7-10y) is the ETF closest to the paper's 10y T-note and to an
+#     aggregate-bond sleeve's duration. Trade legs SPY and TLT: the card's sketch (SPY vs TLT).
+#   - primary_horizon 1 and rebalance_days 1: the paper's effect is next-day and temporary.
+#
+# Must beat (factory_config quick_screen.must_beat_baselines): equal_weight, inverse_vol and
+# momentum_12_1 on [SPY, TLT] — higher primary IC and positive spanning alpha — plus BH p <= 0.067
+# within family flow_positioning (no earlier ledger rows) and IC half-life >= 1 day.
+# Read honestly against drift / always-long: the score is anti-symmetric SPY vs TLT, so the
+# equal-weight baseline and the rank IC say whether any IC is timing.
+#
+# n_trials = 6: every spec of this idea considered, run or not —
+#   1. this spec (calendar, last 5 weekdays, h=1, drift on SPY/IEF)          RUN
+#   2. threshold-band rule (rebalance when drift leaves a 0-2.5% band)        not run
+#   3. same calendar score at h=5 (the whole rebalancing week)                not run
+#   4. drift book on SPY/TLT instead of SPY/IEF                               not run
+#   5. quarter-end months only                                                not run
+#   6. window on the first days of the next month (late rebalancers)          not run
+#
+# Research clock: run with --clock 2025-03-25 (the owner's exploratory embargo date; earlier than
+# the CLI default of today - 18 months). No data after 2025-03-25 is used.
+schema_version: 1
+signal_id: rebalance_flow_6040_idea006
+family: flow_positioning
+idea_ids: [IDEA-006]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 1
+rebalance_days: 1
+signal_fn: rebalance_flow_6040
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IEF, TLT]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, TLT]
+params:
+  equity: SPY
+  bond: IEF
+  trade_equity: [SPY]
+  trade_bonds: [TLT]
+  equity_weight: 0.6
+  window_days: 5
+n_trials: 6
+start: "2002-08-01"
+author: claude
+created: 2026-11-03
+description: >
+  Month-end rebalancing flow of a 60/40 calendar mandate (IDEA-006): the month-to-date equity
+  overweight of a SPY/IEF book reset at the previous month-end close, scored only in the last
+  5 weekdays of the month — SPY scores -drift, TLT +drift. Next-day horizon, daily rebalance.
