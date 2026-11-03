@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-03: IDEA-006 month-end 60/40 rebalancing flow — quick screen FAIL (pre-registered, SCREEN-006)
 # 2026-11-01: Track C duration — IDEA-049 carry time-series PASS, adversarial review NO-GO; cross-section and ZQ path FAIL (pre-registered)
 # 2026-10-27: IDEA-001 hedging test (ρ gate on the 60/40 bond leg) — FAIL; IDEA-001 re-roled conditioner (TRACK-C)
 # 2026-10-26: IDEA-001 stock-bond correlation regime — rolling-rho and HMM quick screens both FAIL (TRACK-C)
@@ -1272,3 +1273,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/data/history/2026-11-01_news_source_survey.md`, `docs/data/` (records),
   `data/verification/official/`.
 - Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)
+
+### 2026-11-03 — IDEA-006 mandate rebalancing flow: quick screen FAIL (SCREEN-006)
+- Spec `rebalance_flow_6040_idea006` (spec `aabd065043f8`), pre-registered in commit 609712b before any
+  run. Month-to-date equity overweight of a 60/40 SPY/IEF book reset at the previous month-end close,
+  scored only in the last 5 weekdays of the month: SPY −drift, TLT +drift. Primary horizon 1 day,
+  daily rebalance, family `flow_positioning`, tier `novel`, n_trials 6 (5 considered variants not run:
+  threshold band, h=5, SPY/TLT drift book, quarter-ends only, first days of next month). Params from
+  Harvey, Mazzoleni & Melone (2025, NBER w33554): calendar rebalancers trade the last week of the
+  month; the equity effect is next-day. Clock 2025-03-25; SPY/IEF/TLT and DTB3 already in the
+  verified lake, no new data.
+- Result: IC 0.052, NW t 1.39 (non-overlapping t 1.40, n 1284), raw one-sided p 0.082, BH p 0.495
+  (family of 6). Fails all three gates: BH p, baselines (IC beats EW 0.027 / inverse-vol 0.024 /
+  12-1 momentum 0.009, but every spanning α is negative, joint −1.1%/yr t −0.92), and half-life 0.4 day.
+- Timing or drift: timing, not drift (anti-symmetric SPY/TLT score; rank IC 0.031; incremental IC
+  after removing the baselines 0.051, t 1.29), but too weak to pay its turnover: signal book Sharpe
+  0.14 gross, −0.12 net at 5 bps, vs equal-weight long 0.52.
+- Stability: first half 0.099 (t 1.4), second half 0.006 (t 0.2); folds 3/5 positive. The edge, if
+  any, sits in 2002–2013. Decay turns negative from lag 1 and the 5-day IC is −0.041: the pressure
+  is temporary and reverses, consistent with the paper's temporary price impact.
+- Caveat, not a rescue: labels run open(t+1)→open(t+2), so the overnight from the close of t is not
+  in the label; the paper's next-day effect is on futures. Not re-run: a different label or
+  instrument would be a new trial on the same card.
+- Files: `alpha_research/signals/library/flow.py`, `tests/unit/test_signals_flow.py`,
+  `alpha_research/research/signals/rebalance_flow_6040_idea006/signal.yaml`, `knowledge/reports/IDEAS.md`
+  (card → screened-fail, `*screen:*` line). Ledger row recorded; artifacts in the main checkout's
+  `data/signal_runs/rebalance_flow_6040_idea006/`.
+- Status: COMPLETE
