@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-03: IDEA-008 leverage-aversion premium — betting-against-beta quick screen FAIL (SCREEN-008, pre-registered)
 # 2026-11-01: Track C duration — IDEA-049 carry time-series PASS, adversarial review NO-GO; cross-section and ZQ path FAIL (pre-registered)
 # 2026-10-27: IDEA-001 hedging test (ρ gate on the 60/40 bond leg) — FAIL; IDEA-001 re-roled conditioner (TRACK-C)
 # 2026-10-26: IDEA-001 stock-bond correlation regime — rolling-rho and HMM quick screens both FAIL (TRACK-C)
@@ -1272,3 +1273,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/data/history/2026-11-01_news_source_survey.md`, `docs/data/` (records),
   `data/verification/official/`.
 - Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)
+
+### 2026-11-03 — IDEA-008 leverage-aversion premium: betting-against-beta quick screen FAIL (SCREEN-008)
+- Owner-requested screen (one of three run in parallel after DX8). Pre-registered in d4527da before
+  any run: `alpha_research/research/signals/bab_equity_xs_idea008/{signal.yaml,preregistration.md}`,
+  spec `156a510dfa6a`, family `defensive_vol` (first ledger row), tier `novel`, `n_trials` 7 (one run;
+  six considered specs listed in the pre-registration), clock 2025-03-25.
+- Spec: cross-sectional, score = minus the Frazzini-Pedersen beta to SPY (1y daily vol, 5y 3-day
+  correlation, shrunk 0.6 toward 1), 21d horizon and rebalance, on the lake's 12 equity ETFs (SPY, IWM,
+  IWD, IWN, IWO, QUAL, USMV, EFA, VGK, EWJ, EEM, INDA). SPDR sectors are neither in the lake nor exempt.
+  The cross-asset form of the card is not screenable: it is a Sharpe claim, the screen labels raw
+  returns, and its tradable form (inverse-vol / risk parity) is already a must-beat baseline.
+- Verdict **FAIL** on all three gates: rank IC −0.018 (NW t −0.78, non-overlapping t −0.41), BH p 1.0;
+  loses to inverse_vol (IC −0.001, spanning α −1.0%/yr, t −0.99) and momentum_12_1 (IC 0.004, α
+  −1.5%/yr, t −1.33); half-life 0 (IC ≤ 0 at every lag). Folds positive 2/5; first half −0.009, second
+  half −0.027; high-vol regimes −0.098 (t −2.8), low-vol +0.022. Every horizon negative (1d to 63d).
+- Timing or drift: the book is dollar-neutral, so no drift. Its −1.5%/yr net (Sharpe −0.22) is market
+  beta: the low-minus-high-beta book has β −0.20 to SPY and CAPM α +0.04%/yr (t 0.03) (diagnostic D1).
+- Weak (actual FP) form, diagnostic D2, non-gating: the beta-neutral FP BAB portfolio on the same betas
+  (2003-06 to 2025-03) nets 0.55%/yr, Sharpe 0.05, t 0.31; CAPM α 1.45%/yr (t 0.81), similar in both
+  halves. Ex-ante betas are compressed (0.84 USMV to 1.16 IWO; β_L 0.79 vs β_H 1.02), so ETF-level BAB
+  has little beta spread to harvest. Per the pre-registered rule (D2 t < 2), IDEA-008 is a construction
+  rule (risk-parity sizing), not an alpha on this universe. No re-run.
+- Files: `alpha_research/signals/library/defensive.py` (new `betting_against_beta`, `fp_beta`),
+  `tests/unit/test_signals_defensive.py`, `alpha_research/research/signals/bab_equity_xs_idea008/`,
+  `knowledge/reports/IDEAS.md` (IDEA-008 card: status screened-fail, `*screen:*` line). Ledger row in
+  the shared DB; artifacts in the main checkout's `data/signal_runs/bab_equity_xs_idea008/`.
+- Status: COMPLETE (owner decides whether to re-role IDEA-008 as a construction/sizing input)

@@ -461,7 +461,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-008"></a>
 ### IDEA-008 · leverage-aversion-premium
 
-`structure` · **status: unvalidated** · **13/15**
+`structure` · **status: screened-fail** · **13/15**
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md)
 *applies to:* Cross-asset (levered bonds vs equities) and the within-equity low-beta version; generalizes to any market with a structurally leverage-constrained investor base.
 <!-- edges -->
@@ -470,6 +470,7 @@ lines freely — which is why the graph is one component rather than six.*
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
 *card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `alpha`
 *sketch:* hold the low-vol, high-Sharpe sleeve vol-targeted up rather than the high-vol sleeve at 1x
+*screen:* 2026-11-03 · **FAIL** · [`bab_equity_xs_idea008`](../../alpha_research/research/signals/bab_equity_xs_idea008/signal.yaml) · spec `156a510dfa6a` · RANK_IC -0.018 (NW t -0.78, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** Prefer levering a high-Sharpe low-volatility asset up to your target volatility over holding a lower-Sharpe high-volatility asset at 1x. The compensation is not for bearing volatility, it is for being willing and able to borrow — so how you reach target vol is a return source, not plumbing.
 
