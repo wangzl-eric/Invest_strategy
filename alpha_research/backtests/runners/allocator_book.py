@@ -146,11 +146,12 @@ def build_weights(
             weights[c] = np.where(weights.notna().any(axis=1), 0.0, np.nan)
     weights = weights[list(prices.columns)]
     diag = result.diagnostics()
-    diag["start"] = str(start.date())
+    diag["start"] = str(start.date())  # every sleeve live (and gate defined)
+    issued_rows = weights.dropna(how="all").index
+    diag["first_target"] = str(issued_rows[0].date())  # + covariance history
     diag["gated"] = gate is not None
     if gate is not None:
-        issued = weights.dropna(how="all").index
-        diag["mean_gate"] = float(gate.reindex(issued).mean().mean())
+        diag["mean_gate"] = float(gate.reindex(issued_rows).mean().mean())
     weights.attrs["allocator"] = {
         "diagnostics": diag,
         "sleeve_returns": result.sleeve_returns.loc[start:],

@@ -81,6 +81,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-11-04
+
+- `note` `yfinance/bars/etf_us/1d` — ETF-KI-1 still open and now blocks formal reviews: QC extreme_returns fails any review that holds CPER (two zero-volume prints, 2014-12-04 and 2015-02-02). WP-5.1 ran rp_trend_book_v1 with --force (verdict FORCED, reason recorded). Measured impact: CPER mean weight 0.3%, Sharpe 1.006 vs 1.008 with zero-volume closes carried forward. Needs the WP-1.1b admission or zero-volume masking fix. ([ref](../../alpha_research/research/strategies/rp_trend_book_2026-11-04/results.md))
+
 ### 2026-11-03
 
 - `signoff WARN` `official/events/us_macro/native` — signed off ([ref](../../data/verification/official/events/us_macro/2026-11-01/report.json))

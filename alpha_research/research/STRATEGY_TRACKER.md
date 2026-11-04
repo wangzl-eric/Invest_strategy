@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-04: WP-5.1 allocator + rp_trend_book_v1 formal review — FORCED/KILL (IS/OOS); crisis insurance vs vol-matched 60/40
 # 2026-11-01: Track C duration — IDEA-049 carry time-series PASS, adversarial review NO-GO; cross-section and ZQ path FAIL (pre-registered)
 # 2026-10-27: IDEA-001 hedging test (ρ gate on the 60/40 bond leg) — FAIL; IDEA-001 re-roled conditioner (TRACK-C)
 # 2026-10-26: IDEA-001 stock-bond correlation regime — rolling-rho and HMM quick screens both FAIL (TRACK-C)
@@ -1272,3 +1273,40 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/data/history/2026-11-01_news_source_survey.md`, `docs/data/` (records),
   `data/verification/official/`.
 - Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)
+
+### 2026-11-04 — EXECUTION_PLAN v2 Phase 5: WP-5.1 allocator and the first portfolio book (rp_trend_book_v1)
+- Why: owner decision DX9 pulled WP-5.1 forward after about 15 single-signal screens failed as
+  standalone alpha. The design questions went to the owner in one batch, and all eight
+  recommendations were accepted (DX10, `strategies/rp_trend_book_2026-11-04/design.md`).
+- Built `portfolio/allocator.py`:
+  - sleeves → Ledoit-Wolf sleeve covariance → ERC with each sleeve's ex-ante risk share ≤ 0.40;
+  - netting, then a 10% vol target with gross ≤ 1.5 and an optional per-ETF cap;
+  - a conditioner applied after leverage;
+  - daily drawdown tiers (−10% halve, −20% flatten) with the owner's re-entry rules.
+  Every limit comes from `factory_config` (`objective`, `risk_limits`); a missing key would be
+  reported as `provisional_default`.
+- Runner `runners/allocator_book.py`: 5 asset-class sleeves over the 18 tested ETFs, with the IDEA-037
+  trend gate applied after leverage.
+- Review changes:
+  - manifest field `benchmark_portfolio`, which writes `benchmark_portfolio.json` (vol-matched mix
+    replayed ex post and ex ante at 100k and 50k), plus `allocator.json` and
+    `correlation_matrix.json`;
+  - QC calendar fix: windows before 2006-11 were silently checked against business days.
+- Pre-registered (f9f69a7) and then run.
+  - Primary `d8cba4eb`, n_trials 10: replay Sharpe 0.52, CAGR 2.9%, vol 2.5%, max DD −7.0%.
+  - vs the 60/40 vol-matched ex post: Sharpe 0.58, max DD −6.8%.
+  - Worst 10% of 60/40 months: −0.22% vs −0.93% (paired t 4.8; about three episodes).
+  - P1 and P2 pass; P3 fails by 0.3 pp ex post and passes ex ante. The criteria are not gating.
+  - Gates: PSR 0.99 and spanning t 2.66 pass; DSR 0.71 and MinBTL fail.
+  - KILL on the IS/OOS ratio (0.48): walk-forward OOS Sharpe is 0.25, and 2021–23 is negative.
+  - Verdict FORCED because of the CPER QC override (ETF-KI-1, impact 0.002 Sharpe). Pool state
+    `candidate`.
+- Variant `cc1feaca` (gross ≤ 1.0): Sharpe 0.48, vol 1.8%, max DD −5.0%, KILL on IS/OOS (0.32).
+- Reading: crisis insurance at equal risk, not a better portfolio. The 10% target cannot be reached
+  with ETFs at gross ≤ 1.5 (realised 2.5%). Nothing was promoted.
+- Files: `alpha_research/portfolio/allocator.py`, `backtests/runners/allocator_book.py`,
+  `review/portfolio_benchmark.py`, `review/pipeline.py`, `review/ledger.py`,
+  `backtests/strategies/manifest.py`, `quant_data/qc.py`, `pool/rp_trend_book_v1/manifest.yaml`,
+  `strategies/rp_trend_book_2026-11-04/{design,preregistration,results}.md`,
+  `variant_gross10.yaml`, `tests/unit/test_allocator.py`, `tests/unit/test_data_qc.py`.
+- Status: COMPLETE (PR in review; promotion and gate questions are with the owner).

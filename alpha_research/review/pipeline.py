@@ -1349,15 +1349,19 @@ def run_review(
     # level. Additive bundle files — they unlock the buy/sell markers, buy-and-hold
     # overlay, and benchmark beta without altering any existing artifact. Never fail a
     # completed review on writing them.
+    def _plain(df: pd.DataFrame) -> pd.DataFrame:
+        # pyarrow serialises attrs as JSON; the loader's attrs carry DataFrames (opens)
+        out = df.reset_index(names="date")
+        out.attrs = {}
+        return out
+
     try:
-        primary.weights.reset_index(names="date").to_parquet(
+        _plain(primary.weights).to_parquet(
             run_dir / "weights.parquet", engine="pyarrow"
         )
-        universe_prices.reset_index(names="date").to_parquet(
-            run_dir / "prices.parquet", engine="pyarrow"
-        )
+        _plain(universe_prices).to_parquet(run_dir / "prices.parquet", engine="pyarrow")
         if manifest.benchmark and manifest.benchmark in prices.columns:
-            prices[[manifest.benchmark]].reset_index(names="date").to_parquet(
+            _plain(prices[[manifest.benchmark]]).to_parquet(
                 run_dir / "benchmarks.parquet", engine="pyarrow"
             )
     except Exception as exc:  # pragma: no cover - defensive
