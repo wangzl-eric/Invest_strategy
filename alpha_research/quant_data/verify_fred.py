@@ -12,7 +12,9 @@ Checks (thresholds fixed before the first run, 2026-10-18)
   L4  value_available_at = date + registered lag at 09:00 ET FAIL
   L5  T10Y2Y = DGS10 - DGS2 within 0.011 on >= 99% of common dates FAIL;
       ZQ expiry settle = 100 - mean daily DFF of the month (CME, lake futures chain):
-      share within 0.5 bp < 95% WARN, < 80% FAIL
+      share within 0.5 bp < 95% WARN, < 80% FAIL;
+      H.4.1 buckets TREAS15 + ... + TREAS10Y = TREAST within $5mn on every week FAIL
+      (added 2026-11-04 with the buckets, IDEA-005)
   L6  golden values from the public record FAIL
   L7  revisions since the previous snapshot: reported (normal for macro), not graded
 
@@ -124,6 +126,25 @@ def t10y2y_identity(series: dict[str, pd.DataFrame]) -> Optional[dict[str, Any]]
     }
 
 
+#: H.4.1 remaining-maturity buckets that partition the Fed's outright Treasuries.
+H41_BUCKETS = ("TREAS15", "TREAS1590", "TREAS911Y", "TREAS1T5", "TREAS5T10", "TREAS10Y")
+H41_TOLERANCE = 5.0  # $mn: each bucket is rounded to $1mn
+
+
+def h41_identity(series: dict[str, pd.DataFrame]) -> Optional[dict[str, Any]]:
+    """The six maturity buckets sum to TREAST (Wednesday levels, $mn)."""
+    if not {"TREAST", *H41_BUCKETS} <= set(series):
+        return None
+    s = {k: series[k].set_index("date")["value"] for k in ("TREAST", *H41_BUCKETS)}
+    j = pd.concat(s, axis=1, join="inner").dropna()
+    diff = (j[list(H41_BUCKETS)].sum(axis=1) - j["TREAST"]).abs()
+    return {
+        "weeks": len(j),
+        "within_tolerance": float((diff <= H41_TOLERANCE).mean()),
+        "max_abs_mn": float(diff.max()),
+    }
+
+
 def zq_identity(
     dff: pd.DataFrame, settings: QuantDataSettings
 ) -> Optional[dict[str, Any]]:
@@ -194,6 +215,10 @@ def verify(
     report["L5_t10y2y"] = ident
     if ident and ident["within_0.011"] < 0.99:
         report["fail"]["L5_t10y2y"] = ident
+    h41 = h41_identity(frames)
+    report["L5_h41_buckets"] = h41
+    if h41 and h41["within_tolerance"] < 1.0:
+        report["fail"]["L5_h41_buckets"] = h41
     zq = zq_identity(frames["DFF"], settings) if "DFF" in frames else None
     report["L5_zq_dff"] = zq
     if zq and zq["within_0.5bp"] < 0.80:
@@ -245,6 +270,7 @@ def write_report(report: dict, out: Path) -> Path:
         f"- Dataset-level WARN: `{json.dumps(report['warn'], default=str)}`",
         f"- L5 T10Y2Y = DGS10 − DGS2: `{json.dumps(report['L5_t10y2y'])}`",
         f"- L5 ZQ expiry settle vs DFF: `{json.dumps(report['L5_zq_dff'])}`",
+        f"- L5 H.4.1 buckets = TREAST: `{json.dumps(report.get('L5_h41_buckets'))}`",
         f"- Golden: {sum(x['pass'] for x in g)}/{len(g)} pass",
         "",
         "| series | frequency | obs | first | last | FAIL | WARN |",

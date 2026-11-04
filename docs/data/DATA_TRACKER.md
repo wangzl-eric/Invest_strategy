@@ -39,14 +39,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-10-24 · rows 182,236, sessions 1919-01-01 → 2026-10-26 | WARN 2026-10-24 | WARN 2026-10-24 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-11-03 · rows 191,069, sessions 1919-01-01 → 2026-11-03 | WARN 2026-11-03 | WARN 2026-11-04 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
+| `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (12)
+## Open known issues (13)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -75,15 +76,29 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FRED-KI-2** (`fred/macro/global/native`, issue, since 2026-10-18) — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01.
   - workaround: an as-of join carries September forward for one extra month; month-over-month changes across the gap span two months
   - fix: none (not published); keep the gap explicit, never interpolate
+- **VA-008** (`official/auctions/us_treasury/native`, vendor, since 2026-11-03) — Treasury results press release R_20090126_1 (13-week bill 912795L66, auction 2009-01-26) does not add up: primary dealer + direct + indirect accepted = $26,385,980,500 but total competitive is printed $26,395,980,500 ($10mn). Fiscal Data reproduces the release as published; total-accepted identity and SOMA are intact.
+  - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 - **ETF-KI-1** (`yfinance/bars/etf_us/1d`, issue, since 2026-10-24) — ingest_etf_bars --symbols rewrites _ingest_manifest.json with only the given symbols, so verify_etf (which walks the manifest) loses every other symbol and its golden checks fail with got=null; the bars themselves are untouched
   - workaround: run the full-universe ingest (no --symbols) after adding symbols; done 2026-10-24 for the WP-1.1b core picks — verify back to WARN, 37 symbols
   - fix: merge the new symbols' entries into the existing manifest instead of replacing it
 
 ## Log
 
+### 2026-11-04
+
+- `signoff WARN` `official/auctions/us_treasury/native` — owner sign-off 2026-11-04 of the first ingest (SCREEN-005, PR #91): 11,154 auctions; exception VA-008 (R_20090126_1 bidder split off by $10mn); SOMA and bidder breakdown only from 2008-04-07 ([ref](../../data/verification/official/auctions/us_treasury/2026-11-04/report.json))
+- `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-11-04 incl. the 7 new H.4.1 maturity series (2-day lag), 39 series; verify WARN with no failures; same exceptions as 2026-10-24 ([ref](../../data/verification/fred/macro/global/2026-11-04/report.json))
+
 ### 2026-11-03
 
 - `signoff WARN` `official/events/us_macro/native` — signed off ([ref](../../data/verification/official/events/us_macro/2026-11-01/report.json))
+- `ingest success` `official/auctions/us_treasury/native` — rows 11,154, sessions 1979-10-31 → 2026-10-22 ([ref](../../data_lake/clean/official/auctions/us_treasury/native/_ingest_manifest.json))
+- `ingest success` `fred/macro/global/native` — rows 191,069, sessions 1919-01-01 → 2026-11-03 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify WARN` `official/auctions/us_treasury/native` — auctions 11,154; golden 7/7 ([ref](../../data/verification/official/auctions/us_treasury/2026-11-04/report.json))
+- `verify WARN` `fred/macro/global/native` — observations 191,069, 39 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-11-04/report.json))
+- `vendor` `official/auctions/us_treasury/native` **VA-008** — Treasury results press release R_20090126_1 (13-week bill 912795L66, auction 2009-01-26) does not add up: primary dealer + direct + indirect accepted = $26,385,980,500 but total competitive is printed $26,395,980,500 ($10mn). Fiscal Data reproduces the release as published; total-accepted identity and SOMA are intact. ([ref](../../data/verification/official/auctions/us_treasury/2026-11-04/report.json))
+- `note` `official/auctions/us_treasury/native` — First ingest (IDEA-005, SCREEN-005): 11,154 auctions 1979-10-31..2026-10-22 from Treasury Fiscal Data auctions_query. Verify WARN, no FAIL: golden 7/7 against results press-release PDFs, TreasuryDirect second source 120 auctions / 336 values / 0 mismatches, 2008+ accounting identities exact. Limitation: SOMA and bidder breakdown only from 2008-04-07; before that total_accepted includes Fed/foreign add-ons, use offering_amt. 12 $25mn small-value contingency-test auctions kept (2016-2025). Awaiting owner sign-off. ([ref](../../data/verification/official/auctions/us_treasury/2026-11-04/report.json))
+- `note` `fred/macro/global/native` — Added H.4.1 Treasuries held outright by remaining maturity (TREAST, TREAS15, TREAS1590, TREAS911Y, TREAS1T5, TREAS5T10, TREAS10Y; weekly from 2002-12-18, 2-day PIT lag) for IDEA-005. Full re-ingest, 39 series; verify WARN with no FAIL; new L5 check: six buckets sum to TREAST within $5mn on 1,246/1,246 weeks (max $2mn). Awaiting owner sign-off. ([ref](../../data/verification/fred/macro/global/2026-11-04/report.json))
 
 ### 2026-11-01
 

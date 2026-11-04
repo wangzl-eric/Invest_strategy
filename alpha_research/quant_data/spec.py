@@ -46,6 +46,7 @@ class MarketDataKind(str, Enum):
     NEWS = "news"
     MACRO = "macro"
     EVENTS = "events"
+    AUCTIONS = "auctions"
 
 
 @dataclass(frozen=True)
