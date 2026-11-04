@@ -192,6 +192,9 @@ class StrategyManifest(BaseModel):
     data_requirements: List[DataRequirement] = Field(default_factory=list)
     benchmark: Optional[str] = None
     naive_baseline: Optional[str] = None
+    # WP-5.1: a mix (ticker -> weight) the review replays vol-matched to the book
+    # (benchmark_portfolio.json); tickers are loaded like the benchmark, never traded.
+    benchmark_portfolio: Optional[Dict[str, float]] = None
     backtest_start: Optional[str] = None  # ISO date
     backtest_end: Optional[str] = None  # ISO date
     n_trials: int = 1  # declared strategy variations tried — feeds DSR honestly
