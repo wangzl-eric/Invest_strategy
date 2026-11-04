@@ -381,7 +381,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-005"></a>
 ### IDEA-005 · issuance-mix-taper-sector-loser
 
-`signal` · **status: unvalidated** · **13/15**
+`signal` · **status: screening** · **13/15**
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
 *applies to:* Any sovereign curve with a tapering central bank and tenor-clustered domestic ALM buyers: JGBs, USTs vs QT redemption caps plus quarterly refunding, Gilts vs LDI at the long end, Bunds vs PEPP/APP reinvestment.
 <!-- edges -->
