@@ -381,7 +381,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-005"></a>
 ### IDEA-005 · issuance-mix-taper-sector-loser
 
-`signal` · **status: screening** · **13/15**
+`signal` · **status: screened-fail** · **13/15**
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
 *applies to:* Any sovereign curve with a tapering central bank and tenor-clustered domestic ALM buyers: JGBs, USTs vs QT redemption caps plus quarterly refunding, Gilts vs LDI at the long end, Bunds vs PEPP/APP reinvestment.
 <!-- edges -->
@@ -390,6 +390,7 @@ lines freely — which is why the graph is one component rather than six.*
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `reachable` · role `alpha`
 *sketch:* issuance share minus purchase share by tenor bucket → underweight the duration ETF (SHY/IEF/TLT) in the losing sector
+*screen:* 2026-11-04 · **FAIL** · [`issuance_mix_xs_idea005`](../../alpha_research/research/signals/issuance_mix_xs_idea005/signal.yaml) · spec `992ae1dec907` · RANK_IC -0.073 (NW t -1.51, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** The published sovereign issuance calendar combined with the central bank's purchase-taper schedule identifies WHICH curve sector underperforms, independent of the level view: the loser is the tenor that simultaneously loses the central bank's price-insensitive bid and lacks a natural mandated buyer, while the tenor whose supply is cut below mandated-buyer absorption capacity gets structurally over-bid. Express as a curve fly shorting the squeezed body, not as an outright duration short.
 

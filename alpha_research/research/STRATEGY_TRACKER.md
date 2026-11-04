@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-04: IDEA-005 issuance-mix sector screen — FAIL (pre-registered); Treasury auctions + H.4.1 data built and signed off (SCREEN-005)
 # 2026-11-01: Track C duration — IDEA-049 carry time-series PASS, adversarial review NO-GO; cross-section and ZQ path FAIL (pre-registered)
 # 2026-10-27: IDEA-001 hedging test (ρ gate on the 60/40 bond leg) — FAIL; IDEA-001 re-roled conditioner (TRACK-C)
 # 2026-10-26: IDEA-001 stock-bond correlation regime — rolling-rho and HMM quick screens both FAIL (TRACK-C)
@@ -1272,3 +1273,33 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/data/history/2026-11-01_news_source_survey.md`, `docs/data/` (records),
   `data/verification/official/`.
 - Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)
+
+### 2026-11-04 — SCREEN-005: IDEA-005 issuance-mix sector loser, quick screen FAIL
+- Data first (owner go 2026-11-03/04): new lake dataset `official/auctions/us_treasury/native` (11,154
+  Treasury auctions 1979-2026, Fiscal Data `auctions_query`; research and signal kind `treasury_auctions`)
+  and the H.4.1 remaining-maturity buckets on FRED (`TREAST`, `TREAS1T5`, `TREAS5T10`, `TREAS10Y`, ...,
+  2-day lag). Both verified WARN with no FAIL and signed off by the owner 2026-11-04 (VA-008 is the one
+  auctions exception).
+- Spec `issuance_mix_xs_idea005` (`992ae1dec907`), pre-registered in commit d0be74c before the run:
+  for each sector (1-5y -> SHY, 5-10y -> IEF, 10y+ -> TLT), the 63-session nominal coupon offering minus
+  the Fed's change in holdings in that H.4.1 bucket, as a share of total coupon offering; z-scored against
+  the sector's own 3-year history; score = minus z. Cross-sectional, h = 63, rebalance 21, clock
+  2025-03-25, n_trials 6 (this spec plus five considered and not run).
+- **FAIL** on every gate: rank IC -0.073 (NW t -1.51; non-overlapping t -0.46, n 83), BH p 1.0 in a
+  family of 6; loses to inverse_vol (IC -0.104) and momentum_12_1 (-0.077); joint spanning alpha
+  -0.6%/yr (t -0.67); half-life 0; folds positive 1/5. Book net Sharpe -0.16 vs equal-weight long 0.28.
+- Timing or drift: neither. Pre-registered D1 (the same IC on forward returns per unit of duration, the
+  card's level-independent claim): rank IC -0.010 (t -0.19), first half -0.016, second half -0.003. The
+  raw negative IC is the level move, concentrated in QE periods (raw -0.115, t -1.82; per duration
+  -0.034, t -0.49); QT periods are flat (per duration +0.032, t +0.52). No sector effect left once the
+  duration is taken out.
+- Reading: in US data a quarter's abnormal private supply by sector does not predict the next quarter's
+  sector return. The card's own evidence is one JGB episode, and the US Fed bid by bucket is measured
+  with roll-down in it. A FAIL is a result: no tweaked re-run. A JGB version would be a new card that
+  needs JGB curve data (not in the lake).
+- Files: `alpha_research/signals/library/issuance.py`,
+  `alpha_research/research/signals/issuance_mix_xs_idea005/{signal.yaml,diagnostics.py,results.md}`,
+  `knowledge/reports/IDEAS.md` (screen line; the card keeps data `reachable` and Testability 3/5 although the US data is now in the lake — rescoring is left to the owner); data build in
+  `alpha_research/quant_data/{connectors/treasury_auctions,pipelines/ingest_treasury_auctions,verify_treasury_auctions}.py`
+  (PR #91). Artifacts in the main checkout's `data/signal_runs/issuance_mix_xs_idea005/992ae1dec907.../`.
+- Status: COMPLETE
