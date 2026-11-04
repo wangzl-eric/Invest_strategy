@@ -39,10 +39,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-11-03 · rows 191,069, sessions 1919-01-01 → 2026-11-03 | WARN 2026-11-03 | WARN 2026-10-24 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-11-03 · rows 191,069, sessions 1919-01-01 → 2026-11-03 | WARN 2026-11-03 | WARN 2026-11-04 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
-| `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | — | VA-008 |
+| `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
@@ -83,6 +83,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: merge the new symbols' entries into the existing manifest instead of replacing it
 
 ## Log
+
+### 2026-11-04
+
+- `signoff WARN` `official/auctions/us_treasury/native` — owner sign-off 2026-11-04 of the first ingest (SCREEN-005, PR #91): 11,154 auctions; exception VA-008 (R_20090126_1 bidder split off by $10mn); SOMA and bidder breakdown only from 2008-04-07 ([ref](../../data/verification/official/auctions/us_treasury/2026-11-04/report.json))
+- `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-11-04 incl. the 7 new H.4.1 maturity series (2-day lag), 39 series; verify WARN with no failures; same exceptions as 2026-10-24 ([ref](../../data/verification/fred/macro/global/2026-11-04/report.json))
 
 ### 2026-11-03
 
