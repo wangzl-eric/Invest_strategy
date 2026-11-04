@@ -122,7 +122,13 @@ def test_screen_sections_from_signal_eval(runs):
 
 
 def test_unstudied_idea_points_to_the_next_step(runs):
-    page = render(idea_study("IDEA-008"))
+    # any card with no screen yet: a named one stops qualifying once it is screened
+    fresh = next(
+        a.id
+        for a in parser.mechanisms()
+        if a.status == "unvalidated" and a.card and not a.card.screens
+    )
+    page = render(idea_study(fresh))
     assert "Not tested yet" in page and "quick-screen" in page
 
 
