@@ -1,0 +1,43 @@
+# 2026-11-03: created by Claude (SCREEN-008, owner-requested quick screen of IDEA-008) and
+# pre-registered before any run; see preregistration.md beside this file.
+# The one screenable spec of IDEA-008 on in-lake, exempt ETFs: betting against beta across the
+# equity ETFs of the lake (US size/style, min-vol, quality, developed and EM country/region).
+# Params are Frazzini & Pedersen (2014) §3.1 verbatim, not tuned. Market proxy SPY: the
+# leverage-constrained investor here is USD-based and benchmarked to US equity.
+# Horizon 21 / rebalance 21: FP rebalance BAB monthly and the beta estimate moves on a
+# months-to-years clock.
+schema_version: 1
+signal_id: bab_equity_xs_idea008
+family: defensive_vol
+idea_ids: [IDEA-008]
+evidence_tier: novel
+kind: continuous
+scope: cross_sectional
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: betting_against_beta
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IWM, IWD, IWN, IWO, QUAL, USMV, EFA, VGK, EWJ, EEM, INDA]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, IWM, IWD, IWN, IWO, QUAL, USMV, EFA, VGK, EWJ, EEM, INDA]
+params:
+  market: SPY
+  vol_window: 252     # 1 year of daily log returns
+  vol_min: 120
+  corr_window: 1260   # 5 years of overlapping 3-day log returns
+  corr_min: 750
+  corr_horizon: 3
+  shrink: 0.6         # 0.6 * beta_ts + 0.4 * 1
+# n_trials = every IDEA-008 spec considered on 2026-11-03 (preregistration.md lists all 7):
+# this one is the only one run.
+n_trials: 7
+start: "1998-01-01"
+author: claude
+created: 2026-11-03
+description: >
+  Betting against beta across the lake's equity ETFs: score = minus the Frazzini-Pedersen
+  ex-ante beta to SPY (1y daily vol, 5y 3-day correlation, shrunk 0.6 toward 1). Cross-sectional,
+  monthly horizon and rebalance. Tests the raw-return (strong) form of the leverage-aversion
+  premium: low-beta equity ETFs earn at least as much as high-beta ones.

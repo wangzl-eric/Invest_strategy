@@ -19,6 +19,25 @@ pytestmark = pytest.mark.unit
 CHECKER = parser.ROOT / "scripts" / "check_ideas_integrity.py"
 
 
+def _fresh_card() -> str:
+    """An alpha card nobody has screened yet. The real pool keeps getting screened, so the
+    writer tests pick one rather than name a card that a later screen changes."""
+    for m in parser.mechanisms():
+        if (
+            m.status == "unvalidated"
+            and m.card
+            and not m.card.screens
+            and m.card.role == "alpha"
+        ):
+            return m.id
+    raise RuntimeError(
+        "IDEAS.md has no unscreened alpha card left for the writer tests"
+    )
+
+
+FRESH = _fresh_card()
+
+
 def _checker_module():
     spec = importlib.util.spec_from_file_location("check_ideas_integrity", CHECKER)
     mod = importlib.util.module_from_spec(spec)
@@ -304,14 +323,14 @@ class TestWriters:
 
     def test_provisional_leaves_status(self, ideas_snapshot):
         funnel.record_screen(
-            "IDEA-008",
+            FRESH,
             date="2026-10-25",
             verdict="PROVISIONAL",
             signal_id="x",
             spec_hash="0" * 64,
             summary="dry run",
         )
-        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+        atom = next(m for m in parser.mechanisms() if m.id == FRESH)
         assert atom.status == "unvalidated"
 
     @pytest.mark.parametrize(
@@ -327,24 +346,24 @@ class TestWriters:
         ],
     )
     def test_screen_status_across_specs(self, ideas_snapshot, verdicts, status):
-        funnel.set_status("IDEA-008", "screening")
+        funnel.set_status(FRESH, "screening")
         for i, verdict in enumerate(verdicts):
-            _screen("IDEA-008", verdict, f"spec_{i}")
-        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+            _screen(FRESH, verdict, f"spec_{i}")
+        atom = next(m for m in parser.mechanisms() if m.id == FRESH)
         assert atom.status == status
         assert [s.verdict for s in atom.card.screens] == verdicts
 
     def test_kept_pass_still_occupies_its_family(self, ideas_snapshot):
         for verdict in ("PASS", "FAIL"):
-            _screen("IDEA-008", verdict, verdict.lower())
-        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+            _screen(FRESH, verdict, verdict.lower())
+        atom = next(m for m in parser.mechanisms() if m.id == FRESH)
         assert atom.status in funnel.OCCUPIES_FAMILY
 
     @pytest.mark.parametrize("status", ["selected", "screening"])
     def test_first_verdict_leaves_the_quick_screen_queue(self, ideas_snapshot, status):
-        funnel.set_status("IDEA-008", status)
-        _screen("IDEA-008", "FAIL", "spec")
-        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+        funnel.set_status(FRESH, status)
+        _screen(FRESH, "FAIL", "spec")
+        atom = next(m for m in parser.mechanisms() if m.id == FRESH)
         assert atom.status == "screened-fail"
 
     @pytest.mark.parametrize(
@@ -354,9 +373,9 @@ class TestWriters:
     def test_screen_line_never_regresses_a_later_status(
         self, ideas_snapshot, status, verdict
     ):
-        funnel.set_status("IDEA-008", status)
-        _screen("IDEA-008", verdict, "late_spec")
-        atom = next(m for m in parser.mechanisms() if m.id == "IDEA-008")
+        funnel.set_status(FRESH, status)
+        _screen(FRESH, verdict, "late_spec")
+        atom = next(m for m in parser.mechanisms() if m.id == FRESH)
         assert atom.status == status
         assert atom.card.screens[-1].verdict == verdict
 
