@@ -1405,3 +1405,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `strategies/rp_trend_book_2026-11-04/{design,preregistration,results}.md`,
   `variant_gross10.yaml`, `tests/unit/test_allocator.py`, `tests/unit/test_data_qc.py`.
 - Status: COMPLETE (PR in review; promotion and gate questions are with the owner).
+
+### 2026-11-06 — WP-5.1: owner decisions on rp_trend_book_v1 (DX12); no-trade band set to 1%
+- Owner decisions on the first allocator book (run d8cba4eb): the pre-committed IS/OOS KILL
+  (0.48 < 0.5) stands, so no paper and the pool entry stays `candidate`. The book is a
+  crisis-insurance sleeve that waits for other return streams, not a standalone allocation.
+- `execution.no_trade_band_weight: 0.01` set in `factory_config.yaml` on the owner's decision. The
+  replay already used 1% as `provisional_default`, so no reported number changes. Only `band_source`
+  reads `factory_config` from now on.
+- ETF-KI-1 will be fixed by masking zero-volume sessions' closes for every ETF (not a CPER admission
+  date). That is a separate work item, after which reviews holding CPER no longer need `--force`.
+- Files: `alpha_research/research/factory/factory_config.yaml`, `docs/guides/portfolio_construction.md`.
+- Status: COMPLETE
