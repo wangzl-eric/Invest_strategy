@@ -132,3 +132,17 @@ class TestStartGapInception:
     def test_no_inception_info_keeps_legacy_warning(self):
         report = run_price_qc(self._late(), start="2023-01-02")
         assert not any(f.check == "coverage_start" for f in report.failures)
+
+
+class TestCalendarBeforeDefaultWindow:
+    """WP-5.1 (2026-11-04): a window starting before the calendar's default first
+    session (XNYS ~2006-11) must still use exchange sessions, not business days."""
+
+    def test_pre_2006_window_uses_exchange_sessions(self):
+        pytest.importorskip("exchange_calendars")
+        from alpha_research.quant_data.qc import _trading_days
+
+        days = _trading_days("2004-01-01", "2004-12-31", "XNYS")  # start on a holiday
+        assert pd.Timestamp("2004-07-05") not in days  # Independence Day (observed)
+        assert pd.Timestamp("2004-06-11") not in days  # Reagan national day of mourning
+        assert len(days) == 252

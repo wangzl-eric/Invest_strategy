@@ -9,4 +9,9 @@ Use this directory for:
 - rebalancing logic
 - portfolio-level analytics
 
+Key modules: `allocator.py` (WP-5.1: sleeves → ERC on a Ledoit-Wolf covariance with a
+risk-contribution cap → netting → vol target and gross cap → conditioner → drawdown tiers; limits
+from `factory_config.yaml`), `construct.py` / `combine.py` (composite runner, WP-2.3) and
+`sizing.py` (integer shares and the no-trade band, WP-3.1).
+
 It is a shared library, not an app. Keep transport concerns in `backend/` and raw signal research in `backtests/`.

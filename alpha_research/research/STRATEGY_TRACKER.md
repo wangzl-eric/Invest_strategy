@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-11-05: IDEA-036 threshold-proximity dispersion — conditional gate on the Track A RP core FAIL (pre-registered, SCREEN-036)
+# 2026-11-04: WP-5.1 allocator + rp_trend_book_v1 formal review — FORCED/KILL (IS/OOS); crisis insurance vs vol-matched 60/40
 # 2026-11-04: IDEA-005 issuance-mix sector screen — FAIL (pre-registered); Treasury auctions + H.4.1 data built and signed off (SCREEN-005)
 # 2026-11-03: IDEA-006 month-end 60/40 rebalancing flow — quick screen FAIL (pre-registered, SCREEN-006)
 # 2026-11-03: IDEA-008 leverage-aversion premium — betting-against-beta quick screen FAIL (SCREEN-008, pre-registered)
@@ -1277,6 +1278,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `data/verification/official/`.
 - Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)
 
+### 2026-11-04 — Portfolio construction guide (WP-5.1 input)
+- Wrote down every portfolio-integration technique in use, from the code and the recorded results:
+  signal combination (`ew_z`, `ic_weighted`), the composite construct chain (vol-scaled positions,
+  inverse-vol class risk parity, portfolio vol target on a 252-day sample covariance, caps, idle cash
+  to SGOV/BIL), conditioner gates judged at matched vol on 60/40 crisis months, and integer sizing
+  with the no-trade band in the replay. Lists unused modules (mean-variance optimizer, Ledoit-Wolf in
+  `portfolio/risk.py`), unenforced risk limits, the WP-5.1 allocator plan, and ten open questions
+  for finer studies.
+- Files: `docs/guides/portfolio_construction.md` (new); discussion otherwise.
+- Status: COMPLETE (guide); WP-5.1 IN PROGRESS in its own session
 ### 2026-11-04 — SCREEN-005: IDEA-005 issuance-mix sector loser, quick screen FAIL
 - Data first (owner go 2026-11-03/04): new lake dataset `official/auctions/us_treasury/native` (11,154
   Treasury auctions 1979-2026, Fiscal Data `auctions_query`; research and signal kind `treasury_auctions`)
@@ -1358,6 +1369,55 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/reports/IDEAS.md` (IDEA-008 card: status screened-fail, `*screen:*` line). Ledger row in
   the shared DB; artifacts in the main checkout's `data/signal_runs/bab_equity_xs_idea008/`.
 - Status: COMPLETE (owner decides whether to re-role IDEA-008 as a construction/sizing input)
+
+### 2026-11-04 — EXECUTION_PLAN v2 Phase 5: WP-5.1 allocator and the first portfolio book (rp_trend_book_v1)
+- Why: owner decision DX9 pulled WP-5.1 forward after about 15 single-signal screens failed as
+  standalone alpha. The design questions went to the owner in one batch, and all eight
+  recommendations were accepted (DX10, `strategies/rp_trend_book_2026-11-04/design.md`).
+- Built `portfolio/allocator.py`:
+  - sleeves → Ledoit-Wolf sleeve covariance → ERC with each sleeve's ex-ante risk share ≤ 0.40;
+  - netting, then a 10% vol target with gross ≤ 1.5 and an optional per-ETF cap;
+  - a conditioner applied after leverage;
+  - daily drawdown tiers (−10% halve, −20% flatten) with the owner's re-entry rules.
+  Every limit comes from `factory_config` (`objective`, `risk_limits`); a missing key would be
+  reported as `provisional_default`.
+- Runner `runners/allocator_book.py`: 5 asset-class sleeves over the 18 tested ETFs, with the IDEA-037
+  trend gate applied after leverage.
+- Review changes:
+  - manifest field `benchmark_portfolio`, which writes `benchmark_portfolio.json` (vol-matched mix
+    replayed ex post and ex ante at 100k and 50k), plus `allocator.json` and
+    `correlation_matrix.json`;
+  - QC calendar fix: windows before 2006-11 were silently checked against business days.
+- Pre-registered (f9f69a7) and then run.
+  - Primary `d8cba4eb`, n_trials 10: replay Sharpe 0.52, CAGR 2.9%, vol 2.5%, max DD −7.0%.
+  - vs the 60/40 vol-matched ex post: Sharpe 0.58, max DD −6.8%.
+  - Worst 10% of 60/40 months: −0.22% vs −0.93% (paired t 4.8; about three episodes).
+  - P1 and P2 pass; P3 fails by 0.3 pp ex post and passes ex ante. The criteria are not gating.
+  - Gates: PSR 0.99 and spanning t 2.66 pass; DSR 0.71 and MinBTL fail.
+  - KILL on the IS/OOS ratio (0.48): walk-forward OOS Sharpe is 0.25, and 2021–23 is negative.
+  - Verdict FORCED because of the CPER QC override (ETF-KI-1, impact 0.002 Sharpe). Pool state
+    `candidate`.
+- Variant `cc1feaca` (gross ≤ 1.0): Sharpe 0.48, vol 1.8%, max DD −5.0%, KILL on IS/OOS (0.32).
+- Reading: crisis insurance at equal risk, not a better portfolio. The 10% target cannot be reached
+  with ETFs at gross ≤ 1.5 (realised 2.5%). Nothing was promoted.
+- Files: `alpha_research/portfolio/allocator.py`, `backtests/runners/allocator_book.py`,
+  `review/portfolio_benchmark.py`, `review/pipeline.py`, `review/ledger.py`,
+  `backtests/strategies/manifest.py`, `quant_data/qc.py`, `pool/rp_trend_book_v1/manifest.yaml`,
+  `strategies/rp_trend_book_2026-11-04/{design,preregistration,results}.md`,
+  `variant_gross10.yaml`, `tests/unit/test_allocator.py`, `tests/unit/test_data_qc.py`.
+- Status: COMPLETE (PR in review; promotion and gate questions are with the owner).
+
+### 2026-11-06 — WP-5.1: owner decisions on rp_trend_book_v1 (DX12); no-trade band set to 1%
+- Owner decisions on the first allocator book (run d8cba4eb): the pre-committed IS/OOS KILL
+  (0.48 < 0.5) stands, so no paper and the pool entry stays `candidate`. The book is a
+  crisis-insurance sleeve that waits for other return streams, not a standalone allocation.
+- `execution.no_trade_band_weight: 0.01` set in `factory_config.yaml` on the owner's decision. The
+  replay already used 1% as `provisional_default`, so no reported number changes. Only `band_source`
+  reads `factory_config` from now on.
+- ETF-KI-1 will be fixed by masking zero-volume sessions' closes for every ETF (not a CPER admission
+  date). That is a separate work item, after which reviews holding CPER no longer need `--force`.
+- Files: `alpha_research/research/factory/factory_config.yaml`, `docs/guides/portfolio_construction.md`.
+- Status: COMPLETE
 
 ### 2026-11-05 — IDEA-036 threshold-proximity dispersion: conditional gate on the Track A RP core FAIL (SCREEN-036)
 - Owner-requested screen: IDEA-036 was top of the idea queue, with data in the lake. The card predicts

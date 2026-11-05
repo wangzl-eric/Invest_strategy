@@ -999,7 +999,11 @@ def run_review(
     # 1. Data
     # ------------------------------------------------------------------
     price_tickers = list(manifest.universe)
-    for extra in [manifest.benchmark, *manifest.signal_inputs]:
+    for extra in [
+        manifest.benchmark,
+        *manifest.signal_inputs,
+        *(manifest.benchmark_portfolio or {}),
+    ]:
         if extra and extra not in price_tickers:
             price_tickers.append(extra)
     prices = price_loader(price_tickers, start, end)
@@ -1072,6 +1076,8 @@ def run_review(
         macro,
         manifest.runner_params(),
     )
+    # Allocator diagnostics (WP-5.1) ride on attrs; pop them before anything copies.
+    allocator_attrs = weights.attrs.pop("allocator", None)
     _validate_weights(weights, manifest)
 
     shift = manifest.rebalance.execution_convention.shift_bars
@@ -1110,6 +1116,21 @@ def run_review(
     baseline = equal_weight_baseline(
         universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
     )
+
+    benchmark_portfolio, correlation_matrix = _portfolio_artifacts(
+        manifest,
+        config,
+        weights,
+        primary,
+        replay,
+        prices,
+        allocator_attrs,
+        engine_kw=engine_kw,
+        shift=shift,
+        rf_daily=rf_daily,
+        sweep=sweep,
+    )
+    timer.lap("benchmark_portfolio")
 
     benchmark_returns = None
     if manifest.benchmark and manifest.benchmark in prices.columns:
@@ -1259,6 +1280,18 @@ def run_review(
         run_id, "sensitivity.json", {"cost": cost_rows, "params": param_rows}
     )
     run_manager.save_json_artifact(run_id, "correlations.json", correlations)
+    if allocator_attrs is not None:
+        run_manager.save_json_artifact(
+            run_id, "allocator.json", allocator_attrs["diagnostics"]
+        )
+    if benchmark_portfolio is not None:
+        run_manager.save_json_artifact(
+            run_id, "benchmark_portfolio.json", benchmark_portfolio
+        )
+    if correlation_matrix is not None:
+        run_manager.save_json_artifact(
+            run_id, "correlation_matrix.json", correlation_matrix
+        )
     run_manager.save_json_artifact(run_id, "spanning.json", spanning)
     run_manager.save_json_artifact(run_id, "gates.json", gate_result)
     run_manager.save_json_artifact(
@@ -1316,15 +1349,19 @@ def run_review(
     # level. Additive bundle files — they unlock the buy/sell markers, buy-and-hold
     # overlay, and benchmark beta without altering any existing artifact. Never fail a
     # completed review on writing them.
+    def _plain(df: pd.DataFrame) -> pd.DataFrame:
+        # pyarrow serialises attrs as JSON; the loader's attrs carry DataFrames (opens)
+        out = df.reset_index(names="date")
+        out.attrs = {}
+        return out
+
     try:
-        primary.weights.reset_index(names="date").to_parquet(
+        _plain(primary.weights).to_parquet(
             run_dir / "weights.parquet", engine="pyarrow"
         )
-        universe_prices.reset_index(names="date").to_parquet(
-            run_dir / "prices.parquet", engine="pyarrow"
-        )
+        _plain(universe_prices).to_parquet(run_dir / "prices.parquet", engine="pyarrow")
         if manifest.benchmark and manifest.benchmark in prices.columns:
-            prices[[manifest.benchmark]].reset_index(names="date").to_parquet(
+            _plain(prices[[manifest.benchmark]]).to_parquet(
                 run_dir / "benchmarks.parquet", engine="pyarrow"
             )
     except Exception as exc:  # pragma: no cover - defensive
@@ -1426,6 +1463,65 @@ def run_review(
             **bundle["paths"],
         },
     }
+
+
+def _portfolio_artifacts(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    weights: pd.DataFrame,
+    primary: BacktestResult,
+    replay: Dict[str, Any],
+    prices: pd.DataFrame,
+    allocator_attrs: Optional[Dict[str, Any]],
+    *,
+    engine_kw: Callable[[float], Dict[str, Any]],
+    shift: int,
+    rf_daily: Optional[pd.Series],
+    sweep: bool,
+) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """WP-5.1: vol-matched benchmark-mix replay + sleeve correlation matrix (no gating)."""
+    mix = manifest.benchmark_portfolio
+    if sweep or not mix:
+        return None, None
+    from alpha_research.review.portfolio_benchmark import (
+        benchmark_portfolio_payload,
+        correlation_payload,
+    )
+
+    cash = list(
+        manifest.params.get("cash_instruments")
+        or (manifest.construction.cash_instruments if manifest.construction else [])
+    )
+    cols = [c for c in list(mix) + cash if c in prices.columns]
+    opens = prices.attrs.get("open")
+    first_target = weights.dropna(how="all").index[0]
+    first_live = replay["capitals"].get(f"{config.first_live_capital():.0f}")
+    payload = benchmark_portfolio_payload(
+        primary,
+        mix,
+        prices[cols],
+        config=config,
+        cost_id=engine_kw.cost_model,  # type: ignore[attr-defined]
+        bps=manifest.cost_model.bps,
+        shift_bars=shift,
+        band=replay["band"],
+        rebalance=manifest.rebalance.frequency,
+        engine_kw=engine_kw(1.0),
+        open_prices=opens.reindex(columns=cols) if opens is not None else None,
+        rf_daily=rf_daily,
+        cash_instruments=cash,
+        book_first_live=first_live,
+        start=first_target,
+    )
+    corr = None
+    if allocator_attrs is not None:
+        mix_daily = sum(w * prices[t].pct_change() for t, w in mix.items())
+        corr = correlation_payload(
+            allocator_attrs["sleeve_returns"],
+            primary.daily_returns.loc[first_target:],
+            mix_daily,
+        )
+    return payload, corr
 
 
 def _validate_weights(weights: pd.DataFrame, manifest: StrategyManifest) -> None:

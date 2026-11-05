@@ -292,9 +292,19 @@ class TestReplayAccounting:
 
 
 class TestBand:
-    def test_provisional_until_the_owner_sets_it(self):
-        cfg = load_factory_config()
-        assert replay_band(cfg) == (PROVISIONAL_BAND, "provisional_default")
+    def test_provisional_when_unset(self):
+        raw = dict(load_factory_config().raw)
+        raw["execution"] = {
+            k: v for k, v in raw["execution"].items() if k != "no_trade_band_weight"
+        }
+        assert replay_band(FactoryConfig(raw=raw)) == (
+            PROVISIONAL_BAND,
+            "provisional_default",
+        )
+
+    def test_owner_set_band(self):
+        # 2026-11-06: owner set 1% in factory_config (DX12)
+        assert replay_band(load_factory_config()) == (0.01, "factory_config")
 
     def test_factory_config_wins(self):
         raw = dict(load_factory_config().raw)
@@ -371,6 +381,6 @@ class TestRunReviewUsesReplay:
         assert len(trades) == design["n_orders"] and (trades["quantity"] % 1 == 0).all()
         assert (run_dir / "replay_positions.parquet").exists()
         verdict = (run_dir / "verdict.md").read_text()
-        assert "executable replay" in verdict and "(provisional)" in verdict
+        assert "executable replay" in verdict and "(provisional)" not in verdict
         lineage = json.loads((run_dir / "data_lineage.json").read_text())
-        assert lineage["execution"]["band_source"] == "provisional_default"
+        assert lineage["execution"]["band_source"] == "factory_config"
