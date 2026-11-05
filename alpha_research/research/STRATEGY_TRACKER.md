@@ -1276,6 +1276,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `data/verification/official/`.
 - Status: IN PROGRESS (awaiting merge, owner sign-off of the calendar, launchd install)
 
+### 2026-11-04 — Portfolio construction guide (WP-5.1 input)
+- Wrote down every portfolio-integration technique in use, from the code and the recorded results:
+  signal combination (`ew_z`, `ic_weighted`), the composite construct chain (vol-scaled positions,
+  inverse-vol class risk parity, portfolio vol target on a 252-day sample covariance, caps, idle cash
+  to SGOV/BIL), conditioner gates judged at matched vol on 60/40 crisis months, and integer sizing
+  with the no-trade band in the replay. Lists unused modules (mean-variance optimizer, Ledoit-Wolf in
+  `portfolio/risk.py`), unenforced risk limits, the WP-5.1 allocator plan, and ten open questions
+  for finer studies.
+- Files: `docs/guides/portfolio_construction.md` (new); discussion otherwise.
+- Status: COMPLETE (guide); WP-5.1 IN PROGRESS in its own session
 ### 2026-11-04 — SCREEN-005: IDEA-005 issuance-mix sector loser, quick screen FAIL
 - Data first (owner go 2026-11-03/04): new lake dataset `official/auctions/us_treasury/native` (11,154
   Treasury auctions 1979-2026, Fiscal Data `auctions_query`; research and signal kind `treasury_auctions`)
