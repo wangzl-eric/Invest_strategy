@@ -381,7 +381,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-005"></a>
 ### IDEA-005 · issuance-mix-taper-sector-loser
 
-`signal` · **status: unvalidated** · **13/15**
+`signal` · **status: screened-fail** · **13/15**
 *source:* [2026/04 · macro_gs_jpy-macro-trading_2026-04-07](private/2026/04/macro_gs_jpy-macro-trading_2026-04-07.md)
 *applies to:* Any sovereign curve with a tapering central bank and tenor-clustered domestic ALM buyers: JGBs, USTs vs QT redemption caps plus quarterly refunding, Gilts vs LDI at the long end, Bunds vs PEPP/APP reinvestment.
 <!-- edges -->
@@ -390,6 +390,7 @@ lines freely — which is why the graph is one component rather than six.*
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `reachable` · role `alpha`
 *sketch:* issuance share minus purchase share by tenor bucket → underweight the duration ETF (SHY/IEF/TLT) in the losing sector
+*screen:* 2026-11-04 · **FAIL** · [`issuance_mix_xs_idea005`](../../alpha_research/research/signals/issuance_mix_xs_idea005/signal.yaml) · spec `992ae1dec907` · RANK_IC -0.073 (NW t -1.51, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** The published sovereign issuance calendar combined with the central bank's purchase-taper schedule identifies WHICH curve sector underperforms, independent of the level view: the loser is the tenor that simultaneously loses the central bank's price-insensitive bid and lacks a natural mandated buyer, while the tenor whose supply is cut below mandated-buyer absorption capacity gets structurally over-bid. Express as a curve fly shorting the squeezed body, not as an outright duration short.
 
@@ -408,13 +409,14 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-006"></a>
 ### IDEA-006 · mandate-rebalancing-is-contrarian-flow
 
-`signal` · **status: unvalidated** · **13/15**
+`signal` · **status: screened-fail** · **13/15**
 *source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
 *applies to:* JGBs and JPY rates in the source instance; generalises to NBIM, Korean NPS, Dutch/Danish pensions in the EUR long end, and month/quarter-end rebalancing of US 60/40 and target-date mandates.
 <!-- edges -->
 *related:* [IDEA-005](#idea-005) contrast: OPPOSITE sign, never aggregate · [IDEA-022](#idea-022) contrast: forced but trend-following · [IDEA-030](#idea-030) the same holder's tenor drift · [IDEA-035](#idea-035) the demand-side falsification
 *card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `reachable` · role `alpha`
 *sketch:* drift of a 60/40 book from its band near month/quarter end → lean with the rebalancing flow into the leg that fell (SPY vs TLT)
+*screen:* 2026-11-03 · **FAIL** · [`rebalance_flow_6040_idea006`](../../alpha_research/research/signals/rebalance_flow_6040_idea006/signal.yaml) · spec `aabd065043f8` · IC 0.052 (NW t 1.39, BH p 0.495); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** A large asset owner held to a benchmark band rebalances into whatever fell, so its flow is a decreasing function of the asset's own return — stabilising by construction and mechanically incapable of generating a trend. Sign and rough size are computable ex ante from public target weights, band limits, AUM and observable sleeve returns. Treat it as forecastable liquidity supply, and never aggregate it with momentum-driven flow, which carries the opposite sign convention.
 

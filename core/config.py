@@ -60,6 +60,20 @@ class IBKRConfig(BaseSettings):
     class Config:
         env_prefix = "IBKR_"
 
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls,
+        init_settings,
+        env_settings,
+        dotenv_settings,
+        file_secret_settings,
+    ):
+        # load_from_yaml passes the YAML as init kwargs, which outrank env vars by
+        # default. Env goes first so IBKR_PORT=7497 is not silently replaced by the
+        # YAML port; the YAML stays the fallback.
+        return env_settings, init_settings, dotenv_settings, file_secret_settings
+
 
 class DatabaseConfig(BaseSettings):
     """Database configuration."""
