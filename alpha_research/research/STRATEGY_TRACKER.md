@@ -1,4 +1,7 @@
 # Strategy Tracker
+# 2026-11-04: IDEA-005 issuance-mix sector screen — FAIL (pre-registered); Treasury auctions + H.4.1 data built and signed off (SCREEN-005)
+# 2026-11-03: IDEA-006 month-end 60/40 rebalancing flow — quick screen FAIL (pre-registered, SCREEN-006)
+# 2026-11-03: IDEA-008 leverage-aversion premium — betting-against-beta quick screen FAIL (SCREEN-008, pre-registered)
 # 2026-11-01: Track C duration — IDEA-049 carry time-series PASS, adversarial review NO-GO; cross-section and ZQ path FAIL (pre-registered)
 # 2026-10-27: IDEA-001 hedging test (ρ gate on the 60/40 bond leg) — FAIL; IDEA-001 re-roled conditioner (TRACK-C)
 # 2026-10-26: IDEA-001 stock-bond correlation regime — rolling-rho and HMM quick screens both FAIL (TRACK-C)
@@ -1283,3 +1286,84 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   for finer studies.
 - Files: `docs/guides/portfolio_construction.md` (new); discussion otherwise.
 - Status: COMPLETE (guide); WP-5.1 IN PROGRESS in its own session
+### 2026-11-04 — SCREEN-005: IDEA-005 issuance-mix sector loser, quick screen FAIL
+- Data first (owner go 2026-11-03/04): new lake dataset `official/auctions/us_treasury/native` (11,154
+  Treasury auctions 1979-2026, Fiscal Data `auctions_query`; research and signal kind `treasury_auctions`)
+  and the H.4.1 remaining-maturity buckets on FRED (`TREAST`, `TREAS1T5`, `TREAS5T10`, `TREAS10Y`, ...,
+  2-day lag). Both verified WARN with no FAIL and signed off by the owner 2026-11-04 (VA-008 is the one
+  auctions exception).
+- Spec `issuance_mix_xs_idea005` (`992ae1dec907`), pre-registered in commit d0be74c before the run:
+  for each sector (1-5y -> SHY, 5-10y -> IEF, 10y+ -> TLT), the 63-session nominal coupon offering minus
+  the Fed's change in holdings in that H.4.1 bucket, as a share of total coupon offering; z-scored against
+  the sector's own 3-year history; score = minus z. Cross-sectional, h = 63, rebalance 21, clock
+  2025-03-25, n_trials 6 (this spec plus five considered and not run).
+- **FAIL** on every gate: rank IC -0.073 (NW t -1.51; non-overlapping t -0.46, n 83), BH p 1.0 in a
+  family of 6; loses to inverse_vol (IC -0.104) and momentum_12_1 (-0.077); joint spanning alpha
+  -0.6%/yr (t -0.67); half-life 0; folds positive 1/5. Book net Sharpe -0.16 vs equal-weight long 0.28.
+- Timing or drift: neither. Pre-registered D1 (the same IC on forward returns per unit of duration, the
+  card's level-independent claim): rank IC -0.010 (t -0.19), first half -0.016, second half -0.003. The
+  raw negative IC is the level move, concentrated in QE periods (raw -0.115, t -1.82; per duration
+  -0.034, t -0.49); QT periods are flat (per duration +0.032, t +0.52). No sector effect left once the
+  duration is taken out.
+- Reading: in US data a quarter's abnormal private supply by sector does not predict the next quarter's
+  sector return. The card's own evidence is one JGB episode, and the US Fed bid by bucket is measured
+  with roll-down in it. A FAIL is a result: no tweaked re-run. A JGB version would be a new card that
+  needs JGB curve data (not in the lake).
+- Files: `alpha_research/signals/library/issuance.py`,
+  `alpha_research/research/signals/issuance_mix_xs_idea005/{signal.yaml,diagnostics.py,results.md}`,
+  `knowledge/reports/IDEAS.md` (screen line; the card keeps data `reachable` and Testability 3/5 although the US data is now in the lake — rescoring is left to the owner); data build in
+  `alpha_research/quant_data/{connectors/treasury_auctions,pipelines/ingest_treasury_auctions,verify_treasury_auctions}.py`
+  (PR #91). Artifacts in the main checkout's `data/signal_runs/issuance_mix_xs_idea005/992ae1dec907.../`.
+- Status: COMPLETE
+### 2026-11-03 — IDEA-006 mandate rebalancing flow: quick screen FAIL (SCREEN-006)
+- Spec `rebalance_flow_6040_idea006` (spec `aabd065043f8`), pre-registered in commit 609712b before any
+  run. Month-to-date equity overweight of a 60/40 SPY/IEF book reset at the previous month-end close,
+  scored only in the last 5 weekdays of the month: SPY −drift, TLT +drift. Primary horizon 1 day,
+  daily rebalance, family `flow_positioning`, tier `novel`, n_trials 6 (5 considered variants not run:
+  threshold band, h=5, SPY/TLT drift book, quarter-ends only, first days of next month). Params from
+  Harvey, Mazzoleni & Melone (2025, NBER w33554): calendar rebalancers trade the last week of the
+  month; the equity effect is next-day. Clock 2025-03-25; SPY/IEF/TLT and DTB3 already in the
+  verified lake, no new data.
+- Result: IC 0.052, NW t 1.39 (non-overlapping t 1.40, n 1284), raw one-sided p 0.082, BH p 0.495
+  (family of 6). Fails all three gates: BH p, baselines (IC beats EW 0.027 / inverse-vol 0.024 /
+  12-1 momentum 0.009, but every spanning α is negative, joint −1.1%/yr t −0.92), and half-life 0.4 day.
+- Timing or drift: timing, not drift (anti-symmetric SPY/TLT score; rank IC 0.031; incremental IC
+  after removing the baselines 0.051, t 1.29), but too weak to pay its turnover: signal book Sharpe
+  0.14 gross, −0.12 net at 5 bps, vs equal-weight long 0.52.
+- Stability: first half 0.099 (t 1.4), second half 0.006 (t 0.2); folds 3/5 positive. The edge, if
+  any, sits in 2002–2013. Decay turns negative from lag 1 and the 5-day IC is −0.041: the pressure
+  is temporary and reverses, consistent with the paper's temporary price impact.
+- Caveat, not a rescue: labels run open(t+1)→open(t+2), so the overnight from the close of t is not
+  in the label; the paper's next-day effect is on futures. Not re-run: a different label or
+  instrument would be a new trial on the same card.
+- Files: `alpha_research/signals/library/flow.py`, `tests/unit/test_signals_flow.py`,
+  `alpha_research/research/signals/rebalance_flow_6040_idea006/signal.yaml`, `knowledge/reports/IDEAS.md`
+  (card → screened-fail, `*screen:*` line). Ledger row recorded; artifacts in the main checkout's
+  `data/signal_runs/rebalance_flow_6040_idea006/`.
+- Status: COMPLETE
+### 2026-11-03 — IDEA-008 leverage-aversion premium: betting-against-beta quick screen FAIL (SCREEN-008)
+- Owner-requested screen (one of three run in parallel after DX8). Pre-registered in d4527da before
+  any run: `alpha_research/research/signals/bab_equity_xs_idea008/{signal.yaml,preregistration.md}`,
+  spec `156a510dfa6a`, family `defensive_vol` (first ledger row), tier `novel`, `n_trials` 7 (one run;
+  six considered specs listed in the pre-registration), clock 2025-03-25.
+- Spec: cross-sectional, score = minus the Frazzini-Pedersen beta to SPY (1y daily vol, 5y 3-day
+  correlation, shrunk 0.6 toward 1), 21d horizon and rebalance, on the lake's 12 equity ETFs (SPY, IWM,
+  IWD, IWN, IWO, QUAL, USMV, EFA, VGK, EWJ, EEM, INDA). SPDR sectors are neither in the lake nor exempt.
+  The cross-asset form of the card is not screenable: it is a Sharpe claim, the screen labels raw
+  returns, and its tradable form (inverse-vol / risk parity) is already a must-beat baseline.
+- Verdict **FAIL** on all three gates: rank IC −0.018 (NW t −0.78, non-overlapping t −0.41), BH p 1.0;
+  loses to inverse_vol (IC −0.001, spanning α −1.0%/yr, t −0.99) and momentum_12_1 (IC 0.004, α
+  −1.5%/yr, t −1.33); half-life 0 (IC ≤ 0 at every lag). Folds positive 2/5; first half −0.009, second
+  half −0.027; high-vol regimes −0.098 (t −2.8), low-vol +0.022. Every horizon negative (1d to 63d).
+- Timing or drift: the book is dollar-neutral, so no drift. Its −1.5%/yr net (Sharpe −0.22) is market
+  beta: the low-minus-high-beta book has β −0.20 to SPY and CAPM α +0.04%/yr (t 0.03) (diagnostic D1).
+- Weak (actual FP) form, diagnostic D2, non-gating: the beta-neutral FP BAB portfolio on the same betas
+  (2003-06 to 2025-03) nets 0.55%/yr, Sharpe 0.05, t 0.31; CAPM α 1.45%/yr (t 0.81), similar in both
+  halves. Ex-ante betas are compressed (0.84 USMV to 1.16 IWO; β_L 0.79 vs β_H 1.02), so ETF-level BAB
+  has little beta spread to harvest. Per the pre-registered rule (D2 t < 2), IDEA-008 is a construction
+  rule (risk-parity sizing), not an alpha on this universe. No re-run.
+- Files: `alpha_research/signals/library/defensive.py` (new `betting_against_beta`, `fp_beta`),
+  `tests/unit/test_signals_defensive.py`, `alpha_research/research/signals/bab_equity_xs_idea008/`,
+  `knowledge/reports/IDEAS.md` (IDEA-008 card: status screened-fail, `*screen:*` line). Ledger row in
+  the shared DB; artifacts in the main checkout's `data/signal_runs/bab_equity_xs_idea008/`.
+- Status: COMPLETE (owner decides whether to re-role IDEA-008 as a construction/sizing input)

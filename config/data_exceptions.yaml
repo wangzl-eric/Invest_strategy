@@ -161,3 +161,39 @@
       fix: none
   notes_for_research:
     - values are FRED's latest vintage; lag shifting does not remove revision look-ahead in monthly / quarterly series
+
+- dataset: fred/macro/global/native
+  version: ingest 2026-11-04 (raw snapshot ingest=2026-11-04), 191,069 observations, 39 series — adds the H.4.1 maturity buckets TREAST, TREAS15, TREAS1590, TREAS911Y, TREAS1T5, TREAS5T10, TREAS10Y (2-day lag)
+  report: data/verification/fred/macro/global/2026-11-04/report.json
+  status: WARN
+  signed_off_by: user
+  signed_off_at: 2026-11-04
+  supersedes: ingest 2026-10-18 / 2026-10-24 (31 / 32 series); exceptions and known issues unchanged (FRED-KI-1, FRED-KI-2)
+  exceptions:
+    - check_id: L7_revisions
+      key: 18 deleted observations (BAMLC0A0CM, BAMLH0A0HYM2 2023-10-24..11-03, rolling window FRED-KI-1); 5 revised (ICSA, PCEPI, PCEPILFE latest months)
+      justification: normal macro revision and the known rolling OAS window
+      evidence: report.json per_series.*.revisions
+  notes_for_research:
+    - H.4.1 buckets are by REMAINING maturity: week-on-week changes include securities ageing into a shorter bucket, not only Fed purchases or redemptions
+    - buckets sum to TREAST within $5mn on every week (report.json L5_h41_buckets, max $2mn)
+
+- dataset: official/auctions/us_treasury/native
+  version: ingest 2026-11-04 (raw snapshot ingest=2026-11-04/auctions.json.gz), 11,154 auctions 1979-10-31..2026-10-22, Treasury Fiscal Data auctions_query
+  report: data/verification/official/auctions/us_treasury/2026-11-04/report.json
+  status: WARN
+  signed_off_by: user
+  signed_off_at: 2026-11-04
+  exceptions:
+    - check_id: L1_known_source_errors
+      key: 2009-01-26 912795L66 (13-week bill)
+      justification: Treasury's results press release R_20090126_1 itself does not add up — dealers + direct + indirect = $26,385,980,500 vs total competitive $26,395,980,500; the API reproduces the release; totals and SOMA intact
+      evidence: docs/data/DATA_TRACKER.md VA-008
+    - check_id: verifier_thresholds
+      key: L2 schedule excludes small-value tests (offering <= $100mn); KNOWN_SOURCE_ERRORS list
+      justification: revised after the scratch-lake dry run, before sign-off — twelve $25mn contingency-test auctions (2016-2025, primary dealers bidding by telephone) are real but negligible issues
+      evidence: alpha_research/quant_data/verify_treasury_auctions.py docstring
+  notes_for_research:
+    - SOMA take-up and the bidder breakdown exist only from 2008-04-07; before that total_accepted includes Fed and foreign add-ons, so offering_amt is the clean public-supply number across the whole history
+    - tenor = the sector of the term REMAINING at auction (the regular 2-year auction sometimes reopens an old 5- or 7-year note)
+    - results are stamped available 16:00 ET on the auction date, announced quantities 16:00 ET on the announcement date

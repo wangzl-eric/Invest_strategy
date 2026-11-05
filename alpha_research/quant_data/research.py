@@ -246,6 +246,47 @@ def _read_events(ids, start, end, settings) -> pd.DataFrame:
     return _long(df, "event", KINDS["events"].fields)
 
 
+#: Amounts the ``treasury_auctions`` kind sums per (availability date, tenor).
+AUCTION_AMOUNTS = ("offering_amt", "total_accepted", "soma_accepted", "public_accepted")
+
+
+def _read_treasury_auctions(ids, start, end, settings) -> pd.DataFrame:
+    """Auction amounts per tenor, keyed by the results date (one row per day).
+
+    ``public_accepted`` = total accepted minus the Fed's (SOMA) take-up, null before
+    2008 when SOMA is not reported. Two auctions of one tenor on one day (CMBs) sum.
+    """
+    from alpha_research.quant_data.lake import scan
+
+    fields = KINDS["treasury_auctions"].fields
+    df = scan(
+        kind="auctions",
+        universe="us_treasury",
+        provider="official",
+        start=start,
+        end=end,
+        filters={"tenor": list(ids)},
+        pit_anchor="total_accepted",
+        settings=settings,
+    )
+    if df.empty:
+        return _long(df, "tenor", fields)
+    df = df.assign(
+        public_accepted=df["total_accepted"] - df["soma_accepted"], n_auctions=1.0
+    )
+    agg = {c: (c, lambda s: s.sum(min_count=1)) for c in AUCTION_AMOUNTS}
+    out = (
+        df.groupby(["date", "tenor"])
+        .agg(
+            reference_date=("reference_date", "max"),
+            n_auctions=("n_auctions", "sum"),
+            **agg,
+        )
+        .reset_index()
+    )
+    return _long(out, "tenor", fields)
+
+
 def _read_news(ids, start, end, settings) -> pd.DataFrame:
     from alpha_research.quant_data.lake import scan
 
@@ -308,6 +349,11 @@ KINDS: Dict[str, Kind] = {
         reader=_read_events,
         datasets=lambda ids: ("official/events/us_macro/native",),
         fields=("event_at", "scheduled", "time_exact", "has_sep"),
+    ),
+    "treasury_auctions": Kind(
+        reader=_read_treasury_auctions,
+        datasets=lambda ids: ("official/auctions/us_treasury/native",),
+        fields=(*AUCTION_AMOUNTS, "n_auctions"),
     ),
     "news": Kind(
         reader=_read_news,

@@ -1,0 +1,195 @@
+{
+  "dataset": "official/auctions/us_treasury/native",
+  "run_date": "2026-11-04",
+  "status": "WARN",
+  "fail": {},
+  "warn": {
+    "L1_known_source_errors": [
+      "2009-01-26 912795L66: R_20090126_1: primary dealer + direct + indirect = $26,385,980,500, total competitive printed $26,395,980,500 ($10mn)"
+    ]
+  },
+  "stats": {
+    "rows": 11154,
+    "first": "1979-10-31",
+    "last": "2026-10-22",
+    "breakdown_from": "2008-04-07",
+    "tenors": {
+      "10Y": 358,
+      "15Y": 4,
+      "20Y": 98,
+      "2Y": 561,
+      "30Y": 294,
+      "3Y": 304,
+      "4Y": 48,
+      "5Y": 435,
+      "7Y": 266,
+      "BILL13W": 2443,
+      "BILL17W": 209,
+      "BILL26W": 2443,
+      "BILL4W": 1317,
+      "BILL52W": 508,
+      "BILL6W": 88,
+      "BILL8W": 419,
+      "CMB": 934,
+      "FRN2Y": 155,
+      "TIPS10Y": 140,
+      "TIPS20Y": 11,
+      "TIPS30Y": 48,
+      "TIPS5Y": 71
+    },
+    "small_value_tests": {
+      "rows": 12,
+      "sample": [
+        "2016-08-17 912796CP2",
+        "2017-04-07 912796KZ1",
+        "2018-01-19 912796NP0",
+        "2019-06-21 9128286T2",
+        "2019-12-06 912828YN4",
+        "2020-07-10 912828ZJ2",
+        "2020-12-17 9127965F2",
+        "2021-12-02 912810TC2",
+        "2022-07-14 91282CEL1",
+        "2023-08-17 912797GJ0",
+        "2024-12-05 912797MN4",
+        "2025-12-04 912797A72"
+      ]
+    },
+    "known_source_errors": [
+      "2009-01-26 912795L66: R_20090126_1: primary dealer + direct + indirect = $26,385,980,500, total competitive printed $26,395,980,500 ($10mn)"
+    ]
+  },
+  "L5_second_source": {
+    "sampled": 120,
+    "values_compared": 336,
+    "not_found": [],
+    "mismatches": []
+  },
+  "golden": [
+    {
+      "date": "2024-11-05",
+      "cusip": "91282CLW9",
+      "want": {
+        "tenor": "10Y",
+        "total_accepted": 52207159000,
+        "soma_accepted": 10207143200,
+        "comp_accepted": 41821963300,
+        "high_yield": 4.347
+      },
+      "got": {
+        "total_accepted": 52207159000.0,
+        "soma_accepted": 10207143200.0,
+        "comp_accepted": 41821963300.0,
+        "high_yield": 4.347,
+        "tenor": "10Y"
+      },
+      "pass": true
+    },
+    {
+      "date": "2021-02-25",
+      "cusip": "91282CBP5",
+      "want": {
+        "tenor": "7Y",
+        "total_accepted": 75431149700,
+        "soma_accepted": 13431124300,
+        "high_yield": 1.195
+      },
+      "got": {
+        "total_accepted": 75431149700.0,
+        "soma_accepted": 13431124300.0,
+        "high_yield": 1.195,
+        "tenor": "7Y"
+      },
+      "pass": true
+    },
+    {
+      "date": "2020-05-20",
+      "cusip": "912810SR0",
+      "want": {
+        "tenor": "20Y",
+        "total_accepted": 22099678800,
+        "soma_accepted": 2099658500,
+        "high_yield": 1.22
+      },
+      "got": {
+        "total_accepted": 22099678800.0,
+        "soma_accepted": 2099658500.0,
+        "high_yield": 1.22,
+        "tenor": "20Y"
+      },
+      "pass": true
+    },
+    {
+      "date": "2014-01-29",
+      "cusip": "912828WK2",
+      "want": {
+        "tenor": "FRN2Y",
+        "total_accepted": 15000071200,
+        "soma_accepted": 0,
+        "high_discnt_margin": 0.045
+      },
+      "got": {
+        "total_accepted": 15000071200.0,
+        "soma_accepted": 0.0,
+        "high_discnt_margin": 0.045,
+        "tenor": "FRN2Y"
+      },
+      "pass": true
+    },
+    {
+      "date": "2009-02-11",
+      "cusip": "912828KD1",
+      "want": {
+        "tenor": "10Y",
+        "total_accepted": 22069329400,
+        "soma_accepted": 1069326500,
+        "high_yield": 2.818
+      },
+      "got": {
+        "total_accepted": 22069329400.0,
+        "soma_accepted": 1069326500.0,
+        "high_yield": 2.818,
+        "tenor": "10Y"
+      },
+      "pass": true
+    },
+    {
+      "date": "2008-12-09",
+      "cusip": "912795J69",
+      "want": {
+        "tenor": "BILL4W",
+        "total_accepted": 32420952400,
+        "soma_accepted": 2418028000,
+        "high_discnt_rate": 0.0
+      },
+      "got": {
+        "total_accepted": 32420952400.0,
+        "soma_accepted": 2418028000.0,
+        "high_discnt_rate": 0.0,
+        "tenor": "BILL4W"
+      },
+      "pass": true
+    },
+    {
+      "date": "2006-02-09",
+      "cusip": "912810FT0",
+      "want": {
+        "tenor": "30Y",
+        "total_accepted": 14841330000,
+        "high_yield": 4.53
+      },
+      "got": {
+        "total_accepted": 14841330000.0,
+        "high_yield": 4.53,
+        "tenor": "30Y"
+      },
+      "pass": true
+    }
+  ],
+  "previous_snapshot": "",
+  "code": {
+    "git_sha": "8f21fe3059ffd3ef3bf31189df4239ea2dd76cc4",
+    "git_dirty": true,
+    "databento_sdk": "0.87.0",
+    "pandas": "2.1.3"
+  }
+}

@@ -18,6 +18,7 @@ IDS = {
     "futures_curve": ["CL", "GC"],
     "futures_range_vol": ["ES", "CL"],
     "option_features": ["ES"],
+    "treasury_auctions": ["2Y", "10Y", "30Y"],
 }
 CUTOFFS = (180, 320, 450)  # row positions in the 520-session calendar
 

@@ -1,0 +1,66 @@
+# 2026-11-04: created by Claude (SCREEN-005) — pre-registered and committed before any run, after the
+# owner's sign-off of the Treasury auctions dataset and the FRED H.4.1 buckets (PR #91).
+#
+# Hypothesis (IDEA-005, US transposition): over the next quarter, the curve sector that must absorb an
+# abnormally large share of new coupon supply without the Fed's bid underperforms the other sectors.
+# H1: mean daily cross-sectional rank IC of the score vs 63-session forward excess returns of
+# SHY / IEF / TLT > 0, BH-adjusted p <= 0.067 across the rates_curve family; beats equal_weight,
+# inverse_vol and momentum_12_1 (higher rank IC and positive spanning alpha); IC half-life >= 21.
+#
+# Choices, from the mechanism and not from data:
+# - Sectors by remaining maturity, matched to the H.4.1 buckets: 1-5y (2Y-5Y auctions, TREAS1T5) -> SHY;
+#   5-10y (7Y, 10Y; TREAS5T10) -> IEF; 10y+ (15Y-30Y; TREAS10Y) -> TLT. Nominal coupons only (no bills,
+#   TIPS or FRNs: none of them is in these ETFs).
+# - Supply = announced offering amount (the public issue across the whole history; SOMA take-up is only
+#   reported from 2008). Fed bid = change in the bucket's holdings over the same window.
+# - Window 63 sessions = one quarterly refunding cycle; z against the trailing 756 sessions (3 years,
+#   at least 252), because sectors differ structurally in size. Horizon 63: the card's claim is
+#   multi-quarter; rebalance 21: the monthly auction cycle.
+#
+# Pre-declared reading (non-gating, alpha_research/research/signals/issuance_mix_xs_idea005/diagnostics.py):
+# the gating IC ranks raw excess returns, which with SHY / IEF / TLT is mostly the level move (duration
+# 1.9 / 7.3 / 16.8). The card claims a sector effect independent of the level, so the diagnostic is the
+# same rank IC on forward returns divided by each ETF's duration, plus QE (Fed holdings rising) vs QT
+# splits. A PASS that disappears per unit of duration is a level bet, not this mechanism.
+#
+# n_trials = 6, every variant considered for IDEA-005, run or not: (1) this spec; (2) time series on TLT
+# alone (long-end private absorption); (3) issuance share only, no Fed leg; (4) public issue = total -
+# SOMA from 2008 only; (5) a 21-session window; (6) the card's literal 2s10s30s body-short fly (not
+# expressible long-only in ETFs). Only (1) is run.
+schema_version: 1
+signal_id: issuance_mix_xs_idea005
+family: rates_curve
+idea_ids: [IDEA-005]
+evidence_tier: novel
+kind: continuous
+scope: cross_sectional
+primary_horizon: 63
+rebalance_days: 21
+signal_fn: issuance_private_absorption
+inputs:
+  - kind: etf_bars
+    ids: [SHY, IEF, TLT]
+  - kind: treasury_auctions
+    ids: [2Y, 3Y, 4Y, 5Y, 7Y, 10Y, 15Y, 20Y, 30Y]
+  - kind: fred
+    ids: [TREAS1T5, TREAS5T10, TREAS10Y, DTB3]
+target_universe: [SHY, IEF, TLT]
+params:
+  buckets:
+    SHY: {tenors: [2Y, 3Y, 4Y, 5Y], fed: TREAS1T5}
+    IEF: {tenors: [7Y, 10Y], fed: TREAS5T10}
+    TLT: {tenors: [15Y, 20Y, 30Y], fed: TREAS10Y}
+  supply_field: offering_amt
+  window: 63
+  z_window: 756
+  z_min_periods: 252
+  fed_ffill_limit: 10
+n_trials: 6
+start: "2003-01-01"
+author: claude
+created: 2026-11-04
+description: >
+  Issuance share minus Fed purchase share by curve sector (both as a share of total nominal coupon
+  issuance over 63 sessions), z-scored against each sector's own 3-year history and sign-flipped:
+  the sector with the most abnormal private absorption need scores lowest. Cross-section of
+  SHY / IEF / TLT.
