@@ -157,6 +157,16 @@ _FRED_ENTRIES: list[dict] = [
         "aliases": ("soma treasuries over 10 years",),
     },
     {
+        "id": "WRESBAL",
+        "name": "Reserve Balances with Federal Reserve Banks (Week Average)",
+        "aliases": ("bank reserves", "reserve balances", "wresbal"),
+    },
+    {
+        "id": "TLAACBW027SBOG",
+        "name": "Total Assets, All Commercial Banks (H.8, Weekly)",
+        "aliases": ("bank total assets", "commercial bank assets"),
+    },
+    {
         "id": "T10YIE",
         "name": "10-Year Breakeven Inflation Rate",
         "aliases": ("breakeven inflation", "tips spread", "inflation expectations"),
@@ -431,6 +441,8 @@ def auto_detect_source(ticker: str) -> str:
         "BAML",
         "WALCL",
         "TREAS",
+        "WRESBAL",
+        "TLAACBW",
         "VIXCLS",
         "VXVCLS",
         "VVIX",

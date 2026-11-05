@@ -679,7 +679,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-016"></a>
 ### IDEA-016 · flat-balance-sheet-is-tightening
 
-`regime` · **status: unvalidated** · **12/15**
+`regime` · **status: screening** · **12/15**
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
 *applies to:* Front-end rates and funding spreads in any reserve system; sharpest where currency growth is fast — an EM central bank with 8-12%/yr currency growth has a far larger neutral expansion rate and a much faster passive drain.
 <!-- edges -->
@@ -1334,13 +1334,14 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-040"></a>
 ### IDEA-040 · positioning-saturation-one-sided-flow
 
-`regime` · **status: screening** · **9/15**
+`regime` · **status: screened-fail** · **9/15**
 *source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
 *applies to:* Bond futures in the source; generalizes to any market with a measurable positioning proxy — equity index futures, FX, energy. The state variable is 'position relative to own capacity bound', not the position sign.
 <!-- edges -->
 *related:* [IDEA-036](#idea-036) proximity is the other half · [IDEA-022](#idea-022) the flow function it bounds · [IDEA-046](#idea-046) the date it resolves on
 *card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `reachable` · role `alpha`
 *sketch:* replicated trend-follower position at the extreme of its trailing range → one-sided forward flow, trim with it
+*screen:* 2026-11-05 · **FAIL** · [`trend_saturation_track_a_idea040`](../../alpha_research/research/signals/trend_saturation_track_a_idea040/signal.yaml) · spec `7287dfd45279` · IC -0.044 (NW t -1.63, BH p 1.0); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** When a rule-based cohort's replicated position sits at the extreme of its own trailing range, the forward flow distribution becomes one-sided — it can buy on a rally and also buy on a selloff, because it has no room to add. The disappearance of that asymmetry, the down-scenario flow flipping from positive to negative, is the signal that the crowded state has normalized, and it is more informative than the position level itself.
 

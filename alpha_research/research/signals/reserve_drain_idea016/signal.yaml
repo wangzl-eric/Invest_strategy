@@ -1,0 +1,45 @@
+# 2026-11-06: created by Claude (research autopilot, DX11, SCREEN-016) BEFORE the screen was run.
+# Pre-registration (one run, never tweaked after; run with --clock 2025-03-25, DX2):
+# - Mechanism (IDEA-016): reserves are the residual claim on the Fed's balance sheet, and bank
+#   liquidity needs scale with bank assets, so a balance sheet growing below its neutral rate is
+#   a tightening even when it is flat. Prediction: the one-year change of reserves / commercial
+#   bank assets (pp; the card's own unit) has a positive IC with forward 63-day excess returns
+#   of equity and duration ETFs.
+# - Window 252 sessions = the card's per-year drift. Horizon 63: the inputs are weekly
+#   balance-sheet plumbing and the mechanism works over quarters; rebalance 21 (monthly).
+#   Universe = the card's "duration and equity sizing": SPY, IWM, EFA, EEM, IEF, TLT.
+# - Ambiguous choices, standard option taken: reserves / bank assets measured directly
+#   (equivalent by the identity to asset growth minus the neutral rate, without the stale
+#   CURRCIR); same score for equity and duration (one liquidity regime); raw drift, no z-score.
+# - Data: WRESBAL and TLAACBW027SBOG ingested today (verify_fred WARN, no FAIL; both clean),
+#   awaiting owner sign-off, so this screen is PROVISIONAL. H.8 values are the latest vintage.
+# - n_trials = 16: window 252 vs 63 (2) x denominator bank assets vs GDP (2) x universe
+#   equity+duration vs equity only (2) x horizon 63 vs 21 (2). Only this one spec is run.
+schema_version: 1
+signal_id: reserve_drain_idea016
+family: macro_regime
+idea_ids: [IDEA-016]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 63
+rebalance_days: 21
+signal_fn: reserve_drain
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IWM, EFA, EEM, IEF, TLT]
+  - kind: fred
+    ids: [WRESBAL, TLAACBW027SBOG, DTB3]
+target_universe: [SPY, IWM, EFA, EEM, IEF, TLT]
+params:
+  window: 252
+  targets: [SPY, IWM, EFA, EEM, IEF, TLT]
+n_trials: 16
+start: "2005-01-01"
+author: claude
+created: 2026-11-06
+description: >
+  One-year change of Fed reserve balances over total assets of all commercial banks, in
+  percentage points (the card's drain unit). The same score on every equity and duration ETF:
+  positive = reserves growing faster than bank balance sheets. Quarterly horizon, monthly
+  rebalance.
