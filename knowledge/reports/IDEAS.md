@@ -1334,7 +1334,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-040"></a>
 ### IDEA-040 · positioning-saturation-one-sided-flow
 
-`regime` · **status: unvalidated** · **9/15**
+`regime` · **status: screening** · **9/15**
 *source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
 *applies to:* Bond futures in the source; generalizes to any market with a measurable positioning proxy — equity index futures, FX, energy. The state variable is 'position relative to own capacity bound', not the position sign.
 <!-- edges -->
