@@ -108,9 +108,14 @@ def _trading_days(start: str, end: str, exchange: str) -> pd.DatetimeIndex:
     try:
         import exchange_calendars as xcals
 
-        cal = xcals.get_calendar(exchange)
+        # The default calendar starts ~20 years back (XNYS: 2006-11); a window that
+        # starts earlier would raise and silently fall back to business days, which
+        # counts every exchange holiday as a missing bar (found by WP-5.1, 2026-11-04).
+        # The range is clamped to the calendar's first session (start may be a holiday).
+        cal = xcals.get_calendar(exchange, start=pd.Timestamp(start))
         return cal.sessions_in_range(
-            pd.Timestamp(start), pd.Timestamp(end)
+            max(pd.Timestamp(start), cal.first_session.tz_localize(None)),
+            pd.Timestamp(end),
         ).tz_localize(None)
     except Exception:
         logger.debug("exchange_calendars unavailable; using business days")

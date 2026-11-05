@@ -162,8 +162,9 @@ by `alpha_research/review/replay.py`. The replay runs on the native engine at de
 2. **No-trade band:** a held or targeted name whose current weight is within the band of its target
    keeps its shares. Outside the band it trades fully back to target, not to the band edge. A
    target of exactly zero always closes the position. The width is
-   `execution.no_trade_band_weight` in `factory_config.yaml` (owner-only). It is not set yet, so the
-   replay uses a **provisional 1%** and records `band_source="provisional_default"`.
+   `execution.no_trade_band_weight` in `factory_config.yaml` (owner-only): **1%**, set by the owner
+   on 2026-11-06 (DX12). The replay records `band_source="factory_config"`; runs before that used the
+   same 1% as `provisional_default`.
 3. **Costs:** IBKR fixed/tiered schedule with the per-order minimum, reported as the
    minimum-commission drag, plus slippage. The review also runs costs at 1×, 2× and 3×.
 4. **Granularity report:** how far integer shares drift from the targets at $25k / $50k / $100k

@@ -88,6 +88,9 @@ def manifest_spec_hash(manifest: "Any") -> str:
             manifest.combine.model_dump(mode="json") if manifest.combine else None
         )
         spec["construct"] = manifest.construction.model_dump(mode="json")
+    benchmark_portfolio = getattr(manifest, "benchmark_portfolio", None)
+    if benchmark_portfolio:  # only when set (WP-5.1), so existing specs keep their hash
+        spec["benchmark_portfolio"] = dict(sorted(benchmark_portfolio.items()))
     blob = json.dumps(spec, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
