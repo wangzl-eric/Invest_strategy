@@ -23,6 +23,7 @@ from typing import Any, Dict, Mapping, Sequence
 import numpy as np
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.registry import signal
 
@@ -90,16 +91,21 @@ def duration_carry_rolldown(
         bundle, params["knots"], params.get("ffill_limit", FFILL_LIMIT)
     )
     funding = interp_yield(tenors, curve, float(tenors[0]))
-    out = {}
+    trace.record("curve", curve)
+    out, carry, rolldown = {}, {}, {}
     for ticker, (maturity, duration) in params["etfs"].items():
         y_m = interp_yield(tenors, curve, float(maturity))
         y_rolled = interp_yield(
             tenors, curve, max(float(maturity) - 1.0, float(tenors[0]))
         )
-        expected = (y_m - funding) + float(duration) * (y_m - y_rolled)
+        carry[ticker] = y_m - funding
+        rolldown[ticker] = float(duration) * (y_m - y_rolled)
+        expected = carry[ticker] + rolldown[ticker]
         out[ticker] = (
             expected / float(duration) if params.get("per_duration", True) else expected
         )
+    trace.record("carry", pd.DataFrame(carry))
+    trace.record("rolldown", pd.DataFrame(rolldown))
     return _mask_to_traded(pd.DataFrame(out), bundle)
 
 
@@ -124,6 +130,7 @@ def policy_path_priced_change(
     raw = bundle.curve(field)[root]
     path = raw.reindex(bundle.calendar.union(raw.index)).ffill(limit=limit)
     path = -path.reindex(bundle.calendar)
+    trace.record("priced_path_change", path.rename(f"-{root}.{field}"))
     targets: Sequence[str] = params.get("targets") or list(
         bundle.etf("tr_index").columns
     )

@@ -1,0 +1,102 @@
+<!-- research-pack fingerprint: a1e43c85bf6d02f7 spec: ac9aa96981da clock: 2025-04-28 -->
+# duration_carry_ts_idea049 — quick screen: **PASS**
+
+Ideas IDEA-049 · family `rates_curve` · research clock 2025-04-28 · recorded by `backfill-replay` · fingerprint `a1e43c85bf6d02f7`
+
+Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, same charts); spec: [`signal.yaml`](signal.yaml).
+
+## Hypothesis
+
+Duration carry + roll-down per unit of duration on the US Treasury ETF ladder, from the FRED constant-maturity curve (PIT, linear interpolation): (y(M) - y(3m) + D (y(M) - y(M-1))) / D. Time series: hold each bucket in proportion to its carry (Koijen et al. 2018 bond carry).
+
+## Spec
+
+| | |
+|---|---|
+| signal_fn | `duration_carry_rolldown` |
+| scope / kind | time_series / continuous |
+| primary horizon / rebalance | 63d / 21d |
+| universe | SHY, IEI, IEF, TLT, ZROZ |
+| inputs | etf_bars: SHY, IEI, IEF, TLT, ZROZ; fred: DTB3, DGS2, DGS5, DGS10, DGS30 |
+| n_trials (declared) | 5 |
+| sample | 2003-01-03 → 2025-04-28 (5 instruments) |
+| spec hash | `ac9aa96981da` |
+
+## Verdict
+
+| condition | value | threshold | passed |
+|---|---|---|---|
+| BH-adjusted p (family `rates_curve`) | 0.021 | ≤ 0.067 | yes |
+| beats every baseline | failed: none | equal_weight, inverse_vol, momentum_12_1 | yes |
+| IC half-life | > 126 days (the IC never halves within the lag grid) | ≥ 21 days | yes |
+
+## Primary result
+
+| ic mean | NW t | one-sided p | non-overlapping t | % days positive | n days |
+|---|---|---|---|---|---|
+| 0.223 | 2.64 | 0.004 | 2.19 | 56.71% | 5551 |
+
+Incremental ic after removing the baselines: 0.238 (t 2.70). Joint spanning α of the signal book vs the baselines: 0.98% per year, t 1.51.
+
+![daily IC](report_assets/ic.png)
+
+### By horizon
+
+| horizon | ic mean | NW t | non-overlapping t |
+|---|---|---|---|
+| 1d | 0.030 | 2.38 | 2.37 |
+| 5d | 0.070 | 2.88 | 2.39 |
+| 21d | 0.140 | 2.80 | 2.18 |
+| 63d | 0.223 | 2.64 | 2.19 |
+
+## Baselines
+
+| baseline | ic mean | spanning α t | beaten |
+|---|---|---|---|
+| equal_weight | 0.180 | 0.82 | yes |
+| inverse_vol | 0.146 | 0.64 | yes |
+| momentum_12_1 | 0.176 | 1.93 | yes |
+
+![signal vs baselines](report_assets/baselines.png)
+
+## Stability
+
+![IC by fold](report_assets/folds.png)
+
+![IC decay](report_assets/decay.png)
+
+| regime | mean | NW t | n |
+|---|---|---|---|
+| first_half | 0.410 | 2.85 | 2776 |
+| second_half | 0.036 | 0.45 | 2775 |
+| high_vol | 0.273 | 2.08 | 3189 |
+| low_vol | 0.156 | 2.16 | 2362 |
+
+## Books
+
+Traded at the next open, 5 bp per unit of turnover.
+
+| book | ann. return | ann. vol | Sharpe |
+|---|---|---|---|
+| signal (net) | 1.86% | 5.70% | 0.33 |
+| equal_weight_long | 2.47% | 8.57% | 0.29 |
+| long_flat (net) | 3.16% | 8.68% | 0.36 |
+
+![cumulative](report_assets/cumulative.png)
+
+## Signal construction
+
+![scores](report_assets/scores.png)
+
+![feature_curve](report_assets/feature_curve.png)
+
+![feature_carry](report_assets/feature_carry.png)
+
+![feature_rolldown](report_assets/feature_rolldown.png)
+
+## Reproduce
+
+```bash
+jupyter lab alpha_research/research/signals/duration_carry_ts_idea049/notebook.ipynb
+python -m alpha_research.research_pack check alpha_research/research/signals/duration_carry_ts_idea049/signal.yaml
+```

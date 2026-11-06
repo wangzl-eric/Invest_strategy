@@ -29,7 +29,7 @@ plus spanning alpha vs the naive baselines (EW, inverse-vol, 12-1 momentum).
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 
 import numpy as np
 import pandas as pd
@@ -396,10 +396,17 @@ def evaluate(
     scores: pd.DataFrame,
     *,
     cost_bps: float = 5.0,
+    capture: Optional[Callable[[str, Any], None]] = None,
 ) -> Dict[str, Any]:
-    """Run the full battery; returns a JSON-serialisable dict (``signal_eval.json``)."""
+    """Run the full battery; returns a JSON-serialisable dict (``signal_eval.json``).
+
+    ``capture(name, frame)``, when given, receives the intermediate frames the battery
+    builds (labels, daily IC, portfolio returns) for the research pack's stages (WP-2.8);
+    it never changes a number.
+    """
     from alpha_research.backtests.stats.spanning import spanning_alpha
 
+    rec = capture or (lambda name, value: None)
     universe = list(manifest.target_universe)
     scope, kind, h = manifest.scope, manifest.kind, manifest.primary_horizon
     rb = manifest.rebalance_days
@@ -408,11 +415,16 @@ def evaluate(
     rf = risk_free_daily(bundle, scores.index)
     fwd = {k: forward_excess_returns(adj, rf, k) for k in HORIZONS}
     r_oo = open_to_open_returns(adj)
+    rec("adj_open", adj)
+    rec("risk_free_daily", rf.rename("rf"))
+    rec("fwd_excess_primary", fwd[h])
+    rec("open_to_open", r_oo)
 
     horizons = {
         str(k): ic_summary(daily_ic(scores, fwd[k], scope), k) for k in HORIZONS
     }
     primary_ic = daily_ic(scores, fwd[h], scope)
+    rec("ic_daily_primary", primary_ic)
     gate_col = "rank_ic" if scope == "cross_sectional" else "ic"
 
     # regime splits on the primary-horizon IC
@@ -445,6 +457,8 @@ def evaluate(
     ew_pf = portfolio_returns(
         ew_w, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
     )
+    rec("portfolio_signal", sig_pf)
+    rec("portfolio_equal_weight", ew_pf)
     portfolios: Dict[str, Any] = {
         "signal": {"gross": perf(sig_pf["gross"]), "net": perf(sig_pf["net"])},
         "equal_weight_long": perf(ew_pf["net"]),
@@ -454,6 +468,7 @@ def evaluate(
         lf_pf = portfolio_returns(
             lf, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
         )
+        rec("portfolio_long_flat", lf_pf)
         portfolios["long_flat"] = {
             "gross": perf(lf_pf["gross"]),
             "net": perf(lf_pf["net"]),
@@ -465,6 +480,7 @@ def evaluate(
         tk_pf = portfolio_returns(
             tk, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
         )
+        rec(f"portfolio_top_{k}", tk_pf)
         portfolios[f"top_{k}"] = {
             "gross": perf(tk_pf["gross"]),
             "net": perf(tk_pf["net"]),
@@ -492,6 +508,8 @@ def evaluate(
             cost_bps=cost_bps,
             self_financing=self_fin,
         )
+        rec(f"baseline_ic_{name}", b_ic)
+        rec(f"baseline_portfolio_{name}", b_pf)
         degenerate = b_pf["net"].abs().sum() == 0
         if not degenerate:
             regressors[name] = b_pf["net"]
@@ -519,6 +537,7 @@ def evaluate(
     resid = _residualise(
         scores, {k: v.reindex(scores.index) for k, v in base.items()}, scope
     )
+    rec("residual_scores", resid)
     incremental = ic_summary(daily_ic(resid, fwd[h], scope), h)
     joint = (
         spanning_alpha(sig_pf["net"], regressors)

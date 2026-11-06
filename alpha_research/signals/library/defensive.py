@@ -20,6 +20,7 @@ from typing import Any, Dict
 import numpy as np
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.registry import signal
 
@@ -72,6 +73,7 @@ def betting_against_beta(bundle: SignalBundle, params: Dict[str, Any]) -> pd.Dat
         corr_horizon=params.get("corr_horizon", 3),
         shrink=params.get("shrink", 0.6),
     )
+    trace.record("fp_beta", beta)
     targets = params.get("targets") or list(tr.columns)
     return (-beta[targets]).where(tr[targets].notna())
 

@@ -30,6 +30,7 @@ from typing import Any, Dict, Optional
 import pandas as pd
 
 from alpha_research.factory.config import load_factory_config
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import bundle_for
 from alpha_research.signals.evaluate import evaluate
 from alpha_research.signals.ledger import SignalLedger
@@ -49,56 +50,14 @@ def embargo_cutoff(
     return today - pd.DateOffset(months=months)
 
 
-def screen(
-    manifest: SignalManifest | str | Path,
-    *,
-    clock: Optional[str | pd.Timestamp] = None,
-    ledger: Optional[SignalLedger] = None,
-    record: bool = True,
-    root: Optional[Path] = None,
-    settings=None,
-    bundle=None,
-) -> Dict[str, Any]:
-    """Screen one signal spec; returns the ``signal_eval.json`` payload."""
-    if not isinstance(manifest, SignalManifest):
-        manifest = load_signal_manifest(manifest)
-    cfg = load_factory_config()
-    cutoff = embargo_cutoff()
-    research_clock = pd.Timestamp(clock).normalize() if clock else cutoff
-    if research_clock > cutoff:
-        raise ValueError(
-            f"research clock {research_clock.date()} is inside the {cfg.embargo_months()}-month "
-            f"embargo (cutoff {cutoff.date()}); quick screens never see it"
-        )
-    ledger = ledger if ledger is not None else SignalLedger()
-    if record:
-        ledger.check_tier(manifest.signal_id, manifest.evidence_tier)
-
-    if bundle is None:
-        bundle = bundle_for(manifest, research_clock=research_clock, settings=settings)
-    else:  # an injected bundle is still blind past the clock
-        bundle = bundle.truncate(research_clock)
-    scores = compute_scores(manifest, bundle)
-    result = evaluate(manifest, bundle, scores)
-
-    primary = result["primary"]
-    p = primary.get("p_one_sided")
-    fdr: Dict[str, Any] = {"available": False}
-    ledger_error: Optional[str] = None
-    try:
-        fdr = {
-            "available": True,
-            **ledger.bh_adjust(
-                manifest.family, manifest.spec_hash(), p, manifest.n_trials
-            ),
-        }
-    except Exception as exc:  # noqa: BLE001 — a broken ledger must not crash the screen
-        ledger_error = f"{type(exc).__name__}: {exc}"
-        log.error("signal ledger unavailable: %s", ledger_error)
-
+def screen_checks(
+    manifest: SignalManifest, result: Dict[str, Any], fdr: Dict[str, Any], cfg=None
+) -> Dict[str, Dict[str, Any]]:
+    """The three pass conditions, from the battery ``result`` and the ledger's ``fdr``."""
+    cfg = cfg or load_factory_config()
     p_max = cfg.quick_screen_p_max()
     required = cfg.quick_screen_baselines()
-    checks = {
+    return {
         "fdr": {
             "passed": bool(fdr.get("available") and fdr["bh_adjusted_p"] <= p_max),
             "value": fdr.get("bh_adjusted_p"),
@@ -121,6 +80,65 @@ def screen(
             "threshold": manifest.rebalance_days,
         },
     }
+
+
+def screen(
+    manifest: SignalManifest | str | Path,
+    *,
+    clock: Optional[str | pd.Timestamp] = None,
+    ledger: Optional[SignalLedger] = None,
+    record: bool = True,
+    root: Optional[Path] = None,
+    settings=None,
+    bundle=None,
+    stages: bool = True,
+) -> Dict[str, Any]:
+    """Screen one signal spec; returns the ``signal_eval.json`` payload.
+
+    With ``stages`` (the default) every step's output is also saved under the run
+    directory's ``stages/`` for the research pack (WP-2.8): the notebook replays the
+    run against them and the report is built from them.
+    """
+    if not isinstance(manifest, SignalManifest):
+        manifest = load_signal_manifest(manifest)
+    cfg = load_factory_config()
+    cutoff = embargo_cutoff()
+    research_clock = pd.Timestamp(clock).normalize() if clock else cutoff
+    if research_clock > cutoff:
+        raise ValueError(
+            f"research clock {research_clock.date()} is inside the {cfg.embargo_months()}-month "
+            f"embargo (cutoff {cutoff.date()}); quick screens never see it"
+        )
+    ledger = ledger if ledger is not None else SignalLedger()
+    if record:
+        ledger.check_tier(manifest.signal_id, manifest.evidence_tier)
+
+    if bundle is None:
+        bundle = bundle_for(manifest, research_clock=research_clock, settings=settings)
+    else:  # an injected bundle is still blind past the clock
+        bundle = bundle.truncate(research_clock)
+    eval_frames: Dict[str, Any] = {}
+    with trace.capture() as traced:
+        scores = compute_scores(manifest, bundle)
+    result = evaluate(manifest, bundle, scores, capture=eval_frames.__setitem__)
+    battery = json.loads(json.dumps(result, default=_json))  # before the verdict keys
+
+    primary = result["primary"]
+    p = primary.get("p_one_sided")
+    fdr: Dict[str, Any] = {"available": False}
+    ledger_error: Optional[str] = None
+    try:
+        fdr = {
+            "available": True,
+            **ledger.bh_adjust(
+                manifest.family, manifest.spec_hash(), p, manifest.n_trials
+            ),
+        }
+    except Exception as exc:  # noqa: BLE001 — a broken ledger must not crash the screen
+        ledger_error = f"{type(exc).__name__}: {exc}"
+        log.error("signal ledger unavailable: %s", ledger_error)
+
+    checks = screen_checks(manifest, result, fdr, cfg)
     verdict = "PASS" if all(c["passed"] for c in checks.values()) else "FAIL"
 
     if record and ledger_error is None:
@@ -166,6 +184,21 @@ def screen(
     out = save_scores(manifest, scores, research_clock=research_clock, root=root)
     (out / "signal_eval.json").write_text(json.dumps(result, indent=2, default=_json))
     (out / "verdict.md").write_text(render_verdict(manifest, result))
+    if stages:
+        from alpha_research.research_pack.capture import write_screen_stages
+
+        write_screen_stages(
+            out,
+            manifest,
+            research_clock=research_clock,
+            bundle=bundle,
+            traced=traced,
+            scores=scores,
+            eval_frames=eval_frames,
+            battery=battery,
+            verdict={"verdict": verdict, "checks": checks, "fdr": fdr},
+            provenance="screen",
+        )
     result["artifacts"] = str(out)
     return result
 
@@ -178,4 +211,4 @@ def _json(o: Any) -> Any:
     return str(o)
 
 
-__all__ = ["embargo_cutoff", "screen"]
+__all__ = ["embargo_cutoff", "screen", "screen_checks"]

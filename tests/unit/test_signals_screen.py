@@ -55,11 +55,23 @@ def test_planted_signal_passes_and_writes_artifacts(ledger, tmp_path):
         "spec.json",
         "signal_eval.json",
         "verdict.md",
+        "stages",  # WP-2.8: the research pack's saved stages
     }
     assert json.loads((run / "signal_eval.json").read_text())["verdict"] == "PASS"
     assert "**PASS**" in (run / "verdict.md").read_text()
     rows = ledger.family_summary("test_family")
     assert len(rows) == 1 and rows.iloc[0]["verdict"] == "PASS"
+    stages = json.loads((run / "stages" / "manifest.json").read_text())
+    assert (
+        stages["provenance"] == "screen"
+        and stages["spec_hash"] == _manifest().spec_hash()
+    )
+    names = {(e["stage"], e["name"]) for e in stages["entries"]}
+    assert ("03_scores", "scores") in names and ("06_verdict", "verdict") in names
+    assert ("04_eval", "ic_daily_primary") in names and (
+        "05_portfolio",
+        "portfolio_signal",
+    ) in names
 
 
 def test_inverted_signal_fails(ledger, tmp_path):

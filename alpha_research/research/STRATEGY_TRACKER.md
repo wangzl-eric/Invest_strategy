@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-07: WP-2.8 research pack (DX14) part 1 — replayable notebook + report + saved stages for every quick screen; 13 screens backfilled
 # 2026-11-06: research autopilot (DX11) — IDEA-040 trend saturation FAIL, IDEA-016 reserve drain FAIL (PROVISIONAL data); SCREEN-040/016
 # 2026-11-05: IDEA-036 threshold-proximity dispersion — conditional gate on the Track A RP core FAIL (pre-registered, SCREEN-036)
 # 2026-11-04: WP-5.1 allocator + rp_trend_book_v1 formal review — FORCED/KILL (IS/OOS); crisis insurance vs vol-matched 60/40
@@ -1486,3 +1487,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results), `knowledge/reports/IDEAS.md` (IDEA-036 PROVISIONAL `*screen:*` line). Ledger row in the
   shared DB; artifacts in the main checkout's `data/signal_runs/cond_thresh_disp_gate_track_a_rp/`.
 - Status: COMPLETE (owner picks the next card; IDEA-015 is next in the queue)
+
+### 2026-11-07 — WP-2.8 research pack, part 1: a replayable notebook and a report for every quick screen (DX14)
+- Owner decision DX14: every test leaves two synced views of one run, a notebook that replays the
+  pipeline by importing the production code and a report built from the same saved stages.
+- New `alpha_research/research_pack/`: `StageStore` saves each step's output (`01_data` …
+  `06_verdict`) with content hashes and a run fingerprint (spec hash, clock, code commit, data and
+  stage digests); `notebook` writes a clean, relative-path notebook next to the spec and an executed
+  copy + HTML beside the run; `report` writes `report.md` + charts; `check` compares report, notebook,
+  stages and the signal ledger.
+- `signals/trace.py`: a `trace.record` hook (no-op outside a capture) so signals expose their
+  intermediates (carry, roll-down, EWMAC legs, betas, ρ, …) without changing any score. `evaluate`
+  takes a `capture` callback; `screen` writes the stages itself.
+- Backfill: all 13 recorded screens replayed at their recorded clocks and reproduced their recorded
+  scores and primary IC/t exactly (no `BackfillMismatch`); every notebook executed with all stage
+  checks passing; `research_pack check --all` OK. No recorded verdict, ledger row or card changed.
+- Charts are saved as 64-colour palette PNGs (2.3 MB for 13 packs).
+- Next: part 2 (conditional gates, overlays and formal reviews, with the native event-driven replay as
+  `05b_native`), part 3 (notebook-save trigger, `ideas fork`, autopilot wiring).
+- Files: `alpha_research/research_pack/`, `alpha_research/signals/{trace,evaluate,screen}.py`,
+  `alpha_research/signals/library/*.py` (trace points only), `alpha_research/research/signals/*/`
+  (`notebook.ipynb`, `report.md`, `report_assets/`), `tests/unit/{test_research_pack,test_signals_screen}.py`,
+  `docs/guides/research_pack.md`, `CLAUDE.md`
+- Status: IN PROGRESS (part 1 of 3 complete)

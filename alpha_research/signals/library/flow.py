@@ -23,6 +23,7 @@ from typing import Any, Dict
 import numpy as np
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.registry import signal
 
@@ -77,6 +78,7 @@ def rebalance_flow_6040(bundle: SignalBundle, params: Dict[str, Any]) -> pd.Data
     tr = bundle.etf("tr_index")
     drift = month_to_date_drift(tr, eq, bd, w)
     in_window = weekdays_left_in_month(tr.index) < window
+    trace.record("month_to_date_drift", drift.rename("drift"))
     drift = drift.where(in_window)
     out = {t: -drift for t in params.get("trade_equity", [eq])}
     out.update({t: drift for t in params.get("trade_bonds", [bd])})

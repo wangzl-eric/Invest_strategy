@@ -1,0 +1,240 @@
+"""``report.md`` for a quick screen, built from its saved stages (WP-2.8, DX14).
+
+The report is the record of the pre-registered run: spec, verdict and its three
+conditions, the primary result, baselines, books, regimes, and the same charts the
+notebook draws (``plots.screen_figures``), saved under ``report_assets/``. Its first
+line carries the run fingerprint, which ``research_pack check`` compares with the
+notebook's and the saved stages'.
+"""
+
+from __future__ import annotations
+
+import io
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+import matplotlib.pyplot as plt
+from PIL import Image
+
+from alpha_research.research_pack import plots
+from alpha_research.research_pack.stages import StageStore
+
+
+def _save_png(fig, path: Path) -> None:
+    """Save a chart as a 64-colour palette PNG: several times smaller in a public repo."""
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", facecolor="white")
+    buf.seek(0)
+    img = Image.open(buf).convert("RGB")
+    img.quantize(colors=64, method=Image.Quantize.MEDIANCUT).save(path, optimize=True)
+
+
+FINGERPRINT_TAG = "<!-- research-pack fingerprint: {id} spec: {spec} clock: {clock} -->"
+
+
+def _f(x: Any, nd: int = 3) -> str:
+    if x is None:
+        return "—"
+    if isinstance(x, bool):
+        return "yes" if x else "no"
+    if isinstance(x, float):
+        return f"{x:.{nd}f}"
+    return str(x)
+
+
+def _pct(x: Optional[float]) -> str:
+    return "—" if x is None else f"{x * 100:.2f}%"
+
+
+def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
+    """Write ``spec_dir/report.md`` and its figures; returns the report path."""
+    rec = store.manifest()
+    fp = rec["fingerprint"]
+    battery: Dict[str, Any] = store.get("04_eval", "battery")
+    saved = store.get("06_verdict", "verdict")
+    scores = store.get("03_scores", "scores")
+    eval_frames = {
+        e["name"]: store.get(e["stage"], e["name"])
+        for e in rec["entries"]
+        if e["stage"] in ("04_eval", "05_portfolio") and e["kind"] != "json"
+    }
+    traced = {
+        e["name"]: store.get("02_features", e["name"])
+        for e in store.entries("02_features")
+    }
+
+    assets = spec_dir / "report_assets"
+    assets.mkdir(exist_ok=True)
+    for old in assets.glob("*.png"):
+        old.unlink()
+    figs = plots.screen_figures(
+        battery=battery, scores=scores, eval_frames=eval_frames, traced=traced
+    )
+    for stem, fig in figs.items():
+        _save_png(fig, assets / f"{stem}.png")
+        plt.close(fig)
+
+    p = battery["primary"]
+    gate = battery["gate_statistic"]
+    checks = saved["checks"]
+    verdict = saved["verdict"]
+    sample = battery["sample"]
+    prereg = (
+        "preregistration.md" if (spec_dir / "preregistration.md").exists() else None
+    )
+
+    lines = [
+        FINGERPRINT_TAG.format(
+            id=fp["id"], spec=manifest.spec_hash()[:12], clock=rec["research_clock"]
+        ),
+        f"# {manifest.signal_id} — quick screen: **{verdict}**",
+        "",
+        f"Ideas {', '.join(manifest.idea_ids) or '—'} · family `{manifest.family}` · "
+        f"research clock {rec['research_clock']} · recorded by `{rec['provenance']}` · "
+        f"fingerprint `{fp['id']}`",
+        "",
+        "Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, same "
+        "charts); spec: [`signal.yaml`](signal.yaml)"
+        + (f"; pre-registration: [`{prereg}`]({prereg})" if prereg else "")
+        + ".",
+        "",
+        "## Hypothesis",
+        "",
+        manifest.description.strip() or "—",
+        "",
+        "## Spec",
+        "",
+        "| | |",
+        "|---|---|",
+        f"| signal_fn | `{manifest.signal_fn}` |",
+        f"| scope / kind | {manifest.scope} / {manifest.kind} |",
+        f"| primary horizon / rebalance | {manifest.primary_horizon}d / {manifest.rebalance_days}d |",
+        f"| universe | {', '.join(manifest.target_universe)} |",
+        f"| inputs | {'; '.join(f'{i.kind}: ' + ', '.join(i.ids) for i in manifest.inputs)} |",
+        f"| n_trials (declared) | {manifest.n_trials} |",
+        f"| sample | {sample['first_score']} → {sample['last_score']} ({sample['n_instruments']} instruments) |",
+        f"| spec hash | `{manifest.spec_hash()[:12]}` |",
+        "",
+        "## Verdict",
+        "",
+        "| condition | value | threshold | passed |",
+        "|---|---|---|---|",
+        f"| BH-adjusted p (family `{manifest.family}`) | {_f(checks['fdr']['value'])} | "
+        f"≤ {_f(checks['fdr']['threshold'])} | {_f(checks['fdr']['passed'])} |",
+        f"| beats every baseline | failed: {', '.join(checks['baselines']['failed']) or 'none'} | "
+        f"{', '.join(checks['baselines']['required'])} | {_f(checks['baselines']['passed'])} |",
+        f"| IC half-life | {_half_life(checks['half_life']['value'])} | ≥ {checks['half_life']['threshold']} days | "
+        f"{_f(checks['half_life']['passed'])} |",
+        "",
+        "## Primary result",
+        "",
+        f"| {gate} mean | NW t | one-sided p | non-overlapping t | % days positive | n days |",
+        "|---|---|---|---|---|---|",
+        f"| {_f(p.get('mean'))} | {_f(p.get('tstat'), 2)} | {_f(p.get('p_one_sided'))} | "
+        f"{_f(p.get('tstat_nonoverlap'), 2)} | {_pct(p.get('pct_positive'))} | {p.get('n_obs')} |",
+        "",
+        f"Incremental {gate} after removing the baselines: {_f(battery['incremental_ic'].get('mean'))} "
+        f"(t {_f(battery['incremental_ic'].get('tstat'), 2)}). Joint spanning α of the signal book vs the "
+        f"baselines: {_spanning(battery['spanning_vs_baselines'])}.",
+        "",
+        "![daily IC](report_assets/ic.png)",
+        "",
+        "### By horizon",
+        "",
+        f"| horizon | {gate} mean | NW t | non-overlapping t |",
+        "|---|---|---|---|",
+        *[
+            f"| {h}d | {_f(v[gate].get('mean'))} | {_f(v[gate].get('tstat'), 2)} | "
+            f"{_f(v[gate].get('tstat_nonoverlap'), 2)} |"
+            for h, v in battery["horizons"].items()
+        ],
+        "",
+        "## Baselines",
+        "",
+        f"| baseline | {gate} mean | spanning α t | beaten |",
+        "|---|---|---|---|",
+        *[
+            f"| {name} | {_f(b.get('ic_mean'))} | {_f((b.get('spanning') or {}).get('alpha_tstat'), 2)} | "
+            f"{_f(b.get('beaten'))} |"
+            for name, b in battery["baselines"].items()
+        ],
+        "",
+        "![signal vs baselines](report_assets/baselines.png)",
+        "",
+        "## Stability",
+        "",
+        "![IC by fold](report_assets/folds.png)",
+        "",
+        "![IC decay](report_assets/decay.png)",
+        "",
+        "| regime | mean | NW t | n |",
+        "|---|---|---|---|",
+        *[
+            f"| {k} | {_f(v.get('mean'))} | {_f(v.get('tstat'), 2)} | {v.get('n_obs')} |"
+            for k, v in battery["regimes"].items()
+        ],
+        "",
+        "## Books",
+        "",
+        f"Traded at the next open, {battery['cost_bps_one_way']:g} bp per unit of turnover.",
+        "",
+        "| book | ann. return | ann. vol | Sharpe |",
+        "|---|---|---|---|",
+        *_book_rows(battery["portfolios"]),
+        "",
+        "![cumulative](report_assets/cumulative.png)",
+        "",
+        "## Signal construction",
+        "",
+        "![scores](report_assets/scores.png)",
+        "",
+        *[
+            f"![{stem}](report_assets/{stem}.png)\n"
+            for stem in figs
+            if stem.startswith("feature_")
+        ],
+        "## Reproduce",
+        "",
+        "```bash",
+        f"jupyter lab {manifest_rel(spec_dir)}/notebook.ipynb",
+        f"python -m alpha_research.research_pack check {manifest_rel(spec_dir)}/signal.yaml",
+        "```",
+        "",
+    ]
+    out = spec_dir / "report.md"
+    out.write_text("\n".join(lines))
+    return out
+
+
+def _half_life(v: Optional[float]) -> str:
+    if v is None:
+        return "> 126 days (the IC never halves within the lag grid)"
+    return f"{v:.1f} days"
+
+
+def _spanning(s: Dict[str, Any]) -> str:
+    if not s or not s.get("available"):
+        return "not available"
+    alpha = s.get("alpha_annual", s.get("alpha"))
+    return f"{_pct(alpha) if alpha is not None else '—'} per year, t {_f(s.get('alpha_tstat'), 2)}"
+
+
+def _book_rows(pfs: Dict[str, Any]):
+    for name, v in pfs.items():
+        if "net" in v and isinstance(v["net"], dict):
+            n = v["net"]
+            yield f"| {name} (net) | {_pct(n.get('ann_return'))} | {_pct(n.get('ann_vol'))} | {_f(n.get('sharpe'), 2)} |"
+        elif "sharpe" in v:
+            yield f"| {name} | {_pct(v.get('ann_return'))} | {_pct(v.get('ann_vol'))} | {_f(v.get('sharpe'), 2)} |"
+
+
+def manifest_rel(spec_dir: Path) -> str:
+    from core.paths import repo_root
+
+    try:
+        return str(spec_dir.resolve().relative_to(repo_root()))
+    except ValueError:
+        return str(spec_dir)
+
+
+__all__ = ["FINGERPRINT_TAG", "screen_report"]

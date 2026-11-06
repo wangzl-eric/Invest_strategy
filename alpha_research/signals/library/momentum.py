@@ -7,6 +7,7 @@ from typing import Any, Dict
 import numpy as np
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.features.price import realized_vol, trailing_return, xs_rank
 from alpha_research.signals.registry import signal
@@ -27,6 +28,8 @@ def tsmom_12_1(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
     mom = trailing_return(tr, params.get("lookback", 252), params.get("skip", 21))
     vol = realized_vol(tr, params.get("vol_window", 63))
     score = mom / vol.where(vol > 0)
+    trace.record("momentum_12_1", mom)
+    trace.record("realized_vol", vol)
     return np.sign(score) if params.get("sign_only", False) else score
 
 

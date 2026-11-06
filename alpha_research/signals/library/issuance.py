@@ -30,6 +30,7 @@ from typing import Any, Dict
 
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.registry import signal
 
@@ -103,4 +104,7 @@ def issuance_private_absorption(
         int(params["z_window"]), min_periods=int(params["z_min_periods"])
     )
     z = (share - roll.mean()) / roll.std()
+    trace.record("supply", supply)
+    trace.record("fed_change", fed)
+    trace.record("private_share", share)
     return _mask_to_traded(-z, bundle)

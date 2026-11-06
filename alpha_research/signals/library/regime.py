@@ -20,6 +20,7 @@ from typing import Any, Dict
 import numpy as np
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.registry import signal
 
@@ -61,6 +62,7 @@ def stock_bond_corr_regime(
     tr = bundle.etf("tr_index")
     ret = tr[[eq, bd]].pct_change(fill_method=None)
     rho = ret[eq].rolling(window, min_periods=window).corr(ret[bd])
+    trace.record("rho", rho.rename("rho"))
     return _regime_scores(rho, tr, params)
 
 
@@ -204,6 +206,8 @@ def stock_bond_hmm_regime(bundle: SignalBundle, params: Dict[str, Any]) -> pd.Da
         e = min(s + refit, len(x))
         rho[s:e] = filtered_probs(x[:e], model)[s:e] @ model.rho
     rho_s = pd.Series(rho, index=z.index).reindex(tr.index)
+    trace.record("hmm_inputs", z)
+    trace.record("filtered_rho", rho_s.rename("rho"))
     return _regime_scores(rho_s, tr, params)
 
 
