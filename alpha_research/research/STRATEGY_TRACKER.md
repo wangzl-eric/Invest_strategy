@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-06: research autopilot (DX11) — IDEA-040 trend saturation FAIL, IDEA-016 reserve drain FAIL (PROVISIONAL data); SCREEN-040/016
 # 2026-11-05: IDEA-036 threshold-proximity dispersion — conditional gate on the Track A RP core FAIL (pre-registered, SCREEN-036)
 # 2026-11-04: WP-5.1 allocator + rp_trend_book_v1 formal review — FORCED/KILL (IS/OOS); crisis insurance vs vol-matched 60/40
 # 2026-11-04: IDEA-005 issuance-mix sector screen — FAIL (pre-registered); Treasury auctions + H.4.1 data built and signed off (SCREEN-005)
@@ -1419,6 +1420,40 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/research/factory/factory_config.yaml`, `docs/guides/portfolio_construction.md`.
 - Status: COMPLETE
 
+### 2026-11-06 — Research autopilot night 1 (DX11): IDEA-040 and IDEA-016 quick screens, both FAIL (SCREEN-040, SCREEN-016)
+- Run by the nightly research-autopilot task under DX11. Queue top was IDEA-036 (already screened,
+  PR #94), then IDEA-015, IDEA-017, IDEA-016, IDEA-040.
+- Skipped: IDEA-015 — its trade (HYG/LQD) needs issuer debt maturity schedules (Compustat/CapIQ,
+  paid); the sovereign version needs DMO calendars scraped and does not map to the card's credit
+  trade. IDEA-017 — the equity-valuation leg needs Shiller CAPE (not on FRED, no connector; a new
+  non-FRED source left to the owner) besides BAA10Y. IDEA-014 (next in line) — SOFR−IORB has
+  under four years before the embargo (IORB from 2021-07) and no tradable leg for the spread.
+- **IDEA-040 trend saturation** (`trend_saturation_track_a_idea040`, spec `7287dfd45279`,
+  family `flow_positioning`, n_trials 8): score = −(location of the Carver EWMAC 8/16/32/64
+  replica in its trailing 252-session range), 18 Track A ETFs, h = 21. **FAIL**: IC −0.044
+  (NW t −1.63, BH p 1.0), wrong sign in 0/5 folds positive; loses to all three baselines
+  (equal-weight IC 0.087); incremental IC −0.003. The saturated-replica fade is just short trend
+  drift — no evidence that capacity saturation truncates forward returns.
+  *Protocol deviation:* run at the CLI default clock 2025-05-06 instead of the DX2 cutoff
+  2025-03-25 that earlier screens pass explicitly (six extra weeks of data). Not re-run (one run
+  per spec); the verdict is a clear wrong-sign FAIL, so the extra weeks cannot have produced it.
+- **IDEA-016 reserve drain** (`reserve_drain_idea016`, spec `260533001efe`, family
+  `macro_regime`, n_trials 16, clock 2025-03-25): one-year change of WRESBAL / H.8 bank assets
+  (pp), same score on SPY, IWM, EFA, EEM, IEF, TLT, h = 63. **FAIL** (PROVISIONAL data): IC 0.148
+  (NW t 2.30, non-overlapping t 1.75), BH p 0.173 in the family; loses to equal-weight (IC 0.182)
+  and inverse-vol; joint spanning α 0.7%/yr (t 0.28). Folds 5/5 positive but the edge is the
+  first half (IC 0.255, t 2.8; QE era) and high-vol regime (0.311); second half 0.042 (t 0.5).
+  A liquidity timing signal that mostly re-labels the long-only drift; possible conditioner
+  input, not standalone alpha.
+- Data: FRED WRESBAL (lag 2d) and TLAACBW027SBOG (lag 10d) added to the PIT table, ticker map
+  and FRED lake; full re-ingest 41 series, verify_fred WARN (no FAIL; both new series clean).
+  Awaiting owner sign-off (batched weekly per DX11).
+- Files: `alpha_research/signals/library/{saturation,liquidity}.py`,
+  `alpha_research/research/signals/{trend_saturation_track_a_idea040,reserve_drain_idea016}/signal.yaml`,
+  `alpha_research/quant_data/{pit,ticker_map}.py`, `knowledge/reports/IDEAS.md` (two `*screen:*`
+  lines), `docs/data/` ledger + tracker, FRED verification report 2026-11-06. Ledger rows in the
+  shared DB; artifacts in the main checkout's `data/signal_runs/`.
+- Status: COMPLETE (no PASS, so no adversarial or formal review tonight)
 ### 2026-11-05 — IDEA-036 threshold-proximity dispersion: conditional gate on the Track A RP core FAIL (SCREEN-036)
 - Owner-requested screen: IDEA-036 was top of the idea queue, with data in the lake. The card predicts
   a second moment (synchronised, amplified moves), and the alpha quick screen only measures return IC,

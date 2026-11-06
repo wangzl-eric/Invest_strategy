@@ -679,7 +679,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-016"></a>
 ### IDEA-016 · flat-balance-sheet-is-tightening
 
-`regime` · **status: unvalidated** · **12/15**
+`regime` · **status: screened-fail** · **12/15**
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
 *applies to:* Front-end rates and funding spreads in any reserve system; sharpest where currency growth is fast — an EM central bank with 8-12%/yr currency growth has a far larger neutral expansion rate and a much faster passive drain.
 <!-- edges -->
@@ -687,6 +687,7 @@ lines freely — which is why the graph is one component rather than six.*
 *literature:* [bernanke2020](../papers/paper_notes_bernanke2020.md)
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `reachable` · role `alpha`
 *sketch:* Fed asset growth vs its neutral growth identity → liquidity regime for duration and equity sizing
+*screen:* 2026-11-05 · **FAIL** · [`reserve_drain_idea016`](../../alpha_research/research/signals/reserve_drain_idea016/signal.yaml) · spec `260533001efe` · IC 0.148 (NW t 2.30, BH p 0.173); loses to equal_weight, inverse_vol · PROVISIONAL data: WRESBAL and TLAACBW027SBOG ingested 2026-11-06, awaiting owner sign-off
 
 **Statement.** A central bank's neutral asset growth rate is strictly positive and computable from an identity: dA = g_C*C + g_T*TGA + rho*g_B*B. Holding the balance sheet flat therefore drains reserves at (g_C*C + g_T*TGA)/B + rho*g_B per year — 1.16pp of bank assets per year in the US today. 'No change to the balance sheet' is a tightening announcement, and the true policy axis is grow-at-neutral vs grow-below-neutral vs flat, only the first of which is neutral.
 
@@ -1335,13 +1336,14 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-040"></a>
 ### IDEA-040 · positioning-saturation-one-sided-flow
 
-`regime` · **status: unvalidated** · **9/15**
+`regime` · **status: screened-fail** · **9/15**
 *source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
 *applies to:* Bond futures in the source; generalizes to any market with a measurable positioning proxy — equity index futures, FX, energy. The state variable is 'position relative to own capacity bound', not the position sign.
 <!-- edges -->
 *related:* [IDEA-036](#idea-036) proximity is the other half · [IDEA-022](#idea-022) the flow function it bounds · [IDEA-046](#idea-046) the date it resolves on
 *card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `reachable` · role `alpha`
 *sketch:* replicated trend-follower position at the extreme of its trailing range → one-sided forward flow, trim with it
+*screen:* 2026-11-05 · **FAIL** · [`trend_saturation_track_a_idea040`](../../alpha_research/research/signals/trend_saturation_track_a_idea040/signal.yaml) · spec `7287dfd45279` · IC -0.044 (NW t -1.63, BH p 1.0); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period · run at the CLI default clock 2025-05-06, not the DX2 cutoff 2025-03-25 (protocol deviation, logged; not re-run)
 
 **Statement.** When a rule-based cohort's replicated position sits at the extreme of its own trailing range, the forward flow distribution becomes one-sided — it can buy on a rally and also buy on a selloff, because it has no room to add. The disappearance of that asymmetry, the down-scenario flow flipping from positive to negative, is the signal that the crowded state has normalized, and it is more informative than the position level itself.
 

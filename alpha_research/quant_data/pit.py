@@ -65,6 +65,11 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "TREAS5T10": 2,
     "TREAS10Y": 2,
     "RRPONTSYD": 1,
+    # H.4.1 reserve balances (week average, released Thursday) and H.8 total assets of
+    # all commercial banks (Wednesday level, released the second Friday after);
+    # 2026-11-06, IDEA-016 reserve drain in units of bank assets
+    "WRESBAL": 2,
+    "TLAACBW027SBOG": 10,
     "ICSA": 5,
     # Daily market-derived series (published next business day)
     "DGS2": 1,
