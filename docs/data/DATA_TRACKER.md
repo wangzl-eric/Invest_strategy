@@ -39,7 +39,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-11-05 · rows 195,154, sessions 1919-01-01 → 2026-11-05 | WARN 2026-11-05 | WARN 2026-11-04 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-11-05 · rows 195,154, sessions 1919-01-01 → 2026-11-05 | WARN 2026-11-05 | WARN 2026-11-06 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
@@ -83,6 +83,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: merge the new symbols' entries into the existing manifest instead of replacing it
 
 ## Log
+
+### 2026-11-06
+
+- `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-11-06 of the 2026-11-06 re-ingest, 41 series incl. new WRESBAL (H.4.1 reserves, lag 2d) and TLAACBW027SBOG (H.8 bank assets, lag 10d; latest vintage, not real-time); verify WARN with no failures; WARNs are the known exceptions (FRED-KI-1 short OAS history, FRED-KI-2 shutdown gaps, DEXJPUS/RRPONTSYD gaps) ([ref](../../data/verification/fred/macro/global/2026-11-06/report.json))
 
 ### 2026-11-05
 
