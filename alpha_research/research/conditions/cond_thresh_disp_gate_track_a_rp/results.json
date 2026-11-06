@@ -1,0 +1,219 @@
+{
+  "primary": {
+    "metric": "sharpe",
+    "delta": -0.0031513249884312367,
+    "tstat": -0.042829204123184896,
+    "p_one_sided": 0.5170811580904514,
+    "n_obs": 3286
+  },
+  "window": [
+    "2012-03-01",
+    "2025-03-25"
+  ],
+  "vol_match": {
+    "k": 0.8865060214147518,
+    "de_levered": "ungated"
+  },
+  "raw": {
+    "ungated": {
+      "sharpe": 0.13519484972016124,
+      "cagr": 0.019162622656708317,
+      "vol": 0.039552737291662955,
+      "max_drawdown": -0.14175989287247814
+    },
+    "gated": {
+      "sharpe": 0.13204352473172987,
+      "cagr": 0.01860190916467075,
+      "vol": 0.03506373977249501,
+      "max_drawdown": -0.12039132754115123
+    }
+  },
+  "vol_matched": {
+    "ungated": {
+      "sharpe": 0.1351948497201611,
+      "cagr": 0.018715281714223764,
+      "vol": 0.03506832807343232,
+      "max_drawdown": -0.12534625365685825
+    },
+    "gated": {
+      "sharpe": 0.13204352473172987,
+      "cagr": 0.01860190916467075,
+      "vol": 0.03506373977249501,
+      "max_drawdown": -0.12039132754115123
+    }
+  },
+  "crisis_months": {
+    "quantile": 0.1,
+    "n_months": 16,
+    "n_episodes": 10,
+    "mean_raw": {
+      "ungated": -0.017737815214104093,
+      "gated": -0.013290601369921558
+    },
+    "mean_vol_matched": {
+      "ungated": -0.015518034763237223,
+      "gated": -0.013290601369921558
+    },
+    "paired_t_vol_matched": 1.5117876082405082,
+    "worst_5": {
+      "2022-09-30": {
+        "benchmark": -0.074177162811087,
+        "ungated_vm": -0.04206931064842989,
+        "gated_vm": -0.04547155795513236
+      },
+      "2022-04-30": {
+        "benchmark": -0.0692558088261368,
+        "ungated_vm": -0.02864364707946776,
+        "gated_vm": -0.032342279205323954
+      },
+      "2020-03-31": {
+        "benchmark": -0.05311387508177712,
+        "ungated_vm": -0.03403156180153999,
+        "gated_vm": -0.038528389239101624
+      },
+      "2022-06-30": {
+        "benchmark": -0.052836215448836876,
+        "ungated_vm": -0.027531831886181024,
+        "gated_vm": -0.014700589933015262
+      },
+      "2018-10-31": {
+        "benchmark": -0.04255906621082428,
+        "ungated_vm": -0.01241702913946785,
+        "gated_vm": -0.014256769924357204
+      }
+    }
+  },
+  "sharpe_difference_test": {
+    "n_obs": 3286,
+    "mean": -4.4160614703818906e-07,
+    "tstat": -0.042829204123184896,
+    "p_one_sided": 0.5170811580904514
+  },
+  "turnover_annual": {
+    "ungated": 0.8492347613166812,
+    "gated": 3.3759293466782188
+  },
+  "gate": {
+    "mean": 0.8734177215189873
+  },
+  "start_rule_date": "2012-02-29",
+  "cost_model": "ibkr_tiered + 5 bps slippage",
+  "condition_id": "cond_thresh_disp_gate_track_a_rp",
+  "mode": "conditional",
+  "base_kind": "book",
+  "base": {
+    "family": "multi_asset_risk_parity",
+    "universe": [
+      "SPY",
+      "IWM",
+      "EFA",
+      "EEM",
+      "EWJ",
+      "SHY",
+      "IEF",
+      "TLT",
+      "TIP",
+      "LQD",
+      "HYG",
+      "EMB",
+      "GLD",
+      "SLV",
+      "USO",
+      "CPER",
+      "DBA",
+      "GSG"
+    ]
+  },
+  "conditioner": {
+    "signals": [
+      {
+        "signal": "threshold_dispersion",
+        "params": {
+          "panel": [
+            "SPY",
+            "IWM",
+            "EFA",
+            "EEM",
+            "EWJ",
+            "SHY",
+            "IEF",
+            "TLT",
+            "TIP",
+            "LQD",
+            "HYG",
+            "EMB",
+            "GLD",
+            "SLV",
+            "USO",
+            "CPER",
+            "DBA",
+            "GSG"
+          ],
+          "lookbacks": [
+            20,
+            40,
+            80,
+            160,
+            320
+          ],
+          "vol_span": 36,
+          "min_names": 12,
+          "min_periods": 252
+        }
+      }
+    ],
+    "combine": "raw",
+    "cap": 2.0,
+    "inputs": [],
+    "broadcast": "THRESH_DISP_PCT",
+    "gated_instruments": [],
+    "rule": {
+      "type": "threshold",
+      "floor": 0.0,
+      "cap": 2.0,
+      "level": 0.2,
+      "direction": "below",
+      "when_true": 0.5,
+      "when_false": 1.0
+    }
+  },
+  "verdict": "FAIL",
+  "checks": {
+    "fdr": {
+      "passed": false,
+      "value": 1.0,
+      "threshold": 0.067
+    },
+    "improves": {
+      "passed": false,
+      "value": -0.0031513249884312367
+    }
+  },
+  "fdr": {
+    "available": true,
+    "bh_adjusted_p": 1.0,
+    "n_family_specs": 10,
+    "n_ledger_specs": 1,
+    "n_declared_padding": 9
+  },
+  "family": "multi_asset_risk_parity",
+  "spec_hash": "2e0d5034075178695af8ba12724f60740cb41c1ba8793b9bd48298aa5155b31b",
+  "n_trials_declared": 10,
+  "idea_ids": [
+    "IDEA-036"
+  ],
+  "provenance": {
+    "spec": {
+      "path": "alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/condition.yaml",
+      "commit": "5b0132bd3c665bada3adcc9a356c05548eeb3eba",
+      "file_sha256": "4e129a14f60c5ced96623acf34895b2dc5af3c8cf08265fd10ec243e712a24bf"
+    }
+  },
+  "ledger": {
+    "recorded": true,
+    "error": null
+  },
+  "research_clock": "2025-03-25",
+  "embargo_cutoff": "2025-05-05",
+  "screened_at": "2026-11-05T15:07:56+00:00"
+}

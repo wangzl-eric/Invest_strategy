@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-11-06: research autopilot (DX11) — IDEA-040 trend saturation FAIL, IDEA-016 reserve drain FAIL (PROVISIONAL data); SCREEN-040/016
+# 2026-11-05: IDEA-036 threshold-proximity dispersion — conditional gate on the Track A RP core FAIL (pre-registered, SCREEN-036)
 # 2026-11-04: WP-5.1 allocator + rp_trend_book_v1 formal review — FORCED/KILL (IS/OOS); crisis insurance vs vol-matched 60/40
 # 2026-11-04: IDEA-005 issuance-mix sector screen — FAIL (pre-registered); Treasury auctions + H.4.1 data built and signed off (SCREEN-005)
 # 2026-11-03: IDEA-006 month-end 60/40 rebalancing flow — quick screen FAIL (pre-registered, SCREEN-006)
@@ -1453,3 +1454,35 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   lines), `docs/data/` ledger + tracker, FRED verification report 2026-11-06. Ledger rows in the
   shared DB; artifacts in the main checkout's `data/signal_runs/`.
 - Status: COMPLETE (no PASS, so no adversarial or formal review tonight)
+### 2026-11-05 — IDEA-036 threshold-proximity dispersion: conditional gate on the Track A RP core FAIL (SCREEN-036)
+- Owner-requested screen: IDEA-036 was top of the idea queue, with data in the lake. The card predicts
+  a second moment (synchronised, amplified moves), and the alpha quick screen only measures return IC,
+  so the owner chose (2026-11-05) conditional mode: a gate on a book, Sharpe at matched vol.
+- Pre-registered in 5b0132b before any run:
+  `alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/{condition.yaml,preregistration.md}`.
+  Spec `2e0d50340751`, family `multi_asset_risk_parity` (new; first ledger row), tier `novel`,
+  `n_trials` 10 (one run, nine considered variants listed), clock 2025-03-25 (DX2). Run once, with
+  `--writeback`.
+- Spec: X = new signal `threshold_dispersion`. For each of the 18 Track A ETFs, the distance to its
+  Carver breakout trigger (the midpoint of the N-day range, N = 20/40/80/160/320) in N-day vol units,
+  averaged over the speeds. Then the cross-sectional std, then its expanding percentile. When the
+  percentile is below 0.20, the Track A risk-parity core (the track_a_trend_overlay design) holds half
+  its risky weights, the rest in SGOV/BIL. Monthly.
+- Verdict **FAIL**: Δ Sharpe at matched vol −0.003 (NW t −0.04, one-sided p 0.52, n 3,286 days),
+  BH p 1.0 (family of 10). Baseline = the same book ungated and vol-matched (k 0.89): Sharpe 0.14 vs
+  gated 0.13. Max DD −12.5% vs −12.0%. Worst 10% of 60/40 months (16 months, 10 episodes): −1.55% vs
+  −1.33% (paired t 1.51, non-gating), but the gated book is worse in four of the five worst months
+  (2020-03, 2022-04, 2022-09, 2018-10). Mean gate 0.87 (the state is on in about 25% of months).
+  Turnover 3.4× vs 0.85×. Window 2012-03 → 2025-03: the engine waits until all 18 ETFs are held, and
+  CPER starts in late 2011.
+- Diagnostic (non-gating, after the verdict): the state does not forecast vol with the card's sign.
+  Low-state forward 21d panel vol is 8.8% vs 9.6%. Controlling for trailing vol, the dummy has t −1.37,
+  and the continuous percentile is +0.17 (t 2.05, the opposite sign). Forward pairwise correlation is
+  a little higher in the low state (0.278 vs 0.225). Card status unchanged (unvalidated, role alpha).
+  The card's own futures panel stays untested (not in the lake). No re-run.
+- Files: `alpha_research/signals/library/positioning.py` (new `threshold_dispersion`,
+  `trigger_distance`), `tests/unit/test_signals_positioning.py`,
+  `alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/` (spec, pre-registration,
+  results), `knowledge/reports/IDEAS.md` (IDEA-036 PROVISIONAL `*screen:*` line). Ledger row in the
+  shared DB; artifacts in the main checkout's `data/signal_runs/cond_thresh_disp_gate_track_a_rp/`.
+- Status: COMPLETE (owner picks the next card; IDEA-015 is next in the queue)

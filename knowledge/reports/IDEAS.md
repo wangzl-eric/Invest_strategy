@@ -1228,6 +1228,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *platform:* [sector_rotation_v1 manifest](../../alpha_research/research/pool/sector_rotation_v1/manifest.yaml)
 *card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `in_lake` · role `alpha`
 *sketch:* cross-sectional dispersion of distance-to-trend-trigger (vol units) across the Track A ETFs → crowding / synchronised-flow state
+*screen:* 2026-11-05 · **PROVISIONAL** · [`cond_thresh_disp_gate_track_a_rp`](../../alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/condition.yaml) · spec `2e0d50340751` · conditional FAIL as gate on `multi_asset_risk_parity` (cond_thresh_disp_gate_track_a_rp): Δsharpe -0.32% (t -0.04, BH p 1.000)
 
 **Statement.** Across a panel of correlated markets, measure each one's distance to its trend trigger in volatility units and take the cross-sectional dispersion. Low dispersion — everything sitting near its threshold at once — means a common shock triggers synchronized same-direction flow and amplifies; high dispersion means the shock is absorbed by whichever market is closest and the panel diverges rather than moves together.
 
