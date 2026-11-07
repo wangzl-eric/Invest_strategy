@@ -69,6 +69,9 @@ def _as_frame(obj: pd.DataFrame | pd.Series) -> pd.DataFrame:
     )
     frame = frame.copy()
     frame.columns = [str(c) for c in frame.columns]
+    frame.attrs = (
+        {}
+    )  # values only: attrs (e.g. the loader's open prices) are not a stage
     return frame
 
 

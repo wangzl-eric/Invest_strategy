@@ -23,6 +23,12 @@ Argue against the signal; the burden of proof is on it.
   `signal_eval.json` (horizons, folds, regime split, baselines, spanning, turnover, net books).
 - The signal code and `signal.yaml`; `python -m alpha_research.signals ledger --family <family>`
   for every trial in the family.
+- The research pack (WP-2.8): `alpha_research/research/signals/<signal_id>/report.md` and the replay
+  `notebook.ipynb` beside it (`python -m alpha_research.research_pack build <signal.yaml>` if they
+  are missing). Every intermediate is in the saved stages under the run dir.
+- The **native replay of the PASS** (DX14 item 7): `signal_eval.json` → `native_replay`, and the
+  report's "Native replay" section — the signal book and the long-only book on the event-driven
+  engine at $50k (whole shares, IBKR minimums, next-open fills, cash, the no-trade band).
 
 ## 1. Contradicting evidence (the core of the review)
 
@@ -41,14 +47,19 @@ you looked.
 
 - Verified datasets only (`docs/data/DATA_TRACKER.md` sign-offs); vendor anomalies, survivorship,
   ETF inception dates (the sample's real start), total-return vs price, PIT lags on macro inputs.
-- Execution realism: the ETFs' liquidity at the account size, turnover × Tiered costs from the
-  screen's net book, the t+1 open fill assumption.
+- Execution realism, from the native replay, not the vectorized book: the native Sharpe of the
+  **long-only** book (the account trades ETFs long-only; a short leg needs futures) against the
+  vectorized one, orders and commission per year at $50k, the mean cash weight, and the short
+  weight the signal book needs. If the long-only book does not survive the native replay, say
+  so plainly and weigh it in the recommendation (or name the futures leg the idea would need);
+  it is evidence for the review, not a new gate.
+- The ETFs' liquidity at the account size and the t+1 open fill assumption.
 
 ## 3. The one-page proposal input
 
 `alpha_research/research/strategies/<name>/proposal.md` (dated header), one page:
 hypothesis and mechanism (who pays) · signal spec + spec hash · screen numbers (primary IC, NW t,
-BH p, spanning α, net Sharpe) · contradicting evidence and how it is answered · data assessment ·
+BH p, spanning α, net Sharpe) · native replay at $50k (long-only Sharpe, costs, cash) · contradicting evidence and how it is answered · data assessment ·
 the construction it needs (vol target, risk parity, caps — WP-2.3 `construct` block) · the
 manifest's pre-committed promotion rules and honest `n_trials` · **recommendation: go / no-go**.
 

@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
@@ -180,25 +180,49 @@ def build_condition(
 
 
 def spec_kind(spec_path: Path) -> str:
-    name = Path(spec_path).name
-    if name == "signal.yaml":
+    path = Path(spec_path)
+    if path.name == "signal.yaml":
         return "screen"
-    if name == "condition.yaml":
+    if path.name == "condition.yaml":
         return "condition"
+    if path.name == "manifest.yaml" and path.parent.parent.name == "pool":
+        return "review"
     raise ValueError(
-        f"{spec_path}: research packs are built from a signal.yaml or a condition.yaml"
+        f"{spec_path}: research packs are built from a signal.yaml, a condition.yaml or a "
+        "pool manifest.yaml"
     )
 
 
-def build_any(spec_path: Path, **kw) -> Dict[str, Any]:
+def review_targets(spec_path: Path, run: Optional[str] = None) -> Dict[str, List[str]]:
+    """A pool manifest's recorded review runs: ``{"runs": [...], "legacy": [...]}``."""
+    from alpha_research.backtests.strategies.manifest import load_manifest
+    from alpha_research.research_pack.review_pack import legacy_runs, recorded_runs
+
+    sid = load_manifest(spec_path).strategy_id
+    if run:
+        return {"runs": [run], "legacy": []}
+    return {"runs": recorded_runs(sid), "legacy": legacy_runs(sid)}
+
+
+def build_any(spec_path: Path, *, run: Optional[str] = None, **kw) -> Dict[str, Any]:
     kind = spec_kind(spec_path)
+    if kind == "review":
+        from alpha_research.research_pack.review_pack import build_review
+
+        if not run:
+            raise ValueError("a review pack is built per run: pass run=<run_id>")
+        return build_review(run, **kw)
     return (build if kind == "screen" else build_condition)(spec_path, **kw)
 
 
-def check_any(spec_path: Path, **kw) -> Dict[str, Any]:
+def check_any(spec_path: Path, *, run: Optional[str] = None, **kw) -> Dict[str, Any]:
     from alpha_research.research_pack.check import check_condition, check_screen
 
     kind = spec_kind(spec_path)
+    if kind == "review":
+        from alpha_research.research_pack.review_pack import check_review
+
+        return check_review(run)
     return (check_screen if kind == "screen" else check_condition)(spec_path, **kw)
 
 
@@ -210,5 +234,6 @@ __all__ = [
     "build_any",
     "build_condition",
     "check_any",
+    "review_targets",
     "spec_kind",
 ]
