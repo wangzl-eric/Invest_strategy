@@ -4,6 +4,7 @@
 # 2026-11-07: DX15 re-test of the June reviews under today's standard — sector_rotation_v1 KILL / NON_TRADABLE (dbc75d7c), vol_conditioned_reversal_v1 KILL / NON_TRADABLE (20d2ae78)
 # 2026-11-07: WP-2.8 research pack part 2 — conditional-screen and formal-review packs, native replay stage (05b_native), native replay on every screen PASS
 # 2026-11-07: WP-2.8 research pack (DX14) part 1 — replayable notebook + report + saved stages for every quick screen; 13 screens backfilled
+# 2026-11-07: research autopilot night 2 — IDEA-048 two-speed vol conditional spec pre-registered (SCREEN-048); nothing run
 # 2026-11-06: research autopilot (DX11) — IDEA-040 trend saturation FAIL, IDEA-016 reserve drain FAIL (PROVISIONAL data); SCREEN-040/016
 # 2026-11-05: IDEA-036 threshold-proximity dispersion — conditional gate on the Track A RP core FAIL (pre-registered, SCREEN-036)
 # 2026-11-04: WP-5.1 allocator + rp_trend_book_v1 formal review — FORCED/KILL (IS/OOS); crisis insurance vs vol-matched 60/40
@@ -1424,6 +1425,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   date). That is a separate work item, after which reviews holding CPER no longer need `--force`.
 - Files: `alpha_research/research/factory/factory_config.yaml`, `docs/guides/portfolio_construction.md`.
 - Status: COMPLETE
+
+### 2026-11-07 — Research autopilot night 2 (DX11/DX13): IDEA-048 two-speed vol pre-registered (SCREEN-048), nothing run
+- First night under DX13 (24-hour veto): no Experiments row was Pre-registered from an earlier
+  night, so nothing ran; no open screen PRs; the Research Inbox was empty.
+- Queue: the three dispatchable cards (IDEA-036, IDEA-015, IDEA-017) and IDEA-014 were already
+  screened or skipped for data on night 1; they still show as dispatchable because the queue ranks
+  on card fields. IDEA-007 skipped: its dependent variable (foreign long-end bonds) has no ETF in
+  the core pool (BNDX/EMLC are not ingested), and changing the core pool is the owner's call.
+  IDEA-044 left for later (rationale 2/5, the composite is proprietary, many free proxy choices).
+- Pre-registered (not run): `cond_vol_blend_track_a_rp` (spec 1615ca1adcc4, n_trials 4) —
+  IDEA-048 in conditional mode on the Track A risk-parity core: re-size each ETF by its 63-day vol
+  over Carver's blended vol (0.7 EWMA span 35 + 0.3 its 10-year mean), Sharpe at matched vol,
+  PASS at BH p ≤ 0.067 and a positive delta, `--clock 2025-03-25`. Runs on the 2026-11-08 night
+  unless vetoed in Notion.
+- New code: `vol_blend_ratio` signal (`alpha_research/signals/library/vol_memory.py`) with unit
+  tests. Only the gate was computed to check coverage (live from 2013-01-08); no returns looked at.
+- Files: `alpha_research/signals/library/vol_memory.py`, `tests/unit/test_signals_vol_memory.py`,
+  `alpha_research/research/conditions/cond_vol_blend_track_a_rp/{condition.yaml,preregistration.md}`.
+- Status: IN PROGRESS (runs after the veto window)
 
 ### 2026-11-06 — Research autopilot night 1 (DX11): IDEA-040 and IDEA-016 quick screens, both FAIL (SCREEN-040, SCREEN-016)
 - Run by the nightly research-autopilot task under DX11. Queue top was IDEA-036 (already screened,

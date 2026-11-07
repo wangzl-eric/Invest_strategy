@@ -1,0 +1,75 @@
+# 2026-11-07: created by Claude (research autopilot, SCREEN-048) and committed BEFORE the first run —
+# pre-registration under DX13: it runs at the next nightly run after the 24-hour veto window.
+# Nothing here may change after the run; a change is a new trial (new spec hash, new ledger row).
+# IDEA-048 predicts a risk quantity (volatility has two speeds), not return direction, so it is
+# screened in conditional mode on the Track A risk-parity core (the book of SCREEN-036), Sharpe at
+# matched vol. X = vol_blend_ratio per ETF: the book's own 63-day realised vol over Carver's blended
+# vol (0.7 x EWMA span-35 vol + 0.3 x its 10-year trailing mean). Multiplying the book's risky
+# weights by the ratio (scale rule floor 0, cap 2, i.e. ratio/2 capped at 1) re-sizes every position
+# as if its inverse-vol weight had used the two-speed estimate; the constant 1/2 is removed by the
+# vol match. Params are Carver's published defaults, not fitted; see preregistration.md (n_trials 4).
+# Research clock: --clock 2025-03-25 (DX2 exploratory cutoff). Run once, with --writeback.
+schema_version: 1
+condition_id: cond_vol_blend_track_a_rp
+idea_ids: [IDEA-048]
+evidence_tier: novel
+base:
+  kind: book
+  family: multi_asset_risk_parity
+  universe: [SPY, IWM, EFA, EEM, EWJ, SHY, IEF, TLT, TIP, LQD, HYG, EMB, GLD, SLV, USO, CPER, DBA, GSG]
+  construct:
+    method: risk_parity
+    vol_target: 0.10
+    vol_window: 63
+    cov_window: 252
+    asset_classes:
+      SPY: equity
+      IWM: equity
+      EFA: equity
+      EEM: equity
+      EWJ: equity
+      SHY: rates
+      IEF: rates
+      TLT: rates
+      TIP: inflation
+      LQD: credit
+      HYG: credit
+      EMB: credit
+      GLD: commodity
+      SLV: commodity
+      USO: commodity
+      CPER: commodity
+      DBA: commodity
+      GSG: commodity
+    max_weight: 0.25
+    long_only: true
+    gross_max: 1.0
+  rebalance: monthly
+  cash_instruments: [SGOV, BIL]
+  crisis_benchmark: {SPY: 0.6, IEF: 0.4}
+  cost_model: ibkr_tiered
+  slippage_bps: 5.0
+conditioner:
+  signals:
+    - signal: vol_blend_ratio
+      params:
+        panel: [SPY, IWM, EFA, EEM, EWJ, SHY, IEF, TLT, TIP, LQD, HYG, EMB, GLD, SLV, USO, CPER, DBA, GSG]
+        window: 63
+        span: 35
+        slow_days: 2520
+        slow_weight: 0.3
+        min_periods: 252
+  combine: raw
+  rule: {type: scale, floor: 0.0, cap: 2.0}
+primary_metric: sharpe
+crisis_quantile: 0.10
+n_trials: 4
+start: "2004-01-01"
+author: claude
+created: 2026-11-07
+description: >
+  IDEA-048 as a sizing input: re-size each of the 18 Track A ETFs in the risk-parity core by its
+  63-day realised vol over Carver's two-speed blended vol (70% EWMA span 35, 30% its 10-year mean),
+  i.e. size on the blended estimate instead of a single 63-day window. Primary: Newey-West t of the
+  daily difference of vol-matched excess returns (re-sized minus plain), BH in the
+  multi_asset_risk_parity family; PASS at BH p <= 0.067 and a positive delta.
