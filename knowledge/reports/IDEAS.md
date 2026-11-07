@@ -1835,6 +1835,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *sketch:* minus the 63-session log change of the broad trade-weighted dollar (FRED DTWEXBGS, PIT) → the same score on EFA, VGK, EWJ, EEM, INDA, EMB; 21-session horizon, monthly rebalance
 
 **Statement.** A falling dollar loosens financial conditions everywhere outside the US, and the loosening is slow, so the dollar's recent trend is a state variable for non-US assets: after the broad dollar has weakened over a quarter, non-US equities and EM debt earn more over the next month than after it has strengthened.
+**Thesis.**
+- *Economic rationale:* Much of the world's non-US debt and bank funding is in dollars, so a rising dollar tightens credit to dollar borrowers and a falling one loosens it; because dollar moves are slow, the dollar's recent trend sets financial conditions for non-US assets over the following month.
+- *What it earns:* **both** — a risk premium for holding non-US assets through the global dollar-funding cycle, paid by dollar-indebted borrowers and dollar-funded banks who must cut risk when the dollar rises; and a mispricing, because USD-benchmarked investors treat the currency leg as noise rather than as the funding state it is.
+- *When it fails:*
+  - the dollar falls on US-specific bad news while global risk assets fall with it · proxy `equity_bear`
+  - the dollar's move reflects Fed hikes rather than global funding · proxy `hiking_cycle`
+  - borrowers shift to local-currency debt and the funding channel weakens · not measurable: no currency composition of non-US debt in the lake
 
 **Mechanism — who pays, why it persists.** Much of the world's non-US corporate and sovereign debt, and much of global bank funding, is in dollars. When the dollar rises, those borrowers' debt grows against their local-currency income and the dollar balance sheets of the banks that lend to them shrink, so credit to them tightens; when it falls, the reverse. The constrained party is the dollar-indebted borrower and the dollar-funded lender, who must cut risk when the dollar rises whatever the price. It persists because dollar moves are themselves slow and trend-like (reserve managers and policy smooth them), and because USD-benchmarked investors treat the currency leg as noise rather than as the funding state it is.
 
@@ -1860,6 +1867,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *sketch:* log(VIX / its trailing 252-session median) (FRED VIXCLS, PIT) → the same score on SPY, IWM, EFA, EEM; long more after spikes; 21-session horizon, weekly rebalance
 
 **Statement.** When implied volatility jumps well above its normal level, rule-based sellers cut equity exposure regardless of value, so prices fall past what the news justifies and recover over the following weeks. Forward one-month equity returns should rise with how far VIX sits above its own trailing median.
+**Thesis.**
+- *Economic rationale:* When implied volatility jumps, vol-target funds, levered risk parity, trend followers and short-gamma dealers must cut equity exposure whatever the price, so prices fall past what the news justifies and recover over the following weeks.
+- *What it earns:* **risk premium** — a liquidity-provision and crash-risk premium for buying from forced sellers at the worst moment, when natural liquidity providers' risk budgets shrink; the forced de-leveragers pay it.
+- *When it fails:*
+  - the spike opens a long bear market rather than a forced-flow overshoot (2008) · proxy `equity_bear`
+  - policy backstops and dip-buying close the overshoot before the signal can earn it · proxy `qe_expanding`
+  - the spike reprices genuine credit stress rather than forced selling · not measurable: the lake's credit-spread history starts in 2023
 
 **Mechanism — who pays, why it persists.** Vol-target funds, levered risk parity, trend followers and short-gamma dealers all reduce equity exposure mechanically when volatility rises ([IDEA-022](#idea-022)); they are price-insensitive and bound by risk limits and margin. Whoever buys from them provides liquidity at the worst moment and is paid a premium for it — the same premium that makes the variance risk premium largest right after spikes. It persists because the natural liquidity providers' own risk budgets shrink at exactly that moment (limits to arbitrage), and because the buyer carries real crash risk: in 2008 a spike kept going for months. It is a compensated risk, not free money.
 

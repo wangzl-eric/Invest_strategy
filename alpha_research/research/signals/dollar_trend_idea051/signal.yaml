@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-11-08: created by Claude (research autopilot, DX11/DX13, SCREEN-051) — PRE-REGISTRATION,
 # committed before any run. Runs once, at the next nightly run after its 24-hour veto window,
 # with --clock 2025-03-25 (DX2). Never re-run or tweaked after the result.
@@ -44,3 +46,23 @@ description: >
   Minus the 63-session log change of the broad trade-weighted dollar (FRED DTWEXBGS), the same
   score on every non-US equity and EM debt ETF: positive = the dollar has been falling. Monthly
   horizon, monthly rebalance.
+thesis:
+  rationale: >-
+    A falling dollar loosens credit for dollar-indebted borrowers and dollar-funded banks outside
+    the US, slowly, so a quarter of dollar weakness should lift non-US equities and EM debt (EFA,
+    VGK, EWJ, EEM, INDA, EMB) over the next month.
+  earns:
+    source: both
+    detail: >-
+      A risk premium for holding non-US assets through the global dollar-funding cycle, paid by dollar-indebted
+      borrowers and dollar-funded banks who must cut risk when the dollar rises; and a mispricing,
+      because USD-benchmarked investors treat the currency leg as noise rather than as the funding
+      state it is.
+  fails_when:
+  - when: >-
+      The dollar falls on US-specific bad news while global risk assets fall with it
+    proxy: equity_bear
+  - when: The dollar's move reflects Fed hikes rather than global funding
+    proxy: hiking_cycle
+  - when: Borrowers shift to local-currency debt and the funding channel weakens
+    unmeasured: no currency composition of non-US debt in the lake

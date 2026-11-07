@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 IDEA-048 as a sizing input: re-size each of the 18 Track A ETFs in the risk-parity core by its 63-day realised vol over Carver's two-speed blended vol (70% EWMA span 35, 30% its 10-year mean), i.e. size on the blended estimate instead of a single 63-day window. Primary: Newey-West t of the daily difference of vol-matched excess returns (re-sized minus plain), BH in the multi_asset_risk_parity family; PASS at BH p <= 0.067 and a positive delta.
 
+## Thesis
+
+**Economic rationale.** Volatility has a fast and a slow component; sizing each Track A ETF on a two-speed blend instead of one 63-day window should keep the risk-parity core from re-levering into a stressed regime or de-levering late into a calm one, improving its Sharpe at matched volatility.
+
+**What it earns — Risk premium.** No premium of its own: it harvests the book's existing premia at steadier risk, by not re-levering into a stressed regime or de-levering late into a calm one.
+
+**When it fails.**
+
+- A structural break moves the regime faster than the slow component — proxy `post_2021`
+- Repeated short spikes in a calm regime that the fast leg chases — proxy `vol_spike`
+- Long calm spells in which both components agree — proxy `low_vol`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

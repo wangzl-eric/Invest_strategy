@@ -1712,4 +1712,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/reports/IDEAS.md`, the 21 specs and their `report.md` / `failtest.{md,json}`,
   `docs/guides/strategy_thesis.md`, `CLAUDE.md`, `.claude/skills/{idea-card,quick-screen,adversarial-review}`,
   `tests/unit/test_strategy_thesis.py`
+- Follow-up on the owner's go (same day): the autopilot's PR #103 (night 3) predates DX16. main merged
+  into its branch; theses written for IDEA-051 (both: dollar-funding premium + the currency leg read as
+  noise) and IDEA-052 (risk premium: liquidity provision to forced de-leveragers) and copied into
+  `dollar_trend_idea051`, `vol_spike_idea052` and `cond_vol_blend_track_a_rp` (spec hashes unchanged:
+  7c5b5f792e13, c99db7a6f16b, 1615ca1adcc4). The SCREEN-048 gate's fail test: holds up in all three
+  regimes its thesis named (post-2021, vol spikes, calm spells) — the two-speed blend neither helps nor
+  breaks anywhere in particular, consistent with its FAIL.
 - Status: COMPLETE

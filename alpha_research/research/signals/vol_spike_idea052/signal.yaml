@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-11-08: created by Claude (research autopilot, DX11/DX13, SCREEN-052) — PRE-REGISTRATION,
 # committed before any run. Runs once, at the next nightly run after its 24-hour veto window,
 # with --clock 2025-03-25 (DX2). Never re-run or tweaked after the result.
@@ -42,3 +44,21 @@ description: >
   log of VIX over its trailing 252-session median (FRED VIXCLS), the same score on SPY, IWM,
   EFA and EEM: positive = implied vol above its normal level, after rule-based selling. Monthly
   horizon, weekly rebalance.
+thesis:
+  rationale: >-
+    When VIX sits far above its own trailing median, rule-based sellers have cut equity exposure regardless
+    of value, so SPY, IWM, EFA and EEM should earn more over the next month the further VIX has spiked.
+  earns:
+    source: risk_premium
+    detail: >-
+      A liquidity-provision and crash-risk premium for buying from forced sellers at the worst moment,
+      when natural liquidity providers' risk budgets shrink; the forced de-leveragers pay it.
+  fails_when:
+  - when: >-
+      The spike opens a long bear market rather than a forced-flow overshoot (2008)
+    proxy: equity_bear
+  - when: >-
+      Policy backstops and dip-buying close the overshoot before the signal can earn it
+    proxy: qe_expanding
+  - when: The spike reprices genuine credit stress rather than forced selling
+    unmeasured: the lake's credit-spread history starts in 2023
