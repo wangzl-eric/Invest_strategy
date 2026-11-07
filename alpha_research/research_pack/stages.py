@@ -126,9 +126,9 @@ class Entry:
 class StageStore:
     """Read and write the ``stages/`` directory of one run."""
 
-    def __init__(self, run_dir: Path):
+    def __init__(self, run_dir: Path, name: str = "stages"):
         self.run_dir = Path(run_dir)
-        self.dir = self.run_dir / "stages"
+        self.dir = self.run_dir / name  # "stages" = the record; "stages_vN" = a re-run
 
     # -- writing ---------------------------------------------------------
     def put(self, stage: str, name: str, obj: Any) -> Entry:

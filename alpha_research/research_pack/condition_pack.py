@@ -370,7 +370,7 @@ def condition_notebook(spec_rel: str, spec: C.ConditionSpec, recorded: Dict[str,
         new_markdown_cell("## 6 · Verdict"),
         new_code_cell(VERDICT),
         new_markdown_cell(nbk.EXPLORE),
-        new_code_cell("# your exploration starts here\n"),
+        new_code_cell(nbk.EXPLORE_START),
     ]
     return nbk.finish(
         cells,
@@ -443,7 +443,8 @@ def condition_report(
     assets = spec_dir / "report_assets"
     assets.mkdir(exist_ok=True)
     for old in assets.glob("*.png"):
-        old.unlink()
+        if not old.name.startswith("exploration_"):  # the addendum's own figures stay
+            old.unlink()
     for stem, fig in condition_figures(store).items():
         _save_png(fig, assets / f"{stem}.png")
         plt.close(fig)

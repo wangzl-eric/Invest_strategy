@@ -66,7 +66,8 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
     assets = spec_dir / "report_assets"
     assets.mkdir(exist_ok=True)
     for old in assets.glob("*.png"):
-        old.unlink()
+        if not old.name.startswith("exploration_"):  # the addendum's own figures stay
+            old.unlink()
     figs = plots.screen_figures(
         battery=battery, scores=scores, eval_frames=eval_frames, traced=traced
     )

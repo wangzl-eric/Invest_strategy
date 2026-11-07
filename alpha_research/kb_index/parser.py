@@ -115,6 +115,9 @@ def mechanisms() -> Iterator[Atom]:
     rel = str(IDEAS.relative_to(ROOT))
     for i in range(1, len(parts), 3):
         nnn, slug, body = parts[i], parts[i + 1], parts[i + 2]
+        # 2026-11-07: a card ends at the next level-2 section; the last card used to absorb
+        # the trailing sections (Merges, study passes) and their links
+        body = re.split(r"\n(?:---\n+)?## ", body, maxsplit=1)[0]
         atom = Atom(id=f"IDEA-{nnn}", type="mechanism", slug=slug, path=rel, body=body)
         m = re.search(
             r"^`(\w+)` · \*\*status: ([^*]+)\*\* · \*\*(\d+)/15\*\*", body, re.M

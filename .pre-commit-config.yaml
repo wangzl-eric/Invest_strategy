@@ -75,3 +75,11 @@ repos:
         language: system
         pass_filenames: false
         files: ^docs/data/(ledger\.jsonl|DATA_TRACKER\.md)$
+      # Research packs (WP-2.8, DX14 item 8): strip outputs from the committed replay
+      # notebook; refuse a commit whose notebook / report / stages disagree, or whose
+      # replay section was edited (numbers move only through `research_pack rerun`).
+      - id: research-pack-guard
+        name: research pack (clean notebook, fingerprints, untouched replay)
+        entry: scripts/research_pack_precommit.sh
+        language: system
+        files: (^|/)(notebook\.ipynb|report(\.v\d+)?\.md)$

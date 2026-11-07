@@ -38,9 +38,14 @@ import pandas as pd
 from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
+    import sys
+
     import matplotlib
 
-    matplotlib.use("Agg")
+    if (
+        "ipykernel" not in sys.modules
+    ):  # headless renders; a notebook keeps its inline backend
+        matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib import gridspec  # noqa: F401  (used for layout)
 

@@ -45,6 +45,8 @@ def pack_problems(spec_dir: Path, store: StageStore, fp: str) -> List[str]:
             problems.append(
                 f"notebook.ipynb fingerprint {meta.get('fingerprint')} != stages {fp}"
             )
+        else:
+            problems += notebook_problems(clean)
 
     executed = store.run_dir / "notebook.executed.ipynb"
     if not executed.exists():
@@ -60,8 +62,42 @@ def pack_problems(spec_dir: Path, store: StageStore, fp: str) -> List[str]:
     return problems
 
 
-def _result(spec_id: str, rec: Dict[str, Any], verdict: str, problems: List[str]):
+def notebook_problems(path: Path) -> List[str]:
+    """The committed notebook must be clean and its replay section untouched."""
+    import nbformat
+
+    from alpha_research.research_pack.sync import replay_edits, resolve
+
+    nb = nbformat.read(path, as_version=4)
+    out: List[str] = []
+    if any(c.cell_type == "code" and c.get("outputs") for c in nb.cells):
+        out.append(f"{path.name} has outputs: strip them (pre-commit does)")
+    try:
+        edited = replay_edits(nb, resolve(nb, path).template)
+    except Exception as exc:  # noqa: BLE001 — report, don't crash
+        return out + [f"{path.name}: replay section unreadable ({exc})"]
+    if edited:
+        out.append(
+            f"{path.name}: replay cells {edited} edited — numbers move only through "
+            "`research_pack rerun` (a new report.vN.md), never by editing the record"
+        )
+    return out
+
+
+def _result(
+    spec_id: str, rec: Dict[str, Any], verdict: str, problems: List[str], store=None
+):
+    notes: List[str] = []
+    if store is not None:
+        from alpha_research.research_pack.rerun import held
+
+        notes = [
+            f"re-run v{h['version']}: verdict {h['verdict_recorded']} → {h['verdict_rerun']} "
+            "held for the owner's sign-off"
+            for h in held(store)
+        ]
     return {
+        "notes": notes,
         "ok": not problems,
         "signal_id": spec_id,
         "fingerprint": rec["fingerprint"]["id"],
@@ -95,7 +131,7 @@ def check_screen(spec_path: Path, *, ledger=None) -> Dict[str, Any]:
         problems += _ledger_problems(
             manifest.family, manifest.spec_hash(), verdict, primary, ledger
         )
-    return _result(manifest.signal_id, rec, verdict, problems)
+    return _result(manifest.signal_id, rec, verdict, problems, store)
 
 
 def check_condition(spec_path: Path, *, ledger=None) -> Dict[str, Any]:
@@ -122,7 +158,7 @@ def check_condition(spec_path: Path, *, ledger=None) -> Dict[str, Any]:
         problems += _ledger_problems(
             spec.family, spec.spec_hash(), verdict, delta, ledger
         )
-    return _result(spec.condition_id, rec, verdict, problems)
+    return _result(spec.condition_id, rec, verdict, problems, store)
 
 
 def _ledger_problems(
@@ -151,4 +187,4 @@ def _ledger_problems(
     return out
 
 
-__all__ = ["check_condition", "check_screen", "pack_problems"]
+__all__ = ["check_condition", "check_screen", "notebook_problems", "pack_problems"]

@@ -74,11 +74,27 @@ tweaked spec to rescue it. A genuinely different mechanism is a new card.
 
 ## 4. Finish
 
-1. Pre-commit green (`check_ideas_integrity.py`, `kb_index` in sync, flake8/black/isort).
-2. `alpha_research/research/STRATEGY_TRACKER.md`: dated entry with spec hash, verdict, the numbers
+1. **Research pack (WP-2.8, DX14):** the screen saved its stages (and, for a PASS, the $50k native
+   replay in `05b_native`); build the replayable notebook and the report beside the spec, and check:
+   ```bash
+   python -m alpha_research.research_pack build alpha_research/research/signals/<signal_id>/signal.yaml
+   python -m alpha_research.research_pack check alpha_research/research/signals/<signal_id>/signal.yaml
+   ```
+   Commit `notebook.ipynb`, `report.md` and `report_assets/`. Link the report and the notebook from
+   the Experiments row.
+2. Pre-commit green (`check_ideas_integrity.py`, `kb_index` in sync, flake8/black/isort, the
+   research-pack guard).
+3. `alpha_research/research/STRATEGY_TRACKER.md`: dated entry with spec hash, verdict, the numbers
    above, and the trial count.
-3. PASS → `/adversarial-review`. FAIL → the owner picks the next card from
-   `python -m alpha_research.ideas queue`.
+4. PASS → `/adversarial-review` (it reads the native replay). FAIL → the owner picks the next card
+   from `python -m alpha_research.ideas queue`.
+
+Later changes never rewrite the record: exploration goes into the notebook's Exploration section
+(cells tagged `report` reach the report's post-hoc addendum on save, `make lab`, or
+`python -m alpha_research.research_pack sync <notebook>`); numbers move only through
+`python -m alpha_research.research_pack rerun <spec>` (a new `report.vN.md`; a verdict flip is a
+trial and waits for the owner's `signoff`); a related idea starts with
+`python -m alpha_research.ideas fork <card> --from <spec> --stage <stage>/<name> …`.
 
 ## 5. Conditional mode — X as a gate on Y (WP-2.2c)
 
@@ -110,7 +126,10 @@ question changes from "does X predict returns?" to "does Y get better when X gat
    stops the run (`MissingData`): record the skip, never fetch unverified data into a screen.
 4. **Read it honestly:** for books, compare the **vol-matched** rows — a raw drawdown cut from a gate
    that holds 40% of the risk is just cash. Count crisis *episodes*, not months.
-5. **Write-back:** off by default. `--writeback` records a `PROVISIONAL` `*screen:*` line on X's cards
+5. **Research pack:** the run saved its stages (with the native diagnostic of both books in
+   `05b_native`); `python -m alpha_research.research_pack build <condition.yaml>` and `check`, then
+   commit the notebook, report and assets beside the spec.
+6. **Write-back:** off by default. `--writeback` records a `PROVISIONAL` `*screen:*` line on X's cards
    (status untouched, conditional verdict in the summary) until the card grammar gets a conditional
    line type; otherwise record the result in `results.md` and the tracker.
 

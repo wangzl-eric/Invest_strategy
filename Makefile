@@ -1,7 +1,7 @@
 # IBKR Analytics - Makefile
 # Usage: make <target>
 
-.PHONY: help install test test-cov lint format clean serve-backend serve-frontend serve-all typecheck pre-commit brain-index brain-check brain-triage
+.PHONY: help install test test-cov lint format clean serve-backend serve-frontend serve-all typecheck pre-commit brain-index brain-check brain-triage lab
 
 # Default target
 help:
@@ -75,6 +75,9 @@ serve-all:
 	PYTHONPATH=. python dashboard/frontend/app.py &
 
 # Run pre-commit hooks
+lab:  ## JupyterLab with the research-pack save hook (report addendum on save)
+	JUPYTER_CONFIG_PATH=$(CURDIR)/config/jupyter PYTHONPATH=$(CURDIR) jupyter lab
+
 pre-commit:
 	pre-commit run --all-files
 

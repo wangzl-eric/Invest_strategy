@@ -178,6 +178,14 @@ assert verdict == recorded_verdict, f"replayed verdict {verdict} != recorded {sa
 print(f"✓ verdict {verdict} reproduced")
 """
 
+EXPLORE_START = """\
+%matplotlib inline
+# Your exploration starts here. To put a cell's code and output into the report, give the
+# cell the tag `report` (JupyterLab: right sidebar → Property Inspector → Cell Tags); the
+# save hook (`make lab`) or `python -m alpha_research.research_pack sync <notebook>` copies
+# it into the report's post-hoc addendum. Untagged cells stay in the notebook.
+"""
+
 EXPLORE = """\
 ## Exploration
 
@@ -240,7 +248,7 @@ def screen_notebook(
         new_markdown_cell("## 6 · Verdict"),
         new_code_cell(VERDICT),
         new_markdown_cell(EXPLORE),
-        new_code_cell("# your exploration starts here\n"),
+        new_code_cell(EXPLORE_START),
     ]
     return finish(
         cells,
@@ -310,4 +318,12 @@ def write(nb_clean, nb_executed, *, spec_dir: Path, run_dir: Path) -> Dict[str, 
     return paths
 
 
-__all__ = ["EXPLORE", "clean", "execute", "finish", "screen_notebook", "write"]
+__all__ = [
+    "EXPLORE",
+    "EXPLORE_START",
+    "clean",
+    "execute",
+    "finish",
+    "screen_notebook",
+    "write",
+]
