@@ -35,6 +35,18 @@ instruments:
   IWD: {}
   IWN: {}
   IWO: {}
+  # 2026-11-07: sector SPDRs, ingested for the DX15 re-test (default terms)
+  XLB: {}
+  XLC: {}
+  XLE: {}
+  XLF: {}
+  XLI: {}
+  XLK: {}
+  XLP: {}
+  XLRE: {}
+  XLU: {}
+  XLV: {}
+  XLY: {}
   # Rates and inflation
   SHY: {}
   IEI: {}
