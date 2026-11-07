@@ -14,3 +14,6 @@ from alpha_research.research_pack.jupyter_hook import post_save  # noqa: E402
 c = get_config()  # noqa: F821 — injected by Jupyter
 c.FileContentsManager.post_save_hook = post_save
 c.ServerApp.root_dir = _root
+# Reports (report.md) open rendered, as Markdown Preview, not as source text: the defaults
+# come from config/jupyter/lab-settings/overrides.json (the owner's own settings are untouched).
+c.LabApp.app_settings_dir = os.path.join(_root, "config", "jupyter", "lab-settings")
