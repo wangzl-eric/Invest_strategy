@@ -507,7 +507,7 @@ def review_notebook(snapshot_rel: str, run_id: str, manifest, recorded: Dict[str
         new_markdown_cell("## 5 · Gates and verdict"),
         new_code_cell(VERDICT),
         new_markdown_cell(nbk.EXPLORE),
-        new_code_cell("# your exploration starts here\n"),
+        new_code_cell(nbk.EXPLORE_START),
     ]
     return nbk.finish(
         cells,
@@ -543,7 +543,8 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
     assets = out_dir / "report_assets"
     assets.mkdir(parents=True, exist_ok=True)
     for old in assets.glob("*.png"):
-        old.unlink()
+        if not old.name.startswith("exploration_"):  # the addendum's own figures stay
+            old.unlink()
     figs = {
         "books": plots.fig_books(
             {"vectorized": vec, f"native ${rep['design_capital']:,.0f}": nat},

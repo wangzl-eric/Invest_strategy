@@ -40,6 +40,11 @@ python -m alpha_research.pool promote <strategy_id> --to paper --reason "..."
 # Research pack (WP-2.8, DX14): replayable notebook + report per test, from saved stages
 python -m alpha_research.research_pack build <spec>               # signal.yaml | condition.yaml | pool manifest.yaml [--run ID]; or --all
 python -m alpha_research.research_pack check <spec>               # notebook = report = stages = ledger (--all: every test)
+python -m alpha_research.research_pack sync <notebook.ipynb>      # cells tagged `report` → report's post-hoc addendum (auto on save: `make lab`)
+python -m alpha_research.research_pack rerun <spec>               # today's code/data; moved numbers → report.vN.md; a verdict flip is held for the owner
+python -m alpha_research.ideas fork <IDEA> --from <spec> --stage <stage>/<name> ...   # derived card + starter notebook
+python -m alpha_research.research_pack index                      # RESEARCH_INDEX.md + local research browser (data/research_browser/)
+make lab                                                          # JupyterLab :8888 with the research-pack save hook
 ```
 
 Flake8 config: `--max-line-length=120 --ignore=E501,W503,E203` (E203 ignored — it conflicts with black's slice formatting; matches `.pre-commit-config.yaml`)

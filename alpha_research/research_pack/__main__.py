@@ -1,4 +1,5 @@
-"""``python -m alpha_research.research_pack {build,check} <spec> [--run RUN] | --all``.
+"""``python -m alpha_research.research_pack {build,check} <spec> [--run RUN] | --all``,
+``sync <notebook>``, ``rerun <spec>``, ``signoff <spec> --version N --by owner``.
 
 ``<spec>`` is a ``signal.yaml`` (quick screen), a ``condition.yaml`` (conditional screen) or
 a pool ``manifest.yaml`` (formal review: every recorded run with a native replay, or the one
@@ -80,7 +81,46 @@ def main(argv=None) -> int:
     c.add_argument("spec", nargs="?")
     c.add_argument("--all", action="store_true")
     c.add_argument("--run", help="one review run of a pool manifest")
+    y = sub.add_parser(
+        "sync", help="refresh the report's exploration addendum from a notebook"
+    )
+    y.add_argument("notebook")
+    r = sub.add_parser(
+        "rerun",
+        help="replay with today's code and data; new report.vN.md if numbers moved",
+    )
+    r.add_argument("spec")
+    ix = sub.add_parser(
+        "index",
+        help="RESEARCH_INDEX.md + the local research browser (every test, every stage)",
+    )
+    ix.add_argument("--no-browser", action="store_true", help="only the markdown index")
+    so = sub.add_parser("signoff", help="owner accepts a held re-run (verdict flip)")
+    so.add_argument("spec")
+    so.add_argument("--version", type=int, required=True)
+    so.add_argument("--by", required=True)
     args = ap.parse_args(argv)
+
+    if args.cmd == "index":
+        from alpha_research.research_pack.index import build_index
+
+        print(json.dumps(build_index(browser=not args.no_browser)))
+        return 0
+    if args.cmd == "sync":
+        from alpha_research.research_pack.sync import sync
+
+        print(json.dumps(sync(Path(args.notebook))))
+        return 0
+    if args.cmd == "rerun":
+        from alpha_research.research_pack.rerun import rerun
+
+        print(json.dumps(rerun(Path(args.spec)), default=str))
+        return 0
+    if args.cmd == "signoff":
+        from alpha_research.research_pack.rerun import signoff
+
+        print(json.dumps(signoff(Path(args.spec), args.version, args.by)))
+        return 0
 
     from alpha_research.research_pack.build import build_any, check_any
 
@@ -103,6 +143,7 @@ def main(argv=None) -> int:
                     + f"{_label(spec, run)}: "
                     + (out.get("fingerprint") or "")
                     + (" · " + "; ".join(out["problems"]) if out["problems"] else "")
+                    + (" · NOTE " + "; ".join(out["notes"]) if out.get("notes") else "")
                 )
                 failed += not out["ok"]
         except Exception as exc:  # noqa: BLE001 — one bad spec must not stop --all

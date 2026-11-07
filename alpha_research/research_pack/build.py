@@ -204,15 +204,41 @@ def review_targets(spec_path: Path, run: Optional[str] = None) -> Dict[str, List
     return {"runs": recorded_runs(sid), "legacy": legacy_runs(sid)}
 
 
+def _report_path(spec_path: Path, run: Optional[str]) -> Path:
+    if spec_kind(spec_path) != "review":
+        return Path(spec_path).parent / "report.md"
+    from alpha_research.backtests.strategies.manifest import load_manifest
+    from alpha_research.research_pack.review_pack import pack_dir
+
+    return pack_dir(load_manifest(spec_path).strategy_id, run) / "report.md"
+
+
 def build_any(spec_path: Path, *, run: Optional[str] = None, **kw) -> Dict[str, Any]:
+    """Build a pack; a rebuilt report keeps its post-hoc exploration addendum."""
+    from alpha_research.research_pack.sync import (
+        current_addendum,
+        exploration_cells,
+        splice_exploration,
+        with_addendum,
+    )
+
     kind = spec_kind(spec_path)
+    if kind == "review" and not run:
+        raise ValueError("a review pack is built per run: pass run=<run_id>")
+    report = _report_path(spec_path, run)
+    kept = current_addendum(report)
+    explored = exploration_cells(report.parent / "notebook.ipynb")
     if kind == "review":
         from alpha_research.research_pack.review_pack import build_review
 
-        if not run:
-            raise ValueError("a review pack is built per run: pass run=<run_id>")
-        return build_review(run, **kw)
-    return (build if kind == "screen" else build_condition)(spec_path, **kw)
+        out = build_review(run, **kw)
+    else:
+        out = (build if kind == "screen" else build_condition)(spec_path, **kw)
+    if kept:
+        report.write_text(with_addendum(report.read_text(), kept))
+    if explored:
+        splice_exploration(report.parent / "notebook.ipynb", explored)
+    return out
 
 
 def check_any(spec_path: Path, *, run: Optional[str] = None, **kw) -> Dict[str, Any]:

@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional
 
 import yaml
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 SCHEMA_VERSION = 1
 HORIZONS = (1, 5, 21, 63)  # factory_config.yaml quick_screen.horizons_days
@@ -81,6 +81,11 @@ class SignalManifest(BaseModel):
     author: str = ""
     created: Optional[date] = None
     description: str = ""
+    # WP-2.8 fork (DX14): set by `ideas fork` when the spec starts from a saved stage of a
+    # recorded test — {idea, parent_idea, test, fingerprint, stage, family}. Provenance, not
+    # economics: not in the spec hash. A derived spec is judged after results were seen, so
+    # it stays in the parent's family (counted in its BH pass) and can never be `documented`.
+    derived_from: Optional[Dict[str, Any]] = None
 
     @field_validator("signal_id", "family")
     @classmethod
@@ -113,6 +118,23 @@ class SignalManifest(BaseModel):
             raise ValueError("target_universe contains duplicate tickers")
         return v
 
+    @model_validator(mode="after")
+    def _check_derived(self) -> "SignalManifest":
+        d = self.derived_from
+        if d is None:
+            return self
+        if self.evidence_tier != "novel":
+            raise ValueError(
+                "a derived spec (ideas fork) is derived after results: evidence_tier must be 'novel'"
+            )
+        fam = d.get("family")
+        if fam and fam != self.family:
+            raise ValueError(
+                f"a derived spec stays in its parent's family '{fam}' (got '{self.family}'), "
+                "so the family's BH pass counts it"
+            )
+        return self
+
     def spec_hash(self) -> str:
         """sha256 of the *economic* spec — the ledger's trial identity.
 
@@ -140,6 +162,8 @@ class SignalManifest(BaseModel):
 
     def to_yaml(self) -> str:
         data = self.model_dump(mode="json")
+        if data.get("derived_from") is None:
+            data.pop("derived_from", None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
 
