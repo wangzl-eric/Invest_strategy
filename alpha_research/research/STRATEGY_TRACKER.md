@@ -1441,7 +1441,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Research Inbox empty. Queue had no testable dispatchable card (IDEA-036 screened; IDEA-015/017/014
   data skips), so two new cards were written from the research brief's recent themes, in our own
   words: IDEA-051 *dollar-tightens-the-rest-of-the-world* (macro_regime, in_lake) and IDEA-052
-  *vol-spike-sellers-overshoot* (flow_positioning, in_lake), both `selected`.
+  *vol-spike-sellers-overshoot* (flow_positioning, in_lake); status left `unvalidated` until the run, as for IDEA-048.
 - Pre-registered (not run; run on the 2026-11-09 night unless vetoed):
   `dollar_trend_idea051` (n_trials 12; minus the 63-session log change of DTWEXBGS on EFA/VGK/EWJ/
   EEM/INDA/EMB, h21, monthly) and `vol_spike_idea052` (n_trials 8; log VIX over its 252-session

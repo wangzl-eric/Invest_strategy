@@ -1629,7 +1629,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-051"></a>
 ### IDEA-051 · dollar-tightens-the-rest-of-the-world
 
-`signal` · **status: selected** · **11/15**
+`signal` · **status: unvalidated** · **11/15**
 *source:* research brief, 2026-11-04 to 2026-11-06 (EM currency and dollar-index commentary; mechanism restated in our own words)
 *applies to:* Non-US equity and EM debt held through US-listed ETFs — EFA, VGK, EWJ, EEM, INDA, EMB here; the same read for any asset whose issuers or local banks fund in dollars.
 <!-- edges -->
@@ -1654,7 +1654,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-052"></a>
 ### IDEA-052 · vol-spike-sellers-overshoot
 
-`signal` · **status: selected** · **12/15**
+`signal` · **status: unvalidated** · **12/15**
 *source:* research brief, 2026-11-02 and 2026-11-06 (risk-off sessions with systematic de-leveraging; mechanism restated in our own words)
 *applies to:* US and non-US equity index ETFs — SPY, IWM, EFA, EEM here; any index where vol-target, risk-parity and trend AUM is large against market depth.
 <!-- edges -->
