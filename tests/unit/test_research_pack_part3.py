@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 
 import nbformat
+import pandas as pd
 import pytest
 from nbformat.v4 import new_code_cell, new_markdown_cell, new_output
 
@@ -323,3 +324,56 @@ def test_index_lists_every_test_and_links_notebooks_into_jupyterlab(
         'href="http://localhost:8888/lab/tree/alpha_research/research/signals/a/notebook.ipynb"'
         in link
     )
+
+
+# -- interactive charts (plotly) --------------------------------------------------------
+
+
+def test_interactive_charts_and_browser_pages(pack, tmp_path, monkeypatch):
+    import plotly.graph_objects as go
+
+    from alpha_research.research_pack import index as ix
+    from alpha_research.research_pack import iplots
+    from alpha_research.research_pack.report import screen_report
+
+    figs = iplots.figures_from("quick_screen", pack["store"])
+    assert {
+        "scores",
+        "ic",
+        "folds",
+        "decay",
+        "baselines",
+        "cumulative",
+        "native",
+    } <= set(figs)
+    assert all(isinstance(f, go.Figure) for f in figs.values())
+    assert iplots.preview(pd.DataFrame({"a": [1.0]}), "no dates") is None
+
+    screen_report(pack["m"], pack["store"], spec_dir=pack["dir"])
+    monkeypatch.setattr(ix, "repo_root", lambda: pack["root"])
+    monkeypatch.setattr(ix, "shared_path", lambda *p: tmp_path.joinpath(*p))
+    t = ix.Test(
+        "quick_screen",
+        "screen__planted",
+        "planted",
+        "signals/planted/signal.yaml",
+        "signals/planted",
+        "PASS",
+        "IC",
+        store=pack["store"],
+    )
+    home = ix.write_browser([t]).read_text()
+    assert "make research" in home and "Notion hub" in home
+    page = (tmp_path / "data/research_browser/tests/screen__planted.html").read_text()
+    assert 'src="../plotly.min.js"' in page
+    assert (
+        'data-src="../assets/screen__planted/figs/ic.json"' in page
+    )  # the report's IC chart is live
+    assert "report_assets/ic.png" not in page
+    assert (tmp_path / "data/research_browser/plotly.min.js").exists()
+    stage_json = list(
+        (tmp_path / "data/research_browser/assets/screen__planted").glob(
+            "03_scores__scores.json"
+        )
+    )
+    assert stage_json and "data" in json.loads(stage_json[0].read_text())

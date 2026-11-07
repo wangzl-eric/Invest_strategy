@@ -221,6 +221,9 @@ import pandas as pd
 from IPython.display import Markdown, display
 
 from alpha_research.research_pack import StageStore, plots
+from alpha_research.research_pack import iplots
+import plotly.io as pio
+pio.renderers.default = "plotly_mimetype+notebook"  # interactive in JupyterLab and in the exported HTML
 from alpha_research.research_pack.condition_pack import (
     battery_of, condition_native, condition_run_dir, rule_text,
 )
@@ -276,7 +279,7 @@ for name, value in traced.items():
     print(store.check(stage, name, value))
 print(f"both books start {books['start'].date()} (first rebalance where book and gate are live)")
 gate_live = books["gate"].loc[books["start"]:]
-plots.fig_lines(gate_live, "Gate by instrument (1 = fully invested)");
+iplots.lines(gate_live, "Gate by instrument (1 = fully invested)")
 """
 
 BACKTESTS = """\
@@ -287,7 +290,7 @@ with trace.capture() as traced_bt:
 for name, value in traced_bt.items():
     stage = "05_portfolio" if name.startswith("returns_") else "04_eval"
     print(store.check(stage, name, value))
-plots.fig_books({k: r.daily_returns for k, r in bt["results"].items()});
+iplots.books({k: r.daily_returns for k, r in bt["results"].items()})
 """
 
 BATTERY = """\

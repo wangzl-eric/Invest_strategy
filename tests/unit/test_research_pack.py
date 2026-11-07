@@ -104,6 +104,25 @@ def test_stage_store_round_trips_and_checks(tmp_path):
         store.check("03_scores", "scores", frame + 1.0)
     with pytest.raises(StageMismatch):
         store.check("06_verdict", "verdict", {"v": "FAIL", "p": 0.01})
+    # an ignored key is compared apart: a difference there is reported, never hidden,
+    # and it never excuses a difference anywhere else
+    drifted = {"v": "PASS", "p": 0.01, "env": {"unknown": ["XLE"]}}
+    store2 = StageStore(tmp_path / "env")
+    store2.write([("06_verdict", "verdict", drifted)], meta={})
+    msg = store2.check(
+        "06_verdict",
+        "verdict",
+        {**drifted, "env": {"unknown": []}},
+        ignore=("unknown",),
+    )
+    assert "environment differs at verdict.env.unknown" in msg
+    with pytest.raises(StageMismatch):
+        store2.check(
+            "06_verdict",
+            "verdict",
+            {**drifted, "p": 0.02, "env": {"unknown": []}},
+            ignore=("unknown",),
+        )
 
 
 def test_content_hash_sees_values_index_and_columns():

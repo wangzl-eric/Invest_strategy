@@ -39,6 +39,14 @@ RESEARCH = Path("alpha_research/research")
 # JupyterLab started by `make lab` serves the repo root on this port; links open a pack's
 # notebook there, live and editable (the save hook keeps its report in step).
 LAB_URL = os.environ.get("RESEARCH_LAB_URL", "http://localhost:8888/lab/tree/")
+QUICK_LINKS = (
+    ("🧭 Notion hub", "https://app.notion.com/p/40004b45ecf38194bb98f74957bc80a7"),
+    ("🧪 Experiments", "https://app.notion.com/p/5e21856bcef74d59911b19597e3e54b7"),
+    (
+        "📚 Research index (GitHub)",
+        "https://github.com/wangzl-eric/Invest_strategy/blob/main/alpha_research/research/RESEARCH_INDEX.md",
+    ),
+)
 INDEX_MD = RESEARCH / "RESEARCH_INDEX.md"
 KINDS = {
     "quick_screen": "Quick screens",
@@ -363,6 +371,7 @@ th { color: var(--mute); font-weight: 600; }
 .tabs button.on { color: var(--fg); border-bottom-color: var(--accent); }
 .pane { display:none; } .pane.on { display:block; }
 .report img { max-width: 100%; } .report table { width:auto; }
+.plot { width: 100%; min-height: 300px; margin: 8px 0; background: #fff; border-radius: 8px; }
 iframe { width:100%; height: 80vh; border:1px solid var(--line); border-radius: 8px; background:#fff; }
 details { border:1px solid var(--line); border-radius:8px; margin:8px 0; background:var(--card); }
 summary { cursor:pointer; padding:8px 12px; } summary .m { color:var(--mute); font-size:12px; margin-left:8px; }
@@ -371,6 +380,7 @@ pre { white-space: pre-wrap; font-size: 12px; background: var(--bg); padding: 8p
 .lab { display:inline-block; padding:6px 12px; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; margin: 4px 8px 4px 0; }
 .lab:hover { text-decoration:none; opacity:.9; } .lab.small { padding:1px 8px; font-size:12px; font-weight:500; }
 .hint { color: var(--mute); font-size: 12px; }
+.quick { display:flex; flex-wrap:wrap; gap:4px; margin-bottom: 12px; }
 .stage { margin-top: 18px; } .stage h3 { font-size: 15px; margin: 0 0 4px; }
 @media (max-width: 760px) { .wrap { display:block; } nav { width:auto; height:auto; position:static; } main { padding:16px; } }
 """
@@ -402,13 +412,21 @@ def _page(title: str, nav: str, body: str, depth: int) -> str:
     up = "../" * depth
     return f"""<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)}</title>
-<link rel="stylesheet" href="{up}style.css"></head><body><div class="wrap"><nav>
+<link rel="stylesheet" href="{up}style.css"><script src="{up}plotly.min.js"></script></head><body><div class="wrap"><nav>
 <a href="{up}index.html"><strong>Research browser</strong></a>{nav}</nav><main>{body}</main></div>
 <script>
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {{
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === b.dataset.p));
 }});
+// interactive charts load when they come into view (a closed stage or a hidden tab waits)
+const io = new IntersectionObserver(es => es.forEach(e => {{
+  if (!e.isIntersecting) return;
+  const el = e.target; io.unobserve(el);
+  fetch(el.dataset.src).then(r => r.json()).then(f => Plotly.newPlot(el, f.data, f.layout,
+    {{responsive: true, displaylogo: false}}));
+}}));
+document.querySelectorAll('.plot[data-src]').forEach(el => io.observe(el));
 </script></body></html>"""
 
 
@@ -427,23 +445,26 @@ def _nav(tests: List[Test], cur: Optional[str], depth: int) -> str:
 
 
 def _preview(value: Any, out: Path, title: str) -> Optional[str]:
-    import matplotlib.pyplot as plt
-
-    from alpha_research.research_pack import plots
-    from alpha_research.research_pack.report import _save_png
+    """An interactive preview of one stage, written as plotly JSON (loaded on demand)."""
+    from alpha_research.research_pack import iplots
 
     frame = value.to_frame() if isinstance(value, pd.Series) else value
-    if not isinstance(frame, pd.DataFrame) or not isinstance(
-        frame.index, pd.DatetimeIndex
+    if (
+        isinstance(frame, pd.DataFrame)
+        and isinstance(frame.index, pd.DatetimeIndex)
+        and len(frame) > 3000
     ):
+        frame = frame.resample("W-FRI").last()
+        title += " (weekly points; the notebook has every day)"
+    fig = iplots.preview(frame, title)
+    if fig is None:
         return None
-    num = frame.select_dtypes("number")
-    if num.empty or num.dropna(how="all").empty:
-        return None
-    fig = plots.fig_lines(num, title, max_lines=8)
-    _save_png(fig, out)
-    plt.close(fig)
+    out.write_text(fig.to_json())
     return out.name
+
+
+def _plot(src: str) -> str:
+    return f'<div class="plot" data-src="{src}"></div>'
 
 
 def _stage_html(t: Test, assets: Path, rel: str) -> str:
@@ -475,15 +496,12 @@ def _stage_html(t: Test, assets: Path, rel: str) -> str:
                     txt = txt[:20000] + "\n… (truncated)"
                 inner = f"<pre>{html.escape(txt)}</pre>"
             else:
-                img = None
-                if stage != "01_data":
-                    name = (
-                        re.sub(r"[^A-Za-z0-9_.-]", "_", f"{stage}__{e['name']}")
-                        + ".png"
-                    )
-                    img = _preview(value, assets / name, e["name"])
+                name = (
+                    re.sub(r"[^A-Za-z0-9_.-]", "_", f"{stage}__{e['name']}") + ".json"
+                )
+                img = _preview(value, assets / name, e["name"])
                 if img:
-                    inner += f'<img src="{rel}/{img}" alt="{html.escape(e["name"])}">'
+                    inner += _plot(f"{rel}/{img}")
                 frame = value.to_frame() if isinstance(value, pd.Series) else value
                 tail = frame.dropna(how="all").tail(5)
                 if tail.shape[1] > 12:
@@ -523,7 +541,28 @@ def _report_html(t: Test, assets: Path, rel: str) -> str:
         ),
         text,
     )
-    out = [f'<div class="report">{mistune.html(text)}</div>']
+    body = mistune.html(text)
+    # every chart the stages can redraw becomes interactive (same data as the PNG)
+    if t.store is not None:
+        from alpha_research.research_pack import iplots
+
+        try:
+            figs = iplots.figures_from(t.kind, t.store)
+        except (
+            Exception
+        ):  # noqa: BLE001 — a chart that cannot be redrawn stays a picture
+            figs = {}
+        (assets / "figs").mkdir(exist_ok=True)
+        for stem, fig in figs.items():
+            (assets / "figs" / f"{stem}.json").write_text(fig.to_json())
+        body = re.sub(
+            r'<img src="' + re.escape(f"{rel}/report_assets/") + r'([^"]+)\.png"[^>]*>',
+            lambda m: _plot(f"{rel}/figs/{m.group(1)}.json")
+            if m.group(1) in figs
+            else m.group(0),
+            body,
+        )
+    out = [f'<div class="report">{body}</div>']
     for v in sorted(src.glob("report.v*.md")):
         out.append(
             f"<h2>{v.name}</h2><div class='report'>{mistune.html(v.read_text())}</div>"
@@ -578,7 +617,7 @@ def _test_page(t: Test, tests: List[Test], root: Path) -> None:
                 )
                 for f in t.forks
             )
-            + f'<div class="hint">Needs <code>make lab</code> running (port 8888; the first visit asks '
+            + f'<div class="hint">Needs <code>make research</code> (or <code>make lab</code>) running (port 8888; the first visit asks '
             f"for the token it prints). Or: <code>jupyter lab {html.escape(nb_rel)}</code>. Cells you tag "
             "<code>report</code> in the Exploration section reach this report on save.</div></div>"
         )
@@ -617,6 +656,12 @@ def write_browser(tests: List[Test]) -> Path:
     root = shared_path("data", "research_browser")
     (root / "tests").mkdir(parents=True, exist_ok=True)
     (root / "style.css").write_text(CSS)
+    import plotly
+
+    shutil.copyfile(
+        Path(plotly.__file__).parent / "package_data" / "plotly.min.js",
+        root / "plotly.min.js",
+    )
     for t in tests:
         _test_page(t, tests, root)
     rows = []
@@ -642,13 +687,24 @@ def write_browser(tests: List[Test]) -> Path:
             )
         rows.append("</table>")
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    quick = (
+        '<div class="quick">'
+        + _lab("", "📓 JupyterLab", "lab small").replace(
+            f'href="{LAB_URL}"', f'href="{LAB_URL.rsplit("/tree/", 1)[0]}"'
+        )
+        + "".join(
+            f'<a class="lab small" href="{url}" target="_blank" rel="noopener">{label}</a>'
+            for label, url in QUICK_LINKS
+        )
+        + "</div>"
+    )
     body = (
-        "<h1>Research browser</h1>"
+        quick + "<h1>Research browser</h1>"
         f'<div class="sub">{len(tests)} tests · built {stamp} from the saved stages · '
         "each test: report, intermediate stages, replay notebook</div>"
-        '<p class="hint">To work in a notebook, start JupyterLab from the repo root with '
-        "<code>make lab</code> (port 8888, the research-pack save hook on); the <em>open ↗</em> links "
-        "then open each test's replay notebook, live and editable.</p>" + "".join(rows)
+        '<p class="hint">Start everything with <code>make research</code> (this browser on :8765 and '
+        "JupyterLab on :8888 with the research-pack save hook); the <em>open ↗</em> links then open each "
+        "test's replay notebook, live and editable.</p>" + "".join(rows)
     )
     (root / "index.html").write_text(
         _page("Research browser", _nav(tests, None, 0), body, 0)

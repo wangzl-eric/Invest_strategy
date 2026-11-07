@@ -44,6 +44,7 @@ python -m alpha_research.research_pack sync <notebook.ipynb>      # cells tagged
 python -m alpha_research.research_pack rerun <spec>               # today's code/data; moved numbers → report.vN.md; a verdict flip is held for the owner
 python -m alpha_research.ideas fork <IDEA> --from <spec> --stage <stage>/<name> ...   # derived card + starter notebook
 python -m alpha_research.research_pack index                      # RESEARCH_INDEX.md + local research browser (data/research_browser/)
+make research                                                     # index + browser on :8765 + JupyterLab :8888, prints every link
 make lab                                                          # JupyterLab :8888 with the research-pack save hook
 ```
 

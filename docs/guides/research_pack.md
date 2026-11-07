@@ -23,10 +23,16 @@ Where each test's pack lives:
 ## One place to see everything
 
 ```bash
-python -m alpha_research.research_pack index        # RESEARCH_INDEX.md + the local research browser
-python -m http.server --directory data 8765         # then open http://localhost:8765/research_browser/
-make lab                                            # JupyterLab on :8888, for the "open" links
+make research      # rebuild the index + browser, serve it on :8765, JupyterLab on :8888; prints every link
 ```
+
+(By hand: `python -m alpha_research.research_pack index`, `python -m http.server --directory data 8765`,
+`make lab`.) The same links sit at the top of the Notion Project Hub (*快捷入口 · Quick links*).
+
+**Charts are interactive** (plotly) in the notebooks and in the browser: zoom, hover for values,
+click a legend entry to hide a series, double-click to isolate it. `report.md` on GitHub keeps
+static PNGs (GitHub cannot run plotly); they are drawn from the same stages with the same data
+preparation, and the browser's Report tab swaps each one for its interactive twin.
 
 * [`alpha_research/research/RESEARCH_INDEX.md`](../../alpha_research/research/RESEARCH_INDEX.md)
   (committed, readable on GitHub): every recorded test with verdict, primary result, native replay,
