@@ -16,7 +16,7 @@
 > kept, with the gap recorded. **Every entry is a transferable mechanism, not a house call** — if it
 > could not be applied to a different market next year, it does not belong here.
 
-*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed.*
+*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed.*
 
 ---
 
@@ -103,6 +103,7 @@ conditioner / risk card with that evidence. Set it with
 | [016](#idea-016) | `regime` | **flat-balance-sheet-is-tightening** | 4 | 5 | 3 | **12** |
 | [018](#idea-018) | `method` | **effective-breadth-discount-for-self-correlated-strategies** | 3 | 5 | 4 | **12** |
 | [019](#idea-019) | `method` | **selector-must-span-total-expected-return** | 2 | 5 | 5 | **12** |
+| [052](#idea-052) | `signal` | **vol-spike-sellers-overshoot** | 4 | 3 | 5 | **12** |
 | [017](#idea-017) | `signal` | **capital-structure-valuation-wedge** | 4 | 4 | 3 | **11** |
 | [020](#idea-020) | `structure` | **buy-convexity-back-inside-the-risk-factor** | 5 | 4 | 2 | **11** |
 | [021](#idea-021) | `signal` | **administered-price-cpi-wedge** | 4 | 4 | 3 | **11** |
@@ -114,6 +115,7 @@ conditioner / risk card with that evidence. Set it with
 | [027](#idea-027) | `method` | **risk-attribution-selects-hedge-instrument** | 3 | 4 | 4 | **11** |
 | [028](#idea-028) | `method` | **decompose-the-headline-aggregate** | 2 | 5 | 4 | **11** |
 | [047](#idea-047) | `regime` | **vix-term-inversion-depth-is-the-stress-state** | 3 | 4 | 4 | **11** |
+| [051](#idea-051) | `signal` | **dollar-tightens-the-rest-of-the-world** | 4 | 3 | 4 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [030](#idea-030) | `signal` | **wam-drift-reveals-tenor-demand** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
@@ -844,7 +846,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 2+ reports**
 *applies to:* Levered risk-parity, vol-target and managed-volatility portfolios cross-asset; the flow lands in equity index and government bond futures. Applies wherever CTA/vol-target AUM is material relative to depth.
 <!-- edges -->
-*related:* [IDEA-006](#idea-006) not merged: OPPOSITE sign · [IDEA-040](#idea-040) when the cohort has no room left · [IDEA-036](#idea-036) how synchronised the triggers are · [IDEA-001](#idea-001) the portfolio that forces it
+*related:* [IDEA-006](#idea-006) not merged: OPPOSITE sign · [IDEA-040](#idea-040) when the cohort has no room left · [IDEA-036](#idea-036) how synchronised the triggers are · [IDEA-001](#idea-001) the portfolio that forces it · [IDEA-052](#idea-052) being paid to take the other side
 *literature:* [bridgewater2012](../papers/paper_notes_bridgewater2012.md)
 *card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
 *sketch:* — method: changes how we research or size, not a trade on its own
@@ -870,7 +872,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md)
 *applies to:* Any carry book: EM FX, G10 FX, and by extension cross-currency-funded credit, rates or commodity carry.
 <!-- edges -->
-*related:* [IDEA-019](#idea-019) selector must span the funder · [IDEA-020](#idea-020) the convexity of the funding leg · [IDEA-026](#idea-026) annualise the carry pickup · [IDEA-011](#idea-011) the official reaction on the funding leg
+*related:* [IDEA-019](#idea-019) selector must span the funder · [IDEA-020](#idea-020) the convexity of the funding leg · [IDEA-026](#idea-026) annualise the carry pickup · [IDEA-011](#idea-011) the official reaction on the funding leg · [IDEA-051](#idea-051) the same dollar factor as a timing signal
 *literature:* [asness2013_fx](../papers/paper_notes_asness2013_fx.md) · [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md) · [du_tepper_verdelhan2018](../papers/paper_notes_du_tepper_verdelhan2018.md)
 *study:* [2026-03-27_global_macro_trading_gliner](../books/2026-03-27_global_macro_trading_gliner/gmt_book_briefing.md)
 *platform:* [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
@@ -1524,7 +1526,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
 *applies to:* Any equity sleeve that can be cut or hedged on a daily clock — SPY/QQQ/IWM and the sector ETFs here; the same read from VSTOXX term structure on Euro Stoxx, and from front-vs-second-month implied vol on any index option market with a listed curve.
 <!-- edges -->
-*related:* [IDEA-001](#idea-001) the other stress-state variable · [IDEA-009](#idea-009) an ex-ante read of crash duration
+*related:* [IDEA-001](#idea-001) the other stress-state variable · [IDEA-009](#idea-009) an ex-ante read of crash duration · [IDEA-052](#idea-052) the opposite use of the same stress read
 *card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `conditioner`
 *sketch:* VIX/VIX3M above ~1.10 → cut the equity sleeve; shallow inversion is not a signal
 
@@ -1552,6 +1554,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *related:* [IDEA-024](#idea-024) the volatility case of horizon matching · [IDEA-037](#idea-037) the vol estimate it scales by
 *card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `risk`
 *sketch:* — method: changes how we research or size, not a trade on its own
+*screen:* 2026-11-07 · **PROVISIONAL** · [`cond_vol_blend_track_a_rp`](../../alpha_research/research/conditions/cond_vol_blend_track_a_rp/condition.yaml) · spec `1615ca1adcc4` · conditional FAIL as gate on `multi_asset_risk_parity` (cond_vol_blend_track_a_rp): Δsharpe -8.17% (t -1.64, BH p 1.000)
 
 **Statement.** Volatility does not mean-revert at one speed. A shock's first leg fades in days to a few weeks, but the calm or stressed regime it belongs to persists for about a year. A single half-life — one EWMA span, one OU κ — blends the two, so it is too slow to follow a spike and too fast to remember the regime. Size with a two-factor estimate (fast + slow component), or at minimum a half-life matched to the holding horizon, instead of ln2/κ from a one-session fit.
 
@@ -1622,6 +1625,56 @@ The source note evidences the second half without stating it: in its 1-month gri
 **Evidence so far.** Published, not ours: Cieslak (2018); Piazzesi & Swanson (2008) as the counterweight. *Added 2026-11-01:* the ZQ quick screen **failed** (IC 0.069, t 0.58, BH p 0.70, below every baseline, folds positive 2/5, IC −0.110 in the first half and +0.248 in the second); priced cuts did not predict duration returns over 2010-06 to 2025-04 ([review](../../alpha_research/research/strategies/track_c_duration_2026-10-28/proposal.md)).
 
 **To test later.** The ZQ quick screen on SHY/IEI/IEF/TLT/ZROZ from 2010-06 to the embargo clock; an SR3 version (better one-year coverage, 2018+); FRED DGS2 − DFF as a live-feasible proxy if either passes.
+
+<a id="idea-051"></a>
+### IDEA-051 · dollar-tightens-the-rest-of-the-world
+
+`signal` · **status: selected** · **11/15**
+*source:* research brief, 2026-11-04 to 2026-11-06 (EM currency and dollar-index commentary; mechanism restated in our own words)
+*applies to:* Non-US equity and EM debt held through US-listed ETFs — EFA, VGK, EWJ, EEM, INDA, EMB here; the same read for any asset whose issuers or local banks fund in dollars.
+<!-- edges -->
+*related:* [IDEA-023](#idea-023) the construction view of the same dollar factor
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
+*sketch:* minus the 63-session log change of the broad trade-weighted dollar (FRED DTWEXBGS, PIT) → the same score on EFA, VGK, EWJ, EEM, INDA, EMB; 21-session horizon, monthly rebalance
+
+**Statement.** A falling dollar loosens financial conditions everywhere outside the US, and the loosening is slow, so the dollar's recent trend is a state variable for non-US assets: after the broad dollar has weakened over a quarter, non-US equities and EM debt earn more over the next month than after it has strengthened.
+
+**Mechanism — who pays, why it persists.** Much of the world's non-US corporate and sovereign debt, and much of global bank funding, is in dollars. When the dollar rises, those borrowers' debt grows against their local-currency income and the dollar balance sheets of the banks that lend to them shrink, so credit to them tightens; when it falls, the reverse. The constrained party is the dollar-indebted borrower and the dollar-funded lender, who must cut risk when the dollar rises whatever the price. It persists because dollar moves are themselves slow and trend-like (reserve managers and policy smooth them), and because USD-benchmarked investors treat the currency leg as noise rather than as the funding state it is.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **4/5** | A named constrained party (dollar borrowers and dollar-funded banks) and a published risk-taking channel. Not 5: the same dollar move is also an outcome of global growth news, so cause and effect are mixed. |
+| Durability | **3/5** | Dollar dominance in debt and funding is decade-scale, but the link weakens when EM borrowers shift to local-currency debt, and a well-known factor can be priced in quickly. |
+| Testability | **4/5** | DTWEXBGS is in the lake from 2006-01 (verified FRED ingest, PIT lag 1 day) and all six ETFs are in the core pool, giving about 19 years to the embargo clock. Not 5: one broad index, no EM-only dollar series. |
+
+**Evidence so far.** Published, not ours: the BIS line of work on the dollar as a global risk factor — Bruno & Shin (2015) on the risk-taking channel of currency appreciation, and Avdjiev, Du, Koch & Shin (2019) on dollar strength, bank leverage and cross-border lending. The recent brief notes only pair a flat dollar index with calls for EM currency strength; anecdotal. Nothing tested here yet. The obvious risk is that the score is EM price momentum under another name; the 12-1 momentum baseline in the screen checks that.
+
+**To test later.** The quick screen above to the 2025-03-25 clock; an EM-minus-DM spread version (EEM/EMB vs EFA/VGK) as a cross-section; whether the effect sits in dollar-strengthening months only (asymmetry).
+
+<a id="idea-052"></a>
+### IDEA-052 · vol-spike-sellers-overshoot
+
+`signal` · **status: selected** · **12/15**
+*source:* research brief, 2026-11-02 and 2026-11-06 (risk-off sessions with systematic de-leveraging; mechanism restated in our own words)
+*applies to:* US and non-US equity index ETFs — SPY, IWM, EFA, EEM here; any index where vol-target, risk-parity and trend AUM is large against market depth.
+<!-- edges -->
+*related:* [IDEA-022](#idea-022) the forced flow it is paid to absorb · [IDEA-047](#idea-047) the opposite use of the same stress read
+*card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `in_lake` · role `alpha`
+*sketch:* log(VIX / its trailing 252-session median) (FRED VIXCLS, PIT) → the same score on SPY, IWM, EFA, EEM; long more after spikes; 21-session horizon, weekly rebalance
+
+**Statement.** When implied volatility jumps well above its normal level, rule-based sellers cut equity exposure regardless of value, so prices fall past what the news justifies and recover over the following weeks. Forward one-month equity returns should rise with how far VIX sits above its own trailing median.
+
+**Mechanism — who pays, why it persists.** Vol-target funds, levered risk parity, trend followers and short-gamma dealers all reduce equity exposure mechanically when volatility rises ([IDEA-022](#idea-022)); they are price-insensitive and bound by risk limits and margin. Whoever buys from them provides liquidity at the worst moment and is paid a premium for it — the same premium that makes the variance risk premium largest right after spikes. It persists because the natural liquidity providers' own risk budgets shrink at exactly that moment (limits to arbitrage), and because the buyer carries real crash risk: in 2008 a spike kept going for months. It is a compensated risk, not free money.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **4/5** | Names the forced sellers and why they must sell; the premium is compensation for crash risk. Not 5: part of a high VIX is genuine bad news, and the signal cannot tell forced selling from repricing. |
+| Durability | **3/5** | Vol-target and risk-parity AUM keeps the forced flow alive, but backstops and buy-the-dip retail flow have shortened the overshoots since 2010, which may shrink the premium. |
+| Testability | **5/5** | VIXCLS is in the lake from 1990 (verified FRED ingest, PIT lag 1 day) and all four ETFs are in the core pool. |
+
+**Evidence so far.** Published, not ours: Bollerslev, Tauchen & Zhou (2009) find the variance risk premium predicts equity returns at monthly to quarterly horizons; Nagel (2012) shows short-term reversal profits — the return to liquidity provision — rise with VIX. Ours, indirect: the VIX/VIX3M inversion gate ([IDEA-047](#idea-047)) cut exposure in stress and failed on the equity risk-parity book, consistent with selling after spikes being the paid side's counterparty.
+
+**To test later.** The quick screen above to the 2025-03-25 clock; a conditional version that sizes an equity sleeve up after spikes; a split by whether the spike came with a credit-spread blowout (repricing) or not (forced flow).
 
 ---
 

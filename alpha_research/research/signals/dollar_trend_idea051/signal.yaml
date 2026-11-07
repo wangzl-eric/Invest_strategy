@@ -1,0 +1,46 @@
+# 2026-11-08: created by Claude (research autopilot, DX11/DX13, SCREEN-051) — PRE-REGISTRATION,
+# committed before any run. Runs once, at the next nightly run after its 24-hour veto window,
+# with --clock 2025-03-25 (DX2). Never re-run or tweaked after the result.
+# - Mechanism (IDEA-051): a falling broad dollar loosens dollar funding for non-US borrowers and
+#   dollar-funded banks, and dollar moves are slow, so the trailing dollar change is a state for
+#   non-US assets. Prediction: minus the 63-session log change of FRED DTWEXBGS has a positive
+#   IC with forward 21-session excess returns of non-US equity and EM debt ETFs.
+# - Window 63 sessions (one quarter): the mechanism works through credit conditions, which move
+#   over quarters; a month is mostly noise in a broad index. Horizon 21 with monthly rebalance:
+#   the standard monthly clock for a slow macro state (the funding effect is gradual, not a jump).
+# - Universe: every non-US equity and EM debt ETF in the core pool (EFA, VGK, EWJ, EEM, INDA,
+#   EMB). Ambiguous choices, standard option taken: the same score on every target (one dollar
+#   state), raw log change (no z-score), the broad index rather than an EM-only basket (the only
+#   one in the lake). EWJ kept although the yen is itself a funding currency — dropping it after
+#   thinking about it would be a choice made on a guess about the result.
+# - Data: DTWEXBGS (FRED, in the lake since 2006-01, PIT lag 1 day, signed-off FRED ingest).
+# - n_trials = 12: window 63 vs 21 vs 126 (3) x universe all non-US vs EM only (2) x horizon
+#   21 vs 63 (2). Only this one spec is run.
+schema_version: 1
+signal_id: dollar_trend_idea051
+family: macro_regime
+idea_ids: [IDEA-051]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: dollar_trend
+inputs:
+  - kind: etf_bars
+    ids: [EFA, VGK, EWJ, EEM, INDA, EMB]
+  - kind: fred
+    ids: [DTWEXBGS, DTB3]
+target_universe: [EFA, VGK, EWJ, EEM, INDA, EMB]
+params:
+  series: DTWEXBGS
+  window: 63
+  targets: [EFA, VGK, EWJ, EEM, INDA, EMB]
+n_trials: 12
+start: "2006-01-01"
+author: claude
+created: 2026-11-08
+description: >
+  Minus the 63-session log change of the broad trade-weighted dollar (FRED DTWEXBGS), the same
+  score on every non-US equity and EM debt ETF: positive = the dollar has been falling. Monthly
+  horizon, monthly rebalance.
