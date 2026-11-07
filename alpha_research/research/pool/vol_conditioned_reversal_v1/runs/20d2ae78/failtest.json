@@ -1,0 +1,88 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "0e67a69b8e27dd7a",
+  "kind": "review",
+  "nw_lag": 5,
+  "primary": "native replay at design capital (net daily return)",
+  "primary_is_ic": false,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": 0.039099714532903784,
+            "sharpe": 0.44146104104591677
+          },
+          "out": {
+            "ann_return": 0.0015699343584302525,
+            "sharpe": 0.038175396927888725
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": 0.03409746002454953,
+            "sharpe": 0.38604903357140213
+          },
+          "out": {
+            "ann_return": 0.0018882558370468803,
+            "sharpe": 0.04581968661624647
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": 0.03752978017447359,
+      "diff_t": 0.640987295707602,
+      "in_mean": 0.039099714532903784,
+      "n_days": 6515,
+      "n_in": 575,
+      "out_mean": 0.0015699343584302525,
+      "outcome": "holds up there",
+      "proxy": "equity_bear",
+      "share_in": 0.08825786646201074,
+      "when": "A bear market in which sector losers keep losing (trends, not liquidity shocks)"
+    },
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": -0.008039415716328055,
+            "sharpe": -0.19556872926552588
+          },
+          "out": {
+            "ann_return": 0.0067401733527331555,
+            "sharpe": 0.1401774628641761
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": -0.006004298028112182,
+            "sharpe": -0.14665639410334663
+          },
+          "out": {
+            "ann_return": 0.006280688287455375,
+            "sharpe": 0.1305123577731623
+          }
+        }
+      },
+      "description": "10-year Treasury yield up more than 50bp over 63 trading days",
+      "diff": -0.014779589069061048,
+      "diff_t": -0.6107623941283887,
+      "in_mean": -0.008039415716328055,
+      "n_days": 6515,
+      "n_in": 819,
+      "out_mean": 0.0067401733527331555,
+      "outcome": "fails there",
+      "proxy": "rates_rising",
+      "share_in": 0.12570990023023793,
+      "when": "A rates shock re-prices sectors on fundamentals, not order flow"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no market-maker capacity series in the lake",
+      "when": "Competition among liquidity providers compresses the reversal below trading costs"
+    }
+  ],
+  "test": "vol_conditioned_reversal_v1@20d2ae78"
+}

@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 IDEA-036 as a gate: when the cross-sectional dispersion of the 18 Track A ETFs' distance to their breakout triggers (vol units) is in the bottom quintile of its own history (expanding, no future data), the panel's trend triggers are aligned and a common shock should fire synchronised flow, so the Track A risk-parity core holds half its risky weights (rest in SGOV/BIL) until the next monthly rebalance. Primary: Newey-West t of the daily difference of vol-matched excess returns (gated minus ungated), BH in the multi_asset_risk_parity family; PASS at BH p <= 0.067 and a positive delta.
 
+## Thesis
+
+**Economic rationale.** When the Track A markets all sit near their trend triggers at once, a common shock fires synchronised flow through shared dealer balance sheets; halving the risk-parity core then avoids the amplified moves.
+
+**What it earns — Risk premium.** A premium for warehousing the risk of a synchronised trigger cascade through thin dealer books — earned by those who supply liquidity into it, and avoided by stepping back when triggers align.
+
+**When it fails.**
+
+- Calm markets with abundant dealer capacity absorb aligned triggers — proxy `low_vol`
+- A shock big enough to move every market whatever its distance to trigger — proxy `vol_spike`
+- Trend-follower assets are too small to move prices — not measured: no trend-follower AUM series in the lake
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

@@ -31,6 +31,8 @@ from typing import Any, Dict, List, Literal, Optional
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from alpha_research.signals.thesis import Thesis
+
 SCHEMA_VERSION = 1
 HORIZONS = (1, 5, 21, 63)  # factory_config.yaml quick_screen.horizons_days
 INPUT_KINDS = ("etf_bars", "fred", "futures_curve")
@@ -86,6 +88,9 @@ class SignalManifest(BaseModel):
     # economics: not in the spec hash. A derived spec is judged after results were seen, so
     # it stays in the parent's family (counted in its BH pass) and can never be `documented`.
     derived_from: Optional[Dict[str, Any]] = None
+    # DX16: rationale, what it earns, when it fails. Economics in prose, not in the
+    # spec hash; required for committed specs and for running a new trial.
+    thesis: Optional[Thesis] = None
 
     @field_validator("signal_id", "family")
     @classmethod
@@ -139,7 +144,7 @@ class SignalManifest(BaseModel):
         """sha256 of the *economic* spec — the ledger's trial identity.
 
         Identity, provenance and prose (``signal_id``, ``idea_ids``, tier,
-        author, dates, description) are excluded: renaming a spec is not a new
+        author, dates, description, thesis) are excluded: renaming a spec is not a new
         trial, changing what it computes or how it is judged is.
         """
         spec = {
@@ -162,8 +167,9 @@ class SignalManifest(BaseModel):
 
     def to_yaml(self) -> str:
         data = self.model_dump(mode="json")
-        if data.get("derived_from") is None:
-            data.pop("derived_from", None)
+        for key in ("derived_from", "thesis"):
+            if data.get(key) is None:
+                data.pop(key, None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
 

@@ -533,8 +533,21 @@ def review_notebook(snapshot_rel: str, run_id: str, manifest, recorded: Dict[str
 # ---------------------------------------------------------------------------
 
 
+def _current_thesis(strategy_id: str):
+    from alpha_research.backtests.strategies.manifest import load_manifest
+
+    path = repo_root() / POOL_ROOT / strategy_id / "manifest.yaml"
+    return load_manifest(path).thesis if path.exists() else None
+
+
 def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) -> Path:
-    from alpha_research.research_pack.report import FINGERPRINT_TAG, _f, _pct, _save_png
+    from alpha_research.research_pack.report import (
+        FINGERPRINT_TAG,
+        _f,
+        _pct,
+        _save_png,
+        thesis_section,
+    )
 
     rec = store.manifest()
     fp = rec["fingerprint"]
@@ -594,6 +607,13 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
         "## Strategy",
         "",
         (getattr(manifest, "description", "") or manifest.name or "—").strip(),
+        "",
+        "## Thesis",
+        "",
+        "As stated in the pool manifest (DX16; the thesis is outside the spec hash, so a "
+        "run recorded before it was written still answers to it).",
+        "",
+        thesis_section(_current_thesis(manifest.strategy_id), out_dir),
         "",
         "| | |",
         "|---|---|",

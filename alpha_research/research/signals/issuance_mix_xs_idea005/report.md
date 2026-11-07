@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Issuance share minus Fed purchase share by curve sector (both as a share of total nominal coupon issuance over 63 sessions), z-scored against each sector's own 3-year history and sign-flipped: the sector with the most abnormal private absorption need scores lowest. Cross-section of SHY / IEF / TLT.
 
+## Thesis
+
+**Economic rationale.** Issuance and the central bank's purchase taper decide which curve sector loses its price-insensitive bid; a tenor whose supply outruns what its mandated buyers can absorb must cheapen until price-sensitive investors take it.
+
+**What it earns — Mispricing.** The losing sector is overpriced while demand-side models ignore issuance mix and the price-insensitive holders (central bank, LDI) set its price; the correction needs balance sheet, negative carry and a multi-quarter horizon, which keeps it unarbitraged.
+
+**When it fails.**
+
+- The central bank resumes purchases and absorbs the supply — proxy `qe_expanding`
+- A large level move in rates swamps relative-supply effects — proxy `rates_rising`
+- Mandated buyers change how much duration they absorb (a liability or regulatory change) — not measured: no insurer or pension demand series in the lake
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

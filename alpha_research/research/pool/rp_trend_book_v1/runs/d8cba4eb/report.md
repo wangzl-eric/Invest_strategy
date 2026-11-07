@@ -11,6 +11,23 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb); the manifest 
 
 First book built with the WP-5.1 allocator. Five asset-class sleeves over the 18 ETFs both trend tests used (equal risk per ETF inside a sleeve), ERC across sleeves on a Ledoit-Wolf covariance with each sleeve's ex-ante risk share <= 40%, netted and vol-targeted to 10% with gross <= 1.5 (both from factory_config; gross binds), per-ETF cap 0.25. The IDEA-037 trend gate (clip(ew_z(ewmac_multi, breakout_multi), 0, 2)/2 per ETF) is applied after leverage, so gated-out weight sits in SGOV/BIL. Drawdown tiers -10% halve / -20% flatten (factory_config) with the owner's re-entry rules, checked daily. Monthly, t+1 open, IBKR Tiered + 5 bps. Insurance, not alpha: judged against a vol-matched 60/40 (P1-P3, reported, not gating).
 
+## Thesis
+
+As stated in the pool manifest (DX16; the thesis is outside the spec hash, so a run recorded before it was written still answers to it).
+
+**Economic rationale.** Equity, duration, credit, inflation-linked and commodity sleeves each carry a risk premium; balancing their risk contributions harvests all of them at a steady 10% volatility, and a trend gate cuts a sleeve while its own trend is down, trimming the long declines.
+
+**What it earns — Risk premium.** A diversified bundle of risk premia — equity, term, credit and inflation risk — paid to the holder of each; the trend gate adds crisis timing, paid for with whipsaws.
+
+**When it fails.**
+
+- Stocks and bonds fall together, so the diversification between sleeves collapses (2022) — proxy `stock_bond_corr_positive`
+- An inflation shock in which rates rise across the curve — proxy `rates_rising`
+- A sharp rebound after a bear market whipsaws the trend gate — proxy `bear_rebound`
+- A fast crash shorter than the gate's lookback — proxy `vol_spike`
+
+Checked against the data: [failtest.md](failtest.md).
+
 | | |
 |---|---|
 | runner | `alpha_research.backtests.runners.allocator_book:build_weights` |

@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Carver multi-speed EWMAC (EMA fast vs 4x fast, fast = 8/16/32/64) over price vol, published forecast scalars, capped +-20, equal-weight across speeds, /10. Continuous trend forecast per ETF; monthly horizon and rebalance (Track A construction is monthly).
 
+## Thesis
+
+**Economic rationale.** Investors under-react to slow news and herd late, and mandate-driven hedgers let moves persist; a multi-speed moving-average crossover follows those persistent moves in each ETF.
+
+**What it earns — Risk premium.** Trend is short reversals: it pays an insurance-like premium in whipsaw markets and is paid in persistent moves, which gives its convex, crisis-friendly payoff.
+
+**When it fails.**
+
+- A sharp rebound after a bear market (a momentum crash) — proxy `bear_rebound`
+- A crash shorter than the lookback — proxy `vol_spike`
+- Choppy, trendless markets — not measured: no trend-strength proxy that does not reuse the signal itself
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

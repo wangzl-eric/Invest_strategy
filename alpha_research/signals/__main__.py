@@ -4,6 +4,9 @@
     python -m alpha_research.signals condition <condition.yaml> [--clock] [--no-ledger] [--writeback]
     python -m alpha_research.signals list                 # registered features and signals
     python -m alpha_research.signals ledger [--family F]  # screen history
+    python -m alpha_research.signals failtest <spec> [--run RUN]  # thesis fail conditions vs data (DX16)
+
+A recorded screen (no --no-ledger) refuses a spec without a thesis block (DX16).
 """
 
 from __future__ import annotations
@@ -45,11 +48,20 @@ def main(argv=None) -> int:
         action="store_true",
         help="also record the result on X's IDEAS cards (as a PROVISIONAL line)",
     )
+    ft = sub.add_parser(
+        "failtest",
+        help="split a recorded test by its thesis failure conditions (DX16)",
+    )
+    ft.add_argument("spec", help="signal.yaml, condition.yaml or pool manifest.yaml")
+    ft.add_argument("--run", help="review run id (pool manifests; default: the latest)")
+    ft.add_argument("--no-write", action="store_true", help="print, do not write files")
     sub.add_parser("list", help="registered features and signals")
     lg = sub.add_parser("ledger", help="screen history")
     lg.add_argument("--family")
     args = parser.parse_args(argv)
 
+    if args.cmd in ("screen", "condition") and not args.no_ledger:
+        _require_thesis(args.manifest if args.cmd == "screen" else args.spec)
     if args.cmd == "screen":
         from alpha_research.signals.screen import screen
 
@@ -72,6 +84,15 @@ def main(argv=None) -> int:
         if args.writeback and result["ledger"]["recorded"]:
             _write_back_condition(result, args.spec)
         return 0
+    if args.cmd == "failtest":
+        from alpha_research.signals.failtest import run_failtest
+
+        res = run_failtest(args.spec, run=args.run, write=not args.no_write)
+        for r in res["rows"]:
+            print(f"{r['outcome']:28s} {r['proxy'] or '-':26s} {r['when']}")
+        if not args.no_write:
+            print(f"-> failtest.md for {res['test']}")
+        return 0
     if args.cmd == "list":
         from alpha_research.signals.registry import features, signals
 
@@ -93,6 +114,18 @@ def main(argv=None) -> int:
     ]
     print("no screens recorded" if df.empty else df[cols].to_string(index=False))
     return 0
+
+
+def _require_thesis(path: str) -> None:
+    """DX16: a recorded trial states its economics first."""
+    import yaml
+
+    from alpha_research.signals.thesis import Thesis, ThesisMissing
+
+    raw = yaml.safe_load(open(path)) or {}
+    if not raw.get("thesis"):
+        raise SystemExit(str(ThesisMissing(f"{path} has no thesis block (DX16)")))
+    Thesis.model_validate(raw["thesis"])
 
 
 def _write_back(result: dict, manifest_path: str) -> None:

@@ -1,0 +1,59 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "7822988085743eb8",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-05-06",
+  "rows": [
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.5407000036896029,
+            "sharpe": -1.9678196484964137
+          },
+          "out": {
+            "ann_return": 0.09362167529265229,
+            "sharpe": 0.7072153756587153
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.12840368045279982,
+            "sharpe": -0.644377227719888
+          },
+          "out": {
+            "ann_return": -0.015089976851096079,
+            "sharpe": -0.16604286147259859
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": -0.1516856310150342,
+      "diff_t": -1.1476230408213621,
+      "in_mean": -0.18396890265192878,
+      "n_days": 4809,
+      "n_in": 369,
+      "out_mean": -0.032283271636894595,
+      "outcome": "fails there",
+      "proxy": "vol_spike",
+      "share_in": 0.07673112913287586,
+      "when": "A volatility shock de-levers the whole cohort at once"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no trend-persistence proxy independent of the signal",
+      "when": "A persistent trend keeps the cohort saturated for months"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no trend-follower holdings in the lake",
+      "when": "The replicated position drifts from what trend followers actually hold"
+    }
+  ],
+  "test": "trend_saturation_track_a_idea040"
+}

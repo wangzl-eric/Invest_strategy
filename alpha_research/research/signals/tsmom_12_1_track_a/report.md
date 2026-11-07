@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Time-series momentum on the Track A ETF lake: the 12-1 total return over its 63-day realised vol, per ETF (Moskowitz, Ooi & Pedersen 2012). Continuous score, monthly horizon and rebalance.
 
+## Thesis
+
+**Economic rationale.** Investors under-react to slow news and herd late, and mandate-driven hedgers let moves persist; the sign of the 12-1 month return, sized by volatility, follows those moves across the asset classes.
+
+**What it earns — Risk premium.** Trend is short reversals: it pays an insurance-like premium in whipsaw markets and is paid in persistent moves, which gives its convex, crisis-friendly payoff.
+
+**When it fails.**
+
+- A sharp rebound after a bear market (a momentum crash) — proxy `bear_rebound`
+- A crash shorter than the lookback — proxy `vol_spike`
+- Choppy, trendless markets — not measured: no trend-strength proxy that does not reuse the signal itself
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

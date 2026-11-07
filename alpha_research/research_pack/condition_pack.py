@@ -433,7 +433,13 @@ def condition_figures(store: StageStore) -> Dict[str, Any]:
 def condition_report(
     spec: C.ConditionSpec, store: StageStore, *, spec_dir: Path
 ) -> Path:
-    from alpha_research.research_pack.report import FINGERPRINT_TAG, _f, _pct, _save_png
+    from alpha_research.research_pack.report import (
+        FINGERPRINT_TAG,
+        _f,
+        _pct,
+        _save_png,
+        thesis_section,
+    )
 
     rec = store.manifest()
     fp = rec["fingerprint"]
@@ -492,6 +498,10 @@ def condition_report(
         "## Question",
         "",
         spec.description.strip() or "—",
+        "",
+        "## Thesis",
+        "",
+        thesis_section(spec.thesis, spec_dir),
         "",
         "## Spec",
         "",

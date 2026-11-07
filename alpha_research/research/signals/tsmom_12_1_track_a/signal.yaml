@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-10-24: created by Claude (WP-2.2) as the first quick screen run end to end (IDEA-037).
 # evidence_tier is "novel" (the stricter DSR gate) until the owner sets the tier on the IDEA-037
 # card (WP-2.4); the ledger fixes it on the first recorded screen.
@@ -28,3 +30,19 @@ created: 2026-10-24
 description: >
   Time-series momentum on the Track A ETF lake: the 12-1 total return over its 63-day realised
   vol, per ETF (Moskowitz, Ooi & Pedersen 2012). Continuous score, monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    Investors under-react to slow news and herd late, and mandate-driven hedgers let moves persist;
+    the sign of the 12-1 month return, sized by volatility, follows those moves across the asset classes.
+  earns:
+    source: risk_premium
+    detail: >-
+      Trend is short reversals: it pays an insurance-like premium in whipsaw markets and is paid in
+      persistent moves, which gives its convex, crisis-friendly payoff.
+  fails_when:
+  - when: A sharp rebound after a bear market (a momentum crash)
+    proxy: bear_rebound
+  - when: A crash shorter than the lookback
+    proxy: vol_spike
+  - when: Choppy, trendless markets
+    unmeasured: no trend-strength proxy that does not reuse the signal itself

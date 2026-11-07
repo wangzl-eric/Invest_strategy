@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 IDEA-001: the trailing 126-day SPY-TLT daily-return correlation rho is the growth-vs-inflation shock-mix regime. Duration ETFs (TLT, IEF) score -rho (hold them while they hedge equities); real-asset diversifiers (TIP, GLD, GSG) score +rho (hold them when bonds stop hedging). Continuous score, monthly horizon and rebalance.
 
+## Thesis
+
+**Economic rationale.** The trailing stock-bond correlation reveals which shock dominates: while it is negative, duration hedges equities and earns its premium; while it is positive, inflation shocks hit both, and real assets diversify instead.
+
+**What it earns — Risk premium.** The diversification premium for holding the state in which stocks and bonds fall together; as a conditioner it earns by timing that risk — holding duration while it insures equities and real assets when it does not.
+
+**When it fails.**
+
+- An inflation shock flips the correlation faster than a 63–126 day window can see — proxy `rates_rising`
+- Central-bank buying lifts stocks and bonds together, so leaving bonds gives up their rally — proxy `qe_expanding`
+- A deep equity crash turns the correlation negative again within weeks — proxy `equity_bear`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

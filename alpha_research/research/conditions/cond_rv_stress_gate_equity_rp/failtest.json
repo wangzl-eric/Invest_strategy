@@ -1,0 +1,117 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "02ddcf19cf00028d",
+  "kind": "condition",
+  "nw_lag": 5,
+  "primary": "gated minus ungated net return (what the gate adds)",
+  "primary_is_ic": false,
+  "research_clock": "2025-04-25",
+  "rows": [
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.2832895018982158,
+            "sharpe": 3.861309424602267
+          },
+          "out": {
+            "ann_return": 0.026490337316042657,
+            "sharpe": 0.23788505530826343
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.30234553015165416,
+            "sharpe": 3.773422302393543
+          },
+          "out": {
+            "ann_return": 0.024533467583659048,
+            "sharpe": 0.21190671141213543
+          }
+        }
+      },
+      "description": "SPY down over 12 months but up more than 5% over the last month: the momentum-crash setting",
+      "diff": -0.02101289798582038,
+      "diff_t": -0.5574628871016674,
+      "in_mean": -0.019056028253438394,
+      "n_days": 4316,
+      "n_in": 191,
+      "out_mean": 0.0019568697323836073,
+      "outcome": "fails there",
+      "proxy": "bear_rebound",
+      "share_in": 0.044253938832252086,
+      "when": "A V-shaped rebound right after the volatility peak"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.019282146931841913,
+            "sharpe": 0.15869423816756326
+          },
+          "out": {
+            "ann_return": 0.049036857449067425,
+            "sharpe": 0.47856210422240447
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.01321944623901269,
+            "sharpe": 0.10038615393321434
+          },
+          "out": {
+            "ann_return": 0.05104179964435078,
+            "sharpe": 0.49670724577064695
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": 0.008067642888111189,
+      "diff_t": 0.48941409708378686,
+      "in_mean": 0.006062700692829235,
+      "n_days": 4316,
+      "n_in": 1622,
+      "out_mean": -0.00200494219528336,
+      "outcome": "holds up there",
+      "proxy": "qe_expanding",
+      "share_in": 0.3758109360518999,
+      "when": "A policy backstop ends the stress early"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.04937890870250126,
+            "sharpe": 0.49331411159734284
+          },
+          "out": {
+            "ann_return": 0.03608341721125287,
+            "sharpe": 0.32374945537844085
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.04937890870250126,
+            "sharpe": 0.49331411159734284
+          },
+          "out": {
+            "ann_return": 0.034898603992948765,
+            "sharpe": 0.29943686565310534
+          }
+        }
+      },
+      "description": "10-year Treasury yield up more than 50bp over 63 trading days",
+      "diff": -0.0011848132183036072,
+      "diff_t": -0.16355487240614922,
+      "in_mean": 0.0,
+      "n_days": 4316,
+      "n_in": 575,
+      "out_mean": 0.0011848132183041018,
+      "outcome": "fails there",
+      "proxy": "rates_rising",
+      "share_in": 0.13322520852641334,
+      "when": "An inflation-driven sell-off in which volatility never reaches the trigger"
+    }
+  ],
+  "test": "cond_rv_stress_gate_equity_rp"
+}

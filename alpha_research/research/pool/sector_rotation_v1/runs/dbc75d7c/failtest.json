@@ -1,0 +1,117 @@
+{
+  "earns": "mispricing",
+  "fingerprint": "fa23a760b2fc3fbd",
+  "kind": "review",
+  "nw_lag": 5,
+  "primary": "native replay at design capital (net daily return)",
+  "primary_is_ic": false,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": 0.6213182458552948,
+            "sharpe": 3.5364059790872635
+          },
+          "out": {
+            "ann_return": 0.11763711821733258,
+            "sharpe": 0.7456938786133304
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": 0.6187240810717384,
+            "sharpe": 3.540883139959723
+          },
+          "out": {
+            "ann_return": 0.11788686781150268,
+            "sharpe": 0.74555907711427
+          }
+        }
+      },
+      "description": "SPY down over 12 months but up more than 5% over the last month: the momentum-crash setting",
+      "diff": 0.5036811276379618,
+      "diff_t": 2.119699162437328,
+      "in_mean": 0.6213182458552948,
+      "n_days": 3180,
+      "n_in": 98,
+      "out_mean": 0.11763711821733258,
+      "outcome": "holds up there (significant)",
+      "proxy": "bear_rebound",
+      "share_in": 0.030817610062893082,
+      "when": "A sharp rebound after a bear market, when last year's losers lead (a momentum crash)"
+    },
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": 0.14215702005653175,
+            "sharpe": 0.8622538704787276
+          },
+          "out": {
+            "ann_return": 0.13176002247654153,
+            "sharpe": 0.8370789791623138
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": 0.14252942463780988,
+            "sharpe": 0.8644534283302336
+          },
+          "out": {
+            "ann_return": 0.13188942325403305,
+            "sharpe": 0.835949365235059
+          }
+        }
+      },
+      "description": "10-year Treasury yield up more than 50bp over 63 trading days",
+      "diff": 0.010396997579990215,
+      "diff_t": 0.07842792229591218,
+      "in_mean": 0.14215702005653175,
+      "n_days": 3180,
+      "n_in": 428,
+      "out_mean": 0.13176002247654153,
+      "outcome": "holds up there",
+      "proxy": "rates_rising",
+      "share_in": 0.13459119496855346,
+      "when": "A rates shock re-ranks sectors faster than six-month momentum adapts"
+    },
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": 0.2775233526787128,
+            "sharpe": 0.7912917662687339
+          },
+          "out": {
+            "ann_return": 0.12116181484537875,
+            "sharpe": 0.9296556023364051
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": 0.27822699656250116,
+            "sharpe": 0.7892421910693274
+          },
+          "out": {
+            "ann_return": 0.12127891668216326,
+            "sharpe": 0.9304414476396337
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": 0.15636153783333437,
+      "diff_t": 0.5282775466073488,
+      "in_mean": 0.2775233526787128,
+      "n_days": 3180,
+      "n_in": 244,
+      "out_mean": 0.12116181484537875,
+      "outcome": "holds up there",
+      "proxy": "vol_spike",
+      "share_in": 0.07672955974842767,
+      "when": "A volatility shock in which sector correlations jump and dispersion collapses"
+    }
+  ],
+  "test": "sector_rotation_v1@dbc75d7c"
+}

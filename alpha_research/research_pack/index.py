@@ -570,6 +570,16 @@ def _report_html(t: Test, assets: Path, rel: str) -> str:
     return "".join(out)
 
 
+def _failtest_html(t: Test) -> str:
+    """The thesis fail test (DX16), when one has been run for this test."""
+    import mistune
+
+    path = repo_root() / t.pack_rel / "failtest.md" if t.pack_rel else None
+    if path is None or not path.exists():
+        return ""
+    return f'<div class="report">{mistune.html(path.read_text())}</div>'
+
+
 def _test_page(t: Test, tests: List[Test], root: Path) -> None:
     assets = root / "assets" / t.key
     if assets.exists():
@@ -638,13 +648,16 @@ def _test_page(t: Test, tests: List[Test], root: Path) -> None:
             if nb_src and nb_html.exists()
             else "<p>No executed notebook: run <code>research_pack build</code>.</p>"
         )
+        failtest = _failtest_html(t)
         body = (
             head
             + '<div class="tabs"><button class="on" data-p="report">Report</button>'
-            '<button data-p="stages">Intermediate stages</button>'
+            + ('<button data-p="failtest">Fail test</button>' if failtest else "")
+            + '<button data-p="stages">Intermediate stages</button>'
             '<button data-p="notebook">Replay notebook</button></div>'
             f'<div class="pane on" id="report">{_report_html(t, assets, rel)}</div>'
-            f'<div class="pane" id="stages">{_stage_html(t, assets, rel)}</div>'
+            + (f'<div class="pane" id="failtest">{failtest}</div>' if failtest else "")
+            + f'<div class="pane" id="stages">{_stage_html(t, assets, rel)}</div>'
             f'<div class="pane" id="notebook">{notebook}</div>'
         )
     (root / "tests" / f"{t.key}.html").write_text(

@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Minus the location of the Carver EWMAC trend replica inside its own trailing 252-session high-low range, rescaled to [-1, 1], per ETF. A saturated long replica scores -1 (trim), a saturated short +1. Monthly horizon and rebalance.
 
+## Thesis
+
+**Economic rationale.** A rule-based cohort at its risk-budget bound cannot add, so its forward flow becomes one-sided; when that asymmetry disappears, the crowded state has normalised.
+
+**What it earns — Risk premium.** A liquidity-provision premium against mandate-truncated flow: trimming with the cohort's one-sided flow and supplying liquidity into its squeezes.
+
+**When it fails.**
+
+- A volatility shock de-levers the whole cohort at once — proxy `vol_spike`
+- A persistent trend keeps the cohort saturated for months — not measured: no trend-persistence proxy independent of the signal
+- The replicated position drifts from what trend followers actually hold — not measured: no trend-follower holdings in the lake
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

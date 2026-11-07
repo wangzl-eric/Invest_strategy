@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 One-year change of Fed reserve balances over total assets of all commercial banks, in percentage points (the card's drain unit). The same score on every equity and duration ETF: positive = reserves growing faster than bank balance sheets. Quarterly horizon, monthly rebalance.
 
+## Thesis
+
+**Economic rationale.** Currency and the Treasury's cash balance grow with the economy and are senior claims on the Fed's assets, so a flat balance sheet drains reserves by identity, and banks' reserve needs grow with their assets; 'no change' is a tightening of liquidity.
+
+**What it earns — Mispricing.** Liquidity conditions are mispriced by a market that reads policy in balance-sheet-size units, where a flat print looks neutral although reserves per unit of bank assets are falling.
+
+**When it fails.**
+
+- The Fed grows its balance sheet again — proxy `qe_expanding`
+- Policy-rate moves dominate liquidity effects — proxy `hiking_cycle`
+- Treasury cash-balance swings add or drain reserves faster than the identity's trend — not measured: no Treasury-cash-balance regime proxy; its effect is inside the identity
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

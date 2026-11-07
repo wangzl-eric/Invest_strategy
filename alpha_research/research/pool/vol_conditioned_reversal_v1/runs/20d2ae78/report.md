@@ -11,6 +11,22 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb); the manifest 
 
 Dollar-neutral cross-sectional 5-day reversal across the 11 SPDR sector ETFs, ACTIVE ONLY when VIX > its trailing-60-day median (else flat ~half the weeks). Long the worst recent sectors, short the best; weekly clock, t+1_open, no-trade band 0.05. Mechanism: liquidity provision to vol-constrained intermediaries in stress (Nagel 2012). COST-BOUND, not alpha-bound: expected NET Sharpe ~0.3-0.5, ~35-45% chance net<=0 at 2x stressed cost. Modal kills: MinBTL on the half-length high-VIX sub-sample (K9) and the 2x cost gate (K1). The EW baseline is long-only and carries the equity premium this market-neutral book does not -> K3 is a portfolio-contribution test (|rho| + marginal Sharpe), NOT a raw Sharpe-vs-EW comparison (PM R9). cost_model bps is a placeholder pending the engine's vol-conditional/$1-floor extension (D-COST).
 
+## Thesis
+
+As stated in the pool manifest (DX16; the thesis is outside the spec hash, so a run recorded before it was written still answers to it).
+
+**Economic rationale.** When volatility is high, intermediaries are capital-constrained and short-term price moves overshoot; buying the sectors that just fell and selling those that just rose supplies the liquidity they cannot (Nagel 2012).
+
+**What it earns — Risk premium.** A liquidity-provision premium paid by investors who need immediacy in stressed markets, larger when market-makers are constrained.
+
+**When it fails.**
+
+- A bear market in which sector losers keep losing (trends, not liquidity shocks) — proxy `equity_bear`
+- A rates shock re-prices sectors on fundamentals, not order flow — proxy `rates_rising`
+- Competition among liquidity providers compresses the reversal below trading costs — not measured: no market-maker capacity series in the lake
+
+Checked against the data: [failtest.md](failtest.md).
+
 | | |
 |---|---|
 | runner | `alpha_research.backtests.runners.vol_conditioned_reversal:build_weights` |

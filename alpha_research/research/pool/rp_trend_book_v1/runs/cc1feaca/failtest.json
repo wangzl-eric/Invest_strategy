@@ -1,0 +1,152 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "41aa5743ab1c5b77",
+  "kind": "review",
+  "nw_lag": 5,
+  "primary": "native replay at design capital (net daily return)",
+  "primary_is_ic": false,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": 0.030571275991562334,
+            "sharpe": 1.915574468327036
+          },
+          "out": {
+            "ann_return": 0.022549508809816824,
+            "sharpe": 1.23677749852003
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": 0.03087097976415062,
+            "sharpe": 1.830709366717164
+          },
+          "out": {
+            "ann_return": 0.022764857822882508,
+            "sharpe": 1.1777482850494017
+          }
+        }
+      },
+      "description": "63-day correlation of SPY and IEF daily total returns above zero: bonds stop hedging equities",
+      "diff": 0.00802176718174549,
+      "diff_t": 0.9070802729458346,
+      "in_mean": 0.030571275991562334,
+      "n_days": 4921,
+      "n_in": 1025,
+      "out_mean": 0.022549508809816824,
+      "outcome": "holds up there",
+      "proxy": "stock_bond_corr_positive",
+      "share_in": 0.20829099776468196,
+      "when": "Stocks and bonds fall together, so the diversification between sleeves collapses (2022)"
+    },
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": 0.0197572473086093,
+            "sharpe": 1.299311752019113
+          },
+          "out": {
+            "ann_return": 0.02486374119578237,
+            "sharpe": 1.3717883178253074
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": 0.018874053154718056,
+            "sharpe": 1.1629390374969881
+          },
+          "out": {
+            "ann_return": 0.02525755112305963,
+            "sharpe": 1.3161868387346833
+          }
+        }
+      },
+      "description": "10-year Treasury yield up more than 50bp over 63 trading days",
+      "diff": -0.005106493887173084,
+      "diff_t": -0.5204788235983825,
+      "in_mean": 0.0197572473086093,
+      "n_days": 4921,
+      "n_in": 620,
+      "out_mean": 0.02486374119578237,
+      "outcome": "weaker there",
+      "proxy": "rates_rising",
+      "share_in": 0.12599065230644177,
+      "when": "An inflation shock in which rates rise across the curve"
+    },
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": 0.002857742491869419,
+            "sharpe": 0.21848660297170266
+          },
+          "out": {
+            "ann_return": 0.025083005369651308,
+            "sharpe": 1.397727304384701
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": 0.0021531731339592903,
+            "sharpe": 0.15439148819894183
+          },
+          "out": {
+            "ann_return": 0.025353781029094805,
+            "sharpe": 1.33358605263427
+          }
+        }
+      },
+      "description": "SPY down over 12 months but up more than 5% over the last month: the momentum-crash setting",
+      "diff": -0.02222526287778189,
+      "diff_t": -1.3097683523942405,
+      "in_mean": 0.002857742491869419,
+      "n_days": 4921,
+      "n_in": 191,
+      "out_mean": 0.025083005369651308,
+      "outcome": "weaker there",
+      "proxy": "bear_rebound",
+      "share_in": 0.03881324933956513,
+      "when": "A sharp rebound after a bear market whipsaws the trend gate"
+    },
+    {
+      "books": {
+        "native replay (net)": {
+          "in": {
+            "ann_return": 0.006442565917795042,
+            "sharpe": 0.19476204671273134
+          },
+          "out": {
+            "ann_return": 0.025661497669317086,
+            "sharpe": 1.6124654806657959
+          }
+        },
+        "vectorized book (net)": {
+          "in": {
+            "ann_return": 0.008902878331101963,
+            "sharpe": 0.2535794824156809
+          },
+          "out": {
+            "ann_return": 0.025713857256596667,
+            "sharpe": 1.5257482666342437
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": -0.01921893175152199,
+      "diff_t": -0.6077714380986549,
+      "in_mean": 0.006442565917795042,
+      "n_days": 4921,
+      "n_in": 369,
+      "out_mean": 0.025661497669317086,
+      "outcome": "weaker there",
+      "proxy": "vol_spike",
+      "share_in": 0.07498475919528551,
+      "when": "A fast crash shorter than the gate's lookback"
+    }
+  ],
+  "test": "rp_trend_book_v1@cc1feaca"
+}

@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-10-26: created by Claude (TRACK-C) as the IDEA-001 quick screen; written and committed
 # BEFORE any run. Owner chose the spec on 2026-10-26: alpha screen, 126-day window, bonds + real
 # assets, continuous rho. Nothing here may change after the run; a change is a new trial.
@@ -39,3 +41,23 @@ description: >
   shock-mix regime. Duration ETFs (TLT, IEF) score -rho (hold them while they hedge equities);
   real-asset diversifiers (TIP, GLD, GSG) score +rho (hold them when bonds stop hedging).
   Continuous score, monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    The trailing stock-bond correlation reveals which shock dominates: while it is negative, duration
+    hedges equities and earns its premium; while it is positive, inflation shocks hit both, and real
+    assets diversify instead.
+  earns:
+    source: risk_premium
+    detail: >-
+      The diversification premium for holding the state in which stocks and bonds fall together; as
+      a conditioner it earns by timing that risk — holding duration while it insures equities and
+      real assets when it does not.
+  fails_when:
+  - when: >-
+      An inflation shock flips the correlation faster than a 63–126 day window can see
+    proxy: rates_rising
+  - when: >-
+      Central-bank buying lifts stocks and bonds together, so leaving bonds gives up their rally
+    proxy: qe_expanding
+  - when: A deep equity crash turns the correlation negative again within weeks
+    proxy: equity_bear

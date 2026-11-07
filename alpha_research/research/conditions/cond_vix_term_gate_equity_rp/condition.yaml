@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-10-25: created by Claude (owner decision WP-2.2c: ingest VIX3M, test IDEA-047) and committed
 # BEFORE the first run — pre-registration. Nothing here may change after the run.
 # X = VIX/VIX3M (FRED VIXCLS/VXVCLS, availability-dated, VIX3M from 2007-12); the whole equity
@@ -50,3 +52,20 @@ description: >
   10% of 60/40 months at matched volatility? Primary: gated minus vol-matched ungated mean over those
   months, one-sided paired t, BH in the equity_risk_parity family. Read beside the realised-vol
   comparator: if the comparator does as well, the term structure adds nothing (VERDICT-002).
+thesis:
+  rationale: >-
+    Front-month index protection is bought by forced hedgers — vol targeters, risk-parity books, short-gamma
+    dealers — who must hedge now; a deep VIX/VIX3M inversion means forced demand is still arriving
+    faster than it is absorbed, so deleveraging has not finished.
+  earns:
+    source: risk_premium
+    detail: >-
+      The equity risk premium is paid for bearing crash risk; the gate earns by stepping aside while
+      forced deleveraging is still under way and the premium is being realised as losses.
+  fails_when:
+  - when: A V-shaped rebound right after the deepest inversion
+    proxy: bear_rebound
+  - when: A policy backstop cuts the stress short
+    proxy: qe_expanding
+  - when: Short, sharp spikes that reverse before the gate re-enters
+    proxy: vol_spike

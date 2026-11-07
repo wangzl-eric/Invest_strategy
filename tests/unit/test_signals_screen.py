@@ -126,9 +126,10 @@ def test_clock_inside_embargo_is_refused(ledger, tmp_path):
 
 def test_cli_screen_and_list(monkeypatch, tmp_path, capsys, ledger):
     import alpha_research.signals.screen as screen_mod
+    from tests.unit.test_strategy_thesis import GOOD
 
     path = tmp_path / "signal.yaml"
-    path.write_text(_manifest().to_yaml())
+    path.write_text(_manifest().model_copy(update={"thesis": GOOD}).to_yaml())
     real = screen_mod.screen
     monkeypatch.setattr(
         screen_mod,
