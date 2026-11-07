@@ -211,8 +211,21 @@ class StageStore:
         frame = pd.read_parquet(path)
         return frame.iloc[:, 0] if e["kind"] == "series" else frame
 
-    def check(self, stage: str, name: str, obj: Any, *, rtol: float = 1e-9) -> str:
-        """Assert ``obj`` equals the saved stage; returns a one-line confirmation."""
+    def check(
+        self,
+        stage: str,
+        name: str,
+        obj: Any,
+        *,
+        rtol: float = 1e-9,
+        ignore: Iterable[str] = (),
+    ) -> str:
+        """Assert ``obj`` equals the saved stage; returns a one-line confirmation.
+
+        ``ignore`` names JSON keys that describe the environment rather than the result
+        (e.g. which symbols the instrument master knew at replay time). They are compared
+        apart: a difference there is reported in the confirmation, never hidden.
+        """
         e = self.entry(stage, name)
         if (
             content_hash(
@@ -222,10 +235,16 @@ class StageStore:
         ):
             return f"✓ {stage}/{name} matches the saved stage (identical)"
         saved = self.get(stage, name)
+        drift: List[str] = []
         try:
             if e["kind"] == "json":
                 _assert_json_close(
-                    json.loads(canonical_json(obj)), saved, rtol, path=name
+                    json.loads(canonical_json(obj)),
+                    saved,
+                    rtol,
+                    path=name,
+                    ignore=frozenset(ignore),
+                    drift=drift,
                 )
             else:
                 left = _as_frame(obj)
@@ -242,20 +261,32 @@ class StageStore:
             raise StageMismatch(
                 f"{stage}/{name} differs from the saved stage: {exc}"
             ) from None
-        return f"✓ {stage}/{name} matches the saved stage (within rtol {rtol:g})"
+        note = f"; environment differs at {', '.join(drift)}" if drift else ""
+        return f"✓ {stage}/{name} matches the saved stage (within rtol {rtol:g}){note}"
 
 
-def _assert_json_close(a: Any, b: Any, rtol: float, path: str) -> None:
+def _assert_json_close(
+    a: Any,
+    b: Any,
+    rtol: float,
+    path: str,
+    ignore: frozenset = frozenset(),
+    drift: Optional[List[str]] = None,
+) -> None:
     if isinstance(a, dict) and isinstance(b, dict):
         if set(a) != set(b):
             raise AssertionError(f"{path}: keys differ ({sorted(set(a) ^ set(b))})")
         for k in a:
-            _assert_json_close(a[k], b[k], rtol, f"{path}.{k}")
+            if k in ignore:
+                if a[k] != b[k] and drift is not None:
+                    drift.append(f"{path}.{k}")
+                continue
+            _assert_json_close(a[k], b[k], rtol, f"{path}.{k}", ignore, drift)
     elif isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
             raise AssertionError(f"{path}: length {len(a)} != {len(b)}")
         for i, (x, y) in enumerate(zip(a, b)):
-            _assert_json_close(x, y, rtol, f"{path}[{i}]")
+            _assert_json_close(x, y, rtol, f"{path}[{i}]", ignore, drift)
     elif isinstance(a, float) and isinstance(b, (int, float)):
         if not (np.isnan(a) and np.isnan(b)) and not np.isclose(
             a, b, rtol=rtol, atol=0.0

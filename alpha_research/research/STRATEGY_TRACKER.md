@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
 # 2026-11-07: WP-2.8 research pack part 3 — notebook ↔ report sync (save hook, exploration addendum), versioned re-runs with held verdict flips, ideas fork
 # 2026-11-07: DX15 re-test of the June reviews under today's standard — sector_rotation_v1 KILL / NON_TRADABLE (dbc75d7c), vol_conditioned_reversal_v1 KILL / NON_TRADABLE (20d2ae78)
 # 2026-11-07: WP-2.8 research pack part 2 — conditional-screen and formal-review packs, native replay stage (05b_native), native replay on every screen PASS
@@ -1611,3 +1612,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `config/universe/etf_lake.yaml`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`,
   `alpha_research/research/pool/{sector_rotation_v1,vol_conditioned_reversal_v1}/manifest.yaml` and `runs/`
 - Status: COMPLETE (no lifecycle change; any change is an owner decision)
+
+### 2026-11-07 — Research pack follow-up: interactive charts and `make research` (owner requests)
+- Owner: charts should be plotly so they can be explored ("可以进行互动和进一步分析"), and the entry
+  points should be easy to find. `research_pack/iplots.py` mirrors every pack chart in plotly with the
+  same data preparation; the replay notebooks (screen, gate, review templates) now draw plotly charts
+  (`plotly_mimetype+notebook`: interactive in JupyterLab and in the exported HTML). The research
+  browser loads charts on demand: every stage gets an interactive preview (01_data included; series
+  over 3,000 rows previewed at weekly points), and the Report tab swaps each PNG for its interactive
+  twin. `report.md` on GitHub keeps static PNGs drawn from the same stages.
+- `make research` (`scripts/research.sh`): rebuilds the index and browser, serves the browser on :8765,
+  prints every entry point and runs JupyterLab on :8888; the browser home page has a quick-links bar.
+  The links also sit at the top of the Notion Project Hub.
+- All 22 packs rebuilt with the new notebook templates (stages and fingerprints unchanged).
+- The rebuild caught one environment drift: the two RETEST-JUNE review runs recorded 11 sector SPDRs as
+  `unknown_instruments` (the instrument master gained them afterwards, same day). Returns replay
+  identically; `StageStore.check(..., ignore=...)` now compares such environment keys apart and prints
+  any difference ("environment differs at …") instead of failing or hiding it.
+- Files: `alpha_research/research_pack/{iplots,index,notebook,condition_pack,review_pack,stages}.py`,
+  `scripts/research.sh`, `Makefile`, `tests/unit/test_research_pack{,_part3}.py`,
+  `docs/guides/research_pack.md`, `CLAUDE.md`, the packs' `notebook.ipynb`
+- Status: COMPLETE

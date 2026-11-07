@@ -356,6 +356,9 @@ from IPython.display import Markdown, display
 from alpha_research.backtests.strategies.manifest import load_manifest
 from alpha_research.factory.config import load_factory_config
 from alpha_research.research_pack import StageStore, plots
+from alpha_research.research_pack import iplots
+import plotly.io as pio
+pio.renderers.default = "plotly_mimetype+notebook"  # interactive in JupyterLab and in the exported HTML
 from alpha_research.research_pack.review_pack import gate_table, review_run_dir
 from alpha_research.review import pipeline as P
 from alpha_research.review.engine import run_weights_backtest
@@ -411,7 +414,7 @@ for name, value in traced.items():
 if alloc is not None:
     print(store.check("02_features", "allocator", json.loads(json.dumps(alloc["diagnostics"], default=str))))
 print(store.check("03_scores", "target_weights", weights))
-plots.fig_lines(weights.dropna(how="all"), "Target weights", max_lines=10);
+iplots.lines(weights.dropna(how="all"), "Target weights")
 """
 
 VECTORIZED = """\
@@ -433,13 +436,16 @@ primary, native, replay = run_replays(weights, universe_prices, vectorized, conf
                                       shift_bars=shift, open_prices=open_px, rf_daily=rf_daily)
 replay = json.loads(json.dumps(replay, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
 print(store.check("05b_native", "native_returns_design", primary.daily_returns.rename("net")))
-print(store.check("05b_native", "replay", replay))
+# unknown_instruments lists what the instrument master lacked at replay time (it gained the
+# sector SPDRs on 2026-11-07); it describes the environment, not the result, so it is
+# compared apart and any difference is printed.
+print(store.check("05b_native", "replay", replay, ignore=("unknown_instruments",)))
 cols = ["sharpe_ratio", "annualized_return", "volatility", "max_drawdown", "annual_turnover",
         "orders_per_year", "commission_bps_per_year"]
 display(pd.DataFrame({f"native ${float(c):,.0f}": {k: v[k] for k in cols} for c, v in replay["capitals"].items()}
                      | {"vectorized": {k: replay["vectorized"].get(k) for k in cols}}))
-plots.fig_books({"vectorized": vectorized.daily_returns, "native (design capital)": primary.daily_returns},
-                title="Vectorized vs native replay (growth of $1)");
+iplots.books({"vectorized": vectorized.daily_returns, "native (design capital)": primary.daily_returns},
+             "Vectorized vs native replay (growth of $1)")
 """
 
 BATTERY = """\

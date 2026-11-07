@@ -42,6 +42,9 @@ from IPython.display import Markdown, display
 
 from alpha_research.research_pack import StageStore
 from alpha_research.research_pack import plots
+from alpha_research.research_pack import iplots
+import plotly.io as pio
+pio.renderers.default = "plotly_mimetype+notebook"  # interactive in JupyterLab and in the exported HTML
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import bundle_for
 from alpha_research.signals.evaluate import (
@@ -95,7 +98,7 @@ print(store.check("03_scores", "scores", scores))
 if not traced:
     print("(this signal records no intermediates; its inputs are stage 01)")
 display(scores.dropna(how="all").tail())
-plots.fig_lines(scores, "Signal scores (as of each date)");
+iplots.lines(scores, "Signal scores (as of each date)")
 """
 
 LABELS = """\
@@ -111,7 +114,7 @@ print(store.check("04_eval", "fwd_excess_primary", fwd))
 print(store.check("04_eval", "ic_daily_primary", ic))
 gate = "rank_ic" if scope == "cross_sectional" else "ic"
 display(pd.DataFrame(ic_summary(ic, h)).T)
-plots.fig_ic(ic, gate, h);
+iplots.ic(ic, gate, h)
 """
 
 BATTERY = """\
@@ -124,15 +127,15 @@ for name, value in eval_frames.items():
     stage = "05_portfolio" if name.startswith(("portfolio_", "baseline_portfolio_")) else "04_eval"
     print(store.check(stage, name, value))
 display(pd.DataFrame({k: v for k, v in battery["baselines"].items()}).T[["ic_mean", "beaten"]])
-plots.fig_baselines(battery);
+iplots.baselines(battery)
 """
 
 FOLDS = """\
-plots.fig_folds(battery["fold_ic"]);
+iplots.folds(battery["fold_ic"])
 """
 
 DECAY = """\
-plots.fig_decay(battery["decay"]);
+iplots.decay(battery["decay"])
 """
 
 BOOKS = """\
@@ -144,7 +147,7 @@ perf = pd.DataFrame({name: {"ann_return": pf["net"].mean() * 252,
                             "sharpe": pf["net"].mean() / pf["net"].std() * 252 ** 0.5}
                      for name, pf in books.items()}).T
 display(perf)
-plots.fig_cumulative(books);
+iplots.cumulative(books)
 """
 
 NATIVE = """\
@@ -163,7 +166,7 @@ display(pd.DataFrame({k: {"sharpe vectorized": n["summary"].get("vs_vectorized",
                           "mean cash weight": n["summary"]["mean_cash_weight"],
                           "mean short weight": n["summary"]["short_weight_mean"]}
                       for k, n in native.items()}))
-plots.fig_books({k: n["returns"] for k, n in native.items()}, title="Native replay (growth of $1)");
+iplots.books({k: n["returns"] for k, n in native.items()}, "Native replay (growth of $1)")
 """
 
 VERDICT = """\
