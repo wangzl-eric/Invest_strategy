@@ -1,0 +1,88 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "8f84ed076764e4d1",
+  "kind": "condition",
+  "nw_lag": 5,
+  "primary": "gated minus ungated net return (what the gate adds)",
+  "primary_is_ic": false,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.010001698744257638,
+            "sharpe": 0.3658008896106492
+          },
+          "out": {
+            "ann_return": 0.025845275211123547,
+            "sharpe": 0.6477910118476489
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.011782057301605515,
+            "sharpe": 0.38826689175529755
+          },
+          "out": {
+            "ann_return": 0.025764528012493345,
+            "sharpe": 0.5692442102605869
+          }
+        }
+      },
+      "description": "VIX close below 15: calm, crowded carry",
+      "diff": -0.0018611057559780506,
+      "diff_t": -0.3342180089369048,
+      "in_mean": -0.0017803585573478754,
+      "n_days": 3286,
+      "n_in": 1410,
+      "out_mean": 8.074719863020644e-05,
+      "outcome": "fails there",
+      "proxy": "low_vol",
+      "share_in": 0.42909312233718805,
+      "when": "Calm markets with abundant dealer capacity absorb aligned triggers"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": -0.0020690783437350545,
+            "sharpe": -0.030752802909309124
+          },
+          "out": {
+            "ann_return": 0.02076314375662179,
+            "sharpe": 0.6691797743409937
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.011296338127467461,
+            "sharpe": 0.16583046181406097
+          },
+          "out": {
+            "ann_return": 0.020453030545974606,
+            "sharpe": 0.5638401050048956
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": -0.013675529681849735,
+      "diff_t": -2.112568176943508,
+      "in_mean": -0.013365416471202509,
+      "n_days": 3286,
+      "n_in": 247,
+      "out_mean": 0.00031011321064718057,
+      "outcome": "fails there (significant)",
+      "proxy": "vol_spike",
+      "share_in": 0.07516737674984784,
+      "when": "A shock big enough to move every market whatever its distance to trigger"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no trend-follower AUM series in the lake",
+      "when": "Trend-follower assets are too small to move prices"
+    }
+  ],
+  "test": "cond_thresh_disp_gate_track_a_rp"
+}

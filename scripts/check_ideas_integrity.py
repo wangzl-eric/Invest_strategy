@@ -55,6 +55,19 @@ STATUSES = (
 )
 SCREEN_VERDICTS = {"PASS", "FAIL", "PROVISIONAL"}
 MAX_IN_FLIGHT = 3  # EXECUTION_PLAN §3.5: quick-screen queue ≤ 3
+# DX16 (2026-11-08): every card that could become a strategy states its thesis.
+THESIS_ROLES = {"alpha", "conditioner", "risk"}
+EARNS = {"risk premium", "mispricing", "both"}
+THESIS_RE = re.compile(
+    r"^\*\*Thesis\.\*\*\n"
+    r"- \*Economic rationale:\* (?P<why>\S.*)\n"
+    r"- \*What it earns:\* \*\*(?P<earns>[a-z ]+)\*\* — (?P<detail>\S.*)\n"
+    r"(?:  \S.*\n)*"
+    r"- \*When it fails:\*\n"
+    r"(?P<fails>(?:  - .+\n?)+)",
+    re.M,
+)
+FAIL_RE = re.compile(r"^  - (\S.*?) · (?:proxy `(\w+)`|not measurable: (\S.*))$")
 CARD_RE = re.compile(
     r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
     r" · role `(\w+)`$",
@@ -86,6 +99,38 @@ def git_ignored(path: pathlib.Path) -> bool:
     except OSError:
         return False
     return run.returncode == 0
+
+
+def regime_names() -> set:
+    """Proxy names a thesis may cite (alpha_research/signals/regimes.py)."""
+    src = (REPO / "alpha_research/signals/regimes.py").read_text()
+    return set(re.findall(r'^    Regime\(\n        "(\w+)"', src, re.M))
+
+
+def thesis_problems(eid: str, block: str) -> list:
+    """DX16: rationale · what it earns · when it fails, each failure with a proxy or a reason."""
+    found = THESIS_RE.findall(block)
+    if len(found) != 1:
+        return [
+            f"{eid}: needs exactly one well-formed **Thesis.** block (rationale · what it "
+            "earns · when it fails; see 'Thesis (DX16)' at the top), found "
+            f"{len(found)}"
+        ]
+    m = THESIS_RE.search(block)
+    out = []
+    if m.group("earns") not in EARNS:
+        out.append(f"{eid}: thesis earns '{m.group('earns')}' not in {sorted(EARNS)}")
+    known = regime_names()
+    for line in m.group("fails").rstrip("\n").split("\n"):
+        f = FAIL_RE.match(line)
+        if not f:
+            out.append(
+                f"{eid}: failure condition needs '· proxy `name`' or "
+                f"'· not measurable: why': {line.strip()[:60]}"
+            )
+        elif f.group(2) and f.group(2) not in known:
+            out.append(f"{eid}: unknown regime proxy `{f.group(2)}` (regimes.py)")
+    return out
 
 
 def main() -> int:
@@ -350,6 +395,8 @@ def main() -> int:
                     f"{eid}: '{status}' card kept as '{role}' needs a *role:* line "
                     "(date · the evidence it is still useful)"
                 )
+        if len(cards) == 1 and cards[0][4] in THESIS_ROLES:
+            problems += thesis_problems(eid, block)
         if status in ("selected", "screening"):
             in_flight.append(eid)
     if len(in_flight) > MAX_IN_FLIGHT:

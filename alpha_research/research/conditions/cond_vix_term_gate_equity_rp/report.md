@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Does switching the equity risk-parity book to cash when VIX/VIX3M > 1.10 improve its worst 10% of 60/40 months at matched volatility? Primary: gated minus vol-matched ungated mean over those months, one-sided paired t, BH in the equity_risk_parity family. Read beside the realised-vol comparator: if the comparator does as well, the term structure adds nothing (VERDICT-002).
 
+## Thesis
+
+**Economic rationale.** Front-month index protection is bought by forced hedgers — vol targeters, risk-parity books, short-gamma dealers — who must hedge now; a deep VIX/VIX3M inversion means forced demand is still arriving faster than it is absorbed, so deleveraging has not finished.
+
+**What it earns — Risk premium.** The equity risk premium is paid for bearing crash risk; the gate earns by stepping aside while forced deleveraging is still under way and the premium is being realised as losses.
+
+**When it fails.**
+
+- A V-shaped rebound right after the deepest inversion — proxy `bear_rebound`
+- A policy backstop cuts the stress short — proxy `qe_expanding`
+- Short, sharp spikes that reverse before the gate re-enters — proxy `vol_spike`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

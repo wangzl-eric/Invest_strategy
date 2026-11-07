@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Month-end rebalancing flow of a 60/40 calendar mandate (IDEA-006): the month-to-date equity overweight of a SPY/IEF book reset at the previous month-end close, scored only in the last 5 weekdays of the month — SPY scores -drift, TLT +drift. Next-day horizon, daily rebalance.
 
+## Thesis
+
+**Economic rationale.** A 60/40 calendar mandate must sell the leg that rose and buy the one that fell at month end, regardless of view, so the month-to-date drift forecasts the direction of next week's forced flow.
+
+**What it earns — Risk premium.** A liquidity-provision premium: you take the other side of forced rebalancing and are paid for warehousing the leg that has just fallen until the mandated flow arrives.
+
+**When it fails.**
+
+- Momentum and vol-targeting flows outweigh rebalancing in a persistent sell-off — proxy `equity_drawdown`
+- A volatility shock delays rebalancing or makes owners widen their bands — proxy `vol_spike`
+- The flow is front-run, so prices move before the rebalancing window — not measured: front-running and band changes are not observable in our data
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

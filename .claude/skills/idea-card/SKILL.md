@@ -56,6 +56,25 @@ A card is what lets an idea move. Read the legend first: IDEAS.md → **"Card fi
      gates, scales or hedges something else, `conditioner` / `risk`.
    - **sketch** — the signal you would hand to `/quick-screen`: inputs, transform, horizon, what it
      trades. If you cannot write one line, the idea is not ready to screen.
+4. **Thesis (DX16, required for roles `alpha` / `conditioner` / `risk`)** — right after the
+   `**Statement.**` paragraph, the owner's three questions in the block the checker reads
+   (grammar and proxies: `docs/guides/strategy_thesis.md`, and "Thesis (DX16)" at the top of
+   IDEAS.md):
+   ```
+   **Thesis.**
+   - *Economic rationale:* why it should predict returns — who must trade, who is forced, who is paid
+   - *What it earns:* **risk premium** — which risk the holder bears and who pays to shed it
+   - *When it fails:*
+     - a condition under which it should stop working · proxy `rates_rising`
+     - a condition no proxy measures · not measurable: why
+   ```
+   *What it earns* is exactly one of **mispricing** (name the exposure that is over- or
+   under-priced, by whom, and why arbitrage leaves it), **risk premium** (name the risk and the
+   payer) or **both** (say which part is which). Failure conditions follow from it: a premium
+   fails when its risk is realised; a mispricing fails when the mispricers stop, the constraint
+   lifts or capital crowds in. Use a proxy from `alpha_research/signals/regimes.py` wherever one
+   fits; add a proxy there (round, conventional threshold) rather than leaving a measurable
+   condition unmeasured.
 
 ### B. A new idea
 

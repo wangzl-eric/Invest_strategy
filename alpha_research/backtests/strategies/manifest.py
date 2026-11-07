@@ -38,6 +38,8 @@ from typing import Any, Callable, Dict, List, Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from alpha_research.signals.thesis import Thesis
+
 SCHEMA_VERSION = 1
 # v2 (WP-2.3): a manifest with a ``construct`` block runs through the generic composite
 # runner; ``signals`` / ``combine`` / ``construct`` are part of the economic spec.
@@ -209,6 +211,8 @@ class StrategyManifest(BaseModel):
     author: str = ""
     created: Optional[date] = None
     description: str = ""
+    # DX16: rationale, what it earns, when it fails; not in the spec hash
+    thesis: Optional[Thesis] = None
     # v2 composite blocks (WP-2.3); absent on v1 manifests
     signals: List[SignalRef] = Field(default_factory=list)
     combine: Optional[CombineSpec] = None
@@ -322,6 +326,8 @@ class StrategyManifest(BaseModel):
 
     def to_yaml(self) -> str:
         data = self.model_dump(mode="json", by_alias=True)
+        if data.get("thesis") is None:
+            data.pop("thesis", None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:

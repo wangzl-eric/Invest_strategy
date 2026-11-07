@@ -1,0 +1,87 @@
+{
+  "earns": "both",
+  "fingerprint": "f2dd76946b9c2d4b",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily rank IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.005318118623473706,
+            "sharpe": 0.09487377733464386
+          },
+          "out": {
+            "ann_return": -0.017539384341428963,
+            "sharpe": -0.25009696057612346
+          }
+        }
+      },
+      "description": "Fed funds rate up more than 75bp over 126 trading days",
+      "diff": 0.06432456094498969,
+      "diff_t": 0.8163078972262743,
+      "in_mean": 0.03810696931362673,
+      "n_days": 5470,
+      "n_in": 721,
+      "out_mean": -0.026217591631362953,
+      "outcome": "holds up there",
+      "proxy": "hiking_cycle",
+      "share_in": 0.13180987202925046,
+      "when": "Funding tightens and levered holders are forced to de-lever"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.03335985403629046,
+            "sharpe": -0.7247109788659226
+          },
+          "out": {
+            "ann_return": -0.0067045049102294665,
+            "sharpe": -0.08788996589169923
+          }
+        }
+      },
+      "description": "VIX close below 15: calm, crowded carry",
+      "diff": 0.05233320699085248,
+      "diff_t": 1.252105994286942,
+      "in_mean": 0.014809022376720628,
+      "n_days": 5470,
+      "n_in": 2068,
+      "out_mean": -0.0375241846141317,
+      "outcome": "holds up there",
+      "proxy": "low_vol",
+      "share_in": 0.37806215722120656,
+      "when": "A calm, high-beta melt-up, when the reach for beta is strongest"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.1931677500273735,
+            "sharpe": -2.0525952682591524
+          },
+          "out": {
+            "ann_return": -0.006294478293490823,
+            "sharpe": -0.09383598942396797
+          }
+        }
+      },
+      "description": "SPY down over 12 months but up more than 5% over the last month: the momentum-crash setting",
+      "diff": 0.026626112474563694,
+      "diff_t": 0.30764603427769144,
+      "in_mean": 0.007898997554169965,
+      "n_days": 5470,
+      "n_in": 203,
+      "out_mean": -0.018727114920393827,
+      "outcome": "holds up there",
+      "proxy": "bear_rebound",
+      "share_in": 0.037111517367458866,
+      "when": "High-beta assets rebound sharply after a bear market"
+    }
+  ],
+  "test": "bab_equity_xs_idea008"
+}

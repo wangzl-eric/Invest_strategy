@@ -41,6 +41,10 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
 - **`n_trials`** = every spec of this idea you have considered or will consider, including ones
   you discarded without running. Under-declaring it is the one way to cheat this gate.
 - Decide params from the source or the mechanism, not from data. Write the reason in the yaml.
+- **`thesis:` (DX16)** — copy the card's Thesis into the yaml (`rationale`, `earns.source` ∈
+  mispricing | risk_premium | both + `earns.detail`, `fails_when` with a `proxy` or `unmeasured`
+  each) and sharpen it for this expression. It is outside the spec hash; a recorded screen refuses
+  a spec without one. Guide: `docs/guides/strategy_thesis.md`.
 
 ## 2. Run
 
@@ -117,6 +121,9 @@ question changes from "does X predict returns?" to "does Y get better when X gat
      vol** (the riskier book de-levered into cash). Max drawdown is always reported, never primary.
    - `n_trials`: every variant of X on Y you have considered, including ones run elsewhere (the
      Track A overlay counts for the trend gate) and ones you will not run.
+   - `thesis` (DX16): what the gate adds to Y — why X should improve Y, what it earns for the book
+     (avoided losses from a realised risk = risk timing of a premium; a mispricing Y's holders
+     ignore), and when the gate should fail (each with a proxy or `unmeasured`).
 2. **Commit the spec** (and Y's `signal.yaml`). A recorded run refuses an uncommitted or modified spec
    and stores its commit and sha256.
 3. **Run:** `python -m alpha_research.signals condition <condition.yaml>` — one row in the signal ledger

@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Duration carry + roll-down per unit of duration on the US Treasury ETF ladder, from the FRED constant-maturity curve (PIT, linear interpolation): (y(M) - y(3m) + D (y(M) - y(M-1))) / D. Cross-section: rank the five buckets by carry per unit of duration each day.
 
+## Thesis
+
+**Economic rationale.** If the term premium is compensation for duration risk, the bucket offering the most carry plus roll-down per unit of duration should earn the most per unit of rate risk across the ladder.
+
+**What it earns — Risk premium.** The term premium for bearing rate and inflation risk: borrowers who want long fixed-rate funding pay it, and price-insensitive buyers (LDI, reserve managers, the Fed under QE) accept less than fair.
+
+**When it fails.**
+
+- Bonds stop hedging equities and duration loses its insurance value — proxy `stock_bond_corr_positive`
+- An inflation shock moves rates faster than carry can absorb — proxy `rates_rising`
+- Central-bank buying pins the premium near zero — proxy `qe_expanding`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

@@ -77,6 +77,31 @@ with role `conditioner` / `risk` is a **research input, not dead**: it must carr
 conditioner / risk card with that evidence. Set it with
 `python -m alpha_research.ideas role IDEA-0NN conditioner --date YYYY-MM-DD --note "..."`.
 
+## Thesis (DX16, 2026-11-08)
+
+Every card that could become a strategy (role `alpha`, `conditioner` or `risk`) states its economics
+in a **Thesis** block, right after the *Statement* — the owner's three questions: why it should work
+(信号的经济学原理), what money it earns (信号赚的是什么钱), and when it fails (信号什么情况下会失效).
+Cards with role `method` change how research is done, not what is traded, and carry none.
+
+```
+**Thesis.**
+- *Economic rationale:* why the signal should predict returns — the behaviour, constraint or risk behind it
+- *What it earns:* **risk premium** — which risk the holder bears and who pays to shed it
+  (or **mispricing** — who misprices which exposure, over- or under-priced, and why it persists;
+  or **both**)
+- *When it fails:*
+  - a condition under which it should stop working · proxy `stock_bond_corr_positive`
+  - a condition no proxy measures · not measurable: why
+```
+
+Each proxy is a named regime in `alpha_research/signals/regimes.py` (VIX levels and spikes, equity
+drawdowns, rate moves, curve inversion, inflation, QE, hiking cycles, the zero bound, dollar rallies,
+stock-bond correlation, post-2021). Specs copy the block into a `thesis:` field (outside the spec
+hash); the adversarial review splits the recorded test by each proxy with
+`python -m alpha_research.signals failtest <spec>`. `scripts/check_ideas_integrity.py` enforces the
+grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_thesis.md).
+
 ---
 
 ## The pool at a glance
@@ -287,6 +312,13 @@ lines freely — which is why the graph is one component rather than six.*
 *screen:* 2026-10-26 · **FAIL** · [`stock_bond_hmm_regime_idea001`](../../alpha_research/research/signals/stock_bond_hmm_regime_idea001/signal.yaml) · spec `db0b9ffbc9de` · IC -0.001 (NW t -0.02, BH p 1.0); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** The stock-bond correlation sign is both a position you implicitly hold and the regime variable that selects your diversifier. Growth shocks make bonds hedge equities; inflation/discount-rate shocks make them fall together. Any risk-balanced or levered balanced portfolio is economically short that correlation, so size on the prevailing shock mix rather than the historical average, and when the sign turns positive buy diversification elsewhere (trend, real assets, options) instead of rebalancing into bonds.
+**Thesis.**
+- *Economic rationale:* Which shock dominates sets the stock-bond correlation: growth shocks make bonds hedge equities, inflation and discount-rate shocks make them fall together. Benchmark allocators rebalance into bonds whatever the sign, so a book sized on the prevailing sign stops paying for a hedge that no longer hedges.
+- *What it earns:* **risk premium** — the diversification premium for holding the state in which stocks and bonds fall together; as a conditioner it earns by timing that risk — holding duration while it insures equities and real assets when it does not.
+- *When it fails:*
+  - an inflation shock flips the correlation faster than a 63–126 day window can see · proxy `rates_rising`
+  - central-bank buying lifts stocks and bonds together, so leaving bonds gives up their rally · proxy `qe_expanding`
+  - a deep equity crash turns the correlation negative again within weeks · proxy `equity_bear`
 
 **Mechanism — who pays, why it persists.** This is the compensated risk itself, not an anomaly — someone must hold the state where everything falls at once, and you are paid a diversification premium for being that holder. The sign is set by a discount-rate identity: under growth shocks cash-flow and discount-rate news oppose; under inflation shocks the discount-rate channel dominates both. Constrained counterparty: benchmark-mandated 60/40 allocators, target-date glidepaths and LDI schemes mechanically rebalance into bonds regardless of whether the correlation still makes them a hedge, and have no permission to change diversifier.
 
@@ -395,6 +427,13 @@ lines freely — which is why the graph is one component rather than six.*
 *screen:* 2026-11-04 · **FAIL** · [`issuance_mix_xs_idea005`](../../alpha_research/research/signals/issuance_mix_xs_idea005/signal.yaml) · spec `992ae1dec907` · RANK_IC -0.073 (NW t -1.51, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** The published sovereign issuance calendar combined with the central bank's purchase-taper schedule identifies WHICH curve sector underperforms, independent of the level view: the loser is the tenor that simultaneously loses the central bank's price-insensitive bid and lacks a natural mandated buyer, while the tenor whose supply is cut below mandated-buyer absorption capacity gets structurally over-bid. Express as a curve fly shorting the squeezed body, not as an outright duration short.
+**Thesis.**
+- *Economic rationale:* Issuance and the central bank's purchase taper decide which curve sector loses its price-insensitive bid; a tenor whose supply outruns what its mandated buyers can absorb must cheapen until price-sensitive investors take it.
+- *What it earns:* **mispricing** — the losing sector is overpriced while demand-side models ignore issuance mix and the price-insensitive holders (central bank, LDI) set its price; the correction needs balance sheet, negative carry and a multi-quarter horizon, which keeps it unarbitraged.
+- *When it fails:*
+  - the central bank resumes purchases and absorbs the supply · proxy `qe_expanding`
+  - a large level move in rates swamps relative-supply effects · proxy `rates_rising`
+  - mandated buyers change how much duration they absorb (a liability or regulatory change) · not measurable: no insurer or pension demand series in the lake
 
 **Mechanism — who pays, why it persists.** Two named constrained counterparties. Life insurers and pensions must buy ultra-long duration to match liabilities whose duration is fixed by solvency regulation — price-insensitive, with a slow-moving and roughly knowable maximum absorption pace (0.6trn JPY/month here). The central bank was the belly's price-insensitive buyer and is withdrawing on an announced schedule. Persists despite public calendars because the relative-sector claim requires balance sheet, negative carry and a multi-quarter horizon, and because demand-side macro models have no channel for issuance mix at all — the information is genuinely unpriced, not merely slow.
 
@@ -421,6 +460,13 @@ lines freely — which is why the graph is one component rather than six.*
 *screen:* 2026-11-03 · **FAIL** · [`rebalance_flow_6040_idea006`](../../alpha_research/research/signals/rebalance_flow_6040_idea006/signal.yaml) · spec `aabd065043f8` · IC 0.052 (NW t 1.39, BH p 0.495); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** A large asset owner held to a benchmark band rebalances into whatever fell, so its flow is a decreasing function of the asset's own return — stabilising by construction and mechanically incapable of generating a trend. Sign and rough size are computable ex ante from public target weights, band limits, AUM and observable sleeve returns. Treat it as forecastable liquidity supply, and never aggregate it with momentum-driven flow, which carries the opposite sign convention.
+**Thesis.**
+- *Economic rationale:* Asset owners held to benchmark bands must buy the sleeve that fell and sell the one that rose near rebalancing dates, regardless of view, so their flow is forecastable, price-insensitive liquidity demand.
+- *What it earns:* **risk premium** — a liquidity-provision premium: you take the other side of forced rebalancing and are paid for warehousing the leg that has just fallen until the mandated flow arrives.
+- *When it fails:*
+  - momentum and vol-targeting flows outweigh rebalancing in a persistent sell-off · proxy `equity_drawdown`
+  - a volatility shock delays rebalancing or makes owners widen their bands · proxy `vol_spike`
+  - the flow is front-run, so prices move before the rebalancing window · not measurable: front-running and band changes are not observable in our data
 
 **Mechanism — who pays, why it persists.** GPIF and any statutorily benchmarked pool must trade to hold weights inside a legislated band — buying the sleeve that fell, selling the one that rose, regardless of view, and unable to decline. Named, price-insensitive, threshold-driven; you are the liquidity provider. Persists because the policy asset mix is governance-set on a ~5-year cycle (next review 2030), the band is regulatory, and holdings disclose with a lag. It runs in reverse too: a currency rally lifts the domestic-bond share toward the ceiling and turns the same buyer into a seller.
 
@@ -449,6 +495,13 @@ lines freely — which is why the graph is one component rather than six.*
 *sketch:* split a 10y move into term premium vs expected path (ACM) → size the long-duration response only to the term-premium part
 
 **Statement.** When transmitting a global rate move to any long-dated risky duration, decompose the driver before sizing the response: foreign and EM 10y local yields load on the US term-premium component roughly 3x more strongly than on the risk-neutral expected-policy-path component (median t of 6-8 vs about 2 across 16 EMs). A 25bp UST selloff driven by term premium is a materially different event for foreign long ends than the same 25bp driven by repricing the Fed path.
+**Thesis.**
+- *Economic rationale:* The term premium is the price of duration risk, set in one global pool of duration-bearing capacity, so it transmits across borders, while the expected-policy-path part of a yield move is offset by each country's own reaction function.
+- *What it earns:* **risk premium** — the global term premium for bearing duration risk: issuers wanting long fixed-rate funding pay it, and it widens when price-insensitive buyers step back (QT, issuance waves).
+- *When it fails:*
+  - central banks buy duration and suppress the term premium · proxy `qe_expanding`
+  - yield moves are driven by the policy path, as in a hiking cycle · proxy `hiking_cycle`
+  - the term-premium split itself is mis-estimated · not measurable: the ACM decomposition is not in the lake
 
 **Mechanism — who pays, why it persists.** Term premium is the price of duration risk, set globally by supply and demand for long-dated bonds — net issuance, defence and AI-capex fiscal expansion, QT, and mandated buyers stepping back or forward. Every long-dated claim competes in one global pool of duration-bearing capacity, so this component transmits mechanically across borders. The risk-neutral component is one country's expected policy path, which each local reaction function partially offsets. Constrained parties: benchmark-following local-rate investors and liability-driven buyers who must hold duration regardless of price and cannot reprice global duration risk.
 
@@ -477,6 +530,13 @@ lines freely — which is why the graph is one component rather than six.*
 *screen:* 2026-11-03 · **FAIL** · [`bab_equity_xs_idea008`](../../alpha_research/research/signals/bab_equity_xs_idea008/signal.yaml) · spec `156a510dfa6a` · RANK_IC -0.018 (NW t -0.78, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** Prefer levering a high-Sharpe low-volatility asset up to your target volatility over holding a lower-Sharpe high-volatility asset at 1x. The compensation is not for bearing volatility, it is for being willing and able to borrow — so how you reach target vol is a return source, not plumbing.
+**Thesis.**
+- *Economic rationale:* Investors barred from leverage reach for return through high-beta assets, bidding them up and lowering their forward Sharpe; an investor who can borrow earns more by levering low-volatility assets to the same risk.
+- *What it earns:* **both** — a risk premium for bearing the funding and margin-call risk constrained investors cannot bear, and a mispricing: high-beta assets are overpriced by leverage-constrained buyers.
+- *When it fails:*
+  - funding tightens and levered holders are forced to de-lever · proxy `hiking_cycle`
+  - a calm, high-beta melt-up, when the reach for beta is strongest · proxy `low_vol`
+  - high-beta assets rebound sharply after a bear market · proxy `bear_rebound`
 
 **Mechanism — who pays, why it persists.** Named constrained counterparty: investors barred from leverage by mandate or regulation — mutual funds under borrowing limits, retail, pensions without derivative authority, insurers facing capital charges — must hit a return target through asset selection rather than gearing. That bids up high-beta assets and depresses their forward Sharpe relative to low-vol assets. The levered holder is paid for bearing funding and margin-call risk. Persists because the constraints are legal and mandate-based, and they bind hardest in a downturn, precisely when the premium is widest.
 
@@ -505,6 +565,12 @@ lines freely — which is why the graph is one component rather than six.*
 *sketch:* — method: changes how we research or size, not a trade on its own
 
 **Statement.** A trend or moving-average rule hedges only those drawdowns lasting longer than its signal latency. All three canonical crisis wins (1929-32, 2000-02, 2008) are multi-month-to-multi-year declines; a 12-month lookback cannot flip short inside a one-month crash. The right question about any trend allocation is not 'does it have crisis alpha' but 'does its lookback match the duration of the crisis I am hedging' — a design parameter, not an empirical discovery.
+**Thesis.**
+- *Economic rationale:* A trend rule cannot turn short until a decline fills a material share of its lookback, so it hedges slow, multi-month declines and misses fast crashes; the hedge works only when its lookback matches the crash it is meant to cover.
+- *What it earns:* **both** — trend's payoff is a premium for bearing whipsaw risk, paid in persistent moves; and buyers who treat trend as generic tail insurance misprice which crashes it covers.
+- *When it fails:*
+  - a crash that runs its course inside a month · proxy `vol_spike`
+  - a sharp rebound after a bear market whipsaws the trend short · proxy `bear_rebound`
 
 **Mechanism — who pays, why it persists.** Mechanical rather than counterparty-driven, which is why it is durable: the signal is a moving function of the past N months, so the position cannot be adverse-to-the-crash until the crash occupies a material fraction of the window. The corollary is a genuine risk transfer — trend sellers of crash protection are selling protection only against slow repricings, and buyers who believe they own generic tail protection are mispricing what they hold. Not arbitraged because it is not an anomaly; it is the arithmetic of the estimator.
 
@@ -562,6 +628,13 @@ lines freely — which is why the graph is one component rather than six.*
 *sketch:* realised FX vol and level vs the authority's past intervention triggers → intervention-risk state (FX not in the ETF list)
 
 **Statement.** Where an official body defends a currency, the tradable edge is not direction but the authority's reaction function, which is triggered by realized volatility and momentum extremes rather than by a price level. Convert it into a position-management overlay on the carry trade: cut or flatten at a momentum extreme (14-day RSI > 80), exit on the shock day (a daily range several times normal), and re-enter roughly one month after the intervention once the pair has bottomed and rebounded.
+**Thesis.**
+- *Economic rationale:* An authority defending its currency acts on disorder — realised-vol and momentum extremes — not on a level, and its reaction function is public and price-insensitive, so a carry position can be cut before intervention and re-entered after it.
+- *What it earns:* **risk premium** — carry earns the rate differential for bearing crash risk; the overlay sidesteps the intervention-driven crash and re-enters once the deterrence premium decays.
+- *When it fails:*
+  - global risk-off unwinds carry whatever the authority does · proxy `vol_spike`
+  - the rate differential itself closes as US yields fall · proxy `rates_falling`
+  - the authority changes its framework or acts without the usual triggers · not measurable: intervention dates are not in the lake
 
 **Mechanism — who pays, why it persists.** The counterparty is the finance ministry or central bank — price-insensitive, mandate-driven, not maximising P&L, and therefore unable to arbitrage away its own reaction function. The G7 formulation ('when volatility increases') publicly commits the authority to target disorder rather than level, so the trigger set is observable. The post-intervention rebound persists because intervention removes vol but not the rate differential: the structural sellers (outward FDI, retail overseas allocation, a services deficit) are unchanged, so carry re-asserts once the deterrence premium decays.
 
@@ -640,6 +713,13 @@ lines freely — which is why the graph is one component rather than six.*
 *sketch:* SOFR minus IORB crossing zero as reserves fall → front-end / duration tilt
 
 **Statement.** The tradeable variable is not the level of reserves but the crossing point: the reserve share at which secured overnight funding crosses from below to above the policy floor. Because reserve demand is convex — flat when abundant, steep near satiation — a slope fitted across the abundant regime understates the near-satiation slope by several multiples, so a planned linear drain overshoots its funding-cost target and funding-stress hedges are systematically underpriced as the crossing approaches.
+**Thesis.**
+- *Economic rationale:* Reserve demand is convex: flat when reserves are abundant, steep near satiation, where they are the only intraday-settling, LCR-certain asset; as a drain nears the crossing point, funding costs jump by more than a linear model fitted on the abundant regime predicts.
+- *What it earns:* **both** — a mispricing — funding-stress hedges are underpriced by linear extrapolation from the abundant regime — and a risk premium for providing or hedging funding when the system is short of cash.
+- *When it fails:*
+  - the Fed adds reserves and moves the system away from the crossing · proxy `qe_expanding`
+  - reserves are so abundant at the zero bound that the convex part is never reached · proxy `zero_rates`
+  - standing repo facilities cap funding spikes · not measurable: facility usage is not in the lake
 
 **Mechanism — who pays, why it persists.** Near satiation reserves stop being substitutable: they are the only asset that settles intraday and the only same-day-certain LCR liquidity, so below the satiation point banks bid for cash rather than lend it and the marginal reserve is worth far more than its interest rate. Constrained parties are named and regulated — LCR-bound and intraday-overdraft-capped banks, plus money funds whose alternative parking has been drained — and the compensated risk is real: providing funding when the system is short is precisely when you cannot exit.
 
@@ -665,6 +745,13 @@ lines freely — which is why the graph is one component rather than six.*
 *sketch:* gap between effective and marginal corporate borrowing rates → cut HYG/LQD as the refinancing runway shortens
 
 **Statement.** An issuer's effective interest cost (interest paid divided by debt outstanding) can sit far below the marginal market rate for a decade after rates rise, because the legacy low-coupon stock only reprices as it matures. The spread between marginal and effective rate, combined with the maturity schedule, is a public dated calendar of when reported leverage and coverage must deteriorate regardless of any policy or management decision. Rank issuers by (marginal - effective) x (share of debt maturing within N years).
+**Thesis.**
+- *Economic rationale:* An issuer's effective interest cost lags market rates for years because low-coupon debt reprices only as it matures; the maturity schedule dates when coverage must deteriorate, and credit priced on trailing debt-service metrics does not see it.
+- *What it earns:* **mispricing** — credit is overpriced by ratings methodologies, index weights and screens anchored on trailing interest expense, while the refinancing wall is a public, dated calendar; a horizon mismatch, not hidden information, keeps it unpriced.
+- *When it fails:*
+  - rates fall and the refinancing wall reprices at lower coupons · proxy `rates_falling`
+  - central-bank support refinances weak issuers · proxy `qe_expanding`
+  - strong nominal growth lifts earnings faster than interest costs · proxy `high_inflation`
 
 **Mechanism — who pays, why it persists.** The other side is everyone pricing off trailing debt-service metrics: ratings methodologies, fiscal rules, passive credit indices weighted by face value, screens reading current interest expense. It persists not because the information is hidden — issuance calendars are published — but because of a horizon mismatch: the deterioration is arithmetically certain and precisely dated, yet arrives quarter by quarter over 10-15 years, outside the window over which any participant is compensated. The compensated risk is duration of conviction, not information.
 
@@ -692,6 +779,13 @@ lines freely — which is why the graph is one component rather than six.*
 *screen:* 2026-11-05 · **FAIL** · [`reserve_drain_idea016`](../../alpha_research/research/signals/reserve_drain_idea016/signal.yaml) · spec `260533001efe` · IC 0.148 (NW t 2.30, BH p 0.173); loses to equal_weight, inverse_vol · PROVISIONAL data: WRESBAL and TLAACBW027SBOG ingested 2026-11-06, awaiting owner sign-off
 
 **Statement.** A central bank's neutral asset growth rate is strictly positive and computable from an identity: dA = g_C*C + g_T*TGA + rho*g_B*B. Holding the balance sheet flat therefore drains reserves at (g_C*C + g_T*TGA)/B + rho*g_B per year — 1.16pp of bank assets per year in the US today. 'No change to the balance sheet' is a tightening announcement, and the true policy axis is grow-at-neutral vs grow-below-neutral vs flat, only the first of which is neutral.
+**Thesis.**
+- *Economic rationale:* Currency and the Treasury's cash balance grow with the economy and are senior claims on the Fed's assets, so a flat balance sheet drains reserves by identity, and banks' reserve needs grow with their assets; 'no change' is a tightening of liquidity.
+- *What it earns:* **mispricing** — liquidity conditions are mispriced by a market that reads policy in balance-sheet-size units, where a flat print looks neutral although reserves per unit of bank assets are falling.
+- *When it fails:*
+  - the Fed grows its balance sheet again · proxy `qe_expanding`
+  - policy-rate moves dominate liquidity effects · proxy `hiking_cycle`
+  - Treasury cash-balance swings add or drain reserves faster than the identity's trend · not measurable: no Treasury-cash-balance regime proxy; its effect is inside the identity
 
 **Mechanism — who pays, why it persists.** Currency in circulation is a non-interest-bearing liability growing with nominal GDP, and the government's cash balance is set by fiscal cash management — both are senior claims on the asset side, leaving reserves as the residual. On the other side the constrained party is the regulated banking system: LCR and intraday-settlement requirements make reserve demand scale mechanically with bank assets, so banks cannot choose to need proportionally fewer reserves as they grow. The mispricing persists because policy is communicated, headlined and traded in balance-sheet-size units, in which a flat print reads as neutral.
 
@@ -719,6 +813,13 @@ lines freely — which is why the graph is one component rather than six.*
 *sketch:* HY OAS percentile vs equity valuation percentile → rotate corporate risk between HYG and SPY
 
 **Statement.** When credit spreads sit in their richest decile while equity multiples sit near their historical median, allocate corporate risk to equity rather than credit: both are claims on the same firms' cash flows, but the capped instrument offers historically thin compensation while the uncapped one does not. The percentile SPREAD between the two, not either level in isolation, is the signal.
+**Thesis.**
+- *Economic rationale:* Credit's marginal buyers — insurers, pensions, ratings-bucketed and index funds — must own credit regardless of spread and cannot substitute equity, so reach-for-yield compresses spreads without compressing equity multiples; when spreads are rich relative to equity valuations, equity pays more per unit of the same firms' risk.
+- *What it earns:* **mispricing** — credit is overpriced relative to equity by mandate-constrained buyers when spreads sit in their richest decile; the wedge closes as spreads normalise.
+- *When it fails:*
+  - a recession hits equity harder than credit · proxy `equity_bear`
+  - central-bank credit buying holds spreads tight for longer · proxy `qe_expanding`
+  - equity multiples are themselves stretched · not measurable: no equity valuation series in the lake
 
 **Mechanism — who pays, why it persists.** Credit's marginal buyer is mandate-constrained: insurers and pensions matching liabilities, ratings-bucketed portfolios, and IG/HY index funds must own the asset class regardless of spread and are structurally forbidden from substituting equity. Equity buyers face no such constraint. A reach-for-yield bid compresses spreads without compressing equity multiples, and persists because the constraint is regulatory and mandate-based. Not free — you accept more idiosyncratic and drawdown risk; the claim is only that you are paid more per unit of it.
 
@@ -801,6 +902,12 @@ lines freely — which is why the graph is one component rather than six.*
 *sketch:* pair the short-convexity carry leg with long convexity at the same factor's tail
 
 **Statement.** Manufacture a carry sleeve's diversification inside the sleeve by pairing the short-convexity leg with long convexity bought at the point of the same risk factor where mandated protection demand is NOT concentrated — short front gamma against long back-dated vega, or short a funding currency for carry while long its calls. Paying away part of the carry to buy the tail back from the same market converts a procyclical strategy into a near-zero-correlation one, and that convexity is cheapest exactly when carry is widest and short positioning most crowded.
+**Thesis.**
+- *Economic rationale:* Near-dated protection is rich because hedgers concentrate their buying where their accounting and mandate windows sit, while far-dated convexity has few natural buyers; pairing a carry sleeve's short near convexity with long far convexity keeps most of the carry and cuts its crash exposure.
+- *What it earns:* **both** — a risk premium on the carry leg's short-convexity crash risk, and a mispricing between tenors: near-dated protection is overpriced relative to far-dated.
+- *When it fails:*
+  - a volatility shock lifts near and far implied vol together · proxy `vol_spike`
+  - long calm spells in which the long-dated leg decays · proxy `low_vol`
 
 **Mechanism — who pays, why it persists.** Two funders at two horizons. Near-dated gamma and near-term protection are rich because end users concentrate crash-protection buying where their accounting and mandate windows sit; far convexity is comparatively cheap because far fewer natural buyers extend out the curve. In FX the same shape appears as the carry-crash asymmetry: carry earns the differential because it is short a negatively skewed payoff, and the crash IS the price of the carry — yet implied vol is lowest in calm wide-carry regimes when leveraged short positioning is most crowded and the unwind most self-reinforcing. Both are segmentation effects driven by where hedging mandates live, and mandates move on regulatory timescales.
 
@@ -826,6 +933,12 @@ lines freely — which is why the graph is one component rather than six.*
 *sketch:* legislated share of a CPI print → strip it from inflation surprises before they drive rates signals
 
 **Statement.** A measurable share of any CPI print is set by legislation rather than markets — fuel-tax changes, tuition waivers, capped utilities, administered health prices. These enter the index with a magnitude and a date that are public in advance and exit exactly 12 months later. Forecast the legislated wedge separately from the market-priced core, and trade the divergence between the mechanical path of the published fixing and the smoothed path priced by inflation markets and embedded in backward-looking policy reaction functions.
+**Thesis.**
+- *Economic rationale:* A known share of CPI is set by legislation with a public magnitude and date and drops out twelve months later; stripping it from inflation surprises keeps rates signals from reacting to fixings whose path is already known.
+- *What it earns:* **mispricing** — inflation markets and backward-looking reaction functions price a smoothed path, while the legislated wedge makes the published fixing mechanically predictable around its start and anniversary dates.
+- *When it fails:*
+  - market-driven inflation swamps the administered share · proxy `high_inflation`
+  - legislation is changed or reversed after it is announced · not measurable: no legislation calendar in the lake
 
 **Mechanism — who pays, why it persists.** Inflation swaps and linkers settle on the published fixing, so a mechanically known distortion in the fixing is a cash-settled near-certainty. The constrained parties are LDI and pension hedgers who must hold index-linked exposure regardless of what drives the index, and dealers who hedge fixings on smoothed seasonal assumptions. A second layer sits at the central bank: a reaction function anchored on realised core eases into a legislated disinflation and then meets the base-effect reversal on the anniversary. Persists because capturing it requires reading budget legislation against basket weights — unglamorous, jurisdiction-specific work.
 
@@ -1048,6 +1161,13 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *sketch:* ex-ante real policy rate buffer across central banks → sort front-end reaction to a supply shock (non-US futures)
 
 **Statement.** Under a supply-driven inflation shock, the cross-section of central-bank reaction — and therefore local front-end direction — sorts on the ex-ante real policy rate buffer (policy rate minus forward-looking CPI), not on the country's exposure to the shock. Large restrictive buffers look through the shock or even cut; negative buffers must hike to rebuild regardless of oil exposure. Critically, the buffer is convention-sensitive: India swings 2.7pp purely on which fiscal-year CPI forecast is used, so the sort key must be convention-standardised before it is a signal.
+**Thesis.**
+- *Economic rationale:* Under a supply shock, a central bank with a restrictive real policy rate can look through it, while one with a negative real buffer must hike whatever its exposure; the response is set by the framework, so it is forecastable before the meeting.
+- *What it earns:* **mispricing** — front-end positioning set off headline commodity beta misprices the reaction: markets price exposure to the shock rather than the policy buffer.
+- *When it fails:*
+  - a broad inflation surge forces every bank to hike whatever its buffer · proxy `high_inflation`
+  - a global crisis forces every bank to ease · proxy `equity_bear`
+  - CPI-forecast conventions change the buffer ranking · not measurable: forecasts by convention are not in the lake
 
 **Mechanism — who pays, why it persists.** An inflation-targeting central bank with an already-restrictive real stance has bought insurance against second-round effects and can treat a relative-price shock as transitory without risking expectations; one running an accommodative real stance would ratify the shock into expectations, so it must act. The behaviour is largely mandated by the framework rather than discretionary, which is why it is forecastable ahead of the meeting. The other side is flow positioned off headline commodity beta — payers and receivers set by the size of the shock rather than the reaction function.
 
@@ -1075,6 +1195,13 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *sketch:* drift in a mandated holder's portfolio WAM → its true duration demand, tilt IEF/TLT
 
 **Statement.** Read a large mandated holder's duration demand from the drift in its portfolio weighted-average maturity, not from its stated policy or notional purchases: a holder whose WAM is falling replaces less than 100% of annual maturity decay and is therefore a net supplier of duration to the market even while it is a net buyer of bonds. It is the cleanest available falsification of any 'constrained buyer supports the long end' story.
+**Thesis.**
+- *Economic rationale:* Roll-down shortens a static portfolio by a year every year, so a mandated holder's weighted-average-maturity drift shows how much long-end duration it really replaces; a falling WAM makes it a net supplier of duration even while it buys bonds.
+- *What it earns:* **mispricing** — long-end prices assume a mandated buyer's support that its WAM drift shows is decaying; the long end is overpriced while the drift goes unreported.
+- *When it fails:*
+  - the central bank buys the long end · proxy `qe_expanding`
+  - a flight-to-quality rally in duration · proxy `equity_bear`
+  - the holder changes its policy asset mix · not measurable: the holder's policy mix is not in the lake
 
 **Mechanism — who pays, why it persists.** Roll-down mechanically shortens a static portfolio by one year per year, so holding WAM flat requires continuously buying longer maturities; observed WAM drift is a direct read on the replacement rate of the holder's long-end bid. GPIF's JGB WAM fell 10.7y (2020) to 9.7y (2026) — a ~83% replacement rate — so the long-end tilt used to justify 'most bang for the buck at the long end' is real but incomplete and decaying, and the market must absorb the duration the holder declines to replace. Persists because holdings files are published while WAM drift is never headlined, and because tenor demand is set by liability structure and internal risk limits moving on multi-year timescales.
 
@@ -1233,6 +1360,13 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 *screen:* 2026-11-05 · **PROVISIONAL** · [`cond_thresh_disp_gate_track_a_rp`](../../alpha_research/research/conditions/cond_thresh_disp_gate_track_a_rp/condition.yaml) · spec `2e0d50340751` · conditional FAIL as gate on `multi_asset_risk_parity` (cond_thresh_disp_gate_track_a_rp): Δsharpe -0.32% (t -0.04, BH p 1.000)
 
 **Statement.** Across a panel of correlated markets, measure each one's distance to its trend trigger in volatility units and take the cross-sectional dispersion. Low dispersion — everything sitting near its threshold at once — means a common shock triggers synchronized same-direction flow and amplifies; high dispersion means the shock is absorbed by whichever market is closest and the panel diverges rather than moves together.
+**Thesis.**
+- *Economic rationale:* Dealer balance sheets are shared across correlated markets; when trend triggers line up across the panel, a common shock forces same-direction flow everywhere at once and the price impact per unit of flow rises.
+- *What it earns:* **risk premium** — a premium for warehousing the risk of a synchronised trigger cascade through thin dealer books — earned by those who supply liquidity into it, and avoided by stepping back when triggers align.
+- *When it fails:*
+  - calm markets with abundant dealer capacity absorb aligned triggers · proxy `low_vol`
+  - a shock big enough to move every market whatever its distance to trigger · proxy `vol_spike`
+  - trend-follower assets are too small to move prices · not measurable: no trend-follower AUM series in the lake
 
 **Refinement added 2026-08-11 (re-read of the source note) — the measurement splits in two, and only the first half was originally captured.** Distance-to-trigger carries two separable pieces of information and they answer different questions:
 - **Proximity → synchronization.** How *near* the panel sits to its triggers, measured by cross-sectional dispersion of the normalized distance. This is the original statement: low dispersion means one shock fires everything at once.
@@ -1271,6 +1405,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *screen:* 2026-10-24 · **FAIL** · [`breakout_multi_track_a`](../../alpha_research/research/signals/breakout_multi_track_a/signal.yaml) · spec `8ac04a8d79cb` · IC 0.060 (NW t 2.52, BH p 0.018); loses to equal_weight, inverse_vol
 
 **Statement.** Take the sign of each market's trailing 12-month excess return as a directional signal, size every position to a constant ex-ante volatility target, rebalance monthly, and aggregate across equity index, bond, FX and commodity markets. Refinements to the signal add little; breadth and risk-equalized sizing do the work.
+**Thesis.**
+- *Economic rationale:* Investors under-react to slow news and then herd late, and hedgers who trade on mandate rather than price let moves persist; a twelve-month sign rule sized to constant risk follows those persistent moves across many markets.
+- *What it earns:* **risk premium** — trend is short reversals: it pays an insurance-like premium in whipsaw markets and is paid in persistent moves, which gives its convex, crisis-friendly payoff.
+- *When it fails:*
+  - a sharp rebound after a bear market (a momentum crash) · proxy `bear_rebound`
+  - a crash shorter than the lookback · proxy `vol_spike`
+  - choppy, trendless markets · not measurable: no trend-strength proxy that does not reuse the signal itself
 
 **Mechanism — who pays, why it persists.** The source does NOT name a payer — its entire defence is sample breadth plus crisis behaviour, so on its own terms this is a well-travelled pattern rather than an identified transfer of money. Candidate payers imported from the surrounding literature are real but unverified here: commodity producers and FX-intervening central banks transacting on mandate rather than price, and investors who under-react to slow news then herd late. The honest compensated-risk story is that trend is short reversals — it pays an insurance-like premium in whipsaw markets and is compensated in persistent ones, which is why the payoff is convex rather than smooth.
 
@@ -1348,6 +1489,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *screen:* 2026-11-05 · **FAIL** · [`trend_saturation_track_a_idea040`](../../alpha_research/research/signals/trend_saturation_track_a_idea040/signal.yaml) · spec `7287dfd45279` · IC -0.044 (NW t -1.63, BH p 1.0); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period · run at the CLI default clock 2025-05-06, not the DX2 cutoff 2025-03-25 (protocol deviation, logged; not re-run)
 
 **Statement.** When a rule-based cohort's replicated position sits at the extreme of its own trailing range, the forward flow distribution becomes one-sided — it can buy on a rally and also buy on a selloff, because it has no room to add. The disappearance of that asymmetry, the down-scenario flow flipping from positive to negative, is the signal that the crowded state has normalized, and it is more informative than the position level itself.
+**Thesis.**
+- *Economic rationale:* A rule-based cohort at its risk-budget bound cannot add, so its forward flow becomes one-sided; when that asymmetry disappears, the crowded state has normalised.
+- *What it earns:* **risk premium** — a liquidity-provision premium against mandate-truncated flow: trimming with the cohort's one-sided flow and supplying liquidity into its squeezes.
+- *When it fails:*
+  - a volatility shock de-levers the whole cohort at once · proxy `vol_spike`
+  - a persistent trend keeps the cohort saturated for months · not measurable: no trend-persistence proxy independent of the signal
+  - the replicated position drifts from what trend followers actually hold · not measurable: no trend-follower holdings in the lake
 
 **Mechanism — who pays, why it persists.** The constrained party is a fund at its risk-budget bound: a vol target plus a maximum gross/net risk allocation means it literally cannot get shorter regardless of conviction, so the left tail of its flow distribution is truncated by mandate, not by view. The other side is whoever supplies covering liquidity into a squeeze. It persists because the bound is a governance artifact changing on a committee cycle, not a price signal that can be arbitraged.
 
@@ -1454,6 +1602,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *sketch:* positioning / risk-appetite extreme not confirmed by the growth factor → contrarian SPY tilt
 
 **Statement.** A positioning or risk-appetite extreme is only a contrarian signal when it is not confirmed by the underlying growth factor. Decompose the composite into orthogonal drivers — growth, policy/liquidity, currency — and read which one carries the extreme: an extreme carried by the growth component tends to persist and should be held through, while one carried by the policy/liquidity component with growth neutral is a melt-up and is fragile.
+**Thesis.**
+- *Economic rationale:* Risk appetite backed by growth keeps being validated by cash flows, while risk appetite carried by policy or liquidity rests on a flow with no fundamental anchor and stops when the flow stops; only the second kind of extreme is a contrarian signal.
+- *What it earns:* **mispricing** — liquidity-driven melt-ups overprice risk assets relative to the growth that would validate them; the contrarian tilt earns when the flow stops.
+- *When it fails:*
+  - liquidity keeps flowing and the melt-up continues · proxy `qe_expanding`
+  - calm rallies in which extremes persist · proxy `low_vol`
+  - the growth / liquidity split is mis-estimated in real time · not measurable: the decomposition is not in the lake
 
 **Mechanism — who pays, why it persists.** Weak on counterparty, and worth saying so plainly. This is a false-positive filter on a notoriously unreliable contrarian signal, not an edge with an identifiable payer. The nearest thing to a mechanism: growth-driven risk appetite is continuously validated by realized cash flows, so the marginal buyer keeps being proved right, whereas liquidity- or policy-driven risk appetite depends on a flow with no fundamental anchor and stops when the flow stops. No mandate, regulation or compensated risk is identified on the other side.
 
@@ -1481,6 +1636,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *sketch:* sell index insurance only when the vol term structure prices dispersion (steep, not flat)
 
 **Statement.** The compensation for selling insurance scales with how much dispersion the underlying term structure is actually pricing. When the forward curve is compressed near perceived neutral, the market prices little uncertainty about the path, implied vol trades close to its fundamental fair value, and the risk-premium buffer thins — so the same strategy earns a fraction of its unconditional return-to-vol. Size the sleeve off that state variable, not off trailing P&L.
+**Thesis.**
+- *Economic rationale:* Insurance sellers are paid in proportion to the uncertainty the curve prices; when the forward curve is compressed, implied vol sits near fair value and the premium buffer thins.
+- *What it earns:* **risk premium** — the variance risk premium for selling index insurance: hedgers pay it, and it is larger when the term structure prices dispersion.
+- *When it fails:*
+  - flat curves cluster at turning points where realised vol then spikes · proxy `vol_spike`
+  - the zero bound compresses the curve mechanically · proxy `zero_rates`
+  - an inverted curve near a cycle turn · proxy `curve_inverted`
 
 **Mechanism — who pays, why it persists.** Honest read: no constrained counterparty is identified, and the mechanism is partly definitional — a compressed curve implies low implied vol, so the absolute premium in vol points shrinks with it. The behavioural half (less disagreement about the policy path means fewer hedgers bidding for protection, hence less premium paid) is plausible but unevidenced. A competing and equally consistent reading is that flat curves cluster near turning points where realized vol subsequently spikes, in which case there is no missing premium at all — there is an unmeasured risk being correctly priced.
 
@@ -1506,6 +1668,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *sketch:* buy convexity into scheduled releases when the trend panel is saturated and near its triggers
 
 **Statement.** Trend-threshold crossings are not uniformly distributed in time — they cluster on scheduled macro releases, because that is when enough information arrives at once to gap price through a trigger. So when a panel is both positioning-saturated and sitting close to its thresholds, the right expression is convexity into the known release date rather than a directional position: the timing is public, the direction is not.
+**Thesis.**
+- *Economic rationale:* Trend-threshold crossings cluster on scheduled macro releases, when enough information arrives at once to gap through triggers; when positioning is saturated near its thresholds, convexity into the release pays.
+- *What it earns:* **mispricing** — event-vol sellers price the calendar but not how close the systematic complex sits to its triggers, so release-date convexity is underpriced in the saturated state.
+- *When it fails:*
+  - calm regimes in which releases do not move markets · proxy `low_vol`
+  - event vol already priced high after a shock · proxy `vol_spike`
+  - distance-to-trigger is mis-estimated · not measurable: no options or event-vol data in the lake
 
 **Mechanism — who pays, why it persists.** The compensated risk is gap risk created by forced flow. Options sellers harvesting the event-volatility premium price the calendar itself — everyone knows the release date — but generally do not condition on how close the systematic complex is to its triggers or how saturated its positioning is. The buyer of convexity is paid for warehousing the risk that a release pushes price through a threshold and forces synchronized flow through thin books. Genuinely the weakest idea in the pool: event vol premium is heavily traded, so the entire edge lives in the conditioning variable, not the calendar, and that conditioning value is assumed rather than shown.
 
@@ -1531,6 +1700,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *sketch:* VIX/VIX3M above ~1.10 → cut the equity sleeve; shallow inversion is not a signal
 
 **Statement.** The VIX/VIX3M ratio measures how much more the market pays for one month of protection than for three; a ratio above 1 says near-term stress is priced above the medium-term level. The information is in the *depth* of the inversion, not its sign: shallow inversion has historically been followed by rebounds, deep inversion by further losses. A gate for the equity sleeve should therefore key on a high threshold (around 1.10) and be tested as a state variable, not wired in at 1.0.
+**Thesis.**
+- *Economic rationale:* Front-month index protection is bought by forced hedgers — vol targeters, risk-parity books, short-gamma dealers — who must hedge now; a deep VIX/VIX3M inversion means forced demand is still arriving faster than it is absorbed, so deleveraging has not finished.
+- *What it earns:* **risk premium** — the equity risk premium is paid for bearing crash risk; the gate earns by stepping aside while forced deleveraging is still under way and the premium is being realised as losses.
+- *When it fails:*
+  - a V-shaped rebound right after the deepest inversion · proxy `bear_rebound`
+  - a policy backstop cuts the stress short · proxy `qe_expanding`
+  - short, sharp spikes that reverse before the gate re-enters · proxy `vol_spike`
 
 **Mechanism — who pays, why it persists.** Front-month index protection is bought by holders who must hedge now — vol-targeting and risk-parity books de-risking on realised-vol triggers, dealers short gamma, mandated hedgers ahead of reporting dates — and they pay up for the next 30 days regardless of the 3-month view. A deep inversion means that forced demand is still arriving faster than it is absorbed, the state in which deleveraging has not finished; a shallow inversion is typically the end of a short shock, when buyers of protection are about to become sellers of it. Plausible, with named forced buyers, but the split between "not finished" and "about to rebound" is read off one study, not a modelled flow.
 
@@ -1557,6 +1733,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *screen:* 2026-11-07 · **PROVISIONAL** · [`cond_vol_blend_track_a_rp`](../../alpha_research/research/conditions/cond_vol_blend_track_a_rp/condition.yaml) · spec `1615ca1adcc4` · conditional FAIL as gate on `multi_asset_risk_parity` (cond_vol_blend_track_a_rp): Δsharpe -8.17% (t -1.64, BH p 1.000)
 
 **Statement.** Volatility does not mean-revert at one speed. A shock's first leg fades in days to a few weeks, but the calm or stressed regime it belongs to persists for about a year. A single half-life — one EWMA span, one OU κ — blends the two, so it is too slow to follow a spike and too fast to remember the regime. Size with a two-factor estimate (fast + slow component), or at minimum a half-life matched to the holding horizon, instead of ln2/κ from a one-session fit.
+**Thesis.**
+- *Economic rationale:* Volatility decays fast after liquidity shocks but the regime persists for about a year; a single half-life is too slow for spikes and too fast for regimes, so a two-speed estimate sizes a vol-targeted book closer to its true risk.
+- *What it earns:* **risk premium** — no premium of its own: it harvests the book's existing premia at steadier risk, by not re-levering into a stressed regime or de-levering late into a calm one.
+- *When it fails:*
+  - a structural break moves the regime faster than the slow component · proxy `post_2021`
+  - repeated short spikes in a calm regime that the fast leg chases · proxy `vol_spike`
+  - long calm spells in which both components agree · proxy `low_vol`
 
 **Mechanism — who pays, why it persists.** This is a statistical property, not a premium: fast decay comes from liquidity shocks and forced flow clearing within days; the slow component is the macro and policy regime, which changes on business-cycle clocks. The payoff is avoided mis-sizing — a vol-targeter on one short span re-levers into a regime that is still stressed and de-levers late into a calm one — so the "counterparty" is our own sizing error, which is why the economic score is modest.
 
@@ -1587,6 +1770,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *screen:* 2026-10-28 · **FAIL** · [`duration_carry_xs_idea049`](../../alpha_research/research/signals/duration_carry_xs_idea049/signal.yaml) · spec `7b57ae7e7e19` · RANK_IC -0.064 (NW t -1.76, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** A duration bucket earns, if the curve does not move, its yield over the funding rate plus the price gain from rolling down the curve for a year. That number — carry plus roll-down — is the part of the term premium you can read off today's curve without a model. Divided by duration it is the yield rise the bucket can absorb before it loses money against cash, which makes it comparable across the ladder. It answers two questions at once: whether to hold duration at all (positive, large carry → long; negative carry on an inverted curve → you are paying for a hedge), and which bucket pays most per unit of rate risk.
+**Thesis.**
+- *Economic rationale:* Holding duration bears the risk of rate rises and inflation surprises; carry plus roll-down is the part of that compensation readable off today's curve, so duration should earn more when carry per unit of duration is high.
+- *What it earns:* **risk premium** — the term premium for bearing rate and inflation risk: borrowers who want long fixed-rate funding pay it, and price-insensitive buyers (LDI, reserve managers, the Fed under QE) accept less than fair.
+- *When it fails:*
+  - bonds stop hedging equities and duration loses its insurance value · proxy `stock_bond_corr_positive`
+  - an inflation shock moves rates faster than carry can absorb · proxy `rates_rising`
+  - central-bank buying pins the premium near zero · proxy `qe_expanding`
 
 **Mechanism — who pays, why it persists.** Holding duration bears the risk of rate rises and inflation surprises, and the term premium is the compensation; carry is its observable proxy (expected return if the curve is unchanged). Who pays it: the Treasury and other borrowers who want fixed-rate funding for longer than savers want to lend. Who accepts less than fair: price-insensitive duration buyers — LDI and pension schemes matching liabilities, banks holding HQLA, reserve managers, and the Fed under QE (2009–2021), which compressed the premium for a decade. The premium's sign is set by whether bonds hedge equities ([IDEA-001](#idea-001)): while stock–bond correlation was negative investors accepted a low premium for the hedge; after the 2021 break (VIX study: TLT's cushion in SPY's worst months went from +4.1% to −5.2%) duration lost that value, so the premium it must pay should rise.
 
@@ -1613,6 +1803,13 @@ The source note evidences the second half without stating it: in its 1-month gri
 *screen:* 2026-10-28 · **FAIL** · [`policy_path_zq_idea050`](../../alpha_research/research/signals/policy_path_zq_idea050/signal.yaml) · spec `5baf309c2999` · IC 0.069 (NW t 0.58, BH p 0.704); loses to equal_weight, inverse_vol, momentum_12_1
 
 **Statement.** The fed funds strip prices the path of the policy rate. Fed cycles are persistent — the reaction function is smoothed, and easing runs fastest in recessions nobody forecast — and both markets and surveys have systematically under-predicted how far a cycle runs, most of all in easing cycles. If the priced path underestimates persistence, the *direction* of the priced change is itself a signal: when cuts are priced, more come than priced and duration earns more than its carry; when hikes are priced, more come and duration loses.
+**Thesis.**
+- *Economic rationale:* Fed cycles are persistent while forecasters extrapolate mean reversion and under-forecast recessions, so the priced direction of the policy path under-predicts how far a cycle runs; when cuts are priced, duration earns more than its carry.
+- *What it earns:* **mispricing** — an expectation error: the priced path under-predicts cycle persistence, most of all in easing cycles, and whoever hedges at priced levels loses.
+- *When it fails:*
+  - a hiking cycle, when part of a priced hike is risk premium rather than expectation · proxy `hiking_cycle`
+  - the zero bound, when the strip cannot price cuts · proxy `zero_rates`
+  - an inflation regime in which the Fed moves faster than its smoothed history · proxy `high_inflation`
 
 **Mechanism — who pays, why it persists.** Not a compensated risk: an expectation error. Cieslak (2018, RFS) traces much of the predictability of bond excess returns to errors in short-rate expectations concentrated in easing cycles. It persists because the Fed itself moves gradually while forecasters extrapolate a mean-reverting path, and because recessions are under-forecast. No constrained counterparty is identified — whoever hedges at priced levels (mortgage servicers, banks) loses on it, but nothing forces them to. Piazzesi & Swanson (2008) cut the other way: futures rates carry a time-varying risk premium, so part of a priced hike is premium, not expectation.
 

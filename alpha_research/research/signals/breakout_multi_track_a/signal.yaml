@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-10-24: created by Claude (Track A, EXECUTION_PLAN v2 Phase 4) BEFORE the screen was run.
 # Params are the published defaults of Carver, Systematic Trading (2015), appendix B — no
 # alternative was tried, so n_trials = 1; the ts_momentum family already holds tsmom_12_1 (FAIL).
@@ -26,3 +28,20 @@ author: claude
 created: 2026-10-24
 description: >
   Carver multi-speed breakout: position of price in its N-day high-low range (N = 20/40/80/160/320), smoothed with span N/4, published scalars, capped +-20, equal-weight, /10. Continuous trend forecast per ETF; monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    Prices that break out of their recent range keep moving because investors under-react to slow
+    news and herd late, and mandate-driven hedgers let moves persist; a multi-speed breakout forecast
+    follows those moves in each ETF.
+  earns:
+    source: risk_premium
+    detail: >-
+      Trend is short reversals: it pays an insurance-like premium in whipsaw markets and is paid in
+      persistent moves, which gives its convex, crisis-friendly payoff.
+  fails_when:
+  - when: A sharp rebound after a bear market (a momentum crash)
+    proxy: bear_rebound
+  - when: A crash shorter than the lookback
+    proxy: vol_spike
+  - when: Choppy, trendless markets
+    unmeasured: no trend-strength proxy that does not reuse the signal itself

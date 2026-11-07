@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-11-04: created by Claude (WP-5.1) and committed BEFORE the first review run — pre-registration:
 #   alpha_research/research/strategies/rp_trend_book_2026-11-04/preregistration.md
 # Owner answers to the design questions (all eight recommended options, 2026-11-04): design.md §4.
@@ -67,3 +69,23 @@ description: >
   gated-out weight sits in SGOV/BIL. Drawdown tiers -10% halve / -20% flatten (factory_config)
   with the owner's re-entry rules, checked daily. Monthly, t+1 open, IBKR Tiered + 5 bps.
   Insurance, not alpha: judged against a vol-matched 60/40 (P1-P3, reported, not gating).
+thesis:
+  rationale: >-
+    Equity, duration, credit, inflation-linked and commodity sleeves each carry a risk premium; balancing
+    their risk contributions harvests all of them at a steady 10% volatility, and a trend gate cuts
+    a sleeve while its own trend is down, trimming the long declines.
+  earns:
+    source: risk_premium
+    detail: >-
+      A diversified bundle of risk premia — equity, term, credit and inflation risk — paid to the
+      holder of each; the trend gate adds crisis timing, paid for with whipsaws.
+  fails_when:
+  - when: >-
+      Stocks and bonds fall together, so the diversification between sleeves collapses (2022)
+    proxy: stock_bond_corr_positive
+  - when: An inflation shock in which rates rise across the curve
+    proxy: rates_rising
+  - when: A sharp rebound after a bear market whipsaws the trend gate
+    proxy: bear_rebound
+  - when: A fast crash shorter than the gate's lookback
+    proxy: vol_spike

@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-11-07: backtest_end pinned to 2026-09-25 for the owner's re-test (same research clock as rp_trend_book_v1); not part of the spec hash
 # Strategy manifest — vol-conditioned sector reversal (Fire 2).
 # !! REJECTED 2026-06-14 — see research/graveyard/vol_conditioned_reversal_2026-06-14.md.
@@ -88,3 +90,22 @@ description: >
   portfolio-contribution test (|rho| + marginal Sharpe), NOT a raw Sharpe-vs-EW
   comparison (PM R9). cost_model bps is a placeholder pending the engine's
   vol-conditional/$1-floor extension (D-COST).
+thesis:
+  rationale: >-
+    When volatility is high, intermediaries are capital-constrained and short-term price moves overshoot;
+    buying the sectors that just fell and selling those that just rose supplies the liquidity they
+    cannot (Nagel 2012).
+  earns:
+    source: risk_premium
+    detail: >-
+      A liquidity-provision premium paid by investors who need immediacy in stressed markets, larger
+      when market-makers are constrained.
+  fails_when:
+  - when: >-
+      A bear market in which sector losers keep losing (trends, not liquidity shocks)
+    proxy: equity_bear
+  - when: A rates shock re-prices sectors on fundamentals, not order flow
+    proxy: rates_rising
+  - when: >-
+      Competition among liquidity providers compresses the reversal below trading costs
+    unmeasured: no market-maker capacity series in the lake

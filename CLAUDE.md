@@ -167,6 +167,14 @@ The mandatory path from idea to pool (philosophy & methodology:
 `docs/guides/strategy_pool_workflow.md`; plan: `EXECUTION_PLAN.md`):
 
 1. Write/refresh the proposal under `alpha_research/research/strategies/<name>/proposal.md`.
+   **Every strategy states its thesis first (owner decision DX16):** the economic rationale, what
+   it earns (a *mispricing* — which exposure is over/under-priced, by whom — or a *risk premium* —
+   which risk is borne, who pays — or *both*) and when it fails (each condition with a regime proxy
+   from `alpha_research/signals/regimes.py` or why it is unmeasurable). It sits on the IDEAS card
+   (`**Thesis.**` block) and in every `signal.yaml` / `condition.yaml` / pool `manifest.yaml`
+   (`thesis:`, outside the spec hash); recorded screens and reviews refuse a spec without one, and
+   `python -m alpha_research.signals failtest <spec>` checks the failure conditions against the
+   recorded run. Guide: `docs/guides/strategy_thesis.md`.
 2. Implement the weights-contract entrypoint under `alpha_research/backtests/runners/`:
    `fn(prices, macro, params) -> DataFrame[date × ticker]` of target weights.
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`

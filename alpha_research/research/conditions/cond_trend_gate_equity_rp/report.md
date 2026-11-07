@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Does the Track A trend gate (gate = clip(ew_z(ewmac_multi, breakout_multi), 0, 2) / 2 per ETF, the gated-out weight parked in SGOV/BIL) improve an equity risk-parity book in the worst 10% of 60/40 months at matched volatility? Primary: gated minus vol-matched ungated mean return over those months, one-sided paired t, BH in the equity_risk_parity family.
 
+## Thesis
+
+**Economic rationale.** Equity losses in slow bear markets persist because investors and hedgers react late; a trend gate steps out of an equity sleeve once its trend turns, cutting the long declines in which most crisis-month losses occur.
+
+**What it earns — Risk premium.** The equity risk premium, timed: trend's crisis payoff comes from stepping aside while the crash risk the premium pays for is being realised, at the cost of whipsaws in choppy markets.
+
+**When it fails.**
+
+- A sharp rebound after a bear market (a momentum crash) — proxy `bear_rebound`
+- A crash shorter than the lookback — proxy `vol_spike`
+- Choppy, trendless markets — not measured: no trend-strength proxy that does not reuse the signal itself
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

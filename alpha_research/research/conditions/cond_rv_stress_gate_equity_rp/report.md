@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Comparator: does switching the equity risk-parity book to cash when SPY's 21-day realised vol exceeds its expanding 97.5th percentile improve its worst 10% of 60/40 months at matched vol?
 
+## Thesis
+
+**Economic rationale.** Extreme realised volatility marks the state in which vol-targeting and risk-parity books are still selling; stepping out of equities then avoids the part of the crash that forced deleveraging produces. This is the comparator the VIX-term gate must beat.
+
+**What it earns — Risk premium.** The equity risk premium is paid for bearing crash risk; the gate earns by stepping aside while forced deleveraging is still under way and the premium is being realised as losses.
+
+**When it fails.**
+
+- A V-shaped rebound right after the volatility peak — proxy `bear_rebound`
+- A policy backstop ends the stress early — proxy `qe_expanding`
+- An inflation-driven sell-off in which volatility never reaches the trigger — proxy `rates_rising`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

@@ -1678,3 +1678,38 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `scripts/research.sh`, `Makefile`, `tests/unit/test_research_pack{,_part3}.py`,
   `docs/guides/research_pack.md`, `CLAUDE.md`, the packs' `notebook.ipynb`
 - Status: COMPLETE
+
+### 2026-11-08 — Strategy thesis for every strategy: rationale, what it earns, when it fails (DX16, WP-2.9)
+- Owner: each proposed strategy must highlight 信号的经济学原理 / 信号赚的是什么钱 (mispricing — which
+  exposure is overpriced — or a premium for a specific risk) / 信号什么情况下会失效. Choices: on the card
+  + spec + report; hard check; backfill everything; failure conditions tested against the data.
+- `alpha_research/signals/thesis.py`: the schema (rationale; earns.source ∈ mispricing | risk_premium |
+  both + detail; fails_when, each with a regime proxy or an `unmeasured` reason), outside every spec
+  hash (21/21 spec hashes unchanged). `signals screen` / `signals condition` (recorded) and `review run`
+  refuse a spec without one; `scripts/check_strategy_thesis.py` (pre-commit) checks every committed spec;
+  `scripts/check_ideas_integrity.py` checks the card `**Thesis.**` block (roles alpha / conditioner /
+  risk; `method` cards carry none).
+- `alpha_research/signals/regimes.py`: 16 PIT regime proxies (VIX levels / spikes, equity drawdowns,
+  bear-market rebounds, ±50bp rate moves, inversion, CPI > 4%, QE, hiking cycles, zero bound, dollar
+  rallies, stock-bond correlation, post-2021). No credit-spread proxy: the lake's ICE HY OAS starts 2023.
+- `alpha_research/signals/failtest.py` (`python -m alpha_research.signals failtest`): splits a recorded
+  test's saved stages by each proxy (IC for screens, gated − ungated for gates, native replay for
+  reviews; NW t on in − out) → `failtest.md` / `.json` beside the report. Diagnostic only: no trial, no
+  verdict change. Reports and the research browser show the thesis first and link the fail test.
+- Backfill: 25 cards (theses written from each card's statement and mechanism), 13 screens, 5 gates,
+  3 pool manifests; fail tests on all of them. Readings worth noting: every trend spec (EWMAC,
+  breakout, TSMOM) and the trend gate fail in post-bear rebounds as their thesis predicts (gate:
+  significant); `cond_sbcorr_gate_6040_bond_leg` holds up — significantly — in the rates-falling regime
+  its thesis said would hurt it; duration carry TS keeps its IC in rising-rate spells but its books lose
+  there (signal Sharpe −0.57), and its IC is weaker when bonds stop hedging (as predicted);
+  `sector_rotation_v1` holds up in bear rebounds (significant) — not the momentum story its thesis tells.
+- Skills: idea-card, quick-screen, adversarial-review; the research autopilot's instructions (outside
+  the repo) write the thesis and run the fail test.
+- Files: `alpha_research/signals/{thesis,regimes,failtest,spec,condition,__main__}.py`,
+  `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/__main__.py`,
+  `alpha_research/research_pack/{report,condition_pack,review_pack,index}.py`,
+  `scripts/check_{strategy_thesis,ideas_integrity}.py`, `.pre-commit-config.yaml`,
+  `knowledge/reports/IDEAS.md`, the 21 specs and their `report.md` / `failtest.{md,json}`,
+  `docs/guides/strategy_thesis.md`, `CLAUDE.md`, `.claude/skills/{idea-card,quick-screen,adversarial-review}`,
+  `tests/unit/test_strategy_thesis.py`
+- Status: COMPLETE
