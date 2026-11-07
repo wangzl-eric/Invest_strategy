@@ -87,6 +87,7 @@ from alpha_research.signals.spec import (
     SignalManifest,
     load_signal_manifest,
 )
+from alpha_research.signals.thesis import Thesis
 from core.paths import repo_root
 
 log = logging.getLogger(__name__)
@@ -209,6 +210,7 @@ class ConditionSpec(BaseModel):
     author: str = ""
     created: Optional[date] = None
     description: str = ""
+    thesis: Optional[Thesis] = None  # DX16; not in the spec hash
 
     @field_validator("condition_id")
     @classmethod

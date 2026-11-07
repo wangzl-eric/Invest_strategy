@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-10-24: created by Claude (WP-2.2c) and committed BEFORE the first run — pre-registration.
 # Nothing here may change after the run; a change is a new trial (new spec hash, new ledger row).
 # X = the Track A trend gate exactly as in the overlay study (preregistration commit 2cdfdae);
@@ -46,3 +48,20 @@ description: >
   gated-out weight parked in SGOV/BIL) improve an equity risk-parity book in the worst 10% of 60/40
   months at matched volatility? Primary: gated minus vol-matched ungated mean return over those
   months, one-sided paired t, BH in the equity_risk_parity family.
+thesis:
+  rationale: >-
+    Equity losses in slow bear markets persist because investors and hedgers react late; a trend gate
+    steps out of an equity sleeve once its trend turns, cutting the long declines in which most crisis-month
+    losses occur.
+  earns:
+    source: risk_premium
+    detail: >-
+      The equity risk premium, timed: trend's crisis payoff comes from stepping aside while the crash
+      risk the premium pays for is being realised, at the cost of whipsaws in choppy markets.
+  fails_when:
+  - when: A sharp rebound after a bear market (a momentum crash)
+    proxy: bear_rebound
+  - when: A crash shorter than the lookback
+    proxy: vol_spike
+  - when: Choppy, trendless markets
+    unmeasured: no trend-strength proxy that does not reuse the signal itself

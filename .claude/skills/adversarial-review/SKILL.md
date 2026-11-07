@@ -26,6 +26,8 @@ Argue against the signal; the burden of proof is on it.
 - The research pack (WP-2.8): `alpha_research/research/signals/<signal_id>/report.md` and the replay
   `notebook.ipynb` beside it (`python -m alpha_research.research_pack build <signal.yaml>` if they
   are missing). Every intermediate is in the saved stages under the run dir.
+- The **thesis** (DX16) on the card and in `signal.yaml`: economic rationale, what it earns
+  (mispricing / risk premium / both), when it fails. Guide: `docs/guides/strategy_thesis.md`.
 - The **native replay of the PASS** (DX14 item 7): `signal_eval.json` → `native_replay`, and the
   report's "Native replay" section — the signal book and the long-only book on the event-driven
   engine at $50k (whole shares, IBKR minimums, next-open fills, cash, the no-trade band).
@@ -43,6 +45,20 @@ when available — for the strongest case **against**:
 Write each as **claim → source → how much it hurts**. If you find nothing against it, say how hard
 you looked.
 
+## 1b. The thesis against the data (DX16)
+
+Run `python -m alpha_research.signals failtest <signal.yaml>` (it reads the saved stages; no
+new trial) and read each condition:
+- **fails there / weaker there** where the thesis predicted: the story and the data agree.
+- **holds up there**: the predicted failure does not show. Either the thesis misjudged the
+  risk, or the signal earns something else — a "risk premium" that survives the regime where
+  its risk is realised is suspect (is it really drift or a known factor?); a "mispricing" that
+  pays in one regime only is regime beta.
+- Check the classification itself: does the evidence fit *mispricing* (who is wrong, why it
+  persists) or *risk premium* (which risk, who pays)? If the screen says otherwise, say so and
+  propose the corrected thesis — the card and spec are edited (outside the spec hash), never
+  the recorded verdict.
+
 ## 2. Data assessment
 
 - Verified datasets only (`docs/data/DATA_TRACKER.md` sign-offs); vendor anomalies, survivorship,
@@ -57,8 +73,10 @@ you looked.
 
 ## 3. The one-page proposal input
 
-`alpha_research/research/strategies/<name>/proposal.md` (dated header), one page:
-hypothesis and mechanism (who pays) · signal spec + spec hash · screen numbers (primary IC, NW t,
+`alpha_research/research/strategies/<name>/proposal.md` (dated header), one page. It opens with
+the three DX16 answers as their own headed sections — **Economic rationale** · **What it earns**
+(mispricing: which exposure is over/under-priced and by whom; or risk premium: which risk and who
+pays) · **When it fails** with the fail-test table (`failtest.md`) — then: signal spec + spec hash · screen numbers (primary IC, NW t,
 BH p, spanning α, net Sharpe) · native replay at $50k (long-only Sharpe, costs, cash) · contradicting evidence and how it is answered · data assessment ·
 the construction it needs (vol target, risk parity, caps — WP-2.3 `construct` block) · the
 manifest's pre-committed promotion rules and honest `n_trials` · **recommendation: go / no-go**.

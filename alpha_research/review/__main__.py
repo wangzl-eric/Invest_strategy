@@ -23,6 +23,17 @@ from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 from alpha_research.review.pipeline import run_review
 
 
+def _require_thesis(path: str) -> None:
+    """Refuse a review of a manifest without a thesis block (DX16)."""
+    from alpha_research.backtests.strategies.manifest import load_manifest
+    from alpha_research.signals.thesis import ThesisMissing, require_thesis
+
+    try:
+        require_thesis(load_manifest(path), path)
+    except ThesisMissing as exc:
+        raise SystemExit(str(exc)) from None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="alpha_research.review")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -100,6 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "run":
+        _require_thesis(args.manifest)  # DX16: every trial states its economics first
         result = run_review(
             args.manifest,
             output_dir=args.output_dir,

@@ -1,0 +1,117 @@
+{
+  "earns": "mispricing",
+  "fingerprint": "864fd67db94664f4",
+  "kind": "screen",
+  "nw_lag": 63,
+  "primary": "daily IC at 63d",
+  "primary_is_ic": true,
+  "research_clock": "2025-04-29",
+  "rows": [
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.1039641654986173,
+            "sharpe": -1.8451520075993209
+          },
+          "out": {
+            "ann_return": 0.01177689728469162,
+            "sharpe": 0.2027021407058735
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.1379532317785807,
+            "sharpe": -1.122276541035527
+          },
+          "out": {
+            "ann_return": -0.0018734372567225412,
+            "sharpe": -0.020663962922255367
+          }
+        }
+      },
+      "description": "Fed funds rate up more than 75bp over 126 trading days",
+      "diff": 0.15514404521973113,
+      "diff_t": 0.1809525070106864,
+      "in_mean": 0.21260150237702816,
+      "n_days": 3684,
+      "n_in": 269,
+      "out_mean": 0.05745745715729728,
+      "outcome": "holds up there",
+      "proxy": "hiking_cycle",
+      "share_in": 0.0730184581976113,
+      "when": "A hiking cycle, when part of a priced hike is risk premium rather than expectation"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.003972781235488792,
+            "sharpe": 0.09769731472749761
+          },
+          "out": {
+            "ann_return": 0.002962012871941203,
+            "sharpe": 0.041379066159447926
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.03177429509251974,
+            "sharpe": -0.3512805621224958
+          },
+          "out": {
+            "ann_return": 0.00907089266186621,
+            "sharpe": 0.09424129714157461
+          }
+        }
+      },
+      "description": "Fed funds rate below 0.25%: the zero lower bound",
+      "diff": -0.024230443725772672,
+      "diff_t": -0.1117991519807917,
+      "in_mean": 0.0570455152771682,
+      "n_days": 3684,
+      "n_in": 1899,
+      "out_mean": 0.08127595900294032,
+      "outcome": "weaker there",
+      "proxy": "zero_rates",
+      "share_in": 0.5154723127035831,
+      "when": "The zero bound, when the strip cannot price cuts"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.033423317259952345,
+            "sharpe": -0.8571357731576386
+          },
+          "out": {
+            "ann_return": 0.009735278701901919,
+            "sharpe": 0.16056623076005574
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.016080163115843416,
+            "sharpe": 0.14721758368556082
+          },
+          "out": {
+            "ann_return": -0.016337636673146666,
+            "sharpe": -0.1807259257446704
+          }
+        }
+      },
+      "description": "CPI inflation above 4% year on year (as published)",
+      "diff": 0.8969499722557928,
+      "diff_t": 1.4387469359175828,
+      "in_mean": 0.8332871697108523,
+      "n_days": 3684,
+      "n_in": 544,
+      "out_mean": -0.0636628025449404,
+      "outcome": "holds up there",
+      "proxy": "high_inflation",
+      "share_in": 0.1476655808903366,
+      "when": "An inflation regime in which the Fed moves faster than its smoothed history"
+    }
+  ],
+  "test": "policy_path_zq_idea050"
+}

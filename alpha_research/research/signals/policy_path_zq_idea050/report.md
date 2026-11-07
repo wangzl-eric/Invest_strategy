@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Minus the ZQ curve slope (annualised log change of the IMM price from the front to the furthest active month within a year; > 0 = hikes priced), broadcast to every duration ETF: long duration when the strip prices cuts, underweight when it prices hikes.
 
+## Thesis
+
+**Economic rationale.** Fed cycles are persistent while forecasters extrapolate mean reversion and under-forecast recessions, so the priced direction of the policy path under-predicts how far a cycle runs; when cuts are priced, duration earns more than its carry.
+
+**What it earns — Mispricing.** An expectation error: the priced path under-predicts cycle persistence, most of all in easing cycles, and whoever hedges at priced levels loses.
+
+**When it fails.**
+
+- A hiking cycle, when part of a priced hike is risk premium rather than expectation — proxy `hiking_cycle`
+- The zero bound, when the strip cannot price cuts — proxy `zero_rates`
+- An inflation regime in which the Fed moves faster than its smoothed history — proxy `high_inflation`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

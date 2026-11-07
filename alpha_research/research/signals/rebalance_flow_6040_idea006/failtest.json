@@ -1,0 +1,88 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "487d91c5a8fbc029",
+  "kind": "screen",
+  "nw_lag": 1,
+  "primary": "daily IC at 1d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 4.2595160710551056e-05,
+            "sharpe": 0.00033539816607792544
+          },
+          "out": {
+            "ann_return": 0.033227290110572294,
+            "sharpe": 0.49668434250348303
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.031418330746252075,
+            "sharpe": -0.34577138758084475
+          },
+          "out": {
+            "ann_return": -0.0017422781917643497,
+            "sharpe": -0.034939254855938996
+          }
+        }
+      },
+      "description": "SPY more than 10% below its 252-day high",
+      "diff": 0.27138513108517165,
+      "diff_t": 1.5805011691928312,
+      "in_mean": 0.27280309711609046,
+      "n_days": 1284,
+      "n_in": 241,
+      "out_mean": 0.0014179660309189873,
+      "outcome": "holds up there",
+      "proxy": "equity_drawdown",
+      "share_in": 0.18769470404984423,
+      "when": "Momentum and vol-targeting flows outweigh rebalancing in a persistent sell-off"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.11295158108710425,
+            "sharpe": -0.7117095283535849
+          },
+          "out": {
+            "ann_return": 0.03690199341256867,
+            "sharpe": 0.5058935040693636
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.06650082779010623,
+            "sharpe": -0.6469828561282176
+          },
+          "out": {
+            "ann_return": -0.0030643436714027405,
+            "sharpe": -0.055405440648616
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": 0.5257961846974212,
+      "diff_t": 1.2506308385131177,
+      "in_mean": 0.5453918156938637,
+      "n_days": 1284,
+      "n_in": 80,
+      "out_mean": 0.01959563099644285,
+      "outcome": "holds up there",
+      "proxy": "vol_spike",
+      "share_in": 0.06230529595015576,
+      "when": "A volatility shock delays rebalancing or makes owners widen their bands"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "front-running and band changes are not observable in our data",
+      "when": "The flow is front-run, so prices move before the rebalancing window"
+    }
+  ],
+  "test": "rebalance_flow_6040_idea006"
+}

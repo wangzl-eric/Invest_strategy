@@ -1,0 +1,88 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "41cf5d1722067b3e",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-04-24",
+  "rows": [
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.018591198385668688,
+            "sharpe": -0.10863527305905812
+          },
+          "out": {
+            "ann_return": 0.0381476636805269,
+            "sharpe": 0.3835261550082294
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.26259366700225356,
+            "sharpe": -2.018238847048655
+          },
+          "out": {
+            "ann_return": 0.031596402972331294,
+            "sharpe": 0.32102880310476184
+          }
+        }
+      },
+      "description": "SPY down over 12 months but up more than 5% over the last month: the momentum-crash setting",
+      "diff": -0.144906181238928,
+      "diff_t": -1.4123086374079046,
+      "in_mean": -0.08594227851632338,
+      "n_days": 5052,
+      "n_in": 191,
+      "out_mean": 0.0589639027226046,
+      "outcome": "fails there",
+      "proxy": "bear_rebound",
+      "share_in": 0.03780680918448139,
+      "when": "A sharp rebound after a bear market (a momentum crash)"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.3640234402002649,
+            "sharpe": -2.3180891343887646
+          },
+          "out": {
+            "ann_return": 0.06854490780321543,
+            "sharpe": 0.7062072659555138
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.01758297640010443,
+            "sharpe": 0.09038953368975956
+          },
+          "out": {
+            "ann_return": 0.020840867925461994,
+            "sharpe": 0.23737022432814134
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": 0.17695314633476178,
+      "diff_t": 1.6348178587678939,
+      "in_mean": 0.21747885729954847,
+      "n_days": 5052,
+      "n_in": 370,
+      "out_mean": 0.040525710964786466,
+      "outcome": "holds up there",
+      "proxy": "vol_spike",
+      "share_in": 0.07323832145684878,
+      "when": "A crash shorter than the lookback"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no trend-strength proxy that does not reuse the signal itself",
+      "when": "Choppy, trendless markets"
+    }
+  ],
+  "test": "ewmac_multi_track_a"
+}

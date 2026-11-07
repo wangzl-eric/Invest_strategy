@@ -1,0 +1,87 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "bb3558463ed26b34",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily rank IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-04-28",
+  "rows": [
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.01608467868149992,
+            "sharpe": -0.26211418198092856
+          },
+          "out": {
+            "ann_return": -0.01940961988633197,
+            "sharpe": -0.2972876265985887
+          }
+        }
+      },
+      "description": "63-day correlation of SPY and IEF daily total returns above zero: bonds stop hedging equities",
+      "diff": 0.040068943581373716,
+      "diff_t": 0.46885655619214944,
+      "in_mean": -0.03317460317460318,
+      "n_days": 5593,
+      "n_in": 1260,
+      "out_mean": -0.07324354675597665,
+      "outcome": "holds up there",
+      "proxy": "stock_bond_corr_positive",
+      "share_in": 0.22528160200250313,
+      "when": "Bonds stop hedging equities and duration loses its insurance value"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.007205684917251652,
+            "sharpe": 0.10384906271297512
+          },
+          "out": {
+            "ann_return": -0.02237250148788686,
+            "sharpe": -0.3513004660021269
+          }
+        }
+      },
+      "description": "10-year Treasury yield up more than 50bp over 63 trading days",
+      "diff": -0.03616540160013651,
+      "diff_t": -0.3672055040750628,
+      "in_mean": -0.09582995467847565,
+      "n_days": 5593,
+      "n_in": 704,
+      "out_mean": -0.05966455307833913,
+      "outcome": "fails there",
+      "proxy": "rates_rising",
+      "share_in": 0.12587162524584303,
+      "when": "An inflation shock moves rates faster than carry can absorb"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.017464517283526545,
+            "sharpe": -0.2629839841440767
+          },
+          "out": {
+            "ann_return": -0.019106970484618232,
+            "sharpe": -0.2996756261776255
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": -0.012106833611438291,
+      "diff_t": -0.17600092826164812,
+      "in_mean": -0.06940336562978072,
+      "n_days": 5540,
+      "n_in": 1961,
+      "out_mean": -0.05729653201834223,
+      "outcome": "fails there",
+      "proxy": "qe_expanding",
+      "share_in": 0.353971119133574,
+      "when": "Central-bank buying pins the premium near zero"
+    }
+  ],
+  "test": "duration_carry_xs_idea049"
+}

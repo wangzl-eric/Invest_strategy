@@ -1,0 +1,68 @@
+{
+  "earns": "mispricing",
+  "fingerprint": "cb74a01f0ee8e8b4",
+  "kind": "screen",
+  "nw_lag": 63,
+  "primary": "daily rank IC at 63d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.022315398836718032,
+            "sharpe": -0.5145661111509334
+          },
+          "out": {
+            "ann_return": 0.0014070036072198109,
+            "sharpe": 0.03315987611630714
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": -0.046737681857916165,
+      "diff_t": -0.5194025538247301,
+      "in_mean": -0.10302708443972385,
+      "n_days": 5214,
+      "n_in": 1883,
+      "out_mean": -0.056289402581807264,
+      "outcome": "fails there",
+      "proxy": "qe_expanding",
+      "share_in": 0.36114307633294973,
+      "when": "The central bank resumes purchases and absorbs the supply"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.030177060704692067,
+            "sharpe": 0.6696780800704915
+          },
+          "out": {
+            "ann_return": -0.012271514006194967,
+            "sharpe": -0.29086183006318767
+          }
+        }
+      },
+      "description": "10-year Treasury yield up more than 50bp over 63 trading days",
+      "diff": -0.11576139377863591,
+      "diff_t": -1.262455376926605,
+      "in_mean": -0.17476489028213166,
+      "n_days": 5214,
+      "n_in": 638,
+      "out_mean": -0.059003496503496504,
+      "outcome": "fails there",
+      "proxy": "rates_rising",
+      "share_in": 0.12236286919831224,
+      "when": "A large level move in rates swamps relative-supply effects"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no insurer or pension demand series in the lake",
+      "when": "Mandated buyers change how much duration they absorb (a liability or regulatory change)"
+    }
+  ],
+  "test": "issuance_mix_xs_idea005"
+}

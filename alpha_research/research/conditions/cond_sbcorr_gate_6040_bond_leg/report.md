@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Does dropping the bond leg of a 60/40 SPY/IEF book to cash whenever the trailing 126-day SPY-TLT daily-return correlation is positive (gate on IEF = 0 when -rho < 0, else 1) improve the book in the worst 10% of 60/40 months at matched volatility? Primary: gated minus vol-matched ungated mean return over those months, one-sided paired t, BH in the balanced_6040 family.
 
+## Thesis
+
+**Economic rationale.** When the stock-bond correlation is positive, bonds no longer cushion equity losses, so a 60/40 book holding its bond leg pays for insurance that does not pay out; parking it in cash then should lift the worst months.
+
+**What it earns — Risk premium.** The diversification premium bonds earn as an equity hedge; the gate times it, holding duration only while it insures and avoiding the inflation-shock state in which both legs fall.
+
+**When it fails.**
+
+- Bonds rally while the correlation is still positive — proxy `rates_falling`
+- A crash flips the correlation negative faster than the 126-day window sees — proxy `equity_bear`
+- Central-bank buying lifts both legs together — proxy `qe_expanding`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

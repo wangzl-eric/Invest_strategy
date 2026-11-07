@@ -29,7 +29,21 @@ def captured_run_review(monkeypatch):
         return _stub_result()
 
     monkeypatch.setattr(review_cli, "run_review", _stub)
+    monkeypatch.setattr(review_cli, "_require_thesis", lambda path: None)
     return calls
+
+
+def test_review_refuses_a_manifest_without_a_thesis(tmp_path):
+    """DX16: a review (a trial) needs the strategy's thesis first."""
+    from alpha_research.backtests.strategies.manifest import load_manifest
+
+    src = "alpha_research/research/pool/rp_trend_book_v1/manifest.yaml"
+    m = load_manifest(src)
+    review_cli._require_thesis(src)  # the committed manifest states one
+    bare = tmp_path / "manifest.yaml"
+    bare.write_text(m.model_copy(update={"thesis": None}).to_yaml())
+    with pytest.raises(SystemExit, match="DX16"):
+        review_cli._require_thesis(str(bare))
 
 
 @pytest.mark.unit

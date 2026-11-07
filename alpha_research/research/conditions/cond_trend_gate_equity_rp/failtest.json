@@ -1,0 +1,88 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "b79089dc67b51f18",
+  "kind": "condition",
+  "nw_lag": 5,
+  "primary": "gated minus ungated net return (what the gate adds)",
+  "primary_is_ic": false,
+  "research_clock": "2025-04-24",
+  "rows": [
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.02131522718961128,
+            "sharpe": 1.9927410613464955
+          },
+          "out": {
+            "ann_return": 0.029359961115089876,
+            "sharpe": 0.6213143398775508
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.3023455301516542,
+            "sharpe": 3.773422302393544
+          },
+          "out": {
+            "ann_return": 0.038768872421128364,
+            "sharpe": 0.3389382986277163
+          }
+        }
+      },
+      "description": "SPY down over 12 months but up more than 5% over the last month: the momentum-crash setting",
+      "diff": -0.27162139165600446,
+      "diff_t": -3.3045676719579893,
+      "in_mean": -0.28103030296204284,
+      "n_days": 5279,
+      "n_in": 191,
+      "out_mean": -0.009408911306038497,
+      "outcome": "fails there (significant)",
+      "proxy": "bear_rebound",
+      "share_in": 0.03618109490433794,
+      "when": "A sharp rebound after a bear market (a momentum crash)"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.08813267665846065,
+            "sharpe": 1.142016669913103
+          },
+          "out": {
+            "ann_return": 0.02443549391418675,
+            "sharpe": 0.5668505039566836
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.12911498075734068,
+            "sharpe": 0.5061595453711923
+          },
+          "out": {
+            "ann_return": 0.04196606057749711,
+            "sharpe": 0.44826154139620356
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": -0.023451737435569702,
+      "diff_t": -0.1514976053724009,
+      "in_mean": -0.04098230409887998,
+      "n_days": 5279,
+      "n_in": 384,
+      "out_mean": -0.017530566663310345,
+      "outcome": "fails there",
+      "proxy": "vol_spike",
+      "share_in": 0.07274104944118204,
+      "when": "A crash shorter than the lookback"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no trend-strength proxy that does not reuse the signal itself",
+      "when": "Choppy, trendless markets"
+    }
+  ],
+  "test": "cond_trend_gate_equity_rp"
+}

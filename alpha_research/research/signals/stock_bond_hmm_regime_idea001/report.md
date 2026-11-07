@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 IDEA-001 with a hidden-state estimator: a 2-state Gaussian HMM on vol-standardised SPY/TLT daily returns gives the filtered probability of the hedging (rho < 0) and co-moving (rho > 0) regimes; the score is the filtered expected correlation. Duration ETFs (TLT, IEF) score -rho, real-asset diversifiers (TIP, GLD, GSG) score +rho. Continuous score, monthly horizon and rebalance.
 
+## Thesis
+
+**Economic rationale.** A hidden-state model reads the growth-versus-inflation shock regime from stock and bond returns faster than a rolling window: hold duration while it hedges equities, real assets while it does not.
+
+**What it earns — Risk premium.** The diversification premium for holding the state in which stocks and bonds fall together; as a conditioner it earns by timing that risk — holding duration while it insures equities and real assets when it does not.
+
+**When it fails.**
+
+- An inflation shock flips the correlation faster than a 63–126 day window can see — proxy `rates_rising`
+- Central-bank buying lifts stocks and bonds together, so leaving bonds gives up their rally — proxy `qe_expanding`
+- A deep equity crash turns the correlation negative again within weeks — proxy `equity_bear`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-11-06: created by Claude (research autopilot, DX11, SCREEN-016) BEFORE the screen was run.
 # Pre-registration (one run, never tweaked after; run with --clock 2025-03-25, DX2):
 # - Mechanism (IDEA-016): reserves are the residual claim on the Fed's balance sheet, and bank
@@ -43,3 +45,22 @@ description: >
   percentage points (the card's drain unit). The same score on every equity and duration ETF:
   positive = reserves growing faster than bank balance sheets. Quarterly horizon, monthly
   rebalance.
+thesis:
+  rationale: >-
+    Currency and the Treasury's cash balance grow with the economy and are senior claims on the Fed's
+    assets, so a flat balance sheet drains reserves by identity, and banks' reserve needs grow with
+    their assets; 'no change' is a tightening of liquidity.
+  earns:
+    source: mispricing
+    detail: >-
+      Liquidity conditions are mispriced by a market that reads policy in balance-sheet-size units,
+      where a flat print looks neutral although reserves per unit of bank assets are falling.
+  fails_when:
+  - when: The Fed grows its balance sheet again
+    proxy: qe_expanding
+  - when: Policy-rate moves dominate liquidity effects
+    proxy: hiking_cycle
+  - when: >-
+      Treasury cash-balance swings add or drain reserves faster than the identity's trend
+    unmeasured: >-
+      no Treasury-cash-balance regime proxy; its effect is inside the identity

@@ -11,6 +11,22 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb); the manifest 
 
 Long-only monthly rotation across the 11 SPDR sector ETFs. Composite alpha = 0.5 z(6-1 momentum) + 0.3 pre-committed macro regime tilts (T10Y2Y steepening, CPI YoY acceleration, HY OAS widening; PIT-shifted FRED inputs) + 0.2 z(3-month return). PM expectation: 1-2% annual alpha vs SPY, Sharpe 0.4-0.6 gross.
 
+## Thesis
+
+As stated in the pool manifest (DX16; the thesis is outside the spec hash, so a run recorded before it was written still answers to it).
+
+**Economic rationale.** Investors under-react to industry news, so sector returns trend over six to twelve months; macro tilts allocate towards sectors whose cash flows benefit from the prevailing curve, inflation and credit regime.
+
+**What it earns — Mispricing.** Slow diffusion of industry information: winning sectors are underpriced and losing ones overpriced until the news is absorbed; the macro tilts claim a further mispricing in how sectors are priced against the cycle.
+
+**When it fails.**
+
+- A sharp rebound after a bear market, when last year's losers lead (a momentum crash) — proxy `bear_rebound`
+- A rates shock re-ranks sectors faster than six-month momentum adapts — proxy `rates_rising`
+- A volatility shock in which sector correlations jump and dispersion collapses — proxy `vol_spike`
+
+Checked against the data: [failtest.md](failtest.md).
+
 | | |
 |---|---|
 | runner | `alpha_research.backtests.runners.sector_rotation:build_weights` |

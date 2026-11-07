@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-11-06: created by Claude (research autopilot, DX11, SCREEN-040) BEFORE the screen was run.
 # Pre-registration (one run, never tweaked after):
 # - Mechanism (IDEA-040): a trend cohort whose replicated position sits at the extreme of its own
@@ -40,3 +42,19 @@ description: >
   Minus the location of the Carver EWMAC trend replica inside its own trailing 252-session
   high-low range, rescaled to [-1, 1], per ETF. A saturated long replica scores -1 (trim), a
   saturated short +1. Monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    A rule-based cohort at its risk-budget bound cannot add, so its forward flow becomes one-sided;
+    when that asymmetry disappears, the crowded state has normalised.
+  earns:
+    source: risk_premium
+    detail: >-
+      A liquidity-provision premium against mandate-truncated flow: trimming with the cohort's one-sided
+      flow and supplying liquidity into its squeezes.
+  fails_when:
+  - when: A volatility shock de-levers the whole cohort at once
+    proxy: vol_spike
+  - when: A persistent trend keeps the cohort saturated for months
+    unmeasured: no trend-persistence proxy independent of the signal
+  - when: The replicated position drifts from what trend followers actually hold
+    unmeasured: no trend-follower holdings in the lake

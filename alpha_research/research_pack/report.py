@@ -103,6 +103,10 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         "",
         manifest.description.strip() or "—",
         "",
+        "## Thesis",
+        "",
+        thesis_section(manifest.thesis, spec_dir),
+        "",
         "## Spec",
         "",
         "| | |",
@@ -284,6 +288,14 @@ def native_section(store: StageStore, assets: Path) -> list:
         "![native](report_assets/native.png)",
         "",
     ]
+
+
+def thesis_section(thesis, spec_dir: Path) -> str:
+    """DX16: rationale, what it earns, when it fails; links the fail test when run."""
+    from alpha_research.signals.thesis import thesis_markdown
+
+    ft = "failtest.md" if (spec_dir / "failtest.md").exists() else None
+    return thesis_markdown(thesis, failtest=ft)
 
 
 def manifest_rel(spec_dir: Path) -> str:

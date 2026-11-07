@@ -9,6 +9,20 @@ Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, 
 
 Betting against beta across the lake's equity ETFs: score = minus the Frazzini-Pedersen ex-ante beta to SPY (1y daily vol, 5y 3-day correlation, shrunk 0.6 toward 1). Cross-sectional, monthly horizon and rebalance. Tests the raw-return (strong) form of the leverage-aversion premium: low-beta equity ETFs earn at least as much as high-beta ones.
 
+## Thesis
+
+**Economic rationale.** Investors who cannot borrow buy high-beta equity ETFs to reach their return targets, bidding them up; in the raw-return form tested here, low-beta equity ETFs should earn at least as much as high-beta ones.
+
+**What it earns — Risk premium and mispricing.** A risk premium for bearing the funding and margin-call risk constrained investors cannot bear, and a mispricing: high-beta assets are overpriced by leverage-constrained buyers.
+
+**When it fails.**
+
+- Funding tightens and levered holders are forced to de-lever — proxy `hiking_cycle`
+- A calm, high-beta melt-up, when the reach for beta is strongest — proxy `low_vol`
+- High-beta assets rebound sharply after a bear market — proxy `bear_rebound`
+
+Checked against the data: [failtest.md](failtest.md).
+
 ## Spec
 
 | | |

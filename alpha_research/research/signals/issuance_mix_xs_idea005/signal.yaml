@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-11-04: created by Claude (SCREEN-005) — pre-registered and committed before any run, after the
 # owner's sign-off of the Treasury auctions dataset and the FRED H.4.1 buckets (PR #91).
 #
@@ -64,3 +66,22 @@ description: >
   issuance over 63 sessions), z-scored against each sector's own 3-year history and sign-flipped:
   the sector with the most abnormal private absorption need scores lowest. Cross-section of
   SHY / IEF / TLT.
+thesis:
+  rationale: >-
+    Issuance and the central bank's purchase taper decide which curve sector loses its price-insensitive
+    bid; a tenor whose supply outruns what its mandated buyers can absorb must cheapen until price-sensitive
+    investors take it.
+  earns:
+    source: mispricing
+    detail: >-
+      The losing sector is overpriced while demand-side models ignore issuance mix and the price-insensitive
+      holders (central bank, LDI) set its price; the correction needs balance sheet, negative carry
+      and a multi-quarter horizon, which keeps it unarbitraged.
+  fails_when:
+  - when: The central bank resumes purchases and absorbs the supply
+    proxy: qe_expanding
+  - when: A large level move in rates swamps relative-supply effects
+    proxy: rates_rising
+  - when: >-
+      Mandated buyers change how much duration they absorb (a liability or regulatory change)
+    unmeasured: no insurer or pension demand series in the lake

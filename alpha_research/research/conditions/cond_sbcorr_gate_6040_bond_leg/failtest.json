@@ -1,0 +1,117 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "51f6f51358917a58",
+  "kind": "condition",
+  "nw_lag": 5,
+  "primary": "gated minus ungated net return (what the gate adds)",
+  "primary_is_ic": false,
+  "research_clock": "2025-04-27",
+  "rows": [
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.17860026852095778,
+            "sharpe": 1.0674578754046808
+          },
+          "out": {
+            "ann_return": 0.0689955897645977,
+            "sharpe": 0.7098755020498801
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.16460213783815833,
+            "sharpe": 0.9841415115283892
+          },
+          "out": {
+            "ann_return": 0.07335674606577494,
+            "sharpe": 0.7462222141945295
+          }
+        }
+      },
+      "description": "10-year Treasury yield down more than 50bp over 63 trading days",
+      "diff": 0.018359286983976614,
+      "diff_t": 2.1582417522835793,
+      "in_mean": 0.013998130682799459,
+      "n_days": 5469,
+      "n_in": 610,
+      "out_mean": -0.004361156301177233,
+      "outcome": "holds up there (significant)",
+      "proxy": "rates_falling",
+      "share_in": 0.11153775827390748,
+      "when": "Bonds rally while the correlation is still positive"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": -0.13460179718712162,
+            "sharpe": -0.4889546178308768
+          },
+          "out": {
+            "ann_return": 0.09343780159192255,
+            "sharpe": 1.0525716012350865
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": -0.15387844334876807,
+            "sharpe": -0.5557544521178903
+          },
+          "out": {
+            "ann_return": 0.09697336111206842,
+            "sharpe": 1.0822966111263774
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": 0.022812205681792375,
+      "diff_t": 1.875052645972219,
+      "in_mean": 0.019276646161646472,
+      "n_days": 5469,
+      "n_in": 293,
+      "out_mean": -0.003535559520145851,
+      "outcome": "holds up there",
+      "proxy": "equity_bear",
+      "share_in": 0.05357469372828671,
+      "when": "A crash flips the correlation negative faster than the 126-day window sees"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.0829733476613585,
+            "sharpe": 0.6437446338393094
+          },
+          "out": {
+            "ann_return": 0.08026710714865236,
+            "sharpe": 0.8582936696268245
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.08433472826237196,
+            "sharpe": 0.6539750022176682
+          },
+          "out": {
+            "ann_return": 0.08309845055146423,
+            "sharpe": 0.8745341829022956
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": 0.0014699628017983471,
+      "diff_t": 0.3573308046165398,
+      "in_mean": -0.001361380601013461,
+      "n_days": 5469,
+      "n_in": 1927,
+      "out_mean": -0.0028313434028118503,
+      "outcome": "holds up there",
+      "proxy": "qe_expanding",
+      "share_in": 0.3523496068751143,
+      "when": "Central-bank buying lifts both legs together"
+    }
+  ],
+  "test": "cond_sbcorr_gate_6040_bond_leg"
+}

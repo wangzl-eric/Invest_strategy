@@ -1,3 +1,5 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
 # 2026-10-28: created by Claude (Track C, EXECUTION_PLAN v2 §4) — pre-registered before any run;
 # see alpha_research/research/strategies/track_c_duration_2026-10-28/preregistration.md.
 # Spec 4 of 5 in the Track C rates_curve plan: the priced 12-month policy change (ZQ strip).
@@ -36,3 +38,22 @@ description: >
   Minus the ZQ curve slope (annualised log change of the IMM price from the front to the
   furthest active month within a year; > 0 = hikes priced), broadcast to every duration ETF:
   long duration when the strip prices cuts, underweight when it prices hikes.
+thesis:
+  rationale: >-
+    Fed cycles are persistent while forecasters extrapolate mean reversion and under-forecast recessions,
+    so the priced direction of the policy path under-predicts how far a cycle runs; when cuts are
+    priced, duration earns more than its carry.
+  earns:
+    source: mispricing
+    detail: >-
+      An expectation error: the priced path under-predicts cycle persistence, most of all in easing
+      cycles, and whoever hedges at priced levels loses.
+  fails_when:
+  - when: >-
+      A hiking cycle, when part of a priced hike is risk premium rather than expectation
+    proxy: hiking_cycle
+  - when: The zero bound, when the strip cannot price cuts
+    proxy: zero_rates
+  - when: >-
+      An inflation regime in which the Fed moves faster than its smoothed history
+    proxy: high_inflation

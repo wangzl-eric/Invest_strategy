@@ -1,0 +1,117 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "aa4c26696b6e794b",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-04-26",
+  "rows": [
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.12879885638326666,
+            "sharpe": -1.176060295151192
+          },
+          "out": {
+            "ann_return": 0.03376335467382032,
+            "sharpe": 0.352986195459795
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.06391630759817414,
+            "sharpe": -0.8890236990964153
+          },
+          "out": {
+            "ann_return": -0.008969471869670169,
+            "sharpe": -0.12337511657182744
+          }
+        }
+      },
+      "description": "10-year Treasury yield up more than 50bp over 63 trading days",
+      "diff": -0.06497187333564548,
+      "diff_t": -1.1115389221456151,
+      "in_mean": -0.05720653457618127,
+      "n_days": 4773,
+      "n_in": 620,
+      "out_mean": 0.007765338759464391,
+      "outcome": "fails there",
+      "proxy": "rates_rising",
+      "share_in": 0.12989733919966479,
+      "when": "An inflation shock flips the correlation faster than a 63\u2013126 day window can see"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.01576876229022463,
+            "sharpe": 0.15358938228846516
+          },
+          "out": {
+            "ann_return": 0.012263158430231597,
+            "sharpe": 0.12857453625217735
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.020734498509732607,
+            "sharpe": -0.24935055822382118
+          },
+          "out": {
+            "ann_return": -0.013435518438816617,
+            "sharpe": -0.20132259081697812
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": 0.040440941986162195,
+      "diff_t": 0.6465899005452452,
+      "in_mean": 0.025227186273312607,
+      "n_days": 4773,
+      "n_in": 1716,
+      "out_mean": -0.015213755712849575,
+      "outcome": "holds up there",
+      "proxy": "qe_expanding",
+      "share_in": 0.3595223130106851,
+      "when": "Central-bank buying lifts stocks and bonds together, so leaving bonds gives up their rally"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.05430594644669936,
+            "sharpe": -0.3498794229041296
+          },
+          "out": {
+            "ann_return": 0.0179850508140595,
+            "sharpe": 0.19478461904528405
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.03506239577246921,
+            "sharpe": 0.2570718763511625
+          },
+          "out": {
+            "ann_return": -0.01933026748693995,
+            "sharpe": -0.29256091468358414
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": 0.2822108074758243,
+      "diff_t": 1.4335608460384897,
+      "in_mean": 0.2642124068557548,
+      "n_days": 4773,
+      "n_in": 293,
+      "out_mean": -0.017998400620069833,
+      "outcome": "holds up there",
+      "proxy": "equity_bear",
+      "share_in": 0.06138696836371255,
+      "when": "A deep equity crash turns the correlation negative again within weeks"
+    }
+  ],
+  "test": "stock_bond_hmm_regime_idea001"
+}

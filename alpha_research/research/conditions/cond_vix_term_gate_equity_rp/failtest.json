@@ -1,0 +1,117 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "56495691f08b8f45",
+  "kind": "condition",
+  "nw_lag": 5,
+  "primary": "gated minus ungated net return (what the gate adds)",
+  "primary_is_ic": false,
+  "research_clock": "2025-04-25",
+  "rows": [
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.287711382797969,
+            "sharpe": 3.9271295830956694
+          },
+          "out": {
+            "ann_return": 0.029190367531769318,
+            "sharpe": 0.2876700667247443
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.3023455301516542,
+            "sharpe": 3.773422302393544
+          },
+          "out": {
+            "ann_return": 0.021770110074797684,
+            "sharpe": 0.18792510983493113
+          }
+        }
+      },
+      "description": "SPY down over 12 months but up more than 5% over the last month: the momentum-crash setting",
+      "diff": -0.02205440481065678,
+      "diff_t": -0.6746181491874456,
+      "in_mean": -0.01463414735368522,
+      "n_days": 4357,
+      "n_in": 191,
+      "out_mean": 0.007420257456971645,
+      "outcome": "fails there",
+      "proxy": "bear_rebound",
+      "share_in": 0.043837502868946526,
+      "when": "A V-shaped rebound right after the deepest inversion"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.0395759309692072,
+            "sharpe": 0.4086731388540333
+          },
+          "out": {
+            "ann_return": 0.04109009605318639,
+            "sharpe": 0.40061668767845504
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.01292032210810131,
+            "sharpe": 0.09811165728395543
+          },
+          "out": {
+            "ann_return": 0.04672385527228899,
+            "sharpe": 0.4537158394965179
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": 0.032289368080209026,
+      "diff_t": 1.0085774166836547,
+      "in_mean": 0.026655608861105896,
+      "n_days": 4357,
+      "n_in": 1631,
+      "out_mean": -0.00563375921910261,
+      "outcome": "holds up there",
+      "proxy": "qe_expanding",
+      "share_in": 0.37434014229974755,
+      "when": "A policy backstop cuts the stress short"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.19195418550669915,
+            "sharpe": 1.0330717887966585
+          },
+          "out": {
+            "ann_return": 0.027501433512450615,
+            "sharpe": 0.3076937429474271
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.08845552945621234,
+            "sharpe": 0.33478093276108956
+          },
+          "out": {
+            "ann_return": 0.029393099992068752,
+            "sharpe": 0.3233112308539388
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": 0.10539032253010076,
+      "diff_t": 0.7171641501396802,
+      "in_mean": 0.10349865605048682,
+      "n_days": 4357,
+      "n_in": 345,
+      "out_mean": -0.0018916664796181364,
+      "outcome": "holds up there",
+      "proxy": "vol_spike",
+      "share_in": 0.07918292403029607,
+      "when": "Short, sharp spikes that reverse before the gate re-enters"
+    }
+  ],
+  "test": "cond_vix_term_gate_equity_rp"
+}
