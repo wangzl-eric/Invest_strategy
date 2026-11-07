@@ -1,0 +1,635 @@
+{
+  "dataset": "yfinance/bars/etf_us/1d",
+  "run_date": "2026-11-07",
+  "fail": {},
+  "warn": {
+    "L5_second_source": "pending: IBKR sample cross-check after PR 22 (owner 2026-10-18)"
+  },
+  "golden": [
+    {
+      "symbol": "SPY",
+      "session": "2020-03-16",
+      "field": "close",
+      "want": 239.85,
+      "got": 239.85000610351562,
+      "pass": true
+    },
+    {
+      "symbol": "SPY",
+      "session": "2020-03-23",
+      "field": "close",
+      "want": 222.95,
+      "got": 222.9499969482422,
+      "pass": true
+    },
+    {
+      "symbol": "SLV",
+      "session": "2008-07-24",
+      "field": "split_ratio",
+      "want": 10.0,
+      "got": 10.0,
+      "pass": true
+    },
+    {
+      "symbol": "IWM",
+      "session": "2005-06-09",
+      "field": "split_ratio",
+      "want": 2.0,
+      "got": 2.0,
+      "pass": true
+    },
+    {
+      "symbol": "UNG",
+      "session": "2018-01-05",
+      "field": "split_ratio",
+      "want": 0.25,
+      "got": 0.25,
+      "pass": true
+    },
+    {
+      "symbol": "USO",
+      "session": "2020-04-29",
+      "field": "split_ratio",
+      "want": 0.125,
+      "got": 0.125,
+      "pass": true
+    }
+  ],
+  "rows": 260358,
+  "per_symbol": {
+    "SPY": {
+      "rows": 8492,
+      "first": "1993-01-29",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "L7_revisions": {
+          "revised": 1,
+          "deleted": 0,
+          "sample": [
+            {
+              "session_date": "2026-10-16",
+              "fields": "volume"
+            }
+          ]
+        }
+      }
+    },
+    "IWM": {
+      "rows": 6642,
+      "first": "2000-05-26",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "L7_revisions": {
+          "revised": 1,
+          "deleted": 0,
+          "sample": [
+            {
+              "session_date": "2026-10-16",
+              "fields": "volume"
+            }
+          ]
+        }
+      }
+    },
+    "EFA": {
+      "rows": 6327,
+      "first": "2001-08-27",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "EEM": {
+      "rows": 5921,
+      "first": "2003-04-14",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "EWJ": {
+      "rows": 7701,
+      "first": "1996-03-18",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "SHY": {
+      "rows": 6099,
+      "first": "2002-07-30",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "stale_close_run": 5
+      }
+    },
+    "IEF": {
+      "rows": 6099,
+      "first": "2002-07-30",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "TLT": {
+      "rows": 6099,
+      "first": "2002-07-30",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "L7_revisions": {
+          "revised": 1,
+          "deleted": 0,
+          "sample": [
+            {
+              "session_date": "2026-10-16",
+              "fields": "volume"
+            }
+          ]
+        }
+      }
+    },
+    "TIP": {
+      "rows": 5757,
+      "first": "2003-12-05",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "LQD": {
+      "rows": 6099,
+      "first": "2002-07-30",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "HYG": {
+      "rows": 4917,
+      "first": "2007-04-11",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "EMB": {
+      "rows": 4741,
+      "first": "2007-12-19",
+      "last": "2026-10-23",
+      "zero_volume_days": 1,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "GLD": {
+      "rows": 5517,
+      "first": "2004-11-18",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "SLV": {
+      "rows": 5155,
+      "first": "2006-04-28",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "big_move": {
+          "n": 1,
+          "dates": [
+            "2026-01-30"
+          ]
+        },
+        "L7_revisions": {
+          "revised": 1,
+          "deleted": 0,
+          "sample": [
+            {
+              "session_date": "2026-10-16",
+              "fields": "volume"
+            }
+          ]
+        }
+      }
+    },
+    "DBO": {
+      "rows": 4982,
+      "first": "2007-01-05",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "CPER": {
+      "rows": 3756,
+      "first": "2011-11-15",
+      "last": "2026-10-23",
+      "zero_volume_days": 329,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "big_move": {
+          "n": 4,
+          "dates": [
+            "2014-12-04",
+            "2014-12-05",
+            "2015-02-02",
+            "2015-02-03"
+          ]
+        },
+        "stale_close_run": 9
+      }
+    },
+    "DBA": {
+      "rows": 4982,
+      "first": "2007-01-05",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "GSG": {
+      "rows": 5097,
+      "first": "2006-07-21",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "BIL": {
+      "rows": 4883,
+      "first": "2007-05-30",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "stale_close_run": 19,
+        "L7_revisions": {
+          "revised": 1,
+          "deleted": 0,
+          "sample": [
+            {
+              "session_date": "2026-10-16",
+              "fields": "volume"
+            }
+          ]
+        }
+      }
+    },
+    "SGOV": {
+      "rows": 1609,
+      "first": "2020-06-01",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "stale_close_run": 13,
+        "L7_revisions": {
+          "revised": 1,
+          "deleted": 0,
+          "sample": [
+            {
+              "session_date": "2026-10-16",
+              "fields": "volume"
+            }
+          ]
+        }
+      }
+    },
+    "USO": {
+      "rows": 5168,
+      "first": "2006-04-10",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "big_move": {
+          "n": 2,
+          "dates": [
+            "2020-03-09",
+            "2020-04-21"
+          ]
+        },
+        "L7_revisions": {
+          "revised": 1,
+          "deleted": 0,
+          "sample": [
+            {
+              "session_date": "2026-10-16",
+              "fields": "volume"
+            }
+          ]
+        }
+      }
+    },
+    "USL": {
+      "rows": 4750,
+      "first": "2007-12-06",
+      "last": "2026-10-23",
+      "zero_volume_days": 11,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "UNG": {
+      "rows": 4912,
+      "first": "2007-04-18",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "L7_revisions": {
+          "revised": 1,
+          "deleted": 0,
+          "sample": [
+            {
+              "session_date": "2026-10-16",
+              "fields": "volume"
+            }
+          ]
+        }
+      }
+    },
+    "CORN": {
+      "rows": 4120,
+      "first": "2010-06-09",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "SOYB": {
+      "rows": 3797,
+      "first": "2011-09-19",
+      "last": "2026-10-23",
+      "zero_volume_days": 19,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "WEAT": {
+      "rows": 3797,
+      "first": "2011-09-19",
+      "last": "2026-10-23",
+      "zero_volume_days": 7,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "IAU": {
+      "rows": 5469,
+      "first": "2005-01-28",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "BNO": {
+      "rows": 4125,
+      "first": "2010-06-02",
+      "last": "2026-10-23",
+      "zero_volume_days": 27,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "stale_close_run": 6
+      }
+    },
+    "IEI": {
+      "rows": 4978,
+      "first": "2007-01-11",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "ZROZ": {
+      "rows": 4268,
+      "first": "2009-11-04",
+      "last": "2026-10-23",
+      "zero_volume_days": 23,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23",
+        "stale_close_run": 5
+      }
+    },
+    "VGK": {
+      "rows": 5441,
+      "first": "2005-03-10",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "INDA": {
+      "rows": 3702,
+      "first": "2012-02-03",
+      "last": "2026-10-23",
+      "zero_volume_days": 25,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "QUAL": {
+      "rows": 3338,
+      "first": "2013-07-18",
+      "last": "2026-10-23",
+      "zero_volume_days": 1,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "USMV": {
+      "rows": 3774,
+      "first": "2011-10-20",
+      "last": "2026-10-23",
+      "zero_volume_days": 7,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "IWD": {
+      "rows": 6642,
+      "first": "2000-05-26",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "IWN": {
+      "rows": 6599,
+      "first": "2000-07-28",
+      "last": "2026-10-23",
+      "zero_volume_days": 3,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "IWO": {
+      "rows": 6599,
+      "first": "2000-07-28",
+      "last": "2026-10-23",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {
+        "stale_end": "2026-10-23"
+      }
+    },
+    "XLB": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "XLC": {
+      "rows": 2109,
+      "first": "2018-06-19",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "XLE": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "XLF": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "XLI": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 1,
+      "fail": {},
+      "warn": {}
+    },
+    "XLK": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "XLP": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "XLRE": {
+      "rows": 2787,
+      "first": "2015-10-08",
+      "last": "2026-11-06",
+      "zero_volume_days": 5,
+      "fail": {},
+      "warn": {}
+    },
+    "XLU": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "XLV": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    },
+    "XLY": {
+      "rows": 7012,
+      "first": "1998-12-22",
+      "last": "2026-11-06",
+      "zero_volume_days": 0,
+      "fail": {},
+      "warn": {}
+    }
+  },
+  "status": "WARN",
+  "manifest_started_at": "2026-11-07T08:50:45.034349+00:00",
+  "code": {
+    "git_sha": "d36f771e89860ca5c72fc0f00f5623f00ff3d2bf",
+    "git_dirty": true,
+    "databento_sdk": "0.87.0",
+    "pandas": "2.1.3"
+  }
+}

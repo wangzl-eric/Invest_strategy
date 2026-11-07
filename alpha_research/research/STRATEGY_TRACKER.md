@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-11-07: WP-2.8 research pack part 3 — notebook ↔ report sync (save hook, exploration addendum), versioned re-runs with held verdict flips, ideas fork
+# 2026-11-07: DX15 re-test of the June reviews under today's standard — sector_rotation_v1 KILL / NON_TRADABLE (dbc75d7c), vol_conditioned_reversal_v1 KILL / NON_TRADABLE (20d2ae78)
 # 2026-11-07: WP-2.8 research pack part 2 — conditional-screen and formal-review packs, native replay stage (05b_native), native replay on every screen PASS
 # 2026-11-07: WP-2.8 research pack (DX14) part 1 — replayable notebook + report + saved stages for every quick screen; 13 screens backfilled
 # 2026-11-06: research autopilot (DX11) — IDEA-040 trend saturation FAIL, IDEA-016 reserve drain FAIL (PROVISIONAL data); SCREEN-040/016
@@ -1584,3 +1585,29 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   notebook"). Verified in the browser pane: report, stage explorer, embedded notebook, and the link
   opening the notebook live in JupyterLab.
 - Status: COMPLETE (WP-2.8 parts 1–3)
+
+### 2026-11-07 — DX15: the June reviews re-tested under today's standard (RETEST-JUNE)
+- Why: the owner asked to re-test the five June 2026 review runs to today's standard. They predate the
+  native replay and cannot be replayed (research_pack lists them as SKIP), so each strategy was re-run
+  once with the current pipeline.
+- Data: the 11 sector SPDRs were not in the verified lake. Ingested from yfinance (DX11 free data)
+  after fixing ETF-KI-1 (a `--symbols` ingest dropped every other symbol from the manifest);
+  verified WARN (no FAIL; the new symbols clean; golden 6/6; L5 IBKR cross-check still pending) and
+  signed off by the owner. The 37 existing symbols were not re-fetched, so every recorded pack still
+  replays exactly.
+- Pre-registration: `backtest_end` pinned to 2026-09-25 in both manifests (research end 2025-03-25,
+  as rp_trend_book_v1; not part of the spec hash), committed in 8e13eae before the runs. Both runs used
+  `--no-register`: the pool is untouched (sector_rotation_v1 stays retired, vol_conditioned_reversal_v1
+  stays in the graveyard). Each run is one trial in the ledger.
+- sector_rotation_v1, run `dbc75d7c`: **NON_TRADABLE** (universe not tradable in the account, as found
+  in WP-0.1); gates alone **KILL**. Native replay at $100k Sharpe 0.747 (vectorized 0.746, $50k 0.747)
+  vs equal-weight 0.707; max drawdown −34.8% breaches the −30% kill; DSR 0.813 (n_trials 10), MinBTL
+  3,180 days vs 5,196 needed, spanning α t 0.85. The return is mostly holding sectors.
+- vol_conditioned_reversal_v1, run `20d2ae78`: **NON_TRADABLE**; gates alone **KILL**. Native Sharpe
+  −0.299 vs equal-weight 0.448, turnover 31.5×/yr, Sharpe −1.32 at 3× costs, spanning α t −2.13.
+  Confirms the June rejection.
+- Research packs for both runs: `alpha_research/research/pool/<id>/runs/<run_id>/` (check OK).
+- Files: `alpha_research/quant_data/pipelines/ingest_etf_bars.py`, `tests/unit/test_yfinance_etf.py`,
+  `config/universe/etf_lake.yaml`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`,
+  `alpha_research/research/pool/{sector_rotation_v1,vol_conditioned_reversal_v1}/manifest.yaml` and `runs/`
+- Status: COMPLETE (no lifecycle change; any change is an owner decision)

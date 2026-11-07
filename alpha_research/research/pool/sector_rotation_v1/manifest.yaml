@@ -1,3 +1,4 @@
+# 2026-11-07: backtest_end pinned to 2026-09-25 for the owner's re-test (same research clock as rp_trend_book_v1); not part of the spec hash
 # Strategy manifest — sector rotation via macro-linked momentum (Phase 1 reference)
 # Created 2026-06-12. Spec is canonical here; narrative/PM review lives in proposal_path.
 # Regime rules and signal weights are pre-committed from the 2026-03-13 proposal —
@@ -45,7 +46,7 @@ data_requirements:
 benchmark: SPY
 naive_baseline: equal_weight_11_sectors_monthly
 backtest_start: "2012-01-01"
-backtest_end: null
+backtest_end: "2026-09-25"         # 2026-11-07: owner re-test under today's standard — research end 2025-03-25, as rp_trend_book_v1
 # Honest trial count: proposal drafting + challenge-loop variations on signal
 # weights and lookbacks before this spec was frozen.
 n_trials: 10
