@@ -21,6 +21,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import time
 from datetime import date
@@ -89,6 +90,40 @@ def _write(df: pd.DataFrame, root: Path, symbol: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     # hive-partitioned: `symbol` lives in the path, not in the file
     df.to_parquet(out / "part-000.parquet", index=False)
+
+
+def _carry_over(manifest: IngestManifest, bars_root: Path, fetched: set) -> None:
+    """ETF-KI-1: a ``--symbols`` run keeps every other symbol of the last good manifest.
+
+    The clean layer is per symbol and a subset run rewrites only its own symbols, so the
+    manifest must still list the others (with their original snapshots), or
+    ``verify_etf`` — which walks the manifest — loses them.
+    """
+    path = bars_root / "_ingest_manifest.json"
+    if not path.exists():
+        return
+    prior = json.loads(path.read_text())
+    if prior.get("status") != "success":
+        return
+    kept = [f for f in prior.get("files", []) if f.get("symbol") not in fetched]
+    if kept:
+        manifest.files = kept + manifest.files
+        manifest.request["carried_over"] = {
+            "from_manifest": prior.get("started_at"),
+            "symbols": [f["symbol"] for f in kept],
+        }
+
+
+def _totals(files: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "rows": sum(int(f["rows"]) for f in files),
+        "symbols": len(files),
+        "action_rows": sum(int(f.get("actions", 0)) for f in files),
+        "sessions": [
+            min(f["first_session"] for f in files),
+            max(f["last_session"] for f in files),
+        ],
+    }
 
 
 def ingest_etf_bars(
@@ -177,12 +212,14 @@ def ingest_etf_bars(
                 n_start += 0 if start_ok else 1
                 sessions += [bars["session_date"].min(), bars["session_date"].max()]
 
-            manifest.outputs = {
+            this_run = {
                 "rows": n_rows,
                 "symbols": len(fetched),
                 "action_rows": n_actions,
                 "sessions": [str(min(sessions).date()), str(max(sessions).date())],
             }
+            _carry_over(manifest, bars_root, set(fetched))
+            manifest.outputs = {**_totals(manifest.files), "this_run": this_run}
             manifest.anomalies = {
                 "revised_sessions": n_revised,
                 "deleted_sessions": n_deleted,

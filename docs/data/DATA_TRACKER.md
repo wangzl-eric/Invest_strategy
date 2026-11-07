@@ -44,10 +44,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `ibkr/account_data` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
-| `yfinance/bars/etf_us/1d` | success 2026-10-24 · rows 192,354, sessions 1993-01-29 → 2026-10-23 | WARN 2026-10-24 | WARN 2026-10-24 | ETF-KI-1 |
-| `yfinance/corporate_actions/etf_us/1d` | success 2026-10-24 · rows 3,269 (dividends, capital gains, splits; 37 symbols) | — | WARN 2026-10-24 | — |
+| `yfinance/bars/etf_us/1d` | success 2026-11-07 · rows 260,358, sessions 1993-01-29 → 2026-11-06 | WARN 2026-11-07 | WARN 2026-11-07 | — |
+| `yfinance/corporate_actions/etf_us/1d` | success 2026-11-07 · rows 4,321 (dividends, capital gains, splits; 11 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (13)
+## Open known issues (12)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -78,11 +78,16 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: none (not published); keep the gap explicit, never interpolate
 - **VA-008** (`official/auctions/us_treasury/native`, vendor, since 2026-11-03) — Treasury results press release R_20090126_1 (13-week bill 912795L66, auction 2009-01-26) does not add up: primary dealer + direct + indirect accepted = $26,385,980,500 but total competitive is printed $26,395,980,500 ($10mn). Fiscal Data reproduces the release as published; total-accepted identity and SOMA are intact.
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
-- **ETF-KI-1** (`yfinance/bars/etf_us/1d`, issue, since 2026-10-24) — ingest_etf_bars --symbols rewrites _ingest_manifest.json with only the given symbols, so verify_etf (which walks the manifest) loses every other symbol and its golden checks fail with got=null; the bars themselves are untouched
-  - workaround: run the full-universe ingest (no --symbols) after adding symbols; done 2026-10-24 for the WP-1.1b core picks — verify back to WARN, 37 symbols
-  - fix: merge the new symbols' entries into the existing manifest instead of replacing it
 
 ## Log
+
+### 2026-11-07
+
+- `ingest success` `yfinance/bars/etf_us/1d` — rows 260,358, sessions 1993-01-29 → 2026-11-06 ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 4,321 (dividends, capital gains, splits; 11 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `verify WARN` `yfinance/bars/etf_us/1d` — sessions 260,358, 48 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check pending ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-07/report.json))
+- `signoff WARN` `yfinance/bars/etf_us/1d` — owner sign-off 2026-11-07 ("签核，开始重跑") of the 11 sector SPDRs added for the re-test of the June reviews (XLB XLC XLE XLF XLI XLK XLP XLRE XLU XLV XLY: no FAIL, no WARN; golden 6/6). Dataset WARN unchanged: L5 IBKR cross-check pending; the other 37 symbols as signed off 2026-10-24. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-07/report.json))
+- `resolve` `yfinance/bars/etf_us/1d` **ETF-KI-1** — 2026-11-07: fixed — a --symbols ingest now carries every other symbol of the last good manifest over (with its original snapshot); the 11-symbol sector ingest kept all 48 symbols in the manifest and verify_etf walked them all
 
 ### 2026-11-06
 

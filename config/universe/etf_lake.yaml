@@ -19,3 +19,6 @@ commodity_extra: [USO, USL, UNG, CORN, SOYB, WEAT, IAU, BNO]
 core_extra:
   rates: [IEI, ZROZ]
   equity: [VGK, INDA, QUAL, USMV, IWD, IWN, IWO]
+# 2026-11-07: the 11 sector SPDRs, for the owner's re-test of the June reviews of
+# sector_rotation_v1 and vol_conditioned_reversal_v1 under today's standard (DX11 free data)
+sector_spdr: [XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY]
