@@ -90,12 +90,22 @@ def main(argv=None) -> int:
         help="replay with today's code and data; new report.vN.md if numbers moved",
     )
     r.add_argument("spec")
+    ix = sub.add_parser(
+        "index",
+        help="RESEARCH_INDEX.md + the local research browser (every test, every stage)",
+    )
+    ix.add_argument("--no-browser", action="store_true", help="only the markdown index")
     so = sub.add_parser("signoff", help="owner accepts a held re-run (verdict flip)")
     so.add_argument("spec")
     so.add_argument("--version", type=int, required=True)
     so.add_argument("--by", required=True)
     args = ap.parse_args(argv)
 
+    if args.cmd == "index":
+        from alpha_research.research_pack.index import build_index
+
+        print(json.dumps(build_index(browser=not args.no_browser)))
+        return 0
     if args.cmd == "sync":
         from alpha_research.research_pack.sync import sync
 

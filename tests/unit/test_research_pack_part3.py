@@ -277,3 +277,49 @@ def test_fork_writes_a_linked_derived_card_and_a_starter_notebook(pack, tmp_path
             forks_root=tmp_path / "forks",
             check=False,
         )
+
+
+# -- the research index and browser -------------------------------------------------
+
+
+def test_index_lists_every_test_and_links_notebooks_into_jupyterlab(
+    tmp_path, monkeypatch
+):
+    from alpha_research.research_pack import index as ix
+
+    monkeypatch.setattr(ix, "repo_root", lambda: tmp_path)
+    (tmp_path / "alpha_research/research").mkdir(parents=True)
+    tests = [
+        ix.Test(
+            "quick_screen",
+            "screen__a",
+            "a",
+            "alpha_research/research/signals/a/signal.yaml",
+            "alpha_research/research/signals/a",
+            "PASS",
+            "IC 0.2 | t 2",
+            "2025-03-25",
+            ["IDEA-001"],
+            native="Sharpe at $50,000: long_flat 0.36",
+        ),
+        ix.Test(
+            "formal_review",
+            "review__b__r1",
+            "b · run r1",
+            "alpha_research/research/pool/b/manifest.yaml",
+            None,
+            "REVISE",
+            "legacy run (before the native replay): not replayable",
+            note="legacy",
+        ),
+    ]
+    md = ix.write_markdown(tests).read_text()
+    assert "[report](signals/a/report.md) · [notebook](signals/a/notebook.ipynb)" in md
+    assert "IC 0.2 \\| t 2" in md  # a pipe inside a cell is escaped
+    assert "b · run r1" in md and "**REVISE**" in md
+    assert "/Users/" not in md
+    link = ix._lab("alpha_research/research/signals/a/notebook.ipynb", "open")
+    assert (
+        'href="http://localhost:8888/lab/tree/alpha_research/research/signals/a/notebook.ipynb"'
+        in link
+    )

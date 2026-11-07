@@ -1,8 +1,8 @@
 # Research pack: a replayable notebook and a report for every test
 
-*WP-2.8, owner decision DX14 (2026-11-07). Part 1 covered quick screens; part 2 adds conditional
-screens, formal reviews and the native replay. Part 3 brings the notebook-save trigger, the `fork`
-command and the autopilot wiring.*
+*WP-2.8, owner decision DX14 (2026-11-07). Part 1: quick screens. Part 2: conditional screens,
+formal reviews and the native replay. Part 3: the notebook ↔ report sync (save hook, exploration
+addendum, versioned re-runs) and `ideas fork`.*
 
 Every test leaves two synced views of one run:
 
@@ -19,6 +19,24 @@ Where each test's pack lives:
 | quick screen | `research/signals/<id>/signal.yaml` | same folder | `data/signal_runs/<id>/<hash>/stages/` |
 | conditional screen | `research/conditions/<id>/condition.yaml` | same folder | `data/signal_runs/<id>/<hash>/stages/` |
 | formal review | `research/pool/<id>/manifest.yaml` | `research/pool/<id>/runs/<run_id>/` (+ the run's `manifest_snapshot.yaml`) | `data/backtest_runs/<run_id>/stages/` |
+
+## One place to see everything
+
+```bash
+python -m alpha_research.research_pack index        # RESEARCH_INDEX.md + the local research browser
+python -m http.server --directory data 8765         # then open http://localhost:8765/research_browser/
+make lab                                            # JupyterLab on :8888, for the "open" links
+```
+
+* [`alpha_research/research/RESEARCH_INDEX.md`](../../alpha_research/research/RESEARCH_INDEX.md)
+  (committed, readable on GitHub): every recorded test with verdict, primary result, native replay,
+  re-runs and forks, linked to its report and notebook.
+* **The research browser** (`data/research_browser/`, local, git-ignored): an overview of every test
+  and one page per test with three tabs — **Report**, **Intermediate stages** (every stage from
+  `01_data` to `06_verdict`: shape, dates, a preview chart, the last rows; JSON stages expand) and
+  **Replay notebook** (the executed copy). **▶ Open the notebook in JupyterLab** opens the test's
+  notebook live in `make lab` (the first visit asks for the token it prints); files the report links
+  to (spec, pre-registration) open there too. Set `RESEARCH_LAB_URL` if JupyterLab runs elsewhere.
 
 ## The stages
 
@@ -103,3 +121,53 @@ runs inside `trace.prefix(...)`, so the same library signal recorded twice canno
 of the `01_data` stages and a digest of every stage. The report's first line, the clean notebook's
 metadata and the stage manifest all carry it, and `check` also compares the verdict and primary IC with the
 signal ledger.
+
+## Working in a notebook (part 3)
+
+Open the packs with the save hook on:
+
+```bash
+make lab        # JupyterLab with config/jupyter: every save of a pack notebook runs `research_pack sync`
+```
+
+Everything above the **Exploration** cell is the pre-registered replay; below it is yours.
+
+| what you do | what happens |
+|---|---|
+| explore below the marker | stays in the notebook (and your executed copy) |
+| tag a cell `report` (Property Inspector → Cell Tags) and save | its code and output (text, tables, figures) go into a labelled **Exploration addendum (post-hoc)** at the end of `report.md`; the verdict and every number above it never change |
+| edit a replay cell | recorded in `pack_state.json` and reported; `check` (and the pre-commit guard) refuses to commit it. Numbers move only through `rerun` |
+| commit | the pre-commit guard strips outputs from the notebook and checks notebook = report = stages; a pack whose stages are not on this machine is skipped |
+| rebuild a pack (`build`) | the replay and report are regenerated; your exploration cells and the addendum are kept |
+
+Without the hook: `python -m alpha_research.research_pack sync <notebook.ipynb>`.
+
+## Re-runs: when the numbers move
+
+```bash
+python -m alpha_research.research_pack rerun <signal.yaml | condition.yaml>
+python -m alpha_research.research_pack signoff <spec> --version N --by owner
+```
+
+`rerun` replays the test with today's code and data. If every stage reproduces, it says so and
+writes nothing. If anything moved (a bug fix, code or data drift), the record stays as it is and the
+re-run gets its own stages (`stages_vN`) and `report.vN.md` with the moved numbers. If the
+**verdict flips**, the re-run is a trial of its own in the signal ledger (`<hash>:rerunN`, verdict
+`HELD:<new>`, so the family's BH count grows) and is **held for the owner's sign-off**: `check` shows
+it as a NOTE, and no adversarial or formal review starts until `signoff`. A formal review is re-run
+as a new review (`python -m alpha_research.review run`), which is already a trial.
+
+## Forking a related problem
+
+```bash
+python -m alpha_research.ideas fork IDEA-049 \
+    --from alpha_research/research/signals/duration_carry_ts_idea049/signal.yaml \
+    --stage 02_features/carry --slug <slug> --statement "..." --sketch "..." --scores 3 3 4
+```
+
+The fork is a new IDEAS card (status `unvalidated`) linked both ways to its parent, with a
+`*derived:*` line naming the test, the stage and the run fingerprint, flagged **derived after
+results**. It keeps the parent's family (a screen of it enters the same BH pass) and its evidence
+tier is `novel` at most; a spec screened from it carries `derived_from`, which enforces both.
+`alpha_research/research/forks/<idea>_<slug>/` holds `fork.json` (the lineage) and a starter
+notebook that loads the parent's stage. The IDEAS integrity check runs before the card is kept.

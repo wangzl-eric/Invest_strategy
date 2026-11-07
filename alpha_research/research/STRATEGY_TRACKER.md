@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-07: WP-2.8 research pack part 3 — notebook ↔ report sync (save hook, exploration addendum), versioned re-runs with held verdict flips, ideas fork
 # 2026-11-07: WP-2.8 research pack part 2 — conditional-screen and formal-review packs, native replay stage (05b_native), native replay on every screen PASS
 # 2026-11-07: WP-2.8 research pack (DX14) part 1 — replayable notebook + report + saved stages for every quick screen; 13 screens backfilled
 # 2026-11-06: research autopilot (DX11) — IDEA-040 trend saturation FAIL, IDEA-016 reserve drain FAIL (PROVISIONAL data); SCREEN-040/016
@@ -1542,4 +1543,44 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   {pipeline,replay}.py`, packs under `alpha_research/research/{conditions,pool/rp_trend_book_v1/runs}/`,
   `tests/unit/test_research_pack_part2.py`, `docs/guides/research_pack.md`, `CLAUDE.md`,
   `.claude/skills/adversarial-review/SKILL.md`
-- Status: IN PROGRESS (part 2 of 3; part 3 = notebook-save trigger, `ideas fork`, autopilot wiring)
+- Status: COMPLETE (part 2 of 3, merged as PR #99)
+
+### 2026-11-07 — WP-2.8 research pack, part 3: notebook ↔ report sync, re-runs, ideas fork (DX14)
+- Owner items 5 and 8. `research_pack sync` (and the Jupyter post-save hook, `make lab`, config in
+  `config/jupyter/`, the owner's own ~/.jupyter untouched): exploration cells tagged `report` go into
+  a labelled post-hoc addendum at the end of `report.md`; the pre-registered record never changes.
+  An edit to the replay section is recorded and refused at commit by `check` and the new pre-commit
+  guard (which also strips notebook outputs). A rebuild keeps the owner's exploration cells and addendum.
+- `research_pack rerun`: replays with today's code and data; moved numbers → `stages_vN` +
+  `report.vN.md` with the moved-numbers table; a verdict flip is a trial of its own in the signal
+  ledger (`<hash>:rerunN`, `HELD:<verdict>`) and waits for `research_pack signoff`. The three recorded
+  tests tried (reserve_drain, the trend gate, duration_carry_ts) all reproduced.
+- `ideas fork`: a derived IDEAS card linked both ways to its parent (`*derived:*` line: test, stage,
+  fingerprint, derived after results; parent's family; evidence `novel` at most), plus
+  `alpha_research/research/forks/<idea>_<slug>/` with `fork.json` and a starter notebook. Signal specs
+  gain `derived_from` (provenance, not in the spec hash; enforces family and tier). Tried end to end on
+  IDEA-049 and reverted.
+- Fixes found on the way: the review reporting modules forced the Agg backend at import, which
+  silently stopped figures in any notebook that imported the review pipeline (now only outside a
+  kernel); the kb_index parser let the last IDEAS card absorb the trailing sections, which had linked
+  IDEA-050 to the VIX study — removed from that study's `ideas`.
+- Wiring: the quick-screen skill builds and checks the pack after every screen and conditional
+  screen; the nightly autopilot checks every pack, builds packs for new tests and reviews, reads the
+  native replay on a PASS, never reviews a test with a held re-run, and turns the owner's addendum
+  ideas into forks.
+- Files: `alpha_research/research_pack/{sync,rerun,precommit,jupyter_hook,build,check,stages,notebook,
+  report,condition_pack,review_pack,__main__}.py`, `alpha_research/ideas/{fork,__main__}.py`,
+  `alpha_research/signals/spec.py`, `alpha_research/kb_index/parser.py`,
+  `alpha_research/backtests/reporting/{report,professional_report}.py`, `config/jupyter/`,
+  `scripts/research_pack_precommit.sh`, `.pre-commit-config.yaml`, `Makefile`, `.gitignore`,
+  `knowledge/studies/2026-10-18_vix_cross_asset/study.yaml`, `knowledge/studies/INDEX.md`,
+  `.claude/skills/quick-screen/SKILL.md`, `tests/unit/test_research_pack_part3.py`,
+  `docs/guides/research_pack.md`, `CLAUDE.md`
+- One entry point (owner, 2026-11-07: "现在缺一个总入口"): `research_pack index` writes
+  `alpha_research/research/RESEARCH_INDEX.md` (27 tests: 13 screens, 5 gates, 9 review runs incl. the
+  legacy ones) and a local research browser (`data/research_browser/`): overview + one page per test
+  with Report / Intermediate stages (every stage, preview chart, last rows) / Replay notebook, and
+  "Open the notebook in JupyterLab" links into `make lab` (owner: "给一个链接我可以点击打开Jupyter
+  notebook"). Verified in the browser pane: report, stage explorer, embedded notebook, and the link
+  opening the notebook live in JupyterLab.
+- Status: COMPLETE (WP-2.8 parts 1–3)

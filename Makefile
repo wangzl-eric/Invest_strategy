@@ -76,7 +76,7 @@ serve-all:
 
 # Run pre-commit hooks
 lab:  ## JupyterLab with the research-pack save hook (report addendum on save)
-	JUPYTER_CONFIG_PATH=$(CURDIR)/config/jupyter PYTHONPATH=$(CURDIR) jupyter lab
+	JUPYTER_CONFIG_PATH=$(CURDIR)/config/jupyter PYTHONPATH=$(CURDIR) jupyter lab --ServerApp.port=8888
 
 pre-commit:
 	pre-commit run --all-files
