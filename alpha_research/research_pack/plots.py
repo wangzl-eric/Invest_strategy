@@ -151,6 +151,79 @@ def fig_cumulative(portfolios: Mapping[str, pd.DataFrame], column: str = "net"):
     return fig
 
 
+def fig_books(returns: Mapping[str, pd.Series], title: str = "Growth of $1"):
+    """Compounded growth of each book's daily returns (log scale)."""
+    fig, ax = _fig()
+    for i, (name, r) in enumerate(returns.items()):
+        r = r.dropna()
+        ax.plot(
+            r.index,
+            (1 + r).cumprod(),
+            lw=1.1,
+            color=COLORS[i % len(COLORS)],
+            label=name,
+        )
+    ax.set_yscale("log")
+    from matplotlib.ticker import FuncFormatter
+
+    plain = FuncFormatter(lambda v, _: f"{v:g}")
+    ax.yaxis.set_major_formatter(plain)
+    ax.yaxis.set_minor_formatter(plain)
+    ax.tick_params(axis="y", which="minor", labelsize=7)
+    ax.set_title(title)
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout()
+    return fig
+
+
+def fig_drawdowns(returns: Mapping[str, pd.Series]):
+    """Drawdown from the running peak of each book."""
+    fig, ax = _fig(2.8)
+    for i, (name, r) in enumerate(returns.items()):
+        eq = (1 + r.dropna()).cumprod()
+        ax.plot(
+            eq.index,
+            eq / eq.cummax() - 1,
+            lw=1.0,
+            color=COLORS[i % len(COLORS)],
+            label=name,
+        )
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_title("Drawdown")
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout()
+    return fig
+
+
+def fig_crisis(worst: Mapping[str, Mapping[str, float]]):
+    """The worst benchmark months: benchmark, ungated and gated book (vol-matched)."""
+    import numpy as np
+
+    months = list(worst)
+    x = np.arange(len(months))
+    fig, ax = _fig(2.8)
+    for i, (key, label) in enumerate(
+        (
+            ("benchmark", "benchmark"),
+            ("ungated_vm", "ungated (vol-matched)"),
+            ("gated_vm", "gated (vol-matched)"),
+        )
+    ):
+        ax.bar(
+            x + (i - 1) * 0.27,
+            [worst[m][key] for m in months],
+            0.27,
+            color=(COLORS[5], COLORS[0], COLORS[2])[i],
+            label=label,
+        )
+    ax.set_xticks(x, [m[:7] for m in months])
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_title("The five worst benchmark months")
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout()
+    return fig
+
+
 def screen_figures(
     *,
     battery: Mapping[str, Any],
@@ -183,6 +256,9 @@ def screen_figures(
 
 
 __all__ = [
+    "fig_books",
+    "fig_crisis",
+    "fig_drawdowns",
     "fig_baselines",
     "fig_cumulative",
     "fig_decay",

@@ -181,6 +181,16 @@ def screen(
             "screened_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
     )
+    native = None
+    if verdict == "PASS" and stages:  # DX14 item 7: executability before the proposal
+        try:
+            from alpha_research.research_pack.capture import screen_native
+
+            native = screen_native(manifest, bundle, scores, eval_frames)
+            result["native_replay"] = {k: n["summary"] for k, n in native.items()}
+        except Exception as exc:  # noqa: BLE001 — a diagnostic never fails a screen
+            log.error("native replay of the PASS failed: %s", exc)
+            result["native_replay"] = {"error": f"{type(exc).__name__}: {exc}"}
     out = save_scores(manifest, scores, research_clock=research_clock, root=root)
     (out / "signal_eval.json").write_text(json.dumps(result, indent=2, default=_json))
     (out / "verdict.md").write_text(render_verdict(manifest, result))
@@ -197,6 +207,7 @@ def screen(
             eval_frames=eval_frames,
             battery=battery,
             verdict={"verdict": verdict, "checks": checks, "fdr": fdr},
+            native=native,
             provenance="screen",
         )
     result["artifacts"] = str(out)

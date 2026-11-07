@@ -65,6 +65,7 @@ from scipy import stats
 
 from alpha_research.factory.config import load_factory_config
 from alpha_research.portfolio import combine as comb
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle, load_bundle
 from alpha_research.signals.evaluate import (
     adjusted_open,
@@ -333,7 +334,10 @@ def conditioner_forecast(cond: Conditioner, bundle: SignalBundle) -> pd.DataFram
     load_builtin()
     scores = {}
     for i, ref in enumerate(cond.signals):
-        raw = resolve_signal_fn(ref.signal)(bundle, dict(ref.params))
+        with trace.prefix(
+            f"x{i}.{ref.signal}" if len(cond.signals) > 1 else f"x.{ref.signal}"
+        ):
+            raw = resolve_signal_fn(ref.signal)(bundle, dict(ref.params))
         if not isinstance(raw, pd.DataFrame) or not isinstance(
             raw.index, pd.DatetimeIndex
         ):
@@ -341,9 +345,13 @@ def conditioner_forecast(cond: Conditioner, bundle: SignalBundle) -> pd.DataFram
         if len(raw) and raw.index[-1] > bundle.research_clock:
             raise ValueError(f"conditioner '{ref.signal}' extends past the clock")
         scores[f"{i}:{ref.signal}"] = raw.astype(float)
-    if cond.combine == "raw":
-        return next(iter(scores.values()))
-    return comb.ew_z(scores, cond.cap)
+    x = (
+        next(iter(scores.values()))
+        if cond.combine == "raw"
+        else comb.ew_z(scores, cond.cap)
+    )
+    trace.record("conditioner_forecast", x)
+    return x
 
 
 def gate_frame(
@@ -370,7 +378,9 @@ def gate_frame(
             raise MissingData(f"conditioner has no gate for {missing}; use broadcast")
         gated = {c: g[c] for c in targets}
     ones = pd.Series(1.0, index=g.index)
-    return pd.DataFrame({c: gated.get(c, ones) for c in columns}, index=g.index)
+    gate = pd.DataFrame({c: gated.get(c, ones) for c in columns}, index=g.index)
+    trace.record("gate", gate)
+    return gate
 
 
 def gated_scores(scores: pd.DataFrame, gate: pd.DataFrame) -> Dict[str, pd.DataFrame]:
@@ -484,7 +494,8 @@ def book_weights(spec: ConditionSpec, bundle: SignalBundle) -> Dict[str, Any]:
         "construct": {**base.construct, "cash_instruments": cash},
         "rebalance": base.rebalance,
     }
-    ungated = build_weights(px, None, params)
+    with trace.prefix("base"):
+        ungated = build_weights(px, None, params)
     gate = gate_frame(spec.conditioner, bundle, uni)
     rows = ungated.dropna(how="all").index
     g = gate.reindex(rows)
@@ -496,6 +507,8 @@ def book_weights(spec: ConditionSpec, bundle: SignalBundle) -> Dict[str, Any]:
     gated = add_cash(risky * g.fillna(1.0), px, cash).reindex(ungated.index)
     for w in (ungated, gated):
         w.loc[w.index < start] = np.nan
+    trace.record("weights_ungated", ungated)
+    trace.record("weights_gated", gated)
     return {"ungated": ungated, "gated": gated, "gate": g, "start": start}
 
 
@@ -627,7 +640,10 @@ def book_metrics(
     }
 
 
-def _book_bundle(spec: ConditionSpec, clock: pd.Timestamp, settings) -> SignalBundle:
+def book_bundle(
+    spec: ConditionSpec, clock: pd.Timestamp, settings=None
+) -> SignalBundle:
+    """The bundle a book-base conditional screen sees at ``clock``."""
     base: BookBase = spec.base  # type: ignore[assignment]
     ids = sorted(
         set(base.universe) | set(base.cash_instruments) | set(base.crisis_benchmark)
@@ -644,14 +660,18 @@ def _book_bundle(spec: ConditionSpec, clock: pd.Timestamp, settings) -> SignalBu
     )
 
 
-def evaluate_book(spec: ConditionSpec, bundle: SignalBundle) -> Dict[str, Any]:
+def book_backtests(
+    spec: ConditionSpec, bundle: SignalBundle, books: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Backtest the ungated and gated books on the review engine (next-open fills, IBKR
+    fees at design capital, cash leg). Returns the two results, the per-session risk-free
+    rate, the crisis benchmark's daily return and the price frames the books traded."""
     from alpha_research.backtests.costs.ibkr import IBKRFixedCost
     from alpha_research.review.engine import run_weights_backtest
     from alpha_research.review.pipeline import COST_MODELS
 
     base: BookBase = spec.base  # type: ignore[assignment]
     cfg = load_factory_config()
-    books = book_weights(spec, bundle)
     cols = list(base.universe) + list(base.cash_instruments)
     tr = bundle.etf("tr_index")
     adj = bundle.etf("open") * tr / bundle.etf("close")
@@ -676,11 +696,29 @@ def evaluate_book(spec: ConditionSpec, bundle: SignalBundle) -> Dict[str, Any]:
     }
     rets = tr[list(base.crisis_benchmark)].pct_change()
     bench = sum(w * rets[t] for t, w in base.crisis_benchmark.items())
+    for name, r in res.items():
+        trace.record(f"returns_{name}", r.daily_returns)
+    trace.record("crisis_benchmark", bench)
+    return {
+        "results": res,
+        "rf": rf,
+        "bench": bench,
+        "close": tr[cols],
+        "open": adj[cols],
+    }
+
+
+def book_result(
+    spec: ConditionSpec, books: Dict[str, Any], bt: Dict[str, Any]
+) -> Dict[str, Any]:
+    """The conditional battery of a book base, from its weights and backtests."""
+    base: BookBase = spec.base  # type: ignore[assignment]
+    res, rf = bt["results"], bt["rf"]
     out = book_metrics(
         res["ungated"].daily_returns,
         res["gated"].daily_returns,
         rf,
-        bench,
+        bt["bench"],
         crisis_quantile=spec.crisis_quantile,
         primary_metric=spec.primary_metric,
     )
@@ -693,6 +731,31 @@ def evaluate_book(spec: ConditionSpec, bundle: SignalBundle) -> Dict[str, Any]:
     out["start_rule_date"] = str(books["start"].date())
     out["cost_model"] = f"{base.cost_model} + {base.slippage_bps:g} bps slippage"
     return out
+
+
+def evaluate_book(
+    spec: ConditionSpec, bundle: SignalBundle, *, parts: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """Weights → backtests → battery. ``parts`` (a dict) receives the books and backtests."""
+    books = book_weights(spec, bundle)
+    bt = book_backtests(spec, bundle, books)
+    if parts is not None:
+        parts.update(books=books, backtests=bt)
+    return book_result(spec, books, bt)
+
+
+def condition_checks(primary: Dict[str, Any], fdr: Dict[str, Any]) -> Dict[str, Any]:
+    """The two pass conditions: BH-adjusted p within the screen gate, and a positive delta."""
+    p_max = load_factory_config().quick_screen_p_max()
+    delta = primary.get("delta")
+    return {
+        "fdr": {
+            "passed": bool(fdr.get("available") and fdr["bh_adjusted_p"] <= p_max),
+            "value": fdr.get("bh_adjusted_p"),
+            "threshold": p_max,
+        },
+        "improves": {"passed": bool(delta is not None and delta > 0), "value": delta},
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -750,7 +813,7 @@ def condition(
         horizon = manifest.primary_horizon
     else:
         if bundle is None:
-            bundle = _book_bundle(spec, research_clock, settings)
+            bundle = book_bundle(spec, research_clock, settings)
         else:
             bundle = bundle.truncate(research_clock)
         base: BookBase = spec.base  # type: ignore[assignment]
@@ -766,7 +829,9 @@ def condition(
             ]
             + list(spec.conditioner.inputs),
         )
-        result = evaluate_book(spec, bundle)
+        parts: Dict[str, Any] = {}
+        with trace.capture() as traced:
+            result = evaluate_book(spec, bundle, parts=parts)
         horizon = BOOK_HORIZON
 
     primary = result["primary"]
@@ -783,16 +848,7 @@ def condition(
         ledger_error = f"{type(exc).__name__}: {exc}"
         log.error("signal ledger unavailable: %s", ledger_error)
 
-    p_max = cfg.quick_screen_p_max()
-    delta = primary.get("delta")
-    checks = {
-        "fdr": {
-            "passed": bool(fdr.get("available") and fdr["bh_adjusted_p"] <= p_max),
-            "value": fdr.get("bh_adjusted_p"),
-            "threshold": p_max,
-        },
-        "improves": {"passed": bool(delta is not None and delta > 0), "value": delta},
-    }
+    checks = condition_checks(primary, fdr)
     verdict = "PASS" if all(c["passed"] for c in checks.values()) else "FAIL"
     if record and ledger_error is None:
         try:
@@ -803,7 +859,7 @@ def condition(
                 evidence_tier=spec.evidence_tier,
                 primary_horizon=horizon,
                 research_clock=str(research_clock.date()),
-                ic_mean=delta,
+                ic_mean=primary.get("delta"),
                 ic_tstat=primary.get("tstat"),
                 p_value=p,
                 bh_adjusted_p=fdr.get("bh_adjusted_p"),
@@ -851,6 +907,27 @@ def condition(
         json.dumps(result, indent=2, default=_json)
     )
     (out / "verdict.md").write_text(render_condition(spec, result))
+    if manifest is None:  # WP-2.8: the research pack's saved stages (book base)
+        try:
+            from alpha_research.research_pack.condition_pack import (
+                write_condition_stages,
+            )
+
+            write_condition_stages(
+                out,
+                spec,
+                research_clock=research_clock,
+                bundle=bundle,
+                traced=dict(traced),
+                parts=parts,
+                result=result,
+                verdict={k: result[k] for k in ("verdict", "checks", "fdr")},
+                provenance="condition",
+            )
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 — never fail a recorded run on its receipts
+            log.error("research-pack stages not written: %s", exc)
     result["artifacts"] = str(out)
     return result
 

@@ -873,6 +873,106 @@ def _verdict_markdown(
 # ---------------------------------------------------------------------------
 
 
+def load_review_data(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    *,
+    start: str,
+    end: str,
+    price_loader: PriceLoader,
+    macro_loader: MacroLoader,
+) -> Dict[str, Any]:
+    """Step 1 of a review: prices (cut at the research clock), declared macro series and
+    the daily risk-free rate (PIT, decimal per session). ``missing_inputs`` lists declared
+    series that came back empty; the caller decides whether that is fatal."""
+    price_tickers = list(manifest.universe)
+    for extra in [
+        manifest.benchmark,
+        *manifest.signal_inputs,
+        *(manifest.benchmark_portfolio or {}),
+    ]:
+        if extra and extra not in price_tickers:
+            price_tickers.append(extra)
+    prices = price_loader(price_tickers, start, end)
+    if prices is None or prices.empty:
+        raise RuntimeError(f"price loader returned no data for {price_tickers}")
+    # Hard research-clock cutoff, whatever the loader returned.
+    attrs = dict(prices.attrs)
+    prices = prices.loc[: pd.Timestamp(end)]
+    prices.attrs.update(attrs)
+
+    macro_ids = [r.id for r in manifest.data_requirements if r.kind == "macro"]
+    macro = macro_loader(macro_ids, start, end, prices.index) if macro_ids else None
+    missing_inputs = [
+        sid
+        for sid in macro_ids
+        if not macro or macro.get(sid) is None or macro[sid].dropna().empty
+    ]
+    # Risk-free rate (annual %, PIT) -> daily decimal: cash leg + excess returns.
+    rf_id = config.risk_free_series()
+    rf_raw = (macro or {}).get(rf_id)
+    if rf_raw is None:
+        rf_raw = (macro_loader([rf_id], start, end, prices.index) or {}).get(rf_id)
+    if rf_raw is None or rf_raw.dropna().empty:
+        missing_inputs.append(rf_id)
+        rf_daily = None
+    else:
+        rf_daily = (rf_raw.reindex(prices.index).ffill() / 100.0 / 252.0).fillna(0.0)
+    return {
+        "prices": prices,
+        "macro": macro,
+        "rf_daily": rf_daily,
+        "missing_inputs": missing_inputs,
+    }
+
+
+def review_weights(
+    manifest: StrategyManifest,
+    prices: pd.DataFrame,
+    macro: Optional[Dict[str, pd.Series]],
+) -> Tuple[pd.DataFrame, pd.DataFrame, Any]:
+    """Step 3a: the strategy's target weights (the contract), validated.
+
+    Returns ``(weights, universe_prices, allocator_attrs)``; allocator diagnostics
+    (WP-5.1) ride on the weights' attrs and are popped before anything copies them.
+    """
+    weights_fn = manifest.resolve_entrypoint()
+    universe_prices = prices[[t for t in manifest.universe if t in prices.columns]]
+    signal_cols = [t for t in manifest.signal_inputs if t in prices.columns]
+    weights = weights_fn(
+        prices[list(universe_prices.columns) + signal_cols]
+        if signal_cols
+        else universe_prices,
+        macro,
+        manifest.runner_params(),
+    )
+    allocator_attrs = weights.attrs.pop("allocator", None)
+    _validate_weights(weights, manifest)
+    return weights, universe_prices, allocator_attrs
+
+
+def execution_setup(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    prices: pd.DataFrame,
+    universe_prices: pd.DataFrame,
+    cash_kw: Dict[str, Any],
+) -> Tuple[int, str, Optional[pd.DataFrame], Callable[[float], Dict[str, Any]]]:
+    """Step 3b: execution shift, fill prices and the engine kwargs factory."""
+    shift = manifest.rebalance.execution_convention.shift_bars
+    execution_mode = manifest.rebalance.execution_convention.value
+    open_px = None
+    if manifest.rebalance.execution_convention is ExecutionConvention.T1_OPEN:
+        opens = prices.attrs.get("open")
+        if opens is not None and not opens.empty:
+            open_px = opens.reindex(columns=universe_prices.columns)
+            shift, execution_mode = 1, "t+1_open (MOO fills at open prices)"
+        else:
+            execution_mode = "t+1_open approximated by a 2-bar shift (no open prices)"
+    engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px)
+    return shift, execution_mode, open_px, engine_kw
+
+
 def run_review(
     manifest_or_path: StrategyManifest | str | Path,
     *,
@@ -998,39 +1098,16 @@ def run_review(
     # ------------------------------------------------------------------
     # 1. Data
     # ------------------------------------------------------------------
-    price_tickers = list(manifest.universe)
-    for extra in [
-        manifest.benchmark,
-        *manifest.signal_inputs,
-        *(manifest.benchmark_portfolio or {}),
-    ]:
-        if extra and extra not in price_tickers:
-            price_tickers.append(extra)
-    prices = price_loader(price_tickers, start, end)
-    if prices is None or prices.empty:
-        raise RuntimeError(f"price loader returned no data for {price_tickers}")
-    # Hard research-clock cutoff, whatever the loader returned.
-    attrs = dict(prices.attrs)
-    prices = prices.loc[: pd.Timestamp(end)]
-    prices.attrs.update(attrs)
-
-    macro_ids = [r.id for r in manifest.data_requirements if r.kind == "macro"]
-    macro = macro_loader(macro_ids, start, end, prices.index) if macro_ids else None
-    missing_inputs = [
-        sid
-        for sid in macro_ids
-        if not macro or macro.get(sid) is None or macro[sid].dropna().empty
-    ]
-    # Risk-free rate (annual %, PIT) -> daily decimal: cash leg + excess returns.
-    rf_id = config.risk_free_series()
-    rf_raw = (macro or {}).get(rf_id)
-    if rf_raw is None:
-        rf_raw = (macro_loader([rf_id], start, end, prices.index) or {}).get(rf_id)
-    if rf_raw is None or rf_raw.dropna().empty:
-        missing_inputs.append(rf_id)
-        rf_daily = None
-    else:
-        rf_daily = (rf_raw.reindex(prices.index).ffill() / 100.0 / 252.0).fillna(0.0)
+    data = load_review_data(
+        manifest,
+        config,
+        start=start,
+        end=end,
+        price_loader=price_loader,
+        macro_loader=macro_loader,
+    )
+    prices, macro, rf_daily = data["prices"], data["macro"], data["rf_daily"]
+    missing_inputs = data["missing_inputs"]
     cash_kw = {"cash_rate": rf_daily, "financing_spread": config.financing_spread()}
     if missing_inputs:
         msg = f"declared data requirements returned no data: {missing_inputs}"
@@ -1067,30 +1144,10 @@ def run_review(
     # 3. Strategy weights (the contract) + primary backtest
     # ------------------------------------------------------------------
     weights_fn = manifest.resolve_entrypoint()
-    universe_prices = prices[[t for t in manifest.universe if t in prices.columns]]
-    signal_cols = [t for t in manifest.signal_inputs if t in prices.columns]
-    weights = weights_fn(
-        prices[list(universe_prices.columns) + signal_cols]
-        if signal_cols
-        else universe_prices,
-        macro,
-        manifest.runner_params(),
+    weights, universe_prices, allocator_attrs = review_weights(manifest, prices, macro)
+    shift, execution_mode, open_px, engine_kw = execution_setup(
+        manifest, config, prices, universe_prices, cash_kw
     )
-    # Allocator diagnostics (WP-5.1) ride on attrs; pop them before anything copies.
-    allocator_attrs = weights.attrs.pop("allocator", None)
-    _validate_weights(weights, manifest)
-
-    shift = manifest.rebalance.execution_convention.shift_bars
-    execution_mode = manifest.rebalance.execution_convention.value
-    open_px = None
-    if manifest.rebalance.execution_convention is ExecutionConvention.T1_OPEN:
-        opens = prices.attrs.get("open")
-        if opens is not None and not opens.empty:
-            open_px = opens.reindex(columns=universe_prices.columns)
-            shift, execution_mode = 1, "t+1_open (MOO fills at open prices)"
-        else:
-            execution_mode = "t+1_open approximated by a 2-bar shift (no open prices)"
-    engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px)
 
     timer.lap("weights")
 
@@ -1543,9 +1600,22 @@ def _validate_weights(weights: pd.DataFrame, manifest: StrategyManifest) -> None
         )
 
 
+# Public names for the steps a research-pack notebook replays (WP-2.8, DX14).
+stats_battery = _stats_battery
+cost_sensitivity = _cost_sensitivity
+evaluate_gates = _evaluate_gates
+data_lineage = _data_lineage
+
 __all__ = [
     "MissingLakeDataError",
-    "run_review",
-    "default_price_loader",
+    "cost_sensitivity",
+    "data_lineage",
     "default_macro_loader",
+    "default_price_loader",
+    "evaluate_gates",
+    "execution_setup",
+    "load_review_data",
+    "review_weights",
+    "run_review",
+    "stats_battery",
 ]

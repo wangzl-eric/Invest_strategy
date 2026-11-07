@@ -1,0 +1,127 @@
+schema_version: 1
+strategy_id: rp_trend_book_v1
+name: Risk-parity book with trend gate (WP-5.1 allocator)
+track: etf_rotation
+universe:
+- SPY
+- IWM
+- EFA
+- EEM
+- EWJ
+- SHY
+- IEF
+- TLT
+- TIP
+- LQD
+- HYG
+- EMB
+- GLD
+- SLV
+- USO
+- CPER
+- DBA
+- GSG
+- SGOV
+- BIL
+signal_inputs: []
+entrypoint: alpha_research.backtests.runners.allocator_book:build_weights
+params:
+  sleeves:
+    equity:
+    - SPY
+    - IWM
+    - EFA
+    - EEM
+    - EWJ
+    rates:
+    - SHY
+    - IEF
+    - TLT
+    inflation:
+    - TIP
+    credit:
+    - LQD
+    - HYG
+    - EMB
+    commodity:
+    - GLD
+    - SLV
+    - USO
+    - CPER
+    - DBA
+    - GSG
+  cash_instruments:
+  - SGOV
+  - BIL
+  rebalance: monthly
+  vol_target: 0.1
+  gross_max: 1.5
+  vol_window: 63
+  cov_window: 252
+  max_weight: 0.25
+  gate:
+    signals:
+    - signal: ewmac_multi
+      params:
+        speeds:
+        - 8
+        - 16
+        - 32
+        - 64
+        vol_span: 36
+    - signal: breakout_multi
+      params:
+        lookbacks:
+        - 20
+        - 40
+        - 80
+        - 160
+        - 320
+    cap: 2.0
+  drawdown_rules:
+    recover_above: -0.05
+    flat_days: 21
+    probation_days: 21
+  apply_drawdown_tiers: true
+rebalance:
+  frequency: monthly
+  execution_convention: t+1_open
+cost_model:
+  id: ibkr_tiered
+  bps: 5.0
+data_requirements: []
+benchmark: SPY
+naive_baseline: equal_weight
+benchmark_portfolio:
+  SPY: 0.6
+  IEF: 0.4
+backtest_start: '2004-01-01'
+backtest_end: '2026-09-25'
+n_trials: 10
+evidence_tier: novel
+idea_ids:
+- IDEA-037
+promotion_rules:
+  min_dsr: null
+  min_psr: null
+  cost_multiplier_survival: null
+  max_abs_correlation: null
+  min_paper_trading_days: 60
+  realized_vol_tolerance: 0.25
+proposal_path: alpha_research/research/strategies/rp_trend_book_2026-11-04/design.md
+author: claude (WP-5.1), owner decisions 2026-11-04
+created: '2026-11-04'
+description: 'First book built with the WP-5.1 allocator. Five asset-class sleeves
+  over the 18 ETFs both trend tests used (equal risk per ETF inside a sleeve), ERC
+  across sleeves on a Ledoit-Wolf covariance with each sleeve''s ex-ante risk share
+  <= 40%, netted and vol-targeted to 10% with gross <= 1.5 (both from factory_config;
+  gross binds), per-ETF cap 0.25. The IDEA-037 trend gate (clip(ew_z(ewmac_multi,
+  breakout_multi), 0, 2)/2 per ETF) is applied after leverage, so gated-out weight
+  sits in SGOV/BIL. Drawdown tiers -10% halve / -20% flatten (factory_config) with
+  the owner''s re-entry rules, checked daily. Monthly, t+1 open, IBKR Tiered + 5 bps.
+  Insurance, not alpha: judged against a vol-matched 60/40 (P1-P3, reported, not gating).
+
+  '
+signals: []
+combine: null
+construct: null

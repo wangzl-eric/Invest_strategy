@@ -1,6 +1,7 @@
 """Build a test's research pack: stages (backfilled if missing) → notebook → report.
 
-``build`` takes a ``signal.yaml`` whose screen has been recorded. If its run has no
+``build`` dispatches on the spec file: a ``signal.yaml`` (quick screen) or a
+``condition.yaml`` (conditional screen, book base). For a quick screen: If its run has no
 saved stages (screens recorded before WP-2.8), the stages are **backfilled by replay**:
 the screen's computation is re-run at the recorded clock with no ledger row, and the
 replayed scores and primary IC must match the recorded ``scores.parquet`` and
@@ -13,12 +14,16 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
 from alpha_research.research_pack import notebook as nbk
-from alpha_research.research_pack.capture import replay_screen, write_screen_stages
+from alpha_research.research_pack.capture import (
+    replay_screen,
+    screen_native,
+    write_screen_stages,
+)
 from alpha_research.research_pack.report import manifest_rel, screen_report
 from alpha_research.research_pack.stages import StageStore
 from alpha_research.signals.spec import load_signal_manifest
@@ -68,6 +73,11 @@ def backfill_stages(manifest) -> Dict[str, Any]:
         verdict={k: recorded[k] for k in ("verdict", "checks", "fdr")},
         provenance="backfill-replay",
         note="stages rebuilt by replay; scores and primary IC matched the recorded run exactly",
+        native=(
+            screen_native(manifest, r.bundle, r.scores, r.eval_frames)
+            if recorded["verdict"] == "PASS"
+            else None
+        ),
     )
 
 
@@ -97,4 +107,133 @@ def build(
     }
 
 
-__all__ = ["BackfillMismatch", "backfill_stages", "build"]
+def backfill_condition_stages(spec) -> Dict[str, Any]:
+    """Replay a recorded conditional screen; save stages only if the battery matches."""
+    from alpha_research.research_pack.condition_pack import (
+        battery_of,
+        condition_run_dir,
+        replay_condition,
+        write_condition_stages,
+    )
+    from alpha_research.research_pack.stages import _assert_json_close
+
+    out = condition_run_dir(spec)
+    recorded = json.loads((out / "condition_eval.json").read_text())
+    r = replay_condition(spec, recorded["research_clock"])
+    mine, theirs = battery_of(r.result), battery_of(recorded)
+    common = sorted(set(mine) & set(theirs))
+    try:
+        _assert_json_close(
+            {k: mine[k] for k in common},
+            {k: theirs[k] for k in common},
+            1e-9,
+            path=spec.condition_id,
+        )
+    except AssertionError as exc:
+        raise BackfillMismatch(f"replayed battery differs from the recorded run: {exc}")
+    return write_condition_stages(
+        out,
+        spec,
+        research_clock=pd.Timestamp(recorded["research_clock"]),
+        bundle=r.bundle,
+        traced=r.traced,
+        parts=r.parts,
+        result=r.result,
+        verdict={k: recorded[k] for k in ("verdict", "checks", "fdr")},
+        provenance="backfill-replay",
+        note="stages rebuilt by replay; the conditional battery matched the recorded run exactly "
+        f"({', '.join(common)})",
+    )
+
+
+def build_condition(
+    spec_path: Path, *, execute: bool = True, rebuild_stages: bool = False
+) -> Dict[str, Any]:
+    from alpha_research.research_pack.condition_pack import (
+        condition_notebook,
+        condition_report,
+        condition_run_dir,
+    )
+    from alpha_research.signals.condition import load_condition_spec
+
+    spec_path = Path(spec_path)
+    spec = load_condition_spec(spec_path)
+    store = StageStore(condition_run_dir(spec))
+    if rebuild_stages or not (store.dir / "manifest.json").exists():
+        backfill_condition_stages(spec)
+    rec = store.manifest()
+    spec_rel = f"{manifest_rel(spec_path.parent)}/{spec_path.name}"
+    nb = condition_notebook(spec_rel, spec, rec)
+    executed = nbk.execute(nb) if execute else None
+    paths = nbk.write(
+        nbk.clean(nb), executed, spec_dir=spec_path.parent, run_dir=store.run_dir
+    )
+    report = condition_report(spec, store, spec_dir=spec_path.parent)
+    return {
+        "signal_id": spec.condition_id,
+        "fingerprint": rec["fingerprint"]["id"],
+        "provenance": rec["provenance"],
+        "notebook": str(paths["clean"]),
+        "report": str(report),
+        "executed": execute,
+    }
+
+
+def spec_kind(spec_path: Path) -> str:
+    path = Path(spec_path)
+    if path.name == "signal.yaml":
+        return "screen"
+    if path.name == "condition.yaml":
+        return "condition"
+    if path.name == "manifest.yaml" and path.parent.parent.name == "pool":
+        return "review"
+    raise ValueError(
+        f"{spec_path}: research packs are built from a signal.yaml, a condition.yaml or a "
+        "pool manifest.yaml"
+    )
+
+
+def review_targets(spec_path: Path, run: Optional[str] = None) -> Dict[str, List[str]]:
+    """A pool manifest's recorded review runs: ``{"runs": [...], "legacy": [...]}``."""
+    from alpha_research.backtests.strategies.manifest import load_manifest
+    from alpha_research.research_pack.review_pack import legacy_runs, recorded_runs
+
+    sid = load_manifest(spec_path).strategy_id
+    if run:
+        return {"runs": [run], "legacy": []}
+    return {"runs": recorded_runs(sid), "legacy": legacy_runs(sid)}
+
+
+def build_any(spec_path: Path, *, run: Optional[str] = None, **kw) -> Dict[str, Any]:
+    kind = spec_kind(spec_path)
+    if kind == "review":
+        from alpha_research.research_pack.review_pack import build_review
+
+        if not run:
+            raise ValueError("a review pack is built per run: pass run=<run_id>")
+        return build_review(run, **kw)
+    return (build if kind == "screen" else build_condition)(spec_path, **kw)
+
+
+def check_any(spec_path: Path, *, run: Optional[str] = None, **kw) -> Dict[str, Any]:
+    from alpha_research.research_pack.check import check_condition, check_screen
+
+    kind = spec_kind(spec_path)
+    if kind == "review":
+        from alpha_research.research_pack.review_pack import check_review
+
+        return check_review(run)
+    return (check_screen if kind == "screen" else check_condition)(spec_path, **kw)
+
+
+__all__ = [
+    "BackfillMismatch",
+    "backfill_condition_stages",
+    "backfill_stages",
+    "build",
+    "build_any",
+    "build_condition",
+    "check_any",
+    "review_targets",
+    "spec_kind",
+]

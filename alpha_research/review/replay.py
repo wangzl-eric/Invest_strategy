@@ -60,6 +60,7 @@ def replay_at(
     exec_prices: Optional[pd.DataFrame] = None,
     cash_rate: Optional[pd.Series] = None,
     financing_spread: float = 0.0,
+    allow_short: bool = True,
 ) -> NativeResult:
     """One integer-share replay at ``capital``.
 
@@ -86,6 +87,7 @@ def replay_at(
         exec_prices=exec_prices,
         cash_rate=cash_rate,
         financing_spread=financing_spread,
+        allow_short=allow_short,
         analyzers=[],
     )
 

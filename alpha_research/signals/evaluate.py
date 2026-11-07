@@ -29,7 +29,7 @@ plus spanning alpha vs the naive baselines (EW, inverse-vol, 12-1 momentum).
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -312,6 +312,20 @@ def portfolio_returns(
     return pd.DataFrame({"gross": gross, "net": net, "turnover": turnover}).dropna()
 
 
+def long_only_book(
+    scores: pd.DataFrame, scope: str, n_instruments: int
+) -> Tuple[str, pd.DataFrame]:
+    """The screen's long-only book (name, unit-gross positions): long-flat for a
+    time-series signal (hold what scores > 0), top third for a cross-sectional one."""
+    if scope == "time_series":
+        return "long_flat", positions(
+            (scores > 0).astype(float).where(scores.notna()), "time_series"
+        )
+    k = max(1, n_instruments // 3)
+    top = scores.rank(axis=1, ascending=False) <= k
+    return f"top_{k}", positions(top.astype(float).where(scores.notna()), "time_series")
+
+
 def perf(r: pd.Series) -> Dict[str, Optional[float]]:
     r = r.dropna()
     if len(r) < 20 or r.std() == 0:
@@ -464,7 +478,7 @@ def evaluate(
         "equal_weight_long": perf(ew_pf["net"]),
     }
     if scope == "time_series":
-        lf = positions((scores > 0).astype(float).where(scores.notna()), "time_series")
+        _, lf = long_only_book(scores, scope, len(universe))
         lf_pf = portfolio_returns(
             lf, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
         )
@@ -475,8 +489,7 @@ def evaluate(
         }
     else:
         k = max(1, len(universe) // 3)
-        top = scores.rank(axis=1, ascending=False) <= k
-        tk = positions(top.astype(float).where(scores.notna()), "time_series")
+        _, tk = long_only_book(scores, scope, len(universe))
         tk_pf = portfolio_returns(
             tk, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
         )
@@ -584,5 +597,6 @@ __all__ = [
     "hac_mean_test",
     "ic_summary",
     "portfolio_returns",
+    "long_only_book",
     "positions",
 ]

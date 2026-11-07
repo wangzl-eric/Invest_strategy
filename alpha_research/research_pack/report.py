@@ -184,6 +184,7 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         "",
         "![cumulative](report_assets/cumulative.png)",
         "",
+        *native_section(store, assets),
         "## Signal construction",
         "",
         "![scores](report_assets/scores.png)",
@@ -226,6 +227,62 @@ def _book_rows(pfs: Dict[str, Any]):
             yield f"| {name} (net) | {_pct(n.get('ann_return'))} | {_pct(n.get('ann_vol'))} | {_f(n.get('sharpe'), 2)} |"
         elif "sharpe" in v:
             yield f"| {name} | {_pct(v.get('ann_return'))} | {_pct(v.get('ann_vol'))} | {_f(v.get('sharpe'), 2)} |"
+
+
+def native_section(store: StageStore, assets: Path) -> list:
+    """The native-replay diagnostic of a PASS, if its stages hold one."""
+    if not store.entries("05b_native"):
+        return []
+    nat = store.get("05b_native", "native")
+    rets = {k: store.get("05b_native", f"native_returns_{k}") for k in nat}
+    fig = plots.fig_books(rets, title="Native replay (growth of $1)")
+    _save_png(fig, assets / "native.png")
+    plt.close(fig)
+    books = list(nat)
+    rows = (
+        (
+            "Sharpe, vectorized (excess)",
+            lambda s: s.get("vs_vectorized", {}).get("sharpe_vectorized"),
+            _f,
+        ),
+        ("Sharpe, native (excess)", lambda s: s["excess"]["sharpe"], _f),
+        (
+            "tracking error vs vectorized (monthly, ann.)",
+            lambda s: s.get("vs_vectorized", {}).get("tracking_error_annual_monthly"),
+            _pct,
+        ),
+        ("orders per year", lambda s: s["orders_per_year"], lambda x: _f(x, 1)),
+        (
+            "commission, bps of NAV per year",
+            lambda s: s["commission_bps_per_year"],
+            lambda x: _f(x, 1),
+        ),
+        ("mean cash weight", lambda s: s["mean_cash_weight"], _pct),
+        (
+            "mean short weight (not tradable in ETFs)",
+            lambda s: s["short_weight_mean"],
+            _pct,
+        ),
+        ("max drawdown", lambda s: s["net"]["max_drawdown"], _pct),
+    )
+    return [
+        "## Native replay (diagnostic, not part of the verdict)",
+        "",
+        f"The PASS replayed on the native event-driven engine at ${nat[books[0]]['capital']:,.0f}: "
+        "whole shares, IBKR per-order fees and minimums, next-open fills, a cash leg, the "
+        "no-trade band. The account trades ETFs long-only, so the long-only book is the one "
+        "it could hold; short legs would go through futures.",
+        "",
+        "| | " + " | ".join(books) + " |",
+        "|---|" + "---|" * len(books),
+        *[
+            f"| {label} | " + " | ".join(fmt(get(nat[b])) for b in books) + " |"
+            for label, get, fmt in rows
+        ],
+        "",
+        "![native](report_assets/native.png)",
+        "",
+    ]
 
 
 def manifest_rel(spec_dir: Path) -> str:

@@ -1,0 +1,80 @@
+<!-- research-pack fingerprint: 6b8cb94d6e511a24 spec: d56c1900579c clock: 2025-03-25 -->
+# rp_trend_book_v1 — formal review `d8cba4eb`: **FORCED**
+
+Gates alone: **KILL** · research end 2025-03-25 · recorded by `review-replay` · fingerprint `6b8cb94d6e511a24`
+
+> stages rebuilt by replay; data hashes, effective weights, primary returns, stats battery, replay capitals and every gate matched the recorded run; the run's band 0.01 came from provisional_default, today's 0.01 from factory_config (same value)
+
+Replay every number below with [`notebook.ipynb`](notebook.ipynb); the manifest as the run saw it: [`manifest_snapshot.yaml`](manifest_snapshot.yaml).
+
+## Strategy
+
+First book built with the WP-5.1 allocator. Five asset-class sleeves over the 18 ETFs both trend tests used (equal risk per ETF inside a sleeve), ERC across sleeves on a Ledoit-Wolf covariance with each sleeve's ex-ante risk share <= 40%, netted and vol-targeted to 10% with gross <= 1.5 (both from factory_config; gross binds), per-ETF cap 0.25. The IDEA-037 trend gate (clip(ew_z(ewmac_multi, breakout_multi), 0, 2)/2 per ETF) is applied after leverage, so gated-out weight sits in SGOV/BIL. Drawdown tiers -10% halve / -20% flatten (factory_config) with the owner's re-entry rules, checked daily. Monthly, t+1 open, IBKR Tiered + 5 bps. Insurance, not alpha: judged against a vol-matched 60/40 (P1-P3, reported, not gating).
+
+| | |
+|---|---|
+| runner | `alpha_research.backtests.runners.allocator_book:build_weights` |
+| universe | SPY, IWM, EFA, EEM, EWJ, SHY, IEF, TLT, TIP, LQD, HYG, EMB, GLD, SLV, USO, CPER, DBA, GSG, SGOV, BIL |
+| rebalance / execution | monthly / next open (MOO) |
+| costs | ibkr_tiered + 5 bps · band 1.00% (factory_config) |
+| n_trials | declared 10 · effective 10 |
+| spec hash | `d56c1900579c` |
+
+## Verdict
+
+| gate | value | threshold | passed |
+|---|---|---|---|
+| psr | 0.989 | 0.900 | yes |
+| dsr | 0.707 | 0.950 | no |
+| minbtl | 4921 | 10732 | no |
+| cost_survival | 0.378 | 0.000 | yes |
+| correlation | — | 0.400 | yes |
+| spanning_alpha | 2.656 | 1.960 | yes |
+
+| kill threshold | value | threshold | breached |
+|---|---|---|---|
+| standalone_sharpe | 0.519 | 0.300 | no |
+| max_drawdown | -0.070 | -0.300 | no |
+| cost_3x_sharpe | 0.262 | 0.000 | no |
+| is_oos_ratio | 0.480 | 0.500 | yes |
+
+Compliance: all traded instruments tradable · forced: data QC FAIL overridden: CPER:extreme_returns.
+
+## Headline numbers
+
+Primary stream = the native replay at design capital (D7).
+
+| | native $100,000 | native $50,000 | vectorized |
+|---|---|---|---|
+| Sharpe | 0.519 | 0.511 | 0.494 |
+| annual return | 2.88% | 2.84% | 2.85% |
+| volatility | 2.48% | 2.45% | 2.57% |
+| max drawdown | -7.03% | -6.90% | -7.30% |
+| annual turnover | 4.08 | 4.07 | 4.38 |
+| orders per year | 82.7 | 81.7 | — |
+| commission, bps/yr | 4.6 | 6.4 | — |
+
+![books](report_assets/books.png)
+
+![drawdown](report_assets/drawdown.png)
+
+## Rigor battery
+
+| PSR | DSR | Sharpe 95% CI | MinBTL (days) | days | walk-forward OOS Sharpe (mean) | positive segments |
+|---|---|---|---|---|---|---|
+| 0.989 | 0.707 | 0.111 – 0.940 | 10732 | 4921 | 0.249 | 5/6 |
+
+| cost × | bps | Sharpe | annual return |
+|---|---|---|---|
+| 1 | 5 | 0.494 | 2.85% |
+| 2 | 10 | 0.378 | 2.55% |
+| 3 | 15 | 0.262 | 2.24% |
+
+![weights](report_assets/weights.png)
+
+## Reproduce
+
+```bash
+jupyter lab alpha_research/research/pool/rp_trend_book_v1/runs/d8cba4eb/notebook.ipynb
+python -m alpha_research.research_pack check alpha_research/research/pool/rp_trend_book_v1/manifest.yaml --run d8cba4eb
+```

@@ -1,7 +1,7 @@
-<!-- research-pack fingerprint: a1e43c85bf6d02f7 spec: ac9aa96981da clock: 2025-04-28 -->
+<!-- research-pack fingerprint: 53bb2411947da812 spec: ac9aa96981da clock: 2025-04-28 -->
 # duration_carry_ts_idea049 — quick screen: **PASS**
 
-Ideas IDEA-049 · family `rates_curve` · research clock 2025-04-28 · recorded by `backfill-replay` · fingerprint `a1e43c85bf6d02f7`
+Ideas IDEA-049 · family `rates_curve` · research clock 2025-04-28 · recorded by `backfill-replay` · fingerprint `53bb2411947da812`
 
 Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, same charts); spec: [`signal.yaml`](signal.yaml).
 
@@ -83,6 +83,23 @@ Traded at the next open, 5 bp per unit of turnover.
 | long_flat (net) | 3.16% | 8.68% | 0.36 |
 
 ![cumulative](report_assets/cumulative.png)
+
+## Native replay (diagnostic, not part of the verdict)
+
+The PASS replayed on the native event-driven engine at $50,000: whole shares, IBKR per-order fees and minimums, next-open fills, a cash leg, the no-trade band. The account trades ETFs long-only, so the long-only book is the one it could hold; short legs would go through futures.
+
+| | signal | long_flat |
+|---|---|---|
+| Sharpe, vectorized (excess) | 0.327 | 0.365 |
+| Sharpe, native (excess) | 0.323 | 0.358 |
+| tracking error vs vectorized (monthly, ann.) | 1.26% | 1.75% |
+| orders per year | 39.1 | 12.9 |
+| commission, bps of NAV per year | 2.7 | 0.9 |
+| mean cash weight | 32.01% | 9.80% |
+| mean short weight (not tradable in ETFs) | 15.87% | 0.00% |
+| max drawdown | -18.44% | -31.85% |
+
+![native](report_assets/native.png)
 
 ## Signal construction
 

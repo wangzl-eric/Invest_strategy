@@ -27,6 +27,7 @@ from typing import Any, Dict
 import numpy as np
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.registry import signal
 
@@ -62,6 +63,8 @@ def threshold_dispersion(bundle: SignalBundle, params: Dict[str, Any]) -> pd.Dat
     dist = dist.replace([np.inf, -np.inf], np.nan)
     n_live = dist.notna().sum(axis=1)
     disp = dist.std(axis=1, ddof=1).where(n_live >= int(params.get("min_names", 12)))
+    trace.record("trigger_distance", dist)
+    trace.record("dispersion", disp.rename("dispersion"))
     pct = disp.expanding(min_periods=int(params.get("min_periods", 252))).rank(pct=True)
     # the expanding rank counts NaN rows toward min_periods only once values exist
     return pct.where(disp.notna()).to_frame("THRESH_DISP_PCT")

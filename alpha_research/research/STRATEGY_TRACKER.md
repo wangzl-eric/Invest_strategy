@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-07: WP-2.8 research pack part 2 — conditional-screen and formal-review packs, native replay stage (05b_native), native replay on every screen PASS
 # 2026-11-07: WP-2.8 research pack (DX14) part 1 — replayable notebook + report + saved stages for every quick screen; 13 screens backfilled
 # 2026-11-06: research autopilot (DX11) — IDEA-040 trend saturation FAIL, IDEA-016 reserve drain FAIL (PROVISIONAL data); SCREEN-040/016
 # 2026-11-05: IDEA-036 threshold-proximity dispersion — conditional gate on the Track A RP core FAIL (pre-registered, SCREEN-036)
@@ -1509,4 +1510,36 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/signals/library/*.py` (trace points only), `alpha_research/research/signals/*/`
   (`notebook.ipynb`, `report.md`, `report_assets/`), `tests/unit/{test_research_pack,test_signals_screen}.py`,
   `docs/guides/research_pack.md`, `CLAUDE.md`
-- Status: IN PROGRESS (part 1 of 3 complete)
+- Status: COMPLETE (part 1 of 3, merged as PR #98)
+
+### 2026-11-07 — WP-2.8 research pack, part 2: conditional screens, formal reviews, native replay (DX14)
+- Conditional screens (book base): `research_pack/condition_pack.py`. `signals/condition.py` split into
+  callable steps (`book_bundle`, `book_weights`, `book_backtests`, `book_result`, `condition_checks`),
+  trace points on the gate path, and `condition()` now writes its own stages. `trace.prefix` keeps a
+  base book's and a conditioner's intermediates apart.
+- Formal reviews: `research_pack/review_pack.py`. `review/pipeline.py` exposes the steps it already ran
+  (`load_review_data`, `review_weights`, `execution_setup`; public names for the battery, cost
+  sensitivity, gates, lineage); `run_review` behaviour unchanged (160 review/replay tests pass). Pool
+  correlations, spanning, compliance and forced reasons are read from the recorded run.
+- Native replay (owner item 7): new stage `05b_native` (`research_pack/native.py`, the review's own
+  `replay_at`, first-live capital $50k). Every new quick-screen PASS gets it automatically
+  (`signal_eval.json` → `native_replay`): the signal book and the long-only book. Conditional screens
+  get it for both books as a diagnostic. The adversarial-review skill now reads it as evidence.
+- Backfill, each reproduced exactly before anything was saved: the 5 conditional screens (whole
+  battery) and both rp_trend_book_v1 review runs, cc1feaca and d8cba4eb (data hashes, effective
+  weights, native primary returns, stats battery, replay capitals, every gate and kill). The one
+  recorded PASS (duration_carry_ts_idea049) gained its native stage: long-flat book native Sharpe
+  0.358 vs vectorized 0.365 at $50k, 13 orders and < 1 bp commission a year; the signal book needs
+  a 16% mean short weight. Trend gate (cond_trend_gate_equity_rp): gated book native Sharpe 0.262 vs
+  review engine 0.276 at $50k; commission 4.5 vs 2.6 bp/yr ungated.
+- Not replayable: 5 legacy review runs from September 2026 (sector_rotation_v1 ×3,
+  vol_conditioned_reversal_v1 ×2) predate the native replay; `build` lists them as SKIP. Re-running
+  them would be a new trial (owner call). No recorded verdict, ledger row, pool entry or card changed.
+- `research_pack check --all`: 20 packs OK (13 screens, 5 conditional screens, 2 review runs).
+- Files: `alpha_research/research_pack/{native,condition_pack,review_pack,build,check,capture,notebook,
+  plots,report,stages,__main__}.py`, `alpha_research/signals/{condition,evaluate,screen,trace}.py`,
+  `alpha_research/signals/library/{stress,positioning}.py` (trace points only), `alpha_research/review/
+  {pipeline,replay}.py`, packs under `alpha_research/research/{conditions,pool/rp_trend_book_v1/runs}/`,
+  `tests/unit/test_research_pack_part2.py`, `docs/guides/research_pack.md`, `CLAUDE.md`,
+  `.claude/skills/adversarial-review/SKILL.md`
+- Status: IN PROGRESS (part 2 of 3; part 3 = notebook-save trigger, `ideas fork`, autopilot wiring)

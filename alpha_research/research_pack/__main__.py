@@ -1,4 +1,9 @@
-"""``python -m alpha_research.research_pack {build,check} <signal.yaml> | --all``."""
+"""``python -m alpha_research.research_pack {build,check} <spec> [--run RUN] | --all``.
+
+``<spec>`` is a ``signal.yaml`` (quick screen), a ``condition.yaml`` (conditional screen) or
+a pool ``manifest.yaml`` (formal review: every recorded run with a native replay, or the one
+given by ``--run``).
+"""
 
 from __future__ import annotations
 
@@ -6,17 +11,48 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import List
+from typing import List, Optional, Tuple
 
 SPECS_ROOT = Path("alpha_research/research/signals")
+CONDITIONS_ROOT = Path("alpha_research/research/conditions")
+POOL_ROOT = Path("alpha_research/research/pool")
 
 
 def _specs(args) -> List[Path]:
     if args.all:
-        return sorted(SPECS_ROOT.glob("*/signal.yaml"))
+        return (
+            sorted(SPECS_ROOT.glob("*/signal.yaml"))
+            + sorted(CONDITIONS_ROOT.glob("*/condition.yaml"))
+            + sorted(POOL_ROOT.glob("*/manifest.yaml"))
+        )
     if not args.spec:
-        sys.exit("give a signal.yaml or --all")
+        sys.exit("give a signal.yaml, condition.yaml or pool manifest.yaml, or --all")
     return [Path(args.spec)]
+
+
+def _targets(specs: List[Path], run: Optional[str]) -> Tuple[list, list]:
+    """(spec, run) pairs to process, and (label, reason) pairs skipped."""
+    from alpha_research.research_pack.build import review_targets, spec_kind
+
+    todo, skipped = [], []
+    for spec in specs:
+        if spec_kind(spec) != "review":
+            todo.append((spec, None))
+            continue
+        t = review_targets(spec, run)
+        todo += [(spec, r) for r in t["runs"]]
+        skipped += [
+            (
+                f"{spec.parent.name}@{r}",
+                "legacy run (before the native replay): not replayable",
+            )
+            for r in t["legacy"]
+        ]
+    return todo, skipped
+
+
+def _label(spec: Path, run: Optional[str]) -> str:
+    return f"{spec.parent.name}@{run}" if run else spec.parent.name
 
 
 def main(argv=None) -> int:
@@ -26,7 +62,12 @@ def main(argv=None) -> int:
         "build", help="stages (backfilled if missing) + notebook + report"
     )
     b.add_argument("spec", nargs="?")
-    b.add_argument("--all", action="store_true", help="every recorded screen spec")
+    b.add_argument(
+        "--all",
+        action="store_true",
+        help="every recorded screen, conditional screen and review run",
+    )
+    b.add_argument("--run", help="one review run of a pool manifest")
     b.add_argument(
         "--no-execute",
         action="store_true",
@@ -38,33 +79,37 @@ def main(argv=None) -> int:
     c = sub.add_parser("check", help="notebook = report = stages = ledger")
     c.add_argument("spec", nargs="?")
     c.add_argument("--all", action="store_true")
+    c.add_argument("--run", help="one review run of a pool manifest")
     args = ap.parse_args(argv)
 
-    from alpha_research.research_pack.build import build
-    from alpha_research.research_pack.check import check_screen
+    from alpha_research.research_pack.build import build_any, check_any
 
+    todo, skipped = _targets(_specs(args), args.run)
     failed = 0
-    for spec in _specs(args):
+    for spec, run in todo:
         try:
             if args.cmd == "build":
-                out = build(
+                out = build_any(
                     spec,
+                    run=run,
                     execute=not args.no_execute,
                     rebuild_stages=args.rebuild_stages,
                 )
                 print(json.dumps(out))
             else:
-                out = check_screen(spec)
+                out = check_any(spec, run=run)
                 print(
                     ("OK   " if out["ok"] else "FAIL ")
-                    + f"{spec.parent.name}: "
+                    + f"{_label(spec, run)}: "
                     + (out.get("fingerprint") or "")
                     + (" · " + "; ".join(out["problems"]) if out["problems"] else "")
                 )
                 failed += not out["ok"]
         except Exception as exc:  # noqa: BLE001 — one bad spec must not stop --all
             failed += 1
-            print(f"FAIL {spec.parent.name}: {type(exc).__name__}: {exc}")
+            print(f"FAIL {_label(spec, run)}: {type(exc).__name__}: {exc}")
+    for label, reason in skipped:
+        print(f"SKIP {label}: {reason}")
     return 1 if failed else 0
 
 
