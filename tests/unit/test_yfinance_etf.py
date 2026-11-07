@@ -187,6 +187,42 @@ def test_second_ingest_reports_vendor_revisions(lake):
     assert m.files[0]["previous_snapshot"] == "ingest=2026-10-16"
 
 
+def test_a_symbols_run_keeps_the_other_symbols_in_the_manifest(lake):
+    """ETF-KI-1: adding symbols must not drop the rest from the manifest verify_etf walks."""
+    pipe.ingest_etf_bars(
+        ["AAA", "BBB"],
+        fetch=_fetcher({"AAA": vendor_frame(5), "BBB": vendor_frame()}),
+        pause=0,
+        settings=lake,
+        today="2026-10-16",
+    )
+    m = pipe.ingest_etf_bars(
+        ["CCC"],
+        fetch=_fetcher({"CCC": vendor_frame()}),
+        pause=0,
+        settings=lake,
+        today="2026-10-17",
+    )
+    assert [f["symbol"] for f in m.files] == ["AAA", "BBB", "CCC"]
+    snaps = {f["symbol"]: f["snapshot"] for f in m.files}
+    assert snaps["AAA"] == "ingest=2026-10-16/AAA.parquet"  # the original snapshot
+    assert m.outputs["symbols"] == 3 and m.outputs["this_run"]["symbols"] == 1
+    assert m.outputs["rows"] == sum(f["rows"] for f in m.files)
+    assert m.request["carried_over"]["symbols"] == ["AAA", "BBB"]
+    # re-ingesting a symbol replaces its entry rather than duplicating it
+    m2 = pipe.ingest_etf_bars(
+        ["AAA"],
+        fetch=_fetcher({"AAA": vendor_frame()}),
+        pause=0,
+        settings=lake,
+        today="2026-10-18",
+    )
+    assert sorted(f["symbol"] for f in m2.files) == ["AAA", "BBB", "CCC"]
+    assert {f["symbol"]: f["snapshot"] for f in m2.files}["AAA"].startswith(
+        "ingest=2026-10-18"
+    )
+
+
 def test_one_failed_symbol_fails_the_run_and_writes_nothing(lake):
     fetch = _fetcher({"AAA": vendor_frame(), "BBB": ConnectionError("rate limited")})
     with pytest.raises(RuntimeError, match="BBB"):
