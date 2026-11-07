@@ -14,6 +14,7 @@ from typing import Any, Dict, Sequence
 
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.registry import signal
 
@@ -60,9 +61,10 @@ def ewmac_multi(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
     """Equal-weight EWMAC over ``speeds`` (default 8, 16, 32, 64 → slow EMAs 32…256)."""
     px = bundle.etf("tr_index")
     speeds = params.get("speeds", [8, 16, 32, 64])
-    return _average(
-        [ewmac(px, int(s), int(params.get("vol_span", 36))) for s in speeds]
-    )
+    parts = [ewmac(px, int(s), int(params.get("vol_span", 36))) for s in speeds]
+    for s, part in zip(speeds, parts):
+        trace.record(f"ewmac_{int(s)}", part)
+    return _average(parts)
 
 
 @signal("breakout_multi", example_params={"lookbacks": [10, 20]})
@@ -70,7 +72,10 @@ def breakout_multi(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame
     """Equal-weight breakout over ``lookbacks`` (default 20, 40, 80, 160, 320 sessions)."""
     px = bundle.etf("tr_index")
     lookbacks = params.get("lookbacks", [20, 40, 80, 160, 320])
-    return _average([breakout(px, int(n)) for n in lookbacks])
+    parts = [breakout(px, int(n)) for n in lookbacks]
+    for n, part in zip(lookbacks, parts):
+        trace.record(f"breakout_{int(n)}", part)
+    return _average(parts)
 
 
 __all__ = ["breakout", "breakout_multi", "ewmac", "ewmac_multi"]

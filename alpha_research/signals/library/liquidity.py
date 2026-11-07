@@ -22,6 +22,7 @@ from typing import Any, Dict
 
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.registry import signal
 
@@ -53,6 +54,7 @@ def reserve_drain(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
         str(params.get("bank_assets", "TLAACBW027SBOG")),
     )
     drift = ratio - ratio.shift(int(params.get("window", 252)))
+    trace.record("reserve_ratio", ratio.rename("reserve_ratio"))
     targets = [str(t).upper() for t in params.get("targets", bundle.etf().columns)]
     return pd.DataFrame({t: drift for t in targets}, index=drift.index)
 

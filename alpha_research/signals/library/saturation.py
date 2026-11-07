@@ -21,6 +21,7 @@ from typing import Any, Dict
 
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.library.trend import _average, ewmac
 from alpha_research.signals.registry import signal
@@ -47,6 +48,7 @@ def trend_saturation(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFra
     speeds = params.get("speeds", [8, 16, 32, 64])
     vol_span = int(params.get("vol_span", 36))
     pos = _average([ewmac(px, int(s), vol_span) for s in speeds])
+    trace.record("trend_position", pos)
     return -range_location(pos, int(params.get("range_window", 252)))
 
 

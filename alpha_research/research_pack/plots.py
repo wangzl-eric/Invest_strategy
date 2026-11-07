@@ -1,0 +1,193 @@
+"""The charts the notebook and the report share (one function, same picture in both)."""
+
+from __future__ import annotations
+
+import sys
+from typing import Any, Dict, Mapping, Optional
+
+import matplotlib
+
+if (
+    "ipykernel" not in sys.modules
+):  # headless report builds; a notebook keeps its inline backend
+    matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+
+TRADING_DAYS = 252
+COLORS = ("#2F5D8A", "#C8553D", "#5B8E3E", "#8E6C8A", "#D4A017", "#4A4A4A")
+
+
+def _fig(height: float = 3.2):
+    fig, ax = plt.subplots(figsize=(9, height), dpi=100)
+    ax.grid(alpha=0.25)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    return fig, ax
+
+
+def fig_lines(frame: pd.DataFrame, title: str, ylabel: str = "", max_lines: int = 8):
+    """One line per column (scores or a traced intermediate).
+
+    Long daily frames are drawn at weekly points (last value of each week) to keep the
+    committed PNGs small; the saved stage keeps every day.
+    """
+    if isinstance(frame.index, pd.DatetimeIndex) and len(frame) > 1500:
+        frame = frame.resample("W-FRI").last()
+    fig, ax = _fig()
+    for i, col in enumerate(list(frame.columns)[:max_lines]):
+        ax.plot(
+            frame.index,
+            frame[col],
+            lw=1.0,
+            color=COLORS[i % len(COLORS)],
+            label=str(col),
+        )
+    ax.set_title(title)
+    ax.set_ylabel(ylabel)
+    if frame.shape[1] > 1:
+        ax.legend(fontsize=8, ncol=min(frame.shape[1], 6), frameon=False)
+    fig.tight_layout()
+    return fig
+
+
+def fig_ic(ic_daily: pd.DataFrame, gate_col: str, horizon: int):
+    """Daily IC at the primary horizon: its 1-year rolling mean and its running mean."""
+    s = ic_daily[gate_col].dropna()
+    fig, ax = _fig()
+    ax.plot(
+        s.index,
+        s.rolling(TRADING_DAYS, min_periods=60).mean(),
+        color=COLORS[0],
+        lw=1.2,
+        label="1-year rolling mean",
+    )
+    ax.plot(
+        s.index,
+        s.expanding(min_periods=60).mean(),
+        color=COLORS[1],
+        lw=1.2,
+        label="running mean (to date)",
+    )
+    ax.axhline(0, color="black", lw=0.8)
+    note = " (pooled time-series IC, not bounded by ±1)" if gate_col == "ic" else ""
+    ax.set_title(f"Daily {gate_col} vs the {horizon}-day forward excess return{note}")
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout()
+    return fig
+
+
+def fig_folds(fold_ic: Mapping[str, Any]):
+    """Mean IC in each purged K-fold test block."""
+    fig, ax = _fig(2.8)
+    if not fold_ic.get("available"):
+        ax.text(
+            0.5,
+            0.5,
+            fold_ic.get("reason", "folds not available"),
+            ha="center",
+            va="center",
+        )
+        ax.set_axis_off()
+        return fig
+    folds = fold_ic["folds"]
+    labels = [f"{f['start'][:7]}\n{f['end'][:7]}" for f in folds]
+    vals = [f["mean_ic"] for f in folds]
+    ax.bar(labels, vals, color=[COLORS[2] if v > 0 else COLORS[1] for v in vals])
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_title(
+        f"IC by test fold ({fold_ic['n_positive']}/{fold_ic['n_folds']} positive)"
+    )
+    fig.tight_layout()
+    return fig
+
+
+def fig_decay(decay: Mapping[str, Any]):
+    """IC of the score lagged k sessions: how fast the information fades."""
+    by_lag = {int(k): v for k, v in decay["ic_by_lag"].items()}
+    fig, ax = _fig(2.8)
+    ax.plot(list(by_lag), list(by_lag.values()), marker="o", color=COLORS[0])
+    ax.axhline(0, color="black", lw=0.8)
+    hl = decay.get("half_life_days")
+    ax.set_title(f"IC decay (half-life {'n/a' if hl is None else f'{hl:.1f} days'})")
+    ax.set_xlabel("lag (sessions)")
+    fig.tight_layout()
+    return fig
+
+
+def fig_baselines(battery: Mapping[str, Any]):
+    """Primary-horizon IC of the signal against each naive baseline."""
+    gate = battery["gate_statistic"]
+    names = ["signal"] + list(battery["baselines"])
+    vals = [battery["primary"]["mean"]] + [
+        (b.get("ic_mean") if b.get("ic_mean") is not None else float("nan"))
+        for b in battery["baselines"].values()
+    ]
+    fig, ax = _fig(2.8)
+    ax.bar(names, vals, color=[COLORS[0]] + [COLORS[5]] * (len(names) - 1))
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_title(f"Mean {gate}: signal vs baselines")
+    fig.tight_layout()
+    return fig
+
+
+def fig_cumulative(portfolios: Mapping[str, pd.DataFrame], column: str = "net"):
+    """Cumulative excess return of each book (simple sum of daily returns)."""
+    fig, ax = _fig()
+    for i, (name, pf) in enumerate(portfolios.items()):
+        if column in pf:
+            ax.plot(
+                pf.index,
+                pf[column].cumsum(),
+                lw=1.1,
+                color=COLORS[i % len(COLORS)],
+                label=name,
+            )
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_title(f"Cumulative {column} excess return (sum of daily returns)")
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout()
+    return fig
+
+
+def screen_figures(
+    *,
+    battery: Mapping[str, Any],
+    scores: pd.DataFrame,
+    eval_frames: Mapping[str, Any],
+    traced: Optional[Dict[str, Any]] = None,
+):
+    """Every figure of a quick screen, keyed by file stem, in report order."""
+    gate = battery["gate_statistic"]
+    figs = {"scores": fig_lines(scores, "Signal scores (as of each date)")}
+    for name, value in (traced or {}).items():
+        frame = value.to_frame() if isinstance(value, pd.Series) else value
+        if isinstance(frame, pd.DataFrame) and isinstance(
+            frame.index, pd.DatetimeIndex
+        ):
+            figs[f"feature_{name}"] = fig_lines(frame, f"Signal intermediate: {name}")
+    figs["ic"] = fig_ic(
+        eval_frames["ic_daily_primary"], gate, battery["primary_horizon"]
+    )
+    figs["folds"] = fig_folds(battery["fold_ic"])
+    figs["decay"] = fig_decay(battery["decay"])
+    figs["baselines"] = fig_baselines(battery)
+    books = {
+        name.replace("portfolio_", ""): frame
+        for name, frame in eval_frames.items()
+        if name.startswith("portfolio_")
+    }
+    figs["cumulative"] = fig_cumulative(books)
+    return figs
+
+
+__all__ = [
+    "fig_baselines",
+    "fig_cumulative",
+    "fig_decay",
+    "fig_folds",
+    "fig_ic",
+    "fig_lines",
+    "screen_figures",
+]

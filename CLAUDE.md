@@ -36,6 +36,10 @@ python -m alpha_research.review report-pro <run_id> --out <strategy_folder>  # p
 python -m alpha_research.pool list                                  # pool overview
 python -m alpha_research.pool show <strategy_id>                    # full entry JSON
 python -m alpha_research.pool promote <strategy_id> --to paper --reason "..."
+
+# Research pack (WP-2.8, DX14): replayable notebook + report per test, from saved stages
+python -m alpha_research.research_pack build <signal.yaml>        # or --all; backfills stages by replay if missing
+python -m alpha_research.research_pack check <signal.yaml>        # notebook = report = stages = ledger
 ```
 
 Flake8 config: `--max-line-length=120 --ignore=E501,W503,E203` (E203 ignored — it conflicts with black's slice formatting; matches `.pre-commit-config.yaml`)
