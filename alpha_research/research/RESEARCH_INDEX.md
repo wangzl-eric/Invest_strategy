@@ -40,10 +40,10 @@ Every recorded test, newest packs included. Each row links to its **report** (sp
 |---|---|---|---|---|---|---|
 | `rp_trend_book_v1 · run cc1feaca` | — | **FORCED** | native Sharpe 0.475, max DD -0.050; DSR 0.638; gates alone KILL | $100,000: Sharpe 0.48, $50,000: Sharpe 0.46 | 2025-03-25 | [report](pool/rp_trend_book_v1/runs/cc1feaca/report.md) · [notebook](pool/rp_trend_book_v1/runs/cc1feaca/notebook.ipynb) |
 | `rp_trend_book_v1 · run d8cba4eb` | — | **FORCED** | native Sharpe 0.519, max DD -0.070; DSR 0.707; gates alone KILL | $100,000: Sharpe 0.52, $50,000: Sharpe 0.51 | 2025-03-25 | [report](pool/rp_trend_book_v1/runs/d8cba4eb/report.md) · [notebook](pool/rp_trend_book_v1/runs/d8cba4eb/notebook.ipynb) |
-| `sector_rotation_v1 · run dbc75d7c` | — | **NON_TRADABLE** | native Sharpe 0.747, max DD -0.348; DSR 0.813; gates alone KILL | $100,000: Sharpe 0.75, $50,000: Sharpe 0.75 | 2025-03-25 | — |
+| `sector_rotation_v1 · run dbc75d7c` | — | **NON_TRADABLE** | native Sharpe 0.747, max DD -0.348; DSR 0.813; gates alone KILL | $100,000: Sharpe 0.75, $50,000: Sharpe 0.75 | 2025-03-25 | [report](pool/sector_rotation_v1/runs/dbc75d7c/report.md) · [notebook](pool/sector_rotation_v1/runs/dbc75d7c/notebook.ipynb) |
 | `sector_rotation_v1 · run 0f63c0e1` | — | **REVISE** | legacy run (before the native replay): not replayable | — | — | — |
 | `sector_rotation_v1 · run 869aeb07` | — | **REVISE** | legacy run (before the native replay): not replayable | — | — | — |
 | `sector_rotation_v1 · run ee3a7b06` | — | **REVISE** | legacy run (before the native replay): not replayable | — | — | — |
-| `vol_conditioned_reversal_v1 · run 20d2ae78` | — | **NON_TRADABLE** | native Sharpe -0.299, max DD -0.221; DSR 0.000; gates alone KILL | $100,000: Sharpe -0.30, $50,000: Sharpe -0.30 | 2025-03-25 | — |
+| `vol_conditioned_reversal_v1 · run 20d2ae78` | — | **NON_TRADABLE** | native Sharpe -0.299, max DD -0.221; DSR 0.000; gates alone KILL | $100,000: Sharpe -0.30, $50,000: Sharpe -0.30 | 2025-03-25 | [report](pool/vol_conditioned_reversal_v1/runs/20d2ae78/report.md) · [notebook](pool/vol_conditioned_reversal_v1/runs/20d2ae78/notebook.ipynb) |
 | `vol_conditioned_reversal_v1 · run 611aceeb` | — | **REVISE** | legacy run (before the native replay): not replayable | — | — | — |
 | `vol_conditioned_reversal_v1 · run 995752b0` | — | **REVISE** | legacy run (before the native replay): not replayable | — | — | — |
