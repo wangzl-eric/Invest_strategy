@@ -25,6 +25,7 @@ from typing import Any, Dict, Iterator, Optional
 import pandas as pd
 
 _ACTIVE: ContextVar[Optional[Dict[str, Any]]] = ContextVar("signal_trace", default=None)
+_PREFIX: ContextVar[str] = ContextVar("signal_trace_prefix", default="")
 
 
 def record(name: str, value: Any) -> None:
@@ -32,6 +33,7 @@ def record(name: str, value: Any) -> None:
     store = _ACTIVE.get()
     if store is None:
         return
+    name = _PREFIX.get() + name
     if name in store:
         raise KeyError(f"trace name '{name}' recorded twice in one signal run")
     store[name] = (
@@ -54,4 +56,18 @@ def capture() -> Iterator[Dict[str, Any]]:
         _ACTIVE.reset(token)
 
 
-__all__ = ["active", "capture", "record"]
+@contextmanager
+def prefix(label: str) -> Iterator[None]:
+    """Namespace every :func:`record` inside the block as ``<label>.<name>``.
+
+    Used where two signals run in one capture (a conditional screen's base book and
+    its conditioner), so the same library signal recorded twice cannot collide.
+    """
+    token = _PREFIX.set(f"{_PREFIX.get()}{label}.")
+    try:
+        yield
+    finally:
+        _PREFIX.reset(token)
+
+
+__all__ = ["active", "capture", "prefix", "record"]

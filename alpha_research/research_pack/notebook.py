@@ -147,6 +147,25 @@ display(perf)
 plots.fig_cumulative(books);
 """
 
+NATIVE = """\
+# Diagnostic for a PASS (does not change the verdict): the signal book and the long-only
+# book on the native event-driven engine at the first-live capital — whole shares, IBKR
+# per-order fees and minimums, next-open fills, cash, the no-trade band.
+from alpha_research.research_pack.capture import screen_native
+native = screen_native(manifest, bundle, scores, eval_frames)
+for name, n in native.items():
+    print(store.check("05b_native", f"native_returns_{name}", n["returns"]))
+print(store.check("05b_native", "native", {k: n["summary"] for k, n in native.items()}))
+display(pd.DataFrame({k: {"sharpe vectorized": n["summary"].get("vs_vectorized", {}).get("sharpe_vectorized"),
+                          "sharpe native": n["summary"]["excess"]["sharpe"],
+                          "orders / yr": n["summary"]["orders_per_year"],
+                          "commission bps / yr": n["summary"]["commission_bps_per_year"],
+                          "mean cash weight": n["summary"]["mean_cash_weight"],
+                          "mean short weight": n["summary"]["short_weight_mean"]}
+                      for k, n in native.items()}))
+plots.fig_books({k: n["returns"] for k, n in native.items()}, title="Native replay (growth of $1)");
+"""
+
 VERDICT = """\
 # The verdict, from the screen's own pass conditions. The BH-adjusted p comes from the
 # signal ledger as it stood when the run was recorded (it depends on the whole family).
@@ -210,24 +229,40 @@ def screen_notebook(
         new_code_cell(DECAY),
         new_markdown_cell("## 5 · Books"),
         new_code_cell(BOOKS),
+        *(
+            [
+                new_markdown_cell("## 5b · Native replay (diagnostic)"),
+                new_code_cell(NATIVE),
+            ]
+            if any(e["stage"] == "05b_native" for e in recorded.get("entries", []))
+            else []
+        ),
         new_markdown_cell("## 6 · Verdict"),
         new_code_cell(VERDICT),
         new_markdown_cell(EXPLORE),
         new_code_cell("# your exploration starts here\n"),
     ]
+    return finish(
+        cells,
+        {
+            "test_type": "quick_screen",
+            "signal_id": manifest.signal_id,
+            "spec_hash": manifest.spec_hash(),
+            "spec_path": spec_rel,
+            "fingerprint": fp["id"],
+        },
+    )
+
+
+def finish(cells: List[Any], meta: Dict[str, Any]) -> nbformat.NotebookNode:
+    """A notebook from ``cells`` with the python3 kernel and the research-pack metadata."""
     nb = new_notebook(cells=cells)
     nb.metadata["kernelspec"] = {
         "name": "python3",
         "display_name": "Python 3",
         "language": "python",
     }
-    nb.metadata["research_pack"] = {
-        "test_type": "quick_screen",
-        "signal_id": manifest.signal_id,
-        "spec_hash": manifest.spec_hash(),
-        "spec_path": spec_rel,
-        "fingerprint": fp["id"],
-    }
+    nb.metadata["research_pack"] = dict(meta)
     return nb
 
 
@@ -275,4 +310,4 @@ def write(nb_clean, nb_executed, *, spec_dir: Path, run_dir: Path) -> Dict[str, 
     return paths
 
 
-__all__ = ["clean", "execute", "screen_notebook", "write"]
+__all__ = ["EXPLORE", "clean", "execute", "finish", "screen_notebook", "write"]

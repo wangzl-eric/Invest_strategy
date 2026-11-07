@@ -14,6 +14,7 @@ from typing import Any, Dict
 import numpy as np
 import pandas as pd
 
+from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
 from alpha_research.signals.features.price import realized_vol
 from alpha_research.signals.registry import signal
@@ -25,6 +26,7 @@ def vix_term_ratio(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame
     above three-month. Column ``VIX_TERM``; NaN until both series exist."""
     num, den = params.get("num", "VIXCLS"), params.get("den", "VXVCLS")
     macro = bundle.macro()[[num, den]].reindex(bundle.calendar).ffill()
+    trace.record("vix_levels", macro)
     ratio = macro[num] / macro[den].where(macro[den] > 0)
     return ratio.replace([np.inf, -np.inf], np.nan).to_frame("VIX_TERM")
 
@@ -40,6 +42,9 @@ def rv_stress(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
     rv = realized_vol(bundle.etf("tr_index")[[sym]], int(params.get("window", 21)))[sym]
     thr = rv.expanding(min_periods=int(params.get("min_periods", 252))).quantile(
         float(params.get("q", 0.975))
+    )
+    trace.record(
+        "rv_and_threshold", pd.DataFrame({"realized_vol": rv, "threshold": thr})
     )
     return (rv / thr.where(thr > 0)).to_frame("RV_STRESS")
 

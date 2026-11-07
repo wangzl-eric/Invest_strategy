@@ -8,6 +8,7 @@ Layout, inside the run directory (``data/signal_runs/<signal_id>/<spec_hash>/``)
     stages/03_scores/scores.parquet
     stages/04_eval/<name>.parquet | battery.json
     stages/05_portfolio/<name>.parquet
+    stages/05b_native/<name>.parquet | native.json   # replay on the native engine
     stages/06_verdict/verdict.json
 
 Each entry records its content hash (pandas row hashes for frames, canonical JSON for
@@ -38,6 +39,7 @@ STAGES = (
     "03_scores",
     "04_eval",
     "05_portfolio",
+    "05b_native",  # integer-share replay on the native event-driven engine
     "06_verdict",
 )
 MANIFEST = "manifest.json"

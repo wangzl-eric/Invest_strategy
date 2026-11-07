@@ -1,4 +1,4 @@
-"""``python -m alpha_research.research_pack {build,check} <signal.yaml> | --all``."""
+"""``python -m alpha_research.research_pack {build,check} <signal.yaml|condition.yaml> | --all``."""
 
 from __future__ import annotations
 
@@ -9,11 +9,14 @@ from pathlib import Path
 from typing import List
 
 SPECS_ROOT = Path("alpha_research/research/signals")
+CONDITIONS_ROOT = Path("alpha_research/research/conditions")
 
 
 def _specs(args) -> List[Path]:
     if args.all:
-        return sorted(SPECS_ROOT.glob("*/signal.yaml"))
+        return sorted(SPECS_ROOT.glob("*/signal.yaml")) + sorted(
+            CONDITIONS_ROOT.glob("*/condition.yaml")
+        )
     if not args.spec:
         sys.exit("give a signal.yaml or --all")
     return [Path(args.spec)]
@@ -26,7 +29,11 @@ def main(argv=None) -> int:
         "build", help="stages (backfilled if missing) + notebook + report"
     )
     b.add_argument("spec", nargs="?")
-    b.add_argument("--all", action="store_true", help="every recorded screen spec")
+    b.add_argument(
+        "--all",
+        action="store_true",
+        help="every recorded screen and conditional screen",
+    )
     b.add_argument(
         "--no-execute",
         action="store_true",
@@ -40,21 +47,20 @@ def main(argv=None) -> int:
     c.add_argument("--all", action="store_true")
     args = ap.parse_args(argv)
 
-    from alpha_research.research_pack.build import build
-    from alpha_research.research_pack.check import check_screen
+    from alpha_research.research_pack.build import build_any, check_any
 
     failed = 0
     for spec in _specs(args):
         try:
             if args.cmd == "build":
-                out = build(
+                out = build_any(
                     spec,
                     execute=not args.no_execute,
                     rebuild_stages=args.rebuild_stages,
                 )
                 print(json.dumps(out))
             else:
-                out = check_screen(spec)
+                out = check_any(spec)
                 print(
                     ("OK   " if out["ok"] else "FAIL ")
                     + f"{spec.parent.name}: "
