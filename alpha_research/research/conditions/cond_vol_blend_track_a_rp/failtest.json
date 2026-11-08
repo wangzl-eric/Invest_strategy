@@ -113,5 +113,6 @@
       "when": "Long calm spells in which both components agree"
     }
   ],
-  "test": "cond_vol_blend_track_a_rp"
+  "test": "cond_vol_blend_track_a_rp",
+  "thesis": "11d1591a3626"
 }

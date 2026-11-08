@@ -11,6 +11,8 @@ Carver multi-speed breakout: position of price in its N-day high-low range (N = 
 
 ## Thesis
 
+<!-- thesis: e3adc518a4b5 -->
+
 **Economic rationale.** Prices that break out of their recent range keep moving because investors under-react to slow news and herd late, and mandate-driven hedgers let moves persist; a multi-speed breakout forecast follows those moves in each ETF.
 
 **What it earns — Risk premium.** Trend is short reversals: it pays an insurance-like premium in whipsaw markets and is paid in persistent moves, which gives its convex, crisis-friendly payoff.

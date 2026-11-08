@@ -11,6 +11,8 @@ IDEA-001: the trailing 126-day SPY-TLT daily-return correlation rho is the growt
 
 ## Thesis
 
+<!-- thesis: c3bc46540e4f -->
+
 **Economic rationale.** The trailing stock-bond correlation reveals which shock dominates: while it is negative, duration hedges equities and earns its premium; while it is positive, inflation shocks hit both, and real assets diversify instead.
 
 **What it earns — Risk premium.** The diversification premium for holding the state in which stocks and bonds fall together; as a conditioner it earns by timing that risk — holding duration while it insures equities and real assets when it does not.

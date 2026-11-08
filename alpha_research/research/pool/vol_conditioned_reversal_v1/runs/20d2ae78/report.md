@@ -15,6 +15,8 @@ Dollar-neutral cross-sectional 5-day reversal across the 11 SPDR sector ETFs, AC
 
 As stated in the pool manifest (DX16; the thesis is outside the spec hash, so a run recorded before it was written still answers to it).
 
+<!-- thesis: 46391cffe68e -->
+
 **Economic rationale.** When volatility is high, intermediaries are capital-constrained and short-term price moves overshoot; buying the sectors that just fell and selling those that just rose supplies the liquidity they cannot (Nagel 2012).
 
 **What it earns — Risk premium.** A liquidity-provision premium paid by investors who need immediacy in stressed markets, larger when market-makers are constrained.

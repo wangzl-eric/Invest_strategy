@@ -11,6 +11,8 @@ Time-series momentum on the Track A ETF lake: the 12-1 total return over its 63-
 
 ## Thesis
 
+<!-- thesis: af2601751f38 -->
+
 **Economic rationale.** Investors under-react to slow news and herd late, and mandate-driven hedgers let moves persist; the sign of the 12-1 month return, sized by volatility, follows those moves across the asset classes.
 
 **What it earns — Risk premium.** Trend is short reversals: it pays an insurance-like premium in whipsaw markets and is paid in persistent moves, which gives its convex, crisis-friendly payoff.

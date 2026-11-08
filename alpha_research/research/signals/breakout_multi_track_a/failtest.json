@@ -84,5 +84,6 @@
       "when": "Choppy, trendless markets"
     }
   ],
-  "test": "breakout_multi_track_a"
+  "test": "breakout_multi_track_a",
+  "thesis": "e3adc518a4b5"
 }

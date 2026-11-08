@@ -64,5 +64,6 @@
       "when": "Mandated buyers change how much duration they absorb (a liability or regulatory change)"
     }
   ],
-  "test": "issuance_mix_xs_idea005"
+  "test": "issuance_mix_xs_idea005",
+  "thesis": "59a738a3fb47"
 }

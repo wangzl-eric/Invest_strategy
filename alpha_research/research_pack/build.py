@@ -7,6 +7,11 @@ the screen's computation is re-run at the recorded clock with no ledger row, and
 replayed scores and primary IC must match the recorded ``scores.parquet`` and
 ``signal_eval.json`` before anything is saved. The verdict, checks and BH-adjusted p
 are taken from the recorded run, since they depend on the ledger as it stood then.
+
+Every build of a spec that states a thesis (DX16) also runs its fail test
+(``failtest.md`` / ``failtest.json`` beside the report) before the report is written, so
+the report always links a fail test of its current thesis. The fail test only reads the
+saved stages: it adds no trial and changes no verdict.
 """
 
 from __future__ import annotations
@@ -14,7 +19,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 import pandas as pd
 
@@ -28,6 +33,22 @@ from alpha_research.research_pack.report import manifest_rel, screen_report
 from alpha_research.research_pack.stages import StageStore
 from alpha_research.signals.spec import load_signal_manifest
 from alpha_research.signals.store import load_scores, run_dir
+
+
+def pack_failtest(
+    spec_path: Path,
+    thesis,
+    *,
+    run: Optional[str] = None,
+    regime_loader: Optional[Callable] = None,
+) -> Optional[str]:
+    """Run the thesis fail test for a pack (DX16); its ``failtest.md``, or None without a thesis."""
+    if thesis is None:
+        return None
+    from alpha_research.signals.failtest import run_failtest
+
+    res = run_failtest(spec_path, run=run, loader=regime_loader)
+    return res["test"]
 
 
 class BackfillMismatch(RuntimeError):
@@ -82,7 +103,11 @@ def backfill_stages(manifest) -> Dict[str, Any]:
 
 
 def build(
-    spec_path: Path, *, execute: bool = True, rebuild_stages: bool = False
+    spec_path: Path,
+    *,
+    execute: bool = True,
+    rebuild_stages: bool = False,
+    regime_loader: Optional[Callable] = None,
 ) -> Dict[str, Any]:
     spec_path = Path(spec_path)
     manifest = load_signal_manifest(spec_path)
@@ -96,6 +121,7 @@ def build(
     paths = nbk.write(
         nbk.clean(nb), executed, spec_dir=spec_path.parent, run_dir=store.run_dir
     )
+    failtest = pack_failtest(spec_path, manifest.thesis, regime_loader=regime_loader)
     report = screen_report(manifest, store, spec_dir=spec_path.parent)
     return {
         "signal_id": manifest.signal_id,
@@ -103,6 +129,7 @@ def build(
         "provenance": rec["provenance"],
         "notebook": str(paths["clean"]),
         "report": str(report),
+        "failtest": failtest is not None,
         "executed": execute,
     }
 
@@ -147,7 +174,11 @@ def backfill_condition_stages(spec) -> Dict[str, Any]:
 
 
 def build_condition(
-    spec_path: Path, *, execute: bool = True, rebuild_stages: bool = False
+    spec_path: Path,
+    *,
+    execute: bool = True,
+    rebuild_stages: bool = False,
+    regime_loader: Optional[Callable] = None,
 ) -> Dict[str, Any]:
     from alpha_research.research_pack.condition_pack import (
         condition_notebook,
@@ -168,6 +199,7 @@ def build_condition(
     paths = nbk.write(
         nbk.clean(nb), executed, spec_dir=spec_path.parent, run_dir=store.run_dir
     )
+    failtest = pack_failtest(spec_path, spec.thesis, regime_loader=regime_loader)
     report = condition_report(spec, store, spec_dir=spec_path.parent)
     return {
         "signal_id": spec.condition_id,
@@ -175,6 +207,7 @@ def build_condition(
         "provenance": rec["provenance"],
         "notebook": str(paths["clean"]),
         "report": str(report),
+        "failtest": failtest is not None,
         "executed": execute,
     }
 
@@ -260,6 +293,7 @@ __all__ = [
     "build_any",
     "build_condition",
     "check_any",
+    "pack_failtest",
     "review_targets",
     "spec_kind",
 ]

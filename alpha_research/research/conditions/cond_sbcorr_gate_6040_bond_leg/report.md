@@ -11,6 +11,8 @@ Does dropping the bond leg of a 60/40 SPY/IEF book to cash whenever the trailing
 
 ## Thesis
 
+<!-- thesis: 48e59cf8dd9b -->
+
 **Economic rationale.** When the stock-bond correlation is positive, bonds no longer cushion equity losses, so a 60/40 book holding its bond leg pays for insurance that does not pay out; parking it in cash then should lift the worst months.
 
 **What it earns — Risk premium.** The diversification premium bonds earn as an equity hedge; the gate times it, holding duration only while it insures and avoiding the inflation-shock state in which both legs fall.

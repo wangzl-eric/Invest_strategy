@@ -11,6 +11,8 @@ IDEA-048 as a sizing input: re-size each of the 18 Track A ETFs in the risk-pari
 
 ## Thesis
 
+<!-- thesis: 11d1591a3626 -->
+
 **Economic rationale.** Volatility has a fast and a slow component; sizing each Track A ETF on a two-speed blend instead of one 63-day window should keep the risk-parity core from re-levering into a stressed regime or de-levering late into a calm one, improving its Sharpe at matched volatility.
 
 **What it earns — Risk premium.** No premium of its own: it harvests the book's existing premia at steadier risk, by not re-levering into a stressed regime or de-levering late into a calm one.

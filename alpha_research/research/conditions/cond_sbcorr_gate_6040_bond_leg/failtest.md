@@ -1,4 +1,5 @@
 <!-- research-pack fingerprint: 51f6f51358917a58 -->
+<!-- thesis: 48e59cf8dd9b -->
 # Fail test — cond_sbcorr_gate_6040_bond_leg
 
 Does the signal fail where its thesis says it should? Each condition below is split by its regime proxy, built only from data available on each day, over the recorded run (research clock 2025-04-27). A diagnostic for the adversarial review (DX16): it re-runs nothing, adds no trial and changes no verdict.

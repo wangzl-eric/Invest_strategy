@@ -727,7 +727,11 @@ def legacy_runs(strategy_id: str) -> List[str]:
 
 
 def build_review(
-    run_id: str, *, execute: bool = True, rebuild_stages: bool = False
+    run_id: str,
+    *,
+    execute: bool = True,
+    rebuild_stages: bool = False,
+    regime_loader=None,
 ) -> Dict[str, Any]:
     from alpha_research.backtests.strategies.manifest import load_manifest
     from alpha_research.research_pack import notebook as nbk
@@ -770,6 +774,15 @@ def build_review(
     nb = review_notebook(snapshot_rel, run_id, manifest, rec)
     executed = nbk.execute(nb) if execute else None
     paths = nbk.write(nbk.clean(nb), executed, spec_dir=out_dir, run_dir=run)
+    from alpha_research.research_pack.build import pack_failtest
+
+    pool_manifest = repo_root() / POOL_ROOT / manifest.strategy_id / "manifest.yaml"
+    failtest = pack_failtest(
+        pool_manifest,
+        _current_thesis(manifest.strategy_id),
+        run=run_id,
+        regime_loader=regime_loader,
+    )
     report = review_report(manifest, run_id, store, out_dir=out_dir)
     return {
         "signal_id": f"{manifest.strategy_id}@{run_id}",
@@ -777,13 +790,14 @@ def build_review(
         "provenance": rec["provenance"],
         "notebook": str(paths["clean"].relative_to(repo_root())),
         "report": str(report.relative_to(repo_root())),
+        "failtest": failtest is not None,
         "executed": execute,
     }
 
 
 def check_review(run_id: str) -> Dict[str, Any]:
     from alpha_research.backtests.strategies.manifest import load_manifest
-    from alpha_research.research_pack.check import pack_problems
+    from alpha_research.research_pack.check import pack_problems, thesis_problems
 
     run = review_run_dir(run_id)
     manifest = load_manifest(run / "manifest_snapshot.yaml")
@@ -795,6 +809,7 @@ def check_review(run_id: str) -> Dict[str, Any]:
     fp = rec["fingerprint"]["id"]
     out_dir = pack_dir(manifest.strategy_id, run_id)
     problems = pack_problems(out_dir, store, fp)
+    problems += thesis_problems(out_dir, _current_thesis(manifest.strategy_id), fp)
     snap = out_dir / "manifest_snapshot.yaml"
     if (
         not snap.exists()

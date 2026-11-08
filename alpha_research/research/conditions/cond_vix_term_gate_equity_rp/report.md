@@ -11,6 +11,8 @@ Does switching the equity risk-parity book to cash when VIX/VIX3M > 1.10 improve
 
 ## Thesis
 
+<!-- thesis: d8c249d7be30 -->
+
 **Economic rationale.** Front-month index protection is bought by forced hedgers — vol targeters, risk-parity books, short-gamma dealers — who must hedge now; a deep VIX/VIX3M inversion means forced demand is still arriving faster than it is absorbed, so deleveraging has not finished.
 
 **What it earns — Risk premium.** The equity risk premium is paid for bearing crash risk; the gate earns by stepping aside while forced deleveraging is still under way and the premium is being realised as losses.

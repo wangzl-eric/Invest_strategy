@@ -31,7 +31,12 @@ import pandas as pd
 import yaml
 
 from alpha_research.signals.regimes import REGIMES, regime_frame
-from alpha_research.signals.thesis import EARNS_LABELS, Thesis
+from alpha_research.signals.thesis import (
+    EARNS_LABELS,
+    THESIS_TAG,
+    Thesis,
+    thesis_digest,
+)
 
 MIN_DAYS = 60  # fewer regime days than this: no reading
 ANN = 252
@@ -278,6 +283,7 @@ def run_failtest(
         "primary_is_ic": subject.primary_is_ic,
         "nw_lag": subject.lag,
         "earns": thesis.earns.source,
+        "thesis": thesis_digest(thesis),
         "rows": split(subject, states),
     }
     if write:
@@ -306,6 +312,7 @@ def render(result: Dict[str, Any], thesis: Thesis) -> str:
     pct = not result["primary_is_ic"]
     lines = [
         f"<!-- research-pack fingerprint: {result['fingerprint']} -->",
+        THESIS_TAG.format(thesis_digest(thesis)),
         f"# Fail test — {result['test']}",
         "",
         "Does the signal fail where its thesis says it should? Each condition below is "

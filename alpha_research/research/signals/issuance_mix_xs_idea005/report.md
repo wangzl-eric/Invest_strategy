@@ -11,6 +11,8 @@ Issuance share minus Fed purchase share by curve sector (both as a share of tota
 
 ## Thesis
 
+<!-- thesis: 59a738a3fb47 -->
+
 **Economic rationale.** Issuance and the central bank's purchase taper decide which curve sector loses its price-insensitive bid; a tenor whose supply outruns what its mandated buyers can absorb must cheapen until price-sensitive investors take it.
 
 **What it earns — Mispricing.** The losing sector is overpriced while demand-side models ignore issuance mix and the price-insensitive holders (central bank, LDI) set its price; the correction needs balance sheet, negative carry and a multi-quarter horizon, which keeps it unarbitraged.

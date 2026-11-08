@@ -113,5 +113,6 @@
       "when": "A deep equity crash turns the correlation negative again within weeks"
     }
   ],
-  "test": "stock_bond_hmm_regime_idea001"
+  "test": "stock_bond_hmm_regime_idea001",
+  "thesis": "420c5adb3afe"
 }

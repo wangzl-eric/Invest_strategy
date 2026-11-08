@@ -84,5 +84,6 @@
       "when": "Trend-follower assets are too small to move prices"
     }
   ],
-  "test": "cond_thresh_disp_gate_track_a_rp"
+  "test": "cond_thresh_disp_gate_track_a_rp",
+  "thesis": "4f93b764bac0"
 }

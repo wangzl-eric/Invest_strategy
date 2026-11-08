@@ -11,6 +11,8 @@ Carver multi-speed EWMAC (EMA fast vs 4x fast, fast = 8/16/32/64) over price vol
 
 ## Thesis
 
+<!-- thesis: 200f54ad478f -->
+
 **Economic rationale.** Investors under-react to slow news and herd late, and mandate-driven hedgers let moves persist; a multi-speed moving-average crossover follows those persistent moves in each ETF.
 
 **What it earns — Risk premium.** Trend is short reversals: it pays an insurance-like premium in whipsaw markets and is paid in persistent moves, which gives its convex, crisis-friendly payoff.

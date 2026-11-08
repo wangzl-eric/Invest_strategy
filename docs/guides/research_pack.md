@@ -128,6 +128,15 @@ of the `01_data` stages and a digest of every stage. The report's first line, th
 metadata and the stage manifest all carry it, and `check` also compares the verdict and primary IC with the
 signal ledger.
 
+**The thesis (DX16).** The thesis is outside the spec hash, so it has its own 12-digit digest. Every
+`build` runs the thesis fail test (`failtest.md` / `failtest.json`) before it writes the report, and the
+report's Thesis section and the fail test both carry the digest as `<!-- thesis: … -->`. `check` fails a
+pack when that digest differs from the spec's current thesis, when the fail test is missing or belongs to
+another run, or when the report does not link it. After you write or sharpen a thesis, run
+`research_pack build <spec> --no-execute`. The pre-commit guard runs `check` whenever a `signal.yaml`,
+`condition.yaml`, pool `manifest.yaml` or `failtest.*` with a pack beside it is staged. A spec that has not
+run yet has no pack and is skipped.
+
 ## Working in a notebook (part 3)
 
 Open the packs with the save hook on:

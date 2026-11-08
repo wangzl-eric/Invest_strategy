@@ -22,6 +22,9 @@ the commands that run a new trial refuse a spec without one (:func:`require_thes
 
 from __future__ import annotations
 
+import hashlib
+import json
+import re
 from pathlib import Path
 from typing import Any, List, Literal, Optional
 
@@ -100,6 +103,25 @@ class Thesis(BaseModel):
         return [f.proxy for f in self.fails_when if f.proxy]
 
 
+THESIS_TAG = "<!-- thesis: {} -->"
+THESIS_TAG_RE = re.compile(r"<!-- thesis: (\w+) -->")
+
+
+def thesis_digest(thesis: Optional[Thesis]) -> Optional[str]:
+    """A short digest of the thesis text, written into each report and fail test.
+
+    ``research_pack check`` compares it with the spec's current thesis, so a report or a
+    fail test built before the thesis was written or sharpened is caught. It is not
+    part of any spec hash.
+    """
+    if thesis is None:
+        return None
+    blob = json.dumps(
+        thesis.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+    )
+    return hashlib.sha256(blob.encode()).hexdigest()[:12]
+
+
 class ThesisMissing(ValueError):
     pass
 
@@ -140,10 +162,13 @@ def thesis_markdown(thesis: Optional[Thesis], *, failtest: Optional[str] = None)
 
 __all__ = [
     "EARNS_LABELS",
+    "THESIS_TAG",
+    "THESIS_TAG_RE",
     "Earns",
     "FailureCondition",
     "Thesis",
     "ThesisMissing",
     "require_thesis",
+    "thesis_digest",
     "thesis_markdown",
 ]

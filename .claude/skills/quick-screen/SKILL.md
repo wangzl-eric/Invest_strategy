@@ -84,8 +84,10 @@ tweaked spec to rescue it. A genuinely different mechanism is a new card.
    python -m alpha_research.research_pack build alpha_research/research/signals/<signal_id>/signal.yaml
    python -m alpha_research.research_pack check alpha_research/research/signals/<signal_id>/signal.yaml
    ```
-   Commit `notebook.ipynb`, `report.md` and `report_assets/`. Link the report and the notebook from
-   the Experiments row.
+   The build also runs the thesis fail test (DX16) and links it from the report. Commit
+   `notebook.ipynb`, `report.md`, `report_assets/`, `failtest.md` and `failtest.json`. Link the report
+   and the notebook from the Experiments row. If you later sharpen the thesis, rebuild
+   (`build <spec> --no-execute`): `check` fails a pack built from an older thesis.
 2. Pre-commit green (`check_ideas_integrity.py`, `kb_index` in sync, flake8/black/isort, the
    research-pack guard).
 3. `alpha_research/research/STRATEGY_TRACKER.md`: dated entry with spec hash, verdict, the numbers
@@ -135,7 +137,8 @@ question changes from "does X predict returns?" to "does Y get better when X gat
    that holds 40% of the risk is just cash. Count crisis *episodes*, not months.
 5. **Research pack:** the run saved its stages (with the native diagnostic of both books in
    `05b_native`); `python -m alpha_research.research_pack build <condition.yaml>` and `check`, then
-   commit the notebook, report and assets beside the spec.
+   commit the notebook, report, assets and the fail test (`failtest.md` / `.json`, run by the build)
+   beside the spec.
 6. **Write-back:** off by default. `--writeback` records a `PROVISIONAL` `*screen:*` line on X's cards
    (status untouched, conditional verdict in the summary) until the card grammar gets a conditional
    line type; otherwise record the result in `results.md` and the tracker.

@@ -1,4 +1,5 @@
 <!-- research-pack fingerprint: 864fd67db94664f4 -->
+<!-- thesis: b4be10be7a2b -->
 # Fail test — policy_path_zq_idea050
 
 Does the signal fail where its thesis says it should? Each condition below is split by its regime proxy, built only from data available on each day, over the recorded run (research clock 2025-04-29). A diagnostic for the adversarial review (DX16): it re-runs nothing, adds no trial and changes no verdict.

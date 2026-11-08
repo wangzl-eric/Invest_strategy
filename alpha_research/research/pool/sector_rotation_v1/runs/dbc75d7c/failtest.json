@@ -113,5 +113,6 @@
       "when": "A volatility shock in which sector correlations jump and dispersion collapses"
     }
   ],
-  "test": "sector_rotation_v1@dbc75d7c"
+  "test": "sector_rotation_v1@dbc75d7c",
+  "thesis": "00ecf8c76303"
 }

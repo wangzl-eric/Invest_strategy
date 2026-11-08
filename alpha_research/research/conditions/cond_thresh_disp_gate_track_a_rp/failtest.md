@@ -1,4 +1,5 @@
 <!-- research-pack fingerprint: 8f84ed076764e4d1 -->
+<!-- thesis: 4f93b764bac0 -->
 # Fail test — cond_thresh_disp_gate_track_a_rp
 
 Does the signal fail where its thesis says it should? Each condition below is split by its regime proxy, built only from data available on each day, over the recorded run (research clock 2025-03-25). A diagnostic for the adversarial review (DX16): it re-runs nothing, adds no trial and changes no verdict.

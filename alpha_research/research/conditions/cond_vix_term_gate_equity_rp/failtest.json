@@ -113,5 +113,6 @@
       "when": "Short, sharp spikes that reverse before the gate re-enters"
     }
   ],
-  "test": "cond_vix_term_gate_equity_rp"
+  "test": "cond_vix_term_gate_equity_rp",
+  "thesis": "d8c249d7be30"
 }

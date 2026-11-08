@@ -84,5 +84,6 @@
       "when": "Treasury cash-balance swings add or drain reserves faster than the identity's trend"
     }
   ],
-  "test": "reserve_drain_idea016"
+  "test": "reserve_drain_idea016",
+  "thesis": "dce8aa7204b7"
 }

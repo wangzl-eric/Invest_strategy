@@ -11,6 +11,8 @@ Does the Track A trend gate (gate = clip(ew_z(ewmac_multi, breakout_multi), 0, 2
 
 ## Thesis
 
+<!-- thesis: a5c39c980c49 -->
+
 **Economic rationale.** Equity losses in slow bear markets persist because investors and hedgers react late; a trend gate steps out of an equity sleeve once its trend turns, cutting the long declines in which most crisis-month losses occur.
 
 **What it earns — Risk premium.** The equity risk premium, timed: trend's crisis payoff comes from stepping aside while the crash risk the premium pays for is being realised, at the cost of whipsaws in choppy markets.

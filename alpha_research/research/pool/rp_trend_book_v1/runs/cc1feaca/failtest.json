@@ -148,5 +148,6 @@
       "when": "A fast crash shorter than the gate's lookback"
     }
   ],
-  "test": "rp_trend_book_v1@cc1feaca"
+  "test": "rp_trend_book_v1@cc1feaca",
+  "thesis": "b8dd4f6eb085"
 }

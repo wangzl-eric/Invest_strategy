@@ -1,4 +1,5 @@
 <!-- research-pack fingerprint: a7a1794d5ba8ea60 -->
+<!-- thesis: dce8aa7204b7 -->
 # Fail test — reserve_drain_idea016
 
 Does the signal fail where its thesis says it should? Each condition below is split by its regime proxy, built only from data available on each day, over the recorded run (research clock 2025-03-25). A diagnostic for the adversarial review (DX16): it re-runs nothing, adds no trial and changes no verdict.

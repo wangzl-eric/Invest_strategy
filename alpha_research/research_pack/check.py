@@ -4,6 +4,11 @@
 ``notebook.ipynb`` and the stage manifest; confirms the executed notebook replayed
 without a failed stage check; and confirms the ledger has a row for the spec with the
 same verdict and primary statistic (the signal ledger for quick and conditional screens).
+
+For a spec that states a thesis (DX16) it also confirms the report and ``failtest.json``
+were built from the spec's *current* thesis (by digest) and from this run, and that the
+report links the fail test. The thesis is outside the spec hash, so without this a pack
+built before its thesis was written or sharpened would still pass.
 Anything that disagrees is listed, never fixed.
 """
 
@@ -59,6 +64,45 @@ def pack_problems(spec_dir: Path, store: StageStore, fp: str) -> List[str]:
         )
         if meta.get("fingerprint") != fp or not meta.get("replay_verified"):
             problems.append("executed notebook did not verify this fingerprint")
+    return problems
+
+
+def thesis_problems(spec_dir: Path, thesis, fp: str) -> List[str]:
+    """The report and fail test reflect the spec's current thesis (DX16).
+
+    A spec without a thesis is left to ``scripts/check_strategy_thesis.py`` and the
+    trial commands, which refuse it; here there is nothing to compare.
+    """
+    from alpha_research.signals.thesis import THESIS_TAG_RE, thesis_digest
+
+    if thesis is None:
+        return []
+    want = thesis_digest(thesis)
+    fix = "rebuild the pack (`research_pack build <spec> --no-execute`)"
+    problems: List[str] = []
+    report = spec_dir / "report.md"
+    if report.exists():
+        text = report.read_text()
+        m = THESIS_TAG_RE.search(text)
+        if not m or m.group(1) != want:
+            problems.append(
+                f"report.md thesis {m.group(1) if m else 'missing'} != spec thesis {want}: {fix}"
+            )
+        elif "(failtest.md)" not in text:
+            problems.append(f"report.md does not link failtest.md: {fix}")
+    ft = spec_dir / "failtest.json"
+    if not ft.exists() or not (spec_dir / "failtest.md").exists():
+        problems.append(f"fail test missing (failtest.md / failtest.json): {fix}")
+    else:
+        rec = json.loads(ft.read_text())
+        if rec.get("fingerprint") != fp:
+            problems.append(
+                f"failtest.json fingerprint {rec.get('fingerprint')} != stages {fp}: {fix}"
+            )
+        if rec.get("thesis") != want:
+            problems.append(
+                f"failtest.json thesis {rec.get('thesis', 'missing')} != spec thesis {want}: {fix}"
+            )
     return problems
 
 
@@ -125,6 +169,7 @@ def check_screen(spec_path: Path, *, ledger=None) -> Dict[str, Any]:
             "signal.yaml changed since the recorded run (spec hash differs)"
         )
     problems += pack_problems(spec_path.parent, store, fp)
+    problems += thesis_problems(spec_path.parent, manifest.thesis, fp)
     verdict = store.get("06_verdict", "verdict")["verdict"]
     primary = store.get("04_eval", "battery")["primary"].get("mean")
     if verdict != "PROVISIONAL":
@@ -152,6 +197,7 @@ def check_condition(spec_path: Path, *, ledger=None) -> Dict[str, Any]:
             "condition.yaml changed since the recorded run (spec hash differs)"
         )
     problems += pack_problems(spec_path.parent, store, fp)
+    problems += thesis_problems(spec_path.parent, spec.thesis, fp)
     verdict = store.get("06_verdict", "verdict")["verdict"]
     delta = store.get("04_eval", "battery")["primary"].get("delta")
     if verdict != "PROVISIONAL":
@@ -187,4 +233,10 @@ def _ledger_problems(
     return out
 
 
-__all__ = ["check_condition", "check_screen", "notebook_problems", "pack_problems"]
+__all__ = [
+    "check_condition",
+    "check_screen",
+    "notebook_problems",
+    "pack_problems",
+    "thesis_problems",
+]

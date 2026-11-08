@@ -1,4 +1,5 @@
 <!-- research-pack fingerprint: aa4c26696b6e794b -->
+<!-- thesis: 420c5adb3afe -->
 # Fail test — stock_bond_hmm_regime_idea001
 
 Does the signal fail where its thesis says it should? Each condition below is split by its regime proxy, built only from data available on each day, over the recorded run (research clock 2025-04-26). A diagnostic for the adversarial review (DX16): it re-runs nothing, adds no trial and changes no verdict.

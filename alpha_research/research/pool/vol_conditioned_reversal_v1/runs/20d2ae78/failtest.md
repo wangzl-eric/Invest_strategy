@@ -1,4 +1,5 @@
 <!-- research-pack fingerprint: 0e67a69b8e27dd7a -->
+<!-- thesis: 46391cffe68e -->
 # Fail test — vol_conditioned_reversal_v1@20d2ae78
 
 Does the signal fail where its thesis says it should? Each condition below is split by its regime proxy, built only from data available on each day, over the recorded run (research clock 2025-03-25). A diagnostic for the adversarial review (DX16): it re-runs nothing, adds no trial and changes no verdict.

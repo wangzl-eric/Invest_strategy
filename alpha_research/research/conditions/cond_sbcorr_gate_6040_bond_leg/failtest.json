@@ -113,5 +113,6 @@
       "when": "Central-bank buying lifts both legs together"
     }
   ],
-  "test": "cond_sbcorr_gate_6040_bond_leg"
+  "test": "cond_sbcorr_gate_6040_bond_leg",
+  "thesis": "48e59cf8dd9b"
 }

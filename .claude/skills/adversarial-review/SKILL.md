@@ -47,8 +47,10 @@ you looked.
 
 ## 1b. The thesis against the data (DX16)
 
-Run `python -m alpha_research.signals failtest <signal.yaml>` (it reads the saved stages; no
-new trial) and read each condition:
+Read the screen's `failtest.md` (the pack build ran it; re-run it with
+`python -m alpha_research.signals failtest <signal.yaml>` — it reads the saved stages, no new trial)
+and read each condition. If you correct the thesis, rebuild the pack (`research_pack build <spec>
+--no-execute`) so the report and fail test match it — `check` refuses them otherwise:
 - **fails there / weaker there** where the thesis predicted: the story and the data agree.
 - **holds up there**: the predicted failure does not show. Either the thesis misjudged the
   risk, or the signal earns something else — a "risk premium" that survives the regime where
