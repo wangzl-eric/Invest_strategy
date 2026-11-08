@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
+# 2026-11-08: research autopilot run 4 pm — IDEA-053 commodity carry and IDEA-054 oil shock carded and pre-registered (SCREEN-053/054)
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
 # 2026-11-07: WP-2.8 research pack part 3 — notebook ↔ report sync (save hook, exploration addendum), versioned re-runs with held verdict flips, ideas fork
@@ -1732,3 +1733,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `failtest.*`, `docs/guides/{research_pack,strategy_thesis}.md`, `CLAUDE.md`, skills quick-screen and
   adversarial-review, `tests/unit/test_thesis_pack_checks.py`.
 - Status: COMPLETE
+
+### 2026-11-08 — Research autopilot run 4 pm (DX11/DX13/DX17): IDEA-053 and IDEA-054 carded and pre-registered
+- First 13:00 SGT run (DX17). Step 1: no open SCREEN-/RF-AUTO PR (PR #103 merged as 2555ead).
+  `research_pack check --all`: every recorded pack OK; the only FAILs are the pre-registered
+  SCREEN-051/052 specs (no stages yet, expected). No NOTE held for sign-off.
+- Step 2: nothing to run — SCREEN-051/052's veto window ends 2026-11-09 01:00 SGT (the am run).
+- Research Inbox empty; the queue had no new testable card, so two cards were written from the
+  research brief's recent themes, in our own words: IDEA-053 *commodity-curve-carry-pays-the-hedger*
+  (carry, in_lake via the signed-off CME futures-curve features) and IDEA-054
+  *oil-shocks-reach-equities-slowly* (macro_regime, in_lake via USO bars). Status left `unvalidated`
+  until the run. New signal functions `commodity_curve_carry` (`signals/library/carry.py`) and
+  `oil_shock` (`signals/library/macro_spike.py`); truncation tests pass.
+- Pre-registered (not run; runs in the 2026-11-09 13:00 SGT run unless vetoed):
+  - SCREEN-053 `commodity_carry_xs_idea053` (spec b2237c6708d3, n_trials 8, family carry):
+    front-to-next log carry of CL/NG/GC/SI/HG ranked across USO/UNG/GLD/SLV/CPER, h21, monthly.
+  - SCREEN-054 `oil_shock_idea054` (spec 667a0b7472e2, n_trials 8, family macro_regime): minus the
+    21-session log change of USO on SPY/EFA/VGK/EWJ/INDA/EEM, h21, monthly.
+  - Third slot left empty: no other card is testable with lake data without a new dataset.
+- Files: `knowledge/reports/IDEAS.md`, `alpha_research/signals/library/{carry,macro_spike}.py`,
+  `alpha_research/research/signals/{commodity_carry_xs_idea053,oil_shock_idea054}/signal.yaml`.
+- Status: IN PROGRESS (specs run on 2026-11-09 pm)

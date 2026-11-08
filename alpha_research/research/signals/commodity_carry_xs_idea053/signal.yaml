@@ -1,0 +1,70 @@
+# 2026-11-08: created by Claude (research autopilot pm run, DX11/DX13/DX17, SCREEN-053) —
+# PRE-REGISTRATION, committed before any run. Runs once, in the 13:00 SGT run after its 24-hour
+# veto window, with --clock 2025-03-25 (DX2). Never re-run or tweaked after the result.
+# - Mechanism (IDEA-053): hedging producers and thin inventories put a backwardated curve's
+#   long holder on the paid side of the roll. Prediction: the annualised front-to-next log
+#   carry of each ETF's underlying CME curve ranks the five single-commodity ETFs' forward
+#   21-session excess returns (positive cross-sectional IC).
+# - Field `carry` (front vs next, Koijen et al. 2018 log form) rather than `slope` (front vs the
+#   furthest month within a year): the standard published definition, and the front pair is
+#   what a front-month ETF rolls. Horizon 21 with monthly rebalance: carry is slow and ETFs roll
+#   monthly (the standard clock in the carry literature).
+# - Universe: every single-commodity, futures-backed ETF in the core pool with its root in the
+#   lake: USO (CL), UNG (NG), GLD (GC), SLV (SI), CPER (HG). GLD and SLV hold bullion, not
+#   futures; kept because their curves' carry is the market's cost of carry for the metal, and
+#   dropping them after thinking about it would be a choice made on a guess about the result.
+#   DBA and GSG are baskets with no single root; left out. Ambiguous choice, standard option:
+#   raw carry, no vol scaling (Koijen et al. rank on raw carry).
+# - Data: databento/futures_chain/cme/1d curve features (owner sign-off WARN 2026-10-28; frozen
+#   at the 2026-10-23 session, no new pull), ETF bars in the verified lake; start 2010-07 (the
+#   chain starts 2010-06-07).
+# - n_trials = 8: field carry vs slope (2) x cross-sectional vs time-series (2) x horizon 21 vs
+#   63 (2). Only this one spec is run.
+schema_version: 1
+signal_id: commodity_carry_xs_idea053
+family: carry
+idea_ids: [IDEA-053]
+evidence_tier: novel
+kind: continuous
+scope: cross_sectional
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: commodity_curve_carry
+inputs:
+  - kind: etf_bars
+    ids: [USO, UNG, GLD, SLV, CPER]
+  - kind: futures_curve
+    ids: [CL, NG, GC, SI, HG]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [USO, UNG, GLD, SLV, CPER]
+params:
+  field: carry
+  roots: {USO: CL, UNG: NG, GLD: GC, SLV: SI, CPER: HG}
+n_trials: 8
+start: "2010-07-01"
+author: claude
+created: 2026-11-08
+description: >
+  Annualised front-to-next log carry of each ETF's underlying CME futures curve (positive =
+  backwardation), ranked across USO, UNG, GLD, SLV and CPER. Monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    Hedging producers sell futures and thin inventories lift spot above futures, so the long holder of a
+    backwardated curve is paid through the roll; across USO, UNG, GLD, SLV and CPER, the most backwardated
+    underlying curve should earn the most over the next month.
+  earns:
+    source: risk_premium
+    detail: >-
+      An insurance premium paid by hedging producers and a scarcity premium for bearing the price risk of a
+      commodity with thin inventories; the long holder bears the risk that a glut or a demand collapse ends
+      the scarcity.
+  fails_when:
+  - when: >-
+      A demand collapse floods every market and backwardated curves flip to contango (2008, 2020)
+    proxy: equity_bear
+  - when: >-
+      A dollar rally pushes every dollar-priced commodity down together, swamping the cross-section
+    proxy: dollar_rally
+  - when: The backwardation is a one-off front-month delivery squeeze rather than scarcity
+    unmeasured: no inventory or delivery data in the lake
