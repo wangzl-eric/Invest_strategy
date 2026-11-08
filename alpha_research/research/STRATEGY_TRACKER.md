@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-09: IDEA-036 card status set to screened-fail (its conditional screen SCREEN-036 failed); it no longer shows as dispatchable
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
@@ -1731,4 +1732,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/signals/{thesis,failtest}.py`, `.pre-commit-config.yaml`, the packs' `report.md` /
   `failtest.*`, `docs/guides/{research_pack,strategy_thesis}.md`, `CLAUDE.md`, skills quick-screen and
   adversarial-review, `tests/unit/test_thesis_pack_checks.py`.
+- Status: COMPLETE
+
+### 2026-11-09 — IDEA-036 card status: unvalidated → screened-fail (SCREEN-036)
+- IDEA-036 (threshold-proximity dispersion) was screened on 2026-11-05 in conditional mode as a gate on the
+  Track A RP core and FAILed (Δ Sharpe −0.32%, t −0.04, BH p 1.000; PR #94). A conditional result is written to
+  the card as PROVISIONAL and leaves its status alone by design (`signals/condition.py`), so the card stayed
+  `unvalidated` and the idea queue kept listing it as dispatchable. Under DX18 the autopilot picks its goal from
+  the queue top, so the stale status could have sent it back to an idea that has already had its one test.
+- Set the status to `screened-fail` (`python -m alpha_research.ideas status IDEA-036 screened-fail`); role stays
+  `alpha`, since the gate test gave no evidence that it is useful as a conditioner. IDEAS integrity check OK;
+  the queue now lists IDEA-051, IDEA-052, IDEA-015 at the top. The autopilot prompt (outside the repo) now also
+  skips any card that already has a `*screen:*` line when choosing a goal.
+- Files modified: `knowledge/reports/IDEAS.md` (IDEA-036 status), this tracker.
 - Status: COMPLETE
