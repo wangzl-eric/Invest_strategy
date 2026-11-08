@@ -1,0 +1,89 @@
+{
+  "earns": "both",
+  "fingerprint": "52979ab01f905f0b",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.07183479671148427,
+            "sharpe": 0.9149910350617819
+          },
+          "out": {
+            "ann_return": 0.04341723926949116,
+            "sharpe": 0.5091524208845566
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.3570082927816049,
+            "sharpe": 0.9974077987802913
+          },
+          "out": {
+            "ann_return": 0.021988038353280472,
+            "sharpe": 0.16180160703072813
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": -0.15878527950618204,
+      "diff_t": -0.21651061586290596,
+      "in_mean": -0.18722723346300787,
+      "n_days": 4752,
+      "n_in": 293,
+      "out_mean": -0.028441953956825906,
+      "outcome": "fails there",
+      "proxy": "equity_bear",
+      "share_in": 0.061658249158249155,
+      "when": "The dollar falls on US-specific bad news while global risk assets fall with it"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.005081215216938491,
+            "sharpe": 0.054424102996169586
+          },
+          "out": {
+            "ann_return": 0.04896001463347592,
+            "sharpe": 0.582681241190064
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.0034234343304407966,
+            "sharpe": 0.023787072103826624
+          },
+          "out": {
+            "ann_return": 0.0459972437998402,
+            "sharpe": 0.28784111795089734
+          }
+        }
+      },
+      "description": "Fed funds rate up more than 75bp over 126 trading days",
+      "diff": -0.1881527050700637,
+      "diff_t": -0.882939050390027,
+      "in_mean": -0.21213108854500579,
+      "n_days": 4752,
+      "n_in": 360,
+      "out_mean": -0.023978383474942144,
+      "outcome": "fails there",
+      "proxy": "hiking_cycle",
+      "share_in": 0.07575757575757576,
+      "when": "The dollar's move reflects Fed hikes rather than global funding"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no currency composition of non-US debt in the lake",
+      "when": "Borrowers shift to local-currency debt and the funding channel weakens"
+    }
+  ],
+  "test": "dollar_trend_idea051",
+  "thesis": "a5c84d9f220c"
+}

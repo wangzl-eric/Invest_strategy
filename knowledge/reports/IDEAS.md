@@ -1828,13 +1828,14 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-051"></a>
 ### IDEA-051 · dollar-tightens-the-rest-of-the-world
 
-`signal` · **status: unvalidated** · **11/15**
+`signal` · **status: screened-fail** · **11/15**
 *source:* research brief, 2026-11-04 to 2026-11-06 (EM currency and dollar-index commentary; mechanism restated in our own words)
 *applies to:* Non-US equity and EM debt held through US-listed ETFs — EFA, VGK, EWJ, EEM, INDA, EMB here; the same read for any asset whose issuers or local banks fund in dollars.
 <!-- edges -->
 *related:* [IDEA-023](#idea-023) the construction view of the same dollar factor · [IDEA-054](#idea-054) another slow macro state for non-US equities
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
 *sketch:* minus the 63-session log change of the broad trade-weighted dollar (FRED DTWEXBGS, PIT) → the same score on EFA, VGK, EWJ, EEM, INDA, EMB; 21-session horizon, monthly rebalance
+*screen:* 2026-11-08 · **FAIL** · [`dollar_trend_idea051`](../../alpha_research/research/signals/dollar_trend_idea051/signal.yaml) · spec `7c5b5f792e13` · IC -0.038 (NW t -0.64, BH p 1.0); loses to equal_weight, inverse_vol; half-life below the rebalance period
 
 **Statement.** A falling dollar loosens financial conditions everywhere outside the US, and the loosening is slow, so the dollar's recent trend is a state variable for non-US assets: after the broad dollar has weakened over a quarter, non-US equities and EM debt earn more over the next month than after it has strengthened.
 **Thesis.**
@@ -1860,13 +1861,14 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-052"></a>
 ### IDEA-052 · vol-spike-sellers-overshoot
 
-`signal` · **status: unvalidated** · **12/15**
+`signal` · **status: screened-fail** · **12/15**
 *source:* research brief, 2026-11-02 and 2026-11-06 (risk-off sessions with systematic de-leveraging; mechanism restated in our own words)
 *applies to:* US and non-US equity index ETFs — SPY, IWM, EFA, EEM here; any index where vol-target, risk-parity and trend AUM is large against market depth.
 <!-- edges -->
 *related:* [IDEA-022](#idea-022) the forced flow it is paid to absorb · [IDEA-047](#idea-047) the opposite use of the same stress read
 *card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `in_lake` · role `alpha`
 *sketch:* log(VIX / its trailing 252-session median) (FRED VIXCLS, PIT) → the same score on SPY, IWM, EFA, EEM; long more after spikes; 21-session horizon, weekly rebalance
+*screen:* 2026-11-08 · **FAIL** · [`vol_spike_idea052`](../../alpha_research/research/signals/vol_spike_idea052/signal.yaml) · spec `c99db7a6f16b` · IC 0.076 (NW t 1.22, BH p 0.447); loses to equal_weight, inverse_vol
 
 **Statement.** When implied volatility jumps well above its normal level, rule-based sellers cut equity exposure regardless of value, so prices fall past what the news justifies and recover over the following weeks. Forward one-month equity returns should rise with how far VIX sits above its own trailing median.
 **Thesis.**
@@ -1892,13 +1894,14 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-053"></a>
 ### IDEA-053 · commodity-curve-carry-pays-the-hedger
 
-`signal` · **status: unvalidated** · **12/15**
+`signal` · **status: screened-fail** · **12/15**
 *source:* research brief, 2026-11-05 (commodity positioning and de-risking commentary; mechanism restated in our own words)
 *applies to:* Single-commodity ETFs that hold futures — USO, UNG, GLD, SLV, CPER here, each read off its own CME futures curve; the same read for any futures-backed commodity sleeve.
 <!-- edges -->
 *related:* [IDEA-049](#idea-049) the same carry logic on the Treasury curve · [IDEA-040](#idea-040) positioning, the flow side of the same market · [IDEA-054](#idea-054) what the oil price does to equities
 *card:* tradable via `etf` · evidence `novel` · family `carry` · data `in_lake` · role `alpha`
 *sketch:* annualised front-to-next log carry of each underlying CME curve (CL→USO, NG→UNG, GC→GLD, SI→SLV, HG→CPER; lake `futures_curve`) → cross-sectional rank across the five ETFs; 21-session horizon, monthly rebalance
+*screen:* 2026-11-08 · **FAIL** · [`commodity_carry_xs_idea053`](../../alpha_research/research/signals/commodity_carry_xs_idea053/signal.yaml) · spec `b2237c6708d3` · RANK_IC 0.003 (NW t 0.10, BH p 1.0); loses to inverse_vol, momentum_12_1
 
 **Statement.** A commodity whose futures curve is in backwardation (front above next) pays a long holder to roll, and the steepness of that backwardation measures how scarce the commodity is now relative to later. Across the commodity ETFs, the ones whose underlying curves are most backwardated should earn more over the next month than the ones in steep contango.
 **Thesis.**

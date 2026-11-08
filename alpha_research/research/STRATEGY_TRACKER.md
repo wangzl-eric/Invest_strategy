@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-09: research autopilot run 5 am — SCREEN-051/052/053 run: IDEA-051 dollar trend, IDEA-052 VIX spike, IDEA-053 commodity carry all FAIL; VERDICT-014 (long-only timing IC is drift)
 # 2026-11-09: IDEA-036 card status set to screened-fail (its conditional screen SCREEN-036 failed); it no longer shows as dispatchable
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot run 4 pm — IDEA-053 commodity carry and IDEA-054 oil shock carded and pre-registered (SCREEN-053/054)
@@ -1767,4 +1768,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   the queue now lists IDEA-051, IDEA-052, IDEA-015 at the top. The autopilot prompt (outside the repo) now also
   skips any card that already has a `*screen:*` line when choosing a goal.
 - Files modified: `knowledge/reports/IDEAS.md` (IDEA-036 status), this tracker.
+- Status: COMPLETE
+
+### 2026-11-09 — Research autopilot run 5 am: SCREEN-051/052/053 run, all FAIL (first run under DX18)
+- Ran the three oldest pre-registered specs once each at `--clock 2025-03-25` (the screen cap of 3 is spent; SCREEN-054 runs next):
+  - SCREEN-051 `dollar_trend_idea051` (spec 7c5b5f792e13, n_trials 12): **FAIL** — IC −0.038 at h21, NW t −0.64, BH p 1.0; loses to equal-weight (IC 0.081) and inverse-vol (0.040); 1/5 folds positive; half-life 0.
+  - SCREEN-052 `vol_spike_idea052` (spec c99db7a6f16b, n_trials 8): **FAIL** — IC 0.076 at h21, NW t 1.22, BH p 0.447; loses to equal-weight (0.121) and inverse-vol (0.090); incremental IC 0.112 (t 1.97) but joint spanning α −1.4%/yr; the long book lost −62.6%/yr inside equity bears.
+  - SCREEN-053 `commodity_carry_xs_idea053` (spec b2237c6708d3, n_trials 8): **FAIL** — rank IC 0.003 at h21, NW t 0.10, BH p 1.0; loses to inverse-vol and 12-1 momentum; fail test: the carry rank works only in dollar rallies (IC 0.151 vs −0.021, t 2.11), the opposite of the thesis — a lead for a later card, not a rescue.
+- Research packs built and checked for all three (notebook, report, failtest). Cards set to screened-fail.
+- VERDICT-014 added to `knowledge/brain/VERDICTS.md`: time-series timing of long-only ETFs is beaten by equal-weight drift (IDEA-016/040/051/052).
+- Merged PR #106 and #107 branches into this run's branch (tracker-only conflicts, both sides kept).
+- Files: `alpha_research/research/signals/{dollar_trend_idea051,vol_spike_idea052,commodity_carry_xs_idea053}/` packs, `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, this file.
 - Status: COMPLETE

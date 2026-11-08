@@ -1,0 +1,89 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "03f605db10c8b613",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.48913490465699394,
+            "sharpe": -1.0629428499556852
+          },
+          "out": {
+            "ann_return": 0.07981137736138239,
+            "sharpe": 0.5903887646694171
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.6261677260596472,
+            "sharpe": -1.3027408001043985
+          },
+          "out": {
+            "ann_return": 0.05499714597356555,
+            "sharpe": 0.3254975064345298
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": 0.049610892808169146,
+      "diff_t": 0.05592779304219726,
+      "in_mean": 0.12278457116674668,
+      "n_days": 5067,
+      "n_in": 293,
+      "out_mean": 0.07317367835857747,
+      "outcome": "holds up there",
+      "proxy": "equity_bear",
+      "share_in": 0.057825143082691925,
+      "when": "The spike opens a long bear market rather than a forced-flow overshoot (2008)"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.050109769463290176,
+            "sharpe": 0.23332306938337155
+          },
+          "out": {
+            "ann_return": 0.0477500900954511,
+            "sharpe": 0.34230077878006565
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.008014245656886557,
+            "sharpe": 0.033088038525123764
+          },
+          "out": {
+            "ann_return": 0.022902539959825243,
+            "sharpe": 0.13381467075057926
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": -0.029985376219676264,
+      "diff_t": -0.19339010524323894,
+      "in_mean": 0.05663804444669186,
+      "n_days": 5067,
+      "n_in": 1788,
+      "out_mean": 0.08662342066636793,
+      "outcome": "weaker there",
+      "proxy": "qe_expanding",
+      "share_in": 0.35287152161042035,
+      "when": "Policy backstops and dip-buying close the overshoot before the signal can earn it"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "the lake's credit-spread history starts in 2023",
+      "when": "The spike reprices genuine credit stress rather than forced selling"
+    }
+  ],
+  "test": "vol_spike_idea052",
+  "thesis": "1c3cdde7e9a6"
+}
