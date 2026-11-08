@@ -16,7 +16,7 @@
 > kept, with the gap recorded. **Every entry is a transferable mechanism, not a house call** — if it
 > could not be applied to a different market next year, it does not belong here.
 
-*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed.*
+*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed. Autopilot pm pass 2026-11-08 — two more from the brief's themes, in our own words: [IDEA-053](#idea-053) (commodity curve carry) and [IDEA-054](#idea-054) (oil shocks reach equities slowly); no existing score changed.*
 
 ---
 
@@ -129,6 +129,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [018](#idea-018) | `method` | **effective-breadth-discount-for-self-correlated-strategies** | 3 | 5 | 4 | **12** |
 | [019](#idea-019) | `method` | **selector-must-span-total-expected-return** | 2 | 5 | 5 | **12** |
 | [052](#idea-052) | `signal` | **vol-spike-sellers-overshoot** | 4 | 3 | 5 | **12** |
+| [053](#idea-053) | `signal` | **commodity-curve-carry-pays-the-hedger** | 4 | 4 | 4 | **12** |
 | [017](#idea-017) | `signal` | **capital-structure-valuation-wedge** | 4 | 4 | 3 | **11** |
 | [020](#idea-020) | `structure` | **buy-convexity-back-inside-the-risk-factor** | 5 | 4 | 2 | **11** |
 | [021](#idea-021) | `signal` | **administered-price-cpi-wedge** | 4 | 4 | 3 | **11** |
@@ -141,6 +142,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [028](#idea-028) | `method` | **decompose-the-headline-aggregate** | 2 | 5 | 4 | **11** |
 | [047](#idea-047) | `regime` | **vix-term-inversion-depth-is-the-stress-state** | 3 | 4 | 4 | **11** |
 | [051](#idea-051) | `signal` | **dollar-tightens-the-rest-of-the-world** | 4 | 3 | 4 | **11** |
+| [054](#idea-054) | `signal` | **oil-shocks-reach-equities-slowly** | 3 | 3 | 5 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [030](#idea-030) | `signal` | **wam-drift-reveals-tenor-demand** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
@@ -1483,7 +1485,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
 *applies to:* Bond futures in the source; generalizes to any market with a measurable positioning proxy — equity index futures, FX, energy. The state variable is 'position relative to own capacity bound', not the position sign.
 <!-- edges -->
-*related:* [IDEA-036](#idea-036) proximity is the other half · [IDEA-022](#idea-022) the flow function it bounds · [IDEA-046](#idea-046) the date it resolves on
+*related:* [IDEA-036](#idea-036) proximity is the other half · [IDEA-022](#idea-022) the flow function it bounds · [IDEA-046](#idea-046) the date it resolves on · [IDEA-053](#idea-053) the carry side of the same commodity markets
 *card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `reachable` · role `alpha`
 *sketch:* replicated trend-follower position at the extreme of its trailing range → one-sided forward flow, trim with it
 *screen:* 2026-11-05 · **FAIL** · [`trend_saturation_track_a_idea040`](../../alpha_research/research/signals/trend_saturation_track_a_idea040/signal.yaml) · spec `7287dfd45279` · IC -0.044 (NW t -1.63, BH p 1.0); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period · run at the CLI default clock 2025-05-06, not the DX2 cutoff 2025-03-25 (protocol deviation, logged; not re-run)
@@ -1760,7 +1762,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* [plan · EXECUTION_PLAN v2 §4, Track C Treasury duration](../../EXECUTION_PLAN.md)
 *applies to:* Any government curve traded as a ladder of duration buckets — the US Treasury ETFs SHY/IEI/IEF/TLT/ZROZ here; Bund, Gilt and JGB futures by tenor; the same arithmetic on swap curves.
 <!-- edges -->
-*related:* [IDEA-001](#idea-001) decides whether duration is paid as a hedge or as a premium · [IDEA-007](#idea-007) the premium it makes visible · [IDEA-050](#idea-050) the expected-path half of the same yield
+*related:* [IDEA-001](#idea-001) decides whether duration is paid as a hedge or as a premium · [IDEA-007](#idea-007) the premium it makes visible · [IDEA-050](#idea-050) the expected-path half of the same yield · [IDEA-053](#idea-053) the same carry logic on commodity curves
 *literature:* [koijen_carry_2018](../papers/paper_notes_koijen_carry_2018.md) · [campbell_shiller_1988](../papers/paper_notes_campbell_shiller_1988.md) · [cochrane_piazzesi_2005](../papers/paper_notes_cochrane_piazzesi_2005.md)
 *study:* [2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md) · [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
 *platform:* [yield_curve proposal](../../alpha_research/research/strategies/yield_curve_2026-03-13_rejected/proposal.md)
@@ -1830,7 +1832,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* research brief, 2026-11-04 to 2026-11-06 (EM currency and dollar-index commentary; mechanism restated in our own words)
 *applies to:* Non-US equity and EM debt held through US-listed ETFs — EFA, VGK, EWJ, EEM, INDA, EMB here; the same read for any asset whose issuers or local banks fund in dollars.
 <!-- edges -->
-*related:* [IDEA-023](#idea-023) the construction view of the same dollar factor
+*related:* [IDEA-023](#idea-023) the construction view of the same dollar factor · [IDEA-054](#idea-054) another slow macro state for non-US equities
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
 *sketch:* minus the 63-session log change of the broad trade-weighted dollar (FRED DTWEXBGS, PIT) → the same score on EFA, VGK, EWJ, EEM, INDA, EMB; 21-session horizon, monthly rebalance
 
@@ -1886,6 +1888,70 @@ The source note evidences the second half without stating it: in its 1-month gri
 **Evidence so far.** Published, not ours: Bollerslev, Tauchen & Zhou (2009) find the variance risk premium predicts equity returns at monthly to quarterly horizons; Nagel (2012) shows short-term reversal profits — the return to liquidity provision — rise with VIX. Ours, indirect: the VIX/VIX3M inversion gate ([IDEA-047](#idea-047)) cut exposure in stress and failed on the equity risk-parity book, consistent with selling after spikes being the paid side's counterparty.
 
 **To test later.** The quick screen above to the 2025-03-25 clock; a conditional version that sizes an equity sleeve up after spikes; a split by whether the spike came with a credit-spread blowout (repricing) or not (forced flow).
+
+<a id="idea-053"></a>
+### IDEA-053 · commodity-curve-carry-pays-the-hedger
+
+`signal` · **status: unvalidated** · **12/15**
+*source:* research brief, 2026-11-05 (commodity positioning and de-risking commentary; mechanism restated in our own words)
+*applies to:* Single-commodity ETFs that hold futures — USO, UNG, GLD, SLV, CPER here, each read off its own CME futures curve; the same read for any futures-backed commodity sleeve.
+<!-- edges -->
+*related:* [IDEA-049](#idea-049) the same carry logic on the Treasury curve · [IDEA-040](#idea-040) positioning, the flow side of the same market · [IDEA-054](#idea-054) what the oil price does to equities
+*card:* tradable via `etf` · evidence `novel` · family `carry` · data `in_lake` · role `alpha`
+*sketch:* annualised front-to-next log carry of each underlying CME curve (CL→USO, NG→UNG, GC→GLD, SI→SLV, HG→CPER; lake `futures_curve`) → cross-sectional rank across the five ETFs; 21-session horizon, monthly rebalance
+
+**Statement.** A commodity whose futures curve is in backwardation (front above next) pays a long holder to roll, and the steepness of that backwardation measures how scarce the commodity is now relative to later. Across the commodity ETFs, the ones whose underlying curves are most backwardated should earn more over the next month than the ones in steep contango.
+**Thesis.**
+- *Economic rationale:* Producers who hedge sell futures, and when inventories are low the spot price must rise above the futures price to ration the scarce stock; the long futures holder who takes the other side of the hedge, or who simply holds when stocks are scarce, is paid through the roll.
+- *What it earns:* **risk premium** — an insurance premium paid by hedging producers and a scarcity premium for bearing the price risk of a commodity whose inventories are thin; the long holder bears the risk that a supply glut or demand collapse ends the scarcity.
+- *When it fails:*
+  - a demand collapse floods every market at once and backwardated curves flip to contango (2008, 2020) · proxy `equity_bear`
+  - a dollar rally pushes all dollar-priced commodities down together, swamping the cross-section · proxy `dollar_rally`
+  - the backwardation reflects a one-off delivery squeeze in the front month rather than scarcity · not measurable: no inventory or delivery data in the lake
+
+**Mechanism — who pays, why it persists.** Commodity producers are naturally long the commodity and hedge by selling futures; speculators who buy those futures demand a premium for the price risk (the hedging-pressure view). Separately, when inventories are thin the convenience of holding the physical commodity is high, the spot price trades above the futures price and the curve backwardates (the theory of storage). Either way the long side of a backwardated curve earns the roll and the long side of a contango curve pays it. It persists because the hedgers' need to hedge does not go away, and because the premium is a payment for real risk: carry strategies crash when the scarcity ends abruptly.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **4/5** | A named payer (hedging producers) and a storage-theory link from inventories to curve shape. Not 5: the ETFs' own roll schedules differ from the front-next pair the score reads. |
+| Durability | **4/5** | Hedging demand and storage economics are structural; well-known since the 1930s, yet still paid in the published samples. |
+| Testability | **4/5** | The CME futures chain is in the lake from 2010-06 (owner-signed-off WARN, frozen at 2026-10-23), with PIT curve features for CL, NG, GC, SI, HG; all five ETFs are in the core pool. Not 5: five assets is a thin cross-section and the sample starts in 2010. |
+
+**Evidence so far.** Published, not ours: Gorton & Rouwenhorst (2006) and Gorton, Hayashi & Rouwenhorst (2013) on futures returns and inventories; Koijen, Moskowitz, Pedersen & Vrugt (2018) find commodity carry earns a positive premium across 24 commodities. Nothing tested here yet. The obvious risk is that, with five ETFs, the score is mostly the gold-and-silver versus natural-gas split (metals rarely backwardate, natural gas usually sits in contango); the screen's baselines and fold stability check that.
+
+**To test later.** The quick screen above to the 2025-03-25 clock; a time-series version (long a commodity only when its own curve is backwardated); adding the grain ETFs (ZC/ZS/ZW → CORN/SOYB/WEAT) once they are in the core pool.
+
+<a id="idea-054"></a>
+### IDEA-054 · oil-shocks-reach-equities-slowly
+
+`signal` · **status: unvalidated** · **11/15**
+*source:* research brief, 2026-11-05 (oil sell-off and energy de-risking commentary; mechanism restated in our own words)
+*applies to:* Broad equity index ETFs of oil-consuming economies — SPY, EFA, VGK, EWJ, INDA, EEM here; any equity market whose earnings are taxed by the oil price more than they are paid by it.
+<!-- edges -->
+*related:* [IDEA-051](#idea-051) another slow macro state for non-US assets · [IDEA-053](#idea-053) the oil curve itself
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
+*sketch:* minus the 21-session log change of USO (front-month crude oil, lake ETF bars) → the same score on SPY, EFA, VGK, EWJ, INDA, EEM; 21-session horizon, monthly rebalance
+
+**Statement.** A rise in the oil price is a tax on the earnings of oil-consuming economies, but equity investors absorb it only gradually. After oil has risen over a month, broad equity markets of oil importers should earn less over the next month than after oil has fallen.
+**Thesis.**
+- *Economic rationale:* An oil price change moves the costs of most firms and the spending power of households, but its effect on each firm's earnings is indirect and spread over many links of the supply chain, so investors who focus on their own sector take weeks to price it in.
+- *What it earns:* **mispricing** — equity investors under-react to oil price news for non-energy earnings; the exposure to oil is underpriced at first and corrected over the next month, because the information diffuses slowly and arbitraging a market-wide index on a macro signal carries index-level risk.
+- *When it fails:*
+  - oil rises because global demand is strong, so earnings rise with it and the tax is outweighed · not measurable: no demand-versus-supply decomposition of oil shocks in the lake
+  - a market-wide crash dominates every macro input · proxy `equity_bear`
+  - the market has learned the effect and prices oil news at once (post-publication decay) · proxy `post_2021`
+
+**Mechanism — who pays, why it persists.** Oil feeds into transport, chemicals, power and consumer spending, so its effect on any one firm's earnings is real but indirect. Investors who follow sectors and firms react to direct news quickly and to indirect macro news slowly (limited attention, gradual information diffusion), so the market as a whole under-reacts to oil moves and corrects over the following weeks. The paying side is the investor who ignores the oil leg and holds the index through the correction. It persists because a whole-index position on a macro signal carries the full market's risk, which limits the arbitrage, and because most oil shocks mix supply and demand news, which makes the signal noisy month to month.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | A behavioural under-reaction with a plausible channel, but no forced party; the sign depends on whether oil moves on supply or on demand. |
+| Durability | **3/5** | Published in 2008; the US is now a net oil exporter, which weakens the tax for SPY, and post-publication decay is likely. |
+| Testability | **5/5** | USO and all six equity ETFs are in the lake and the core pool from 2006 to the clock (about 19 years). |
+
+**Evidence so far.** Published, not ours: Driesprong, Jacobsen & Maat (2008) find monthly oil price changes predict lower stock returns the next month in most developed markets, which they attribute to slow reaction; Hong, Torous & Valkanov (2007) find industry returns, including petroleum, lead the market. Nothing tested here yet. The main risks are decay since publication and USO's roll costs (small over one month against oil's own moves).
+
+**To test later.** The quick screen above to the 2025-03-25 clock; an importer-minus-exporter cross-section (EWJ, INDA, VGK against an energy-heavy market) once one is in the core pool; whether the effect sits in large oil moves only.
 
 ---
 

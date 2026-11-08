@@ -11,6 +11,10 @@ Two single-series signals, each broadcast as the same score on every target ETF:
   rule-based de-leveraging has sold equities regardless of value; the card predicts higher
   forward equity returns as the overshoot recovers.
 
+* ``oil_shock`` (IDEA-054, *oil-shocks-reach-equities-slowly*, added later the same day) —
+  minus the ``window``-session log change of an oil ETF (USO). Positive = oil has fallen; the
+  card predicts higher forward returns on the equity markets of oil consumers.
+
 Each FRED series is forward-filled on its own availability dates (the PIT layer has already
 moved it to the date it was published), so every row t uses only values published by t.
 Scores are unshifted.
@@ -69,4 +73,22 @@ def vol_spike(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
     return _broadcast(bundle, score.replace([np.inf, -np.inf], np.nan), params)
 
 
-__all__ = ["dollar_trend", "vol_spike"]
+@signal(
+    "oil_shock",
+    example_params={"source": "GLD", "window": 21, "targets": ["SPY", "EEM"]},
+)
+def oil_shock(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
+    """Minus the ``window``-session log change of an oil ETF's price (default USO, 21).
+
+    IDEA-054 (2026-11-08): positive = oil has fallen. Uses the ETF's total-return index, so
+    rows <= t only; broadcast as the same score on every target.
+    """
+    src = str(params.get("source", "USO")).upper()
+    level = bundle.etf("tr_index")[src].reindex(bundle.calendar)
+    level = level.where(level > 0)
+    score = -(np.log(level) - np.log(level.shift(int(params.get("window", 21)))))
+    trace.record("oil_level", level.rename("oil_level"))
+    return _broadcast(bundle, score.replace([np.inf, -np.inf], np.nan), params)
+
+
+__all__ = ["dollar_trend", "oil_shock", "vol_spike"]
