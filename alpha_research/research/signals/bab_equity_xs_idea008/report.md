@@ -11,6 +11,8 @@ Betting against beta across the lake's equity ETFs: score = minus the Frazzini-P
 
 ## Thesis
 
+<!-- thesis: 2f908695ecd5 -->
+
 **Economic rationale.** Investors who cannot borrow buy high-beta equity ETFs to reach their return targets, bidding them up; in the raw-return form tested here, low-beta equity ETFs should earn at least as much as high-beta ones.
 
 **What it earns — Risk premium and mispricing.** A risk premium for bearing the funding and margin-call risk constrained investors cannot bear, and a mispricing: high-beta assets are overpriced by leverage-constrained buyers.

@@ -84,5 +84,6 @@
       "when": "Competition among liquidity providers compresses the reversal below trading costs"
     }
   ],
-  "test": "vol_conditioned_reversal_v1@20d2ae78"
+  "test": "vol_conditioned_reversal_v1@20d2ae78",
+  "thesis": "46391cffe68e"
 }

@@ -113,5 +113,6 @@
       "when": "Central-bank buying pins the premium near zero"
     }
   ],
-  "test": "duration_carry_ts_idea049"
+  "test": "duration_carry_ts_idea049",
+  "thesis": "c1e5cd770d92"
 }

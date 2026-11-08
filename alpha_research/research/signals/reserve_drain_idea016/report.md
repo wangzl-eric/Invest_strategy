@@ -11,6 +11,8 @@ One-year change of Fed reserve balances over total assets of all commercial bank
 
 ## Thesis
 
+<!-- thesis: dce8aa7204b7 -->
+
 **Economic rationale.** Currency and the Treasury's cash balance grow with the economy and are senior claims on the Fed's assets, so a flat balance sheet drains reserves by identity, and banks' reserve needs grow with their assets; 'no change' is a tightening of liquidity.
 
 **What it earns — Mispricing.** Liquidity conditions are mispriced by a market that reads policy in balance-sheet-size units, where a flat print looks neutral although reserves per unit of bank assets are falling.

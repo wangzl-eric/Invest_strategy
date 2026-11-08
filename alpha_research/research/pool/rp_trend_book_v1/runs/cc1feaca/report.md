@@ -15,6 +15,8 @@ First book built with the WP-5.1 allocator. Five asset-class sleeves over the 18
 
 As stated in the pool manifest (DX16; the thesis is outside the spec hash, so a run recorded before it was written still answers to it).
 
+<!-- thesis: b8dd4f6eb085 -->
+
 **Economic rationale.** Equity, duration, credit, inflation-linked and commodity sleeves each carry a risk premium; balancing their risk contributions harvests all of them at a steady 10% volatility, and a trend gate cuts a sleeve while its own trend is down, trimming the long declines.
 
 **What it earns — Risk premium.** A diversified bundle of risk premia — equity, term, credit and inflation risk — paid to the holder of each; the trend gate adds crisis timing, paid for with whipsaws.

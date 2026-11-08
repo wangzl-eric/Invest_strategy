@@ -83,5 +83,6 @@
       "when": "High-beta assets rebound sharply after a bear market"
     }
   ],
-  "test": "bab_equity_xs_idea008"
+  "test": "bab_equity_xs_idea008",
+  "thesis": "2f908695ecd5"
 }

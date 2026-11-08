@@ -11,6 +11,8 @@ IDEA-001 with a hidden-state estimator: a 2-state Gaussian HMM on vol-standardis
 
 ## Thesis
 
+<!-- thesis: 420c5adb3afe -->
+
 **Economic rationale.** A hidden-state model reads the growth-versus-inflation shock regime from stock and bond returns faster than a rolling window: hold duration while it hedges equities, real assets while it does not.
 
 **What it earns — Risk premium.** The diversification premium for holding the state in which stocks and bonds fall together; as a conditioner it earns by timing that risk — holding duration while it insures equities and real assets when it does not.

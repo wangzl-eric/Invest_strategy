@@ -113,5 +113,6 @@
       "when": "An inflation-driven sell-off in which volatility never reaches the trigger"
     }
   ],
-  "test": "cond_rv_stress_gate_equity_rp"
+  "test": "cond_rv_stress_gate_equity_rp",
+  "thesis": "f2cb2ee88c8a"
 }

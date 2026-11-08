@@ -11,6 +11,8 @@ Minus the ZQ curve slope (annualised log change of the IMM price from the front 
 
 ## Thesis
 
+<!-- thesis: b4be10be7a2b -->
+
 **Economic rationale.** Fed cycles are persistent while forecasters extrapolate mean reversion and under-forecast recessions, so the priced direction of the policy path under-predicts how far a cycle runs; when cuts are priced, duration earns more than its carry.
 
 **What it earns — Mispricing.** An expectation error: the priced path under-predicts cycle persistence, most of all in easing cycles, and whoever hedges at priced levels loses.

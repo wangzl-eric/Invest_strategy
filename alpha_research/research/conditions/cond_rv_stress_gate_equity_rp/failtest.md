@@ -1,4 +1,5 @@
 <!-- research-pack fingerprint: 02ddcf19cf00028d -->
+<!-- thesis: f2cb2ee88c8a -->
 # Fail test — cond_rv_stress_gate_equity_rp
 
 Does the signal fail where its thesis says it should? Each condition below is split by its regime proxy, built only from data available on each day, over the recorded run (research clock 2025-04-25). A diagnostic for the adversarial review (DX16): it re-runs nothing, adds no trial and changes no verdict.

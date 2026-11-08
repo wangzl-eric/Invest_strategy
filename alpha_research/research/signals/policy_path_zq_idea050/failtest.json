@@ -113,5 +113,6 @@
       "when": "An inflation regime in which the Fed moves faster than its smoothed history"
     }
   ],
-  "test": "policy_path_zq_idea050"
+  "test": "policy_path_zq_idea050",
+  "thesis": "b4be10be7a2b"
 }

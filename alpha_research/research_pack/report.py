@@ -292,10 +292,16 @@ def native_section(store: StageStore, assets: Path) -> list:
 
 def thesis_section(thesis, spec_dir: Path) -> str:
     """DX16: rationale, what it earns, when it fails; links the fail test when run."""
-    from alpha_research.signals.thesis import thesis_markdown
+    from alpha_research.signals.thesis import THESIS_TAG, thesis_digest, thesis_markdown
 
     ft = "failtest.md" if (spec_dir / "failtest.md").exists() else None
-    return thesis_markdown(thesis, failtest=ft)
+    body = thesis_markdown(thesis, failtest=ft)
+    # the digest lets `research_pack check` catch a report built before the thesis changed
+    return (
+        body
+        if thesis is None
+        else THESIS_TAG.format(thesis_digest(thesis)) + "\n\n" + body
+    )
 
 
 def manifest_rel(spec_dir: Path) -> str:

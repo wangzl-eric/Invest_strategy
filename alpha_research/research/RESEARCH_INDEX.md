@@ -1,10 +1,10 @@
 # Research index
 
-*Generated 2026-11-07 by `python -m alpha_research.research_pack index` — do not edit by hand.*
+*Generated 2026-11-08 by `python -m alpha_research.research_pack index` — do not edit by hand.*
 
 Every recorded test, newest packs included. Each row links to its **report** (spec, verdict, numbers, charts) and its **replay notebook** (the pipeline step by step, each step checked against the saved stage). The intermediate stages themselves live beside each run (local); browse them with the research browser: `python -m alpha_research.research_pack index` then `python -m http.server --directory data 8765` → `http://localhost:8765/research_browser/`.
 
-**27 tests:** 13 quick screens, 5 conditional screens (gates), 9 formal reviews.
+**28 tests:** 13 quick screens, 6 conditional screens (gates), 9 formal reviews.
 
 ## Quick screens
 
@@ -33,6 +33,7 @@ Every recorded test, newest packs included. Each row links to its **report** (sp
 | `cond_thresh_disp_gate_track_a_rp` | IDEA-036 | **FAIL** | gated − ungated Sharpe -0.003 (t -0.04), BH p 1.000 | Sharpe at $50,000: ungated 0.19, gated 0.17 | 2025-03-25 | [report](conditions/cond_thresh_disp_gate_track_a_rp/report.md) · [notebook](conditions/cond_thresh_disp_gate_track_a_rp/notebook.ipynb) |
 | `cond_trend_gate_equity_rp` | IDEA-037 | **PASS** | gated − ungated 0.70% per crisis month (t 2.53), BH p 0.027 | Sharpe at $50,000: ungated 0.28, gated 0.26 | 2025-04-24 | [report](conditions/cond_trend_gate_equity_rp/report.md) · [notebook](conditions/cond_trend_gate_equity_rp/notebook.ipynb) |
 | `cond_vix_term_gate_equity_rp` | IDEA-047 | **FAIL** | gated − ungated 0.27% per crisis month (t 0.48), BH p 0.475 | Sharpe at $50,000: ungated 0.18, gated 0.27 | 2025-04-25 | [report](conditions/cond_vix_term_gate_equity_rp/report.md) · [notebook](conditions/cond_vix_term_gate_equity_rp/notebook.ipynb) |
+| `cond_vol_blend_track_a_rp` | IDEA-048 | **FAIL** | gated − ungated Sharpe -0.082 (t -1.64), BH p 1.000 | Sharpe at $50,000: ungated 0.13, gated 0.04 | 2025-03-25 | [report](conditions/cond_vol_blend_track_a_rp/report.md) · [notebook](conditions/cond_vol_blend_track_a_rp/notebook.ipynb) |
 
 ## Formal reviews
 

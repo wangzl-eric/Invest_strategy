@@ -11,6 +11,8 @@ Duration carry + roll-down per unit of duration on the US Treasury ETF ladder, f
 
 ## Thesis
 
+<!-- thesis: 9e7ebc95f555 -->
+
 **Economic rationale.** If the term premium is compensation for duration risk, the bucket offering the most carry plus roll-down per unit of duration should earn the most per unit of rate risk across the ladder.
 
 **What it earns — Risk premium.** The term premium for bearing rate and inflation risk: borrowers who want long fixed-rate funding pay it, and price-insensitive buyers (LDI, reserve managers, the Fed under QE) accept less than fair.

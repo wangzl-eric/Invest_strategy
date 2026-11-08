@@ -11,6 +11,8 @@ Month-end rebalancing flow of a 60/40 calendar mandate (IDEA-006): the month-to-
 
 ## Thesis
 
+<!-- thesis: 757d16f79732 -->
+
 **Economic rationale.** A 60/40 calendar mandate must sell the leg that rose and buy the one that fell at month end, regardless of view, so the month-to-date drift forecasts the direction of next week's forced flow.
 
 **What it earns — Risk premium.** A liquidity-provision premium: you take the other side of forced rebalancing and are paid for warehousing the leg that has just fallen until the mandated flow arrives.

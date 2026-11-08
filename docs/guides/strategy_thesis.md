@@ -125,6 +125,11 @@ It also reports each book's annualized return and Sharpe in and out of the regim
 - **too few days:** fewer than 60 days in the regime;
 - **(significant):** |NW t| ≥ 1.96 on the in-minus-out difference.
 
+Every `research_pack build` runs it automatically before writing the report, so every recorded test
+has one; `research_pack check` (and the pre-commit guard) fails a pack whose report or fail test was
+built from an older thesis (each carries the thesis digest), and the fix is
+`research_pack build <spec> --no-execute`. The command above re-runs it on demand.
+
 The test writes `failtest.md` and `failtest.json` next to the test's report. The report links
 to them, and the research browser shows them in a *Fail test* tab. It is a diagnostic: it
 re-runs nothing, adds no trial and never changes a verdict. The adversarial review must

@@ -84,5 +84,6 @@
       "when": "The flow is front-run, so prices move before the rebalancing window"
     }
   ],
-  "test": "rebalance_flow_6040_idea006"
+  "test": "rebalance_flow_6040_idea006",
+  "thesis": "757d16f79732"
 }

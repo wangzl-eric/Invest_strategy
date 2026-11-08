@@ -11,6 +11,8 @@ Comparator: does switching the equity risk-parity book to cash when SPY's 21-day
 
 ## Thesis
 
+<!-- thesis: f2cb2ee88c8a -->
+
 **Economic rationale.** Extreme realised volatility marks the state in which vol-targeting and risk-parity books are still selling; stepping out of equities then avoids the part of the crash that forced deleveraging produces. This is the comparator the VIX-term gate must beat.
 
 **What it earns — Risk premium.** The equity risk premium is paid for bearing crash risk; the gate earns by stepping aside while forced deleveraging is still under way and the premium is being realised as losses.

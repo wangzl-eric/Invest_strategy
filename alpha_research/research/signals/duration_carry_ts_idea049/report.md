@@ -11,6 +11,8 @@ Duration carry + roll-down per unit of duration on the US Treasury ETF ladder, f
 
 ## Thesis
 
+<!-- thesis: c1e5cd770d92 -->
+
 **Economic rationale.** Holding duration bears the risk of rate rises and inflation surprises; carry plus roll-down is the part of that compensation readable off today's curve, so duration should earn more when carry per unit of duration is high.
 
 **What it earns — Risk premium.** The term premium for bearing rate and inflation risk: borrowers who want long fixed-rate funding pay it, and price-insensitive buyers (LDI, reserve managers, the Fed under QE) accept less than fair.

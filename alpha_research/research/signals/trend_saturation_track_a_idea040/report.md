@@ -11,6 +11,8 @@ Minus the location of the Carver EWMAC trend replica inside its own trailing 252
 
 ## Thesis
 
+<!-- thesis: d0e3463b0109 -->
+
 **Economic rationale.** A rule-based cohort at its risk-budget bound cannot add, so its forward flow becomes one-sided; when that asymmetry disappears, the crowded state has normalised.
 
 **What it earns — Risk premium.** A liquidity-provision premium against mandate-truncated flow: trimming with the cohort's one-sided flow and supplying liquidity into its squeezes.

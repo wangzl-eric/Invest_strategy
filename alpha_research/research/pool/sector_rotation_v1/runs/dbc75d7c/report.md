@@ -15,6 +15,8 @@ Long-only monthly rotation across the 11 SPDR sector ETFs. Composite alpha = 0.5
 
 As stated in the pool manifest (DX16; the thesis is outside the spec hash, so a run recorded before it was written still answers to it).
 
+<!-- thesis: 00ecf8c76303 -->
+
 **Economic rationale.** Investors under-react to industry news, so sector returns trend over six to twelve months; macro tilts allocate towards sectors whose cash flows benefit from the prevailing curve, inflation and credit regime.
 
 **What it earns — Mispricing.** Slow diffusion of industry information: winning sectors are underpriced and losing ones overpriced until the news is absorbed; the macro tilts claim a further mispricing in how sectors are priced against the cycle.

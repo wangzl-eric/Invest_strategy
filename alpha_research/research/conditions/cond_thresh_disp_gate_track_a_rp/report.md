@@ -11,6 +11,8 @@ IDEA-036 as a gate: when the cross-sectional dispersion of the 18 Track A ETFs' 
 
 ## Thesis
 
+<!-- thesis: 4f93b764bac0 -->
+
 **Economic rationale.** When the Track A markets all sit near their trend triggers at once, a common shock fires synchronised flow through shared dealer balance sheets; halving the risk-parity core then avoids the amplified moves.
 
 **What it earns — Risk premium.** A premium for warehousing the risk of a synchronised trigger cascade through thin dealer books — earned by those who supply liquidity into it, and avoided by stepping back when triggers align.

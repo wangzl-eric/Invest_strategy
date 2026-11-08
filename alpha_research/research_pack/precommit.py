@@ -5,9 +5,13 @@
 For every staged research-pack notebook: strip outputs and execution counts (the
 committed copy is the clean replay; outputs live in the executed copy beside the run and
 in the report's addendum). Then, for every pack touched by the commit (its notebook,
-``report.md`` or a ``report.vN.md``), run ``research_pack check``: the commit is refused
-when the notebook and report fingerprints disagree with the stages, or the replay
-section was edited. A pack whose stages are not on this machine is reported as SKIP.
+``report.md``, a ``report.vN.md``, its ``failtest.md`` / ``failtest.json``, or the spec
+it was built from — ``signal.yaml``, ``condition.yaml``, or a pool ``manifest.yaml``, whose
+every recorded run's pack is checked), run ``research_pack check``: the commit is refused
+when the notebook and report fingerprints disagree with the stages, the replay section
+was edited, or the report or fail test predates the spec's current thesis (DX16). A pack
+whose stages are not on this machine is reported as SKIP; a spec not yet run (no pack)
+is ignored.
 """
 
 from __future__ import annotations
@@ -18,7 +22,18 @@ import sys
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-PACK_FILE = re.compile(r"(^|/)(notebook\.ipynb|report(\.v\d+)?\.md)$")
+PACK_FILE = re.compile(
+    r"(^|/)(notebook\.ipynb|report(\.v\d+)?\.md|failtest\.(md|json)"
+    r"|signal\.yaml|condition\.yaml|manifest\.yaml)$"
+)
+
+
+def pack_notebooks(path: Path) -> List[Path]:
+    """The research-pack notebooks a staged file belongs to (none for an unrun spec)."""
+    if path.name == "manifest.yaml" and path.parent.parent.name == "pool":
+        return sorted(path.parent.glob("runs/*/notebook.ipynb"))
+    nb = path.parent / "notebook.ipynb"
+    return [nb] if nb.exists() else []
 
 
 def strip(path: Path) -> bool:
@@ -42,7 +57,7 @@ def strip(path: Path) -> bool:
 
 
 def pack_of(path: Path) -> Optional[Tuple[Path, Optional[str]]]:
-    """(spec path, review run id) of the pack a staged file belongs to."""
+    """(spec path, review run id) of the pack whose notebook (or a file beside it) is staged."""
     nb_path = path.parent / "notebook.ipynb"
     if not nb_path.exists():
         return None
@@ -66,10 +81,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"stripped outputs: {f} (re-add it)")
             rc = 1
     seen = set()
-    for f in files:
-        target = pack_of(f)
+    for nb in [n for f in files for n in pack_notebooks(f)]:
+        target = pack_of(nb)
         if target is None or target in seen:
             continue
+        f = nb
         seen.add(target)
         spec, run = target
         try:

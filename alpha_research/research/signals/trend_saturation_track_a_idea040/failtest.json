@@ -55,5 +55,6 @@
       "when": "The replicated position drifts from what trend followers actually hold"
     }
   ],
-  "test": "trend_saturation_track_a_idea040"
+  "test": "trend_saturation_track_a_idea040",
+  "thesis": "d0e3463b0109"
 }

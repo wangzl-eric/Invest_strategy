@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
 # 2026-11-07: WP-2.8 research pack part 3 — notebook ↔ report sync (save hook, exploration addendum), versioned re-runs with held verdict flips, ideas fork
@@ -1719,4 +1720,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   7c5b5f792e13, c99db7a6f16b, 1615ca1adcc4). The SCREEN-048 gate's fail test: holds up in all three
   regimes its thesis named (post-2021, vol spikes, calm spells) — the two-speed blend neither helps nor
   breaks anywhere in particular, consistent with its FAIL.
+- Second follow-up (owner: "on your judgement"): the fail test and the report must not fall behind
+  the thesis. Every `research_pack build` now runs the fail test before writing the report; the report
+  and `failtest.{md,json}` carry a 12-digit thesis digest (outside the spec hash); `research_pack check`
+  fails a pack whose digest differs from the spec's current thesis, whose fail test is missing or from
+  another run, or whose report does not link it. The pre-commit research-pack guard now also fires on a
+  staged `signal.yaml` / `condition.yaml` / pool `manifest.yaml` / `failtest.*` (unrun specs skipped).
+  All 23 recorded packs rebuilt (`--no-execute`): every fail-test reading unchanged, `check --all` 23
+  OK (051/052 not yet run). Files: `alpha_research/research_pack/{build,check,precommit,report,review_pack}.py`,
+  `alpha_research/signals/{thesis,failtest}.py`, `.pre-commit-config.yaml`, the packs' `report.md` /
+  `failtest.*`, `docs/guides/{research_pack,strategy_thesis}.md`, `CLAUDE.md`, skills quick-screen and
+  adversarial-review, `tests/unit/test_thesis_pack_checks.py`.
 - Status: COMPLETE
