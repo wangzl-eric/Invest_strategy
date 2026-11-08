@@ -1,0 +1,64 @@
+# 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
+# outside the spec hash, so not a new trial.
+# 2026-11-08: created by Claude (research autopilot, DX11/DX13, SCREEN-052) — PRE-REGISTRATION,
+# committed before any run. Runs once, at the next nightly run after its 24-hour veto window,
+# with --clock 2025-03-25 (DX2). Never re-run or tweaked after the result.
+# - Mechanism (IDEA-052): after a volatility spike, vol-target, risk-parity, trend and short-gamma
+#   books sell equities by rule, prices overshoot, and the liquidity provider is paid as they
+#   recover. Prediction: log(VIX / its trailing 252-session median) has a positive IC with
+#   forward 21-session excess returns of equity index ETFs.
+# - Normaliser: the trailing one-year median (robust to the spike itself; a year is the usual
+#   "normal level" window). Horizon 21: the overshoot recovers over weeks (the card's clock).
+#   Rebalance 5 (weekly): spikes are short-lived, so a monthly rebalance would miss most of them.
+# - Universe: the four broad equity index ETFs of the core pool (SPY, IWM, EFA, EEM). Same score
+#   on each (one US implied-vol state; VIX also leads non-US equity in stress).
+# - Data: VIXCLS (FRED, in the lake since 1990, PIT lag 1 day, signed-off FRED ingest).
+# - n_trials = 8: median window 252 vs 63 (2) x universe four ETFs vs SPY only (2) x horizon
+#   21 vs 5 (2). Only this one spec is run. Related prior screen in the same mechanism area:
+#   the VIX/VIX3M gate (IDEA-047) was a conditional on another book and is counted there.
+schema_version: 1
+signal_id: vol_spike_idea052
+family: flow_positioning
+idea_ids: [IDEA-052]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 21
+rebalance_days: 5
+signal_fn: vol_spike
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IWM, EFA, EEM]
+  - kind: fred
+    ids: [VIXCLS, DTB3]
+target_universe: [SPY, IWM, EFA, EEM]
+params:
+  series: VIXCLS
+  window: 252
+  targets: [SPY, IWM, EFA, EEM]
+n_trials: 8
+start: "2004-01-01"
+author: claude
+created: 2026-11-08
+description: >
+  log of VIX over its trailing 252-session median (FRED VIXCLS), the same score on SPY, IWM,
+  EFA and EEM: positive = implied vol above its normal level, after rule-based selling. Monthly
+  horizon, weekly rebalance.
+thesis:
+  rationale: >-
+    When VIX sits far above its own trailing median, rule-based sellers have cut equity exposure regardless
+    of value, so SPY, IWM, EFA and EEM should earn more over the next month the further VIX has spiked.
+  earns:
+    source: risk_premium
+    detail: >-
+      A liquidity-provision and crash-risk premium for buying from forced sellers at the worst moment,
+      when natural liquidity providers' risk budgets shrink; the forced de-leveragers pay it.
+  fails_when:
+  - when: >-
+      The spike opens a long bear market rather than a forced-flow overshoot (2008)
+    proxy: equity_bear
+  - when: >-
+      Policy backstops and dip-buying close the overshoot before the signal can earn it
+    proxy: qe_expanding
+  - when: The spike reprices genuine credit stress rather than forced selling
+    unmeasured: the lake's credit-spread history starts in 2023

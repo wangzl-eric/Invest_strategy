@@ -1,0 +1,117 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "7cb57f21b7d2ab1a",
+  "kind": "condition",
+  "nw_lag": 5,
+  "primary": "gated minus ungated net return (what the gate adds)",
+  "primary_is_ic": false,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.018244811942585436,
+            "sharpe": 0.629588824720414
+          },
+          "out": {
+            "ann_return": 0.014710214908816065,
+            "sharpe": 0.9686611813517582
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.013820415979045748,
+            "sharpe": 0.2646533304317875
+          },
+          "out": {
+            "ann_return": 0.022880473526076698,
+            "sharpe": 0.690738912406977
+          }
+        }
+      },
+      "description": "From 2021 on: the inflation era in which stock-bond correlation turned positive",
+      "diff": 0.012594654580800321,
+      "diff_t": 0.9210110082934749,
+      "in_mean": 0.00442439596353969,
+      "n_days": 3055,
+      "n_in": 1061,
+      "out_mean": -0.008170258617260635,
+      "outcome": "holds up there",
+      "proxy": "post_2021",
+      "share_in": 0.34729950900163664,
+      "when": "A structural break moves the regime faster than the slow component"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.015973538897757725,
+            "sharpe": 0.5288362979830566
+          },
+          "out": {
+            "ann_return": 0.01593468849470386,
+            "sharpe": 0.7950975106234438
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.010501727482435897,
+            "sharpe": 0.15300701070040634
+          },
+          "out": {
+            "ann_return": 0.02053172325267872,
+            "sharpe": 0.5485835860799808
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": 0.010068846173296717,
+      "diff_t": 0.19025272276099608,
+      "in_mean": 0.005471811415321822,
+      "n_days": 3055,
+      "n_in": 243,
+      "out_mean": -0.004597034757974859,
+      "outcome": "holds up there",
+      "proxy": "vol_spike",
+      "share_in": 0.0795417348608838,
+      "when": "Repeated short spikes in a calm regime that the fast leg chases"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.013467362845009417,
+            "sharpe": 0.8775891088285206
+          },
+          "out": {
+            "ann_return": 0.01793840579984272,
+            "sharpe": 0.7266560195134691
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.014019784707601674,
+            "sharpe": 0.45678581288223286
+          },
+          "out": {
+            "ann_return": 0.024361421723621435,
+            "sharpe": 0.5139359297343858
+          }
+        }
+      },
+      "description": "VIX close below 15: calm, crowded carry",
+      "diff": 0.005870594061186487,
+      "diff_t": 0.4792528671319524,
+      "in_mean": -0.0005524218625922576,
+      "n_days": 3055,
+      "n_in": 1367,
+      "out_mean": -0.006423015923778721,
+      "outcome": "holds up there",
+      "proxy": "low_vol",
+      "share_in": 0.4474631751227496,
+      "when": "Long calm spells in which both components agree"
+    }
+  ],
+  "test": "cond_vol_blend_track_a_rp"
+}

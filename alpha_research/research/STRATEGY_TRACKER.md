@@ -1,9 +1,11 @@
 # Strategy Tracker
+# 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
 # 2026-11-07: WP-2.8 research pack part 3 — notebook ↔ report sync (save hook, exploration addendum), versioned re-runs with held verdict flips, ideas fork
 # 2026-11-07: DX15 re-test of the June reviews under today's standard — sector_rotation_v1 KILL / NON_TRADABLE (dbc75d7c), vol_conditioned_reversal_v1 KILL / NON_TRADABLE (20d2ae78)
 # 2026-11-07: WP-2.8 research pack part 2 — conditional-screen and formal-review packs, native replay stage (05b_native), native replay on every screen PASS
 # 2026-11-07: WP-2.8 research pack (DX14) part 1 — replayable notebook + report + saved stages for every quick screen; 13 screens backfilled
+# 2026-11-07: research autopilot night 2 — IDEA-048 two-speed vol conditional spec pre-registered (SCREEN-048); nothing run
 # 2026-11-06: research autopilot (DX11) — IDEA-040 trend saturation FAIL, IDEA-016 reserve drain FAIL (PROVISIONAL data); SCREEN-040/016
 # 2026-11-05: IDEA-036 threshold-proximity dispersion — conditional gate on the Track A RP core FAIL (pre-registered, SCREEN-036)
 # 2026-11-04: WP-5.1 allocator + rp_trend_book_v1 formal review — FORCED/KILL (IS/OOS); crisis insurance vs vol-matched 60/40
@@ -1425,6 +1427,49 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/research/factory/factory_config.yaml`, `docs/guides/portfolio_construction.md`.
 - Status: COMPLETE
 
+### 2026-11-08 — Research autopilot night 3 (DX11/DX13): SCREEN-048 FAIL; IDEA-051 and IDEA-052 carded and pre-registered
+- Ran (veto window passed 2026-11-08 01:00 SGT, no veto or owner comment): `cond_vol_blend_track_a_rp`
+  (spec 1615ca1adcc4, n_trials 4, `--clock 2025-03-25`), exactly as committed at 405a78a. **FAIL**:
+  Δ Sharpe at matched vol −0.08 (0.11 plain vs 0.02 re-sized), NW t −1.64, BH p 1.00, n = 3,055 days,
+  2013-02 → 2025-03. Crisis months (15 in 9 episodes) −0.89% plain vs −0.95% re-sized at matched vol
+  (paired t −0.78); max drawdown −7.0% vs −8.1% at matched vol; turnover went up (0.85 → 1.05 per
+  year), not down. Native replay at $50k (diagnostic): Sharpe 0.128 plain vs 0.042 re-sized.
+  Reading: the two-speed estimate changed the mix of sleeves but lowered risk-adjusted return and
+  raised turnover, with no crisis benefit; at a monthly rebalance the book's own 63-day window was
+  not the weak point. Recorded as a FAIL, not re-run. Research pack built and checked
+  (`alpha_research/research/conditions/cond_vol_blend_track_a_rp/{notebook.ipynb,report.md}`).
+- Research Inbox empty. Queue had no testable dispatchable card (IDEA-036 screened; IDEA-015/017/014
+  data skips), so two new cards were written from the research brief's recent themes, in our own
+  words: IDEA-051 *dollar-tightens-the-rest-of-the-world* (macro_regime, in_lake) and IDEA-052
+  *vol-spike-sellers-overshoot* (flow_positioning, in_lake); status left `unvalidated` until the run, as for IDEA-048.
+- Pre-registered (not run; run on the 2026-11-09 night unless vetoed):
+  `dollar_trend_idea051` (n_trials 12; minus the 63-session log change of DTWEXBGS on EFA/VGK/EWJ/
+  EEM/INDA/EMB, h21, monthly) and `vol_spike_idea052` (n_trials 8; log VIX over its 252-session
+  median on SPY/IWM/EFA/EEM, h21, weekly). Only signal coverage was computed; no returns looked at.
+- New code: `alpha_research/signals/library/macro_spike.py` (`dollar_trend`, `vol_spike`) with
+  `tests/unit/test_signals_macro_spike.py`.
+- Files: the above, `knowledge/reports/IDEAS.md`, `alpha_research/research/signals/{dollar_trend_idea051,vol_spike_idea052}/signal.yaml`.
+- Status: IN PROGRESS (two specs wait for their veto window)
+
+### 2026-11-07 — Research autopilot night 2 (DX11/DX13): IDEA-048 two-speed vol pre-registered (SCREEN-048), nothing run
+- First night under DX13 (24-hour veto): no Experiments row was Pre-registered from an earlier
+  night, so nothing ran; no open screen PRs; the Research Inbox was empty.
+- Queue: the three dispatchable cards (IDEA-036, IDEA-015, IDEA-017) and IDEA-014 were already
+  screened or skipped for data on night 1; they still show as dispatchable because the queue ranks
+  on card fields. IDEA-007 skipped: its dependent variable (foreign long-end bonds) has no ETF in
+  the core pool (BNDX/EMLC are not ingested), and changing the core pool is the owner's call.
+  IDEA-044 left for later (rationale 2/5, the composite is proprietary, many free proxy choices).
+- Pre-registered (not run): `cond_vol_blend_track_a_rp` (spec 1615ca1adcc4, n_trials 4) —
+  IDEA-048 in conditional mode on the Track A risk-parity core: re-size each ETF by its 63-day vol
+  over Carver's blended vol (0.7 EWMA span 35 + 0.3 its 10-year mean), Sharpe at matched vol,
+  PASS at BH p ≤ 0.067 and a positive delta, `--clock 2025-03-25`. Runs on the 2026-11-08 night
+  unless vetoed in Notion.
+- New code: `vol_blend_ratio` signal (`alpha_research/signals/library/vol_memory.py`) with unit
+  tests. Only the gate was computed to check coverage (live from 2013-01-08); no returns looked at.
+- Files: `alpha_research/signals/library/vol_memory.py`, `tests/unit/test_signals_vol_memory.py`,
+  `alpha_research/research/conditions/cond_vol_blend_track_a_rp/{condition.yaml,preregistration.md}`.
+- Status: COMPLETE (ran 2026-11-08: FAIL, see the 2026-11-08 entry)
+
 ### 2026-11-06 — Research autopilot night 1 (DX11): IDEA-040 and IDEA-016 quick screens, both FAIL (SCREEN-040, SCREEN-016)
 - Run by the nightly research-autopilot task under DX11. Queue top was IDEA-036 (already screened,
   PR #94), then IDEA-015, IDEA-017, IDEA-016, IDEA-040.
@@ -1667,4 +1712,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/reports/IDEAS.md`, the 21 specs and their `report.md` / `failtest.{md,json}`,
   `docs/guides/strategy_thesis.md`, `CLAUDE.md`, `.claude/skills/{idea-card,quick-screen,adversarial-review}`,
   `tests/unit/test_strategy_thesis.py`
+- Follow-up on the owner's go (same day): the autopilot's PR #103 (night 3) predates DX16. main merged
+  into its branch; theses written for IDEA-051 (both: dollar-funding premium + the currency leg read as
+  noise) and IDEA-052 (risk premium: liquidity provision to forced de-leveragers) and copied into
+  `dollar_trend_idea051`, `vol_spike_idea052` and `cond_vol_blend_track_a_rp` (spec hashes unchanged:
+  7c5b5f792e13, c99db7a6f16b, 1615ca1adcc4). The SCREEN-048 gate's fail test: holds up in all three
+  regimes its thesis named (post-2021, vol spikes, calm spells) — the two-speed blend neither helps nor
+  breaks anywhere in particular, consistent with its FAIL.
 - Status: COMPLETE
