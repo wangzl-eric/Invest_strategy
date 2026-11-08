@@ -1350,7 +1350,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 <a id="idea-036"></a>
 ### IDEA-036 · threshold-proximity-dispersion
 
-`signal` · **status: unvalidated** · **10/15**
+`signal` · **status: screened-fail** · **10/15**
 *source:* [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md)
 *applies to:* Panels of correlated futures: global bond futures, global equity index futures, the G10 FX complex, the energy strip.
 <!-- edges -->
