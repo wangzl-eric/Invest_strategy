@@ -167,6 +167,16 @@ _FRED_ENTRIES: list[dict] = [
         "aliases": ("bank total assets", "commercial bank assets"),
     },
     {
+        "id": "BAA10Y",
+        "name": "Moody's Seasoned Baa Corporate Bond Yield Relative to 10-Year Treasury",
+        "aliases": ("baa spread", "baa minus 10y", "baa10y"),
+    },
+    {
+        "id": "NCBEILQ027S",
+        "name": "Nonfinancial Corporate Business; Corporate Equities; Liability, Level (Z.1)",
+        "aliases": ("corporate equities market value", "nonfinancial corporate equity"),
+    },
+    {
         "id": "T10YIE",
         "name": "10-Year Breakeven Inflation Rate",
         "aliases": ("breakeven inflation", "tips spread", "inflation expectations"),
@@ -443,6 +453,8 @@ def auto_detect_source(ticker: str) -> str:
         "TREAS",
         "WRESBAL",
         "TLAACBW",
+        "BAA10Y",
+        "NCBEILQ",
         "VIXCLS",
         "VXVCLS",
         "VVIX",

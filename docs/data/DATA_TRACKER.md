@@ -39,7 +39,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-11-05 · rows 195,154, sessions 1919-01-01 → 2026-11-05 | WARN 2026-11-05 | WARN 2026-11-06 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-11-09 · rows 205,708, sessions 1919-01-01 → 2026-11-09 | WARN 2026-11-09 | WARN 2026-11-06 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
@@ -80,6 +80,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 
 ## Log
+
+### 2026-11-09
+
+- `ingest success` `fred/macro/global/native` — rows 205,708, sessions 1919-01-01 → 2026-11-09 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/global/native` — observations 205,708, 43 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-11-09/report.json))
+- `note` `fred/macro/global/native` — 2026-11-09 (research autopilot, IDEA-017): added BAA10Y (Moody's Baa minus 10y Treasury, daily from 1986, lag 1d) and NCBEILQ027S (Z.1 nonfinancial corporate equities at market value, quarterly, lag 170d); full re-ingest 43 series; verify_fred WARN, no FAIL; BAA10Y clean, NCBEILQ027S gap WARN only on the annual pre-1952 history. Z.1 values are the latest vintage, not real-time vintages. Awaiting owner sign-off; quick screens on them are PROVISIONAL. ([ref](../../data/verification/fred/macro/global/2026-11-09/report.md))
 
 ### 2026-11-07
 

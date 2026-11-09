@@ -1927,13 +1927,14 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-054"></a>
 ### IDEA-054 · oil-shocks-reach-equities-slowly
 
-`signal` · **status: unvalidated** · **11/15**
+`signal` · **status: screened-fail** · **11/15**
 *source:* research brief, 2026-11-05 (oil sell-off and energy de-risking commentary; mechanism restated in our own words)
 *applies to:* Broad equity index ETFs of oil-consuming economies — SPY, EFA, VGK, EWJ, INDA, EEM here; any equity market whose earnings are taxed by the oil price more than they are paid by it.
 <!-- edges -->
 *related:* [IDEA-051](#idea-051) another slow macro state for non-US assets · [IDEA-053](#idea-053) the oil curve itself
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
 *sketch:* minus the 21-session log change of USO (front-month crude oil, lake ETF bars) → the same score on SPY, EFA, VGK, EWJ, INDA, EEM; 21-session horizon, monthly rebalance
+*screen:* 2026-11-09 · **FAIL** · [`oil_shock_idea054`](../../alpha_research/research/signals/oil_shock_idea054/signal.yaml) · spec `667a0b7472e2` · IC 0.050 (NW t 0.74, BH p 0.914); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** A rise in the oil price is a tax on the earnings of oil-consuming economies, but equity investors absorb it only gradually. After oil has risen over a month, broad equity markets of oil importers should earn less over the next month than after oil has fallen.
 **Thesis.**
