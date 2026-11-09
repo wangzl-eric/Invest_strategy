@@ -91,4 +91,47 @@ def oil_shock(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
     return _broadcast(bundle, score.replace([np.inf, -np.inf], np.nan), params)
 
 
-__all__ = ["dollar_trend", "oil_shock", "vol_spike"]
+@signal(
+    "oil_beta_diffusion",
+    example_params={
+        "source": "GLD",
+        "market": "SPY",
+        "beta_window": 63,
+        "window": 21,
+        "targets": ["SPY", "EEM", "TLT"],
+    },
+)
+def oil_beta_diffusion(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
+    """Each target's partial oil beta (controlling for the market) times the oil move.
+
+    IDEA-055 (2026-11-10): score_i,t = b_oil,i,t x (log oil_t - log oil_{t-window}), where
+    b_oil is the coefficient on oil in a rolling ``beta_window``-session OLS of the target's
+    daily log return on the market's and the oil ETF's daily log returns (rows <= t only,
+    full window required). Positive = oil's recent move should lift this market relative to
+    the others once the market finishes pricing its own oil exposure. The market ETF's own
+    partial oil beta is 0 by construction.
+    """
+    src = str(params.get("source", "USO")).upper()
+    mkt = str(params.get("market", "SPY")).upper()
+    win = int(params.get("beta_window", 252))
+    tr = bundle.etf("tr_index").reindex(bundle.calendar)
+    tr = tr.where(tr > 0)
+    rets = np.log(tr).diff()
+    o, m = rets[src], rets[mkt]
+    kw = {"window": win, "min_periods": win}
+    var_m = m.rolling(**kw).var()
+    var_o = o.rolling(**kw).var()
+    cov_mo = m.rolling(**kw).cov(o)
+    det = var_m * var_o - cov_mo**2
+    move = np.log(tr[src]) - np.log(tr[src].shift(int(params.get("window", 21))))
+    out = {}
+    for t in [str(x).upper() for x in params.get("targets", tr.columns)]:
+        z = rets[t]
+        b_oil = (var_m * o.rolling(**kw).cov(z) - cov_mo * m.rolling(**kw).cov(z)) / det
+        out[t] = b_oil * move
+    trace.record("oil_move", move.rename("oil_move"))
+    score = pd.DataFrame(out, index=tr.index)
+    return score.replace([np.inf, -np.inf], np.nan)
+
+
+__all__ = ["dollar_trend", "oil_beta_diffusion", "oil_shock", "vol_spike"]

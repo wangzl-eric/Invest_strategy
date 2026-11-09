@@ -16,7 +16,7 @@
 > kept, with the gap recorded. **Every entry is a transferable mechanism, not a house call** — if it
 > could not be applied to a different market next year, it does not belong here.
 
-*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed. Autopilot pm pass 2026-11-08 — two more from the brief's themes, in our own words: [IDEA-053](#idea-053) (commodity curve carry) and [IDEA-054](#idea-054) (oil shocks reach equities slowly); no existing score changed.*
+*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed. Autopilot pm pass 2026-11-08 — two more from the brief's themes, in our own words: [IDEA-053](#idea-053) (commodity curve carry) and [IDEA-054](#idea-054) (oil shocks reach equities slowly); no existing score changed. Autopilot pass 2026-11-10 — one entry from a recorded lesson (SCREEN-054) in our own words: [IDEA-055](#idea-055) (oil exposure diffuses across markets, the cross-sectional form); no existing score changed.*
 
 ---
 
@@ -143,6 +143,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [047](#idea-047) | `regime` | **vix-term-inversion-depth-is-the-stress-state** | 3 | 4 | 4 | **11** |
 | [051](#idea-051) | `signal` | **dollar-tightens-the-rest-of-the-world** | 4 | 3 | 4 | **11** |
 | [054](#idea-054) | `signal` | **oil-shocks-reach-equities-slowly** | 3 | 3 | 5 | **11** |
+| [055](#idea-055) | `signal` | **oil-exposure-diffuses-across-markets** | 3 | 3 | 5 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [030](#idea-030) | `signal` | **wam-drift-reveals-tenor-demand** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
@@ -1899,7 +1900,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* research brief, 2026-11-05 (commodity positioning and de-risking commentary; mechanism restated in our own words)
 *applies to:* Single-commodity ETFs that hold futures — USO, UNG, GLD, SLV, CPER here, each read off its own CME futures curve; the same read for any futures-backed commodity sleeve.
 <!-- edges -->
-*related:* [IDEA-049](#idea-049) the same carry logic on the Treasury curve · [IDEA-040](#idea-040) positioning, the flow side of the same market · [IDEA-054](#idea-054) what the oil price does to equities
+*related:* [IDEA-049](#idea-049) the same carry logic on the Treasury curve · [IDEA-040](#idea-040) positioning, the flow side of the same market · [IDEA-054](#idea-054) what the oil price does to equities · [IDEA-055](#idea-055) oil exposure across equity markets
 *card:* tradable via `etf` · evidence `novel` · family `carry` · data `in_lake` · role `alpha`
 *sketch:* annualised front-to-next log carry of each underlying CME curve (CL→USO, NG→UNG, GC→GLD, SI→SLV, HG→CPER; lake `futures_curve`) → cross-sectional rank across the five ETFs; 21-session horizon, monthly rebalance
 *screen:* 2026-11-08 · **FAIL** · [`commodity_carry_xs_idea053`](../../alpha_research/research/signals/commodity_carry_xs_idea053/signal.yaml) · spec `b2237c6708d3` · RANK_IC 0.003 (NW t 0.10, BH p 1.0); loses to inverse_vol, momentum_12_1
@@ -1932,7 +1933,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* research brief, 2026-11-05 (oil sell-off and energy de-risking commentary; mechanism restated in our own words)
 *applies to:* Broad equity index ETFs of oil-consuming economies — SPY, EFA, VGK, EWJ, INDA, EEM here; any equity market whose earnings are taxed by the oil price more than they are paid by it.
 <!-- edges -->
-*related:* [IDEA-051](#idea-051) another slow macro state for non-US assets · [IDEA-053](#idea-053) the oil curve itself
+*related:* [IDEA-051](#idea-051) another slow macro state for non-US assets · [IDEA-053](#idea-053) the oil curve itself · [IDEA-055](#idea-055) the cross-sectional form of the same slow reaction
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
 *sketch:* minus the 21-session log change of USO (front-month crude oil, lake ETF bars) → the same score on SPY, EFA, VGK, EWJ, INDA, EEM; 21-session horizon, monthly rebalance
 *screen:* 2026-11-09 · **FAIL** · [`oil_shock_idea054`](../../alpha_research/research/signals/oil_shock_idea054/signal.yaml) · spec `667a0b7472e2` · IC 0.050 (NW t 0.74, BH p 0.914); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period
@@ -1957,6 +1958,40 @@ The source note evidences the second half without stating it: in its 1-month gri
 **Evidence so far.** Published, not ours: Driesprong, Jacobsen & Maat (2008) find monthly oil price changes predict lower stock returns the next month in most developed markets, which they attribute to slow reaction; Hong, Torous & Valkanov (2007) find industry returns, including petroleum, lead the market. Nothing tested here yet. The main risks are decay since publication and USO's roll costs (small over one month against oil's own moves).
 
 **To test later.** The quick screen above to the 2025-03-25 clock; an importer-minus-exporter cross-section (EWJ, INDA, VGK against an energy-heavy market) once one is in the core pool; whether the effect sits in large oil moves only.
+
+---
+
+<a id="idea-055"></a>
+### IDEA-055 · oil-exposure-diffuses-across-markets
+
+`signal` · **status: unvalidated** · **11/15**
+*source:* platform lesson, 2026-11-09 (SCREEN-054 on [IDEA-054](#idea-054): the time-series form lost to the equity drift; its card named a cross-sectional form as the honest next test) · research brief, 2026-11-09 (oil surplus theme)
+*applies to:* The equity ETFs of the core pool — SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO — ranked against each other, so the equity premium they share cancels.
+<!-- edges -->
+*related:* [IDEA-054](#idea-054) the time-series form of the same slow reaction · [IDEA-053](#idea-053) the oil curve itself
+*card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
+*sketch:* each ETF's partial oil beta (252-session OLS of its daily log return on SPY's and USO's) times USO's 21-session log change → cross-sectional score across the 12 core equity ETFs; 21-session horizon, monthly rebalance
+
+**Statement.** Equity markets differ in how much an oil move changes their earnings beyond what it does to the market as a whole: value and emerging-market books hold more energy producers, Japan and India import their oil. If investors price a market's own oil exposure slowly, then after oil has moved, the markets most exposed to that move (net of the market) should keep drifting the same way relative to the others over the next month.
+**Thesis.**
+- *Economic rationale:* An oil move changes the earnings of producers and consumers in opposite directions, but the split across whole markets runs through their sector mix and trade balance, which investors who watch their own market price in only gradually.
+- *What it earns:* **mispricing** — each market's oil exposure beyond the market factor is underpriced right after an oil move and corrected over the next weeks, because attention to a second-order macro channel is limited and a relative bet across whole markets carries country and style risk that limits the arbitrage.
+- *When it fails:*
+  - oil moves on global demand news that lifts every market together, so the relative exposure is small against the shared move · not measurable: no demand-versus-supply decomposition of oil shocks in the lake
+  - a market-wide crash makes every market's moves dominated by the common factor · proxy `equity_bear`
+  - the effect was published and is now priced at once (post-publication decay) · proxy `post_2021`
+
+**Mechanism — who pays, why it persists.** Partial oil betas differ across markets because of sector mix (energy weight in value and EM indices) and trade position (oil importers). When oil moves, the direct effect on energy shares is priced at once, but the knock-on effect on a whole market's earnings is spread across many firms and supply-chain links, and investors who follow one market or style under-react to it (limited attention; gradual diffusion across markets, as in the industry lead-lag literature). The payer is the investor who holds a market through the correction without weighing its oil leg. It persists because the relative bet is noisy month to month and carries the full idiosyncratic risk of each market, and because the betas themselves drift.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | A behavioural under-reaction with a named channel (sector mix, trade balance), but no forced party. |
+| Durability | **3/5** | The lead-lag of oil into stocks is published (2007–2008); decay likely, and the US turning net exporter shifts the betas. |
+| Testability | **5/5** | USO and all 12 equity ETFs are in the lake and the core pool; 2007 to the clock once the 252-session beta is formed. |
+
+**Evidence so far.** Published, not ours: Hong, Torous & Valkanov (2007) find industry returns, including petroleum, lead the market; Driesprong, Jacobsen & Maat (2008) find oil changes predict next-month returns across countries. Ours: [IDEA-054](#idea-054)'s time-series form failed (SCREEN-054) because the equal-weight drift beat it ([VERDICT-014](../brain/VERDICTS.md#verdict-014)); this card tests the cross-sectional form, where that drift cancels.
+
+**To test later.** The quick screen above to the 2025-03-25 clock; a true exporter market (Canada, Norway, Brazil) once one is in the core pool.
 
 ---
 
