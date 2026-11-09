@@ -1754,4 +1754,5 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/{pipeline,__main__}.py`,
   `docs/guides/backtest_output_reference.md`, `tests/unit/test_report_benchmarks.py`,
   `tests/unit/test_professional_report.py`.
+- Owner decision DX20 (same day, "保留声明优先"): the default benchmark stays declared-first — `report_benchmark`, else the manifest `benchmark` ticker, equal-weight universe only when neither is declared. Code unchanged.
 - Status: IN PROGRESS (PR open, Work Item RF-REPORT-1 in review)
