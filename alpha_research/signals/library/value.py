@@ -40,12 +40,12 @@ def _trailing_pct(x: pd.Series, window: int) -> pd.Series:
 @signal(
     "credit_equity_wedge",
     example_params={
-        "spread": "DTB3",
-        "equity_value": "DGS10",
-        "gdp": "DGS2",
-        "window": 252,
+        "spread": "T10Y2Y",
+        "equity_value": "T10Y2Y",
+        "gdp": "DTB3",
+        "window": 20,
         "equity": ["SPY"],
-        "credit": ["EEM", "TLT"],
+        "credit": ["HYG", "TLT"],
     },
 )
 def credit_equity_wedge(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
