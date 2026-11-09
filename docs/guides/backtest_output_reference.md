@@ -28,6 +28,9 @@ plugged into it — you never write backtest plumbing. A node is two files:
    declaring `entrypoint`, `universe`, `params`, `rebalance`, `cost_model`,
    `data_requirements` (price + macro, e.g. FRED `VIXCLS`), `benchmark`, `n_trials`,
    `promotion_rules`. Schema: `alpha_research/backtests/strategies/manifest.py`.
+   Optional, presentation only: `report_benchmark` — a fixed mix such as
+   `{SHY: 0.5, TLT: 0.5}` that both reports plot and measure the excess against,
+   rebalanced on `rebalance.frequency` (not in the spec hash; default: buy & hold).
 
 Then run the shared logic with the node as input — **one command, no other code**:
 
@@ -69,8 +72,10 @@ Every run emits the same comprehensive set:
 | `verdict.md` | human-readable summary (now includes the rich headline metrics) |
 | `review.json` / `review.md` | standardized review payload |
 | `report.md` + `charts/` | **auto-generated, chart-embedded report** (deliverable artifact `02`): equity+drawdown, rolling Sharpe, monthly heatmap, cost sensitivity, return distribution + all metric/gate/significance/sensitivity tables + engine reconciliation. Re-render into a strategy folder with `python -m alpha_research.review report <run_id> --out <folder>`. |
+| main equity chart (both `02` and `03`) | strategy, **benchmark** and **cash (T-bill)** growth of $1, with the **cumulative excess** $S_t/S_0 - B_t/B_0$ shaded green (ahead) / red (behind) on a secondary axis, plus an *Excess vs benchmark* table. Benchmark: the manifest's `report_benchmark` fixed mix (or `--benchmark SHY=0.5,TLT=0.5` on `report` / `report-pro`), else buy & hold of the `benchmark` ticker, else equal-weight buy & hold of the universe. |
 | `03_PROFESSIONAL_REPORT.md` + `charts_pro/` | **auto-generated, presentation-grade report** (additive deliverable artifact `03`, alongside — not replacing — the human `03_PM_REVIEW.md`): return-vs-buy&hold with buy/sell markers, drawdown, parameter stability, signal seasonality decomposition, skew/kurtosis distribution, multi-index beta, rolling & vol-adjusted Sharpe + the signal's mathematical rationale, a methodology/rigor section (horizon, win-probability, data source, engine, qualitative process), and a generated PM review. Re-render with `python -m alpha_research.review report-pro <run_id> --out <folder>`. |
 | `weights.parquet`, `prices.parquet`, `benchmarks.parquet` | support frames for the professional report (effective post-shift weights, universe prices, benchmark price level) — additive; absent → that report degrades gracefully |
+| `risk_free.parquet`, `benchmark_mix_prices.parquet` | report-only inputs (RF-REPORT-1, 2026-11-09): the daily risk-free rate already used for Sharpe (drives the **cash line**) and the prices of the manifest's `report_benchmark` mix. Never fed to a gate or statistic; older bundles without them are filled from the verified lake when re-rendered through the CLI |
 | `quantstats_report.html` | **rich visual tear sheet** (when `quantstats` is installed; degrades gracefully otherwise) |
 
 ### `performance.json` groups (computed in-house, always present)

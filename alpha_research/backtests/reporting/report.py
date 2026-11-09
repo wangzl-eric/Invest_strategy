@@ -4,6 +4,8 @@
 # return distribution) plus metric/gate/stats/sensitivity tables. This is artifact 02 of
 # the canonical strategy deliverable set (docs/guides/backtest_output_reference.md):
 # the report is GENERATED, never hand-written, so formatting is consistent every run.
+# 2026-11-09 (RF-REPORT-1): the equity panel adds a cash line, the benchmark (fixed mix
+# or buy & hold) and the cumulative excess shaded green/red on a secondary axis.
 """Render a comprehensive, chart-embedded backtest report from a saved run bundle."""
 
 from __future__ import annotations
@@ -14,6 +16,15 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from alpha_research.backtests.reporting.benchmarks import (
+    ReportBenchmark,
+    combined_legend,
+    excess_section,
+    excess_summary,
+    load_cash,
+    plot_equity_with_excess,
+    resolve_benchmark,
+)
 from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
@@ -34,6 +45,17 @@ except Exception:  # pragma: no cover - exercised only when matplotlib is missin
 
 def _load_json(path: Path) -> Dict[str, Any]:
     return json.loads(path.read_text()) if path.exists() else {}
+
+
+def _load_yaml(path: Path) -> Dict[str, Any]:
+    if not path.exists():
+        return {}
+    try:
+        import yaml
+
+        return yaml.safe_load(path.read_text()) or {}
+    except Exception:  # pragma: no cover - malformed snapshot
+        return {}
 
 
 def _pct(x: Any, dp: int = 2) -> str:
@@ -57,14 +79,19 @@ def _num(x: Any, dp: int = 3) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _chart_equity_drawdown(equity: pd.Series, path: Path) -> bool:
+def _chart_equity_drawdown(
+    equity: pd.Series,
+    path: Path,
+    benchmark: Optional[ReportBenchmark] = None,
+    cash: Optional[pd.Series] = None,
+) -> bool:
     fig, (ax1, ax2) = plt.subplots(
         2, 1, figsize=(10, 6), sharex=True, gridspec_kw={"height_ratios": [3, 1]}
     )
-    ax1.plot(equity.index, equity.values, color="#1f77b4", lw=1.2)
-    ax1.set_title("Equity curve")
-    ax1.set_ylabel("Portfolio value")
+    _, twin = plot_equity_with_excess(ax1, equity, benchmark, cash, strategy_lw=1.2)
+    ax1.set_title("Equity curve (growth of $1)")
     ax1.grid(alpha=0.3)
+    combined_legend(ax1, twin, ncol=3)
     peak = equity.cummax()
     dd = (equity - peak) / peak
     ax2.fill_between(dd.index, dd.values * 100, 0, color="#d62728", alpha=0.5)
@@ -191,6 +218,8 @@ def render_backtest_report(
     filename: str = "report.md",
     charts_subdir: str = "charts",
     strategy_name: Optional[str] = None,
+    benchmark_mix: Optional[Dict[str, float]] = None,
+    fetch_missing: bool = False,
 ) -> Dict[str, Any]:
     """Render ``02_BACKTEST_REPORT.md`` (+ charts) from a saved run bundle.
 
@@ -198,6 +227,10 @@ def render_backtest_report(
         run_id: the run bundle id under ``run_root``.
         out_dir: where to write the report + charts (default: the run bundle dir).
         filename: report markdown filename (CLI uses ``02_BACKTEST_REPORT.md``).
+        benchmark_mix: fixed mix (ticker -> weight) overriding the manifest's
+            ``report_benchmark`` for the benchmark line and the excess shading.
+        fetch_missing: read the risk-free series / benchmark prices from the verified
+            lake when an older bundle lacks them (the CLI sets this).
     Returns dict with the report path, charts dir, and which charts rendered.
     """
     run_dir = Path(run_root) / run_id
@@ -229,6 +262,20 @@ def render_backtest_report(
         col = "returns" if "returns" in rr.columns else rr.columns[0]
         returns = pd.Series(rr[col].values, index=pd.to_datetime(rr.index))
 
+    benchmark, cash, excess = None, None, {}
+    if equity is not None and len(equity) > 5:
+        manifest = _load_yaml(run_dir / "manifest_snapshot.yaml")
+        idx = pd.DatetimeIndex(equity.index)
+        benchmark = resolve_benchmark(
+            run_dir,
+            manifest,
+            idx,
+            benchmark_mix=benchmark_mix,
+            fetch_missing=fetch_missing,
+        )
+        cash = load_cash(run_dir, idx, fetch_missing=fetch_missing)
+        excess = excess_summary(equity, benchmark, cash)
+
     charts: Dict[str, str] = {}
     if _MPL:
         charts_dir.mkdir(parents=True, exist_ok=True)
@@ -236,7 +283,9 @@ def render_backtest_report(
         if (
             equity is not None
             and len(equity) > 5
-            and _chart_equity_drawdown(equity, charts_dir / "equity_drawdown.png")
+            and _chart_equity_drawdown(
+                equity, charts_dir / "equity_drawdown.png", benchmark, cash
+            )
         ):
             charts["equity_drawdown"] = f"{rel}/equity_drawdown.png"
         if returns is not None and _chart_rolling_sharpe(
@@ -304,6 +353,8 @@ def render_backtest_report(
             "_matplotlib unavailable — charts skipped (tables below)._",
             "",
         ]
+
+    L += excess_section(excess, benchmark)
 
     # Gates
     L += ["## Promotion gates", ""] + _gates_table(gates) + [""]
@@ -388,6 +439,8 @@ def render_backtest_report(
         "charts_dir": str(charts_dir) if charts else None,
         "charts_rendered": list(charts),
         "matplotlib": _MPL,
+        "benchmark": benchmark.label if benchmark else None,
+        "cash_line": cash is not None,
     }
 
 

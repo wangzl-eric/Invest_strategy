@@ -7,6 +7,7 @@ Usage (from repo root, PYTHONPATH=.):
     python -m alpha_research.review run <manifest> --sweep --workers 4
     python -m alpha_research.review report <run_id> --out <strategy_folder>
     python -m alpha_research.review report-pro <run_id> --out <strategy_folder>
+    python -m alpha_research.review report <run_id> --benchmark SHY=0.5,TLT=0.5
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import argparse
 import json
 import sys
 
+from alpha_research.backtests.reporting.benchmarks import parse_mix
 from alpha_research.backtests.reporting.professional_report import (
     render_professional_report,
 )
@@ -32,6 +34,12 @@ def _require_thesis(path: str) -> None:
         require_thesis(load_manifest(path), path)
     except ThesisMissing as exc:
         raise SystemExit(str(exc)) from None
+
+
+_BENCH_HELP = (
+    "Fixed-mix benchmark for the chart and excess, e.g. SHY=0.5,TLT=0.5 (presentation "
+    "only; default: the manifest's report_benchmark, else buy & hold)"
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -79,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Render the chart-embedded backtest report (artifact 02) from a run bundle",
     )
     p_rep.add_argument("run_id", help="Run bundle id under the run root")
+    p_rep.add_argument("--benchmark", default=None, help=_BENCH_HELP)
     p_rep.add_argument(
         "--out",
         default=None,
@@ -96,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Render the professional, presentation-grade report (artifact 03) from a run bundle",
     )
     p_pro.add_argument("run_id", help="Run bundle id under the run root")
+    p_pro.add_argument("--benchmark", default=None, help=_BENCH_HELP)
     p_pro.add_argument(
         "--out",
         default=None,
@@ -138,12 +148,17 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
+    if args.command in ("report", "report-pro"):
+        mix = parse_mix(args.benchmark) if args.benchmark else None
+
     if args.command == "report":
         info = render_backtest_report(
             args.run_id,
             run_root=args.run_root,
             out_dir=args.out,
             filename=args.filename if args.out else "report.md",
+            benchmark_mix=mix,
+            fetch_missing=True,
         )
         print(json.dumps(info, indent=2))
         return 0
@@ -154,6 +169,8 @@ def main(argv: list[str] | None = None) -> int:
             run_root=args.run_root,
             out_dir=args.out,
             filename=args.filename,
+            benchmark_mix=mix,
+            fetch_missing=True,
         )
         print(json.dumps(info, indent=2))
         return 0

@@ -197,6 +197,11 @@ class StrategyManifest(BaseModel):
     # WP-5.1: a mix (ticker -> weight) the review replays vol-matched to the book
     # (benchmark_portfolio.json); tickers are loaded like the benchmark, never traded.
     benchmark_portfolio: Optional[Dict[str, float]] = None
+    # RF-REPORT-1: presentation-only fixed mix (ticker -> weight, sums to 1) the reports
+    # plot and measure cumulative excess against, rebalanced on ``rebalance.frequency``,
+    # e.g. {SHY: 0.5, TLT: 0.5} for a duration rotation. None keeps the buy & hold
+    # default. Never traded, never gated, not in the spec hash.
+    report_benchmark: Optional[Dict[str, float]] = None
     backtest_start: Optional[str] = None  # ISO date
     backtest_end: Optional[str] = None  # ISO date
     n_trials: int = 1  # declared strategy variations tried — feeds DSR honestly
@@ -297,6 +302,17 @@ class StrategyManifest(BaseModel):
             raise ValueError("universe contains duplicate tickers")
         return v
 
+    @field_validator("report_benchmark")
+    @classmethod
+    def _check_report_benchmark(
+        cls, v: Optional[Dict[str, float]]
+    ) -> Optional[Dict[str, float]]:
+        if v is None:
+            return v
+        from alpha_research.backtests.reporting.benchmarks import normalize_mix
+
+        return normalize_mix(v)
+
     @field_validator("n_trials")
     @classmethod
     def _check_n_trials(cls, v: int) -> int:
@@ -326,8 +342,9 @@ class StrategyManifest(BaseModel):
 
     def to_yaml(self) -> str:
         data = self.model_dump(mode="json", by_alias=True)
-        if data.get("thesis") is None:
-            data.pop("thesis", None)
+        for key in ("thesis", "report_benchmark"):  # absent stays absent
+            if data.get(key) is None:
+                data.pop(key, None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:

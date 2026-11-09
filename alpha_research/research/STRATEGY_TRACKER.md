@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-09: RF-REPORT-1 — backtest reports gain a cash line, cumulative excess shading and an optional fixed-mix report benchmark (presentation only)
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
@@ -1732,3 +1733,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `failtest.*`, `docs/guides/{research_pack,strategy_thesis}.md`, `CLAUDE.md`, skills quick-screen and
   adversarial-review, `tests/unit/test_thesis_pack_checks.py`.
 - Status: COMPLETE
+
+### 2026-11-09 — RF-REPORT-1: cash line, cumulative-excess shading and fixed-mix benchmark in the backtest reports
+- Owner note on two Article Library posts (2026-11-09): borrow the blogger's backtest-chart style. Presentation
+  only — no gate, kill threshold, statistic or promotion rule changed.
+- Both `02_BACKTEST_REPORT.md` and `03_PROFESSIONAL_REPORT.md` main charts now show strategy, benchmark and a
+  **cash (T-bill) line** (the DTB3 series already used for Sharpe, growth of $1), with the **cumulative
+  excess** $E_t = S_t/S_0 - B_t/B_0$ shaded green (ahead) / red (behind) on a secondary axis, plus an
+  *Excess vs benchmark* table (total return, CAGR, max DD, final excess, monthly hit rate).
+- New optional manifest field `report_benchmark` (ticker → weight, sums to 1), e.g. `{SHY: 0.5, TLT: 0.5}`
+  for a duration rotation: a frictionless fixed mix rebalanced on the strategy's `rebalance.frequency`.
+  Default `None` keeps the existing buy & hold (manifest `benchmark` ticker, else equal-weight universe).
+  Not in the spec hash; no pool manifest changed. `report` / `report-pro` take `--benchmark SHY=0.5,TLT=0.5`
+  and fill older bundles' missing inputs from the verified lake. The review writes `risk_free.parquet` and
+  (when declared) `benchmark_mix_prices.parquet`; the mix is loaded separately from the review's price
+  frame, so QC, lineage and every statistic are unchanged.
+- Demo (not committed, run bundles are git-ignored): rp_trend_book_v1 `d8cba4eb` re-rendered against a fixed
+  60/40 SPY/IEF mix and sector_rotation_v1 `dbc75d7c` against SPY buy & hold.
+- Files: `alpha_research/backtests/reporting/{benchmarks,report,professional_report}.py`,
+  `alpha_research/backtests/strategies/manifest.py`, `alpha_research/review/{pipeline,__main__}.py`,
+  `docs/guides/backtest_output_reference.md`, `tests/unit/test_report_benchmarks.py`,
+  `tests/unit/test_professional_report.py`.
+- Status: IN PROGRESS (PR open, Work Item RF-REPORT-1 in review)

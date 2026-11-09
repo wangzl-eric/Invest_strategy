@@ -279,7 +279,7 @@ def test_render_professional_report_full(tmp_path):
         for c in info["charts_rendered"]:
             assert (out / "charts_pro" / f"{c}.png").exists()
         assert (
-            "![Cumulative Return vs. Buy & Hold](charts_pro/return_vs_buyhold.png)"
+            "![Cumulative Return vs. Benchmark & Cash](charts_pro/return_vs_buyhold.png)"
             in report
         )
 

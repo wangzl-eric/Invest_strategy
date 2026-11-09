@@ -8,6 +8,9 @@
 # caller chooses to drop them in the bundle (weights.parquet, prices.parquet,
 # benchmarks.parquet). Everything degrades gracefully when an input is absent, so the
 # report is always a valid markdown file.
+# 2026-11-09 (RF-REPORT-1): the return chart adds a cash line, the benchmark (fixed mix
+# from the manifest's report_benchmark, else buy & hold) and the cumulative excess shaded
+# green/red on a secondary axis, plus an "Excess vs benchmark" table.
 """Render an elegant, presentation-grade backtest report (artifact 03).
 
 ``render_professional_report(run_id, ...)`` turns a saved run bundle into a clean,
@@ -35,6 +38,15 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
+from alpha_research.backtests.reporting.benchmarks import (
+    ReportBenchmark,
+    combined_legend,
+    excess_section,
+    excess_summary,
+    load_cash,
+    plot_equity_with_excess,
+    resolve_benchmark,
+)
 from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
@@ -265,35 +277,16 @@ def _style(ax) -> None:
 
 def _chart_return_vs_buyhold(
     strat_equity: pd.Series,
-    buyhold_equity: Optional[pd.Series],
+    benchmark: Optional[ReportBenchmark],
     buys: pd.DatetimeIndex,
     sells: pd.DatetimeIndex,
     path: Path,
+    cash: Optional[pd.Series] = None,
 ) -> bool:
     if strat_equity is None or len(strat_equity) < 5:
         return False
-    base = strat_equity / strat_equity.iloc[0]
-    fig, ax = plt.subplots(figsize=(11, 4.2))
-    ax.plot(
-        base.index,
-        base.values,
-        color=_C["strategy"],
-        lw=1.6,
-        label="Strategy",
-        zorder=3,
-    )
-    if buyhold_equity is not None and len(buyhold_equity) > 5:
-        bh = buyhold_equity.reindex(base.index).ffill()
-        bh = bh / bh.dropna().iloc[0]
-        ax.plot(
-            bh.index,
-            bh.values,
-            color=_C["buyhold"],
-            lw=1.4,
-            ls="--",
-            label="Buy & hold",
-            zorder=2,
-        )
+    fig, ax = plt.subplots(figsize=(11, 4.6))
+    base, twin = plot_equity_with_excess(ax, strat_equity, benchmark, cash)
     for dts, marker, color, label in (
         (buys, "^", _C["buy"], "Buy"),
         (sells, "v", _C["sell"], "Sell"),
@@ -311,11 +304,11 @@ def _chart_return_vs_buyhold(
                 zorder=4,
                 label=label,
             )
+    vs = benchmark.label if benchmark is not None else "buy & hold"
     ax.set_title(
-        "Cumulative return — strategy vs. buy & hold", fontsize=12, fontweight="bold"
+        f"Cumulative return — strategy vs. {vs}", fontsize=12, fontweight="bold"
     )
-    ax.set_ylabel("Growth of $1")
-    ax.legend(frameon=False, fontsize=9, ncol=4, loc="upper left")
+    combined_legend(ax, twin, ncol=4, fontsize=8.5)
     _style(ax)
     fig.tight_layout()
     fig.savefig(path, dpi=120)
@@ -914,8 +907,14 @@ def render_professional_report(
     filename: str = "03_PROFESSIONAL_REPORT.md",
     charts_subdir: str = "charts_pro",
     strategy_name: Optional[str] = None,
+    benchmark_mix: Optional[Dict[str, float]] = None,
+    fetch_missing: bool = False,
 ) -> Dict[str, Any]:
     """Render the professional report (artifact 03) from a saved run bundle.
+
+    ``benchmark_mix`` overrides the manifest's ``report_benchmark`` fixed mix for the
+    benchmark line and the excess shading; ``fetch_missing`` reads the risk-free series
+    and benchmark prices from the verified lake when an older bundle lacks them.
 
     Consumes the standard bundle artifacts and, when present, the optional richer
     artifacts ``weights.parquet`` (date × ticker effective weights), ``prices.parquet``
@@ -948,17 +947,22 @@ def render_professional_report(
 
     # Optional richer artifacts (degrade gracefully when absent).
     weights = _frame_from_parquet(run_dir / "weights.parquet")
-    prices = _frame_from_parquet(run_dir / "prices.parquet")
     benchmarks = _frame_from_parquet(run_dir / "benchmarks.parquet")
 
-    # Buy-and-hold reference: first benchmark index, else equal-weight of the universe.
-    buyhold_equity = None
-    if benchmarks is not None and benchmarks.shape[1] >= 1:
-        bh_px = benchmarks.iloc[:, 0]
-        buyhold_equity = bh_px / bh_px.dropna().iloc[0]
-    elif prices is not None and prices.shape[1] >= 1:
-        ew = prices.div(prices.iloc[0]).mean(axis=1)
-        buyhold_equity = ew
+    # Benchmark line: a declared fixed mix, else buy & hold of the manifest benchmark,
+    # else equal-weight buy & hold of the universe; plus the cash (T-bill) line.
+    benchmark, cash, excess = None, None, {}
+    if equity is not None and len(equity) > 5:
+        idx = pd.DatetimeIndex(equity.index)
+        benchmark = resolve_benchmark(
+            run_dir,
+            manifest,
+            idx,
+            benchmark_mix=benchmark_mix,
+            fetch_missing=fetch_missing,
+        )
+        cash = load_cash(run_dir, idx, fetch_missing=fetch_missing)
+        excess = excess_summary(equity, benchmark, cash)
 
     buys, sells = (pd.DatetimeIndex([]), pd.DatetimeIndex([]))
     if weights is not None and not weights.empty:
@@ -999,10 +1003,11 @@ def render_professional_report(
             "return_vs_buyhold",
             _chart_return_vs_buyhold(
                 equity,
-                buyhold_equity,
+                benchmark,
                 buys,
                 sells,
                 charts_dir / "return_vs_buyhold.png",
+                cash,
             ),
         )
         _do("drawdown", _chart_drawdown(equity, charts_dir / "drawdown.png"))
@@ -1080,9 +1085,11 @@ def render_professional_report(
         for key, title, caption in [
             (
                 "return_vs_buyhold",
-                "Cumulative Return vs. Buy & Hold",
-                "Strategy growth of $1 against a passive buy-and-hold benchmark; "
-                "▲ buys and ▼ sells mark the largest net-exposure changes.",
+                "Cumulative Return vs. Benchmark & Cash",
+                "Strategy growth of $1 against the benchmark and cash (T-bill); "
+                "▲ buys and ▼ sells mark the largest net-exposure changes; the shaded "
+                "area (right axis) is the cumulative excess vs the benchmark — green "
+                "ahead, red behind.",
             ),
             (
                 "drawdown",
@@ -1133,6 +1140,8 @@ def render_professional_report(
             "_matplotlib unavailable — charts skipped; tables below carry the numbers._",
             "",
         ]
+
+    L += excess_section(excess, benchmark)
 
     # Statistical moments & formulas
     L += _statistics_formula_section(perf)
@@ -1211,6 +1220,8 @@ def render_professional_report(
         "matplotlib": _MPL,
         "betas": betas,
         "param_volatility": param_vol,
+        "benchmark": benchmark.label if benchmark else None,
+        "cash_line": cash is not None,
     }
 
 

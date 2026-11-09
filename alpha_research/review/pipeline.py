@@ -1423,6 +1423,26 @@ def run_review(
             )
     except Exception as exc:  # pragma: no cover - defensive
         logger.warning("Failed to write professional-report support artifacts: %s", exc)
+    # RF-REPORT-1 (presentation only): the cash line uses the same risk-free series as
+    # Sharpe; a declared report_benchmark mix is loaded on its own — never into
+    # ``prices`` — so QC, lineage and every statistic above are unchanged.
+    try:
+        if rf_daily is not None:
+            _plain(rf_daily.to_frame("rf_daily")).to_parquet(
+                run_dir / "risk_free.parquet", engine="pyarrow"
+            )
+        if manifest.report_benchmark:
+            mix_tickers = list(manifest.report_benchmark)
+            mix_px = prices.reindex(columns=mix_tickers)
+            if mix_px.isna().all().any():
+                mix_px = price_loader(
+                    mix_tickers, start, str(prices.index.max().date())
+                )
+            _plain(mix_px.loc[: prices.index.max()]).to_parquet(
+                run_dir / "benchmark_mix_prices.parquet", engine="pyarrow"
+            )
+    except Exception as exc:  # never fail a completed review on a display input
+        logger.warning("Failed to write report benchmark inputs: %s", exc)
 
     # Auto-render the chart-embedded markdown report (deliverable artifact 02) into the
     # run bundle. Never fail a completed review on report rendering.
