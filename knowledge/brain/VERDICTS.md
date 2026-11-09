@@ -235,15 +235,16 @@ guessed at.**
 <a id="verdict-014"></a>
 ### VERDICT-014 · time-series timing of long-only ETFs — REJECTED (pattern)
 
-`macro` · 2026-11-09 · **REJECTED** (four quick screens, one lesson)
+`macro` · 2026-11-09 · **REJECTED** (five quick screens, one lesson)
 
-**What happened.** Four time-series timing signals, each a single macro or positioning state applied to
+**What happened.** Five time-series timing signals, each a single macro or positioning state applied to
 a long-only ETF book, failed the quick screen the same way: the equal-weight baseline's IC was larger
 than the signal's, so the signal added no information beyond holding the book.
 IDEA-016 reserve drain (IC 0.148 vs equal-weight 0.182, [Experiments](https://app.notion.com/p/41004b45ecf3819bbf10d563148a1d4a)),
 IDEA-040 trend saturation (IC −0.044, wrong sign, [Experiments](https://app.notion.com/p/41004b45ecf381c9acd1e0b6b36946cd)),
 IDEA-051 dollar trend (IC −0.038 vs 0.081, [Experiments](https://app.notion.com/p/41104b45ecf381b9bbe2dca2a615d428)),
-IDEA-052 VIX spike (IC 0.076 vs 0.121, [Experiments](https://app.notion.com/p/41104b45ecf381d38beffde58f3f16da)).
+IDEA-052 VIX spike (IC 0.076 vs 0.121, [Experiments](https://app.notion.com/p/41104b45ecf381d38beffde58f3f16da)),
+IDEA-054 oil shock, added 2026-11-09 pm (IC 0.050 vs equal-weight 0.095, [Experiments](https://app.notion.com/p/41204b45ecf38114b048d55c8134c357)).
 
 **Transferable lesson.** On a long-only ETF book, the time-series IC of a slow state is dominated by
 the assets' own drift: any score that is positive most of the time inherits the equity premium, and the
@@ -253,7 +254,8 @@ quickest pre-check is whether the score is mostly one sign. Cross-sectional or m
 
 **Bears on.** [VERDICT-001](#verdict-001) · [VERDICT-002](#verdict-002) ·
 [IDEA-016](../reports/IDEAS.md#idea-016) · [IDEA-040](../reports/IDEAS.md#idea-040) ·
-[IDEA-051](../reports/IDEAS.md#idea-051) · [IDEA-052](../reports/IDEAS.md#idea-052)
+[IDEA-051](../reports/IDEAS.md#idea-051) · [IDEA-052](../reports/IDEAS.md#idea-052) ·
+[IDEA-054](../reports/IDEAS.md#idea-054)
 
 ---
 

@@ -765,7 +765,7 @@ lines freely — which is why the graph is one component rather than six.*
 
 **Evidence so far.** In-sample, one country, one date: FY2025 effective rate 0.8% vs nominal growth 3.9%, the widest gap since 1980, producing ~-7pp/year of debt/GDP decline, with an asserted 10-15 year refinancing runway. One genuinely out-of-sample observation cuts against the benign reading: the note was written at a 10Y JGB of 2.0% in Jan 2026, and the platform's live pull shows 2.65% by the April 2026 reference month — the marginal rate is rising faster than assumed, shortening the runway. One observation, not a test.
 
-**To test later.** FRED FYOINT, GFDEBTN, nominal GDP to build r_effective; the IRLTLT01*M156N long-yield family for the marginal rate; national DMO issuance/maturity calendars for the redemption profile (public, not in lake). Corporate: issuer interest expense plus maturity schedules from Compustat/CapIQ.
+*2026-11-09 (research autopilot run 6 pm):* left untested this run — the card's signal is the maturity calendar (debt maturing within N years), and no free source in reach has it (sovereign DMO calendars need a scraper; corporate schedules are proprietary); a timing version on HYG/LQD without it would also be the long-only state that VERDICT-014 already rejects. **To test later.** FRED FYOINT, GFDEBTN, nominal GDP to build r_effective; the IRLTLT01*M156N long-yield family for the marginal rate; national DMO issuance/maturity calendars for the redemption profile (public, not in lake). Corporate: issuer interest expense plus maturity schedules from Compustat/CapIQ.
 
 <a id="idea-016"></a>
 ### IDEA-016 · flat-balance-sheet-is-tightening
@@ -804,7 +804,7 @@ lines freely — which is why the graph is one component rather than six.*
 <a id="idea-017"></a>
 ### IDEA-017 · capital-structure-valuation-wedge
 
-`signal` · **status: unvalidated** · **11/15**
+`signal` · **status: screened-fail** · **11/15**
 *source:* [2026/07 · crossasset_gs_goal-kickstart_2026-07-27](private/2026/07/crossasset_gs_goal-kickstart_2026-07-27.md)
 *applies to:* US/EUR IG and HY credit vs equity of the same issuer universe. Generalizes wherever a capped and an uncapped claim on the same cash flows are separately benchmarked (preferreds vs common, mezzanine vs equity tranche, sub debt vs equity).
 <!-- edges -->
@@ -813,6 +813,7 @@ lines freely — which is why the graph is one component rather than six.*
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
 *card:* tradable via `etf` · evidence `novel` · family `value` · data `reachable` · role `alpha`
 *sketch:* HY OAS percentile vs equity valuation percentile → rotate corporate risk between HYG and SPY
+*screen:* 2026-11-09 · **FAIL** · [`credit_equity_wedge_idea017`](../../alpha_research/research/signals/credit_equity_wedge_idea017/signal.yaml) · spec `6b4613fc0728` · RANK_IC -0.104 (NW t -1.60, BH p 1.0); loses to momentum_12_1; half-life below the rebalance period · PROVISIONAL data: BAA10Y and NCBEILQ027S ingested 2026-11-09, awaiting owner sign-off
 
 **Statement.** When credit spreads sit in their richest decile while equity multiples sit near their historical median, allocate corporate risk to equity rather than credit: both are claims on the same firms' cash flows, but the capped instrument offers historically thin compensation while the uncapped one does not. The percentile SPREAD between the two, not either level in isolation, is the signal.
 **Thesis.**

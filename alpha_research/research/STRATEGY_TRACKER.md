@@ -1780,3 +1780,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Merged PR #106 and #107 branches into this run's branch (tracker-only conflicts, both sides kept).
 - Files: `alpha_research/research/signals/{dollar_trend_idea051,vol_spike_idea052,commodity_carry_xs_idea053}/` packs, `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, this file.
 - Status: COMPLETE
+
+### 2026-11-09 — Research autopilot run 6 pm: SCREEN-054 FAIL (IDEA-054 oil shock); goal IDEA-017 credit-vs-equity wedge → SCREEN-055 FAIL (PROVISIONAL)
+- Step 2 (pre-DX18 spec): ran SCREEN-054 `oil_shock_idea054` (spec 667a0b7472e2, n_trials 8, pre-registered 661bd88) once at
+  `--clock 2025-03-25`: **FAIL** — IC 0.050 at h21, NW t 0.74, BH p 0.914; loses to equal-weight (IC 0.095), inverse-vol
+  (0.065) and 12-1 momentum; folds 3/5 positive; half-life 7.3d. Fifth case of VERDICT-014 (long-only timing IC is drift);
+  VERDICT-014 updated. Research pack built and checked.
+- Goal: does IDEA-017's credit-vs-equity valuation wedge pick the better corporate claim? (IDEA-015, top of the queue, left
+  untested: its signal is the debt-maturity calendar, which no free source has; noted on the card.)
+  - Data: added FRED BAA10Y (Moody's Baa − 10y, 1986+, lag 1d) and Z.1 NCBEILQ027S (nonfinancial corporate equities at market
+    value, lag 170d) to the PIT table and ticker map; full FRED re-ingest (43 series); verify_fred WARN, no FAIL; tracker note.
+    Awaiting owner sign-off, so the screen is PROVISIONAL.
+  - Spec `credit_equity_wedge_idea017` (6b4613fc0728, n_trials 16, family value, pre-registered and pushed in bc7fcb5):
+    w = (1 − 10y pct of BAA10Y) − 10y pct of equity value / GDP; +w on SPY, −w on HYG and LQD; cross-sectional (VERDICT-014),
+    h63, monthly rebalance. New signal `alpha_research/signals/library/value.py`.
+  - **FAIL** — rank IC −0.104 at h63 (wrong sign), NW t −1.60, BH p 1.0; loses to 12-1 momentum (rank IC 0.144); 2/5 folds
+    positive. Fail test: the wedge fails significantly inside `qe_expanding` (IC −0.300 vs 0.014 outside, in − out t −2.76),
+    as the thesis said it would, and is about zero elsewhere.
+- PR #108 (run 5 am, carries #106/#107): unit suite green (1800 passed), CLEAN; `gh pr merge` refused by the permission
+  check, left ready. Merged its branch into this run's branch.
+- Files: `alpha_research/quant_data/{pit,ticker_map}.py`, `alpha_research/signals/library/value.py`,
+  `alpha_research/research/signals/{oil_shock_idea054,credit_equity_wedge_idea017}/`, `data/verification/fred/macro/global/2026-11-09/`,
+  `docs/data/{ledger.jsonl,DATA_TRACKER.md}`, `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, this file.
+- Status: COMPLETE
