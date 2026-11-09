@@ -259,6 +259,30 @@ quickest pre-check is whether the score is mostly one sign. Cross-sectional or m
 
 ---
 
+<a id="verdict-015"></a>
+### VERDICT-015 · oil-to-equity slow reaction on ETFs — REJECTED (pattern)
+
+`macro` · 2026-11-10 · **REJECTED** (two quick screens, one mechanism in two forms)
+
+**What happened.** The published claim that equity markets price oil moves in slowly was tested twice
+on the core-pool ETFs, at a one-month horizon. As a time-series state (IDEA-054, minus the 21-day USO
+change on six broad equity ETFs) it lost to the equal-weight drift (IC 0.050 vs 0.095,
+[Experiments](https://app.notion.com/p/41204b45ecf38114b048d55c8134c357)); in the cross-sectional form
+that cancels the drift (IDEA-055, each ETF's partial oil beta net of SPY times the USO move, ranked across
+12 equity ETFs) it was zero and slightly wrong-signed (rank IC −0.013, NW t −0.63, folds 2/5 positive,
+[Experiments](https://app.notion.com/p/41304b45ecf38136ae31c0654dab4dca)).
+
+**Transferable lesson.** Removing the drift did not uncover an effect: at the ETF and monthly level the
+oil leg of each market is already in its price. The published under-reaction (2007–2008 papers, country
+indices and industries) does not survive as a tradable ETF signal after 2007. A third oil-diffusion card
+needs a genuinely different object (true exporter markets, industries, large-move events only), not
+another horizon or window.
+
+**Bears on.** [VERDICT-014](#verdict-014) ·
+[IDEA-054](../reports/IDEAS.md#idea-054) · [IDEA-055](../reports/IDEAS.md#idea-055)
+
+---
+
 ## Open loops
 
 | Loop | Why it is open |

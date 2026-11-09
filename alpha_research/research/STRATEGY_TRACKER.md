@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-10: research autopilot run 7 am — IDEA-055 oil exposure across markets carded, pre-registered and screened (SCREEN-056 FAIL); VERDICT-015
 # 2026-11-09: research autopilot run 5 am — SCREEN-051/052/053 run: IDEA-051 dollar trend, IDEA-052 VIX spike, IDEA-053 commodity carry all FAIL; VERDICT-014 (long-only timing IC is drift)
 # 2026-11-09: IDEA-036 card status set to screened-fail (its conditional screen SCREEN-036 failed); it no longer shows as dispatchable
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
@@ -1802,4 +1803,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/quant_data/{pit,ticker_map}.py`, `alpha_research/signals/library/value.py`,
   `alpha_research/research/signals/{oil_shock_idea054,credit_equity_wedge_idea017}/`, `data/verification/fred/macro/global/2026-11-09/`,
   `docs/data/{ledger.jsonl,DATA_TRACKER.md}`, `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, this file.
+- Status: COMPLETE
+
+### 2026-11-10 — Research autopilot run 7 am: goal IDEA-055 oil exposure across markets → SCREEN-056 FAIL; VERDICT-015
+- Step 1: PR #109 (run 6 pm; carries #108, #106, #107) merged into this run's branch unchanged. `research_pack check --all`:
+  every recorded pack OK, no FAIL, no NOTE held for sign-off. No Experiments row left Pre-registered; Research Inbox empty.
+- Lessons read (Experiments, VERDICTS, RF-AUTO): VERDICT-014 (time-series ETF IC is drift → test cross-sectionally);
+  SCREEN-054 (its card named the cross-sectional oil form as the honest next test); SCREEN-053 (few ETFs leave a rank no
+  room); IDEA-008 (control market beta); IDEA-016 (count only considered variants).
+- Picks: queue top IDEA-015 / IDEA-014 / IDEA-007 / IDEA-044 skipped for the reasons recorded in runs 1–6 (no free maturity
+  calendar; SOFR−IORB under 4 years; BNDX/EMLC not in the core pool; rationale 2/5). New card IDEA-055
+  *oil-exposure-diffuses-across-markets* (macro_regime, in_lake), from the SCREEN-054 lesson, in our own words.
+- Spec `oil_beta_diffusion_idea055` (689f35810c6c, n_trials 24 = 16 own variants + 8 of SCREEN-054; pre-registered and pushed
+  in 24dfd92): partial oil beta (252d OLS of each ETF on SPY and USO) × 21d USO log change, cross-sectional across the 12 core
+  equity ETFs, h21, monthly rebalance. New signal `oil_beta_diffusion` in `alpha_research/signals/library/macro_spike.py`.
+- **FAIL** — rank IC −0.013 at h21, NW t −0.63, BH p 1.0; loses to inverse-vol (−0.009) and 12-1 momentum (−0.008); folds
+  2/5 positive; half-life 0d; net Sharpe −0.25. Fail test: weaker in `equity_bear` (−0.061 vs −0.009, t −0.73), no
+  post-2021 decay to explain (0.001 vs −0.017). Research pack built and checked; card screened-fail.
+- Lesson: removing the drift uncovered nothing — the oil leg of each market is already priced at the ETF/monthly level.
+  VERDICT-015 (IDEA-054 + IDEA-055) added; extends VERDICT-014 (a cross-sectional form does not rescue a slow macro state).
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, `alpha_research/signals/library/macro_spike.py`,
+  `alpha_research/research/signals/oil_beta_diffusion_idea055/`.
 - Status: COMPLETE

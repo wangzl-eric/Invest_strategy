@@ -1964,13 +1964,14 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-055"></a>
 ### IDEA-055 · oil-exposure-diffuses-across-markets
 
-`signal` · **status: unvalidated** · **11/15**
+`signal` · **status: screened-fail** · **11/15**
 *source:* platform lesson, 2026-11-09 (SCREEN-054 on [IDEA-054](#idea-054): the time-series form lost to the equity drift; its card named a cross-sectional form as the honest next test) · research brief, 2026-11-09 (oil surplus theme)
 *applies to:* The equity ETFs of the core pool — SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO — ranked against each other, so the equity premium they share cancels.
 <!-- edges -->
 *related:* [IDEA-054](#idea-054) the time-series form of the same slow reaction · [IDEA-053](#idea-053) the oil curve itself
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
 *sketch:* each ETF's partial oil beta (252-session OLS of its daily log return on SPY's and USO's) times USO's 21-session log change → cross-sectional score across the 12 core equity ETFs; 21-session horizon, monthly rebalance
+*screen:* 2026-11-09 · **FAIL** · [`oil_beta_diffusion_idea055`](../../alpha_research/research/signals/oil_beta_diffusion_idea055/signal.yaml) · spec `689f35810c6c` · RANK_IC -0.013 (NW t -0.63, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** Equity markets differ in how much an oil move changes their earnings beyond what it does to the market as a whole: value and emerging-market books hold more energy producers, Japan and India import their oil. If investors price a market's own oil exposure slowly, then after oil has moved, the markets most exposed to that move (net of the market) should keep drifting the same way relative to the others over the next month.
 **Thesis.**
