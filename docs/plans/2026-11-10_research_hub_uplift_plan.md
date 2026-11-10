@@ -45,7 +45,7 @@ The owner sets the agenda and approves promotions; nothing else should need the 
 | 1 | Hours, next three months | About 70% research factory including the paper loop, 20% knowledge studies that feed it, 10% dashboard fixes only; no new dashboard features until G5 | DX21 |
 | 2 | Reporting and record-keeping features | Frozen until a stream passes the gates unforced; bug fixes and the ledger consolidation allowed | DX21 |
 | 3 | Gates | Unchanged. Trials go mainly to documented-tier premia (DSR bar 0.80) and to "does this improve the book" tests, with a power estimate before each trial | DX21 |
-| 4 | Data budget | A cap of about $50 a month replaces $0; every purchase needs a written case. `factory_config.yaml` still says 0 until the owner approves that edit | DX22 |
+| 4 | Data budget | A cap of about $50 a month replaces $0; every purchase needs a written case. `factory_config.yaml` edited 0 → 50 on 2026-11-10 with the owner's approval | DX22 |
 | 5 | Futures | Research now (engine economics, long-short screens on the frozen CME history); paper and live trading stay in Phase 6 | DX22 |
 | 6 | Universe | Revise the core-pool rule once, re-run it to about 50–60 ETFs, commit with a tracker entry; no ad hoc additions | DX22 |
 | 7 | Autopilot cadence | At most about 3 screens a week, each with a written prior; other runs do data, triage and replication | DX23 |
@@ -115,7 +115,7 @@ MLflow, a vector database, an agent framework, new report formats, new dashboard
 1. Merge the #106–#113 stack (RF-AUTO decision 1) and sign off the 2026-11-09 FRED re-ingest.
 2. ~~Say whether the `research-autopilot` scheduled prompt may be changed to the weekly trial budget.~~
    Done 2026-11-10 (owner's go in chat).
-3. Approve the `factory_config.yaml` edit `data.budget_usd_month: 0 → 50` (`UP-7`).
+3. ~~Approve the `factory_config.yaml` edit `data.budget_usd_month: 0 → 50` (`UP-7`).~~ Done 2026-11-10.
 4. Accept or drop each of `UP-1`…`UP-10` in Notion (Proposed → Not started).
 
 ## 7. Limits of the review

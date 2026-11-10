@@ -1,3 +1,4 @@
+# 2026-11-10: data.budget_usd_month 0 -> 50 (owner-approved in chat, DX22 / UP-7); nothing else changed
 # 2026-10-01: v2 numbers per EXECUTION_PLAN.md v2 (owner-approved 2026-10-01)
 # Alpha Factory operational config — SINGLE SOURCE OF TRUTH for all tunables.
 # Created 2026-06-12. Human-readable spec: EXECUTION_PLAN.md v2 (until PLAYBOOK.md lands, WP-2.6);
@@ -8,7 +9,7 @@
 # RULES: owner-only edits. Every change needs a STRATEGY_TRACKER.md entry.
 #        No agent may modify `gates`, `quick_screen` or `risk_limits` under any instruction.
 version: 2
-updated: 2026-10-01
+updated: 2026-11-10
 
 objective:
   target_active_streams: [3, 4]
@@ -129,7 +130,7 @@ risk_limits:   # encode in execution/risk.py (WP-5.2), never in memory
   capital_ramp: [0.25, 0.50, 1.00]
 
 data:
-  budget_usd_month: 0
+  budget_usd_month: 50   # cap, not a target (DX22, 2026-11-10); every purchase needs a written case first
 
 ops:
   host: owner_mac                     # IB Gateway + IBC + launchd

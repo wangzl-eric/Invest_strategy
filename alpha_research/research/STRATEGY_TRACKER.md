@@ -1756,6 +1756,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Work packages `UP-1`…`UP-10` created in Notion as *Proposed* (ledger in git, CI + auto-merge, repo
   move, autopilot v3, core-pool revision, futures research layer, data budget process, planted-signal
   harness, agent lanes, paper loop pulled forward). None started.
-- Files: `docs/plans/2026-11-10_research_hub_uplift_plan.md` (new), this entry. No code, config,
-  gate or spec changed; no trial run.
+- `factory_config.yaml`: `data.budget_usd_month` 0 → 50 (owner-approved in chat the same day, DX22 /
+  UP-7; a cap, each purchase still needs a written case; nothing reads the value in code today). No
+  gate, kill threshold, quick-screen or risk-limit value touched.
+- Files: `docs/plans/2026-11-10_research_hub_uplift_plan.md` (new),
+  `alpha_research/research/factory/factory_config.yaml` (one value), this entry. No code, gate or
+  spec changed; no trial run.
 - Status: COMPLETE (plan); the work packages wait for the owner.
