@@ -1774,8 +1774,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   the 40th screen after that, unless a stream passes unforced or the whole book beats a vol-matched
   60/40 on a test written down in advance. If it fires, the planted-signal harness (UP-8) decides:
   funnel misses real edges → owner gate review; otherwise → no edge here, alpha trials stop, the book
-  runs as a risk-parity core with tested overlays. The book route's exact criterion (proposed: Sharpe
-  gap ≥ +0.10, drawdown no worse, crisis months better) waits for the owner's confirmation.
+  runs as a risk-parity core with tested overlays. The book route's pass test was confirmed by the
+  owner the same day and is frozen: on one final run of the candidate book (embargo included),
+  against the tradable vol-matched 60/40 from the same native replay, Sharpe gap ≥ +0.10, maximum
+  drawdown no worse and crisis-month mean better (all three). It is a programme-level test; no
+  strategy gate reads it.
 - **Headline (DX26, UP-12):** book Sharpe minus the tradable (trailing-vol) vol-matched 60/40's,
   from numbers the review already writes to `benchmark_portfolio.json`; first in book-level reports
   and the weekly review; presentation only. Today (`rp_trend_book_v1`, run d8cba4eb, candidate, not

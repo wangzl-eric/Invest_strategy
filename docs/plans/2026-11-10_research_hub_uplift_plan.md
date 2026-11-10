@@ -4,7 +4,7 @@
 config, the signal and experiment ledgers, the open PRs) and the Notion Project Hub, followed by an
 owner Q&A of 12 choices in the same session. Work item `UP-0`; decisions `DX21`–`DX24` in Notion.
 Extended 2026-11-11 with five gaps the owner named and 12 more choices (§8; `DX25`–`DX29`,
-`UP-11`…`UP-15`).*
+`UP-11`…`UP-15`), plus the owner's confirmation of the book route's pass test the same day.*
 
 **Status: direction decided by the owner on 2026-11-10 and 2026-11-11; the work packages (`UP-1`…`UP-15`) are
 *Proposed* in Notion and start only when the owner accepts each one.** This plan amends
@@ -148,6 +148,7 @@ unchanged; the DX21 reporting freeze applies (`UP-12` reorders numbers the revie
 | 21 | Existing unvalidated cards | One re-triage pass as a non-trial goal; no new card field beyond the blocker name | DX28 |
 | 22 | Second, fresh-context check | A light check on every spec before its trial; a full check on every PASS before adversarial review | DX29 |
 | 23 | Its authority | Hold, never rewrite: it can stop a trial from being spent or mark a PASS held for the owner; it never edits a spec, re-runs a test or changes a verdict | DX29 |
+| 24 | Pass test of the book route (confirmed 2026-11-11) | On one final run of the candidate book (embargo included), against the tradable vol-matched 60/40 from the same native replay: Sharpe gap ≥ +0.10, maximum drawdown no worse, crisis-month mean better. Frozen from this date | DX25 |
 
 ### 8.2 `UP-11` Programme stop rule (DX25)
 
@@ -163,8 +164,9 @@ Strategies have kill thresholds; this gives the programme one.
   - *Book:* on one final run of the candidate book (embargo included), against the tradable
     vol-matched 60/40 from the same native replay: Sharpe gap ≥ +0.10, maximum drawdown no worse,
     crisis-month mean better. The +0.10 mirrors the tolerance pre-registered for
-    `rp_trend_book_v1`; **the exact criterion is the owner's to confirm before the clock starts**
-    and is then frozen.
+    `rp_trend_book_v1`. **The owner confirmed this test on 2026-11-11 (decision 24); it is frozen**
+    and changes only by a new dated owner decision made before the final run. All three conditions
+    must hold. It is a programme-level test: no strategy gate reads it.
   - A success sets a new review date six months later.
 - **If it fires.** Read the harness (`UP-8`), which must have reported by 2027-04-30:
   - recall at a planted Sharpe of 0.7 below 80%, or false passes above 5% → the funnel cannot see
@@ -290,8 +292,8 @@ sees only the files, never the author's reasoning.
 
 ### 8.8 Open owner actions added
 
-5. Confirm the book route's criterion (§8.2: Sharpe gap ≥ +0.10, drawdown no worse, crisis months
-   better) before the clock starts.
+5. ~~Confirm the book route's criterion (§8.2: Sharpe gap ≥ +0.10, drawdown no worse, crisis months
+   better) before the clock starts.~~ Done 2026-11-11: confirmed as proposed and frozen (decision 24).
 6. Say when the autopilot prompt may take the intake rule (`UP-14`) and the pre-check (`UP-15`),
    and when the weekly-review prompt may lead with the headline (`UP-12`).
 7. Accept or drop each of `UP-11`…`UP-15` in Notion.
