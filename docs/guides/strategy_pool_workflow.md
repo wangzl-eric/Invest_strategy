@@ -95,7 +95,7 @@ failed. Either way the run is registered and the pool entry stays `candidate` �
 ## 3. Manage the pool
 
 ```bash
-python -m alpha_research.pool list [--state candidate]
+python -m alpha_research.pool list [--state candidate] [--construction cross_sectional --style ... --asset ...]
 python -m alpha_research.pool show <strategy_id>          # full JSON incl. state history
 python -m alpha_research.pool promote <strategy_id> --to paper --reason "gates passed run ee3a7b06"
 python -m alpha_research.pool retire <strategy_id> --reason "decayed; see tracker"
@@ -105,6 +105,88 @@ Lifecycle: `candidate → paper → live → retired`. Demotions (`paper→candi
 are allowed; `retired` is terminal. Every transition is appended to `state_history` with a
 timestamp and reason. State lives in the `strategy_pool` table (`core/models.py`); the
 manifest in git remains the canonical spec.
+
+### Strategy taxonomy (RF-TAXO-1)
+
+*Owner decisions 2026-11-10.* Ideas, signals and pool strategies are grouped by **how they are
+built**, not only by theme, on three descriptive axes. They live on the IDEAS `*card:*` line
+(`… · role `alpha` · construction `time_series` · style `carry` · asset `rates``) and as a
+`taxonomy:` block in every `signal.yaml`, `condition.yaml` and pool `manifest.yaml`:
+
+```yaml
+taxonomy:
+  construction: time_series
+  style: carry
+  asset: rates
+```
+
+**Descriptive only.** `family` is unchanged and still drives `n_trials`, correlation grouping and
+the DSR / BH passes; the taxonomy is outside every spec hash (`SignalManifest.spec_hash`,
+`ConditionSpec.spec_hash`, `review.ledger.manifest_spec_hash`), every gate and every statistic, so
+adding or correcting it is never a new trial. Enums: `alpha_research/signals/taxonomy.py`.
+
+| construction | meaning | example from our cards / specs |
+|---|---|---|
+| `time_series` | per-asset directional: each asset long/short/flat on its own signal | IDEA-049 duration carry (`duration_carry_ts_idea049`, the one screen PASS) |
+| `cross_sectional` | rank across assets, top-minus-bottom or long/short | IDEA-008 BAB (`bab_equity_xs_idea008`); `sector_rotation_v1` |
+| `relative_value` | a spread, pair, curve or basis between two legs | IDEA-017 HY spread vs equity valuation (HYG vs SPY); IDEA-030 IEF/TLT tenor tilt |
+| `overlay` | a conditional / state gate that only scales another book (the `conditioner` role, every `signals condition` spec) | IDEA-047 VIX/VIX3M gate (`cond_vix_term_gate_equity_rp`); IDEA-037 trend gate (`cond_trend_gate_equity_rp`, PASS) |
+| `event` | calendar, announcement or central-bank-meeting driven | IDEA-006 month-end 60/40 rebalancing flow (`rebalance_flow_6040_idea006`) |
+| `allocation` | risk parity, vol targeting — no alpha signal | IDEA-048 vol-forecast blend; `rp_trend_book_v1` |
+
+| style | example | | asset | example |
+|---|---|---|---|---|
+| `momentum_trend` | IDEA-037 TSMOM | | `equity` | IDEA-052 vol-spike rebound (SPY/IWM/EFA/EEM) |
+| `carry` | IDEA-049 duration carry | | `rates` | IDEA-050 ZQ policy path (Treasury ladder) |
+| `value_reversion` | IDEA-017 capital-structure wedge | | `credit` | IDEA-015 refi runway (HYG/LQD) |
+| `defensive_lowvol` | IDEA-008 BAB | | `fx` | IDEA-011 intervention-risk overlay |
+| `flow_positioning` | IDEA-040 trend saturation | | `commodities` | none yet (IDEA-053 commodity carry in the RF-AUTO stack) |
+| `macro` | IDEA-016 balance-sheet liquidity | | `vol` | IDEA-045 vol-term-structure carry |
+| | | | `multi_asset` | IDEA-001 stock-bond correlation (2+ classes) |
+
+Rules (`scripts/check_ideas_integrity.py` for cards, `scripts/check_strategy_taxonomy.py` for
+specs, both in pre-commit):
+
+- every card with role `alpha` / `conditioner` / `risk` carries the three axes; a `method` card
+  has construction and style `none` and names the asset class it applies to (else `multi_asset`);
+- a signal spec's `scope` (kept: the screen evaluates on it) must fit its construction —
+  `cross_sectional` ↔ `cross_sectional`; `time_series`, `overlay`, `event`, `allocation` ↔
+  `time_series`; `relative_value` may be either (a curve spread scored per bucket, or ranked);
+- a condition spec is always `overlay`.
+
+**A spec says what its test did; a card says what the idea is.** They may differ, and where a
+card's construction was ambiguous the 2026-11-10 backfill picked what the spec or screen used:
+
+- IDEA-037 (TSMOM) — card `overlay`: its role is conditioner and its passing use is the gate
+  (`cond_trend_gate_equity_rp`, `rp_trend_book_v1`); its three standalone screens are `time_series`.
+- IDEA-001 (stock-bond correlation) — card `overlay` (conditioner, `cond_sbcorr_gate_6040_bond_leg`);
+  the two standalone screens scored it per asset, so those specs are `time_series`.
+- IDEA-036 (threshold-proximity dispersion) — role `alpha`, but the only test is the conditional
+  screen `cond_thresh_disp_gate_track_a_rp`, so `overlay`.
+- IDEA-048 (vol memory) — card `allocation` (vol-targeting input); its test ran in the condition
+  mode, so `cond_vol_blend_track_a_rp` is `overlay`.
+- IDEA-006 (month-end rebalancing) — `event`: the spec trades only the last five weekdays of the
+  month (scope `time_series`).
+- `rp_trend_book_v1` — `allocation`, not `overlay`: the book is built by ERC across sleeves plus vol
+  targeting; the IDEA-037 trend gate only scales its sleeves, and as the one return forecast in the
+  book it sets the style (`momentum_trend`).
+- `duration_carry_xs_idea049` — `cross_sectional` (it ranked the ladder), though a curve trade is
+  often called relative value.
+
+Views:
+
+```bash
+python -m alpha_research.ideas queue --construction cross_sectional   # also --style, --asset
+python -m alpha_research.ideas inputs --asset equity
+python -m alpha_research.ideas coverage            # construction x asset of the cards (screened)
+python -m alpha_research.ideas axes IDEA-0NN --construction event --style macro --asset rates
+python -m alpha_research.pool list --construction allocation
+python -m alpha_research.research_pack index       # RESEARCH_INDEX.md + browser, grouped by construction
+```
+
+`RESEARCH_INDEX.md` and the research browser group every recorded test by construction with
+tested / passed / failed counts, and show a construction × asset coverage table (tests, and the
+IDEAS cards there in brackets) so the under-explored kinds are visible.
 
 ## 4. Point-in-time discipline and the research facade
 

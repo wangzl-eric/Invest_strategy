@@ -87,6 +87,7 @@ from alpha_research.signals.spec import (
     SignalManifest,
     load_signal_manifest,
 )
+from alpha_research.signals.taxonomy import Taxonomy
 from alpha_research.signals.thesis import Thesis
 from core.paths import repo_root
 
@@ -211,6 +212,8 @@ class ConditionSpec(BaseModel):
     created: Optional[date] = None
     description: str = ""
     thesis: Optional[Thesis] = None  # DX16; not in the spec hash
+    # RF-TAXO-1: descriptive, not in the spec hash; a conditional screen is always an overlay
+    taxonomy: Optional[Taxonomy] = None
 
     @field_validator("condition_id")
     @classmethod
@@ -225,6 +228,15 @@ class ConditionSpec(BaseModel):
         if v < 1:
             raise ValueError("n_trials must be >= 1")
         return v
+
+    @model_validator(mode="after")
+    def _check_overlay(self) -> "ConditionSpec":
+        if self.taxonomy is not None and self.taxonomy.construction != "overlay":
+            raise ValueError(
+                "taxonomy: a condition spec gates another book, so its construction is "
+                f"'overlay' (got '{self.taxonomy.construction}')"
+            )
+        return self
 
     @model_validator(mode="after")
     def _check_metric(self) -> "ConditionSpec":

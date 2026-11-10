@@ -2,7 +2,8 @@
 name: idea-card
 description: >
   Draft a new IDEAS card or upgrade an existing one so the idea funnel can queue it — the `*card:*`
-  (tradable via, evidence tier, correlation family, data, role) and `*sketch:*` lines, the
+  (tradable via, evidence tier, correlation family, data, role, and the construction · style · asset
+  taxonomy) and `*sketch:*` lines, the
   lifecycle status, the `*role:*` note that keeps a screened-out factor as a research input, and,
   for a new idea, the full entry (mechanism, scores, edges). Use whenever the user says "make a
   card for <idea>", "add this to the idea pool", "card this", "upgrade IDEA-0NN", "set the evidence
@@ -30,7 +31,7 @@ A card is what lets an idea move. Read the legend first: IDEAS.md → **"Card fi
 2. Re-read the entry's Statement, Mechanism and *To test later*. Fix the card lines if they are
    wrong — they sit right after the edge block, before `**Statement.**`:
    ```
-   *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
+   *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha` · construction `time_series` · style `macro` · asset `multi_asset`
    *sketch:* one line — inputs → score → what it trades, specific enough to code
    ```
 3. Field rules — be honest, a wrong card mis-ranks the whole queue:
@@ -56,6 +57,23 @@ A card is what lets an idea move. Read the legend first: IDEAS.md → **"Card fi
      gates, scales or hedges something else, `conditioner` / `risk`.
    - **sketch** — the signal you would hand to `/quick-screen`: inputs, transform, horizon, what it
      trades. If you cannot write one line, the idea is not ready to screen.
+   - **construction · style · asset** (RF-TAXO-1, required) — how the idea is *built*, beside the
+     family's theme. Descriptive only: they never change the queue score, `n_trials` or a gate.
+     Read **construction** off the sketch: one position per asset on its own signal →
+     `time_series`; a ranking across assets → `cross_sectional`; a spread / pair / curve / basis →
+     `relative_value`; it only gates or scales another book → `overlay` (every `conditioner`);
+     calendar or announcement driven → `event`; risk parity / vol targeting with no forecast →
+     `allocation`. **style**: `momentum_trend`, `carry`, `value_reversion`, `defensive_lowvol`,
+     `flow_positioning`, `macro`. **asset**: what it trades — `equity`, `rates`, `credit`, `fx`,
+     `commodities`, `vol`, or `multi_asset` for two or more classes. A `method` card has
+     construction and style `none` (asset = the class it applies to, else `multi_asset`). When the
+     construction is ambiguous, pick the one the spec will use (a ranking is `cross_sectional`,
+     whatever the theme) and say why in the commit or the spec header. Set or fix them with
+     `python -m alpha_research.ideas axes IDEA-0NN --construction … --style … --asset …`; the
+     spec's own `taxonomy:` block is written by `/quick-screen`. Definitions with our examples:
+     `docs/guides/strategy_pool_workflow.md` → "Strategy taxonomy (RF-TAXO-1)".
+     `python -m alpha_research.ideas coverage` shows which construction × asset cells are empty —
+     a reason to prefer an idea there, never a reason to bend its construction.
 4. **Thesis (DX16, required for roles `alpha` / `conditioner` / `risk`)** — right after the
    `**Statement.**` paragraph, the owner's three questions in the block the checker reads
    (grammar and proxies: `docs/guides/strategy_thesis.md`, and "Thesis (DX16)" at the top of
@@ -106,7 +124,7 @@ python -m alpha_research.ideas inputs     # every conditioner / risk card with i
 Cite numbers and a path; a role without evidence is a hope. Prefer a backticked repo path to a
 markdown link when the target is not merged yet — the checker fails on dead links.
 
-`python -m alpha_research.ideas queue` shows the ranked, dispatchable cards (→ marks the ones
+`python -m alpha_research.ideas queue` (filters `--construction` / `--style` / `--asset`) shows the ranked, dispatchable cards (→ marks the ones
 that clear `queue_scoring.dispatch_threshold` with data not a gap and a free slot). The score is a
 sorting aid for the owner's pick, not a decision.
 

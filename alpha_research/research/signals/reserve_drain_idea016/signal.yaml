@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-06: created by Claude (research autopilot, DX11, SCREEN-016) BEFORE the screen was run.
@@ -64,3 +66,7 @@ thesis:
       Treasury cash-balance swings add or drain reserves faster than the identity's trend
     unmeasured: >-
       no Treasury-cash-balance regime proxy; its effect is inside the identity
+taxonomy:
+  construction: time_series
+  style: macro
+  asset: multi_asset

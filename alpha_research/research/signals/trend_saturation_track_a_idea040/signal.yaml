@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-06: created by Claude (research autopilot, DX11, SCREEN-040) BEFORE the screen was run.
@@ -58,3 +60,7 @@ thesis:
     unmeasured: no trend-persistence proxy independent of the signal
   - when: The replicated position drifts from what trend followers actually hold
     unmeasured: no trend-follower holdings in the lake
+taxonomy:
+  construction: time_series
+  style: flow_positioning
+  asset: multi_asset

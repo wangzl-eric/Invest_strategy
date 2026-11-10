@@ -38,6 +38,7 @@ from typing import Any, Callable, Dict, List, Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from alpha_research.signals.taxonomy import Taxonomy
 from alpha_research.signals.thesis import Thesis
 
 SCHEMA_VERSION = 1
@@ -213,6 +214,9 @@ class StrategyManifest(BaseModel):
     description: str = ""
     # DX16: rationale, what it earns, when it fails; not in the spec hash
     thesis: Optional[Thesis] = None
+    # RF-TAXO-1: construction x style x asset — descriptive, not in the spec hash
+    # (review.ledger.manifest_spec_hash). A block, because `construction` is the construct alias.
+    taxonomy: Optional[Taxonomy] = None
     # v2 composite blocks (WP-2.3); absent on v1 manifests
     signals: List[SignalRef] = Field(default_factory=list)
     combine: Optional[CombineSpec] = None
@@ -326,8 +330,9 @@ class StrategyManifest(BaseModel):
 
     def to_yaml(self) -> str:
         data = self.model_dump(mode="json", by_alias=True)
-        if data.get("thesis") is None:
-            data.pop("thesis", None)
+        for key in ("thesis", "taxonomy"):
+            if data.get(key) is None:
+                data.pop(key, None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:

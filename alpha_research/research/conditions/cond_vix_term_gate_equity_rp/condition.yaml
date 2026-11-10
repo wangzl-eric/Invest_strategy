@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-10-25: created by Claude (owner decision WP-2.2c: ingest VIX3M, test IDEA-047) and committed
@@ -69,3 +71,7 @@ thesis:
     proxy: qe_expanding
   - when: Short, sharp spikes that reverse before the gate re-enters
     proxy: vol_spike
+taxonomy:
+  construction: overlay
+  style: defensive_lowvol
+  asset: equity

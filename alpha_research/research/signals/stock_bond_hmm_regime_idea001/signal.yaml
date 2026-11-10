@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-10-26: created by Claude (TRACK-C) as the second IDEA-001 quick screen; written and
@@ -66,3 +68,7 @@ thesis:
     proxy: qe_expanding
   - when: A deep equity crash turns the correlation negative again within weeks
     proxy: equity_bear
+taxonomy:
+  construction: time_series
+  style: macro
+  asset: multi_asset

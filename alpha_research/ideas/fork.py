@@ -36,7 +36,7 @@ FORKS = Path("alpha_research/research/forks")
 MERGES = "\n---\n\n## Merges and independent arrivals"
 CARD_RE = re.compile(
     r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
-    r" · role `(\w+)`",
+    r" · role `(\w+)`(?: · construction `(\w+)` · style `(\w+)` · asset `(\w+)`)?",
     re.M,
 )
 ROW_RE = re.compile(r"^\| \[(\d{3})\]\(#idea-\d{3}\) \| .* \| \*\*(\d+)\*\* \|$", re.M)
@@ -59,8 +59,17 @@ def parent_card(text: str, idea_id: str) -> Dict[str, str]:
     kind = re.search(r"^`(\w+)` · \*\*status:", block, re.M)
     if not card or not kind:
         raise ValueError(f"{idea_id} has no well-formed card line")
-    via, _, family, _, _ = card.groups()
-    return {"kind": kind.group(1), "via": via, "family": family}
+    via, _, family, _, role, con, sty, ast = card.groups()
+    # RF-TAXO-1: a fork inherits its parent's axes; a method parent's `none` cannot carry over
+    axes = (con, sty, ast) if con and role != "method" else (None, None, None)
+    return {
+        "kind": kind.group(1),
+        "via": via,
+        "family": family,
+        "construction": axes[0],
+        "style": axes[1],
+        "asset": axes[2],
+    }
 
 
 def source_of(spec: Path, run: Optional[str] = None) -> Dict[str, Any]:
@@ -133,7 +142,12 @@ def _card(new_id: str, a: Dict[str, Any]) -> str:
             f"*related:* [{p}]({p_anchor}) the parent: this card starts from its recorded "
             f"`{a['test']}` (`{a['stage']}`)",
             f"*card:* tradable via `{a['via']}` · evidence `novel` · family `{a['family']}` · "
-            "data `in_lake` · role `alpha`",
+            "data `in_lake` · role `alpha`"
+            + (
+                f" · construction `{a['construction']}` · style `{a['style']}` · asset `{a['asset']}`"
+                if a.get("construction")
+                else ""
+            ),
             f"*sketch:* {a['sketch']}",
             f"*derived:* {a['date']} · from [{p}]({p_anchor}) · `{a['test']}` · stage `{a['stage']}` · "
             f"fingerprint `{a['fingerprint']}` · **derived after results**: counted in family "
@@ -278,6 +292,9 @@ def fork(
         "family": p["family"],
         "kind": p["kind"],
         "via": p["via"],
+        "construction": p["construction"],
+        "style": p["style"],
+        "asset": p["asset"],
         "slug": slug,
         "statement": statement.strip(),
         "sketch": sketch.strip(),

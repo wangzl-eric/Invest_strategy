@@ -68,9 +68,29 @@ THESIS_RE = re.compile(
     re.M,
 )
 FAIL_RE = re.compile(r"^  - (\S.*?) · (?:proxy `(\w+)`|not measurable: (\S.*))$")
+# RF-TAXO-1 (owner decision 2026-11-10): how the idea is built, beside what it is about.
+# Descriptive only: `family` above stays the trial / correlation / BH grouping. Must equal
+# alpha_research/signals/taxonomy.py (tested); `none` construction and style on a method card.
+CONSTRUCTIONS = {
+    "time_series",
+    "cross_sectional",
+    "relative_value",
+    "overlay",
+    "event",
+    "allocation",
+}
+STYLES = {
+    "momentum_trend",
+    "carry",
+    "value_reversion",
+    "defensive_lowvol",
+    "flow_positioning",
+    "macro",
+}
+ASSETS = {"equity", "rates", "credit", "fx", "commodities", "vol", "multi_asset"}
 CARD_RE = re.compile(
     r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
-    r" · role `(\w+)`$",
+    r" · role `(\w+)`(?: · construction `(\w+)` · style `(\w+)` · asset `(\w+)`)?$",
     re.M,
 )
 
@@ -130,6 +150,28 @@ def thesis_problems(eid: str, block: str) -> list:
             )
         elif f.group(2) and f.group(2) not in known:
             out.append(f"{eid}: unknown regime proxy `{f.group(2)}` (regimes.py)")
+    return out
+
+
+def taxonomy_problems(eid: str, role: str, construction, style, asset) -> list:
+    """RF-TAXO-1: every card carries the three axes; `none` only (and always) on a method."""
+    if not construction:  # findall gives '' for the missing optional group
+        return [
+            f"{eid}: card needs ' · construction `…` · style `…` · asset `…`' after the role "
+            "(see 'Card fields and lifecycle')"
+        ]
+    out = []
+    for name, value, allowed in (
+        ("construction", construction, CONSTRUCTIONS),
+        ("style", style, STYLES),
+    ):
+        if role == "method":
+            if value != "none":
+                out.append(f"{eid}: a 'method' card has {name} `none`, not '{value}'")
+        elif value not in allowed:
+            out.append(f"{eid}: card {name} '{value}' not in {sorted(allowed)}")
+    if asset not in ASSETS:
+        out.append(f"{eid}: card asset '{asset}' not in {sorted(ASSETS)}")
     return out
 
 
@@ -340,7 +382,8 @@ def main() -> int:
                 f"{eid}: needs exactly one well-formed *card:* line, found {len(cards)}"
             )
         else:
-            via, tier, fam, data, role = cards[0]
+            via, tier, fam, data, role, con, sty, ast = cards[0]
+            problems += taxonomy_problems(eid, role, con, sty, ast)
             for name, value, allowed in (
                 ("tradable via", via, TRADABLE_VIA),
                 ("evidence", tier, EVIDENCE_TIERS),

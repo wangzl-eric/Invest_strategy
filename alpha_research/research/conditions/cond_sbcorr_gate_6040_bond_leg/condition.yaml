@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-10-27: created by Claude (TRACK-C) and committed BEFORE the first run — pre-registration.
@@ -63,3 +65,7 @@ thesis:
     proxy: equity_bear
   - when: Central-bank buying lifts both legs together
     proxy: qe_expanding
+taxonomy:
+  construction: overlay
+  style: macro
+  asset: multi_asset

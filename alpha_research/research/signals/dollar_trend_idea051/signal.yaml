@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-08: created by Claude (research autopilot, DX11/DX13, SCREEN-051) — PRE-REGISTRATION,
@@ -66,3 +68,7 @@ thesis:
     proxy: hiking_cycle
   - when: Borrowers shift to local-currency debt and the funding channel weakens
     unmeasured: no currency composition of non-US debt in the lake
+taxonomy:
+  construction: time_series
+  style: macro
+  asset: multi_asset

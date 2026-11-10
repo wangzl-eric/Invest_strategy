@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-04: created by Claude (WP-5.1) and committed BEFORE the first review run — pre-registration:
@@ -89,3 +91,7 @@ thesis:
     proxy: bear_rebound
   - when: A fast crash shorter than the gate's lookback
     proxy: vol_spike
+taxonomy:
+  construction: allocation
+  style: momentum_trend
+  asset: multi_asset

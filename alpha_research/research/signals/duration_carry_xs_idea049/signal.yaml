@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-10-28: created by Claude (Track C, EXECUTION_PLAN v2 §4) — pre-registered before any run;
@@ -59,3 +61,7 @@ thesis:
     proxy: rates_rising
   - when: Central-bank buying pins the premium near zero
     proxy: qe_expanding
+taxonomy:
+  construction: cross_sectional
+  style: carry
+  asset: rates

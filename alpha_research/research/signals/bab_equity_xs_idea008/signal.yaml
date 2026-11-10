@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-03: created by Claude (SCREEN-008, owner-requested quick screen of IDEA-008) and
@@ -60,3 +62,7 @@ thesis:
     proxy: low_vol
   - when: High-beta assets rebound sharply after a bear market
     proxy: bear_rebound
+taxonomy:
+  construction: cross_sectional
+  style: defensive_lowvol
+  asset: equity

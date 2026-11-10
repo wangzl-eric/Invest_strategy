@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-10-25: created by Claude and committed BEFORE the first run — pre-registration.
@@ -61,3 +63,7 @@ thesis:
   - when: >-
       An inflation-driven sell-off in which volatility never reaches the trigger
     proxy: rates_rising
+taxonomy:
+  construction: overlay
+  style: defensive_lowvol
+  asset: equity

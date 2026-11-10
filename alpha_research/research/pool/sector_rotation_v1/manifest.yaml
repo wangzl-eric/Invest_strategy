@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-07: backtest_end pinned to 2026-09-25 for the owner's re-test (same research clock as rp_trend_book_v1); not part of the spec hash
@@ -87,3 +89,7 @@ thesis:
   - when: >-
       A volatility shock in which sector correlations jump and dispersion collapses
     proxy: vol_spike
+taxonomy:
+  construction: cross_sectional
+  style: momentum_trend
+  asset: equity

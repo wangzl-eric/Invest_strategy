@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-08: created by Claude (research autopilot, DX11/DX13, SCREEN-052) — PRE-REGISTRATION,
@@ -62,3 +64,7 @@ thesis:
     proxy: qe_expanding
   - when: The spike reprices genuine credit stress rather than forced selling
     unmeasured: the lake's credit-spread history starts in 2023
+taxonomy:
+  construction: time_series
+  style: flow_positioning
+  asset: equity

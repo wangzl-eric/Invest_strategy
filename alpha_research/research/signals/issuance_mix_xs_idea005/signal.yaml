@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-04: created by Claude (SCREEN-005) — pre-registered and committed before any run, after the
@@ -85,3 +87,7 @@ thesis:
   - when: >-
       Mandated buyers change how much duration they absorb (a liability or regulatory change)
     unmeasured: no insurer or pension demand series in the lake
+taxonomy:
+  construction: cross_sectional
+  style: flow_positioning
+  asset: rates

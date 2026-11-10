@@ -60,6 +60,13 @@ repos:
         language: system
         pass_filenames: false
         files: ^alpha_research/(research/(signals|conditions|pool)/.*\.yaml|signals/(thesis|regimes)\.py)$
+      # RF-TAXO-1 (2026-11-10): construction · style · asset on every spec, scope agrees.
+      - id: check-strategy-taxonomy
+        name: strategy taxonomy (construction, style, asset — RF-TAXO-1)
+        entry: python scripts/check_strategy_taxonomy.py
+        language: system
+        pass_filenames: false
+        files: ^alpha_research/(research/(signals|conditions|pool)/.*\.yaml|signals/taxonomy\.py)$
       - id: check-brain-integrity
         name: brain integrity (concepts, verdicts, wikilinks, index sync)
         entry: python3 scripts/check_brain_integrity.py

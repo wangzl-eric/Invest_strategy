@@ -1,6 +1,10 @@
 """CLI for the idea funnel (WP-2.4).
 
     python -m alpha_research.ideas queue [--all] [--top N]   # ranked cards, dispatchable first
+    python -m alpha_research.ideas queue --construction cross_sectional --asset rates  # RF-TAXO-1 filters
+    python -m alpha_research.ideas coverage                  # construction x asset: cards (screened)
+    python -m alpha_research.ideas axes IDEA-052 --construction time_series --style flow_positioning \
+        --asset equity                                       # set a card's three axes
     python -m alpha_research.ideas show IDEA-037             # one card's funnel fields
     python -m alpha_research.ideas status IDEA-047 selected  # move a card along the lifecycle
     python -m alpha_research.ideas inputs                    # conditioner / risk cards kept as inputs
@@ -14,6 +18,15 @@ from __future__ import annotations
 import argparse
 import sys
 
+from alpha_research.signals.taxonomy import ASSETS, CONSTRUCTIONS, NONE, STYLES
+
+
+def _filters(p: argparse.ArgumentParser) -> None:
+    """--construction / --style / --asset (RF-TAXO-1): descriptive axes, not the score."""
+    p.add_argument("--construction", choices=CONSTRUCTIONS)
+    p.add_argument("--style", choices=STYLES)
+    p.add_argument("--asset", choices=ASSETS)
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m alpha_research.ideas")
@@ -21,12 +34,25 @@ def main(argv=None) -> int:
     q = sub.add_parser("queue", help="rank the screenable cards")
     q.add_argument("--top", type=int, default=15)
     q.add_argument("--all", action="store_true", help="list every ranked card")
+    _filters(q)
+    sub.add_parser(
+        "coverage",
+        help="construction x asset table of the alpha/conditioner/risk cards",
+    )
+    ax = sub.add_parser("axes", help="set a card's construction · style · asset")
+    ax.add_argument("idea_id")
+    ax.add_argument("--construction", required=True, choices=CONSTRUCTIONS + (NONE,))
+    ax.add_argument("--style", required=True, choices=STYLES + (NONE,))
+    ax.add_argument("--asset", required=True, choices=ASSETS)
     s = sub.add_parser("show", help="one card")
     s.add_argument("idea_id")
     st = sub.add_parser("status", help="set a card's lifecycle status")
     st.add_argument("idea_id")
     st.add_argument("status")
-    sub.add_parser("inputs", help="conditioner / risk cards kept as research inputs")
+    inp = sub.add_parser(
+        "inputs", help="conditioner / risk cards kept as research inputs"
+    )
+    _filters(inp)
     r = sub.add_parser("role", help="set a card's role (and its *role:* note)")
     r.add_argument("idea_id")
     r.add_argument("role")
@@ -75,6 +101,7 @@ def main(argv=None) -> int:
 
     from alpha_research.ideas import funnel
     from alpha_research.kb_index import parser
+    from alpha_research.signals import taxonomy
 
     if a.cmd == "queue":
         entries = funnel.queue()
@@ -83,26 +110,60 @@ def main(argv=None) -> int:
         print(
             f"quick-screen queue: {len(busy)}/{funnel.MAX_IN_FLIGHT} in flight {busy or ''}"
         )
+        flt = dict(construction=a.construction, style=a.style, asset=a.asset)
+        if any(flt.values()):
+            print(
+                "filter: "
+                + " · ".join(f"{k} {v}" for k, v in flt.items() if v)
+                + " (rank and → are those of the whole queue)"
+            )
         print(
-            f"{'':2}{'idea':9} {'score':>5}  {'family':16} {'via':11} {'data':9} slug"
+            f"{'':2}{'idea':9} {'score':>5}  {'family':16} {'construction':15} {'style':16} "
+            f"{'asset':11} {'via':11} {'data':9} slug"
         )
-        for e in entries if a.all else entries[: a.top]:
+        shown = [e for e in entries if taxonomy.matches(e, **flt)]
+        for e in shown if a.all else shown[: a.top]:
             mark = "→ " if e.dispatchable else "  "
             print(
-                f"{mark}{e.idea_id:9} {e.score:5.2f}  {e.family:16} {e.tradable_via:11} "
-                f"{e.data:9} {e.slug}"
+                f"{mark}{e.idea_id:9} {e.score:5.2f}  {e.family:16} {e.construction or '—':15} "
+                f"{e.style or '—':16} {e.asset or '—':11} {e.tradable_via:11} {e.data:9} {e.slug}"
             )
         print("→ = dispatchable now (score ≥ threshold, data not a gap, a free slot)")
         print(
             "alpha cards only — conditioner / risk inputs: python -m alpha_research.ideas inputs"
         )
         return 0
+    if a.cmd == "coverage":
+        cards = taxonomy.ideas_cards()
+        screened = [x for x in cards if x.card.screens]
+        cov = taxonomy.coverage(
+            [(x.card.construction, x.card.asset) for x in screened],
+            [(x.card.construction, x.card.asset) for x in cards],
+        )
+        print(
+            f"{len(cards)} alpha / conditioner / risk cards, {len(screened)} with a *screen:* line"
+        )
+        print("cell = screened cards (all cards); · = none")
+        print("\n".join(taxonomy.coverage_markdown(cov, unit="screened")))
+        return 0
+    if a.cmd == "axes":
+        idea = a.idea_id.upper()
+        funnel.set_axes(idea, a.construction, a.style, a.asset)
+        print(f"{idea} → {a.construction} · {a.style} · {a.asset}")
+        return 0
     if a.cmd == "inputs":
-        print(f"{'idea':9} {'role':11} {'status':14} {'family':16} {'screen':16} slug")
+        flt = dict(construction=a.construction, style=a.style, asset=a.asset)
+        print(
+            f"{'idea':9} {'role':11} {'status':14} {'family':16} {'construction':15} "
+            f"{'asset':11} {'screen':16} slug"
+        )
         for e in funnel.inputs():
+            if not taxonomy.matches(e, **flt):
+                continue
             last = " ".join(e.last_screen[:2]) if e.last_screen else "—"
             print(
-                f"{e.idea_id:9} {e.role:11} {e.status:14} {e.family:16} {last:16} {e.slug}"
+                f"{e.idea_id:9} {e.role:11} {e.status:14} {e.family:16} "
+                f"{e.construction or '—':15} {e.asset or '—':11} {last:16} {e.slug}"
             )
             print(f"{'':10}{e.note}")
         return 0
@@ -124,6 +185,10 @@ def main(argv=None) -> int:
             print(
                 f"  tradable via {c.tradable_via} · evidence {c.evidence_tier} · "
                 f"family {c.family} · data {c.data} · role {c.role}"
+            )
+            print(
+                f"  construction {c.construction or '—'} · style {c.style or '—'} · "
+                f"asset {c.asset or '—'}"
             )
             print(f"  sketch: {c.sketch}")
             for sc in c.screens:

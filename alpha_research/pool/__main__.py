@@ -3,6 +3,7 @@
 Usage (from repo root, PYTHONPATH=.):
 
     python -m alpha_research.pool list [--state candidate]
+    python -m alpha_research.pool list --construction allocation   # RF-TAXO-1 filters (also --style, --asset)
     python -m alpha_research.pool show <strategy_id>
     python -m alpha_research.pool promote <strategy_id> --to paper --reason "..."
     python -m alpha_research.pool retire <strategy_id> --reason "..."
@@ -15,6 +16,28 @@ import json
 import sys
 
 from alpha_research.pool.registry import LIFECYCLE_STATES, PoolRegistry
+from alpha_research.signals.taxonomy import (
+    ASSETS,
+    CONSTRUCTIONS,
+    STYLES,
+    matches,
+    of_spec,
+)
+
+
+def _with_taxonomy(df):
+    """Add construction / style / asset read from each entry's manifest (RF-TAXO-1).
+
+    The axes live in the git-versioned manifest, not the pool table, so they are always the
+    manifest's current ones; an unreadable manifest shows "—".
+    """
+    from core.paths import repo_root
+
+    paths = df["manifest_path"] if "manifest_path" in df else [None] * len(df)
+    taxes = [of_spec(repo_root() / str(path)) if path else None for path in paths]
+    for axis in ("construction", "style", "asset"):
+        df[axis] = [getattr(t, axis, None) or "—" for t in taxes]
+    return df, taxes
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,6 +46,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_list = sub.add_parser("list", help="List pool entries")
     p_list.add_argument("--state", choices=LIFECYCLE_STATES, default=None)
+    p_list.add_argument("--construction", choices=CONSTRUCTIONS)
+    p_list.add_argument("--style", choices=STYLES)
+    p_list.add_argument("--asset", choices=ASSETS)
 
     p_show = sub.add_parser("show", help="Show one entry (full JSON)")
     p_show.add_argument("strategy_id")
@@ -41,12 +67,23 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "list":
         df = pool.list_entries(state=args.state)
+        flt = dict(construction=args.construction, style=args.style, asset=args.asset)
+        if not df.empty:
+            df, taxes = _with_taxonomy(df)
+            df = df[[matches(t, **flt) for t in taxes]]
         if df.empty:
-            print("(pool is empty)")
+            print(
+                "(no pool entry matches the filters)"
+                if any(flt.values())
+                else "(pool is empty)"
+            )
         else:
             cols = [
                 "strategy_id",
                 "track",
+                "construction",
+                "style",
+                "asset",
                 "state",
                 "latest_run_id",
                 "latest_verdict",

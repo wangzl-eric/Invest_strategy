@@ -176,6 +176,14 @@ The mandatory path from idea to pool (philosophy & methodology:
    `python -m alpha_research.signals failtest <spec>` checks the failure conditions against the
    recorded run (every `research_pack build` runs it, and `research_pack check` fails a pack whose
    report or fail test predates the current thesis). Guide: `docs/guides/strategy_thesis.md`.
+   **Every strategy also says how it is built (RF-TAXO-1, 2026-11-10):** `construction`
+   (time_series / cross_sectional / relative_value / overlay / event / allocation) · `style` · `asset`
+   on the IDEAS `*card:*` line and in a `taxonomy:` block of every spec and manifest — descriptive,
+   outside every hash; `family` stays the trial grouping. A signal spec's `scope` must fit its
+   construction and a condition spec is `overlay` (`scripts/check_strategy_taxonomy.py`, the IDEAS
+   integrity check). A card or spec merged in without them: `python -m alpha_research.ideas axes
+   IDEA-0NN --construction … --style … --asset …` and the guide's table
+   (`docs/guides/strategy_pool_workflow.md` → "Strategy taxonomy (RF-TAXO-1)").
 2. Implement the weights-contract entrypoint under `alpha_research/backtests/runners/`:
    `fn(prices, macro, params) -> DataFrame[date × ticker]` of target weights.
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`

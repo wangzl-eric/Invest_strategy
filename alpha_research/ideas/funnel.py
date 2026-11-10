@@ -88,6 +88,10 @@ class QueueEntry:
     components: Dict[str, float]
     dispatchable: bool
     sketch: str
+    # RF-TAXO-1: how it is built (descriptive; `family` above drives the score)
+    construction: str = ""
+    style: str = ""
+    asset: str = ""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -100,6 +104,9 @@ class InputEntry:
     tradable_via: str
     last_screen: Optional[parser.Screen]  # the latest *screen:* line, or None
     note: str  # the *role:* line, else the sketch
+    construction: str = ""
+    style: str = ""
+    asset: str = ""
 
 
 def queue(
@@ -158,6 +165,9 @@ def queue(
                 comp,
                 ok,
                 c.sketch,
+                c.construction,
+                c.style,
+                c.asset,
             )
         )
     return out
@@ -179,6 +189,9 @@ def inputs(atoms: Optional[Sequence[parser.Atom]] = None) -> List[InputEntry]:
             a.card.tradable_via,
             a.card.screens[-1] if a.card.screens else None,
             a.card.role_note or a.card.sketch,
+            a.card.construction,
+            a.card.style,
+            a.card.asset,
         )
         for a in atoms
         if a.card and a.card.role in INPUT_ROLES
@@ -216,6 +229,30 @@ def _span(text: str, idea_id: str) -> tuple:
     return m.start(), m.end() + (nxt.start() if nxt else len(text) - m.end())
 
 
+def set_axes(idea_id: str, construction: str, style: str, asset: str) -> None:
+    """Write (or replace) a card's construction · style · asset (RF-TAXO-1).
+
+    Descriptive only — the queue score, family and every gate ignore them. The checker
+    enforces the enums and ``none`` construction / style on a ``method`` card.
+    """
+    tail = f" · construction `{construction}` · style `{style}` · asset `{asset}`"
+
+    def change(text: str) -> str:
+        a, b = _span(text, idea_id)
+        block, n = re.subn(
+            r"^(\*card:\* .* · role `\w+`)(?: · construction `\w+` · style `\w+` · asset `\w+`)?$",
+            lambda m: m.group(1) + tail,
+            text[a:b],
+            count=1,
+            flags=re.M,
+        )
+        if not n:
+            raise ValueError(f"{idea_id} has no card")
+        return text[:a] + block + text[b:]
+
+    _edit(change)
+
+
 def set_status(idea_id: str, status: str) -> None:
     """Move a card along the lifecycle (the checker enforces the queue cap)."""
     if status not in STATUSES:
@@ -247,7 +284,7 @@ def set_role(idea_id: str, role: str, *, date: str = "", note: str = "") -> None
     def change(text: str) -> str:
         a, b = _span(text, idea_id)
         block, n = re.subn(
-            r"^(\*card:\* .* · role `)\w+(`)$",
+            r"^(\*card:\* .* · role `)\w+(`(?: · .*)?)$",
             rf"\g<1>{role}\g<2>",
             text[a:b],
             count=1,
@@ -337,6 +374,7 @@ __all__ = [
     "queue",
     "record_screen",
     "screen_summary",
+    "set_axes",
     "set_role",
     "set_status",
 ]

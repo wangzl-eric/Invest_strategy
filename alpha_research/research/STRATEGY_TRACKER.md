@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-10: RF-TAXO-1 — strategy taxonomy (construction × style × asset) on cards, specs and manifests; views grouped by construction
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
@@ -1732,3 +1733,39 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `failtest.*`, `docs/guides/{research_pack,strategy_thesis}.md`, `CLAUDE.md`, skills quick-screen and
   adversarial-review, `tests/unit/test_thesis_pack_checks.py`.
 - Status: COMPLETE
+
+### 2026-11-10 — Strategy taxonomy: construction × style × asset (RF-TAXO-1)
+- Owner (2026-11-10): classify strategies by how they are built, not only by theme. Decisions: six
+  construction classes (time_series, cross_sectional, relative_value, overlay, event, allocation);
+  three axes (construction × style × asset) with `family` kept for trials / correlation / BH; views in
+  RESEARCH_INDEX + the research browser and the pool / queue CLIs; no Notion Experiments column.
+- `alpha_research/signals/taxonomy.py`: the enums, the `Taxonomy` block, the scope ↔ construction rule
+  (cross_sectional ↔ cross_sectional; time_series / overlay / event / allocation ↔ time_series;
+  relative_value either), counts and the construction × asset coverage table. Descriptive only: the
+  block is outside `SignalManifest.spec_hash`, `ConditionSpec.spec_hash` and `manifest_spec_hash`
+  (24/24 spec hashes unchanged, tested); no gate or statistic reads it.
+- Backfill: all 52 IDEAS cards (27 alpha / conditioner / risk with real axes, 25 method cards
+  `none · none · <asset>`), 15 signal specs, 6 condition specs (all `overlay`), 3 pool manifests
+  (`rp_trend_book_v1` = allocation · momentum_trend · multi_asset; `sector_rotation_v1` and
+  `vol_conditioned_reversal_v1` = cross_sectional · equity). Ambiguous choices (IDEA-037 / IDEA-001 /
+  IDEA-036 overlay, IDEA-048 allocation, IDEA-006 event) are listed with reasons in
+  `docs/guides/strategy_pool_workflow.md` → "Strategy taxonomy (RF-TAXO-1)".
+- Coverage (recorded tests, 2026-11-10): time series 11 (1 PASS), cross-sectional 10 (0 PASS; 7 are the
+  formal-review REVISE / NON_TRADABLE runs of the two sector strategies), overlay 6 (1 PASS — the trend
+  gate), event 1, allocation 2, relative value 0. By asset: nothing tested in credit, fx, commodities
+  or vol; relative value has three cards and no test.
+- Checks: `scripts/check_ideas_integrity.py` validates the card axes (`none` only on method cards);
+  new `scripts/check_strategy_taxonomy.py` (pre-commit) checks every spec's block and its scope.
+  Views: `ideas queue / inputs --construction --style --asset`, `ideas coverage`, `ideas axes`,
+  `pool list` (columns + filters), `research_pack index` grouped by construction with tested / passed /
+  failed and the coverage table. `ideas fork` copies the parent's axes.
+- Open: the RF-AUTO stack (#106–#112) adds IDEA-053..056 and five specs without axes; whichever
+  merges second adds them (classification in the PR description).
+- Files: `alpha_research/signals/{taxonomy,spec,condition}.py`, `alpha_research/backtests/strategies/manifest.py`,
+  `alpha_research/kb_index/parser.py`, `alpha_research/ideas/{funnel,fork,__main__}.py`,
+  `alpha_research/pool/__main__.py`, `alpha_research/research_pack/index.py`,
+  `alpha_research/research/RESEARCH_INDEX.md`, the 24 specs, `knowledge/reports/IDEAS.md`,
+  `scripts/check_{ideas_integrity,strategy_taxonomy}.py`, `.pre-commit-config.yaml`,
+  `docs/guides/strategy_pool_workflow.md`, `CLAUDE.md`, `.claude/skills/{idea-card,quick-screen}`,
+  `tests/unit/{test_strategy_taxonomy,test_pool_cli}.py`
+- Status: IN PROGRESS (PR open; owner merges)

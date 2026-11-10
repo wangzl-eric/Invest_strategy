@@ -45,6 +45,13 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
   mispricing | risk_premium | both + `earns.detail`, `fails_when` with a `proxy` or `unmeasured`
   each) and sharpen it for this expression. It is outside the spec hash; a recorded screen refuses
   a spec without one. Guide: `docs/guides/strategy_thesis.md`.
+- **`taxonomy:` (RF-TAXO-1)** — `construction` · `style` · `asset`, copied from the card and
+  corrected to what *this spec* does: `scope: cross_sectional` needs construction
+  `cross_sectional` (or `relative_value`); `scope: time_series` takes `time_series`, `event`,
+  `overlay`, `allocation` or `relative_value`. Descriptive and outside the spec hash (`family` stays
+  the trial grouping); `scripts/check_strategy_taxonomy.py` (pre-commit) refuses a spec without it
+  or with a scope that contradicts it. Values: `docs/guides/strategy_pool_workflow.md` →
+  "Strategy taxonomy (RF-TAXO-1)".
 
 ## 2. Run
 
@@ -126,6 +133,8 @@ question changes from "does X predict returns?" to "does Y get better when X gat
    - `thesis` (DX16): what the gate adds to Y — why X should improve Y, what it earns for the book
      (avoided losses from a realised risk = risk timing of a premium; a mispricing Y's holders
      ignore), and when the gate should fail (each with a proxy or `unmeasured`).
+   - `taxonomy` (RF-TAXO-1): `construction: overlay` always (a condition spec gates another
+     book), plus X's `style` and the gated book's `asset`.
 2. **Commit the spec** (and Y's `signal.yaml`). A recorded run refuses an uncommitted or modified spec
    and stores its commit and sha256.
 3. **Run:** `python -m alpha_research.signals condition <condition.yaml>` — one row in the signal ledger

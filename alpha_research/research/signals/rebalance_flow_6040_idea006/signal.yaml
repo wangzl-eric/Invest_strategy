@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-03: created by Claude (screen-idea-006 session) — pre-registered quick screen of IDEA-006
@@ -82,3 +84,7 @@ thesis:
     proxy: vol_spike
   - when: The flow is front-run, so prices move before the rebalancing window
     unmeasured: front-running and band changes are not observable in our data
+taxonomy:
+  construction: event
+  style: flow_positioning
+  asset: multi_asset

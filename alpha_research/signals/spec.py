@@ -31,6 +31,7 @@ from typing import Any, Dict, List, Literal, Optional
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from alpha_research.signals.taxonomy import Taxonomy, scope_problem
 from alpha_research.signals.thesis import Thesis
 
 SCHEMA_VERSION = 1
@@ -91,6 +92,9 @@ class SignalManifest(BaseModel):
     # DX16: rationale, what it earns, when it fails. Economics in prose, not in the
     # spec hash; required for committed specs and for running a new trial.
     thesis: Optional[Thesis] = None
+    # RF-TAXO-1: construction x style x asset — descriptive, not in the spec hash; `family`
+    # stays the trial / BH grouping. `scope` (what the screen evaluates) must agree.
+    taxonomy: Optional[Taxonomy] = None
 
     @field_validator("signal_id", "family")
     @classmethod
@@ -124,6 +128,14 @@ class SignalManifest(BaseModel):
         return v
 
     @model_validator(mode="after")
+    def _check_scope(self) -> "SignalManifest":
+        if self.taxonomy is not None:
+            problem = scope_problem(self.taxonomy.construction, self.scope)
+            if problem:
+                raise ValueError(f"taxonomy: {problem}")
+        return self
+
+    @model_validator(mode="after")
     def _check_derived(self) -> "SignalManifest":
         d = self.derived_from
         if d is None:
@@ -144,7 +156,7 @@ class SignalManifest(BaseModel):
         """sha256 of the *economic* spec — the ledger's trial identity.
 
         Identity, provenance and prose (``signal_id``, ``idea_ids``, tier,
-        author, dates, description, thesis) are excluded: renaming a spec is not a new
+        author, dates, description, thesis, taxonomy) are excluded: renaming a spec is not a new
         trial, changing what it computes or how it is judged is.
         """
         spec = {
@@ -167,7 +179,7 @@ class SignalManifest(BaseModel):
 
     def to_yaml(self) -> str:
         data = self.model_dump(mode="json")
-        for key in ("derived_from", "thesis"):
+        for key in ("derived_from", "thesis", "taxonomy"):
             if data.get(key) is None:
                 data.pop(key, None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)

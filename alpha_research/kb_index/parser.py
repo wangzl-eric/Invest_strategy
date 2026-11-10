@@ -77,11 +77,19 @@ class Card:
     sketch: str = ""
     screens: tuple = ()  # Screen per *screen:* line, oldest first
     role_note: str = ""  # the *role:* line: why a non-alpha card is kept as an input
+    # RF-TAXO-1 (2026-11-10): how the idea is built — descriptive, `family` stays the trial
+    # grouping. `none` construction / style on a method card; "" on a card without the axes.
+    construction: str = ""
+    style: str = ""
+    asset: str = ""
 
 
 CARD_RE = re.compile(
     r"^\*card:\* tradable via `(\w+)` · evidence `(\w+)` · family `(\w+)` · data `(\w+)`"
-    r" · role `(\w+)`$",
+    r" · role `(\w+)`"
+    # RF-TAXO-1: the three axes; optional here so the parser reads any card (the checker
+    # requires them)
+    r"(?: · construction `(\w+)` · style `(\w+)` · asset `(\w+)`)?$",
     re.M,
 )
 # the label is `id` or [`id`](path to signal.yaml); signal / spec / summary are optional so
@@ -151,14 +159,18 @@ def mechanisms() -> Iterator[Atom]:
         if card:
             sketch = re.search(r"^\*sketch:\* (.+)$", body, re.M)
             note = ROLE_RE.search(body)
+            cg = card.groups()
             atom.card = Card(
-                *card.groups(),
+                *cg[:5],
                 sketch=sketch.group(1).strip() if sketch else "",
                 screens=tuple(
                     Screen(*(g or "" for g in m.groups()))
                     for m in SCREEN_RE.finditer(body)
                 ),
                 role_note=note.group(1).strip() if note else "",
+                construction=cg[5] or "",
+                style=cg[6] or "",
+                asset=cg[7] or "",
             )
         line = re.search(r"^\*related:\*(.*)$", body, re.M)
         if line:

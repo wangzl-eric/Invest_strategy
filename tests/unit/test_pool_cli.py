@@ -117,3 +117,45 @@ class TestPoolCLI:
         assert "s1" in out
         assert "extra_col" not in out
         assert captured["state"] == "candidate"
+
+
+class TestPoolCLITaxonomy:
+    """RF-TAXO-1: list shows construction / style / asset read from the manifest, and filters."""
+
+    def _stub(self, monkeypatch):
+        import pandas as pd
+
+        from alpha_research.pool import __main__ as pool_cli
+
+        class _StubPool:
+            def list_entries(self, state=None):
+                return pd.DataFrame(
+                    [
+                        {
+                            "strategy_id": sid,
+                            "track": "etf_rotation",
+                            "state": "candidate",
+                            "latest_run_id": "r",
+                            "latest_verdict": "REVISE",
+                            "registered_at": "2026-11-10T00:00:00",
+                            "manifest_path": f"alpha_research/research/pool/{sid}/manifest.yaml",
+                        }
+                        for sid in ("rp_trend_book_v1", "sector_rotation_v1")
+                    ]
+                )
+
+        monkeypatch.setattr(pool_cli, "PoolRegistry", lambda *a, **k: _StubPool())
+        return pool_cli
+
+    def test_columns_and_filter(self, monkeypatch, capsys):
+        cli = self._stub(monkeypatch)
+        assert cli.main(["list"]) == 0
+        out = capsys.readouterr().out
+        assert (
+            "construction" in out and "allocation" in out and "cross_sectional" in out
+        )
+        assert cli.main(["list", "--construction", "allocation"]) == 0
+        out = capsys.readouterr().out
+        assert "rp_trend_book_v1" in out and "sector_rotation_v1" not in out
+        assert cli.main(["list", "--asset", "fx"]) == 0
+        assert "no pool entry matches" in capsys.readouterr().out

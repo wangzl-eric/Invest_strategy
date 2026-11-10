@@ -6,6 +6,11 @@
 (WP-2.8, DX14 follow-up, 2026-11-07: the owner asked for one place to see every test, its
 intermediate steps and its final report.)
 
+RF-TAXO-1 (2026-11-10): both views group the tests by **construction** (time series,
+cross-sectional, relative value, overlay, event, allocation — ``alpha_research.signals.taxonomy``)
+with tested / passed / failed counts per group, and add a construction x asset coverage table
+(tests, and in brackets the IDEAS cards there) so under-explored kinds are visible.
+
 * ``alpha_research/research/RESEARCH_INDEX.md`` (committed): every recorded test — quick
   screens, conditional screens, formal-review runs, and the legacy runs that cannot be
   replayed — with verdict, primary statistic, the native replay, re-runs and forks, linked
@@ -33,6 +38,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from alpha_research.research_pack.stages import StageStore
+from alpha_research.signals import taxonomy as tx
 from core.paths import repo_root, shared_path
 
 RESEARCH = Path("alpha_research/research")
@@ -53,6 +59,12 @@ KINDS = {
     "conditional_screen": "Conditional screens (gates)",
     "formal_review": "Formal reviews",
 }
+KIND_SHORT = {
+    "quick_screen": "screen",
+    "conditional_screen": "condition",
+    "formal_review": "review",
+}
+UNTAGGED = "untagged"
 
 
 @dataclass
@@ -74,6 +86,19 @@ class Test:
     forks: List[Dict[str, Any]] = field(default_factory=list)
     store: Optional[StageStore] = None
     note: str = ""
+    # RF-TAXO-1: the spec's taxonomy block (descriptive; "" when the spec has none)
+    construction: str = ""
+    style: str = ""
+    asset: str = ""
+
+    def tag(self, tax: Any) -> "Test":
+        if tax is not None:
+            self.construction, self.style, self.asset = (
+                tax.construction,
+                tax.style,
+                tax.asset,
+            )
+        return self
 
 
 def _f(x: Any, nd: int = 3) -> str:
@@ -144,7 +169,7 @@ def _screens(forks) -> List[Test]:
             rec["fingerprint"]["id"],
             rec["provenance"],
             store=store,
-        )
+        ).tag(m.taxonomy)
         if store.entries("05b_native"):
             t.native = _native_line(store.get("05b_native", "native"))
         t.reruns = _reruns(store)
@@ -191,7 +216,7 @@ def _conditions(forks) -> List[Test]:
             rec["fingerprint"]["id"],
             rec["provenance"],
             store=store,
-        )
+        ).tag(c.taxonomy)
         if store.entries("05b_native"):
             t.native = _native_line(store.get("05b_native", "native"))
         t.reruns = _reruns(store)
@@ -211,7 +236,8 @@ def _reviews(forks) -> List[Test]:
 
     out = []
     for manifest in sorted((repo_root() / RESEARCH / "pool").glob("*/manifest.yaml")):
-        sid = load_manifest(manifest).strategy_id
+        loaded = load_manifest(manifest)
+        sid, tax = loaded.strategy_id, loaded.taxonomy
         for run in recorded_runs(sid):
             store = StageStore(review_run_dir(run))
             pdir = pack_dir(sid, run)
@@ -241,7 +267,7 @@ def _reviews(forks) -> List[Test]:
                 fingerprint=rec["fingerprint"]["id"],
                 provenance=rec["provenance"],
                 store=store,
-            )
+            ).tag(tax)
             t.native = ", ".join(
                 f"${float(c):,.0f}: Sharpe {_f(x.get('sharpe_ratio'), 2)}"
                 for c, x in caps.items()
@@ -263,7 +289,7 @@ def _reviews(forks) -> List[Test]:
                     "legacy run (before the native replay): not replayable",
                     family=sid,
                     note="legacy",
-                )
+                ).tag(tax)
             )
     return out
 
@@ -273,6 +299,40 @@ def collect() -> List[Test]:
     return _screens(forks) + _conditions(forks) + _reviews(forks)
 
 
+def groups(tests: List[Test]) -> List[tuple]:
+    """``(construction, label, tests)`` in taxonomy order; untagged specs last."""
+    order = list(tx.CONSTRUCTIONS) + [UNTAGGED]
+    out = []
+    for con in order:
+        sel = [t for t in tests if (t.construction or UNTAGGED) == con]
+        if sel:
+            out.append((con, tx.LABELS.get(con, "Untagged (no taxonomy block)"), sel))
+    return out
+
+
+def counts(tests: List[Test]) -> Dict[str, Dict[str, int]]:
+    return tx.group_counts((t.construction or UNTAGGED, t.verdict) for t in tests)
+
+
+def coverage(tests: List[Test], cards: Optional[List[Any]] = None) -> Dict:
+    """construction x asset -> (tests, IDEAS cards). Cards: alpha / conditioner / risk."""
+    if cards is None:
+        try:
+            cards = tx.ideas_cards()
+        except Exception:  # noqa: BLE001 — the index still renders without the pool
+            cards = []
+    return tx.coverage(
+        [(t.construction, t.asset) for t in tests if t.construction],
+        [(a.card.construction, a.card.asset) for a in cards],
+    )
+
+
+def _count_line(c: Dict[str, int]) -> str:
+    return f"{c['tested']} tested · {c['passed']} passed · {c['failed']} failed" + (
+        f" · {c['other']} other" if c["other"] else ""
+    )
+
+
 # ---------------------------------------------------------------------------
 # RESEARCH_INDEX.md
 # ---------------------------------------------------------------------------
@@ -280,6 +340,11 @@ def collect() -> List[Test]:
 
 def _md_cell(s: str) -> str:
     return s.replace("|", "\\|")
+
+
+def _slug(heading: str) -> str:
+    """GitHub's anchor for a markdown heading."""
+    return re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-")
 
 
 def write_markdown(tests: List[Test]) -> Path:
@@ -303,15 +368,39 @@ def write_markdown(tests: List[Test]) -> Path:
         + ".",
         "",
     ]
-    for kind, label in KINDS.items():
-        rows = [t for t in tests if t.kind == kind]
-        if not rows:
-            continue
+    per = counts(tests)
+    lines += [
+        "Grouped by **construction** — how the position is built (RF-TAXO-1; definitions in "
+        "[strategy_pool_workflow.md](../../docs/guides/strategy_pool_workflow.md#strategy-taxonomy-rf-taxo-1)). "
+        "*Passed* = verdict PASS; *failed* = FAIL / KILL; *other* = REVISE, FORCED, NON_TRADABLE, "
+        "PROVISIONAL. The axes are descriptive: trials and BH passes still count per `family`.",
+        "",
+        "| construction | tested | passed | failed | other |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for con, label, _sel in groups(tests):
+        c = per[con]
+        lines.append(
+            f"| [{label}](#{_slug(label)}) | {c['tested']} | {c['passed']} | {c['failed']} | {c['other']} |"
+        )
+    lines += [
+        "",
+        "## Coverage: construction × asset",
+        "",
+        "Recorded tests per cell, and in brackets the IDEAS cards (role alpha / conditioner / risk) "
+        "built that way; `·` = neither. Empty columns and rows are the under-explored kinds.",
+        "",
+        *tx.coverage_markdown(coverage(tests)),
+        "",
+    ]
+    for con, label, rows in groups(tests):
         lines += [
             f"## {label}",
             "",
-            "| test | ideas | verdict | primary result | native replay | clock | pack |",
-            "|---|---|---|---|---|---|---|",
+            f"*{_count_line(per[con])}.*",
+            "",
+            "| test | type | style · asset | ideas | verdict | primary result | native replay | clock | pack |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
         for t in rows:
             pack = (
@@ -332,8 +421,10 @@ def write_markdown(tests: List[Test]) -> Path:
             if t.forks:
                 extra.append("forks: " + ", ".join(f["idea"] for f in t.forks))
             stat = t.stat + (f" · {'; '.join(extra)}" if extra else "")
+            axes = f"{t.style} · {t.asset}" if t.style else "—"
             lines.append(
-                f"| `{t.title}` | {', '.join(t.ideas) or '—'} | **{t.verdict}** | {_md_cell(stat)} | "
+                f"| `{t.title}` | {KIND_SHORT[t.kind]} | {axes} | {', '.join(t.ideas) or '—'} | "
+                f"**{t.verdict}** | {_md_cell(stat)} | "
                 f"{_md_cell(t.native) or '—'} | {t.clock or '—'} | {pack} |"
             )
         lines.append("")
@@ -357,6 +448,7 @@ a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: un
 .wrap { display:flex; min-height:100vh; }
 nav { width: 280px; flex: none; border-right:1px solid var(--line); padding:16px; position:sticky; top:0; height:100vh; overflow:auto; background:var(--card); }
 nav h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:18px 0 6px; }
+nav h2 .m { text-transform:none; letter-spacing:0; font-weight:400; }
 nav a { display:block; padding:3px 6px; border-radius:6px; font-size:13px; }
 nav a.cur { background: var(--line); }
 main { flex:1; padding: 24px 32px; max-width: 1200px; min-width: 0; }
@@ -431,16 +523,21 @@ document.querySelectorAll('.plot[data-src]').forEach(el => io.observe(el));
 
 
 def _nav(tests: List[Test], cur: Optional[str], depth: int) -> str:
+    """Tests grouped by construction (RF-TAXO-1), with tested / passed / failed per group."""
     up = "../" * depth
+    per = counts(tests)
     out = []
-    for kind, label in KINDS.items():
-        out.append(f"<h2>{label}</h2>")
-        for t in tests:
-            if t.kind == kind:
-                c = ' class="cur"' if t.key == cur else ""
-                out.append(
-                    f'<a{c} href="{up}tests/{t.key}.html">{_badge(t.verdict)} {html.escape(t.title)}</a>'
-                )
+    for con, label, sel in groups(tests):
+        c = per[con]
+        out.append(
+            f"<h2>{html.escape(label)} · {c['tested']} "
+            f'<span class="m">({c["passed"]}✓ {c["failed"]}✗)</span></h2>'
+        )
+        for t in sel:
+            cls = ' class="cur"' if t.key == cur else ""
+            out.append(
+                f'<a{cls} href="{up}tests/{t.key}.html">{_badge(t.verdict)} {html.escape(t.title)}</a>'
+            )
     return "".join(out)
 
 
@@ -590,6 +687,9 @@ def _test_page(t: Test, tests: List[Test], root: Path) -> None:
         f"<h1>{html.escape(t.title)} {_badge(t.verdict)}</h1>"
         f'<div class="sub">{KINDS[t.kind]} · ideas {", ".join(t.ideas) or "—"} · family '
         f"<code>{html.escape(t.family)}</code> · clock {t.clock or '—'}</div>"
+        f'<div class="sub">construction <code>{html.escape(t.construction or "—")}</code> · '
+        f'style <code>{html.escape(t.style or "—")}</code> · '
+        f'asset <code>{html.escape(t.asset or "—")}</code></div>'
         f"<table><tr><th>primary result</th><td>{html.escape(t.stat)}</td></tr>"
         f"<tr><th>native replay</th><td>{html.escape(t.native) or '—'}</td></tr>"
         + (
@@ -665,6 +765,32 @@ def _test_page(t: Test, tests: List[Test], root: Path) -> None:
     )
 
 
+def _coverage_html(cov: Dict) -> str:
+    """The construction x asset coverage table: tests (IDEAS cards); empty cells muted."""
+    head = "".join(f"<th>{a}</th>" for a in tx.ASSETS)
+    out = [
+        "<h2>Coverage: construction × asset</h2>"
+        '<p class="hint">Recorded tests per cell, and in brackets the IDEAS cards (role alpha / '
+        "conditioner / risk) built that way. Empty rows and columns are the under-explored kinds.</p>"
+        f"<table><tr><th>construction</th>{head}<th>tests</th></tr>"
+    ]
+    for con in tx.CONSTRUCTIONS:
+        cells, total = [], 0
+        for a in tx.ASSETS:
+            n, k = cov.get((con, a), (0, 0))
+            total += n
+            cells.append(
+                '<td class="hint">·</td>'
+                if not (n or k)
+                else f"<td><strong>{n}</strong> ({k})</td>"
+            )
+        out.append(
+            f"<tr><td>{con}</td>{''.join(cells)}<td><strong>{total}</strong></td></tr>"
+        )
+    out.append("</table>")
+    return "".join(out)
+
+
 def write_browser(tests: List[Test]) -> Path:
     root = shared_path("data", "research_browser")
     (root / "tests").mkdir(parents=True, exist_ok=True)
@@ -677,18 +803,31 @@ def write_browser(tests: List[Test]) -> Path:
     )
     for t in tests:
         _test_page(t, tests, root)
-    rows = []
-    for kind, label in KINDS.items():
-        sel = [t for t in tests if t.kind == kind]
-        if not sel:
-            continue
+    per = counts(tests)
+    rows = [
+        "<h2>By construction</h2><table><tr><th>construction</th><th>tested</th><th>passed</th>"
+        "<th>failed</th><th>other</th></tr>"
+    ]
+    for con, label, _sel in groups(tests):
+        c = per[con]
         rows.append(
-            f"<h2>{label} ({len(sel)})</h2><table><tr><th>test</th><th>verdict</th><th>ideas</th>"
+            f'<tr><td><a href="#c-{con}">{html.escape(label)}</a></td><td>{c["tested"]}</td>'
+            f'<td class="PASS">{c["passed"]}</td><td class="FAIL">{c["failed"]}</td>'
+            f"<td>{c['other']}</td></tr>"
+        )
+    rows.append("</table>")
+    rows.append(_coverage_html(coverage(tests)))
+    for con, label, sel in groups(tests):
+        rows.append(
+            f'<h2 id="c-{con}">{html.escape(label)} ({_count_line(per[con])})</h2><table><tr>'
+            "<th>test</th><th>type</th><th>style · asset</th><th>verdict</th><th>ideas</th>"
             "<th>primary result</th><th>native replay</th><th>clock</th><th>notebook</th></tr>"
         )
         for t in sel:
             rows.append(
                 f'<tr><td><a href="tests/{t.key}.html">{html.escape(t.title)}</a></td>'
+                f"<td>{KIND_SHORT[t.kind]}</td>"
+                f"<td>{html.escape(f'{t.style} · {t.asset}' if t.style else '—')}</td>"
                 f"<td>{_badge(t.verdict)}</td><td>{', '.join(t.ideas) or '—'}</td>"
                 f"<td>{html.escape(t.stat)}</td><td>{html.escape(t.native) or '—'}</td><td>{t.clock or '—'}</td>"
                 + (
@@ -737,4 +876,13 @@ def build_index(*, browser: bool = True) -> Dict[str, Any]:
     return out
 
 
-__all__ = ["Test", "build_index", "collect", "write_browser", "write_markdown"]
+__all__ = [
+    "Test",
+    "build_index",
+    "collect",
+    "counts",
+    "coverage",
+    "groups",
+    "write_browser",
+    "write_markdown",
+]

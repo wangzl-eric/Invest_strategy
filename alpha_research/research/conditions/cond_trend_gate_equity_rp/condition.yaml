@@ -1,3 +1,5 @@
+# 2026-11-10: taxonomy block added (RF-TAXO-1) — construction · style · asset; descriptive,
+# outside the spec hash, so not a new trial.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-10-24: created by Claude (WP-2.2c) and committed BEFORE the first run — pre-registration.
@@ -65,3 +67,7 @@ thesis:
     proxy: vol_spike
   - when: Choppy, trendless markets
     unmeasured: no trend-strength proxy that does not reuse the signal itself
+taxonomy:
+  construction: overlay
+  style: momentum_trend
+  asset: equity
