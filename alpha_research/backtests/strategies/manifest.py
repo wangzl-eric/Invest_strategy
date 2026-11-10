@@ -330,9 +330,8 @@ class StrategyManifest(BaseModel):
 
     def to_yaml(self) -> str:
         data = self.model_dump(mode="json", by_alias=True)
-        for key in ("thesis", "taxonomy"):
-            if data.get(key) is None:
-                data.pop(key, None)
+        if data.get("thesis") is None:
+            data.pop("thesis", None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:
