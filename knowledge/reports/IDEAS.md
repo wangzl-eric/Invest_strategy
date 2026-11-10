@@ -16,7 +16,7 @@
 > kept, with the gap recorded. **Every entry is a transferable mechanism, not a house call** — if it
 > could not be applied to a different market next year, it does not belong here.
 
-*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed. Autopilot pm pass 2026-11-08 — two more from the brief's themes, in our own words: [IDEA-053](#idea-053) (commodity curve carry) and [IDEA-054](#idea-054) (oil shocks reach equities slowly); no existing score changed. Autopilot pass 2026-11-10 — one entry from a recorded lesson (SCREEN-054) in our own words: [IDEA-055](#idea-055) (oil exposure diffuses across markets, the cross-sectional form); no existing score changed.*
+*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed. Autopilot pm pass 2026-11-08 — two more from the brief's themes, in our own words: [IDEA-053](#idea-053) (commodity curve carry) and [IDEA-054](#idea-054) (oil shocks reach equities slowly); no existing score changed. Autopilot pass 2026-11-10 — one entry from a recorded lesson (SCREEN-054) in our own words: [IDEA-055](#idea-055) (oil exposure diffuses across markets, the cross-sectional form); no existing score changed. Autopilot pm pass 2026-11-10 — one entry from recorded lessons (VERDICT-014/015) and the published seasonality literature, in our own words: [IDEA-056](#idea-056) (same-window returns repeat across years); no existing score changed.*
 
 ---
 
@@ -144,6 +144,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [051](#idea-051) | `signal` | **dollar-tightens-the-rest-of-the-world** | 4 | 3 | 4 | **11** |
 | [054](#idea-054) | `signal` | **oil-shocks-reach-equities-slowly** | 3 | 3 | 5 | **11** |
 | [055](#idea-055) | `signal` | **oil-exposure-diffuses-across-markets** | 3 | 3 | 5 | **11** |
+| [056](#idea-056) | `signal` | **same-window-returns-repeat-across-years** | 3 | 3 | 5 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [030](#idea-030) | `signal` | **wam-drift-reveals-tenor-demand** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
@@ -457,7 +458,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
 *applies to:* JGBs and JPY rates in the source instance; generalises to NBIM, Korean NPS, Dutch/Danish pensions in the EUR long end, and month/quarter-end rebalancing of US 60/40 and target-date mandates.
 <!-- edges -->
-*related:* [IDEA-005](#idea-005) contrast: OPPOSITE sign, never aggregate · [IDEA-022](#idea-022) contrast: forced but trend-following · [IDEA-030](#idea-030) the same holder's tenor drift · [IDEA-035](#idea-035) the demand-side falsification
+*related:* [IDEA-005](#idea-005) contrast: OPPOSITE sign, never aggregate · [IDEA-022](#idea-022) contrast: forced but trend-following · [IDEA-030](#idea-030) the same holder's tenor drift · [IDEA-035](#idea-035) the demand-side falsification · [IDEA-056](#idea-056) a calendar pattern at a monthly horizon
 *card:* tradable via `etf` · evidence `novel` · family `flow_positioning` · data `reachable` · role `alpha`
 *sketch:* drift of a 60/40 book from its band near month/quarter end → lean with the rebalancing flow into the leg that fell (SPY vs TLT)
 *screen:* 2026-11-03 · **FAIL** · [`rebalance_flow_6040_idea006`](../../alpha_research/research/signals/rebalance_flow_6040_idea006/signal.yaml) · spec `aabd065043f8` · IC 0.052 (NW t 1.39, BH p 0.495); loses to equal_weight, inverse_vol, momentum_12_1; half-life below the rebalance period
@@ -1968,7 +1969,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* platform lesson, 2026-11-09 (SCREEN-054 on [IDEA-054](#idea-054): the time-series form lost to the equity drift; its card named a cross-sectional form as the honest next test) · research brief, 2026-11-09 (oil surplus theme)
 *applies to:* The equity ETFs of the core pool — SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO — ranked against each other, so the equity premium they share cancels.
 <!-- edges -->
-*related:* [IDEA-054](#idea-054) the time-series form of the same slow reaction · [IDEA-053](#idea-053) the oil curve itself
+*related:* [IDEA-054](#idea-054) the time-series form of the same slow reaction · [IDEA-053](#idea-053) the oil curve itself · [IDEA-056](#idea-056) the next cross-sectional test on the same 12 ETFs
 *card:* tradable via `etf` · evidence `novel` · family `macro_regime` · data `in_lake` · role `alpha`
 *sketch:* each ETF's partial oil beta (252-session OLS of its daily log return on SPY's and USO's) times USO's 21-session log change → cross-sectional score across the 12 core equity ETFs; 21-session horizon, monthly rebalance
 *screen:* 2026-11-09 · **FAIL** · [`oil_beta_diffusion_idea055`](../../alpha_research/research/signals/oil_beta_diffusion_idea055/signal.yaml) · spec `689f35810c6c` · RANK_IC -0.013 (NW t -0.63, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
@@ -1993,6 +1994,40 @@ The source note evidences the second half without stating it: in its 1-month gri
 **Evidence so far.** Published, not ours: Hong, Torous & Valkanov (2007) find industry returns, including petroleum, lead the market; Driesprong, Jacobsen & Maat (2008) find oil changes predict next-month returns across countries. Ours: [IDEA-054](#idea-054)'s time-series form failed (SCREEN-054) because the equal-weight drift beat it ([VERDICT-014](../brain/VERDICTS.md#verdict-014)); this card tests the cross-sectional form, where that drift cancels.
 
 **To test later.** The quick screen above to the 2025-03-25 clock; a true exporter market (Canada, Norway, Brazil) once one is in the core pool.
+
+---
+
+<a id="idea-056"></a>
+### IDEA-056 · same-window-returns-repeat-across-years
+
+`signal` · **status: selected** · **11/15**
+*source:* platform lesson, 2026-11-10 (VERDICT-014 and VERDICT-015: slow macro states fail on long-only ETFs, and their cross-sectional rewrites found no effect; a signal built from each market's own return history, ranked across markets, has not been tested here) · Keloharju, Linnainmaa & Nyberg (2016), Heston & Sadka (2008)
+*applies to:* The equity ETFs of the core pool — SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO — ranked against each other, so the equity premium they share cancels.
+<!-- edges -->
+*related:* [IDEA-006](#idea-006) a calendar flow at a much shorter horizon · [IDEA-055](#idea-055) the last cross-sectional test on the same 12 ETFs
+*card:* tradable via `etf` · evidence `documented` · family `flow_positioning` · data `in_lake` · role `alpha`
+*sketch:* each ETF's mean log return over the 21 sessions that followed today's date in each of up to 20 earlier years (lags of 252 sessions, at least 5), minus its own average 21-session return over the same years → cross-sectional score across the 12 core equity ETFs; 21-session horizon, monthly rebalance
+
+**Statement.** A market's return over a given stretch of the calendar tends to repeat in the same stretch of later years, beyond what its average return would predict. If so, the equity ETFs whose same-month returns were best in past years, net of their own average, should beat the others over the coming month.
+**Thesis.**
+- *Economic rationale:* Some risks are concentrated at fixed points of the calendar (earnings and dividend seasons, fiscal year ends, tax dates, index and mandate reviews), and markets differ in how exposed they are to each one, so the premium a market pays is not spread evenly through the year.
+- *What it earns:* **risk premium** — the holder bears each market's calendar-concentrated risk (announcement-season news, year-end funding and tax selling) in the months it falls, and is paid by investors who want to be out of those months; the recurring part is compensation, not a forecasting error, which is why it repeats.
+- *When it fails:*
+  - a market-wide crash, when the common factor swamps any seasonal difference · proxy `equity_bear`
+  - high volatility, when a month's noise dwarfs a seasonal spread of a fraction of a percent · proxy `high_vol`
+  - the effect was published and is now traded away (post-publication decay) · proxy `post_2021`
+
+**Mechanism — who pays, why it persists.** Calendar-concentrated events are not spread evenly across markets: Japan's fiscal year ends in March, European dividends cluster in spring, US small caps carry the year-end tax-loss cycle. A market's same-month return in earlier years measures how much risk it has carried in that month, net of its average. The payer is the investor who wants out of a market in its risky month (or rebalances by the calendar regardless of price). It persists because the spread is small next to monthly noise, so few investors hold a seasonal book long enough to collect it, and because the cross-sectional bet carries each market's full idiosyncratic risk.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | Seasonal risk premia are a named channel, but which risk drives each month is not pinned down. |
+| Durability | **3/5** | Published 2008 and 2016; the cross-country result held out of sample in the 2016 paper, decay likely since. |
+| Testability | **5/5** | All 12 equity ETFs are in the lake and the core pool; scores start once 5 years of history exist (2006 for the oldest, later for INDA, QUAL, USMV). |
+
+**Evidence so far.** Published, not ours: Heston & Sadka (2008) find a stock's return in a calendar month predicts its return in the same month for up to 20 years; Keloharju, Linnainmaa & Nyberg (2016) find the same pattern across country indices, commodities and asset classes and read it as seasonal variation in risk premia. Ours: none; the nearest tests are calendar flows at a few-day horizon ([IDEA-006](#idea-006), FAIL) and slow macro states on these ETFs ([VERDICT-014](../brain/VERDICTS.md#verdict-014), [VERDICT-015](../brain/VERDICTS.md#verdict-015)).
+
+**To test later.** The quick screen to the 2025-03-25 clock; the full core pool across asset classes (bonds, credit, commodities) as its own card if this passes.
 
 ---
 
