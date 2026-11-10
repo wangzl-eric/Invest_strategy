@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-11: research autopilot run 9 am — non-trial goal: DX28 re-triage of the 39 unvalidated IDEAS cards (no screens; week at 7 of 3)
 # 2026-11-10: research autopilot run 8 pm — IDEA-056 same-window seasonality carded, pre-registered and screened (SCREEN-057 FAIL); VERDICT-016
 # 2026-11-10: research autopilot run 7 am — IDEA-055 oil exposure across markets carded, pre-registered and screened (SCREEN-056 FAIL); VERDICT-015
 # 2026-11-09: research autopilot run 5 am — SCREEN-051/052/053 run: IDEA-051 dollar trend, IDEA-052 VIX spike, IDEA-053 commodity carry all FAIL; VERDICT-014 (long-only timing IC is drift)
@@ -1849,4 +1850,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   signal — even the baselines are about zero; test cross-sectional ideas across asset classes or more countries.
 - Files: `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, `alpha_research/signals/library/seasonality.py`,
   `alpha_research/research/signals/seasonality_xs_idea056/`, this file.
+- Status: COMPLETE
+
+### 2026-11-11 — Research autopilot run 9 am: non-trial goal, DX28 re-triage of the unvalidated cards
+- Week of 2026-11-09 already holds 7 screens against the DX23 budget of 3, so no spec ran; the run took a non-trial triage goal, the one-off re-triage pass the owner set in DX28.
+- Each of the 39 `unvalidated` cards in `knowledge/reports/IDEAS.md` gained a dated `*triage:*` line (class · blocked by · reason). The blocker is written as text in the note; the formal `blocked by` card field and its integrity check are UP-14, not started here (DX21).
+- Result: 18 testable now (14 process cards, which are studies not screens; IDEA-009 a low-power risk study; IDEA-047/048 already tested as conditional gates; IDEA-044 closed at triage, VERDICT-014 / SCREEN-052), 9 waiting on a named dataset (013, 014, 021, 024, 030, 032, 033, 034, 035), 6 waiting on a named instrument (007, 011, 020, 023, 045, 046), 6 not testable (015, 029, 039, 041, 042, 043).
+- Closed at triage, no trial (written prior): IDEA-007 (the US-only form is long-only TLT timing, settled by VERDICT-014; the real claim needs international bond ETFs, UP-5), IDEA-014 (SOFR from 2018-04 leaves about two crossing episodes before the clock; expected t well under 1.5), IDEA-015 (corporate maturity schedules are paid only), IDEA-044 (same long-only contrarian timing as SCREEN-052).
+- Consequence: no alpha card in the pool is both testable now and worth a trial. The week of 2026-11-16 needs new testable documented-tier cards or an unblock. Free unblocks ranked: BLS CPI components + FRED T5YIE (IDEA-021, conditioner on TIP/IEF); NY Fed SOMA holdings by maturity (IDEA-030, TLT/IEF); SPF dispersion + HLW r* (IDEA-024, 033); FRED PNFIC1 (032); CBOE PPUT/PUTW (034); DBMF/KMLM bars (013). Instruments: UP-5 (007, 011, 032), UP-6 futures (011, 023, 045); an options P&L model is planned nowhere (020, 045, 046).
+- Stale testability notes found: WRESBAL, WTREGEN, IORB, GDPC1 and TIP are now in the lake; ZN/ZQ/SR3 and ES options are in the frozen CME history (DX5).
+- Files modified: knowledge/reports/IDEAS.md (triage lines, header note), this tracker.
 - Status: COMPLETE
