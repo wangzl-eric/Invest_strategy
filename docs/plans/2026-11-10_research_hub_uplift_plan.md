@@ -2,9 +2,11 @@
 
 *Created 2026-11-10 by Claude from a read-only review of the repo (`alpha_research/`, the gate
 config, the signal and experiment ledgers, the open PRs) and the Notion Project Hub, followed by an
-owner Q&A of 12 choices in the same session. Work item `UP-0`; decisions `DX21`–`DX24` in Notion.*
+owner Q&A of 12 choices in the same session. Work item `UP-0`; decisions `DX21`–`DX24` in Notion.
+Extended 2026-11-11 with five gaps the owner named and 12 more choices (§8; `DX25`–`DX29`,
+`UP-11`…`UP-15`).*
 
-**Status: direction decided by the owner on 2026-11-10; the work packages below (`UP-1`…`UP-10`) are
+**Status: direction decided by the owner on 2026-11-10 and 2026-11-11; the work packages (`UP-1`…`UP-15`) are
 *Proposed* in Notion and start only when the owner accepts each one.** This plan amends
 `EXECUTION_PLAN.md` v2 where it says so (§4); everything else in v2 stands. Gates, kill thresholds
 and risk limits are unchanged and stay owner-only.
@@ -123,3 +125,173 @@ MLflow, a vector database, an agent framework, new report formats, new dashboard
 Read-only. The unit suite was not run. The dashboard, Flex and knowledge code were sized but not
 read in depth. The 7% figure in §1 is an estimate from the plan's own DSR table, not a simulation;
 `UP-8` replaces it with a measurement.
+
+## 8. Additions of 2026-11-11 — five gaps the first plan did not cover
+
+The owner named five gaps and answered 12 further choices (Notion `DX25`–`DX29`). Work packages
+`UP-11`…`UP-15` are *Proposed*. Constraints kept: gates, kill thresholds and risk limits are
+unchanged; the DX21 reporting freeze applies (`UP-12` reorders numbers the review already computes).
+
+### 8.1 Owner decisions
+
+| # | Topic | Decision | Notion |
+|---|---|---|---|
+| 12 | Programme review trigger | The earlier of 2027-06-30 or the 40th screen after the clock starts | DX25 |
+| 13 | Universe for the rule | The clock starts only when the wider ETF pool (`UP-5`) and long-short futures research (`UP-6`) are both usable | DX25 |
+| 14 | Success | Either one stream passes the candidate-to-paper gates unforced, or the whole book beats a vol-matched 60/40 after costs on a test written down in advance | DX25 |
+| 15 | If the rule fires | The planted-signal harness (`UP-8`) decides: the funnel misses real edges → owner gate review; it detects them → conclude no edge here, alpha trials stop, the book runs as a risk-parity core with tested overlays | DX25 |
+| 16 | Headline number | Book Sharpe minus the Sharpe of the tradable (trailing-vol) vol-matched 60/40, with the return and drawdown gaps beside it; the hindsight-scaled match is the second line; no new statistic | DX26 |
+| 17 | "The book" until something is in paper | The allocator book over every non-retired pool entry, labelled "candidate book, not traded" | DX26 |
+| 18 | Trials on inputs with no live source | Allowed, flagged: the written prior names each such input and the monthly cost of restoring it | DX27 |
+| 19 | Where the live-source check blocks | Hard stop at promotion to paper (and live), like the tradability check; screens and reviews only show the status | DX27 |
+| 20 | Untestable ideas at intake | Still carded, but the card names the exact dataset or instrument it waits for and stays out of the queue; cards the autopilot writes on its own must be testable now | DX28 |
+| 21 | Existing unvalidated cards | One re-triage pass as a non-trial goal; no new card field beyond the blocker name | DX28 |
+| 22 | Second, fresh-context check | A light check on every spec before its trial; a full check on every PASS before adversarial review | DX29 |
+| 23 | Its authority | Hold, never rewrite: it can stop a trial from being spent or mark a PASS held for the owner; it never edits a spec, re-runs a test or changes a verdict | DX29 |
+
+### 8.2 `UP-11` Programme stop rule (DX25)
+
+Strategies have kill thresholds; this gives the programme one.
+
+- **Clock start.** The later of: the revised core pool signed off (`UP-5`), and the first long-short
+  futures screen runnable (`UP-6`). Recorded as a dated tracker entry and a Notion decision. If the
+  clock has not started by 2027-03-31, that delay goes to the owner as its own decision.
+- **Fires** at the earlier of 2027-06-30 or the 40th screen recorded in the trial ledger after the
+  clock start, unless a success has been recorded.
+- **Success (either).**
+  - *Stream:* a formal review returns PASS on the final run (embargo included), not FORCED.
+  - *Book:* on one final run of the candidate book (embargo included), against the tradable
+    vol-matched 60/40 from the same native replay: Sharpe gap ≥ +0.10, maximum drawdown no worse,
+    crisis-month mean better. The +0.10 mirrors the tolerance pre-registered for
+    `rp_trend_book_v1`; **the exact criterion is the owner's to confirm before the clock starts**
+    and is then frozen.
+  - A success sets a new review date six months later.
+- **If it fires.** Read the harness (`UP-8`), which must have reported by 2027-04-30:
+  - recall at a planted Sharpe of 0.7 below 80%, or false passes above 5% → the funnel cannot see
+    what it is asked to find. The owner holds a gate review (owner-only), and one more window of the
+    same length runs under whatever the owner decides.
+  - otherwise → conclusion: no edge detectable at daily frequency on this universe under our gates.
+    Alpha trials stop (autopilot trial budget 0). A programme-level verdict is written to
+    `knowledge/brain/VERDICTS.md`. The book runs as the risk-parity core with the tested overlays,
+    judged by the headline of §8.3. Research continues only on conditioners and risk for that book
+    and on instrument classes the owner names. The hours split of DX21 is revisited.
+- **Where it lives.** A `programme_review:` block in `factory_config.yaml` (owner-approved edit,
+  with a tracker entry) so the dates and counts are numbers, not prose. The weekly review carries
+  one line: clock started or not, screens used of 40, days left.
+
+### 8.3 `UP-12` Book against a vol-matched 60/40 as the headline (DX26)
+
+- **The number.** Book Sharpe minus the Sharpe of the tradable vol-matched 60/40 (scaled each
+  rebalance by trailing 252-day vol), both from the native replay at design capital, after costs.
+  Beside it: the CAGR gap and the maximum-drawdown gap. Second line: the same against the
+  hindsight-scaled match. All of it is already in `benchmark_portfolio.json`
+  (`streams.book`, `streams.mix_vol_matched_ex_ante`, `streams.mix_vol_matched_ex_post`).
+- **Today's value** (run `d8cba4eb`, `rp_trend_book_v1`, candidate book, not traded): Sharpe 0.52
+  against 0.54, a gap of −0.02; CAGR 2.9% against 3.1%; maximum drawdown −7.0% against −7.3%;
+  crisis-month mean −0.2% against −1.0%. The book does not beat a vol-matched 60/40 on Sharpe; it
+  is better in crisis months.
+- **Where it goes first.** The summary of `02_BACKTEST_REPORT.md`, `03_PROFESSIONAL_REPORT.md` and
+  the research-pack review report for any manifest that declares `benchmark_portfolio`; the
+  formal-review rows of `RESEARCH_INDEX.md`; the first line of the weekly review and the weekly
+  digest (`WP-2.5`).
+- **Rules.** A book-level manifest (allocator entrypoint) must declare `benchmark_portfolio`.
+  Presentation only: no gate reads the headline, and `rp_trend_book_v1` keeps the hindsight match as
+  the reference for its pre-registered P1–P3. The weekly-review scheduled prompt changes only on the
+  owner's go.
+
+### 8.4 `UP-13` Live-source check before paper (DX27)
+
+- **Status from the record, cost from a register.** A dataset is *live* when its ingest ran within
+  its cadence, read from the data ledger (`docs/data/ledger.jsonl`); a frozen dataset is caught even
+  if nobody flags it. A committed register (`config/data_live_sources.yaml`) adds, per lake dataset:
+  source, cadence, publication lag, monthly cost, and for a frozen one the date and how to restore
+  it. Initial entries: ETF bars, FRED, events, auctions and GDELT are live and free; the three CME
+  datasets are frozen at 2026-10-23 with the restore cost to be set by a purchase case (`UP-7`).
+- **Resolution.** A spec's or manifest's inputs `(kind, ids)` → the facade's datasets for that kind
+  (`quant_data/research.py: KINDS`) → status. Derived kinds (`option_features`,
+  `futures_range_vol`) inherit from the datasets they read.
+- **Where it is used.**
+  1. Written prior: each input with no live source is named with its monthly restore cost. The
+     trial may run.
+  2. Screen verdicts and review reports: one status line ("live inputs 2 of 3; frozen:
+     futures_curve").
+  3. `pool.set_state(…, "paper" | "live")`: a fail-closed check beside `_assert_tradable`. It
+     refuses when any declared input is not live or the register is missing.
+  4. Daily ops (`WP-5.3`): the same function as the pre-flight; a stale input puts the book in
+     degraded mode (hold and alert).
+- **Tests.** A synthetic register; an ETF-and-FRED manifest promotes; a manifest that reads
+  `futures_curve` is refused.
+
+### 8.5 `UP-14` Idea intake matched to what can be tested (DX28)
+
+- **Blocker on the card.** A card whose data is `reachable` or `gap`, or that trades something
+  outside the tradable set, adds `blocked by` to its `*card:*` line: the lake dataset slug or source
+  it waits for, or the instrument class and the work package that would bring it (for example
+  `instrument: country ETFs (UP-5)`, `instrument: index futures (UP-6)`). The integrity check
+  requires it for every card that is not `in_lake`. This is the only new card field.
+- **Ranked requests.** `python -m alpha_research.ideas blockers` lists blockers by the number of
+  cards each one holds back, weighted by queue score. This is the ranked data-request list that
+  `UP-7`'s purchase cases start from.
+- **Intake.** Owner ideas (Inbox, chat) are always carded, with the blocker named. Cards the
+  autopilot writes on its own must be testable now: data `in_lake`, tradable through the core pool.
+  The `idea-card`, `read-industrial-report` and `read-to-learn` skills emit the blocker. The
+  autopilot prompt changes only on the owner's go.
+- **One re-triage pass.** A non-trial autopilot goal sorts the 43 unvalidated cards into: testable
+  now, waiting on a named dataset, waiting on a named instrument, not testable (with the reason).
+  No trials. When a blocker clears, its cards move to `in_lake` and enter the queue.
+
+### 8.6 `UP-15` A second, fresh-context check (DX29)
+
+Today one agent writes the card, the spec, the code and the verdict. Two checks by an agent that
+sees only the files, never the author's reasoning.
+
+- **Check A — every spec, before its trial.** Inputs: the card, the spec, the signal function, the
+  written prior, the ledger. A fixed checklist:
+  1. look-ahead: inputs are point-in-time, the truncation-invariance test covers the function,
+     nothing is pre-shifted;
+  2. `n_trials` counts the family's specs in the ledger, the variants the spec names, and forks;
+  3. the test matches the thesis: horizon, time-series or cross-sectional, universe, baseline, and
+     the one-sign check;
+  4. the prior is stated with its source, and inputs with no live source are listed;
+  5. the spec is committed and pushed.
+  Output `precheck.json` beside the spec (spec hash, commit, checker session, `clear` or `hold`,
+  findings). A recorded screen refuses to run without a `clear` precheck for the current spec hash.
+  On `hold` the trial is not spent; a corrected spec is a new spec and the variant counts.
+- **Check B — every PASS, before adversarial review.** The checker runs `research_pack check`
+  itself, re-computes the scores for a sample of dates from the spec's description alone and
+  compares them with the saved stage, audits the signal and any new feature code for look-ahead,
+  survivorship and unit errors, and confirms the data status (provisional datasets, universe).
+  Output `postcheck.json`. On `hold` the Experiments row is marked held, RF-AUTO lists it under
+  "awaiting owner", and adversarial review does not start — the mechanism the autopilot already
+  uses for a held re-run.
+- **Authority.** Hold, never rewrite. It never edits a spec, re-runs a test or changes a verdict.
+- **How.** Two skills (`spec-check`, `result-check`) run in a fresh subagent that receives file
+  paths only. At 3 screens a week this is at most three short checks plus one per PASS. `UP-15` is
+  the first lane of `UP-9`, delivered early and without waiting for `UP-1`.
+
+### 8.7 Placement and targets
+
+| Item | Phase | Why there |
+|---|---|---|
+| `UP-15` check A | Phase 1, before screens resume | Protects the 3 trials a week from avoidable waste |
+| `UP-12` | Phase 1 | Small; makes every later book report answer the standing question first |
+| `UP-14` | Phase 1, with `UP-7` | The ranked blockers are the input to purchase cases and to `UP-5` |
+| `UP-13` | Phase 3 prerequisite | Must exist before anything is promoted to paper |
+| `UP-11` | Config block before the clock starts (January 2027) | Needs `UP-5`, `UP-6`; `UP-8` must report by 2027-04-30 |
+| `UP-15` check B | Phase 2 | Needed only when a PASS occurs |
+
+| Metric | 2026-11-11 | March 2027 | 30 June 2027 |
+|---|---|---|---|
+| Book Sharpe minus tradable vol-matched 60/40 | −0.02 (candidate book) | reported first in every book report | ≥ +0.10 for the book route to success |
+| Programme clock | not started | started, screens used of 40 shown weekly | success recorded, or the rule fires |
+| Unvalidated cards with a named status | 0 of 43 | 43 of 43 | — |
+| Specs run without a clear pre-check | all | 0 | 0 |
+| Strategies promotable with a frozen input | not checked | refused at promotion | refused at promotion |
+
+### 8.8 Open owner actions added
+
+5. Confirm the book route's criterion (§8.2: Sharpe gap ≥ +0.10, drawdown no worse, crisis months
+   better) before the clock starts.
+6. Say when the autopilot prompt may take the intake rule (`UP-14`) and the pre-check (`UP-15`),
+   and when the weekly-review prompt may lead with the headline (`UP-12`).
+7. Accept or drop each of `UP-11`…`UP-15` in Notion.

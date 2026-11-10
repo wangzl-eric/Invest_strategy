@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-11: UP-0 uplift plan extended — five gaps (programme stop rule, book-vs-60/40 headline, live-source check, intake matched to the testable set, second fresh-context check); DX25–DX29, UP-11..UP-15 proposed
 # 2026-11-10: UP-0 research hub uplift plan — repo review, owner decisions DX21–DX24, work packages UP-1..UP-10 proposed
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
@@ -1763,3 +1764,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/research/factory/factory_config.yaml` (one value), this entry. No code, gate or
   spec changed; no trial run.
 - Status: COMPLETE (plan); the work packages wait for the owner.
+
+### 2026-11-11 — UP-0: uplift plan extended with five gaps (owner decisions DX25–DX29)
+- The owner named five gaps the first plan did not cover and answered 12 further choices. Designs are
+  in `docs/plans/2026-11-10_research_hub_uplift_plan.md` §8; work packages `UP-11`…`UP-15` are
+  *Proposed* in Notion. Gates, kill thresholds and risk limits unchanged; DX21 reporting freeze kept.
+- **Programme stop rule (DX25, UP-11):** the clock starts when the wider ETF pool (UP-5) and
+  long-short futures research (UP-6) are both usable; the rule fires at the earlier of 2027-06-30 or
+  the 40th screen after that, unless a stream passes unforced or the whole book beats a vol-matched
+  60/40 on a test written down in advance. If it fires, the planted-signal harness (UP-8) decides:
+  funnel misses real edges → owner gate review; otherwise → no edge here, alpha trials stop, the book
+  runs as a risk-parity core with tested overlays. The book route's exact criterion (proposed: Sharpe
+  gap ≥ +0.10, drawdown no worse, crisis months better) waits for the owner's confirmation.
+- **Headline (DX26, UP-12):** book Sharpe minus the tradable (trailing-vol) vol-matched 60/40's,
+  from numbers the review already writes to `benchmark_portfolio.json`; first in book-level reports
+  and the weekly review; presentation only. Today (`rp_trend_book_v1`, run d8cba4eb, candidate, not
+  traded): 0.52 against 0.54, gap −0.02; crisis-month mean −0.2% against −1.0%.
+- **Live-source check (DX27, UP-13):** live status read from the data ledger plus a cost register;
+  trials on frozen inputs allowed and flagged with the restore cost; hard stop at promotion to paper
+  beside the tradability check.
+- **Idea intake (DX28, UP-14):** untestable ideas are still carded but name their blocker (dataset
+  or instrument) and stay out of the queue; autopilot-written cards must be testable now; one
+  re-triage pass of the 43 unvalidated cards; blockers ranked by cards held back.
+- **Second check (DX29, UP-15):** a fresh-context check of every spec before its trial and of every
+  PASS before adversarial review; it can hold, never rewrite.
+- Files: the plan doc (§8 added), this entry. No code, config, gate, spec or scheduled prompt
+  changed; no trial run.
+- Status: COMPLETE (design); the work packages wait for the owner.
