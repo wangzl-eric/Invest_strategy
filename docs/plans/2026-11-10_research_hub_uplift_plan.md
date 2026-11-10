@@ -71,7 +71,7 @@ Dates assume the owner's 5–10 hours a week and small PRs (`EXECUTION_PLAN.md` 
 
 | Item | Deliverable |
 |---|---|
-| `UP-4` (first part) | Autopilot prompt changed to the weekly trial budget (needs the owner's go, see §6). |
+| `UP-4` (first part) | **Done 2026-11-10** on the owner's go: the autopilot's scheduled prompt carries the weekly trial budget (3 screens a week, Monday to Sunday SGT), a written prior before any trial, and non-trial goals (data, triage, replication, cards). The week of 2026-11-09 already had 7 screens, so the next screen can run from 2026-11-16. |
 | `UP-5` | Core-pool rule revision and re-selection to about 50–60 ETFs; ingest, verify, sign off. |
 | `UP-6` | Futures economics in the native engine (multipliers, variation margin, rolls, integer contracts; dollar-exact tests for ES and CL); research-only manifests may trade futures; long-short trend and carry screens on the frozen CME history. Amends v2: WP-6.1's engine work moves from Phase 6 to now. |
 | `UP-7` | Data purchase-case template; data requests ranked by cards unblocked; the `factory_config.yaml` budget edit (owner-approved). |
@@ -113,8 +113,8 @@ MLflow, a vector database, an agent framework, new report formats, new dashboard
 ## 6. Open owner actions
 
 1. Merge the #106–#113 stack (RF-AUTO decision 1) and sign off the 2026-11-09 FRED re-ingest.
-2. Say whether the `research-autopilot` scheduled prompt may be changed to the weekly trial budget
-   now; until then it keeps the DX18 cadence (`UP-4`).
+2. ~~Say whether the `research-autopilot` scheduled prompt may be changed to the weekly trial budget.~~
+   Done 2026-11-10 (owner's go in chat).
 3. Approve the `factory_config.yaml` edit `data.budget_usd_month: 0 → 50` (`UP-7`).
 4. Accept or drop each of `UP-1`…`UP-10` in Notion (Proposed → Not started).
 

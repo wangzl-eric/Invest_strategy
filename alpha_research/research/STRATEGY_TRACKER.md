@@ -1749,7 +1749,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   to documented-tier premia and "does this improve the book" tests with a power estimate first; data
   budget cap about $50 a month with a written case per purchase (`factory_config.yaml` not yet
   edited); futures research now, trading stays Phase 6; core-pool rule revised once to about 50–60
-  ETFs; autopilot at most about 3 screens a week (scheduled prompt not yet changed); record-only PRs
+  ETFs; autopilot at most 3 screens a week (scheduled prompt changed the same day on the owner's go:
+  written prior before any trial, non-trial goals otherwise; next screen from 2026-11-16); record-only PRs
   auto-merge once CI exists; Notion Experiments rendered from a git ledger, no per-screen work items;
   paper loop from December with the canary early; repo leaves the iCloud folder, the Mac stays host.
 - Work packages `UP-1`…`UP-10` created in Notion as *Proposed* (ledger in git, CI + auto-merge, repo
