@@ -283,6 +283,33 @@ another horizon or window.
 
 ---
 
+<a id="verdict-016"></a>
+### VERDICT-016 · slow signals across the 12 core equity ETFs — REJECTED (pattern)
+
+`equity` · 2026-11-10 · **REJECTED** (two quick screens, two unrelated mechanisms, one cross-section)
+
+**What happened.** Two cross-sectional quick screens on the same 12 core-pool equity ETFs (SPY, IWM, EFA,
+EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO), each ranked at a one-month horizon, found nothing:
+oil exposure net of the market (IDEA-055, rank IC −0.013, NW t −0.63,
+[Experiments](https://app.notion.com/p/41304b45ecf38136ae31c0654dab4dca)) and same-window seasonality net of
+each ETF's own average (IDEA-056, rank IC 0.016, NW t 0.85, folds 3/5, BH p 0.92,
+[Experiments](https://app.notion.com/p/41404b45ecf381a387a4c14b945ac1e2)). In both runs the standard
+baselines were about zero on this cross-section too (inverse-vol −0.009 / −0.001, 12-1 momentum −0.008 /
+0.004).
+
+**Transferable lesson.** This cross-section has little room for any slow signal: seven of its twelve
+names are US equity styles that move together, so most of the month-to-month dispersion is a few
+style and region spreads, and even momentum, the most robust cross-sectional factor, does not rank it.
+A cross-sectional idea is better tested where the names differ in their drivers (across asset classes,
+or across countries once more country ETFs are in the core pool), or on a book the idea can gate. A
+signal that fails here is not evidence against its mechanism elsewhere; one that passes here would
+need a strong reason.
+
+**Bears on.** [VERDICT-014](#verdict-014) · [VERDICT-015](#verdict-015) ·
+[IDEA-055](../reports/IDEAS.md#idea-055) · [IDEA-056](../reports/IDEAS.md#idea-056)
+
+---
+
 ## Open loops
 
 | Loop | Why it is open |

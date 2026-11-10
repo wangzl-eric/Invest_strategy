@@ -2000,13 +2000,14 @@ The source note evidences the second half without stating it: in its 1-month gri
 <a id="idea-056"></a>
 ### IDEA-056 · same-window-returns-repeat-across-years
 
-`signal` · **status: selected** · **11/15**
+`signal` · **status: screened-fail** · **11/15**
 *source:* platform lesson, 2026-11-10 (VERDICT-014 and VERDICT-015: slow macro states fail on long-only ETFs, and their cross-sectional rewrites found no effect; a signal built from each market's own return history, ranked across markets, has not been tested here) · Keloharju, Linnainmaa & Nyberg (2016), Heston & Sadka (2008)
 *applies to:* The equity ETFs of the core pool — SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO — ranked against each other, so the equity premium they share cancels.
 <!-- edges -->
 *related:* [IDEA-006](#idea-006) a calendar flow at a much shorter horizon · [IDEA-055](#idea-055) the last cross-sectional test on the same 12 ETFs
 *card:* tradable via `etf` · evidence `documented` · family `flow_positioning` · data `in_lake` · role `alpha`
 *sketch:* each ETF's mean log return over the 21 sessions that followed today's date in each of up to 20 earlier years (lags of 252 sessions, at least 5), minus its own average 21-session return over the same years → cross-sectional score across the 12 core equity ETFs; 21-session horizon, monthly rebalance
+*screen:* 2026-11-10 · **FAIL** · [`seasonality_xs_idea056`](../../alpha_research/research/signals/seasonality_xs_idea056/signal.yaml) · spec `9a7add103cfe` · RANK_IC 0.016 (NW t 0.85, BH p 0.923); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
 **Statement.** A market's return over a given stretch of the calendar tends to repeat in the same stretch of later years, beyond what its average return would predict. If so, the equity ETFs whose same-month returns were best in past years, net of their own average, should beat the others over the coming month.
 **Thesis.**
@@ -2025,7 +2026,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 | Durability | **3/5** | Published 2008 and 2016; the cross-country result held out of sample in the 2016 paper, decay likely since. |
 | Testability | **5/5** | All 12 equity ETFs are in the lake and the core pool; scores start once 5 years of history exist (2006 for the oldest, later for INDA, QUAL, USMV). |
 
-**Evidence so far.** Published, not ours: Heston & Sadka (2008) find a stock's return in a calendar month predicts its return in the same month for up to 20 years; Keloharju, Linnainmaa & Nyberg (2016) find the same pattern across country indices, commodities and asset classes and read it as seasonal variation in risk premia. Ours: none; the nearest tests are calendar flows at a few-day horizon ([IDEA-006](#idea-006), FAIL) and slow macro states on these ETFs ([VERDICT-014](../brain/VERDICTS.md#verdict-014), [VERDICT-015](../brain/VERDICTS.md#verdict-015)).
+**Evidence so far.** Published, not ours: Heston & Sadka (2008) find a stock's return in a calendar month predicts its return in the same month for up to 20 years; Keloharju, Linnainmaa & Nyberg (2016) find the same pattern across country indices, commodities and asset classes and read it as seasonal variation in risk premia. Ours: SCREEN-057 (2026-11-10) FAIL on the 12 core equity ETFs — rank IC 0.016, NW t 0.85, BH p 0.92; fails significantly in high volatility as the thesis predicted (IC −0.064 vs 0.032, t −2.27); the cross-section itself has little room ([VERDICT-016](../brain/VERDICTS.md#verdict-016)). Before it, the nearest tests were calendar flows at a few-day horizon ([IDEA-006](#idea-006), FAIL) and slow macro states on these ETFs ([VERDICT-014](../brain/VERDICTS.md#verdict-014), [VERDICT-015](../brain/VERDICTS.md#verdict-015)).
 
 **To test later.** The quick screen to the 2025-03-25 clock; the full core pool across asset classes (bonds, credit, commodities) as its own card if this passes.
 

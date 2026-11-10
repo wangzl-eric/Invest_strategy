@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-10: research autopilot run 8 pm — IDEA-056 same-window seasonality carded, pre-registered and screened (SCREEN-057 FAIL); VERDICT-016
 # 2026-11-10: research autopilot run 7 am — IDEA-055 oil exposure across markets carded, pre-registered and screened (SCREEN-056 FAIL); VERDICT-015
 # 2026-11-09: research autopilot run 5 am — SCREEN-051/052/053 run: IDEA-051 dollar trend, IDEA-052 VIX spike, IDEA-053 commodity carry all FAIL; VERDICT-014 (long-only timing IC is drift)
 # 2026-11-09: IDEA-036 card status set to screened-fail (its conditional screen SCREEN-036 failed); it no longer shows as dispatchable
@@ -1824,4 +1825,28 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   VERDICT-015 (IDEA-054 + IDEA-055) added; extends VERDICT-014 (a cross-sectional form does not rescue a slow macro state).
 - Files: `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, `alpha_research/signals/library/macro_spike.py`,
   `alpha_research/research/signals/oil_beta_diffusion_idea055/`.
+- Status: COMPLETE
+
+### 2026-11-10 — Research autopilot run 8 pm: goal IDEA-056 same-window seasonality → SCREEN-057 FAIL; VERDICT-016
+- Step 1: PR #111 (run 7 am; carries #109, #108, #106, #107) merged into this run's branch unchanged. `research_pack check
+  --all`: every recorded pack OK (29), no FAIL, no NOTE held for sign-off. No Experiments row left Pre-registered; no Owner
+  comments; Research Inbox empty.
+- Lessons read (Experiments, VERDICTS, RF-AUTO): VERDICT-014 (time-series ETF IC is drift → cross-sectional, demeaned);
+  VERDICT-015 / SCREEN-056 (oil diffusion settled → no third slow macro state); SCREEN-053 (use all 12 equity ETFs);
+  IDEA-006 (calendar flows too short for t+1 fills → monthly horizon); IDEA-016 (count only considered variants).
+- Picks: queue cards IDEA-015 / IDEA-014 / IDEA-007 / IDEA-044 skipped as in runs 1–7 (data / core pool / rationale 2/5).
+  New card IDEA-056 *same-window-returns-repeat-across-years* (flow_positioning, documented, in_lake), from the recorded
+  lessons and the published seasonality literature (Heston & Sadka 2008; Keloharju, Linnainmaa & Nyberg 2016).
+- Spec `seasonality_xs_idea056` (9a7add103cfe, n_trials 14 = 8 own variants + 6 of SCREEN-006; pre-registered and pushed in
+  ef8a9a1): mean log return over the 21 sessions after today's date in each of up to 20 earlier years (min 5), minus the
+  ETF's own average 21-session return, cross-sectional across the 12 core equity ETFs, h21, monthly. New signal
+  `same_window_seasonality` in `alpha_research/signals/library/seasonality.py` (truncation tests pass).
+- **FAIL** — rank IC 0.016 at h21, NW t 0.85 (non-overlapping t −0.19), BH p 0.923; loses to inverse-vol (−0.001) and 12-1
+  momentum (0.004) on spanning α (−1.2%/yr, t −1.30); folds 3/5; half-life 11.5d < 21; net Sharpe −0.20. Fail test:
+  fails significantly in `high_vol` (−0.064 vs 0.032, t −2.27) and in `equity_bear` (not significant); no post-2021
+  decay. Second half 0.047 (t 1.9) vs first half −0.016 — recorded, not acted on (no hill-climbing).
+- Lesson: VERDICT-016 (IDEA-055 + IDEA-056): the 12 core equity ETFs leave little room for any slow cross-sectional
+  signal — even the baselines are about zero; test cross-sectional ideas across asset classes or more countries.
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, `alpha_research/signals/library/seasonality.py`,
+  `alpha_research/research/signals/seasonality_xs_idea056/`, this file.
 - Status: COMPLETE
