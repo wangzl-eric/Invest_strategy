@@ -24,7 +24,7 @@ from alpha_research.signals.ledger import SignalLedger
 from alpha_research.signals.screen import screen
 from alpha_research.signals.spec import SignalManifest
 from alpha_research.signals.store import SIGNAL_RUNS_ENV, run_dir
-from tests.unit.signal_fixtures import TICKERS, market
+from tests.unit.signal_fixtures import TICKERS, cleared, market
 
 pytestmark = pytest.mark.unit
 
@@ -131,7 +131,12 @@ def _recorded_condition(tmp_path, ledger):
     path = spec_dir / "condition.yaml"
     path.write_text(yaml.safe_dump(spec.model_dump(mode="json")))
     out = condition(
-        path, clock=CLOCK, ledger=ledger, bundle=market(), require_commit=False
+        path,
+        clock=CLOCK,
+        ledger=ledger,
+        bundle=market(),
+        require_commit=False,
+        precheck=cleared(path),
     )
     return spec, spec_dir, out
 
@@ -217,7 +222,7 @@ def _manifest(**over):
 
 def test_a_screen_pass_gets_the_native_replay_and_a_fail_does_not(ledger, runs):
     m = _manifest()
-    out = screen(m, clock=CLOCK, ledger=ledger, bundle=market())
+    out = screen(m, clock=CLOCK, ledger=ledger, bundle=market(), precheck=cleared(m))
     assert out["verdict"] == "PASS"
     assert set(out["native_replay"]) == {"signal", "top_2"}
     assert out["native_replay"]["top_2"]["short_weight_mean"] == 0.0
@@ -229,7 +234,9 @@ def test_a_screen_pass_gets_the_native_replay_and_a_fail_does_not(ledger, runs):
         "native",
     }
     bad = _manifest(signal_id="inverted", params={"sign": -1.0})
-    out = screen(bad, clock=CLOCK, ledger=ledger, bundle=market())
+    out = screen(
+        bad, clock=CLOCK, ledger=ledger, bundle=market(), precheck=cleared(bad)
+    )
     assert out["verdict"] == "FAIL" and "native_replay" not in out
     assert not StageStore(run_dir(bad)).entries("05b_native")
 

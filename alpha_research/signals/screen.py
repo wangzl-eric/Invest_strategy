@@ -13,6 +13,10 @@ earlier. A spec **passes** when all of these hold (numbers from the config):
    (higher primary-horizon IC *and* positive spanning alpha of its portfolio);
 3. the IC half-life is at least the declared rebalance period.
 
+A recorded screen (``record=True``) first needs a ``clear`` pre-check for the spec as it
+is now (``precheck.json`` beside the spec, UP-15 Check A, DX29); without one it refuses
+before anything reaches the ledger. Dry runs need none.
+
 A ledger failure leaves the verdict ``PROVISIONAL`` — the trial was not
 counted, so it cannot pass. Artifacts land beside the scores in
 ``data/signal_runs/<signal_id>/<spec_hash>/``: ``signal_eval.json`` and
@@ -34,6 +38,7 @@ from alpha_research.signals import trace
 from alpha_research.signals.bundle import bundle_for
 from alpha_research.signals.evaluate import evaluate
 from alpha_research.signals.ledger import SignalLedger
+from alpha_research.signals.precheck import Precheck, require_clear
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.report import render_verdict
 from alpha_research.signals.spec import SignalManifest, load_signal_manifest
@@ -92,15 +97,25 @@ def screen(
     settings=None,
     bundle=None,
     stages: bool = True,
+    precheck: Optional[Precheck | str | Path] = None,
 ) -> Dict[str, Any]:
     """Screen one signal spec; returns the ``signal_eval.json`` payload.
+
+    With ``record`` the spec needs a ``clear`` pre-check (UP-15): ``precheck.json``
+    beside the spec file, or ``precheck=`` (an object or a path) — required when the
+    manifest is passed in memory. The refusal comes before any ledger access.
 
     With ``stages`` (the default) every step's output is also saved under the run
     directory's ``stages/`` for the research pack (WP-2.8): the notebook replays the
     run against them and the report is built from them.
     """
+    spec_path: Optional[Path] = None
     if not isinstance(manifest, SignalManifest):
+        spec_path = Path(manifest)
         manifest = load_signal_manifest(manifest)
+    cleared: Optional[Precheck] = None
+    if record:  # UP-15 Check A: no trial is spent on a spec the checker did not clear
+        cleared = require_clear(manifest, spec_path=spec_path, precheck=precheck)
     cfg = load_factory_config()
     cutoff = embargo_cutoff()
     research_clock = pd.Timestamp(clock).normalize() if clock else cutoff
@@ -177,6 +192,7 @@ def screen(
             "spec_hash": manifest.spec_hash(),
             "evidence_tier": manifest.evidence_tier,
             "idea_ids": manifest.idea_ids,
+            "precheck": _precheck_receipt(cleared),
             "embargo_cutoff": str(cutoff.date()),
             "screened_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
@@ -212,6 +228,18 @@ def screen(
         )
     result["artifacts"] = str(out)
     return result
+
+
+def _precheck_receipt(pc: Optional[Precheck]) -> Optional[Dict[str, Any]]:
+    """Which pre-check cleared this recorded run (None for a dry run)."""
+    if pc is None:
+        return None
+    return {
+        "status": pc.status,
+        "checker_session": pc.checker_session,
+        "checked_at": pc.checked_at,
+        "commit": pc.commit,
+    }
 
 
 def _json(o: Any) -> Any:

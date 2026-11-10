@@ -16,7 +16,7 @@ from alpha_research.signals.ledger import SignalLedger
 from alpha_research.signals.screen import screen
 from alpha_research.signals.spec import SignalManifest
 from alpha_research.signals.store import SIGNAL_RUNS_ENV, run_dir
-from tests.unit.signal_fixtures import TICKERS, market
+from tests.unit.signal_fixtures import TICKERS, cleared, market
 
 pytestmark = pytest.mark.unit
 
@@ -139,7 +139,7 @@ def test_content_hash_sees_values_index_and_columns():
 
 def _screened(ledger, runs):
     m = _manifest()
-    out = screen(m, clock=CLOCK, ledger=ledger, bundle=market())
+    out = screen(m, clock=CLOCK, ledger=ledger, bundle=market(), precheck=cleared(m))
     return m, out
 
 

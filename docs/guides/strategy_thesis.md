@@ -26,7 +26,7 @@ The answers are a pre-registered prediction. The fail test checks them against t
 | Place | Form | Enforced by |
 |---|---|---|
 | IDEAS card (`knowledge/reports/IDEAS.md`), roles `alpha` / `conditioner` / `risk` | a `**Thesis.**` block right after the *Statement* | `scripts/check_ideas_integrity.py` (pre-commit) |
-| `signal.yaml`, `condition.yaml`, pool `manifest.yaml` | a `thesis:` block | `scripts/check_strategy_thesis.py` (pre-commit); `signals screen`, `signals condition` and `review run` refuse to record a trial without one |
+| `signal.yaml`, `condition.yaml`, pool `manifest.yaml` | a `thesis:` block | `scripts/check_strategy_thesis.py` (pre-commit); `signals screen`, `signals condition` and `review run` refuse to record a trial without one; a recorded screen also needs a `clear` pre-check (below) |
 | `report.md` of every test (research pack) and the research browser | a **Thesis** section under the hypothesis | generated |
 | `proposal.md` (adversarial review) | the three answers, restated, plus the fail test | `/adversarial-review` |
 
@@ -138,3 +138,36 @@ idea:
 
 - a "risk premium" that holds up in the regime where its risk is realised is suspect;
 - so is a "mispricing" that only pays in one regime.
+
+## Before a recorded trial: the pre-check (UP-15 Check A)
+
+The thesis is checked a second time before any trial is spent, by a different agent. Decision
+DX29 (2026-11-11) adds a pre-trial check by a second agent with a fresh context. It sees only the
+files, never the author's reasoning: the spec, the signal function it names and the IDEAS card.
+The procedure is the `spec-check` skill (`.claude/skills/spec-check/SKILL.md`). The checklist is
+fixed:
+
+1. no look-ahead in the signal code;
+2. an honest `n_trials`;
+3. the test matches the `thesis:` block (horizon, scope, universe, baseline, sign);
+4. a written prior with its source and a power estimate;
+5. the live-source status of each input;
+6. the spec committed and pushed.
+
+The checker writes `precheck.json` beside the spec through the CLI. It holds the spec hash, the
+spec file's sha256, `n_trials`, the commit, the checker session, `clear` or `hold`, and the findings:
+
+```bash
+python -m alpha_research.signals precheck write <spec> --findings findings.json --checker-session <id>
+python -m alpha_research.signals precheck show <spec>    # CLEAR / NOT CLEAR for the spec as it is now
+```
+
+A recorded `signals screen` or `signals condition` refuses to run, before it touches the signal
+ledger, unless a `clear` pre-check matches the spec as it is now. That means the same spec hash,
+the same `n_trials` and the same file bytes, so any edit after the check (thesis and comments
+included) needs a new check. `--no-ledger` dry runs need no pre-check.
+
+On `hold` the trial is not spent. A corrected spec is a new spec: its variant counts in
+`n_trials`, and it needs its own check. The checker's authority is hold, never rewrite. It never
+edits a spec, re-runs a test or changes a verdict. (Check B, the audit of a PASS before adversarial
+review, is not built yet.)

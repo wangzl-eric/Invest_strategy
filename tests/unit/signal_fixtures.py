@@ -77,3 +77,34 @@ def regime_market(n: int = 1600, seed: int = 5, h: int = 21) -> SignalBundle:
 def curve_field(bundle: SignalBundle, params) -> pd.DataFrame:
     """``signal_fn`` returning one ``futures_curve`` field (``params['field']``)."""
     return bundle.curve(params.get("field", "carry")) * params.get("sign", 1.0)
+
+
+def cleared(spec, spec_path=None, *, hold=None):
+    """A pre-check for ``spec`` (UP-15 Check A), as a fresh checker would write it.
+
+    Recorded screens in tests pass this as ``precheck=`` — the rule stays on, the test
+    just supplies a valid ``clear``. ``spec`` may be a SignalManifest / ConditionSpec or a
+    spec file (then its sha256 is bound too). ``hold`` = checklist items to put on hold.
+    """
+    from pathlib import Path
+
+    from alpha_research.signals.precheck import CHECKLIST, load_spec, make_precheck
+
+    if isinstance(spec, (str, Path)):
+        spec_path, spec = Path(spec), load_spec(spec)
+    findings = [
+        {
+            "item": item,
+            "result": "hold" if item in (hold or ()) else "ok",
+            "detail": f"test fixture: {item}",
+        }
+        for item in CHECKLIST
+    ]
+    return make_precheck(
+        spec,
+        findings,
+        checker_session="test-checker",
+        commit="0" * 40,
+        pushed=True,
+        spec_path=spec_path,
+    )

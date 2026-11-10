@@ -20,7 +20,7 @@ from alpha_research.signals.ledger import SignalLedger
 from alpha_research.signals.screen import screen
 from alpha_research.signals.spec import SignalManifest
 from alpha_research.signals.store import SIGNAL_RUNS_ENV, run_dir
-from tests.unit.signal_fixtures import TICKERS, market
+from tests.unit.signal_fixtures import TICKERS, cleared, market
 
 pytestmark = pytest.mark.unit
 
@@ -64,7 +64,7 @@ def pack(tmp_path, monkeypatch, ledger):
     spec_dir = tmp_path / "signals" / "planted"
     spec_dir.mkdir(parents=True)
     (spec_dir / "signal.yaml").write_text(m.to_yaml())
-    screen(m, clock=CLOCK, ledger=ledger, bundle=market())
+    screen(m, clock=CLOCK, ledger=ledger, bundle=market(), precheck=cleared(m))
     store = StageStore(run_dir(m))
     nb = nbk.clean(
         nbk.screen_notebook("signals/planted/signal.yaml", m, store.manifest())

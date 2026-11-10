@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-11: UP-15 Check A — a fresh-context pre-check (spec-check skill, precheck.json) gates every recorded screen and conditional screen
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
@@ -1732,3 +1733,36 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `failtest.*`, `docs/guides/{research_pack,strategy_thesis}.md`, `CLAUDE.md`, skills quick-screen and
   adversarial-review, `tests/unit/test_thesis_pack_checks.py`.
 - Status: COMPLETE
+
+### 2026-11-11 — UP-15 Check A: pre-trial spec check by a second, fresh-context agent (DX29)
+- Owner decision DX29 (2026-11-11): one agent writes the card, the spec, the code and the verdict, so
+  a second agent with a fresh context now checks every spec before its trial. The owner accepted the
+  Check A part of UP-15 by starting the session that built it. Check B (audit of a PASS before
+  adversarial review, `result-check`, `postcheck.json`) is not built.
+- New skill `spec-check`: a fresh subagent gets file paths only (spec, signal function, IDEAS card)
+  and answers a fixed checklist. The items are look_ahead, n_trials, thesis_match, prior_power
+  (written prior with its source plus a power estimate), live_sources and committed (committed and
+  pushed). It writes `precheck.json` beside the spec through
+  `python -m alpha_research.signals precheck write`. The CLI computes the spec hash, file sha256 and
+  commit itself, derives `clear` / `hold` from the findings, and refuses a `clear` for a spec that is
+  not committed, unmodified and pushed. Authority: hold, never rewrite.
+- New module `alpha_research/signals/precheck.py`. A recorded `screen()` / `condition()` now refuses
+  to run unless a `clear` pre-check matches the spec as it is now. The refusal happens before any
+  ledger access, data load or artifact. The match needs the same `spec_hash()`, the same `n_trials`
+  and, when run from a file, the same file bytes. This is stricter than the design's "current spec
+  hash": `n_trials` and the thesis sit outside the spec hash, so an edit to either after the check
+  would otherwise go unnoticed. `record=False` dry runs need none. Result payloads carry a
+  `precheck` receipt (status, checker session, time, commit).
+- Not enforceable in code: that the checker really is a different agent. `checker_session` is
+  recorded, but nothing verifies that it differs from the author's. The guarantee is procedural (the
+  skill says how to invoke it), and Check B or the owner can audit it.
+- No screen, condition test or review run; no gate, threshold or risk limit changed; the
+  research-autopilot scheduled prompt is untouched (taking the pre-check into it waits for the
+  owner's go). Existing tests that record a screen now pass a `clear` fixture (`cleared()` in
+  `tests/unit/signal_fixtures.py`); the rule itself is not weakened.
+- Files: `alpha_research/signals/{precheck,screen,condition,__main__}.py`,
+  `.claude/skills/spec-check/SKILL.md`, `.claude/skills/quick-screen/SKILL.md`,
+  `docs/guides/strategy_thesis.md`, `tests/unit/test_signals_precheck.py`,
+  `tests/unit/signal_fixtures.py`, and the recorded-screen call sites in
+  `tests/unit/test_{signals_screen,signals_condition,thesis_pack_checks,research_pack,research_pack_part2,research_pack_part3}.py`.
+- Status: COMPLETE (Check A); Check B not started.

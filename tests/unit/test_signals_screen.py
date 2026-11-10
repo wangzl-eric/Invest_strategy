@@ -10,7 +10,7 @@ from alpha_research.signals.__main__ import main
 from alpha_research.signals.ledger import EvidenceTierChanged, SignalLedger
 from alpha_research.signals.screen import embargo_cutoff, screen
 from alpha_research.signals.spec import SignalManifest
-from tests.unit.signal_fixtures import TICKERS, market
+from tests.unit.signal_fixtures import TICKERS, cleared, market
 
 pytestmark = pytest.mark.unit
 
@@ -41,6 +41,7 @@ def ledger(test_db):
 
 
 def _run(m, ledger, tmp_path, **kw):
+    kw.setdefault("precheck", cleared(m))
     return screen(m, clock=CLOCK, ledger=ledger, root=tmp_path, bundle=market(), **kw)
 
 
@@ -120,7 +121,14 @@ def test_no_ledger_dry_run_is_provisional(ledger, tmp_path):
 def test_clock_inside_embargo_is_refused(ledger, tmp_path):
     late = embargo_cutoff() + pd.Timedelta(days=1)
     with pytest.raises(ValueError, match="embargo"):
-        screen(_manifest(), clock=late, ledger=ledger, root=tmp_path, bundle=market())
+        screen(
+            _manifest(),
+            clock=late,
+            ledger=ledger,
+            root=tmp_path,
+            bundle=market(),
+            precheck=cleared(_manifest()),
+        )
     assert embargo_cutoff(pd.Timestamp("2026-10-23"), 18) == pd.Timestamp("2025-04-23")
 
 
@@ -130,6 +138,7 @@ def test_cli_screen_and_list(monkeypatch, tmp_path, capsys, ledger):
 
     path = tmp_path / "signal.yaml"
     path.write_text(_manifest().model_copy(update={"thesis": GOOD}).to_yaml())
+    (tmp_path / "precheck.json").write_text(cleared(path).model_dump_json())
     real = screen_mod.screen
     monkeypatch.setattr(
         screen_mod,
