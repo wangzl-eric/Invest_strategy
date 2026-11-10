@@ -1,3 +1,5 @@
+# 2026-11-10: report_benchmark (60/40 SPY/IEF fixed mix) added for the reports' benchmark line and
+#   raw + vol-matched excess (RF-REPORT-1, owner OK); presentation only, outside the spec hash.
 # 2026-11-08: thesis block added (DX16) — rationale, what it earns, when it fails;
 # outside the spec hash, so not a new trial.
 # 2026-11-04: created by Claude (WP-5.1) and committed BEFORE the first review run — pre-registration:
@@ -47,6 +49,8 @@ cost_model:
 benchmark: SPY
 naive_baseline: equal_weight
 benchmark_portfolio: {SPY: 0.6, IEF: 0.4}
+# Reports only (RF-REPORT-1): plotted next to the book with raw and vol-matched excess.
+report_benchmark: {SPY: 0.6, IEF: 0.4}
 backtest_start: "2004-01-01"
 # The review's 18-month embargo puts the research-clock end at 2025-03-25 (exploratory cutoff).
 backtest_end: "2026-09-25"

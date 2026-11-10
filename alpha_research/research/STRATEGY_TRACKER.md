@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-10: RF-REPORT-1 follow-up — vol-matched excess next to the raw excess; rp_trend_book_v1 declares a 60/40 report benchmark (hash unchanged)
 # 2026-11-09: RF-REPORT-1 — backtest reports gain a cash line, cumulative excess shading and an optional fixed-mix report benchmark (presentation only)
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
@@ -1756,3 +1757,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `tests/unit/test_professional_report.py`.
 - Owner decision DX20 (same day, "保留声明优先"): the default benchmark stays declared-first — `report_benchmark`, else the manifest `benchmark` ticker, equal-weight universe only when neither is declared. Code unchanged.
 - Status: IN PROGRESS (PR open, Work Item RF-REPORT-1 in review)
+
+### 2026-11-10 — RF-REPORT-1 follow-up: vol-matched excess (owner: "加上")
+- Why: the pool manifests declare SPY buy & hold, so for a low-vol book (rp_trend_book_v1, ~3% vol) the raw
+  excess mostly shows the volatility gap, and a low-exposure book can look like it "beats" a bear market.
+- Both reports now show, next to the raw excess (still the headline), a vol-matched excess vs the benchmark
+  held at $k_t = \sigma_S / \sigma_B$ (63 sessions ending at $t-1$, applied at $t$; clipped to $[0, 3]$;
+  remainder in cash at the Sharpe risk-free rate), as a line on the excess axis and as a column in the
+  *Excess vs benchmark* table (table also gains a vol column and the vol-matched benchmark row). Always shown,
+  so `report_benchmark` stays a plain mix — no schema change.
+- `rp_trend_book_v1/manifest.yaml` declares `report_benchmark: {SPY: 0.6, IEF: 0.4}` (reporting only); spec
+  hash unchanged `d56c1900579c…` (checked before/after, and pinned by a test); research packs still check OK.
+- Demo `d8cba4eb` vs 60/40: raw cumulative excess −256% (CAGR −4.87%), vol-matched −2.4% (CAGR −0.07%, mean
+  k 0.26) — at equal risk the book tracks 60/40, consistent with the WP-5.1 vol-matched comparison.
+- Files: `alpha_research/backtests/reporting/benchmarks.py`, `alpha_research/research/pool/rp_trend_book_v1/manifest.yaml`,
+  `tests/unit/test_report_benchmarks.py`, `docs/guides/backtest_output_reference.md`, demo PNGs.
+- Status: IN PROGRESS (PR #110, Work Item RF-REPORT-1 in review)

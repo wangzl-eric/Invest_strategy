@@ -13,6 +13,9 @@ import pytest
 from pydantic import ValidationError
 
 from alpha_research.backtests.reporting.benchmarks import (
+    VOL_SCALE_CAP,
+    VOL_WINDOW,
+    ReportBenchmark,
     buy_and_hold_equity,
     cash_equity,
     cumulative_excess,
@@ -22,6 +25,9 @@ from alpha_research.backtests.reporting.benchmarks import (
     load_cash,
     parse_mix,
     resolve_benchmark,
+    vol_match_scale,
+    vol_matched_benchmark,
+    vol_matched_returns,
 )
 from alpha_research.backtests.strategies.manifest import StrategyManifest, load_manifest
 from alpha_research.review.ledger import manifest_spec_hash
@@ -93,10 +99,96 @@ class TestCumulativeExcess:
         from alpha_research.backtests.reporting.benchmarks import ReportBenchmark
 
         out = excess_summary(s, ReportBenchmark("B", b, "ticker", "test"), None)
-        assert out["final_excess"] == pytest.approx(s.iloc[-1] - b.iloc[-1], rel=1e-12)
-        assert out["cagr_excess"] > 0
-        assert out["monthly_hit_rate"] == pytest.approx(1.0)
+        raw = out["raw"]
+        assert raw["final_excess"] == pytest.approx(s.iloc[-1] - b.iloc[-1], rel=1e-12)
+        assert raw["cagr_excess"] > 0
+        assert raw["monthly_hit_rate"] == pytest.approx(1.0)
         assert "cash" not in out
+        # constant returns have zero vol: no vol-matched view, raw still reported
+        assert "vol_matched" not in out
+
+
+# ---------------------------------------------------------------------------
+# Vol-matched benchmark
+# ---------------------------------------------------------------------------
+
+
+def _rets(n=400, seed=9):
+    rng = np.random.default_rng(seed)
+    idx = pd.bdate_range("2019-01-01", periods=n)
+    b = pd.Series(rng.normal(0.0004, 0.012, n), index=idx)
+    return idx, b
+
+
+@pytest.mark.unit
+class TestVolMatch:
+    def test_scale_uses_window_ending_at_t_minus_1(self):
+        idx, b = _rets()
+        s = 0.5 * b + pd.Series(np.random.default_rng(1).normal(0, 0.002, len(b)), idx)
+        k = vol_match_scale(s, b)
+        t = 200
+        win = slice(t - VOL_WINDOW, t)  # rows t-63 … t-1
+        expected = s.iloc[win].std() / b.iloc[win].std()
+        assert k.iloc[t] == pytest.approx(expected, rel=1e-12)
+
+    def test_warm_up_is_nan(self):
+        idx, b = _rets()
+        k = vol_match_scale(b * 0.5, b)
+        assert k.iloc[:VOL_WINDOW].isna().all()
+        assert k.iloc[VOL_WINDOW:].notna().all()
+
+    def test_no_look_ahead(self):
+        """Changing day t's (and later) returns never moves k at t or before."""
+        idx, b = _rets()
+        s = 0.4 * b
+        k0 = vol_match_scale(s, b)
+        t = 250
+        s2, b2 = s.copy(), b.copy()
+        s2.iloc[t:] *= 7.0
+        b2.iloc[t:] *= -3.0
+        k1 = vol_match_scale(s2, b2)
+        pd.testing.assert_series_equal(k0.iloc[: t + 1], k1.iloc[: t + 1])
+        assert not np.isclose(k0.iloc[t + 1], k1.iloc[t + 1])
+
+    def test_scale_is_capped(self):
+        idx, b = _rets()
+        k = vol_match_scale(10.0 * b, b).dropna()  # true ratio 10x
+        assert (k == VOL_SCALE_CAP).all()
+        assert (vol_match_scale(-0.0 * b, b).dropna() == 0.0).all()
+
+    def test_zero_benchmark_vol_gives_no_scale(self):
+        idx, b = _rets()
+        flat = pd.Series(0.0, index=idx)
+        assert vol_match_scale(b, flat).isna().all()
+
+    def test_proportional_book_has_zero_vol_matched_excess(self):
+        """s = 0.5·b ⇒ k = 0.5 and, with no cash, the matched benchmark *is* s."""
+        idx, b = _rets()
+        s = 0.5 * b
+        r = vol_matched_returns(s, b)
+        assert r.index[0] == idx[VOL_WINDOW]
+        assert np.allclose(r.values, s.loc[r.index].values)
+
+    def test_remainder_earns_cash(self):
+        idx, b = _rets()
+        rf = pd.Series(0.0001, index=idx)
+        s = 0.25 * b
+        r = vol_matched_returns(s, b, rf)
+        expected = 0.25 * b + 0.75 * rf
+        assert np.allclose(r.values, expected.loc[r.index].values)
+
+    def test_benchmark_object_and_summary(self):
+        idx, b = _rets()
+        s = 0.3 * b + 0.0002
+        bench = ReportBenchmark("B", growth_of_one(b), "ticker", "test")
+        vm = vol_matched_benchmark(growth_of_one(s), bench)
+        assert vm.kind == "vol_matched" and vm.label == "B, vol-matched"
+        assert vm.equity.index[0] > idx[VOL_WINDOW - 1]
+        out = excess_summary(growth_of_one(s), bench, None)
+        assert {"raw", "vol_matched", "benchmark_vm"} <= set(out)
+        # a 0.3x book with positive drift lags the raw benchmark but beats it at equal risk
+        assert out["vol_matched"]["final_excess"] > out["raw"]["final_excess"]
+        assert out["benchmark_vm"]["vol"] < out["benchmark"]["vol"]
 
 
 # ---------------------------------------------------------------------------
@@ -216,8 +308,21 @@ class TestManifestReportBenchmark:
             (REPO_ROOT / "alpha_research/research/pool").glob("*/manifest.yaml")
         )
         assert paths
-        for p in paths:
-            assert load_manifest(p).report_benchmark is None
+        for p in paths:  # every declared report benchmark is a valid mix
+            mix = load_manifest(p).report_benchmark
+            assert mix is None or abs(sum(mix.values()) - 1.0) < 1e-9
+
+    def test_rp_trend_book_declares_6040_without_changing_its_hash(self):
+        import yaml
+
+        path = REPO_ROOT / "alpha_research/research/pool/rp_trend_book_v1/manifest.yaml"
+        m = load_manifest(path)
+        assert m.report_benchmark == {"SPY": 0.6, "IEF": 0.4}
+        raw = yaml.safe_load(path.read_text())
+        raw.pop("report_benchmark")
+        assert manifest_spec_hash(StrategyManifest.model_validate(raw)) == (
+            manifest_spec_hash(m)
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -320,6 +425,9 @@ def test_both_reports_show_fixed_mix_cash_and_excess(tmp_path):
         assert "## Excess vs benchmark" in text
         assert "Fixed mix 50% SHY / 50% TLT (monthly)" in text
         assert "Cash (T-bill)" in text
+        assert (
+            "vol-matched" in text and "| cumulative excess | raw (headline) |" in text
+        )
     if i2["matplotlib"]:
         assert (out / "charts" / "equity_drawdown.png").exists()
         assert (out / "charts_pro" / "return_vs_buyhold.png").exists()

@@ -3,6 +3,7 @@
 # of 1) baseline, a fixed-mix benchmark rebalanced on the strategy's calendar, the
 # cumulative excess vs the benchmark, and the main-chart helper that shades that
 # excess green/red on a secondary axis. Nothing here feeds a gate or a statistic.
+# 2026-11-10: owner-approved ("加上") vol-matched excess shown next to the raw excess.
 """Report benchmarks: cash line, fixed-mix / buy-and-hold benchmark, cumulative excess.
 
 The benchmark resolution order for the main equity chart is
@@ -16,6 +17,10 @@ The benchmark resolution order for the main equity chart is
 Cumulative excess is the difference of the two growth-of-1 curves,
 ``E_t = S_t / S_0 − B_t / B_0`` (in units of the starting capital), so the shaded
 area reads directly as "how many cents per dollar ahead of the benchmark".
+
+The raw excess is the headline. Next to it, both reports show a **vol-matched** excess:
+the benchmark held at ``k_t = σ_S / σ_B`` (trailing 63 sessions up to t−1, clipped to
+[0, 3]) with the remainder in cash, so a low-vol book is compared at equal risk.
 """
 
 from __future__ import annotations
@@ -39,6 +44,7 @@ COLORS = {
     "cash": "#b8860b",
     "excess_pos": "#2a9d8f",
     "excess_neg": "#d62728",
+    "excess_vm": "#5e60ce",
 }
 
 
@@ -172,23 +178,115 @@ def cumulative_excess(strategy: pd.Series, benchmark: pd.Series) -> pd.Series:
     return (s - b).rename("cumulative_excess")
 
 
+VOL_WINDOW = 63  # trading days for the trailing-vol estimate
+VOL_SCALE_CAP = 3.0  # vol-matched scale k_t is clipped to [0, VOL_SCALE_CAP]
+
+
+def vol_match_scale(
+    strategy_returns: pd.Series,
+    benchmark_returns: pd.Series,
+    window: int = VOL_WINDOW,
+    cap: float = VOL_SCALE_CAP,
+) -> pd.Series:
+    """``k_t = σ_S / σ_B`` over the ``window`` sessions ending at t−1, clipped to [0, cap].
+
+    Both vols use returns up to and including t−1 only (the rolling estimate is
+    shifted one bar), so ``k_t`` is known before day t's returns — no look-ahead.
+    NaN during the warm-up and wherever the benchmark vol is zero.
+    """
+    s = strategy_returns.astype(float)
+    b = benchmark_returns.reindex(s.index).astype(float)
+    s_vol = s.rolling(window, min_periods=window).std().shift(1)
+    b_vol = b.rolling(window, min_periods=window).std().shift(1)
+    k = s_vol / b_vol.where(b_vol > 0)
+    return k.clip(lower=0.0, upper=cap).rename("vol_match_scale")
+
+
+def vol_matched_returns(
+    strategy_returns: pd.Series,
+    benchmark_returns: pd.Series,
+    rf_daily: Optional[pd.Series] = None,
+    window: int = VOL_WINDOW,
+    cap: float = VOL_SCALE_CAP,
+) -> pd.Series:
+    """Benchmark held at ``k_t`` with the rest in cash: ``k_t·r^B_t + (1−k_t)·r^f_t``.
+
+    ``k_t`` from :func:`vol_match_scale`; the unlevered remainder (k < 1) earns the
+    risk-free rate and leverage (k > 1) pays it. Starts after the warm-up.
+    """
+    k = vol_match_scale(strategy_returns, benchmark_returns, window, cap)
+    b = benchmark_returns.reindex(k.index).astype(float)
+    rf = (
+        rf_daily.reindex(k.index).fillna(0.0)
+        if rf_daily is not None
+        else pd.Series(0.0, index=k.index)
+    )
+    out = k * b + (1.0 - k) * rf
+    return out[k.notna()].rename("vol_matched")
+
+
+def vol_matched_benchmark(
+    strategy: pd.Series,
+    benchmark: "ReportBenchmark",
+    cash: Optional[pd.Series] = None,
+) -> Optional["ReportBenchmark"]:
+    """The benchmark rescaled to the strategy's trailing vol, as growth of 1."""
+    s = rebase(strategy)
+    b = rebase(benchmark.equity, s.index)
+    rf = rebase(cash, s.index).pct_change() if cash is not None else None
+    r = vol_matched_returns(s.pct_change(), b.pct_change(), rf)
+    if len(r) < 2:
+        return None
+    eq = growth_of_one(r)
+    k = vol_match_scale(s.pct_change(), b.pct_change()).dropna()
+    return ReportBenchmark(
+        f"{benchmark.label}, vol-matched",
+        eq,
+        "vol_matched",
+        f"{benchmark.label} scaled daily by k = σ(strategy)/σ(benchmark) over the "
+        f"{VOL_WINDOW} sessions to t−1, capped at [0, {VOL_SCALE_CAP:g}], rest in cash "
+        f"(mean k {k.mean():.2f}, from {eq.index[0].date()})",
+    )
+
+
+def _excess_block(s: pd.Series, b: pd.Series) -> Dict[str, float]:
+    s = rebase(s, b.index) if len(b) and b.index[0] > s.index[0] else s
+    ex = cumulative_excess(s, b)
+    ms = s.resample("M").last().pct_change().dropna()
+    mb = b.resample("M").last().pct_change().reindex(ms.index)
+    return {
+        "final_excess": float(ex.iloc[-1]),
+        "max_excess": float(ex.max()),
+        "min_excess": float(ex.min()),
+        "monthly_hit_rate": float((ms > mb).mean()) if len(ms) else float("nan"),
+        "start": str(ex.index[0].date()),
+    }
+
+
+def _stats(eq: pd.Series) -> Dict[str, float]:
+    eq = eq.dropna()
+    years = max((eq.index[-1] - eq.index[0]).days / 365.25, 1e-9)
+    total = float(eq.iloc[-1] / eq.iloc[0] - 1.0)
+    r = eq.pct_change().dropna()
+    return {
+        "total_return": total,
+        "cagr": float((1.0 + total) ** (1.0 / years) - 1.0),
+        "vol": float(r.std() * np.sqrt(TRADING_DAYS)) if len(r) > 1 else float("nan"),
+        "max_drawdown": float((eq / eq.cummax() - 1.0).min()),
+    }
+
+
 def excess_summary(
     strategy: pd.Series,
     benchmark: Optional[ReportBenchmark],
     cash: Optional[pd.Series],
 ) -> Dict[str, Any]:
-    """Headline numbers for the excess table (presentation only, never gated)."""
+    """Headline numbers for the excess table (presentation only, never gated).
 
-    def _stats(eq: pd.Series) -> Dict[str, float]:
-        eq = eq.dropna()
-        years = max((eq.index[-1] - eq.index[0]).days / 365.25, 1e-9)
-        total = float(eq.iloc[-1] / eq.iloc[0] - 1.0)
-        return {
-            "total_return": total,
-            "cagr": float((1.0 + total) ** (1.0 / years) - 1.0),
-            "max_drawdown": float((eq / eq.cummax() - 1.0).min()),
-        }
-
+    ``raw`` is the excess vs the benchmark as declared (the headline); ``vol_matched``
+    is the risk-adjusted view vs the benchmark rescaled to the strategy's trailing vol,
+    measured from the end of the vol warm-up.
+    """
     s = rebase(strategy)
     out: Dict[str, Any] = {"strategy": _stats(s)}
     if cash is not None and len(cash.dropna()) > 1:
@@ -197,14 +295,19 @@ def excess_summary(
         b = rebase(benchmark.equity, s.index)
         out["benchmark"] = _stats(b)
         out["benchmark_label"] = benchmark.label
-        ex = cumulative_excess(s, b)
-        out["final_excess"] = float(ex.iloc[-1])
-        out["max_excess"] = float(ex.max())
-        out["min_excess"] = float(ex.min())
-        ms = s.resample("M").last().pct_change().dropna()
-        mb = b.resample("M").last().pct_change().reindex(ms.index)
-        out["monthly_hit_rate"] = float((ms > mb).mean()) if len(ms) else float("nan")
-        out["cagr_excess"] = out["strategy"]["cagr"] - out["benchmark"]["cagr"]
+        out["raw"] = _excess_block(s, b)
+        out["raw"]["cagr_excess"] = out["strategy"]["cagr"] - out["benchmark"]["cagr"]
+        vm = vol_matched_benchmark(s, benchmark, cash)
+        if vm is not None:
+            bv = vm.equity
+            out["benchmark_vm"] = _stats(bv)
+            out["benchmark_vm_label"] = vm.label
+            out["benchmark_vm_source"] = vm.source
+            out["vol_matched"] = _excess_block(s, bv)
+            s_win = _stats(rebase(s, bv.index))
+            out["vol_matched"]["cagr_excess"] = (
+                s_win["cagr"] - out["benchmark_vm"]["cagr"]
+            )
     return out
 
 
@@ -219,37 +322,58 @@ def _fmt_pct(x: Any, dp: int = 2) -> str:
 def excess_section(
     ex: Dict[str, Any], benchmark: Optional[ReportBenchmark], heading: str = "##"
 ) -> List[str]:
-    """Strategy vs benchmark vs cash table (presentation only — never gated)."""
+    """Strategy vs benchmark vs cash, raw and vol-matched (presentation only)."""
     if "benchmark" not in ex and "cash" not in ex:
         return []
     L = [
         f"{heading} Excess vs benchmark",
         "",
-        "| line | total return | CAGR | max drawdown |",
-        "|---|---:|---:|---:|",
+        "| line | total return | CAGR | vol | max drawdown |",
+        "|---|---:|---:|---:|---:|",
     ]
     rows = [("Strategy", ex["strategy"])]
     if "benchmark" in ex:
         rows.append((ex["benchmark_label"], ex["benchmark"]))
+    if "benchmark_vm" in ex:
+        rows.append((ex["benchmark_vm_label"] + " ¹", ex["benchmark_vm"]))
     if "cash" in ex:
         rows.append(("Cash (T-bill)", ex["cash"]))
     for label, st in rows:
         L.append(
             f"| {label} | {_fmt_pct(st['total_return'])} | {_fmt_pct(st['cagr'])} | "
-            f"{_fmt_pct(st['max_drawdown'])} |"
+            f"{_fmt_pct(st['vol'])} | {_fmt_pct(st['max_drawdown'])} |"
         )
     L.append("")
-    if "benchmark" in ex:
+    if "raw" in ex:
+        raw, vm = ex["raw"], ex.get("vol_matched")
         L += [
-            f"- Cumulative excess at the end: **{_fmt_pct(ex['final_excess'])}** of starting "
-            f"capital (range {_fmt_pct(ex['min_excess'])} … {_fmt_pct(ex['max_excess'])}); "
-            f"CAGR excess {_fmt_pct(ex['cagr_excess'])}; strategy beat the benchmark in "
-            f"{_fmt_pct(ex['monthly_hit_rate'], 0)} of months.",
-            f"- Benchmark: {benchmark.source if benchmark else ex['benchmark_label']}. "
-            "Excess $E_t = S_t/S_0 - B_t/B_0$, shaded green when $E_t \\ge 0$ and red "
-            "when $E_t < 0$ on the equity chart.",
-            "",
+            "| cumulative excess | raw (headline) | vol-matched ¹ |",
+            "|---|---:|---:|",
         ]
+        for key, name, dp in (
+            ("final_excess", "at the end", 2),
+            ("min_excess", "low", 2),
+            ("max_excess", "high", 2),
+            ("cagr_excess", "CAGR excess", 2),
+            ("monthly_hit_rate", "months beating the benchmark", 0),
+        ):
+            v = _fmt_pct(vm[key], dp) if vm else "n/a"
+            L.append(f"| {name} | {_fmt_pct(raw[key], dp)} | {v} |")
+        L += [
+            "",
+            f"- Benchmark: {benchmark.source if benchmark else ex['benchmark_label']}. "
+            "Raw excess $E_t = S_t/S_0 - B_t/B_0$ (in units of starting capital), shaded "
+            "green when $E_t \\ge 0$ and red when $E_t < 0$ on the equity chart.",
+        ]
+        if vm:
+            L.append(
+                f"- ¹ Vol-matched (risk-adjusted view, line on the chart): "
+                f"{ex['benchmark_vm_source']}. Measured from {vm['start']}, after the "
+                f"{VOL_WINDOW}-session warm-up. It removes the volatility gap: a low-vol "
+                "book is neither punished for missing a levered rally nor credited for "
+                "sitting out a crash it never had the risk budget to take."
+            )
+        L.append("")
     return L
 
 
@@ -389,7 +513,9 @@ def plot_equity_with_excess(
     """Strategy, benchmark and cash growth of 1 on ``ax``; excess shaded on a twin axis.
 
     Returns ``(base, twin)`` — the rebased strategy curve (for markers) and the
-    secondary axis (``None`` without a benchmark). Excess ≥ 0 is shaded green, < 0 red.
+    secondary axis (``None`` without a benchmark). Raw excess ≥ 0 is shaded green,
+    < 0 red; the vol-matched excess (benchmark rescaled to the strategy's trailing vol)
+    is a line on the same axis.
     """
     base = rebase(strategy)
     ax.plot(
@@ -416,17 +542,30 @@ def plot_equity_with_excess(
         twin = ax.twinx()
         x, y = ex.index, ex.values * 100.0
         for mask, color, label in (
-            (y >= 0, COLORS["excess_pos"], "Cumulative excess ≥ 0"),
-            (y < 0, COLORS["excess_neg"], "Cumulative excess < 0"),
+            (y >= 0, COLORS["excess_pos"], "Raw excess ≥ 0"),
+            (y < 0, COLORS["excess_neg"], "Raw excess < 0"),
         ):
             twin.fill_between(
                 x, y, 0, where=mask, color=color, alpha=0.18, lw=0,
                 interpolate=True, label=label,
             )  # fmt: skip
+        ys = [y]
+        vm = vol_matched_benchmark(base, benchmark, cash)
+        if vm is not None:
+            vex = cumulative_excess(rebase(base, vm.equity.index), vm.equity) * 100.0
+            twin.plot(
+                vex.index,
+                vex.values,
+                color=COLORS["excess_vm"],
+                lw=1.1,
+                label="Vol-matched excess",
+            )
+            ys.append(vex.values)
         twin.axhline(0, color="#888888", lw=0.6, ls=":")
         twin.set_ylabel("Cumulative excess vs benchmark (pp)", fontsize=8)
         twin.tick_params(axis="y", labelsize=8)
-        lim = max(float(np.nanmax(np.abs(y))) if len(y) else 1.0, 1e-6) * 1.1
+        peak = max(float(np.nanmax(np.abs(v))) if len(v) else 0.0 for v in ys)
+        lim = max(peak, 1e-6) * 1.1
         twin.set_ylim(-lim, lim)  # zero centred so the sign reads at a glance
         twin.spines["top"].set_visible(False)
         ax.set_zorder(twin.get_zorder() + 1)  # lines above the shading
@@ -472,6 +611,9 @@ __all__ = [
     "cumulative_excess",
     "excess_section",
     "excess_summary",
+    "vol_match_scale",
+    "vol_matched_benchmark",
+    "vol_matched_returns",
     "fixed_mix_returns",
     "growth_of_one",
     "load_cash",
