@@ -24,7 +24,7 @@ from alpha_research.signals.ledger import SignalLedger
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.screen import screen
 from alpha_research.signals.spec import SignalManifest
-from tests.unit.signal_fixtures import TICKERS, market, regime_market
+from tests.unit.signal_fixtures import TICKERS, cleared, market, regime_market
 
 pytestmark = pytest.mark.unit
 
@@ -88,6 +88,7 @@ def _run(path, ledger, tmp_path, bundle=None, **kw):
         root=tmp_path / "runs",
         bundle=bundle if bundle is not None else regime_market(),
         require_commit=False,
+        precheck=kw.pop("precheck", None) or cleared(path),
         **kw,
     )
 
@@ -208,7 +209,12 @@ def test_condition_is_one_trial_in_y_family(ledger, tmp_path):
     path = _write_spec(tmp_path)
     y = SignalManifest.model_validate(_y())
     screen(
-        y, clock=CLOCK, ledger=ledger, root=tmp_path / "runs", bundle=regime_market()
+        y,
+        clock=CLOCK,
+        ledger=ledger,
+        root=tmp_path / "runs",
+        bundle=regime_market(),
+        precheck=cleared(y),
     )
     assert ledger.bh_adjust("test_family", "probe", 0.5)["n_ledger_specs"] == 2
 
@@ -248,7 +254,13 @@ def test_inverted_gate_fails_and_dry_run_is_provisional(ledger, tmp_path):
 def test_embargo_and_missing_inputs(ledger, tmp_path):
     path = _write_spec(tmp_path)
     with pytest.raises(ValueError, match="embargo"):
-        condition(path, clock="2099-01-01", ledger=ledger, require_commit=False)
+        condition(
+            path,
+            clock="2099-01-01",
+            ledger=ledger,
+            require_commit=False,
+            precheck=cleared(path),
+        )
     gap = _write_spec(
         tmp_path, x={**_x(), "inputs": [{"kind": "fred", "ids": ["VXVCLS"]}]}
     )
@@ -259,7 +271,13 @@ def test_embargo_and_missing_inputs(ledger, tmp_path):
 def test_recorded_run_requires_a_committed_spec(ledger, tmp_path):
     path = _write_spec(tmp_path)
     with pytest.raises(SpecNotCommitted):
-        condition(path, clock=CLOCK, ledger=ledger, bundle=regime_market())
+        condition(
+            path,
+            clock=CLOCK,
+            ledger=ledger,
+            bundle=regime_market(),
+            precheck=cleared(path),
+        )
     info = committed("alpha_research/signals/spec.py")
     assert len(info["commit"]) == 40 and len(info["file_sha256"]) == 64
 

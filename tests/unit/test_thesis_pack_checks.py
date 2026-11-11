@@ -23,7 +23,7 @@ from alpha_research.signals.screen import screen
 from alpha_research.signals.spec import SignalManifest
 from alpha_research.signals.store import SIGNAL_RUNS_ENV, run_dir
 from alpha_research.signals.thesis import Thesis, thesis_digest
-from tests.unit.signal_fixtures import TICKERS, market
+from tests.unit.signal_fixtures import TICKERS, cleared, market
 
 pytestmark = pytest.mark.unit
 
@@ -98,7 +98,7 @@ def pack(tmp_path, monkeypatch, test_db):
     spec_dir.mkdir(parents=True)
     spec = spec_dir / "signal.yaml"
     spec.write_text(m.to_yaml())
-    screen(m, clock=CLOCK, ledger=ledger, bundle=market())
+    screen(m, clock=CLOCK, ledger=ledger, bundle=market(), precheck=cleared(m))
     loader = _regime_loader()
 
     def rebuild():

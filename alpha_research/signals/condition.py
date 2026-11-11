@@ -37,8 +37,10 @@ Multiplicity: each conditional test is **one trial in Y's family** of the signal
 Benjamini–Hochberg pass counts it beside Y's own screens. PASS = BH-adjusted p ≤
 ``quick_screen.bh_adjusted_p_max`` and a positive primary delta. The spec file (and a
 signal base's ``signal.yaml``) must be committed and unmodified before a recorded run;
-the commit and the file sha256 are stored with the result. The research clock is the
-embargo cutoff at the latest, exactly as in the quick screen.
+the commit and the file sha256 are stored with the result. A recorded run also needs a
+``clear`` pre-check beside the spec (``precheck.json``, UP-15 Check A); without one it is
+refused before anything reaches the ledger. The research clock is the embargo cutoff at
+the latest, exactly as in the quick screen.
 
 Write-back to X's IDEAS cards is behind ``--writeback`` (off by default): the card grammar
 knows only PASS / FAIL / PROVISIONAL screen verdicts, and a conditional PASS must not
@@ -775,12 +777,21 @@ def condition(
     settings=None,
     bundle: Optional[SignalBundle] = None,
     require_commit: bool = True,
+    precheck=None,
 ) -> Dict[str, Any]:
-    """Run one conditional screen; returns the ``condition_eval.json`` payload."""
-    from alpha_research.signals.screen import embargo_cutoff
+    """Run one conditional screen; returns the ``condition_eval.json`` payload.
+
+    With ``record`` the spec needs a ``clear`` pre-check for its current hash (UP-15):
+    ``precheck.json`` beside ``spec_path``, or ``precheck=`` (an object or a path).
+    """
+    from alpha_research.signals.precheck import require_clear
+    from alpha_research.signals.screen import _precheck_receipt, embargo_cutoff
     from alpha_research.signals.store import signal_runs_root
 
     spec = load_condition_spec(spec_path)
+    cleared = (
+        require_clear(spec, spec_path=spec_path, precheck=precheck) if record else None
+    )
     cfg = load_factory_config()
     cutoff = embargo_cutoff()
     research_clock = pd.Timestamp(clock).normalize() if clock else cutoff
@@ -894,6 +905,7 @@ def condition(
             "n_trials_declared": spec.n_trials,
             "idea_ids": spec.idea_ids,
             "provenance": provenance,
+            "precheck": _precheck_receipt(cleared),
             "ledger": {
                 "recorded": record and ledger_error is None,
                 "error": ledger_error,

@@ -5,8 +5,11 @@
     python -m alpha_research.signals list                 # registered features and signals
     python -m alpha_research.signals ledger [--family F]  # screen history
     python -m alpha_research.signals failtest <spec> [--run RUN]  # thesis fail conditions vs data (DX16)
+    python -m alpha_research.signals precheck write <spec> --findings F.json [--checker-session ID]
+    python -m alpha_research.signals precheck show <spec>  # does precheck.json clear the spec now?
 
-A recorded screen (no --no-ledger) refuses a spec without a thesis block (DX16).
+A recorded screen (no --no-ledger) refuses a spec without a thesis block (DX16) and a spec
+without a ``clear`` pre-check for its current hash (UP-15 Check A, DX29).
 """
 
 from __future__ import annotations
@@ -55,6 +58,20 @@ def main(argv=None) -> int:
     ft.add_argument("spec", help="signal.yaml, condition.yaml or pool manifest.yaml")
     ft.add_argument("--run", help="review run id (pool manifests; default: the latest)")
     ft.add_argument("--no-write", action="store_true", help="print, do not write files")
+    pc = sub.add_parser(
+        "precheck", help="pre-trial spec check, UP-15 Check A (the checker's output)"
+    )
+    pcs = pc.add_subparsers(dest="pc_cmd", required=True)
+    pw = pcs.add_parser("write", help="write precheck.json beside the spec")
+    pw.add_argument("spec", help="signal.yaml or condition.yaml")
+    pw.add_argument(
+        "--findings",
+        required=True,
+        help="JSON list of {item, result: ok|note|hold, detail}, one or more per item",
+    )
+    pw.add_argument("--checker-session", help="the checker's id (default: generated)")
+    psh = pcs.add_parser("show", help="does the pre-check clear the spec as it is now?")
+    psh.add_argument("spec")
     sub.add_parser("list", help="registered features and signals")
     lg = sub.add_parser("ledger", help="screen history")
     lg.add_argument("--family")
@@ -62,6 +79,9 @@ def main(argv=None) -> int:
 
     if args.cmd in ("screen", "condition") and not args.no_ledger:
         _require_thesis(args.manifest if args.cmd == "screen" else args.spec)
+        _require_precheck(args.manifest if args.cmd == "screen" else args.spec)
+    if args.cmd == "precheck":
+        return _precheck_cmd(args)
     if args.cmd == "screen":
         from alpha_research.signals.screen import screen
 
@@ -126,6 +146,51 @@ def _require_thesis(path: str) -> None:
     if not raw.get("thesis"):
         raise SystemExit(str(ThesisMissing(f"{path} has no thesis block (DX16)")))
     Thesis.model_validate(raw["thesis"])
+
+
+def _require_precheck(path: str) -> None:
+    """UP-15 Check A: refuse a recorded trial without a clear pre-check, with a clean message.
+
+    ``screen`` / ``condition`` enforce the same rule themselves; this only turns the
+    refusal into a CLI exit before any data is loaded.
+    """
+    from alpha_research.signals.precheck import PrecheckError, load_spec, require_clear
+
+    try:
+        require_clear(load_spec(path), spec_path=path)
+    except PrecheckError as exc:
+        raise SystemExit(
+            f"refused: {exc}\nRun the spec-check skill first (.claude/skills/spec-check)."
+        )
+
+
+def _precheck_cmd(args) -> int:
+    import json
+    from pathlib import Path
+
+    from alpha_research.signals.precheck import (
+        PrecheckError,
+        describe,
+        load_precheck,
+        write_precheck,
+    )
+
+    if args.pc_cmd == "show":
+        line = describe(args.spec)
+        print(line)
+        return 0 if line.startswith("CLEAR") else 1
+    findings = json.loads(Path(args.findings).read_text())
+    try:
+        out = write_precheck(args.spec, findings, checker_session=args.checker_session)
+    except PrecheckError as exc:
+        raise SystemExit(f"not written: {exc}")
+    pc = load_precheck(out)
+    print(
+        f"{pc.status.upper()}  {pc.spec_kind} {pc.spec_id} {pc.spec_hash[:12]}  -> {out}"
+    )
+    for f in pc.holds:
+        print(f"  hold  {f.item}: {f.detail}")
+    return 0
 
 
 def _write_back(result: dict, manifest_path: str) -> None:

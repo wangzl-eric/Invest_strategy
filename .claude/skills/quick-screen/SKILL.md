@@ -48,6 +48,10 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
 
 ## 2. Run
 
+**Pre-check first (UP-15 Check A):** commit and push the spec, then have a fresh subagent run
+`/spec-check` on it (file paths only); a recorded `screen` or `condition` refuses to run without a
+`clear` `precheck.json` for the spec's current hash, and on `hold` no trial is spent.
+
 ```bash
 python -m alpha_research.signals screen alpha_research/research/signals/<signal_id>/signal.yaml
 ```
