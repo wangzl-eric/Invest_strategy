@@ -1,0 +1,699 @@
+{
+  "dataset": "fred/macro/global/native",
+  "run_date": "2026-11-09",
+  "fail": {},
+  "warn": {},
+  "L5_t10y2y": {
+    "dates": 12605,
+    "within_0.011": 0.9998413328044427,
+    "max_abs": 0.02000000000000024
+  },
+  "L5_h41_buckets": {
+    "weeks": 1247,
+    "within_tolerance": 1.0,
+    "max_abs_mn": 2.0
+  },
+  "L5_zq_dff": {
+    "contracts": 107,
+    "within_0.5bp": 1.0,
+    "max_abs_bp": 0.36290322580612155
+  },
+  "golden": [
+    {
+      "series": "UNRATE",
+      "date": "2020-04-01",
+      "want": 14.8,
+      "got": 14.8,
+      "pass": true
+    },
+    {
+      "series": "DGS10",
+      "date": "2020-03-09",
+      "want": 0.54,
+      "got": 0.54,
+      "pass": true
+    },
+    {
+      "series": "DGS10",
+      "date": "2020-08-04",
+      "want": 0.52,
+      "got": 0.52,
+      "pass": true
+    }
+  ],
+  "rows": 205708,
+  "per_series": {
+    "BAA10Y": {
+      "rows": 10212,
+      "first": "1986-01-02",
+      "last": "2026-11-05",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "BAMLC0A0CM": {
+      "rows": 785,
+      "first": "2023-11-07",
+      "last": "2026-11-05",
+      "frequency": "Daily, Close",
+      "fail": {},
+      "warn": {
+        "short_history": {
+          "first": "2023-11-07"
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 1,
+        "sample": [
+          "2023-11-06 deleted"
+        ]
+      }
+    },
+    "BAMLH0A0HYM2": {
+      "rows": 786,
+      "first": "2023-11-07",
+      "last": "2026-11-05",
+      "frequency": "Daily, Close",
+      "fail": {},
+      "warn": {
+        "short_history": {
+          "first": "2023-11-07"
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 1,
+        "sample": [
+          "2023-11-06 deleted"
+        ]
+      }
+    },
+    "CPIAUCSL": {
+      "rows": 956,
+      "first": "1947-01-01",
+      "last": "2026-09-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 1,
+          "after": [
+            "2025-11-01"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "CPILFESL": {
+      "rows": 836,
+      "first": "1957-01-01",
+      "last": "2026-09-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 1,
+          "after": [
+            "2025-11-01"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DEXJPUS": {
+      "rows": 13994,
+      "first": "1971-01-04",
+      "last": "2026-10-30",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 1,
+          "after": [
+            "1971-08-31"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DEXUSEU": {
+      "rows": 6979,
+      "first": "1999-01-04",
+      "last": "2026-10-30",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DFF": {
+      "rows": 26426,
+      "first": "1954-07-01",
+      "last": "2026-11-05",
+      "frequency": "Daily, 7-Day",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DGS10": {
+      "rows": 16197,
+      "first": "1962-01-02",
+      "last": "2026-11-05",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DGS2": {
+      "rows": 12605,
+      "first": "1976-06-01",
+      "last": "2026-11-05",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DGS30": {
+      "rows": 12427,
+      "first": "1977-02-15",
+      "last": "2026-11-05",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DGS5": {
+      "rows": 16197,
+      "first": "1962-01-02",
+      "last": "2026-11-05",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DTB3": {
+      "rows": 18203,
+      "first": "1954-01-04",
+      "last": "2026-11-05",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "DTWEXBGS": {
+      "rows": 5222,
+      "first": "2006-01-02",
+      "last": "2026-10-30",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "GDP": {
+      "rows": 319,
+      "first": "1947-01-01",
+      "last": "2026-07-01",
+      "frequency": "Quarterly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "GDPC1": {
+      "rows": 319,
+      "first": "1947-01-01",
+      "last": "2026-07-01",
+      "frequency": "Quarterly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "HOUST": {
+      "rows": 813,
+      "first": "1959-01-01",
+      "last": "2026-09-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "ICSA": {
+      "rows": 3122,
+      "first": "1967-01-07",
+      "last": "2026-10-31",
+      "frequency": "Weekly, Ending Saturday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "INDPRO": {
+      "rows": 1293,
+      "first": "1919-01-01",
+      "last": "2026-09-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "IORB": {
+      "rows": 1930,
+      "first": "2021-07-29",
+      "last": "2026-11-09",
+      "frequency": "Daily, 7-Day",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "IRLTLT01JPM156N": {
+      "rows": 453,
+      "first": "1989-01-01",
+      "last": "2026-09-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "NCBEILQ027S": {
+      "rows": 305,
+      "first": "1945-10-01",
+      "last": "2026-04-01",
+      "frequency": "Quarterly, End of Period",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 6,
+          "after": [
+            "1946-10-01",
+            "1947-10-01",
+            "1948-10-01",
+            "1949-10-01",
+            "1950-10-01",
+            "1951-10-01"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "PAYEMS": {
+      "rows": 1054,
+      "first": "1939-01-01",
+      "last": "2026-10-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 2,
+        "deleted": 0,
+        "sample": [
+          "2026-08-01",
+          "2026-09-01"
+        ]
+      }
+    },
+    "PCEPI": {
+      "rows": 813,
+      "first": "1959-01-01",
+      "last": "2026-09-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "PCEPILFE": {
+      "rows": 813,
+      "first": "1959-01-01",
+      "last": "2026-09-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "RRPONTSYD": {
+      "rows": 3363,
+      "first": "2003-02-07",
+      "last": "2026-11-06",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 24,
+          "after": [
+            "2010-08-12",
+            "2011-03-25",
+            "2011-06-09",
+            "2011-08-16",
+            "2012-03-01",
+            "2012-09-07",
+            "2012-11-30",
+            "2013-04-03",
+            "2013-08-07",
+            "2013-09-23"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "RSAFS": {
+      "rows": 417,
+      "first": "1992-01-01",
+      "last": "2026-09-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "T10Y2Y": {
+      "rows": 12606,
+      "first": "1976-06-01",
+      "last": "2026-11-06",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "T10YIE": {
+      "rows": 5967,
+      "first": "2003-01-02",
+      "last": "2026-11-06",
+      "frequency": "Daily",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "TLAACBW027SBOG": {
+      "rows": 2809,
+      "first": "1973-01-03",
+      "last": "2026-10-28",
+      "frequency": "Weekly, Ending Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 14,
+        "deleted": 0,
+        "sample": [
+          "2026-07-08",
+          "2026-07-22",
+          "2026-07-29",
+          "2026-08-12",
+          "2026-08-19",
+          "2026-08-26",
+          "2026-09-02",
+          "2026-09-09",
+          "2026-09-16",
+          "2026-09-23",
+          "2026-09-30",
+          "2026-10-07",
+          "2026-10-14",
+          "2026-10-21"
+        ]
+      }
+    },
+    "TREAS10Y": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, As of Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "TREAS15": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, As of Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "TREAS1590": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, As of Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "TREAS1T5": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, As of Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "TREAS5T10": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, As of Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "TREAS911Y": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, As of Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "TREAST": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, As of Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "UNRATE": {
+      "rows": 945,
+      "first": "1948-01-01",
+      "last": "2026-10-01",
+      "frequency": "Monthly",
+      "fail": {},
+      "warn": {
+        "gaps": {
+          "n": 1,
+          "after": [
+            "2025-11-01"
+          ]
+        }
+      },
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "VIXCLS": {
+      "rows": 9311,
+      "first": "1990-01-02",
+      "last": "2026-11-05",
+      "frequency": "Daily, Close",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "VXVCLS": {
+      "rows": 4761,
+      "first": "2007-12-04",
+      "last": "2026-11-05",
+      "frequency": "Daily, Close",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "WALCL": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, As of Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "WRESBAL": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, Ending Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    },
+    "WTREGEN": {
+      "rows": 1247,
+      "first": "2002-12-18",
+      "last": "2026-11-04",
+      "frequency": "Weekly, Ending Wednesday",
+      "fail": {},
+      "warn": {},
+      "revisions": {
+        "revised": 0,
+        "deleted": 0,
+        "sample": []
+      }
+    }
+  },
+  "status": "WARN",
+  "code": {
+    "git_sha": "47bba5c8c79da8d6174143599fd8112c68b1ff47",
+    "git_dirty": true,
+    "databento_sdk": "0.87.0",
+    "pandas": "2.1.3"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "a8951dc201ec9a8c",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily rank IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.10212801142093289,
+            "sharpe": -0.8465276673817604
+          },
+          "out": {
+            "ann_return": -0.005042728977765333,
+            "sharpe": -0.09996910478247728
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": -0.05238649660937542,
+      "diff_t": -0.7278082625848897,
+      "in_mean": -0.03374895866363445,
+      "n_days": 4962,
+      "n_in": 293,
+      "out_mean": 0.018637537945740988,
+      "outcome": "fails there",
+      "proxy": "equity_bear",
+      "share_in": 0.05904877065699315,
+      "when": "A market-wide crash, when the common factor swamps any seasonal difference across markets"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.028818028121599306,
+            "sharpe": -0.32491670579765247
+          },
+          "out": {
+            "ann_return": -0.008085681298061706,
+            "sharpe": -0.16657583703815876
+          }
+        }
+      },
+      "description": "VIX close above 25",
+      "diff": -0.09638278448525969,
+      "diff_t": -2.272678741921672,
+      "in_mean": -0.06440574791638624,
+      "n_days": 4962,
+      "n_in": 846,
+      "out_mean": 0.0319770365688733,
+      "outcome": "fails there (significant)",
+      "proxy": "high_vol",
+      "share_in": 0.17049576783555018,
+      "when": "High volatility, when a month's noise dwarfs a seasonal spread of a fraction of a percent"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.02715483748258637,
+            "sharpe": -0.5535409867583689
+          },
+          "out": {
+            "ann_return": -0.009557425979179229,
+            "sharpe": -0.16145553987405936
+          }
+        }
+      },
+      "description": "From 2021 on: the inflation era in which stock-bond correlation turned positive",
+      "diff": -8.093890728003078e-05,
+      "diff_t": -0.0019872174766551766,
+      "in_mean": 0.01548018872369208,
+      "n_days": 4962,
+      "n_in": 1039,
+      "out_mean": 0.015561127630972135,
+      "outcome": "weaker there",
+      "proxy": "post_2021",
+      "share_in": 0.20939137444578798,
+      "when": "The effect was published and is now traded away (post-publication decay)"
+    }
+  ],
+  "test": "seasonality_xs_idea056",
+  "thesis": "ae71270704aa"
+}

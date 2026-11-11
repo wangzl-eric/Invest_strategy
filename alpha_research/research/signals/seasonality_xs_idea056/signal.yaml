@@ -1,0 +1,78 @@
+# 2026-11-10: created by Claude (research autopilot pm run 8, DX11/DX18, SCREEN-057) —
+# PRE-REGISTRATION, committed and pushed before any run. Runs exactly once with
+# --clock 2025-03-25 (DX2); never re-run or tweaked after the result.
+# - Mechanism (IDEA-056): markets differ in how much calendar-concentrated risk they carry in
+#   each stretch of the year (earnings/dividend seasons, fiscal year ends, tax selling), so a
+#   market's return over the coming 21 sessions repeats its return over the same 21 sessions
+#   of earlier years, beyond its own average. Prediction: score_i = mean log return of ETF i
+#   over the 21 sessions that followed today's date in each earlier year (lags of 252
+#   sessions, up to 20 years, at least 5) minus its average 21-session log return over the
+#   same years has a positive cross-sectional IC with forward 21-session returns.
+# - Standard choices: 20 annual lags as in Heston & Sadka (2008); 5-year minimum so INDA,
+#   QUAL and USMV enter late rather than with one or two noisy years; 252-session year (the
+#   trading calendar, the simplest daily-defined form of "same calendar window"); horizon 21
+#   and monthly rebalance, the published monthly test.
+# - Universe: all 12 equity ETFs of the committed core pool, the same set as SCREEN-056.
+# - Lessons used: VERDICT-014 (IDEA-016/040/051/052/054) — long-only time-series IC is the
+#   equity drift, so the test is cross-sectional (scores ranked across ETFs, the shared equity
+#   premium cancels; gate = rank IC) and the score subtracts each ETF's own average return
+#   (the demeaned form), so it cannot win by holding the ETFs that simply rose most over 20
+#   years. VERDICT-015 / SCREEN-056 lesson — a third slow macro state would be a re-run of a
+#   settled mechanism, so this card uses each market's own return history instead.
+#   SCREEN-053 lesson (few ETFs leave a rank no room) — all 12 equity ETFs. IDEA-006 lesson
+#   (calendar flows too short-lived for t+1 open fills) — a monthly horizon, not days.
+#   IDEA-016 lesson (trials are costly) — variants limited to those actually considered.
+# - n_trials = 14: this card's variants — raw same-window mean vs demeaned (2, raw considered
+#   and dropped because of VERDICT-014) x 10 vs 20 annual lags (2) x universe 12 equity ETFs
+#   vs the full core pool (2) = 8 — plus the 6 of SCREEN-006 (IDEA-006, the other calendar
+#   test in family flow_positioning). Only this one spec is run.
+schema_version: 1
+signal_id: seasonality_xs_idea056
+family: flow_positioning
+idea_ids: [IDEA-056]
+evidence_tier: documented
+kind: continuous
+scope: cross_sectional
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: same_window_seasonality
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO]
+params:
+  year: 252
+  window: 21
+  max_years: 20
+  min_years: 5
+  targets: [SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO]
+n_trials: 14
+start: "1993-01-29"
+author: claude
+created: 2026-11-10
+description: >
+  Each core equity ETF's mean log return over the 21 sessions that followed today's date in
+  each of up to 20 earlier years (at least 5), minus its own average 21-session return over
+  those years, ranked across the 12 ETFs. Monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    Some risks are concentrated at fixed points of the calendar (earnings and dividend seasons, fiscal
+    year ends, tax dates, index and mandate reviews), and equity markets differ in how exposed they are to
+    each one, so the premium a market pays is not spread evenly through the year and its same-window
+    return in earlier years, net of its average, predicts its coming window relative to the others.
+  earns:
+    source: risk_premium
+    detail: >-
+      The holder bears each market's calendar-concentrated risk (announcement-season news, year-end
+      funding and tax selling) in the months it falls and is paid by investors who want to be out of
+      those months; the recurring part is compensation rather than a forecasting error, which is why it
+      repeats year after year.
+  fails_when:
+  - when: A market-wide crash, when the common factor swamps any seasonal difference across markets
+    proxy: equity_bear
+  - when: High volatility, when a month's noise dwarfs a seasonal spread of a fraction of a percent
+    proxy: high_vol
+  - when: The effect was published and is now traded away (post-publication decay)
+    proxy: post_2021

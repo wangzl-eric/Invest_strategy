@@ -39,11 +39,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-11-05 · rows 195,154, sessions 1919-01-01 → 2026-11-05 | WARN 2026-11-05 | WARN 2026-11-06 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-11-09 · rows 205,708, sessions 1919-01-01 → 2026-11-09 | WARN 2026-11-09 | WARN 2026-11-06 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
+| `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-07 · rows 260,358, sessions 1993-01-29 → 2026-11-06 | WARN 2026-11-07 | WARN 2026-11-07 | — |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-07 · rows 4,321 (dividends, capital gains, splits; 11 symbols) | — | WARN 2026-10-24 | — |
 
@@ -80,6 +81,20 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 
 ## Log
+
+### 2026-11-11
+
+- `ingest success` `official/holdings/soma_treasury/native` — rows 359,507, sessions 2003-07-09 → 2026-11-04 ([ref](../../data_lake/clean/official/holdings/soma_treasury/native/_ingest_manifest.json))
+- `verify FAIL` `official/holdings/soma_treasury/native` — holdings rows 359,507 on 1,218 dates; golden 3/3 ([ref](../../data/verification/official/holdings/soma_treasury/2026-11-12/report.json))
+- `ingest success` `official/holdings/soma_treasury/native` — rows 359,507, sessions 2003-07-09 → 2026-11-04 ([ref](../../data_lake/clean/official/holdings/soma_treasury/native/_ingest_manifest.json))
+- `verify WARN` `official/holdings/soma_treasury/native` — holdings rows 359,507 on 1,218 dates; golden 3/3 ([ref](../../data/verification/official/holdings/soma_treasury/2026-11-12/report.json))
+- `note` `official/holdings/soma_treasury/native` — 2026-11-12 (research autopilot run 10, data goal for IDEA-030): first ingest of NY Fed SOMA Treasury holdings (Markets Data API, free, keyless): 359,507 rows, 1,218 weekly as-of dates 2003-07-09 to 2026-11-04, 2,589 securities, plus the weekly summary by type. First verification FAILED the inflation-compensation identity on 192 dates (2003-07-09 to 2007-03-07): the API sends a placeholder 0 on every TIPS row there while its summary reports the true total. Cleaning now nulls those placeholders (verifier thresholds unchanged); re-verification WARN, no FAIL: 192 dates not itemised, 2 zero-par rows (2011), 6 rows with issue share above 70% or null, 4 dates in 2003 off the H.4.1 total by 0.05-0.08%. H.4.1 second source: median gap 0.00001%, golden 3/3, API WAM 60/60. Availability stamp (next federal business day 17:00 ET) is today's practice applied to all history. Awaiting owner sign-off; live source (weekly, free). ([ref](../../data/verification/official/holdings/soma_treasury/2026-11-12/report.md))
+
+### 2026-11-09
+
+- `ingest success` `fred/macro/global/native` — rows 205,708, sessions 1919-01-01 → 2026-11-09 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/global/native` — observations 205,708, 43 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-11-09/report.json))
+- `note` `fred/macro/global/native` — 2026-11-09 (research autopilot, IDEA-017): added BAA10Y (Moody's Baa minus 10y Treasury, daily from 1986, lag 1d) and NCBEILQ027S (Z.1 nonfinancial corporate equities at market value, quarterly, lag 170d); full re-ingest 43 series; verify_fred WARN, no FAIL; BAA10Y clean, NCBEILQ027S gap WARN only on the annual pre-1952 history. Z.1 values are the latest vintage, not real-time vintages. Awaiting owner sign-off; quick screens on them are PROVISIONAL. ([ref](../../data/verification/fred/macro/global/2026-11-09/report.md))
 
 ### 2026-11-07
 

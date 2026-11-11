@@ -1,0 +1,69 @@
+{
+  "earns": "mispricing",
+  "fingerprint": "a8280503e100e6b9",
+  "kind": "screen",
+  "nw_lag": 63,
+  "primary": "daily rank IC at 63d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.07039973945876761,
+            "sharpe": 0.5539332474434192
+          },
+          "out": {
+            "ann_return": -0.0071945690939522805,
+            "sharpe": -0.12670008622662762
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": 0.3296243529270586,
+      "diff_t": 1.502011498135449,
+      "in_mean": 0.20394454901408277,
+      "n_days": 4455,
+      "n_in": 293,
+      "out_mean": -0.12567980391297476,
+      "outcome": "holds up there",
+      "proxy": "equity_bear",
+      "share_in": 0.06576879910213243,
+      "when": "A recession hits equity harder than credit"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.01737098544467118,
+            "sharpe": -0.19422029802499607
+          },
+          "out": {
+            "ann_return": 0.00596638031445176,
+            "sharpe": 0.08544535125455698
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": -0.31402939744780095,
+      "diff_t": -2.7627030940795865,
+      "in_mean": -0.29967883239949905,
+      "n_days": 4455,
+      "n_in": 1679,
+      "out_mean": 0.014350565048301215,
+      "outcome": "fails there (significant)",
+      "proxy": "qe_expanding",
+      "share_in": 0.3768799102132436,
+      "when": "Central-bank credit buying holds spreads tight for longer"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no regimes.py proxy for equity valuation; the signal's own input would be circular",
+      "when": "Equity multiples are themselves stretched, so neither claim is cheap"
+    }
+  ],
+  "test": "credit_equity_wedge_idea017",
+  "thesis": "5e9b51ebae14"
+}
