@@ -4,7 +4,8 @@
 config, the signal and experiment ledgers, the open PRs) and the Notion Project Hub, followed by an
 owner Q&A of 12 choices in the same session. Work item `UP-0`; decisions `DX21`–`DX24` in Notion.
 Extended 2026-11-11 with five gaps the owner named and 12 more choices (§8; `DX25`–`DX29`,
-`UP-11`…`UP-15`), plus the owner's confirmation of the book route's pass test the same day.*
+`UP-11`…`UP-15`), plus the owner's confirmation of the book route's pass test the same day.
+Amended later on 2026-11-11 by `DX31`: no paper trading until a strategy is effective (§9).*
 
 **Status: direction decided by the owner on 2026-11-10 and 2026-11-11; the work packages (`UP-1`…`UP-15`) are
 *Proposed* in Notion and start only when the owner accepts each one.** This plan amends
@@ -44,7 +45,7 @@ The owner sets the agenda and approves promotions; nothing else should need the 
 
 | # | Topic | Decision | Notion |
 |---|---|---|---|
-| 1 | Hours, next three months | About 70% research factory including the paper loop, 20% knowledge studies that feed it, 10% dashboard fixes only; no new dashboard features until G5 | DX21 |
+| 1 | Hours, next three months | About 70% research factory including the paper loop, 20% knowledge studies that feed it, 10% dashboard fixes only; no new dashboard features until G5. *Amended by DX31 (§9): the paper-loop share goes to research until a strategy passes.* | DX21, DX31 |
 | 2 | Reporting and record-keeping features | Frozen until a stream passes the gates unforced; bug fixes and the ledger consolidation allowed | DX21 |
 | 3 | Gates | Unchanged. Trials go mainly to documented-tier premia (DSR bar 0.80) and to "does this improve the book" tests, with a power estimate before each trial | DX21 |
 | 4 | Data budget | A cap of about $50 a month replaces $0; every purchase needs a written case. `factory_config.yaml` edited 0 → 50 on 2026-11-10 with the owner's approval | DX22 |
@@ -53,7 +54,7 @@ The owner sets the agenda and approves promotions; nothing else should need the 
 | 7 | Autopilot cadence | At most about 3 screens a week, each with a written prior; other runs do data, triage and replication | DX23 |
 | 8 | Auto-merge | Once CI exists, PRs touching only record paths merge on green CI; code, gates, config and pool state need the owner | DX23 |
 | 9 | Notion records | Experiments rows rendered from the git ledger; no per-screen SCREEN work items; RF-AUTO keeps one run log | DX23 |
-| 10 | Paper loop | Starts in December, right after Phase 0; the canary (D18) runs as soon as the loop is ready | DX24 |
+| 10 | Paper loop | ~~Starts in December, right after Phase 0; the canary (D18) runs as soon as the loop is ready~~ Replaced on 2026-11-11 by DX31 (§9): no paper trading, and no canary, until a strategy is effective | DX24 → DX31 |
 | 11 | Host | Repo moves out of the iCloud folder; the Mac stays the host; an always-on host is decided in Phase 4 | DX24 |
 
 ## 4. Plan
@@ -86,11 +87,11 @@ Dates assume the owner's 5–10 hours a week and small PRs (`EXECUTION_PLAN.md` 
 | `UP-8` | Planted-signal harness: synthetic signals of known strength and pure noise through the screen and the formal review, outside the trial ledger; monthly recall and false-pass report. |
 | `UP-9` | Agent lanes with separate prompts and permissions: librarian (reports and papers to cards), triage, screener, adversary (fresh context, never the author), data engineer. Lanes hand over through the ledger and card status. |
 
-### Phase 3 — Paper loop (December 2026 to March 2027)
+### Phase 3 — Paper loop (no date; starts after the first unforced pass — DX31, §9)
 
 | Item | Deliverable |
 |---|---|
-| `UP-10` | WP-5.2 to WP-5.5 start in December instead of February; the canary runs the dry-run loop as soon as WP-5.3 is ready; the 20-day unattended clock (G5) starts before March. Amends v2 §5 timeline. |
+| `UP-10` | ~~WP-5.2 to WP-5.5 start in December instead of February; the canary runs the dry-run loop as soon as WP-5.3 is ready; the 20-day unattended clock (G5) starts before March. Amends v2 §5 timeline.~~ **Dropped 2026-11-11 (DX31).** WP-5.2 to WP-5.5 keep their own work items and start when a strategy has passed the gates unforced and the owner promotes it to paper. |
 
 ### Phase 4 — Scale out (Q2 2027, only if Phase 1–2 produce an unforced pass)
 
@@ -106,7 +107,7 @@ MLflow, a vector database, an agent framework, new report formats, new dashboard
 | Metric | 2026-11-10 | March 2027 | November 2027 |
 |---|---|---|---|
 | Streams passing the gates unforced | 0 | 1, or a written conclusion that this universe cannot | 2–3 |
-| Unattended paper-trading days | 0 | 20 (G5) | continuous |
+| Unattended paper-trading days | 0 | none before a pass (DX31; was 20, G5) | continuous once a strategy has passed and the 20-day clock (G5) has run |
 | Records written by the agent per test | about 10 | 1, rest generated | 1 |
 | Research PRs open more than 24 hours | 8 | 0 | 0 |
 | Trials per week | about 14 | 3 or fewer, each with a written prior | budgeted per quarter |
@@ -118,7 +119,8 @@ MLflow, a vector database, an agent framework, new report formats, new dashboard
 2. ~~Say whether the `research-autopilot` scheduled prompt may be changed to the weekly trial budget.~~
    Done 2026-11-10 (owner's go in chat).
 3. ~~Approve the `factory_config.yaml` edit `data.budget_usd_month: 0 → 50` (`UP-7`).~~ Done 2026-11-10.
-4. Accept or drop each of `UP-1`…`UP-10` in Notion (Proposed → Not started).
+4. Accept or drop each of `UP-1`…`UP-10` in Notion (Proposed → Not started). `UP-10` was dropped
+   on 2026-11-11 (DX31, §9).
 
 ## 7. Limits of the review
 
@@ -298,3 +300,27 @@ sees only the files, never the author's reasoning.
    prompt may lead with the headline (`UP-12`). The pre-check (`UP-15`, Check A) is done: built in
    PR #116 and added to the autopilot prompt on the owner's go on 2026-11-11.
 7. Accept or drop each of `UP-11`…`UP-15` in Notion.
+
+## 9. Amendment of 2026-11-11 — no paper trading until a strategy is effective (DX31)
+
+Later on 2026-11-11 the owner decided that the paper loop does not run while no strategy is
+effective, and that the ops-only canary goes too (Notion `DX31`; it replaces item 1 of `DX24` and
+supersedes `D18` of `EXECUTION_PLAN.md` v2).
+
+- **What "effective" means here.** A pool entry that passed the formal review gates without
+  forcing. This is Claude's reading of the owner's words, recorded in `DX31` for the owner to
+  correct.
+- **What stops.** `UP-10` is dropped. `WP-5.2` to `WP-5.5` (execution session, daily ops,
+  reconciliation, phase gate) have no calendar date: they start when a strategy has passed and the
+  owner promotes it to paper. No risk-parity canary runs the loop before that, in December or in
+  February 2027. The order and reconciliation flow is first exercised with the first effective
+  strategy, so `G5` (20 unattended days) follows that strategy instead of March 2027.
+- **What it frees.** The paper-loop share of the DX21 hours goes to research. Data that would be
+  bought only to keep inputs live for paper trading (for example a CME top-up after the 2026-10-23
+  session) is not needed until then; research needs history only.
+- **What does not change.** Gates, kill thresholds and risk limits; the DX25 stop rule, its dates
+  and the book-route test; `UP-13` (the live-source check must exist before anything is promoted to
+  paper); the allocator (`WP-5.1`), which the candidate-book headline (`UP-12`) already uses; the
+  repo move out of the iCloud folder (`DX24` item 2, `UP-3`).
+- **Left as is, for the owner.** `factory_config.yaml` still carries `ops.canary_strategy`; nothing
+  in the code reads it. Config edits are the owner's, so the line was not touched.

@@ -9,6 +9,9 @@
 > where not overridden.
 > **Executing agent:** each work package (WP) ships as one or more small PRs (≤ ~400 changed lines
 > of code each). Start a WP only when the owner says so. Read §2 before every WP.
+> **Amended 2026-11-11 (owner decision DX31, Notion):** no paper trading, and no D18 canary, until
+> a strategy has passed the formal review gates unforced and the owner promotes it to paper. The
+> affected places are marked: D18 in §1, Phase 5 in §4, the timeline in §5.
 > **Precedence:** numbers → `alpha_research/research/factory/factory_config.yaml` (v2) wins;
 > decisions → §1 of this file wins; principles → `alpha_research/research/RESEARCH_PHILOSOPHY.md`
 > until `PLAYBOOK.md` replaces it (WP-2.6).
@@ -72,7 +75,7 @@ honestly); start the unattended paper-trading clock. **Success = the factory run
 | D15 | Owner capacity 5–10 h/week; Claude implements; small PRs. WIP: quick-screen queue ≤ 3, one formal candidate in flight. Weekly email digest on Saturday morning (owner's local time). | new |
 | D16 | Persona agent teams (research + knowledge playground) retire → three skills (`idea-card`, `quick-screen`, `adversarial-review`). Canon collapses to `PLAYBOOK.md` + `factory_config.yaml` + `STRATEGY_TRACKER.md` (plus DATA_TRACKER/SOP and this plan). Legacy code is deleted (git history keeps it). | new |
 | D17 | ML: evidence first — ML is just another `signal_fn` (purged CV, PBO, out-of-sample predictions only). News: free sources (GDELT, free API tiers) archived forward; no news signals until history accrues. | new |
-| D18 | Ops canary: if no research strategy has passed by Feb 2027, a vol-targeted risk-parity canary on the core pool runs the paper loop (ops validation only; never registered in the pool). | new |
+| D18 | ~~Ops canary: if no research strategy has passed by Feb 2027, a vol-targeted risk-parity canary on the core pool runs the paper loop (ops validation only; never registered in the pool).~~ **Superseded 2026-11-11 by DX31:** no canary; the paper loop starts only when a strategy has passed the gates unforced and the owner promotes it to paper. | superseded |
 | D19 | Taxable account: report the short/long-term gain mix; no tax optimisation in this plan. | new |
 | D20 | Costs: IBKR Fixed commission model by default (conservative) until the owner confirms Fixed vs Tiered. | new |
 
@@ -359,11 +362,15 @@ owner decision. The final tickers come from the core pool (WP-1.1b).
 
 ### Phase 5 — Portfolio and paper loop (January – March)
 
+> **Amended 2026-11-11 (DX31):** 5.2–5.5 have no calendar date. They start when a strategy has
+> passed the formal review gates unforced and the owner promotes it to paper. The canary is
+> cancelled. 5.1 is not affected.
+
 | WP | Deliverables |
 |---|---|
 | **5.1 Allocator** | `portfolio/allocator.py`: ERC + Ledoit-Wolf, 10% vol target, risk contribution ≤ 40%, gross ≤ 1.5×, drawdown tiers; netting → sizing; portfolio replay vs a vol-matched 60/40; correlation-matrix artifact. |
 | **5.2 Execution session rewrite** | On top of `core/ibkr_client.py`: `placeOrder(contract, order)`, `qualifyContracts`, a dedicated clientId, a paper-account guard (`DU*`), MOO/OPG with an LMT fallback, `orderRef` = deterministic intent id, what-if margin check; an `order_intents` state machine; RiskEngine v2 (NAV-relative, fail-closed allowlist, gross, risk budget, drawdown tiers, fat-finger, stale price, max orders per day). Mocked-IB unit tests + a `@requires_ibkr` paper smoke test. |
-| **5.3 Daily ops + canary** | `scripts/run_daily_ops.py`: staged, journaled, idempotent, dry-run by default, degraded mode (QC fail → hold + alert). Scheduled in America/New_York and converted to local time: ~18:30 ET data → QC → signals → allocation → sizing → diff → risk → next-open MOO orders; ~10:00 ET fill reconciliation. IBC + launchd + heartbeat-on-silence + email. The canary (D18) runs here if needed. |
+| **5.3 Daily ops + canary** | `scripts/run_daily_ops.py`: staged, journaled, idempotent, dry-run by default, degraded mode (QC fail → hold + alert). Scheduled in America/New_York and converted to local time: ~18:30 ET data → QC → signals → allocation → sizing → diff → risk → next-open MOO orders; ~10:00 ET fill reconciliation. IBC + launchd + heartbeat-on-silence + email. ~~The canary (D18) runs here if needed.~~ No canary (DX31). |
 | **5.4 Reconciliation + shadow book + health** | `scripts/run_reconcile.py`; persisted targets / shares / positions / PnL; `health_json` (realised vs design vol, tracking error vs replay, drawdown vs tiers). |
 | **5.5 Phase gate** | Failure injection (kill the Gateway, stale data, partial fills + re-run). Confirm whether the paper login needs a weekly 2FA; if so, pre-define it as a planned action. Then start the 20 consecutive unattended trading days. |
 
@@ -389,11 +396,16 @@ owner decision. The final tickers come from the core pool (WP-1.1b).
 | Feb | Track C formal; Track B quick screen; 5.2, 5.3 (canary dry-run) | **G4** Track C verdict; 5 consecutive clean dry-run days |
 | Mar | Track B formal; Track D quick screen; 5.4, 5.5 | **G5** paper loop live (canary or promoted strategy); failure injection passed; 20-day clock started |
 
+> **Amended 2026-11-11 (DX31):** the paper-loop parts of the Feb and Mar rows — 5.2 to 5.5, the
+> dry-run days in G4, and G5 — no longer have a date. They follow the first strategy that passes
+> the gates unforced and is promoted to paper; there is no canary. The research parts of both rows
+> stand.
+
 - **Owner load:** ~55 small PRs over 26 weeks ≈ 2 per week at 15–30 min each, plus a 30-minute
   weekly decision and proposal / review reading → ~3–5 h/week, within the 5–10 h budget.
 - **Critical path:** 0.0 → 0.2/0.3 → 1.1 → 2.1 → 2.2 → 2.3 → 3.2 → Track A formal review. The
-  allocator needs ≥ 2 strategies to matter; the paper loop does not depend on research outcomes
-  (canary).
+  allocator needs ≥ 2 strategies to matter; ~~the paper loop does not depend on research outcomes
+  (canary)~~ since DX31 (2026-11-11) the paper loop waits for the first strategy that passes.
 
 ---
 

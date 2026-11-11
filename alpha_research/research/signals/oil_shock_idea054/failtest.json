@@ -1,0 +1,89 @@
+{
+  "earns": "mispricing",
+  "fingerprint": "a5c26a93ae7aef4b",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no demand-versus-supply decomposition of oil shocks in the lake",
+      "when": "Oil rises because global demand is strong, so earnings rise with it and the tax is outweighed"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": -0.20544447428117893,
+            "sharpe": -0.5409169626145356
+          },
+          "out": {
+            "ann_return": 0.03978249083623281,
+            "sharpe": 0.3588907809600552
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.14657541307658056,
+            "sharpe": -0.36829518799309546
+          },
+          "out": {
+            "ann_return": -0.003955260699642708,
+            "sharpe": -0.02586912020699333
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": 0.3363239128336977,
+      "diff_t": 0.42846629139323067,
+      "in_mean": 0.36498649841615066,
+      "n_days": 4691,
+      "n_in": 293,
+      "out_mean": 0.028662585582453142,
+      "outcome": "holds up there",
+      "proxy": "equity_bear",
+      "share_in": 0.06246002984438286,
+      "when": "A market-wide crash dominates every macro input"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.041354378096342015,
+            "sharpe": 0.4699419575116754
+          },
+          "out": {
+            "ann_return": 0.019755448296767387,
+            "sharpe": 0.12721131779317707
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.03214689573384565,
+            "sharpe": 0.22118306708463145
+          },
+          "out": {
+            "ann_return": -0.025772774353244977,
+            "sharpe": -0.13821031307984188
+          }
+        }
+      },
+      "description": "From 2021 on: the inflation era in which stock-bond correlation turned positive",
+      "diff": 0.07136818087736739,
+      "diff_t": 0.7462986689788202,
+      "in_mean": 0.10523037561110786,
+      "n_days": 4691,
+      "n_in": 1039,
+      "out_mean": 0.03386219473374039,
+      "outcome": "holds up there",
+      "proxy": "post_2021",
+      "share_in": 0.22148795565977403,
+      "when": "The market has learned the effect since publication and prices oil news at once"
+    }
+  ],
+  "test": "oil_shock_idea054",
+  "thesis": "ff875e5fb91e"
+}

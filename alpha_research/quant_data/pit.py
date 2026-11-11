@@ -52,6 +52,10 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     # (reference date = quarter start -> ~120 days)
     "GDP": 120,
     "GDPC1": 120,
+    # Z.1 Financial Accounts, nonfinancial corporate equities at market value (quarterly,
+    # reference date = quarter start; Z.1 lands ~10-11 weeks after quarter end, so ~170 days
+    # conservative); 2026-11-09, IDEA-017 equity valuation leg (market value / GDP)
+    "NCBEILQ027S": 170,
     # Weekly balance-sheet style (published within days of reference)
     "WALCL": 2,
     "WTREGEN": 2,
@@ -83,6 +87,9 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "IORB": 1,
     "BAMLH0A0HYM2": 1,
     "BAMLC0A0CM": 1,
+    # Moody's Baa corporate yield minus the 10y Treasury (daily, 1986+); 2026-11-09,
+    # IDEA-017 credit-vs-equity valuation wedge (the ICE OAS series only start 2023-10)
+    "BAA10Y": 1,
     "VIXCLS": 1,
     "VXVCLS": 1,  # CBOE 3-month VIX (VIX3M); 2026-10-25, IDEA-047 term-structure gate
     "DTWEXBGS": 1,

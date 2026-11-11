@@ -1,0 +1,79 @@
+# 2026-11-10: created by Claude (research autopilot am run 7, DX11/DX18, SCREEN-056) —
+# PRE-REGISTRATION, committed and pushed before any run. Runs exactly once with
+# --clock 2025-03-25 (DX2); never re-run or tweaked after the result.
+# - Mechanism (IDEA-055): markets differ in their oil exposure beyond the market factor (sector
+#   mix, trade balance); if investors price that exposure slowly, after an oil move the most
+#   exposed markets keep drifting the same way relative to the others. Prediction: score_i =
+#   partial oil beta_i x 21-session log change of USO has a positive cross-sectional IC with
+#   forward 21-session returns across the 12 core-pool equity ETFs.
+# - Partial beta: coefficient on USO in a rolling 252-session OLS of the ETF's daily log return
+#   on SPY's and USO's (rows <= t, full window). Controlling for SPY keeps the score from being
+#   a market-beta bet whenever oil and equities co-move (IDEA-008 lesson: beta tilts are not
+#   harvestable long-only); SPY's own score is 0 by construction. 252 sessions = one year, the
+#   usual beta window. Oil move window 21 and horizon 21, monthly rebalance: the published
+#   tests are one month of oil on the next month of stocks; taken as is.
+# - Universe: all 12 equity ETFs of the committed core pool (no picking of "exporters" by eye;
+#   there is no true exporter market in the core pool, a stated limit).
+# - Lessons used: VERDICT-014 (IDEA-016/040/051/052/054) — long-only time-series IC is the
+#   equity drift, so the test is cross-sectional (scores demeaned, the shared equity premium
+#   cancels; gate = rank IC). SCREEN-054 lesson (IDEA-054) — names this cross-sectional form as
+#   the honest next test of the same slow reaction, as its own card. SCREEN-053 lesson (few
+#   ETFs leave a rank no room) — all 12 equity ETFs, not a hand-picked handful. IDEA-008
+#   lesson — partial (market-controlled) beta, not the raw oil beta. IDEA-016 lesson (trials
+#   are costly) — variants limited to those actually considered.
+# - n_trials = 24: this card's variants — beta raw vs partial (2, the raw form considered and
+#   dropped because of the IDEA-008 lesson) x beta window 252 vs 126 (2) x oil window 21 vs 63
+#   (2) x universe 12 equity ETFs vs the 6 broad markets (2) = 16 — plus the 8 of SCREEN-054
+#   (IDEA-054, the same oil reaction in time-series form). Only this one spec is run.
+# - Pre-check from the inputs alone (no forward returns read): see the PR note.
+schema_version: 1
+signal_id: oil_beta_diffusion_idea055
+family: macro_regime
+idea_ids: [IDEA-055]
+evidence_tier: novel
+kind: continuous
+scope: cross_sectional
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: oil_beta_diffusion
+inputs:
+  - kind: etf_bars
+    ids: [USO, SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO]
+params:
+  source: USO
+  market: SPY
+  beta_window: 252
+  window: 21
+  targets: [SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO]
+n_trials: 24
+start: "2006-04-10"
+author: claude
+created: 2026-11-10
+description: >
+  Each core equity ETF's partial oil beta (252-session OLS on SPY and USO daily log returns)
+  times USO's 21-session log change, ranked across the 12 ETFs: positive = oil's recent move
+  should lift this market relative to the others. Monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    An oil move changes producers' and consumers' earnings in opposite directions, and the split across
+    whole equity markets runs through their sector mix and trade balance, which investors who watch their
+    own market price in only gradually; after an oil move, the markets most exposed to it beyond the
+    market factor should keep drifting the same way relative to the others over the next month.
+  earns:
+    source: mispricing
+    detail: >-
+      Each market's oil exposure beyond the market factor is underpriced right after an oil move and
+      corrected over the next weeks, because attention to a second-order macro channel is limited and a
+      relative bet across whole markets carries country and style risk that limits the arbitrage.
+  fails_when:
+  - when: >-
+      Oil moves on global demand news that lifts every market together, so the relative exposure is small
+      against the shared move
+    unmeasured: no demand-versus-supply decomposition of oil shocks in the lake
+  - when: A market-wide crash makes every market's moves dominated by the common factor
+    proxy: equity_bear
+  - when: The effect was published and is now priced at once (post-publication decay)
+    proxy: post_2021

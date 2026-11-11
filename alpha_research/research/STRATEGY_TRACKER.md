@@ -1,9 +1,18 @@
 # Strategy Tracker
+# 2026-11-12: UP-17 Round 0 — research PR stack landed on main (PR #119 carrying #106–#109, #111, #112, #115); DX32 stack governance (author / PM / reviewer); autopilot paused for the landing and resumed
+# 2026-11-12: research autopilot run 10 am — non-trial data goal: NY Fed SOMA Treasury holdings ingested and verified (WARN, no FAIL) for IDEA-030; no screens (week at 7 of 3)
 # 2026-11-11: UP-15 Check A wired into the research-autopilot prompt (pre-check before every trial) after PRs #114 and #116 merged
 # 2026-11-11: UP-15 Check A — a fresh-context pre-check (spec-check skill, precheck.json) gates every recorded screen and conditional screen
+# 2026-11-11: DX31 — no paper trading until a strategy is effective; UP-10 dropped, D18 canary superseded; plan documents amended
 # 2026-11-11: UP-0 uplift plan extended — five gaps (programme stop rule, book-vs-60/40 headline, live-source check, intake matched to the testable set, second fresh-context check); DX25–DX29, UP-11..UP-15 proposed
 # 2026-11-10: UP-0 research hub uplift plan — repo review, owner decisions DX21–DX24, work packages UP-1..UP-10 proposed
+# 2026-11-11: research autopilot run 9 am — non-trial goal: DX28 re-triage of the 39 unvalidated IDEAS cards (no screens; week at 7 of 3)
+# 2026-11-10: research autopilot run 8 pm — IDEA-056 same-window seasonality carded, pre-registered and screened (SCREEN-057 FAIL); VERDICT-016
+# 2026-11-10: research autopilot run 7 am — IDEA-055 oil exposure across markets carded, pre-registered and screened (SCREEN-056 FAIL); VERDICT-015
+# 2026-11-09: research autopilot run 5 am — SCREEN-051/052/053 run: IDEA-051 dollar trend, IDEA-052 VIX spike, IDEA-053 commodity carry all FAIL; VERDICT-014 (long-only timing IC is drift)
+# 2026-11-09: IDEA-036 card status set to screened-fail (its conditional screen SCREEN-036 failed); it no longer shows as dispatchable
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
+# 2026-11-08: research autopilot run 4 pm — IDEA-053 commodity carry and IDEA-054 oil shock carded and pre-registered (SCREEN-053/054)
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
 # 2026-11-07: WP-2.8 research pack part 3 — notebook ↔ report sync (save hook, exploration addendum), versioned re-runs with held verdict flips, ideas fork
@@ -1797,6 +1806,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   changed; no trial run.
 - Status: COMPLETE (design); the work packages wait for the owner.
 
+### 2026-11-11 — DX31: no paper trading until a strategy is effective (UP-10 dropped, D18 superseded)
+- Owner decision DX31 (2026-11-11, later than the entry above): the paper loop does not run while
+  no strategy is effective. It replaces the December start in DX24. Asked whether the older ops-only
+  canary of `EXECUTION_PLAN.md` v2 (D18, risk-parity paper run from February 2027) should stay, the
+  owner cancelled it too.
+- "Effective" is read as a pool entry that passed the formal review gates without forcing (Claude's
+  reading, recorded in DX31 for the owner to correct).
+- Consequences: `UP-10` is dropped; `WP-5.2` to `WP-5.5` have no date and start when a strategy has
+  passed and the owner promotes it to paper; `G5` follows that strategy. The paper-loop share of the
+  DX21 hours goes to research. Data bought only to keep inputs live (the CME top-up after the
+  2026-10-23 session) waits as well; research needs history only.
+- Unchanged: gates, kill thresholds, risk limits, the DX25 stop rule and its dates, `UP-13`, the
+  allocator. `factory_config.yaml` still has `ops.canary_strategy` (read by no code); not edited,
+  config is the owner's.
+- Files: `docs/plans/2026-11-10_research_hub_uplift_plan.md` (decision 10, Phase 3, targets, new §9),
+  `EXECUTION_PLAN.md` (D18, Phase 5 note, WP 5.3, §5 note and critical path), this entry. No code,
+  config, gate, spec or scheduled prompt changed; no trial run.
+- Status: COMPLETE
+
 ### 2026-11-11 — UP-15 Check A: pre-trial spec check by a second, fresh-context agent (DX29)
 - Owner decision DX29 (2026-11-11): one agent writes the card, the spec, the code and the verdict, so
   a second agent with a fresh context now checks every spec before its trial. The owner accepted the
@@ -1839,3 +1867,171 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   started, no trial runs (`waiting_on_precheck`). The run never writes `precheck.json` itself. The
   new step has not been exercised by a run yet: no screen can run before 2026-11-16 (DX23).
 - Status: COMPLETE (Check A, live in the autopilot); Check B not started.
+
+### 2026-11-08 — Research autopilot run 4 pm (DX11/DX13/DX17): IDEA-053 and IDEA-054 carded and pre-registered
+- First 13:00 SGT run (DX17). Step 1: no open SCREEN-/RF-AUTO PR (PR #103 merged as 2555ead).
+  `research_pack check --all`: every recorded pack OK; the only FAILs are the pre-registered
+  SCREEN-051/052 specs (no stages yet, expected). No NOTE held for sign-off.
+- Step 2: nothing to run — SCREEN-051/052's veto window ends 2026-11-09 01:00 SGT (the am run).
+- Research Inbox empty; the queue had no new testable card, so two cards were written from the
+  research brief's recent themes, in our own words: IDEA-053 *commodity-curve-carry-pays-the-hedger*
+  (carry, in_lake via the signed-off CME futures-curve features) and IDEA-054
+  *oil-shocks-reach-equities-slowly* (macro_regime, in_lake via USO bars). Status left `unvalidated`
+  until the run. New signal functions `commodity_curve_carry` (`signals/library/carry.py`) and
+  `oil_shock` (`signals/library/macro_spike.py`); truncation tests pass.
+- Pre-registered (not run; runs in the 2026-11-09 13:00 SGT run unless vetoed):
+  - SCREEN-053 `commodity_carry_xs_idea053` (spec b2237c6708d3, n_trials 8, family carry):
+    front-to-next log carry of CL/NG/GC/SI/HG ranked across USO/UNG/GLD/SLV/CPER, h21, monthly.
+  - SCREEN-054 `oil_shock_idea054` (spec 667a0b7472e2, n_trials 8, family macro_regime): minus the
+    21-session log change of USO on SPY/EFA/VGK/EWJ/INDA/EEM, h21, monthly.
+  - Third slot left empty: no other card is testable with lake data without a new dataset.
+- Files: `knowledge/reports/IDEAS.md`, `alpha_research/signals/library/{carry,macro_spike}.py`,
+  `alpha_research/research/signals/{commodity_carry_xs_idea053,oil_shock_idea054}/signal.yaml`.
+- Status: IN PROGRESS (specs run on 2026-11-09 pm)
+
+### 2026-11-09 — IDEA-036 card status: unvalidated → screened-fail (SCREEN-036)
+- IDEA-036 (threshold-proximity dispersion) was screened on 2026-11-05 in conditional mode as a gate on the
+  Track A RP core and FAILed (Δ Sharpe −0.32%, t −0.04, BH p 1.000; PR #94). A conditional result is written to
+  the card as PROVISIONAL and leaves its status alone by design (`signals/condition.py`), so the card stayed
+  `unvalidated` and the idea queue kept listing it as dispatchable. Under DX18 the autopilot picks its goal from
+  the queue top, so the stale status could have sent it back to an idea that has already had its one test.
+- Set the status to `screened-fail` (`python -m alpha_research.ideas status IDEA-036 screened-fail`); role stays
+  `alpha`, since the gate test gave no evidence that it is useful as a conditioner. IDEAS integrity check OK;
+  the queue now lists IDEA-051, IDEA-052, IDEA-015 at the top. The autopilot prompt (outside the repo) now also
+  skips any card that already has a `*screen:*` line when choosing a goal.
+- Files modified: `knowledge/reports/IDEAS.md` (IDEA-036 status), this tracker.
+- Status: COMPLETE
+
+### 2026-11-09 — Research autopilot run 5 am: SCREEN-051/052/053 run, all FAIL (first run under DX18)
+- Ran the three oldest pre-registered specs once each at `--clock 2025-03-25` (the screen cap of 3 is spent; SCREEN-054 runs next):
+  - SCREEN-051 `dollar_trend_idea051` (spec 7c5b5f792e13, n_trials 12): **FAIL** — IC −0.038 at h21, NW t −0.64, BH p 1.0; loses to equal-weight (IC 0.081) and inverse-vol (0.040); 1/5 folds positive; half-life 0.
+  - SCREEN-052 `vol_spike_idea052` (spec c99db7a6f16b, n_trials 8): **FAIL** — IC 0.076 at h21, NW t 1.22, BH p 0.447; loses to equal-weight (0.121) and inverse-vol (0.090); incremental IC 0.112 (t 1.97) but joint spanning α −1.4%/yr; the long book lost −62.6%/yr inside equity bears.
+  - SCREEN-053 `commodity_carry_xs_idea053` (spec b2237c6708d3, n_trials 8): **FAIL** — rank IC 0.003 at h21, NW t 0.10, BH p 1.0; loses to inverse-vol and 12-1 momentum; fail test: the carry rank works only in dollar rallies (IC 0.151 vs −0.021, t 2.11), the opposite of the thesis — a lead for a later card, not a rescue.
+- Research packs built and checked for all three (notebook, report, failtest). Cards set to screened-fail.
+- VERDICT-014 added to `knowledge/brain/VERDICTS.md`: time-series timing of long-only ETFs is beaten by equal-weight drift (IDEA-016/040/051/052).
+- Merged PR #106 and #107 branches into this run's branch (tracker-only conflicts, both sides kept).
+- Files: `alpha_research/research/signals/{dollar_trend_idea051,vol_spike_idea052,commodity_carry_xs_idea053}/` packs, `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, this file.
+- Status: COMPLETE
+
+### 2026-11-09 — Research autopilot run 6 pm: SCREEN-054 FAIL (IDEA-054 oil shock); goal IDEA-017 credit-vs-equity wedge → SCREEN-055 FAIL (PROVISIONAL)
+- Step 2 (pre-DX18 spec): ran SCREEN-054 `oil_shock_idea054` (spec 667a0b7472e2, n_trials 8, pre-registered 661bd88) once at
+  `--clock 2025-03-25`: **FAIL** — IC 0.050 at h21, NW t 0.74, BH p 0.914; loses to equal-weight (IC 0.095), inverse-vol
+  (0.065) and 12-1 momentum; folds 3/5 positive; half-life 7.3d. Fifth case of VERDICT-014 (long-only timing IC is drift);
+  VERDICT-014 updated. Research pack built and checked.
+- Goal: does IDEA-017's credit-vs-equity valuation wedge pick the better corporate claim? (IDEA-015, top of the queue, left
+  untested: its signal is the debt-maturity calendar, which no free source has; noted on the card.)
+  - Data: added FRED BAA10Y (Moody's Baa − 10y, 1986+, lag 1d) and Z.1 NCBEILQ027S (nonfinancial corporate equities at market
+    value, lag 170d) to the PIT table and ticker map; full FRED re-ingest (43 series); verify_fred WARN, no FAIL; tracker note.
+    Awaiting owner sign-off, so the screen is PROVISIONAL.
+  - Spec `credit_equity_wedge_idea017` (6b4613fc0728, n_trials 16, family value, pre-registered and pushed in bc7fcb5):
+    w = (1 − 10y pct of BAA10Y) − 10y pct of equity value / GDP; +w on SPY, −w on HYG and LQD; cross-sectional (VERDICT-014),
+    h63, monthly rebalance. New signal `alpha_research/signals/library/value.py`.
+  - **FAIL** — rank IC −0.104 at h63 (wrong sign), NW t −1.60, BH p 1.0; loses to 12-1 momentum (rank IC 0.144); 2/5 folds
+    positive. Fail test: the wedge fails significantly inside `qe_expanding` (IC −0.300 vs 0.014 outside, in − out t −2.76),
+    as the thesis said it would, and is about zero elsewhere.
+- PR #108 (run 5 am, carries #106/#107): unit suite green (1800 passed), CLEAN; `gh pr merge` refused by the permission
+  check, left ready. Merged its branch into this run's branch.
+- Files: `alpha_research/quant_data/{pit,ticker_map}.py`, `alpha_research/signals/library/value.py`,
+  `alpha_research/research/signals/{oil_shock_idea054,credit_equity_wedge_idea017}/`, `data/verification/fred/macro/global/2026-11-09/`,
+  `docs/data/{ledger.jsonl,DATA_TRACKER.md}`, `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, this file.
+- Status: COMPLETE
+
+### 2026-11-10 — Research autopilot run 7 am: goal IDEA-055 oil exposure across markets → SCREEN-056 FAIL; VERDICT-015
+- Step 1: PR #109 (run 6 pm; carries #108, #106, #107) merged into this run's branch unchanged. `research_pack check --all`:
+  every recorded pack OK, no FAIL, no NOTE held for sign-off. No Experiments row left Pre-registered; Research Inbox empty.
+- Lessons read (Experiments, VERDICTS, RF-AUTO): VERDICT-014 (time-series ETF IC is drift → test cross-sectionally);
+  SCREEN-054 (its card named the cross-sectional oil form as the honest next test); SCREEN-053 (few ETFs leave a rank no
+  room); IDEA-008 (control market beta); IDEA-016 (count only considered variants).
+- Picks: queue top IDEA-015 / IDEA-014 / IDEA-007 / IDEA-044 skipped for the reasons recorded in runs 1–6 (no free maturity
+  calendar; SOFR−IORB under 4 years; BNDX/EMLC not in the core pool; rationale 2/5). New card IDEA-055
+  *oil-exposure-diffuses-across-markets* (macro_regime, in_lake), from the SCREEN-054 lesson, in our own words.
+- Spec `oil_beta_diffusion_idea055` (689f35810c6c, n_trials 24 = 16 own variants + 8 of SCREEN-054; pre-registered and pushed
+  in 24dfd92): partial oil beta (252d OLS of each ETF on SPY and USO) × 21d USO log change, cross-sectional across the 12 core
+  equity ETFs, h21, monthly rebalance. New signal `oil_beta_diffusion` in `alpha_research/signals/library/macro_spike.py`.
+- **FAIL** — rank IC −0.013 at h21, NW t −0.63, BH p 1.0; loses to inverse-vol (−0.009) and 12-1 momentum (−0.008); folds
+  2/5 positive; half-life 0d; net Sharpe −0.25. Fail test: weaker in `equity_bear` (−0.061 vs −0.009, t −0.73), no
+  post-2021 decay to explain (0.001 vs −0.017). Research pack built and checked; card screened-fail.
+- Lesson: removing the drift uncovered nothing — the oil leg of each market is already priced at the ETF/monthly level.
+  VERDICT-015 (IDEA-054 + IDEA-055) added; extends VERDICT-014 (a cross-sectional form does not rescue a slow macro state).
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, `alpha_research/signals/library/macro_spike.py`,
+  `alpha_research/research/signals/oil_beta_diffusion_idea055/`.
+- Status: COMPLETE
+
+### 2026-11-10 — Research autopilot run 8 pm: goal IDEA-056 same-window seasonality → SCREEN-057 FAIL; VERDICT-016
+- Step 1: PR #111 (run 7 am; carries #109, #108, #106, #107) merged into this run's branch unchanged. `research_pack check
+  --all`: every recorded pack OK (29), no FAIL, no NOTE held for sign-off. No Experiments row left Pre-registered; no Owner
+  comments; Research Inbox empty.
+- Lessons read (Experiments, VERDICTS, RF-AUTO): VERDICT-014 (time-series ETF IC is drift → cross-sectional, demeaned);
+  VERDICT-015 / SCREEN-056 (oil diffusion settled → no third slow macro state); SCREEN-053 (use all 12 equity ETFs);
+  IDEA-006 (calendar flows too short for t+1 fills → monthly horizon); IDEA-016 (count only considered variants).
+- Picks: queue cards IDEA-015 / IDEA-014 / IDEA-007 / IDEA-044 skipped as in runs 1–7 (data / core pool / rationale 2/5).
+  New card IDEA-056 *same-window-returns-repeat-across-years* (flow_positioning, documented, in_lake), from the recorded
+  lessons and the published seasonality literature (Heston & Sadka 2008; Keloharju, Linnainmaa & Nyberg 2016).
+- Spec `seasonality_xs_idea056` (9a7add103cfe, n_trials 14 = 8 own variants + 6 of SCREEN-006; pre-registered and pushed in
+  ef8a9a1): mean log return over the 21 sessions after today's date in each of up to 20 earlier years (min 5), minus the
+  ETF's own average 21-session return, cross-sectional across the 12 core equity ETFs, h21, monthly. New signal
+  `same_window_seasonality` in `alpha_research/signals/library/seasonality.py` (truncation tests pass).
+- **FAIL** — rank IC 0.016 at h21, NW t 0.85 (non-overlapping t −0.19), BH p 0.923; loses to inverse-vol (−0.001) and 12-1
+  momentum (0.004) on spanning α (−1.2%/yr, t −1.30); folds 3/5; half-life 11.5d < 21; net Sharpe −0.20. Fail test:
+  fails significantly in `high_vol` (−0.064 vs 0.032, t −2.27) and in `equity_bear` (not significant); no post-2021
+  decay. Second half 0.047 (t 1.9) vs first half −0.016 — recorded, not acted on (no hill-climbing).
+- Lesson: VERDICT-016 (IDEA-055 + IDEA-056): the 12 core equity ETFs leave little room for any slow cross-sectional
+  signal — even the baselines are about zero; test cross-sectional ideas across asset classes or more countries.
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/brain/VERDICTS.md`, `alpha_research/signals/library/seasonality.py`,
+  `alpha_research/research/signals/seasonality_xs_idea056/`, this file.
+- Status: COMPLETE
+
+### 2026-11-11 — Research autopilot run 9 am: non-trial goal, DX28 re-triage of the unvalidated cards
+- Week of 2026-11-09 already holds 7 screens against the DX23 budget of 3, so no spec ran; the run took a non-trial triage goal, the one-off re-triage pass the owner set in DX28.
+- Each of the 39 `unvalidated` cards in `knowledge/reports/IDEAS.md` gained a dated `*triage:*` line (class · blocked by · reason). The blocker is written as text in the note; the formal `blocked by` card field and its integrity check are UP-14, not started here (DX21).
+- Result: 18 testable now (14 process cards, which are studies not screens; IDEA-009 a low-power risk study; IDEA-047/048 already tested as conditional gates; IDEA-044 closed at triage, VERDICT-014 / SCREEN-052), 9 waiting on a named dataset (013, 014, 021, 024, 030, 032, 033, 034, 035), 6 waiting on a named instrument (007, 011, 020, 023, 045, 046), 6 not testable (015, 029, 039, 041, 042, 043).
+- Closed at triage, no trial (written prior): IDEA-007 (the US-only form is long-only TLT timing, settled by VERDICT-014; the real claim needs international bond ETFs, UP-5), IDEA-014 (SOFR from 2018-04 leaves about two crossing episodes before the clock; expected t well under 1.5), IDEA-015 (corporate maturity schedules are paid only), IDEA-044 (same long-only contrarian timing as SCREEN-052).
+- Consequence: no alpha card in the pool is both testable now and worth a trial. The week of 2026-11-16 needs new testable documented-tier cards or an unblock. Free unblocks ranked: BLS CPI components + FRED T5YIE (IDEA-021, conditioner on TIP/IEF); NY Fed SOMA holdings by maturity (IDEA-030, TLT/IEF); SPF dispersion + HLW r* (IDEA-024, 033); FRED PNFIC1 (032); CBOE PPUT/PUTW (034); DBMF/KMLM bars (013). Instruments: UP-5 (007, 011, 032), UP-6 futures (011, 023, 045); an options P&L model is planned nowhere (020, 045, 046).
+- Stale testability notes found: WRESBAL, WTREGEN, IORB, GDPC1 and TIP are now in the lake; ZN/ZQ/SR3 and ES options are in the frozen CME history (DX5).
+- Files modified: knowledge/reports/IDEAS.md (triage lines, header note), this tracker.
+- Status: COMPLETE
+
+### 2026-11-12 — Research autopilot run 10 am: non-trial data goal, NY Fed SOMA Treasury holdings for IDEA-030
+- Week of 2026-11-09 holds 7 screens against the DX23 budget of 3, so no spec ran. Research Inbox empty, no pre-registered spec, no owner comment. The run took a data goal: the one free dataset that unblocks an alpha card in the queue (run 9's ranking): NY Fed SOMA Treasury holdings, for IDEA-030 (WAM drift reveals tenor demand).
+- New dataset `official/holdings/soma_treasury/native` from the NY Fed Markets Data API (free, keyless, live weekly source): 359,507 rows, one per (as-of date, CUSIP), 1,218 weekly dates 2003-07-09 → 2026-11-04, 2,589 securities, plus the weekly summary by security type. Every row is stamped available at 17:00 ET on the first federal business day after its as-of date.
+- Verification under the SOP (thresholds fixed after a nine-date scratch dry run and committed before the full ingest, 5087e17). First pass FAIL: the inflation-compensation identity broke on 192 dates (2003-07-09 → 2007-03-07) because the API sends a placeholder 0 on every TIPS row there while its summary reports the true total. Fix in cleaning, not in the verifier: an as-of date whose TIPS rows are all exactly zero becomes null; thresholds unchanged. Second pass WARN, no FAIL: those 192 dates not itemised; 2 zero-par rows (2011); 6 rows with issue share above 70% or null; 4 dates in 2003 off the H.4.1 total by 0.05–0.08%.
+- Cross-checks: par summed by type equals the API summary to the dollar on every date; against the Board's H.4.1 (FRED TREAST) the median gap is 0.00001% and the largest 0.08%; three H.4.1 releases typed in as golden values pass; the API's own WAM is reproduced on 60 of 60 sampled dates; change-from-prior-week holds on 99.99% of rows.
+- Known limitation: the availability stamp is today's publication practice applied to the whole history; whether the security-level file was public that fast in 2003–2009 is not verified.
+- IDEA-030 card: data `gap` → `in_lake`, Testability 2 → 4 (total 10 → 12), triage note rewritten. No trial was run and no relationship between the holdings and returns was looked at. The card is now the top dispatchable card (score 0.76); its written prior is still owed and must face VERDICT-014 (always-long drift), SCREEN-053 (two names), SCREEN-055 / IDEA-016 (QE-driven states) and IDEA-005 (duration control). A screen before the owner's sign-off would be PROVISIONAL.
+- Research packs: `research_pack check --all` 30 OK, 5 legacy SKIP, no FAIL, no NOTE held for sign-off.
+- Files modified: alpha_research/quant_data/{connectors/soma_holdings.py, pipelines/ingest_soma_holdings.py, verify_soma_holdings.py, spec.py (HOLDINGS kind)}, tests/unit/test_soma_holdings.py (24 tests, incl. fault injection), data/verification/official/holdings/soma_treasury/2026-11-12/, docs/data/{ledger.jsonl, DATA_TRACKER.md}, knowledge/reports/IDEAS.md (IDEA-030), this tracker.
+- Status: COMPLETE (awaiting owner sign-off of the dataset)
+
+### 2026-11-12 — UP-17 Round 0: research PR stack landed on main; DX32 stack governance
+- Why: on 2026-11-11 the local idea queue showed three ideas as ready (IDEA-051, IDEA-052, IDEA-036)
+  that had already been screened and failed. The verdicts sat in research PRs open since 2026-11-08,
+  so `main` no longer described the research state. The owner asked for a tidy-up "to have more
+  confidence in the research" and approved it (Notion DX32).
+- Owner decision DX32: three roles and no more — author (autopilot and build sessions), PM (pace and
+  finishing), reviewer (correctness; fresh context, read-only, hold only). Order: land the stack on
+  `main` → an audit script (red/green, no model), CI and the ledger in git → the review agent and a
+  re-run of past tests. The reviewer runs on Claude for now; the owner will subscribe to Codex and
+  the two are compared on planted errors. Work items UP-17 (this entry), UP-18 audit script, UP-19 PM
+  agent (manual drafted, not switched on), UP-20 review agent (manual drafted).
+- Landing: PR #119 (autopilot run 10) already contained #106, #107, #108, #109, #111, #112 and #115
+  and merged cleanly with `main`, so one guarded merge (DX4) landed all eight. Checks on the merged
+  result before the merge: secret scan clean; no gate, config, manifest or pool file touched; flake8
+  clean on the 11 changed `.py` files; IDEAS, thesis, brain, study-registry, data-tracker and
+  research-pack checks green; full `tests/` run 1862 passed, 6 failed, 4 skipped, 1 xfailed. The 6
+  failures are the live akshare connection tests (`tests/integration/test_akshare_connection.py`,
+  a missing native library in the local environment); they fail the same way on `main` before the
+  merge and the stack does not touch those files. `tests/unit` is fully green. The tree on `main`
+  after the merge (500b980) is byte-identical to the tree that was tested.
+- After the merge the local `main` checkout was fast-forwarded (it had been 29 commits behind). The
+  queue now lists only unvalidated cards: IDEA-015, IDEA-030, IDEA-014 dispatchable, six more waiting.
+- The `research-autopilot` scheduled task was paused at 01:29 SGT so the stack could not grow during
+  the landing (its 01:00 run was left to finish) and switched back on afterwards.
+- Left for the owner: PR #110 (report charts) and PR #113 (taxonomy) are feature PRs named by the DX21
+  freeze — merge or close is the owner's call; #113 now conflicts in `IDEAS.md`, `RESEARCH_INDEX.md`
+  and this tracker. Clean-up lists (151 merged remote branches, 126 merged local branches, 17 merged
+  and clean worktrees, 432 byte-identical duplicate files under `data/research_browser/`) are written to a
+  local, git-ignored file; nothing was deleted.
+- Not done: no screen, condition test or review was run; no gate, threshold, risk limit or config
+  value was changed; the PM and review agents are drafts in Notion, not scheduled tasks.
+- Files modified: this entry (code and records came in through PR #119, written by the autopilot runs).
+- Status: COMPLETE (landing); UP-18, UP-19, UP-20 open

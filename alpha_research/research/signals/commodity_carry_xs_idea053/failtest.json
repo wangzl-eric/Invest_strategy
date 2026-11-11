@@ -1,0 +1,69 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "a94cb0ac7c65f9f5",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily rank IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.8850102521029736,
+            "sharpe": 2.979181491700672
+          },
+          "out": {
+            "ann_return": 0.03562087454981337,
+            "sharpe": 0.1547091942933918
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": 0.3669135455585125,
+      "diff_t": 2.486089790544164,
+      "in_mean": 0.3642857142857142,
+      "n_days": 3684,
+      "n_in": 56,
+      "out_mean": -0.002627831272797871,
+      "outcome": "too few days",
+      "proxy": "equity_bear",
+      "share_in": 0.01520086862106406,
+      "when": "A demand collapse floods every market and backwardated curves flip to contango (2008, 2020)"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.4138148446209579,
+            "sharpe": 1.6109879393489523
+          },
+          "out": {
+            "ann_return": -0.010273108998767067,
+            "sharpe": -0.04527367001318172
+          }
+        }
+      },
+      "description": "Broad trade-weighted dollar up more than 5% over 126 trading days",
+      "diff": 0.17162054155081177,
+      "diff_t": 2.106771718921712,
+      "in_mean": 0.1507649854731315,
+      "n_days": 3684,
+      "n_in": 511,
+      "out_mean": -0.0208555560776807,
+      "outcome": "holds up there (significant)",
+      "proxy": "dollar_rally",
+      "share_in": 0.13870792616720956,
+      "when": "A dollar rally pushes every dollar-priced commodity down together, swamping the cross-section"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no inventory or delivery data in the lake",
+      "when": "The backwardation is a one-off front-month delivery squeeze rather than scarcity"
+    }
+  ],
+  "test": "commodity_carry_xs_idea053",
+  "thesis": "962a7f65026e"
+}

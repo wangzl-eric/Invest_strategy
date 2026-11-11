@@ -1,0 +1,83 @@
+# 2026-11-09: created by Claude (research autopilot pm run, DX11/DX18, SCREEN-055) —
+# PRE-REGISTRATION, committed and pushed before any run. Runs exactly once with
+# --clock 2025-03-25 (DX2); never re-run or tweaked after the result.
+# - Mechanism (IDEA-017): credit's marginal buyers are mandate-bound and cannot swap into
+#   equity, so reach-for-yield makes credit rich without making equity rich; when credit is
+#   rich against its own history and equity is not, equity pays more per unit of the same
+#   firms' risk. Prediction: the wedge w = (1 - pct spread) - pct valuation has a positive
+#   cross-sectional IC with forward 63-session excess returns across SPY (+w), HYG and LQD (-w).
+# - Credit spread: FRED BAA10Y (Moody's Baa minus 10y, 1986+), the card's own long-history
+#   substitute for the ICE OAS, which start only in 2023-10. Equity valuation: market value of
+#   nonfinancial corporate equities (Z.1 NCBEILQ027S) / nominal GDP, the standard free
+#   whole-market valuation ratio (no forward EPS or CAPE in the lake). Both ingested today:
+#   verify_fred WARN, no FAIL, awaiting owner sign-off, so this screen is PROVISIONAL. Z.1 is
+#   the latest vintage, not real-time vintages.
+# - Percentile window 2520 sessions (10 years, the usual "historical percentile" and the card's
+#   remedy for index-composition drift); horizon 63 (the wedge closes as spreads normalise,
+#   over quarters), monthly rebalance. Credit leg = HYG and LQD (the card's IG and HY credit).
+# - Lessons used: VERDICT-014 (IDEA-016/040/051/052; IDEA-054 today) — long-only time-series
+#   IC on ETFs is mostly drift, so the test is cross-sectional (scores demeaned, drift of the
+#   three claims cancels; gate = rank IC) and the equal-weight baseline cannot win by holding.
+#   IDEA-053 (SCREEN-053 lesson) — few ETFs give a rank no room: three is the minimum, and the
+#   tilt is a two-way equity-vs-credit rotation by construction, so only the sign of w matters.
+#   IDEA-005 lesson (control duration) — LQD (~8y) and HYG (~4y) carry Treasury duration that
+#   SPY does not; no duration-hedged return is available, so it is a stated caveat, not fixed.
+#   IDEA-016 lesson (trials are costly) — variants limited to those actually considered.
+# - n_trials = 16: scope cross-sectional vs time-series (2, the time-series form considered
+#   because of VERDICT-014) x percentile window 10y rolling vs expanding (2) x horizon 63 vs
+#   21 (2) x signal wedge vs spread percentile alone (2). No earlier spec in family `value`.
+#   Only this one spec is run.
+# - Pre-check from the inputs alone (no returns read, VERDICT-014's one-sign test): over
+#   2007-04 -> 2025-03 the wedge is positive (favour equity) on 32% of days, mean -0.15, so the
+#   score is not stuck on one sign.
+schema_version: 1
+signal_id: credit_equity_wedge_idea017
+family: value
+idea_ids: [IDEA-017]
+evidence_tier: novel
+kind: continuous
+scope: cross_sectional
+primary_horizon: 63
+rebalance_days: 21
+signal_fn: credit_equity_wedge
+inputs:
+  - kind: etf_bars
+    ids: [SPY, HYG, LQD]
+  - kind: fred
+    ids: [BAA10Y, NCBEILQ027S, GDP, DTB3]
+target_universe: [SPY, HYG, LQD]
+params:
+  spread: BAA10Y
+  equity_value: NCBEILQ027S
+  gdp: GDP
+  window: 2520
+  equity: [SPY]
+  credit: [HYG, LQD]
+n_trials: 16
+start: "1993-02-01"
+author: claude
+created: 2026-11-09
+description: >
+  Credit-vs-equity valuation wedge: (1 - 10y percentile of the Baa-10y spread) minus the 10y
+  percentile of nonfinancial corporate equity market value / GDP; +w on SPY, -w on HYG and
+  LQD, ranked across the three. Quarterly horizon, monthly rebalance.
+thesis:
+  rationale: >-
+    Credit's marginal buyers (insurers, pensions, ratings-bucketed and index funds) must own credit
+    whatever the spread and cannot substitute equity, so reach-for-yield compresses spreads without
+    compressing equity multiples; when credit is rich against its history and equity is not, equity
+    pays more per unit of the same firms' risk over the next quarter.
+  earns:
+    source: mispricing
+    detail: >-
+      Credit is overpriced relative to equity by mandate-constrained buyers when spreads sit rich against
+      their own history while equity valuations do not; the wedge closes as spreads normalise, and it
+      persists because the constraint is regulatory and mandate-based, not informational.
+  fails_when:
+  - when: A recession hits equity harder than credit
+    proxy: equity_bear
+  - when: Central-bank credit buying holds spreads tight for longer
+    proxy: qe_expanding
+  - when: >-
+      Equity multiples are themselves stretched, so neither claim is cheap
+    unmeasured: no regimes.py proxy for equity valuation; the signal's own input would be circular
