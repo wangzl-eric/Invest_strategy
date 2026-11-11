@@ -1,4 +1,6 @@
 # Strategy Tracker
+# 2026-11-11: UP-0 uplift plan extended — five gaps (programme stop rule, book-vs-60/40 headline, live-source check, intake matched to the testable set, second fresh-context check); DX25–DX29, UP-11..UP-15 proposed
+# 2026-11-10: UP-0 research hub uplift plan — repo review, owner decisions DX21–DX24, work packages UP-1..UP-10 proposed
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
 # 2026-11-08: research autopilot night 3 — SCREEN-048 IDEA-048 two-speed vol FAIL; IDEA-051 dollar trend and IDEA-052 vol spike carded and pre-registered (SCREEN-051/052)
 # 2026-11-07: research pack follow-up — interactive (plotly) charts in notebooks and the research browser; make research
@@ -1732,3 +1734,63 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `failtest.*`, `docs/guides/{research_pack,strategy_thesis}.md`, `CLAUDE.md`, skills quick-screen and
   adversarial-review, `tests/unit/test_thesis_pack_checks.py`.
 - Status: COMPLETE
+
+### 2026-11-10 — UP-0: research hub uplift plan (repo review + owner decisions DX21–DX24)
+- Owner asked for a review of the research repo and a plan to make it an AI-scalable research hub.
+  Read-only review, then an owner Q&A of 12 choices in the same session.
+- Findings: 26 quick and conditional screens in the signal ledger, 2 PASS (7.7%, against a pass
+  threshold of BH p ≤ 0.067), neither became a stream; no strategy through the gates unforced
+  (`rp_trend_book_v1` FORCED, DX12). By `EXECUTION_PLAN.md` §3.4 a novel strategy with 10 trials needs
+  Sharpe 0.88 while `RESEARCH_PHILOSOPHY.md` expects 0.4–0.8 per strategy, so more screens on the same
+  28-ETF long-only universe lower the chance that a real edge passes (VERDICT-014 to 016 say the same
+  from the results). The trial ledgers are a gitignored SQLite file; there is no CI; 8 research PRs
+  were stacked on the owner; each test writes about ten records.
+- Owner decisions (Notion DX21–DX24): research factory first (about 70/20/10 of the hours); no new
+  reporting or record-keeping features until an unforced pass; **gates unchanged**, trials go mainly
+  to documented-tier premia and "does this improve the book" tests with a power estimate first; data
+  budget cap about $50 a month with a written case per purchase (`factory_config.yaml` not yet
+  edited); futures research now, trading stays Phase 6; core-pool rule revised once to about 50–60
+  ETFs; autopilot at most 3 screens a week (scheduled prompt changed the same day on the owner's go:
+  written prior before any trial, non-trial goals otherwise; next screen from 2026-11-16); record-only PRs
+  auto-merge once CI exists; Notion Experiments rendered from a git ledger, no per-screen work items;
+  paper loop from December with the canary early; repo leaves the iCloud folder, the Mac stays host.
+- Work packages `UP-1`…`UP-10` created in Notion as *Proposed* (ledger in git, CI + auto-merge, repo
+  move, autopilot v3, core-pool revision, futures research layer, data budget process, planted-signal
+  harness, agent lanes, paper loop pulled forward). None started.
+- `factory_config.yaml`: `data.budget_usd_month` 0 → 50 (owner-approved in chat the same day, DX22 /
+  UP-7; a cap, each purchase still needs a written case; nothing reads the value in code today). No
+  gate, kill threshold, quick-screen or risk-limit value touched.
+- Files: `docs/plans/2026-11-10_research_hub_uplift_plan.md` (new),
+  `alpha_research/research/factory/factory_config.yaml` (one value), this entry. No code, gate or
+  spec changed; no trial run.
+- Status: COMPLETE (plan); the work packages wait for the owner.
+
+### 2026-11-11 — UP-0: uplift plan extended with five gaps (owner decisions DX25–DX29)
+- The owner named five gaps the first plan did not cover and answered 12 further choices. Designs are
+  in `docs/plans/2026-11-10_research_hub_uplift_plan.md` §8; work packages `UP-11`…`UP-15` are
+  *Proposed* in Notion. Gates, kill thresholds and risk limits unchanged; DX21 reporting freeze kept.
+- **Programme stop rule (DX25, UP-11):** the clock starts when the wider ETF pool (UP-5) and
+  long-short futures research (UP-6) are both usable; the rule fires at the earlier of 2027-06-30 or
+  the 40th screen after that, unless a stream passes unforced or the whole book beats a vol-matched
+  60/40 on a test written down in advance. If it fires, the planted-signal harness (UP-8) decides:
+  funnel misses real edges → owner gate review; otherwise → no edge here, alpha trials stop, the book
+  runs as a risk-parity core with tested overlays. The book route's pass test was confirmed by the
+  owner the same day and is frozen: on one final run of the candidate book (embargo included),
+  against the tradable vol-matched 60/40 from the same native replay, Sharpe gap ≥ +0.10, maximum
+  drawdown no worse and crisis-month mean better (all three). It is a programme-level test; no
+  strategy gate reads it.
+- **Headline (DX26, UP-12):** book Sharpe minus the tradable (trailing-vol) vol-matched 60/40's,
+  from numbers the review already writes to `benchmark_portfolio.json`; first in book-level reports
+  and the weekly review; presentation only. Today (`rp_trend_book_v1`, run d8cba4eb, candidate, not
+  traded): 0.52 against 0.54, gap −0.02; crisis-month mean −0.2% against −1.0%.
+- **Live-source check (DX27, UP-13):** live status read from the data ledger plus a cost register;
+  trials on frozen inputs allowed and flagged with the restore cost; hard stop at promotion to paper
+  beside the tradability check.
+- **Idea intake (DX28, UP-14):** untestable ideas are still carded but name their blocker (dataset
+  or instrument) and stay out of the queue; autopilot-written cards must be testable now; one
+  re-triage pass of the 43 unvalidated cards; blockers ranked by cards held back.
+- **Second check (DX29, UP-15):** a fresh-context check of every spec before its trial and of every
+  PASS before adversarial review; it can hold, never rewrite.
+- Files: the plan doc (§8 added), this entry. No code, config, gate, spec or scheduled prompt
+  changed; no trial run.
+- Status: COMPLETE (design); the work packages wait for the owner.
