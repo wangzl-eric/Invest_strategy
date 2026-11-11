@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-11-11: UP-15 Check A — a fresh-context pre-check (spec-check skill, precheck.json) gates every recorded screen and conditional screen
+# 2026-11-11: DX31 — no paper trading until a strategy is effective; UP-10 dropped, D18 canary superseded; plan documents amended
 # 2026-11-11: UP-0 uplift plan extended — five gaps (programme stop rule, book-vs-60/40 headline, live-source check, intake matched to the testable set, second fresh-context check); DX25–DX29, UP-11..UP-15 proposed
 # 2026-11-10: UP-0 research hub uplift plan — repo review, owner decisions DX21–DX24, work packages UP-1..UP-10 proposed
 # 2026-11-08: WP-2.9 follow-up — every research-pack build runs the thesis fail test; check fails a pack built from an older thesis
@@ -1795,6 +1796,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: the plan doc (§8 added), this entry. No code, config, gate, spec or scheduled prompt
   changed; no trial run.
 - Status: COMPLETE (design); the work packages wait for the owner.
+
+### 2026-11-11 — DX31: no paper trading until a strategy is effective (UP-10 dropped, D18 superseded)
+- Owner decision DX31 (2026-11-11, later than the entry above): the paper loop does not run while
+  no strategy is effective. It replaces the December start in DX24. Asked whether the older ops-only
+  canary of `EXECUTION_PLAN.md` v2 (D18, risk-parity paper run from February 2027) should stay, the
+  owner cancelled it too.
+- "Effective" is read as a pool entry that passed the formal review gates without forcing (Claude's
+  reading, recorded in DX31 for the owner to correct).
+- Consequences: `UP-10` is dropped; `WP-5.2` to `WP-5.5` have no date and start when a strategy has
+  passed and the owner promotes it to paper; `G5` follows that strategy. The paper-loop share of the
+  DX21 hours goes to research. Data bought only to keep inputs live (the CME top-up after the
+  2026-10-23 session) waits as well; research needs history only.
+- Unchanged: gates, kill thresholds, risk limits, the DX25 stop rule and its dates, `UP-13`, the
+  allocator. `factory_config.yaml` still has `ops.canary_strategy` (read by no code); not edited,
+  config is the owner's.
+- Files: `docs/plans/2026-11-10_research_hub_uplift_plan.md` (decision 10, Phase 3, targets, new §9),
+  `EXECUTION_PLAN.md` (D18, Phase 5 note, WP 5.3, §5 note and critical path), this entry. No code,
+  config, gate, spec or scheduled prompt changed; no trial run.
+- Status: COMPLETE
 
 ### 2026-11-11 — UP-15 Check A: pre-trial spec check by a second, fresh-context agent (DX29)
 - Owner decision DX29 (2026-11-11): one agent writes the card, the spec, the code and the verdict, so
