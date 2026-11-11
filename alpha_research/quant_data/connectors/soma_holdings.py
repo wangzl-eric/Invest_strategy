@@ -13,9 +13,13 @@ on 2026-11-12, before the first full ingest):
   weeks (Tuesday 12 times, Thursday twice), so consecutive dates are 6, 7 or 8 days
   apart.
 * ``par_value`` is face value in dollars. The sums by ``security_type`` equal the
-  ``summary`` endpoint to the dollar. ``inflation_compensation`` is per security from
-  2008 at the latest; on the earliest dates it is null while the summary still reports
-  the total, so the per-security history of that one column is incomplete early on.
+  ``summary`` endpoint to the dollar. ``inflation_compensation`` is itemised per
+  security from 2007-03-14. Before that the API sends a placeholder ``0`` on every
+  TIPS row while the summary still reports the true total ($0.9bn to $3.5bn), so
+  ``clean_rows`` turns an as-of date whose TIPS rows are all exactly zero into nulls
+  (rule added 2026-11-12 after the first full verification failed the summary identity
+  on those 192 dates; the verifier's thresholds were not changed, the dates now show
+  as its "not itemised" WARN).
 * ``change_from_prior_week`` is par now minus par on the previous as-of date for the
   same CUSIP (a new holding counts from zero).
 * The API's own weighted-average maturity is par-weighted days to maturity / 365,
@@ -151,6 +155,10 @@ def clean_rows(records: list[dict[str, Any]]) -> pd.DataFrame:
     )
     for src, col in _NUMERIC.items():
         out[col] = _numeric(raw[src])
+    tips = out["security_type"].eq("TIPS")
+    all_zero = out.loc[tips, "inflation_compensation"].eq(0).groupby(out["date"]).all()
+    placeholder = tips & out["date"].map(all_zero).fillna(False).astype(bool)
+    out.loc[placeholder, "inflation_compensation"] = float("nan")
     out["available_at"] = available_instant(out["date"])
     out = out.sort_values(["date", "cusip"]).reset_index(drop=True)
     return out[list(COLUMNS)]

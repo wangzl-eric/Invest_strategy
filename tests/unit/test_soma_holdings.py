@@ -355,8 +355,14 @@ def test_h41_small_gap_warns_large_gap_fails(settings):
 
 
 def test_inflation_compensation_not_itemised_is_a_warn(settings):
-    def early(day):
-        return [r | {"inflationCompensation": ""} for r in holdings(day)]
+    def early(day):  # before 2007-03-14 the API sends "0" on every TIPS row
+        return [
+            r | {"inflationCompensation": "0" if r["securityType"] == "TIPS" else ""}
+            for r in holdings(day)
+        ]
+
+    frame = sh.clean_rows(early("2024-01-03"))
+    assert frame["inflation_compensation"].isna().all()
 
     ingest(settings, fetch=early)
     report = verify(settings, golden_values=[])

@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-12: research autopilot run 10 am — non-trial data goal: NY Fed SOMA Treasury holdings ingested and verified (WARN, no FAIL) for IDEA-030; no screens (week at 7 of 3)
 # 2026-11-11: UP-15 Check A — a fresh-context pre-check (spec-check skill, precheck.json) gates every recorded screen and conditional screen
 # 2026-11-11: DX31 — no paper trading until a strategy is effective; UP-10 dropped, D18 canary superseded; plan documents amended
 # 2026-11-11: UP-0 uplift plan extended — five gaps (programme stop rule, book-vs-60/40 headline, live-source check, intake matched to the testable set, second fresh-context check); DX25–DX29, UP-11..UP-15 proposed
@@ -1976,3 +1977,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Stale testability notes found: WRESBAL, WTREGEN, IORB, GDPC1 and TIP are now in the lake; ZN/ZQ/SR3 and ES options are in the frozen CME history (DX5).
 - Files modified: knowledge/reports/IDEAS.md (triage lines, header note), this tracker.
 - Status: COMPLETE
+
+### 2026-11-12 — Research autopilot run 10 am: non-trial data goal, NY Fed SOMA Treasury holdings for IDEA-030
+- Week of 2026-11-09 holds 7 screens against the DX23 budget of 3, so no spec ran. Research Inbox empty, no pre-registered spec, no owner comment. The run took a data goal: the one free dataset that unblocks an alpha card in the queue (run 9's ranking): NY Fed SOMA Treasury holdings, for IDEA-030 (WAM drift reveals tenor demand).
+- New dataset `official/holdings/soma_treasury/native` from the NY Fed Markets Data API (free, keyless, live weekly source): 359,507 rows, one per (as-of date, CUSIP), 1,218 weekly dates 2003-07-09 → 2026-11-04, 2,589 securities, plus the weekly summary by security type. Every row is stamped available at 17:00 ET on the first federal business day after its as-of date.
+- Verification under the SOP (thresholds fixed after a nine-date scratch dry run and committed before the full ingest, 5087e17). First pass FAIL: the inflation-compensation identity broke on 192 dates (2003-07-09 → 2007-03-07) because the API sends a placeholder 0 on every TIPS row there while its summary reports the true total. Fix in cleaning, not in the verifier: an as-of date whose TIPS rows are all exactly zero becomes null; thresholds unchanged. Second pass WARN, no FAIL: those 192 dates not itemised; 2 zero-par rows (2011); 6 rows with issue share above 70% or null; 4 dates in 2003 off the H.4.1 total by 0.05–0.08%.
+- Cross-checks: par summed by type equals the API summary to the dollar on every date; against the Board's H.4.1 (FRED TREAST) the median gap is 0.00001% and the largest 0.08%; three H.4.1 releases typed in as golden values pass; the API's own WAM is reproduced on 60 of 60 sampled dates; change-from-prior-week holds on 99.99% of rows.
+- Known limitation: the availability stamp is today's publication practice applied to the whole history; whether the security-level file was public that fast in 2003–2009 is not verified.
+- IDEA-030 card: data `gap` → `in_lake`, Testability 2 → 4 (total 10 → 12), triage note rewritten. No trial was run and no relationship between the holdings and returns was looked at. The card is now the top dispatchable card (score 0.76); its written prior is still owed and must face VERDICT-014 (always-long drift), SCREEN-053 (two names), SCREEN-055 / IDEA-016 (QE-driven states) and IDEA-005 (duration control). A screen before the owner's sign-off would be PROVISIONAL.
+- Research packs: `research_pack check --all` 30 OK, 5 legacy SKIP, no FAIL, no NOTE held for sign-off.
+- Files modified: alpha_research/quant_data/{connectors/soma_holdings.py, pipelines/ingest_soma_holdings.py, verify_soma_holdings.py, spec.py (HOLDINGS kind)}, tests/unit/test_soma_holdings.py (24 tests, incl. fault injection), data/verification/official/holdings/soma_treasury/2026-11-12/, docs/data/{ledger.jsonl, DATA_TRACKER.md}, knowledge/reports/IDEAS.md (IDEA-030), this tracker.
+- Status: COMPLETE (awaiting owner sign-off of the dataset)

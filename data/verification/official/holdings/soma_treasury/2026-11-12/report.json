@@ -1,0 +1,177 @@
+{
+  "dataset": "official/holdings/soma_treasury/native",
+  "run_date": "2026-11-12",
+  "status": "WARN",
+  "fail": {},
+  "warn": {
+    "L3_par_zero": {
+      "rows": 2,
+      "sample": [
+        "2011-11-23 912828QS2",
+        "2011-12-14 912828BD1"
+      ]
+    },
+    "L3_issue_share": {
+      "rows": 6,
+      "sample": [
+        "2005-01-12 912810DS4",
+        "2011-01-19 912795X89",
+        "2011-01-26 912795X97",
+        "2011-01-26 912795Y21",
+        "2012-11-21 912810FD5",
+        "2012-11-21 912810FH6"
+      ]
+    },
+    "L3_inflation_not_itemised": {
+      "dates": 192,
+      "sample": [
+        "2003-07-09",
+        "2003-07-16",
+        "2003-07-23",
+        "2003-07-30",
+        "2003-08-06",
+        "2003-08-13",
+        "2003-08-20",
+        "2003-08-27",
+        "2003-09-03",
+        "2003-09-10"
+      ],
+      "last": "2007-03-07"
+    },
+    "L5_h41": {
+      "dates": 4,
+      "last": "2003-08-27",
+      "max_rel": 0.000843
+    }
+  },
+  "stats": {
+    "rows": 359507,
+    "dates": 1218,
+    "first": "2003-07-09",
+    "last": "2026-11-04",
+    "non_wednesday": [
+      "2007-07-03",
+      "2009-11-10",
+      "2012-07-03",
+      "2013-12-24",
+      "2013-12-31",
+      "2015-11-10",
+      "2018-11-22",
+      "2019-11-28",
+      "2019-12-24",
+      "2019-12-31",
+      "2020-11-10",
+      "2024-06-18",
+      "2024-12-24",
+      "2024-12-31"
+    ],
+    "securities": 2589,
+    "rows_by_type": {
+      "Bills": 24396,
+      "FRNs": 3918,
+      "NotesBonds": 290096,
+      "TIPS": 41097
+    },
+    "change_identity_share": 0.9999,
+    "matures_on_asof_date": 0,
+    "latest_par_bn": 4471.7
+  },
+  "L5_h41": {
+    "compared": 1218,
+    "missing": [],
+    "max_rel": 0.000843,
+    "median_rel": 1e-07,
+    "over_fail": 0,
+    "over_warn": 4,
+    "over_warn_last": "2003-08-27",
+    "worst": [
+      {
+        "date": "2003-07-09",
+        "ours_mn": 651901.0,
+        "h41_mn": 652451.0,
+        "rel": 0.00084
+      },
+      {
+        "date": "2003-08-27",
+        "ours_mn": 653124.2,
+        "h41_mn": 653671.0,
+        "rel": 0.00084
+      },
+      {
+        "date": "2003-07-16",
+        "ours_mn": 652145.7,
+        "h41_mn": 652690.0,
+        "rel": 0.00083
+      },
+      {
+        "date": "2003-07-30",
+        "ours_mn": 652321.7,
+        "h41_mn": 652856.0,
+        "rel": 0.00082
+      }
+    ]
+  },
+  "L5_wam": {
+    "sampled": 60,
+    "off": [],
+    "not_fetched": []
+  },
+  "golden": [
+    {
+      "date": "2012-06-27",
+      "want": {
+        "bills": 18423,
+        "nominal": 1570357,
+        "tips": 67915,
+        "inflation": 9835,
+        "total": 1666530
+      },
+      "got": {
+        "bills": 18422.6,
+        "nominal": 1570357.2,
+        "tips": 67915.0,
+        "inflation": 9835.1,
+        "total": 1666530.0
+      },
+      "pass": true
+    },
+    {
+      "date": "2020-03-25",
+      "want": {
+        "bills": 326044,
+        "nominal": 2456125,
+        "tips": 166932,
+        "inflation": 29271,
+        "total": 2978372
+      },
+      "got": {
+        "bills": 326044.0,
+        "nominal": 2456124.9,
+        "tips": 166932.1,
+        "inflation": 29270.8,
+        "total": 2978371.8
+      },
+      "pass": true
+    },
+    {
+      "date": "2024-01-03",
+      "want": {
+        "total": 4753330
+      },
+      "got": {
+        "total": 4753330.3
+      },
+      "pass": true
+    }
+  ],
+  "limitations": [
+    "available_at applies today's publication practice (next federal business day, 17:00 ET) to the whole history; real-time availability of the security-level file in 2003-2009 is not verified",
+    "per-security inflation compensation is not itemised on the earliest dates"
+  ],
+  "code": {
+    "git_sha": "5087e17b8e1daa2daa5b6a010a77f2c0018e8cd1",
+    "git_dirty": true,
+    "databento_sdk": "0.87.0",
+    "pandas": "2.1.3"
+  }
+}

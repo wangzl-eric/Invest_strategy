@@ -130,6 +130,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [019](#idea-019) | `method` | **selector-must-span-total-expected-return** | 2 | 5 | 5 | **12** |
 | [052](#idea-052) | `signal` | **vol-spike-sellers-overshoot** | 4 | 3 | 5 | **12** |
 | [053](#idea-053) | `signal` | **commodity-curve-carry-pays-the-hedger** | 4 | 4 | 4 | **12** |
+| [030](#idea-030) | `signal` | **wam-drift-reveals-tenor-demand** | 4 | 4 | 4 | **12** |
 | [017](#idea-017) | `signal` | **capital-structure-valuation-wedge** | 4 | 4 | 3 | **11** |
 | [020](#idea-020) | `structure` | **buy-convexity-back-inside-the-risk-factor** | 5 | 4 | 2 | **11** |
 | [021](#idea-021) | `signal` | **administered-price-cpi-wedge** | 4 | 4 | 3 | **11** |
@@ -146,7 +147,6 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [055](#idea-055) | `signal` | **oil-exposure-diffuses-across-markets** | 3 | 3 | 5 | **11** |
 | [056](#idea-056) | `signal` | **same-window-returns-repeat-across-years** | 3 | 3 | 5 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
-| [030](#idea-030) | `signal` | **wam-drift-reveals-tenor-demand** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
 | [032](#idea-032) | `method` | **base-rate-override-tell** | 3 | 4 | 3 | **10** |
 | [033](#idea-033) | `method` | **fair-value-residual-not-level-zscore** | 3 | 4 | 3 | **10** |
@@ -1212,16 +1212,16 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 <a id="idea-030"></a>
 ### IDEA-030 · wam-drift-reveals-tenor-demand
 
-`signal` · **status: unvalidated** · **10/15**
+`signal` · **status: unvalidated** · **12/15**
 *source:* [2026/07 · flows_gs_japan-savings-jgb-demand_2026-07-20](private/2026/07/flows_gs_japan-savings-jgb-demand_2026-07-20.md)
 *applies to:* Long-end government curves wherever a large mandated holder's maturity profile is disclosed — JGB 20s/30s, USTs via SOMA's maturity ladder, gilts via the APF, EUR long end via insurer regulatory filings.
 <!-- edges -->
 *related:* [IDEA-042](#idea-042) free float the WAM drift implies · [IDEA-005](#idea-005) which sector loses its buyer · [IDEA-006](#idea-006) the same mandated holder
 *literature:* [litterman1991](../papers/paper_notes_litterman1991.md)
 *study:* [2026-03-26_fixed_income_relative_value_analysis_2e](../books/2026-03-26_fixed_income_relative_value_analysis_2e/firv_book_briefing.md)
-*card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `gap` · role `alpha`
+*card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* drift in a mandated holder's portfolio WAM → its true duration demand, tilt IEF/TLT
-*triage:* 2026-11-11 (DX28 re-triage) · **waiting on dataset** · blocked by: dataset: NY Fed SOMA holdings by maturity (free, weekly, needs a connector) · TLT/IEF are tradable; the signal is not in the lake
+*triage:* 2026-11-12 (data goal, autopilot run 10) · **testable now (US leg)** · blocked by: none for SOMA; the JGB, gilt and EUR legs still wait on holdings files and long-end curve points · NY Fed SOMA Treasury holdings are in the lake (`official/holdings/soma_treasury/native`, weekly by security 2003-07-09 → 2026-11-04, verify WARN, no FAIL, awaiting owner sign-off, so a screen before sign-off is PROVISIONAL); TLT/IEF tradable. No trial run and no return relationship looked at. The written prior is still owed before a trial and must answer: SOMA's WAM is a policy variable (QE, Twist, QT), so `qe_expanding` is a named regime (SCREEN-055, IDEA-016); a TLT-or-IEF tilt is two names (SCREEN-053) and must beat the always-long drift (VERDICT-014) with duration controlled (IDEA-005)
 
 **Statement.** Read a large mandated holder's duration demand from the drift in its portfolio weighted-average maturity, not from its stated policy or notional purchases: a holder whose WAM is falling replaces less than 100% of annual maturity decay and is therefore a net supplier of duration to the market even while it is a net buyer of bonds. It is the cleanest available falsification of any 'constrained buyer supports the long end' story.
 **Thesis.**
@@ -1238,7 +1238,7 @@ Two cells suffice to run the test, and it costs nothing. The live instance: the 
 |---|:--:|---|
 | Economic rationale | **4/5** | Roll-down arithmetic is an identity and the holders are named and liability-constrained, so the duration-supply channel is mechanical rather than statistical. Docked because the link from a slowly drifting replacement rate to realised curve shape is established nowhere — many other duration suppliers and demanders sit in between. |
 | Durability | **4/5** | Liability structures, internal risk limits and disclosure regimes all move slowly, so both the signal and its observability persist. Not 5 because a mandate review or ALM regime change can reset a holder's tenor demand discontinuously. |
-| Testability | **2/5** | Computable in principle from public files but every one needs a new connector and non-trivial parsing. NY Fed SOMA holdings by maturity (weekly, public) is the cleanest test bed; GPIF annual ISIN-level holdings exist since 2019. Nothing relevant is in the lake — no JGB 20y/30y cash points, no maturity-bucket holdings feed anywhere — and the dependent variable, long-end curve shape, is also missing on the JPY side. |
+| Testability | **4/5** | Re-scored 2026-11-12 (was 2): the cleanest test bed, NY Fed SOMA holdings by security, is now ingested and verified (weekly from 2003, WAM reproduced against the API's own figure on 60 sampled dates, totals against the H.4.1), and TLT/IEF are in the core pool. Not 5: one holder and one curve only; GPIF, the APF and insurer files have no connector, and the JPY long-end points are missing, so the cross-holder claim stays untested. Earlier note: Computable in principle from public files but every one needs a new connector and non-trivial parsing. NY Fed SOMA holdings by maturity (weekly, public) is the cleanest test bed; GPIF annual ISIN-level holdings exist since 2019. Nothing relevant is in the lake — no JGB 20y/30y cash points, no maturity-bucket holdings feed anywhere — and the dependent variable, long-end curve shape, is also missing on the JPY side. |
 
 **Evidence so far.** In-sample descriptive, one holder, no link tested. Exhibit 4 shows GPIF JGB WAM 10.7y to ~9.7y while the exhibit's own title calls it 'relatively steady'; gilts 21y to ~12.3y, EGBs 10.5 to ~9.3, USTs flat at ~7.5-8y. The supporting curve-flow evidence is asymmetric: the sub-2y selling used to argue a long-end tilt is clear in USTs (~-15 to -22bn/yr) but near zero in JGBs, while the text claims it shows 'this for both'.
 

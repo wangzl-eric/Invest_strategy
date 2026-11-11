@@ -44,6 +44,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `ibkr/account_data` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
+| `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-07 · rows 260,358, sessions 1993-01-29 → 2026-11-06 | WARN 2026-11-07 | WARN 2026-11-07 | — |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-07 · rows 4,321 (dividends, capital gains, splits; 11 symbols) | — | WARN 2026-10-24 | — |
 
@@ -80,6 +81,14 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 
 ## Log
+
+### 2026-11-11
+
+- `ingest success` `official/holdings/soma_treasury/native` — rows 359,507, sessions 2003-07-09 → 2026-11-04 ([ref](../../data_lake/clean/official/holdings/soma_treasury/native/_ingest_manifest.json))
+- `verify FAIL` `official/holdings/soma_treasury/native` — holdings rows 359,507 on 1,218 dates; golden 3/3 ([ref](../../data/verification/official/holdings/soma_treasury/2026-11-12/report.json))
+- `ingest success` `official/holdings/soma_treasury/native` — rows 359,507, sessions 2003-07-09 → 2026-11-04 ([ref](../../data_lake/clean/official/holdings/soma_treasury/native/_ingest_manifest.json))
+- `verify WARN` `official/holdings/soma_treasury/native` — holdings rows 359,507 on 1,218 dates; golden 3/3 ([ref](../../data/verification/official/holdings/soma_treasury/2026-11-12/report.json))
+- `note` `official/holdings/soma_treasury/native` — 2026-11-12 (research autopilot run 10, data goal for IDEA-030): first ingest of NY Fed SOMA Treasury holdings (Markets Data API, free, keyless): 359,507 rows, 1,218 weekly as-of dates 2003-07-09 to 2026-11-04, 2,589 securities, plus the weekly summary by type. First verification FAILED the inflation-compensation identity on 192 dates (2003-07-09 to 2007-03-07): the API sends a placeholder 0 on every TIPS row there while its summary reports the true total. Cleaning now nulls those placeholders (verifier thresholds unchanged); re-verification WARN, no FAIL: 192 dates not itemised, 2 zero-par rows (2011), 6 rows with issue share above 70% or null, 4 dates in 2003 off the H.4.1 total by 0.05-0.08%. H.4.1 second source: median gap 0.00001%, golden 3/3, API WAM 60/60. Availability stamp (next federal business day 17:00 ET) is today's practice applied to all history. Awaiting owner sign-off; live source (weekly, free). ([ref](../../data/verification/official/holdings/soma_treasury/2026-11-12/report.md))
 
 ### 2026-11-09
 
