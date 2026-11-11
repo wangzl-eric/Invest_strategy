@@ -1,0 +1,65 @@
+# 2026-11-08: created by Claude (research autopilot pm run, DX11/DX13/DX17, SCREEN-054) —
+# PRE-REGISTRATION, committed before any run. Runs once, in the 13:00 SGT run after its 24-hour
+# veto window, with --clock 2025-03-25 (DX2). Never re-run or tweaked after the result.
+# - Mechanism (IDEA-054): an oil price change taxes oil consumers' earnings, but equity
+#   investors price it in slowly (Driesprong, Jacobsen & Maat 2008). Prediction: minus the
+#   21-session log change of USO has a positive IC with forward 21-session excess returns of
+#   broad equity ETFs of oil-consuming economies.
+# - Window 21 and horizon 21 with monthly rebalance: the published test is one month of oil on
+#   the next month of stocks; taken as is.
+# - Universe: the broad equity index ETFs of the core pool that are oil consumers — SPY, EFA,
+#   VGK, EWJ, INDA, EEM. Same score on each (one oil state). SPY kept though the US is now a net
+#   exporter: dropping it after thinking about it would be a choice made on a guess about the
+#   result. The style ETFs (QUAL, USMV, IWD, ...) are left out as not broad markets.
+# - Oil price: USO's total-return index (front-month WTI futures, lake ETF bars, from 2006-04);
+#   the roll cost over one month is small against oil's own moves. No FRED oil series is in
+#   the lake and no new data is pulled.
+# - n_trials = 8: window 21 vs 63 (2) x universe all six vs SPY only (2) x horizon 21 vs 5
+#   (2). Only this one spec is run.
+schema_version: 1
+signal_id: oil_shock_idea054
+family: macro_regime
+idea_ids: [IDEA-054]
+evidence_tier: novel
+kind: continuous
+scope: time_series
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: oil_shock
+inputs:
+  - kind: etf_bars
+    ids: [USO, SPY, EFA, VGK, EWJ, INDA, EEM]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, EFA, VGK, EWJ, INDA, EEM]
+params:
+  source: USO
+  window: 21
+  targets: [SPY, EFA, VGK, EWJ, INDA, EEM]
+n_trials: 8
+start: "2006-06-01"
+author: claude
+created: 2026-11-08
+description: >
+  Minus the 21-session log change of USO (front-month crude oil), the same score on SPY, EFA,
+  VGK, EWJ, INDA and EEM: positive = oil has fallen. Monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    An oil price change moves most firms' costs and households' spending power, but its effect on each
+    firm's earnings is indirect, so equity investors price it in over weeks; after oil has fallen over a
+    month, broad equity ETFs of oil consumers should earn more over the next month.
+  earns:
+    source: mispricing
+    detail: >-
+      Equity investors under-react to oil news for non-energy earnings; the index's oil exposure is
+      underpriced at first and corrected over the next month, because the information diffuses slowly and
+      arbitraging a whole index on a macro signal carries full market risk.
+  fails_when:
+  - when: >-
+      Oil rises because global demand is strong, so earnings rise with it and the tax is outweighed
+    unmeasured: no demand-versus-supply decomposition of oil shocks in the lake
+  - when: A market-wide crash dominates every macro input
+    proxy: equity_bear
+  - when: >-
+      The market has learned the effect since publication and prices oil news at once
+    proxy: post_2021

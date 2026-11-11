@@ -1,0 +1,69 @@
+{
+  "earns": "mispricing",
+  "fingerprint": "d0e693989cd879e0",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily rank IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no demand-versus-supply decomposition of oil shocks in the lake",
+      "when": "Oil moves on global demand news that lifts every market together, so the relative exposure is small against the shared move"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.030208626122262574,
+            "sharpe": -0.2602316689715803
+          },
+          "out": {
+            "ann_return": -0.013107366793007245,
+            "sharpe": -0.26508307295964645
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": -0.05208536211607891,
+      "diff_t": -0.7288329049950276,
+      "in_mean": -0.06122699825771498,
+      "n_days": 4493,
+      "n_in": 293,
+      "out_mean": -0.009141636141636144,
+      "outcome": "fails there",
+      "proxy": "equity_bear",
+      "share_in": 0.06521255286000445,
+      "when": "A market-wide crash makes every market's moves dominated by the common factor"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.017971065433261775,
+            "sharpe": 0.38599491434771965
+          },
+          "out": {
+            "ann_return": -0.023354166246889976,
+            "sharpe": -0.40099685482409947
+          }
+        }
+      },
+      "description": "From 2021 on: the inflation era in which stock-bond correlation turned positive",
+      "diff": 0.01730798102750832,
+      "diff_t": 0.44487154817271457,
+      "in_mean": 0.0007672789193482197,
+      "n_days": 4493,
+      "n_in": 1039,
+      "out_mean": -0.016540702108160124,
+      "outcome": "holds up there",
+      "proxy": "post_2021",
+      "share_in": 0.23124860894725127,
+      "when": "The effect was published and is now priced at once (post-publication decay)"
+    }
+  ],
+  "test": "oil_beta_diffusion_idea055",
+  "thesis": "41ca84bb6380"
+}

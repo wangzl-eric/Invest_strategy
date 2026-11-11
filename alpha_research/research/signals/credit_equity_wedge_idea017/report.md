@@ -1,0 +1,119 @@
+<!-- research-pack fingerprint: a8280503e100e6b9 spec: 6b4613fc0728 clock: 2025-03-25 -->
+# credit_equity_wedge_idea017 — quick screen: **FAIL**
+
+Ideas IDEA-017 · family `value` · research clock 2025-03-25 · recorded by `screen` · fingerprint `a8280503e100e6b9`
+
+Replay every number below with [`notebook.ipynb`](notebook.ipynb) (same stages, same charts); spec: [`signal.yaml`](signal.yaml).
+
+## Hypothesis
+
+Credit-vs-equity valuation wedge: (1 - 10y percentile of the Baa-10y spread) minus the 10y percentile of nonfinancial corporate equity market value / GDP; +w on SPY, -w on HYG and LQD, ranked across the three. Quarterly horizon, monthly rebalance.
+
+## Thesis
+
+<!-- thesis: 5e9b51ebae14 -->
+
+**Economic rationale.** Credit's marginal buyers (insurers, pensions, ratings-bucketed and index funds) must own credit whatever the spread and cannot substitute equity, so reach-for-yield compresses spreads without compressing equity multiples; when credit is rich against its history and equity is not, equity pays more per unit of the same firms' risk over the next quarter.
+
+**What it earns — Mispricing.** Credit is overpriced relative to equity by mandate-constrained buyers when spreads sit rich against their own history while equity valuations do not; the wedge closes as spreads normalise, and it persists because the constraint is regulatory and mandate-based, not informational.
+
+**When it fails.**
+
+- A recession hits equity harder than credit — proxy `equity_bear`
+- Central-bank credit buying holds spreads tight for longer — proxy `qe_expanding`
+- Equity multiples are themselves stretched, so neither claim is cheap — not measured: no regimes.py proxy for equity valuation; the signal's own input would be circular
+
+Checked against the data: [failtest.md](failtest.md).
+
+## Spec
+
+| | |
+|---|---|
+| signal_fn | `credit_equity_wedge` |
+| scope / kind | cross_sectional / continuous |
+| primary horizon / rebalance | 63d / 21d |
+| universe | SPY, HYG, LQD |
+| inputs | etf_bars: SPY, HYG, LQD; fred: BAA10Y, NCBEILQ027S, GDP, DTB3 |
+| n_trials (declared) | 16 |
+| sample | 2003-09-18 → 2025-03-25 (3 instruments) |
+| spec hash | `6b4613fc0728` |
+
+## Verdict
+
+| condition | value | threshold | passed |
+|---|---|---|---|
+| BH-adjusted p (family `value`) | 1.000 | ≤ 0.067 | no |
+| beats every baseline | failed: momentum_12_1 | equal_weight, inverse_vol, momentum_12_1 | no |
+| IC half-life | 0.0 days | ≥ 21 days | no |
+
+## Primary result
+
+| rank_ic mean | NW t | one-sided p | non-overlapping t | % days positive | n days |
+|---|---|---|---|---|---|
+| -0.104 | -1.60 | 0.945 | -0.66 | 37.13% | 4455 |
+
+Incremental rank_ic after removing the baselines: — (t —). Joint spanning α of the signal book vs the baselines: 0.83% per year, t 0.96.
+
+![daily IC](report_assets/ic.png)
+
+### By horizon
+
+| horizon | rank_ic mean | NW t | non-overlapping t |
+|---|---|---|---|
+| 1d | -0.002 | -0.16 | -0.16 |
+| 5d | -0.025 | -1.25 | 0.04 |
+| 21d | -0.059 | -1.50 | -2.16 |
+| 63d | -0.104 | -1.60 | -0.66 |
+
+## Baselines
+
+| baseline | rank_ic mean | spanning α t | beaten |
+|---|---|---|---|
+| equal_weight | — | — | yes |
+| inverse_vol | -0.279 | 1.08 | yes |
+| momentum_12_1 | 0.144 | -0.24 | no |
+
+![signal vs baselines](report_assets/baselines.png)
+
+## Stability
+
+![IC by fold](report_assets/folds.png)
+
+![IC decay](report_assets/decay.png)
+
+| regime | mean | NW t | n |
+|---|---|---|---|
+| first_half | -0.116 | -1.21 | 2228 |
+| second_half | -0.092 | -1.05 | 2227 |
+| high_vol | -0.134 | -1.11 | 1160 |
+| low_vol | -0.094 | -1.28 | 3295 |
+
+## Books
+
+Traded at the next open, 5 bp per unit of turnover.
+
+| book | ann. return | ann. vol | Sharpe |
+|---|---|---|---|
+| signal (net) | -0.16% | 6.40% | -0.02 |
+| equal_weight_long | 3.86% | 7.91% | 0.49 |
+| top_1 (net) | 3.47% | 6.85% | 0.51 |
+| top_minus_ew_net | -0.39% | 8.26% | -0.05 |
+
+![cumulative](report_assets/cumulative.png)
+
+## Signal construction
+
+![scores](report_assets/scores.png)
+
+![feature_credit_spread](report_assets/feature_credit_spread.png)
+
+![feature_equity_valuation](report_assets/feature_equity_valuation.png)
+
+![feature_wedge](report_assets/feature_wedge.png)
+
+## Reproduce
+
+```bash
+jupyter lab alpha_research/research/signals/credit_equity_wedge_idea017/notebook.ipynb
+python -m alpha_research.research_pack check alpha_research/research/signals/credit_equity_wedge_idea017/signal.yaml
+```

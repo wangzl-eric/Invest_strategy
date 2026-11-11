@@ -232,6 +232,82 @@ guessed at.**
 **Bears on.** [[CONCEPT-002-volatility-risk-premium]] · [IDEA-003](../reports/IDEAS.md#idea-003) ·
 [IDEA-044](../reports/IDEAS.md#idea-044)
 
+<a id="verdict-014"></a>
+### VERDICT-014 · time-series timing of long-only ETFs — REJECTED (pattern)
+
+`macro` · 2026-11-09 · **REJECTED** (five quick screens, one lesson)
+
+**What happened.** Five time-series timing signals, each a single macro or positioning state applied to
+a long-only ETF book, failed the quick screen the same way: the equal-weight baseline's IC was larger
+than the signal's, so the signal added no information beyond holding the book.
+IDEA-016 reserve drain (IC 0.148 vs equal-weight 0.182, [Experiments](https://app.notion.com/p/41004b45ecf3819bbf10d563148a1d4a)),
+IDEA-040 trend saturation (IC −0.044, wrong sign, [Experiments](https://app.notion.com/p/41004b45ecf381c9acd1e0b6b36946cd)),
+IDEA-051 dollar trend (IC −0.038 vs 0.081, [Experiments](https://app.notion.com/p/41104b45ecf381b9bbe2dca2a615d428)),
+IDEA-052 VIX spike (IC 0.076 vs 0.121, [Experiments](https://app.notion.com/p/41104b45ecf381d38beffde58f3f16da)),
+IDEA-054 oil shock, added 2026-11-09 pm (IC 0.050 vs equal-weight 0.095, [Experiments](https://app.notion.com/p/41204b45ecf38114b048d55c8134c357)).
+
+**Transferable lesson.** On a long-only ETF book, the time-series IC of a slow state is dominated by
+the assets' own drift: any score that is positive most of the time inherits the equity premium, and the
+equal-weight baseline already owns it. A timing idea has to beat equal-weight's IC, not zero, and the
+quickest pre-check is whether the score is mostly one sign. Cross-sectional or market-neutral forms
+(where drift cancels) are the honest test of a state variable. Cheap to know before spending trials.
+
+**Bears on.** [VERDICT-001](#verdict-001) · [VERDICT-002](#verdict-002) ·
+[IDEA-016](../reports/IDEAS.md#idea-016) · [IDEA-040](../reports/IDEAS.md#idea-040) ·
+[IDEA-051](../reports/IDEAS.md#idea-051) · [IDEA-052](../reports/IDEAS.md#idea-052) ·
+[IDEA-054](../reports/IDEAS.md#idea-054)
+
+---
+
+<a id="verdict-015"></a>
+### VERDICT-015 · oil-to-equity slow reaction on ETFs — REJECTED (pattern)
+
+`macro` · 2026-11-10 · **REJECTED** (two quick screens, one mechanism in two forms)
+
+**What happened.** The published claim that equity markets price oil moves in slowly was tested twice
+on the core-pool ETFs, at a one-month horizon. As a time-series state (IDEA-054, minus the 21-day USO
+change on six broad equity ETFs) it lost to the equal-weight drift (IC 0.050 vs 0.095,
+[Experiments](https://app.notion.com/p/41204b45ecf38114b048d55c8134c357)); in the cross-sectional form
+that cancels the drift (IDEA-055, each ETF's partial oil beta net of SPY times the USO move, ranked across
+12 equity ETFs) it was zero and slightly wrong-signed (rank IC −0.013, NW t −0.63, folds 2/5 positive,
+[Experiments](https://app.notion.com/p/41304b45ecf38136ae31c0654dab4dca)).
+
+**Transferable lesson.** Removing the drift did not uncover an effect: at the ETF and monthly level the
+oil leg of each market is already in its price. The published under-reaction (2007–2008 papers, country
+indices and industries) does not survive as a tradable ETF signal after 2007. A third oil-diffusion card
+needs a genuinely different object (true exporter markets, industries, large-move events only), not
+another horizon or window.
+
+**Bears on.** [VERDICT-014](#verdict-014) ·
+[IDEA-054](../reports/IDEAS.md#idea-054) · [IDEA-055](../reports/IDEAS.md#idea-055)
+
+---
+
+<a id="verdict-016"></a>
+### VERDICT-016 · slow signals across the 12 core equity ETFs — REJECTED (pattern)
+
+`equity` · 2026-11-10 · **REJECTED** (two quick screens, two unrelated mechanisms, one cross-section)
+
+**What happened.** Two cross-sectional quick screens on the same 12 core-pool equity ETFs (SPY, IWM, EFA,
+EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO), each ranked at a one-month horizon, found nothing:
+oil exposure net of the market (IDEA-055, rank IC −0.013, NW t −0.63,
+[Experiments](https://app.notion.com/p/41304b45ecf38136ae31c0654dab4dca)) and same-window seasonality net of
+each ETF's own average (IDEA-056, rank IC 0.016, NW t 0.85, folds 3/5, BH p 0.92,
+[Experiments](https://app.notion.com/p/41404b45ecf381a387a4c14b945ac1e2)). In both runs the standard
+baselines were about zero on this cross-section too (inverse-vol −0.009 / −0.001, 12-1 momentum −0.008 /
+0.004).
+
+**Transferable lesson.** This cross-section has little room for any slow signal: seven of its twelve
+names are US equity styles that move together, so most of the month-to-month dispersion is a few
+style and region spreads, and even momentum, the most robust cross-sectional factor, does not rank it.
+A cross-sectional idea is better tested where the names differ in their drivers (across asset classes,
+or across countries once more country ETFs are in the core pool), or on a book the idea can gate. A
+signal that fails here is not evidence against its mechanism elsewhere; one that passes here would
+need a strong reason.
+
+**Bears on.** [VERDICT-014](#verdict-014) · [VERDICT-015](#verdict-015) ·
+[IDEA-055](../reports/IDEAS.md#idea-055) · [IDEA-056](../reports/IDEAS.md#idea-056)
+
 ---
 
 ## Open loops
