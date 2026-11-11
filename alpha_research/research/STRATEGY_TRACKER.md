@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-11: UP-15 Check A wired into the research-autopilot prompt (pre-check before every trial) after PRs #114 and #116 merged
 # 2026-11-11: UP-15 Check A — a fresh-context pre-check (spec-check skill, precheck.json) gates every recorded screen and conditional screen
 # 2026-11-11: UP-0 uplift plan extended — five gaps (programme stop rule, book-vs-60/40 headline, live-source check, intake matched to the testable set, second fresh-context check); DX25–DX29, UP-11..UP-15 proposed
 # 2026-11-10: UP-0 research hub uplift plan — repo review, owner decisions DX21–DX24, work packages UP-1..UP-10 proposed
@@ -1827,4 +1828,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/guides/strategy_thesis.md`, `tests/unit/test_signals_precheck.py`,
   `tests/unit/signal_fixtures.py`, and the recorded-screen call sites in
   `tests/unit/test_{signals_screen,signals_condition,thesis_pack_checks,research_pack,research_pack_part2,research_pack_part3}.py`.
-- Status: COMPLETE (Check A); Check B not started.
+- **Merged and wired into the autopilot (same day, on the owner's instruction).** PRs #114 and #116
+  are on `main`. The `research-autopilot` scheduled prompt (outside the repo) now takes the pre-check
+  on the owner's go: after a spec is committed and pushed, a fresh general-purpose subagent runs
+  `/spec-check` with file paths only; the spec runs only on CLEAR. On a hold no trial is spent and
+  the week's budget is untouched; one corrected spec per goal is allowed as a new spec with the held
+  variant counted in `n_trials`, and a second hold ends the goal as blocked. The written prior now
+  goes on `# Prior:` / `# Power:` header lines so the checker finds it; a spec pre-registered before
+  DX29 gets its prior in `preregistration.md` beside it and is never edited. If no subagent can be
+  started, no trial runs (`waiting_on_precheck`). The run never writes `precheck.json` itself. The
+  new step has not been exercised by a run yet: no screen can run before 2026-11-16 (DX23).
+- Status: COMPLETE (Check A, live in the autopilot); Check B not started.
