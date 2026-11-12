@@ -46,6 +46,9 @@ python -m alpha_research.ideas fork <IDEA> --from <spec> --stage <stage>/<name> 
 python -m alpha_research.research_pack index                      # RESEARCH_INDEX.md + local research browser (data/research_browser/)
 make research                                                     # index + browser on :8765 + JupyterLab :8888, prints every link
 make lab                                                          # JupyterLab :8888 with the research-pack save hook
+
+# Process audit (UP-18): six checks of the research process, red or green, no model
+python -m alpha_research.audit [--notion-experiments N] [--json]  # exit 0 green · 1 a check failed · 2 a check could not run
 ```
 
 Flake8 config: `--max-line-length=120 --ignore=E501,W503,E203` (E203 ignored — it conflicts with black's slice formatting; matches `.pre-commit-config.yaml`)
@@ -98,6 +101,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
     pit.py           Point-in-time FRED layer (publication-lag shifting; default-on in get_data)
     qc.py            Data QC preflight (missing bars, stale prices, extreme returns)
   kb_index/          Indexer for knowledge/brain + IDEAS.md (data_lake/brain.sqlite)
+  audit/             Process audit: cards = ledger = index, pre-checks, open PRs, stale checkout
+                     (python -m alpha_research.audit)
   research/          Strategy research notes, tracker, external ideas (docs only)
     factory/         factory_config.yaml (the one gate table) + hypothesis queue
     pool/            Git-versioned strategy manifests (<strategy_id>/manifest.yaml)

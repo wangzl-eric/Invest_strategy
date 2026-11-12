@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-13: UP-18 process audit — one command, six checks, red or green, no model (`python -m alpha_research.audit`); first real run red on a research index four screens behind the ledger
 # 2026-11-13: research autopilot run 12 am — non-trial cards goal: IDEA-057 (scale a fixed-weight book by its own variance) and IDEA-058 (negative skew is paid across asset classes) written; no screens (week at 7 of 3)
 # 2026-11-13: UP-17 closed — clean-up finished on the owner's go (merged branches, worktrees, duplicate files); PRs #110 and #113 closed under DX21; tracked coverage data file dropped
 # 2026-11-12: research autopilot run 11 pm — non-trial triage goal: IDEA-030's written prior; US (SOMA) leg closed at triage, no trial (week at 7 of 3)
@@ -2101,3 +2102,43 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Checks: IDEAS integrity OK (58 ideas, 109 reciprocal relations), thesis check OK, brain index rebuilt and in sync. `research_pack check --all`: all OK, 5 legacy SKIP, no FAIL, no NOTE held for sign-off.
 - Files modified: knowledge/reports/IDEAS.md (two new cards, table rows, seven reciprocal edges, pass note), this tracker.
 - Status: COMPLETE
+
+### 2026-11-13 — UP-18: process audit command (one command, red or green, no model)
+
+- What: `python -m alpha_research.audit` runs the six checks of UP-18's acceptance and exits non-zero,
+  naming each failed check: (1) cards agree with the signal ledger, in both directions; (2) no
+  research PR open longer than 48 hours; (3) a clear pre-check for every screen recorded since the
+  pre-check gate of 2026-11-11 (PR #116); (4a) the ledger and `RESEARCH_INDEX.md` list the same
+  screens; (4b) the ledger and Notion Experiments agree on the count — the count is an input
+  (`--notion-experiments N`), the command holds no Notion credential and calls no model; (5)
+  `research_pack check --all` passes; (6) the main checkout, and the checkout the audit reads its
+  records from, are not behind `origin/main`. A check whose input cannot be read reports NOT RUN and
+  the run is not green (exit 2; `--allow-not-run` accepts it). Exit 0 green, 1 a check failed.
+  Read-only apart from `git fetch origin main`; it repairs nothing.
+- Why: DX32 (stack governance). Main had drifted from the real research state and nothing mechanical
+  noticed: on 2026-11-11 the local idea queue offered three ideas the ledger had already failed.
+- First real run (2026-11-13 01:05 SGT, main at `a50fbaa`): **RED — 1 failed, 6 passed.** Check 4a:
+  the ledger holds 26 screens, `RESEARCH_INDEX.md` lists 22. `oil_shock_idea054`,
+  `credit_equity_wedge_idea017`, `oil_beta_diffusion_idea055` and `seasonality_xs_idea056`
+  (recorded 2026-11-09 and 2026-11-10) are missing: the index was last generated on 2026-11-08. Not
+  repaired in this change. Checks 1, 2, 3, 4b (Notion count 26 — 20 quick screens and 6 conditional
+  gates with Stage Ran or Reviewed — read through the Notion connector by the session), 5 and 6
+  passed. The run changed no file in either checkout.
+- Replay: fed the files main held on 2026-11-11 (commit `3df5f25`) and the same ledger, check 1 fails.
+  It names three cards still `unvalidated` on main against a recorded FAIL — IDEA-017, IDEA-051,
+  IDEA-052, which matches the three failed ideas the queue offered that day — and four screens whose
+  cards and spec files had not landed; check 4a shows the index seven screens behind.
+- Judgement calls in the rules, for the owner to overrule: the 26 screens recorded before the
+  pre-check gate have no pre-check and are counted, not failed (check 3); a conditional screen does
+  not constrain the status of its conditioner's card, only that the card exists (check 1); a
+  "research PR" is an autopilot branch or a PR that changes a research record — cards, spec files and
+  packs, the verdict log, the index — not one that only adds a tracker entry (check 2); formal reviews
+  are left out of the count comparison, because the index lists every run bundle and Notion one row
+  per review (check 4).
+- Not in this change: the ledger in git (UP-1), CI (UP-2) and a scheduled daily run. Until UP-1 a CI
+  runner has no ledger, so checks 1, 3 and 4 report NOT RUN there.
+- No screen, condition test or review was run; no gate, threshold, risk limit or config value was
+  changed.
+- Files modified: `alpha_research/audit/{__init__,__main__,checks,sources}.py` (new),
+  `tests/unit/test_process_audit.py` (new, 92 tests), `CLAUDE.md` (command list), this tracker.
+- Status: COMPLETE (the command and its tests); UP-1, UP-2 and the daily run are separate items.
