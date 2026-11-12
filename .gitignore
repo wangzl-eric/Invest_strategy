@@ -56,6 +56,7 @@ knowledge/sources/advances-in-financial-machine-learning.pdf
 
 # Coverage
 .coverage
+.coverage.*
 htmlcov/
 
 # Data lake (generated)

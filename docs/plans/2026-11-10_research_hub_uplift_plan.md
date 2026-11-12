@@ -296,8 +296,9 @@ sees only the files, never the author's reasoning.
 
 5. ~~Confirm the book route's criterion (§8.2: Sharpe gap ≥ +0.10, drawdown no worse, crisis months
    better) before the clock starts.~~ Done 2026-11-11: confirmed as proposed and frozen (decision 24).
-6. Say when the autopilot prompt may take the intake rule (`UP-14`) and the pre-check (`UP-15`),
-   and when the weekly-review prompt may lead with the headline (`UP-12`).
+6. Say when the autopilot prompt may take the intake rule (`UP-14`), and when the weekly-review
+   prompt may lead with the headline (`UP-12`). The pre-check (`UP-15`, Check A) is done: built in
+   PR #116 and added to the autopilot prompt on the owner's go on 2026-11-11.
 7. Accept or drop each of `UP-11`…`UP-15` in Notion.
 
 ## 9. Amendment of 2026-11-11 — no paper trading until a strategy is effective (DX31)

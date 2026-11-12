@@ -1,6 +1,9 @@
 # Strategy Tracker
+# 2026-11-13: UP-17 closed — clean-up finished on the owner's go (merged branches, worktrees, duplicate files); PRs #110 and #113 closed under DX21; tracked coverage data file dropped
 # 2026-11-12: research autopilot run 11 pm — non-trial triage goal: IDEA-030's written prior; US (SOMA) leg closed at triage, no trial (week at 7 of 3)
+# 2026-11-12: UP-17 Round 0 — research PR stack landed on main (PR #119 carrying #106–#109, #111, #112, #115); DX32 stack governance (author / PM / reviewer); autopilot paused for the landing and resumed
 # 2026-11-12: research autopilot run 10 am — non-trial data goal: NY Fed SOMA Treasury holdings ingested and verified (WARN, no FAIL) for IDEA-030; no screens (week at 7 of 3)
+# 2026-11-11: UP-15 Check A wired into the research-autopilot prompt (pre-check before every trial) after PRs #114 and #116 merged
 # 2026-11-11: UP-15 Check A — a fresh-context pre-check (spec-check skill, precheck.json) gates every recorded screen and conditional screen
 # 2026-11-11: DX31 — no paper trading until a strategy is effective; UP-10 dropped, D18 canary superseded; plan documents amended
 # 2026-11-11: UP-0 uplift plan extended — five gaps (programme stop rule, book-vs-60/40 headline, live-source check, intake matched to the testable set, second fresh-context check); DX25–DX29, UP-11..UP-15 proposed
@@ -1855,7 +1858,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/guides/strategy_thesis.md`, `tests/unit/test_signals_precheck.py`,
   `tests/unit/signal_fixtures.py`, and the recorded-screen call sites in
   `tests/unit/test_{signals_screen,signals_condition,thesis_pack_checks,research_pack,research_pack_part2,research_pack_part3}.py`.
-- Status: COMPLETE (Check A); Check B not started.
+- **Merged and wired into the autopilot (same day, on the owner's instruction).** PRs #114 and #116
+  are on `main`. The `research-autopilot` scheduled prompt (outside the repo) now takes the pre-check
+  on the owner's go: after a spec is committed and pushed, a fresh general-purpose subagent runs
+  `/spec-check` with file paths only; the spec runs only on CLEAR. On a hold no trial is spent and
+  the week's budget is untouched; one corrected spec per goal is allowed as a new spec with the held
+  variant counted in `n_trials`, and a second hold ends the goal as blocked. The written prior now
+  goes on `# Prior:` / `# Power:` header lines so the checker finds it; a spec pre-registered before
+  DX29 gets its prior in `preregistration.md` beside it and is never edited. If no subagent can be
+  started, no trial runs (`waiting_on_precheck`). The run never writes `precheck.json` itself. The
+  new step has not been exercised by a run yet: no screen can run before 2026-11-16 (DX23).
+- Status: COMPLETE (Check A, live in the autopilot); Check B not started.
+
 ### 2026-11-08 — Research autopilot run 4 pm (DX11/DX13/DX17): IDEA-053 and IDEA-054 carded and pre-registered
 - First 13:00 SGT run (DX17). Step 1: no open SCREEN-/RF-AUTO PR (PR #103 merged as 2555ead).
   `research_pack check --all`: every recorded pack OK; the only FAILs are the pre-registered
@@ -1990,6 +2004,40 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: alpha_research/quant_data/{connectors/soma_holdings.py, pipelines/ingest_soma_holdings.py, verify_soma_holdings.py, spec.py (HOLDINGS kind)}, tests/unit/test_soma_holdings.py (24 tests, incl. fault injection), data/verification/official/holdings/soma_treasury/2026-11-12/, docs/data/{ledger.jsonl, DATA_TRACKER.md}, knowledge/reports/IDEAS.md (IDEA-030), this tracker.
 - Status: COMPLETE (awaiting owner sign-off of the dataset)
 
+### 2026-11-12 — UP-17 Round 0: research PR stack landed on main; DX32 stack governance
+- Why: on 2026-11-11 the local idea queue showed three ideas as ready (IDEA-051, IDEA-052, IDEA-036)
+  that had already been screened and failed. The verdicts sat in research PRs open since 2026-11-08,
+  so `main` no longer described the research state. The owner asked for a tidy-up "to have more
+  confidence in the research" and approved it (Notion DX32).
+- Owner decision DX32: three roles and no more — author (autopilot and build sessions), PM (pace and
+  finishing), reviewer (correctness; fresh context, read-only, hold only). Order: land the stack on
+  `main` → an audit script (red/green, no model), CI and the ledger in git → the review agent and a
+  re-run of past tests. The reviewer runs on Claude for now; the owner will subscribe to Codex and
+  the two are compared on planted errors. Work items UP-17 (this entry), UP-18 audit script, UP-19 PM
+  agent (manual drafted, not switched on), UP-20 review agent (manual drafted).
+- Landing: PR #119 (autopilot run 10) already contained #106, #107, #108, #109, #111, #112 and #115
+  and merged cleanly with `main`, so one guarded merge (DX4) landed all eight. Checks on the merged
+  result before the merge: secret scan clean; no gate, config, manifest or pool file touched; flake8
+  clean on the 11 changed `.py` files; IDEAS, thesis, brain, study-registry, data-tracker and
+  research-pack checks green; full `tests/` run 1862 passed, 6 failed, 4 skipped, 1 xfailed. The 6
+  failures are the live akshare connection tests (`tests/integration/test_akshare_connection.py`,
+  a missing native library in the local environment); they fail the same way on `main` before the
+  merge and the stack does not touch those files. `tests/unit` is fully green. The tree on `main`
+  after the merge (500b980) is byte-identical to the tree that was tested.
+- After the merge the local `main` checkout was fast-forwarded (it had been 29 commits behind). The
+  queue now lists only unvalidated cards: IDEA-015, IDEA-030, IDEA-014 dispatchable, six more waiting.
+- The `research-autopilot` scheduled task was paused at 01:29 SGT so the stack could not grow during
+  the landing (its 01:00 run was left to finish) and switched back on afterwards.
+- Left for the owner: PR #110 (report charts) and PR #113 (taxonomy) are feature PRs named by the DX21
+  freeze — merge or close is the owner's call; #113 now conflicts in `IDEAS.md`, `RESEARCH_INDEX.md`
+  and this tracker. Clean-up lists (151 merged remote branches, 126 merged local branches, 17 merged
+  and clean worktrees, 432 byte-identical duplicate files under `data/research_browser/`) are written to a
+  local, git-ignored file; nothing was deleted.
+- Not done: no screen, condition test or review was run; no gate, threshold, risk limit or config
+  value was changed; the PM and review agents are drafts in Notion, not scheduled tasks.
+- Files modified: this entry (code and records came in through PR #119, written by the autopilot runs).
+- Status: COMPLETE (landing); UP-18, UP-19, UP-20 open
+
 ### 2026-11-12 — Research autopilot run 11 pm: non-trial triage goal, the written prior for IDEA-030
 - Week of 2026-11-09 holds 7 screens against the DX23 budget of 3, so no spec ran. Research Inbox empty, no pre-registered spec, no owner comment, no open research PR. Of the three queue tops, IDEA-015 and IDEA-014 were closed in run 9; the run wrote the prior owed for IDEA-030 (SOMA WAM drift, tilt TLT against IEF), the only alpha card left as dispatchable.
 - Prior: expected monthly IC about 0.03–0.05 if the thesis held (supply effects in the literature work over years and purchases are priced at announcement; IDEA-016's reserve-drain state had IC 0.04 outside QE). On 249 months to the 2025-03-25 clock that is $t \approx 0.5$–$0.8$, against a bar of about $t \ge 2.2$ for a fifth `rates_curve` spec; the 12-month WAM change has 12 sign runs, so about a dozen independent episodes. Chance of clearing the screen under 10% with the thesis true.
@@ -2000,3 +2048,44 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Research packs: `research_pack check --all` all OK, 5 legacy SKIP, no FAIL, no NOTE held for sign-off.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-030 triage note), this tracker.
 - Status: COMPLETE
+
+### 2026-11-12 — UP-17 clean-up: merged branches, clean worktrees and duplicate files removed
+- The owner approved the clean-up lists (reply: "按清单删除"). Every item was checked again against
+  the current state before it was removed.
+- Removed: 104 merged branches on GitHub (each only if still at its recorded commit); 47 local copies
+  of GitHub pull refs (`pr/11`–`pr/59`); 119 merged local branches (safe delete); 16 merged, clean
+  worktrees (no force); 432 duplicate files under `data/research_browser/` (byte-identical to their
+  originals, moved to the Trash) and 43 empty duplicate folders.
+- Correction to the entry above: the "151 merged remote branches" were 104 branches on GitHub plus
+  those 47 local pull-ref copies.
+- Kept: every unmerged branch; the worktrees of the three open PRs; one worktree with stuck test
+  processes and three with uncommitted work, together with the 7 merged local branches they used.
+- Restore: the name and commit of every removed ref are in a local, git-ignored restore map; all of
+  the commits are in `main`.
+- Files modified: none in the repository (this entry was written on 2026-11-13).
+- Status: COMPLETE
+
+### 2026-11-13 — UP-17 closed: remaining clean-up on the owner's go; PRs #110 and #113 closed (DX21)
+- The owner approved six listed items (reply: "都按建议办").
+- PR #110 (report charts, RF-REPORT-1) and PR #113 (strategy taxonomy, RF-TAXO-1) are closed without
+  merging: both are features of the kind DX21 froze until a stream passes the gates unforced. Their
+  branches are kept, so either PR can be reopened.
+- Three pytest processes stuck since 2026-11-01 were ended and the merged worktree that held them
+  was removed.
+- Three old worktrees held uncommitted work. It was saved before the worktrees were removed: one
+  patch per worktree (checked: commit plus patch gives exactly the saved tree), a tarball of the
+  untracked files, and a local ref `refs/rescue/2026-11-13/<worktree>`. Contents: futures-chain work
+  from October (`trim_pre_launch`, `get_active_futures`, six data-ledger lines); a weekly-digest
+  script with tests (WP-2.5); a rework of the `quant_data.api` cache from September
+  (`DataCoverageError`). None of these names exists on `main`; none of it was landed or judged here.
+- The 6 merged local branches of those four worktrees were deleted (safe delete). Two leftover
+  duplicate verification reports, equal to their originals apart from a final newline, went to the
+  Trash.
+- Repo hygiene: the coverage data file `.coverage.192_168_1_20.pid61344…` was tracked by mistake and
+  test runs kept deleting it, so every checkout looked dirty. It is removed from git and
+  `.coverage.*` is in `.gitignore`.
+- Not done: no screen, condition test or review was run; no gate, threshold, risk limit or config
+  value was changed. The SOMA dataset still waits for the owner's sign-off; UP-18 (audit script)
+  waits for the owner's go.
+- Files modified: .gitignore, this tracker; `.coverage.192_168_1_20.pid61344.Xgy6jcax.HNQIp837rWOh` deleted.
+- Status: COMPLETE (UP-17)
