@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-11-13: UP-18 process audit — one command, six checks, red or green, no model (`python -m alpha_research.audit`); first real run red on a research index four screens behind the ledger
+# 2026-11-13: research autopilot run 12 am — non-trial cards goal: IDEA-057 (scale a fixed-weight book by its own variance) and IDEA-058 (negative skew is paid across asset classes) written; no screens (week at 7 of 3)
 # 2026-11-13: UP-17 closed — clean-up finished on the owner's go (merged branches, worktrees, duplicate files); PRs #110 and #113 closed under DX21; tracked coverage data file dropped
 # 2026-11-12: research autopilot run 11 pm — non-trial triage goal: IDEA-030's written prior; US (SOMA) leg closed at triage, no trial (week at 7 of 3)
 # 2026-11-12: UP-17 Round 0 — research PR stack landed on main (PR #119 carrying #106–#109, #111, #112, #115); DX32 stack governance (author / PM / reviewer); autopilot paused for the landing and resumed
@@ -2090,6 +2091,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   waits for the owner's go.
 - Files modified: .gitignore, this tracker; `.coverage.192_168_1_20.pid61344.Xgy6jcax.HNQIp837rWOh` deleted.
 - Status: COMPLETE (UP-17)
+
+### 2026-11-13 — Research autopilot run 12 am: non-trial cards goal, IDEA-057 and IDEA-058
+- Week of 2026-11-09 holds 7 screens against the DX23 budget of 3, so no spec ran. Research Inbox empty, no pre-registered spec, no owner comment, no open research PR. Run 11 left no alpha card that is both testable now and worth a trial, so this run wrote cards for the week of 2026-11-16. A data goal was passed over (no free dataset unblocks a queue card marked `reachable`: IDEA-015 needs paid schedules, IDEA-014/007/044 are closed, IDEA-045 needs an options engine) and so was triage (the queue tops already carry their priors).
+- IDEA-057 scale-the-book-by-its-own-variance (`risk`, family `defensive_vol`, in_lake, 11/15): scale a fixed-weight book (60/40) by its long-run median variance over last month's realised variance, capped at 1; conditional mode, Sharpe at matched volatility. Source: Moreira & Muir (2017), Harvey et al. (2018), with the Cederburg et al. (2020) out-of-sample critique stated on the card. Not a re-run of the IDEA-047 comparator (binary gate, crisis months) or of SCREEN-048 (per-asset re-sizing of a book that already has a vol target).
+- IDEA-058 negative-skew-is-paid-across-asset-classes (`signal`, role alpha, family `defensive_vol`, in_lake, 11/15): minus the 252-session skewness of daily returns, ranked across the 18 Track A core ETFs, 21-session horizon. Source: Fernandez-Perez et al. (2018), Baltas & Salinas (2019), Barberis & Huang (2008). Follows VERDICT-016 (test across asset classes, not on the 12 equity ETFs).
+- Neither card has a written prior yet and no return relationship was looked at. Stated on the cards: for IDEA-057 the paper's full-strength appraisal ratio (0.33 a year) gives only $t \approx 1.5$ on 2004–2025, so its prior may close it at triage; for IDEA-058 the published premia are long-short on futures and the prior must first check on the signal alone that the rank is not a fixed ordering of asset classes (run 11 lesson).
+- Evidence tier left `novel` on both: the mechanisms are published, but the tier relaxes the DSR gate and is the owner's to set before a first screen.
+- Lessons used: VERDICT-014 (no long-only timing state), VERDICT-016 (multi-asset set or a book), SCREEN-048 / SCREEN-036 (not another per-asset tweak of the Track A core), IDEA-047 comparator (continuous scale on Sharpe, not a binary gate on crisis months), IDEA-008 (long-only keeps one leg), run 11 (signal must measure what the thesis names), IDEA-016 (variants named on the card so they are counted).
+- Checks: IDEAS integrity OK (58 ideas, 109 reciprocal relations), thesis check OK, brain index rebuilt and in sync. `research_pack check --all`: all OK, 5 legacy SKIP, no FAIL, no NOTE held for sign-off.
+- Files modified: knowledge/reports/IDEAS.md (two new cards, table rows, seven reciprocal edges, pass note), this tracker.
+- Status: COMPLETE
 
 ### 2026-11-13 — UP-18: process audit command (one command, red or green, no model)
 
