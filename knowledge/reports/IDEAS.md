@@ -16,7 +16,7 @@
 > kept, with the gap recorded. **Every entry is a transferable mechanism, not a house call** — if it
 > could not be applied to a different market next year, it does not belong here.
 
-*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed. Autopilot pm pass 2026-11-08 — two more from the brief's themes, in our own words: [IDEA-053](#idea-053) (commodity curve carry) and [IDEA-054](#idea-054) (oil shocks reach equities slowly); no existing score changed. Autopilot pass 2026-11-10 — one entry from a recorded lesson (SCREEN-054) in our own words: [IDEA-055](#idea-055) (oil exposure diffuses across markets, the cross-sectional form); no existing score changed. Autopilot pm pass 2026-11-10 — one entry from recorded lessons (VERDICT-014/015) and the published seasonality literature, in our own words: [IDEA-056](#idea-056) (same-window returns repeat across years); no existing score changed. Re-triage pass 2026-11-11 (owner decision DX28, autopilot run 9 am, no trials) — each of the 39 unvalidated cards gained a dated `*triage:*` line naming its class and blocker: 18 testable now (14 of them process cards, which are studies rather than screens, plus IDEA-009, IDEA-044, IDEA-047 and IDEA-048), 9 waiting on a named dataset, 6 waiting on a named instrument, 6 not testable; IDEA-007, IDEA-014, IDEA-015 and IDEA-044 closed at triage (no trial); no score, status or wording changed.*
+*46 ideas from 10 reports, pooled from 57 raw candidates after 10 merges. Generated 2026-08-04; last pass 2026-08-15 (re-digest of `flows_gs_cta-bond-futures_2026-06-09` — one candidate merged into [IDEA-028](#idea-028) as a third source, one refinement recorded on [IDEA-010](#idea-010); **no new IDs, no renumbering, no score changes**, so the summary table below is unchanged). Interconnection pass 2026-08-17 — the citation network was made navigable (idea-to-idea, entry-to-digest, digest-to-pool, plus outward links to papers, studies and platform code) and nine mis-pointed cross-references were repaired; again **no score, wording or ranking changes**. See [How the pool interconnects](#how-the-pool-interconnects) to navigate it and the Calibration record for the repair list. Study pass 2026-10-24 — the first entries sourced from a platform study rather than a report: [IDEA-047](#idea-047) and [IDEA-048](#idea-048) from the [VIX cross-asset study](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md), and new evidence on [IDEA-001](#idea-001) (owner decision KNOW-5); no existing score changed. Track C pass 2026-10-28 — two entries for the Treasury duration track of EXECUTION_PLAN v2 §4: [IDEA-049](#idea-049) (duration carry + roll-down) and [IDEA-050](#idea-050) (the priced policy path); no existing score changed. Autopilot pass 2026-11-08 — two entries written from the research brief's themes in our own words: [IDEA-051](#idea-051) (dollar trend as a state for non-US assets) and [IDEA-052](#idea-052) (forced selling after vol spikes); no existing score changed. Autopilot pm pass 2026-11-08 — two more from the brief's themes, in our own words: [IDEA-053](#idea-053) (commodity curve carry) and [IDEA-054](#idea-054) (oil shocks reach equities slowly); no existing score changed. Autopilot pass 2026-11-10 — one entry from a recorded lesson (SCREEN-054) in our own words: [IDEA-055](#idea-055) (oil exposure diffuses across markets, the cross-sectional form); no existing score changed. Autopilot pm pass 2026-11-10 — one entry from recorded lessons (VERDICT-014/015) and the published seasonality literature, in our own words: [IDEA-056](#idea-056) (same-window returns repeat across years); no existing score changed. Re-triage pass 2026-11-11 (owner decision DX28, autopilot run 9 am, no trials) — each of the 39 unvalidated cards gained a dated `*triage:*` line naming its class and blocker: 18 testable now (14 of them process cards, which are studies rather than screens, plus IDEA-009, IDEA-044, IDEA-047 and IDEA-048), 9 waiting on a named dataset, 6 waiting on a named instrument, 6 not testable; IDEA-007, IDEA-014, IDEA-015 and IDEA-044 closed at triage (no trial); no score, status or wording changed. Autopilot pass 2026-11-13 (run 12 am, non-trial cards goal) — two entries from recorded lessons and the published literature, in our own words: [IDEA-057](#idea-057) (scale a fixed-weight book by its own variance) and [IDEA-058](#idea-058) (negative skew is paid across asset classes); no existing score changed.*
 
 ---
 
@@ -146,6 +146,8 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [054](#idea-054) | `signal` | **oil-shocks-reach-equities-slowly** | 3 | 3 | 5 | **11** |
 | [055](#idea-055) | `signal` | **oil-exposure-diffuses-across-markets** | 3 | 3 | 5 | **11** |
 | [056](#idea-056) | `signal` | **same-window-returns-repeat-across-years** | 3 | 3 | 5 | **11** |
+| [057](#idea-057) | `risk` | **scale-the-book-by-its-own-variance** | 3 | 3 | 5 | **11** |
+| [058](#idea-058) | `signal` | **negative-skew-is-paid-across-asset-classes** | 4 | 3 | 4 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
 | [032](#idea-032) | `method` | **base-rate-override-tell** | 3 | 4 | 3 | **10** |
@@ -369,7 +371,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2025/11 · rates_gs_vol-strategies_2025-11-13](private/2025/11/rates_gs_vol-strategies_2025-11-13.md) , [2026/07 · macro_gs_em-trader_2026-07-30](private/2026/07/macro_gs_em-trader_2026-07-30.md) **← independent arrival in 2+ reports**
 *applies to:* Universal to option-like, convexity and carry structures: rates and equity vol selling, FX and credit carry, EM local receivers, commodity roll. Immediately applicable to this repo's vol_conditioned_reversal_v1 and fx_carry proposals.
 <!-- edges -->
-*related:* [IDEA-014](#idea-014) contrast: stops overpaying vs literal transfer · [IDEA-018](#idea-018) compounds: both inflate the same t-stat · [IDEA-027](#idea-027) when to pay for convexity · [IDEA-020](#idea-020) the payoff it mis-scores · [IDEA-019](#idea-019) the moments a selector must span · [IDEA-034](#idea-034) score the hedge on its tail, not Sharpe
+*related:* [IDEA-014](#idea-014) contrast: stops overpaying vs literal transfer · [IDEA-018](#idea-018) compounds: both inflate the same t-stat · [IDEA-027](#idea-027) when to pay for convexity · [IDEA-020](#idea-020) the payoff it mis-scores · [IDEA-019](#idea-019) the moments a selector must span · [IDEA-034](#idea-034) score the hedge on its tail, not Sharpe · [IDEA-058](#idea-058) the third moment used as a signal
 *literature:* [carr_wu_vrp_2009](../papers/paper_notes_carr_wu_vrp_2009.md) · [cremers_halling_weinbaum_2015](../papers/paper_notes_cremers_halling_weinbaum_2015.md) · [rates_vrp](../papers/paper_notes_rates_vrp.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md) · [2026-06-24_volatility_workstation](../studies/2026-06-24_volatility_workstation/README.md)
 *platform:* [vol_conditioned_reversal_v1 manifest](../../alpha_research/research/pool/vol_conditioned_reversal_v1/manifest.yaml) · [fx_carry proposal](../../alpha_research/research/strategies/fx_carry_2026-03-13_blocked/proposal.md)
@@ -530,7 +532,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md)
 *applies to:* Cross-asset (levered bonds vs equities) and the within-equity low-beta version; generalizes to any market with a structurally leverage-constrained investor base.
 <!-- edges -->
-*related:* [IDEA-004](#idea-004) the risk-weight identity · [IDEA-025](#idea-025) not merged: return source vs diagnostic · [IDEA-001](#idea-001) the correlation the leverage rides on
+*related:* [IDEA-004](#idea-004) the risk-weight identity · [IDEA-025](#idea-025) not merged: return source vs diagnostic · [IDEA-001](#idea-001) the correlation the leverage rides on · [IDEA-058](#idea-058) the same kind of premium read from skewness, across asset classes
 *literature:* [frazzini_pedersen_bab_2014](../papers/paper_notes_frazzini_pedersen_bab_2014.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
 *card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `alpha`
@@ -666,7 +668,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2026/05 · rates_gs_fed-balance-sheet_2026-05-21](private/2026/05/rates_gs_fed-balance-sheet_2026-05-21.md)
 *applies to:* Universal — any buffer, margin, VaR limit, stop-loss or 'excess capacity' claim; any sell-side or regulatory estimate of how much a system can absorb.
 <!-- edges -->
-*related:* [IDEA-039](#idea-039) the backstop that censored the window · [IDEA-014](#idea-014) the crossing the buffer must survive
+*related:* [IDEA-039](#idea-039) the backstop that censored the window · [IDEA-014](#idea-014) the crossing the buffer must survive · [IDEA-057](#idea-057) a scale that leans on a trailing variance window
 *study:* [2026-06-17_advances_financial_ml](../books/2026-06-17_advances_financial_ml/study_hypotheses.md)
 *card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `method`
 *sketch:* — method: changes how we research or size, not a trade on its own
@@ -979,7 +981,7 @@ lines freely — which is why the graph is one component rather than six.*
 *source:* [2012 · factor_bridgewater_risk-parity_2012](2012/factor_bridgewater_risk-parity_2012.md) , [2026/06 · flows_gs_cta-bond-futures_2026-06-09](private/2026/06/flows_gs_cta-bond-futures_2026-06-09.md) **← independent arrival in 2+ reports**
 *applies to:* Levered risk-parity, vol-target and managed-volatility portfolios cross-asset; the flow lands in equity index and government bond futures. Applies wherever CTA/vol-target AUM is material relative to depth.
 <!-- edges -->
-*related:* [IDEA-006](#idea-006) not merged: OPPOSITE sign · [IDEA-040](#idea-040) when the cohort has no room left · [IDEA-036](#idea-036) how synchronised the triggers are · [IDEA-001](#idea-001) the portfolio that forces it · [IDEA-052](#idea-052) being paid to take the other side
+*related:* [IDEA-006](#idea-006) not merged: OPPOSITE sign · [IDEA-040](#idea-040) when the cohort has no room left · [IDEA-036](#idea-036) how synchronised the triggers are · [IDEA-001](#idea-001) the portfolio that forces it · [IDEA-052](#idea-052) being paid to take the other side · [IDEA-057](#idea-057) the book-level scaling rule whose users create this flow
 *literature:* [bridgewater2012](../papers/paper_notes_bridgewater2012.md)
 *card:* tradable via `process` · evidence `novel` · family `process` · data `reachable` · role `method`
 *sketch:* — method: changes how we research or size, not a trade on its own
@@ -1737,7 +1739,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
 *applies to:* Any equity sleeve that can be cut or hedged on a daily clock — SPY/QQQ/IWM and the sector ETFs here; the same read from VSTOXX term structure on Euro Stoxx, and from front-vs-second-month implied vol on any index option market with a listed curve.
 <!-- edges -->
-*related:* [IDEA-001](#idea-001) the other stress-state variable · [IDEA-009](#idea-009) an ex-ante read of crash duration · [IDEA-052](#idea-052) the opposite use of the same stress read
+*related:* [IDEA-001](#idea-001) the other stress-state variable · [IDEA-009](#idea-009) an ex-ante read of crash duration · [IDEA-052](#idea-052) the opposite use of the same stress read · [IDEA-057](#idea-057) the continuous, book-level form of the realised-vol comparator
 *card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `conditioner`
 *sketch:* VIX/VIX3M above ~1.10 → cut the equity sleeve; shallow inversion is not a signal
 *triage:* 2026-11-11 (DX28 re-triage) · **testable now** · blocked by: none · already tested as a conditional gate on the equity sleeve, with a realised-vol comparator (Experiments, 2026-10-25, FAIL: the failure is timing, not the indicator); no further trial
@@ -1770,7 +1772,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* [study · 2026-10-18_vix_cross_asset](../studies/2026-10-18_vix_cross_asset/FINDINGS_LOG.md)
 *applies to:* Every volatility estimate the platform sizes with — the vol scaling in trend (TSMOM) and risk-parity sleeves, vol-targeted overlays, stop and buffer calibration — on any asset whose volatility clusters: equity indices, rates, FX, commodities.
 <!-- edges -->
-*related:* [IDEA-024](#idea-024) the volatility case of horizon matching · [IDEA-037](#idea-037) the vol estimate it scales by
+*related:* [IDEA-024](#idea-024) the volatility case of horizon matching · [IDEA-037](#idea-037) the vol estimate it scales by · [IDEA-057](#idea-057) scaling the whole book instead of each asset
 *card:* tradable via `process` · evidence `novel` · family `process` · data `in_lake` · role `risk`
 *sketch:* — method: changes how we research or size, not a trade on its own
 *screen:* 2026-11-07 · **PROVISIONAL** · [`cond_vol_blend_track_a_rp`](../../alpha_research/research/conditions/cond_vol_blend_track_a_rp/condition.yaml) · spec `1615ca1adcc4` · conditional FAIL as gate on `multi_asset_risk_parity` (cond_vol_blend_track_a_rp): Δsharpe -8.17% (t -1.64, BH p 1.000)
@@ -2043,7 +2045,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *source:* platform lesson, 2026-11-10 (VERDICT-014 and VERDICT-015: slow macro states fail on long-only ETFs, and their cross-sectional rewrites found no effect; a signal built from each market's own return history, ranked across markets, has not been tested here) · Keloharju, Linnainmaa & Nyberg (2016), Heston & Sadka (2008)
 *applies to:* The equity ETFs of the core pool — SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO — ranked against each other, so the equity premium they share cancels.
 <!-- edges -->
-*related:* [IDEA-006](#idea-006) a calendar flow at a much shorter horizon · [IDEA-055](#idea-055) the last cross-sectional test on the same 12 ETFs
+*related:* [IDEA-006](#idea-006) a calendar flow at a much shorter horizon · [IDEA-055](#idea-055) the last cross-sectional test on the same 12 ETFs · [IDEA-058](#idea-058) the next own-history cross-sectional signal, on the multi-asset set
 *card:* tradable via `etf` · evidence `documented` · family `flow_positioning` · data `in_lake` · role `alpha`
 *sketch:* each ETF's mean log return over the 21 sessions that followed today's date in each of up to 20 earlier years (lags of 252 sessions, at least 5), minus its own average 21-session return over the same years → cross-sectional score across the 12 core equity ETFs; 21-session horizon, monthly rebalance
 *screen:* 2026-11-10 · **FAIL** · [`seasonality_xs_idea056`](../../alpha_research/research/signals/seasonality_xs_idea056/signal.yaml) · spec `9a7add103cfe` · RANK_IC 0.016 (NW t 0.85, BH p 0.923); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
@@ -2068,6 +2070,78 @@ The source note evidences the second half without stating it: in its 1-month gri
 **Evidence so far.** Published, not ours: Heston & Sadka (2008) find a stock's return in a calendar month predicts its return in the same month for up to 20 years; Keloharju, Linnainmaa & Nyberg (2016) find the same pattern across country indices, commodities and asset classes and read it as seasonal variation in risk premia. Ours: SCREEN-057 (2026-11-10) FAIL on the 12 core equity ETFs — rank IC 0.016, NW t 0.85, BH p 0.92; fails significantly in high volatility as the thesis predicted (IC −0.064 vs 0.032, t −2.27); the cross-section itself has little room ([VERDICT-016](../brain/VERDICTS.md#verdict-016)). Before it, the nearest tests were calendar flows at a few-day horizon ([IDEA-006](#idea-006), FAIL) and slow macro states on these ETFs ([VERDICT-014](../brain/VERDICTS.md#verdict-014), [VERDICT-015](../brain/VERDICTS.md#verdict-015)).
 
 **To test later.** The quick screen to the 2025-03-25 clock; the full core pool across asset classes (bonds, credit, commodities) as its own card if this passes.
+
+---
+
+<a id="idea-057"></a>
+### IDEA-057 · scale-the-book-by-its-own-variance
+
+`risk` · **status: unvalidated** · **11/15**
+*source:* platform lesson, 2026-11-13 (the realised-vol stress gate of [IDEA-047](#idea-047) and the per-asset re-sizing of [IDEA-048](#idea-048) both failed; a continuous scale of a whole book by its own variance, judged on Sharpe, has not been tested here) · Moreira & Muir (2017), Harvey et al. (2018), Cederburg, O'Doherty, Wang & Yan (2020)
+*applies to:* A whole book held at fixed weights with no volatility target of its own — the 60/40 comparison book (SPY/IEF) and the equity sleeve. The Track A risk-parity core already carries a 63-day volatility target, so on that book the idea would only change a window.
+<!-- edges -->
+*related:* [IDEA-047](#idea-047) the binary stress gate this replaces with a continuous scale · [IDEA-048](#idea-048) the per-asset vol estimate, tested and failed · [IDEA-022](#idea-022) the forced de-leveraging flow that funds scaling this way create · [IDEA-012](#idea-012) a trailing window undersizes the buffer the scale relies on
+*card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `risk`
+*sketch:* the 60/40 book's own realised variance over the last 21 sessions → multiply next month's weights by (its long-run median variance / that variance), capped at 1, the rest in cash; conditional mode on the 60/40 book, Sharpe at matched volatility against the unscaled book, monthly rebalance
+*triage:* 2026-11-13 (autopilot run 12 am, new card) · **testable now** · blocked by: none · written prior and fresh-context pre-check owed before any trial; evidence tier is the owner's to set before the first screen
+
+**Statement.** A book's risk next month can be forecast from its risk last month; its return cannot be forecast nearly as well. So the return earned per unit of risk is lower after volatile months than after calm ones. Holding less of the book after a volatile month and the full book after a calm one should give a higher Sharpe ratio than holding it at constant weights, at the same average risk.
+**Thesis.**
+- *Economic rationale:* Volatility clusters, so last month's realised variance is a good forecast of next month's, while expected returns do not rise in step with variance over the same month. Risk carried through a volatile month is therefore paid less per unit, and a holder who takes risk down then, and back up in calm, keeps most of the return for less average risk.
+- *What it earns:* **mispricing** — exposure held through high-volatility months is under-compensated, because most holders do not cut it: fixed-weight mandates rebalance into the falling asset, benchmarked managers cannot sit in cash, and slow-moving capital reprices risk over months rather than days. It persists because the rule sells after losses and buys back after calm, which is hard to hold to, and because the gain is small for a book that is already diversified.
+- *When it fails:*
+  - a sharp rebound right after a sell-off, when the scale is still low and the recovery is missed · proxy `bear_rebound`
+  - a volatility spike that is over within days, so a monthly scale cuts risk after the loss and before nothing · proxy `vol_spike`
+  - a slow loss in both legs without a variance spike, as when yields grind higher · proxy `rates_rising`
+  - many funds scaling the same way, so their selling deepens the move the rule reacts to · not measurable: no series of aggregate volatility-targeting assets in the lake
+
+**Mechanism — who pays, why it persists.** The payer is the fixed-weight holder who carries full risk through volatile months and is not paid more for it. Volatility is persistent because shocks to liquidity and leverage take weeks to clear; the equity premium over the next month does not rise by the same factor, because the investors who would demand it (those able to add risk in a spike) are few and often constrained at that moment. The scaled book earns the same premia with less time spent in the months where they are cheapest per unit of risk. The catch is in the same place: the months after a spike also hold the rebounds, so the gain depends on volatility staying high longer than prices take to recover.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **3/5** | A clear channel (risk is forecastable, the reward for it is not) but no single named payer, and risk-based theories predict the opposite sign, so the published gain is still debated. |
+| Durability | **3/5** | Published 2017 on 90 years of factor data; the gain holds for equity and credit risk, not for bonds or commodities, and real-time versions with costs are weaker. Volatility targeting is now widely run, which can crowd it. |
+| Testability | **5/5** | Needs only daily returns of SPY and IEF (or any book already in the lake) and the conditional screen in `scale` mode; sample from 2003. |
+
+**Evidence so far.** Published, not ours: Moreira & Muir (2017) scale the US market factor by the inverse of last month's realised variance and report an alpha of about 4.9% a year over the unscaled factor (appraisal ratio about 0.33, 1926–2015), with gains for most equity factors and currency carry. Harvey et al. (2018) find that volatility scaling raises the Sharpe ratio for equity and credit and for a balanced equity-bond portfolio, but not for bonds, currencies or commodities, and that it cuts tail losses everywhere. Cederburg, O'Doherty, Wang & Yan (2020) find that real-time versions across 103 equity strategies do not beat the unscaled ones systematically out of sample. Ours: the trailing realised-vol stress gate on the equity risk-parity book (comparator of [IDEA-047](#idea-047), 2026-10-25) FAIL — a binary gate judged on crisis months, cut too late; the two-speed vol re-sizing of each asset in the Track A core ([IDEA-048](#idea-048), SCREEN-048) FAIL. Neither is this test (one continuous scale on a whole fixed-weight book, judged on Sharpe at matched volatility). Power, stated before any prior is written: at the paper's full strength, an appraisal ratio of 0.33 a year gives $t \approx 0.33\sqrt{21} \approx 1.5$ on the 2004–2025 sample; at half strength it is below 1, so the written prior may well close this without a trial.
+
+**To test later.** One conditional screen in `scale` mode on the 60/40 book to the 2025-03-25 clock. Choices that each count as a variant: variance or volatility in the denominator, the 21-session window, the cap at 1 (no leverage) and its reference level, the book (60/40 or the equity sleeve). The family's earlier specs (the three gates on the equity risk-parity book, the gate on the 60/40 bond leg) count in the honest trial number.
+
+---
+
+<a id="idea-058"></a>
+### IDEA-058 · negative-skew-is-paid-across-asset-classes
+
+`signal` · **status: unvalidated** · **11/15**
+*source:* platform lesson, 2026-11-13 ([VERDICT-016](../brain/VERDICTS.md#verdict-016): a cross-sectional idea is better tested where the names differ in their drivers, across asset classes; no signal built from the shape of each asset's own return distribution has been tested here) · Baltas & Salinas (2019), Fernandez-Perez, Frijns, Fuertes & Miffre (2018), Barberis & Huang (2008)
+*applies to:* The 18 ETFs of the Track A core across five asset classes — equity (SPY, IWM, EFA, EEM, EWJ), rates (SHY, IEF, TLT), inflation (TIP), credit (LQD, HYG, EMB) and commodities (GLD, SLV, USO, CPER, DBA, GSG) — ranked against each other. In the literature: equity index, bond, currency and commodity futures.
+<!-- edges -->
+*related:* [IDEA-008](#idea-008) the other premium paid for an unpopular payoff shape, which could not be harvested long-only · [IDEA-003](#idea-003) the process rule this turns into a signal: the third moment is where the premium lives · [IDEA-056](#idea-056) the last own-history cross-sectional signal, tested on equity ETFs only
+*card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `alpha`
+*sketch:* minus the skewness of each ETF's daily log returns over the trailing 252 sessions → cross-sectional rank across the 18 Track A core ETFs; 21-session horizon, monthly rebalance
+*triage:* 2026-11-13 (autopilot run 12 am, new card) · **testable now** · blocked by: none · written prior and fresh-context pre-check owed before any trial; the prior must first check, on the signal alone, that the rank is not a fixed ordering of asset classes; evidence tier is the owner's to set before the first screen
+
+**Statement.** Across asset classes, the assets whose recent returns were most negatively skewed (small steady gains, occasional sharp drops) go on to earn more than the assets whose returns were most positively skewed (occasional sharp jumps). Ranking a multi-asset set by minus its realised skewness should therefore rank next month's returns.
+**Thesis.**
+- *Economic rationale:* Investors pay up for payoffs that can jump (the lottery preference) and want to be paid for holding assets that can drop suddenly, so positively skewed assets are priced to earn less and negatively skewed ones more. Across asset classes the gap is not competed away, because most capital is run by asset-class mandate and does not compare the payoff shape of copper with that of high-yield credit.
+- *What it earns:* **both** — a risk premium on the negatively skewed side (the holder bears sudden-drop risk and is paid by investors who shed it, such as hedgers and holders with drawdown limits), and a mispricing on the positively skewed side (lottery-seeking buyers overpay for jump potential, so those assets are over-priced; a long-only book can only avoid them, not short them).
+- *When it fails:*
+  - the drop risk is realised: negatively skewed assets fall together in a market-wide crash · proxy `equity_bear`
+  - a volatility shock under way, when one extreme day sets the trailing skewness and the ranking is noise · proxy `vol_spike`
+  - the effect was published and is now traded away · proxy `post_2021`
+  - the ranking only re-sorts asset classes by a fixed trait, so the return is a static allocation and not a skew premium · not measurable: a property of the signal, to be checked on the signal alone before a trial
+
+**Mechanism — who pays, why it persists.** Two payers. Buyers who like a small chance of a large gain (retail in silver or oil after a run, tactical buyers of whatever has just jumped) overpay for positively skewed assets. Holders who cannot sit through a sudden drop (drawdown-limited funds, hedgers) underpay for negatively skewed ones. The spread survives because realised skewness is a noisy estimate, because the long side loses most exactly in crashes, and because few mandates span asset classes. On ETFs the short side is closed, so the test is whether tilting a long-only multi-asset book away from the lottery-like names and toward the unloved ones ranks returns at all.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **4/5** | Both sides are named and the theory (lottery preference, compensation for drop risk) predicts the sign; the weak point is that skewness also proxies for carry and crash exposure. |
+| Durability | **3/5** | Published 2018–2019 on samples from the late 1980s; a behavioural preference is slow to change, but the factor is small and there is little evidence after publication. |
+| Testability | **4/5** | All 18 ETFs are in the lake and the core pool and the score needs only daily returns; but 18 names in five clusters leave a modest cross-section, and the full set starts only in 2012 (CPER). |
+
+**Evidence so far.** Published, not ours: Fernandez-Perez, Frijns, Fuertes & Miffre (2018) sort commodity futures on realised skewness and report about 8% a year for buying the most negatively skewed and selling the most positively skewed, not explained by momentum, carry or basis factors. Baltas & Salinas (2019) build the same factor across equity index, government bond, currency and commodity futures and find a premium that value, momentum and carry do not span. Barberis & Huang (2008) give the lottery-preference pricing argument. Ours: nothing tested. The nearest results are [IDEA-008](#idea-008) (low beta across equity ETFs, FAIL: the premium needed shorts and leverage) and [VERDICT-016](../brain/VERDICTS.md#verdict-016) (no slow signal ranks the 12 equity ETFs, so this card uses the multi-asset set). The published premia are long-short on futures; the long-only ETF form keeps at most the long leg, which the written prior must size honestly.
+
+**To test later.** One quick screen to the 2025-03-25 clock on the 18-ETF set. Before it, on the signal alone: how often each asset class sits at the top or bottom of the rank (a fixed ordering would make this a static allocation). Choices that each count as a variant: the 252-session window, raw returns or returns scaled by each ETF's volatility, ranking across all names or within asset class. The conditional form (a skew tilt on the Track A risk-parity core) would be its own card.
 
 ---
 
