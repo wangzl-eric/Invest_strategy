@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-12: research autopilot run 11 pm — non-trial triage goal: IDEA-030's written prior; US (SOMA) leg closed at triage, no trial (week at 7 of 3)
 # 2026-11-12: research autopilot run 10 am — non-trial data goal: NY Fed SOMA Treasury holdings ingested and verified (WARN, no FAIL) for IDEA-030; no screens (week at 7 of 3)
 # 2026-11-11: UP-15 Check A — a fresh-context pre-check (spec-check skill, precheck.json) gates every recorded screen and conditional screen
 # 2026-11-11: DX31 — no paper trading until a strategy is effective; UP-10 dropped, D18 canary superseded; plan documents amended
@@ -1988,3 +1989,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Research packs: `research_pack check --all` 30 OK, 5 legacy SKIP, no FAIL, no NOTE held for sign-off.
 - Files modified: alpha_research/quant_data/{connectors/soma_holdings.py, pipelines/ingest_soma_holdings.py, verify_soma_holdings.py, spec.py (HOLDINGS kind)}, tests/unit/test_soma_holdings.py (24 tests, incl. fault injection), data/verification/official/holdings/soma_treasury/2026-11-12/, docs/data/{ledger.jsonl, DATA_TRACKER.md}, knowledge/reports/IDEAS.md (IDEA-030), this tracker.
 - Status: COMPLETE (awaiting owner sign-off of the dataset)
+
+### 2026-11-12 — Research autopilot run 11 pm: non-trial triage goal, the written prior for IDEA-030
+- Week of 2026-11-09 holds 7 screens against the DX23 budget of 3, so no spec ran. Research Inbox empty, no pre-registered spec, no owner comment, no open research PR. Of the three queue tops, IDEA-015 and IDEA-014 were closed in run 9; the run wrote the prior owed for IDEA-030 (SOMA WAM drift, tilt TLT against IEF), the only alpha card left as dispatchable.
+- Prior: expected monthly IC about 0.03–0.05 if the thesis held (supply effects in the literature work over years and purchases are priced at announcement; IDEA-016's reserve-drain state had IC 0.04 outside QE). On 249 months to the 2025-03-25 clock that is $t \approx 0.5$–$0.8$, against a bar of about $t \ge 2.2$ for a fifth `rates_curve` spec; the 12-month WAM change has 12 sign runs, so about a dozen independent episodes. Chance of clearing the screen under 10% with the thesis true.
+- Finding on the signal itself (holdings only, no returns looked at): on SOMA the WAM does not measure duration demand. The 12-month change in WAM and in maturity-weighted par agree in sign in 53% of months (correlation 0.00): in 2020 WAM fell while the Fed absorbed the most duration on record; in 2023–24 WAM rose while runoff returned duration to the market. The card's rule assumes a holder of constant size. The right measure for the Fed is the announced QE/QT stock (IDEA-042's object, inside the thesis's own `qe_expanding` failure condition).
+- Decision: IDEA-030's US leg closed at triage, no trial. The card stays `unvalidated` for its other legs (GPIF, APF, insurers), which wait on holdings files and non-US long-end instruments. The SOMA dataset stays in the lake for IDEA-042 and as a regime series; its owner sign-off is still open.
+- Consequence: no alpha card is both testable now and worth a trial. The week of 2026-11-16 (budget 3) needs new documented-tier or book-improvement cards, Research Inbox ideas, or an unblock (UP-5, UP-6).
+- Lessons used: VERDICT-014, SCREEN-053, SCREEN-055 / IDEA-016, IDEA-005, IDEA-049 review. New lesson: before a test, check on the signal alone that it measures what the thesis names; a ratio (WAM) of a holder whose size changes is not its demand.
+- Research packs: `research_pack check --all` all OK, 5 legacy SKIP, no FAIL, no NOTE held for sign-off.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-030 triage note), this tracker.
+- Status: COMPLETE
