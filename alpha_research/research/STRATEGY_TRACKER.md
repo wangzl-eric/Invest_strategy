@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-13: UP-17 closed — clean-up finished on the owner's go (merged branches, worktrees, duplicate files); PRs #110 and #113 closed under DX21; tracked coverage data file dropped
 # 2026-11-12: research autopilot run 11 pm — non-trial triage goal: IDEA-030's written prior; US (SOMA) leg closed at triage, no trial (week at 7 of 3)
 # 2026-11-12: UP-17 Round 0 — research PR stack landed on main (PR #119 carrying #106–#109, #111, #112, #115); DX32 stack governance (author / PM / reviewer); autopilot paused for the landing and resumed
 # 2026-11-12: research autopilot run 10 am — non-trial data goal: NY Fed SOMA Treasury holdings ingested and verified (WARN, no FAIL) for IDEA-030; no screens (week at 7 of 3)
@@ -2047,3 +2048,44 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Research packs: `research_pack check --all` all OK, 5 legacy SKIP, no FAIL, no NOTE held for sign-off.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-030 triage note), this tracker.
 - Status: COMPLETE
+
+### 2026-11-12 — UP-17 clean-up: merged branches, clean worktrees and duplicate files removed
+- The owner approved the clean-up lists (reply: "按清单删除"). Every item was checked again against
+  the current state before it was removed.
+- Removed: 104 merged branches on GitHub (each only if still at its recorded commit); 47 local copies
+  of GitHub pull refs (`pr/11`–`pr/59`); 119 merged local branches (safe delete); 16 merged, clean
+  worktrees (no force); 432 duplicate files under `data/research_browser/` (byte-identical to their
+  originals, moved to the Trash) and 43 empty duplicate folders.
+- Correction to the entry above: the "151 merged remote branches" were 104 branches on GitHub plus
+  those 47 local pull-ref copies.
+- Kept: every unmerged branch; the worktrees of the three open PRs; one worktree with stuck test
+  processes and three with uncommitted work, together with the 7 merged local branches they used.
+- Restore: the name and commit of every removed ref are in a local, git-ignored restore map; all of
+  the commits are in `main`.
+- Files modified: none in the repository (this entry was written on 2026-11-13).
+- Status: COMPLETE
+
+### 2026-11-13 — UP-17 closed: remaining clean-up on the owner's go; PRs #110 and #113 closed (DX21)
+- The owner approved six listed items (reply: "都按建议办").
+- PR #110 (report charts, RF-REPORT-1) and PR #113 (strategy taxonomy, RF-TAXO-1) are closed without
+  merging: both are features of the kind DX21 froze until a stream passes the gates unforced. Their
+  branches are kept, so either PR can be reopened.
+- Three pytest processes stuck since 2026-11-01 were ended and the merged worktree that held them
+  was removed.
+- Three old worktrees held uncommitted work. It was saved before the worktrees were removed: one
+  patch per worktree (checked: commit plus patch gives exactly the saved tree), a tarball of the
+  untracked files, and a local ref `refs/rescue/2026-11-13/<worktree>`. Contents: futures-chain work
+  from October (`trim_pre_launch`, `get_active_futures`, six data-ledger lines); a weekly-digest
+  script with tests (WP-2.5); a rework of the `quant_data.api` cache from September
+  (`DataCoverageError`). None of these names exists on `main`; none of it was landed or judged here.
+- The 6 merged local branches of those four worktrees were deleted (safe delete). Two leftover
+  duplicate verification reports, equal to their originals apart from a final newline, went to the
+  Trash.
+- Repo hygiene: the coverage data file `.coverage.192_168_1_20.pid61344…` was tracked by mistake and
+  test runs kept deleting it, so every checkout looked dirty. It is removed from git and
+  `.coverage.*` is in `.gitignore`.
+- Not done: no screen, condition test or review was run; no gate, threshold, risk limit or config
+  value was changed. The SOMA dataset still waits for the owner's sign-off; UP-18 (audit script)
+  waits for the owner's go.
+- Files modified: .gitignore, this tracker; `.coverage.192_168_1_20.pid61344.Xgy6jcax.HNQIp837rWOh` deleted.
+- Status: COMPLETE (UP-17)
