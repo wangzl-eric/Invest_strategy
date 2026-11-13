@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-14: research autopilot run 14 am — non-trial cards goal, first use of the idea feed (DX36): IDEA-060 (in contango the commodity holder is the payer; the curve state as a gate on a book's commodity sleeve) written; dated triage note on IDEA-053; no screens (week at 7 of 3)
 # 2026-11-13: DX37 — data needs: one list built from the cards' `blocked by:` lines, reviewed by the owner every Saturday
 # 2026-11-13: interactive research walkthrough with the owner — IDEA-059 (a lagging index catches up to its twin) written from the research brief and closed at triage on power and prior, no trial
 # 2026-11-13: DX36 — sell-side reports as an idea source: a local idea feed (daily, plus history back to August) that the research autopilot reads first when it writes a new card
@@ -2323,4 +2324,42 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   forced-selling form would need (two free, two paid with price not checked) for the Saturday list.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-059, reciprocal edges on IDEA-022 and IDEA-052,
   table row, pass note), this tracker.
+- Status: COMPLETE
+
+### 2026-11-14 — Research autopilot run 14 am: one card from the idea feed (IDEA-060), a note on IDEA-053; no trial
+- **Goal (non-trial, kind cards).** Does the idea feed (DX36) hold a mechanism with a named payer, a
+  weeks-to-months horizon and an ETF form that is not already a card or settled by a verdict? The week
+  of 2026-11-09 is at 7 of 3 screens (DX23), so nothing ran: no screen, no condition test, no review.
+- **Process audit (DX34).** RED — 1 failed, 6 passed. Check 4a: the ledger lists 26 screens, the
+  research index 22. Reported, not repaired.
+- **Earlier PRs.** The branches of PR #127 (DX37 tracker entry) and PR #126 (IDEA-059 walkthrough) were
+  merged unchanged into this run's branch; the tracker conflict (both sides appending) kept both sides.
+- **Feed.** Five reports read, best first. One gave a card and a note; four gave no card (single stocks,
+  bank-only positioning data, or a mechanism a verdict already settles: VERDICT-014, VERDICT-015,
+  IDEA-052, IDEA-040). No title, house name, wording or figure of a report is in the repo, other than
+  one figure cited as "research brief, 2026-11-13" and marked as a ceiling.
+- **New card IDEA-060 · contango-makes-the-commodity-holder-the-payer** (`regime`, role conditioner,
+  family `carry`, data `reachable`, 11/15). The economics: when a storable commodity is plentiful the
+  curve rises with maturity by about the cost of storing and financing it, and the holder of a rolled
+  long position pays that cost each month; when it is scarce, users and hedging producers pay the
+  holder. The always-invested allocator is the payer in contango. The form: hold a book's energy
+  commodities (USO, GSG) only while the crude curve's one-year slope is backwardated, otherwise park
+  the weight in short Treasuries; a conditional test on the Track A risk-parity core.
+- **Signal alone (2010-06 to 2025-03-25, no return paired with the state).** Crude was backwardated at
+  52% of month-ends with 13 changes of sign, about seven spells of each state. Copper 11%, gold never,
+  silver 1%. So the lake supports a crude-oil gate with about seven independent episodes, too few for a
+  trial. The card is `waiting on dataset`: the free EIA history of the first four NYMEX crude contracts
+  (and the other energy contracts), for a replication on about 40 years before any trial (DX37 line on
+  the card).
+- **Note on IDEA-053** (after the result, not a re-test; its FAIL stands). The five-ETF carry rank was
+  close to a fixed ordering: gold and silver curves are the interest rate and never backwardate,
+  natural gas front-to-next carry is its seasonal shape. A later carry test should measure carry over a
+  full year of the curve or adjust for the season, and expect only part of the carry to be earned. The
+  futures form waits on UP-6.
+- **Lessons used.** VERDICT-014 (a gate on a book, not a standalone long-only score); SCREEN-053 (the
+  follow-up it named, as its own card, its 8 trials counted); run 11 (signal-alone check first);
+  VERDICT-016 and run 13 (state the power honestly); SCREEN-036 / SCREEN-048 (sizing refinements of the
+  same book did not help); IDEA-016 (every variant counts).
+- Files modified: `knowledge/reports/IDEAS.md`, this tracker. Local only (git-ignored): the feed's
+  `used.json`.
 - Status: COMPLETE
