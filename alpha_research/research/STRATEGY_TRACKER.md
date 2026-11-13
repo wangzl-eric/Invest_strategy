@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-13: DX37 — data needs: one list built from the cards' `blocked by:` lines, reviewed by the owner every Saturday
 # 2026-11-13: DX36 — sell-side reports as an idea source: a local idea feed (daily, plus history back to August) that the research autopilot reads first when it writes a new card
 # 2026-11-13: DX35 — research-autopilot reports put the economic logic ahead of the statistics; new cards need a named payer or a paid risk; quantpaper.com added as a public paper source
 # 2026-11-13: research autopilot run 13 pm — non-trial triage goal: written priors for IDEA-058 (cross-asset skew) and IDEA-057 (variance-scaled book); both closed at triage, no trial (week at 7 of 3)
@@ -2262,5 +2263,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   installed). The library's daily allowance counts every API call, listings included; the testing on
   2026-11-13 used the day's allowance up. Reports longer than 240,000 characters are read in part.
 - First unattended run: after the brief of Monday 2026-11-16. Recorded as Notion decision DX36.
+- Files modified: this tracker only.
+- Status: COMPLETE
+
+### 2026-11-13 — DX37: one weekly list of data needs for the owner
+- **Why.** The owner (2026-11-13), after a research walkthrough closed a card at triage: where an idea
+  cannot be tested because data is missing, gather the needs into one list, reviewed once a week, to
+  decide whether a new data subscription is worth it.
+- **How it works.** The card is the record: its `*triage:*` line names each missing dataset or
+  instrument after `blocked by:` as free (with its source) or paid (with a vendor if known), and what
+  it would let us test. The Saturday research review (a scheduled task outside the repo) compiles one
+  list from those lines, the UP-16 requirement list (DX30) and the week's autopilot notes, grouped by
+  dataset in three tables: paid (the owner decides), free (we ingest and verify, the owner signs off),
+  and not a data purchase (instrument or engine work, or data that does not exist). Nobody asks for a
+  purchase anywhere else. The owner buys personally (DX30) within the data cap (DX22). Prices are
+  never guessed.
+- **State today.** 21 cards carry a data or instrument blocker on their triage line. About half of
+  them wait on free data that has not been ingested (FRED series, BLS CPI components, Philadelphia Fed
+  survey dispersion, Cboe index history, TreasuryDirect, Ministry of Finance disclosures); the paid
+  needs are option and implied-volatility history, a wider futures cross-section, swap curves,
+  forecast vintages, corporate debt maturities and licensed trend indices; the rest need an
+  instrument or an engine work package (UP-5, UP-6, an options P&L model) or data that does not exist.
+- **Prompts changed (outside the repo).** Weekly research review: a "Data needs" section. Research
+  autopilot: the wording of a data blocker on the triage line. No code, no config, no gate changed.
+- First list: Saturday 2026-11-14. Decision DX37 (the Notion connector was down when this was
+  written; the Decisions row is still to be added).
 - Files modified: this tracker only.
 - Status: COMPLETE
