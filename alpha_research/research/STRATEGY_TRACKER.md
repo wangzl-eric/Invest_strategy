@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-13: interactive research walkthrough with the owner — IDEA-059 (a lagging index catches up to its twin) written from the research brief and closed at triage on power and prior, no trial
 # 2026-11-13: DX36 — sell-side reports as an idea source: a local idea feed (daily, plus history back to August) that the research autopilot reads first when it writes a new card
 # 2026-11-13: DX35 — research-autopilot reports put the economic logic ahead of the statistics; new cards need a named payer or a paid risk; quantpaper.com added as a public paper source
 # 2026-11-13: research autopilot run 13 pm — non-trial triage goal: written priors for IDEA-058 (cross-asset skew) and IDEA-057 (variance-scaled book); both closed at triage, no trial (week at 7 of 3)
@@ -2263,4 +2264,37 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   2026-11-13 used the day's allowance up. Reports longer than 240,000 characters are read in part.
 - First unattended run: after the brief of Monday 2026-11-16. Recorded as Notion decision DX36.
 - Files modified: this tracker only.
+- Status: COMPLETE
+
+### 2026-11-13 — Research walkthrough with the owner: IDEA-059, a lagging index catches up to its twin (closed at triage)
+
+- Why: the owner asked (2026-11-13) to see the research thinking on one concrete idea, step by step,
+  not only the signal statistics. One idea from the local idea feed (DX36) taken through the
+  process with the reasoning shown at each step; the feed entry was claimed first so the autopilot
+  would not card it too.
+- Economic chain (written before any data): a one-month gap between two indices that normally move
+  together (Nasdaq-100, S&P 500, Russell 2000) is either pressure (price-insensitive selling of one
+  index) or information; the liquidity provider is paid if pressure, and carries a regime-break left
+  tail. Earns both (mispricing + left-tail premium). Strongest objection, from the literature: the
+  one-month reversal is a single-stock, within-industry effect (Jegadeesh 1990; Lehmann 1990; Da, Liu
+  & Schaumburg 2014; Hameed & Mian 2015), while industry and style spreads continue at one month
+  (Moskowitz & Grinblatt 1999; Barberis & Shleifer 2003); index pairs are style spreads.
+- Signal alone (no forward return paired with the score): |z| >= 1 on the 21-session spread
+  (504-session z) fires on about 30% of days per pair, 120–150 independent episodes per pair
+  2001/2002 to the 2025-03-25 clock, evenly spread over the years; many |z| >= 2 episodes start in
+  information events (2008, the 2022 rate shock, March 2023 banks), few in forced-selling moments.
+- Process slip, disclosed on the card: the check printed the lag-21 autocorrelation of the z-score,
+  which is in effect the in-sample one-month reversal (+0.01 Nasdaq–S&P, −0.11 Russell–S&P, −0.06
+  Nasdaq–Russell). Seen after the prior was set; it does not change the decision, but the
+  Russell–S&P pair on 2002–2025 is no longer a clean test.
+- Written prior (DX23): if true, a monthly reversal of the spread of 0.05 (0.10 at most), expected
+  t 0.8 (1.7) against a bar near t 2.8 (honest n_trials 24: three pairs × four trigger forms × ETF
+  tilt or futures spread). **Closed at triage, no trial.** Reopen only as a new card keyed to
+  identified forced-flow dates.
+- Data found: QQQ is not in the verified lake (XLK is, but is not tradable); NQ/ES/RTY settles are
+  verified from 2010 (RTY 2017) but the screen has no futures-price loader.
+- No screen, condition test or review was run; no spec was written. No sell-side text, figure or
+  house name entered the repo.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-059, reciprocal edges on IDEA-022 and IDEA-052,
+  table row, pass note), this tracker.
 - Status: COMPLETE
