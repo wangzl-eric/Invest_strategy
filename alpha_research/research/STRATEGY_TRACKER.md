@@ -1,4 +1,6 @@
 # Strategy Tracker
+# 2026-11-13: DX36 — sell-side reports as an idea source: a local idea feed (daily, plus history back to August) that the research autopilot reads first when it writes a new card
+# 2026-11-13: DX35 — research-autopilot reports put the economic logic ahead of the statistics; new cards need a named payer or a paid risk; quantpaper.com added as a public paper source
 # 2026-11-13: research autopilot run 13 pm — non-trial triage goal: written priors for IDEA-058 (cross-asset skew) and IDEA-057 (variance-scaled book); both closed at triage, no trial (week at 7 of 3)
 # 2026-11-13: UP-18 daily run (DX34) — the process audit is now the first step of every research-autopilot run; reported in the run report, never repaired
 # 2026-11-13: UP-18 process audit — one command, six checks, red or green, no model (`python -m alpha_research.audit`); first real run red on a research index four screens behind the ledger
@@ -2200,4 +2202,65 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   threshold or config value was changed.
 - No screen, condition test or review was run; no spec was written.
 - Files modified: knowledge/reports/IDEAS.md (triage lines of IDEA-057 and IDEA-058), this tracker.
+- Status: COMPLETE
+
+### 2026-11-13 — DX35: economic logic ahead of the statistics in autopilot reports; quantpaper.com as a paper source
+- **Why.** The owner (2026-11-13): the autopilot emails read mostly as signal statistics; at low
+  trading frequency the economic meaning of an idea matters more, and the reports should discuss it.
+  The cards already carry it (Thesis and Mechanism blocks, DX16); the report format did not ask for it.
+- **What changed (the research-autopilot prompt, outside the repo; no code, no config).**
+  - Report (step 8): a section `经济逻辑` before any statistic — what starts the effect, who pays and
+    who is paid, risk premium or mispricing or both, why it lasts, why it suits a holding period of
+    weeks to months, what would switch it off, and the papers it rests on. After the result, a section
+    `结果的经济含义`: which link of the chain the result speaks to, and which reading fits best
+    (mechanism not there / there but not earnable with our instruments, costs or long-only limit /
+    the test could not tell). It is marked as a reading made after the result and is never a reason
+    to re-run or adjust a spec. A card closed at triage gets the same reading.
+  - Step 4: the economic chain is written into `current_goal.json` before the prior and before any
+    result is seen. The RF-AUTO note carries a short form.
+  - New cards written by the autopilot (steps 3e and 3f): a named payer or a paid risk (Economic
+    rationale 4 or 5) and a horizon of weeks to months; a paper that only shows a predictor or a model
+    fit is not carded as alpha (a useful method may be a `process` card).
+  - Source added for new cards: `quantpaper.com`, a search index over arXiv quantitative-finance
+    papers. The paper itself is read and cited; the site's machine-written summary is a pointer only;
+    evidence stays `novel`.
+- **Unchanged.** Gates, kill thresholds, quick-screen thresholds, risk limits, the weekly trial
+  budget, the pre-check and the order in which a run picks its goal (a–d).
+- **Note on the source.** On 2026-11-13 the site listed 601 papers, the newest dated 2026-05-07, most
+  of them machine-learning work; a keyword search for "risk premium" returned 5. It is a way to find
+  papers, not a source of economic argument. The owner said more sites may follow.
+- First run under the new format: 2026-11-14 01:00 SGT. Recorded as Notion decision DX35.
+- Files modified: this tracker only (the prompt lives outside the repo; its earlier text is kept
+  beside the other prompt backups as `SKILL.before-DX35.2026-11-13.md`).
+- Status: COMPLETE
+
+### 2026-11-13 — DX36: an idea feed from sell-side reports, read first when the autopilot writes a card
+- **Why.** The owner (2026-11-13): ideas should also come from industry research reports, which carry
+  the economic argument (who pays, why it lasts) that a paper index does not. The morning brief already
+  reads a shared report library, but it picks the notes that explain the day's market; in seven run
+  days it read 39 of 966 listed reports, and most strategy and quant notes went unread.
+- **Trial (10 reports, owner's go).** 8 were read for mechanisms, 2 were image-only PDFs. Result: about
+  4 new mechanisms testable with data we have (an extreme lag between two highly correlated indices
+  that closes; a reversal state after crowded momentum; a year-end currency season; currency fragility
+  where foreign equity holdings are large against reserves), about 6 that add method or evidence to
+  existing cards (IDEA-033, 037, 040, 053, 058), and the rest needing bank-only data or single stocks.
+  None is carded yet and none is tested.
+- **What was built (local and git-ignored; nothing of it is in this repo).** A code-only job that runs
+  after each weekday brief: it scores report titles for idea content with a cheap model, reads up to
+  2 recent and 6 older reports a day, and writes one digest per report (mechanisms, economic chain,
+  what it earns, evidence, signal sketch, data needed, when it fails) and an index. The library's
+  history goes back to August 2026 and is catalogued a few day-folders per run.
+- **Autopilot prompt (outside the repo).** Step 3e reads the feed's index first, takes the best unused
+  report whose mechanism is not already a card or settled by a verdict, writes the card in our own
+  words and records what it used. The DX35 rule stands: a named payer or a paid risk, no bank-only
+  data, no single stocks. A method that explains an earlier failure goes on that card as a note.
+- **Unchanged.** Report text, titles, house names and digests never enter the repo, Notion, a push or
+  an email; a card's source line is only "research brief, <date>". Gates, thresholds, risk limits,
+  the weekly trial budget and the pre-check are as they were. The feed's figures are a bank's own
+  in-sample numbers and count as a ceiling in a written prior, not as our evidence.
+- **Known limits.** About one report in five is an image-only PDF and is skipped (no OCR tool is
+  installed). The library's daily allowance counts every API call, listings included; the testing on
+  2026-11-13 used the day's allowance up. Reports longer than 240,000 characters are read in part.
+- First unattended run: after the brief of Monday 2026-11-16. Recorded as Notion decision DX36.
+- Files modified: this tracker only.
 - Status: COMPLETE
