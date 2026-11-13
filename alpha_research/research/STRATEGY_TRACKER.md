@@ -2295,6 +2295,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   verified from 2010 (RTY 2017) but the screen has no futures-price loader.
 - No screen, condition test or review was run; no spec was written. No sell-side text, figure or
   house name entered the repo.
+- Data needs (DX37, same day): the card's *data needs:* line lists the datasets the uncarded
+  forced-selling form would need (two free, two paid with price not checked) for the Saturday list.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-059, reciprocal edges on IDEA-022 and IDEA-052,
   table row, pass note), this tracker.
 - Status: COMPLETE

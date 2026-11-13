@@ -2178,6 +2178,12 @@ The source note evidences the second half without stating it: in its 1-month gri
 **Evidence so far.** Published, not ours: single-stock one-month reversal (Jegadeesh 1990; Lehmann 1990), explained as liquidity provision (Campbell, Grossman & Wang 1993; Nagel 2012, profits rise with VIX); price pressure from index reweighting that reverses (Greenwood 2005). Against it at this level: industry momentum is strongest at the one-month lag (Moskowitz & Grinblatt 1999); stock reversal is a within-industry effect (Da, Liu & Schaumburg 2014; Hameed & Mian 2015); pairs divergences driven by news do not converge (Engelberg, Gao & Jagannathan 2009); style investing predicts short-run continuation and long-run reversal (Barberis & Shleifer 2003). Ours: the market-wide forced-selling version failed ([IDEA-052](#idea-052), SCREEN-052); this card closed at triage on power.
 
 **To test later.** Only as a different object: the spread around identified forced-flow dates (index reconstitutions, special rebalances, estimated leveraged-ETF rebalancing on large days), with QQQ ingested and verified first or a futures-price loader for NQ/ES/RTY; tested out of sample or in another index pair, never on the Russell–S&P pair over 2002–2025 (seen, see the process note).
+*data needs:* 2026-11-13 (DX37) · the forced-selling form ("does a lag caused by identified price-insensitive selling close?") is a different test and is **not carded yet**; it would be blocked by:
+  - dataset: index reconstitution and special-rebalance dates for the Russell indices and the Nasdaq-100 (free, index providers' public announcements) — marks the days index funds must trade, so a lag can be tied to a known forced flow
+  - dataset: QQQ daily bars, ingested and verified (free, yfinance) — the Nasdaq leg on the ETF side, which the verified lake does not hold
+  - dataset: daily shares-outstanding history of the leveraged and inverse ETFs on these indices — TQQQ/SQQQ, UPRO/SPXU, TNA/TZA (paid, vendor not chosen; price not checked) — sizes the end-of-day rebalancing these funds must do each day, the most frequent forced flow on these indices
+  - dataset: weekly fund flows of technology and small-cap style funds (paid, e.g. EPFR; price not checked) — shows whether a lag came with redemptions, i.e. pressure rather than news
+  - (not a dataset) a futures-price loader for NQ/ES/RTY in the signal bundle, for the two-sided spread form
 
 ---
 
