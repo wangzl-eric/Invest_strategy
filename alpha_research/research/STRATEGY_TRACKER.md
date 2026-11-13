@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-13: UP-18 daily run (DX34) — the process audit is now the first step of every research-autopilot run; reported in the run report, never repaired
 # 2026-11-13: UP-18 process audit — one command, six checks, red or green, no model (`python -m alpha_research.audit`); first real run red on a research index four screens behind the ledger
 # 2026-11-13: research autopilot run 12 am — non-trial cards goal: IDEA-057 (scale a fixed-weight book by its own variance) and IDEA-058 (negative skew is paid across asset classes) written; no screens (week at 7 of 3)
 # 2026-11-13: UP-17 closed — clean-up finished on the owner's go (merged branches, worktrees, duplicate files); PRs #110 and #113 closed under DX21; tracked coverage data file dropped
@@ -2142,3 +2143,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `alpha_research/audit/{__init__,__main__,checks,sources}.py` (new),
   `tests/unit/test_process_audit.py` (new, 92 tests), `CLAUDE.md` (command list), this tracker.
 - Status: COMPLETE (the command and its tests); UP-1, UP-2 and the daily run are separate items.
+
+### 2026-11-13 — UP-18: the audit runs at the start of every autopilot run (DX34)
+- The owner asked for the process audit to be added to the research autopilot (reply to "add the
+  audit to the start of every autopilot run?"). Recorded as decision DX34 in Notion.
+- The scheduled task's prompt (kept outside the repo) gained step 0b: right after the lock, on fresh
+  `origin/main`, run `python -m alpha_research.audit --notion-experiments <N>` once, with N = the
+  Experiments rows with Test type Quick screen or Conditional gate and Stage Ran or Reviewed. The
+  result line and every failed or not-run check go, word for word, into the RF-AUTO note and the run
+  report. Nothing else in the prompt changed (diffed against the version before the edit).
+- Report only: the autopilot never edits a card, a spec, the ledger, a pre-check, the index or a
+  status to turn a check green, and never changes `alpha_research/audit/`. A red audit does not stop
+  the run and does not change the goal; failed checks are listed under what waits on the owner.
+- Trial run of the same command on main `73bb555` (2026-11-13 08:20 SGT): RED, 1 failed, 6 passed —
+  check 4a, the research index four screens behind the ledger (not repaired); Notion count 26 =
+  ledger 26. First scheduled run with the audit: 2026-11-13 13:00 SGT. Until the index is
+  regenerated, every run report will carry that red check.
+- This covers the once-a-day clause of UP-18's acceptance. The every-PR clause still needs CI (UP-2).
+- No screen, condition test or review was run; no gate, threshold, risk limit or config value was
+  changed.
+- Files modified: this tracker only (the prompt and its backup are local, outside the repo).
+- Status: COMPLETE
