@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-13: research autopilot run 13 pm — non-trial triage goal: written priors for IDEA-058 (cross-asset skew) and IDEA-057 (variance-scaled book); both closed at triage, no trial (week at 7 of 3)
 # 2026-11-13: UP-18 daily run (DX34) — the process audit is now the first step of every research-autopilot run; reported in the run report, never repaired
 # 2026-11-13: UP-18 process audit — one command, six checks, red or green, no model (`python -m alpha_research.audit`); first real run red on a research index four screens behind the ledger
 # 2026-11-13: research autopilot run 12 am — non-trial cards goal: IDEA-057 (scale a fixed-weight book by its own variance) and IDEA-058 (negative skew is paid across asset classes) written; no screens (week at 7 of 3)
@@ -2163,4 +2164,40 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - No screen, condition test or review was run; no gate, threshold, risk limit or config value was
   changed.
 - Files modified: this tracker only (the prompt and its backup are local, outside the repo).
+- Status: COMPLETE
+
+### 2026-11-13 — Research autopilot run 13 pm: non-trial triage goal, written priors for IDEA-058 and IDEA-057
+
+- Goal (kind triage): are IDEA-058 (cross-asset skew rank on the 18 Track A ETFs) and IDEA-057
+  (scale the 60/40 book by its own variance) worth one of next week's three trials? Week of
+  2026-11-09 at 7 of 3 screens (DX23), so nothing could run in any case. Done-when: each card
+  carries its dated four-part prior and a decision; integrity green.
+- Process audit (step 0b): RED — 1 failed, 6 passed. Check 4a: ledger 26 screens, research index
+  22 (`credit_equity_wedge_idea017`, `oil_beta_diffusion_idea055`, `oil_shock_idea054`,
+  `seasonality_xs_idea056` missing from the index). Reported, not repaired (DX34).
+- IDEA-058, signal-alone check (no forward return paired with the score): the rank is not a fixed
+  ordering of asset classes (fixed per-asset effect 12–14% of rank variance, time-varying class
+  average 36%, rank autocorrelation 0.87 at one rebalance and 0.19 at twelve), and it overlaps
+  little with momentum (0.09) or inverse volatility (−0.19). The card's fourth failure condition
+  does not bite.
+- IDEA-058, prior: the published premium is a within-class sort on futures (gross Sharpe 0.39 /
+  0.44 / 0.00 / 0.57 for equity index, bond, currency, commodity futures; about IC 0.03 a month per
+  class). Across 18 ETFs our estimate is IC 0.012–0.02. A placebo run (random scores with the
+  skew rank's persistence) puts the standard error of the mean rank IC on this set at 0.017 over
+  214 rebalances, so expected t is 0.7–1.2 (1.7 at full published strength) against a bar near
+  t 2.6 (honest n_trials 15, and the family adjustment pads to n_trials). **ETF form closed at
+  triage, no trial**; the within-class futures form waits on UP-6.
+- IDEA-057, prior: capped at 1 the scale gives up the levered calm months of Moreira & Muir; our
+  estimate is an appraisal ratio of 0.10–0.20 a year, t 0.5–0.9 on 21 years (1.5 at the paper's
+  full levered strength) against a bar near t 2.8 (honest n_trials 23). **Closed at triage, no
+  trial.**
+- Lesson: on the 18-ETF set a monthly rank IC has a standard error of about 0.017, so a spec needs
+  IC 0.026 to reach t 1.5 as a family's first single-variant spec and 0.041–0.047 at the trial
+  counts our specs have carried (8 to 23). Published cross-asset premia are about IC 0.03 gross on
+  futures. A documented premium at its published strength therefore cannot clear the screen on
+  this universe; this extends VERDICT-016 (little room on 12 equity ETFs) to the multi-asset set
+  and is an input to UP-6 (futures breadth) and UP-8 (the funnel's measured power). No gate,
+  threshold or config value was changed.
+- No screen, condition test or review was run; no spec was written.
+- Files modified: knowledge/reports/IDEAS.md (triage lines of IDEA-057 and IDEA-058), this tracker.
 - Status: COMPLETE
