@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-13: DX35 — research-autopilot reports put the economic logic ahead of the statistics; new cards need a named payer or a paid risk; quantpaper.com added as a public paper source
 # 2026-11-13: research autopilot run 13 pm — non-trial triage goal: written priors for IDEA-058 (cross-asset skew) and IDEA-057 (variance-scaled book); both closed at triage, no trial (week at 7 of 3)
 # 2026-11-13: UP-18 daily run (DX34) — the process audit is now the first step of every research-autopilot run; reported in the run report, never repaired
 # 2026-11-13: UP-18 process audit — one command, six checks, red or green, no model (`python -m alpha_research.audit`); first real run red on a research index four screens behind the ledger
@@ -2200,4 +2201,34 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   threshold or config value was changed.
 - No screen, condition test or review was run; no spec was written.
 - Files modified: knowledge/reports/IDEAS.md (triage lines of IDEA-057 and IDEA-058), this tracker.
+- Status: COMPLETE
+
+### 2026-11-13 — DX35: economic logic ahead of the statistics in autopilot reports; quantpaper.com as a paper source
+- **Why.** The owner (2026-11-13): the autopilot emails read mostly as signal statistics; at low
+  trading frequency the economic meaning of an idea matters more, and the reports should discuss it.
+  The cards already carry it (Thesis and Mechanism blocks, DX16); the report format did not ask for it.
+- **What changed (the research-autopilot prompt, outside the repo; no code, no config).**
+  - Report (step 8): a section `经济逻辑` before any statistic — what starts the effect, who pays and
+    who is paid, risk premium or mispricing or both, why it lasts, why it suits a holding period of
+    weeks to months, what would switch it off, and the papers it rests on. After the result, a section
+    `结果的经济含义`: which link of the chain the result speaks to, and which reading fits best
+    (mechanism not there / there but not earnable with our instruments, costs or long-only limit /
+    the test could not tell). It is marked as a reading made after the result and is never a reason
+    to re-run or adjust a spec. A card closed at triage gets the same reading.
+  - Step 4: the economic chain is written into `current_goal.json` before the prior and before any
+    result is seen. The RF-AUTO note carries a short form.
+  - New cards written by the autopilot (steps 3e and 3f): a named payer or a paid risk (Economic
+    rationale 4 or 5) and a horizon of weeks to months; a paper that only shows a predictor or a model
+    fit is not carded as alpha (a useful method may be a `process` card).
+  - Source added for new cards: `quantpaper.com`, a search index over arXiv quantitative-finance
+    papers. The paper itself is read and cited; the site's machine-written summary is a pointer only;
+    evidence stays `novel`.
+- **Unchanged.** Gates, kill thresholds, quick-screen thresholds, risk limits, the weekly trial
+  budget, the pre-check and the order in which a run picks its goal (a–d).
+- **Note on the source.** On 2026-11-13 the site listed 601 papers, the newest dated 2026-05-07, most
+  of them machine-learning work; a keyword search for "risk premium" returned 5. It is a way to find
+  papers, not a source of economic argument. The owner said more sites may follow.
+- First run under the new format: 2026-11-14 01:00 SGT. Recorded as Notion decision DX35.
+- Files modified: this tracker only (the prompt lives outside the repo; its earlier text is kept
+  beside the other prompt backups as `SKILL.before-DX35.2026-11-13.md`).
 - Status: COMPLETE
