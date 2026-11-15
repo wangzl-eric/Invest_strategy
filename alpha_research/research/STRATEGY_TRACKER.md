@@ -1,4 +1,8 @@
 # Strategy Tracker
+# 2026-11-15: research autopilot run 15 am — non-trial data goal for IDEA-060: source check of the free EIA history of NYMEX energy futures (frozen at 2024-04-05, crude from 1983); nothing ingested yet (run cut by the time cap); no screens (week at 7 of 3)
+# 2026-11-14: research autopilot run 14 am — non-trial cards goal, first use of the idea feed (DX36): IDEA-060 (in contango the commodity holder is the payer; the curve state as a gate on a book's commodity sleeve) written; dated triage note on IDEA-053; no screens (week at 7 of 3)
+# 2026-11-13: DX37 — data needs: one list built from the cards' `blocked by:` lines, reviewed by the owner every Saturday
+# 2026-11-13: interactive research walkthrough with the owner — IDEA-059 (a lagging index catches up to its twin) written from the research brief and closed at triage on power and prior, no trial
 # 2026-11-13: DX36 — sell-side reports as an idea source: a local idea feed (daily, plus history back to August) that the research autopilot reads first when it writes a new card
 # 2026-11-13: DX35 — research-autopilot reports put the economic logic ahead of the statistics; new cards need a named payer or a paid risk; quantpaper.com added as a public paper source
 # 2026-11-13: research autopilot run 13 pm — non-trial triage goal: written priors for IDEA-058 (cross-asset skew) and IDEA-057 (variance-scaled book); both closed at triage, no trial (week at 7 of 3)
@@ -2264,3 +2268,144 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - First unattended run: after the brief of Monday 2026-11-16. Recorded as Notion decision DX36.
 - Files modified: this tracker only.
 - Status: COMPLETE
+
+### 2026-11-13 — DX37: one weekly list of data needs for the owner
+- **Why.** The owner (2026-11-13), after a research walkthrough closed a card at triage: where an idea
+  cannot be tested because data is missing, gather the needs into one list, reviewed once a week, to
+  decide whether a new data subscription is worth it.
+- **How it works.** The card is the record: its `*triage:*` line names each missing dataset or
+  instrument after `blocked by:` as free (with its source) or paid (with a vendor if known), and what
+  it would let us test. The Saturday research review (a scheduled task outside the repo) compiles one
+  list from those lines, the UP-16 requirement list (DX30) and the week's autopilot notes, grouped by
+  dataset in three tables: paid (the owner decides), free (we ingest and verify, the owner signs off),
+  and not a data purchase (instrument or engine work, or data that does not exist). Nobody asks for a
+  purchase anywhere else. The owner buys personally (DX30) within the data cap (DX22). Prices are
+  never guessed.
+- **State today.** 21 cards carry a data or instrument blocker on their triage line. About half of
+  them wait on free data that has not been ingested (FRED series, BLS CPI components, Philadelphia Fed
+  survey dispersion, Cboe index history, TreasuryDirect, Ministry of Finance disclosures); the paid
+  needs are option and implied-volatility history, a wider futures cross-section, swap curves,
+  forecast vintages, corporate debt maturities and licensed trend indices; the rest need an
+  instrument or an engine work package (UP-5, UP-6, an options P&L model) or data that does not exist.
+- **Prompts changed (outside the repo).** Weekly research review: a "Data needs" section. Research
+  autopilot: the wording of a data blocker on the triage line. No code, no config, no gate changed.
+- First list: Saturday 2026-11-14. Decision DX37 (the Notion connector was down when this was
+  written; the Decisions row is still to be added).
+- Files modified: this tracker only.
+### 2026-11-13 — Research walkthrough with the owner: IDEA-059, a lagging index catches up to its twin (closed at triage)
+
+- Why: the owner asked (2026-11-13) to see the research thinking on one concrete idea, step by step,
+  not only the signal statistics. One idea from the local idea feed (DX36) taken through the
+  process with the reasoning shown at each step; the feed entry was claimed first so the autopilot
+  would not card it too.
+- Economic chain (written before any data): a one-month gap between two indices that normally move
+  together (Nasdaq-100, S&P 500, Russell 2000) is either pressure (price-insensitive selling of one
+  index) or information; the liquidity provider is paid if pressure, and carries a regime-break left
+  tail. Earns both (mispricing + left-tail premium). Strongest objection, from the literature: the
+  one-month reversal is a single-stock, within-industry effect (Jegadeesh 1990; Lehmann 1990; Da, Liu
+  & Schaumburg 2014; Hameed & Mian 2015), while industry and style spreads continue at one month
+  (Moskowitz & Grinblatt 1999; Barberis & Shleifer 2003); index pairs are style spreads.
+- Signal alone (no forward return paired with the score): |z| >= 1 on the 21-session spread
+  (504-session z) fires on about 30% of days per pair, 120–150 independent episodes per pair
+  2001/2002 to the 2025-03-25 clock, evenly spread over the years; many |z| >= 2 episodes start in
+  information events (2008, the 2022 rate shock, March 2023 banks), few in forced-selling moments.
+- Process slip, disclosed on the card: the check printed the lag-21 autocorrelation of the z-score,
+  which is in effect the in-sample one-month reversal (+0.01 Nasdaq–S&P, −0.11 Russell–S&P, −0.06
+  Nasdaq–Russell). Seen after the prior was set; it does not change the decision, but the
+  Russell–S&P pair on 2002–2025 is no longer a clean test.
+- Written prior (DX23): if true, a monthly reversal of the spread of 0.05 (0.10 at most), expected
+  t 0.8 (1.7) against a bar near t 2.8 (honest n_trials 24: three pairs × four trigger forms × ETF
+  tilt or futures spread). **Closed at triage, no trial.** Reopen only as a new card keyed to
+  identified forced-flow dates.
+- Data found: QQQ is not in the verified lake (XLK is, but is not tradable); NQ/ES/RTY settles are
+  verified from 2010 (RTY 2017) but the screen has no futures-price loader.
+- No screen, condition test or review was run; no spec was written. No sell-side text, figure or
+  house name entered the repo.
+- Data needs (DX37, same day): the card's *data needs:* line lists the datasets the uncarded
+  forced-selling form would need (two free, two paid with price not checked) for the Saturday list.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-059, reciprocal edges on IDEA-022 and IDEA-052,
+  table row, pass note), this tracker.
+- Status: COMPLETE
+
+### 2026-11-14 — Research autopilot run 14 am: one card from the idea feed (IDEA-060), a note on IDEA-053; no trial
+- **Goal (non-trial, kind cards).** Does the idea feed (DX36) hold a mechanism with a named payer, a
+  weeks-to-months horizon and an ETF form that is not already a card or settled by a verdict? The week
+  of 2026-11-09 is at 7 of 3 screens (DX23), so nothing ran: no screen, no condition test, no review.
+- **Process audit (DX34).** RED — 1 failed, 6 passed. Check 4a: the ledger lists 26 screens, the
+  research index 22. Reported, not repaired.
+- **Earlier PRs.** The branches of PR #127 (DX37 tracker entry) and PR #126 (IDEA-059 walkthrough) were
+  merged unchanged into this run's branch; the tracker conflict (both sides appending) kept both sides.
+- **Feed.** Five reports read, best first. One gave a card and a note; four gave no card (single stocks,
+  bank-only positioning data, or a mechanism a verdict already settles: VERDICT-014, VERDICT-015,
+  IDEA-052, IDEA-040). No title, house name, wording or figure of a report is in the repo, other than
+  one figure cited as "research brief, 2026-11-13" and marked as a ceiling.
+- **New card IDEA-060 · contango-makes-the-commodity-holder-the-payer** (`regime`, role conditioner,
+  family `carry`, data `reachable`, 11/15). The economics: when a storable commodity is plentiful the
+  curve rises with maturity by about the cost of storing and financing it, and the holder of a rolled
+  long position pays that cost each month; when it is scarce, users and hedging producers pay the
+  holder. The always-invested allocator is the payer in contango. The form: hold a book's energy
+  commodities (USO, GSG) only while the crude curve's one-year slope is backwardated, otherwise park
+  the weight in short Treasuries; a conditional test on the Track A risk-parity core.
+- **Signal alone (2010-06 to 2025-03-25, no return paired with the state).** Crude was backwardated at
+  52% of month-ends with 13 changes of sign, about seven spells of each state. Copper 11%, gold never,
+  silver 1%. So the lake supports a crude-oil gate with about seven independent episodes, too few for a
+  trial. The card is `waiting on dataset`: the free EIA history of the first four NYMEX crude contracts
+  (and the other energy contracts), for a replication on about 40 years before any trial (DX37 line on
+  the card).
+- **Note on IDEA-053** (after the result, not a re-test; its FAIL stands). The five-ETF carry rank was
+  close to a fixed ordering: gold and silver curves are the interest rate and never backwardate,
+  natural gas front-to-next carry is its seasonal shape. A later carry test should measure carry over a
+  full year of the curve or adjust for the season, and expect only part of the carry to be earned. The
+  futures form waits on UP-6.
+- **Lessons used.** VERDICT-014 (a gate on a book, not a standalone long-only score); SCREEN-053 (the
+  follow-up it named, as its own card, its 8 trials counted); run 11 (signal-alone check first);
+  VERDICT-016 and run 13 (state the power honestly); SCREEN-036 / SCREEN-048 (sizing refinements of the
+  same book did not help); IDEA-016 (every variant counts).
+- Files modified: `knowledge/reports/IDEAS.md`, this tracker. Local only (git-ignored): the feed's
+  `used.json`.
+- Status: COMPLETE
+
+### 2026-11-15 — Research autopilot run 15 am: data goal for IDEA-060, source check of the EIA futures history (cut by the time cap)
+- **Goal (non-trial, kind data).** Get the free EIA history of NYMEX energy futures settlement prices
+  (contracts 1 to 4: crude oil, heating oil, RBOB gasoline, natural gas) into the lake and verified
+  under the SOP, so that IDEA-060's replication can run on about 40 years before any trial is spent.
+  It is the dataset named on the card's `blocked by:` line (DX37). The week of 2026-11-09 is at 7 of 3
+  screens (DX23): no screen, no condition test, no review ran.
+- **How it ended.** Cut by the time cap, not done. The machine was asleep from about 01:10 to 20:45
+  SGT, so the run was past its four hours by the clock when it resumed, with the source check done and
+  no ingest code written. Nothing is in the lake and no tracker event exists for the dataset. The next
+  run continues the goal: connector, ingest, verifier with the thresholds below committed before the
+  full ingest, tests, verification report, tracker events.
+- **Process audit (DX34).** RED — 1 failed, 6 passed. Check 4a: the ledger lists 26 screens, the
+  research index 22. Reported, not repaired.
+- **Earlier PRs.** Run 14 am had stopped before its merge. Its branch (PR #128, which carries #126 and
+  #127) was merged unchanged into this run's branch.
+- **Source check (scratch sample of nine of the sixteen files; nothing written to the lake; no return
+  paired with any curve state).** The files are free and keyless, but EIA no longer publishes these
+  series: every one ends on 2024-04-05. Crude contract 1 from 1983-04-04, contracts 2 to 4 from
+  1985-01-02; natural gas from 1994-01; heating oil contract 1 from 1980-01 (thin early years),
+  contract 4 from 1994; RBOB gasoline from 2005-10. No duplicate dates, no weekend dates, no nulls; one
+  non-positive price, crude contract 1 on 2020-04-20 (−37.63, a known answer).
+- **Against the signed CME chain in the lake (2010-06 to 2024-04-05).** EIA's contract k is the chain's
+  k-th nearest contract. Crude: 99.94% (contract 1), 100% (contracts 2 and 4) of about 3,470 common
+  sessions agree to the cent. Natural gas: 97.6% agree to a tenth of a cent, and the rest are EIA's
+  two-decimal rounding in its earlier years. EIA has rows on a few exchange holidays (2018-01-01,
+  2018-01-15, 2018-02-19 among 16 to 23 dates the chain does not have, three of which are the chain's
+  own known missing days of 2014-09) and lacks 21 to 28 sessions the chain has.
+- **Thresholds for the verifier, fixed here before any ingest.** Second source: per product and
+  contract, share of common sessions within tolerance (crude 0.011 dollars a barrel, natural gas
+  0.0051 dollars per MMBtu) below 97% FAIL, below 99.5% WARN. Sessions: EIA dates in the overlap that
+  are not chain sessions above 1% FAIL, any WARN; chain sessions missing at EIA above 2% FAIL, any
+  WARN. A weekend date, a duplicate (date, product, contract) or a non-positive price outside the
+  exception list (crude contract 1, 2020-04-20) FAIL. A gap of more than five calendar days, a daily
+  move above 25%, a contract more than twice or less than half of contract 1: WARN, listed. Known
+  answers (FAIL): crude contract 1 on 2020-04-16 / 17 / 20 / 21 = 19.87 / 18.27 / −37.63 / 10.01 (the
+  SOP's own sample) and 145.29 on 2008-07-03. Latest date before the run date: WARN (frozen source).
+  Availability stamp: 18:00 New York time on the session date, stated as a limitation (EIA's own copy
+  appeared days later; the settlement itself was public that evening).
+- **Card.** IDEA-060's triage line gained the dated source check. Status, scores and data field
+  unchanged (`reachable` until the dataset is ingested and verified).
+- **Lessons used.** Run 10 (fix the verifier's thresholds on a small dry run before the full ingest);
+  run 11 (check the object before testing on it); SCREEN-053 (which curves carry a scarcity read).
+- Files modified: `knowledge/reports/IDEAS.md`, this tracker.
+- Status: IN PROGRESS
