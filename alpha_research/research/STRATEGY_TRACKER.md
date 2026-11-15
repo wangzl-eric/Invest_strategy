@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-15: research autopilot run 15 am — non-trial data goal for IDEA-060: source check of the free EIA history of NYMEX energy futures (frozen at 2024-04-05, crude from 1983); nothing ingested yet (run cut by the time cap); no screens (week at 7 of 3)
 # 2026-11-14: research autopilot run 14 am — non-trial cards goal, first use of the idea feed (DX36): IDEA-060 (in contango the commodity holder is the payer; the curve state as a gate on a book's commodity sleeve) written; dated triage note on IDEA-053; no screens (week at 7 of 3)
 # 2026-11-13: DX37 — data needs: one list built from the cards' `blocked by:` lines, reviewed by the owner every Saturday
 # 2026-11-13: interactive research walkthrough with the owner — IDEA-059 (a lagging index catches up to its twin) written from the research brief and closed at triage on power and prior, no trial
@@ -2363,3 +2364,48 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `knowledge/reports/IDEAS.md`, this tracker. Local only (git-ignored): the feed's
   `used.json`.
 - Status: COMPLETE
+
+### 2026-11-15 — Research autopilot run 15 am: data goal for IDEA-060, source check of the EIA futures history (cut by the time cap)
+- **Goal (non-trial, kind data).** Get the free EIA history of NYMEX energy futures settlement prices
+  (contracts 1 to 4: crude oil, heating oil, RBOB gasoline, natural gas) into the lake and verified
+  under the SOP, so that IDEA-060's replication can run on about 40 years before any trial is spent.
+  It is the dataset named on the card's `blocked by:` line (DX37). The week of 2026-11-09 is at 7 of 3
+  screens (DX23): no screen, no condition test, no review ran.
+- **How it ended.** Cut by the time cap, not done. The machine was asleep from about 01:10 to 20:45
+  SGT, so the run was past its four hours by the clock when it resumed, with the source check done and
+  no ingest code written. Nothing is in the lake and no tracker event exists for the dataset. The next
+  run continues the goal: connector, ingest, verifier with the thresholds below committed before the
+  full ingest, tests, verification report, tracker events.
+- **Process audit (DX34).** RED — 1 failed, 6 passed. Check 4a: the ledger lists 26 screens, the
+  research index 22. Reported, not repaired.
+- **Earlier PRs.** Run 14 am had stopped before its merge. Its branch (PR #128, which carries #126 and
+  #127) was merged unchanged into this run's branch.
+- **Source check (scratch sample of nine of the sixteen files; nothing written to the lake; no return
+  paired with any curve state).** The files are free and keyless, but EIA no longer publishes these
+  series: every one ends on 2024-04-05. Crude contract 1 from 1983-04-04, contracts 2 to 4 from
+  1985-01-02; natural gas from 1994-01; heating oil contract 1 from 1980-01 (thin early years),
+  contract 4 from 1994; RBOB gasoline from 2005-10. No duplicate dates, no weekend dates, no nulls; one
+  non-positive price, crude contract 1 on 2020-04-20 (−37.63, a known answer).
+- **Against the signed CME chain in the lake (2010-06 to 2024-04-05).** EIA's contract k is the chain's
+  k-th nearest contract. Crude: 99.94% (contract 1), 100% (contracts 2 and 4) of about 3,470 common
+  sessions agree to the cent. Natural gas: 97.6% agree to a tenth of a cent, and the rest are EIA's
+  two-decimal rounding in its earlier years. EIA has rows on a few exchange holidays (2018-01-01,
+  2018-01-15, 2018-02-19 among 16 to 23 dates the chain does not have, three of which are the chain's
+  own known missing days of 2014-09) and lacks 21 to 28 sessions the chain has.
+- **Thresholds for the verifier, fixed here before any ingest.** Second source: per product and
+  contract, share of common sessions within tolerance (crude 0.011 dollars a barrel, natural gas
+  0.0051 dollars per MMBtu) below 97% FAIL, below 99.5% WARN. Sessions: EIA dates in the overlap that
+  are not chain sessions above 1% FAIL, any WARN; chain sessions missing at EIA above 2% FAIL, any
+  WARN. A weekend date, a duplicate (date, product, contract) or a non-positive price outside the
+  exception list (crude contract 1, 2020-04-20) FAIL. A gap of more than five calendar days, a daily
+  move above 25%, a contract more than twice or less than half of contract 1: WARN, listed. Known
+  answers (FAIL): crude contract 1 on 2020-04-16 / 17 / 20 / 21 = 19.87 / 18.27 / −37.63 / 10.01 (the
+  SOP's own sample) and 145.29 on 2008-07-03. Latest date before the run date: WARN (frozen source).
+  Availability stamp: 18:00 New York time on the session date, stated as a limitation (EIA's own copy
+  appeared days later; the settlement itself was public that evening).
+- **Card.** IDEA-060's triage line gained the dated source check. Status, scores and data field
+  unchanged (`reachable` until the dataset is ingested and verified).
+- **Lessons used.** Run 10 (fix the verifier's thresholds on a small dry run before the full ingest);
+  run 11 (check the object before testing on it); SCREEN-053 (which curves carry a scarcity read).
+- Files modified: `knowledge/reports/IDEAS.md`, this tracker.
+- Status: IN PROGRESS
