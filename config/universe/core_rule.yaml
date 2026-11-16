@@ -1,24 +1,64 @@
 # Core pool selection rule (EXECUTION_PLAN v2, WP-1.1b) — PRE-COMMITTED 2026-10-24.
-# Written and committed before any statistic was pulled. The rule uses only inception date and
-# trading volume — never returns, Sharpe or any performance number — so it cannot be fitted to
-# a backtest. scripts/select_core_etfs.py applies it and writes config/universe/core_etfs.yaml.
+# Version 2 (UP-5, owner decision DX38, 2026-11-16): one ETF per theme, about 80+ themes.
+# The rule uses only inception date and trading volume — never returns, Sharpe or any performance
+# number — so it cannot be fitted to a backtest. scripts/select_core_etfs.py applies it and writes
+# config/universe/core_etfs.yaml. Version 2 was written after a liquidity-only preview (first trade
+# date and median dollar volume of every candidate, the two numbers the rule ranks on); no return
+# of any candidate was looked at.
 #
 # Rule, per bucket:
-#   1. candidates = the bucket's list ∩ the local tradable list (config/local/tradable_instruments.yaml,
-#      gitignored; fail closed without it);
+#   1. candidates = the bucket's list. Version 1 kept only ETFs on the local exempt list; since
+#      DX38 an ETF off that list is buyable too, with a minimum holding period (min_hold_days_off_list),
+#      so the list no longer filters candidates. Which picks carry the hold is worked out at run
+#      time from the local list (core/universe.py) and never written to the repo;
 #   2. keep candidates with >= min_history_years of daily history at the selection date and a
 #      median daily dollar volume (close x volume, last adv_window sessions) >= min_dollar_adv;
 #   3. pick the one with the highest median dollar volume (tie: earliest first trade date);
-#   4. an empty bucket is reported, never back-filled by relaxing the thresholds.
+#   4. an empty bucket is reported, never back-filled by relaxing the thresholds;
+#   5. frozen_picks keep their version-1 pick whatever today's volumes say (owner, DX38), so
+#      earlier tests stay comparable and signed-off data is not swapped.
 # Changing anything below after the first selection needs a STRATEGY_TRACKER entry and lands
 # before the next track's formal run (EXECUTION_PLAN §3.4 calibration discipline).
 
-version: 1
-min_history_years: 10
-min_dollar_adv: 20000000        # USD, median over adv_window sessions
+version: 2
+min_history_years: 10            # kept at 10 years (owner, DX38)
+min_dollar_adv: 10000000         # USD, median over adv_window sessions; was 20M in version 1 (owner, DX38)
 adv_window: 252
+exempt_list_only: false          # version 1: true
+min_hold_days_off_list: 30       # calendar days an ETF off the exempt list must be held (owner, DX38)
+
+frozen_picks:                    # version-1 picks of 2026-10-24, kept as they are (owner, DX38)
+  us_equity_large: SPY
+  us_equity_small: IWM
+  dev_ex_us_equity: EFA
+  em_equity: EEM
+  japan_equity: EWJ
+  europe_equity: VGK
+  india_equity: INDA
+  us_quality: QUAL
+  us_min_vol: USMV
+  us_value: IWD
+  us_small_value: IWN
+  us_growth: IWO
+  ust_short: SHY
+  ust_belly: IEI
+  ust_intermediate: IEF
+  ust_long: TLT
+  ust_strips: ZROZ
+  tips: TIP
+  ig_credit: LQD
+  hy_credit: HYG
+  em_debt_usd: EMB
+  gold: GLD
+  silver: SLV
+  crude_oil: USO
+  copper: CPER
+  agriculture: DBA
+  broad_commodity: GSG
+  natural_gas: UNG
 
 buckets:                        # bucket: [candidates]   (track that needs it)
+  # --- version 1 ---
   us_equity_large: [SPY, IVV, VOO]                # A, D
   us_equity_small: [IWM, IJR, VB]                 # A
   dev_ex_us_equity: [EFA, IEFA, VEA]              # A, D
@@ -50,20 +90,99 @@ buckets:                        # bucket: [candidates]   (track that needs it)
   corn: [CORN]                                    # B
   soybeans: [SOYB]                                # B
   wheat: [WEAT]                                   # B
+  # --- version 2 (DX38): GICS sectors ---
+  tech: [XLK, VGT]
+  financials: [XLF, VFH]
+  energy: [XLE, VDE]
+  health_care: [XLV, VHT]
+  industrials: [XLI, VIS]
+  consumer_discretionary: [XLY, VCR]
+  consumer_staples: [XLP, VDC]
+  utilities: [XLU, VPU]
+  materials: [XLB, VAW]
+  real_estate: [VNQ, XLRE, IYR]
+  communication: [XLC, VOX]
+  # --- version 2: industries and themes ---
+  semiconductors: [SMH, SOXX]
+  software: [IGV]
+  internet: [FDN]
+  cybersecurity: [HACK, CIBR]
+  cloud: [SKYY]
+  robotics_ai: [BOTZ, ROBO]
+  banks: [KBE]
+  regional_banks: [KRE]
+  insurance: [KIE]
+  biotech: [XBI, IBB]
+  pharma: [XPH, IHE, PJP]
+  medical_devices: [IHI]
+  homebuilders: [ITB, XHB]
+  retail: [XRT]
+  aerospace_defense: [ITA, XAR, PPA]
+  transports: [IYT, XTN]
+  oil_gas_ep: [XOP]
+  oil_services: [OIH]
+  midstream_mlp: [AMLP]
+  gold_miners: [GDX, RING]
+  junior_gold_miners: [GDXJ]
+  silver_miners: [SIL, SILJ]
+  copper_miners: [COPX]
+  metals_mining: [XME, PICK]
+  steel: [SLX]
+  uranium_nuclear: [URA, NLR]
+  clean_energy: [ICLN, TAN, QCLN, PBW]
+  lithium_battery: [LIT]
+  infrastructure: [IGF, NFRA, PAVE]
+  agribusiness: [MOO]
+  water: [PHO, FIW, CGW]
+  china_internet: [KWEB]
+  # --- version 2: style and size ---
+  us_momentum: [MTUM]
+  us_dividend: [VIG, DVY, SDY, SCHD]
+  us_midcap: [MDY, IJH]
+  us_equal_weight: [RSP]
+  # --- version 2: countries and regions ---
+  china: [FXI, MCHI]
+  taiwan: [EWT]
+  korea: [EWY]
+  brazil: [EWZ]
+  mexico: [EWW]
+  canada: [EWC]
+  uk: [EWU]
+  germany: [EWG]
+  france: [EWQ]
+  switzerland: [EWL]
+  australia: [EWA]
+  hong_kong: [EWH]
+  south_africa: [EZA]
+  singapore: [EWS]
+  italy: [EWI]
+  spain: [EWP]
+  latin_america: [ILF]
+  asia_ex_japan: [AAXJ]
+  vietnam: [VNM]
+  turkey: [TUR]
+  saudi_arabia: [KSA]
+  indonesia: [EIDO]
+  # --- version 2: bonds ---
+  intl_treasury: [BWX, IGOV]
+  em_local_debt: [EMLC, LEMB]
+  mbs: [MBB, VMBS]
+  munis: [MUB, TFI]
+  floating_rate: [FLOT, FLRN]
+  bank_loans: [BKLN, SRLN]
+  convertibles: [CWB]
+  preferreds: [PFF, PGX]
+  us_aggregate: [AGG, BND]
+  # --- version 2: commodities ---
+  platinum: [PPLT]
+  palladium: [PALL]
+  base_metals: [DBB]
+  energy_basket: [DBE]
 
 # Fixed roles — not selected by the rule (EXECUTION_PLAN §3.3, §3.4).
 cash: [BIL, SGOV]               # BIL before SGOV's 2020 inception; exempt from min_history_years
 benchmarks: [SPY, IEF]
-signal_only:                    # inputs only, never traded (not on the tradable list, or ETPs)
-  - XLB
-  - XLE
-  - XLF
-  - XLI
-  - XLK
-  - XLP
-  - XLU
-  - XLV
-  - XLY
+signal_only:                    # inputs only, never traded (ETPs and indices)
   - DBMF
   - KMLM
   - ^VIX
