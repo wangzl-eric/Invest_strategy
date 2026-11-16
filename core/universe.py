@@ -10,6 +10,14 @@ once it exists — WP-1.1b). Anything else may be a *signal input* but never a
 traded instrument. Without the local list the registry is ``available=False``:
 the review marks verdicts PROVISIONAL and promotion to paper fails closed.
 
+Since owner decision DX38 (2026-11-16, UP-5) an ETF off the exempt list is
+buyable too, with a minimum holding period. A version-2 core pool file carries
+``min_hold_days_off_list``; then every core pick is tradable, and a pick that is
+not on the local list is *hold-restricted* (``min_hold_days``). Which picks those
+are is worked out here at run time and never written to the repo. Until the
+engine enforces the hold (``HOLD_RULE_IN_ENGINE``), a review that trades a
+hold-restricted ETF is PROVISIONAL and promotion refuses it.
+
 Local list schema::
 
     version: 1
@@ -43,6 +51,10 @@ DERIVATIVE_STATUS: Dict[str, str] = {
 
 TRADABLE_REGIONS = frozenset({"USA", "INDEX"})
 
+# The native engine and replay do not yet stop a sale inside the minimum hold of
+# an ETF off the exempt list (DX38). Flip to True only with that rule tested.
+HOLD_RULE_IN_ENGINE = False
+
 
 @dataclass(frozen=True)
 class ComplianceCheck:
@@ -51,6 +63,9 @@ class ComplianceCheck:
     available: bool
     not_tradable: List[str] = field(default_factory=list)
     checked: List[str] = field(default_factory=list)
+    hold_restricted: List[str] = field(
+        default_factory=list
+    )  # tradable, minimum hold (DX38)
 
     @property
     def passed(self) -> Optional[bool]:
@@ -65,6 +80,7 @@ class ComplianceCheck:
             "passed": self.passed,
             "not_tradable": self.not_tradable,
             "checked": self.checked,
+            "hold_restricted": self.hold_restricted,
         }
 
 
@@ -77,6 +93,7 @@ class TradableRegistry:
         core_pool: Optional[Iterable[str]] = None,
         *,
         allow_all: bool = False,
+        min_hold_days_off_list: Optional[int] = None,
     ):
         self._listed: Optional[FrozenSet[str]] = (
             frozenset(t.upper() for t in listed) if listed is not None else None
@@ -85,6 +102,12 @@ class TradableRegistry:
             frozenset(t.upper() for t in core_pool) if core_pool is not None else None
         )
         self._allow_all = allow_all
+        # set only by a version-2 core pool (DX38): off-list core picks are tradable with a hold
+        self._hold_days = (
+            int(min_hold_days_off_list)
+            if min_hold_days_off_list and self._core is not None
+            else None
+        )
 
     # ------------------------------------------------------------------
     @classmethod
@@ -104,11 +127,12 @@ class TradableRegistry:
                 for row in raw.get("instruments", [])
                 if str(row.get("region", "")).upper() in TRADABLE_REGIONS
             ]
-        core = None
+        core, hold = None, None
         if core_path.exists():
             raw = yaml.safe_load(core_path.read_text()) or {}
             core = [str(row["ticker"]) for row in raw.get("etfs", [])]
-        return cls(listed, core)
+            hold = raw.get("min_hold_days_off_list")
+        return cls(listed, core, min_hold_days_off_list=hold)
 
     @classmethod
     def allow_all(cls) -> "TradableRegistry":
@@ -126,16 +150,30 @@ class TradableRegistry:
         if self._listed is None:
             return False  # fail closed
         t = ticker.upper()
+        if self._hold_days is not None and t in self._core:  # DX38: any core pick
+            return True
         if t not in self._listed:
             return False
         return self._core is None or t in self._core
+
+    def min_hold_days(self, ticker: str) -> int:
+        """Calendar days a position must be held: 0 on the exempt list, else the DX38 hold."""
+        t = ticker.upper()
+        if self._allow_all or self._listed is None or t in self._listed:
+            return 0
+        if self._hold_days is not None and self._core is not None and t in self._core:
+            return self._hold_days
+        return 0
 
     def check(self, tickers: Iterable[str]) -> ComplianceCheck:
         names = sorted({t.upper() for t in tickers})
         if not self.available:
             return ComplianceCheck(available=False, checked=names)
         bad = [t for t in names if not self.is_tradable(t)]
-        return ComplianceCheck(available=True, not_tradable=bad, checked=names)
+        held = [t for t in names if t not in bad and self.min_hold_days(t) > 0]
+        return ComplianceCheck(
+            available=True, not_tradable=bad, checked=names, hold_restricted=held
+        )
 
 
 def derivative_status(root: str) -> str:
@@ -147,6 +185,7 @@ __all__ = [
     "LOCAL_LIST_PATH",
     "CORE_POOL_PATH",
     "DERIVATIVE_STATUS",
+    "HOLD_RULE_IN_ENGINE",
     "ComplianceCheck",
     "TradableRegistry",
     "derivative_status",

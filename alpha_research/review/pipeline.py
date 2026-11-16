@@ -93,7 +93,7 @@ from alpha_research.review.ledger import (
 from alpha_research.review.replay import run_replays
 from alpha_research.review.timing import StageTimer
 from alpha_research.review.validation import reconcile_reference_loop
-from core.universe import TradableRegistry
+from core.universe import HOLD_RULE_IN_ENGINE, TradableRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -754,7 +754,9 @@ def _apply_compliance(
 
     Only instruments the strategy actually trades (any non-zero weight) are
     checked; signal inputs never are. Non-tradable -> NON_TRADABLE; no local
-    list -> PROVISIONAL (fail closed: the pool is not touched).
+    list -> PROVISIONAL (fail closed: the pool is not touched). An ETF off the
+    exempt list with a minimum hold (DX38) -> PROVISIONAL until the engine
+    enforces the hold (``core.universe.HOLD_RULE_IN_ENGINE``).
     """
     traded = [c for c in weights.columns if weights[c].fillna(0.0).abs().gt(0).any()]
     check = registry.check(traded)
@@ -763,6 +765,8 @@ def _apply_compliance(
     if check.passed is False:
         gate_result["verdict"] = "NON_TRADABLE"
     elif check.passed is None:
+        gate_result["verdict"] = "PROVISIONAL"
+    elif check.hold_restricted and not HOLD_RULE_IN_ENGINE:
         gate_result["verdict"] = "PROVISIONAL"
     return gate_result
 
@@ -828,6 +832,13 @@ def _verdict_markdown(
     if compliance is not None:
         if compliance["passed"] is None:
             status = "UNCHECKED — local tradable list missing (verdict PROVISIONAL)"
+        elif compliance["passed"] and compliance.get("hold_restricted"):
+            n = len(compliance["hold_restricted"])
+            status = f"tradable; {n} traded ETF(s) carry the DX38 minimum hold" + (
+                ""
+                if HOLD_RULE_IN_ENGINE
+                else ", not yet enforced by the engine (verdict PROVISIONAL)"
+            )
         elif compliance["passed"]:
             status = "all traded instruments tradable"
         else:
