@@ -46,7 +46,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | — | — |
-| `yfinance/bars/etf_us/1d` | success 2026-11-16 · rows 614,688, sessions 1993-01-29 → 2026-11-13 | WARN 2026-11-16 | WARN 2026-11-07 | — |
+| `yfinance/bars/etf_us/1d` | success 2026-11-16 · rows 614,688, sessions 1993-01-29 → 2026-11-13 | WARN 2026-11-16 | WARN 2026-11-16 | — |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-16 · rows 9,153 (dividends, capital gains, splits; 66 symbols) | — | WARN 2026-10-24 | — |
 
 ## Open known issues (12)
@@ -92,6 +92,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 9,153 (dividends, capital gains, splits; 66 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 - `verify WARN` `yfinance/bars/etf_us/1d` — sessions 614,688, 114 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check pending ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-16/report.json))
 - `note` `yfinance/bars/etf_us/1d` — 2026-11-16 (UP-5, DX38): 66 theme-pool ETFs ingested (--symbols run; the other 48 carried over, 114 in the manifest) and verified: WARN, no FAIL, golden 6/6. New symbols: 0 revisions, 0 deleted sessions, first session = inception for all; WARNs are stale-close runs (18 symbols, 5-11 sessions), 8 single big moves on known market dates (2008-10-13, 2008-11-21, 2020-03-09, 2020-03-12, 2022-03-16) and 1 total-return gap on an event day (EWI 2000-12-20). KSA has 60 zero-volume sessions before 2017-05 (masked, ETF-KI-1). The 48 carried-over symbols WARN stale_end (last refreshed 2026-10-23 / 2026-11-06) until the next full ingest. Owner sign-off pending. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-16/report.md))
+- `signoff WARN` `yfinance/bars/etf_us/1d` — owner sign-off 2026-11-16 (answer: Sign off WARN) of the 66 theme-pool ETFs added under DX38 / UP-5: no FAIL, golden 6/6; WARNs noted (stale-close runs in 18 symbols, 8 big moves on known market dates, 1 TR gap on an event day, KSA zero-volume sessions before 2017-05, masked). Dataset WARN unchanged: L5 IBKR cross-check pending; the 48 earlier symbols as signed off before (stale_end until the next full ingest). ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-16/report.json))
 
 ### 2026-11-11
 
