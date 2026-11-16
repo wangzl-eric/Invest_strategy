@@ -46,8 +46,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | — | — |
-| `yfinance/bars/etf_us/1d` | success 2026-11-07 · rows 260,358, sessions 1993-01-29 → 2026-11-06 | WARN 2026-11-07 | WARN 2026-11-07 | — |
-| `yfinance/corporate_actions/etf_us/1d` | success 2026-11-07 · rows 4,321 (dividends, capital gains, splits; 11 symbols) | — | WARN 2026-10-24 | — |
+| `yfinance/bars/etf_us/1d` | success 2026-11-16 · rows 614,688, sessions 1993-01-29 → 2026-11-13 | WARN 2026-11-16 | WARN 2026-11-07 | — |
+| `yfinance/corporate_actions/etf_us/1d` | success 2026-11-16 · rows 9,153 (dividends, capital gains, splits; 66 symbols) | — | WARN 2026-10-24 | — |
 
 ## Open known issues (12)
 
@@ -88,6 +88,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `eia/futures_chain/nymex_energy_nearby/1d` — rows 121,719, sessions 1980-01-02 → 2024-04-05 ([ref](../../data_lake/clean/eia/futures_chain/nymex_energy_nearby/1d/_ingest_manifest.json))
 - `verify WARN` `eia/futures_chain/nymex_energy_nearby/1d` — rows 121,719 in 16 series; known answers 5/5 ([ref](../../data/verification/eia/futures_chain/nymex_energy_nearby/1d/2026-11-16/report.json))
 - `note` `eia/futures_chain/nymex_energy_nearby/1d` — 2026-11-16 (research autopilot run 17 pm, data goal for IDEA-060): first ingest of the EIA history of NYMEX energy futures settlements (free, keyless; crude, heating oil, RBOB, natural gas; contracts 1-4): 121,719 rows in 16 series, 1980-01-02 to 2024-04-05. Verification WARN, no FAIL, thresholds as fixed on 2026-11-15 before any ingest: known answers 5/5; against the signed CME chain 2010-06 to 2024-04 crude contract 1 within a cent on 99.94% of 3,466 sessions, the other crude and natural-gas series 100%; 16-24 EIA dates per series not in the chain, 21-28 chain sessions missing at EIA; 316 gaps over five days (261 in heating oil), 24 daily moves above 25%. Heating oil and RBOB have no second source. FROZEN source: EIA stopped publishing on 2024-04-05 (history only). Availability stamp is the settlement's (18:00 New York), not the EIA file's. Awaiting owner sign-off. ([ref](../../data/verification/eia/futures_chain/nymex_energy_nearby/1d/2026-11-16/report.md))
+- `ingest success` `yfinance/bars/etf_us/1d` — rows 614,688, sessions 1993-01-29 → 2026-11-13 ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 9,153 (dividends, capital gains, splits; 66 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `verify WARN` `yfinance/bars/etf_us/1d` — sessions 614,688, 114 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check pending ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-16/report.json))
+- `note` `yfinance/bars/etf_us/1d` — 2026-11-16 (UP-5, DX38): 66 theme-pool ETFs ingested (--symbols run; the other 48 carried over, 114 in the manifest) and verified: WARN, no FAIL, golden 6/6. New symbols: 0 revisions, 0 deleted sessions, first session = inception for all; WARNs are stale-close runs (18 symbols, 5-11 sessions), 8 single big moves on known market dates (2008-10-13, 2008-11-21, 2020-03-09, 2020-03-12, 2022-03-16) and 1 total-return gap on an event day (EWI 2000-12-20). KSA has 60 zero-volume sessions before 2017-05 (masked, ETF-KI-1). The 48 carried-over symbols WARN stale_end (last refreshed 2026-10-23 / 2026-11-06) until the next full ingest. Owner sign-off pending. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-16/report.md))
 
 ### 2026-11-11
 
