@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-16: research autopilot run 17 pm — data goal for IDEA-060 finished: the EIA history of NYMEX energy futures (contracts 1-4, 1980 to 2024-04-05, frozen) ingested and verified, WARN with no FAIL, awaiting owner sign-off; no screens (week of 2026-11-16 at 0 of 3)
 # 2026-11-15: research autopilot run 15 am — non-trial data goal for IDEA-060: source check of the free EIA history of NYMEX energy futures (frozen at 2024-04-05, crude from 1983); nothing ingested yet (run cut by the time cap); no screens (week at 7 of 3)
 # 2026-11-14: research autopilot run 14 am — non-trial cards goal, first use of the idea feed (DX36): IDEA-060 (in contango the commodity holder is the payer; the curve state as a gate on a book's commodity sleeve) written; dated triage note on IDEA-053; no screens (week at 7 of 3)
 # 2026-11-13: DX37 — data needs: one list built from the cards' `blocked by:` lines, reviewed by the owner every Saturday
@@ -2409,3 +2410,49 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   run 11 (check the object before testing on it); SCREEN-053 (which curves carry a scarcity read).
 - Files modified: `knowledge/reports/IDEAS.md`, this tracker.
 - Status: IN PROGRESS
+
+### 2026-11-16 — Research autopilot run 17 pm: data goal for IDEA-060 finished — EIA energy futures history ingested and verified (WARN, no FAIL)
+- **Goal (non-trial, kind data), continued from runs 15 am and 16 am.** The free EIA history of NYMEX
+  energy futures settlement prices (crude oil, heating oil, RBOB gasoline, natural gas; contracts 1 to
+  4, daily) in the lake and verified under the SOP, so IDEA-060's replication can use about 40 years
+  before any trial is spent. No screen, no condition test, no review ran, and no return was paired
+  with any curve state. Week of 2026-11-16: 0 of 3 screens (DX23).
+- **Run 16 am (2026-11-16, cut by a usage limit).** It wrote the connector, ingest and verifier but
+  left them uncommitted and untested in its worktree; nothing was ingested and no note was written.
+  This run took the three files over unchanged except for the fix below.
+- **Process audit (DX34).** RED — 2 failed, 5 passed. Check 4a: ledger 26, research index 22. Check 6:
+  the main checkout is 7 commits behind `origin/main`. Reported, not repaired.
+- **Code.** `connectors/eia_futures.py` (sixteen series, parser that refuses a file carrying another
+  series key), `pipelines/ingest_eia_futures.py` (fetch and parse everything before any write; the
+  first file stored for a series is its original and is never overwritten; a later download that
+  parses differently is kept beside it and flagged), `verify_eia_futures.py` (L0 to L7 with the
+  thresholds of the 2026-11-15 entry, unchanged). 24 unit tests with fault injection. The tests found
+  one defect before the ingest: the second-source comparison sliced an unsorted date index, which
+  would have dropped or mis-windowed chain sessions; both series are now sorted first. Code and tests
+  were committed and pushed before the ingest ran.
+- **Ingest.** 16 files, 121,719 rows, 1980-01-02 to 2024-04-05, dataset
+  `eia/futures_chain/nymex_energy_nearby/1d`. Crude contracts 1 and 3 from 1983, 2 and 4 from 1985;
+  heating oil contracts 1 and 3 from 1980, 2 and 4 from 1994; natural gas from 1994; RBOB from 2005-10.
+- **Verification: WARN, no FAIL.** Known answers 5 of 5. Against the signed CME chain (2010-06 to
+  2024-04-05): crude contract 1 within a cent on 99.94% of 3,466 common sessions (largest difference
+  0.88), every other crude and natural-gas series 100%; EIA dates not in the chain 16 to 24 per series,
+  chain sessions missing at EIA 21 to 28 (both under 1%). Warnings: 316 gaps of more than five days
+  (261 in heating oil, longest 15 days); 24 daily moves above 25%; one curve ratio (crude contract 4
+  on 2020-04-21); heating oil and RBOB without a second source; frozen source (latest session 955 days
+  before the run). Report: `data/verification/eia/futures_chain/nymex_energy_nearby/1d/2026-11-16/`.
+- **Limits.** History only: EIA stopped publishing on 2024-04-05. The availability stamp is the
+  settlement's (18:00 New York), not the EIA file's. "Contract k" before 2010 is EIA's numbering,
+  not independently checked.
+- **Card.** IDEA-060: data `reachable` -> `in_lake`, dated note on the triage line. Testability
+  re-scored 3 -> 4 (total 11 -> 12): the card rules tie the data field to that score and ask for the
+  re-score when a dataset is verified. Status, rationale and durability scores unchanged. The dataset awaits the owner's sign-off; work on it is PROVISIONAL until then.
+- **Next.** The replication study on the crude history (registered under `knowledge/studies/`, no
+  trial), then IDEA-060's written prior.
+- **Lessons used.** Run 10 (thresholds fixed before the full ingest; here they were not touched after
+  it); run 11 (check the object before testing on it).
+- Files modified: `alpha_research/quant_data/connectors/eia_futures.py`,
+  `alpha_research/quant_data/pipelines/ingest_eia_futures.py`,
+  `alpha_research/quant_data/verify_eia_futures.py`, `tests/unit/test_eia_futures.py`,
+  `docs/data/ledger.jsonl`, `docs/data/DATA_TRACKER.md`, `data/verification/eia/`,
+  `knowledge/reports/IDEAS.md`, this tracker.
+- Status: COMPLETE

@@ -36,6 +36,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew2/1d` | success 2026-10-26 · rows 28,340, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_ew3/1d` | success 2026-10-26 · rows 204,758, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-26 · rows 29,714, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `eia/futures_chain/nymex_energy_nearby/1d` | success 2026-11-16 · rows 121,719, sessions 1980-01-02 → 2024-04-05 | WARN 2026-11-16 | — | — |
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
@@ -81,6 +82,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 
 ## Log
+
+### 2026-11-16
+
+- `ingest success` `eia/futures_chain/nymex_energy_nearby/1d` — rows 121,719, sessions 1980-01-02 → 2024-04-05 ([ref](../../data_lake/clean/eia/futures_chain/nymex_energy_nearby/1d/_ingest_manifest.json))
+- `verify WARN` `eia/futures_chain/nymex_energy_nearby/1d` — rows 121,719 in 16 series; known answers 5/5 ([ref](../../data/verification/eia/futures_chain/nymex_energy_nearby/1d/2026-11-16/report.json))
+- `note` `eia/futures_chain/nymex_energy_nearby/1d` — 2026-11-16 (research autopilot run 17 pm, data goal for IDEA-060): first ingest of the EIA history of NYMEX energy futures settlements (free, keyless; crude, heating oil, RBOB, natural gas; contracts 1-4): 121,719 rows in 16 series, 1980-01-02 to 2024-04-05. Verification WARN, no FAIL, thresholds as fixed on 2026-11-15 before any ingest: known answers 5/5; against the signed CME chain 2010-06 to 2024-04 crude contract 1 within a cent on 99.94% of 3,466 sessions, the other crude and natural-gas series 100%; 16-24 EIA dates per series not in the chain, 21-28 chain sessions missing at EIA; 316 gaps over five days (261 in heating oil), 24 daily moves above 25%. Heating oil and RBOB have no second source. FROZEN source: EIA stopped publishing on 2024-04-05 (history only). Availability stamp is the settlement's (18:00 New York), not the EIA file's. Awaiting owner sign-off. ([ref](../../data/verification/eia/futures_chain/nymex_energy_nearby/1d/2026-11-16/report.md))
 
 ### 2026-11-11
 
