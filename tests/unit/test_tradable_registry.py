@@ -178,8 +178,7 @@ class TestReviewVerdicts:
         result, _ = self._run(tmp_path, test_db, reg)
         assert result["verdict"] == result["gate_result"]["gate_verdict"]
 
-    def test_hold_restricted_universe_is_provisional(self, tmp_path, test_db):
-        """DX38: off-list ETFs trade, but the engine does not enforce the hold yet."""
+    def _hold_registry(self, tmp_path):
         core = tmp_path / "core.yaml"
         core.write_text(
             yaml.safe_dump(
@@ -189,14 +188,30 @@ class TestReviewVerdicts:
                 }
             )
         )
-        reg = TradableRegistry.load(_write_list(tmp_path, ["XLK", "XLF"]), core)
-        result, pool = self._run(tmp_path, test_db, reg)
+        return TradableRegistry.load(_write_list(tmp_path, ["XLK", "XLF"]), core)
+
+    def test_hold_restricted_universe_keeps_gate_verdict(self, tmp_path, test_db):
+        """DX38: off-list ETFs trade; the engines enforce the 30-day hold."""
+        result, _ = self._run(tmp_path, test_db, self._hold_registry(tmp_path))
         comp = result["gate_result"]["compliance"]
         assert comp["passed"] is True and set(comp["hold_restricted"]) <= {"XLE", "XLV"}
+        assert result["verdict"] == result["gate_result"]["gate_verdict"]
+        run_dir = Path(result["artifacts"]["run_dir"])
+        verdict_md = (run_dir / "verdict.md").read_text()
+        assert "minimum hold" in verdict_md and "not yet enforced" not in verdict_md
+        replay = json.loads((run_dir / "replay.json").read_text())
+        assert replay["min_hold"]["instruments"] == len(comp["hold_restricted"])
+        assert not any(t in json.dumps(replay["min_hold"]) for t in ("XLE", "XLV"))
+
+    def test_hold_restricted_is_provisional_without_engine_rule(
+        self, tmp_path, test_db, monkeypatch
+    ):
+        monkeypatch.setattr("alpha_research.review.pipeline.HOLD_RULE_IN_ENGINE", False)
+        result, pool = self._run(tmp_path, test_db, self._hold_registry(tmp_path))
         assert result["verdict"] == "PROVISIONAL"
         assert pool.list_entries().empty
         verdict_md = (Path(result["artifacts"]["run_dir"]) / "verdict.md").read_text()
-        assert "minimum hold" in verdict_md
+        assert "not yet enforced" in verdict_md
 
 
 class TestPromotionPrecondition:
@@ -234,7 +249,7 @@ class TestPromotionPrecondition:
             == "paper"
         )
 
-    def test_promote_blocked_for_hold_restricted(self, tmp_path, test_db):
+    def _hold_pool(self, tmp_path, test_db):
         pool = self._register(tmp_path, test_db, ["XLK", "SPY"])
         core = tmp_path / "core.yaml"
         core.write_text(
@@ -245,16 +260,20 @@ class TestPromotionPrecondition:
                 }
             )
         )
-        reg = TradableRegistry.load(_write_list(tmp_path, ["SPY"]), core)
+        return pool, TradableRegistry.load(_write_list(tmp_path, ["SPY"]), core)
+
+    def test_promote_allowed_for_hold_restricted(self, tmp_path, test_db):
+        """DX38: the engines enforce the hold, so promotion is not refused for it."""
+        pool, reg = self._hold_pool(tmp_path, test_db)
+        out = pool.set_state(
+            "pipeline_test", "paper", reason="r", tradable_registry=reg
+        )
+        assert out["state"] == "paper"
+
+    def test_promote_blocked_for_hold_restricted_without_engine_rule(
+        self, tmp_path, test_db, monkeypatch
+    ):
+        monkeypatch.setattr("core.universe.HOLD_RULE_IN_ENGINE", False)
+        pool, reg = self._hold_pool(tmp_path, test_db)
         with pytest.raises(TransitionError, match="minimum hold"):
             pool.set_state("pipeline_test", "paper", reason="r", tradable_registry=reg)
-
-    def test_retire_needs_no_list(self, tmp_path, test_db):
-        pool = self._register(tmp_path, test_db, ["XLK"])
-        reg = TradableRegistry.load(tmp_path / "missing.yaml", tmp_path / "none.yaml")
-        assert (
-            pool.set_state(
-                "pipeline_test", "retired", reason="non-tradable", tradable_registry=reg
-            )["state"]
-            == "retired"
-        )

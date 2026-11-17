@@ -18,7 +18,7 @@ the review pipeline charge costs the same way.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, List, Mapping, Optional
 
 from alpha_research.backtests.costs.slippage import FixedSlippageModel, SlippageModel
 from alpha_research.backtests.costs.transaction_costs import (
@@ -26,6 +26,7 @@ from alpha_research.backtests.costs.transaction_costs import (
     ProportionalCostModel,
 )
 
+from ..hold import LotBook
 from .objects import Account, Order, OrderStatus, Trade
 
 
@@ -42,6 +43,10 @@ class SimBroker:
             vectorized engine unless the caller opts into frictions.
         allow_short: When False, sell orders are clipped so a position can never
             go below zero (long-only books).
+        hold_days: ``{symbol: calendar days}`` minimum hold (DX38): a sale uses
+            only lots held that long, oldest first; the rest of the order is
+            dropped and ``deferred`` names the symbol until a later order on it
+            fills in full (see ``alpha_research.backtests.hold``).
     """
 
     def __init__(
@@ -51,6 +56,7 @@ class SimBroker:
         cost_model: Optional[CostModel] = None,
         slippage_model: Optional[SlippageModel] = None,
         allow_short: bool = True,
+        hold_days: Optional[Mapping[str, int]] = None,
     ) -> None:
         self.account = Account(cash=float(initial_cash))
         self.cost_model: CostModel = cost_model or ProportionalCostModel(cost_bps=0.0)
@@ -61,6 +67,12 @@ class SimBroker:
         self.trades: List[Trade] = []
         self.total_commission = 0.0
         self.total_slippage = 0.0
+        self.lots = LotBook(hold_days)
+
+    @property
+    def deferred(self) -> frozenset:
+        """Symbols whose last sale was cut short by the minimum hold."""
+        return frozenset(self.lots.deferred)
 
     # -- execution ---------------------------------------------------------
     def execute(self, order: Order, ref_price: float, dt: datetime) -> Optional[Trade]:
@@ -78,6 +90,9 @@ class SimBroker:
             # Never let a sell drive the position negative.
             if qty < 0:
                 qty = max(qty, -pos.quantity)
+        held_qty = self.account.position(order.symbol).quantity
+        if self.lots:
+            qty = self.lots.allowed(order.symbol, held_qty, qty, dt)
         if abs(qty) < 1e-12:
             return None
 
@@ -93,6 +108,8 @@ class SimBroker:
         self.account.cash -= commission
 
         self.account.position(order.symbol).apply_trade(qty, fill_price)
+        if self.lots:
+            self.lots.book(order.symbol, held_qty, qty, dt)
 
         self.total_commission += commission
         self.total_slippage += slippage_cost

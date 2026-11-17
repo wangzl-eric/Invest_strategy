@@ -14,8 +14,9 @@ Since owner decision DX38 (2026-11-16, UP-5) an ETF off the exempt list is
 buyable too, with a minimum holding period. A version-2 core pool file carries
 ``min_hold_days_off_list``; then every core pick is tradable, and a pick that is
 not on the local list is *hold-restricted* (``min_hold_days``). Which picks those
-are is worked out here at run time and never written to the repo. Until the
-engine enforces the hold (``HOLD_RULE_IN_ENGINE``), a review that trades a
+are is worked out here at run time and never written to the repo. The engines
+enforce the hold per lot, FIFO, in calendar days (``alpha_research.backtests.hold``,
+``HOLD_RULE_IN_ENGINE``); with the flag off, a review that trades a
 hold-restricted ETF is PROVISIONAL and promotion refuses it.
 
 Local list schema::
@@ -51,9 +52,10 @@ DERIVATIVE_STATUS: Dict[str, str] = {
 
 TRADABLE_REGIONS = frozenset({"USA", "INDEX"})
 
-# The native engine and replay do not yet stop a sale inside the minimum hold of
-# an ETF off the exempt list (DX38). Flip to True only with that rule tested.
-HOLD_RULE_IN_ENGINE = False
+# The vectorized screen, the native engine and the replay stop a sale inside the
+# minimum hold of an ETF off the exempt list (DX38; per lot, FIFO, calendar days;
+# tests/unit/test_min_hold.py). Set to True on 2026-11-16 (UP-5).
+HOLD_RULE_IN_ENGINE = True
 
 
 @dataclass(frozen=True)
@@ -164,6 +166,13 @@ class TradableRegistry:
         if self._hold_days is not None and self._core is not None and t in self._core:
             return self._hold_days
         return 0
+
+    def hold_map(self, tickers: Iterable[str]) -> Dict[str, int]:
+        """``{ticker: days}`` for the tickers that carry a minimum hold (DX38).
+
+        It names ETFs off the exempt list: pass it to the engines, never write it out.
+        """
+        return {str(t): d for t in tickers if (d := self.min_hold_days(str(t))) > 0}
 
     def check(self, tickers: Iterable[str]) -> ComplianceCheck:
         names = sorted({t.upper() for t in tickers})
