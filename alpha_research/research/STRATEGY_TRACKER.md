@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-11-17: UP-6 futures research layer, PRs A–C (F0–F7): futures return series (CME continuous, EIA held contract 2 spliced in front) and the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40)
+# 2026-11-17: UP-6 futures research layer, PRs A–D (F0–F7 + review run): futures return series (CME continuous, EIA held contract 2 spliced in front), the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40) and the one-call review on research-only futures books
 # 2026-11-16: UP-5 theme pool (DX38) — 104 core picks under rule version 2, 66 ETFs ingested and signed off (WARN), 30-day per-lot FIFO hold enforced in every engine
 # 2026-11-16: research autopilot run 17 pm — data goal for IDEA-060 finished: the EIA history of NYMEX energy futures (contracts 1-4, 1980 to 2024-04-05, frozen) ingested and verified, WARN with no FAIL, awaiting owner sign-off; no screens (week of 2026-11-16 at 0 of 3)
 # 2026-11-15: research autopilot run 15 am — non-trial data goal for IDEA-060: source check of the free EIA history of NYMEX energy futures (frozen at 2024-04-05, crude from 1983); nothing ingested yet (run cut by the time cap); no screens (week at 7 of 3)
@@ -2537,7 +2537,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   research-only book gets the verdict `RESEARCH_ONLY` and the pool refuses promotion past candidate.
   `micros_replay` at $100k reports granularity and labels days before a micro's launch hypothetical
   (SIL launch unconfirmed → hypothetical throughout). Docs: strategy_pool_workflow,
-  backtest_output_reference. Not done: the full `review run` on a futures manifest (the price loader,
-  cash leg and replays are still ETF-only).
-- Status: IN PROGRESS (PRs #135, #136 and #137 open; the full review path for futures manifests is
-  still to do)
+  backtest_output_reference.
+- **PR D (#139) — `review run` on a futures manifest.**
+  - **Refusals:** the review refuses a book it cannot run: a mixed ETF/futures universe, a
+    convention other than `t+1_close`, an EIA-only root (HO, RB) or a benchmark portfolio.
+  - **Prices:** a returns index of the CME continuous series from the signed-off chain
+    (`default_futures_loader`), with no EIA splice: the replay needs the contract held each day.
+  - **Vectorized engine:** it gains `margined` columns. These draw no cash, so a futures book
+    earns rf on all equity and never borrows. ETF books are unchanged.
+  - **Costs:** per contract (`FuturesContractCost`), with the fee and tick slippage of the
+    contract the replay trades.
+  - **Replays:** at design and first-live capital through `micros_replay`
+    (`run_futures_replays`). `replay.json` carries the traded symbols, margin to equity and the
+    hypothetical label.
+  - **Granularity fix:** the gap now lags the target to its fill at t+1. Before, the target was
+    compared one day early, so a sign flip showed a gap of up to 2.
+  - **Test run:** a synthetic three-root book (ES, CL, GC) runs end to end: whole micro
+    contracts, the replay as the primary stream, the book kept at candidate. Its daily return
+    correlation with the vectorized screen is 0.97.
+  - No real futures book has been reviewed, and there was no trial, gate or factory_config change.
+  - Files: `alpha_research/review/{engine,pipeline,replay}.py`, `alpha_research/backtests/costs/ibkr.py`,
+    `alpha_research/backtests/native/futures.py`, `tests/unit/test_futures_review.py` (new), docs.
+- Status: IN PROGRESS (PRs #135, #136, #137 and #139 open, waiting on the owner's merge)

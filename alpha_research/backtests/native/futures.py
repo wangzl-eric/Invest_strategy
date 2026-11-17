@@ -258,8 +258,9 @@ def micros_replay(
     ContinuousSeries}``) at the micro's multiplier; the others trade full size.
 
     Returns the engine and result, the root -> traded symbol map, a granularity report
-    (target vs achieved exposure; days a target rounds to zero contracts) and the
-    hypothetical label: days before a traded micro's launch (``MICRO_LAUNCH``).
+    (target vs achieved exposure; days a target rounds to zero contracts), initial
+    margin over equity (``margin_to_equity``) and the hypothetical label: days before a
+    traded micro's launch (``MICRO_LAUNCH``).
     """
     from alpha_research.portfolio.sizing import ShareSizer
 
@@ -287,7 +288,8 @@ def micros_replay(
     )
     res = eng.set_strategy(WeightsStrategy(w, sizer=sizer)).run()
 
-    target = w.ffill().reindex(res.weights.index).fillna(0.0)
+    # the target decided on settle t is held from the fill at settle t+1 (DX40)
+    target = w.ffill().shift(1).reindex(res.weights.index).fillna(0.0)
     achieved = res.weights.reindex(columns=target.columns).fillna(0.0)
     held = res.positions.reindex(columns=target.columns).fillna(0.0)
     live = target.ne(0).any(axis=1)
@@ -322,11 +324,13 @@ def micros_replay(
         before = idx < pd.Timestamp(launch) if launch else np.ones(len(idx), bool)
         hypo |= pd.Series(before, index=idx) & held[sym].reindex(idx).fillna(0).ne(0)
     real = idx[~hypo.to_numpy()]
+    equity = res.equity_curve.set_index("date")["portfolio_value"]
     return {
         "engine": eng,
         "result": res,
         "traded": traded,
         "granularity": granularity,
+        "margin_to_equity": margin_to_equity(res.positions, book.prices, equity, terms),
         "hypothetical": {
             "launch_dates": launches,
             "days": int(hypo.sum()),

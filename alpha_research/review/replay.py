@@ -251,10 +251,74 @@ def run_replays(
     return primary, primary_native, payload
 
 
+def run_futures_replays(
+    weights: pd.DataFrame,
+    series: Mapping[str, Any],
+    screening: BacktestResult,
+    *,
+    config: FactoryConfig,
+    bps: float,
+    rf_daily: Optional[pd.Series] = None,
+    sweep: bool = False,
+) -> Tuple[BacktestResult, NativeResult, Dict[str, Any]]:
+    """Replay a research-only futures book at design and first-live capital (UP-6, DX40).
+
+    Same contract as :func:`run_replays`, on ``backtests.native.futures.micros_replay``:
+    whole contracts (a root with a micro trades the micro), fills at settle *t+1*,
+    variation margin, per-contract fees, tick slippage, rolls, and interest on all cash.
+    ``series`` is ``{root: ContinuousSeries}`` (the futures loader's ``attrs["futures"]``).
+    The payload adds the traded symbols, initial margin over equity and the hypothetical
+    label (micros held before they were listed); there is no no-trade band.
+    """
+    from alpha_research.backtests.native.futures import micros_replay
+
+    design = config.design_capital()
+    capitals: List[float] = list(dict.fromkeys([design, config.first_live_capital()]))
+    if sweep:
+        capitals = [design]
+    rows: Dict[str, Dict[str, Any]] = {}
+    granularity: Dict[str, Any] = {}
+    primary: Optional[BacktestResult] = None
+    primary_out: Dict[str, Any] = {}
+    for capital in capitals:
+        out = micros_replay(weights, series, capital, cash_rate=rf_daily)
+        native = out["result"]
+        review = to_review_result(native, capital, bps, screening.weights, rf_daily)
+        rows[f"{capital:.0f}"] = _replay_row(native, review, capital)
+        granularity[f"{capital:.0f}"] = out["granularity"]
+        if capital == design:
+            primary, primary_out = review, out
+    hypothetical = {k: v for k, v in primary_out["hypothetical"].items() if k != "mask"}
+    payload = {
+        "engine": "native_replay_futures",
+        "unit": "contracts",
+        "fills": "settle t+1 (DX40)",
+        "shift_bars": 2,
+        "cost_model": "futures_per_contract",
+        "slippage_or_commission_bps": bps,
+        "band": 0.0,
+        "band_source": "none (futures replay trades every target change)",
+        "price_basis": "unadjusted settles of the held contract; a micro is priced "
+        "off its full-size chain",
+        "design_capital": design,
+        "capitals": rows,
+        "vectorized": dict(screening.metrics),
+        "gap_vs_vectorized": _gap(primary, screening),
+        "traded": primary_out["traded"],
+        "granularity": None if sweep else granularity,
+        "margin_to_equity": primary_out["margin_to_equity"],
+        "hypothetical": hypothetical,
+        "unknown_instruments": [],
+        "min_hold": {"instruments": 0, "rule": "none on futures"},
+    }
+    return primary, primary_out["result"], payload
+
+
 __all__ = [
     "PROVISIONAL_BAND",
     "replay_at",
     "replay_band",
+    "run_futures_replays",
     "run_replays",
     "to_review_result",
 ]
