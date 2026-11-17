@@ -1,0 +1,64 @@
+# OPS-2 (2026-11-17): run lint and the unit suite on every pull request to main and on every push to main,
+# so a PR shows a green or red check without anyone starting the tests by hand.
+#
+# The runner has none of the git-ignored local state (data lake, ledger DB, the private tradable list,
+# .env). IBKR_SHARED_ROOT points the code at an empty folder, so a test that needs that state must skip
+# or use fixtures. Tests marked requires_ibkr / requires_network are left out: CI has no broker and no keys.
+name: tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint (flake8 + black)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install linters (same pins as requirements.txt)
+        run: pip install black==23.11.0 flake8==6.1.0
+      - name: flake8
+        run: flake8 core/ dashboard/ alpha_research/ --max-line-length=120 --ignore=E501,W503,E203
+      - name: black
+        run: black --check core/ dashboard/ alpha_research/
+
+  unit:
+    name: unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # some code paths read git history (research pack stages, pre-check)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Unit tests
+        env:
+          PYTHONPATH: .
+          IBKR_SHARED_ROOT: ${{ runner.temp }}/shared
+          MPLBACKEND: Agg
+        run: |
+          mkdir -p "$IBKR_SHARED_ROOT"
+          python -m pytest tests/unit -m "not requires_ibkr and not requires_network" -q -rfE --tb=short

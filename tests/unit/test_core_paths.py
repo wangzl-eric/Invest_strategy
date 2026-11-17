@@ -1,10 +1,14 @@
 """Shared-root resolution: every git worktree shares the main checkout's state."""
 
+import os
 from pathlib import Path
 
 import pytest
 
 from core import paths
+
+# `settings` is built once at import, under the real environment (CI sets IBKR_SHARED_ROOT).
+_SHARED_ROOT_AT_IMPORT = os.environ.get(paths.SHARED_ROOT_ENV)
 
 
 @pytest.fixture(autouse=True)
@@ -52,8 +56,12 @@ def test_env_override(tmp_path, monkeypatch):
     assert paths.shared_path("x.db") == tmp_path.resolve() / "x.db"
 
 
-def test_this_checkout_shares_the_main_db():
+def test_this_checkout_shares_the_main_db(monkeypatch):
     from core.config import settings
+
+    if _SHARED_ROOT_AT_IMPORT is not None:
+        monkeypatch.setenv(paths.SHARED_ROOT_ENV, _SHARED_ROOT_AT_IMPORT)
+        paths.shared_root.cache_clear()
 
     assert (
         settings.database.url == f"sqlite:///{paths.shared_path('ibkr_analytics.db')}"
