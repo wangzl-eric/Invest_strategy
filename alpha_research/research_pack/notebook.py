@@ -49,7 +49,7 @@ from alpha_research.signals import trace
 from alpha_research.signals.bundle import bundle_for
 from alpha_research.signals.evaluate import (
     adjusted_open, daily_ic, evaluate, forward_excess_returns, ic_summary,
-    open_to_open_returns, risk_free_daily,
+    label_index, label_rf, open_to_open_returns, risk_free_daily,
 )
 from alpha_research.signals.registry import compute_scores, resolve_signal_fn
 from alpha_research.signals.screen import screen_checks
@@ -104,10 +104,12 @@ iplots.lines(scores, "Signal scores (as of each date)")
 LABELS = """\
 # Labels: a score known after the close of t trades at the t+1 open (D11). The label for
 # horizon h is the open-to-open total return from t+1 to t+1+h, minus h days of DTB3.
+# A futures spec (asset_class: futures, DX40) fills at settle t+1 instead: the label is
+# the held-contract return from settle t+1 to settle t+1+h, with no rf taken off.
 h, scope = manifest.primary_horizon, manifest.scope
 universe = list(manifest.target_universe)
-adj = adjusted_open(bundle, universe).reindex(scores.index)
-rf = risk_free_daily(bundle, scores.index)
+adj = label_index(bundle, universe, manifest.asset_class).reindex(scores.index)
+rf = label_rf(bundle, scores.index, manifest.asset_class)
 fwd = forward_excess_returns(adj, rf, h)
 ic = daily_ic(scores, fwd, scope)
 print(store.check("04_eval", "fwd_excess_primary", fwd))

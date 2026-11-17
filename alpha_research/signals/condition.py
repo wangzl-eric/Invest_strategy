@@ -70,11 +70,12 @@ from alpha_research.portfolio import combine as comb
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle, load_bundle
 from alpha_research.signals.evaluate import (
-    adjusted_open,
     daily_ic,
     forward_excess_returns,
     hac_mean_test,
     ic_summary,
+    label_index,
+    label_rf,
     risk_free_daily,
 )
 from alpha_research.signals.ledger import SignalLedger
@@ -424,8 +425,8 @@ def evaluate_signal(
     y = compute_scores(manifest, bundle)
     gate = gate_frame(spec.conditioner, bundle, universe)
     pair = gated_scores(y, gate)
-    adj = adjusted_open(bundle, universe).reindex(y.index)
-    rf = risk_free_daily(bundle, y.index)
+    adj = label_index(bundle, universe, manifest.asset_class).reindex(y.index)
+    rf = label_rf(bundle, y.index, manifest.asset_class)
 
     horizons: Dict[str, Any] = {}
     primary: Dict[str, Any] = {}

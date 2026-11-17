@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-17: UP-6 futures research layer, PR B (F4–F5): futures return series (CME continuous, EIA held contract 2 spliced in front) and the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40)
 # 2026-11-16: research autopilot run 17 pm — data goal for IDEA-060 finished: the EIA history of NYMEX energy futures (contracts 1-4, 1980 to 2024-04-05, frozen) ingested and verified, WARN with no FAIL, awaiting owner sign-off; no screens (week of 2026-11-16 at 0 of 3)
 # 2026-11-15: research autopilot run 15 am — non-trial data goal for IDEA-060: source check of the free EIA history of NYMEX energy futures (frozen at 2024-04-05, crude from 1983); nothing ingested yet (run cut by the time cap); no screens (week at 7 of 3)
 # 2026-11-14: research autopilot run 14 am — non-trial cards goal, first use of the idea feed (DX36): IDEA-060 (in contango the commodity holder is the payer; the curve state as a gate on a book's commodity sleeve) written; dated triage note on IDEA-053; no screens (week at 7 of 3)
@@ -2456,3 +2457,34 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/data/ledger.jsonl`, `docs/data/DATA_TRACKER.md`, `data/verification/eia/`,
   `knowledge/reports/IDEAS.md`, this tracker.
 - Status: COMPLETE
+
+### 2026-11-17 — UP-6 futures research layer: futures returns and the futures screen path (F4–F5, PR B)
+- Owner approved the UP-6 design on 2026-11-16 (DX40: build order F0→F7 in three PRs; fill at settle
+  t+1; DERIVATIVE_STATUS per DX7; pre-committed screening universe; micros replay at $100k). This
+  entry covers PR B: data and signals. The engine (PR A, F0–F3) waits for the UP-5 30-day-hold change
+  to land on main.
+- **F4 — returns.** Signals read futures through returns only, never back-adjusted levels.
+  CME: `panama.diff() / unadjusted.shift(1)`, the return of the contract held overnight, defined
+  through the CL settle of −37.63 on 2020-04-20. EIA history holds contract 2: on the first session
+  after a contract-1 last trade the return is `c1[t] / c2[t-1] - 1`. HO and RB added to
+  `contracts.yaml` (EIA only, not in the lake). Splice: EIA before the first CME return for CL and
+  NG; EIA only for HO and RB (frozen at 2024-04-05).
+- **Check of the method on the overlap** (2010-06 → 2024-04, EIA vs the same rule on the CME chain
+  ranks): CL 99.6% of days within 0.1%, 100% when both have the same previous session, 165 of 166 roll
+  days the same; NG 98.4% (99.0% on the same calendar; the rest is EIA's two-decimal gas prices). The
+  other misses are session-calendar differences (day after Thanksgiving, Columbus Day).
+- **Rolled-return history** (to 2024-04-05): CL from 1985 (10.9% a year, vol 36.9%), HO from 1994
+  (11.3%, 34.8%), RB from 2005 (10.6%, 37.1%), NG from 1994 (−11.1%, 49.8%). Description only, no trial.
+- **F5 — screen.** New bundle kind `futures_returns`, gated on the CME chain sign-off, plus the EIA
+  sign-off for CL/NG/HO/RB. New manifest field `asset_class: futures`: labels run from settle t+1 to
+  settle t+1+h, no rf is taken off (a futures return is already excess), and the baselines (EW,
+  inverse-vol, 12-1 momentum) are computed on the same return index. In the spec hash only when
+  `futures`, so every ETF spec keeps its hash (pinned by a test). There is no native replay for futures
+  until F6.
+- No screen, no trial, no gate or factory_config change.
+- Files modified: `alpha_research/quant_data/futures/returns.py` (new),
+  `alpha_research/quant_data/futures/contracts.yaml`, `alpha_research/quant_data/research.py`,
+  `alpha_research/signals/{bundle,spec,evaluate,condition,screen}.py`,
+  `alpha_research/research_pack/{capture,notebook}.py`, `tests/unit/test_futures_returns.py` (new),
+  `tests/unit/test_signals_futures.py` (new), this tracker.
+- Status: IN PROGRESS (PR B; PR A engine and PR C flag/docs to follow)

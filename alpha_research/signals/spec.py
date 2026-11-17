@@ -48,6 +48,7 @@ class SignalInput(BaseModel):
         "fred",
         "futures_curve",
         "futures_range_vol",
+        "futures_returns",
         "option_features",
         "treasury_auctions",
     ]
@@ -78,6 +79,12 @@ class SignalManifest(BaseModel):
     inputs: List[SignalInput]
     target_universe: List[str]
     params: Dict[str, Any] = Field(default_factory=dict)
+    # UP-6 (DX40): what the target universe trades. "etf" labels are open-to-open total
+    # returns minus DTB3 (fill at the t+1 open); "futures" labels are held-contract
+    # settle-to-settle returns from the `futures_returns` input (fill at settle t+1; a
+    # futures return is already an excess return, so no rf is taken off). In the spec
+    # hash only when "futures", so every ETF spec keeps its hash.
+    asset_class: Literal["etf", "futures"] = "etf"
     n_trials: int = 1  # declared variants tried before this spec (a floor)
     start: Optional[str] = None  # ISO date: earliest data the bundle loads
     author: str = ""
@@ -124,6 +131,21 @@ class SignalManifest(BaseModel):
         return v
 
     @model_validator(mode="after")
+    def _check_asset_class(self) -> "SignalManifest":
+        if self.asset_class != "futures":
+            return self
+        have = {
+            i for inp in self.inputs if inp.kind == "futures_returns" for i in inp.ids
+        }
+        missing = [t for t in self.target_universe if t not in have]
+        if missing:
+            raise ValueError(
+                "asset_class 'futures' labels the target universe with the "
+                f"`futures_returns` input; it does not cover {missing}"
+            )
+        return self
+
+    @model_validator(mode="after")
     def _check_derived(self) -> "SignalManifest":
         d = self.derived_from
         if d is None:
@@ -162,6 +184,8 @@ class SignalManifest(BaseModel):
             "params": self.params,
             "start": self.start,
         }
+        if self.asset_class != "etf":
+            spec["asset_class"] = self.asset_class
         blob = json.dumps(spec, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -170,6 +194,8 @@ class SignalManifest(BaseModel):
         for key in ("derived_from", "thesis"):
             if data.get(key) is None:
                 data.pop(key, None)
+        if data.get("asset_class") == "etf":
+            data.pop("asset_class")
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
 
