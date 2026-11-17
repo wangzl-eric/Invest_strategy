@@ -40,12 +40,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-11-09 · rows 205,708, sessions 1919-01-01 → 2026-11-09 | WARN 2026-11-09 | WARN 2026-11-06 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-11-09 · rows 205,708, sessions 1919-01-01 → 2026-11-09 | WARN 2026-11-09 | WARN 2026-11-17 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
-| `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | — | — |
+| `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-16 · rows 614,688, sessions 1993-01-29 → 2026-11-13 | WARN 2026-11-16 | WARN 2026-11-16 | — |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-16 · rows 9,153 (dividends, capital gains, splits; 66 symbols) | — | WARN 2026-10-24 | — |
 
@@ -82,6 +82,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 
 ## Log
+
+### 2026-11-17
+
+- `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-11-17 ("Sign off both") of the 2026-11-09 re-ingest, 43 series incl. new BAA10Y (Baa minus 10y Treasury, daily from 1986, lag 1d) and NCBEILQ027S (Z.1 nonfinancial corporate equities at market value, quarterly, lag 170d; latest vintage, not real-time); verify WARN with no FAIL, golden 3/3; WARNs are the known exceptions (FRED-KI-1, FRED-KI-2) plus the NCBEILQ027S annual pre-1952 gap. IDEA-017 screens on these series are no longer provisional on data. ([ref](../../data/verification/fred/macro/global/2026-11-09/report.json))
+- `signoff WARN` `official/holdings/soma_treasury/native` — owner sign-off 2026-11-17 ("Sign off both") of the 2026-11-12 first ingest: 359,507 rows, 1,218 weekly as-of dates 2003-07-09 to 2026-11-04, 2,589 securities (NY Fed Markets Data API, free, live weekly source); verify WARN with no FAIL after the TIPS placeholder-zero cleaning; exceptions: 192 dates 2003-07 to 2007-03 not itemised for inflation compensation, 2 zero-par rows (2011), 6 rows with issue share above 70% or null, 4 dates in 2003 off the H.4.1 total by 0.05-0.08%; H.4.1 median gap 0.00001%, golden 3/3, API WAM 60/60. Availability stamp (next federal business day 17:00 ET) applies today's practice to all history. ([ref](../../data/verification/official/holdings/soma_treasury/2026-11-12/report.json))
 
 ### 2026-11-16
 
