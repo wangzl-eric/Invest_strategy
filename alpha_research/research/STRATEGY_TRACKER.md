@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-11-17: UP-6 futures research layer, PR B (F4–F5): futures return series (CME continuous, EIA held contract 2 spliced in front) and the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40)
+# 2026-11-17: UP-6 futures research layer, PRs A–C (F0–F7): futures return series (CME continuous, EIA held contract 2 spliced in front) and the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40)
 # 2026-11-16: research autopilot run 17 pm — data goal for IDEA-060 finished: the EIA history of NYMEX energy futures (contracts 1-4, 1980 to 2024-04-05, frozen) ingested and verified, WARN with no FAIL, awaiting owner sign-off; no screens (week of 2026-11-16 at 0 of 3)
 # 2026-11-15: research autopilot run 15 am — non-trial data goal for IDEA-060: source check of the free EIA history of NYMEX energy futures (frozen at 2024-04-05, crude from 1983); nothing ingested yet (run cut by the time cap); no screens (week at 7 of 3)
 # 2026-11-14: research autopilot run 14 am — non-trial cards goal, first use of the idea feed (DX36): IDEA-060 (in contango the commodity holder is the payer; the curve state as a gate on a book's commodity sleeve) written; dated triage note on IDEA-053; no screens (week at 7 of 3)
@@ -2487,4 +2487,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/signals/{bundle,spec,evaluate,condition,screen}.py`,
   `alpha_research/research_pack/{capture,notebook}.py`, `tests/unit/test_futures_returns.py` (new),
   `tests/unit/test_signals_futures.py` (new), this tracker.
-- Status: IN PROGRESS (PR B; PR A engine and PR C flag/docs to follow)
+- **PR A (#136, F0–F3, stacked on UP-5 #134) — engine.** Margined futures in the native engine:
+  variation margin at each settle, no notional exchanged, fees per contract and tick slippage, rolls
+  before fills off the PIT roll table, the cash leg earning rf on all cash, `FuturesBook` (DX40 fill at
+  settle t+1) and whole-contract sizing through `ShareSizer`. ES/NQ/RTY/MES/MNQ/M2K →
+  `permitted_not_traded` (DX40). Engine equity matches a contract-by-contract ledger from raw 2020 ES and
+  CL settles to the cent. Three ETF books are bit-identical to the UP-5 base (with a fixed
+  `PYTHONHASHSEED`; without it, two runs of the same code already differ at about 1e-14).
+- **PR C (#137, F6–F7) — research-only books.** Manifest `futures_roots` (needs `research_only: true`, fail
+  closed). Futures compliance goes by `derivative_status` (HO/RB added as `signal_only`). A passing
+  research-only book gets the verdict `RESEARCH_ONLY` and the pool refuses promotion past candidate.
+  `micros_replay` at $100k reports granularity and labels days before a micro's launch hypothetical
+  (SIL launch unconfirmed → hypothetical throughout). Docs: strategy_pool_workflow,
+  backtest_output_reference. Not done: the full `review run` on a futures manifest (the price loader,
+  cash leg and replays are still ETF-only).
+- Status: IN PROGRESS (PRs #135, #136 and #137 open; the full review path for futures manifests is
+  still to do)
