@@ -42,8 +42,11 @@ CORE_POOL_PATH = repo_root() / "config" / "universe" / "core_etfs.yaml"
 
 # Derivatives on listed ETFs/indices: tradable only once their status clears.
 # signal_only = never traded under the current compliance answer.
+# permitted_not_traded = cleared to trade (futures permissions on since 2026-11-03,
+# DX7; set by DX40 on 2026-11-16, UP-6) but no strategy trades it yet: research and
+# replays may size it, the pool still keeps a research_only book at candidate.
 DERIVATIVE_STATUS: Dict[str, str] = {
-    **{r: "pending_permissions" for r in ("ES", "NQ", "RTY", "MES", "MNQ", "M2K")},
+    **{r: "permitted_not_traded" for r in ("ES", "NQ", "RTY", "MES", "MNQ", "M2K")},
     **{f"{r}_OPT": "pending_permissions" for r in ("SPX", "XSP", "RUT", "NDX", "VIX")},
     "ES_FUT_OPT": "pending_compliance",
     **{r: "signal_only" for r in ("ZN", "ZQ", "SR3", "CL", "NG", "GC", "SI", "HG")},
@@ -186,7 +189,7 @@ class TradableRegistry:
 
 
 def derivative_status(root: str) -> str:
-    """Status of a futures/options root: tradable | pending_* | signal_only | unknown."""
+    """Status of a futures/options root: tradable | permitted_not_traded | pending_* | signal_only | unknown."""
     return DERIVATIVE_STATUS.get(root.upper(), "unknown")
 
 

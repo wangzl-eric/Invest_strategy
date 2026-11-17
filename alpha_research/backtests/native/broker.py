@@ -18,7 +18,7 @@ the review pipeline charge costs the same way.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 from alpha_research.backtests.costs.slippage import FixedSlippageModel, SlippageModel
 from alpha_research.backtests.costs.transaction_costs import (
@@ -27,7 +27,7 @@ from alpha_research.backtests.costs.transaction_costs import (
 )
 
 from ..hold import LotBook
-from .objects import Account, Order, OrderStatus, Trade
+from .objects import Account, Order, OrderStatus, Position, Trade
 
 
 class SimBroker:
@@ -57,8 +57,12 @@ class SimBroker:
         slippage_model: Optional[SlippageModel] = None,
         allow_short: bool = True,
         hold_days: Optional[Mapping[str, int]] = None,
+        futures: Optional[Mapping[str, Any]] = None,
     ) -> None:
         self.account = Account(cash=float(initial_cash))
+        # UP-6: {symbol: FuturesTerms}; these symbols are margined (no notional
+        # exchanged), costed per contract and slipped in ticks
+        self.futures: Dict[str, Any] = dict(futures or {})
         self.cost_model: CostModel = cost_model or ProportionalCostModel(cost_bps=0.0)
         self.slippage_model: SlippageModel = slippage_model or FixedSlippageModel(
             slippage_bps=0.0
@@ -95,6 +99,8 @@ class SimBroker:
             qty = self.lots.allowed(order.symbol, held_qty, qty, dt)
         if abs(qty) < 1e-12:
             return None
+        if order.symbol in self.futures:
+            return self._execute_futures(order, qty, ref_price, held_qty, dt)
 
         direction = "BUY" if qty > 0 else "SELL"
         fill_price = self.slippage_model.calculate_slippage(
@@ -125,6 +131,90 @@ class SimBroker:
         )
         self.trades.append(trade)
         return trade
+
+    # -- futures (UP-6, F1–F2) ------------------------------------------------
+    def _position(self, symbol: str) -> Position:
+        pos = self.account.position(symbol)
+        if not pos.margined:
+            pos.margined = True
+            pos.multiplier = float(self.futures[symbol].multiplier)
+        return pos
+
+    def _execute_futures(
+        self, order: Order, qty: float, ref_price: float, held_qty: float, dt
+    ) -> Trade:
+        """Fill a margined order: settle the held position to the fill price, then
+        trade; cash moves only by fees (variation margin settles at each close)."""
+        terms = self.futures[order.symbol]
+        pos = self._position(order.symbol)
+        fill_price = terms.fill_price(ref_price, qty)
+        if pos.quantity:
+            self.account.cash += pos.settle(fill_price)
+        pos.apply_trade(qty, fill_price)
+        pos.mark = fill_price
+        commission = terms.fee(qty)
+        slippage_cost = abs(fill_price - ref_price) * abs(qty) * terms.multiplier
+        self.account.cash -= commission
+        if self.lots:
+            self.lots.book(order.symbol, held_qty, qty, dt)
+        self.total_commission += commission
+        self.total_slippage += slippage_cost
+        order.status = OrderStatus.FILLED
+        trade = Trade(
+            dt=dt,
+            symbol=order.symbol,
+            quantity=qty,
+            price=fill_price,
+            commission=commission,
+            slippage=slippage_cost,
+            multiplier=terms.multiplier,
+        )
+        self.trades.append(trade)
+        return trade
+
+    def roll(self, symbol: str, event, dt) -> List[Trade]:
+        """Roll a held futures position at the session's settle (F2).
+
+        Settles the old contract at its settle, closes it and opens the same signed
+        quantity in the new contract at the new contract's settle: two fills, each
+        paying the per-contract fee and the tick slippage. No-op when flat.
+        """
+        pos = self.account.positions.get(symbol)
+        if pos is None or not pos.margined or abs(pos.quantity) < 1e-12:
+            return []
+        terms = self.futures[symbol]
+        q = pos.quantity
+        self.account.cash += pos.settle(event.from_settle)
+        out = []
+        for qty, ref in ((-q, event.from_settle), (q, event.to_settle)):
+            fill = terms.fill_price(ref, qty)
+            fee = terms.fee(qty)
+            slip = abs(fill - ref) * abs(qty) * terms.multiplier
+            self.account.cash -= fee + slip
+            self.total_commission += fee
+            self.total_slippage += slip
+            out.append(
+                Trade(
+                    dt=dt,
+                    symbol=symbol,
+                    quantity=qty,
+                    price=fill,
+                    commission=fee,
+                    slippage=slip,
+                    multiplier=terms.multiplier,
+                    kind="roll",
+                )
+            )
+        pos.mark = event.to_settle
+        pos.avg_price = event.to_settle
+        self.trades.extend(out)
+        return out
+
+    def settle(self, prices: Dict[str, float]) -> float:
+        """Daily variation margin at the settle (no-op without futures)."""
+        if not self.futures:
+            return 0.0
+        return self.account.settle_variation_margin(prices)
 
     # -- valuation ---------------------------------------------------------
     def equity(self, prices: Dict[str, float]) -> float:
