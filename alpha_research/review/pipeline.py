@@ -90,7 +90,7 @@ from alpha_research.review.ledger import (
     derive_hypothesis_id,
     manifest_spec_hash,
 )
-from alpha_research.review.replay import run_replays
+from alpha_research.review.replay import run_futures_replays, run_replays
 from alpha_research.review.timing import StageTimer
 from alpha_research.review.validation import reconcile_reference_loop
 from core.universe import HOLD_RULE_IN_ENGINE, TradableRegistry
@@ -151,6 +151,126 @@ def default_price_loader(tickers: List[str], start: str, end: str) -> pd.DataFra
         "verification": bars.attrs["verification"],
     }
     return wide
+
+
+#: the dataset every futures review reads (the CME chain; UP-6)
+FUTURES_CHAIN = "databento/futures_chain/cme/1d"
+#: the CME continuous series starts here (the chain's first session)
+FUTURES_CHAIN_START = "2010-01-01"
+
+
+def default_futures_loader(roots: List[str], start: str, end: str) -> pd.DataFrame:
+    """Wide futures returns index from the verified CME chain (UP-6, DX40).
+
+    Each column is ``(1 + r).cumprod()`` of the daily return of the contract held
+    overnight (``futures.returns.continuous_returns``) — never a back-adjusted level —
+    starting at 1.0 on the root's first settle and flat on a session it did not settle.
+    The review reads the CME continuous series only (no EIA splice): the replay needs the
+    contract held each day, which the EIA nearby history does not name.
+    ``attrs["futures"]`` holds the ``ContinuousSeries`` per root for the replay.
+    """
+    from alpha_research.quant_data import research
+    from alpha_research.quant_data.futures.continuous import continuous
+
+    used, _ = research.check_verified([FUTURES_CHAIN])
+    lo = max(pd.Timestamp(start), pd.Timestamp(FUTURES_CHAIN_START))
+    series = {r: continuous(r, lo, end) for r in roots}
+    return futures_returns_index(series, verification=[v.id for v in used])
+
+
+def futures_returns_index(
+    series: Dict[str, Any], verification: Optional[List[str]] = None
+) -> pd.DataFrame:
+    """``date x root`` returns index of ``{root: ContinuousSeries}`` (see the loader)."""
+    from alpha_research.quant_data.futures.returns import continuous_returns
+
+    cols = {}
+    for root, cs in series.items():
+        ret = continuous_returns(cs)
+        cols[root] = (1.0 + ret.fillna(0.0)).cumprod()
+    wide = pd.DataFrame(cols).sort_index()
+    wide.index = pd.DatetimeIndex(wide.index)
+    wide = wide.ffill()  # flat on a session the root did not settle; NaN before it
+    wide.attrs = {
+        "futures": dict(series),
+        "inception": {
+            r: wide[r].first_valid_index()
+            for r in wide.columns
+            if wide[r].notna().any()
+        },
+        "verification": list(verification or []),
+    }
+    return wide
+
+
+def check_futures_review(manifest: StrategyManifest) -> None:
+    """A futures manifest the review can run: a futures-only book filled at settle t+1.
+
+    Raises ``ValueError`` for a mixed book (ETFs and futures in one universe), any
+    convention other than ``t+1_close`` (DX40: decide on settle t, fill at settle t+1),
+    a root with no CME chain (HO, RB: EIA history only, no contract to replay) or a
+    ``benchmark_portfolio`` (its replay is ETF-only).
+    """
+    roots = list(manifest.futures_roots)
+    if not roots:
+        return
+    from alpha_research.quant_data.futures.returns import EIA_ONLY
+
+    problems = []
+    others = [t for t in manifest.universe if t not in roots]
+    if others:
+        problems.append(f"the universe mixes ETFs with futures roots: {others}")
+    if manifest.rebalance.execution_convention is not ExecutionConvention.T1_CLOSE:
+        problems.append(
+            "futures fill at settle t+1 (DX40): set rebalance.execution_convention "
+            "to t+1_close"
+        )
+    eia_only = [r for r in roots if r in EIA_ONLY]
+    if eia_only:
+        problems.append(f"no CME chain to replay for {eia_only} (EIA history only)")
+    if manifest.benchmark_portfolio:
+        problems.append("benchmark_portfolio is not supported on a futures book yet")
+    if problems:
+        raise ValueError(
+            f"{manifest.strategy_id}: futures review refused — " + "; ".join(problems)
+        )
+
+
+def _futures_engine_kwargs(
+    manifest: StrategyManifest,
+    prices: pd.DataFrame,
+    cash_kw: Dict[str, Any],
+) -> Callable[[float], Dict[str, Any]]:
+    """Engine kwargs factory of a futures book: margined columns, per-contract costs.
+
+    Costs use the terms of the contract the replay trades (the micro where there is
+    one), so the screen and the replay charge the same fee and slippage.
+    """
+    from alpha_research.backtests.costs.ibkr import FuturesContractCost
+    from alpha_research.backtests.native.futures import MICRO_OF, FuturesTerms
+
+    roots = list(manifest.futures_roots)
+    series = prices.attrs["futures"]
+    settles = pd.DataFrame({r: series[r].series["unadjusted"] for r in roots})
+    terms = {r: FuturesTerms.from_spec(MICRO_OF.get(r, r), priced_as=r) for r in roots}
+    bps = manifest.cost_model.bps
+    shift = ExecutionConvention.T1_CLOSE.shift_bars
+
+    def build(mult: float) -> Dict[str, Any]:
+        return {
+            "shift_bars": shift,
+            "cost_bps": bps * mult,
+            "open_prices": None,
+            "margined": roots,
+            "cost_fn": FuturesContractCost(
+                settles=settles, terms=terms, slippage_bps=bps, scale=mult
+            ),
+            **cash_kw,
+        }
+
+    build.cost_model = "futures_per_contract"  # type: ignore[attr-defined]
+    build.hold_days = None  # type: ignore[attr-defined]
+    return build
 
 
 def default_macro_loader(
@@ -809,12 +929,15 @@ def _replay_line(replay: Dict[str, Any]) -> str:
         for k, v in replay["capitals"].items()
         if k != design
     ]
-    band = f"{replay['band']:.2%}"
-    if replay["band_source"] != "factory_config":
+    band = f"band {replay['band']:.2%}"
+    if replay.get("unit") == "contracts":  # futures replay: no no-trade band
+        band = "no band"
+    elif replay["band_source"] != "factory_config":
         band += " (provisional)"
     text = (
         f"- numbers above: executable replay at USD {replay['design_capital']:,.0f} "
-        f"(whole shares, fills {replay['fills']}, {replay['cost_model']}, band {band}); "
+        f"(whole {replay.get('unit', 'shares')}, fills {replay['fills']}, "
+        f"{replay['cost_model']}, {band}); "
         f"vectorized Sharpe `{replay['vectorized']['sharpe_ratio']:.3f}`"
     )
     return text + "".join(f"; {o}" for o in others)
@@ -922,10 +1045,15 @@ def load_review_data(
     end: str,
     price_loader: PriceLoader,
     macro_loader: MacroLoader,
+    futures_loader: Optional[PriceLoader] = None,
 ) -> Dict[str, Any]:
     """Step 1 of a review: prices (cut at the research clock), declared macro series and
     the daily risk-free rate (PIT, decimal per session). ``missing_inputs`` lists declared
-    series that came back empty; the caller decides whether that is fatal."""
+    series that came back empty; the caller decides whether that is fatal.
+
+    The manifest's ``futures_roots`` come from ``futures_loader`` (default: the CME chain,
+    as a returns index; UP-6) and every other ticker from ``price_loader``; the frame's
+    attrs are the futures loader's, plus ``verification`` from both."""
     price_tickers = list(manifest.universe)
     for extra in [
         manifest.benchmark,
@@ -934,7 +1062,18 @@ def load_review_data(
     ]:
         if extra and extra not in price_tickers:
             price_tickers.append(extra)
-    prices = price_loader(price_tickers, start, end)
+    roots = [t for t in price_tickers if t in set(manifest.futures_roots)]
+    if roots:
+        prices = _load_futures_book(
+            roots,
+            [t for t in price_tickers if t not in roots],
+            start,
+            end,
+            price_loader=price_loader,
+            futures_loader=futures_loader or default_futures_loader,
+        )
+    else:
+        prices = price_loader(price_tickers, start, end)
     if prices is None or prices.empty:
         raise RuntimeError(f"price loader returned no data for {price_tickers}")
     # Hard research-clock cutoff, whatever the loader returned.
@@ -965,6 +1104,34 @@ def load_review_data(
         "rf_daily": rf_daily,
         "missing_inputs": missing_inputs,
     }
+
+
+def _load_futures_book(
+    roots: List[str],
+    others: List[str],
+    start: str,
+    end: str,
+    *,
+    price_loader: PriceLoader,
+    futures_loader: PriceLoader,
+) -> pd.DataFrame:
+    """Futures roots and any ETF inputs (benchmark, signal inputs) in one frame."""
+    fut = futures_loader(roots, start, end)
+    attrs = dict(fut.attrs)
+    if not others:
+        return fut
+    etf = price_loader(others, start, end)
+    verification = list(attrs.get("verification", [])) + list(
+        etf.attrs.get("verification", [])
+    )
+    inception = {**(etf.attrs.get("inception") or {}), **attrs.get("inception", {})}
+    fut = fut.copy()
+    fut.attrs = {}
+    etf = etf.copy()
+    etf.attrs = {}
+    wide = fut.join(etf, how="left")
+    wide.attrs = {**attrs, "inception": inception, "verification": verification}
+    return wide
 
 
 def review_weights(
@@ -1005,6 +1172,13 @@ def execution_setup(
     The minimum hold of ETFs off the exempt list (DX38) comes from ``registry``
     (default: the local list and the core pool, as the compliance check uses).
     """
+    if manifest.futures_roots:  # UP-6, DX40: research-only futures book
+        return (
+            ExecutionConvention.T1_CLOSE.shift_bars,
+            "t+1_close (decide on settle t, fill at settle t+1; DX40)",
+            None,
+            _futures_engine_kwargs(manifest, prices, cash_kw),
+        )
     shift = manifest.rebalance.execution_convention.shift_bars
     execution_mode = manifest.rebalance.execution_convention.value
     open_px = None
@@ -1030,6 +1204,7 @@ def run_review(
     pool: Optional[PoolRegistry] = None,
     ledger: Optional[TrialLedger] = None,
     force: bool = False,
+    futures_loader: Optional[PriceLoader] = None,
     tearsheet: bool = True,
     register: bool = True,
     use_ledger: bool = True,
@@ -1047,6 +1222,9 @@ def run_review(
         output_dir: RunManager root for run artifacts.
         price_loader / macro_loader: Injectable data loaders (tests pass
             synthetic frames; defaults hit the local lake / APIs).
+        futures_loader: Injectable loader of the manifest's ``futures_roots``
+            (default ``default_futures_loader``: the CME chain, UP-6). A futures
+            book is replayed in whole contracts (``run_futures_replays``).
         pool: Injectable ``PoolRegistry`` (tests pass one bound to an
             in-memory session).
         ledger: Injectable ``TrialLedger``. When omitted it shares the pool's
@@ -1082,8 +1260,11 @@ def run_review(
         manifest = manifest_or_path
         manifest_path = manifest.proposal_path or f"<in-memory:{manifest.strategy_id}>"
 
+    check_futures_review(manifest)
     price_loader = price_loader or default_price_loader
     macro_loader = macro_loader or default_macro_loader
+    if manifest.futures_roots:
+        futures_loader = futures_loader or default_futures_loader
     pool = pool or PoolRegistry()
     run_manager = RunManager(output_dir=output_dir)
 
@@ -1153,6 +1334,7 @@ def run_review(
         end=end,
         price_loader=price_loader,
         macro_loader=macro_loader,
+        futures_loader=futures_loader,
     )
     prices, macro, rf_daily = data["prices"], data["macro"], data["rf_daily"]
     missing_inputs = data["missing_inputs"]
@@ -1206,18 +1388,29 @@ def run_review(
         weights, universe_prices, **engine_kw(1.0)
     )
     timer.lap("vectorized")
-    primary, replay_native, replay = run_replays(
-        weights,
-        universe_prices,
-        vectorized,
-        config=config,
-        cost_id=engine_kw.cost_model,
-        bps=manifest.cost_model.bps,
-        shift_bars=shift,
-        open_prices=open_px,
-        rf_daily=rf_daily,
-        sweep=sweep,
-    )
+    if manifest.futures_roots:
+        primary, replay_native, replay = run_futures_replays(
+            weights,
+            prices.attrs["futures"],
+            vectorized,
+            config=config,
+            bps=manifest.cost_model.bps,
+            rf_daily=rf_daily,
+            sweep=sweep,
+        )
+    else:
+        primary, replay_native, replay = run_replays(
+            weights,
+            universe_prices,
+            vectorized,
+            config=config,
+            cost_id=engine_kw.cost_model,
+            bps=manifest.cost_model.bps,
+            shift_bars=shift,
+            open_prices=open_px,
+            rf_daily=rf_daily,
+            sweep=sweep,
+        )
     timer.lap("replay")
     baseline = equal_weight_baseline(
         universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
@@ -1320,7 +1513,9 @@ def run_review(
         requested_end=requested_end,
         final=final,
         embargo_months=embargo_months,
-        loaders=(price_loader, macro_loader),
+        loaders=tuple(
+            f for f in (price_loader, macro_loader, futures_loader) if f is not None
+        ),
         execution={
             "mode": execution_mode,
             "cost_model": engine_kw.cost_model,
@@ -1659,12 +1854,15 @@ data_lineage = _data_lineage
 
 __all__ = [
     "MissingLakeDataError",
+    "check_futures_review",
     "cost_sensitivity",
     "data_lineage",
+    "default_futures_loader",
     "default_macro_loader",
     "default_price_loader",
     "evaluate_gates",
     "execution_setup",
+    "futures_returns_index",
     "load_review_data",
     "review_weights",
     "run_review",

@@ -14,7 +14,7 @@ to (and must not) pre-shift its own output.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Mapping, Optional
+from typing import Callable, Dict, Mapping, Optional, Sequence
 
 import numpy as np
 import pandas as pd
@@ -84,6 +84,7 @@ def run_weights_backtest(
     cost_fn: Optional[Callable[[pd.DataFrame, pd.DataFrame], pd.Series]] = None,
     open_prices: Optional[pd.DataFrame] = None,
     hold_days: Optional[Mapping[str, int]] = None,
+    margined: Optional[Sequence[str]] = None,
 ) -> BacktestResult:
     """Backtest target weights against close prices.
 
@@ -111,6 +112,10 @@ def run_weights_backtest(
             reduction waits until the weight it sells has been held that long,
             per lot, FIFO; the weight that waits stays in the name
             (``alpha_research.backtests.hold``).
+        margined: Columns that are margined futures (UP-6, DX40): no notional changes
+            hands, so their weights do not draw on cash. The cash leg is
+            ``1 - sum(w)`` over the other columns; a book of futures only earns
+            ``cash_rate`` on all of its equity and never borrows.
 
     Returns:
         BacktestResult with net daily returns, equity curve, effective
@@ -190,7 +195,8 @@ def run_weights_backtest(
     excess = net
     if cash_rate is not None:
         rf = cash_rate.reindex(net.index).ffill().fillna(0.0)
-        cash_w = 1.0 - w_eff.sum(axis=1)
+        funded = [c for c in w_eff.columns if c not in set(margined or ())]
+        cash_w = 1.0 - w_eff[funded].sum(axis=1)
         borrow = rf + financing_spread / TRADING_DAYS
         net = net + np.where(cash_w >= 0, cash_w * rf, cash_w * borrow)
         net = pd.Series(net, index=w_eff.index, dtype=float)
@@ -237,6 +243,7 @@ def equal_weight_baseline(
     cost_fn: Optional[Callable[[pd.DataFrame, pd.DataFrame], pd.Series]] = None,
     open_prices: Optional[pd.DataFrame] = None,
     hold_days: Optional[Mapping[str, int]] = None,
+    margined: Optional[Sequence[str]] = None,
 ) -> BacktestResult:
     """Equal-weight buy-and-rebalance baseline over the same universe.
 
@@ -260,6 +267,7 @@ def equal_weight_baseline(
         cost_fn=cost_fn,
         open_prices=open_prices,
         hold_days=hold_days,
+        margined=margined,
     )
 
 

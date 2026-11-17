@@ -122,10 +122,25 @@ an ETF (`SIL`).
 - **Pool:** the book registers at `candidate` and `promote --to paper|live` refuses it.
 - **Spec hash:** `futures_roots` enters the hash only when set, and `research_only` never does,
   so every ETF manifest keeps its hash.
-- **Not yet wired:** `review run` still loads prices from the ETF lake, so a futures manifest
-  cannot run the full review yet. Futures books today are screened with
-  `asset_class: futures` (`signals screen`) and replayed with
-  `native.futures.micros_replay` (see `backtest_output_reference.md`).
+- **Review run:** `python -m alpha_research.review run <manifest>` runs the full battery on a
+  futures book. What the review needs:
+  - The universe is futures roots only.
+  - `rebalance.execution_convention: t+1_close`: decide on settle *t*, fill at settle *t+1* (DX40).
+  - Every root has a CME chain, so HO and RB (EIA history only) are refused.
+  - There is no `benchmark_portfolio`.
+
+  `review.pipeline.check_futures_review` refuses anything else before data is read. How the
+  review treats a futures book:
+  - **Prices:** the CME continuous series from the signed-off chain, read as a returns index
+    `(1 + r).cumprod()` of the contract held overnight. It is never a back-adjusted level and
+    has no EIA splice. The `benchmark` and signal inputs still come from the ETF lake.
+  - **Vectorized screen:** futures are margined columns, so the cash leg earns the risk-free
+    rate on all equity and never borrows. Costs are charged per contract
+    (`costs.ibkr.FuturesContractCost`), with the same fee and tick slippage the replay charges.
+  - **Replay:** the replay at design and first-live capital is
+    `review.replay.run_futures_replays`, on `micros_replay`. `replay.json` adds `traded`,
+    `margin_to_equity` and `hypothetical`.
+- Screens of futures signals still run through `signals screen` with `asset_class: futures`.
 
 ## 4. Point-in-time discipline and the research facade
 
