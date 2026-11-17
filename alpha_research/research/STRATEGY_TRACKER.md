@@ -2538,7 +2538,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `micros_replay` at $100k reports granularity and labels days before a micro's launch hypothetical
   (SIL launch unconfirmed → hypothetical throughout). Docs: strategy_pool_workflow,
   backtest_output_reference.
-- **PR D — `review run` on a futures manifest.**
+- **PR D (#139) — `review run` on a futures manifest.**
   - **Refusals:** the review refuses a book it cannot run: a mixed ETF/futures universe, a
     convention other than `t+1_close`, an EIA-only root (HO, RB) or a benchmark portfolio.
   - **Prices:** a returns index of the CME continuous series from the signed-off chain
@@ -2558,4 +2558,4 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - No real futures book has been reviewed, and there was no trial, gate or factory_config change.
   - Files: `alpha_research/review/{engine,pipeline,replay}.py`, `alpha_research/backtests/costs/ibkr.py`,
     `alpha_research/backtests/native/futures.py`, `tests/unit/test_futures_review.py` (new), docs.
-- Status: IN PROGRESS (PRs #135, #136, #137 and PR D open, waiting on the owner's merge)
+- Status: IN PROGRESS (PRs #135, #136, #137 and #139 open, waiting on the owner's merge)

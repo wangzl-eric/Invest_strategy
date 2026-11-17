@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Ops watchdog (2026-11-16): every hour at :40, check the Claude scheduled tasks' last runs; email the owner on a
+     failed, missed or very late run. A check missed while the Mac sleeps runs once on wake. install.sh fills __HOME__. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.zelin.ops-watchdog</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/python3</string>
+		<string>__HOME__/Library/Application Support/pa-ops-watchdog/watchdog.py</string>
+		<string>check</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Minute</key>
+		<integer>40</integer>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>__HOME__/Library/Logs/ops-watchdog.log</string>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/Library/Logs/ops-watchdog.log</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+</dict>
+</plist>
