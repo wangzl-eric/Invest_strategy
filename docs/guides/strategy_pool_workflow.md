@@ -116,6 +116,13 @@ PASS / WARN sign-off in `docs/data/ledger.jsonl`, and the sign-offs used are lis
 data lineage. Review prices are the lake's total-return index. A ticker that is not in the lake
 fails the review: add it to `config/universe/etf_lake.yaml`, ingest it and sign it off first.
 
+A review may trade only the core pool (`config/universe/core_etfs.yaml`, ∩ the local tradable
+list). Since owner decision DX38 (2026-11-16) that is the theme pool: one ETF per theme, 104 picks
+plus cash. An ETF off the exempt list is tradable with a 30-day minimum hold — per lot, FIFO, in
+calendar days. The screen, the native engine and the replay all apply it: a sale waits until the
+lot is old enough, and the weight stays in the name meanwhile (the cash leg finances any
+shortfall). `replay.json` `min_hold` gives the count of such ETFs, never the names.
+
 For ad-hoc work outside reviews,
 `quant_data.api.get_data` (local first, network fallback) ships macro/FRED series **availability-dated by default**
 (`pit=True`): each observation's date is shifted by a conservative publication lag

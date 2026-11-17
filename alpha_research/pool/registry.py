@@ -64,6 +64,14 @@ def _assert_tradable(entry: StrategyPoolEntry, registry: Optional[Any]) -> None:
         raise TransitionError(
             f"'{entry.strategy_id}' trades non-tradable instruments: {check.not_tradable}"
         )
+    from core.universe import HOLD_RULE_IN_ENGINE
+
+    if check.hold_restricted and not HOLD_RULE_IN_ENGINE:
+        raise TransitionError(
+            f"'{entry.strategy_id}' trades {len(check.hold_restricted)} ETF(s) with the DX38 "
+            "minimum hold, which the engine does not enforce yet — its replay may sell inside "
+            "the hold"
+        )
 
 
 class TransitionError(ValueError):

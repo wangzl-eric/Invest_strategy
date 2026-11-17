@@ -98,6 +98,34 @@ class TestRegistry:
         reg = TradableRegistry.load(_write_list(tmp_path, ["SPY", "TLT"]), core)
         assert reg.is_tradable("SPY") and not reg.is_tradable("TLT")
 
+    def test_version_two_pool_trades_off_list_picks_with_a_hold(self, tmp_path):
+        """DX38: an off-list core pick is tradable; the hold comes from the local list."""
+        core = tmp_path / "core.yaml"
+        core.write_text(
+            yaml.safe_dump(
+                {
+                    "version": 2,
+                    "min_hold_days_off_list": 30,
+                    "etfs": [{"ticker": "SPY"}, {"ticker": "XLK"}],
+                }
+            )
+        )
+        reg = TradableRegistry.load(_write_list(tmp_path, ["SPY", "TLT"]), core)
+        assert reg.is_tradable("SPY") and reg.is_tradable("XLK")
+        assert not reg.is_tradable("TLT")  # listed, not in the core pool
+        assert not reg.is_tradable("ARKK")  # neither
+        assert reg.min_hold_days("SPY") == 0 and reg.min_hold_days("XLK") == 30
+        check = reg.check(["SPY", "XLK"])
+        assert check.passed is True and check.hold_restricted == ["XLK"]
+
+    def test_version_two_pool_still_fails_closed_without_the_list(self, tmp_path):
+        core = tmp_path / "core.yaml"
+        core.write_text(
+            yaml.safe_dump({"min_hold_days_off_list": 30, "etfs": [{"ticker": "XLK"}]})
+        )
+        reg = TradableRegistry.load(tmp_path / "missing.yaml", core)
+        assert not reg.available and not reg.is_tradable("XLK")
+
     def test_derivative_status(self):
         assert derivative_status("MES") == "pending_permissions"
         assert derivative_status("ZN") == "signal_only"
@@ -150,6 +178,41 @@ class TestReviewVerdicts:
         result, _ = self._run(tmp_path, test_db, reg)
         assert result["verdict"] == result["gate_result"]["gate_verdict"]
 
+    def _hold_registry(self, tmp_path):
+        core = tmp_path / "core.yaml"
+        core.write_text(
+            yaml.safe_dump(
+                {
+                    "min_hold_days_off_list": 30,
+                    "etfs": [{"ticker": t} for t in ("XLK", "XLF", "XLE", "XLV")],
+                }
+            )
+        )
+        return TradableRegistry.load(_write_list(tmp_path, ["XLK", "XLF"]), core)
+
+    def test_hold_restricted_universe_keeps_gate_verdict(self, tmp_path, test_db):
+        """DX38: off-list ETFs trade; the engines enforce the 30-day hold."""
+        result, _ = self._run(tmp_path, test_db, self._hold_registry(tmp_path))
+        comp = result["gate_result"]["compliance"]
+        assert comp["passed"] is True and set(comp["hold_restricted"]) <= {"XLE", "XLV"}
+        assert result["verdict"] == result["gate_result"]["gate_verdict"]
+        run_dir = Path(result["artifacts"]["run_dir"])
+        verdict_md = (run_dir / "verdict.md").read_text()
+        assert "minimum hold" in verdict_md and "not yet enforced" not in verdict_md
+        replay = json.loads((run_dir / "replay.json").read_text())
+        assert replay["min_hold"]["instruments"] == len(comp["hold_restricted"])
+        assert not any(t in json.dumps(replay["min_hold"]) for t in ("XLE", "XLV"))
+
+    def test_hold_restricted_is_provisional_without_engine_rule(
+        self, tmp_path, test_db, monkeypatch
+    ):
+        monkeypatch.setattr("alpha_research.review.pipeline.HOLD_RULE_IN_ENGINE", False)
+        result, pool = self._run(tmp_path, test_db, self._hold_registry(tmp_path))
+        assert result["verdict"] == "PROVISIONAL"
+        assert pool.list_entries().empty
+        verdict_md = (Path(result["artifacts"]["run_dir"]) / "verdict.md").read_text()
+        assert "not yet enforced" in verdict_md
+
 
 class TestPromotionPrecondition:
     def _register(self, tmp_path, test_db, universe):
@@ -186,12 +249,31 @@ class TestPromotionPrecondition:
             == "paper"
         )
 
-    def test_retire_needs_no_list(self, tmp_path, test_db):
-        pool = self._register(tmp_path, test_db, ["XLK"])
-        reg = TradableRegistry.load(tmp_path / "missing.yaml", tmp_path / "none.yaml")
-        assert (
-            pool.set_state(
-                "pipeline_test", "retired", reason="non-tradable", tradable_registry=reg
-            )["state"]
-            == "retired"
+    def _hold_pool(self, tmp_path, test_db):
+        pool = self._register(tmp_path, test_db, ["XLK", "SPY"])
+        core = tmp_path / "core.yaml"
+        core.write_text(
+            yaml.safe_dump(
+                {
+                    "min_hold_days_off_list": 30,
+                    "etfs": [{"ticker": "XLK"}, {"ticker": "SPY"}],
+                }
+            )
         )
+        return pool, TradableRegistry.load(_write_list(tmp_path, ["SPY"]), core)
+
+    def test_promote_allowed_for_hold_restricted(self, tmp_path, test_db):
+        """DX38: the engines enforce the hold, so promotion is not refused for it."""
+        pool, reg = self._hold_pool(tmp_path, test_db)
+        out = pool.set_state(
+            "pipeline_test", "paper", reason="r", tradable_registry=reg
+        )
+        assert out["state"] == "paper"
+
+    def test_promote_blocked_for_hold_restricted_without_engine_rule(
+        self, tmp_path, test_db, monkeypatch
+    ):
+        monkeypatch.setattr("core.universe.HOLD_RULE_IN_ENGINE", False)
+        pool, reg = self._hold_pool(tmp_path, test_db)
+        with pytest.raises(TransitionError, match="minimum hold"):
+            pool.set_state("pipeline_test", "paper", reason="r", tradable_registry=reg)

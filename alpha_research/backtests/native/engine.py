@@ -26,7 +26,7 @@ Rigor guarantees:
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Mapping, Optional
 
 import numpy as np
 import pandas as pd
@@ -64,6 +64,8 @@ class BacktestEngine:
             (margin) pays it plus ``financing_spread / 252``.
         financing_spread: Annual spread over the risk-free rate on borrowing.
         analyzers: Analyzer instances to run (default: the standard four).
+        hold_days: Optional ``{symbol: calendar days}`` minimum hold (DX38),
+            enforced by the broker per lot, FIFO (``backtests.hold``).
     """
 
     def __init__(
@@ -79,6 +81,7 @@ class BacktestEngine:
         cash_rate: Optional[pd.Series] = None,
         financing_spread: float = 0.0,
         analyzers: Optional[List[Analyzer]] = None,
+        hold_days: Optional[Mapping[str, int]] = None,
     ) -> None:
         if not isinstance(prices.index, pd.DatetimeIndex):
             raise ValueError("prices must have a DatetimeIndex")
@@ -116,6 +119,7 @@ class BacktestEngine:
             cost_model=cost_model,
             slippage_model=slippage_model,
             allow_short=allow_short,
+            hold_days=hold_days,
         )
         self.analyzers = analyzers if analyzers is not None else default_analyzers()
         self.strategy: Optional[Strategy] = None
@@ -209,6 +213,7 @@ class BacktestEngine:
                 equity=pre_equity,
                 weights=self.broker.weights(close_prices),
                 positions=positions,
+                deferred=self.broker.deferred,
             )
             strat.on_bar(ctx)
 

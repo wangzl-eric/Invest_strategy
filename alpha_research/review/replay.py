@@ -16,11 +16,16 @@ Limits to keep in mind when reading a replay:
 * orders are sized on the decision bar's close and filled at the next open, so a gap
   up can leave a small negative cash balance, which pays the financing rate;
 * fills assume MOO liquidity at the open: no volume limit, no market impact.
+
+An ETF off the exempt list keeps its DX38 minimum hold here too (per lot, FIFO, calendar
+days; ``alpha_research.backtests.hold``): the broker sells only shares held long enough
+and re-sends the rest until they are. ``replay.json`` records how many instruments carry
+the hold, never which.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -61,6 +66,7 @@ def replay_at(
     cash_rate: Optional[pd.Series] = None,
     financing_spread: float = 0.0,
     allow_short: bool = True,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> NativeResult:
     """One integer-share replay at ``capital``.
 
@@ -89,6 +95,7 @@ def replay_at(
         financing_spread=financing_spread,
         allow_short=allow_short,
         analyzers=[],
+        hold_days=hold_days,
     )
 
 
@@ -173,6 +180,7 @@ def run_replays(
     open_prices: Optional[pd.DataFrame] = None,
     rf_daily: Optional[pd.Series] = None,
     sweep: bool = False,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> Tuple[BacktestResult, NativeResult, Dict[str, Any]]:
     """Replay at design and first-live capital.
 
@@ -180,7 +188,11 @@ def run_replays(
     primary result, the native result behind it (trades, positions), and the
     ``replay.json`` payload. ``sweep`` keeps only the design-capital replay (what the
     gates read) and skips the first-live replay and the granularity report.
+    ``hold_days`` defaults to the minimum hold the vectorized ``screening`` run applied,
+    so both engines trade under the same rule.
     """
+    if hold_days is None:
+        hold_days = screening.hold_days
     band, band_source = replay_band(config)
     design = config.design_capital()
     capitals: List[float] = list(dict.fromkeys([design, config.first_live_capital()]))
@@ -201,6 +213,7 @@ def run_replays(
             exec_prices=open_prices,
             cash_rate=rf_daily,
             financing_spread=config.financing_spread(),
+            hold_days=hold_days,
         )
         review = to_review_result(native, capital, bps, screening.weights, rf_daily)
         rows[f"{capital:.0f}"] = _replay_row(native, review, capital)
@@ -230,6 +243,10 @@ def run_replays(
             cost_model=cost_id,
         ),
         "unknown_instruments": ShareSizer(symbols).unknown_instruments,
+        "min_hold": {
+            "instruments": len([s for s in symbols if (hold_days or {}).get(s, 0)]),
+            "rule": "per lot, FIFO, calendar days (DX38)",
+        },
     }
     return primary, primary_native, payload
 

@@ -150,6 +150,11 @@ L7 Operations (daily paper run → reconciliation → shadow book → health →
     name only — never internal IDs or ISINs.
   - Index rows are recognised by the asset-class column (some index rows carry region `USA`).
   - Intersected with the committed `config/universe/core_etfs.yaml`.
+  - Since DX38 (2026-11-16, UP-5) the core pool is the **theme pool**: rule version 2, one ETF per
+    theme, 104 picks (the 28 version-1 picks frozen) plus cash. ETFs off the exempt list are
+    tradable with a **30-day minimum hold**, per lot, FIFO, in calendar days, enforced by the
+    vectorized screen, the native engine and the replay (`alpha_research/backtests/hold.py`). Which
+    picks carry the hold is worked out at run time and never written down.
   - Derivative status: ES/NQ/RTY + MES/MNQ/M2K and SPX/XSP/RUT/NDX/VIX options →
     `pending_permissions`; ES futures options → `pending_compliance`; ZN/ZQ/SR3 and commodity
     futures → `signal_only`.

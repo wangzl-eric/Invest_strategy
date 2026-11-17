@@ -16,7 +16,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any, Dict, Mapping, Optional
 
 import numpy as np
 import pandas as pd
@@ -30,6 +30,7 @@ def reconcile_reference_loop(
     *,
     cost_bps: float = 5.0,
     shift_bars: int = 1,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> Dict[str, Any]:
     """Replay the weights as an explicit per-bar loop and compare to the vectorized engine.
 
@@ -43,6 +44,7 @@ def reconcile_reference_loop(
     Returns a dict with the ``reference`` and ``vectorized`` Sharpe/total-return, the bar
     counts (``n_bars_reference`` / ``n_bars_vectorized``), the max per-day return
     divergence, and ``reconciled`` (True when the two agree to ~1e-9).
+    ``hold_days`` (DX38 minimum hold) goes to both, each with its own implementation.
     """
     from alpha_research.backtests.equivalence import reference_returns
     from alpha_research.review.engine import run_weights_backtest
@@ -51,7 +53,8 @@ def reconcile_reference_loop(
     if not common:
         return {"available": False, "reason": "no overlap between weights and prices"}
 
-    ref = reference_returns(weights, prices, cost_bps=cost_bps, shift_bars=shift_bars)
+    kw = {"cost_bps": cost_bps, "shift_bars": shift_bars, "hold_days": hold_days}
+    ref = reference_returns(weights, prices, **kw)
     if len(ref) < 2:
         return {"available": False, "reason": "too few bars after alignment"}
 
@@ -60,9 +63,7 @@ def reconcile_reference_loop(
     )
     ref_total = float((1.0 + ref).prod() - 1.0)
 
-    vec = run_weights_backtest(
-        weights, prices, cost_bps=cost_bps, shift_bars=shift_bars
-    )
+    vec = run_weights_backtest(weights, prices, **kw)
     vec_r = vec.daily_returns
 
     aligned = pd.concat([ref.rename("ref"), vec_r.rename("vec")], axis=1).dropna()

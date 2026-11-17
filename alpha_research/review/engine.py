@@ -14,10 +14,12 @@ to (and must not) pre-shift its own output.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, Mapping, Optional
 
 import numpy as np
 import pandas as pd
+
+from alpha_research.backtests.hold import apply_min_hold
 
 TRADING_DAYS = 252
 
@@ -33,6 +35,9 @@ class BacktestResult:
     # Daily returns in excess of the risk-free rate (== daily_returns when no
     # cash rate is given). Sharpe, PSR and DSR are computed on these.
     excess_returns: Optional[pd.Series] = None
+    # Minimum hold applied (DX38), {symbol: days}; names off-list ETFs, so never
+    # serialized — the replay reads it to apply the same rule.
+    hold_days: Optional[Dict[str, int]] = None
 
 
 def summary_metrics(
@@ -78,6 +83,7 @@ def run_weights_backtest(
     financing_spread: float = 0.0,
     cost_fn: Optional[Callable[[pd.DataFrame, pd.DataFrame], pd.Series]] = None,
     open_prices: Optional[pd.DataFrame] = None,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> BacktestResult:
     """Backtest target weights against close prices.
 
@@ -101,6 +107,10 @@ def run_weights_backtest(
             filled at the OPEN of *t+1* (MOO): day *t+1* earns the overnight gap
             on the previous holdings and open->close on the new ones. Requires
             ``shift_bars=1``.
+        hold_days: Optional ``{symbol: calendar days}`` minimum hold (DX38): a
+            reduction waits until the weight it sells has been held that long,
+            per lot, FIFO; the weight that waits stays in the name
+            (``alpha_research.backtests.hold``).
 
     Returns:
         BacktestResult with net daily returns, equity curve, effective
@@ -144,6 +154,12 @@ def run_weights_backtest(
     # Drop warmup rows where no position exists yet
     valid = w_eff.notna().any(axis=1)
     w_eff = w_eff[valid].fillna(0.0)
+    hold = {c: int(hold_days[c]) for c in common if (hold_days or {}).get(c, 0) > 0}
+    if hold:
+        # fill date of each row's trade: the decision close (t-1), or the open of t
+        at = px.index.get_indexer(w_eff.index)
+        fill = at if open_prices is not None else np.maximum(at - 1, 0)
+        w_eff = apply_min_hold(w_eff, hold, px.index[fill])
     rets = rets.loc[w_eff.index]
 
     if len(w_eff) < 20:
@@ -192,6 +208,7 @@ def run_weights_backtest(
         weights=w_eff,
         metrics=metrics,
         excess_returns=excess,
+        hold_days=hold or None,
     )
 
 
@@ -219,6 +236,7 @@ def equal_weight_baseline(
     financing_spread: float = 0.0,
     cost_fn: Optional[Callable[[pd.DataFrame, pd.DataFrame], pd.Series]] = None,
     open_prices: Optional[pd.DataFrame] = None,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> BacktestResult:
     """Equal-weight buy-and-rebalance baseline over the same universe.
 
@@ -241,6 +259,7 @@ def equal_weight_baseline(
         financing_spread=financing_spread,
         cost_fn=cost_fn,
         open_prices=open_prices,
+        hold_days=hold_days,
     )
 
 
