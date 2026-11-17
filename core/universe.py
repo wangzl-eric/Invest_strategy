@@ -51,6 +51,7 @@ DERIVATIVE_STATUS: Dict[str, str] = {
     "ES_FUT_OPT": "pending_compliance",
     **{r: "signal_only" for r in ("ZN", "ZQ", "SR3", "CL", "NG", "GC", "SI", "HG")},
     **{r: "signal_only" for r in ("ZC", "ZS", "ZW", "SDA")},
+    **{r: "signal_only" for r in ("HO", "RB")},  # EIA history only (UP-6)
 }
 
 TRADABLE_REGIONS = frozenset({"USA", "INDEX"})

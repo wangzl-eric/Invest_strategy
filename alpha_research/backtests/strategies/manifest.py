@@ -213,10 +213,36 @@ class StrategyManifest(BaseModel):
     description: str = ""
     # DX16: rationale, what it earns, when it fails; not in the spec hash
     thesis: Optional[Thesis] = None
+    # UP-6 (DX40): universe members that are futures roots (contracts.yaml), traded
+    # margined in research books only. Named explicitly because a root can share a
+    # ticker with an ETF (SIL). Needs ``research_only``; in the spec hash when set.
+    futures_roots: List[str] = Field(default_factory=list)
+    # A research-only book: verdict RESEARCH_ONLY, never promoted past candidate
+    # (the pool refuses, fail closed). Metadata, not in the spec hash.
+    research_only: bool = False
     # v2 composite blocks (WP-2.3); absent on v1 manifests
     signals: List[SignalRef] = Field(default_factory=list)
     combine: Optional[CombineSpec] = None
     construction: Optional[ConstructSpec] = Field(None, alias="construct")
+
+    @model_validator(mode="after")
+    def _check_futures(self) -> "StrategyManifest":
+        if not self.futures_roots:
+            return self
+        if not self.research_only:  # fail closed: no futures book without the flag
+            raise ValueError(
+                "futures_roots needs research_only: true (UP-6, DX40: futures are "
+                "research-only until Phase 6)"
+            )
+        stray = sorted(set(self.futures_roots) - set(self.universe))
+        if stray:
+            raise ValueError(f"futures_roots must be in the universe: {stray}")
+        from alpha_research.quant_data.futures.spec import load_specs
+
+        unknown = sorted(set(self.futures_roots) - set(load_specs()))
+        if unknown:
+            raise ValueError(f"futures_roots not in contracts.yaml: {unknown}")
+        return self
 
     @model_validator(mode="after")
     def _check_composite(self) -> "StrategyManifest":
@@ -328,6 +354,10 @@ class StrategyManifest(BaseModel):
         data = self.model_dump(mode="json", by_alias=True)
         if data.get("thesis") is None:
             data.pop("thesis", None)
+        if not data.get("futures_roots"):  # keep ETF manifests as they were written
+            data.pop("futures_roots", None)
+        if not data.get("research_only"):
+            data.pop("research_only", None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:

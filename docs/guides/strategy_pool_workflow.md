@@ -106,6 +106,27 @@ are allowed; `retired` is terminal. Every transition is appended to `state_histo
 timestamp and reason. State lives in the `strategy_pool` table (`core/models.py`); the
 manifest in git remains the canonical spec.
 
+### Research-only futures books (UP-6, DX40)
+
+Futures are research-only until Phase 6. A manifest that trades futures names them in
+`futures_roots` (roots from `alpha_research/quant_data/futures/contracts.yaml`, each also in
+`universe`) and sets `research_only: true`; a manifest with `futures_roots` but no flag does
+not load (fail closed). The roots are named explicitly because a root can share a ticker with
+an ETF (`SIL`).
+
+- **Compliance:** futures roots are checked by `core.universe.derivative_status`, not the ETF
+  list. A root with no status is `NON_TRADABLE`. `permitted_not_traded` (ES, NQ, RTY and their
+  micros) and `signal_only` (the rest) are both fine for research.
+- **Verdict:** a research-only book that passes its gates is labelled `RESEARCH_ONLY`; the gate
+  verdict stays in `gates.json` as `gate_verdict`.
+- **Pool:** the book registers at `candidate` and `promote --to paper|live` refuses it.
+- **Spec hash:** `futures_roots` enters the hash only when set, and `research_only` never does,
+  so every ETF manifest keeps its hash.
+- **Not yet wired:** `review run` still loads prices from the ETF lake, so a futures manifest
+  cannot run the full review yet. Futures books today are screened with
+  `asset_class: futures` (`signals screen`) and replayed with
+  `native.futures.micros_replay` (see `backtest_output_reference.md`).
+
 ## 4. Point-in-time discipline and the research facade
 
 Reviews and signal bundles read data only through the research facade
