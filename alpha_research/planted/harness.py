@@ -205,6 +205,15 @@ def run_screen(
         "half_life_pass": checks["half_life"]["passed"],
         "would_pass": all(c["passed"] for c in checks.values()),
         "baseline_ic": {k: v.get("ic_mean") for k, v in out["baselines"].items()},
+        # what the baseline check is made of, for the report's what-if rows
+        "baseline_span_t": {
+            k: (v.get("spanning") or {}).get("alpha_tstat")
+            for k, v in out["baselines"].items()
+        },
+        "incremental_ic": (out.get("incremental_ic") or {}).get("mean"),
+        "incremental_t": (out.get("incremental_ic") or {}).get("tstat"),
+        "incremental_p": (out.get("incremental_ic") or {}).get("p_one_sided"),
+        "joint_span_t": (out.get("spanning_vs_baselines") or {}).get("alpha_tstat"),
         "fold_positive": (out.get("fold_ic") or {}).get("n_positive"),
         "sharpe_signal_net": (pf["signal"]["net"] or {}).get("sharpe"),
         "sharpe_long_only_net": ((long_only or {}).get("net") or {}).get("sharpe"),

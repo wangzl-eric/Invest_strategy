@@ -131,6 +131,16 @@ class TestSimulator:
         off = ~np.eye(len(proxies), dtype=bool)
         assert np.abs(sim[off] - target[off]).mean() < 0.08
 
+    def test_vol_never_runs_away(self, eq12, path):
+        from alpha_research.planted.market import TRADING_DAYS, VOL_CAP
+
+        uncond = eq12.params().loc[path.tickers, "vol_ann"].to_numpy() / np.sqrt(
+            TRADING_DAYS
+        )
+        assert (path.sigma <= VOL_CAP * uncond * (1 + 1e-9)).all()
+        c = path.components()
+        assert (c["gap"] > -0.9).all() and (c["intra"] > -0.9).all()
+
     def test_no_prices_before_inception(self, path):
         close = path.bars()["close"]
         assert close.isna().to_numpy()[~path.listed].all()
@@ -217,3 +227,38 @@ class TestPipeline:
         assert out["max_abs_daily_diff"] < 1e-12
         assert abs(out["z_realized_vs_expected"]) < 4
         assert out["planted_ann"] > 0
+
+
+# ---------------------------------------------------------------------------
+# Study summary arithmetic
+# ---------------------------------------------------------------------------
+
+
+class TestStudySummary:
+    def test_pass_at_other_trial_counts(self):
+        from alpha_research.planted.study import screen_pass_at
+
+        df = pd.DataFrame(
+            {
+                "p": [0.01, 0.03, 0.03],
+                "p_max": [0.067] * 3,
+                "baselines_pass": [True, True, False],
+                "half_life_pass": [True, True, True],
+            }
+        )
+        assert screen_pass_at(df, 1).tolist() == [True, True, False]
+        assert screen_pass_at(df, 3).tolist() == [True, False, False]  # 0.09 > 0.067
+
+    def test_smallest_detectable_ic(self):
+        from alpha_research.planted.study import detectable
+
+        t = pd.DataFrame(
+            {
+                "universe": ["u"] * 4,
+                "scope": ["cross_sectional"] * 4,
+                "target_ic": [0.0, 0.02, 0.03, 0.05],
+                "power": [0.04, 0.5, 0.85, 1.0],
+            }
+        )
+        row = detectable({"screen": t}).iloc[0]
+        assert row.smallest_ic_80pct == 0.03 and row.false_positive_rate == 0.04

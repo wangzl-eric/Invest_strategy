@@ -15,8 +15,9 @@ copied into a simulated path.
 
 **Simulate** (:class:`MarketModel` → :class:`BasePath`): a constant-conditional-correlation
 GARCH(1,1) with a multivariate-t shock (one chi-square mixing draw per day, so tails are
-joint). Each day's shock is split into an overnight and an intraday piece by the fitted
-overnight share. Members that stand in for a non-lake theme load ``sqrt(WITHIN_CORR)`` on
+joint), its conditional vol capped at ``VOL_CAP`` times the unconditional vol. Each
+day's shock is split into an overnight and an intraday piece by the fitted overnight
+share. Members that stand in for a non-lake theme load ``sqrt(WITHIN_CORR)`` on
 their proxy's shock plus an independent shock of their own (see ``universes.py``).
 
 The base path holds the noise and the conditional volatility; :meth:`BasePath.bars` adds the
@@ -44,6 +45,11 @@ TRADING_DAYS = 252
 FIT_PATH = Path(__file__).parent / "fits" / "moments.json"
 FIT_START = "2005-01-01"
 RF_ANNUAL_PCT = 2.0  # simulated DTB3 (annual %): flat, so the label's rf term is known
+# Ceiling on the conditional vol, as a multiple of the unconditional vol. A simulated
+# GARCH-t with persistence near 1 occasionally runs away (study up8_v1: up to 90x, prices
+# near zero), which no lake ETF has done: the fitted GARCH vol of the 41 fitted ETFs peaks
+# at 2.5-8.3x (median 4.5x; CPER 12x on one bad print). 8x keeps 2008-like spikes.
+VOL_CAP = 8.0
 
 
 # ---------------------------------------------------------------------------
@@ -270,6 +276,7 @@ class MarketModel:
         a, b = par["alpha"].to_numpy(), par["beta"].to_numpy()
         var = (par["vol_ann"].to_numpy() ** 2) / TRADING_DAYS
         omega = var * (1 - a - b)
+        s2_cap = var * VOL_CAP**2
         f = par["overnight_share"].to_numpy()
 
         def shocks() -> np.ndarray:  # T x n correlated unit-variance Gaussian shocks
@@ -285,7 +292,7 @@ class MarketModel:
         s2[0] = var
         eps[0] = np.sqrt(var) * z[0]
         for t in range(1, T):
-            s2[t] = omega + a * eps[t - 1] ** 2 + b * s2[t - 1]
+            s2[t] = np.minimum(omega + a * eps[t - 1] ** 2 + b * s2[t - 1], s2_cap)
             eps[t] = np.sqrt(s2[t]) * z[t]
         sig = np.sqrt(s2[burn:])
         listed = (

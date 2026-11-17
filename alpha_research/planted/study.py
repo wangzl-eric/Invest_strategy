@@ -42,7 +42,7 @@ ICS = (0.02, 0.03, 0.05, 0.08)
 
 @dataclass
 class StudyConfig:
-    name: str = "up8_v1"
+    name: str = "up8_v2"
     universes: Tuple[str, ...] = UNIVERSES
     scopes: Tuple[str, ...] = SCOPES
     ics: Tuple[float, ...] = ICS
@@ -295,6 +295,18 @@ def summarise(df: pd.DataFrame) -> Dict[str, pd.DataFrame]:
     if len(s):
         s["pass_n3"] = screen_pass_at(s, 3)
         s["pass_n7"] = screen_pass_at(s, 7)
+        # What-ifs for the report (descriptive only; the screen's rule is unchanged):
+        # (a) baselines judged by spanning alpha alone, without the raw-IC comparison;
+        # (b) the incremental IC (signal residualised on the baselines) as the test.
+        span_ok = s["baseline_span_t"].apply(
+            lambda d: all(v is None or v > 0 for v in (d or {}).values())
+        )
+        s["whatif_span_only"] = (
+            s["fdr_pass"].astype(bool) & span_ok & s["half_life_pass"]
+        )
+        s["whatif_incremental"] = (
+            s["incremental_p"].astype(float) <= s["p_max"].astype(float)
+        ) & s["half_life_pass"].astype(bool)
         g = s.groupby(keys)
         tab = g.agg(
             n=("would_pass", "size"),
@@ -304,6 +316,9 @@ def summarise(df: pd.DataFrame) -> Dict[str, pd.DataFrame]:
             power=("would_pass", "mean"),
             power_n3=("pass_n3", "mean"),
             power_n7=("pass_n7", "mean"),
+            whatif_span_only=("whatif_span_only", "mean"),
+            whatif_incremental=("whatif_incremental", "mean"),
+            incremental_ic=("incremental_ic", "mean"),
             fdr_ok=("fdr_pass", "mean"),
             baselines_ok=("baselines_pass", "mean"),
             half_life_ok=("half_life_pass", "mean"),

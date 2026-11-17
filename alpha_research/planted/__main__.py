@@ -27,7 +27,7 @@ def main(argv=None) -> int:
     sub.add_parser("fit", help="refit market moments (before the embargo cutoff)")
     for name in ("calibrate", "run", "report"):
         p = sub.add_parser(name)
-        p.add_argument("--name", default="up8_v1")
+        p.add_argument("--name", default="up8_v2")
         p.add_argument("--reps", type=int, default=40)
         p.add_argument("--null-reps", type=int, default=100)
         p.add_argument("--review-reps", type=int, default=12)
