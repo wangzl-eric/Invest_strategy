@@ -70,6 +70,41 @@ roots:
     last_trade: {rule: nth_last_bday, n: 3, month_offset: -1}
     roll_anchor: last_trade
     in_lake: true
+  # HO and RB are not in the CME chain: their history is the EIA NYMEX nearby file
+  # (`eia/futures_chain/nymex_energy_nearby/1d`, frozen 2024-04-05). The rule dates the
+  # contract-1 switch for the rolled EIA returns (UP-6, `futures/returns.py`).
+  HO:
+    name: NY Harbor ULSD (heating oil)
+    exchange: NYMEX
+    asset_class: energy
+    multiplier: 42000
+    tick_size: 0.0001
+    tick_value: 4.2
+    price_unit: USD/gal
+    listed_months: FGHJKMNQUVXZ
+    active_months: FGHJKMNQUVXZ
+    settlement_time: "14:30"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: nth_last_bday, n: 1, month_offset: -1}
+    roll_anchor: last_trade
+    in_lake: false
+  RB:
+    name: RBOB Gasoline
+    exchange: NYMEX
+    asset_class: energy
+    multiplier: 42000
+    tick_size: 0.0001
+    tick_value: 4.2
+    price_unit: USD/gal
+    listed_months: FGHJKMNQUVXZ
+    active_months: FGHJKMNQUVXZ
+    settlement_time: "14:30"
+    settlement_tz: America/New_York
+    settlement_type: physical
+    last_trade: {rule: nth_last_bday, n: 1, month_offset: -1}
+    roll_anchor: last_trade
+    in_lake: false
   MCL:
     name: Micro WTI Crude Oil
     micro_of: CL

@@ -17,6 +17,7 @@ IDS = {
     "fred": ["DTB3", "T10Y2Y"],
     "futures_curve": ["CL", "GC"],
     "futures_range_vol": ["ES", "CL"],
+    "futures_returns": ["CL", "ES", "GC"],
     "option_features": ["ES"],
     "treasury_auctions": ["2Y", "10Y", "30Y"],
 }
