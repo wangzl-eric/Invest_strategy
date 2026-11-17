@@ -25,6 +25,14 @@ Also reported: purged K-fold IC (the fold logic ported from the legacy
 implied turnover, quantile spreads (cross-sectional), long-flat / top-k vs EW
 portfolio returns gross and net of costs, regime-split IC, and incremental IC
 plus spanning alpha vs the naive baselines (EW, inverse-vol, 12-1 momentum).
+
+**Futures specs** (``asset_class: futures``, UP-6 / DX40) use the same battery on a
+different label index: the cumulative held-contract return of each root
+(:meth:`SignalBundle.futures_index`), so the label for horizon *h* runs from **settle
+t+1 to settle t+1+h** (a score known after the settle of *t* fills at the next settle),
+and the "open-to-open" return is settle to settle. No risk-free rate is taken off: a
+futures return is already an excess return over the collateral the margin earns. The
+baselines are computed on the same index.
 """
 
 from __future__ import annotations
@@ -35,7 +43,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from alpha_research.signals.bundle import SignalBundle
+from alpha_research.signals.bundle import SignalBundle, returns_index
 from alpha_research.signals.features.price import realized_vol, trailing_return, xs_rank
 from alpha_research.signals.spec import HORIZONS, SignalManifest
 
@@ -59,6 +67,33 @@ def adjusted_open(bundle: SignalBundle, universe) -> pd.DataFrame:
         bundle.etf(f).reindex(columns=universe) for f in ("open", "close", "tr_index")
     )
     return o * tr / c
+
+
+def futures_label_index(bundle: SignalBundle, universe) -> pd.DataFrame:
+    """Cumulative held-contract return per root (fills at the settle; UP-6)."""
+    return returns_index(bundle.futures("ret").reindex(columns=universe))
+
+
+def label_index(
+    bundle: SignalBundle, universe, asset_class: str = "etf"
+) -> pd.DataFrame:
+    """The price index labels and books are measured on, by asset class.
+
+    ``etf``: the total-return adjusted open (fill at the t+1 open). ``futures``: the
+    cumulative settle-to-settle held-contract return (fill at settle t+1, DX40).
+    """
+    if asset_class == "futures":
+        return futures_label_index(bundle, universe)
+    return adjusted_open(bundle, universe)
+
+
+def label_rf(
+    bundle: SignalBundle, index: pd.DatetimeIndex, asset_class: str = "etf"
+) -> pd.Series:
+    """Daily rf taken off labels and long books: DTB3 for ETFs, zero for futures."""
+    if asset_class == "futures":
+        return pd.Series(0.0, index=index)
+    return risk_free_daily(bundle, index)
 
 
 def risk_free_daily(bundle: SignalBundle, index: pd.DatetimeIndex) -> pd.Series:
@@ -355,9 +390,13 @@ def turnover_stats(
 
 
 def baseline_scores(
-    bundle: SignalBundle, universe, scope: str
+    bundle: SignalBundle, universe, scope: str, asset_class: str = "etf"
 ) -> Dict[str, pd.DataFrame]:
-    tr = bundle.etf("tr_index").reindex(columns=universe)
+    tr = (
+        futures_label_index(bundle, universe)
+        if asset_class == "futures"
+        else bundle.etf("tr_index").reindex(columns=universe)
+    )
     ew = tr.notna().astype(float).where(tr.notna())
     inv_vol = 1.0 / realized_vol(tr, 63)
     mom = trailing_return(tr, 252, 21)
@@ -424,9 +463,10 @@ def evaluate(
     universe = list(manifest.target_universe)
     scope, kind, h = manifest.scope, manifest.kind, manifest.primary_horizon
     rb = manifest.rebalance_days
+    asset = manifest.asset_class
     scores = scores.reindex(columns=universe)
-    adj = adjusted_open(bundle, universe).reindex(scores.index)
-    rf = risk_free_daily(bundle, scores.index)
+    adj = label_index(bundle, universe, asset).reindex(scores.index)
+    rf = label_rf(bundle, scores.index, asset)
     fwd = {k: forward_excess_returns(adj, rf, k) for k in HORIZONS}
     r_oo = open_to_open_returns(adj)
     rec("adj_open", adj)
@@ -507,7 +547,7 @@ def evaluate(
         portfolios["quantile_spread"] = {"n_quantiles": nq, **hac_mean_test(spread, h)}
 
     # baselines: IC, spanning alpha and incremental IC
-    base = baseline_scores(bundle, universe, scope)
+    base = baseline_scores(bundle, universe, scope, asset)
     base_rows: Dict[str, Any] = {}
     regressors: Dict[str, pd.Series] = {}
     for name, b in base.items():
@@ -563,6 +603,7 @@ def evaluate(
         "spec_hash": manifest.spec_hash(),
         "scope": scope,
         "kind": kind,
+        **({"asset_class": asset} if asset != "etf" else {}),
         "primary_horizon": h,
         "rebalance_days": rb,
         "gate_statistic": gate_col,
@@ -594,8 +635,11 @@ __all__ = [
     "evaluate",
     "fold_ic",
     "forward_excess_returns",
+    "futures_label_index",
     "hac_mean_test",
     "ic_summary",
+    "label_index",
+    "label_rf",
     "portfolio_returns",
     "long_only_book",
     "positions",

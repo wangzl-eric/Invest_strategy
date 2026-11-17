@@ -203,7 +203,14 @@ def screen(
             from alpha_research.research_pack.capture import screen_native
 
             native = screen_native(manifest, bundle, scores, eval_frames)
-            result["native_replay"] = {k: n["summary"] for k, n in native.items()}
+            result["native_replay"] = (
+                {k: n["summary"] for k, n in native.items()}
+                if native is not None
+                else {
+                    "available": False,
+                    "reason": f"no native replay for asset_class {manifest.asset_class!r} yet (UP-6 F6)",
+                }
+            )
         except Exception as exc:  # noqa: BLE001 — a diagnostic never fails a screen
             log.error("native replay of the PASS failed: %s", exc)
             result["native_replay"] = {"error": f"{type(exc).__name__}: {exc}"}

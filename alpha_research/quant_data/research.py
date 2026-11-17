@@ -18,8 +18,11 @@ data through :func:`load`. Three rules hold here, in one place:
    a warning and records the gap on the frame. The sign-offs used are stamped
    on ``frame.attrs["verification"]`` so every artifact can cite them.
 
-Derived kinds (``futures_curve``, ``futures_range_vol``, ``option_features``) are computed from or
-built on signed-off chains; they are gated on those source datasets.
+Derived kinds (``futures_curve``, ``futures_range_vol``, ``option_features``,
+``futures_returns``) are computed from or built on signed-off chains; they are gated on
+those source datasets. ``futures_returns`` (UP-6) is the daily return of the contract held
+overnight — CME continuous, with EIA NYMEX history spliced in front for CL/NG and EIA only
+for HO/RB — gated on the CME chain and, for those roots, the EIA dataset.
 
 Usage::
 
@@ -317,6 +320,32 @@ def _read_futures_range_vol(ids, start, end, settings) -> pd.DataFrame:
     return _long(df, "root", KINDS["futures_range_vol"].fields)
 
 
+def _read_futures_returns(ids, start, end, settings) -> pd.DataFrame:
+    """Daily held-contract returns per root (UP-6 F4): CME continuous, EIA before it."""
+    from alpha_research.quant_data.futures.returns import futures_returns
+
+    parts = []
+    for root in ids:
+        df = futures_returns(root, start, end, settings=settings)
+        if not df.empty:
+            parts.append(df.rename_axis("date").reset_index().assign(root=root))
+    df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    return _long(df, "root", KINDS["futures_returns"].fields)
+
+
+def _futures_returns_inputs(ids: Sequence[str]) -> tuple[str, ...]:
+    """The CME chain gates every root; EIA history gates the roots that splice it."""
+    from alpha_research.quant_data.futures.returns import EIA_ONLY, EIA_SPLICE
+
+    ids = [i.upper() for i in ids]
+    out = []
+    if any(i not in EIA_ONLY for i in ids):
+        out.append("databento/futures_chain/cme/1d")
+    if any(i in EIA_SPLICE + EIA_ONLY for i in ids):
+        out.append("eia/futures_chain/nymex_energy_nearby/1d")
+    return tuple(out)
+
+
 def _option_feature_inputs(ids: Sequence[str]) -> tuple[str, ...]:
     """The signed-off inputs of the IV build (its manifest ``inputs``)."""
     from alpha_research.quant_data.options.spec import load_parents
@@ -344,6 +373,11 @@ KINDS: Dict[str, Kind] = {
         reader=_read_futures_curve,
         datasets=lambda ids: ("databento/futures_chain/cme/1d",),
         fields=("carry", "slope", "curvature", "roll_yield"),
+    ),
+    "futures_returns": Kind(
+        reader=_read_futures_returns,
+        datasets=_futures_returns_inputs,
+        fields=("ret",),
     ),
     "events": Kind(
         reader=_read_events,

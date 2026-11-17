@@ -40,7 +40,7 @@ def screen_native(
     eval_frames: Dict[str, Any],
     *,
     capital: Optional[float] = None,
-) -> Dict[str, Any]:
+) -> Optional[Dict[str, Any]]:
     """A quick-screen PASS on the native engine at the first-live capital (DX14 item 7).
 
     Two books: the signal book exactly as screened (shorts allowed, so a short ETF leg
@@ -50,6 +50,10 @@ def screen_native(
     """
     from alpha_research.research_pack.native import native_book
 
+    if manifest.asset_class != "etf":
+        # Integer-share ETF replay only; futures replay on the native engine needs the
+        # UP-6 margin economics (F1/F2) and the micros sizing (F6).
+        return None
     uni = list(manifest.target_universe)
     sc = scores.reindex(columns=uni)
     close = bundle.etf("tr_index").reindex(columns=uni)
