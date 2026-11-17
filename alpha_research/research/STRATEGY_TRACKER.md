@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-17: UP-8 planted-signal harness — simulated markets with known edges through the real screen, condition test and review; power by universe and strength; no gate changed, nothing in the ledger or pool
 # 2026-11-17: UP-6 futures research layer, PRs A–D (F0–F7 + review run): futures return series (CME continuous, EIA held contract 2 spliced in front), the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40) and the one-call review on research-only futures books
 # 2026-11-16: UP-5 theme pool (DX38) — 104 core picks under rule version 2, 66 ETFs ingested and signed off (WARN), 30-day per-lot FIFO hold enforced in every engine
 # 2026-11-16: research autopilot run 17 pm — data goal for IDEA-060 finished: the EIA history of NYMEX energy futures (contracts 1-4, 1980 to 2024-04-05, frozen) ingested and verified, WARN with no FAIL, awaiting owner sign-off; no screens (week of 2026-11-16 at 0 of 3)
@@ -2559,3 +2560,35 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - Files: `alpha_research/review/{engine,pipeline,replay}.py`, `alpha_research/backtests/costs/ibkr.py`,
     `alpha_research/backtests/native/futures.py`, `tests/unit/test_futures_review.py` (new), docs.
 - Status: IN PROGRESS (PRs #135, #136, #137 and #139 open, waiting on the owner's merge)
+  backtest_output_reference. Not done: the full `review run` on a futures manifest (the price loader,
+  cash leg and replays are still ETF-only).
+- Status: IN PROGRESS (PRs #135, #136 and #137 open; the full review path for futures manifests is
+  still to do)
+
+### 2026-11-17 — UP-8: planted-signal harness — how big an edge can the screen and the review see?
+- Built `alpha_research/planted/`. It simulates price panels shaped like Track A (18 ETFs), the 12 core
+  equity ETFs and the 104-theme pool. The panels use GARCH-t with fat tails, volatility clustering,
+  overnight gaps and lake-fitted cross-correlation; only moments come from the lake, before the
+  embargo cutoff. It plants time-series and cross-sectional signals at IC 0.02–0.08 (h21, 63-day
+  half-life) and runs them through the real `screen`, `condition` and `review run` in a sandbox.
+  Simulated ids (`sim_` / `SIM_`) are refused by the signal ledger, the trial ledger and the pool;
+  outputs stay under `data/planted_runs/` with `SIMULATED.txt`.
+- Study `up8_v2`: 1,560 screens, 1,560 condition tests, 360 reviews, 360 P&L checks.
+- Smallest IC detected 80% of the time by the quick screen, cross-sectional: 0.08 on the 12 equity
+  ETFs, 0.05 on Track A and the theme pool. False passes were 1–3%.
+- Time-series: the screen never reaches 80% (22–37% at IC 0.08). A timing edge must beat the
+  equal-weight IC that drift gives the baselines (0.10–0.13), so VERDICT-014's pattern is structural.
+- Condition test: 80% power at an in-regime IC of 0.03–0.08, but false passes of 7–11%.
+- Review: never 80% power. Its −30% drawdown kill ends 83–100% of long-only equity reviews whatever
+  their signal.
+- Engine: the P&L is booked exactly (weights match; daily diff about 4e-16); realised vs expected
+  shows no bias (t −1.7); replay gap ≤ 0.03 Sharpe; reconciliation 100%.
+- A simulator defect was found and fixed: runaway GARCH vol on a few `up8_v1` paths, now capped at
+  8× normal. A native-engine follow-up was found and not fixed: `_headline_metrics` raises on a
+  complex annualised return when replay equity goes below zero.
+- Settings the owner might reconsider are listed in the report. None was changed (owner-only).
+- Files modified: `alpha_research/planted/` (new), the simulated-id guards in `alpha_research/signals/ledger.py`,
+  `alpha_research/review/ledger.py` and `alpha_research/pool/registry.py`,
+  `tests/unit/test_planted_harness.py`, `docs/calibration/UP-8_planted_signal_report.md`,
+  `docs/calibration/UP-8_planted_signal_results.md`, `.gitignore`.
+- Status: COMPLETE (PR open, awaiting owner review)

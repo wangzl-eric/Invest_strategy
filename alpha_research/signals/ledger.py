@@ -105,6 +105,12 @@ class SignalLedger:
         }
 
     def record(self, **fields: Any) -> Dict[str, Any]:
+        from alpha_research.planted.marker import refuse_simulated
+
+        refuse_simulated(
+            "the signal ledger", fields.get("signal_id"), fields.get("family")
+        )
+
         def _op(session: Session) -> Dict[str, Any]:
             row = SignalLedgerRow(
                 **{
