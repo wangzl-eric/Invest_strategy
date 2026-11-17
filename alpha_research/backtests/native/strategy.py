@@ -22,7 +22,7 @@ The two built-in strategies cover the common cases:
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Mapping, Optional
 
 import pandas as pd
 
@@ -48,6 +48,7 @@ class Context:
         weights: Dict[str, float],
         positions: Dict[str, float],
         deferred: frozenset = frozenset(),
+        multipliers: Optional[Mapping[str, float]] = None,
     ) -> None:
         self.now = now
         self.history = history  # close prices up to and including `now`
@@ -60,6 +61,8 @@ class Context:
         # symbols whose last sale the minimum hold cut short (DX38); a strategy
         # that trades only on new targets re-sends them until they fill
         self.deferred = deferred
+        # futures contract multipliers (UP-6): a target weight is exposure q x m x S
+        self.multipliers = dict(multipliers or {})
         self.pending_orders: List[Order] = []
         self._target_weights: Optional[Dict[str, float]] = None
 
@@ -77,6 +80,11 @@ class Context:
         if price is None or price != price or price <= 0:
             return
         target_value = pct * self.equity
+        if symbol in self.multipliers:
+            unit = price * self.multipliers[symbol]
+            current_value = self.positions.get(symbol, 0.0) * unit
+            self.order_shares(symbol, (target_value - current_value) / unit)
+            return
         current_value = self.positions.get(symbol, 0.0) * price
         delta_shares = (target_value - current_value) / price
         self.order_shares(symbol, delta_shares)

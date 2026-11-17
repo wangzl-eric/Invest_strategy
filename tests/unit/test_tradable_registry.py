@@ -127,7 +127,9 @@ class TestRegistry:
         assert not reg.available and not reg.is_tradable("XLK")
 
     def test_derivative_status(self):
-        assert derivative_status("MES") == "pending_permissions"
+        assert derivative_status("MES") == "permitted_not_traded"  # DX40
+        assert derivative_status("SPX_OPT") == "pending_permissions"
+        assert derivative_status("ES_FUT_OPT") == "pending_compliance"
         assert derivative_status("ZN") == "signal_only"
         assert derivative_status("FOO") == "unknown"
 

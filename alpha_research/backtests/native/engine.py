@@ -26,7 +26,7 @@ Rigor guarantees:
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 import numpy as np
 import pandas as pd
@@ -82,6 +82,8 @@ class BacktestEngine:
         financing_spread: float = 0.0,
         analyzers: Optional[List[Analyzer]] = None,
         hold_days: Optional[Mapping[str, int]] = None,
+        futures: Optional[Mapping[str, Any]] = None,
+        rolls: Optional[Any] = None,
     ) -> None:
         if not isinstance(prices.index, pd.DatetimeIndex):
             raise ValueError("prices must have a DatetimeIndex")
@@ -120,7 +122,12 @@ class BacktestEngine:
             slippage_model=slippage_model,
             allow_short=allow_short,
             hold_days=hold_days,
+            futures=futures,
         )
+        # UP-6 F2: an object with ``rolls_on(day) -> [(symbol, RollEvent)]``
+        # (``native.futures.FuturesBook``); None for share books.
+        self.rolls = rolls
+        self._multipliers = {s: float(t.multiplier) for s, t in (futures or {}).items()}
         self.analyzers = analyzers if analyzers is not None else default_analyzers()
         self.strategy: Optional[Strategy] = None
 
@@ -171,8 +178,15 @@ class BacktestEngine:
                 self.broker.account.cash += interest
                 self.total_interest += interest
 
-            # 1. Fill any orders scheduled to execute on this bar (delay > 0).
+            # 0b. Futures rolls at this session's settle (UP-6 F2), before fills:
+            #     the roll table is point in time, so this uses nothing after d.
             traded_notional = 0.0
+            if self.rolls is not None:
+                for sym, event in self.rolls.rolls_on(d):
+                    for trade in self.broker.roll(sym, event, d):
+                        traded_notional += trade.notional
+
+            # 1. Fill any orders scheduled to execute on this bar (delay > 0).
             for order in pending.pop(i, []):
                 in_flight[order.symbol] = in_flight.get(order.symbol, 0.0) - float(
                     order.quantity
@@ -214,6 +228,7 @@ class BacktestEngine:
                 weights=self.broker.weights(close_prices),
                 positions=positions,
                 deferred=self.broker.deferred,
+                multipliers=self._multipliers,
             )
             strat.on_bar(ctx)
 
@@ -232,7 +247,10 @@ class BacktestEngine:
                             order.symbol, 0.0
                         ) + float(order.quantity)
 
-            # 4. Record post-bar state (marked at this bar's close).
+            # 4. Record post-bar state (marked at this bar's close). Futures
+            #    variation margin settles to cash at the close (no-op otherwise);
+            #    equity is the same before and after it.
+            self.broker.settle(close_prices)
             equity_records[d] = self.broker.equity(close_prices)
             weight_rows[d] = self.broker.weights(close_prices)
             position_rows[d] = {
@@ -243,6 +261,7 @@ class BacktestEngine:
             )
 
         strat.on_finish()
+        self.equity_history = equity_records  # post-bar equity, every bar (untrimmed)
 
         return self._build_result(
             index,

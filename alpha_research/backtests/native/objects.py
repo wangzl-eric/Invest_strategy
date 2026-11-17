@@ -88,6 +88,8 @@ class Trade:
     price: float  # slippage-adjusted fill price
     commission: float = 0.0
     slippage: float = 0.0  # currency cost attributable to slippage
+    multiplier: float = 1.0  # contract multiplier (futures, UP-6); 1 for shares
+    kind: str = "trade"  # "trade", or "roll" for a futures roll leg (UP-6 F2)
 
     @property
     def direction(self) -> Direction:
@@ -95,7 +97,9 @@ class Trade:
 
     @property
     def notional(self) -> float:
-        return abs(self.quantity) * self.price
+        if self.multiplier == 1.0:
+            return abs(self.quantity) * self.price
+        return abs(self.quantity * self.price) * self.multiplier
 
 
 @dataclass
@@ -110,9 +114,28 @@ class Position:
     quantity: float = 0.0
     avg_price: float = 0.0
     realized_pnl: float = 0.0
+    # UP-6 futures: a margined position exchanges no notional; ``mark`` is the price
+    # its variation margin was last settled at, so its value is the unsettled margin.
+    multiplier: float = 1.0
+    margined: bool = False
+    mark: float = 0.0
 
     def market_value(self, price: float) -> float:
+        if self.margined:
+            return self.quantity * self.multiplier * (price - self.mark)
         return self.quantity * price
+
+    def exposure(self, price: float) -> float:
+        """Economic notional: ``q x m x price`` (``q x price`` for shares)."""
+        if self.margined:
+            return self.quantity * self.multiplier * price
+        return self.quantity * price
+
+    def settle(self, price: float) -> float:
+        """Variation margin since the last mark, moved to cash; re-marks at ``price``."""
+        vm = self.quantity * self.multiplier * (price - self.mark)
+        self.mark = price
+        return vm
 
     def unrealized_pnl(self, price: float) -> float:
         return (price - self.avg_price) * self.quantity
@@ -174,12 +197,24 @@ class Account:
         return total
 
     def gross_exposure(self, prices: Dict[str, float]) -> float:
-        """Sum of |position market value| — the gross leverage in currency."""
+        """Sum of |position exposure| — the gross leverage in currency."""
         total = 0.0
         for sym, pos in self.positions.items():
             px = prices.get(sym)
             if px is not None and px == px:
-                total += abs(pos.market_value(px))
+                total += abs(pos.exposure(px))
+        return total
+
+    def settle_variation_margin(self, prices: Dict[str, float]) -> float:
+        """Move every margined position's unsettled margin to cash (at a settle)."""
+        total = 0.0
+        for sym, pos in self.positions.items():
+            if not pos.margined or pos.quantity == 0:
+                continue
+            px = prices.get(sym)
+            if px is not None and px == px:
+                total += pos.settle(px)
+        self.cash += total
         return total
 
     def weights(self, prices: Dict[str, float]) -> Dict[str, float]:
@@ -191,7 +226,7 @@ class Account:
         for sym, pos in self.positions.items():
             px = prices.get(sym)
             if px is not None and px == px:
-                out[sym] = pos.market_value(px) / eq
+                out[sym] = pos.exposure(px) / eq
         return out
 
 
