@@ -197,6 +197,9 @@ class TrialLedger:
         idea_ids: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """Append one immutable trial row for a completed review run."""
+        from alpha_research.planted.marker import refuse_simulated
+
+        refuse_simulated("the trial ledger", strategy_id, family, hypothesis_id)
 
         def _op(session: Session) -> Dict[str, Any]:
             row = ExperimentLedger(

@@ -118,6 +118,13 @@ class PoolRegistry:
         Re-registering an existing strategy updates name/track/manifest_path
         but never resets its lifecycle state.
         """
+        from alpha_research.planted.marker import refuse_simulated
+
+        refuse_simulated(
+            "the strategy pool",
+            manifest.strategy_id,
+            *(getattr(manifest, "universe", None) or []),
+        )
 
         def _op(session: Session) -> Dict[str, Any]:
             entry = (
