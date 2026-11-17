@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Root LaunchDaemon (OWNER installs it with sudo; README): at load, 02:00 and 14:00, run schedule_wakes.sh, which
+     keeps one-off wakes at 00:55, 07:25 and 12:55 for the next two days. The script is copied to a root-owned folder. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.pa-ops.wake-schedule</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>/Library/Application Support/pa-ops-wake/schedule_wakes.sh</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict>
+			<key>Hour</key>
+			<integer>2</integer>
+			<key>Minute</key>
+			<integer>0</integer>
+		</dict>
+		<dict>
+			<key>Hour</key>
+			<integer>14</integer>
+			<key>Minute</key>
+			<integer>0</integer>
+		</dict>
+	</array>
+	<key>StandardOutPath</key>
+	<string>/var/log/pa-ops-wake.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/log/pa-ops-wake.log</string>
+</dict>
+</plist>

@@ -47,6 +47,7 @@ class Context:
         equity: float,
         weights: Dict[str, float],
         positions: Dict[str, float],
+        deferred: frozenset = frozenset(),
     ) -> None:
         self.now = now
         self.history = history  # close prices up to and including `now`
@@ -56,6 +57,9 @@ class Context:
         # symbol -> share quantity, INCLUDING orders already sent but not yet
         # filled (execution_delay >= 2), so a strategy never re-sends them.
         self.positions = positions
+        # symbols whose last sale the minimum hold cut short (DX38); a strategy
+        # that trades only on new targets re-sends them until they fill
+        self.deferred = deferred
         self.pending_orders: List[Order] = []
         self._target_weights: Optional[Dict[str, float]] = None
 
@@ -192,7 +196,11 @@ class WeightsStrategy(Strategy):
                 self.sizer(target, ctx.prices, ctx.positions, ctx.equity)
             )
             return
-        if not self.rebalance_every_bar and target == self._last_target:
+        if (
+            not self.rebalance_every_bar
+            and target == self._last_target
+            and not ctx.deferred
+        ):
             return
         self._last_target = target
         ctx.order_target_weights(target)

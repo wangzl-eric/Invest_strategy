@@ -22,3 +22,13 @@ core_extra:
 # 2026-11-07: the 11 sector SPDRs, for the owner's re-test of the June reviews of
 # sector_rotation_v1 and vol_conditioned_reversal_v1 under today's standard (DX11 free data)
 sector_spdr: [XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY]
+
+# 2026-11-16 (UP-5, DX38): theme-pool picks of core_rule version 2 not ingested before
+# (one ETF per theme; off-list ETFs carry a 30-day hold, worked out at run time)
+theme_pool:
+  sectors: [IYR, VOX]
+  industries: [SMH, IGV, FDN, CIBR, SKYY, BOTZ, KBE, KRE, KIE, XBI, IHI, XHB, XRT, ITA, IYT, XOP, OIH, AMLP, GDX, GDXJ, SILJ, COPX, XME, URA, ICLN, LIT, IGF, MOO, KWEB]
+  style: [MTUM, SCHD, IJH, RSP]
+  countries: [FXI, EWT, EWY, EWZ, EWW, EWC, EWU, EWG, EWQ, EWL, EWA, EWH, EZA, EWS, EWI, EWP, ILF, AAXJ, VNM, KSA, EIDO]
+  bonds: [EMLC, MBB, MUB, FLOT, BKLN, CWB, PFF, AGG]
+  commodities: [PPLT, PALL]

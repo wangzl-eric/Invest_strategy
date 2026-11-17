@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-11-17: UP-6 futures research layer, PRs A–C (F0–F7): futures return series (CME continuous, EIA held contract 2 spliced in front) and the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40)
+# 2026-11-16: UP-5 theme pool (DX38) — 104 core picks under rule version 2, 66 ETFs ingested and signed off (WARN), 30-day per-lot FIFO hold enforced in every engine
 # 2026-11-16: research autopilot run 17 pm — data goal for IDEA-060 finished: the EIA history of NYMEX energy futures (contracts 1-4, 1980 to 2024-04-05, frozen) ingested and verified, WARN with no FAIL, awaiting owner sign-off; no screens (week of 2026-11-16 at 0 of 3)
 # 2026-11-15: research autopilot run 15 am — non-trial data goal for IDEA-060: source check of the free EIA history of NYMEX energy futures (frozen at 2024-04-05, crude from 1983); nothing ingested yet (run cut by the time cap); no screens (week at 7 of 3)
 # 2026-11-14: research autopilot run 14 am — non-trial cards goal, first use of the idea feed (DX36): IDEA-060 (in contango the commodity holder is the payer; the curve state as a gate on a book's commodity sleeve) written; dated triage note on IDEA-053; no screens (week at 7 of 3)
@@ -2457,6 +2458,43 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/data/ledger.jsonl`, `docs/data/DATA_TRACKER.md`, `data/verification/eia/`,
   `knowledge/reports/IDEAS.md`, this tracker.
 - Status: COMPLETE
+
+### 2026-11-16 — UP-5 theme pool (DX38)
+- **Decision (owner, DX38).** ETFs off the personal-trading exempt list are buyable with a 30-day
+  holding period; the core pool becomes one ETF per theme (sectors, industries, style, countries,
+  more bonds and commodities), picked by liquidity only; 10-year history kept, dollar-volume floor
+  USD 20M → 10M; the 28 version-1 picks frozen. Gates, thresholds, risk limits and the trial budget
+  unchanged; no screen or trial in this work.
+- **Rule and selection.** `config/universe/core_rule.yaml` version 2 committed before the selection
+  run (113 buckets). `config/universe/core_etfs.yaml`: 104 picks (28 frozen + 76 new) and 2 cash
+  ETFs; 9 buckets empty. Which picks are off the exempt list is worked out at run time
+  (`TradableRegistry`) and never written down.
+- **Data.** 66 new ETFs ingested from yfinance (`theme_pool` group of `config/universe/etf_lake.yaml`);
+  `verify_etf` WARN with no FAIL, golden tests 6/6 (`data/verification/yfinance/bars/etf_us/2026-11-16/`);
+  owner sign-off WARN recorded in the data tracker. L5 IBKR cross-check still pending.
+- **Hold rule (owner's reading, 2026-11-16).** Per lot, FIFO, 30 calendar days: a sale may only
+  use shares bought 30 or more days before; the rest waits, and the weight stays in the name
+  (other names still trade to target, the cash leg finances any shortfall); a sign flip waits
+  for the whole old position. One shared implementation (`alpha_research/backtests/hold.py`) in the
+  vectorized screen, the native broker (share lots) and the native parity mode; the reference
+  loop keeps its own copy so the reconciliation stays independent. The review passes the hold
+  map from the registry; `replay.json` reports a count only. The comparator mix in
+  `portfolio_benchmark.py` is not held (it is a fixed comparator, not a book we trade).
+  `HOLD_RULE_IN_ENGINE = True`: a review that trades an off-list ETF keeps its gate verdict, and
+  promotion no longer refuses it.
+- **Readers of the core pool.** The canary `vol_target_risk_parity_core_pool` is only a name in
+  `factory_config.yaml` (no runner yet); when it is built it uses the 28 version-1 picks unless the
+  owner says otherwise. No daily-ops or paper-book code reads the pool; signal bundles load only
+  the ids a spec names; the Track A specs keep their 18-ETF slice. Conditional-gate books carry no
+  off-list ETF today (0 specs).
+- Files modified: `config/universe/{core_rule,core_etfs,etf_lake}.yaml`, `config/instruments.yaml`,
+  `scripts/select_core_etfs.py`, `core/universe.py`, `alpha_research/backtests/hold.py` (new),
+  `alpha_research/backtests/{equivalence.py,native/api.py,native/broker.py,native/engine.py,native/strategy.py}`,
+  `alpha_research/review/{engine,pipeline,replay,validation,portfolio_benchmark}.py`,
+  `alpha_research/pool/registry.py`, `tests/unit/{test_min_hold,test_tradable_registry,test_core_pool_selection}.py`,
+  `docs/data/{ledger.jsonl,DATA_TRACKER.md}`, `data/verification/yfinance/`, `EXECUTION_PLAN.md`,
+  `docs/guides/{strategy_pool_workflow,backtest_output_reference}.md`, this tracker.
+- Status: COMPLETE (PR open; merge is the owner's)
 
 ### 2026-11-17 — UP-6 futures research layer: futures returns and the futures screen path (F4–F5, PR B)
 - Owner approved the UP-6 design on 2026-11-16 (DX40: build order F0→F7 in three PRs; fill at settle

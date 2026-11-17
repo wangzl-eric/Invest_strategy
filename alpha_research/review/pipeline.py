@@ -93,7 +93,7 @@ from alpha_research.review.ledger import (
 from alpha_research.review.replay import run_replays
 from alpha_research.review.timing import StageTimer
 from alpha_research.review.validation import reconcile_reference_loop
-from core.universe import TradableRegistry
+from core.universe import HOLD_RULE_IN_ENGINE, TradableRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -289,12 +289,14 @@ def _engine_kwargs(
     shift: int,
     cash_kw: Dict[str, Any],
     open_px: Optional[pd.DataFrame],
+    hold_days: Optional[Dict[str, int]] = None,
 ) -> Callable[[float], Dict[str, Any]]:
     """Engine kwargs factory: cost model at a multiplier + cash leg + fills.
 
     ``manifest.cost_model.id`` (or the config default) picks the cost model;
     IBKR models size orders at the factory's design capital and use ``bps`` as
-    half-spread slippage.
+    half-spread slippage. ``hold_days`` (DX38 minimum hold) goes to every book the
+    review builds; it names off-list ETFs, so it is never written to an artifact.
     """
     cost_id = manifest.cost_model.id or config.default_cost_model()
     bps = manifest.cost_model.bps
@@ -310,6 +312,8 @@ def _engine_kwargs(
             "open_prices": open_px,
             **cash_kw,
         }
+        if hold_days:
+            kw["hold_days"] = dict(hold_days)
         fee = COST_MODELS[cost_id]
         if fee is not None:
             kw["cost_fn"] = IBKRFixedCost(
@@ -318,6 +322,7 @@ def _engine_kwargs(
         return kw
 
     build.cost_model = cost_id  # type: ignore[attr-defined]
+    build.hold_days = dict(hold_days) if hold_days else None  # type: ignore[attr-defined]
     return build
 
 
@@ -754,7 +759,9 @@ def _apply_compliance(
 
     Only instruments the strategy actually trades (any non-zero weight) are
     checked; signal inputs never are. Non-tradable -> NON_TRADABLE; no local
-    list -> PROVISIONAL (fail closed: the pool is not touched).
+    list -> PROVISIONAL (fail closed: the pool is not touched). An ETF off the
+    exempt list with a minimum hold (DX38) -> PROVISIONAL until the engine
+    enforces the hold (``core.universe.HOLD_RULE_IN_ENGINE``).
     """
     traded = [c for c in weights.columns if weights[c].fillna(0.0).abs().gt(0).any()]
     check = registry.check(traded)
@@ -763,6 +770,8 @@ def _apply_compliance(
     if check.passed is False:
         gate_result["verdict"] = "NON_TRADABLE"
     elif check.passed is None:
+        gate_result["verdict"] = "PROVISIONAL"
+    elif check.hold_restricted and not HOLD_RULE_IN_ENGINE:
         gate_result["verdict"] = "PROVISIONAL"
     return gate_result
 
@@ -828,6 +837,13 @@ def _verdict_markdown(
     if compliance is not None:
         if compliance["passed"] is None:
             status = "UNCHECKED — local tradable list missing (verdict PROVISIONAL)"
+        elif compliance["passed"] and compliance.get("hold_restricted"):
+            n = len(compliance["hold_restricted"])
+            status = f"tradable; {n} traded ETF(s) carry the DX38 minimum hold" + (
+                ""
+                if HOLD_RULE_IN_ENGINE
+                else ", not yet enforced by the engine (verdict PROVISIONAL)"
+            )
         elif compliance["passed"]:
             status = "all traded instruments tradable"
         else:
@@ -957,8 +973,13 @@ def execution_setup(
     prices: pd.DataFrame,
     universe_prices: pd.DataFrame,
     cash_kw: Dict[str, Any],
+    registry: Optional[TradableRegistry] = None,
 ) -> Tuple[int, str, Optional[pd.DataFrame], Callable[[float], Dict[str, Any]]]:
-    """Step 3b: execution shift, fill prices and the engine kwargs factory."""
+    """Step 3b: execution shift, fill prices and the engine kwargs factory.
+
+    The minimum hold of ETFs off the exempt list (DX38) comes from ``registry``
+    (default: the local list and the core pool, as the compliance check uses).
+    """
     shift = manifest.rebalance.execution_convention.shift_bars
     execution_mode = manifest.rebalance.execution_convention.value
     open_px = None
@@ -969,7 +990,9 @@ def execution_setup(
             shift, execution_mode = 1, "t+1_open (MOO fills at open prices)"
         else:
             execution_mode = "t+1_open approximated by a 2-bar shift (no open prices)"
-    engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px)
+    registry = registry or _default_tradable_registry()
+    hold = registry.hold_map(universe_prices.columns)
+    engine_kw = _engine_kwargs(manifest, config, shift, cash_kw, open_px, hold)
     return shift, execution_mode, open_px, engine_kw
 
 
@@ -1145,8 +1168,9 @@ def run_review(
     # ------------------------------------------------------------------
     weights_fn = manifest.resolve_entrypoint()
     weights, universe_prices, allocator_attrs = review_weights(manifest, prices, macro)
+    tradable_registry = tradable_registry or _default_tradable_registry()
     shift, execution_mode, open_px, engine_kw = execution_setup(
-        manifest, config, prices, universe_prices, cash_kw
+        manifest, config, prices, universe_prices, cash_kw, tradable_registry
     )
 
     timer.lap("weights")
@@ -1199,7 +1223,11 @@ def run_review(
         primary.daily_returns, benchmark=benchmark_returns
     )
     reconciliation = reconcile_reference_loop(
-        weights, universe_prices, cost_bps=manifest.cost_model.bps, shift_bars=shift
+        weights,
+        universe_prices,
+        cost_bps=manifest.cost_model.bps,
+        shift_bars=shift,
+        hold_days=engine_kw.hold_days,  # type: ignore[attr-defined]
     )
 
     timer.lap("baseline_performance_reconciliation")
@@ -1250,9 +1278,7 @@ def run_review(
         gate_result = _apply_embargo_check(
             gate_result, primary.daily_returns, battery, embargo_start
         )
-    gate_result = _apply_compliance(
-        gate_result, weights, tradable_registry or _default_tradable_registry()
-    )
+    gate_result = _apply_compliance(gate_result, weights, tradable_registry)
     if not trial.get("available") and gate_result["verdict"] != "NON_TRADABLE":
         # No trial ledger -> DSR deflation is unverified: fail closed.
         gate_result["verdict"] = "PROVISIONAL"

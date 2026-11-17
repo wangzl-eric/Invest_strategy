@@ -23,7 +23,7 @@ the executable replay of WP-3.2 (see ``alpha_research.review.replay``).
 
 from __future__ import annotations
 
-from typing import Callable, Dict, Optional, Union
+from typing import Callable, Dict, Mapping, Optional, Union
 
 import pandas as pd
 
@@ -33,6 +33,7 @@ from alpha_research.backtests.costs.transaction_costs import (
     ProportionalCostModel,
 )
 
+from ..hold import apply_min_hold
 from .analyzers import default_analyzers
 from .engine import BacktestEngine
 from .results import BacktestResult
@@ -56,6 +57,7 @@ def backtest_weights(
     sizer: Optional[Callable] = None,
     cash_rate: Optional[pd.Series] = None,
     financing_spread: float = 0.0,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> BacktestResult:
     """Backtest a target-weights frame with the native event-driven engine.
 
@@ -83,6 +85,10 @@ def backtest_weights(
     * ``sizer`` — ``WeightsStrategy`` integer sizing (``portfolio.sizing.ShareSizer``);
     * ``cash_rate`` / ``financing_spread`` — daily rate on cash, plus an annual
       spread on borrowing.
+
+    ``hold_days`` (``{symbol: calendar days}``, DX38) enforces a minimum hold per
+    lot, FIFO: on share lots in the broker (``"traded"``), on weight lots of the
+    effective targets in parity mode, as the vectorized engine does.
     """
     if shift_bars < 1:
         raise ValueError("shift_bars must be >= 1 (0 would be look-ahead)")
@@ -107,6 +113,7 @@ def backtest_weights(
             allow_short=allow_short,
             rebalance_every_bar=rebalance_every_bar,
             analyzers=analyzers,
+            hold_days=hold_days,
         )
 
     commission: CostModel = cost_model or ProportionalCostModel(cost_bps=cost_bps)
@@ -122,6 +129,7 @@ def backtest_weights(
         cash_rate=cash_rate,
         financing_spread=financing_spread,
         analyzers=analyzers if analyzers is not None else default_analyzers(),
+        hold_days=hold_days,
     )
     engine.set_strategy(
         WeightsStrategy(weights, rebalance_every_bar=rebalance_every_bar, sizer=sizer)
@@ -136,6 +144,7 @@ def _target_turnover_cost(
     cost_bps: float,
     shift_bars: int,
     on_index: pd.DatetimeIndex,
+    effective: Optional[pd.DataFrame] = None,
 ) -> pd.Series:
     """Canonical turnover cost charged on *target*-weight changes.
 
@@ -143,11 +152,16 @@ def _target_turnover_cost(
     price calendar (ffill), apply the execution shift, then charge
     ``cost_bps`` on the one-way bar-over-bar change in effective weights (day 1 =
     full entry). Restricted to ``on_index`` (the native engine's earning days).
+    ``effective`` (price calendar x symbol, already shifted) replaces that
+    alignment, e.g. targets after the minimum hold.
     """
-    common = [c for c in weights.columns if c in prices.columns]
-    px = prices[common].sort_index()
-    w_eff = weights[common].sort_index().reindex(px.index).ffill().shift(shift_bars)
-    w_eff = w_eff.reindex(on_index).fillna(0.0)
+    if effective is None:
+        common = [c for c in weights.columns if c in prices.columns]
+        px = prices[common].sort_index()
+        effective = (
+            weights[common].sort_index().reindex(px.index).ffill().shift(shift_bars)
+        )
+    w_eff = effective.reindex(on_index).fillna(0.0)
     dw = w_eff.diff().abs()
     if len(dw):
         dw.iloc[0] = w_eff.iloc[0].abs()
@@ -164,6 +178,7 @@ def _backtest_weights_parity(
     allow_short: bool,
     rebalance_every_bar: bool,
     analyzers: Optional[list],
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> BacktestResult:
     """Native engine in vectorized-parity mode (see ``backtest_weights``).
 
@@ -178,6 +193,10 @@ def _backtest_weights_parity(
     zero execution delay and daily mark-to-target. A native ``execution_delay``
     would instead carry a stale share count to the next bar (realistic drift),
     which is correct for ``"traded"`` mode but breaks bit-for-bit parity.
+
+    A minimum hold is applied to these daily targets as weight lots (fill date =
+    the bar), exactly as ``run_weights_backtest`` applies it to its effective
+    weights, so parity holds with the hold too.
     """
     del rebalance_every_bar  # parity always marks to target daily
     common = [c for c in weights.columns if c in prices.columns]
@@ -185,6 +204,12 @@ def _backtest_weights_parity(
     daily_target = (
         weights[common].sort_index().reindex(px.index).ffill().shift(shift_bars - 1)
     )
+    if hold_days:
+        live = daily_target.notna().any(axis=1)
+        daily_target = daily_target.copy()
+        daily_target.loc[live] = apply_min_hold(
+            daily_target.loc[live].fillna(0.0), hold_days, daily_target.index[live]
+        )
     engine = BacktestEngine(
         prices,
         initial_cash=initial_cash,
@@ -198,7 +223,12 @@ def _backtest_weights_parity(
     gross_result = engine.run()
     gross = gross_result.daily_returns
     cost = _target_turnover_cost(
-        weights, prices, cost_bps=cost_bps, shift_bars=shift_bars, on_index=gross.index
+        weights,
+        prices,
+        cost_bps=cost_bps,
+        shift_bars=shift_bars,
+        on_index=gross.index,
+        effective=daily_target.shift(1),
     )
     net = (gross - cost).astype(float)
     return engine.rebuild_with_returns(gross_result, net)

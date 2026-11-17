@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Ops keep-awake (2026-11-16): at 00:57 and 12:57, hold the Mac awake for 4.5 hours so a research-autopilot run
+     (01:00 / 13:00, 4-hour cap) is not cut by idle sleep. caffeinate -i (idle), -m (disk), -s (system, on AC power only).
+     It does not stop a closed lid or a flat battery. Missed while asleep, it starts on wake. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.zelin.ops-keepawake</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/caffeinate</string>
+		<string>-ims</string>
+		<string>-t</string>
+		<string>16200</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict>
+			<key>Hour</key>
+			<integer>0</integer>
+			<key>Minute</key>
+			<integer>57</integer>
+		</dict>
+		<dict>
+			<key>Hour</key>
+			<integer>12</integer>
+			<key>Minute</key>
+			<integer>57</integer>
+		</dict>
+	</array>
+</dict>
+</plist>
