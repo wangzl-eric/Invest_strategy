@@ -13,6 +13,10 @@ the cap: ``pass_through_per_share`` (exchange + clearing + FINRA TAF) and
 ``regulatory_bps`` (SEC Section 31 fee). ``COST_MODELS`` below holds the values
 and their derivation.
 
+Futures (UP-6, DX40): :class:`FuturesContractCost` prices weight changes of a
+margined futures book per contract — the fee and the tick slippage of
+``backtests.native.futures.FuturesTerms``, the same terms the native replay charges.
+
 ``order_fee`` prices one order in shares (integer sizing and the native replay,
 WP-3.1/3.2); ``__call__`` prices weight changes for the vectorized engine. Both
 apply the same schedule.
@@ -24,7 +28,7 @@ design capital from factory_config). Costs are returned as a fraction of NAV.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Optional
+from typing import Any, Dict, Mapping, Optional
 
 import numpy as np
 import pandas as pd
@@ -115,6 +119,46 @@ class IBKRCommission(CostModel):
         return self.schedule.commission(quantity, price)
 
 
+@dataclass(frozen=True)
+class FuturesContractCost:
+    """Per-contract cost of a futures book in weight space (UP-6, DX40).
+
+    A weight change ``dw`` of a root trades ``dw x NAV / (S x m)`` contracts, each
+    costing the fee plus ``slippage_ticks x tick x m``, so the cost as a fraction of
+    NAV is ``dw x (fee / (S x m) + slippage_ticks x tick / S)`` — the same at any NAV
+    (no per-order minimum on futures). ``S`` is the held contract's settle from
+    ``settles`` (``date x root``, unadjusted); a non-positive settle takes the last
+    positive one. ``terms`` maps a root to the terms of the contract traded for it
+    (``FuturesTerms``: a micro's multiplier, tick and fee for a root with a micro).
+    Columns without terms pay ``slippage_bps`` on notional. Rolls are not charged
+    here: the screen reads returns only; the native replay charges every roll.
+    """
+
+    settles: pd.DataFrame
+    terms: Mapping[str, Any]
+    slippage_bps: float = 0.0
+    scale: float = 1.0
+
+    def __call__(self, dw: pd.DataFrame, prices: pd.DataFrame) -> pd.Series:
+        """Cost per day as a fraction of NAV for absolute weight changes ``dw``."""
+        dw = dw.abs()
+        cost = pd.DataFrame(0.0, index=dw.index, columns=dw.columns)
+        roots = [c for c in dw.columns if c in self.terms]
+        if roots:
+            s = self.settles.reindex(columns=roots)
+            s = s.where(s > 0).ffill().reindex(dw.index).ffill()
+            for r in roots:
+                t = self.terms[r]
+                per_unit = t.fee_per_contract / (s[r] * t.multiplier) + (
+                    t.slippage_ticks * t.tick_size / s[r]
+                )
+                cost[r] = (dw[r] * per_unit).where(dw[r] > 0, 0.0)
+        other = [c for c in dw.columns if c not in self.terms]
+        if other:
+            cost[other] = dw[other] * self.slippage_bps / 10_000.0
+        return cost.fillna(0.0).sum(axis=1) * self.scale
+
+
 def ibkr_cost(cost_id: str, nav: float, **kw) -> Optional[IBKRFixedCost]:
     """``IBKRFixedCost`` for a ``COST_MODELS`` id (None for ``proportional``)."""
     if cost_id not in COST_MODELS:
@@ -125,4 +169,10 @@ def ibkr_cost(cost_id: str, nav: float, **kw) -> Optional[IBKRFixedCost]:
     return None if fee is None else IBKRFixedCost(nav=nav, **fee, **kw)
 
 
-__all__ = ["COST_MODELS", "IBKRCommission", "IBKRFixedCost", "ibkr_cost"]
+__all__ = [
+    "COST_MODELS",
+    "FuturesContractCost",
+    "IBKRCommission",
+    "IBKRFixedCost",
+    "ibkr_cost",
+]

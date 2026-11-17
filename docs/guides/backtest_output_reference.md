@@ -113,6 +113,17 @@ Every run emits the same comprehensive set:
     throughout.
 - **Reports:** `margin_to_equity` reports initial margin at a fixed rate per root. It is an
   approximation (there is no history of exchange margins). `roll_cost` gives the cost of one roll.
+- **In a review:** a manifest with `futures_roots` replays through `micros_replay`. The details:
+  - **`replay.json`:**
+    - engine `native_replay_futures`, unit `contracts`;
+    - fills `settle t+1 (DX40)`, no no-trade band;
+    - `traded`, the root → traded symbol map;
+    - `granularity` for each capital;
+    - `margin_to_equity`;
+    - `hypothetical`: days held before a micro's launch.
+  - **Granularity:** the report compares the held exposure with the target lagged to its fill.
+  - **Vectorized screen:** it earns returns only (no roll costs). The gap to the replay
+    therefore includes the cost of rolling.
 - **Checks:** `tests/unit/test_native_futures.py` holds engine cash to the cent against
   independent ledgers, synthetic and real (2020 ES and CL settles, contract by contract).
 
