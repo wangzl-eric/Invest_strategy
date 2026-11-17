@@ -88,6 +88,9 @@ def manifest_spec_hash(manifest: "Any") -> str:
             manifest.combine.model_dump(mode="json") if manifest.combine else None
         )
         spec["construct"] = manifest.construction.model_dump(mode="json")
+    futures_roots = getattr(manifest, "futures_roots", None)
+    if futures_roots:  # only when set (UP-6): a root traded margined is new economics
+        spec["futures_roots"] = sorted(futures_roots)
     benchmark_portfolio = getattr(manifest, "benchmark_portfolio", None)
     if benchmark_portfolio:  # only when set (WP-5.1), so existing specs keep their hash
         spec["benchmark_portfolio"] = dict(sorted(benchmark_portfolio.items()))

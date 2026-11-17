@@ -59,6 +59,11 @@ def _assert_tradable(entry: StrategyPoolEntry, registry: Optional[Any]) -> None:
         raise TransitionError(
             f"cannot verify tradability: manifest unreadable ({exc})"
         ) from exc
+    if manifest.research_only or manifest.futures_roots:  # UP-6, DX40: fail closed
+        raise TransitionError(
+            f"'{entry.strategy_id}' is a research-only book (research_only / "
+            "futures_roots in its manifest): it stays at candidate until Phase 6"
+        )
     check = registry.check(manifest.trade_universe)
     if not check.passed:
         raise TransitionError(

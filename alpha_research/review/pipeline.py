@@ -753,7 +753,10 @@ def _default_tradable_registry() -> TradableRegistry:
 
 
 def _apply_compliance(
-    gate_result: Dict[str, Any], weights: pd.DataFrame, registry: TradableRegistry
+    gate_result: Dict[str, Any],
+    weights: pd.DataFrame,
+    registry: TradableRegistry,
+    manifest: Optional[StrategyManifest] = None,
 ) -> Dict[str, Any]:
     """Overlay the tradability check on the gate verdict.
 
@@ -762,17 +765,39 @@ def _apply_compliance(
     list -> PROVISIONAL (fail closed: the pool is not touched). An ETF off the
     exempt list with a minimum hold (DX38) -> PROVISIONAL until the engine
     enforces the hold (``core.universe.HOLD_RULE_IN_ENGINE``).
+
+    Futures roots (``manifest.futures_roots``, UP-6) are checked by
+    ``core.universe.derivative_status`` instead of the ETF list: a root with no
+    status is NON_TRADABLE. A ``research_only`` book that passes its gates is
+    labelled RESEARCH_ONLY; the pool keeps it at candidate (``pool.registry``).
     """
     traded = [c for c in weights.columns if weights[c].fillna(0.0).abs().gt(0).any()]
-    check = registry.check(traded)
+    futures = set(getattr(manifest, "futures_roots", None) or [])
+    check = registry.check([t for t in traded if t not in futures])
     gate_result["compliance"] = check.to_dict()
     gate_result["gate_verdict"] = gate_result["verdict"]
-    if check.passed is False:
+    unknown_roots: List[str] = []
+    if futures:
+        from core.universe import derivative_status
+
+        status = {t: derivative_status(t) for t in traded if t in futures}
+        unknown_roots = sorted(t for t, v in status.items() if v == "unknown")
+        gate_result["compliance"]["futures"] = status
+        if unknown_roots:
+            gate_result["compliance"]["not_tradable"] = sorted(
+                set(gate_result["compliance"].get("not_tradable") or [])
+                | set(unknown_roots)
+            )
+            if check.passed is not None:
+                gate_result["compliance"]["passed"] = False
+    if check.passed is False or unknown_roots:
         gate_result["verdict"] = "NON_TRADABLE"
     elif check.passed is None:
         gate_result["verdict"] = "PROVISIONAL"
     elif check.hold_restricted and not HOLD_RULE_IN_ENGINE:
         gate_result["verdict"] = "PROVISIONAL"
+    elif getattr(manifest, "research_only", False) and gate_result["verdict"] == "PASS":
+        gate_result["verdict"] = "RESEARCH_ONLY"
     return gate_result
 
 
@@ -1278,7 +1303,7 @@ def run_review(
         gate_result = _apply_embargo_check(
             gate_result, primary.daily_returns, battery, embargo_start
         )
-    gate_result = _apply_compliance(gate_result, weights, tradable_registry)
+    gate_result = _apply_compliance(gate_result, weights, tradable_registry, manifest)
     if not trial.get("available") and gate_result["verdict"] != "NON_TRADABLE":
         # No trial ledger -> DSR deflation is unverified: fail closed.
         gate_result["verdict"] = "PROVISIONAL"

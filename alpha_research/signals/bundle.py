@@ -35,6 +35,8 @@ KIND_FIELDS: Dict[str, tuple[str, ...]] = {
         "n_auctions",
     ),
     "futures_curve": ("carry", "slope", "curvature", "roll_yield"),
+    # UP-6: daily return of the contract held overnight (returns only, never levels)
+    "futures_returns": ("ret",),
     "futures_range_vol": (
         "gap",
         "intraday",
@@ -106,11 +108,27 @@ class SignalBundle:
         """Constant-maturity option features by underlying (e.g. ``ES``)."""
         return self.get("option_features", field_name)
 
+    def futures(self, field_name: str = "ret") -> pd.DataFrame:
+        """Daily held-contract returns by futures root (UP-6; NaN before a root starts)."""
+        return self.get("futures_returns", field_name)
+
+    def futures_index(self) -> pd.DataFrame:
+        """Cumulative return index of each root, 1.0 at its first return.
+
+        A research convenience for trend and momentum signals: built from returns
+        only, so it never changes after a later roll (back-adjusted levels do).
+        NaN before a root's first return; a missing session carries the last value.
+        """
+        return returns_index(self.futures("ret"))
+
     @property
     def calendar(self) -> pd.DatetimeIndex:
-        """Trading sessions: the ETF bar dates, else the union of every frame."""
+        """Trading sessions: the ETF bar dates, else the futures return dates, else the
+        union of every frame."""
         if "etf_bars" in self.data:
             return next(iter(self.data["etf_bars"].values())).index
+        if "futures_returns" in self.data:
+            return self.futures("ret").index
         idx = pd.DatetimeIndex([])
         for fields in self.data.values():
             for frame in fields.values():
@@ -121,6 +139,16 @@ class SignalBundle:
         """The bundle as of an earlier clock (never later than this one)."""
         clock = min(pd.Timestamp(clock).normalize(), self.research_clock)
         return SignalBundle(research_clock=clock, data=self.data)
+
+
+def returns_index(ret: pd.DataFrame) -> pd.DataFrame:
+    """``(1 + ret).cumprod()`` per column, NaN before each column's first return.
+
+    A NaN return inside a column's life (a missing session) adds nothing: the index
+    carries its last value.
+    """
+    started = ret.notna().cummax()
+    return (1.0 + ret.fillna(0.0)).cumprod().where(started)
 
 
 def _cut(frame: pd.DataFrame, clock: pd.Timestamp) -> pd.DataFrame:
@@ -200,4 +228,5 @@ __all__ = [
     "SignalBundle",
     "bundle_for",
     "load_bundle",
+    "returns_index",
 ]

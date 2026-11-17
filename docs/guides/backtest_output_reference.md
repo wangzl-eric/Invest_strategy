@@ -85,6 +85,37 @@ Every run emits the same comprehensive set:
 - **vs_benchmark** (when a `benchmark` is set) — beta, annualized alpha, correlation, R²,
   tracking error, information ratio, up/down capture, benchmark Sharpe.
 
+## Futures books on the native engine (UP-6, DX40)
+
+`alpha_research/backtests/native/futures.py` adds margined positions to the same engine.
+
+- **Cash:** no notional changes hands. Cash moves by variation margin
+  `q × m × (S_t − mark)` at each settle (on a fill, the held position settles to the fill price
+  first), fees per contract, tick slippage and interest on the whole cash balance.
+- **Equity, exposure, weights:** equity is cash plus unsettled margin; exposure is `q × m × S`;
+  weights are exposure / equity.
+- **Fills (DX40):** decide on settle *t*, fill at settle *t+1*: `FuturesBook.engine_kwargs()`
+  gives `execution_delay=1` on the settle frame.
+- **Rolls:** they follow the point-in-time roll table of `build_continuous` and run before the
+  session's fills. The broker settles the old contract at its settle, then makes two `kind="roll"`
+  trades, each with the fee and the slippage.
+- **Sizing:** `FuturesBook.instrument_master()` lets `portfolio.sizing.ShareSizer` size whole
+  contracts, `trunc(w × nav / (S × m))`. A non-positive price is never traded into (CL on
+  2020-04-20).
+- **Micros replay (DX40 decision 5):** `micros_replay(weights, {root: ContinuousSeries},
+  capital=100_000)`.
+  - Roots with a micro (`MICRO_OF`: ES→MES, NQ→MNQ, RTY→M2K, CL→MCL, GC→MGC, SI→SIL, HG→MHG)
+    trade the micro, priced off the full-size chain. The others trade full size.
+  - It returns a granularity report: the target-versus-achieved exposure gap, and the days a
+    target rounds to zero contracts.
+  - It also returns the hypothetical label: days a micro is held before its launch
+    (`MICRO_LAUNCH`). SIL has no confirmed launch date, so its replay is hypothetical
+    throughout.
+- **Reports:** `margin_to_equity` reports initial margin at a fixed rate per root. It is an
+  approximation (there is no history of exchange margins). `roll_cost` gives the cost of one roll.
+- **Checks:** `tests/unit/test_native_futures.py` holds engine cash to the cent against
+  independent ledgers, synthetic and real (2020 ES and CL settles, contract by contract).
+
 ## Sweep mode
 
 `run_review(..., sweep=True)` / `--sweep` is for parameter sweeps. The primary stream, battery,
