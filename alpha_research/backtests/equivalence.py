@@ -29,7 +29,7 @@ never hidden.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Mapping, Optional
 
 import numpy as np
 import pandas as pd
@@ -43,6 +43,7 @@ def reference_returns(
     *,
     cost_bps: float = 5.0,
     shift_bars: int = 1,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> pd.Series:
     """Independent, dependency-light bar-by-bar replay of the weights contract.
 
@@ -50,6 +51,10 @@ def reference_returns(
     and charges ``cost_bps`` on the bar-over-bar target change. No vectorized
     ``.shift``/``.diff`` — a deliberately separate implementation so agreement
     with the other engines is meaningful.
+
+    ``hold_days`` (DX38): a reduction may only sell weight bought at least that
+    many calendar days before the trade (the close of the previous bar), oldest
+    first; the rest stays. Written here independently of ``backtests.hold``.
     """
     common = [c for c in weights.columns if c in prices.columns]
     if not common:
@@ -59,6 +64,8 @@ def reference_returns(
     targets = weights[common].sort_index().reindex(px.index).ffill()
 
     prev_eff = pd.Series(0.0, index=common)
+    hold = {c: int(v) for c, v in (hold_days or {}).items() if c in common and v > 0}
+    lots: Dict[str, List[List]] = {c: [] for c in hold}  # [buy date, weight]
     dates: List[pd.Timestamp] = []
     daily: List[float] = []
     started = False
@@ -72,6 +79,28 @@ def reference_returns(
                 continue  # warm-up
             started = True
         eff = eff_row.fillna(0.0)
+        traded_on = px.index[i - 1]
+        for c, h in hold.items():
+            old, new = float(prev_eff[c]), float(eff[c])
+            book = lots[c]
+            if old != 0.0 and (new * old < 0 or abs(new) < abs(old)):  # a sale
+                want = abs(old) if new * old < 0 else abs(old) - abs(new)
+                ripe = sum(abs(w) for t, w in book if (traded_on - t).days >= h)
+                sell = min(want, ripe)
+                left = sell
+                while left > 1e-12 and book:
+                    take = min(abs(book[0][1]), left)
+                    book[0][1] -= np.sign(book[0][1]) * take
+                    left -= take
+                    if abs(book[0][1]) <= 1e-12:
+                        book.pop(0)
+                if sell < want - 1e-9:  # not all old enough: the rest stays
+                    new = old - np.sign(old) * sell
+                elif new * old < 0:
+                    book[:] = [[traded_on, new]]
+            elif abs(new) > abs(old):  # a purchase opens a lot
+                book.append([traded_on, new - old])
+            eff[c] = new
         gross = float((eff * rets.loc[d].fillna(0.0)).sum())
         turnover = float((eff - prev_eff).abs().sum())
         daily.append(gross - turnover * (cost_bps / 10_000.0))
@@ -86,20 +115,20 @@ def _engine_returns(
     *,
     cost_bps: float,
     shift_bars: int,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> Dict[str, pd.Series]:
     from alpha_research.backtests.native import backtest_weights
     from alpha_research.review.engine import run_weights_backtest
 
-    vec = run_weights_backtest(
-        weights, prices, cost_bps=cost_bps, shift_bars=shift_bars
-    ).daily_returns.rename("vectorized")
+    kw = {"cost_bps": cost_bps, "shift_bars": shift_bars, "hold_days": hold_days}
+    vec = run_weights_backtest(weights, prices, **kw).daily_returns.rename("vectorized")
     parity = backtest_weights(
-        weights, prices, cost_bps=cost_bps, shift_bars=shift_bars, cost_basis="target"
+        weights, prices, cost_basis="target", **kw
     ).daily_returns.rename("native_parity")
     traded = backtest_weights(
-        weights, prices, cost_bps=cost_bps, shift_bars=shift_bars, cost_basis="traded"
+        weights, prices, cost_basis="traded", **kw
     ).daily_returns.rename("native_traded")
-    ref = reference_returns(weights, prices, cost_bps=cost_bps, shift_bars=shift_bars)
+    ref = reference_returns(weights, prices, **kw)
     return {
         "vectorized": vec,
         "native_parity": parity,
@@ -127,6 +156,7 @@ def compare_engines(
     cost_bps: float = 5.0,
     shift_bars: int = 1,
     tol: float = 1e-9,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> Dict[str, Any]:
     """Run ``weights`` through every engine and report PnL agreement.
 
@@ -138,7 +168,9 @@ def compare_engines(
     Returns a JSON-friendly dict: per-engine ``{sharpe, total_return, n_days}``,
     the pairwise max daily divergences, and the boolean verdicts.
     """
-    series = _engine_returns(weights, prices, cost_bps=cost_bps, shift_bars=shift_bars)
+    series = _engine_returns(
+        weights, prices, cost_bps=cost_bps, shift_bars=shift_bars, hold_days=hold_days
+    )
     exact = ["vectorized", "native_parity", "reference"]
 
     summary = {
@@ -186,10 +218,16 @@ def assert_engines_agree(
     cost_bps: float = 5.0,
     shift_bars: int = 1,
     tol: float = 1e-9,
+    hold_days: Optional[Mapping[str, int]] = None,
 ) -> Dict[str, Any]:
     """``compare_engines`` that raises ``AssertionError`` if they disagree."""
     report = compare_engines(
-        weights, prices, cost_bps=cost_bps, shift_bars=shift_bars, tol=tol
+        weights,
+        prices,
+        cost_bps=cost_bps,
+        shift_bars=shift_bars,
+        tol=tol,
+        hold_days=hold_days,
     )
     if not report["exact_match"]:
         raise AssertionError(

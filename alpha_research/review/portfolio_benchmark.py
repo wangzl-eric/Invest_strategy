@@ -110,6 +110,7 @@ def benchmark_portfolio_payload(
 
     raw_t = _mix_targets(px, mix, rebalance, start)
     kw = dict(engine_kw)
+    kw.pop("hold_days", None)  # a pre-registered comparator, not a book we trade
     if kw.get("open_prices") is not None:
         kw["open_prices"] = kw["open_prices"].reindex(columns=list(mix))
     raw = run_weights_backtest(raw_t.reindex(px.index), px[list(mix)], **kw)

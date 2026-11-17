@@ -56,7 +56,7 @@ Every run emits the same comprehensive set:
 |---|---|
 | `metrics.json` | headline: Sharpe, ann. return/vol, max DD, turnover, **+ CAGR, Sortino, Calmar, tail ratio, win rate, profit factor, max-DD duration** |
 | `performance.json` | **comprehensive return/risk suite** (see groups below) |
-| `replay.json` | **executable replay** (WP-3.2): whole shares, IBKR per-order commissions, next-open fills, cash and financing, at design and first-live capital; the gap vs the vectorized run, the no-trade band and its source, and the granularity report at $25k / $50k / $100k. `metrics.json`, `daily_returns.parquet` and the battery all read the design-capital replay |
+| `replay.json` | **executable replay** (WP-3.2): whole shares, IBKR per-order commissions, next-open fills, cash and financing, at design and first-live capital; the gap vs the vectorized run, the no-trade band and its source, the granularity report at $25k / $50k / $100k, and `min_hold` — how many traded ETFs carry the DX38 30-day minimum hold (a count only; which ones is never written). `metrics.json`, `daily_returns.parquet` and the battery all read the design-capital replay |
 | `replay_trades.parquet` / `replay_positions.parquet` | every fill, and daily share holdings, at design capital |
 | `timings.json` | wall-clock seconds per stage, and whether parameter reruns ran serially or in processes |
 | `engine_reconciliation.json` | vectorized engine vs an **independent reference loop** — `reconciled: true` corroborates the result; a divergence flags a shift/cost/look-ahead bug |
