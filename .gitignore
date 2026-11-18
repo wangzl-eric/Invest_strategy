@@ -65,6 +65,9 @@ data_lake/
 # get_data write-back cache (generated; shared by worktrees via the main checkout)
 data/market_data/cache/
 
+# Raw IBKR historical responses cached by the L5.6 ETF cross-check (regenerable)
+data/ibkr_cache/
+
 # IBKR account data (Flex statements, portfolio exports) — never commit, repo is public
 data/flex_reports/
 data/pa_reports/

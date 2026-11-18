@@ -143,7 +143,7 @@
 | L5.3 `yahoo_continuous` | 在非换月日，把 rank 0 结算价和 yfinance 连续合约（`CL=F`、`NG=F`、`GC=F`、`SI=F`、`HG=F`、`ZC=F`、`ZS=F`、`ZW=F`、`ZN=F`、`ES=F`）的收盘价对比：看绝对差的中位数、落在 0.5% 以内的比例、日收益的相关性 | 独立来源 | WARN |
 | L5.4 `index_basis` | ES rank 0 和 SPX 收盘价（`^GSPC`）：日收益相关性 ≥ 0.995，基差落在持有成本的合理区间 | 独立来源 | WARN |
 | L5.5 `vix_replication` | 用 ES 期权结算价按 VIX 方法论计算 30 天方差，和 `^VIX` 收盘比较差异的分布（需要月度到期的期权，见第 8 节） | 端到端 | WARN |
-| L5.6 `etf_second_source` | ETF 价格：yfinance 和 IBKR 历史数据抽样比较收盘价、复权收益和分红日期（Stooq 自 2026-10 起用浏览器验证挡住脚本下载，已删除；IBKR 核对等 PR 22 合并后实现，之前判 WARN） | 独立来源 | WARN |
+| L5.6 `etf_second_source` | ETF 价格：yfinance 湖和 IBKR 日线历史（`TRADES` 与 `ADJUSTED_LAST`，只读、只取历史数据）比较。每个代码取最近 2 年全部交易日 + 更早的 60 个随机抽样日（固定种子）：① 未复权收盘价（湖里按自身拆股比例换到 IBKR 的拆股复权口径）看绝对差的中位数和落在 0.5% 以内的比例，超差日 ≥ 5 天且占比 > 5%（不计公司行为前后 2 个交易日）判 FAIL，其余超差（少数几天或公司行为边缘）判 WARN；② 复权日收益和 `ADJUSTED_LAST` 比：相关性 < 0.99 或非事件日 5bp 以内的比例 < 80% 判 FAIL，< 0.999 或 < 95% 判 WARN；③ 用 IBKR 复权/未复权之比的跳变推出除息日，和湖里的分配日对比，只在比值平稳（非事件日跳变中位数 ≤ 2e-5）时检查，否则报“未检查”，只判 WARN；IBKR 没有某个代码的数据判 WARN。请求限速（每 10.5 秒最多一次），原始响应缓存在共享根目录 `data/ibkr_cache/`（不进 git）。需要先登录 IB Gateway/TWS，命令：`python -m alpha_research.quant_data.verify_etf --ibkr-crosscheck [--symbols ...] [--sample N] [--port 4001]`，报告写到 `data/verification/yfinance/bars/etf_us/<日期>/ibkr_crosscheck.{json,md}`，并在数据台账记一条 `verify`（不记签字）。连不上时给出提示直接退出，什么都不写。操作步骤见 `docs/guides/IBKR_SETUP_GUIDE.md` 的 L5.6 一节（Stooq 自 2026-10 起用浏览器验证挡住脚本下载，已删除） | 独立来源 | FAIL / WARN |
 | L5.7 `retrieval_path` | 随机抽几个月，比较批量下载和流式接口的结果；已经做过一次，80/80 行一致 | 检验我们自己的代码 | FAIL |
 
 ### L6 已知答案测试（黄金样本）
@@ -204,6 +204,7 @@
 | L3.11 平价远期离散度 | 5bp | 首轮统计后确定 |
 | L5.1 / L5.2 恒等式 | 0.5bp | 确认交易所取整规则后收紧 |
 | L5.3 和 Yahoo 的差异 | 非换月日 95% 的日子在 0.5% 以内 | 首轮统计后确定 |
+| L5.6 ETF 和 IBKR 的差异 | 收盘价 0.5%（超差 > 5% 且 ≥ 5 天判 FAIL）；收益 5bp（95% / 80%）、相关性 0.999 / 0.99 | 首轮全量运行后确定 |
 | L2.5 行权价数量下限 | 20 | 看历史分位数 |
 
 阈值每次调整都要在 `STRATEGY_TRACKER.md` 里记录理由。

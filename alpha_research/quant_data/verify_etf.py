@@ -11,12 +11,14 @@ Checks (thresholds fixed before the first run, 2026-10-18)
       day without a distribution or split FAIL, > 5e-3 on an event day WARN;
       |daily total return| > 25% WARN; >= 5 identical closes in a row WARN
   L4  close_available_at = 16:00 ET of the session FAIL; PIT read keeps the session date
-  L5  second source (IBKR sample) — pending until PR 22 merges: WARN (owner 2026-10-18)
+  L5  second source: run separately (needs IB Gateway / TWS) with --ibkr-crosscheck,
+      see verify_etf_ibkr.py; this report keeps L5 as WARN (owner 2026-10-18)
   L6  golden values from the public record (closes as traded, split ratios) FAIL
   L7  vendor revisions / deleted sessions vs the previous snapshot WARN
 
 Output: data/verification/yfinance/bars/etf_us/<run date>/report.{json,md}
 Usage:  python -m alpha_research.quant_data.verify_etf
+        python -m alpha_research.quant_data.verify_etf --ibkr-crosscheck [--symbols ...] [--sample N]
 """
 
 from __future__ import annotations
@@ -234,7 +236,7 @@ def verify(
         report["fail"]["L6_golden"] = [g for g in gold if not g["pass"]]
     report["warn"][
         "L5_second_source"
-    ] = "pending: IBKR sample cross-check after PR 22 (owner 2026-10-18)"
+    ] = "pending: IBKR cross-check runs separately (verify_etf --ibkr-crosscheck, L5.6)"
     report["golden"] = gold
     report["rows"] = sum(r["rows"] for r in per_symbol.values())
     report["per_symbol"] = per_symbol
@@ -278,7 +280,48 @@ def write_report(report: dict, out: Path) -> Path:
     return out / "report.json"
 
 
-def main() -> int:
+def main(argv: Optional[list[str]] = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument(
+        "--ibkr-crosscheck",
+        action="store_true",
+        help="run L5.6 (yfinance vs IBKR history) instead of L0-L7; needs IB Gateway/TWS",
+    )
+    ap.add_argument(
+        "--symbols", nargs="+", help="L5.6: symbols (default: all in the lake)"
+    )
+    ap.add_argument(
+        "--sample", type=int, default=60, help="L5.6: older sessions per symbol"
+    )
+    ap.add_argument(
+        "--recent-years", type=float, default=2.0, help="L5.6: compared in full"
+    )
+    ap.add_argument("--seed", type=int, default=20261118)
+    ap.add_argument("--host", help="L5.6: default settings.ibkr.host")
+    ap.add_argument("--port", type=int, help="L5.6: default settings.ibkr.port")
+    ap.add_argument(
+        "--client-id", type=int, help="L5.6: default the research client id"
+    )
+    ap.add_argument(
+        "--min-interval", type=float, default=10.5, help="L5.6: s between requests"
+    )
+    args = ap.parse_args(argv)
+    if args.ibkr_crosscheck:
+        from alpha_research.quant_data import verify_etf_ibkr
+
+        return verify_etf_ibkr.run(
+            symbols=args.symbols,
+            sample=args.sample,
+            seed=args.seed,
+            recent_years=args.recent_years,
+            host=args.host,
+            port=args.port,
+            client_id=args.client_id,
+            min_interval=args.min_interval,
+        )
+
     from alpha_research.quant_data.tracker import record_safely
 
     report = verify()
@@ -291,7 +334,7 @@ def main() -> int:
         f"sessions {report['rows']:,}, {len(report['per_symbol'])} symbols; "
         f"symbols with FAIL {n_fail}; golden "
         f"{sum(g['pass'] for g in report['golden'])}/{len(report['golden'])}; "
-        "IBKR cross-check pending",
+        "IBKR cross-check (L5.6) runs separately",
         status=report["status"],
         ref=str(path),
     )

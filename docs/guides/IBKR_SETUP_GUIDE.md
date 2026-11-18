@@ -191,3 +191,41 @@ You can also leave `account_id` blank when fetching - the system will auto-detec
 5. ✅ Fetch data using `/api/fetch-data` endpoint
 6. ✅ View dashboard at `http://localhost:8050`
 7. ✅ Set up scheduler for automatic updates (optional)
+
+## L5.6 ETF cross-check (yfinance lake vs IBKR history)
+
+SOP check L5.6 `etf_second_source` compares the yfinance ETF lake with IBKR daily
+history. It only requests historical market data: the connection skips ib_insync's
+startup sync (no positions, orders, executions or account updates) and never sends
+an order. Claude cannot log in for you, so this is the owner's step:
+
+1. **Start IB Gateway** (recommended; TWS works too) and log in to the account that
+   holds the market-data subscriptions. A paper login works only if market data is
+   shared with the paper account.
+2. **API settings** (Gateway: *Configure → Settings → API → Settings*; TWS:
+   *File/Edit → Global Configuration → API → Settings*):
+   - **Enable ActiveX and Socket Clients**: on
+   - **Read-Only API**: on
+   - **Trusted IPs**: `127.0.0.1`
+   - **Socket port**: note it. Defaults: IB Gateway 4001 live / 4002 paper;
+     TWS 7496 live / 7497 paper.
+3. **Run from the main checkout** (one command; about 40 minutes for all 114
+   symbols, because requests are paced at one per 10.5 s):
+
+   ```bash
+   PYTHONPATH=. python -m alpha_research.quant_data.verify_etf --ibkr-crosscheck --port 4001
+   ```
+
+   Use the port from step 2. Without `--port` the configured `IBKR_PORT` is used
+   (`config/app_config.yaml` sets 7497, i.e. TWS paper; an `IBKR_PORT` in `.env`
+   wins over the YAML). The client id is the research id (`IBKR_CLIENT_ID_RESEARCH`,
+   default 3); if a research notebook already holds it, add `--client-id 13`.
+   For a quick smoke test first: `--symbols SPY QQQ GLD`.
+
+If nothing listens on the port, the command prints
+`IB Gateway/TWS not reachable on host:port` and writes nothing. When it runs, it
+writes `data/verification/yfinance/bars/etf_us/<date>/ibkr_crosscheck.{json,md}` and
+one `verify` event in the data tracker; the sign-off stays the owner's
+(`python -m alpha_research.quant_data.tracker signoff ...`). Raw IBKR responses are
+cached under `data/ibkr_cache/etf_us_1d/<date>/` (git-ignored), so a rerun on the
+same day only asks IBKR for what is still missing.
