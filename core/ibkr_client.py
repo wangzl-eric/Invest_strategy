@@ -367,6 +367,37 @@ class IBKRClient:
 
         return False
 
+    async def connect_historical_only(
+        self,
+        host: Optional[str] = None,
+        port: Optional[int] = None,
+        timeout: Optional[float] = None,
+    ) -> bool:
+        """Open the API socket without ib_insync's startup sync: no positions, open
+        orders, executions or account updates are requested. For jobs that only pull
+        historical market data (e.g. the L5.6 ETF cross-check). No retries, no
+        circuit breaker: the caller reports a refused connection and stops."""
+        if self.connected and self.ib.isConnected():
+            return True
+        host = host or settings.ibkr.host
+        port = int(port or settings.ibkr.port)
+        try:
+            await self.ib.client.connectAsync(
+                host, port, self.client_id, timeout or settings.ibkr.timeout
+            )
+        except Exception as e:  # noqa: BLE001
+            logger.warning(
+                "Historical-only connection to %s:%s (clientId=%s) failed: %s",
+                host,
+                port,
+                self.client_id,
+                e,
+            )
+            self.ib.client.disconnect()
+            return False
+        self.connected = self.ib.isConnected()
+        return self.connected
+
     async def ensure_connected(self) -> bool:
         """Ensure connection is active, reconnect if necessary."""
         if not self.connected or not self.ib.isConnected():

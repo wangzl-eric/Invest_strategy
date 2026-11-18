@@ -83,6 +83,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-11-18
+
+- `note` `yfinance/bars/etf_us/1d` — L5.6 IBKR cross-check built (verify_etf --ibkr-crosscheck); not yet run: needs the owner's IB Gateway/TWS login. The 2026-11-16 WARN stays until it runs. ([ref](../guides/IBKR_SETUP_GUIDE.md))
+
 ### 2026-11-17
 
 - `signoff WARN` `fred/macro/global/native` — owner sign-off 2026-11-17 ("Sign off both") of the 2026-11-09 re-ingest, 43 series incl. new BAA10Y (Baa minus 10y Treasury, daily from 1986, lag 1d) and NCBEILQ027S (Z.1 nonfinancial corporate equities at market value, quarterly, lag 170d; latest vintage, not real-time); verify WARN with no FAIL, golden 3/3; WARNs are the known exceptions (FRED-KI-1, FRED-KI-2) plus the NCBEILQ027S annual pre-1952 gap. IDEA-017 screens on these series are no longer provisional on data. ([ref](../../data/verification/fred/macro/global/2026-11-09/report.json))
