@@ -3,7 +3,7 @@
 - **Date**: 2026-11-17 (research autopilot run 18 pm, non-trial goal)
 - **Topic**: does the month-end sign of the NYMEX crude curve separate the months in which a rolled long crude futures position earned from those in which it paid?
 - **Hypothesis**: rolled long crude earns more in the month after a backwardated month-end than after a contango month-end (the IDEA-060 thesis: in contango the always-invested holder pays the storage bill; in backwardation hedgers and short users pay the holder).
-- **Status**: Complete
+- **Status**: Complete (run 2026-11-18, research autopilot run 19 pm; design committed before the run, `8bd9293`)
 - **Script**: `replicate.py` (run from the repo root; reads only the lake)
 
 ## Motivation

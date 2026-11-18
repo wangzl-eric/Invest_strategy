@@ -2592,3 +2592,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `tests/unit/test_planted_harness.py`, `docs/calibration/UP-8_planted_signal_report.md`,
   `docs/calibration/UP-8_planted_signal_results.md`, `.gitignore`.
 - Status: COMPLETE (PR open, awaiting owner review)
+
+### 2026-11-18 — Research autopilot run 19 pm: IDEA-061 card, IDEA-058 note, IDEA-060 replication on 40 years of EIA crude (no trial)
+- Continued run 18 pm (2026-11-17, stopped before committing): IDEA-061 (short hedgers pay the speculator) carded and closed at triage with a written prior (blocked by CFTC COT and a 25+ commodity futures history); a theme-pool triage note on IDEA-058.
+- Replication study `knowledge/studies/2026-11-17_crude_curve_sign_replication/`: design and prior committed before the single run. After a backwardated month-end, rolled long crude earned 2.5% a month more than after contango (NW t 3.15 front pair, 2.75 C1 vs C4; 1985–2024, 470 months, 8 variants); the spot proxy does not differ, so the gap is the roll; the continuous slope predicts nothing; 2010–2024 alone t 0.8. Recorded on IDEA-060 as a dated triage note; the 8 variants count in any later spec's n_trials.
+- Week of 2026-11-16: 0 of 3 trials used. Process audit RED (index out of sync, 20 packs with edited replay cells, main checkout behind).
+- Files modified: knowledge/reports/IDEAS.md, knowledge/studies/2026-11-17_crude_curve_sign_replication/*, knowledge/studies/INDEX.md, this tracker
+- Status: COMPLETE
