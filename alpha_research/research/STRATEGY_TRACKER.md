@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-18: IDEA-008 re-roled alpha → risk (owner, SCREEN-008 rule); research index rebuilt (audit 4a)
 # 2026-11-17: UP-8 planted-signal harness — simulated markets with known edges through the real screen, condition test and review; power by universe and strength; no gate changed, nothing in the ledger or pool
 # 2026-11-17: UP-6 futures research layer, PRs A–D (F0–F7 + review run): futures return series (CME continuous, EIA held contract 2 spliced in front), the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40) and the one-call review on research-only futures books
 # 2026-11-16: UP-5 theme pool (DX38) — 104 core picks under rule version 2, 66 ETFs ingested and signed off (WARN), 30-day per-lot FIFO hold enforced in every engine
@@ -1407,6 +1408,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/reports/IDEAS.md` (IDEA-008 card: status screened-fail, `*screen:*` line). Ledger row in
   the shared DB; artifacts in the main checkout's `data/signal_runs/bab_equity_xs_idea008/`.
 - Status: COMPLETE (owner decides whether to re-role IDEA-008 as a construction/sizing input)
+
+### 2026-11-18 — IDEA-008 re-roled to a construction/sizing input (owner decision)
+- Owner agreed ("同意改角色") in the 2026-11-18 triage. Applied by the pre-registered SCREEN-008 rule
+  (D2 t 0.81 < 2): card role `alpha` → `risk`, with a `*role:*` line. Status stays `screened-fail`;
+  the card leaves the alpha queue and is listed by `python -m alpha_research.ideas inputs`.
+- Same PR: `research_pack index` rebuilt, so the 4 ledger tests missing from `RESEARCH_INDEX.md`
+  (IDEA-017, 054, 055, 056) are indexed (audit check 4a).
+- Files modified: `knowledge/reports/IDEAS.md`, `alpha_research/research/RESEARCH_INDEX.md`.
+- Status: COMPLETE
 
 ### 2026-11-04 — EXECUTION_PLAN v2 Phase 5: WP-5.1 allocator and the first portfolio book (rp_trend_book_v1)
 - Why: owner decision DX9 pulled WP-5.1 forward after about 15 single-signal screens failed as
