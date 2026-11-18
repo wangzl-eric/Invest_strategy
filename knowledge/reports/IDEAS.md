@@ -538,7 +538,8 @@ lines freely — which is why the graph is one component rather than six.*
 *related:* [IDEA-004](#idea-004) the risk-weight identity · [IDEA-025](#idea-025) not merged: return source vs diagnostic · [IDEA-001](#idea-001) the correlation the leverage rides on · [IDEA-058](#idea-058) the same kind of premium read from skewness, across asset classes
 *literature:* [frazzini_pedersen_bab_2014](../papers/paper_notes_frazzini_pedersen_bab_2014.md)
 *study:* [2026-03-29_expected_returns_ilmanen](../books/2026-03-29_expected_returns_ilmanen/er_book_briefing.md)
-*card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `alpha`
+*card:* tradable via `etf` · evidence `novel` · family `defensive_vol` · data `in_lake` · role `risk`
+*role:* 2026-11-18 · owner re-role (2026-11-18) under the pre-registered SCREEN-008 rule: fails as alpha on the 12 equity ETFs (rank IC −0.018, NW t −0.78) and the beta-neutral FP BAB diagnostic D2 is not alive (CAPM α 1.45%/yr, t 0.81 < 2), so leverage aversion is kept as a construction rule — inverse-vol / risk-parity sizing, levering the low-vol sleeve to target vol — not a return stream; see `alpha_research/research/signals/bab_equity_xs_idea008/preregistration.md`
 *sketch:* hold the low-vol, high-Sharpe sleeve vol-targeted up rather than the high-vol sleeve at 1x
 *screen:* 2026-11-03 · **FAIL** · [`bab_equity_xs_idea008`](../../alpha_research/research/signals/bab_equity_xs_idea008/signal.yaml) · spec `156a510dfa6a` · RANK_IC -0.018 (NW t -0.78, BH p 1.0); loses to inverse_vol, momentum_12_1; half-life below the rebalance period
 
