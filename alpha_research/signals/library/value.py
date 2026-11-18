@@ -28,6 +28,7 @@ import pandas as pd
 
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
+from alpha_research.signals.features.price import trailing_return
 from alpha_research.signals.library.macro_spike import _series_on_calendar
 from alpha_research.signals.registry import signal
 
@@ -68,4 +69,28 @@ def credit_equity_wedge(bundle: SignalBundle, params: Dict[str, Any]) -> pd.Data
     return pd.DataFrame(out, index=w.index)
 
 
-__all__ = ["credit_equity_wedge"]
+@signal("lt_reversal_xs", example_params={"lookback": 120, "skip": 20})
+def lt_reversal_xs(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame:
+    """Long-horizon reversal across markets (2026-11-19, research autopilot, IDEA-062).
+
+    score_i,t = -(px_i[t-skip] / px_i[t-lookback] - 1) on the total-return index: minus the
+    return from ``lookback`` to ``skip`` sessions ago. With lookback 1260 and skip 252 this is
+    the return over months t-60 to t-12 (the long-term reversal window of De Bondt & Thaler and
+    of the Fama-French LT-reversal factor), so the most recent year, where momentum lives, is
+    left out. Positive = a long-run loser, expected to recover against the others. A full
+    window is required (NaN before ``lookback`` sessions of history). Rows <= t only; unshifted.
+    """
+    tr = bundle.etf("tr_index")
+    tr = tr.where(tr > 0)
+    past = trailing_return(
+        tr, int(params.get("lookback", 1260)), int(params.get("skip", 252))
+    )
+    trace.record("lt_return", past)
+    score = -past
+    targets = params.get("targets")
+    if targets:
+        score = score[[str(t).upper() for t in targets]]
+    return score.replace([np.inf, -np.inf], np.nan)
+
+
+__all__ = ["credit_equity_wedge", "lt_reversal_xs"]
