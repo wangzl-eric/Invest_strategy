@@ -9,24 +9,37 @@ Per symbol, two IBKR requests over the symbol's full lake history:
   ADJUSTED_LAST daily close, adjusted for splits and distributions
 
 Compared on a seeded random sample of older sessions plus the most recent
-``recent_years`` in full (thresholds fixed before the first run, 2026-11-18;
-calibrate after the first full run, as for L5.3):
+``recent_years`` in full. Thresholds were fixed before the first run and
+calibrated on it (2026-11-18, 114 symbols): every disagreement outside QUAL sat in
+IBKR's early history — IBKR's bars start in 2011-2017 for 9 symbols, all close
+mismatches fell in 2000-2013, every missed ex-date preceded IBKR's first dividend
+adjustment, and the correlation test misfired on a T-bill ETF's near-zero returns.
+So each test now covers only the span IBKR actually serves, and the old sample is
+held to a share rather than to a single day:
 
+  scope   sessions before IBKR's first bar are counted (``before_ibkr_history``),
+          not compared.
   close   lake close (as traded, converted to IBKR's split-adjusted space with the
           lake's own split ratios) vs IBKR TRADES close. A day is a mismatch when
           |diff| / IBKR > 0.5%. FAIL when >= 5 mismatches *and* > 5% of compared
-          days, not counting days within 2 sessions of a lake corporate action;
-          any other mismatch (a few days, or a corporate-action edge) WARN.
+          days, not counting days within 2 sessions of a lake corporate action
+          (unchanged). WARN for any mismatch in the recent window (corporate-action
+          edges included), or off-event mismatches on > 5% of the older sample.
   return  lake ``ret_total`` vs IBKR ADJUSTED_LAST daily return (both on the lake's
-          session grid). FAIL when correlation < 0.99 or < 80% of non-event days
-          within 5bp; WARN when correlation < 0.999 or < 95% within 5bp.
+          session grid). Share of non-event days within 5bp: FAIL < 80%, WARN < 95%
+          (unchanged). Correlation over the recent window only, and only when the
+          lake's daily return s.d. there is >= 0.1% (below that rounding dominates):
+          FAIL < 0.99, WARN < 0.999.
   exdate  ex-dates implied by jumps in IBKR ADJUSTED_LAST / TRADES vs the lake's
-          distribution ex-dates (full overlap, not sampled). Run only when the ratio
-          is quiet between events (median |jump| on non-event days <= 2e-5;
-          otherwise rounding of IBKR prices hides small dividends) — else reported
-          ``not_checked``. Misses or unexplained IBKR ex-dates are WARN, never FAIL.
+          distribution ex-dates (full overlap, not sampled), from IBKR's first
+          implied ex-date on (earlier ones are counted as ``before_ibkr_adjustment``).
+          Run only when the ratio is quiet between events (median |jump| on
+          non-event days <= 2e-5; otherwise rounding of IBKR prices hides small
+          dividends) — else reported ``not_checked``. Misses or unexplained IBKR
+          ex-dates are WARN, never FAIL.
   missing IBKR returns no bars for a symbol (no contract, no permission): WARN.
-          Lake sessions absent on IBKR for > 2% of compared days: WARN.
+          Lake sessions absent on IBKR (after its first bar) for > 2% of compared
+          days: WARN.
 
 Pacing: at most one request every ``min_interval`` seconds (default 10.5 s, i.e.
 <= 57 per 10 minutes) and never the same request twice: raw responses are cached
@@ -63,6 +76,8 @@ RET_TOL = 5e-4
 RET_FAIL_CORR, RET_FAIL_SHARE = 0.99, 0.80
 RET_WARN_CORR, RET_WARN_SHARE = 0.999, 0.95
 RET_MIN_DAYS = 20
+RET_CORR_MIN_VOL = 1e-3
+CLOSE_OLD_WARN_SHARE = 0.05
 EDGE_SESSIONS = 2
 MISSING_WARN_SHARE = 0.02
 RATIO_NOISE_MAX = 2e-5
@@ -109,6 +124,11 @@ def near_events(sessions: pd.DatetimeIndex, events: pd.DatetimeIndex) -> np.ndar
     return mask
 
 
+def recent_cut(sessions: pd.DatetimeIndex, recent_years: float) -> pd.Timestamp:
+    """Sessions after this date form the recent window (compared in full)."""
+    return sessions[-1] - pd.DateOffset(days=int(round(recent_years * 365.25)))
+
+
 def sample_dates(
     sessions: pd.DatetimeIndex,
     *,
@@ -118,7 +138,7 @@ def sample_dates(
     recent_years: float,
 ) -> pd.DatetimeIndex:
     """The last ``recent_years`` of sessions in full + ``sample`` seeded older sessions."""
-    cut = sessions[-1] - pd.DateOffset(days=int(round(recent_years * 365.25)))
+    cut = recent_cut(sessions, recent_years)
     recent, older = sessions[sessions > cut], sessions[sessions <= cut]
     rng = np.random.default_rng([seed, zlib.crc32(symbol.encode())])
     picked = rng.choice(len(older), size=min(sample, len(older)), replace=False)
@@ -143,8 +163,11 @@ def compare_symbol(
     ib_adjusted: Optional[pd.DataFrame],
     *,
     dates: pd.DatetimeIndex,
+    recent_after: Optional[pd.Timestamp] = None,
 ) -> dict[str, Any]:
-    """Every L5.6 comparison for one symbol; ``fail`` / ``warn`` like verify_etf."""
+    """Every L5.6 comparison for one symbol; ``fail`` / ``warn`` like verify_etf.
+
+    ``recent_after``: sessions after it are the recent window (None: all of them)."""
     fails: dict[str, Any] = {}
     warns: dict[str, Any] = {}
     out: dict[str, Any] = {"fail": fails, "warn": warns}
@@ -160,7 +183,13 @@ def compare_symbol(
         near_events(sessions, pd.DatetimeIndex(acts["ex_date"])), index=sessions
     )
     dates = dates[dates.isin(sessions)]
+    ib_start = min(s.index.min() for s in (trades, adjusted) if s is not None)
+    out["before_ibkr_history"] = int((dates < ib_start).sum())
+    dates = dates[dates >= ib_start]
     edge_d = edge.reindex(dates).to_numpy()
+    recent = pd.Series(
+        dates > recent_after if recent_after is not None else True, index=dates
+    )
 
     # close vs TRADES
     if trades is None:
@@ -186,7 +215,15 @@ def compare_symbol(
             many = (
                 bad_core.sum() >= CLOSE_FAIL_MIN and bad_core.mean() > CLOSE_FAIL_SHARE
             )
-            (fails if many else warns)["close_mismatch"] = info
+            rec = recent[both]
+            old_core = bad_core[~rec]
+            out["close"]["mismatch_recent"] = int(bad[rec].sum())
+            if many:
+                fails["close_mismatch"] = info
+            elif bad[rec].any() or (
+                len(old_core) and old_core.mean() > CLOSE_OLD_WARN_SHARE
+            ):
+                warns["close_mismatch"] = info
         if len(lake_c) and absent.mean() > MISSING_WARN_SHARE:
             warns["sessions_absent_on_ibkr"] = {
                 "n": int(absent.sum()),
@@ -204,23 +241,36 @@ def compare_symbol(
         diff = (lake_r - ib_r).abs()[ok]
         plain = ~pd.Series(edge_d, index=dates)[ok]
         within = float((diff[plain] <= RET_TOL).mean()) if plain.any() else None
-        corr = float(lake_r[ok].corr(ib_r[ok])) if ok.sum() > 2 else None
+        rok = ok & recent
+        corr_all = float(lake_r[ok].corr(ib_r[ok])) if ok.sum() > 2 else None
+        corr = float(lake_r[rok].corr(ib_r[rok])) if rok.sum() > 2 else None
+        vol = float(lake_r[rok].std()) if rok.sum() > 2 else None
+        gate_corr = (
+            corr is not None
+            and rok.sum() >= RET_MIN_DAYS
+            and vol is not None
+            and vol >= RET_CORR_MIN_VOL
+        )
         out["return"] = {
             "compared": int(ok.sum()),
             "corr": corr,
+            "corr_all_dates": corr_all,
+            "recent_daily_sd": vol,
+            "corr_gated": bool(gate_corr),
             "share_within_5bp": within,
             "max_abs_bp": float(diff.max() * 1e4) if len(diff) else None,
         }
-        if ok.sum() >= RET_MIN_DAYS and corr is not None and within is not None:
+        if ok.sum() >= RET_MIN_DAYS and within is not None:
             worst = diff[plain].sort_values(ascending=False).index
             info = {
                 "corr": corr,
                 "share_within_5bp": within,
                 "worst": _dates(worst, 10),
             }
-            if corr < RET_FAIL_CORR or within < RET_FAIL_SHARE:
+            low = corr if gate_corr else 1.0
+            if low < RET_FAIL_CORR or within < RET_FAIL_SHARE:
                 fails["return_mismatch"] = info
-            elif corr < RET_WARN_CORR or within < RET_WARN_SHARE:
+            elif low < RET_WARN_CORR or within < RET_WARN_SHARE:
                 warns["return_mismatch"] = info
 
     out["exdate"] = exdate_check(bars, acts, trades, adjusted, edge)
@@ -263,6 +313,15 @@ def exdate_check(
     yld = (dist["dividend"] + dist["capital_gain"]).to_numpy() / prev
     covered = jump.reindex(dist["ex_date"]).notna().to_numpy()
     material = dist["ex_date"][(yld >= max(EXDATE_YIELD_MIN, 3 * threshold)) & covered]
+    if not len(implied):
+        return {
+            "status": "not_checked",
+            "reason": "IBKR shows no distribution adjustment",
+            "lake_material_exdates": len(material),
+        }
+    adj_start = sessions[max(sessions.searchsorted(implied.min()) - 1, 0)]
+    before = int((material < adj_start).sum())
+    material = material[material >= adj_start]
 
     def near(day: pd.Timestamp, pool: pd.DatetimeIndex) -> bool:
         p = sessions.searchsorted(day)
@@ -275,6 +334,8 @@ def exdate_check(
     res: dict[str, Any] = {
         "status": "checked",
         "ratio_noise": noise,
+        "ibkr_adjusted_from": str(adj_start.date()),
+        "before_ibkr_adjustment": before,
         "lake_material_exdates": len(material),
         "found_on_ibkr": len(found),
         "ibkr_implied": len(implied),
@@ -316,7 +377,12 @@ def crosscheck(
             sessions, sample=sample, seed=seed, symbol=sym, recent_years=recent_years
         )
         res = compare_symbol(
-            bars, actions, frames["TRADES"], frames["ADJUSTED_LAST"], dates=dates
+            bars,
+            actions,
+            frames["TRADES"],
+            frames["ADJUSTED_LAST"],
+            dates=dates,
+            recent_after=recent_cut(sessions, recent_years),
         )
         res["status"] = "FAIL" if res["fail"] else ("WARN" if res["warn"] else "PASS")
         per_symbol[sym] = res

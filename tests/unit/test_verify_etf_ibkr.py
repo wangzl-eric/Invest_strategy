@@ -204,3 +204,76 @@ def test_fetcher_caches_and_never_repeats_a_request(tmp_path):
     assert f.requests == 1 and len(f.client.calls) == 1
     assert again["close"].tolist() == first["close"].tolist() == [1.0]
     assert (tmp_path / "SPY_TRADES.parquet").exists()
+
+
+# ---------------------------------------------------- calibration (2026-11-18 run)
+
+
+def pair(trades, adjusted, sym="SPY"):
+    return {(sym, "TRADES"): trades, (sym, "ADJUSTED_LAST"): adjusted}
+
+
+def test_ibkr_history_starting_late_is_not_a_gap(lake):
+    snap, bars, actions = lake
+    trades, adjusted = ibkr_frames(snap)
+    late = pd.to_datetime(trades["date"]) >= SESSIONS[600]
+    res = check({"SPY": (bars, actions)}, pair(trades[late], adjusted[late]))
+    sym = res["per_symbol"]["SPY"]
+    assert sym["status"] == "PASS", sym
+    assert sym["before_ibkr_history"] > 0
+    assert (
+        sym["exdate"]["before_ibkr_adjustment"] == 0
+    )  # adjusted series starts late too
+
+
+def test_one_old_close_mismatch_passes(lake):
+    snap, bars, actions = lake
+    trades, adjusted = ibkr_frames(snap)
+    dates = x.sample_dates(
+        pd.DatetimeIndex(bars["session_date"]),
+        sample=40,
+        seed=20261118,
+        symbol="SPY",
+        recent_years=2.0,
+    )
+    old = trades["date"].map(pd.Timestamp) == dates[0]  # first sampled older day
+    trades.loc[old, "close"] *= 1.02  # one bad IBKR bar in both series
+    adjusted.loc[old, "close"] *= 1.02
+    sym = check({"SPY": (bars, actions)}, pair(trades, adjusted))["per_symbol"]["SPY"]
+    assert sym["status"] == "PASS" and sym["close"]["mismatch"] == 1
+
+
+def test_low_volatility_fund_skips_the_correlation_gate():
+    sessions = SESSIONS[:600]
+    n = len(sessions)
+    rng = np.random.default_rng(0)
+    close = 100 * np.cumprod(1 + 1e-4 + rng.normal(0, 2e-5, n))  # T-bill-like
+    snap = snapshot().iloc[:n].copy()
+    snap[["open", "high", "low", "close", "adj_close"]] = np.c_[
+        close, close, close, close, close
+    ]
+    snap[["dividend", "split_ratio"]] = [0.0, 1.0]
+    bars, actions = yfe.build_clean(snap)
+    trades, adjusted = ibkr_frames(snap)
+    adjusted["close"] = adjusted["close"] * (
+        1 + rng.normal(0, 1e-5, n)
+    )  # rounding-size noise
+    sym = check({"BIL": (bars, actions)}, pair(trades, adjusted, "BIL"))["per_symbol"][
+        "BIL"
+    ]
+    assert sym["return"]["corr_gated"] is False
+    assert "return_mismatch" not in sym["fail"] and "return_mismatch" not in sym["warn"]
+
+
+def test_exdates_before_ibkr_first_adjustment_are_not_missed(lake):
+    snap, bars, actions = lake
+    trades, adjusted = ibkr_frames(snap)
+    first_ex = snap.index[snap["session_date"] == EX_DATES[0]][0]
+    # IBKR's adjusted history ignores the first distribution
+    adjusted.loc[: first_ex - 1, "close"] *= 1 / (
+        1 - 0.4 / snap["close"].iloc[first_ex - 1]
+    )
+    sym = check({"SPY": (bars, actions)}, pair(trades, adjusted))["per_symbol"]["SPY"]
+    ex = sym["exdate"]
+    assert ex["before_ibkr_adjustment"] == 1 and ex["found_on_ibkr"] == 4
+    assert "exdate" not in sym["warn"]

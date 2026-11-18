@@ -86,6 +86,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 ### 2026-11-18
 
 - `note` `yfinance/bars/etf_us/1d` — L5.6 IBKR cross-check built (verify_etf --ibkr-crosscheck); not yet run: needs the owner's IB Gateway/TWS login. The 2026-11-16 WARN stays until it runs. ([ref](../guides/IBKR_SETUP_GUIDE.md))
+- `note` `yfinance/bars/etf_us/1d` — L5.6 thresholds calibrated on the 2026-11-18 run (IBKR's early history excluded; corr gate recent-window and vol-floored). Same cache rescored: 86 PASS / 27 WARN / 1 FAIL (QUAL: lake misses a 4:1 split after 2026-10-23). Rerun after merge for the official report. ([ref](../guides/data_verification_sop.md))
 
 ### 2026-11-17
 
