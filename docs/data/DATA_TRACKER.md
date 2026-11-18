@@ -46,7 +46,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
-| `yfinance/bars/etf_us/1d` | success 2026-11-16 · rows 614,688, sessions 1993-01-29 → 2026-11-13 | WARN 2026-11-16 | WARN 2026-11-16 | — |
+| `yfinance/bars/etf_us/1d` | success 2026-11-16 · rows 614,688, sessions 1993-01-29 → 2026-11-13 | FAIL 2026-11-18 | WARN 2026-11-18 | — |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-16 · rows 9,153 (dividends, capital gains, splits; 66 symbols) | — | WARN 2026-10-24 | — |
 
 ## Open known issues (12)
@@ -86,6 +86,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 ### 2026-11-18
 
 - `note` `yfinance/bars/etf_us/1d` — L5.6 IBKR cross-check built (verify_etf --ibkr-crosscheck); not yet run: needs the owner's IB Gateway/TWS login. The 2026-11-16 WARN stays until it runs. ([ref](../guides/IBKR_SETUP_GUIDE.md))
+- `verify FAIL` `yfinance/bars/etf_us/1d` — L5.6 IBKR cross-check: 114 symbols (40 PASS, 70 WARN, 4 FAIL); no IBKR bars 0; sample 60 + last 2y ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-18/ibkr_crosscheck.json))
+- `note` `yfinance/bars/etf_us/1d` — 2026-11-18 first live L5.6 run (TWS, read-only historical data): FAIL on 4 of 114 symbols, diagnosed. BIL: check artifact, return corr 0.65 on a T-bill ETF whose daily returns are near zero, while 100% of days are within 5bp; the corr rule needs a low-volatility exemption at calibration. QUAL: IBKR prices are exactly 1/4 of the lake on every day (ratio 4.0000), i.e. IBKR back-adjusts a 4-for-1 split dated after the lake last session 2026-10-23 (stale_end); lake history is consistent and returns match (corr 0.9999); the next ETF ingest must pick up the split. KIE: the +8.9% day sits on 2008-10-28 in the lake (the market-wide rally day) and on 2008-10-29 at IBKR on thin volume, plus a 0.7% gap on 2008-12-10; lake looks right. EWU: 2010-05-05 close 15.08 lake vs 15.19 IBKR (0.7%), other gaps 1997-2000. No lake error that changes research results found; 70 WARN are mostly old ex-dates missing on IBKR (53), a few close days (23), sessions absent on IBKR (9), return days (10). Awaiting owner sign-off decision. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-18/ibkr_crosscheck.md))
+- `signoff WARN` `yfinance/bars/etf_us/1d` — owner sign-off 2026-11-18 ("Sign off WARN") after the first live L5.6 IBKR cross-check (114 symbols: 40 PASS, 70 WARN, 4 FAIL). The 4 FAILs are accepted as exceptions, none a lake error that changes research results: BIL (return-corr artifact on a near-zero-volatility T-bill ETF; 100% of days within 5bp), QUAL (IBKR back-adjusts a 4-for-1 split dated after the lake last QUAL session 2026-10-23; the next ETF ingest must record the split), KIE (2008-10-28 vs 2008-10-29 one-day shift at IBKR on thin volume; 0.7% on 2008-12-10), EWU (0.7% on 2010-05-05; old gaps 1997-2000). WARNs are mostly IBKR-side gaps (old ex-dates 53, sessions absent 9). Closes the "L5 IBKR cross-check pending" note on the 2026-11-16 sign-off. Follow-ups: catch the QUAL split at the next ingest; low-volatility exemption for the L5.6 return-corr rule at calibration. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-18/ibkr_crosscheck.json))
 
 ### 2026-11-17
 
