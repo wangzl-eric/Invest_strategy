@@ -1,0 +1,94 @@
+{
+  "earns": "both",
+  "fingerprint": "76edcba05ea63027",
+  "kind": "screen",
+  "nw_lag": 21,
+  "primary": "daily rank IC at 21d",
+  "primary_is_ic": true,
+  "research_clock": "2025-03-25",
+  "rows": [
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.06111676809030997,
+            "sharpe": -0.4562407064361883
+          },
+          "out": {
+            "ann_return": -0.01591578999652246,
+            "sharpe": -0.2887316831371514
+          }
+        }
+      },
+      "description": "SPY more than 20% below its 252-day high",
+      "diff": -0.11366788991253339,
+      "diff_t": -2.5415281234619855,
+      "in_mean": -0.1502832694523357,
+      "n_days": 6021,
+      "n_in": 572,
+      "out_mean": -0.03661537953980236,
+      "outcome": "fails there (significant)",
+      "proxy": "equity_bear",
+      "share_in": 0.09500083042683939,
+      "when": "A global equity bear market hits every market and the distressed losers fall furthest"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": -0.04100927732645504,
+            "sharpe": -0.36576200013729326
+          },
+          "out": {
+            "ann_return": -0.015178988588462708,
+            "sharpe": -0.24344802970071602
+          }
+        }
+      },
+      "description": "Broad trade-weighted dollar up more than 5% over 126 trading days",
+      "diff": -0.00474676137986938,
+      "diff_t": -0.10937796280926813,
+      "in_mean": -0.039800729199971165,
+      "n_days": 4689,
+      "n_in": 668,
+      "out_mean": -0.03505396782010183,
+      "outcome": "fails there",
+      "proxy": "dollar_rally",
+      "share_in": 0.14246107912134784,
+      "when": "A dollar rally pushes emerging-market losers lower through their currencies and dollar debt"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no regime proxy separates a structural break from an overshoot ex ante",
+      "when": "The loser is in lasting decline (banking collapse, capital controls), so its low price is right"
+    },
+    {
+      "books": {
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.023961180229841634,
+            "sharpe": 0.47401714748895235
+          },
+          "out": {
+            "ann_return": -0.026861307274423117,
+            "sharpe": -0.4008143490900051
+          }
+        }
+      },
+      "description": "From 2021 on: the inflation era in which stock-bond correlation turned positive",
+      "diff": 0.03573228219080114,
+      "diff_t": 0.8944037475320007,
+      "in_mean": -0.017847700276457035,
+      "n_days": 6021,
+      "n_in": 1039,
+      "out_mean": -0.05357998246725818,
+      "outcome": "holds up there",
+      "proxy": "post_2021",
+      "share_in": 0.17256269722637435,
+      "when": "The effect is published and allocators now buy long-run losers at once (post-publication decay)"
+    }
+  ],
+  "test": "lt_reversal_country_idea062",
+  "thesis": "0befe01461c9"
+}

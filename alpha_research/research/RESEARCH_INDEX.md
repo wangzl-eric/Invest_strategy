@@ -4,7 +4,7 @@
 
 Every recorded test, newest packs included. Each row links to its **report** (spec, verdict, numbers, charts) and its **replay notebook** (the pipeline step by step, each step checked against the saved stage). The intermediate stages themselves live beside each run (local); browse them with the research browser: `python -m alpha_research.research_pack index` then `python -m http.server --directory data 8765` → `http://localhost:8765/research_browser/`.
 
-**35 tests:** 20 quick screens, 6 conditional screens (gates), 9 formal reviews.
+**36 tests:** 21 quick screens, 6 conditional screens (gates), 9 formal reviews.
 
 ## Quick screens
 
@@ -19,6 +19,7 @@ Every recorded test, newest packs included. Each row links to its **report** (sp
 | `duration_carry_xs_idea049` | IDEA-049 | **FAIL** | IC -0.064 (NW t -1.76), BH p 1.000; loses to inverse_vol, momentum_12_1 | — | 2025-04-28 | [report](signals/duration_carry_xs_idea049/report.md) · [notebook](signals/duration_carry_xs_idea049/notebook.ipynb) |
 | `ewmac_multi_track_a` | IDEA-037 | **FAIL** | IC 0.053 (NW t 2.14), BH p 0.033; loses to equal_weight, inverse_vol | — | 2025-04-24 | [report](signals/ewmac_multi_track_a/report.md) · [notebook](signals/ewmac_multi_track_a/notebook.ipynb) |
 | `issuance_mix_xs_idea005` | IDEA-005 | **FAIL** | IC -0.073 (NW t -1.51), BH p 1.000; loses to inverse_vol, momentum_12_1 | — | 2025-03-25 | [report](signals/issuance_mix_xs_idea005/report.md) · [notebook](signals/issuance_mix_xs_idea005/notebook.ipynb) |
+| `lt_reversal_country_idea062` | IDEA-062 | **FAIL** | IC -0.047 (NW t -3.13), BH p 1.000; loses to inverse_vol, momentum_12_1 | — | 2025-03-25 | [report](signals/lt_reversal_country_idea062/report.md) · [notebook](signals/lt_reversal_country_idea062/notebook.ipynb) |
 | `oil_beta_diffusion_idea055` | IDEA-055 | **FAIL** | IC -0.013 (NW t -0.63), BH p 1.000; loses to inverse_vol, momentum_12_1 | — | 2025-03-25 | [report](signals/oil_beta_diffusion_idea055/report.md) · [notebook](signals/oil_beta_diffusion_idea055/notebook.ipynb) |
 | `oil_shock_idea054` | IDEA-054 | **FAIL** | IC 0.050 (NW t 0.74), BH p 0.914; loses to equal_weight, inverse_vol, momentum_12_1 | — | 2025-03-25 | [report](signals/oil_shock_idea054/report.md) · [notebook](signals/oil_shock_idea054/notebook.ipynb) |
 | `policy_path_zq_idea050` | IDEA-050 | **FAIL** | IC 0.069 (NW t 0.58), BH p 0.704; loses to equal_weight, inverse_vol, momentum_12_1 | — | 2025-04-29 | [report](signals/policy_path_zq_idea050/report.md) · [notebook](signals/policy_path_zq_idea050/notebook.ipynb) |

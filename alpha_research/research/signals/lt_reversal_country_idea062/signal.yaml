@@ -1,0 +1,88 @@
+# 2026-11-19: created by Claude (research autopilot am run 20, DX11/DX18/DX23, SCREEN-062) —
+# PRE-REGISTRATION, committed and pushed before any run. Runs exactly once with
+# --clock 2025-03-25 (DX2); never re-run or tweaked after the result.
+# - Mechanism (IDEA-062): investors judged on three- to five-year records sell national markets
+#   that have done badly for years and buy those that have done well, pushing losers below value;
+#   the patient buyer of the loser is paid as it recovers (mispricing + distress-risk premium).
+#   Prediction: score_i = -(total return from 1260 to 252 sessions ago, i.e. months t-60..t-12)
+#   has a positive cross-sectional rank IC with forward 21-session returns across 22 country ETFs.
+# - Window: 60 to 12 months back is the standard long-term-reversal window (De Bondt & Thaler 1985;
+#   the Fama-French LT-reversal factor uses months t-60..t-13). The last year is skipped so the
+#   score is not 12-1 momentum read backwards (the momentum baseline must still be beaten).
+#   Horizon 21, monthly rebalance: the standard monthly holding clock of the country sorts; the
+#   effect is slow (half-life about three years per Balvers et al.), so the IC half-life gate is
+#   not expected to bind.
+# - Universe: every single-country equity ETF of the committed theme pool (DX38) plus SPY as the
+#   US market; no picking by eye. Names enter once they have 1260 sessions of history (13 by
+#   2001-03, 22 by 2020-09). Some are off the exempt list (30-day hold; counts only, per the
+#   rules); a monthly rebalance is at or near that hold.
+# Prior: published contrarian sorts on national indices earn about 5-8%/yr loser-minus-winner
+#   (Richards 1997, JF; Balvers, Wu & Gilliland 2000, JF; recalled figures, read as a ceiling),
+#   i.e. a monthly rank IC near 0.04 at full in-sample strength (0.5%/mo spread over a 5.5%
+#   cross-sectional sd x 2.18 for a top-minus-bottom-third sort). Our sample (2001-03..2025-03)
+#   is post-publication, so the expected IC is 0.02-0.03.
+# Power: about 288 monthly rebalances on 13-22 names; per-date rank-IC sd near 1/sqrt(17) = 0.24,
+#   so SE of the mean about 0.015 (run 19 pm's 18-ETF placebo gave 0.017 on 214 dates). Expected
+#   t 1.4-2.1 (2.8 at full published strength) against a bar near t 2.7 at n_trials 20 (family
+#   value BH, padded): chance of clearing about 25% at the central estimate, about 55% at full
+#   strength. Most likely a FAIL; run as a documented premium with the most breadth on hand.
+# - One-sign check (VERDICT-014): cross-sectional, scores demeaned, the shared equity drift
+#   cancels; the bar is the baselines (equal_weight, inverse_vol, momentum_12_1), not zero.
+# - Lessons used: VERDICT-014 (long-only timing IC is drift -> cross-sectional rank); VERDICT-016 /
+#   SCREEN-053 (small, correlated cross-sections leave no room -> 22 country markets, not the 12
+#   US-heavy core equity ETFs); run 19 pm (rank-IC SE ~0.017 on 18 ETFs -> the power line above);
+#   IDEA-016 (every variant costs budget -> only the variants actually considered are counted);
+#   run 11 / IDEA-030 (check the signal measures the thesis -> skip-12 keeps momentum out).
+# - n_trials = 20: this card's variants — window 60 vs 36 months (2) x skip the last 12 months or
+#   not (2) = 4 — plus the 16 of SCREEN-017 (IDEA-017, the only earlier spec in family `value`).
+#   Only this one spec is run.
+schema_version: 1
+signal_id: lt_reversal_country_idea062
+family: value
+idea_ids: [IDEA-062]
+evidence_tier: documented
+kind: continuous
+scope: cross_sectional
+primary_horizon: 21
+rebalance_days: 21
+signal_fn: lt_reversal_xs
+inputs:
+  - kind: etf_bars
+    ids: [SPY, EWJ, INDA, FXI, EWT, EWY, EWZ, EWW, EWC, EWU, EWG, EWQ, EWL, EWA, EWH, EZA, EWS, EWI, EWP, VNM, KSA, EIDO]
+  - kind: fred
+    ids: [DTB3]
+target_universe: [SPY, EWJ, INDA, FXI, EWT, EWY, EWZ, EWW, EWC, EWU, EWG, EWQ, EWL, EWA, EWH, EZA, EWS, EWI, EWP, VNM, KSA, EIDO]
+params:
+  lookback: 1260
+  skip: 252
+  targets: [SPY, EWJ, INDA, FXI, EWT, EWY, EWZ, EWW, EWC, EWU, EWG, EWQ, EWL, EWA, EWH, EZA, EWS, EWI, EWP, VNM, KSA, EIDO]
+n_trials: 20
+start: "1996-03-18"
+author: claude
+created: 2026-11-19
+description: >
+  Long-horizon reversal across national equity markets: each country ETF's total return from 60
+  to 12 months ago, sign flipped, ranked across the 22 single-country ETFs of the theme pool plus
+  SPY. Positive = a long-run loser. Monthly horizon and rebalance.
+thesis:
+  rationale: >-
+    Investors who judge managers and allocations on three- to five-year records cut markets that have
+    done badly for years and add to those that have done well, whatever their value; the long-run loser
+    ends up priced below its cash flows and recovers against the others as the cash flows arrive and
+    patient buyers return.
+  earns:
+    source: both
+    detail: >-
+      Mispricing: career and redemption pressure push holders out of long-run losers and into long-run
+      winners regardless of value, so losers are under-priced and winners over-priced. Risk premium: the
+      buyer of a long-run loser holds a market in distress (currency, bank and political risk) and is
+      paid for bearing it when benchmarked investors cannot.
+  fails_when:
+  - when: A global equity bear market hits every market and the distressed losers fall furthest
+    proxy: equity_bear
+  - when: A dollar rally pushes emerging-market losers lower through their currencies and dollar debt
+    proxy: dollar_rally
+  - when: The loser is in lasting decline (banking collapse, capital controls), so its low price is right
+    unmeasured: no regime proxy separates a structural break from an overshoot ex ante
+  - when: The effect is published and allocators now buy long-run losers at once (post-publication decay)
+    proxy: post_2021

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "spec_path": "alpha_research/research/signals/lt_reversal_country_idea062/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "lt_reversal_country_idea062",
+  "spec_hash": "f656fc18204e94fb829dcc5b3dda9b6ebe01c39f814464ba593fab6a73ed4658",
+  "spec_sha256": "98a6de490182c92f6f537944a1b271543e149efddc183cbb085894724a6e4ebe",
+  "n_trials": 20,
+  "commit": "eeedf2bd4f5dc8ce6e664870a1f4113eaaa0e9d0",
+  "pushed": true,
+  "checker_session": "spec-check-claude/rf-auto-20261119-am-1",
+  "checked_at": "2026-11-18T17:12:31+00:00",
+  "status": "clear",
+  "findings": [
+    {
+      "item": "look_ahead",
+      "result": "ok",
+      "detail": "value.py:72-93 lt_reversal_xs reads only bundle.etf('tr_index') and features/price.py:18 trailing_return = px.shift(skip)/px.shift(lookback)-1 (positive shifts only: rows t-252 and t-1260). No negative shift, centred window, bfill or full-sample statistic; score returned unshifted (no trailing .shift(1)). No direct lake/API reads. The one FRED input, DTB3, has a PIT lag in quant_data/pit.py:86 (not used by the function itself). Registered @signal (listed by `signals list`); example_params {lookback:120, skip:20} exercise the lookback/skip params the spec uses (targets is a column selection only); `pytest tests/unit/test_signals_truncation.py -k lt_reversal` 3 passed."
+    },
+    {
+      "item": "n_trials",
+      "result": "ok",
+      "detail": "Header gives the arithmetic: own variants window 60 vs 36 months x skip last 12 months or not = 2 x 2 = 4, plus the 16 of SCREEN-017 (credit_equity_wedge_idea017, n_trials 16, the only spec in family `value` per `signals ledger --family value`) = 20; declared n_trials 20. No forks or earlier specs of IDEA-062 in the ledger."
+    },
+    {
+      "item": "thesis_match",
+      "result": "ok",
+      "detail": "Thesis claims which national market beats the others -> scope cross_sectional matches. Horizon 21 / rebalance 21 is the monthly holding clock of the cited country sorts; the mechanism's clock is years (half-life ~3y), so the 21-day IC measures a slice of a slow effect, as the header states. Universe: the 21 single-country equity picks of config/universe/core_etfs.yaml (FXI chosen over MCHI; TUR dropped by the ADV rule; regional ILF/AAXJ/EFA/EEM/VGK correctly left out) plus SPY = 22, matching card *tradable via* etf. One-sign: score = -(return t-1260..t-252), so a higher score = a long-run loser, which the thesis predicts outperforms: sign consistent. Baselines (factory_config quick_screen.must_beat_baselines): equal_weight, inverse_vol, momentum_12_1; cross-sectional rank so the common equity drift cancels (VERDICT-014 does not bite)."
+    },
+    {
+      "item": "thesis_match",
+      "result": "note",
+      "detail": "Drift cancels across markets, but beta/vol dispersion does not: long-run losers in this universe are likely the high-vol EM names (EWZ, VNM, EZA, FXI, EIDO), so in a rising sample a raw-excess-return rank IC can be positive from a vol/beta tilt alone. Only inverse_vol (the opposite tilt) is among the baselines; the owner may want the adversarial review to check the IC is not just a high-vol tilt. Also, the universe is fixed by today's volume rule (core_rule v2, DX38), which is return-blind but excludes markets whose ETF later lost volume (e.g. TUR)."
+    },
+    {
+      "item": "prior_power",
+      "result": "ok",
+      "detail": "# Prior: and # Power: in the spec header (and the card's triage line). Prior: 5-8%/yr loser-minus-winner on national indices (Richards 1997; Balvers, Wu & Gilliland 2000; recalled, read as a ceiling) -> IC ~0.04 in-sample (0.5%/mo / (5.5% x 2.18) = 0.042, arithmetic checks), 0.02-0.03 post-publication. Power: ~288 non-overlapping monthly dates (2001-03..2025-03), per-date rank-IC sd ~0.24 -> SE 0.24/sqrt(288) = 0.014 (stated 0.015, consistent with the 0.017 run 19 pm placebo) -> t 1.4-2.1; bar with bh_adjusted_p_max 0.067 over 20 trials, rank 1 -> p <= 0.0034 one-sided -> t ~2.7, as stated. Stated chance of clearing ~25% central / ~55% at full strength."
+    },
+    {
+      "item": "prior_power",
+      "result": "note",
+      "detail": "Power is low (~25% at the central estimate, author's own figure, below the ~30% line): most likely a FAIL, as the spec itself says. The 288-date count is an upper bound: early dates have only 13 names (higher per-date sd) and the embargo trims some dates, so the realised SE may be nearer 0.016-0.017."
+    },
+    {
+      "item": "live_sources",
+      "result": "note",
+      "detail": "yfinance/bars/etf_us/1d (all 22 ETFs): live \u2014 last ingest 2026-11-16, owner sign-off WARN 2026-11-18 after the first L5.6 IBKR cross-check (4 FAIL accepted as exceptions; EWU, in this universe, has a 0.7% close gap on 2010-05-05 and old 1997-2000 gaps; recalibrated rescoring leaves only QUAL failing, not in this universe). KSA has 60 zero-volume sessions before 2017-05, masked (ETF-KI-1); KSA only enters after 1260 sessions (~2020-09), so these fall in its lookback window only. fred/macro/global/native (DTB3): live, ingest 2026-11-09, sign-off WARN 2026-11-17, open FRED-KI-1/2. No frozen or provisional input; nothing never-ingested."
+    },
+    {
+      "item": "committed",
+      "result": "ok",
+      "detail": "`git status --porcelain` empty for the spec and alpha_research/signals/library/value.py. Spec last commit eeedf2bd4f5d (SCREEN-062 pre-registration), contained in origin/claude/rf-auto-20261119-am after fetch (pushed). value.py last commit is the same eeedf2b, also on the remote."
+    },
+    {
+      "item": "thesis_match",
+      "result": "note",
+      "detail": "Card IDEA-062 still shows `status: unvalidated` while its triage line says 'selected for one screen'; the lifecycle status is expected to move to selected/screening when the screen is recorded. Housekeeping only, does not stop the trial."
+    }
+  ]
+}

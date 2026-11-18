@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-19: SCREEN-062 (IDEA-062, long-run reversal across 22 country ETFs) FAIL with the opposite sign; autopilot run 20 am
 # 2026-11-18: SOP L5.6 ETF cross-check thresholds calibrated on the first live IBKR run (reason below; data gate, no strategy gate changed)
 # 2026-11-18: IDEA-008 re-roled alpha → risk (owner, SCREEN-008 rule); research index rebuilt (audit 4a)
 # 2026-11-17: UP-8 planted-signal harness — simulated markets with known edges through the real screen, condition test and review; power by universe and strength; no gate changed, nothing in the ledger or pool
@@ -2631,3 +2632,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: alpha_research/quant_data/verify_etf_ibkr.py, tests/unit/test_verify_etf_ibkr.py,
   docs/guides/data_verification_sop.md, this tracker
 - Status: COMPLETE (sign-off of the ETF lake stays the owner's)
+
+### 2026-11-19 — Research autopilot run 20 am: IDEA-062 card + SCREEN-062 quick screen (FAIL, opposite sign)
+- Every queue card was already closed at triage, so the goal came from the idea feed (step 3e): IDEA-062, long-run losers recover across national equity markets (De Bondt & Thaler 1985; Richards 1997; Balvers, Wu & Gilliland 2000; Asness, Moskowitz & Pedersen 2013). Source line "research brief, 2026-10-25".
+- Written prior: monthly rank IC 0.02–0.03 expected (0.04 at full published strength), SE ~0.015, expected t 1.4–2.1 against a bar near t 2.7 (honest n_trials 20 = 4 own variants + IDEA-017's 16 in family `value`); about a 25% chance of passing. Pre-check by a fresh agent: CLEAR (spec-check-claude/rf-auto-20261119-am-1), with notes on a high-vol tilt, low power and the WARN-signed ETF lake.
+- Result (one run, clock 2025-03-25, 2001-03 → 2025-03, 22 ETFs, 287 non-overlapping months): **FAIL**. Rank IC −0.047 (NW t −3.13), BH p 1.0; loses to inverse_vol and momentum_12_1; half-life gate fails. Negative at every horizon (1 to 63 days). First half −0.075 (t −3.4), second half −0.020 (t −1.0). Incremental IC after the baselines −0.023 (t −1.8). The fail test puts the worst of it in equity bear markets (IC −0.15 vs −0.04, in−out t −2.5).
+- Reading (after the result, not a new claim): on country ETFs over 2001–2025 the long-run losers kept losing against the winners, the opposite of the published reversal. No sign-flipped or re-windowed spec is run (no hill-climbing); a continuation card, if ever written, is post hoc, starts at evidence `novel` and carries these 20 trials.
+- Week of 2026-11-16: 1 of 3 trials used.
+- Files modified: knowledge/reports/IDEAS.md, alpha_research/signals/library/value.py, alpha_research/research/signals/lt_reversal_country_idea062/*, this tracker
+- Status: COMPLETE
