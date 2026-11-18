@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-18: SOP L5.6 ETF cross-check thresholds calibrated on the first live IBKR run (reason below; data gate, no strategy gate changed)
 # 2026-11-18: IDEA-008 re-roled alpha → risk (owner, SCREEN-008 rule); research index rebuilt (audit 4a)
 # 2026-11-17: UP-8 planted-signal harness — simulated markets with known edges through the real screen, condition test and review; power by universe and strength; no gate changed, nothing in the ledger or pool
 # 2026-11-17: UP-6 futures research layer, PRs A–D (F0–F7 + review run): futures return series (CME continuous, EIA held contract 2 spliced in front), the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40) and the one-call review on research-only futures books
@@ -2614,3 +2615,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Week of 2026-11-16: 0 of 3 trials used. Process audit RED (index out of sync, 20 packs with edited replay cells, main checkout behind).
 - Files modified: knowledge/reports/IDEAS.md, knowledge/studies/2026-11-17_crude_curve_sign_replication/*, knowledge/studies/INDEX.md, this tracker
 - Status: COMPLETE
+
+### 2026-11-18 — SOP L5.6 ETF vs IBKR cross-check: thresholds calibrated on the first run
+- The SOP requires the reason for a threshold change to be recorded here. L5.6 thresholds were first guesses, set before the
+  first run and marked "calibrate after the first full run". On the 2026-11-18 live run (114 symbols, PR 148) every
+  disagreement except QUAL sat in IBKR's early history. IBKR's bars start in 2011–2017 for 9 symbols; all close mismatches fell
+  in 2000–2013 (none in the last 2 years); every missed ex-date came before IBKR's first dividend adjustment; and the
+  return correlation misfired on BIL, whose daily returns are rounding-sized (100% of days within 5bp, correlation 0.65).
+- Change: each test now covers only the span IBKR serves (before its first bar, or before its first adjustment for
+  ex-dates, is counted, not compared). An old sampled day with a close mismatch warns only above 5% of the old sample;
+  any recent mismatch still warns. Return correlation is gated on the recent window only, and only when the lake's daily
+  s.d. there is ≥ 0.1%. FAIL rules for closes and the 5bp share are unchanged. On the same cached responses:
+  40 PASS / 70 WARN / 4 FAIL → 86 / 27 / 1. The remaining FAIL is QUAL: IBKR is exactly ¼ of the lake across the whole
+  history, which points to a 4-for-1 split after the lake's last QUAL session (2026-10-23) — a lake refresh issue.
+- Files modified: alpha_research/quant_data/verify_etf_ibkr.py, tests/unit/test_verify_etf_ibkr.py,
+  docs/guides/data_verification_sop.md, this tracker
+- Status: COMPLETE (sign-off of the ETF lake stays the owner's)
