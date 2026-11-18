@@ -1415,6 +1415,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   the card leaves the alpha queue and is listed by `python -m alpha_research.ideas inputs`.
 - Same PR: `research_pack index` rebuilt, so the 4 ledger tests missing from `RESEARCH_INDEX.md`
   (IDEA-017, 054, 055, 056) are indexed (audit check 4a).
+- Follow-up PR (owner's go): audit check 5 was red because commit b500054 (UP-6, DX40 futures label
+  path) changed the generated replay template (cell 1 import, cell 8 label_index / label_rf); the
+  20 quick-screen notebooks predated it. Rebuilt with `research_pack build` from saved stages:
+  same fingerprints, reports and fail tests byte-identical, only the two template cells and cell ids
+  changed. Check 5: 30 OK, 0 failed. No number moved.
 - Files modified: `knowledge/reports/IDEAS.md`, `alpha_research/research/RESEARCH_INDEX.md`.
 - Status: COMPLETE
 
