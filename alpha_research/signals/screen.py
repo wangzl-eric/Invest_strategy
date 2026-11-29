@@ -20,6 +20,8 @@ before anything reaches the ledger. Dry runs need none.
 A ledger failure leaves the verdict ``PROVISIONAL`` — the trial was not
 counted, so it cannot pass. Artifacts land beside the scores in
 ``data/signal_runs/<signal_id>/<spec_hash>/``: ``signal_eval.json`` and
+``verdict.md``. With ``stages`` the never-a-trial diagnostics (UP-23, DX43: placebo,
+family n_eff/RAS, shifted windows) follow under ``diagnostics/`` and are appended to
 ``verdict.md``.
 """
 
@@ -233,6 +235,21 @@ def screen(
             native=native,
             provenance="screen",
         )
+        # UP-23 (DX43): placebo, family n_eff/RAS, shifted windows — never a trial.
+        # Appended to verdict.md only; signal_eval.json keeps the battery as recorded.
+        try:
+            from alpha_research.signals.diagnostics.run import diagnose_screen_run
+
+            diag = diagnose_screen_run(
+                out, ledger=ledger, record=record and ledger_error is None
+            )
+            md = (out / "diagnostics" / "diagnostics.md").read_text()
+            with open(out / "verdict.md", "a") as fh:
+                fh.write("\n" + md)
+            result["diagnostics"] = diag["artifact"]
+        except Exception as exc:  # noqa: BLE001 — a diagnostic never fails a screen
+            log.error("screen diagnostics failed: %s", exc)
+            result["diagnostics"] = {"error": f"{type(exc).__name__}: {exc}"}
     result["artifacts"] = str(out)
     return result
 

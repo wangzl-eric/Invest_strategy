@@ -20,6 +20,8 @@ Artifact set per run (under ``data/backtest_runs/<run_id>/``):
     performance.json        comprehensive return/risk suite (Sortino/Calmar/CAGR/VaR/
                             CVaR/tail ratio/monthly+yearly tables/alpha-beta vs benchmark)
     engine_reconciliation.json  vectorized vs independent reference-loop cross-check
+    diagnostics.json        never-a-trial placebo (weights rotated in time) + named crisis
+                            windows (UP-23, DX43); the crisis table is also in performance.json
     sensitivity.json        cost (1x/2x/3x) and parameter (+/-20/40%) grids
     correlations.json       pairwise correlation vs active pool strategies
     gates.json              promotion-gate evaluation
@@ -80,6 +82,7 @@ from alpha_research.backtests.strategies.manifest import (
 from alpha_research.factory.config import FactoryConfig, load_factory_config
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.quant_data.qc import run_price_qc
+from alpha_research.review.diagnostics import review_diagnostics
 from alpha_research.review.engine import (
     BacktestResult,
     equal_weight_baseline,
@@ -1440,6 +1443,21 @@ def run_review(
     performance = compute_performance_metrics(
         primary.daily_returns, benchmark=benchmark_returns
     )
+    # UP-23 (DX43): placebo + named crisis windows — display only, never a gate input.
+    diagnostics = review_diagnostics(
+        weights=weights,
+        universe_prices=universe_prices,
+        engine_kw=engine_kw,
+        strategy_returns=primary.daily_returns,
+        prices=prices,
+        benchmark=manifest.benchmark,
+        price_loader=price_loader,
+        start=start,
+        end=end,
+        placebo=not sweep,
+    )
+    performance["crisis_windows"] = diagnostics["crisis_windows"]
+    timer.lap("diagnostics")
     reconciliation = reconcile_reference_loop(
         weights,
         universe_prices,
@@ -1579,6 +1597,7 @@ def run_review(
     run_manager.save_json_artifact(run_id, "stats_battery.json", battery)
     run_manager.save_json_artifact(run_id, "performance.json", performance)
     run_manager.save_json_artifact(run_id, "engine_reconciliation.json", reconciliation)
+    run_manager.save_json_artifact(run_id, "diagnostics.json", diagnostics)
     run_manager.save_json_artifact(
         run_id, "sensitivity.json", {"cost": cost_rows, "params": param_rows}
     )
