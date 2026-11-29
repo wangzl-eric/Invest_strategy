@@ -46,8 +46,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
-| `yfinance/bars/etf_us/1d` | success 2026-11-16 · rows 614,688, sessions 1993-01-29 → 2026-11-13 | FAIL 2026-11-18 | WARN 2026-11-18 | — |
-| `yfinance/corporate_actions/etf_us/1d` | success 2026-11-16 · rows 9,153 (dividends, capital gains, splits; 66 symbols) | — | WARN 2026-10-24 | — |
+| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | — |
+| `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
 ## Open known issues (12)
 
@@ -82,6 +82,13 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 
 ## Log
+
+### 2026-11-29
+
+- `ingest success` `yfinance/bars/etf_us/1d` — rows 616,324, sessions 1993-01-29 → 2026-11-27 ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 9,165 (dividends, capital gains, splits; 114 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
+- `verify WARN` `yfinance/bars/etf_us/1d` — sessions 616,324, 114 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check (L5.6) runs separately ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-29/report.json))
+- `note` `yfinance/bars/etf_us/1d` — 2026-11-29 full re-ingest (114 symbols, sessions to 2026-11-27): the 48 stale-ended symbols now end 2026-11-27; QUAL's 4-for-1 split (ex 2026-11-05) is in corporate actions, which clears the L5.6 QUAL FAIL cause. All 114 L7 revisions are the single session 2026-11-18: the bar captured intraday by the 2026-11-18 23:38 SGT attempt, now replaced by the final bar. Verify WARN, no FAIL, golden 6/6. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-29/report.md))
 
 ### 2026-11-18
 
