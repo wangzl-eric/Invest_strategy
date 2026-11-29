@@ -2,6 +2,8 @@
 # 2026-11-19: SCREEN-062 (IDEA-062, long-run reversal across 22 country ETFs) FAIL with the opposite sign; autopilot run 20 am
 # 2026-11-18: SOP L5.6 ETF cross-check thresholds calibrated on the first live IBKR run (reason below; data gate, no strategy gate changed)
 # 2026-11-18: IDEA-008 re-roled alpha → risk (owner, SCREEN-008 rule); research index rebuilt (audit 4a)
+# 2026-11-30: UP-21 / DX42 design extended — P1 becomes a signal and input audit, P4 adds signal change over time, new required P8 redundancy panel (from 10 Kaggle finance gold notebooks)
+# 2026-11-19: UP-21 / DX42 designed — EDA step before the quick screen (descriptive panels free, predictive looks logged as trials), exploratory + screening cutoff to move to a fixed 2025-09-30 at go-live
 # 2026-11-17: UP-8 planted-signal harness — simulated markets with known edges through the real screen, condition test and review; power by universe and strength; no gate changed, nothing in the ledger or pool
 # 2026-11-17: UP-6 futures research layer, PRs A–D (F0–F7 + review run): futures return series (CME continuous, EIA held contract 2 spliced in front), the futures path of the signal screen (asset_class futures, fill at settle t+1, DX40) and the one-call review on research-only futures books
 # 2026-11-16: UP-5 theme pool (DX38) — 104 core picks under rule version 2, 66 ETFs ingested and signed off (WARN), 30-day per-lot FIFO hold enforced in every engine
@@ -2641,3 +2643,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Week of 2026-11-16: 1 of 3 trials used.
 - Files modified: knowledge/reports/IDEAS.md, alpha_research/signals/library/value.py, alpha_research/research/signals/lt_reversal_country_idea062/*, this tracker
 - Status: COMPLETE
+
+### 2026-11-19 — UP-21 / DX42: EDA step before the quick screen, cutoff to 2025-09-30 (design only)
+- Owner asked for professional-style exploration (change-on-change beta with errors, tail divergence, distributions, named events, futures curve dynamics, multi-asset rotation cycle) before a test. Designed with the owner in 12 answers: required EDA for new alpha/conditioner cards (spec-check item 7); descriptive panels are not trials; any look at signal vs forward returns is logged in the signal ledger with its p-value, counts in the family's n_trials and BH m, not in the weekly budget, at most 3 per card; autopilot runs EDA as a non-trial goal, at most two runs per card; output = notebook + one-page eda.md written back to the card.
+- Round 5 (same day): analyses are designed per signal from its economics — the thesis is split into a chain (who → pressure → trace → returns), each link and each failure condition gets a pre-written implication with a refutation condition (eda_plan.md committed before any data is run; later additions marked post-hoc); P1 data/distribution and P4 events/regimes always, other standard panels by choice with a reason; custom code in the card's EDA folder, a shared recipe after two uses. Worked example in the design: IDEA-058 (5 descriptive checks, 1 predictive). IDEA-058 is closed at triage in both forms, so its pilot tests tooling and mechanism only.
+- Owner also moved the exploratory and screening cutoff from 2025-03-25 to a fixed 2025-09-30 (final-run holdout 2025-10-01 onward); takes effect with the go-live PR after the IDEA-058 pilot. Old screens stand; the two historical PASS are to be re-run as counted diagnostics, verdicts unchanged. No config, gate or code changed yet.
+- Files modified: docs/plans/2026-11-19_eda_step_design.md (new), this tracker
+- Status: IN PROGRESS
+
+### 2026-11-30 — UP-21 / DX42: EDA design extended with feature-side checks from Kaggle (design only)
+- Read one gold or high-vote notebook from each of 10 Kaggle finance competitions (JPX, Hull Tactical, Jane Street 2020 and 2024, Ubiquant, Two Sigma FM and News, Optiver RV and Close, G-Research). 7 had real analysis. Common checks: target and metric first, coverage over time and survivorship, distribution and tails, errors vs a second source, change over time, non-random missing data, feature redundancy, periodicity. None counts its looks or pre-registers, because Kaggle's hidden private test does that job.
+- Owner: our target is computed by us, so target checks stay in data QC (`data-verify`, QC preflight), not EDA; adopt the feature-side checks.
+- Design changes: P1 becomes a signal and input audit (coverage over time, missing-data structure, second-source check incl. derived inputs, distribution and clipping, cross-sectional dispersion of the score, longer-lag ACF and calendar effects); P4 adds rolling mean/vol and structural breaks of the signal; new P8 redundancy panel (signal vs known characteristics and existing signals, residual share), descriptive; owner then made P8 required for every card alongside P1 and P4. Added a note not to repeat what the screen already computes (IC, decay, turnover_stats, quantile_spread, fold_ic, baselines, spanning).
+- Files modified: docs/plans/2026-11-19_eda_step_design.md, this tracker
+- Status: IN PROGRESS
