@@ -7,6 +7,7 @@ Usage (from repo root, PYTHONPATH=.):
     python -m alpha_research.review run <manifest> --sweep --workers 4
     python -m alpha_research.review report <run_id> --out <strategy_folder>
     python -m alpha_research.review report-pro <run_id> --out <strategy_folder>
+    python -m alpha_research.review diagnose <run_id>   # placebo + crisis table (UP-23; not a trial)
 """
 
 from __future__ import annotations
@@ -108,6 +109,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_pro.add_argument("--run-root", default=DEFAULT_RUN_ROOT, help="Run artifact root")
 
+    p_dia = sub.add_parser(
+        "diagnose",
+        help="Placebo + crisis-window table for a saved run (UP-23, DX43; never a trial)",
+    )
+    p_dia.add_argument("run_id", help="Run bundle id under the run root")
+    p_dia.add_argument("--run-root", default=DEFAULT_RUN_ROOT, help="Run artifact root")
+    p_dia.add_argument(
+        "--reps", type=int, default=200, help="Placebo rotations (default 200)"
+    )
+
     args = parser.parse_args(argv)
 
     if args.command == "run":
@@ -156,6 +167,17 @@ def main(argv: list[str] | None = None) -> int:
             filename=args.filename,
         )
         print(json.dumps(info, indent=2))
+        return 0
+
+    if args.command == "diagnose":
+        from alpha_research.review.crisis_windows import render_crisis_table
+        from alpha_research.review.diagnostics import diagnose_run, placebo_line
+
+        out = diagnose_run(args.run_id, run_root=args.run_root, n_reps=args.reps)
+        print(placebo_line(out["placebo"]))
+        print(json.dumps(out["rebuilt_after_the_run"], indent=2))
+        print("\n".join(render_crisis_table(out["crisis_windows"])))
+        print(f"wrote {out['artifact']}")
         return 0
 
     return 1

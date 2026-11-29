@@ -926,3 +926,26 @@ class SignalLedger(Base):
     verdict = Column(String, default="")  # PASS | FAIL
     idea_ids = Column(String, default="")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+
+class SignalDiagnostic(Base):
+    """A diagnostic look at a screened spec — never a trial (UP-23, DX43).
+
+    Placebo controls, the family's effective number of tests and RAS bound, and
+    shifted-window reruns. Kept apart from ``signal_ledger`` so no diagnostic can
+    enter a Benjamini–Hochberg pass or a spec count; recorded so every look is
+    auditable.
+    """
+
+    __tablename__ = "signal_diagnostics"
+
+    id = Column(Integer, primary_key=True, index=True)
+    signal_id = Column(String, nullable=False, index=True)
+    family = Column(String, nullable=False, index=True)
+    spec_hash = Column(String, nullable=False, index=True)
+    kind = Column(String, nullable=False)  # placebo | family_stats | shifted_windows
+    research_clock = Column(String)
+    headline = Column(Float)  # the one number the report shows for this kind
+    summary = Column(String, default="")
+    detail_json = Column(Text, default="{}")
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)

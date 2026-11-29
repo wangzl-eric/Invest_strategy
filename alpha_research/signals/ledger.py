@@ -124,6 +124,42 @@ class SignalLedger:
 
         return self._run(_op)
 
+    def record_diagnostic(self, **fields: Any) -> Dict[str, Any]:
+        """One ``signal_diagnostics`` row (UP-23): auditable, never a trial."""
+        from alpha_research.planted.marker import refuse_simulated
+        from core.models import SignalDiagnostic
+
+        refuse_simulated(
+            "the signal diagnostics log", fields.get("signal_id"), fields.get("family")
+        )
+
+        def _op(session: Session) -> Dict[str, Any]:
+            row = SignalDiagnostic(
+                **{
+                    k: (None if isinstance(v, float) and np.isnan(v) else v)
+                    for k, v in fields.items()
+                }
+            )
+            session.add(row)
+            session.flush()
+            return {"id": row.id, "kind": row.kind}
+
+        return self._run(_op)
+
+    def diagnostics(self, spec_hash: Optional[str] = None) -> pd.DataFrame:
+        """``signal_diagnostics`` rows (newest first), optionally for one spec."""
+        from core.models import SignalDiagnostic
+
+        def _op(session: Session) -> pd.DataFrame:
+            q = session.query(SignalDiagnostic)
+            if spec_hash is not None:
+                q = q.filter_by(spec_hash=spec_hash)
+            rows = q.order_by(SignalDiagnostic.id.desc()).all()
+            cols = [c.name for c in SignalDiagnostic.__table__.columns]
+            return pd.DataFrame([{c: getattr(r, c) for c in cols} for r in rows])
+
+        return self._run(_op)
+
     def family_summary(self, family: Optional[str] = None) -> pd.DataFrame:
         """Rows (newest first), optionally for one family — for the digest/CLI."""
 

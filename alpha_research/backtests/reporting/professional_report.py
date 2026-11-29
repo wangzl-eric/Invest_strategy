@@ -906,6 +906,18 @@ def _pm_review_section(
 # ---------------------------------------------------------------------------
 
 
+def _diagnostics_section(perf: Dict[str, Any], diag: Dict[str, Any]) -> List[str]:
+    """Named crisis windows and the placebo line; empty for runs without them."""
+    from alpha_research.review.crisis_windows import render_crisis_table
+    from alpha_research.review.diagnostics import placebo_line
+
+    table = perf.get("crisis_windows") or diag.get("crisis_windows") or {}
+    L = render_crisis_table(table)
+    if diag.get("placebo"):
+        L += ["## Placebo (not a trial)", "", placebo_line(diag["placebo"]), ""]
+    return L
+
+
 def render_professional_report(
     run_id: str,
     *,
@@ -1188,6 +1200,9 @@ def render_professional_report(
             + " |"
         )
         L.append("")
+
+    # Crisis windows + placebo (UP-23, DX43; the crisis table is the DX21 exemption)
+    L += _diagnostics_section(perf, _load_json(run_dir / "diagnostics.json"))
 
     # PM review
     L += _pm_review_section(metrics, perf, battery, gates, sens, betas, param_vol)

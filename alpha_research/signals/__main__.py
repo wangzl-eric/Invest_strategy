@@ -7,6 +7,7 @@
     python -m alpha_research.signals failtest <spec> [--run RUN]  # thesis fail conditions vs data (DX16)
     python -m alpha_research.signals precheck write <spec> --findings F.json [--checker-session ID]
     python -m alpha_research.signals precheck show <spec>  # does precheck.json clear the spec now?
+    python -m alpha_research.signals diagnose <signal.yaml | run_dir> [--no-ledger]  # UP-23, never a trial
 
 A recorded screen (no --no-ledger) refuses a spec without a thesis block (DX16) and a spec
 without a ``clear`` pre-check for its current hash (UP-15 Check A, DX29).
@@ -72,6 +73,16 @@ def main(argv=None) -> int:
     pw.add_argument("--checker-session", help="the checker's id (default: generated)")
     psh = pcs.add_parser("show", help="does the pre-check clear the spec as it is now?")
     psh.add_argument("spec")
+    dg = sub.add_parser(
+        "diagnose",
+        help="placebo, family n_eff/RAS, shifted windows on a saved screen (UP-23; not a trial)",
+    )
+    dg.add_argument("target", help="signal.yaml (its saved run) or a run directory")
+    dg.add_argument(
+        "--no-ledger",
+        action="store_true",
+        help="write the files only; no signal_diagnostics rows",
+    )
     sub.add_parser("list", help="registered features and signals")
     lg = sub.add_parser("ledger", help="screen history")
     lg.add_argument("--family")
@@ -113,6 +124,8 @@ def main(argv=None) -> int:
         if not args.no_write:
             print(f"-> failtest.md for {res['test']}")
         return 0
+    if args.cmd == "diagnose":
+        return _diagnose_cmd(args)
     if args.cmd == "list":
         from alpha_research.signals.registry import features, signals
 
@@ -162,6 +175,30 @@ def _require_precheck(path: str) -> None:
         raise SystemExit(
             f"refused: {exc}\nRun the spec-check skill first (.claude/skills/spec-check)."
         )
+
+
+def _diagnose_cmd(args) -> int:
+    from pathlib import Path
+
+    from alpha_research.signals.diagnostics.run import diagnose_screen_run
+
+    target = Path(args.target)
+    if target.is_file():
+        from alpha_research.signals.spec import load_signal_manifest
+        from alpha_research.signals.store import run_dir
+
+        target = run_dir(load_signal_manifest(target))
+    if (target / "condition_eval.json").exists():
+        raise SystemExit(
+            f"{target} is a conditional test (condition_eval.json); the UP-23 diagnostics "
+            "cover IC screens only for now"
+        )
+    if not (target / "stages").is_dir():
+        raise SystemExit(f"no saved stages under {target}; nothing to diagnose")
+    res = diagnose_screen_run(target, record=not args.no_ledger)
+    print((target / "diagnostics" / "diagnostics.md").read_text())
+    print(f"-> {res['artifact']}  ({len(res['recorded'])} signal_diagnostics rows)")
+    return 0
 
 
 def _precheck_cmd(args) -> int:
