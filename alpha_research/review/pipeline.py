@@ -82,7 +82,7 @@ from alpha_research.backtests.strategies.manifest import (
 from alpha_research.factory.config import FactoryConfig, load_factory_config
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.quant_data.qc import run_price_qc
-from alpha_research.review.diagnostics import review_diagnostics
+from alpha_research.review.diagnostics import load_extra_prices, review_diagnostics
 from alpha_research.review.engine import (
     BacktestResult,
     equal_weight_baseline,
@@ -93,6 +93,7 @@ from alpha_research.review.ledger import (
     derive_hypothesis_id,
     manifest_spec_hash,
 )
+from alpha_research.review.main_table import MAIN_TABLE_TICKERS, review_main_table
 from alpha_research.review.replay import run_futures_replays, run_replays
 from alpha_research.review.timing import StageTimer
 from alpha_research.review.validation import reconcile_reference_loop
@@ -613,12 +614,15 @@ def _evaluate_gates(
     metrics: Optional[Dict[str, float]] = None,
     config: Optional[FactoryConfig] = None,
     spanning: Optional[Dict[str, Any]] = None,
+    paper: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Candidate->paper gates + kill thresholds, from factory_config.yaml.
 
     Gate thresholds are the config's, tightened (never loosened) by the
     manifest's promotion rules. Any kill threshold breach -> KILL; otherwise
-    PASS when every gate passes, else REVISE.
+    PASS when every gate passes, else REVISE. ``paper``: the DX43 kill input
+    (``main_table.kill_input``); without it (replays of runs recorded before
+    UP-22) the IS/OOS kill reads the walk-forward mean as it did then.
     """
     config = config or load_factory_config()
     thr = config.effective_gates(manifest.promotion_rules, manifest.evidence_tier)
@@ -676,7 +680,9 @@ def _evaluate_gates(
             "note": "" if spanning.get("available") else spanning.get("reason", ""),
         }
 
-    kills = _kill_checks(config.kill_thresholds(), battery, cost_rows, metrics or {})
+    kills = _kill_checks(
+        config.kill_thresholds(), battery, cost_rows, metrics or {}, paper=paper
+    )
     all_passed = all(g["passed"] for g in gates.values())
     if any(k["breached"] for k in kills.values()):
         verdict = "KILL"
@@ -720,8 +726,14 @@ def _kill_checks(
     battery: Dict[str, Any],
     cost_rows: List[Dict[str, float]],
     metrics: Dict[str, float],
+    paper: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Dict[str, Any]]:
-    """Kill thresholds (factory_config gates.kill_thresholds); None = not measurable."""
+    """Kill thresholds (factory_config gates.kill_thresholds); None = not measurable.
+
+    IS/OOS (UP-22, DX43): validation Sharpe ÷ train Sharpe of the fixed split when
+    ``paper`` is given (needs a positive train Sharpe); the old walk-forward ratio
+    (OOS mean ÷ full Sharpe) is kept beside it as ``walkforward_ratio`` for one release.
+    """
     kills: Dict[str, Dict[str, Any]] = {}
     sharpe = metrics.get("sharpe_ratio")
     if sharpe is not None and "standalone_sharpe_min" in thresholds:
@@ -745,18 +757,31 @@ def _kill_checks(
             "breached": row3["sharpe_ratio"] < thresholds["cost_3x_sharpe_min"],
         }
     oos = battery.get("walkforward_oos_sharpe_mean")
-    if (
-        sharpe is not None
-        and sharpe > 0
-        and oos is not None
-        and "is_oos_sharpe_ratio_min" in thresholds
-    ):
-        ratio = oos / sharpe
-        kills["is_oos_ratio"] = {
-            "value": ratio,
-            "threshold": thresholds["is_oos_sharpe_ratio_min"],
-            "breached": ratio < thresholds["is_oos_sharpe_ratio_min"],
-        }
+    wf_ratio = (
+        oos / sharpe
+        if (sharpe is not None and sharpe > 0 and oos is not None)
+        else None
+    )
+    if "is_oos_sharpe_ratio_min" in thresholds:
+        thr = thresholds["is_oos_sharpe_ratio_min"]
+        if paper is not None:
+            ratio = paper.get("ratio")
+            if ratio is not None:
+                kills["is_oos_ratio"] = {
+                    "value": ratio,
+                    "threshold": thr,
+                    "breached": ratio < thr,
+                    "input": paper.get("input"),
+                    "train_sharpe": paper.get("train_sharpe"),
+                    "validation_sharpe": paper.get("validation_sharpe"),
+                    "walkforward_ratio": wf_ratio,
+                }
+        elif wf_ratio is not None:
+            kills["is_oos_ratio"] = {
+                "value": wf_ratio,
+                "threshold": thr,
+                "breached": wf_ratio < thr,
+            }
     return kills
 
 
@@ -1418,6 +1443,22 @@ def run_review(
     baseline = equal_weight_baseline(
         universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
     )
+    # UP-22 (DX43): the paper-style main table + the validation/train kill input.
+    main_table = review_main_table(
+        primary=primary,
+        gross=run_weights_backtest(weights, universe_prices, **engine_kw(0.0)),
+        baseline=baseline,
+        universe_prices=universe_prices,
+        prices=prices,
+        benchmark=manifest.benchmark,
+        extra=load_extra_prices(
+            prices, MAIN_TABLE_TICKERS, price_loader, start, prices.index.max()
+        ),
+        bps=manifest.cost_model.bps,
+        rf_daily=rf_daily,
+        financing_spread=config.financing_spread(),
+    )
+    timer.lap("main_table")
 
     benchmark_portfolio, correlation_matrix = _portfolio_artifacts(
         manifest,
@@ -1509,6 +1550,7 @@ def run_review(
         metrics=primary.metrics,
         config=config,
         spanning=spanning,
+        paper=main_table["kill_input"],
     )
     if final:
         gate_result = _apply_embargo_check(
@@ -1598,6 +1640,7 @@ def run_review(
     run_manager.save_json_artifact(run_id, "performance.json", performance)
     run_manager.save_json_artifact(run_id, "engine_reconciliation.json", reconciliation)
     run_manager.save_json_artifact(run_id, "diagnostics.json", diagnostics)
+    run_manager.save_json_artifact(run_id, "main_table.json", main_table)
     run_manager.save_json_artifact(
         run_id, "sensitivity.json", {"cost": cost_rows, "params": param_rows}
     )

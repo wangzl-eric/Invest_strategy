@@ -324,6 +324,9 @@ def screen_summary(result: dict) -> str:
         parts.append("loses to " + ", ".join(failed))
     if not result.get("checks", {}).get("half_life", {}).get("passed", True):
         parts.append("half-life below the rebalance period")
+    flips = [f for f in result.get("paper_red_flags") or [] if "changes sign" in f]
+    if flips:  # UP-22 (DX43): display only, no gate
+        parts.append("RED FLAG " + flips[0].replace("signal ", "", 1))
     return "; ".join(parts)
 
 

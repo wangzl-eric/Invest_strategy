@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-30: UP-22 (DX43) built — fixed train/validation/test split, paper-style first tables (screen + review, display-only baselines), IS/OOS kill input = validation ÷ train Sharpe (threshold unchanged)
 # 2026-11-30: UP-23 (DX43) built — four never-a-trial diagnostics on every screen and review (placebo, family n_eff/RAS, shifted windows, crisis-window table); no gate, verdict or ledger count changed
 # 2026-11-29: UP-22 / UP-23 / DX43 designed — paper-style train/validation/test evaluation as the main line, multiple testing in one line, four non-trial diagnostics (placebo, n_eff/RAS, shifted windows, crisis table)
 # 2026-11-19: SCREEN-062 (IDEA-062, long-run reversal across 22 country ETFs) FAIL with the opposite sign; autopilot run 20 am
@@ -2673,4 +2674,27 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - Old reviews: sector_rotation_v1 Sharpe 0.75 is at the 92nd placebo percentile (placebo mean 0.70), so most of it is the long-equity structure. rp_trend_book_v1 0.49 is at the 99th (placebo mean 0.16). The rebuilt Sharpe matches the recorded one.
   - cond_trend_gate_equity_rp is a conditional test, not covered yet.
 - Files modified: core/models.py, alpha_research/signals/{ledger,screen,__main__}.py, alpha_research/signals/diagnostics/* (new), alpha_research/review/{pipeline,__main__}.py, alpha_research/review/{diagnostics,crisis_windows}.py (new), alpha_research/backtests/reporting/professional_report.py, tests/unit/test_up23_diagnostics.py (new), tests/unit/test_signals_screen.py, docs/plans/2026-11-29_paper_style_evaluation_design.md, this tracker
-- Status: IN PROGRESS (PR open; UP-22 next)
+- Status: COMPLETE (PR #152 merged 2026-11-30)
+
+### 2026-11-30 — UP-22 (DX43): paper-style train/validation/test evaluation built (PR 2)
+- Fixed split, in `backtests/stats/paper_split.py`:
+  - train runs from the data start to 2021-12-31; validation from 2022-01-01 to the run's cutoff (report only);
+  - test is the final run only;
+  - a screen drops the last h+1 train days from its IC;
+  - data starting after 2016-01-01 is split 70/30 by calendar.
+- Screen: verdict.md and the research-pack report now open with the paper table.
+  - Rows: the signal, the three gate baselines and two new display-only baselines (1-month reversal; sign of the 252-day return).
+  - Columns: train and validation IC, ICIR, NW t and win rate, with the full-sample gate column on the right.
+  - The multiple-testing line follows the table.
+  - Red flags: a sign change between train and validation (also written to the card's `*screen:*` line), and a baseline with a higher IC. Gates unchanged.
+- Review: `main_table.json` and the first table of 03_PROFESSIONAL_REPORT.md.
+  - Rows: the replay strategy, the equal-weight baseline, the manifest benchmark, and four display-only baselines: SPY buy and hold, 60/40 monthly, inverse 63-day-vol risk parity, and a 10-month SMA trend held in BIL otherwise.
+  - Columns per segment: annual return, vol, Sharpe 0×, MDD, Calmar, turnover, Sharpe 1×.
+  - A loss to a display baseline is flagged red in the PM review.
+- Kill `is_oos_ratio` = validation Sharpe ÷ train Sharpe, threshold 0.5 unchanged. The walk-forward ratio stays beside it for one release. Research-pack replays of runs without `main_table.json` keep the old input.
+- Findings, display only, no verdict changed:
+  - IDEA-049 TS duration carry (screen PASS): train IC +0.299 (NW t 3.28), validation IC **−0.151** (t −0.82). The sign flips. In validation it loses to momentum_12_1, reversal_1m and TS momentum.
+  - IDEA-056 (FAIL): train +0.017, validation +0.003. TS momentum beats it on the full sample.
+  - Blast radius on 9 recorded reviews: 3 early sector_rotation_v1 runs would go from REVISE to KILL (ratio 0.43–0.44). rp_trend_book_v1 0.48 becomes −0.19 (already KILL). sector_rotation_v1 dbc75d7c 0.79 becomes 0.38 (already KILL). sector_rotation_v1 also loses to SPY buy and hold in both segments (validation Sharpe 0.39 vs 0.50).
+- Files modified: alpha_research/backtests/stats/paper_split.py (new), alpha_research/signals/paper_table.py (new), alpha_research/review/main_table.py (new), alpha_research/review/{pipeline,diagnostics}.py, alpha_research/signals/{screen,report}.py, alpha_research/ideas/funnel.py, alpha_research/research_pack/{report,review_pack}.py, alpha_research/backtests/reporting/professional_report.py, scripts/up22_is_oos_blast_radius.py (new), tests/unit/test_up22_paper_eval.py (new), tests/unit/test_signals_screen.py, docs/plans/2026-11-29_paper_style_evaluation_design.md, docs/plans/2026-11-30_up22_blast_radius.md (new), this tracker
+- Status: IN PROGRESS (PR open)

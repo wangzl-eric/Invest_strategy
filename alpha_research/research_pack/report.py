@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import matplotlib.pyplot as plt
 from PIL import Image
@@ -44,6 +44,23 @@ def _f(x: Any, nd: int = 3) -> str:
 
 def _pct(x: Optional[float]) -> str:
     return "—" if x is None else f"{x * 100:.2f}%"
+
+
+def _paper_lines(manifest, eval_frames: Dict[str, Any]) -> List[str]:
+    """UP-22 (DX43): the paper-style table, rebuilt from the saved stages (display only)."""
+    try:
+        from alpha_research.signals.paper_table import (
+            render_screen_paper,
+            screen_paper_table,
+        )
+
+        return render_screen_paper(
+            screen_paper_table(
+                eval_frames, scope=manifest.scope, h=manifest.primary_horizon
+            )
+        )
+    except Exception as exc:  # noqa: BLE001 — older packs may lack a frame
+        return [f"_Paper-style table unavailable: {type(exc).__name__}: {exc}_", ""]
 
 
 def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
@@ -99,6 +116,7 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         + (f"; pre-registration: [`{prereg}`]({prereg})" if prereg else "")
         + ".",
         "",
+        *_paper_lines(manifest, eval_frames),
         "## Hypothesis",
         "",
         manifest.description.strip() or "—",

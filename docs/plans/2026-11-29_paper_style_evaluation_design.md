@@ -1,7 +1,7 @@
 # 论文式评估 + 四个实证诊断：设计稿
 
 *2026-11-29：与 owner 在对话中确定（7 个问题，2 轮，均选推荐项；第 2 轮加入 §2.4 多个基准）。决定记为 Notion DX43，工作项为 UP-22（评估主线）和 UP-23（四个诊断）。*
-*状态：设计已定。UP-23（§3）已在 PR 1 实现，见 §3.5；UP-22（§1、§2）尚未实现。上线顺序见 §6。*
+*状态：设计已定。UP-23（§3）已在 PR 1（#152）实现，见 §3.5；UP-22（§1、§2）已在 PR 2 实现，见 §2.5。上线顺序见 §6。*
 
 来源：owner 分享的三篇 2026 年的论文（CAST ICDM 2026 暴跌控制损失；易方达次日收益标签 / Label Horizon Paradox；XALPHA 沪深300 七项指标），以及 Daniel & Paleologo 的回测讲义（Rademacher Anti-Serum）。
 
@@ -77,6 +77,23 @@ owner 的判断：论文的评估方式更直观。它固定按日历切成训�
 - 策略输给任一新基准时，报告里标红，PM 评语里写一句"输给 X 基准：…"。**判定不变**（owner 决定：只展示，不设门槛）。
 - 新的初筛基准也按日期段算 IC（训练、验证、全样本），和 §2.1 的列一致。
 - 不加消融行（owner 第二轮没选）。
+
+### 2.5 实现时的改动（2026-11-30，PR 2）
+
+- **模块**：`alpha_research/backtests/stats/paper_split.py`（切分规则）、`alpha_research/signals/paper_table.py`（初筛主表）、`alpha_research/review/main_table.py`（评审主表、展示基准、杀伤线输入）、`scripts/up22_is_oos_blast_radius.py`（对旧评审的影响，只报告）。
+- **截止日**：不从配置另读。初筛的截止日就是研究时钟，评审的截止日就是 embargo 边界。两者上游都已强制执行，所以切分只取数据的最后一天，代码里唯一写死的日期是训练段终点 2021-12-31。
+- **初筛**：主表在渲染时从已捕获的帧（`ic_daily_primary`、`fwd_excess_primary`、`adj_open`、`baseline_ic_*`）现算，不写成 stage，也不进 battery，所以旧研究包的 `check` / `rerun` 不受影响。表放在 verdict.md 的门槛表之前，也放在研究包报告的 Hypothesis 之前，下面紧跟多重检验那一行。
+  - 红旗有两种：训练段和验证段 IC 方向相反；某个基准在全样本或验证段上的 IC 高于 signal。方向相反的那条也写进卡片的 `*screen:*` 行。
+- **评审**：
+  - 主表存为 `main_table.json`，不进 `stats_battery.json`，因为研究包回放时要求 battery 的键完全一致。
+  - 策略行取整数股回放的数；`Sharpe 0×` 取向量化、零成本。等权基准和 manifest 基准沿用现有的门槛行，四个展示基准跑向量化引擎，按 manifest 的固定 bps。
+  - 换手按目标权重算：买入持有和等权都是 0，因为漂移导致的再平衡不计入。
+  - 波动率匹配的 60/40 没有放进主表：`portfolio_benchmark` 不输出日收益流，它照旧在自己的那一节。
+- **杀伤线**：`_kill_checks(..., paper=main_table.kill_input)`。训练段 Sharpe ≤ 0 时比值不可测，这条线不触发；独立 Sharpe 那条线照旧会拦。旧的 walk-forward 比值放在 `walkforward_ratio` 里作为对照。
+  - 研究包回放时，只有带 `main_table.json` 的 run 才用新输入，旧 run 照旧用 walk-forward，所以旧 run 的门槛表仍能对上。
+- **对旧评审的影响**（`docs/plans/2026-11-30_up22_blast_radius.md`，9 个 run，不改任何已记录的判定）：
+  - sector_rotation_v1 的三个早期 run（0f63c0e1、869aeb07、ee3a7b06）的门槛判定会从 REVISE 变成 **KILL**：验证 ÷ 训练 = 0.43–0.44，旧 walk-forward 当时没有这条线。
+  - 其余 6 个 run 不变：本来就是 KILL，或者训练段 Sharpe ≤ 0、比值不可测。新比值整体比旧的严：rp_trend_book_v1 从 0.48 变成 −0.19，sector_rotation_v1 dbc75d7c 从 0.79 变成 0.38。
 
 ## 3. 四个实证诊断（UP-23）
 

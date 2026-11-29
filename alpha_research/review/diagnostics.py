@@ -94,6 +94,35 @@ def review_placebo(
     }
 
 
+def load_extra_prices(
+    prices: Optional[pd.DataFrame],
+    tickers,
+    price_loader: Optional[Callable[..., pd.DataFrame]],
+    start: Optional[str],
+    end: Any,
+) -> pd.DataFrame:
+    """Close prices of ``tickers``: from ``prices`` when there, else via the loader.
+
+    A missing ticker is simply absent (its row shows as n/a); never raises.
+    """
+    px = prices if prices is not None else pd.DataFrame()
+    have = [t for t in tickers if t in px.columns]
+    out = px[have].copy() if have else pd.DataFrame(index=px.index)
+    need = [t for t in tickers if t not in px.columns]
+    if need and price_loader is not None:
+        try:
+            extra = price_loader(
+                need, start, None if end is None else str(pd.Timestamp(end).date())
+            )
+            extra = extra.copy()
+            extra.attrs = {}
+            out = out.join(extra[[c for c in need if c in extra.columns]], how="outer")
+        except Exception as exc:  # noqa: BLE001 — a benchmark gap shows as n/a
+            log.warning("benchmark prices unavailable (%s): %s", need, exc)
+    out.attrs = {}
+    return out
+
+
 def crisis_streams(
     strategy_returns: pd.Series,
     *,
@@ -106,15 +135,8 @@ def crisis_streams(
     """Strategy + SPY + 60/40 SPY/IEF (+ the manifest benchmark when it differs)."""
     streams: Dict[str, pd.Series] = {"strategy": strategy_returns}
     px = prices if prices is not None else pd.DataFrame()
-    need = [t for t in ("SPY", "IEF") if t not in px.columns]
-    if need and price_loader is not None:
-        try:
-            extra = price_loader(need, start, end)
-            extra = extra.copy()
-            extra.attrs = {}
-            px = px.join(extra[[c for c in need if c in extra.columns]], how="outer")
-        except Exception as exc:  # noqa: BLE001 — a benchmark gap shows as n/a
-            log.warning("crisis benchmarks unavailable (%s): %s", need, exc)
+    extra = load_extra_prices(px, ("SPY", "IEF"), price_loader, start, end)
+    px = px.join(extra[[c for c in extra.columns if c not in px.columns]], how="outer")
     if end is not None and not px.empty:
         px = px.loc[: pd.Timestamp(end)]
     if "SPY" in px.columns:
