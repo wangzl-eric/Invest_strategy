@@ -3,9 +3,10 @@
 ``python -m alpha_research.signals screen <signal.yaml>`` (EXECUTION_PLAN.md
 §3.5): the gate an idea passes before any proposal is written.
 
-The screen is blind to the embargo window: the research clock defaults to
-``today - rigor.embargo_months`` (factory_config.yaml) and may only move
-earlier. A spec **passes** when all of these hold (numbers from the config):
+The screen is blind to the embargo window: the research clock defaults to the
+fixed ``rigor.exploratory_cutoff`` (factory_config.yaml, DX42: 2025-09-30; the
+legacy rolling ``today - rigor.embargo_months`` applies only when it is unset)
+and may only move earlier. A spec **passes** when all of these hold (numbers from the config):
 
 1. BH-adjusted one-sided p at the primary horizon ≤ ``quick_screen.bh_adjusted_p_max``,
    the family being every spec of the signal's ``family`` in the ledger;
@@ -50,9 +51,30 @@ log = logging.getLogger(__name__)
 def embargo_cutoff(
     today: Optional[pd.Timestamp] = None, months: Optional[int] = None
 ) -> pd.Timestamp:
-    months = load_factory_config().embargo_months() if months is None else months
+    """Last date a screen, condition test, study or EDA may see.
+
+    The fixed ``rigor.exploratory_cutoff`` (DX42) when configured. Passing ``months``
+    (or a config without the fixed date) gives the legacy rolling rule
+    ``today - months``.
+    """
+    cfg = load_factory_config()
+    fixed = cfg.exploratory_cutoff()
+    if months is None and fixed:
+        return pd.Timestamp(fixed).normalize()
+    months = cfg.embargo_months() if months is None else months
     today = pd.Timestamp(today or pd.Timestamp.today()).normalize()
     return today - pd.DateOffset(months=months)
+
+
+def embargo_rule(cfg=None) -> str:
+    """How the cutoff is set, for error messages and reports."""
+    cfg = cfg or load_factory_config()
+    fixed = cfg.exploratory_cutoff()
+    return (
+        f"fixed exploratory cutoff {fixed}"
+        if fixed
+        else f"{cfg.embargo_months()}-month embargo"
+    )
 
 
 def screen_checks(
@@ -121,8 +143,8 @@ def screen(
     research_clock = pd.Timestamp(clock).normalize() if clock else cutoff
     if research_clock > cutoff:
         raise ValueError(
-            f"research clock {research_clock.date()} is inside the {cfg.embargo_months()}-month "
-            f"embargo (cutoff {cutoff.date()}); quick screens never see it"
+            f"research clock {research_clock.date()} is inside the embargo "
+            f"({embargo_rule(cfg)}, cutoff {cutoff.date()}); quick screens never see it"
         )
     ledger = ledger if ledger is not None else SignalLedger()
     if record:
@@ -257,4 +279,4 @@ def _json(o: Any) -> Any:
     return str(o)
 
 
-__all__ = ["embargo_cutoff", "screen", "screen_checks"]
+__all__ = ["embargo_cutoff", "embargo_rule", "screen", "screen_checks"]

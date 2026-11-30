@@ -56,8 +56,8 @@ def test_facts_reject_duplicates(tmp_path):
 
 
 def test_series_after_cutoff_raises(tmp_path):
-    idx = pd.date_range("2025-03-07", "2025-03-28", freq="W-FRI")
-    with pytest.raises(EmbargoError, match="2025-03-28"):
+    idx = pd.date_range("2025-09-12", "2025-10-03", freq="W-FRI")
+    with pytest.raises(EmbargoError, match="2025-10-03"):
         ReportWriter(tmp_path).series(
             "weekly",
             pd.DataFrame({"vix": range(len(idx))}, index=idx),
@@ -70,10 +70,10 @@ def test_series_after_cutoff_raises(tmp_path):
 
 def test_clip_period_labels_keeps_series_inside_cutoff(tmp_path):
     idx = clip_period_labels(
-        pd.date_range("2025-03-07", "2025-03-28", freq="W-FRI"),
-        pd.Timestamp("2025-03-25"),
+        pd.date_range("2025-09-12", "2025-10-03", freq="W-FRI"),
+        pd.Timestamp("2025-09-30"),
     )
-    assert idx.max() == pd.Timestamp("2025-03-25")
+    assert idx.max() == pd.Timestamp("2025-09-30")
     ReportWriter(tmp_path).series(
         "weekly",
         pd.DataFrame({"vix": [1.0, 2, 3, 4]}, index=idx),
@@ -81,21 +81,21 @@ def test_clip_period_labels_keeps_series_inside_cutoff(tmp_path):
         title="T",
         description="D",
     )
-    assert pd.read_csv(tmp_path / "weekly.csv")["week"].iloc[-1] == "2025-03-25"
+    assert pd.read_csv(tmp_path / "weekly.csv")["week"].iloc[-1] == "2025-09-30"
 
 
 def test_fact_date_after_cutoff_raises(tmp_path):
     with pytest.raises(EmbargoError):
         ReportWriter(tmp_path).facts(
             "f",
-            {"episodes": {"2025-04-08": {"peak": 52.3}}},
+            {"episodes": {"2025-10-08": {"peak": 52.3}}},
             title="T",
             description="D",
         )
 
 
 def test_table_date_column_checked_and_cutoff_can_be_disabled(tmp_path):
-    late = pd.DataFrame({"peak_date": ["2025-04-08"], "peak": [52.3]})
+    late = pd.DataFrame({"peak_date": ["2025-10-08"], "peak": [52.3]})
     with pytest.raises(EmbargoError):
         ReportWriter(tmp_path).table("t", late, title="T", description="D")
     ReportWriter(tmp_path, cutoff=None).table("t", late, title="T", description="D")

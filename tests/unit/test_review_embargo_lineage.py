@@ -93,7 +93,7 @@ class TestEmbargoAndLineage:
             Path(r["artifacts"]["run_dir"], "data_lineage.json").read_text()
         )
         cutoff = pd.Timestamp(lineage["window"]["research_end"])
-        assert cutoff <= pd.Timestamp.today() - pd.DateOffset(months=17)
+        assert cutoff <= pd.Timestamp("2025-09-30")  # DX42 fixed exploratory cutoff
         assert all(
             pd.Timestamp(s["last"]) <= cutoff for s in lineage["series"].values()
         )

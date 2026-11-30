@@ -2,7 +2,7 @@
 
 <!-- GENERATED from knowledge/studies/*/study.yaml by knowledge/shared/study_registry.py. Do not edit; edit the study.yaml and run: python -m knowledge.shared.study_registry index -->
 
-Every dated study under `knowledge/studies/`, newest first. Each folder's `study.yaml` is the source; `python -m knowledge.shared.study_registry show <id>` adds the data ledger's current status of each lake input. Exploratory data stop at 2025-03-25 unless a study records an override.
+Every dated study under `knowledge/studies/`, newest first. Each folder's `study.yaml` is the source; `python -m knowledge.shared.study_registry show <id>` adds the data ledger's current status of each lake input. Exploratory data stop at 2025-09-30 unless a study records an override.
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|

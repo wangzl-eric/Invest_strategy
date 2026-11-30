@@ -313,8 +313,9 @@ knowledge/
 **Study registry:** every dated study folder has a `study.yaml` (question, status, data cutoff,
 inputs and their check status, report, linked IDEAS cards, verdict, next step; schema in
 `knowledge/studies/TEMPLATE.md`). `python -m knowledge.shared.study_registry {list,show,check,index}`;
-`INDEX.md` is generated, and pre-commit (`check-study-registry`) enforces the schema, the 2025-03-25
-exploratory cutoff (unless `cutoff_override`), reciprocal IDEAS links and INDEX sync.
+`INDEX.md` is generated, and pre-commit (`check-study-registry`) enforces the schema, the 2025-09-30
+exploratory cutoff (DX42; unless `cutoff_override`), reciprocal IDEAS links and INDEX sync, and that a
+`kind: eda` folder has its card, `eda_plan.md` and `eda.md`.
 
 **Integrity:** `brain/` and `reports/IDEAS.md` are machine-indexed into
 `data_lake/brain.sqlite` by `alpha_research/kb_index/` and guarded in

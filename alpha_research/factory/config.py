@@ -101,6 +101,11 @@ class FactoryConfig:
     def embargo_months(self) -> int:
         return int(self._get("rigor", "embargo_months"))
 
+    def exploratory_cutoff(self) -> Optional[str]:
+        """``rigor.exploratory_cutoff`` (ISO date, DX42), or None for the legacy rolling embargo."""
+        value = (self.raw.get("rigor") or {}).get("exploratory_cutoff")
+        return None if value in (None, "") else str(value)
+
     # -- quick screen (signals) ---------------------------------------------
     def quick_screen_p_max(self) -> float:
         return float(self._get("quick_screen", "bh_adjusted_p_max"))
