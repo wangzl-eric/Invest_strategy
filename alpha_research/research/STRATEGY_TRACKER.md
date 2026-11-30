@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-30: UP-24 (DX44) research lead, code part — weekly plan check, prior.json pass probability from the UP-8 tables, powered-trials scoreboard; no gate, verdict, ledger row or n_trials rule changed
 # 2026-11-30: UP-21 (DX42) built and live — EDA toolkit, IDEA-058 pilot, cutoff 2025-09-30, spec-check item 7; two historical PASS re-run as dry diagnostics
 # 2026-11-30: UP-22 (DX43) built — fixed train/validation/test split, paper-style first tables (screen + review, display-only baselines), IS/OOS kill input = validation ÷ train Sharpe (threshold unchanged)
 # 2026-11-30: UP-23 (DX43) built — four never-a-trial diagnostics on every screen and review (placebo, family n_eff/RAS, shifted windows, crisis-window table); no gate, verdict or ledger count changed
@@ -2746,3 +2747,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   2. Which window does EDA see? DX42 says data to 2025-09-30, but the DX43 design table says train only (to 2021-12-31). A possible middle ground: descriptive panels to the cutoff, P7 looks on train only.
 - Files modified: knowledge/shared/eda/* (new), knowledge/shared/study_registry.py, alpha_research/signals/{precheck,ledger}.py, alpha_research/audit/sources.py, tests/unit/{test_eda_toolkit,test_signals_precheck}.py, .claude/skills/spec-check/SKILL.md, CLAUDE.md, docs/plans/2026-11-19_eda_step_design.md, knowledge/studies/2026-11-30_eda_idea058_neg_skew/ (new), knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md, docs/data/{ledger.jsonl,DATA_TRACKER.md}, this tracker
 - Status: IN PROGRESS (PR open; two owner questions)
+
+### 2026-11-30 — UP-24 (DX44): research lead, code part (weekly plan, pass probability before each trial, scoreboard)
+- Owner decision DX44 (2026-11-30): one weekly manager layer, the research lead. It has decision rights and at most 3 owner questions a week. A question the owner leaves unanswered for 48 hours is settled by the lead's recommendation, except owner-only ones. Output metric: powered trials a week (pass probability of at least 20% from the UP-8 power curves). Owner-only, never defaulted: gates, kill thresholds, n_trials, embargo, spending, promotion, direction.
+- Built `alpha_research/lead/`:
+  - `plan.py`: the weekly plan's schema and check. Trial cap 1–5; at most 3 questions; owner-only topics never default; defaults at least 48 hours after asking; stale after 9 days, when executors fall back to DX23 rules. `next` skips trial goals once the week's cap is used.
+  - `prior.py`: `prior.json` beside a spec, holding the expected IC and its source. The pass probability is read off `docs/calibration/UP-8_planted_signal_results.md` by test, nearest studied breadth, scope and n_trials column. It refuses to write once the ledger has the spec hash.
+  - `scoreboard.py`: per DX23 week, trials = new spec hashes, and powered = trials whose prior for that hash was committed before the trial with p of at least 0.20. Expected passes are set against actual passes.
+  - CLI `python -m alpha_research.lead {plan-check,next,goal,power,prior,scoreboard}`; 23 unit tests.
+- First scoreboard on the real ledger: the weeks of 11-09, 11-16, 11-23 and 11-30 had 7, 1, 0 and 0 trials, none of them powered. No trial had a written pass probability before UP-24.
+- No gate, threshold, verdict, ledger row or n_trials rule changed. The DX21 reporting freeze does not apply, because DX44 (owner-approved) requires the metric.
+- Design: `docs/plans/2026-11-30_research_lead_design.md`. The prompts (research-lead task, autopilot hand-off) live outside the repo.
+- Files modified: `alpha_research/lead/` (new), `tests/unit/test_research_lead.py` (new), `docs/plans/2026-11-30_research_lead_design.md` (new), `CLAUDE.md`, this file.
+- Status: IN PROGRESS (code done; scheduled task and first lead run next)
