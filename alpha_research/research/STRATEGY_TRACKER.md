@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-30: UP-25 / DX45 designed — discovery EDA: a lens-driven scan on discovery data as a second source of cards, judged on separate confirmation data (design only)
 # 2026-11-30: UP-21 (DX42) built and live — EDA toolkit, IDEA-058 pilot, cutoff 2025-09-30, spec-check item 7; two historical PASS re-run as dry diagnostics
 # 2026-11-30: UP-22 (DX43) built — fixed train/validation/test split, paper-style first tables (screen + review, display-only baselines), IS/OOS kill input = validation ÷ train Sharpe (threshold unchanged)
 # 2026-11-30: UP-23 (DX43) built — four never-a-trial diagnostics on every screen and review (placebo, family n_eff/RAS, shifted windows, crisis-window table); no gate, verdict or ledger count changed
@@ -2746,3 +2747,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   2. Which window does EDA see? DX42 says data to 2025-09-30, but the DX43 design table says train only (to 2021-12-31). A possible middle ground: descriptive panels to the cutoff, P7 looks on train only.
 - Files modified: knowledge/shared/eda/* (new), knowledge/shared/study_registry.py, alpha_research/signals/{precheck,ledger}.py, alpha_research/audit/sources.py, tests/unit/{test_eda_toolkit,test_signals_precheck}.py, .claude/skills/spec-check/SKILL.md, CLAUDE.md, docs/plans/2026-11-19_eda_step_design.md, knowledge/studies/2026-11-30_eda_idea058_neg_skew/ (new), knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md, docs/data/{ledger.jsonl,DATA_TRACKER.md}, this tracker
 - Status: IN PROGRESS (PR open; two owner questions)
+
+### 2026-11-30 — UP-25 / DX45: discovery EDA designed (EDA as a source of ideas; design only)
+- Owner's view: native ideas are hard and need sell-side research, but a report's call copied over is mostly useless. What transfers is the method and the angle, and many new ideas have to be found in EDA (statistical arbitrage: find a mean-reverting statistic first, then work out how to trade it). So EDA is a source of ideas as well as a check.
+- Today's EDA (DX42) cannot do this: it runs after a card exists, and a mean-reversion statistic is a predictive look (P7, at most 3 per card).
+- Card sources on 2026-11-30 (63 cards): 46 from 10 report digests, 9 from the research brief or the literature, 2 from the plan, 6 from our own studies or failed screens. 26 cards are `role method`.
+- Decided with the owner in 16 questions over 4 rounds (design doc `docs/plans/2026-11-30_discovery_eda_design.md`):
+  - A scan must start from a lens (a method card or an angle distilled from a report). No lens-free scans.
+  - Discovery and confirmation use different data. Fast reversion (half-life ≤ 21 trading days): discover to 2021-12-31, confirm on 2022-01-01 to 2025-09-30. Slow reversion: discover in one group of markets, confirm in another group, declared before any data run.
+  - The traded leg must be tradable (core ETF pool or lake futures); macro series and indices are signal inputs only.
+  - Statistics come from a fixed catalogue, declared in the scan plan before the run.
+  - At most 3 candidates per scan, chosen by a rule written before the run. A candidate with no economic story goes to the brain INBOX and is not tested.
+  - The scan is not a trial; the ledger records its width. Each candidate takes a standard quick screen (weekly budget, the 40-screen stop rule, family BH and n_trials), judged on the confirmation data only. No threshold changes.
+  - A card from a scan still gets the full DX42 card EDA, restricted to discovery data.
+  - No cap on scan frequency and no review rule for the step.
+  - Pilot lens: spread reversion between similar ETFs in the core pool.
+- Open: who approves lenses and who runs scans (owner: the research lead in the other chat decides, UP-24 / DX44); which family mean-reversion candidates belong to; a worked example of a market split for slow candidates.
+- Files modified: docs/plans/2026-11-30_discovery_eda_design.md (new), this tracker
+- Status: IN PROGRESS (design only; build waits for the research lead's answer on lens approval)
