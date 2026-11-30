@@ -23,7 +23,7 @@ import json
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -146,6 +146,7 @@ def replay_review(run_id: str, manifest=None) -> ReviewReplay:
         metrics=primary.metrics,
         config=config,
         spanning=_read(run, "spanning.json"),
+        paper=_paper_kill_input(run, primary),
     )
     return ReviewReplay(
         run_id,
@@ -162,6 +163,16 @@ def replay_review(run_id: str, manifest=None) -> ReviewReplay:
         _jsonable(cost_rows),
         _jsonable(gates),
     )
+
+
+def _paper_kill_input(run: Path, primary) -> Optional[Dict[str, Any]]:
+    """UP-22: runs recorded with ``main_table.json`` used validation ÷ train Sharpe for
+    the IS/OOS kill; older runs used the walk-forward mean (None keeps that)."""
+    if not (run / "main_table.json").exists():
+        return None
+    from alpha_research.review.main_table import kill_input
+
+    return kill_input(primary.excess_returns)
 
 
 def gate_table(gates: Dict[str, Any]) -> Dict[str, Any]:
@@ -362,6 +373,7 @@ pio.renderers.default = "plotly_mimetype+notebook"  # interactive in JupyterLab 
 from alpha_research.research_pack.review_pack import gate_table, review_run_dir
 from alpha_research.review import pipeline as P
 from alpha_research.review.engine import run_weights_backtest
+from alpha_research.review.main_table import kill_input
 from alpha_research.review.replay import run_replays
 from alpha_research.signals import trace
 
@@ -468,7 +480,10 @@ VERDICT = """\
 # compliance and forced reasons are as recorded (the tradable list stays local).
 gates = P.evaluate_gates(manifest, battery, cost_rows, json.loads((run / "correlations.json").read_text()),
                          metrics=primary.metrics, config=config,
-                         spanning=json.loads((run / "spanning.json").read_text()))
+                         spanning=json.loads((run / "spanning.json").read_text()),
+                         # UP-22: runs with main_table.json kill on validation ÷ train Sharpe
+                         paper=(kill_input(primary.excess_returns)
+                                if (run / "main_table.json").exists() else None))
 saved = store.get("06_verdict", "verdict")
 mine = json.loads(json.dumps(gate_table(gates), default=float))
 assert mine["verdict_from_gates"] == saved["gate_verdict"], (mine["verdict_from_gates"], saved["gate_verdict"])
