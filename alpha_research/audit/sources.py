@@ -77,10 +77,10 @@ def read_ledger(session: Any = None) -> Tuple[Optional[List[LedgerRow]], str]:
     EDA predictive looks (verdict ``EDA_LOOK``, UP-21) are counted trials but not screens, so
     they are left out: no card verdict, pre-check or research pack belongs to them.
     """
-    from alpha_research.signals.ledger import EDA_LOOK_VERDICT
     from sqlalchemy import select
     from sqlalchemy.exc import SQLAlchemyError
 
+    from alpha_research.signals.ledger import EDA_LOOK_VERDICT
     from core.models import SignalLedger
 
     own = session is None

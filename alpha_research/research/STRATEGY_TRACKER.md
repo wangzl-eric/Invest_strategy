@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-11-30: UP-21 (DX42) built and live — EDA toolkit, IDEA-058 pilot, cutoff 2025-09-30, spec-check item 7; two historical PASS re-run as dry diagnostics
 # 2026-11-30: UP-22 (DX43) built — fixed train/validation/test split, paper-style first tables (screen + review, display-only baselines), IS/OOS kill input = validation ÷ train Sharpe (threshold unchanged)
 # 2026-11-30: UP-23 (DX43) built — four never-a-trial diagnostics on every screen and review (placebo, family n_eff/RAS, shifted windows, crisis-window table); no gate, verdict or ledger count changed
 # 2026-11-29: UP-22 / UP-23 / DX43 designed — paper-style train/validation/test evaluation as the main line, multiple testing in one line, four non-trial diagnostics (placebo, n_eff/RAS, shifted windows, crisis table)
@@ -2714,3 +2715,27 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - Blast radius on 9 recorded reviews: 3 early sector_rotation_v1 runs would go from REVISE to KILL (ratio 0.43–0.44). rp_trend_book_v1 0.48 becomes −0.19 (already KILL). sector_rotation_v1 dbc75d7c 0.79 becomes 0.38 (already KILL). sector_rotation_v1 also loses to SPY buy and hold in both segments (validation Sharpe 0.39 vs 0.50).
 - Files modified: alpha_research/backtests/stats/paper_split.py (new), alpha_research/signals/paper_table.py (new), alpha_research/review/main_table.py (new), alpha_research/review/{pipeline,diagnostics}.py, alpha_research/signals/{screen,report}.py, alpha_research/ideas/funnel.py, alpha_research/research_pack/{report,review_pack}.py, alpha_research/backtests/reporting/professional_report.py, scripts/up22_is_oos_blast_radius.py (new), tests/unit/test_up22_paper_eval.py (new), tests/unit/test_signals_screen.py, docs/plans/2026-11-29_paper_style_evaluation_design.md, docs/plans/2026-11-30_up22_blast_radius.md (new), this tracker
 - Status: IN PROGRESS (PR open)
+
+### 2026-11-30 — UP-21 (DX42): EDA step built, piloted on IDEA-058 and live
+- Built `knowledge/shared/eda/` with this CLI: `python -m knowledge.shared.eda {new,run,summary,check,looks,verify-events}`. It covers:
+  - panels P1–P6 and P8;
+  - `@eda_check` checks tied to a chain link or a failure condition;
+  - the implication table in eda.md;
+  - P7 looks, recorded in the signal ledger as `EDA_LOOK` (at most 3 per card, each declared in a committed eda_plan.md);
+  - 20 named event anchors;
+  - the gate, which is spec-check item 7.
+- The exploratory and screening cutoff is now a fixed 2025-09-30, and the final-run holdout starts 2025-10-01. `precheck.json` moves to schema 2, which adds the `eda` item; schema-1 files still validate.
+- Pilot (`knowledge/studies/2026-11-30_eda_idea058_neg_skew/`, plan committed first in e740c2a):
+  - The skew ordering is real, persistent (ρ63 0.70 vs placebo 0.00) and mostly its own trait (41% residual after vol, beta, momentum and asset class).
+  - Two chain links are refuted. Volume after down-jumps is higher than after up-jumps (t −2.8). The same-window skew–Sharpe correlation is +0.04 (t 0.6).
+  - The card stays closed. Post hoc: the vol_spike failure shows up as a 252-day echo of EMB in 2020-03, not during the spike itself.
+  - Data issue found and logged as ETF-KI-2: the CPER close on 2014-12-04 is a bad print.
+- The owner skipped the pilot review ("Skip it, go live"). Go-live changed the spec-check skill, CLAUDE.md, the design doc status and the autopilot prompt (cutoff, the EDA rule, and `EDA_LOOK` excluded from the weekly screen count).
+- I re-ran the two historical PASS at the new clock 2025-09-30 as **dry runs**. Nothing went into the ledger and nothing was written back. A recorded run would replace each PASS's latest p under the same spec hash and would first need a fresh pre-check. Both verdicts are unchanged:
+  - **IDEA-049 TS duration carry:** IC 0.222, NW t 2.63, BH p 0.022, all gates pass (at the 2025-04-28 clock: 0.223, t 2.64). Under the UP-22 split, train IC is +0.30 (t 3.28) but validation IC is −0.14 (t −0.84), a sign flip, and momentum and TS momentum both beat it on validation. Read this together with the UP-23 placebo, where the real IC sat at the 81st percentile.
+  - **cond_trend_gate_equity_rp:** Δ crisis-month mean 0.71%, t 2.55, BH p 0.026. This is unchanged from the 2025-04-24 run (paired t 2.53, BH p 0.027).
+- Open for the owner:
+  1. How should cutoff re-runs be recorded? The options are (a) a row in the non-trial `signal_diagnostics` table from UP-23, or (b) a ledger row, which changes the PASS's latest p.
+  2. Which window does EDA see? DX42 says data to 2025-09-30, but the DX43 design table says train only (to 2021-12-31). A possible middle ground: descriptive panels to the cutoff, P7 looks on train only.
+- Files modified: knowledge/shared/eda/* (new), knowledge/shared/study_registry.py, alpha_research/signals/{precheck,ledger}.py, alpha_research/audit/sources.py, tests/unit/{test_eda_toolkit,test_signals_precheck}.py, .claude/skills/spec-check/SKILL.md, CLAUDE.md, docs/plans/2026-11-19_eda_step_design.md, knowledge/studies/2026-11-30_eda_idea058_neg_skew/ (new), knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md, docs/data/{ledger.jsonl,DATA_TRACKER.md}, this tracker
+- Status: IN PROGRESS (PR open; two owner questions)

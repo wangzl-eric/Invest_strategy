@@ -28,7 +28,6 @@ from sqlalchemy.orm import Session
 from alpha_research.backtests.stats.multiple_testing import fdr_correction
 from core.models import SignalLedger as SignalLedgerRow
 
-
 #: Verdict of an EDA predictive look (P7, UP-21 / DX42): a counted trial in its family's
 #: BH pass and n_trials, but not a screen — no card verdict, no pre-check, no research pack.
 EDA_LOOK_VERDICT = "EDA_LOOK"
