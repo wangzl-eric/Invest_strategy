@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from alpha_research.signals.spec import SignalManifest
 
@@ -15,7 +15,10 @@ def _pct(x: Optional[float]) -> str:
     return "—" if x is None else f"{x:.1%}"
 
 
-def render_verdict(m: SignalManifest, r: Dict[str, Any]) -> str:
+def render_verdict(
+    m: SignalManifest, r: Dict[str, Any], paper: Optional[List[str]] = None
+) -> str:
+    """``paper``: the paper-style table lines (UP-22), placed first, before the gates."""
     c, s, p = r["checks"], r["sample"], r["primary"]
     mark = {True: "pass", False: "**fail**"}
     gate = r["gate_statistic"]
@@ -30,6 +33,7 @@ def render_verdict(m: SignalManifest, r: Dict[str, Any]) -> str:
         f"research clock {s['research_clock']} (embargo cutoff {r['embargo_cutoff']}). "
         f"Labels: forward excess return from the t+1 open. Gate statistic: `{gate}`.",
         "",
+        *(paper or []),
         "## Gates",
         "",
         "| Check | Value | Threshold | Result |",

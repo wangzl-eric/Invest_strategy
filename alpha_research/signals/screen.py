@@ -21,6 +21,8 @@ before anything reaches the ledger. Dry runs need none.
 A ledger failure leaves the verdict ``PROVISIONAL`` — the trial was not
 counted, so it cannot pass. Artifacts land beside the scores in
 ``data/signal_runs/<signal_id>/<spec_hash>/``: ``signal_eval.json`` and
+``verdict.md``. With ``stages`` the never-a-trial diagnostics (UP-23, DX43: placebo,
+family n_eff/RAS, shifted windows) follow under ``diagnostics/`` and are appended to
 ``verdict.md``.
 """
 
@@ -30,7 +32,7 @@ import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
@@ -238,7 +240,23 @@ def screen(
             result["native_replay"] = {"error": f"{type(exc).__name__}: {exc}"}
     out = save_scores(manifest, scores, research_clock=research_clock, root=root)
     (out / "signal_eval.json").write_text(json.dumps(result, indent=2, default=_json))
-    (out / "verdict.md").write_text(render_verdict(manifest, result))
+    paper: Optional[List[str]] = None
+    paper_t: Dict[str, Any] = {}
+    try:  # UP-22 (DX43): the paper-style table leads verdict.md; display only
+        from alpha_research.signals.paper_table import (
+            render_screen_paper,
+            screen_paper_table,
+        )
+
+        paper_t = screen_paper_table(
+            eval_frames, scope=manifest.scope, h=manifest.primary_horizon
+        )
+        paper = render_screen_paper(paper_t)
+    except Exception as exc:  # noqa: BLE001 — a display table never fails a screen
+        log.error("paper-style table failed: %s", exc)
+    (out / "verdict.md").write_text(render_verdict(manifest, result, paper))
+    if paper is not None:  # for the card line only; signal_eval.json stays as recorded
+        result["paper_red_flags"] = paper_t["red_flags"]
     if stages:
         from alpha_research.research_pack.capture import write_screen_stages
 
@@ -255,6 +273,30 @@ def screen(
             native=native,
             provenance="screen",
         )
+        # UP-23 (DX43): placebo, family n_eff/RAS, shifted windows — never a trial.
+        # Appended to verdict.md only; signal_eval.json keeps the battery as recorded.
+        try:
+            from alpha_research.signals.diagnostics.run import diagnose_screen_run
+
+            diag = diagnose_screen_run(
+                out, ledger=ledger, record=record and ledger_error is None
+            )
+            md = (out / "diagnostics" / "diagnostics.md").read_text()
+            if paper is not None:  # UP-22: the multiple-testing line under the table
+                from alpha_research.signals.paper_table import (
+                    screen_multiple_testing_line,
+                )
+
+                mt = screen_multiple_testing_line(result, manifest.n_trials, diag)
+                (out / "verdict.md").write_text(
+                    render_verdict(manifest, result, paper + [mt, ""])
+                )
+            with open(out / "verdict.md", "a") as fh:
+                fh.write("\n" + md)
+            result["diagnostics"] = diag["artifact"]
+        except Exception as exc:  # noqa: BLE001 — a diagnostic never fails a screen
+            log.error("screen diagnostics failed: %s", exc)
+            result["diagnostics"] = {"error": f"{type(exc).__name__}: {exc}"}
     result["artifacts"] = str(out)
     return result
 

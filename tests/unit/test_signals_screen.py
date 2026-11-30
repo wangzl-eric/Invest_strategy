@@ -57,7 +57,16 @@ def test_planted_signal_passes_and_writes_artifacts(ledger, tmp_path):
         "signal_eval.json",
         "verdict.md",
         "stages",  # WP-2.8: the research pack's saved stages
+        "diagnostics",  # UP-23: placebo, family n_eff/RAS, shifted windows (never a trial)
     }
+    assert "## Diagnostics (not trials" in (run / "verdict.md").read_text()
+    v = (
+        run / "verdict.md"
+    ).read_text()  # UP-22: the paper table leads, before the gates
+    assert v.index("## Paper-style table (DX43)") < v.index("## Gates")
+    assert "**Multiple testing**" in v
+    diag = ledger.diagnostics(_manifest().spec_hash())
+    assert sorted(diag["kind"]) == ["family_stats", "placebo", "shifted_windows"]
     assert json.loads((run / "signal_eval.json").read_text())["verdict"] == "PASS"
     assert "**PASS**" in (run / "verdict.md").read_text()
     rows = ledger.family_summary("test_family")

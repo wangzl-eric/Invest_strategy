@@ -1,4 +1,7 @@
 # Strategy Tracker
+# 2026-11-30: UP-22 (DX43) built — fixed train/validation/test split, paper-style first tables (screen + review, display-only baselines), IS/OOS kill input = validation ÷ train Sharpe (threshold unchanged)
+# 2026-11-30: UP-23 (DX43) built — four never-a-trial diagnostics on every screen and review (placebo, family n_eff/RAS, shifted windows, crisis-window table); no gate, verdict or ledger count changed
+# 2026-11-29: UP-22 / UP-23 / DX43 designed — paper-style train/validation/test evaluation as the main line, multiple testing in one line, four non-trial diagnostics (placebo, n_eff/RAS, shifted windows, crisis table)
 # 2026-11-19: SCREEN-062 (IDEA-062, long-run reversal across 22 country ETFs) FAIL with the opposite sign; autopilot run 20 am
 # 2026-11-18: SOP L5.6 ETF cross-check thresholds calibrated on the first live IBKR run (reason below; data gate, no strategy gate changed)
 # 2026-11-18: IDEA-008 re-roled alpha → risk (owner, SCREEN-008 rule); research index rebuilt (audit 4a)
@@ -2657,3 +2660,57 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Design changes: P1 becomes a signal and input audit (coverage over time, missing-data structure, second-source check incl. derived inputs, distribution and clipping, cross-sectional dispersion of the score, longer-lag ACF and calendar effects); P4 adds rolling mean/vol and structural breaks of the signal; new P8 redundancy panel (signal vs known characteristics and existing signals, residual share), descriptive; owner then made P8 required for every card alongside P1 and P4. Added a note not to repeat what the screen already computes (IC, decay, turnover_stats, quantile_spread, fold_ic, baselines, spanning).
 - Files modified: docs/plans/2026-11-19_eda_step_design.md, this tracker
 - Status: IN PROGRESS
+
+### 2026-11-29 — UP-22 / UP-23 / DX43: paper-style evaluation as the main line + four empirical diagnostics (design only)
+- Walked the owner through the quick-screen and formal-review metrics and definitions. Reviewed the Daniel & Paleologo backtesting lecture (Rademacher Anti-Serum) and three 2026 papers the owner shared (CAST crash-control loss, the label-horizon paper, XALPHA CSI 300); saved to the Notion Article Library.
+- Owner decisions (DX43):
+  - A fixed calendar train / validation / test split replaces walk-forward. Train runs from data start to 2021-12-31; validation from 2022-01-01 to the cutoff, report-only; test is the final run only, with an h+1-day purge at each boundary.
+  - A paper-style main table leads each report.
+  - FDR and DSR are kept as one multiple-testing line. Gate values are unchanged.
+  - The IS/OOS kill input becomes validation Sharpe ÷ train Sharpe, threshold still 0.5.
+  - Four diagnostics are added; none is a trial: placebo control, n_eff/RAS shown next to n_trials, shifted-window reruns logged as 'diagnostic', and a named crisis-window table (exempt from DX21).
+- Round 2, at the owner's insistence: compare against multiple baselines, all display-only with no gate. Screen adds 1-month reversal and TS momentum. Review adds SPY buy-and-hold, plain 60/40, risk parity and simple trend. A loss is flagged red. No ablation row.
+- Checked: costs, baselines and horizon pre-declaration already exist and are stricter than the papers (the screen nets 5 bps one-way; the review replays IBKR tiered commissions; three baselines must be beaten; `primary_horizon` and `start` are in the spec hash).
+- Found, not fixed: `signals/evaluate.py:106` converts the risk-free rate to daily with /360, while the review uses /252. Needs its own item with a blast-radius check.
+- Files modified: docs/plans/2026-11-29_paper_style_evaluation_design.md (new), this tracker
+- Status: IN PROGRESS
+
+### 2026-11-30 — UP-23 (DX43): four never-a-trial diagnostics built (PR 1)
+- Built §3 of the 2026-11-29 design. Each screen now also writes `diagnostics/` and appends a section to verdict.md. That section has three parts:
+  - a placebo: scores reassigned across names, one permutation per block of h dates; a TS screen rotates the score panel by ≥ 252 days instead; 200 draws;
+  - the family's effective number of tests and the RAS bounds (Daniel & Paleologo);
+  - five shifted windows (start +1/+2/+3 y, end −1/−2 y; only the saved IC series is cut).
+- Each formal review now also writes `diagnostics.json`, with two parts:
+  - a placebo: the daily target weights rotated ≥ 252 days, 200 draws on the vectorized engine, compared with the same engine unrotated;
+  - a named crisis-window table: strategy vs SPY and a daily-rebalanced 60/40 SPY/IEF, in performance.json and 03_PROFESSIONAL_REPORT.md. This is the DX21 exemption.
+- The rows go to a new `signal_diagnostics` table, so `signal_ledger`, BH m, n_family_specs and the audit are untouched. signal_eval.json and the stages are unchanged, and `research_pack check` still passes. Old runs can be diagnosed with `signals diagnose <run_dir>` and `review diagnose <run_id>`.
+- Trial runs, display only, verdicts unchanged:
+  - IDEA-049 TS duration carry (PASS): real IC 0.223 sits at the 81st placebo percentile; the placebo mean is 0.136 and its 95th percentile 0.311. Much of its IC survives a 1+ year time shift, so it comes from the score's persistent sign rather than its timing. Shifted windows: 5/5 same sign, t 2.33–2.65. Family rates_curve: 4 specs with an IC, n_eff 3.5, RAS n/a (59 of 60 rows).
+  - IDEA-056 seasonality XS (FAIL): rank IC 0.0155 sits at the 89th percentile (p95 0.0229). Shifted windows 5/5 same sign, t 0.49–0.95. n_eff 3.6 against a BH family of 14.
+  - Old reviews: sector_rotation_v1 Sharpe 0.75 is at the 92nd placebo percentile (placebo mean 0.70), so most of it is the long-equity structure. rp_trend_book_v1 0.49 is at the 99th (placebo mean 0.16). The rebuilt Sharpe matches the recorded one.
+  - cond_trend_gate_equity_rp is a conditional test, not covered yet.
+- Files modified: core/models.py, alpha_research/signals/{ledger,screen,__main__}.py, alpha_research/signals/diagnostics/* (new), alpha_research/review/{pipeline,__main__}.py, alpha_research/review/{diagnostics,crisis_windows}.py (new), alpha_research/backtests/reporting/professional_report.py, tests/unit/test_up23_diagnostics.py (new), tests/unit/test_signals_screen.py, docs/plans/2026-11-29_paper_style_evaluation_design.md, this tracker
+- Status: COMPLETE (PR #152 merged 2026-11-30)
+
+### 2026-11-30 — UP-22 (DX43): paper-style train/validation/test evaluation built (PR 2)
+- Fixed split, in `backtests/stats/paper_split.py`:
+  - train runs from the data start to 2021-12-31; validation from 2022-01-01 to the run's cutoff (report only);
+  - test is the final run only;
+  - a screen drops the last h+1 train days from its IC;
+  - data starting after 2016-01-01 is split 70/30 by calendar.
+- Screen: verdict.md and the research-pack report now open with the paper table.
+  - Rows: the signal, the three gate baselines and two new display-only baselines (1-month reversal; sign of the 252-day return).
+  - Columns: train and validation IC, ICIR, NW t and win rate, with the full-sample gate column on the right.
+  - The multiple-testing line follows the table.
+  - Red flags: a sign change between train and validation (also written to the card's `*screen:*` line), and a baseline with a higher IC. Gates unchanged.
+- Review: `main_table.json` and the first table of 03_PROFESSIONAL_REPORT.md.
+  - Rows: the replay strategy, the equal-weight baseline, the manifest benchmark, and four display-only baselines: SPY buy and hold, 60/40 monthly, inverse 63-day-vol risk parity, and a 10-month SMA trend held in BIL otherwise.
+  - Columns per segment: annual return, vol, Sharpe 0×, MDD, Calmar, turnover, Sharpe 1×.
+  - A loss to a display baseline is flagged red in the PM review.
+- Kill `is_oos_ratio` = validation Sharpe ÷ train Sharpe, threshold 0.5 unchanged. The walk-forward ratio stays beside it for one release. Research-pack replays of runs without `main_table.json` keep the old input.
+- Findings, display only, no verdict changed:
+  - IDEA-049 TS duration carry (screen PASS): train IC +0.299 (NW t 3.28), validation IC **−0.151** (t −0.82). The sign flips. In validation it loses to momentum_12_1, reversal_1m and TS momentum.
+  - IDEA-056 (FAIL): train +0.017, validation +0.003. TS momentum beats it on the full sample.
+  - Blast radius on 9 recorded reviews: 3 early sector_rotation_v1 runs would go from REVISE to KILL (ratio 0.43–0.44). rp_trend_book_v1 0.48 becomes −0.19 (already KILL). sector_rotation_v1 dbc75d7c 0.79 becomes 0.38 (already KILL). sector_rotation_v1 also loses to SPY buy and hold in both segments (validation Sharpe 0.39 vs 0.50).
+- Files modified: alpha_research/backtests/stats/paper_split.py (new), alpha_research/signals/paper_table.py (new), alpha_research/review/main_table.py (new), alpha_research/review/{pipeline,diagnostics}.py, alpha_research/signals/{screen,report}.py, alpha_research/ideas/funnel.py, alpha_research/research_pack/{report,review_pack}.py, alpha_research/backtests/reporting/professional_report.py, scripts/up22_is_oos_blast_radius.py (new), tests/unit/test_up22_paper_eval.py (new), tests/unit/test_signals_screen.py, docs/plans/2026-11-29_paper_style_evaluation_design.md, docs/plans/2026-11-30_up22_blast_radius.md (new), this tracker
+- Status: IN PROGRESS (PR open)

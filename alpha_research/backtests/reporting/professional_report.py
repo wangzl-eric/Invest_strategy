@@ -773,6 +773,7 @@ def _pm_review_section(
     sens: Dict[str, Any],
     betas: Dict[str, float],
     param_vol: Dict[str, float],
+    main: Optional[Dict[str, Any]] = None,
 ) -> List[str]:
     risk = perf.get("risk", {})
     ra = perf.get("risk_adjusted", {})
@@ -879,6 +880,12 @@ def _pm_review_section(
             "market-neutrality (or lack thereof)."
         )
 
+    for flag in (main or {}).get("red_flags", []):  # UP-22 (DX43): display only
+        obs.append(
+            f'<span style="color:red">**Display baseline.**</span> The strategy {flag} '
+            "(display only, no gate)."
+        )
+
     verdict = (gates or {}).get("verdict", "?")
     gate_pass = sum(
         1 for g in (gates or {}).get("gates", {}).values() if g.get("passed")
@@ -904,6 +911,40 @@ def _pm_review_section(
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
+
+
+def _main_table_section(
+    main: Dict[str, Any], battery: Dict[str, Any], metrics: Dict[str, Any]
+) -> List[str]:
+    """UP-22 (DX43): the paper-style main table + the multiple-testing line, first."""
+    if not main:
+        return []
+    from alpha_research.review.main_table import (
+        multiple_testing_line,
+        render_main_table,
+    )
+
+    L = render_main_table(main)
+    L += [
+        multiple_testing_line(battery),
+        "",
+        f"_Appendix: vectorized 1× Sharpe {_num(metrics.get('vectorized_sharpe_ratio'))} "
+        f"(the screen engine) vs replay {_num(metrics.get('sharpe_ratio'))} (full sample)._",
+        "",
+    ]
+    return L
+
+
+def _diagnostics_section(perf: Dict[str, Any], diag: Dict[str, Any]) -> List[str]:
+    """Named crisis windows and the placebo line; empty for runs without them."""
+    from alpha_research.review.crisis_windows import render_crisis_table
+    from alpha_research.review.diagnostics import placebo_line
+
+    table = perf.get("crisis_windows") or diag.get("crisis_windows") or {}
+    L = render_crisis_table(table)
+    if diag.get("placebo"):
+        L += ["## Placebo (not a trial)", "", placebo_line(diag["placebo"]), ""]
+    return L
 
 
 def render_professional_report(
@@ -1055,6 +1096,7 @@ def render_professional_report(
         "",
         "---",
         "",
+        *_main_table_section(_load_json(run_dir / "main_table.json"), battery, metrics),
         "## Executive Summary",
         "",
         "| metric | value | | metric | value |",
@@ -1189,8 +1231,20 @@ def render_professional_report(
         )
         L.append("")
 
+    # Crisis windows + placebo (UP-23, DX43; the crisis table is the DX21 exemption)
+    L += _diagnostics_section(perf, _load_json(run_dir / "diagnostics.json"))
+
     # PM review
-    L += _pm_review_section(metrics, perf, battery, gates, sens, betas, param_vol)
+    L += _pm_review_section(
+        metrics,
+        perf,
+        battery,
+        gates,
+        sens,
+        betas,
+        param_vol,
+        main=_load_json(run_dir / "main_table.json"),
+    )
 
     L += [
         "---",
