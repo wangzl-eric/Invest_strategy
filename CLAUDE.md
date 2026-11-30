@@ -392,3 +392,11 @@ codebase, and flag any discrepancy directly in the note.
 **Migration to research:** when a study shows promise, capture it as an IDEAS card
 (`knowledge/reports/IDEAS.md`), then follow the formal path in "Strategy Pool & One-Call Review"
 above (proposal → weights-contract runner → manifest → review).
+
+## Working Style (zelin-mode, always on)
+
+The owner's working style is loaded into every session (TOOL-6). CLAUDE.md, the research
+philosophy and the Notion decisions (DX rows) win over anything in it — scheduled research
+autopilot runs keep running without asking (DX11).
+
+@.claude/skills/zelin-mode/SKILL.md
