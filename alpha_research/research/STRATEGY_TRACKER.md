@@ -2762,6 +2762,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - A card from a scan still gets the full DX42 card EDA, restricted to discovery data.
   - No cap on scan frequency and no review rule for the step.
   - Pilot lens: spread reversion between similar ETFs in the core pool.
-- Open: who approves lenses and who runs scans (owner: the research lead in the other chat decides, UP-24 / DX44); which family mean-reversion candidates belong to; a worked example of a market split for slow candidates.
-- Files modified: docs/plans/2026-11-30_discovery_eda_design.md (new), this tracker
+- Family (owner, same day): mean-reversion candidates get a new card family `mean_reversion`, added to `scripts/check_ideas_integrity.py`, the IDEAS field table and the idea-card skill. Merging them into `value` would make two unrelated kinds of signal raise each other's BH bar. No existing card or past screen changes family.
+- Open: who approves lenses and who runs scans (owner: the research lead in the other chat decides, UP-24 / DX44); a worked example of a market split for slow candidates.
+- Files modified: docs/plans/2026-11-30_discovery_eda_design.md (new), scripts/check_ideas_integrity.py, knowledge/reports/IDEAS.md (field table), .claude/skills/idea-card/SKILL.md, this tracker
 - Status: IN PROGRESS (design only; build waits for the research lead's answer on lens approval)
