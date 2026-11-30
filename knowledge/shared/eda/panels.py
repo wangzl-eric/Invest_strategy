@@ -676,8 +676,12 @@ def rotation_cycle(spread: pd.Series, max_lag: int = 252) -> Dict[str, object]:
 
 
 def tercile_spread(returns: Frame, score: Frame) -> pd.Series:
-    """Same-day return of the top third minus the bottom third of a ranking (the ranking
-    is lagged one day, so this is a rotation series, not a forward-return test)."""
+    """Same-day return of the top third minus the bottom third of a ranking lagged one day.
+
+    Rank by a **return** (e.g. trailing 21-session return) to see how the universe rotates.
+    Never pass the card's signal as ``score``: a spread sorted on the signal and measured on
+    later returns is a forward return grouped by the signal, i.e. a P7 look.
+    """
     rk = xs_rank(score.shift(1))
     top = returns.where(rk >= 2 / 3).mean(axis=1)
     bot = returns.where(rk <= 1 / 3).mean(axis=1)

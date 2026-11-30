@@ -3,9 +3,9 @@ name: spec-check
 description: >
   Pre-trial check of one screen spec by a second agent with a fresh context ("Check A" of UP-15,
   decision DX29). Reads only files — the `signal.yaml` or `condition.yaml`, the signal function it
-  names and the IDEAS card — works through a fixed six-item checklist (look-ahead, honest n_trials,
+  names and the IDEAS card — works through a fixed seven-item checklist (look-ahead, honest n_trials,
   test matches the thesis, written prior with a power estimate, live-source status of each input,
-  spec committed and pushed) and writes `precheck.json` beside the spec with `clear` or `hold`. A
+  spec committed and pushed, the card's EDA done first — DX42) and writes `precheck.json` beside the spec with `clear` or `hold`. A
   recorded `signals screen` / `signals condition` refuses to run without a `clear` for the spec's
   current hash. Use whenever a spec is about to be screened, or the user says "pre-check <spec>",
   "spec-check <spec>", "check this spec before the trial". Authority is hold, never rewrite: it never
@@ -106,6 +106,18 @@ and what you found, with file:line where it helps.
      `git branch -r --contains <commit>` shows a remote branch (pushed). For a condition, the base
      `signal.yaml` too. The signal function's file is committed and unmodified.
    - Not committed, modified, or not pushed is a hold (the CLI refuses a `clear` in that case anyway).
+
+7. **`eda`** — the card's EDA came first (DX42, UP-21; design `docs/plans/2026-11-19_eda_step_design.md`).
+   - Run `python -m knowledge.shared.eda check IDEA-0NN --spec <spec>` (read-only: it reads the
+     card, the EDA folder, git history and the ledger). Copy each `hold` line as a `hold` finding;
+     "not required" (cards before IDEA-063, method cards) is one `ok` finding.
+   - Then judge what the script cannot: read `eda.md`. A refuted chain link (who / pressure / trace
+     / returns) that the spec ignores is a `hold`; a spec choice (horizon, scope, universe) that
+     contradicts the EDA's §5 without a reason is a `hold`; the spec's `# Prior:` should quote the
+     EDA's §6 (`note` if not). Every P7 look the EDA spent counts in `n_trials` (the script checks
+     the arithmetic; item 2 checks the family).
+   - Post-hoc analyses in `eda.md` are not evidence for the mechanism: a spec that leans on one is
+     a `note`.
 
 ## 3. Write the result
 
