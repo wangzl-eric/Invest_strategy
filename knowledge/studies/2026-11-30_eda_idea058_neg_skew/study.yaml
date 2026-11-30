@@ -1,0 +1,19 @@
+id: 2026-11-30_eda_idea058_neg_skew
+date: 2026-11-30
+title: "EDA: negative skew is paid across asset classes"
+question: "Does the IDEA-058 negative-skew mechanism hold up in the data, link by link? (UP-21 pilot)"
+status: active
+kind: eda
+card: IDEA-058
+data_cutoff: 2025-09-30
+inputs:
+  - name: 18 Track A core ETFs, daily bars (close, volume, total return)
+    source: lake etf_bars (yfinance, cross-checked vs IBKR in DATA L5.6)
+    check: unverified
+  - name: regime states equity_bear, vol_spike, post_2021
+    source: alpha_research/signals/regimes.py
+    check: unverified
+report: eda_plan.md
+ideas: [IDEA-058]
+verdict: ""
+next_step: "run checks.py and the notebook; write eda.md"
