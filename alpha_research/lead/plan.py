@@ -12,12 +12,16 @@ agree. What it enforces from DX44:
 * the weekly trial cap is 1-5 (with no plan in force the DX23 cap of 3 stands);
 * at most 3 owner questions; a question on gates, n_trials, the embargo, spending,
   promotion or direction is owner-only and has no default; any other question names when
-  the lead may act on its own recommendation, at least 48 hours after asking;
+  the lead may act on its own recommendation, at least 48 hours after asking, and a
+  defaulted question records ``defaulted_at`` no earlier than that;
 * a screen or conditional-screen goal states its pass probability (``lead power``), so the
-  lead plans trials that have a fair chance to pass.
+  lead plans trials that have a fair chance to pass;
+* the cap is written for the plan's ``week_start``: ``next`` holds trial goals until that
+  week begins.
 
 A plan issued more than ``STALE_AFTER_DAYS`` ago is stale: the runs fall back to choosing
-their own goal under the DX23 rules, as before DX44.
+their own goal under the DX23 rules, as before DX44. A plan dated in the future, or with a
+default stamped in the future, is invalid, and the runs fall back the same way.
 
     python -m alpha_research.lead plan-check [--plan PATH]
     python -m alpha_research.lead next [--plan PATH]
@@ -48,6 +52,7 @@ DEFAULT_TRIAL_CAP = 3  # DX23: the cap while no plan is in force
 MAX_QUESTIONS = 3  # DX44
 DEFAULT_YES_HOURS = 48  # DX44
 STALE_AFTER_DAYS = 9  # one missed Saturday run, with slack
+FUTURE_SLACK = timedelta(hours=1)  # clock skew allowed for a time stamped in the plan
 POWERED_MIN = 0.20  # DX44: a trial is powered at a pass probability of at least 20%
 
 TRIAL_KINDS = ("screen", "condition")
@@ -166,6 +171,7 @@ class Question(BaseModel):
     owner_only: bool = False
     default_after: Optional[datetime] = None
     status: Literal["open", "answered", "defaulted", "withdrawn"] = "open"
+    defaulted_at: Optional[datetime] = None  # when the lead acted on its recommendation
     answer: str = ""
 
     @field_validator("topic")
@@ -185,6 +191,11 @@ class Question(BaseModel):
     def _default_after_aware(cls, v: Optional[datetime]) -> Optional[datetime]:
         return None if v is None else _aware(v, "default_after")
 
+    @field_validator("defaulted_at")
+    @classmethod
+    def _defaulted_at_aware(cls, v: Optional[datetime]) -> Optional[datetime]:
+        return None if v is None else _aware(v, "defaulted_at")
+
     @model_validator(mode="after")
     def _default_rules(self) -> "Question":
         if self.topic in OWNER_ONLY_TOPICS and not self.owner_only:
@@ -192,7 +203,11 @@ class Question(BaseModel):
                 f"question {self.id}: topic '{self.topic}' is owner-only (DX44)"
             )
         if self.owner_only:
-            if self.default_after is not None or self.status == "defaulted":
+            if (
+                self.default_after is not None
+                or self.defaulted_at is not None
+                or self.status == "defaulted"
+            ):
                 raise ValueError(
                     f"question {self.id}: an owner-only question has no default"
                 )
@@ -207,6 +222,16 @@ class Question(BaseModel):
                 f"question {self.id}: default_after is less than "
                 f"{DEFAULT_YES_HOURS}h after asked_at"
             )
+        if self.status == "defaulted":
+            if self.defaulted_at is None:
+                raise ValueError(
+                    f"question {self.id}: a defaulted question states defaulted_at"
+                )
+            if self.defaulted_at < self.default_after:
+                raise ValueError(
+                    f"question {self.id}: defaulted_at is before default_after "
+                    f"(DX44: the owner has {DEFAULT_YES_HOURS}h to answer)"
+                )
         return self
 
 
@@ -303,7 +328,21 @@ def parse_plan(raw: object) -> Plan:
         raise PlanError(_messages(exc)) from exc
 
 
-def load_plan(path: Optional[PathLike] = None) -> Plan:
+def check_clock(plan: Plan, now: Optional[datetime] = None) -> None:
+    """Refuse a plan dated in the future, or a default stamped in the future: a typo, or a
+    default taken before its time. Either would keep the plan in force when it should not be.
+    """
+    limit = utc(now or datetime.now(timezone.utc)) + FUTURE_SLACK
+    if utc(plan.issued_at) > limit:
+        raise PlanError(f"issued_at {plan.issued_at.isoformat()} lies in the future")
+    for q in plan.questions:
+        if q.defaulted_at is not None and utc(q.defaulted_at) > limit:
+            raise PlanError(
+                f"question {q.id}: defaulted_at {q.defaulted_at.isoformat()} lies in the future"
+            )
+
+
+def load_plan(path: Optional[PathLike] = None, now: Optional[datetime] = None) -> Plan:
     path = Path(path) if path is not None else default_plan_path()
     if not path.exists():
         raise PlanMissing(f"no plan at {path}")
@@ -311,7 +350,9 @@ def load_plan(path: Optional[PathLike] = None) -> Plan:
         raw = json.loads(path.read_text())
     except (OSError, json.JSONDecodeError) as exc:
         raise PlanError(f"{path} does not read as JSON: {exc}") from exc
-    return parse_plan(raw)
+    plan = parse_plan(raw)
+    check_clock(plan, now)
+    return plan
 
 
 def save_plan(plan: Plan, path: Optional[PathLike] = None) -> Path:

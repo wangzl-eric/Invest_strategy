@@ -65,15 +65,16 @@ it agree.
 
 | Field | Rule |
 |---|---|
-| `issued_at` | With a timezone. A plan issued more than 9 days ago is stale, and the runs fall back. |
+| `issued_at` | With a timezone. A plan issued more than 9 days ago is stale, and the runs fall back. A plan dated more than an hour ahead is invalid (a typo), and the runs fall back too. |
 | `week_start` | A Monday (SGT): the DX23 week the plan was issued in, or the next one. |
 | `trial_cap` | 1–5 (DX44). It applies to the DX23 week's count of new spec hashes in the ledger. |
 | `mix` | `research` and `build` shares of executor runs, adding up to 1. |
 | `goals` | Worked in order. Kinds: screen, condition, review, replication, eda, data, triage, card, build, fix, study. A screen or condition goal states its `pass_probability`. Status: open, done, blocked or dropped, plus the latest run's note. |
-| `questions` | At most 3. Topics gates, n_trials, embargo, spending, promotion and direction are owner-only and have no default. Every other question names `default_after`, at least 48 hours after `asked_at`. |
+| `questions` | At most 3. Topics gates, n_trials, embargo, spending, promotion and direction are owner-only and have no default. Every other question names `default_after`, at least 48 hours after `asked_at`. A defaulted question records `defaulted_at`, no earlier than `default_after` and not in the future. |
 
-`next` skips screen and condition goals once the week's trial cap is used. If the ledger cannot be
-read, it holds trial goals.
+`next` skips screen and condition goals once the week's trial cap is used, and holds them until the
+plan's `week_start`: a plan written on Saturday for the next week leaves the weekend runs to
+non-trial goals. If the ledger cannot be read, it holds trial goals.
 
 ## 5. Pass probability before every trial (`prior.json`)
 
@@ -97,7 +98,9 @@ the pre-check. How the file is built:
 - `n_trials` picks the column: `power`, `power_n3` or `power_n7`. Past the largest studied count,
   `method` notes that power is overstated.
 - A test the tables do not cover (a book-based condition judged on Sharpe or crisis months) takes a
-  manual probability with written reasoning, marked `manual`.
+  manual probability with written reasoning, marked `manual`. A test the tables cover never takes a
+  typed probability: the command refuses it, and the scoreboard does not count a manual prior on a
+  quick screen.
 - The command refuses once the ledger already has a trial at that spec hash.
 
 Known limits:
@@ -112,11 +115,14 @@ The quarterly comparison of predicted and actual pass rates shows whether these 
 
 Each row is a DX23 week, Monday 00:00 SGT (Sunday 16:00 UTC) to the next Monday:
 
-- **Trials**: spec hashes whose first ledger row falls in the week. A re-run is not a new trial.
+- **Trials**: spec hashes whose first ledger row falls in the week. A re-run is not a new trial,
+  and neither is a research-pack re-run (`<hash>:rerunN`, verdict `HELD:...`), whose held verdict
+  waits for the owner.
 - **Powered**: trials with a prior for that spec hash, committed before the trial ran, at a pass
   probability of at least 20%.
-  - The prior's git history is read, so a prior rewritten for a later spec still counts for the
-    earlier trial.
+  - Every committed version of every `prior.json` is read and matched on the spec hash alone. A
+    prior rewritten for a later spec still counts for the earlier trial, and moving a spec folder
+    or renaming its id after the trial changes nothing.
   - A prior committed only after the trial does not count, and neither does a prior never
     committed.
 - **Expected passes** (sum of registered probabilities) and **passes**: the inputs to the quarterly

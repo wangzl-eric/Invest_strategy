@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-11-30: UP-24 (DX44) research lead, code part — weekly plan check, prior.json pass probability from the UP-8 tables, powered-trials scoreboard; no gate, verdict, ledger row or n_trials rule changed
+# 2026-11-30: UP-24 (DX44) research lead, code part — weekly plan check, prior.json pass probability from the UP-8 tables, powered-trials scoreboard (PR #158 merged; review fixes follow); no gate, verdict, ledger row or n_trials rule changed
 # 2026-11-30: UP-21 (DX42) built and live — EDA toolkit, IDEA-058 pilot, cutoff 2025-09-30, spec-check item 7; two historical PASS re-run as dry diagnostics
 # 2026-11-30: UP-22 (DX43) built — fixed train/validation/test split, paper-style first tables (screen + review, display-only baselines), IS/OOS kill input = validation ÷ train Sharpe (threshold unchanged)
 # 2026-11-30: UP-23 (DX43) built — four never-a-trial diagnostics on every screen and review (placebo, family n_eff/RAS, shifted windows, crisis-window table); no gate, verdict or ledger count changed
@@ -2759,4 +2759,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - No gate, threshold, verdict, ledger row or n_trials rule changed. The DX21 reporting freeze does not apply, because DX44 (owner-approved) requires the metric.
 - Design: `docs/plans/2026-11-30_research_lead_design.md`. The prompts (research-lead task, autopilot hand-off) live outside the repo.
 - Files modified: `alpha_research/lead/` (new), `tests/unit/test_research_lead.py` (new), `docs/plans/2026-11-30_research_lead_design.md` (new), `CLAUDE.md`, this file.
-- Status: IN PROGRESS (code done; scheduled task and first lead run next)
+- 23:54 SGT: PR #158 merged after CI passed. A fresh-context review then found six edge cases, fixed in a follow-up PR (branch `claude/up-24-lead-review-fixes`, 28 tests):
+  - `prior` refused a typed probability only for uncovered tests; it now refuses one for any test the UP-8 tables cover, and a manual prior on a quick screen is invalid.
+  - The scoreboard read a prior through the spec's current folder, so moving a folder or renaming an id after the trial lost it. Priors are now matched on the spec hash across every committed version of every `prior.json`.
+  - A research-pack re-run (`<hash>:rerunN`, verdict `HELD:...`) counted as a new trial in the week and in `next`'s cap; it no longer does (DX23: a re-run is not a new trial).
+  - `next` applied a plan written for next week to this week's cap; trial goals now wait until the plan's `week_start`.
+  - A plan dated in the future never went stale; it is now invalid. A question marked defaulted now records `defaulted_at`, no earlier than `default_after` and not in the future.
+- Hand-off done outside the repo: the `research-lead` task is scheduled (Saturday and Monday 09:00 SGT); the autopilot prompt now takes the plan's goal through `lead next`, writes `prior.json` before each trial, and keeps run notes in a private run log instead of Notion (backup kept).
+- Status: IN PROGRESS (follow-up PR, Notion go-live and retiring three tasks next)

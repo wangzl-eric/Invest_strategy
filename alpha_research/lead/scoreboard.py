@@ -3,18 +3,23 @@
 Per DX23 trial week (Monday 00:00 SGT to the next Monday) it counts:
 
 * trials: specs whose first signal-ledger row falls in the week. A re-run of a spec that was
-  already screened is not a new trial, because a trial's identity is its spec hash;
+  already screened is not a new trial, because a trial's identity is its spec hash. A
+  research-pack re-run (ledger hash ``<hash>:rerunN``, verdict ``HELD:...``) is skipped too:
+  it is not a new trial (DX23), and its held verdict waits for the owner's sign-off;
 * powered: trials with a prior written for that spec hash, committed before the trial ran,
   whose pass probability is at least 20% (DX44);
 * passes: trials whose latest verdict is PASS;
 * expected passes: the sum of the registered pass probabilities. The lead compares it with
   the passes every quarter.
 
-A trial counts as not powered, with the reason, when it has no prior, a prior written for
-another spec hash, a prior committed only after the trial, or a prior never committed.
+A trial counts as not powered, with the reason, when it has no prior, only a prior written for
+another spec hash, a prior committed only after the trial, or a prior never committed. Priors
+are matched on the spec hash alone, over every committed version of every ``prior.json`` under
+``alpha_research/research/``, so moving a spec folder or renaming its id after the trial
+changes nothing.
 
-It only reads: the ``signal_ledger`` table, the spec files, and the git history of each
-``prior.json``. Formal reviews, gate passes and the book-vs-60/40 gap (DX26) are not
+It only reads: the ``signal_ledger`` table, the spec files, and the git history of the
+``prior.json`` files. Formal reviews, gate passes and the book-vs-60/40 gap (DX26) are not
 counted here. The lead reports them from the pool and the latest book run.
 
     python -m alpha_research.lead scoreboard [--weeks 6] [--json]
@@ -26,19 +31,24 @@ import dataclasses
 import json
 import subprocess
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path, PurePosixPath
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from pathlib import Path
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from alpha_research.audit.checks import LedgerRow, SpecFile
 from alpha_research.lead.plan import POWERED_MIN, SGT, utc, week_start
 from alpha_research.lead.prior import PRIOR_FILE, PriorError, parse_prior
 
 REGISTERED = "registered"
+RERUN_MARK = ":rerun"  # research-pack re-runs (alpha_research/research_pack/rerun.py)
+RESEARCH_DIR = "alpha_research/research"
+PRIOR_PATHSPEC = f":(glob){RESEARCH_DIR}/**/{PRIOR_FILE}"
 
-# One committed version of a prior.json: (its parsed JSON or None, the commit time).
-Version = Tuple[Optional[dict], datetime]
-# spec folder (repo-relative) -> (committed versions newest first, file on disk now)
-PriorReader = Callable[[str], Tuple[List[Version], bool]]
+# One committed version of a prior.json: (its parsed JSON, the commit time in UTC).
+Version = Tuple[dict, datetime]
+
+
+def is_rerun(spec_hash: str) -> bool:
+    return RERUN_MARK in spec_hash
 
 
 @dataclasses.dataclass(frozen=True)
@@ -73,42 +83,84 @@ class Trial:
         return self.verdict.strip().upper() == "PASS"
 
 
-def git_prior_reader(root: Path) -> PriorReader:
-    """Read every committed version of ``<spec folder>/prior.json`` on the checked-out branch."""
+@dataclasses.dataclass
+class PriorIndex:
+    """Committed versions of the priors by spec hash, the spec hashes that have a prior on
+    disk now, and the spec ids that have a committed prior for any hash."""
+
+    by_hash: Dict[str, List[Version]] = dataclasses.field(default_factory=dict)
+    on_disk: Set[str] = dataclasses.field(default_factory=set)
+    spec_ids: Set[str] = dataclasses.field(default_factory=set)
+
+    def add(self, raw: object, committed_at: datetime) -> None:
+        if not isinstance(raw, dict):
+            return
+        spec_hash, spec_id = raw.get("spec_hash"), raw.get("spec_id")
+        if isinstance(spec_hash, str) and spec_hash:
+            self.by_hash.setdefault(spec_hash, []).append((raw, utc(committed_at)))
+        if isinstance(spec_id, str) and spec_id:
+            self.spec_ids.add(spec_id)
+
+    def versions(self, spec_hash: str) -> List[Version]:
+        """Newest first."""
+        return sorted(self.by_hash.get(spec_hash, []), key=lambda v: v[1], reverse=True)
+
+
+def _json(text: str) -> object:
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return None
+
+
+def git_prior_index(root: Path) -> PriorIndex:
+    """Every committed version of every ``prior.json`` under the research tree, on the
+    checked-out branch, plus the priors on disk now."""
 
     def git(*args: str) -> subprocess.CompletedProcess:
         return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
 
-    def read(spec_dir: str) -> Tuple[List[Version], bool]:
-        rel = f"{spec_dir}/{PRIOR_FILE}"
-        on_disk = (root / rel).exists()
-        log = git("log", "--format=%H %cI", "--", rel)
-        versions: List[Version] = []
-        if log.returncode != 0:
-            return versions, on_disk
+    index = PriorIndex()
+    log = git("log", "--format=@@ %H %cI", "--name-only", "--", PRIOR_PATHSPEC)
+    if log.returncode == 0:
+        commit, committed_at = "", None
         for line in log.stdout.splitlines():
-            if not line.strip():
-                continue
-            commit, when = line.split(maxsplit=1)
-            committed_at = utc(datetime.fromisoformat(when.strip()))
-            shown = git("show", f"{commit}:{rel}")
-            if shown.returncode != 0:  # the commit deleted the file
-                continue
+            line = line.strip()
+            if line.startswith("@@ "):
+                _, commit, when = line.split(maxsplit=2)
+                committed_at = utc(datetime.fromisoformat(when))
+            elif line and commit and committed_at is not None:
+                shown = git("show", f"{commit}:{line}")
+                if (
+                    shown.returncode == 0
+                ):  # not when the commit deleted or moved the file
+                    index.add(_json(shown.stdout), committed_at)
+    research = root / RESEARCH_DIR
+    if research.is_dir():
+        for path in research.rglob(PRIOR_FILE):
             try:
-                versions.append((json.loads(shown.stdout), committed_at))
-            except json.JSONDecodeError:
-                versions.append((None, committed_at))
-        return versions, on_disk
-
-    return read
+                raw = _json(path.read_text())
+            except OSError:
+                continue
+            if isinstance(raw, dict) and isinstance(raw.get("spec_hash"), str):
+                index.on_disk.add(raw["spec_hash"])
+    return index
 
 
 def _judge(
-    versions: List[Version], on_disk: bool, spec_hash: str, trial_at: datetime
+    versions: List[Version],
+    on_disk: bool,
+    other_hash: bool,
+    spec_hash: str,
+    trial_at: datetime,
 ) -> Tuple[Optional[float], str, str]:
     """(pass probability, source, status) of the newest valid prior committed before the trial."""
     if not versions:
-        return None, "", "prior not committed" if on_disk else "no prior"
+        if on_disk:
+            return None, "", "prior not committed"
+        if other_hash:
+            return None, "", "prior written for another spec hash"
+        return None, "", "no prior"
     late = False
     for raw, committed_at in versions:  # newest first
         try:
@@ -126,32 +178,55 @@ def _judge(
     return None, "", "no valid prior for this spec hash"
 
 
-def build_trials(
-    rows: Sequence[LedgerRow], specs: Sequence[SpecFile], read_prior: PriorReader
-) -> List[Trial]:
-    """One trial per spec hash (rows oldest first), judged against its committed priors."""
+def _first_and_latest(
+    rows: Sequence[LedgerRow],
+) -> Tuple[Dict[str, LedgerRow], Dict[str, LedgerRow]]:
+    """Each trial's first and latest ledger row; re-run rows are not trials."""
     first: Dict[str, LedgerRow] = {}
     latest: Dict[str, LedgerRow] = {}
     for row in rows:
-        if row.created_at is None:
+        if row.created_at is None or is_rerun(row.spec_hash):
             continue
-        first.setdefault(row.spec_hash, row)
-        latest[row.spec_hash] = row
-    where = {s.spec_id: (str(PurePosixPath(s.path).parent), s.kind) for s in specs}
+        at = utc(row.created_at)
+        if row.spec_hash not in first or at < utc(first[row.spec_hash].created_at):
+            first[row.spec_hash] = row
+        if row.spec_hash not in latest or at >= utc(latest[row.spec_hash].created_at):
+            latest[row.spec_hash] = row
+    return first, latest
+
+
+def build_trials(
+    rows: Sequence[LedgerRow], specs: Sequence[SpecFile], priors: PriorIndex
+) -> List[Trial]:
+    """One trial per spec hash, judged against the priors committed for that hash."""
+    first, latest = _first_and_latest(rows)
+    kind_by_hash: Dict[str, str] = {}
+    kind_by_id: Dict[str, str] = {}
+    for s in specs:
+        kind_by_hash.setdefault(s.spec_hash, s.kind)
+        kind_by_id.setdefault(s.spec_id, s.kind)
     trials = []
     for spec_hash, row in first.items():
         trial_at = utc(row.created_at)
-        spec_dir, kind = where.get(row.signal_id, ("", "unknown"))
-        if spec_dir:
-            versions, on_disk = read_prior(spec_dir)
-            prob, source, status = _judge(versions, on_disk, spec_hash, trial_at)
-        else:
-            prob, source, status = None, "", "no spec file with this id"
+        versions = priors.versions(spec_hash)
+        prob, source, status = _judge(
+            versions,
+            spec_hash in priors.on_disk,
+            row.signal_id in priors.spec_ids,
+            spec_hash,
+            trial_at,
+        )
+        prior_kind = next(
+            (str(raw["spec_kind"]) for raw, _ in versions if raw.get("spec_kind")), ""
+        )
         trials.append(
             Trial(
                 signal_id=row.signal_id,
                 spec_hash=spec_hash,
-                kind=kind,
+                kind=kind_by_hash.get(spec_hash)
+                or kind_by_id.get(row.signal_id)
+                or prior_kind
+                or "unknown",
                 first_at=trial_at,
                 verdict=latest[spec_hash].verdict or "",
                 pass_probability=prob,
@@ -164,13 +239,8 @@ def build_trials(
 
 def trials_in_week(rows: Sequence[LedgerRow], monday: date) -> int:
     """Spec hashes whose first ledger row falls in the week (the DX23 trial count)."""
-    seen, count = set(), 0
-    for row in rows:
-        if row.created_at is None or row.spec_hash in seen:
-            continue
-        seen.add(row.spec_hash)
-        count += week_start(row.created_at) == monday
-    return count
+    first, _ = _first_and_latest(rows)
+    return sum(week_start(row.created_at) == monday for row in first.values())
 
 
 def recent_weeks(now: datetime, n: int) -> List[date]:
@@ -250,7 +320,7 @@ def scoreboard(
     if rows is None:
         return None, why
     specs, errors = sources.read_specs()
-    trials = build_trials(rows, specs, git_prior_reader(repo_root()))
+    trials = build_trials(rows, specs, git_prior_index(repo_root()))
     summaries = summarize(trials, recent_weeks(now, weeks))
     return {
         "generated_at": now.isoformat(),

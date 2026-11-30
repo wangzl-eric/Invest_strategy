@@ -285,6 +285,11 @@ class Prior(BaseModel):
                 raise ValueError("a table prior states expected_ic and ic_source")
             if self.universe not in UNIVERSES or self.scope is None:
                 raise ValueError("a table prior names a studied universe and a scope")
+        elif self.test == "screen":
+            raise ValueError(
+                "the UP-8 table covers every quick screen: a manual pass probability is "
+                "only for a test the tables do not cover"
+            )
         if self.written_at.tzinfo is None:
             raise ValueError("written_at needs a timezone")
         return self
@@ -357,6 +362,11 @@ def write_prior(
         written_by=written_by or os.environ.get("CLAUDE_CODE_SESSION_ID", "local"),
     )
     if manual_probability is not None:
+        if info.covered:
+            raise PriorError(
+                f"the UP-8 {info.test} table covers this test: give --ic and --ic-source; "
+                "its pass probability is read off the table, never typed"
+            )
         if not manual_method.strip():
             raise PriorError("a manual pass probability needs its reasoning (--method)")
         prior = parse_prior(

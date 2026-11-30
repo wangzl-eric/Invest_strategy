@@ -58,8 +58,13 @@ def _plan_check(args: argparse.Namespace) -> int:
         )
         return 2
     n_open = sum(g.status == "open" for g in plan.goals)
+    waits = (
+        " (not begun: trial goals wait until then)"
+        if week_start(datetime.now(timezone.utc)) < plan.week_start
+        else ""
+    )
     print(
-        f"OK: week {plan.week_start}, trial cap {plan.trial_cap}, "
+        f"OK: week {plan.week_start}{waits}, trial cap {plan.trial_cap}, "
         f"{n_open} of {len(plan.goals)} goals open, {len(plan.questions)} owner questions"
     )
     return 0
@@ -79,21 +84,25 @@ def _next(args: argparse.Namespace) -> int:
             json.dumps({"goal": None, "fallback": True, "reason": "the plan is stale"})
         )
         return 2
-    now = datetime.now(timezone.utc)
+    this_week = week_start(datetime.now(timezone.utc))
     rows, why = sources.read_ledger()
-    used: Optional[int] = None
-    note = ""
+    used: Optional[int] = None if rows is None else trials_in_week(rows, this_week)
     if rows is None:
         note = f"signal ledger unreadable ({why}): trial goals are held"
+    elif this_week < plan.week_start:
+        note = (
+            f"the plan is written for the week of {plan.week_start}: "
+            "its trial goals wait until then"
+        )
     else:
-        used = trials_in_week(rows, week_start(now))
-    goal = next_goal(plan, plan.trial_cap if used is None else used)
+        note = ""
+    goal = next_goal(plan, plan.trial_cap if note or used is None else used)
     print(
         json.dumps(
             {
                 "goal": goal.model_dump(mode="json") if goal else None,
                 "fallback": False,
-                "week_start": week_start(now).isoformat(),
+                "week_start": this_week.isoformat(),
                 "trials_this_week": used,
                 "trial_cap": plan.trial_cap,
                 "note": note,
