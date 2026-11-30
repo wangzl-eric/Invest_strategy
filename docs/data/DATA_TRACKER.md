@@ -40,7 +40,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
-| `fred/macro/global/native` | success 2026-11-09 · rows 205,708, sessions 1919-01-01 → 2026-11-09 | WARN 2026-11-09 | WARN 2026-11-17 | FRED-KI-1, FRED-KI-2 |
+| `fred/macro/global/native` | success 2026-11-29 · rows 212,499, sessions 1919-01-01 → 2026-11-30 | WARN 2026-11-29 | WARN 2026-11-17 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
@@ -89,6 +89,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `ingest success` `yfinance/corporate_actions/etf_us/1d` — rows 9,165 (dividends, capital gains, splits; 114 symbols) ([ref](../../data_lake/clean/yfinance/bars/etf_us/1d/_ingest_manifest.json))
 - `verify WARN` `yfinance/bars/etf_us/1d` — sessions 616,324, 114 symbols; symbols with FAIL 0; golden 6/6; IBKR cross-check (L5.6) runs separately ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-29/report.json))
 - `note` `yfinance/bars/etf_us/1d` — 2026-11-29 full re-ingest (114 symbols, sessions to 2026-11-27): the 48 stale-ended symbols now end 2026-11-27; QUAL's 4-for-1 split (ex 2026-11-05) is in corporate actions, which clears the L5.6 QUAL FAIL cause. All 114 L7 revisions are the single session 2026-11-18: the bar captured intraday by the 2026-11-18 23:38 SGT attempt, now replaced by the final bar. Verify WARN, no FAIL, golden 6/6. ([ref](../../data/verification/yfinance/bars/etf_us/2026-11-29/report.md))
+- `ingest success` `fred/macro/global/native` — rows 212,499, sessions 1919-01-01 → 2026-11-30 ([ref](../../data_lake/clean/fred/macro/global/native/_ingest_manifest.json))
+- `verify WARN` `fred/macro/global/native` — observations 212,499, 45 series; T10Y2Y identity 0.9998; ZQ vs DFF within 0.5bp 1.0; golden 3/3 ([ref](../../data/verification/fred/macro/global/2026-11-30/report.json))
+- `note` `fred/macro/global/native` — 2026-11-30 (research autopilot run 22 am, IDEA-063): added DFII10 (10y TIPS real yield, H.15 daily from 2003, lag 1d) and EXPINF10YR (Cleveland Fed model 10y expected inflation, monthly from 1982, lag 30d, conservative for a mid-month release); full re-ingest of 45 series; verify_fred WARN, no FAIL, both new series clean (no gap, staleness or range flag). Known-answer check: T10YIE = DGS10 - DFII10 within 0.011 on 5,979 of 5,979 common dates (max 0.000). EXPINF10YR is the latest model vintage, not real-time vintages (the model is re-estimated). Other WARNs are the known gaps/short-history exceptions of the 2026-11-09 sign-off. Awaiting owner sign-off; any test on them is PROVISIONAL. ([ref](../../data/verification/fred/macro/global/2026-11-30/report.md))
 
 ### 2026-11-18
 

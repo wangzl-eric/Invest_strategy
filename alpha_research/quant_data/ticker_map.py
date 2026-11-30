@@ -182,6 +182,20 @@ _FRED_ENTRIES: list[dict] = [
         "aliases": ("breakeven inflation", "tips spread", "inflation expectations"),
     },
     {
+        "id": "DFII10",
+        "name": "Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity, Inflation-Indexed",
+        "aliases": ("10y real yield", "tips yield", "dfii10"),
+    },
+    {
+        "id": "EXPINF10YR",
+        "name": "10-Year Expected Inflation (Cleveland Fed model)",
+        "aliases": (
+            "cleveland fed expected inflation",
+            "model inflation expectation",
+            "expinf10yr",
+        ),
+    },
+    {
         "id": "IORB",
         "name": "Interest on Reserve Balances",
         "aliases": ("iorb", "interest on reserves"),
@@ -464,6 +478,8 @@ def auto_detect_source(ticker: str) -> str:
         "DFF",
         "IORB",
         "T10YIE",
+        "DFII",
+        "EXPINF",
     )
     if any(t.startswith(p) for p in fred_prefixes):
         return "fred"
