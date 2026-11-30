@@ -18,7 +18,9 @@ import re
 from typing import Iterator, NamedTuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-IDEAS = ROOT / "knowledge/reports/IDEAS.md"
+IDEAS_REL = "knowledge/reports/IDEAS.md"
+# Tests point IDEAS at a temporary copy; paths recorded from it stay canonical (IDEAS_REL).
+IDEAS = ROOT / IDEAS_REL
 BRAIN = ROOT / "knowledge/brain"
 CONCEPTS_DIR = BRAIN / "concepts"
 VERDICTS = BRAIN / "VERDICTS.md"
@@ -112,7 +114,7 @@ def mechanisms() -> Iterator[Atom]:
     """Parse the single-file mechanism pool (knowledge/reports/IDEAS.md)."""
     text = IDEAS.read_text(encoding="utf-8")
     parts = re.split(r'\n<a id="idea-(\d{3})"></a>\n### IDEA-\d{3} · (\S+)\n', text)
-    rel = str(IDEAS.relative_to(ROOT))
+    rel = IDEAS_REL
     for i in range(1, len(parts), 3):
         nnn, slug, body = parts[i], parts[i + 1], parts[i + 2]
         # 2026-11-07: a card ends at the next level-2 section; the last card used to absorb

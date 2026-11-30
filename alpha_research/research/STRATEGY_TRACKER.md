@@ -2716,6 +2716,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: alpha_research/backtests/stats/paper_split.py (new), alpha_research/signals/paper_table.py (new), alpha_research/review/main_table.py (new), alpha_research/review/{pipeline,diagnostics}.py, alpha_research/signals/{screen,report}.py, alpha_research/ideas/funnel.py, alpha_research/research_pack/{report,review_pack}.py, alpha_research/backtests/reporting/professional_report.py, scripts/up22_is_oos_blast_radius.py (new), tests/unit/test_up22_paper_eval.py (new), tests/unit/test_signals_screen.py, docs/plans/2026-11-29_paper_style_evaluation_design.md, docs/plans/2026-11-30_up22_blast_radius.md (new), this tracker
 - Status: IN PROGRESS (PR open)
 
+### 2026-11-30 — RF-AUTO run 23 pm: IDEA-063 data goal finished (FRED DFII10 + EXPINF10YR)
+- Continued run 22's data goal (cut by a usage limit after its commit): the 10-year TIPS real yield (DFII10) and the Cleveland Fed model 10-year expected inflation (EXPINF10YR) were added to the FRED pull with publication lags 1 and 30 days; full re-ingest of 45 series, verify_fred WARN with no FAIL, both new series clean, T10YIE = DGS10 − DFII10 on all 5,979 common dates. Listed for the owner's sign-off.
+- IDEA-063 card: dated data note; two of its three blockers are in the lake; it stays closed at triage and waits for DX42's EDA step and the New York Fed TIPS volume data. No forward return looked at; no trial (week of 2026-11-30: 0 of 3).
+- Process audit: RED, only check 6 (main checkout 20 commits behind origin/main).
+- Files modified: knowledge/reports/IDEAS.md, this tracker (run 22's commit: alpha_research/quant_data/{pit,ticker_map}.py, data/verification/fred/macro/global/2026-11-30/, docs/data/{ledger.jsonl,DATA_TRACKER.md})
+- Status: COMPLETE (data awaiting owner sign-off)
+
 ### 2026-11-30 — UP-21 (DX42): EDA step built, piloted on IDEA-058 and live
 - Built `knowledge/shared/eda/` with this CLI: `python -m knowledge.shared.eda {new,run,summary,check,looks,verify-events}`. It covers:
   - panels P1–P6 and P8;

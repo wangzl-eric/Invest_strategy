@@ -82,6 +82,11 @@ PUBLICATION_LAG_DAYS: Dict[str, int] = {
     "DGS30": 1,
     "T10Y2Y": 1,
     "T10YIE": 1,
+    # 10y TIPS real yield (H.15, daily, 2003+; published next business day) and the
+    # Cleveland Fed model 10y expected inflation (monthly, dated the 1st, released about
+    # mid-month; 30 days is conservative); 2026-11-30, IDEA-063 TIPS liquidity premium
+    "DFII10": 1,
+    "EXPINF10YR": 30,
     "DFF": 1,
     "DTB3": 1,  # risk-free rate for the review's cash leg / excess returns
     "IORB": 1,
