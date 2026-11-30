@@ -56,7 +56,7 @@ Every entry carries a machine-read card under its edge block, so the funnel can 
 |---|---|---|
 | tradable via | `etf` · `futures` · `options` · `signal_only` · `process` | how it would be traded today; `process` = a method that changes research or sizing, never queued as a trade |
 | evidence | `documented` · `novel` | the DSR tier; `novel` (stricter) until the owner sets it — the signal ledger fixes it on the first screen |
-| family | `ts_momentum` · `xs_momentum` · `carry` · `value` · `defensive_vol` · `macro_regime` · `flow_positioning` · `rates_curve` · `credit` · `process` | the predicted correlation family — screens are counted and FDR-corrected per family |
+| family | `ts_momentum` · `xs_momentum` · `carry` · `value` · `defensive_vol` · `macro_regime` · `flow_positioning` · `rates_curve` · `credit` · `mean_reversion` · `process` | the predicted correlation family — screens are counted and FDR-corrected per family |
 | data | `in_lake` · `reachable` · `gap` | read off Testability (≥4 / 3 / ≤2) and checked against it |
 | role | `alpha` · `conditioner` · `risk` · `method` | what the idea is *for* (owner decision 2026-10-24): `alpha` a standalone return stream; `conditioner` a state variable or gate that improves another signal or strategy; `risk` sizing, hedging or drawdown control; `method` a process — only on `tradable via process`, and a `process` card is never `alpha` |
 

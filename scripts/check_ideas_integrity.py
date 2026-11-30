@@ -38,6 +38,7 @@ FAMILIES = {
     "flow_positioning",
     "rates_curve",
     "credit",
+    "mean_reversion",  # DX45 (2026-11-30): candidates from a discovery scan of reverting spreads
     "process",
 }
 DATA_STATES = {"in_lake", "reachable", "gap"}
