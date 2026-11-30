@@ -13,7 +13,7 @@ report can be rebuilt from the repo.
 
 | File | What it is |
 |---|---|
-| `writer.py` | `ReportWriter`: writes the report CSVs in the three shapes the page reads, enforces the exploratory cutoff (no date after 2025-03-25) and the 8 MB file limit, and records `report_manifest.json` |
+| `writer.py` | `ReportWriter`: writes the report CSVs in the three shapes the page reads, enforces the exploratory cutoff (no date after 2025-09-30, DX42) and the 8 MB file limit, and records `report_manifest.json` |
 | `skeleton/index.html` | Page skeleton: styles, chart helpers, and an example of each section type, with `REPLACE` markers |
 | `skeleton/formulas.html` | TeX source for the skeleton's two drop-downs |
 | `render_formulas.js` + `package.json` | Pre-renders the TeX drop-downs to SVG (MathJax 3) and writes them into the page plus `math.js` |
@@ -80,7 +80,7 @@ report can be rebuilt from the repo.
   (`data-source`, `data-field`, `data-where`, optional `data-fmt` with a d3 format). There are no
   literals in markup or arrays in scripts. Method constants such as 21 sessions or the 95th
   percentile are fine.
-- **Embargo**: exploratory data stop at 2025-03-25 (owner decision). `ReportWriter` raises
+- **Embargo**: exploratory data stop at 2025-09-30 (owner decision DX42; 2025-03-25 before 2026-11-30). `ReportWriter` raises
   `EmbargoError` on any later date, including period-end labels: a `W-FRI` or month-end resample
   labels the last bucket after the data, so pass labels through `clip_period_labels`.
 - **The repo is public**: no account data, no absolute local paths, no credentials in the page, the

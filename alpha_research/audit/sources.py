@@ -74,10 +74,13 @@ def read_ledger(session: Any = None) -> Tuple[Optional[List[LedgerRow]], str]:
     """The rows of ``signal_ledger``, oldest first — or ``(None, reason)``.
 
     Selects five columns of that one table. It never calls ``init_db()``, so it creates nothing.
+    EDA predictive looks (verdict ``EDA_LOOK``, UP-21) are counted trials but not screens, so
+    they are left out: no card verdict, pre-check or research pack belongs to them.
     """
     from sqlalchemy import select
     from sqlalchemy.exc import SQLAlchemyError
 
+    from alpha_research.signals.ledger import EDA_LOOK_VERDICT
     from core.models import SignalLedger
 
     own = session is None
@@ -103,6 +106,7 @@ def read_ledger(session: Any = None) -> Tuple[Optional[List[LedgerRow]], str]:
     finally:
         if own:
             session.close()
+    found = [row for row in found if (row.verdict or "") != EDA_LOOK_VERDICT]
     return [
         LedgerRow(
             signal_id=row.signal_id,

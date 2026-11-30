@@ -223,7 +223,7 @@ stock–bond correlation as a candidate input. Design questions go to the owner 
 ## 9. Known gaps and questions for finer studies
 
 Each item is a self-contained study. An exploratory study goes under `knowledge/studies/` (no gates,
-data ≤ 2025-03-25). A test that will decide what goes into a book is a pre-registered trial and
+data ≤ 2025-09-30, DX42). A test that will decide what goes into a book is a pre-registered trial and
 counts toward `n_trials`.
 
 | # | Question | Why it matters | Suggested method |

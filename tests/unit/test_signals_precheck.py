@@ -212,7 +212,7 @@ def test_writer_never_clears_an_uncommitted_spec_but_records_a_hold(spec):
     with pytest.raises(PrecheckRefused, match="cannot clear"):
         write_precheck(spec, ok)  # tmp_path is outside the repository
     assert not precheck_path(spec).exists()
-    held = ok[:-1] + [
+    held = [f for f in ok if f["item"] != "committed"] + [
         {"item": "committed", "result": "hold", "detail": "not committed"}
     ]
     out = write_precheck(spec, held, checker_session="checker-1")
@@ -232,10 +232,36 @@ def test_cli_refuses_a_recorded_screen_and_shows_status(spec, tmp_path, capsys):
     findings = tmp_path / "findings.json"
     findings.write_text(
         json.dumps(
-            [{"item": i, "result": "ok", "detail": "fine"} for i in CHECKLIST[:-1]]
+            [
+                {"item": i, "result": "ok", "detail": "fine"}
+                for i in CHECKLIST
+                if i != "committed"
+            ]
             + [{"item": "committed", "result": "hold", "detail": "not pushed"}]
         )
     )
     assert main(["precheck", "write", str(spec), "--findings", str(findings)]) == 0
     assert "hold  committed: not pushed" in capsys.readouterr().out
     assert yaml.safe_load(spec.read_text())["signal_id"] == "planted"
+
+
+def test_schema_2_needs_the_eda_item_and_schema_1_files_still_load():
+    """UP-21 (DX42): item 7 ``eda`` from schema 2; older pre-checks keep their six items."""
+    from alpha_research.signals.precheck import (
+        CHECKLIST_V1,
+        SCHEMA_VERSION,
+        checklist_for,
+    )
+
+    assert SCHEMA_VERSION == 2 and CHECKLIST == CHECKLIST_V1 + ("eda",)
+    assert checklist_for(1) == CHECKLIST_V1
+    m = _manifest()
+    kw = dict(checker_session="s", commit="c", pushed=True)
+    six = [{"item": i, "result": "ok", "detail": "checked"} for i in CHECKLIST_V1]
+    with pytest.raises(ValueError, match="eda"):
+        make_precheck(m, six, **kw)
+    pc = make_precheck(
+        m, six + [{"item": "eda", "result": "ok", "detail": "not required"}], **kw
+    )
+    old = {**pc.model_dump(), "schema_version": 1, "findings": six}
+    assert type(pc).model_validate(old).status == "clear"

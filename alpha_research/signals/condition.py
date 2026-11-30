@@ -786,7 +786,11 @@ def condition(
     ``precheck.json`` beside ``spec_path``, or ``precheck=`` (an object or a path).
     """
     from alpha_research.signals.precheck import require_clear
-    from alpha_research.signals.screen import _precheck_receipt, embargo_cutoff
+    from alpha_research.signals.screen import (
+        _precheck_receipt,
+        embargo_cutoff,
+        embargo_rule,
+    )
     from alpha_research.signals.store import signal_runs_root
 
     spec = load_condition_spec(spec_path)
@@ -798,8 +802,8 @@ def condition(
     research_clock = pd.Timestamp(clock).normalize() if clock else cutoff
     if research_clock > cutoff:
         raise ValueError(
-            f"research clock {research_clock.date()} is inside the {cfg.embargo_months()}-month "
-            f"embargo (cutoff {cutoff.date()}); conditional screens never see it"
+            f"research clock {research_clock.date()} is inside the embargo "
+            f"({embargo_rule(cfg)}, cutoff {cutoff.date()}); conditional screens never see it"
         )
     manifest = spec.base_manifest()
     provenance: Dict[str, Any] = {}

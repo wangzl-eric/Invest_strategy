@@ -3,8 +3,8 @@
 A study dashboard (see ``TEMPLATE.md`` next to this file) draws every number from attached CSV
 files. This module writes those files and refuses the two mistakes that are easy to make:
 
-- **Embargo.** Exploratory work uses no data after ``EXPLORATORY_CUTOFF`` (the owner's rule: the
-  last 18 months stay untouched for any strategy's final run). Any date column, or a date index,
+- **Embargo.** Exploratory work uses no data after ``EXPLORATORY_CUTOFF`` (the owner's rule DX42:
+  2025-10-01 onward stays untouched for any strategy's final run). Any date column, or a date index,
   that runs past the cutoff raises. Calendar labels count too: a ``W-FRI`` or month-end resample
   labels the last bucket after the last observation, so clip the label (``clip_period_labels``).
 - **Size.** The dashboard refuses an attached file over 8 MB.
@@ -40,7 +40,7 @@ from typing import Iterable, Mapping
 import numpy as np
 import pandas as pd
 
-EXPLORATORY_CUTOFF = pd.Timestamp("2025-03-25")
+EXPLORATORY_CUTOFF = pd.Timestamp("2025-09-30")  # DX42 fixed cutoff, live 2026-11-30
 MAX_BYTES = 8 * 1024 * 1024
 DATE_NAMES = {"date", "day", "week", "month", "session_date", "peak_date"}
 

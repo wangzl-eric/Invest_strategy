@@ -20,8 +20,10 @@ date: YYYY-MM-DD              # = folder date prefix
 title: Short title
 question: The one question the study asks
 status: active                # active | complete | archived
-data_cutoff: 2025-03-25       # ≤ 2025-03-25 (exploratory embargo) ...
+data_cutoff: 2025-09-30       # ≤ 2025-09-30 (fixed exploratory cutoff, DX42) ...
 # cutoff_override: why        # ... unless this says why not
+# kind: eda                   # an EDA folder (UP-21): needs card, eda_plan.md and eda.md
+# card: IDEA-0NN              # the card this EDA serves (kind: eda only; also listed in ideas)
 inputs:                       # at least one; exactly one of dataset / source each
   - name: SPY, TLT total returns
     dataset: yfinance/bars/etf_us/1d   # lake slug, must be in docs/data/ledger.jsonl

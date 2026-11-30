@@ -1,0 +1,25 @@
+# EDA event list (UP-21, owner DX42, 2026-11-19). Every anchor ≤ the exploratory cutoff 2025-09-30.
+# Check the anchors against lake prices before first use:
+#   python -m knowledge.shared.eda verify-events
+# kind: shock = a one-day anchor with a large move; start / end = the two ends of a longer episode.
+events:
+  - {name: gfc_start,            group: "2008 GFC",  date: 2007-10-09, kind: start, note: "S&P 500 peak; drawdown starts"}
+  - {name: lehman,               group: "2008 GFC",  date: 2008-09-15, kind: shock, note: "Lehman Brothers files"}
+  - {name: gfc_bottom,           group: "2008 GFC",  date: 2009-03-09, kind: end,   note: "S&P 500 trough"}
+  - {name: us_downgrade,         group: "2011-2016", date: 2011-08-08, kind: shock, note: "S&P downgrades the US, euro crisis"}
+  - {name: taper_tantrum,        group: "2011-2016", date: 2013-05-22, kind: shock, note: "Bernanke hints at tapering"}
+  - {name: oil_crash_start,      group: "2011-2016", date: 2014-06-20, kind: start, note: "Brent peak"}
+  - {name: cny_devaluation,      group: "2011-2016", date: 2015-08-11, kind: shock, note: "PBoC devalues the yuan"}
+  - {name: oil_crash_bottom,     group: "2011-2016", date: 2016-02-11, kind: end,   note: "oil trough"}
+  - {name: volmageddon,          group: "2018-2020", date: 2018-02-05, kind: shock, note: "short-vol ETPs collapse"}
+  - {name: q4_2018_start,        group: "2018-2020", date: 2018-10-03, kind: start, note: "Q4 sell-off starts"}
+  - {name: q4_2018_bottom,       group: "2018-2020", date: 2018-12-24, kind: end,   note: "Q4 sell-off trough"}
+  - {name: covid_peak,           group: "2018-2020", date: 2020-02-19, kind: start, note: "pre-COVID peak"}
+  - {name: covid_bottom,         group: "2018-2020", date: 2020-03-23, kind: end,   note: "COVID trough"}
+  - {name: first_hike_2022,      group: "2022-2023", date: 2022-03-16, kind: shock, note: "Fed's first hike of the cycle"}
+  - {name: uk_ldi,               group: "2022-2023", date: 2022-09-23, kind: shock, note: "UK mini-budget, LDI crisis"}
+  - {name: svb,                  group: "2022-2023", date: 2023-03-10, kind: shock, note: "SVB fails"}
+  - {name: yen_carry_unwind,     group: "2024-2025", date: 2024-08-05, kind: shock, note: "BoJ hike, carry unwind, global sell-off"}
+  - {name: us_election_2024,     group: "2024-2025", date: 2024-11-05, kind: shock, note: "US election"}
+  - {name: liberation_day,       group: "2024-2025", date: 2025-04-02, kind: shock, note: "US tariff announcement"}
+  - {name: israel_iran,          group: "2024-2025", date: 2025-06-13, kind: shock, note: "Israel-Iran strikes"}

@@ -9,6 +9,8 @@ reads the family back:
 * **The declared ``n_trials`` is a floor.** Variants tried before the ledger
   existed have no recorded p-value; they enter BH as p = 1, which is the
   conservative choice (it only ever raises the adjusted p).
+* **EDA predictive looks count too.** A P7 look (verdict ``EDA_LOOK``) is one row
+  with its p-value in the card's family, so it enters BH and n_trials like a screen.
 * **The evidence tier is immutable.** The first row of a ``signal_id`` fixes
   it; a later screen declaring another tier is refused.
 
@@ -25,6 +27,10 @@ from sqlalchemy.orm import Session
 
 from alpha_research.backtests.stats.multiple_testing import fdr_correction
 from core.models import SignalLedger as SignalLedgerRow
+
+#: Verdict of an EDA predictive look (P7, UP-21 / DX42): a counted trial in its family's
+#: BH pass and n_trials, but not a screen — no card verdict, no pre-check, no research pack.
+EDA_LOOK_VERDICT = "EDA_LOOK"
 
 
 class EvidenceTierChanged(ValueError):

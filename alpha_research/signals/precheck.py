@@ -39,10 +39,10 @@ from typing import Any, Dict, List, Literal, Optional, Union
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 PRECHECK_FILE = "precheck.json"
 # The fixed checklist (uplift plan §8.6). Every item must be answered in every pre-check.
-CHECKLIST = (
+CHECKLIST_V1 = (
     "look_ahead",  # PIT inputs, truncation test covers the function, nothing pre-shifted
     "n_trials",  # family's specs in the ledger + variants named + forks
     "thesis_match",  # horizon, ts/xs, universe, baseline, one-sign check vs the thesis
@@ -50,6 +50,16 @@ CHECKLIST = (
     "live_sources",  # live / frozen status of each input, frozen ones listed
     "committed",  # spec committed, unmodified and pushed
 )
+# Schema 2 (UP-21, DX42, 2026-11-30): item 7 ``eda`` — the card's EDA exists, its plan was
+# committed first, it covers the chain and failure conditions, and its P7 looks are counted
+# (``python -m knowledge.shared.eda check <card> --spec <spec>``; ``ok`` with "not required"
+# for cards before IDEA-063 and for method cards). Schema-1 files keep the six items.
+CHECKLIST = CHECKLIST_V1 + ("eda",)
+
+
+def checklist_for(schema_version: int) -> tuple:
+    """The items a pre-check of this schema version must answer."""
+    return CHECKLIST_V1 if schema_version < 2 else CHECKLIST
 
 
 class PrecheckError(RuntimeError):
@@ -97,7 +107,7 @@ class Precheck(BaseModel):
     @model_validator(mode="after")
     def _consistent(self) -> "Precheck":
         answered = {f.item for f in self.findings}
-        missing = [i for i in CHECKLIST if i not in answered]
+        missing = [i for i in checklist_for(self.schema_version) if i not in answered]
         if missing:
             raise ValueError(f"checklist items without a finding: {missing}")
         holds = [f.item for f in self.findings if f.result == "hold"]
@@ -338,6 +348,8 @@ def describe(spec_path: Union[str, Path]) -> str:
 
 __all__ = [
     "CHECKLIST",
+    "CHECKLIST_V1",
+    "checklist_for",
     "PRECHECK_FILE",
     "Finding",
     "Precheck",
