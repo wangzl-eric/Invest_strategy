@@ -11,7 +11,12 @@ from knowledge.shared.eda.checks import Result
 
 START, END = "<!-- eda-checks:start -->", "<!-- eda-checks:end -->"
 RESULTS_FILE = "eda_results.json"
-_MARK = {"holds": "holds", "refuted": "**refuted**", "undecided": "undecided", "error": "**error**"}
+_MARK = {
+    "holds": "holds",
+    "refuted": "**refuted**",
+    "undecided": "undecided",
+    "error": "**error**",
+}
 
 
 def _fmt(v: Any) -> str:
@@ -22,42 +27,74 @@ def _fmt(v: Any) -> str:
 
 def implication_table(results: Sequence[Result]) -> str:
     """Markdown table: one row per check; post-hoc checks are listed separately."""
-    head = ("| check | link | implication | refuted if | result | key numbers |\n"
-            "|---|---|---|---|---|---|")
+    head = (
+        "| check | link | implication | refuted if | result | key numbers |\n"
+        "|---|---|---|---|---|---|"
+    )
     pre = [r for r in results if not r.check.post_hoc]
     post = [r for r in results if r.check.post_hoc]
 
     def row(r: Result) -> str:
-        nums = "" if r.outcome is None else ", ".join(f"{k} {_fmt(v)}" for k, v in r.outcome.numbers.items())
+        nums = (
+            ""
+            if r.outcome is None
+            else ", ".join(f"{k} {_fmt(v)}" for k, v in r.outcome.numbers.items())
+        )
         note = "" if r.outcome is None else r.outcome.note
         cell = f"{_MARK[r.status]}" + (f" — {note}" if note else "")
         tier = " (P7)" if r.check.tier == "predictive" else ""
-        return (f"| `{r.check.name}`{tier} | {r.check.link} | {r.check.implication} | "
-                f"{r.check.refuted_if} | {cell} | {nums} |")
+        return (
+            f"| `{r.check.name}`{tier} | {r.check.link} | {r.check.implication} | "
+            f"{r.check.refuted_if} | {cell} | {nums} |"
+        )
 
     out = [head] + [row(r) for r in pre]
     if post:
-        out += ["", "*Post hoc (added after the plan; not primary evidence):*", "", head]
+        out += [
+            "",
+            "*Post hoc (added after the plan; not primary evidence):*",
+            "",
+            head,
+        ]
         out += [row(r) for r in post]
     refuted = [r.check for r in pre if r.status == "refuted"]
-    if refuted:
-        links = ", ".join(sorted({c.link for c in refuted}))
-        out.insert(0, f"> **Refuted:** {', '.join(c.name for c in refuted)} (links: {links}).\n")
+    chain = [c for c in refuted if not c.link.startswith("failure:")]
+    fails = [c for c in refuted if c.link.startswith("failure:")]
+    banner = []
+    if chain:
+        items = ", ".join(f"{c.name} ({c.link})" for c in chain)
+        banner.append(f"> **Chain links refuted:** {items}.")
+    if fails:
+        items = ", ".join(f"{c.name} ({c.link.split(':', 1)[1]})" for c in fails)
+        banner.append(f"> **Failure conditions not found in the data:** {items}.")
+    if banner:
+        out.insert(0, "\n".join(banner) + "\n")
     return "\n".join(out)
 
 
 def results_json(results: Sequence[Result]) -> List[Dict[str, Any]]:
-    return [{"check": r.check.name, "link": r.check.link, "tier": r.check.tier,
-             "post_hoc": r.check.post_hoc, "status": r.status,
-             "numbers": {} if r.outcome is None else r.outcome.numbers,
-             "note": "" if r.outcome is None else r.outcome.note,
-             "error": r.error, "seconds": round(r.seconds, 2)} for r in results]
+    return [
+        {
+            "check": r.check.name,
+            "link": r.check.link,
+            "tier": r.check.tier,
+            "post_hoc": r.check.post_hoc,
+            "status": r.status,
+            "numbers": {} if r.outcome is None else r.outcome.numbers,
+            "note": "" if r.outcome is None else r.outcome.note,
+            "error": r.error,
+            "seconds": round(r.seconds, 2),
+        }
+        for r in results
+    ]
 
 
 def write_results(results: Sequence[Result], folder: Path) -> Path:
     """``eda_results.json`` in the folder, and the table between the markers of ``eda.md``."""
     folder = Path(folder)
-    (folder / RESULTS_FILE).write_text(json.dumps(results_json(results), indent=2, default=str) + "\n")
+    (folder / RESULTS_FILE).write_text(
+        json.dumps(results_json(results), indent=2, default=str) + "\n"
+    )
     md = folder / "eda.md"
     if md.exists():
         text = md.read_text()
@@ -90,5 +127,12 @@ def plan_rows(plan_path: Path) -> List[Dict[str, str]]:
     return rows
 
 
-__all__ = ["END", "RESULTS_FILE", "START", "implication_table", "plan_rows", "results_json",
-           "write_results"]
+__all__ = [
+    "END",
+    "RESULTS_FILE",
+    "START",
+    "implication_table",
+    "plan_rows",
+    "results_json",
+    "write_results",
+]

@@ -69,11 +69,19 @@ _counter = [0]
 
 
 def valid_link(link: str) -> bool:
-    return link in CHAIN or (link.startswith("failure:") and len(link) > len("failure:"))
+    return link in CHAIN or (
+        link.startswith("failure:") and len(link) > len("failure:")
+    )
 
 
-def eda_check(*, link: str, implication: str, refuted_if: str,
-              tier: str = "descriptive", post_hoc: bool = False) -> Callable:
+def eda_check(
+    *,
+    link: str,
+    implication: str,
+    refuted_if: str,
+    tier: str = "descriptive",
+    post_hoc: bool = False,
+) -> Callable:
     """Register a function as one implication of the card's economic chain."""
     if not valid_link(link):
         raise ValueError(f"link {link!r}: use one of {CHAIN} or 'failure:<name>'")
@@ -84,8 +92,19 @@ def eda_check(*, link: str, implication: str, refuted_if: str,
 
     def wrap(fn: Callable) -> Callable:
         _counter[0] += 1
-        setattr(fn, _ATTR, Check(fn.__name__, link, implication.strip(), refuted_if.strip(),
-                                 tier, post_hoc, _counter[0]))
+        setattr(
+            fn,
+            _ATTR,
+            Check(
+                fn.__name__,
+                link,
+                implication.strip(),
+                refuted_if.strip(),
+                tier,
+                post_hoc,
+                _counter[0],
+            ),
+        )
         return fn
 
     return wrap
@@ -96,7 +115,9 @@ def collect(module: ModuleType) -> List[Callable]:
     return sorted(fns, key=lambda f: getattr(f, _ATTR).order)
 
 
-def run_checks(module: ModuleType, ctx: Any, only: Optional[List[str]] = None) -> List[Result]:
+def run_checks(
+    module: ModuleType, ctx: Any, only: Optional[List[str]] = None
+) -> List[Result]:
     """Run every registered check of ``module`` (or the named ones) against ``ctx``."""
     out: List[Result] = []
     for fn in collect(module):
@@ -107,11 +128,24 @@ def run_checks(module: ModuleType, ctx: Any, only: Optional[List[str]] = None) -
         try:
             res = fn(ctx)
             if not isinstance(res, Outcome):
-                raise TypeError(f"{chk.name} returned {type(res).__name__}, not Outcome")
+                raise TypeError(
+                    f"{chk.name} returned {type(res).__name__}, not Outcome"
+                )
             out.append(Result(chk, res, seconds=time.time() - t0))
         except Exception:  # noqa: BLE001 — a failed check is reported, not fatal
-            out.append(Result(chk, None, traceback.format_exc(limit=3), time.time() - t0))
+            out.append(
+                Result(chk, None, traceback.format_exc(limit=3), time.time() - t0)
+            )
     return out
 
 
-__all__ = ["CHAIN", "Check", "Outcome", "Result", "collect", "eda_check", "run_checks", "valid_link"]
+__all__ = [
+    "CHAIN",
+    "Check",
+    "Outcome",
+    "Result",
+    "collect",
+    "eda_check",
+    "run_checks",
+    "valid_link",
+]

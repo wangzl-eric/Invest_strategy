@@ -1,0 +1,141 @@
+[
+  {
+    "check": "skew_rank_persistence",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rho_21": 0.8749575469124022,
+      "rho_63": 0.695983038857437,
+      "rho_126": 0.4838911926431302,
+      "rho_252": 0.19726286618965644,
+      "t_63": 29.200314362615316,
+      "placebo_63": -0.002418785470811467
+    },
+    "note": "the ranking persists for months",
+    "error": null,
+    "seconds": 0.15
+  },
+  {
+    "check": "volume_after_jumps",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "n_up": 548,
+      "n_down": 749,
+      "abn_vol_up": 1.8401578442931854,
+      "abn_vol_down": 2.019699843503635,
+      "diff": -0.17954199921044967,
+      "t": -2.773932510733516,
+      "day0_up": 2.895802945986124,
+      "day0_down": 2.850873433693158
+    },
+    "note": "down-jumps draw as much or more volume than up-jumps (no sign of lottery buying)",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "skew_not_relabelled",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rho_vol_252": 0.1774674033515374,
+      "rho_beta_spy_252": 0.1597652238619707,
+      "rho_mom_12_1": 0.09175118854068283,
+      "residual_share": 0.41390428738635165
+    },
+    "note": "most of the ranking is its own",
+    "error": null,
+    "seconds": 0.33
+  },
+  {
+    "check": "same_window_skew_vs_sharpe",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "mean_spearman": 0.043014763195633327,
+      "t": 0.6368511875474441,
+      "years": 19,
+      "share_negative": 0.47368421052631576
+    },
+    "note": "positively skewed assets did as well or better",
+    "error": null,
+    "seconds": 0.04
+  },
+  {
+    "check": "crash_comovement",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "neg_corr_in": 0.33674747241349967,
+      "neg_corr_out": 0.28828193342734143,
+      "neg_rise": 0.04846553898615824,
+      "pos_corr_in": 0.176334910276788,
+      "pos_corr_out": 0.17673597797682306,
+      "pos_rise": -0.00040106770003506265,
+      "neg_third": "EMB, USO, SLV, GSG, IWM, LQD",
+      "pos_third": "EEM, IEF, TIP, CPER, HYG, SHY"
+    },
+    "note": "the negative-skew third locks together in crashes",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "single_day_dominance",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "share_in": 0.17852981391266,
+      "share_out": 0.16407287783350832,
+      "ratio": 1.0881128939167006,
+      "rho21_in": 0.7202195207163885,
+      "rho21_out": 0.8882299073477877,
+      "days_in": 383
+    },
+    "note": "single days do not dominate more in spikes",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "post_publication",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "disp_pre": 0.49717213326750065,
+      "disp_post": 0.413638620597117,
+      "rho63_pre": 0.6825004138386596,
+      "rho63_post": 0.7129624575094079,
+      "disp_ratio": 0.8319827136702391
+    },
+    "note": "the score flattened or churned more after 2021",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "not_a_fixed_ordering",
+    "link": "failure:fixed_trait",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "fixed_etf_share": 0.11276585929572357,
+      "class_by_date_share": 0.39038937910803756
+    },
+    "note": "the ranking moves; it is not a static allocation",
+    "error": null,
+    "seconds": 0.01
+  }
+]

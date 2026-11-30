@@ -18,7 +18,9 @@ from pathlib import Path
 
 
 def _load_checks(folder: Path):
-    spec = importlib.util.spec_from_file_location(f"eda_checks_{folder.name}", folder / "checks.py")
+    spec = importlib.util.spec_from_file_location(
+        f"eda_checks_{folder.name}", folder / "checks.py"
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
     return mod
@@ -27,15 +29,23 @@ def _load_checks(folder: Path):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m knowledge.shared.eda")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("new"); p.add_argument("card"); p.add_argument("--slug", required=True)
+    p = sub.add_parser("new")
+    p.add_argument("card")
+    p.add_argument("--slug", required=True)
     p.add_argument("--title", default="")
-    p = sub.add_parser("run"); p.add_argument("folder", type=Path)
+    p = sub.add_parser("run")
+    p.add_argument("folder", type=Path)
     p.add_argument("--only", nargs="*")
-    p = sub.add_parser("summary"); p.add_argument("folder", type=Path); p.add_argument("card")
+    p = sub.add_parser("summary")
+    p.add_argument("folder", type=Path)
+    p.add_argument("card")
     p.add_argument("--title", default="")
-    p = sub.add_parser("check"); p.add_argument("card"); p.add_argument("--spec", type=Path)
+    p = sub.add_parser("check")
+    p.add_argument("card")
+    p.add_argument("--spec", type=Path)
     p.add_argument("--json", action="store_true")
-    p = sub.add_parser("looks"); p.add_argument("card")
+    p = sub.add_parser("looks")
+    p.add_argument("card")
     sub.add_parser("verify-events")
     a = ap.parse_args(argv)
 
@@ -43,8 +53,10 @@ def main(argv=None) -> int:
         from knowledge.shared.eda.scaffold import new_eda
 
         folder = new_eda(a.card, a.slug, a.title)
-        print(f"created {folder}\nnext: fill eda_plan.md, commit it, add an *eda:* line to {a.card} "
-              f"linking ../studies/{folder.name}/, then write checks.py and run the notebook")
+        print(
+            f"created {folder}\nnext: fill eda_plan.md, commit it, add an *eda:* line to {a.card} "
+            f"linking ../studies/{folder.name}/, then write checks.py and run the notebook"
+        )
         return 0
     if a.cmd == "run":
         from knowledge.shared.eda.checks import run_checks
@@ -69,7 +81,10 @@ def main(argv=None) -> int:
         if a.json:
             print(json.dumps(res, indent=2))
         else:
-            print(f"{a.card}: eda {res['status'].upper()}" + ("" if res["required"] else " (not required)"))
+            print(
+                f"{a.card}: eda {res['status'].upper()}"
+                + ("" if res["required"] else " (not required)")
+            )
             for f in res["findings"]:
                 print(f"  [{f['result']}] {f['detail']}")
         return 1 if res["status"] == "hold" else 0

@@ -46,10 +46,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
-| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | — |
+| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (12)
+## Open known issues (13)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -80,8 +80,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: none (not published); keep the gap explicit, never interpolate
 - **VA-008** (`official/auctions/us_treasury/native`, vendor, since 2026-11-03) — Treasury results press release R_20090126_1 (13-week bill 912795L66, auction 2009-01-26) does not add up: primary dealer + direct + indirect accepted = $26,385,980,500 but total competitive is printed $26,395,980,500 ($10mn). Fiscal Data reproduces the release as published; total-accepted identity and SOMA are intact.
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
+- **ETF-KI-2** (`yfinance/bars/etf_us/1d`, issue, since 2026-11-30) — CPER bad print 2014-12-04: close 13.05 (19.52 the day before, 19.56 the day after) on zero volume, so a -33% day then +50%; found by the IDEA-058 EDA (UP-21 pilot). Any 252-session moment of CPER (skew, kurtosis, vol) carries it until 2015-12; the EDA score jumped to 13 that day.
+  - workaround: Treat CPER 2014-12-04 as missing (forward-fill the close) in research that uses higher moments; the pilot EDA reports it and does not patch the lake.
+  - fix: Re-pull CPER from a second source (IBKR) for 2014-12 and replace the row, or add a zero-volume / reversal filter to QC preflight.
 
 ## Log
+
+### 2026-11-30
+
+- `issue` `yfinance/bars/etf_us/1d` **ETF-KI-2** — CPER bad print 2014-12-04: close 13.05 (19.52 the day before, 19.56 the day after) on zero volume, so a -33% day then +50%; found by the IDEA-058 EDA (UP-21 pilot). Any 252-session moment of CPER (skew, kurtosis, vol) carries it until 2015-12; the EDA score jumped to 13 that day. ([ref](../../knowledge/studies/2026-11-30_eda_idea058_neg_skew/eda.md))
 
 ### 2026-11-29
 

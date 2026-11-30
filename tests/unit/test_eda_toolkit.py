@@ -26,7 +26,9 @@ pytestmark = pytest.mark.unit
 def panel():
     rng = np.random.default_rng(0)
     idx = pd.bdate_range("2015-01-01", "2020-12-31")
-    ret = pd.DataFrame(rng.normal(0, 0.01, (len(idx), 6)), index=idx, columns=list("ABCDEF"))
+    ret = pd.DataFrame(
+        rng.normal(0, 0.01, (len(idx), 6)), index=idx, columns=list("ABCDEF")
+    )
     close = 100 * (1 + ret).cumprod()
     return ret, close
 
@@ -64,7 +66,10 @@ def test_mean_nw_and_row_spearman(panel):
     ret, _ = panel
     ic = row_spearman(ret, ret)
     assert np.allclose(ic.dropna(), 1.0)
-    r = mean_nw(pd.Series(np.full(500, 0.1) + np.random.default_rng(2).normal(0, 0.01, 500)), lags=5)
+    r = mean_nw(
+        pd.Series(np.full(500, 0.1) + np.random.default_rng(2).normal(0, 0.01, 500)),
+        lags=5,
+    )
     assert r["t"] > 10
 
 
@@ -78,16 +83,22 @@ def test_p1_audit_flags_gap_and_duplicate(panel):
     bad["F"] = bad["E"]
     out = P.audit({"close": bad}, score=ret.rolling(21).mean())
     cov = out["inputs"]["close"]["coverage"]
-    assert cov.loc["A", "interior_missing"] == 30 and cov.loc["B", "interior_missing"] == 0
-    assert ("E", "F") in [tuple(sorted(d)) for d in out["inputs"]["close"]["duplicates"]]
+    assert (
+        cov.loc["A", "interior_missing"] == 30 and cov.loc["B", "interior_missing"] == 0
+    )
+    assert ("E", "F") in [
+        tuple(sorted(d)) for d in out["inputs"]["close"]["duplicates"]
+    ]
     acf = P.acf(ret["A"])
     assert set(acf.index) == {1, 5, 21, 63}
 
 
 def test_p4_breaks_find_a_mean_shift():
     rng = np.random.default_rng(3)
-    s = pd.Series(np.r_[rng.normal(0, 1, 800), rng.normal(1.5, 1, 800)],
-                  index=pd.bdate_range("2010-01-01", periods=1600))
+    s = pd.Series(
+        np.r_[rng.normal(0, 1, 800), rng.normal(1.5, 1, 800)],
+        index=pd.bdate_range("2010-01-01", periods=1600),
+    )
     out = P.mean_breaks(s, max_breaks=2, min_size=252)
     assert out["breaks"], out
     assert abs((pd.Timestamp(out["breaks"][0]) - s.index[800]).days) < 120
@@ -115,11 +126,17 @@ def test_p8_redundancy_detects_copy(panel):
 def _module():
     mod = types.ModuleType("card_checks")
 
-    @C.eda_check(link="who", implication="leaders persist", refuted_if="rank corr < 0.2")
+    @C.eda_check(
+        link="who", implication="leaders persist", refuted_if="rank corr < 0.2"
+    )
     def persist(ctx):
         return C.Outcome("holds", {"rho": 0.61}, "stable")
 
-    @C.eda_check(link="failure:vix_high", implication="breaks in stress", refuted_if="no difference")
+    @C.eda_check(
+        link="failure:vix_high",
+        implication="breaks in stress",
+        refuted_if="no difference",
+    )
     def stress(ctx):
         return C.Outcome("refuted", {"diff": 0.0})
 
@@ -140,7 +157,7 @@ def test_run_checks_and_table(tmp_path):
     results = C.run_checks(_module(), ctx=None)
     assert [r.status for r in results] == ["holds", "refuted", "error"]
     table = R.implication_table(results)
-    assert table.startswith("> **Refuted:** stress")
+    assert "**Failure conditions not found in the data:** stress (vix_high)" in table
     assert "Post hoc" in table and "`persist`" in table
     (tmp_path / "eda.md").write_text(f"x\n{R.START}\nPLACEHOLDER\n{R.END}\ny\n")
     R.write_results(results, tmp_path)
@@ -158,24 +175,42 @@ def test_plan_rows_reads_template():
 # ------------------------------------------------------------------ predictive (P7)
 
 
-def _plan(tmp_path, looks=("P7-1: does skew rank predict 21d return, horizon 21 sessions, cross_sectional",)):
+def _plan(
+    tmp_path,
+    looks=(
+        "P7-1: does skew rank predict 21d return, horizon 21 sessions, cross_sectional",
+    ),
+):
     p = tmp_path / "eda_plan.md"
-    p.write_text("# plan\n\n## 4. P7 predictive looks\n\n" + "\n".join(f"- {x}" for x in looks) + "\n")
+    p.write_text(
+        "# plan\n\n## 4. P7 predictive looks\n\n"
+        + "\n".join(f"- {x}" for x in looks)
+        + "\n"
+    )
     return p
 
 
 def _look(i=1, h=21):
-    return PR.Look(card="IDEA-999", look_id=f"P7-{i}", family="test_family_eda",
-                   evidence_tier="novel", horizon=h, question="q")
+    return PR.Look(
+        card="IDEA-999",
+        look_id=f"P7-{i}",
+        family="test_family_eda",
+        evidence_tier="novel",
+        horizon=h,
+        question="q",
+    )
 
 
 def test_declared_looks(tmp_path):
     assert PR.declared_looks(_plan(tmp_path)) == {
-        "P7-1": "does skew rank predict 21d return, horizon 21 sessions, cross_sectional"}
+        "P7-1": "does skew rank predict 21d return, horizon 21 sessions, cross_sectional"
+    }
 
 
 def test_forward_returns_start_next_session():
-    r = pd.DataFrame({"A": [0.1, 0.2, 0.3, 0.4]}, index=pd.bdate_range("2020-01-01", periods=4))
+    r = pd.DataFrame(
+        {"A": [0.1, 0.2, 0.3, 0.4]}, index=pd.bdate_range("2020-01-01", periods=4)
+    )
     f = PR.forward_returns(r, 2)
     assert f.iloc[0, 0] == pytest.approx(1.2 * 1.3 - 1)
 
@@ -185,7 +220,9 @@ def test_run_look_records_once_and_caps(tmp_path, panel, test_db):
     ledger = SignalLedger(session=test_db)
     plan = _plan(tmp_path, [f"P7-{i}: q{i}" for i in range(1, 5)])
     score = ret.rolling(63).mean()
-    kw = dict(plan_path=plan, ledger=ledger, require_committed=False, clock="2020-12-31")
+    kw = dict(
+        plan_path=plan, ledger=ledger, require_committed=False, clock="2020-12-31"
+    )
 
     with pytest.raises(PR.LookRefused):
         PR.run_look(_look(9), score, ret, **kw)  # not declared
@@ -205,15 +242,28 @@ def test_run_look_records_once_and_caps(tmp_path, panel, test_db):
 def test_run_look_refuses_uncommitted_plan(tmp_path, panel, test_db):
     ret, _ = panel
     with pytest.raises(PR.LookRefused):
-        PR.run_look(_look(1), ret, ret, plan_path=_plan(tmp_path), ledger=SignalLedger(session=test_db))
+        PR.run_look(
+            _look(1),
+            ret,
+            ret,
+            plan_path=_plan(tmp_path),
+            ledger=SignalLedger(session=test_db),
+        )
 
 
 def test_audit_ignores_eda_looks(test_db):
     from alpha_research.audit import sources
 
     SignalLedger(session=test_db).record(
-        signal_id="eda:IDEA-999:P7-1", family="f", spec_hash="h" * 64, evidence_tier="novel",
-        primary_horizon=21, research_clock="2020-12-31", verdict=EDA_LOOK_VERDICT, idea_ids="IDEA-999")
+        signal_id="eda:IDEA-999:P7-1",
+        family="f",
+        spec_hash="h" * 64,
+        evidence_tier="novel",
+        primary_horizon=21,
+        research_clock="2020-12-31",
+        verdict=EDA_LOOK_VERDICT,
+        idea_ids="IDEA-999",
+    )
     import inspect
 
     assert "EDA_LOOK_VERDICT" in inspect.getsource(sources.read_ledger)
@@ -256,8 +306,15 @@ def test_scaffold_creates_valid_eda_study(tmp_path):
     from knowledge.shared import study_registry as reg
     from knowledge.shared.eda.scaffold import new_eda
 
-    folder = new_eda("IDEA-070", "test_topic", root=tmp_path, date=pd.Timestamp("2026-11-30").date())
-    assert {p.name for p in folder.iterdir()} >= {"study.yaml", "eda_plan.md", "checks.py", "eda.ipynb"}
+    folder = new_eda(
+        "IDEA-070", "test_topic", root=tmp_path, date=pd.Timestamp("2026-11-30").date()
+    )
+    assert {p.name for p in folder.iterdir()} >= {
+        "study.yaml",
+        "eda_plan.md",
+        "checks.py",
+        "eda.ipynb",
+    }
     meta = yaml.safe_load((folder / "study.yaml").read_text())
     assert meta["kind"] == "eda" and meta["card"] == "IDEA-070"
     assert str(meta["data_cutoff"]) == "2025-09-30"

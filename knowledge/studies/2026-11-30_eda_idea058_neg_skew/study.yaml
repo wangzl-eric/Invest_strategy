@@ -2,7 +2,7 @@ id: 2026-11-30_eda_idea058_neg_skew
 date: 2026-11-30
 title: "EDA: negative skew is paid across asset classes"
 question: "Does the IDEA-058 negative-skew mechanism hold up in the data, link by link? (UP-21 pilot)"
-status: active
+status: complete
 kind: eda
 card: IDEA-058
 data_cutoff: 2025-09-30
@@ -13,7 +13,7 @@ inputs:
   - name: regime states equity_bear, vol_spike, post_2021
     source: alpha_research/signals/regimes.py
     check: unverified
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-058]
-verdict: ""
-next_step: "run checks.py and the notebook; write eda.md"
+verdict: "Mechanism not supported on the 18 ETFs: the skew ordering is stable (63d rank corr 0.70) and its own trait (41% residual), but volume does not chase up-jumps (t -2.8, wrong sign) and same-window skew does not go with Sharpe (+0.04). Found a CPER bad print 2014-12-04 (ETF-KI-2)."
+next_step: "none on the ETF form; the within-class futures form waits on UP-6 data and should use a robust skew"

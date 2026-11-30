@@ -264,7 +264,9 @@ def validate(
         elif card not in (d.get("ideas") or []):
             r.errors.append(f"{where}: card {card} must also be listed in `ideas`")
         if not (study.folder / "eda_plan.md").exists():
-            r.errors.append(f"{where}: an EDA folder needs eda_plan.md (committed before any data run)")
+            r.errors.append(
+                f"{where}: an EDA folder needs eda_plan.md (committed before any data run)"
+            )
         if status == "complete" and not (study.folder / "eda.md").exists():
             r.errors.append(f"{where}: a complete EDA needs eda.md")
     elif card is not None:

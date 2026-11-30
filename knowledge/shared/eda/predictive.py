@@ -77,11 +77,23 @@ def plan_committed(plan_path: Path) -> bool:
     """The plan is committed and has no uncommitted edits."""
     p = Path(plan_path).resolve()
     cwd = p.parent
-    status = subprocess.run(["git", "status", "--porcelain", "--", p.name], cwd=cwd,
-                            capture_output=True, text=True)
-    log = subprocess.run(["git", "log", "-1", "--format=%H", "--", p.name], cwd=cwd,
-                         capture_output=True, text=True)
-    return status.returncode == 0 and not status.stdout.strip() and bool(log.stdout.strip())
+    status = subprocess.run(
+        ["git", "status", "--porcelain", "--", p.name],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+    )
+    log = subprocess.run(
+        ["git", "log", "-1", "--format=%H", "--", p.name],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+    )
+    return (
+        status.returncode == 0
+        and not status.stdout.strip()
+        and bool(log.stdout.strip())
+    )
 
 
 def card_looks(card: str, ledger=None) -> pd.DataFrame:
@@ -91,7 +103,9 @@ def card_looks(card: str, ledger=None) -> pd.DataFrame:
     rows = (ledger or SignalLedger()).family_summary()
     if rows.empty:
         return rows
-    mask = (rows["verdict"] == EDA_LOOK_VERDICT) & rows["signal_id"].str.startswith(f"eda:{card}:")
+    mask = (rows["verdict"] == EDA_LOOK_VERDICT) & rows["signal_id"].str.startswith(
+        f"eda:{card}:"
+    )
     return rows[mask]
 
 
@@ -113,11 +127,18 @@ def statistic(look: Look, score: pd.DataFrame, returns: pd.DataFrame) -> Dict[st
     s = score.iloc[:, 0] if isinstance(score, pd.DataFrame) else score
     f = fwd.iloc[:, 0] if isinstance(fwd, pd.DataFrame) else fwd
     d = pd.concat([s, f], axis=1).dropna()
-    fit = ols_hac(d.iloc[:, 1].to_numpy(), np.column_stack([np.ones(len(d)), d.iloc[:, 0]]),
-                  lags=look.horizon)
+    fit = ols_hac(
+        d.iloc[:, 1].to_numpy(),
+        np.column_stack([np.ones(len(d)), d.iloc[:, 0]]),
+        lags=look.horizon,
+    )
     b, se = float(fit["beta"][1]), float(fit["se"][1])
-    return {"ic_mean": float(d.iloc[:, 0].corr(d.iloc[:, 1], method="spearman")),
-            "slope": b, "t": b / se if se > 0 else float("nan"), "n": len(d)}
+    return {
+        "ic_mean": float(d.iloc[:, 0].corr(d.iloc[:, 1], method="spearman")),
+        "slope": b,
+        "t": b / se if se > 0 else float("nan"),
+        "n": len(d),
+    }
 
 
 def run_look(
@@ -139,31 +160,53 @@ def run_look(
     plan_path = Path(plan_path)
     declared = declared_looks(plan_path)
     if look.look_id not in declared:
-        raise LookRefused(f"{look.look_id} is not declared in the P7 section of {plan_path}")
+        raise LookRefused(
+            f"{look.look_id} is not declared in the P7 section of {plan_path}"
+        )
     if require_committed and not plan_committed(plan_path):
-        raise LookRefused(f"{plan_path} must be committed (and unmodified) before a P7 look")
+        raise LookRefused(
+            f"{plan_path} must be committed (and unmodified) before a P7 look"
+        )
     ledger = ledger if ledger is not None else SignalLedger()
     if record:
         done = card_looks(look.card, ledger)
         if len(done) and look.spec_hash() in set(done["spec_hash"]):
-            raise LookRefused(f"{look.signal_id} was already run; a look is never repeated")
+            raise LookRefused(
+                f"{look.signal_id} was already run; a look is never repeated"
+            )
         if len(done) >= MAX_LOOKS:
-            raise LookRefused(f"{look.card} already used its {MAX_LOOKS} predictive looks")
+            raise LookRefused(
+                f"{look.card} already used its {MAX_LOOKS} predictive looks"
+            )
 
     stat = statistic(look, cut(score, when), cut(returns, when))
     p = norm_sf(stat["t"]) if np.isfinite(stat["t"]) else float("nan")
-    out: Dict[str, Any] = {**asdict(look), "signal_id": look.signal_id,
-                           "spec_hash": look.spec_hash(), "research_clock": str(when.date()),
-                           **stat, "p_value": p, "recorded": False}
+    out: Dict[str, Any] = {
+        **asdict(look),
+        "signal_id": look.signal_id,
+        "spec_hash": look.spec_hash(),
+        "research_clock": str(when.date()),
+        **stat,
+        "p_value": p,
+        "recorded": False,
+    }
     if record:
         ledger.check_tier(look.signal_id, look.evidence_tier)
         bh = ledger.bh_adjust(look.family, look.spec_hash(), p)
         row = ledger.record(
-            signal_id=look.signal_id, family=look.family, spec_hash=look.spec_hash(),
-            evidence_tier=look.evidence_tier, primary_horizon=look.horizon,
-            research_clock=str(when.date()), ic_mean=stat["ic_mean"], ic_tstat=stat["t"],
-            p_value=p, bh_adjusted_p=bh["bh_adjusted_p"], n_family_specs=bh["n_family_specs"],
-            verdict=EDA_LOOK_VERDICT, idea_ids=look.card,
+            signal_id=look.signal_id,
+            family=look.family,
+            spec_hash=look.spec_hash(),
+            evidence_tier=look.evidence_tier,
+            primary_horizon=look.horizon,
+            research_clock=str(when.date()),
+            ic_mean=stat["ic_mean"],
+            ic_tstat=stat["t"],
+            p_value=p,
+            bh_adjusted_p=bh["bh_adjusted_p"],
+            n_family_specs=bh["n_family_specs"],
+            verdict=EDA_LOOK_VERDICT,
+            idea_ids=look.card,
         )
         out.update({"recorded": True, "ledger_id": row["id"], **bh})
         _append(plan_path.parent / LOOKS_FILE, out)
@@ -172,9 +215,24 @@ def run_look(
 
 def _append(path: Path, rec: Dict[str, Any]) -> None:
     rows = json.loads(path.read_text()) if path.exists() else []
-    rows.append({k: (None if isinstance(v, float) and not np.isfinite(v) else v) for k, v in rec.items()})
+    rows.append(
+        {
+            k: (None if isinstance(v, float) and not np.isfinite(v) else v)
+            for k, v in rec.items()
+        }
+    )
     path.write_text(json.dumps(rows, indent=2, default=str) + "\n")
 
 
-__all__ = ["LOOKS_FILE", "Look", "LookRefused", "MAX_LOOKS", "card_looks", "declared_looks",
-           "forward_returns", "plan_committed", "run_look", "statistic"]
+__all__ = [
+    "LOOKS_FILE",
+    "Look",
+    "LookRefused",
+    "MAX_LOOKS",
+    "card_looks",
+    "declared_looks",
+    "forward_returns",
+    "plan_committed",
+    "run_look",
+    "statistic",
+]

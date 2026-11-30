@@ -26,7 +26,10 @@ def load_events(path: Optional[Path] = None) -> pd.DataFrame:
 
 
 def verify_events(
-    returns: pd.Series, events: Optional[pd.DataFrame] = None, window: int = 5, k: float = 2.0
+    returns: pd.Series,
+    events: Optional[pd.DataFrame] = None,
+    window: int = 5,
+    k: float = 2.0,
 ) -> pd.DataFrame:
     """For each anchor, the largest |daily return| within ±``window`` sessions in units of
     the series' full-sample sd. A shock anchor should show a move ≥ ``k`` sd; start and end
@@ -39,19 +42,40 @@ def verify_events(
     for _, ev in events.iterrows():
         pos = r.index.searchsorted(ev["date"])
         if pos >= len(r):
-            rows.append({"event": ev["name"], "ok": False, "detail": "after the series"})
+            rows.append(
+                {"event": ev["name"], "ok": False, "detail": "after the series"}
+            )
             continue
-        seg = r.iloc[max(0, pos - window): pos + window + 1]
+        seg = r.iloc[max(0, pos - window) : pos + window + 1]
         z = float(seg.abs().max() / sd)
         if ev.get("kind") in ("start", "end"):
-            lv = level.iloc[max(0, pos - 3 * window): pos + 3 * window + 1]
+            lv = level.iloc[max(0, pos - 3 * window) : pos + 3 * window + 1]
             here = level.iloc[pos]
-            is_ext = bool(np.isclose(here, lv.max(), rtol=0.03) or np.isclose(here, lv.min(), rtol=0.03))
-            rows.append({"event": ev["name"], "date": r.index[pos].date(), "max_abs_z": z,
-                         "ok": is_ext, "detail": "local extreme of the level" if is_ext else "not a local extreme"})
+            is_ext = bool(
+                np.isclose(here, lv.max(), rtol=0.03)
+                or np.isclose(here, lv.min(), rtol=0.03)
+            )
+            rows.append(
+                {
+                    "event": ev["name"],
+                    "date": r.index[pos].date(),
+                    "max_abs_z": z,
+                    "ok": is_ext,
+                    "detail": "local extreme of the level"
+                    if is_ext
+                    else "not a local extreme",
+                }
+            )
         else:
-            rows.append({"event": ev["name"], "date": r.index[pos].date(), "max_abs_z": z,
-                         "ok": z >= k, "detail": f"largest move {z:.1f} sd"})
+            rows.append(
+                {
+                    "event": ev["name"],
+                    "date": r.index[pos].date(),
+                    "max_abs_z": z,
+                    "ok": z >= k,
+                    "detail": f"largest move {z:.1f} sd",
+                }
+            )
     return pd.DataFrame(rows).set_index("event")
 
 

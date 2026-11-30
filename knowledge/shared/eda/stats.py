@@ -42,7 +42,12 @@ def mean_nw(x: pd.Series, lags: Optional[int] = None) -> Dict[str, float]:
     """Mean of a series with its Newey-West t-statistic."""
     x = pd.Series(x).dropna()
     if len(x) < 3:
-        return {"mean": float("nan"), "se": float("nan"), "t": float("nan"), "n": len(x)}
+        return {
+            "mean": float("nan"),
+            "se": float("nan"),
+            "t": float("nan"),
+            "n": len(x),
+        }
     fit = ols_hac(x.to_numpy(), np.ones((len(x), 1)), lags)
     m, se = float(fit["beta"][0]), float(fit["se"][0])
     return {"mean": m, "se": se, "t": m / se if se > 0 else float("nan"), "n": len(x)}

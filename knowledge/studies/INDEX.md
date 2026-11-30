@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: negative skew is paid across asset classes](2026-11-30_eda_idea058_neg_skew/) | 2026-11-30 | active | 2025-09-30 | [eda_plan.md](2026-11-30_eda_idea058_neg_skew/eda_plan.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
+| [EDA: negative skew is paid across asset classes](2026-11-30_eda_idea058_neg_skew/) | 2026-11-30 | complete | 2025-09-30 | [eda.md](2026-11-30_eda_idea058_neg_skew/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [Crude curve sign and the next month's rolled return, 1983-2024](2026-11-17_crude_curve_sign_replication/) | 2026-11-17 | complete | 2024-04-05 | [README.md](2026-11-17_crude_curve_sign_replication/README.md) | [IDEA-060](../reports/IDEAS.md#idea-060) |
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
@@ -14,11 +14,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: negative skew is paid across asset classes
 
-`2026-11-30_eda_idea058_neg_skew` · active · data to 2025-09-30
+`2026-11-30_eda_idea058_neg_skew` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-058 negative-skew mechanism hold up in the data, link by link? (UP-21 pilot)
-- **Verdict**: —
-- **Next step**: run checks.py and the notebook; write eda.md
+- **Verdict**: Mechanism not supported on the 18 ETFs: the skew ordering is stable (63d rank corr 0.70) and its own trait (41% residual), but volume does not chase up-jumps (t -2.8, wrong sign) and same-window skew does not go with Sharpe (+0.04). Found a CPER bad print 2014-12-04 (ETF-KI-2).
+- **Next step**: none on the ETF form; the within-class futures form waits on UP-6 data and should use a robust skew
 
 | Input | From | Check |
 |---|---|---|

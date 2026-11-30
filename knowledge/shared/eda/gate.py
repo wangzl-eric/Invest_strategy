@@ -38,7 +38,9 @@ IDEAS = REPO / "knowledge" / "reports" / "IDEAS.md"
 #: First card number that needs an EDA (the go-live of UP-21 on 2026-11-30; IDEA-062 was
 #: the last card written before it).
 EDA_REQUIRED_FROM = 63
-_EDA_LINE = re.compile(r"^\*eda:\*.*?\.\./studies/([0-9]{4}-[0-9]{2}-[0-9]{2}_[A-Za-z0-9_.-]+)/", re.M)
+_EDA_LINE = re.compile(
+    r"^\*eda:\*.*?\.\./studies/([0-9]{4}-[0-9]{2}-[0-9]{2}_[A-Za-z0-9_.-]+)/", re.M
+)
 _ROLE = re.compile(r"role `([a-z_]+)`")
 
 
@@ -90,7 +92,9 @@ def _looks_in_md(md: Path) -> Optional[int]:
     return 0 if m.group(1).lower() in ("none", "无") else int(m.group(1))
 
 
-def gate(card: str, spec_path: Optional[Path] = None, ledger=None, ideas: Path = IDEAS) -> Dict[str, Any]:
+def gate(
+    card: str, spec_path: Optional[Path] = None, ledger=None, ideas: Path = IDEAS
+) -> Dict[str, Any]:
     block = card_block(card, ideas)
     findings: List[Dict[str, str]] = []
 
@@ -98,8 +102,11 @@ def gate(card: str, spec_path: Optional[Path] = None, ledger=None, ideas: Path =
         findings.append({"result": result, "detail": detail})
 
     if not eda_required(card, block):
-        add("ok", f"{card} predates the EDA step (first card IDEA-{EDA_REQUIRED_FROM:03d}) or is not "
-                  "an alpha / conditioner card: not required")
+        add(
+            "ok",
+            f"{card} predates the EDA step (first card IDEA-{EDA_REQUIRED_FROM:03d}) or is not "
+            "an alpha / conditioner card: not required",
+        )
         return {"card": card, "required": False, "status": "ok", "findings": findings}
 
     m = _EDA_LINE.search(block)
@@ -126,7 +133,10 @@ def gate(card: str, spec_path: Optional[Path] = None, ledger=None, ideas: Path =
         if not cp or not cm:
             add("hold", "eda_plan.md and eda.md must both be committed")
         elif not is_ancestor(cp, cm):
-            add("hold", f"eda_plan.md ({cp[:8]}) was not committed before eda.md ({cm[:8]})")
+            add(
+                "hold",
+                f"eda_plan.md ({cp[:8]}) was not committed before eda.md ({cm[:8]})",
+            )
         else:
             add("ok", f"plan {cp[:8]} committed before summary {cm[:8]}")
         if spec_path and cm:
@@ -134,7 +144,10 @@ def gate(card: str, spec_path: Optional[Path] = None, ledger=None, ideas: Path =
             if not cs:
                 add("hold", f"{spec_path} is not committed")
             elif not (cm == cs or is_ancestor(cm, cs)):
-                add("hold", f"eda.md ({cm[:8]}) was not committed before the spec ({cs[:8]})")
+                add(
+                    "hold",
+                    f"eda.md ({cm[:8]}) was not committed before the spec ({cs[:8]})",
+                )
             else:
                 add("ok", f"eda.md committed before the spec ({cs[:8]})")
 
@@ -147,11 +160,19 @@ def gate(card: str, spec_path: Optional[Path] = None, ledger=None, ideas: Path =
         if missing:
             add("hold", f"the plan has no implication for: {', '.join(missing)}")
         if got_fail < n_fail:
-            add("hold", f"the thesis lists {n_fail} failure conditions; the plan tests {got_fail}")
+            add(
+                "hold",
+                f"the thesis lists {n_fail} failure conditions; the plan tests {got_fail}",
+            )
         if not missing and got_fail >= n_fail:
-            add("ok", f"plan covers the chain and {got_fail} failure rows ({n_fail} in the thesis)")
+            add(
+                "ok",
+                f"plan covers the chain and {got_fail} failure rows ({n_fail} in the thesis)",
+            )
         text = plan.read_text()
-        unstated = [p for p in ("P2", "P3", "P5", "P6") if not re.search(rf"\b{p}\b", text)]
+        unstated = [
+            p for p in ("P2", "P3", "P5", "P6") if not re.search(rf"\b{p}\b", text)
+        ]
         if unstated:
             add("hold", f"the plan does not say whether {', '.join(unstated)} are used")
 
@@ -160,7 +181,9 @@ def gate(card: str, spec_path: Optional[Path] = None, ledger=None, ideas: Path =
     try:
         held = card_looks(card, ledger)
         n_ledger = len(held)
-    except Exception as exc:  # noqa: BLE001 — a missing ledger is a finding, not a crash
+    except (
+        Exception
+    ) as exc:  # noqa: BLE001 — a missing ledger is a finding, not a crash
         n_ledger = None
         add("hold", f"the signal ledger could not be read ({type(exc).__name__})")
     if n_ledger is not None:
@@ -168,24 +191,44 @@ def gate(card: str, spec_path: Optional[Path] = None, ledger=None, ideas: Path =
         if n_ledger > MAX_LOOKS:
             add("hold", f"{n_ledger} predictive looks in the ledger (cap {MAX_LOOKS})")
         if n_ledger != len(local):
-            add("hold", f"ledger holds {n_ledger} P7 looks, {LOOKS_FILE} lists {len(local)}")
+            add(
+                "hold",
+                f"ledger holds {n_ledger} P7 looks, {LOOKS_FILE} lists {len(local)}",
+            )
         if n_md is None:
             add("hold", "eda.md section 7 has no 'Predictive looks: N' line")
         elif n_md != n_ledger:
-            add("hold", f"eda.md says {n_md} predictive looks, the ledger holds {n_ledger}")
+            add(
+                "hold",
+                f"eda.md says {n_md} predictive looks, the ledger holds {n_ledger}",
+            )
         else:
             add("ok", f"{n_ledger} predictive look(s), ledger = {LOOKS_FILE} = eda.md")
         if spec_path:
             spec = yaml.safe_load(Path(spec_path).read_text()) or {}
             n_trials = int(spec.get("n_trials") or 0)
             if n_trials < n_ledger + 1:
-                add("hold", f"spec n_trials {n_trials} < {n_ledger} P7 looks + this spec")
+                add(
+                    "hold",
+                    f"spec n_trials {n_trials} < {n_ledger} P7 looks + this spec",
+                )
             else:
                 add("ok", f"spec n_trials {n_trials} ≥ {n_ledger} P7 looks + 1")
 
     status = "hold" if any(f["result"] == "hold" for f in findings) else "ok"
-    return {"card": card, "required": True, "status": status, "findings": findings,
-            "folder": str(folder.relative_to(REPO))}
+    return {
+        "card": card,
+        "required": True,
+        "status": status,
+        "findings": findings,
+        "folder": str(folder.relative_to(REPO)),
+    }
 
 
-__all__ = ["EDA_REQUIRED_FROM", "card_block", "eda_required", "failure_conditions", "gate"]
+__all__ = [
+    "EDA_REQUIRED_FROM",
+    "card_block",
+    "eda_required",
+    "failure_conditions",
+    "gate",
+]
