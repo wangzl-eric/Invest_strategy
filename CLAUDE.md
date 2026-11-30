@@ -47,6 +47,11 @@ python -m alpha_research.research_pack index                      # RESEARCH_IND
 make research                                                     # index + browser on :8765 + JupyterLab :8888, prints every link
 make lab                                                          # JupyterLab :8888 with the research-pack save hook
 
+# EDA before a screen (UP-21, DX42): cards IDEA-063+ (alpha / conditioner); plan committed before any data
+python -m knowledge.shared.eda new IDEA-0NN --slug <topic>          # knowledge/studies/<date>_eda_<topic>/ (eda_plan.md, checks.py, eda.ipynb)
+python -m knowledge.shared.eda run <folder>                         # the card's @eda_check analyses → eda_results.json + eda.md table
+python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]       # spec-check item 7 (plan first, chain covered, P7 looks counted)
+
 # Process audit (UP-18): six checks of the research process, red or green, no model
 python -m alpha_research.audit [--notion-experiments N] [--json]  # exit 0 green · 1 a check failed · 2 a check could not run
 
@@ -188,6 +193,12 @@ The mandatory path from idea to pool (philosophy & methodology:
    `python -m alpha_research.signals failtest <spec>` checks the failure conditions against the
    recorded run (every `research_pack build` runs it, and `research_pack check` fails a pack whose
    report or fail test predates the current thesis). Guide: `docs/guides/strategy_thesis.md`.
+   **EDA before the screen (owner decision DX42, UP-21):** an alpha or conditioner card from IDEA-063 on
+   gets an EDA (`knowledge/shared/eda/`, design `docs/plans/2026-11-19_eda_step_design.md`) before its
+   spec: the economic chain (who → pressure → trace → returns, plus each failure condition) as an
+   implication table committed before any data run, the standard panels P1/P4/P8, and at most three
+   counted predictive looks (P7, signal ledger). Exploratory data stop at 2025-09-30; later data is
+   the holdout for the single final run.
 2. Implement the weights-contract entrypoint under `alpha_research/backtests/runners/`:
    `fn(prices, macro, params) -> DataFrame[date × ticker]` of target weights.
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`
@@ -320,8 +331,9 @@ knowledge/
 **Study registry:** every dated study folder has a `study.yaml` (question, status, data cutoff,
 inputs and their check status, report, linked IDEAS cards, verdict, next step; schema in
 `knowledge/studies/TEMPLATE.md`). `python -m knowledge.shared.study_registry {list,show,check,index}`;
-`INDEX.md` is generated, and pre-commit (`check-study-registry`) enforces the schema, the 2025-03-25
-exploratory cutoff (unless `cutoff_override`), reciprocal IDEAS links and INDEX sync.
+`INDEX.md` is generated, and pre-commit (`check-study-registry`) enforces the schema, the 2025-09-30
+exploratory cutoff (DX42; unless `cutoff_override`), reciprocal IDEAS links and INDEX sync, and that a
+`kind: eda` folder has its card, `eda_plan.md` and `eda.md`.
 
 **Integrity:** `brain/` and `reports/IDEAS.md` are machine-indexed into
 `data_lake/brain.sqlite` by `alpha_research/kb_index/` and guarded in
@@ -387,3 +399,11 @@ codebase, and flag any discrepancy directly in the note.
 **Migration to research:** when a study shows promise, capture it as an IDEAS card
 (`knowledge/reports/IDEAS.md`), then follow the formal path in "Strategy Pool & One-Call Review"
 above (proposal → weights-contract runner → manifest → review).
+
+## Working Style (zelin-mode, always on)
+
+The owner's working style is loaded into every session (TOOL-6). CLAUDE.md, the research
+philosophy and the Notion decisions (DX rows) win over anything in it — scheduled research
+autopilot runs keep running without asking (DX11).
+
+@.claude/skills/zelin-mode/SKILL.md

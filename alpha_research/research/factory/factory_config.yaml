@@ -77,7 +77,9 @@ rigor:
   iteration_cap_formal_runs: 3        # per hypothesis version-family, ledger-enforced
   revision_cap_review_rounds: 2
   cooling_period_days: 90             # graveyard cooling before resurrection
-  embargo_months: 18                  # excluded from screens and non-final runs; final run only
+  exploratory_cutoff: "2025-09-30"   # DX42 go-live 2026-11-30: fixed end date of every study, EDA, screen and
+                                    # non-final review; only the single final run sees later data (holdout)
+  embargo_months: 18                  # legacy rolling rule (today - N months); used only if exploratory_cutoff is unset
   fdr_method: benjamini_hochberg      # stats/multiple_testing.py
   fdr_review_cadence: quarterly
   fdr_promotion_freeze_threshold: 0.25

@@ -38,9 +38,11 @@ from alpha_research.quant_data import tracker
 REPO = Path(__file__).resolve().parents[2]
 STUDIES = REPO / "knowledge" / "studies"
 INDEX = "INDEX.md"
-# Owner rule for exploratory work: the last 18 months stay untouched for any strategy's final run.
-# Must equal knowledge.shared.study_dashboard.writer.EXPLORATORY_CUTOFF (a unit test checks it).
-EXPLORATORY_CUTOFF = dt.date(2025, 3, 25)
+# Owner rule for exploratory work (DX42, live 2026-11-30): no study sees data after this fixed date;
+# 2025-10-01 onward stays untouched for any strategy's final run. Must equal
+# knowledge.shared.study_dashboard.writer.EXPLORATORY_CUTOFF and factory_config
+# rigor.exploratory_cutoff (a unit test checks both).
+EXPLORATORY_CUTOFF = dt.date(2025, 9, 30)
 
 FOLDER_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_[A-Za-z0-9_.-]+$")
 IDEA_RE = re.compile(r"^IDEA-\d{3}$")
@@ -59,7 +61,9 @@ REQUIRED = (
     "verdict",
     "next_step",
 )
-OPTIONAL = ("cutoff_override", "notes")
+OPTIONAL = ("cutoff_override", "notes", "kind", "card")
+KINDS = ("study", "eda")
+# An EDA folder (UP-21, DX42): eda_plan.md is committed before the data run, eda.md after.
 INPUT_KEYS = {"name", "dataset", "source", "check", "note"}
 
 
@@ -249,6 +253,24 @@ def validate(
             r.errors.append(
                 f"{tag}: only a lake `dataset` can be `{check}`; use spot-checked or unverified"
             )
+
+    kind = d.get("kind", "study")
+    if kind not in KINDS:
+        r.errors.append(f"{where}: kind `{kind}` not in {list(KINDS)}")
+    card = d.get("card")
+    if kind == "eda":
+        if not IDEA_RE.match(str(card or "")):
+            r.errors.append(f"{where}: an EDA folder needs `card: IDEA-NNN`")
+        elif card not in (d.get("ideas") or []):
+            r.errors.append(f"{where}: card {card} must also be listed in `ideas`")
+        if not (study.folder / "eda_plan.md").exists():
+            r.errors.append(
+                f"{where}: an EDA folder needs eda_plan.md (committed before any data run)"
+            )
+        if status == "complete" and not (study.folder / "eda.md").exists():
+            r.errors.append(f"{where}: a complete EDA needs eda.md")
+    elif card is not None:
+        r.errors.append(f"{where}: `card` is only used with `kind: eda`")
 
     report = d.get("report")
     if report and not re.match(r"^https?://", str(report)):

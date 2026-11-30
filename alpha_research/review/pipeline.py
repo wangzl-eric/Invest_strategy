@@ -844,6 +844,7 @@ def _data_lineage(
     embargo_months: int,
     loaders: Any,
     execution: Optional[Dict[str, Any]] = None,
+    exploratory_cutoff: Optional[str] = None,
 ) -> Dict[str, Any]:
     """What data this run saw: window, per-series coverage, content hashes."""
     series: Dict[str, Any] = {}
@@ -875,6 +876,7 @@ def _data_lineage(
             "requested_end": requested_end,
             "final_run": final,
             "embargo_months": embargo_months,
+            "exploratory_cutoff": exploratory_cutoff,
         },
         "execution": execution,
         "loaders": [getattr(fn, "__qualname__", repr(fn)) for fn in loaders],
@@ -1341,12 +1343,19 @@ def run_review(
 
     start = manifest.backtest_start or "2010-01-01"
     requested_end = manifest.backtest_end or str(pd.Timestamp.today().date())
-    # Embargo (research clock): every non-final run is blind to the most recent
-    # `embargo_months`; only the single final run (--final) sees them.
+    # Embargo (research clock): every non-final run is blind to the data after the
+    # fixed `rigor.exploratory_cutoff` (DX42; legacy: the most recent `embargo_months`);
+    # only the single final run (--final) sees them.
     embargo_months = config.embargo_months()
-    embargo_start = (
-        pd.Timestamp(requested_end) - pd.DateOffset(months=embargo_months)
-    ).date()
+    fixed_cutoff = config.exploratory_cutoff()
+    if fixed_cutoff:
+        embargo_start = min(
+            pd.Timestamp(requested_end), pd.Timestamp(fixed_cutoff)
+        ).date()
+    else:
+        embargo_start = (
+            pd.Timestamp(requested_end) - pd.DateOffset(months=embargo_months)
+        ).date()
     end = requested_end if final else str(embargo_start)
     forced_reasons: List[str] = []
 
@@ -1573,6 +1582,7 @@ def run_review(
         requested_end=requested_end,
         final=final,
         embargo_months=embargo_months,
+        exploratory_cutoff=fixed_cutoff,
         loaders=tuple(
             f for f in (price_loader, macro_loader, futures_loader) if f is not None
         ),
