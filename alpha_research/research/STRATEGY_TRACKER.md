@@ -1,5 +1,6 @@
 # Strategy Tracker
-# 2026-11-30: UP-24 (DX44) research lead, code part — weekly plan check, prior.json pass probability from the UP-8 tables, powered-trials scoreboard (PR #158 merged; review fixes follow); no gate, verdict, ledger row or n_trials rule changed
+# 2026-12-01: UP-24 (DX44) go-live — Notion cleaned up for the research lead, three replaced tasks disabled, owner Goal rows still taken at the next run; first lead run set for 09:00 SGT
+# 2026-11-30: UP-24 (DX44) research lead, code part — weekly plan check, prior.json pass probability from the UP-8 tables, powered-trials scoreboard (PR #158 merged; review fixes in PR #160); no gate, verdict, ledger row or n_trials rule changed
 # 2026-11-30: UP-21 (DX42) built and live — EDA toolkit, IDEA-058 pilot, cutoff 2025-09-30, spec-check item 7; two historical PASS re-run as dry diagnostics
 # 2026-11-30: UP-22 (DX43) built — fixed train/validation/test split, paper-style first tables (screen + review, display-only baselines), IS/OOS kill input = validation ÷ train Sharpe (threshold unchanged)
 # 2026-11-30: UP-23 (DX43) built — four never-a-trial diagnostics on every screen and review (placebo, family n_eff/RAS, shifted windows, crisis-window table); no gate, verdict or ledger count changed
@@ -2759,11 +2760,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - No gate, threshold, verdict, ledger row or n_trials rule changed. The DX21 reporting freeze does not apply, because DX44 (owner-approved) requires the metric.
 - Design: `docs/plans/2026-11-30_research_lead_design.md`. The prompts (research-lead task, autopilot hand-off) live outside the repo.
 - Files modified: `alpha_research/lead/` (new), `tests/unit/test_research_lead.py` (new), `docs/plans/2026-11-30_research_lead_design.md` (new), `CLAUDE.md`, this file.
-- 23:54 SGT: PR #158 merged after CI passed. A fresh-context review then found six edge cases, fixed in a follow-up PR (branch `claude/up-24-lead-review-fixes`, 28 tests):
+- 23:54 SGT: PR #158 merged after CI passed. A fresh-context review then found six edge cases, fixed in a follow-up PR (#160, 28 tests):
   - `prior` refused a typed probability only for uncovered tests; it now refuses one for any test the UP-8 tables cover, and a manual prior on a quick screen is invalid.
   - The scoreboard read a prior through the spec's current folder, so moving a folder or renaming an id after the trial lost it. Priors are now matched on the spec hash across every committed version of every `prior.json`.
   - A research-pack re-run (`<hash>:rerunN`, verdict `HELD:...`) counted as a new trial in the week and in `next`'s cap; it no longer does (DX23: a re-run is not a new trial).
   - `next` applied a plan written for next week to this week's cap; trial goals now wait until the plan's `week_start`.
   - A plan dated in the future never went stale; it is now invalid. A question marked defaulted now records `defaulted_at`, no earlier than `default_after` and not in the future.
 - Hand-off done outside the repo: the `research-lead` task is scheduled (Saturday and Monday 09:00 SGT); the autopilot prompt now takes the plan's goal through `lead next`, writes `prior.json` before each trial, and keeps run notes in a private run log instead of Notion (backup kept).
-- Status: IN PROGRESS (follow-up PR, Notion go-live and retiring three tasks next)
+- Go-live, 2026-12-01 (SGT):
+  - Notion: DX39 (PM assistant) marked Superseded; DX11, DX13, DX18, DX23 and the audit decision carry dated notes on what DX44 changes; the Research Inbox gets a Type column (Idea / Pain point); RF-AUTO takes no new run notes; the RF Current focus is refreshed.
+  - Disabled, not deleted: `pm-daily-check`, `weekly-notion-project-sync`, `weekly-research-review`. The local ops watchdog now retries a failed lead run the next morning, as it did for the two Saturday tasks.
+  - Two gaps closed in the prompts (backups kept): an owner Goal row the plan does not carry yet is taken by the next executor run, so a mid-week goal does not wait for Saturday (DX18 stands); a catch-up plan written Monday to Friday is for the current week, so its trial budget is not held until the next Monday.
+  - First lead run set for 09:00 SGT on 2026-12-01, away from the executor slots (its regular runs are Saturday and Monday 09:00).
+- Status: IN PROGRESS (the first lead run: plan, scoreboard, UP-8 gate decision pack)

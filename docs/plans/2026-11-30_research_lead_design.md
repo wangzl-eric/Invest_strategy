@@ -51,6 +51,9 @@ one output metric.
     before.
   - Executors stop writing to Notion. Run notes stay in git (`STRATEGY_TRACKER.md`) and the private
     run log.
+  - An owner Goal row in the Research Inbox that the plan does not carry yet is taken by the next
+    run (DX18 stands), so a goal the owner sets mid-week does not wait for Saturday. The lead folds
+    what is left of it into the next plan.
 - **Owner.**
   - Answers at most 3 questions a week.
   - Owns the red lines in section 2.
@@ -74,7 +77,9 @@ it agree.
 
 `next` skips screen and condition goals once the week's trial cap is used, and holds them until the
 plan's `week_start`: a plan written on Saturday for the next week leaves the weekend runs to
-non-trial goals. If the ledger cannot be read, it holds trial goals.
+non-trial goals. If the ledger cannot be read, it holds trial goals. A catch-up run from Monday to
+Friday, when no plan is in force, writes the plan for the current week, so that week's trial budget
+is not held until the next Monday.
 
 ## 5. Pass probability before every trial (`prior.json`)
 
@@ -154,7 +159,7 @@ Run logs and experiment detail stay in git. At go-live:
 
 | Failure | What happens |
 |---|---|
-| The lead's run fails or the Mac sleeps through it | The plan goes stale after 9 days, and the executors fall back to DX23 behaviour. The next lead run reports the gap first. |
+| The lead's run fails or the Mac sleeps through it | The local ops watchdog retries a failed run the next morning (08:20 SGT), and the Monday run does the full Saturday run when no plan is in force. Past 9 days the plan goes stale and the executors fall back to DX23 behaviour. The next lead run reports the gap first. |
 | Plan file invalid | `plan-check` exit 1. The executors fall back and log a pain point. |
 | Signal ledger unreadable | `next` holds trial goals and still offers the rest. The scoreboard reports "not run". |
 | Owner silent | Non-owner-only questions default after 48 hours, logged in Decisions as Lead and reversible. Owner-only questions wait and are asked again. |
