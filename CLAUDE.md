@@ -49,6 +49,11 @@ make lab                                                          # JupyterLab :
 
 # Process audit (UP-18): six checks of the research process, red or green, no model
 python -m alpha_research.audit [--notion-experiments N] [--json]  # exit 0 green · 1 a check failed · 2 a check could not run
+
+# Research lead (UP-24, DX44): weekly plan, pass probability before each trial, powered-trials scoreboard
+python -m alpha_research.lead next                                # the goal a run works now (exit 2 = no plan in force: fall back)
+python -m alpha_research.lead prior <spec> --ic 0.04 --ic-source "..."   # prior.json beside the spec, committed before the pre-check
+python -m alpha_research.lead scoreboard [--weeks 6]              # trials and powered trials (p >= 20%) per DX23 week
 ```
 
 Flake8 config: `--max-line-length=120 --ignore=E501,W503,E203` (E203 ignored — it conflicts with black's slice formatting; matches `.pre-commit-config.yaml`)
@@ -103,6 +108,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
   kb_index/          Indexer for knowledge/brain + IDEAS.md (data_lake/brain.sqlite)
   audit/             Process audit: cards = ledger = index, pre-checks, open PRs, stale checkout
                      (python -m alpha_research.audit)
+  lead/              Research lead (DX44): weekly plan check, pass probability before each trial
+                     (prior.json, UP-8 tables), powered-trials scoreboard (python -m alpha_research.lead)
   research/          Strategy research notes, tracker, external ideas (docs only)
     factory/         factory_config.yaml (the one gate table) + hypothesis queue
     pool/            Git-versioned strategy manifests (<strategy_id>/manifest.yaml)

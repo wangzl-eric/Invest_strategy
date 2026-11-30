@@ -1,0 +1,495 @@
+"""Research lead (UP-24, DX44): weekly plan, priors, scoreboard."""
+
+import json
+import os
+import subprocess
+from datetime import date, datetime, timedelta, timezone
+
+import pytest
+
+from alpha_research.audit.checks import LedgerRow, SpecFile
+from alpha_research.lead import plan as lp
+from alpha_research.lead import prior as pr
+from alpha_research.lead import scoreboard as sb
+from alpha_research.lead.__main__ import main
+
+pytestmark = pytest.mark.unit
+
+SGT = lp.SGT
+
+
+def plan_dict(issued=None, **over):
+    issued = issued or datetime.now(SGT)
+    raw = {
+        "issued_at": issued.isoformat(),
+        "week_start": lp.week_start(issued).isoformat(),
+        "trial_cap": 3,
+        "mix": {"research": 0.7, "build": 0.3},
+        "goals": [
+            {
+                "id": "G1",
+                "kind": "screen",
+                "title": "Screen IDEA-063 on the futures path",
+                "done_when": "verdict recorded",
+                "pass_probability": 0.4,
+            },
+            {
+                "id": "G2",
+                "kind": "build",
+                "title": "UP-12 headline",
+                "done_when": "PR merged",
+            },
+        ],
+        "questions": [
+            {
+                "id": "Q1",
+                "topic": "gates",
+                "question": "Keep the -30% drawdown kill for long-only books?",
+                "recommendation": "keep until the UP-8 pack is read",
+                "asked_at": issued.isoformat(),
+                "owner_only": True,
+            }
+        ],
+    }
+    raw.update(over)
+    return raw
+
+
+def write(tmp_path, raw, name="current.json"):
+    path = tmp_path / name
+    path.write_text(json.dumps(raw))
+    return path
+
+
+# --------------------------------------------------------------------------- week
+
+
+def test_week_starts_monday_0000_sgt():
+    assert lp.week_start(datetime(2026, 11, 29, 15, 59, tzinfo=timezone.utc)) == date(
+        2026, 11, 23
+    )
+    assert lp.week_start(datetime(2026, 11, 29, 16, 0, tzinfo=timezone.utc)) == date(
+        2026, 11, 30
+    )
+    assert lp.week_start(datetime(2026, 11, 29, 16, 0)) == date(
+        2026, 11, 30
+    )  # naive = UTC
+    start, end = lp.week_bounds(date(2026, 11, 30))
+    assert start == datetime(2026, 11, 29, 16, 0, tzinfo=timezone.utc)
+    assert end - start == timedelta(days=7)
+
+
+# --------------------------------------------------------------------------- plan
+
+
+def test_valid_plan_checks_and_round_trips(tmp_path):
+    path = write(tmp_path, plan_dict())
+    assert main(["plan-check", "--plan", str(path)]) == 0
+    plan = lp.load_plan(path)
+    out = lp.save_plan(plan, tmp_path / "copy.json")
+    assert lp.load_plan(out) == plan
+
+
+@pytest.mark.parametrize("cap", [0, 6])
+def test_trial_cap_outside_one_to_five(cap):
+    with pytest.raises(lp.PlanError, match="trial_cap"):
+        lp.parse_plan(plan_dict(trial_cap=cap))
+
+
+def test_week_start_is_a_monday_near_the_issue_date():
+    issued = datetime(2026, 12, 5, 9, 0, tzinfo=SGT)  # a Saturday
+    assert lp.parse_plan(
+        plan_dict(issued, week_start="2026-12-07")
+    )  # next Monday is fine
+    with pytest.raises(lp.PlanError, match="not a Monday"):
+        lp.parse_plan(plan_dict(issued, week_start="2026-12-08"))
+    with pytest.raises(lp.PlanError, match="neither the week"):
+        lp.parse_plan(plan_dict(issued, week_start="2026-12-14"))
+
+
+def test_trial_goal_states_its_pass_probability():
+    raw = plan_dict()
+    del raw["goals"][0]["pass_probability"]
+    with pytest.raises(lp.PlanError, match="pass_probability"):
+        lp.parse_plan(raw)
+
+
+def test_owner_only_topics_never_default():
+    raw = plan_dict()
+    raw["questions"][0]["owner_only"] = False
+    with pytest.raises(lp.PlanError, match="owner-only"):
+        lp.parse_plan(raw)
+    raw = plan_dict()
+    raw["questions"][0]["default_after"] = datetime.now(SGT).isoformat()
+    with pytest.raises(lp.PlanError, match="no default"):
+        lp.parse_plan(raw)
+
+
+def test_other_questions_default_after_48_hours():
+    asked = datetime.now(SGT)
+    q = {
+        "id": "Q2",
+        "topic": "other",
+        "question": "Spend two runs on the EDA backlog?",
+        "recommendation": "yes",
+        "asked_at": asked.isoformat(),
+    }
+    with pytest.raises(lp.PlanError, match="default_after"):
+        lp.parse_plan(plan_dict(questions=[q]))
+    q["default_after"] = (asked + timedelta(hours=47)).isoformat()
+    with pytest.raises(lp.PlanError, match="less than 48h"):
+        lp.parse_plan(plan_dict(questions=[q]))
+    q["default_after"] = (asked + timedelta(hours=48)).isoformat()
+    assert lp.parse_plan(plan_dict(questions=[q])).questions[0].default_after
+
+
+def test_at_most_three_questions():
+    raw = plan_dict()
+    raw["questions"] = [dict(raw["questions"][0], id=f"Q{i}") for i in range(4)]
+    with pytest.raises(lp.PlanError, match="at most 3"):
+        lp.parse_plan(raw)
+
+
+def test_missing_invalid_and_stale_plans(tmp_path):
+    assert main(["plan-check", "--plan", str(tmp_path / "none.json")]) == 2
+    assert (
+        main(["plan-check", "--plan", str(write(tmp_path, {"goals": []}, "bad.json"))])
+        == 1
+    )
+    old = datetime.now(SGT) - timedelta(days=lp.STALE_AFTER_DAYS, minutes=1)
+    stale = write(tmp_path, plan_dict(old), "old.json")
+    assert main(["plan-check", "--plan", str(stale)]) == 2
+    assert lp.is_stale(lp.load_plan(stale))
+
+
+def test_next_goal_skips_trials_once_the_cap_is_used():
+    plan = lp.parse_plan(plan_dict())
+    assert lp.next_goal(plan, trials_this_week=0).id == "G1"
+    assert lp.next_goal(plan, trials_this_week=3).id == "G2"
+    done = lp.parse_plan(plan_dict())
+    for g in done.goals:
+        g.status = "done"
+    assert lp.next_goal(done, 0) is None
+
+
+def test_update_goal_rechecks_and_saves(tmp_path):
+    path = write(tmp_path, plan_dict())
+    lp.update_goal("G1", "done", "run 24: FAIL recorded", path)
+    plan = lp.load_plan(path)
+    assert (plan.goals[0].status, plan.goals[0].note) == (
+        "done",
+        "run 24: FAIL recorded",
+    )
+    with pytest.raises(lp.PlanError, match="no goal"):
+        lp.update_goal("G9", "done", None, path)
+    with pytest.raises(lp.PlanError):
+        lp.update_goal("G2", "finished", None, path)
+    assert lp.load_plan(path).goals[1].status == "open"  # a bad update writes nothing
+
+
+# --------------------------------------------------------------------------- power table
+
+TABLE = """# generated
+## Quick screen
+| universe | scope | target_ic | n | power | power_n3 | power_n7 |
+|:--|:--|--:|--:|--:|--:|--:|
+| track_a | cross_sectional | 0.000 | 100 | 0.020 | 0.020 | 0.010 |
+| track_a | cross_sectional | 0.030 | 40 | 0.375 | 0.350 | 0.350 |
+| track_a | cross_sectional | 0.050 | 40 | 0.800 | 0.775 | 0.775 |
+| track_a | cross_sectional | 0.080 | 40 | 0.975 | 0.975 | 0.975 |
+
+## Conditional gate (in-regime IC = target)
+| universe | scope | target_ic | n | power | power_n3 | power_lo |
+|:--|:--|--:|--:|--:|--:|--:|
+| track_a | time_series | 0.000 | 100 | 0.070 | 0.040 | 0.030 |
+| track_a | time_series | 0.050 | 40 | 0.800 | 0.600 | 0.650 |
+
+## Review
+"""
+
+
+@pytest.fixture
+def table(tmp_path):
+    path = tmp_path / "power.md"
+    path.write_text(TABLE)
+    return path
+
+
+def test_power_table_parses(table):
+    t = pr.load_power_table(table)
+    assert t[("screen", "track_a", "cross_sectional")][1] == (
+        0.03,
+        {"power": 0.375, "power_n3": 0.35, "power_n7": 0.35},
+    )
+    assert "power_lo" not in t[("condition", "track_a", "time_series")][0][1]
+
+
+def test_pass_probability_interpolates_clamps_and_flags(table):
+    t = pr.load_power_table(table)
+    p, method = pr.pass_probability("screen", "track_a", "cross_sectional", 0.04, 1, t)
+    assert p == pytest.approx(0.5875) and "power at IC 0.04" in method
+    p, method = pr.pass_probability("screen", "track_a", "cross_sectional", 0.2, 1, t)
+    assert p == 0.975 and "above the largest studied" in method
+    assert (
+        pr.pass_probability("screen", "track_a", "cross_sectional", 0.05, 2, t)[0]
+        == 0.775
+    )
+    p, method = pr.pass_probability("screen", "track_a", "cross_sectional", 0.05, 9, t)
+    assert p == 0.775 and "past the largest studied count (7)" in method
+    p, method = pr.pass_probability("condition", "track_a", "time_series", 0.05, 5, t)
+    assert p == 0.6 and "past the largest studied count (3)" in method
+    with pytest.raises(pr.PriorError, match="outside"):
+        pr.pass_probability("screen", "track_a", "cross_sectional", -0.01, 1, t)
+    with pytest.raises(pr.PriorError, match="no screen rows"):
+        pr.pass_probability("screen", "theme104", "time_series", 0.05, 1, t)
+
+
+def test_the_tracked_up8_table_reads():
+    t = pr.load_power_table()
+    for test in ("screen", "condition"):
+        for universe in pr.UNIVERSES:
+            for scope in pr.SCOPES:
+                grid = t[(test, universe, scope)]
+                assert grid and all(0.0 <= v["power"] <= 1.0 for _, v in grid)
+
+
+def test_nearest_universe_by_log_breadth():
+    assert [pr.nearest_universe(n) for n in (4, 14, 15, 43, 44)] == [
+        "equity12",
+        "equity12",
+        "track_a",
+        "track_a",
+        "theme104",
+    ]
+
+
+# --------------------------------------------------------------------------- prior.json
+
+
+def spec(covered=True, kind="signal", n_names=20, asset="futures"):
+    return pr.SpecInfo(
+        path="alpha_research/research/signals/demo/signal.yaml",
+        kind=kind,
+        spec_id="demo",
+        spec_hash="h-demo",
+        n_trials=1,
+        scope="cross_sectional" if covered else None,
+        n_names=n_names,
+        asset_class=asset,
+        covered=covered,
+        why_not_covered="" if covered else "a book judged on sharpe",
+    )
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    (tmp_path / "alpha_research/research/signals/demo").mkdir(parents=True)
+    monkeypatch.setattr(pr, "repo_root", lambda: tmp_path)
+    return tmp_path
+
+
+def test_write_prior_reads_the_table(repo, table):
+    out, prior = pr.write_prior(
+        "unused",
+        expected_ic=0.04,
+        ic_source="paper X table 3, halved",
+        info=spec(),
+        table_path=table,
+        ledger_hashes=[],
+        written_by="test",
+    )
+    assert out == repo / "alpha_research/research/signals/demo/prior.json"
+    saved = pr.parse_prior(json.loads(out.read_text()))
+    assert saved == prior
+    assert (prior.source, prior.universe, prior.pass_probability) == (
+        "up8_table",
+        "track_a",
+        0.5875,
+    )
+    assert prior.powered and prior.spec_hash == "h-demo"
+    assert "futures differ" in prior.universe_note
+
+
+def test_write_prior_refuses_after_the_trial_and_without_a_source(repo, table):
+    with pytest.raises(pr.PriorError, match="after its trial"):
+        pr.write_prior(
+            "x",
+            expected_ic=0.04,
+            ic_source="s",
+            info=spec(),
+            table_path=table,
+            ledger_hashes=["h-demo"],
+        )
+    with pytest.raises(pr.PriorError, match="--ic-source"):
+        pr.write_prior(
+            "x", expected_ic=0.04, info=spec(), table_path=table, ledger_hashes=[]
+        )
+    with pytest.raises(pr.PriorError, match="--universe-note"):
+        pr.write_prior(
+            "x",
+            expected_ic=0.04,
+            ic_source="s",
+            universe="track_a",
+            info=spec(),
+            table_path=table,
+            ledger_hashes=[],
+        )
+
+
+def test_uncovered_tests_take_a_manual_probability_with_reasoning(repo):
+    info = spec(covered=False, kind="condition")
+    with pytest.raises(pr.PriorError, match="--pass-probability"):
+        pr.write_prior(
+            "x", expected_ic=0.04, ic_source="s", info=info, ledger_hashes=[]
+        )
+    with pytest.raises(pr.PriorError, match="--method"):
+        pr.write_prior("x", manual_probability=0.3, info=info, ledger_hashes=[])
+    _, prior = pr.write_prior(
+        "x",
+        manual_probability=0.3,
+        manual_method="crisis-month record of the gate",
+        info=info,
+        ledger_hashes=[],
+    )
+    assert (prior.source, prior.test, prior.pass_probability) == (
+        "manual",
+        "condition",
+        0.3,
+    )
+
+
+# --------------------------------------------------------------------------- scoreboard
+
+T0 = datetime(
+    2026, 12, 1, 2, 0, tzinfo=timezone.utc
+)  # Tuesday of the week of 2026-11-30
+
+
+def prior_json(spec_hash, p, source="up8_table"):
+    raw = {
+        "spec_path": "x/signal.yaml",
+        "spec_kind": "signal",
+        "spec_id": "x",
+        "spec_hash": spec_hash,
+        "test": "screen",
+        "scope": "cross_sectional",
+        "n_names": 18,
+        "asset_class": "etf",
+        "universe": "track_a",
+        "expected_ic": 0.04,
+        "ic_source": "s",
+        "n_trials": 1,
+        "pass_probability": p,
+        "source": source,
+        "method": "m",
+        "written_at": "2026-11-30T00:00:00+00:00",
+        "written_by": "test",
+    }
+    return raw
+
+
+def test_powered_needs_a_prior_for_the_hash_committed_before_the_trial():
+    before, after = T0 - timedelta(hours=1), T0 + timedelta(hours=1)
+    names = ["a", "b", "c", "d", "e", "f"]
+    rows = [
+        LedgerRow(
+            n, f"h-{n}", "PASS" if n == "a" else "FAIL", (), T0.replace(tzinfo=None)
+        )
+        for n in names
+    ]
+    specs = [
+        SpecFile(
+            "signal", n, f"h-{n}", f"alpha_research/research/signals/{n}/signal.yaml"
+        )
+        for n in names
+    ]
+    stored = {
+        "a": ([(prior_json("h-a", 0.5), before)], True),
+        "b": ([(prior_json("h-b", 0.1), before)], True),
+        "c": ([(prior_json("h-c", 0.5), after)], True),
+        "d": ([], False),
+        "e": ([(prior_json("h-other", 0.5), before)], True),
+        "f": ([], True),
+    }
+    trials = sb.build_trials(rows, specs, lambda d: stored[d.rsplit("/", 1)[1]])
+    status = {t.signal_id: t.prior_status for t in trials}
+    assert status == {
+        "a": "registered",
+        "b": "registered",
+        "c": "prior committed after the trial",
+        "d": "no prior",
+        "e": "no valid prior for this spec hash",
+        "f": "prior not committed",
+    }
+    [week] = sb.summarize(trials, [date(2026, 11, 30)])
+    assert week == {
+        "week_start": "2026-11-30",
+        "trials": 6,
+        "quick": 6,
+        "conditional": 0,
+        "powered": 1,
+        "with_prior": 2,
+        "expected_passes": 0.6,
+        "passes": 1,
+        "passes_with_prior": 1,
+    }
+    text = sb.render(sb.summarize(trials, [date(2026, 11, 30)]), trials, T0)
+    assert "| 2026-11-30 (to date) | 6 | 1 | 2 | 0.60 | 1 |" in text
+    assert "a [signal] PASS — powered: registered, p=0.50 (up8_table)" in text
+
+
+def test_an_older_prior_for_the_hash_still_counts_after_a_later_rewrite():
+    rows = [LedgerRow("a", "h-a", "FAIL", (), T0)]
+    specs = [SpecFile("signal", "a", "h-a2", "s/a/signal.yaml")]
+    versions = [
+        (prior_json("h-a2", 0.6), T0 + timedelta(days=2)),  # rewritten for a new spec
+        (prior_json("h-a", 0.3), T0 - timedelta(days=1)),
+    ]
+    [trial] = sb.build_trials(rows, specs, lambda d: (versions, True))
+    assert (trial.prior_status, trial.pass_probability, trial.powered) == (
+        "registered",
+        0.3,
+        True,
+    )
+
+
+def test_a_rerun_is_not_a_new_trial():
+    week1 = datetime(2026, 11, 24, 3, 0)
+    rows = [
+        LedgerRow("a", "h-a", "FAIL", (), week1),
+        LedgerRow("a", "h-a", "PASS", (), T0.replace(tzinfo=None)),
+        LedgerRow("b", "h-b", "FAIL", (), T0.replace(tzinfo=None)),
+    ]
+    assert sb.trials_in_week(rows, date(2026, 11, 23)) == 1
+    assert sb.trials_in_week(rows, date(2026, 11, 30)) == 1
+    trials = sb.build_trials(rows, [], lambda d: ([], False))
+    a = next(t for t in trials if t.signal_id == "a")
+    assert a.week == date(2026, 11, 23) and a.verdict == "PASS" and a.kind == "unknown"
+
+
+def test_git_reader_returns_every_committed_version(tmp_path):
+    def git(*args, when=None):
+        env = dict(os.environ)
+        if when:
+            env.update(GIT_COMMITTER_DATE=when, GIT_AUTHOR_DATE=when)
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+            env=env,
+        )
+
+    git("init", "-q")
+    folder = tmp_path / "s" / "a"
+    folder.mkdir(parents=True)
+    path = folder / "prior.json"
+    path.write_text(json.dumps(prior_json("h-a", 0.3)))
+    git("add", ".")
+    git("commit", "-qm", "v1", when="2026-11-30T10:00:00+08:00")
+    path.write_text(json.dumps(prior_json("h-a2", 0.6)))
+    git("commit", "-qam", "v2", when="2026-12-02T10:00:00+08:00")
+    versions, on_disk = sb.git_prior_reader(tmp_path)("s/a")
+    assert on_disk and [v[0]["spec_hash"] for v in versions] == ["h-a2", "h-a"]
+    assert versions[1][1] == datetime(2026, 11, 30, 2, 0, tzinfo=timezone.utc)
+    assert sb.git_prior_reader(tmp_path)("s/none") == ([], False)
