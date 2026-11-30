@@ -3,7 +3,12 @@
 
 Run after any pass that touches knowledge/reports/IDEAS.md.
 
-    python3 scripts/check_ideas_integrity.py
+    python3 scripts/check_ideas_integrity.py [--ideas PATH]
+
+``--ideas PATH`` checks a copy of the pool (tests and the funnel's writers use it) as if
+it sat at knowledge/reports/IDEAS.md: the rest of the library is read in place and the
+copy's relative links resolve from the canonical location, so the committed file is
+never written to be checked.
 
 Why this exists: a re-digest re-scores ideas, which re-sorts them. An earlier
 version of the skill told the agent to RENUMBER after sorting, which silently
@@ -133,11 +138,27 @@ def thesis_problems(eid: str, block: str) -> list:
     return out
 
 
-def main() -> int:
-    if not IDEAS.exists():
-        print(f"FAIL  {IDEAS} not found")
+def _library(ideas_text: str) -> list:
+    """Every library page as ``(canonical path, text)``; IDEAS.md is the checked copy."""
+    return [
+        (f, ideas_text if f == LIB / "IDEAS.md" else f.read_text(encoding="utf-8"))
+        for f in sorted(LIB.rglob("*.md"))
+    ]
+
+
+def main(argv=()) -> int:
+    argv = list(argv)
+    ideas = IDEAS
+    if argv[:1] == ["--ideas"] and len(argv) == 2:
+        ideas = pathlib.Path(argv[1]).resolve()
+    elif argv:
+        print("usage: check_ideas_integrity.py [--ideas PATH]")
+        return 2
+    if not ideas.exists():
+        print(f"FAIL  {ideas} not found")
         return 1
-    text = IDEAS.read_text(encoding="utf-8")
+    text = ideas.read_text(encoding="utf-8")
+    library = _library(text)
     problems = []
 
     entries = re.findall(r"^### (IDEA-\d{3}) · (\S+)", text, re.M)
@@ -181,8 +202,8 @@ def main() -> int:
 
     # every IDEA-NNN referenced anywhere in the library must resolve
     known = set(ids)
-    for f in sorted(LIB.rglob("*.md")):
-        for m in re.finditer(r"IDEA-\d{3}", f.read_text(encoding="utf-8")):
+    for f, page in library:
+        for m in re.finditer(r"IDEA-\d{3}", page):
             if m.group(0) not in known:
                 problems.append(f"{f.relative_to(LIB)} references unknown {m.group(0)}")
 
@@ -193,8 +214,8 @@ def main() -> int:
     # same line as an ID, they must agree.
     slug_of = dict(entries)
     id_of_slug = {s: i for i, s in entries}
-    for f in sorted(LIB.rglob("*.md")):
-        for lineno, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
+    for f, page in library:
+        for lineno, line in enumerate(page.split("\n"), 1):
             if line.startswith("### IDEA-"):
                 continue
             for slug, sid in id_of_slug.items():
@@ -228,8 +249,8 @@ def main() -> int:
 
     # every relative link in the library must resolve (file, and anchor if given)
     anchor_ids = {f"idea-{i[-3:]}" for i in ids}
-    for f in sorted(LIB.rglob("*.md")):
-        for lineno, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
+    for f, page in library:
+        for lineno, line in enumerate(page.split("\n"), 1):
             for _label, target in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", line):
                 if target.startswith(("http://", "https://", "mailto:")):
                     continue
@@ -419,4 +440,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
