@@ -46,13 +46,20 @@ def _checker_module():
 
 
 @pytest.fixture
-def ideas_snapshot():
-    """Writers edit the real pool: restore it byte for byte afterwards."""
-    before = parser.IDEAS.read_bytes()
-    try:
-        yield
-    finally:
-        parser.IDEAS.write_bytes(before)
+def ideas_copy(tmp_path, monkeypatch):
+    """Writers edit a temporary copy of the pool, never the committed file.
+
+    Editing the real file and restoring it afterwards left the edit visible to anything
+    reading the checkout mid-run (a commit, another session) and on disk if the run was
+    killed. The checker reads the copy through ``--ideas``.
+    """
+    real = parser.IDEAS
+    before = real.read_bytes()
+    copy = tmp_path / "IDEAS.md"
+    copy.write_bytes(before)
+    monkeypatch.setattr(parser, "IDEAS", copy)
+    yield copy
+    assert real.read_bytes() == before, "a test wrote the committed IDEAS.md"
 
 
 def _atom(
@@ -180,12 +187,14 @@ class TestRoleChecker:
             ),
         ],
     )
-    def test_rejects(self, old, new, message, ideas_snapshot):
+    def test_rejects(self, old, new, message, ideas_copy):
         text = parser.IDEAS.read_text(encoding="utf-8")
         assert old in text
         parser.IDEAS.write_text(text.replace(old, new, 1), encoding="utf-8")
         run = subprocess.run(
-            [sys.executable, str(CHECKER)], capture_output=True, text=True
+            [sys.executable, str(CHECKER), "--ideas", str(parser.IDEAS)],
+            capture_output=True,
+            text=True,
         )
         assert run.returncode == 1 and message in run.stdout, run.stdout
 
@@ -252,7 +261,7 @@ class TestQueue:
 
 
 class TestWriters:
-    def test_status_change_and_rollback_on_queue_cap(self, ideas_snapshot):
+    def test_status_change_and_rollback_on_queue_cap(self, ideas_copy):
         for nnn in ("001", "008", "017"):
             funnel.set_status(f"IDEA-{nnn}", "selected")
         before = parser.IDEAS.read_text(encoding="utf-8")
@@ -262,7 +271,7 @@ class TestWriters:
         with pytest.raises(ValueError):
             funnel.set_status("IDEA-005", "approved")
 
-    def test_record_screen_writes_line_and_status(self, ideas_snapshot):
+    def test_record_screen_writes_line_and_status(self, ideas_copy):
         funnel.record_screen(
             "IDEA-047",
             date="2026-10-25",
@@ -282,7 +291,7 @@ class TestWriters:
         )
         assert "spec `abababababab`" in atom.body
 
-    def test_set_role_writes_and_keeps_note(self, ideas_snapshot):
+    def test_set_role_writes_and_keeps_note(self, ideas_copy):
         funnel.set_role(
             "IDEA-047", "risk", date="2026-10-25", note="cuts drawdown in 2008 and 2020"
         )
@@ -311,7 +320,7 @@ class TestWriters:
         body = next(m for m in parser.mechanisms() if m.id == "IDEA-047").body
         assert re.search(r"^\*card:\* .*\n\*role:\* 2026-10-25 · ", body, re.M)
 
-    def test_set_role_refusals(self, ideas_snapshot):
+    def test_set_role_refusals(self, ideas_copy):
         before = parser.IDEAS.read_text(encoding="utf-8")
         with pytest.raises(ValueError, match="not in"):
             funnel.set_role("IDEA-047", "hedge")
@@ -321,7 +330,7 @@ class TestWriters:
             funnel.set_role("IDEA-002", "alpha")  # a process card
         assert parser.IDEAS.read_text(encoding="utf-8") == before
 
-    def test_provisional_leaves_status(self, ideas_snapshot):
+    def test_provisional_leaves_status(self, ideas_copy):
         funnel.record_screen(
             FRESH,
             date="2026-10-25",
@@ -332,6 +341,26 @@ class TestWriters:
         )
         atom = next(m for m in parser.mechanisms() if m.id == FRESH)
         assert atom.status == "unvalidated"
+
+    def test_spec_link_is_relative_to_the_committed_pool(self, ideas_copy):
+        """The copy lives in a temp dir; the link it gets must still resolve from
+        knowledge/reports/, or the checker (and the committed file) would see it dead.
+        """
+        spec = parser.ROOT / "alpha_research/research/signals/bab_equity_xs_idea008"
+        funnel.record_screen(
+            FRESH,
+            date="2026-11-30",
+            verdict="PROVISIONAL",
+            signal_id="x",
+            spec_hash="0" * 64,
+            summary="link",
+            manifest_path=str(spec / "signal.yaml"),
+        )
+        text = parser.IDEAS.read_text(encoding="utf-8")
+        assert (
+            "](../../alpha_research/research/signals/bab_equity_xs_idea008/signal.yaml)"
+            in text
+        )
 
     @pytest.mark.parametrize(
         "verdicts, status",
@@ -345,7 +374,7 @@ class TestWriters:
             (["FAIL", "PROVISIONAL"], "screened-fail"),
         ],
     )
-    def test_screen_status_across_specs(self, ideas_snapshot, verdicts, status):
+    def test_screen_status_across_specs(self, ideas_copy, verdicts, status):
         funnel.set_status(FRESH, "screening")
         for i, verdict in enumerate(verdicts):
             _screen(FRESH, verdict, f"spec_{i}")
@@ -353,14 +382,14 @@ class TestWriters:
         assert atom.status == status
         assert [s.verdict for s in atom.card.screens] == verdicts
 
-    def test_kept_pass_still_occupies_its_family(self, ideas_snapshot):
+    def test_kept_pass_still_occupies_its_family(self, ideas_copy):
         for verdict in ("PASS", "FAIL"):
             _screen(FRESH, verdict, verdict.lower())
         atom = next(m for m in parser.mechanisms() if m.id == FRESH)
         assert atom.status in funnel.OCCUPIES_FAMILY
 
     @pytest.mark.parametrize("status", ["selected", "screening"])
-    def test_first_verdict_leaves_the_quick_screen_queue(self, ideas_snapshot, status):
+    def test_first_verdict_leaves_the_quick_screen_queue(self, ideas_copy, status):
         funnel.set_status(FRESH, status)
         _screen(FRESH, "FAIL", "spec")
         atom = next(m for m in parser.mechanisms() if m.id == FRESH)
@@ -371,7 +400,7 @@ class TestWriters:
     )
     @pytest.mark.parametrize("verdict", ["PASS", "FAIL", "PROVISIONAL"])
     def test_screen_line_never_regresses_a_later_status(
-        self, ideas_snapshot, status, verdict
+        self, ideas_copy, status, verdict
     ):
         funnel.set_status(FRESH, status)
         _screen(FRESH, verdict, "late_spec")

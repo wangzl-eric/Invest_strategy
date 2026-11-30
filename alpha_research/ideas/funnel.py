@@ -201,7 +201,10 @@ def _edit(change: Callable[[str], str]) -> None:
         return
     path.write_text(after, encoding="utf-8")
     run = subprocess.run(
-        [sys.executable, str(CHECKER)], capture_output=True, text=True, cwd=parser.ROOT
+        [sys.executable, str(CHECKER), "--ideas", str(path)],
+        capture_output=True,
+        text=True,
+        cwd=parser.ROOT,
     )
     if run.returncode != 0:
         path.write_text(before, encoding="utf-8")
@@ -290,7 +293,9 @@ def record_screen(
     """
     label = f"`{signal_id}`"
     if manifest_path:
-        rel = os.path.relpath(os.path.abspath(manifest_path), parser.IDEAS.parent)
+        rel = os.path.relpath(
+            os.path.abspath(manifest_path), (parser.ROOT / parser.IDEAS_REL).parent
+        )
         label = f"[{label}]({rel.replace(os.sep, '/')})"
     line = f"*screen:* {date} · **{verdict}** · {label} · spec `{spec_hash[:12]}` · {summary}"
     status, movable = SCREEN_MOVES.get(verdict, (None, set()))
