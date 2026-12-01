@@ -7,6 +7,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
+| [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea064_52w_high/eda_plan.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
+| [EDA: basis momentum across commodity curves](2026-12-01_eda_idea065_basis_momentum/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea065_basis_momentum/eda_plan.md) | [IDEA-065](../reports/IDEAS.md#idea-065) |
 | [EDA: negative skew is paid across asset classes](2026-11-30_eda_idea058_neg_skew/) | 2026-11-30 | complete | 2025-09-30 | [eda.md](2026-11-30_eda_idea058_neg_skew/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [Crude curve sign and the next month's rolled return, 1983-2024](2026-11-17_crude_curve_sign_replication/) | 2026-11-17 | complete | 2024-04-05 | [README.md](2026-11-17_crude_curve_sign_replication/README.md) | [IDEA-060](../reports/IDEAS.md#idea-060) |
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
@@ -27,6 +29,32 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | FRED DFII10 (10y TIPS real yield) and EXPINF10YR (Cleveland Fed 10y expected inflation) | lake fred/macro/global/native (ingested 2026-11-30, verification WARN no FAIL, sign-off pending) | unverified |
 | ETF bars TIP, IEF, USO (daily total returns) | lake etf_bars | unverified |
 | regime states vol_spike, high_vol, equity_drawdown, rates_rising, qe_expanding, high_inflation, post_2021 | alpha_research/signals/regimes.py | unverified |
+
+## EDA: Equity baskets near their 52-week high keep rising
+
+`2026-12-01_eda_idea064_52w_high` · active · data to 2025-09-30
+
+- **Question**: Do holders anchored to the 52-week high leave a trace in the theme pool's equity ETFs (volume at the high), is nearness its own trait beyond 12-1 momentum, and does it rank next-month returns, link by link of the IDEA-064 chain?
+- **Verdict**: —
+- **Next step**: plan goal G3: write checks.py (one @eda_check per plan row), run the checks and the two declared P7 looks, write eda.md
+
+| Input | From | Check |
+|---|---|---|
+| ETF bars (as-traded close, daily total return, volume) of the 77 equity ETFs of the theme pool | lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16) | unverified |
+| regime states equity_bear, bear_rebound, low_vol, high_vol, vol_spike, rates_rising, post_2021 | alpha_research/signals/regimes.py | unverified |
+
+## EDA: basis momentum across commodity curves
+
+`2026-12-01_eda_idea065_basis_momentum` · active · data to 2025-09-30
+
+- **Question**: Is the 12-month return gap between a commodity's first and second futures contracts a sign of contract-month demand that speculators could not clear, link by link of the IDEA-065 chain?
+- **Verdict**: —
+- **Next step**: plan committed; the descriptive data run waits for the research lead's assignment (no predictive look planned)
+
+| Input | From | Check |
+|---|---|---|
+| CME daily futures chain, 8 commodity roots (settles, volume, open interest, point in time) | lake `databento/futures_chain/cme/1d` | signed-off |
+| regime states vol_spike, high_vol, equity_bear, post_2021 | alpha_research/signals/regimes.py | unverified |
 
 ## EDA: negative skew is paid across asset classes
 
