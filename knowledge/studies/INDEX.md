@@ -6,11 +6,27 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
 | [EDA: negative skew is paid across asset classes](2026-11-30_eda_idea058_neg_skew/) | 2026-11-30 | complete | 2025-09-30 | [eda.md](2026-11-30_eda_idea058_neg_skew/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [Crude curve sign and the next month's rolled return, 1983-2024](2026-11-17_crude_curve_sign_replication/) | 2026-11-17 | complete | 2024-04-05 | [README.md](2026-11-17_crude_curve_sign_replication/README.md) | [IDEA-060](../reports/IDEAS.md#idea-060) |
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: TIPS liquidity premium reverts
+
+`2026-12-01_eda_idea063_tips_liquidity` · complete · data to 2025-09-30
+
+- **Question**: Is a low 10-year breakeven a liquidity discount on TIPS (funding stress, real yields pushed up) or honest inflation news (oil), link by link of the IDEA-063 chain?
+- **Verdict**: Mechanism present but rare (provisional: DFII10, EXPINF10YR await sign-off): the real yield rose while the breakeven fell in only 2 of 6 cheap episodes (2008-09 +0.93 pp, 2020-03 +0.71 pp); the other 30 of 48 cheap months are falling nominal yields, 23 of them in the 2014-16 oil slide in calm markets. TIP minus IEF does carry the liquidity part (-6.8% per pp, R2 0.76). Who, pressure and trace all undecided; the card stays closed at triage, no trial.
+- **Next step**: none; reopen only with TIPS volume or dealer-position data (New York Fed primary-dealer statistics) and a daily squeeze trigger
+
+| Input | From | Check |
+|---|---|---|
+| FRED T10YIE, DGS10, VIXCLS (daily, point-in-time) | lake fred/macro/global/native | unverified |
+| FRED DFII10 (10y TIPS real yield) and EXPINF10YR (Cleveland Fed 10y expected inflation) | lake fred/macro/global/native (ingested 2026-11-30, verification WARN no FAIL, sign-off pending) | unverified |
+| ETF bars TIP, IEF, USO (daily total returns) | lake etf_bars | unverified |
+| regime states vol_spike, high_vol, equity_drawdown, rates_rising, qe_expanding, high_inflation, post_2021 | alpha_research/signals/regimes.py | unverified |
 
 ## EDA: negative skew is paid across asset classes
 

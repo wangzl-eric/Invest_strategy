@@ -1,0 +1,204 @@
+[
+  {
+    "check": "cheap_days_are_stress_days",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "n_cheap_days": 1025,
+      "n_high_l_days": 827,
+      "base_vol_spike": 0.07018826539937854,
+      "lift_cheap_vol_spike": 1.7930868902439023,
+      "lift_high_l_vol_spike": 2.704765593510681,
+      "base_high_vol": 0.1579235971486017,
+      "lift_cheap_high_vol": 2.7799796747967482,
+      "lift_high_l_high_vol": 1.6921534215594072,
+      "base_equity_drawdown": 0.15719246938402487,
+      "lift_cheap_equity_drawdown": 2.5694770277935337,
+      "lift_high_l_equity_drawdown": 1.7307935659852085,
+      "high_l_months": 38,
+      "high_l_months_in_high_vol": 9
+    },
+    "note": "high_vol is 1.7 times as common on high-L days",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "real_yield_rises_in_the_fall",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "episodes": 6,
+      "episodes_real_rose": 2,
+      "rose_2008_and_2020": true,
+      "pooled_days": 284,
+      "pooled_share_days_real_up": 0.573943661971831,
+      "pooled_share_of_fall_from_real": 0.26162790697674415,
+      "pooled_mean_d21_be": -0.39971830985915496,
+      "pooled_mean_d21_nom": -0.2951408450704225,
+      "pooled_mean_d21_real": 0.1045774647887324
+    },
+    "note": "real yield rose in 2 of 6 episodes; 26% of the pooled fall came from the real yield",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "liquidity_part_tracks_stress_not_oil",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "lev_n": 225,
+      "lev_r2": 0.22621047795497695,
+      "lev_b_vix": 0.0031262105483385013,
+      "lev_t_vix": 0.05061248381721597,
+      "lev_b_oil": -0.20523001891591158,
+      "lev_t_oil": -3.9796706295915656,
+      "chg_n": 224,
+      "chg_r2": 0.16499479988980326,
+      "chg_b_vix": 0.05121999111305699,
+      "chg_t_vix": 4.5358748585211055,
+      "chg_b_oil": -0.048247721435205906,
+      "chg_t_oil": -3.2181443479692113
+    },
+    "note": "changes: VIX +0.051 (t 4.5), oil -0.048 (t -3.2) pp per sd",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "liquidity_part_reverts",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "n_months": 250,
+      "ac_1": 0.8989724021898415,
+      "ac_6": 0.5095550237206756,
+      "ac_12": 0.3440628856875297,
+      "ar1_half_life_months": 6.508244363238131,
+      "median_months_to_halve": 1.0,
+      "episodes_never_halved": 0
+    },
+    "note": "12-month autocorrelation 0.34; median 1 months to halve",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "pair_carries_the_liquidity_part",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "n": 260,
+      "r2": 0.7635498646861332,
+      "b_dL": -6.802628604860263,
+      "t_dL": -12.776073862470033,
+      "b_dE": 7.30982879642793,
+      "t_dE": 9.424837035968695,
+      "b_dNom": 0.383245578043127,
+      "t_dNom": 1.1657259455753395
+    },
+    "note": "-6.8% per pp of L (t -12.8), R2 0.76",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "cheap_months_mostly_oil",
+    "link": "failure:inflation_news",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "cheap_months": 48,
+      "share_oil": 0.020833333333333332,
+      "share_squeeze": 0.375,
+      "share_other": 0.6041666666666666,
+      "episodes": {
+        "2008-09-30": "squeeze (14m)",
+        "2010-05-28": "other (5m)",
+        "2011-09-30": "oil (1m)",
+        "2014-10-31": "other (23m)",
+        "2019-09-30": "other (1m)",
+        "2020-03-31": "squeeze (4m)"
+      },
+      "settles_card": false
+    },
+    "note": "2% of cheap months in oil episodes",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "gap_widens_before_it_closes",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "squeeze_episodes": 2,
+      "all_months_to_peak": [
+        2,
+        1,
+        0,
+        11,
+        0,
+        0
+      ],
+      "all_peak_over_first": [
+        2.3781968427486926,
+        null,
+        null,
+        2.0917373027692583,
+        1.0,
+        1.0
+      ],
+      "squeeze_late_peak": 1,
+      "squeeze_late_and_1p5x": 1
+    },
+    "note": "1 of 2 squeeze episodes peak after the first month",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "duration_mismatch",
+    "link": "failure:rates_rising",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "b_dNom": 0.383245578043127,
+      "t_dNom": 1.1657259455753395,
+      "pct_per_50bp": 0.1916227890215635,
+      "pct_per_50bp_in_rates_rising": 0.4147008115208007,
+      "n_in_rates_rising": 32,
+      "pct_per_50bp_outside": 0.09546685431653885
+    },
+    "note": "+0.19% for a 50 bp rise in the nominal yield",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "fed_buying_removes_the_discount",
+    "link": "failure:qe_expanding",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "diff_all_pp": 0.015226671471861448,
+      "t_all": 0.5982783323841241,
+      "n_all": 249,
+      "qe_months": 90,
+      "diff_cheap_pp": 0.008005158901098888,
+      "t_cheap": 0.08300688527316834,
+      "n_cheap": 48
+    },
+    "note": "L gap changes by +1.5 bp a month more inside qe_expanding (t 0.6)",
+    "error": null,
+    "seconds": 0.0
+  }
+]

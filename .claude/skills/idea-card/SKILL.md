@@ -44,7 +44,8 @@ A card is what lets an idea move. Read the legend first: IDEAS.md → **"Card fi
      first screen, so change it **before** screening, never after.
    - **family** — the *predicted correlation family*: the stream it would co-move with in the pool
      (`ts_momentum`, `xs_momentum`, `carry`, `value`, `defensive_vol`, `macro_regime`,
-     `flow_positioning`, `rates_curve`, `credit`). Screens are FDR-corrected per family, so picking
+     `flow_positioning`, `rates_curve`, `credit`, `mean_reversion` — the last one added by the owner
+     on 2026-11-30 (DX45) for candidates from a discovery scan). Screens are FDR-corrected per family, so picking
      a fresh family to dodge the correction is the failure mode — pick by economics.
    - **data** — follows Testability: 5–4 `in_lake`, 3 `reachable`, 2–1 `gap`. If the data moved
      (a new dataset was verified), re-score Testability first; the checker rejects a mismatch.

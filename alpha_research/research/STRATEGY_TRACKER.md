@@ -1,5 +1,7 @@
 # Strategy Tracker
 # 2026-12-01: UP-24 (DX44) go-live — Notion cleaned up for the research lead, three replaced tasks disabled, owner Goal rows still taken at the next run; first lead run set for 09:00 SGT
+# 2026-12-01: RF-AUTO run 24 am — IDEA-063 EDA (DX42): TIPS liquidity discount real but rare (2 squeezes in 20 years); card stays closed at triage, no trial
+# 2026-11-30: UP-25 / DX45 designed — discovery EDA: a lens-driven scan on discovery data as a second source of cards, judged on separate confirmation data (design only)
 # 2026-11-30: UP-24 (DX44) research lead, code part — weekly plan check, prior.json pass probability from the UP-8 tables, powered-trials scoreboard (PR #158 merged; review fixes in PR #160); no gate, verdict, ledger row or n_trials rule changed
 # 2026-11-30: UP-21 (DX42) built and live — EDA toolkit, IDEA-058 pilot, cutoff 2025-09-30, spec-check item 7; two historical PASS re-run as dry diagnostics
 # 2026-11-30: UP-22 (DX43) built — fixed train/validation/test split, paper-style first tables (screen + review, display-only baselines), IS/OOS kill input = validation ÷ train Sharpe (threshold unchanged)
@@ -2773,3 +2775,31 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - Two gaps closed in the prompts (backups kept): an owner Goal row the plan does not carry yet is taken by the next executor run, so a mid-week goal does not wait for Saturday (DX18 stands); a catch-up plan written Monday to Friday is for the current week, so its trial budget is not held until the next Monday.
   - First lead run set for 09:00 SGT on 2026-12-01, away from the executor slots (its regular runs are Saturday and Monday 09:00).
 - Status: IN PROGRESS (the first lead run: plan, scoreboard, UP-8 gate decision pack)
+
+### 2026-11-30 — UP-25 / DX45: discovery EDA designed (EDA as a source of ideas; design only)
+- Owner's view: native ideas are hard and need sell-side research, but a report's call copied over is mostly useless. What transfers is the method and the angle, and many new ideas have to be found in EDA (statistical arbitrage: find a mean-reverting statistic first, then work out how to trade it). So EDA is a source of ideas as well as a check.
+- Today's EDA (DX42) cannot do this: it runs after a card exists, and a mean-reversion statistic is a predictive look (P7, at most 3 per card).
+- Card sources on 2026-11-30 (63 cards): 46 from 10 report digests, 9 from the research brief or the literature, 2 from the plan, 6 from our own studies or failed screens. 26 cards are `role method`.
+- Decided with the owner in 16 questions over 4 rounds (design doc `docs/plans/2026-11-30_discovery_eda_design.md`):
+  - A scan must start from a lens (a method card or an angle distilled from a report). No lens-free scans.
+  - Discovery and confirmation use different data. Fast reversion (half-life ≤ 21 trading days): discover to 2021-12-31, confirm on 2022-01-01 to 2025-09-30. Slow reversion: discover in one group of markets, confirm in another group, declared before any data run.
+  - The traded leg must be tradable (core ETF pool or lake futures); macro series and indices are signal inputs only.
+  - Statistics come from a fixed catalogue, declared in the scan plan before the run.
+  - At most 3 candidates per scan, chosen by a rule written before the run. A candidate with no economic story goes to the brain INBOX and is not tested.
+  - The scan is not a trial; the ledger records its width. Each candidate takes a standard quick screen (weekly budget, the 40-screen stop rule, family BH and n_trials), judged on the confirmation data only. No threshold changes.
+  - A card from a scan still gets the full DX42 card EDA, restricted to discovery data.
+  - No cap on scan frequency and no review rule for the step.
+  - Pilot lens: spread reversion between similar ETFs in the core pool.
+- Family (owner, same day): mean-reversion candidates get a new card family `mean_reversion`, added to `scripts/check_ideas_integrity.py`, the IDEAS field table and the idea-card skill. Merging them into `value` would make two unrelated kinds of signal raise each other's BH bar. No existing card or past screen changes family.
+- Open: who approves lenses and who runs scans (owner: the research lead in the other chat decides, UP-24 / DX44); a worked example of a market split for slow candidates.
+- Files modified: docs/plans/2026-11-30_discovery_eda_design.md (new), scripts/check_ideas_integrity.py, knowledge/reports/IDEAS.md (field table), .claude/skills/idea-card/SKILL.md, this tracker
+- Status: IN PROGRESS (design only; build waits for the research lead's answer on lens approval)
+
+### 2026-12-01 — RF-AUTO run 24 am: IDEA-063 EDA (TIPS liquidity premium), non-trial
+- Goal (fallback: no weekly plan in force yet, Research Inbox empty, every queue card closed at triage): the DX42 EDA of IDEA-063, the one card whose data block was lifted by runs 22-23. Plan committed and pushed before any data run; nine descriptive checks, no P7 look, no spec, no trial (week of 2026-11-30: 0 of 3).
+- Result (provisional: DFII10 and EXPINF10YR await sign-off): the forced-selling pattern the thesis names (TIPS real yield rising while the breakeven falls) appears in 2 of 6 cheap episodes only, 2008-09 (+0.93 pp) and 2020-03 (+0.71 pp). The other 30 of 48 cheap months are falling nominal yields; 23 of them are the 2014-16 oil slide with VIX near 16. The liquidity part moves as much with oil as with VIX month to month, and only with oil in levels. TIP minus IEF carries the liquidity part ($-6.8$% per pp, $R^2$ 0.76); the duration mismatch is small (+0.19% per 50 bp).
+- By the plan's fixed reading the mechanism is neither supported nor refuted (who, pressure, trace all undecided). Two episodes cannot carry a trial against a family bar near $t$ 2.5, so IDEA-063 stays closed at triage. The pre-committed oil label was too narrow (worst month only): recorded as found (2%), with the whole-episode reading (50%) marked post hoc.
+- Lesson: a state signal (low breakeven) built to catch an event premium (a funding squeeze) mostly marks something else; check which leg moved before counting episodes. Extends VERDICT-016 (few independent episodes) and the IDEA-058 EDA (test the pressure link directly).
+- Process audit: RED, checks 5 (6 research packs fail: 2 fingerprint mismatches, 4 edited replay cells) and 6 (main checkout 7 behind); 4b not run by design (DX44).
+- Files modified: knowledge/studies/2026-12-01_eda_idea063_tips_liquidity/ (new), knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md, this tracker
+- Status: COMPLETE
