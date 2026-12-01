@@ -1,6 +1,6 @@
 # EDA — {card} {title}
 
-*{date} · data to {cutoff} (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
+*{date} · descriptive data to {cutoff}, P7 looks to {train_end} (lake only) · plan: [eda_plan.md](eda_plan.md) · notebook: [eda.ipynb](eda.ipynb)*
 
 ## 1. Economic logic
 
@@ -34,3 +34,6 @@ Expected effect, rough power, one-sign check; the spec's `# Prior:` / `# Power:`
 ## 7. Predictive looks
 
 Predictive looks: 0
+
+A look reads the training period only, to {train_end} (DX52). For each look: the question, its
+clock, the statistic and the ledger row.

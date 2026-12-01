@@ -1,10 +1,10 @@
 """The fixed calendar train / validation / test split (UP-22, owner decision DX43).
 
-| segment    | dates                              | who sees it                  |
-|------------|------------------------------------|------------------------------|
-| train      | data start → 2021-12-31            | screens, reviews, EDA        |
-| validation | 2022-01-01 → the run's cutoff      | screens, reviews (report-only)|
-| test       | after the cutoff                   | the single final run only    |
+| segment    | dates                              | who sees it                                    |
+|------------|------------------------------------|------------------------------------------------|
+| train      | data start → 2021-12-31            | screens, reviews, EDA (panels and P7 looks)    |
+| validation | 2022-01-01 → the run's cutoff      | screens, reviews (report-only), EDA panels only|
+| test       | after the cutoff                   | the single final run only                      |
 
 The cutoff is wherever the run's data stop: the research clock of a screen, or the
 embargo boundary of a non-final review (both already enforced upstream), so no date
@@ -17,6 +17,11 @@ other than the train end is fixed here.
 * **Short history.** When the data start after 2016-01-01 the train segment would be
   shorter than six years; the sample before the cutoff is then cut 70/30 by calendar
   time, and the method says so.
+
+* **EDA (owner decision DX52).** The descriptive panels read to the exploratory cutoff.
+  A predictive look (P7) reads the train segment only, to ``TRAIN_END`` for every card:
+  the short-history rule does not move that date, so a card whose data start after it
+  has no look (``knowledge.shared.eda.predictive``).
 
 Display and the IS/OOS kill input only: every gate statistic is still computed on the
 full sample before the cutoff.

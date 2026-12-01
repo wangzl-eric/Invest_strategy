@@ -13,7 +13,7 @@ from typing import Optional
 
 import nbformat as nbf
 
-from knowledge.shared.eda.data import cutoff
+from knowledge.shared.eda.data import cutoff, train_end
 
 TEMPLATES = Path(__file__).with_name("templates")
 REPO = Path(__file__).resolve().parents[3]
@@ -46,7 +46,9 @@ NOTEBOOK_CELLS = [
     (
         "markdown",
         "# EDA — {card}\n\nPlan: `eda_plan.md` (committed before this notebook ran). "
-        "Lake data only, cut at {cutoff}. Every cell is descriptive unless it says P7.",
+        "Lake data only. Descriptive cells read to {cutoff}; a P7 look reads the training "
+        "period only, to {train_end} (DX52), and runs only through `predictive.run_look`. "
+        "Every cell is descriptive unless it says P7.",
     ),
     (
         "code",
@@ -105,6 +107,7 @@ def new_eda(
         "title": title or slug.replace("_", " "),
         "date": date.isoformat(),
         "cutoff": cut,
+        "train_end": train_end().date().isoformat(),
     }
     (folder / "study.yaml").write_text(
         f"id: {folder.name}\n"
@@ -146,6 +149,7 @@ def write_summary_template(folder: Path, card: str, title: str = "") -> Path:
         "title": title,
         "date": dt.date.today().isoformat(),
         "cutoff": cutoff().date().isoformat(),
+        "train_end": train_end().date().isoformat(),
     }
     out = folder / "eda.md"
     if not out.exists():

@@ -3,9 +3,14 @@
 Wraps ``core.models.SignalLedger``. Every screen writes one row; the FDR pass
 reads the family back:
 
-* **Trial identity is the spec hash.** Re-screening an identical spec (e.g.
-  with a later research clock) is not a new trial: only the latest p-value of
-  each distinct ``spec_hash`` enters the family's Benjamini–Hochberg pass.
+* **Trial identity is the spec hash.** Only the latest p-value of each distinct
+  ``spec_hash`` enters the family's Benjamini–Hochberg pass.
+* **A recorded PASS is never screened again as a trial** (owner decision DX52,
+  2026-12-01). A recorded screen or conditional test of a spec whose ledger verdict
+  is PASS is refused (:meth:`SignalLedger.refuse_recorded_pass`), so its p-value
+  stays as recorded. Running it at a later research clock is a diagnostic: one
+  ``signal_diagnostics`` row of kind ``clock_rerun``, outside every BH family and
+  trial count (``python -m alpha_research.signals clock-rerun <spec>``).
 * **The declared ``n_trials`` is a floor.** Variants tried before the ledger
   existed have no recorded p-value; they enter BH as p = 1, which is the
   conservative choice (it only ever raises the adjusted p).
@@ -19,6 +24,7 @@ Session plumbing mirrors :class:`alpha_research.review.ledger.TrialLedger`.
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, Optional
 
 import numpy as np
@@ -28,13 +34,20 @@ from sqlalchemy.orm import Session
 from alpha_research.backtests.stats.multiple_testing import fdr_correction
 from core.models import SignalLedger as SignalLedgerRow
 
+log = logging.getLogger(__name__)
+
 #: Verdict of an EDA predictive look (P7, UP-21 / DX42): a counted trial in its family's
 #: BH pass and n_trials, but not a screen — no card verdict, no pre-check, no research pack.
 EDA_LOOK_VERDICT = "EDA_LOOK"
+PASS_VERDICT = "PASS"
 
 
 class EvidenceTierChanged(ValueError):
     """A screen declared a different evidence tier than the signal's first row."""
+
+
+class RecordedPass(ValueError):
+    """A spec with a recorded PASS was about to be screened again as a trial (DX52)."""
 
 
 class SignalLedger:
@@ -76,6 +89,35 @@ class SignalLedger:
                 )
 
         self._run(_op)
+
+    def latest(self, spec_hash: str) -> Optional[Dict[str, Any]]:
+        """The newest ledger row of one spec, or None when it was never recorded."""
+
+        def _op(session: Session) -> Optional[Dict[str, Any]]:
+            row = (
+                session.query(SignalLedgerRow)
+                .filter_by(spec_hash=spec_hash)
+                .order_by(SignalLedgerRow.id.desc())
+                .first()
+            )
+            if row is None:
+                return None
+            cols = [c.name for c in SignalLedgerRow.__table__.columns]
+            return {c: getattr(row, c) for c in cols}
+
+        return self._run(_op)
+
+    def refuse_recorded_pass(self, spec_hash: str, name: str) -> None:
+        """Raise :class:`RecordedPass` when the spec's recorded verdict is PASS (DX52)."""
+        row = self.latest(spec_hash)
+        if row is not None and row["verdict"] == PASS_VERDICT:
+            raise RecordedPass(
+                f"{name} has a recorded PASS (signal ledger row {row['id']}, research "
+                f"clock {row['research_clock']}). A recorded PASS is never screened again "
+                "as a trial: its p-value stays as recorded (owner decision DX52). To see "
+                "how it holds at a later clock, run the diagnostic, which is never a "
+                "trial: python -m alpha_research.signals clock-rerun <spec>"
+            )
 
     def family_pvalues(self, family: str) -> pd.Series:
         """Latest p-value per distinct spec in ``family`` (index = spec_hash)."""
@@ -180,4 +222,31 @@ class SignalLedger:
         return self._run(_op)
 
 
-__all__ = ["EvidenceTierChanged", "SignalLedger"]
+def recorded_pass_guard(
+    ledger: SignalLedger, spec_hash: str, name: str
+) -> Optional[str]:
+    """Run before a recorded screen or conditional test spends anything (DX52).
+
+    Raises :class:`RecordedPass` when the spec's recorded verdict is PASS. When the ledger
+    cannot be read it returns the error instead of raising: the caller then records
+    nothing, since a trial that cannot be checked against the ledger is not counted.
+    """
+    try:
+        ledger.refuse_recorded_pass(spec_hash, name)
+    except RecordedPass:
+        raise
+    except Exception as exc:  # noqa: BLE001 — a broken ledger must not crash the run
+        error = f"{type(exc).__name__}: {exc}"
+        log.error("signal ledger unavailable for the recorded-PASS check: %s", error)
+        return error
+    return None
+
+
+__all__ = [
+    "EDA_LOOK_VERDICT",
+    "EvidenceTierChanged",
+    "PASS_VERDICT",
+    "RecordedPass",
+    "SignalLedger",
+    "recorded_pass_guard",
+]

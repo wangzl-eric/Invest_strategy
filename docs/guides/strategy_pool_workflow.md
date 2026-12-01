@@ -134,6 +134,11 @@ Screening such an idea again under rule set 2 is a new spec (a new folder and id
 of the recorded one) and a new counted trial. Only the cards the research lead's weekly plan
 names are screened again.
 
+A spec with a recorded PASS is never screened again as a trial (owner decision DX52): the
+recorded screen refuses it, and its ledger row and p-value stay as recorded. How it holds at a
+later research clock is a diagnostic, `python -m alpha_research.signals clock-rerun <spec>`: one
+`signal_diagnostics` row, outside every trial count and every Benjamini-Hochberg family.
+
 What a later set can change:
 
 | Kind | Key | Meaning |

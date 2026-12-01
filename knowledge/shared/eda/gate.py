@@ -16,7 +16,9 @@ method cards are exempt, owner DX42):
    many ``failure:`` rows as the card's thesis lists failure conditions; it says for P2, P3,
    P5 and P6 whether each is used;
 4. the P7 looks in the ledger match ``p7_looks.json`` and ``eda.md`` section 7, number at most
-   three, and the spec's ``n_trials`` is at least the number of looks + 1.
+   three, each read the training period only (to the train end of the fixed split,
+   2021-12-31, owner decision DX52), and the spec's ``n_trials`` is at least the number of
+   looks + 1.
 """
 
 from __future__ import annotations
@@ -30,7 +32,13 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 from knowledge.shared.eda.checks import CHAIN
-from knowledge.shared.eda.predictive import LOOKS_FILE, MAX_LOOKS, card_looks
+from knowledge.shared.eda.data import train_end
+from knowledge.shared.eda.predictive import (
+    LOOKS_FILE,
+    MAX_LOOKS,
+    card_looks,
+    late_looks,
+)
 from knowledge.shared.eda.report import plan_rows
 
 REPO = Path(__file__).resolve().parents[3]
@@ -204,6 +212,22 @@ def gate(
             )
         else:
             add("ok", f"{n_ledger} predictive look(s), ledger = {LOOKS_FILE} = eda.md")
+        late = late_looks(held)
+        if len(late):
+            named = ", ".join(
+                f"{sid} (clock {clock})"
+                for sid, clock in zip(late["signal_id"], late["research_clock"])
+            )
+            add(
+                "hold",
+                f"a P7 look reads the training period only, to {train_end().date()} "
+                f"(DX52); later or undated: {named}",
+            )
+        elif n_ledger:
+            add(
+                "ok",
+                f"every P7 look stops at the train end {train_end().date()} or earlier",
+            )
         if spec_path:
             spec = yaml.safe_load(Path(spec_path).read_text()) or {}
             n_trials = int(spec.get("n_trials") or 0)

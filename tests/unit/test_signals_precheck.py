@@ -222,7 +222,12 @@ def test_writer_never_clears_an_uncommitted_spec_but_records_a_hold(spec):
     assert spec.read_bytes() == before  # the checker never edits the spec
 
 
-def test_cli_refuses_a_recorded_screen_and_shows_status(spec, tmp_path, capsys):
+def test_cli_refuses_a_recorded_screen_and_shows_status(
+    spec, tmp_path, capsys, monkeypatch, ledger
+):
+    import alpha_research.signals.__main__ as cli
+
+    monkeypatch.setattr(cli, "_signal_ledger", lambda: ledger)
     with pytest.raises(SystemExit, match="(?s)refused: .*spec-check"):
         main(["screen", str(spec)])
     assert main(["precheck", "show", str(spec)]) == 1

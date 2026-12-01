@@ -8,9 +8,12 @@
     python -m alpha_research.signals precheck write <spec> --findings F.json [--checker-session ID]
     python -m alpha_research.signals precheck show <spec>  # does precheck.json clear the spec now?
     python -m alpha_research.signals diagnose <signal.yaml | run_dir> [--no-ledger]  # UP-23, never a trial
+    python -m alpha_research.signals clock-rerun <spec> [--clock YYYY-MM-DD] [--no-ledger]  # DX52, never a trial
 
 A recorded screen (no --no-ledger) refuses a spec without a thesis block (DX16) and a spec
-without a ``clear`` pre-check for its current hash (UP-15 Check A, DX29).
+without a ``clear`` pre-check for its current hash (UP-15 Check A, DX29). Before either, it
+refuses a spec whose recorded verdict is PASS (DX52): a recorded PASS is never screened again
+as a trial, and ``clock-rerun`` is how it is read at a later research clock.
 """
 
 from __future__ import annotations
@@ -83,12 +86,27 @@ def main(argv=None) -> int:
         action="store_true",
         help="write the files only; no signal_diagnostics rows",
     )
+    cr = sub.add_parser(
+        "clock-rerun",
+        help="a recorded PASS at a later research clock: one diagnostic row, never a trial (DX52)",
+    )
+    cr.add_argument("spec", help="signal.yaml or condition.yaml of a recorded PASS")
+    cr.add_argument(
+        "--clock",
+        help="research clock, later than the recorded one (default: the exploratory cutoff)",
+    )
+    cr.add_argument(
+        "--no-ledger",
+        action="store_true",
+        help="write the files only; no signal_diagnostics row",
+    )
     sub.add_parser("list", help="registered features and signals")
     lg = sub.add_parser("ledger", help="screen history")
     lg.add_argument("--family")
     args = parser.parse_args(argv)
 
     if args.cmd in ("screen", "condition") and not args.no_ledger:
+        _refuse_recorded_pass(args.manifest if args.cmd == "screen" else args.spec)
         _require_thesis(args.manifest if args.cmd == "screen" else args.spec)
         _require_precheck(args.manifest if args.cmd == "screen" else args.spec)
     if args.cmd == "precheck":
@@ -126,6 +144,8 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "diagnose":
         return _diagnose_cmd(args)
+    if args.cmd == "clock-rerun":
+        return _clock_rerun_cmd(args)
     if args.cmd == "list":
         from alpha_research.signals.registry import features, signals
 
@@ -146,6 +166,64 @@ def main(argv=None) -> int:
         "verdict",
     ]
     print("no screens recorded" if df.empty else df[cols].to_string(index=False))
+    return 0
+
+
+def _signal_ledger():
+    from alpha_research.signals.ledger import SignalLedger
+
+    return SignalLedger()
+
+
+def _refuse_recorded_pass(path: str) -> None:
+    """DX52: a recorded PASS is never screened again as a trial; say so first.
+
+    ``screen`` / ``condition`` enforce the same rule themselves. This only keeps a user
+    from being sent to write a thesis or run a spec-check for a spec that cannot be a
+    trial again.
+    """
+    from alpha_research.signals.ledger import RecordedPass, recorded_pass_guard
+    from alpha_research.signals.precheck import load_spec
+
+    try:
+        spec = load_spec(path)
+    except Exception:  # noqa: BLE001 — a spec that does not load is refused further on
+        return
+    name = getattr(spec, "condition_id", None) or spec.signal_id
+    try:
+        recorded_pass_guard(_signal_ledger(), spec.spec_hash(), name)
+    except RecordedPass as exc:
+        raise SystemExit(f"refused: {exc}")
+
+
+def _clock_rerun_cmd(args) -> int:
+    from alpha_research.signals.diagnostics.clock_rerun import (
+        ClockRerunRefused,
+        clock_rerun,
+    )
+
+    try:
+        res = clock_rerun(
+            args.spec,
+            clock=args.clock,
+            ledger=_signal_ledger(),
+            record=not args.no_ledger,
+        )
+    except ClockRerunRefused as exc:
+        raise SystemExit(f"refused: {exc}")
+    print(res["summary"])
+    for name, check in res["rerun"]["checks"].items():
+        print(f"  {'pass' if check['passed'] else 'FAIL'}  {name}")
+    if res["verdict_differs"]:
+        print(
+            "WOULD NOT PASS at this clock. No verdict changes: the recorded PASS stands, "
+            "and the difference is the owner's to weigh."
+        )
+    row = res["diagnostic_row"]
+    logged = (
+        f"signal_diagnostics row {row['id']}" if row else "no signal_diagnostics row"
+    )
+    print(f"-> {res['artifact']}  ({logged}; not a trial)")
     return 0
 
 

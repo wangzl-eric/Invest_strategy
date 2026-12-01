@@ -5,6 +5,11 @@ by the signal is a predictive look. It is allowed in an EDA, but each one:
 
 - must be declared in the card's ``eda_plan.md`` under a ``P7`` heading, as a line
   ``- P7-<n>: <question>``, and the plan must be committed before the look runs;
+- reads the training period only (owner decision DX52, 2026-12-01): the score and the
+  returns are cut at the train end of the fixed split (2021-12-31,
+  :func:`knowledge.shared.eda.data.train_end`) before the statistic is computed, so no
+  label reaches past it. A later clock is refused and there is no override. The
+  descriptive panels still read to the exploratory cutoff;
 - is written to the signal ledger as one row (verdict ``EDA_LOOK``, its own spec hash and
   one-sided p-value) in the card's family, so it enters that family's BH pass and
   ``n_trials`` like a screen — it does not use the weekly 3-screen budget;
@@ -27,7 +32,7 @@ from typing import Any, Dict, Literal, Optional
 import numpy as np
 import pandas as pd
 
-from knowledge.shared.eda.data import check_clock, cut
+from knowledge.shared.eda.data import cut, train_end
 from knowledge.shared.eda.stats import mean_nw, norm_sf, ols_hac, row_spearman
 
 MAX_LOOKS = 3
@@ -109,6 +114,31 @@ def card_looks(card: str, ledger=None) -> pd.DataFrame:
     return rows[mask]
 
 
+def look_clock(clock: Optional[str | pd.Timestamp] = None) -> pd.Timestamp:
+    """The last date a P7 look reads: the train end by default, never later (DX52)."""
+    limit = train_end()
+    when = limit if clock is None else pd.Timestamp(clock).normalize()
+    if when > limit:
+        raise LookRefused(
+            f"a P7 look reads the training period only, to {limit.date()} (DX52); "
+            f"clock {when.date()} is later. The descriptive panels may read to the "
+            "exploratory cutoff, a look that pairs the signal with later returns may not"
+        )
+    return when
+
+
+def late_looks(rows: pd.DataFrame) -> pd.DataFrame:
+    """The ledger looks that read data after the train end (DX52).
+
+    ``run_look`` cannot write one; a row without a readable clock counts as late, since
+    it cannot be shown to stop in time.
+    """
+    if rows.empty:
+        return rows
+    clocks = pd.to_datetime(rows["research_clock"], errors="coerce")
+    return rows[(clocks.isna() | (clocks > train_end())).to_numpy()]
+
+
 def forward_returns(returns: pd.DataFrame, horizon: int) -> pd.DataFrame:
     """Compounded return over sessions t+1 … t+h (trade at the next session)."""
     lr = np.log1p(returns)
@@ -149,14 +179,18 @@ def run_look(
     plan_path: Path,
     ledger=None,
     clock: Optional[str | pd.Timestamp] = None,
-    override: Optional[str] = None,
     record: bool = True,
     require_committed: bool = True,
 ) -> Dict[str, Any]:
-    """Run one declared P7 look and (with ``record``) write it to the signal ledger."""
+    """Run one declared P7 look and (with ``record``) write it to the signal ledger.
+
+    ``score`` and ``returns`` may hold later dates: both are cut at the look's clock,
+    the train end unless an earlier ``clock`` is given (DX52). Recorded or dry, a look
+    never reads past it.
+    """
     from alpha_research.signals.ledger import EDA_LOOK_VERDICT, SignalLedger
 
-    when = check_clock(clock, override)
+    when = look_clock(clock)
     plan_path = Path(plan_path)
     declared = declared_looks(plan_path)
     if look.look_id not in declared:
@@ -179,13 +213,21 @@ def run_look(
                 f"{look.card} already used its {MAX_LOOKS} predictive looks"
             )
 
-    stat = statistic(look, cut(score, when), cut(returns, when))
+    score, returns = cut(score, when), cut(returns, when)
+    if not len(score) or not len(returns):
+        raise LookRefused(
+            f"{look.signal_id} has no data on or before {when.date()}: a P7 look reads "
+            "the training period only (DX52), so this card has none to run"
+        )
+    stat = statistic(look, score, returns)
     p = norm_sf(stat["t"]) if np.isfinite(stat["t"]) else float("nan")
     out: Dict[str, Any] = {
         **asdict(look),
         "signal_id": look.signal_id,
         "spec_hash": look.spec_hash(),
         "research_clock": str(when.date()),
+        "sample": "train",
+        "train_end": str(train_end().date()),
         **stat,
         "p_value": p,
         "recorded": False,
@@ -232,6 +274,8 @@ __all__ = [
     "card_looks",
     "declared_looks",
     "forward_returns",
+    "late_looks",
+    "look_clock",
     "plan_committed",
     "run_look",
     "statistic",

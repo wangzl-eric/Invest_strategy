@@ -20,7 +20,7 @@ from alpha_research.signals.condition import (
     gated_scores,
     vol_match,
 )
-from alpha_research.signals.ledger import SignalLedger
+from alpha_research.signals.ledger import RecordedPass, SignalLedger
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.screen import screen
 from alpha_research.signals.spec import SignalManifest
@@ -232,11 +232,31 @@ def test_condition_is_one_trial_in_y_family(ledger, tmp_path):
     )
     assert out["verdict"] == "PASS", out["checks"]
 
-    _run(path, ledger, tmp_path)  # same spec again: not a new trial
+    # DX52: a recorded PASS is never tested again as a trial, whatever the clock
+    saved = (tmp_path / "runs" / "cond_regime_gate" / out["spec_hash"]).joinpath(
+        "condition_eval.json"
+    )
+    before = saved.read_bytes()
+    for clock in (CLOCK, "2013-06-28"):
+        with pytest.raises(RecordedPass, match="clock-rerun"):
+            condition(
+                path,
+                clock=clock,
+                ledger=ledger,
+                root=tmp_path / "runs",
+                bundle=regime_market(),
+                require_commit=False,
+                precheck=cleared(path),
+            )
+    assert saved.read_bytes() == before
+    assert len(ledger.family_summary("test_family")) == 2  # Y's screen + one condition
     assert (
         ledger.bh_adjust("test_family", "probe", 0.5)["n_ledger_specs"] == 3
     )  # + probe
-    padded = _run(_write_spec(tmp_path, n_trials=12), ledger, tmp_path)
+    # n_trials is outside the spec hash: the same spec, so only a dry run shows the padding
+    padded = _run(
+        _write_spec(tmp_path, n_trials=12), ledger, tmp_path / "dry", record=False
+    )
     assert padded["fdr"]["n_family_specs"] == 12
 
 
@@ -246,6 +266,11 @@ def test_inverted_gate_fails_and_dry_run_is_provisional(ledger, tmp_path):
     assert out["primary"]["delta"] < 0 and out["verdict"] == "FAIL"
     dry = _run(bad, ledger, tmp_path, record=False)
     assert dry["verdict"] == "PROVISIONAL" and not dry["ledger"]["recorded"]
+    # a failed spec recorded again is the same trial, not a new one (the PASS rule of
+    # DX52 does not cover it)
+    assert _run(bad, ledger, tmp_path)["ledger"]["recorded"]
+    assert len(ledger.family_summary("test_family")) == 2
+    assert ledger.bh_adjust("test_family", "probe", 0.5)["n_ledger_specs"] == 2
     assert (
         tmp_path / "runs" / "cond_regime_gate" / out["spec_hash"] / "verdict.md"
     ).exists()

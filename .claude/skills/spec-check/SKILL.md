@@ -130,6 +130,11 @@ and what you found, with file:line where it helps.
      contradicts the EDA's §5 without a reason is a `hold`; the spec's `# Prior:` should quote the
      EDA's §6 (`note` if not). Every P7 look the EDA spent counts in `n_trials` (the script checks
      the arithmetic; item 2 checks the family).
+   - Two windows (owner decision DX52): the descriptive panels read to the exploratory cutoff
+     2025-09-30; a P7 look reads the training period only, to 2021-12-31. The script holds a
+     ledger look whose clock is later or missing. A predictive statistic in `eda.md` that pairs
+     the signal with returns after 2021-12-31 and is not a ledger look is a `hold` too: it is an
+     uncounted look at the data the screen is judged on.
    - Post-hoc analyses in `eda.md` are not evidence for the mechanism: a spec that leans on one is
      a `note`.
 
