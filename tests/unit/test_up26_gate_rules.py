@@ -1963,6 +1963,102 @@ class TestOfflineCalibration:
         assert np.array_equal(G.levered(net, 1.0, rf_daily=0.0001), net)
         assert G.levered(net, 2.0, rf_daily=0.0001) == pytest.approx(2 * net - 0.0001)
 
+    def _saved_reviews(self, root):
+        """Three saved simulated reviews: a levered copy of its reference (killed), the
+        reference itself (spared) and a book with shorts (the absolute rule: not read).
+        """
+        ref = _crash()
+        books = {
+            "levered": 1.6 * ref,
+            "copy": ref + np.random.default_rng(4).normal(0.0, 0.0005, len(ref)),
+            "short": 1.6 * ref,
+        }
+        (root / "series").mkdir()
+        rows = []
+        for rep, (name, net) in enumerate(books.items()):
+            d = drawdown_input(
+                _long(net.index) * (-1.0 if name == "short" else 1.0),
+                net,
+                ref,
+                limit=LIMIT,
+                reference_name="equal_weight_baseline",
+            )
+            kill = relative_drawdown_kill(
+                float(((1 + net).cumprod() / (1 + net).cumprod().cummax() - 1).min()),
+                LIMIT,
+                RULES_REL,
+                d,
+            )
+            np.savez_compressed(
+                root / "series" / f"review_{name}.npz",
+                net=net.to_numpy(dtype="float32"),
+                bench=(0.5 * ref).to_numpy(dtype="float32"),
+                ref=ref.to_numpy(dtype="float32"),
+                rf_daily=np.array([0.0]),
+            )
+            rows.append(
+                {
+                    "stage": "review",
+                    "universe": "equity12",
+                    "scope": "time_series",
+                    "target_ic": 0.0 if name == "copy" else 0.05,
+                    "rep": rep,
+                    "series": f"review_{name}.npz",
+                    "drawdown_kill": kill,
+                }
+            )
+        (root / "results.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+        return rows
+
+    def test_the_drawdown_table_rebuilds_each_runs_own_kill(self, tmp_path):
+        rows = self._saved_reviews(tmp_path)
+        assert [r["drawdown_kill"]["rule"] for r in rows] == [
+            "relative_long_only",
+            "relative_long_only",
+            "absolute",
+        ]
+        assert [r["drawdown_kill"]["breached"] for r in rows] == [True, False, True]
+        table = G.drawdown_table(
+            G.load_reviews(tmp_path), tmp_path / "series", limit=LIMIT
+        )
+        assert set(table["rep"]) == {0, 1}  # the book with shorts is not read
+        own = table[table["recorded_kill"].notna()]
+        # one row per review: its own reference, unlevered
+        assert list(own["reference"]) == ["equal_weight_baseline"] * 2
+        assert list(own["leverage"]) == [1.0, 1.0]
+        assert list(own["rebuilt_kill"]) == [True, False]
+        assert list(own["kill@-0.1"]) == [True, False]  # the run's limit is on the grid
+        assert G.drawdown_self_check(table) == {"compared": 2, "mismatches": 0}
+        # against half its reference's loss the copy is no longer spared
+        bench = table[(table["reference"] == "benchmark") & (table["leverage"] == 1.0)]
+        assert list(bench["kill@-0.1"]) == [True, True]
+
+        rows[1]["drawdown_kill"]["breached"] = True  # a recorded kill the series deny
+        (tmp_path / "results.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+        table = G.drawdown_table(
+            G.load_reviews(tmp_path), tmp_path / "series", limit=LIMIT
+        )
+        assert G.drawdown_self_check(table) == {"compared": 2, "mismatches": 1}
+        assert G.drawdown_self_check(table.drop(columns=["recorded_kill"])) == {
+            "compared": 0,
+            "mismatches": 0,
+        }
+
+    def test_the_drawdown_report_reads_kill_rates_by_planted_strength(self, tmp_path):
+        self._saved_reviews(tmp_path)
+        table = G.drawdown_table(
+            G.load_reviews(tmp_path), tmp_path / "series", limit=LIMIT
+        )
+        by = G.drawdown_by_strength(table)
+        own = by[by["reference"] == "equal_weight_baseline"].set_index("target_ic")
+        assert list(own.index) == [0.0, 0.05] and list(own["n"]) == [1, 1]
+        assert own.loc[0.0, "absolute_kill"] == 1.0 and own.loc[0.0, "kill@-0.1"] == 0.0
+        assert own.loc[0.05, "kill@-0.1"] == 1.0
+        text = G.drawdown_report(tmp_path, LIMIT)
+        assert "differs in 0 of 2 reviews" in text
+        assert "by planted strength" in text
+        assert (tmp_path / "drawdown_calibration.json").exists()
+
     def test_power_at_another_trial_count_reads_the_fourth_check(self):
         row = {"p": 0.01, "p_max": 0.05, "baselines_pass": True, "half_life_pass": True}
         df = pd.DataFrame(

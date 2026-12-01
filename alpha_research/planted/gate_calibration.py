@@ -563,8 +563,25 @@ def drawdown_table(
                     row[f"kill@{x:g}"] = bool(
                         mdd < limit and (excess is None or excess < x)
                     )
+                # the run's own book, reference and limit: the kill it recorded, and
+                # the same kill rebuilt from the saved series (the table's self-check)
+                if k == 1.0 and name == kill.get("reference"):
+                    own = kill.get("max_excess_drawdown")
+                    row["recorded_kill"] = bool(kill.get("breached"))
+                    row["rebuilt_kill"] = bool(
+                        mdd < limit and (excess is None or excess < own)
+                    )
                 out.append(row)
     return pd.DataFrame(out)
+
+
+def drawdown_self_check(table: pd.DataFrame) -> Dict[str, int]:
+    """How many of the runs' own drawdown kills the saved series reproduce."""
+    if "recorded_kill" not in table:
+        return {"compared": 0, "mismatches": 0}
+    own = table[table["recorded_kill"].notna()]
+    differ = own["recorded_kill"].astype(bool) != own["rebuilt_kill"].astype(bool)
+    return {"compared": int(len(own)), "mismatches": int(differ.sum())}
 
 
 def drawdown_summary(table: pd.DataFrame) -> pd.DataFrame:
@@ -576,6 +593,20 @@ def drawdown_summary(table: pd.DataFrame) -> pd.DataFrame:
     out.insert(0, "n", g.size())
     out.insert(1, "median_max_dd", g["max_drawdown"].median())
     out.insert(2, "median_excess", g["excess_drawdown"].median())
+    return out.reset_index()
+
+
+def drawdown_by_strength(table: pd.DataFrame) -> pd.DataFrame:
+    """The unlevered books by planted strength (``target_ic`` 0 = no edge).
+
+    The rule reads the path, not the skill; this shows how far skill moves the kill rate
+    anyway (a book that times its market badly lags the reference on the way back).
+    """
+    kill_cols = [c for c in table.columns if c.startswith("kill@")]
+    t = table[table["leverage"] == 1.0]
+    g = t.groupby(["scope", "reference", "target_ic"])
+    out = g[["absolute_kill"] + kill_cols].mean()
+    out.insert(0, "n", g.size())
     return out.reset_index()
 
 
@@ -709,6 +740,7 @@ def drawdown_report(root: Path, limit: float) -> str:
     df = load_reviews(root)
     table = drawdown_table(df, root / "series", limit=limit)
     table.to_json(root / "drawdown_calibration.json", orient="records", indent=1)
+    check = drawdown_self_check(table)
     lines = [
         f"# Drawdown rule candidates on `{root.name}` (SIMULATED)",
         "",
@@ -716,10 +748,20 @@ def drawdown_report(root: Path, limit: float) -> str:
         "",
         f"Saved reviews: {len(df)}; judged long-only by the run: "
         f"{table[['universe', 'scope', 'target_ic', 'rep']].drop_duplicates().shape[0]}. "
-        f"Absolute limit {limit:g}.",
+        f"Absolute limit {limit:g}. Self-check: the kill each run recorded, rebuilt from "
+        f"its saved series under its own reference and limit, differs in "
+        f"{check['mismatches']} of {check['compared']} reviews.",
+        "",
+        "`absolute_kill` = share of books below the absolute limit (the kill of rule set "
+        "1). `kill@x` = share killed when a kill also needs an excess drawdown beyond `x` "
+        "against the reference. `leverage` = the same book held at that multiple of its "
+        "weights.",
         "",
         "## Kill rate by universe, reference and leverage",
         _md(drawdown_summary(table)),
+        "",
+        "## Unlevered books by planted strength (`target_ic` 0 = no edge)",
+        _md(drawdown_by_strength(table)),
     ]
     return "\n".join(lines) + "\n"
 
