@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-01: UP-28 (DX53) research team designed — a long-lived lead session, one researcher session per theme (at most 10), a reviewer who can hold the lead's plan; charters on file, the autopilot task paused, go-live when the owner starts the lead (design only, no code)
 # 2026-12-01: UP-21 follow-up (DX52) — a recorded PASS is never screened again as a trial; its re-run at a later clock is a `clock_rerun` diagnostic (not a trial, recorded p unchanged); EDA P7 looks read the training period only, to 2021-12-31 (descriptive panels still to 2025-09-30); no gate, threshold, verdict or ledger row changed
 # 2026-12-01: UP-26 follow-up — config PR #165 merged, rule set 2 in force for new specs since 2026-12-01 18:53 SGT; the owner asked whether to screen every earlier idea again: on the recorded numbers no verdict would change, left to the research lead (DX51 unchanged; discussion only)
 # 2026-12-01: UP-26 (DX51) rule set 2 added to factory_config.yaml and made current for new screen and review specs — values as the owner confirmed; recorded verdicts untouched; in force from the merge of the config PR, which the owner merges
@@ -2883,3 +2884,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Before changing `screen()` / `condition()` (every screen runs through them): the only caller that records is the CLI (what `/quick-screen` and the autopilot run); the planted harness passes `record=False` and the research pack replays saved stages, so neither reaches the new check. A spec with a FAIL or no row behaves as before (tests cover both). Tests that recorded the same PASS twice now use a failing spec or a dry run.
 - Files modified: alpha_research/signals/{ledger,screen,condition,__main__}.py, alpha_research/signals/diagnostics/{clock_rerun (new),__init__}.py, core/models.py (comment), alpha_research/backtests/stats/paper_split.py (docstring), knowledge/shared/eda/{data,predictive,gate,scaffold,checks,__init__}.py, knowledge/shared/eda/templates/{eda_plan,eda}.md, tests/unit/{test_dx52_clock_rerun (new),test_eda_toolkit,test_signals_screen,test_signals_condition,test_signals_precheck}.py, .claude/skills/{spec-check,quick-screen}/SKILL.md, CLAUDE.md, docs/guides/strategy_pool_workflow.md, docs/plans/{2026-11-19_eda_step_design,2026-11-29_paper_style_evaluation_design,2026-11-30_discovery_eda_design}.md, this tracker
 - Status: COMPLETE
+
+### 2026-12-01 — UP-28 (DX53): research team — a long-lived lead, one researcher per theme, a reviewer with a hold (design and charters; no code)
+- Owner decision DX53 (2026-12-01). The weekly scheduled lead plus one generic executor is replaced by a team shaped like the H1-2026 orchestration, without its stage documents. The owner's words: "我认为需要另一个agent去review和discuss 主管的工作，另外主管应该也负责spawn sub-agent researcher去分别管理各自的研究项目，这样才可以scale上去。主管需要是long horizon 存在的agent"; "现在就搭，自动驾驶先停"; "允许主管开最多10个会话".
+- Why: six weeks of the old setup gave 21 trials, none powered, and the lead's first plan held three research goals against five build or fix goals for a single executor.
+- What changed today:
+  - The `research-autopilot` scheduled task is disabled. No research run happens until the owner starts the lead session.
+  - Charters are on file outside the repo, in the lead's private folder: the lead's charter, the researchers' rules, the reviewer's fixed prompt and the roster. The old lead routine and the old executor prompt are unchanged; the executor prompt is now the researchers' rule book.
+  - Design: `docs/plans/2026-12-01_research_team_design.md`.
+- The shape: the lead is a long-lived session that assigns work to researchers directly; one researcher session per theme (at most 10, starting with 2), each in its own worktree; temporary subagents for short jobs; a fresh-context reviewer that can hold the weekly plan, roster changes and theme stops, with one round of discussion and the owner as the last word; one digest a day in place of the per-run emails.
+- Unchanged: gates, kill thresholds, risk limits, n_trials rules, the clock, the weekly trial cap (1 to 5, default 3), the DX25 stop rule, the pre-check, EDA before a screen. No ledger row and no verdict was touched.
+- Charter rules only, not yet enforced in code: a plan takes force only after a `clear` review; the week's screens stay within the cap and each maps to a slot the lead assigned.
+- Unproven until the lead's first-day test: that a session timer or a scheduled bell task wakes an idle lead with nobody at the keyboard.
+- Proposed first two themes (the lead may change them): the theme-pool ETF cross-section and the CME futures-root cross-section, matching plan goals G2 and G3.
+- Files modified: docs/plans/2026-12-01_research_team_design.md (new), alpha_research/research/STRATEGY_TRACKER.md
+- Status: IN PROGRESS (go-live waits for the owner to start the lead session)
