@@ -1818,12 +1818,13 @@ def run_review(
         reference = drawdown_reference_returns(
             config.review_rules(manifest.gate_rules), baseline, benchmark_returns
         )
-        if (
-            reference is not None
-        ):  # the stream the kill read, beside daily_returns.parquet
-            reference.reindex(primary.daily_returns.index).to_frame(
-                "returns"
-            ).to_parquet(run_dir / "drawdown_reference.parquet", engine="pyarrow")
+        if reference is not None:
+            # the stream the kill read, beside daily_returns.parquet. A benchmark stream
+            # carries the price panel's attrs (the opens frame), which pyarrow cannot
+            # write into the file's metadata: save the plain series.
+            saved = reference.reindex(primary.daily_returns.index).to_frame("returns")
+            saved.attrs = {}
+            saved.to_parquet(run_dir / "drawdown_reference.parquet", engine="pyarrow")
     run_manager.save_json_artifact(run_id, "gates.json", gate_result)
     run_manager.save_json_artifact(
         run_id,

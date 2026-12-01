@@ -861,6 +861,11 @@ def screen_report(
 
 def drawdown_report(root: Path, limit: float) -> str:
     df = load_reviews(root)
+    if df.empty:  # nothing to judge: say why, a study of failed reviews is not a result
+        raise ValueError(
+            f"{root.name}: no saved review to read ({error_rows(root)} rows of the study "
+            "ended in an error; see `error` and `trace` in its results.jsonl)"
+        )
     table = drawdown_table(df, root / "series", limit=limit)
     table.to_json(root / "drawdown_calibration.json", orient="records", indent=1)
     check = drawdown_self_check(table)

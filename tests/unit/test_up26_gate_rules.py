@@ -1294,11 +1294,11 @@ def _crash_loader(n: int = 420, seed: int = 5):
     return loader
 
 
-def _review(manifest, tmp_path, pool, **kw):
+def _review(manifest, tmp_path, pool, price_loader=None, **kw):
     out = run_review(
         manifest,
         output_dir=str(tmp_path / "runs"),
-        price_loader=_crash_loader(),
+        price_loader=price_loader or _crash_loader(),
         macro_loader=_macro_loader,
         pool=pool,
         tearsheet=False,
@@ -1355,6 +1355,48 @@ class TestReviewEndToEnd:
         assert (
             "judged against `equal_weight_baseline`" in (run / "verdict.md").read_text()
         )
+
+    def test_the_benchmark_reference_is_saved_as_a_plain_series(
+        self, tmp_path, test_db, tmp_path_factory
+    ):
+        """The lake's price loader hangs the opens frame on ``attrs``; the benchmark
+        stream inherits it, and a parquet file cannot carry a frame in its metadata."""
+        benchmark_rule = {**REVIEW_SET_2["max_drawdown"], "reference": "benchmark"}
+        block = {
+            "review": {"current": 2, "sets": {2: {"max_drawdown": benchmark_rule}}}
+        }
+        cfg = load_factory_config(_config_file(tmp_path_factory, block))
+        plain = _crash_loader()
+
+        def loader(tickers, start, end):
+            prices = plain(tickers, start, end)
+            prices.attrs = {"open": prices.copy(), "verification": ["TEST"]}
+            return prices
+
+        out, run, gates = _review(
+            _make_manifest(gate_rules=2),
+            tmp_path,
+            PoolRegistry(session=test_db),
+            price_loader=loader,
+            factory_config=cfg,
+        )
+        row = gates["kills"]["max_drawdown"]
+        assert row["rule"] == "relative_long_only" and row["reference"] == "benchmark"
+        assert row["absolute_breached"] is True
+        ref = pd.read_parquet(run / "drawdown_reference.parquet")["returns"]
+        net = pd.read_parquet(run / "daily_returns.parquet").iloc[:, 0]
+        assert ref.index.equals(net.index) and ref.notna().mean() > 0.99
+        again = drawdown_input(
+            _long(net.index),
+            net,
+            ref,
+            limit=row["threshold"],
+            reference_name="benchmark",
+        )
+        assert again["excess_drawdown"] == pytest.approx(
+            row["excess_drawdown"], abs=1e-9
+        )
+        assert "judged against `benchmark`" in (run / "verdict.md").read_text()
 
     def test_a_spec_keeps_its_rule_set_for_life(self, tmp_path, test_db, cfg2):
         pool = PoolRegistry(session=test_db)
@@ -2078,6 +2120,16 @@ class TestOfflineCalibration:
         assert "## Review verdict (PASS share) under each drawdown setting" in text
         assert "Screen and review of the same run" not in text  # no screens saved
         assert (tmp_path / "drawdown_calibration.json").exists()
+
+    def test_a_study_of_failed_reviews_is_not_reported(self, tmp_path):
+        rows = [{"stage": "error", "error": "TypeError: boom", "universe": "equity12"}]
+        (tmp_path / "results.jsonl").write_text(
+            "\n".join(json.dumps(r) for r in rows) + "\n"
+        )
+        with pytest.raises(
+            ValueError, match=r"no saved review to read \(1 rows .* error"
+        ):
+            G.drawdown_report(tmp_path, -0.30)
 
     def test_review_verdicts_swap_only_the_drawdown_kill(self, tmp_path):
         rows = self._saved_reviews(tmp_path)
