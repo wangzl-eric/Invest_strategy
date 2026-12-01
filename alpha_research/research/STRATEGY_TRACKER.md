@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM IDEA-066 (researcher etf-theme-xs, plan G11) — new conditioner card: a bear-state gate on 12-1 momentum across the theme pool's 77 equity ETFs, EDA plan committed before any data run
 # 2026-12-02: RF-TEAM IDEA-064 EDA (researcher etf-theme-xs, plan G3) — volume trace holds, nearness is mostly 12-1 momentum and low volatility; P7-1 rank IC +0.023, P7-2 beyond momentum +0.004; recommend stop, no spec
 # 2026-12-02: RF-TEAM IDEA-065 — card brought to the card-level list (DX54): theme.yaml, a "Not a repeat" line, main merged
 # 2026-12-01: RF-TEAM IDEA-064 (researcher etf-theme-xs, plan G2) — new card: equity baskets near their 52-week high keep rising (theme pool, 77 equity ETFs); written prior IC 0.018, lead power 0.226 (theme104) / 0.182 (track_a, 3 trials); EDA plan committed before any data run; no trial, no data run
@@ -2924,6 +2925,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-064 card, table row, pass note, reciprocal edges on IDEA-058 and IDEA-062), knowledge/studies/2026-12-01_eda_idea064_52w_high/ (new: eda_plan.md, study.yaml, checks.py and eda.ipynb scaffolds), knowledge/studies/INDEX.md (regenerated), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card goal G2 for this theme); next: plan goal G3, the EDA run, on the lead's assignment
 
+### 2026-12-02 — RF-TEAM IDEA-066: card + EDA plan, a bear-state gate on basket momentum (researcher etf-theme-xs, plan G11; no trial)
+- New conditioner card IDEA-066 (the gate IDEA-064's EDA proposed): the 12-1 momentum rank across the 77 equity ETFs, switched off when SPY's 504-session total return is below zero (Daniel & Moskowitz 2016); primary metric delta IC.
+- IDEA-064's lesson on the card: the gated trait is 12-1 momentum itself (rank corr 1 with the baseline, hence a conditioner); rank corr with inverse volatility mean 0.097 (252 month-ends to 2021-12-31); the gate is off at 46 of 240 month-ends (19.2%), two spells.
+- Written prior: in-state IC −0.04 (assumption), delta IC ≈ 0.008. `lead power --test condition` (n_trials 3): raw IC 0.04 → 0.925 theme104 / 0.575 track_a (overstated); same-delta IC 0.015 → 0.364 / 0.163; by hand about 0.2–0.29.
+- EDA plan (10 rows, P1/P4/P8, two P7 looks: the rank's IC inside and outside the bear state) committed before any data run.
+- theme.yaml `cards:` not edited: alpha_research/research/themes/ arrives with #172, still open.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-066, reciprocal edges on IDEA-064 and IDEA-009), knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/ (eda_plan.md, study.yaml, scaffold), knowledge/studies/INDEX.md
+- Status: COMPLETE (G11); G12 (the EDA run) next
 ### 2026-12-02 — RF-TEAM IDEA-064: EDA (researcher etf-theme-xs, plan G3; two counted P7 looks, no trial)
 - Ran the EDA of IDEA-064 (52-week-high anchoring across the theme pool's 77 equity ETFs) per its committed plan: 11 `@eda_check` rows in `checks.py`, `python -m knowledge.shared.eda run`, panels P1/P4/P8 in the notebook, `eda.md` written.
 - P1 found that the lake's ETF `close` is as traded and not split-adjusted (35 split days on 31 ETFs). A dated plan amendment (nearness on a split-adjusted price) was committed and pushed before the rerun and before either P7 look; the first descriptive run is kept as `eda_results_run1_superseded.json` (no status changed). Pain point for the data layer: any signal on the stored `close` across a split is wrong; `tr_index` / `ret_total` are fine.
