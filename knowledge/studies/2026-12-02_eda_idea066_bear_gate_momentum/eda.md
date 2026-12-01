@@ -195,4 +195,4 @@ evidence tier `novel`. Records are in [p7_looks.json](p7_looks.json).
 Recommendation: conditioner
 Reason: The rank turns where the card said: in training, 12-1 momentum across the 77 equity ETFs had a rank IC of −0.053 ($t$ −2.15) on the 46 bear-state month-ends and +0.043 ($t$ 2.26) on the rest. That implies a delta IC of about 0.010 for the gate (prior 0.008), with power about 0.2 to 0.45 (`lead power --test condition` 0.475 `theme104` / 0.200 `track_a` at in-regime IC 0.02, both overstated at n_trials 5). The who row holds weakly (beta gap −0.12) and the pressure row is undecided (−0.13, $t$ −1.66). Two cautions go with the recommendation. First, the evidence is two bear spells (2002–03, 2008–10), and a conditional test would read the same two. Second, the holdout after the cutoff has no bear state unless a two-year loss comes, so the final run cannot confirm the gate soon. If the lead weighs those as fatal, the alternative is close; not narrow, since the one variant is already the narrowest.
 Concluded: 2026-12-02
-Lead decision: pending
+Lead decision: close (lead, 2026-12-02)
