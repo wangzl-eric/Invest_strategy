@@ -1,5 +1,5 @@
-# 2026-12-02: RF-TEAM G13, IDEA-067 card and EDA plan (carry across futures classes).
 # Strategy Tracker
+# 2026-12-02: RF-TEAM G13, IDEA-067 card and EDA plan (carry across futures classes).
 # 2026-12-02: RF-TEAM G10 IDEA-065 EDA run — 8 roots give 4.81 effective bets, the score covers only 6; mechanism supported (descriptive), recommendation conditioner; futures_returns TypeError noted
 # 2026-12-02: RF-TEAM G9 — no free live source for the 8 commodity futures settles qualifies (terms or missing data); IBKR API needs the owner's account, untested; comparison script added; nothing ingested
 # 2026-12-02: RF-TEAM IDEA-065 — card brought to the card-level list (DX54): theme.yaml, a "Not a repeat" line, main merged
