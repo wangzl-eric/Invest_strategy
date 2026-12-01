@@ -89,6 +89,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 ### 2026-12-01
 
 - `signoff WARN` `fred/macro/global/native` — research-lead sign-off 2026-12-01 under DX44 (free source at WARN, no FAIL) of the 2026-11-30 re-ingest, 45 series incl. new DFII10 and EXPINF10YR; verify WARN with no FAIL, golden 3/3, T10YIE = DGS10 - DFII10 on 5,979 of 5,979 dates; WARNs are the known exceptions (FRED-KI-1, FRED-KI-2). Tests on DFII10/EXPINF10YR are no longer provisional on data. ([ref](../../data/verification/fred/macro/global/2026-11-30/report.json))
+- `note` `databento/futures_chain/cme/1d` — 2026-12-02 (RF-TEAM G9): free live source check for the 8 commodity roots after 2026-10-23. No source qualifies: terms of CME's pages and Yahoo bar automated collection, CME public FTP files retired, EIA ends 2024-04-05, East Money and Sina terms bar copying; IBKR API needs the owner's account (not tried, not rated). No price fetched, nothing ingested, chain unchanged. Chain limit: SI and HG have no second active month in the 4-expiry chain from 2026-07-23 to 2026-10-23. ([ref](history/2026-12-02_futures_live_source_check.md))
 
 ### 2026-11-30
 
