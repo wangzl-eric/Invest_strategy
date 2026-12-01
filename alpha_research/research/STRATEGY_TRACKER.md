@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-01: IDEA-065 (basis momentum across 8 CME commodity roots) carded by researcher futures-roots-xs — expected IC 0.025 fixed from the literature, lead power 0.212 read as below 0.20; EDA plan committed, no data run, no trial
 # 2026-12-01: UP-28 (DX53) research team designed — a long-lived lead session, one researcher session per theme (at most 10), a reviewer who can hold the lead's plan; charters on file, the autopilot task paused, go-live when the owner starts the lead (design only, no code)
 # 2026-12-01: UP-21 follow-up (DX52) — a recorded PASS is never screened again as a trial; its re-run at a later clock is a `clock_rerun` diagnostic (not a trial, recorded p unchanged); EDA P7 looks read the training period only, to 2021-12-31 (descriptive panels still to 2025-09-30); no gate, threshold, verdict or ledger row changed
 # 2026-12-01: UP-26 follow-up — config PR #165 merged, rule set 2 in force for new specs since 2026-12-01 18:53 SGT; the owner asked whether to screen every earlier idea again: on the recorded numbers no verdict would change, left to the research lead (DX51 unchanged; discussion only)
@@ -2899,3 +2900,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Proposed first two themes (the lead may change them): the theme-pool ETF cross-section and the CME futures-root cross-section, matching plan goals G2 and G3.
 - Files modified: docs/plans/2026-12-01_research_team_design.md (new), alpha_research/research/STRATEGY_TRACKER.md
 - Status: IN PROGRESS (go-live waits for the owner to start the lead session)
+
+### 2026-12-01 — IDEA-065 carded: basis momentum across the CME commodity roots (DX53 research team, researcher futures-roots-xs, plan goal G2 card 2 of 2)
+- New card [IDEA-065](../../knowledge/reports/IDEAS.md): each commodity's first contract month against its second over the past year, ranked across CL, NG, GC, SI, HG, ZC, ZS, ZW. Thesis first (DX16): a risk premium paid by traders tied to a contract month to whoever clears that demand when capital is short; four failure conditions (`vol_spike`, `equity_bear`, `post_2021`, a delivery squeeze with no proxy). The source finds storage, inventory and hedging-pressure accounts do not explain the effect, so the payer is our reading.
+- Expected effect fixed before any look at our data: monthly rank IC 0.025 (0.02 to 0.03), our conversion of published portfolio results.
+- `lead power` (screen, `equity12`, cross-sectional, IC 0.025, n_trials 9 = IDEA-053's 8 in family `carry` plus 1): 0.212 on the rule set 2 table. Read as below 0.20: the table stops at 7 trials, has 12 names against 8, and realised a larger IC than it planted; a hand estimate gives an expected t near 0.85. No trial asked.
+- What could raise it: 18 or more commodity chains (the table reads about 0.28 at 18 names); that data would be paid.
+- Live source: `frozen` (chain history ends 2026-10-23; no free later source verified). A screen would also need a second-month return as a signal input, which the signal bundle does not have.
+- EDA (DX42/DX52): plan committed before any data run, eleven descriptive checks, no predictive look (its standard error, about 0.034, exceeds the expected IC). Not run.
+- No data loaded, no ingest, no screen, no ledger row.
+- Files modified: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-01_eda_idea065_basis_momentum/ (new), knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (card and EDA plan; the EDA run waits for the research lead)
