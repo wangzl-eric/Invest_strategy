@@ -24,6 +24,11 @@ A recorded screen (``record=True``) first needs a ``clear`` pre-check for the sp
 is now (``precheck.json`` beside the spec, UP-15 Check A, DX29); without one it refuses
 before anything reaches the ledger. Dry runs need none.
 
+A spec whose recorded verdict is PASS is never screened again as a trial (owner decision
+DX52): a recorded screen of it is refused first of all, and its ledger row and p-value
+stay as they are. How it holds at a later research clock is a diagnostic
+(``python -m alpha_research.signals clock-rerun <spec>``, one ``signal_diagnostics`` row).
+
 A ledger failure leaves the verdict ``PROVISIONAL`` — the trial was not
 counted, so it cannot pass. Artifacts land beside the scores in
 ``data/signal_runs/<signal_id>/<spec_hash>/``: ``signal_eval.json`` and
@@ -46,7 +51,7 @@ from alpha_research.factory.config import load_factory_config
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import bundle_for
 from alpha_research.signals.evaluate import evaluate
-from alpha_research.signals.ledger import SignalLedger
+from alpha_research.signals.ledger import SignalLedger, recorded_pass_guard
 from alpha_research.signals.precheck import Precheck, require_clear
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.report import render_verdict
@@ -165,7 +170,11 @@ def screen(
 
     With ``record`` the spec needs a ``clear`` pre-check (UP-15): ``precheck.json``
     beside the spec file, or ``precheck=`` (an object or a path) — required when the
-    manifest is passed in memory. The refusal comes before any ledger access.
+    manifest is passed in memory. The refusal comes before anything is written.
+
+    With ``record`` a spec whose recorded verdict is PASS is refused before every other
+    check (:class:`~alpha_research.signals.ledger.RecordedPass`, DX52): the only ledger
+    access before the pre-check is that one read.
 
     With ``stages`` (the default) every step's output is also saved under the run
     directory's ``stages/`` for the research pack (WP-2.8): the notebook replays the
@@ -190,6 +199,12 @@ def screen(
             "for dry runs only"
         )
     cfg = config or load_factory_config()
+    ledger = ledger if ledger is not None else SignalLedger()
+    guard_error: Optional[str] = None
+    if record:  # DX52: a recorded PASS is never screened again as a trial
+        guard_error = recorded_pass_guard(
+            ledger, manifest.spec_hash(), manifest.signal_id
+        )
     if record:  # UP-26: before anything is spent, the rule set must be the current one
         require_current_rules(manifest, cfg)
     if record:  # UP-15 Check A: no trial is spent on a spec the checker did not clear
@@ -201,7 +216,6 @@ def screen(
             f"research clock {research_clock.date()} is inside the embargo "
             f"({embargo_rule(cfg)}, cutoff {cutoff.date()}); quick screens never see it"
         )
-    ledger = ledger if ledger is not None else SignalLedger()
     if record:
         ledger.check_tier(manifest.signal_id, manifest.evidence_tier)
 
@@ -226,7 +240,8 @@ def screen(
     primary = result["primary"]
     p = primary.get("p_one_sided")
     fdr: Dict[str, Any] = {"available": False}
-    ledger_error: Optional[str] = None
+    # the recorded-PASS check could not read the ledger: nothing is recorded (DX52)
+    ledger_error: Optional[str] = guard_error
     try:
         fdr = {
             "available": True,

@@ -7,7 +7,11 @@ import pandas as pd
 import pytest
 
 from alpha_research.signals.__main__ import main
-from alpha_research.signals.ledger import EvidenceTierChanged, SignalLedger
+from alpha_research.signals.ledger import (
+    EvidenceTierChanged,
+    RecordedPass,
+    SignalLedger,
+)
 from alpha_research.signals.screen import embargo_cutoff, screen
 from alpha_research.signals.spec import SignalManifest
 from tests.unit.signal_fixtures import TICKERS, cleared, market
@@ -90,22 +94,106 @@ def test_inverted_signal_fails(ledger, tmp_path):
     assert not out["checks"]["fdr"]["passed"]
 
 
+def _failing(**over):
+    return _manifest(signal_id="inverted", params={"sign": -1.0}, **over)
+
+
 def test_bh_counts_distinct_specs_once_and_pads_declared_trials(ledger, tmp_path):
-    m = _manifest()
-    _run(m, ledger, tmp_path)
-    _run(m, ledger, tmp_path)  # same spec again: not a new trial
-    assert ledger.bh_adjust("test_family", m.spec_hash(), 0.01)["n_family_specs"] == 1
+    bad = _failing()
+    _run(bad, ledger, tmp_path)
+    _run(bad, ledger, tmp_path)  # a failed spec again: the same trial, not a new one
+    assert len(ledger.family_summary("test_family")) == 2
+    assert ledger.bh_adjust("test_family", bad.spec_hash(), 0.01)["n_family_specs"] == 1
+    _run(_manifest(), ledger, tmp_path)
     other = _manifest(signal_id="other", params={"sign": 0.5})
     _run(other, ledger, tmp_path)
     fam = ledger.bh_adjust("test_family", "new_spec", 0.03, n_trials_floor=10)
-    assert fam["n_ledger_specs"] == 3 and fam["n_family_specs"] == 10
+    assert fam["n_ledger_specs"] == 4 and fam["n_family_specs"] == 10
+    # two smaller p-values (planted, other), then 0.03, then the failed spec and the padding
     assert fam["bh_adjusted_p"] == pytest.approx(min(1.0, 0.03 * 10 / 3), rel=1e-6)
 
 
 def test_evidence_tier_is_immutable(ledger, tmp_path):
-    _run(_manifest(), ledger, tmp_path)
+    _run(_failing(), ledger, tmp_path)
     with pytest.raises(EvidenceTierChanged):
-        _run(_manifest(evidence_tier="documented"), ledger, tmp_path)
+        _run(_failing(evidence_tier="documented"), ledger, tmp_path)
+
+
+# ---- DX52: a recorded PASS is never screened again as a trial
+
+
+def test_recorded_pass_is_never_screened_again(ledger, tmp_path):
+    m = _manifest()
+    first = _run(m, ledger, tmp_path)
+    assert first["verdict"] == "PASS"
+    run = tmp_path / "planted" / m.spec_hash()
+    saved = (run / "signal_eval.json").read_bytes()
+    before = ledger.family_summary("test_family")
+
+    for clock in (CLOCK, "2013-06-28"):  # the same clock or another: still refused
+        with pytest.raises(RecordedPass, match="clock-rerun") as exc:
+            screen(
+                m,
+                clock=clock,
+                ledger=ledger,
+                root=tmp_path,
+                bundle=market(),
+                precheck=cleared(m),
+            )
+        assert "recorded PASS" in str(exc.value) and "DX52" in str(exc.value)
+    # refused before the pre-check: a spec with no clear pre-check gets the same answer
+    with pytest.raises(RecordedPass):
+        screen(m, clock=CLOCK, ledger=ledger, root=tmp_path, bundle=market())
+    # a rename is the same spec (the hash is the identity)
+    with pytest.raises(RecordedPass):
+        _run(_manifest(signal_id="planted_again"), ledger, tmp_path)
+
+    after = ledger.family_summary("test_family")
+    pd.testing.assert_frame_equal(before, after)  # one row, the p-value as recorded
+    assert (run / "signal_eval.json").read_bytes() == saved
+    assert not (tmp_path / "planted_again").exists()
+
+    # a dry run is still possible and still records nothing
+    dry = _run(m, ledger, tmp_path / "dry", record=False)
+    assert dry["verdict"] == "PROVISIONAL"
+    assert len(ledger.family_summary("test_family")) == 1
+
+
+def test_a_failed_spec_is_not_covered_by_the_pass_rule(ledger, tmp_path):
+    bad = _failing()
+    assert _run(bad, ledger, tmp_path)["verdict"] == "FAIL"
+    ledger.refuse_recorded_pass(bad.spec_hash(), "inverted")  # no refusal
+    assert ledger.latest(bad.spec_hash())["verdict"] == "FAIL"
+    assert ledger.latest("never recorded") is None
+    assert _run(bad, ledger, tmp_path)["ledger"]["recorded"]
+
+
+def test_unreadable_ledger_at_the_pass_check_records_nothing(test_db, tmp_path):
+    class Blind(SignalLedger):
+        def latest(self, spec_hash):
+            raise RuntimeError("db locked")
+
+    ledger = Blind(session=test_db)
+    out = _run(_manifest(), ledger, tmp_path)
+    # the PASS rule could not be checked, so the trial is not counted (fail closed)
+    assert out["verdict"] == "PROVISIONAL" and not out["ledger"]["recorded"]
+    assert "db locked" in out["ledger"]["error"]
+    assert ledger.family_summary().empty
+
+
+def test_cli_refuses_a_recorded_pass_before_thesis_and_precheck(
+    monkeypatch, tmp_path, ledger
+):
+    import alpha_research.signals.__main__ as cli
+
+    m = _manifest()
+    _run(m, ledger, tmp_path)
+    path = tmp_path / "signal.yaml"
+    path.write_text(m.to_yaml())  # no thesis block, no precheck.json beside it
+    monkeypatch.setattr(cli, "_signal_ledger", lambda: ledger)
+    with pytest.raises(SystemExit, match="refused: planted has a recorded PASS"):
+        main(["screen", str(path)])
+    assert len(ledger.family_summary()) == 1
 
 
 def test_ledger_failure_is_provisional(tmp_path):
@@ -142,12 +230,14 @@ def test_clock_inside_embargo_is_refused(ledger, tmp_path):
 
 
 def test_cli_screen_and_list(monkeypatch, tmp_path, capsys, ledger):
+    import alpha_research.signals.__main__ as cli
     import alpha_research.signals.screen as screen_mod
     from tests.unit.test_strategy_thesis import GOOD
 
     path = tmp_path / "signal.yaml"
     path.write_text(_manifest().model_copy(update={"thesis": GOOD}).to_yaml())
     (tmp_path / "precheck.json").write_text(cleared(path).model_dump_json())
+    monkeypatch.setattr(cli, "_signal_ledger", lambda: ledger)
     real = screen_mod.screen
     monkeypatch.setattr(
         screen_mod,

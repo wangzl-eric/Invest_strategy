@@ -66,6 +66,11 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
 ```
 
 - The research clock defaults to today minus the 18-month embargo; never pass a later `--clock`.
+- A spec with a recorded PASS is never screened again as a trial (owner decision DX52): `screen`
+  and `condition` refuse it before the thesis check, the pre-check and the ledger, and its row and
+  p-value stay as recorded. To see how it holds at a later clock run the diagnostic, which is
+  never a trial: `python -m alpha_research.signals clock-rerun <spec>` (one `signal_diagnostics`
+  row; a re-run that would not pass changes no verdict and is the owner's to weigh).
 - The CLI writes `signal_eval.json` + `verdict.md` under `data/signal_runs/<id>/<spec_hash>/`,
   a `signal_ledger` row, and — for PASS or FAIL — a `*screen:*` line on every card in `idea_ids`.
   `--no-ledger` is a dry run (verdict PROVISIONAL, nothing recorded); use it only to debug the

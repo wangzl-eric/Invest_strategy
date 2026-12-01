@@ -50,7 +50,10 @@ make lab                                                          # JupyterLab :
 # EDA before a screen (UP-21, DX42): cards IDEA-063+ (alpha / conditioner); plan committed before any data
 python -m knowledge.shared.eda new IDEA-0NN --slug <topic>          # knowledge/studies/<date>_eda_<topic>/ (eda_plan.md, checks.py, eda.ipynb)
 python -m knowledge.shared.eda run <folder>                         # the card's @eda_check analyses → eda_results.json + eda.md table
-python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]       # spec-check item 7 (plan first, chain covered, P7 looks counted)
+python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]       # spec-check item 7 (plan first, chain covered, P7 looks counted, each inside the training period)
+
+# A recorded PASS at a later research clock (DX52): a diagnostic, never a trial; the recorded p-value stays
+python -m alpha_research.signals clock-rerun <signal.yaml | condition.yaml> [--clock D]   # one signal_diagnostics row, files under data/signal_runs/_clock_rerun/
 
 # Process audit (UP-18): six checks of the research process, red or green, no model
 python -m alpha_research.audit [--notion-experiments N] [--json]  # exit 0 green · 1 a check failed · 2 a check could not run
@@ -199,7 +202,12 @@ The mandatory path from idea to pool (philosophy & methodology:
    spec: the economic chain (who → pressure → trace → returns, plus each failure condition) as an
    implication table committed before any data run, the standard panels P1/P4/P8, and at most three
    counted predictive looks (P7, signal ledger). Exploratory data stop at 2025-09-30; later data is
-   the holdout for the single final run.
+   the holdout for the single final run. **Two windows (owner decision DX52):** the descriptive
+   panels and checks read to 2025-09-30; a P7 look reads the training period only, to 2021-12-31
+   (`predictive.run_look` cuts the data there and refuses a later clock; `eda check` holds a look
+   past it). **A recorded PASS is never screened again as a trial (DX52):** `signals screen` /
+   `signals condition` refuse it, and its ledger row and p-value stay as recorded. How it holds at
+   a later clock is the `clock-rerun` diagnostic (`signal_diagnostics`, outside every trial count).
 2. Implement the weights-contract entrypoint under `alpha_research/backtests/runners/`:
    `fn(prices, macro, params) -> DataFrame[date × ticker]` of target weights.
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`

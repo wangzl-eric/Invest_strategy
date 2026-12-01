@@ -784,7 +784,13 @@ def condition(
 
     With ``record`` the spec needs a ``clear`` pre-check for its current hash (UP-15):
     ``precheck.json`` beside ``spec_path``, or ``precheck=`` (an object or a path).
+
+    With ``record`` a spec whose recorded verdict is PASS is refused before every other
+    check (:class:`~alpha_research.signals.ledger.RecordedPass`, owner decision DX52):
+    its ledger row and p-value stay as recorded, and a later clock is a diagnostic
+    (``python -m alpha_research.signals clock-rerun <spec>``).
     """
+    from alpha_research.signals.ledger import recorded_pass_guard
     from alpha_research.signals.precheck import require_clear
     from alpha_research.signals.screen import (
         _precheck_receipt,
@@ -794,6 +800,10 @@ def condition(
     from alpha_research.signals.store import signal_runs_root
 
     spec = load_condition_spec(spec_path)
+    ledger = ledger if ledger is not None else SignalLedger()
+    guard_error: Optional[str] = None
+    if record:  # DX52: a recorded PASS is never tested again as a trial
+        guard_error = recorded_pass_guard(ledger, spec.spec_hash(), spec.condition_id)
     cleared = (
         require_clear(spec, spec_path=spec_path, precheck=precheck) if record else None
     )
@@ -811,7 +821,6 @@ def condition(
         provenance["spec"] = committed(spec_path)
         if manifest is not None:
             provenance["base_manifest"] = committed(spec.base.manifest)  # type: ignore[union-attr]
-    ledger = ledger if ledger is not None else SignalLedger()
     if record:
         ledger.check_tier(spec.condition_id, spec.evidence_tier)
 
@@ -856,7 +865,8 @@ def condition(
     p = primary.get("p_one_sided")
     family, spec_hash = spec.family, spec.spec_hash()
     fdr: Dict[str, Any] = {"available": False}
-    ledger_error: Optional[str] = None
+    # the recorded-PASS check could not read the ledger: nothing is recorded (DX52)
+    ledger_error: Optional[str] = guard_error
     try:
         fdr = {
             "available": True,

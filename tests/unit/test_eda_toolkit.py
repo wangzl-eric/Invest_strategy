@@ -14,7 +14,7 @@ from knowledge.shared.eda import checks as C
 from knowledge.shared.eda import panels as P
 from knowledge.shared.eda import predictive as PR
 from knowledge.shared.eda import report as R
-from knowledge.shared.eda.data import CutoffError, check_clock, cutoff
+from knowledge.shared.eda.data import CutoffError, check_clock, cutoff, train_end
 from knowledge.shared.eda.events import load_events
 from knowledge.shared.eda.gate import eda_required, failure_conditions
 from knowledge.shared.eda.stats import mean_nw, ols_hac, row_spearman
@@ -44,6 +44,12 @@ def test_clock_past_cutoff_refused():
     with pytest.raises(CutoffError):
         check_clock("2025-10-15")
     assert check_clock("2025-06-30") == pd.Timestamp("2025-06-30")
+
+
+def test_train_end_is_the_fixed_split_date():
+    # DX52: a P7 look stops at the train end of the DX43 split, inside the cutoff
+    assert train_end() == pd.Timestamp("2021-12-31")
+    assert train_end() < cutoff()
 
 
 def test_events_before_cutoff():
@@ -241,7 +247,7 @@ def test_run_look_records_once_and_caps(tmp_path, panel, test_db):
 
 def test_run_look_refuses_uncommitted_plan(tmp_path, panel, test_db):
     ret, _ = panel
-    with pytest.raises(PR.LookRefused):
+    with pytest.raises(PR.LookRefused, match="must be committed"):
         PR.run_look(
             _look(1),
             ret,
@@ -249,6 +255,116 @@ def test_run_look_refuses_uncommitted_plan(tmp_path, panel, test_db):
             plan_path=_plan(tmp_path),
             ledger=SignalLedger(session=test_db),
         )
+
+
+# ---- DX52: a look reads the training period only
+
+
+@pytest.fixture
+def long_panel():
+    """Returns from 2015 to 2023: two years past the train end."""
+    rng = np.random.default_rng(5)
+    idx = pd.bdate_range("2015-01-01", "2023-12-29")
+    return pd.DataFrame(
+        rng.normal(0, 0.01, (len(idx), 6)), index=idx, columns=list("ABCDEF")
+    )
+
+
+def test_look_clock_is_the_train_end_and_never_later():
+    assert PR.look_clock() == pd.Timestamp("2021-12-31")
+    assert PR.look_clock("2020-06-30") == pd.Timestamp("2020-06-30")
+    assert PR.look_clock("2021-12-31") == pd.Timestamp("2021-12-31")
+    # inside the exploratory cutoff, but past the training period
+    for later in ("2022-01-03", "2025-09-30"):
+        with pytest.raises(PR.LookRefused, match="training period only"):
+            PR.look_clock(later)
+
+
+def test_run_look_refuses_a_later_clock_recorded_or_dry(tmp_path, long_panel, test_db):
+    ledger = SignalLedger(session=test_db)
+    score = long_panel.rolling(63).mean()
+    for record in (True, False):
+        with pytest.raises(PR.LookRefused, match="training period only"):
+            PR.run_look(
+                _look(1),
+                score,
+                long_panel,
+                plan_path=_plan(tmp_path),
+                ledger=ledger,
+                require_committed=False,
+                clock="2023-12-29",
+                record=record,
+            )
+    assert ledger.family_summary().empty  # refused before anything was written
+    assert not (tmp_path / PR.LOOKS_FILE).exists()
+    assert "override" not in PR.run_look.__kwdefaults__  # no way round the window
+
+
+def test_run_look_never_reads_past_the_train_end(tmp_path, long_panel, test_db):
+    ret = long_panel
+    after = ret.index > train_end()
+    assert after.sum() > 400
+    # the same history to 2021-12-31, a different one after it
+    other = ret.copy()
+    other.loc[after] = -3.0 * ret.loc[after].to_numpy()[::-1]
+    kw = dict(plan_path=_plan(tmp_path), require_committed=False)
+
+    a = PR.run_look(_look(1), ret.rolling(63).mean(), ret, record=False, **kw)
+    b = PR.run_look(_look(1), other.rolling(63).mean(), other, record=False, **kw)
+    assert a["research_clock"] == "2021-12-31" and a["sample"] == "train"
+    assert a["train_end"] == "2021-12-31"
+    assert (a["ic_mean"], a["t"], a["n"]) == (b["ic_mean"], b["t"], b["n"])
+    # the last label ends on or before the train end: h sessions short of it
+    assert a["n"] == len(ret.index[~after]) - _look(1).horizon - 62
+
+    ledger = SignalLedger(session=test_db)
+    out = PR.run_look(_look(1), ret.rolling(63).mean(), ret, ledger=ledger, **kw)
+    rows = PR.card_looks("IDEA-999", ledger)
+    assert out["recorded"] and list(rows["research_clock"]) == ["2021-12-31"]
+    assert PR.late_looks(rows).empty
+    saved = json.loads((tmp_path / PR.LOOKS_FILE).read_text())
+    assert saved[0]["sample"] == "train" and saved[0]["train_end"] == "2021-12-31"
+
+
+def test_run_look_refuses_a_card_with_no_training_data(tmp_path, long_panel, test_db):
+    late = long_panel.loc["2022-01-03":]
+    ledger = SignalLedger(session=test_db)
+    with pytest.raises(PR.LookRefused, match="no data on or before 2021-12-31"):
+        PR.run_look(
+            _look(1),
+            late.rolling(63).mean(),
+            late,
+            plan_path=_plan(tmp_path),
+            ledger=ledger,
+            require_committed=False,
+        )
+    assert ledger.family_summary().empty
+
+
+def _ledger_look(ledger, look_id, clock):
+    ledger.record(
+        signal_id=f"eda:IDEA-070:{look_id}",
+        family="defensive_vol",
+        spec_hash=(look_id[-1] * 64),
+        evidence_tier="novel",
+        primary_horizon=21,
+        research_clock=clock,
+        ic_mean=0.01,
+        ic_tstat=0.5,
+        p_value=0.31,
+        verdict=EDA_LOOK_VERDICT,
+        idea_ids="IDEA-070",
+    )
+
+
+def test_late_looks_names_the_rows_past_the_train_end(test_db):
+    ledger = SignalLedger(session=test_db)
+    assert PR.late_looks(PR.card_looks("IDEA-070", ledger)).empty
+    _ledger_look(ledger, "P7-1", "2021-12-31")
+    _ledger_look(ledger, "P7-2", "2025-09-30")
+    _ledger_look(ledger, "P7-3", "not a date")
+    late = PR.late_looks(PR.card_looks("IDEA-070", ledger))
+    assert sorted(late["signal_id"]) == ["eda:IDEA-070:P7-2", "eda:IDEA-070:P7-3"]
 
 
 def test_audit_ignores_eda_looks(test_db):
@@ -297,6 +413,51 @@ def test_gate_holds_without_eda_line(tmp_path):
     assert res["status"] == "hold" and "no *eda:* line" in res["findings"][0]["detail"]
 
 
+def _eda_folder(tmp_path, monkeypatch, n_looks):
+    """A card with an EDA folder under a stand-in repo root (nothing is committed)."""
+    from knowledge.shared.eda import gate as G
+
+    monkeypatch.setattr(G, "REPO", tmp_path)
+    name = "2026-12-01_eda_test_topic"
+    folder = tmp_path / "knowledge" / "studies" / name
+    folder.mkdir(parents=True)
+    (folder / "study.yaml").write_text("kind: eda\ncard: IDEA-070\n")
+    (folder / "eda_plan.md").write_text("# plan\n")
+    (folder / "eda.md").write_text(
+        f"## 7. Predictive looks\n\nPredictive looks: {n_looks}\n"
+    )
+    (folder / PR.LOOKS_FILE).write_text(json.dumps([{}] * n_looks))
+    ideas = tmp_path / "IDEAS.md"
+    ideas.write_text(CARD + f"*eda:* 2026-12-01 · [EDA folder](../studies/{name}/)\n")
+    return G.gate, ideas
+
+
+def test_gate_holds_a_look_past_the_train_end(tmp_path, monkeypatch, test_db):
+    # DX52: the looks are counted correctly, and one of them read past 2021-12-31
+    gate, ideas = _eda_folder(tmp_path, monkeypatch, n_looks=2)
+    ledger = SignalLedger(session=test_db)
+    _ledger_look(ledger, "P7-1", "2021-12-31")
+    _ledger_look(ledger, "P7-2", "2025-09-30")
+    res = gate("IDEA-070", ledger=ledger, ideas=ideas)
+    holds = [f["detail"] for f in res["findings"] if f["result"] == "hold"]
+    late = [d for d in holds if "training period only" in d]
+    assert res["status"] == "hold" and len(late) == 1
+    assert "eda:IDEA-070:P7-2 (clock 2025-09-30)" in late[0]
+    assert "P7-1" not in late[0] and "2021-12-31" in late[0]
+
+
+def test_gate_accepts_looks_inside_the_training_period(tmp_path, monkeypatch, test_db):
+    gate, ideas = _eda_folder(tmp_path, monkeypatch, n_looks=2)
+    ledger = SignalLedger(session=test_db)
+    _ledger_look(ledger, "P7-1", "2021-12-31")
+    _ledger_look(ledger, "P7-2", "2019-06-28")
+    res = gate("IDEA-070", ledger=ledger, ideas=ideas)
+    details = {f["detail"]: f["result"] for f in res["findings"]}
+    assert not any("training period only" in d for d in details)
+    assert details["every P7 look stops at the train end 2021-12-31 or earlier"] == "ok"
+    assert details[f"2 predictive look(s), ledger = {PR.LOOKS_FILE} = eda.md"] == "ok"
+
+
 # ------------------------------------------------------------------ scaffold + registry
 
 
@@ -318,6 +479,21 @@ def test_scaffold_creates_valid_eda_study(tmp_path):
     meta = yaml.safe_load((folder / "study.yaml").read_text())
     assert meta["kind"] == "eda" and meta["card"] == "IDEA-070"
     assert str(meta["data_cutoff"]) == "2025-09-30"
-    assert "{" not in (folder / "eda_plan.md").read_text().split("## 2.")[0]
+    plan_text = (folder / "eda_plan.md").read_text()
+    assert "{" not in plan_text.split("## 2.")[0]
     compile((folder / "checks.py").read_text(), "checks.py", "exec")
     assert "kind" in reg.OPTIONAL and "eda" in reg.KINDS
+
+    # DX52: both windows are written where the author reads them
+    import nbformat as nbf
+
+    from knowledge.shared.eda.gate import _looks_in_md
+    from knowledge.shared.eda.scaffold import write_summary_template
+
+    assert "to the exploratory cutoff 2025-09-30" in plan_text
+    assert plan_text.count("2021-12-31") == 2 and "{train_end}" not in plan_text
+    first_cell = nbf.read(folder / "eda.ipynb", as_version=4).cells[0].source
+    assert "2025-09-30" in first_cell and "to 2021-12-31 (DX52)" in first_cell
+    md = write_summary_template(folder, "IDEA-070", "test topic")
+    assert "P7 looks to 2021-12-31" in md.read_text() and "{" not in md.read_text()
+    assert _looks_in_md(md) == 0  # the count line is still the one the gate reads

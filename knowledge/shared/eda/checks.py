@@ -14,7 +14,8 @@ A card's ``checks.py`` declares one function per implication::
 :func:`knowledge.shared.eda.report.implication_table` turns them into the table in
 ``eda.md``. A check that touches forward returns conditioned on the signal must be
 declared ``tier="predictive"`` and call :func:`knowledge.shared.eda.predictive.run_look`
-(a counted P7 look); a descriptive check never may.
+(a counted P7 look, which reads the training period only, DX52); a descriptive check never
+may.
 """
 
 from __future__ import annotations

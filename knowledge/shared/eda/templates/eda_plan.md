@@ -2,7 +2,8 @@
 
 *Written {date}. Commit this file **before** running any data (DX42, design §3a step 3). Anything
 added after the first data run goes into `eda.md` marked post hoc, never back into this plan.*
-*Data: lake only, cut at the exploratory cutoff {cutoff}.*
+*Data: lake only. Descriptive panels and checks read to the exploratory cutoff {cutoff}. A P7
+predictive look reads the training period only, to {train_end} (DX52).*
 
 ## 1. Economic chain
 
@@ -38,7 +39,9 @@ One row at least per link and per failure condition of the thesis. `check` is th
 
 ## 4. P7 predictive looks (counted; at most 3)
 
-Each look is one signal-ledger row in the card's family (BH and n_trials). Write each as
+Each look is one signal-ledger row in the card's family (BH and n_trials). A look reads the
+training period only: the tool cuts the score and the returns at {train_end} and refuses a later
+clock (DX52). A card whose data start after that date has no look to run. Write each as
 `- P7-<n>: <question>, horizon <h> sessions, <cross_sectional | time_series>`, or write `none`.
 
 - none

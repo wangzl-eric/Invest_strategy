@@ -4,6 +4,10 @@ Every panel reads through here so no EDA can see data after the fixed cutoff
 (``rigor.exploratory_cutoff`` in ``factory_config.yaml``, 2025-09-30). A later clock
 needs a written ``override`` reason, which the EDA's ``study.yaml`` must repeat as
 ``cutoff_override``.
+
+Two windows (owner decision DX52, 2026-12-01): the descriptive panels and checks read to
+the cutoff; a P7 predictive look reads the training period only, to :func:`train_end`
+(2021-12-31), and has no override.
 """
 
 from __future__ import annotations
@@ -22,6 +26,18 @@ def cutoff() -> pd.Timestamp:
     from alpha_research.signals.screen import embargo_cutoff
 
     return embargo_cutoff()
+
+
+def train_end() -> pd.Timestamp:
+    """The last date a P7 predictive look may read (owner decision DX52).
+
+    The train end of the fixed calendar split (DX43, ``paper_split.TRAIN_END``), never
+    later than the exploratory cutoff. It is the same date for every card: a series
+    that starts late gets a shorter look, never a later one.
+    """
+    from alpha_research.backtests.stats.paper_split import TRAIN_END
+
+    return min(pd.Timestamp(TRAIN_END).normalize(), cutoff())
 
 
 def check_clock(
@@ -116,4 +132,5 @@ __all__ = [
     "load_etf_panel",
     "load_fred",
     "load_regimes",
+    "train_end",
 ]
