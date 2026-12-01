@@ -210,4 +210,4 @@ evidence tier `novel`. Records are in [p7_looks.json](p7_looks.json).
 Recommendation: close
 Reason: The volume trace and the pressure link are supported (dollar volume +15% on a fresh 52-week high, $t$ 10.5; +4.2% just below the high, $t$ 10.0), but nearness is not its own trait across these ETFs (rank correlation 0.49 with 12-1 momentum and 0.53 with inverse volatility, residual share 0.40), and the part beyond 12-1 momentum predicts nothing (P7-2 rank IC +0.0041, $p$ 0.41). The screen must beat the momentum_12_1 baseline, so a spec would spend a trial at about 0.06 power (`lead power` at IC 0.004: 0.056 `theme104`, 0.054 `track_a`). The only reopening worth a card is a different question: nearness as a crash filter on a momentum book (conditional test), or ETF flow data that shows the anchored selling directly.
 Concluded: 2026-12-02
-Lead decision: pending
+Lead decision: close (lead, 2026-12-02)
