@@ -1,0 +1,19 @@
+id: 2026-12-01_eda_idea065_basis_momentum
+date: 2026-12-01
+title: "EDA: basis momentum across commodity curves"
+question: "Is the 12-month return gap between a commodity's first and second futures contracts a sign of contract-month demand that speculators could not clear, link by link of the IDEA-065 chain?"
+status: active
+kind: eda
+card: IDEA-065
+data_cutoff: 2025-09-30
+inputs:
+  - name: CME daily futures chain, 8 commodity roots (settles, volume, open interest, point in time)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: regime states vol_spike, high_vol, equity_bear, post_2021
+    source: alpha_research/signals/regimes.py
+    check: unverified
+report: eda_plan.md
+ideas: [IDEA-065]
+verdict: ""
+next_step: "plan committed; the descriptive data run waits for the research lead's assignment (no predictive look planned)"
