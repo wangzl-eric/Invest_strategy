@@ -1,7 +1,8 @@
 # Research team (UP-28, owner decision DX53): design
 
 2026-12-01. Amends the research-lead design (`2026-11-30_research_lead_design.md`, DX44) and decision D16
-of EXECUTION_PLAN v2 (persona teams retired).
+of EXECUTION_PLAN v2 (persona teams retired). Amended 2026-12-02 by owner decision DX55: what a researcher
+hands over at each level and at the end of a theme (section 13).
 
 Status: the charters are on file, the old executor is paused, and the team goes live when the owner starts
 the lead session. The two code checks in section 8 are not built yet.
@@ -91,7 +92,8 @@ rule book for how research is done; `RESEARCHER.md` says which parts apply.
 - **A shift:** read usage; read the researchers' reports; record goal results and trial-slot statuses; merge
   ready PRs one at a time; give every free researcher its next assignment; write the shift log.
 - **An assignment** is a section of the researcher's theme file plus a one-line message. Messages point to
-  files and carry no long text.
+  files and carry no long text. Since DX55 it names a card and the next level (section 13); the level's fixed
+  list replaces a hand-written "Done looks like", and the lead adds only what is particular to the card.
 - **A report** is a file plus the same text as the researcher's final message. Its first three lines are a
   fixed summary under 400 characters, because that is what the app passes to the lead.
 - **Researchers do research only.** Build and fix goals go to temps unless one blocks a researcher's own
@@ -145,6 +147,10 @@ the bell task runs a relief shift from the state files.
 | The lead starts a session only on the owner's turn | the app | existing |
 | A plan takes force only after a `clear` review or the owner's word | charter | **code to follow** (`plan-check`) |
 | The week's screens stay within the cap and each maps to a slot | charter | **code to follow** (audit check) |
+| Each level's deliverable is complete before the lead merges it | code (`lead deliverable`) | new (DX55) |
+| A theme holds at most 2 cards that wait for an EDA conclusion | code (card level; `lead team` exits 1) | new (DX55) |
+| One EDA conclusion a week per researcher | `lead team` shows it; the Saturday digest explains a miss | new (DX55) |
+| A theme ends in a close memo or a proposal, with a share report | code (`lead deliverable --level final`) | new (DX55) |
 | At most 10 researcher sessions; a researcher never merges | charter | not enforced by a check |
 | Timers wake the lead unattended | n/a | **unproven** until the first-day test |
 
@@ -180,5 +186,60 @@ the bell task runs a relief shift from the state files.
 ## 12. How it is judged
 
 Two and four weeks after go-live: cards, EDAs and powered trials per week, recounted from git and the
-ledger, against the six weeks before (21 trials, none powered). If the team produces no more than the old
+ledger, against the six weeks before (21 trials, none powered), and EDA conclusions per researcher a week
+against the floor of one (DX55). If the team produces no more than the old
 setup, the lead says so and says what to cut.
+
+## 13. Deliverables (owner decision DX55)
+
+The owner's answers of 2026-12-02: five fixed levels with a script check; the researcher recommends after an
+EDA and the lead decides; at least one EDA conclusion a week per researcher; a theme ends in a proposal or a
+close memo, and in both cases a share report of the research process.
+
+### The five levels
+
+The lead names a card and the next level. The researcher hands over that level's deliverable in one PR, and
+the lead runs `python -m alpha_research.lead deliverable <card> --level <level>` before the merge. A missing
+item goes back to the researcher; the lead does not fix it.
+
+| Level | Deliverable | What the check reads |
+|---|---|---|
+| `card` | the IDEAS card and its EDA plan | thesis (IDEAS integrity), `*card:*` line, written prior with its source, `lead power` at the real breadth (below 0.20: what could raise it), live-source status, "Not a repeat:", the card in `themes/<theme>/theme.yaml`, `eda_plan.md` committed, at most 2 cards of the theme waiting for an EDA |
+| `eda` | the EDA conclusion | the EDA gate (`knowledge.shared.eda check`), `eda.md` section 8 with exactly one recommendation (spec / conditioner / narrow / close), a reason and a date, `study.yaml` complete, the card's `*eda:*` line stating the recommendation |
+| `spec` | a spec ready to screen | the lead's decision in `eda.md` allows it (conditioner means a `condition.yaml`), `idea_ids`, `thesis:`, `gate_rules:`, the EDA gate with the spec, `prior.json`, a `clear` pre-check for the spec as it is |
+| `screen` | the recorded verdict | the ledger row, `research_pack check`, `failtest.json`, the card's `*screen:*` line and status |
+| `proposal` | after a PASS: the adversarial review | a recorded PASS among the card's specs, `proposal.md` with a dated header and GO / NO-GO, the card's status after it |
+
+A trial still needs a slot from the lead (section 6); the `spec` level does not give one.
+
+### After the EDA
+
+The researcher writes the recommendation and its reason in `eda.md` section 8. The lead writes the decision
+at the next shift (`Lead decision: <one of the four> (lead, YYYY-MM-DD)`). A `close` or `conditioner`
+decision goes in the daily digest, and the owner can overrule it.
+
+### Pace
+
+- At least one EDA conclusion per researcher per week. `python -m alpha_research.lead team` counts them from
+  the dates in section 8; the Saturday digest names a miss and its reason.
+- At most two cards of a theme wait for an EDA conclusion. The card-level check refuses a third, and
+  `lead team` exits 1 while a theme is over the cap. Cards are not counted otherwise.
+- Trials stay inside the weekly cap the lead sets (1 to 5).
+
+### The theme's final deliverables
+
+Each theme has a folder in the repo, `alpha_research/research/themes/<theme>/`, with `theme.yaml` (status,
+outcome and every card the theme wrote; the researcher adds a card in the card's PR).
+
+- **A proposal** (`proposal.md`, the adversarial review's go / no-go) when a card passes its screen.
+- **A close memo** (`close_memo.md`, 结题书) when the theme stops: *Question and thesis*, *Cards* (each card,
+  the last level it reached, its verdict), *What the data said* (each link of the chain supported, refuted or
+  undecided), *What is kept* (conditioners, datasets, tools), *Next*.
+- **A share report** (`share_report.md`, 研究过程分享报告) with every final deliverable: the research process
+  told for a reader outside the team, in Chinese, sections 问题 / 走过的路 / 关键图 / 学到了什么 / 下一步,
+  every card named, at least three figures saved in the folder and taken from the EDA panels and research
+  packs, every number traceable to its file or ledger row. It is written from the saved artifacts; no new
+  reporting code (DX21).
+
+`python -m alpha_research.lead deliverable --theme <theme> --level final` checks the outcome, the memo or the
+proposal, and the share report.

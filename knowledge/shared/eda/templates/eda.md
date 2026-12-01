@@ -37,3 +37,16 @@ Predictive looks: 0
 
 A look reads the training period only, to {train_end} (DX52). For each look: the question, its
 clock, the statistic and the ledger row.
+
+## 8. Conclusion
+
+Recommendation: spec | conditioner | narrow | close
+Reason: which links of the chain the data supported or refuted, and why that leads here.
+Concluded: YYYY-MM-DD
+Lead decision: pending
+
+The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
+card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
+two sentences of reason, and the date. The research lead writes the decision at the next shift
+(owner decision DX55), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
+`conditioner` decision goes in the daily digest, and the owner can overrule it.

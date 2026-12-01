@@ -13,6 +13,14 @@
     python -m alpha_research.lead prior SPEC --pass-probability 0.3 --method "reasoning"
     python -m alpha_research.lead scoreboard [--weeks 6] [--json]
         exit 2 = the signal ledger cannot be read
+    python -m alpha_research.lead deliverable IDEA-0NN --level card|eda|proposal [--json]
+    python -m alpha_research.lead deliverable IDEA-0NN --level spec|screen --spec SPEC [--json]
+    python -m alpha_research.lead deliverable --theme NAME --level final [--json]
+        a researcher's deliverable at one level (DX55); exit 0 = complete, 1 = an item is
+        missing, 2 = the check could not run
+    python -m alpha_research.lead team [--json]
+        per theme: each card's level, EDA conclusions this week (floor 1), cards waiting for an
+        EDA (cap 2); exit 1 = a theme is over the cap
 """
 
 from __future__ import annotations
@@ -185,10 +193,54 @@ def _scoreboard(args: argparse.Namespace) -> int:
     return 0
 
 
+def _deliverable(args: argparse.Namespace) -> int:
+    from alpha_research.lead.deliverables import check
+
+    try:
+        rep = check(args.level, card=args.card, spec=args.spec, theme=args.theme)
+    except (ValueError, KeyError) as exc:
+        print(f"ERROR: {exc}")
+        return 2
+    if args.json:
+        print(json.dumps(rep.as_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("\n".join(rep.lines()))
+    return 0 if rep.ok else 1
+
+
+def _team(args: argparse.Namespace) -> int:
+    from alpha_research.lead.deliverables import OPEN_CARD_CAP, team_status
+
+    try:
+        rows = team_status()
+    except Exception as exc:  # noqa: BLE001 — a view; say why it could not be read
+        print(f"ERROR: could not read the team ({type(exc).__name__}: {exc})")
+        return 2
+    if args.json:
+        print(json.dumps(rows, indent=2, ensure_ascii=False))
+    else:
+        for t in rows:
+            print(
+                f"{t['theme']} ({t['status']}): EDA conclusions this week "
+                f"{t['eda_this_week']}/{t['weekly_floor']}, cards waiting for an EDA "
+                f"{len(t['waiting_for_eda'])}/{OPEN_CARD_CAP}"
+                + (
+                    "  OVER THE CAP: no new card until one is concluded"
+                    if t["over_cap"]
+                    else ""
+                )
+            )
+            for r in t["cards"]:
+                when = f"  concluded {r['concluded']}" if r.get("concluded") else ""
+                print(f"  {r['card']}  {r['level']}{when}")
+    return 1 if any(t["over_cap"] for t in rows) else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m alpha_research.lead",
-        description="Research lead (UP-24, DX44): weekly plan, priors, scoreboard.",
+        description="Research lead (UP-24, DX44, DX55): weekly plan, priors, scoreboard, "
+        "researcher deliverables.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -245,6 +297,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--weeks", type=int, default=6)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=_scoreboard)
+
+    p = sub.add_parser(
+        "deliverable", help="check a researcher's deliverable at one level (DX55)"
+    )
+    p.add_argument("card", nargs="?", help="IDEA-0NN (not for --level final)")
+    p.add_argument(
+        "--level",
+        required=True,
+        choices=["card", "eda", "spec", "screen", "proposal", "final"],
+    )
+    p.add_argument("--spec", help="signal.yaml or condition.yaml (spec and screen)")
+    p.add_argument("--theme", help="theme name (final)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_deliverable)
+
+    p = sub.add_parser(
+        "team", help="per theme: card levels, the weekly EDA floor, the open-card cap"
+    )
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=_team)
     return parser
 
 
