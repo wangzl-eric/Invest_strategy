@@ -1,0 +1,184 @@
+# Research team (UP-28, owner decision DX53): design
+
+2026-12-01. Amends the research-lead design (`2026-11-30_research_lead_design.md`, DX44) and decision D16
+of EXECUTION_PLAN v2 (persona teams retired).
+
+Status: the charters are on file, the old executor is paused, and the team goes live when the owner starts
+the lead session. The two code checks in section 8 are not built yet.
+
+## 1. Why
+
+- Six weeks of the old setup produced 21 trials, none of them powered.
+- The lead's first weekly plan held three research goals (a triage, a card, an EDA) and five build or fix
+  goals, with a trial cap of 1. The owner: "研究主管好像没有安排很多研究任务".
+- One generic executor cannot scale. It holds one goal at a time, runs twice a day, and forgets its topic
+  between runs.
+- The lead was a scheduled task that started fresh at every run. The owner could not talk to it, and
+  nobody checked its plan.
+- The owner asked for three things: a second agent that reviews and discusses the lead's work; a lead that
+  hires researchers, each owning a research project; and a lead that exists over a long horizon. The model
+  is the H1-2026 orchestration, with a lead who talks to front-line researchers and assigns their work.
+
+## 2. What DX53 decided
+
+1. **Lead.** A long-lived session the owner can talk to at any time, as close to a human team as the app
+   allows. Its memory is its state folder. Timers wake it for each shift.
+2. **Researchers.** One session per research theme (a group of related ideas). Each owns its theme from
+   cards through the EDA to the screen. The lead may run up to 10 researcher sessions. Short jobs go to
+   temporary subagents.
+3. **Reviewer.** A fresh-context agent checks the lead's weekly plan, roster changes and stop-or-continue
+   calls on themes. It can hold them. One round of discussion; what stays unresolved goes to the owner.
+4. **Models.** Lead and reviewer on Fable; researchers on Sonnet or Opus by task. No spending. The first
+   week measures how many researchers the allowance carries.
+5. **Trials.** The weekly cap is unchanged (the lead sets 1 to 5, default 3), and so is the stop rule DX25.
+   More researchers means more cards, EDAs and replications feeding the same number of trials.
+6. **Reporting.** Researchers report to the lead. The lead sends the owner one digest a day in place of the
+   per-run emails, with at most 3 questions a week.
+7. **Now.** The build starts at once and the `research-autopilot` task is paused until the team replaces it.
+
+Unchanged and owner-only: gates, kill thresholds, risk limits, n_trials rules and the embargo, spending,
+promotion, quarterly direction.
+
+Defaults the build set without asking (the owner may change any): start with 2 researchers; a reviewer's
+hold stays in force while the owner is silent; the lead merges researcher PRs under the DX4 guard and a
+researcher never merges its own; the digest goes out at 09:00 SGT; the four-week baseline before any
+self-improvement restarts at go-live.
+
+## 3. What the H1-2026 team taught
+
+The H1 team (`docs/archive/agent_team/`) was retired on 2026-10-23 because the process was heavy and
+throughput was zero: 3,133 lines of stage documents came before a 279-line backtest.
+
+| Kept | Dropped |
+|---|---|
+| A lead who assigns work and talks to researchers directly | Stage documents and multi-round notebooks before any test |
+| One researcher owning one project from start to end | Fixed personas per asset class (themes come and go) |
+| A separate challenger with the right to stop | Every role on the top model |
+| Hard stops before expensive steps | Gates judged by a model: the ledger, the pre-check, the rule sets and `plan-check` now do this in code |
+
+## 4. Roles
+
+```mermaid
+flowchart TD
+    O[Owner] -- "talks any time, hires with one click" --> L[Lead: long-lived session]
+    L -- "assignment: theme file + one-line message" --> R1[Researcher: theme A]
+    L --> R2[Researcher: theme B]
+    L -.-> Rn[... up to 10]
+    R1 -- "report: file + 3-line summary" --> L
+    R2 --> L
+    R1 -.-> T[Temps: scan, replication, pre-check]
+    L -- "plan, roster change, theme stop" --> V[Reviewer: fresh context]
+    V -- "clear or hold" --> L
+    V -. "unresolved hold" .-> O
+    L -- "one digest a day" --> O
+```
+
+| Role | Form | Model | Does |
+|---|---|---|---|
+| Lead | one long-lived session, started by the owner | Fable | plan, roster, assignments, trial slots, merges, digest |
+| Researcher | one session per theme, at most 10, own worktree | Sonnet or Opus | cards, EDA, screens, proposals for its theme |
+| Temp | a subagent | Haiku or Sonnet | literature scan, replication check, pre-check, a small fix |
+| Reviewer | a fresh subagent each time | Fable | checks the lead's plan and roster calls; can hold |
+
+The charters are prompts with local paths, so they live outside the repo in the lead's private folder
+(`~/.claude/research-lead/`): `CHARTER.md`, `team/RESEARCHER.md`, `reviewer/PROMPT.md`, `team/roster.json`.
+The old lead routine stays as the lead's base routine. The old executor prompt stays as the researchers'
+rule book for how research is done; `RESEARCHER.md` says which parts apply.
+
+## 5. How a day runs
+
+- **Shifts (SGT):** 01:00 night shift, 13:00 day shift, 09:00 digest. Saturday 09:00 is weekly planning.
+- **A shift:** read usage; read the researchers' reports; record goal results and trial-slot statuses; merge
+  ready PRs one at a time; give every free researcher its next assignment; write the shift log.
+- **An assignment** is a section of the researcher's theme file plus a one-line message. Messages point to
+  files and carry no long text.
+- **A report** is a file plus the same text as the researcher's final message. Its first three lines are a
+  fixed summary under 400 characters, because that is what the app passes to the lead.
+- **Researchers do research only.** Build and fix goals go to temps unless one blocks a researcher's own
+  assignment. An idle researcher is logged as a planning failure.
+- **Hiring.** The app lets a session start another session only in a turn the owner's own message started.
+  On a timer turn the lead puts up a card, and the owner starts the researcher with one click.
+
+What can wake the lead:
+
+| Wake | Status |
+|---|---|
+| The owner writes | works |
+| A researcher's turn ends (the app continues the lead once none of its sessions is working) | from the app's tool descriptions; many wakes in a row without the owner make the notes wait |
+| A session timer | lives only while the app runs; unproven for an unattended, idle session |
+| A durable scheduled task (the bell) that messages the lead | unproven |
+
+The lead proves the last two on its first day in the real path and records the result. If neither wakes it,
+the bell task runs a relief shift from the state files.
+
+## 6. Trial slots
+
+- The plan's `trial_cap` is the number of screen specs a week across the whole team.
+- The lead gives each slot to a named researcher and spec. Before that: the card's EDA is done where DX42
+  asks for one, the pass probability on file is at least 0.20, and the week's ledger count plus open slots
+  is under the cap.
+- A pre-check hold returns the slot. Unused slots do not carry over.
+- With one allocator there is no race between researchers who each count the budget on their own.
+
+## 7. The reviewer
+
+- **Scope:** every weekly plan before it takes force; a hire beyond the first two; a theme stop or a scope
+  change; a mid-week change that adds or drops a trial goal.
+- **Independence:** a fresh subagent each time. Its prompt is a fixed file plus the path of a request file.
+  It gets no summary, no argument and no reassurance, and it checks the subject's hash.
+- **Checklist:** research share of the plan; trial goals powered and within the cap; no repeat of a closed
+  verdict; the allowance; owner-only items untouched; the scoreboard recounted from git and the ledger;
+  themes (economic reason, breadth, tradability, stop conditions); honest process.
+- **A hold** needs evidence and names what it blocks. Everything else goes ahead, so research never waits
+  on a held build item.
+- **Discussion:** the lead may reply once in writing; a second fresh reviewer decides. Still held: one
+  question to the owner, with no default.
+
+## 8. What enforces what
+
+| Rule | Enforced by | Status |
+|---|---|---|
+| A screen needs a `clear` pre-check for its hash | code | existing (DX29) |
+| EDA before a spec | code (pre-check item 7) | existing (DX42) |
+| A recorded PASS is never screened again | code | existing (DX52) |
+| Plan schema, trial cap 1 to 5, at most 3 questions | code (`plan-check`) | existing (DX44) |
+| The lead starts a session only on the owner's turn | the app | existing |
+| A plan takes force only after a `clear` review or the owner's word | charter | **code to follow** (`plan-check`) |
+| The week's screens stay within the cap and each maps to a slot | charter | **code to follow** (audit check) |
+| At most 10 researcher sessions; a researcher never merges | charter | not enforced by a check |
+| Timers wake the lead unattended | n/a | **unproven** until the first-day test |
+
+## 9. Usage
+
+- The team shares the owner's allowance. A busy shift can lock the owner out of their own chats, so the day
+  shift stops giving out work earlier (60% of the 5-hour window) than the night shift (85%).
+- The lead logs usage at the start and end of every shift. The first Saturday digest states what one
+  researcher-shift costs and how many researchers the allowance carries.
+- On 2026-12-01 the weekly Fable allowance was 81% used with nearly four days to the reset, so the lead may
+  have to run on Opus in its first week.
+
+## 10. Failure modes
+
+| Failure | Guard |
+|---|---|
+| The lead session dies or the app restarts | all state is in files; a new session takes over with the same start line; the bell is durable |
+| Timers do not wake an idle lead | the relief shift |
+| Messages are held because permission modes differ | researchers start in the lead's mode; the lead creates the bell itself |
+| Researchers collide on shared files | the lead reserves IDEA numbers and serialises ingests, screens and merges; append conflicts keep both sides |
+| The team eats the allowance | the shift limits above; week 1 measures before any hire beyond 2 |
+| The reviewer rubber-stamps or blocks everything | holds need evidence and name what they block; a calibration log records whether each hold was right |
+| The same idea under two themes | reviewer check on repeats; the card's correlation family |
+| The lead's context grows | messages are pointers to files; compaction loses nothing that is on file |
+
+## 11. Not built here
+
+- `plan-check` refusing a plan without a matching `clear` review.
+- The audit check on trial slots and the roster.
+- The first two themes are a proposal in the roster (the theme-pool ETF cross-section and the CME
+  futures-root cross-section, matching plan goals G2 and G3). The lead writes the theme files.
+
+## 12. How it is judged
+
+Two and four weeks after go-live: cards, EDAs and powered trials per week, recounted from git and the
+ledger, against the six weeks before (21 trials, none powered). If the team produces no more than the old
+setup, the lead says so and says what to cut.
