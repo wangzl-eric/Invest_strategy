@@ -103,4 +103,4 @@ Predictive looks: 0
 Recommendation: conditioner
 Reason: the chain's descriptive links held (calendar demand, a wider spread in high volatility, open interest moving with it, no overlap with momentum or carry), but the signed chain scores only 6 of 8 roots and a six-name sort reads below the 0.20 power line the card already misses at eight, so the score is better kept as a research input for a commodity book than screened on its own.
 Concluded: 2026-12-02
-Lead decision: pending
+Lead decision: close (lead, 2026-12-02)
