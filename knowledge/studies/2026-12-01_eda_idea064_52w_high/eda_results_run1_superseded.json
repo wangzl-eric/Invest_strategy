@@ -1,0 +1,183 @@
+[
+  {
+    "check": "volume_jumps_at_the_high",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "n_obs": 388764,
+      "n_fresh_high": 2275,
+      "n_fresh_low": 1134,
+      "b_fh0": 0.14215259718273962,
+      "t_fh0": 10.747358300047075,
+      "b_fh1": 0.17738359247318355,
+      "t_fh1": 12.939935959994857,
+      "b_fl0": 0.169536394522017,
+      "t_fl0": 6.8411443874648885,
+      "b_fl1": 0.22443672528681316,
+      "t_fl1": 8.849798935008627
+    },
+    "note": "+0.142 log dollar volume on a fresh high (t 10.7), low +0.170",
+    "error": null,
+    "seconds": 0.77
+  },
+  {
+    "check": "turnover_high_just_below_the_high",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "n_obs": 351199,
+      "b_098_100": 0.04153909878782243,
+      "t_098_100": 10.026066433774156,
+      "share_098_100": 0.18136441162987366,
+      "b_080_090": -0.06809397409959463,
+      "t_080_090": -15.312362903243383,
+      "share_080_090": 0.21944538566453778,
+      "b_below_080": -0.16174071023238953,
+      "t_below_080": -25.909588128597377,
+      "share_below_080": 0.2139499258255291
+    },
+    "note": "+0.042 log volume just below the high (t 10.0)",
+    "error": null,
+    "seconds": 0.53
+  },
+  {
+    "check": "nearness_is_its_own_trait",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "rho_mom_12_1": 0.4796435250914742,
+      "rho_mom_12_1_p10": -0.04377931452650657,
+      "rho_mom_12_1_p90": 0.8664485071018648,
+      "rho_inv_vol": 0.5213332548829596,
+      "rho_inv_vol_p10": 0.24493661988385992,
+      "rho_inv_vol_p90": 0.7348328340367534,
+      "rho_beta": -0.2790552364549048,
+      "rho_beta_p10": -0.5602892156383685,
+      "rho_beta_p90": 0.03188530884826225,
+      "residual_share": 0.43095054066581084,
+      "n_month_ends": 297
+    },
+    "note": "rank corr with 12-1 0.48, inverse vol 0.52, beta -0.28",
+    "error": null,
+    "seconds": 0.14
+  },
+  {
+    "check": "rank_persists_past_the_hold",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "ac_1m": 0.758793283787753,
+      "ac_3m": 0.5674853801064129,
+      "ac_6m": 0.40036467393405567,
+      "ac_12m": 0.2581838159863096,
+      "top_third_kept_1m": 0.6996996996996997,
+      "tenure_mean_months": 3.2697505197505197,
+      "tenure_median_months": 2.0
+    },
+    "note": "1-month rank autocorrelation 0.76, 70% of the top third kept",
+    "error": null,
+    "seconds": 0.08
+  },
+  {
+    "check": "nearness_spreads_the_names",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "iqr_median": 0.08284640080574807,
+      "iqr_p10": 0.03640830056373966,
+      "share_months_iqr_below_3pp": 0.06040268456375839,
+      "share_within_2pct_median": 0.13762626262626262,
+      "n_month_ends": 298
+    },
+    "note": "median IQR 8.3 pp",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "defensive_at_the_top_after_a_fall",
+    "link": "failure:bear_rebound",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "gap_inside_either": -0.34932059693608786,
+      "gap_equity_bear": -0.39254916451815536,
+      "gap_bear_rebound": -0.30715637006779606,
+      "gap_outside": -0.1623029754805411,
+      "months_inside": 36,
+      "months_bear_rebound": 16
+    },
+    "note": "top-minus-bottom beta -0.35 inside, -0.16 outside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "calm_markets_flatten_the_rank",
+    "link": "failure:low_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "iqr_in": 0.06894493075326541,
+      "iqr_out": 0.10148274085770911,
+      "within2_in": 0.38982386072909403,
+      "within2_out": 0.12855769724429209,
+      "months_in": 99,
+      "iqr_ratio": 0.6793759231427776
+    },
+    "note": "IQR inside low_vol is 0.68 times the IQR outside",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "shocks_turn_nearness_into_beta",
+    "link": "failure:high_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rho_beta_in": -0.4772918721744504,
+      "rho_beta_out": -0.23114804948934795,
+      "months_in": 58,
+      "diff": -0.24614382268510246
+    },
+    "note": "rank corr with beta -0.25 inside high_vol vs outside",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "themes_crowd_the_top_in_a_rush",
+    "link": "failure:mania",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ratio_max": 2.8500000000000005,
+      "ratio_median": 0.5916666666666666,
+      "months_over_2": 11,
+      "months_over_2_with_5_alive": 6,
+      "years_over_2": [
+        2003,
+        2009,
+        2020
+      ],
+      "years_over_2_with_5_alive": [
+        2009,
+        2020
+      ]
+    },
+    "note": "ratio above 2 in 11 month-ends (peak 2.85)",
+    "error": null,
+    "seconds": 0.0
+  }
+]
