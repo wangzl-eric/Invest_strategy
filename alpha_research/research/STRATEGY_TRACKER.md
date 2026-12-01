@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-01: UP-26 follow-up — config PR #165 merged, rule set 2 in force for new specs since 2026-12-01 18:53 SGT; the owner asked whether to screen every earlier idea again: on the recorded numbers no verdict would change, left to the research lead (DX51 unchanged; discussion only)
 # 2026-12-01: UP-26 (DX51) rule set 2 added to factory_config.yaml and made current for new screen and review specs — values as the owner confirmed; recorded verdicts untouched; in force from the merge of the config PR, which the owner merges
 # 2026-12-01: UP-26 (DX50) gate settings 1, 2, 5 built behind versioned rule sets — rule set 1 (today's behaviour) stays in force and unchanged; calibrated on the planted harness; factory_config.yaml untouched, exact values wait for the owner
 # 2026-12-01: UP-24 research lead first run (catch-up) — week-1 plan G1-G8, trial cap 1; FRED 2026-11-30 re-ingest signed off at WARN (DX47); UP-25 lens rule (DX48)
@@ -2844,4 +2845,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Texts: the `/quick-screen` and `spec-check` skills, `docs/guides/strategy_pool_workflow.md` ("Gate rule sets"), CLAUDE.md, a dated note on the calibration report.
 - Not done here: no real idea was evaluated under rule set 2; no ledger row, verdict or card was touched. The ten time-series cards marked `waits for DX50` and any second screen of an earlier idea are the research lead's to schedule.
 - Files modified: alpha_research/research/factory/factory_config.yaml, alpha_research/lead/{prior,__main__,scoreboard}.py, alpha_research/planted/{study,__main__}.py, alpha_research/review/pipeline.py, alpha_research/signals/screen.py, docs/calibration/{UP-26_rule_set_2_screen_power.md,UP-26_gate_settings_calibration.md,UP-26_tables/README.md}, docs/guides/strategy_pool_workflow.md, docs/plans/2026-11-30_research_lead_design.md, .claude/skills/{quick-screen,spec-check}/SKILL.md, CLAUDE.md, tests/unit/{test_up26_gate_rules,test_research_lead}.py, tests/conftest.py, this tracker
-- Status: IN PROGRESS (config PR open; the owner merges it; rule set 2 is in force from the merge)
+- Status: COMPLETE (PR #165 merged 2026-12-01 18:53 SGT on the owner's word in chat, "合并"; rule set 2 is in force for new screen and review specs from that merge)
+
+### 2026-12-01 — UP-26 follow-up: earlier ideas under rule set 2 (owner question; discussion only)
+- What was asked: after the merge the owner proposed screening every earlier idea again under rule set 2 ("我觉得可以把之前的idea都再测试一遍").
+- What the record says. Read from the committed research-pack reports and the signal ledger; nothing was run and no statistic was computed on real data.
+  - The ledger holds 27 rows: 21 signal screens (1 PASS, 20 FAIL) and 6 conditional tests (1 PASS, 5 FAIL).
+  - 17 of the 20 failed signal screens failed the BH-adjusted p check. The lowest adjusted p among them is 0.173 (`reserve_drain_idea016`) against the limit 0.067, which rule set 2 keeps. The other two screen changes of rule set 2 (Andrews lag, minimum t of the non-overlapping subsample) do not make that check easier.
+  - The other 3 are the trend screens on `track_a` (`tsmom_12_1_track_a`, `ewmac_multi_track_a`, `breakout_multi_track_a`): adjusted p 0.060, 0.033 and 0.018, failed on the `equal_weight` and `inverse_vol` baselines. Rule set 2 judges a time-series signal by the joint spanning alpha t against 1.645, and their reports already print that statistic: 0.55, 1.20 and 1.26.
+  - The conditional test has no rule sets.
+  - Reviews: `sector_rotation_v1` (retired), `rp_trend_book_v1` (candidate, FORCED) and `vol_conditioned_reversal_v1` all fail DSR and MinBTL, which rule set 2 does not touch. The one number rule set 2 could move is the drawdown kill of `sector_rotation_v1` (-34.8 % against -30 %, benchmark SPY); it was not computed.
+  - So on the recorded numbers a second screen would change no verdict, and each one would be a new counted trial: 20 of them against the 40 screens of the programme stop rule (DX25).
+- Trap noted for the lead: the rule-set-2 pass-probability table, read at the trend screens' recorded IC (0.037 to 0.060), gives about 0.6 to 0.9 at one trial. The planted score in that table is unrelated to the baselines; a trend score is not.
+- The ten cards marked `waits for DX50`: eight are blocked by instruments or data whatever the rule (IDEA-007, 014, 015, 020, 030, 045, 046, 063). IDEA-044 and IDEA-059 are not (rule-set-2 table, `equity12`, time series: 0.200 at 7 trials with the placeholder IC 0.03; 0.625 at 7 trials and IC 0.05 for IDEA-059, whose trial count is 24, so the table overstates).
+- Owner's word on the proposal: "听研究主管的". DX51 stands: the research lead picks any second screen, at most 3 a week, each a new spec and a new counted trial. Handed to the lead on the scoreboard's Q1 answer line (Notion) and as pain point PP-027 in its log.
+- Files modified: discussion only (this entry, and the status line of the entry above)
+- Status: COMPLETE
