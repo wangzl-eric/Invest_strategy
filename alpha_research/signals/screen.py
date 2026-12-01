@@ -56,7 +56,7 @@ from alpha_research.signals.precheck import Precheck, require_clear
 from alpha_research.signals.registry import compute_scores
 from alpha_research.signals.report import render_verdict
 from alpha_research.signals.spec import SignalManifest, load_signal_manifest
-from alpha_research.signals.store import save_scores
+from alpha_research.signals.store import DRY_DIR, dry_run_root, save_scores
 
 log = logging.getLogger(__name__)
 
@@ -314,6 +314,17 @@ def screen(
         except Exception as exc:  # noqa: BLE001 — a diagnostic never fails a screen
             log.error("native replay of the PASS failed: %s", exc)
             result["native_replay"] = {"error": f"{type(exc).__name__}: {exc}"}
+    if root is None and not result["ledger"]["recorded"]:
+        # a run that records nothing leaves a recorded run's saved files alone
+        root, kept = dry_run_root(manifest.signal_id, manifest.spec_hash(), ledger)
+        if kept is not None:
+            log.warning(
+                "%s: nothing recorded, files under %s/ (%s)",
+                manifest.signal_id,
+                DRY_DIR,
+                kept,
+            )
+            result["kept_apart"] = {"written_under": DRY_DIR, "reason": kept}
     out = save_scores(manifest, scores, research_clock=research_clock, root=root)
     (out / "signal_eval.json").write_text(json.dumps(result, indent=2, default=_json))
     paper: Optional[List[str]] = None

@@ -120,6 +120,7 @@ def main(argv=None) -> int:
             f"{result['verdict']}  {result['signal_id']}  {result['gate_statistic']}={p['mean']:.4f} "
             f"t={p['tstat']:.2f}  BH p={result['fdr'].get('bh_adjusted_p')}  -> {result['artifacts']}"
         )
+        _note_dry_run(result)
         if not args.no_writeback and result["verdict"] in ("PASS", "FAIL"):
             _write_back(result, args.manifest)
         return 0
@@ -130,6 +131,7 @@ def main(argv=None) -> int:
         print(
             f"{result['verdict']}  {condition_summary(result)}  -> {result['artifacts']}"
         )
+        _note_dry_run(result)
         if args.writeback and result["ledger"]["recorded"]:
             _write_back_condition(result, args.spec)
         return 0
@@ -173,6 +175,16 @@ def _signal_ledger():
     from alpha_research.signals.ledger import SignalLedger
 
     return SignalLedger()
+
+
+def _note_dry_run(result) -> None:
+    """Say so when a run that recorded nothing wrote under ``_dry/``."""
+    note = result.get("kept_apart")
+    if note:
+        print(
+            f"nothing recorded: this run's files are under {note['written_under']}/ and "
+            f"the spec's run folder is untouched ({note['reason']})"
+        )
 
 
 def _refuse_recorded_pass(path: str) -> None:

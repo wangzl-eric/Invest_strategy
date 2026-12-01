@@ -74,7 +74,9 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
 - The CLI writes `signal_eval.json` + `verdict.md` under `data/signal_runs/<id>/<spec_hash>/`,
   a `signal_ledger` row, and — for PASS or FAIL — a `*screen:*` line on every card in `idea_ids`.
   `--no-ledger` is a dry run (verdict PROVISIONAL, nothing recorded); use it only to debug the
-  function.
+  function. A dry run of a spec that already has a recorded run writes under
+  `data/signal_runs/_dry/<id>/<spec_hash>/` and says so: the recorded run's saved files are
+  what its research pack and the audit replay, and they are never overwritten.
 - The verdict moves a card's status only forward: a PASS sets `screened-pass` (also from
   `screened-fail`), a FAIL sets `screened-fail` unless the card is already `screened-pass`, so a
   card with several specs keeps its PASS. A card at `proposal` or later, or in `graveyard`, keeps
