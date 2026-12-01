@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea066_bear_gate_momentum/eda_plan.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
+| [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
 | [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea064_52w_high/eda.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
 | [EDA: basis momentum across commodity curves](2026-12-01_eda_idea065_basis_momentum/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea065_basis_momentum/eda_plan.md) | [IDEA-065](../reports/IDEAS.md#idea-065) |
@@ -18,11 +18,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-066, a bear-state gate on basket momentum
 
-`2026-12-02_eda_idea066_bear_gate_momentum` · active · data to 2025-09-30
+`2026-12-02_eda_idea066_bear_gate_momentum` · complete · data to 2025-09-30
 
 - **Question**: In the theme pool's equity ETFs, does the 12-1 momentum rank carry a negative market bet in the bear state of Daniel & Moskowitz (SPY's two-year total return below zero), does it predict next-month returns with the wrong sign there and the right sign outside, link by link of the IDEA-066 chain?
-- **Verdict**: —
-- **Next step**: G12: write checks.py for the committed plan and run it (descriptive rows, then the two P7 looks)
+- **Verdict**: Mechanism neither supported nor refuted by the plan's reading: who holds weakly (momentum top-third beta 0.12 below the bottom third in the bear state), pressure undecided (inside minus outside -0.13, NW t -1.66). Returns turn as the card said: P7-1 rank IC -0.0529 (t -2.15, 46 bear-state month-ends), P7-2 +0.0430 (t 2.26, 193 others), train to 2021-12-31; implied delta IC about 0.010. Evidence is two bear spells. Recommendation: conditioner.
+- **Next step**: research lead decides: conditional test of the bear-state gate on the 12-1 momentum rank (recommended, on a trial slot, lead prior with n_trials 5) or close
 
 | Input | From | Check |
 |---|---|---|

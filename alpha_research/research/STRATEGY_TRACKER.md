@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM IDEA-066 EDA (researcher etf-theme-xs, plan G12) — momentum rank IC −0.053 in the bear state, +0.043 outside (train); beta channel weak; recommend conditioner
 # 2026-12-02: RF-TEAM IDEA-066 (researcher etf-theme-xs, plan G11) — new conditioner card: a bear-state gate on 12-1 momentum across the theme pool's 77 equity ETFs, EDA plan committed before any data run
 # 2026-12-02: RF-TEAM IDEA-064 EDA (researcher etf-theme-xs, plan G3) — volume trace holds, nearness is mostly 12-1 momentum and low volatility; P7-1 rank IC +0.023, P7-2 beyond momentum +0.004; recommend stop, no spec
 # 2026-12-02: RF-TEAM IDEA-065 — card brought to the card-level list (DX54): theme.yaml, a "Not a repeat" line, main merged
@@ -2924,6 +2925,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lessons used: VERDICT-014 (a cross-sectional rank so drift cancels; bonds and commodities excluded so it is not a low-vol sort), VERDICT-016 (breadth: 77 names that differ in sector, theme and country), IDEA-058 EDA (its volume trace failed: this card's volume row controls for the size of the day's move and has its own refutation line), DX52 windows.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-064 card, table row, pass note, reciprocal edges on IDEA-058 and IDEA-062), knowledge/studies/2026-12-01_eda_idea064_52w_high/ (new: eda_plan.md, study.yaml, checks.py and eda.ipynb scaffolds), knowledge/studies/INDEX.md (regenerated), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card goal G2 for this theme); next: plan goal G3, the EDA run, on the lead's assignment
+
+### 2026-12-02 — RF-TEAM IDEA-066 EDA: the bear-state gate on basket momentum (researcher etf-theme-xs, plan G12; no trial)
+- Ran the committed EDA plan of IDEA-066: 10 `@eda_check` rows in `checks.py`, `python -m knowledge.shared.eda run`, panels P1/P4/P8 in the notebook, `eda.md` with section 8.
+- Two counted P7 looks (training to 2021-12-31, family `xs_momentum`): the 12-1 momentum rank's IC is −0.0529 ($t$ −2.15) on the 46 bear-state month-ends (ledger row 30) and +0.0430 ($t$ 2.26, BH $p$ 0.047) on the 193 others (row 31). The implied delta IC of the gate is about 0.010 (prior 0.008).
+- Mechanism by the plan's reading neither supported nor refuted: who holds weakly (top-third beta 0.95 against bottom-third 1.07 inside), pressure undecided (−0.13, NW $t$ −1.66); the losers' beta does not rise (+0.03). Evidence is two bear spells (2002–03, 2008–10); one off month after 2021.
+- Recommendation: conditioner (conditional test on a trial slot, n_trials 5; power about 0.2 to 0.45). The lead decides.
+- Files: `knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/` (checks.py, eda.ipynb, eda.md, eda_results.json, p7_looks.json, study.yaml, eda_assets/), `knowledge/reports/IDEAS.md` (IDEA-066 eda and triage lines).
+- Status: COMPLETE (G12)
 
 ### 2026-12-02 — RF-TEAM IDEA-066: card + EDA plan, a bear-state gate on basket momentum (researcher etf-theme-xs, plan G11; no trial)
 - New conditioner card IDEA-066 (the gate IDEA-064's EDA proposed): the 12-1 momentum rank across the 77 equity ETFs, switched off when SPY's 504-session total return is below zero (Daniel & Moskowitz 2016); primary metric delta IC.
