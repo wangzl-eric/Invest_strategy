@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM G9 — no free live source for the 8 commodity futures settles qualifies (terms or missing data); IBKR API needs the owner's account, untested; comparison script added; nothing ingested
 # 2026-12-01: UP-21 follow-up (PP-029) — a run that records nothing (a dry run, or a failed ledger write) no longer writes into the folder of a recorded run; its files go under data/signal_runs/_dry/. Correction to the 2026-11-30 UP-21 entry: those dry re-runs did overwrite the saved files of the two PASS runs
 # 2026-12-01: IDEA-065 (basis momentum across 8 CME commodity roots) carded by researcher futures-roots-xs — expected IC 0.025 fixed from the literature, lead power 0.212 read as below 0.20; EDA plan committed, no data run, no trial
 # 2026-12-01: UP-28 (DX53) research team designed — a long-lived lead session, one researcher session per theme (at most 10), a reviewer who can hold the lead's plan; charters on file, the autopilot task paused, go-live when the owner starts the lead (design only, no code)
@@ -2921,3 +2922,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - No data loaded, no ingest, no screen, no ledger row.
 - Files modified: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-01_eda_idea065_basis_momentum/ (new), knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card and EDA plan; the EDA run waits for the research lead)
+
+### 2026-12-02 — RF-TEAM G9: free live source check for CME commodity settlements (researcher futures-roots-xs)
+- Asked: a free source of daily settlements by contract month (CL, NG, GC, SI, HG, ZC, ZS, ZW; front and second active month) after the frozen chain ends 2026-10-23, automated access allowed, no account or payment.
+- Result: none qualifies. CME pages and Yahoo bar automated collection, CME's public FTP files are retired, EIA ends 2024-04-05, East Money and Sina terms bar copying. The IBKR API needs the owner's account: named for the research lead, not tried, not rated. No price fetched, nothing ingested, no sign-off. Verdict table and evidence basis (several rows rest on search excerpts only): [note](../../docs/data/history/2026-12-02_futures_live_source_check.md).
+- Found on the way: the signed chain holds four listed expiries for GC, SI, HG, ZC, ZS, ZW; from 2026-07-23 to 2026-10-23 SI and HG have no second active month in it and GC's next leg is a serial month on 40 of 64 sessions. IDEA-065's EDA plan names both "first two active months" and the `curve_features` legs, which differ for the metals (plan left as committed; for the lead).
+- Outside this goal, for the lead: the same Yahoo terms touch the repo's `yfinance` ETF ingest and chain check L5.3.
+- Files: `scripts/compare_futures_live_source.py` (+ `tests/unit/test_compare_futures_live_source.py`), the note, tracker row, IDEA-065 data and `blocked by:` lines. No trial, no screen.
+- Status: COMPLETE (source check); the futures theme still has no live source
