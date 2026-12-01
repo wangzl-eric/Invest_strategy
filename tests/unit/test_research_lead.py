@@ -162,6 +162,57 @@ def test_missing_invalid_and_stale_plans(tmp_path):
     assert lp.is_stale(lp.load_plan(stale))
 
 
+def test_a_default_is_stamped_no_earlier_than_default_after(tmp_path):
+    asked = datetime.now(SGT) - timedelta(hours=50)
+    q = {
+        "id": "Q2",
+        "topic": "other",
+        "question": "Spend two runs on the EDA backlog?",
+        "recommendation": "yes",
+        "asked_at": asked.isoformat(),
+        "default_after": (asked + timedelta(hours=48)).isoformat(),
+        "status": "defaulted",
+    }
+    with pytest.raises(lp.PlanError, match="states defaulted_at"):
+        lp.parse_plan(plan_dict(questions=[q]))
+    q["defaulted_at"] = (asked + timedelta(hours=1)).isoformat()
+    with pytest.raises(lp.PlanError, match="before default_after"):
+        lp.parse_plan(plan_dict(questions=[q]))
+    q["defaulted_at"] = (asked + timedelta(hours=49)).isoformat()
+    ok = write(tmp_path, plan_dict(questions=[q]))
+    assert main(["plan-check", "--plan", str(ok)]) == 0
+    # stamping a default ahead of time to get past the 48 hours is refused too
+    ahead = (datetime.now(SGT) + timedelta(hours=10)).isoformat()
+    q["default_after"] = q["defaulted_at"] = ahead
+    early = write(tmp_path, plan_dict(questions=[q]), "early.json")
+    assert main(["plan-check", "--plan", str(early)]) == 1
+
+
+def test_a_plan_dated_in_the_future_is_not_in_force(tmp_path):
+    path = write(tmp_path, plan_dict(datetime.now(SGT) + timedelta(days=362)))
+    assert main(["plan-check", "--plan", str(path)]) == 1
+    assert main(["next", "--plan", str(path)]) == 2
+
+
+def test_next_holds_trial_goals_until_the_plans_week_begins(
+    tmp_path, monkeypatch, capsys
+):
+    from alpha_research.audit import sources
+
+    monkeypatch.setattr(sources, "read_ledger", lambda: ([], ""))
+    now = datetime.now(SGT)
+    this_week = write(tmp_path, plan_dict(now), "this.json")
+    assert main(["next", "--plan", str(this_week)]) == 0
+    assert json.loads(capsys.readouterr().out)["goal"]["id"] == "G1"
+    monday = lp.week_start(now) + timedelta(days=7)
+    next_week = write(
+        tmp_path, plan_dict(now, week_start=monday.isoformat()), "next.json"
+    )
+    assert main(["next", "--plan", str(next_week)]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["goal"]["id"] == "G2" and "wait until then" in out["note"]
+
+
 def test_next_goal_skips_trials_once_the_cap_is_used():
     plan = lp.parse_plan(plan_dict())
     assert lp.next_goal(plan, trials_this_week=0).id == "G1"
@@ -358,6 +409,19 @@ def test_uncovered_tests_take_a_manual_probability_with_reasoning(repo):
     )
 
 
+def test_a_covered_test_never_takes_a_typed_probability(repo):
+    with pytest.raises(pr.PriorError, match="covers this test"):
+        pr.write_prior(
+            "x",
+            manual_probability=0.9,
+            manual_method="I think it works",
+            info=spec(),
+            ledger_hashes=[],
+        )
+    with pytest.raises(pr.PriorError, match="manual pass probability"):
+        pr.parse_prior(prior_json("h", 0.9, source="manual"))
+
+
 # --------------------------------------------------------------------------- scoreboard
 
 T0 = datetime(
@@ -365,11 +429,11 @@ T0 = datetime(
 )  # Tuesday of the week of 2026-11-30
 
 
-def prior_json(spec_hash, p, source="up8_table"):
+def prior_json(spec_hash, p, source="up8_table", spec_id="x"):
     raw = {
-        "spec_path": "x/signal.yaml",
+        "spec_path": f"alpha_research/research/signals/{spec_id}/signal.yaml",
         "spec_kind": "signal",
-        "spec_id": "x",
+        "spec_id": spec_id,
         "spec_hash": spec_hash,
         "test": "screen",
         "scope": "cross_sectional",
@@ -388,6 +452,14 @@ def prior_json(spec_hash, p, source="up8_table"):
     return raw
 
 
+def index_of(*versions, on_disk=()):
+    index = sb.PriorIndex()
+    for raw, committed_at in versions:
+        index.add(raw, committed_at)
+    index.on_disk.update(on_disk)
+    return index
+
+
 def test_powered_needs_a_prior_for_the_hash_committed_before_the_trial():
     before, after = T0 - timedelta(hours=1), T0 + timedelta(hours=1)
     names = ["a", "b", "c", "d", "e", "f"]
@@ -403,22 +475,21 @@ def test_powered_needs_a_prior_for_the_hash_committed_before_the_trial():
         )
         for n in names
     ]
-    stored = {
-        "a": ([(prior_json("h-a", 0.5), before)], True),
-        "b": ([(prior_json("h-b", 0.1), before)], True),
-        "c": ([(prior_json("h-c", 0.5), after)], True),
-        "d": ([], False),
-        "e": ([(prior_json("h-other", 0.5), before)], True),
-        "f": ([], True),
-    }
-    trials = sb.build_trials(rows, specs, lambda d: stored[d.rsplit("/", 1)[1]])
+    priors = index_of(
+        (prior_json("h-a", 0.5, spec_id="a"), before),
+        (prior_json("h-b", 0.1, spec_id="b"), before),
+        (prior_json("h-c", 0.5, spec_id="c"), after),
+        (prior_json("h-e-older-spec", 0.5, spec_id="e"), before),
+        on_disk={"h-f"},
+    )
+    trials = sb.build_trials(rows, specs, priors)
     status = {t.signal_id: t.prior_status for t in trials}
     assert status == {
         "a": "registered",
         "b": "registered",
         "c": "prior committed after the trial",
         "d": "no prior",
-        "e": "no valid prior for this spec hash",
+        "e": "prior written for another spec hash",
         "f": "prior not committed",
     }
     [week] = sb.summarize(trials, [date(2026, 11, 30)])
@@ -441,15 +512,28 @@ def test_powered_needs_a_prior_for_the_hash_committed_before_the_trial():
 def test_an_older_prior_for_the_hash_still_counts_after_a_later_rewrite():
     rows = [LedgerRow("a", "h-a", "FAIL", (), T0)]
     specs = [SpecFile("signal", "a", "h-a2", "s/a/signal.yaml")]
-    versions = [
-        (prior_json("h-a2", 0.6), T0 + timedelta(days=2)),  # rewritten for a new spec
-        (prior_json("h-a", 0.3), T0 - timedelta(days=1)),
-    ]
-    [trial] = sb.build_trials(rows, specs, lambda d: (versions, True))
-    assert (trial.prior_status, trial.pass_probability, trial.powered) == (
-        "registered",
-        0.3,
-        True,
+    priors = index_of(
+        (prior_json("h-a2", 0.6, spec_id="a"), T0 + timedelta(days=2)),  # a new spec
+        (prior_json("h-a", 0.3, spec_id="a"), T0 - timedelta(days=1)),
+        (prior_json("h-a", 0.3, spec_id="a"), T0 + timedelta(days=3)),  # moved later
+    )
+    [trial] = sb.build_trials(rows, specs, priors)
+    assert (
+        trial.prior_status,
+        trial.pass_probability,
+        trial.powered,
+        trial.kind,
+    ) == ("registered", 0.3, True, "signal")
+
+
+def test_a_manual_probability_never_counts_for_a_quick_screen():
+    rows = [LedgerRow("a", "h-a", "FAIL", (), T0)]
+    typed = prior_json("h-a", 0.9, source="manual", spec_id="a")
+    [trial] = sb.build_trials(rows, [], index_of((typed, T0 - timedelta(days=1))))
+    assert (trial.prior_status, trial.powered, trial.kind) == (
+        "no valid prior for this spec hash",
+        False,
+        "signal",
     )
 
 
@@ -458,16 +542,19 @@ def test_a_rerun_is_not_a_new_trial():
     rows = [
         LedgerRow("a", "h-a", "FAIL", (), week1),
         LedgerRow("a", "h-a", "PASS", (), T0.replace(tzinfo=None)),
+        # a research-pack re-run whose verdict flipped, held for the owner
+        LedgerRow("a", "h-a:rerun1", "HELD:FAIL", (), T0.replace(tzinfo=None)),
         LedgerRow("b", "h-b", "FAIL", (), T0.replace(tzinfo=None)),
     ]
     assert sb.trials_in_week(rows, date(2026, 11, 23)) == 1
     assert sb.trials_in_week(rows, date(2026, 11, 30)) == 1
-    trials = sb.build_trials(rows, [], lambda d: ([], False))
+    trials = sb.build_trials(rows, [], sb.PriorIndex())
+    assert sorted(t.spec_hash for t in trials) == ["h-a", "h-b"]
     a = next(t for t in trials if t.signal_id == "a")
     assert a.week == date(2026, 11, 23) and a.verdict == "PASS" and a.kind == "unknown"
 
 
-def test_git_reader_returns_every_committed_version(tmp_path):
+def test_git_index_keeps_every_version_across_rewrites_and_moves(tmp_path):
     def git(*args, when=None):
         env = dict(os.environ)
         if when:
@@ -481,15 +568,34 @@ def test_git_reader_returns_every_committed_version(tmp_path):
         )
 
     git("init", "-q")
-    folder = tmp_path / "s" / "a"
-    folder.mkdir(parents=True)
-    path = folder / "prior.json"
-    path.write_text(json.dumps(prior_json("h-a", 0.3)))
+    signals = tmp_path / "alpha_research" / "research" / "signals"
+    (signals / "a").mkdir(parents=True)
+    path = signals / "a" / "prior.json"
+    path.write_text(json.dumps(prior_json("h-a", 0.3, spec_id="a")))
     git("add", ".")
     git("commit", "-qm", "v1", when="2026-11-30T10:00:00+08:00")
-    path.write_text(json.dumps(prior_json("h-a2", 0.6)))
+    path.write_text(json.dumps(prior_json("h-a2", 0.6, spec_id="a")))
     git("commit", "-qam", "v2", when="2026-12-02T10:00:00+08:00")
-    versions, on_disk = sb.git_prior_reader(tmp_path)("s/a")
-    assert on_disk and [v[0]["spec_hash"] for v in versions] == ["h-a2", "h-a"]
-    assert versions[1][1] == datetime(2026, 11, 30, 2, 0, tzinfo=timezone.utc)
-    assert sb.git_prior_reader(tmp_path)("s/none") == ([], False)
+    git(
+        "mv",
+        "alpha_research/research/signals/a",
+        "alpha_research/research/signals/a_moved",
+    )
+    git("commit", "-qm", "move", when="2026-12-03T10:00:00+08:00")
+    (signals / "b").mkdir()
+    (signals / "b" / "prior.json").write_text(json.dumps(prior_json("h-b", 0.4)))
+
+    index = sb.git_prior_index(tmp_path)
+    utc = timezone.utc
+    assert [v[1] for v in index.versions("h-a")] == [
+        datetime(2026, 11, 30, 2, tzinfo=utc)
+    ]
+    assert [v[1] for v in index.versions("h-a2")] == [
+        datetime(2026, 12, 3, 2, tzinfo=utc),
+        datetime(2026, 12, 2, 2, tzinfo=utc),
+    ]
+    assert index.on_disk == {"h-a2", "h-b"} and index.spec_ids == {"a"}
+    # the trial ran after v2 and before the move: the move does not make the prior late
+    rows = [LedgerRow("a_moved", "h-a2", "FAIL", (), datetime(2026, 12, 2, 12, 0))]
+    [trial] = sb.build_trials(rows, [], index)
+    assert (trial.prior_status, trial.pass_probability) == ("registered", 0.6)

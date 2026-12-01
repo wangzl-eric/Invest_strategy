@@ -51,6 +51,9 @@ one output metric.
     before.
   - Executors stop writing to Notion. Run notes stay in git (`STRATEGY_TRACKER.md`) and the private
     run log.
+  - An owner Goal row in the Research Inbox that the plan does not carry yet is taken by the next
+    run (DX18 stands), so a goal the owner sets mid-week does not wait for Saturday. The lead folds
+    what is left of it into the next plan.
 - **Owner.**
   - Answers at most 3 questions a week.
   - Owns the red lines in section 2.
@@ -65,15 +68,18 @@ it agree.
 
 | Field | Rule |
 |---|---|
-| `issued_at` | With a timezone. A plan issued more than 9 days ago is stale, and the runs fall back. |
+| `issued_at` | With a timezone. A plan issued more than 9 days ago is stale, and the runs fall back. A plan dated more than an hour ahead is invalid (a typo), and the runs fall back too. |
 | `week_start` | A Monday (SGT): the DX23 week the plan was issued in, or the next one. |
 | `trial_cap` | 1–5 (DX44). It applies to the DX23 week's count of new spec hashes in the ledger. |
 | `mix` | `research` and `build` shares of executor runs, adding up to 1. |
 | `goals` | Worked in order. Kinds: screen, condition, review, replication, eda, data, triage, card, build, fix, study. A screen or condition goal states its `pass_probability`. Status: open, done, blocked or dropped, plus the latest run's note. |
-| `questions` | At most 3. Topics gates, n_trials, embargo, spending, promotion and direction are owner-only and have no default. Every other question names `default_after`, at least 48 hours after `asked_at`. |
+| `questions` | At most 3. Topics gates, n_trials, embargo, spending, promotion and direction are owner-only and have no default. Every other question names `default_after`, at least 48 hours after `asked_at`. A defaulted question records `defaulted_at`, no earlier than `default_after` and not in the future. |
 
-`next` skips screen and condition goals once the week's trial cap is used. If the ledger cannot be
-read, it holds trial goals.
+`next` skips screen and condition goals once the week's trial cap is used, and holds them until the
+plan's `week_start`: a plan written on Saturday for the next week leaves the weekend runs to
+non-trial goals. If the ledger cannot be read, it holds trial goals. A catch-up run from Monday to
+Friday, when no plan is in force, writes the plan for the current week, so that week's trial budget
+is not held until the next Monday.
 
 ## 5. Pass probability before every trial (`prior.json`)
 
@@ -97,7 +103,9 @@ the pre-check. How the file is built:
 - `n_trials` picks the column: `power`, `power_n3` or `power_n7`. Past the largest studied count,
   `method` notes that power is overstated.
 - A test the tables do not cover (a book-based condition judged on Sharpe or crisis months) takes a
-  manual probability with written reasoning, marked `manual`.
+  manual probability with written reasoning, marked `manual`. A test the tables cover never takes a
+  typed probability: the command refuses it, and the scoreboard does not count a manual prior on a
+  quick screen.
 - The command refuses once the ledger already has a trial at that spec hash.
 
 Known limits:
@@ -112,11 +120,14 @@ The quarterly comparison of predicted and actual pass rates shows whether these 
 
 Each row is a DX23 week, Monday 00:00 SGT (Sunday 16:00 UTC) to the next Monday:
 
-- **Trials**: spec hashes whose first ledger row falls in the week. A re-run is not a new trial.
+- **Trials**: spec hashes whose first ledger row falls in the week. A re-run is not a new trial,
+  and neither is a research-pack re-run (`<hash>:rerunN`, verdict `HELD:...`), whose held verdict
+  waits for the owner.
 - **Powered**: trials with a prior for that spec hash, committed before the trial ran, at a pass
   probability of at least 20%.
-  - The prior's git history is read, so a prior rewritten for a later spec still counts for the
-    earlier trial.
+  - Every committed version of every `prior.json` is read and matched on the spec hash alone. A
+    prior rewritten for a later spec still counts for the earlier trial, and moving a spec folder
+    or renaming its id after the trial changes nothing.
   - A prior committed only after the trial does not count, and neither does a prior never
     committed.
 - **Expected passes** (sum of registered probabilities) and **passes**: the inputs to the quarterly
@@ -148,7 +159,7 @@ Run logs and experiment detail stay in git. At go-live:
 
 | Failure | What happens |
 |---|---|
-| The lead's run fails or the Mac sleeps through it | The plan goes stale after 9 days, and the executors fall back to DX23 behaviour. The next lead run reports the gap first. |
+| The lead's run fails or the Mac sleeps through it | The local ops watchdog retries a failed run the next morning (08:20 SGT), and the Monday run does the full Saturday run when no plan is in force. Past 9 days the plan goes stale and the executors fall back to DX23 behaviour. The next lead run reports the gap first. |
 | Plan file invalid | `plan-check` exit 1. The executors fall back and log a pain point. |
 | Signal ledger unreadable | `next` holds trial goals and still offers the rest. The scoreboard reports "not run". |
 | Owner silent | Non-owner-only questions default after 48 hours, logged in Decisions as Lead and reversible. Owner-only questions wait and are asked again. |
