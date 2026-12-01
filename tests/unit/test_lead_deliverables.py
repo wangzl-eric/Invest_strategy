@@ -1,4 +1,4 @@
-"""The researcher deliverables of DX55: five levels a card climbs and the theme's final ones.
+"""The researcher deliverables of DX54: five levels a card climbs and the theme's final ones.
 
 Every check runs on a scratch repo layout (``Paths(repo=tmp)``); the IDEAS integrity script,
 git and the EDA gate are stubbed, since each has its own tests.

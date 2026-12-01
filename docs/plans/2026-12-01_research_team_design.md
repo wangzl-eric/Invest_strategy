@@ -1,7 +1,7 @@
 # Research team (UP-28, owner decision DX53): design
 
 2026-12-01. Amends the research-lead design (`2026-11-30_research_lead_design.md`, DX44) and decision D16
-of EXECUTION_PLAN v2 (persona teams retired). Amended 2026-12-02 by owner decision DX55: what a researcher
+of EXECUTION_PLAN v2 (persona teams retired). Amended 2026-12-02 by owner decision DX54: what a researcher
 hands over at each level and at the end of a theme (section 13).
 
 Status: the charters are on file, the old executor is paused, and the team goes live when the owner starts
@@ -92,7 +92,7 @@ rule book for how research is done; `RESEARCHER.md` says which parts apply.
 - **A shift:** read usage; read the researchers' reports; record goal results and trial-slot statuses; merge
   ready PRs one at a time; give every free researcher its next assignment; write the shift log.
 - **An assignment** is a section of the researcher's theme file plus a one-line message. Messages point to
-  files and carry no long text. Since DX55 it names a card and the next level (section 13); the level's fixed
+  files and carry no long text. Since DX54 it names a card and the next level (section 13); the level's fixed
   list replaces a hand-written "Done looks like", and the lead adds only what is particular to the card.
 - **A report** is a file plus the same text as the researcher's final message. Its first three lines are a
   fixed summary under 400 characters, because that is what the app passes to the lead.
@@ -147,10 +147,10 @@ the bell task runs a relief shift from the state files.
 | The lead starts a session only on the owner's turn | the app | existing |
 | A plan takes force only after a `clear` review or the owner's word | charter | **code to follow** (`plan-check`) |
 | The week's screens stay within the cap and each maps to a slot | charter | **code to follow** (audit check) |
-| Each level's deliverable is complete before the lead merges it | code (`lead deliverable`) | new (DX55) |
-| A theme holds at most 2 cards that wait for an EDA conclusion | code (card level; `lead team` exits 1) | new (DX55) |
-| One EDA conclusion a week per researcher | `lead team` shows it; the Saturday digest explains a miss | new (DX55) |
-| A theme ends in a close memo or a proposal, with a share report | code (`lead deliverable --level final`) | new (DX55) |
+| Each level's deliverable is complete before the lead merges it | code (`lead deliverable`) | new (DX54) |
+| A theme holds at most 2 cards that wait for an EDA conclusion | code (card level; `lead team` exits 1) | new (DX54) |
+| One EDA conclusion a week per researcher | `lead team` shows it; the Saturday digest explains a miss | new (DX54) |
+| A theme ends in a close memo or a proposal, with a share report | code (`lead deliverable --level final`) | new (DX54) |
 | At most 10 researcher sessions; a researcher never merges | charter | not enforced by a check |
 | Timers wake the lead unattended | n/a | **unproven** until the first-day test |
 
@@ -187,10 +187,10 @@ the bell task runs a relief shift from the state files.
 
 Two and four weeks after go-live: cards, EDAs and powered trials per week, recounted from git and the
 ledger, against the six weeks before (21 trials, none powered), and EDA conclusions per researcher a week
-against the floor of one (DX55). If the team produces no more than the old
+against the floor of one (DX54). If the team produces no more than the old
 setup, the lead says so and says what to cut.
 
-## 13. Deliverables (owner decision DX55)
+## 13. Deliverables (owner decision DX54)
 
 The owner's answers of 2026-12-02: five fixed levels with a script check; the researcher recommends after an
 EDA and the lead decides; at least one EDA conclusion a week per researcher; a theme ends in a proposal or a

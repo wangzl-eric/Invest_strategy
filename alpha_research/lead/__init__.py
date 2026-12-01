@@ -10,7 +10,7 @@ that had a fair chance to pass. This package holds the parts that need code:
   the UP-8 planted-signal study gives for it;
 * ``scoreboard`` — trials per week from the signal ledger, and how many were powered;
 * ``deliverables`` — what a researcher hands over at each level (card → eda → spec →
-  screen → proposal) and at the end of a theme, checked before the lead merges (DX55).
+  screen → proposal) and at the end of a theme, checked before the lead merges (DX54).
 
     python -m alpha_research.lead --help
 

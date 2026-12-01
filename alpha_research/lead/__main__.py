@@ -16,7 +16,7 @@
     python -m alpha_research.lead deliverable IDEA-0NN --level card|eda|proposal [--json]
     python -m alpha_research.lead deliverable IDEA-0NN --level spec|screen --spec SPEC [--json]
     python -m alpha_research.lead deliverable --theme NAME --level final [--json]
-        a researcher's deliverable at one level (DX55); exit 0 = complete, 1 = an item is
+        a researcher's deliverable at one level (DX54); exit 0 = complete, 1 = an item is
         missing, 2 = the check could not run
     python -m alpha_research.lead team [--json]
         per theme: each card's level, EDA conclusions this week (floor 1), cards waiting for an
@@ -239,7 +239,7 @@ def _team(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m alpha_research.lead",
-        description="Research lead (UP-24, DX44, DX55): weekly plan, priors, scoreboard, "
+        description="Research lead (UP-24, DX44, DX54): weekly plan, priors, scoreboard, "
         "researcher deliverables.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -299,7 +299,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=_scoreboard)
 
     p = sub.add_parser(
-        "deliverable", help="check a researcher's deliverable at one level (DX55)"
+        "deliverable", help="check a researcher's deliverable at one level (DX54)"
     )
     p.add_argument("card", nargs="?", help="IDEA-0NN (not for --level final)")
     p.add_argument(

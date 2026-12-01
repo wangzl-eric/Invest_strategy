@@ -1,6 +1,6 @@
 """What a researcher hands over, level by level, and the checks the lead runs before a merge.
 
-Owner decision DX55 (2026-12-01, the research team of DX53). A card climbs five levels; each
+Owner decision DX54 (2026-12-01, the research team of DX53). A card climbs five levels; each
 level ends in a fixed deliverable, and the lead only names the next level:
 
     card → eda → spec → screen → proposal
@@ -49,9 +49,9 @@ LEVELS = ("card", "eda", "spec", "screen", "proposal")
 RECOMMENDATIONS = ("spec", "conditioner", "narrow", "close")
 #: First card a researcher wrote (DX53 hired the team on 2026-12-01; IDEA-064 is its first).
 TEAM_FROM = 64
-#: Cards of one theme that may wait for an EDA conclusion at the same time (DX55).
+#: Cards of one theme that may wait for an EDA conclusion at the same time (DX54).
 OPEN_CARD_CAP = 2
-#: EDA conclusions a researcher hands over each week, at least (DX55).
+#: EDA conclusions a researcher hands over each week, at least (DX54).
 WEEKLY_EDA_FLOOR = 1
 POWER_BAR = 0.20
 MIN_FIGURES = 3

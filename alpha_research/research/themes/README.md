@@ -1,4 +1,4 @@
-<!-- 2026-12-01: created by Claude (UP-28 follow-up, owner decision DX55). -->
+<!-- 2026-12-01: created by Claude (UP-28 follow-up, owner decision DX54). -->
 # Research themes
 
 One folder per researcher theme of the research team (DX53). Each holds:

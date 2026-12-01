@@ -48,5 +48,5 @@ Lead decision: pending
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
 two sentences of reason, and the date. The research lead writes the decision at the next shift
-(owner decision DX55), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
+(owner decision DX54), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
 `conditioner` decision goes in the daily digest, and the owner can overrule it.
