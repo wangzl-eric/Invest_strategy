@@ -1772,8 +1772,12 @@ class TestHarnessUnderCandidateRules:
                     config=cfg_joint,
                 )
             )
+        # a study writes each row with its cell: the scope is what the parity line reads
         (tmp_path / "results.jsonl").write_text(
-            "\n".join(json.dumps(r, default=planted_study._json) for r in rows)
+            "\n".join(
+                json.dumps({"scope": "time_series", **r}, default=planted_study._json)
+                for r in rows
+            )
         )
         df = G.load_screens(tmp_path)
         cand = G.candidate_of(cfg_joint.screen_rules(2), "time_series", 0.067)
@@ -1784,6 +1788,14 @@ class TestHarnessUnderCandidateRules:
             # the baseline check of the run is the joint alpha against the threshold
             assert r["baselines_pass"] is (r["joint_span_t"] > 1.645)
             assert bool(offline.iloc[i]) is r["would_pass"]
+        # the report's parity line: each study under the rules it ran with
+        (tmp_path / "gate_rules.yaml").write_text(yaml.safe_dump(JOINT_RULES))
+        assert G.recorded_parity(df, [tmp_path]) == {"compared": 2, "mismatches": 0}
+        flipped = df.assign(would_pass=~df["would_pass"].astype(bool))
+        assert G.recorded_parity(flipped, [tmp_path]) == {
+            "compared": 2,
+            "mismatches": 2,
+        }
 
 
 class TestOfflineCalibration:
@@ -1996,6 +2008,8 @@ class TestOfflineCalibration:
                 ref=ref.to_numpy(dtype="float32"),
                 rf_daily=np.array([0.0]),
             )
+            gates = {"psr": name != "short", "dsr": True}
+            kills = {"max_drawdown": kill["breached"], "standalone_sharpe": False}
             rows.append(
                 {
                     "stage": "review",
@@ -2005,6 +2019,9 @@ class TestOfflineCalibration:
                     "rep": rep,
                     "series": f"review_{name}.npz",
                     "drawdown_kill": kill,
+                    "gates": gates,
+                    "kills": kills,
+                    "would_pass": all(gates.values()) and not any(kills.values()),
                 }
             )
         (root / "results.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
@@ -2057,7 +2074,61 @@ class TestOfflineCalibration:
         text = G.drawdown_report(tmp_path, LIMIT)
         assert "differs in 0 of 2 reviews" in text
         assert "by planted strength" in text
+        assert "ended in an error (judged nowhere): 0" in text
+        assert "## Review verdict (PASS share) under each drawdown setting" in text
+        assert "Screen and review of the same run" not in text  # no screens saved
         assert (tmp_path / "drawdown_calibration.json").exists()
+
+    def test_review_verdicts_swap_only_the_drawdown_kill(self, tmp_path):
+        rows = self._saved_reviews(tmp_path)
+        assert [r["would_pass"] for r in rows] == [False, True, False]
+        df = G.load_reviews(tmp_path)
+        table = G.drawdown_table(df, tmp_path / "series", limit=LIMIT)
+        v = G.review_verdicts(df, table).set_index(["reference", "target_ic"])
+        own = v.loc["equal_weight_baseline"]
+        # no edge: the copy of its reference. Spared by the relative rule, ended by the
+        # absolute one
+        assert own.loc[0.0, "n"] == 1 and own.loc[0.0, "recorded"] == 1.0
+        assert own.loc[0.0, "absolute rule"] == 0.0
+        assert own.loc[0.0, "pass@-0.1"] == 1.0
+        assert own.loc[0.0, "no drawdown kill"] == 1.0
+        # planted: the levered copy (killed on drawdown alone) and the book with shorts
+        # (a failed gate; the table does not read it, so its recorded kill stands)
+        assert own.loc[0.05, "n"] == 2 and own.loc[0.05, "recorded"] == 0.0
+        assert own.loc[0.05, "pass@-0.1"] == 0.0
+        assert own.loc[0.05, "no drawdown kill"] == 0.5
+        # against a reference that lost half as much the copy is ended too
+        assert v.loc[("benchmark", 0.0), "pass@-0.1"] == 0.0
+        # the run's own setting gives the run's own verdict
+        assert (own["pass@-0.1"] == own["recorded"]).all()
+
+    def test_the_funnel_joins_screen_and_review_of_the_same_run(self, tmp_path):
+        key = dict(universe="equity12", scope="time_series")
+        rows = [
+            {**key, "target_ic": 0.0, "rep": 0, "stage": "screen", "would_pass": False},
+            {**key, "target_ic": 0.0, "rep": 0, "stage": "review", "would_pass": True},
+            {**key, "target_ic": 0.05, "rep": 0, "stage": "screen", "would_pass": True},
+            {**key, "target_ic": 0.05, "rep": 0, "stage": "review", "would_pass": True},
+            {**key, "target_ic": 0.05, "rep": 1, "stage": "screen", "would_pass": True},
+            {
+                **key,
+                "target_ic": 0.05,
+                "rep": 1,
+                "stage": "review",
+                "would_pass": False,
+            },
+            # a screen without a review of the same run is not part of the funnel
+            {**key, "target_ic": 0.05, "rep": 2, "stage": "screen", "would_pass": True},
+            {**key, "target_ic": 0.05, "rep": 3, "stage": "error", "error": "boom"},
+        ]
+        (tmp_path / "results.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+        f = G.funnel(tmp_path).set_index("target_ic")
+        assert list(f["n"]) == [1, 2]
+        assert f.loc[0.0, ["screen", "review", "both"]].tolist() == [0.0, 1.0, 0.0]
+        assert f.loc[0.05, ["screen", "review", "both"]].tolist() == [1.0, 0.5, 0.5]
+        assert G.error_rows(tmp_path) == 1
+        (tmp_path / "results.jsonl").write_text(json.dumps(rows[0]))
+        assert G.funnel(tmp_path).empty  # no review saved
 
     def test_power_at_another_trial_count_reads_the_fourth_check(self):
         row = {"p": 0.01, "p_max": 0.05, "baselines_pass": True, "half_life_pass": True}

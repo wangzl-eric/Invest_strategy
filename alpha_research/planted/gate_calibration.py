@@ -279,6 +279,37 @@ def judge(
     )
 
 
+def recorded_parity(df: pd.DataFrame, roots: Sequence[Path]) -> Dict[str, int]:
+    """How many recorded screen verdicts the offline judge reproduces.
+
+    Each screen is judged here under the rule set its run recorded (``gate_rules``), read
+    from the study's own ``gate_rules.yaml`` (a study run with ``--rules``) or from the
+    repo's config. A grid row equals what the real screen would have said only if this
+    count is 0 for the rules in question.
+    """
+    from alpha_research.factory.config import load_factory_config
+    from alpha_research.planted.harness import candidate_config
+
+    compared = mismatches = 0
+    for root in roots:
+        own = df[df["study"] == root.name]
+        path = root / "gate_rules.yaml"
+        cfg = candidate_config(path) if path.exists() else load_factory_config()
+        version = (
+            own["gate_rules"].fillna(1).astype(int)
+            if "gate_rules" in own
+            else pd.Series(1, index=own.index)
+        )
+        for (scope, v), g in own.groupby([own["scope"], version]):
+            cand = candidate_of(
+                cfg.screen_rules(int(v)), str(scope), cfg.quick_screen_p_max()
+            )
+            differ = judge(g, **cand).astype(bool) != g["would_pass"].astype(bool)
+            compared += len(g)
+            mismatches += int(differ.sum())
+    return {"compared": compared, "mismatches": mismatches}
+
+
 def size_table(df: pd.DataFrame, p_grid: Sequence[float] = P_MAX_GRID) -> pd.DataFrame:
     """The IC t-test alone under the null: share of null runs with p at or below each
     limit, by lag rule. A well-sized test sits at the limit itself."""
@@ -610,6 +641,95 @@ def drawdown_by_strength(table: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
+def review_verdicts(df: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
+    """PASS share of the saved reviews by planted strength under each drawdown setting.
+
+    The gates and the other kills are the ones each run recorded; only the max-drawdown
+    kill is replaced: the absolute rule (rule set 1), every excess limit of the grid
+    against each reference (unlevered books), and no drawdown kill at all. A review the
+    drawdown table does not read (a book with shorts) keeps its recorded kill throughout.
+    """
+    keys = KEYS + ["rep"]
+    base = pd.DataFrame(
+        [
+            {
+                **{k: r[k] for k in keys},
+                "clean": all(bool(v) for v in (r.get("gates") or {}).values())
+                and not any(
+                    bool(v)
+                    for k, v in (r.get("kills") or {}).items()
+                    if k != "max_drawdown"
+                ),
+                "own_kill": bool((r.get("kills") or {}).get("max_drawdown")),
+                "recorded": bool(r.get("would_pass")),
+            }
+            for r in df.to_dict("records")
+        ]
+    )
+    kill_cols = [c for c in table.columns if c.startswith("kill@")]
+    unlevered = table[table["leverage"] == 1.0]
+    out = []
+    for name, t in unlevered.groupby("reference"):
+        m = base.merge(t[keys + ["absolute_kill"] + kill_cols], on=keys, how="left")
+        if str(name).startswith("sixty_forty"):  # only where the universe has both legs
+            m = m[m["absolute_kill"].notna()]
+        for (scope, ic), g in m.groupby(["scope", "target_ic"]):
+            row = {
+                "scope": scope,
+                "reference": name,
+                "target_ic": ic,
+                "n": len(g),
+                "recorded": float(g["recorded"].mean()),
+            }
+            for col, label in [("absolute_kill", "absolute rule")] + [
+                (c, c.replace("kill@", "pass@")) for c in kill_cols
+            ]:
+                kill = g[col].where(g[col].notna(), g["own_kill"]).astype(bool)
+                row[label] = float((g["clean"] & ~kill).mean())
+            row["no drawdown kill"] = float(g["clean"].mean())
+            out.append(row)
+    return pd.DataFrame(out)
+
+
+def funnel(root: Path) -> pd.DataFrame:
+    """Screen and review of the same simulated run, as recorded: the share that passes
+    the screen, the review, and both, by planted strength."""
+    keys = KEYS + ["rep"]
+    rows = [
+        json.loads(line)
+        for line in (root / "results.jsonl").read_text().splitlines()
+        if line
+    ]
+
+    def passes(stage: str) -> pd.DataFrame:
+        return pd.DataFrame(
+            [
+                {**{k: r[k] for k in keys}, stage: bool(r.get("would_pass"))}
+                for r in rows
+                if r.get("stage") == stage
+            ]
+        )
+
+    screen, review = passes("screen"), passes("review")
+    if screen.empty or review.empty:
+        return pd.DataFrame()
+    m = review.merge(screen, on=keys, how="inner")
+    m["both"] = m["screen"] & m["review"]
+    g = m.groupby(["scope", "target_ic"])
+    out = g[["screen", "review", "both"]].mean()
+    out.insert(0, "n", g.size())
+    return out.reset_index()
+
+
+def error_rows(root: Path) -> int:
+    """Rows of a study whose stage ended in an error (not judged anywhere here)."""
+    return sum(
+        1
+        for line in (root / "results.jsonl").read_text().splitlines()
+        if line and json.loads(line).get("stage") == "error"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Rendering
 # ---------------------------------------------------------------------------
@@ -677,6 +797,7 @@ def screen_report(
     grid = evaluate_grid(df)
     grid.to_json(root / "gate_calibration_grid.json", orient="records", indent=1)
     check = self_check(df)
+    parity = recorded_parity(df, [root, *also])
     counts = (
         df.groupby(["study", "score_bias"] + KEYS)
         .size()
@@ -700,7 +821,9 @@ def screen_report(
         f"{check['max_abs_diff_nonoverlap']:.2e} (largest absolute difference); "
         f"time-series screens without a spanning alpha t: {check['missing_spanning']}; "
         "rule-set-1 baseline verdicts that differ from the recorded one: "
-        f"{check['set1_baseline_mismatch']}.",
+        f"{check['set1_baseline_mismatch']}. Recorded verdicts, each study judged here "
+        f"under the rules it ran with: {parity['mismatches']} of {parity['compared']} "
+        "differ.",
         "",
         "## Runs per cell",
         counts.to_markdown(),
@@ -750,7 +873,8 @@ def drawdown_report(root: Path, limit: float) -> str:
         f"{table[['universe', 'scope', 'target_ic', 'rep']].drop_duplicates().shape[0]}. "
         f"Absolute limit {limit:g}. Self-check: the kill each run recorded, rebuilt from "
         f"its saved series under its own reference and limit, differs in "
-        f"{check['mismatches']} of {check['compared']} reviews.",
+        f"{check['mismatches']} of {check['compared']} reviews. Rows of the study that "
+        f"ended in an error (judged nowhere): {error_rows(root)}.",
         "",
         "`absolute_kill` = share of books below the absolute limit (the kill of rule set "
         "1). `kill@x` = share killed when a kill also needs an excess drawdown beyond `x` "
@@ -762,7 +886,19 @@ def drawdown_report(root: Path, limit: float) -> str:
         "",
         "## Unlevered books by planted strength (`target_ic` 0 = no edge)",
         _md(drawdown_by_strength(table)),
+        "",
+        "## Review verdict (PASS share) under each drawdown setting",
+        "Gates and other kills as each run recorded them; only the max-drawdown kill "
+        "changes. `recorded` = the run's own verdict.",
+        _md(review_verdicts(df, table)),
     ]
+    both = funnel(root)
+    if len(both):
+        lines += [
+            "",
+            "## Screen and review of the same run, as recorded",
+            _md(both),
+        ]
     return "\n".join(lines) + "\n"
 
 
