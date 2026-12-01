@@ -1,0 +1,239 @@
+[
+  {
+    "check": "winners_defensive_in_the_bear_state",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "top_beta_inside": 0.94906784196747,
+      "bottom_beta_inside": 1.0701548235509,
+      "gap_inside": -0.12108698158342987,
+      "gap_outside": 0.008717417599563477,
+      "share_inside_gap_negative": 0.6808510638297872,
+      "months_inside": 47,
+      "months_outside": 238
+    },
+    "note": "top-third beta 0.95 vs bottom-third 1.07 inside (47 month-ends; gap -0.12, outside +0.01)",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "bet_on_the_market_turns_in_the_bear_state",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "gap_outside": 0.008717417599563473,
+      "diff_inside_minus_outside": -0.1298043991829933,
+      "nw_t_lag6": -1.6637462688601314,
+      "n_month_ends": 285
+    },
+    "note": "gap inside minus outside -0.13 (NW t -1.66, 285 month-ends)",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "gate_is_slow_and_ex_ante",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "train_month_ends": 240,
+      "train_off_months": 46,
+      "train_spells": 3,
+      "train_share_in_spells_ge6": 0.9782608695652174,
+      "train_share_state_changes": 0.02092050209205021,
+      "train_spell_list": [
+        "2002-01..2003-09 (21)",
+        "2003-11..2003-11 (1)",
+        "2008-09..2010-08 (24)"
+      ],
+      "all_month_ends": 285,
+      "all_off_months": 47,
+      "all_spells": 4,
+      "all_share_in_spells_ge6": 0.9574468085106383,
+      "all_share_state_changes": 0.02464788732394366,
+      "all_spell_list": [
+        "2002-01..2003-09 (21)",
+        "2003-11..2003-11 (1)",
+        "2008-09..2010-08 (24)",
+        "2023-10..2023-10 (1)"
+      ]
+    },
+    "note": "47 off month-ends in 4 spells to the cutoff, 96% in spells of 6 or more; state changes at 2.5% of month-ends",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "momentum_rank_persists",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ac_1m": 0.8857077742626348,
+      "ac_3m": 0.695451586673568,
+      "ac_6m": 0.4540687252312665,
+      "top_third_kept_1m": 0.8219047619047619
+    },
+    "note": "1-month rank autocorrelation 0.89, 82% of the top third kept",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "p7_rank_ic_in_the_bear_state",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": -0.052891902997373764,
+      "t": -2.1453417709295577,
+      "n": 46,
+      "p_value": 0.9840372344738806,
+      "bh_adjusted_p": 0.9840372344738806,
+      "n_family_specs": 3,
+      "research_clock": "2021-12-31",
+      "ledger_id": 30
+    },
+    "note": "mean rank IC -0.0529 (t -2.15, 46 month-ends), train to 2021-12-31",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_rank_ic_outside",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": 0.04300807940545055,
+      "t": 2.264406034624017,
+      "n": 193,
+      "p_value": 0.01177457657876016,
+      "bh_adjusted_p": 0.04709830631504064,
+      "n_family_specs": 4,
+      "research_clock": "2021-12-31",
+      "ledger_id": 31,
+      "share_off_train": 0.19166666666666668,
+      "delta_ic_approx": 0.010137614741163306
+    },
+    "note": "mean rank IC +0.0430 (t 2.26, 193 month-ends), train to 2021-12-31",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fast_crash_escapes_the_gate",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "vol_spike_month_ends": 17,
+      "share_gate_on": 0.8823529411764706,
+      "dates_gate_on": [
+        "2006-05-31",
+        "2007-02-28",
+        "2012-12-31",
+        "2015-06-30",
+        "2015-08-31",
+        "2018-01-31",
+        "2018-03-29",
+        "2018-10-31",
+        "2018-12-31",
+        "2020-02-28",
+        "2020-03-31",
+        "2020-10-30",
+        "2021-11-30",
+        "2022-01-31",
+        "2022-04-29"
+      ],
+      "dates_gate_off": [
+        "2008-09-30",
+        "2010-05-28"
+      ],
+      "gap_in_vol_spike": 0.011289404842918419
+    },
+    "note": "gate on at 15 of 17 vol_spike month-ends (88%)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "gate_gives_up_the_down_leg",
+    "link": "failure:equity_drawdown",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "off_month_ends": 47,
+      "off_inside_drawdown": 31,
+      "off_in_down_leg": 21,
+      "share_of_off_in_down_leg": 0.44680851063829785,
+      "share_of_off_drawdown_in_down_leg": 0.6774193548387096,
+      "down_leg_dates": [
+        "2002-02-28",
+        "2002-03-28",
+        "2002-04-30",
+        "2002-05-31",
+        "2002-06-28",
+        "2002-07-31",
+        "2002-08-30",
+        "2002-09-30",
+        "2003-01-31",
+        "2003-02-28",
+        "2003-03-31",
+        "2008-09-30",
+        "2008-10-31",
+        "2008-11-28",
+        "2008-12-31",
+        "2009-01-30",
+        "2009-02-27",
+        "2009-03-31",
+        "2010-05-28",
+        "2010-06-30",
+        "2010-08-31"
+      ]
+    },
+    "note": "21 of 47 off month-ends in the down leg (45%)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "losers_beta_balloons",
+    "link": "failure:not measurable",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "bottom_beta_inside": 1.0701548235509,
+      "bottom_beta_outside": 1.043228511511857,
+      "top_beta_inside": 0.94906784196747,
+      "top_beta_outside": 1.0519459291114204,
+      "bottom_diff": 0.026926312039043054
+    },
+    "note": "bottom-third beta 1.07 inside vs 1.04 outside (+0.03)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "crash_pattern_after_2021",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "post_2021_month_ends": 57,
+      "off_month_ends": 1,
+      "dates": [
+        "2023-10-31"
+      ],
+      "gap_in_them": 0.1671968230156352
+    },
+    "note": "1 off month-end(s) after 2021 to the cutoff: too few to read, undecided by construction",
+    "error": null,
+    "seconds": 0.0
+  }
+]
