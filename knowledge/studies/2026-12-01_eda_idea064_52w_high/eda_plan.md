@@ -115,3 +115,24 @@ would lower the power on the conservative breadth (`lead power` on `track_a` at 
 - Whether the anchoring sits in the ETF's own holders or in the holders of its stocks cannot be
   split with ETF data: creation and redemption pin the fund's price to its holdings.
 - The bond and commodity ETFs of the theme pool are left out by design (the card's scope).
+
+## 6. Amendments (dated; each committed before the run that uses it)
+
+**2026-12-02 — the price behind nearness is split-adjusted (before any P7 look).** The first
+descriptive run (2026-12-02, the nine descriptive rows only, no P7 look) used the lake's `close`
+as stored. The P1 check named above (as-traded close against the total-return index) then
+showed that `close` is not split-adjusted: on 35 ETF-days the close moved by a factor outside
+$[0.70, 1.40]$ of the day's total return (splits and reverse splits, for example the iShares
+splits of 2005-06-09 and a 1:20 reverse split of OIH in 2020). Each would put a name 50% or more
+below its "high" for a year. The gap in that ratio is wide: no day falls between 0.60 and 0.70 or
+between 1.03 and 1.50, and every distribution day sits at 0.77 or above.
+
+- $P$ in the nearness formula is therefore a split-adjusted as-traded price index: its daily
+  change is the change of `close`, except on days where `close`'s change divided by the day's
+  total return is outside $[0.70, 1.40]$, where it is the total return (no ETF in the pool paid a
+  distribution on a split day). Distributions stay in $P$: a holder sees the price fall on an
+  ex-date, as the plan intends.
+- Fresh crossings use the same $P$. Dollar volume keeps the stored `close` times `volume` (the
+  traded value, unaffected by a split).
+- Nothing else changes: the rows, their thresholds and the two P7 looks are as above. The first
+  run's numbers are superseded and are reported in `eda.md` as such, next to the rerun.

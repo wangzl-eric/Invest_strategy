@@ -1,0 +1,223 @@
+[
+  {
+    "check": "volume_jumps_at_the_high",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "n_obs": 388764,
+      "n_fresh_high": 2286,
+      "n_fresh_low": 1109,
+      "b_fh0": 0.1400456610106243,
+      "t_fh0": 10.514965126608026,
+      "b_fh1": 0.17668427647632412,
+      "t_fh1": 12.9722465028299,
+      "b_fl0": 0.16871888673084345,
+      "t_fl0": 6.774975091491015,
+      "b_fl1": 0.23436725995853144,
+      "t_fl1": 9.137556368125152
+    },
+    "note": "+0.140 log dollar volume on a fresh high (t 10.5), low +0.169",
+    "error": null,
+    "seconds": 0.88
+  },
+  {
+    "check": "turnover_high_just_below_the_high",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "n_obs": 351116,
+      "b_098_100": 0.041368198509595236,
+      "t_098_100": 10.048897626958638,
+      "share_098_100": 0.18390503423370055,
+      "b_080_090": -0.06870138268330078,
+      "t_080_090": -15.384970198724021,
+      "share_080_090": 0.2202519964911881,
+      "b_below_080": -0.17378262656923407,
+      "t_below_080": -26.256785178640946,
+      "share_below_080": 0.20504904362091161
+    },
+    "note": "+0.041 log volume just below the high (t 10.0)",
+    "error": null,
+    "seconds": 0.73
+  },
+  {
+    "check": "nearness_is_its_own_trait",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "rho_mom_12_1": 0.49445662483192254,
+      "rho_mom_12_1_p10": -0.028998914633043264,
+      "rho_mom_12_1_p90": 0.8797584515681126,
+      "rho_inv_vol": 0.534312141534933,
+      "rho_inv_vol_p10": 0.2786784519493101,
+      "rho_inv_vol_p90": 0.7453955518166044,
+      "rho_beta": -0.27429287524002255,
+      "rho_beta_p10": -0.5730228821242942,
+      "rho_beta_p90": 0.05433837656520641,
+      "residual_share": 0.401747804949246,
+      "n_month_ends": 297
+    },
+    "note": "rank corr with 12-1 0.49, inverse vol 0.53, beta -0.27",
+    "error": null,
+    "seconds": 0.2
+  },
+  {
+    "check": "rank_persists_past_the_hold",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "ac_1m": 0.7526680222388162,
+      "ac_3m": 0.5632797370861627,
+      "ac_6m": 0.40290523534180894,
+      "ac_12m": 0.2829410318357806,
+      "top_third_kept_1m": 0.6962225383278015,
+      "tenure_mean_months": 3.2377766340710243,
+      "tenure_median_months": 2.0
+    },
+    "note": "1-month rank autocorrelation 0.75, 70% of the top third kept",
+    "error": null,
+    "seconds": 0.1
+  },
+  {
+    "check": "nearness_spreads_the_names",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "iqr_median": 0.08012597626081297,
+      "iqr_p10": 0.034231833506973064,
+      "share_months_iqr_below_3pp": 0.07718120805369127,
+      "share_within_2pct_median": 0.1333570412517781,
+      "n_month_ends": 298
+    },
+    "note": "median IQR 8.0 pp",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "p7_rank_ic_next_month",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": 0.02275450909630249,
+      "t": 1.2301303438364013,
+      "n": 252,
+      "p_value": 0.10932414939928096,
+      "bh_adjusted_p": 0.10932414939928096,
+      "n_family_specs": 1,
+      "research_clock": "2021-12-31",
+      "ledger_id": 28
+    },
+    "note": "mean rank IC +0.0228 (t 1.23), train to 2021-12-31",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_beyond_momentum",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "ic_mean": 0.0040997284848593805,
+      "t": 0.23914463988457163,
+      "n": 251,
+      "p_value": 0.40549671408829413,
+      "bh_adjusted_p": 0.40549671408829413,
+      "n_family_specs": 2,
+      "research_clock": "2021-12-31",
+      "ledger_id": 29,
+      "half_of_p7_1": 0.011377254548151245
+    },
+    "note": "mean rank IC +0.0041 (t 0.24), under half of P7-1",
+    "error": null,
+    "seconds": 0.31
+  },
+  {
+    "check": "defensive_at_the_top_after_a_fall",
+    "link": "failure:bear_rebound",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "gap_inside_either": -0.33158625414817977,
+      "gap_equity_bear": -0.367993920657975,
+      "gap_bear_rebound": -0.288226616576407,
+      "gap_outside": -0.15761592881099706,
+      "months_inside": 36,
+      "months_bear_rebound": 16
+    },
+    "note": "top-minus-bottom beta -0.33 inside, -0.16 outside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "calm_markets_flatten_the_rank",
+    "link": "failure:low_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "iqr_in": 0.06513486733952575,
+      "iqr_out": 0.09909980780141213,
+      "within2_in": 0.4015010464694252,
+      "within2_out": 0.12874289843451842,
+      "months_in": 99,
+      "iqr_ratio": 0.6572653245710696
+    },
+    "note": "IQR inside low_vol is 0.66 times the IQR outside",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "shocks_turn_nearness_into_beta",
+    "link": "failure:high_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rho_beta_in": -0.470735861513584,
+      "rho_beta_out": -0.22681915355724527,
+      "months_in": 58,
+      "diff": -0.2439167079563387
+    },
+    "note": "rank corr with beta -0.24 inside high_vol vs outside",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "themes_crowd_the_top_in_a_rush",
+    "link": "failure:mania",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ratio_max": 2.8500000000000005,
+      "ratio_median": 0.6834319526627219,
+      "months_over_2": 10,
+      "months_over_2_with_5_alive": 5,
+      "years_over_2": [
+        2003,
+        2009,
+        2020
+      ],
+      "years_over_2_with_5_alive": [
+        2020
+      ]
+    },
+    "note": "ratio above 2 in 10 month-ends (peak 2.85)",
+    "error": null,
+    "seconds": 0.01
+  }
+]
