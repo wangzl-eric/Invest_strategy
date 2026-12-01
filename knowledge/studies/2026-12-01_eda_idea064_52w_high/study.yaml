@@ -1,0 +1,19 @@
+id: 2026-12-01_eda_idea064_52w_high
+date: 2026-12-01
+title: "EDA: Equity baskets near their 52-week high keep rising"
+question: "Do holders anchored to the 52-week high leave a trace in the theme pool's equity ETFs (volume at the high), is nearness its own trait beyond 12-1 momentum, and does it rank next-month returns, link by link of the IDEA-064 chain?"
+status: active
+kind: eda
+card: IDEA-064
+data_cutoff: 2025-09-30
+inputs:
+  - name: ETF bars (as-traded close, daily total return, volume) of the 77 equity ETFs of the theme pool
+    source: lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16)
+    check: unverified
+  - name: regime states equity_bear, bear_rebound, low_vol, high_vol, vol_spike, rates_rising, post_2021
+    source: alpha_research/signals/regimes.py
+    check: unverified
+report: eda_plan.md
+ideas: [IDEA-064]
+verdict: ""
+next_step: "plan goal G3: write checks.py (one @eda_check per plan row), run the checks and the two declared P7 looks, write eda.md"
