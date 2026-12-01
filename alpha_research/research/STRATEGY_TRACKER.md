@@ -2813,3 +2813,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Process audit: RED — 2 failed, 5 passed (check 5: 6 research packs; check 6: main checkout behind). PR #160 merged on green CI.
 - Files modified: docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md (generated), this tracker
 - Status: COMPLETE
+
+### 2026-12-01 — RF-AUTO run 25 pm: plan goal G1, lead power on the 13 open queue cards (triage, non-trial)
+- Wrote a `lead power` clause (test, universe, scope, IC and its source, n_trials, pass probability, call) on the triage line of IDEA-058, 061, 015, 030, 059, 014, 007, 044, 063, 020, 045, 029, 046, with `python -m alpha_research.lead power` (UP-8 screen table). No spec, no trial, no data run.
+- Cross-sectional: IDEA-058 0.34 on theme104 (closed on its EDA, not on power), IDEA-061 0.115 (closed, below 0.20), IDEA-029 0.30 on a placeholder IC (kept, still not testable). The ten time-series cards score 0.00–0.025 and are marked `waits for DX50` and kept, as the plan says. Eight cards carry no published IC; the lead's reference IC 0.03 is written as a placeholder and said so.
+- Files modified: knowledge/reports/IDEAS.md
+- Status: COMPLETE
