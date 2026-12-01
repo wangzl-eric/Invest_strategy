@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
-| [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea064_52w_high/eda_plan.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
+| [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea064_52w_high/eda.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
 | [EDA: basis momentum across commodity curves](2026-12-01_eda_idea065_basis_momentum/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea065_basis_momentum/eda_plan.md) | [IDEA-065](../reports/IDEAS.md#idea-065) |
 | [EDA: negative skew is paid across asset classes](2026-11-30_eda_idea058_neg_skew/) | 2026-11-30 | complete | 2025-09-30 | [eda.md](2026-11-30_eda_idea058_neg_skew/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [Crude curve sign and the next month's rolled return, 1983-2024](2026-11-17_crude_curve_sign_replication/) | 2026-11-17 | complete | 2024-04-05 | [README.md](2026-11-17_crude_curve_sign_replication/README.md) | [IDEA-060](../reports/IDEAS.md#idea-060) |
@@ -32,11 +32,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: Equity baskets near their 52-week high keep rising
 
-`2026-12-01_eda_idea064_52w_high` · active · data to 2025-09-30
+`2026-12-01_eda_idea064_52w_high` · complete · data to 2025-09-30
 
 - **Question**: Do holders anchored to the 52-week high leave a trace in the theme pool's equity ETFs (volume at the high), is nearness its own trait beyond 12-1 momentum, and does it rank next-month returns, link by link of the IDEA-064 chain?
-- **Verdict**: —
-- **Next step**: plan goal G3: write checks.py (one @eda_check per plan row), run the checks and the two declared P7 looks, write eda.md
+- **Verdict**: Mechanism unclear by the plan's reading: who holds (dollar volume +15% on a fresh 52-week high, t 10.5) and pressure holds (+4.2% just below the high, t 10.0), but nearness is not its own trait (rank corr 0.49 with 12-1 momentum, 0.53 with inverse volatility; 60% explained with beta). P7-1 rank IC +0.0228 (t 1.23, train to 2021-12-31), P7-2 beyond 12-1 only +0.0041 (t 0.24). Power against the momentum baseline 0.056 (theme104) / 0.054 (track_a) at n_trials 3. Recommendation: stop the card, no spec.
+- **Next step**: research lead decides: stop IDEA-064 (recommended) or reopen as a conditional test of nearness as a crash filter on a momentum book
 
 | Input | From | Check |
 |---|---|---|
