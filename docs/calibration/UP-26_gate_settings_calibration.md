@@ -7,6 +7,15 @@
 > The candidate block is [UP-26_candidate_gate_rules.yaml](UP-26_candidate_gate_rules.yaml) (not in
 > force). Generated tables: [UP-26_tables/](UP-26_tables/README.md). Written 2026-12-01.
 
+> **Added later on 2026-12-01: the owner confirmed the proposed values (decision DX51).** The
+> "Proposed rule set 2" column of the table below is rule set 2 in `factory_config.yaml`
+> (`gate_rules`), and set 2 is the one a new spec declares, from the merge of the config pull
+> request. The alternatives were not taken. As section "What is proposed" says, the config
+> differs from the frozen candidate file in one line: the drawdown reference is the manifest's
+> `benchmark`. The rest of this report is unchanged: it is the proposal as the owner read it.
+> Pass probabilities of a quick screen under rule set 2, for the research lead's prior:
+> [UP-26_rule_set_2_screen_power.md](UP-26_rule_set_2_screen_power.md).
+
 ## The question
 
 UP-8 found two faults in our tests. The quick screen is close to blind on timing (time-series)

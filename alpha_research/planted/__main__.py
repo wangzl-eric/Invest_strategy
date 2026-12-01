@@ -8,6 +8,9 @@
                                          [--rules candidate_gate_rules.yaml] [--seed S]
                                          [--scopes time_series ...] [--score-bias B]
     python -m alpha_research.planted report [--name N] [--out PATH]
+    python -m alpha_research.planted rule-set-power --rule-set N --names STUDY [STUDY ...] --out PATH
+                                         # pass-probability table of a screen rule set in force,
+                                         # from saved studies judged under it (the research lead reads it)
 
 Nothing here records a trial, writes the signal or trial ledger, registers in the pool or
 enters the research index; outputs go to data/planted_runs/<name>/ beside SIMULATED.txt.
@@ -62,9 +65,27 @@ def main(argv=None) -> int:
             )
         if name == "report":
             p.add_argument("--out", default=None)
+    p = sub.add_parser(
+        "rule-set-power",
+        help="pass-probability table of a screen rule set in force, from saved studies",
+    )
+    p.add_argument("--rule-set", type=int, required=True)
+    p.add_argument("--names", nargs="+", required=True, help="saved studies")
+    p.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     print(BANNER, file=sys.stderr)
+
+    if a.cmd == "rule-set-power":
+        from alpha_research.planted import study
+
+        try:
+            out = study.rule_set_power(a.names, a.rule_set, a.out)
+        except ValueError as exc:
+            print(f"ERROR: {exc}")
+            return 1
+        print(f"wrote {out}")
+        return 0
 
     if a.cmd == "fit":
         from alpha_research.planted.market import fit_moments

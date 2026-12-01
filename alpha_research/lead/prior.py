@@ -8,12 +8,17 @@ pre-check (``spec-check``). The weekly scoreboard counts a trial as *powered* wh
 for its spec hash, committed before the trial ran, gives a pass probability of at least 20%
 (DX44). Every quarter the lead compares predicted with actual pass rates.
 
-The writer never types the probability. It is read off the generated UP-8 tables
-(``docs/calibration/UP-8_planted_signal_results.md``):
+The writer never types the probability. It is read off a generated planted-signal table:
 
-* a ``signal.yaml`` is read on the "Quick screen" table; a ``condition.yaml`` whose base is
-  a signal and whose primary metric is delta IC on the "Conditional gate" table (its IC is
-  the in-regime IC; the gate's delta IC is about half of it);
+* a ``signal.yaml`` is read on the "Quick screen" table of the gate rule set it declares
+  (``gate_rules``, UP-26): rule set 1 on the UP-8 results
+  (``docs/calibration/UP-8_planted_signal_results.md``), rule set 2 on
+  ``docs/calibration/UP-26_rule_set_2_screen_power.md``. A prior is for a new trial, and a
+  new trial is judged under the config's current rule set, so a spec that declares another
+  set gets no prior;
+* a ``condition.yaml`` whose base is a signal and whose primary metric is delta IC is read
+  on the "Conditional gate" table of the UP-8 results (its IC is the in-regime IC; the
+  gate's delta IC is about half of it). The conditional test has no rule sets;
 * the universe is the studied one nearest in breadth (12, 18 or 104 names, on a log scale),
   unless the writer names another and says why;
 * the IC is interpolated linearly between the studied ICs; above the largest studied IC
@@ -27,6 +32,7 @@ A test the tables do not cover (a book-based condition judged on Sharpe or crisi
 takes a manual probability with its reasoning; the scoreboard marks it manual.
 
     python -m alpha_research.lead power --test screen --universe track_a --scope cross_sectional --ic 0.04
+                                        [--gate-rules N]   # default: the config's current screen rule set
     python -m alpha_research.lead prior <spec> --ic 0.04 --ic-source "paper X, table 3: IC 0.08, halved"
 """
 
@@ -48,6 +54,13 @@ from core.paths import repo_root
 SCHEMA_VERSION = 1
 PRIOR_FILE = "prior.json"
 POWER_TABLE = "docs/calibration/UP-8_planted_signal_results.md"
+# The quick-screen table of each screen rule set (UP-26). A rule set without a table here
+# has no table prior: generate one first (python -m alpha_research.planted rule-set-power).
+SCREEN_POWER_TABLES = {
+    1: POWER_TABLE,
+    2: "docs/calibration/UP-26_rule_set_2_screen_power.md",
+}
+TABLE_SOURCES = {1: "up8_table", 2: "rule_set_2_table"}  # Prior.source, by rule set
 SECTIONS = {"screen": "## Quick screen", "condition": "## Conditional gate"}
 UNIVERSES = {"equity12": 12, "track_a": 18, "theme104": 104}  # studied breadths
 SCOPES = ("cross_sectional", "time_series")
@@ -63,21 +76,54 @@ class PriorError(ValueError):
 
 
 # ---------------------------------------------------------------------------
-# The UP-8 power table
+# The power tables
 # ---------------------------------------------------------------------------
 
 
-def power_table_path() -> Path:
-    return repo_root() / POWER_TABLE
+def power_table_path(test: str = "screen", gate_rules: int = 1) -> Path:
+    """The generated table a test's pass probability is read off.
+
+    A quick screen is read on the table of its gate rule set; the conditional test has no
+    rule sets and is always read on the UP-8 results.
+    """
+    if test != "screen":
+        return repo_root() / POWER_TABLE
+    if gate_rules not in SCREEN_POWER_TABLES:
+        raise PriorError(
+            f"no quick-screen power table for gate rule set {gate_rules} "
+            f"(tables exist for: {sorted(SCREEN_POWER_TABLES)})"
+        )
+    return repo_root() / SCREEN_POWER_TABLES[gate_rules]
 
 
-def load_power_table(path: Optional[PathLike] = None) -> PowerTable:
-    """``{(test, universe, scope): [(ic, {column: power}), ...]}``, ICs ascending."""
+def table_name(test: str, gate_rules: int = 1) -> str:
+    """How ``method`` names the table a probability was read off."""
+    if test != "screen" or gate_rules == 1:
+        return "UP-8"
+    return f"UP-26 rule set {gate_rules}"
+
+
+def table_source(test: str, gate_rules: int = 1) -> str:
+    """``Prior.source`` of a probability read off a table."""
+    return TABLE_SOURCES[gate_rules if test == "screen" else 1]
+
+
+def load_power_table(
+    path: Optional[PathLike] = None, tests: Optional[Iterable[str]] = None
+) -> PowerTable:
+    """``{(test, universe, scope): [(ic, {column: power}), ...]}``, ICs ascending.
+
+    ``tests`` names the sections to read (default: every section; the UP-8 results hold
+    both, a rule set's quick-screen table holds ``screen`` only).
+    """
     path = Path(path) if path is not None else power_table_path()
     lines = path.read_text().splitlines()
     wanted = {col for _, col in N_TRIAL_COLUMNS}
     table: PowerTable = {}
-    for test, heading in SECTIONS.items():
+    for test in tests if tests is not None else SECTIONS:
+        if test not in SECTIONS:
+            raise PriorError(f"test must be one of: {', '.join(SECTIONS)}")
+        heading = SECTIONS[test]
         start = next((i for i, ln in enumerate(lines) if ln.startswith(heading)), None)
         if start is None:
             raise PriorError(f"{path}: no section '{heading}'")
@@ -111,8 +157,13 @@ def pass_probability(
     ic: float,
     n_trials: int = 1,
     table: Optional[PowerTable] = None,
+    gate_rules: int = 1,
 ) -> Tuple[float, str]:
-    """The UP-8 pass probability and a one-line ``method`` saying how it was read."""
+    """The pass probability and a one-line ``method`` saying how it was read.
+
+    ``gate_rules`` is the screen rule set the spec declares: it picks the table (when
+    ``table`` is not given) and names it in ``method``. A conditional test ignores it.
+    """
     if test not in SECTIONS:
         raise PriorError(f"test must be one of: {', '.join(SECTIONS)}")
     if universe not in UNIVERSES:
@@ -125,10 +176,14 @@ def pass_probability(
         )
     if n_trials < 1:
         raise PriorError("n_trials is at least 1")
-    table = table if table is not None else load_power_table()
+    name = table_name(test, gate_rules)
+    if table is None:
+        table = load_power_table(power_table_path(test, gate_rules), tests=(test,))
     grid = table.get((test, universe, scope))
     if not grid:
-        raise PriorError(f"the UP-8 table has no {test} rows for {universe} / {scope}")
+        raise PriorError(
+            f"the {name} table has no {test} rows for {universe} / {scope}"
+        )
 
     column, studied = "", 0
     for n, col in N_TRIAL_COLUMNS:
@@ -137,7 +192,9 @@ def pass_probability(
             if n_trials <= n:
                 break
     if not column:
-        raise PriorError(f"the UP-8 {test} rows for {universe} / {scope} have no power")
+        raise PriorError(
+            f"the {name} {test} rows for {universe} / {scope} have no power"
+        )
     caveats = []
     if n_trials > studied:
         caveats.append(
@@ -161,7 +218,7 @@ def pass_probability(
                 p = y1 if x1 == x0 else y0 + (y1 - y0) * (ic - x0) / (x1 - x0)
                 break
     method = (
-        f"UP-8 {test} table, {universe}, {scope}: {column} at IC {ic:g} = {p:.3f} "
+        f"{name} {test} table, {universe}, {scope}: {column} at IC {ic:g} = {p:.3f} "
         "(linear between studied ICs)"
     )
     if caveats:
@@ -191,8 +248,9 @@ class SpecInfo:
     scope: Optional[str]
     n_names: int
     asset_class: str
-    covered: bool  # the UP-8 tables cover this test
+    covered: bool  # the tables cover this test
     why_not_covered: str = ""
+    gate_rules: int = 1  # the screen rule set a signal.yaml declares; 1 for a condition
 
     @property
     def test(self) -> str:
@@ -246,6 +304,11 @@ def spec_info(spec_path: PathLike) -> SpecInfo:
         asset_class=str(getattr(manifest, "asset_class", "etf") or "etf"),
         covered=covered,
         why_not_covered=why,
+        gate_rules=(
+            int(getattr(spec, "gate_rules", 1) or 1)
+            if ident["spec_kind"] == "signal"
+            else 1
+        ),
     )
 
 
@@ -272,7 +335,10 @@ class Prior(BaseModel):
     ic_source: str = ""
     n_trials: int = Field(ge=1)
     pass_probability: float = Field(ge=0.0, le=1.0)
-    source: Literal["up8_table", "manual"]
+    # The screen rule set the probability was read under (UP-26). 1 in a file written
+    # before rule sets existed, and for every conditional test.
+    gate_rules: int = Field(default=1, ge=1)
+    source: Literal["up8_table", "rule_set_2_table", "manual"]
     method: str = Field(min_length=1)
     power_table_sha256: str = ""
     written_at: datetime
@@ -280,14 +346,23 @@ class Prior(BaseModel):
 
     @model_validator(mode="after")
     def _complete(self) -> "Prior":
-        if self.source == "up8_table":
+        if self.test != "screen" and self.gate_rules != 1:
+            raise ValueError("a conditional test has no gate rule sets (gate_rules 1)")
+        if self.source != "manual":
             if self.expected_ic is None or not self.ic_source.strip():
                 raise ValueError("a table prior states expected_ic and ic_source")
             if self.universe not in UNIVERSES or self.scope is None:
                 raise ValueError("a table prior names a studied universe and a scope")
+            if self.source != TABLE_SOURCES.get(
+                self.gate_rules if self.test == "screen" else 1
+            ):
+                raise ValueError(
+                    f"source {self.source} is not the table of gate rule set "
+                    f"{self.gate_rules} for a {self.test} test"
+                )
         elif self.test == "screen":
             raise ValueError(
-                "the UP-8 table covers every quick screen: a manual pass probability is "
+                "the tables cover every quick screen: a manual pass probability is "
                 "only for a test the tables do not cover"
             )
         if self.written_at.tzinfo is None:
@@ -348,6 +423,19 @@ def write_prior(
             f"the signal ledger already has a trial of {info.spec_id} at this spec hash: "
             "a prior written after its trial is not a prior"
         )
+    # after the ledger: a spec with a recorded trial is never told to change
+    if info.kind == "signal":
+        from alpha_research.factory.config import load_factory_config
+
+        current = load_factory_config().screen_rules_version()
+        if info.gate_rules != current:
+            raise PriorError(
+                f"{info.spec_id} declares screen rule set {info.gate_rules}, but a new "
+                f"trial is judged under rule set {current} (factory_config "
+                f"gate_rules.screen.current): set `gate_rules: {current}` in the spec, "
+                "then write the prior. A prior is for a new trial; a spec that already "
+                "has a recorded run is never changed"
+            )
     common = dict(
         spec_path=info.path,
         spec_kind=info.kind,
@@ -358,14 +446,16 @@ def write_prior(
         n_names=info.n_names,
         asset_class=info.asset_class,
         n_trials=info.n_trials,
+        gate_rules=info.gate_rules,
         written_at=(now or datetime.now(timezone.utc)).astimezone(timezone.utc),
         written_by=written_by or os.environ.get("CLAUDE_CODE_SESSION_ID", "local"),
     )
     if manual_probability is not None:
         if info.covered:
             raise PriorError(
-                f"the UP-8 {info.test} table covers this test: give --ic and --ic-source; "
-                "its pass probability is read off the table, never typed"
+                f"the {table_name(info.test, info.gate_rules)} {info.test} table covers "
+                "this test: give --ic and --ic-source; its pass probability is read off "
+                "the table, never typed"
             )
         if not manual_method.strip():
             raise PriorError("a manual pass probability needs its reasoning (--method)")
@@ -410,14 +500,19 @@ def write_prior(
                 else ""
             )
         )
-        table_file = Path(table_path) if table_path is not None else power_table_path()
+        table_file = (
+            Path(table_path)
+            if table_path is not None
+            else power_table_path(info.test, info.gate_rules)
+        )
         p, method = pass_probability(
             info.test,
             studied,
             info.scope or "",
             float(expected_ic),
             info.n_trials,
-            load_power_table(table_file),
+            load_power_table(table_file, tests=(info.test,)),
+            gate_rules=info.gate_rules,
         )
         prior = parse_prior(
             dict(
@@ -427,7 +522,7 @@ def write_prior(
                 expected_ic=float(expected_ic),
                 ic_source=ic_source.strip(),
                 pass_probability=p,
-                source="up8_table",
+                source=table_source(info.test, info.gate_rules),
                 method=method,
                 power_table_sha256=hashlib.sha256(table_file.read_bytes()).hexdigest(),
             )

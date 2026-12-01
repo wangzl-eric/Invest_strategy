@@ -1465,9 +1465,13 @@ def run_review(
                 manifest.n_trials,
                 exc,
             )
-    if use_ledger:  # UP-26: a new trial is judged under the current rule set
+    # UP-26: a new trial is judged under the current rule set. With the ledger down the
+    # run is PROVISIONAL and counts nothing, and whether the spec has a recorded run is
+    # unknown: no spec is called new then (the refusal would tell the user to change a
+    # manifest that may have recorded runs).
+    if use_ledger and trial.get("available"):
         require_current_review_rules(
-            manifest, config, is_new_spec=bool(trial.get("is_new_spec", True))
+            manifest, config, is_new_spec=bool(trial["is_new_spec"])
         )
     cap = config.iteration_cap()
     if trial.get("available") and trial.get("prior_runs_this_version", 0) >= cap:

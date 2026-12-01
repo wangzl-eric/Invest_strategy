@@ -59,7 +59,7 @@ class Trial:
     first_at: datetime  # UTC, the spec hash's first ledger row
     verdict: str  # the latest row's verdict
     pass_probability: Optional[float]  # from the registered prior only
-    prior_source: str  # "up8_table" | "manual" | ""
+    prior_source: str  # "up8_table" | "rule_set_2_table" | "manual" | ""
     prior_status: str  # REGISTERED, or why the trial is not counted as powered
 
     @property

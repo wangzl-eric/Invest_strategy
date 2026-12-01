@@ -14,6 +14,8 @@ The tests run under a copy of the repo's config whose current rule sets are set 
 from __future__ import annotations
 
 import contextlib
+import copy
+import dataclasses
 import io
 import json
 import re
@@ -83,7 +85,7 @@ from alpha_research.signals.screen import (
 from alpha_research.signals.spec import SignalManifest, load_signal_manifest
 from alpha_research.signals.store import SIGNAL_RUNS_ENV, run_dir
 from tests.unit.signal_fixtures import TICKERS, cleared, market
-from tests.unit.test_review_fail_closed import COSTS, GOOD, _battery
+from tests.unit.test_review_fail_closed import COSTS, GOOD, _battery, _BrokenPlan
 from tests.unit.test_review_pipeline import _macro_loader, _make_manifest
 
 pytestmark = pytest.mark.unit
@@ -100,10 +102,26 @@ STRATEGY_HASH_BEFORE_UP26 = (
 )
 
 # Every rule set factory_config.yaml defines beyond set 1, field by field as the dataclass
-# reads it (see test_a_rule_set_in_the_repo_config_is_frozen). Empty until the owner
-# confirms the values of set 2.
-PINNED_SCREEN_SETS: dict = {}
-PINNED_REVIEW_SETS: dict = {}
+# reads it (see test_a_rule_set_in_the_repo_config_is_frozen). Set 2 holds the values the
+# owner confirmed on 2026-12-01 (DX51): never edit a pinned set, add the next number.
+PINNED_SCREEN_SETS: dict = {
+    2: {
+        "time_series_baseline_rule": "spanning_joint",
+        "time_series_spanning_min_tstat": 1.645,
+        "time_series_bh_adjusted_p_max": None,  # quick_screen.bh_adjusted_p_max applies
+        "ic_tstat_method": "newey_west_andrews",
+        "nonoverlap_tstat_min": 1.282,
+    }
+}
+PINNED_REVIEW_SETS: dict = {
+    2: {
+        "drawdown_rule": "relative_long_only",
+        "drawdown_reference": "benchmark",
+        "max_excess_drawdown": -0.10,
+    }
+}
+# The set a new screen spec / a new review spec must declare. Moving it is the owner's.
+PINNED_CURRENT = {"screen": 2, "review": 2}
 
 SCREEN_SET_2 = {
     "time_series_baseline_rule": "spanning_only",
@@ -263,6 +281,38 @@ class TestRuleSetConfig:
             assert cfg.screen_rules(version) == ScreenRules(version=version, **pinned)
         for version, pinned in PINNED_REVIEW_SETS.items():
             assert cfg.review_rules(version) == ReviewRules(version=version, **pinned)
+
+    def test_the_current_rule_set_of_the_repo_config_is_pinned(
+        self, live_factory_config
+    ):
+        # ``current`` decides how every new trial is judged, so it is pinned like a set.
+        cfg = live_factory_config
+        assert cfg.screen_rules_version() == PINNED_CURRENT["screen"]
+        assert cfg.review_rules_version() == PINNED_CURRENT["review"]
+
+    def test_rule_set_2_is_what_the_owner_confirmed(self, live_factory_config):
+        # DX51 in plain numbers, read the way the screen and the review read them.
+        cfg = live_factory_config
+        s = cfg.screen_rules(2)
+        assert s.baseline_rule("time_series") == "spanning_joint"
+        assert s.spanning_min_tstat("time_series") == 1.645
+        # a cross-sectional spec keeps the set-1 baseline rule
+        assert s.baseline_rule("cross_sectional") == "ic_and_spanning"
+        assert s.spanning_min_tstat("cross_sectional") == 0.0
+        # the p limit did not move, for either scope
+        p_max = cfg.quick_screen_p_max()
+        assert p_max == 0.067
+        assert (
+            s.p_max("time_series", p_max) == s.p_max("cross_sectional", p_max) == 0.067
+        )
+        assert s.ic_tstat_method == "newey_west_andrews"
+        assert s.nonoverlap_tstat_min == 1.282
+        r = cfg.review_rules(2)
+        assert r.drawdown_rule == "relative_long_only"
+        assert r.drawdown_reference == "benchmark"
+        assert r.max_excess_drawdown == -0.10
+        # the absolute limit the relative rule starts from is the one in force before
+        assert cfg.kill_thresholds()["max_drawdown_limit"] == -0.30
 
     def test_a_later_set_is_read_from_the_config(self, cfg2):
         assert cfg2.screen_rules_version() == 2 and cfg2.review_rules_version() == 2
@@ -1415,6 +1465,23 @@ class TestReviewEndToEnd:
         with pytest.raises(ValueError, match="new spec is judged under rule set 2"):
             _review(fresh, tmp_path, pool, factory_config=cfg2)
 
+    def test_with_the_ledger_down_no_spec_is_called_new(self, tmp_path, test_db, cfg2):
+        # Whether the spec has a recorded run is unknown without the ledger. The run is
+        # PROVISIONAL and registers nothing, as before rule sets; it is not refused with
+        # advice to change a manifest that may have recorded runs.
+        pool = PoolRegistry(session=test_db)
+        out, _, gates = _review(
+            _make_manifest(),
+            tmp_path,
+            pool,
+            factory_config=cfg2,
+            ledger=_BrokenPlan(test_db),
+        )
+        assert out["verdict"] == "PROVISIONAL" and pool.list_entries().empty
+        assert out["trial"]["available"] is False
+        assert "gate_rules" not in gates  # judged under the set the spec declares
+        assert set(gates["kills"]["max_drawdown"]) == {"value", "threshold", "breached"}
+
 
 # ---------------------------------------------------------------------------
 # The research pack: a recorded run replays under the rule set it declared
@@ -1698,8 +1765,15 @@ class TestHarnessUnderCandidateRules:
             # everything that is not a rule set is the repo's
             assert cfg.kill_thresholds() == live.kill_thresholds()
             assert cfg.quick_screen_p_max() == live.quick_screen_p_max()
-        assert live.screen_rules_version() == 1  # the repo's config is untouched
-        assert load_factory_config().rule_set_versions("screen") == [1]
+        # The repo's config is untouched: it keeps its own rule sets (set 2 with the
+        # owner's values, not the candidate's), and the tests still record under set 1.
+        assert live.screen_rules_version() == 1
+        after = load_factory_config()
+        assert after.rule_set_versions("screen") == [1] + sorted(PINNED_SCREEN_SETS)
+        for version, pinned in PINNED_SCREEN_SETS.items():
+            assert after.screen_rules(version) == ScreenRules(version=version, **pinned)
+        for version, pinned in PINNED_REVIEW_SETS.items():
+            assert after.review_rules(version) == ReviewRules(version=version, **pinned)
 
     @pytest.mark.parametrize(
         "block",
@@ -2364,3 +2438,184 @@ class TestOfflineCalibration:
             1.0,
         )
         assert G.bias_tag(0.0) == "" and G.bias_tag(2.0) == "b2_"
+
+
+def _screen_rows(universe, scope, ic, n, n_pass, gate_rules=2, p_max=0.067):
+    """``n`` saved screen rows of one cell, the first ``n_pass`` of them passing."""
+    rows = []
+    for rep in range(n):
+        ok = rep < n_pass
+        rows.append(
+            {
+                "stage": "screen",
+                "universe": universe,
+                "scope": scope,
+                "target_ic": ic,
+                "rep": rep,
+                "gate_rules": gate_rules,
+                "would_pass": ok,
+                "p": 0.01 if ok else 0.5,
+                "p_max": p_max,
+                "fdr_pass": ok,
+                "baselines_pass": ok,
+                "half_life_pass": True,
+                "nonoverlap_pass": ok if gate_rules > 1 else None,
+                "baseline_span_t": {"equal_weight": 2.0},
+                "baselines_failed": [],
+                "baseline_ic": {"equal_weight": 0.0},
+                "incremental_p": 0.5,
+                "incremental_ic": 0.0,
+                "ic": ic,
+                "tstat": 2.0 if ok else 0.1,
+                "sharpe_signal_net": 0.5,
+                "sharpe_long_only_net": 0.4,
+                "sharpe_equal_weight": 0.4,
+            }
+        )
+    return rows
+
+
+class TestRuleSetPowerTable:
+    """The quick-screen table the research lead reads for a rule set in force."""
+
+    @pytest.fixture
+    def root(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(H, "planted_runs_root", lambda: tmp_path)
+        return tmp_path
+
+    @staticmethod
+    def live_block():
+        return copy.deepcopy(load_factory_config().raw["gate_rules"])
+
+    @staticmethod
+    def study(root, name, scope, *, block="live", rows=None, gate_rules=2, **over):
+        cfg = planted_study.StudyConfig(
+            name=name,
+            universes=("track_a",),
+            scopes=(scope,),
+            ics=(0.05,),
+            reps=4,
+            null_reps=6,
+            **over,
+        )
+        (root / name).mkdir()
+        (root / name / "config.json").write_text(json.dumps(dataclasses.asdict(cfg)))
+        if block == "live":
+            block = TestRuleSetPowerTable.live_block()
+        if block is not None:
+            (root / name / "gate_rules.yaml").write_text(
+                yaml.safe_dump({"gate_rules": block})
+            )
+        if rows is None:
+            rows = _screen_rows("track_a", scope, 0.0, 6, 0, gate_rules) + _screen_rows(
+                "track_a", scope, 0.05, 4, 3, gate_rules
+            )
+        rows = rows + [{"stage": "review", "universe": "track_a", "scope": scope}]
+        (root / name / "results.jsonl").write_text(
+            "\n".join(json.dumps(r) for r in rows)
+        )
+
+    def test_the_table_is_the_verdicts_of_the_saved_runs(self, root, tmp_path):
+        from alpha_research.lead import prior as lead_prior
+        from alpha_research.planted.marker import BANNER
+
+        self.study(root, "ts", "time_series")
+        self.study(
+            root, "xs", "cross_sectional", block=None
+        )  # run under the repo config
+        out = planted_study.rule_set_power(
+            ["ts", "xs"], 2, tmp_path / "out" / "set2.md"
+        )
+        text = out.read_text()
+        assert BANNER in text
+        assert "rule-set-power --rule-set 2 --names ts xs" in text
+        assert (
+            "the repo config at run time" in text and "kept beside the results" in text
+        )
+        # the rules it states are the config's set 2
+        assert "| minimum t of the non-overlapping subsample | 1.282" in text
+        assert "| baseline rule, time series                 | spanning_joint" in text
+        # the research lead's reader takes it as it is
+        table = lead_prior.load_power_table(out, tests=("screen",))
+        for scope in ("time_series", "cross_sectional"):
+            grid = table[("screen", "track_a", scope)]
+            # 0 of 6 without an edge, 3 of 4 at IC 0.05; at 7 trials p*7 is past the limit
+            assert grid == [
+                (0.0, {"power": 0.0, "power_n3": 0.0, "power_n7": 0.0}),
+                (0.05, {"power": 0.75, "power_n3": 0.75, "power_n7": 0.0}),
+            ]
+        assert "nonoverlap_ok" in text
+        # the same studies give the same bytes
+        again = planted_study.rule_set_power(["ts", "xs"], 2, tmp_path / "again.md")
+        assert again.read_bytes() == out.read_bytes()
+
+    def test_a_table_of_rule_set_1_has_no_fourth_check(self, root, tmp_path):
+        self.study(root, "old", "time_series", block=None, gate_rules=1)
+        out = planted_study.rule_set_power(["old"], 1, tmp_path / "set1.md")
+        text = out.read_text()
+        assert "nonoverlap_ok" not in text and "not a pass condition" in text
+        assert "| IC t-stat method                           | newey_west_lag_h" in text
+
+    @pytest.mark.parametrize(
+        "case, match",
+        [
+            ("other_values", "judged under ScreenRules"),
+            ("no_such_set_kept", "define no screen rule set 2"),
+            ("rows_under_set_1", "judged under rule set\\(s\\) \\[1\\], not 2"),
+            ("incomplete", "is incomplete"),
+            ("other_p_limit", "p limit other than 0.067"),
+            ("long_biased", "long-biased study"),
+            ("same_cell_twice", "is in both a and b"),
+            ("not_defined", "defines no screen rule set 3"),
+            ("no_study", "no saved study"),
+            ("no_screens", "no screen rows"),
+        ],
+    )
+    def test_a_study_that_is_not_the_rule_set_is_refused(
+        self, root, tmp_path, case, match
+    ):
+        names, version = ["a"], 2
+        if case == "other_values":  # the test file's own set 2: another minimum t
+            self.study(root, "a", "time_series", block=RULES)
+        elif case == "no_such_set_kept":
+            self.study(root, "a", "time_series", block={"screen": {"current": 1}})
+        elif case == "rows_under_set_1":
+            self.study(root, "a", "time_series", gate_rules=1)
+        elif case == "incomplete":
+            rows = _screen_rows("track_a", "time_series", 0.0, 6, 0) + _screen_rows(
+                "track_a", "time_series", 0.05, 3, 3
+            )
+            self.study(root, "a", "time_series", rows=rows)
+        elif case == "other_p_limit":
+            rows = _screen_rows(
+                "track_a", "time_series", 0.0, 6, 0, p_max=0.05
+            ) + _screen_rows("track_a", "time_series", 0.05, 4, 3, p_max=0.05)
+            self.study(root, "a", "time_series", rows=rows)
+        elif case == "long_biased":
+            self.study(root, "a", "time_series", score_bias=1.0)
+        elif case == "same_cell_twice":
+            self.study(root, "a", "time_series")
+            self.study(root, "b", "time_series")
+            names = ["a", "b"]
+        elif case == "not_defined":
+            self.study(root, "a", "time_series")
+            version = 3
+        elif case == "no_screens":
+            self.study(root, "a", "time_series", rows=[])
+        out = tmp_path / "refused.md"
+        with pytest.raises(ValueError, match=match):
+            planted_study.rule_set_power(names, version, out)
+        assert not out.exists()  # nothing is written for a refused study
+
+    def test_the_command_writes_the_table_or_says_why_not(self, root, tmp_path, capsys):
+        from alpha_research.planted.__main__ import main as planted_main
+
+        self.study(root, "ts", "time_series")
+        out = tmp_path / "set2.md"
+        args = ["rule-set-power", "--rule-set", "2", "--out", str(out), "--names"]
+        assert planted_main(args + ["ts"]) == 0 and out.exists()
+        assert planted_main(args + ["ts", "ts"]) == 1
+        assert (
+            "ERROR: track_a / time_series is in both ts and ts"
+            in capsys.readouterr().out
+        )

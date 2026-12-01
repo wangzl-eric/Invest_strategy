@@ -26,9 +26,9 @@ import time
 import traceback
 import zlib
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -605,16 +605,253 @@ def report(cfg: StudyConfig, out_md: Optional[Path] = None) -> Path:
     return out_md
 
 
+# ---------------------------------------------------------------------------
+# The pass-probability table of a screen rule set in force (UP-26)
+# ---------------------------------------------------------------------------
+
+RULE_SET_POWER_COLUMNS = (
+    "universe",
+    "scope",
+    "target_ic",
+    "n",
+    "ic_achieved",
+    "ic_sd",
+    "t_median",
+    "power",
+    "power_lo",
+    "power_hi",
+    "power_n3",
+    "power_n7",
+    "fdr_ok",
+    "baselines_ok",
+    "half_life_ok",
+    "nonoverlap_ok",
+)
+
+
+def saved_config(name: str) -> StudyConfig:
+    """The config a study was run with (``config.json`` beside its results)."""
+    path = StudyConfig(name=name).root / "config.json"
+    if not path.exists():
+        raise ValueError(f"{name}: no saved study ({path.name} is missing)")
+    raw = json.loads(path.read_text())
+    known = {f.name for f in fields(StudyConfig)}
+    return StudyConfig(
+        **{
+            k: tuple(v) if isinstance(v, list) else v
+            for k, v in raw.items()
+            if k in known
+        }
+    )
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def rule_set_power(names: Sequence[str], version: int, out_md: Path) -> Path:
+    """Write the quick-screen pass-probability table of screen rule set ``version``.
+
+    Read from saved studies whose screens were judged under that rule set: no screen runs
+    again, so the table is the verdicts those runs got. The research lead reads it for a
+    spec that declares the rule set (``alpha_research/lead/prior.py``), in the layout of
+    the UP-8 results. Refused: a rule set factory_config.yaml does not define; a study
+    judged under other values than the config's (the block kept beside its results, the
+    rule set and the p limit on every screen row); a long-biased study (the table is for
+    the zero-mean score, as the UP-8 one); a study with missing screen runs; two studies
+    covering the same universe and scope. The output has no timestamp: the same studies
+    give the same bytes.
+    """
+    from alpha_research.factory.config import load_factory_config
+    from alpha_research.planted import harness as H
+
+    live = load_factory_config()
+    if version not in live.rule_set_versions("screen"):
+        raise ValueError(
+            f"factory_config.yaml defines no screen rule set {version} "
+            f"(defined: {live.rule_set_versions('screen')})"
+        )
+    rules = live.screen_rules(version)
+    frames, sources, owner = [], [], {}
+    for name in names:
+        cfg = saved_config(name)
+        if cfg.score_bias:
+            raise ValueError(
+                f"{name}: a long-biased study (score_bias {cfg.score_bias:g}); the table "
+                "is for the zero-mean score"
+            )
+        kept = cfg.root / "gate_rules.yaml"
+        judged = "the repo config at run time"
+        if kept.exists():
+            try:
+                kept_rules = H.candidate_config(kept).screen_rules(version)
+            except Exception as exc:  # noqa: BLE001 - the kept block has no such set
+                raise ValueError(
+                    f"{name}: the rules kept beside it define no screen rule set "
+                    f"{version} ({exc})"
+                ) from exc
+            if kept_rules != rules:
+                raise ValueError(
+                    f"{name}: judged under {kept_rules}, but factory_config.yaml "
+                    f"defines screen rule set {version} as {rules}"
+                )
+            judged = (
+                f"`gate_rules.yaml` kept beside the results, sha256 `{_sha256(kept)}`"
+            )
+        results = cfg.root / "results.jsonl"
+        df = load(results)
+        s = df[df.stage == "screen"].copy() if len(df) else df
+        if not len(s):
+            raise ValueError(f"{name}: no screen rows")
+        declared = (
+            pd.to_numeric(s["gate_rules"], errors="coerce").fillna(1).astype(int)
+            if "gate_rules" in s
+            else pd.Series(1, index=s.index)
+        )
+        if set(declared) != {version}:
+            raise ValueError(
+                f"{name}: screens judged under rule set(s) {sorted(set(declared))}, "
+                f"not {version}"
+            )
+        for universe in cfg.universes:
+            for scope in cfg.scopes:
+                cell = s[(s.universe == universe) & (s.scope == scope)]
+                p_max = rules.p_max(scope, live.quick_screen_p_max())
+                if not np.allclose(cell["p_max"].astype(float), p_max):
+                    raise ValueError(
+                        f"{name}: {universe} / {scope} was judged at a p limit other "
+                        f"than {p_max:g}"
+                    )
+                got = {
+                    round(float(ic), 6): int(n)
+                    for ic, n in cell.groupby("target_ic").size().items()
+                }
+                want = {0.0: cfg.null_reps}
+                want.update({round(float(ic), 6): cfg.reps for ic in cfg.ics})
+                if got != want:
+                    raise ValueError(
+                        f"{name}: {universe} / {scope} is incomplete: screen runs per "
+                        f"planted IC {got}, the study's config asks for {want}"
+                    )
+                if (universe, scope) in owner:
+                    raise ValueError(
+                        f"{universe} / {scope} is in both {owner[(universe, scope)]} "
+                        f"and {name}"
+                    )
+                owner[(universe, scope)] = name
+        frames.append(s)
+        sources.append(
+            {
+                "study": name,
+                "scopes": ", ".join(cfg.scopes),
+                "universes": ", ".join(cfg.universes),
+                "seed": cfg.seed,
+                "runs per planted IC": cfg.reps,
+                "runs with no edge": cfg.null_reps,
+                "signal half-life": f"{cfg.half_life:g}",
+                "results.jsonl sha256": f"`{_sha256(results)}`",
+                "judged under": judged,
+            }
+        )
+    s = pd.concat(frames, ignore_index=True)
+    keys = ["universe", "scope", "target_ic"]
+    tab = summarise(s)["screen"]
+    columns = list(RULE_SET_POWER_COLUMNS)
+    if rules.nonoverlap_tstat_min is None:
+        columns.remove("nonoverlap_ok")  # the rule set has no such check
+    else:
+        s["nonoverlap_ok"] = s["nonoverlap_pass"].map(bool)
+        tab = tab.merge(
+            s.groupby(keys)["nonoverlap_ok"].mean().reset_index(), on=keys, how="left"
+        )
+    tab = tab[columns].sort_values(keys).reset_index(drop=True)
+    for col in columns[2:]:
+        tab[col] = pd.to_numeric(tab[col])
+
+    p_ts = rules.p_max("time_series", live.quick_screen_p_max())
+    p_xs = rules.p_max("cross_sectional", live.quick_screen_p_max())
+    settings = pd.DataFrame(
+        [
+            ("BH-adjusted p limit, time series", f"{p_ts:g}"),
+            ("BH-adjusted p limit, cross-sectional", f"{p_xs:g}"),
+            ("baseline rule, time series", rules.baseline_rule("time_series")),
+            (
+                "minimum spanning-alpha t, time series",
+                f"{rules.spanning_min_tstat('time_series'):g}",
+            ),
+            ("baseline rule, cross-sectional", rules.baseline_rule("cross_sectional")),
+            ("IC t-stat method", rules.ic_tstat_method),
+            (
+                "minimum t of the non-overlapping subsample",
+                (
+                    "not a pass condition"
+                    if rules.nonoverlap_tstat_min is None
+                    else f"{rules.nonoverlap_tstat_min:g}"
+                ),
+            ),
+        ],
+        columns=["setting", "value"],
+    )
+    names_arg = " ".join(names)
+    parts = [
+        f"# Quick-screen pass probability under gate rule set {version}: generated table",
+        "",
+        f"> **{BANNER}**",
+        "",
+        "Generated by `python -m alpha_research.planted rule-set-power --rule-set "
+        f"{version} --names {names_arg} --out <this file>` from the saved studies listed "
+        "below. No screen was run again: each row is the verdict the simulated runs got "
+        "when they were judged under this rule set. The same studies give the same file, "
+        "byte for byte.",
+        "",
+        "The research lead reads the `## Quick screen` table for a `signal.yaml` that "
+        f"declares `gate_rules: {version}` (`alpha_research/lead/prior.py`). A spec under "
+        "rule set 1 and every conditional test are read on "
+        "`UP-8_planted_signal_results.md`: the conditional test has no rule sets.",
+        "",
+        f"## Rule set {version} as factory_config.yaml defines it",
+        settings.to_markdown(index=False) + "\n",
+        "## Studies",
+        pd.DataFrame(sources).to_markdown(index=False) + "\n",
+        "## Reading the table",
+        "",
+        "- `power`: the share of simulated runs that pass every check of the rule set "
+        "at an honest `n_trials` of 1, which is the verdict a recorded run would get. "
+        "`power_lo` and `power_hi` are its 95 % Wilson interval. `power_n3` and "
+        "`power_n7` are the same share at 3 and 7 trials.",
+        "- `target_ic = 0` rows: a score with no edge. Their `power` is the false-pass "
+        "rate.",
+        "- `fdr_ok`, `baselines_ok`, `half_life_ok`"
+        + ("" if rules.nonoverlap_tstat_min is None else ", `nonoverlap_ok`")
+        + ": the share of runs that pass each check on its own.",
+        "- The planted score has zero mean, as in the UP-8 table. Scores that are long "
+        "most of the time, with and without skill, are in "
+        "`UP-26_gate_settings_calibration.md`.",
+        "",
+        "## Quick screen",
+        tab.to_markdown(index=False, floatfmt=".3f") + "\n",
+    ]
+    out_md = Path(out_md)
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+    out_md.write_text("\n".join(parts))
+    return out_md
+
+
 __all__ = [
     "ICS",
+    "RULE_SET_POWER_COLUMNS",
     "SCOPES",
     "StudyConfig",
     "calibration",
     "detectable",
     "judged_under",
     "report",
+    "rule_set_power",
     "run",
     "run_job",
+    "saved_config",
     "screen_pass_at",
     "summarise",
     "with_bias",

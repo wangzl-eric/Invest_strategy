@@ -51,6 +51,13 @@ def live_factory_config():
     return factory_config_module.load_factory_config(LIVE_FACTORY_CONFIG_PATH)
 
 
+@pytest.fixture
+def record_under_live_rule_sets(monkeypatch, _record_under_rule_set_1):
+    """Undo the redirect to rule set 1: the code under test reads the repo's factory
+    config as it is, so a new trial is judged under its current rule sets (UP-26)."""
+    monkeypatch.setattr(factory_config_module, "CONFIG_PATH", LIVE_FACTORY_CONFIG_PATH)
+
+
 @pytest.fixture(scope="function")
 def test_db():
     """Create an in-memory SQLite database for testing."""

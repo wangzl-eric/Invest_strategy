@@ -141,7 +141,9 @@ def require_current_rules(manifest: SignalManifest, cfg=None) -> None:
             f"spec declares screen rule set {manifest.gate_rules}, but a new trial is judged "
             f"under rule set {current} (factory_config gate_rules.screen.current): set "
             f"`gate_rules: {current}` in the spec. An earlier rule set is for replaying a "
-            "run recorded under it, never for a new trial"
+            "run recorded under it, never for a new trial. A spec that already has a "
+            "recorded run is never changed: the same idea under the current rule set is "
+            "a new spec (its own folder and signal_id) and a new counted trial"
         )
 
 

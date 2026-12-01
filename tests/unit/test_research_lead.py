@@ -1,9 +1,12 @@
 """Research lead (UP-24, DX44): weekly plan, priors, scoreboard."""
 
+import dataclasses
+import hashlib
 import json
 import os
 import subprocess
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -304,6 +307,112 @@ def test_the_tracked_up8_table_reads():
                 assert grid and all(0.0 <= v["power"] <= 1.0 for _, v in grid)
 
 
+# ------------------------------------------------------------ gate rule sets (UP-26)
+
+SET_2_TABLE = """# generated
+## Rule set 2 as factory_config.yaml defines it
+| setting | value |
+|:--|:--|
+| IC t-stat method | newey_west_andrews |
+
+## Quick screen
+| universe | scope | target_ic | n | power | power_lo | power_n3 | power_n7 |
+|:--|:--|--:|--:|--:|--:|--:|--:|
+| track_a | cross_sectional | 0.000 | 300 | 0.040 | 0.025 | 0.020 | 0.010 |
+| track_a | cross_sectional | 0.050 | 40 | 0.850 | 0.709 | 0.800 | 0.800 |
+"""
+
+
+def test_a_rule_set_table_holds_the_quick_screen_only(tmp_path):
+    path = tmp_path / "set2.md"
+    path.write_text(SET_2_TABLE)
+    t = pr.load_power_table(path, tests=("screen",))
+    assert list(t) == [("screen", "track_a", "cross_sectional")]
+    assert t[("screen", "track_a", "cross_sectional")][1] == (
+        0.05,
+        {"power": 0.85, "power_n3": 0.8, "power_n7": 0.8},
+    )
+    with pytest.raises(pr.PriorError, match="Conditional gate"):
+        pr.load_power_table(path)  # every section is asked for
+    with pytest.raises(pr.PriorError, match="test must be one of"):
+        pr.load_power_table(path, tests=("review",))
+
+
+def test_each_screen_rule_set_reads_its_own_tracked_table():
+    old, how_old = pr.pass_probability(
+        "screen", "track_a", "time_series", 0.03, gate_rules=1
+    )
+    new, how_new = pr.pass_probability(
+        "screen", "track_a", "time_series", 0.03, gate_rules=2
+    )
+    assert how_old.startswith("UP-8 screen table, track_a, time_series")
+    assert how_new.startswith("UP-26 rule set 2 screen table, track_a, time_series")
+    # what DX50 was for: a true timing signal passes more often under rule set 2
+    assert new > old
+    # the conditional test has no rule sets
+    assert pr.pass_probability(
+        "condition", "track_a", "time_series", 0.05, gate_rules=2
+    ) == pr.pass_probability("condition", "track_a", "time_series", 0.05)
+    assert pr.power_table_path("condition", 2) == pr.power_table_path("condition", 1)
+    with pytest.raises(
+        pr.PriorError, match="no quick-screen power table for gate rule set 3"
+    ):
+        pr.pass_probability("screen", "track_a", "time_series", 0.03, gate_rules=3)
+
+
+def test_every_screen_rule_set_in_the_config_has_a_power_table(live_factory_config):
+    # A rule set a new spec can declare needs its table, or no prior can be written.
+    for version in live_factory_config.rule_set_versions("screen"):
+        assert pr.power_table_path("screen", version).exists()
+        assert pr.table_source("screen", version) in pr.TABLE_SOURCES.values()
+        t = pr.load_power_table(
+            pr.power_table_path("screen", version), tests=("screen",)
+        )
+        for universe in pr.UNIVERSES:
+            for scope in pr.SCOPES:
+                grid = t[("screen", universe, scope)]
+                assert [ic for ic, _ in grid] == [0.0, 0.02, 0.03, 0.05, 0.08]
+                for _, values in grid:
+                    assert set(values) == {"power", "power_n3", "power_n7"}
+                    assert all(0.0 <= v <= 1.0 for v in values.values())
+
+
+def test_the_tracked_rule_set_2_table_was_judged_under_the_configs_set_2(
+    live_factory_config,
+):
+    # The table states the rules its runs were judged under. If the config's set 2 or the
+    # p limit ever differs from them, the table is stale: regenerate it from studies run
+    # under the new values (python -m alpha_research.planted rule-set-power).
+    rules = live_factory_config.screen_rules(2)
+    p_max = live_factory_config.quick_screen_p_max()
+    stated = {}
+    for line in pr.power_table_path("screen", 2).read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) == 2:
+            stated[cells[0]] = cells[1]
+    assert (
+        stated["BH-adjusted p limit, time series"]
+        == f"{rules.p_max('time_series', p_max):g}"
+    )
+    assert (
+        stated["BH-adjusted p limit, cross-sectional"]
+        == f"{rules.p_max('cross_sectional', p_max):g}"
+    )
+    assert stated["baseline rule, time series"] == rules.baseline_rule("time_series")
+    assert (
+        stated["minimum spanning-alpha t, time series"]
+        == f"{rules.spanning_min_tstat('time_series'):g}"
+    )
+    assert stated["baseline rule, cross-sectional"] == rules.baseline_rule(
+        "cross_sectional"
+    )
+    assert stated["IC t-stat method"] == rules.ic_tstat_method
+    assert (
+        stated["minimum t of the non-overlapping subsample"]
+        == f"{rules.nonoverlap_tstat_min:g}"
+    )
+
+
 def test_nearest_universe_by_log_breadth():
     assert [pr.nearest_universe(n) for n in (4, 14, 15, 43, 44)] == [
         "equity12",
@@ -359,6 +468,142 @@ def test_write_prior_reads_the_table(repo, table):
     )
     assert prior.powered and prior.spec_hash == "h-demo"
     assert "futures differ" in prior.universe_note
+
+
+REAL_REPO = Path(pr.__file__).resolve().parents[2]
+
+
+@pytest.fixture
+def repo_with_tables(repo):
+    """The temporary repo with the tracked power tables in place."""
+    for rel in set(pr.SCREEN_POWER_TABLES.values()):
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_bytes((REAL_REPO / rel).read_bytes())
+    return repo
+
+
+def ts_spec(gate_rules, kind="signal"):
+    return dataclasses.replace(
+        spec(kind=kind, n_names=18, asset="etf"),
+        scope="time_series",
+        gate_rules=gate_rules,
+    )
+
+
+def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
+    repo_with_tables, record_under_live_rule_sets, live_factory_config
+):
+    current = live_factory_config.screen_rules_version()
+    assert current == 2  # DX51; a later set needs its own table and its own test
+    out, prior = pr.write_prior(
+        "unused",
+        expected_ic=0.03,
+        ic_source="paper X table 3, halved",
+        info=ts_spec(current),
+        ledger_hashes=[],
+        written_by="test",
+    )
+    table = repo_with_tables / pr.SCREEN_POWER_TABLES[2]
+    assert (prior.gate_rules, prior.source) == (2, "rule_set_2_table")
+    assert prior.method.startswith(
+        "UP-26 rule set 2 screen table, track_a, time_series"
+    )
+    assert prior.power_table_sha256 == hashlib.sha256(table.read_bytes()).hexdigest()
+    assert (
+        prior.pass_probability
+        == pr.pass_probability(
+            "screen",
+            "track_a",
+            "time_series",
+            0.03,
+            1,
+            pr.load_power_table(table, tests=("screen",)),
+        )[0]
+    )
+    assert pr.parse_prior(json.loads(out.read_text())) == prior
+    # a spec left on the earlier rule set cannot be a new trial: no prior, and the fix
+    with pytest.raises(pr.PriorError, match="set `gate_rules: 2` in the spec"):
+        pr.write_prior(
+            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(1), ledger_hashes=[]
+        )
+    # a spec with a recorded trial is never told to change: the ledger answers first
+    with pytest.raises(pr.PriorError, match="after its trial") as refused:
+        pr.write_prior(
+            "unused",
+            expected_ic=0.03,
+            ic_source="s",
+            info=ts_spec(1),
+            ledger_hashes=[ts_spec(1).spec_hash],
+        )
+    assert "gate_rules" not in str(refused.value)
+    # the conditional test has no rule sets: the UP-8 table, whatever is current
+    _, cond = pr.write_prior(
+        "unused",
+        expected_ic=0.05,
+        ic_source="s",
+        info=ts_spec(1, kind="condition"),
+        ledger_hashes=[],
+        written_by="test",
+    )
+    assert (cond.gate_rules, cond.source) == (1, "up8_table")
+    assert cond.method.startswith("UP-8 condition table")
+
+
+def test_a_prior_refuses_a_rule_set_that_is_not_current(repo_with_tables):
+    # the tests record under rule set 1 (conftest): a spec declaring 2 is refused there
+    with pytest.raises(pr.PriorError, match="judged under rule set 1"):
+        pr.write_prior(
+            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(2), ledger_hashes=[]
+        )
+
+
+def test_a_prior_names_the_table_of_its_rule_set():
+    raw = prior_json("h", 0.4)  # no gate_rules: a file written before rule sets existed
+    assert pr.parse_prior(raw).gate_rules == 1
+    assert (
+        pr.parse_prior(dict(raw, gate_rules=2, source="rule_set_2_table")).gate_rules
+        == 2
+    )
+    for bad in (dict(raw, gate_rules=2), dict(raw, source="rule_set_2_table")):
+        with pytest.raises(pr.PriorError, match="is not the table of gate rule set"):
+            pr.parse_prior(bad)
+    with pytest.raises(pr.PriorError, match="no gate rule sets"):
+        pr.parse_prior(
+            dict(
+                raw,
+                spec_kind="condition",
+                test="condition",
+                scope="time_series",
+                gate_rules=2,
+            )
+        )
+
+
+def test_spec_info_reads_the_rule_set_a_signal_declares():
+    path = REAL_REPO / "alpha_research/research/signals/tsmom_12_1_track_a/signal.yaml"
+    assert (
+        pr.spec_info(path).gate_rules == 1
+    )  # recorded before rule sets: set 1 for life
+
+
+def test_the_power_command_reads_the_current_rule_set(
+    capsys, record_under_live_rule_sets
+):
+    args = [
+        "power",
+        "--test",
+        "screen",
+        "--universe",
+        "track_a",
+        "--scope",
+        "time_series",
+    ]
+    assert main(args + ["--ic", "0.03"]) == 0
+    assert "UP-26 rule set 2 screen table" in capsys.readouterr().out
+    assert main(args + ["--ic", "0.03", "--gate-rules", "1"]) == 0
+    assert "UP-8 screen table" in capsys.readouterr().out
+    assert main(args + ["--ic", "0.03", "--gate-rules", "3"]) == 1
+    assert "no quick-screen power table" in capsys.readouterr().out
 
 
 def test_write_prior_refuses_after_the_trial_and_without_a_source(repo, table):
