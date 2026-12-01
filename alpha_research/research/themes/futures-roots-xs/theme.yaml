@@ -1,0 +1,10 @@
+# 2026-12-01: created by Claude (UP-28 follow-up, owner decision DX54): the theme's record in
+# the repo. The researcher adds each new card here in the card's PR. The final deliverables,
+# close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
+# Check: python -m alpha_research.lead deliverable --theme futures-roots-xs --level final
+theme: futures-roots-xs
+researcher: futures-roots-xs
+opened: 2026-12-01
+status: open  # open | closed
+outcome: null  # proposal | closed, set with the final deliverable
+cards: [IDEA-065]

@@ -1,4 +1,6 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM IDEA-065 — card brought to the card-level list (DX54): theme.yaml, a "Not a repeat" line, main merged
+# 2026-12-01: RF-TEAM IDEA-064 (researcher etf-theme-xs, plan G2) — new card: equity baskets near their 52-week high keep rising (theme pool, 77 equity ETFs); written prior IC 0.018, lead power 0.226 (theme104) / 0.182 (track_a, 3 trials); EDA plan committed before any data run; no trial, no data run
 # 2026-12-01: UP-21 follow-up (PP-029) — a run that records nothing (a dry run, or a failed ledger write) no longer writes into the folder of a recorded run; its files go under data/signal_runs/_dry/. Correction to the 2026-11-30 UP-21 entry: those dry re-runs did overwrite the saved files of the two PASS runs
 # 2026-12-01: IDEA-065 (basis momentum across 8 CME commodity roots) carded by researcher futures-roots-xs — expected IC 0.025 fixed from the literature, lead power 0.212 read as below 0.20; EDA plan committed, no data run, no trial
 # 2026-12-01: UP-28 (DX53) research team designed — a long-lived lead session, one researcher session per theme (at most 10), a reviewer who can hold the lead's plan; charters on file, the autopilot task paused, go-live when the owner starts the lead (design only, no code)
@@ -2911,6 +2913,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
 - Status: COMPLETE
 
+### 2026-12-01 — RF-TEAM IDEA-064: card + EDA plan, equity baskets near their 52-week high (researcher etf-theme-xs, plan G2; non-trial)
+- New card IDEA-064 `baskets-near-their-high-keep-rising` (family `xs_momentum`, the family's first card; role alpha; data in_lake; 4/3/5 = 12): rank the theme pool's 77 equity ETFs on as-traded close over the trailing 252-session high; 21-session horizon, monthly rebalance. Thesis: a mispricing — holders anchored to the 52-week high sell into it and hold losers far below it, so basket-wide news is priced slowly (George & Hwang 2004; Grinblatt & Han 2005; Huddart, Lang & Yetman 2009; Li & Yu 2012; Hong, Jordan & Liu 2015). Failure conditions: `bear_rebound`, `low_vol`, `high_vol`, and a speculative rush in a theme (not measurable).
+- Written prior: full in-sample strength 0.035–0.06 (Hong, Jordan & Liu: 0.60% a month on 20 US industries, 1963–2009, as given in a summary of the 2011 working paper; conversion to IC uses our assumed dispersion); after the post-publication fade (McLean & Pontiff 2016) our estimate is 0.015–0.025, central 0.018.
+- `lead power` (UP-26 rule set 2 screen table, cross_sectional): IC 0.018 → 0.226 on `theme104` (nearest breadth: about 63 names on average, 77 from 2018), 1 or 3 trials; `track_a` floor 0.229 at 1 trial, 0.182 at 3. Full strength 0.035 → 0.725 / 0.537. The table does not model the baseline rule; the nearness rank overlaps 12-1 momentum, so the real chance is lower.
+- Not a repeat: family `xs_momentum` has no card, screen or verdict; checked against VERDICTS.md (014–016), the signal ledger (27 rows) and the cards closed at triage.
+- EDA folder `knowledge/studies/2026-12-01_eda_idea064_52w_high/`: `eda_plan.md` with 11 implication rows (who: volume jumps at a fresh 52-week high after an |r| control; pressure: turnover just below the high; trace: own trait vs 12-1 / inverse vol / beta, persistence, dispersion; returns: P7-1 rank IC, P7-2 rank IC beyond 12-1; four failure rows), two P7 looks declared (training period only), settle-without-trial rules fixed in advance. No data run, no screen, no ingest.
+- Lessons used: VERDICT-014 (a cross-sectional rank so drift cancels; bonds and commodities excluded so it is not a low-vol sort), VERDICT-016 (breadth: 77 names that differ in sector, theme and country), IDEA-058 EDA (its volume trace failed: this card's volume row controls for the size of the day's move and has its own refutation line), DX52 windows.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-064 card, table row, pass note, reciprocal edges on IDEA-058 and IDEA-062), knowledge/studies/2026-12-01_eda_idea064_52w_high/ (new: eda_plan.md, study.yaml, checks.py and eda.ipynb scaffolds), knowledge/studies/INDEX.md (regenerated), alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (card goal G2 for this theme); next: plan goal G3, the EDA run, on the lead's assignment
+
 ### 2026-12-01 — IDEA-065 carded: basis momentum across the CME commodity roots (DX53 research team, researcher futures-roots-xs, plan goal G2 card 2 of 2)
 - New card [IDEA-065](../../knowledge/reports/IDEAS.md): each commodity's first contract month against its second over the past year, ranked across CL, NG, GC, SI, HG, ZC, ZS, ZW. Thesis first (DX16): a risk premium paid by traders tied to a contract month to whoever clears that demand when capital is short; four failure conditions (`vol_spike`, `equity_bear`, `post_2021`, a delivery squeeze with no proxy). The source finds storage, inventory and hedging-pressure accounts do not explain the effect, so the payer is our reading.
 - Expected effect fixed before any look at our data: monthly rank IC 0.025 (0.02 to 0.03), our conversion of published portfolio results.
@@ -2921,3 +2933,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - No data loaded, no ingest, no screen, no ledger row.
 - Files modified: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-01_eda_idea065_basis_momentum/ (new), knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card and EDA plan; the EDA run waits for the research lead)
+
+### 2026-12-02 — RF-TEAM IDEA-065: card brought to the card-level deliverable list (DX54, researcher futures-roots-xs)
+- Merged main (IDEA-064, #170) into the card branch; both sides kept (IDEAS pass note, tracker entries, study index regenerated).
+- Added the theme record `alpha_research/research/themes/futures-roots-xs/theme.yaml` (same text as in the open UP-28 follow-up PR #172) listing IDEA-065.
+- Card: a "Not a repeat" line naming IDEA-053 as the nearest earlier card (no basis-momentum entry in VERDICTS or the signal ledger); the lead's ruling that the printed 0.212 does not count for the 0.20 line. No number changed, no data loaded, no trial.
+- Files modified: knowledge/reports/IDEAS.md, alpha_research/research/themes/futures-roots-xs/theme.yaml, alpha_research/research/STRATEGY_TRACKER.md, knowledge/studies/INDEX.md
+- Status: COMPLETE
