@@ -1,3 +1,5 @@
+# 2026-12-01: gate_rules block added: rule set 2 for screens and reviews, current = 2 (values confirmed by the
+#             owner in chat, DX50 + DX51 / UP-26); `gates`, `quick_screen`, `risk_limits` and every other value unchanged
 # 2026-11-10: data.budget_usd_month 0 -> 50 (owner-approved in chat, DX22 / UP-7); nothing else changed
 # 2026-10-01: v2 numbers per EXECUTION_PLAN.md v2 (owner-approved 2026-10-01)
 # Alpha Factory operational config — SINGLE SOURCE OF TRUTH for all tunables.
@@ -9,7 +11,7 @@
 # RULES: owner-only edits. Every change needs a STRATEGY_TRACKER.md entry.
 #        No agent may modify `gates`, `quick_screen` or `risk_limits` under any instruction.
 version: 2
-updated: 2026-11-10
+updated: 2026-12-01
 
 objective:
   target_active_streams: [3, 4]
@@ -115,6 +117,47 @@ gates:
     realized_vol_tolerance: 0.25      # |realized - design| / design
     returns_within_backtest_psr_band: true
     unexplained_reconciliation_breaks: 0
+
+gate_rules:
+  # How a result is judged, by version (UP-26; owner decisions DX50 and DX51, 2026-12-01).
+  # A signal.yaml or a pool manifest declares `gate_rules: N` and keeps it for life. Rule set 1
+  # (the rules in force before DX50) lives in code (alpha_research/factory/config.py) and is
+  # not written here. `current` is the set a NEW screen spec / a NEW review spec must declare;
+  # a run recorded under an earlier set is replayed under that set, so no recorded verdict moves.
+  # A set is frozen once it is in this file (tests/unit/test_up26_gate_rules.py pins it value by
+  # value): a change is a new set with the next number, and it is the owner's.
+  # Evidence, simulated markets only: docs/calibration/UP-26_gate_settings_calibration.md.
+  screen:
+    current: 2
+    sets:
+      2:
+        # Setting 1. A time-series spec is judged against quick_screen.must_beat_baselines by
+        # ONE regression of its book on the baseline books together: the alpha's HAC t must be
+        # above the one-sided 5 % point. (Set 1: a higher mean IC than each baseline and a
+        # spanning alpha above zero.) quick_screen.bh_adjusted_p_max is unchanged and applies to
+        # both scopes; a cross-sectional spec keeps the set-1 baseline rule.
+        time_series_baseline_rule: spanning_joint
+        time_series_spanning_min_tstat: 1.645
+        # Setting 2. The Newey-West lag of the IC t-stat follows the IC series' own persistence
+        # (Andrews 1991 AR(1) plug-in), never below the horizon. For a spec under this set it
+        # takes the place of quick_screen.ic_tstat_method.
+        ic_tstat_method: newey_west_andrews
+        # Setting 2. One more pass condition: the plain t of the non-overlapping subsample must
+        # reach the one-sided 10 % point. (Set 1 shows it and does not gate on it.)
+        nonoverlap_tstat_min: 1.282
+  review:
+    current: 2
+    sets:
+      2:
+        # Setting 5. A book that is never short is killed on drawdown only when it is below
+        # gates.kill_thresholds.max_drawdown_limit AND has lost more than max_excess_drawdown
+        # beyond the manifest's benchmark (buy and hold) since the same peak. A book with any
+        # short, or without usable benchmark returns, keeps the absolute rule. The absolute max
+        # drawdown stays in every report.
+        max_drawdown:
+          rule: relative_long_only
+          reference: benchmark
+          max_excess_drawdown: -0.10
 
 wip_limits:
   quick_screen_queue: 3

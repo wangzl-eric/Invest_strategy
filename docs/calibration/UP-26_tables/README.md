@@ -22,6 +22,12 @@
 `docs/calibration/UP-26_candidate_gate_rules.yaml`; `make_extra_tables.py` is the script in this
 folder (run from the repo root with `PYTHONPATH=.`).
 
+Not in this folder: [../UP-26_rule_set_2_screen_power.md](../UP-26_rule_set_2_screen_power.md),
+the quick-screen pass-probability table of rule set 2 as it is in `factory_config.yaml`. It is
+built from `up26_confirm_ts` and `up26_confirm_xs` by
+`python -m alpha_research.planted rule-set-power --rule-set 2 --names up26_confirm_ts up26_confirm_xs --out docs/calibration/UP-26_rule_set_2_screen_power.md`
+and read by the research lead's prior (`alpha_research/lead/prior.py`).
+
 Reading the column names: `fp_` is the share of no-edge runs that pass, per universe and pooled
 (`fp_b1_`, `fp_b2_` under the long-biased nulls); `pw_` is the share of planted runs that pass at
 each planted IC; `kill@x` is the share of books killed when a kill also needs an excess drawdown

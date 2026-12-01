@@ -83,7 +83,9 @@ and what you found, with file:line where it helps.
      `config/` universe and the card's *tradable via*).
    - Baseline: name the `quick_screen.must_beat_baselines` the spec must beat and say whether the
      score could beat them by drift alone (VERDICT-014 in `knowledge/brain/VERDICTS.md`); a
-     time-series score on long-only ETFs with no drift control is a `note`.
+     time-series score on long-only ETFs with no drift control is a `note`. (Under rule set 2 a
+     time-series spec is judged on its spanning α against the baseline books together, t > 1.645:
+     that is the screen's drift control. Say which rule set the spec declares.)
    - One-sign check: a higher score must mean what the thesis predicts (higher forward return for
      signals; a positive primary delta for gates). Check `params` such as `sign`, the order of a
      difference, and the gate's `direction`. A sign that contradicts the thesis is a hold.
@@ -95,6 +97,13 @@ and what you found, with file:line where it helps.
    - Sanity-check the arithmetic: for an IC test, *t* ≈ IC / sd(IC) × √(*n* / *h*) with *n* days
      and horizon *h* (non-overlapping), and the family's BH pass raises the bar as `n_trials`
      grows. Missing prior or missing power is a hold; low power (< ~30%) is a `note` the owner sees.
+   - The power is the probability of a PASS under the rule set the spec declares. A `signal.yaml`
+     with `gate_rules: 2` is read on the rule-set-2 table
+     (`docs/calibration/UP-26_rule_set_2_screen_power.md`;
+     `python -m alpha_research.lead power --test screen …` reads it by default and prints the
+     table's name). A power taken from the rule-set-1 table (`UP-8 screen table`) for such a spec
+     is a `note`: a time-series signal passes several times as often under rule set 2. A
+     `condition.yaml` has no rule sets and stays on the UP-8 conditional table.
 5. **`live_sources`** — the status of each input today.
    - For each dataset the inputs resolve to, read `docs/data/DATA_TRACKER.md`: last ingest, last
      verification, sign-off, open issues. Say `live` (still ingested on its cadence), `frozen`
@@ -106,6 +115,11 @@ and what you found, with file:line where it helps.
      `git branch -r --contains <commit>` shows a remote branch (pushed). For a condition, the base
      `signal.yaml` too. The signal function's file is committed and unmodified.
    - Not committed, modified, or not pushed is a hold (the CLI refuses a `clear` in that case anyway).
+   - Rule set (`signal.yaml` only; a `condition.yaml` has none): `gate_rules` equals
+     `gate_rules.screen.current` in `factory_config.yaml` (2 since owner decision DX51,
+     2026-12-01). A missing field means rule set 1. Any other value than the current set is a
+     hold: the recorded screen would refuse the spec, and the fix (`gate_rules: 2`) changes its
+     hash, so it needs a new check.
 
 7. **`eda`** — the card's EDA came first (DX42, UP-21; design `docs/plans/2026-11-19_eda_step_design.md`).
    - Run `python -m knowledge.shared.eda check IDEA-0NN --spec <spec>` (read-only: it reads the

@@ -38,6 +38,15 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
   (= the card's), `kind`, `scope` (time_series | cross_sectional), **`primary_horizon`** ∈
   {1, 5, 21, 63} chosen from the mechanism's own clock, `rebalance_days`, inputs, target universe
   (tradable ETFs only), params, `start`.
+- **`gate_rules: 2`** in the yaml: the rule set the spec is judged under, kept for life (UP-26;
+  owner decisions DX50 and DX51). It must be the config's current screen set
+  (`factory_config.yaml` → `gate_rules.screen.current`, 2 since 2026-12-01): a recorded screen and
+  `python -m alpha_research.lead prior` refuse any other value before a trial is spent. It is
+  part of the spec hash. Never add it to a spec that already has a recorded run: that run stays
+  under rule set 1 and is only replayed there. Screening an earlier idea again under rule set 2
+  is a **new** spec (a new folder and `signal_id`, its own prior and pre-check) and a new counted
+  trial. Do it only for a card the research lead's plan names; the earlier screen is a spec of the
+  same idea, so the `n_trials` rule below counts it.
 - **`n_trials`** = every spec of this idea you have considered or will consider, including ones
   you discarded without running. Under-declaring it is the one way to cheat this gate.
 - Decide params from the source or the mechanism, not from data. Write the reason in the yaml.
@@ -65,8 +74,20 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
   `screened-fail`), a FAIL sets `screened-fail` unless the card is already `screened-pass`, so a
   card with several specs keeps its PASS. A card at `proposal` or later, or in `graveyard`, keeps
   its status and only gains the line.
-- PASS = BH-adjusted p ≤ `quick_screen.bh_adjusted_p_max` **and** beats every baseline in
-  `must_beat_baselines` (higher primary IC and positive spanning α) **and** IC half-life ≥ rebalance.
+- PASS under **rule set 2** (what a new spec declares) = all four:
+  - BH-adjusted p ≤ `quick_screen.bh_adjusted_p_max`, the IC t-stat on a Newey-West lag that
+    follows the IC's own persistence (Andrews), never below the horizon;
+  - the baselines in `must_beat_baselines` are beaten. A **time-series** spec: one regression of
+    its book on the baseline books together, spanning α with t > 1.645 (every baseline is beaten
+    or none is; the raw IC is not compared). A **cross-sectional** spec: a higher primary IC and
+    a positive spanning α against each baseline, as under rule set 1;
+  - IC half-life ≥ rebalance;
+  - the plain t on the non-overlapping subsample ≥ 1.282.
+
+  The values are in `factory_config.yaml` (`gate_rules.screen.sets.2`); `verdict.md` says how the
+  baselines were judged (a `Baseline rule` row). Rule set 1 (specs recorded before 2026-12-01,
+  replays only) = the first three, with the lag at the horizon and every baseline judged on a
+  higher IC and a positive spanning α; the non-overlapping t is shown, not a condition.
 
 ## 3. Read the verdict honestly
 

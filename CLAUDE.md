@@ -114,7 +114,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
   audit/             Process audit: cards = ledger = index, pre-checks, open PRs, stale checkout
                      (python -m alpha_research.audit)
   lead/              Research lead (DX44): weekly plan check, pass probability before each trial
-                     (prior.json, UP-8 tables), powered-trials scoreboard (python -m alpha_research.lead)
+                     (prior.json, pass-probability table of the spec's gate rule set), powered-trials
+                     scoreboard (python -m alpha_research.lead)
   research/          Strategy research notes, tracker, external ideas (docs only)
     factory/         factory_config.yaml (the one gate table) + hypothesis queue
     pool/            Git-versioned strategy manifests (<strategy_id>/manifest.yaml)
@@ -204,6 +205,12 @@ The mandatory path from idea to pool (philosophy & methodology:
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`
    (schema: `alpha_research/backtests/strategies/manifest.py`). Declare `n_trials`
    honestly — it feeds the DSR gate. Promotion rules are pre-committed here.
+   **Gate rule sets (UP-26, owner decisions DX50/DX51):** a new `signal.yaml` and a new pool
+   `manifest.yaml` declare `gate_rules: 2`, the current rule set in `factory_config.yaml`
+   (`gate_rules.{screen|review}.current`); a recorded screen and a new review refuse another
+   value. A spec recorded under rule set 1 keeps it and is only replayed there; the same idea
+   under rule set 2 is a new spec and a new counted trial. Rule sets are owner-only and frozen
+   once in the config. Guide: `docs/guides/strategy_pool_workflow.md` ("Gate rule sets").
 4. `python -m alpha_research.review run <manifest>` — runs QC preflight, a vectorized
    backtest (the screen), an **integer-share replay on the native engine at design and
    first-live capital** (the promotion numbers, `replay.json`, D7), walk-forward segments, PSR/DSR/MinBTL/bootstrap CI, cost (1×/2×/3×) and

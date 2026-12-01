@@ -7,6 +7,7 @@
         3 = plan in force but no goal a run may take now
     python -m alpha_research.lead goal G2 --status done --note "run 24: ..." [--plan PATH]
     python -m alpha_research.lead power --test screen --universe track_a --scope cross_sectional --ic 0.04 [--n-trials 1]
+        [--gate-rules N]   a quick screen is read under the config's current screen rule set unless N is given
     python -m alpha_research.lead prior SPEC --ic 0.04 --ic-source "where the IC comes from"
         [--universe track_a --universe-note "why it stands in"]
     python -m alpha_research.lead prior SPEC --pass-probability 0.3 --method "reasoning"
@@ -126,8 +127,18 @@ def _goal(args: argparse.Namespace) -> int:
 
 def _power(args: argparse.Namespace) -> int:
     try:
+        gate_rules = args.gate_rules
+        if gate_rules is None:  # what a new trial is judged under
+            from alpha_research.factory.config import load_factory_config
+
+            gate_rules = load_factory_config().screen_rules_version()
         p, method = pass_probability(
-            args.test, args.universe, args.scope, args.ic, args.n_trials
+            args.test,
+            args.universe,
+            args.scope,
+            args.ic,
+            args.n_trials,
+            gate_rules=gate_rules,
         )
     except PriorError as exc:
         print(f"ERROR: {exc}")
@@ -198,12 +209,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--plan")
     p.set_defaults(func=_goal)
 
-    p = sub.add_parser("power", help="UP-8 pass probability for an expected IC")
+    p = sub.add_parser(
+        "power", help="pass probability for an expected IC, off the generated tables"
+    )
     p.add_argument("--test", required=True, choices=sorted(SECTIONS))
     p.add_argument("--universe", required=True, choices=sorted(UNIVERSES))
     p.add_argument("--scope", required=True, choices=list(SCOPES))
     p.add_argument("--ic", required=True, type=float)
     p.add_argument("--n-trials", type=int, default=1)
+    p.add_argument(
+        "--gate-rules",
+        type=int,
+        default=None,
+        help="screen rule set to read a quick screen under (default: the config's "
+        "current one, which a new spec must declare); a conditional test has none",
+    )
     p.set_defaults(func=_power)
 
     p = sub.add_parser("prior", help="write prior.json beside a spec")

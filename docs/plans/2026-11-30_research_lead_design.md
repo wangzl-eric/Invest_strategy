@@ -95,6 +95,11 @@ the pre-check. How the file is built:
   - the quick-screen table for a `signal.yaml`;
   - the conditional-gate table for a `condition.yaml` on a signal judged on delta IC, using the
     in-regime IC.
+  - Since UP-26 (2026-12-01) a quick screen is read on the table of the gate rule set the spec
+    declares: rule set 1 on the UP-8 tables, rule set 2 on
+    `docs/calibration/UP-26_rule_set_2_screen_power.md`. The file records `gate_rules` and names
+    the table in `method` and `source`. The conditional test has no rule sets. A spec that does
+    not declare the config's current screen rule set gets no prior.
 - The spec gives the scope (cross-sectional or time-series), the number of names and `n_trials`.
 - The studied universe nearest in breadth (12, 18 or 104 names, on a log scale) stands in for the
   spec's own. The note says when breadth differs by more than 2× or the asset class is not ETFs.

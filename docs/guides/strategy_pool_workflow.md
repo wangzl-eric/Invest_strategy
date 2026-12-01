@@ -112,6 +112,28 @@ judged under, and keeps it for life:
 - A set above 1 is part of the spec hash, so the same idea under a new set is a new spec
   and needs its own pre-check.
 
+**Rule set 2 is the current set for screens and reviews (owner decision DX51, 2026-12-01).**
+A new `signal.yaml` and a new pool `manifest.yaml` declare `gate_rules: 2`.
+
+| | Rule set 1 | Rule set 2 |
+|---|---|---|
+| Screen, time series: the baselines | against each baseline, a higher mean IC and a spanning alpha above 0 | one regression of the signal's book on the baseline books together, alpha t above 1.645 |
+| Screen, cross-sectional: the baselines | against each baseline, a higher mean IC and a spanning alpha above 0 | unchanged |
+| Screen: BH-adjusted p limit | `quick_screen.bh_adjusted_p_max` (0.067) | unchanged |
+| Screen: lag of the IC t-stat | the horizon | from the IC's own persistence (Andrews), never below the horizon |
+| Screen: t on the non-overlapping subsample | shown | a pass condition: at least 1.282 |
+| Review: max-drawdown kill | below `max_drawdown_limit` (−30 %) | a never-short book: below −30 % **and** more than 10 points beyond the manifest's `benchmark` (buy and hold) since the same peak. A book with any short, or without usable benchmark returns, keeps the absolute rule |
+
+Evidence, on simulated markets only: `docs/calibration/UP-26_gate_settings_calibration.md`.
+How often a quick screen passes under rule set 2, by universe, scope and planted IC:
+`docs/calibration/UP-26_rule_set_2_screen_power.md`. The research lead's prior reads the table
+of the rule set a spec declares (`python -m alpha_research.lead power …`, `lead prior <spec>`).
+
+A spec recorded under rule set 1 is replayed under rule set 1 and its verdict does not move.
+Screening such an idea again under rule set 2 is a new spec (a new folder and id, never an edit
+of the recorded one) and a new counted trial. Only the cards the research lead's weekly plan
+names are screened again.
+
 What a later set can change:
 
 | Kind | Key | Meaning |
@@ -141,6 +163,9 @@ python -m alpha_research.planted run --name <study>_b10 --scopes time_series --s
 # every candidate on the saved runs, without running a screen again (--with: more studies)
 python -m alpha_research.planted.gate_calibration screen --name <study> --with <study>_b10 --rules <yaml>
 python -m alpha_research.planted.gate_calibration drawdown --name <study>
+# once a set is in the config: its quick-screen pass-probability table, from saved studies judged
+# under exactly that set (refused otherwise); the research lead's prior reads the table
+python -m alpha_research.planted rule-set-power --rule-set <N> --names <study> [<study> ...] --out docs/calibration/<file>.md
 ```
 
 A time-series rule has to hold under both nulls. The zero-mean score has no edge at all;
