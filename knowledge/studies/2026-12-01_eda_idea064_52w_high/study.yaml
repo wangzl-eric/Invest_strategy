@@ -2,7 +2,7 @@ id: 2026-12-01_eda_idea064_52w_high
 date: 2026-12-01
 title: "EDA: Equity baskets near their 52-week high keep rising"
 question: "Do holders anchored to the 52-week high leave a trace in the theme pool's equity ETFs (volume at the high), is nearness its own trait beyond 12-1 momentum, and does it rank next-month returns, link by link of the IDEA-064 chain?"
-status: active
+status: complete
 kind: eda
 card: IDEA-064
 data_cutoff: 2025-09-30
@@ -13,7 +13,7 @@ inputs:
   - name: regime states equity_bear, bear_rebound, low_vol, high_vol, vol_spike, rates_rising, post_2021
     source: alpha_research/signals/regimes.py
     check: unverified
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-064]
-verdict: ""
-next_step: "plan goal G3: write checks.py (one @eda_check per plan row), run the checks and the two declared P7 looks, write eda.md"
+verdict: "Mechanism unclear by the plan's reading: who holds (dollar volume +15% on a fresh 52-week high, t 10.5) and pressure holds (+4.2% just below the high, t 10.0), but nearness is not its own trait (rank corr 0.49 with 12-1 momentum, 0.53 with inverse volatility; 60% explained with beta). P7-1 rank IC +0.0228 (t 1.23, train to 2021-12-31), P7-2 beyond 12-1 only +0.0041 (t 0.24). Power against the momentum baseline 0.056 (theme104) / 0.054 (track_a) at n_trials 3. Recommendation: stop the card, no spec."
+next_step: "research lead decides: stop IDEA-064 (recommended) or reopen as a conditional test of nearness as a crash filter on a momentum book"
