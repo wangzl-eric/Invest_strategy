@@ -797,7 +797,7 @@ def condition(
         embargo_cutoff,
         embargo_rule,
     )
-    from alpha_research.signals.store import signal_runs_root
+    from alpha_research.signals.store import DRY_DIR, dry_run_root, signal_runs_root
 
     spec = load_condition_spec(spec_path)
     ledger = ledger if ledger is not None else SignalLedger()
@@ -930,6 +930,17 @@ def condition(
             "screened_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
     )
+    if root is None and not result["ledger"]["recorded"]:
+        # a run that records nothing leaves a recorded run's saved files alone
+        root, kept = dry_run_root(spec.condition_id, spec_hash, ledger)
+        if kept is not None:
+            log.warning(
+                "%s: nothing recorded, files under %s/ (%s)",
+                spec.condition_id,
+                DRY_DIR,
+                kept,
+            )
+            result["kept_apart"] = {"written_under": DRY_DIR, "reason": kept}
     out = Path(root or signal_runs_root()) / spec.condition_id / spec_hash
     out.mkdir(parents=True, exist_ok=True)
     (out / "condition_eval.json").write_text(
