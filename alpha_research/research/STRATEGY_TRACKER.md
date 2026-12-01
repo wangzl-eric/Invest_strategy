@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM IDEA-068 (researcher etf-theme-xs, plan G14) — new alpha card: linked baskets lead the laggard (cross-predictability) across the theme pool's 77 equity ETFs; EDA plan committed before any data run; 45 fresh month-ends
 # 2026-12-02: RF-TEAM IDEA-066 EDA (researcher etf-theme-xs, plan G12) — momentum rank IC −0.053 in the bear state, +0.043 outside (train); beta channel weak; recommend conditioner
 # 2026-12-02: RF-TEAM IDEA-066 (researcher etf-theme-xs, plan G11) — new conditioner card: a bear-state gate on 12-1 momentum across the theme pool's 77 equity ETFs, EDA plan committed before any data run
 # 2026-12-02: RF-TEAM IDEA-064 EDA (researcher etf-theme-xs, plan G3) — volume trace holds, nearness is mostly 12-1 momentum and low volatility; P7-1 rank IC +0.023, P7-2 beyond momentum +0.004; recommend stop, no spec
@@ -2925,6 +2926,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lessons used: VERDICT-014 (a cross-sectional rank so drift cancels; bonds and commodities excluded so it is not a low-vol sort), VERDICT-016 (breadth: 77 names that differ in sector, theme and country), IDEA-058 EDA (its volume trace failed: this card's volume row controls for the size of the day's move and has its own refutation line), DX52 windows.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-064 card, table row, pass note, reciprocal edges on IDEA-058 and IDEA-062), knowledge/studies/2026-12-01_eda_idea064_52w_high/ (new: eda_plan.md, study.yaml, checks.py and eda.ipynb scaffolds), knowledge/studies/INDEX.md (regenerated), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card goal G2 for this theme); next: plan goal G3, the EDA run, on the lead's assignment
+
+### 2026-12-02 — RF-TEAM IDEA-068: card + EDA plan, linked baskets lead the laggard (researcher etf-theme-xs, plan G14; no trial)
+- New alpha card IDEA-068 (Menzly & Ozbas 2010; Hong, Torous & Valkanov 2007): each basket's five most correlated baskets (252-session daily total returns, near-copies at 0.95 left out) form its linked set; the score is the linked set's 21-session return net of the basket's own 21-session return (per-date rank regression); horizon 21 sessions; family xs_momentum.
+- Not momentum, not low volatility: to 2021-12-31 the score's month-end rank correlation is 0.035 with 12-1 momentum and -0.002 with inverse volatility.
+- Fresh window (PP-048): 45 month-ends 2022-01 to 2025-09 carry the signal (all 77 names, interquartile range of the linked return 1 pp or more at every one).
+- Written prior IC 0.015 (0.005-0.03); lead power screen n3 → 0.189 (theme104) / 0.154 (track_a). The screen's baseline rule asks for a mean IC above momentum_12_1's (about 0.024 in training here), so at the prior the chance of clearing it is well under 0.10: the EDA (G15) waits on the lead.
+- EDA plan: 9 rows (who, pressure, trace, two P7 looks, four failure rows), P1/P4/P8 plus P5 rank persistence; no data paired with a forward return yet.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-068, reciprocal edges on IDEA-055 and IDEA-064), knowledge/studies/2026-12-02_eda_idea068_linked_baskets/ (eda_plan.md, study.yaml, scaffold), knowledge/studies/INDEX.md
+- Status: BLOCKED (EDA waits on the research lead)
 
 ### 2026-12-02 — RF-TEAM IDEA-066 EDA: the bear-state gate on basket momentum (researcher etf-theme-xs, plan G12; no trial)
 - Ran the committed EDA plan of IDEA-066: 10 `@eda_check` rows in `checks.py`, `python -m knowledge.shared.eda run`, panels P1/P4/P8 in the notebook, `eda.md` with section 8.

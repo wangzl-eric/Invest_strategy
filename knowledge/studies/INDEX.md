@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
+| [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
 | [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea064_52w_high/eda.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
 | [EDA: basis momentum across commodity curves](2026-12-01_eda_idea065_basis_momentum/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea065_basis_momentum/eda_plan.md) | [IDEA-065](../reports/IDEAS.md#idea-065) |
@@ -28,6 +29,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | ETF bars (as-traded close, daily total return) of the 77 equity ETFs of the theme pool, SPY among them | lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16) | unverified |
 | regime states equity_bear, bear_rebound, equity_drawdown, vol_spike, high_vol, low_vol, post_2021 | alpha_research/signals/regimes.py | unverified |
+
+## EDA: IDEA-068, linked baskets lead the laggard
+
+`2026-12-02_eda_idea068_linked_baskets` · active · data to 2025-09-30
+
+- **Question**: In the theme pool's equity ETFs, does a basket absorb the news that shows first in its most correlated baskets with a delay, so that the linked set's last month (net of the basket's own month) ranks next month's returns, link by link of the IDEA-068 chain?
+- **Verdict**: —
+- **Next step**: research lead decides whether the EDA runs (G15): power beyond the momentum_12_1 baseline depends on how the screen's baseline rule is read
+
+| Input | From | Check |
+|---|---|---|
+| ETF bars (as-traded close, volume, daily total return) of the 77 equity ETFs of the theme pool, SPY among them | lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16) | unverified |
+| regime states vol_spike, high_vol, low_vol, equity_bear, post_2021 | alpha_research/signals/regimes.py | unverified |
 
 ## EDA: TIPS liquidity premium reverts
 
