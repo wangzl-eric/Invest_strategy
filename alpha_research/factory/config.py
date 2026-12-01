@@ -21,10 +21,130 @@ CONFIG_PATH = (
     repo_root() / "alpha_research" / "research" / "factory" / "factory_config.yaml"
 )
 EVIDENCE_TIERS = ("documented", "novel")
+BASELINE_RULES = ("ic_and_spanning", "spanning_only", "spanning_joint")
+IC_TSTAT_METHODS = ("newey_west_lag_h", "newey_west_andrews")
+DRAWDOWN_RULES = ("absolute", "relative_long_only")
+DRAWDOWN_REFERENCES = ("equal_weight_baseline", "benchmark")
 
 
 class FactoryConfigError(ValueError):
     """factory_config.yaml is missing a required key or has the wrong version."""
+
+
+# ---------------------------------------------------------------------------
+# Rule sets (UP-26, DX50)
+#
+# How a result is judged is part of the test: a spec or a pool manifest declares the
+# rule set it is judged under (``gate_rules``, default 1) and keeps it for life, so a
+# recorded run replays to the same verdict after the rules change. Set 1 is the rules
+# in force until DX50 and needs no config. Later sets live in factory_config.yaml
+# (``gate_rules``); a set is frozen once a run is recorded under it.
+# ---------------------------------------------------------------------------
+
+
+def _number(name: str, value: Any, *, optional: bool = False) -> None:
+    """A rule-set value that is compared with a statistic must be a real number."""
+    if value is None and optional:
+        return
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise FactoryConfigError(f"{name} must be a number, got {value!r}")
+    if value != value:  # NaN compares false with everything: every gate would fail open
+        raise FactoryConfigError(f"{name} must be a number, got NaN")
+
+
+@dataclass(frozen=True)
+class ScreenRules:
+    """How the quick screen judges a spec. The defaults are rule set 1."""
+
+    version: int = 1
+    # time-series scope: a baseline is beaten on IC *and* spanning alpha (set 1), or on
+    # spanning alpha alone — a timing edge carries none of the drift a long baseline earns.
+    # ``spanning_only`` reads the alpha against each baseline on its own; ``spanning_joint``
+    # reads one alpha, against all the baselines together (a book's passive market
+    # exposure is then priced by whichever baseline holds it, so the alpha of a score
+    # that is long most of the time and has no timing skill is zero on average)
+    time_series_baseline_rule: str = "ic_and_spanning"
+    # the spanning alpha t must be above this (time-series scope): against each baseline
+    # (``ic_and_spanning``, ``spanning_only``) or against them together (``spanning_joint``)
+    time_series_spanning_min_tstat: float = 0.0
+    # BH-adjusted p ceiling for a time-series spec (None: quick_screen.bh_adjusted_p_max)
+    time_series_bh_adjusted_p_max: Optional[float] = None
+    # how the Newey-West lag of the IC t-stat is chosen
+    ic_tstat_method: str = "newey_west_lag_h"
+    # second significance gate: the t of the non-overlapping subsample (None: reported only)
+    nonoverlap_tstat_min: Optional[float] = None
+
+    def __post_init__(self) -> None:
+        if self.time_series_baseline_rule not in BASELINE_RULES:
+            raise FactoryConfigError(
+                f"time_series_baseline_rule must be one of {BASELINE_RULES}, "
+                f"got {self.time_series_baseline_rule!r}"
+            )
+        if self.ic_tstat_method not in IC_TSTAT_METHODS:
+            raise FactoryConfigError(
+                f"ic_tstat_method must be one of {IC_TSTAT_METHODS}, got {self.ic_tstat_method!r}"
+            )
+        _number("time_series_spanning_min_tstat", self.time_series_spanning_min_tstat)
+        _number("nonoverlap_tstat_min", self.nonoverlap_tstat_min, optional=True)
+        p = self.time_series_bh_adjusted_p_max
+        _number("time_series_bh_adjusted_p_max", p, optional=True)
+        if p is not None and not 0.0 < p < 1.0:
+            raise FactoryConfigError(
+                f"time_series_bh_adjusted_p_max must be in (0, 1), got {p}"
+            )
+
+    def baseline_rule(self, scope: str) -> str:
+        return (
+            self.time_series_baseline_rule
+            if scope == "time_series"
+            else "ic_and_spanning"
+        )
+
+    def spanning_min_tstat(self, scope: str) -> float:
+        return self.time_series_spanning_min_tstat if scope == "time_series" else 0.0
+
+    def p_max(self, scope: str, default: float) -> float:
+        p = self.time_series_bh_adjusted_p_max
+        return float(p) if scope == "time_series" and p is not None else default
+
+
+@dataclass(frozen=True)
+class ReviewRules:
+    """How the review applies its kill thresholds. The defaults are rule set 1."""
+
+    version: int = 1
+    # absolute: max drawdown below ``max_drawdown_limit`` kills (set 1).
+    # relative_long_only: a book that is never short is killed only when its drawdown is
+    # below the limit *and* more than ``max_excess_drawdown`` deeper than the reference
+    # book's over the same days; a book with any short position keeps the absolute rule.
+    drawdown_rule: str = "absolute"
+    drawdown_reference: str = "equal_weight_baseline"
+    max_excess_drawdown: Optional[float] = None
+
+    def __post_init__(self) -> None:
+        if self.drawdown_rule not in DRAWDOWN_RULES:
+            raise FactoryConfigError(
+                f"max_drawdown.rule must be one of {DRAWDOWN_RULES}, got {self.drawdown_rule!r}"
+            )
+        if self.drawdown_reference not in DRAWDOWN_REFERENCES:
+            raise FactoryConfigError(
+                f"max_drawdown.reference must be one of {DRAWDOWN_REFERENCES}, "
+                f"got {self.drawdown_reference!r}"
+            )
+        _number(
+            "max_drawdown.max_excess_drawdown", self.max_excess_drawdown, optional=True
+        )
+        if self.drawdown_rule == "relative_long_only":
+            x = self.max_excess_drawdown
+            if x is None or not -1.0 <= x <= 0.0:
+                raise FactoryConfigError(
+                    "max_drawdown.max_excess_drawdown must be in [-1, 0] for the relative rule, "
+                    f"got {x}"
+                )
+
+
+SCREEN_RULES_V1 = ScreenRules()
+REVIEW_RULES_V1 = ReviewRules()
 
 
 @dataclass(frozen=True)
@@ -113,6 +233,126 @@ class FactoryConfig:
     def quick_screen_baselines(self) -> list:
         return list(self._get("quick_screen", "must_beat_baselines"))
 
+    # -- rule sets (UP-26, DX50) ---------------------------------------------
+    def _rule_block(self, kind: str) -> Dict[str, Any]:
+        top = self.raw.get("gate_rules") or {}
+        if not isinstance(top, dict):
+            raise FactoryConfigError("factory_config.yaml gate_rules must be a mapping")
+        block = top.get(kind) or {}
+        if not isinstance(block, dict):
+            raise FactoryConfigError(
+                f"factory_config.yaml gate_rules.{kind} must be a mapping"
+            )
+        return block
+
+    def _rule_sets(self, kind: str) -> Dict[int, Any]:
+        """The rule sets factory_config.yaml defines for ``kind`` (set 1 is not one of them)."""
+        sets = self._rule_block(kind).get("sets") or {}
+        if not isinstance(sets, dict):
+            raise FactoryConfigError(f"gate_rules.{kind}.sets must be a mapping")
+        out: Dict[int, Any] = {}
+        for key, value in sets.items():
+            try:
+                version = int(key)
+            except (TypeError, ValueError):
+                raise FactoryConfigError(
+                    f"gate_rules.{kind}.sets: {key!r} is not a rule set number"
+                ) from None
+            if version <= 1:
+                raise FactoryConfigError(
+                    f"gate_rules.{kind}.sets.{key}: rule set 1 is the rules in force until "
+                    "DX50 and cannot be redefined; later sets start at 2"
+                )
+            if not isinstance(value, dict):
+                raise FactoryConfigError(
+                    f"gate_rules.{kind}.sets.{key} must be a mapping"
+                )
+            out[version] = value
+        return out
+
+    def rule_set_versions(self, kind: str) -> list:
+        """Every rule set a spec of ``kind`` ("screen" | "review") may declare."""
+        return [1] + sorted(self._rule_sets(kind))
+
+    def _rule_set(self, kind: str, version: int) -> Dict[str, Any]:
+        sets = self._rule_sets(kind)
+        raw = sets.get(version)
+        if raw is None:
+            raise FactoryConfigError(
+                f"{kind} rule set {version} is not defined in factory_config.yaml "
+                f"(gate_rules.{kind}.sets); defined: {[1] + sorted(sets)}"
+            )
+        return dict(raw)
+
+    def _current_rules(self, kind: str) -> int:
+        raw = self._rule_block(kind).get("current", 1)
+        if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
+            raise FactoryConfigError(
+                f"gate_rules.{kind}.current must be a rule set number (>= 1), got {raw!r}"
+            )
+        v = int(raw)
+        if v != 1:
+            self._rule_set(kind, v)  # fail fast: the current set must be defined
+        return v
+
+    def screen_rules_version(self) -> int:
+        """The rule set a newly recorded screen must declare (``signal.yaml`` gate_rules)."""
+        return self._current_rules("screen")
+
+    def screen_rules(self, version: int = 1) -> ScreenRules:
+        if version == 1:
+            return SCREEN_RULES_V1
+        raw = self._rule_set("screen", version)
+        try:
+            return ScreenRules(version=version, **raw)
+        except TypeError as exc:
+            raise FactoryConfigError(
+                f"gate_rules.screen.sets.{version}: {exc}"
+            ) from None
+
+    def review_rules_version(self) -> int:
+        """The rule set a newly recorded review must declare (pool manifest gate_rules)."""
+        return self._current_rules("review")
+
+    def review_rules(self, version: int = 1) -> ReviewRules:
+        if version == 1:
+            return REVIEW_RULES_V1
+        raw = self._rule_set("review", version)
+        dd = raw.pop("max_drawdown", None) or {}
+        if not isinstance(dd, dict):
+            raise FactoryConfigError(
+                f"gate_rules.review.sets.{version}.max_drawdown must be a mapping"
+            )
+        dd = dict(dd)
+        if raw:
+            raise FactoryConfigError(
+                f"gate_rules.review.sets.{version}: unknown keys {sorted(raw)}"
+            )
+        try:
+            return ReviewRules(
+                version=version,
+                drawdown_rule=dd.pop("rule", "absolute"),
+                drawdown_reference=dd.pop("reference", "equal_weight_baseline"),
+                max_excess_drawdown=dd.pop("max_excess_drawdown", None),
+                **dd,
+            )
+        except TypeError as exc:
+            raise FactoryConfigError(
+                f"gate_rules.review.sets.{version}.max_drawdown: {exc}"
+            ) from None
+
+    def validate_rule_sets(self) -> None:
+        """Every rule set the config defines parses, and the current ones exist.
+
+        Run when the config loads: a typo in a rule set must never surface only when an
+        old run is replayed under it.
+        """
+        self.screen_rules_version(), self.review_rules_version()
+        for version in self.rule_set_versions("screen"):
+            self.screen_rules(version)
+        for version in self.rule_set_versions("review"):
+            self.review_rules(version)
+
     # -- idea queue (WP-2.4) ------------------------------------------------
     def queue_weights(self) -> Dict[str, float]:
         return {k: float(v) for k, v in self._get("queue_scoring", "weights").items()}
@@ -167,12 +407,17 @@ def _load(path: str) -> FactoryConfig:
     cfg.min_psr(), cfg.min_dsr("novel"), cfg.min_dsr("documented")
     cfg.cost_multiplier_survival(), cfg.max_abs_correlation()
     cfg.kill_thresholds(), cfg.iteration_cap(), cfg.embargo_months()
+    cfg.validate_rule_sets()
     return cfg
 
 
 __all__ = [
     "CONFIG_PATH",
     "EVIDENCE_TIERS",
+    "REVIEW_RULES_V1",
+    "ReviewRules",
+    "SCREEN_RULES_V1",
+    "ScreenRules",
     "FactoryConfig",
     "FactoryConfigError",
     "load_factory_config",

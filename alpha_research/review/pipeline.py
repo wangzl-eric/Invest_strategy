@@ -79,10 +79,15 @@ from alpha_research.backtests.strategies.manifest import (
     StrategyManifest,
     load_manifest,
 )
-from alpha_research.factory.config import FactoryConfig, load_factory_config
+from alpha_research.factory.config import (
+    FactoryConfig,
+    ReviewRules,
+    load_factory_config,
+)
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.quant_data.qc import run_price_qc
 from alpha_research.review.diagnostics import load_extra_prices, review_diagnostics
+from alpha_research.review.drawdown import drawdown_input, relative_drawdown_kill
 from alpha_research.review.engine import (
     BacktestResult,
     equal_weight_baseline,
@@ -615,6 +620,7 @@ def _evaluate_gates(
     config: Optional[FactoryConfig] = None,
     spanning: Optional[Dict[str, Any]] = None,
     paper: Optional[Dict[str, Any]] = None,
+    drawdown: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Candidate->paper gates + kill thresholds, from factory_config.yaml.
 
@@ -623,8 +629,14 @@ def _evaluate_gates(
     PASS when every gate passes, else REVISE. ``paper``: the DX43 kill input
     (``main_table.kill_input``); without it (replays of runs recorded before
     UP-22) the IS/OOS kill reads the walk-forward mean as it did then.
+
+    The book is judged under the review rule set its manifest declares
+    (``gate_rules``, UP-26). Set 1 is what it always was; under a later set the
+    drawdown kill may read ``drawdown`` (``review_drawdown``: the book against its
+    reference), and the result carries ``gate_rules``.
     """
     config = config or load_factory_config()
+    rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
     thr = config.effective_gates(manifest.promotion_rules, manifest.evidence_tier)
     gates: Dict[str, Any] = {}
 
@@ -681,7 +693,13 @@ def _evaluate_gates(
         }
 
     kills = _kill_checks(
-        config.kill_thresholds(), battery, cost_rows, metrics or {}, paper=paper
+        config.kill_thresholds(),
+        battery,
+        cost_rows,
+        metrics or {},
+        paper=paper,
+        rules=rules,
+        drawdown=drawdown,
     )
     all_passed = all(g["passed"] for g in gates.values())
     if any(k["breached"] for k in kills.values()):
@@ -693,6 +711,7 @@ def _evaluate_gates(
         "kills": kills,
         "all_passed": all_passed,
         "verdict": verdict,
+        **({"gate_rules": rules.version} if rules.version > 1 else {}),
     }
 
 
@@ -727,12 +746,19 @@ def _kill_checks(
     cost_rows: List[Dict[str, float]],
     metrics: Dict[str, float],
     paper: Optional[Dict[str, Any]] = None,
+    rules: Optional[ReviewRules] = None,
+    drawdown: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Dict[str, Any]]:
     """Kill thresholds (factory_config gates.kill_thresholds); None = not measurable.
 
     IS/OOS (UP-22, DX43): validation Sharpe ÷ train Sharpe of the fixed split when
     ``paper`` is given (needs a positive train Sharpe); the old walk-forward ratio
     (OOS mean ÷ full Sharpe) is kept beside it as ``walkforward_ratio`` for one release.
+
+    Max drawdown (UP-26, DX50): below the limit is a kill (rule set 1, and any book
+    with a short position). Under ``relative_long_only`` a book that is never short is
+    killed only when it is below the limit and lost more than ``max_excess_drawdown``
+    beyond its reference since the same peak (``review.drawdown``).
     """
     kills: Dict[str, Dict[str, Any]] = {}
     sharpe = metrics.get("sharpe_ratio")
@@ -749,6 +775,12 @@ def _kill_checks(
             "threshold": thresholds["max_drawdown_limit"],
             "breached": mdd < thresholds["max_drawdown_limit"],
         }
+        if rules is not None and rules.drawdown_rule == "relative_long_only":
+            kills["max_drawdown"].update(
+                relative_drawdown_kill(
+                    mdd, thresholds["max_drawdown_limit"], rules, drawdown
+                )
+            )
     row3 = next((r for r in cost_rows if r["cost_multiplier"] == 3.0), None)
     if row3 is not None and "cost_3x_sharpe_min" in thresholds:
         kills["cost_3x_sharpe"] = {
@@ -783,6 +815,110 @@ def _kill_checks(
                 "breached": wf_ratio < thr,
             }
     return kills
+
+
+def review_drawdown(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    weights: pd.DataFrame,
+    primary: BacktestResult,
+    baseline: BacktestResult,
+    benchmark_returns: Optional[pd.Series],
+) -> Optional[Dict[str, Any]]:
+    """The drawdown kill's reference input under this manifest's rule set (UP-26).
+
+    None under the absolute rule (rule set 1). Otherwise the book's net stream against
+    the configured reference over the same days: the equal-weight baseline of its own
+    universe (same engine, costs and rebalance) or the manifest benchmark, buy & hold.
+    """
+    rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
+    limit = config.kill_thresholds().get("max_drawdown_limit")
+    if rules.drawdown_rule != "relative_long_only" or limit is None:
+        return None
+    return drawdown_input(
+        weights,
+        primary.daily_returns,
+        drawdown_reference_returns(rules, baseline, benchmark_returns),
+        limit=limit,
+        reference_name=rules.drawdown_reference,
+    )
+
+
+def drawdown_reference_returns(
+    rules: ReviewRules,
+    baseline: BacktestResult,
+    benchmark_returns: Optional[pd.Series],
+) -> Optional[pd.Series]:
+    """The reference book's daily net returns for the relative drawdown rule."""
+    if rules.drawdown_reference == "equal_weight_baseline":
+        return baseline.daily_returns
+    return benchmark_returns
+
+
+def replay_drawdown(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    weights: pd.DataFrame,
+    primary: BacktestResult,
+    universe_prices: pd.DataFrame,
+    prices: pd.DataFrame,
+    engine_kw,
+) -> Optional[Dict[str, Any]]:
+    """``review_drawdown`` for a replay: rebuilds the baseline and benchmark as the run did."""
+    rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
+    if rules.drawdown_rule != "relative_long_only":
+        return None
+    baseline = equal_weight_baseline(
+        universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
+    )
+    benchmark_returns = None
+    if manifest.benchmark and manifest.benchmark in prices.columns:
+        benchmark_returns = prices[manifest.benchmark].pct_change().dropna()
+    return review_drawdown(
+        manifest, config, weights, primary, baseline, benchmark_returns
+    )
+
+
+def drawdown_rule_lines(row: Dict[str, Any]) -> List[str]:
+    """How the max-drawdown kill was judged, for a run under the relative rule (UP-26).
+
+    Nothing for rule set 1 (the row carries no ``rule``).
+    """
+    if "rule" not in row:
+        return []
+    absolute = "below" if row.get("absolute_breached") else "not below"
+    if row["rule"] != "relative_long_only":
+        return [
+            "",
+            f"Max drawdown: the absolute rule decided ({row.get('note', '')}).",
+        ]
+    excess = row.get("excess_drawdown")
+    excess_s = "n/a (never below the limit)" if excess is None else f"{excess:.3f}"
+    return [
+        "",
+        f"Max drawdown is judged against `{row.get('reference')}` (long-only book): "
+        f"{absolute} the absolute limit; excess drawdown {excess_s} vs a limit of "
+        f"{row.get('max_excess_drawdown')} (a kill needs both). The reference's own max "
+        f"drawdown over the same days: {row.get('reference_max_drawdown'):.3f}.",
+    ]
+
+
+def require_current_review_rules(
+    manifest: StrategyManifest, config: FactoryConfig, *, is_new_spec: bool
+) -> None:
+    """A spec never reviewed before is judged under the config's current rule set (UP-26).
+
+    A spec with a recorded run keeps the rule set it declared (its hash would change
+    otherwise), so its later runs, the final run included, are judged as pre-committed.
+    """
+    current = config.review_rules_version()
+    if is_new_spec and manifest.gate_rules != current:
+        raise ValueError(
+            f"{manifest.strategy_id} declares review rule set {manifest.gate_rules}, but a "
+            f"new spec is judged under rule set {current} (factory_config "
+            f"gate_rules.review.current): set `gate_rules: {current}` in the manifest. An "
+            "earlier rule set is for the runs of a spec first reviewed under it"
+        )
 
 
 def _apply_embargo_check(
@@ -1051,6 +1187,7 @@ def _verdict_markdown(
                 f"| {name} | {k['value']:.3f} | {k['threshold']} | "
                 f"{'❌' if k['breached'] else '✅'} |"
             )
+        lines += drawdown_rule_lines(kills.get("max_drawdown") or {})
     if gate_result.get("provisional_reason"):
         lines += ["", f"**PROVISIONAL:** {gate_result['provisional_reason']}"]
     lines += [
@@ -1328,6 +1465,10 @@ def run_review(
                 manifest.n_trials,
                 exc,
             )
+    if use_ledger:  # UP-26: a new trial is judged under the current rule set
+        require_current_review_rules(
+            manifest, config, is_new_spec=bool(trial.get("is_new_spec", True))
+        )
     cap = config.iteration_cap()
     if trial.get("available") and trial.get("prior_runs_this_version", 0) >= cap:
         if not over_cap_reason:
@@ -1551,6 +1692,9 @@ def run_review(
     spanning = _spanning(
         primary.excess_returns, benchmark_returns, baseline, pool_streams, rf_daily
     )
+    drawdown = review_drawdown(
+        manifest, config, weights, primary, baseline, benchmark_returns
+    )
     gate_result = _evaluate_gates(
         manifest,
         battery,
@@ -1560,6 +1704,7 @@ def run_review(
         config=config,
         spanning=spanning,
         paper=main_table["kill_input"],
+        drawdown=drawdown,
     )
     if final:
         gate_result = _apply_embargo_check(
@@ -1668,6 +1813,18 @@ def run_review(
             run_id, "correlation_matrix.json", correlation_matrix
         )
     run_manager.save_json_artifact(run_id, "spanning.json", spanning)
+    if drawdown is not None:  # UP-26: only under a rule set with the relative rule
+        run_manager.save_json_artifact(run_id, "drawdown_reference.json", drawdown)
+        reference = drawdown_reference_returns(
+            config.review_rules(manifest.gate_rules), baseline, benchmark_returns
+        )
+        if reference is not None:
+            # the stream the kill read, beside daily_returns.parquet. A benchmark stream
+            # carries the price panel's attrs (the opens frame), which pyarrow cannot
+            # write into the file's metadata: save the plain series.
+            saved = reference.reindex(primary.daily_returns.index).to_frame("returns")
+            saved.attrs = {}
+            saved.to_parquet(run_dir / "drawdown_reference.parquet", engine="pyarrow")
     run_manager.save_json_artifact(run_id, "gates.json", gate_result)
     run_manager.save_json_artifact(
         run_id,
@@ -1934,6 +2091,10 @@ __all__ = [
     "default_price_loader",
     "evaluate_gates",
     "execution_setup",
+    "drawdown_rule_lines",
+    "replay_drawdown",
+    "require_current_review_rules",
+    "review_drawdown",
     "futures_returns_index",
     "load_review_data",
     "review_weights",

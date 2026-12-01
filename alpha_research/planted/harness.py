@@ -128,11 +128,35 @@ def bundle_of(path: BasePath, p: Plant, clock: pd.Timestamp) -> SignalBundle:
     )
 
 
-def signal_manifest(path: BasePath, scope: str, label: str) -> SignalManifest:
+def candidate_config(rules_path: str | Path):
+    """The repo's factory config with a candidate ``gate_rules`` block on top (UP-26).
+
+    The file holds the block exactly as it would enter factory_config.yaml. Simulated
+    runs only: a recorded screen or review never takes a config from here.
+    """
+    from alpha_research.factory.config import (
+        FactoryConfig,
+        FactoryConfigError,
+        load_factory_config,
+    )
+
+    block = yaml.safe_load(Path(rules_path).read_text()) or {}
+    if not isinstance(block, dict):
+        raise FactoryConfigError(f"{rules_path}: a gate_rules block must be a mapping")
+    block = block.get("gate_rules", block)
+    cfg = FactoryConfig(raw={**load_factory_config().raw, "gate_rules": block})
+    cfg.validate_rule_sets()  # fail fast on a set that does not parse
+    return cfg
+
+
+def signal_manifest(
+    path: BasePath, scope: str, label: str, gate_rules: int = 1
+) -> SignalManifest:
     return SignalManifest.model_validate(
         {
             "signal_id": f"{SIM_PREFIX}planted_{label}",
             "family": FAMILY,
+            "gate_rules": gate_rules,
             "evidence_tier": "novel",
             "kind": "continuous",
             "scope": scope,
@@ -162,6 +186,53 @@ def _drop(run_dir: Path, keep: bool) -> None:
 # ---------------------------------------------------------------------------
 
 
+SCORE_ACF_LAGS = (1, 5, 21, 63, 126)
+
+
+def score_persistence(score: pd.DataFrame, scope: str) -> Dict[str, Optional[float]]:
+    """Autocorrelation of the score at a few lags, measured the way its scope reads it.
+
+    Time-series: each instrument's own autocorrelation, averaged. Cross-sectional: the
+    mean correlation between the day's cross-section of scores and the one ``k`` days
+    before. Both use only the scores, so a screen could compute them before any label.
+    """
+    out: Dict[str, Optional[float]] = {}
+    for k in SCORE_ACF_LAGS:
+        lagged = score.shift(k)
+        if scope == "cross_sectional":
+            v = score.corrwith(lagged, axis=1).mean()
+        else:
+            v = score.corrwith(lagged, axis=0).mean()
+        out[str(k)] = float(v) if np.isfinite(v) else None
+    return out
+
+
+def save_series(
+    series_dir: Path, label: str, frames: Dict[str, Any], gate_col: str
+) -> Optional[str]:
+    """The run's daily IC and net book returns as one compressed file (UP-26).
+
+    Candidate significance rules (another Newey-West lag, a non-overlapping subsample) are
+    then evaluated on the saved series without running the screen again.
+    """
+    ic = frames.get("ic_daily_primary")
+    sig = frames.get("portfolio_signal")
+    if ic is None or sig is None:
+        return None
+    arrays = {
+        "ic": ic[gate_col].to_numpy(dtype="float32"),
+        "sig_net": sig["net"].to_numpy(dtype="float32"),
+    }
+    for name, frame in frames.items():
+        if name.startswith("baseline_portfolio_"):
+            key = "base_" + name[len("baseline_portfolio_") :]
+            arrays[key] = frame["net"].to_numpy(dtype="float32")
+    series_dir.mkdir(parents=True, exist_ok=True)
+    out = series_dir / f"{label}.npz"
+    np.savez_compressed(out, **arrays)
+    return out.name
+
+
 def run_screen(
     path: BasePath,
     p: Plant,
@@ -170,10 +241,16 @@ def run_screen(
     clock: pd.Timestamp,
     label: str,
     keep: bool = False,
+    series_dir: Optional[Path] = None,
+    config=None,
 ) -> Dict[str, Any]:
+    from alpha_research.factory.config import load_factory_config
     from alpha_research.signals.screen import screen
 
-    m = signal_manifest(path, p.scope, label)
+    # judged under the current screen rule set of the config in force (UP-26)
+    current = (config or load_factory_config()).screen_rules_version()
+    m = signal_manifest(path, p.scope, label, current)
+    frames: Dict[str, Any] = {}
     out = screen(
         m,
         clock=clock,
@@ -182,6 +259,8 @@ def run_screen(
         root=sandbox.dir("signal_runs"),
         bundle=bundle_of(path, p, clock),
         stages=False,
+        frames=frames,
+        config=config,
     )
     _drop(Path(out["artifacts"]), keep)
     checks = out["checks"]
@@ -219,6 +298,19 @@ def run_screen(
         "sharpe_long_only_net": ((long_only or {}).get("net") or {}).get("sharpe"),
         "sharpe_equal_weight": (pf.get("equal_weight_long") or {}).get("sharpe"),
         "verdict_reported": out["verdict"],  # PROVISIONAL: nothing was recorded
+        # UP-26: what a candidate significance rule needs beyond the lag-h t-stat
+        "n_obs": prim.get("n_obs"),
+        "tstat_nonoverlap": prim.get("tstat_nonoverlap"),
+        "n_nonoverlap": prim.get("n_nonoverlap"),
+        "gate_rules": m.gate_rules,
+        "nw_lag": prim.get("nw_lag"),
+        "nonoverlap_pass": (checks.get("nonoverlap") or {}).get("passed"),
+        "score_acf": score_persistence(p.score.loc[:clock], p.scope),
+        "series": (
+            save_series(series_dir, label, frames, out["gate_statistic"])
+            if series_dir is not None
+            else None
+        ),
     }
 
 
@@ -317,7 +409,9 @@ def _loaders(path: BasePath, bars: Dict[str, pd.DataFrame]):
     return price_loader, macro_loader
 
 
-def strategy_manifest(path: BasePath, scope: str, label: str, score_path: Path):
+def strategy_manifest(
+    path: BasePath, scope: str, label: str, score_path: Path, gate_rules: int = 1
+):
     from alpha_research.backtests.strategies.manifest import StrategyManifest
 
     bench = "SIM_SPY" if "SIM_SPY" in path.tickers else path.tickers[0]
@@ -338,11 +432,59 @@ def strategy_manifest(path: BasePath, scope: str, label: str, score_path: Path):
             "backtest_start": str(path.dates[0].date()),
             "n_trials": 1,
             "evidence_tier": "novel",
+            "gate_rules": gate_rules,
             "author": "planted-signal harness (UP-8)",
             "description": BANNER,
             "thesis": THESIS,
         }
     )
+
+
+SIXTY_FORTY = {"SIM_SPY": 0.6, "SIM_IEF": 0.4}
+
+
+def sixty_forty_returns(close: pd.DataFrame) -> Optional[pd.Series]:
+    """Daily returns of a 60/40 mix of the simulated SPY and IEF, rebalanced daily
+    (the price-based mix ``review.portfolio_benchmark`` uses); None without both."""
+    if not set(SIXTY_FORTY) <= set(close.columns):
+        return None
+    return sum(w * close[t].pct_change() for t, w in SIXTY_FORTY.items())
+
+
+def save_review_series(
+    series_dir: Path,
+    label: str,
+    run_dir: Path,
+    benchmark: pd.Series,
+    *,
+    sixty_forty: Optional[pd.Series] = None,
+    rf_daily: Optional[float] = None,
+) -> str:
+    """The book's net returns, the drawdown rule's reference stream (when the run saved
+    one), the benchmark's returns and, where the universe has both legs, a 60/40 mix's, as
+    float32 arrays in ``review_<label>.npz`` (UP-26). ``rf_daily`` is kept for the
+    levered-copy check of the drawdown rule.
+    """
+    net = pd.read_parquet(run_dir / "daily_returns.parquet").iloc[:, 0]
+
+    def aligned(r: pd.Series) -> np.ndarray:
+        return r.reindex(net.index).fillna(0.0).to_numpy(dtype="float32")
+
+    arrays = {
+        "net": net.to_numpy(dtype="float32"),
+        "bench": aligned(benchmark.pct_change()),
+    }
+    if sixty_forty is not None:
+        arrays["mix6040"] = aligned(sixty_forty)
+    if rf_daily is not None:
+        arrays["rf_daily"] = np.array([rf_daily], dtype="float64")
+    ref_path = run_dir / "drawdown_reference.parquet"
+    if ref_path.exists():
+        arrays["ref"] = aligned(pd.read_parquet(ref_path).iloc[:, 0])
+    series_dir.mkdir(parents=True, exist_ok=True)
+    out = series_dir / f"review_{label}.npz"
+    np.savez_compressed(out, **arrays)
+    return out.name
 
 
 def run_review(
@@ -353,7 +495,10 @@ def run_review(
     label: str,
     sweep: bool = True,
     keep: bool = False,
+    series_dir: Optional[Path] = None,
+    config=None,
 ) -> Dict[str, Any]:
+    from alpha_research.factory.config import load_factory_config
     from alpha_research.review.pipeline import run_review as review
     from core.universe import TradableRegistry
 
@@ -361,7 +506,9 @@ def run_review(
     score_dir = sandbox.dir("scores")
     score_path = score_dir / f"{label}.parquet"
     p.score.to_parquet(score_path)
-    manifest = strategy_manifest(path, p.scope, label, score_path)
+    # judged under the current review rule set of the config in force (UP-26)
+    current = (config or load_factory_config()).review_rules_version()
+    manifest = strategy_manifest(path, p.scope, label, score_path, current)
     price_loader, macro_loader = _loaders(path, bars)
     out = review(
         manifest,
@@ -373,6 +520,7 @@ def run_review(
         register=False,
         tearsheet=False,
         tradable_registry=TradableRegistry.allow_all(),
+        factory_config=config,
         sweep=sweep,
         workers=1,
         # The QC preflight looks for vendor glitches; simulated fat tails trip its
@@ -381,6 +529,18 @@ def run_review(
         force=True,
     )
     dsr_at = _dsr_at(Path(out["artifacts"]["run_dir"]) / "daily_returns.parquet")
+    series = (
+        save_review_series(
+            series_dir,
+            label,
+            Path(out["artifacts"]["run_dir"]),
+            bars["close"][manifest.benchmark],
+            sixty_forty=sixty_forty_returns(bars["close"]),
+            rf_daily=path.rf_daily,
+        )
+        if series_dir is not None
+        else None
+    )
     if not keep:
         score_path.unlink(missing_ok=True)
         shutil.rmtree(out["artifacts"]["run_dir"], ignore_errors=True)
@@ -407,6 +567,14 @@ def run_review(
         "replay": _replay_gap(rep),
         "reconciliation": _reconciliation_summary(rec),
         "qc_forced": g.get("forced_reasons") or [],
+        # UP-26: what the drawdown kill read under a later review rule set
+        "gate_rules": manifest.gate_rules,
+        "drawdown_kill": {
+            k: v
+            for k, v in (g["kills"].get("max_drawdown") or {}).items()
+            if k not in ("value", "threshold")
+        },
+        "series": series,
     }
 
 

@@ -26,7 +26,7 @@ import time
 import traceback
 import zlib
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -38,6 +38,7 @@ from alpha_research.planted.universes import UNIVERSES
 
 SCOPES = ("time_series", "cross_sectional")
 ICS = (0.02, 0.03, 0.05, 0.08)
+DEFAULT_SEED = 20261116
 
 
 @dataclass
@@ -53,8 +54,18 @@ class StudyConfig:
     regime_duration: float = 126.0  # conditional plants: mean regime spell
     n_pilots: int = 3
     workers: int = 6
-    seed: int = 20261116
+    seed: int = DEFAULT_SEED
     stages: Tuple[str, ...] = ("screen", "condition", "review", "pnl")
+    # UP-26: keep each screen's daily IC and net book returns under <root>/series/
+    save_series: bool = False
+    # UP-26: a YAML file with a candidate ``gate_rules`` block; the study's screens and
+    # reviews are then judged under its current rule sets (None: the repo's config)
+    rules: Optional[str] = None
+    # UP-26: every time-series score shifted up by this many of its standard deviations.
+    # With no planted edge that is a second null: a score that is long most of the time
+    # and has no timing skill, so it earns the market's drift and nothing else. (A
+    # cross-sectional score is demeaned each day; a shift does nothing to it.)
+    score_bias: float = 0.0
 
     @property
     def root(self) -> Path:
@@ -65,6 +76,16 @@ class StudyConfig:
 
 def path_seed(cfg: StudyConfig, universe: str, rep: int) -> int:
     return cfg.seed + 1000 * (zlib.crc32(universe.encode()) % 997) + rep
+
+
+def plant_seed(cfg: StudyConfig, rep: int) -> int:
+    """The seed of the planted score's own noise.
+
+    The default study seed keeps ``rep`` (the UP-8 draws reproduce). Any other study seed
+    moves the score noise along with the market path, so a study run to confirm a choice
+    made on an earlier one shares no draw with it (UP-26).
+    """
+    return rep if cfg.seed == DEFAULT_SEED else cfg.seed * 1000 + rep
 
 
 # ---------------------------------------------------------------------------
@@ -121,6 +142,17 @@ def calibration(
 # One job: one universe, one replicate
 # ---------------------------------------------------------------------------
 
+BIAS_STAGES = ("screen", "review")  # what a long-biased study may run
+
+
+def with_bias(p: Any, bias: float) -> Any:
+    """``p`` with its time-series score shifted up by ``bias`` (UP-26). The planted push is
+    untouched, so the edge, if any, is the same; a cross-sectional plant comes back as is.
+    """
+    if not bias or p.scope != "time_series":
+        return p
+    return replace(p, score=p.score + bias)
+
 
 def run_job(
     cfg: StudyConfig, universe: str, rep: int, cal: Dict[str, Any]
@@ -135,6 +167,8 @@ def run_job(
     from alpha_research.signals.screen import embargo_cutoff
 
     clock = embargo_cutoff()
+    config = H.candidate_config(cfg.rules) if cfg.rules else None
+    series_dir = (cfg.root / "series") if cfg.save_series else None
     model = MarketModel.for_universe(universe)
     seed = path_seed(cfg, universe, rep)
     path = model.simulate(sim_dates(clock), seed=seed)
@@ -154,12 +188,22 @@ def run_job(
                 "n_instruments": len(path.tickers),
             }
             label = f"{universe}_{scope[:2]}_{int(ic * 1000):03d}_{rep:03d}"
-            kw = dict(half_life=cfg.half_life, seed=rep)
-            p = plant(path, scope, k, **kw)
+            kw = dict(half_life=cfg.half_life, seed=plant_seed(cfg, rep))
+            p = with_bias(plant(path, scope, k, **kw), cfg.score_bias)
+            if cfg.score_bias:
+                base["score_bias"] = cfg.score_bias
             stages = []
             if "screen" in cfg.stages:
                 stages.append(
-                    lambda: H.run_screen(path, p, sandbox, clock=clock, label=label)
+                    lambda: H.run_screen(
+                        path,
+                        p,
+                        sandbox,
+                        clock=clock,
+                        label=label,
+                        series_dir=series_dir,
+                        config=config,
+                    )
                 )
             if "condition" in cfg.stages:
                 pc = plant(
@@ -177,7 +221,16 @@ def run_job(
                 )
             if rep < cfg.review_reps:
                 if "review" in cfg.stages:
-                    stages.append(lambda: H.run_review(path, p, sandbox, label=label))
+                    stages.append(
+                        lambda: H.run_review(
+                            path,
+                            p,
+                            sandbox,
+                            label=label,
+                            series_dir=series_dir,
+                            config=config,
+                        )
+                    )
                 if "pnl" in cfg.stages:
                     stages.append(lambda: H.pnl_check(path, p))
             for fn in stages:
@@ -210,10 +263,19 @@ def jobs(cfg: StudyConfig) -> List[Tuple[str, int]]:
 
 def run(cfg: StudyConfig, *, max_jobs: Optional[int] = None) -> Path:
     """Run (or resume) the study; returns the ``results.jsonl`` path."""
+    if cfg.score_bias and not set(cfg.stages) <= set(BIAS_STAGES):
+        raise ValueError(
+            f"a long-biased study runs {BIAS_STAGES} only (the conditional plant and the "
+            f"P&L truth check are built for the unshifted score), got {cfg.stages}"
+        )
     root = cfg.root
     root.mkdir(parents=True, exist_ok=True)
     (root / "SIMULATED.txt").write_text(BANNER + "\n")
     (root / "config.json").write_text(json.dumps(asdict(cfg), indent=1))
+    if (
+        cfg.rules
+    ):  # the candidate block the study was judged under, kept with its results
+        (root / "gate_rules.yaml").write_text(Path(cfg.rules).read_text())
     out = root / "results.jsonl"
     done = set()
     if out.exists():
@@ -284,7 +346,10 @@ def screen_pass_at(df: pd.DataFrame, n_trials: int) -> pd.Series:
     fdr = (df["p"].astype(float) * n_trials).clip(upper=1.0) <= df["p_max"].astype(
         float
     )
-    return fdr & df["baselines_pass"].astype(bool) & df["half_life_pass"].astype(bool)
+    out = fdr & df["baselines_pass"].astype(bool) & df["half_life_pass"].astype(bool)
+    if "nonoverlap_pass" in df:  # a later screen rule set's fourth check (UP-26)
+        out &= df["nonoverlap_pass"].map(lambda v: True if pd.isna(v) else bool(v))
+    return out
 
 
 def summarise(df: pd.DataFrame) -> Dict[str, pd.DataFrame]:
@@ -468,6 +533,27 @@ def detectable(tabs: Dict[str, pd.DataFrame], level: float = 0.8) -> pd.DataFram
     return pd.DataFrame(rows)
 
 
+def judged_under(cfg: StudyConfig) -> str:
+    """One sentence naming the candidate rule sets a study was judged under (UP-26), from
+    the block ``run`` kept beside its results; empty for a study under the repo's config.
+    """
+    path = cfg.root / "gate_rules.yaml"
+    if not path.exists():
+        return ""
+    import yaml
+
+    block = yaml.safe_load(path.read_text()) or {}
+    block = block.get("gate_rules", block)
+    current = {
+        kind: (block.get(kind) or {}).get("current", 1) for kind in ("screen", "review")
+    }
+    return (
+        " Judged under the candidate gate rules kept beside the results "
+        f"(`gate_rules.yaml`: screen rule set {current['screen']}, review rule set "
+        f"{current['review']}), not under the rules in force."
+    )
+
+
 def render(tabs: Dict[str, pd.DataFrame], cfg: StudyConfig) -> str:
     """The generated results file (tables only; the plain-language report is separate)."""
 
@@ -487,7 +573,7 @@ def render(tabs: Dict[str, pd.DataFrame], cfg: StudyConfig) -> str:
         f"{cfg.review_reps} reviewed; signal half-life {cfg.half_life:g} sessions; "
         f"conditional regime spell {cfg.regime_duration:g} sessions. `power` = share of "
         "runs whose checks all pass (the verdict a recorded run would get); "
-        "`target_ic = 0` rows are the false-positive rate.",
+        "`target_ic = 0` rows are the false-positive rate." + judged_under(cfg),
         "",
         "## Smallest planted IC detected 80 % of the time",
         md(tabs.get("detectable")),
@@ -525,9 +611,11 @@ __all__ = [
     "StudyConfig",
     "calibration",
     "detectable",
+    "judged_under",
     "report",
     "run",
     "run_job",
     "screen_pass_at",
     "summarise",
+    "with_bias",
 ]

@@ -1,0 +1,43 @@
+# 2026-12-01: UP-26 (owner decision DX50) — CANDIDATE gate rule sets. NOT IN FORCE.
+#
+# This file is not read by any recorded screen or review. It is the block as it would
+# enter alpha_research/research/factory/factory_config.yaml (owner-only), used only to
+# judge simulated runs:
+#
+#   python -m alpha_research.planted run --name up26_confirm_ts --seed 25261116 \
+#       --rules docs/calibration/UP-26_candidate_gate_rules.yaml --save-series ...
+#
+# Values chosen on the planted-signal studies `up26_cal`, `up26_cal_b10` and
+# `up26_cal_b20`, then run on fresh seeds (`up26_confirm_*`); evidence in
+# docs/calibration/UP-26_gate_settings_calibration.md.
+# Rule set 1 (the rules in force until the owner confirms these values) lives in code:
+# alpha_research/factory/config.py SCREEN_RULES_V1 / REVIEW_RULES_V1.
+gate_rules:
+  screen:
+    current: 2
+    sets:
+      2:
+        # setting 1(b): a time-series spec is judged against its baselines on spanning
+        # alpha alone (set 1 also asks its raw IC to beat each baseline's). One
+        # regression of its book on the baseline books together; the alpha's HAC t must
+        # clear the one-sided 5% point. This bar is the tightening that goes with 1(b):
+        # the BH-adjusted p limit stays quick_screen.bh_adjusted_p_max for both scopes.
+        time_series_baseline_rule: spanning_joint
+        time_series_spanning_min_tstat: 1.645
+        # setting 2(b): the Newey-West lag of the IC t-stat follows the IC series' own
+        # persistence (Andrews 1991 AR(1) plug-in, never below the horizon h)
+        ic_tstat_method: newey_west_andrews
+        # setting 2(c): second gate, the plain t of the non-overlapping subsample
+        # (one-sided 10% point)
+        nonoverlap_tstat_min: 1.282
+  review:
+    current: 2
+    sets:
+      2:
+        # setting 5(b): a never-short book is killed on drawdown only when it is below
+        # kill_thresholds.max_drawdown_limit AND has lost more than this beyond its
+        # reference since the same peak. Books with any short keep the absolute rule.
+        max_drawdown:
+          rule: relative_long_only
+          reference: equal_weight_baseline
+          max_excess_drawdown: -0.10

@@ -43,6 +43,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from alpha_research.factory.config import SCREEN_RULES_V1, ScreenRules
 from alpha_research.signals.bundle import SignalBundle, returns_index
 from alpha_research.signals.features.price import realized_vol, trailing_return, xs_rank
 from alpha_research.signals.spec import HORIZONS, SignalManifest
@@ -186,11 +187,48 @@ def _plain_t(x: pd.Series) -> Optional[float]:
     return float(x.mean() / (x.std(ddof=1) / np.sqrt(len(x))))
 
 
-def ic_summary(ic: pd.DataFrame, h: int) -> Dict[str, Any]:
+# Andrews & Monahan (1992): keep the plug-in bandwidth away from a unit root
+ANDREWS_RHO_CAP = 0.97
+
+
+def andrews_lag(x: np.ndarray, floor: int) -> int:
+    """Newey-West lag from the series' own persistence, never below ``floor``.
+
+    Andrews (1991) plug-in bandwidth for the Bartlett kernel under an AR(1) fit:
+    ``1.1447 * (alpha * n) ** (1/3)`` with ``alpha = 4 rho^2 / (1 - rho^2)^2`` and ``rho``
+    the lag-1 autocorrelation of ``x``. A slow score makes the daily IC of an h-day label
+    persistent, and a lag of h then understates the variance of its mean (UP-8 §2).
+    """
+    x = np.asarray(x, dtype=float)
+    x = x[np.isfinite(x)]
+    n = len(x)
+    if n < 3:
+        return int(floor)
+    e = x - x.mean()
+    denom = float(e @ e)
+    rho = float(e[1:] @ e[:-1]) / denom if denom > 0 else 0.0
+    rho = min(max(rho, 0.0), ANDREWS_RHO_CAP)
+    alpha = 4.0 * rho**2 / (1.0 - rho**2) ** 2
+    return max(int(floor), int(np.ceil(1.1447 * (alpha * n) ** (1.0 / 3.0))))
+
+
+def ic_lag(series: pd.Series, h: int, method: str = "newey_west_lag_h") -> int:
+    """The Newey-West lag of an IC t-stat under ``quick_screen``'s method (UP-26)."""
+    if method == "newey_west_lag_h":
+        return h
+    if method == "newey_west_andrews":
+        return andrews_lag(series.dropna().to_numpy(), floor=h)
+    raise ValueError(f"unknown ic_tstat_method {method!r}")
+
+
+def ic_summary(
+    ic: pd.DataFrame, h: int, method: str = "newey_west_lag_h"
+) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
     for col in ("ic", "rank_ic"):
         series = ic[col].dropna()
-        test = hac_mean_test(series, lag=h)
+        lag = ic_lag(series, h, method)
+        test = hac_mean_test(series, lag=lag)
         out[col] = {
             **test,
             "std": float(series.std()) if len(series) > 1 else None,
@@ -198,6 +236,8 @@ def ic_summary(ic: pd.DataFrame, h: int) -> Dict[str, Any]:
             "tstat_nonoverlap": _plain_t(series.iloc[::h]),
             "n_nonoverlap": int(len(series.iloc[::h])),
         }
+        if method != "newey_west_lag_h":  # rule set 1 keeps its exact keys
+            out[col]["nw_lag"] = int(lag)
     return out
 
 
@@ -443,6 +483,16 @@ def _residualise(
 # ---------------------------------------------------------------------------
 
 
+def screen_rules_for(manifest: Any) -> ScreenRules:
+    """The rule set a spec declares; set 1 needs no config (UP-26)."""
+    version = int(getattr(manifest, "gate_rules", 1) or 1)
+    if version == 1:
+        return SCREEN_RULES_V1
+    from alpha_research.factory.config import load_factory_config
+
+    return load_factory_config().screen_rules(version)
+
+
 def evaluate(
     manifest: SignalManifest,
     bundle: SignalBundle,
@@ -450,15 +500,20 @@ def evaluate(
     *,
     cost_bps: float = 5.0,
     capture: Optional[Callable[[str, Any], None]] = None,
+    rules: Optional[ScreenRules] = None,
 ) -> Dict[str, Any]:
     """Run the full battery; returns a JSON-serialisable dict (``signal_eval.json``).
 
     ``capture(name, frame)``, when given, receives the intermediate frames the battery
     builds (labels, daily IC, portfolio returns) for the research pack's stages (WP-2.8);
     it never changes a number.
+
+    ``rules`` is the screen rule set (UP-26); by default the one the spec declares
+    (``gate_rules``). Under set 1 the output is what it always was, key for key.
     """
     from alpha_research.backtests.stats.spanning import spanning_alpha
 
+    rules = rules or screen_rules_for(manifest)
     rec = capture or (lambda name, value: None)
     universe = list(manifest.target_universe)
     scope, kind, h = manifest.scope, manifest.kind, manifest.primary_horizon
@@ -475,7 +530,8 @@ def evaluate(
     rec("open_to_open", r_oo)
 
     horizons = {
-        str(k): ic_summary(daily_ic(scores, fwd[k], scope), k) for k in HORIZONS
+        str(k): ic_summary(daily_ic(scores, fwd[k], scope), k, rules.ic_tstat_method)
+        for k in HORIZONS
     }
     primary_ic = daily_ic(scores, fwd[h], scope)
     rec("ic_daily_primary", primary_ic)
@@ -550,6 +606,8 @@ def evaluate(
     base = baseline_scores(bundle, universe, scope, asset)
     base_rows: Dict[str, Any] = {}
     regressors: Dict[str, pd.Series] = {}
+    baseline_rule = rules.baseline_rule(scope)  # ic_and_spanning under rule set 1
+    min_t = rules.spanning_min_tstat(scope)  # 0 under rule set 1
     for name, b in base.items():
         b = b.reindex(scores.index)
         b_ic = daily_ic(b, fwd[h], scope)
@@ -581,22 +639,36 @@ def evaluate(
         )
         s_mean = float(primary_ic[gate_col].mean())
         ic_ok = b_mean is None or s_mean > b_mean
-        span_ok = (not span.get("available")) or span["alpha_tstat"] > 0
+        span_ok = (not span.get("available")) or span["alpha_tstat"] > min_t
+        if baseline_rule != "ic_and_spanning" and not degenerate:
+            # the alpha is the only evidence under these rules: a baseline that holds
+            # positions but has no regression is not beaten (fail closed)
+            span_ok = bool(span.get("available")) and span["alpha_tstat"] > min_t
         base_rows[name] = {
             "ic_mean": b_mean,
             "spanning": span,
-            "beaten": bool(ic_ok and span_ok),
+            "beaten": bool(
+                (ic_ok and span_ok) if baseline_rule == "ic_and_spanning" else span_ok
+            ),
         }
+        if rules.version > 1:  # what the rule read; rule set 1 keeps its exact keys
+            base_rows[name]["ic_beaten"] = bool(ic_ok)
+            base_rows[name]["spanning_beaten"] = bool(span_ok)
     resid = _residualise(
         scores, {k: v.reindex(scores.index) for k, v in base.items()}, scope
     )
     rec("residual_scores", resid)
-    incremental = ic_summary(daily_ic(resid, fwd[h], scope), h)
+    incremental = ic_summary(daily_ic(resid, fwd[h], scope), h, rules.ic_tstat_method)
     joint = (
         spanning_alpha(sig_pf["net"], regressors)
         if regressors
         else {"available": False, "reason": "no usable baselines"}
     )
+    if baseline_rule == "spanning_joint":
+        # one alpha, against the baselines together: every baseline is beaten or none is
+        joint_ok = bool(joint.get("available")) and joint["alpha_tstat"] > min_t
+        for row in base_rows.values():
+            row["beaten"] = joint_ok
 
     return {
         "signal_id": manifest.signal_id,
@@ -604,6 +676,12 @@ def evaluate(
         "scope": scope,
         "kind": kind,
         **({"asset_class": asset} if asset != "etf" else {}),
+        **({"gate_rules": rules.version} if rules.version > 1 else {}),
+        **(
+            {"baseline_rule": {"rule": baseline_rule, "spanning_min_tstat": min_t}}
+            if rules.version > 1
+            else {}
+        ),
         "primary_horizon": h,
         "rebalance_days": rb,
         "gate_statistic": gate_col,
@@ -630,6 +708,7 @@ def evaluate(
 
 __all__ = [
     "adjusted_open",
+    "andrews_lag",
     "daily_ic",
     "decay",
     "evaluate",
@@ -637,10 +716,12 @@ __all__ = [
     "forward_excess_returns",
     "futures_label_index",
     "hac_mean_test",
+    "ic_lag",
     "ic_summary",
     "label_index",
     "label_rf",
     "portfolio_returns",
     "long_only_book",
     "positions",
+    "screen_rules_for",
 ]
