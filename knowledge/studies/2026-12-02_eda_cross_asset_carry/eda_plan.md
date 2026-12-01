@@ -19,7 +19,7 @@ From the card's thesis, in four links:
 **Definitions, fixed here.**
 - *Roots:* CL, NG, GC, SI, HG, ZC, ZS, ZW, ES, NQ, RTY, SDA, ZN, ZQ, SR3. RTY from 2017-07-10 (FUT-KI-2). Every root from its first chain date otherwise.
 - *Carry:* the `carry` field of `curve_features` (point-in-time chain). A month-end value is the last non-missing value of the month, in a month with at least 15 sessions that have one.
-- *Score:* mean of the last 12 month-end carry values (at least 10 present), divided by the standard deviation of the root's daily returns of the front contract held at the previous session over 252 sessions (at least 230 present). Returns come from `continuous_returns` on the chain, not from `futures_returns`, which raises for roots with no EIA series.
+- *Score:* mean of the last 12 month-end carry values (at least 10 present), divided by the standard deviation over 252 sessions (at least 230 present) of the root's daily held-contract returns. *Held-contract returns*, here and in every row below, are `continuous_returns` of the platform's rolled series on the chain, not the front leg of `curve_features` and not `futures_returns`, which raises for roots with no EIA series.
 - *Scored month:* a month-end with a score for at least 8 roots. A root that is scored in fewer than half of the scored months since its first score is reported and kept.
 - *Classes:* energy (CL, NG), metals (GC, SI, HG), grains (ZC, ZS, ZW), equity (ES, NQ, RTY, SDA), rates (ZN, ZQ, SR3).
 
