@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-01: UP-24 research lead first run (catch-up) — week-1 plan G1-G8, trial cap 1; FRED 2026-11-30 re-ingest signed off at WARN (DX47); UP-25 lens rule (DX48)
 # 2026-12-01: UP-24 (DX44) go-live — Notion cleaned up for the research lead, three replaced tasks disabled, owner Goal rows still taken at the next run; first lead run set for 09:00 SGT
 # 2026-12-01: RF-AUTO run 24 am — IDEA-063 EDA (DX42): TIPS liquidity discount real but rare (2 squeezes in 20 years); card stays closed at triage, no trial
 # 2026-11-30: UP-25 / DX45 designed — discovery EDA: a lens-driven scan on discovery data as a second source of cards, judged on separate confirmation data (design only)
@@ -2802,4 +2803,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lesson: a state signal (low breakeven) built to catch an event premium (a funding squeeze) mostly marks something else; check which leg moved before counting episodes. Extends VERDICT-016 (few independent episodes) and the IDEA-058 EDA (test the pressure link directly).
 - Process audit: RED, checks 5 (6 research packs fail: 2 fingerprint mismatches, 4 edited replay cells) and 6 (main checkout 7 behind); 4b not run by design (DX44).
 - Files modified: knowledge/studies/2026-12-01_eda_idea063_tips_liquidity/ (new), knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md, this tracker
+- Status: COMPLETE
+
+### 2026-12-01 — UP-24 (DX44): research lead, first run (catch-up for the week of 2026-11-30)
+- No plan was in force, so the Tuesday run did the full weekly run. Plan: trial cap 1, research/build 50/50, goals G1-G8 (power number on every open card; two cards for wide cross-sections + one EDA; audit check 5; UP-25 scan toolkit step 1; PP-010, PP-011, PP-018). Decisions DX47-DX49 (Made by Lead).
+- Why cap 1: on the UP-8 curves an IC of 0.02 passes 15% on 12 names, 20% on 18 and 45% on 104; a time-series test at IC 0.05 passes 10%. Every queued card is time-series or a narrow cross-section, so no card reaches the 20% bar; 0 of the 21 trials of the last 6 weeks were powered.
+- Data: FRED re-ingest of 2026-11-30 (45 series incl. DFII10, EXPINF10YR) signed off at WARN, no FAIL (DX47); recorded in docs/data/ledger.jsonl.
+- UP-25: the lead approves each lens in the weekly plan; the executors run scans (DX48). Owner-only questions asked: UP-8 gate settings (decision pack in Notion) and the UP-21 re-run / EDA-window rules.
+- Process audit: RED — 2 failed, 5 passed (check 5: 6 research packs; check 6: main checkout behind). PR #160 merged on green CI.
+- Files modified: docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md (generated), this tracker
 - Status: COMPLETE
