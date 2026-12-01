@@ -202,9 +202,32 @@ to this run.
 """
 
 
+# UP-26: under a later screen rule set the IC t-stat's Newey-West lag follows the spec's
+# rule set, so the IC cell shows what the battery reads. Rule set 1 packs keep LABELS and
+# the section text exactly (a pack's replay cells are compared with today's template).
+LABELS_RULES = LABELS.replace(
+    "display(pd.DataFrame(ic_summary(ic, h)).T)\n",
+    "from alpha_research.signals.evaluate import screen_rules_for\n"
+    "display(pd.DataFrame(ic_summary(ic, h, screen_rules_for(manifest).ic_tstat_method)).T)\n",
+)
+assert LABELS_RULES != LABELS
+IC_TEXT = (
+    "## 3 · Labels and daily IC\n\nThe gate statistic is the time-series IC "
+    "(an undemeaned pooled correlation) for `time_series` specs and the rank IC "
+    "for `cross_sectional` ones; its t-stat is Newey–West with lag $h$."
+)
+IC_TEXT_RULES = (
+    "## 3 · Labels and daily IC\n\nThe gate statistic is the time-series IC "
+    "(an undemeaned pooled correlation) for `time_series` specs and the rank IC "
+    "for `cross_sectional` ones; its t-stat is Newey–West with the lag of the spec's "
+    "screen rule set (`gate_rules`; `nw_lag` in the table)."
+)
+
+
 def screen_notebook(
     spec_rel: str, manifest, recorded: Dict[str, Any]
 ) -> nbformat.NotebookNode:
+    rules_v1 = getattr(manifest, "gate_rules", 1) == 1
     fp = recorded["fingerprint"]
     title = f"# Replay · {manifest.signal_id}"
     ideas = ", ".join(manifest.idea_ids) or "—"
@@ -228,12 +251,8 @@ def screen_notebook(
         new_markdown_cell("## 2 · Signal construction"),
         new_code_cell(SIGNAL_SRC),
         new_code_cell(SIGNAL_RUN),
-        new_markdown_cell(
-            "## 3 · Labels and daily IC\n\nThe gate statistic is the time-series IC "
-            "(an undemeaned pooled correlation) for `time_series` specs and the rank IC "
-            "for `cross_sectional` ones; its t-stat is Newey–West with lag $h$."
-        ),
-        new_code_cell(LABELS),
+        new_markdown_cell(IC_TEXT if rules_v1 else IC_TEXT_RULES),
+        new_code_cell(LABELS if rules_v1 else LABELS_RULES),
         new_markdown_cell(
             "## 4 · Evaluation battery\n\nBaselines, folds, decay, spanning α."
         ),

@@ -147,6 +147,10 @@ def replay_review(run_id: str, manifest=None) -> ReviewReplay:
         config=config,
         spanning=_read(run, "spanning.json"),
         paper=_paper_kill_input(run, primary),
+        # UP-26: None under rule set 1; rebuilt from the replayed streams otherwise
+        drawdown=P.replay_drawdown(
+            manifest, config, weights, primary, up, data["prices"], engine_kw
+        ),
     )
     return ReviewReplay(
         run_id,
@@ -175,6 +179,16 @@ def _paper_kill_input(run: Path, primary) -> Optional[Dict[str, Any]]:
     return kill_input(primary.excess_returns)
 
 
+KILL_RULE_KEYS = (
+    "rule",
+    "absolute_breached",
+    "reference",
+    "excess_drawdown",
+    "max_excess_drawdown",
+    "reference_max_drawdown",
+)
+
+
 def gate_table(gates: Dict[str, Any]) -> Dict[str, Any]:
     """What must match between a replay and the recorded run: every gate and kill."""
     return {
@@ -191,6 +205,8 @@ def gate_table(gates: Dict[str, Any]) -> Dict[str, Any]:
                 "breached": g.get("breached"),
                 "value": g.get("value"),
                 "threshold": g.get("threshold"),
+                # UP-26: what a later rule set's drawdown kill read (absent under set 1)
+                **{x: g[x] for x in KILL_RULE_KEYS if x in g},
             }
             for k, g in gates.get("kills", {}).items()
         },
@@ -494,6 +510,23 @@ print(f"final verdict (as recorded): {saved['verdict']}")
 """
 
 
+# UP-26: a run under a later review rule set also rebuilds the drawdown kill's reference
+# input. Rule set 1 runs keep VERDICT exactly (a pack's replay cells are compared with
+# today's template).
+VERDICT_RULES = VERDICT.replace(
+    """                         paper=(kill_input(primary.excess_returns)
+                                if (run / "main_table.json").exists() else None))
+""",
+    """                         paper=(kill_input(primary.excess_returns)
+                                if (run / "main_table.json").exists() else None),
+                         # UP-26: this run's rule set judges the drawdown against a reference
+                         drawdown=P.replay_drawdown(manifest, config, weights, primary,
+                                                    universe_prices, prices, engine_kw))
+""",
+)
+assert VERDICT_RULES != VERDICT
+
+
 def review_notebook(snapshot_rel: str, run_id: str, manifest, recorded: Dict[str, Any]):
     from nbformat.v4 import new_code_cell, new_markdown_cell
 
@@ -526,7 +559,9 @@ def review_notebook(snapshot_rel: str, run_id: str, manifest, recorded: Dict[str
         new_markdown_cell("## 4 · Rigor battery"),
         new_code_cell(BATTERY),
         new_markdown_cell("## 5 · Gates and verdict"),
-        new_code_cell(VERDICT),
+        new_code_cell(
+            VERDICT if getattr(manifest, "gate_rules", 1) == 1 else VERDICT_RULES
+        ),
         new_markdown_cell(nbk.EXPLORE),
         new_code_cell(nbk.EXPLORE_START),
     ]
@@ -563,6 +598,7 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
         _save_png,
         thesis_section,
     )
+    from alpha_research.review.pipeline import drawdown_rule_lines
 
     rec = store.manifest()
     fp = rec["fingerprint"]
@@ -655,6 +691,8 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
             f"| {k} | {_f(x['value'])} | {_f(x.get('threshold'))} | {_f(x['breached'])} |"
             for k, x in g["kills"].items()
         ],
+        # UP-26: how a later rule set judged the drawdown (nothing under rule set 1)
+        *drawdown_rule_lines(g["kills"].get("max_drawdown") or {}),
         "",
         f"Compliance: {'all traded instruments tradable' if v['compliance_passed'] else 'see the run'}"
         + (

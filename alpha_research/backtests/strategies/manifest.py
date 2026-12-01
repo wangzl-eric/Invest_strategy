@@ -220,6 +220,11 @@ class StrategyManifest(BaseModel):
     # A research-only book: verdict RESEARCH_ONLY, never promoted past candidate
     # (the pool refuses, fail closed). Metadata, not in the spec hash.
     research_only: bool = False
+    # UP-26 (DX50): the review rule set this book is judged under (factory_config
+    # ``gate_rules.review``). 1 = the rules in force until DX50. A new spec must declare
+    # the config's current set; a spec keeps its set for life, so its recorded runs
+    # replay to their verdicts. In the spec hash when > 1.
+    gate_rules: int = 1
     # v2 composite blocks (WP-2.3); absent on v1 manifests
     signals: List[SignalRef] = Field(default_factory=list)
     combine: Optional[CombineSpec] = None
@@ -330,6 +335,13 @@ class StrategyManifest(BaseModel):
             raise ValueError("n_trials must be >= 1")
         return v
 
+    @field_validator("gate_rules")
+    @classmethod
+    def _check_gate_rules(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("gate_rules must be >= 1")
+        return v
+
     @property
     def trade_universe(self) -> List[str]:
         """Instruments the strategy trades (alias of ``universe``)."""
@@ -358,6 +370,10 @@ class StrategyManifest(BaseModel):
             data.pop("futures_roots", None)
         if not data.get("research_only"):
             data.pop("research_only", None)
+        if (
+            data.get("gate_rules") == 1
+        ):  # rule set 1 manifests stay as they were written
+            data.pop("gate_rules")
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:

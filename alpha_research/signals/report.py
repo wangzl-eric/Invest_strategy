@@ -15,6 +15,49 @@ def _pct(x: Optional[float]) -> str:
     return "—" if x is None else f"{x:.1%}"
 
 
+def baseline_rule_cells(r: Dict[str, Any]) -> Optional[List[str]]:
+    """``[value, threshold]`` describing how a later rule set judged the baselines
+    (the battery's ``baseline_rule``, UP-26); None under rule set 1."""
+    rule = r.get("baseline_rule") or {}
+    name, min_t = rule.get("rule"), rule.get("spanning_min_tstat")
+    if name == "spanning_joint":
+        joint = r.get("spanning_vs_baselines") or {}
+        value = (
+            f"joint spanning α t {_f(joint.get('alpha_tstat'), '.2f')}"
+            if joint.get("available")
+            else "no joint spanning regression"
+        )
+        return [value, f"> {min_t:g} against the baselines together"]
+    if name == "spanning_only":
+        return ["see Baselines", f"spanning α t > {min_t:g} against each baseline"]
+    if name == "ic_and_spanning":
+        return [
+            "see Baselines",
+            f"IC above each baseline's and spanning α t > {min_t:g} against each",
+        ]
+    return None
+
+
+def rule_set_lines(r: Dict[str, Any], mark: Dict[bool, str]) -> List[str]:
+    """Rows a later screen rule set adds to the gates table (UP-26); none under set 1."""
+    c = r["checks"]
+    lines: List[str] = []
+    cells = baseline_rule_cells(r)
+    if cells:
+        lines.append(f"| Baseline rule | {cells[0]} | {cells[1]} | — |")
+    if "nonoverlap" in c:
+        lines.append(
+            f"| Non-overlapping t | {_f(c['nonoverlap']['value'], '.2f')} | "
+            f"≥ {c['nonoverlap']['threshold']} | {mark[c['nonoverlap']['passed']]} |"
+        )
+    if r.get("gate_rules", 1) != 1:
+        lag = (r.get("primary") or {}).get("nw_lag")
+        lines.append(
+            f"| Rule set | {r['gate_rules']} | NW lag {lag if lag is not None else '—'} | — |"
+        )
+    return lines
+
+
 def render_verdict(
     m: SignalManifest, r: Dict[str, Any], paper: Optional[List[str]] = None
 ) -> str:
@@ -44,6 +87,7 @@ def render_verdict(
         f"all of {', '.join(c['baselines']['required'])} | {mark[c['baselines']['passed']]} |",
         f"| IC half-life (days) | {_f(c['half_life']['value'], '.1f') if c['half_life']['value'] is not None else '> 126'} | "
         f"≥ {c['half_life']['threshold']} | {mark[c['half_life']['passed']]} |",
+        *rule_set_lines(r, mark),
         "",
         f"Primary {gate}: mean {_f(p['mean'], '.4f')}, NW t {_f(p['tstat'], '.2f')} "
         f"(non-overlapping t {_f(p['tstat_nonoverlap'], '.2f')}, n = {p['n_nonoverlap']}), "

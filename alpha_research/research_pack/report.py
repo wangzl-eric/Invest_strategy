@@ -18,6 +18,7 @@ from PIL import Image
 
 from alpha_research.research_pack import plots
 from alpha_research.research_pack.stages import StageStore
+from alpha_research.signals.report import baseline_rule_cells
 
 
 def _save_png(fig, path: Path) -> None:
@@ -97,6 +98,7 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
     checks = saved["checks"]
     verdict = saved["verdict"]
     sample = battery["sample"]
+    rule_cells = baseline_rule_cells(battery)  # None under screen rule set 1
     prereg = (
         "preregistration.md" if (spec_dir / "preregistration.md").exists() else None
     )
@@ -148,6 +150,21 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         f"{', '.join(checks['baselines']['required'])} | {_f(checks['baselines']['passed'])} |",
         f"| IC half-life | {_half_life(checks['half_life']['value'])} | ≥ {checks['half_life']['threshold']} days | "
         f"{_f(checks['half_life']['passed'])} |",
+        # UP-26: a later screen rule set says how it judged the baselines and adds the
+        # non-overlapping t (both absent under set 1)
+        *(
+            [f"| baseline rule | {rule_cells[0]} | {rule_cells[1]} | — |"]
+            if rule_cells
+            else []
+        ),
+        *(
+            [
+                f"| non-overlapping t | {_f(checks['nonoverlap']['value'], 2)} | "
+                f"≥ {checks['nonoverlap']['threshold']} | {_f(checks['nonoverlap']['passed'])} |"
+            ]
+            if "nonoverlap" in checks
+            else []
+        ),
         "",
         "## Primary result",
         "",

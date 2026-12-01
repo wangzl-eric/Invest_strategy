@@ -94,6 +94,11 @@ def manifest_spec_hash(manifest: "Any") -> str:
     benchmark_portfolio = getattr(manifest, "benchmark_portfolio", None)
     if benchmark_portfolio:  # only when set (WP-5.1), so existing specs keep their hash
         spec["benchmark_portfolio"] = dict(sorted(benchmark_portfolio.items()))
+    gate_rules = int(getattr(manifest, "gate_rules", 1) or 1)
+    if (
+        gate_rules != 1
+    ):  # only when set (UP-26): how a book is judged is part of the test
+        spec["gate_rules"] = gate_rules
     blob = json.dumps(spec, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 

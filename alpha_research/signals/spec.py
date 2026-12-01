@@ -85,6 +85,12 @@ class SignalManifest(BaseModel):
     # futures return is already an excess return, so no rf is taken off). In the spec
     # hash only when "futures", so every ETF spec keeps its hash.
     asset_class: Literal["etf", "futures"] = "etf"
+    # UP-26 (DX50): the screen rule set this spec is judged under (factory_config
+    # ``gate_rules.screen``). 1 = the rules in force until DX50. A recorded screen needs
+    # the config's current set; a spec keeps its set for life, so an old run replays to
+    # its recorded verdict. How a spec is judged is part of the test: in the spec hash
+    # when > 1, so every earlier spec keeps its hash.
+    gate_rules: int = 1
     n_trials: int = 1  # declared variants tried before this spec (a floor)
     start: Optional[str] = None  # ISO date: earliest data the bundle loads
     author: str = ""
@@ -113,7 +119,7 @@ class SignalManifest(BaseModel):
             raise ValueError(f"primary_horizon must be one of {HORIZONS}, got {v}")
         return v
 
-    @field_validator("rebalance_days", "n_trials")
+    @field_validator("rebalance_days", "n_trials", "gate_rules")
     @classmethod
     def _check_positive(cls, v: int) -> int:
         if v < 1:
@@ -186,6 +192,8 @@ class SignalManifest(BaseModel):
         }
         if self.asset_class != "etf":
             spec["asset_class"] = self.asset_class
+        if self.gate_rules != 1:
+            spec["gate_rules"] = self.gate_rules
         blob = json.dumps(spec, sort_keys=True, default=str)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -196,6 +204,8 @@ class SignalManifest(BaseModel):
                 data.pop(key, None)
         if data.get("asset_class") == "etf":
             data.pop("asset_class")
+        if data.get("gate_rules") == 1:
+            data.pop("gate_rules")
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
 

@@ -4,6 +4,9 @@
     python -m alpha_research.planted calibrate [--name N]     # k for each target IC (cached)
     python -m alpha_research.planted run [--name N] [--reps R] [--null-reps R0]
                                          [--review-reps RR] [--workers W] [--max-jobs J]
+                                         [--stages screen ...] [--half-life D] [--save-series]
+                                         [--rules candidate_gate_rules.yaml] [--seed S]
+                                         [--scopes time_series ...] [--score-bias B]
     python -m alpha_research.planted report [--name N] [--out PATH]
 
 Nothing here records a trial, writes the signal or trial ledger, registers in the pool or
@@ -33,8 +36,30 @@ def main(argv=None) -> int:
         p.add_argument("--review-reps", type=int, default=12)
         p.add_argument("--workers", type=int, default=6)
         p.add_argument("--universes", nargs="*", default=None)
+        p.add_argument("--stages", nargs="*", default=None)
+        p.add_argument("--half-life", type=float, default=None)
         if name == "run":
             p.add_argument("--max-jobs", type=int, default=None)
+            p.add_argument(
+                "--seed",
+                type=int,
+                default=None,
+                help="another study seed: fresh market paths and fresh score noise",
+            )
+            p.add_argument("--save-series", action="store_true")
+            p.add_argument("--scopes", nargs="*", default=None)
+            p.add_argument(
+                "--score-bias",
+                type=float,
+                default=None,
+                help="shift every time-series score up by this many standard deviations: "
+                "with no planted edge, a long-biased score without timing skill",
+            )
+            p.add_argument(
+                "--rules",
+                default=None,
+                help="YAML with a candidate gate_rules block to judge the study under",
+            )
         if name == "report":
             p.add_argument("--out", default=None)
     a = ap.parse_args(argv)
@@ -60,6 +85,20 @@ def main(argv=None) -> int:
     )
     if a.universes:
         kw["universes"] = tuple(a.universes)
+    if a.stages:
+        kw["stages"] = tuple(a.stages)
+    if a.half_life:
+        kw["half_life"] = a.half_life
+    if getattr(a, "save_series", False):
+        kw["save_series"] = True
+    if getattr(a, "rules", None):
+        kw["rules"] = a.rules
+    if getattr(a, "seed", None) is not None:
+        kw["seed"] = a.seed
+    if getattr(a, "scopes", None):
+        kw["scopes"] = tuple(a.scopes)
+    if getattr(a, "score_bias", None):
+        kw["score_bias"] = a.score_bias
     cfg = study.StudyConfig(**kw)
     if a.cmd == "calibrate":
         from concurrent.futures import ProcessPoolExecutor

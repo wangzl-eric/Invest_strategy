@@ -9,8 +9,46 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from alpha_research.factory import config as factory_config_module
 from core.config import settings  # noqa: F401  (loads .env early)
 from core.models import Base
+
+# The factory config in the repo, captured before any test redirects it (UP-26).
+LIVE_FACTORY_CONFIG_PATH = factory_config_module.CONFIG_PATH
+
+
+@pytest.fixture(scope="session")
+def rule_set_1_config_path(tmp_path_factory):
+    """A copy of the repo's factory config whose current rule sets are set 1 (UP-26).
+
+    A recorded screen or review refuses a new spec that does not declare the config's
+    current rule set. The specs the tests build declare none (set 1, the rules in force
+    until DX50), so the tests record under set 1 whatever the repo's config names as
+    current. Gates, thresholds and the defined rule sets are the repo's. A test of a
+    later rule set builds its own config; ``live_factory_config`` is the repo's file as
+    it is.
+    """
+    import yaml
+
+    raw = yaml.safe_load(LIVE_FACTORY_CONFIG_PATH.read_text()) or {}
+    for kind in ("screen", "review"):
+        block = (raw.get("gate_rules") or {}).get(kind)
+        if isinstance(block, dict):
+            block["current"] = 1
+    path = tmp_path_factory.mktemp("factory_config") / "factory_config.yaml"
+    path.write_text(yaml.safe_dump(raw, sort_keys=False))
+    return path
+
+
+@pytest.fixture(autouse=True)
+def _record_under_rule_set_1(monkeypatch, rule_set_1_config_path):
+    monkeypatch.setattr(factory_config_module, "CONFIG_PATH", rule_set_1_config_path)
+
+
+@pytest.fixture
+def live_factory_config():
+    """The repo's factory config as it is, current rule sets included (UP-26)."""
+    return factory_config_module.load_factory_config(LIVE_FACTORY_CONFIG_PATH)
 
 
 @pytest.fixture(scope="function")

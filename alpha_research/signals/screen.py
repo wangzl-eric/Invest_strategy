@@ -14,6 +14,12 @@ and may only move earlier. A spec **passes** when all of these hold (numbers fro
    (higher primary-horizon IC *and* positive spanning alpha of its portfolio);
 3. the IC half-life is at least the declared rebalance period.
 
+These are rule set 1. A spec declares the rule set it is judged under (``gate_rules``,
+UP-26, DX50); later sets are defined in factory_config.yaml (``gate_rules.screen``) and may
+judge a time-series baseline by spanning alpha alone, choose the Newey-West lag from the
+IC's own persistence and add the non-overlapping subsample t as a condition. A recorded
+screen refuses a spec that does not declare the config's current set.
+
 A recorded screen (``record=True``) first needs a ``clear`` pre-check for the spec as it
 is now (``precheck.json`` beside the spec, UP-15 Check A, DX29); without one it refuses
 before anything reaches the ledger. Dry runs need none.
@@ -82,11 +88,18 @@ def embargo_rule(cfg=None) -> str:
 def screen_checks(
     manifest: SignalManifest, result: Dict[str, Any], fdr: Dict[str, Any], cfg=None
 ) -> Dict[str, Dict[str, Any]]:
-    """The three pass conditions, from the battery ``result`` and the ledger's ``fdr``."""
+    """The pass conditions, from the battery ``result`` and the ledger's ``fdr``.
+
+    Judged under the rule set the spec declares (``gate_rules``, UP-26). Set 1 gives the
+    three conditions it always gave; a later set may tighten the p of a time-series spec
+    and add the non-overlapping subsample t as a fourth condition (``nonoverlap``). How a
+    baseline is beaten is decided in the battery (``baselines.*.beaten``).
+    """
     cfg = cfg or load_factory_config()
-    p_max = cfg.quick_screen_p_max()
+    rules = cfg.screen_rules(manifest.gate_rules)
+    p_max = rules.p_max(manifest.scope, cfg.quick_screen_p_max())
     required = cfg.quick_screen_baselines()
-    return {
+    checks = {
         "fdr": {
             "passed": bool(fdr.get("available") and fdr["bh_adjusted_p"] <= p_max),
             "value": fdr.get("bh_adjusted_p"),
@@ -109,6 +122,27 @@ def screen_checks(
             "threshold": manifest.rebalance_days,
         },
     }
+    if rules.nonoverlap_tstat_min is not None:
+        t_no = (result.get("primary") or {}).get("tstat_nonoverlap")
+        checks["nonoverlap"] = {
+            "passed": bool(t_no is not None and t_no >= rules.nonoverlap_tstat_min),
+            "value": t_no,
+            "threshold": rules.nonoverlap_tstat_min,
+        }
+    return checks
+
+
+def require_current_rules(manifest: SignalManifest, cfg=None) -> None:
+    """A new trial is judged under the config's current rule set, no other (UP-26)."""
+    cfg = cfg or load_factory_config()
+    current = cfg.screen_rules_version()
+    if manifest.gate_rules != current:
+        raise ValueError(
+            f"spec declares screen rule set {manifest.gate_rules}, but a new trial is judged "
+            f"under rule set {current} (factory_config gate_rules.screen.current): set "
+            f"`gate_rules: {current}` in the spec. An earlier rule set is for replaying a "
+            "run recorded under it, never for a new trial"
+        )
 
 
 def screen(
@@ -122,6 +156,8 @@ def screen(
     bundle=None,
     stages: bool = True,
     precheck: Optional[Precheck | str | Path] = None,
+    frames: Optional[Dict[str, Any]] = None,
+    config=None,
 ) -> Dict[str, Any]:
     """Screen one signal spec; returns the ``signal_eval.json`` payload.
 
@@ -132,15 +168,30 @@ def screen(
     With ``stages`` (the default) every step's output is also saved under the run
     directory's ``stages/`` for the research pack (WP-2.8): the notebook replays the
     run against them and the report is built from them.
+
+    ``frames``, when given, receives the battery's intermediate frames (labels, daily IC,
+    portfolio returns) in memory; it changes no number and writes nothing (UP-26: the
+    planted-signal harness reads the IC series from it).
+
+    ``config``: a factory config other than the repo's, for a dry run only (UP-26: the
+    harness judges simulated signals under a candidate rule set). A recorded screen is
+    judged under the repo's config and refuses any other.
     """
     spec_path: Optional[Path] = None
     if not isinstance(manifest, SignalManifest):
         spec_path = Path(manifest)
         manifest = load_signal_manifest(manifest)
     cleared: Optional[Precheck] = None
+    if record and config is not None:
+        raise ValueError(
+            "a recorded screen is judged under the repo's factory config: `config` is "
+            "for dry runs only"
+        )
+    cfg = config or load_factory_config()
+    if record:  # UP-26: before anything is spent, the rule set must be the current one
+        require_current_rules(manifest, cfg)
     if record:  # UP-15 Check A: no trial is spent on a spec the checker did not clear
         cleared = require_clear(manifest, spec_path=spec_path, precheck=precheck)
-    cfg = load_factory_config()
     cutoff = embargo_cutoff()
     research_clock = pd.Timestamp(clock).normalize() if clock else cutoff
     if research_clock > cutoff:
@@ -159,7 +210,15 @@ def screen(
     eval_frames: Dict[str, Any] = {}
     with trace.capture() as traced:
         scores = compute_scores(manifest, bundle)
-    result = evaluate(manifest, bundle, scores, capture=eval_frames.__setitem__)
+    result = evaluate(
+        manifest,
+        bundle,
+        scores,
+        capture=eval_frames.__setitem__,
+        rules=cfg.screen_rules(manifest.gate_rules),
+    )
+    if frames is not None:
+        frames.update(eval_frames)
     battery = json.loads(json.dumps(result, default=_json))  # before the verdict keys
 
     primary = result["primary"]
@@ -321,4 +380,10 @@ def _json(o: Any) -> Any:
     return str(o)
 
 
-__all__ = ["embargo_cutoff", "embargo_rule", "screen", "screen_checks"]
+__all__ = [
+    "embargo_cutoff",
+    "embargo_rule",
+    "require_current_rules",
+    "screen",
+    "screen_checks",
+]

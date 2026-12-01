@@ -58,6 +58,7 @@ validated by `alpha_research/backtests/strategies/manifest.py` (Pydantic). Key f
 | `data_requirements` | macro series (kind: `macro`) are loaded PIT-shifted |
 | `n_trials` | **declare honestly** — number of variations tried; feeds DSR & MinBTL |
 | `promotion_rules` | pre-committed gates; defaults come from `alpha_research/research/factory/factory_config.yaml` (`gates:`) and may only be tightened |
+| `gate_rules` | the rule set the book is judged under (default `1`); see "Gate rule sets" below |
 | `proposal_path` | pointer to the narrative/PM-review document |
 
 ## 2. Run the review
@@ -91,6 +92,60 @@ if the API is unreachable.
 **Verdict semantics:** `PASS` = all pre-committed gates satisfied; `REVISE` = at least one
 failed. Either way the run is registered and the pool entry stays `candidate` —
 **promotion is always a human decision**.
+
+### Gate rule sets (UP-26, owner decision DX50)
+
+How a test is judged can change over time without changing any result already recorded.
+A `signal.yaml` or a pool `manifest.yaml` declares `gate_rules: N`, the rule set it is
+judged under, and keeps it for life:
+
+- **Rule set 1** is the rules in force until DX50. It lives in code
+  (`alpha_research/factory/config.py`: `SCREEN_RULES_V1`, `REVIEW_RULES_V1`), needs no
+  config and cannot be redefined. A spec that does not say `gate_rules` is under set 1, and
+  its spec hash is the one it had before UP-26.
+- **Later sets** live in `factory_config.yaml` under `gate_rules.{screen|review}.sets`, with
+  `current` naming the set a new test must declare. Like the rest of that file they are
+  owner-only. A set, once in the config, is frozen: a unit test pins its values.
+- A recorded quick screen refuses a spec that does not declare the current screen set. A
+  review refuses a **new** spec that does not declare the current review set; a spec first
+  reviewed under an earlier set finishes under that set (its final run included).
+- A set above 1 is part of the spec hash, so the same idea under a new set is a new spec
+  and needs its own pre-check.
+
+What a later set can change:
+
+| Kind | Key | Meaning |
+|---|---|---|
+| screen | `time_series_baseline_rule: spanning_only` | a time-series signal beats a baseline on spanning alpha alone, one regression per baseline (set 1 also asks for a higher raw IC) |
+| screen | `time_series_baseline_rule: spanning_joint` | the same, read from one regression of the signal's book on all the baseline books together: every baseline is beaten or none is |
+| screen | `time_series_spanning_min_tstat` | the least spanning-alpha t, against each baseline or against them together under `spanning_joint` (set 1: above 0) |
+| screen | `time_series_bh_adjusted_p_max` | the BH-adjusted p limit of a time-series signal (set 1: `quick_screen.bh_adjusted_p_max`) |
+| screen | `ic_tstat_method: newey_west_andrews` | the Newey-West lag follows the IC's own persistence (Andrews 1991 plug-in), never below the horizon |
+| screen | `nonoverlap_tstat_min` | a fourth pass condition: the t on every h-th IC observation |
+| review | `max_drawdown.rule: relative_long_only` | a never-short book below `max_drawdown_limit` is killed only if it also lost more than `max_excess_drawdown` beyond its `reference` (`equal_weight_baseline` or `benchmark`) since the same peak; a book with any short keeps the absolute rule |
+
+Under `spanning_only` and `spanning_joint` the alpha is the only evidence, so a missing
+regression is a fail: a baseline that holds positions but has no regression is not beaten,
+and under `spanning_joint` no joint regression means no baseline is beaten. A baseline that
+holds nothing in the scope is skipped, as under set 1. The verdict and the pack report of
+a later set say how the baselines were judged (a `Baseline rule` row).
+
+The absolute max drawdown stays in every report. Candidate values are tried on simulated
+markets before anything is proposed, and the evidence for a set is under `docs/calibration/`:
+
+```bash
+# a study judged under a candidate block (the block as it would enter factory_config.yaml)
+python -m alpha_research.planted run --name <study> --seed <fresh seed> --rules <yaml> --save-series
+# the second null: a time-series score that is long most of the time and has no skill
+python -m alpha_research.planted run --name <study>_b10 --scopes time_series --score-bias 1.0 --save-series
+# every candidate on the saved runs, without running a screen again (--with: more studies)
+python -m alpha_research.planted.gate_calibration screen --name <study> --with <study>_b10 --rules <yaml>
+python -m alpha_research.planted.gate_calibration drawdown --name <study>
+```
+
+A time-series rule has to hold under both nulls. The zero-mean score has no edge at all;
+the long-biased one earns the market's drift, passes the IC test almost every time, and
+only its spanning alpha can show that it has no skill.
 
 ## 3. Manage the pool
 
