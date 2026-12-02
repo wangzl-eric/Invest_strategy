@@ -1,0 +1,9 @@
+# 2026-12-02: created by Claude (researcher multi-asset-ts, plan goal G28): the theme's record in
+# the repo. The researcher adds each new card here in the card's PR. G28 triage: triage_g28.md.
+# Check: python -m alpha_research.lead deliverable --theme multi-asset-ts --level final
+theme: multi-asset-ts
+researcher: multi-asset-ts
+opened: 2026-12-02
+status: open  # open | closed
+outcome: null  # proposal | closed, set with the final deliverable
+cards: []

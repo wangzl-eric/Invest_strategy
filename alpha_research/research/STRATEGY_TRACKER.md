@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM G28 (researcher multi-asset-ts) — timing triage of SPY, TLT, IEF, GLD, COPX, CPER: no chain reaches a pass probability of 0.20; G29 (IDEA-072) skipped
 # 2026-12-02: RF-TEAM G25 (researcher etf-macro-vol-ts) — macro/vol time-series triage on the theme pool: no chain reaches a pass probability of 0.20; G26 (IDEA-071) skipped
 # 2026-12-02: RF-TEAM G24, theme futures-roots-xs handover — IDEA-065 card records the lead's close and the kept conditioner role; futures_returns error scoped to 13 of 15 roots, logged as FUT-KI-5.
 # 2026-12-02: RF-TEAM G23 (researcher etf-theme-xs) — theme etf-theme-xs closed: close memo, share report, theme.yaml (five cards), data issue ETF-KI-3 (unadjusted ETF close)
@@ -3085,3 +3086,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Reading: in this pool the scores that move pick by pick are the ones that are on only in rare states, so their breadth is paid back in lost sessions; the scores that are on all the time move together across picks. No chain reaches 0.20, so G26 (IDEA-071) is skipped; this is the theme's stop condition 2 for the lead to call. IDEA-052 card gained a dated triage line.
 - Files: knowledge/reports/IDEAS.md (IDEA-052 triage line), alpha_research/research/STRATEGY_TRACKER.md; measurement scripts kept with the lead's report (outside the repo).
 - Status: COMPLETE (G25); G26 skipped (no chain at 0.20)
+
+### 2026-12-02 — RF-TEAM G28: multi-asset timing triage (researcher multi-asset-ts; G29 skipped; no trial)
+- Theme multi-asset-ts (owner direction 2026-12-02: time equity, duration, gold and copper against cash, VIX as an auxiliary). Data table of the six ETFs and the FRED states: every series in the lake, live, with a PIT lag; no new dataset needed. Scores only, no forward return paired with a score (not a P7 look).
+- Four chains measured with the pairwise breadth rule (score moment x return moment, equal-date $B$ to 2025-09-30) and the planted SE constant; joint pass probability (upper bound, by hand, unverified):
+  - C2 equity variance risk premium (VIX$^2$ minus SPY 21-session realised variance, z-scored; Bollerslev, Tauchen & Zhou 2009) on SPY, COPX, CPER · `flow_positioning` n 15 · $B$ 35.4 · prior IC 0.035–0.07 · joint ≤ 0.03–0.13 (IC 0.084 needed) · cleanest spanning (baseline $R^2$ 0.03) but 38–40% monthly sign flips
+  - C1 business-cycle spreads (Baa–10y and 10y–3m z-scores; Fama & French 1989) on all six · `macro_regime` n 25 · $B$ 63.8 · prior 0.02–0.04 · joint ≤ 0.01–0.05 (IC 0.068 needed) · inverse-volatility correlation −0.5, IDEA-049 carry 0.65
+  - C3 real-yield value (DFII10 minus its 3-year mean) on TLT, IEF, GLD · `rates_curve` n 7 · $B$ 30.3 · prior 0.01–0.03 · joint ≤ 0.02–0.04 · reverse duration momentum (−0.6)
+  - C4 copper/gold growth (63-session change of CPER/GLD, signed by asset) · `macro_regime` n 25 · $B$ 38.2 · prior 0.01–0.02 · joint ≤ 0.01
+  - Copper legs alone (13.8 and 15.4 asset-years) need an IC near 0.13–0.15 in every chain.
+- Reading: the breadth of this universe is about 64 independent asset-years for a shared score, so a 0.20 pass needs an IC near 0.07 at the macro family's n; the published timing evidence for these states, halved, sits at 0.02–0.05. G29 (IDEA-072) is skipped; this is the theme's stop condition 2 for the lead to call.
+- Files: alpha_research/research/themes/multi-asset-ts/{theme.yaml,triage_g28.md,triage_g28.py,triage_g28_output.json}, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (G28); G29 skipped (no chain at 0.20)
