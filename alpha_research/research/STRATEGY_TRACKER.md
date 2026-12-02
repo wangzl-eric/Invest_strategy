@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM G24, theme futures-roots-xs handover — IDEA-065 card records the lead's close and the kept conditioner role; futures_returns error scoped to 13 of 15 roots, logged as FUT-KI-5.
 # 2026-12-02: RF-TEAM G23 (researcher etf-theme-xs) — theme etf-theme-xs closed: close memo, share report, theme.yaml (five cards), data issue ETF-KI-3 (unadjusted ETF close)
 # 2026-12-02: RF-TEAM G21 (researcher etf-theme-xs) — theme-pool triage: no chain reaches a pass probability of 0.20 under its actual rule; G22 (IDEA-071) skipped
 # 2026-12-02: RF-TEAM IDEA-070 (researcher etf-theme-xs, plan G19) — new conditioner card: a one-month factor-momentum gate on the 12-1 rank of the 77 equity ETFs; condition-test power about 0.07 at the prior, so G20 (EDA) not started
@@ -3065,4 +3066,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - The lead called stop condition 2 (no card reached 0.20 lead power after two attempts) on 2026-12-02 01:58 and decided close on IDEA-065. Wrote the theme's 结题书 (close_memo.md) and 研究过程分享报告 (share_report.md, three figures the IDEA-065 EDA saved); theme.yaml set to status closed, outcome closed.
 - Kept: IDEA-065's score as a conditioner candidate for the ETF commodity book; what could raise IDEA-067's power (non-US roots, paid data bought by the owner, or a US-only prior of 0.025 or more); the G9 result (no free live source for the CME settles; IBKR read-only history goes on the Saturday data-needs list); the `futures_returns` TypeError for roots without EIA data (GC, SI, HG, ZC, ZS, ZW) and the two definitions of a root's first leg. No spec, screen or trial.
 - Files: alpha_research/research/themes/futures-roots-xs/{close_memo.md,share_report.md,theme.yaml}, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE
+
+### 2026-12-02 — RF-TEAM G24: theme futures-roots-xs handover (reviewer findings F2, F3)
+- IDEA-065 card and study.yaml record the lead decision close (lead, 2026-12-02): role now `conditioner` with a `*role:*` line, `*eda:*` line and `next_step` updated; the score is kept as a conditioner candidate for the ETF commodity sleeve, blocked by a live futures source. close_memo.md says the same.
+- `futures_returns` checked root by root on the 15 roots a review accepts: CL and NG work, the other 13 raise (TypeError; RTY, SDA, SR3 other errors on a 2015 window). Logged as known issue FUT-KI-5 on databento/futures_chain/cme/1d. No code fixed.
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-01_eda_idea065_basis_momentum/study.yaml, knowledge/studies/INDEX.md, alpha_research/research/themes/futures-roots-xs/close_memo.md, docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE

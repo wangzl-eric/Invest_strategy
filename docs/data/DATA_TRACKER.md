@@ -9,7 +9,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | Dataset | Last ingest | Last verification | Sign-off | Open issues |
 |---|---|---|---|---|
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
-| `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, VA-001, VA-003 |
+| `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, FUT-KI-5, VA-001, VA-003 |
 | `databento/options_chain/cme_e1a/1d` | success 2026-10-26 · rows 19,754, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_e1b/1d` | success 2026-10-26 · rows 20,626, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_e1c/1d` | success 2026-10-26 · rows 22,656, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
@@ -49,7 +49,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (14)
+## Open known issues (15)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -62,6 +62,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FUT-KI-3** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — 25 NaN settles on the expiring equity-index contract's expiry day (ES/NQ/RTY/SDA 2015-09 → 2019-03, NG 2010-11-24); cause unknown.
   - workaround: roll before expiry (rank 1 on expiry day)
   - fix: inspect raw statistics for those dates
+- **FUT-KI-5** (`databento/futures_chain/cme/1d`, issue, since 2026-12-02) — futures_returns raises TypeError for 13 of the 15 roots a review accepts (GC, SI, HG, ZC, ZS, ZW, ES, NQ, RTY, SDA, ZN, ZQ, SR3): only CL, NG (and EIA-only HO, RB) work. For a root outside the EIA lists the EIA series is empty and splice() compares its empty index with the first CME date. research.py calls it for every root with no guard, so the futures screen path cannot load returns for most of the chain.
+  - workaround: Build held-contract returns with continuous_returns(continuous(root)) from alpha_research/quant_data/futures/returns.py, as the IDEA-065 EDA did.
+  - fix: Handle an empty EIA head in splice() and add a test on a non-EIA root; blast-radius check first (quant_data is shared code); goes to a temp, not this theme.
 - **VA-001** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — Settle record with the wrong trading reference date: CLK0 −37.63 received 2020-04-20 carries ts_ref 2020-04-17.
   - status note: in ticket draft, user to submit
 - **VA-003** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — No settlement statistics on 6 vendor-degraded dates (2014-06-12, 2014-09-23..25, 2020-02-27, 2020-06-30).
@@ -92,6 +95,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ### 2026-12-02
 
+- `issue` `databento/futures_chain/cme/1d` **FUT-KI-5** — futures_returns raises TypeError for 13 of the 15 roots a review accepts (GC, SI, HG, ZC, ZS, ZW, ES, NQ, RTY, SDA, ZN, ZQ, SR3): only CL, NG (and EIA-only HO, RB) work. For a root outside the EIA lists the EIA series is empty and splice() compares its empty index with the first CME date. research.py calls it for every root with no guard, so the futures screen path cannot load returns for most of the chain. ([ref](../../alpha_research/research/themes/futures-roots-xs/close_memo.md))
 - `issue` `yfinance/bars/etf_us/1d` **ETF-KI-3** — Lake close is as traded and not split-adjusted (yfinance auto_adjust=False by design; returns come from ret_total): on 35 ETF-days across 31 of the theme pool's 77 equity ETFs the close moved by a factor outside [0.70, 1.40] of the day's total return, for example the iShares splits of 2005-06-09 and OIH's 1:20 reverse split in 2020. Price-level features (52-week high, moving averages, dollar volume) carry the split jumps. ([ref](../../knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.md))
 
 ### 2026-12-01
