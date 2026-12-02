@@ -1,0 +1,284 @@
+[
+  {
+    "check": "roll_demand_is_concentrated",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_share_left": {
+        "CL": 0.634,
+        "NG": 0.819,
+        "GC": 0.6,
+        "SI": 0.666,
+        "HG": 0.753,
+        "ZC": 0.725,
+        "ZS": 0.746,
+        "ZW": 0.821
+      },
+      "contracts": {
+        "CL": 183,
+        "NG": 183,
+        "GC": 92,
+        "SI": 76,
+        "HG": 76,
+        "ZC": 76,
+        "ZS": 75,
+        "ZW": 76
+      },
+      "roots_at_half": 8
+    },
+    "note": "8 of 8 roots reach one half",
+    "error": null,
+    "seconds": 0.53
+  },
+  {
+    "check": "spread_moves_more_in_high_vol",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_ratio": 1.615,
+      "ratio_by_root": {
+        "CL": 5.041,
+        "NG": 1.756,
+        "GC": 5.956,
+        "SI": 3.702,
+        "HG": 0.626,
+        "ZC": 1.4,
+        "ZS": 0.972,
+        "ZW": 1.474
+      },
+      "high_vol_months": {
+        "CL": 19,
+        "NG": 19,
+        "GC": 19,
+        "SI": 15,
+        "HG": 15,
+        "ZC": 19,
+        "ZS": 18,
+        "ZW": 19
+      }
+    },
+    "note": "median ratio 1.61",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "spread_months_move_open_interest",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_ratio": 1.293,
+      "ratio_by_root": {
+        "CL": 1.38,
+        "NG": 0.987,
+        "GC": 2.008,
+        "SI": 1.264,
+        "HG": 1.481,
+        "ZC": 1.14,
+        "ZS": 1.234,
+        "ZW": 1.322
+      },
+      "months": {
+        "CL": 183,
+        "NG": 183,
+        "GC": 183,
+        "SI": 149,
+        "HG": 149,
+        "ZC": 183,
+        "ZS": 167,
+        "ZW": 183
+      },
+      "median_first_leg_oi_share": {
+        "CL": 0.635,
+        "NG": 0.631,
+        "GC": 0.86,
+        "SI": 0.84,
+        "HG": 0.984,
+        "ZC": 0.691,
+        "ZS": 0.691,
+        "ZW": 0.71
+      }
+    },
+    "note": "median ratio 1.29",
+    "error": null,
+    "seconds": 1.68
+  },
+  {
+    "check": "score_is_not_momentum_or_carry",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_vs_momentum": 0.257,
+      "median_vs_carry": 0.143,
+      "mean_vs_momentum": 0.253,
+      "mean_vs_carry": 0.129,
+      "months": 172,
+      "scored_roots": [
+        "CL",
+        "NG",
+        "GC",
+        "ZC",
+        "ZS",
+        "ZW"
+      ]
+    },
+    "note": "momentum 0.26, carry 0.14",
+    "error": null,
+    "seconds": 0.49
+  },
+  {
+    "check": "ranks_move_between_roots",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_at_an_end": {
+        "CL": 0.552,
+        "NG": 0.837,
+        "GC": 0.372,
+        "ZC": 0.703,
+        "ZS": 0.698,
+        "ZW": 0.837
+      },
+      "roots_at_10pct": 6,
+      "rank_autocorr_12m": -0.042,
+      "month_ends": 172,
+      "coverage_by_root": {
+        "CL": 1.0,
+        "NG": 1.0,
+        "GC": 1.0,
+        "SI": 0.0,
+        "HG": 0.0,
+        "ZC": 1.0,
+        "ZS": 1.0,
+        "ZW": 1.0
+      }
+    },
+    "note": "6 roots reach 10%; 12-month rank autocorrelation -0.04",
+    "error": null,
+    "seconds": 0.26
+  },
+  {
+    "check": "eight_roots_are_enough_bets",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "effective_bets": 4.81,
+      "months": 184,
+      "first": "2010-06",
+      "last": "2025-09",
+      "mean_pair_corr": 0.229,
+      "max_pair_corr": 0.767,
+      "pc1_share": 0.35
+    },
+    "note": "4.81 effective bets from 8 roots",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "score_lasts_a_month",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rank_autocorr_1m": 0.869,
+      "pairs": 171
+    },
+    "note": "1-month rank autocorrelation 0.87",
+    "error": null,
+    "seconds": 0.22
+  },
+  {
+    "check": "vol_spike_reshuffles_ranks",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "with_spike": 0.862,
+      "without": 0.873,
+      "difference": -0.011,
+      "months_with": 61,
+      "months_without": 110
+    },
+    "note": "difference -0.01",
+    "error": null,
+    "seconds": 0.24
+  },
+  {
+    "check": "equity_bear_joins_the_roots",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside": 0.359,
+      "outside": 0.21,
+      "difference": 0.149,
+      "days_inside": 56,
+      "days_outside": 3807
+    },
+    "note": "correlation 0.21 outside, 0.36 inside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "imbalance_shrinks_after_2021",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "score_dispersion_ratio": 1.76,
+      "spread_size_ratio": 1.306,
+      "spread_ratio_by_root": {
+        "CL": 0.666,
+        "NG": 1.477,
+        "GC": 0.783,
+        "SI": 0.863,
+        "HG": 1.161,
+        "ZC": 1.95,
+        "ZS": 1.636,
+        "ZW": 0.898
+      },
+      "months_post": 57,
+      "months_before": 115
+    },
+    "note": "score dispersion 1.76, spread size 1.31",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "score_is_not_a_few_days",
+    "link": "failure:delivery_squeeze",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_top5_share": {
+        "CL": 0.116,
+        "NG": 0.143,
+        "GC": 0.12,
+        "ZC": 0.112,
+        "ZS": 0.161,
+        "ZW": 0.1
+      },
+      "roots_half_or_more": 0,
+      "roots_under_quarter": 6
+    },
+    "note": "6 roots under one quarter, 0 at one half or more",
+    "error": null,
+    "seconds": 0.0
+  }
+]
