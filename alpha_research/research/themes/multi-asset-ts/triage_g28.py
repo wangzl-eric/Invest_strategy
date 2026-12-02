@@ -1,4 +1,6 @@
 # 2026-12-02: created by Claude (researcher multi-asset-ts, plan goal G28, theme triage).
+# 2026-12-03: G30 (final, review theme_stop-4 F2/F3): B on the equal-date basis (the sum basis
+# kept beside it), the defensive_vol reading of C2, the uncentred-IC drift term, the figures.
 """G28 triage measurements for the multi-asset-ts theme: scores only, never a score paired
 with a forward return (not a P7 look, DX42).
 
@@ -8,7 +10,11 @@ For each candidate chain it measures, from the chain's spec start to the explora
 * the score's share of days above zero, per asset, and its sign run length (the 30-day hold);
 * the pairwise score moments (uncentred, each series scaled by its own RMS);
 * the pairwise breadth N_eff per date = N / (1 + (N - 1) rho), rho = mean over the pairs live
-  that date of (score moment x return moment), and the equal-date breadth B = sum N_eff / 252;
+  that date of (score moment x return moment); the equal-date breadth
+  B = T^2 / (252 x sum over dates of 1 / N_eff,t), and beside it the sum basis sum N_eff / 252;
+* the drift term of the screen's uncentred time-series IC, mean over assets of E[a] E[b]
+  (a = score / RMS, b = 21-session forward excess return / RMS, each averaged on its own:
+  no score is paired with a return);
 * the spanning pre-checks: correlation of the score with each asset's 12-1 return and inverse
   63-day volatility (the screen's baselines), and for duration the IDEA-049 carry score;
 * the BH-leg pass probability Phi(IC / SE - z), SE = c / sqrt(B), at the family's honest n.
@@ -42,6 +48,7 @@ FRED = ["VIXCLS", "DGS10", "DGS5", "DGS2", "DGS30", "DTB3", "DFII10", "BAA10Y"]
 H = 21  # forward horizon of the return moments (sessions)
 C_PLANTED = (0.28, 0.30)  # the planted SE constant (theme file, power reading)
 OUT = Path(__file__).with_name("triage_g28_output.json")
+FIG = Path(__file__).with_name("figures")
 
 # Honest n_trials per family: the signal ledger's largest n_family_specs on 2026-12-02 plus
 # this spec (macro_regime 24, flow_positioning 14, rates_curve 6; ledger read in the run).
@@ -174,7 +181,8 @@ def return_moments(tr: pd.DataFrame, end: str) -> dict:
 
 def breadth(
     score: pd.DataFrame, rmom: dict, start: str
-) -> tuple[float, dict, pd.Series]:
+) -> tuple[float, float, dict, pd.Series]:
+    """Equal-date B, sum-basis B, the score moments and N_eff per date."""
     s = score.loc[start:CLOCK]
     names = list(s.columns)
     smom = {(a, b): uncentred_moment(s[a], s[b]) for a, b in combinations(names, 2)}
@@ -195,7 +203,35 @@ def breadth(
         rho = float(np.nanmean(prs))
         neff.append(n / (1.0 + (n - 1) * rho))
     neff = pd.Series(neff, index=s.index)
-    return float(neff.sum() / 252.0), smom, neff
+    on = neff[neff > 0]
+    b_equal = float(len(on) ** 2 / (252.0 * (1.0 / on).sum()))
+    return b_equal, float(neff.sum() / 252.0), smom, neff
+
+
+def drift_term(
+    score: pd.DataFrame, tr: pd.DataFrame, dtb3: pd.Series, start: str
+) -> dict:
+    """E[a] E[b] per asset, each mean taken on its own (no score paired with a return).
+
+    The screen's time-series IC is uncentred (each series over its own RMS), so its
+    expectation carries Cov(a, b) + E[a] E[b]; this is the second term. b is the 21-session
+    close-to-close total return minus the 3m bill over the same span (the screen uses
+    open-to-open: an approximation).
+    """
+    fwd = tr.shift(-H) / tr - 1.0
+    rf = (dtb3 / 100.0) * H / 252.0
+    ex = fwd.sub(rf, axis=0).loc[
+        start : pd.Timestamp(CLOCK) - pd.tseries.offsets.BDay(H)
+    ]
+    out = {}
+    for a in score.columns:
+        sa = score[a].loc[start:CLOCK].dropna()
+        ea = float(sa.mean() / np.sqrt((sa**2).mean()))
+        b = ex[a].dropna()
+        eb = float(b.mean() / np.sqrt((b**2).mean()))
+        out[a] = round(ea * eb, 4)
+    out["mean"] = round(float(np.mean([v for v in out.values()])), 4)
+    return out
 
 
 def spanning(score: pd.DataFrame, tr: pd.DataFrame, start: str) -> dict:
@@ -284,6 +320,105 @@ def power(B: float, n: int, ics=(0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07)) -> d
     return out
 
 
+def make_figures(result: dict, chains: dict, neffs: dict) -> None:
+    """Three figures from scores, moments and breadth only (no forward return, DX52)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    FIG.mkdir(exist_ok=True)
+    labels = {
+        "C1_business_cycle_spreads": "C1 credit + term spread (all six)",
+        "C2_equity_vrp": "C2 equity VRP (SPY, COPX, CPER)",
+        "C3_real_yield_value": "C3 real-yield value (TLT, IEF, GLD)",
+        "C4_copper_gold_growth": "C4 copper/gold growth (signed)",
+    }
+    cols = {"C1": "C0", "C2": "C1", "C3": "C2", "C4": "C3"}
+
+    # 1. the four scores over the screen window
+    fig, axes = plt.subplots(4, 1, figsize=(10, 9), sharex=True)
+    for ax, (name, ch) in zip(axes, chains.items()):
+        first = ch["score"].columns[0]
+        s = ch["score"][first].loc[ch["start"] : CLOCK]
+        ax.plot(s.index, s.values, lw=0.7, color=cols.get(name[:2], "C0"))
+        ax.axhline(0, color="grey", lw=0.6)
+        share = result["chains"][name]["spanning"][first]["share_pos"]
+        ax.set_title(
+            f"{labels[name]}: score on {first}, above zero {share:.0%} of days",
+            fontsize=9,
+        )
+    fig.suptitle(
+        "Four timing scores, spec start to 2025-09-30 (scores only)", fontsize=11
+    )
+    fig.tight_layout()
+    fig.savefig(FIG / "scores.png", dpi=110)
+    plt.close(fig)
+
+    # 2. return moments (return with return only), to 2021 and to 2025-09
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4))
+    for ax, key, title in zip(
+        axes,
+        ("return_moments_to_2021", "return_moments_to_2025_09"),
+        ("to 2021-12-31", "to 2025-09-30"),
+    ):
+        m = np.eye(len(ASSETS))
+        for pair, v in result[key].items():
+            a, b = pair.split("-")
+            i, j = ASSETS.index(a), ASSETS.index(b)
+            m[i, j] = m[j, i] = v
+        im = ax.imshow(m, cmap="RdBu_r", vmin=-1, vmax=1)
+        ax.set_xticks(range(len(ASSETS)), ASSETS)
+        ax.set_yticks(range(len(ASSETS)), ASSETS)
+        for i in range(len(ASSETS)):
+            for j in range(len(ASSETS)):
+                ax.text(j, i, f"{m[i, j]:.2f}", ha="center", va="center", fontsize=7)
+        ax.set_title(f"21-session return moments, {title}", fontsize=9)
+    fig.colorbar(im, ax=axes, shrink=0.8)
+    fig.savefig(FIG / "return_moments.png", dpi=110)
+    plt.close(fig)
+
+    # 3. BH-leg pass probability against the prior IC, with each chain's written prior
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ics = np.linspace(0.0, 0.12, 121)
+    for k, (name, rec) in enumerate(result["chains"].items()):
+        B, z = rec["B_equal_date_to_2025_09"], rec["power_bh_leg"]["z"]
+        p = norm.cdf(ics / (C_PLANTED[0] / np.sqrt(B)) - z)
+        ax.plot(
+            ics, p, color=f"C{k}", label=f"{labels[name]}: B {B}, n {rec['honest_n']}"
+        )
+        lo, _, hi = PRIOR_IC[name]
+        ax.axvspan(
+            lo, hi, ymin=0.02 + 0.03 * k, ymax=0.05 + 0.03 * k, color=f"C{k}", alpha=0.8
+        )
+    ax.axhline(0.20, color="black", ls="--", lw=0.8)
+    ax.text(0.001, 0.21, "0.20 line", fontsize=8)
+    ax.set_xlabel("prior IC (daily, 21-session horizon)")
+    ax.set_ylabel("BH-leg pass probability (c 0.28)")
+    ax.set_title(
+        "Each chain's written prior (bars) sits left of where its curve crosses 0.20",
+        fontsize=10,
+    )
+    ax.legend(fontsize=8, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(FIG / "pass_probability.png", dpi=110)
+    plt.close(fig)
+
+    # 4. breadth per date
+    fig, ax = plt.subplots(figsize=(10, 3.8))
+    for k, (name, neff) in enumerate(neffs.items()):
+        ax.plot(neff.index, neff.values, lw=0.9, color=f"C{k}", label=labels[name])
+    ax.set_ylabel("N_eff per date")
+    ax.set_title(
+        "Independent bets per date: one shared score on six ETFs gives about three",
+        fontsize=10,
+    )
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "breadth.png", dpi=110)
+    plt.close(fig)
+
+
 def main() -> int:
     bundle, tr, macro = load()
     rm_train = return_moments(tr, TRAIN_END)
@@ -298,10 +433,13 @@ def main() -> int:
         },
         "chains": {},
     }
-    for name, ch in chain_scores(bundle, tr, macro).items():
+    chains = chain_scores(bundle, tr, macro)
+    neffs = {}
+    for name, ch in chains.items():
         score, start = ch["score"], ch["start"]
-        B, smom, neff = breadth(score, rm_full, start)
-        B_train, _, _ = breadth(score.loc[:TRAIN_END], rm_train, start)
+        B, B_sum, smom, neff = breadth(score, rm_full, start)
+        B_train, _, _, _ = breadth(score.loc[:TRAIN_END], rm_train, start)
+        neffs[name] = neff
         n = FAMILY_N[ch["family"]]
         per_asset_years = {
             a: round(float(score[a].loc[start:CLOCK].notna().sum() / 252.0), 1)
@@ -314,13 +452,17 @@ def main() -> int:
             "assets": list(score.columns),
             "asset_years": per_asset_years,
             "B_equal_date_to_2025_09": round(B, 1),
-            "B_train_to_2021": round(B_train, 1),
+            "B_sum_basis_to_2025_09": round(B_sum, 1),
+            "B_equal_date_train_to_2021": round(B_train, 1),
             "mean_neff_last_year": round(float(neff.iloc[-252:].mean()), 2),
             "score_moments": {f"{a}-{b}": round(v, 3) for (a, b), v in smom.items()},
             "spanning": spanning(score, tr, start),
             "power_bh_leg": power(B, n),
+            "drift_term": drift_term(score, tr, macro["DTB3"], start),
             "state": ch["state"],
         }
+        if name == "C2_equity_vrp":
+            rec["power_bh_leg_defensive_vol_n8"] = power(B, 8)
         rec["joint_at_prior"] = joint_estimate(B, n, rec["spanning"], PRIOR_IC[name])
         if {"TLT", "IEF"} & set(score.columns):
             rec["corr_idea049_carry"] = idea049_corr(bundle, score, start)
@@ -331,6 +473,7 @@ def main() -> int:
                 rec[f"power_{leg}_alone"] = power(b_leg, n, ics=(0.03, 0.05))
         result["chains"][name] = rec
     OUT.write_text(json.dumps(result, indent=1) + "\n")
+    make_figures(result, chains, neffs)
     print(json.dumps(result, indent=1))
     return 0
 

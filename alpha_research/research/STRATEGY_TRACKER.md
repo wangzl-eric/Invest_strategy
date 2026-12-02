@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-03: RF-TEAM G27 (researcher etf-macro-vol-ts) — theme closed: close memo, share report, theme.yaml (no card), four score-only figures; C2b breadth corrected to about 8 picks
+# 2026-12-03: RF-TEAM G30 (researcher multi-asset-ts) — theme closed: close memo, share report, triage corrections (C2 repeats VERDICT-002 and IDEA-052; z for n 8; equal-date breadth; drift term)
 # 2026-12-02: RF-TEAM G28 (researcher multi-asset-ts) — timing triage of SPY, TLT, IEF, GLD, COPX, CPER: no chain reaches a pass probability of 0.20; G29 (IDEA-072) skipped
 # 2026-12-02: RF-TEAM G25 (researcher etf-macro-vol-ts) — macro/vol time-series triage on the theme pool: no chain reaches a pass probability of 0.20; G26 (IDEA-071) skipped
 # 2026-12-02: RF-TEAM G24, theme futures-roots-xs handover — IDEA-065 card records the lead's close and the kept conditioner role; futures_returns error scoped to 13 of 15 roots, logged as FUT-KI-5.
@@ -3090,7 +3091,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 
 ### 2026-12-02 — RF-TEAM G28: multi-asset timing triage (researcher multi-asset-ts; G29 skipped; no trial)
 - Theme multi-asset-ts (owner direction 2026-12-02: time equity, duration, gold and copper against cash, VIX as an auxiliary). Data table of the six ETFs and the FRED states: every series in the lake, live, with a PIT lag; no new dataset needed. Scores only, no forward return paired with a score (not a P7 look).
-- Four chains measured with the pairwise breadth rule (score moment x return moment, equal-date $B$ to 2025-09-30) and the planted SE constant; joint pass probability (upper bound, by hand, unverified):
+- Four chains measured with the pairwise breadth rule (score moment x return moment, $B$ to 2025-09-30 on the sum basis $\sum_t N_{eff,t}/252$, mislabelled equal-date; corrected in G30: equal-date C1 62.8, C2 34.5, C3 and C4 unchanged) and the planted SE constant; joint pass probability (upper bound, by hand, unverified):
   - C2 equity variance risk premium (VIX$^2$ minus SPY 21-session realised variance, z-scored; Bollerslev, Tauchen & Zhou 2009) on SPY, COPX, CPER · `flow_positioning` n 15 · $B$ 35.4 · prior IC 0.035–0.07 · joint ≤ 0.03–0.13 (IC 0.084 needed) · cleanest spanning (baseline $R^2$ 0.03) but 38–40% monthly sign flips
   - C1 business-cycle spreads (Baa–10y and 10y–3m z-scores; Fama & French 1989) on all six · `macro_regime` n 25 · $B$ 63.8 · prior 0.02–0.04 · joint ≤ 0.01–0.05 (IC 0.068 needed) · inverse-volatility correlation −0.5, IDEA-049 carry 0.65
   - C3 real-yield value (DFII10 minus its 3-year mean) on TLT, IEF, GLD · `rates_curve` n 7 · $B$ 30.3 · prior 0.01–0.03 · joint ≤ 0.02–0.04 · reverse duration momentum (−0.6)
@@ -3106,3 +3107,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Kept: the m_score table with both breadth readings; the lesson that a near-zero m_score is not enough (the sign pattern must not follow the pool's return clusters); C2b closed at triage with no conditioner role (re-open only with about 12-15 times the 2012-2021 spike sample at IC 0.03). Measurement scripts kept outside the repo (DX21), path named in the close memo.
 - Files: alpha_research/research/themes/etf-macro-vol-ts/{theme.yaml,close_memo.md,share_report.md,figures/*.png}, knowledge/reports/IDEAS.md (IDEA-052 line), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (deliverable check: 'theme record' red because `cards: []`, accepted by the lead, PP-067; every other item green)
+### 2026-12-03 — RF-TEAM G30: theme multi-asset-ts closed (researcher multi-asset-ts; final; no trial)
+- The lead called the theme's stop condition 2 after G28; the reviewer cleared it (theme_stop-4) with three findings, all carried here.
+- F1: C2 (equity VRP) is not new evidence. Its SPY leg is VERDICT-002's score (VRP as an equity exposure scalar: regression $t$ 1.33, spanning alpha $t$ −0.18), and IDEA-052 tested the same premium (FAIL). C2 is closed with no conditioner role; the G28 report's two VRP proposals are dropped. `triage_g28.md` corrected.
+- F2: $z$ for n 8 is 2.392 (G28 said 2.29): C2 in `defensive_vol` would reach a BH leg of 0.089 at IC 0.05 and 0.178 at 0.07. $B$ now on the equal-date basis $T^2/(252\sum_t 1/N_{eff,t})$: C1 62.8, C2 34.5, C3 30.3, C4 38.2 (sum basis kept beside it in the JSON). No verdict moves: C2 joint ≤ 0.030 / 0.059 / 0.126, C1 ≤ 0.013 / 0.026 / 0.049.
+- F3, kept in the close memo: the drift term $E[a]E[b]$ of the screen's uncentred time-series IC (C1 −0.041, the size of its prior; VERDICT-014's lesson measured before a trial); about 63 independent asset-years for a shared score on the six ETFs, so a 0.20 pass needs IC 0.07–0.085; 2022–2025 weakens the stock–bond moment (−0.24 to −0.13); each copper leg alone needs IC 0.13–0.15; C1 overlaps IDEA-049 carry, C3 is reversed duration momentum.
+- Four figures drawn by the measurement script from scores, moments and breadth only (no forward return paired with a score, not a P7 look).
+- Final deliverable check: every item green except 'theme record' (no cards), which the lead accepted beforehand (PP-067).
+- Files: alpha_research/research/themes/multi-asset-ts/{close_memo.md,share_report.md,theme.yaml,triage_g28.md,triage_g28.py,triage_g28_output.json,figures/*.png}, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (G30)
