@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-03: RF-TEAM G31 (researcher trend-meta-ts) — trend meta-labeling triage on the 104 core ETFs: split (discovery 69 / confirm 34, cross-side max 0.798), draft scan design, power read 0.03 at the halved prior lift: stop condition 1, G32 not started; no card, no trial
 # 2026-12-03: RF-TEAM G27 (researcher etf-macro-vol-ts) — theme closed: close memo, share report, theme.yaml (no card), four score-only figures; C2b breadth corrected to about 8 picks
 # 2026-12-02: RF-TEAM G28 (researcher multi-asset-ts) — timing triage of SPY, TLT, IEF, GLD, COPX, CPER: no chain reaches a pass probability of 0.20; G29 (IDEA-072) skipped
 # 2026-12-02: RF-TEAM G25 (researcher etf-macro-vol-ts) — macro/vol time-series triage on the theme pool: no chain reaches a pass probability of 0.20; G26 (IDEA-071) skipped
@@ -3106,3 +3107,37 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Kept: the m_score table with both breadth readings; the lesson that a near-zero m_score is not enough (the sign pattern must not follow the pool's return clusters); C2b closed at triage with no conditioner role (re-open only with about 12-15 times the 2012-2021 spike sample at IC 0.03). Measurement scripts kept outside the repo (DX21), path named in the close memo.
 - Files: alpha_research/research/themes/etf-macro-vol-ts/{theme.yaml,close_memo.md,share_report.md,figures/*.png}, knowledge/reports/IDEAS.md (IDEA-052 line), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (deliverable check: 'theme record' red because `cards: []`, accepted by the lead, PP-067; every other item green)
+
+### 2026-12-03 — RF-TEAM G31: trend meta-labeling triage (researcher trend-meta-ts; no card, no trial)
+- Theme trend-meta-ts (owner direction 2026-12-02: meta-labeling, a Kalman filtered market state, DX45 out of sample, exploratory EDA, the wide panel), given to the former etf-macro-vol-ts session under DX56. Returns only and scores only: no score, feature or label paired with a forward return on either side.
+- (a) 103 of the 104 core names have enough history for the scan (BOTZ out). CPER's 2014-12-04 print is masked; features and labels use the TR index only (ETF-KI-3).
+- (b) Market-group split, committed and pushed before the scan design. Single-linkage clusters of 21-session returns to 2021-12-31, cut at 0.80, each cluster wholly on one side:
+  - discovery: 69 names, the equity block;
+  - confirm: 34 names (Treasuries and IG, gold and silver, energy, single names);
+  - highest cross-side correlation 0.798 (average linkage left 0.90);
+  - equal-date breadth at h 63: discovery 44.9 asset-years, confirm 88.6, confirm time row 21.3.
+- (c) Economic chain written: who pays at turns, failure conditions with regime proxies, and "Not a repeat" against IDEA-037, cond_trend_gate_equity_rp, VERDICT-014, IDEA-001, IDEA-040, IDEA-066, IDEA-009 and IDEA-057.
+- (d) Draft scan design written:
+  - Y is the 12-1 trend rule in 1/0 form;
+  - triple-barrier labels at ±1σ√63, a 63-session vertical barrier, and the 30-day hold;
+  - three feature families;
+  - a DynamicFactor Kalman model on VIX, Baa–10y, 10y–2y and side realised volatility, filtered only. HY OAS starts in the lake only in 2023-11;
+  - logistic and HGB grids (21 fits);
+  - purged 5-fold CV;
+  - a ranking rule;
+  - date-share routing;
+  - a burst rule (14 bursts: 10 discovery, 3 confirm, 1 dropped) and a list of 15 macro events;
+  - screen at h 63.
+- (e) Power read by hand:
+  - $IC_u$ in the 1/0 form at h 63 is 0.126 (drift-only, scores and unconditional returns). The ledger's h-21 continuous rows are 0.037–0.060.
+  - Synthetic check:
+    - c is 0.49 at h 63, against 0.287 at h 21;
+    - the true SE of ΔIC is 0.0139 per asset and 0.0368 for a date-level gate on the time row;
+    - rule 5's factor 0.572 overstates; the true ratio is 0.27–0.36;
+    - the NW SE runs about 20% low.
+  - BH bar in ts_momentum at n 9: one-sided p ≤ 0.0223 (z 2.01).
+  - At L = 0.21 (skipped trades earn nothing, halved) the pass probability is 0.02–0.03 on every route.
+  - 0.20 would need L of about 0.35 on the per-asset route, i.e. skipped long trades losing about 0.6× an average long trade's gain before halving.
+- Reading: a long-only skip gate must first beat the drift it gives up (break-even L 0.195), and the evidence held for turning points does not reach far past that. Stop condition 1: G32 (IDEA-071) not started; the lead decides.
+- Files: alpha_research/research/themes/trend-meta-ts/{theme.yaml,triage_g31.md,triage_g31.py,triage_g31.json,triage_g31_split.json,triage_g31_split_data_table.csv}, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (G31); G32 not started (stop condition 1)
