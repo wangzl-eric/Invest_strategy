@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-03: RF-TEAM G36 (researcher etf-pairs-rv) — pair-switch triage: credit and miners held back, joint pass rate 0.05–0.10 on synthetic paths, stop condition 1 met
 # 2026-12-03: RF-TEAM G35 (researcher trend-meta-ts) — theme closed: close memo, share report, four moment-only figures, VERDICT-017 (drift break-even rule), triage (d) corrected (confirm-side moments were read in (e)); IDEA-071 released with its own read
 # 2026-12-03: RF-TEAM G31 (researcher trend-meta-ts) — trend meta-labeling triage on the 104 core ETFs: split (discovery 69 / confirm 34, cross-side max 0.798), draft scan design, power read 0.03 at the halved prior lift: stop condition 1, G32 not started; no card, no trial
 # 2026-12-03: RF-TEAM G27 (researcher etf-macro-vol-ts) — theme closed: close memo, share report, theme.yaml (no card), four score-only figures; C2b breadth corrected to about 8 picks
@@ -3164,3 +3165,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Four figures from moments and formulas only (breadth by side, drift break-even, SE calibration, pass probability vs L). The script is kept outside the repo (DX21). It reproduces the reviewer's pass probabilities.
 - Files: alpha_research/research/themes/trend-meta-ts/{close_memo.md,share_report.md,theme.yaml,triage_g31.md,figures/*.png}, knowledge/brain/VERDICTS.md, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (G35); theme closed
+
+### 2026-12-03 — RF-TEAM G36: etf-pairs-rv triage (researcher etf-pairs-rv; triage; no trial)
+- Theme etf-pairs-rv (DX45 pilot lens: spread reversion between similar ETFs, long-only switch). The first commit (469b694) was pushed before any data read. It holds six groups; the split rule (held back = no earlier relative read, not read by this session, a pair inside the volatility-ratio bound of 2); the held-back pairs HYG–BKLN and GDX–GDXJ; 18 discovery pairs; the pairs left out with reasons (IWN in, IWD–IWO out); the earlier reads per group; and a regime proxy or reason for each failure condition.
+- Discovery moments only (volatility, correlation, spread volatility from `tr_index` to 2025-09-30). All 18 discovery pairs are inside the bound. There are 0 split jumps in `tr_index` and 10 split days in `close` (ETF-KI-3). No held-back leg was read; no scan statistic was read.
+- Scan plan for G5: 18 tests (ADF p of the log spread, cut 0.05/18), half-life range 22–126 sessions, at most 3 candidates, each judged on the held-back pairs, family `mean_reversion`.
+- Power read: the screen's own `evaluate()` and `screen_checks()` on synthetic paths, from named priors (vol, correlation, excess drift, launch dates), 100 paths per setting. The joint pass rate of the four bars is 0.05–0.10 at spread IC 0.00–0.06 and half-life 22–126; the null is 0.05. The spanning t binds; a spread IC near 0.09–0.105 would be needed (extrapolated). The IC bars carry drift (BH bar 33% and half-life bar 72% on null paths). The switch leans to the lower-drift leg (time share 0.48, 0.43), while the always-higher-drift book earns +0.5% and +1.0% a year over 50/50.
+- Reading: stop condition 1 is met. The lead decides on G5.
+- Files: alpha_research/research/themes/etf-pairs-rv/{triage_g36.md,triage_g36.py,triage_g36_output.json,theme.yaml}, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (G36)
