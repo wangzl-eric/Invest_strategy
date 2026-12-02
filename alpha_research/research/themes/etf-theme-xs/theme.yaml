@@ -1,10 +1,11 @@
 # 2026-12-01: created by Claude (UP-28 follow-up, owner decision DX54): the theme's record in
 # the repo. The researcher adds each new card here in the card's PR. The final deliverables,
 # close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
+# 2026-12-02: closed by researcher etf-theme-xs, plan G23 (stop condition 2, reviewer theme_stop-2 clear).
 # Check: python -m alpha_research.lead deliverable --theme etf-theme-xs --level final
 theme: etf-theme-xs
 researcher: etf-theme-xs
 opened: 2026-12-01
-status: open  # open | closed
-outcome: null  # proposal | closed, set with the final deliverable
-cards: [IDEA-064, IDEA-066, IDEA-068]
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable
+cards: [IDEA-064, IDEA-066, IDEA-068, IDEA-069, IDEA-070]
