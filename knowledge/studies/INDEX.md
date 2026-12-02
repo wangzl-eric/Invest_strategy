@@ -10,7 +10,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
 | [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea064_52w_high/eda.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
-| [EDA: basis momentum across commodity curves](2026-12-01_eda_idea065_basis_momentum/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea065_basis_momentum/eda_plan.md) | [IDEA-065](../reports/IDEAS.md#idea-065) |
+| [EDA: basis momentum across commodity curves](2026-12-01_eda_idea065_basis_momentum/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea065_basis_momentum/eda.md) | [IDEA-065](../reports/IDEAS.md#idea-065) |
 | [EDA: negative skew is paid across asset classes](2026-11-30_eda_idea058_neg_skew/) | 2026-11-30 | complete | 2025-09-30 | [eda.md](2026-11-30_eda_idea058_neg_skew/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [Crude curve sign and the next month's rolled return, 1983-2024](2026-11-17_crude_curve_sign_replication/) | 2026-11-17 | complete | 2024-04-05 | [README.md](2026-11-17_crude_curve_sign_replication/README.md) | [IDEA-060](../reports/IDEAS.md#idea-060) |
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
@@ -73,15 +73,16 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: basis momentum across commodity curves
 
-`2026-12-01_eda_idea065_basis_momentum` · active · data to 2025-09-30
+`2026-12-01_eda_idea065_basis_momentum` · complete · data to 2025-09-30
 
 - **Question**: Is the 12-month return gap between a commodity's first and second futures contracts a sign of contract-month demand that speculators could not clear, link by link of the IDEA-065 chain?
-- **Verdict**: —
-- **Next step**: plan committed; the descriptive data run waits for the research lead's assignment (no predictive look planned)
+- **Verdict**: Mechanism supported on the plan's reading rule (pressure and 3 of 3 trace rows hold; descriptive, no return after the score read). 8 roots give 4.81 effective bets, but only 6 can be scored (silver and copper never reach 230 usable days in 252), 4.20 bets (post hoc). Recommendation: conditioner.
+- **Next step**: research lead's decision on the recommendation; no spec, no screen, no predictive look
 
 | Input | From | Check |
 |---|---|---|
 | CME daily futures chain, 8 commodity roots (settles, volume, open interest, point in time) | lake `databento/futures_chain/cme/1d` | signed-off |
+| ETF bars SPY (daily total returns, for the redundancy beta) | lake etf_bars | unverified |
 | regime states vol_spike, high_vol, equity_bear, post_2021 | alpha_research/signals/regimes.py | unverified |
 
 ## EDA: negative skew is paid across asset classes

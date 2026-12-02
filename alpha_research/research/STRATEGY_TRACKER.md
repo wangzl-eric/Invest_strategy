@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM G10 IDEA-065 EDA run — 8 roots give 4.81 effective bets, the score covers only 6; mechanism supported (descriptive), recommendation conditioner; futures_returns TypeError noted
 # 2026-12-02: RF-TEAM IDEA-068 (researcher etf-theme-xs, plan G14) — new alpha card: linked baskets lead the laggard (cross-predictability) across the theme pool's 77 equity ETFs; EDA plan committed before any data run; 45 fresh month-ends
 # 2026-12-02: RF-TEAM IDEA-066 EDA (researcher etf-theme-xs, plan G12) — momentum rank IC −0.053 in the bear state, +0.043 outside (train); beta channel weak; recommend conditioner
 # 2026-12-02: RF-TEAM IDEA-066 (researcher etf-theme-xs, plan G11) — new conditioner card: a bear-state gate on 12-1 momentum across the theme pool's 77 equity ETFs, EDA plan committed before any data run
@@ -2986,3 +2987,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Outside this goal, for the lead: the same Yahoo terms touch the repo's `yfinance` ETF ingest and chain check L5.3.
 - Files: `scripts/compare_futures_live_source.py` (+ `tests/unit/test_compare_futures_live_source.py`), the note, tracker row, IDEA-065 data and `blocked by:` lines. No trial, no screen.
 - Status: COMPLETE (source check); the futures theme still has no live source
+
+### 2026-12-02 — RF-TEAM G10: IDEA-065 descriptive EDA (DX42, researcher futures-roots-xs)
+- Plan amended before any data run (acea669: one second-leg definition, coverage rules), then the eleven pre-registered checks and panels P1, P4, P5, P6, P8; no P7 look, no spec, no screen, no trial. One check stopped on a type error on the first run and was fixed without changing a definition.
+- 8 roots: 4.81 effective bets from monthly first-contract returns (2010-06 to 2025-09). Score computable for 6 (SI and HG have a second leg on about 81% of sessions, never 230 usable days in 252): 4.20 bets, post hoc.
+- Pre-registered rows: who, pressure (1.61) and the three trace rows hold; equity-bear failure seen (0.36 against 0.21, 56 sessions); post-2021 shrinkage not seen. Recommendation to the lead: conditioner.
+- Found on the way, not fixed: `futures_returns` raises `TypeError` for a root with no EIA series (GC, SI, HG, ZC, ZS, ZW) and with `use_eia=False` (`alpha_research/quant_data/futures/returns.py`, `splice`); `research._read_futures_returns` calls it.
+- Files: `knowledge/studies/2026-12-01_eda_idea065_basis_momentum/`, IDEA-065 card, studies index.
+- Status: COMPLETE (the lead decides on the recommendation)
