@@ -1,0 +1,9 @@
+# 2026-12-03: created by Claude (researcher etf-pairs-rv, plan goal G36): the theme's record in the repo.
+# The researcher adds each new card here in the card's PR. G36 triage: triage_g36.md.
+# Check: python -m alpha_research.lead deliverable --theme etf-pairs-rv --level final
+theme: etf-pairs-rv
+researcher: etf-pairs-rv
+opened: 2026-12-03
+status: open  # open | closed
+outcome: null  # proposal | closed, set with the final deliverable
+cards: []
