@@ -5,6 +5,6 @@
 theme: futures-roots-xs
 researcher: futures-roots-xs
 opened: 2026-12-01
-status: open  # open | closed
-outcome: null  # proposal | closed, set with the final deliverable
-cards: [IDEA-065]
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable
+cards: [IDEA-065, IDEA-067]
