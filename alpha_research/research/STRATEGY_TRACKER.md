@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM IDEA-069 (researcher etf-theme-xs, plan G17) — new alpha card: same-window seasonality across the theme pool's 77 equity ETFs; pass probability under the screen's actual rule about 0.04, so G18 (EDA) not started
 # 2026-12-02: RF-TEAM G16, theme futures-roots-xs closed — close memo and share report written; kept: IDEA-065 score as conditioner candidate, G9 result, futures_returns error.
 # 2026-12-02: RF-TEAM G13, IDEA-067 card and EDA plan (carry across futures classes).
 # 2026-12-02: RF-TEAM G10 IDEA-065 EDA run — 8 roots give 4.81 effective bets, the score covers only 6; mechanism supported (descriptive), recommendation conditioner; futures_returns TypeError noted
@@ -2931,6 +2932,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lessons used: VERDICT-014 (a cross-sectional rank so drift cancels; bonds and commodities excluded so it is not a low-vol sort), VERDICT-016 (breadth: 77 names that differ in sector, theme and country), IDEA-058 EDA (its volume trace failed: this card's volume row controls for the size of the day's move and has its own refutation line), DX52 windows.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-064 card, table row, pass note, reciprocal edges on IDEA-058 and IDEA-062), knowledge/studies/2026-12-01_eda_idea064_52w_high/ (new: eda_plan.md, study.yaml, checks.py and eda.ipynb scaffolds), knowledge/studies/INDEX.md (regenerated), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card goal G2 for this theme); next: plan goal G3, the EDA run, on the lead's assignment
+
+### 2026-12-02 — RF-TEAM IDEA-069: card + EDA plan, calendar seasons repeat across baskets (researcher etf-theme-xs, plan G17; G18 not started; no trial)
+- New alpha card IDEA-069 (Keloharju, Linnainmaa & Nyberg 2016, the lead's suggestion): IDEA-056's same-window seasonality score unchanged, on the 77 equity ETFs of the theme pool instead of the 12 core equity ETFs; family flow_positioning, honest n_trials 15.
+- Not momentum, not low volatility: training rank correlation −0.019 with 12-1 momentum and 0.014 with inverse volatility; residual share 0.90.
+- Breadth after the 5 years of history it needs: first scored month-end 2005-01 (32 names), 204 of 252 training month-ends, 55.5 names on average. Fresh window (PP-048): 45 month-ends 2022-01 to 2025-09, all 77 names.
+- Written prior IC 0.012 (0 to 0.025): the source's country result (0.48% a month, t 2.20, 15 indexes, 1975–2011) is about IC 0.03, but its industry seasonality is negative in 2003–2011 and IDEA-056 found 0.016 on 12 ETFs.
+- Pass probability under the actual rule, by hand (BH over 15 trials in flow_positioning, so t about 2.6, and a mean IC above momentum_12_1's ~0.024): about 0.04 at the prior, 0.19 at IC 0.025. Under 0.10, so G18 stops (lead's rule); the EDA plan is committed for the lead.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-069, reciprocal edges on IDEA-056 and IDEA-064), knowledge/studies/2026-12-02_eda_idea069_calendar_seasonality/ (eda_plan.md, study.yaml, scaffold), knowledge/studies/INDEX.md
+- Status: BLOCKED (EDA waits on the research lead)
 
 ### 2026-12-02 — RF-TEAM IDEA-068: card + EDA plan, linked baskets lead the laggard (researcher etf-theme-xs, plan G14; no trial)
 - New alpha card IDEA-068 (Menzly & Ozbas 2010; Hong, Torous & Valkanov 2007): each basket's five most correlated baskets (252-session daily total returns, near-copies at 0.95 left out) form its linked set; the score is the linked set's 21-session return net of the basket's own 21-session return (per-date rank regression); horizon 21 sessions; family xs_momentum.
