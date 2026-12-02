@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM G23 (researcher etf-theme-xs) — theme etf-theme-xs closed: close memo, share report, theme.yaml (five cards), data issue ETF-KI-3 (unadjusted ETF close)
 # 2026-12-02: RF-TEAM G21 (researcher etf-theme-xs) — theme-pool triage: no chain reaches a pass probability of 0.20 under its actual rule; G22 (IDEA-071) skipped
 # 2026-12-02: RF-TEAM IDEA-070 (researcher etf-theme-xs, plan G19) — new conditioner card: a one-month factor-momentum gate on the 12-1 rank of the 77 equity ETFs; condition-test power about 0.07 at the prior, so G20 (EDA) not started
 # 2026-12-02: RF-TEAM IDEA-069 (researcher etf-theme-xs, plan G17) — new alpha card: same-window seasonality across the theme pool's 77 equity ETFs; pass probability under the screen's actual rule about 0.04, so G18 (EDA) not started
@@ -2933,6 +2934,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lessons used: VERDICT-014 (a cross-sectional rank so drift cancels; bonds and commodities excluded so it is not a low-vol sort), VERDICT-016 (breadth: 77 names that differ in sector, theme and country), IDEA-058 EDA (its volume trace failed: this card's volume row controls for the size of the day's move and has its own refutation line), DX52 windows.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-064 card, table row, pass note, reciprocal edges on IDEA-058 and IDEA-062), knowledge/studies/2026-12-01_eda_idea064_52w_high/ (new: eda_plan.md, study.yaml, checks.py and eda.ipynb scaffolds), knowledge/studies/INDEX.md (regenerated), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card goal G2 for this theme); next: plan goal G3, the EDA run, on the lead's assignment
+
+### 2026-12-02 — RF-TEAM G23: theme etf-theme-xs closed (researcher etf-theme-xs; final deliverable; no trial)
+- Stop condition 2 called by the lead (08:44), reviewer theme_stop-2 clear with advice F1-F4, carried into the close memo.
+- Stack re-merged with main: #180, then #181, then #182 (tracker conflicts kept both sides; studies index re-rendered).
+- `alpha_research/research/themes/etf-theme-xs/`: theme.yaml (five cards, closed), close_memo.md (each card's final state; IDEA-066 re-open condition; IDEA-068 parked; residual momentum 0.21-0.29 as an upper bound before the inverse-volatility baseline, spanning and non-overlap tests; the lead's ruling on the IDEA-070 look), share_report.md (four figures), figures/ (two drawn from recorded numbers).
+- IDEA-070 card: the lead's ruling added to the disclosure line (one `xs_momentum` look for any later factor-momentum gate on 12-1 momentum).
+- Data tracker: ETF-KI-3 on `yfinance/bars/etf_us/1d`, the lake close is not split-adjusted (35 ETF-days on 31 ETFs), ref the IDEA-064 EDA.
+- Files modified: alpha_research/research/themes/etf-theme-xs/*, knowledge/reports/IDEAS.md, docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md, this tracker
+- Status: COMPLETE (theme closed)
 
 ### 2026-12-02 — RF-TEAM G21: theme-pool triage, no chain at 0.20 (researcher etf-theme-xs; G22 skipped; no trial, no data read)
 - On the G19 branch (#181): IDEA-070 gained the lead's dated note (closed at triage, no trial: condition-test power about 0.07 at the prior).
