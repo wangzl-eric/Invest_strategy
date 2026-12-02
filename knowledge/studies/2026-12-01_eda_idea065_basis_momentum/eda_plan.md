@@ -13,13 +13,46 @@ this: the plan has no predictive look (§4).*
 statistic of this score computed in writing the card or this plan. Earlier work on the same chain
 that is known: the card [IDEA-053](../../reports/IDEAS.md#idea-053) note on curve carry in five
 roots (gold and silver almost never backwardated, natural gas seasonal).*
+*Seen between this plan and its amendment of 2026-12-02: the live-source check
+([note](../../../docs/data/history/2026-12-02_futures_live_source_check.md)) listed, for
+2026-07-23 to 2026-10-23 (after the exploratory cutoff), which contracts were the front and next
+legs and on how many sessions the next leg was missing or a serial month. It computed no return,
+no score and no statistic of a price.*
 
 **Definitions fixed here.**
 
-- *Legs.* On each session $s-1$, per root, the **first** and **second** contracts are the first
-  two eligible contracts in the root's active months (`contracts.yaml`), in expiry order, that are
-  not past the roll deadline: the `front` and `next` legs of
-  `alpha_research/quant_data/futures/curve_features.py`.
+- *Legs (one definition; amended 2026-12-02, before any data run).* On each session $s-1$, per
+  root, the **first** and **second** contracts are the `front` and `next` legs of
+  `alpha_research/quant_data/futures/curve_features.py`, exactly as the code gives them, the same
+  for all 8 roots. The first leg is the nearest eligible month among the root's active months
+  (`contracts.yaml`): settled that session at a positive price and not past its roll deadline. The
+  second is the next active month after it and, when the chain holds none, the next listed month (a
+  serial month). When the chain holds no listed month after the first leg, the root has no second
+  leg that session.
+  *Why this amendment:* the first version also said "the first two eligible contracts in the
+  active months", which is not the same thing for the metals. The chain keeps only the nearest four
+  listed expiries of GC, SI and HG (and of the grains; six for CL and NG), and metals list serial
+  months, so the second active month is often not among them. In the window listed above, active
+  months only would have given silver and copper no second leg on any session. The code's legs are
+  the ones the `carry` column uses, so the redundancy rows compare like with like, and they are
+  already point in time and tested. *Its cost:* for the metals the second leg is often a thinly
+  traded serial month, so their score and their open-interest share may describe serial months
+  rather than contract-month demand. P1 reports, per root, the share of sessions with a second leg
+  and the share where it is a serial month.
+- *Months and coverage (fixed 2026-12-02, before any data run).* Month ends are the last session
+  of each calendar month. A monthly leg or spread return needs at least 15 usable days in the month
+  (spread: days with both legs); it compounds a leg's daily returns and sums $d$. A month is in a
+  regime state when more than half of its sessions are. A root scored in fewer than half of the
+  month ends counted from the first month end at which any root is scored is **unscored**: it is
+  left out of the cross-sectional rows (`score_is_not_momentum_or_carry`,
+  `ranks_move_between_roots`, `score_lasts_a_month`, `vol_spike_reshuffles_ranks`, the score half
+  of `imbalance_shrinks_after_2021`), which use the scored roots on month ends with at least 4 of
+  them. Counts stated out of 8 stay out of 8, so an unscored root counts against them. The rows
+  from returns alone (`eight_roots_are_enough_bets`, `equity_bear_joins_the_roots`) use all 8.
+  For `eight_roots_are_enough_bets` the months are those where all 8 roots have a return. For
+  `spread_months_move_open_interest` the two contracts held at the previous month end are followed:
+  the change is the first one's share of their open interest at this month end minus that share at
+  the previous one.
 - *Leg return.* $r_{k,s} = F_{k,s} / F_{k,s-1} - 1$ for the contract that was leg $k$ at $s-1$, the
   same contract on both days, so a roll adds no jump. Back-adjusted levels are never read. A day
   whose earlier settle is zero or negative, or whose contract has no settle, is left out and counted.

@@ -1,11 +1,14 @@
 # Strategy Tracker
-# 2026-12-02: UP-28 follow-up (DX54) — researcher deliverables: five levels (card → eda → spec → screen → proposal) checked by `python -m alpha_research.lead deliverable` before the lead merges; the EDA ends in a recommendation the lead decides; one EDA conclusion a week, at most two cards waiting for one; a theme ends in a proposal or a close memo plus a share report
+# 2026-12-02: RF-TEAM G16, theme futures-roots-xs closed — close memo and share report written; kept: IDEA-065 score as conditioner candidate, G9 result, futures_returns error.
+# 2026-12-02: RF-TEAM G13, IDEA-067 card and EDA plan (carry across futures classes).
+# 2026-12-02: RF-TEAM G10 IDEA-065 EDA run — 8 roots give 4.81 effective bets, the score covers only 6; mechanism supported (descriptive), recommendation conditioner; futures_returns TypeError noted
 # 2026-12-02: RF-TEAM IDEA-068 (researcher etf-theme-xs, plan G14) — new alpha card: linked baskets lead the laggard (cross-predictability) across the theme pool's 77 equity ETFs; EDA plan committed before any data run; 45 fresh month-ends
 # 2026-12-02: RF-TEAM IDEA-066 EDA (researcher etf-theme-xs, plan G12) — momentum rank IC −0.053 in the bear state, +0.043 outside (train); beta channel weak; recommend conditioner
 # 2026-12-02: RF-TEAM IDEA-066 (researcher etf-theme-xs, plan G11) — new conditioner card: a bear-state gate on 12-1 momentum across the theme pool's 77 equity ETFs, EDA plan committed before any data run
 # 2026-12-02: RF-TEAM IDEA-064 EDA (researcher etf-theme-xs, plan G3) — volume trace holds, nearness is mostly 12-1 momentum and low volatility; P7-1 rank IC +0.023, P7-2 beyond momentum +0.004; recommend stop, no spec
 # 2026-12-02: RF-TEAM G9 — no free live source for the 8 commodity futures settles qualifies (terms or missing data); IBKR API needs the owner's account, untested; comparison script added; nothing ingested
 # 2026-12-02: RF-TEAM IDEA-065 — card brought to the card-level list (DX54): theme.yaml, a "Not a repeat" line, main merged
+# 2026-12-02: UP-28 follow-up (DX54) — researcher deliverables: five levels (card → eda → spec → screen → proposal) checked by `python -m alpha_research.lead deliverable` before the lead merges; the EDA ends in a recommendation the lead decides; one EDA conclusion a week, at most two cards waiting for one; a theme ends in a proposal or a close memo plus a share report
 # 2026-12-01: RF-TEAM IDEA-064 (researcher etf-theme-xs, plan G2) — new card: equity baskets near their 52-week high keep rising (theme pool, 77 equity ETFs); written prior IC 0.018, lead power 0.226 (theme104) / 0.182 (track_a, 3 trials); EDA plan committed before any data run; no trial, no data run
 # 2026-12-01: UP-21 follow-up (PP-029) — a run that records nothing (a dry run, or a failed ledger write) no longer writes into the folder of a recorded run; its files go under data/signal_runs/_dry/. Correction to the 2026-11-30 UP-21 entry: those dry re-runs did overwrite the saved files of the two PASS runs
 # 2026-12-01: IDEA-065 (basis momentum across 8 CME commodity roots) carded by researcher futures-roots-xs — expected IC 0.025 fixed from the literature, lead power 0.212 read as below 0.20; EDA plan committed, no data run, no trial
@@ -2996,3 +2999,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Outside this goal, for the lead: the same Yahoo terms touch the repo's `yfinance` ETF ingest and chain check L5.3.
 - Files: `scripts/compare_futures_live_source.py` (+ `tests/unit/test_compare_futures_live_source.py`), the note, tracker row, IDEA-065 data and `blocked by:` lines. No trial, no screen.
 - Status: COMPLETE (source check); the futures theme still has no live source
+
+### 2026-12-02 — RF-TEAM G10: IDEA-065 descriptive EDA (DX42, researcher futures-roots-xs)
+- Plan amended before any data run (acea669: one second-leg definition, coverage rules), then the eleven pre-registered checks and panels P1, P4, P5, P6, P8; no P7 look, no spec, no screen, no trial. One check stopped on a type error on the first run and was fixed without changing a definition.
+- 8 roots: 4.81 effective bets from monthly first-contract returns (2010-06 to 2025-09). Score computable for 6 (SI and HG have a second leg on about 81% of sessions, never 230 usable days in 252): 4.20 bets, post hoc.
+- Pre-registered rows: who, pressure (1.61) and the three trace rows hold; equity-bear failure seen (0.36 against 0.21, 56 sessions); post-2021 shrinkage not seen. Recommendation to the lead: conditioner.
+- Found on the way, not fixed: `futures_returns` raises `TypeError` for a root with no EIA series (GC, SI, HG, ZC, ZS, ZW) and with `use_eia=False` (`alpha_research/quant_data/futures/returns.py`, `splice`); `research._read_futures_returns` calls it.
+- Files: `knowledge/studies/2026-12-01_eda_idea065_basis_momentum/`, IDEA-065 card, studies index.
+- Status: COMPLETE (the lead decides on the recommendation)
+
+### 2026-12-02 — RF-TEAM G13: IDEA-067 card, carry across futures classes
+- Second card of theme futures-roots-xs: Koijen et al. (2018) carry ranked across the CME roots. Written prior IC 0.020; `lead power` (equity12, cross-sectional, 9 trials) 0.175, below the 0.20 line, an upper reading (training breadth 11 names, trials past the table). No trial asked.
+- EDA plan committed before any data run; one wording fix (a single return series) also before it. Then a coverage count only: 14 of 15 roots can be scored (the ten-year note never meets the carry rule; cause not checked).
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-02_eda_cross_asset_carry/, alpha_research/research/themes/futures-roots-xs/theme.yaml
+- Status: COMPLETE (card level; the lead decides what the theme does next)
+
+### 2026-12-02 — RF-TEAM G16: theme futures-roots-xs closed (close memo and share report)
+- The lead called stop condition 2 (no card reached 0.20 lead power after two attempts) on 2026-12-02 01:58 and decided close on IDEA-065. Wrote the theme's 结题书 (close_memo.md) and 研究过程分享报告 (share_report.md, three figures the IDEA-065 EDA saved); theme.yaml set to status closed, outcome closed.
+- Kept: IDEA-065's score as a conditioner candidate for the ETF commodity book; what could raise IDEA-067's power (non-US roots, paid data bought by the owner, or a US-only prior of 0.025 or more); the G9 result (no free live source for the CME settles; IBKR read-only history goes on the Saturday data-needs list); the `futures_returns` TypeError for roots without EIA data (GC, SI, HG, ZC, ZS, ZW) and the two definitions of a root's first leg. No spec, screen or trial.
+- Files: alpha_research/research/themes/futures-roots-xs/{close_memo.md,share_report.md,theme.yaml}, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE
