@@ -146,3 +146,182 @@ prior), and G-country's is IDEA-062's wrong-sign reversal.
 3. **Switching costs eat the edge, and the 22-session hold caps the switches.** Not a market state, so no
    `regimes.py` proxy. It is measured directly: the paths charge both legs' costs per switch and count the
    switches; the screen's spanning alpha is net of both legs' costs.
+
+## (b) Data and the discovery moments
+
+- Source: lake `yfinance/bars/etf_us/1d`, field `tr_index`, through the signal bundle (clock 2025-09-30).
+  Verify WARN 2026-11-29 (owner sign-off WARN 2026-11-18); ETF-KI-2 and ETF-KI-3 known. Live source: the
+  same free daily pull.
+- Read: the 26 legs of the 18 discovery pairs only. Counted moments: annual volatility, the volatility
+  ratio, the daily return correlation and the spread's volatility. No drift, half-life, variance ratio,
+  ADF, Hurst or autocorrelation was read. No held-back leg (HYG, BKLN, GDX, GDXJ) was loaded; their
+  numbers below are named priors.
+- Split days (review F14): 10 leg-days where the close-to-close return and the `tr_index` return differ by
+  more than 20% (ETF-KI-3, splits in `close`), and **0** moves above 50% in `tr_index`. Spreads are built
+  from `tr_index`, and G5's tool must do the same.
+- Script [`triage_g36.py`](triage_g36.py), output [`triage_g36_output.json`](triage_g36_output.json).
+
+| Pair | From | Years | Vol (a / b) | Ratio | Corr | Spread vol |
+|---|---|---|---|---|---|---|
+| IEI–IEF | 2007-01 | 18.7 | 0.041 / 0.070 | 1.69 | 0.94 | 0.034 |
+| TLT–ZROZ | 2009-11 | 15.9 | 0.151 / 0.235 | 1.55 | 0.97 | 0.095 |
+| AGG–IEF | 2003-09 | 22.0 | 0.052 / 0.068 | 1.30 | 0.77 | 0.044 |
+| IWN–IWO | 2000-07 | 25.1 | 0.239 / 0.252 | 1.05 | 0.91 | 0.105 |
+| IWD–IWN | 2000-07 | 25.1 | 0.192 / 0.239 | 1.24 | 0.90 | 0.108 |
+| SPY–RSP | 2003-05 | 22.4 | 0.187 / 0.200 | 1.07 | 0.96 | 0.056 |
+| SPY–IJH | 2000-05 | 25.3 | 0.193 / 0.217 | 1.12 | 0.92 | 0.084 |
+| IJH–IWM | 2000-05 | 25.3 | 0.217 / 0.241 | 1.11 | 0.96 | 0.072 |
+| SPY–QUAL | 2013-07 | 12.2 | 0.172 / 0.174 | 1.01 | 0.98 | 0.033 |
+| SPY–USMV | 2011-10 | 13.9 | 0.169 / 0.137 | 1.24 | 0.90 | 0.075 |
+| SPY–MTUM | 2013-04 | 12.4 | 0.172 / 0.196 | 1.14 | 0.90 | 0.085 |
+| SPY–SCHD | 2011-10 | 13.9 | 0.169 / 0.156 | 1.08 | 0.90 | 0.073 |
+| EWG–EWQ | 1996-03 | 29.5 | 0.254 / 0.248 | 1.03 | 0.89 | 0.119 |
+| EWI–EWP | 1996-03 | 29.5 | 0.271 / 0.267 | 1.02 | 0.84 | 0.153 |
+| EWU–EWL | 1996-03 | 29.5 | 0.226 / 0.210 | 1.08 | 0.73 | 0.160 |
+| EWC–EWA | 1996-03 | 29.5 | 0.223 / 0.264 | 1.19 | 0.68 | 0.197 |
+| GLD–SLV | 2006-05 | 19.4 | 0.177 / 0.313 | 1.77 | 0.79 | 0.204 |
+| PPLT–PALL | 2010-01 | 15.7 | 0.236 / 0.337 | 1.43 | 0.59 | 0.274 |
+
+Every discovery pair's measured volatility ratio is inside the bound of 2 fixed in part (a). GLD–SLV
+(1.77) is the nearest to it. IEI–IEF and TLT–ZROZ are inside the bound but are duration bets of 1.6× and
+1.55×, the case review F11 warns about: on the curve the switch is mostly a duration switch.
+
+## (c) Economic chain per group
+
+Common link: a holder who needs liquidity, rebalances, tax-loss swaps between two similar funds or tracks
+an index event trades one leg; outside stress, creation and redemption pin each ETF to its basket, so
+the pressure has to show in the baskets; the cheap leg earns the reversal while the switch holds it. Who
+pays is the liquidity-demanding holder. It persists because the legs' baskets differ, so creation and
+redemption cannot close the spread, and capacity is small.
+
+| Group | Basket-level pressure (who) | Trace in the spread that separates pressure from news | Switch's return | Failure 1 (trending factor) | Failure 2 |
+|---|---|---|---|---|---|
+| G-credit (held back) | retail loan-fund flows (BKLN outflows 2014–2015, 2018 Q4, 2020-03) and HY fund outflows in sell-offs; dealers' balance sheet limits | ETF discount to NAV and a flow print in the leg that cheapens (NAV not in the lake); the spread reverting with no change in the rate path | holds the leg whose spread to its twin widened on flow, earns the convergence | rate path (fixed vs floating): `rates_rising`, `hiking_cycle` | `vol_spike`, `high_vol` |
+| G-miner (held back) | GDXJ's index rebalances and its size against its holdings' float (2013 reconstitution); retail flows chasing gold | a jump in the GDXJ–GDX spread on index-event dates with no matching gold move | holds the leg cheapened by the event | junior leverage to gold: no `regimes.py` proxy, the trend is the spread itself | `vol_spike`, `high_vol` |
+| G-curve (discovery) | LDI and reserve buyers at the long end, bill supply at the short end | spread moves with auction or refunding dates, not with the rate path | holds the cheap tenor, which is the higher-carry one: IDEA-049's edge | `rates_rising` / `rates_falling` | `vol_spike` |
+| G-style (discovery) | index reconstitution (June Russell), factor fund flows | spread jumps at reconstitution dates | holds the leg the event cheapened | value/growth and size cycles: no proxy; IDEA-059's prior says one-month continuation | `vol_spike` |
+| G-country (discovery) | country-fund flows and benchmark changes | spread moves not matched by the currency | holds the cheap country | currency: `dollar_rally` (USD-wide only) | `vol_spike` |
+| G-metal (discovery) | industrial demand for silver, platinum, palladium against gold's monetary demand | ratio moves with no change in industrial output | holds the cheap metal | growth cycle: no proxy | `vol_spike` |
+
+Failure 3 (costs and the hold cap) is not a state; it is measured on the paths and in the screen's net
+spanning alpha (part (a)).
+
+## (d) Scan plan for G5's tool (discovery groups only, to 2025-09-30, slow route)
+
+- Inputs: log(`tr_index`_A / `tr_index`_B) of the 18 discovery pairs in part (a), each from its later
+  leg's first date. Split days in the inputs are counted and must be 0.
+- Statistics (DX45 section 4): OU half-life by AR(1) on the log spread; variance ratio at 22, 63 and 126
+  sessions; ADF on the spread and Engle–Granger on the two log prices; Hurst exponent; spread return
+  autocorrelation at lag 21 inside and outside `vol_spike`; lead–lag of the two legs at 1 to 5 sessions.
+- Half-life range: 22 sessions at the low end (the hold) and 126 at the high end. The upper end is the
+  prior's: at 126 the held-back pairs' 15 years give about 30 half-lives, and the switch still gets a
+  new decision every 22 sessions.
+- Tests counted: 18, one per pair. The primary statistic is the ADF p of the log spread; the others are
+  diagnostics and are not counted.
+- Candidate rule, applied in this order:
+  1. half-life in [22, 126] and ADF p ≤ 0.05 / 18;
+  2. half-life in range in both halves of the pair's discovery window;
+  3. the expected reversion over 22 sessions at the measured half-life and spread volatility is at least
+     twice the round trip of a switch (both legs, 5 bps one way each, the screen's cost);
+  4. a long-only switch exists (true for every pair here).
+  At most 3 candidates, ranked by ADF p. Each needs a DX16 story to become a card; otherwise it goes to
+  `knowledge/brain/INBOX.md`.
+- Each candidate is judged by the Screen-form spec on the held-back pairs HYG–BKLN and GDX–GDXJ, with its
+  lookback set from its discovery half-life (twice the half-life, at least 63). Family
+  `mean_reversion` (0 ledger rows), so the honest n is 1 for the first spec and up to 3. A curve candidate
+  declares `rates_curve` instead (4 rows, IDEA-049's PASS among them) and is compared with IDEA-049's
+  book first (review F12).
+
+## (e) Hand power read of the Screen-form spec (stop condition 1)
+
+**Method.** No held-back data is read. Each path simulates the four held-back legs, 2009-11-10 to 2025-09-30,
+from the named priors below, with each pair counted from its later leg's launch. The cheap-leg switch is
+scored (hold the leg below its 126-session trailing mean of log(`tr_index`_A / `tr_index`_B)). The
+screen's own battery `evaluate()` and its pass conditions `screen_checks()` (rule set 2, 5 bps one way,
+`rebalance_days: 22`, `primary_horizon: 21`, family `mean_reversion`) then judge the path. Each bar is in
+its own unit (review F9): the joint spanning alpha $t \ge 1.645$; the BH $p \le 0.067$ on the
+undemeaned IC's one-sided $p$ at the honest n (n 1: $p$ itself; n 3: $3p$, the case where this spec has
+the smallest $p$ of three); the non-overlap $t \ge 1.282$; the IC half-life $\ge 22$ sessions. **The
+headline is the joint pass rate of all four**, 100 paths per setting.
+
+**Named priors for the held-back legs (annual; unverified, from memory; never from the lake).**
+
+| Leg | Vol | Excess drift | Launch | Source |
+|---|---|---|---|---|
+| HYG | 0.085 | 0.025 | 2007-04 | HY credit premium net of defaults about 2–3% (Ilmanen 2011, *Expected Returns*) |
+| BKLN | 0.060 | 0.015 | 2011-03 | loan premium after the 0.65% fee |
+| GDX | 0.38 | 0.00 | 2006-05 | gold miners lagged gold over 2006–2025 |
+| GDXJ | 0.46 | −0.02 | 2009-11 | juniors below the majors |
+
+Correlations: HYG–BKLN 0.60, GDX–GDXJ 0.92, credit against miners about 0.2.
+
+**Prior effect (spread IC).** The effect is the one-month IC of the cheap-leg score (+1 or −1) on the
+legs' relative return, set by the OU share of the spread's idiosyncratic variance (`omega` in the output).
+The low / central / high values are 0.00 / 0.03 / 0.06, drawn from these sources (all unverified):
+
+- Gatev, Goetzmann & Rouwenhorst (2006): daily matched-stock pairs, with profits falling after 1990.
+- Do & Faff (2010): near zero after costs after 2002.
+- Avellaneda & Lee (2010): ETF-residual reversion has mean-reversion times under about 30 days. Those
+  are faster than this theme's 22-session hold allows.
+- Against reversal: one-month continuation in industry and style spreads (Moskowitz & Grinblatt 1999,
+  IDEA-059's written prior), and IDEA-062's recorded wrong-sign country reversal (IC −0.047, $t$ −3.13).
+
+The half-life is set to 22, 63 and 126 sessions, the scan plan's range.
+
+**Result** (`triage_g36_output.json`, key `power.settings`).
+
+| Half-life | Spread IC | Joint, n 1 | Joint, n 3 | Spanning $t$ bar | IC (BH, n 1) | Non-overlap | Half-life bar | Spanning $t$ mean (sd) |
+|---|---|---|---|---|---|---|---|---|
+| any | 0.00 (null) | 0.05 | 0.02 | 0.06 | 0.33 | 0.38 | 0.72 | −0.20 (1.08) |
+| 22 | 0.03 | 0.08 | 0.07 | 0.09 | 0.41 | 0.45 | 0.75 | 0.13 (1.05) |
+| 22 | 0.06 | 0.09 | 0.07 | 0.10 | 0.45 | 0.51 | 0.75 | 0.37 (1.05) |
+| 63 | 0.03 | 0.06 | 0.05 | 0.07 | 0.38 | 0.44 | 0.75 | 0.13 (1.08) |
+| 63 | 0.06 | 0.10 | 0.08 | 0.13 | 0.45 | 0.50 | 0.79 | 0.48 (1.08) |
+| 126 | 0.03 | 0.06 | 0.05 | 0.06 | 0.40 | 0.42 | 0.78 | 0.20 (1.03) |
+| 126 | 0.06* | 0.09 | 0.06 | 0.10 | 0.43 | 0.52 | 0.81 | 0.30 (1.04) |
+
+\* At half-life 126 the OU share reaches its cap of 0.95, so the achieved spread IC is 0.052 (credit) and
+0.041 (miners), not 0.06.
+
+**Reading.**
+- **The joint pass rate is at most 0.10** at every setting, against a false-pass rate of 0.05 under
+  the null. Stop condition 1 holds: the Screen-form spec on the held-back groups does not reach 0.20 at
+  the prior's effect, not even at its top.
+- **The spanning bar binds.** Its $t$ rises by about 0.5 from the null to the top of the prior, with a
+  path-to-path sd of 1.05. A joint rate of 0.20 needs a mean near $1.645 - 0.84 = 0.80$. A straight
+  line through the rows gives a spread IC of about 0.09 (half-life 63) to 0.105 (half-life 22). That is
+  an extrapolation, not a run.
+- **The IC bars carry drift (review F10).** Under the null, the undemeaned IC has a mean of 0.033 because
+  HYG and BKLN earn a positive excess return. So the BH bar passes on 33% of null paths and the
+  half-life bar on 72% (on 58% of paths no lag halves the IC, which the code reads as a pass). Only the
+  spanning regression cancels the shared drift, and it is the bar that fails.
+- **Breadth.** Two disjoint pairs, nearly independent (prior correlation about 0.2): about 14.6 years
+  for credit (from 2011-03) and 15.9 for miners (from 2009-11). That is about 170 and 180 switch dates
+  at the 22-session hold. A 126-session lookback makes neighbouring decisions overlap, so the
+  independent decisions are fewer.
+- **Drift term and the "always hold the higher-drift leg" book (review F11).** The share of time the
+  switch holds the higher-drift leg is 0.48 for credit and 0.43 for miners on the paths. As F11
+  expected, the trailing-mean score leans to the lower-drift leg. Against each pair's 50/50 book, the
+  switch's drift term $(2q-1)(\mu_A-\mu_B)/2$ is −0.02% a year for credit and −0.14% for miners. The
+  "always hold the higher-drift leg" book earns $|\mu_A-\mu_B|/2$ over the 50/50 book: +0.5% a year
+  for credit and +1.0% for miners. So under these priors the switch starts behind that book.
+
+| Held-back pair | Vol ratio (prior) | Drift gap (prior) | Time share of the higher-drift leg (paths) | Switch drift term | Always-higher-drift book over 50/50 |
+|---|---|---|---|---|---|
+| HYG–BKLN | 1.42 | +1.0% (HYG) | 0.48 | −0.02% / yr | +0.5% / yr |
+| GDX–GDXJ | 1.21 | +2.0% (GDX) | 0.43 | −0.14% / yr | +1.0% / yr |
+
+**What could raise it.** Each of these goes in the theme's next decision; none is a rescue of a run:
+
+1. More held-back pairs. That needs more groups held back, and every other group fails the split rule
+   of part (a).
+2. A score with a much larger effect. A spread IC near 0.10 is above every named source.
+3. A screen form judged on the pair's relative return. That changes what a result means, so it is
+   owner-only.
+
+## Result
+
+Stop condition 1 is met. The Screen-form spec on HYG–BKLN and GDX–GDXJ reaches a joint pass rate of
+0.05–0.10 over the prior's range: under 0.20 at every half-life and effect. The theme's lead decides
+whether G5 (the scan tooling) still runs. A scan would find candidates on the discovery groups, but no
+candidate could be judged with power on this held-back side.
