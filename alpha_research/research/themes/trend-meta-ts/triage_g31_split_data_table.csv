@@ -1,0 +1,105 @@
+ticker,bucket,class,first_tr,years_to_2021,usable,issues
+SPY,us_equity_large,us_equity,1993-01-29,28.9,True,
+IWM,us_equity_small,us_equity,2000-05-26,21.6,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+EFA,dev_ex_us_equity,intl_equity,2001-08-27,20.3,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+EEM,em_equity,intl_equity,2003-04-14,18.7,True,ETF-KI-3 (2 close-split day(s); TR index unaffected)
+EWJ,japan_equity,intl_equity,1996-03-18,25.8,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+VGK,europe_equity,intl_equity,2005-03-10,16.8,True,
+INDA,india_equity,intl_equity,2012-02-03,9.9,True,
+QUAL,us_quality,us_equity,2013-07-18,8.5,True,
+USMV,us_min_vol,us_equity,2011-10-20,10.2,True,
+IWD,us_value,us_equity,2000-05-26,21.6,True,
+IWN,us_small_value,us_equity,2000-07-28,21.4,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+IWO,us_growth,us_equity,2000-07-28,21.4,True,
+SHY,ust_short,rates,2002-07-30,19.4,True,
+IEI,ust_belly,rates,2007-01-11,15.0,True,
+IEF,ust_intermediate,rates,2002-07-30,19.4,True,
+TLT,ust_long,rates,2002-07-30,19.4,True,
+ZROZ,ust_strips,rates,2009-11-04,12.1,True,
+TIP,tips,rates,2003-12-05,18.1,True,
+LQD,ig_credit,credit,2002-07-30,19.4,True,
+HYG,hy_credit,credit,2007-04-11,14.7,True,
+EMB,em_debt_usd,credit,2007-12-19,14.0,True,
+GLD,gold,commodity,2004-11-18,17.1,True,
+SLV,silver,commodity,2006-04-28,15.7,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+USO,crude_oil,commodity,2006-04-10,15.7,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+CPER,copper,commodity,2011-11-15,10.1,True,ETF-KI-2 (bad print 2014-12-04)
+DBA,agriculture,commodity,2007-01-05,15.0,True,
+GSG,broad_commodity,commodity,2006-07-21,15.4,True,
+UNG,natural_gas,commodity,2007-04-18,14.7,True,ETF-KI-3 (4 close-split day(s); TR index unaffected)
+WEAT,wheat,commodity,2011-09-19,10.3,True,
+XLK,tech,sector_theme,1998-12-22,23.0,True,
+XLF,financials,sector_theme,1998-12-22,23.0,True,
+XLE,energy,sector_theme,1998-12-22,23.0,True,
+XLV,health_care,sector_theme,1998-12-22,23.0,True,
+XLI,industrials,sector_theme,1998-12-22,23.0,True,
+XLY,consumer_discretionary,sector_theme,1998-12-22,23.0,True,
+XLP,consumer_staples,sector_theme,1998-12-22,23.0,True,
+XLU,utilities,sector_theme,1998-12-22,23.0,True,
+XLB,materials,sector_theme,1998-12-22,23.0,True,
+IYR,real_estate,sector_theme,2000-06-19,21.5,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+VOX,communication,sector_theme,2004-09-29,17.2,True,
+SMH,semiconductors,sector_theme,2000-06-05,21.5,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+IGV,software,sector_theme,2001-07-17,20.4,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+FDN,internet,sector_theme,2006-06-23,15.5,True,
+CIBR,cybersecurity,sector_theme,2015-07-07,6.5,True,
+SKYY,cloud,sector_theme,2011-07-06,10.5,True,
+BOTZ,robotics_ai,sector_theme,2016-09-13,5.3,False,
+KBE,banks,sector_theme,2005-11-15,16.1,True,
+KRE,regional_banks,sector_theme,2006-06-22,15.5,True,
+KIE,insurance,sector_theme,2005-11-15,16.1,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+XBI,biotech,sector_theme,2006-02-06,15.9,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+IHI,medical_devices,sector_theme,2006-05-05,15.6,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+XHB,homebuilders,sector_theme,2006-02-06,15.9,True,
+XRT,retail,sector_theme,2006-06-22,15.5,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+ITA,aerospace_defense,sector_theme,2006-05-05,15.6,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+IYT,transports,sector_theme,2004-01-02,18.0,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+XOP,oil_gas_ep,sector_theme,2006-06-22,15.5,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+OIH,oil_services,sector_theme,2001-02-26,20.8,True,ETF-KI-3 (2 close-split day(s); TR index unaffected)
+AMLP,midstream_mlp,sector_theme,2010-08-25,11.3,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+GDX,gold_miners,sector_theme,2006-05-22,15.6,True,
+GDXJ,junior_gold_miners,sector_theme,2009-11-11,12.1,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+SILJ,silver_miners,sector_theme,2012-11-29,9.1,True,
+COPX,copper_miners,sector_theme,2010-04-20,11.7,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+XME,metals_mining,sector_theme,2006-06-22,15.5,True,
+URA,uranium_nuclear,sector_theme,2010-11-05,11.1,True,ETF-KI-3 (2 close-split day(s); TR index unaffected)
+ICLN,clean_energy,sector_theme,2008-06-25,13.5,True,
+LIT,lithium_battery,sector_theme,2010-07-23,11.4,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+IGF,infrastructure,sector_theme,2007-12-12,14.0,True,
+MOO,agribusiness,sector_theme,2007-09-05,14.3,True,
+KWEB,china_internet,sector_theme,2013-08-01,8.4,True,
+MTUM,us_momentum,us_equity,2013-04-18,8.7,True,
+SCHD,us_dividend,us_equity,2011-10-20,10.2,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+IJH,us_midcap,us_equity,2000-05-26,21.6,True,ETF-KI-3 (2 close-split day(s); TR index unaffected)
+RSP,us_equal_weight,us_equity,2003-05-01,18.7,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+FXI,china,intl_equity,2004-10-08,17.2,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+EWT,taiwan,intl_equity,2000-06-23,21.5,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+EWY,korea,intl_equity,2000-05-12,21.6,True,
+EWZ,brazil,intl_equity,2000-07-14,21.4,True,
+EWW,mexico,intl_equity,1996-03-18,25.8,True,
+EWC,canada,intl_equity,1996-03-18,25.8,True,
+EWU,uk,intl_equity,1996-03-18,25.8,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+EWG,germany,intl_equity,1996-03-18,25.8,True,
+EWQ,france,intl_equity,1996-03-18,25.8,True,
+EWL,switzerland,intl_equity,1996-03-18,25.8,True,
+EWA,australia,intl_equity,1996-03-18,25.8,True,
+EWH,hong_kong,intl_equity,1996-03-18,25.8,True,
+EZA,south_africa,intl_equity,2003-02-07,18.9,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+EWS,singapore,intl_equity,1996-03-18,25.8,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+EWI,italy,intl_equity,1996-03-18,25.8,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+EWP,spain,intl_equity,1996-03-18,25.8,True,
+ILF,latin_america,intl_equity,2001-10-26,20.2,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+AAXJ,asia_ex_japan,intl_equity,2008-08-15,13.4,True,
+VNM,vietnam,intl_equity,2009-08-14,12.4,True,
+KSA,saudi_arabia,intl_equity,2015-09-17,6.3,True,
+EIDO,indonesia,intl_equity,2010-05-07,11.6,True,
+EMLC,em_local_debt,credit,2010-07-23,11.4,True,ETF-KI-3 (1 close-split day(s); TR index unaffected)
+MBB,mbs,rates,2007-03-16,14.8,True,
+MUB,munis,rates,2007-09-10,14.3,True,
+FLOT,floating_rate,credit,2011-06-17,10.5,True,
+BKLN,bank_loans,credit,2011-03-03,10.8,True,
+CWB,convertibles,credit,2009-04-16,12.7,True,
+PFF,preferreds,credit,2007-03-30,14.8,True,
+AGG,us_aggregate,rates,2003-09-29,18.2,True,
+PPLT,platinum,commodity,2010-01-08,12.0,True,
+PALL,palladium,commodity,2010-01-08,12.0,True,

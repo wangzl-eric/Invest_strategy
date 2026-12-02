@@ -1,0 +1,11 @@
+# 2026-12-03: created by researcher trend-meta-ts, plan G31 (RF-TEAM): the theme's record in the repo.
+# Theme "trend meta-labeling, time series" on the 104 core ETFs (owner direction 2026-12-02: meta-labeling,
+# a Kalman filtered market state, out of sample by DX45, exploratory EDA, wide panel). Opened 2026-12-03 at the
+# DX56 re-task of the etf-macro-vol-ts session; no card yet.
+# Check: python -m alpha_research.lead deliverable --theme trend-meta-ts --level final
+theme: trend-meta-ts
+researcher: trend-meta-ts
+opened: 2026-12-03
+status: open  # open | closed
+outcome:  # proposal | closed, set with the final deliverable
+cards: []

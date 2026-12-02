@@ -1,0 +1,619 @@
+{
+ "clock": "2025-09-30",
+ "discovery_end": "2021-12-31",
+ "a_data": {
+  "n_core": 104,
+  "n_usable": 103,
+  "usable_rule": "first TR <= 2015-12-31",
+  "not_usable": [
+   [
+    "BOTZ",
+    "2016-09-13"
+   ]
+  ],
+  "with_issues": [
+   [
+    "IWM",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EFA",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EEM",
+    "ETF-KI-3 (2 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EWJ",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "IWN",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "SLV",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "USO",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "CPER",
+    "ETF-KI-2 (bad print 2014-12-04)"
+   ],
+   [
+    "UNG",
+    "ETF-KI-3 (4 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "IYR",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "SMH",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "IGV",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "KIE",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "XBI",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "IHI",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "XRT",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "ITA",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "IYT",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "XOP",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "OIH",
+    "ETF-KI-3 (2 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "AMLP",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "GDXJ",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "COPX",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "URA",
+    "ETF-KI-3 (2 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "LIT",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "SCHD",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "IJH",
+    "ETF-KI-3 (2 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "RSP",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "FXI",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EWT",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EWU",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EZA",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EWS",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EWI",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "ILF",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ],
+   [
+    "EMLC",
+    "ETF-KI-3 (1 close-split day(s); TR index unaffected)"
+   ]
+  ]
+ },
+ "b_split": {
+  "cluster_corr_cut": 0.8,
+  "n_clusters": 26,
+  "clusters": [
+   [
+    "SPY",
+    "IWM",
+    "EFA",
+    "EEM",
+    "EWJ",
+    "VGK",
+    "QUAL",
+    "USMV",
+    "IWD",
+    "IWN",
+    "IWO",
+    "HYG",
+    "EMB",
+    "CPER",
+    "XLK",
+    "XLF",
+    "XLV",
+    "XLI",
+    "XLY",
+    "XLP",
+    "XLB",
+    "IYR",
+    "SMH",
+    "IGV",
+    "FDN",
+    "CIBR",
+    "SKYY",
+    "KBE",
+    "KRE",
+    "KIE",
+    "IHI",
+    "XHB",
+    "XRT",
+    "ITA",
+    "IYT",
+    "COPX",
+    "XME",
+    "IGF",
+    "MOO",
+    "MTUM",
+    "SCHD",
+    "IJH",
+    "RSP",
+    "FXI",
+    "EWT",
+    "EWY",
+    "EWZ",
+    "EWW",
+    "EWC",
+    "EWU",
+    "EWG",
+    "EWQ",
+    "EWL",
+    "EWA",
+    "EWH",
+    "EZA",
+    "EWS",
+    "EWI",
+    "EWP",
+    "ILF",
+    "AAXJ",
+    "EMLC",
+    "CWB"
+   ],
+   [
+    "SHY",
+    "IEI",
+    "IEF",
+    "TLT",
+    "ZROZ",
+    "LQD",
+    "MBB",
+    "AGG"
+   ],
+   [
+    "GLD",
+    "SLV",
+    "GDX",
+    "GDXJ",
+    "SILJ"
+   ],
+   [
+    "XLE",
+    "XOP",
+    "OIH",
+    "AMLP"
+   ],
+   [
+    "USO",
+    "GSG"
+   ],
+   [
+    "BKLN"
+   ],
+   [
+    "DBA"
+   ],
+   [
+    "EIDO"
+   ],
+   [
+    "FLOT"
+   ],
+   [
+    "ICLN"
+   ],
+   [
+    "INDA"
+   ],
+   [
+    "KSA"
+   ],
+   [
+    "KWEB"
+   ],
+   [
+    "LIT"
+   ],
+   [
+    "MUB"
+   ],
+   [
+    "PALL"
+   ],
+   [
+    "PFF"
+   ],
+   [
+    "PPLT"
+   ],
+   [
+    "TIP"
+   ],
+   [
+    "UNG"
+   ],
+   [
+    "URA"
+   ],
+   [
+    "VNM"
+   ],
+   [
+    "VOX"
+   ],
+   [
+    "WEAT"
+   ],
+   [
+    "XBI"
+   ],
+   [
+    "XLU"
+   ]
+  ],
+  "discovery": [
+   "SPY",
+   "IWM",
+   "EFA",
+   "EEM",
+   "EWJ",
+   "VGK",
+   "QUAL",
+   "USMV",
+   "IWD",
+   "IWN",
+   "IWO",
+   "TIP",
+   "HYG",
+   "EMB",
+   "USO",
+   "CPER",
+   "GSG",
+   "WEAT",
+   "XLK",
+   "XLF",
+   "XLV",
+   "XLI",
+   "XLY",
+   "XLP",
+   "XLB",
+   "IYR",
+   "SMH",
+   "IGV",
+   "FDN",
+   "CIBR",
+   "SKYY",
+   "KBE",
+   "KRE",
+   "KIE",
+   "IHI",
+   "XHB",
+   "XRT",
+   "ITA",
+   "IYT",
+   "COPX",
+   "XME",
+   "IGF",
+   "MOO",
+   "MTUM",
+   "SCHD",
+   "IJH",
+   "RSP",
+   "FXI",
+   "EWT",
+   "EWY",
+   "EWZ",
+   "EWW",
+   "EWC",
+   "EWU",
+   "EWG",
+   "EWQ",
+   "EWL",
+   "EWA",
+   "EWH",
+   "EZA",
+   "EWS",
+   "EWI",
+   "EWP",
+   "ILF",
+   "AAXJ",
+   "EMLC",
+   "MUB",
+   "CWB",
+   "PPLT"
+  ],
+  "confirm": [
+   "INDA",
+   "SHY",
+   "IEI",
+   "IEF",
+   "TLT",
+   "ZROZ",
+   "LQD",
+   "GLD",
+   "SLV",
+   "DBA",
+   "UNG",
+   "XLE",
+   "XLU",
+   "VOX",
+   "XBI",
+   "XOP",
+   "OIH",
+   "AMLP",
+   "GDX",
+   "GDXJ",
+   "SILJ",
+   "URA",
+   "ICLN",
+   "LIT",
+   "KWEB",
+   "VNM",
+   "KSA",
+   "EIDO",
+   "MBB",
+   "FLOT",
+   "BKLN",
+   "PFF",
+   "AGG",
+   "PALL"
+  ],
+  "class_counts": {
+   "discovery": {
+    "us_equity": 11,
+    "intl_equity": 22,
+    "credit": 4,
+    "commodity": 5,
+    "sector_theme": 25,
+    "rates": 2
+   },
+   "confirm": {
+    "rates": 7,
+    "credit": 4,
+    "commodity": 5,
+    "sector_theme": 14,
+    "intl_equity": 4
+   }
+  },
+  "max_cross_side_corr21": 0.798,
+  "top_cross_pairs": [
+   [
+    "SPY",
+    "VOX",
+    0.798
+   ],
+   [
+    "SCHD",
+    "XLE",
+    0.786
+   ],
+   [
+    "RSP",
+    "VOX",
+    0.783
+   ],
+   [
+    "IJH",
+    "VOX",
+    0.774
+   ],
+   [
+    "IWD",
+    "VOX",
+    0.773
+   ]
+  ],
+  "mean_cross_side_corr21": 0.277,
+  "breadth": {
+   "discovery_to_2021_h63": {
+    "T_dates": 7012,
+    "years": 27.83,
+    "N_eff_mean": 1.68,
+    "N_eff_last": 1.9,
+    "B_asset_years": 44.9,
+    "rho_mean_pairs": 0.519
+   },
+   "confirm_to_2025_09_h63": {
+    "T_dates": 6398,
+    "years": 25.39,
+    "N_eff_mean": 4.16,
+    "N_eff_last": 5.06,
+    "B_asset_years": 88.6,
+    "rho_mean_pairs": 0.173
+   },
+   "confirm_time_row_2022_2025_09_h63": {
+    "T_dates": 876,
+    "years": 3.48,
+    "N_eff_mean": 6.13,
+    "N_eff_last": 6.13,
+    "B_asset_years": 21.3,
+    "rho_mean_pairs": 0.138
+   },
+   "discovery_to_2021_h21": {
+    "T_dates": 7012,
+    "years": 27.83,
+    "N_eff_mean": 1.71,
+    "N_eff_last": 1.93,
+    "B_asset_years": 45.7,
+    "rho_mean_pairs": 0.51
+   },
+   "confirm_to_2025_09_h21": {
+    "T_dates": 6440,
+    "years": 25.56,
+    "N_eff_mean": 3.98,
+    "N_eff_last": 4.83,
+    "B_asset_years": 86.9,
+    "rho_mean_pairs": 0.183
+   },
+   "confirm_time_row_2022_2025_09_h21": {
+    "T_dates": 918,
+    "years": 3.64,
+    "N_eff_mean": 5.35,
+    "N_eff_last": 5.35,
+    "B_asset_years": 19.5,
+    "rho_mean_pairs": 0.162
+   }
+  }
+ },
+ "e_power_inputs": {
+  "drift_only_ic": {
+   "discovery_to_2021_h63": {
+    "ic_u_drift_only": 0.1826,
+    "long_share_mean": 0.675
+   },
+   "confirm_to_2025_09_h63": {
+    "ic_u_drift_only": 0.1261,
+    "long_share_mean": 0.583
+   },
+   "confirm_time_row_2022_2025_09_h63": {
+    "ic_u_drift_only": 0.0798,
+    "long_share_mean": 0.448
+   },
+   "discovery_to_2021_h21": {
+    "ic_u_drift_only": 0.1063,
+    "long_share_mean": 0.675
+   },
+   "confirm_to_2025_09_h21": {
+    "ic_u_drift_only": 0.0738,
+    "long_share_mean": 0.583
+   },
+   "confirm_time_row_2022_2025_09_h21": {
+    "ic_u_drift_only": 0.0525,
+    "long_share_mean": 0.457
+   }
+  },
+  "ledger_ic_h21_continuous": [
+   0.0373,
+   0.0535,
+   0.0595
+  ],
+  "synthetic": {},
+  "sims": 0,
+  "keep_p": 0.7,
+  "skip_spell": 21,
+  "bh": {
+   "family": "ts_momentum",
+   "recorded_p": [
+    0.00587,
+    0.016378,
+    0.060376
+   ],
+   "honest_n": 9,
+   "p_one_sided_max": 0.02233,
+   "z_ledger_bh": 2.008,
+   "z_rank1": 2.435
+  }
+ },
+ "rule4_vix_bursts_over_30": {
+  "gap_5": {
+   "n": 30,
+   "discovery_side_wholly_before_2022": 23,
+   "confirm_side_wholly_2022_on": 7,
+   "crossing_cut_dropped": 0,
+   "confirm_starts": [
+    "2022-01-26",
+    "2022-02-24",
+    "2022-04-27",
+    "2022-06-14",
+    "2022-09-27",
+    "2024-08-06",
+    "2025-04-04"
+   ]
+  },
+  "gap_21": {
+   "n": 22,
+   "discovery_side_wholly_before_2022": 17,
+   "confirm_side_wholly_2022_on": 5,
+   "crossing_cut_dropped": 0,
+   "confirm_starts": [
+    "2022-01-26",
+    "2022-04-27",
+    "2022-09-27",
+    "2024-08-06",
+    "2025-04-04"
+   ]
+  },
+  "gap_63": {
+   "n": 14,
+   "discovery_side_wholly_before_2022": 10,
+   "confirm_side_wholly_2022_on": 3,
+   "crossing_cut_dropped": 1,
+   "confirm_starts": [
+    "2022-09-27",
+    "2024-08-06",
+    "2025-04-04"
+   ]
+  }
+ },
+ "idea071_score_only": {
+  "keep_share_discovery": 0.604,
+  "date_mean_share_of_flag_variance": 0.408
+ }
+}
