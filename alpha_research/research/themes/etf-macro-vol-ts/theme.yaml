@@ -1,0 +1,12 @@
+# 2026-12-03: created by researcher etf-macro-vol-ts, plan G27 (RF-TEAM): the theme's record in the repo.
+# Opened 2026-12-02 (owner answer A to review roster_change-1, round 2); closed by stop condition 2
+# (G25's triage found no chain at 0.20; reviewer theme_stop-3 clear). The theme wrote no card:
+# IDEA-071 was reserved for G26 and not used, so `cards` is empty and the final check's
+# 'theme record' item reads red, which the lead accepts (PP-067).
+# Check: python -m alpha_research.lead deliverable --theme etf-macro-vol-ts --level final
+theme: etf-macro-vol-ts
+researcher: etf-macro-vol-ts
+opened: 2026-12-02
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable
+cards: []
