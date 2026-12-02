@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM G13, IDEA-067 card and EDA plan (carry across futures classes).
 # 2026-12-02: RF-TEAM G10 IDEA-065 EDA run — 8 roots give 4.81 effective bets, the score covers only 6; mechanism supported (descriptive), recommendation conditioner; futures_returns TypeError noted
 # 2026-12-02: RF-TEAM IDEA-068 (researcher etf-theme-xs, plan G14) — new alpha card: linked baskets lead the laggard (cross-predictability) across the theme pool's 77 equity ETFs; EDA plan committed before any data run; 45 fresh month-ends
 # 2026-12-02: RF-TEAM IDEA-066 EDA (researcher etf-theme-xs, plan G12) — momentum rank IC −0.053 in the bear state, +0.043 outside (train); beta channel weak; recommend conditioner
@@ -2995,3 +2996,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Found on the way, not fixed: `futures_returns` raises `TypeError` for a root with no EIA series (GC, SI, HG, ZC, ZS, ZW) and with `use_eia=False` (`alpha_research/quant_data/futures/returns.py`, `splice`); `research._read_futures_returns` calls it.
 - Files: `knowledge/studies/2026-12-01_eda_idea065_basis_momentum/`, IDEA-065 card, studies index.
 - Status: COMPLETE (the lead decides on the recommendation)
+
+### 2026-12-02 — RF-TEAM G13: IDEA-067 card, carry across futures classes
+- Second card of theme futures-roots-xs: Koijen et al. (2018) carry ranked across the CME roots. Written prior IC 0.020; `lead power` (equity12, cross-sectional, 9 trials) 0.175, below the 0.20 line, an upper reading (training breadth 11 names, trials past the table). No trial asked.
+- EDA plan committed before any data run; one wording fix (a single return series) also before it. Then a coverage count only: 14 of 15 roots can be scored (the ten-year note never meets the carry rule; cause not checked).
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-02_eda_cross_asset_carry/, alpha_research/research/themes/futures-roots-xs/theme.yaml
+- Status: COMPLETE (card level; the lead decides what the theme does next)
