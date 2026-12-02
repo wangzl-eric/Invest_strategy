@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM G21 (researcher etf-theme-xs) — theme-pool triage: no chain reaches a pass probability of 0.20 under its actual rule; G22 (IDEA-071) skipped
 # 2026-12-02: RF-TEAM IDEA-070 (researcher etf-theme-xs, plan G19) — new conditioner card: a one-month factor-momentum gate on the 12-1 rank of the 77 equity ETFs; condition-test power about 0.07 at the prior, so G20 (EDA) not started
 # 2026-12-02: RF-TEAM IDEA-069 (researcher etf-theme-xs, plan G17) — new alpha card: same-window seasonality across the theme pool's 77 equity ETFs; pass probability under the screen's actual rule about 0.04, so G18 (EDA) not started
 # 2026-12-02: RF-TEAM G16, theme futures-roots-xs closed — close memo and share report written; kept: IDEA-065 score as conditioner candidate, G9 result, futures_returns error.
@@ -2933,6 +2934,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lessons used: VERDICT-014 (a cross-sectional rank so drift cancels; bonds and commodities excluded so it is not a low-vol sort), VERDICT-016 (breadth: 77 names that differ in sector, theme and country), IDEA-058 EDA (its volume trace failed: this card's volume row controls for the size of the day's move and has its own refutation line), DX52 windows.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-064 card, table row, pass note, reciprocal edges on IDEA-058 and IDEA-062), knowledge/studies/2026-12-01_eda_idea064_52w_high/ (new: eda_plan.md, study.yaml, checks.py and eda.ipynb scaffolds), knowledge/studies/INDEX.md (regenerated), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card goal G2 for this theme); next: plan goal G3, the EDA run, on the lead's assignment
+
+### 2026-12-02 — RF-TEAM G21: theme-pool triage, no chain at 0.20 (researcher etf-theme-xs; G22 skipped; no trial, no data read)
+- On the G19 branch (#181): IDEA-070 gained the lead's dated note (closed at triage, no trial: condition-test power about 0.07 at the prior).
+- Triage of every chain testable on the 77 equity ETFs, cross-sectional or conditional (prior · rule · pass probability; numbers by hand where `lead power` cannot, estimates not verified):
+  - residual 12-1 momentum (Blitz, Huij & Martens 2011; no card): prior IC 0.024–0.026, at or a little above 12-1 momentum's recorded mean IC on these names (about 0.024, ledger rows 30/31) · screen: beat all three baselines on IC, spanning alpha $t > 0$, BH within `xs_momentum` at n 7 (lenient through look row 31: $t \ge 2.07$ passes) · simulated 0.21–0.29, an upper bound that leaves out the inverse-volatility baseline and the spanning test; judged below 0.20
+  - IDEA-064 part beyond 12-1 momentum: EDA IC 0.004 · screen as above · about 0.05
+  - IDEA-068 linked baskets: prior 0.015 · screen as above (must beat momentum's 0.024) · about 0.08
+  - IDEA-069 same-window seasonality: prior 0.012 · BH within `flow_positioning` at n 15 ($t \approx 2.6$) · about 0.04 (closed by the lead)
+  - IDEA-070 factor-momentum gate: prior delta IC 0.002 · condition test at n 7 · about 0.07 (closed by the lead)
+  - IDEA-066 bear gate: table 0.2–0.45 at n 5, but the evidence is two bear spells and one bear month-end after 2021 (closed by the lead)
+  - IDEA-047 VIX-inversion gate on the momentum rank; a dispersion gate (Stivers & Sun 2010); a momentum-volatility gate (Barroso & Santa-Clara 2015): rare-state flat gates whose off months are the same crisis spells · condition test · about 0.1 each
+  - value (IDEA-062, screened FAIL, IC −0.047), betting-against-beta (IDEA-008, FAIL), dividend-yield carry (prior at or below zero on this sample): below 0.05
+- Read for the owner: the theme's stop condition 2 (no chain at 0.20) is met on this evidence. A near-copy of momentum would pass about one time in five only because the family's look row 31 makes BH lenient, which is a weakness of the rule rather than an edge.
+- Dated triage lines added to IDEA-047, IDEA-064, IDEA-066 and IDEA-068; IDEA-069 and IDEA-070 already carry the lead's close notes from today.
+- Files modified: knowledge/reports/IDEAS.md (triage lines), this tracker
+- Status: COMPLETE (G21); G22 skipped (no candidate at 0.20)
 
 ### 2026-12-02 — RF-TEAM IDEA-070: card + EDA plan, basket momentum pauses after a losing month (researcher etf-theme-xs, plan G19; G20 not started; no trial)
 - New conditioner card IDEA-070 (Ehsani & Linnainmaa 2022; Gupta & Kelly 2019): base Y = the 12-1 momentum rank across the 77 equity ETFs (as IDEA-066), gate off when the momentum spread (top third minus bottom third) lost over the past 21 sessions; delta IC.
