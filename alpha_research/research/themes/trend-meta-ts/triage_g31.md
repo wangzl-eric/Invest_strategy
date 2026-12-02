@@ -1,4 +1,5 @@
 # 2026-12-03: created by researcher trend-meta-ts, plan G31 (RF-TEAM triage). No card, no trial.
+# 2026-12-03: G35 — (d) confirm-group line corrected: (e) read the confirm side's unconditional moments (review theme_stop-5 F5).
 
 # G31 triage: trend meta-labeling on the core ETFs
 
@@ -189,7 +190,11 @@ returns.
 
 - **Discovery group:** the 69 names of (b), to 2021-12-31 only (Scope; review round 2 F8).
 - **Labels:** any label whose window passes 2021-12-31 is dropped.
-- **Confirm group:** the 34 names of (b), never read before the screen.
+- **Confirm group:** the 34 names of (b). No score, feature or label of theirs is paired with a return
+  before the screen. *Corrected 2026-12-03 (G35, review theme_stop-5 F5):* part (e) did read the
+  confirm side's unconditional moments (breadth from return moments, the drift-only $IC_u$ from each
+  name's mean and RMS of forward returns, and the synthetic paths' daily means, volatilities and
+  correlations). That is not leakage, but a re-open counts it as a look at the confirm side.
 - **Final-run data:** from 2025-10-01 on, for the final run only.
 - **Cleaning:** CPER's 2014-12-04 print and the session after it are masked before any feature is
   computed (ETF-KI-2). Features and labels use `tr_index` only (ETF-KI-3).
