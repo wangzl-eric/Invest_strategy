@@ -6,14 +6,42 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
+| [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
 | [EDA: TIPS liquidity premium reverts](2026-12-01_eda_idea063_tips_liquidity/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea063_tips_liquidity/eda.md) | [IDEA-063](../reports/IDEAS.md#idea-063) |
-| [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea064_52w_high/eda_plan.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
+| [EDA: Equity baskets near their 52-week high keep rising](2026-12-01_eda_idea064_52w_high/) | 2026-12-01 | complete | 2025-09-30 | [eda.md](2026-12-01_eda_idea064_52w_high/eda.md) | [IDEA-064](../reports/IDEAS.md#idea-064) |
 | [EDA: basis momentum across commodity curves](2026-12-01_eda_idea065_basis_momentum/) | 2026-12-01 | active | 2025-09-30 | [eda_plan.md](2026-12-01_eda_idea065_basis_momentum/eda_plan.md) | [IDEA-065](../reports/IDEAS.md#idea-065) |
 | [EDA: negative skew is paid across asset classes](2026-11-30_eda_idea058_neg_skew/) | 2026-11-30 | complete | 2025-09-30 | [eda.md](2026-11-30_eda_idea058_neg_skew/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [Crude curve sign and the next month's rolled return, 1983-2024](2026-11-17_crude_curve_sign_replication/) | 2026-11-17 | complete | 2024-04-05 | [README.md](2026-11-17_crude_curve_sign_replication/README.md) | [IDEA-060](../reports/IDEAS.md#idea-060) |
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-066, a bear-state gate on basket momentum
+
+`2026-12-02_eda_idea066_bear_gate_momentum` · complete · data to 2025-09-30
+
+- **Question**: In the theme pool's equity ETFs, does the 12-1 momentum rank carry a negative market bet in the bear state of Daniel & Moskowitz (SPY's two-year total return below zero), does it predict next-month returns with the wrong sign there and the right sign outside, link by link of the IDEA-066 chain?
+- **Verdict**: Mechanism neither supported nor refuted by the plan's reading: who holds weakly (momentum top-third beta 0.12 below the bottom third in the bear state), pressure undecided (inside minus outside -0.13, NW t -1.66). Returns turn as the card said: P7-1 rank IC -0.0529 (t -2.15, 46 bear-state month-ends), P7-2 +0.0430 (t 2.26, 193 others), train to 2021-12-31; implied delta IC about 0.010. Evidence is two bear spells. Recommendation: conditioner.
+- **Next step**: research lead decides: conditional test of the bear-state gate on the 12-1 momentum rank (recommended, on a trial slot, lead prior with n_trials 5) or close
+
+| Input | From | Check |
+|---|---|---|
+| ETF bars (as-traded close, daily total return) of the 77 equity ETFs of the theme pool, SPY among them | lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16) | unverified |
+| regime states equity_bear, bear_rebound, equity_drawdown, vol_spike, high_vol, low_vol, post_2021 | alpha_research/signals/regimes.py | unverified |
+
+## EDA: IDEA-068, linked baskets lead the laggard
+
+`2026-12-02_eda_idea068_linked_baskets` · active · data to 2025-09-30
+
+- **Question**: In the theme pool's equity ETFs, does a basket absorb the news that shows first in its most correlated baskets with a delay, so that the linked set's last month (net of the basket's own month) ranks next month's returns, link by link of the IDEA-068 chain?
+- **Verdict**: —
+- **Next step**: research lead decides whether the EDA runs (G15): power beyond the momentum_12_1 baseline depends on how the screen's baseline rule is read
+
+| Input | From | Check |
+|---|---|---|
+| ETF bars (as-traded close, volume, daily total return) of the 77 equity ETFs of the theme pool, SPY among them | lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16) | unverified |
+| regime states vol_spike, high_vol, low_vol, equity_bear, post_2021 | alpha_research/signals/regimes.py | unverified |
 
 ## EDA: TIPS liquidity premium reverts
 
@@ -32,11 +60,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: Equity baskets near their 52-week high keep rising
 
-`2026-12-01_eda_idea064_52w_high` · active · data to 2025-09-30
+`2026-12-01_eda_idea064_52w_high` · complete · data to 2025-09-30
 
 - **Question**: Do holders anchored to the 52-week high leave a trace in the theme pool's equity ETFs (volume at the high), is nearness its own trait beyond 12-1 momentum, and does it rank next-month returns, link by link of the IDEA-064 chain?
-- **Verdict**: —
-- **Next step**: plan goal G3: write checks.py (one @eda_check per plan row), run the checks and the two declared P7 looks, write eda.md
+- **Verdict**: Mechanism unclear by the plan's reading: who holds (dollar volume +15% on a fresh 52-week high, t 10.5) and pressure holds (+4.2% just below the high, t 10.0), but nearness is not its own trait (rank corr 0.49 with 12-1 momentum, 0.53 with inverse volatility; 60% explained with beta). P7-1 rank IC +0.0228 (t 1.23, train to 2021-12-31), P7-2 beyond 12-1 only +0.0041 (t 0.24). Power against the momentum baseline 0.056 (theme104) / 0.054 (track_a) at n_trials 3. Recommendation: stop the card, no spec.
+- **Next step**: research lead decides: stop IDEA-064 (recommended) or reopen as a conditional test of nearness as a crash filter on a momentum book
 
 | Input | From | Check |
 |---|---|---|

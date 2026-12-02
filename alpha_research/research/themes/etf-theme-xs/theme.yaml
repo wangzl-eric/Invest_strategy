@@ -7,4 +7,4 @@ researcher: etf-theme-xs
 opened: 2026-12-01
 status: open  # open | closed
 outcome: null  # proposal | closed, set with the final deliverable
-cards: [IDEA-064]
+cards: [IDEA-064, IDEA-066, IDEA-068]
