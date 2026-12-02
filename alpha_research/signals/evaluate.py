@@ -276,7 +276,7 @@ def fold_ic(
     folds = []
     for _, test_idx in splits:
         test_dates = dates[test_idx]
-        st, ft = s.loc[test_dates].stack(), f.loc[test_dates].stack()
+        st, ft = s.loc[test_dates].stack().dropna(), f.loc[test_dates].stack().dropna()
         st, ft = st.align(ft, join="inner")
         nz = (ft != 0) & (st != 0)
         acc = (
@@ -546,10 +546,10 @@ def evaluate(
         "first_half": primary_ic.loc[halves[0], gate_col],
         "second_half": primary_ic.loc[halves[1], gate_col],
         "high_vol": primary_ic[gate_col][
-            high_vol.reindex(primary_ic.index).fillna(False)
+            high_vol.reindex(primary_ic.index, fill_value=False)
         ],
         "low_vol": primary_ic[gate_col][
-            ~high_vol.reindex(primary_ic.index).fillna(True)
+            ~high_vol.reindex(primary_ic.index, fill_value=True)
         ],
     }
 

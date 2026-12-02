@@ -6,7 +6,9 @@
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO" || exit 1
 export PYTHONPATH="$REPO"
-CONDA_BIN="${CONDA_EXE:-$HOME/opt/anaconda3/bin/conda}"
+# Which conda: IBKR_CONDA, else the shell's own (docs/guides/python_env.md).
+source "$REPO/scripts/conda_env.sh"
+CONDA_BIN="$(ibkr_conda)" || exit 1
 PY=("$CONDA_BIN" run --no-capture-output -n ibkr-analytics python)
 
 status=0

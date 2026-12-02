@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
+<!-- Template: scripts/setup_pa_scheduler.sh fills __CONDA__ and __PROJECT_ROOT__. -->
 <dict>
     <key>Label</key>
     <string>com.ibkr.pa_automation</string>
 
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/zelin/opt/anaconda3/bin/conda</string>
+        <string>__CONDA__</string>
         <string>run</string>
         <string>-n</string>
         <string>ibkr-analytics</string>
         <string>python</string>
-        <string>/Users/zelin/Desktop/PA Investment/Invest_strategy/scripts/automate_pa_daily.py</string>
+        <string>__PROJECT_ROOT__/scripts/automate_pa_daily.py</string>
     </array>
 
     <key>StartCalendarInterval</key>
@@ -24,10 +25,10 @@
     </dict>
 
     <key>StandardOutPath</key>
-    <string>/Users/zelin/Desktop/PA Investment/Invest_strategy/pa_automation.log</string>
+    <string>__PROJECT_ROOT__/pa_automation.log</string>
 
     <key>StandardErrorPath</key>
-    <string>/Users/zelin/Desktop/PA Investment/Invest_strategy/pa_automation.error.log</string>
+    <string>__PROJECT_ROOT__/pa_automation.error.log</string>
 
     <key>EnvironmentVariables</key>
     <dict>

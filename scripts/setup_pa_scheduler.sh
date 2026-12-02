@@ -23,32 +23,16 @@ if [ ! -f "$PROJECT_ROOT/.env" ]; then
     fi
 fi
 
-# Update plist with actual project path
-sed -i.bak "s|/Users/zelin/Desktop/PA Investment/Invest_strategy|$PROJECT_ROOT|g" "$PLIST_FILE"
-rm -f "${PLIST_FILE}.bak"
+# Which conda: IBKR_CONDA, else the shell's own (docs/guides/python_env.md).
+source "$SCRIPT_DIR/conda_env.sh"
+CONDA_BIN="$(ibkr_conda)" || exit 1
 
-# Find conda path
-CONDA_PATH=$(which conda)
-if [ -z "$CONDA_PATH" ]; then
-    echo "Error: conda not found in PATH"
-    echo "Please ensure conda is installed and in your PATH"
-    exit 1
-fi
-
-# Get conda base directory (usually parent of bin/conda)
-CONDA_BASE=$(dirname $(dirname "$CONDA_PATH"))
-
-# Update plist to use conda run with ibkr-analytics environment
-# Replace the ProgramArguments array to use conda run
-sed -i.bak "s|<string>/Users/zelin/opt/anaconda3/bin/conda</string>|<string>$CONDA_BASE/bin/conda</string>|g" "$PLIST_FILE"
-sed -i.bak "s|<string>/Users/zelin/Desktop/PA Investment/Invest_strategy/scripts/automate_pa_daily.py</string>|<string>$PROJECT_ROOT/scripts/automate_pa_daily.py</string>|g" "$PLIST_FILE"
-rm -f "${PLIST_FILE}.bak"
-
-echo "✓ Updated plist to use conda environment: $CONDA_BASE/bin/conda"
-
-# Copy plist to LaunchAgents
+# Fill the template into LaunchAgents; the file in the repo stays as it is.
 mkdir -p "$LAUNCHD_DIR"
-cp "$PLIST_FILE" "$LAUNCHD_DIR/${PLIST_NAME}.plist"
+sed -e "s|__CONDA__|$CONDA_BIN|g" -e "s|__PROJECT_ROOT__|$PROJECT_ROOT|g" \
+    "$PLIST_FILE" > "$LAUNCHD_DIR/${PLIST_NAME}.plist"
+
+echo "✓ Plist uses conda: $CONDA_BIN"
 
 # Load the service
 if launchctl list | grep -q "$PLIST_NAME"; then

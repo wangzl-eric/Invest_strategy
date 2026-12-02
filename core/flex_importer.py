@@ -433,7 +433,7 @@ def import_portfolio_analyst_csv(
     if return_column and return_column in df.columns:
         df["_return_pct"] = pd.to_numeric(df[return_column], errors="coerce")
     else:
-        df["_return_pct"] = df["_equity"].pct_change() * 100
+        df["_return_pct"] = df["_equity"].ffill().pct_change(fill_method=None) * 100
 
     count = 0
     with get_db_context() as db:

@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Union
 import duckdb
 import pandas as pd
 
+from alpha_research.quant_data.duck import fetch_frame
 from core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -118,9 +119,9 @@ class ResearchDB:
         try:
             if params:
                 # DuckDB uses $1, $2 for positional params or :name for named params
-                result = self._conn.execute(query, params).df()
+                result = fetch_frame(self._conn.execute(query, params))
             else:
-                result = self._conn.execute(query).df()
+                result = fetch_frame(self._conn.execute(query))
             return result
         except Exception as e:
             logger.error(f"Query execution failed: {e}")

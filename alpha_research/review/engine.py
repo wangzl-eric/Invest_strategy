@@ -136,7 +136,7 @@ def run_weights_backtest(
         )
 
     px = prices[common].sort_index()
-    rets = px.pct_change()
+    rets = px.ffill().pct_change(fill_method=None)
     if open_prices is not None:
         if shift_bars != 1:
             raise ValueError(

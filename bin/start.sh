@@ -29,17 +29,9 @@ err()  { echo -e "${RED}[launcher]${NC} $*"; }
 
 # ── activate conda ───────────────────────────────────────
 activate_conda() {
-    if [ -z "${CONDA_EXE:-}" ]; then
-        # Try common conda locations
-        for p in "$HOME/opt/anaconda3" "$HOME/anaconda3" "$HOME/miniconda3" "/opt/homebrew/Caskroom/miniconda/base"; do
-            if [ -f "$p/etc/profile.d/conda.sh" ]; then
-                source "$p/etc/profile.d/conda.sh"
-                break
-            fi
-        done
-    else
-        source "$(dirname "$(dirname "$CONDA_EXE")")/etc/profile.d/conda.sh"
-    fi
+    # Which conda: scripts/conda_env.sh (IBKR_CONDA, else the shell's own).
+    source "$PROJECT_DIR/scripts/conda_env.sh"
+    ibkr_conda_init || true
 
     if command -v conda &>/dev/null; then
         conda activate "$CONDA_ENV" 2>/dev/null || {

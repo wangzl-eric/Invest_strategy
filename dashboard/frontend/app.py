@@ -1917,7 +1917,7 @@ def create_performance_tab(data, start_date=None, end_date=None):
                 if "total_pnl" in df.columns
                 else pd.Series(dtype=float)
             )
-            nav_return = df["net_liquidation"].pct_change()
+            nav_return = df["net_liquidation"].ffill().pct_change(fill_method=None)
 
             df["daily_return"] = nav_return
             if not pnl_return.empty:

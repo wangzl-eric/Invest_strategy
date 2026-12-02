@@ -242,6 +242,9 @@ def build_continuous(
         rows, columns=["date", "reference_date", "contract", "unadjusted"]
     ).set_index("date")
     roll_table = pd.DataFrame(rolls, columns=ROLL_COLUMNS)
+    for col in ("from_contract", "to_contract"):
+        # object dtype with a real None on the start roll, on every pandas version
+        roll_table[col] = pd.Series([r[col] for r in rolls], dtype=object)
     _back_adjust(series, roll_table)
     log.info(
         "%s: %d sessions, %d rolls", spec.root, len(series), max(len(roll_table) - 1, 0)

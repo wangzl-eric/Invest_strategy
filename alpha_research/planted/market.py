@@ -137,7 +137,7 @@ def fit_moments(
         else pd.Series(0.0, index=tr.index)
     )
     rf = (dtb3 / 100.0 / TRADING_DAYS).fillna(0.0)
-    ret = tr.pct_change()
+    ret = tr.ffill().pct_change(fill_method=None)
     adj_open = opn * tr / close
     gap = adj_open / tr.shift(1) - 1.0
     intra = tr / adj_open - 1.0
@@ -369,7 +369,7 @@ class BasePath:
             a[mask] = np.nan
             frames[name] = pd.DataFrame(a, self.dates, self.tickers)
         frames["tr_index"] = frames["close"].copy()
-        frames["ret_total"] = frames["close"].pct_change()
+        frames["ret_total"] = frames["close"].ffill().pct_change(fill_method=None)
         frames["volume"] = frames["close"] * 0 + 1e7
         return frames
 

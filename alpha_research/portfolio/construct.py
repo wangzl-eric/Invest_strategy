@@ -84,7 +84,7 @@ def scale_to_portfolio_vol(
     """
     if gross_max > GROSS_MAX_LIMIT:
         raise ValueError(f"gross_max {gross_max} exceeds the {GROSS_MAX_LIMIT}× limit")
-    rets = prices.pct_change()
+    rets = prices.ffill().pct_change(fill_method=None)
     out = pd.DataFrame(np.nan, index=weights.index, columns=weights.columns)
     for t in rows if rows is not None else weights.index:
         w = weights.loc[t].fillna(0.0)

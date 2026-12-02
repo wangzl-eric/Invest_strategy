@@ -1,0 +1,16 @@
+# Packages the osx-arm64 Python 3.12 env takes from PyPI (TOOL-7, DX58).
+# Installed with `pip install --no-deps`, so pip never replaces a conda package; every dependency of
+# these comes from conda-forge (environment.yml). Reason for each:
+#   not on conda-forge:                 akshare, backtrader, databento, databento-dbn, py-vapid, pywebpush
+#   conda-forge is older than the Intel env had (would be a downgrade):
+#                                       alphalens-reloaded, empyrical-reloaded, exchange-calendars, ib-insync
+akshare==1.20.73
+alphalens-reloaded==0.5.1
+backtrader==1.9.78.123
+databento==0.92.0
+databento-dbn==0.76.0
+empyrical-reloaded==0.7.3
+exchange-calendars==4.13.4
+ib-insync==0.9.86
+py-vapid==1.9.6
+pywebpush==2.5.0

@@ -548,7 +548,7 @@ def _stats(r: pd.Series, rf: pd.Series) -> Dict[str, Optional[float]]:
 
 
 def _monthly(r: pd.Series) -> pd.Series:
-    return (1 + r).resample("M").prod() - 1
+    return (1 + r).resample(pd.offsets.MonthEnd()).prod() - 1
 
 
 def _episodes(months: pd.DatetimeIndex) -> int:
@@ -699,7 +699,7 @@ def book_backtests(
         )
         for name in ("ungated", "gated")
     }
-    rets = tr[list(base.crisis_benchmark)].pct_change()
+    rets = tr[list(base.crisis_benchmark)].ffill().pct_change(fill_method=None)
     bench = sum(w * rets[t] for t, w in base.crisis_benchmark.items())
     for name, r in res.items():
         trace.record(f"returns_{name}", r.daily_returns)

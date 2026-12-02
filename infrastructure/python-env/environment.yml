@@ -1,0 +1,121 @@
+# Native Apple-silicon (osx-arm64) Python 3.12 env, from conda-forge (TOOL-7, DX58).
+# Side by side with the Intel env: see docs/guides/python_env.md.
+#
+# To rebuild exactly what was tested, use create_env.sh (conda-osx-arm64.lock + pypi-only.txt).
+# This file is the list to re-solve from when the lock is refreshed.
+# numpy, scipy, scikit-learn, xgboost and lightgbm must all come from conda-forge: they share the
+# env's single llvm-openmp. A pip wheel of any of them brings a second OpenMP runtime.
+name: ibkr-analytics
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+
+  # Numerics and models
+  - numpy>=2
+  - pandas>=3
+  - scipy
+  - scikit-learn
+  - xgboost
+  - lightgbm
+  - llvm-openmp
+  - threadpoolctl
+  - statsmodels
+  - cvxpy
+  - bottleneck
+
+  # Research data layer
+  - pyarrow
+  - python-duckdb>=2
+  - polars
+  - pandera
+  - psycopg2
+  - sqlalchemy>=2.1
+  - alembic
+
+  # Market data and their dependencies (the PyPI-only clients are in pypi-only.txt)
+  - yfinance
+  - fredapi
+  - requests
+  - aiohttp
+  - httpx
+  - curl-cffi
+  - beautifulsoup4
+  - html5lib
+  - lxml
+  - openpyxl
+  - xlrd
+  - mini-racer
+  - tqdm
+  - zstandard
+  - eventkit
+  - nest-asyncio
+  - http-ece
+  - peewee<3.17.4          # empyrical-reloaded (PyPI) requires it
+  - pyluach
+  - toolz
+  - korean_lunar_calendar
+  - pytz
+  - tzdata
+
+  # Reporting and plots
+  - matplotlib
+  - seaborn
+  - plotly
+  - quantstats
+  - reportlab
+  - pillow
+  - tabulate
+
+  # Services and dashboard
+  - fastapi
+  - uvicorn-standard
+  - pydantic>=2
+  - pydantic-settings
+  - python-multipart
+  - python-dotenv
+  - pyyaml
+  - dash
+  - dash-bootstrap-components
+  - apscheduler>=3,<4
+  - schedule
+  - websockets
+  - python-jose
+  - passlib
+  - bcrypt
+  - cryptography
+  - redis-py
+  - influxdb-client
+  - prometheus_client
+  - sentry-sdk
+  - opentelemetry-api
+  - opentelemetry-sdk
+  - opentelemetry-instrumentation-fastapi
+  - opentelemetry-instrumentation-sqlalchemy
+  - opentelemetry-exporter-otlp-proto-grpc
+  - twilio
+  - playwright-python       # browsers are a separate download: see docs/guides/python_env.md
+
+  # Notebooks
+  - jupyter
+  - jupyterlab
+  - notebook
+  - ipykernel
+  - ipywidgets
+  - nbformat
+  - nbclient
+  - nbconvert
+  - mistune
+
+  # Tooling (black, flake8 and isort stay at the repo's pins)
+  - pytest
+  - pytest-asyncio
+  - pytest-cov
+  - pytest-mock
+  - black=23.11.0
+  - flake8=6.1.0
+  - isort=5.12.0
+  - mypy
+  - pre-commit

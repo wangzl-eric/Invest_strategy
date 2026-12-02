@@ -85,7 +85,7 @@ def get_sp500_data(
         df = df.sort_values("date").reset_index(drop=True)
 
         # Calculate returns
-        df["daily_return"] = df["close"].pct_change()
+        df["daily_return"] = df["close"].ffill().pct_change(fill_method=None)
         df["cumulative_return"] = (1 + df["daily_return"]).cumprod() - 1
 
         # Cache the result

@@ -52,7 +52,7 @@ class DataProcessor:
             df = pd.DataFrame(data)
             df["date"] = pd.to_datetime(df["date"])
             df = df.sort_values("date")
-            df["daily_return"] = df["equity"].pct_change()
+            df["daily_return"] = df["equity"].ffill().pct_change(fill_method=None)
             df["cumulative_return"] = (1 + df["daily_return"]).cumprod() - 1
 
             return df

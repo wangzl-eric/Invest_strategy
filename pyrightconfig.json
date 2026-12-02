@@ -1,6 +1,4 @@
 {
-    "venvPath": "/Users/zelin/opt/anaconda3/envs",
-    "venv": "ibkr-analytics",
     "executionEnvironments": [
         {
             "root": "${workspaceFolder}",

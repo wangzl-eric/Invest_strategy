@@ -45,7 +45,7 @@ def _stats(r: pd.Series) -> Dict[str, Optional[float]]:
 
 
 def _monthly(r: pd.Series) -> pd.Series:
-    return (1 + r).resample("M").prod() - 1
+    return (1 + r).resample(pd.offsets.MonthEnd()).prod() - 1
 
 
 def native_book(

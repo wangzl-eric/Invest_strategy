@@ -62,3 +62,31 @@ jobs:
         run: |
           mkdir -p "$IBKR_SHARED_ROOT"
           python -m pytest tests/unit -m "not requires_ibkr and not requires_network" -q -rfE --tb=short
+
+  # TOOL-7 (DX58): the same suite on Python 3.12 and the Apple-silicon env's versions, until the
+  # default env is switched. See docs/guides/python_env.md.
+  unit-py312:
+    name: unit tests (python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: infrastructure/python-env/ci-requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r infrastructure/python-env/ci-requirements.txt
+      - name: Unit tests
+        env:
+          PYTHONPATH: .
+          IBKR_SHARED_ROOT: ${{ runner.temp }}/shared
+          MPLBACKEND: Agg
+        run: |
+          mkdir -p "$IBKR_SHARED_ROOT"
+          python -m pytest tests/unit -m "not requires_ibkr and not requires_network" -q -rfE --tb=short

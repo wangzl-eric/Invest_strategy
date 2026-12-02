@@ -8,16 +8,14 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 PROJECT_ROOT="$( cd "$SCRIPT_DIR/.." && pwd )"
 ENV_NAME="ibkr-analytics"
 
-# Check if conda is available
-if ! command -v conda &> /dev/null; then
-    echo "Error: conda not found. Please install Anaconda/Miniconda first."
-    exit 1
-fi
+# Which conda: IBKR_CONDA, else the shell's own (docs/guides/python_env.md).
+source "$SCRIPT_DIR/conda_env.sh"
+CONDA_BIN="$(ibkr_conda)" || exit 1
 
 # Check if environment exists
-if ! conda env list | grep -q "^${ENV_NAME} "; then
+if ! "$CONDA_BIN" env list | grep -q "^${ENV_NAME} "; then
     echo "Error: conda environment '${ENV_NAME}' not found."
-    echo "Please create it first: conda create -n ${ENV_NAME} python=3.10"
+    echo "Create it first: see docs/guides/python_env.md"
     exit 1
 fi
 
@@ -42,4 +40,4 @@ if [ ! -f "$SCRIPT_PATH" ]; then
 fi
 
 # Run script with conda environment
-exec conda run -n "$ENV_NAME" python "$SCRIPT_PATH" "$@"
+exec "$CONDA_BIN" run -n "$ENV_NAME" python "$SCRIPT_PATH" "$@"

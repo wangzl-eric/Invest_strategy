@@ -1338,7 +1338,7 @@ class MarketDataService:
                 if len(close) < 5:
                     continue
 
-                returns = close.pct_change().dropna()
+                returns = close.ffill().pct_change(fill_method=None).dropna()
                 if len(returns) < 5:
                     continue
 

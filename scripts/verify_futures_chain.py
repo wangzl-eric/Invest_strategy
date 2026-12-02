@@ -163,7 +163,8 @@ def main() -> None:
     c = ch.dropna(subset=["settle"]).sort_values(
         ["instrument_id", "raw_symbol", "session_date"]
     )
-    c["ret"] = c.groupby(["instrument_id", "raw_symbol"]).settle.pct_change()
+    keys = [c["instrument_id"], c["raw_symbol"]]
+    c["ret"] = c.settle.groupby(keys).ffill().groupby(keys).pct_change(fill_method=None)
     f["L3_moves_gt_25pct_ex_rates"] = int(
         ((c.ret.abs() > 0.25) & ~c.root.isin(["ZQ", "SR3"])).sum()
     )

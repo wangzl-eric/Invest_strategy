@@ -54,6 +54,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from alpha_research.quant_data.connectors.databento_futures import SETTLE_TZ
+from alpha_research.quant_data.duck import fetch_frame
 from alpha_research.quant_data.qconfig import QuantDataSettings
 from alpha_research.quant_data.spec import DatasetLayer
 
@@ -297,7 +298,8 @@ def apply_availability(
     avail = out[pairs[anchor]]
     if len(pairs) > 1:
         others = out[[pairs[c] for c in pairs if c != anchor]].min(axis=1)
-        avail = avail.fillna(others)
+        # an anchor that never arrived may be tz-naive NaT: take the companions whole
+        avail = others if avail.isna().all() else avail.fillna(others)
 
     missing = int(avail.isna().sum())
     if missing:
@@ -413,7 +415,7 @@ def _scan(
         # them in the host's local zone, so the same query would return
         # differently-labelled frames on a laptop and on a server.
         con.execute("SET TimeZone='UTC'")
-        return con.execute(sql, list(params)).fetch_df()
+        return fetch_frame(con.execute(sql, list(params)))
     finally:
         con.close()
 

@@ -41,7 +41,7 @@ SHARPE_TOLERANCE = 0.10
 
 
 def _monthly(r: pd.Series) -> pd.Series:
-    return (1.0 + r).resample("M").prod() - 1.0
+    return (1.0 + r).resample(pd.offsets.MonthEnd()).prod() - 1.0
 
 
 def stream_stats(r: pd.Series, rf: Optional[pd.Series], crisis: pd.Index) -> Dict:
@@ -104,7 +104,9 @@ def benchmark_portfolio_payload(
     start = r_book.index[0]
 
     # crisis months: the mix's own monthly returns (price-based, as pre-registered)
-    daily_mix = sum(w * prices[t].pct_change() for t, w in mix.items()).loc[start:]
+    daily_mix = sum(
+        w * prices[t].ffill().pct_change(fill_method=None) for t, w in mix.items()
+    ).loc[start:]
     m_mix = _monthly(daily_mix.loc[: r_book.index[-1]])
     crisis = m_mix[m_mix <= m_mix.quantile(CRISIS_QUANTILE)].index
 

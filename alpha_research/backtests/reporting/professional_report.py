@@ -1009,7 +1009,7 @@ def render_professional_report(
     betas: Dict[str, float] = {}
     if returns is not None and benchmarks is not None:
         for col in benchmarks.columns:
-            bench_ret = benchmarks[col].pct_change().dropna()
+            bench_ret = benchmarks[col].ffill().pct_change(fill_method=None).dropna()
             b = _beta(returns, bench_ret)
             if b is not None:
                 betas[str(col)] = b
