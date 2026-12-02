@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-03: RF-TEAM G35 (researcher trend-meta-ts) — theme closed: close memo, share report, four moment-only figures, VERDICT-017 (drift break-even rule), triage (d) corrected (confirm-side moments were read in (e)); IDEA-071 released with its own read
 # 2026-12-03: RF-TEAM G31 (researcher trend-meta-ts) — trend meta-labeling triage on the 104 core ETFs: split (discovery 69 / confirm 34, cross-side max 0.798), draft scan design, power read 0.03 at the halved prior lift: stop condition 1, G32 not started; no card, no trial
 # 2026-12-03: RF-TEAM G27 (researcher etf-macro-vol-ts) — theme closed: close memo, share report, theme.yaml (no card), four score-only figures; C2b breadth corrected to about 8 picks
 # 2026-12-03: RF-TEAM G30 (researcher multi-asset-ts) — theme closed: close memo, share report, triage corrections (C2 repeats VERDICT-002 and IDEA-052; z for n 8; equal-date breadth; drift term)
@@ -3151,3 +3152,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Reading: a long-only skip gate must first beat the drift it gives up (break-even L 0.195), and the evidence held for turning points does not reach far past that. Stop condition 1: G32 (IDEA-071) not started; the lead decides.
 - Files: alpha_research/research/themes/trend-meta-ts/{theme.yaml,triage_g31.md,triage_g31.py,triage_g31.json,triage_g31_split.json,triage_g31_split_data_table.csv}, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (G31); G32 not started (stop condition 1)
+
+### 2026-12-03 — RF-TEAM G35: theme trend-meta-ts closed (researcher trend-meta-ts; no card, no trial)
+- The theme stopped at G31 under stop condition 1 (power read 0.03 < 0.20); reviewer theme_stop-5 cleared the stop (advice F1–F7). G32 and G33 dropped, IDEA-071 released.
+- Close memo and share report, carrying the review's points:
+  - F1: L is unverified. No Goulding, Harvey & Mazzoleni note is in the repo, and none was read. The re-open bar is stated in the paper's unit: long trend positions held while fast and slow trends disagree must average about −0.63× the average long position, at a disagree share of about 0.3.
+  - F2: the bar reads "a verified paper L of about 0.70 before halving (0.35 after), per-asset route".
+  - F3: IDEA-071's own read: keep share 0.604, break-even 0.287; 0.006 / 0.008 / 0.017 at L 0.214 and 0.157 / 0.103 / 0.039 un-halved; SE caveat. It has no card in IDEAS.md.
+  - F4: the similar-ETF switch is a third re-open route. It does not fit a trend meta-label, because a similar asset shares the turn; it is a spread idea. Its power read needs fixed similar pairs (3 confirm clusters have partners) and breadth after pairing.
+  - F5: the kept items with paths; the drift break-even rule as VERDICT-017, beside VERDICT-014; `triage_g31.md` (d) corrected to say that (e) read the confirm side's unconditional moments.
+- Four figures from moments and formulas only (breadth by side, drift break-even, SE calibration, pass probability vs L). The script is kept outside the repo (DX21). It reproduces the reviewer's pass probabilities.
+- Files: alpha_research/research/themes/trend-meta-ts/{close_memo.md,share_report.md,theme.yaml,triage_g31.md,figures/*.png}, knowledge/brain/VERDICTS.md, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (G35); theme closed

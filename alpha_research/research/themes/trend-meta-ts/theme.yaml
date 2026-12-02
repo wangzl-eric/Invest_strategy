@@ -2,10 +2,13 @@
 # Theme "trend meta-labeling, time series" on the 104 core ETFs (owner direction 2026-12-02: meta-labeling,
 # a Kalman filtered market state, out of sample by DX45, exploratory EDA, wide panel). Opened 2026-12-03 at the
 # DX56 re-task of the etf-macro-vol-ts session; no card yet.
+# 2026-12-03: closed by researcher trend-meta-ts, plan G35: stop condition 1 at G31 (power read 0.03 < 0.20;
+# reviewer theme_stop-5 clear). G32/G33 dropped; IDEA-071 released unused, so `cards` is empty and the final
+# check's 'theme record' item reads red, which the lead accepts (PP-067). See close_memo.md.
 # Check: python -m alpha_research.lead deliverable --theme trend-meta-ts --level final
 theme: trend-meta-ts
 researcher: trend-meta-ts
 opened: 2026-12-03
-status: open  # open | closed
-outcome:  # proposal | closed, set with the final deliverable
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable
 cards: []

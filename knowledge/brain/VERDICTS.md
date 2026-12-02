@@ -310,6 +310,47 @@ need a strong reason.
 
 ---
 
+<a id="verdict-017"></a>
+### VERDICT-017 · skip gates on a long-only trend book — REJECTED at triage (drift break-even)
+
+`macro` · 2026-12-03 · **REJECTED at triage** (no card, no trial; power read 0.03 against 0.20)
+
+**What happened.** Theme trend-meta-ts (G31, PR #189) planned a meta-label that skips the long cells of
+a fixed 12-1 trend rule on the core ETFs. The skip would fire when the fast trend, volatility or a
+Kalman-filtered market state signalled a turn. A hand power read, from scores and unconditional moments
+only, gave a pass probability of 0.031 per-asset, 0.029 date-level and 0.025 on the 2022–2025 time row.
+Inputs: drift-only $IC_u$ 0.126 (1/0, h 63), true SE 0.0139 from synthetic paths, BH z 2.008 at honest
+n 9, prior lift $L$ 0.214 (the strongest literature reading, 0.43, halved). The theme closed under its
+stop condition 1, and the reserved card IDEA-071 was released (its own read: keep share 0.604, below 0.20
+on every route). Record: `alpha_research/research/themes/trend-meta-ts/` (`triage_g31.md`,
+`close_memo.md`).
+
+**Transferable lesson: the drift break-even rule.** On a long-only book a skip gate gives up the drift
+of every cell it skips, so it starts below zero ([VERDICT-014](#verdict-014)'s drift, read as a
+break-even):
+
+$$\Delta IC = IC_u\,(\sqrt{p}\,(1+L) - 1), \qquad L_{\text{break-even}} = 1/\sqrt{p} - 1$$
+
+Here $p$ is the keep share and $L$ the lift of kept long cells over the average long cell. The
+break-even is **0.195 at $p$ 0.7** and 0.287 at $p$ 0.604. Skipped cells may earn at most
+$1/(1+\sqrt{p})$ of the average long cell (0.54 at $p$ 0.7). A gate that knows nothing scores
+$(\sqrt{p}-1)\,IC_u$, not zero. Before any skip, trim or cash gate on a long-only book:
+
+1. compute its break-even at its own keep share;
+2. compare the halved prior $L$ with it;
+3. read the pass probability.
+
+"Skipped trades earn nothing" ($L = 1/p - 1$) barely clears the break-even and is not enough. Here the
+per-asset route needed skipped cells to *lose* about 0.63× the average long cell (un-halved $L$ ≈ 0.70).
+
+Routes that remove the drift term are a short leg (futures) or a switch between two similar assets.
+The switch is a spread idea, not a meta-label on one asset's trend.
+
+**Bears on.** [VERDICT-014](#verdict-014) · [VERDICT-001](#verdict-001) ·
+[IDEA-040](../reports/IDEAS.md#idea-040) · [IDEA-066](../reports/IDEAS.md#idea-066)
+
+---
+
 ## Open loops
 
 | Loop | Why it is open |
