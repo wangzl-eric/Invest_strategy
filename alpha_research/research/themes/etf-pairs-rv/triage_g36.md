@@ -1,6 +1,7 @@
 # 2026-12-03: created by Claude (researcher etf-pairs-rv, plan goal G36, triage). Part (a), the groups, the
 # split, the held-back pairs, the pairs left out and the earlier reads, is committed and pushed before any
 # data read (review roster_change-4 F12, F13, F15). Later parts are added below it.
+# 2026-12-03: G37 correction (review theme_stop-6 F1): G-miner moves to discovery; HYG–BKLN is the only held-back pair.
 
 # Triage G36 — theme etf-pairs-rv (spread reversion between similar ETFs, long-only switch)
 
@@ -95,6 +96,22 @@ Every other group is a **discovery** group.
 | G-credit | holds (IDEA-017 is HYG against SPY) | holds | holds (HYG–BKLN) | **held back** |
 | G-metal | holds | fails (G28, GLD) | — | discovery |
 | G-miner | holds | holds | holds (GDX–GDXJ) | **held back** |
+
+**Correction, 2026-12-03 (G37, review theme_stop-6 F1).** The G-miner row of the earlier-reads table is
+wrong. The IDEA-064 EDA (`knowledge/studies/2026-12-01_eda_idea064_52w_high/`) and the IDEA-066 EDA
+(`knowledge/studies/2026-12-02_eda_idea066_bear_gate_momentum/`) ranked GDX, GDXJ and SILJ against each
+other inside their 77-ETF cross-sectional panels. The G-style and G-country rows already count those same
+EDAs as relative reads, so the G-miner row must too. The corrected rows, which the split protocol carries
+from here on:
+
+| Group | Relative reads | Rule 1 | Side |
+|---|---|---|---|
+| G-miner | IDEA-064 and IDEA-066 EDAs (GDX, GDXJ, SILJ ranked in the 77-ETF panels) | fails | **discovery** |
+| G-credit | none within the group (IDEA-017 is HYG against SPY) | holds | **held back** |
+
+So **HYG–BKLN is the only held-back pair**. GDX–GDXJ is discovery data and must not be used as unread
+confirm-side data by a later theme. Part (e) below was run on both pairs; G37 re-ran it on HYG–BKLN
+alone (part (f)). The rule itself is unchanged; the error was in applying rule 1 to one row.
 
 ### Disjoint pairs of the held-back groups (the screen's universe)
 
@@ -319,7 +336,38 @@ The half-life is set to 22, 63 and 126 sessions, the scan plan's range.
 3. A screen form judged on the pair's relative return. That changes what a result means, so it is
    owner-only.
 
+## (f) G37: power on HYG–BKLN alone and the re-open bar (review theme_stop-6 F1, F2)
+
+Same harness (`triage_g36.py --part power --pairs credit --ics 0,0.06,0.10,0.15,0.20,0.25 --sims 200`),
+synthetic paths only, no held-back leg read. Output key `power_credit_only` in `triage_g36_output.json`.
+
+| Half-life (sessions) | Spread IC asked | Spread IC achieved | Joint rate n 1 | Joint rate n 3 | Spanning $t$ mean (sd) |
+|---|---|---|---|---|---|
+| any | 0 (null) | −0.007 | 0.025 | 0.010 | −0.29 (0.99) |
+| 22 | 0.06 | 0.060 | 0.085 | 0.055 | 0.41 (0.94) |
+| 22 | 0.10 | 0.100 | 0.155 | 0.140 | 0.81 (0.91) |
+| 22 | 0.15 and up | 0.141 (cap) | 0.260 | 0.245 | 1.24 (0.87) |
+| 63 | 0.06 | 0.060 | 0.085 | 0.060 | 0.37 (0.88) |
+| 63 | 0.10 and up | 0.086 (cap) | 0.110 | 0.110 | 0.64 (0.87) |
+| 126 | 0.06 and up | 0.052 (cap) | 0.070 | 0.060 | 0.26 (0.89) |
+
+"Cap" means the spread share of the synthetic path hit its 0.95 ceiling, so a higher IC could not be built
+at that half-life.
+
+- Over the prior's IC range (0 to 0.06) the joint pass rate is **0.025–0.085**, under the two-pair 0.05–0.10.
+- **Re-open bar (F2):** Run on HYG–BKLN alone, the joint rate reaches 0.20 only at half-life 22, between the run
+  points IC 0.100 (0.155) and 0.141 (0.260). A straight line between those two runs gives a spread IC of
+  about **0.12** (n 1 and n 3 alike). At half-life 63 and 126 the model cannot reach 0.20 at all: the
+  spread share hits its cap at achieved IC 0.086 (rate 0.11) and 0.052 (rate 0.07). So G36's 0.09–0.105
+  was too low for the clean side. The re-open bar is a spread IC of about 0.12 **and** reversion close to
+  the 22-session hold.
+- Drift and tooling rates are **implied by the priors** (F3): with HYG–BKLN alone the null IC mean is
+  0.066, the BH bar passes on 0.47 of null paths and the half-life bar on 0.83. The time share of the
+  higher-drift leg is 0.47. Only the joint null rate (0.025) does not depend on the priors.
+
 ## Result
+
+*Corrected 2026-12-03 (G37):* the held-back side is HYG–BKLN alone; its joint rate is 0.025–0.085 (part (f)).
 
 Stop condition 1 is met. The Screen-form spec on HYG–BKLN and GDX–GDXJ reaches a joint pass rate of
 0.05–0.10 over the prior's range: under 0.20 at every half-life and effect. The theme's lead decides

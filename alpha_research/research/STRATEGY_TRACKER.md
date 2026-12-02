@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-03: RF-TEAM G37 (researcher etf-pairs-rv) — theme closed: split corrected (HYG–BKLN the only held-back pair), its power 0.025–0.085, re-open IC about 0.12, VERDICT-018
 # 2026-12-03: RF-TEAM G36 (researcher etf-pairs-rv) — pair-switch triage: credit and miners held back, joint pass rate 0.05–0.10 on synthetic paths, stop condition 1 met
 # 2026-12-03: RF-TEAM G35 (researcher trend-meta-ts) — theme closed: close memo, share report, four moment-only figures, VERDICT-017 (drift break-even rule), triage (d) corrected (confirm-side moments were read in (e)); IDEA-071 released with its own read
 # 2026-12-03: RF-TEAM G31 (researcher trend-meta-ts) — trend meta-labeling triage on the 104 core ETFs: split (discovery 69 / confirm 34, cross-side max 0.798), draft scan design, power read 0.03 at the halved prior lift: stop condition 1, G32 not started; no card, no trial
@@ -3174,3 +3175,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Reading: stop condition 1 is met. The lead decides on G5.
 - Files: alpha_research/research/themes/etf-pairs-rv/{triage_g36.md,triage_g36.py,triage_g36_output.json,theme.yaml}, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (G36)
+
+### 2026-12-03 — RF-TEAM G37: etf-pairs-rv final (researcher etf-pairs-rv; final; no trial)
+- Review theme_stop-6 cleared the stop with advice F1–F4. F1: the IDEA-064 and IDEA-066 EDAs ranked GDX, GDXJ and SILJ, so G-miner is a discovery group; a dated correction in `triage_g36.md` part (a) leaves HYG–BKLN as the only held-back pair.
+- F2: the power harness re-run on HYG–BKLN alone (200 synthetic paths per setting, no held-back leg read): joint pass rate 0.025–0.085 over the prior IC range 0–0.06 (null 0.025). 0.20 is reached only at half-life 22, at a spread IC of about 0.12 (between runs at 0.10 → 0.155 and 0.141 → 0.26); at half-life 63 and 126 the model caps below 0.20. G36's 0.09–0.105 was too low.
+- F3: the drift figures and null tooling rates are labelled implied by the priors (null IC mean 0.066, BH bar 0.47, half-life bar 0.83 for HYG–BKLN). VERDICT-018 records why the lens stopped.
+- Close memo, share report (Chinese) and three figures (power curve, null bars, discovery pairs) from synthetic paths and discovery moments only; `theme.yaml` closed/closed, no card.
+- Files: alpha_research/research/themes/etf-pairs-rv/{close_memo.md,share_report.md,theme.yaml,triage_g36.md,triage_g36.py,triage_g36_output.json,figures/*.png}, knowledge/brain/VERDICTS.md, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (G37); theme closed
