@@ -1,0 +1,19 @@
+id: 2026-12-02_eda_idea070_factor_momentum_gate
+date: 2026-12-02
+title: "EDA: IDEA-070, basket momentum pauses after a losing month"
+question: "Across the theme pool's 77 equity ETFs, is the 12-1 momentum rank's next-month IC lower after a month in which the momentum spread lost, and is that gate its own state rather than the bear state, link by link of the IDEA-070 chain?"
+status: active
+kind: eda
+card: IDEA-070
+data_cutoff: 2025-09-30
+inputs:
+  - name: ETF bars (as-traded close, volume, daily total return) of the 77 equity ETFs of the theme pool, SPY among them
+    source: lake etf_bars (yfinance, theme_pool group; owner sign-off WARN 2026-11-16)
+    check: unverified
+  - name: regime states equity_bear, high_vol, low_vol, vol_spike, post_2021
+    source: alpha_research/signals/regimes.py
+    check: unverified
+report: eda_plan.md
+ideas: [IDEA-070]
+verdict: ""
+next_step: "not run under G20: condition-test power about 0.07 at the prior (under 0.10); the research lead decides whether the EDA runs or the card closes"

@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-02: RF-TEAM IDEA-070 (researcher etf-theme-xs, plan G19) — new conditioner card: a one-month factor-momentum gate on the 12-1 rank of the 77 equity ETFs; condition-test power about 0.07 at the prior, so G20 (EDA) not started
 # 2026-12-02: RF-TEAM IDEA-069 (researcher etf-theme-xs, plan G17) — new alpha card: same-window seasonality across the theme pool's 77 equity ETFs; pass probability under the screen's actual rule about 0.04, so G18 (EDA) not started
 # 2026-12-02: RF-TEAM G16, theme futures-roots-xs closed — close memo and share report written; kept: IDEA-065 score as conditioner candidate, G9 result, futures_returns error.
 # 2026-12-02: RF-TEAM G13, IDEA-067 card and EDA plan (carry across futures classes).
@@ -2932,6 +2933,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lessons used: VERDICT-014 (a cross-sectional rank so drift cancels; bonds and commodities excluded so it is not a low-vol sort), VERDICT-016 (breadth: 77 names that differ in sector, theme and country), IDEA-058 EDA (its volume trace failed: this card's volume row controls for the size of the day's move and has its own refutation line), DX52 windows.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-064 card, table row, pass note, reciprocal edges on IDEA-058 and IDEA-062), knowledge/studies/2026-12-01_eda_idea064_52w_high/ (new: eda_plan.md, study.yaml, checks.py and eda.ipynb scaffolds), knowledge/studies/INDEX.md (regenerated), alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (card goal G2 for this theme); next: plan goal G3, the EDA run, on the lead's assignment
+
+### 2026-12-02 — RF-TEAM IDEA-070: card + EDA plan, basket momentum pauses after a losing month (researcher etf-theme-xs, plan G19; G20 not started; no trial)
+- New conditioner card IDEA-070 (Ehsani & Linnainmaa 2022; Gupta & Kelly 2019): base Y = the 12-1 momentum rank across the 77 equity ETFs (as IDEA-066), gate off when the momentum spread (top third minus bottom third) lost over the past 21 sessions; delta IC.
+- Gate states: 102 changes in training (251 month-ends, 114 off), 20 in the fresh window 2022-01 to 2025-09 (45 month-ends, 20 off); weak overlap with IDEA-066's bear state (off at 57% of bear month-ends, 43% of others).
+- Disclosed: the descriptive script also printed the spread's lag-1 autocorrelation in training (0.14), an uncounted look at the effect, before the prior was written.
+- Prior delta IC 0.002: a flat gate gains only from months where Y's IC is negative; at an autocorrelation of 0.1 to 0.14, Y's off-month IC is about zero. lead power condition n_trials 7 (table stops at 3) → 0.074. Under 0.10, so G20 stops (lead's rule); the EDA plan is committed for the lead.
+- On the G17 branch: IDEA-069 gained the lead's dated note (closed at triage, no trial).
+- Files modified: knowledge/reports/IDEAS.md (IDEA-070, edges on IDEA-064 and IDEA-066; IDEA-069 note), knowledge/studies/2026-12-02_eda_idea070_factor_momentum_gate/ (eda_plan.md, study.yaml, scaffold), knowledge/studies/INDEX.md
+- Status: BLOCKED (EDA waits on the research lead)
 
 ### 2026-12-02 — RF-TEAM IDEA-069: card + EDA plan, calendar seasons repeat across baskets (researcher etf-theme-xs, plan G17; G18 not started; no trial)
 - New alpha card IDEA-069 (Keloharju, Linnainmaa & Nyberg 2016, the lead's suggestion): IDEA-056's same-window seasonality score unchanged, on the 77 equity ETFs of the theme pool instead of the 12 core equity ETFs; family flow_positioning, honest n_trials 15.
