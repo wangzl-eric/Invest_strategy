@@ -351,6 +351,43 @@ The switch is a spread idea, not a meta-label on one asset's trend.
 
 ---
 
+<a id="verdict-018"></a>
+### VERDICT-018 · long-only switch between similar ETFs — REJECTED at triage (one held-back pair)
+
+`macro` · 2026-12-03 · **REJECTED at triage** (no card, no trial; power 0.025–0.085 against 0.20)
+
+**What happened.** Theme etf-pairs-rv (G36, PR #192; final G37) tested whether a long-only switch between
+two similar ETFs (hold the leg below its 126-day trailing mean of the log ratio, rebalance every 22
+sessions) could pass rule set 2's time-series screen on pairs nobody had read against each other. Groups
+and the split were pushed before any data read. After the review's correction (theme_stop-6 F1: the
+IDEA-064/066 EDAs had ranked GDX, GDXJ and SILJ), only **HYG–BKLN** is a clean held-back pair. The
+screen's own `evaluate()` + `screen_checks()` on synthetic paths gives a joint pass rate of 0.025–0.085
+over the literature spread IC range 0–0.06 (Gatev et al. 2006, Do & Faff 2010, Avellaneda & Lee 2010);
+the two-pair book had 0.05–0.10. A 0.20 rate needs a spread IC of about 0.12 with reversion near the 22-session hold (between run points 0.10 and 0.14); at half-life 63 or 126 the model cannot reach 0.20. Record: `alpha_research/research/themes/etf-pairs-rv/`
+(`triage_g36.md`, `close_memo.md`).
+
+**Transferable lessons.**
+
+1. **A pair is one asset-year per year.** One pair over about 15 years is about 170 decisions at a
+   22-session hold, overlapping under a 126-session lookback. The spanning alpha bar, the only one that
+   cancels the legs' shared drift, moves too slowly with the IC. A pair or switch lens needs several clean
+   held-back pairs before its power read can reach 0.20.
+2. **Check every cross-sectional EDA before calling a group unread.** A wide panel that ranks the legs
+   against each other is a relative read. Here it cut the held-back side from two pairs to one.
+3. **The IC-side bars of rule set 2 pass on drift for a long-flat switch (PP-074).** Implied by the
+   priors on synthetic paths (the held-back legs' moments were never read): the undemeaned IC sits at
+   0.03–0.07 with no effect, the BH bar passes on 0.33–0.47 of null paths and the half-life bar on
+   0.72–0.83. Only the joint null rate (0.05 for two pairs, 0.025 for one) is free of the priors. Read power from the
+   spanning $t$ for such specs.
+
+Unlike a skip gate on one asset ([VERDICT-017](#verdict-017)), a switch removes most of the drift term
+$(2q-1)(\mu_A-\mu_B)/2$ (about −0.02% a year for credit under the priors); its limit is breadth, not drift.
+
+**Bears on.** [VERDICT-017](#verdict-017) · [VERDICT-014](#verdict-014) · [VERDICT-016](#verdict-016) ·
+[IDEA-049](../reports/IDEAS.md#idea-049) · [IDEA-017](../reports/IDEAS.md#idea-017)
+
+---
+
 ## Open loops
 
 | Loop | Why it is open |

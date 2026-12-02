@@ -35,6 +35,7 @@ import pandas as pd
 
 CLOCK = "2025-09-30"
 OUT = Path(__file__).with_name("triage_g36_output.json")
+FIG = Path(__file__).with_name("figures")
 ANN = 252
 LOOKBACK = 126
 H_SPREAD = 21
@@ -67,6 +68,10 @@ HELD_BACK = {"HYG", "BKLN", "GDX", "GDXJ"}
 #   unverified; excess drift: HY credit premium net of defaults about 2-3% a year (Ilmanen 2011, Expected
 #   Returns, ch. 10, from memory, unverified), loans about 1-2% after the 0.65% fee; gold miners have
 #   lagged gold over 2006-2025 with near-zero excess return, juniors below the majors (unverified).
+PAIRS = (
+    "credit",
+    "miner",
+)  # G37 (review theme_stop-6 F1): credit alone is the clean held-back pair
 PRIORS = {
     "credit": {
         "legs": ("HYG", "BKLN"),
@@ -197,7 +202,7 @@ def calibrate(p: dict, h: float, target: float) -> float:
 def make_manifest():
     from alpha_research.signals.spec import SignalManifest
 
-    legs = [x for k in ("credit", "miner") for x in PRIORS[k]["legs"]]
+    legs = [x for k in PAIRS for x in PRIORS[k]["legs"]]
     return SignalManifest(
         signal_id="g36_synthetic_switch",
         family="mean_reversion",
@@ -225,7 +230,7 @@ def one_path(seed: int, h: float, omegas: dict, manifest, n_honest=(1, 3)) -> di
     shared = (
         rng.standard_normal(n) * 0.2
     )  # weak link between the two pairs (prior corr about 0.2)
-    for k in ("credit", "miner"):
+    for k in PAIRS:
         p = PRIORS[k]
         r = pair_returns(rng, n, p, h, omegas[k])
         r = r + shared[:, None] * np.array(p["vol"]) / np.sqrt(ANN) * 0.5
@@ -265,7 +270,7 @@ def one_path(seed: int, h: float, omegas: dict, manifest, n_honest=(1, 3)) -> di
         out[f"n{nh}"]["all"] = all(v["passed"] for v in ch.values())
     # time share of the higher-drift leg, per pair
     q = {}
-    for k in ("credit", "miner"):
+    for k in PAIRS:
         a, b = PRIORS[k]["legs"]
         hi = a if PRIORS[k]["mu"][0] >= PRIORS[k]["mu"][1] else b
         q[k] = float(sc[hi].dropna().mean())
@@ -273,15 +278,15 @@ def one_path(seed: int, h: float, omegas: dict, manifest, n_honest=(1, 3)) -> di
     return out
 
 
-def power(sims: int) -> dict:
+def power(sims: int, ics=(0.0, 0.03, 0.06)) -> dict:
     manifest = make_manifest()
     settings = []
     for h in (22, 63, 126):
-        for ic in (0.0, 0.03, 0.06):
+        for ic in ics:
             settings.append((h, ic))
     result = {"settings": {}}
     for h, ic in settings:
-        om = {k: calibrate(PRIORS[k], h, ic) for k in PRIORS}
+        om = {k: calibrate(PRIORS[k], h, ic) for k in PAIRS}
         rows, t0 = [], time.time()
         for s in range(sims):
             rows.append(one_path(1000 + s, h, om, manifest))
@@ -310,7 +315,7 @@ def power(sims: int) -> dict:
         agg["half_life_none_share"] = round(float(np.mean([x is None for x in hl])), 3)
         agg["q_high_drift"] = {
             k: round(float(np.mean([r["q_high_drift"][k] for r in rows])), 3)
-            for k in PRIORS
+            for k in PAIRS
         }
         agg["seconds"] = round(time.time() - t0, 1)
         result["settings"][f"H{h}_ic{ic:.2f}"] = agg
@@ -318,18 +323,114 @@ def power(sims: int) -> dict:
     return result
 
 
+def figures() -> None:
+    """G37: three figures from synthetic results and discovery moments only (no score paired with returns)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    out = json.loads(OUT.read_text())
+    FIG.mkdir(exist_ok=True)
+    # 1. joint pass rate against the spread IC, both pair sets
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    for key, style, lab in (
+        ("power", "--o", "two pairs (G36)"),
+        ("power_credit_only", "-s", "HYG-BKLN only (G37)"),
+    ):
+        st = out.get(key, {}).get("settings", {})
+        for h, c in ((22, "C0"), (63, "C1"), (126, "C2")):
+            pts = sorted(
+                (np.mean(list(v["spread_ic_achieved"].values())), v["n1_all"])
+                for k, v in st.items()
+                if k.startswith(f"H{h}_")
+            )
+            if pts:
+                ax.plot(*zip(*pts), style, color=c, label=f"{lab}, half-life {h}")
+    ax.axhline(0.20, color="k", lw=0.8)
+    ax.axhline(0.05, color="grey", lw=0.8, ls=":")
+    ax.axvspan(0.0, 0.06, color="grey", alpha=0.12, label="prior IC range")
+    ax.set_xlabel("spread IC on the synthetic paths")
+    ax.set_ylabel("joint pass rate, n 1")
+    ax.set_title("Screen-form power on the held-back side")
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(FIG / "power_curve.png", dpi=120)
+    plt.close(fig)
+    # 2. bar pass rates on null paths (drift reaches the IC bars, not the spanning bar)
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    bars = ("n1_fdr", "span_only", "nonoverlap", "half_life", "n1_all")
+    names = ("BH", "spanning", "non-overlap", "half-life", "all four")
+    w = 0.13
+    i = 0
+    for key, lab in (("power", "two pairs"), ("power_credit_only", "HYG-BKLN")):
+        st = out.get(key, {}).get("settings", {})
+        for h in (22, 63, 126):
+            v = st.get(f"H{h}_ic0.00")
+            if v:
+                ax.bar(
+                    np.arange(len(bars)) + (i - 2.5) * w,
+                    [v[b] for b in bars],
+                    w,
+                    label=f"{lab}, H{h}",
+                )
+                i += 1
+    ax.axhline(0.05, color="k", lw=0.8, ls=":")
+    ax.set_xticks(range(len(bars)), names)
+    ax.set_ylabel("pass rate with no effect")
+    ax.set_title("Null paths: the drift in the priors lifts the IC bars")
+    ax.legend(fontsize=7, ncol=2)
+    fig.tight_layout()
+    fig.savefig(FIG / "null_bars.png", dpi=120)
+    plt.close(fig)
+    # 3. discovery moments: vol ratio and correlation of the discovery pairs
+    dm = out["discovery_moments"]
+    rows = dm["pairs"] if isinstance(dm, dict) and "pairs" in dm else dm
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    for name, r in (
+        rows.items() if isinstance(rows, dict) else ((r["pair"], r) for r in rows)
+    ):
+        ax.scatter(r["corr"], r["vol_ratio"], s=18)
+        ax.annotate(name, (r["corr"], r["vol_ratio"]), fontsize=6)
+    ax.axhline(2.0, color="k", lw=0.8)
+    ax.set_xlabel("daily return correlation (tr_index, to 2025-09-30)")
+    ax.set_ylabel("volatility ratio")
+    ax.set_title("Discovery pairs: all inside the vol-ratio bound of 2")
+    fig.tight_layout()
+    fig.savefig(FIG / "discovery_pairs.png", dpi=120)
+    plt.close(fig)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", default="all", choices=["moments", "power", "all"])
+    ap.add_argument(
+        "--part", default="all", choices=["moments", "power", "all", "figures"]
+    )
     ap.add_argument("--sims", type=int, default=100)
+    ap.add_argument(
+        "--pairs",
+        default="credit,miner",
+        help="G37: credit alone is the clean held-back side",
+    )
+    ap.add_argument("--ics", default="0,0.03,0.06")
     args = ap.parse_args()
+    global PAIRS
+    PAIRS = tuple(args.pairs.split(","))
+    if args.part == "figures":
+        figures()
+        return
     out = json.loads(OUT.read_text()) if OUT.exists() else {}
     out["clock"] = CLOCK
     if args.part in ("moments", "all"):
         out["discovery_moments"] = discovery_moments()
     if args.part in ("power", "all"):
         out["priors_held_back"] = PRIORS
-        out["power"] = power(args.sims)
+        key = (
+            "power"
+            if PAIRS == ("credit", "miner")
+            else "power_" + "_".join(PAIRS) + "_only"
+        )
+        out[key] = power(args.sims, tuple(float(x) for x in args.ics.split(",")))
     OUT.write_text(json.dumps(out, indent=1, default=str) + "\n")
 
 
