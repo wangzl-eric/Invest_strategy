@@ -90,7 +90,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Is the 12-month return gap between a commodity's first and second futures contracts a sign of contract-month demand that speculators could not clear, link by link of the IDEA-065 chain?
 - **Verdict**: Mechanism supported on the plan's reading rule (pressure and 3 of 3 trace rows hold; descriptive, no return after the score read). 8 roots give 4.81 effective bets, but only 6 can be scored (silver and copper never reach 230 usable days in 252), 4.20 bets (post hoc). Recommendation: conditioner.
-- **Next step**: research lead's decision on the recommendation; no spec, no screen, no predictive look
+- **Next step**: lead decision: close (lead, 2026-12-02); no spec, no screen, no predictive look. The score is kept as a conditioner candidate for the ETF commodity sleeve, blocked by a live futures source (the CME history ends at the 2026-10-23 session)
 
 | Input | From | Check |
 |---|---|---|
