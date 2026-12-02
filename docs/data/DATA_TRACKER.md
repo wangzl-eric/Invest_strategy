@@ -46,10 +46,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
-| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2 |
+| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (14)
+## Open known issues (15)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -86,12 +86,17 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **ETF-KI-2** (`yfinance/bars/etf_us/1d`, issue, since 2026-11-30) — CPER bad print 2014-12-04: close 13.05 (19.52 the day before, 19.56 the day after) on zero volume, so a -33% day then +50%; found by the IDEA-058 EDA (UP-21 pilot). Any 252-session moment of CPER (skew, kurtosis, vol) carries it until 2015-12; the EDA score jumped to 13 that day.
   - workaround: Treat CPER 2014-12-04 as missing (forward-fill the close) in research that uses higher moments; the pilot EDA reports it and does not patch the lake.
   - fix: Re-pull CPER from a second source (IBKR) for 2014-12 and replace the row, or add a zero-volume / reversal filter to QC preflight.
+- **ETF-KI-3** (`yfinance/bars/etf_us/1d`, issue, since 2026-12-02) — Lake close is as traded and not split-adjusted (yfinance auto_adjust=False by design; returns come from ret_total): on 35 ETF-days across 31 of the theme pool's 77 equity ETFs the close moved by a factor outside [0.70, 1.40] of the day's total return, for example the iShares splits of 2005-06-09 and OIH's 1:20 reverse split in 2020. Price-level features (52-week high, moving averages, dollar volume) carry the split jumps.
+  - workaround: Build price-level features from the total-return index (cumulated ret_total) or split-adjust close by the ratio of the day's close move to its total return, as the IDEA-064 EDA amendment does.
+  - fix: Store a split factor or an adjusted close beside close in the ETF bars, or document the convention in the dataset card.
+  - status note: open; found by researcher etf-theme-xs in the IDEA-064 EDA (2026-12-02)
 
 ## Log
 
 ### 2026-12-02
 
 - `issue` `databento/futures_chain/cme/1d` **FUT-KI-5** — futures_returns raises TypeError for 13 of the 15 roots a review accepts (GC, SI, HG, ZC, ZS, ZW, ES, NQ, RTY, SDA, ZN, ZQ, SR3): only CL, NG (and EIA-only HO, RB) work. For a root outside the EIA lists the EIA series is empty and splice() compares its empty index with the first CME date. research.py calls it for every root with no guard, so the futures screen path cannot load returns for most of the chain. ([ref](../../alpha_research/research/themes/futures-roots-xs/close_memo.md))
+- `issue` `yfinance/bars/etf_us/1d` **ETF-KI-3** — Lake close is as traded and not split-adjusted (yfinance auto_adjust=False by design; returns come from ret_total): on 35 ETF-days across 31 of the theme pool's 77 equity ETFs the close moved by a factor outside [0.70, 1.40] of the day's total return, for example the iShares splits of 2005-06-09 and OIH's 1:20 reverse split in 2020. Price-level features (52-week high, moving averages, dollar volume) carry the split jumps. ([ref](../../knowledge/studies/2026-12-01_eda_idea064_52w_high/eda.md))
 
 ### 2026-12-01
 
