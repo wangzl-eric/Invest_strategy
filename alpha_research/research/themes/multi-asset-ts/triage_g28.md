@@ -1,4 +1,5 @@
 # 2026-12-02: created by Claude (researcher multi-asset-ts, plan goal G28): theme triage record.
+# 2026-12-03: corrected in G30 (review theme_stop-4 F1, F2): C2 repeats VERDICT-002 and IDEA-052; z for n 8; B on the equal-date basis.
 # G28 triage: timing equity, duration, gold and copper (multi-asset-ts)
 
 Researcher `multi-asset-ts`, plan goal G28 (kind triage), 2026-12-02. No card, no spec, no
@@ -8,8 +9,9 @@ Numbers come from [`triage_g28.py`](triage_g28.py) and its output
 
 **Result.** No chain reaches a joint pass probability of 0.20. The best, the equity variance risk
 premium (C2), reaches about 0.06 at its central prior IC of 0.05 and 0.13 at the top of its range
-(0.07); it would need an IC of about 0.084 in its family. The widest chain (C1, one business-cycle
-score on all six ETFs, $B \approx 64$) needs an IC of about 0.068 at the family's honest
+(0.07); it would need an IC of about 0.085 in its family. It is also not new: its SPY leg is
+VERDICT-002's score and IDEA-052 tested the same premium (both failed; corrected 2026-12-03). The
+widest chain (C1, one business-cycle score on all six ETFs, $B \approx 63$) needs an IC of about 0.069 at the family's honest
 $n = 25$; its prior is 0.02 to 0.04. G29 (IDEA-072) is skipped, and the theme meets its stop
 condition 2 ("G28's triage finds no chain at 0.20").
 
@@ -52,8 +54,11 @@ breadth below uses the full-window moments, as the power reading asks.
 ## (b) Chains
 
 Breadth per date $N_{eff,t} = N_t / (1 + (N_t - 1)\,\bar\rho_t)$, with $\bar\rho_t$ the mean over
-the pairs live on date $t$ of (score moment × return moment); $B = \sum_t N_{eff,t} / 252$ from the
-spec start to 2025-09-30. BH leg $\Phi(\mathrm{IC}/\mathrm{SE} - z)$, $\mathrm{SE} = c/\sqrt{B}$,
+the pairs live on date $t$ of (score moment × return moment). $B$ is the equal-date breadth
+$B = T^2 / (252 \sum_t 1/N_{eff,t})$ over the $T$ dates from the spec start to 2025-09-30, each date
+weighted the same. (The G28 version printed the sum basis $\sum_t N_{eff,t}/252$ under this name: C1
+63.8, C2 35.4; corrected 2026-12-03, review theme_stop-4 F2. Both are in the output JSON; C3 and C4
+are the same on both bases.) BH leg $\Phi(\mathrm{IC}/\mathrm{SE} - z)$, $\mathrm{SE} = c/\sqrt{B}$,
 $c = 0.28$ to $0.30$, $z = \Phi^{-1}(1 - 0.067/n)$. Spanning leg: the IC left after the score's
 overlap with the three baselines, $\mathrm{IC}\sqrt{1 - R^2}$ against $t \ge 1.645$, with
 $R^2 = 1 - (1 - \mathrm{ew}^2)(1 - \rho_{mom}^2)(1 - \rho_{iv}^2)$ averaged over the assets
@@ -78,7 +83,7 @@ Honest $n$ per family: the signal ledger's largest `n_family_specs` on 2026-12-0
   out of sample) · `post_2021` and the split by decade.
 - **Score.** Mean of the z-scores of BAA10Y and DGS10 − DTB3 against their own trailing five years
   (1260 sessions, 756 minimum); the same score on all six ETFs; spec start 2003-01-02.
-- **Moments and breadth.** Score moments 1.0 for every pair (one score). $B = 63.8$ (61.3 on the
+- **Moments and breadth.** Score moments 1.0 for every pair (one score). $B = 62.8$ (59.5 on the
   training window); $N_{eff}$ about 3.0 in the last year.
 - **Prior IC 0.02–0.04 (central 0.03).** Fama & French (1989) report monthly in-sample $R^2$ of a
   few percent for stocks and bonds (a correlation near 0.1 at one month); halved to 0.05, and taken
@@ -88,8 +93,8 @@ Honest $n$ per family: the signal ledger's largest `n_family_specs` on 2026-12-0
   volatility −0.40 to −0.62 (high spreads come with high volatility); with the 12-1 return −0.37
   (SPY) to 0.34 (IEF); with IDEA-049's carry score 0.64 (TLT) and 0.66 (IEF). Baseline $R^2$ 0.48.
   Monthly sign flips 5–7%: fits the 30-day hold.
-- **Pass probability (n 25, z 2.78).** IC needed for the BH leg at 0.20: 0.068–0.073. At the prior:
-  BH 0.013 / 0.027 / 0.050, spanning 0.11 / 0.15 / 0.21: **joint ≤ 0.01–0.05.**
+- **Pass probability (n 25, z 2.78).** IC needed for the BH leg at 0.20: 0.069–0.074. At the prior:
+  BH 0.013 / 0.026 / 0.049, spanning 0.11 / 0.15 / 0.21: **joint ≤ 0.01–0.05.**
 - **Copper legs alone** (13.8 CPER, 15.4 COPX asset-years): BH 0.02 at IC 0.05 for each; an IC of
   about 0.14 would be needed. Reported, not tested alone.
 
@@ -102,9 +107,14 @@ Honest $n$ per family: the signal ledger's largest `n_family_specs` on 2026-12-0
   sessions is high. Returns: the equity premium is high too, and SPY earns more over the following
   one to three months (Bollerslev, Tauchen & Zhou 2009). Copper miners and copper futures are risk
   assets with an equity beta (SPY–COPX 0.61), so they get the same score.
-- **New evidence beyond the closed VIX tests.** The score is implied minus realised variance, not
-  the VIX level (IDEA-047, VERDICT-002) and not the spike (IDEA-052). Its correlation with inverse
-  volatility is 0.08 to 0.14, so it is not the realised-volatility scaling IDEA-057 closed.
+- **Not new evidence (corrected 2026-12-03, review theme_stop-4 F1).** The G28 text said the score
+  was beyond the closed VIX tests. It is not. C2's SPY leg is VERDICT-002's score: implied minus
+  realised variance as an equity exposure scalar, rejected with a regression $t$ of 1.33 and a
+  spanning alpha $t$ of −0.18, dominated by trailing volatility. IDEA-052 tested the same premium
+  (it cites Bollerslev, Tauchen & Zhou 2009) in the same family and failed (IC 0.076, NW $t$ 1.22,
+  BH p 0.447). C2 adds only the two copper legs (15.4 and 13.8 asset-years). Its low correlation
+  with inverse volatility (0.08 to 0.14) holds, but that does not make it a new test. C2 is closed,
+  with no conditioner role.
 - **Fails when.** A volatility shock keeps compounding and the high premium is paid in further
   losses (2008) · `equity_bear`; policy suppresses volatility and the premium shrinks · `qe_expanding`
   / `low_vol`; the predictability is a pre-2008 sample feature (later studies find it weaker) ·
@@ -114,7 +124,7 @@ Honest $n$ per family: the signal ledger's largest `n_family_specs` on 2026-12-0
   its own trailing five years; on SPY, COPX and CPER; start 1995-01-03 (SPY needs 756 sessions of
   VRP history). The raw VRP is above zero on 85% of days (it would inherit SPY's drift); the z-score
   is above zero on 55%.
-- **Moments and breadth.** Score moments 1.0 (one score on three assets). $B = 35.4$ (29.9 to 2021);
+- **Moments and breadth.** Score moments 1.0 (one score on three assets). $B = 34.5$ (29.2 to 2021);
   SPY alone gives 29.6 asset-years, the copper pair adds about 6.
 - **Prior IC 0.035–0.07 (central 0.05).** Bollerslev, Tauchen & Zhou (2009) report a quarterly
   $R^2$ near 7% on 1990–2007 and a smaller one-month $R^2$ (a correlation near 0.1 to 0.14 at one
@@ -125,9 +135,10 @@ Honest $n$ per family: the signal ledger's largest `n_family_specs` on 2026-12-0
   But 38–40% of monthly samples flip sign: a monthly book under the 30-day hold would trade on many
   months, and a smoother form (a longer realised window) would be another variant counted in $n$.
 - **Pass probability (`flow_positioning`, n 15, z 2.61).** IC needed for the BH leg at 0.20:
-  0.084–0.090. At the prior: BH 0.031 / 0.060 / 0.130, spanning 0.18 / 0.27 / 0.43: **joint
-  ≤ 0.03–0.13.** In `defensive_vol` (n 8, z 2.29) the BH leg would be about 0.11 at IC 0.05 and
-  0.21 at 0.07; the family is `flow_positioning` because the mechanism is IDEA-052's forced
+  0.085–0.091. At the prior: BH 0.030 / 0.059 / 0.126, spanning 0.18 / 0.27 / 0.42: **joint
+  ≤ 0.03–0.13.** In `defensive_vol` (n 8, z 2.392; corrected from 2.29, review theme_stop-4 F2)
+  the BH leg would be 0.089 at IC 0.05 and 0.178 at 0.07 (0.092 and 0.183 on the sum-basis $B$),
+  still under 0.20; the family is `flow_positioning` because the mechanism is IDEA-052's forced
   de-risking premium, and choosing the family by the bar it gives would not be honest.
 - **Copper legs alone:** BH 0.03 at IC 0.05 each; about 0.13 needed.
 
@@ -182,18 +193,24 @@ Honest $n$ per family: the signal ledger's largest `n_family_specs` on 2026-12-0
 
 | Rank | Chain | Family, $n$ | $B$ | Prior IC | IC needed (BH 0.20) | Joint at prior (upper bound) | Main spanning risk |
 |---|---|---|---|---|---|---|---|
-| 1 | C2 equity VRP | `flow_positioning`, 15 | 35.4 | 0.035–0.07 | 0.084–0.090 | 0.03–0.13 | 38–40% monthly flips under the 30-day hold |
-| 2 | C1 business-cycle spreads | `macro_regime`, 25 | 63.8 | 0.02–0.04 | 0.068–0.073 | 0.01–0.05 | inverse volatility (−0.5), IDEA-049 carry (0.65) |
+| 1 | C2 equity VRP | `flow_positioning`, 15 | 34.5 | 0.035–0.07 | 0.085–0.091 | 0.03–0.13 | repeats VERDICT-002 and IDEA-052; 38–40% monthly flips under the 30-day hold |
+| 2 | C1 business-cycle spreads | `macro_regime`, 25 | 62.8 | 0.02–0.04 | 0.069–0.074 | 0.01–0.05 | inverse volatility (−0.5), IDEA-049 carry (0.65) |
 | 3 | C3 real-yield value | `rates_curve`, 7 | 30.3 | 0.01–0.03 | 0.076–0.082 | 0.02–0.04 | reverse duration momentum (−0.6), IDEA-049 (−0.55) |
 | 4 | C4 copper/gold growth | `macro_regime`, 25 | 38.2 | 0.01–0.02 | 0.088–0.094 | ≤ 0.01 | copper momentum (0.4), 13.6 years |
 
 C2 ranks first because it has the strongest published evidence and the cleanest spanning, not the
 widest breadth. None reaches 0.20, so assignment 2 (G29, IDEA-072) is skipped.
 
-**What could raise the best chain's probability** (for the lead; none is a rescue of a run): a
-longer equity history for the VRP (VIX back to 1990 is in the lake, SPY only from 1993; S&P 500
-total-return data from before 1993 would be a new dataset); implied volatility for gold, bonds and
-copper (GVZ, the MOVE index, not in the lake: GVZCLS is on FRED, free) so each asset gets its own
-VRP and the breadth grows to the panel's; or the conditional form in the backup theme (the VRP or the
-spreads as a gate on an equal-weight or inverse-volatility book of the six), which is judged on the
-book, not on a standalone IC.
+**What could raise the best chain's probability.** The G28 version proposed a per-asset VRP (GVZCLS
+for gold) and the VRP or the spreads as a gate on a book of the six. The VRP proposals are dropped
+(corrected 2026-12-03, review theme_stop-4 F1): VERDICT-002 was already the VRP as an exposure scalar
+on an equity book, and IDEA-052 failed on the same premium. A later card on the VRP would first have
+to name evidence beyond those two tests.
+
+**Drift term (added 2026-12-03, review theme_stop-4 F3).** The screen's time-series IC is uncentred,
+so its expectation is the mean over assets of $\mathrm{Cov}(a, b) + E[a]E[b]$. The second term,
+with $a$ the score over its RMS and $b$ the 21-session forward excess return over its RMS, each
+averaged on its own (no score paired with a return), is −0.041 for C1 (above zero on only 32% of
+days, while the assets earn a positive premium), −0.004 for C2, +0.001 for C3 and −0.003 for C4
+(`drift_term` in the output). C1's drift term is as large as its whole prior, so its expected screen
+IC is near zero or below.
