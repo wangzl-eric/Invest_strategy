@@ -198,4 +198,7 @@ Nothing is kept as a conditioner: neither model was ever fitted against real for
      against a null-centred bar.
   4. costs priced per order with `ibkr_tiered` at the design capital (the owner's $0.005 a share and
      the per-order minimums), not a flat bp charge.
+- **G41, outside this close.** The owner asked (2026-12-03, via the lead, DX62) for the real-data curve of
+  G39's book as G41: one counted look (P7-3) on data to 2021-12-31, the book in backtrader against B1. It
+  is its own item and does not reopen the theme.
 - The roster fields for this theme are the lead's file; I did not edit them.
