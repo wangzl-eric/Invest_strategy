@@ -1,0 +1,7 @@
+variant,fp_W1,fp_T1,fp_D,D_max_both_bars,W1_power_d1,W1_power_d05,T1_power_d1,T1_power_d05,cond1_false_pass,cond2_disguise,cond3_w1_not_below_v0,acceptable
+V0,0.0000,0.0000,0.0000,0.0150,0.0500,0.0400,0.0000,0.0050,True,True,True,True
+VA,0.0000,,0.0300,0.2350,0.0000,0.0000,,,True,False,False,False
+VB,0.0000,0.0450,0.0150,0.0300,0.0100,0.0150,0.4250,0.4250,True,True,False,False
+VB',0.0100,0.0300,0.0200,0.0250,0.0700,0.0600,0.3800,0.3700,True,True,True,True
+VC,0.0050,0.0050,0.0150,0.0600,0.0800,0.0650,0.4550,0.3550,True,False,True,False
+VD,0.0400,,0.0050,0.0500,0.3250,0.2600,,,True,True,True,True
