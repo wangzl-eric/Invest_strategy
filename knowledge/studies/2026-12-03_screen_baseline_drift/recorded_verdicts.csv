@@ -1,0 +1,22 @@
+signal_id,spec,scope,gate_rules,verdict,fdr,half_life,baselines,ic,ic_t,ew_ic,iv_ic,mom_ic,iv_span_t,mom_span_t,joint_span_t,inc_ic,inc_t,failed_only_on_baselines,under_set2_joint,under_VC_nominal,under_VA_VB_VD
+bab_equity_xs_idea008,156a510dfa6a,cross_sectional,1,FAIL,fail,fail,fail,-0.0177,-0.7836,,-0.0012,0.0044,-0.9894,-1.3329,-1.074,-0.0223,-1.2279,False,n/a (set 2 changes time-series only),fail,not determinable without a re-run
+breakout_multi_track_a,8ac04a8d79cb,time_series,1,FAIL,ok,ok,fail,0.0595,2.5199,0.0875,0.0623,0.0291,1.2805,0.9862,1.2601,0.0264,0.8714,True,fail,fail,not determinable without a re-run
+commodity_carry_xs_idea053,b2237c6708d3,cross_sectional,1,FAIL,fail,ok,fail,0.0029,0.0974,,0.0477,0.0228,0.5112,0.675,0.4748,-0.0517,-1.783,False,n/a (set 2 changes time-series only),fail,not determinable without a re-run
+credit_equity_wedge_idea017,6b4613fc0728,cross_sectional,1,FAIL,fail,fail,fail,-0.104,-1.6006,,-0.2795,0.1437,1.0783,-0.2366,0.9649,,,False,n/a (set 2 changes time-series only),fail,not determinable without a re-run
+dollar_trend_idea051,7c5b5f792e13,time_series,1,FAIL,fail,fail,fail,-0.0382,-0.6398,0.0807,0.0401,-0.0425,2.0115,1.3402,2.1217,-0.0218,-0.3826,False,fail,fail,not determinable without a re-run
+duration_carry_ts_idea049,ac9aa96981da,time_series,1,PROVISIONAL,ok,ok,ok,0.2219,2.6275,0.1807,0.1469,0.1776,0.6037,1.9775,1.5535,0.2399,2.7253,False,fail,pass,not determinable without a re-run
+duration_carry_xs_idea049,7b57ae7e7e19,cross_sectional,1,FAIL,fail,fail,fail,-0.0642,-1.7602,,-0.0458,-0.0522,-1.0564,-1.7097,-1.2839,0.0004,0.0356,False,n/a (set 2 changes time-series only),fail,not determinable without a re-run
+ewmac_multi_track_a,95a8b25d070c,time_series,1,FAIL,ok,ok,fail,0.0535,2.1351,0.0875,0.0623,0.0291,1.2146,0.8032,1.2047,0.0126,0.3891,True,fail,fail,not determinable without a re-run
+issuance_mix_xs_idea005,992ae1dec907,cross_sectional,1,FAIL,fail,fail,fail,-0.0732,-1.5067,,-0.1035,-0.0773,-0.6784,-0.8385,-0.6738,,,False,n/a (set 2 changes time-series only),fail,not determinable without a re-run
+lt_reversal_country_idea062,f656fc18204e,cross_sectional,1,FAIL,fail,fail,fail,-0.0474,-3.132,,0.0056,0.0097,-1.8117,-2.0275,-1.9569,-0.0233,-1.8165,False,n/a (set 2 changes time-series only),fail,not determinable without a re-run
+oil_beta_diffusion_idea055,689f35810c6c,cross_sectional,1,FAIL,fail,fail,fail,-0.0125,-0.6342,,-0.0093,-0.008,-1.1753,-1.0501,-1.0605,-0.0065,-0.4555,False,n/a (set 2 changes time-series only),fail,not determinable without a re-run
+oil_shock_idea054,667a0b7472e2,time_series,1,FAIL,fail,fail,fail,0.0497,0.7436,0.0949,0.0651,-0.0421,-0.8013,-0.3154,-0.774,0.0539,0.7906,False,fail,fail,not determinable without a re-run
+policy_path_zq_idea050,5baf309c2999,time_series,1,FAIL,fail,ok,fail,0.0688,0.5777,0.0911,0.0952,0.1359,-0.4481,-0.4998,-0.2096,0.0127,0.1177,False,fail,fail,not determinable without a re-run
+rebalance_flow_6040_idea006,aabd065043f8,time_series,1,FAIL,fail,fail,fail,0.0524,1.389,0.0266,0.0242,0.0085,-0.8891,-0.6903,-0.9186,0.0512,1.2863,False,fail,fail,not determinable without a re-run
+reserve_drain_idea016,260533001efe,time_series,1,FAIL,fail,ok,fail,0.1481,2.2961,0.182,0.145,0.0025,-0.0468,0.5041,0.2795,0.182,2.7774,False,fail,fail,not determinable without a re-run
+seasonality_xs_idea056,9a7add103cfe,cross_sectional,1,FAIL,fail,fail,fail,0.0155,0.8496,,-0.0012,0.0044,-1.2822,-1.3039,-1.2989,0.0056,0.3518,False,n/a (set 2 changes time-series only),fail,not determinable without a re-run
+stock_bond_corr_regime_idea001,def9b1063282,time_series,1,FAIL,fail,ok,fail,0.0023,0.0807,0.093,0.0831,0.0378,-0.9193,-1.1246,-1.6386,0.0055,0.2049,False,fail,fail,not determinable without a re-run
+stock_bond_hmm_regime_idea001,db0b9ffbc9de,time_series,1,FAIL,fail,fail,fail,-0.0007,-0.0247,0.093,0.0831,0.0378,-0.7509,-0.8677,-1.1914,0.0146,0.5164,False,fail,fail,not determinable without a re-run
+trend_saturation_track_a_idea040,7287dfd45279,time_series,1,FAIL,fail,fail,fail,-0.0439,-1.6324,0.0874,0.0622,0.0293,-1.612,-0.9633,-1.5389,-0.0033,-0.1025,False,fail,fail,not determinable without a re-run
+tsmom_12_1_track_a,f2314dd5bfc8,time_series,1,FAIL,ok,ok,fail,0.0373,1.5516,0.0905,0.0651,0.03,0.3846,0.8807,0.5516,-0.0235,-0.8842,True,fail,fail,not determinable without a re-run
+vol_spike_idea052,c99db7a6f16b,time_series,1,FAIL,fail,ok,fail,0.076,1.2178,0.1213,0.0896,0.0101,-0.5213,0.5463,-0.3889,0.1116,1.9748,False,fail,fail,not determinable without a re-run
