@@ -1,0 +1,20 @@
+# 2026-12-03: created by researcher ml-signal-demo, plan G38 (owner decision DX60). Knowledge study: no card, no trial.
+id: 2026-12-03_ml_signal_demo
+date: 2026-12-03
+title: "What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null"
+question: "On the core ETFs up to 2021-12-31, do logistic regression, LightGBM and XGBoost, fed one fixed feature set, produce out-of-sample scores that a purged walk-forward can tell apart from what the same pipeline produces on synthetic noise with the panel's shape?"
+status: active
+data_cutoff: 2021-12-31
+inputs:
+  - name: daily total-return index of the 104 core ETFs (config/universe/core_etfs.yaml, role core), read to 2021-12-31
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: "verify WARN, owner sign-off 2026-11-18; closes not split-adjusted (ETF-KI-3), so only tr_index is used; CPER 2014-12-04 bad print masked (ETF-KI-2)"
+  - name: FRED VIXCLS, BAA10Y, T10Y2Y, DTB3 (PIT, 1-day lags), read to 2021-12-31
+    dataset: fred/macro/global/native
+    check: verified
+    note: "through the research facade (PIT); HY OAS not used (FRED-KI-1)"
+report: plan.md
+ideas: []
+verdict: ""
+next_step: "block 1: synthetic calibration through the fixed pipeline; block 2: one real-data look to 2021-12-31; block 3: report, notebooks, interactive page"
