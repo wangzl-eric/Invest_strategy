@@ -26,7 +26,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-03_ml_signal_demo` · complete · data to 2021-12-31
 
 - **Question**: On the core ETFs up to 2021-12-31, do logistic regression, LightGBM and XGBoost, fed one fixed feature set, produce out-of-sample scores that a purged walk-forward can tell apart from what the same pipeline produces on synthetic noise with the panel's shape?
-- **Verdict**: Demo done. Cross-section OOS IC 0.033/0.045/0.049 beats the zero-drift noise null, but most of it is a fixed equity-over-short-bond tilt (timing part IC 0.015-0.030, t 0.8-1.9; a no-model past-rank baseline has IC 0.073). Meta-label finds nothing (uplift at the noise median; the 2p-sized edge is leverage). Method lessons: trees memorise noise in-sample, MDA needs a noise band, the null must keep known premia, sizing must match exposure.
+- **Verdict**: Demo done. Cross-section OOS IC 0.033/0.045/0.049 beats the zero-drift noise null, but most of it is a fixed equity-over-short-bond tilt (timing part IC 0.015-0.030, t 0.8-1.9; a no-model past-rank baseline has IC 0.073). Added after the look at the lead's request: no-model 12-1 momentum IC 0.040 and static tilt 0.043; against a drift-only null (real mean excess per ETF, no timing) the models sit at the 80/95/100th IC percentile (t 80/85/90th), so skill beyond drift and momentum is at most small. Meta-label finds nothing (uplift at the noise median; the 2p-sized edge is leverage). Method lessons: trees memorise noise in-sample, MDA needs a noise band, the null must keep known premia, sizing must match exposure.
 - **Next step**: none in this theme; any later card on these features and this panel counts this look (notes)
 
 | Input | From | Check |

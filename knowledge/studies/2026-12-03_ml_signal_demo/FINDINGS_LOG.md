@@ -62,3 +62,13 @@ The signal ledger was not written. `signal_diagnostics` needs a screened spec (s
 - Executed notebooks: `notebooks/01_synthetic.ipynb` (reruns one noise and one planted seed live, then the 20-seed tables), `02_cross_section.ipynb` and `03_meta_label.ipynb` (replay the saved block-2 outputs; IC recomputed from the saved scores matches the json to four decimals).
 - A private interactive page (not in the repo, not shared): pick an ETF, step through months, see each model's score, the realised next-month rank, the month's cross-section, MDA against the noise band and the headline table. It uses only derived monthly numbers from `data/`.
 - Study closed: `status: complete`, verdict in `study.yaml`.
+
+## 2026-12-03 — Drift baselines and a drift-only null (lead request, after the block-2 look)
+
+The lead's note arrived after the block-2 look (09:49). The change is in `plan.md`, dated 10:00 SGT and labelled post-look. Real-data models were not refitted. `run_drift.py` ran once at 10:03 (68.6 s); it refuses a second run. Outputs: `data/drift_summary.json`, `data/drift_null_runs.csv`, `figures/real_vs_drift_null.png`.
+
+- Two no-model baselines, scored like the models on the test rows. The 12-1 momentum rank: IC 0.040 ($t$ 1.7), turnover 0.23. The static tilt (expanding mean monthly excess over cash): IC 0.043 ($t$ 2.8), turnover 0.06. The models (0.033 / 0.045 / 0.049) are at most 0.009 above momentum and about level with the static tilt.
+- Drift-only null: the block-1 noise seeds plus each ETF's real mean daily excess over cash (mean 3.1 bp, sd 2.4 bp, data to 2021-12-31). No timing signal. Model OOS IC median 0.011 / 0.013 / 0.016; in-sample 0.06 / 0.24 / 0.24.
+- Real models against it: IC above 80 / 95 / 100% of seeds, IC $t$ above 80 / 85 / 90%, spread above 70 / 75 / 75%. Momentum baseline 80% (IC), static tilt 30%.
+- The drift null is harder than reality for the static tilt: its drift is constant and measured on the full sample, so its static tilt has median IC 0.047 against the real 0.043.
+- Reading: the cross-section IC is mostly drift and momentum. Skill beyond them is at most small; 20 seeds cannot place the tree models firmly above the drift null.
