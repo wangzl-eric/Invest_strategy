@@ -1,0 +1,19 @@
+id: 2026-12-03_eda_idea072_momentum_within_class
+date: 2026-12-03
+title: "EDA: IDEA-072 12-1 momentum within asset class"
+question: "Across the 104 core ETFs ranked within their six asset classes, does each link of the IDEA-072 chain hold (flows into a class's 12-1 winners, a persistent within-class rank, a turnover trace), and does the within-class rank say anything beyond the universe-wide 12-1 rank?"
+status: active
+kind: eda
+card: IDEA-072
+data_cutoff: 2025-09-30
+inputs:
+  - name: ETF bars (as-traded close, volume, daily total return) of the 104 core ETFs, SPY among them
+    source: lake etf_bars (yfinance, core list config/universe/core_etfs.yaml)
+    check: unverified
+  - name: regime states bear_rebound, high_vol, low_vol, vol_spike, post_2021
+    source: alpha_research/signals/regimes.py
+    check: unverified
+report: eda_plan.md
+ideas: [IDEA-072]
+verdict: ""
+next_step: "held: owner decision on the screen's baseline comparison (PP-090); no data run and no P7 look until then"
