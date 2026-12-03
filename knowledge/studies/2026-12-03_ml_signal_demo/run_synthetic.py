@@ -26,8 +26,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WORLDS = [("noise", 0.0), ("xs", 0.03), ("xs", 0.06), ("meta", 0.04), ("meta", 0.08)]
 
 
-def calibrate(tr: pd.DataFrame) -> dict:
+def calibrate(tr: pd.DataFrame, rf_d=None) -> dict:
     r = tr.pct_change(fill_method=None)
+    # 2026-12-03 (lead request, drift-only null): each ETF's mean daily excess return over cash, data <= clock
+    mu = (
+        r.sub(np.asarray(rf_d), axis=0).mean().to_numpy()
+        if rf_d is not None
+        else np.zeros(tr.shape[1])
+    )
     sig = r.std().to_numpy().copy()
     c = r.corr(min_periods=252).fillna(0.0).to_numpy().copy()
     np.fill_diagonal(c, 1.0)
@@ -45,6 +51,7 @@ def calibrate(tr: pd.DataFrame) -> dict:
         "s": s,
         "first": first,
         "max_offdiag": float(np.max(c - np.eye(len(c)))),
+        "mu": mu,
     }
 
 
@@ -65,6 +72,10 @@ def generate(
     live = (
         np.arange(T)[:, None] > cal["first"][None, :]
     )  # the first day is the index base, no return
+    if (
+        world == "drift"
+    ):  # drift-only null: the noise world plus each ETF's real mean excess drift
+        r = r + cal["mu"][None, :]
     r[~live] = np.nan
     me = mlsig.month_ends(idx)
     pos = idx.get_indexer(me)
@@ -73,7 +84,7 @@ def generate(
         [[0.0], np.cumsum(np.log1p(rf_d))]
     )  # log cash, rf_cum[t+1] = through day t
     oracle = []
-    if world != "noise":
+    if world not in ("noise", "drift"):
         d = norm.ppf(0.5 + k) if world == "meta" else k
         c = np.zeros(
             (T, N)

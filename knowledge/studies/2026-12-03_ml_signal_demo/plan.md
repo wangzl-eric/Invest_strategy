@@ -132,6 +132,13 @@ There is one run per target (cross-section, meta) and per model (logistic, Light
   - *Detail fixed 2026-12-03, before the real-data run, from a dry run on a synthetic noise panel:* an ETF feature is shuffled across ETFs within each month. A macro feature has one value per month, so a within-month shuffle would do nothing; its monthly values are shuffled across the block's months and stay constant within a month. Shuffling across all of the block's rows was tried on noise and rejected: it makes a macro value differ across ETFs in the same month, which never happens in the data, and it made the macro features look most important on pure noise. Five shuffles per feature and block. The same MDA on ten pure-noise panels (block-1 seeds 0–9, `data/mda_noise.json`) gives each feature's noise band; a real importance is read against it.
 - The score heatmap (ETF by month).
 - Every headline number placed against the block-1 null: its percentile among the pure-noise seeds for the same model and metric.
+- *Added 2026-12-03 10:00 SGT at the lead's request, **after** the block-2 look (09:49); cross-section only:*
+  - **Two no-model baselines**, scored like the models on the same test rows (2006-01 to 2021-11, eligible ETFs), with IC, $t$, quintile spread, turnover and the null percentiles:
+    - (a) the plain 12-1 momentum rank (`mom_12_1`);
+    - (b) a static tilt: each ETF's expanding-window mean monthly excess return over cash (month-end TR over compounded DTB3), from its first full month up to $t$ (data at or before $t$ only), same eligibility rule.
+    - These were not in the plan when the models' numbers were first seen. They have no free parameter, so they leave no room for choice, but the report labels them as added after the look.
+  - **A drift-only null world** (synthetic only, no planted signal). Each ETF earns its real mean daily excess return over cash, measured on data at or before 2021-12-31, on top of the block-1 noise. 20 seeds (the block-1 noise seeds' numbers, with the drift added), all three models and both baselines. The real headline numbers are placed against it as well as against the pure-noise null.
+  - The meta target is unchanged: uplift over the base rate already nets out drift. The sized vs unsized P&L does too once leverage is matched (block-2 post-hoc note).
 - **The look is recorded once.** It goes in `study.yaml`, in the report, and in the signal ledger if the ledger can log a look that is not a trial (otherwise the lead is told). Any later card that uses these features on this panel counts this look.
 
 ## Not done here
