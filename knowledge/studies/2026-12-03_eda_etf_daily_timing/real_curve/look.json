@@ -1,0 +1,184 @@
+{
+  "look": "P7-3",
+  "look_number": "1 of 3 (P7-1 and P7-2 unspent)",
+  "family": "ts_momentum",
+  "kind": "EDA predictive look, counted; non-trial (no screen); the signal ledger cannot log it (PP-077)",
+  "time": "2026-12-03T06:36:17+00:00",
+  "git_sha": "a0a90e74c9bd075ced26b03ec1f6c043755ef324",
+  "data_end": "2021-12-31",
+  "test_years": [
+    2012,
+    2021
+  ],
+  "settings": {
+    "H": 10,
+    "purge": 10,
+    "embargo": 10,
+    "dir_params": {
+      "objective": "binary",
+      "n_estimators": 300,
+      "learning_rate": 0.03,
+      "num_leaves": 7,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample_freq": 1,
+      "random_state": 0,
+      "verbose": -1,
+      "n_jobs": 1
+    },
+    "size_params": {
+      "objective": "regression",
+      "n_estimators": 300,
+      "learning_rate": 0.03,
+      "num_leaves": 7,
+      "min_child_samples": 500,
+      "colsample_bytree": 0.8,
+      "subsample_freq": 1,
+      "random_state": 0,
+      "verbose": -1,
+      "n_jobs": 1
+    },
+    "cost_bp_vectorized": 5.0,
+    "hold": "30-day per-lot FIFO from the run-time hold map (counts only)",
+    "cper_mask": [
+      [
+        "2014-12-04",
+        "2014-12-05"
+      ],
+      [
+        "2015-02-02",
+        "2015-02-03"
+      ]
+    ]
+  },
+  "p7_3_pooled_within": {
+    "ic_mean": -0.10392981339923212,
+    "slope": -0.0058758997852666195,
+    "t": -2.2822568846287252,
+    "n": 256371.0,
+    "n_dates": 2507.0,
+    "n_etfs": 104.0
+  },
+  "c3_null_critical": 1.78,
+  "vectorized_alpha_vs_b1": {
+    "alpha_ann": -0.005112655827770128,
+    "t": -0.4315879104280161,
+    "beta": 0.7686019110031116
+  },
+  "vectorized_turnover_ann": 15.447552237158316,
+  "note": "Not evidence: synthetic power of this pipeline was 0/20 at the plausible IC 0.01 (G39, theme stop condition 2). One counted look (P7-3), data to 2021-12-31.",
+  "replay_runs": [
+    {
+      "time": "2026-12-03T06:36:17+00:00",
+      "why": "first replay, with the look"
+    },
+    {
+      "time": "2026-12-03T06:40:25+00:00",
+      "why": "replay fix: prices on the dollar scale (the first replay used a total-return index starting at 1, so integer shares and per-share fees were on the wrong scale); the look itself is read from the cache, not recomputed"
+    }
+  ],
+  "backtrader": {
+    "book_gross": {
+      "cagr": 0.05917016119193841,
+      "vol": 0.09168781468946752,
+      "sharpe_rf0": 0.6729940425020111,
+      "max_dd": -0.19311115344867824,
+      "alpha_vs_b1_gross": {
+        "alpha_ann": 0.002387290818264534,
+        "t": 0.2037768762787164,
+        "beta": 0.7469251217406971
+      },
+      "alpha_vs_b1_same_cost": {
+        "alpha_ann": 0.002387290818264534,
+        "t": 0.2037768762787164,
+        "beta": 0.7469251217406971
+      }
+    },
+    "b1_gross": {
+      "cagr": 0.07333738624502284,
+      "vol": 0.11491462812910384,
+      "sharpe_rf0": 0.673763230636685,
+      "max_dd": -0.2738907014404339
+    },
+    "book_flat5": {
+      "cagr": 0.05097517418140107,
+      "vol": 0.09158686569977854,
+      "sharpe_rf0": 0.5888095411262675,
+      "max_dd": -0.20235330004956142,
+      "alpha_vs_b1_gross": {
+        "alpha_ann": -0.005293100394639539,
+        "t": -0.44732269885294085,
+        "beta": 0.7455590393161069
+      },
+      "alpha_vs_b1_same_cost": {
+        "alpha_ann": -0.005254557403727708,
+        "t": -0.44435093162384365,
+        "beta": 0.7460770503179197
+      }
+    },
+    "b1_flat5": {
+      "cagr": 0.07323746232805028,
+      "vol": 0.1148439473866137,
+      "sharpe_rf0": 0.6732955002146944,
+      "max_dd": -0.27370051543614904
+    },
+    "book_ibkr_tiered": {
+      "cagr": 0.04223009343103912,
+      "vol": 0.09148029324864242,
+      "sharpe_rf0": 0.49803515487571576,
+      "max_dd": -0.21226214299322543,
+      "alpha_vs_b1_gross": {
+        "alpha_ann": -0.013579423693308912,
+        "t": -1.1477341478523218,
+        "beta": 0.7444340013323528
+      },
+      "alpha_vs_b1_same_cost": {
+        "alpha_ann": -0.013403160274480267,
+        "t": -1.133452227091153,
+        "beta": 0.7445105099672354
+      }
+    },
+    "b1_ibkr_tiered": {
+      "cagr": 0.07307731909050874,
+      "vol": 0.11489970675046254,
+      "sharpe_rf0": 0.6717262377842097,
+      "max_dd": -0.27392595710477885
+    },
+    "book_ibkr_fixed": {
+      "cagr": 0.022295638580149157,
+      "vol": 0.0911419505665673,
+      "sharpe_rf0": 0.2876319644460999,
+      "max_dd": -0.23775437021612955,
+      "alpha_vs_b1_gross": {
+        "alpha_ann": -0.032646703899282974,
+        "t": -2.7301469785455663,
+        "beta": 0.740551563677676
+      },
+      "alpha_vs_b1_same_cost": {
+        "alpha_ann": -0.032293195968839165,
+        "t": -2.701347511926292,
+        "beta": 0.7398780002935407
+      }
+    },
+    "b1_ibkr_fixed": {
+      "cagr": 0.07288400032931386,
+      "vol": 0.11499996044232827,
+      "sharpe_rf0": 0.6696749677032646,
+      "max_dd": -0.27421168810061547
+    }
+  },
+  "reconcile": {
+    "flat5": {
+      "backtrader_ann": 0.05381038390206099,
+      "vectorized_ann": 0.05565170307839551,
+      "gap_ann": -0.0020587571397110253,
+      "daily_corr": 0.9984913282779292
+    },
+    "gross": {
+      "backtrader_ann": 0.061549496497765435,
+      "vectorized_ann": 0.06337547919697467,
+      "gap_ann": -0.0020462006165510816,
+      "daily_corr": 0.9985137581788642
+    }
+  }
+}
