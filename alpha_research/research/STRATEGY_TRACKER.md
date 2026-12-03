@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-03: RF-TEAM G6 (researcher etf-pairs-rv, re-tasked) — the screen's DTB3 was / 360 a calendar day applied per session (70% of rf); now / 252; four recorded verdicts could flip, held for the lead
+# 2026-12-03: RF-TEAM G6 (researcher etf-pairs-rv, re-tasked) — the screen's DTB3 was / 360 a calendar day applied per session (70% of rf); now / 252; four recorded verdicts could flip; dry diagnostic on main and branch: none flips (tsmom's fdr gate does, its verdict stays FAIL)
 # 2026-12-03: RF-TEAM G41 (researcher ml-signal-demo) — IDEA-071 real out-of-sample curve for the owner (DX62): one P7-3 look to 2021-12-31 (t −2.28, below 1.78), backtrader + quantstats at $100k with IBKR costs; not evidence (power 0/20); no trial
 # 2026-12-03: RF-TEAM G40 (researcher ml-signal-demo) — theme etf-daily-timing closed: close memo, share report, four synthetic figures, VERDICT-019; null off-centre on both legs (about half from B1's in-sample weight), re-open bar about IC 0.07 (null-centred)
 # 2026-12-03: RF-TEAM G39 (researcher ml-signal-demo) — theme etf-daily-timing opened (DX61): IDEA-071 card (daily trend direction model + vol sizing model per core ETF), EDA plan committed before any data; EDA closed the same day on synthetic power 0/20 at IC 0.01 (stop condition 2), recommends close, no P7 look spent
@@ -3232,4 +3232,33 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recorded screens move: excess returns fall by 0.30 × the mean DTB3 of each sample, 0.39–0.61% a year (DTB3 mean 1.29–2.03%); 3–5 bp per 21-session label, 10–12 bp per 63-session label. Cross-sectional screens: the rank IC is unchanged (a per-date constant); their FDR bars fail at p ≥ 0.92, so no flip. Condition tests and futures screens: unchanged.
 - Could flip (rule set 1 compares the signal's undemeaned IC with the equal-weight and inverse-vol baselines, whose IC is all drift and falls most): breakout_multi_track_a (IC 0.0595 vs inverse-vol 0.0623, EW 0.0875; fails only that bar), ewmac_multi_track_a (0.0535 vs 0.0623 / 0.0875), tsmom_12_1_track_a (0.0373 vs 0.0651 / 0.0905); duration_carry_ts_idea049 PASS (IC 0.222, BH 0.0215 vs 0.067; its IC falls with the shift). Held for the lead; no verdict rewritten, no replay run.
 - Files: alpha_research/signals/{evaluate.py,condition.py}, alpha_research/planted/{plant.py,market.py}, tests/unit/test_signals_evaluate.py, alpha_research/research/STRATEGY_TRACKER.md
-- Status: BLOCKED (G6) — the verdict-flip question waits for the lead
+- Dry diagnostic (lead's decision 2026-12-03 16:38): each spec screened with `--no-ledger --no-writeback` at its recorded clock and rule set (1), once on main ad0a923 and once on this branch, with `SIGNAL_RUNS_ROOT` at a scratch folder so every file landed under its `_dry/`. A before/after snapshot of the signal_ledger (31 rows) and signal_diagnostics (2 rows) tables, every file under data/signal_runs, every precheck.json and IDEAS.md was identical. No trial, no ledger row, no verdict changed. Spec hashes match the ledger on both sides.
+
+| Spec (clock) | Gate | Recorded | Main | Branch | Flip? |
+|---|---|---|---|---|---|
+| breakout_multi_track_a (2025-04-24) | IC (t) | 0.0595 (2.52) | 0.0595 (2.52) | 0.0510 (2.16) | — |
+| | fdr: BH p ≤ 0.067 | 0.0176 pass | 0.0176 pass | 0.0246 pass | no |
+| | baselines: IC EW / IV / mom | 0.0875 / 0.0623 / 0.0291, fail (EW, IV) | same, fail (EW, IV) | 0.0717 / 0.0495 / 0.0215, fail (EW) | no |
+| | spanning t / half-life | 1.26 / pass | 1.26 / pass | 1.18 / pass | no |
+| | verdict | FAIL | FAIL | FAIL | no |
+| ewmac_multi_track_a (2025-04-24) | IC (t) | 0.0535 (2.14) | 0.0535 (2.14) | 0.0448 (1.79) | — |
+| | fdr | 0.0328 pass | 0.0246 pass | 0.0550 pass | no |
+| | baselines | 0.0875 / 0.0623 / 0.0291, fail (EW, IV) | same, fail (EW, IV) | 0.0717 / 0.0495 / 0.0215, fail (EW, IV) | no |
+| | spanning t / half-life | 1.20 / pass | 1.20 / pass | 1.12 / pass | no |
+| | verdict | FAIL | FAIL | FAIL | no |
+| tsmom_12_1_track_a (2025-04-24) | IC (t) | 0.0373 (1.55) | 0.0373 (1.55) | 0.0296 (1.23) | — |
+| | fdr | 0.0604 pass | 0.0604 pass | 0.1090 fail | gate flips pass→fail; verdict stays FAIL |
+| | baselines | 0.0905 / 0.0651 / 0.0300, fail (EW, IV) | same, fail (EW, IV) | 0.0745 / 0.0521 / 0.0222, fail (EW, IV) | no |
+| | spanning t / half-life | 0.55 / pass | 0.55 / pass | 0.48 / pass | no |
+| | verdict | FAIL | FAIL | FAIL | no |
+| duration_carry_ts_idea049 (ledger 2025-04-28) | IC (t), p | 0.2231 (2.64), 0.0042 | 0.2231 (2.64), 0.0042 | 0.2135 (2.50), 0.0063 | — |
+| | fdr | 0.0209 pass | 0.0209 pass | 0.0314 pass | no |
+| | baselines | not kept (folder overwritten), pass | 0.1797 / 0.1463 / 0.1760, all beaten | 0.1233 / 0.1062 / 0.1454, all beaten | no |
+| | spanning t / half-life | not kept / pass | 1.51 / pass | 1.54 / pass | no |
+| | verdict | PASS | PASS | PASS | no |
+| duration_carry_ts_idea049 (folder 2025-09-30) | IC (t); BH; spanning t | 0.2219 (2.63); 0.0215; 1.55 | same | 0.2130 (2.49); 0.0316; 1.59 | no (PASS on all three) |
+
+- Result: no recorded verdict flips. One gate moves: tsmom's fdr bar goes from pass (0.0604) to fail (0.1090), and the spec fails the baselines bar on both sides anyway. On the branch breakout now beats the inverse-vol baseline (0.0510 vs 0.0495) but still not equal weight (0.0717). IDEA-049 stays PASS with margin (BH 0.031 vs 0.067; signal IC 0.2135 vs the highest baseline 0.1454).
+- Reproduction gaps, named: (1) ewmac's BH p is 0.0328 in its ledger row and 0.0246 on today's main. BH is recomputed against today's family in the ledger (n_family_specs 2 when recorded, 3 now with breakout), so a replay does not give the recorded BH. (2) IDEA-049's ledger row (PASS, clock 2025-04-28) and its run folder (clock 2025-09-30, rewritten 2026-11-30) are two different runs. The 2025-04-28 baselines and spanning numbers are not kept anywhere; main at 2025-04-28 reproduces the ledger's IC, t, p and BH exactly. The other three specs reproduce exactly on main.
+- Optional condition-test check skipped: on main condition.py multiplied the /360 rate by 360/252, which is the branch's /252 exactly, so the value cannot move.
+- Status: COMPLETE (G6 dry diagnostic); PR #199 stays a draft for the lead
