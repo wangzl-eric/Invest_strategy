@@ -8,6 +8,8 @@ the synthetic dry run and the two real-data runs. Study code: G48 moves the wrap
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 import yaml
@@ -192,6 +194,10 @@ def ffd(x: pd.Series, d: float) -> pd.Series:
 def choose_d(tr: pd.DataFrame) -> dict:
     """Smallest d at which ADF (constant, 1 lag) rejects a unit root at 5% on >= 90% of ETFs, to D_CLOCK."""
     from statsmodels.tsa.stattools import adfuller
+
+    warnings.filterwarnings(
+        "ignore", message="adfuller currently returns", category=FutureWarning
+    )
 
     logs = [np.log(tr[c].loc[:D_CLOCK].dropna()) for c in tr]
     logs = [x for x in logs if len(x) >= 750]
