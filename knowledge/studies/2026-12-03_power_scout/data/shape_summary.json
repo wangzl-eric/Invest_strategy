@@ -1,0 +1,38 @@
+{
+  "etf": {
+    "n_names": 114,
+    "sessions": 4028,
+    "start": "2006-01-03",
+    "end": "2021-12-31",
+    "n_eff": 3.75,
+    "n_eff_xs_demeaned": 10.6,
+    "top_eigen_share": 0.498,
+    "median_xs_sd_5": 0.0217,
+    "median_xs_sd_21": 0.0461,
+    "median_daily_vol": 0.0153
+  },
+  "core": {
+    "n_names": 104,
+    "sessions": 4028,
+    "start": "2006-01-03",
+    "end": "2021-12-31",
+    "n_eff": 3.37,
+    "n_eff_xs_demeaned": 9.5,
+    "top_eigen_share": 0.528,
+    "median_xs_sd_5": 0.0189,
+    "median_xs_sd_21": 0.0392,
+    "median_daily_vol": 0.0154
+  },
+  "fut": {
+    "n_names": 12,
+    "sessions": 3164,
+    "start": "2010-06-07",
+    "end": "2021-12-30",
+    "n_eff": 5.4,
+    "n_eff_xs_demeaned": 5.37,
+    "top_eigen_share": 0.296,
+    "median_xs_sd_5": 0.025,
+    "median_xs_sd_21": 0.0508,
+    "median_daily_vol": 0.0147
+  }
+}
