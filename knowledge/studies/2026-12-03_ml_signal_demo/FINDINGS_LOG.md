@@ -55,3 +55,10 @@ Run once at 09:49 SGT from code committed in 5e0aa05 (`run_real.py`, which refus
 - The sizing rule in the plan carried hidden leverage. Fixed-weight comparisons should be scaled to the same exposure.
 
 The signal ledger was not written. `signal_diagnostics` needs a screened spec (signal_id, family, spec_hash), and a knowledge study has none. The look is in `study.yaml` (notes) and here.
+
+## 2026-12-03 — Block 3: report, notebooks, interactive page
+
+- `report.md` (Chinese, insight first): IC, walk-forward, purge, embargo, meta-label, MDA and noise percentile explained in plain words with the study's numbers.
+- Executed notebooks: `notebooks/01_synthetic.ipynb` (reruns one noise and one planted seed live, then the 20-seed tables), `02_cross_section.ipynb` and `03_meta_label.ipynb` (replay the saved block-2 outputs; IC recomputed from the saved scores matches the json to four decimals).
+- A private interactive page (not in the repo, not shared): pick an ETF, step through months, see each model's score, the realised next-month rank, the month's cross-section, MDA against the noise band and the headline table. It uses only derived monthly numbers from `data/`.
+- Study closed: `status: complete`, verdict in `study.yaml`.

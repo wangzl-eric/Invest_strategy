@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | active | 2021-12-31 | [plan.md](2026-12-03_ml_signal_demo/plan.md) | — |
+| [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_ml_signal_demo/report.md) | — |
 | [EDA: carry across futures classes](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_cross_asset_carry/eda_plan.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
@@ -23,11 +23,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null
 
-`2026-12-03_ml_signal_demo` · active · data to 2021-12-31
+`2026-12-03_ml_signal_demo` · complete · data to 2021-12-31
 
 - **Question**: On the core ETFs up to 2021-12-31, do logistic regression, LightGBM and XGBoost, fed one fixed feature set, produce out-of-sample scores that a purged walk-forward can tell apart from what the same pipeline produces on synthetic noise with the panel's shape?
-- **Verdict**: —
-- **Next step**: block 3: Chinese report.md, executed notebooks (synthetic, cross-section, meta), private interactive page; then status complete and a verdict
+- **Verdict**: Demo done. Cross-section OOS IC 0.033/0.045/0.049 beats the zero-drift noise null, but most of it is a fixed equity-over-short-bond tilt (timing part IC 0.015-0.030, t 0.8-1.9; a no-model past-rank baseline has IC 0.073). Meta-label finds nothing (uplift at the noise median; the 2p-sized edge is leverage). Method lessons: trees memorise noise in-sample, MDA needs a noise band, the null must keep known premia, sizing must match exposure.
+- **Next step**: none in this theme; any later card on these features and this panel counts this look (notes)
 
 | Input | From | Check |
 |---|---|---|

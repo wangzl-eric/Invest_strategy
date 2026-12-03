@@ -3,7 +3,7 @@ id: 2026-12-03_ml_signal_demo
 date: 2026-12-03
 title: "What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null"
 question: "On the core ETFs up to 2021-12-31, do logistic regression, LightGBM and XGBoost, fed one fixed feature set, produce out-of-sample scores that a purged walk-forward can tell apart from what the same pipeline produces on synthetic noise with the panel's shape?"
-status: active
+status: complete
 data_cutoff: 2021-12-31
 inputs:
   - name: daily total-return index of the 104 core ETFs (config/universe/core_etfs.yaml, role core), read to 2021-12-31
@@ -14,10 +14,10 @@ inputs:
     dataset: fred/macro/global/native
     check: verified
     note: "through the research facade (PIT); HY OAS not used (FRED-KI-1)"
-report: plan.md
+report: report.md
 ideas: []
-verdict: ""
-next_step: "block 3: Chinese report.md, executed notebooks (synthetic, cross-section, meta), private interactive page; then status complete and a verdict"
+verdict: "Demo done. Cross-section OOS IC 0.033/0.045/0.049 beats the zero-drift noise null, but most of it is a fixed equity-over-short-bond tilt (timing part IC 0.015-0.030, t 0.8-1.9; a no-model past-rank baseline has IC 0.073). Meta-label finds nothing (uplift at the noise median; the 2p-sized edge is leverage). Method lessons: trees memorise noise in-sample, MDA needs a noise band, the null must keep known premia, sizing must match exposure."
+next_step: "none in this theme; any later card on these features and this panel counts this look (notes)"
 notes: >-
   The one real-data look (plan.md block 2) ran 2026-12-03 09:49 SGT, data to 2021-12-31, test years 2006-2021,
   one run per target x model (6 runs), settings as committed in 5e0aa05; run_real.py refuses a second run.
