@@ -170,6 +170,29 @@ $t \ge 1.645$ after 5 bp and the hold.
   10 years cannot show that apart from noise. The ML book trades 18 times a year: about 0.9% a year
   at 5 bp, more than the whole edge.
 
+**Correction, 2026-12-03 (G40, review theme_stop-7 F1).** The numbers recorded above stay as they
+are. Three readings change:
+- *Turnover.* Section 4 says the ML book turns over "12–17 times a year". The per-world means are
+  17.4–18.4 (range 11.1–23.4), so section 6's 18 is the right figure.
+- *The oracle is read against zero above, but the test's own null is off-centre.* At strength 0, with
+  no edge at all, the oracle's gross alpha against B1 is −0.89% a year (mean $t$ −0.67) and the ML
+  book's alpha $t$ averages −0.99. Read against the strength-0 worlds instead, the planted edge adds
+  about +0.86% a year gross at IC 0.01 and +1.18% at 0.02. The oracle's costs are only about 0.22% a
+  year (turnover about 4.3). So "costs eat the edge" holds for the ML book only (turnover about 18,
+  about 0.9% a year at 5 bp), not for the oracle. The oracle fails on noise, not on costs. The stop
+  holds against a null-centred bar too: the ML book's P7-1 share is 0.05 at every strength and its
+  alpha share is 0.05 / 0.05 / 0.00.
+- *The `failure_costs` row (section 2) reads "holds".* That over-states the cost part, for the same
+  reason.
+- *The cause of the off-centre null, from a synthetic check in G40*
+  (`alpha_research/research/themes/etf-daily-timing/g40_synthetic.py bias`, 20 worlds, no hold). B1
+  uses the book's in-sample average weight, and a trend weight correlates with past returns. That
+  accounts for about half of the bias: the oracle's gross alpha at strength 0 moves from −0.92% a year
+  to −0.49% with a past-only expanding weight in B1, and to −0.43% with the 2008–2011 weight. The
+  other half is unverified. The P7-1 side (20% of noise worlds above $c_1$) is also unverified.
+- The lesson for any later timing EDA: centre the pass rule on the pipeline's own strength-0 runs
+  (or give B1 an out-of-sample weight) before reading power.
+
 ## 7. Predictive looks
 
 Predictive looks: 0

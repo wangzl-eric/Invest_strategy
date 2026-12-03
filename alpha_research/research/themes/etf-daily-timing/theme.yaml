@@ -2,10 +2,12 @@
 # Theme "single-ETF daily timing" on the 104 core ETFs (owner direction 2026-12-03, DX61: fast and slow
 # trend as the features of one ML model, a second ML model on volatility features for the size; card + EDA;
 # daily). Opened 2026-12-03 at the DX56 re-task of the ml-signal-demo session.
-# Check: python -m alpha_research.lead deliverable IDEA-071 --level card
+# 2026-12-03: G40 final: theme closed under stop condition 2 (synthetic power 0/20 at IC 0.01; review theme_stop-7);
+# close_memo.md, share_report.md, figures/, g40_synthetic.py; VERDICT-019.
+# Check: python -m alpha_research.lead deliverable --theme etf-daily-timing --level final
 theme: etf-daily-timing
 researcher: ml-signal-demo
 opened: 2026-12-03
-status: open  # open | closed
-outcome: ""  # proposal | closed, set with the final deliverable
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable
 cards: [IDEA-071]
