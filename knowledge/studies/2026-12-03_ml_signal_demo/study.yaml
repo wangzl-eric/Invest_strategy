@@ -1,0 +1,28 @@
+# 2026-12-03: created by researcher ml-signal-demo, plan G38 (owner decision DX60). Knowledge study: no card, no trial.
+id: 2026-12-03_ml_signal_demo
+date: 2026-12-03
+title: "What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null"
+question: "On the core ETFs up to 2021-12-31, do logistic regression, LightGBM and XGBoost, fed one fixed feature set, produce out-of-sample scores that a purged walk-forward can tell apart from what the same pipeline produces on synthetic noise with the panel's shape?"
+status: complete
+data_cutoff: 2021-12-31
+inputs:
+  - name: daily total-return index of the 104 core ETFs (config/universe/core_etfs.yaml, role core), read to 2021-12-31
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: "verify WARN, owner sign-off 2026-11-18; closes not split-adjusted (ETF-KI-3), so only tr_index is used; CPER 2014-12-04 bad print masked (ETF-KI-2)"
+  - name: FRED VIXCLS, BAA10Y, T10Y2Y, DTB3 (PIT, 1-day lags), read to 2021-12-31
+    dataset: fred/macro/global/native
+    check: verified
+    note: "through the research facade (PIT); HY OAS not used (FRED-KI-1)"
+report: report.md
+ideas: []
+verdict: "Demo done. Cross-section OOS IC 0.033/0.045/0.049 beats the zero-drift noise null, but most of it is a fixed equity-over-short-bond tilt (timing part IC 0.015-0.030, t 0.8-1.9; a no-model past-rank baseline has IC 0.073). Added after the look at the lead's request: no-model 12-1 momentum IC 0.040 and static tilt 0.043; against a drift-only null (real mean excess per ETF, no timing) the models sit at the 80/95/100th IC percentile (t 80/85/90th), so skill beyond drift and momentum is at most small. Meta-label finds nothing (uplift at the noise median; the 2p-sized edge is leverage). Method lessons: trees memorise noise in-sample, MDA needs a noise band, the null must keep known premia, sizing must match exposure."
+next_step: "none in this theme; any later card on these features and this panel counts this look (notes)"
+notes: >-
+  The one real-data look (plan.md block 2) ran 2026-12-03 09:49 SGT, data to 2021-12-31, test years 2006-2021,
+  one run per target x model (6 runs), settings as committed in 5e0aa05; run_real.py refuses a second run.
+  Any later card that uses these 22 features on this panel counts this look. The signal ledger was not written:
+  signal_diagnostics needs a screened spec (signal_id, family, spec_hash), and this study has none (lead told).
+  Post-hoc checks (not in plan.md) are labelled in data/real_posthoc.json.
+  Drift baselines and the drift-only null were added after the look at the lead's request (plan.md dated 10:00 SGT);
+  run_drift.py ran once at 10:03, no real-data refit (data/drift_summary.json).
