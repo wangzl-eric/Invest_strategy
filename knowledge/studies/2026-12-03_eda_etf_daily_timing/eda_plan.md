@@ -120,7 +120,17 @@ lead's word.
 
 ## 6. The two models, fixed now
 
-**Direction model.** LightGBM classifier, one model pooled over all ETFs, no ETF identifier. Features
+**Open, pending the owner (lead's note 2026-12-03 12:39; amended before any data run).** How the models
+are trained across ETFs is the owner's choice and is left open here:
+- pooled (the lead's recommended default): one shared direction model and one shared sizing model across
+  the 104, trend features scaled by each ETF's own volatility, plus an asset-class tag;
+- one model per asset class;
+- one model per ETF.
+The text below is written for the pooled design. When the owner's answer arrives, this section is
+amended once, dated, still before any real-data run, and the synthetic power check (§8) runs on the
+chosen design only.
+
+**Direction model.** LightGBM classifier, one model pooled over all ETFs (pending the owner, above), no ticker feature; an asset-class tag only if the owner picks the pooled design. Features
 (all from total-return closes up to $t$, trend measures divided by the ETF's trailing 63-session vol where
 they are price differences):
 
@@ -134,7 +144,7 @@ No volatility, VIX or macro feature enters the direction model. Settings: 300 tr
 0.03, 7 leaves, at least 500 rows per leaf, feature fraction 0.8, bagging fraction = mean uniqueness,
 seed 0. Output $p_{i,t}$; $d_{i,t} = 1$ if $p_{i,t} > 0.5$ (expected excess return above zero), else 0.
 
-**Sizing model.** LightGBM regressor, pooled, no ETF identifier, predicting the sizing label (log
+**Sizing model.** LightGBM regressor, pooled (pending the owner, above), no ticker feature, predicting the sizing label (log
 realised vol over the next 10 sessions). Features: log VIX, VIX/VIX3M (FRED VIXCLS and VXVCLS through
 `get_data` with the default `pit=True`), the ETF's log realised vol over 5, 21, 63 and 252 sessions,
 the ratio of 5- to 63-session vol, and 21-session downside semivol. Settings as the direction model
