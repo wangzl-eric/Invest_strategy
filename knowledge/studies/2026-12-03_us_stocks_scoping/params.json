@@ -1,0 +1,36 @@
+{
+ "world": {
+  "n_industries": 49,
+  "vol_market_ann": 0.18,
+  "vol_industry_ann": 0.14,
+  "vol_firm_ann": 0.28,
+  "beta_sd": 0.3,
+  "beta_firmvol_corr": 0.5,
+  "firmvol_logsd": 0.35,
+  "t_df": 5,
+  "garch_alpha": 0.08,
+  "garch_beta": 0.90,
+  "rf_ann": 0.02,
+  "premium_ann": 0.05,
+  "price_median": 120,
+  "price_logsd": 0.8
+ },
+ "world_sources": {
+  "vol_market_ann, vol_industry_ann, vol_firm_ann, n_industries": "Campbell, Lettau, Malkiel & Xu, 'Idiosyncratic Equity Risk Two Decades Later', NBER w29916 (CFR 2023), p.3 text: value-weighted average stock since 1997, market 18, industry 14, firm 28 (% a year). https://www.nber.org/system/files/working_papers/w29916/w29916.pdf ; 49 industries as in CLMX (2001)",
+  "t_df, garch_alpha, garch_beta": "as in G42 (G39 values)",
+  "beta_sd, beta_firmvol_corr, firmvol_logsd, rf_ann, premium_ann, price_median, price_logsd": "our assumptions, written before any run"
+ },
+ "lenses": {
+  "mom": {"pub_mean_month": 0.0050, "pub_sd_month": 0.047, "tail": 0.3333,
+   "source": "Asness, Moskowitz & Pedersen (2013) Table I p.940: US very large caps, terciles, value-weighted, 12-2, 1972-2011: spread 0.45%/month (t 2.08, sd 4.7), CAPM alpha 0.50% (t 2.30). https://w4.stern.nyu.edu/facdir/lpederse/papers/ValMomEverywhere.pdf"},
+  "high52": {"pub_mean_month": 0.0045, "pub_sd_month": 0.048, "tail": 0.30,
+   "source": "George & Hwang (2004) Table I p.2148: ALL CRSP stocks (not large caps), 30/30, equal weight, (6,6), 1963-07 to 2001: 0.45%/month (t 2.00, sd 4.8). https://www.bauer.uh.edu/tgeorge/papers/gh4-paper.pdf"},
+  "lowvol": {"pub_mean_month": 0.0115, "pub_sd_month": 0.101, "tail": 0.10,
+   "source": "Blitz & van Vliet (2007) Table 3A: US large caps (FTSE World Developed), equal-weight deciles on 3-year weekly vol, 1986-2006: D1-D10 log excess return 0.26%/month (sd 10.1), CAPM alpha 1.15% (t 2.3); units read as monthly (a t of 2.3 rules out annual). https://repub.eur.nl/pub/10460/ERS-2007-044-F&A.pdf"},
+  "indmom": {"pub_mean_month": 0.0045, "pub_sd_month": 0.028, "tail": 0.30,
+   "source": "George & Hwang (2004) Table I: stocks ranked by industry return (Moskowitz-Grinblatt measure), 30/30, equal weight, (6,6), 1963-2001: 0.45%/month (t 3.43, sd 2.8). Moskowitz & Grinblatt (1999) Table II p.1261 for 20 VW industries: 0.43% (t 4.24), 0.20% size/BM adjusted (t 2.27)"},
+  "resmom": {"pub_mean_month": 0.0090, "pub_sd_month": 0.036, "tail": 0.10,
+   "source": "Blitz, Huij & Martens (2011) Table 2: all stocks above $1 (not large caps), deciles, 1930-2009, 1-month hold: residual momentum 0.93%/month (sd 3.6), CAPM alpha 0.90% (t 8.35); total-return momentum 0.86% (sd 6.6), alpha 0.67% (t 4.27). https://repub.eur.nl/pub/22252/ResidualMomentum-2011.pdf"}
+ },
+ "read_by": "figures read on the cited pages on 2026-12-03 by a delegated web scan; not re-read from the tables by the researcher"
+}

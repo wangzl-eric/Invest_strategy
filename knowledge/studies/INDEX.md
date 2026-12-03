@@ -12,6 +12,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Power scout: which lens can a test see?](2026-12-03_power_scout/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout/report.md) | — |
 | [Power scout round 2: momentum and the 52-week high ranked within asset class](2026-12-03_power_scout_within_class/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout_within_class/report.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
 | [Drift in the screen's baseline comparison: a case for the owner (G45)](2026-12-03_screen_baseline_drift/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_screen_baseline_drift/report.md) | — |
+| [US single-stock cross-section: scoping](2026-12-03_us_stocks_scoping/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_us_stocks_scoping/report.md) | — |
 | [EDA: carry across futures classes](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_cross_asset_carry/eda_plan.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
@@ -102,6 +103,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | yfinance daily total returns, 104 core ETFs (shape only - start dates, mean, vol, correlation), via G42's shape.pkl | lake yfinance etf_us, via knowledge.shared.eda.data.load_etf_panel, clock 2021-12-31 | unverified |
 | recorded screens' signal_eval.json (read only) | data/signal_runs/ | unverified |
+
+## US single-stock cross-section: scoping
+
+`2026-12-03_us_stocks_scoping` · complete · data to 2021-12-31
+
+- **Question**: What data, breadth, power, orders and costs would a long-only monthly cross-section of US single stocks have, and which price-only lenses come first?
+- **Verdict**: Synthetic worlds only. Price-trend lenses on 500-1000 stocks have about 22-25 effective bets a month, residual and industry momentum 49-65, low vol 10. At the halved published IC with a 30-name long-only book only residual momentum reaches 0.20 power (0.20 at 168 months; 0.28-0.38 at 264); at 32-44 months every lens is at or below 0.14.
+- **Next step**: lead and owner decide whether to buy a long-history stock price set; if yes, verify it on arrival (report section 1.5) before any card
+
+| Input | From | Check |
+|---|---|---|
+| synthetic stock worlds; parameters from the published sources named in params.json (no stock data read) | published tables, read on the web 2026-12-03 | unverified |
 
 ## EDA: carry across futures classes
 
