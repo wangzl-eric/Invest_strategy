@@ -1,0 +1,24 @@
+# 2026-12-04: created by researcher afml-etf-meta, assignment G49 (owner decision DX68). Knowledge study: no card, no trial.
+id: 2026-12-04_afml_walkthrough
+date: 2026-12-04
+title: "AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test"
+question: "What does the whole AFML meta-label pipeline (CUSUM events, triple barrier, uniqueness weights, walk-forward meta-models, bet size, book) do step by step on real ETF daily data to 2025-09-30?"
+status: active
+data_cutoff: 2025-09-30
+inputs:
+  - name: daily total-return index and as-traded close of the 104 core ETFs (config/universe/core_etfs.yaml, role core)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: "verify WARN, owner sign-off 2026-11-18; returns from tr_index only (ETF-KI-3); CPER bad prints 2014-12-04 and 2015-02-02 carried (ETF-KI-1, ETF-KI-2)"
+  - name: FRED DTB3 (PIT)
+    dataset: fred/macro/global/native
+    check: verified
+    note: "through the research facade"
+report: null
+ideas: []
+verdict: ""
+next_step: "run the walkthrough per plan.md"
+notes: >-
+  Dry run with no card (DX68). By the owner's choice the run reads data to 2025-09-30, so for any later card on
+  these two primaries or these features 2022-01..2025-09 is seen data, not a clean test. Data from 2025-10-01 is
+  not read. Real-data looks are logged in data/looks.json.
