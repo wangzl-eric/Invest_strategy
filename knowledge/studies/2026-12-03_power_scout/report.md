@@ -130,3 +130,10 @@ PYTHONPATH=. python knowledge/studies/2026-12-03_power_scout/make_figure.py
 - 文件：
   - 每个世界一行：[data/scout_runs.csv](data/scout_runs.csv)、[data/scout_runs_calibrated.csv](data/scout_runs_calibrated.csv)；
   - 真实数据的形状摘要：[data/shape_summary.json](data/shape_summary.json)。`data/shape.pkl` 不提交，由 `shape` 重新生成。
+
+## Lead's decision（研究主管的决定，2026-12-03 16:12 SGT，PR #198 在 8d04f44）
+
+- **校准读法（b）算数。** 规则问的是"实现 IC 等于写下的合理 IC 时的功效"。计划读法（a）里种入的 k 不等于实现 IC（L1 种 0.020，实现 0.028），而且 20 个世界的 95% 区间宽约 0.4。校准读法让实现增量等于写下的 IC，用 200 个世界。选它是因为它量的是规则要的东西，不是因为它更严。
+- **L2 不立卡。** 它的 0.010 是"我们的估计"，计划自己引的来源反而指向另一边（周反转是个股效应，行业组合呈现一个月动量）。要重开，需要一篇点名的论文，在指数或 ETF 上测出周反转 IC ≥ 0.010，并从原文读出。
+- **L3 不立卡**（0.175，95% 区间 0.13–0.23）。它是 IDEA-058 的镜头，以后要过也是走 IDEA-058 的 EDA 计划，不是新卡。它的 IC 不能为了过线往上重读。
+- IDEA-072 留给 G43（L1 和 L6 改成类内排序），G43 没有过线就释放。
