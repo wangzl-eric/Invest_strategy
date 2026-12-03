@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-03: RF-TEAM G6 (researcher etf-pairs-rv, re-tasked) — the screen's DTB3 was / 360 a calendar day applied per session (70% of rf); now / 252; four recorded verdicts could flip, held for the lead
 # 2026-12-03: RF-TEAM G41 (researcher ml-signal-demo) — IDEA-071 real out-of-sample curve for the owner (DX62): one P7-3 look to 2021-12-31 (t −2.28, below 1.78), backtrader + quantstats at $100k with IBKR costs; not evidence (power 0/20); no trial
 # 2026-12-03: RF-TEAM G40 (researcher ml-signal-demo) — theme etf-daily-timing closed: close memo, share report, four synthetic figures, VERDICT-019; null off-centre on both legs (about half from B1's in-sample weight), re-open bar about IC 0.07 (null-centred)
 # 2026-12-03: RF-TEAM G39 (researcher ml-signal-demo) — theme etf-daily-timing opened (DX61): IDEA-071 card (daily trend direction model + vol sizing model per core ETF), EDA plan committed before any data; EDA closed the same day on synthetic power 0/20 at IC 0.01 (stop condition 2), recommends close, no P7 look spent
@@ -3216,3 +3217,19 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Costs at $100k: about 5,300 orders a year, median $94; Tiered 1.60% of NAV a year (10.7 bp per traded dollar, 84% of it the per-order minimum), Fixed 3.52% (23.0 bp, 94% minimum). The first replay used a total-return index starting at 1 as the price (wrong share scale); fixed by anchoring to the real close, replays re-run, the look read from cache.
 - Files: knowledge/studies/2026-12-03_eda_etf_daily_timing/real_curve/{run_curve.py,make_outputs.py,look.json,costs.csv,daily_returns.csv,book_weights.csv.gz,curves.png,null_vs_real.png,tearsheet_tiered.html,report.md}, eda.md (dated addendum in section 7), study.yaml, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (G41)
+
+### 2026-12-03 — RF-TEAM G6: risk-free day count (researcher etf-pairs-rv; fix; no trial)
+- Question: DTB3 is an annual rate on an actual/360 discount basis (FRED: 3-Month Treasury Bill Secondary Market Rate, Discount Basis, percent). Is the daily rate consistent with how it is applied?
+- Every place a T-bill rate becomes a daily rate, with DTB3 4.00:
+  - `signals/evaluate.py` `risk_free_daily` (screen labels, long books, research-pack capture and notebooks): was 4.00/100/360 = 0.0001111 per session, applied per trading session → 2.80% a year, 70% of the rate. **Wrong.** Now 4.00/100/252 = 0.0001587 → 4.00%.
+  - `signals/condition.py` (condition tests): rescaled the screen's rate by 360/252 → 0.0001587, already right; the rescale is removed so the value is unchanged.
+  - `review/pipeline.py` (review cash leg, excess returns): /252 → 0.0001587, right, unchanged.
+  - `backtests/native/analyzers.py`: `rf_annual / TRADING_DAYS`, right, unchanged.
+  - `planted/plant.py` (planted gate IC): /360 to match the screen; now uses the path's /252 rate.
+  - `knowledge/shared/eda`: no rf. `themes/trend-meta-ts/triage_g31.py` (recorded triage script): /360, left as recorded.
+- Convention: the rate is applied once per trading session, so per session it is the annual rate / 252 (same as the review and the native engine). Actual/360 calendar accrual is 365/360 of the rate a year; /252 leaves out that 1.4% of the rate (about 2 bp a year at DTB3 1.3%), and the discount-to-yield gap; both are left as they are.
+- Known-answer test `test_risk_free_daily_is_annual_rate_per_trading_session` pins 0.04/252 a session, 4.00% over 252 sessions, −21×0.04/252 on a flat 21-session label.
+- Recorded screens move: excess returns fall by 0.30 × the mean DTB3 of each sample, 0.39–0.61% a year (DTB3 mean 1.29–2.03%); 3–5 bp per 21-session label, 10–12 bp per 63-session label. Cross-sectional screens: the rank IC is unchanged (a per-date constant); their FDR bars fail at p ≥ 0.92, so no flip. Condition tests and futures screens: unchanged.
+- Could flip (rule set 1 compares the signal's undemeaned IC with the equal-weight and inverse-vol baselines, whose IC is all drift and falls most): breakout_multi_track_a (IC 0.0595 vs inverse-vol 0.0623, EW 0.0875; fails only that bar), ewmac_multi_track_a (0.0535 vs 0.0623 / 0.0875), tsmom_12_1_track_a (0.0373 vs 0.0651 / 0.0905); duration_carry_ts_idea049 PASS (IC 0.222, BH 0.0215 vs 0.067; its IC falls with the shift). Held for the lead; no verdict rewritten, no replay run.
+- Files: alpha_research/signals/{evaluate.py,condition.py}, alpha_research/planted/{plant.py,market.py}, tests/unit/test_signals_evaluate.py, alpha_research/research/STRATEGY_TRACKER.md
+- Status: BLOCKED (G6) — the verdict-flip question waits for the lead

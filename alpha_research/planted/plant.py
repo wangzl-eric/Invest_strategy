@@ -127,7 +127,7 @@ def gate_ic(path: BasePath, p: Plant, h: int = H_PRIMARY) -> float:
 
     bars = path.bars(p.push)
     adj = bars["open"]  # tr_index = close, so the adjusted open is the open
-    rf = pd.Series(path.rf_annual_pct / 100.0 / 360.0, index=path.dates)
+    rf = pd.Series(path.rf_daily, index=path.dates)  # the screen's per-session rf (G6)
     fwd = forward_excess_returns(adj, rf, h)
     ic = daily_ic(p.score, fwd, p.scope)
     col = "rank_ic" if p.scope == "cross_sectional" else "ic"

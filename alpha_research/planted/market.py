@@ -332,7 +332,7 @@ class BasePath:
 
     @property
     def rf_daily(self) -> float:
-        """The engine's convention (annual % / 252); the screen's uses / 360."""
+        """Annual % / 252 per session: the engine's and, since G6, the screen's convention."""
         return self.rf_annual_pct / 100.0 / TRADING_DAYS
 
     def expected(self, planted: Optional[np.ndarray] = None) -> Dict[str, np.ndarray]:
