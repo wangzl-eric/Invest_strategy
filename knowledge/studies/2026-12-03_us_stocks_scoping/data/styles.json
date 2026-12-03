@@ -1,0 +1,37 @@
+{
+  "mom": {
+    "published_spread_sd": 0.047,
+    "clean_world_spread_sd": 0.01084,
+    "style_vol_month": 0.0198,
+    "plausible_ic": 0.0125,
+    "xs_sd_month": 0.0917
+  },
+  "high52": {
+    "published_spread_sd": 0.048,
+    "clean_world_spread_sd": 0.01273,
+    "style_vol_month": 0.01909,
+    "plausible_ic": 0.01058,
+    "xs_sd_month": 0.0917
+  },
+  "lowvol": {
+    "published_spread_sd": 0.101,
+    "clean_world_spread_sd": 0.04126,
+    "style_vol_month": 0.02957,
+    "plausible_ic": 0.01786,
+    "xs_sd_month": 0.0917
+  },
+  "indmom": {
+    "published_spread_sd": 0.028,
+    "clean_world_spread_sd": 0.01589,
+    "style_vol_month": 0.00951,
+    "plausible_ic": 0.01058,
+    "xs_sd_month": 0.0917
+  },
+  "resmom": {
+    "published_spread_sd": 0.036,
+    "clean_world_spread_sd": 0.01588,
+    "style_vol_month": 0.01036,
+    "plausible_ic": 0.01398,
+    "xs_sd_month": 0.0917
+  }
+}

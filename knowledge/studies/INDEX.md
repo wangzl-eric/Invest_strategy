@@ -9,7 +9,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
 | [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_ml_signal_demo/report.md) | — |
 | [Power scout: which lens can a test see?](2026-12-03_power_scout/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout/report.md) | — |
-| [US single-stock cross-section: scoping](2026-12-03_us_stocks_scoping/) | 2026-12-03 | active | 2021-12-31 | — | — |
+| [US single-stock cross-section: scoping](2026-12-03_us_stocks_scoping/) | 2026-12-03 | active | 2021-12-31 | [report.md](2026-12-03_us_stocks_scoping/report.md) | — |
 | [EDA: carry across futures classes](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_cross_asset_carry/eda_plan.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
@@ -69,7 +69,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: What data, breadth, power, orders and costs would a long-only monthly cross-section of US single stocks have, and which price-only lenses come first?
 - **Verdict**: —
-- **Next step**: run the plan in scoping_plan.md
+- **Next step**: in progress: finish the power and books runs, then fill report.md sections 2.3 and 3.2
 
 | Input | From | Check |
 |---|---|---|

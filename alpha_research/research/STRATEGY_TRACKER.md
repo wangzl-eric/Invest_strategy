@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-03: RF-TEAM G44 (researcher us-stocks-scoping) — US single-stock scoping on synthetic worlds: data comparison written, power and cost runs in progress; no stock data read, no card, no trial
 # 2026-12-03: RF-TEAM G42 (researcher ml-signal-demo) — power scout of six lenses on simulated worlds shaped to 2021-12-31: none reaches 0.20 under both reads (L2 weekly reversal 0.215 calibrated, L3 within-class skew 0.175 / 0.90 at twice its IC); no data look, no trial
 # 2026-12-03: RF-TEAM G41 (researcher ml-signal-demo) — IDEA-071 real out-of-sample curve for the owner (DX62): one P7-3 look to 2021-12-31 (t −2.28, below 1.78), backtrader + quantstats at $100k with IBKR costs; not evidence (power 0/20); no trial
 # 2026-12-03: RF-TEAM G40 (researcher ml-signal-demo) — theme etf-daily-timing closed: close memo, share report, four synthetic figures, VERDICT-019; null off-centre on both legs (about half from B1's in-sample weight), re-open bar about IC 0.07 (null-centred)
@@ -3226,3 +3227,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Answer to the lead: the harness could replace `lead power` (PP-059, PP-083) given rule-set-2 statistics, a signal.yaml adapter and realised-IC calibration; about 1-3 minutes per spec.
 - Files: knowledge/studies/2026-12-03_power_scout/{scout_plan.md,study.yaml,scout.py,make_figure.py,power_table.csv,report.md,figures/power_by_lens.png,data/scout_runs.csv,data/scout_runs_calibrated.csv,data/shape_summary.json}, knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (G42); IDEA number for L2 or L3 waits on the lead
+
+### 2026-12-03 — RF-TEAM G44: US single-stock scoping (researcher us-stocks-scoping; kind study; no trial, no data look)
+- Question: data to buy, breadth and power, orders and costs, and a lens shortlist for a long-only monthly cross-section of US single stocks. No stock data read, bought or downloaded; no card.
+- Plan, parameters and code committed before any recorded run (3a26d14). Synthetic worlds: market, 49 industries, firm, plus a per-lens style-risk factor calibrated to the published long-short spread sd; five price-only lenses; plausible ICs from published tables, halved.
+- So far: market, industry and firm risk alone give a long-short spread sd of 23%-57% of the published one. Data comparison written: Databento venue history starts 2018-05 (not re-read), EQUS.SUMMARY 2024-07; recommended first source Sharadar Prices Full (from 1997-12, delisted names).
+- Not done: power, breadth, orders, costs and transfer-coefficient results (run still going).
+- Files: knowledge/studies/2026-12-03_us_stocks_scoping/{scoping_plan.md,params.json,scope.py,tables.py,make_figure.py,report.md,study.yaml,data/styles.json}, knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
+- Status: IN PROGRESS (G44)
