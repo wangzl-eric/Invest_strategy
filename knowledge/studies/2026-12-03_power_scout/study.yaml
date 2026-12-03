@@ -2,7 +2,7 @@ id: 2026-12-03_power_scout
 date: 2026-12-03
 title: "Power scout: which lens can a test see?"
 question: "Which of six candidate lenses reaches a pass probability of 0.20 at its plausible IC, through its own pipeline, against a null-centred bar?"
-status: active
+status: complete
 kind: study
 data_cutoff: 2021-12-31
 inputs:
@@ -12,7 +12,7 @@ inputs:
   - name: CME futures held-contract returns, 12 roots (shape only)
     source: lake databento futures_chain cme, continuous_returns(continuous(root)) (FUT-KI-5 workaround), to 2021-12-31
     check: unverified
-report: null
+report: report.md
 ideas: []
-verdict: ""
-next_step: "run the six lenses per scout_plan.md (G42)"
+verdict: "No lens reaches power 0.20 under both reads. Calibrated read (realised IC gain = plausible IC, 200 worlds): L2 weekly reversal 0.215, L3 within-class negative skew 0.175 (0.90 at twice its IC); the plan's planted-k read (20 worlds): L1 0.35, L3 0.30, L6 0.25. Breadth limits the rest: about 14 effective bets a period across classes, 48 within class, 6-7 for 12 futures roots."
+next_step: "the lead decides which read counts; an IDEA number for L2 or L3 only on the lead's word, then card and EDA plan, no data run"

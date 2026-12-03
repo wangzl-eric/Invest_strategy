@@ -8,7 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
 | [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_ml_signal_demo/report.md) | — |
-| [Power scout: which lens can a test see?](2026-12-03_power_scout/) | 2026-12-03 | active | 2021-12-31 | — | — |
+| [Power scout: which lens can a test see?](2026-12-03_power_scout/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout/report.md) | — |
 | [EDA: carry across futures classes](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_cross_asset_carry/eda_plan.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
@@ -51,11 +51,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Power scout: which lens can a test see?
 
-`2026-12-03_power_scout` · active · data to 2021-12-31
+`2026-12-03_power_scout` · complete · data to 2021-12-31
 
 - **Question**: Which of six candidate lenses reaches a pass probability of 0.20 at its plausible IC, through its own pipeline, against a null-centred bar?
-- **Verdict**: —
-- **Next step**: run the six lenses per scout_plan.md (G42)
+- **Verdict**: No lens reaches power 0.20 under both reads. Calibrated read (realised IC gain = plausible IC, 200 worlds): L2 weekly reversal 0.215, L3 within-class negative skew 0.175 (0.90 at twice its IC); the plan's planted-k read (20 worlds): L1 0.35, L3 0.30, L6 0.25. Breadth limits the rest: about 14 effective bets a period across classes, 48 within class, 6-7 for 12 futures roots.
+- **Next step**: the lead decides which read counts; an IDEA number for L2 or L3 only on the lead's word, then card and EDA plan, no data run
 
 | Input | From | Check |
 |---|---|---|
