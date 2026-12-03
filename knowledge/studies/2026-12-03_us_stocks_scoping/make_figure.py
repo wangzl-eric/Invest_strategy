@@ -65,7 +65,7 @@ def breadth(tab):
     ax.set_xscale("log")
     ax.set_xlabel("effective independent bets per month, 1 / var(IC)  (log scale)")
     ax.set_title("Breadth in synthetic stock worlds", fontsize=10)
-    ax.legend(fontsize=7, loc="lower right")
+    ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.4, -0.13), ncol=3)
     fig.tight_layout()
     fig.savefig(FIG / "breadth.png", dpi=150)
 

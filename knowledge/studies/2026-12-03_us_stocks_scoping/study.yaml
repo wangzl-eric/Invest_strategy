@@ -2,7 +2,7 @@ id: 2026-12-03_us_stocks_scoping
 date: 2026-12-03
 title: "US single-stock cross-section: scoping"
 question: "What data, breadth, power, orders and costs would a long-only monthly cross-section of US single stocks have, and which price-only lenses come first?"
-status: active
+status: complete
 kind: study
 data_cutoff: 2021-12-31
 inputs:
@@ -11,5 +11,5 @@ inputs:
     check: unverified
 report: report.md
 ideas: []
-verdict: ""
-next_step: "in progress: finish the power and books runs, then fill report.md sections 2.3 and 3.2"
+verdict: "Synthetic worlds only. Price-trend lenses on 500-1000 stocks have about 22-25 effective bets a month, residual and industry momentum 49-65, low vol 10. At the halved published IC with a 30-name long-only book only residual momentum reaches 0.20 power (0.20 at 168 months; 0.28-0.38 at 264); at 32-44 months every lens is at or below 0.14."
+next_step: "lead and owner decide whether to buy a long-history stock price set; if yes, verify it on arrival (report section 1.5) before any card"

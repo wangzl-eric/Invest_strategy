@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-03: RF-TEAM G44 (researcher us-stocks-scoping) — US single-stock scoping on synthetic worlds: data comparison written, power and cost runs in progress; no stock data read, no card, no trial
+# 2026-12-03: RF-TEAM G44 (researcher us-stocks-scoping) — US single-stock scoping on synthetic worlds: only residual momentum reaches 0.20 power (0.20 at 168 months, 0.28-0.38 at 264); data comparison written; no stock data read, no card, no trial
 # 2026-12-03: RF-TEAM G43 (researcher ml-signal-demo) — power scout round 2, within class: W1 12-1 momentum in six classes 0.205 (at the line, IDEA-072 drafted with an EDA plan, not run), W6 52-week high in three equity classes 0.170; the screen's universe-wide momentum_12_1 baseline rule cuts W1 to about 0.035 (simulated)
 # 2026-12-03: RF-TEAM G42 (researcher ml-signal-demo) — power scout of six lenses on simulated worlds shaped to 2021-12-31: none reaches 0.20 under both reads (L2 weekly reversal 0.215 calibrated, L3 within-class skew 0.175 / 0.90 at twice its IC); no data look, no trial
 # 2026-12-03: RF-TEAM G41 (researcher ml-signal-demo) — IDEA-071 real out-of-sample curve for the owner (DX62): one P7-3 look to 2021-12-31 (t −2.28, below 1.78), backtrader + quantstats at $100k with IBKR costs; not evidence (power 0/20); no trial
@@ -3242,6 +3242,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Question: data to buy, breadth and power, orders and costs, and a lens shortlist for a long-only monthly cross-section of US single stocks. No stock data read, bought or downloaded; no card.
 - Plan, parameters and code committed before any recorded run (3a26d14). Synthetic worlds: market, 49 industries, firm, plus a per-lens style-risk factor calibrated to the published long-short spread sd; five price-only lenses; plausible ICs from published tables, halved.
 - So far: market, industry and firm risk alone give a long-short spread sd of 23%-57% of the published one. Data comparison written: Databento venue history starts 2018-05 (not re-read), EQUS.SUMMARY 2024-07; recommended first source Sharadar Prices Full (from 1997-12, delisted names).
-- Not done at the 21:30 SGT cut: power, breadth, orders, costs and transfer-coefficient results (first power pass finished, second pass still running).
-- Files: knowledge/studies/2026-12-03_us_stocks_scoping/{scoping_plan.md,params.json,scope.py,tables.py,make_figure.py,report.md,study.yaml,data/styles.json}, knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
-- Status: IN PROGRESS (G44)
+- Results (run finished after the 21:30 SGT cut; written up on approval): effective bets a month at 500 / 1000 names: 12-1 momentum 22 / 22, 52-week high 23 / 23, low vol 11 / 11, industry momentum 58 / 61, residual momentum 62 / 65 (G42 ETFs: 14 across classes, 48 within).
+- Power at the plausible IC, 30-name long-only book, both tests: only residual momentum reaches 0.20 (168 months 0.20 / 0.20; 264 months 0.28 / 0.38; low vol 0.20 at 264 months with 1000 names only); every lens at or below 0.14 at 32-44 months.
+- Costs at $100k, 30 names, buffer rule (exit below the top 20%): about 11 orders a month, IBKR Fixed 14 bp a year (Tiered 6), 5 bp half-spread 21 bp, transfer coefficient 0.36, planted gross alpha about 180 bp a year.
+- Files: knowledge/studies/2026-12-03_us_stocks_scoping/{scoping_plan.md,params.json,scope.py,tables.py,make_figure.py,report.md,study.yaml,power_table.csv,books_table.csv,figures/*.png,data/styles.json,data/k_calibrated.json}, knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (G44); buying data and any card wait on the lead and owner
