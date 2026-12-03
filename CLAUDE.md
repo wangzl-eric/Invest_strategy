@@ -9,8 +9,11 @@ IBKR Portfolio Analytics & Quantitative Research Platform — a full-stack quant
 ## Commands
 
 ```bash
-# Environment
-conda activate ibkr-analytics          # Python 3.10
+# Environment (docs/guides/python_env.md; owner decision DX59)
+# Default: Miniforge env `ibkr-analytics`, Python 3.12, native Apple silicon: ~/miniforge3/envs/ibkr-analytics/bin/python
+# Fallback: the Anaconda env of the same name, Python 3.10: ~/opt/anaconda3/envs/ibkr-analytics/bin/python
+# Until the terminal switch (checklist step 1) `conda activate` still gives the fallback: call the default by full path.
+conda activate ibkr-analytics
 export PYTHONPATH=.                     # Required before running anything
 
 # Tests

@@ -1,4 +1,4 @@
-# The Python 3.12 unit job in CI (.github/workflows/tests.yml), until the default env is switched (TOOL-7, DX58).
+# The Python 3.12 unit job in CI (.github/workflows/tests.yml): the default env (TOOL-7, DX59).
 # requirements.txt's packages at the versions of the osx-arm64 env (conda-osx-arm64.lock + pypi-only.txt),
 # installed from PyPI; tests/unit/test_python_env_pins.py keeps the two in step. mlflow is left out:
 # nothing imports it. XGBoost: the CPU-only wheel on Linux; PyPI's newest is 3.4.1 (conda-forge has 3.4.2).

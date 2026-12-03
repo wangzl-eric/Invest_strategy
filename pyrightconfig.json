@@ -2,7 +2,7 @@
     "executionEnvironments": [
         {
             "root": "${workspaceFolder}",
-            "pythonVersion": "3.10",
+            "pythonVersion": "3.12",
             "pythonPlatform": "Darwin",
             "extraPaths": [
                 "${workspaceFolder}"
