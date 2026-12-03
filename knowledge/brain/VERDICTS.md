@@ -388,6 +388,59 @@ $(2q-1)(\mu_A-\mu_B)/2$ (about −0.02% a year for credit under the priors); its
 
 ---
 
+<a id="verdict-019"></a>
+### VERDICT-019 · daily ML timing per core ETF — REJECTED at EDA (synthetic power 0/20)
+
+`macro` · 2026-12-03 · **REJECTED at EDA** (card IDEA-071, no trial, no real-data look; synthetic power 0/20 against 0.20)
+
+**Which IDEA-071.** The number was reserved and released three times before: by G21/G22 (theme
+etf-theme-xs), by G25/G26 (theme etf-macro-vol-ts) and by G31/G32/G35 (theme trend-meta-ts, the skip
+gate of [VERDICT-017](#verdict-017)). None of those drafts became a card. This verdict is the card
+written in theme etf-daily-timing (G39, owner direction DX61): **daily trend direction model + vol
+sizing model per core ETF**.
+
+**What happened.** Each of the 104 core ETFs is timed on its own, daily, long or cash. One LightGBM
+model, trained on all 104 together, reads fast and slow trend features for the direction; a second one
+reads volatility features (realised vol at two speeds, VIX, VIX/VIX3M) for the size. The EDA
+(`knowledge/studies/2026-12-03_eda_etf_daily_timing/`, PR #195) found the input links hold: fast and
+slow trend agree on 62% of days, vol persistence 0.604, VIX bursts last a median 2 sessions. The test
+could not see the edge the card expects. Through the exact pipeline (features, yearly retraining, both
+models, the 30-day hold, 5 bp), the pass rule fired in 0/20 synthetic worlds at a planted IC of 0, 0.005,
+0.01 and 0.02 (stop line 0.20, theme stop condition 2). The ML book turns over about 18 times a year,
+about 0.9% a year at 5 bp. All three P7 looks stayed unspent. The lead decided close; review
+theme_stop-7 cleared the stop. Record: `alpha_research/research/themes/etf-daily-timing/`
+(`close_memo.md`, `share_report.md`).
+
+**Transferable lessons.**
+
+1. **Centre the pass rule on the pipeline's own strength-0 runs.** The null was off-centre on both
+   legs. At strength 0 an oracle that trades the planted trend has gross alpha −0.89% a year against
+   B1, the ML book's alpha $t$ averages −0.99, and P7-1 crosses its AR(1)-null critical value in 4 of
+   20 noise worlds. About half the alpha bias comes from B1's in-sample average weight: a trend weight
+   correlates with past returns. With a past-only weight the oracle's strength-0 alpha moves from
+   −0.92% to −0.49% a year (2008–2011 weight: −0.43%). The rest, and the P7-1 side, is unverified.
+   Before reading power, either centre the bar on the pipeline's own strength-0 runs or give B1 an
+   out-of-sample weight.
+2. **"Costs eat the edge" holds for the ML book only.** Read against the strength-0 worlds, the
+   planted edge adds about +0.86% a year gross to the oracle at IC 0.01 and +1.18% at 0.02, while the
+   oracle's costs are about 0.22% a year (turnover 4.3). The oracle fails on noise, not on costs. The
+   ML book's turnover of 18 is what costs eat. Priced per order with the IBKR model at the $100k design capital, the
+   ML book's many small daily orders (median $35) cost 14.7 bp per unit traded on Tiered and 26 bp on
+   Fixed, not the flat 5 bp the pipeline charged: per-order minimums set the cost of daily sizing.
+3. **A card's hand power read is not the pipeline's power.** The card's `lead power` read of 0.287
+   (PP-059) did not survive the exact pipeline (0/20). Power for a multi-stage ML spec comes from planted
+   runs through the spec's own code (PP-083).
+4. **Re-open bar.** The exact pipeline's pass rule, read against a null-centred bar, fires in 0.10
+   of synthetic worlds at a planted IC of 0.06 and 0.60 at 0.09 (G40). The bar is about 0.07, between
+   the two runs, six to nine times the plausible 0.01. A re-open needs a named source that makes that IC
+   plausible for single-ETF daily timing.
+
+**Bears on.** [VERDICT-014](#verdict-014) · [VERDICT-017](#verdict-017) · [VERDICT-018](#verdict-018) ·
+[IDEA-037](../reports/IDEAS.md#idea-037) · [IDEA-048](../reports/IDEAS.md#idea-048) ·
+[IDEA-071](../reports/IDEAS.md#idea-071)
+
+---
+
 ## Open loops
 
 | Loop | Why it is open |
