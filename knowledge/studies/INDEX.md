@@ -44,7 +44,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Across the 104 core ETFs ranked within their six asset classes, does each link of the IDEA-072 chain hold (flows into a class's 12-1 winners, a persistent within-class rank, a turnover trace), and does the within-class rank say anything beyond the universe-wide 12-1 rank?
 - **Verdict**: —
-- **Next step**: not run under G43: the plan is committed; the research lead decides whether it runs, given that the screen's universe-wide momentum_12_1 baseline rule cuts power to about 0.035 in simulated worlds
+- **Next step**: held: owner decision on the screen's baseline comparison (PP-090); no data run and no P7 look until then
 
 | Input | From | Check |
 |---|---|---|
@@ -83,7 +83,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Ranked within asset class, does 12-1 momentum (104 core ETFs) or nearness to the 52-week high (77 equity ETFs) reach a calibrated power of 0.20 at its sourced IC against a null-centred bar?
 - **Verdict**: W1 (12-1 within six classes) calibrated power 0.205 [0.155, 0.266], at the 0.20 line, so IDEA-072 was drafted; under the screen's universe-wide momentum_12_1 baseline rule about 0.035 (simulated). W6 (52-week high within three equity classes) 0.170, below the line.
-- **Next step**: the research lead decides whether IDEA-072's EDA runs; the baseline rule for within-class specs is an owner gate question
+- **Next step**: IDEA-072 EDA held (lead, PP-090) until the owner decides how the screen's baseline comparison treats drift; G45 writes that case
 
 | Input | From | Check |
 |---|---|---|
