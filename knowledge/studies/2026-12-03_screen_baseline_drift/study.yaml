@@ -1,0 +1,18 @@
+id: 2026-12-03_screen_baseline_drift
+date: 2026-12-03
+title: "Drift in the screen's baseline comparison: a case for the owner (G45)"
+question: "How much of each screen baseline's IC is static drift, how often does a drift-neutral spec with a true effect lose to it, and which drift-neutral comparison keeps power without letting momentum in disguise pass?"
+status: active
+kind: study
+data_cutoff: 2021-12-31
+inputs:
+  - name: "yfinance daily total returns, 104 core ETFs (shape only - start dates, mean, vol, correlation), via G42's shape.pkl"
+    source: lake yfinance etf_us, via knowledge.shared.eda.data.load_etf_panel, clock 2021-12-31
+    check: unverified
+  - name: "recorded screens' signal_eval.json (read only)"
+    source: data/signal_runs/
+    check: unverified
+report: null
+ideas: []
+verdict: ""
+next_step: "run per plan.md (G45)"
