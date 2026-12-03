@@ -3242,6 +3242,6 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Question: data to buy, breadth and power, orders and costs, and a lens shortlist for a long-only monthly cross-section of US single stocks. No stock data read, bought or downloaded; no card.
 - Plan, parameters and code committed before any recorded run (3a26d14). Synthetic worlds: market, 49 industries, firm, plus a per-lens style-risk factor calibrated to the published long-short spread sd; five price-only lenses; plausible ICs from published tables, halved.
 - So far: market, industry and firm risk alone give a long-short spread sd of 23%-57% of the published one. Data comparison written: Databento venue history starts 2018-05 (not re-read), EQUS.SUMMARY 2024-07; recommended first source Sharadar Prices Full (from 1997-12, delisted names).
-- Not done: power, breadth, orders, costs and transfer-coefficient results (run still going).
+- Not done at the 21:30 SGT cut: power, breadth, orders, costs and transfer-coefficient results (first power pass finished, second pass still running).
 - Files: knowledge/studies/2026-12-03_us_stocks_scoping/{scoping_plan.md,params.json,scope.py,tables.py,make_figure.py,report.md,study.yaml,data/styles.json}, knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
 - Status: IN PROGRESS (G44)
