@@ -1,0 +1,90 @@
+{
+  "null_centred_bars": {
+    "p7_1_t": 2.479726714221848,
+    "alpha_t": 0.8798031468284371
+  },
+  "kappa": {
+    "0.04": 0.013613193567988626,
+    "0.06": 0.019780661795166535,
+    "0.09": 0.02817476390007498
+  },
+  "by_strength": {
+    "0.0": {
+      "n": 20,
+      "p7_1_share_null_centred": 0.05,
+      "alpha_share_null_centred": 0.05,
+      "pass_null_centred": 0.0,
+      "pass_recorded_rule": 0.0,
+      "p7_1_t_mean": 0.7547220438613848,
+      "alpha_t_mean": -0.991656807620122,
+      "alpha_ann_mean": -0.00806904050878823,
+      "turnover_ann_mean": 18.121855628398173
+    },
+    "0.005": {
+      "n": 20,
+      "p7_1_share_null_centred": 0.05,
+      "alpha_share_null_centred": 0.05,
+      "pass_null_centred": 0.0,
+      "pass_recorded_rule": 0.0,
+      "p7_1_t_mean": 0.4733714592867428,
+      "alpha_t_mean": -1.0272433841183104,
+      "alpha_ann_mean": -0.00796976436496494,
+      "turnover_ann_mean": 18.398011907304046
+    },
+    "0.01": {
+      "n": 20,
+      "p7_1_share_null_centred": 0.05,
+      "alpha_share_null_centred": 0.05,
+      "pass_null_centred": 0.0,
+      "pass_recorded_rule": 0.0,
+      "p7_1_t_mean": 0.37683053491615326,
+      "alpha_t_mean": -1.101673358598965,
+      "alpha_ann_mean": -0.00747825238326919,
+      "turnover_ann_mean": 18.059423969938695
+    },
+    "0.02": {
+      "n": 20,
+      "p7_1_share_null_centred": 0.05,
+      "alpha_share_null_centred": 0.0,
+      "pass_null_centred": 0.0,
+      "pass_recorded_rule": 0.0,
+      "p7_1_t_mean": 0.6648041711445062,
+      "alpha_t_mean": -1.1557177955603422,
+      "alpha_ann_mean": -0.008897316087376032,
+      "turnover_ann_mean": 17.356169377982475
+    },
+    "0.04": {
+      "n": 20,
+      "p7_1_share_null_centred": 0.1,
+      "alpha_share_null_centred": 0.15,
+      "pass_null_centred": 0.0,
+      "pass_recorded_rule": 0.0,
+      "p7_1_t_mean": 0.9914014940670285,
+      "alpha_t_mean": -0.6555792322163179,
+      "alpha_ann_mean": -0.005346242662720042,
+      "turnover_ann_mean": 17.651139148079245
+    },
+    "0.06": {
+      "n": 20,
+      "p7_1_share_null_centred": 0.25,
+      "alpha_share_null_centred": 0.15,
+      "pass_null_centred": 0.1,
+      "pass_recorded_rule": 0.05,
+      "p7_1_t_mean": 1.5458925968925952,
+      "alpha_t_mean": -0.17322751892537944,
+      "alpha_ann_mean": -0.0005737247141954888,
+      "turnover_ann_mean": 15.71490884271727
+    },
+    "0.09": {
+      "n": 20,
+      "p7_1_share_null_centred": 0.7,
+      "alpha_share_null_centred": 0.7,
+      "pass_null_centred": 0.6,
+      "pass_recorded_rule": 0.3,
+      "p7_1_t_mean": 2.785271437499751,
+      "alpha_t_mean": 1.2663463920571805,
+      "alpha_ann_mean": 0.014337972659212059,
+      "turnover_ann_mean": 14.943156806540912
+    }
+  }
+}
