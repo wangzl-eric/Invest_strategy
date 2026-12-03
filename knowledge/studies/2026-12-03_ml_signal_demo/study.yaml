@@ -17,4 +17,10 @@ inputs:
 report: plan.md
 ideas: []
 verdict: ""
-next_step: "block 1 done (synthetic: detection 0.65-0.85 at the strongest plants, 0.10-0.50 at the weaker; noise p95 OOS IC about 0.026-0.029); block 2: one real-data look to 2021-12-31; block 3: report, notebooks, interactive page"
+next_step: "block 3: Chinese report.md, executed notebooks (synthetic, cross-section, meta), private interactive page; then status complete and a verdict"
+notes: >-
+  The one real-data look (plan.md block 2) ran 2026-12-03 09:49 SGT, data to 2021-12-31, test years 2006-2021,
+  one run per target x model (6 runs), settings as committed in 5e0aa05; run_real.py refuses a second run.
+  Any later card that uses these 22 features on this panel counts this look. The signal ledger was not written:
+  signal_diagnostics needs a screened spec (signal_id, family, spec_hash), and this study has none (lead told).
+  Post-hoc checks (not in plan.md) are labelled in data/real_posthoc.json.

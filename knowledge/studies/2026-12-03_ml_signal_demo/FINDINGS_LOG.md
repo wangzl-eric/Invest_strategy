@@ -27,3 +27,31 @@ Twenty seeds per world, run through the exact pipeline (`mlsig.py`, `run_synthet
 - The planted cross-section signal is monotone in one feature, so the linear model has the edge there. The trees do best on the meta plant, which is a sign split.
 
 **Plan change, dated in `plan.md`.** The planted $b$ is scaled so the oracle IC matches the target (scale 0.80, from calibration seeds 900–904). The realised oracle came out at 0.070 for the 0.06 target, so the scale is a little high; it is reported as realised.
+
+## 2026-12-03 — Block 2: the one real-data look (to 2021-12-31)
+
+Run once at 09:49 SGT from code committed in 5e0aa05 (`run_real.py`, which refuses a second run). Six runs: two targets × three models, fixed settings, 191 test months (2006-01 to 2021-11). Outputs: `data/real_summary.json`, `data/real_oos_scores.csv.gz`, `data/real_posthoc.json`, figures `real_*.png`.
+
+**Cross-section.**
+- Out-of-sample mean monthly rank IC: logistic 0.033 ($t$ 1.6), LightGBM 0.045 ($t$ 2.4), XGBoost 0.049 ($t$ 2.6). Against 20 noise seeds of the same model, these are above 95%, 100% and 100% of them (noise p95 0.029 / 0.026 / 0.026).
+- In-sample IC: 0.073 / 0.248 / 0.252. The trees lose about four fifths of it out of sample, as they did on noise.
+- Quintile spread: 0.27–0.34% a month, $t$ 0.9–1.3, at the 80th–90th percentile of noise. Top-quintile turnover: 0.41 / 0.54 / 0.52 a month, below the noise median of about 0.63, so the scores are stickier than noise.
+- IC by year swings from −0.14 (2009) to +0.24 (2017). The negative years are 2009, 2011, 2016 and 2018, which are momentum-crash and turning-point years, the failure condition named in the plan.
+- MDA: 12-1 momentum rank and distance to the 52-week high lead in all three models, well above their noise p95. The trees also use raw 12-1 momentum and VIX. The Kalman slope and the macro spreads add nothing.
+- **Post hoc (not in the plan; `real_posthoc.json`).** A fixed baseline with no model, each ETF's mean past realised rank, has IC 0.073 ($t$ 4.1), more than any model. Split each model's score into a fixed part (the ETF's mean past score rank) and a timing part (the rest). The fixed part has IC 0.065–0.067; the timing part 0.015 / 0.025 / 0.030 ($t$ 0.8 / 1.6 / 1.9). The models always put FLOT, SHY, MBB, BKLN and AGG at the bottom. So most of the "signal" is the equity-over-short-bond risk premium seen as a rank, not month-to-month skill. The block-1 noise has zero excess drift, so it cannot produce that tilt, and the percentiles against it overstate timing skill. A fair null for a cross-sectional ETF ranking keeps each ETF's drift.
+
+**Meta-label.**
+- Uplift (precision minus base rate 0.587): −0.001 / +0.004 / +0.008, at the 55th–70th percentile of noise. The models keep 53% / 41% / 39% of trend-on cells and the kept cells win no more often than all trend-on cells.
+- Monthly IC against next-month excess: 0.022 / 0.014 / 0.017, 80th–90th percentile of noise. Hit rate 0.50 / 0.49 / 0.49.
+- Sized P&L ($2p$ weights) beats the unsized rule by $t$ 2.1 / 0.9 / 1.0. **Post hoc:** the mean weight $2p$ is 1.17 / 1.13 / 1.12, so the sized book is 12–17% more invested in cells that drift up. With weights scaled to the month's sum (leverage-neutral), the difference is $t$ −0.5 / −0.2 / +0.2. No timing skill.
+- This matches trend-meta-ts (VERDICT-017): skipping trend-on cells gives up drift, and these features do not find the cells that lose.
+
+**Precision and hit-rate percentiles are not comparable.** The synthetic base rate is about 0.51 against the real 0.59, so precision sits at the 100th percentile of noise for a trivial reason. Uplift and IC are comparable.
+
+**Lessons for the method.**
+- MDA on noise is not zero: a fit leans on some feature by chance, and shuffling it costs a little IC. Read importance against a noise band (`data/mda_noise.json`, 10 seeds).
+- Shuffling a macro feature across all rows makes it differ across ETFs in one month. That was caught on a synthetic dry run and fixed before the real run (plan.md, dated).
+- A null must keep the premia you know about. Zero drift was right for the detection question in block 1, but too weak as the comparison for a cross-sectional ranking.
+- The sizing rule in the plan carried hidden leverage. Fixed-weight comparisons should be scaled to the same exposure.
+
+The signal ledger was not written. `signal_diagnostics` needs a screened spec (signal_id, family, spec_hash), and a knowledge study has none. The look is in `study.yaml` (notes) and here.

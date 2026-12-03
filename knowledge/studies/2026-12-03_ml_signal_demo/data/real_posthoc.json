@@ -1,0 +1,125 @@
+{
+ "note": "post hoc, not in plan.md: leverage-neutral sized P&L (weights p / month mean p)",
+ "meta": {
+  "logistic": {
+   "mean_weight_2p": 1.172688885967802,
+   "sized_minus_unsized_mean": 0.001812190545918611,
+   "sized_minus_unsized_t": 2.09936202206518,
+   "neutral_minus_unsized_mean": -0.0001824177269395432,
+   "neutral_minus_unsized_t": -0.4978253273195105,
+   "n_months": 191
+  },
+  "lightgbm": {
+   "mean_weight_2p": 1.1269390905405177,
+   "sized_minus_unsized_mean": 0.00048408164286627847,
+   "sized_minus_unsized_t": 0.8697391889712166,
+   "neutral_minus_unsized_mean": -2.3762737056674385e-05,
+   "neutral_minus_unsized_t": -0.23637576319434442,
+   "n_months": 191
+  },
+  "xgboost": {
+   "mean_weight_2p": 1.1203449311298963,
+   "sized_minus_unsized_mean": 0.0005291944753605348,
+   "sized_minus_unsized_t": 0.9884018628370523,
+   "neutral_minus_unsized_mean": 1.884867013388216e-05,
+   "neutral_minus_unsized_t": 0.1962850866948072,
+   "n_months": 191
+  }
+ },
+ "xs": {
+  "note": "post hoc, not in plan.md: static tilt vs timing split; the zero-drift noise null cannot produce a static tilt, so the percentiles against it overstate timing skill",
+  "logistic": {
+   "r": {
+    "ic_mean": 0.035116002179364746,
+    "ic_t": 1.7395478393060415,
+    "n_months": 190
+   },
+   "static": {
+    "ic_mean": 0.06496084318809756,
+    "ic_t": 3.1190950790990835,
+    "n_months": 190
+   },
+   "timing": {
+    "ic_mean": 0.015092811908512433,
+    "ic_t": 0.7915115937849486,
+    "n_months": 190
+   },
+   "baseline": {
+    "ic_mean": 0.0731003893467697,
+    "ic_t": 4.050614714680139,
+    "n_months": 190
+   },
+   "static_share_of_score_variance": 0.2375603003055491
+  },
+  "lightgbm": {
+   "r": {
+    "ic_mean": 0.04608072639801547,
+    "ic_t": 2.521400873679555,
+    "n_months": 190
+   },
+   "static": {
+    "ic_mean": 0.06674825951559714,
+    "ic_t": 3.0695754534974555,
+    "n_months": 190
+   },
+   "timing": {
+    "ic_mean": 0.024971654672680758,
+    "ic_t": 1.572680328740784,
+    "n_months": 190
+   },
+   "baseline": {
+    "ic_mean": 0.0731003893467697,
+    "ic_t": 4.050614714680139,
+    "n_months": 190
+   },
+   "static_share_of_score_variance": 0.24571561807832162
+  },
+  "xgboost": {
+   "r": {
+    "ic_mean": 0.05090015965185917,
+    "ic_t": 2.7179538184658534,
+    "n_months": 190
+   },
+   "static": {
+    "ic_mean": 0.06566846576871838,
+    "ic_t": 3.0163812258240617,
+    "n_months": 190
+   },
+   "timing": {
+    "ic_mean": 0.030112405327702582,
+    "ic_t": 1.8930318624751823,
+    "n_months": 190
+   },
+   "baseline": {
+    "ic_mean": 0.0731003893467697,
+    "ic_t": 4.050614714680139,
+    "n_months": 190
+   },
+   "static_share_of_score_variance": 0.26036370942422193
+  },
+  "xgboost_lowest_mean_rank": {
+   "FLOT": 0.092,
+   "SHY": 0.11,
+   "MBB": 0.177,
+   "BKLN": 0.182,
+   "AGG": 0.197,
+   "IEI": 0.219,
+   "MUB": 0.239,
+   "TIP": 0.251,
+   "LQD": 0.28,
+   "HYG": 0.282
+  },
+  "xgboost_highest_mean_rank": {
+   "FDN": 0.661,
+   "XLY": 0.665,
+   "CIBR": 0.673,
+   "XLI": 0.675,
+   "IHI": 0.681,
+   "ITA": 0.686,
+   "SCHD": 0.695,
+   "SKYY": 0.712,
+   "MTUM": 0.746,
+   "QUAL": 0.758
+  }
+ }
+}

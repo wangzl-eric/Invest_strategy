@@ -27,7 +27,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: On the core ETFs up to 2021-12-31, do logistic regression, LightGBM and XGBoost, fed one fixed feature set, produce out-of-sample scores that a purged walk-forward can tell apart from what the same pipeline produces on synthetic noise with the panel's shape?
 - **Verdict**: —
-- **Next step**: block 1 done (synthetic: detection 0.65-0.85 at the strongest plants, 0.10-0.50 at the weaker; noise p95 OOS IC about 0.026-0.029); block 2: one real-data look to 2021-12-31; block 3: report, notebooks, interactive page
+- **Next step**: block 3: Chinese report.md, executed notebooks (synthetic, cross-section, meta), private interactive page; then status complete and a verdict
 
 | Input | From | Check |
 |---|---|---|
