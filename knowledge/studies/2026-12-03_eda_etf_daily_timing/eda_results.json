@@ -180,5 +180,23 @@
     "note": "inputs only; 2022-01 to the cutoff against 2008-2021",
     "error": null,
     "seconds": 0.1
+  },
+  {
+    "check": "failure_costs",
+    "link": "failure:costs",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "holds",
+    "numbers": {
+      "fast_rule_flips_per_year": 4.29,
+      "ml_turnover_per_year": 18.1,
+      "ml_alpha_pct_per_year_net": -0.75,
+      "oracle_alpha_pct_per_year_gross": -0.03,
+      "oracle_alpha_pct_per_year_net": -0.25,
+      "oracle_pass_share_net": 0.05
+    },
+    "note": "post-hoc; synthetic worlds at planted IC 0.01 (5 bp, the hold) and the plain fast rule's flips",
+    "error": null,
+    "seconds": 0.03
   }
 ]

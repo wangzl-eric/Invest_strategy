@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | active | 2025-09-30 | [eda_plan.md](2026-12-03_eda_etf_daily_timing/eda_plan.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
+| [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
 | [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_ml_signal_demo/report.md) | — |
 | [EDA: carry across futures classes](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_cross_asset_carry/eda_plan.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
@@ -24,11 +24,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: etf daily timing
 
-`2026-12-03_eda_etf_daily_timing` · active · data to 2025-09-30
+`2026-12-03_eda_etf_daily_timing` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-071 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: plan committed; descriptive checks, then the synthetic power check (plan §8) before any P7 look
+- **Verdict**: close: input links hold, but synthetic power at the plausible timing IC 0.01 is 0/20 through the exact pipeline (theme stop 2); an oracle on the planted signal also shows no book alpha after costs; no P7 look spent
+- **Next step**: lead decision on close (eda.md section 8); theme etf-daily-timing stops on condition 2
 
 | Input | From | Check |
 |---|---|---|

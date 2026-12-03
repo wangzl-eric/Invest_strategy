@@ -410,3 +410,39 @@ def failure_post_2021(ctx):
         },
         "inputs only; 2022-01 to the cutoff against 2008-2021",
     )
+
+
+# 2026-12-03, added after the synthetic power check (post-hoc): the card's fifth failure condition
+# (costs) had no row in the plan's table. It reads the plain fast rule's flips and the synthetic
+# worlds of power.py / oracle.py only, never a real forward return.
+@eda_check(
+    link="failure:costs",
+    implication="daily turnover costs and the hold eat a plausible timing edge",
+    refuted_if="an oracle trading the planted signal at IC 0.01 keeps alpha t >= 1.645 after 1x costs",
+    post_hoc=True,
+)
+def failure_costs(ctx):
+    from pathlib import Path
+
+    data = Path(__file__).resolve().parent / "data"
+    ml = pd.read_csv(data / "power_runs.csv")
+    orc = pd.read_csv(data / "oracle_runs.csv")
+    m, o = ml[ml.strength == 0.01], orc[orc.strength == 0.01]
+    fast = _flips_per_year(ctx.fast, MODEL_START, TRAIN_END).median()
+    oracle_pass = float((o.net_alpha_t >= 1.645).mean())
+    return Outcome(
+        "refuted" if oracle_pass >= 0.5 else "holds",
+        {
+            "fast_rule_flips_per_year": round(float(fast), 2),
+            "ml_turnover_per_year": round(float(m.turnover_ann.mean()), 1),
+            "ml_alpha_pct_per_year_net": round(100 * float(m.alpha_ann.mean()), 2),
+            "oracle_alpha_pct_per_year_gross": round(
+                100 * float(o.gross_alpha_ann.mean()), 2
+            ),
+            "oracle_alpha_pct_per_year_net": round(
+                100 * float(o.net_alpha_ann.mean()), 2
+            ),
+            "oracle_pass_share_net": oracle_pass,
+        },
+        "post-hoc; synthetic worlds at planted IC 0.01 (5 bp, the hold) and the plain fast rule's flips",
+    )
