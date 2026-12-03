@@ -1,0 +1,143 @@
+{
+ "worlds": 8,
+ "draws": 100,
+ "returns": "gross",
+ "rows": [
+  {
+   "null": "side_asset_shuffle",
+   "scope": "all",
+   "gate": "coin_per_event",
+   "sd_of_gate_minus_null_median": 0.08,
+   "mean_null_sd": 0.093,
+   "share_of_null_below_by_world": [
+    0.12,
+    0.31,
+    0.65,
+    0.75,
+    0.56,
+    0.18,
+    0.22,
+    0.93
+   ]
+  },
+  {
+   "null": "calendar_shift",
+   "scope": "all",
+   "gate": "coin_per_event",
+   "sd_of_gate_minus_null_median": 0.063,
+   "mean_null_sd": 0.106,
+   "share_of_null_below_by_world": [
+    0.31,
+    0.26,
+    0.58,
+    0.68,
+    0.55,
+    0.28,
+    0.19,
+    0.84
+   ]
+  },
+  {
+   "null": "side_asset_shuffle",
+   "scope": "all",
+   "gate": "coin_per_month",
+   "sd_of_gate_minus_null_median": 0.137,
+   "mean_null_sd": 0.086,
+   "share_of_null_below_by_world": [
+    0.54,
+    0.57,
+    0.34,
+    1.0,
+    0.02,
+    0.34,
+    0.6,
+    0.16
+   ]
+  },
+  {
+   "null": "calendar_shift",
+   "scope": "all",
+   "gate": "coin_per_month",
+   "sd_of_gate_minus_null_median": 0.15,
+   "mean_null_sd": 0.147,
+   "share_of_null_below_by_world": [
+    0.25,
+    0.61,
+    0.52,
+    0.96,
+    0.06,
+    0.47,
+    0.7,
+    0.36
+   ]
+  },
+  {
+   "null": "side_asset_shuffle",
+   "scope": "long",
+   "gate": "coin_per_event",
+   "sd_of_gate_minus_null_median": 0.06,
+   "mean_null_sd": 0.068,
+   "share_of_null_below_by_world": [
+    0.24,
+    0.39,
+    0.55,
+    0.55,
+    0.13,
+    0.58,
+    0.04,
+    0.88
+   ]
+  },
+  {
+   "null": "calendar_shift",
+   "scope": "long",
+   "gate": "coin_per_event",
+   "sd_of_gate_minus_null_median": 0.057,
+   "mean_null_sd": 0.068,
+   "share_of_null_below_by_world": [
+    0.32,
+    0.24,
+    0.62,
+    0.63,
+    0.19,
+    0.51,
+    0.02,
+    0.81
+   ]
+  },
+  {
+   "null": "side_asset_shuffle",
+   "scope": "long",
+   "gate": "coin_per_month",
+   "sd_of_gate_minus_null_median": 0.192,
+   "mean_null_sd": 0.06,
+   "share_of_null_below_by_world": [
+    0.99,
+    0.73,
+    0.01,
+    1.0,
+    0.11,
+    0.0,
+    0.04,
+    0.0
+   ]
+  },
+  {
+   "null": "calendar_shift",
+   "scope": "long",
+   "gate": "coin_per_month",
+   "sd_of_gate_minus_null_median": 0.178,
+   "mean_null_sd": 0.127,
+   "share_of_null_below_by_world": [
+    0.95,
+    0.71,
+    0.23,
+    0.98,
+    0.23,
+    0.13,
+    0.46,
+    0.0
+   ]
+  }
+ ]
+}
