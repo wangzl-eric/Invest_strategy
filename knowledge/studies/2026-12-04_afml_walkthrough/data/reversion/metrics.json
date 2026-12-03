@@ -1,0 +1,22 @@
+{
+ "primary": "reversion",
+ "first_oos_year": 2006,
+ "fracdiff_d": 0.4,
+ "return_days": [
+  "2006-01-04",
+  "2025-09-30",
+  4966
+ ],
+ "oos_events": 17990,
+ "checks": {
+  "cost_vs_repo_model_max_abs_diff": 2.168404344971009e-19,
+  "max_gross_exposure_unscaled": 1.0000000000000007
+ },
+ "versions": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "sklearn": "1.9.1"
+ },
+ "seconds": 263
+}

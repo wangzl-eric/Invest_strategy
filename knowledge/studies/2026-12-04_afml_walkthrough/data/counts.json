@@ -1,0 +1,119 @@
+{
+ "fracdiff": {
+  "d": 0.4,
+  "table": [
+   {
+    "d": 0.0,
+    "share_rejecting": 0.038461538461538464,
+    "n_etfs": 104
+   },
+   {
+    "d": 0.1,
+    "share_rejecting": 0.15384615384615385,
+    "n_etfs": 104
+   },
+   {
+    "d": 0.2,
+    "share_rejecting": 0.4326923076923077,
+    "n_etfs": 104
+   },
+   {
+    "d": 0.3,
+    "share_rejecting": 0.75,
+    "n_etfs": 104
+   },
+   {
+    "d": 0.4,
+    "share_rejecting": 0.9903846153846154,
+    "n_etfs": 104
+   }
+  ]
+ },
+ "first_oos_year": 2006,
+ "events_with_finished_label_before_year": [
+  {
+   "year": 1994,
+   "trend": 0,
+   "reversion": 0
+  },
+  {
+   "year": 1995,
+   "trend": 16,
+   "reversion": 8
+  },
+  {
+   "year": 1996,
+   "trend": 43,
+   "reversion": 20
+  },
+  {
+   "year": 1997,
+   "trend": 77,
+   "reversion": 32
+  },
+  {
+   "year": 1998,
+   "trend": 287,
+   "reversion": 123
+  },
+  {
+   "year": 1999,
+   "trend": 663,
+   "reversion": 256
+  },
+  {
+   "year": 2000,
+   "trend": 943,
+   "reversion": 363
+  },
+  {
+   "year": 2001,
+   "trend": 1468,
+   "reversion": 550
+  },
+  {
+   "year": 2002,
+   "trend": 2070,
+   "reversion": 824
+  },
+  {
+   "year": 2003,
+   "trend": 3017,
+   "reversion": 1161
+  },
+  {
+   "year": 2004,
+   "trend": 3829,
+   "reversion": 1444
+  },
+  {
+   "year": 2005,
+   "trend": 4924,
+   "reversion": 1837
+  },
+  {
+   "year": 2006,
+   "trend": 6233,
+   "reversion": 2251
+  }
+ ],
+ "eligible_etf_years": 2045.1785714285713,
+ "first_eligible_session": "1994-04-14",
+ "eligible_etfs_last_session": 104,
+ "sessions": [
+  "1993-01-29",
+  "2025-09-30",
+  8224
+ ],
+ "carried_missing_sessions": 0,
+ "events": {
+  "trend": {
+   "n": 56228,
+   "per_etf_year": 27.4929538112285
+  },
+  "reversion": {
+   "n": 20269,
+   "per_etf_year": 9.910626036846242
+  }
+ }
+}
