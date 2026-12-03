@@ -53,13 +53,21 @@ class Look:
     horizon: int  # forward horizon in sessions
     question: str
     scope: Literal["cross_sectional", "time_series"] = "cross_sectional"
+    # time_series only: "single" reads one series; "pooled_within" reads a panel
+    # (one column per asset) and measures timing within each asset (see statistic).
+    pooling: Literal["single", "pooled_within"] = "single"
 
     @property
     def signal_id(self) -> str:
         return f"eda:{self.card}:{self.look_id}"
 
     def spec_hash(self) -> str:
-        blob = json.dumps(asdict(self), sort_keys=True).encode()
+        """Hash of the look's definition. ``pooling`` enters only when it is not the
+        default, so the hashes of looks recorded before it existed do not move."""
+        d = asdict(self)
+        if d["pooling"] == "single":
+            d.pop("pooling")
+        blob = json.dumps(d, sort_keys=True).encode()
         return hashlib.sha256(blob).hexdigest()
 
 
@@ -146,14 +154,80 @@ def forward_returns(returns: pd.DataFrame, horizon: int) -> pd.DataFrame:
     return np.expm1(fwd)
 
 
+def _n_columns(x: Any) -> int:
+    return x.shape[1] if isinstance(x, pd.DataFrame) else 1
+
+
+def pooled_within(score: pd.DataFrame, fwd: pd.DataFrame, lags: int) -> Dict[str, Any]:
+    """Pooled within-asset slope of forward return on the score, Driscoll-Kraay t.
+
+    Score and forward return are demeaned within each asset (fixed effects), so each
+    asset's drift and any static tilt between assets stay out: only timing counts.
+    The slope is pooled over all asset-dates. Its standard error is Driscoll-Kraay:
+    the score x residual moments are summed across assets on each date, and that date
+    series gets a Newey-West (Bartlett) long-run variance with ``lags`` (the horizon),
+    which covers both same-day correlation across assets and overlapping horizons.
+    ``ic_mean`` is the mean over assets of each asset's own Spearman correlation.
+    """
+    cols = [c for c in score.columns if c in fwd.columns]
+    x = score[cols].astype(float)
+    y = fwd.reindex(index=x.index)[cols].astype(float)
+    both = x.notna() & y.notna()
+    x, y = x.where(both), y.where(both)
+    xd, yd = x - x.mean(), y - y.mean()
+    sxx = float((xd**2).sum().sum())
+    n = int(both.to_numpy().sum())
+    used = [c for c in cols if both[c].sum() >= 3]
+    ics = [x[c].corr(y[c], method="spearman") for c in used]
+    out = {
+        "ic_mean": float(np.nanmean(ics)) if ics else float("nan"),
+        "slope": float("nan"),
+        "t": float("nan"),
+        "n": n,
+        "n_dates": int(both.any(axis=1).sum()),
+        "n_etfs": len(used),
+    }
+    if sxx <= 0 or n < 3:
+        return out
+    beta = float((xd * yd).sum().sum()) / sxx
+    h = (xd * (yd - beta * xd)).sum(axis=1, min_count=1).dropna().to_numpy()
+    T = len(h)
+    S = float(h @ h)
+    for lag in range(1, min(int(lags), T - 1) + 1):
+        S += 2.0 * (1.0 - lag / (lags + 1.0)) * float(h[lag:] @ h[:-lag])
+    se = np.sqrt(max(S, 0.0)) / sxx
+    out.update({"slope": beta, "t": beta / se if se > 0 else float("nan")})
+    return out
+
+
 def statistic(look: Look, score: pd.DataFrame, returns: pd.DataFrame) -> Dict[str, Any]:
     """The look's statistic: mean rank IC (cross-sectional) or the slope t of forward
-    return on the score (time series), each with a Newey-West t (lag = horizon)."""
+    return on the score (time series), each with a Newey-West t (lag = horizon).
+
+    A time-series look reads one series unless it declares ``pooling="pooled_within"``;
+    a panel with more than one column is refused otherwise (it used to be read as its
+    first column without a word)."""
     fwd = forward_returns(returns, look.horizon)
+    if look.scope == "cross_sectional" and look.pooling != "single":
+        raise LookRefused(
+            f"{look.signal_id}: pooling applies to time-series looks only"
+        )
     if look.scope == "cross_sectional":
         ic = row_spearman(score, fwd).dropna()
         r = mean_nw(ic, lags=look.horizon)
         return {"ic_mean": r["mean"], "t": r["t"], "n": r["n"]}
+    if look.pooling == "pooled_within":
+        if not (isinstance(score, pd.DataFrame) and isinstance(fwd, pd.DataFrame)):
+            raise LookRefused(
+                f"{look.signal_id}: a pooled look needs a panel (one column per asset)"
+            )
+        return pooled_within(score, fwd, look.horizon)
+    if _n_columns(score) > 1 or _n_columns(fwd) > 1:
+        raise LookRefused(
+            f"{look.signal_id}: a time-series look reads one series; this panel has "
+            f"{max(_n_columns(score), _n_columns(fwd))} columns. Declare "
+            "pooling='pooled_within' to measure timing within each asset"
+        )
     s = score.iloc[:, 0] if isinstance(score, pd.DataFrame) else score
     f = fwd.iloc[:, 0] if isinstance(fwd, pd.DataFrame) else fwd
     d = pd.concat([s, f], axis=1).dropna()
@@ -277,6 +351,7 @@ __all__ = [
     "late_looks",
     "look_clock",
     "plan_committed",
+    "pooled_within",
     "run_look",
     "statistic",
 ]

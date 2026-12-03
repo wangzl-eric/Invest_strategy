@@ -1,0 +1,11 @@
+# 2026-12-03: created by researcher ml-signal-demo, plan G39 (RF-TEAM): the theme's record in the repo.
+# Theme "single-ETF daily timing" on the 104 core ETFs (owner direction 2026-12-03, DX61: fast and slow
+# trend as the features of one ML model, a second ML model on volatility features for the size; card + EDA;
+# daily). Opened 2026-12-03 at the DX56 re-task of the ml-signal-demo session.
+# Check: python -m alpha_research.lead deliverable IDEA-071 --level card
+theme: etf-daily-timing
+researcher: ml-signal-demo
+opened: 2026-12-03
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-071]

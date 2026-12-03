@@ -1,0 +1,202 @@
+[
+  {
+    "check": "who_trend_agreement",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "agreement_share": 0.621,
+      "by_year": {
+        "2008": 0.629,
+        "2009": 0.47,
+        "2010": 0.647,
+        "2011": 0.606,
+        "2012": 0.626,
+        "2013": 0.678,
+        "2014": 0.632,
+        "2015": 0.636,
+        "2016": 0.555,
+        "2017": 0.688,
+        "2018": 0.585,
+        "2019": 0.633,
+        "2020": 0.639,
+        "2021": 0.606,
+        "2022": 0.602,
+        "2023": 0.586,
+        "2024": 0.652,
+        "2025": 0.688
+      }
+    },
+    "note": "sign of the 21- and 252-session total return, 2008-01 to the cutoff",
+    "error": null,
+    "seconds": 0.13
+  },
+  {
+    "check": "vol_clusters",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median": 0.604,
+      "p10": 0.52,
+      "n_etfs": 104
+    },
+    "note": "month-end 21-session vol vs the next month's, non-overlapping; future vol, not mean returns",
+    "error": null,
+    "seconds": 0.03
+  },
+  {
+    "check": "vix_term_bursts",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inverted_share": 0.105,
+      "bursts": 105,
+      "burst_len_median": 2.0,
+      "burst_len_p90": 8.600000000000009,
+      "equity_rv_vix_corr_median": 0.812
+    },
+    "note": "VIX/VIX3M above 1; correlation of 21-session realised vol with VIX, equity classes",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "trend_flip_rates",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "fast_median": 4.4,
+      "slow_median": 5.7,
+      "fast_p90": 5.6,
+      "fast_cost_drag_bp_per_year_at_5bp": 22.2
+    },
+    "note": "flips per year of sign(EWMAC 16/64) and sign(252-session return), 2008-01 to the cutoff",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "drift_bar",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "up_share_median": 0.563,
+      "up_share_p10": 0.504,
+      "up_share_p90": 0.624,
+      "mean_excess_bp_per_day_median": 2.78,
+      "by_class_up_share": {
+        "commodities": 0.501,
+        "credit": 0.61,
+        "equity_international": 0.553,
+        "equity_us_broad_style": 0.615,
+        "equity_us_sector_theme": 0.574,
+        "rates": 0.564
+      }
+    },
+    "note": "unconditional, not grouped by any signal; 2008-01 to 2021-12-31",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "failure_bear_rebound",
+    "link": "failure:bear_rebound",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "days_share": 0.043,
+      "fast_flip_share_in_state": 0.054,
+      "slow_flip_share_in_state": 0.033
+    },
+    "note": "flips only, no returns",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "failure_vol_spike",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "days_share": 0.077,
+      "b3_size_in_state": 0.801,
+      "b3_size_out_of_state": 0.864
+    },
+    "note": "plain vol target size (B3) with trailing 63-session vol; no returns ahead",
+    "error": null,
+    "seconds": 0.08
+  },
+  {
+    "check": "failure_choppy",
+    "link": "failure:choppy",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "top3_years": {
+        "2025": 0.608,
+        "2023": 0.516,
+        "2022": 0.506
+      },
+      "base": 0.208
+    },
+    "note": "63-session flip count of the plain fast rule, averaged over ETFs; top fifth of days",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "failure_post_2021",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "pre": {
+        "fast_flips": 4.288,
+        "slow_flips": 5.198,
+        "vol_persistence": 0.591,
+        "vix_inverted_share": 0.118
+      },
+      "post": {
+        "fast_flips": 5.099,
+        "slow_flips": 6.978,
+        "vol_persistence": 0.523,
+        "vix_inverted_share": 0.058
+      },
+      "relative_change": {
+        "fast_flips": 0.189,
+        "slow_flips": 0.342,
+        "vol_persistence": -0.115
+      }
+    },
+    "note": "inputs only; 2022-01 to the cutoff against 2008-2021",
+    "error": null,
+    "seconds": 0.1
+  },
+  {
+    "check": "failure_costs",
+    "link": "failure:costs",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "holds",
+    "numbers": {
+      "fast_rule_flips_per_year": 4.29,
+      "ml_turnover_per_year": 18.1,
+      "ml_alpha_pct_per_year_net": -0.75,
+      "oracle_alpha_pct_per_year_gross": -0.03,
+      "oracle_alpha_pct_per_year_net": -0.25,
+      "oracle_pass_share_net": 0.05
+    },
+    "note": "post-hoc; synthetic worlds at planted IC 0.01 (5 bp, the hold) and the plain fast rule's flips",
+    "error": null,
+    "seconds": 0.03
+  }
+]

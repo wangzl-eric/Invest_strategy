@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-03: RF-TEAM G39 (researcher ml-signal-demo) — theme etf-daily-timing opened (DX61): IDEA-071 card (daily trend direction model + vol sizing model per core ETF), EDA plan committed before any data; EDA closed the same day on synthetic power 0/20 at IC 0.01 (stop condition 2), recommends close, no P7 look spent
 # 2026-12-03: RF-TEAM G37 (researcher etf-pairs-rv) — theme closed: split corrected (HYG–BKLN the only held-back pair), its power 0.025–0.085, re-open IC about 0.12, VERDICT-018
 # 2026-12-03: RF-TEAM G36 (researcher etf-pairs-rv) — pair-switch triage: credit and miners held back, joint pass rate 0.05–0.10 on synthetic paths, stop condition 1 met
 # 2026-12-03: RF-TEAM G35 (researcher trend-meta-ts) — theme closed: close memo, share report, four moment-only figures, VERDICT-017 (drift break-even rule), triage (d) corrected (confirm-side moments were read in (e)); IDEA-071 released with its own read
@@ -3183,3 +3184,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Close memo, share report (Chinese) and three figures (power curve, null bars, discovery pairs) from synthetic paths and discovery moments only; `theme.yaml` closed/closed, no card.
 - Files: alpha_research/research/themes/etf-pairs-rv/{close_memo.md,share_report.md,theme.yaml,triage_g36.md,triage_g36.py,triage_g36_output.json,figures/*.png}, knowledge/brain/VERDICTS.md, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (G37); theme closed
+
+### 2026-12-03 — RF-TEAM G39: etf-daily-timing card, EDA plan and EDA (researcher ml-signal-demo; card + EDA; no trial)
+- Owner direction DX61 ("现在是月频，单只不好做月频的，需要择时呀"): each of the 104 core ETFs timed daily, long or cash sized 0–1; a LightGBM direction model on fast and slow trend features, a separate LightGBM sizing model on VIX, VIX/VIX3M and realised vol.
+- IDEA-071 card written: thesis with five failure conditions (proxies `bear_rebound`, `vol_spike`, `post_2021`; choppy markets and costs measured in the EDA), written prior IC 0.01 for the timing part beyond drift (range 0–0.02), screen power 0.287 at n_trials 8 (overstated: long-biased score, the 30-day hold on 60 of 104 names).
+- EDA plan committed before any data: 10-session label with purge and embargo of 10 sessions and sample-uniqueness weights, both models' features and settings fixed, size $\min(1, \sigma^{*}/\hat\sigma)$, baselines (same exposure always long, plain fast and slow trend, plain vol target, drift-only null), ibkr_tiered costs at 1x–3x with the hold, a synthetic power check at planted IC 0, 0.005, 0.01, 0.02 first, three P7 looks to 2021-12-31 in `ts_momentum` (G38 counted).
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-03_eda_etf_daily_timing/{eda_plan.md,study.yaml,checks.py,eda.ipynb}, alpha_research/research/themes/etf-daily-timing/theme.yaml, alpha_research/research/STRATEGY_TRACKER.md
+- Pooling settled (owner via the lead: one shared model on all 104 ETFs, six-class asset tag); `knowledge/shared/eda/predictive.py` gained the pooled within-ETF look with a Driscoll–Kraay $t$ (8 tests).
+- Descriptive checks (inputs only): trend agreement 0.621, vol persistence 0.604, VIX/VIX3M inverted 10.5% of days in short bursts, slow 252-session sign flips 5.7 a year (whipsaws, undecided), drift bar 56.3% up windows; P1/P4/P8 panels; the copper ETF bad print (ETF-KI-2) is not masked in the lake panel.
+- Critical values from 1,000 null panels: c1 1.99, c2 −1.79 (low side), c3 1.78. Synthetic power through the exact pipeline, 80 worlds: 0/20 at planted IC 0, 0.005, 0.01 and 0.02; spanning alpha mean $t$ about −1, turnover 18 a year. An oracle trading the planted signal: gross alpha −0.03% a year at 0.01, +0.29% at 0.02. Theme stop condition 2; eda.md recommends close; no P7 look spent; lead decision pending.
+- Files: knowledge/studies/2026-12-03_eda_etf_daily_timing/{pipeline,power,null,oracle,panels}.py, eda.md, data/*.json|csv, study.yaml; knowledge/reports/IDEAS.md
+- Status: COMPLETE (EDA concluded: close; waits for the lead's decision)

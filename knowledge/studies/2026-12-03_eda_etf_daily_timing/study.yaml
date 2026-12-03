@@ -1,0 +1,19 @@
+id: 2026-12-03_eda_etf_daily_timing
+date: 2026-12-03
+title: "EDA: etf daily timing"
+question: "Does the IDEA-071 mechanism hold up in the data, link by link?"
+status: complete
+kind: eda
+card: IDEA-071
+data_cutoff: 2025-09-30
+inputs:
+  - name: yfinance daily tr_index, 104 core ETFs (config/universe/core_etfs.yaml)
+    source: lake yfinance (dataset WARN signed by the owner 2026-11-18; ETF-KI-2, ETF-KI-3)
+    check: unverified
+  - name: FRED VIXCLS, VXVCLS, DTB3
+    source: quant_data.api.get_data, pit=True
+    check: unverified
+report: eda.md
+ideas: [IDEA-071]
+verdict: "close: input links hold, but synthetic power at the plausible timing IC 0.01 is 0/20 through the exact pipeline (theme stop 2); an oracle on the planted signal also shows no book alpha after costs; no P7 look spent"
+next_step: "lead decision on close (eda.md section 8); theme etf-daily-timing stops on condition 2"
