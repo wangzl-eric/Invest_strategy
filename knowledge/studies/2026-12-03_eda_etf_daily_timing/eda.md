@@ -186,7 +186,7 @@ clock, the statistic and the ledger row.
 Recommendation: close
 Reason: The input links hold (trend states agree 62% of days, vol clusters at 0.60, VIX bursts are short), but the test cannot see the edge the card expects. At the plausible timing IC of 0.01 the pass rule fires in 0/20 synthetic worlds through the exact pipeline, below the 0.20 stop line (theme stop condition 2). Even an oracle that trades the planted signal shows no book alpha after costs at daily turnover. So no real look was spent, and three P7 looks remain unused.
 Concluded: 2026-12-03
-Lead decision: pending
+Lead decision: close (lead, 2026-12-03)
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
