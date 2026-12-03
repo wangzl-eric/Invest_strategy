@@ -17,3 +17,4 @@ report: eda.md
 ideas: [IDEA-071]
 verdict: "close: input links hold, but synthetic power at the plausible timing IC 0.01 is 0/20 through the exact pipeline (theme stop 2); an oracle on the planted signal also shows no book alpha after costs; no P7 look spent"
 next_step: "lead decision on close (eda.md section 8); theme etf-daily-timing stops on condition 2"
+notes: "2026-12-03 (G41, DX62): after the close, one P7-3 look (1 of 3) on data to 2021-12-31, family ts_momentum, non-trial, for the owner's out-of-sample curve; t -2.28, below the bar 1.78; not evidence. Record: real_curve/look.json; report: real_curve/report.md"

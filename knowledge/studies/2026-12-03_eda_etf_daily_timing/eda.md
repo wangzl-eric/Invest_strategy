@@ -204,6 +204,15 @@ section 6. The copper ETF's unmasked bad print (P1) would have had to be masked 
 A look reads the training period only, to 2021-12-31 (DX52). For each look: the question, its
 clock, the statistic and the ledger row.
 
+**2026-12-03 addendum (G41, owner request DX62, after the close).** One look was spent after this
+section was written: P7-3 on data to 2021-12-31, for the owner's out-of-sample curve. The count is now
+one in fact, P7-1 and P7-2 still unspent. The count line above stays as recorded, because the signal
+ledger cannot hold a non-trial look (PP-077) and `eda check` compares the two. P7-3 pooled
+within-ETF t = −2.28 (104 ETFs, 2,507 dates), below the one-sided bar 1.78, so it does not pass; the
+negative side was not planned and is not read as a result. Record, curve and costs:
+[real_curve/report.md](real_curve/report.md), [real_curve/look.json](real_curve/look.json). The
+numbers and the recommendation above stay; the curve is not evidence (power 0/20 at IC 0.01).
+
 ## 8. Conclusion
 
 Recommendation: close

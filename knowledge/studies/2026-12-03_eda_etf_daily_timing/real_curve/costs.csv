@@ -1,0 +1,9 @@
+run,cost,commission_pct_nav_per_year,minimum_fee_share_of_commission,share_at_minimum,minimum_fee_usd_per_year,commission_usd_per_year,effective_bp_per_traded_usd,orders_per_year,median_order_usd,traded_usd_per_year
+book,gross,0,,,,0,0,5545.8,97.5094,1.92776e+06
+book,flat5,0.00763121,,,,923.081,5,5430.06,95.516,1.84616e+06
+book,ibkr_tiered,0.0159602,0.839024,0.99371,1607.78,1916.25,10.6618,5348.17,94.2388,1.79731e+06
+book,ibkr_fixed,0.0351655,0.935444,0.999865,3576.95,3823.8,23.0272,5181.37,90.7399,1.66056e+06
+b1,gross,0,,,,0,0,65.6782,93.8764,14673.1
+b1,flat5,6.89968e-05,,,,7.33849,5,65.4779,93.8764,14677
+b1,ibkr_tiered,0.00021226,0.87032,0.995468,20.4863,23.5388,15.9814,66.2789,93.8134,14728.8
+b1,ibkr_fixed,0.000453816,0.946681,1,47.6136,50.2953,34.1764,66.5793,92.8396,14716.4
