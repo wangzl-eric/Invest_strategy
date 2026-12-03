@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-03: RF-TEAM G44 (researcher us-stocks-scoping) — US single-stock scoping on synthetic worlds: data comparison written, power and cost runs in progress; no stock data read, no card, no trial
+# 2026-12-03: RF-TEAM G43 (researcher ml-signal-demo) — power scout round 2, within class: W1 12-1 momentum in six classes 0.205 (at the line, IDEA-072 drafted with an EDA plan, not run), W6 52-week high in three equity classes 0.170; the screen's universe-wide momentum_12_1 baseline rule cuts W1 to about 0.035 (simulated)
 # 2026-12-03: RF-TEAM G42 (researcher ml-signal-demo) — power scout of six lenses on simulated worlds shaped to 2021-12-31: none reaches 0.20 under both reads (L2 weekly reversal 0.215 calibrated, L3 within-class skew 0.175 / 0.90 at twice its IC); no data look, no trial
 # 2026-12-03: RF-TEAM G41 (researcher ml-signal-demo) — IDEA-071 real out-of-sample curve for the owner (DX62): one P7-3 look to 2021-12-31 (t −2.28, below 1.78), backtrader + quantstats at $100k with IBKR costs; not evidence (power 0/20); no trial
 # 2026-12-03: RF-TEAM G40 (researcher ml-signal-demo) — theme etf-daily-timing closed: close memo, share report, four synthetic figures, VERDICT-019; null off-centre on both legs (about half from B1's in-sample weight), re-open bar about IC 0.07 (null-centred)
@@ -3227,6 +3228,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Answer to the lead: the harness could replace `lead power` (PP-059, PP-083) given rule-set-2 statistics, a signal.yaml adapter and realised-IC calibration; about 1-3 minutes per spec.
 - Files: knowledge/studies/2026-12-03_power_scout/{scout_plan.md,study.yaml,scout.py,make_figure.py,power_table.csv,report.md,figures/power_by_lens.png,data/scout_runs.csv,data/scout_runs_calibrated.csv,data/shape_summary.json}, knowledge/studies/INDEX.md, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (G42); IDEA number for L2 or L3 waits on the lead
+
+### 2026-12-03 — RF-TEAM G43: power scout round 2, momentum and the 52-week high within class (researcher ml-signal-demo; kind study; no trial, no data look)
+- Lead's decision on G42 recorded in its report.md (290e34f): the calibrated read counts; no card for L2 or L3; IDEA-072 reserved for G43.
+- Plan `scout_plan.md` committed before any run (cea1c77). ICs read from Asness, Moskowitz & Pedersen (2013) Table I Panel B momentum Factor Sharpe (pp. 942-943, checked with pdftotext): country 0.63 (N 18), fixed income 0.17 (N 10), commodities 0.51 (N 27); IC = SR/sqrt(12N), halved → 0.0214 / 0.0078 / 0.0142, pooled 0.0185. W6 uses IDEA-064's written prior 0.018, ranked within the three equity classes only (deviation written in the plan).
+- G42 harness unchanged; calibration increment from 200 worlds. Calibrated power: W1 0.205 [0.155, 0.266] (realised increment 0.018), twice 0.605; W6 0.170 [0.124, 0.228] (increment 0.021, over target), twice 0.610.
+- Diagnostic added after the first run (not the pass rule): with the screen's cross-sectional rule against the universe-wide momentum_12_1 baseline, W1 power about 0.035; that baseline's raw IC beats the within-class score even in null worlds (0.031 vs 0.023) because cross-class ranking picks up static class drift. Gate matter for the owner; nothing changed.
+- W1 passed the scout rule, so IDEA-072 (momentum-ranked-within-each-asset-class, 11/15, role alpha, family xs_momentum) was drafted with its EDA plan; no data run. Reciprocal edges added on IDEA-058, IDEA-064, IDEA-066.
+- Files: knowledge/studies/2026-12-03_power_scout_within_class/{scout_plan.md,study.yaml,scout_wc.py,power_table.csv,report.md,data/runs.csv}, knowledge/studies/2026-12-03_eda_idea072_momentum_within_class/{eda_plan.md,study.yaml,checks.py,eda.ipynb}, knowledge/reports/IDEAS.md, knowledge/studies/INDEX.md
+- Status: COMPLETE (G43); whether IDEA-072's EDA runs waits on the lead
 
 ### 2026-12-03 — RF-TEAM G44: US single-stock scoping (researcher us-stocks-scoping; kind study; no trial, no data look)
 - Question: data to buy, breadth and power, orders and costs, and a lens shortlist for a long-only monthly cross-section of US single stocks. No stock data read, bought or downloaded; no card.
