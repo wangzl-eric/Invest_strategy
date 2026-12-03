@@ -2,7 +2,8 @@
 # Start backend with Flex Query token from .env file
 
 cd "$(dirname "$0")/.."
-source /Users/zelin/opt/anaconda3/etc/profile.d/conda.sh
+source scripts/conda_env.sh
+ibkr_conda_init || exit 1
 conda activate ibkr-analytics
 
 # Load .env file if it exists

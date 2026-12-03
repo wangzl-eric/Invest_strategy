@@ -128,7 +128,7 @@ def stats(res, rf) -> dict:
 
 
 def monthly(r: pd.Series) -> pd.Series:
-    return (1 + r).resample("M").prod() - 1
+    return (1 + r).resample(pd.offsets.MonthEnd()).prod() - 1
 
 
 def main() -> int:
@@ -138,7 +138,10 @@ def main() -> int:
     idx = core.daily_returns.index.intersection(ovl.daily_returns.index)
     rc, ro = core.daily_returns.loc[idx], ovl.daily_returns.loc[idx]
 
-    b6040 = (0.6 * tr["SPY"].pct_change() + 0.4 * tr["IEF"].pct_change()).loc[idx]
+    b6040 = (
+        0.6 * tr["SPY"].ffill().pct_change(fill_method=None)
+        + 0.4 * tr["IEF"].ffill().pct_change(fill_method=None)
+    ).loc[idx]
     m6040, mc, mo = monthly(b6040), monthly(rc), monthly(ro)
     worst = m6040[m6040 <= m6040.quantile(0.10)].index
     s_core, s_ovl = stats(core, rf), stats(ovl, rf)

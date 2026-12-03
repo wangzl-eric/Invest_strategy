@@ -18,7 +18,7 @@ This guide explains how to use the database for storing, querying, and analyzing
 
 ```bash
 cd "/Users/zelin/Desktop/PA Investment/Invest_strategy"
-source /Users/zelin/opt/anaconda3/etc/profile.d/conda.sh
+source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate ibkr-analytics
 
 # 1. Import trades from Flex Query files

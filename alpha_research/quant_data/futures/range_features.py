@@ -216,6 +216,11 @@ def day_session_ohlc(bars: pd.DataFrame, root: str) -> pd.DataFrame:
     return daily.reset_index()[columns]
 
 
+def _looked_up(table: pd.Series, keys: pd.Series) -> pd.Series:
+    """``table[key]`` per key, NaT where absent, keeping the dtype when ``table`` is empty."""
+    return pd.Series(table.reindex(keys).to_numpy(), index=keys.index)
+
+
 def session_table(
     ohlc: pd.DataFrame,
     held: pd.DataFrame,
@@ -229,7 +234,7 @@ def session_table(
     calendar = pd.DatetimeIndex(calendar).sort_values()
     previous = pd.Series(calendar[:-1], index=calendar[1:])
     rows = held.merge(ohlc, on=["trade_date", "contract"], how="left")
-    rows["prior_session"] = rows["trade_date"].map(previous)
+    rows["prior_session"] = _looked_up(previous, rows["trade_date"])
     prior = ohlc[["trade_date", "contract", "close"]].rename(
         columns={"trade_date": "prior_session", "close": "prev_close"}
     )
@@ -302,7 +307,7 @@ def root_features(bars: pd.DataFrame, series: pd.DataFrame, root: str) -> pd.Dat
     keys = pd.concat(
         [
             held,
-            held.assign(trade_date=held["trade_date"].map(previous)).dropna(),
+            held.assign(trade_date=_looked_up(previous, held["trade_date"])).dropna(),
         ]
     ).drop_duplicates()
     wanted = bars.merge(keys, on=["trade_date", "contract"])

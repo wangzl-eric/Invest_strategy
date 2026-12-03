@@ -127,7 +127,9 @@ def check_symbol(
         | (snap["capital_gain"] != 0)
         | (snap["split_ratio"] != 1)
     )
-    diff = (bars["ret_total"] - snap["adj_close"].pct_change()).abs()
+    diff = (
+        bars["ret_total"] - snap["adj_close"].ffill().pct_change(fill_method=None)
+    ).abs()
     note(fails, "tr_vs_adj_close_plain", (diff > TR_TOL_PLAIN) & ~event)
     note(warns, "tr_vs_adj_close_event", (diff > TR_TOL_EVENT) & event)
     note(warns, "big_move", bars["ret_total"].abs() > BIG_MOVE)

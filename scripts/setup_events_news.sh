@@ -23,6 +23,11 @@ fi
 
 mkdir -p "$REPO/logs" "$(dirname "$TARGET")"
 sed "s|__REPO__|$REPO|g" "$REPO/scripts/launchd/$LABEL.plist.template" > "$TARGET"
+# IBKR_CONDA set at install time pins the job to that conda (docs/guides/python_env.md).
+if [ -n "${IBKR_CONDA:-}" ]; then
+    /usr/libexec/PlistBuddy -c "Add :EnvironmentVariables dict" \
+        -c "Add :EnvironmentVariables:IBKR_CONDA string $IBKR_CONDA" "$TARGET"
+fi
 launchctl unload "$TARGET" 2>/dev/null || true
 launchctl load "$TARGET"
 echo "Installed $LABEL: runs daily at 08:15 local, logs in $REPO/logs/"

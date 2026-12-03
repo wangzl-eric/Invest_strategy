@@ -586,7 +586,9 @@ def get_daily_returns(
                         "Some returns are missing in pnl_history, calculating from net_liquidation"
                     )
                     # Calculate for missing rows
-                    calculated_returns = df["net_liquidation"].pct_change()
+                    calculated_returns = (
+                        df["net_liquidation"].ffill().pct_change(fill_method=None)
+                    )
                     calculated_cumulative = (1 + calculated_returns).cumprod() - 1
                     # Fill missing values
                     df.loc[missing_mask, "daily_return"] = calculated_returns[
@@ -600,7 +602,9 @@ def get_daily_returns(
                 logger.info(
                     "No stored returns found in pnl_history, calculating from net_liquidation"
                 )
-                df["daily_return"] = df["net_liquidation"].pct_change()
+                df["daily_return"] = (
+                    df["net_liquidation"].ffill().pct_change(fill_method=None)
+                )
                 df["cumulative_return"] = (1 + df["daily_return"]).cumprod() - 1
                 # Set first record's cumulative_return to 0
                 if len(df) > 0:

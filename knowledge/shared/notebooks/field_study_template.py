@@ -85,7 +85,7 @@ fig = plot_time_series(
 # fig.savefig('charts/spy_tlt_timeseries.png', dpi=300)
 
 # %% Calculate returns
-returns = data.pct_change().dropna()
+returns = data.ffill().pct_change(fill_method=None).dropna()
 returns.columns = ["SPY_ret", "TLT_ret"]
 
 # %% Distribution analysis

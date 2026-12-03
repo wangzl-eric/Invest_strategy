@@ -39,7 +39,13 @@ STRATEGY = "strategy"
 
 def sixty_forty(spy: pd.Series, ief: pd.Series) -> pd.Series:
     """Daily returns of a daily-rebalanced 60% SPY / 40% IEF book (prices in)."""
-    r = pd.concat([spy.pct_change(), ief.pct_change()], axis=1).dropna()
+    r = pd.concat(
+        [
+            spy.ffill().pct_change(fill_method=None),
+            ief.ffill().pct_change(fill_method=None),
+        ],
+        axis=1,
+    ).dropna()
     return (0.6 * r.iloc[:, 0] + 0.4 * r.iloc[:, 1]).rename("60/40 SPY/IEF")
 
 

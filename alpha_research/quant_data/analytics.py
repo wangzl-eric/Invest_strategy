@@ -71,7 +71,7 @@ def calculate_returns(
     if isinstance(prices, pd.DataFrame):
         prices = prices["close"]
     if method == "simple":
-        return prices.pct_change(periods=periods)
+        return prices.ffill().pct_change(periods=periods, fill_method=None)
     if method == "log":
         return np.log(prices / prices.shift(periods))
     raise ValueError(f"Unknown method: {method!r}. Use 'simple' or 'log'.")

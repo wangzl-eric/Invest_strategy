@@ -93,6 +93,7 @@ from alpha_research.review.engine import (
     equal_weight_baseline,
     run_weights_backtest,
 )
+from alpha_research.review.frame_attrs import shared_attrs
 from alpha_research.review.ledger import (
     TrialLedger,
     derive_hypothesis_id,
@@ -153,12 +154,14 @@ def default_price_loader(tickers: List[str], start: str, end: str) -> pd.DataFra
     close = research.wide(bars, "close")
     opens = research.wide(bars, "open") * tr / close
     wide = tr
-    wide.attrs = {
-        "open": opens,
-        # Lets QC tell genuine late inception from a truncated history.
-        "inception": research.etf_inception(list(wide.columns)),
-        "verification": bars.attrs["verification"],
-    }
+    wide.attrs = shared_attrs(
+        {
+            "open": opens,
+            # Lets QC tell genuine late inception from a truncated history.
+            "inception": research.etf_inception(list(wide.columns)),
+            "verification": bars.attrs["verification"],
+        }
+    )
     return wide
 
 
@@ -200,15 +203,16 @@ def futures_returns_index(
     wide = pd.DataFrame(cols).sort_index()
     wide.index = pd.DatetimeIndex(wide.index)
     wide = wide.ffill()  # flat on a session the root did not settle; NaN before it
-    wide.attrs = {
-        "futures": dict(series),
-        "inception": {
-            r: wide[r].first_valid_index()
-            for r in wide.columns
-            if wide[r].notna().any()
-        },
-        "verification": list(verification or []),
+    inception = {
+        r: wide[r].first_valid_index() for r in wide.columns if wide[r].notna().any()
     }
+    wide.attrs = shared_attrs(
+        {
+            "futures": dict(series),
+            "inception": inception,
+            "verification": list(verification or []),
+        }
+    )
     return wide
 
 
@@ -873,7 +877,9 @@ def replay_drawdown(
     )
     benchmark_returns = None
     if manifest.benchmark and manifest.benchmark in prices.columns:
-        benchmark_returns = prices[manifest.benchmark].pct_change().dropna()
+        benchmark_returns = (
+            prices[manifest.benchmark].ffill().pct_change(fill_method=None).dropna()
+        )
     return review_drawdown(
         manifest, config, weights, primary, baseline, benchmark_returns
     )
@@ -1244,7 +1250,7 @@ def load_review_data(
     if prices is None or prices.empty:
         raise RuntimeError(f"price loader returned no data for {price_tickers}")
     # Hard research-clock cutoff, whatever the loader returned.
-    attrs = dict(prices.attrs)
+    attrs = shared_attrs(prices.attrs)  # whichever loader built the frame
     prices = prices.loc[: pd.Timestamp(end)]
     prices.attrs.update(attrs)
 
@@ -1297,7 +1303,9 @@ def _load_futures_book(
     etf = etf.copy()
     etf.attrs = {}
     wide = fut.join(etf, how="left")
-    wide.attrs = {**attrs, "inception": inception, "verification": verification}
+    wide.attrs = shared_attrs(
+        {**attrs, "inception": inception, "verification": verification}
+    )
     return wide
 
 
@@ -1631,7 +1639,9 @@ def run_review(
 
     benchmark_returns = None
     if manifest.benchmark and manifest.benchmark in prices.columns:
-        benchmark_returns = prices[manifest.benchmark].pct_change().dropna()
+        benchmark_returns = (
+            prices[manifest.benchmark].ffill().pct_change(fill_method=None).dropna()
+        )
 
     # Comprehensive return/risk metrics (always-on, dependency-light) + an
     # independent reference-loop cross-check of the vectorized engine.
@@ -2051,7 +2061,9 @@ def _portfolio_artifacts(
     )
     corr = None
     if allocator_attrs is not None:
-        mix_daily = sum(w * prices[t].pct_change() for t, w in mix.items())
+        mix_daily = sum(
+            w * prices[t].ffill().pct_change(fill_method=None) for t, w in mix.items()
+        )
         corr = correlation_payload(
             allocator_attrs["sleeve_returns"],
             primary.daily_returns.loc[first_target:],

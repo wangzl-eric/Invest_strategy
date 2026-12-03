@@ -140,11 +140,11 @@ def crisis_streams(
     if end is not None and not px.empty:
         px = px.loc[: pd.Timestamp(end)]
     if "SPY" in px.columns:
-        streams["SPY"] = px["SPY"].pct_change().dropna()
+        streams["SPY"] = px["SPY"].ffill().pct_change(fill_method=None).dropna()
         if "IEF" in px.columns:
             streams["60/40 SPY/IEF"] = sixty_forty(px["SPY"], px["IEF"])
     if benchmark and benchmark not in ("SPY",) and benchmark in px.columns:
-        streams[benchmark] = px[benchmark].pct_change().dropna()
+        streams[benchmark] = px[benchmark].ffill().pct_change(fill_method=None).dropna()
     return streams
 
 

@@ -303,7 +303,7 @@ class BacktestEngine:
             if not positions_full.empty
             else pd.Series(False, index=index)
         )
-        returns_full = equity_full.pct_change()
+        returns_full = equity_full.ffill().pct_change(fill_method=None)
         first_pos = index.get_loc(has_pos.idxmax()) if has_pos.any() else None
         if (
             first_pos is not None

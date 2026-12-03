@@ -60,7 +60,7 @@ def reference_returns(
     if not common:
         raise ValueError("no overlap between weights and prices")
     px = prices[common].sort_index()
-    rets = px.pct_change()
+    rets = px.ffill().pct_change(fill_method=None)
     targets = weights[common].sort_index().reindex(px.index).ffill()
 
     prev_eff = pd.Series(0.0, index=common)

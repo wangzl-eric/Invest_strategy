@@ -231,7 +231,7 @@ def sleeve_returns(
     sleeves: Mapping[str, pd.DataFrame], prices: pd.DataFrame
 ) -> pd.DataFrame:
     """Daily unit return of each sleeve: forward-filled weights held one bar."""
-    rets = prices.pct_change()
+    rets = prices.ffill().pct_change(fill_method=None)
     out = {}
     for name, w in sleeves.items():
         held = w.reindex(prices.index).ffill().shift(1)
@@ -247,7 +247,9 @@ def inverse_vol_sleeve(
 ) -> pd.DataFrame:
     """Equal risk per live ETF (weights ∝ 1/σ, sum 1); NaN before any ETF is live."""
     cols = [t for t in tickers if t in prices.columns]
-    sigma = prices[cols].pct_change().rolling(vol_window).std() * np.sqrt(TRADING_DAYS)
+    sigma = prices[cols].ffill().pct_change(fill_method=None).rolling(
+        vol_window
+    ).std() * np.sqrt(TRADING_DAYS)
     inv = 1.0 / sigma.where(sigma > 0)
     total = inv.sum(axis=1, min_count=1)
     return inv.div(total, axis=0)
@@ -387,7 +389,7 @@ def allocate(
     if missing:
         raise AllocatorError(f"no prices for sleeve instruments {missing}")
     srets = sleeve_returns(sleeves, prices)
-    irets = prices[instruments].pct_change()
+    irets = prices[instruments].ffill().pct_change(fill_method=None)
     budgets_in = np.array(
         [float((risk_budgets or {}).get(n, 1.0)) for n in names], dtype=float
     )
@@ -445,7 +447,12 @@ def allocate(
     # daily pass: drawdown tiers on the simulated NAV, targets issued on change
     first = min(base_rows)
     days = prices.index[prices.index >= first]
-    all_rets = prices.pct_change().reindex(columns=instruments + cash).fillna(0.0)
+    all_rets = (
+        prices.ffill()
+        .pct_change(fill_method=None)
+        .reindex(columns=instruments + cash)
+        .fillna(0.0)
+    )
     state = _TierState(limits.drawdown_tiers, rules)
     issued: Dict[pd.Timestamp, pd.Series] = {}
     held: Optional[pd.Series] = None

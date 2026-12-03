@@ -26,7 +26,10 @@ BREAKOUT_SCALARS = {10: 0.60, 20: 0.67, 40: 0.70, 80: 0.73, 160: 0.74, 320: 0.74
 
 def _price_vol(px: pd.DataFrame, span: int) -> pd.DataFrame:
     """Daily volatility in price units: EWMA std of returns × price (rows <= t)."""
-    return px.pct_change().ewm(span=span, min_periods=span).std() * px
+    return (
+        px.ffill().pct_change(fill_method=None).ewm(span=span, min_periods=span).std()
+        * px
+    )
 
 
 def _average(parts: Sequence[pd.DataFrame]) -> pd.DataFrame:

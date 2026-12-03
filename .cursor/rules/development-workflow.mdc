@@ -97,5 +97,5 @@ When adding new signals in `backtest_engine.py` or any strategy:
 ## Conda Environment
 
 - Name: `ibkr-analytics`
-- Python: `/Users/zelin/opt/anaconda3/envs/ibkr-analytics/bin/python`
+- Python: the `ibkr-analytics` env of the shell's conda (`docs/guides/python_env.md`)
 - Always set `PYTHONPATH` to the project root before running

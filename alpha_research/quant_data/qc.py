@@ -285,7 +285,7 @@ def run_price_qc(
             )
 
         # --- extreme returns -------------------------------------------------
-        rets = s.pct_change().dropna()
+        rets = s.ffill().pct_change(fill_method=None).dropna()
         n_extreme = int((rets.abs() > extreme_return_threshold).sum())
         if n_extreme > max_extreme_returns:
             report.findings.append(

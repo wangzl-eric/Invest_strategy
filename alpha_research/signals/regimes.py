@@ -70,7 +70,11 @@ def _state(cond: pd.Series, defined: pd.Series) -> pd.Series:
 
 
 def _corr_sb(d: _Data) -> pd.Series:
-    r = pd.DataFrame({"spy": d.etf("SPY"), "ief": d.etf("IEF")}).pct_change()
+    r = (
+        pd.DataFrame({"spy": d.etf("SPY"), "ief": d.etf("IEF")})
+        .ffill()
+        .pct_change(fill_method=None)
+    )
     c = r["spy"].rolling(63, min_periods=50).corr(r["ief"])
     return _state(c > 0, c)
 
@@ -100,7 +104,10 @@ def _drawdown(depth: float):
 
 def _bear_rebound(d: _Data) -> pd.Series:
     p = d.etf("SPY")
-    r12, r1 = p.pct_change(252), p.pct_change(21)
+    filled = p.ffill()
+    r12, r1 = filled.pct_change(252, fill_method=None), filled.pct_change(
+        21, fill_method=None
+    )
     return _state((r12 < 0) & (r1 > 0.05), r12 + r1)
 
 
@@ -120,12 +127,12 @@ def _inverted(d: _Data) -> pd.Series:
 
 def _inflation(d: _Data) -> pd.Series:
     cpi = d.fred_obs("CPIAUCSL")
-    yoy = d.daily(cpi.pct_change(12))
+    yoy = d.daily(cpi.ffill().pct_change(12, fill_method=None))
     return _state(yoy > 0.04, yoy)
 
 
 def _qe(d: _Data) -> pd.Series:
-    g = d.daily(d.fred_obs("WALCL").pct_change(13))
+    g = d.daily(d.fred_obs("WALCL").ffill().pct_change(13, fill_method=None))
     return _state(g > 0.02, g)
 
 

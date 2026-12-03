@@ -736,6 +736,9 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
+A native Apple-silicon Python 3.12 environment sits beside this one; it is not the default yet:
+[docs/guides/python_env.md](docs/guides/python_env.md).
+
 ### 2. Configure
 
 ```bash

@@ -448,7 +448,10 @@ def sixty_forty_returns(close: pd.DataFrame) -> Optional[pd.Series]:
     (the price-based mix ``review.portfolio_benchmark`` uses); None without both."""
     if not set(SIXTY_FORTY) <= set(close.columns):
         return None
-    return sum(w * close[t].pct_change() for t, w in SIXTY_FORTY.items())
+    return sum(
+        w * close[t].ffill().pct_change(fill_method=None)
+        for t, w in SIXTY_FORTY.items()
+    )
 
 
 def save_review_series(
@@ -472,7 +475,7 @@ def save_review_series(
 
     arrays = {
         "net": net.to_numpy(dtype="float32"),
-        "bench": aligned(benchmark.pct_change()),
+        "bench": aligned(benchmark.ffill().pct_change(fill_method=None)),
     }
     if sixty_forty is not None:
         arrays["mix6040"] = aligned(sixty_forty)
