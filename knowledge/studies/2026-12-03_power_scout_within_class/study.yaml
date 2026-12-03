@@ -1,0 +1,15 @@
+id: 2026-12-03_power_scout_within_class
+date: 2026-12-03
+title: "Power scout round 2: momentum and the 52-week high ranked within asset class"
+question: "Ranked within asset class, does 12-1 momentum (104 core ETFs) or nearness to the 52-week high (77 equity ETFs) reach a calibrated power of 0.20 at its sourced IC against a null-centred bar?"
+status: active
+kind: study
+data_cutoff: 2021-12-31
+inputs:
+  - name: "yfinance daily total returns, 104 core ETFs (shape only - start dates, vol, correlation)"
+    source: lake yfinance etf_us, via knowledge.shared.eda.data.load_etf_panel, clock 2021-12-31
+    check: unverified
+report: null
+ideas: []
+verdict: ""
+next_step: "run W1 and W6 per scout_plan.md (G43)"

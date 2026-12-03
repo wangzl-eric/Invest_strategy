@@ -9,6 +9,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
 | [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_ml_signal_demo/report.md) | — |
 | [Power scout: which lens can a test see?](2026-12-03_power_scout/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout/report.md) | — |
+| [Power scout round 2: momentum and the 52-week high ranked within asset class](2026-12-03_power_scout_within_class/) | 2026-12-03 | active | 2021-12-31 | — | — |
 | [EDA: carry across futures classes](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_cross_asset_carry/eda_plan.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
@@ -61,6 +62,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | yfinance daily total returns, 114 lake ETFs (shape only - start dates, vol, correlation) | lake yfinance etf_us, via knowledge.shared.eda.data.load_etf_panel, clock 2021-12-31 | unverified |
 | CME futures held-contract returns, 12 roots (shape only) | lake databento futures_chain cme, continuous_returns(continuous(root)) (FUT-KI-5 workaround), to 2021-12-31 | unverified |
+
+## Power scout round 2: momentum and the 52-week high ranked within asset class
+
+`2026-12-03_power_scout_within_class` · active · data to 2021-12-31
+
+- **Question**: Ranked within asset class, does 12-1 momentum (104 core ETFs) or nearness to the 52-week high (77 equity ETFs) reach a calibrated power of 0.20 at its sourced IC against a null-centred bar?
+- **Verdict**: —
+- **Next step**: run W1 and W6 per scout_plan.md (G43)
+
+| Input | From | Check |
+|---|---|---|
+| yfinance daily total returns, 104 core ETFs (shape only - start dates, vol, correlation) | lake yfinance etf_us, via knowledge.shared.eda.data.load_etf_panel, clock 2021-12-31 | unverified |
 
 ## EDA: carry across futures classes
 
