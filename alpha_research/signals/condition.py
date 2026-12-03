@@ -680,7 +680,7 @@ def book_backtests(
     cols = list(base.universe) + list(base.cash_instruments)
     tr = bundle.etf("tr_index")
     adj = bundle.etf("open") * tr / bundle.etf("close")
-    rf = risk_free_daily(bundle, tr.index) * 360.0 / TRADING_DAYS  # per session
+    rf = risk_free_daily(bundle, tr.index)  # per session (G6: already / 252)
     fee = COST_MODELS[base.cost_model]
     kw: Dict[str, Any] = {"cost_bps": base.slippage_bps}
     if fee is not None:

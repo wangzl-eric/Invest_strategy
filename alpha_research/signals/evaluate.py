@@ -98,13 +98,26 @@ def label_rf(
 
 
 def risk_free_daily(bundle: SignalBundle, index: pd.DatetimeIndex) -> pd.Series:
-    """DTB3 (annual %, PIT by availability) as a daily simple rate; 0 when absent."""
+    """DTB3 (annual %, PIT by availability) as a rate per trading session; 0 when absent.
+
+    The rate is applied once per session (``forward_excess_returns`` takes ``h`` of
+    them, long books one per bar), so it is the annual rate over ``TRADING_DAYS``:
+    DTB3 4.00 gives 0.04 / 252 = 0.000159 a session and 4.00% over a year of 252
+    sessions. Until 2026-12-03 (RF-TEAM G6) this divided by 360, the calendar-day
+    rate of DTB3's actual/360 discount basis, but applied it per session, so the
+    screen took off 252/360 = 70% of the rate. Same convention as the review
+    (``review/pipeline.py``) and the native engine. The calendar-day accrual,
+    actual/360 over 365 days, is 365/360 of the rate a year; /252 leaves out that
+    1.4% of the rate (about 2 bp a year at DTB3 1.3%).
+    """
     try:
         dtb3 = bundle.macro()["DTB3"]
     except KeyError:
         return pd.Series(0.0, index=index)
     return (
-        dtb3.reindex(index.union(dtb3.index)).ffill().reindex(index) / 100.0 / 360.0
+        dtb3.reindex(index.union(dtb3.index)).ffill().reindex(index)
+        / 100.0
+        / TRADING_DAYS
     ).fillna(0.0)
 
 

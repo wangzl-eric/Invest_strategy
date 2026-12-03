@@ -133,3 +133,28 @@ def test_evaluate_payload_shape():
     assert "quantile_spread" in out["portfolios"]
     ts = evaluate(_manifest(scope="time_series"), b, b.curve("carry"))
     assert ts["gate_statistic"] == "ic" and "long_flat" in ts["portfolios"]
+
+
+# 2026-12-03 (RF-TEAM G6): known answer that pins the risk-free day count.
+def test_risk_free_daily_is_annual_rate_per_trading_session():
+    """DTB3 4.00 (annual %) is 0.04 / 252 a session; 252 sessions take off 4.00%.
+
+    The screen applies the rate once per session (h of them in a label), so a
+    calendar-day rate (/ 360) would take off only 252 / 360 = 70% of it.
+    """
+    from alpha_research.signals.bundle import SignalBundle
+    from alpha_research.signals.evaluate import label_rf, risk_free_daily
+
+    idx = pd.bdate_range("2024-01-02", periods=300)
+    fred = pd.DataFrame({"DTB3": [4.00]}, index=[pd.Timestamp("2023-12-29")])
+    b = SignalBundle(research_clock=idx[-1], data={"fred": {"value": fred}})
+    rf = risk_free_daily(b, idx)
+    assert rf.iloc[0] == pytest.approx(0.04 / 252)  # 0.000158730 a session
+    assert rf.iloc[:252].sum() == pytest.approx(0.04)  # one year of sessions
+    # a 21-session label takes off 21 sessions of rf: 0.3333%, not 0.2333%
+    adj = pd.DataFrame({"A": np.ones(len(idx))}, index=idx)
+    fwd = forward_excess_returns(adj, rf, 21)
+    assert fwd["A"].iloc[0] == pytest.approx(-21 * 0.04 / 252)
+    assert label_rf(b, idx, "futures").eq(0.0).all()
+    no_rf = SignalBundle(research_clock=idx[-1], data={"etf_bars": {"close": adj}})
+    assert risk_free_daily(no_rf, idx).eq(0.0).all()
