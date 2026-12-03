@@ -43,8 +43,8 @@ One row at least per link and per failure condition of the thesis. `check` is th
 | `vix_term_bursts` | trace | Forced selling shows as short bursts of an inverted VIX curve, and the ETFs' own vol moves with VIX | days with VIX/VIX3M above 1, burst count and lengths; correlation of each ETF's 21-session realised vol with VIX, 2008-01 to 2025-09-30 | bursts mostly under 15 sessions; correlation above 0.5 for equity ETFs | no bursts, or ETF vol unrelated to VIX for equity ETFs (correlation under 0.2) | descriptive |
 | `trend_flip_rates` | trace | Slow trend changes sign a few times a year, fast trend more often; the plain rules' turnover sets the cost bar | flips per year of the plain fast rule (EWMAC 16/64) and the plain slow rule (252-session return), per ETF; implied cost drag at 1x costs from turnover only (no returns) | slow 1–3 flips a year; fast 4–12 | fast flips above 20 a year in most ETFs (daily trend is noise) | descriptive |
 | `drift_bar` | returns | A long-only timer must beat each ETF's own drift: the share of up 10-session windows is the bar | per ETF, mean daily excess return over DTB3 and the share of positive 10-session excess returns, unconditional (not grouped by any signal), 2008-01 to 2021-12-31 | share 0.52–0.60; a long book earns most of the return | — (sets the bar, cannot refute) | descriptive |
-| `p7_direction_timing` | returns | After an up-trend reading, the ETF's next 10 sessions beat its drift | P7-1 (§4) | pooled within-ETF slope $t$ above 1.645, timing IC about 0.01 | slope $t$ at or below 0, or inside the drift-only null's 90% band | predictive |
-| `p7_sizing_slope` | returns | Returns do not rise with predicted vol, so a smaller size when predicted vol is high costs no return | P7-2 (§4) | slope of forward return on size about 0 or positive | slope $t$ below −1.645 (returns are high exactly when the model cuts size: spikes followed at once by rebounds) | predictive |
+| `p7_direction_timing` | returns | After an up-trend reading, the ETF's next 10 sessions beat its drift | P7-1 (§4) | pooled within-ETF slope $t$ above $c_1$ (§4), timing IC about 0.01 | slope $t$ at or below 0, or inside the drift-only null's 90% band | predictive |
+| `p7_sizing_slope` | returns | Returns do not rise with predicted vol, so a smaller size when predicted vol is high costs no return | P7-2 (§4) | slope of forward return on size about 0 or positive | slope $t$ below the 5th percentile of its null (§4) (returns are high exactly when the model cuts size: spikes followed at once by rebounds) | predictive |
 | `p7_strategy_after_costs` | returns | The combined book beats the same average exposure held all the time, after 1x costs at daily turnover with the 30-day hold applied | P7-3 (§4) | spanning alpha versus baseline B1 with $t$ above 1.645 after 1x costs | alpha $t$ at or below 0 after 1x costs (theme stop condition 3) | predictive |
 | `failure_bear_rebound` | failure:`bear_rebound` | Trend rules are whipsawed at V-shaped turns | share of the plain fast and slow rules' flips that fall on `bear_rebound` days against the share of all days in that state; flips only, no returns | flips over-represented in `bear_rebound` | — (describes exposure) | descriptive |
 | `failure_vol_spike` | failure:`vol_spike` | Vol sizing cuts size in spikes; if spikes reverse at once, the cut sells the low | days in `vol_spike`; the plain vol-target size (B3) in and after them; no returns | size about halves in spikes | — (the return side is P7-2) | descriptive |
@@ -78,9 +78,9 @@ training period only: the tool cuts the score and the returns at 2021-12-31 and 
 clock (DX52). A card whose data start after that date has no look to run. Write each as
 `- P7-<n>: <question>, horizon <h> sessions, <cross_sectional | time_series>`, or write `none`.
 
-- P7-1: does the direction model's out-of-sample score, less its ETF's training base rate, predict the ETF's next-10-session excess return over cash, pooled within ETF, 2012-01 to 2021-12-31, horizon 10 sessions, time_series
-- P7-2: does the sizing model's out-of-sample size $s_{i,t}$ predict the ETF's next-10-session excess return (expected about zero or positive), pooled within ETF, 2012-01 to 2021-12-31, horizon 10 sessions, time_series
-- P7-3: does the combined weight $w_{i,t} = d_{i,t} s_{i,t}$ predict the ETF's next-10-session excess return, pooled within ETF, with the book's spanning alpha against the baselines after 1x costs and the 30-day hold reported from the same weights, 2012-01 to 2021-12-31, horizon 10 sessions, time_series
+- P7-1: does the direction model's out-of-sample score, less its ETF's training base rate, predict the ETF's next-10-session excess return over cash, pooled within ETF, 2012-01 to 2021-12-31, horizon 10 sessions, time_series (pooled_within)
+- P7-2: does the sizing model's out-of-sample size $s_{i,t}$ predict the ETF's next-10-session excess return (expected about zero or positive), pooled within ETF, 2012-01 to 2021-12-31, horizon 10 sessions, time_series (pooled_within)
+- P7-3: does the combined weight $w_{i,t} = d_{i,t} s_{i,t}$ predict the ETF's next-10-session excess return, pooled within ETF, with the book's spanning alpha against the baselines after 1x costs and the 30-day hold reported from the same weights, 2012-01 to 2021-12-31, horizon 10 sessions, time_series (pooled_within)
 
 **Family and counting.** All three looks go to family `ts_momentum`. The family already holds three
 rows (IDEA-037's `tsmom_12_1`, `ewmac_multi`, `breakout_multi`), and G38's one real-data look
@@ -92,11 +92,31 @@ overlap this card's (12-1 momentum, realised vol, VIX). A later screen of this c
 (Spearman), per-ETF slope $t$ (median and the share above 0), the result for the exempt group and the
 held group separately (counts only), and the real statistic's percentile in the drift-only null (§7).
 
-**Tool note.** `predictive.run_look` with `time_series` scope reads one series (it takes the first
-column of a panel). Before the first look, a separate, tested commit adds pooled panel support to it:
-within-ETF demeaned slope, standard errors clustered by date with Newey-West lag = horizon, the
-single-series path unchanged. If the lead prefers no change to the shared tool, the looks wait for the
-lead's word.
+**Mode (settled 2026-12-03 12:52 SGT, before any data run).** All three looks run through
+`predictive.run_look` with `scope="time_series"` and `pooling="pooled_within"` (added in commit c4bfc78,
+lead's go 12:50): score and forward return demeaned within each ETF, so each ETF's drift and any
+static tilt between ETFs stay out (they belong to the baselines); pooled slope over all ETF-dates;
+Driscoll–Kraay $t$ (moments summed across ETFs per date, Newey–West lag = 10). The ledger row carries
+the tool's normal-tail $p$-value, unchanged.
+
+**Reading rule: the critical value comes from our own null, not 1.645 (lead's instruction 2026-12-03).**
+On synthetic panels (cross-ETF correlation 0.6, horizon 10, score persistence 0.95, 1,000 dates, 20
+ETFs, 200 seeds) the Driscoll–Kraay $t$ rejected 7.5% at a nominal 5%. So each look is read against
+$c_k$, the 95th percentile of its own null $t$ at the real setup, fixed before any real look:
+- **Null panels:** 1,000 seeds, the real panel shape of the test window (each ETF's real dates,
+  2012-01 to 2021-12-31, daily), horizon 10, returns with no timing: each ETF's real mean daily excess
+  return, a GARCH(1,1) volatility path as in §8, and a common factor set so the median pairwise
+  correlation of daily returns equals the real one (2008–2021, an unconditional statistic of returns
+  alone, read in the descriptive step).
+- **Null scores:** for look $k$, a score with the persistence (median lag-1 autocorrelation within ETF)
+  and the median cross-ETF correlation of that look's score in the §8 strength-0 synthetic worlds,
+  which run through the exact pipeline before any real look. P7-1 uses the direction score, P7-2 the
+  size, P7-3 the combined weight.
+- **Rule:** $c_k$ = the 95th percentile of the 1,000 null $t$ (for P7-2, whose refutation is on the low
+  side, also the 5th percentile). A look's result "passes" only if its $t$ is above $c_k$; if $c_k$ is
+  below 1.645, 1.645 is used. $c_1, c_2, c_3$ go into `eda.md` with the seeds before the first look.
+  The spanning-alpha $t$ of P7-3 (one book return series, Newey–West) keeps 1.645 and is read with the
+  B4 drift-only null percentile beside it.
 
 ## 5. Labels, overlap and the split
 
@@ -120,17 +140,24 @@ lead's word.
 
 ## 6. The two models, fixed now
 
-**Open, pending the owner (lead's note 2026-12-03 12:39; amended before any data run).** How the models
-are trained across ETFs is the owner's choice and is left open here:
-- pooled (the lead's recommended default): one shared direction model and one shared sizing model across
-  the 104, trend features scaled by each ETF's own volatility, plus an asset-class tag;
-- one model per asset class;
-- one model per ETF.
-The text below is written for the pooled design. When the owner's answer arrives, this section is
-amended once, dated, still before any real-data run, and the synthetic power check (§8) runs on the
-chosen design only.
+**Pooling, settled by the owner (2026-12-03, through the lead: "G39 也用 104 只一起训练吗？推荐：一起训练。"
+→ "好的"; amended before any data run).** One shared direction model and one shared sizing model,
+trained on all 104 ETFs together; trend features scaled by each ETF's own volatility; an asset-class tag
+as one input; each ETF still gets its own daily signal and size.
 
-**Direction model.** LightGBM classifier, one model pooled over all ETFs (pending the owner, above), no ticker feature; an asset-class tag only if the owner picks the pooled design. Features
+**The asset-class tag.** The `bucket` field of `config/universe/core_etfs.yaml` holds one ETF per bucket
+(104 buckets), so as a feature it would be a ticker identifier and would let the trees learn each ETF's
+drift. The tag is therefore a fixed grouping of the buckets into six classes, written here before any
+data: `rates` (9: ust_short, ust_belly, ust_intermediate, ust_long, ust_strips, tips, mbs, munis,
+us_aggregate), `credit` (8: ig_credit, hy_credit, em_debt_usd, em_local_debt, bank_loans, convertibles,
+preferreds, floating_rate), `commodities` (10: gold, silver, crude_oil, copper, agriculture,
+broad_commodity, natural_gas, wheat, platinum, palladium), `equity_us_broad_style` (11: us_equity_large,
+us_equity_small, us_quality, us_min_vol, us_value, us_small_value, us_growth, us_momentum, us_dividend,
+us_midcap, us_equal_weight), `equity_international` (27: the country and region buckets, with
+china_internet), `equity_us_sector_theme` (39: every other bucket, the US sectors, industries and
+themes). It enters both models as a categorical feature.
+
+**Direction model.** LightGBM classifier, one model pooled over all ETFs, no ticker feature, the asset-class tag as an input. Features
 (all from total-return closes up to $t$, trend measures divided by the ETF's trailing 63-session vol where
 they are price differences):
 
@@ -140,11 +167,11 @@ they are price differences):
 - breakout position $(P_t - \min_N)/(\max_N - \min_N)$ at $N$ = 20 and 120;
 - fast/slow disagreement: 1 if the 21-session and 252-session returns have opposite signs.
 
-No volatility, VIX or macro feature enters the direction model. Settings: 300 trees, learning rate
+Apart from the asset-class tag, no volatility, VIX or macro feature enters the direction model. Settings: 300 trees, learning rate
 0.03, 7 leaves, at least 500 rows per leaf, feature fraction 0.8, bagging fraction = mean uniqueness,
 seed 0. Output $p_{i,t}$; $d_{i,t} = 1$ if $p_{i,t} > 0.5$ (expected excess return above zero), else 0.
 
-**Sizing model.** LightGBM regressor, pooled (pending the owner, above), no ticker feature, predicting the sizing label (log
+**Sizing model.** LightGBM regressor, pooled over all ETFs, no ticker feature, the asset-class tag as an input, predicting the sizing label (log
 realised vol over the next 10 sessions). Features: log VIX, VIX/VIX3M (FRED VIXCLS and VXVCLS through
 `get_data` with the default `pit=True`), the ETF's log realised vol over 5, 21, 63 and 252 sessions,
 the ratio of 5- to 63-session vol, and 21-session downside semivol. Settings as the direction model
@@ -186,7 +213,7 @@ costs and hold), on the real calendar and the real panel shape (each ETF's real 
 - **Planted strengths:** $\kappa$ set so the timing IC at 10 sessions, beyond drift, is **0, 0.005, 0.01
   and 0.02** (calibrated once on a long pilot path). 0 is the drift-only null; **0.01 is the plausible
   strength** (the card's written prior); 20 seeds each.
-- **Pass in a world:** P7-1 slope $t \ge 1.645$ and P7-3 spanning alpha against B1 with $t \ge 1.645$
+- **Pass in a world:** P7-1 slope $t$ above $c_1$ (§4: the strength-0 worlds run first, give the score's persistence and cross-ETF correlation, the 1,000 null panels then give $c_1$, and every strength is read against it) and P7-3 spanning alpha against B1 with $t \ge 1.645$
   after 1x costs and the hold.
 - **Readouts:** power at each strength (share of seeds passing), the false-positive rate at strength 0
   (must be at most 0.10, or the standard errors are fixed before any real look), and turnover and cost
