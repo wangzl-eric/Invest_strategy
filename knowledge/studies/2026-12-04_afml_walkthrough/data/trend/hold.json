@@ -1,0 +1,121 @@
+{
+ "panel_etfs": 104,
+ "panel_etfs_with_hold": 60,
+ "with_hold": {
+  "primary": {
+   "all": {
+    "cagr": 0.02,
+    "sharpe_net": 0.07,
+    "max_drawdown": -0.41,
+    "avg_exposure": 0.94,
+    "turnover_per_year": 4.76
+   },
+   "to_2021": {
+    "cagr": 0.02,
+    "sharpe_net": 0.12,
+    "max_drawdown": -0.41,
+    "avg_exposure": 0.94,
+    "turnover_per_year": 4.73
+   },
+   "seen_2022on": {
+    "cagr": 0.02,
+    "sharpe_net": -0.21,
+    "max_drawdown": -0.13,
+    "avg_exposure": 0.95,
+    "turnover_per_year": 4.86
+   }
+  },
+  "gate_logistic": {
+   "all": {
+    "cagr": 0.02,
+    "sharpe_net": 0.08,
+    "max_drawdown": -0.37,
+    "avg_exposure": 0.96,
+    "turnover_per_year": 7.74
+   },
+   "to_2021": {
+    "cagr": 0.02,
+    "sharpe_net": 0.13,
+    "max_drawdown": -0.37,
+    "avg_exposure": 0.98,
+    "turnover_per_year": 7.34
+   },
+   "seen_2022on": {
+    "cagr": 0.02,
+    "sharpe_net": -0.26,
+    "max_drawdown": -0.11,
+    "avg_exposure": 0.89,
+    "turnover_per_year": 9.44
+   }
+  },
+  "gate_hgb": {
+   "all": {
+    "cagr": 0.03,
+    "sharpe_net": 0.16,
+    "max_drawdown": -0.33,
+    "avg_exposure": 0.97,
+    "turnover_per_year": 8.85
+   },
+   "to_2021": {
+    "cagr": 0.03,
+    "sharpe_net": 0.22,
+    "max_drawdown": -0.33,
+    "avg_exposure": 0.98,
+    "turnover_per_year": 8.76
+   },
+   "seen_2022on": {
+    "cagr": 0.02,
+    "sharpe_net": -0.22,
+    "max_drawdown": -0.14,
+    "avg_exposure": 0.92,
+    "turnover_per_year": 9.26
+   }
+  },
+  "sized_logistic": {
+   "all": {
+    "cagr": 0.01,
+    "sharpe_net": 0.01,
+    "max_drawdown": -0.5,
+    "avg_exposure": 0.97,
+    "turnover_per_year": 13.0
+   },
+   "to_2021": {
+    "cagr": 0.01,
+    "sharpe_net": 0.05,
+    "max_drawdown": -0.5,
+    "avg_exposure": 1.03,
+    "turnover_per_year": 13.52
+   },
+   "seen_2022on": {
+    "cagr": 0.01,
+    "sharpe_net": -0.44,
+    "max_drawdown": -0.08,
+    "avg_exposure": 0.72,
+    "turnover_per_year": 10.8
+   }
+  },
+  "sized_hgb": {
+   "all": {
+    "cagr": 0.02,
+    "sharpe_net": 0.12,
+    "max_drawdown": -0.62,
+    "avg_exposure": 0.98,
+    "turnover_per_year": 14.03
+   },
+   "to_2021": {
+    "cagr": 0.02,
+    "sharpe_net": 0.16,
+    "max_drawdown": -0.62,
+    "avg_exposure": 1.04,
+    "turnover_per_year": 14.95
+   },
+   "seen_2022on": {
+    "cagr": 0.02,
+    "sharpe_net": -0.32,
+    "max_drawdown": -0.08,
+    "avg_exposure": 0.72,
+    "turnover_per_year": 10.1
+   }
+  }
+ }
+}

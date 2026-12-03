@@ -695,6 +695,9 @@ def calendar_shift(
 
     Each group's decision on a day is that of its latest event (back-filled before the first). One offset
     per draw for the whole panel, so decisions stay clustered in time and across ETFs as the model's are.
+
+    Found after the real-data runs (plan.md s.19b): filling across long gaps without an event of that side
+    makes the drawn share time-weighted, so it does NOT keep each side's keep share. Not a side-matched null.
     """
     groups, gi = np.unique(group, return_inverse=True)
     day = np.minimum(day, n_days - 1)

@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | active | 2025-09-30 | — | — |
+| [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
 | [EDA: IDEA-072 12-1 momentum within asset class](2026-12-03_eda_idea072_momentum_within_class/) | 2026-12-03 | active | 2025-09-30 | [eda_plan.md](2026-12-03_eda_idea072_momentum_within_class/eda_plan.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
 | [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_ml_signal_demo/report.md) | — |
@@ -30,11 +30,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test
 
-`2026-12-04_afml_walkthrough` · active · data to 2025-09-30
+`2026-12-04_afml_walkthrough` · complete · data to 2025-09-30
 
 - **Question**: What does the whole AFML meta-label pipeline (CUSUM events, triple barrier, uniqueness weights, walk-forward meta-models, bet size, book) do step by step on real ETF daily data to 2025-09-30?
-- **Verdict**: —
-- **Next step**: run the walkthrough per plan.md
+- **Verdict**: walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19
+- **Next step**: owner reads page.html and report.md; any card on these primaries fixes side-leak, a side-matched clustered null and next-close fills before looking
 
 | Input | From | Check |
 |---|---|---|
