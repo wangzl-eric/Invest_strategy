@@ -109,7 +109,8 @@ The settings are written here once. Block 1 does not tune them: the synthetic ru
 All of these are measured on real data at or before 2021-12-31. Each synthetic TR earns the real cash rate plus noise, so the excess drift is zero. The macro features are the real series. Features, labels, CV, models and metrics then run through the exact code used in block 2.
 
 **Planted signals** (each in its own world; 20 seeds per world):
-- **Cross-section, true IC 0, 0.03, 0.06.** Next month's return gets $b\,z_{i,t}\,\sigma_{i,m}$, where $z$ is the normal score of the cross-sectional rank of `mom_12_1` at $t$ (computed on the synthetic path), $\sigma_{i,m}$ the monthly vol, and $b$ the target IC. The realised oracle IC of $z$ is reported for each seed.
+- **Cross-section, true IC 0, 0.03, 0.06.** Next month's return gets $b\,z_{i,t}\,\sigma_{i,m}$, where $z$ is the normal score of the cross-sectional rank of `mom_12_1` at $t$ (computed on the synthetic path) and $\sigma_{i,m}$ the monthly vol. The realised oracle IC of $z$ is reported for each seed.
+  - *Changed 2026-12-03, block 1, before block 2, synthetic only:* $b$ = target IC × a scale. With $b$ equal to the target, the oracle rank IC came out about 1.7 times the target (0.103 at $b$ 0.06), because the correlated common part of the noise does not move cross-sectional ranks. The scale is set so the mean oracle IC on calibration seeds 900–904 (not evaluation seeds) equals the target. The model settings are unchanged.
 - **Meta, hit-rate uplift 0, 4, 8 points.** On trend-on cells, next month's return gets $\pm d\,\sigma_{i,m}$: $+d$ when `mom_1m` > 0, $-d$ otherwise, with $d = \Phi^{-1}(0.5 + u)$. A rule that keeps exactly the `mom_1m` > 0 cells then has a hit rate about $u$ above 0.5. The realised oracle uplift is reported for each seed.
 - The IC-0 and uplift-0 worlds are the same pure-noise world. Both targets are run on it.
 

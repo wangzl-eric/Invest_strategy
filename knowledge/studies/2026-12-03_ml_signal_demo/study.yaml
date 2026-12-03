@@ -17,4 +17,4 @@ inputs:
 report: plan.md
 ideas: []
 verdict: ""
-next_step: "block 1: synthetic calibration through the fixed pipeline; block 2: one real-data look to 2021-12-31; block 3: report, notebooks, interactive page"
+next_step: "block 1 done (synthetic: detection 0.65-0.85 at the strongest plants, 0.10-0.50 at the weaker; noise p95 OOS IC about 0.026-0.029); block 2: one real-data look to 2021-12-31; block 3: report, notebooks, interactive page"
