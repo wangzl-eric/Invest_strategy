@@ -1,5 +1,6 @@
 """Result tables from the saved runs (no data is read, nothing is fitted)."""
 
+import json
 from pathlib import Path
 
 import control
@@ -74,6 +75,33 @@ def family_reads() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def false_positives(cells: pd.DataFrame, reads_table: pd.DataFrame) -> dict:
+    """How many claims to expect with no effect at all (amendment 4 s.3).
+
+    A claim needs the rule (lo > 0 in both models) and each real value above >= 19 of 20 label-shift
+    values (rank 1 or 2 of 21 per model: 2/21 each under no effect), so its rate is at most the smaller
+    of the two rates. The rule's own rate comes from the label-shift draws and from the control at IC 0.
+    """
+    n = len(reads_table)
+    read = reads_table[["primary", "side"]].drop_duplicates()
+    ctl = cells[cells["kind"] == "etf"].merge(read, on=["primary", "side"])
+    rule_null = float(reads_table["null_rule_passes_of_20"].sum() / (20 * n))
+    rule_ctl = float(ctl["found_ic_0"].sum() / (20 * len(ctl)))
+    line = 2 / 21
+    return {
+        "reads": n,
+        "cells": len(read),
+        "claims": int(reads_table["informative"].sum()),
+        "rule_rate_label_shift": rule_null,
+        "rule_false_in_control_ic0": int(ctl["found_ic_0"].sum()),
+        "control_ic0_draws": int(20 * len(ctl)),
+        "null_line_rate_one_model": line,
+        "expected_claims_upper_label_shift": n * min(rule_null, line),
+        "expected_claims_upper_control": n * min(rule_ctl, line),
+        "expected_claims_upper_at_1_in_20": n * min(1 / 20, line),
+    }
+
+
 def auc_table() -> pd.DataFrame:
     rows = []
     for p in PRIMARIES:
@@ -91,8 +119,11 @@ def main() -> None:
     control_cells().to_csv(DATA / "control_cells.csv", index=False)
     if not (DATA / "trend").exists():
         return
-    family_reads().to_csv(DATA / "family_reads.csv", index=False, float_format="%.6g")
+    reads_table = family_reads()
+    reads_table.to_csv(DATA / "family_reads.csv", index=False, float_format="%.6g")
     auc_table().to_csv(DATA / "auc_all.csv", index=False, float_format="%.6g")
+    fp = false_positives(control_cells(), reads_table)
+    (DATA / "false_positives.json").write_text(json.dumps(fp, indent=1) + "\n")
 
 
 if __name__ == "__main__":

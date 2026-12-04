@@ -30,5 +30,13 @@
   "read": "families b, c1, d paired with meta-labels, sides ['long'], OOS from 2006",
   "data_to": "2021-12-31",
   "code_commit": "d92d466"
+ },
+ {
+  "n": 5,
+  "at": "2026-12-04 15:46",
+  "step": "control new primaries",
+  "read": "real labels with a synthetic feature; only its importance read",
+  "data_to": "2021-12-31",
+  "code_commit": "7d1d2b4"
  }
 ]
