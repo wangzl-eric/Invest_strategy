@@ -75,10 +75,31 @@ def load(clock: str = CLOCK_TRAIN) -> dict:
     }
 
 
-def buckets() -> dict:
+# core_etfs.yaml holds one ETF per bucket (theme), so "peers" are these asset classes (plan.md s.12)
+CLASSES = {
+    "us_style": "us_equity_large us_equity_small us_quality us_min_vol us_value us_small_value us_growth "
+    "us_momentum us_dividend us_midcap us_equal_weight",
+    "us_industry": "tech financials energy health_care industrials consumer_discretionary consumer_staples "
+    "utilities materials real_estate communication semiconductors software internet cybersecurity cloud "
+    "robotics_ai banks regional_banks insurance biotech medical_devices homebuilders retail "
+    "aerospace_defense transports oil_gas_ep oil_services midstream_mlp gold_miners junior_gold_miners "
+    "silver_miners copper_miners metals_mining uranium_nuclear clean_energy lithium_battery "
+    "infrastructure agribusiness",
+    "country": "dev_ex_us_equity em_equity japan_equity europe_equity india_equity china taiwan korea "
+    "brazil mexico canada uk germany france switzerland australia hong_kong south_africa singapore italy "
+    "spain latin_america asia_ex_japan vietnam saudi_arabia indonesia china_internet",
+    "bond": "ust_short ust_belly ust_intermediate ust_long ust_strips tips ig_credit hy_credit em_debt_usd "
+    "em_local_debt mbs munis floating_rate bank_loans convertibles preferreds us_aggregate",
+    "commodity": "gold silver crude_oil copper agriculture broad_commodity natural_gas wheat platinum "
+    "palladium",
+}
+
+
+def peer_classes() -> dict:
     path = HERE.parents[2] / "config" / "universe" / "core_etfs.yaml"
     doc = yaml.safe_load(path.read_text())
-    return {e["ticker"]: e["bucket"] for e in doc["etfs"] if e["role"] == "core"}
+    cls = {b: name for name, names in CLASSES.items() for b in names.split()}
+    return {e["ticker"]: cls[e["bucket"]] for e in doc["etfs"] if e["role"] == "core"}
 
 
 def coverage(data: dict) -> dict:
@@ -163,7 +184,7 @@ def etf_features(data: dict) -> dict:
         out["beta63"].loc[s.index, t] = r.rolling(63).cov(m) / m.rolling(63).var()
         out["corr63"].loc[s.index, t] = r.rolling(63).corr(m)
     r21 = np.log(tr / tr.shift(21))
-    groups = pd.Series(buckets()).reindex(tr.columns)
+    groups = pd.Series(peer_classes()).reindex(tr.columns)
     assert groups.notna().all()
     for _, names in groups.groupby(groups):
         cols = list(names.index)

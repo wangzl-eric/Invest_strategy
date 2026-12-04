@@ -3,10 +3,13 @@
 import argparse
 import json
 import subprocess
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
 import control
+import evaluate
+import fam_d
 import feats
 import numpy as np
 import pandas as pd
@@ -135,10 +138,67 @@ def run_control() -> None:
     print(table.to_string(index=False))
 
 
+def control_gate() -> pd.DataFrame:
+    """Plan s.6: etf-shaped IC 0.05 found >= 16/20 and IC 0 falsely found <= 2/20, both primaries and sides."""
+    table = pd.read_csv(DATA / "control_summary.csv")
+    t = table[table["kind"] == "etf"].set_index(["primary", "side", "ic"])["sum"]
+    for p in control.PRIMARIES:
+        for s in (1, -1):
+            if t[(p, s, 0.05)] < 16 or t[(p, s, 0.0)] > 2:
+                raise SystemExit(
+                    f"positive control failed for {p} side {s}: no real read"
+                )
+    return table
+
+
+def run_eval(primaries, variants) -> None:
+    control_gate()
+    todo, nulls = [], []
+    for variant in variants:
+        prepared = []
+        data, events = samples(primaries, usd=variant == "usd")
+        cal = data["tr"].index
+        for p, ev in events.items():
+            out = DATA / p
+            out.mkdir(parents=True, exist_ok=True)
+            if variant == "d":
+                n = len(ev)
+                ev = fam_d.attach(data, ev)
+                ev = ev[
+                    np.isfinite(ev[fam_d.D].to_numpy(float)).all(axis=1)
+                ].reset_index(drop=True)
+                print(p, "events without family d:", n - len(ev))
+            y0 = first_year(ev, cal, p)
+            pending = [
+                s for s in SIDES if not (out / f"{s}_{variant}_importance.csv").exists()
+            ]
+            if pending:
+                log_look(
+                    f"eval {p} {variant}",
+                    f"features paired with meta-labels, sides {pending}, OOS from {y0}",
+                    feats.CLOCK_TRAIN,
+                )
+            todo += [(p, s, variant, ev, cal, y0, out) for s in pending]
+            prepared.append((p, ev, cal, out))
+        nulls += [
+            (p, s, variant, ev, cal, out) for p, ev, cal, out in prepared for s in SIDES
+        ]
+    with ProcessPoolExecutor(4) as pool:
+        for fn, tasks in ((evaluate.one, todo), (evaluate.null_read, nulls)):
+            for fut in as_completed([pool.submit(fn, t) for t in tasks]):
+                print(fut.result(), flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["counts", "control"])
-    {"counts": counts, "control": run_control}[ap.parse_args().step]()
+    ap.add_argument("step", choices=["counts", "control", "eval"])
+    ap.add_argument("--primaries", nargs="+", default=list(control.PRIMARIES))
+    ap.add_argument("--variants", nargs="+", default=["main", "usd"])
+    args = ap.parse_args()
+    if args.step == "eval":
+        run_eval(tuple(args.primaries), args.variants)
+    else:
+        {"counts": counts, "control": run_control}[args.step]()
 
 
 if __name__ == "__main__":

@@ -6,5 +6,13 @@
   "read": "event counts, uniqueness, series coverage; no feature paired with an outcome",
   "data_to": "2021-12-31",
   "code_commit": "bea9a4f"
+ },
+ {
+  "n": 2,
+  "at": "2026-12-04 15:14",
+  "step": "control",
+  "read": "real labels with a synthetic feature; only the synthetic feature's importance read",
+  "data_to": "2021-12-31",
+  "code_commit": "e454a14"
  }
 ]
