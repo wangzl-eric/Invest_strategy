@@ -17,10 +17,11 @@ D_FFD = 0.4  # G49 data/counts.json, chosen on data to 2021-12-31
 FRED = {
     "vix": "VIXCLS",
     "curve": "T10Y2Y",
+    "baa": "BAA10Y",
     "usd": "DTWEXBGS",
 }
 FAMILIES = {
-    "a": ["vix", "dvix", "curve"],  # HY and IG spreads: blocked by FRED-KI-1
+    "a": ["vix", "dvix", "curve", "baa", "dbaa"],  # HY and IG OAS: blocked by FRED-KI-1
     "b": ["vsurp", "amihud", "cs_spread"],
     "c1": ["rank21", "beta63", "corr63"],
     "c2": ["breadth", "dispersion"],
@@ -120,7 +121,7 @@ def date_features(data: dict) -> pd.DataFrame:
     """One row per session (plan s.2 a, a$, c2)."""
     tr, m = data["tr"], data["macro"]
     out = pd.DataFrame(index=tr.index)
-    for key in ("vix",):
+    for key in ("vix", "baa"):
         level = np.log(m[FRED[key]].where(m[FRED[key]] > 0))
         out[key] = level
         out["d" + key] = level - level.shift(21)
