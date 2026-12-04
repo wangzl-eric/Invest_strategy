@@ -1,0 +1,17 @@
+signal,sample,book,against,beta_gap,beta_gap_se,alpha_gap,alpha_gap_se
+trend,train,gate_logistic,primary,0.369867,0.066792,-0.0327978,0.0183977
+trend,train,gate_hgb,primary,0.356991,0.0685564,-0.0258977,0.019014
+trend,train,g49_logistic,primary,0.377178,0.0640043,-0.0316643,0.0182844
+trend,train,g49_hgb,primary,0.343903,0.0713638,-0.0226663,0.0188711
+trend,seen,gate_logistic,primary,0.305866,0.0456582,-0.0108886,0.0248981
+trend,seen,gate_hgb,primary,0.275403,0.0455707,-0.00626069,0.0239134
+trend,seen,g49_logistic,primary,0.321751,0.0373251,-0.000351171,0.0227387
+trend,seen,g49_hgb,primary,0.273384,0.0397748,-0.00744689,0.0222699
+tsmom,train,gate_logistic,primary,0.446852,0.0651847,-0.0355348,0.0185741
+tsmom,train,gate_hgb,primary,0.383721,0.067451,-0.0266946,0.0187627
+tsmom,train,g49_logistic,primary,0.445045,0.0662688,-0.0369151,0.0188107
+tsmom,train,g49_hgb,primary,0.40922,0.0639161,-0.030413,0.0191724
+tsmom,seen,gate_logistic,primary,0.370749,0.0335703,-0.00755101,0.0244966
+tsmom,seen,gate_hgb,primary,0.32094,0.0351954,-0.0145348,0.0237984
+tsmom,seen,g49_logistic,primary,0.393411,0.0315398,-0.0048356,0.0244472
+tsmom,seen,g49_hgb,primary,0.319672,0.0328052,-0.0115608,0.0228995

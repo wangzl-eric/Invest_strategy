@@ -1,0 +1,86 @@
+{
+ "panel_etfs": 104,
+ "panel_etfs_with_hold": 60,
+ "with_hold": {
+  "primary": {
+   "train_to_2021": {
+    "cagr": 0.01,
+    "sharpe_net": 0.04,
+    "max_drawdown": -0.47,
+    "avg_exposure": 0.93,
+    "turnover_per_year": 5.38
+   },
+   "seen_2022on": {
+    "cagr": 0.02,
+    "sharpe_net": -0.24,
+    "max_drawdown": -0.13,
+    "avg_exposure": 0.93,
+    "turnover_per_year": 6.23
+   }
+  },
+  "gate_logistic": {
+   "train_to_2021": {
+    "cagr": 0.02,
+    "sharpe_net": 0.18,
+    "max_drawdown": -0.38,
+    "avg_exposure": 0.7,
+    "turnover_per_year": 4.42
+   },
+   "seen_2022on": {
+    "cagr": 0.04,
+    "sharpe_net": 0.07,
+    "max_drawdown": -0.07,
+    "avg_exposure": 0.56,
+    "turnover_per_year": 5.0
+   }
+  },
+  "gate_hgb": {
+   "train_to_2021": {
+    "cagr": 0.03,
+    "sharpe_net": 0.2,
+    "max_drawdown": -0.31,
+    "avg_exposure": 0.7,
+    "turnover_per_year": 5.65
+   },
+   "seen_2022on": {
+    "cagr": 0.03,
+    "sharpe_net": -0.21,
+    "max_drawdown": -0.08,
+    "avg_exposure": 0.58,
+    "turnover_per_year": 6.16
+   }
+  },
+  "g49_logistic": {
+   "train_to_2021": {
+    "cagr": 0.02,
+    "sharpe_net": 0.18,
+    "max_drawdown": -0.37,
+    "avg_exposure": 0.7,
+    "turnover_per_year": 4.36
+   },
+   "seen_2022on": {
+    "cagr": 0.05,
+    "sharpe_net": 0.09,
+    "max_drawdown": -0.08,
+    "avg_exposure": 0.53,
+    "turnover_per_year": 4.19
+   }
+  },
+  "g49_hgb": {
+   "train_to_2021": {
+    "cagr": 0.02,
+    "sharpe_net": 0.2,
+    "max_drawdown": -0.26,
+    "avg_exposure": 0.69,
+    "turnover_per_year": 5.81
+   },
+   "seen_2022on": {
+    "cagr": 0.03,
+    "sharpe_net": -0.13,
+    "max_drawdown": -0.07,
+    "avg_exposure": 0.57,
+    "turnover_per_year": 6.1
+   }
+  }
+ }
+}

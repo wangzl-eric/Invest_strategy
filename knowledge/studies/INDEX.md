@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
 | [Drawdown early warning, which market information moves first](2026-12-04_drawdown_leaders/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_drawdown_leaders/report.md) | — |
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
@@ -28,6 +29,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## AFML meta-label on 104 core ETFs: richer features and stronger primaries
+
+`2026-12-04_afml_features` · complete · data to 2025-09-30
+
+- **Question**: Is G49's weak within-side meta-label skill caused by the features (7, all from the ETF's own total-return index) or by the trades, and do stronger primaries change the answer?
+- **Verdict**: descriptive: 3 of 15 powered ETF-level family reads passed (trend long: structural breaks and entropy; trend short and tsmom short: peer-relative strength, mostly the same trades; at most about 0.7 expected with no effect); within-side AUC stays at 0.49-0.52 and the gate with the new features does not beat the same-sample gate on G49 features (train Sharpe differences -0.04 to +0.01); date-level market-state features cannot be read on this sample; tail addendum: the gates move the primary's SPY beta from -0.12/-0.26 to +0.12..+0.25 and trail SPY plus cash at the same beta on Sharpe, max drawdown and Calmar
+- **Next step**: none on this panel (researcher view: no card); market-state features would need more independent bets or a date-level design with a power read first; lead or owner decides
+
+| Input | From | Check |
+|---|---|---|
+| daily bars of the 104 core ETFs (config/universe/core_etfs.yaml, role core) | lake `yfinance/bars/etf_us/1d` | signed-off — verify WARN, owner sign-off 2026-11-18; returns from tr_index only (ETF-KI-3); CPER bad prints carried (ETF-KI-1, ETF-KI-2) |
+| FRED VIXCLS, BAA10Y, T10Y2Y, DTWEXBGS, DTB3 (PIT) | lake `fred/macro/global/native` | verified — through the research facade; BAMLH0A0HYM2 and BAMLC0A0CM have no history in the training period (FRED-KI-1) |
 
 ## AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test
 

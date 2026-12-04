@@ -1,0 +1,499 @@
+{
+ "best_gate": "gate_logistic",
+ "checks": {
+  "g49_pred_gap": {
+   "long": 4.999930545035447e-06,
+   "short": 4.999985805442808e-06
+  }
+ },
+ "events": [
+  {
+   "event": 1,
+   "segments": {
+    "before": [
+     381,
+     444
+    ],
+    "during": [
+     444,
+     709
+    ],
+    "after": [
+     709,
+     835
+    ]
+   },
+   "window": [
+    381,
+    835
+   ],
+   "primary": {
+    "net_at_peak": 0.7333333333333334,
+    "gross_at_peak": 0.958974358974359,
+    "net_during": 0.01751375652249176,
+    "gross_during": 0.9351317698896506,
+    "net_at_trough": -0.8497652582159624,
+    "gross_at_trough": 0.9906103286384975,
+    "gross_before": 0.935275682026674
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.8307692307692308,
+    "gross_at_peak": 0.9025641025641026,
+    "net_during": 0.43962509665517474,
+    "gross_during": 0.5029007519193001,
+    "net_at_trough": 0.061032863849765265,
+    "gross_at_trough": 0.08920187793427231,
+    "gross_before": 0.865533160885516
+   },
+   "first_net_short": {
+    "state": "later",
+    "date": "2008-02-14",
+    "sessions_after_peak": 88,
+    "spy_fall_done": 0.29110305297015115
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 +73%\uff08\u603b\u655e\u53e3 96%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 +2%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -85%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u540e\u7b2c 88 \u4e2a\u4ea4\u6613\u65e5\uff082008-02-14\uff09\u7b2c\u4e00\u6b21\u8f6c\u4e3a\u51c0\u7a7a\uff0c\u90a3\u65f6 SPY \u5df2\u7ecf\u8d70\u5b8c\u6574\u6bb5\u8dcc\u5e45\u7684 29%\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 50%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0894%\uff09\u7684 54%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 -5.1%\uff0c\u4e3b\u4fe1\u53f7 +33.4%\uff0cSPY -45.2%\uff0c\u7b49\u6743\u6301\u6709 -43.1%\u3002"
+   ]
+  },
+  {
+   "event": 2,
+   "segments": {
+    "before": [
+     652,
+     715
+    ],
+    "during": [
+     715,
+     727
+    ],
+    "after": [
+     727,
+     853
+    ]
+   },
+   "window": [
+    652,
+    853
+   ],
+   "primary": {
+    "net_at_peak": -0.8591549295774648,
+    "gross_at_peak": 1.0,
+    "net_during": -0.854851330203443,
+    "gross_during": 0.9953703703703703,
+    "net_at_trough": -0.8472222222222223,
+    "gross_at_trough": 0.9861111111111114,
+    "gross_before": 0.9677323198449959
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.051643192488262914,
+    "gross_at_peak": 0.08920187793427231,
+    "net_during": 0.04473406798817597,
+    "gross_during": 0.09578497217875152,
+    "net_at_trough": 0.027777777777777776,
+    "gross_at_trough": 0.1111111111111111,
+    "gross_before": 0.2293948878455921
+   },
+   "first_net_short": {
+    "state": "at_peak"
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 -86%\uff08\u603b\u655e\u53e3 100%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 -85%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -85%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u5f53\u5929\u5c31\u5df2\u7ecf\u662f\u51c0\u7a7a\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 10%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff08100%\uff09\u7684 10%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 +1.1%\uff0c\u4e3b\u4fe1\u53f7 +29.3%\uff0cSPY -24.9%\uff0c\u7b49\u6743\u6301\u6709 -24.1%\u3002"
+   ]
+  },
+  {
+   "event": 3,
+   "segments": {
+    "before": [
+     694,
+     757
+    ],
+    "during": [
+     757,
+     799
+    ],
+    "after": [
+     799,
+     925
+    ]
+   },
+   "window": [
+    694,
+    925
+   ],
+   "primary": {
+    "net_at_peak": -0.7808219178082192,
+    "gross_at_peak": 0.9726027397260274,
+    "net_during": -0.7558370503575983,
+    "gross_during": 0.9213930172834284,
+    "net_at_trough": -0.8533333333333333,
+    "gross_at_trough": 0.9333333333333333,
+    "gross_before": 0.9829409826113797
+   },
+   "gate_logistic": {
+    "net_at_peak": -0.20776255707762556,
+    "gross_at_peak": 0.38584474885844744,
+    "net_during": -0.6646590328097177,
+    "gross_during": 0.8061880373524207,
+    "net_at_trough": -0.8333333333333334,
+    "gross_at_trough": 0.9133333333333334,
+    "gross_before": 0.13206585331936374
+   },
+   "first_net_short": {
+    "state": "at_peak"
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 -78%\uff08\u603b\u655e\u53e3 97%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 -76%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -85%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u5f53\u5929\u5c31\u5df2\u7ecf\u662f\u51c0\u7a7a\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 81%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0892%\uff09\u7684 87%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 +18.6%\uff0c\u4e3b\u4fe1\u53f7 +25.0%\uff0cSPY -27.1%\uff0c\u7b49\u6743\u6301\u6709 -24.5%\u3002"
+   ]
+  },
+  {
+   "event": 4,
+   "segments": {
+    "before": [
+     1020,
+     1083
+    ],
+    "during": [
+     1083,
+     1132
+    ],
+    "after": [
+     1132,
+     1258
+    ]
+   },
+   "window": [
+    1020,
+    1258
+   ],
+   "primary": {
+    "net_at_peak": 0.8961038961038963,
+    "gross_at_peak": 0.9740259740259741,
+    "net_during": 0.8295958010243725,
+    "gross_during": 0.9718793677977353,
+    "net_at_trough": 0.735042735042735,
+    "gross_at_trough": 0.9658119658119657,
+    "gross_before": 0.9712773998488284
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.9264069264069266,
+    "gross_at_peak": 0.9437229437229437,
+    "net_during": 0.8863521965562783,
+    "gross_during": 0.9139524874218754,
+    "net_at_trough": 0.8098290598290597,
+    "gross_at_trough": 0.8739316239316237,
+    "gross_before": 0.9494434137291283
+   },
+   "first_net_short": {
+    "state": "never"
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 +90%\uff08\u603b\u655e\u53e3 97%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 +83%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 +74%\u3002",
+    "\u4ece\u9ad8\u70b9\u5230\u4f4e\u70b9\uff0c\u5b83\u4e00\u5929\u90fd\u6ca1\u6709\u8f6c\u4e3a\u51c0\u7a7a\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 91%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0897%\uff09\u7684 94%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 -12.8%\uff0c\u4e3b\u4fe1\u53f7 -12.7%\uff0cSPY -15.7%\uff0c\u7b49\u6743\u6301\u6709 -12.0%\u3002"
+   ]
+  },
+  {
+   "event": 5,
+   "segments": {
+    "before": [
+     1277,
+     1340
+    ],
+    "during": [
+     1340,
+     1448
+    ],
+    "after": [
+     1448,
+     1574
+    ]
+   },
+   "window": [
+    1277,
+    1574
+   ],
+   "primary": {
+    "net_at_peak": 0.8514056224899598,
+    "gross_at_peak": 0.9558232931726908,
+    "net_during": 0.7272631458503377,
+    "gross_during": 0.9326665521927944,
+    "net_at_trough": -0.1627450980392157,
+    "gross_at_trough": 0.8019607843137254,
+    "gross_before": 0.9540816607602267
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.8895582329317269,
+    "gross_at_peak": 0.8895582329317269,
+    "net_during": 0.8211099478836602,
+    "gross_during": 0.8560041454853546,
+    "net_at_trough": 0.3225490196078431,
+    "gross_at_trough": 0.39705882352941174,
+    "gross_before": 0.9093061644972995
+   },
+   "first_net_short": {
+    "state": "later",
+    "date": "2011-09-30",
+    "sessions_after_peak": 107,
+    "spy_fall_done": 0.8718880855374354
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 +85%\uff08\u603b\u655e\u53e3 96%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 +73%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -16%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u540e\u7b2c 107 \u4e2a\u4ea4\u6613\u65e5\uff082011-09-30\uff09\u7b2c\u4e00\u6b21\u8f6c\u4e3a\u51c0\u7a7a\uff0c\u90a3\u65f6 SPY \u5df2\u7ecf\u8d70\u5b8c\u6574\u6bb5\u8dcc\u5e45\u7684 87%\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 86%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0893%\uff09\u7684 92%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 -17.3%\uff0c\u4e3b\u4fe1\u53f7 -15.2%\uff0cSPY -18.6%\uff0c\u7b49\u6743\u6301\u6709 -21.4%\u3002"
+   ]
+  },
+  {
+   "event": 6,
+   "segments": {
+    "before": [
+     3138,
+     3201
+    ],
+    "during": [
+     3201,
+     3266
+    ],
+    "after": [
+     3266,
+     3392
+    ]
+   },
+   "window": [
+    3138,
+    3392
+   ],
+   "primary": {
+    "net_at_peak": 0.03205128205128205,
+    "gross_at_peak": 0.8782051282051281,
+    "net_during": -0.3085798816568047,
+    "gross_during": 0.9101084812623272,
+    "net_at_trough": -0.8365384615384615,
+    "gross_at_trough": 0.9519230769230766,
+    "gross_before": 0.9330993080993079
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.4775641025641026,
+    "gross_at_peak": 0.4967948717948718,
+    "net_during": 0.28602071005917157,
+    "gross_during": 0.3854289940828403,
+    "net_at_trough": -0.019230769230769232,
+    "gross_at_trough": 0.15384615384615385,
+    "gross_before": 0.6718050468050468
+   },
+   "first_net_short": {
+    "state": "later",
+    "date": "2018-10-04",
+    "sessions_after_peak": 10,
+    "spy_fall_done": 0.04982031949063605
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 +3%\uff08\u603b\u655e\u53e3 88%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 -31%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -84%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u540e\u7b2c 10 \u4e2a\u4ea4\u6613\u65e5\uff082018-10-04\uff09\u7b2c\u4e00\u6b21\u8f6c\u4e3a\u51c0\u7a7a\uff0c\u90a3\u65f6 SPY \u5df2\u7ecf\u8d70\u5b8c\u6574\u6bb5\u8dcc\u5e45\u7684 5%\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 39%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0891%\uff09\u7684 42%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 -6.2%\uff0c\u4e3b\u4fe1\u53f7 +1.5%\uff0cSPY -19.3%\uff0c\u7b49\u6743\u6301\u6709 -13.4%\u3002"
+   ]
+  },
+  {
+   "event": 7,
+   "segments": {
+    "before": [
+     3492,
+     3555
+    ],
+    "during": [
+     3555,
+     3578
+    ],
+    "after": [
+     3578,
+     3704
+    ]
+   },
+   "window": [
+    3492,
+    3704
+   ],
+   "primary": {
+    "net_at_peak": 0.5641025641025641,
+    "gross_at_peak": 0.987179487179487,
+    "net_during": -0.12158584169453733,
+    "gross_during": 0.9443283166109251,
+    "net_at_trough": -0.7724358974358974,
+    "gross_at_trough": 0.9647435897435896,
+    "gross_before": 0.9368640618640617
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.7147435897435896,
+    "gross_at_peak": 0.8012820512820511,
+    "net_during": 0.39611204013377926,
+    "gross_during": 0.4305323299888517,
+    "net_at_trough": 0.08012820512820513,
+    "gross_at_trough": 0.10897435897435898,
+    "gross_before": 0.817358567358567
+   },
+   "first_net_short": {
+    "state": "later",
+    "date": "2020-03-09",
+    "sessions_after_peak": 13,
+    "spy_fall_done": 0.5622699037569171
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 +56%\uff08\u603b\u655e\u53e3 99%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 -12%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -77%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u540e\u7b2c 13 \u4e2a\u4ea4\u6613\u65e5\uff082020-03-09\uff09\u7b2c\u4e00\u6b21\u8f6c\u4e3a\u51c0\u7a7a\uff0c\u90a3\u65f6 SPY \u5df2\u7ecf\u8d70\u5b8c\u6574\u6bb5\u8dcc\u5e45\u7684 56%\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 43%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0894%\uff09\u7684 46%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 -10.4%\uff0c\u4e3b\u4fe1\u53f7 +11.0%\uff0cSPY -33.7%\uff0c\u7b49\u6743\u6301\u6709 -32.5%\u3002"
+   ]
+  },
+  {
+   "event": 8,
+   "segments": {
+    "before": [
+     3965,
+     4028
+    ],
+    "during": [
+     4028,
+     4142
+    ],
+    "after": [
+     4142,
+     4268
+    ]
+   },
+   "window": [
+    3965,
+    4268
+   ],
+   "primary": {
+    "net_at_peak": 0.4775641025641026,
+    "gross_at_peak": 0.9647435897435895,
+    "net_during": 0.024679487179487182,
+    "gross_during": 0.9366003148897885,
+    "net_at_trough": -0.6730769230769231,
+    "gross_at_trough": 0.9807692307692306,
+    "gross_before": 0.9631919006919004
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.625,
+    "gross_at_peak": 0.8237179487179486,
+    "net_during": 0.4084893724696356,
+    "gross_during": 0.5858819725596041,
+    "net_at_trough": 0.08173076923076925,
+    "gross_at_trough": 0.20993589743589744,
+    "gross_before": 0.8389550264550263
+   },
+   "first_net_short": {
+    "state": "later",
+    "date": "2022-04-26",
+    "sessions_after_peak": 78,
+    "spy_fall_done": 0.5487993596088583
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 +48%\uff08\u603b\u655e\u53e3 96%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 +2%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -67%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u540e\u7b2c 78 \u4e2a\u4ea4\u6613\u65e5\uff082022-04-26\uff09\u7b2c\u4e00\u6b21\u8f6c\u4e3a\u51c0\u7a7a\uff0c\u90a3\u65f6 SPY \u5df2\u7ecf\u8d70\u5b8c\u6574\u6bb5\u8dcc\u5e45\u7684 55%\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 59%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0894%\uff09\u7684 63%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 -5.9%\uff0c\u4e3b\u4fe1\u53f7 +3.3%\uff0cSPY -23.0%\uff0c\u7b49\u6743\u6301\u6709 -12.7%\u3002"
+   ]
+  },
+  {
+   "event": 9,
+   "segments": {
+    "before": [
+     4120,
+     4183
+    ],
+    "during": [
+     4183,
+     4223
+    ],
+    "after": [
+     4223,
+     4349
+    ]
+   },
+   "window": [
+    4120,
+    4349
+   ],
+   "primary": {
+    "net_at_peak": -0.5480769230769231,
+    "gross_at_peak": 0.9519230769230766,
+    "net_during": -0.6309374999999999,
+    "gross_during": 0.9648317307692306,
+    "net_at_trough": -0.7019230769230769,
+    "gross_at_trough": 0.9583333333333331,
+    "gross_before": 0.9461182336182337
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.20192307692307693,
+    "gross_at_peak": 0.2211538461538462,
+    "net_during": 0.11338942307692308,
+    "gross_during": 0.23778846153846156,
+    "net_at_trough": 0.052083333333333336,
+    "gross_at_trough": 0.2459935897435897,
+    "gross_before": 0.248252442002442
+   },
+   "first_net_short": {
+    "state": "at_peak"
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 -55%\uff08\u603b\u655e\u53e3 95%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 -63%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -70%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u5f53\u5929\u5c31\u5df2\u7ecf\u662f\u51c0\u7a7a\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 24%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0896%\uff09\u7684 25%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 -0.6%\uff0c\u4e3b\u4fe1\u53f7 +11.0%\uff0cSPY -16.7%\uff0c\u7b49\u6743\u6301\u6709 -12.4%\u3002"
+   ]
+  },
+  {
+   "event": 10,
+   "segments": {
+    "before": [
+     4749,
+     4812
+    ],
+    "during": [
+     4812,
+     4846
+    ],
+    "after": [
+     4846,
+     4965
+    ]
+   },
+   "window": [
+    4749,
+    4965
+   ],
+   "primary": {
+    "net_at_peak": 0.391025641025641,
+    "gross_at_peak": 0.9166666666666665,
+    "net_during": 0.21955128205128208,
+    "gross_during": 0.9273190045248866,
+    "net_at_trough": -0.3717948717948718,
+    "gross_at_trough": 0.9166666666666665,
+    "gross_before": 0.9472680097680097
+   },
+   "gate_logistic": {
+    "net_at_peak": 0.641025641025641,
+    "gross_at_peak": 0.6826923076923077,
+    "net_during": 0.5695230015082956,
+    "gross_during": 0.6236331070889893,
+    "net_at_trough": 0.17467948717948717,
+    "gross_at_trough": 0.41506410256410253,
+    "gross_before": 0.7664199226699229
+   },
+   "first_net_short": {
+    "state": "later",
+    "date": "2025-04-04",
+    "sessions_after_peak": 32,
+    "spy_fall_done": 0.9232195203398269
+   },
+   "sentences": [
+    "\u4e3b\u4fe1\u53f7\u5728\u9ad8\u70b9\u5f53\u5929\u51c0\u655e\u53e3 +39%\uff08\u603b\u655e\u53e3 92%\uff09\uff0c\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u51c0 +22%\uff0c\u4f4e\u70b9\u5f53\u5929\u51c0 -37%\u3002",
+    "\u5b83\u5728\u9ad8\u70b9\u540e\u7b2c 32 \u4e2a\u4ea4\u6613\u65e5\uff082025-04-04\uff09\u7b2c\u4e00\u6b21\u8f6c\u4e3a\u51c0\u7a7a\uff0c\u90a3\u65f6 SPY \u5df2\u7ecf\u8d70\u5b8c\u6574\u6bb5\u8dcc\u5e45\u7684 92%\u3002",
+    "\u95e8\u63a7\u00b7\u903b\u8f91\uff08\u52a0\u65b0\u7279\u5f81\uff09\u4e0b\u8dcc\u671f\u95f4\u5e73\u5747\u603b\u655e\u53e3 62%\uff0c\u662f\u4e3b\u4fe1\u53f7\uff0893%\uff09\u7684 67%\uff1b\u671f\u95f4\u6536\u76ca\uff1a\u95e8\u63a7 -5.9%\uff0c\u4e3b\u4fe1\u53f7 -0.3%\uff0cSPY -18.8%\uff0c\u7b49\u6743\u6301\u6709 -13.0%\u3002"
+   ]
+  }
+ ]
+}

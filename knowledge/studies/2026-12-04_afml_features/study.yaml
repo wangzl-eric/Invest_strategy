@@ -1,0 +1,23 @@
+# 2026-12-04: created by researcher afml-etf-meta, assignment G52 (owner decision DX70). Knowledge study: no card, no trial.
+id: 2026-12-04_afml_features
+date: 2026-12-04
+title: "AFML meta-label on 104 core ETFs: richer features and stronger primaries"
+question: "Is G49's weak within-side meta-label skill caused by the features (7, all from the ETF's own total-return index) or by the trades, and do stronger primaries change the answer?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: daily bars of the 104 core ETFs (config/universe/core_etfs.yaml, role core)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: "verify WARN, owner sign-off 2026-11-18; returns from tr_index only (ETF-KI-3); CPER bad prints carried (ETF-KI-1, ETF-KI-2)"
+  - name: FRED VIXCLS, BAA10Y, T10Y2Y, DTWEXBGS, DTB3 (PIT)
+    dataset: fred/macro/global/native
+    check: verified
+    note: "through the research facade; BAMLH0A0HYM2 and BAMLC0A0CM have no history in the training period (FRED-KI-1)"
+report: report.md
+verdict: "descriptive: 3 of 15 powered ETF-level family reads passed (trend long: structural breaks and entropy; trend short and tsmom short: peer-relative strength, mostly the same trades; at most about 0.7 expected with no effect); within-side AUC stays at 0.49-0.52 and the gate with the new features does not beat the same-sample gate on G49 features (train Sharpe differences -0.04 to +0.01); date-level market-state features cannot be read on this sample; tail addendum: the gates move the primary's SPY beta from -0.12/-0.26 to +0.12..+0.25 and trail SPY plus cash at the same beta on Sharpe, max drawdown and Calmar"
+ideas: []
+next_step: "none on this panel (researcher view: no card); market-state features would need more independent bets or a date-level design with a power read first; lead or owner decides"
+notes: >-
+  Exploratory (DX70). Every selection and comparison on train only (events ending by 2021-12-31). 2022-01..2025-09
+  is seen data (DX68), read once for the portfolio of the train-fixed configuration. Real-data looks are logged in plan.md s.8 and data/looks.json.

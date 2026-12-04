@@ -1,0 +1,66 @@
+[
+ {
+  "n": 1,
+  "at": "2026-12-04 15:12",
+  "step": "counts",
+  "read": "event counts, uniqueness, series coverage; no feature paired with an outcome",
+  "data_to": "2021-12-31",
+  "code_commit": "bea9a4f"
+ },
+ {
+  "n": 2,
+  "at": "2026-12-04 15:14",
+  "step": "control",
+  "read": "real labels with a synthetic feature; only the synthetic feature's importance read",
+  "data_to": "2021-12-31",
+  "code_commit": "e454a14"
+ },
+ {
+  "n": 3,
+  "at": "2026-12-04 15:35",
+  "step": "eval trend etf",
+  "read": "families b, c1, d paired with meta-labels, sides ['long', 'short'], OOS from 2006",
+  "data_to": "2021-12-31",
+  "code_commit": "d92d466"
+ },
+ {
+  "n": 4,
+  "at": "2026-12-04 15:35",
+  "step": "eval reversion etf",
+  "read": "families b, c1, d paired with meta-labels, sides ['long'], OOS from 2006",
+  "data_to": "2021-12-31",
+  "code_commit": "d92d466"
+ },
+ {
+  "n": 5,
+  "at": "2026-12-04 15:46",
+  "step": "control new primaries",
+  "read": "real labels with a synthetic feature; only its importance read",
+  "data_to": "2021-12-31",
+  "code_commit": "7d1d2b4"
+ },
+ {
+  "n": 6,
+  "at": "2026-12-04 15:51",
+  "step": "eval tsmom etf",
+  "read": "families b, c1, d paired with meta-labels, sides ['long', 'short'], OOS from 2006",
+  "data_to": "2021-12-31",
+  "code_commit": "ae3025c"
+ },
+ {
+  "n": 7,
+  "at": "2026-12-04 16:01",
+  "step": "backtest",
+  "read": "portfolio of the train-fixed configuration {'trend': ['c1', 'd'], 'tsmom': ['c1']}; 2022-01 on is seen data, shown once",
+  "data_to": "2025-09-30",
+  "code_commit": "5423be8"
+ },
+ {
+  "n": 8,
+  "at": "2026-12-04 16:05",
+  "step": "short overlap",
+  "read": "event counts only: short events shared by trend and tsmom; no feature paired with an outcome",
+  "data_to": "2021-12-31",
+  "code_commit": "7186e9b"
+ }
+]
