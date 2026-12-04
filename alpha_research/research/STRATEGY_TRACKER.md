@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-04: RF-TEAM G53 (researcher drawdown-leaders) — drawdown early-warning scan (DX71): 1 of 174 candidates passed discovery, not confirmed; no card, no trial
 # 2026-12-04: RF-TEAM G50 (researcher afml-etf-meta) — G49 redrawn to the DX69 deliverable standard (actual positions vs SPY and equal-weight hold, 10 SPY 15% down legs): no book beats the hold on Sharpe; at $100k the sized books are eaten by the per-order minimum fee; no card, no trial
 # 2026-12-04: RF-TEAM G49 (researcher afml-etf-meta) — AFML meta-label walkthrough on the 104 core ETFs to 2025-09-30 (DX68; no card, no trial): trend primary no within-side separation (AUC 0.50-0.52), Bollinger reversion some (0.53-0.56, same-close fills untested); features reveal the side; 2022-01..2025-09 now seen
 # 2026-12-03: RF-TEAM G44 (researcher us-stocks-scoping) — US single-stock scoping on synthetic worlds: only residual momentum reaches 0.20 power (0.20 at 168 months, 0.28-0.38 at 264); data comparison written; no stock data read, no card, no trial
@@ -3278,3 +3279,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Reading (net Sharpe, 2006-01..2025-09): trend primary 0.07, gates 0.07 / 0.17, sized -0.60 / -0.26; reversion primary 0.00, gates 0.29 / 0.25, sized 0.15 / 0.15; SPY 0.54; equal-weight hold 0.39. At $100k NAV over 104 ETFs, 96-100% of orders pay the minimum fee. Trend HGB gate earned less than the primary in all 10 falls and more in all 10 recoveries (less gross, no sign of timing); the reversion gate's edge in falls is small (at most about 3 points) on lower gross.
 - Files: knowledge/studies/2026-12-04_afml_walkthrough/ (plan.md s.20, deliverable/, walkthrough.ipynb s.15, report.md appendix, study.yaml). No shared module changed.
 - Status: COMPLETE (G50); the owner reads deliverable/deliverable.html
+
+## Drawdown early warning (theme drawdown-leaders, G53, DX71)
+
+### 2026-12-04 — G53 drawdown early-warning scan across markets
+- Exploratory discovery/confirmation scan, plan pushed before any data: 176 candidates (FRED, ETF ratios, market structure) against 10/15/20% drawdown onsets of 83 risk ETFs, circular-shift null on 63-session clusters, negative and planted-leader controls.
+- Discovery (to 2013): 1 candidate passes (2-year yield 63-session rise); about 2.5 expected by luck. Confirmation (2014-2021): not confirmed (p 0.148). Seen period not looked at. No card, no recorded screen, no trial.
+- Limits: the cost rule rejects even planted leaders (detection 0.5-7%); leads over a month are nearly undetectable.
+- Dollar addendum (lead amendment 1, received after discovery and confirmation and later voided by the lead; post hoc description): the broad dollar does not move first; all four transforms alarm less often than shifted alarms before onsets (p_S 0.96-1.00, 2007-2013 only).
+- Files: knowledge/studies/2026-12-04_drawdown_leaders/
+- Status: COMPLETE

@@ -1,0 +1,11 @@
+{
+ "random_series": 1000,
+ "evaluable": 1000,
+ "share_p05": 0.054,
+ "share_pass_full_rule": 0.014,
+ "candidates": 176,
+ "best_S_of_n_random_p95": 2.816570946832979,
+ "phi_median": 0.9819494863326876,
+ "fred_missing": [],
+ "expected_passers_by_luck": 2.464
+}

@@ -1,0 +1,18 @@
+id: 2026-12-04_drawdown_leaders
+date: 2026-12-04
+title: Drawdown early warning, which market information moves first
+question: Before an asset's drawdown starts, does any free series move first, often and early enough to pay for false alarms and lost drift?
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: 104 core ETF daily bars (total return)
+    dataset: yfinance/bars/etf_us/1d
+    check: verified
+  - name: FRED daily, weekly and monthly series (PIT-shifted)
+    dataset: fred/macro/global/native
+    check: verified
+    note: latest vintage; ICE BofA OAS excluded (FRED-KI-1)
+report: report.md
+ideas: []
+verdict: "Not found: 1 of 174 candidates passed discovery (2.5 expected by luck) and it failed confirmation (p 0.148); low power for the cost rule and for leads over a month."
+next_step: lead decides on a new pre-registered study of early-drawdown classification; nothing to rerun here
