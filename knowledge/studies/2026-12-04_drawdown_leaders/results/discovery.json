@@ -1,0 +1,12 @@
+{
+ "candidates": 176,
+ "evaluable": 174,
+ "n_p05": 3,
+ "n_p05_limit": 3,
+ "n_cost_positive": 47,
+ "n_pass": 1,
+ "carried": [
+  "DGS2.d63"
+ ],
+ "fred_missing": []
+}
