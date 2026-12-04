@@ -84,7 +84,10 @@ def false_positives(cells: pd.DataFrame, reads_table: pd.DataFrame) -> dict:
     """
     n = len(reads_table)
     read = reads_table[["primary", "side"]].drop_duplicates()
-    ctl = cells[cells["kind"] == "etf"].merge(read, on=["primary", "side"])
+    etf = cells[cells["kind"] == "etf"]
+    etf = etf.assign(side=etf["side"].map({1: "long", -1: "short"}))
+    ctl = etf.merge(read, on=["primary", "side"])
+    assert len(ctl) == len(read)
     rule_null = float(reads_table["null_rule_passes_of_20"].sum() / (20 * n))
     rule_ctl = float(ctl["found_ic_0"].sum() / (20 * len(ctl)))
     line = 2 / 21

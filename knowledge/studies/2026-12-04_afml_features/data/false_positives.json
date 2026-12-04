@@ -1,0 +1,12 @@
+{
+ "reads": 15,
+ "cells": 5,
+ "claims": 3,
+ "rule_rate_label_shift": 0.04666666666666667,
+ "rule_false_in_control_ic0": 0,
+ "control_ic0_draws": 100,
+ "null_line_rate_one_model": 0.09523809523809523,
+ "expected_claims_upper_label_shift": 0.7000000000000001,
+ "expected_claims_upper_control": 0.0,
+ "expected_claims_upper_at_1_in_20": 0.75
+}
