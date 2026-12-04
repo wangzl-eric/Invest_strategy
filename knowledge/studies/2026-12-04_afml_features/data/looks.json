@@ -38,5 +38,13 @@
   "read": "real labels with a synthetic feature; only its importance read",
   "data_to": "2021-12-31",
   "code_commit": "7d1d2b4"
+ },
+ {
+  "n": 6,
+  "at": "2026-12-04 15:51",
+  "step": "eval tsmom etf",
+  "read": "families b, c1, d paired with meta-labels, sides ['long', 'short'], OOS from 2006",
+  "data_to": "2021-12-31",
+  "code_commit": "ae3025c"
  }
 ]

@@ -11,3 +11,7 @@ trend,-1,level,1,0,3,13,,False
 trend,1,date,1,1,4,13,,False
 trend,1,etf,0,7,20,20,0.05,True
 trend,1,level,0,0,4,12,,False
+tsmom,-1,etf,0,8,19,20,0.05,True
+tsmom,1,etf,0,6,20,20,0.05,True
+vbreak,-1,etf,1,1,6,19,0.1,False
+vbreak,1,etf,1,2,12,20,0.1,False
