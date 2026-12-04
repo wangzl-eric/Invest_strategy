@@ -1,0 +1,17 @@
+primary,side,kind,ic,sum,size
+tsmom,-1,etf,0.0,0,20
+tsmom,-1,etf,0.02,8,20
+tsmom,-1,etf,0.05,19,20
+tsmom,-1,etf,0.1,20,20
+tsmom,1,etf,0.0,0,20
+tsmom,1,etf,0.02,6,20
+tsmom,1,etf,0.05,20,20
+tsmom,1,etf,0.1,20,20
+vbreak,-1,etf,0.0,1,20
+vbreak,-1,etf,0.02,1,20
+vbreak,-1,etf,0.05,6,20
+vbreak,-1,etf,0.1,19,20
+vbreak,1,etf,0.0,1,20
+vbreak,1,etf,0.02,2,20
+vbreak,1,etf,0.05,12,20
+vbreak,1,etf,0.1,20,20
