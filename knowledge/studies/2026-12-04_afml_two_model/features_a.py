@@ -20,6 +20,7 @@ import walk
 HORIZONS = (21, 63, 126, 252)
 MACD = ((8, 24), (16, 48), (32, 96))
 AGE_CAP = 4.0
+OWN_MIN = 756  # values an ETF needs before its own z-score exists
 G_BAND = (0.8, 1.25)
 # return-like features: in sigma units, so their spread must not depend on the ETF's volatility
 RETURN_LIKE = (
@@ -46,9 +47,10 @@ def momentum(tr: pd.Series) -> pd.DataFrame:
         fast = log.ewm(span=f, min_periods=s).mean()
         slow = log.ewm(span=s, min_periods=s).mean()
         out[f"macd{f}_{s}"] = (fast - slow) / (sigma * np.sqrt(s))
-    out["high252"] = (log - log.rolling(252, min_periods=252).max()) / (
-        sigma * np.sqrt(252)
-    )
+    # distance to the 252-session high, as the ETF's own expanding z-score (plan s.12 F, lead 2026-12-04)
+    high = (log - log.rolling(252, min_periods=252).max()) / (sigma * np.sqrt(252))
+    past = high.expanding(min_periods=OWN_MIN)
+    out["high252"] = (high - past.mean()) / past.std().where(past.std() > 0)
     sign = np.sign(out["mom63"])
     flips = (sign != sign.shift(1)) & sign.notna()
     age = sign.groupby(flips.cumsum()).cumcount().where(sign.notna())
@@ -131,6 +133,9 @@ def selftest() -> None:
     data = base.derive(tr, pd.Series(0.0, index=dates))
     feats_ = panels(tr)
     eligible = data["eligible"]
+    assert (
+        int(feats_["high252"]["E00"].notna().to_numpy().argmax()) == 251 + OWN_MIN - 1
+    )
     scale = scale_check(feats_, data["sigma"], eligible)
     change = change_share(feats_, eligible)
     assert not stops(scale, change), stops(scale, change)
