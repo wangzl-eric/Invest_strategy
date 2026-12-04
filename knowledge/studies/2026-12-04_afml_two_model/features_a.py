@@ -34,6 +34,12 @@ RETURN_LIKE = (
 )
 
 
+def own_z(x):
+    """The one conversion of a return-like feature that fails (G): its ETF's own expanding z-score."""
+    past = x.expanding(min_periods=OWN_MIN)
+    return (x - past.mean()) / past.std().where(past.std() > 0)
+
+
 def momentum(tr: pd.Series) -> pd.DataFrame:
     """(A) for one ETF's total return index (no gaps)."""
     r = np.log(tr).diff()
@@ -49,8 +55,7 @@ def momentum(tr: pd.Series) -> pd.DataFrame:
         out[f"macd{f}_{s}"] = (fast - slow) / (sigma * np.sqrt(s))
     # distance to the 252-session high, as the ETF's own expanding z-score (plan s.12 F, lead 2026-12-04)
     high = (log - log.rolling(252, min_periods=252).max()) / (sigma * np.sqrt(252))
-    past = high.expanding(min_periods=OWN_MIN)
-    out["high252"] = (high - past.mean()) / past.std().where(past.std() > 0)
+    out["high252"] = own_z(high)
     sign = np.sign(out["mom63"])
     flips = (sign != sign.shift(1)) & sign.notna()
     age = sign.groupby(flips.cumsum()).cumcount().where(sign.notna())

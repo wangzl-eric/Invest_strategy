@@ -36,6 +36,8 @@ def breaks(tr: pd.DataFrame) -> dict:
         out["sadf"].loc[s.index, t] = [fam_d.sadf(y, i) for i in at]
         out["csw"].loc[s.index, t] = [fam_d.csw(y, var, i) for i in at]
         out["entropy"].loc[s.index, t] = [fam_d.entropy(r, i) for i in at]
+    # csw failed (G) as fam_d builds it: its own expanding z-score (plan s.12, lead 2026-12-04)
+    out["csw"] = features_a.own_z(out["csw"])
     return out
 
 
@@ -93,7 +95,13 @@ def selftest() -> None:
     cut = breaks(tr[["E01", "E02"]].iloc[:1200])
     for name in fam_d.D:
         assert np.allclose(cut[name], full[name].iloc[:1200], equal_nan=True), name
-    print("selftest ok")
+    wide, _ = features_c.made_up()
+    made = {"csw": breaks(wide["tr"])["csw"].iloc[2000:]}
+    ratio = features_a.scale_check(
+        made, wide["sigma"].iloc[2000:], wide["eligible"].iloc[2000:], RETURN_LIKE
+    )
+    assert not features_a.stops(ratio, {}), ratio
+    print("selftest ok; converted csw (G) on made-up data", round(ratio["csw"], 3))
 
 
 def check() -> None:
