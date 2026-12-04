@@ -143,3 +143,27 @@ history they need at t (at least 20 of them).
 | L7 | 2026-12-04 | **Post hoc**: real against random distributions of S and cost value, rank correlation, family medians (saved results only, no new data) | done |
 
 Anything added after a data look is marked post hoc and is never the main evidence.
+
+## 9. Lead amendment 1 (the dollar) — received after L4 and L5, so post hoc
+
+The lead sent this after reading b2ec2c5 and the L1 commit 0d85050, to be written here before L4. It
+reached the researcher only after L4 (commit 7442794, 16:12) and L5 (commit 20649eb, 16:14) had run
+and been reported. Written 2026-12-04 16:16 SGT. It is therefore **not** a pre-registration. What was
+already known when writing: only DGS2.d63 passed the discovery rule, so no dollar transform passed;
+the four dollar rows of `results/discovery.csv` had not been read one by one.
+
+Owner's question relayed by the lead: does the dollar move first?
+
+- **H-USD**: broad dollar `DTWEXBGS`, side +, the four existing transforms, no new one.
+- Priority rule as asked: take the dollar transform with the highest S (one per base series). If it
+  passed the discovery rule but ranked below third, it takes the third slot (cap 3, DX45). If it did
+  not pass, it is not carried to confirmation and the report says which filter stopped it. Because no
+  dollar transform passed, this rule changes nothing already run; confirmation is not looked at again.
+- The report gets a section on the dollar with the four transforms' discovery rows, and the first
+  onset each transform can score. No substitute series for earlier years.
+- **L8** (declared here, before it is computed): descriptive split of the dollar's discovery hit rates
+  by asset group, data to 2013-12-31, same scoring code, clusters rebuilt inside the group: **non-US**
+  = country and region equity buckets (the `INTL` set of the 2026-12-03 EDA) plus `em_local_debt`;
+  **mixed** = global theme buckets (gold, junior gold, silver and copper miners, metals and mining,
+  uranium, lithium, clean energy, infrastructure, agribusiness) plus `em_debt_usd`; **US** = every other
+  risk-pool bucket. Hit rate, shifted base, median lead and cluster count only. It enters no rule.
