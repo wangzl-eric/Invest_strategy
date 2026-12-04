@@ -1,0 +1,55 @@
+{
+ "family": "B, carry and value; the carry mean of H",
+ "dates": [
+  "2006-01-01",
+  "2021-12-31"
+ ],
+ "scale_ratio": {
+  "value": 0.99
+ },
+ "change_share": {
+  "spread12": 1.0,
+  "value": 1.0,
+  "carry_mean": 0.9595
+ },
+ "missing_share": {
+  "spread12": 0.982,
+  "value": 0.3487,
+  "carry_mean": 0.0958
+ },
+ "no_yield_series": [
+  "DGS3MO",
+  "DGS7"
+ ],
+ "dividends": {
+  "since": "2006-01-01",
+  "etf_days": 373914,
+  "ex_dates": 5906,
+  "mismatch_on_ex_date": 0,
+  "mismatch_without_record": 31,
+  "etfs_with_a_mismatch": 27,
+  "worst": {
+   "UNG": 3,
+   "OIH": 2,
+   "URA": 2,
+   "EEM": 1,
+   "COPX": 1,
+   "ILF": 1,
+   "EWI": 1,
+   "EWS": 1
+  }
+ },
+ "curve_first_value": {
+  "CL": "2010-06-07",
+  "GC": "2010-06-07",
+  "HG": "2010-06-07",
+  "NG": "2010-06-07",
+  "SI": "2010-06-07",
+  "ZW": "2010-06-07"
+ },
+ "no_curve": [
+  "PA",
+  "PL"
+ ],
+ "stops": []
+}

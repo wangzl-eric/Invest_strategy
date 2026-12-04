@@ -3322,3 +3322,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Not built: (B) carry and value, (E) market state, models, step 8 controls. No model fitted, no read.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_a.py,features_c.py,features_d.py,plan.md,data/}
 - Status: [BLOCKED]
+
+### 2026-12-04 — G55 code step 2 done: all feature families built and checked
+- Standing rule from the lead: a return-like feature that fails (G) gets one own-z conversion, then is dropped. `csw` and `value` pass after it; `carry` fails twice and is dropped.
+- Families (E) and (B) built. DGS7 and DGS3MO are not in the lake (not substituted).
+- Not built: models, step 8 controls. No model fitted, no read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,features_e.py,plan.md,data/}
+- Status: [IN PROGRESS]
