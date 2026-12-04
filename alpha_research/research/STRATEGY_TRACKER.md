@@ -3356,5 +3356,6 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 ### 2026-12-05 — RF-TEAM G55: remaining step 8 controls written and smoke-tested
 - (H), (I), (J) and negative controls, model two and its controls, and a chain that stops at a failed control. All paths smoke-tested on small made-up data under both labels; definitions recorded in the study plan before any of these runs.
 - Written down before running: under the cash label, shuffling dates keeps each ETF's own hit rate, so the negative control's AUC line may fail without any leak. The line is not changed.
+- Lead change at 01:13 SGT, before any negative-control draw ran: for both labels the unchanged AUC line now applies to the within-ETF AUC (between each ETF's own up and down events, uniqueness-weighted over ETFs; ETFs lacking a sign skipped and counted); the pooled AUC is reported with no line. The line above about failing without a leak is replaced by this (plan s.12 U).
 - No real read. Files modified: knowledge/studies/2026-12-04_afml_two_model/{controls_items.py,model_two.py,run_controls.py,controls.py,model.py,plan.md,data/}
 - Status: [IN PROGRESS]

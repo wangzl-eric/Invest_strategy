@@ -1,5 +1,5 @@
 # 2026-12-04: created by researcher afml-etf-meta, assignment G55 (owner decisions DX72-DX74).
-"""Step 8 controls (H), (I), (J) and the negative control of model one (plan.md s.8, s.12 Q).
+"""Step 8 controls (H), (I), (J) and the negative control of model one (plan.md s.8, s.12 Q and U).
 
 Only planted or shuffled labels are scored. Rows are appended as draws finish; a rerun skips them.
 
@@ -196,6 +196,24 @@ def timing_sharpe(built: dict, signals: pd.DataFrame) -> float:
     return float(daily.mean() / daily.std() * np.sqrt(base.YEAR))
 
 
+def within_etf_auc(
+    col: np.ndarray, y: np.ndarray, score: np.ndarray, w: np.ndarray
+) -> tuple:
+    """For each ETF, the AUC between its own +1 and -1 events; then the mean over ETFs, each weighted by
+    the uniqueness of those events. An ETF whose events lack either sign is skipped (plan.md s.12 U).
+    Returns (AUC, ETFs used, ETFs skipped)."""
+    values, sizes, skipped = [], [], 0
+    for c in np.unique(col):
+        use = (col == c) & (y != 0)
+        up = y[use] == 1
+        if not (up.any() and (~up).any()):
+            skipped += 1
+            continue
+        values.append(roc_auc_score(up, score[use], sample_weight=w[use]))
+        sizes.append(w[use].sum())
+    return float(np.average(values, weights=sizes)), len(values), skipped
+
+
 def one_negative(draw: int) -> list:
     built, real, label = _STATE["built"], _STATE["ev"], _STATE["label"]
     cal = built["data"]["tr"].index
@@ -206,13 +224,14 @@ def one_negative(draw: int) -> list:
     rows = []
     for kind, p in probs.items():
         score = p[:, 2] - p[:, 0]
-        use = np.isfinite(score) & (ev["y"] != 0).to_numpy()
-        auc = roc_auc_score(
-            ev["y"][use] == 1, score[use], sample_weight=ev["uniq"][use]
+        test = np.isfinite(score)
+        col, y, w = (ev[c].to_numpy()[test] for c in ("col", "y", "uniq"))
+        within, used, skipped = within_etf_auc(col, y, score[test], w)
+        signed = y != 0
+        pooled = roc_auc_score(
+            y[signed] == 1, score[test][signed], sample_weight=w[signed]
         )
-        oos = ev[np.isfinite(score)][["p0", "col"]].assign(
-            side=np.sign(score[np.isfinite(score)])
-        )
+        oos = ev[test][["p0", "col"]].assign(side=np.sign(score[test]))
         # a signal at (date, ETF) lives until the barrier of the real price path
         signals = oos.merge(real[["p0", "col", "p1"]], on=["p0", "col"], how="inner")
         rows.append(
@@ -220,7 +239,10 @@ def one_negative(draw: int) -> list:
                 "label": label,
                 "draw": draw,
                 "model": kind,
-                "auc": float(auc),
+                "auc_within": within,  # the line applies to this one
+                "auc_pooled": float(pooled),  # reported, no line
+                "etfs_used": used,
+                "etfs_skipped": skipped,
                 "timing_sharpe": timing_sharpe(built, signals),
             }
         )
@@ -293,7 +315,10 @@ def summary() -> None:
         out = (
             r.groupby(["label", "model"])
             .agg(
-                auc=("auc", "mean"),
+                auc_within=("auc_within", "mean"),
+                auc_pooled=("auc_pooled", "mean"),
+                etfs_used_min=("etfs_used", "min"),
+                etfs_skipped_max=("etfs_skipped", "max"),
                 timing_sharpe=("timing_sharpe", "mean"),
                 draws=("draw", "size"),
             )
@@ -301,7 +326,7 @@ def summary() -> None:
         )
         out["pass"] = (
             (out["draws"] == DRAWS)
-            & out["auc"].between(*AUC_BAND)
+            & out["auc_within"].between(*AUC_BAND)
             & (out["timing_sharpe"].abs() <= MAX_TIMING)
         )
         out.to_csv(
@@ -363,16 +388,22 @@ def smoke() -> None:
             rows = one_item((item, 0))
             assert len(rows) == 2 and all(np.isfinite(r["value"]) for r in rows), rows
         rows = one_negative(0)
-        assert len(rows) == 2 and all(0.3 < r["auc"] < 0.7 for r in rows), rows
+        assert len(rows) == 2 and all(0.3 < r["auc_within"] < 0.7 for r in rows), rows
         print(
             label,
             "smoke ok",
-            [
-                (r["model"], round(r["auc"], 3), round(r["timing_sharpe"], 2))
-                for r in rows
-            ],
+            pd.DataFrame(rows).drop(columns="label").to_dict("records"),
             flush=True,
         )
+    # within-ETF AUC: perfect inside each ETF scores 1 whatever the ETF levels; a score that only tells
+    # the ETFs apart scores 0.5 inside, though more than 0.5 pooled; an ETF with one sign only is skipped
+    col = np.array([0, 0, 0, 0, 1, 1, 1, 1, 2, 2])
+    y = np.array([1, -1, 1, -1, 1, 1, 1, -1, 1, 0])
+    w = np.ones(len(y))
+    level = np.where(col == 1, 10.0, -10.0)
+    assert within_etf_auc(col, y, y + level, w) == (1.0, 2, 1)
+    assert within_etf_auc(col, y, level, w) == (0.5, 2, 1)
+    assert roc_auc_score(y[y != 0] == 1, level[y != 0]) > 0.5
     # the book's timing part is positive when the side is the sign of the next day's return
     r = built["data"]["excess"]
     perfect = base.events(built["data"], "cash", built["classes"])
