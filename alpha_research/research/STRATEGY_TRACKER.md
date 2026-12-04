@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-04: RF-TEAM G55 (researcher afml-etf-meta) — plan for two independent ML models, direction and bet size, on the 104 core ETFs (DX72-DX74), committed before any data run
 # 2026-12-04: RF-TEAM G53 (researcher drawdown-leaders) — drawdown early-warning scan (DX71): 1 of 174 candidates passed discovery, not confirmed; no card, no trial
 # 2026-12-04: RF-TEAM G50 (researcher afml-etf-meta) — G49 redrawn to the DX69 deliverable standard (actual positions vs SPY and equal-weight hold, 10 SPY 15% down legs): no book beats the hold on Sharpe; at $100k the sized books are eaten by the per-order minimum fee; no card, no trial
 # 2026-12-04: RF-TEAM G49 (researcher afml-etf-meta) — AFML meta-label walkthrough on the 104 core ETFs to 2025-09-30 (DX68; no card, no trial): trend primary no within-side separation (AUC 0.50-0.52), Bollinger reversion some (0.53-0.56, same-close fills untested); features reveal the side; 2022-01..2025-09 now seen
@@ -3289,3 +3290,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Dollar addendum (lead amendment 1, received after discovery and confirmation and later voided by the lead; post hoc description): the broad dollar does not move first; all four transforms alarm less often than shifted alarms before onsets (p_S 0.96-1.00, 2007-2013 only).
 - Files: knowledge/studies/2026-12-04_drawdown_leaders/
 - Status: COMPLETE
+
+## AFML two-model ML (theme afml-etf-meta, G55, DX72-DX74)
+
+### 2026-12-04 — RF-TEAM G55: plan for two-model ML, direction and bet size (researcher afml-etf-meta)
+- Plan committed before any return or label data: daily predictions on the 104 core ETFs (360,376 ETF-days, 2006-2021, counted from data presence only), triple-barrier direction under two labels (against cash, against the ETF's own drift), a separate bet-size model on out-of-sample calls, weekly trading, planted controls with stop rules before any real read
+- Files: knowledge/studies/2026-12-04_afml_two_model/ (plan.md, study.yaml, count_sample.py, data/sample_count.json)
+- Status: IN PROGRESS (code steps wait for PR #206)
