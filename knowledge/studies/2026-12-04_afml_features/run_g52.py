@@ -6,9 +6,11 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
+import control
 import feats
 import numpy as np
 import pandas as pd
+import reads
 import walk
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -102,11 +104,41 @@ def counts() -> None:
     print(json.dumps(out, indent=1))
 
 
+def samples(primaries, usd: bool = False) -> tuple:
+    data = feats.load()
+    events = feats.build(data, primaries)
+    return data, {
+        p: feats.common(ev, feats.USD if usd else ()) for p, ev in events.items()
+    }
+
+
+def run_control() -> None:
+    path = DATA / "control.csv"
+    summary = DATA / "control_summary.csv"
+    if summary.exists():
+        raise SystemExit("control_summary.csv exists")
+    data, events = samples(control.PRIMARIES)
+    state = {"n_days": len(data["tr"]), "n_cols": data["tr"].shape[1]}
+    for p, ev in events.items():
+        for s in (1, -1):
+            f = side_frame(ev, s)
+            state[(p, s)] = (f, reads.folds(f, data["tr"].index), reads.Months(f["t0"]))
+    if not path.exists():
+        log_look(
+            "control",
+            "real labels with a synthetic feature; only the synthetic feature's importance read",
+            feats.CLOCK_TRAIN,
+        )
+    control.run(state, path)
+    table = control.summary(path)
+    table.to_csv(summary, index=False)
+    print(table.to_string(index=False))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["counts"])
-    ap.parse_args()
-    counts()
+    ap.add_argument("step", choices=["counts", "control"])
+    {"counts": counts, "control": run_control}[ap.parse_args().step]()
 
 
 if __name__ == "__main__":
