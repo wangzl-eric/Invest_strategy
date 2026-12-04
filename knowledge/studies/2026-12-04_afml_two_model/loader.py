@@ -94,6 +94,13 @@ def lake_rows(clock: str, date_column: str, start: str, **query) -> pd.DataFrame
     return cut(scan(start=start, end=clock, **query), clock, date_column)
 
 
+def results(name: str) -> pd.DataFrame:
+    """A table this study wrote itself (its data folder), not platform data."""
+    path = (HERE / "data" / name).resolve()
+    assert path.parent == HERE / "data"
+    return pd.read_csv(path)
+
+
 def selftest() -> None:
     days = pd.to_datetime(["2021-12-30", "2021-12-31", "2022-01-03", "2026-01-05"])
     frame = pd.DataFrame({"ex_date": days.astype(str), "x": range(4)}, index=days)

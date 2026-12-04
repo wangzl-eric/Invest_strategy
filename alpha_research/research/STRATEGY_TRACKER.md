@@ -3346,3 +3346,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Cross-sectional Spearman correlation of `carry_rank` with the ETF's sigma, 2006-2021: mean -0.35, 10th to 90th percentile of dates -0.50 to -0.16. A description only, no threshold; no label read.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,plan.md,data/checks_b.json}
 - Status: [IN PROGRESS]
+
+### 2026-12-05 — RF-TEAM G55: model one code and planted controls started
+- Feature panel, three-class model and the step 8 planted-column controls are written; self-tests pass. One fold fit was timed with permuted labels; the full control suite is estimated at about 7 hours wall time, under the 12-hour line.
+- No real read: the planted controls write only the synthetic column's importance.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{panel.py,model.py,controls.py,loader.py,plan.md}
+- Status: [IN PROGRESS]
