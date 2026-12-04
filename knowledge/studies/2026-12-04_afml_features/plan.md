@@ -77,6 +77,12 @@ G49 的两个照旧（SMA50/200 趋势，$H=21$；20 日 2σ 布林反转，$H=5
 |---|---|---|---|---|---|
 | 1 | 12-04 15:12 | counts | event counts, uniqueness, series coverage; no feature paired with an outcome | 2021-12-31 | bea9a4f |
 | 2 | 12-04 15:14 | control | real labels with a synthetic feature; only the synthetic feature's importance read | 2021-12-31 | e454a14 |
+| 3 | 12-04 15:35 | eval trend etf | families b, c1, d paired with meta-labels, sides ['long', 'short'], OOS from 2006 | 2021-12-31 | d92d466 |
+| 4 | 12-04 15:35 | eval reversion etf | families b, c1, d paired with meta-labels, sides ['long'], OOS from 2006 | 2021-12-31 | d92d466 |
+| 5 | 12-04 15:46 | control new primaries | real labels with a synthetic feature; only its importance read | 2021-12-31 | 7d1d2b4 |
+| 6 | 12-04 15:51 | eval tsmom etf | families b, c1, d paired with meta-labels, sides ['long', 'short'], OOS from 2006 | 2021-12-31 | ae3025c |
+| 7 | 12-04 16:01 | backtest | portfolio of the train-fixed configuration {'trend': ['c1', 'd'], 'tsmom': ['c1']}; 2022-01 on is seen data, shown once | 2025-09-30 | 5423be8 |
+| 8 | 12-04 16:05 | short overlap | event counts only: short events shared by trend and tsmom; no feature paired with an outcome | 2021-12-31 | 7186e9b |
 
 ## 9. 组合回测（只在有族带信息时）
 
@@ -133,3 +139,7 @@ G49 的两个照旧（SMA50/200 趋势，$H=21$；20 日 2σ 布林反转，$H=5
 4. **读数**：夏普差（门控 − 主信号；门控 − 只用 G49 特征的同类门控）按月份块自助 1000 次给 95% 区间；各侧训练段 AUC 差。无通过线，只描述。
 5. **DX69**：叠放图（累计收益对 SPY 和等权、逐 ETF 仓位热力图、回撤、SPY 跌超 15% 的事件带，事件用 G50 已提交的 events.json）、统计表、事件案例（主门控 = 门控·逻辑）、对 SPY 的 tear sheet。
 6. **DX38**：运行时加最短持有期，只写个数和全段、分段的两位小数汇总。
+
+## 17. 结果（2026-12-04 16:05，描述性）
+
+15 次族读数过线 3 个：趋势多头 d、趋势空头 c1、tsmom 空头 c1（后两者的空头事件大部分相同）。回归空头与 vbreak 读不了；日期层面的族没有读。组合：加特征的门控与只用 G49 特征的同类门控，训练段夏普差区间都含 0。数字与解释见 report.md。

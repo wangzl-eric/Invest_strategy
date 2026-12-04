@@ -54,5 +54,13 @@
   "read": "portfolio of the train-fixed configuration {'trend': ['c1', 'd'], 'tsmom': ['c1']}; 2022-01 on is seen data, shown once",
   "data_to": "2025-09-30",
   "code_commit": "5423be8"
+ },
+ {
+  "n": 8,
+  "at": "2026-12-04 16:05",
+  "step": "short overlap",
+  "read": "event counts only: short events shared by trend and tsmom; no feature paired with an outcome",
+  "data_to": "2021-12-31",
+  "code_commit": "7186e9b"
  }
 ]
