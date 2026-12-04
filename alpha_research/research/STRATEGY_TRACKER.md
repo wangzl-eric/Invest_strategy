@@ -3286,5 +3286,6 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Exploratory discovery/confirmation scan, plan pushed before any data: 176 candidates (FRED, ETF ratios, market structure) against 10/15/20% drawdown onsets of 83 risk ETFs, circular-shift null on 63-session clusters, negative and planted-leader controls.
 - Discovery (to 2013): 1 candidate passes (2-year yield 63-session rise); about 2.5 expected by luck. Confirmation (2014-2021): not confirmed (p 0.148). Seen period not looked at. No card, no recorded screen, no trial.
 - Limits: the cost rule rejects even planted leaders (detection 0.5-7%); leads over a month are nearly undetectable.
+- Dollar addendum (lead amendment 1, received after discovery and confirmation, so post hoc): the broad dollar does not move first; all four transforms alarm less often than shifted alarms before onsets (p_S 0.96-1.00, 2007-2013 only).
 - Files: knowledge/studies/2026-12-04_drawdown_leaders/
 - Status: COMPLETE

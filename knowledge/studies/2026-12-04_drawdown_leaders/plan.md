@@ -141,6 +141,7 @@ history they need at t (at least 20 of them).
 | L5 | 2026-12-04 | Confirmation of DGS2.d63 only, data to 2021-12-31; run once; not confirmed (p_S 0.148) | done |
 | L6 | | Seen period, confirmed only | not run: nothing confirmed |
 | L7 | 2026-12-04 | **Post hoc**: real against random distributions of S and cost value, rank correlation, family medians (saved results only, no new data) | done |
+| L8 | 2026-12-04 | **Post hoc** (amendment 1): dollar rows of discovery, coverage dates, split by asset group; data to 2013-12-31 | done |
 
 Anything added after a data look is marked post hoc and is never the main evidence.
 

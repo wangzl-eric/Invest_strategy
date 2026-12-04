@@ -1,6 +1,6 @@
 """G53 drawdown early-warning scan (plan.md; DX71). Lake only, nothing after 2025-09-30.
 
-Run one stage at a time:  python scan.py events | negative | positive | discovery | confirm | seen
+Run one stage at a time:  python scan.py events | negative | positive | discovery | confirm | seen | usd
 Each stage loads data cut at its own period end and writes its results under results/.
 """
 
@@ -591,6 +591,80 @@ def stage_seen():
         res.T.to_csv(OUT / f"other_pool_{name}.csv")
 
 
+INTL = set(
+    "dev_ex_us_equity em_equity japan_equity europe_equity india_equity china taiwan korea brazil "
+    "mexico canada uk germany france switzerland australia hong_kong south_africa singapore italy "
+    "spain latin_america asia_ex_japan vietnam saudi_arabia indonesia china_internet".split()
+)
+MIXED = set(
+    "gold_miners junior_gold_miners silver_miners copper_miners metals_mining uranium_nuclear "
+    "lithium_battery clean_energy infrastructure agribusiness em_debt_usd".split()
+)
+
+
+def stage_usd():
+    """Lead amendment 1 (post hoc, plan.md section 9): the dollar rows and the L8 group split."""
+    d, x, _, period = discovery_inputs()
+    names = [c for c in x.columns if c.startswith("DTWEXBGS.")]
+    disc = pd.read_csv(OUT / "discovery.csv", index_col=0)
+    disc.loc[names].T.to_csv(OUT / "usd_discovery.csv")
+    al, de = alarms(x[names])
+    cover = []
+    for c in names:
+        w0 = max(period.start - 252, int(np.flatnonzero(de[c].to_numpy())[0]))
+        for h in HORIZONS:
+            e = period.ev[0.10]
+            e = e[(e.cluster >= 0) & (e.pos - h + 1 >= w0)]
+            cover.append(
+                {
+                    "candidate": c,
+                    "H": h,
+                    "alarm_defined_from": d["cal"][w0].date(),
+                    "first_scorable_onset": e.peak.min().date(),
+                    "last_onset": e.peak.max().date(),
+                }
+            )
+    pd.DataFrame(cover).to_csv(OUT / "usd_coverage.csv", index=False)
+    b = d["buckets"]
+    group = b.map(
+        lambda k: "non_US"
+        if k in INTL or k == "em_local_debt"
+        else "mixed"
+        if k in MIXED
+        else "US"
+    )
+    full = dict(period.ev)
+    rows = []
+    for g in ("US", "non_US", "mixed"):
+        for theta, e in full.items():
+            e = e[e.ticker.map(group) == g].copy()
+            e["cluster"] = clusters(e) if len(e) else []
+            period.ev[theta] = e
+        for c in names:
+            r = period.score(al[c].to_numpy(), de[c].to_numpy())
+            for h in HORIZONS:
+                for theta in THETAS:
+                    k = f"h{h}_t{int(theta * 100)}"
+                    rows.append(
+                        {
+                            "group": g,
+                            "assets": int((group[d["risk"]] == g).sum()),
+                            "candidate": c,
+                            "H": h,
+                            "theta": theta,
+                            "clusters": r.get(f"clusters_{k}"),
+                            "hit": r.get(f"hit_{k}"),
+                            "shifted_base": r.get(f"base_{k}"),
+                            "median_lead": r.get(f"lead_{k}"),
+                        }
+                    )
+    pd.DataFrame(rows).to_csv(OUT / "usd_groups.csv", index=False)
+    print(disc.loc[names].T.to_string())
+    print(pd.DataFrame(cover).to_string(index=False))
+    print(pd.DataFrame(rows).drop(columns="assets").round(3).to_string(index=False))
+    print(group[d["risk"]].value_counts())
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     pd.set_option("display.width", 200)
@@ -601,4 +675,5 @@ if __name__ == "__main__":
         "discovery": stage_discovery,
         "confirm": stage_confirm,
         "seen": stage_seen,
+        "usd": stage_usd,
     }[sys.argv[1]]()
