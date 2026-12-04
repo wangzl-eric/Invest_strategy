@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | active | 2021-12-31 | [report.md](2026-12-04_afml_features/report.md) | — |
+| [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2021-12-31 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
 | [EDA: IDEA-072 12-1 momentum within asset class](2026-12-03_eda_idea072_momentum_within_class/) | 2026-12-03 | active | 2025-09-30 | [eda_plan.md](2026-12-03_eda_idea072_momentum_within_class/eda_plan.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
@@ -31,16 +31,16 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## AFML meta-label on 104 core ETFs: richer features and stronger primaries
 
-`2026-12-04_afml_features` · active · data to 2021-12-31
+`2026-12-04_afml_features` · complete · data to 2021-12-31
 
 - **Question**: Is G49's weak within-side meta-label skill caused by the features (7, all from the ETF's own total-return index) or by the trades, and do stronger primaries change the answer?
-- **Verdict**: —
-- **Next step**: counts, positive control, then the reads of plan.md s.5
+- **Verdict**: stopped at the positive control, no real feature paired with an outcome: with a planted within-side IC of 0.05, ETF-level features were found 20, 17, 18 and 15 of 20 times (line: 16, missed by reversion short); date-level features were found at 80% in only 1 of 8 cells even at IC 0.10
+- **Next step**: lead or owner: end here by the rule, or write a new pre-read amendment (ETF-level families in the three cells that passed); market-state features cannot be read on this sample either way
 
 | Input | From | Check |
 |---|---|---|
 | daily bars of the 104 core ETFs (config/universe/core_etfs.yaml, role core) | lake `yfinance/bars/etf_us/1d` | signed-off — verify WARN, owner sign-off 2026-11-18; returns from tr_index only (ETF-KI-3); CPER bad prints carried (ETF-KI-1, ETF-KI-2) |
-| FRED VIXCLS, BAMLH0A0HYM2, BAMLC0A0CM, T10Y2Y, DTWEXBGS, DTB3 (PIT) | lake `fred/macro/global/native` | verified — through the research facade |
+| FRED VIXCLS, BAA10Y, T10Y2Y, DTWEXBGS, DTB3 (PIT) | lake `fred/macro/global/native` | verified — through the research facade; BAMLH0A0HYM2 and BAMLC0A0CM have no history in the training period (FRED-KI-1) |
 
 ## AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test
 

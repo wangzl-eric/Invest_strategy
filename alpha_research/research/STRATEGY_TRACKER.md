@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-04: RF-TEAM G52 (researcher afml-etf-meta) — richer features and stronger primaries for the AFML meta-label (DX70): stopped at the positive control (reversion short 15/20 at IC 0.05, line 16); no real feature paired with an outcome; date-level features not detectable on this ETF event sample even at IC 0.10 in 7 of 8 cells
 # 2026-12-04: RF-TEAM G50 (researcher afml-etf-meta) — G49 redrawn to the DX69 deliverable standard (actual positions vs SPY and equal-weight hold, 10 SPY 15% down legs): no book beats the hold on Sharpe; at $100k the sized books are eaten by the per-order minimum fee; no card, no trial
 # 2026-12-04: RF-TEAM G49 (researcher afml-etf-meta) — AFML meta-label walkthrough on the 104 core ETFs to 2025-09-30 (DX68; no card, no trial): trend primary no within-side separation (AUC 0.50-0.52), Bollinger reversion some (0.53-0.56, same-close fills untested); features reveal the side; 2022-01..2025-09 now seen
 # 2026-12-03: RF-TEAM G44 (researcher us-stocks-scoping) — US single-stock scoping on synthetic worlds: only residual momentum reaches 0.20 power (0.20 at 168 months, 0.28-0.38 at 264); data comparison written; no stock data read, no card, no trial
@@ -3278,3 +3279,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Reading (net Sharpe, 2006-01..2025-09): trend primary 0.07, gates 0.07 / 0.17, sized -0.60 / -0.26; reversion primary 0.00, gates 0.29 / 0.25, sized 0.15 / 0.15; SPY 0.54; equal-weight hold 0.39. At $100k NAV over 104 ETFs, 96-100% of orders pay the minimum fee. Trend HGB gate earned less than the primary in all 10 falls and more in all 10 recoveries (less gross, no sign of timing); the reversion gate's edge in falls is small (at most about 3 points) on lower gross.
 - Files: knowledge/studies/2026-12-04_afml_walkthrough/ (plan.md s.20, deliverable/, walkthrough.ipynb s.15, report.md appendix, study.yaml). No shared module changed.
 - Status: COMPLETE (G50); the owner reads deliverable/deliverable.html
+
+### 2026-12-04 — RF-TEAM G52: richer features and stronger primaries for the AFML meta-label (researcher afml-etf-meta; owner decision DX70; no card, no trial)
+- Plan committed before any data run, with three pre-read amendments: HY and IG OAS have no history in the training period (FRED-KI-1, blocked); peers = five asset classes (the universe config holds one ETF per bucket) and a label-shift null added to the family read; BAA10Y level and change added to the market-state family (lead decision).
+- Counts on train (to 2021-12-31): events per primary 44,976 (trend, tsmom), 16,343 (reversion), 15,514 (vbreak).
+- Positive control (synthetic feature of known within-side IC on real labels, both G49 primaries, both sides, 20 draws a cell): ETF-level features found at IC 0.05 in 20, 17, 18 and 15 of 20 (pre-committed line 16: failed for reversion short); no false-pass problem; date-level features reach 80% in 1 of 8 cells at IC 0.10. Stopped: no real read, no backtest, no look at 2022 on.
+- Files: knowledge/studies/2026-12-04_afml_features/ (plan.md, feats.py, reads.py, control.py, evaluate.py, fam_d.py, run_g52.py, summarize.py, data/, features.ipynb, report.md, study.yaml). No shared module changed.
+- Status: BLOCKED (waits on the lead: end by the rule, or a new pre-read amendment)

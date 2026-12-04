@@ -75,6 +75,8 @@ G49 的两个照旧（SMA50/200 趋势，$H=21$；20 日 2σ 布林反转，$H=5
 
 | # | 时间 (SGT) | 步骤 | 读了什么 | 数据到 | 代码提交 |
 |---|---|---|---|---|---|
+| 1 | 12-04 15:12 | counts | event counts, uniqueness, series coverage; no feature paired with an outcome | 2021-12-31 | bea9a4f |
+| 2 | 12-04 15:14 | control | real labels with a synthetic feature; only the synthetic feature's importance read | 2021-12-31 | e454a14 |
 
 ## 9. 组合回测（只在有族带信息时）
 
@@ -106,3 +108,7 @@ G49 的两个照旧（SMA50/200 趋势，$H=21$；20 日 2σ 布林反转，$H=5
 - 它不是 HY/IG OAS 的替代：以自己的名字报告；那两条仍在 `blocked by:`（FRED-KI-1）。它也不是从 ETF 价格反推的。
 - 四个主信号的共同样本事件数不变（44,976 / 16,343 / 44,976 / 15,514；美元样本也不变），阳性对照（只用 G49 特征加人造特征）不受影响。
 - §2 (a) 的信用利差 thesis 因此可以经 BAA10Y 部分检验（投资级下沿的利差，不是高收益利差）。
+
+## 14. 阳性对照的结果（2026-12-04 15:29）
+
+§6 的通过线没有达到：回归主信号空头一侧，`etf` 形状在 IC=0.05 检出 15/20（要求 16）。其余三格 18、17、20；IC=0 误报都是 0。按 §6 停下：不读任何真实特征，§7 的第 3 步起不做。没有增加抽样、没有改线。结果见 `report.md`、`data/control_cells.csv`。

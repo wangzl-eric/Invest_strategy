@@ -1,0 +1,4 @@
+{"rule": "plan.md s.6: etf-shaped IC 0.05 found >= 16/20 and IC 0 falsely found <= 2/20 in both G49 primaries and both sides",
+ "passed": false,
+ "failing_cell": {"primary": "reversion", "side": -1, "found_at_ic_0.05": 15, "required": 16, "logistic": 17, "hgb": 15, "false_at_ic_0": 0},
+ "consequence": "no real feature was paired with an outcome"}
