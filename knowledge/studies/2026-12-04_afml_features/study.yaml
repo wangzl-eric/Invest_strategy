@@ -1,0 +1,23 @@
+# 2026-12-04: created by researcher afml-etf-meta, assignment G52 (owner decision DX70). Knowledge study: no card, no trial.
+id: 2026-12-04_afml_features
+date: 2026-12-04
+title: "AFML meta-label on 104 core ETFs: richer features and stronger primaries"
+question: "Is G49's weak within-side meta-label skill caused by the features (7, all from the ETF's own total-return index) or by the trades, and do stronger primaries change the answer?"
+status: active
+data_cutoff: 2021-12-31
+inputs:
+  - name: daily bars of the 104 core ETFs (config/universe/core_etfs.yaml, role core)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: "verify WARN, owner sign-off 2026-11-18; returns from tr_index only (ETF-KI-3); CPER bad prints carried (ETF-KI-1, ETF-KI-2)"
+  - name: FRED VIXCLS, BAMLH0A0HYM2, BAMLC0A0CM, T10Y2Y, DTWEXBGS, DTB3 (PIT)
+    dataset: fred/macro/global/native
+    check: verified
+    note: "through the research facade"
+report: report.md
+verdict: ""
+ideas: []
+next_step: "counts, positive control, then the reads of plan.md s.5"
+notes: >-
+  Exploratory (DX70). Every selection and comparison on train only (events ending by 2021-12-31). 2022-01..2025-09
+  is seen data (DX68). Real-data looks are logged in plan.md s.8 and data/looks.json.
