@@ -35,7 +35,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-04_afml_features` · complete · data to 2025-09-30
 
 - **Question**: Is G49's weak within-side meta-label skill caused by the features (7, all from the ETF's own total-return index) or by the trades, and do stronger primaries change the answer?
-- **Verdict**: descriptive: 3 of 15 powered ETF-level family reads passed (trend long: structural breaks and entropy; trend short and tsmom short: peer-relative strength, mostly the same trades; at most about 0.7 expected with no effect); within-side AUC stays at 0.49-0.52 and the gate with the new features does not beat the same-sample gate on G49 features (train Sharpe differences -0.04 to +0.01); date-level market-state features cannot be read on this sample
+- **Verdict**: descriptive: 3 of 15 powered ETF-level family reads passed (trend long: structural breaks and entropy; trend short and tsmom short: peer-relative strength, mostly the same trades; at most about 0.7 expected with no effect); within-side AUC stays at 0.49-0.52 and the gate with the new features does not beat the same-sample gate on G49 features (train Sharpe differences -0.04 to +0.01); date-level market-state features cannot be read on this sample; tail addendum: the gates move the primary's SPY beta from -0.12/-0.26 to +0.12..+0.25 and trail SPY plus cash at the same beta on Sharpe, max drawdown and Calmar
 - **Next step**: none on this panel (researcher view: no card); market-state features would need more independent bets or a date-level design with a power read first; lead or owner decides
 
 | Input | From | Check |
