@@ -1,0 +1,152 @@
+{
+ "calendar": [
+  "1993-01-29",
+  "2021-12-31"
+ ],
+ "fred": {
+  "VIXCLS": {
+   "first": "1990-01-03",
+   "last": "2021-12-31",
+   "n": 8061,
+   "max_gap_days": 7
+  },
+  "T10Y2Y": {
+   "first": "1990-01-03",
+   "last": "2021-12-31",
+   "n": 8006,
+   "max_gap_days": 4
+  },
+  "DTWEXBGS": {
+   "first": "2006-01-03",
+   "last": "2021-12-31",
+   "n": 4013,
+   "max_gap_days": 7
+  }
+ },
+ "primaries": {
+  "trend": {
+   "g49_eligible": 45139,
+   "common": 44976,
+   "common_first": "1996-04-22",
+   "common_last_label_end": "2021-12-31",
+   "usd_sample": 38522,
+   "usd_first": "2006-02-02",
+   "first_oos_year": 2006,
+   "first_oos_year_usd": 2009,
+   "missing_share": {
+    "vix": 0.0,
+    "dvix": 0.0,
+    "curve": 0.0,
+    "vsurp": 0.001,
+    "amihud": 0.002,
+    "cs_spread": 0.0,
+    "rank21": 0.0,
+    "beta63": 0.0,
+    "corr63": 0.0,
+    "breadth": 0.0,
+    "dispersion": 0.001
+   },
+   "long": {
+    "events": 30119,
+    "effective_n": 16841
+   },
+   "short": {
+    "events": 14857,
+    "effective_n": 8553
+   }
+  },
+  "reversion": {
+   "g49_eligible": 16418,
+   "common": 16343,
+   "common_first": "1996-05-13",
+   "common_last_label_end": "2021-12-31",
+   "usd_sample": 14045,
+   "usd_first": "2006-02-03",
+   "first_oos_year": 2006,
+   "first_oos_year_usd": 2009,
+   "missing_share": {
+    "vix": 0.0,
+    "dvix": 0.0,
+    "curve": 0.0,
+    "vsurp": 0.001,
+    "amihud": 0.003,
+    "cs_spread": 0.0,
+    "rank21": 0.0,
+    "beta63": 0.0,
+    "corr63": 0.0,
+    "breadth": 0.0,
+    "dispersion": 0.002
+   },
+   "long": {
+    "events": 8768,
+    "effective_n": 8717
+   },
+   "short": {
+    "events": 7575,
+    "effective_n": 7568
+   }
+  },
+  "tsmom": {
+   "g49_eligible": 45139,
+   "common": 44976,
+   "common_first": "1996-04-22",
+   "common_last_label_end": "2021-12-31",
+   "usd_sample": 38522,
+   "usd_first": "2006-02-02",
+   "first_oos_year": 2006,
+   "first_oos_year_usd": 2009,
+   "missing_share": {
+    "vix": 0.0,
+    "dvix": 0.0,
+    "curve": 0.0,
+    "vsurp": 0.001,
+    "amihud": 0.002,
+    "cs_spread": 0.0,
+    "rank21": 0.0,
+    "beta63": 0.0,
+    "corr63": 0.0,
+    "breadth": 0.0,
+    "dispersion": 0.001
+   },
+   "long": {
+    "events": 28686,
+    "effective_n": 16284
+   },
+   "short": {
+    "events": 16290,
+    "effective_n": 9473
+   }
+  },
+  "vbreak": {
+   "g49_eligible": 15592,
+   "common": 15514,
+   "common_first": "1996-07-01",
+   "common_last_label_end": "2021-12-31",
+   "usd_sample": 13267,
+   "usd_first": "2006-02-03",
+   "first_oos_year": 2006,
+   "first_oos_year_usd": 2009,
+   "missing_share": {
+    "vix": 0.0,
+    "dvix": 0.0,
+    "curve": 0.0,
+    "vsurp": 0.001,
+    "amihud": 0.003,
+    "cs_spread": 0.0,
+    "rank21": 0.0,
+    "beta63": 0.0,
+    "corr63": 0.0,
+    "breadth": 0.0,
+    "dispersion": 0.002
+   },
+   "long": {
+    "events": 9399,
+    "effective_n": 6417
+   },
+   "short": {
+    "events": 6115,
+    "effective_n": 3881
+   }
+  }
+ }
+}

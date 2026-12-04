@@ -1,0 +1,10 @@
+[
+ {
+  "n": 1,
+  "at": "2026-12-04 15:12",
+  "step": "counts",
+  "read": "event counts, uniqueness, series coverage; no feature paired with an outcome",
+  "data_to": "2021-12-31",
+  "code_commit": "bea9a4f"
+ }
+]
