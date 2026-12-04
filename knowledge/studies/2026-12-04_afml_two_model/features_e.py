@@ -15,6 +15,7 @@ import sys
 
 import base  # first: it puts the G49 and G52 study folders on the path
 import features_a
+import loader
 import numpy as np
 import pandas as pd
 
@@ -140,26 +141,12 @@ def selftest() -> None:
 
 def load_real(data: dict) -> pd.DataFrame:
     """Macro (PIT), ES option features and the event schedule to the clock of ``data``."""
-    from alpha_research.quant_data import research
-    from alpha_research.signals.bundle import load_bundle
-    from alpha_research.signals.spec import SignalInput
-
     clock = str(data["tr"].index.max().date())
-    macro = load_bundle(
-        [SignalInput(kind="fred", ids=FRED)], research_clock=clock
-    ).macro()
-    options = research.load_wide(
-        "option_features",
-        ["ES"],
-        "2010-01-01",
-        clock,
-        research_clock=clock,
-        fields=OPTIONS,
-    )
+    macro = loader.macro(clock, FRED)
+    options = loader.wide(clock, "option_features", ["ES"], "2010-01-01", OPTIONS)
     options = pd.DataFrame({n: options[n]["ES"] for n in OPTIONS})
-    events = research.load("events", EVENTS, "1999-01-01", clock, research_clock=clock)
+    events = loader.events(clock, EVENTS, "1999-01-01")
     events = events.assign(day=pd.to_datetime(events["reference_date"]))
-    assert max(macro.index.max(), options.index.max()) <= pd.Timestamp(clock)
     return build(data["tr"], data["sigma"], macro, options, events)
 
 

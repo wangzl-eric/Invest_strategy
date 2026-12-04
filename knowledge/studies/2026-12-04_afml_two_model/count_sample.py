@@ -11,11 +11,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import loader
 import pandas as pd
 import yaml
-
-from alpha_research.signals.bundle import load_bundle
-from alpha_research.signals.spec import SignalInput
 
 HERE = Path(__file__).resolve().parent
 CLOCK = "2021-12-31"
@@ -34,10 +32,7 @@ def core_tickers() -> list:
 def main() -> None:
     names = core_tickers()
     assert len(names) == 104, len(names)
-    bundle = load_bundle(
-        [SignalInput(kind="etf_bars", ids=names)], research_clock=CLOCK
-    )
-    have = bundle.etf("tr_index")[names].sort_index().notna()
+    have = loader.bars(CLOCK, names).notna()
     assert have.index.max() <= pd.Timestamp(CLOCK)
     cells = have & (have.cumsum().shift(1, fill_value=0) >= HISTORY)
     per_day = cells.sum(axis=1)

@@ -15,6 +15,7 @@ import sys
 
 import base  # first: it puts the G49 and G52 study folders on the path
 import features_a
+import loader
 import numpy as np
 import pandas as pd
 import walk
@@ -162,31 +163,21 @@ def panels(
 
 
 def load_real(data: dict) -> tuple:
-    """Dividends, yields and curves to the clock of ``data``; later rows are dropped on read."""
-    from alpha_research.quant_data import research
-    from alpha_research.quant_data.lake import scan
-    from alpha_research.signals.bundle import load_bundle
-    from alpha_research.signals.spec import SignalInput
-
+    """Dividends, yields and curves to the clock of ``data``, all through loader.py."""
     tr = data["tr"]
-    end = tr.index.max()
-    clock = str(end.date())
-    actions = scan(
+    clock = str(tr.index.max().date())
+    actions = loader.lake_rows(
+        clock,
+        "ex_date",
+        "1990-01-01",
         kind="corporate_actions",
-        start="1990-01-01",
-        end=clock,
         universe="etf_us",
         provider="yfinance",
         filters={"symbol": list(tr.columns)},
     )
     actions = actions.assign(ex_date=pd.to_datetime(actions["ex_date"]))
-    actions = actions[
-        actions["ex_date"] <= end
-    ]  # the lake scan does not cut on ex_date
     series = ["DTB3", *BOND_YIELD]
-    yields = load_bundle(
-        [SignalInput(kind="fred", ids=series)], research_clock=clock
-    ).macro()
+    yields = loader.macro(clock, series)
     # a series the lake does not hold stays empty: its ETFs have no carry, nothing is substituted
     yields = yields.reindex(columns=series)
     yields = (
@@ -195,13 +186,8 @@ def load_real(data: dict) -> tuple:
     parts = {}
     for root in sorted(set(ROOTS.values())):
         try:
-            parts[root] = research.load_wide(
-                "futures_curve",
-                [root],
-                "2010-01-01",
-                clock,
-                research_clock=clock,
-                fields=("carry", "slope"),
+            parts[root] = loader.wide(
+                clock, "futures_curve", [root], "2010-01-01", ("carry", "slope")
             )
         except (
             KeyError
@@ -211,12 +197,13 @@ def load_real(data: dict) -> tuple:
         f: pd.concat([part[f] for part in parts.values()], axis=1)
         for f in ("carry", "slope")
     }
-    old = scan(
+    old = loader.lake_rows(
+        min(clock, EIA_BEFORE),
+        "date",
+        "1999-01-01",
         kind="futures_chain",
         universe="nymex_energy_nearby",
         provider="eia",
-        start="1999-01-01",
-        end=EIA_BEFORE,
         filters={"product": ["CL", "NG"]},
     )
     near = old[old["contract"].isin([1, 2])].pivot_table(

@@ -3329,3 +3329,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Not built: models, step 8 controls. No model fitted, no read.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,features_e.py,plan.md,data/}
 - Status: [IN PROGRESS]
+
+### 2026-12-04 — RF-TEAM G55: one data loader for the study (lead follow-ups after #206 merged)
+- Merged origin/main (#206) into G55. All study reads now go through `loader.py`, which cuts at the clock (never past 2025-09-30) and asserts before returning; its self-test fails if another module reads data. Loaded data and saved checks are unchanged.
+- Data need: FRED DGS7 and DGS3MO (free) are not in the lake; no substitute.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{loader.py,base.py,count_sample.py,features_b.py,features_e.py,plan.md}
+- Status: [IN PROGRESS]

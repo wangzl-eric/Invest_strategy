@@ -21,6 +21,7 @@ for folder in ("2026-12-04_afml_features", "2026-12-04_afml_walkthrough"):
     sys.path.append(str(HERE.parent / folder))
 
 import feats  # noqa: E402  (G52)
+import loader  # noqa: E402
 import walk  # noqa: E402  (G49)
 
 CLOCK_TRAIN = "2021-12-31"
@@ -35,8 +36,8 @@ LABELS = ("cash", "drift")
 
 
 def load(clock: str = CLOCK_TRAIN) -> dict:
-    """G52's loader (panel and macro cut at ``clock``), plus sigma, eligibility and excess returns."""
-    data = feats.load(clock)
+    """G52's panel and macro through loader.py, cut at ``clock``, plus sigma, eligibility and excess returns."""
+    data = loader.panel(clock)
     return {**data, **derive(data["tr"], data["rf"])}
 
 
