@@ -3314,3 +3314,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Step 2, family (A) (`features_a.py`): the (G) check stops on the distance to the 252-day high (ratio 1.49, band 0.8-1.25). No threshold or definition changed; waiting for the lead. No model, no read.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{base.py,features_a.py,plan.md,data/}
 - Status: [BLOCKED]
+
+### 2026-12-04 — G55 code step 2: high252 settled, more families, scale check stops on csw
+- Lead chose the ETF's own expanding z-score for the distance to the 252-day high; (G) ratio 1.49 -> 1.16, passes.
+- Families (C), (F), (I), (J) built and pass (G)/(K) (`features_c.py`).
+- Families (D) and the (H) ETF effect built (`features_d.py`); (G) stops on `csw` (ratio 1.44, 1.05 on made-up data). Nothing changed; waiting for the lead.
+- Not built: (B) carry and value, (E) market state, models, step 8 controls. No model fitted, no read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_a.py,features_c.py,features_d.py,plan.md,data/}
+- Status: [BLOCKED]
