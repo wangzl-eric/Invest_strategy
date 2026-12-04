@@ -134,11 +134,12 @@ history they need at t (at least 20 of them).
 | # | Date | What was read | Status |
 |---|---|---|---|
 | L0 | 2026-12-04 | Coverage only, before this plan: FRED series ids, first/last date, row count; first-bar year of the 104 core ETFs. No values, no returns | done |
-| L1 | | Onset and cluster counts (all periods) | planned |
-| L2 | | Negative control (real discovery onsets, candidate autocorrelations) | planned |
-| L3 | | Positive control (planted leaders) | planned |
-| L4 | | Discovery scoring of all candidates, data to 2013-12-31 | planned |
-| L5 | | Confirmation of at most 3 | planned |
-| L6 | | Seen period, confirmed only | planned |
+| L1 | 2026-12-04 | Onset and cluster counts (all periods) | done |
+| L2 | 2026-12-04 | Negative control (real discovery onsets, candidate autocorrelations); run once | done |
+| L3 | 2026-12-04 | Positive control (planted leaders); run once | done |
+| L4 | 2026-12-04 | Discovery scoring of 176 candidates (174 evaluable), data to 2013-12-31; run once; 1 passes (DGS2.d63) | done |
+| L5 | 2026-12-04 | Confirmation of DGS2.d63 only, data to 2021-12-31; run once; not confirmed (p_S 0.148) | done |
+| L6 | | Seen period, confirmed only | not run: nothing confirmed |
+| L7 | 2026-12-04 | **Post hoc**: real against random distributions of S and cost value, rank correlation, family medians (saved results only, no new data) | done |
 
 Anything added after a data look is marked post hoc and is never the main evidence.

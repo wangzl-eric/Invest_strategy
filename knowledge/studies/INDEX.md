@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
-| [Drawdown early warning, which market information moves first](2026-12-04_drawdown_leaders/) | 2026-12-04 | active | 2025-09-30 | — | — |
+| [Drawdown early warning, which market information moves first](2026-12-04_drawdown_leaders/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_drawdown_leaders/report.md) | — |
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
 | [EDA: IDEA-072 12-1 momentum within asset class](2026-12-03_eda_idea072_momentum_within_class/) | 2026-12-03 | active | 2025-09-30 | [eda_plan.md](2026-12-03_eda_idea072_momentum_within_class/eda_plan.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
 | [What an ML-made signal looks like: cross-sectional ranking and a trend meta-label on the 104 core ETFs, against a synthetic null](2026-12-03_ml_signal_demo/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_ml_signal_demo/report.md) | — |
@@ -44,11 +44,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Drawdown early warning, which market information moves first
 
-`2026-12-04_drawdown_leaders` · active · data to 2025-09-30
+`2026-12-04_drawdown_leaders` · complete · data to 2025-09-30
 
 - **Question**: Before an asset's drawdown starts, does any free series move first, often and early enough to pay for false alarms and lost drift?
-- **Verdict**: —
-- **Next step**: run the planned scan
+- **Verdict**: Not found: 1 of 174 candidates passed discovery (2.5 expected by luck) and it failed confirmation (p 0.148); low power for the cost rule and for leads over a month.
+- **Next step**: lead decides on a new pre-registered study of early-drawdown classification; nothing to rerun here
 
 | Input | From | Check |
 |---|---|---|
