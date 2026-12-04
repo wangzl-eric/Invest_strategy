@@ -3360,3 +3360,4 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - No real read. Files modified: knowledge/studies/2026-12-04_afml_two_model/{controls_items.py,model_two.py,run_controls.py,controls.py,model.py,plan.md,data/}
 - Status: [IN PROGRESS]
 - 02:36 SGT: planted controls under the cash label finished (20 draws each). Per-ETF line passes (IC 0 detected 0/20, IC 0.05 detected 20/20). Date-level IC 0.10 detected 15/20, one short of the line: those readings are to be marked below detection power. Only the synthetic column was scored; no real read.
+- 04:03 SGT: planted controls under the drift label finished. Per-ETF line passes (IC 0 detected 0/20, IC 0.05 detected 20/20). Date-level IC 0 detected 1/20, IC 0.10 detected 14/20, below the line: market-state readings are below detection power under both labels. The chain moved on to the negative control.
