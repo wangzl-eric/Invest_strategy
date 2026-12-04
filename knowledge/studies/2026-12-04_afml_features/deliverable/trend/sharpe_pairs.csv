@@ -1,0 +1,9 @@
+period,book,against,sharpe_diff,lo,hi
+train,gate_logistic,primary,0.104712,-0.171363,0.382086
+train,gate_logistic,g49_logistic,-0.0207851,-0.0963423,0.0576116
+train,gate_hgb,primary,0.178466,-0.104334,0.465061
+train,gate_hgb,g49_hgb,-0.0379204,-0.142006,0.0641655
+seen,gate_logistic,primary,0.146369,-0.778944,1.11899
+seen,gate_logistic,g49_logistic,-0.168745,-0.361793,0.0122957
+seen,gate_hgb,primary,0.176212,-0.705765,1.11795
+seen,gate_hgb,g49_hgb,0.0160165,-0.211356,0.249032

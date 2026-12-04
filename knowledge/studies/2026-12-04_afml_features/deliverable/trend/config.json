@@ -1,0 +1,27 @@
+{
+ "families": [
+  "c1",
+  "d"
+ ],
+ "features": [
+  "trend_age",
+  "stretch",
+  "mom21",
+  "vol",
+  "vol_chg",
+  "event_move",
+  "fracdiff",
+  "rank21",
+  "beta63",
+  "corr63",
+  "sadf",
+  "csw",
+  "entropy"
+ ],
+ "first_oos_year": 2006,
+ "events_oos": 49591,
+ "g49_pred_gap": {
+  "long": 4.9994151499754835e-06,
+  "short": 4.999832529495318e-06
+ }
+}
