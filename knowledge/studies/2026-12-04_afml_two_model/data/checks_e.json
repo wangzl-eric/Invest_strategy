@@ -1,0 +1,59 @@
+{
+ "family": "E, market state",
+ "dates": [
+  "2006-01-01",
+  "2021-12-31"
+ ],
+ "change_share": {
+  "ln_vix": 0.9953,
+  "vix_term": 0.9997,
+  "curve": 0.8587,
+  "baa": 0.7974,
+  "dbaa": 0.8945,
+  "dusd": 0.9995,
+  "breadth": 0.7388,
+  "dispersion": 1.0,
+  "pair_corr": 1.0,
+  "rr25_30": 0.8071,
+  "term_slope": 0.8071,
+  "vrp": 0.8072,
+  "n_fomc": 0.0629,
+  "n_cpi": 0.0744,
+  "n_nfp": 0.0954
+ },
+ "missing_share": {
+  "ln_vix": 0.0,
+  "vix_term": 0.1202,
+  "curve": 0.0,
+  "baa": 0.0,
+  "dbaa": 0.0,
+  "dusd": 0.0052,
+  "breadth": 0.0,
+  "dispersion": 0.0,
+  "pair_corr": 0.0,
+  "rr25_30": 0.2763,
+  "term_slope": 0.2763,
+  "vrp": 0.2813,
+  "n_fomc": 0.0052,
+  "n_cpi": 0.0052,
+  "n_nfp": 0.0052
+ },
+ "first_value": {
+  "ln_vix": "2006-01-03",
+  "vix_term": "2007-12-05",
+  "curve": "2006-01-03",
+  "baa": "2006-01-03",
+  "dbaa": "2006-01-03",
+  "dusd": "2006-02-02",
+  "breadth": "2006-01-03",
+  "dispersion": "2006-01-03",
+  "pair_corr": "2006-01-03",
+  "rr25_30": "2010-06-07",
+  "term_slope": "2010-06-07",
+  "vrp": "2010-07-06",
+  "n_fomc": "2006-01-03",
+  "n_cpi": "2006-01-03",
+  "n_nfp": "2006-01-03"
+ },
+ "stops": []
+}
