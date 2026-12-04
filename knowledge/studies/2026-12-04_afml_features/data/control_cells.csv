@@ -1,6 +1,6 @@
-primary,side,kind,found_ic_0,found_ic_0.02,found_ic_0.05,found_ic_0.1,min_ic_80,readable
-reversion,-1,date,0,1,4,17,0.1,True
-reversion,-1,etf,0,1,15,20,0.1,True
+primary,side,kind,found_ic_0,found_ic_0.02,found_ic_0.05,found_ic_0.1,min_ic_80,gate
+reversion,-1,date,0,1,4,17,0.1,False
+reversion,-1,etf,0,1,15,20,0.1,False
 reversion,-1,level,0,0,6,15,,False
 reversion,1,date,0,0,2,7,,False
 reversion,1,etf,0,1,18,20,0.05,True

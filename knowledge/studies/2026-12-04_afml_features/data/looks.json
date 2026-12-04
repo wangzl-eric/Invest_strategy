@@ -14,5 +14,21 @@
   "read": "real labels with a synthetic feature; only the synthetic feature's importance read",
   "data_to": "2021-12-31",
   "code_commit": "e454a14"
+ },
+ {
+  "n": 3,
+  "at": "2026-12-04 15:35",
+  "step": "eval trend etf",
+  "read": "families b, c1, d paired with meta-labels, sides ['long', 'short'], OOS from 2006",
+  "data_to": "2021-12-31",
+  "code_commit": "d92d466"
+ },
+ {
+  "n": 4,
+  "at": "2026-12-04 15:35",
+  "step": "eval reversion etf",
+  "read": "families b, c1, d paired with meta-labels, sides ['long'], OOS from 2006",
+  "data_to": "2021-12-31",
+  "code_commit": "d92d466"
  }
 ]
