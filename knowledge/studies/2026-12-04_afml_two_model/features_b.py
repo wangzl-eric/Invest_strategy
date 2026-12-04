@@ -15,6 +15,7 @@ import sys
 
 import base  # first: it puts the G49 and G52 study folders on the path
 import features_a
+import features_c
 import loader
 import numpy as np
 import pandas as pd
@@ -43,7 +44,10 @@ EIA_BEFORE = (
     "2010-06-07"  # the CME chain starts here; before it only CL and NG, from EIA
 )
 VALUE_DAYS = 1260
-RETURN_LIKE = ("value",)  # spread12 has three ETFs: no cross-section to compare
+RETURN_LIKE = (
+    "value",
+    "carry_rank",
+)  # spread12 has three ETFs: no cross-section to compare
 
 
 def dividend_yield(close: pd.DataFrame, actions: pd.DataFrame) -> pd.DataFrame:
@@ -145,20 +149,61 @@ def carry(
 
 
 def panels(
-    tr: pd.DataFrame, sigma: pd.DataFrame, raw: pd.DataFrame, spread12: pd.DataFrame
+    tr: pd.DataFrame,
+    sigma: pd.DataFrame,
+    raw: pd.DataFrame,
+    spread12: pd.DataFrame,
+    classes: dict,
 ) -> dict:
     annual = sigma * np.sqrt(base.YEAR)
     scaled = raw / annual
+    # carry/sigma failed (G) as built (1.37) and as an own z-score (1.30). The family was chosen by the
+    # owner, so it gets one more form, the rank within the class on each date (plan s.12 N)
+    rank = features_c.class_rank(scaled.where(tr.notna()), classes)
     log = np.log(tr)
     raw_value = -(log - log.shift(VALUE_DAYS)) / (sigma * np.sqrt(VALUE_DAYS))
     # value failed (G) as first built: each ETF's own expanding z-score (plan s.12, standing rule)
     return {
-        # carry failed (G) both as built (1.37) and as an own z-score (1.30): dropped, not a feature
+        "carry_rank": rank,
         "spread12": spread12 / annual,
         "value": features_a.own_z(raw_value),
-        "carry_mean": scaled.expanding(min_periods=walk.VOL_MIN)
-        .mean()
-        .where(tr.notna()),
+        # the Mundlak partner of carry_rank: kept or left out together
+        "carry_mean": rank.expanding(min_periods=walk.VOL_MIN).mean().where(tr.notna()),
+    }
+
+
+def made_up_carry() -> tuple:
+    """(data, classes, raw carry): carry that has nothing to do with the ETF's volatility."""
+    data, classes = features_c.made_up()
+    tr = data["tr"]
+    rng = np.random.default_rng(7)
+    level = rng.normal(0.02, 0.02, tr.shape[1])
+    noise = rng.normal(0.0, 0.002, tr.shape)
+    return (
+        data,
+        classes,
+        pd.DataFrame(level + noise, index=tr.index, columns=tr.columns),
+    )
+
+
+def made_up_ratios() -> dict:
+    """(G) of the three forms of carry on made-up data where carry is unrelated to volatility."""
+    data, classes, raw = made_up_carry()
+    scaled = raw / (data["sigma"] * np.sqrt(base.YEAR))
+    forms = {
+        "as_built": scaled,
+        "own_z": features_a.own_z(scaled),
+        "class_rank": features_c.class_rank(scaled, classes),
+    }
+    sigma, eligible = data["sigma"].iloc[1000:], data["eligible"].iloc[1000:]
+    return {
+        name: round(
+            features_a.scale_check({name: x.iloc[1000:]}, sigma, eligible, (name,))[
+                name
+            ],
+            4,
+        )
+        for name, x in forms.items()
     }
 
 
@@ -259,11 +304,22 @@ def selftest() -> None:
         == 1
     )
     sigma = base.derive(tr, pd.Series(0.0, index=cal))["sigma"]
-    out = panels(tr, sigma, got, got * np.nan)
+    out = panels(tr, sigma, got, got * np.nan, {"AAA": "x"})
     assert (
         out["value"]["AAA"].notna().sum() == 0
     )  # 900 sessions: no five-year value yet
-    print("selftest ok")
+    data, classes, raw = made_up_carry()
+    made = panels(data["tr"], data["sigma"], raw, raw * np.nan, classes)
+    short = panels(
+        data["tr"].iloc[:1800],
+        data["sigma"].iloc[:1800],
+        raw.iloc[:1800],
+        raw.iloc[:1800] * np.nan,
+        classes,
+    )
+    for name in ("carry_rank", "carry_mean"):
+        assert np.allclose(short[name], made[name].iloc[:1800], equal_nan=True), name
+    print("selftest ok; carry (G) on made-up data", made_up_ratios())
 
 
 def check() -> None:
@@ -273,7 +329,7 @@ def check() -> None:
     assert actions["ex_date"].max() <= pd.Timestamp(base.CLOCK_TRAIN)
     dividends = dividend_check(data["tr"], data["close"], actions, base.FIRST_STUDY)
     raw, spread12 = carry(data["tr"], data["close"], actions, yields, curve, eia)
-    full = panels(data["tr"], data["sigma"], raw, spread12)
+    full = panels(data["tr"], data["sigma"], raw, spread12, base.feats.peer_classes())
     eligible = data["eligible"].loc[base.FIRST_STUDY :]
     full = {n: x.loc[base.FIRST_STUDY :] for n, x in full.items()}
     scale = features_a.scale_check(
@@ -290,6 +346,7 @@ def check() -> None:
             n: round(float((x.isna() & eligible).to_numpy().sum() / total), 4)
             for n, x in full.items()
         },
+        "carry_scale_ratio_made_up": made_up_ratios(),
         "no_yield_series": sorted(c for c in BOND_YIELD if yields[c].isna().all()),
         "dividends": dividends,
         "curve_first_value": {

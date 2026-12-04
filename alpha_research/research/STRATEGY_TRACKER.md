@@ -3335,3 +3335,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Data need: FRED DGS7 and DGS3MO (free) are not in the lake; no substitute.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{loader.py,base.py,count_sample.py,features_b.py,features_e.py,plan.md}
 - Status: [IN PROGRESS]
+
+### 2026-12-04 — RF-TEAM G55: carry kept as its rank within the class
+- Lead decision: the owner named the carry family (DX72), so it gets one more form before any drop: rank of carry/sigma within the class, with `carry_mean` as the expanding mean of that rank. (G) 0.97 and (K) pass on real data; kept.
+- Caveat: on made-up data where carry is unrelated to volatility the rank form reads 0.64, outside the band. Passing (G) does not show the rank is free of volatility information.
+- No label read, no model fitted. Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,plan.md,data/checks_b.json}
+- Status: [IN PROGRESS]
