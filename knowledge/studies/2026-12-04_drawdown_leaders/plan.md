@@ -141,11 +141,13 @@ history they need at t (at least 20 of them).
 | L5 | 2026-12-04 | Confirmation of DGS2.d63 only, data to 2021-12-31; run once; not confirmed (p_S 0.148) | done |
 | L6 | | Seen period, confirmed only | not run: nothing confirmed |
 | L7 | 2026-12-04 | **Post hoc**: real against random distributions of S and cost value, rank correlation, family medians (saved results only, no new data) | done |
-| L8 | 2026-12-04 | **Post hoc** (amendment 1): dollar rows of discovery, coverage dates, split by asset group; data to 2013-12-31 | done |
+| L8 | 2026-12-04 | **Post hoc** (amendment 1): dollar rows of discovery, coverage dates, split by asset group; data to 2013-12-31。修订 1 作废后保留 | done |
 
 Anything added after a data look is marked post hoc and is never the main evidence.
 
 ## 9. Lead amendment 1 (the dollar) — received after L4 and L5, so post hoc
+
+作废（lead 16:18 更正）：本修订 16:15 发出，已在 L4（16:12）之后，未生效。L8 只看了发现段（到 2013-12-31），已经发生，所以保留记录；它不进任何规则。
 
 The lead sent this after reading b2ec2c5 and the L1 commit 0d85050, to be written here before L4. It
 reached the researcher only after L4 (commit 7442794, 16:12) and L5 (commit 20649eb, 16:14) had run
