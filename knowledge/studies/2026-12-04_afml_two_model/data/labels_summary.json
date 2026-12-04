@@ -1,0 +1,144 @@
+{
+ "clock": "2021-12-31",
+ "eligible_etf_days_2006_2021": 360376,
+ "cash": {
+  "2006_2021": {
+   "events": 358192,
+   "effective": 22606,
+   "all": {
+    "up": 0.2331,
+    "down": 0.2157,
+    "neither": 0.5512
+   },
+   "bond": {
+    "up": 0.2514,
+    "down": 0.1931,
+    "neither": 0.5555
+   },
+   "commodity": {
+    "up": 0.2388,
+    "down": 0.2614,
+    "neither": 0.4998
+   },
+   "country": {
+    "up": 0.2115,
+    "down": 0.2201,
+    "neither": 0.5683
+   },
+   "us_industry": {
+    "up": 0.2428,
+    "down": 0.2171,
+    "neither": 0.5401
+   },
+   "us_style": {
+    "up": 0.2212,
+    "down": 0.1947,
+    "neither": 0.5842
+   }
+  },
+  "before_2006": {
+   "events": 62865,
+   "effective": 3863,
+   "all": {
+    "up": 0.2517,
+    "down": 0.2059,
+    "neither": 0.5425
+   },
+   "bond": {
+    "up": 0.2513,
+    "down": 0.219,
+    "neither": 0.5296
+   },
+   "commodity": {
+    "up": 0.8333,
+    "down": 0.1667,
+    "neither": 0.0
+   },
+   "country": {
+    "up": 0.2606,
+    "down": 0.1969,
+    "neither": 0.5425
+   },
+   "us_industry": {
+    "up": 0.2338,
+    "down": 0.2145,
+    "neither": 0.5517
+   },
+   "us_style": {
+    "up": 0.2534,
+    "down": 0.2167,
+    "neither": 0.5299
+   }
+  }
+ },
+ "drift": {
+  "2006_2021": {
+   "events": 358192,
+   "effective": 22563,
+   "all": {
+    "up": 0.1903,
+    "down": 0.2451,
+    "neither": 0.5646
+   },
+   "bond": {
+    "up": 0.1763,
+    "down": 0.2516,
+    "neither": 0.5721
+   },
+   "commodity": {
+    "up": 0.2426,
+    "down": 0.2575,
+    "neither": 0.4999
+   },
+   "country": {
+    "up": 0.1684,
+    "down": 0.2498,
+    "neither": 0.5818
+   },
+   "us_industry": {
+    "up": 0.2107,
+    "down": 0.2386,
+    "neither": 0.5507
+   },
+   "us_style": {
+    "up": 0.1506,
+    "down": 0.2348,
+    "neither": 0.6146
+   }
+  },
+  "before_2006": {
+   "events": 62865,
+   "effective": 3858,
+   "all": {
+    "up": 0.2206,
+    "down": 0.2281,
+    "neither": 0.5513
+   },
+   "bond": {
+    "up": 0.1548,
+    "down": 0.28,
+    "neither": 0.5652
+   },
+   "commodity": {
+    "up": 0.7667,
+    "down": 0.2,
+    "neither": 0.0333
+   },
+   "country": {
+    "up": 0.2288,
+    "down": 0.2186,
+    "neither": 0.5526
+   },
+   "us_industry": {
+    "up": 0.223,
+    "down": 0.2274,
+    "neither": 0.5495
+   },
+   "us_style": {
+    "up": 0.2069,
+    "down": 0.2461,
+    "neither": 0.5471
+   }
+  }
+ }
+}
