@@ -3359,3 +3359,4 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lead change at 01:13 SGT, before any negative-control draw ran: for both labels the unchanged AUC line now applies to the within-ETF AUC (between each ETF's own up and down events, uniqueness-weighted over ETFs; ETFs lacking a sign skipped and counted); the pooled AUC is reported with no line. The line above about failing without a leak is replaced by this (plan s.12 U).
 - No real read. Files modified: knowledge/studies/2026-12-04_afml_two_model/{controls_items.py,model_two.py,run_controls.py,controls.py,model.py,plan.md,data/}
 - Status: [IN PROGRESS]
+- 02:36 SGT: planted controls under the cash label finished (20 draws each). Per-ETF line passes (IC 0 detected 0/20, IC 0.05 detected 20/20). Date-level IC 0.10 detected 15/20, one short of the line: those readings are to be marked below detection power. Only the synthetic column was scored; no real read.
