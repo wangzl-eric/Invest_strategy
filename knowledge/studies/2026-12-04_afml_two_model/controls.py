@@ -102,9 +102,11 @@ def planted(path: str, label: str, workers: str = "5") -> None:
             print(label, f"{n}/{len(tasks)}", flush=True)
 
 
-def summary() -> pd.DataFrame:
+def summary(
+    name: str = OUT.name, to: str = "controls_planted_summary.csv"
+) -> pd.DataFrame:
     """Per label, shape and IC: draws in which both models' 95% lower bound is above 0."""
-    r = loader.results(OUT.name)
+    r = loader.results(name)
     hit = (
         r.assign(pos=r["lo"] > 0)
         .groupby(["label", "kind", "ic", "draw"])
@@ -121,7 +123,7 @@ def summary() -> pd.DataFrame:
     )
     out.loc[out["draws"] < DRAWS, "pass"] = False
     out.to_csv(
-        base.HERE / "data" / "controls_planted_summary.csv",
+        base.HERE / "data" / to,
         index=False,
         float_format="%.4g",
     )

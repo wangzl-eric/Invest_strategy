@@ -37,8 +37,11 @@ class Model3:
             self.model = LogisticRegression(C=1.0, max_iter=1000)
             self.model.fit(self.scaler.transform(x), y, sample_weight=w)
         else:
+            # an early training window can hold no value of a late-starting column: leave it out of this fit
+            # (the library refuses an empty column)
+            self.keep = ~np.isnan(x).all(axis=0)
             self.model = HistGradientBoostingClassifier(**walk.HGB_PARAMS)
-            self.model.fit(x, y, sample_weight=w)
+            self.model.fit(x[:, self.keep], y, sample_weight=w)
         assert tuple(self.model.classes_) == CLASSES
         return self
 
@@ -46,6 +49,8 @@ class Model3:
         """Columns: P(-1), P(0), P(+1)."""
         if self.kind == "logistic":
             x = self.scaler.transform(x)
+        else:
+            x = x[:, self.keep]
         return self.model.predict_proba(x)
 
     def loss(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
