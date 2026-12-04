@@ -189,16 +189,97 @@ def run_eval(primaries, variants) -> None:
                 print(fut.result(), flush=True)
 
 
+NEW = ("tsmom", "vbreak")
+
+
+def run_control_new() -> None:
+    """Amendment 4 s.2: the same control for the new primaries, ETF-level shape only."""
+    path, done = DATA / "control_new.csv", DATA / "control_new_summary.csv"
+    if done.exists():
+        raise SystemExit("control_new_summary.csv exists")
+    data, events = samples(NEW)
+    state = {"n_days": len(data["tr"]), "n_cols": data["tr"].shape[1]}
+    for p, ev in events.items():
+        for s in (1, -1):
+            f = side_frame(ev, s)
+            state[(p, s)] = (f, reads.folds(f, data["tr"].index), reads.Months(f["t0"]))
+    if not path.exists():
+        log_look(
+            "control new primaries",
+            "real labels with a synthetic feature; only its importance read",
+            feats.CLOCK_TRAIN,
+        )
+    control.run(state, path, primaries=NEW, kinds=("etf",))
+    table = control.summary(path)
+    table.to_csv(done, index=False)
+    print(table.to_string(index=False))
+
+
+def passing_cells(primaries) -> list:
+    """Amendment 4: cells whose ETF-level control found IC 0.05 >= 16/20 with <= 2/20 false passes at IC 0."""
+    name = (
+        "control_new_summary.csv"
+        if set(primaries) <= set(NEW)
+        else "control_summary.csv"
+    )
+    table = pd.read_csv(DATA / name)
+    t = table[table["kind"] == "etf"].set_index(["primary", "side", "ic"])["sum"]
+    return [
+        (p, side)
+        for p in primaries
+        for side, s in SIDES.items()
+        if t[(p, s, 0.05)] >= 16 and t[(p, s, 0.0)] <= 2
+    ]
+
+
+def run_etf(primaries) -> None:
+    cells = passing_cells(primaries)
+    print("cells read:", cells, flush=True)
+    data, events = samples(primaries)
+    cal = data["tr"].index
+    todo, nulls = [], []
+    for p, ev in events.items():
+        sides = [s for q, s in cells if q == p]
+        if not sides:
+            continue
+        out = DATA / p
+        out.mkdir(parents=True, exist_ok=True)
+        n = len(ev)
+        ev = fam_d.attach(data, ev)
+        ev = ev[np.isfinite(ev[fam_d.D].to_numpy(float)).all(axis=1)].reset_index(
+            drop=True
+        )
+        print(p, "events without family d:", n - len(ev), flush=True)
+        y0 = first_year(ev, cal, p)
+        pending = [s for s in sides if not (out / f"{s}_etf_importance.csv").exists()]
+        if pending:
+            log_look(
+                f"eval {p} etf",
+                f"families b, c1, d paired with meta-labels, sides {pending}, OOS from {y0}",
+                feats.CLOCK_TRAIN,
+            )
+        todo += [(p, s, "etf", ev, cal, y0, out) for s in pending]
+        nulls += [(p, s, "etf", ev, cal, out) for s in sides]
+    with ProcessPoolExecutor(4) as pool:
+        for fn, tasks in ((evaluate.one, todo), (evaluate.null_read, nulls)):
+            for fut in as_completed([pool.submit(fn, t) for t in tasks]):
+                print(fut.result(), flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["counts", "control", "eval"])
+    ap.add_argument("step", choices=["counts", "control", "eval", "control-new", "etf"])
     ap.add_argument("--primaries", nargs="+", default=list(control.PRIMARIES))
     ap.add_argument("--variants", nargs="+", default=["main", "usd"])
     args = ap.parse_args()
     if args.step == "eval":
         run_eval(tuple(args.primaries), args.variants)
+    elif args.step == "etf":
+        run_etf(tuple(args.primaries))
     else:
-        {"counts": counts, "control": run_control}[args.step]()
+        {"counts": counts, "control": run_control, "control-new": run_control_new}[
+            args.step
+        ]()
 
 
 if __name__ == "__main__":

@@ -19,6 +19,8 @@ def feature_sets(primary: str, variant: str) -> tuple:
     base = feats.g49_features(primary)
     if variant == "main":
         fams = dict(feats.FAMILIES)
+    elif variant == "etf":  # amendment 4: ETF-level families only
+        fams = {"b": feats.FAMILIES["b"], "c1": feats.FAMILIES["c1"], "d": fam_d.D}
     elif variant == "usd":
         fams = {"a$": feats.USD}
     else:
@@ -26,6 +28,8 @@ def feature_sets(primary: str, variant: str) -> tuple:
     sets = {"g49": base, **{f"g49+{k}": base + v for k, v in fams.items()}}
     if variant == "main":
         sets["all"] = base + feats.MAIN
+    if variant == "etf":
+        sets["all"] = base + [c for v in fams.values() for c in v]
     if variant == "d":
         sets["all+d"] = base + feats.MAIN + fam_d.D
     return fams, sets
@@ -120,7 +124,7 @@ def importance(
     """Purged-CV family-block MDA (the read), feature and cluster MDA, SFI, log-loss gain, MDI."""
     splits = reads.folds(frame, cal)
     months = reads.Months(frame["t0"])
-    top = {"main": "all", "d": "all+d"}.get(variant)
+    top = {"main": "all", "etf": "all", "d": "all+d"}.get(variant)
     groups = clusters(frame, sets[top]) if top else {}
     y = frame["meta"].to_numpy(float)
     rows = []
@@ -154,7 +158,7 @@ def importance(
             continue
         cols = sets[top]
         blocks = {f"fam:{k}": v for k, v in fams.items()}
-        if variant == "main":
+        if variant in ("main", "etf"):
             blocks["fam:g49"] = sets["g49"]
         blocks.update({f"clu:{k}": v for k, v in groups.items()})
         blocks.update({f"one:{c}": [c] for c in cols})
@@ -173,7 +177,7 @@ def importance(
         for i, j in splits:
             rate = np.average(y[i], weights=frame["w"].to_numpy()[i])
             null[j] = reads.loss(y[j], np.full(len(j), rate))
-        single = cols if variant == "main" else fam_d.D
+        single = cols if variant in ("main", "etf") else fam_d.D
         for c in single:
             loss, _, w = reads.cv(frame, splits, kind, [c], {}, seed)
             add(kind, "sfi", c, np.where(w > 0, null - loss, 0), w)
@@ -195,7 +199,7 @@ def one(task: tuple) -> str:
 
     oos = walk_forward(f, cal, sets, y0)
     rows = auc_rows(oos, sets, "per_side")
-    if variant == "main":
+    if variant in ("main", "etf"):
         # G49's own design (one model for both sides), read within this side
         pooled = ev.copy()
         both = {k: sets[k] for k in ("g49", "all")}

@@ -76,7 +76,9 @@ def one(task: tuple) -> list:
     return rows
 
 
-def run(state: dict, path, workers: int = 4) -> None:
+def run(
+    state: dict, path, workers: int = 4, primaries=PRIMARIES, kinds=tuple(KINDS)
+) -> None:
     done = set()
     if path.exists():
         old = pd.read_csv(path)
@@ -86,10 +88,10 @@ def run(state: dict, path, workers: int = 4) -> None:
         }
     tasks = [
         (p, s, k, ic, d)
-        for k in KINDS
+        for k in kinds
         for d in range(DRAWS)
         for ic in ICS
-        for p in PRIMARIES
+        for p in primaries
         for s in (1, -1)
         if (p, s, k, ic, d) not in done
     ]
