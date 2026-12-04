@@ -3341,3 +3341,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Caveat: on made-up data where carry is unrelated to volatility the rank form reads 0.64, outside the band. Passing (G) does not show the rank is free of volatility information.
 - No label read, no model fitted. Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,plan.md,data/checks_b.json}
 - Status: [IN PROGRESS]
+
+### 2026-12-05 — RF-TEAM G55: carry rank is still tied to volatility
+- Cross-sectional Spearman correlation of `carry_rank` with the ETF's sigma, 2006-2021: mean -0.35, 10th to 90th percentile of dates -0.50 to -0.16. A description only, no threshold; no label read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,plan.md,data/checks_b.json}
+- Status: [IN PROGRESS]

@@ -25,6 +25,12 @@
   "own_z": 1.0471,
   "class_rank": 0.6434
  },
+ "carry_rank_vs_sigma_spearman": {
+  "mean": -0.3492,
+  "p10": -0.4986,
+  "p90": -0.1599,
+  "dates": 4028
+ },
  "no_yield_series": [
   "DGS3MO",
   "DGS7"

@@ -207,6 +207,28 @@ def made_up_ratios() -> dict:
     }
 
 
+def spearman_with_sigma(
+    x: pd.DataFrame, sigma: pd.DataFrame, eligible: pd.DataFrame
+) -> dict:
+    """Cross-sectional rank correlation of a feature with sigma: mean and spread over dates.
+
+    A description, no threshold (lead 2026-12-05).
+    """
+    both = eligible & x.notna()
+    corr = (
+        x.where(both)
+        .rank(axis=1)
+        .corrwith(sigma.where(both).rank(axis=1), axis=1)[both.sum(axis=1) >= 10]
+        .dropna()
+    )
+    return {
+        "mean": round(float(corr.mean()), 4),
+        "p10": round(float(corr.quantile(0.1)), 4),
+        "p90": round(float(corr.quantile(0.9)), 4),
+        "dates": int(len(corr)),
+    }
+
+
 def load_real(data: dict) -> tuple:
     """Dividends, yields and curves to the clock of ``data``, all through loader.py."""
     tr = data["tr"]
@@ -319,6 +341,14 @@ def selftest() -> None:
     )
     for name in ("carry_rank", "carry_mean"):
         assert np.allclose(short[name], made[name].iloc[:1800], equal_nan=True), name
+    got = spearman_with_sigma(raw, data["sigma"], data["eligible"])
+    t = data["eligible"].index[2000]
+    use = data["eligible"].loc[t]
+    want = raw.loc[t][use].corr(data["sigma"].loc[t][use], method="spearman")
+    one = spearman_with_sigma(
+        raw.loc[[t]], data["sigma"].loc[[t]], data["eligible"].loc[[t]]
+    )
+    assert abs(one["mean"] - want) < 1e-3 and got["dates"] > 0
     print("selftest ok; carry (G) on made-up data", made_up_ratios())
 
 
@@ -347,6 +377,9 @@ def check() -> None:
             for n, x in full.items()
         },
         "carry_scale_ratio_made_up": made_up_ratios(),
+        "carry_rank_vs_sigma_spearman": spearman_with_sigma(
+            full["carry_rank"], data["sigma"].loc[base.FIRST_STUDY :], eligible
+        ),
         "no_yield_series": sorted(c for c in BOND_YIELD if yields[c].isna().all()),
         "dividends": dividends,
         "curve_first_value": {
