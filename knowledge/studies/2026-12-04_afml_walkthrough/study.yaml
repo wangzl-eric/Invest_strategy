@@ -1,4 +1,5 @@
 # 2026-12-04: created by researcher afml-etf-meta, assignment G49 (owner decision DX68). Knowledge study: no card, no trial.
+# 2026-12-04: G50 (owner decision DX69) — deliverable pack redrawn from the saved run, deliverable/.
 id: 2026-12-04_afml_walkthrough
 date: 2026-12-04
 title: "AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test"
@@ -17,8 +18,12 @@ inputs:
 report: report.md
 ideas: []
 verdict: "walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19"
-next_step: "owner reads page.html and report.md; any card on these primaries fixes side-leak, a side-matched clustered null and next-close fills before looking"
+next_step: "owner reads deliverable/deliverable.html and report.md; any card on these primaries fixes side-leak, a side-matched clustered null and next-close fills before looking"
 notes: >-
   Dry run with no card (DX68). By the owner's choice the run reads data to 2025-09-30, so for any later card on
   these two primaries or these features 2022-01..2025-09 is seen data, not a clean test. Data from 2025-10-01 is
   not read. Real-data looks are logged in data/looks.json: one event count, one run per primary (2026-12-04).
+  G50 (DX69, 2026-12-04): the same run redrawn at actual positions (no leverage) against SPY and the equal-weight
+  hold, with every SPY 15% down leg as an event. The panel was re-read with the same loader to rebuild the weights
+  (plan.md s.20.1), checked against the saved positions and series before any chart. No refit, no new parameter,
+  nothing after 2025-09-30. Descriptive, on seen data.

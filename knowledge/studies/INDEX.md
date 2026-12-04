@@ -34,7 +34,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: What does the whole AFML meta-label pipeline (CUSUM events, triple barrier, uniqueness weights, walk-forward meta-models, bet size, book) do step by step on real ETF daily data to 2025-09-30?
 - **Verdict**: walkthrough, descriptive only (no card, no trial): trend primary, the meta-models show about no skill within a side (AUC 0.50-0.52); Bollinger reversion primary, some within-side separation (AUC 0.53-0.56, gated net Sharpe 0.31/0.27 vs primary 0.00, equal-weight holding 0.39); same-close fills untested; two design flaws recorded in plan.md s.19
-- **Next step**: owner reads page.html and report.md; any card on these primaries fixes side-leak, a side-matched clustered null and next-close fills before looking
+- **Next step**: owner reads deliverable/deliverable.html and report.md; any card on these primaries fixes side-leak, a side-matched clustered null and next-close fills before looking
 
 | Input | From | Check |
 |---|---|---|
