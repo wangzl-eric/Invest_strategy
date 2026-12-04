@@ -3307,3 +3307,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Plan committed before any return or label data: daily predictions on the 104 core ETFs (360,376 ETF-days, 2006-2021, counted from data presence only), triple-barrier direction under two labels (against cash, against the ETF's own drift), a separate bet-size model on out-of-sample calls, weekly trading, planted controls with stop rules before any real read
 - Files: knowledge/studies/2026-12-04_afml_two_model/ (plan.md, study.yaml, count_sample.py, data/sample_count.json)
 - Status: IN PROGRESS (code steps wait for PR #206)
+
+### 2026-12-04 — G55 code steps 1-2: labels built, scale check stops on one feature
+- Lead answered plan s.12 A-D; merged the G52 branch (#206) into this branch to reuse its code.
+- Step 1: sampling and both direction labels (`base.py`), self-tested against a plain loop; label counts only on real data.
+- Step 2, family (A) (`features_a.py`): the (G) check stops on the distance to the 252-day high (ratio 1.49, band 0.8-1.25). No threshold or definition changed; waiting for the lead. No model, no read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{base.py,features_a.py,plan.md,data/}
+- Status: [BLOCKED]
