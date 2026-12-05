@@ -839,12 +839,8 @@ def _collect(folder: Path) -> tuple:
             folder / both[0],
             "is both in the run folder and in inputs_dir: keep one copy",
         )
-    for (
-        name,
-        meta,
-    ) in (
-        metas.items()
-    ):  # a files-map entry outside the folder and inputs_dir is hashed too
+    # a files-map entry outside the folder and inputs_dir is hashed too
+    for name, meta in metas.items():
         for value in (meta.get("files") or {}).values():
             p = Path(folder) / name / value
             key = os.path.normpath(f"{name}/{value}").replace(os.sep, "/")
