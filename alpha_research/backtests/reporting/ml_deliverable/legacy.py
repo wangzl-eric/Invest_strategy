@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from .schema import SCHEMA
+from .schema import GZIP, SCHEMA
 
 REPO = Path(__file__).resolve().parents[4]
 G50 = REPO / "knowledge" / "studies" / "2026-12-04_afml_walkthrough"
@@ -43,7 +43,9 @@ def convert_run(
         raise ValueError(f"{positions}: dates differ from {daily_actual}")
     n_eligible = z["n_eligible"].astype(int)
     daily["n_eligible"] = n_eligible
-    daily.to_csv(out / "daily.csv.gz", index=False, float_format="%.10g")
+    daily.to_csv(
+        out / "daily.csv.gz", index=False, float_format="%.10g", compression=GZIP
+    )
     tickers = [str(t) for t in z["tickers"]]
     for book in meta["books"]:
         share = z[book["id"]].astype(float) / 100.0

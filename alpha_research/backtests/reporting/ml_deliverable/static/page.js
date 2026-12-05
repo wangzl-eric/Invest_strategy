@@ -166,7 +166,17 @@ function eventShapes(doms, lineDoms, notes) {
   return shapes;
 }
 const xaxis = () => ({type: 'date', anchor: 'y3', domain: [0, 1], rangeslider: {visible: true, thickness: 0.035}});
+// the per-underlying view's model outputs, one sub-panel per scale below the weights (U.panel, page.UNDER_PANEL):
+// pixel height, title, and the axis for the values drawn there
+const SUBPANELS = {
+  prob: {height: 190, title: '模型概率与下注大小（0 到 1）', axis: v => ({dtick: 0.25, zeroline: false,
+    range: [v.reduce((a, b) => Math.min(a, b), 0) - 0.04, v.reduce((a, b) => Math.max(a, b), 1) + 0.04]})},
+  direction: {height: 100, title: '方向（+1 做多，−1 做空，0 不下注）', axis: () => ({range: [-1.4, 1.4],
+    tickvals: [-1, 0, 1], ticktext: ['−1 空', '0', '+1 多'], zeroline: false})},
+  vol: {height: 150, title: '年化波动', axis: () => ({rangemode: 'tozero', tickformat: '.0%'})},
+};
 async function stackedBook() {
+  if ($('under-why')) $('under-why').hidden = true;
   const P = R(), {eq, dd} = await curves(), h = await heat(state.book);
   const name = n => P.names[n] + '（总敞口 ' + (100 * P.avg[n]).toFixed(P.avg[n] < 0.1 ? 1 : 0) + '%）';
   const line = (n, y, axis, legend) => ({type: 'scatter', mode: 'lines', x: P.closes, y: y, yaxis: axis, xaxis: 'x',
@@ -191,7 +201,6 @@ async function stackedBook() {
 async function stackedAsset() {
   const P = R(), U = P.under, u = await under(state.book, state.asset);
   const x = U.idx.map(k => P.closes[k]);
-  const doms = [[0.76, 1], [0.52, 0.72], [0.27, 0.48], [0.03, 0.23]];
   // hover shows as many digits as the stored step (U.hover, from pack.KINDS)
   const hover = (f, unit) => '%{x}<br>%{y:' + U.hover[f] + '}' + (unit || '') + '<extra>' + (U.labels[f] || f) + '</extra>';
   const tr = (y, axis, name, c, extra) => Object.assign({type: 'scatter', mode: 'lines', x: x, y: y, yaxis: axis,
@@ -219,29 +228,56 @@ async function stackedAsset() {
   const extra = U.extra[state.book], lacking = U.listed.filter(f => !extra.includes(f));
   const label = f => U.labels[f] || f;
   const palette = ['#7570b3', '#e7298a', '#a6761d', '#66a61e'];
+  const subs = Object.keys(SUBPANELS).filter(p => extra.some(f => U.panel[f] === p));
+  // with no model output the note's panel still needs one trace, or Plotly drops its axis and puts the dates under
+  // the price panel
+  if (!subs.length) traces.push({type: 'scatter', x: [], y: [], yaxis: 'y4', xaxis: 'x', showlegend: false,
+    hoverinfo: 'skip'});
+  const axisOf = Object.fromEntries(subs.map((p, i) => [p, 'y' + (4 + i)]));
   U.listed.forEach((f, k) => {
     if (!extra.includes(f)) return;
-    // the target weight is a weight: drawn dashed beside the held weight, not on the model-output axis
-    if (f === 'target_weight') {
-      traces.push(tr(u[f], 'y3', label(f), '#6b7280', {line: {shape: 'hv', color: '#6b7280', width: 1.1, dash: 'dot'},
-        hovertemplate: hover(f, ' NAV')}));
-    } else traces.push(tr(u[f], 'y4', label(f), palette[k % palette.length], {hovertemplate: hover(f)}));
+    const c = palette[k % palette.length], p = U.panel[f];
+    // a weight-like field reads on the held weight's axis: the target weight dotted, a trade thin
+    if (p === 'weight') {
+      const line = f === 'target_weight' ? {shape: 'hv', color: '#6b7280', width: 1.1, dash: 'dot'}
+        : {shape: 'hv', color: c, width: 0.9};
+      traces.push(tr(u[f], 'y3', label(f), line.color, {line: line, hovertemplate: hover(f, ' NAV')}));
+    } else traces.push(tr(u[f], axisOf[p], label(f), c, {line: {shape: p === 'direction' ? 'hv' : 'linear', color: c,
+      width: 1.3}, hovertemplate: hover(f)}));
   });
-  const axis4 = extra.filter(f => f !== 'target_weight');
-  const outputs = axis4.length ? '仓位背后的模型输出：' + axis4.map(label).join('、')
-    + (lacking.length ? '（本组合没有：' + lacking.map(label).join('、') + '）' : '')
-    : (lacking.length ? '这个组合没有模型输出（' + lacking.map(label).join('、') + ' 只在别的组合里有）' : '没有保存模型输出');
-  const weights = '持有权重' + (extra.includes('target_weight') ? '（实线）与目标权重（点线）' : '') + '（▲ 进场，× 离场，◆ 反手）';
-  const notes = [title(state.asset + '（' + P.assetNames[state.asset] + '）价格，起点 = 1', doms[0][1]),
-    title('累计贡献（超过现金，加起来等于组合）', doms[1][1]), title(weights, doms[2][1]),
-    title(outputs, doms[3][1])];
+  const missing = lacking.length ? '（本组合没有：' + lacking.map(label).join('、') + '）' : '';
+  const named = p => { const fs = extra.filter(f => U.panel[f] === p); return fs.length > 1 ? '：' + fs.map(label).join('、') : ''; };
+  const weights = '持有权重' + (extra.includes('target_weight') ? '（实线）与目标权重（点线）' : '')
+    + (extra.includes('trade') ? '、' + label('trade') : '') + '（▲ 进场，× 离场，◆ 反手）';
+  const panels = [[240, state.asset + '（' + P.assetNames[state.asset] + '）价格，起点 = 1'],
+    [200, '累计贡献（超过现金，加起来等于组合）'], [210, weights]].concat(subs.length
+    ? subs.map((p, i) => [SUBPANELS[p].height, SUBPANELS[p].title + named(p) + (i ? '' : missing)])
+    : [[120, lacking.length ? '这个组合没有模型输出（' + lacking.map(label).join('、') + ' 只在别的组合里有）' : '没有保存模型输出']]);
+  // domains from pixel heights, top down, with room for each title above its panel
+  const gap = 44, pad = 28, plot = panels.reduce((s, p) => s + p[0], 0) + gap * (panels.length - 1) + pad;
+  let top = plot;
+  const doms = panels.map(([h]) => { const d = [(top - h) / plot, top / plot]; top -= h + gap; return d; });
+  const notes = panels.map(([, t], i) => title(t, doms[i][1]));
   const shapes = eventShapes(doms, [], notes);
-  await Plotly.react($('stack'), traces, {height: 1100, margin: {l: 60, r: 30, t: 60, b: 35},
+  const layout = {height: plot + 95, margin: {l: 60, r: 30, t: 60, b: 35},
     template: 'plotly_white', legend: {orientation: 'h', y: 1.02, yanchor: 'bottom', x: 0, font: {size: 11}},
-    hovermode: 'x unified', xaxis: Object.assign(xaxis(), {anchor: 'y4'}),
+    hovermode: 'x unified', xaxis: Object.assign(xaxis(), {anchor: 'y' + panels.length}),
     yaxis: {domain: doms[0], type: 'log'}, yaxis2: {domain: doms[1], tickformat: '.1%'},
-    yaxis3: {domain: doms[2], tickformat: '.1%'}, yaxis4: {domain: doms[3]},
-    shapes: shapes, annotations: notes}, config);
+    yaxis3: {domain: doms[2], tickformat: '.1%'},
+    // the note's panel when there is no model output; a sub-panel below replaces it with its own axis
+    yaxis4: {domain: doms[3], showticklabels: false, showgrid: false, zeroline: false}, shapes: shapes,
+    annotations: notes};
+  subs.forEach((p, i) => {
+    const seen = extra.filter(f => U.panel[f] === p).flatMap(f => Array.from(u[f]).filter(Number.isFinite));
+    layout['yaxis' + (4 + i)] = Object.assign({domain: doms[3 + i]}, SUBPANELS[p].axis(seen.length ? seen : [0]));
+  });
+  // the intuition line of each sub-panel drawn (DX85), under the chart
+  const why = $('under-why');
+  if (why) {
+    why.hidden = !subs.length;
+    why.querySelectorAll('[data-panel]').forEach(el => { el.hidden = !subs.includes(el.dataset.panel); });
+  }
+  await Plotly.react($('stack'), traces, layout, config);
 }
 const stacked = () => (state.asset ? stackedAsset() : stackedBook());
 async function drawCase(c) {

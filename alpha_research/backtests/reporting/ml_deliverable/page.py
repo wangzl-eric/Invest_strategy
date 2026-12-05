@@ -60,7 +60,17 @@ QS_TOL = 1e-9
 PACK_PANELS = ["stacked", "stats", "baselines", "tail", "normal", "cases"]
 # per run, inflated by the page script when the run is shown
 PACKED_TEXT = ("html", "ml", "cases")
-ML_PANELS = ["auc", "f1", "calibration", "importance", "derivation", "underlying"]
+ML_PANELS = [
+    "auc",
+    "f1",
+    "calibration",
+    "importance",
+    "derivation",
+    "underlying",
+    "under_prob",
+    "under_direction",
+    "under_vol",
+]
 
 
 class BuildError(RuntimeError):
@@ -1041,6 +1051,24 @@ UNDER_LABELS = {
     "sigma": "年化波动",
     "trade": "成交",
 }
+# where a model output is drawn in the per-underlying view (G51d, PP-127): one sub-panel per scale below the
+# weights, so a probability (0 to 1), a direction (-1, 0, +1) and an annual volatility each read on their own axis;
+# a weight-like field shares the held weight's axis
+UNDER_PANEL = {
+    "target_weight": "weight",
+    "trade": "weight",
+    "p_m1": "prob",
+    "q": "prob",
+    "size": "prob",
+    "direction": "direction",
+    "sigma": "vol",
+}
+# sub-panel -> (its intuition panel, its name on the page)
+UNDER_SUBPANELS = {
+    "prob": ("under_prob", "概率与下注大小"),
+    "direction": ("under_direction", "方向"),
+    "vol": ("under_vol", "年化波动"),
+}
 
 
 def sample_points(closes: List[str], every: Any = 5) -> List[int]:
@@ -1138,6 +1166,7 @@ def under_payload(
         "extra": extra,
         "listed": shown[3:],
         "labels": {f: UNDER_LABELS.get(f, f) for f in shown},
+        "panel": {f: UNDER_PANEL[f] for f in shown[3:]},
         "hover": {f: pk.KINDS[f].hover for f in shown},
         "steps": {f: pk.KINDS[f].step for f in shown},
         "hidden": hidden,
@@ -1268,6 +1297,15 @@ def page_panels(kind: str, compare: bool = False, controls: bool = False) -> Lis
     )
 
 
+def under_why(text: Dict[str, str]) -> str:
+    """The intuition line of each model-output sub-panel; the page script shows those it draws (G51d)."""
+    lines = "".join(
+        f'<p class="why" data-panel="{p}"><b>{html.escape(name)}：</b>{html.escape(text[panel])}</p>'
+        for p, (panel, name) in UNDER_SUBPANELS.items()
+    )
+    return f'<div id="under-why" hidden>{lines}</div>'
+
+
 def body_html(
     dlv: Deliverable, text: Dict[str, str], stamp: Dict[str, Any], compare: str = ""
 ) -> str:
@@ -1313,7 +1351,9 @@ def body_html(
         why(text["underlying"]) if ml else "",
         "<p><b>看什么：</b>上面板是起点为 1 的累计总收益（对数坐标），中间是每只资产的仓位，下面是回撤。灰色竖带（带编号）是 SPY 从高点跌超 15% 的每一段。"
         "框选放大，各面板一起动；底部滑块选时间段；双击还原。</p>",
-        '<div id="sampled"></div><div class="panel"><div id="stack"></div></div><p id="eventlist"></p>',
+        '<div id="sampled"></div><div class="panel"><div id="stack"></div></div>',
+        under_why(text) if ml else "",
+        '<p id="eventlist"></p>',
         f'<h2>{n + 2}. 统计量</h2><div id="stats"></div>',
         (
             f"<h2>{n + 3}. 组合层面的对照</h2>{why(text['controls'])}<div id=\"controls\"></div>"

@@ -520,6 +520,34 @@ def test_model_outputs_shown_for_the_books_that_have_them(built, tmp_path):
     (target / "label_a" / "run.json").write_text(json.dumps(meta, ensure_ascii=False))
     with pytest.raises(SchemaError, match="'sigma' is in no book"):
         load_deliverable(target)
+    # a field with no scale on the page is refused before the build (G51d)
+    meta["position_fields"] = ["q", "conviction"]
+    (target / "label_a" / "run.json").write_text(json.dumps(meta, ensure_ascii=False))
+    with pytest.raises(SchemaError, match="'conviction' has no panel"):
+        load_deliverable(target)
+
+
+def test_model_outputs_read_on_their_own_scale(built):
+    """PP-127: below the weights, one sub-panel per scale (probabilities and the bet size 0 to 1, direction -1/0/+1,
+    annual volatility); a weight-like field shares the held weight's axis. Each sub-panel's intuition line (DX85) is
+    on the page, and the lead's check asks for it."""
+    folder, done = built
+    assert set(sc.POSITION_FIELDS) <= set(pg.UNDER_PANEL)
+    assert {f for f, p in pg.UNDER_PANEL.items() if p == "weight"} == {
+        "target_weight",
+        "trade",
+    }
+    assert set(pg.UNDER_PANEL.values()) - {"weight"} == set(pg.UNDER_SUBPANELS)
+    run = load_deliverable(folder).runs[0]
+    tickers, _ = pg.asset_order(run)
+    panel = pg.under_payload(run, tickers)["panel"]
+    assert panel == {"p_m1": "prob", "q": "prob", "size": "prob"}
+    text = done.path.read_text(encoding="utf-8")
+    stamp = json.loads(text.split('id="build-stamp">')[1].split("</script>")[0])
+    for sub, (key, name) in pg.UNDER_SUBPANELS.items():
+        line = stamp["panels"][key]
+        assert key in pg.page_panels("ml") and len(line) >= 10
+        assert f'data-panel="{sub}"><b>{name}：</b>{line}</p>' in text
 
 
 LARGE = (
@@ -868,3 +896,29 @@ def test_g50_rebuild_matches_committed_tables(tmp_path):
             .loc[oc.index, oc.columns]
         )
         assert np.allclose(nc.astype(float), oc.astype(float), atol=1e-7), primary
+
+
+@pytest.mark.skipif(
+    not (G50 / "data" / "trend" / "positions.npz").exists(),
+    reason="G50's saved outputs",
+)
+def test_rebuilt_folders_keep_their_input_hash(tmp_path, monkeypatch):
+    """PP-126: a gzip header carries the time it was written unless told not to, so a rebuilt G50 folder (and a
+    regenerated fixture) moved the page's input hash with no change in the data. The second build runs an hour later.
+    """
+    import time
+
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+
+    real = time.time
+    first = legacy.g50(tmp_path / "a")
+    small = synthetic.make(tmp_path / "s1", days=120)
+    monkeypatch.setattr(time, "time", lambda: real() + 3600)
+    second = legacy.g50(tmp_path / "b")
+    again = synthetic.make(tmp_path / "s2", days=120)
+    monkeypatch.undo()
+    for one, two in ((first, second), (small, again)):
+        assert sc.verify_inputs(one).stamp == sc.verify_inputs(two).stamp
+        for gz in sorted(Path(one).rglob("*.csv.gz")):
+            twin = Path(two) / gz.relative_to(one)
+            assert gz.read_bytes() == twin.read_bytes(), gz.name

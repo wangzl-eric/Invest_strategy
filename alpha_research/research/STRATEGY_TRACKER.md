@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-06: RF-TEAM G51d (researcher ml-deliverable-builder) — G50's input hash stays put on rebuild (daily.csv.gz with no gzip time, PP-126); the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line (PP-127); no card, no trial
 # 2026-12-06: RF-TEAM G51c (researcher ml-deliverable-builder) — the ML page at G55's size: curves packed to a stated step, the per-underlying view at weekly points with every field for every book, 6,902 KB against the 10,000 KB cap; no card, no trial
 # 2026-12-06: RF-TEAM G51b (researcher ml-deliverable-builder) — builder gaps found by G55's wiring: base-rate reference fixed per AUC stratum (DX82, refused if it moves), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest; schema stays ml_deliverable/1; no card, no trial
 # 2026-12-06: research lead — ML process guide: deliverables are built with the shared builder (G51 merged, PR #213)
@@ -3442,6 +3443,29 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `alpha_research/backtests/reporting/ml_deliverable/{pack (new),page,synthetic,__init__,__main__}.py`,
   `static/page.js`, `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`, `CLAUDE.md`,
   `docs/repo_layout.md`, this tracker. No study data read; no model fit.
+- Status: COMPLETE (PR open, not merged; the lead merges)
+### 2026-12-06 — RF-TEAM G51d: G50's input hash fixed on rebuild; model outputs on one sub-panel per scale (researcher ml-deliverable-builder; lead's request; PP-126, PP-127; DX85; no card, no trial)
+- PP-126: `legacy.g50` (and `synthetic`) wrote `daily.csv.gz` with the time of writing in the gzip header, so each
+  rebuild of the G50 folder had a new input hash though the data were the same. Now written with `schema.GZIP`
+  (`mtime=0`): two rebuilds give the same bytes and the same hash (2e3235fe…). The hash moves once against any G50
+  folder built before; a test rebuilds G50 and a synthetic folder an hour apart (clock patched) and compares.
+- PP-127: the per-underlying view drew `p_m1`, `q`, `size` (0 to 1), `direction` (−1 to +1) and `sigma` (about 0.1 to
+  0.4) on one axis. Now one sub-panel per scale below the weights: probabilities and bet size (0 to 1, a tick every
+  0.25), direction (steps at −1, 0, +1), annual volatility (from 0, in %); the target weight and a trade read on the
+  held weight's axis. Each drawn sub-panel shows its intuition line under the chart (DX85; panels `under_prob`,
+  `under_direction`, `under_vol`, three entries added to 直觉理解 in `ml_research_literature.md`); the book view
+  hides them. A `position_fields` entry with no scale on the page is now refused by `validate`.
+- Fixed in passing: for a book with no model output the empty fourth panel had no trace, so Plotly dropped its axis
+  and drew the dates and range slider under the price panel (main has the same bug); an empty trace keeps them at the
+  bottom. G50 is a `pack` page with no per-underlying view and was not affected.
+- Checks: the G55-size fixture page is 6,907 KB (6,902 before; cap 10,000). In the app's browser, E057 in label B for all
+  five books: 36 field series and the prices, 37,152 points, every value within its step and drawn as decoded, each
+  field on its own sub-panel, reversal marks equal to the counted sign changes, no console message. G50 rebuilt with
+  main's builder and this branch's: the numbers JSON is byte-identical and all 8 tables are equal.
+- Files modified: `alpha_research/backtests/reporting/ml_deliverable/{schema,legacy,synthetic,page,intuition,__init__}.py`,
+  `static/page.js`, `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`,
+  `docs/guides/ml_research_literature.md` (three entries), `CLAUDE.md`, this tracker. No study data read beyond G50's
+  committed outputs; no model fit.
 - Status: COMPLETE (PR open, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)

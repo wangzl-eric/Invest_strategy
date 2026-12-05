@@ -3,6 +3,7 @@
 <!-- 2026-12-06: created by researcher ml-deliverable-builder (G51; owner decisions DX69, DX79, DX85). -->
 <!-- 2026-12-06: G51b (lead's request after G55 wired its outputs): base-rate reference fixed per AUC stratum (DX82), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest. Schema stays ml_deliverable/1: every addition is optional. -->
 <!-- 2026-12-06: G51c (lead's request: G55's page at weekly points was 26.8 MB): curves packed to a stated step, sample_every "week", the per-underlying view inflated one underlying at a time; a G55-size page is about 6,900 KB. Schema stays ml_deliverable/1. -->
+<!-- 2026-12-06: G51d (lead's request, PP-126 and PP-127): daily.csv.gz written with no gzip time, so a rebuilt folder keeps its input hash; the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line. Schema stays ml_deliverable/1. -->
 
 One module builds the owner-facing pages of an ML backtest from saved outputs, so every study ships the same page
 and no study writes page code: `alpha_research/backtests/reporting/ml_deliverable/`. It makes two pages from one
@@ -77,7 +78,7 @@ One run folder per primary or label (G50: `trend`, `reversion`; G55: `l_cash`, `
 | `benchmarks` | exactly `spy` and `equal_weight`, each {`id`, `name`} |
 | `heat_scale` | `slot` (the heatmap shows weight × `n_eligible`, a percent of one equal slot; needs `n_eligible`) or `max` (a percent of the book's largest weight) |
 | `weights_rounding` | tolerance of the weights-add-up check when the saved weights are rounded (default 1e-6) |
-| `position_fields` | extra columns of the weights files shown per underlying; each must be in at least one book's weights file |
+| `position_fields` | extra columns of the weights files shown per underlying; each must be in at least one book's weights file and be one the page has a scale for: `target_weight`, `direction`, `p_m1`, `q`, `size`, `sigma`, `trade` (G51d; see "The per-underlying view") |
 | `inputs_dir` | optional: where the run's large inputs live outside git, a repo-relative folder under `data/ml_deliverables/` (git-ignored), e.g. `data/ml_deliverables/g55/l_cash`. See "Large inputs outside git" |
 | `files` | optional map from a file key to a study's own file name, paths relative to the run folder (looked up in `inputs_dir` too). Keys: `daily`, `assets`, `asset_returns`, `weights/<book>`, `contrib/<book>`, `oos_m1/<model>`, `oos_m2/<model>`, `references`, `importance`, `importance_noise`, `controls`, `derivation` |
 | `extra_stats` | optional {`file`, `columns` {column: {`label`, `format`}}}: study-specific columns added to the statistics table (G50: Sharpe before costs, annual cost, trade hit rate) |
@@ -101,7 +102,8 @@ On load (`SchemaError` names the file and the rule):
 - `importance_noise.csv` names only rows of `importance.csv` and agrees with its band; `controls.csv` has `pass_if`
   wherever it has a line, and a `pass` column agrees with value against line; `compare.csv` names only runs of the
   page, gives `value` or `book` + `stat` (not both), and its books are books or benchmarks of that run;
-- every `position_fields` entry is in some book's weights file;
+- every `position_fields` entry is in some book's weights file and is one the page has a panel for
+  (`schema.POSITION_FIELDS`; a new field needs its scale in `page.UNDER_PANEL` and an intuition line, G51d);
 - `inputs_dir` is a repo-relative folder under `data/ml_deliverables/` (no absolute path, no `..`), and no file is
   both in the run folder and in `inputs_dir`.
 
@@ -110,7 +112,8 @@ On build (`BuildError` or `IntuitionError`):
   `docs/guides/ml_research_literature.md`; a study may override it in `deliverable.json` `intuition` with a number
   of its own. A panel with neither fails the build, and so does a text without a full sentence. Panels: `stacked`,
   `stats`, `baselines`, `tail`, `normal`, `cases`, plus `auc`, `f1`, `calibration`, `importance`, `derivation`,
-  `underlying` for `kind: ml`, plus `compare` with a `compare.csv` and `controls` with any run's `controls.csv`;
+  `underlying`, `under_prob`, `under_direction`, `under_vol` for `kind: ml` (the last three since G51d: a page built
+  before it needs one rebuild before `lead deliverable` finds their lines), plus `compare` with a `compare.csv` and `controls` with any run's `controls.csv`;
 - a `compare.csv` `stat` must be a numeric column of the builder's statistics table;
 - the core statistics agree with quantstats to 1e-9 (Sharpe, Sortino, annual return, volatility, maximum drawdown,
   Calmar); a missing quantstats stops the build;
@@ -126,6 +129,11 @@ file in `inputs_dir`) and the SHA-256 of its content, in key order, so it can be
 `inputs_manifest.json` without the large files (G51b; a page built before G51b carries the older whole-file hash and
 needs one rebuild). `lead deliverable --level backtest` rebuilds nothing: it reloads the folder, recomputes the hash
 and fails a page older than its inputs.
+
+The hash reads bytes, so a gzip file must not carry the time it was written. The builder's own writers
+(`legacy.convert_run`, `synthetic`) write `daily.csv.gz` with `schema.GZIP` (`{"method": "gzip", "mtime": 0}`;
+PP-126, G51d): the same table written twice has the same bytes, and the hash moves only when the data do. A study
+that writes its own `.csv.gz` passes the same `compression=` to pandas.
 
 ## Large inputs outside git (G51b)
 
@@ -204,6 +212,7 @@ five of them, so its page comes out smaller):
 |---|---|
 | before G51c: every fifth session, float32 | 30,716 KB |
 | G51c: every weekly point, every field, every book | 6,902 KB (plotly.js 7.2, Python 3.12 env; 6,425 KB with plotly.js 5.18, Python 3.10) |
+| G51d: the same, model outputs on one sub-panel per scale | 6,907 KB (the layout code and three intuition lines) |
 | of which plotly.js | 1,793 KB |
 | of which the per-underlying view (both runs) | 3,880 KB |
 | of which the heatmaps, 2 runs × 5 books | 921 KB |
@@ -212,6 +221,31 @@ five of them, so its page comes out smaller):
 `tests/unit/test_ml_deliverable.py::test_page_at_g55_size_stays_under_the_cap` builds that fixture and fails above
 the cap. A study larger than this lists fewer `position_fields`, samples less often or shows fewer books; the build
 error names those three.
+
+## The per-underlying view
+
+Picking an underlying (逐只看) replaces the book's stacked chart with one chart of that underlying, panels from top
+to bottom:
+
+| Panel | What it draws | Axis |
+|---|---|---|
+| price | the rebased price, start = 1 | log |
+| contribution | cumulative $w \times (r - r_f)$ to the book | % NAV |
+| weights | the held weight (solid), the target weight (dotted), a `trade` (thin); ▲ entry, × exit, ◆ reversal | % NAV |
+| probabilities and bet size | `p_m1`, `q`, `size` | 0 to 1, a tick every 0.25 (wider only if a value lies outside) |
+| direction | `direction` as steps | −1 short, 0 no bet, +1 long |
+| annual volatility | `sigma` | from 0, in % |
+
+PP-127, G51d: before, `p_m1`, `q` and `size` (0 to 1), `direction` (−1 to +1) and `sigma` (about 0.1 to 0.4)
+shared one axis. Now each scale reads on its own axis; `page.UNDER_PANEL` maps each field to its panel, and the
+values drawn are the same as before.
+- A sub-panel shows only when the book has a field for it. The first one's title names the listed fields this book
+  lacks (a book without `q` and `size` shows only `p_m1` in the top sub-panel).
+- A book with none of them, such as a reference book, gets one note panel naming the fields other books have. The
+  dates stay at the bottom (before G51d, Plotly dropped the empty panel's axis and drew the dates under the price).
+- Under the chart the page shows the intuition line (DX85) of each sub-panel drawn: panels `under_prob`,
+  `under_direction`, `under_vol`, defaults in section 直觉理解 of `docs/guides/ml_research_literature.md`, a study's
+  own text in `deliverable.json` `intuition`. The book view hides them.
 
 ## The statistics
 
@@ -299,5 +333,7 @@ file).
 ## Older studies
 
 `legacy.convert_run` turns a G50-style folder (`daily_actual.csv.gz`, `positions.npz` with per-slot integers) into a
-run folder; `legacy.g50(out)` does it for `knowledge/studies/2026-12-04_afml_walkthrough/`. The rebuilt G50 page
+run folder; `legacy.g50(out)` does it for `knowledge/studies/2026-12-04_afml_walkthrough/`. Since G51d it writes
+`daily.csv.gz` with no gzip time, so every rebuild of the G50 folder has the same input hash; the hash changed once
+against folders built before. The rebuilt G50 page
 matches the committed statistics to the eight significant digits G50 wrote (`tests/unit/test_ml_deliverable.py`).
