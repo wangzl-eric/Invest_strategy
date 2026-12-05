@@ -175,9 +175,12 @@ def leg_returns(total, closes: Sequence[str], events: List[dict]) -> Dict[int, f
 
 
 def monthly(total, dates: Sequence[str]) -> pd.Series:
-    """Calendar-month compound returns, indexed by month end."""
+    """Calendar-month compound returns, indexed by month (months with no session are left out).
+
+    Grouped by period, not ``resample("ME")``: CI's Python 3.10 job runs pandas 2.1, which has no "ME" alias.
+    """
     s = pd.Series(1 + np.asarray(total, dtype=float), index=pd.DatetimeIndex(dates))
-    return s.resample("ME").prod() - 1
+    return s.groupby(s.index.to_period("M")).prod() - 1
 
 
 def tail_of_month(total, dates: Sequence[str]) -> Dict[str, object]:
@@ -185,7 +188,7 @@ def tail_of_month(total, dates: Sequence[str]) -> Dict[str, object]:
     return {
         "monthly_skew": float(m.skew()),
         "worst_month": float(m.min()),
-        "worst_month_when": m.idxmin().strftime("%Y-%m"),
+        "worst_month_when": str(m.idxmin()),
     }
 
 
