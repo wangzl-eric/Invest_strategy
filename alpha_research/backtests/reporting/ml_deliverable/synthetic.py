@@ -3,6 +3,9 @@
 Nothing here is a research result. Twelve made-up assets in three classes, a long/short momentum primary, a gate that
 keeps the signals a fake model two likes, SPY with a planted 25% fall so the DX69 event rule finds an event. One run
 per label; every label sees the same market, so the key events hold for all of them.
+
+:func:`scale` writes the same kind of folder at G55's real size (G51c): 104 ETFs from 2005 to 2025-09, two labels,
+five weekly books and six model outputs per position, for the page-size test.
 """
 
 from __future__ import annotations
@@ -416,4 +419,369 @@ def make(
     return out
 
 
-__all__ = ["LABELS", "base_rates", "make"]
+# ---------------------------------------------------------------------------
+# G55's real size (G51c): the page-size fixture
+# ---------------------------------------------------------------------------
+
+SCALE_MODELS = {"logistic": "逻辑回归", "hgb": "HGB"}
+SCALE_FIELDS = ["direction", "p_m1", "q", "size", "target_weight", "sigma"]
+VOL_FLOOR = 0.05  # G55's equal-risk sizing floors an asset's annual volatility at 5%
+
+
+def _iso(days) -> np.ndarray:
+    return np.asarray(pd.DatetimeIndex(days).strftime("%Y-%m-%d"))
+
+
+def _equal_risk(a: np.ndarray, sigma: np.ndarray, eligible: np.ndarray) -> np.ndarray:
+    """G55's sizing: w = (a / s) / sum_j (1 / s_j) over the day's eligible assets, s = max(annual sigma, 5%)."""
+    inverse = np.where(eligible, 1 / np.maximum(sigma, VOL_FLOOR), 0.0)
+    return a * inverse / np.maximum(inverse.sum(axis=1, keepdims=True), 1e-12)
+
+
+def _weekly(w: np.ndarray, closes: pd.DatetimeIndex) -> np.ndarray:
+    """Trade only at the week's last close, to that close's target, and hold it (G55's main books)."""
+    week = closes.to_period("W")
+    last = np.append(week[1:] != week[:-1], True)
+    return (
+        pd.DataFrame(np.where(last[:, None], w, np.nan)).ffill().fillna(0.0).to_numpy()
+    )
+
+
+def _smooth(rng: np.random.Generator, shape: tuple, halflife: float = 10) -> np.ndarray:
+    """Made-up model output: exponentially smoothed noise, as G55's size test draws it."""
+    return (
+        pd.DataFrame(rng.standard_normal(shape))
+        .ewm(halflife=halflife)
+        .mean()
+        .to_numpy()
+    )
+
+
+def _long(dates, tickers, keep: np.ndarray, columns: dict) -> pd.DataFrame:
+    i, j = np.nonzero(keep)
+    return pd.DataFrame(
+        {
+            "date": np.asarray(dates)[i],
+            "asset": np.asarray(tickers)[j],
+            **{k: v[i, j] for k, v in columns.items()},
+        }
+    )
+
+
+def scale(
+    out: Path,
+    assets: int = 104,
+    first: str = "2005-01-03",
+    last: str = "2025-09-30",
+    book_start: str = "2006-01-01",
+    labels: Sequence[str] = ("label_a", "label_b"),
+    event_share: float = 0.5,
+    seed: int = 104,
+) -> Path:
+    """A made-up ML deliverable at G55's real size, to test the page's size and build time (G51c).
+
+    ``assets`` ETFs (three in ten start later), sessions from ``first`` to ``last``, books from ``book_start``; per
+    label the five books G55 runs (model one alone and model one + model two for each of two model types, and a
+    time-series momentum book), each holding its target from the week's last close; every model output G55 keeps
+    (direction, q, size, target weight, sigma) plus model one's probability, and model one's events on
+    ``event_share`` of the eligible asset-days. Nothing here is a research result.
+    """
+    rng = np.random.default_rng(seed)
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    cal = pd.bdate_range(first, last)
+    n, k = len(cal), assets
+    tickers = [f"E{j:03d}" for j in range(k)]
+    vol = np.geomspace(0.003, 0.03, k)
+    spy = int(np.argmin(np.abs(vol - 0.012)))
+    born = np.where(rng.random(k) < 0.3, rng.integers(0, n // 3, k), 0)
+    born[spy] = 0
+    days = np.arange(n)[:, None]
+    ret = rng.standard_normal((n, k)) * vol + 0.0002
+    fall = int(
+        0.44 * n
+    )  # a planted fall in the SPY stand-in, so the DX69 event rule finds an event
+    ret[fall : fall + 60, spy] = rng.normal(-0.006, 0.02, 60)
+    ret = np.where(days > born, ret, np.nan)
+    eligible = days > born + 60
+    # an annualised, exponentially weighted volatility estimate that moves from day to day as a real one does, so the
+    # page packs these outputs no better than it would G55's
+    sigma = pd.DataFrame(ret).ewm(
+        halflife=21, min_periods=20
+    ).std().to_numpy() * np.sqrt(252)
+    rf = np.full(n, 0.00008)
+    start = int(cal.searchsorted(pd.Timestamp(book_start)))
+    pos, dates = _iso(cal[start:-1]), _iso(cal[start + 1 :])
+    x = np.nan_to_num(ret[start + 1 :]) - rf[start + 1 :, None]
+    names = ("甲类", "乙类", "丙类")
+    assets_frame = pd.DataFrame(
+        {
+            "asset": tickers,
+            "name": [f"合成 {t}" for t in tickers],
+            "class": [names[j % 3] for j in range(k)],
+            "class_order": [j % 3 for j in range(k)],
+        }
+    )
+    level = pd.DataFrame(np.log1p(np.nan_to_num(ret))).cumsum()
+    tsmom = np.where(
+        eligible, np.sign((level - level.shift(252)).fillna(0.0).to_numpy()), 0.0
+    )
+    spy_close = pd.Series(
+        np.concatenate([[1.0], np.cumprod(1 + np.nan_to_num(ret[start + 1 :, spy]))]),
+        index=pd.DatetimeIndex(cal[start:]),
+    )
+    (out / "events.json").write_text(
+        json.dumps(make_events(spy_close), ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+    families = [f"{c} 族" for c in "ABCDEFHIJ"]
+    features = [f"f{i:02d}" for i in range(53)]
+    for label in labels:
+        title, prior = LABELS[label]
+        run = out / label
+        run.mkdir(parents=True, exist_ok=True)
+        daily = {"date": dates, "position_date": pos, "rf": rf[start + 1 :]}
+        books, refs, imp, noise = [], [], [], []
+        for kind, kind_name in SCALE_MODELS.items():
+            a = np.where(eligible, np.tanh(3 * _smooth(rng, (n, k))), 0.0)
+            direction, bet = np.sign(a), np.abs(a)
+            p_m1 = np.where(
+                eligible, 0.34 + 0.6 * np.abs(np.tanh(2 * _smooth(rng, (n, k)))), np.nan
+            )
+            fields = {
+                "direction": direction,
+                "p_m1": p_m1,
+                "q": 0.5 + 0.4 * bet,
+                "size": bet,
+                "sigma": sigma,
+            }
+            for book, signal, name, reference in (
+                (f"m1_{kind}", direction, f"模型一，等大小（{kind_name}）", "equal_weight"),
+                (f"m1m2_{kind}", a, f"模型一 + 模型二定大小（{kind_name}）", f"m1_{kind}"),
+            ):
+                target = _equal_risk(signal, sigma, eligible)
+                books.append(
+                    (book, name, reference, target, {**fields, "target_weight": target})
+                )
+            # model one's events (the DX82 reference fixed per asset and test year) and model two's
+            i, j = np.nonzero(
+                eligible[start:-1] & (rng.random((n - start - 1, k)) < event_share)
+            )
+            year = cal[start:-1][i].year.to_numpy()
+            stratum = pd.Series(list(zip(j, year))).factorize()[0]
+            shares = rng.dirichlet([3, 4, 3], stratum.max() + 1)[stratum]
+            p = rng.dirichlet([2, 3, 2], len(i))
+            m1 = pd.DataFrame(
+                {
+                    "date": pos[i],
+                    "asset": np.asarray(tickers)[j],
+                    "y": rng.choice([-1, 0, 1], len(i), p=prior),
+                    "weight": rng.uniform(0.02, 0.2, len(i)),
+                    "test_year": year,
+                }
+            )
+            for c_i, c in enumerate((-1, 0, 1)):
+                m1[f"p__{c}"] = p[:, c_i]
+            for c_i, c in enumerate((-1, 0, 1)):
+                m1[f"ref_base__{c}"] = shares[:, c_i]
+            m1.to_parquet(run / f"oos_m1_{kind}.parquet", index=False)
+            sig = direction[start:-1][i, j] != 0
+            pd.DataFrame(
+                {
+                    "date": m1["date"].to_numpy()[sig],
+                    "asset": m1["asset"].to_numpy()[sig],
+                    "y": rng.integers(0, 2, int(sig.sum())),
+                    "q": fields["q"][start:-1][i, j][sig],
+                    "weight": m1["weight"].to_numpy()[sig],
+                    "test_year": year[sig],
+                }
+            ).to_parquet(run / f"oos_m2_{kind}.parquet", index=False)
+            for metric, value, sd in (
+                ("auc_within", 0.500, 0.004),
+                ("auc_pooled", 0.497, 0.006),
+                ("macro_f1", 0.331, 0.006),
+                ("m2_auc", 0.501, 0.005),
+                ("m2_f1", 0.512, 0.02),
+            ):
+                refs.append(
+                    {
+                        "model": kind,
+                        "metric": metric,
+                        "reference": "shuffled",
+                        "value": value,
+                        "sd": sd,
+                        "n_draws": 60,
+                        "note": "合成",
+                    }
+                )
+            for level_name, group_names in (
+                ("family", families),
+                ("feature", features),
+            ):
+                for g in group_names:
+                    draws = np.abs(rng.normal(0, 0.002, 20))
+                    v = float(rng.uniform(0, 0.01))
+                    imp.append(
+                        {
+                            "model": kind,
+                            "level": level_name,
+                            "name": g,
+                            "value": v,
+                            "lo": v - 0.004,
+                            "hi": v + 0.004,
+                            "noise_median": float(np.median(draws)),
+                            "noise_p95": float(np.quantile(draws, 0.95)),
+                            "below_power": False,
+                            "note": "",
+                        }
+                    )
+                    noise += [
+                        {
+                            "model": kind,
+                            "level": level_name,
+                            "name": g,
+                            "draw": d,
+                            "value": float(dv),
+                        }
+                        for d, dv in enumerate(draws)
+                    ]
+        books.append(
+            (
+                "tsmom",
+                "不加门控的时序动量（合成）",
+                "equal_weight",
+                _equal_risk(tsmom, sigma, eligible),
+                {"direction": tsmom, "sigma": sigma},
+            )
+        )
+        for book, _, _, target, fields in books:
+            held = _weekly(target, cal)
+            h = held[start:-1]
+            trade = np.abs(np.diff(h, axis=0, prepend=np.zeros((1, k))))
+            daily[f"{book}__total"] = (
+                rf[start + 1 :] + (h * x).sum(axis=1) - 0.0005 * trade.sum(axis=1)
+            )
+            daily[f"{book}__gross"] = np.abs(h).sum(axis=1)
+            daily[f"{book}__net"] = h.sum(axis=1)
+            _long(
+                pos,
+                tickers,
+                h != 0,
+                {"weight": h, **{f: v[start:-1] for f, v in fields.items()}},
+            ).to_parquet(run / f"weights_{book}.parquet", index=False)
+        held_ew = np.where(eligible[:-1], ret[1:], np.nan)
+        count = (~np.isnan(held_ew)).sum(axis=1)
+        ew = np.where(count > 0, np.nansum(held_ew, axis=1) / np.maximum(count, 1), 0.0)
+        daily |= {
+            "spy__total": np.nan_to_num(ret[start + 1 :, spy]),
+            "spy__gross": 1.0,
+            "spy__net": 1.0,
+            "equal_weight__total": ew[start:],
+            "equal_weight__gross": 1.0,
+            "equal_weight__net": 1.0,
+            "n_eligible": eligible[start:-1].sum(axis=1),
+        }
+        pd.DataFrame(daily).to_csv(
+            run / "daily.csv.gz", index=False, float_format="%.12g"
+        )
+        have = ~np.isnan(ret[start + 1 :])
+        _long(dates, tickers, have, {"ret": ret[start + 1 :]}).to_parquet(
+            run / "asset_returns.parquet", index=False
+        )
+        assets_frame.to_csv(run / "assets.csv", index=False)
+        pd.DataFrame(refs).to_csv(run / "references.csv", index=False)
+        pd.DataFrame(imp).to_csv(run / "importance.csv", index=False)
+        pd.DataFrame(noise).to_csv(run / "importance_noise.csv", index=False)
+        pd.DataFrame(
+            [
+                {
+                    "name": "择时夏普（打乱标签）",
+                    "value": 0.08,
+                    "line": 0.25,
+                    "pass_if": "below",
+                    "draws": 60,
+                    "note": "合成",
+                }
+            ]
+        ).to_csv(run / "controls.csv", index=False)
+        (run / "derivation.json").write_text(
+            json.dumps(
+                {
+                    "timing": "目标权重只用到当周最后一个收盘为止的数据，在那个收盘调仓（合成）。",
+                    "steps": [
+                        {
+                            "name": "按波动等风险",
+                            "latex": r"w_{i,t} = \frac{a_{i,t} / s_i}{\sum_j 1 / s_j},\quad s_i = \max(\sigma_i,\ 5\%)",
+                            "numbers": "合成",
+                            "plain": "波动大的资产给小一点的仓位，总敞口不超过 1。",
+                        }
+                    ],
+                    "example": {
+                        "asset": tickers[0],
+                        "date": pos[0],
+                        "rows": [["a", "0.1"]],
+                    },
+                    "exposure": [{"step": "合成", "avg_gross": 0.5}],
+                },
+                ensure_ascii=False,
+                indent=1,
+            ),
+            encoding="utf-8",
+        )
+        meta = {
+            "run_id": label,
+            "title": f"{title}（真实规模的编造输出：只测页面大小）",
+            "label": "合成三重障碍",
+            "model": "、".join(SCALE_MODELS.values()) + "（合成）",
+            "books": [
+                {"id": b, "name": name, "reference": ref}
+                for b, name, ref, _, _ in books
+            ],
+            "benchmarks": [
+                {"id": "spy", "name": "SPY（合成）"},
+                {"id": "equal_weight", "name": "等权持有（当天合格的合成 ETF）"},
+            ],
+            "heat_scale": "slot",
+            "position_fields": SCALE_FIELDS,
+            "case_books": ["m1_logistic", "m1m2_logistic"],
+            "sample_every": "week",
+            "models": [{"id": m, "name": v} for m, v in SCALE_MODELS.items()],
+            "classes": [-1, 0, 1],
+            "bet_probability": "m2",
+            "f1_threshold": 0.5,
+        }
+        (run / "run.json").write_text(
+            json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+    rows = []
+    for label in labels:
+        rows += [
+            {
+                "section": "组合",
+                "metric": f"夏普（{b}）",
+                "run": label,
+                "book": b,
+                "stat": "sharpe",
+                "format": "num",
+            }
+            for b in ("m1_logistic", "m1m2_logistic")
+        ]
+    pd.DataFrame(rows).to_csv(out / "compare.csv", index=False)
+    (out / "deliverable.json").write_text(
+        json.dumps(
+            {
+                "schema": SCHEMA,
+                "kind": "ml",
+                "title": "真实规模的编造输出：只测页面大小（不是研究结果）",
+                "runs": list(labels),
+                "notes": ["全部是编造的输出，规模与 G55 的真实运行相同，只用来测页面大小和构建时间；数字没有任何含义。"],
+            },
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
+    return out
+
+
+__all__ = ["LABELS", "SCALE_FIELDS", "base_rates", "make", "scale"]
