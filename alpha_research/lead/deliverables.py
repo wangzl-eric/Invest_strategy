@@ -816,12 +816,23 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
     size = len(text.encode()) / 1024
     rep.add("size", size <= MAX_KB, f"{size:,.0f} KB (at most {MAX_KB:,})")
     copies = text.count("const PLOTLY=")
+    outside = _NETWORK.search(text)
     rep.add(
         "self-contained",
-        copies == 1 and not _NETWORK.search(text),
-        f"{copies} copy of plotly.js; no script, stylesheet or frame loaded from outside",
+        copies == 1 and not outside,
+        f"{copies} copy of plotly.js; "
+        + (
+            f"loads from outside: {outside.group(0)[:60]}"
+            if outside
+            else "no script, stylesheet or frame loaded from outside"
+        ),
     )
-    rep.add("label", BACKTEST_LABEL in text, f"says '{BACKTEST_LABEL}'")
+    labelled = BACKTEST_LABEL in text
+    rep.add(
+        "label",
+        labelled,
+        f"says '{BACKTEST_LABEL}'" if labelled else f"'{BACKTEST_LABEL}' is missing",
+    )
     stamp = re.search(
         r'<script type="application/json" id="build-stamp">(.+?)</script>', text
     )

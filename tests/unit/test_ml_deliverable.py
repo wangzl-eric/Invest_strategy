@@ -330,6 +330,16 @@ def test_lead_check_covers_a_backtest_pack(built, tmp_path, monkeypatch):
     assert not stale.ok and [i.name for i in stale.items if not i.ok] == [
         "page up to date"
     ]
+    page = target / "deliverable.html"
+    page.write_text(
+        page.read_text(encoding="utf-8").replace(d.BACKTEST_LABEL, "回测")
+        + '<script src="https://cdn.example.org/x.js"></script>',
+        encoding="utf-8",
+    )
+    bad = {
+        i.name: i.detail for i in d.check("backtest", folder=target).items if not i.ok
+    }
+    assert "loads from outside" in bad["self-contained"] and "missing" in bad["label"]
     monkeypatch.setattr(d, "_first_commit", lambda path, repo: None)
     assert "events first (DX69)" in [
         i.name for i in d.check("backtest", folder=folder).items if not i.ok
