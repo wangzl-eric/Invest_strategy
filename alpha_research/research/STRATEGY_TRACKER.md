@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-05: researcher ml-lit-basis — literature basis for the ML research process, every citation checked (DX83): docs/guides/ml_research_literature.md
 # 2026-12-05: research lead — ML process guide: AUC within ETF and test year, label-built features in a negative control (DX82, from the G55 negative-control stops)
 # 2026-12-05: research lead — ML research process (DX80) and results-page deliverable (DX79) written into docs/guides/ml_research_process.md; CLAUDE.md rule on keeping docs in step with workflow changes (DX81)
 # 2026-12-04: RF-TEAM G52 (researcher afml-etf-meta) — richer features and stronger primaries for the AFML meta-label (DX70): 3 of 15 family reads pass, the portfolio does not improve
@@ -3310,6 +3311,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `docs/guides/ml_research_process.md` (DX79 AUC bullet, DX80 B4 and C1). No code changed here; the
   control itself is in draft PR #208.
 - Status: COMPLETE
+
+### 2026-12-05 — Literature basis for the ML research process (researcher ml-lit-basis; owner decision DX83)
+- The owner asked whether the ML process (DX69, DX79, DX80, DX82) has theoretical and literature support; the lead's and
+  the G55 researcher's answers were lists from memory. Each of the 35 candidate sources was checked against its source
+  (publisher, journal, NBER, SSRN, arXiv, PubMed Central or author page; AFML against the book's text): 33 confirmed
+  (5 only in part), 2 corrected (author order of Welch and Goyal 2008; what Strobl et al. 2007 show), none dropped; one
+  DOI dropped and three further sources listed as not verified.
+- The new guide gives, per group (labels, models and weights, controls, importance, evaluation), the step, the source,
+  what we take, what we changed and how it was checked; then the numbers with no literature behind them (the 0.49-0.51
+  band, 16/20 and 2/20, k = 300, T0 = 25 years, the barriers, 60 and 20 shuffles, the 2.5-standard-error rule, the AUC
+  strata, `etf_effect` out of the control, the Sharpe shrinkage, L-drift itself) and the known weaknesses.
+- Findings for the lead: the public evidence on meta-labeling we could verify is thin and comes from the method's own
+  proponents, so "mixed" cannot be shown; Brown and Warner (1985) is a closer source for planted-signal checks than
+  Harvey and Liu; under design 3 the instrument check passes by construction; the guide's "2.5 standard errors wide"
+  only explains 60 draws if read as the half-width.
+- Files modified: `docs/guides/ml_research_literature.md` (new), `docs/guides/ml_research_process.md` (one pointer
+  line in the introduction, above the mirrored sections). No code changed; no data read; no model run.
+- Status: COMPLETE (PR open, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
