@@ -3422,11 +3422,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `size` 0.001, `sigma` 0.1%, book equity 0.00001 of its log) and kept as whole steps: as changes, as the difference
   from an earlier series, or for a cumulative contribution as its changes less weight × change in log price (integers
   only, so the page script gets the same numbers). A series repeated across books or runs is kept once; zigzag varints,
-  gzip per underlying for all runs, base-85 text. The heatmap is kept day-major as daily changes, the dates as gaps,
+  gzip per underlying for all runs, base-85 text (an alphabet without `@`, so packed text never reads as an `@import`,
+  which the lead's check refuses). The heatmap is kept day-major as daily changes, the dates as gaps,
   each run's tables, model figures and case notes as one packed text. The page inflates an underlying when it is
   selected (14 ms in the app's browser), states every step and says the statistics and case tables come from the
   unrounded outputs. `sample_every: "week"` keeps the last close of each calendar week; the page counts per book the
-  trades that fall between kept closes. The weight panel shows the target weight (dotted) beside the held weight.
+  trades that fall between kept closes. The weight panel shows the target weight (dotted) beside the held weight
+  and marks reversals (◆, long to short or back with no flat close between) beside entries and exits: E057 in the
+  fixture is held from its listing on and reverses 199 times in one book, which the entry and exit markers alone never showed.
 - Size at G55's scale (`synthetic.scale`: 104 ETFs, 2005 to 2025-09, two labels, five weekly books, six model
   outputs, a volatility estimate that moves daily): 6,902 KB with plotly.js 7.2 (Python 3.12 env), 6,425 KB with 5.18
   (3.10), against 30,716 KB before at every fifth session; plotly.js 1,793 KB, per-underlying view 3,880 KB,

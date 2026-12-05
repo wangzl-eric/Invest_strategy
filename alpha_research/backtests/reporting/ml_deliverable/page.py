@@ -1161,7 +1161,7 @@ def packed_note(run: Run, under: Optional[Dict[str, Any]]) -> str:
         + "；".join(f"{html.escape(names.get(b, b))} {n:,} 次" for b, n in moved.items())
         + "。"
         if moved
-        else "每次调仓都落在取样点上，图上的进场、离场一个不漏。"
+        else "每次调仓都落在取样点上，图上的进场、离场、反手一个不漏。"
     )
     steps = "；".join(
         f"{under['labels'][f]} {under['steps'][f]}" for f in under["steps"]

@@ -159,8 +159,8 @@ reproducible without them:
 Lead's request, 2026-12-06: at G55's size (104 ETFs, 2006 to 2025-09, two labels, five books, the model outputs of
 every position) the page with the per-underlying view at every fifth session was 26.8 MB, and G55 got under the cap
 only by keeping every 21st session and two fields. DX79 allows the per-underlying series at the book's trading
-frequency, and weekly books need weekly points so that every entry and exit shows. The page now carries every field
-at weekly points for every book:
+frequency, and weekly books need weekly points so that every entry, exit and reversal shows. The page now carries
+every field at weekly points for every book:
 
 - **Rounded to a stated step.** Each value is kept as a whole number of steps of its field; the page lists every step
   under the stacked chart, and hover shows as many digits as the step. The statistics, the baselines and the case
@@ -183,7 +183,8 @@ at weekly points for every book:
   in whole steps with integers only so the page script gets the same numbers (a contribution is weight times return,
   so little is left). A series equal to an earlier one is kept once, also across runs (an underlying's price). Each
   number is a zigzag varint (0 for a blank); one underlying's series from every run are gzipped together and written
-  as base-85 text (five characters for four bytes, base64 needs six). The heatmap is kept day after day as each day's
+  as base-85 text (five characters for four bytes, where base64 needs 5⅓; its alphabet has no `@`, so packed text can
+  never read as an `@import`, which the lead's check refuses). The heatmap is kept day after day as each day's
   change; the dates as the first one and the gaps; the statistics tables, model figures and case notes of each run as
   one packed text. Code: `ml_deliverable/pack.py`, with the page script's decoders written in Python for the tests.
 - **Inflated when shown.** The page inflates one underlying when it is selected (about 15 ms) and a run's tables when
@@ -192,6 +193,9 @@ at weekly points for every book:
 - **Sampling stated.** With `sample_every: "week"` the per-underlying view keeps the last close of each calendar week,
   the close a weekly book trades at, plus the first and last close. The page counts, per book, the position changes
   that fall between two kept closes ("每次调仓都落在取样点上" when there are none).
+- **Every trade marked.** The weight panel marks an entry (▲, from flat), an exit (×, to flat) and a reversal (◆, long
+  to short or back with no flat close between) at each kept close. A book that holds an underlying throughout and
+  only changes side would otherwise show no marker at all.
 
 Size at G55's scale (`synthetic.scale`: 104 ETFs, two labels, five weekly books, six model outputs; real G55 keeps
 five of them, so its page comes out smaller):

@@ -668,7 +668,8 @@ def test_packed_series_come_back_within_their_step():
     for n in range(12):
         raw = rng.integers(0, 256, n, dtype=np.uint8).tobytes()
         assert pk.unb85(pk.b85(raw)) == raw
-    assert len(set(pk.ALPHABET)) == 85 and not set(pk.ALPHABET) & set("\"'\\<>&`")
+    # no @ either, so packed text can never read as an @import
+    assert len(set(pk.ALPHABET)) == 85 and not set(pk.ALPHABET) & set("\"'\\<>&`@")
     m = 60
     held = np.where(rng.random(m) < 0.4, 0.0, rng.normal(0, 0.01, m))
     held[5] = 3e-6  # far below one step: still a position

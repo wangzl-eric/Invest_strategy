@@ -196,12 +196,14 @@ async function stackedAsset() {
   const hover = (f, unit) => '%{x}<br>%{y:' + U.hover[f] + '}' + (unit || '') + '<extra>' + (U.labels[f] || f) + '</extra>';
   const tr = (y, axis, name, c, extra) => Object.assign({type: 'scatter', mode: 'lines', x: x, y: y, yaxis: axis,
     xaxis: 'x', name: name, line: {color: c, width: 1.4}}, extra || {});
-  const w = u.weight, entries = [], exits = [];
+  const w = u.weight, entries = [], exits = [], flips = [];
   w.forEach((v, k) => {
-    // a held weight is never rounded to zero (pack.KINDS keep), so every entry and exit at a sampled close shows
+    // a held weight is never rounded to zero (pack.KINDS keep), so every entry, exit and reversal at a sampled close
+    // shows; a reversal goes from long to short (or back) with no flat close between
     const before = k ? w[k - 1] : 0;
     if (!before && v) entries.push(k);
     if (before && !v) exits.push(k);
+    if (before * v < 0) flips.push(k);
   });
   const pick = (ks, y) => ({x: ks.map(k => x[k]), y: ks.map(k => y[k])});
   const traces = [tr(u.price, 'y', state.asset + ' 价格（起点 = 1）', '#111827', {hovertemplate: hover('price')}),
@@ -211,7 +213,9 @@ async function stackedAsset() {
     Object.assign({type: 'scatter', mode: 'markers', yaxis: 'y3', xaxis: 'x', name: '进场',
       marker: {symbol: 'triangle-up', size: 8, color: '#2166ac'}}, pick(entries, w)),
     Object.assign({type: 'scatter', mode: 'markers', yaxis: 'y3', xaxis: 'x', name: '离场',
-      marker: {symbol: 'x', size: 8, color: '#e66101'}}, pick(exits, w))];
+      marker: {symbol: 'x', size: 8, color: '#e66101'}}, pick(exits, w)),
+    Object.assign({type: 'scatter', mode: 'markers', yaxis: 'y3', xaxis: 'x', name: '反手',
+      marker: {symbol: 'diamond', size: 7, color: '#7b3294'}}, pick(flips, w))];
   const extra = U.extra[state.book], lacking = U.listed.filter(f => !extra.includes(f));
   const label = f => U.labels[f] || f;
   const palette = ['#7570b3', '#e7298a', '#a6761d', '#66a61e'];
@@ -227,7 +231,7 @@ async function stackedAsset() {
   const outputs = axis4.length ? '仓位背后的模型输出：' + axis4.map(label).join('、')
     + (lacking.length ? '（本组合没有：' + lacking.map(label).join('、') + '）' : '')
     : (lacking.length ? '这个组合没有模型输出（' + lacking.map(label).join('、') + ' 只在别的组合里有）' : '没有保存模型输出');
-  const weights = '持有权重' + (extra.includes('target_weight') ? '（实线）与目标权重（点线）' : '') + '（▲ 进场，× 离场）';
+  const weights = '持有权重' + (extra.includes('target_weight') ? '（实线）与目标权重（点线）' : '') + '（▲ 进场，× 离场，◆ 反手）';
   const notes = [title(state.asset + '（' + P.assetNames[state.asset] + '）价格，起点 = 1', doms[0][1]),
     title('累计贡献（超过现金，加起来等于组合）', doms[1][1]), title(weights, doms[2][1]),
     title(outputs, doms[3][1])];

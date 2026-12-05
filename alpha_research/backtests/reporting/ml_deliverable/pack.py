@@ -8,8 +8,8 @@ same step when that packs smaller (a target weight against the weight held from 
 contribution as its changes less the weight held times the change in log price (a contribution is weight times
 return, so little is left); a series equal to an earlier one is kept once, also across runs (an underlying's price). Each number is a zigzag varint with 0 for a
 blank, and one underlying's series from every run are gzipped together, so the page inflates an underlying only when
-it is shown. The bytes go into the page as base-85 text (five characters for four bytes, against base64's six for
-four). The ``unpack*`` functions are the page script's decoders written in Python, for the tests.
+it is shown. The bytes go into the page as base-85 text (five characters for four bytes, where base64 needs 5⅓). The
+``unpack*`` functions are the page script's decoders written in Python, for the tests.
 """
 
 from __future__ import annotations
@@ -54,8 +54,9 @@ KINDS: Dict[str, Kind] = {
 }
 # a series is tried against an earlier one when they agree on at least this share of their points
 MOSTLY = 0.5
-# printable ASCII without the characters that need care inside an HTML script's double-quoted string
-ALPHABET = "".join(c for c in map(chr, range(0x21, 0x7F)) if c not in "\"'\\<>&`")[:85]
+# printable ASCII without the characters that need care inside an HTML script's double-quoted string, and without @
+# so that packed text can never read as a stylesheet's @import (the lead's check refuses a page that loads from outside)
+ALPHABET = "".join(c for c in map(chr, range(0x21, 0x7F)) if c not in "\"'\\<>&`@")[:85]
 _DIGIT = np.frombuffer(ALPHABET.encode("ascii"), dtype=np.uint8)
 
 
