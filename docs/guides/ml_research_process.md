@@ -3,6 +3,7 @@
 <!-- 2026-12-05: created by the research lead (owner decisions DX69, DX79, DX80, DX81). -->
 <!-- 2026-12-05: AUC is read within ETF and test year; label-built features in a negative control (DX82). -->
 <!-- 2026-12-05: pointer to the literature basis, docs/guides/ml_research_literature.md (DX83). -->
+<!-- 2026-12-06: pointer to the shared deliverable builder, docs/guides/ml_deliverable_builder.md (G51). -->
 
 How a machine-learning study is run and handed over in this repo: the three research stages (ML EDA, model
 validation, result evaluation; DX80) and the deliverable (the results page, DX79, which contains the DX69 pack).
@@ -20,6 +21,11 @@ Order of work: plan before data, then stages A, B and C of "ML research process"
 
 Literature basis (DX83): `docs/guides/ml_research_literature.md` gives the checked sources behind each step, the
 numbers that are this repo's own choices, and the known weaknesses.
+
+Shared builder (G51): `alpha_research/backtests/reporting/ml_deliverable/` builds the DX69 pack and the DX79
+results page from a folder of saved outputs and refits nothing. The folder schema (`ml_deliverable/1`: files,
+columns, units), the rules it enforces and the commands are in `docs/guides/ml_deliverable_builder.md`;
+`python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable` checks a finished page.
 
 ## Backtest deliverables (owner decision DX69, 2026-12-04)
 Owner, 2026-12-04: "机器学习的回测deliverable需要有以下几个：1.  Stacked Chart showing 1）Return overlaying over benchmark like SPY 2）持仓action overtime for each asset over time 3）key event vertical band for indications 2. Statistics like SR， MDD 3. key event case studies before and after。可以用backtrader的plot或者quantstats的plot"; answers "SPY + 同一批 ETF 等权持有 (Recommended)", "按实际仓位，不加杠杆 (Recommended)", "按规则：SPY 从高点跌超 15% 的每一段 (Recommended)".

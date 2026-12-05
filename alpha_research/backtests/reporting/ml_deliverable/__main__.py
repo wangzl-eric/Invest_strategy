@@ -1,0 +1,69 @@
+"""CLI of the shared deliverable builder: validate a folder of saved outputs, or build its page.
+
+    python -m alpha_research.backtests.reporting.ml_deliverable validate <folder>
+    python -m alpha_research.backtests.reporting.ml_deliverable build <folder> [--out PAGE] [--paths N]
+    python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder>
+
+Exit 0 done, 1 the folder breaks the schema or a page rule, 2 the command could not run.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from .intuition import IntuitionError
+from .page import BuildError, build
+from .schema import SchemaError, load_deliverable
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="python -m alpha_research.backtests.reporting.ml_deliverable"
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser(
+        "validate", help="check a deliverable folder against ml_deliverable/1"
+    )
+    p.add_argument("folder")
+    p = sub.add_parser("build", help="write deliverable.html from the saved outputs")
+    p.add_argument("folder")
+    p.add_argument("--out")
+    p.add_argument(
+        "--paths", type=int, default=None, help="normal-model paths (default 10,000)"
+    )
+    p = sub.add_parser(
+        "synthetic", help="write the synthetic ML fixture (not a research result)"
+    )
+    p.add_argument("folder")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "validate":
+            dlv = load_deliverable(Path(args.folder))
+            print(
+                f"OK: {dlv.folder} ({dlv.kind}; runs {', '.join(r.run_id for r in dlv.runs)})"
+            )
+        elif args.command == "build":
+            kwargs = {"normal_paths": args.paths} if args.paths else {}
+            done = build(
+                Path(args.folder), Path(args.out) if args.out else None, **kwargs
+            )
+            print(
+                f"OK: {done.path} {done.size_kb:,.0f} KB, inputs {done.inputs_sha256[:16]}"
+            )
+        else:
+            from .synthetic import make
+
+            print(f"OK: {make(Path(args.folder))}")
+    except (SchemaError, IntuitionError, BuildError) as exc:
+        print(f"FAIL: {exc}")
+        return 1
+    except Exception as exc:  # noqa: BLE001 — say why the command could not run
+        print(f"ERROR: {type(exc).__name__}: {exc}")
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

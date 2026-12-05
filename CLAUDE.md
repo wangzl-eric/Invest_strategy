@@ -47,6 +47,11 @@ python -m alpha_research.research_pack index                      # RESEARCH_IND
 make research                                                     # index + browser on :8765 + JupyterLab :8888, prints every link
 make lab                                                          # JupyterLab :8888 with the research-pack save hook
 
+# ML-backtest pages (G51): the DX69 pack and the DX79 results page from saved outputs, schema ml_deliverable/1
+python -m alpha_research.backtests.reporting.ml_deliverable validate <study>/deliverable  # run-folder schema check
+python -m alpha_research.backtests.reporting.ml_deliverable build <study>/deliverable     # deliverable.html, <= 10,000 KB
+python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable    # the lead's check of the page
+
 # EDA before a screen (UP-21, DX42): cards IDEA-063+ (alpha / conditioner); plan committed before any data
 python -m knowledge.shared.eda new IDEA-0NN --slug <topic>          # knowledge/studies/<date>_eda_<topic>/ (eda_plan.md, checks.py, eda.ipynb)
 python -m knowledge.shared.eda run <folder>                         # the card's @eda_check analyses → eda_results.json + eda.md table
@@ -102,6 +107,7 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
     stats/           Statistical tests (PSR, deflated Sharpe, CPCV, bootstrap)
     costs/           Transaction cost & slippage models
     reporting/       Performance suite + Markdown / professional reports
+      ml_deliverable/  Shared ML-backtest page builder (G51): DX69 pack + DX79 results page from saved outputs
   review/            One-call review pipeline: manifest → QC → backtest + replay → rigor battery
                      → artifacts under run_id → pool (python -m alpha_research.review)
   pool/              Strategy pool registry: lifecycle candidate→paper→live→retired,
@@ -334,7 +340,8 @@ team routine, a CLI, a schedule, or a folder or naming convention. The change is
 Every PR that changes a process lists the documents it updated in its description ("Docs updated: ..."), or says
 why none needed it. Where a convention matters, add a check (pre-commit, audit, CLI refusal) and not only a note.
 
-ML studies: the process and the deliverable format are in `docs/guides/ml_research_process.md` (DX69, DX79, DX80).
+ML studies: the process and the deliverable format are in `docs/guides/ml_research_process.md` (DX69, DX79, DX80);
+the pages are built by the shared builder, schema and commands in `docs/guides/ml_deliverable_builder.md` (G51).
 
 ## Knowledge Base (Learning & Study Platform)
 
