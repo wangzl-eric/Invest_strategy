@@ -139,11 +139,14 @@ reproducible without them:
 - **The manifest.** `build` reads the full folder and writes `inputs_manifest.json` beside the page: file, rows,
   bytes and SHA-256 of every file under each `inputs_dir`. The file is deterministic (no time stamp), so an unchanged
   rebuild leaves git clean. Commit it with the page.
-- **The lead's check.** `lead deliverable --level backtest` reads every file in git. For each large input it reads
-  the file when it is on the machine and compares its SHA-256 with the manifest; when it is not, the manifest's hash
-  stands in. The item "large inputs" says which: "checked against the full files: all n ..." or "checked against the
-  manifest only: k of n ... are not on this machine". A large input that differs from the manifest, or one under
-  `inputs_dir` the manifest does not list, fails the item, and the page is then out of date.
+- **The lead's check.** `lead deliverable --level backtest` compares the SHA-256 of each large input on the machine
+  with the manifest; for one that is not here, the manifest's hash stands in. With every large input here it
+  reloads and checks the whole folder, as `validate` does. Without some of them it checks `deliverable.json`, each
+  `run.json` and `events.json`, and the other files in git only through the page's input hash: they were checked
+  when the page was built, and a table changed since makes the page out of date. The items "saved outputs" and
+  "large inputs" say which: "checked against the full files: all n ..." or "checked against the manifest only: k of
+  n ... are not on this machine". A large input that differs from the manifest, or one under `inputs_dir` the
+  manifest does not list, fails the item, and the page is then out of date.
 - **Durability.** The main checkout's `data/` is not backed up by git. The manifest's SHA-256 lets anyone check a
   restored copy; keep the files until the study's verdict is recorded.
 

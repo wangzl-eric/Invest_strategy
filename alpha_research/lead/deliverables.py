@@ -766,8 +766,10 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
     """A deliverable folder of saved outputs and the page the shared builder made from it.
 
     Large inputs may live outside git (G51b): ``inputs_manifest.json`` in the folder lists them with their sha256.
-    The check reads each one where it is on this machine; where it is not, the manifest's hash stands in, and the
-    items "saved outputs" and "large inputs" say which of the two the check did.
+    With every large input on this machine the whole folder is reloaded and checked, as ``validate`` does. Without
+    some of them, ``deliverable.json``, each ``run.json`` and ``events.json`` are checked, the other files in git
+    count only through the page's input hash, and the manifest's hash stands in for each large input that is not
+    here. The items "saved outputs" and "large inputs" say which of the two the check did.
     """
     from alpha_research.backtests.reporting.ml_deliverable import (
         MAX_KB,
@@ -806,7 +808,8 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
                 for n, m in metas.items()
             )
             scope = (
-                f"files in git checked; the {len(inputs.missing)} large inputs not on this machine "
+                "deliverable.json, run.json and events.json checked; the other files in git count through the "
+                f"page's input hash ('page up to date'); the {len(inputs.missing)} large inputs not on this machine "
                 "were not read (see 'large inputs')"
             )
     except Exception as exc:  # noqa: BLE001 — the schema's own message names the rule

@@ -581,6 +581,15 @@ def test_large_inputs_live_outside_git_with_a_manifest(built, tmp_path, monkeypa
         "were not read" in item["saved outputs"]
         and "as the manifest lists them" in item["page up to date"]
     )
+    # a table in git counts through the page's input hash, also without the large inputs
+    controls = target / "label_a" / "controls.csv"
+    kept = controls.read_bytes()
+    edited = pd.read_csv(controls)
+    edited.loc[0, "value"] += 1.0
+    edited.to_csv(controls, index=False)
+    stale = [i.name for i in d.check("backtest", folder=target).items if not i.ok]
+    assert stale == ["page up to date"]
+    controls.write_bytes(kept)
     with pytest.raises(
         SchemaError, match="inputs_manifest.json lists the large inputs"
     ):
