@@ -7,6 +7,11 @@ Rows are appended as draws finish, and a rerun skips what is on disk.
 
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/controls.py planted <cache.pkl> <label> [workers]
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/controls.py summary
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/controls.py insample <cache.pkl> <label> [workers]
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/controls.py insample_summary
+
+B2 (DX80, plan.md s.12 AE): the IC-0 draws again, the same synthetic column, both models fit once on all training
+events and the importance read on those same events (in sample), next to the out-of-fold number.
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ PLANTED = (("etf", 0.0), ("etf", 0.05), ("date", 0.0), ("date", 0.10))
 DRAWS = 20
 PASS_HITS, MAX_FALSE = 16, 2
 OUT = base.HERE / "data" / "controls_planted.csv"
+INSAMPLE = base.HERE / "data" / "controls_planted_insample.csv"
 _STATE = {}
 
 
@@ -47,7 +53,7 @@ def _init(path: str, label: str) -> None:
     )
 
 
-def one(task: tuple) -> list:
+def one(task: tuple, insample: bool = False) -> list:
     kind, ic, draw = task
     ev = _STATE["ev"]
     seed = [
@@ -63,7 +69,9 @@ def one(task: tuple) -> list:
         m: f.assign(syn=syn.astype(np.float32)) for m, f in _STATE["frames"].items()
     }
     group = {"syn": {m: ["syn"] for m in walk.MODELS}}
-    rows = model.importance(frames, ev, _STATE["splits"], group, {}, seed)
+    every = np.arange(len(ev))
+    splits = [(every, every)] if insample else _STATE["splits"]
+    rows = model.importance(frames, ev, splits, group, {}, seed)
     corr = float(np.corrcoef(syn, ev["y"])[0, 1])
     return [
         {
@@ -131,5 +139,75 @@ def summary(
     return out
 
 
+def one_insample(task: tuple) -> list:
+    return one(task, insample=True)
+
+
+def insample(path: str, label: str, workers: str = "2") -> None:
+    """B2: the IC-0 draws of both shapes, fit and read on all training events."""
+    done = set()
+    if INSAMPLE.exists():
+        old = loader.results(INSAMPLE.name)
+        done = {tuple(r) for r in old[["label", "kind", "draw"]].to_numpy().tolist()}
+    tasks = [
+        (k, ic, d)
+        for k, ic in PLANTED
+        if ic == 0
+        for d in range(DRAWS)
+        if (label, k, d) not in done
+    ]
+    with ProcessPoolExecutor(
+        int(workers), initializer=_init, initargs=(path, label)
+    ) as pool:
+        futures = [pool.submit(one_insample, t) for t in tasks]
+        for n, future in enumerate(as_completed(futures), 1):
+            pd.DataFrame(future.result()).to_csv(
+                INSAMPLE,
+                mode="a",
+                header=not INSAMPLE.exists(),
+                index=False,
+                float_format="%.8g",
+            )
+            print(label, "insample", f"{n}/{len(tasks)}", flush=True)
+
+
+def insample_summary() -> pd.DataFrame:
+    """In-sample next to out-of-fold, per label, shape and model. The same draw must carry the same synthetic
+    column: its correlation with the labels is checked against the out-of-fold run."""
+    key = ["label", "kind", "ic", "draw", "model"]
+    inside = loader.results(INSAMPLE.name)
+    outside = loader.results(OUT.name)
+    both = inside.merge(
+        outside[outside["ic"] == 0], on=key, suffixes=("_in", "_out"), validate="1:1"
+    )
+    assert len(both) == len(inside), "an in-sample draw has no out-of-fold twin"
+    assert np.allclose(both["realized_corr_in"], both["realized_corr_out"], atol=1e-6)
+    rows = []
+    for (label, kind, kind_model), g in both.groupby(["label", "kind", "model"]):
+        row = {"label": label, "kind": kind, "model": kind_model, "draws": len(g)}
+        for side in ("out", "in"):
+            v = g[f"value_{side}"]
+            row |= {
+                f"{side}_mean": v.mean(),
+                f"{side}_sd": v.std(),
+                f"{side}_max": v.max(),
+                f"{side}_lo_above_0": int((g[f"lo_{side}"] > 0).sum()),
+            }
+        rows.append(row)
+    out = pd.DataFrame(rows)
+    out.to_csv(
+        base.HERE / "data" / "controls_planted_insample_summary.csv",
+        index=False,
+        float_format="%.4g",
+    )
+    print(out.to_string(index=False))
+    return out
+
+
 if __name__ == "__main__":
-    {"planted": planted, "summary": summary}[sys.argv[1]](*sys.argv[2:])
+    {
+        "planted": planted,
+        "summary": summary,
+        "insample": insample,
+        "insample_summary": insample_summary,
+    }[sys.argv[1]](*sys.argv[2:])

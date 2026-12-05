@@ -3381,3 +3381,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [IN PROGRESS]
 - 20:09 SGT: the instrument check failed as predicted. On the new shuffles the base-rate-only predictor reads within-ETF AUC 0.4442 (cash, se 0.0021) and 0.4456 (drift, se 0.0018), 60/60 draws below 0.5 under both labels, against the 0.495 to 0.505 line. The new negative control was not run. A third design needs the owner. No real read.
 - 20:15 SGT, post hoc and synthetic only (no data, no verdict changed): scoring within each ETF and test year puts a yearly-refit base rate at exactly 0.5, but a base rate updated as labels end (like the model's `etf_effect`, which the negative control rebuilds from the shuffled labels) reads 0.34 to 0.44 that way. Which third design to use is the owner's call.
+
+### 2026-12-05 — RF-TEAM G55: DX80 gaps before the first real fit (A4, B2 written, then run)
+- Lead (DX80): fill the ML-process gaps before any real fit; each written into plan.md before it runs. A4 (plan s.12 AD): per feature, the rank correlation with the primary side (G52's ungated tsmom side, my choice, flagged to the lead), with sigma, and the share of its variance between ETFs; feature families from a rank-correlation matrix; train dates, no labels. B2 (s.12 AE): the IC-0 planted draws again, fit and read in sample, next to the out-of-fold band. Neither is a look; no line, no verdict changed.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{eda_a4.py,controls.py,plan.md}
+- Status: [IN PROGRESS]
