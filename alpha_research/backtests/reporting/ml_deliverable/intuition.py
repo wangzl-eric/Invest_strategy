@@ -30,6 +30,9 @@ PANEL_DEFAULTS: Dict[str, str] = {
     "importance": "样本外置换重要性",
     "derivation": "从概率到仓位",
     "underlying": "逐只标的",
+    "under_prob": "模型输出：概率与下注大小",
+    "under_direction": "模型输出：方向",
+    "under_vol": "模型输出：年化波动",
     "compare": "各次运行并排",
     "controls": "组合层面的对照",
 }

@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from .events import make_events
-from .schema import SCHEMA
+from .schema import GZIP, SCHEMA
 
 CLASSES = {
     "股票": ["EQA", "EQB", "EQC", "EQD", "EQE"],
@@ -109,7 +109,9 @@ def _run(out: Path, label: str, market: dict, rng: np.random.Generator) -> None:
     daily["spy__total"], daily["spy__gross"], daily["spy__net"] = spy, 1.0, 1.0
     daily["equal_weight__total"] = rets.mean(axis=1)
     daily["equal_weight__gross"], daily["equal_weight__net"] = 1.0, 1.0
-    pd.DataFrame(daily).to_csv(run / "daily.csv.gz", index=False, float_format="%.10g")
+    pd.DataFrame(daily).to_csv(
+        run / "daily.csv.gz", index=False, float_format="%.10g", compression=GZIP
+    )
     pd.DataFrame(
         {"date": np.repeat(dates, k), "asset": np.tile(tickers, n), "ret": rets.ravel()}
     ).to_parquet(run / "asset_returns.parquet", index=False)
@@ -682,7 +684,7 @@ def scale(
             "n_eligible": eligible[start:-1].sum(axis=1),
         }
         pd.DataFrame(daily).to_csv(
-            run / "daily.csv.gz", index=False, float_format="%.12g"
+            run / "daily.csv.gz", index=False, float_format="%.12g", compression=GZIP
         )
         have = ~np.isnan(ret[start + 1 :])
         _long(dates, tickers, have, {"ret": ret[start + 1 :]}).to_parquet(
