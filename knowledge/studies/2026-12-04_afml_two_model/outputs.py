@@ -1,6 +1,7 @@
 # 2026-12-06: created by researcher afml-etf-meta, assignment G55 (owner decisions DX69, DX79, DX85; lead 2026-12-06).
 # 2026-12-06: the G51b fields (lead 04:05): B5 draws, controls.csv, compare.csv, reference notes, large inputs outside git.
-# 2026-12-06: lead 04:30: model two's coin reference row; ``size`` (the page at real size); per-ETF view every 21 sessions.
+# 2026-12-06: lead 04:30: model two's coin reference row; ``size`` (the page at real size); per-ETF view every 21
+# sessions as the smoke fallback only (lead 05:06: the real page is weekly with every field, after G51c).
 """G55's outputs in the shared results-page schema ``ml_deliverable/1`` (G51, docs/guides/ml_deliverable_builder.md).
 
 No page code here: the shared builder draws the page. This module turns the study's own arrays into the
@@ -87,9 +88,12 @@ FIELDS = (
 )  # kept in every weights file
 # The page's view per ETF at G55's size (104 ETFs, 2006 to 2025-09, two labels; made-up outputs, ``size``): every 5
 # sessions with all five fields the page is 26,827 KB, above the builder's 10,000 KB; one point every 21 sessions with
-# the two model outputs that set the size is about 9,160 KB. The portfolio curves on the page stay daily.
-PAGE_EVERY = 21
-PAGE_FIELDS = ("q", "size")
+# the two model outputs that set the size is 9,159 KB. That setting is the smoke fallback only (lead 05:06): DX79
+# samples the view at trading frequency (weekly) and monthly points hide weekly trades, so the real page shows it
+# weekly with every field once the builder's compact encoding (G51c) merges and the lead says so. The portfolio
+# curves on the page stay daily.
+PAGE_EVERY = 21  # smoke fallback; the real page: 5 (weekly), after G51c
+PAGE_FIELDS = ("q", "size")  # smoke fallback; the real page: FIELDS, after G51c
 LO_NOTE = "平均超额收益 = 静态倾斜（平均权重 × 平均超额收益）+ 择时（权重与次日超额收益的协方差），未扣成本。"
 INPUTS = "data/ml_deliverables/g55"  # G51b: the real run's large inputs, under the main checkout (shared_root)
 SMOKE_INPUTS = (

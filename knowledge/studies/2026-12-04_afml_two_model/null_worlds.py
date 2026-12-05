@@ -1,5 +1,8 @@
 # 2026-12-06: created by researcher afml-etf-meta, assignment G55 (lead 04:30: option 2 of plan s.12 AV, made-up data only).
-"""A null for the AUC within ETF x test year (plan s.12 AV, option 2): the pipeline on worlds with nothing to predict.
+"""A proposed null for the AUC within ETF x test year (plan s.12 AV, option 2): models on worlds with nothing to predict.
+
+Proposed form only, not a decided control (lead 05:06): it runs at real scale only after the owner answers DX82 item 6
+and after the real fit exists.
 
 Why: inside one ETF-year an earlier event's label window is a later event's feature window, so a score built on the
 trailing path reads away from 0.5 with no signal at all (momentum below, reversal above), and the shuffle control
@@ -20,8 +23,8 @@ the offset that a model takes through them is not in the reference.
 Two modes, on the same worlds:
 - ``refit`` (the lead's wording, 04:30): the unchanged pipeline on each world (features, labels, yearly
   walk-forward, both models). Its spread across worlds is how far a pipeline with no signal anywhere can read.
-- ``fixed`` (plan AV's wording): the models fitted on the data, unchanged, scored on each world. Its mean is what
-  this model's own lean reads with nothing to predict; the real read is compared with that mean.
+- ``fixed`` (plan AV's wording; the proposed form): the models fitted on the data, unchanged, scored on each world.
+  Its mean is what this model's own lean reads with nothing to predict; the real read would be compared with it.
 
 Made-up data only until the owner answers (lead 04:30): ``smoke`` stands ``controls_items.made_up_built`` in for
 the data and writes its rows to a file outside git; ``timing`` measures one world's features and design matrices
