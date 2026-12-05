@@ -121,3 +121,7 @@ data/research_browser/
 
 # UP-8 planted-signal harness: simulated runs (never research results)
 data/planted_runs/
+
+# Large inputs of ML-backtest deliverables (G51b): kept out of git; the study's deliverable/
+# commits inputs_manifest.json (file, rows, sha256) instead
+data/ml_deliverables/

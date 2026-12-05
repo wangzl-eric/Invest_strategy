@@ -1,5 +1,7 @@
-"""Shared ML-backtest deliverable builder (G51): known answers for the statistics and the matched baselines, the
-run-folder schema, the intuition requirement (DX85), the pages, G50's rebuild and the lead's backtest check."""
+"""Shared ML-backtest deliverable builder (G51, G51b): known answers for the statistics and the matched baselines,
+the run-folder schema, the intuition requirement (DX85), the pages, G50's rebuild and the lead's backtest check; the
+fixed base-rate reference, noise draws, reference notes, control and cross-run tables, per-book model outputs and
+large inputs kept outside git with a manifest (G51b)."""
 
 import json
 import shutil
@@ -13,6 +15,7 @@ from alpha_research.backtests.reporting.ml_deliverable import events as ev
 from alpha_research.backtests.reporting.ml_deliverable import intuition as it
 from alpha_research.backtests.reporting.ml_deliverable import ml_metrics as mm
 from alpha_research.backtests.reporting.ml_deliverable import page as pg
+from alpha_research.backtests.reporting.ml_deliverable import schema as sc
 from alpha_research.backtests.reporting.ml_deliverable import stats as st
 from alpha_research.backtests.reporting.ml_deliverable import synthetic
 from alpha_research.backtests.reporting.ml_deliverable.schema import (
@@ -265,7 +268,9 @@ def test_ml_page_follows_the_rules(built):
     assert "回测，不是持仓，不是建议" in text and "backtest, not holdings, not advice" in text
     assert "低于检出能力" in text  # the control's mark reaches the page
     stamp = json.loads(text.split('id="build-stamp">')[1].split("</script>")[0])
-    assert set(stamp["panels"]) == set(pg.PACK_PANELS + pg.ML_PANELS)
+    assert set(stamp["panels"]) == set(
+        pg.page_panels("ml", compare=True, controls=True)
+    )
     assert stamp["inputs_sha256"] == done.inputs_sha256
     assert set(done.numbers["label_a"]) == {"stats", "baselines", "normal", "cases"}
 
@@ -346,6 +351,281 @@ def test_lead_check_covers_a_backtest_pack(built, tmp_path, monkeypatch):
     ]
     with pytest.raises(ValueError):
         d.check("backtest")
+
+
+# ---------------------------------------------------------------------------
+# G51b: what the G55 wiring found the schema and the page could not carry
+# ---------------------------------------------------------------------------
+
+
+def _random_strata(seed=3, per=50):
+    rng = np.random.default_rng(seed)
+    rows = []
+    for asset in "ABCD":
+        for year in (2015, 2016, 2017):
+            y = rng.choice([-1, 0, 1], p=[0.35, 0.2, 0.45], size=per)
+            for i in range(per):
+                past = y[:i]
+                share = [
+                    np.mean(past == c) if i else p
+                    for c, p in zip((-1, 0, 1), (0.35, 0.2, 0.45))
+                ]
+                rows.append(
+                    {"asset": asset, "test_year": year, "y": int(y[i]), "weight": 1.0}
+                    | {f"ref_base__{c}": v for c, v in zip((-1, 0, 1), share)}
+                )
+    return pd.DataFrame(rows)
+
+
+def test_running_share_reference_is_biased_and_refused(tmp_path):
+    frame = _random_strata()
+    running = mm.auc_within(frame, [-1, 0, 1], prefix="ref_base__")["auc"]
+    fixed = frame.copy()
+    for c in (-1, 0, 1):
+        fixed[f"ref_base__{c}"] = fixed.groupby(["asset", "test_year"])[
+            f"ref_base__{c}"
+        ].transform("first")
+    # a share of the labels seen so far moves against the labels still to come in the stratum: 0.38, not 0.5
+    assert running < 0.42
+    assert mm.auc_within(fixed, [-1, 0, 1], prefix="ref_base__")["auc"] == 0.5
+    path = tmp_path / "oos.parquet"
+    with pytest.raises(SchemaError, match="varies inside the AUC stratum"):
+        sc._reference_fixed(frame, path, [-1, 0, 1])
+    sc._reference_fixed(fixed, path, [-1, 0, 1])
+    with pytest.raises(SchemaError, match="cover every class"):
+        sc._reference_fixed(fixed.drop(columns="ref_base__0"), path, [-1, 0, 1])
+
+
+def test_synthetic_reference_is_the_dx82_share(built, tmp_path):
+    folder, done = built
+    frame = pd.read_parquet(folder / "label_a" / "oos_m1_logistic.parquet")
+    spread = frame.groupby(["asset", "test_year"])["ref_base__1"].agg(
+        lambda v: v.max() - v.min()
+    )
+    assert spread.max() == 0.0
+    text = done.path.read_text(encoding="utf-8")
+    assert "测试年开始前已结束标签的类别份额" in text and "按构造读 0.5" in text
+    target = _copy(folder, tmp_path)
+    path = target / "label_a" / "oos_m1_hgb.parquet"
+    f = pd.read_parquet(path)
+    f.loc[f.index[1], "ref_base__1"] += 0.01
+    f.to_parquet(path, index=False)
+    with pytest.raises(SchemaError, match="ref_base__1 varies"):
+        load_deliverable(target)
+
+
+def test_noise_draws_and_reference_notes_reach_the_page(built, tmp_path):
+    folder, done = built
+    text = done.path.read_text(encoding="utf-8")
+    noise = pd.read_csv(folder / "label_a" / "importance_noise.csv")
+    one = noise[(noise["model"] == "hgb") & (noise["name"] == "B 波动")]["value"]
+    assert len(one) == 20
+    assert "噪声带背后的原值" in text and f"{sorted(one)[0]:.4f}" in text
+    assert "噪声中位数" in text and '"scattermode":"group"' in text
+    assert (
+        'class=\\"note\\">（只作参照，不设线）' in text
+    )  # beside its reference, in the run's payload
+    target = _copy(folder, tmp_path)
+    imp_path = target / "label_a" / "importance.csv"
+    imp = pd.read_csv(imp_path)
+    fam = imp["level"] == "family"
+    imp.loc[
+        fam, ["noise_median", "noise_p95"]
+    ] = np.nan  # empty band: filled from the draws
+    imp.to_csv(imp_path, index=False)
+    got = load_deliverable(target).runs[0].ml["importance"]
+    row = got[(got["model"] == "hgb") & (got["name"] == "B 波动")].iloc[0]
+    assert (
+        row["noise_p95"] == pytest.approx(np.quantile(one, 0.95))
+        and row["noise_n"] == 20
+    )
+    assert row["noise_median"] == pytest.approx(np.median(one))
+    imp.loc[fam, "noise_p95"] = 0.5
+    imp.to_csv(imp_path, index=False)
+    with pytest.raises(SchemaError, match="noise_p95 of .* its draws give"):
+        load_deliverable(target)
+
+
+def test_control_table_decides_pass_from_the_line(built, tmp_path):
+    folder, _ = built
+    run = load_deliverable(folder).runs[0]
+    assert list(run.controls["passed"]) == [True, False, None]
+    html = pg.controls_html(run)
+    assert (
+        "<b>过</b>" in html
+        and "没过" in html
+        and "不设线（只作参照）" in html
+        and "低于 0.250" in html
+    )
+    target = _copy(folder, tmp_path)
+    path = target / "label_a" / "controls.csv"
+    c = pd.read_csv(path)
+    c.loc[0, "pass"] = False  # a pass column that disagrees with value against line
+    c.to_csv(path, index=False)
+    with pytest.raises(SchemaError, match="the pass column says False"):
+        load_deliverable(target)
+    c = c.drop(columns="pass")
+    c.loc[0, "pass_if"] = np.nan
+    c.to_csv(path, index=False)
+    with pytest.raises(SchemaError, match="pass_if must be"):
+        load_deliverable(target)
+
+
+def test_cross_run_table_puts_labels_side_by_side(tmp_path):
+    folder = synthetic.make(tmp_path / "two", days=420, labels=("label_a", "label_b"))
+    done = pg.build(folder, normal_paths=20)
+    text = done.path.read_text(encoding="utf-8")
+    assert "各次运行并排" in text and "合成标签 A" in text and "合成标签 B" in text
+    for rid in ("label_a", "label_b"):  # a book + stat row is the builder's own number
+        sharpe = done.numbers[rid]["stats"].set_index("book").loc["gate", "sharpe"]
+        assert f"{sharpe:.2f}†" in text
+    cmp = pd.read_csv(folder / "compare.csv")
+    bad = cmp.copy()
+    bad.loc[0, "run"] = "label_c"
+    bad.to_csv(folder / "compare.csv", index=False)
+    with pytest.raises(SchemaError, match="not on this page"):
+        load_deliverable(folder)
+    bad = cmp.copy()
+    bad.loc[1, "value"] = 1.0
+    bad.to_csv(folder / "compare.csv", index=False)
+    with pytest.raises(SchemaError, match="not both"):
+        load_deliverable(folder)
+    bad = cmp.copy()
+    bad.loc[1, "stat"] = "no_such_stat"
+    bad.to_csv(folder / "compare.csv", index=False)
+    with pytest.raises(pg.BuildError, match="not a statistic"):
+        pg.build(folder, normal_paths=20)
+
+
+def test_model_outputs_shown_for_the_books_that_have_them(built, tmp_path):
+    folder, _ = built
+    run = load_deliverable(folder).runs[0]
+    tickers, _ = pg.asset_order(run)
+    under = pg.under_payload(run, tickers)
+    assert under["extra"] == {"primary": [], "gate": ["p_m1", "q", "size"]}
+    assert under["listed"] == ["p_m1", "q", "size"]
+    target = _copy(folder, tmp_path)
+    meta = json.loads((target / "label_a" / "run.json").read_text())
+    meta["position_fields"] = ["q", "sigma"]
+    (target / "label_a" / "run.json").write_text(json.dumps(meta, ensure_ascii=False))
+    with pytest.raises(SchemaError, match="'sigma' is in no book"):
+        load_deliverable(target)
+
+
+LARGE = (
+    "daily.csv.gz",
+    "asset_returns.parquet",
+    "weights_primary.parquet",
+    "weights_gate.parquet",
+    "oos_m1_logistic.parquet",
+    "oos_m1_hgb.parquet",
+    "oos_m2_logistic.parquet",
+    "oos_m2_hgb.parquet",
+)
+
+
+def test_large_inputs_live_outside_git_with_a_manifest(built, tmp_path, monkeypatch):
+    from alpha_research.lead import deliverables as d
+
+    monkeypatch.setattr(sc, "input_roots", lambda: [tmp_path / "checkout"])
+    monkeypatch.setattr(
+        d, "_first_commit", lambda path, repo: 1 if path.name == "events.json" else None
+    )
+    target = _copy(built[0], tmp_path / "git")
+    outside = tmp_path / "checkout" / "data" / "ml_deliverables" / "syn" / "label_a"
+    outside.mkdir(parents=True)
+    for name in LARGE:
+        shutil.move(str(target / "label_a" / name), str(outside / name))
+    meta_path = target / "label_a" / "run.json"
+    meta = json.loads(meta_path.read_text())
+    for bad in (
+        "/abs/data/ml_deliverables/x",
+        "data/ml_deliverables/../../x",
+        "data/other/syn/label_a",
+    ):
+        meta_path.write_text(json.dumps(meta | {"inputs_dir": bad}, ensure_ascii=False))
+        with pytest.raises(SchemaError, match="inputs_dir must be"):
+            load_deliverable(target)
+    meta_path.write_text(
+        json.dumps(
+            meta | {"inputs_dir": "data/ml_deliverables/syn/label_a"},
+            ensure_ascii=False,
+        )
+    )
+    done = pg.build(target, normal_paths=20)
+    manifest = json.loads((target / sc.MANIFEST).read_text())
+    listed = {e["file"]: e for e in manifest["inputs"]}
+    assert set(listed) == set(LARGE)
+    assert listed["weights_gate.parquet"]["rows"] == len(
+        pd.read_parquet(outside / "weights_gate.parquet")
+    )
+    assert listed["daily.csv.gz"]["rows"] == len(pd.read_csv(outside / "daily.csv.gz"))
+    assert "/Users/" not in json.dumps(manifest) and str(tmp_path) not in json.dumps(
+        manifest
+    )
+    full = d.check("backtest", folder=target)
+    assert full.ok, full.lines()
+    item = {i.name: i.detail for i in full.items}
+    assert (
+        item["large inputs"].startswith("checked against the full files")
+        and done.inputs_sha256
+    )
+    shutil.move(
+        str(outside), str(tmp_path / "away")
+    )  # the large inputs are not on this machine
+    thin = d.check("backtest", folder=target)
+    assert thin.ok, thin.lines()
+    item = {i.name: i.detail for i in thin.items}
+    assert item["large inputs"].startswith("checked against the manifest only: 8 of 8")
+    assert (
+        "were not read" in item["saved outputs"]
+        and "as the manifest lists them" in item["page up to date"]
+    )
+    # a table in git counts through the page's input hash, also without the large inputs
+    controls = target / "label_a" / "controls.csv"
+    kept = controls.read_bytes()
+    edited = pd.read_csv(controls)
+    edited.loc[0, "value"] += 1.0
+    edited.to_csv(controls, index=False)
+    stale = [i.name for i in d.check("backtest", folder=target).items if not i.ok]
+    assert stale == ["page up to date"]
+    controls.write_bytes(kept)
+    with pytest.raises(
+        SchemaError, match="inputs_manifest.json lists the large inputs"
+    ):
+        load_deliverable(target)
+    shutil.move(str(tmp_path / "away"), str(outside))
+    w = pd.read_parquet(outside / "weights_gate.parquet")
+    w.loc[w.index[0], "q"] = 0.9
+    w.to_parquet(outside / "weights_gate.parquet", index=False)
+    changed = {
+        i.name: i.detail for i in d.check("backtest", folder=target).items if not i.ok
+    }
+    assert (
+        "differs from inputs_manifest.json: label_a/weights_gate.parquet"
+        in changed["large inputs"]
+    )
+    assert "page up to date" in changed
+    # a listed input moved into the run folder is still read and compared, not taken from the manifest
+    before = sc.verify_inputs(target).stamp
+    moved = target / "label_a" / "oos_m2_hgb.parquet"
+    shutil.move(str(outside / "oos_m2_hgb.parquet"), str(moved))
+    here = sc.verify_inputs(target)
+    assert here.stamp == before and "label_a/oos_m2_hgb.parquet" not in here.missing
+    pd.read_parquet(moved).iloc[1:].to_parquet(moved, index=False)
+    assert sc.verify_inputs(target).differ == [
+        "label_a/oos_m2_hgb.parquet",
+        "label_a/weights_gate.parquet",
+    ]
+    shutil.move(str(moved), str(outside / "oos_m2_hgb.parquet"))
+    shutil.copy(
+        outside / "assets.csv"
+        if (outside / "assets.csv").exists()
+        else target / "label_a" / "assets.csv",
+        outside / "assets.csv",
+    )
+    with pytest.raises(SchemaError, match="keep one copy"):
+        sc.verify_inputs(target)
 
 
 # ---------------------------------------------------------------------------

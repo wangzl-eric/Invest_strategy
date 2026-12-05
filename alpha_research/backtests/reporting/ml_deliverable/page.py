@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import base64
 import gzip
-import hashlib
 import html
 import io
 import json
@@ -24,7 +23,15 @@ from . import events as ev
 from . import intuition as it
 from . import ml_metrics as mm
 from . import stats as st
-from .schema import SCHEMA, Deliverable, Run, load_deliverable
+from .schema import FORMATS as FORMAT_NAMES
+from .schema import (
+    SCHEMA,
+    Deliverable,
+    Run,
+    load_deliverable,
+    verify_inputs,
+    write_manifest,
+)
 
 MAX_KB = 10_000
 STATIC = Path(__file__).resolve().parent / "static"
@@ -91,6 +98,7 @@ FORMATS = {
     "pct2": lambda x: pct(x, 2),
     "int": lambda x: "—" if x is None or not np.isfinite(x) else f"{x:,.0f}",
 }
+assert set(FORMATS) == set(FORMAT_NAMES), "page.FORMATS must match schema.FORMATS"
 
 
 def table(head: List[str], rows: List[List[str]]) -> str:
@@ -203,7 +211,7 @@ def extra_stats(run: Run) -> Optional[pd.DataFrame]:
     spec = run.meta.get("extra_stats")
     if not spec:
         return None
-    frame = pd.read_csv(run.folder / spec["file"])
+    frame = pd.read_csv(run.find(spec["file"]))
     return frame.set_index("book")
 
 
@@ -389,7 +397,7 @@ def case_blocks(run: Run, numbers: Dict[str, Any], events: List[dict]) -> List[d
     closes = run.closes
     where = {c: k for k, c in enumerate(closes)}
     own = {}
-    path = run.folder / "case_sentences.json"
+    path = run.find("case_sentences.json")
     if path.exists():
         own = {
             int(k): v for k, v in json.loads(path.read_text(encoding="utf-8")).items()
@@ -469,18 +477,22 @@ def render_math(latex: str) -> str:
     return svg[svg.index("<svg") :]
 
 
+SHOWN_METRICS = ("auc_within", "auc_pooled", "macro_f1", "m2_auc", "m2_f1")
+
+
+def _ref_text(x: dict) -> str:
+    """One reference of references.csv: name, value, ± sd, draws and its note beside it."""
+    sd = f" ± {x['sd']:.3f}" if pd.notna(x.get("sd")) else ""
+    n = f"，{int(x['n_draws'])} 次" if pd.notna(x.get("n_draws")) else ""
+    note = str(x.get("note")) if pd.notna(x.get("note")) else ""
+    note = f'<span class="note">（{html.escape(note)}）</span>' if note.strip() else ""
+    return f"{html.escape(str(x['reference']))} {x['value']:.3f}{sd}{n}{note}"
+
+
 def _refs(run: Run, model: str, metric: str) -> str:
     r = run.ml["references"]
     rows = r[(r["model"] == model) & (r["metric"] == metric)]
-    parts = []
-    for x in rows.to_dict("records"):
-        sd = f" ± {x['sd']:.3f}" if "sd" in x and pd.notna(x.get("sd")) else ""
-        n = (
-            f"，{int(x['n_draws'])} 次"
-            if "n_draws" in x and pd.notna(x.get("n_draws"))
-            else ""
-        )
-        parts.append(f"{html.escape(str(x['reference']))} {x['value']:.3f}{sd}{n}")
+    parts = [_ref_text(x) for x in rows.to_dict("records")]
     return "；".join(parts) if parts else "—"
 
 
@@ -535,9 +547,10 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
         if base:
             rows.append(
                 [
-                    "参照：只知道各 ETF 过去类别份额",
+                    "参照：各 ETF 测试年开始前已结束标签的类别份额（一年内不变）",
                     "",
-                    num(base["auc_within"], 3),
+                    num(base["auc_within"], 3)
+                    + '<span class="note">（按构造读 0.5：一层之内分数相同）</span>',
                     "",
                     num(base["auc_pooled"], 3),
                     "",
@@ -629,6 +642,23 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                 ]
             )
             out.append(f"<h3>模型二（元标签）：{html.escape(name)}</h3>" + table(head, rows))
+    refs = ml["references"]
+    other = refs[~refs["metric"].isin(SHOWN_METRICS)]
+    if not other.empty:  # nothing in references.csv is left off the page
+        out.append(
+            "<h3>其他参照（references.csv）</h3>"
+            + table(
+                ["模型", "读数", "参照"],
+                [
+                    [
+                        html.escape(str(x["model"])),
+                        html.escape(str(x["metric"])),
+                        _ref_text(x),
+                    ]
+                    for x in other.to_dict("records")
+                ],
+            )
+        )
     # calibration of the probability that sets the size
     out.append(why(text["calibration"]))
     curves = []
@@ -677,6 +707,7 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
     # importance
     out.append(why(text["importance"]))
     imp = ml["importance"]
+    noise = ml.get("noise")
     for level, label in (("family", "按特征族"), ("feature", "逐个特征")):
         part = imp[imp["level"] == level]
         if part.empty:
@@ -687,12 +718,14 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
             g = part[part["model"] == mid].set_index("name").reindex(order)
             below = g["below_power"].fillna(False).astype(bool)
             colors = ["#9ca3af" if b else PALETTE[1 + k] for b in below]
+            # scatter marks sit on their model's bar: scattermode "group" with the bar's offsetgroup, horizontal
+            group = {"offsetgroup": str(mid), "alignmentgroup": "imp", "y": order}
             traces.append(
                 {
                     "type": "bar",
                     "orientation": "h",
                     "name": html.escape(name),
-                    "y": order,
+                    **group,
                     "x": g["value"].tolist(),
                     "marker": {"color": colors},
                     "error_x": {
@@ -708,33 +741,103 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                     + "</extra>",
                 }
             )
-            if "noise_p95" in g.columns and g["noise_p95"].notna().any():
-                traces.append(
-                    {
-                        "type": "scatter",
-                        "mode": "markers",
-                        "name": f"{html.escape(name)} 噪声带 95% 分位",
-                        "y": order,
-                        "x": g["noise_p95"].tolist(),
-                        "marker": {
-                            "symbol": "line-ns-open",
-                            "size": 14,
-                            "color": "#111827",
-                        },
-                    }
-                )
+            marks = (
+                (
+                    "noise_p95",
+                    "噪声带 95% 分位",
+                    {"symbol": "line-ns-open", "size": 14, "color": "#111827"},
+                ),
+                (
+                    "noise_median",
+                    "噪声中位数",
+                    {"symbol": "diamond-open", "size": 9, "color": "#374151"},
+                ),
+            )
+            for col, what, marker in marks:
+                if col in g.columns and g[col].notna().any():
+                    traces.append(
+                        {
+                            "type": "scatter",
+                            "mode": "markers",
+                            "name": f"{html.escape(name)} {what}",
+                            "orientation": "h",
+                            **group,
+                            "x": g[col].tolist(),
+                            "marker": marker,
+                            "hovertemplate": "%{y}<br>%{x:.4f}<extra>"
+                            + what
+                            + "</extra>",
+                        }
+                    )
+            if noise is not None:
+                d = noise[(noise["model"] == str(mid)) & (noise["level"] == level)]
+                d = d[d["name"].isin(order)]
+                if not d.empty:
+                    traces.append(
+                        {
+                            "type": "scatter",
+                            "mode": "markers",
+                            "name": f"{html.escape(name)} 打乱标签的原值",
+                            "offsetgroup": str(mid),
+                            "alignmentgroup": "imp",
+                            "orientation": "h",
+                            "y": d["name"].tolist(),
+                            "x": d["value"].astype(float).tolist(),
+                            "marker": {
+                                "symbol": "circle",
+                                "size": 5,
+                                "color": "rgba(55,65,81,0.45)",
+                            },
+                            "hovertemplate": "%{y}<br>%{x:.4f}<extra>打乱标签的一次</extra>",
+                        }
+                    )
         fid = f"imp_{level}_{run.run_id}"
         figures[fid] = _figure(
             traces,
             {
-                "height": max(260, 26 * len(order) * len(models)),
+                "height": max(260, 26 * len(order) * len(models)) + 70,
                 "barmode": "group",
-                "margin": {"l": 140, "r": 40, "t": 10, "b": 40},
+                "scattermode": "group",
+                "margin": {"l": 140, "r": 40, "t": 80, "b": 45},
                 "xaxis": {"title": {"text": "样本外置换重要性（成绩下降）"}},
-                "legend": {"orientation": "h", "y": -0.15},
+                "legend": {"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom"},
             },
         )
         out.append(f'<h3>{label}</h3><div class="panel"><div id="{fid}"></div></div>')
+    if (
+        noise is not None
+    ):  # the raw draws beside the band (B5): median, 95% point, then every value
+        rows = []
+        for (mid, level, name), d in noise.groupby(
+            ["model", "level", "name"], sort=False
+        ):
+            r = imp[
+                (imp["model"].astype(str) == mid)
+                & (imp["level"].astype(str) == level)
+                & (imp["name"].astype(str) == name)
+            ]
+            r = r.iloc[0]
+            values = sorted(d["value"].astype(float))
+            rows.append(
+                [
+                    html.escape(models.get(mid, mid)),
+                    html.escape(name),
+                    num(float(r["value"]), 4),
+                    num(float(r["noise_median"]), 4),
+                    num(float(r["noise_p95"]), 4),
+                    f"{len(values)}",
+                    '<span class="draws">'
+                    + "，".join(f"{v:.4f}" for v in values)
+                    + "</span>",
+                ]
+            )
+        out.append(
+            "<h3>噪声带背后的原值（打乱标签）</h3>"
+            + table(
+                ["模型", "特征族 / 特征", "重要性", "噪声中位数", "噪声 95% 分位", "次数", "打乱标签的原值（从小到大）"],
+                rows,
+            )
+        )
     notes = imp[imp["below_power"].fillna(False).astype(bool)]
     if not notes.empty:
         out.append(
@@ -755,7 +858,7 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
             f"<p>{html.escape(r['model'])} · {html.escape(r['name'])}：{html.escape(str(r['note']))}</p>"
         )
     for extra in meta.get("extra_tables", []):
-        frame = pd.read_csv(run.folder / extra["file"])
+        frame = pd.read_csv(run.find(extra["file"]))
         out.append(
             f"<h3>{html.escape(extra['title'])}</h3>"
             + table(
@@ -807,6 +910,81 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
     return "".join(out), figures, "".join(d_out)
 
 
+def controls_html(run: Run) -> str:
+    """Portfolio-level control values (controls.csv): value, the line and which side passes, the builder's verdict."""
+    c = run.controls
+    if c is None:
+        return "<p>这次运行没有组合层面的对照。</p>"
+    rows = []
+    for r in c.to_dict("records"):
+        fmt = FORMATS[r["format"]] if pd.notna(r["format"]) else FORMATS["num3"]
+        if pd.isna(r["passed"]):
+            line, verdict = "—", '<span class="gray">不设线（只作参照）</span>'
+        else:
+            side = "低于" if r["pass_if"] == "below" else "高于"
+            line = f"{side} {fmt(float(r['line']))} 算过"
+            verdict = "<b>过</b>" if r["passed"] else '<b class="bad">没过</b>'
+        rows.append(
+            [
+                html.escape(str(r["name"])),
+                fmt(float(r["value"])),
+                line,
+                verdict,
+                f"{int(r['draws'])}" if pd.notna(r["draws"]) else "—",
+                html.escape(str(r["note"])) if pd.notna(r["note"]) else "",
+            ]
+        )
+    return table(["对照", "读数", "线", "结果", "抽样次数", "说明"], rows)
+
+
+def compare_html(dlv: Deliverable, numbers: Dict[str, Dict[str, pd.DataFrame]]) -> str:
+    """The cross-run table (compare.csv): one column per run; a ``book`` + ``stat`` row is filled from the
+    builder's own statistics table of that run (marked †), so it cannot drift from the run's own section.
+    """
+    cmp = dlv.compare
+    runs = [r for r in dlv.runs if r.run_id in set(cmp["run"])]
+    rows, filled = [], False
+    for (section, metric), g in cmp.groupby(["section", "metric"], sort=False):
+        fmts = g["format"].dropna()
+        fmt = FORMATS[fmts.iloc[0]] if len(fmts) else FORMATS["num3"]
+        cells = []
+        for run in runs:
+            x = g[g["run"] == run.run_id]
+            if x.empty:
+                cells.append("—")
+                continue
+            x = x.iloc[0]
+            if pd.notna(x["stat"]):
+                stats = numbers[run.run_id]["stats"].set_index("book")
+                if x["stat"] not in stats.columns:
+                    raise BuildError(
+                        f"compare.csv: '{x['stat']}' is not a statistic the builder computes "
+                        f"({', '.join(c for c in stats.columns if c != 'legs')})"
+                    )
+                value = stats.loc[x["book"], x["stat"]]
+                if not isinstance(value, (int, float, np.floating, np.integer)):
+                    raise BuildError(
+                        f"compare.csv: '{x['stat']}' is not a number ({value})"
+                    )
+                cells.append(fmt(float(value)) + "†")
+                filled = True
+            else:
+                cells.append(fmt(float(x["value"])))
+        notes = "；".join(
+            dict.fromkeys(str(v) for v in g["note"].dropna() if str(v).strip())
+        )
+        rows.append(
+            [html.escape(str(section)), html.escape(str(metric))]
+            + cells
+            + [html.escape(notes)]
+        )
+    head = ["部分", "读数"] + [r.meta["title"] for r in runs] + ["说明"]
+    foot = (
+        '<p class="gray">† 由构造器从这次运行自己的每日序列算出（和下面各运行的统计表是同一个数）。</p>' if filled else ""
+    )
+    return table(head, rows) + foot
+
+
 # ---------------------------------------------------------------------------
 # Positions, per-underlying series and the payload
 # ---------------------------------------------------------------------------
@@ -825,10 +1003,14 @@ def asset_order(run: Run) -> tuple:
 
 
 def dense(
-    frame: pd.DataFrame, rows: List[str], cols: List[str], value: str = "weight"
+    frame: pd.DataFrame,
+    rows: List[str],
+    cols: List[str],
+    value: str = "weight",
+    fill: float = 0.0,
 ) -> np.ndarray:
     m = frame.pivot(index="date", columns="asset", values=value)
-    return m.reindex(index=rows, columns=cols).fillna(0.0).to_numpy(float)
+    return m.reindex(index=rows, columns=cols).fillna(fill).to_numpy(float)
 
 
 def heat_payload(run: Run, tickers: List[str]) -> tuple:
@@ -858,12 +1040,12 @@ def under_payload(run: Run, tickers: List[str]) -> Dict[str, Any]:
         run.asset_returns.rename(columns={"ret": "weight"}), list(d["date"]), tickers
     )
     price = np.vstack([np.ones(len(tickers)), np.cumprod(1 + rets, axis=0)])
-    extras = [
-        f
-        for f in run.meta.get("position_fields", [])
-        if all(f in run.weights[b.id].columns for b in run.books)
-    ]
-    fields = ["price", "contrib", "weight"] + extras
+    listed = list(run.meta.get("position_fields") or [])
+    # a model output is shown for the books whose weights file has it and left blank for the others (G51b)
+    extra = {
+        b.id: [f for f in listed if f in run.weights[b.id].columns] for b in run.books
+    }
+    fields = ["price", "contrib", "weight"]
     labels = {
         "p_m1": "模型一概率",
         "q": "模型二概率 q",
@@ -888,19 +1070,23 @@ def under_payload(run: Run, tickers: List[str]) -> Dict[str, Any]:
         cum = np.vstack([np.zeros(len(tickers)), np.cumsum(c, axis=0)])
         held = np.vstack([w, w[-1:]])
         ex = {}
-        for f in extras:
-            v = dense(run.weights[b.id], pos, tickers, f)
+        for f in extra[
+            b.id
+        ]:  # blank (NaN) where the book holds no row for that date and asset
+            v = dense(run.weights[b.id], pos, tickers, f, fill=np.nan)
             ex[f] = np.vstack([v, v[-1:]])
         books[b.id] = {}
         for k, t in enumerate(tickers):
             block = [price[idx, k], cum[idx, k], held[idx, k]] + [
-                ex[f][idx, k] for f in extras
+                ex[f][idx, k] for f in extra[b.id]
             ]
             books[b.id][t] = b64gz(np.concatenate(block).astype("<f4").tobytes())
     return {
         "idx": idx,
         "every": every,
         "fields": fields,
+        "extra": extra,
+        "listed": [f for f in listed if any(f in e for e in extra.values())],
         "labels": labels,
         "books": books,
     }
@@ -960,7 +1146,10 @@ def run_payload(
             for e in events
         ],
         "cases": case_blocks(run, numbers, events),
-        "html": {"stats": stats_html(run, numbers, text)},
+        "html": {
+            "stats": stats_html(run, numbers, text),
+            "controls": controls_html(run),
+        },
         "under": None,
         "ml": None,
     }
@@ -982,26 +1171,25 @@ def run_payload(
 
 
 def inputs_sha256(dlv: Deliverable) -> str:
-    """Hash of every saved output the page reads (staleness check for the lead's deliverable check)."""
-    files = set()
-    for p in dlv.folder.rglob("*"):
-        if p.is_file() and p.suffix != ".html" and "__pycache__" not in p.parts:
-            files.add(p.resolve())
-    for run in dlv.runs:
-        for name in (run.meta.get("files") or {}).values():
-            files.add((run.folder / name).resolve())
-    h = hashlib.sha256()
-    for p in sorted(files):
-        try:
-            rel = p.relative_to(dlv.folder.resolve()).as_posix()
-        except ValueError:
-            rel = p.name
-        h.update(rel.encode())
-        h.update(p.read_bytes())
-    return h.hexdigest()
+    """Hash of every saved output the page reads (staleness check for the lead's deliverable check): sha256 over
+    each input's key and content hash, so it can be recomputed from ``inputs_manifest.json`` when the large inputs
+    are not on the machine (:func:`.schema.verify_inputs`)."""
+    return verify_inputs(dlv.folder).stamp
 
 
-def body_html(dlv: Deliverable, text: Dict[str, str], stamp: Dict[str, Any]) -> str:
+def page_panels(kind: str, compare: bool = False, controls: bool = False) -> List[str]:
+    """Every panel that needs its intuition line (DX85): the pack's, the ML page's, and the optional tables."""
+    return (
+        PACK_PANELS
+        + (ML_PANELS if kind == "ml" else [])
+        + (["compare"] if compare else [])
+        + (["controls"] if controls else [])
+    )
+
+
+def body_html(
+    dlv: Deliverable, text: Dict[str, str], stamp: Dict[str, Any], compare: str = ""
+) -> str:
     cfg, ml = dlv.config, dlv.kind == "ml"
     notes = "".join(f"<p>{html.escape(n)}</p>" for n in cfg.get("notes", []))
     seen = (
@@ -1031,6 +1219,9 @@ def body_html(dlv: Deliverable, text: Dict[str, str], stamp: Dict[str, Any]) -> 
         '<span class="sw" style="background:#e66101"></span>做空<span class="sw" style="background:#e6e6e6"></span>空仓</span></div>',
         f'<p class="gray">{caption}</p><p id="loading">正在解压数据和画图（几秒钟）……</p>',
     ]
+    if compare:
+        parts.append(f"<h2>各次运行并排</h2>{why(text['compare'])}{compare}")
+    controls = "controls" in text
     if ml:
         parts += [
             '<h2>1. 模型质量（只看样本外）</h2><div id="ml"></div>',
@@ -1043,7 +1234,12 @@ def body_html(dlv: Deliverable, text: Dict[str, str], stamp: Dict[str, Any]) -> 
         "框选放大，各面板一起动；底部滑块选时间段；双击还原。</p>",
         '<div id="sampled"></div><div class="panel"><div id="stack"></div></div><p id="eventlist"></p>',
         f'<h2>{n + 2}. 统计量</h2><div id="stats"></div>',
-        f"<h2>{n + 3}. 关键事件案例</h2>{why(text['cases'])}",
+        (
+            f"<h2>{n + 3}. 组合层面的对照</h2>{why(text['controls'])}<div id=\"controls\"></div>"
+            if controls
+            else ""
+        ),
+        f"<h2>{n + 3 + controls}. 关键事件案例</h2>{why(text['cases'])}",
         "<p>每个事件窗口 = 高点前 63 个交易日到低点后 126 个交易日（被数据截断处会写明）。曲线在窗口起点归 1；灰带是高点到低点。</p>",
         '<div id="cases"></div>',
         f"<footer>由 ml_deliverable 构建器（{SCHEMA}）只用保存的输出生成，没有重新拟合。输入哈希 {stamp['inputs_sha256'][:16]}；"
@@ -1088,7 +1284,11 @@ def build(
             raise BuildError(
                 "scikit-learn is not in this env (DX79: install nothing, say which package)"
             ) from exc
-    panels = PACK_PANELS + (ML_PANELS if dlv.kind == "ml" else [])
+    panels = page_panels(
+        dlv.kind,
+        compare=dlv.compare is not None,
+        controls=any(r.controls is not None for r in dlv.runs),
+    )
     text = it.resolve(panels, dlv.config.get("intuition"))
     events = dlv.events["events"]
     payload, numbers, checks = {}, {}, []
@@ -1100,10 +1300,13 @@ def build(
         numbers[run.run_id] = {
             k: v for k, v in nums.items() if isinstance(v, pd.DataFrame)
         }
+    sha, _ = write_manifest(
+        dlv.folder
+    )  # inputs_manifest.json when a run keeps large inputs outside git
     stamp = {
         "schema": SCHEMA,
         "kind": dlv.kind,
-        "inputs_sha256": inputs_sha256(dlv),
+        "inputs_sha256": sha,
         "plotly": plotly.__version__,
         "quantstats": {
             "version": checks[0]["version"],
@@ -1121,7 +1324,7 @@ def build(
         f'<meta name="ml-deliverable" content="{SCHEMA};{dlv.kind};{stamp["inputs_sha256"]}">'
         f"<title>{html.escape(dlv.config['title'])}</title>"
         f"<style>{(STATIC / 'page.css').read_text(encoding='utf-8')}</style></head><body>"
-        f"{body_html(dlv, text, stamp)}"
+        f"{body_html(dlv, text, stamp, compare_html(dlv, numbers) if dlv.compare is not None else '')}"
         f'<script type="application/json" id="build-stamp">{_dumps(_clean(stamp))}</script>'
         f'<script type="application/json" id="numbers">{_dumps(summary)}</script>'
         f'<script>const PLOTLY="{b64gz(get_plotlyjs().encode())}";const PAGE={_dumps(_clean(payload))};'
@@ -1142,7 +1345,10 @@ __all__ = [
     "BuildError",
     "MAX_KB",
     "build",
+    "compare_html",
+    "controls_html",
     "inputs_sha256",
+    "page_panels",
     "render_math",
     "run_numbers",
 ]

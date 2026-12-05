@@ -763,16 +763,26 @@ def _first_commit(path: Path, repo: Path) -> Optional[int]:
 
 
 def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
-    """A deliverable folder of saved outputs and the page the shared builder made from it."""
+    """A deliverable folder of saved outputs and the page the shared builder made from it.
+
+    Large inputs may live outside git (G51b): ``inputs_manifest.json`` in the folder lists them with their sha256.
+    With every large input on this machine the whole folder is reloaded and checked, as ``validate`` does. Without
+    some of them, ``deliverable.json``, each ``run.json`` and ``events.json`` are checked, the other files in git
+    count only through the page's input hash, and the manifest's hash stands in for each large input that is not
+    here. The items "saved outputs" and "large inputs" say which of the two the check did.
+    """
     from alpha_research.backtests.reporting.ml_deliverable import (
         MAX_KB,
         SCHEMA,
         load_deliverable,
     )
-    from alpha_research.backtests.reporting.ml_deliverable.page import (
-        ML_PANELS,
-        PACK_PANELS,
-        inputs_sha256,
+    from alpha_research.backtests.reporting.ml_deliverable.page import page_panels
+    from alpha_research.backtests.reporting.ml_deliverable.schema import (
+        load_events,
+        read_config,
+        run_has,
+        run_metas,
+        verify_inputs,
     )
 
     folder = Path(folder)
@@ -780,15 +790,65 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
         folder = paths.repo / folder
     rep = Report("backtest", str(folder))
     try:
-        dlv = load_deliverable(folder)
+        inputs = verify_inputs(folder)
+        if inputs.full:
+            dlv = load_deliverable(folder)
+            kind, runs = dlv.kind, [r.run_id for r in dlv.runs]
+            compare = dlv.compare is not None
+            controls = any(r.controls is not None for r in dlv.runs)
+            scope = "every file read and checked"
+        else:
+            cfg = read_config(folder)
+            metas = run_metas(folder, cfg)
+            load_events(folder / cfg.get("events", "events.json"))
+            kind, runs = cfg["kind"], [str(m["run_id"]) for m in metas.values()]
+            compare = (folder / cfg.get("compare", "compare.csv")).exists()
+            controls = any(
+                run_has(folder, n, m, "controls", "controls.csv", inputs.keys)
+                for n, m in metas.items()
+            )
+            scope = (
+                "deliverable.json, run.json and events.json checked; the other files in git count through the "
+                f"page's input hash ('page up to date'); the {len(inputs.missing)} large inputs not on this machine "
+                "were not read (see 'large inputs')"
+            )
     except Exception as exc:  # noqa: BLE001 — the schema's own message names the rule
         rep.add("saved outputs", False, f"{type(exc).__name__}: {exc}")
         return rep
     rep.add(
-        "saved outputs",
-        True,
-        f"{SCHEMA}, kind {dlv.kind}, runs {', '.join(r.run_id for r in dlv.runs)}",
+        "saved outputs", True, f"{SCHEMA}, kind {kind}, runs {', '.join(runs)}; {scope}"
     )
+    where = ", ".join(inputs.dirs)
+    if not inputs.dirs:
+        rep.add("large inputs", True, "none kept outside git")
+    elif not inputs.ok:
+        rep.add(
+            "large inputs",
+            False,
+            "; ".join(
+                [f"differs from inputs_manifest.json: {k}" for k in inputs.differ]
+                + [
+                    f"not in inputs_manifest.json (rebuild the page): {k}"
+                    for k in inputs.unlisted
+                ]
+            ),
+        )
+    elif inputs.full:
+        rep.add(
+            "large inputs",
+            True,
+            f"checked against the full files: all {inputs.listed} large inputs ({where}) are on this "
+            "machine and match inputs_manifest.json",
+        )
+    else:
+        here = inputs.listed - len(inputs.missing)
+        rep.add(
+            "large inputs",
+            True,
+            f"checked against the manifest only: {len(inputs.missing)} of {inputs.listed} large inputs "
+            f"({where}) are not on this machine, so their sha256 in inputs_manifest.json stands in"
+            + (f"; the {here} that are here match it" if here else ""),
+        )
     page = folder / "deliverable.html"
     if not page.exists():
         rep.add(
@@ -802,15 +862,22 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
     parts = meta.group(1).split(";") if meta else []
     rep.add(
         "built by the shared builder",
-        len(parts) == 3 and parts[0] == SCHEMA and parts[1] == dlv.kind,
+        len(parts) == 3 and parts[0] == SCHEMA and parts[1] == kind,
         f"stamp {meta.group(1)[:40] if meta else 'missing'}",
     )
-    current = inputs_sha256(dlv)
+    current = len(parts) == 3 and parts[2] == inputs.stamp
     rep.add(
         "page up to date",
-        len(parts) == 3 and parts[2] == current,
-        "built from the saved outputs as they are now"
-        if len(parts) == 3 and parts[2] == current
+        current,
+        (
+            "built from the saved outputs as they are now"
+            + (
+                ""
+                if inputs.full
+                else " (the large inputs not here: as the manifest lists them)"
+            )
+        )
+        if current
         else "saved outputs changed since the page was built: rebuild it",
     )
     size = len(text.encode()) / 1024
@@ -837,7 +904,7 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
         r'<script type="application/json" id="build-stamp">(.+?)</script>', text
     )
     panels = json.loads(stamp.group(1)).get("panels", {}) if stamp else {}
-    want = PACK_PANELS + (ML_PANELS if dlv.kind == "ml" else [])
+    want = page_panels(kind, compare=compare, controls=controls)
     gaps = [p for p in want if not str(panels.get(p, "")).strip()]
     rep.add(
         "intuition (DX85)",
@@ -845,7 +912,7 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
         "every panel has its plain-words line"
         + (f"; missing: {', '.join(gaps)}" if gaps else ""),
     )
-    events = folder / dlv.config.get("events", "events.json")
+    events = folder / read_config(folder).get("events", "events.json")
     first_events = _first_commit(events, paths.repo)
     first_page = _first_commit(page, paths.repo)
     ok = first_events is not None and (first_page is None or first_events < first_page)

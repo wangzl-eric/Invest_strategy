@@ -50,6 +50,7 @@ make lab                                                          # JupyterLab :
 # ML-backtest pages (G51): the DX69 pack and the DX79 results page from saved outputs, schema ml_deliverable/1
 python -m alpha_research.backtests.reporting.ml_deliverable validate <study>/deliverable  # run-folder schema check
 python -m alpha_research.backtests.reporting.ml_deliverable build <study>/deliverable     # deliverable.html, <= 10,000 KB
+#   large inputs stay out of git (G51b): run.json inputs_dir under data/ml_deliverables/, build writes inputs_manifest.json
 python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable    # the lead's check of the page
 
 # EDA before a screen (UP-21, DX42): cards IDEA-063+ (alpha / conditioner); plan committed before any data
@@ -108,6 +109,7 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
     costs/           Transaction cost & slippage models
     reporting/       Performance suite + Markdown / professional reports
       ml_deliverable/  Shared ML-backtest page builder (G51): DX69 pack + DX79 results page from saved outputs
+                       (large inputs outside git under data/ml_deliverables/, checked by inputs_manifest.json; G51b)
   review/            One-call review pipeline: manifest → QC → backtest + replay → rigor battery
                      → artifacts under run_id → pool (python -m alpha_research.review)
   pool/              Strategy pool registry: lifecycle candidate→paper→live→retired,

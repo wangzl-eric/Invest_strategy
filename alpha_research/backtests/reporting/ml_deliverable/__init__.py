@@ -9,6 +9,9 @@ One builder turns a folder of saved outputs (schema ``ml_deliverable/1``) into t
     python -m alpha_research.backtests.reporting.ml_deliverable validate <deliverable folder>
     python -m alpha_research.backtests.reporting.ml_deliverable build <deliverable folder> [--out PAGE]
 
+Large inputs may stay out of git (G51b): a run's ``inputs_dir`` names a folder under the git-ignored
+``data/ml_deliverables/``, and ``build`` writes ``inputs_manifest.json`` (file, rows, sha256) beside the page.
+
 Schema and rules: ``docs/guides/ml_deliverable_builder.md``.
 """
 
