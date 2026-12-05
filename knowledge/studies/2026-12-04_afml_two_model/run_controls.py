@@ -6,6 +6,7 @@ a failed negative control. A missed date-level or (H)(I)(J) line marks that item
 plan's own words and the chain goes on. Nothing here is a real read.
 
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/run_controls.py <cache.pkl> <work_dir>
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/run_controls.py <cache.pkl> <work_dir> rest
 """
 
 from __future__ import annotations
@@ -63,6 +64,12 @@ def main(cache: str, work: str) -> None:
         r = loader.results("controls_negative_summary.csv")
         if not r[r["label"] == label]["pass"].all():
             sys.exit(f"stop: the negative control of {label} failed")
+    rest(cache, work)
+
+
+def rest(cache: str, work: str) -> None:
+    """(H)(I)(J) and model two. Run on its own after the negative control stopped the chain (lead
+    2026-12-05 19:22 SGT: controls only, while the owner decides; plan.md s.12 X)."""
     for label in base.LABELS:
         run("controls_items.py", "items", cache, label, WORKERS)
     run("controls_items.py", "summary")
@@ -76,4 +83,4 @@ def main(cache: str, work: str) -> None:
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    (rest if sys.argv[3:] == ["rest"] else main)(*sys.argv[1:3])
