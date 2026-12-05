@@ -18,6 +18,7 @@ import sys
 
 import base  # first: it puts the G49 and G52 study folders on the path
 import features_d
+import loader
 import numpy as np
 import pandas as pd
 import walk
@@ -42,7 +43,6 @@ FAMILIES = {
         "fracdiff",
         "event_move",
         "vol_rel",
-        "vol_mean",
     ),
     "B": ("carry_rank", "spread12", "value"),
     "C": ("rank21", "rank12_1", "corr63"),
@@ -71,7 +71,14 @@ FAMILIES = {
         "class_us_industry",
         "class_us_style",
     ),
-    "H": ("etf_effect_cash", "etf_effect_drift", "mom252_mean", "carry_mean"),
+    # (H): the ETF effect and the three Mundlak means (plan.md s.3 G and H)
+    "H": (
+        "etf_effect_cash",
+        "etf_effect_drift",
+        "mom252_mean",
+        "carry_mean",
+        "vol_mean",
+    ),
     "I": ("turn63_252", "vr21", "vr63"),
     "J": ("s1",),
 }
@@ -282,5 +289,21 @@ def selftest() -> None:
     print(out.round(3).to_string())
 
 
+def refamily() -> None:
+    """Family column and family summary again from the saved files, after a family was corrected (plan.md
+    s.12 AM). Reads no data."""
+    out = loader.results(OUT.name)
+    family = {f: k for k, names in FAMILIES.items() for f in names}
+    out["family"] = out["feature"].map(family)
+    assert out["family"].notna().all()
+    out.to_csv(OUT, index=False, float_format="%.4f")
+    corr = loader.results(CORR.name)
+    corr = corr.set_index(corr.columns[0]).rename_axis(None)
+    summary = json.loads(JSON.read_text())
+    summary.update(families(corr))
+    JSON.write_text(json.dumps(summary, indent=1) + "\n")
+    print(json.dumps(summary["families"], indent=1))
+
+
 if __name__ == "__main__":
-    {"selftest": selftest, "run": run}[sys.argv[1]](*sys.argv[2:])
+    {"selftest": selftest, "run": run, "refamily": refamily}[sys.argv[1]](*sys.argv[2:])

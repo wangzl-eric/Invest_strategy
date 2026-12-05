@@ -8,40 +8,40 @@
  "side_missing": 0.0,
  "families": {
   "A": {
-   "within_mean_abs": 0.37320955660272565,
-   "across_mean_abs": 0.1417848073219346
+   "within_mean_abs": 0.40534166666666666,
+   "across_mean_abs": 0.1420625
   },
   "B": {
-   "within_mean_abs": 0.20415957128907658,
-   "across_mean_abs": 0.1491938617914398
+   "within_mean_abs": 0.20400000000000004,
+   "across_mean_abs": 0.14918918918918916
   },
   "C": {
-   "within_mean_abs": 0.06801340856660039,
-   "across_mean_abs": 0.11008385231162456
+   "within_mean_abs": 0.068,
+   "across_mean_abs": 0.11007189542483661
   },
   "D": {
-   "within_mean_abs": 0.16929135256308062,
-   "across_mean_abs": 0.13276790764821397
+   "within_mean_abs": 0.16933333333333334,
+   "across_mean_abs": 0.13277124183006536
   },
   "E": {
-   "within_mean_abs": 0.1621223481618607,
-   "across_mean_abs": 0.08447472549882716
+   "within_mean_abs": 0.16208571428571428,
+   "across_mean_abs": 0.08447692307692307
   },
   "F": {
-   "within_mean_abs": 0.23750802015610367,
-   "across_mean_abs": 0.06462643616822293
+   "within_mean_abs": 0.2375,
+   "across_mean_abs": 0.06464166666666667
   },
   "H": {
-   "within_mean_abs": 0.22669444013128373,
-   "across_mean_abs": 0.11705357575614621
+   "within_mean_abs": 0.2961999999999999,
+   "across_mean_abs": 0.11125306122448979
   },
   "I": {
-   "within_mean_abs": 0.27609821114234007,
-   "across_mean_abs": 0.09248119491771273
+   "within_mean_abs": 0.2763333333333334,
+   "across_mean_abs": 0.09245098039215688
   },
   "J": {
    "within_mean_abs": null,
-   "across_mean_abs": 0.021697223436166944
+   "across_mean_abs": 0.021698113207547172
   }
  },
  "pairs_at_or_above": 0.7,
