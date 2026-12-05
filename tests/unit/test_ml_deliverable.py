@@ -606,6 +606,18 @@ def test_large_inputs_live_outside_git_with_a_manifest(built, tmp_path, monkeypa
         in changed["large inputs"]
     )
     assert "page up to date" in changed
+    # a listed input moved into the run folder is still read and compared, not taken from the manifest
+    before = sc.verify_inputs(target).stamp
+    moved = target / "label_a" / "oos_m2_hgb.parquet"
+    shutil.move(str(outside / "oos_m2_hgb.parquet"), str(moved))
+    here = sc.verify_inputs(target)
+    assert here.stamp == before and "label_a/oos_m2_hgb.parquet" not in here.missing
+    pd.read_parquet(moved).iloc[1:].to_parquet(moved, index=False)
+    assert sc.verify_inputs(target).differ == [
+        "label_a/oos_m2_hgb.parquet",
+        "label_a/weights_gate.parquet",
+    ]
+    shutil.move(str(moved), str(outside / "oos_m2_hgb.parquet"))
     shutil.copy(
         outside / "assets.csv"
         if (outside / "assets.csv").exists()

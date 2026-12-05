@@ -896,8 +896,9 @@ def write_manifest(folder: Path) -> tuple:
 def verify_inputs(folder: Path) -> InputsCheck:
     """Recompute the page's input hash: from the files where they are on this machine, from the manifest where not.
 
-    Files in git are always read. A large input listed in the manifest is read when it is here (and must match its
-    sha256); when it is not, its manifest hash stands in and the check says so (``full`` is False).
+    Files in git are always read. A large input listed in the manifest is read when it is here, under its
+    ``inputs_dir`` or moved into the run folder, and must match its sha256; when it is not, its manifest hash stands
+    in and the check says so (``full`` is False).
     """
     folder = Path(folder)
     metas, local, outside = _collect(folder)
@@ -914,8 +915,10 @@ def verify_inputs(folder: Path) -> InputsCheck:
     listed = {e["key"]: e for e in _json(path).get("inputs", [])}
     check = InputsCheck("", listed=len(listed), keys=sorted(listed), dirs=dirs)
     for key, e in listed.items():
-        if key in outside:
-            shas[key] = _sha256(outside[key][0])
+        # here under inputs_dir, or moved into the run folder (then already hashed in shas)
+        if key in outside or key in local:
+            if key in outside:
+                shas[key] = _sha256(outside[key][0])
             if shas[key] != e["sha256"]:
                 check.differ.append(key)
         else:
