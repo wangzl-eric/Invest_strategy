@@ -44,14 +44,24 @@ NEG = base.HERE / "data" / "controls_negative.csv"
 _STATE = {}
 
 
-def shuffle_blocks(ev: pd.DataFrame, n_days: int, rng) -> pd.DataFrame:
-    """Labels moved between dates in whole 21-session blocks, the same moves for every ETF. The event keeps
-    its date and ETF; the label and its length come from the source date. No source, no event.
+def block_source(n_days: int, rng, replace: bool = False) -> np.ndarray:
+    """The source date of each date: whole 21-session blocks, permuted (plan.md s.12 Q) or, with ``replace``,
+    each drawn at random with replacement (s.12 AA). The last dates that fill no block keep their own.
     """
     source = np.arange(n_days)
     blocks = n_days // BLOCK
-    order = rng.permutation(blocks)
+    order = rng.integers(0, blocks, blocks) if replace else rng.permutation(blocks)
     source[: blocks * BLOCK] = (order[:, None] * BLOCK + np.arange(BLOCK)).ravel()
+    return source
+
+
+def shuffle_blocks(
+    ev: pd.DataFrame, n_days: int, rng, replace: bool = False
+) -> pd.DataFrame:
+    """Labels moved between dates in whole 21-session blocks, the same moves for every ETF. The event keeps
+    its date and ETF; the label and its length come from the source date. No source, no event.
+    """
+    source = block_source(n_days, rng, replace)
     have = ev.assign(length=ev["p1"] - ev["p0"])[["p0", "col", "y", "length"]].rename(
         columns={"p0": "src"}
     )
@@ -215,10 +225,19 @@ def within_etf_auc(
 
 
 def one_negative(draw: int) -> list:
+    """One draw of the first design (block permutation, plan.md s.12 Q and U)."""
+    built, real, label = _STATE["built"], _STATE["ev"], _STATE["label"]
+    rng = np.random.default_rng([walk.SEED, base.LABELS.index(label), 20, draw])
+    return score_negative(
+        shuffle_blocks(real, len(built["data"]["tr"].index), rng), draw
+    )
+
+
+def score_negative(ev: pd.DataFrame, draw: int) -> list:
+    """Model one on the shuffled labels ``ev``: yearly walk-forward, AUC within ETF and pooled, and the
+    Sharpe of the timing part of its book."""
     built, real, label = _STATE["built"], _STATE["ev"], _STATE["label"]
     cal = built["data"]["tr"].index
-    rng = np.random.default_rng([walk.SEED, base.LABELS.index(label), 20, draw])
-    ev = shuffle_blocks(real, len(cal), rng)
     trees, linear = panel.matrices(built, ev)
     probs = walk_forward({"logistic": linear, "hgb": trees}, ev, cal, _STATE["first"])
     rows = []

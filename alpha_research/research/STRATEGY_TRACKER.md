@@ -3373,3 +3373,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Not shown: how much of the logistic's 0.4886 comes from this. If the no-leak centre is below 0.5, the 0.49 to 0.51 band is also loose on the upper side. The line is unchanged and the failure stays on record. No real read.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{diag_negative.py,plan.md,data/}
 - Status: [BLOCKED]
+
+### 2026-12-05 — RF-TEAM G55: second negative-control design (owner-approved), prediction before the run
+- Owner (via the research lead, "听你的"): the 05:45 low-side miss does not count as a pass; redo the negative control with 21-session label blocks drawn with replacement, 60 new draws per label, after an instrument check (the base-rate-only predictor must average 0.495 to 0.505 under both labels). Lines unchanged; no third design without the owner.
+- Written before any new draw: a synthetic simulation (no data) gives the base-rate predictor 0.446 to 0.478 under both the old and the new shuffle, so the low reading comes mainly from pooling test years in an expanding walk-forward, not from fixed per-ETF totals. Prediction: the instrument check fails. The rule is unchanged: run it, and stop and report if it fails.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{negative_boot.py,controls_items.py,diag_negative.py,plan.md,data/controls_negative_boot_predict.csv}
+- Status: [IN PROGRESS]

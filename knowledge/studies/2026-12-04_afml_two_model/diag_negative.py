@@ -51,17 +51,23 @@ def up_share(ev: pd.DataFrame) -> pd.Series:
 
 
 def one(built: dict, real: pd.DataFrame, label: str, draw: int, first: int) -> dict:
+    """One draw of the first design (block permutation, the negative control's seeds)."""
     cal = built["data"]["tr"].index
     rng = np.random.default_rng([walk.SEED, base.LABELS.index(label), 20, draw])
     ev = items.shuffle_blocks(real, len(cal), rng)
+    return {"label": label, "draw": draw, **measure(ev, real, cal, first)}
+
+
+def measure(
+    ev: pd.DataFrame, real: pd.DataFrame, cal: pd.DatetimeIndex, first: int
+) -> dict:
+    """The base-rate predictor on the shuffled labels ``ev`` (``real``: before shuffling)."""
     score = base_rate(ev, cal, first)
     test = np.isfinite(score)
     col, y, w = (ev[c].to_numpy()[test] for c in ("col", "y", "uniq"))
     auc, used, skipped = items.within_etf_auc(col, y, score[test], w)
     change = (up_share(ev) - up_share(real)).abs()
     return {
-        "label": label,
-        "draw": draw,
         "auc_within": auc,
         "etfs_used": used,
         "etfs_skipped": skipped,
