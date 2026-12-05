@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-06: research lead — ML process guide: deliverables are built with the shared builder (G51 merged, PR #213)
 # 2026-12-06: RF-TEAM G51 (researcher ml-deliverable-builder) — shared ML-backtest deliverable builder: the DX69 pack and the DX79 results page from saved outputs, run-folder schema ml_deliverable/1; G50 rebuilt equal to its committed statistics; no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — step 8 chain done: (H) and (I) below detection, (J) and model two's lines pass; DX82 negative control running, then B5; intuition first (DX85)
 # 2026-12-05: research lead — ML process guide: B4 draw-count rule reworded to the half-width (DX84); intuition in plain words with every method (DX85)
@@ -3374,6 +3375,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/guides/ml_research_process.md` (pointer in the introduction), `docs/guides/ml_research_literature.md`,
   `CLAUDE.md`, `docs/repo_layout.md`, this tracker. No data read beyond G50's committed outputs; no model fit.
 - Status: COMPLETE (PR open, not merged; the lead merges)
+
+### 2026-12-06 — ML process guide: deliverables come from the shared builder (research lead; G51, DX69)
+- PR #213 (G51) merged the shared ML-backtest page builder. The DX69 section said "until the shared builder is merged,
+  build the pack in your study folder"; it now says to build the pack and the DX79 results page with the builder and to
+  check it with `python -m alpha_research.lead deliverable --level backtest`. No study writes its own page code.
+- Files modified: `docs/guides/ml_research_process.md` (DX69 section; the researcher manual carries the same text).
+- Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
