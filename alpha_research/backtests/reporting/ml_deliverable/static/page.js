@@ -38,7 +38,8 @@ async function under(book, asset) {
   if (!cache[key]) {
     const flat = new Float32Array((await un(U.books[book][asset])).buffer), m = U.idx.length;
     const out = {};
-    U.fields.forEach((f, k) => { out[f] = Array.from(flat.subarray(k * m, (k + 1) * m)); });
+    // price, contribution and weight, then the model outputs this book has (others are left blank)
+    U.fields.concat(U.extra[book]).forEach((f, k) => { out[f] = Array.from(flat.subarray(k * m, (k + 1) * m)); });
     cache[key] = out;
   }
   return cache[key];
@@ -120,12 +121,16 @@ async function stackedAsset() {
       marker: {symbol: 'triangle-up', size: 8, color: '#2166ac'}}, pick(entries, w)),
     Object.assign({type: 'scatter', mode: 'markers', yaxis: 'y3', xaxis: 'x', name: '离场',
       marker: {symbol: 'x', size: 8, color: '#e66101'}}, pick(exits, w))];
-  const extra = U.fields.filter(f => !['price', 'contrib', 'weight'].includes(f));
+  const extra = U.extra[state.book], lacking = U.listed.filter(f => !extra.includes(f));
+  const label = f => U.labels[f] || f;
   const palette = ['#7570b3', '#e7298a', '#a6761d', '#66a61e'];
-  extra.forEach((f, k) => traces.push(tr(u[f], 'y4', U.labels[f] || f, palette[k % palette.length])));
+  U.listed.forEach((f, k) => { if (extra.includes(f)) traces.push(tr(u[f], 'y4', label(f), palette[k % palette.length])); });
+  const outputs = extra.length ? '仓位背后的模型输出：' + extra.map(label).join('、')
+    + (lacking.length ? '（本组合没有：' + lacking.map(label).join('、') + '）' : '')
+    : (lacking.length ? '这个组合没有模型输出（' + lacking.map(label).join('、') + ' 只在别的组合里有）' : '没有保存模型输出');
   const notes = [title(state.asset + '（' + P.assetNames[state.asset] + '）价格，起点 = 1', doms[0][1]),
     title('累计贡献（超过现金，加起来等于组合）', doms[1][1]), title('持有权重（▲ 进场，× 离场）', doms[2][1]),
-    title(extra.length ? '仓位背后的模型输出：' + extra.map(f => U.labels[f] || f).join('、') : '没有保存模型输出', doms[3][1])];
+    title(outputs, doms[3][1])];
   const shapes = eventShapes(doms, [], notes);
   await Plotly.react($('stack'), traces, {height: 1100, margin: {l: 60, r: 30, t: 60, b: 35},
     template: 'plotly_white', legend: {orientation: 'h', y: 1.02, yanchor: 'bottom', x: 0, font: {size: 11}},
@@ -204,7 +209,7 @@ async function showRun() {
   state.asset = '';
   $('book').innerHTML = P.books.map(b => '<option value="' + b.id + '"' + (b.id === state.book ? ' selected' : '')
     + '>' + b.name + '</option>').join('');
-  for (const k of ['stats', 'ml', 'derivation', 'sampled']) if ($(k)) $(k).innerHTML = P.html[k] || '';
+  for (const k of ['stats', 'ml', 'derivation', 'sampled', 'controls']) if ($(k)) $(k).innerHTML = P.html[k] || '';
   $('eventlist').innerHTML = P.events.map(e => '<b>' + e.id + '</b> ' + e.name + '（' + e.peak + ' → ' + e.trough
     + '，SPY ' + (100 * e.spy_return).toFixed(1) + '%）').join('；');
   assetSelectors();

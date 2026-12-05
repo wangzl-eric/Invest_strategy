@@ -30,6 +30,8 @@ PANEL_DEFAULTS: Dict[str, str] = {
     "importance": "样本外置换重要性",
     "derivation": "从概率到仓位",
     "underlying": "逐只标的",
+    "compare": "各次运行并排",
+    "controls": "组合层面的对照",
 }
 
 _BULLET = re.compile(r"^- \*\*(?P<name>.+?)\*\*\s*(?P<text>.*)$")

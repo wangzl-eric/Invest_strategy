@@ -18,7 +18,7 @@ Imports use real, component-qualified paths (`from core.config import settings`,
 | `core/` | Infrastructure | Active | Config, DB/persistence, IBKR client, market-data platform, Flex ingestion, LLM plumbing (bottom layer) |
 | `dashboard/backend/` | Dashboard | Active | FastAPI service, IBKR integration, APIs (imports `core.*`) |
 | `dashboard/frontend/` | Dashboard | Active | Dash dashboard for monitoring and controls |
-| `alpha_research/backtests/` | Alpha research | Active | Native event-driven engine, runners, signals, stats, costs, reporting (incl. `reporting/ml_deliverable/`, the shared ML-backtest page builder, G51) |
+| `alpha_research/backtests/` | Alpha research | Active | Native event-driven engine, runners, signals, stats, costs, reporting (incl. `reporting/ml_deliverable/`, the shared ML-backtest page builder, G51; its large inputs live in the git-ignored `data/ml_deliverables/`, G51b) |
 | `alpha_research/review/` | Alpha research | Active | One-call review pipeline: manifest → QC → backtest → rigor battery → run artifacts → pool (`python -m alpha_research.review`) |
 | `alpha_research/pool/` | Alpha research | Active | Strategy pool registry: lifecycle state machine + CLI (`python -m alpha_research.pool`) |
 | `alpha_research/portfolio/` | Alpha research | Active | Alpha blending, optimization, risk analytics |
