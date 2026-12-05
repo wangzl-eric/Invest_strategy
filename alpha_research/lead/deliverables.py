@@ -18,6 +18,9 @@ level ends in a fixed deliverable, and the lead only names the next level:
   ``*screen:*`` line and status.
 * ``proposal`` — after a PASS: the adversarial review's ``proposal.md`` with go / no-go.
 
+An ML backtest pack (``backtest``, G51): a study's deliverable folder of saved outputs in the schema
+``ml_deliverable/1`` and the page the shared builder made from it (DX69 pack or DX79 results page).
+
 The theme's final deliverables (``final``): the close memo (结题书) when the theme stops, and
 the research-process share report (研究过程分享报告), refreshed with every final deliverable (a
 proposal or the close memo). Both live in ``alpha_research/research/themes/<theme>/`` beside
@@ -738,15 +741,129 @@ def check_final(theme: str, paths: Paths = Paths(), ledger=None) -> Report:
     return rep
 
 
+# ---------------------------------------------------------------------------
+# An ML backtest pack: the DX69 pack or the DX79 results page (G51 shared builder)
+# ---------------------------------------------------------------------------
+
+BACKTEST_LABEL = "回测，不是持仓，不是建议"
+_NETWORK = re.compile(
+    r"<script[^>]+src=|<link[^>]+href=[\"']?https?:|@import|<iframe", re.I
+)
+
+
+def _first_commit(path: Path, repo: Path) -> Optional[int]:
+    r = subprocess.run(
+        ["git", "log", "--diff-filter=A", "--format=%ct", "--", str(path)],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+    )
+    stamps = [int(s) for s in r.stdout.split()] if r.returncode == 0 else []
+    return min(stamps) if stamps else None
+
+
+def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
+    """A deliverable folder of saved outputs and the page the shared builder made from it."""
+    from alpha_research.backtests.reporting.ml_deliverable import (
+        MAX_KB,
+        SCHEMA,
+        load_deliverable,
+    )
+    from alpha_research.backtests.reporting.ml_deliverable.page import (
+        ML_PANELS,
+        PACK_PANELS,
+        inputs_sha256,
+    )
+
+    folder = Path(folder)
+    if not folder.is_absolute():
+        folder = paths.repo / folder
+    rep = Report("backtest", str(folder))
+    try:
+        dlv = load_deliverable(folder)
+    except Exception as exc:  # noqa: BLE001 — the schema's own message names the rule
+        rep.add("saved outputs", False, f"{type(exc).__name__}: {exc}")
+        return rep
+    rep.add(
+        "saved outputs",
+        True,
+        f"{SCHEMA}, kind {dlv.kind}, runs {', '.join(r.run_id for r in dlv.runs)}",
+    )
+    page = folder / "deliverable.html"
+    if not page.exists():
+        rep.add(
+            "page",
+            False,
+            "deliverable.html does not exist (build it with the shared builder)",
+        )
+        return rep
+    text = page.read_text(encoding="utf-8")
+    meta = re.search(r'<meta name="ml-deliverable" content="([^"]+)"', text)
+    parts = meta.group(1).split(";") if meta else []
+    rep.add(
+        "built by the shared builder",
+        len(parts) == 3 and parts[0] == SCHEMA and parts[1] == dlv.kind,
+        f"stamp {meta.group(1)[:40] if meta else 'missing'}",
+    )
+    current = inputs_sha256(dlv)
+    rep.add(
+        "page up to date",
+        len(parts) == 3 and parts[2] == current,
+        "built from the saved outputs as they are now"
+        if len(parts) == 3 and parts[2] == current
+        else "saved outputs changed since the page was built: rebuild it",
+    )
+    size = len(text.encode()) / 1024
+    rep.add("size", size <= MAX_KB, f"{size:,.0f} KB (at most {MAX_KB:,})")
+    copies = text.count("const PLOTLY=")
+    rep.add(
+        "self-contained",
+        copies == 1 and not _NETWORK.search(text),
+        f"{copies} copy of plotly.js; no script, stylesheet or frame loaded from outside",
+    )
+    rep.add("label", BACKTEST_LABEL in text, f"says '{BACKTEST_LABEL}'")
+    stamp = re.search(
+        r'<script type="application/json" id="build-stamp">(.+?)</script>', text
+    )
+    panels = json.loads(stamp.group(1)).get("panels", {}) if stamp else {}
+    want = PACK_PANELS + (ML_PANELS if dlv.kind == "ml" else [])
+    gaps = [p for p in want if not str(panels.get(p, "")).strip()]
+    rep.add(
+        "intuition (DX85)",
+        not gaps,
+        "every panel has its plain-words line"
+        + (f"; missing: {', '.join(gaps)}" if gaps else ""),
+    )
+    events = folder / dlv.config.get("events", "events.json")
+    first_events = _first_commit(events, paths.repo)
+    first_page = _first_commit(page, paths.repo)
+    ok = first_events is not None and (first_page is None or first_events < first_page)
+    rep.add(
+        "events first (DX69)",
+        ok,
+        "events.json committed before the page"
+        if ok
+        else "events.json must be committed, in an earlier commit than the first page",
+    )
+    return rep
+
+
 def check(
     level: str,
     *,
     card: Optional[str] = None,
     spec: Optional[Path] = None,
     theme: Optional[str] = None,
+    folder: Optional[Path] = None,
     paths: Paths = Paths(),
     ledger=None,
 ) -> Report:
+    if level == "backtest":
+        if not folder:
+            raise ValueError(
+                "--level backtest needs --folder (the study's deliverable folder)"
+            )
+        return check_backtest(Path(folder), paths)
     if level == "final":
         if not theme:
             raise ValueError("--level final needs --theme")
@@ -837,6 +954,7 @@ def team_status(
 
 
 __all__ = [
+    "BACKTEST_LABEL",
     "LEVELS",
     "OPEN_CARD_CAP",
     "Paths",
@@ -844,6 +962,7 @@ __all__ = [
     "Report",
     "WEEKLY_EDA_FLOOR",
     "check",
+    "check_backtest",
     "conclusion",
     "level_reached",
     "team_status",
