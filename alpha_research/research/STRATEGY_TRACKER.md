@@ -3380,3 +3380,4 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{negative_boot.py,controls_items.py,diag_negative.py,plan.md,data/controls_negative_boot_predict.csv}
 - Status: [IN PROGRESS]
 - 20:09 SGT: the instrument check failed as predicted. On the new shuffles the base-rate-only predictor reads within-ETF AUC 0.4442 (cash, se 0.0021) and 0.4456 (drift, se 0.0018), 60/60 draws below 0.5 under both labels, against the 0.495 to 0.505 line. The new negative control was not run. A third design needs the owner. No real read.
+- 20:15 SGT, post hoc and synthetic only (no data, no verdict changed): scoring within each ETF and test year puts a yearly-refit base rate at exactly 0.5, but a base rate updated as labels end (like the model's `etf_effect`, which the negative control rebuilds from the shuffled labels) reads 0.34 to 0.44 that way. Which third design to use is the owner's call.

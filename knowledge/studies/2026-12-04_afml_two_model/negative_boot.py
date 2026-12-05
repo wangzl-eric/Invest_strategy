@@ -9,6 +9,7 @@ the negative control runs only if that check passes. The 20 draws of the first d
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_boot.py negative <cache.pkl> [workers]
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_boot.py queue <cache.pkl> [workers]
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_boot.py summary
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_boot.py options [worlds]
 """
 
 from __future__ import annotations
@@ -284,6 +285,80 @@ def predict(worlds: str = "60") -> None:
     pd.DataFrame(rows).to_csv(PREDICT, index=False, float_format="%.4g")
 
 
+def options(worlds: str = "30") -> None:
+    """Post hoc, synthetic only (plan.md s.12 AC, after the instrument failed): the base-rate predictor's AUC
+    pooled over test years against inside each ETF and test year, for a score refit once a year and for one
+    updated as labels end (like (H)'s etf_effect), on this design's shuffle."""
+    first, rng = first_years(), np.random.default_rng(7)
+    start, n_blocks = (items.FIRST_OOS - SIM_FIRST) * PER_YEAR, (
+        SIM_LAST - SIM_FIRST + 1
+    ) * PER_YEAR
+
+    def auc(u, d, s):
+        above = (s[:, None] > s[None, :]) + 0.5 * (s[:, None] == s[None, :])
+        return u @ above @ d / (u.sum() * d.sum()), u.sum() + d.sum()
+
+    rows = []
+    for a in (0.5, 2.0, 16.0):
+        for w in range(int(worlds)):
+            up, n = np.zeros((len(first), n_blocks)), np.zeros((len(first), n_blocks))
+            for i, f in enumerate((first - SIM_FIRST) * PER_YEAR):
+                share = rng.beta(a * 0.5, a * 0.5, n_blocks - f)
+                up[i, f:], n[i, f:] = rng.binomial(PER_BLOCK, share), PER_BLOCK
+            source = rng.integers(0, n_blocks, n_blocks)
+            keep = n[:, source] > 0
+            up, n = np.where(keep, up[:, source], 0.0), np.where(
+                keep, n[:, source], 0.0
+            )
+            cu, cn = np.cumsum(up, axis=1), np.cumsum(n, axis=1)
+            for update in ("yearly", "as_labels_end"):
+                score = np.full(up.shape, np.nan)
+                for b in range(start, n_blocks):
+                    cut = (
+                        (b // PER_YEAR) * PER_YEAR - SIM_EMBARGO
+                        if update == "yearly"
+                        else b - 1
+                    )
+                    u, m = cu[:, cut - 1], cn[:, cut - 1]
+                    score[:, b] = np.where(
+                        m > 0, u / np.maximum(m, 1), u.sum() / m.sum()
+                    )
+                for stratum in ("etf", "etf_year"):
+                    spans = (
+                        [slice(start, n_blocks)]
+                        if stratum == "etf"
+                        else [
+                            slice(b, b + PER_YEAR)
+                            for b in range(start, n_blocks, PER_YEAR)
+                        ]
+                    )
+                    got = [
+                        auc(up[i, sl], (n - up)[i, sl], score[i, sl])
+                        for i in range(len(first))
+                        for sl in spans
+                        if up[i, sl].sum() > 0 and (n - up)[i, sl].sum() > 0
+                    ]
+                    value = np.average([v for v, _ in got], weights=[k for _, k in got])
+                    rows.append(
+                        {
+                            "block_corr": 1 / (a + 1),
+                            "update": update,
+                            "stratum": stratum,
+                            "world": w,
+                            "auc": value,
+                        }
+                    )
+    out = (
+        pd.DataFrame(rows)
+        .groupby(["block_corr", "update", "stratum"])["auc"]
+        .agg(["mean", "std", "size"])
+    )
+    out.reset_index().to_csv(
+        DATA / "controls_negative_options_sim.csv", index=False, float_format="%.4f"
+    )
+    print(out.round(4).to_string())
+
+
 def selftest() -> None:
     """Made-up data: the shuffle does what s.12 AA says, the first design's shuffle is unchanged, and every
     path runs."""
@@ -351,5 +426,6 @@ if __name__ == "__main__":
         "instrument": instrument,
         "negative": negative,
         "queue": queue,
+        "options": options,
         "summary": summary,
     }[sys.argv[1]](*sys.argv[2:])
