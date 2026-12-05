@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-05: research lead — ML process guide: AUC within ETF and test year, label-built features in a negative control (DX82, from the G55 negative-control stops)
 # 2026-12-05: research lead — ML research process (DX80) and results-page deliverable (DX79) written into docs/guides/ml_research_process.md; CLAUDE.md rule on keeping docs in step with workflow changes (DX81)
 # 2026-12-04: RF-TEAM G52 (researcher afml-etf-meta) — richer features and stronger primaries for the AFML meta-label (DX70): 3 of 15 family reads pass, the portfolio does not improve
 # 2026-12-04: RF-TEAM G53 (researcher drawdown-leaders) — drawdown early-warning scan (DX71): 1 of 174 candidates passed discovery, not confirmed; no card, no trial
@@ -3299,6 +3300,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - The owner also asked that every workflow change keeps the related repo documents and files up to date (DX81).
 - Files modified: `docs/guides/ml_research_process.md` (new), `CLAUDE.md` (new mandatory section, pointer in the
   knowledge-base section), `docs/plans/2026-12-01_research_team_design.md` (section 14). No code changed.
+- Status: COMPLETE
+
+### 2026-12-05 — ML process guide: AUC within ETF and test year (research lead; owner decision DX82)
+- G55's negative control stopped twice. A predictor that knows only each ETF's past hit rate read 0.44 on shuffled labels:
+  an AUC that pools an ETF's test years reads below 0.5 with no leak when the score absorbs earlier years. The owner chose
+  the third design: AUC within ETF and test year; the feature built from past labels is left out of the control's model
+  and covered by a code check; the 0.49-0.51 line is unchanged. Real results are read with the same statistic.
+- Files modified: `docs/guides/ml_research_process.md` (DX79 AUC bullet, DX80 B4 and C1). No code changed here; the
+  control itself is in draft PR #208.
 - Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
