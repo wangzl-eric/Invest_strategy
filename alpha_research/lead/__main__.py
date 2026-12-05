@@ -16,8 +16,9 @@
     python -m alpha_research.lead deliverable IDEA-0NN --level card|eda|proposal [--json]
     python -m alpha_research.lead deliverable IDEA-0NN --level spec|screen --spec SPEC [--json]
     python -m alpha_research.lead deliverable --theme NAME --level final [--json]
-        a researcher's deliverable at one level (DX54); exit 0 = complete, 1 = an item is
-        missing, 2 = the check could not run
+    python -m alpha_research.lead deliverable --level backtest --folder STUDY/deliverable [--json]
+        a researcher's deliverable at one level (DX54; backtest = the DX69/DX79 page from the
+        shared builder, G51); exit 0 = complete, 1 = an item is missing, 2 = the check could not run
     python -m alpha_research.lead team [--json]
         per theme: each card's level, EDA conclusions this week (floor 1), cards waiting for an
         EDA (cap 2); exit 1 = a theme is over the cap
@@ -197,7 +198,13 @@ def _deliverable(args: argparse.Namespace) -> int:
     from alpha_research.lead.deliverables import check
 
     try:
-        rep = check(args.level, card=args.card, spec=args.spec, theme=args.theme)
+        rep = check(
+            args.level,
+            card=args.card,
+            spec=args.spec,
+            theme=args.theme,
+            folder=args.folder,
+        )
     except (ValueError, KeyError) as exc:
         print(f"ERROR: {exc}")
         return 2
@@ -301,14 +308,20 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser(
         "deliverable", help="check a researcher's deliverable at one level (DX54)"
     )
-    p.add_argument("card", nargs="?", help="IDEA-0NN (not for --level final)")
+    p.add_argument(
+        "card", nargs="?", help="IDEA-0NN (not for --level final or backtest)"
+    )
     p.add_argument(
         "--level",
         required=True,
-        choices=["card", "eda", "spec", "screen", "proposal", "final"],
+        choices=["card", "eda", "spec", "screen", "proposal", "final", "backtest"],
     )
     p.add_argument("--spec", help="signal.yaml or condition.yaml (spec and screen)")
     p.add_argument("--theme", help="theme name (final)")
+    p.add_argument(
+        "--folder",
+        help="a study's deliverable folder of saved outputs (backtest: the DX69/DX79 page, G51)",
+    )
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=_deliverable)
 

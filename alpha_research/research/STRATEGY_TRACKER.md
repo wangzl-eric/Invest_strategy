@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-06: RF-TEAM G51 (researcher ml-deliverable-builder) — shared ML-backtest deliverable builder: the DX69 pack and the DX79 results page from saved outputs, run-folder schema ml_deliverable/1; G50 rebuilt equal to its committed statistics; no card, no trial
 # 2026-12-05: research lead — ML process guide: B4 draw-count rule reworded to the half-width (DX84); intuition in plain words with every method (DX85)
 # 2026-12-05: researcher ml-lit-basis — literature basis for the ML research process, every citation checked (DX83): docs/guides/ml_research_literature.md
 # 2026-12-05: research lead — ML process guide: AUC within ETF and test year, label-built features in a negative control (DX82, from the G55 negative-control stops)
@@ -3344,6 +3345,32 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   number from the study come first. `docs/guides/ml_research_literature.md` gains the section 直觉理解 (in Chinese):
   labels, models and weights, controls, importance and evaluation, each in plain words with G55's own numbers.
 - Status: COMPLETE
+
+### 2026-12-06 — RF-TEAM G51: shared ML-backtest deliverable builder (researcher ml-deliverable-builder; owner decisions DX69, DX79, DX85; no card, no trial)
+- One module builds the DX69 pack and the DX79 ML results page from saved outputs and refits nothing:
+  `alpha_research/backtests/reporting/ml_deliverable/`. The run-folder schema `ml_deliverable/1` (files, columns,
+  units) is defined once, checked on load and documented in `docs/guides/ml_deliverable_builder.md`; it went to the
+  lead first so G55 can align its file names before its first real fit (G55's own names are read through `files`).
+- Not Sharpe only (PP-117, PP-118): Sharpe, maximum drawdown with its dates and Calmar beside average gross; beta and
+  alpha to SPY (Newey-West); the book on SPY's worst 5% days and in each SPY 15%+ leg; monthly skew and the worst
+  month. Exposure- and beta-matched baselines for every book through one tested function,
+  `matched_book = rf + k (ref - rf)`: freed capital sits in cash at the T-bill rate (the 2026-12-04 read that also
+  scaled the cash yield, PP-119, is a test case). Per book, the drawdown percentile under a normal model with the
+  book's own mean and vol, and real-to-normal ratios of the 99% VaR and expected shortfall.
+- Every panel needs an intuition line (DX85): the default comes from section 直觉理解 of
+  `docs/guides/ml_research_literature.md` (seven entries added there), a study may override it; a panel without one
+  fails the build.
+- G50 rebuilt from its committed outputs: all 11 statistics of the 14 book rows equal the committed tables to 9.3e-08
+  (the CSVs keep eight significant digits), the case tables to 6.4e-09; quantstats agrees to 1e-15. A synthetic DX79
+  page and the rebuilt G50 page were opened in the app's browser: both rendered with no console error.
+- The lead's check gains `deliverable --level backtest --folder`: the saved outputs load, the page comes from the
+  builder and is newer than its inputs, at most 10,000 KB, self-contained, labelled, one intuition line per panel, and
+  `events.json` committed before the page.
+- Files modified: `alpha_research/backtests/reporting/ml_deliverable/` (new), `alpha_research/lead/{deliverables.py,__main__.py}`,
+  `tests/unit/test_ml_deliverable.py` (new), `docs/guides/ml_deliverable_builder.md` (new),
+  `docs/guides/ml_research_process.md` (pointer in the introduction), `docs/guides/ml_research_literature.md`,
+  `CLAUDE.md`, `docs/repo_layout.md`, this tracker. No data read beyond G50's committed outputs; no model fit.
+- Status: COMPLETE (PR open, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
