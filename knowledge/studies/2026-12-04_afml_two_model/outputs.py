@@ -1,24 +1,33 @@
 # 2026-12-06: created by researcher afml-etf-meta, assignment G55 (owner decisions DX69, DX79, DX85; lead 2026-12-06).
+# 2026-12-06: the G51b fields (lead 04:05): B5 draws, controls.csv, compare.csv, reference notes, large inputs outside git.
 """G55's outputs in the shared results-page schema ``ml_deliverable/1`` (G51, docs/guides/ml_deliverable_builder.md).
 
 No page code here: the shared builder draws the page. This module turns the study's own arrays into the
 builder's files, one run folder per label (``l_cash``, ``l_drift``):
 
-- model one's out-of-sample events per model type (``oos_m1_<model>``, with each ETF's past class shares as the
-  base-rate reference) and model two's signals (``oos_m2_<model>``);
+- model one's out-of-sample events per model type (with each ETF's class shares before the test year as the
+  base-rate reference, DX82) and model two's signals;
 - the plan's step-5 position rule (direction sign(P(+1) - P(-1)); bet size 2 Phi(z) - 1; the mean over the signals
   still in play; equal risk with a 5% floor; the main book trades at the week's last close), each book's unscaled
   daily series, its weights and per-asset contributions (contributions + rf = total);
 - per-asset returns, the assets table, SPY's key events (DX69) from the run's own SPY series;
-- importance with its 95% interval, the B5 noise band (median and 95% quantile of the shuffled-label values) and
-  the controls' "below detection power" marks; the controls' reference values; the derivation panel;
+- importance with its 95% interval, the B5 noise band with every shuffled-label draw behind it
+  (``importance_noise.csv``) and the controls' "below detection power" marks; the DX82 control's reference values
+  with their caveats as notes (``references.csv``) and its lines (``controls.csv``); the derivation panel;
 - the Lo (2008) split of each book's mean excess return into static tilt and timing (``extra_stats``, and by
-  class in ``extra_tables``).
+  class in ``extra_tables``);
+- the two labels side by side (``compare.csv``): AUC, tail statistics, the Lo split, net exposure in SPY's falls.
+
+The large files (daily series, weights, contributions, asset returns, model outputs) carry G55's own names and go
+to the run's ``inputs_dir`` outside git (G51b): ``data/ml_deliverables/g55/<run>/`` in the main checkout for the
+real run. The page is committed with the builder's ``inputs_manifest.json``, never with the large files.
 
 Nothing here fits a model on real data or reads a result. ``smoke`` proves the writer on made-up data (the real
-model-one code on ``controls_items.made_up_built``; model two's q is made up) and writes only to the folder it is
-given. ``selftest`` checks the position rule against ``controls_items.timing_sharpe`` and the base-rate reference
-against DX82's predictor (``diag_negative.base_rate``).
+model-one code on ``controls_items.made_up_built``; model two's q, importance, the B5 draws and the control's
+per-draw rows are made up): small files to the folder it is given, large ones to this checkout's git-ignored
+``data/ml_deliverables/g55_smoke/``. ``selftest`` checks the position rule against ``controls_items.timing_sharpe``,
+the base-rate reference against DX82's predictor (``diag_negative.base_rate``) and the control rows against DX82's
+pass rule.
 
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/outputs.py selftest
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/outputs.py smoke <folder>
@@ -27,6 +36,7 @@ against DX82's predictor (``diag_negative.base_rate``).
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -42,8 +52,10 @@ import panel
 import walk
 from scipy.stats import norm
 
+from alpha_research.backtests.reporting.ml_deliverable import ml_metrics
 from alpha_research.backtests.reporting.ml_deliverable.events import make_events
 from alpha_research.backtests.reporting.ml_deliverable.schema import SCHEMA
+from core.paths import repo_root
 
 CLASSES = (-1, 0, 1)
 SLIP_BPS = 5.0  # plan s.5 (G52 s.16): slippage on each trade, of the traded value
@@ -67,15 +79,41 @@ FAMILY_NAMES = {
 }
 FIELDS = ("direction", "q", "size", "target_weight", "sigma")
 LO_NOTE = "平均超额收益 = 静态倾斜（平均权重 × 平均超额收益）+ 择时（权重与次日超额收益的协方差），未扣成本。"
-# DX85: G55's own plain-words line for the two model panels (the other panels take the guide's entries for now)
+INPUTS = "data/ml_deliverables/g55"  # G51b: the real run's large inputs, under the main checkout (shared_root)
+SMOKE_INPUTS = (
+    "data/ml_deliverables/g55_smoke"  # the smoke's, under this checkout; git-ignored
+)
+COMPARE_STATS = (  # compare.csv rows the builder fills from each run's own statistics table (marked †)
+    (
+        "avg_gross",
+        "平均总敞口",
+        "pct",
+    ),  # first: a smaller book has a smaller drawdown for that reason alone
+    ("sharpe", "夏普（超额）", "num"),
+    ("max_drawdown", "最大回撤", "pct"),
+    ("calmar", "Calmar", "num"),
+    ("beta", "对 SPY 的 beta", "num"),
+    ("spy_worst5_mean", "SPY 最差 5% 交易日的平均收益", "pct2"),
+    ("monthly_skew", "月收益偏度", "num"),
+)
+# the caveats of the reference values sit beside them on the page (references.csv note; lead 2026-12-06 04:05)
+NOTE_CONTROL = "DX82 第三版控制模型（不含 etf_effect），线 {:g}–{:g}，过线与否见对照表".format(
+    *items.AUC_BAND
+)
+NOTE_FULL = "完整模型，只作参照，不设线"
+NOTE_BASE = "各 ETF 测试年开始前的类别份额，一层之内分数相同：按构造读 0.5，查的是统计量本身，不是模型"
+# DX85: G55's own plain-words lines (the other panels take the guide's entries for now)
 INTUITION = {
     "auc": "随机抽一个后来涨了的样本和一个后来跌了的样本，模型给前者打分更高的概率，0.5 等于抛硬币。"
-    "主读数在同一只 ETF、同一测试年内比较（DX82），负对照线是 0.49 到 0.51（打乱标签 60 次）。"
-    "“只知道各 ETF 过去类别份额”一行在这个读法下按构造是 0.5（份额一年内不变），查的是统计量本身而不是模型；"
-    "shuffled_full 是完整模型在打乱标签上的值，只作参照，不设线。",
+    "主读数在同一只 ETF、同一测试年内比较（DX82），负对照线是 0.49 到 0.51（打乱标签 60 次）。",
     "importance": "把一组特征打乱，看模型在没见过的数据上成绩掉多少；掉得多，说明模型真的在用它。"
     "只读样本外：一列纯噪声，HGB 在样本内 20 次全被读成有用，样本外 0 次（见下面的 B2 表）。"
-    "黑色竖线是标签打乱 20 次时同一组掉分的 95% 分位（B5 噪声带），柱子要高过它才算比噪声大。",
+    "柱子上的点是标签打乱 20 次时同一组的掉分（B5 噪声带），柱子要高过这些点的 95% 分位才算比噪声大。",
+    "compare": "同一套模型和仓位规则，只换标签并排看：L-cash 问持有期内跑赢现金没有，L-drift 扣掉每只 ETF 自己的漂移，只问择时。"
+    "若 L-cash 的超额几乎全在 Lo 分解的倾斜项、L-drift 的 AUC 贴着 0.5，模型学到的只是哪些 ETF 长期上涨；"
+    "每个组合的最后一行看 SPY 跌 15% 以上那几段，组合平均是净多还是净空。",
+    "controls": "把标签打乱 60 次，用同一套模型和仓位规则重走一遍：标签里已没有信息，ETF × 年 AUC 应在 0.49 到 0.51 之间，"
+    "择时夏普应在 ±0.25 以内；越线说明读数来自规则或统计量本身，不是模型学到的东西。",
 }
 NOISE_SHAPES = {"date": "随日期变化（同一天各 ETF 相同）", "etf": "随 ETF 变化（同一只 ETF 各天相同）"}
 
@@ -239,12 +277,19 @@ def long_rows(dates, tickers, keep: np.ndarray, columns: dict) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def group_name(group: str) -> tuple:
+    """B5's group id (``family:<letter>`` or ``feature:<column>``) as the page's level and name."""
+    level, key = group.split(":", 1)
+    return level, FAMILY_NAMES.get(key, key) if level == "family" else key
+
+
 def importance_table(
     read: pd.DataFrame, noise: pd.DataFrame, below: set, notes=None
 ) -> pd.DataFrame:
     """``read``: model, group, value, lo, hi (out of sample); ``noise``: model, group, draw, value (B5, the same
-    groups on shuffled labels). The band is the shuffled values' median and 95% quantile, as in
-    ``negative_dx82.b5_summary``; ``below``: the groups the controls marked below detection power.
+    groups on shuffled labels). The band is the shuffled values' median and 95% quantile (numpy's linear rule, as
+    in ``negative_dx82.b5_summary`` and the builder's check); ``below``: the groups the controls marked below
+    detection power.
     """
     band = (
         noise.groupby(["model", "group"])["value"]
@@ -252,11 +297,7 @@ def importance_table(
         .reset_index()
     )
     t = read.merge(band, on=["model", "group"], how="left", validate="one_to_one")
-    parts = t["group"].str.split(":", n=1, expand=True)
-    t["level"] = parts[0]
-    t["name"] = np.where(
-        parts[0] == "family", parts[1].map(FAMILY_NAMES).fillna(parts[1]), parts[1]
-    )
+    t["level"], t["name"] = zip(*map(group_name, t["group"]))
     t["below_power"] = t["group"].isin(below)
     t["note"] = t["group"].map(notes or {}).fillna("")
     cols = [
@@ -272,6 +313,121 @@ def importance_table(
         "note",
     ]
     return t[cols]
+
+
+def noise_table(noise: pd.DataFrame) -> pd.DataFrame:
+    """B5's raw shuffled-label values for ``importance_noise.csv`` (G51b): model, level, name, draw, value, one row
+    per group and draw, so every draw sits beside the band (lead 00:15, PR #211)."""
+    level, name = zip(*map(group_name, noise["group"]))
+    return pd.DataFrame(
+        {
+            "model": noise["model"].to_numpy(),
+            "level": level,
+            "name": name,
+            "draw": noise["draw"].to_numpy(int),
+            "value": noise["value"].to_numpy(float),
+        }
+    )
+
+
+def references_from(
+    rows: pd.DataFrame, rates: pd.DataFrame, label: str
+) -> pd.DataFrame:
+    """``references.csv`` from DX82's per-draw rows (``controls_dx82.csv``; ``rates``: ``controls_dx82_baserate.csv``):
+    per model the shuffled-label means of the control model (``shuffled``, the line), of the full model
+    (``shuffled_full``, no line) and of the base rate (0.5 by construction), each caveat in ``note`` beside its
+    value. The page's ``auc_within`` is DX82's ``auc_within_year`` (ETF x test year); DX82's own ``auc_within``
+    (one ETF, test years pooled) is not on the page.
+    """
+    out = []
+    b = rates.loc[rates["label"] == label, "auc_within_year"]
+    for m in MODELS:
+        g = rows[(rows["label"] == label) & (rows["model"] == m)]
+        for kind, ref, note in (
+            ("control", "shuffled", NOTE_CONTROL),
+            ("full", "shuffled_full", NOTE_FULL),
+        ):
+            x = g[g["set"] == kind]
+            for metric, col in (
+                ("auc_within", "auc_within_year"),
+                ("auc_pooled", "auc_pooled"),
+                ("macro_f1", "f1_macro"),
+            ):
+                out.append(
+                    {
+                        "model": m,
+                        "metric": metric,
+                        "reference": ref,
+                        "value": x[col].mean(),
+                        "sd": x[col].std(),
+                        "n_draws": len(x),
+                        "note": note if metric == "auc_within" else "",
+                    }
+                )
+        out.append(
+            {
+                "model": m,
+                "metric": "auc_within",
+                "reference": "shuffled_base_rate",
+                "value": b.mean(),
+                "sd": b.std(),
+                "n_draws": len(b),
+                "note": NOTE_BASE,
+            }
+        )
+    return pd.DataFrame(out)
+
+
+def controls_from(rows: pd.DataFrame, label: str) -> pd.DataFrame:
+    """``controls.csv`` (G51b) from DX82's per-draw rows: per model the control model's means against DX82's lines,
+    one row per side (the builder takes one line a row; DX82's pass needs all four sides and all 60 draws), and the
+    full model's timing Sharpe as a reference with no line. Means come from the rows at full precision (the summary
+    file keeps four digits, which could put a mean on a line). The builder's test is strict and DX82's inclusive,
+    so a mean exactly on a line stops here instead of reading differently on the page.
+    """
+    lo, hi = items.AUC_BAND
+    out = []
+    for m, name in MODELS.items():
+        g = rows[(rows["label"] == label) & (rows["model"] == m)]
+        c, f = g[g["set"] == "control"], g[g["set"] == "full"]
+        assert len(c) == negative_dx82.DRAWS, (label, m, len(c))
+        for col, what, fmt, sides in (
+            ("auc_within_year", "ETF × 年 AUC", "num3", ((lo, "above"), (hi, "below"))),
+            (
+                "timing_sharpe",
+                "择时夏普",
+                "num",
+                ((-items.MAX_TIMING, "above"), (items.MAX_TIMING, "below")),
+            ),
+        ):
+            v = c[col]
+            note = f"控制模型（不含 etf_effect）打乱标签 {len(v)} 次的平均，标准误 {v.std() / np.sqrt(len(v)):.4f}"
+            for line, side in sides:
+                assert (
+                    v.mean() != line
+                ), f"{label} {m}: {col} sits on DX82's line {line}; report to the lead"
+                out.append(
+                    {
+                        "name": f"{name}：{what}，{'下沿' if side == 'above' else '上沿'}",
+                        "value": v.mean(),
+                        "line": line,
+                        "pass_if": side,
+                        "draws": len(v),
+                        "note": note,
+                        "format": fmt,
+                    }
+                )
+        out.append(
+            {
+                "name": f"{name}：完整模型的择时夏普",
+                "value": f["timing_sharpe"].mean(),
+                "draws": len(f),
+                "note": NOTE_FULL,
+                "format": "num",
+            }
+        )
+    cols = ["name", "value", "line", "pass_if", "draws", "note", "format"]
+    return pd.DataFrame(out, columns=cols)
 
 
 def b2_table(label: str) -> dict:
@@ -305,12 +461,27 @@ def spy_close(daily: pd.DataFrame) -> pd.Series:
     return pd.Series(value, index=pd.DatetimeIndex(closes))
 
 
-def write_run(folder: Path, market: dict, run: dict) -> pd.DataFrame:
+def write_run(folder: Path, market: dict, run: dict, inputs=None) -> dict:
     """One run folder (a label). ``market``: cal, tickers, assets, ret, rf, eligible, spy (ticker), start.
     ``run``: run_id, title, label, books [{id, name, reference, held, fields}], m1 / m2 {model: frame},
-    references, importance, below [{what, where}], derivation, case_books, notes_lo. Returns the daily frame.
+    references, importance, noise and controls (optional), below [{what, where}], derivation, case_books, tables.
+    ``inputs``: (root, rel) puts the large files under ``root / rel``, ``rel`` being the run's repo-relative
+    ``inputs_dir`` under data/ml_deliverables/ (G51b; the real run: shared_root() and INPUTS/<run>); None keeps
+    them in the run folder. The large files carry G55's own names (guide, "G55's file names"), read through
+    ``run.json`` ``files``. Returns the daily frame and the Lo split.
     """
     folder.mkdir(parents=True, exist_ok=True)
+    large = folder if inputs is None else Path(inputs[0]) / inputs[1]
+    large.mkdir(parents=True, exist_ok=True)
+    rid = run["run_id"]
+    files = {}
+    for b in run["books"]:
+        files[f"weights/{b['id']}"] = f"positions_{rid}_{b['id']}.parquet"
+        files[f"contrib/{b['id']}"] = f"contrib_{rid}_{b['id']}.parquet"
+    for stage in ("m1", "m2"):
+        files |= {
+            f"oos_{stage}/{m}": f"oos_{stage}_{rid}_{m}.parquet" for m in run[stage]
+        }
     cal, tickers, start = market["cal"], market["tickers"], market["start"]
     ret, rf, eligible = market["ret"], market["rf"], market["eligible"]
     pos, dates = iso(cal[start:-1]), iso(cal[start + 1 :])
@@ -325,11 +496,11 @@ def write_run(folder: Path, market: dict, run: dict) -> pd.DataFrame:
         h = acc["held"]
         fields = {f: v[start:-1] for f, v in b["fields"].items()}
         long_rows(pos, tickers, h != 0, {"weight": h, **fields}).to_parquet(
-            folder / f"weights_{b['id']}.parquet", index=False
+            large / files[f"weights/{b['id']}"], index=False
         )
         long_rows(
             dates, tickers, acc["contrib"] != 0, {"contribution": acc["contrib"]}
-        ).to_parquet(folder / f"contrib_{b['id']}.parquet", index=False)
+        ).to_parquet(large / files[f"contrib/{b['id']}"], index=False)
         static, timing = lo_split(h, x)
         lo.append({"book": b["id"], "static": static.sum(), "timing": timing.sum()})
         for c in dict.fromkeys(cls):
@@ -352,19 +523,28 @@ def write_run(folder: Path, market: dict, run: dict) -> pd.DataFrame:
     }
     daily["n_eligible"] = eligible[start:-1].sum(axis=1)
     daily = pd.DataFrame(daily)
-    daily.to_csv(folder / "daily.csv.gz", index=False, float_format="%.12g")
+    daily.to_csv(large / "daily.csv.gz", index=False, float_format="%.12g")
     market["assets"].to_csv(folder / "assets.csv", index=False)
     have = ~np.isnan(ret[start + 1 :])
     long_rows(dates, tickers, have, {"ret": ret[start + 1 :]}).to_parquet(
-        folder / "asset_returns.parquet", index=False
+        large / "asset_returns.parquet", index=False
     )
-    for m, frame in run["m1"].items():
-        frame.to_parquet(folder / f"oos_m1_{m}.parquet", index=False)
-    for m, frame in run["m2"].items():
-        frame.to_parquet(folder / f"oos_m2_{m}.parquet", index=False)
+    for stage in ("m1", "m2"):
+        for m, frame in run[stage].items():
+            frame.to_parquet(large / files[f"oos_{stage}/{m}"], index=False)
+    if (
+        inputs is not None
+    ):  # the lead's check fails a file under inputs_dir the manifest does not list
+        written = {*files.values(), "daily.csv.gz", "asset_returns.parquet"}
+        stray = sorted(p.name for p in large.iterdir() if p.name not in written)
+        assert not stray, f"{inputs[1]} holds files this run did not write: {stray}"
     run["references"].to_csv(folder / "references.csv", index=False)
     run["importance"].to_csv(folder / "importance.csv", index=False)
-    pd.DataFrame(lo).to_csv(folder / "lo_split.csv", index=False, float_format="%.10g")
+    for key, name in (("noise", "importance_noise.csv"), ("controls", "controls.csv")):
+        if run.get(key) is not None:
+            run[key].to_csv(folder / name, index=False)
+    lo = pd.DataFrame(lo)
+    lo.to_csv(folder / "lo_split.csv", index=False, float_format="%.10g")
     tables = [
         {
             "file": "lo_by_class.csv",
@@ -405,17 +585,96 @@ def write_run(folder: Path, market: dict, run: dict) -> pd.DataFrame:
             },
         },
         "extra_tables": [{k: t[k] for k in ("file", "title", "note")} for t in tables],
+        "files": files,
     }
+    if inputs is not None:
+        meta["inputs_dir"] = inputs[1]
     (folder / "run.json").write_text(dump(meta), encoding="utf-8")
-    return daily
+    return {"daily": daily, "lo": lo}
+
+
+def fall_days(dates, events: dict) -> np.ndarray:
+    """Return days inside SPY's 15%+ falls (the DX69 events): after a fall's peak close, up to its trough close."""
+    d = pd.DatetimeIndex(pd.to_datetime(np.asarray(dates)))
+    inside = np.zeros(len(d), bool)
+    for e in events["events"]:
+        inside |= (d > pd.Timestamp(e["peak"])) & (d <= pd.Timestamp(e["trough"]))
+    return inside
+
+
+def compare_rows(run: dict, out: dict, events: dict) -> list:
+    """One run's rows of ``compare.csv`` (G51b), the labels side by side: model one's AUC within ETF x test year
+    per model (the builder's own function, so it equals the run's AUC panel); then per book of
+    ``run["compare_books"]`` the tail statistics (filled by the builder from the run's statistics table), the Lo
+    split and the mean net exposure on the days of SPY's 15%+ falls. A book the label does not change (the G52
+    reference) is left out: its two columns would be the same.
+    """
+    rid = run["run_id"]
+    rows = [
+        {
+            "section": "模型一：ETF × 年 AUC（样本外）",
+            "metric": MODELS[m],
+            "run": rid,
+            "value": ml_metrics.auc_within(frame, CLASSES)["auc"],
+            "format": "num3",
+        }
+        for m, frame in run["m1"].items()
+    ]
+    daily, lo = out["daily"], out["lo"].set_index("book")
+    falls = fall_days(daily["date"], events)
+    names = {b["id"]: b["name"] for b in run["books"]}
+    for b in run["compare_books"]:
+        rows += [
+            {
+                "section": names[b],
+                "metric": metric,
+                "run": rid,
+                "book": b,
+                "stat": stat,
+                "format": fmt,
+            }
+            for stat, metric, fmt in COMPARE_STATS
+        ]
+        rows += [
+            {
+                "section": names[b],
+                "metric": f"Lo {what}（年化，未扣成本）",
+                "run": rid,
+                "value": lo.loc[b, col],
+                "format": "pct2",
+            }
+            for col, what in (("static", "倾斜"), ("timing", "择时"))
+        ]
+        if falls.any():
+            rows.append(
+                {
+                    "section": names[b],
+                    "metric": "SPY 跌 15% 以上各段的平均净敞口",
+                    "run": rid,
+                    "value": daily.loc[falls, f"{b}__net"].mean(),
+                    "format": "pct",
+                    "note": f"{len(events['events'])} 段共 {int(falls.sum())} 个交易日，峰值收盘到谷底收盘",
+                }
+            )
+    return rows
 
 
 def write_deliverable(
-    folder: Path, runs: list, title: str, notes: list, spy: pd.Series, intuition=None
+    folder: Path,
+    runs: list,
+    title: str,
+    notes: list,
+    events: dict,
+    intuition=None,
+    compare=None,
 ) -> None:
-    """deliverable.json and events.json (DX69: SPY's falls of 15% or more, from the run's SPY series alone)."""
+    """deliverable.json, events.json (DX69: SPY's falls of 15% or more, from the run's SPY series alone) and,
+    given ``compare`` rows, compare.csv."""
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "events.json").write_text(dump(make_events(spy)), encoding="utf-8")
+    (folder / "events.json").write_text(dump(events), encoding="utf-8")
+    if compare:
+        cols = ["section", "metric", "run", "value", "book", "stat", "format", "note"]
+        pd.DataFrame(compare, columns=cols).to_csv(folder / "compare.csv", index=False)
     config = {
         "schema": SCHEMA,
         "kind": "ml",
@@ -566,6 +825,28 @@ def selftest() -> None:
         ev["uniq"].to_numpy()[test],
     )[0]
     assert abs(auc - 0.5) < 1e-12, auc
+    # the control rows (one line a row, strict) pass a model exactly when DX82's rule (inclusive) does
+    rows, _ = made_up_control(np.random.default_rng(1))
+    rows.loc[rows["model"] == "hgb", "timing_sharpe"] += 0.5  # a failing model
+    c = controls_from(rows, "cash").dropna(subset=["line"])
+    side_ok = np.where(
+        c["pass_if"] == "below", c["value"] < c["line"], c["value"] > c["line"]
+    )
+    page = pd.Series(side_ok).groupby(c["name"].str.split("：").str[0].to_numpy()).all()
+    for m, name in MODELS.items():
+        g = rows[
+            (rows["label"] == "cash")
+            & (rows["model"] == m)
+            & (rows["set"] == "control")
+        ]
+        dx82 = (
+            items.AUC_BAND[0] <= g["auc_within_year"].mean() <= items.AUC_BAND[1]
+            and abs(g["timing_sharpe"].mean()) <= items.MAX_TIMING
+        )
+        assert page[name] == dx82, (m, page[name], dx82)
+    assert page["逻辑回归"] and not page["HGB"]
+    assert group_name("family:H") == ("family", "H ETF 效应")
+    assert group_name("feature:class_b") == ("feature", "class_b")
     print("outputs selftest ok")
 
 
@@ -578,8 +859,42 @@ def fake_calendar(cal: pd.DatetimeIndex) -> pd.DataFrame:
     return model_two.to_next(cal, events)
 
 
+def made_up_control(rng) -> tuple:
+    """Made-up rows in the columns of DX82's files (``controls_dx82.csv``, ``controls_dx82_baserate.csv``): 60
+    draws of the control model, the full model on the first 20; the base rate reads 0.5 as it does by construction.
+    """
+    rows = pd.DataFrame(
+        [
+            {
+                "label": label,
+                "draw": d,
+                "set": kind,
+                "model": m,
+                "auc_within_year": rng.normal(0.5, 0.02),
+                "auc_pooled": rng.normal(0.5, 0.01),
+                "f1_macro": rng.normal(0.3, 0.01),
+                "timing_sharpe": rng.normal(0.0, 0.3),
+            }
+            for label in base.LABELS
+            for d in range(negative_dx82.DRAWS)
+            for kind in ("control", "full")[: 2 if d < negative_dx82.REF_DRAWS else 1]
+            for m in MODELS
+        ]
+    )
+    rates = pd.DataFrame(
+        [
+            {"label": label, "draw": d, "auc_within_year": 0.5}
+            for label in base.LABELS
+            for d in range(negative_dx82.DRAWS)
+        ]
+    )
+    return rows, rates
+
+
 def smoke(out: str) -> None:
-    """The whole writer on made-up data, both labels: model one's real code, a made-up q, the builder's files."""
+    """The whole writer on made-up data, both labels: model one's real code, a made-up q, the builder's files; the
+    large files under this checkout's git-ignored SMOKE_INPUTS (its own earlier copy removed first).
+    """
     folder = Path(out) / "deliverable"
     built = items.made_up_built()
     data = built["data"]
@@ -616,7 +931,8 @@ def smoke(out: str) -> None:
     tsmom_target = equal_risk(np.nan_to_num(np.sign(mom)), sigma, eligible)
     sig_year = sigma * np.sqrt(base.YEAR)
     rng = np.random.default_rng(55)
-    daily = None
+    control_rows, rates = made_up_control(rng)
+    root, outs = repo_root(), []
     for label in base.LABELS:
         ev = base.events(data, label, built["classes"])
         trees, linear = panel.matrices(built, ev)
@@ -633,6 +949,17 @@ def smoke(out: str) -> None:
             # made up: the real model two's walk-forward has not run; noise around 0.5, no skill
             q = np.clip(0.5 + rng.normal(0, 0.1, len(s)), 0.02, 0.98)
             m1[kind], m2[kind] = oos_m1(ev, p, cal), oos_m2(s, q)
+            f = m1[
+                kind
+            ]  # DX82's control reads the statistic the page's AUC panel shows
+            dx82 = negative_dx82.within_etf_year_auc(
+                f["asset"].to_numpy(),
+                f["test_year"].to_numpy(),
+                f["y"].to_numpy(),
+                (f["p__1"] - f["p__-1"]).to_numpy(),
+                f["weight"].to_numpy(),
+            )[0]
+            assert abs(dx82 - ml_metrics.auc_within(f, CLASSES)["auc"]) < 1e-12, kind
             size = np.zeros(len(ev))
             size[keep] = bet_size(q)
             qv = np.full(len(ev), np.nan)
@@ -732,41 +1059,22 @@ def smoke(out: str) -> None:
             ]
         )
         below = {g for g in groups if g in ("family:H", "family:I")}
-        refs = pd.DataFrame(
-            [
-                {
-                    "model": m,
-                    "metric": "auc_within",
-                    "reference": "shuffled",
-                    "value": 0.5,
-                    "sd": 0.004,
-                    "n_draws": 60,
-                    "note": "DX82 第三版负对照（合成数字）：不含 etf_effect，线 0.49–0.51",
-                }
-                for m in MODELS
-            ]
-            + [
-                {
-                    "model": m,
-                    "metric": "auc_within",
-                    "reference": "shuffled_full",
-                    "value": 0.51,
-                    "sd": 0.006,
-                    "n_draws": 20,
-                    "note": "完整模型洗牌（合成数字）：只作参照，不设线",
-                }
-                for m in MODELS
-            ]
-        )
+        rid = RUNS[label]
+        rel = f"{SMOKE_INPUTS}/{rid}"
+        if (root / rel).exists():  # the smoke's own earlier copy
+            shutil.rmtree(root / rel)
         run = {
-            "run_id": RUNS[label],
-            "title": f"{RUNS[label]}（合成数据冒烟测试）",
+            "run_id": rid,
+            "title": f"{rid}（合成数据冒烟测试）",
             "label": LABEL_NAMES[label],
             "books": books,
             "m1": m1,
             "m2": m2,
-            "references": refs,
+            "references": references_from(control_rows, rates, label),
             "importance": importance_table(read, noise, below),
+            "noise": noise_table(noise),
+            "controls": controls_from(control_rows, label),
+            "compare_books": [f"{s}_{k}" for k in MODELS for s in ("m1", "m1m2")],
             "below": [
                 {
                     "what": "(H) ETF 效应族",
@@ -778,7 +1086,12 @@ def smoke(out: str) -> None:
             "case_books": ["m1_logistic", "m1m2_logistic"],
             "tables": [b2_table(label)],
         }
-        daily = write_run(folder / RUNS[label], market, run)
+        outs.append((run, write_run(folder / rid, market, run, (root, rel))))
+    spy = [o["daily"]["spy__total"].to_numpy() for _, o in outs]
+    assert all(
+        np.array_equal(spy[0], s) for s in spy[1:]
+    ), "the runs' SPY series differ"
+    events = make_events(spy_close(outs[0][1]["daily"]))
     write_deliverable(
         folder,
         list(RUNS.values()),
@@ -787,12 +1100,13 @@ def smoke(out: str) -> None:
             "全部是合成数据（随机游走），用来检查 G55 的写出代码和共享页面；数字没有任何含义。",
             "模型一是本研究的真实代码在合成数据上的样本外概率；模型二的 q 是编造的（真实的模型二前推还没跑）。",
             "成本只含 5 个基点滑点和每年 0.50% 融券费；IBKR 分层佣金在真实运行时加。DX38 最短持有期：合成代码不适用。",
-            "B2 表是第 8 步已记录的真实对照结果；重要性、B5 噪声带和打乱标签的参照值是编造的。",
+            "B2 表是第 8 步已记录的真实对照结果；重要性、B5 的打乱值、对照表和打乱标签的参照值都是编造的。",
         ],
-        spy_close(daily),
+        events,
         INTUITION,
+        [row for run, o in outs for row in compare_rows(run, o, events)],
     )
-    print("smoke written:", folder)
+    print("smoke written:", folder, "; large inputs under", root / SMOKE_INPUTS)
 
 
 if __name__ == "__main__":
