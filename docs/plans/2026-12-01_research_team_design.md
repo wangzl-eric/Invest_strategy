@@ -244,7 +244,7 @@ outcome and every card the theme wrote; the researcher adds a card in the card's
 `python -m alpha_research.lead deliverable --theme <theme> --level final` checks the outcome, the memo or the
 proposal, and the share report.
 
-## 14. Decisions of 2026-12-05 (DX77 to DX81)
+## 14. Decisions of 2026-12-05 (DX77 to DX84)
 <!-- 2026-12-05: added by the research lead. -->
 - **DX77.** Every researcher session runs on Opus 5.5 at max effort; zelin-mode reaches researchers through the
   `CLAUDE.md` import. This replaces "Sonnet or Opus per theme" in section 2.
@@ -252,3 +252,9 @@ proposal, and the share report.
   results page. The text is in `docs/guides/ml_research_process.md` and in the researcher manual.
 - **DX81.** A process change also updates the related guides, instructions, templates, indexes and trackers in the
   same piece of work (`CLAUDE.md`, "Workflow Changes: Keep Docs and Files in Step").
+- **DX82.** A negative control's line applies to the metric within ETF and test year; a feature built from past labels
+  is left out of the control's model and covered by a code check (process guide, B4).
+- **DX83.** Idle researchers whose PRs are merged are archived; the checked literature basis of the ML process is in
+  `docs/guides/ml_research_literature.md`.
+- **DX84.** The B4 draw-count rule reads: each side of the band is at least 2.5 standard errors of the mean across
+  draws (the first wording did not say full width or half-width).

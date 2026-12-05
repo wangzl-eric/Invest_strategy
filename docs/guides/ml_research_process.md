@@ -137,7 +137,8 @@ three stages in this order. Each stage ends in a file; the next stage starts whe
   stratum (a running hit rate) pulls the null centre down by itself: leave it out of the control's model, cover it
   with a code check (every label it uses ended before t; changing later labels changes no earlier value), and report
   the full model's shuffled-label value as a reference without a line. Before redesigning a failed control, separate
-  the candidate causes on synthetic data. Use enough draws that the band is at least 2.5 standard errors wide.
+  the candidate causes on synthetic data. Use enough draws that each side of the band (from the null centre to the line) is at least 2.5 standard errors of the
+  mean across draws (DX84).
 - B5 Importance on noise: permutation importance on shuffled labels gives the noise band; importance is read against it.
 - B6 Two model types, one linear and one tree. A read counts only when both agree.
 - B7 Stop rules are written before the run. A failed control stops the run: no retuning. Fixing an instrument once

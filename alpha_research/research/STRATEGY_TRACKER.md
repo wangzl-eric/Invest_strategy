@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-05: research lead — ML process guide, B4 draw-count rule reworded to the half-width (DX84, found by the literature check)
 # 2026-12-05: researcher ml-lit-basis — literature basis for the ML research process, every citation checked (DX83): docs/guides/ml_research_literature.md
 # 2026-12-05: research lead — ML process guide: AUC within ETF and test year, label-built features in a negative control (DX82, from the G55 negative-control stops)
 # 2026-12-05: research lead — ML research process (DX80) and results-page deliverable (DX79) written into docs/guides/ml_research_process.md; CLAUDE.md rule on keeping docs in step with workflow changes (DX81)
@@ -3329,6 +3330,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `docs/guides/ml_research_literature.md` (new), `docs/guides/ml_research_process.md` (one pointer
   line in the introduction, above the mirrored sections). No code changed; no data read; no model run.
 - Status: COMPLETE (PR open, not merged; the lead merges)
+
+### 2026-12-05 — ML process guide: B4 draw-count rule reworded (research lead; owner decision DX84)
+- The literature check (DX83) found the B4 rule "use enough draws that the band is at least 2.5 standard errors wide"
+  ambiguous: as the full width 20 draws met it, as the half-width about 57 are needed (60 were run). The owner agreed
+  to reword it ("改"): each side of the band, from the null centre to the line, is at least 2.5 standard errors of the
+  mean across draws. No line, band or result changes; G55's third control already runs 60 draws.
+- Files modified: `docs/guides/ml_research_process.md` (B4), `docs/guides/ml_research_literature.md` (the row on this
+  rule), `docs/plans/2026-12-01_research_team_design.md` (section 14: DX82 to DX84); the researcher manual outside the
+  repo carries the same sentence.
+- Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
