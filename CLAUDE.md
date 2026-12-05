@@ -312,6 +312,30 @@ Any work — code, fixes, analysis, or discussion — that directly addresses to
 - Do not batch multiple days of work into a single entry — one entry per session.
 - The tracker (`alpha_research/research/STRATEGY_TRACKER.md`) is the source of truth for all research-related history.
 
+## Workflow Changes: Keep Docs and Files in Step (MANDATORY)
+
+Owner, 2026-12-05 (DX81): whenever a work process changes, the same piece of work also brings every related
+document and file up to date. A process is a research step, a deliverable format, a gate or review procedure, a
+team routine, a CLI, a schedule, or a folder or naming convention. The change is not done until:
+
+- **Guides and designs say the new thing.** Update the guide under `docs/guides/` or the design under `docs/plans/`
+  that describes the process; write the guide if none exists.
+- **Instructions agree.** Update `CLAUDE.md` (commands, architecture map, the mandatory sections) and every skill
+  under `.claude/skills/` that encodes the old process.
+- **Templates and indexes follow.** Templates (for example `knowledge/studies/TEMPLATE.md`), generated indexes and
+  `docs/repo_layout.md` match the new process; regenerate what is generated.
+- **Files sit where the convention says.** Move or rename with `git mv`, fix every link, and leave no orphan,
+  duplicate or stale copy.
+- **Rules kept outside the repo have a repo copy.** A rule that lives in a team manual or a scheduled-task prompt is
+  mirrored in a repo guide in the same change, so the repo is never behind.
+- **Trackers carry it.** `STRATEGY_TRACKER.md` or the data ledger, the Notion Decisions row and the Work Item note.
+- **Old text does not contradict.** Remove superseded text or mark it superseded with the date.
+
+Every PR that changes a process lists the documents it updated in its description ("Docs updated: ..."), or says
+why none needed it. Where a convention matters, add a check (pre-commit, audit, CLI refusal) and not only a note.
+
+ML studies: the process and the deliverable format are in `docs/guides/ml_research_process.md` (DX69, DX79, DX80).
+
 ## Knowledge Base (Learning & Study Platform)
 
 The `knowledge/` directory is a **separate space** from formal research (`alpha_research/`)
@@ -410,6 +434,9 @@ codebase, and flag any discrepancy directly in the note.
 - Data: `quant_data/`, `market_data_store`, `market_data_service`
 - Skills: `data_fetcher`, `read-to-learn`, `read-industrial-report`, `explain-mechanism` (`.claude/skills/`)
 - Notebooks: complements the tutorials in `knowledge/tutorials/`
+
+**ML studies** follow `docs/guides/ml_research_process.md`: stage A (ML EDA), stage B (model validation), stage C
+(result evaluation), then the results page (DX79, DX80).
 
 **Migration to research:** when a study shows promise, capture it as an IDEAS card
 (`knowledge/reports/IDEAS.md`), then follow the formal path in "Strategy Pool & One-Call Review"

@@ -243,3 +243,12 @@ outcome and every card the theme wrote; the researcher adds a card in the card's
 
 `python -m alpha_research.lead deliverable --theme <theme> --level final` checks the outcome, the memo or the
 proposal, and the share report.
+
+## 14. Decisions of 2026-12-05 (DX77 to DX81)
+<!-- 2026-12-05: added by the research lead. -->
+- **DX77.** Every researcher session runs on Opus 5.5 at max effort; zelin-mode reaches researchers through the
+  `CLAUDE.md` import. This replaces "Sonnet or Opus per theme" in section 2.
+- **DX79 and DX80.** ML studies follow one process (ML EDA, model validation, result evaluation) and hand over one
+  results page. The text is in `docs/guides/ml_research_process.md` and in the researcher manual.
+- **DX81.** A process change also updates the related guides, instructions, templates, indexes and trackers in the
+  same piece of work (`CLAUDE.md`, "Workflow Changes: Keep Docs and Files in Step").
