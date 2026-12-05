@@ -1,5 +1,6 @@
 # 2026-12-06: created by researcher afml-etf-meta, assignment G55 (owner decisions DX69, DX79, DX85; lead 2026-12-06).
 # 2026-12-06: the G51b fields (lead 04:05): B5 draws, controls.csv, compare.csv, reference notes, large inputs outside git.
+# 2026-12-06: lead 04:30: model two's coin reference row; ``size`` (the page at real size); per-ETF view every 21 sessions.
 """G55's outputs in the shared results-page schema ``ml_deliverable/1`` (G51, docs/guides/ml_deliverable_builder.md).
 
 No page code here: the shared builder draws the page. This module turns the study's own arrays into the
@@ -77,7 +78,18 @@ FAMILY_NAMES = {
     "I": "I 周期",
     "J": "J 季节",
 }
-FIELDS = ("direction", "q", "size", "target_weight", "sigma")
+FIELDS = (
+    "direction",
+    "q",
+    "size",
+    "target_weight",
+    "sigma",
+)  # kept in every weights file
+# The page's view per ETF at G55's size (104 ETFs, 2006 to 2025-09, two labels; made-up outputs, ``size``): every 5
+# sessions with all five fields the page is 26,827 KB, above the builder's 10,000 KB; one point every 21 sessions with
+# the two model outputs that set the size is about 9,160 KB. The portfolio curves on the page stay daily.
+PAGE_EVERY = 21
+PAGE_FIELDS = ("q", "size")
 LO_NOTE = "平均超额收益 = 静态倾斜（平均权重 × 平均超额收益）+ 择时（权重与次日超额收益的协方差），未扣成本。"
 INPUTS = "data/ml_deliverables/g55"  # G51b: the real run's large inputs, under the main checkout (shared_root)
 SMOKE_INPUTS = (
@@ -102,6 +114,7 @@ NOTE_CONTROL = "DX82 第三版控制模型（不含 etf_effect），线 {:g}–{
 )
 NOTE_FULL = "完整模型，只作参照，不设线"
 NOTE_BASE = "各 ETF 测试年开始前的类别份额，一层之内分数相同：按构造读 0.5，查的是统计量本身，不是模型"
+NOTE_M2 = "本研究没有模型二的打乱标签对照；0.5 只是抛硬币的理论值，不是对照的读数"  # lead 04:30, item (d)
 # DX85: G55's own plain-words lines (the other panels take the guide's entries for now)
 INTUITION = {
     "auc": "随机抽一个后来涨了的样本和一个后来跌了的样本，模型给前者打分更高的概率，0.5 等于抛硬币。"
@@ -375,6 +388,17 @@ def references_from(
                 "note": NOTE_BASE,
             }
         )
+        out.append(
+            {
+                "model": m,
+                "metric": "m2_auc",
+                "reference": "coin",
+                "value": 0.5,
+                "sd": np.nan,
+                "n_draws": np.nan,
+                "note": NOTE_M2,
+            }
+        )
     return pd.DataFrame(out)
 
 
@@ -569,9 +593,9 @@ def write_run(folder: Path, market: dict, run: dict, inputs=None) -> dict:
             {"id": "equal_weight", "name": "等权持有（当天合格的 ETF）"},
         ],
         "heat_scale": "slot",
-        "position_fields": list(FIELDS),
+        "position_fields": list(PAGE_FIELDS),
         "case_books": run["case_books"],
-        "sample_every": 5,
+        "sample_every": PAGE_EVERY,
         "below_detection_power": run["below"],
         "models": [{"id": k, "name": v} for k, v in MODELS.items()],
         "classes": list(CLASSES),
@@ -1109,5 +1133,191 @@ def smoke(out: str) -> None:
     print("smoke written:", folder, "; large inputs under", root / SMOKE_INPUTS)
 
 
+def size(out: str, k: str = "104") -> None:
+    """The page at G55's real size on made-up outputs, no model fit (lead 04:30, item e): ``k`` ETFs (three in
+    ten start later), 2006 to 2025-09 out of sample, both labels, the same books, fields and tables as the real run,
+    model one's events on about half the ETF-days (the real run has about 261,000 a label). Large files under this
+    checkout's git-ignored SMOKE_INPUTS (``size_<run>``), its own earlier copy removed first.
+    """
+    k, rng = int(k), np.random.default_rng(104)
+    folder, root = Path(out) / "deliverable", repo_root()
+    cal = pd.bdate_range("2005-01-03", "2025-09-30")
+    n, tickers = len(cal), [f"E{j:03d}" for j in range(k)]
+    vol = np.geomspace(0.003, 0.03, k)
+    spy = int(np.argmin(np.abs(vol - 0.012)))
+    born = np.where(rng.random(k) < 0.3, rng.integers(0, n // 3, k), 0)
+    born[spy] = 0
+    days = np.arange(n)[:, None]
+    ret = np.where(days > born, rng.standard_normal((n, k)) * vol, np.nan)
+    eligible = days > born + 60
+    sigma = np.broadcast_to(vol, (n, k)).copy()
+    start = int(cal.searchsorted(pd.Timestamp("2006-01-01")))
+    names = ("甲类", "乙类", "丙类")
+    market = {
+        "cal": cal,
+        "tickers": tickers,
+        "assets": pd.DataFrame(
+            {
+                "asset": tickers,
+                "name": [f"合成 {t}" for t in tickers],
+                "class": [names[j % 3] for j in range(k)],
+                "class_order": [j % 3 for j in range(k)],
+            }
+        ),
+        "ret": ret,
+        "rf": np.full(n, 0.00008),
+        "eligible": eligible,
+        "spy": tickers[spy],
+        "start": start,
+    }
+    level = pd.DataFrame(np.log1p(np.nan_to_num(ret))).cumsum()
+    tsmom = np.where(
+        eligible, np.sign((level - level.shift(base.YEAR)).fillna(0.0).to_numpy()), 0.0
+    )
+    groups = [f"family:{f}" for f in "ABCDEFHIJ"] + [
+        f"feature:f{i:02d}" for i in range(53)
+    ]
+    example_row = {
+        "asset": tickers[0],
+        "date": iso(cal[start : start + 1])[0],
+        "p_up": 0.4,
+        "p_down": 0.3,
+        "d": 1.0,
+        "q": 0.6,
+        "z": 0.204,
+        "m": 0.162,
+        "n": 12,
+        "a": 0.1,
+        "sigma": 0.15,
+        "sigma_f": 0.15,
+        "n_elig": k,
+        "inv_sum": 500.0,
+        "w": 0.002,
+        "exposure": [{"step": "合成", "avg_gross": 0.5}],
+    }
+    control_rows, rates = made_up_control(rng)
+    outs = []
+    for label in base.LABELS:
+        books, m1, m2 = [], {}, {}
+        for kind in MODELS:
+            noise = (
+                pd.DataFrame(rng.standard_normal((n, k)))
+                .ewm(halflife=10)
+                .mean()
+                .to_numpy()
+            )
+            a = np.where(eligible, np.tanh(3 * noise), 0.0)
+            direction, bet = np.sign(a), np.abs(a)
+            fields = {
+                "direction": direction,
+                "q": 0.5 + 0.4 * bet,
+                "size": bet,
+                "sigma": sigma * np.sqrt(base.YEAR),
+            }
+            for book, x, name in (
+                (f"m1_{kind}", direction, f"模型一，等大小（{MODELS[kind]}）"),
+                (f"m1m2_{kind}", a, f"模型一 + 模型二定大小（{MODELS[kind]}）"),
+            ):
+                target = equal_risk(x, sigma, eligible)
+                books.append(
+                    {
+                        "id": book,
+                        "name": name,
+                        "reference": f"m1_{kind}"
+                        if book.startswith("m1m2")
+                        else "equal_weight",
+                        "held": weekly(target, cal),
+                        "fields": {**fields, "target_weight": target},
+                    }
+                )
+            i, j = np.nonzero(eligible & (days >= start) & (rng.random((n, k)) < 0.5))
+            year = cal[i].year.to_numpy()
+            stratum = pd.Series(list(zip(j, year))).factorize()[0]
+            shares = rng.dirichlet([3, 4, 3], stratum.max() + 1)[stratum]
+            p = rng.dirichlet([2, 3, 2], len(i))
+            frame = pd.DataFrame(
+                {
+                    "date": iso(cal[i]),
+                    "asset": np.asarray(tickers)[j],
+                    "y": rng.choice(CLASSES, len(i), p=[0.28, 0.45, 0.27]),
+                    "weight": rng.uniform(0.02, 0.2, len(i)),
+                    "test_year": year,
+                }
+            )
+            for c_i, c in enumerate(CLASSES):
+                frame[f"p__{c}"] = p[:, c_i]
+            for c_i, c in enumerate(CLASSES):
+                frame[f"ref_base__{c}"] = shares[:, c_i]
+            m1[kind] = frame
+            signal = direction[i, j] != 0
+            m2[kind] = pd.DataFrame(
+                {
+                    "date": frame["date"].to_numpy()[signal],
+                    "asset": frame["asset"].to_numpy()[signal],
+                    "y": rng.integers(0, 2, int(signal.sum())),
+                    "q": fields["q"][i, j][signal],
+                    "weight": frame["weight"].to_numpy()[signal],
+                    "test_year": year[signal],
+                }
+            )
+        books.append(
+            {
+                "id": "tsmom",
+                "name": "G52 式不加门控的时序动量（合成）",
+                "reference": "equal_weight",
+                "held": weekly(equal_risk(tsmom, sigma, eligible), cal),
+                "fields": {"direction": tsmom, "sigma": fields["sigma"]},
+            }
+        )
+        read = pd.DataFrame(
+            [
+                {"model": m, "group": g, "value": v, "lo": v - 0.004, "hi": v + 0.004}
+                for m in MODELS
+                for g, v in zip(groups, rng.uniform(0, 0.01, len(groups)))
+            ]
+        )
+        drawn = pd.DataFrame(
+            [
+                {"model": m, "group": g, "draw": d, "value": abs(rng.normal(0, 0.002))}
+                for m in MODELS
+                for g in groups
+                for d in range(negative_dx82.REF_DRAWS)
+            ]
+        )
+        rid = RUNS[label]
+        rel = f"{SMOKE_INPUTS}/size_{rid}"
+        if (root / rel).exists():  # this test's own earlier copy
+            shutil.rmtree(root / rel)
+        run = {
+            "run_id": rid,
+            "title": f"{rid}（真实规模的编造输出：只测页面大小）",
+            "label": LABEL_NAMES[label],
+            "books": books,
+            "m1": m1,
+            "m2": m2,
+            "references": references_from(control_rows, rates, label),
+            "importance": importance_table(read, drawn, {"family:H", "family:I"}),
+            "noise": noise_table(drawn),
+            "controls": controls_from(control_rows, label),
+            "compare_books": [f"{s}_{kind}" for kind in MODELS for s in ("m1", "m1m2")],
+            "below": [{"what": "(H) ETF 效应族", "where": "合成"}],
+            "derivation": derivation(example_row),
+            "case_books": ["m1_logistic", "m1m2_logistic"],
+            "tables": [b2_table(label)],
+        }
+        outs.append((run, write_run(folder / rid, market, run, (root, rel))))
+    events = make_events(spy_close(outs[0][1]["daily"]))
+    write_deliverable(
+        folder,
+        list(RUNS.values()),
+        "G55 结果页：真实规模的编造输出（只测页面大小，不是研究结果）",
+        ["全部是编造的输出，规模与真实运行相同，只用来测页面大小和构建时间；数字没有任何含义。"],
+        events,
+        INTUITION,
+        [row for run, o in outs for row in compare_rows(run, o, events)],
+    )
+    print("size test written:", folder, "; large inputs under", root / SMOKE_INPUTS)
+
+
 if __name__ == "__main__":
-    {"selftest": selftest, "smoke": smoke}[sys.argv[1]](*sys.argv[2:])
+    {"selftest": selftest, "smoke": smoke, "size": size}[sys.argv[1]](*sys.argv[2:])
