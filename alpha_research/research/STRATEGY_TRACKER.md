@@ -3373,6 +3373,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `CLAUDE.md`, `docs/repo_layout.md`, this tracker. No data read beyond G50's committed outputs; no model fit.
 - Status: COMPLETE (PR open, not merged; the lead merges)
 
+### 2026-12-06 — ML process guide: deliverables come from the shared builder (research lead; G51, DX69)
+- PR #213 (G51) merged the shared ML-backtest page builder. The DX69 section said "until the shared builder is merged,
+  build the pack in your study folder"; it now says to build the pack and the DX79 results page with the builder and to
+  check it with `python -m alpha_research.lead deliverable --level backtest`. No study writes its own page code.
+- Files modified: `docs/guides/ml_research_process.md` (DX69 section; the researcher manual carries the same text).
+- Status: COMPLETE
+
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
 ### 2026-12-04 — G53 drawdown early-warning scan across markets
@@ -3381,11 +3388,4 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Limits: the cost rule rejects even planted leaders (detection 0.5-7%); leads over a month are nearly undetectable.
 - Dollar addendum (lead amendment 1, received after discovery and confirmation and later voided by the lead; post hoc description): the broad dollar does not move first; all four transforms alarm less often than shifted alarms before onsets (p_S 0.96-1.00, 2007-2013 only).
 - Files: knowledge/studies/2026-12-04_drawdown_leaders/
-- Status: COMPLETE
-
-### 2026-12-06 — ML process guide: deliverables come from the shared builder (research lead; G51, DX69)
-- PR #213 (G51) merged the shared ML-backtest page builder. The DX69 section said "until the shared builder is merged,
-  build the pack in your study folder"; it now says to build the pack and the DX79 results page with the builder and to
-  check it with `python -m alpha_research.lead deliverable --level backtest`. No study writes its own page code.
-- Files modified: `docs/guides/ml_research_process.md` (DX69 section; the researcher manual carries the same text).
 - Status: COMPLETE
