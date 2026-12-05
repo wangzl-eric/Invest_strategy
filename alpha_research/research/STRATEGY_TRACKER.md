@@ -1,4 +1,6 @@
 # Strategy Tracker
+# 2026-12-05: research lead — ML research process (DX80) and results-page deliverable (DX79) written into docs/guides/ml_research_process.md; CLAUDE.md rule on keeping docs in step with workflow changes (DX81)
+# 2026-12-05: RF-TEAM G55 (researcher afml-etf-meta) — step 8 controls: negative control stopped twice (low centre from pooling walk-forward test years), DX80 A4 run, A5/A6/B2/B5 and DX79 outputs written before any real fit
 # 2026-12-04: RF-TEAM G55 (researcher afml-etf-meta) — plan for two independent ML models, direction and bet size, on the 104 core ETFs (DX72-DX74), committed before any data run
 # 2026-12-04: RF-TEAM G52 (researcher afml-etf-meta) — richer features and stronger primaries for the AFML meta-label (DX70): 3 of 15 family reads pass, the portfolio does not improve
 # 2026-12-04: RF-TEAM G53 (researcher drawdown-leaders) — drawdown early-warning scan (DX71): 1 of 174 candidates passed discovery, not confirmed; no card, no trial
@@ -3290,6 +3292,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: knowledge/studies/2026-12-04_afml_features/ (plan.md, feats.py, reads.py, control.py, evaluate.py, fam_d.py, run_g52.py, summarize.py, backtest.py, data/, deliverable/, features.ipynb, report.md, study.yaml). No shared module changed.
 - Tail addendum (PP-117/118; saved daily series only, no refit, no new look): the gates turn the primaries' SPY beta from -0.12/-0.26 into +0.12..+0.25; alpha goes from about +3%/yr to about 0 (gap 1.2-2.0 standard errors, and the primaries' gains all come before 2008-11-20); the headline logistic gate is worse than the full-size primary in all 10 SPY falls of 15% or more; at equal gross its drawdown advantage disappears (HGB keeps 5-8 points); all gates trail SPY plus cash at the same beta on Sharpe, max drawdown and Calmar (tail.py, data/tail_*.csv)
 - Status: COMPLETE (PR #206 open, not merged)
+
+### 2026-12-05 — ML research process and results-page deliverable (research lead; owner decisions DX79, DX80, DX81)
+- The owner asked for a results page per ML backtest (AUC, F1, feature importance, the derivation from model to target
+  position, an interactive stacked chart per underlying) and for a fixed ML process drawn from the repo's own ML
+  notebooks (2026-12-03 ML signal demo, AFML walkthrough, G52, G55): stage A ML EDA, stage B model validation,
+  stage C result evaluation. G55 (draft PR #208) is the first study to follow both.
+- The owner also asked that every workflow change keeps the related repo documents and files up to date (DX81).
+- Files modified: `docs/guides/ml_research_process.md` (new), `CLAUDE.md` (new mandatory section, pointer in the
+  knowledge-base section), `docs/plans/2026-12-01_research_team_design.md` (section 14). No code changed.
+- Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
