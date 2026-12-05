@@ -1,7 +1,8 @@
-"""Shared ML-backtest deliverable builder (G51, G51b): known answers for the statistics and the matched baselines,
-the run-folder schema, the intuition requirement (DX85), the pages, G50's rebuild and the lead's backtest check; the
-fixed base-rate reference, noise draws, reference notes, control and cross-run tables, per-book model outputs and
-large inputs kept outside git with a manifest (G51b)."""
+"""Shared ML-backtest deliverable builder (G51, G51b, G51c): known answers for the statistics and the matched
+baselines, the run-folder schema, the intuition requirement (DX85), the pages, G50's rebuild and the lead's backtest
+check; the fixed base-rate reference, noise draws, reference notes, control and cross-run tables, per-book model outputs
+and large inputs kept outside git with a manifest (G51b); packed curves within their stated step, weekly sampling and a
+page at G55's real size under the cap (G51c)."""
 
 import json
 import shutil
@@ -14,6 +15,7 @@ import pytest
 from alpha_research.backtests.reporting.ml_deliverable import events as ev
 from alpha_research.backtests.reporting.ml_deliverable import intuition as it
 from alpha_research.backtests.reporting.ml_deliverable import ml_metrics as mm
+from alpha_research.backtests.reporting.ml_deliverable import pack as pk
 from alpha_research.backtests.reporting.ml_deliverable import page as pg
 from alpha_research.backtests.reporting.ml_deliverable import schema as sc
 from alpha_research.backtests.reporting.ml_deliverable import stats as st
@@ -253,6 +255,14 @@ def built(tmp_path_factory):
     return folder, pg.build(folder, normal_paths=50)
 
 
+def _page_text(path: Path) -> str:
+    """The page as written, followed by each run's packed text (tables, model figures, case notes) inflated."""
+    text = path.read_text(encoding="utf-8")
+    start = text.index("const PAGE=") + len("const PAGE=")
+    page = json.JSONDecoder().raw_decode(text[start:])[0]
+    return text + "".join(pk.unpacked(p["text"]).decode() for p in page.values())
+
+
 def _copy(folder: Path, tmp_path: Path) -> Path:
     target = tmp_path / "copy"
     shutil.copytree(folder, target)
@@ -262,7 +272,7 @@ def _copy(folder: Path, tmp_path: Path) -> Path:
 
 def test_ml_page_follows_the_rules(built):
     folder, done = built
-    text = done.path.read_text(encoding="utf-8")
+    text = _page_text(done.path)
     assert done.size_kb <= pg.MAX_KB
     assert text.count("const PLOTLY=") == 1 and "<script src" not in text
     assert "回测，不是持仓，不是建议" in text and "backtest, not holdings, not advice" in text
@@ -403,7 +413,7 @@ def test_synthetic_reference_is_the_dx82_share(built, tmp_path):
         lambda v: v.max() - v.min()
     )
     assert spread.max() == 0.0
-    text = done.path.read_text(encoding="utf-8")
+    text = _page_text(done.path)
     assert "测试年开始前已结束标签的类别份额" in text and "按构造读 0.5" in text
     target = _copy(folder, tmp_path)
     path = target / "label_a" / "oos_m1_hgb.parquet"
@@ -416,7 +426,7 @@ def test_synthetic_reference_is_the_dx82_share(built, tmp_path):
 
 def test_noise_draws_and_reference_notes_reach_the_page(built, tmp_path):
     folder, done = built
-    text = done.path.read_text(encoding="utf-8")
+    text = _page_text(done.path)
     noise = pd.read_csv(folder / "label_a" / "importance_noise.csv")
     one = noise[(noise["model"] == "hgb") & (noise["name"] == "B 波动")]["value"]
     assert len(one) == 20
@@ -474,7 +484,7 @@ def test_control_table_decides_pass_from_the_line(built, tmp_path):
 def test_cross_run_table_puts_labels_side_by_side(tmp_path):
     folder = synthetic.make(tmp_path / "two", days=420, labels=("label_a", "label_b"))
     done = pg.build(folder, normal_paths=20)
-    text = done.path.read_text(encoding="utf-8")
+    text = _page_text(done.path)
     assert "各次运行并排" in text and "合成标签 A" in text and "合成标签 B" in text
     for rid in ("label_a", "label_b"):  # a book + stat row is the builder's own number
         sharpe = done.numbers[rid]["stats"].set_index("book").loc["gate", "sharpe"]
@@ -631,6 +641,188 @@ def test_large_inputs_live_outside_git_with_a_manifest(built, tmp_path, monkeypa
 # ---------------------------------------------------------------------------
 # G50's page rebuilt from its saved outputs: the statistics equal the committed ones
 # ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# Packed curves (G51c): each value within its stated step, weekly points, G55's real size under the cap
+# ---------------------------------------------------------------------------
+
+
+def _const(text: str, name: str):
+    start = text.index(f"const {name}=") + len(f"const {name}=")
+    return json.JSONDecoder().raw_decode(text[start:])[0]
+
+
+def _within(got: np.ndarray, want: np.ndarray, kind: str) -> None:
+    """Blank where the saved output is blank, else within half a step (a whole step where a non-zero value is kept
+    away from zero)."""
+    k = pk.KINDS[kind]
+    assert (np.isnan(got) == np.isnan(want)).all(), kind
+    ok = ~np.isnan(want)
+    gap = np.abs(np.log(got[ok] / want[ok])) if k.log else np.abs(got[ok] - want[ok])
+    assert gap.max(initial=0.0) <= (1.0 if k.keep else 0.5) / k.per + 1e-12, kind
+
+
+def test_packed_series_come_back_within_their_step():
+    rng = np.random.default_rng(7)
+    for n in range(12):
+        raw = rng.integers(0, 256, n, dtype=np.uint8).tobytes()
+        assert pk.unb85(pk.b85(raw)) == raw
+    assert len(set(pk.ALPHABET)) == 85 and not set(pk.ALPHABET) & set("\"'\\<>&`")
+    m = 60
+    held = np.where(rng.random(m) < 0.4, 0.0, rng.normal(0, 0.01, m))
+    held[5] = 3e-6  # far below one step: still a position
+    target = np.where(held != 0, held, np.nan)
+    target[0] = 0.0123  # the target differs from the held weight at one close
+    price = np.exp(np.cumsum(rng.normal(0, 0.02, m)))
+    prob = np.where(held != 0, rng.uniform(0.3, 0.9, m), np.nan)
+    # a weekly cumulative contribution: weight held times the price change, less cash, plus a little noise
+    contrib = np.concatenate(
+        [[0.0], np.cumsum(held[:-1] * (np.diff(price) / price[:-1] - 4e-4))]
+    )
+    shown = (
+        (price, "price"),
+        (held, "weight"),
+        (contrib, "contrib"),
+        (target, "target_weight"),
+        (prob, "p_m1"),
+    )
+    u = pk.Underlying(list(pk.KINDS))
+    u.run()  # a run whose book has no model outputs
+    u.add(price, "price")
+    u.add(None)
+    for _ in range(2):
+        u.run()
+        for values, kind in shown:
+            u.add(values, kind, (1, 0) if kind == "contrib" else None)
+    slots, values = pk.unpack(u.blob(), list(pk.KINDS))
+    assert slots == u.slots and slots[0] == [0, -1] and slots[1] == slots[2]
+    assert len(values) == 5  # the price once for three runs, a repeated series once
+    assert [s[2] for s in u.series] == [
+        0,
+        0,
+        2,
+        1,
+        0,
+    ]  # contribution from weight and price, target against weight
+    assert u.series[3][3] == (1,)
+    for k, (want, kind) in enumerate(shown):
+        _within(values[slots[1][k]], want, kind)
+    assert values[slots[1][1]][5] == pytest.approx(
+        1e-4
+    )  # never rounded to zero: the entry stays on the chart
+    z = rng.integers(-100, 101, (40, 3)).astype(np.int8)
+    assert (pk.unpack_heat(pk.heat_blob(z), 3) == z).all()
+    days = list(pd.bdate_range("2019-12-20", "2020-03-31").strftime("%Y-%m-%d"))
+    assert isinstance(pk.dates(days), dict) and pk.unpack_dates(pk.dates(days)) == days
+    assert pk.dates(["2020-01-01", "2020-03-01"]) == ["2020-01-01", "2020-03-01"]
+    e = np.cumprod(1 + rng.normal(0, 0.01, 300))
+    _within(pk.unpack_series(pk.series_blob(e, "equity"), "equity"), e, "equity")
+
+
+def test_weekly_points_keep_every_weekly_trade():
+    closes = list(pd.bdate_range("2024-12-23", "2025-01-31").strftime("%Y-%m-%d"))
+    closes.remove("2024-12-25")
+    closes.remove("2025-01-01")  # two holiday weeks: each still ends on its last close
+    idx = pg.sample_points(closes, "week")
+    assert [closes[k] for k in idx] == [
+        "2024-12-23",
+        "2024-12-27",
+        "2025-01-03",
+        "2025-01-10",
+        "2025-01-17",
+        "2025-01-24",
+        "2025-01-31",
+    ]
+    target = np.random.default_rng(3).normal(0, 0.01, (len(closes), 2))
+    weekly = synthetic._weekly(target, pd.DatetimeIndex(closes))
+    assert pg.hidden_changes(weekly, idx) == 0
+    assert pg.hidden_changes(weekly, pg.sample_points(closes, 5)) > 0
+    assert (
+        pg.hidden_changes(target, idx) > 0
+    )  # a daily book's trades between the points are counted
+    assert pg.sample_points(closes, "day") == list(range(len(closes)))
+    for bad in (0, "month", 2.5, True):
+        with pytest.raises(pg.BuildError, match="sample_every"):
+            pg.sample_points(closes, bad)
+
+
+def test_page_carries_each_underlying_within_its_step(built):
+    folder, done = built
+    text = _page_text(done.path)
+    page, under = _const(text, "PAGE"), _const(text, "UNDER")
+    for p in page.values():
+        p.update(json.loads(pk.unpacked(p.pop("text"))))
+    assert [k[0] for k in _const(text, "KINDS")] == list(pk.KINDS)
+    run = load_deliverable(folder).runs[0]
+    P, d = page[run.run_id], run.daily
+    U, idx = P["under"], P["under"]["idx"]
+    assert pk.unpack_dates(P["closes"]) == run.closes
+    for (
+        sid
+    ) in (
+        run.series
+    ):  # the book-level curves; the statistics come from the unrounded outputs
+        e, _ = st.equity(d[f"{sid}__total"].to_numpy(float))
+        _within(
+            pk.unpack_series(P["eq"][sid], "equity"),
+            np.concatenate([[1.0], e]),
+            "equity",
+        )
+    asset = pg.asset_order(run)[0][1]
+    slots, values = pk.unpack(under[asset], list(pk.KINDS))
+    got = {tuple(n): values[s] for n, s in zip(U["names"], slots[U["run"]])}
+
+    def column(frame, rows, value="weight", fill=0.0):
+        m = frame.pivot(index="date", columns="asset", values=value).reindex(rows)
+        return (
+            m[asset].fillna(fill).to_numpy(float)
+            if asset in m
+            else np.full(len(rows), fill)
+        )
+
+    rets = column(run.asset_returns, list(d["date"]), "ret")
+    _within(
+        got[("", "price")], np.concatenate([[1.0], np.cumprod(1 + rets)])[idx], "price"
+    )
+    for b in run.books:
+        w = column(run.weights[b.id], list(d["position_date"]))
+        held = np.concatenate([w, w[-1:]])[idx]
+        _within(got[(b.id, "weight")], held, "weight")
+        assert (
+            (got[(b.id, "weight")] != 0) == (held != 0)
+        ).all()  # no entry or exit lost to rounding
+        c = w * (rets - d["rf"].to_numpy(float))
+        _within(
+            got[(b.id, "contrib")],
+            np.concatenate([[0.0], np.cumsum(c)])[idx],
+            "contrib",
+        )
+        for f in U["extra"][b.id]:
+            v = column(run.weights[b.id], list(d["position_date"]), f, np.nan)
+            _within(got[(b.id, f)], np.concatenate([v, v[-1:]])[idx], f)
+    assert "统计量和案例表都用没取整的保存输出算" in P["html"]["sampled"]
+
+
+@pytest.mark.slow
+def test_page_at_g55_size_stays_under_the_cap(tmp_path):
+    """G55's real size (104 ETFs, 2005-2025, two labels, five books, six model outputs) with the per-underlying view
+    at weekly points and every field: the page must stay under the cap (G51c)."""
+    pytest.importorskip("quantstats")
+    pytest.importorskip("plotly")
+    # model one's events on 2% of the asset-days: the page's size does not depend on their number
+    folder = synthetic.scale(tmp_path / "g55", event_share=0.02)
+    done = pg.build(folder, normal_paths=20)
+    assert done.size_kb <= pg.MAX_KB, f"{done.size_kb:,.0f} KB"
+    page = _const(done.path.read_text(encoding="utf-8"), "PAGE")
+    for P in page.values():
+        U = P["under"]
+        assert U["every"] == "week" and len(U["idx"]) > 1000
+        assert U["listed"] == synthetic.SCALE_FIELDS
+        assert not any(
+            U["hidden"].values()
+        )  # weekly books: every trade falls on a weekly point
+        assert all(len(U["extra"][b["id"]]) >= 2 for b in P["books"])
 
 
 @pytest.mark.skipif(

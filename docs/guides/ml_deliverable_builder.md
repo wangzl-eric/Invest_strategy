@@ -2,6 +2,7 @@
 
 <!-- 2026-12-06: created by researcher ml-deliverable-builder (G51; owner decisions DX69, DX79, DX85). -->
 <!-- 2026-12-06: G51b (lead's request after G55 wired its outputs): base-rate reference fixed per AUC stratum (DX82), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest. Schema stays ml_deliverable/1: every addition is optional. -->
+<!-- 2026-12-06: G51c (lead's request: G55's page at weekly points was 26.8 MB): curves packed to a stated step, sample_every "week", the per-underlying view inflated one underlying at a time; a G55-size page is about 6,900 KB. Schema stays ml_deliverable/1. -->
 
 One module builds the owner-facing pages of an ML backtest from saved outputs, so every study ships the same page
 and no study writes page code: `alpha_research/backtests/reporting/ml_deliverable/`. It makes two pages from one
@@ -22,6 +23,7 @@ reads no market data and makes no network call.
 python -m alpha_research.backtests.reporting.ml_deliverable validate <study>/deliverable   # schema check only
 python -m alpha_research.backtests.reporting.ml_deliverable build <study>/deliverable      # writes deliverable.html
 python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder>             # test fixture, not a result
+python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder> --g55-size  # the same at G55's size
 python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable     # the lead's check
 ```
 
@@ -80,7 +82,7 @@ One run folder per primary or label (G50: `trend`, `reversion`; G55: `l_cash`, `
 | `files` | optional map from a file key to a study's own file name, paths relative to the run folder (looked up in `inputs_dir` too). Keys: `daily`, `assets`, `asset_returns`, `weights/<book>`, `contrib/<book>`, `oos_m1/<model>`, `oos_m2/<model>`, `references`, `importance`, `importance_noise`, `controls`, `derivation` |
 | `extra_stats` | optional {`file`, `columns` {column: {`label`, `format`}}}: study-specific columns added to the statistics table (G50: Sharpe before costs, annual cost, trade hit rate) |
 | `case_books` | the books drawn in the case studies (default: the first two) |
-| `sample_every` | sampling step of the per-underlying view in sessions (default 5) |
+| `sample_every` | which closes the per-underlying view keeps: a whole number of sessions (default 5), `"week"` (the last close of each calendar week, the close a weekly book trades at) or `"day"`; the first and last close always. The page counts each book's position changes that fall between two kept closes and says so (G51c) |
 | `below_detection_power` | [{`what`, `where`}]: reads the controls marked; drawn in gray and labelled "低于检出能力" |
 | `models`, `classes`, `bet_probability`, `f1_threshold`, `extra_tables` | `ml` only: [{id, name}]; e.g. [-1, 0, 1]; `m2` (model two's `q` sets the size) or `m1`; default 0.5; [{`file`, `title`, `note`}] |
 
@@ -112,7 +114,9 @@ On build (`BuildError` or `IntuitionError`):
 - a `compare.csv` `stat` must be a numeric column of the builder's statistics table;
 - the core statistics agree with quantstats to 1e-9 (Sharpe, Sortino, annual return, volatility, maximum drawdown,
   Calmar); a missing quantstats stops the build;
-- one copy of plotly.js inside the page, no external script, link or frame, at most 10,000 KB;
+- one copy of plotly.js inside the page, no external script, link or frame, at most 10,000 KB (how the page stays
+  under it: "Page size and packing" below);
+- `sample_every` is a whole number of sessions, `"week"` or `"day"`;
 - the label "回测，不是持仓，不是建议（backtest, not holdings, not advice）" on the page;
 - long and short in the colour-blind-safe pair (blue `#2166ac` long, orange `#e66101` short, gray flat).
 
@@ -149,6 +153,61 @@ reproducible without them:
   manifest does not list, fails the item, and the page is then out of date.
 - **Durability.** The main checkout's `data/` is not backed up by git. The manifest's SHA-256 lets anyone check a
   restored copy; keep the files until the study's verdict is recorded.
+
+## Page size and packing (G51c)
+
+Lead's request, 2026-12-06: at G55's size (104 ETFs, 2006 to 2025-09, two labels, five books, the model outputs of
+every position) the page with the per-underlying view at every fifth session was 26.8 MB, and G55 got under the cap
+only by keeping every 21st session and two fields. DX79 allows the per-underlying series at the book's trading
+frequency, and weekly books need weekly points so that every entry and exit shows. The page now carries every field
+at weekly points for every book:
+
+- **Rounded to a stated step.** Each value is kept as a whole number of steps of its field; the page lists every step
+  under the stacked chart, and hover shows as many digits as the step. The statistics, the baselines and the case
+  tables are computed from the unrounded saved outputs before anything is rounded.
+
+  | Field | Step | Hover |
+  |---|---|---|
+  | rebased price | 0.0001 of its log (0.01% of the price) | 4 significant digits |
+  | cumulative contribution | 0.01% NAV | `0.00%` |
+  | held weight, target weight, trade | 0.01% NAV; a weight that is not zero keeps at least one step, so no entry or exit is rounded away | `0.00%` |
+  | `p_m1`, `q`, `size` | 0.001 | `0.000` |
+  | `sigma` (annual) | 0.1% | `0.0%` |
+  | `direction` | 1 | integer |
+  | book equity (daily) | 0.00001 of its log (0.001%); the drawdown is drawn from it as the statistics define it | `0.000` |
+  | position heatmap (daily) | a whole percent, as before | |
+
+- **Coded small, then gzipped.** A series is kept the cheapest of three ways: its changes from one point to the next;
+  its difference from an earlier series with the same step (a target weight against the weight held from the same
+  close); or, for a cumulative contribution, its changes less the weight held times the change in log price, worked
+  in whole steps with integers only so the page script gets the same numbers (a contribution is weight times return,
+  so little is left). A series equal to an earlier one is kept once, also across runs (an underlying's price). Each
+  number is a zigzag varint (0 for a blank); one underlying's series from every run are gzipped together and written
+  as base-85 text (five characters for four bytes, base64 needs six). The heatmap is kept day after day as each day's
+  change; the dates as the first one and the gaps; the statistics tables, model figures and case notes of each run as
+  one packed text. Code: `ml_deliverable/pack.py`, with the page script's decoders written in Python for the tests.
+- **Inflated when shown.** The page inflates one underlying when it is selected (about 15 ms) and a run's tables when
+  the run is shown. It needs the browser's `DecompressionStream`: Chrome and Edge 80+, Firefox 113+, Safari 16.4+;
+  an older browser gets a message saying so.
+- **Sampling stated.** With `sample_every: "week"` the per-underlying view keeps the last close of each calendar week,
+  the close a weekly book trades at, plus the first and last close. The page counts, per book, the position changes
+  that fall between two kept closes ("每次调仓都落在取样点上" when there are none).
+
+Size at G55's scale (`synthetic.scale`: 104 ETFs, two labels, five weekly books, six model outputs; real G55 keeps
+five of them, so its page comes out smaller):
+
+| | Size |
+|---|---|
+| before G51c: every fifth session, float32 | 30,716 KB |
+| G51c: every weekly point, every field, every book | 6,902 KB (plotly.js 7.2, Python 3.12 env; 6,425 KB with plotly.js 5.18, Python 3.10) |
+| of which plotly.js | 1,793 KB |
+| of which the per-underlying view (both runs) | 3,880 KB |
+| of which the heatmaps, 2 runs × 5 books | 921 KB |
+| of which equity curves, tables and figures, dates, the rest | about 310 KB |
+
+`tests/unit/test_ml_deliverable.py::test_page_at_g55_size_stays_under_the_cap` builds that fixture and fails above
+the cap. A study larger than this lists fewer `position_fields`, samples less often or shows fewer books; the build
+error names those three.
 
 ## The statistics
 

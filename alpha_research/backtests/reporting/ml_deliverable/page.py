@@ -2,13 +2,13 @@
 
 Reads the folder through :mod:`.schema`, computes the statistics (:mod:`.stats`), case studies (:mod:`.events`) and,
 for an ML page, model quality (:mod:`.ml_metrics`), then writes one self-contained page: one gzip copy of plotly.js,
-no network call, at most 10,000 KB. Nothing is refitted and no market data is read.
+no network call, at most 10,000 KB. The curves go in packed (:mod:`.pack`: each value rounded to a step the page states,
+gzipped, base-85); the statistics are computed from the unrounded saved outputs. Nothing is refitted and no market data
+is read.
 """
 
 from __future__ import annotations
 
-import base64
-import gzip
 import html
 import io
 import json
@@ -22,6 +22,7 @@ import pandas as pd
 from . import events as ev
 from . import intuition as it
 from . import ml_metrics as mm
+from . import pack as pk
 from . import stats as st
 from .schema import FORMATS as FORMAT_NAMES
 from .schema import (
@@ -57,6 +58,8 @@ CROSSCHECK = (
 )
 QS_TOL = 1e-9
 PACK_PANELS = ["stacked", "stats", "baselines", "tail", "normal", "cases"]
+# per run, inflated by the page script when the run is shown
+PACKED_TEXT = ("html", "ml", "cases")
 ML_PANELS = ["auc", "f1", "calibration", "importance", "derivation", "underlying"]
 
 
@@ -75,10 +78,6 @@ class Built:
 # ---------------------------------------------------------------------------
 # Formatting
 # ---------------------------------------------------------------------------
-
-
-def b64gz(raw: bytes) -> str:
-    return base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode()
 
 
 def pct(x, digits: int = 1, sign: bool = False) -> str:
@@ -1026,37 +1025,78 @@ def heat_payload(run: Run, tickers: List[str]) -> tuple:
             top = float(np.abs(w).max()) or 1.0
             share, maxw[b.id] = w / top, top / 100
         z = np.clip(np.round(100 * share), -100, 100).astype(np.int8)
-        heat[b.id] = b64gz(np.ascontiguousarray(z.T).tobytes())
+        heat[b.id] = pk.heat_blob(z)
     return heat, maxw, scale
 
 
-def under_payload(run: Run, tickers: List[str]) -> Dict[str, Any]:
-    """Per underlying: rebased price, cumulative contribution, held weight and the model outputs, sampled."""
+UNDER_LABELS = {
+    "price": "价格（起点 = 1）",
+    "contrib": "累计贡献",
+    "weight": "持有权重",
+    "p_m1": "模型一概率",
+    "q": "模型二概率 q",
+    "size": "下注大小 m",
+    "target_weight": "目标权重",
+    "direction": "方向",
+    "sigma": "年化波动",
+    "trade": "成交",
+}
+
+
+def sample_points(closes: List[str], every: Any = 5) -> List[int]:
+    """The closes the per-underlying view keeps: every ``every`` sessions, ``"week"`` for the last close of each
+    calendar week (the close a weekly book trades at) or ``"day"`` for all; the first and the last close always.
+    """
+    n = len(closes) - 1
+    if every == "week":
+        week = pd.DatetimeIndex(closes).to_period("W")
+        last = np.flatnonzero(np.append(week[1:] != week[:-1], True))
+        return sorted(set(last.tolist()) | {0, n})
+    if every == "day":
+        return list(range(n + 1))
+    if isinstance(every, bool) or not isinstance(every, int) or every < 1:
+        raise BuildError(
+            f"sample_every must be a whole number of sessions, 'week' or 'day', not {every!r}"
+        )
+    return sorted(set(range(0, n + 1, every)) | {n})
+
+
+def hidden_changes(held: np.ndarray, idx: List[int]) -> int:
+    """Position changes at closes the view leaves out (row k is the weight set at close k): trades the chart cannot
+    show, though every statistic counts them."""
+    change = np.diff(held, axis=0, prepend=np.zeros((1, held.shape[1]))) != 0
+    kept = np.zeros(len(held), dtype=bool)
+    kept[idx] = True
+    return int(change[~kept].sum())
+
+
+def under_payload(
+    run: Run,
+    tickers: List[str],
+    packers: Optional[Dict[str, pk.Underlying]] = None,
+    at: int = 0,
+) -> Dict[str, Any]:
+    """Per underlying, at the sampled closes: rebased price, then per book the cumulative contribution, the held weight
+    and the model outputs that book has. The values go into ``packers`` (one :class:`.pack.Underlying` per underlying
+    for the whole page; this run is the ``at``-th); what is returned tells the page script how to read them.
+    """
+    packers = {} if packers is None else packers
     d = run.daily
-    n = len(d)
-    every = int(run.meta.get("sample_every", 5))
-    idx = sorted(set(range(0, n + 1, every)) | {n})
+    every = run.meta.get("sample_every", 5)
+    idx = sample_points(run.closes, every)
     rets = dense(
         run.asset_returns.rename(columns={"ret": "weight"}), list(d["date"]), tickers
     )
-    price = np.vstack([np.ones(len(tickers)), np.cumprod(1 + rets, axis=0)])
+    price = np.vstack([np.ones(len(tickers)), np.cumprod(1 + rets, axis=0)])[idx]
     listed = list(run.meta.get("position_fields") or [])
     # a model output is shown for the books whose weights file has it and left blank for the others (G51b)
     extra = {
         b.id: [f for f in listed if f in run.weights[b.id].columns] for b in run.books
     }
-    fields = ["price", "contrib", "weight"]
-    labels = {
-        "p_m1": "模型一概率",
-        "q": "模型二概率 q",
-        "size": "下注大小 m",
-        "target_weight": "目标权重",
-        "direction": "方向",
-        "sigma": "年化波动",
-    }
-    books = {}
     pos = list(d["position_date"])
     rf = d["rf"].to_numpy(float)[:, None]
+    # (field, values, basis): a contribution is coded against its book's weight and the price (pack mode 2)
+    names, columns, hidden = [["", "price"]], [("price", price, None)], {}
     for b in run.books:
         w = dense(run.weights[b.id], pos, tickers)
         if b.id in run.contrib:
@@ -1067,29 +1107,69 @@ def under_payload(run: Run, tickers: List[str]) -> Dict[str, Any]:
             )
         else:
             c = w * (rets - rf)
-        cum = np.vstack([np.zeros(len(tickers)), np.cumsum(c, axis=0)])
         held = np.vstack([w, w[-1:]])
-        ex = {}
-        for f in extra[
-            b.id
-        ]:  # blank (NaN) where the book holds no row for that date and asset
+        hidden[b.id] = hidden_changes(held, idx)
+        cum = np.vstack([np.zeros(len(tickers)), np.cumsum(c, axis=0)])
+        columns += [
+            ("weight", held[idx], None),
+            ("contrib", cum[idx], (len(columns), 0)),
+        ]
+        names += [[b.id, "weight"], [b.id, "contrib"]]
+        for f in extra[b.id]:
+            # blank (NaN) where the book holds no row for that date and asset
             v = dense(run.weights[b.id], pos, tickers, f, fill=np.nan)
-            ex[f] = np.vstack([v, v[-1:]])
-        books[b.id] = {}
-        for k, t in enumerate(tickers):
-            block = [price[idx, k], cum[idx, k], held[idx, k]] + [
-                ex[f][idx, k] for f in extra[b.id]
-            ]
-            books[b.id][t] = b64gz(np.concatenate(block).astype("<f4").tobytes())
+            columns.append((f, np.vstack([v, v[-1:]])[idx], None))
+            names.append([b.id, f])
+    for k, t in enumerate(tickers):
+        u = packers.setdefault(t, pk.Underlying(list(pk.KINDS)))
+        while len(u.slots) < at:
+            u.run()  # an earlier run without this underlying
+        u.run()
+        for kind, values, basis in columns:
+            u.add(values[:, k], kind, basis)
+    shown = ["price", "contrib", "weight"] + [
+        f for f in listed if any(f in e for e in extra.values())
+    ]
     return {
+        "run": at,
         "idx": idx,
         "every": every,
-        "fields": fields,
+        "names": names,
         "extra": extra,
-        "listed": [f for f in listed if any(f in e for e in extra.values())],
-        "labels": labels,
-        "books": books,
+        "listed": shown[3:],
+        "labels": {f: UNDER_LABELS.get(f, f) for f in shown},
+        "hover": {f: pk.KINDS[f].hover for f in shown},
+        "steps": {f: pk.KINDS[f].step for f in shown},
+        "hidden": hidden,
     }
+
+
+def packed_note(run: Run, under: Optional[Dict[str, Any]]) -> str:
+    """What the page rounds and how far, and for an ML page how the per-underlying view is sampled (G51c)."""
+    eq = pk.KINDS["equity"].step
+    rounding = f"<p>页面里的曲线按固定步长取整后存放（页面不超过 {MAX_KB:,} KB）：组合净值{eq}，仓位热图是整数百分比"
+    if under is None:
+        return rounding + "。统计量和案例表都用没取整的保存输出算。</p>"
+    every = under["every"]
+    when = {"week": "每周最后一个收盘（周度调仓的组合就在这个收盘调仓）", "day": "每个收盘"}.get(
+        every, f"每 {every} 个交易日"
+    )
+    names = run.names
+    moved = {b: n for b, n in under["hidden"].items() if n}
+    trades = (
+        "取样点之间的调仓（图上看不到，统计量照算）："
+        + "；".join(f"{html.escape(names.get(b, b))} {n:,} 次" for b, n in moved.items())
+        + "。"
+        if moved
+        else "每次调仓都落在取样点上，图上的进场、离场一个不漏。"
+    )
+    steps = "；".join(
+        f"{under['labels'][f]} {under['steps'][f]}" for f in under["steps"]
+    )
+    return (
+        f"<p>逐只标的的曲线取{when}的点，共 {len(under['idx']):,} 个（组合层面的曲线是每日的）。{trades}</p>"
+        f"{rounding}；逐只标的：{steps}。悬停显示的位数与步长相同；统计量和案例表都用没取整的保存输出算。</p>"
+    )
 
 
 def run_payload(
@@ -1098,14 +1178,17 @@ def run_payload(
     events: List[dict],
     text: Dict[str, str],
     kind: str,
+    packers: Optional[Dict[str, pk.Underlying]] = None,
+    at: int = 0,
 ) -> tuple:
     tickers, groups = asset_order(run)
     heat, maxw, scale = heat_payload(run, tickers)
-    eq, dd = {}, {}
+    eq = {}
     for sid in run.series:
-        e, d = st.equity(run.daily[f"{sid}__total"].to_numpy(float))
-        eq[sid] = b64gz(np.concatenate([[1.0], e]).astype("<f4").tobytes())
-        dd[sid] = b64gz(np.concatenate([[0.0], d]).astype("<f4").tobytes())
+        # the page draws the drawdown from this curve the way stats.equity does (peak at least the start, 1)
+        e, _ = st.equity(run.daily[f"{sid}__total"].to_numpy(float))
+        eq[sid] = pk.series_blob(np.concatenate([[1.0], e]), "equity")
+    pos = list(run.daily["position_date"])
     colors = {}
     for k, b in enumerate(run.books):
         colors[b.id] = b.color or PALETTE[k % len(PALETTE)]
@@ -1125,20 +1208,20 @@ def run_payload(
             "equal_weight": True,
         },
         "bold": [run.books[0].id, "spy"],
-        "pos": list(run.daily["position_date"]),
-        "closes": run.closes,
+        # the position dates are the closes but the last, unless a run says otherwise
+        "pos": None if pos == run.closes[:-1] else pk.dates(pos),
+        "closes": pk.dates(run.closes),
         "tickers": tickers,
         "groups": groups,
         "assetNames": dict(zip(run.assets["asset"], run.assets["name"].astype(str))),
         "assetClass": dict(zip(run.assets["asset"], run.assets["class"].astype(str))),
         "scale": scale,
         "heatText": "占 1/N 一份的" if scale == "slot" else "占本组合最大单只仓位的",
-        "neligible": [int(v) for v in run.daily["n_eligible"]]
+        "neligible": pk.series_blob(run.daily["n_eligible"].to_numpy(float), "count")
         if scale == "slot"
         else None,
         "maxw": maxw,
         "eq": eq,
-        "dd": dd,
         "heat": heat,
         "avg": {sid: float(s.loc[sid, "avg_gross"]) for sid in run.series},
         "events": [
@@ -1158,10 +1241,8 @@ def run_payload(
         payload["html"]["ml"] = section
         payload["html"]["derivation"] = deriv
         payload["ml"] = {"figures": figures}
-        payload["under"] = under_payload(run, tickers)
-        payload["html"][
-            "sampled"
-        ] = f"<p>逐只标的的曲线每 {payload['under']['every']} 个交易日取一个点（组合层面的曲线是每日的）。</p>"
+        payload["under"] = under_payload(run, tickers, packers, at)
+    payload["html"]["sampled"] = packed_note(run, payload["under"])
     return payload, tickers
 
 
@@ -1292,11 +1373,14 @@ def build(
     text = it.resolve(panels, dlv.config.get("intuition"))
     events = dlv.events["events"]
     payload, numbers, checks = {}, {}, []
-    for run in dlv.runs:
+    packers: Dict[str, pk.Underlying] = {}
+    for at, run in enumerate(dlv.runs):
         nums = run_numbers(run, events, normal_paths=normal_paths)
         checks.append(crosscheck_quantstats(run, nums["stats"]))
         nums["events"] = events
-        payload[run.run_id], _ = run_payload(run, nums, events, text, dlv.kind)
+        payload[run.run_id], _ = run_payload(
+            run, nums, events, text, dlv.kind, packers, at
+        )
         numbers[run.run_id] = {
             k: v for k, v in nums.items() if isinstance(v, pd.DataFrame)
         }
@@ -1314,6 +1398,20 @@ def build(
         },
         "panels": {p: text[p] for p in panels},
     }
+    # one packed blob per underlying, holding every run's series (G51c)
+    under = {}
+    for t, u in packers.items():
+        while len(u.slots) < len(dlv.runs):
+            u.run()
+        under[t] = u.blob()
+    for run_payload_ in payload.values():
+        # the tables, model figures and case notes are text that packs about four to one (G51c)
+        parts = _clean({k: run_payload_.pop(k) for k in PACKED_TEXT})
+        run_payload_["text"] = pk.packed(
+            json.dumps(
+                parts, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+            ).encode()
+        )
     summary = {
         rid: _clean(n["stats"].drop(columns=["legs"]).to_dict("records"))
         for rid, n in numbers.items()
@@ -1327,13 +1425,16 @@ def build(
         f"{body_html(dlv, text, stamp, compare_html(dlv, numbers) if dlv.compare is not None else '')}"
         f'<script type="application/json" id="build-stamp">{_dumps(_clean(stamp))}</script>'
         f'<script type="application/json" id="numbers">{_dumps(summary)}</script>'
-        f'<script>const PLOTLY="{b64gz(get_plotlyjs().encode())}";const PAGE={_dumps(_clean(payload))};'
+        f'<script>const B85="{pk.ALPHABET}";const PLOTLY="{pk.packed(get_plotlyjs().encode())}";'
+        f"const KINDS={_dumps([[k, v.per, int(v.log)] for k, v in pk.KINDS.items()])};"
+        f"const UNDER={_dumps(under)};const PAGE={_dumps(_clean(payload))};"
         f"{(STATIC / 'page.js').read_text(encoding='utf-8')}</script></body></html>\n"
     )
     size = len(page.encode()) / 1024
     if size > MAX_KB:
         raise BuildError(
-            f"page is {size:,.0f} KB, above {MAX_KB:,} KB: raise sample_every or drop books from the page"
+            f"page is {size:,.0f} KB, above {MAX_KB:,} KB: sample the per-underlying view less often "
+            "(sample_every), list fewer position_fields or drop books from the page"
         )
     target = Path(out) if out else dlv.folder / "deliverable.html"
     target.write_text(page, encoding="utf-8")
