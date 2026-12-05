@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-05: research lead — ML process guide, B4 draw-count rule reworded to the half-width (DX84, found by the literature check)
+# 2026-12-05: research lead — ML process guide: B4 draw-count rule reworded to the half-width (DX84); intuition in plain words with every method (DX85)
 # 2026-12-05: researcher ml-lit-basis — literature basis for the ML research process, every citation checked (DX83): docs/guides/ml_research_literature.md
 # 2026-12-05: research lead — ML process guide: AUC within ETF and test year, label-built features in a negative control (DX82, from the G55 negative-control stops)
 # 2026-12-05: research lead — ML research process (DX80) and results-page deliverable (DX79) written into docs/guides/ml_research_process.md; CLAUDE.md rule on keeping docs in step with workflow changes (DX81)
@@ -3339,6 +3339,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `docs/guides/ml_research_process.md` (B4), `docs/guides/ml_research_literature.md` (the row on this
   rule), `docs/plans/2026-12-01_research_team_design.md` (section 14: DX82 to DX84); the researcher manual outside the
   repo carries the same sentence.
+- Same session, owner (DX85): "这些方法论，应该每次都附上直觉型的理解，我有些看不太懂". New rule in the process guide (results-page
+  rules) and the researcher manual: a method, statistic or control never stands alone; one or two plain sentences with a
+  number from the study come first. `docs/guides/ml_research_literature.md` gains the section 直觉理解 (in Chinese):
+  labels, models and weights, controls, importance and evaluation, each in plain words with G55's own numbers.
 - Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)

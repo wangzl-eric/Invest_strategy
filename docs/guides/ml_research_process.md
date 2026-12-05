@@ -99,6 +99,12 @@ Rules for the page:
   nothing; if a package is missing from the env, stop and say which.
 - Labels as in DX69: "backtest, not holdings, not advice". The lead publishes the page as a private artifact and sends
   the owner the link; you only write the file.
+- Intuition with every method (owner decision DX85, 2026-12-05: "这些方法论，应该每次都附上直觉型的理解"). A method,
+  statistic or control never stands alone as a name or a formula. Where it first appears on the page, and in
+  `eda_ml.md`, `controls.md`, the report and the share report, give one or two plain sentences before the technical
+  text: what it measures, why it is done this way, and one number from this study that shows it. An everyday
+  comparison is welcome when it is accurate. The standing list is in `docs/guides/ml_research_literature.md`
+  (section 直觉理解); reuse it and add to it when a study brings a new method.
 
 ## ML research process (owner decision DX80, 2026-12-05)
 Owner, 2026-12-05: "请学习参照其他几个机器学习notebook，完善机器学习的EDA和模型检验和结果评估的research流程". Drawn from the

@@ -244,7 +244,7 @@ outcome and every card the theme wrote; the researcher adds a card in the card's
 `python -m alpha_research.lead deliverable --theme <theme> --level final` checks the outcome, the memo or the
 proposal, and the share report.
 
-## 14. Decisions of 2026-12-05 (DX77 to DX84)
+## 14. Decisions of 2026-12-05 (DX77 to DX85)
 <!-- 2026-12-05: added by the research lead. -->
 - **DX77.** Every researcher session runs on Opus 5.5 at max effort; zelin-mode reaches researchers through the
   `CLAUDE.md` import. This replaces "Sonnet or Opus per theme" in section 2.
@@ -258,3 +258,5 @@ proposal, and the share report.
   `docs/guides/ml_research_literature.md`.
 - **DX84.** The B4 draw-count rule reads: each side of the band is at least 2.5 standard errors of the mean across
   draws (the first wording did not say full width or half-width).
+- **DX85.** Every method, statistic or control comes with its intuition in plain words wherever it is reported; the
+  standing list is the section 直觉理解 of `docs/guides/ml_research_literature.md`.
