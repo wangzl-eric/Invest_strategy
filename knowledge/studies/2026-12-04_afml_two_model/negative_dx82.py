@@ -56,6 +56,7 @@ TIMING = DATA / "controls_dx82_timing.json"
 B5_ROWS = DATA / "controls_b5.csv"
 B5_SUMMARY = DATA / "controls_b5_summary.csv"
 CHAIN = "run_controls.py|controls.py insample"  # jobs this one queues behind
+M2_SUMMARY = "controls_planted_m2_summary.csv"  # the chain's last stopping lines (run_controls.py)
 
 
 def within_etf_year_auc(
@@ -468,12 +469,33 @@ def timing(path: str) -> None:
     print(took)
 
 
+def chain_ok(r: pd.DataFrame) -> bool:
+    """Model two's stopping lines pass under both labels: the two IC 0 lines and the per-ETF line, three rows
+    a label (the rule of ``run_controls.planted_ok``; a missed date-level line is "below detection").
+    """
+    for label in base.LABELS:
+        x = r[r["label"] == label]
+        must = x[(x["ic"] == 0) | ((x["kind"] == "etf") & (x["ic"] > 0))]
+        if len(must) != 3 or not must["pass"].all():
+            return False
+    return True
+
+
+def chain_passed() -> bool:
+    return (DATA / M2_SUMMARY).exists() and chain_ok(loader.results(M2_SUMMARY))
+
+
 def queue(path: str, workers: str = "6", with_b5: str = "yes") -> None:
-    """After the jobs already running: L-cash, then L-drift only if every L-cash row passed, then B5 unless
-    ``with_b5`` is "no" (when its timing puts the whole set past 12 hours, the lead decides first).
+    """After the step 8 chain, and only if it ended with model two's lines passing: L-cash, then L-drift only
+    if every L-cash row passed, then B5 unless ``with_b5`` is "no". A failed row anywhere stops the queue
+    (lead 2026-12-05 23:12 SGT; plan.md s.12 AQ).
     """
     while subprocess.run(["pgrep", "-f", CHAIN], capture_output=True).returncode == 0:
         time.sleep(60)
+    if not chain_passed():
+        sys.exit(
+            "stop: the step 8 chain did not end with model two's lines passing (plan.md s.12 AQ)"
+        )
     for label in base.LABELS:
         control(path, label, workers)
         if not summary().get(label):
@@ -504,6 +526,21 @@ def selftest() -> None:
     assert abs(within_etf_year_auc(col, year, y, y.astype(float), w)[0] - 1) < 1e-12
     y2 = np.where(col == 0, 1, y)  # ETF 0 has no -1: its 4 strata are skipped
     assert within_etf_year_auc(col, year, y2, flat, w)[2] == 4
+
+    n = len(base.LABELS)
+    lines = pd.DataFrame(
+        {
+            "label": np.repeat(base.LABELS, 4),
+            "kind": ["date", "etf", "etf", "date"] * n,
+            "ic": [0, 0, 0.05, 0.10] * n,
+            "pass": [True, True, True, False] * n,
+        }
+    )
+    assert chain_ok(lines)  # a missed date-level IC 0.10 line does not stop the queue
+    assert not chain_ok(lines.assign(**{"pass": [True, False, True, True] * n}))
+    assert not chain_ok(
+        lines[lines["label"] == base.LABELS[0]]
+    )  # the second label never ran
 
     built = items.made_up_built()
     data, classes = built["data"], built["classes"]
