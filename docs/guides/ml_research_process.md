@@ -1,6 +1,7 @@
 # ML research process and deliverables
 
 <!-- 2026-12-05: created by the research lead (owner decisions DX69, DX79, DX80, DX81). -->
+<!-- 2026-12-05: AUC is read within ETF and test year; label-built features in a negative control (DX82). -->
 
 How a machine-learning study is run and handed over in this repo: the three research stages (ML EDA, model
 validation, result evaluation; DX80) and the deliverable (the results page, DX79, which contains the DX69 pack).
@@ -52,8 +53,11 @@ Every ML backtest now ships one results page, `deliverable/deliverable.html` in 
 The DX69 pack (stacked chart, statistics table, key-event case studies) is sections 3 and 4 of this page.
 
 1. **Model quality, out of sample only.** One table per model and label, by walk-forward year and pooled:
-   - AUC: pooled and within-ETF (each ETF's own AUC, uniqueness-weighted mean); for a three-class model the AUC of
-     P(+1) minus P(-1) between the +1 and -1 events, plus the one-vs-rest macro AUC.
+   - AUC: pooled, and within ETF and test year (one stratum is one ETF's events in one test year; uniqueness-weighted
+     mean over strata; strata lacking a class are skipped and counted). An AUC that pools an ETF's test years reads
+     below 0.5 with no leak when the score absorbs earlier years (0.44 in G55), so it is never the headline. For a
+     three-class model the AUC of P(+1) minus P(-1) between the +1 and -1 events, plus the one-vs-rest macro AUC.
+     Each AUC sits next to the base-rate reference and the shuffled-label value computed the same way (DX82).
    - F1 with precision and recall: macro-F1 and per-class values with the confusion matrix for a multi-class model; for
      a meta-label (bet or no bet) model, F1 at the threshold the plan fixed. (lead) F1 has no natural zero, so each F1
      sits next to two references: the same model on the shuffled labels of the negative control, and a predictor that
@@ -125,14 +129,18 @@ three stages in this order. Each stage ends in a file; the next stage starts whe
   read below its line is marked "below detection power" wherever it later appears; the per-ETF line stops the run.
 - B4 Negative control: shuffled labels through the full walk-forward. Check the instrument first: a predictor that
   knows only each ETF's past class shares must read the null centre on the same shuffles (0.495 to 0.505 for AUC). The
-  line applies to the within-ETF metric. Use enough draws that the band is at least 2.5 standard errors wide.
+  line applies to the metric within ETF and test year (DX82). A feature built from past labels that updates inside a
+  stratum (a running hit rate) pulls the null centre down by itself: leave it out of the control's model, cover it
+  with a code check (every label it uses ended before t; changing later labels changes no earlier value), and report
+  the full model's shuffled-label value as a reference without a line. Before redesigning a failed control, separate
+  the candidate causes on synthetic data. Use enough draws that the band is at least 2.5 standard errors wide.
 - B5 Importance on noise: permutation importance on shuffled labels gives the noise band; importance is read against it.
 - B6 Two model types, one linear and one tree. A read counts only when both agree.
 - B7 Stop rules are written before the run. A failed control stops the run: no retuning. Fixing an instrument once
   needs the lead; a second redesign needs the owner. A relaxed self-check goes into the plan with its numbers.
 
 **Stage C. Result evaluation** (the one real read). Files: the result tables, `report.md`, the DX79 page.
-- C1 Fixed reading order: model quality (AUC within ETF and pooled, F1 with its references, calibration), importance by
+- C1 Fixed reading order: model quality (AUC within ETF and test year and pooled, F1 with its references, calibration), importance by
   family against the noise band, positions, then the book.
 - C2 Every number sits next to its references: its percentile in the noise world, the shuffled-label value, the
   no-model baselines of A5, and a random gate with the same keep ratio per side.
