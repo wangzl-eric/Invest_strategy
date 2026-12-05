@@ -2,6 +2,7 @@
 
 <!-- 2026-12-05: created by the research lead (owner decisions DX69, DX79, DX80, DX81). -->
 <!-- 2026-12-05: AUC is read within ETF and test year; label-built features in a negative control (DX82). -->
+<!-- 2026-12-05: pointer to the literature basis, docs/guides/ml_research_literature.md (DX83). -->
 
 How a machine-learning study is run and handed over in this repo: the three research stages (ML EDA, model
 validation, result evaluation; DX80) and the deliverable (the results page, DX79, which contains the DX69 pack).
@@ -16,6 +17,9 @@ tilt against timing), `knowledge/studies/2026-12-04_afml_walkthrough/` (the full
 `knowledge/studies/2026-12-04_afml_features/` (family reads, matched baselines).
 
 Order of work: plan before data, then stages A, B and C of "ML research process", then the results page.
+
+Literature basis (DX83): `docs/guides/ml_research_literature.md` gives the checked sources behind each step, the
+numbers that are this repo's own choices, and the known weaknesses.
 
 ## Backtest deliverables (owner decision DX69, 2026-12-04)
 Owner, 2026-12-04: "机器学习的回测deliverable需要有以下几个：1.  Stacked Chart showing 1）Return overlaying over benchmark like SPY 2）持仓action overtime for each asset over time 3）key event vertical band for indications 2. Statistics like SR， MDD 3. key event case studies before and after。可以用backtrader的plot或者quantstats的plot"; answers "SPY + 同一批 ETF 等权持有 (Recommended)", "按实际仓位，不加杠杆 (Recommended)", "按规则：SPY 从高点跌超 15% 的每一段 (Recommended)".
@@ -95,6 +99,12 @@ Rules for the page:
   nothing; if a package is missing from the env, stop and say which.
 - Labels as in DX69: "backtest, not holdings, not advice". The lead publishes the page as a private artifact and sends
   the owner the link; you only write the file.
+- Intuition with every method (owner decision DX85, 2026-12-05: "这些方法论，应该每次都附上直觉型的理解"). A method,
+  statistic or control never stands alone as a name or a formula. Where it first appears on the page, and in
+  `eda_ml.md`, `controls.md`, the report and the share report, give one or two plain sentences before the technical
+  text: what it measures, why it is done this way, and one number from this study that shows it. An everyday
+  comparison is welcome when it is accurate. The standing list is in `docs/guides/ml_research_literature.md`
+  (section 直觉理解); reuse it and add to it when a study brings a new method.
 
 ## ML research process (owner decision DX80, 2026-12-05)
 Owner, 2026-12-05: "请学习参照其他几个机器学习notebook，完善机器学习的EDA和模型检验和结果评估的research流程". Drawn from the
@@ -133,7 +143,8 @@ three stages in this order. Each stage ends in a file; the next stage starts whe
   stratum (a running hit rate) pulls the null centre down by itself: leave it out of the control's model, cover it
   with a code check (every label it uses ended before t; changing later labels changes no earlier value), and report
   the full model's shuffled-label value as a reference without a line. Before redesigning a failed control, separate
-  the candidate causes on synthetic data. Use enough draws that the band is at least 2.5 standard errors wide.
+  the candidate causes on synthetic data. Use enough draws that each side of the band (from the null centre to the line) is at least 2.5 standard errors of the
+  mean across draws (DX84).
 - B5 Importance on noise: permutation importance on shuffled labels gives the noise band; importance is read against it.
 - B6 Two model types, one linear and one tree. A read counts only when both agree.
 - B7 Stop rules are written before the run. A failed control stops the run: no retuning. Fixing an instrument once
