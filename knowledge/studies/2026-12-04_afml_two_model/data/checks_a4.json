@@ -1,0 +1,205 @@
+{
+ "window": [
+  "2006-01-01",
+  "2021-12-31"
+ ],
+ "etf_days": 360376,
+ "side_long_share": 0.6554071303305437,
+ "side_missing": 0.0,
+ "families": {
+  "A": {
+   "within_mean_abs": 0.37320955660272565,
+   "across_mean_abs": 0.1417848073219346
+  },
+  "B": {
+   "within_mean_abs": 0.20415957128907658,
+   "across_mean_abs": 0.1491938617914398
+  },
+  "C": {
+   "within_mean_abs": 0.06801340856660039,
+   "across_mean_abs": 0.11008385231162456
+  },
+  "D": {
+   "within_mean_abs": 0.16929135256308062,
+   "across_mean_abs": 0.13276790764821397
+  },
+  "E": {
+   "within_mean_abs": 0.1621223481618607,
+   "across_mean_abs": 0.08447472549882716
+  },
+  "F": {
+   "within_mean_abs": 0.23750802015610367,
+   "across_mean_abs": 0.06462643616822293
+  },
+  "H": {
+   "within_mean_abs": 0.22669444013128373,
+   "across_mean_abs": 0.11705357575614621
+  },
+  "I": {
+   "within_mean_abs": 0.27609821114234007,
+   "across_mean_abs": 0.09248119491771273
+  },
+  "J": {
+   "within_mean_abs": null,
+   "across_mean_abs": 0.021697223436166944
+  }
+ },
+ "pairs_at_or_above": 0.7,
+ "pairs": [
+  {
+   "a": "mom21",
+   "b": "macd8_24",
+   "rho": 0.915
+  },
+  {
+   "a": "mom21",
+   "b": "macd16_48",
+   "rho": 0.719
+  },
+  {
+   "a": "mom21",
+   "b": "fracdiff",
+   "rho": 0.724
+  },
+  {
+   "a": "mom63",
+   "b": "mom126",
+   "rho": 0.706
+  },
+  {
+   "a": "mom63",
+   "b": "macd16_48",
+   "rho": 0.892
+  },
+  {
+   "a": "mom63",
+   "b": "macd32_96",
+   "rho": 0.858
+  },
+  {
+   "a": "mom63",
+   "b": "stretch",
+   "rho": 0.811
+  },
+  {
+   "a": "mom63",
+   "b": "fracdiff",
+   "rho": 0.706
+  },
+  {
+   "a": "mom126",
+   "b": "mom252",
+   "rho": 0.708
+  },
+  {
+   "a": "mom126",
+   "b": "macd16_48",
+   "rho": 0.715
+  },
+  {
+   "a": "mom126",
+   "b": "macd32_96",
+   "rho": 0.898
+  },
+  {
+   "a": "mom126",
+   "b": "high252",
+   "rho": 0.719
+  },
+  {
+   "a": "mom126",
+   "b": "stretch",
+   "rho": 0.937
+  },
+  {
+   "a": "mom252",
+   "b": "mom12_1",
+   "rho": 0.967
+  },
+  {
+   "a": "mom252",
+   "b": "macd32_96",
+   "rho": 0.723
+  },
+  {
+   "a": "mom252",
+   "b": "stretch",
+   "rho": 0.778
+  },
+  {
+   "a": "macd8_24",
+   "b": "macd16_48",
+   "rho": 0.855
+  },
+  {
+   "a": "macd8_24",
+   "b": "fracdiff",
+   "rho": 0.745
+  },
+  {
+   "a": "macd16_48",
+   "b": "macd32_96",
+   "rho": 0.864
+  },
+  {
+   "a": "macd16_48",
+   "b": "high252",
+   "rho": 0.704
+  },
+  {
+   "a": "macd16_48",
+   "b": "stretch",
+   "rho": 0.826
+  },
+  {
+   "a": "macd16_48",
+   "b": "fracdiff",
+   "rho": 0.707
+  },
+  {
+   "a": "macd32_96",
+   "b": "high252",
+   "rho": 0.739
+  },
+  {
+   "a": "macd32_96",
+   "b": "stretch",
+   "rho": 0.955
+  },
+  {
+   "a": "high252",
+   "b": "stretch",
+   "rho": 0.805
+  },
+  {
+   "a": "high252",
+   "b": "fracdiff",
+   "rho": 0.74
+  },
+  {
+   "a": "stretch",
+   "b": "fracdiff",
+   "rho": 0.778
+  },
+  {
+   "a": "carry_rank",
+   "b": "carry_mean",
+   "rho": 0.786
+  },
+  {
+   "a": "vr21",
+   "b": "vr63",
+   "rho": 0.783
+  },
+  {
+   "a": "ln_vix",
+   "b": "rr25_30",
+   "rho": -0.85
+  },
+  {
+   "a": "vix_term",
+   "b": "term_slope",
+   "rho": -0.837
+  }
+ ]
+}
