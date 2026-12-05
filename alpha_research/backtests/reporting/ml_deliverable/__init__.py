@@ -16,6 +16,10 @@ The page's curves are packed (G51c, :mod:`.pack`): each value rounded to a step 
 gzipped and written as base-85 text; one underlying is inflated when it is selected. At G55's size (104 ETFs, two
 labels, five books, every model output at weekly points) the page is about 6,900 KB against the 10,000 KB cap.
 
+In the per-underlying view each model output reads on the axis of its scale (G51d): probabilities and the bet size
+0 to 1, direction -1/0/+1, annual volatility in %, each sub-panel with its intuition line. ``daily.csv.gz`` is
+written with no gzip time (``schema.GZIP``), so a folder rebuilt from the same data keeps its input hash.
+
 Schema and rules: ``docs/guides/ml_deliverable_builder.md``.
 """
 

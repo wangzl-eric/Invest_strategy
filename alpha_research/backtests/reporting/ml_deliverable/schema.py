@@ -33,6 +33,9 @@ SCHEMA = "ml_deliverable/1"
 KINDS = ("pack", "ml")
 BENCHMARKS = ("spy", "equal_weight")
 DAILY_NAMES = ("daily.csv.gz", "daily_actual.csv.gz")
+#: gzip with no time in its header (PP-126): the same table written twice has the same bytes, so the input hash
+#: moves only when the data do
+GZIP = {"method": "gzip", "mtime": 0}
 SERIES_FIELDS = ("total", "gross", "net")
 EVENT_KEYS = (
     "id",
@@ -47,6 +50,7 @@ EVENT_KEYS = (
     "clipped_start",
     "clipped_end",
 )
+#: the model outputs the per-underlying view can draw, each on the axis of its scale (page.UNDER_PANEL, G51d)
 POSITION_FIELDS = ("target_weight", "direction", "p_m1", "q", "size", "sigma", "trade")
 FORMATS = ("num", "num3", "pct", "pct2", "int")
 INPUTS_PREFIX = "data/ml_deliverables/"
@@ -630,6 +634,13 @@ def load_run(run_dir: Path, kind: str = "pack") -> Run:
     names = set(assets["asset"])
     weights = {b.id: _weights(run_dir, meta, b, daily, names) for b in books}
     for f in meta.get("position_fields") or []:
+        # the page draws each field on the axis of its scale, with that panel's intuition line (G51d, DX85)
+        if f not in POSITION_FIELDS:
+            _fail(
+                meta_path,
+                f"position field '{f}' has no panel on the page (known: {', '.join(POSITION_FIELDS)}); a new one "
+                "needs its scale in page.UNDER_PANEL and an intuition line",
+            )
         if not any(f in w.columns for w in weights.values()):
             _fail(meta_path, f"position field '{f}' is in no book's weights file")
     run = Run(run_dir, meta, daily, assets, books, benchmarks, weights)
@@ -936,6 +947,7 @@ __all__ = [
     "Book",
     "Deliverable",
     "FORMATS",
+    "GZIP",
     "INPUTS_PREFIX",
     "InputsCheck",
     "KINDS",

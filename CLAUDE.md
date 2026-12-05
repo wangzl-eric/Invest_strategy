@@ -52,6 +52,7 @@ python -m alpha_research.backtests.reporting.ml_deliverable validate <study>/del
 python -m alpha_research.backtests.reporting.ml_deliverable build <study>/deliverable     # deliverable.html, <= 10,000 KB
 #   large inputs stay out of git (G51b): run.json inputs_dir under data/ml_deliverables/, build writes inputs_manifest.json
 #   curves packed to a step the page states (G51c): run.json sample_every "week" keeps every weekly trade on the chart
+#   model outputs on one sub-panel per scale, each with its intuition line (G51d); write .csv.gz with mtime=0 (schema.GZIP)
 python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable    # the lead's check of the page
 
 # EDA before a screen (UP-21, DX42): cards IDEA-063+ (alpha / conditioner); plan committed before any data
