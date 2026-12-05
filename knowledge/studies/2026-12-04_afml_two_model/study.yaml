@@ -1,0 +1,43 @@
+# 2026-12-04: created by researcher afml-etf-meta, assignment G55 (owner decisions DX72-DX74). Knowledge study: no card, no trial.
+id: 2026-12-04_afml_two_model
+date: 2026-12-04
+title: "Two-model ML on 104 core ETFs: direction and bet size"
+question: "Can an ML direction model on the 104 core ETFs beat the ungated time-series momentum rule on return and on tail, and does a separate bet-size model trained on its out-of-sample calls add to it?"
+status: active
+data_cutoff: 2025-09-30
+inputs:
+  - name: daily bars of the 104 core ETFs (config/universe/core_etfs.yaml, role core)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: "verify WARN, owner sign-off 2026-11-18; so far only presence read, for the sample count"
+  - name: ETF distributions (carry)
+    dataset: yfinance/corporate_actions/etf_us/1d
+    check: unverified
+    note: "re-ingested 2026-11-29 with no verify since; compared with the tr_index/close gap before use"
+  - name: FRED yields, spreads, VIX, dollar (PIT)
+    dataset: fred/macro/global/native
+    check: verified
+    note: "through the research facade; ICE BofA OAS excluded (FRED-KI-1)"
+  - name: CME futures chain settles (commodity carry)
+    dataset: databento/futures_chain/cme/1d
+    check: unverified
+    note: "from 2010-06-07, frozen at 2026-10-23; settles read directly (FUT-KI-5); sign-off status to confirm in the code step"
+  - name: EIA NYMEX energy nearby contracts
+    dataset: eia/futures_chain/nymex_energy_nearby/1d
+    check: unverified
+    note: "pre-2010 energy carry only; ends 2024-04-05; status to confirm in the code step"
+  - name: ES options constant-maturity IV features
+    dataset: features/options/iv_cm/cme_es/1d
+    check: unverified
+    note: "from 2010-06-07; status to confirm in the code step"
+  - name: US macro release calendar
+    dataset: official/events/us_macro/native
+    check: unverified
+    note: "availability stamps used; status to confirm in the code step"
+report: null
+ideas: []
+verdict: ""
+next_step: "plan committed before any data run; code steps start from origin/main after PR #206 merges; positive controls before any real read"
+notes: >-
+  Exploratory (DX72-DX74). Training and reads on data to 2021-12-31; 2022-01..2025-09 is seen data, shown once at
+  the end. Looks are logged in plan.md s.14.

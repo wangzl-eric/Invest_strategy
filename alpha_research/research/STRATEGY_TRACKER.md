@@ -1,6 +1,8 @@
 # Strategy Tracker
 # 2026-12-05: research lead — ML process guide: AUC within ETF and test year, label-built features in a negative control (DX82, from the G55 negative-control stops)
 # 2026-12-05: research lead — ML research process (DX80) and results-page deliverable (DX79) written into docs/guides/ml_research_process.md; CLAUDE.md rule on keeping docs in step with workflow changes (DX81)
+# 2026-12-05: RF-TEAM G55 (researcher afml-etf-meta) — step 8 controls: negative control stopped twice (low centre from pooling walk-forward test years), DX80 A4 run, A5/A6/B2/B5 and DX79 outputs written before any real fit
+# 2026-12-04: RF-TEAM G55 (researcher afml-etf-meta) — plan for two independent ML models, direction and bet size, on the 104 core ETFs (DX72-DX74), committed before any data run
 # 2026-12-04: RF-TEAM G52 (researcher afml-etf-meta) — richer features and stronger primaries for the AFML meta-label (DX70): 3 of 15 family reads pass, the portfolio does not improve
 # 2026-12-04: RF-TEAM G53 (researcher drawdown-leaders) — drawdown early-warning scan (DX71): 1 of 174 candidates passed discovery, not confirmed; no card, no trial
 # 2026-12-04: RF-TEAM G50 (researcher afml-etf-meta) — G49 redrawn to the DX69 deliverable standard (actual positions vs SPY and equal-weight hold, 10 SPY 15% down legs): no book beats the hold on Sharpe; at $100k the sized books are eaten by the per-order minimum fee; no card, no trial
@@ -3320,3 +3322,102 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Dollar addendum (lead amendment 1, received after discovery and confirmation and later voided by the lead; post hoc description): the broad dollar does not move first; all four transforms alarm less often than shifted alarms before onsets (p_S 0.96-1.00, 2007-2013 only).
 - Files: knowledge/studies/2026-12-04_drawdown_leaders/
 - Status: COMPLETE
+
+## AFML two-model ML (theme afml-etf-meta, G55, DX72-DX74)
+
+### 2026-12-04 — RF-TEAM G55: plan for two-model ML, direction and bet size (researcher afml-etf-meta)
+- Plan committed before any return or label data: daily predictions on the 104 core ETFs (360,376 ETF-days, 2006-2021, counted from data presence only), triple-barrier direction under two labels (against cash, against the ETF's own drift), a separate bet-size model on out-of-sample calls, weekly trading, planted controls with stop rules before any real read
+- Files: knowledge/studies/2026-12-04_afml_two_model/ (plan.md, study.yaml, count_sample.py, data/sample_count.json)
+- Status: IN PROGRESS (code steps wait for PR #206)
+
+### 2026-12-04 — G55 code steps 1-2: labels built, scale check stops on one feature
+- Lead answered plan s.12 A-D; merged the G52 branch (#206) into this branch to reuse its code.
+- Step 1: sampling and both direction labels (`base.py`), self-tested against a plain loop; label counts only on real data.
+- Step 2, family (A) (`features_a.py`): the (G) check stops on the distance to the 252-day high (ratio 1.49, band 0.8-1.25). No threshold or definition changed; waiting for the lead. No model, no read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{base.py,features_a.py,plan.md,data/}
+- Status: [BLOCKED]
+
+### 2026-12-04 — G55 code step 2: high252 settled, more families, scale check stops on csw
+- Lead chose the ETF's own expanding z-score for the distance to the 252-day high; (G) ratio 1.49 -> 1.16, passes.
+- Families (C), (F), (I), (J) built and pass (G)/(K) (`features_c.py`).
+- Families (D) and the (H) ETF effect built (`features_d.py`); (G) stops on `csw` (ratio 1.44, 1.05 on made-up data). Nothing changed; waiting for the lead.
+- Not built: (B) carry and value, (E) market state, models, step 8 controls. No model fitted, no read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_a.py,features_c.py,features_d.py,plan.md,data/}
+- Status: [BLOCKED]
+
+### 2026-12-04 — G55 code step 2 done: all feature families built and checked
+- Standing rule from the lead: a return-like feature that fails (G) gets one own-z conversion, then is dropped. `csw` and `value` pass after it; `carry` fails twice and is dropped.
+- Families (E) and (B) built. DGS7 and DGS3MO are not in the lake (not substituted).
+- Not built: models, step 8 controls. No model fitted, no read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,features_e.py,plan.md,data/}
+- Status: [IN PROGRESS]
+
+### 2026-12-04 — RF-TEAM G55: one data loader for the study (lead follow-ups after #206 merged)
+- Merged origin/main (#206) into G55. All study reads now go through `loader.py`, which cuts at the clock (never past 2025-09-30) and asserts before returning; its self-test fails if another module reads data. Loaded data and saved checks are unchanged.
+- Data need: FRED DGS7 and DGS3MO (free) are not in the lake; no substitute.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{loader.py,base.py,count_sample.py,features_b.py,features_e.py,plan.md}
+- Status: [IN PROGRESS]
+
+### 2026-12-04 — RF-TEAM G55: carry kept as its rank within the class
+- Lead decision: the owner named the carry family (DX72), so it gets one more form before any drop: rank of carry/sigma within the class, with `carry_mean` as the expanding mean of that rank. (G) 0.97 and (K) pass on real data; kept.
+- Caveat: on made-up data where carry is unrelated to volatility the rank form reads 0.64, outside the band. Passing (G) does not show the rank is free of volatility information.
+- No label read, no model fitted. Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,plan.md,data/checks_b.json}
+- Status: [IN PROGRESS]
+
+### 2026-12-05 — RF-TEAM G55: carry rank is still tied to volatility
+- Cross-sectional Spearman correlation of `carry_rank` with the ETF's sigma, 2006-2021: mean -0.35, 10th to 90th percentile of dates -0.50 to -0.16. A description only, no threshold; no label read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{features_b.py,plan.md,data/checks_b.json}
+- Status: [IN PROGRESS]
+
+### 2026-12-05 — RF-TEAM G55: model one code and planted controls started
+- Feature panel, three-class model and the step 8 planted-column controls are written; self-tests pass. One fold fit was timed with permuted labels; the full control suite is estimated at about 7 hours wall time, under the 12-hour line.
+- No real read: the planted controls write only the synthetic column's importance.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{panel.py,model.py,controls.py,loader.py,plan.md}
+- Status: [IN PROGRESS]
+
+### 2026-12-05 — RF-TEAM G55: remaining step 8 controls written and smoke-tested
+- (H), (I), (J) and negative controls, model two and its controls, and a chain that stops at a failed control. All paths smoke-tested on small made-up data under both labels; definitions recorded in the study plan before any of these runs.
+- Written down before running: under the cash label, shuffling dates keeps each ETF's own hit rate, so the negative control's AUC line may fail without any leak. The line is not changed.
+- Lead change at 01:13 SGT, before any negative-control draw ran: for both labels the unchanged AUC line now applies to the within-ETF AUC (between each ETF's own up and down events, uniqueness-weighted over ETFs; ETFs lacking a sign skipped and counted); the pooled AUC is reported with no line. The line above about failing without a leak is replaced by this (plan s.12 U).
+- No real read. Files modified: knowledge/studies/2026-12-04_afml_two_model/{controls_items.py,model_two.py,run_controls.py,controls.py,model.py,plan.md,data/}
+- Status: [IN PROGRESS]
+- 02:36 SGT: planted controls under the cash label finished (20 draws each). Per-ETF line passes (IC 0 detected 0/20, IC 0.05 detected 20/20). Date-level IC 0.10 detected 15/20, one short of the line: those readings are to be marked below detection power. Only the synthetic column was scored; no real read.
+- 04:03 SGT: planted controls under the drift label finished. Per-ETF line passes (IC 0 detected 0/20, IC 0.05 detected 20/20). Date-level IC 0 detected 1/20, IC 0.10 detected 14/20, below the line: market-state readings are below detection power under both labels. The chain moved on to the negative control.
+
+### 2026-12-05 — RF-TEAM G55: negative control fails under the drift label, chain stopped
+- Shuffled-label negative control, 20 draws each. Within-ETF AUC (line 0.49 to 0.51): cash logistic 0.4996, cash HGB 0.4948, drift HGB 0.4933, drift logistic 0.4886 (sd 0.0300, se 0.0067): that last row fails, on the low side. Timing-only Sharpe is within 0.25 in all four.
+- The chain stopped at 05:45 SGT as the plan requires. The line is unchanged and the failure stays on record; whether a low-side miss counts as a pass is an owner decision. No real read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{plan.md,data/controls_negative.csv,data/controls_negative_summary.csv}
+- Status: [BLOCKED]
+
+### 2026-12-05 — RF-TEAM G55: base-rate diagnostic of the failed negative control
+- Same 20 shuffles and yearly walk-forward. A predictor that only remembers each ETF's past up share reads within-ETF AUC 0.444 (cash) and 0.442 (drift), below 0.5 in all draws, so the statistic can sit below 0.5 with no leak.
+- Not shown: how much of the logistic's 0.4886 comes from this. If the no-leak centre is below 0.5, the 0.49 to 0.51 band is also loose on the upper side. The line is unchanged and the failure stays on record. No real read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{diag_negative.py,plan.md,data/}
+- Status: [BLOCKED]
+
+### 2026-12-05 — RF-TEAM G55: second negative-control design (owner-approved), prediction before the run
+- Owner (via the research lead, "听你的"): the 05:45 low-side miss does not count as a pass; redo the negative control with 21-session label blocks drawn with replacement, 60 new draws per label, after an instrument check (the base-rate-only predictor must average 0.495 to 0.505 under both labels). Lines unchanged; no third design without the owner.
+- Written before any new draw: a synthetic simulation (no data) gives the base-rate predictor 0.446 to 0.478 under both the old and the new shuffle, so the low reading comes mainly from pooling test years in an expanding walk-forward, not from fixed per-ETF totals. Prediction: the instrument check fails. The rule is unchanged: run it, and stop and report if it fails.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{negative_boot.py,controls_items.py,diag_negative.py,plan.md,data/controls_negative_boot_predict.csv}
+- Status: [IN PROGRESS]
+- 20:09 SGT: the instrument check failed as predicted. On the new shuffles the base-rate-only predictor reads within-ETF AUC 0.4442 (cash, se 0.0021) and 0.4456 (drift, se 0.0018), 60/60 draws below 0.5 under both labels, against the 0.495 to 0.505 line. The new negative control was not run. A third design needs the owner. No real read.
+- 20:13 SGT, post hoc and synthetic only (no data, no verdict changed): scoring within each ETF and test year puts a yearly-refit base rate at exactly 0.5, but a base rate updated as labels end (like the model's `etf_effect`, which the negative control rebuilds from the shuffled labels) reads 0.34 to 0.44 that way. Which third design to use is the owner's call.
+
+### 2026-12-05 — RF-TEAM G55: DX80 gaps before the first real fit (A4, B2 written, then run)
+- Lead (DX80): fill the ML-process gaps before any real fit; each written into plan.md before it runs. A4 (plan s.12 AD): per feature, the rank correlation with the primary side (G52's ungated tsmom side, my choice, flagged to the lead), with sigma, and the share of its variance between ETFs; feature families from a rank-correlation matrix; train dates, no labels. B2 (s.12 AE): the IC-0 planted draws again, fit and read in sample, next to the out-of-fold band. Neither is a look; no line, no verdict changed.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{eda_a4.py,controls.py,plan.md}
+- Status: [IN PROGRESS]
+- 20:23 SGT, A4 done (descriptive, no line): 7 features have a rank correlation of 0.5 or more with the tsmom side (mom252 0.81, mom12_1 0.78), so model two is read long and short separately; 7 features beyond the class dummies are mostly between-ETF (carry_mean 0.94, vol_mean 0.91, vr21 0.89) and are read as fixed tilts; 31 pairs at |rho| >= 0.7, 27 inside the momentum family, read as pairs.
+- 20:26 SGT: A5 (premia and no-model baselines: past class shares, the tsmom side alone, buy and hold, equal weight, equal risk, base-rate tilt book, model one alone, beta- and exposure-matched), A6 (power: per-ETF effective N about 26,500, IC 0.05 detected 20/20 with median z 6.9 to 9.2, so about IC 0.02 for 80% by linear scaling; date-level IC 0.10 only 15/20 and 14/20, below detection power), B5 (method; waits) and the DX79 saved-output list written into plan s.12 AG to AJ before any real fit.
+- 20:32 SGT, lead: diagnosis accepted; the third negative-control design goes to the owner with option B (within ETF and test year, the negative-control model without etf_effect, its construction checked in code) recommended; no version of the negative control runs until the owner's answer comes back. A4's primary side (G52 ungated tsmom) confirmed as a descriptive proxy. B5 runs after the chain, timed first, on the feature set of the chosen design. Merged origin/main (PR #209, DX81) into the branch; stage A closed in eda_ml.md (an index, no new run).
+
+### 2026-12-05 — RF-TEAM G55: third negative-control design (owner "B方案", DX82), written before any draw
+- Owner via the lead: the statistic becomes AUC within ETF and test year (uniqueness-weighted over strata; strata lacking a sign skipped and counted); the control model is model one without etf_effect and its flag; both labels, both models, the same 60 bootstrap shuffles; lines unchanged (0.49 to 0.51, timing Sharpe within 0.25). Before it runs: an assert and a tamper test on the etf_effect path, and the yearly base-rate predictor must read 0.5 under the new statistic. Reference only: the full model on 20 shuffles, with B5 on the same 20. Stop on any failing row; no fourth design without the owner. Stage C uses the same statistic.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/plan.md
+- Status: [IN PROGRESS]
+- 20:48 SGT: negative_dx82.py written and self-tested on made-up data (the new statistic on hand cases; the base-rate predictor reads 0.5; the etf_effect checks pass on the real code and catch a planted 3-session leak). A4 family summary corrected: vol_mean moved from (A) to (H) as plan step 3 defines it, recomputed from the saved matrix (A within 0.37 to 0.41, H 0.23 to 0.30).
+- 20:49 to 20:57 SGT: both pre-checks pass on the real data (plan s.12 AN). etf_effect: the slow rebuild from labels with p1 < t matches the code (max gap 1e-15) and the tamper test keeps every value up to t at all 36 cuts per label while moving later values. The yearly base-rate predictor reads exactly 0.5 under the within ETF and test-year AUC on all 120 real shuffles (old statistic on the same shuffles: 0.4442 / 0.4456). Look-log rows 18 to 20, none a look.
+- 23:05 SGT: B2 done (plan s.12 AO). In sample, HGB reads a date-shaped noise column as useful in 20/20 draws under both labels (mean 0.0075 to 0.0092), against 0/20 and 2/20 out of fold: a date-level column acts as a date identifier in sample. Importance is read out of fold only.
+- 23:08 SGT: timing (plan s.12 AP). One control draw with its reference took about 34 minutes single-process; one B5 draw (62 groups, 5 permutations, 5 folds, two models) was still running after 90 minutes. The whole set exceeds the 12-hour rule, so the control is queued behind the chain without B5 and B5 goes to the lead first. Look-log row 21, not a look.
+- 23:12 to 23:16 SGT, lead: B5 runs as written (20 shuffles per label, 62 groups, 5 permutations) after the control passes under both labels and before any real fit; the 12-hour rule is lifted for this queue. Timed: one control draw with its reference 2,077 s, one B5 draw 5,847 s, so about 7.7 h then 10.8 h on 6 workers. The queue (chain, control, B5) now refuses to start the control unless the chain ended with model two's stopping lines passing; requeued at 23:16. The B2 table goes on the results page next to the out-of-sample rule. Merged origin/main (PR #210, guide reads AUC within ETF and test year).

@@ -1,0 +1,5 @@
+label,model,auc_within,auc_pooled,etfs_used_min,etfs_skipped_max,timing_sharpe,draws,pass
+cash,hgb,0.4948,0.4963,104,0,-0.03816,20,True
+cash,logistic,0.4996,0.5022,104,0,-0.06442,20,True
+drift,hgb,0.4933,0.4953,103,1,-0.1079,20,True
+drift,logistic,0.4886,0.4953,103,1,-0.1127,20,False

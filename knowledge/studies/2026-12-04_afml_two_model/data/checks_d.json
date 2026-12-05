@@ -1,0 +1,31 @@
+{
+ "family": "D, H (ETF effect per label; mean of 252-day momentum)",
+ "dates": [
+  "2006-01-01",
+  "2021-12-31"
+ ],
+ "scale_ratio": {
+  "csw": 1.2244
+ },
+ "change_share": {
+  "sadf": 1.0,
+  "csw": 1.0,
+  "entropy": 0.7648,
+  "etf_effect_cash": 0.9801,
+  "etf_effect_drift": 0.98,
+  "mom252_mean": 1.0
+ },
+ "missing_share": {
+  "sadf": 0.0,
+  "csw": 0.0941,
+  "entropy": 0.0,
+  "etf_effect_cash": 0.0,
+  "etf_effect_drift": 0.0,
+  "mom252_mean": 0.0091
+ },
+ "etf_effect_spread": {
+  "cash": 0.0439,
+  "drift": 0.038
+ },
+ "stops": []
+}
