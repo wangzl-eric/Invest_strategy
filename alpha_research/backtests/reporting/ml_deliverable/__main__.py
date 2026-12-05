@@ -2,7 +2,7 @@
 
     python -m alpha_research.backtests.reporting.ml_deliverable validate <folder>
     python -m alpha_research.backtests.reporting.ml_deliverable build <folder> [--out PAGE] [--paths N]
-    python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder>
+    python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder> [--g55-size]
 
 Exit 0 done, 1 the folder breaks the schema or a page rule, 2 the command could not run.
 """
@@ -37,6 +37,11 @@ def main(argv=None) -> int:
         "synthetic", help="write the synthetic ML fixture (not a research result)"
     )
     p.add_argument("folder")
+    p.add_argument(
+        "--g55-size",
+        action="store_true",
+        help="G55's real size (104 ETFs, 2005-2025, two labels, five books): the page-size fixture",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -53,9 +58,9 @@ def main(argv=None) -> int:
                 f"OK: {done.path} {done.size_kb:,.0f} KB, inputs {done.inputs_sha256[:16]}"
             )
         else:
-            from .synthetic import make
+            from .synthetic import make, scale
 
-            print(f"OK: {make(Path(args.folder))}")
+            print(f"OK: {(scale if args.g55_size else make)(Path(args.folder))}")
     except (SchemaError, IntuitionError, BuildError) as exc:
         print(f"FAIL: {exc}")
         return 1

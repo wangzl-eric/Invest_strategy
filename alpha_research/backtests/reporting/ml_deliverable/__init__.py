@@ -12,6 +12,10 @@ One builder turns a folder of saved outputs (schema ``ml_deliverable/1``) into t
 Large inputs may stay out of git (G51b): a run's ``inputs_dir`` names a folder under the git-ignored
 ``data/ml_deliverables/``, and ``build`` writes ``inputs_manifest.json`` (file, rows, sha256) beside the page.
 
+The page's curves are packed (G51c, :mod:`.pack`): each value rounded to a step the page states, coded as whole steps,
+gzipped and written as base-85 text; one underlying is inflated when it is selected. At G55's size (104 ETFs, two
+labels, five books, every model output at weekly points) the page is about 6,900 KB against the 10,000 KB cap.
+
 Schema and rules: ``docs/guides/ml_deliverable_builder.md``.
 """
 

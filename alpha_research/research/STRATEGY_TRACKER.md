@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-06: RF-TEAM G51c (researcher ml-deliverable-builder) — the ML page at G55's size: curves packed to a stated step, the per-underlying view at weekly points with every field for every book, 6,902 KB against the 10,000 KB cap; no card, no trial
 # 2026-12-06: RF-TEAM G51b (researcher ml-deliverable-builder) — builder gaps found by G55's wiring: base-rate reference fixed per AUC stratum (DX82, refused if it moves), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest; schema stays ml_deliverable/1; no card, no trial
 # 2026-12-06: research lead — ML process guide: deliverables are built with the shared builder (G51 merged, PR #213)
 # 2026-12-06: RF-TEAM G51 (researcher ml-deliverable-builder) — shared ML-backtest deliverable builder: the DX69 pack and the DX79 results page from saved outputs, run-folder schema ml_deliverable/1; G50 rebuilt equal to its committed statistics; no card, no trial
@@ -3413,6 +3414,37 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/guides/ml_deliverable_builder.md`, `docs/guides/ml_research_literature.md` (three entries, one wording fix),
   `docs/guides/ml_research_process.md` (introduction, above the manual's mirror), `CLAUDE.md`, `docs/repo_layout.md`,
   `.gitignore`, this tracker. No data read beyond G50's committed outputs; no model fit.
+- Status: COMPLETE (PR open, not merged; the lead merges)
+
+### 2026-12-06 — RF-TEAM G51c: the ML page at G55's size, weekly points with every field (researcher ml-deliverable-builder; lead's request; DX79; no card, no trial)
+- Problem: at G55's real size (104 ETFs, 2006 to 2025-09, two labels, five books) the page with the per-underlying
+  view at every fifth session was 26.8 MB against the 10,000 KB cap; G55 got to 9.2 MB only with every 21st session and
+  two fields, which hides weekly trades. DX79 allows the book's trading frequency, weekly for G55.
+- Change: the page's curves are packed (`ml_deliverable/pack.py`). Each value is rounded to a step the page states
+  (price 0.0001 of its log, contributions and weights 0.01% NAV with a held weight never rounded to zero, `p_m1`, `q`,
+  `size` 0.001, `sigma` 0.1%, book equity 0.00001 of its log) and kept as whole steps: as changes, as the difference
+  from an earlier series, or for a cumulative contribution as its changes less weight × change in log price (integers
+  only, so the page script gets the same numbers). A series repeated across books or runs is kept once; zigzag varints,
+  gzip per underlying for all runs, base-85 text (an alphabet without `@`, so packed text never reads as an `@import`,
+  which the lead's check refuses). The heatmap is kept day-major as daily changes, the dates as gaps,
+  each run's tables, model figures and case notes as one packed text. The page inflates an underlying when it is
+  selected (14 ms in the app's browser), states every step and says the statistics and case tables come from the
+  unrounded outputs. `sample_every: "week"` keeps the last close of each calendar week; the page counts per book the
+  trades that fall between kept closes. The weight panel shows the target weight (dotted) beside the held weight
+  and marks reversals (◆, long to short or back with no flat close between) beside entries and exits: E057 in the
+  fixture is held from its listing on and reverses 199 times in one book, which the entry and exit markers alone never showed.
+- Size at G55's scale (`synthetic.scale`: 104 ETFs, 2005 to 2025-09, two labels, five weekly books, six model
+  outputs, a volatility estimate that moves daily): 6,902 KB with plotly.js 7.2 (Python 3.12 env), 6,425 KB with 5.18
+  (3.10), against 30,716 KB before at every fifth session; plotly.js 1,793 KB, per-underlying view 3,880 KB,
+  heatmaps 921 KB. Real G55 keeps five of the six outputs, so its page comes out smaller. A slow unit test builds the
+  fixture and fails above the cap.
+- Checks: one underlying (E057, label B, listed from 2011) opened in the app's browser and compared value for value
+  with the saved outputs at all 1,032 weekly points: every field within its step, blank where the outputs are blank,
+  and the chart draws the decoded values; no console message. G50 rebuilt with main's page code and with this
+  branch's: the numbers JSON is byte-identical and all 8 tables are equal; its page shrinks from 3,377 to 2,484 KB.
+- Files modified: `alpha_research/backtests/reporting/ml_deliverable/{pack (new),page,synthetic,__init__,__main__}.py`,
+  `static/page.js`, `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`, `CLAUDE.md`,
+  `docs/repo_layout.md`, this tracker. No study data read; no model fit.
 - Status: COMPLETE (PR open, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
