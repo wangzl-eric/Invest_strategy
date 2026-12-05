@@ -3361,3 +3361,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Status: [IN PROGRESS]
 - 02:36 SGT: planted controls under the cash label finished (20 draws each). Per-ETF line passes (IC 0 detected 0/20, IC 0.05 detected 20/20). Date-level IC 0.10 detected 15/20, one short of the line: those readings are to be marked below detection power. Only the synthetic column was scored; no real read.
 - 04:03 SGT: planted controls under the drift label finished. Per-ETF line passes (IC 0 detected 0/20, IC 0.05 detected 20/20). Date-level IC 0 detected 1/20, IC 0.10 detected 14/20, below the line: market-state readings are below detection power under both labels. The chain moved on to the negative control.
+
+### 2026-12-05 — RF-TEAM G55: negative control fails under the drift label, chain stopped
+- Shuffled-label negative control, 20 draws each. Within-ETF AUC (line 0.49 to 0.51): cash logistic 0.4996, cash HGB 0.4948, drift HGB 0.4933, drift logistic 0.4886 (sd 0.0300, se 0.0067): that last row fails, on the low side. Timing-only Sharpe is within 0.25 in all four.
+- The chain stopped at 05:45 SGT as the plan requires. The line is unchanged and the failure stays on record; whether a low-side miss counts as a pass is an owner decision. No real read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{plan.md,data/controls_negative.csv,data/controls_negative_summary.csv}
+- Status: [BLOCKED]
