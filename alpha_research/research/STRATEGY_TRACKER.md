@@ -3367,3 +3367,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - The chain stopped at 05:45 SGT as the plan requires. The line is unchanged and the failure stays on record; whether a low-side miss counts as a pass is an owner decision. No real read.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{plan.md,data/controls_negative.csv,data/controls_negative_summary.csv}
 - Status: [BLOCKED]
+
+### 2026-12-05 — RF-TEAM G55: base-rate diagnostic of the failed negative control
+- Same 20 shuffles and yearly walk-forward. A predictor that only remembers each ETF's past up share reads within-ETF AUC 0.444 (cash) and 0.442 (drift), below 0.5 in all draws, so the statistic can sit below 0.5 with no leak.
+- Not shown: how much of the logistic's 0.4886 comes from this. If the no-leak centre is below 0.5, the 0.49 to 0.51 band is also loose on the upper side. The line is unchanged and the failure stays on record. No real read.
+- Files modified: knowledge/studies/2026-12-04_afml_two_model/{diag_negative.py,plan.md,data/}
+- Status: [BLOCKED]
