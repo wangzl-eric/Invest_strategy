@@ -53,8 +53,12 @@ Charts: Plotly for the stacked chart, in one self-contained page of at most 10,0
 each asset its own panel, which is unreadable at this many assets.
 Labels: "backtest, not holdings, not advice". Say so when a read is descriptive or uses data already seen. Never
 mark which names the DX38 hold binds; give counts only.
-Until the shared builder (G51) is merged, build the pack in your study folder. After that, use the builder. For ML
-backtest deliverables, DX69 lifts DX21's reporting freeze.
+Build the pack and the ML results page with the shared builder (G51, merged 2026-12-06):
+`python -m alpha_research.backtests.reporting.ml_deliverable build <study>/deliverable` from a folder of saved outputs
+(schema `ml_deliverable/1`, files and commands in `docs/guides/ml_deliverable_builder.md`), then
+`python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable`. Write no page code in a
+study folder; a need the builder does not cover goes to the lead as a change to the builder. For ML backtest
+deliverables, DX69 lifts DX21's reporting freeze.
 
 ## ML results page (owner decision DX79, 2026-12-05; adds to DX69)
 Owner, 2026-12-05: "后面再会跑 ML模型，然后做出网页给我看AUC，F1-score， feature importance。详细介绍怎么从ML到目标仓位的推倒，然后画stacked chart of cum return，drawdown和仓位图（可互动per underlying ）… 如果好请更新deliverable format，请适当使用合适package来做图". The lead's additions are marked (lead).
