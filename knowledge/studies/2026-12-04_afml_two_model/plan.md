@@ -459,7 +459,7 @@
   8. **文件：** `data/controls_dx82.csv`（每次每个模型一行）、`controls_dx82_summary.csv`；检查 `data/checks_effect.json`、`data/controls_dx82_baserate.csv`；B5 `data/controls_b5.csv`、`controls_b5_summary.csv`。
   9. 对照通过且研究主管确认之前，不做任何真实读数。
 
-- **AM. 第三版的代码与运行前的自检（2026-12-05 20:5x；`negative_dx82.py`；写于真实打乱上的任何检查之前）。**
+- **AM. 第三版的代码与运行前的自检（2026-12-05 20:48；`negative_dx82.py`；写于真实打乱上的任何检查之前）。**
   - 宏 F1（只报不设线）：三类，预测类取概率最大的一类，按唯一性加权，某类从未被预测时记 0。
   - 假数据上的自检：
     - 新统计量在手算情形下对：层内分数是常数时读 0.5，分数等于标签时读 1，缺一种符号的 ETF 的 4 层被略过并计数。

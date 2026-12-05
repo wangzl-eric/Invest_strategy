@@ -12,7 +12,7 @@ feature, by family and by feature) on the same 20. Only shuffled labels are scor
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_dx82.py effect <cache.pkl>
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_dx82.py baserate <cache.pkl>
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_dx82.py timing <cache.pkl>
-    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_dx82.py queue <cache.pkl> [workers]
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_dx82.py queue <cache.pkl> [workers] [yes|no: B5 too]
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_dx82.py summary
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/negative_dx82.py b5_summary
 """
@@ -468,8 +468,10 @@ def timing(path: str) -> None:
     print(took)
 
 
-def queue(path: str, workers: str = "6") -> None:
-    """After the jobs already running: L-cash, then L-drift only if every L-cash row passed, then B5."""
+def queue(path: str, workers: str = "6", with_b5: str = "yes") -> None:
+    """After the jobs already running: L-cash, then L-drift only if every L-cash row passed, then B5 unless
+    ``with_b5`` is "no" (when its timing puts the whole set past 12 hours, the lead decides first).
+    """
     while subprocess.run(["pgrep", "-f", CHAIN], capture_output=True).returncode == 0:
         time.sleep(60)
     for label in base.LABELS:
@@ -478,6 +480,8 @@ def queue(path: str, workers: str = "6") -> None:
             sys.exit(
                 f"stop: a row of the negative control failed under {label} (plan.md s.12 AL)"
             )
+    if with_b5 != "yes":
+        return
     for label in base.LABELS:
         b5(path, label, workers)
     b5_summary()
