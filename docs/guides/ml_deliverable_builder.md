@@ -1,6 +1,7 @@
 # Shared ML-backtest deliverable builder (G51)
 
 <!-- 2026-12-06: created by researcher ml-deliverable-builder (G51; owner decisions DX69, DX79, DX85). -->
+<!-- 2026-12-06: G51b (lead's request after G55 wired its outputs): base-rate reference fixed per AUC stratum (DX82), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest. Schema stays ml_deliverable/1: every addition is optional. -->
 
 One module builds the owner-facing pages of an ML backtest from saved outputs, so every study ships the same page
 and no study writes page code: `alpha_research/backtests/reporting/ml_deliverable/`. It makes two pages from one
@@ -40,6 +41,8 @@ Returns are simple daily returns as decimals (0.0012 = 0.12%). Weights and expos
 |---|---|---|
 | `deliverable.json` | yes | `schema: "ml_deliverable/1"`; `kind` (`pack` or `ml`); `title`; `runs` (run folder names, in display order); `events` (default `events.json`); `notes` (plain sentences for the warning box: what is descriptive, what data was already seen, costs; the DX38 hold as counts only); `seen_from` (optional date: data on or after it was already seen); `intuition` (optional overrides, panel id → text) |
 | `events.json` | yes | the DX69 key events from SPY alone, G50/G52 format: `rule`, `span`, `window_sessions`, `events[]` with `id, name, peak, trough, open, spy_return, sessions, window_start, window_end, clipped_start, clipped_end`. Committed before any strategy chart (the lead's check reads git history) |
+| `compare.csv` | optional | the cross-run table shown above the runs, one column per run (two labels or two runs side by side). Long: `section`, `metric`, `run` (a `run_id` of this page), then either `value` or `book` + `stat` (a column of the builder's statistics table, e.g. `sharpe`, `max_drawdown`, `calmar`, `beta`, `spy_worst5_mean`; the builder fills the number from that run's own table and marks it †), optional `format` (`num`, `num3`, `pct`, `pct2`, `int`; default `num3`) and `note`. `deliverable.json` `compare` may name another file |
+| `inputs_manifest.json` | written by the builder when a run has `inputs_dir` | one entry per large input kept outside git: `key` (`<run>/<file>`), `run`, `inputs_dir`, `file`, `rows`, `bytes`, `sha256`. Committed with the page; never edited by hand |
 | `deliverable.html` | written by the builder | never edited by hand |
 
 ## A run folder `<study>/deliverable/<run>/`
@@ -51,13 +54,15 @@ One run folder per primary or label (G50: `trend`, `reversion`; G55: `l_cash`, `
 | `run.json` | yes | the book table (below) |
 | `daily.csv.gz` (old name `daily_actual.csv.gz` accepted) | yes | one row per return day, ascending, unique: `date` (the close the return ends at), `position_date` (the close the positions were set at; earlier than `date`), `rf` (T-bill simple return that day), then for every book and both benchmarks `<id>__total` (total return at actual positions: unscaled, no leverage, net of costs and borrow, freed cash at the T-bill rate), `<id>__gross` (sum of absolute weights at `position_date`), `<id>__net` (sum of weights). Benchmarks: gross = net = 1. `n_eligible` (assets eligible at `position_date`) when `heat_scale` is `slot`. Other columns (for example `<id>__cost`) may be present; the builder ignores them |
 | `assets.csv` | yes | `asset` (id, e.g. ticker), `name`, `class` (asset class for grouping), `class_order` (integer). Every asset of a weights or returns file appears once |
-| `weights_<book>.parquet` (or `.csv.gz`, `.csv`) | yes, each strategy book | long: `date` (a `position_date`), `asset`, `weight` (held weight, signed, long > 0). Rows where the weight is 0 may be left out. Optional extra columns for the per-underlying view, named in `position_fields`, for example `target_weight`, `direction`, `p_m1`, `q`, `size`, `sigma` |
+| `weights_<book>.parquet` (or `.csv.gz`, `.csv`) | yes, each strategy book | long: `date` (a `position_date`), `asset`, `weight` (held weight, signed, long > 0). Rows where the weight is 0 may be left out. Optional extra columns for the per-underlying view, named in `position_fields`, for example `target_weight`, `direction`, `p_m1`, `q`, `size`, `sigma`. A book shows the fields its own file has; a book without them (a reference book with no model) leaves them blank, and so does a date with no row |
 | `asset_returns.parquet` | `ml` yes, `pack` optional | long: `date` (return day, as in `daily.csv.gz`), `asset`, `ret` (simple total return that day). The page draws each underlying's rebased price and its contribution $w \times (r - r_f)$ |
 | `contrib_<book>.parquet` | optional | long: `date`, `asset`, `contribution` (excess over cash, net of that asset's costs and borrow). Replaces the computed contribution |
-| `oos_m1_<model>.parquet` | `ml` | one row per out-of-sample event: `date` (t0), `asset`, `y` (class), `weight` (uniqueness), `test_year`, `p__<class>` for every class (`p__-1`, `p__0`, `p__1`); optional `ref_base__<class>` (each asset's past class shares as of t0) |
+| `oos_m1_<model>.parquet` | `ml` | one row per out-of-sample event: `date` (t0), `asset`, `y` (class), `weight` (uniqueness), `test_year`, `p__<class>` for every class (`p__-1`, `p__0`, `p__1`); optional `ref_base__<class>` for every class: the base-rate reference of DX82, each asset's class shares among the labels that ended before the test year starts, **one value for the whole test year** (constant inside every AUC stratum, asset × test year; see "Model quality") |
 | `oos_m2_<model>.parquet` | `ml`, meta-label models | one row per signal: `date`, `asset`, `y` (meta-label 0/1), `q`, `weight`, `test_year` |
-| `references.csv` | `ml` | the controls' reference values: `model`, `metric` (`auc_within`, `auc_pooled`, `macro_f1`, ...), `reference` (`shuffled`, `base_rate`, `noise`), `value`, `sd`, `n_draws`, `note` |
+| `references.csv` | `ml` | the controls' reference values: `model`, `metric` (`auc_within`, `auc_pooled`, `macro_f1`, `m2_auc`, `m2_f1`, ...), `reference` (`shuffled`, `base_rate`, `noise`, `full model`, ...), `value`, `sd`, `n_draws`, `note`. The note is shown beside its reference (for example "只作参照，不设线"); rows of other metrics get their own small table, so nothing in the file is left off the page |
 | `importance.csv` | `ml` | `model`, `level` (`family` or `feature`), `name`, `value`, `lo`, `hi` (95% interval), `noise_median`, `noise_p95` (the B5 band), `below_power` (true/false), `note` (e.g. the pair a feature is read with) |
+| `importance_noise.csv` | optional | the raw shuffled-label values behind the B5 band, long: `model`, `level`, `name` (a row of `importance.csv`), `draw`, `value`. The chart puts the draws, their median and the 95% point on each bar, and a table lists every value. `noise_median` and `noise_p95` must equal the draws' median and 95% point (numpy's linear rule, to 1e-6 relative); left empty, they are filled from the draws |
+| `controls.csv` | optional (`pack` or `ml`) | portfolio-level control values, one row each: `name`, `value`, optional `line`, `pass_if` (`below`: passes when value < line; `above`: value > line; required with a line), `draws`, `note`, `format`, `pass`. The builder decides the pass from the line (a `pass` column must agree); a row without a line is a reference ("不设线（只作参照）"). Shown in its own section after the statistics |
 | `derivation.json` | `ml` | `timing` (one sentence), `steps` [{`name`, `latex`, `numbers`, `plain`}], `example` {`asset`, `date`, `rows` [[what, value]]}, `exposure` [{`step`, `avg_gross`}] |
 | `case_sentences.json` | optional | `{event id: {book id: sentence}}`; replaces the generated case sentences (used for G50's own) |
 
@@ -70,8 +75,9 @@ One run folder per primary or label (G50: `trend`, `reversion`; G55: `l_cash`, `
 | `benchmarks` | exactly `spy` and `equal_weight`, each {`id`, `name`} |
 | `heat_scale` | `slot` (the heatmap shows weight × `n_eligible`, a percent of one equal slot; needs `n_eligible`) or `max` (a percent of the book's largest weight) |
 | `weights_rounding` | tolerance of the weights-add-up check when the saved weights are rounded (default 1e-6) |
-| `position_fields` | extra columns of the weights files shown per underlying |
-| `files` | optional map from a file key to a study's own file name, paths relative to the run folder. Keys: `daily`, `assets`, `asset_returns`, `weights/<book>`, `contrib/<book>`, `oos_m1/<model>`, `oos_m2/<model>`, `references`, `importance`, `derivation` |
+| `position_fields` | extra columns of the weights files shown per underlying; each must be in at least one book's weights file |
+| `inputs_dir` | optional: where the run's large inputs live outside git, a repo-relative folder under `data/ml_deliverables/` (git-ignored), e.g. `data/ml_deliverables/g55/l_cash`. See "Large inputs outside git" |
+| `files` | optional map from a file key to a study's own file name, paths relative to the run folder (looked up in `inputs_dir` too). Keys: `daily`, `assets`, `asset_returns`, `weights/<book>`, `contrib/<book>`, `oos_m1/<model>`, `oos_m2/<model>`, `references`, `importance`, `importance_noise`, `controls`, `derivation` |
 | `extra_stats` | optional {`file`, `columns` {column: {`label`, `format`}}}: study-specific columns added to the statistics table (G50: Sharpe before costs, annual cost, trade hit rate) |
 | `case_books` | the books drawn in the case studies (default: the first two) |
 | `sample_every` | sampling step of the per-underlying view in sessions (default 5) |
@@ -87,23 +93,62 @@ On load (`SchemaError` names the file and the rule):
 - weights add up to the daily gross and net (within `weights_rounding`); no repeated (date, asset); every asset is
   in `assets.csv`; every weights date is a `position_date`;
 - contributions plus `rf` add up to `<book>__total` (within 1e-6);
-- every event lies inside the run's dates and its `spy_return` matches the SPY series to 2e-6.
+- every event lies inside the run's dates and its `spy_return` matches the SPY series to 2e-6;
+- `ref_base__<class>` covers every class and does not move inside an AUC stratum (asset × test year) by more than
+  1e-12 (G51b; why under "Model quality");
+- `importance_noise.csv` names only rows of `importance.csv` and agrees with its band; `controls.csv` has `pass_if`
+  wherever it has a line, and a `pass` column agrees with value against line; `compare.csv` names only runs of the
+  page, gives `value` or `book` + `stat` (not both), and its books are books or benchmarks of that run;
+- every `position_fields` entry is in some book's weights file;
+- `inputs_dir` is a repo-relative folder under `data/ml_deliverables/` (no absolute path, no `..`), and no file is
+  both in the run folder and in `inputs_dir`.
 
 On build (`BuildError` or `IntuitionError`):
 - every panel has an intuition line (DX85). The default is the matching entry of section 直觉理解 of
   `docs/guides/ml_research_literature.md`; a study may override it in `deliverable.json` `intuition` with a number
   of its own. A panel with neither fails the build, and so does a text without a full sentence. Panels: `stacked`,
   `stats`, `baselines`, `tail`, `normal`, `cases`, plus `auc`, `f1`, `calibration`, `importance`, `derivation`,
-  `underlying` for `kind: ml`;
+  `underlying` for `kind: ml`, plus `compare` with a `compare.csv` and `controls` with any run's `controls.csv`;
+- a `compare.csv` `stat` must be a numeric column of the builder's statistics table;
 - the core statistics agree with quantstats to 1e-9 (Sharpe, Sortino, annual return, volatility, maximum drawdown,
   Calmar); a missing quantstats stops the build;
 - one copy of plotly.js inside the page, no external script, link or frame, at most 10,000 KB;
 - the label "回测，不是持仓，不是建议（backtest, not holdings, not advice）" on the page;
 - long and short in the colour-blind-safe pair (blue `#2166ac` long, orange `#e66101` short, gray flat).
 
-The page carries a build stamp (`<meta name="ml-deliverable">`: schema, kind, SHA-256 of every input file) and the
-numbers it shows as JSON. `lead deliverable --level backtest` rebuilds nothing: it reloads the folder, compares the
-stamp's hash with the files and fails a page older than its inputs.
+The page carries a build stamp (`<meta name="ml-deliverable">`: schema, kind, input hash) and the numbers it shows
+as JSON. The input hash is SHA-256 over every input's key (its path in the deliverable folder, `<run>/<file>` for a
+file in `inputs_dir`) and the SHA-256 of its content, in key order, so it can be recomputed from
+`inputs_manifest.json` without the large files (G51b; a page built before G51b carries the older whole-file hash and
+needs one rebuild). `lead deliverable --level backtest` rebuilds nothing: it reloads the folder, recomputes the hash
+and fails a page older than its inputs.
+
+## Large inputs outside git (G51b)
+
+Lead decision, 2026-12-06: input files of G55's size (about 120 MB per label) do not go into git. The page stays
+reproducible without them:
+
+- **Where the full files live.** Each run's large inputs (`daily.csv.gz`, `weights_*`, `asset_returns`, `oos_m1_*`,
+  `oos_m2_*`, `contrib_*`) go to `data/ml_deliverables/<study>/<run>/` in the **main checkout**, the git-ignored
+  shared state every worktree reads (like `data/backtest_runs/`; `core.paths.shared_path`). `run.json` names that
+  folder in `inputs_dir`, repo-relative. A worktree may hold its own copy under the same path; the builder looks in
+  the run folder first, then in `inputs_dir` of this checkout, then of the main checkout.
+- **What stays in git.** The study's `deliverable/`: `deliverable.json`, `events.json`, `compare.csv`, the page, the
+  manifest, and per run `run.json`, `assets.csv`, `references.csv`, `importance.csv`, `importance_noise.csv`,
+  `controls.csv`, `derivation.json` and the small tables of `extra_stats` and `extra_tables`.
+- **The manifest.** `build` reads the full folder and writes `inputs_manifest.json` beside the page: file, rows,
+  bytes and SHA-256 of every file under each `inputs_dir`. The file is deterministic (no time stamp), so an unchanged
+  rebuild leaves git clean. Commit it with the page.
+- **The lead's check.** `lead deliverable --level backtest` compares the SHA-256 of each large input on the machine
+  with the manifest; for one that is not here, the manifest's hash stands in. With every large input here it
+  reloads and checks the whole folder, as `validate` does. Without some of them it checks `deliverable.json`, each
+  `run.json` and `events.json`, and the other files in git only through the page's input hash: they were checked
+  when the page was built, and a table changed since makes the page out of date. The items "saved outputs" and
+  "large inputs" say which: "checked against the full files: all n ..." or "checked against the manifest only: k of
+  n ... are not on this machine". A large input that differs from the manifest, or one under `inputs_dir` the
+  manifest does not list, fails the item, and the page is then out of date.
+- **Durability.** The main checkout's `data/` is not backed up by git. The manifest's SHA-256 lets anyone check a
+  restored copy; keep the files until the study's verdict is recorded.
 
 ## The statistics
 
@@ -158,17 +203,31 @@ gross of the book and both baselines side by side.
   page reports the uniqueness-weighted mean over strata and the number of strata skipped for lacking a class. Pooled
   AUC beside it. For three classes the score is $P(+1) - P(-1)$ for the $+1$-versus-$-1$ pairs; one-versus-rest
   macro AUC beside it.
+- The base-rate reference (`ref_base__<class>`) is scored the same way. It must be fixed within every AUC stratum:
+  the class share among the asset's labels that **ended before the test year starts** (DX82), one value for the whole
+  year (the all-asset share for an asset with no finished label yet). Inside a stratum it then gives every event the
+  same score, so its within-stratum AUC is 0.5 by construction and the page says so; its pooled AUC and F1 still read
+  what the base rate alone knows. A running share of the labels seen up to $t_0$ is wrong here: inside a stratum it
+  moves against the labels still to come there (a pair's earlier label enters the later event's score), so it reads
+  below 0.5 by construction, 0.22 (L-cash) and 0.21 (L-drift) on G55's synthetic random walks and 0.38 in the
+  builder's test (50 i.i.d. labels per stratum). `validate` refuses a `ref_base__` column that moves inside a stratum.
 - F1, precision, recall and the confusion matrix (scikit-learn), against the references in `references.csv`.
 - Calibration: ten equal-frequency bins of the probability that sets the size, with the Brier score and log loss.
-- Importance: out-of-sample permutation importance with its 95% interval and the noise band; reads marked below
-  detection power are gray.
+- Importance: out-of-sample permutation importance with its 95% interval and the noise band (its 95% point and
+  median); with `importance_noise.csv`, every shuffled-label value sits on its bar and is listed in a table; reads
+  marked below detection power are gray.
+- Controls: `controls.csv` values against their lines (portfolio level, e.g. the timing Sharpe on shuffled labels
+  against its 0.25 line), the builder's pass or "不设线（只作参照）", and the number of draws.
 
 ## G55's file names
 
-G55's plan item AJ keeps its outputs under `data/` with its own names: `oos_m1_<label>_<model>.parquet`,
+G55's plan item AJ keeps its outputs with its own names: `oos_m1_<label>_<model>.parquet`,
 `oos_m2_<label>_<model>.parquet`, `importance_<label>.parquet`, `positions_<label>_<book>.parquet`,
-`contrib_<label>_<book>.parquet`. The builder reads them where they are through `run.json` `files`, for example
-`"files": {"oos_m1/logistic": "../../data/oos_m1_l_cash_logistic.parquet", "weights/gate": "../../data/positions_l_cash_gate.parquet"}`.
+`contrib_<label>_<book>.parquet`. The large ones go to the run's `inputs_dir` (above) and the builder reads them by
+name through `run.json` `files`, for example `"inputs_dir": "data/ml_deliverables/g55/l_cash"` with
+`"files": {"oos_m1/logistic": "oos_m1_l_cash_logistic.parquet", "weights/gate": "positions_l_cash_gate.parquet"}`.
+The B5 draws go to `importance_noise.csv` (`level` `family` for the groups), the portfolio controls to
+`controls.csv`, and the two labels' side-by-side numbers to `compare.csv` in the deliverable folder.
 What those files need for the builder: `date` and `asset` as strings (not calendar positions and column numbers),
 the class probabilities named `p__-1`, `p__0`, `p__1`, the held weight named `weight`, one `contribution` column in
 `contrib_*` (excess, net of costs), and importance as the long table above (the 1,000 draws can stay in G55's own

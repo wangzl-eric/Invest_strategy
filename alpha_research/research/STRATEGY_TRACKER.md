@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-06: RF-TEAM G51b (researcher ml-deliverable-builder) — builder gaps found by G55's wiring: base-rate reference fixed per AUC stratum (DX82, refused if it moves), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest; schema stays ml_deliverable/1; no card, no trial
 # 2026-12-06: research lead — ML process guide: deliverables are built with the shared builder (G51 merged, PR #213)
 # 2026-12-06: RF-TEAM G51 (researcher ml-deliverable-builder) — shared ML-backtest deliverable builder: the DX69 pack and the DX79 results page from saved outputs, run-folder schema ml_deliverable/1; G50 rebuilt equal to its committed statistics; no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — step 8 chain done: (H) and (I) below detection, (J) and model two's lines pass; DX82 negative control running, then B5; intuition first (DX85)
@@ -3382,6 +3383,37 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   check it with `python -m alpha_research.lead deliverable --level backtest`. No study writes its own page code.
 - Files modified: `docs/guides/ml_research_process.md` (DX69 section; the researcher manual carries the same text).
 - Status: COMPLETE
+
+### 2026-12-06 — RF-TEAM G51b: builder gaps from G55's wiring (researcher ml-deliverable-builder; lead's request; DX82, DX85; no card, no trial)
+- G55 wired its outputs to `ml_deliverable/1` on made-up data and found one wrong definition and six gaps. Fixed in
+  one PR; the schema stays `ml_deliverable/1` (every addition is optional, every existing folder stays valid).
+- Definition: the guide called `ref_base__<class>` each asset's past class shares as of t0. Under an AUC taken within
+  asset and test year that reference is biased low by construction (a running share moves against the labels still to
+  come in the stratum): 0.22 and 0.21 on G55's synthetic random walks, 0.38 in the builder's test with 50 i.i.d.
+  labels per stratum, against 0.5 for the share fixed for the year. The guide now gives DX82's reference (the share
+  among labels that ended before the test year starts, fixed for the year), the page marks its within-stratum 0.5 as
+  "by construction", and `validate` refuses a `ref_base__` column that moves inside a stratum.
+- Page: the B5 shuffled-label draws (`importance_noise.csv`) sit on each importance bar with their median and 95%
+  point and are listed in a table, and the band must equal the draws' median and 95% point; `references.csv` notes
+  are shown beside their reference; `controls.csv` gives a portfolio-level control table (value, line, the builder's
+  pass or "no line", draws); `compare.csv` puts two labels or runs side by side above the runs (a `book` + `stat` row
+  is filled from the builder's own statistics); per-underlying model outputs are shown for the books that have them
+  and left blank for the others.
+- Large inputs (lead decision): no file of G55's size goes into git. A run's `inputs_dir` names a folder under the
+  git-ignored `data/ml_deliverables/` (in the main checkout, shared by every worktree); `build` reads it and writes
+  `inputs_manifest.json` (file, rows, bytes, SHA-256) beside the page. The page's input hash is now built from each
+  input's SHA-256, so the lead's check recomputes it from the manifest when the large files are not on the machine and
+  says which of the two it did ("checked against the full files" / "against the manifest only").
+- G50 rebuilt again: the same 14-row table of old against new as in G51 (largest gap 9.25e-08 in the statistics,
+  6.43e-09 in the case tables), the same 3,377 KB page; the numbers embedded in the page are byte-identical to the
+  G51 build, only the input hash changed (new definition). A two-label synthetic page opened in the app's browser
+  with no console error.
+- Files modified: `alpha_research/backtests/reporting/ml_deliverable/{schema,page,synthetic,intuition}.py`,
+  `static/{page.js,page.css}`, `alpha_research/lead/deliverables.py` (backtest check only), `tests/unit/test_ml_deliverable.py`,
+  `docs/guides/ml_deliverable_builder.md`, `docs/guides/ml_research_literature.md` (three entries, one wording fix),
+  `docs/guides/ml_research_process.md` (introduction, above the manual's mirror), `CLAUDE.md`, `docs/repo_layout.md`,
+  `.gitignore`, this tracker. No data read beyond G50's committed outputs; no model fit.
+- Status: COMPLETE (PR open, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
