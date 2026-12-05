@@ -1287,7 +1287,7 @@ async def get_stress_test(
         results = {}
         for shock in scenario_list:
             shocked_return = mean_return + shock
-            results[f"{shock*100:.0f}%"] = float(shocked_return)
+            results[f"{shock * 100:.0f}%"] = float(shocked_return)
 
         return {
             "account_id": account_id,

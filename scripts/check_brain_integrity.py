@@ -93,9 +93,9 @@ def reindex(concepts):
         if len(gist) == 150:
             gist = gist.rsplit(" ", 1)[0] + "…"
         rows.append(
-            f"| [{fm.get('id','?')}]({f.parent.name}/{f.name}) | "
-            f"`{fm.get('domain','?')}` | **{fm.get('slug','?')}** | "
-            f"`{fm.get('status','?')}` | {gist} |"
+            f"| [{fm.get('id', '?')}]({f.parent.name}/{f.name}) | "
+            f"`{fm.get('domain', '?')}` | **{fm.get('slug', '?')}** | "
+            f"`{fm.get('status', '?')}` | {gist} |"
         )
     by_domain = {}
     for _f, fm, _t in concepts:

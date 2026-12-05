@@ -21,10 +21,18 @@ result instead of guessing.
 
 ## Environment
 
+Default (owner decision DX59): the Miniforge env `ibkr-analytics`, Python 3.12, native Apple silicon,
+at `~/miniforge3/envs/ibkr-analytics`. Fallback: the Anaconda env of the same name, Python 3.10, at
+`~/opt/anaconda3/envs/ibkr-analytics`. Until the terminal switch (docs/guides/python_env.md, step 1)
+`conda activate` still gives the fallback, so call the default by full path. Never `pip install` into it
+outside `infrastructure/python-env/`.
+
 ```bash
-conda activate ibkr-analytics   # Python 3.10
 export PYTHONPATH=.             # required; run everything from the repo root
-make test && make lint          # all tests under tests/; flake8 + black --check
+PY=~/miniforge3/envs/ibkr-analytics/bin/python
+$PY -m pytest tests             # all tests under tests/
+$PY -m flake8 core/ dashboard/ alpha_research/ --max-line-length=120 --ignore=E501,W503,E203
+$PY -m black --check core/ dashboard/ alpha_research/
 ```
 
 ## Review and pool CLI

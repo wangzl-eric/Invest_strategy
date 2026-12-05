@@ -1,5 +1,5 @@
-# Native Apple-silicon (osx-arm64) Python 3.12 env, from conda-forge (TOOL-7, DX58).
-# Side by side with the Intel env: see docs/guides/python_env.md.
+# The default env: native Apple-silicon (osx-arm64), Python 3.12, from conda-forge (TOOL-7, DX58 / DX59).
+# The Intel env beside it is the fallback: see docs/guides/python_env.md.
 #
 # To rebuild exactly what was tested, use create_env.sh (conda-osx-arm64.lock + pypi-only.txt).
 # This file is the list to re-solve from when the lock is refreshed.
