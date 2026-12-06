@@ -776,8 +776,12 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
         SCHEMA,
         load_deliverable,
     )
-    from alpha_research.backtests.reporting.ml_deliverable.page import page_panels
+    from alpha_research.backtests.reporting.ml_deliverable.page import (
+        check_page,
+        page_panels,
+    )
     from alpha_research.backtests.reporting.ml_deliverable.schema import (
+        compare_basis,
         load_events,
         read_config,
         run_has,
@@ -789,11 +793,25 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
     if not folder.is_absolute():
         folder = paths.repo / folder
     rep = Report("backtest", str(folder))
+    if not (folder / "deliverable.json").exists():
+        # G51e: G49's and G50's pages of 2026-12-04, made before the builder, carry an added source mark and are
+        # accepted by name (legacy.OLD_PAGES); any other folder without deliverable.json fails below, as before
+        from alpha_research.backtests.reporting.ml_deliverable.legacy import (
+            check_old_page,
+            old_pages_in,
+        )
+
+        listed = old_pages_in(folder, paths.repo)
+        for rel in listed:
+            for item, ok, detail in check_old_page(rel, paths.repo):
+                rep.add(f"{item} (G51e, {Path(rel).name})", ok, detail)
+        if listed:
+            return rep
     try:
         inputs = verify_inputs(folder)
         if inputs.full:
             dlv = load_deliverable(folder)
-            kind, runs = dlv.kind, [r.run_id for r in dlv.runs]
+            cfg, kind, runs = dlv.config, dlv.kind, [r.run_id for r in dlv.runs]
             compare = dlv.compare is not None
             controls = any(r.controls is not None for r in dlv.runs)
             scope = "every file read and checked"
@@ -803,6 +821,8 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
             load_events(folder / cfg.get("events", "events.json"))
             kind, runs = cfg["kind"], [str(m["run_id"]) for m in metas.values()]
             compare = (folder / cfg.get("compare", "compare.csv")).exists()
+            if compare:
+                compare_basis(folder / "deliverable.json", cfg)
             controls = any(
                 run_has(folder, n, m, "controls", "controls.csv", inputs.keys)
                 for n, m in metas.items()
@@ -816,7 +836,9 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
         rep.add("saved outputs", False, f"{type(exc).__name__}: {exc}")
         return rep
     rep.add(
-        "saved outputs", True, f"{SCHEMA}, kind {kind}, runs {', '.join(runs)}; {scope}"
+        "saved outputs",
+        True,
+        f"{SCHEMA}, kind {kind}, {cfg['data_source']}, runs {', '.join(runs)}; {scope}",
     )
     where = ", ".join(inputs.dirs)
     if not inputs.dirs:
@@ -912,7 +934,11 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
         "every panel has its plain-words line"
         + (f"; missing: {', '.join(gaps)}" if gaps else ""),
     )
-    events = folder / read_config(folder).get("events", "events.json")
+    # where the numbers come from (G51e): the banner, the title, a basis for every section, table and chart, and
+    # for a real page the look-log rows it cites
+    for item, ok, detail in check_page(text, cfg, folder):
+        rep.add(f"{item} (G51e)", ok, detail)
+    events = folder / cfg.get("events", "events.json")
     first_events = _first_commit(events, paths.repo)
     first_page = _first_commit(page, paths.repo)
     ok = first_events is not None and (first_page is None or first_events < first_page)

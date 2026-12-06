@@ -93,6 +93,17 @@ const run0 = Object.keys(PAGE)[0];
 const state = {run: run0, book: PAGE[run0].books[0].id, asset: ''};
 const cache = {};
 const config = {responsive: true, displaylogo: false};
+// a synthetic page writes its words across every chart (G51e), one mark per 600 px of height
+const FAKE = typeof SOURCE !== 'undefined' && SOURCE === 'synthetic';
+function marked(layout) {
+  if (!FAKE) return layout;
+  const n = Math.max(1, Math.round((layout.height || 450) / 600));
+  const words = Array.from({length: n}, (_, i) => ({text: '假数据·不是研究结果', xref: 'paper', yref: 'paper',
+    x: 0.5, y: 1 - (i + 0.5) / n, showarrow: false, textangle: -24, opacity: 0.22, name: 'synthetic-mark',
+    font: {size: 46, color: '#b91c1c'}}));
+  return Object.assign({}, layout, {annotations: (layout.annotations || []).concat(words)});
+}
+const draw = (el, traces, layout) => Plotly.react(el, traces, marked(layout), config);
 const R = () => PAGE[state.run];
 const color = (P, n) => (P.colors[n] || '#444444');
 async function curves() {
@@ -192,11 +203,11 @@ async function stackedBook() {
   const shapes = g.shapes.concat(eventShapes([top, low], [mid], notes));
   notes.push(title('累计总收益（起点 = 1，对数坐标）', 1.0), title('仓位：' + P.names[state.book], mid[1]),
     title('回撤', low[1]));
-  await Plotly.react($('stack'), traces, {height: 1750, margin: {l: 55, r: 30, t: 105, b: 35},
+  await draw($('stack'), traces, {height: 1750, margin: {l: 55, r: 30, t: 105, b: 35},
     template: 'plotly_white', legend: {orientation: 'h', y: 1.012, yanchor: 'bottom', x: 0, font: {size: 11}},
     hovermode: 'closest', xaxis: xaxis(), yaxis: {type: 'log', domain: top, title: {text: '净值'}},
     yaxis2: Object.assign(yTickers(), {domain: mid}), yaxis3: {domain: low, tickformat: '.0%'},
-    shapes: shapes, annotations: notes}, config);
+    shapes: shapes, annotations: notes});
 }
 async function stackedAsset() {
   const P = R(), U = P.under, u = await under(state.book, state.asset);
@@ -277,7 +288,7 @@ async function stackedAsset() {
     why.hidden = !subs.length;
     why.querySelectorAll('[data-panel]').forEach(el => { el.hidden = !subs.includes(el.dataset.panel); });
   }
-  await Plotly.react($('stack'), traces, layout, config);
+  await draw($('stack'), traces, layout);
 }
 const stacked = () => (state.asset ? stackedAsset() : stackedBook());
 async function drawCase(c) {
@@ -289,26 +300,28 @@ async function drawCase(c) {
     y: eq[n].slice(c.lo, c.hi + 1).map(v => v / eq[n][c.lo]), name: P.names[n],
     visible: P.visible[n] ? true : 'legendonly',
     line: {color: color(P, n), width: P.bold.includes(n) ? 1.8 : 1.2}}));
-  await Plotly.react($(state.run + 'line' + c.id), traces, {height: 330, margin: {l: 50, r: 20, t: 10, b: 30},
+  await draw($(state.run + 'line' + c.id), traces, {height: 330, margin: {l: 50, r: 20, t: 10, b: 30},
     template: 'plotly_white', shapes: [band], legend: {orientation: 'h', y: -0.12, font: {size: 11}},
-    yaxis: {title: {text: '窗口起点 = 1'}}, xaxis: {type: 'date'}}, config);
+    yaxis: {title: {text: '窗口起点 = 1'}}, xaxis: {type: 'date'}});
   const last = Math.min(c.hi + 1, P.pos.length), g = groupMarks('y');
   const cut = row => row.slice(c.lo, last);
   [c.peak, c.trough].forEach(k => g.shapes.push(...marker(P.closes[k], 'paper', 0, 1)));
   const tall = Math.max(360, 9 * P.tickers.length);
-  await Plotly.react($(state.run + 'heat' + c.id), [heatTrace(P.pos.slice(c.lo, last), h.z.map(cut), h.w.map(cut))],
+  await draw($(state.run + 'heat' + c.id), [heatTrace(P.pos.slice(c.lo, last), h.z.map(cut), h.w.map(cut))],
     {height: tall, margin: {l: 55, r: 30, t: 28, b: 30}, template: 'plotly_white', xaxis: {type: 'date'},
     yaxis: yTickers(), shapes: g.shapes, annotations: g.notes,
-    title: {text: '窗口内仓位：' + P.names[state.book], font: {size: 12}}}, config);
+    title: {text: '窗口内仓位：' + P.names[state.book], font: {size: 12}}});
 }
 let observer = null;
 function caseSection() {
   const P = R(), tall = Math.max(360, 9 * P.tickers.length);
   if (observer) observer.disconnect();
   $('cases').innerHTML = P.cases.map(c => '<div class="panel" id="' + state.run + 'case' + c.id + '" data-id="' + c.id
-    + '"><h3>' + c.title + '</h3><p>' + c.note + '</p><ul>' + c.sentences.map(s => '<li>' + s + '</li>').join('')
-    + '</ul>' + c.table + '<div id="' + state.run + 'line' + c.id + '" style="min-height:330px"></div>'
-    + '<div id="' + state.run + 'heat' + c.id + '" style="min-height:' + tall + 'px"></div></div>').join('');
+    + '"><h3 data-basis="' + c.basis + '">' + c.title + '</h3><p>' + c.note + '</p><ul>'
+    + c.sentences.map(s => '<li>' + s + '</li>').join('') + '</ul>' + c.table
+    + '<div id="' + state.run + 'line' + c.id + '" class="chart" data-basis="' + c.basis + '" style="min-height:330px"></div>'
+    + '<div id="' + state.run + 'heat' + c.id + '" class="chart" data-basis="' + c.basis + '" style="min-height:' + tall
+    + 'px"></div></div>').join('');
   const render = c => drawCase(c).catch(fail);
   if (!('IntersectionObserver' in window)) { P.cases.forEach(render); return; }
   observer = new IntersectionObserver(entries => entries.forEach(e => {
@@ -322,7 +335,7 @@ async function mlCharts() {
   const M = R().ml;
   if (!M) return;
   for (const [id, fig] of Object.entries(M.figures)) {
-    if ($(id)) await Plotly.react($(id), fig.data, Object.assign({template: 'plotly_white'}, fig.layout), config);
+    if ($(id)) await draw($(id), fig.data, Object.assign({template: 'plotly_white'}, fig.layout));
   }
 }
 function assetSelectors() {
@@ -373,6 +386,13 @@ function fail(err) {
   el.textContent = '页面出错：' + err + '。这个页面要用浏览器自带的 DecompressionStream 解压数据：'
     + 'Chrome / Edge 80+、Firefox 113+、Safari 16.4+ 都有，请换一个新一点的浏览器打开。';
 }
+// the run bar sticks just below the banner, whatever height the banner wraps to
+function bannerHeight() {
+  const b = $('source-banner');
+  if (b) document.documentElement.style.setProperty('--banner-h', b.offsetHeight + 'px');
+}
+window.addEventListener('resize', bannerHeight);
+bannerHeight();
 (async () => {
   try {
     if (typeof DecompressionStream === 'undefined') throw new Error('这个浏览器没有 DecompressionStream');

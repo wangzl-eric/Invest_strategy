@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from .events import make_events
-from .schema import GZIP, SCHEMA
+from .schema import GZIP, SCHEMA, SYNTHETIC_MARK
 
 CLASSES = {
     "股票": ["EQA", "EQB", "EQC", "EQD", "EQE"],
@@ -411,8 +411,10 @@ def make(
     config = {
         "schema": SCHEMA,
         "kind": "ml",
-        "title": "合成数据演示：ML 结果页（不是研究结果）",
+        "data_source": "synthetic",
+        "title": f"{SYNTHETIC_MARK}合成数据演示：ML 结果页",
         "runs": list(labels),
+        "compare_basis": "real",
         "notes": ["全部是随机生成的合成数据，用来检查页面能不能画出来；数字没有任何含义。"],
     }
     (out / "deliverable.json").write_text(
@@ -774,8 +776,10 @@ def scale(
             {
                 "schema": SCHEMA,
                 "kind": "ml",
-                "title": "真实规模的编造输出：只测页面大小（不是研究结果）",
+                "data_source": "synthetic",
+                "title": f"{SYNTHETIC_MARK}真实规模的编造输出：只测页面大小",
                 "runs": list(labels),
+                "compare_basis": "real",
                 "notes": ["全部是编造的输出，规模与 G55 的真实运行相同，只用来测页面大小和构建时间；数字没有任何含义。"],
             },
             ensure_ascii=False,

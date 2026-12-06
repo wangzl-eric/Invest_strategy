@@ -1,4 +1,6 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G51e-b (researcher ml-deliverable-builder) — G50's two QuantStats tear sheets keep every byte and gain the same real-run mark (7 added lines each); no card, no trial
+# 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; G49/G50's pages of 2026-12-04 keep every byte and gain the mark (7 added lines each); no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — the seen data 2022-01..2025-09 read once (looks 31-33, the BJ check amended by the lead after look 31): the same answer as the training period; report.md section 8; no card, no trial
 # 2026-12-06: research lead — ML process guide: timing skill is read on the book's timing term, AUC is a description with a random-price reference (DX87)
 # 2026-12-06: RF-TEAM G51d (researcher ml-deliverable-builder) — G50's input hash stays put on rebuild (daily.csv.gz with no gzip time, PP-126); the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line (PP-127); no card, no trial
@@ -3486,6 +3488,71 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/plans/2026-12-01_research_team_design.md` (section 15: DX86, DX87); the researcher manual outside the repo
   carries the same process text. No study data read; no model fit.
 - Status: COMPLETE
+
+### 2026-12-07 — RF-TEAM G51e: every ML page says real run or made-up data, every table real or control (researcher ml-deliverable-builder; lead's request; no card, no trial)
+- Why: the owner could not tell which results were based on simulation and which on a real run. A G55 stage C
+  self-test page on made-up returns (7,170 return rows, SPY's worst drawdown −1.3%) had the real page's title word for
+  word and no mark; its HGB drawdowns read −5.8% and −0.0%, the real page's −50% and −62%.
+- `deliverable.json` `data_source` is required, `real` or `synthetic`. A synthetic page's title starts with
+  【假数据·不是研究结果】, a red banner stays at the top while the page scrolls, every label reads 假数据 and every chart
+  carries a slanted watermark; it cites no look. A real page cites rows of the study's `data/looks.json` in `look`:
+  each must exist, be a real read (no self-test or synthetic words), be dated before the build and name a commit and a
+  data cutoff, and every run must end on or before the latest cutoff. Its navy banner: "真实运行 · 查看记录第 N 行 ·
+  提交 … · 数据截止 … · 回测，不是持仓，不是建议".
+- Every section, table and chart declares its basis: 真实运行 (`real`) or 模拟对照（尺子，不是结果） (`control`,
+  drawn gray); a mixed table grays its control columns or rows. The builder's own tables carry theirs in code; a
+  study declares its tables in the spec (`extra_tables[i].basis`, each `extra_stats` column's `basis`,
+  `compare_basis`), and `validate` refuses a table without one. `page.check_page` reads the marks back:
+  `lead deliverable --level backtest` gains four items (banner, title, basis, look rows), and `validate` runs them on
+  a page that is current.
+- G55 rebuilt with the marks (`look` 27, 30, 33; control: the 60 shuffled-label runs, the random-price worlds, the
+  500 gate shifts and their calibration, the normal-path drawdowns, the seen data's shuffled reference, and
+  `b2_insample.csv` as a whole). Against main's page every table cell (79 tables, 7,065 cells), every figure value
+  (6 figures, 11,744 values), the packed series of all 104 underlyings and the numbers JSON are the same; only the
+  labels, the banner and 12 legend names per run ("（模拟对照）") are new. A one-cell change in a copy (−0.52 to 9.99)
+  is caught by the comparison. Page 4,566 KB to 4,571 KB; the lead's check passes 13 of 13. G55's large inputs were
+  read in place in their only copy, not moved or changed.
+- G49 and G50, the lead's choice (option 3, 2026-12-07): not converted to the builder's page, which would add new
+  readings (matched baselines, tail, normal diagnostics) to results already read and change a page the owner has
+  seen. Their two real pages of 2026-12-04, `page.html` and `deliverable/deliverable.html` in
+  `knowledge/studies/2026-12-04_afml_walkthrough/`, keep every byte and gain seven lines after the `<body>` line: the
+  banner "真实运行 · 查看记录第 2、3 行（c5dab54）· 数据截止 2025-09-30（含看过的 2022-01 至 2025-09）· 回测，不是持仓，不是建议",
+  `<meta name="data-source" content="real">` and a JSON block with the look rows and the original hash
+  (`legacy.mark`, CLI `mark-old`). Hash check first: both files are byte-identical to the versions merged on
+  2026-12-04 (PR #204 at 05:03, PR #205 at 13:03; sha256 4a6016d4… and 52b45407…), the only versions in git; the
+  12-04 reports recorded only their sizes (7.8 MB and 3.2 MB), which match. `git diff --numstat`: `7 0` for each;
+  deleting the added lines gives the committed bytes (checked with git and shasum). `lead deliverable` accepts the
+  mark for these two pages only (`legacy.OLD_PAGES`); any other folder without `deliverable.json` still fails. In the
+  browser the banner stays on top and each page's own sticky bar sits below it; no console errors.
+- Files modified: `alpha_research/backtests/reporting/ml_deliverable/{schema,page,legacy,synthetic,__main__,__init__}.py`,
+  `static/page.js`, `static/page.css`, `alpha_research/lead/deliverables.py`, G55's `deliverable.json`, both
+  `run.json` and the rebuilt page, G49's `page.html` and G50's `deliverable.html` (seven lines added to each),
+  `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`,
+  `docs/guides/ml_research_process.md` (one paragraph above `## Backtest deliverables`), `CLAUDE.md`, this tracker.
+  No research run, no new real data read, no old test page deleted.
+- Status: COMPLETE (PR open, not merged; the lead merges)
+
+### 2026-12-07 — RF-TEAM G51e-b: source stamp on G50's two QuantStats tear sheets (researcher ml-deliverable-builder; lead's request; follows G51e; no card, no trial)
+- The lead: anything the owner can open says whether it is a real run or made-up data, so G50's two QuantStats tear
+  sheets of 2026-12-04 (`tearsheet_trend_gate_hgb.html`, `tearsheet_reversion_gate_logistic.html` in
+  `knowledge/studies/2026-12-04_afml_walkthrough/deliverable/`) get the same mark as G49's and G50's pages.
+- Bytes checked first: both are in git, committed once in 6ecf7d0 (2026-12-04 10:52 SGT), and the files on disk equal
+  the committed blobs and the versions merged in PR #205 (sha256 fe336a2d… and c065b1b7…). Added to
+  `legacy.OLD_PAGES` with those hashes; `mark-old` added seven lines after each `<body onload="save()">` line.
+  `git diff --numstat`: `7 0` for each; deleting the added lines gives the committed bytes (checked with git and
+  shasum); a second run changes nothing. `lead deliverable` on G50's folder: 18 of 18 (three files, six items each).
+- Tests: one accept and one refusal (a changed byte, before or after the mark) per tear sheet.
+- Browser check found the banner scrolling away on the tear sheets: QuantStats floats its two columns, so `<body>` is
+  162 px tall on a 4,900 px page and a sticky banner cannot leave it. Their entries set `flow_root`, which adds
+  `body{display:flow-root}` to the mark's style line (still seven added lines); the banner then stays on screen, all
+  7,020 and 8,798 elements keep their position and size (browser, 1024 px), and the page gains 10 px of blank space at
+  the bottom. G49's and G50's pages (merged in #220) keep their mark as it was.
+- Files modified: `alpha_research/backtests/reporting/ml_deliverable/{legacy,__init__}.py`, the two tear sheets,
+  `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`, `docs/guides/ml_research_process.md`
+  (above `## Backtest deliverables`), `CLAUDE.md`, this tracker.
+- Built on G51e's branch; after the lead merged G51e's PR #220 into main (fafa2ac), origin/main was merged in with no
+  file change, and the PR targets main.
+- Status: COMPLETE (PR open against main, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

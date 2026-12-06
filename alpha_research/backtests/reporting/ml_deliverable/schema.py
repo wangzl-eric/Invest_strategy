@@ -12,6 +12,10 @@ violation. Nothing is fitted or recomputed from market data.
 Large inputs stay out of git (G51b): a run may name ``inputs_dir`` in ``run.json``, a repo-relative folder under the
 git-ignored ``data/ml_deliverables/``. A file is looked up in the run folder first, then in that folder of this
 checkout, then of the main checkout (:func:`input_roots`). :mod:`.inputs` writes the manifest of those files.
+
+Every page says where its numbers come from (G51e): ``data_source`` is ``real`` (a real run, citing the rows of the
+study's look log it read in ``look``) or ``synthetic`` (made-up data, title starting with :data:`SYNTHETIC_MARK`).
+Each study table declares its ``basis``: ``real`` (numbers of the real run) or ``control`` (a simulated ruler).
 """
 
 from __future__ import annotations
@@ -20,9 +24,11 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -58,6 +64,26 @@ TOL = 1e-6
 EVENT_TOL = 2e-6
 #: A reference predictor ``ref_base__<class>`` may not move inside an AUC stratum by more than this.
 REF_TOL = 1e-12
+#: deliverable.json ``data_source`` (G51e): numbers of a real run, or made-up data that only tests a page
+DATA_SOURCES = ("real", "synthetic")
+#: the words a synthetic page's title starts with; its banner and every chart say them too
+SYNTHETIC_MARK = "【假数据·不是研究结果】"
+#: what a section, table, column or chart shows: a number of the real run, or a simulated ruler beside it
+BASES = ("real", "control")
+BASIS_LABEL = {"real": "真实运行", "control": "模拟对照（尺子，不是结果）"}
+#: a real page's look log, relative to the deliverable folder, unless deliverable.json names it in ``looks``
+LOOKS_DEFAULT = "../data/looks.json"
+SGT = timezone(timedelta(hours=8))
+#: the keys of a look's time, tried in order, with the time zone each is written in
+LOOK_TIMES = (("time_sgt", SGT), ("at", SGT), ("utc", timezone.utc))
+LOOK_COMMITS = ("commit", "code_commit")
+LOOK_CUTOFFS = ("data_to", "research_clock")
+#: words that mark a look, or a real page's title, as no read of the study's real data
+NOT_REAL = re.compile(
+    r"synthetic|self[- ]?test|dry[- ]?run|smoke[- ]?test|fake|合成|假数据|自检|冒烟|编造", re.I
+)
+_HEX = re.compile(r"^[0-9a-f]{7,40}$")
+_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 class SchemaError(ValueError):
@@ -123,6 +149,24 @@ class Run:
         return [self.daily["position_date"].iloc[0]] + list(self.daily["date"])
 
 
+@dataclass(frozen=True)
+class Look:
+    """A row of the study's look log that a real page cites (G51e)."""
+
+    row: int
+    time: datetime
+    commit: str
+    data_to: str
+
+    def stamp(self) -> Dict[str, Any]:
+        return {
+            "row": self.row,
+            "time": self.time.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+            "commit": self.commit,
+            "data_to": self.data_to,
+        }
+
+
 @dataclass
 class Deliverable:
     folder: Path
@@ -130,10 +174,15 @@ class Deliverable:
     events: Dict[str, Any]
     runs: List[Run]
     compare: Optional[pd.DataFrame] = None
+    looks: List[Look] = field(default_factory=list)
 
     @property
     def kind(self) -> str:
         return str(self.config["kind"])
+
+    @property
+    def source(self) -> str:
+        return str(self.config["data_source"])
 
 
 def _fail(path: Path, rule: str) -> None:
@@ -643,6 +692,7 @@ def load_run(run_dir: Path, kind: str = "pack") -> Run:
             )
         if not any(f in w.columns for w in weights.values()):
             _fail(meta_path, f"position field '{f}' is in no book's weights file")
+    run_basis(run_dir, meta)
     run = Run(run_dir, meta, daily, assets, books, benchmarks, weights)
     path = _resolve(run_dir, meta, "controls", "controls.csv")
     if path.exists():
@@ -703,8 +753,181 @@ def check_events(run: Run, events: Dict[str, Any], path: Path) -> None:
             )
 
 
+# ---------------------------------------------------------------------------
+# Real run or synthetic data (G51e): the look log a real page cites, and the basis of each study table
+# ---------------------------------------------------------------------------
+
+
+def looks_file(folder: Path, cfg: Dict[str, Any]) -> Path:
+    """The study's look log: ``looks`` in deliverable.json, a path relative to the deliverable folder or else to the
+    repo root; by default ``../data/looks.json``, the study's own log beside its deliverable folder.
+    """
+    raw = str(cfg.get("looks") or LOOKS_DEFAULT)
+    p = PurePosixPath(raw)
+    if p.is_absolute() or "\\" in raw:
+        _fail(
+            Path(folder) / "deliverable.json",
+            f"looks must be a relative path, not '{raw}'",
+        )
+    here = Path(folder).joinpath(*p.parts)
+    there = repo_root().joinpath(*p.parts)
+    return (
+        there if not here.exists() and ".." not in p.parts and there.exists() else here
+    )
+
+
+def read_looks(path: Path) -> Dict[int, Dict[str, Any]]:
+    """Row number -> row of a look log (a JSON list of rows): the row's ``n`` when it has one, else its place from 1."""
+    rows: Any = _json(path)
+    if not isinstance(rows, list) or not rows:
+        _fail(path, "a look log is a non-empty JSON list of rows")
+    out: Dict[int, Dict[str, Any]] = {}
+    for k, r in enumerate(rows, 1):
+        if not isinstance(r, dict):
+            _fail(path, f"row {k} is not an object")
+        n = r.get("n", k)
+        if not isinstance(n, int) or isinstance(n, bool):
+            _fail(path, f"row {k}: 'n' must be a whole number")
+        if n in out:
+            _fail(path, f"row number {n} appears twice")
+        out[n] = r
+    return out
+
+
+def _look_time(value: Any, tz: timezone) -> Optional[datetime]:
+    try:
+        t = datetime.fromisoformat(str(value).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=tz)
+
+
+def _look(path: Path, n: int, r: Dict[str, Any], now: datetime) -> Look:
+    """A cited row, checked: a real read of the study's data, with a time before ``now``, a commit and a cutoff."""
+    hit = NOT_REAL.search(" ".join(str(v) for v in r.values() if isinstance(v, str)))
+    if hit:
+        _fail(
+            path,
+            f"row {n} says '{hit.group(0)}': it is no real read, and a real page cites only reads of the real data",
+        )
+    key = next((k for k, _ in LOOK_TIMES if r.get(k)), None)
+    if key is None:
+        _fail(path, f"row {n} has no time ({', '.join(k for k, _ in LOOK_TIMES)})")
+    time = _look_time(r[key], dict(LOOK_TIMES)[key])
+    if time is None:
+        _fail(path, f"row {n}: '{key}' {r[key]!r} is no time (YYYY-MM-DD HH:MM)")
+    if time > now:
+        _fail(
+            path,
+            f"row {n} is dated {r[key]} ({key}), after this build: a page cites only looks taken before it",
+        )
+    commit = next((str(r[k]).lower() for k in LOOK_COMMITS if r.get(k)), "")
+    if not _HEX.match(commit):
+        _fail(path, f"row {n} names no commit ({' or '.join(LOOK_COMMITS)})")
+    cutoff = next((str(r[k]) for k in LOOK_CUTOFFS if r.get(k)), "")
+    if not _DAY.match(cutoff):
+        _fail(
+            path,
+            f"row {n} names no data cutoff ({' or '.join(LOOK_CUTOFFS)}, YYYY-MM-DD)",
+        )
+    return Look(n, time, commit, cutoff)
+
+
+def cited_looks(
+    folder: Path, cfg: Dict[str, Any], now: Optional[datetime] = None
+) -> List[Look]:
+    """The looks a real page cites (``look``: a row number of the study's look log, or a list of them). Each row
+    exists, is a real read of the study's data and is dated before ``now`` (the build); each names its commit and
+    its data cutoff."""
+    cfg_path = Path(folder) / "deliverable.json"
+    raw = cfg.get("look")
+    rows = raw if isinstance(raw, list) else [raw]
+    if not rows or not all(
+        isinstance(n, int) and not isinstance(n, bool) for n in rows
+    ):
+        _fail(
+            cfg_path,
+            "a real page names the looks it shows in 'look': a row number of the study's data/looks.json, or a "
+            "list of them (G51e)",
+        )
+    if len(set(rows)) != len(rows):
+        _fail(cfg_path, "'look' names a row twice")
+    path = looks_file(folder, cfg)
+    if not path.exists():
+        _fail(
+            path,
+            "the look log is missing: a real page cites its rows ('looks' in deliverable.json names another path)",
+        )
+    log = read_looks(path)
+    now = now or datetime.now(timezone.utc)
+    out = []
+    for n in rows:
+        if n not in log:
+            _fail(
+                path,
+                f"row {n} is not in the look log (its rows: {min(log)}–{max(log)})",
+            )
+        out.append(_look(path, n, log[n], now))
+    return out
+
+
+def basis_of(
+    path: Path, where: str, value: Any, columns: Optional[List[str]] = None
+) -> Union[str, Dict[str, str]]:
+    """A declared basis (G51e): ``real`` or ``control`` for the whole table, or a map naming the basis of every
+    column (of every section, for compare.csv), for a table that holds both."""
+    if isinstance(value, str) and value in BASES:
+        return value
+    if isinstance(value, dict) and value and all(v in BASES for v in value.values()):
+        if columns is not None:
+            missing = [c for c in columns if c not in value]
+            stray = [c for c in value if c not in columns]
+            if missing or stray:
+                _fail(
+                    path,
+                    f"{where}: basis names every column and no other"
+                    + (f"; missing: {', '.join(missing)}" if missing else "")
+                    + (f"; not a column: {', '.join(stray)}" if stray else ""),
+                )
+        return value
+    _fail(
+        path,
+        f"{where}: needs 'basis': 'real' (numbers of the real run), 'control' (a simulated ruler: shuffled labels, "
+        "random-price worlds, a random bet gate, normal paths, a planted signal) or a map naming the basis of each "
+        f"column of a table that holds both, not {value!r} (G51e)",
+    )
+    return "real"  # unreachable
+
+
+def run_basis(run_dir: Path, meta: Dict[str, Any], need_files: bool = True) -> None:
+    """Every study table of a run declares its basis (G51e): each of ``extra_tables`` (per column when it holds both;
+    the columns are checked against the file when it is here) and each ``extra_stats`` column.
+    """
+    meta_path = run_dir / "run.json"
+    for k, t in enumerate(meta.get("extra_tables") or [], 1):
+        where = f"extra_tables[{k}] ({t.get('file', '?')})"
+        if not t.get("file") or not t.get("title"):
+            _fail(meta_path, f"{where}: needs 'file' and 'title'")
+        path = _first(_roots(run_dir, meta), [t["file"]])
+        columns = None
+        if path.exists():
+            columns = [str(c) for c in pd.read_csv(path, nrows=0).columns]
+        elif need_files:
+            _missing(path, meta, f"{where}: file is missing")
+        basis_of(meta_path, where, t.get("basis"), columns)
+    for key, c in ((meta.get("extra_stats") or {}).get("columns") or {}).items():
+        if c.get("basis") not in BASES:  # one column: 'real' or 'control', never a map
+            basis_of(meta_path, f"extra_stats column '{key}'", str(c.get("basis")))
+
+
+def compare_basis(cfg_path: Path, cfg: Dict[str, Any], sections=None) -> None:
+    """compare.csv's basis in deliverable.json ``compare_basis``: one for the table, or one per section."""
+    basis_of(cfg_path, "compare_basis", cfg.get("compare_basis"), sections)
+
+
 def read_config(folder: Path) -> Dict[str, Any]:
-    """``deliverable.json`` alone, checked: what can be read without the run folders' tables."""
+    """``deliverable.json`` alone, checked: what can be read without the run folders' tables. A real page's cited
+    looks are checked against the study's look log here too (G51e)."""
     cfg_path = Path(folder) / "deliverable.json"
     cfg = _json(cfg_path)
     if cfg.get("schema") != SCHEMA:
@@ -713,11 +936,32 @@ def read_config(folder: Path) -> Dict[str, Any]:
         _fail(cfg_path, f"kind must be one of {', '.join(KINDS)}")
     if not cfg.get("title") or not cfg.get("runs"):
         _fail(cfg_path, "needs 'title' and a non-empty 'runs' list")
+    source, title = cfg.get("data_source"), str(cfg["title"])
+    if source not in DATA_SOURCES:
+        _fail(
+            cfg_path,
+            "needs 'data_source': 'real' (a real run of the study; 'look' names the rows of its look log) or "
+            "'synthetic' (made-up data that only tests a page) (G51e)",
+        )
+    if source == "synthetic":
+        if not title.startswith(SYNTHETIC_MARK):
+            _fail(cfg_path, f"a synthetic page's title starts with '{SYNTHETIC_MARK}'")
+        if cfg.get("look") is not None:
+            _fail(cfg_path, "a synthetic page cites no look: it read no real data")
+    else:
+        hit = NOT_REAL.search(title)
+        if hit:
+            _fail(
+                cfg_path,
+                f"a real page's title says '{hit.group(0)}': made-up data is data_source 'synthetic'",
+            )
+        cited_looks(folder, cfg)
     return cfg
 
 
 def run_metas(folder: Path, cfg: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
-    """Run folder name -> its ``run.json`` (books, benchmarks and ``inputs_dir`` checked), without any table."""
+    """Run folder name -> its ``run.json`` (books, benchmarks, ``inputs_dir`` and the basis of each study table
+    checked), without reading any table but the study tables' column names."""
     out = {}
     for name in cfg["runs"]:
         meta_path = Path(folder) / name / "run.json"
@@ -725,6 +969,7 @@ def run_metas(folder: Path, cfg: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
         _books(meta_path, meta)
         _benchmarks(meta_path, meta)
         inputs_dir(meta_path.parent, meta)
+        run_basis(meta_path.parent, meta, need_files=False)
         out[name] = meta
     return out
 
@@ -743,8 +988,24 @@ def load_deliverable(folder: Path) -> Deliverable:
     path = folder / cfg.get("compare", "compare.csv")
     if path.exists():
         dlv.compare = _compare(path, runs)
+        compare_basis(
+            folder / "deliverable.json",
+            cfg,
+            list(dict.fromkeys(dlv.compare["section"].astype(str))),
+        )
     elif cfg.get("compare"):
         _fail(path, "file is missing (deliverable.json names it in 'compare')")
+    if dlv.source == "real":
+        dlv.looks = cited_looks(folder, cfg)
+        cutoff = max(look.data_to for look in dlv.looks)
+        for run in runs:
+            end = str(run.daily["date"].iloc[-1])
+            if end > cutoff:
+                _fail(
+                    folder / "deliverable.json",
+                    f"run '{run.run_id}' has returns to {end}, after every cited look's data cutoff (latest "
+                    f"{cutoff}): cite the look that read those data",
+                )
     return dlv
 
 
