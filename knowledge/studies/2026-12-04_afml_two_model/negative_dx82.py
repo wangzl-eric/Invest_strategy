@@ -1,4 +1,5 @@
 # 2026-12-05: created by researcher afml-etf-meta, assignment G55 (owner decisions DX72-DX74, DX82).
+# 2026-12-06: after the queue ended, b5_summary lists the 20 shuffled-label values beside each band (lead 07:50).
 """The negative control, third design (owner DX82, plan.md s.12 AL).
 
 AUC within ETF and test year; model one without etf_effect and its flag; the 60 bootstrap shuffles of s.12 AA.
@@ -426,9 +427,13 @@ def b5(path: str, label: str, workers: str = "6") -> None:
 
 
 def b5_summary() -> None:
+    """The noise band per label, model and group (median, 95% quantile, max, draws whose interval sits above 0),
+    with the 20 shuffled-label values themselves beside it in draw order (``draw_00`` ...; lead 2026-12-06 07:50).
+    """
     r = loader.results(B5_ROWS.name)
+    keys = ["label", "model", "group"]
     out = (
-        r.groupby(["label", "model", "group"])
+        r.groupby(keys)
         .agg(
             draws=("value", "size"),
             median=("value", "median"),
@@ -438,8 +443,14 @@ def b5_summary() -> None:
         )
         .reset_index()
     )
+    # unstack raises on a repeated draw
+    raw = r.set_index([*keys, "draw"])["value"].unstack("draw")
+    assert np.allclose(raw.median(axis=1), out.set_index(keys)["median"].loc[raw.index])
+    raw.columns = [f"draw_{d:02d}" for d in raw.columns]
+    out = out.merge(raw.reset_index(), on=keys, how="left", validate="one_to_one")
     out.to_csv(B5_SUMMARY, index=False, float_format="%.4g")
-    print(out.to_string(index=False))
+    band = [*keys, "draws", "median", "q95", "max", "lo_above_0"]
+    print(out[band].to_string(index=False))
 
 
 # --- running it ---
