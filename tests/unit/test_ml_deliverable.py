@@ -1182,6 +1182,8 @@ def test_old_pages_keep_every_byte_and_only_gain_lines(tmp_path):
 
     assert sorted(legacy.OLD_PAGES) == [
         f"{G50.relative_to(REPO).as_posix()}/deliverable/deliverable.html",
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_reversion_gate_logistic.html",
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_trend_gate_hgb.html",
         f"{G50.relative_to(REPO).as_posix()}/page.html",
     ]
     for rel, entry in legacy.OLD_PAGES.items():
@@ -1261,3 +1263,33 @@ def test_old_page_mark_refuses_changes_and_unlisted_pages(tmp_path):
     # a folder without deliverable.json and without a listed page still fails the lead's check
     rep = d.check_backtest(other, paths)
     assert not rep.ok and [i.name for i in rep.items] == ["saved outputs"]
+
+
+@pytest.mark.parametrize("sheet", ["trend_gate_hgb", "reversion_gate_logistic"])
+def test_g50_tear_sheets_are_stamped_and_refuse_a_changed_byte(tmp_path, sheet):
+    """G51e-b: G50's two QuantStats tear sheets carry the same seven-line mark; one changed byte is refused."""
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+
+    rel = f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_{sheet}.html"
+    root = _old_root(tmp_path)
+    # accepted: the committed sheet is the sheet of 2026-12-04 plus the mark, and every check passes
+    data = (REPO / rel).read_bytes()
+    original, block, _ = legacy.strip_mark(data)
+    assert hashlib.sha256(original).hexdigest() == legacy.OLD_PAGES[rel].sha256
+    assert block.count("\n") == 7 and f">{OLD_BANNER}</div>" in block
+    assert all(ok for _, ok, _ in legacy.check_old_page(rel, root))
+    # the sheets' floated columns leave <body> short, so only their mark adds flow-root (the banner then stays on
+    # screen); G49's and G50's pages, merged in #220, keep their mark as it was
+    assert "body{display:flow-root}" in block
+    assert {p for p, e in legacy.OLD_PAGES.items() if e.flow_root} == {
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_{s}.html"
+        for s in ("trend_gate_hgb", "reversion_gate_logistic")
+    }
+    # refused: one byte of the sheet changed, before or after the mark
+    page = root / rel
+    page.write_bytes(data.replace(b"Tearsheet", b"Tearsheat", 1))
+    bad = {i: x for i, ok, x in legacy.check_old_page(rel, root) if not ok}
+    assert "is not the page committed in 6ecf7d0" in bad["original bytes"]
+    page.write_bytes(original.replace(b"Tearsheet", b"Tearsheat", 1))
+    with pytest.raises(pg.BuildError, match="only the page as committed may be marked"):
+        legacy.mark(rel, root)

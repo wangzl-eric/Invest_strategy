@@ -5,8 +5,8 @@ of a slot, so weights add up to the daily exposure within half a percent of NAV)
 folder; :func:`g50` writes G50's whole deliverable folder (both primaries) so the shared builder can redraw G50's page.
 Reads saved files only.
 
-Old pages (G51e). The owner received two real pages on 2026-12-04, before the shared builder existed: G49's
-walkthrough page and G50's DX69 pack. They are not rebuilt (lead, 2026-12-07): the builder's page would add readings
+Old pages (G51e). The owner received real pages on 2026-12-04, before the shared builder existed: G49's walkthrough
+page, G50's DX69 pack and G50's two QuantStats tear sheets (G51e-b). They are not rebuilt (lead, 2026-12-07): the builder's page would add readings
 (matched baselines, tail, normal-model diagnostics) to real results already read, and change a page the owner has seen.
 :func:`mark` gives each the real-run banner and a machine-readable mark (``<meta name="data-source" content="real">``
 and a JSON block naming the look rows, their commit and the page's original hash), as whole new lines after the line
@@ -256,7 +256,10 @@ _STUDY = G50.relative_to(REPO).as_posix()
 class OldPage:
     """A page made before the builder, as committed: its bytes' SHA-256, the commit and time that added it, the rows
     of the study's look log its numbers come from, the part of the data it read that was already seen, and the page's
-    own sticky bars (moved below the banner)."""
+    own sticky bars (moved below the banner). ``flow_root``: the page's columns are floats its ``<body>`` does not
+    contain (QuantStats: ``<body>`` is 162 px tall on a 4,900 px page), so a sticky banner would scroll away with
+    that short box; the mark then adds ``body{display:flow-root}``, which only makes ``<body>`` contain them.
+    """
 
     path: str
     sha256: str
@@ -266,9 +269,11 @@ class OldPage:
     looks_file: str
     seen: str
     sticky: Tuple[str, ...]
+    flow_root: bool = False
 
 
-#: the only pages that may carry the old-page mark (G51e): G49's and G50's real pages, sent to the owner on 2026-12-04
+#: the only pages that may carry the old-page mark (G51e): G49's and G50's real pages and G50's two QuantStats tear
+#: sheets, sent to the owner on 2026-12-04
 OLD_PAGES: Dict[str, OldPage] = {
     p.path: p
     for p in (
@@ -292,6 +297,30 @@ OLD_PAGES: Dict[str, OldPage] = {
             seen="2022-01 至 2025-09",
             sticky=(".bar",),
         ),
+    )
+    + tuple(
+        # G51e-b (lead, 2026-12-07): G50's two QuantStats tear sheets, also real outputs the owner can open
+        OldPage(
+            path=f"{_STUDY}/deliverable/tearsheet_{name}.html",
+            sha256=sha,
+            commit="6ecf7d0",
+            committed="2026-12-04T10:52:21+08:00",
+            looks=(2, 3),
+            looks_file=f"{_STUDY}/data/looks.json",
+            seen="2022-01 至 2025-09",
+            sticky=(),
+            flow_root=True,
+        )
+        for name, sha in (
+            (
+                "trend_gate_hgb",
+                "fe336a2dbe387377dd4d6bb01ed61a3470f62394ff1a255f241195c3c5b7fbf8",
+            ),
+            (
+                "reversion_gate_logistic",
+                "c065b1b74ee54b4994048989bf560ce3ccfcc54457e02293ce1212363e3c0d11",
+            ),
+        )
     )
 }
 
@@ -379,8 +408,11 @@ def mark_block(entry: OldPage, looks: List[Look]) -> str:
     style = (
         "#source-banner{position:sticky;top:0;z-index:20;margin:0 0 10px;padding:7px 16px;font-size:14px;"
         "font-weight:600;color:#fff;background:#1e3a5f;text-align:center;line-height:1.5}"
-        + (f"{sticky}{{top:var(--banner-h,36px)}}" if sticky else "")
     )
+    if sticky:
+        style += f"{sticky}{{top:var(--banner-h,36px)}}"
+    if entry.flow_root:
+        style += "body{display:flow-root}"
     script = (
         '(()=>{const b=document.getElementById("source-banner"),'
         'f=()=>document.documentElement.style.setProperty("--banner-h",b.offsetHeight+"px");'
