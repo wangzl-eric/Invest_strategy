@@ -1,0 +1,2481 @@
+model,level,name,draw,value
+logistic,family,A 动量与趋势,0,0.011511413
+logistic,family,B 套息与价值,0,0.00174955
+logistic,family,C 横截面排名,0,-0.00026152775
+logistic,family,D 结构突变与熵,0,0.0061710295
+logistic,family,E 市场层面,0,-0.0059386702
+logistic,family,F 资产类别,0,0.016023
+logistic,family,H ETF 效应,0,0.0034240404
+logistic,family,I 周期,0,0.0024873268
+logistic,family,J 季节,0,-0.00056465161
+logistic,feature,mom21,0,0.00065238981
+logistic,feature,mom63,0,0.00018665859
+logistic,feature,mom126,0,0.0049645439
+logistic,feature,mom252,0,-0.00031846784
+logistic,feature,mom12_1,0,-0.00047811506
+logistic,feature,macd8_24,0,0.066438757
+logistic,feature,macd16_48,0,0.16558835
+logistic,feature,macd32_96,0,0.27539618
+logistic,feature,high252,0,0.00061523181
+logistic,feature,age63,0,-0.00046885071
+logistic,feature,turn63_252,0,-0.00056911143
+logistic,feature,trend_age,0,9.7438077e-05
+logistic,feature,stretch,0,0.062760454
+logistic,feature,vol_chg,0,0.00065529535
+logistic,feature,fracdiff,0,0.004812229
+logistic,feature,event_move,0,0.00092748269
+logistic,feature,vol_rel,0,-0.00033219957
+logistic,feature,vol_mean,0,0.00030829333
+logistic,feature,carry_rank,0,0.00043281029
+logistic,feature,spread12,0,-5.978898e-05
+logistic,feature,value,0,0.0015520939
+logistic,feature,carry_mean,0,0.0012718173
+logistic,feature,rank21,0,0.00027649899
+logistic,feature,rank12_1,0,0.00058794354
+logistic,feature,corr63,0,-0.0010609179
+logistic,feature,vr21,0,0.0084278553
+logistic,feature,vr63,0,0.003503299
+logistic,feature,s1,0,-0.00059837483
+logistic,feature,sadf,0,0.00072188371
+logistic,feature,csw,0,0.0056404556
+logistic,feature,entropy,0,-0.00014685076
+logistic,feature,mom252_mean,0,0.0022499863
+logistic,feature,class_bond,0,0.00097140345
+logistic,feature,class_commodity,0,0.00040406862
+logistic,feature,class_country,0,0.00036556247
+logistic,feature,class_us_industry,0,0.0020159207
+logistic,feature,class_us_style,0,0.00035611508
+logistic,feature,ln_vix,0,0.0035031178
+logistic,feature,vix_term,0,0.0042950436
+logistic,feature,curve,0,1.6377411e-05
+logistic,feature,baa,0,0.00123581
+logistic,feature,dbaa,0,0.00045985355
+logistic,feature,dusd,0,0.00051895634
+logistic,feature,breadth,0,0.0007553758
+logistic,feature,dispersion,0,0.0015692057
+logistic,feature,pair_corr,0,0.0031305121
+logistic,feature,rr25_30,0,0.01266724
+logistic,feature,term_slope,0,0.016132041
+logistic,feature,vrp,0,0.00087552827
+logistic,feature,n_fomc,0,0.00011455879
+logistic,feature,n_cpi,0,0.00028244469
+logistic,feature,n_nfp,0,0.00028866184
+logistic,feature,etf_effect,0,0.0015721542
+hgb,family,A 动量与趋势,0,-0.0017878473
+hgb,family,B 套息与价值,0,-0.0002348689
+hgb,family,C 横截面排名,0,-0.0013835898
+hgb,family,D 结构突变与熵,0,0.00020697403
+hgb,family,E 市场层面,0,0.0055232592
+hgb,family,F 资产类别,0,0.0016568387
+hgb,family,H ETF 效应,0,-0.00052503056
+hgb,family,I 周期,0,-0.00016809777
+hgb,family,J 季节,0,-0.00043387494
+hgb,feature,mom21,0,5.4086349e-06
+hgb,feature,mom63,0,-0.00012661986
+hgb,feature,mom126,0,-0.00028724167
+hgb,feature,mom252,0,0.00019201951
+hgb,feature,mom12_1,0,-0.00081705153
+hgb,feature,macd8_24,0,0.00040856125
+hgb,feature,macd16_48,0,0.00012275836
+hgb,feature,macd32_96,0,4.5714785e-05
+hgb,feature,high252,0,-6.1106296e-05
+hgb,feature,age63,0,-0.0002587557
+hgb,feature,turn63_252,0,-0.00040116325
+hgb,feature,trend_age,0,-0.00021516127
+hgb,feature,stretch,0,1.8569559e-05
+hgb,feature,vol_chg,0,-9.1624337e-05
+hgb,feature,fracdiff,0,-0.00021849762
+hgb,feature,event_move,0,-4.1180084e-20
+hgb,feature,vol_rel,0,-0.00099214158
+hgb,feature,vol_mean,0,-0.0005365826
+hgb,feature,carry_rank,0,-2.0495381e-05
+hgb,feature,spread12,0,-4.1180084e-20
+hgb,feature,value,0,-0.00019842445
+hgb,feature,carry_mean,0,0.00015299567
+hgb,feature,rank21,0,1.4570408e-05
+hgb,feature,rank12_1,0,7.6373966e-06
+hgb,feature,corr63,0,-0.0013659678
+hgb,feature,vr21,0,0.00030783726
+hgb,feature,vr63,0,-0.00014684459
+hgb,feature,s1,0,-0.00040017176
+hgb,feature,sadf,0,-2.5178144e-05
+hgb,feature,csw,0,0.00020619846
+hgb,feature,entropy,0,2.8112745e-05
+hgb,feature,mom252_mean,0,2.7322052e-05
+hgb,feature,class_bond,0,-0.00018516642
+hgb,feature,class_commodity,0,1.9112842e-05
+hgb,feature,class_country,0,-6.3655778e-05
+hgb,feature,class_us_industry,0,0.001855397
+hgb,feature,class_us_style,0,-0.00014476573
+hgb,feature,ln_vix,0,-0.001700377
+hgb,feature,vix_term,0,-7.5046509e-05
+hgb,feature,curve,0,0.0027813634
+hgb,feature,baa,0,-0.0018473646
+hgb,feature,dbaa,0,-0.0012689117
+hgb,feature,dusd,0,0.0052858845
+hgb,feature,breadth,0,-0.0029912139
+hgb,feature,dispersion,0,0.0022244721
+hgb,feature,pair_corr,0,0.004427445
+hgb,feature,rr25_30,0,0.0076950943
+hgb,feature,term_slope,0,-0.00035213225
+hgb,feature,vrp,0,0.0031977936
+hgb,feature,n_fomc,0,-4.8571998e-05
+hgb,feature,n_cpi,0,-0.00011272001
+hgb,feature,n_nfp,0,-2.1529544e-05
+hgb,feature,etf_effect,0,0.00010113427
+logistic,family,A 动量与趋势,1,0.017946759
+logistic,family,B 套息与价值,1,-0.00048408998
+logistic,family,C 横截面排名,1,0.0027060336
+logistic,family,D 结构突变与熵,1,0.0023066532
+logistic,family,E 市场层面,1,0.0042208574
+logistic,family,F 资产类别,1,0.011071682
+logistic,family,H ETF 效应,1,0.005308692
+logistic,family,I 周期,1,0.0041308462
+logistic,family,J 季节,1,-0.00027548725
+logistic,feature,mom21,1,0.0014634749
+logistic,feature,mom63,1,0.00023095945
+logistic,feature,mom126,1,0.0066755372
+logistic,feature,mom252,1,-0.00021019729
+logistic,feature,mom12_1,1,-9.6227265e-05
+logistic,feature,macd8_24,1,0.011559802
+logistic,feature,macd16_48,1,0.071641043
+logistic,feature,macd32_96,1,0.27611815
+logistic,feature,high252,1,0.00019831937
+logistic,feature,age63,1,0.00054833047
+logistic,feature,turn63_252,1,0.00073676461
+logistic,feature,trend_age,1,0.000159808
+logistic,feature,stretch,1,0.075905008
+logistic,feature,vol_chg,1,0.0014187471
+logistic,feature,fracdiff,1,0.00094432236
+logistic,feature,event_move,1,0.00056579799
+logistic,feature,vol_rel,1,0.0019139271
+logistic,feature,vol_mean,1,0.00056325679
+logistic,feature,carry_rank,1,0.00061720723
+logistic,feature,spread12,1,-0.00013250404
+logistic,feature,value,1,-0.0010291664
+logistic,feature,carry_mean,1,0.0011752668
+logistic,feature,rank21,1,0.00013605646
+logistic,feature,rank12_1,1,0.00022106272
+logistic,feature,corr63,1,0.0023828641
+logistic,feature,vr21,1,0.0031679926
+logistic,feature,vr63,1,0.0037585906
+logistic,feature,s1,1,-0.00023464931
+logistic,feature,sadf,1,-0.00018184849
+logistic,feature,csw,1,0.0023578609
+logistic,feature,entropy,1,0.0002054373
+logistic,feature,mom252_mean,1,0.0006818174
+logistic,feature,class_bond,1,0.00041535822
+logistic,feature,class_commodity,1,0.00024558289
+logistic,feature,class_country,1,7.6460906e-05
+logistic,feature,class_us_industry,1,0.00065344105
+logistic,feature,class_us_style,1,0.00028245216
+logistic,feature,ln_vix,1,0.047835365
+logistic,feature,vix_term,1,0.0071192712
+logistic,feature,curve,1,-0.0021670185
+logistic,feature,baa,1,0.01342644
+logistic,feature,dbaa,1,0.0015148033
+logistic,feature,dusd,1,-0.0025647277
+logistic,feature,breadth,1,0.0045569378
+logistic,feature,dispersion,1,0.0027846166
+logistic,feature,pair_corr,1,0.003667355
+logistic,feature,rr25_30,1,0.010127132
+logistic,feature,term_slope,1,0.013531847
+logistic,feature,vrp,1,0.0005592204
+logistic,feature,n_fomc,1,-7.2525021e-06
+logistic,feature,n_cpi,1,-0.00034664239
+logistic,feature,n_nfp,1,5.3609897e-05
+logistic,feature,etf_effect,1,0.0040860431
+hgb,family,A 动量与趋势,1,0.002437959
+hgb,family,B 套息与价值,1,-0.00018123534
+hgb,family,C 横截面排名,1,-0.00061419933
+hgb,family,D 结构突变与熵,1,-2.2184459e-05
+hgb,family,E 市场层面,1,-0.0055065738
+hgb,family,F 资产类别,1,0.001013823
+hgb,family,H ETF 效应,1,0.00077631646
+hgb,family,I 周期,1,0.00081476316
+hgb,family,J 季节,1,-0.00013866334
+hgb,feature,mom21,1,-5.9881039e-06
+hgb,feature,mom63,1,1.6828995e-05
+hgb,feature,mom126,1,0.0014179586
+hgb,feature,mom252,1,-0.00035836893
+hgb,feature,mom12_1,1,-4.8782115e-05
+hgb,feature,macd8_24,1,-0.0010236553
+hgb,feature,macd16_48,1,0.00089362595
+hgb,feature,macd32_96,1,-0.00015451601
+hgb,feature,high252,1,-6.9730694e-05
+hgb,feature,age63,1,-0.00041137056
+hgb,feature,turn63_252,1,-8.2469589e-05
+hgb,feature,trend_age,1,-4.8530105e-05
+hgb,feature,stretch,1,-9.584335e-05
+hgb,feature,vol_chg,1,0.00018700334
+hgb,feature,fracdiff,1,0.00015695418
+hgb,feature,event_move,1,-4.2864777e-06
+hgb,feature,vol_rel,1,0.0019498064
+hgb,feature,vol_mean,1,-3.8745048e-05
+hgb,feature,carry_rank,1,8.4354843e-06
+hgb,feature,spread12,1,-3.8147929e-05
+hgb,feature,value,1,-0.00015690411
+hgb,feature,carry_mean,1,0.00026570187
+hgb,feature,rank21,1,-2.9648053e-05
+hgb,feature,rank12_1,1,1.2068082e-06
+hgb,feature,corr63,1,-0.00054840224
+hgb,feature,vr21,1,0.00076833582
+hgb,feature,vr63,1,-8.6107587e-06
+hgb,feature,s1,1,-0.00016779253
+hgb,feature,sadf,1,-2.0876064e-05
+hgb,feature,csw,1,-4.3609745e-05
+hgb,feature,entropy,1,3.2669013e-05
+hgb,feature,mom252_mean,1,0.00022776644
+hgb,feature,class_bond,1,7.3133731e-06
+hgb,feature,class_commodity,1,-5.8217896e-05
+hgb,feature,class_country,1,4.8985463e-05
+hgb,feature,class_us_industry,1,0.00011776542
+hgb,feature,class_us_style,1,0.0008135601
+hgb,feature,ln_vix,1,0.0018590374
+hgb,feature,vix_term,1,-0.0034062046
+hgb,feature,curve,1,0.0010752423
+hgb,feature,baa,1,-0.0074027469
+hgb,feature,dbaa,1,-0.0031424109
+hgb,feature,dusd,1,-0.00011806872
+hgb,feature,breadth,1,-0.00032217041
+hgb,feature,dispersion,1,-0.0014077042
+hgb,feature,pair_corr,1,0.00030498509
+hgb,feature,rr25_30,1,-0.00077287735
+hgb,feature,term_slope,1,0.0034872092
+hgb,feature,vrp,1,-0.0010317251
+hgb,feature,n_fomc,1,-0.00029539362
+hgb,feature,n_cpi,1,-6.5952301e-06
+hgb,feature,n_nfp,1,1.6798847e-05
+hgb,feature,etf_effect,1,0.00066939831
+logistic,family,A 动量与趋势,3,0.014997907
+logistic,family,B 套息与价值,3,0.00082305653
+logistic,family,C 横截面排名,3,0.0027942502
+logistic,family,D 结构突变与熵,3,0.00074742285
+logistic,family,E 市场层面,3,0.00063611414
+logistic,family,F 资产类别,3,0.00577239
+logistic,family,H ETF 效应,3,0.0026590903
+logistic,family,I 周期,3,0.0063532791
+logistic,family,J 季节,3,0.00058163219
+logistic,feature,mom21,3,-0.00050411371
+logistic,feature,mom63,3,0.00039960421
+logistic,feature,mom126,3,-1.9601875e-05
+logistic,feature,mom252,3,-0.00017052646
+logistic,feature,mom12_1,3,-0.00025805265
+logistic,feature,macd8_24,3,0.046994658
+logistic,feature,macd16_48,3,0.082698055
+logistic,feature,macd32_96,3,0.134655
+logistic,feature,high252,3,0.0025643847
+logistic,feature,age63,3,-0.00052776766
+logistic,feature,turn63_252,3,-6.3028482e-05
+logistic,feature,trend_age,3,0.00027506852
+logistic,feature,stretch,3,0.13752761
+logistic,feature,vol_chg,3,-0.00046175251
+logistic,feature,fracdiff,3,0.0023547734
+logistic,feature,event_move,3,0.00015848729
+logistic,feature,vol_rel,3,0.00093987931
+logistic,feature,vol_mean,3,0.0019267973
+logistic,feature,carry_rank,3,0.00023137536
+logistic,feature,spread12,3,-3.6088447e-06
+logistic,feature,value,3,0.0005883592
+logistic,feature,carry_mean,3,0.00012713028
+logistic,feature,rank21,3,5.7350487e-05
+logistic,feature,rank12_1,3,0.00032881971
+logistic,feature,corr63,3,0.0022272635
+logistic,feature,vr21,3,0.017814539
+logistic,feature,vr63,3,0.0073699006
+logistic,feature,s1,3,0.00064688755
+logistic,feature,sadf,3,-0.00012575132
+logistic,feature,csw,3,0.0012572929
+logistic,feature,entropy,3,-0.0001037322
+logistic,feature,mom252_mean,3,0.00097516072
+logistic,feature,class_bond,3,0.00032190503
+logistic,feature,class_commodity,3,0.00017994003
+logistic,feature,class_country,3,-0.00023121224
+logistic,feature,class_us_industry,3,-2.2283459e-07
+logistic,feature,class_us_style,3,0.00048987188
+logistic,feature,ln_vix,3,0.0038467945
+logistic,feature,vix_term,3,0.0061636823
+logistic,feature,curve,3,-0.0013009287
+logistic,feature,baa,3,0.0037297071
+logistic,feature,dbaa,3,-0.0044948297
+logistic,feature,dusd,3,0.006263453
+logistic,feature,breadth,3,0.00086267337
+logistic,feature,dispersion,3,0.00096446568
+logistic,feature,pair_corr,3,-0.0016573047
+logistic,feature,rr25_30,3,0.016241196
+logistic,feature,term_slope,3,0.0029275704
+logistic,feature,vrp,3,0.00011652782
+logistic,feature,n_fomc,3,-0.00034161243
+logistic,feature,n_cpi,3,9.0367575e-05
+logistic,feature,n_nfp,3,2.4776558e-05
+logistic,feature,etf_effect,3,0.00016140775
+hgb,family,A 动量与趋势,3,-0.003888204
+hgb,family,B 套息与价值,3,5.1211239e-05
+hgb,family,C 横截面排名,3,5.3115834e-05
+hgb,family,D 结构突变与熵,3,-0.00021192302
+hgb,family,E 市场层面,3,-0.019131236
+hgb,family,F 资产类别,3,0.00019933931
+hgb,family,H ETF 效应,3,0.00021013646
+hgb,family,I 周期,3,1.959309e-06
+hgb,family,J 季节,3,-0.00060510852
+hgb,feature,mom21,3,-0.0002545319
+hgb,feature,mom63,3,3.8255946e-05
+hgb,feature,mom126,3,-0.00024213287
+hgb,feature,mom252,3,-0.00017119729
+hgb,feature,mom12_1,3,-0.00030784938
+hgb,feature,macd8_24,3,-8.9139513e-05
+hgb,feature,macd16_48,3,-0.00021695246
+hgb,feature,macd32_96,3,-0.00091706525
+hgb,feature,high252,3,-5.5322988e-05
+hgb,feature,age63,3,0.00025494197
+hgb,feature,turn63_252,3,-0.00052047011
+hgb,feature,trend_age,3,-0.00030955482
+hgb,feature,stretch,3,-1.8761271e-05
+hgb,feature,vol_chg,3,-0.0010287926
+hgb,feature,fracdiff,3,-6.9636588e-05
+hgb,feature,event_move,3,-3.9494704e-06
+hgb,feature,vol_rel,3,-0.0015502042
+hgb,feature,vol_mean,3,0.00074414814
+hgb,feature,carry_rank,3,4.5531015e-05
+hgb,feature,spread12,3,4.5711379e-20
+hgb,feature,value,3,3.8055434e-06
+hgb,feature,carry_mean,3,0.00020214607
+hgb,feature,rank21,3,1.2047378e-05
+hgb,feature,rank12_1,3,5.993224e-06
+hgb,feature,corr63,3,-9.123336e-06
+hgb,feature,vr21,3,0.00047783553
+hgb,feature,vr63,3,-0.00019094272
+hgb,feature,s1,3,-0.00059444773
+hgb,feature,sadf,3,7.586872e-05
+hgb,feature,csw,3,-0.00037431146
+hgb,feature,entropy,3,0.00013248028
+hgb,feature,mom252_mean,3,-0.00070879595
+hgb,feature,class_bond,3,1.8440198e-05
+hgb,feature,class_commodity,3,0.00018044255
+hgb,feature,class_country,3,-7.2025172e-05
+hgb,feature,class_us_industry,3,-4.2204002e-06
+hgb,feature,class_us_style,3,2.780962e-05
+hgb,feature,ln_vix,3,-0.0027523403
+hgb,feature,vix_term,3,0.0012067188
+hgb,feature,curve,3,-0.0068637038
+hgb,feature,baa,3,0.0038274245
+hgb,feature,dbaa,3,-0.0036651864
+hgb,feature,dusd,3,-0.00082465865
+hgb,feature,breadth,3,4.5072262e-05
+hgb,feature,dispersion,3,-0.00031235953
+hgb,feature,pair_corr,3,-0.00061868037
+hgb,feature,rr25_30,3,-0.0043645077
+hgb,feature,term_slope,3,-0.0012760909
+hgb,feature,vrp,3,-0.0010368715
+hgb,feature,n_fomc,3,-0.00035594714
+hgb,feature,n_cpi,3,4.102373e-06
+hgb,feature,n_nfp,3,-0.00042317528
+hgb,feature,etf_effect,3,-2.4701714e-05
+logistic,family,A 动量与趋势,2,0.0061513554
+logistic,family,B 套息与价值,2,0.0029906439
+logistic,family,C 横截面排名,2,0.0040012327
+logistic,family,D 结构突变与熵,2,0.0014289846
+logistic,family,E 市场层面,2,-0.00040333468
+logistic,family,F 资产类别,2,0.0076737922
+logistic,family,H ETF 效应,2,0.0035301593
+logistic,family,I 周期,2,0.0022336912
+logistic,family,J 季节,2,-0.00032032076
+logistic,feature,mom21,2,0.0024657813
+logistic,feature,mom63,2,9.9800273e-05
+logistic,feature,mom126,2,-0.00026897398
+logistic,feature,mom252,2,-0.00023254156
+logistic,feature,mom12_1,2,-0.00068086946
+logistic,feature,macd8_24,2,0.021244867
+logistic,feature,macd16_48,2,0.077555403
+logistic,feature,macd32_96,2,0.12084536
+logistic,feature,high252,2,-0.00021321691
+logistic,feature,age63,2,0.00087384693
+logistic,feature,turn63_252,2,-0.0002318587
+logistic,feature,trend_age,2,0.00014636615
+logistic,feature,stretch,2,0.070924342
+logistic,feature,vol_chg,2,0.00072284476
+logistic,feature,fracdiff,2,0.0024340867
+logistic,feature,event_move,2,8.5986654e-05
+logistic,feature,vol_rel,2,-0.00015265497
+logistic,feature,vol_mean,2,0.0030299631
+logistic,feature,carry_rank,2,0.00075672226
+logistic,feature,spread12,2,0.00059902887
+logistic,feature,value,2,0.0013628919
+logistic,feature,carry_mean,2,0.00019011694
+logistic,feature,rank21,2,0.0016916277
+logistic,feature,rank12_1,2,0.00089371951
+logistic,feature,corr63,2,0.0012954472
+logistic,feature,vr21,2,0.0010519215
+logistic,feature,vr63,2,0.0048602001
+logistic,feature,s1,2,-0.00032451513
+logistic,feature,sadf,2,-1.4548301e-05
+logistic,feature,csw,2,0.00083429623
+logistic,feature,entropy,2,0.00088700155
+logistic,feature,mom252_mean,2,0.001248917
+logistic,feature,class_bond,2,0.00071903518
+logistic,feature,class_commodity,2,0.00051532379
+logistic,feature,class_country,2,-8.733976e-05
+logistic,feature,class_us_industry,2,0.00035485249
+logistic,feature,class_us_style,2,0.00075226672
+logistic,feature,ln_vix,2,0.004759791
+logistic,feature,vix_term,2,0.0039724256
+logistic,feature,curve,2,0.0013260217
+logistic,feature,baa,2,0.0063724146
+logistic,feature,dbaa,2,-1.9985033e-05
+logistic,feature,dusd,2,-0.0021208906
+logistic,feature,breadth,2,-0.00023887185
+logistic,feature,dispersion,2,9.7104907e-05
+logistic,feature,pair_corr,2,0.010072551
+logistic,feature,rr25_30,2,0.0031234181
+logistic,feature,term_slope,2,0.010790927
+logistic,feature,vrp,2,0.00016776852
+logistic,feature,n_fomc,2,0.0010928246
+logistic,feature,n_cpi,2,-0.00035351505
+logistic,feature,n_nfp,2,0.00061464558
+logistic,feature,etf_effect,2,-5.2154473e-05
+hgb,family,A 动量与趋势,2,-0.0026074955
+hgb,family,B 套息与价值,2,0.00024103877
+hgb,family,C 横截面排名,2,0.00032135998
+hgb,family,D 结构突变与熵,2,-7.6062009e-05
+hgb,family,E 市场层面,2,0.0091322427
+hgb,family,F 资产类别,2,0.00032005992
+hgb,family,H ETF 效应,2,0.00112274
+hgb,family,I 周期,2,0.00067086245
+hgb,family,J 季节,2,-0.00026169264
+hgb,feature,mom21,2,-4.9111818e-05
+hgb,feature,mom63,2,-0.00071375467
+hgb,feature,mom126,2,-0.00076260143
+hgb,feature,mom252,2,-0.00021181503
+hgb,feature,mom12_1,2,-0.0002548502
+hgb,feature,macd8_24,2,-2.2960464e-05
+hgb,feature,macd16_48,2,-6.4433294e-05
+hgb,feature,macd32_96,2,-0.00033622863
+hgb,feature,high252,2,7.1933846e-05
+hgb,feature,age63,2,0.00012265882
+hgb,feature,turn63_252,2,-0.00067288888
+hgb,feature,trend_age,2,6.7427449e-05
+hgb,feature,stretch,2,-6.1658479e-05
+hgb,feature,vol_chg,2,-0.00022828973
+hgb,feature,fracdiff,2,3.4896691e-05
+hgb,feature,event_move,2,-4.3573892e-06
+hgb,feature,vol_rel,2,-0.00068494916
+hgb,feature,vol_mean,2,0.00012633199
+hgb,feature,carry_rank,2,0.00016397322
+hgb,feature,spread12,2,1.0132437e-05
+hgb,feature,value,2,7.5930136e-05
+hgb,feature,carry_mean,2,2.1725472e-05
+hgb,feature,rank21,2,-5.3274737e-06
+hgb,feature,rank12_1,2,6.0867676e-06
+hgb,feature,corr63,2,0.00024445986
+hgb,feature,vr21,2,0.00023482925
+hgb,feature,vr63,2,0.00079999784
+hgb,feature,s1,2,-0.00028157322
+hgb,feature,sadf,2,-8.442537e-05
+hgb,feature,csw,2,-3.5790314e-05
+hgb,feature,entropy,2,3.1743391e-05
+hgb,feature,mom252_mean,2,-0.00031417403
+hgb,feature,class_bond,2,1.7925468e-05
+hgb,feature,class_commodity,2,-7.6413883e-06
+hgb,feature,class_country,2,0.00010323583
+hgb,feature,class_us_industry,2,5.0595534e-05
+hgb,feature,class_us_style,2,0.00022074941
+hgb,feature,ln_vix,2,0.0024712166
+hgb,feature,vix_term,2,0.0010431608
+hgb,feature,curve,2,-0.0013213334
+hgb,feature,baa,2,0.0059344768
+hgb,feature,dbaa,2,0.00053538337
+hgb,feature,dusd,2,0.0060399959
+hgb,feature,breadth,2,-0.00043980179
+hgb,feature,dispersion,2,-0.00069227945
+hgb,feature,pair_corr,2,0.0092782495
+hgb,feature,rr25_30,2,0.0070739436
+hgb,feature,term_slope,2,0.0011917238
+hgb,feature,vrp,2,-0.0019036812
+hgb,feature,n_fomc,2,0.00051088765
+hgb,feature,n_cpi,2,-2.7136169e-06
+hgb,feature,n_nfp,2,0.00021447062
+hgb,feature,etf_effect,2,0.00079020378
+logistic,family,A 动量与趋势,5,0.0035801291
+logistic,family,B 套息与价值,5,0.00056035299
+logistic,family,C 横截面排名,5,0.0013153625
+logistic,family,D 结构突变与熵,5,0.0016495354
+logistic,family,E 市场层面,5,0.016723192
+logistic,family,F 资产类别,5,0.0035081247
+logistic,family,H ETF 效应,5,-0.00051483095
+logistic,family,I 周期,5,0.003983939
+logistic,family,J 季节,5,-0.0016379522
+logistic,feature,mom21,5,5.3397906e-05
+logistic,feature,mom63,5,0.0020088317
+logistic,feature,mom126,5,0.0044673932
+logistic,feature,mom252,5,-0.00082114584
+logistic,feature,mom12_1,5,-0.00060577489
+logistic,feature,macd8_24,5,0.017868237
+logistic,feature,macd16_48,5,0.015082036
+logistic,feature,macd32_96,5,0.050502098
+logistic,feature,high252,5,0.0011258179
+logistic,feature,age63,5,-0.00063469081
+logistic,feature,turn63_252,5,-0.00046210877
+logistic,feature,trend_age,5,0.00027175154
+logistic,feature,stretch,5,0.054527971
+logistic,feature,vol_chg,5,-8.345646e-05
+logistic,feature,fracdiff,5,0.001469941
+logistic,feature,event_move,5,0.00024027841
+logistic,feature,vol_rel,5,0.00051838213
+logistic,feature,vol_mean,5,-0.00012585285
+logistic,feature,carry_rank,5,0.00013246267
+logistic,feature,spread12,5,-0.00033416303
+logistic,feature,value,5,0.00089738872
+logistic,feature,carry_mean,5,0.00045122784
+logistic,feature,rank21,5,8.1103509e-05
+logistic,feature,rank12_1,5,0.0011019268
+logistic,feature,corr63,5,1.3475897e-06
+logistic,feature,vr21,5,0.011148532
+logistic,feature,vr63,5,0.0083788109
+logistic,feature,s1,5,-0.0016752443
+logistic,feature,sadf,5,-0.00026727349
+logistic,feature,csw,5,0.0020257792
+logistic,feature,entropy,5,-0.00012114619
+logistic,feature,mom252_mean,5,0.00049653514
+logistic,feature,class_bond,5,-0.00027333031
+logistic,feature,class_commodity,5,-1.8978637e-05
+logistic,feature,class_country,5,9.5165031e-05
+logistic,feature,class_us_industry,5,0.0010060091
+logistic,feature,class_us_style,5,-0.00012638349
+logistic,feature,ln_vix,5,0.014861592
+logistic,feature,vix_term,5,0.0058281256
+logistic,feature,curve,5,0.002028831
+logistic,feature,baa,5,0.0047640924
+logistic,feature,dbaa,5,0.0077903671
+logistic,feature,dusd,5,0.0003327033
+logistic,feature,breadth,5,-0.0015061428
+logistic,feature,dispersion,5,0.00072324912
+logistic,feature,pair_corr,5,0.00085214888
+logistic,feature,rr25_30,5,0.010210679
+logistic,feature,term_slope,5,0.0039960714
+logistic,feature,vrp,5,-0.0014968472
+logistic,feature,n_fomc,5,-0.00047405071
+logistic,feature,n_cpi,5,0.00012509358
+logistic,feature,n_nfp,5,-0.00023296048
+logistic,feature,etf_effect,5,-0.00088255207
+hgb,family,A 动量与趋势,5,-0.0025667043
+hgb,family,B 套息与价值,5,-9.6155588e-05
+hgb,family,C 横截面排名,5,-1.7236366e-05
+hgb,family,D 结构突变与熵,5,-0.0002701725
+hgb,family,E 市场层面,5,0.0055499291
+hgb,family,F 资产类别,5,0.0003548149
+hgb,family,H ETF 效应,5,-0.00049452024
+hgb,family,I 周期,5,0.00055494899
+hgb,family,J 季节,5,-0.00096594188
+hgb,feature,mom21,5,-5.7333765e-05
+hgb,feature,mom63,5,-0.0008768596
+hgb,feature,mom126,5,-0.0002944951
+hgb,feature,mom252,5,-0.00038449318
+hgb,feature,mom12_1,5,-0.00041968949
+hgb,feature,macd8_24,5,-9.5347013e-05
+hgb,feature,macd16_48,5,-0.00025589343
+hgb,feature,macd32_96,5,-0.00024242196
+hgb,feature,high252,5,-0.00014361736
+hgb,feature,age63,5,7.2746421e-05
+hgb,feature,turn63_252,5,-0.00059793746
+hgb,feature,trend_age,5,-0.00043522723
+hgb,feature,stretch,5,-5.979314e-06
+hgb,feature,vol_chg,5,0.00077534902
+hgb,feature,fracdiff,5,-5.708857e-05
+hgb,feature,event_move,5,1.2555876e-19
+hgb,feature,vol_rel,5,-0.00086960604
+hgb,feature,vol_mean,5,-1.5267943e-05
+hgb,feature,carry_rank,5,-7.4470619e-06
+hgb,feature,spread12,5,-5.0871553e-05
+hgb,feature,value,5,-3.2383616e-05
+hgb,feature,carry_mean,5,7.9162826e-05
+hgb,feature,rank21,5,1.2555876e-19
+hgb,feature,rank12_1,5,1.3733145e-05
+hgb,feature,corr63,5,-4.3637565e-05
+hgb,feature,vr21,5,0.00072754982
+hgb,feature,vr63,5,0.00010826114
+hgb,feature,s1,5,-0.00095881887
+hgb,feature,sadf,5,-0.00010047025
+hgb,feature,csw,5,-0.00018036138
+hgb,feature,entropy,5,8.1775344e-06
+hgb,feature,mom252_mean,5,0.00026514961
+hgb,feature,class_bond,5,-8.4326902e-05
+hgb,feature,class_commodity,5,4.9835545e-05
+hgb,feature,class_country,5,-5.7063704e-05
+hgb,feature,class_us_industry,5,0.00030636549
+hgb,feature,class_us_style,5,1.2555876e-19
+hgb,feature,ln_vix,5,-0.00093966528
+hgb,feature,vix_term,5,0.00065076813
+hgb,feature,curve,5,-0.00044689039
+hgb,feature,baa,5,-0.0035812478
+hgb,feature,dbaa,5,0.0039168344
+hgb,feature,dusd,5,0.00084407051
+hgb,feature,breadth,5,-0.00019725968
+hgb,feature,dispersion,5,0.00091349988
+hgb,feature,pair_corr,5,0.00061063267
+hgb,feature,rr25_30,5,0.0024490178
+hgb,feature,term_slope,5,0.0009414395
+hgb,feature,vrp,5,7.1825757e-06
+hgb,feature,n_fomc,5,-0.00033572441
+hgb,feature,n_cpi,5,-3.9636706e-06
+hgb,feature,n_nfp,5,6.2495047e-05
+hgb,feature,etf_effect,5,-0.00092119515
+logistic,family,A 动量与趋势,4,0.017894841
+logistic,family,B 套息与价值,4,-0.001255353
+logistic,family,C 横截面排名,4,0.0012807708
+logistic,family,D 结构突变与熵,4,0.011013254
+logistic,family,E 市场层面,4,0.0012536088
+logistic,family,F 资产类别,4,0.025449777
+logistic,family,H ETF 效应,4,0.0063996412
+logistic,family,I 周期,4,0.0024355749
+logistic,family,J 季节,4,0.00077773329
+logistic,feature,mom21,4,0.00023879628
+logistic,feature,mom63,4,0.00046860489
+logistic,feature,mom126,4,0.016290147
+logistic,feature,mom252,4,-0.00041671098
+logistic,feature,mom12_1,4,-0.00035708273
+logistic,feature,macd8_24,4,0.033862016
+logistic,feature,macd16_48,4,0.10201258
+logistic,feature,macd32_96,4,0.21442396
+logistic,feature,high252,4,0.0015839672
+logistic,feature,age63,4,5.9574362e-05
+logistic,feature,turn63_252,4,0.00027466138
+logistic,feature,trend_age,4,0.00062412364
+logistic,feature,stretch,4,0.021923865
+logistic,feature,vol_chg,4,-0.0010301137
+logistic,feature,fracdiff,4,0.016105819
+logistic,feature,event_move,4,0.0014990047
+logistic,feature,vol_rel,4,0.001756999
+logistic,feature,vol_mean,4,0.0021929255
+logistic,feature,carry_rank,4,-6.900492e-05
+logistic,feature,spread12,4,-0.00030779634
+logistic,feature,value,4,-0.00094847085
+logistic,feature,carry_mean,4,0.00080018956
+logistic,feature,rank21,4,0.0007262729
+logistic,feature,rank12_1,4,0.00026660184
+logistic,feature,corr63,4,0.00034528419
+logistic,feature,vr21,4,0.013975165
+logistic,feature,vr63,4,0.0093512604
+logistic,feature,s1,4,0.0006592054
+logistic,feature,sadf,4,0.0021396287
+logistic,feature,csw,4,0.0086539755
+logistic,feature,entropy,4,-0.00018503339
+logistic,feature,mom252_mean,4,0.006695278
+logistic,feature,class_bond,4,0.0051997032
+logistic,feature,class_commodity,4,-0.00049013451
+logistic,feature,class_country,4,0.00032082794
+logistic,feature,class_us_industry,4,0.0021539081
+logistic,feature,class_us_style,4,-0.00014008789
+logistic,feature,ln_vix,4,0.013561633
+logistic,feature,vix_term,4,0.013450181
+logistic,feature,curve,4,0.0022162071
+logistic,feature,baa,4,0.0076790074
+logistic,feature,dbaa,4,-0.0013919875
+logistic,feature,dusd,4,0.00035657405
+logistic,feature,breadth,4,0.0003216764
+logistic,feature,dispersion,4,-0.00077620066
+logistic,feature,pair_corr,4,0.002799814
+logistic,feature,rr25_30,4,0.0064116305
+logistic,feature,term_slope,4,0.0079361326
+logistic,feature,vrp,4,-0.00066343657
+logistic,feature,n_fomc,4,-0.0017631307
+logistic,feature,n_cpi,4,-0.00028585628
+logistic,feature,n_nfp,4,-0.00033451479
+logistic,feature,etf_effect,4,0.00099774044
+hgb,family,A 动量与趋势,4,-0.0033373945
+hgb,family,B 套息与价值,4,-0.00013893127
+hgb,family,C 横截面排名,4,-0.0007703235
+hgb,family,D 结构突变与熵,4,0.00036069425
+hgb,family,E 市场层面,4,-0.0026770772
+hgb,family,F 资产类别,4,0.00076335639
+hgb,family,H ETF 效应,4,-0.00047621766
+hgb,family,I 周期,4,-0.0016148899
+hgb,family,J 季节,4,-5.5040827e-05
+hgb,feature,mom21,4,-0.0001345654
+hgb,feature,mom63,4,-0.00087484335
+hgb,feature,mom126,4,-1.3794606e-05
+hgb,feature,mom252,4,-0.00088576015
+hgb,feature,mom12_1,4,-5.613178e-05
+hgb,feature,macd8_24,4,-0.00029839677
+hgb,feature,macd16_48,4,-0.00020353384
+hgb,feature,macd32_96,4,-0.00031948422
+hgb,feature,high252,4,1.1808722e-05
+hgb,feature,age63,4,-0.00074809374
+hgb,feature,turn63_252,4,-0.001627763
+hgb,feature,trend_age,4,-0.00051556284
+hgb,feature,stretch,4,-4.0838816e-06
+hgb,feature,vol_chg,4,-0.00078799462
+hgb,feature,fracdiff,4,3.13492e-05
+hgb,feature,event_move,4,-1.9601901e-05
+hgb,feature,vol_rel,4,-0.00040623432
+hgb,feature,vol_mean,4,0.00013315761
+hgb,feature,carry_rank,4,-4.1129292e-05
+hgb,feature,spread12,4,2.8981759e-06
+hgb,feature,value,4,-0.00013326604
+hgb,feature,carry_mean,4,2.714588e-05
+hgb,feature,rank21,4,3.1514669e-05
+hgb,feature,rank12_1,4,0.00010672124
+hgb,feature,corr63,4,-0.00086695635
+hgb,feature,vr21,4,3.9999835e-05
+hgb,feature,vr63,4,-0.00014506422
+hgb,feature,s1,4,-8.9743195e-05
+hgb,feature,sadf,4,-0.00010027173
+hgb,feature,csw,4,0.00040645833
+hgb,feature,entropy,4,4.4309916e-05
+hgb,feature,mom252_mean,4,0.00010483018
+hgb,feature,class_bond,4,-0.00019563033
+hgb,feature,class_commodity,4,-9.0191155e-05
+hgb,feature,class_country,4,-3.3771729e-06
+hgb,feature,class_us_industry,4,0.00096968908
+hgb,feature,class_us_style,4,8.3761161e-07
+hgb,feature,ln_vix,4,-0.0015623184
+hgb,feature,vix_term,4,0.0014073197
+hgb,feature,curve,4,-0.0031873059
+hgb,feature,baa,4,-4.7393986e-05
+hgb,feature,dbaa,4,-0.0016088092
+hgb,feature,dusd,4,0.0028305345
+hgb,feature,breadth,4,0.0005434637
+hgb,feature,dispersion,4,-0.0020003218
+hgb,feature,pair_corr,4,0.0005683534
+hgb,feature,rr25_30,4,-0.00088649031
+hgb,feature,term_slope,4,0.00068165563
+hgb,feature,vrp,4,0.0050581534
+hgb,feature,n_fomc,4,-0.0010447599
+hgb,feature,n_cpi,4,-3.1362007e-05
+hgb,feature,n_nfp,4,-4.8379719e-05
+hgb,feature,etf_effect,4,-0.0005691138
+logistic,family,A 动量与趋势,7,0.0081770341
+logistic,family,B 套息与价值,7,0.0016519485
+logistic,family,C 横截面排名,7,0.0051137631
+logistic,family,D 结构突变与熵,7,0.0076558501
+logistic,family,E 市场层面,7,-0.01149069
+logistic,family,F 资产类别,7,0.01034815
+logistic,family,H ETF 效应,7,0.0041119683
+logistic,family,I 周期,7,0.0040884323
+logistic,family,J 季节,7,0.0012378413
+logistic,feature,mom21,7,0.0012020777
+logistic,feature,mom63,7,0.00049986457
+logistic,feature,mom126,7,0.0039840742
+logistic,feature,mom252,7,0.00030316428
+logistic,feature,mom12_1,7,0.00088284133
+logistic,feature,macd8_24,7,0.014076595
+logistic,feature,macd16_48,7,0.059641254
+logistic,feature,macd32_96,7,0.082070824
+logistic,feature,high252,7,0.00072995042
+logistic,feature,age63,7,0.00010076292
+logistic,feature,turn63_252,7,-0.00019228892
+logistic,feature,trend_age,7,-0.00022519919
+logistic,feature,stretch,7,0.049390992
+logistic,feature,vol_chg,7,-0.0022404858
+logistic,feature,fracdiff,7,0.0050020436
+logistic,feature,event_move,7,9.9511203e-05
+logistic,feature,vol_rel,7,-0.0011980721
+logistic,feature,vol_mean,7,0.0024913474
+logistic,feature,carry_rank,7,0.0014586702
+logistic,feature,spread12,7,-2.9789748e-05
+logistic,feature,value,7,-5.5388291e-05
+logistic,feature,carry_mean,7,0.0011669314
+logistic,feature,rank21,7,0.0014819667
+logistic,feature,rank12_1,7,0.00046244514
+logistic,feature,corr63,7,0.0031841949
+logistic,feature,vr21,7,0.01402148
+logistic,feature,vr63,7,0.013855982
+logistic,feature,s1,7,0.0012259725
+logistic,feature,sadf,7,0.0021984648
+logistic,feature,csw,7,0.0048588241
+logistic,feature,entropy,7,0.00018957434
+logistic,feature,mom252_mean,7,0.0022449243
+logistic,feature,class_bond,7,-0.00018113522
+logistic,feature,class_commodity,7,0.00031048754
+logistic,feature,class_country,7,0.0010204276
+logistic,feature,class_us_industry,7,0.0015615055
+logistic,feature,class_us_style,7,0.00088199319
+logistic,feature,ln_vix,7,0.0010816128
+logistic,feature,vix_term,7,-0.003692432
+logistic,feature,curve,7,0.0025834733
+logistic,feature,baa,7,-0.0016272846
+logistic,feature,dbaa,7,-0.0013681327
+logistic,feature,dusd,7,-0.0014382282
+logistic,feature,breadth,7,0.0044990756
+logistic,feature,dispersion,7,-0.0014998749
+logistic,feature,pair_corr,7,0.0012172756
+logistic,feature,rr25_30,7,0.0088093142
+logistic,feature,term_slope,7,0.05922195
+logistic,feature,vrp,7,-0.0017496368
+logistic,feature,n_fomc,7,0.00054871204
+logistic,feature,n_cpi,7,0.0005720981
+logistic,feature,n_nfp,7,-0.00044736844
+logistic,feature,etf_effect,7,0.00078372165
+hgb,family,A 动量与趋势,7,-0.0012277169
+hgb,family,B 套息与价值,7,-0.00022234553
+hgb,family,C 横截面排名,7,0.0010430516
+hgb,family,D 结构突变与熵,7,-0.00066921643
+hgb,family,E 市场层面,7,-0.015168845
+hgb,family,F 资产类别,7,0.00023362779
+hgb,family,H ETF 效应,7,0.00065444891
+hgb,family,I 周期,7,-0.00043769914
+hgb,family,J 季节,7,0.00069069891
+hgb,feature,mom21,7,0.0006351224
+hgb,feature,mom63,7,0.00025073475
+hgb,feature,mom126,7,-0.001248078
+hgb,feature,mom252,7,0.00058936928
+hgb,feature,mom12_1,7,-0.00031027282
+hgb,feature,macd8_24,7,-0.00033037025
+hgb,feature,macd16_48,7,-0.00071347814
+hgb,feature,macd32_96,7,-0.0001514119
+hgb,feature,high252,7,4.4895089e-05
+hgb,feature,age63,7,0.00011645879
+hgb,feature,turn63_252,7,-0.00064476014
+hgb,feature,trend_age,7,4.6274335e-05
+hgb,feature,stretch,7,-0.00039038684
+hgb,feature,vol_chg,7,-0.00025568882
+hgb,feature,fracdiff,7,-2.0094687e-06
+hgb,feature,event_move,7,4.2634155e-05
+hgb,feature,vol_rel,7,6.6084315e-05
+hgb,feature,vol_mean,7,0.0004772187
+hgb,feature,carry_rank,7,-4.4192979e-07
+hgb,feature,spread12,7,-3.412934e-20
+hgb,feature,value,7,-0.00023977417
+hgb,feature,carry_mean,7,-5.5870987e-06
+hgb,feature,rank21,7,7.2657117e-06
+hgb,feature,rank12_1,7,-1.3007221e-05
+hgb,feature,corr63,7,0.0010208143
+hgb,feature,vr21,7,0.00030368636
+hgb,feature,vr63,7,-0.00010109285
+hgb,feature,s1,7,0.00063309733
+hgb,feature,sadf,7,-4.3062353e-06
+hgb,feature,csw,7,-0.00065658325
+hgb,feature,entropy,7,-1.765683e-06
+hgb,feature,mom252_mean,7,-0.00010252927
+hgb,feature,class_bond,7,-0.00013530694
+hgb,feature,class_commodity,7,-2.4561657e-05
+hgb,feature,class_country,7,0.0001837706
+hgb,feature,class_us_industry,7,4.9607295e-05
+hgb,feature,class_us_style,7,0.00014539794
+hgb,feature,ln_vix,7,-0.0031618337
+hgb,feature,vix_term,7,-0.0047518432
+hgb,feature,curve,7,-0.0011387922
+hgb,feature,baa,7,-0.0059237341
+hgb,feature,dbaa,7,-0.0021679034
+hgb,feature,dusd,7,0.0011725853
+hgb,feature,breadth,7,0.0016699531
+hgb,feature,dispersion,7,6.9719472e-06
+hgb,feature,pair_corr,7,0.0020658701
+hgb,feature,rr25_30,7,-0.003059094
+hgb,feature,term_slope,7,0.00017596466
+hgb,feature,vrp,7,0.001039889
+hgb,feature,n_fomc,7,-8.7150829e-05
+hgb,feature,n_cpi,7,-1.1005447e-05
+hgb,feature,n_nfp,7,-0.000170097
+hgb,feature,etf_effect,7,0.00023562944
+logistic,family,A 动量与趋势,6,0.020377543
+logistic,family,B 套息与价值,6,0.0034825707
+logistic,family,C 横截面排名,6,0.0013232601
+logistic,family,D 结构突变与熵,6,0.0010320344
+logistic,family,E 市场层面,6,-0.00016284283
+logistic,family,F 资产类别,6,0.012050004
+logistic,family,H ETF 效应,6,0.00050785808
+logistic,family,I 周期,6,0.0042122314
+logistic,family,J 季节,6,0.00032946447
+logistic,feature,mom21,6,-6.7345273e-05
+logistic,feature,mom63,6,0.00085945115
+logistic,feature,mom126,6,0.0043695606
+logistic,feature,mom252,6,-0.00081072931
+logistic,feature,mom12_1,6,-0.00064465015
+logistic,feature,macd8_24,6,0.014862939
+logistic,feature,macd16_48,6,0.01610514
+logistic,feature,macd32_96,6,0.12517151
+logistic,feature,high252,6,0.0019381247
+logistic,feature,age63,6,-0.00031575375
+logistic,feature,turn63_252,6,-0.0012255714
+logistic,feature,trend_age,6,-7.5044727e-05
+logistic,feature,stretch,6,0.14986276
+logistic,feature,vol_chg,6,0.0031451809
+logistic,feature,fracdiff,6,0.0076172346
+logistic,feature,event_move,6,0.00035798479
+logistic,feature,vol_rel,6,0.0011592891
+logistic,feature,vol_mean,6,0.00072722574
+logistic,feature,carry_rank,6,0.00019566272
+logistic,feature,spread12,6,9.1054159e-05
+logistic,feature,value,6,0.0032082969
+logistic,feature,carry_mean,6,0.00035379741
+logistic,feature,rank21,6,0.00082109602
+logistic,feature,rank12_1,6,0.00074296327
+logistic,feature,corr63,6,-0.0002171273
+logistic,feature,vr21,6,0.015480092
+logistic,feature,vr63,6,0.013388551
+logistic,feature,s1,6,0.00038068851
+logistic,feature,sadf,6,0.0022111103
+logistic,feature,csw,6,-0.0011308471
+logistic,feature,entropy,6,-1.6804591e-05
+logistic,feature,mom252_mean,6,0.0025422237
+logistic,feature,class_bond,6,0.0034559649
+logistic,feature,class_commodity,6,0.00030096689
+logistic,feature,class_country,6,-0.00018563441
+logistic,feature,class_us_industry,6,0.0023726897
+logistic,feature,class_us_style,6,0.00046306753
+logistic,feature,ln_vix,6,0.013811242
+logistic,feature,vix_term,6,0.014458079
+logistic,feature,curve,6,-0.0016445237
+logistic,feature,baa,6,0.010688685
+logistic,feature,dbaa,6,-0.00038274102
+logistic,feature,dusd,6,0.00026888927
+logistic,feature,breadth,6,0.0011069096
+logistic,feature,dispersion,6,8.9435179e-06
+logistic,feature,pair_corr,6,-0.002084971
+logistic,feature,rr25_30,6,0.013679061
+logistic,feature,term_slope,6,0.02827358
+logistic,feature,vrp,6,-0.0018353842
+logistic,feature,n_fomc,6,-0.0001382212
+logistic,feature,n_cpi,6,-0.00028528986
+logistic,feature,n_nfp,6,-0.00082661803
+logistic,feature,etf_effect,6,-0.0021575819
+hgb,family,A 动量与趋势,6,-0.0027741014
+hgb,family,B 套息与价值,6,0.00049279075
+hgb,family,C 横截面排名,6,-0.00048936203
+hgb,family,D 结构突变与熵,6,-0.0014138967
+hgb,family,E 市场层面,6,-0.032497861
+hgb,family,F 资产类别,6,0.0014300114
+hgb,family,H ETF 效应,6,-0.00023151422
+hgb,family,I 周期,6,0.00054143807
+hgb,family,J 季节,6,5.6102061e-06
+hgb,feature,mom21,6,-0.00023693951
+hgb,feature,mom63,6,-4.8318732e-05
+hgb,feature,mom126,6,-0.00010260024
+hgb,feature,mom252,6,-0.00090092644
+hgb,feature,mom12_1,6,-0.0005615549
+hgb,feature,macd8_24,6,-0.0002705023
+hgb,feature,macd16_48,6,-0.00015447603
+hgb,feature,macd32_96,6,-0.00074929605
+hgb,feature,high252,6,-3.5105508e-05
+hgb,feature,age63,6,-0.00025461784
+hgb,feature,turn63_252,6,-0.00092625853
+hgb,feature,trend_age,6,-0.00018025048
+hgb,feature,stretch,6,-0.00019775629
+hgb,feature,vol_chg,6,0.00024719854
+hgb,feature,fracdiff,6,-4.1764169e-05
+hgb,feature,event_move,6,-9.2011544e-20
+hgb,feature,vol_rel,6,0.00045235575
+hgb,feature,vol_mean,6,0.00048450781
+hgb,feature,carry_rank,6,0.00014746195
+hgb,feature,spread12,6,-9.2011544e-20
+hgb,feature,value,6,0.00035293962
+hgb,feature,carry_mean,6,-9.369835e-06
+hgb,feature,rank21,6,1.3152464e-05
+hgb,feature,rank12_1,6,4.673872e-06
+hgb,feature,corr63,6,-0.00041065893
+hgb,feature,vr21,6,0.0011027249
+hgb,feature,vr63,6,0.0003401479
+hgb,feature,s1,6,7.9406799e-06
+hgb,feature,sadf,6,-0.00034122437
+hgb,feature,csw,6,-0.00092602978
+hgb,feature,entropy,6,-1.5231655e-05
+hgb,feature,mom252_mean,6,-4.8965582e-05
+hgb,feature,class_bond,6,4.3854322e-06
+hgb,feature,class_commodity,6,-2.0176136e-06
+hgb,feature,class_country,6,-2.0613353e-05
+hgb,feature,class_us_industry,6,0.0014125839
+hgb,feature,class_us_style,6,-3.2671892e-05
+hgb,feature,ln_vix,6,0.00033963221
+hgb,feature,vix_term,6,-0.0017061037
+hgb,feature,curve,6,-0.016256471
+hgb,feature,baa,6,-0.0010114107
+hgb,feature,dbaa,6,-0.0081577511
+hgb,feature,dusd,6,-0.0012225422
+hgb,feature,breadth,6,-0.0061056752
+hgb,feature,dispersion,6,0.00014304221
+hgb,feature,pair_corr,6,-0.0031596682
+hgb,feature,rr25_30,6,-0.0010952739
+hgb,feature,term_slope,6,5.5951627e-05
+hgb,feature,vrp,6,-5.3085206e-05
+hgb,feature,n_fomc,6,3.2326723e-05
+hgb,feature,n_cpi,6,0.00020255952
+hgb,feature,n_nfp,6,0.00014396409
+hgb,feature,etf_effect,6,-0.00079454305
+logistic,family,A 动量与趋势,8,0.0073513252
+logistic,family,B 套息与价值,8,0.001021292
+logistic,family,C 横截面排名,8,0.0010113647
+logistic,family,D 结构突变与熵,8,0.00311551
+logistic,family,E 市场层面,8,0.013794655
+logistic,family,F 资产类别,8,0.000142993
+logistic,family,H ETF 效应,8,0.0060644845
+logistic,family,I 周期,8,0.0033550259
+logistic,family,J 季节,8,0.00065013223
+logistic,feature,mom21,8,0.00020347075
+logistic,feature,mom63,8,0.0009969795
+logistic,feature,mom126,8,-0.0033340542
+logistic,feature,mom252,8,0.00031173685
+logistic,feature,mom12_1,8,0.00040769145
+logistic,feature,macd8_24,8,0.036929871
+logistic,feature,macd16_48,8,0.13529842
+logistic,feature,macd32_96,8,0.22715824
+logistic,feature,high252,8,0.00090871292
+logistic,feature,age63,8,-0.00035790163
+logistic,feature,turn63_252,8,-0.00013283356
+logistic,feature,trend_age,8,-0.00039478768
+logistic,feature,stretch,8,0.048374412
+logistic,feature,vol_chg,8,-0.0003461934
+logistic,feature,fracdiff,8,0.01066082
+logistic,feature,event_move,8,0.0004867672
+logistic,feature,vol_rel,8,-0.0035030867
+logistic,feature,vol_mean,8,0.00029894459
+logistic,feature,carry_rank,8,0.00055273322
+logistic,feature,spread12,8,0.00014651384
+logistic,feature,value,8,0.00013186341
+logistic,feature,carry_mean,8,0.00040413016
+logistic,feature,rank21,8,0.00061065907
+logistic,feature,rank12_1,8,5.0321235e-05
+logistic,feature,corr63,8,0.00036450057
+logistic,feature,vr21,8,0.0083364841
+logistic,feature,vr63,8,0.0043593229
+logistic,feature,s1,8,0.00055633182
+logistic,feature,sadf,8,0.0008656842
+logistic,feature,csw,8,0.0017389105
+logistic,feature,entropy,8,0.00032672625
+logistic,feature,mom252_mean,8,0.0072075739
+logistic,feature,class_bond,8,0.00034580375
+logistic,feature,class_commodity,8,0.00044120794
+logistic,feature,class_country,8,-0.00014283352
+logistic,feature,class_us_industry,8,0.00067839577
+logistic,feature,class_us_style,8,0.00036635656
+logistic,feature,ln_vix,8,0.0056890094
+logistic,feature,vix_term,8,0.011491146
+logistic,feature,curve,8,0.0036426213
+logistic,feature,baa,8,0.011864202
+logistic,feature,dbaa,8,0.00055413699
+logistic,feature,dusd,8,0.0013919998
+logistic,feature,breadth,8,0.00039474919
+logistic,feature,dispersion,8,3.4935511e-05
+logistic,feature,pair_corr,8,0.0052043294
+logistic,feature,rr25_30,8,0.015891945
+logistic,feature,term_slope,8,0.018554116
+logistic,feature,vrp,8,0.00087457244
+logistic,feature,n_fomc,8,0.00051372905
+logistic,feature,n_cpi,8,0.00036639577
+logistic,feature,n_nfp,8,2.9653694e-05
+logistic,feature,etf_effect,8,0.00012118888
+hgb,family,A 动量与趋势,8,-0.0042464121
+hgb,family,B 套息与价值,8,0.00031231053
+hgb,family,C 横截面排名,8,-4.1547431e-05
+hgb,family,D 结构突变与熵,8,-0.00030478723
+hgb,family,E 市场层面,8,-0.0050238602
+hgb,family,F 资产类别,8,0.00044302014
+hgb,family,H ETF 效应,8,-0.00013787307
+hgb,family,I 周期,8,0.00048115997
+hgb,family,J 季节,8,0.00036350215
+hgb,feature,mom21,8,-0.00012342123
+hgb,feature,mom63,8,-0.00011278774
+hgb,feature,mom126,8,-0.0011084101
+hgb,feature,mom252,8,0.00015312876
+hgb,feature,mom12_1,8,-0.00056696909
+hgb,feature,macd8_24,8,-0.00041131627
+hgb,feature,macd16_48,8,-0.00061652049
+hgb,feature,macd32_96,8,-0.00032155721
+hgb,feature,high252,8,-9.5924452e-05
+hgb,feature,age63,8,-0.00028884791
+hgb,feature,turn63_252,8,-0.0004113378
+hgb,feature,trend_age,8,-0.00021792323
+hgb,feature,stretch,8,-3.4832964e-05
+hgb,feature,vol_chg,8,-0.00062938703
+hgb,feature,fracdiff,8,1.9098009e-06
+hgb,feature,event_move,8,-3.3025557e-06
+hgb,feature,vol_rel,8,-0.00047956385
+hgb,feature,vol_mean,8,-0.00032603178
+hgb,feature,carry_rank,8,-5.1889926e-06
+hgb,feature,spread12,8,1.3436706e-06
+hgb,feature,value,8,0.00020817828
+hgb,feature,carry_mean,8,-3.2853669e-05
+hgb,feature,rank21,8,-2.3588835e-06
+hgb,feature,rank12_1,8,-4.0377689e-06
+hgb,feature,corr63,8,9.7145536e-05
+hgb,feature,vr21,8,0.00084192711
+hgb,feature,vr63,8,-5.1966923e-05
+hgb,feature,s1,8,0.00033759984
+hgb,feature,sadf,8,-0.00011167624
+hgb,feature,csw,8,-0.00015989925
+hgb,feature,entropy,8,-7.9132162e-06
+hgb,feature,mom252_mean,8,9.3506667e-05
+hgb,feature,class_bond,8,-7.6687458e-05
+hgb,feature,class_commodity,8,8.3245298e-06
+hgb,feature,class_country,8,-2.2527423e-05
+hgb,feature,class_us_industry,8,-0.00015572525
+hgb,feature,class_us_style,8,0.00065125215
+hgb,feature,ln_vix,8,-0.00017905605
+hgb,feature,vix_term,8,-0.0008846455
+hgb,feature,curve,8,-0.00040183467
+hgb,feature,baa,8,-0.00043959803
+hgb,feature,dbaa,8,-0.0013814324
+hgb,feature,dusd,8,0.0021231063
+hgb,feature,breadth,8,-0.0014129049
+hgb,feature,dispersion,8,-0.00030763237
+hgb,feature,pair_corr,8,0.00020026358
+hgb,feature,rr25_30,8,-0.00021334102
+hgb,feature,term_slope,8,7.4060908e-05
+hgb,feature,vrp,8,0.00080218668
+hgb,feature,n_fomc,8,0.00059068475
+hgb,feature,n_cpi,8,0.00017021156
+hgb,feature,n_nfp,8,-0.00013067457
+hgb,feature,etf_effect,8,0.00030892231
+logistic,family,A 动量与趋势,9,0.0165715
+logistic,family,B 套息与价值,9,-0.0018817977
+logistic,family,C 横截面排名,9,0.00054823708
+logistic,family,D 结构突变与熵,9,0.0027578546
+logistic,family,E 市场层面,9,-0.014484585
+logistic,family,F 资产类别,9,0.012233478
+logistic,family,H ETF 效应,9,0.004401771
+logistic,family,I 周期,9,0.0031063021
+logistic,family,J 季节,9,-0.0003496447
+logistic,feature,mom21,9,-0.00047089071
+logistic,feature,mom63,9,0.00013816766
+logistic,feature,mom126,9,0.0093719574
+logistic,feature,mom252,9,-0.00014315608
+logistic,feature,mom12_1,9,-7.8737589e-05
+logistic,feature,macd8_24,9,0.025391937
+logistic,feature,macd16_48,9,0.1357205
+logistic,feature,macd32_96,9,0.19081224
+logistic,feature,high252,9,0.0012021517
+logistic,feature,age63,9,0.00022286884
+logistic,feature,turn63_252,9,0.00081176857
+logistic,feature,trend_age,9,-0.00040482406
+logistic,feature,stretch,9,0.023474007
+logistic,feature,vol_chg,9,0.0011296765
+logistic,feature,fracdiff,9,0.0057947362
+logistic,feature,event_move,9,0.00061898626
+logistic,feature,vol_rel,9,0.0011735849
+logistic,feature,vol_mean,9,0.0013700444
+logistic,feature,carry_rank,9,2.3186009e-05
+logistic,feature,spread12,9,0.00024360338
+logistic,feature,value,9,-0.0021444478
+logistic,feature,carry_mean,9,0.00096765783
+logistic,feature,rank21,9,0.00030328033
+logistic,feature,rank12_1,9,8.7674669e-05
+logistic,feature,corr63,9,9.0416359e-05
+logistic,feature,vr21,9,0.0070782035
+logistic,feature,vr63,9,0.0061595554
+logistic,feature,s1,9,-0.00041832334
+logistic,feature,sadf,9,-0.00019557724
+logistic,feature,csw,9,0.0034546114
+logistic,feature,entropy,9,-7.0275691e-05
+logistic,feature,mom252_mean,9,0.0011910232
+logistic,feature,class_bond,9,0.00077586207
+logistic,feature,class_commodity,9,0.00013778481
+logistic,feature,class_country,9,-0.00025615636
+logistic,feature,class_us_industry,9,0.00094260021
+logistic,feature,class_us_style,9,0.00056946672
+logistic,feature,ln_vix,9,0.002654248
+logistic,feature,vix_term,9,-0.0014852028
+logistic,feature,curve,9,-0.0024915586
+logistic,feature,baa,9,-0.004528062
+logistic,feature,dbaa,9,-0.0038292207
+logistic,feature,dusd,9,0.00055065077
+logistic,feature,breadth,9,0.00309465
+logistic,feature,dispersion,9,0.001506857
+logistic,feature,pair_corr,9,-0.0043226466
+logistic,feature,rr25_30,9,0.0048357901
+logistic,feature,term_slope,9,-0.00052947448
+logistic,feature,vrp,9,-0.0032060939
+logistic,feature,n_fomc,9,-0.0024005363
+logistic,feature,n_cpi,9,-2.7829949e-05
+logistic,feature,n_nfp,9,-4.0487439e-05
+logistic,feature,etf_effect,9,0.0011011811
+hgb,family,A 动量与趋势,9,0.0006912974
+hgb,family,B 套息与价值,9,0.00019939782
+hgb,family,C 横截面排名,9,6.0201663e-05
+hgb,family,D 结构突变与熵,9,-2.7364848e-05
+hgb,family,E 市场层面,9,0.0073187314
+hgb,family,F 资产类别,9,0.0018531221
+hgb,family,H ETF 效应,9,0.0014716374
+hgb,family,I 周期,9,0.00036236195
+hgb,family,J 季节,9,-5.2880806e-05
+hgb,feature,mom21,9,1.5205767e-05
+hgb,feature,mom63,9,-7.264548e-05
+hgb,feature,mom126,9,-0.00058661246
+hgb,feature,mom252,9,-0.00014995665
+hgb,feature,mom12_1,9,-0.00018004728
+hgb,feature,macd8_24,9,-8.5486909e-05
+hgb,feature,macd16_48,9,-2.9597446e-05
+hgb,feature,macd32_96,9,0.00010756571
+hgb,feature,high252,9,-5.2803126e-05
+hgb,feature,age63,9,-4.1005488e-06
+hgb,feature,turn63_252,9,-0.00063599845
+hgb,feature,trend_age,9,3.1034895e-05
+hgb,feature,stretch,9,-7.1441131e-05
+hgb,feature,vol_chg,9,0.00041309604
+hgb,feature,fracdiff,9,5.2134833e-05
+hgb,feature,event_move,9,9.9936369e-06
+hgb,feature,vol_rel,9,0.00089634109
+hgb,feature,vol_mean,9,0.0002526869
+hgb,feature,carry_rank,9,2.121761e-06
+hgb,feature,spread12,9,-4.0693513e-06
+hgb,feature,value,9,0.00014873647
+hgb,feature,carry_mean,9,-8.4327815e-06
+hgb,feature,rank21,9,-2.1454408e-07
+hgb,feature,rank12_1,9,8.847716e-06
+hgb,feature,corr63,9,8.3226743e-06
+hgb,feature,vr21,9,0.00073427882
+hgb,feature,vr63,9,-7.0333985e-05
+hgb,feature,s1,9,-5.1667818e-05
+hgb,feature,sadf,9,-4.0227481e-06
+hgb,feature,csw,9,1.4571463e-06
+hgb,feature,entropy,9,-1.1307483e-05
+hgb,feature,mom252_mean,9,0.00076507314
+hgb,feature,class_bond,9,7.9630151e-06
+hgb,feature,class_commodity,9,-2.7385284e-05
+hgb,feature,class_country,9,-1.978364e-05
+hgb,feature,class_us_industry,9,0.0017856515
+hgb,feature,class_us_style,9,2.0985672e-05
+hgb,feature,ln_vix,9,-0.00039854004
+hgb,feature,vix_term,9,0.0029344057
+hgb,feature,curve,9,-0.00048841324
+hgb,feature,baa,9,-0.0046219465
+hgb,feature,dbaa,9,-0.0012969004
+hgb,feature,dusd,9,0.00016779494
+hgb,feature,breadth,9,0.0029301986
+hgb,feature,dispersion,9,0.00094846763
+hgb,feature,pair_corr,9,0.0047087408
+hgb,feature,rr25_30,9,-0.00042291762
+hgb,feature,term_slope,9,0.00020215648
+hgb,feature,vrp,9,-0.00048143855
+hgb,feature,n_fomc,9,1.4412221e-05
+hgb,feature,n_cpi,9,6.7806815e-05
+hgb,feature,n_nfp,9,0.00027809131
+hgb,feature,etf_effect,9,0.00074675706
+logistic,family,A 动量与趋势,10,0.0088795711
+logistic,family,B 套息与价值,10,0.0018348415
+logistic,family,C 横截面排名,10,0.0046027612
+logistic,family,D 结构突变与熵,10,0.0019337602
+logistic,family,E 市场层面,10,0.003749391
+logistic,family,F 资产类别,10,0.0075045897
+logistic,family,H ETF 效应,10,0.0024573817
+logistic,family,I 周期,10,0.0054221079
+logistic,family,J 季节,10,-0.00023259429
+logistic,feature,mom21,10,0.001575453
+logistic,feature,mom63,10,0.0012962896
+logistic,feature,mom126,10,0.00072696021
+logistic,feature,mom252,10,-0.00069055135
+logistic,feature,mom12_1,10,-0.0006823297
+logistic,feature,macd8_24,10,0.015003968
+logistic,feature,macd16_48,10,0.1184198
+logistic,feature,macd32_96,10,0.12487012
+logistic,feature,high252,10,0.0026773406
+logistic,feature,age63,10,0.00048528886
+logistic,feature,turn63_252,10,-0.00041417102
+logistic,feature,trend_age,10,5.0195437e-05
+logistic,feature,stretch,10,0.039222553
+logistic,feature,vol_chg,10,-0.0010536815
+logistic,feature,fracdiff,10,0.0053542998
+logistic,feature,event_move,10,0.0011074488
+logistic,feature,vol_rel,10,-0.0017525313
+logistic,feature,vol_mean,10,0.00075246949
+logistic,feature,carry_rank,10,0.00094973374
+logistic,feature,spread12,10,-7.7799811e-05
+logistic,feature,value,10,0.00083997896
+logistic,feature,carry_mean,10,0.001154036
+logistic,feature,rank21,10,0.00010542347
+logistic,feature,rank12_1,10,0.00047248922
+logistic,feature,corr63,10,0.0040419155
+logistic,feature,vr21,10,0.0038083863
+logistic,feature,vr63,10,0.007322563
+logistic,feature,s1,10,-0.00016050485
+logistic,feature,sadf,10,0.0010640521
+logistic,feature,csw,10,0.00078711167
+logistic,feature,entropy,10,1.3221662e-05
+logistic,feature,mom252_mean,10,0.0013372729
+logistic,feature,class_bond,10,0.00069781716
+logistic,feature,class_commodity,10,0.00085304265
+logistic,feature,class_country,10,3.4531358e-05
+logistic,feature,class_us_industry,10,0.00024824201
+logistic,feature,class_us_style,10,0.00057876479
+logistic,feature,ln_vix,10,0.023500177
+logistic,feature,vix_term,10,0.0068314093
+logistic,feature,curve,10,0.0013670121
+logistic,feature,baa,10,-0.00010410078
+logistic,feature,dbaa,10,0.0045736096
+logistic,feature,dusd,10,0.0022869712
+logistic,feature,breadth,10,0.0048434779
+logistic,feature,dispersion,10,-0.00042437024
+logistic,feature,pair_corr,10,0.0082165857
+logistic,feature,rr25_30,10,0.0093351028
+logistic,feature,term_slope,10,-0.011825157
+logistic,feature,vrp,10,-0.0048847411
+logistic,feature,n_fomc,10,0.00031448276
+logistic,feature,n_cpi,10,0.0012595204
+logistic,feature,n_nfp,10,4.8886857e-06
+logistic,feature,etf_effect,10,-0.00056168695
+hgb,family,A 动量与趋势,10,-0.0031865382
+hgb,family,B 套息与价值,10,4.8621603e-05
+hgb,family,C 横截面排名,10,-9.9898475e-05
+hgb,family,D 结构突变与熵,10,-0.0001566105
+hgb,family,E 市场层面,10,-0.013780559
+hgb,family,F 资产类别,10,0.00081410561
+hgb,family,H ETF 效应,10,-0.00091167856
+hgb,family,I 周期,10,0.00067506647
+hgb,family,J 季节,10,-0.00032005904
+hgb,feature,mom21,10,-0.00011107641
+hgb,feature,mom63,10,0.00016938313
+hgb,feature,mom126,10,-0.00021992956
+hgb,feature,mom252,10,-0.00025699573
+hgb,feature,mom12_1,10,-0.0013383621
+hgb,feature,macd8_24,10,0.00034622549
+hgb,feature,macd16_48,10,5.4838191e-05
+hgb,feature,macd32_96,10,-0.00039587819
+hgb,feature,high252,10,-0.00018610653
+hgb,feature,age63,10,-0.00041598449
+hgb,feature,turn63_252,10,-0.00092356232
+hgb,feature,trend_age,10,-0.00030928619
+hgb,feature,stretch,10,-0.00049536455
+hgb,feature,vol_chg,10,-0.00048909578
+hgb,feature,fracdiff,10,-0.00011428809
+hgb,feature,event_move,10,9.6903231e-08
+hgb,feature,vol_rel,10,-0.00066014453
+hgb,feature,vol_mean,10,0.00013175891
+hgb,feature,carry_rank,10,3.07716e-05
+hgb,feature,spread12,10,-4.4139635e-06
+hgb,feature,value,10,2.1144432e-05
+hgb,feature,carry_mean,10,0.00011956293
+hgb,feature,rank21,10,-8.1361798e-05
+hgb,feature,rank12_1,10,-1.4743006e-07
+hgb,feature,corr63,10,-0.00010652639
+hgb,feature,vr21,10,0.0014337236
+hgb,feature,vr63,10,-0.00015866715
+hgb,feature,s1,10,-0.00033962725
+hgb,feature,sadf,10,-1.9789353e-05
+hgb,feature,csw,10,-0.00018050449
+hgb,feature,entropy,10,3.409284e-05
+hgb,feature,mom252_mean,10,-0.00021509354
+hgb,feature,class_bond,10,-5.8844705e-05
+hgb,feature,class_commodity,10,0.0001819707
+hgb,feature,class_country,10,-3.1316108e-05
+hgb,feature,class_us_industry,10,0.00030181038
+hgb,feature,class_us_style,10,0.0002918497
+hgb,feature,ln_vix,10,0.0030126415
+hgb,feature,vix_term,10,-0.0039572018
+hgb,feature,curve,10,0.00046423695
+hgb,feature,baa,10,0.0010967393
+hgb,feature,dbaa,10,9.7926519e-05
+hgb,feature,dusd,10,-0.00089753201
+hgb,feature,breadth,10,-0.0053402985
+hgb,feature,dispersion,10,0.00080417138
+hgb,feature,pair_corr,10,-0.0035651283
+hgb,feature,rr25_30,10,0.0018710873
+hgb,feature,term_slope,10,-0.0028395679
+hgb,feature,vrp,10,-0.00016604348
+hgb,feature,n_fomc,10,0.00020301791
+hgb,feature,n_cpi,10,-0.00024626106
+hgb,feature,n_nfp,10,4.1801233e-05
+hgb,feature,etf_effect,10,-0.00086749408
+logistic,family,A 动量与趋势,11,0.011086311
+logistic,family,B 套息与价值,11,0.00024234608
+logistic,family,C 横截面排名,11,0.0020864111
+logistic,family,D 结构突变与熵,11,0.0025381471
+logistic,family,E 市场层面,11,0.011240934
+logistic,family,F 资产类别,11,0.017113927
+logistic,family,H ETF 效应,11,0.0040432141
+logistic,family,I 周期,11,0.0056533299
+logistic,family,J 季节,11,-0.00036258081
+logistic,feature,mom21,11,0.003304339
+logistic,feature,mom63,11,0.0015853785
+logistic,feature,mom126,11,-0.00047475911
+logistic,feature,mom252,11,0.0015636753
+logistic,feature,mom12_1,11,0.0010354929
+logistic,feature,macd8_24,11,0.018752806
+logistic,feature,macd16_48,11,0.024308112
+logistic,feature,macd32_96,11,0.080025326
+logistic,feature,high252,11,-0.001762883
+logistic,feature,age63,11,-7.6588448e-05
+logistic,feature,turn63_252,11,0.00036234935
+logistic,feature,trend_age,11,0.00045225233
+logistic,feature,stretch,11,0.018438045
+logistic,feature,vol_chg,11,0.0002702267
+logistic,feature,fracdiff,11,0.0065491936
+logistic,feature,event_move,11,-0.00010607133
+logistic,feature,vol_rel,11,0.0030028217
+logistic,feature,vol_mean,11,0.00067030922
+logistic,feature,carry_rank,11,0.00018660265
+logistic,feature,spread12,11,3.3108486e-05
+logistic,feature,value,11,0.0001330262
+logistic,feature,carry_mean,11,0.00014052747
+logistic,feature,rank21,11,-5.2103538e-05
+logistic,feature,rank12_1,11,0.00036905397
+logistic,feature,corr63,11,0.0017837476
+logistic,feature,vr21,11,0.019268942
+logistic,feature,vr63,11,0.013282227
+logistic,feature,s1,11,-0.00035121772
+logistic,feature,sadf,11,0.00010988947
+logistic,feature,csw,11,0.0022113454
+logistic,feature,entropy,11,0.00036825181
+logistic,feature,mom252_mean,11,0.00091222744
+logistic,feature,class_bond,11,0.0039287774
+logistic,feature,class_commodity,11,0.0011810272
+logistic,feature,class_country,11,0.00037247677
+logistic,feature,class_us_industry,11,0.0014386565
+logistic,feature,class_us_style,11,0.0017420136
+logistic,feature,ln_vix,11,0.0025285062
+logistic,feature,vix_term,11,0.0029932511
+logistic,feature,curve,11,-0.0022520165
+logistic,feature,baa,11,0.028252111
+logistic,feature,dbaa,11,-0.00037892932
+logistic,feature,dusd,11,-0.0029486469
+logistic,feature,breadth,11,-0.0019908166
+logistic,feature,dispersion,11,-0.00070517281
+logistic,feature,pair_corr,11,0.0064715464
+logistic,feature,rr25_30,11,0.0045167269
+logistic,feature,term_slope,11,0.0087294634
+logistic,feature,vrp,11,0.0046466028
+logistic,feature,n_fomc,11,9.5417065e-05
+logistic,feature,n_cpi,11,0.00026695453
+logistic,feature,n_nfp,11,-0.00025211903
+logistic,feature,etf_effect,11,0.0037676788
+hgb,family,A 动量与趋势,11,0.0012110871
+hgb,family,B 套息与价值,11,-8.5686281e-05
+hgb,family,C 横截面排名,11,0.00044825891
+hgb,family,D 结构突变与熵,11,0.00010789728
+hgb,family,E 市场层面,11,-0.0035591934
+hgb,family,F 资产类别,11,0.0013386454
+hgb,family,H ETF 效应,11,0.00059351299
+hgb,family,I 周期,11,0.0007738362
+hgb,family,J 季节,11,1.5598711e-05
+hgb,feature,mom21,11,-0.00016397849
+hgb,feature,mom63,11,-0.00021126606
+hgb,feature,mom126,11,-1.1020115e-06
+hgb,feature,mom252,11,0.00014381816
+hgb,feature,mom12_1,11,0.00025072011
+hgb,feature,macd8_24,11,-4.8629814e-05
+hgb,feature,macd16_48,11,0.00017950555
+hgb,feature,macd32_96,11,-0.00033235179
+hgb,feature,high252,11,-9.9661906e-05
+hgb,feature,age63,11,1.784525e-05
+hgb,feature,turn63_252,11,0.00024391138
+hgb,feature,trend_age,11,0.00066756903
+hgb,feature,stretch,11,-1.3253549e-06
+hgb,feature,vol_chg,11,0.00049339811
+hgb,feature,fracdiff,11,9.1284691e-05
+hgb,feature,event_move,11,2.288132e-05
+hgb,feature,vol_rel,11,9.100637e-05
+hgb,feature,vol_mean,11,0.00023418934
+hgb,feature,carry_rank,11,-1.2297073e-05
+hgb,feature,spread12,11,-6.6279566e-20
+hgb,feature,value,11,-7.6082841e-05
+hgb,feature,carry_mean,11,4.7150847e-05
+hgb,feature,rank21,11,-3.0334801e-06
+hgb,feature,rank12_1,11,5.9990082e-07
+hgb,feature,corr63,11,0.00042106082
+hgb,feature,vr21,11,0.00026935314
+hgb,feature,vr63,11,-0.00013480074
+hgb,feature,s1,11,6.225472e-06
+hgb,feature,sadf,11,7.5776807e-05
+hgb,feature,csw,11,6.5012839e-06
+hgb,feature,entropy,11,3.060457e-05
+hgb,feature,mom252_mean,11,-5.4294286e-06
+hgb,feature,class_bond,11,0.00026141905
+hgb,feature,class_commodity,11,0.00020452247
+hgb,feature,class_country,11,1.3666534e-05
+hgb,feature,class_us_industry,11,0.00033842518
+hgb,feature,class_us_style,11,0.00027021275
+hgb,feature,ln_vix,11,0.0034647575
+hgb,feature,vix_term,11,0.00054579582
+hgb,feature,curve,11,-0.00038722153
+hgb,feature,baa,11,0.0021011928
+hgb,feature,dbaa,11,-0.003023889
+hgb,feature,dusd,11,-0.00068134097
+hgb,feature,breadth,11,-0.00051157269
+hgb,feature,dispersion,11,4.385445e-05
+hgb,feature,pair_corr,11,-0.00043027095
+hgb,feature,rr25_30,11,-0.0020670948
+hgb,feature,term_slope,11,-0.00064844088
+hgb,feature,vrp,11,0.0025434221
+hgb,feature,n_fomc,11,0.0001345361
+hgb,feature,n_cpi,11,0.00011110852
+hgb,feature,n_nfp,11,0.00015864602
+hgb,feature,etf_effect,11,0.00024288988
+logistic,family,A 动量与趋势,13,0.0073087457
+logistic,family,B 套息与价值,13,0.0016220817
+logistic,family,C 横截面排名,13,0.0034923685
+logistic,family,D 结构突变与熵,13,0.0020678946
+logistic,family,E 市场层面,13,-0.011356471
+logistic,family,F 资产类别,13,0.0062956207
+logistic,family,H ETF 效应,13,0.00083683022
+logistic,family,I 周期,13,0.0025379024
+logistic,family,J 季节,13,-0.00089880508
+logistic,feature,mom21,13,0.00050764762
+logistic,feature,mom63,13,0.00044467889
+logistic,feature,mom126,13,-1.7534616e-05
+logistic,feature,mom252,13,0.00050430334
+logistic,feature,mom12_1,13,0.0003846211
+logistic,feature,macd8_24,13,0.02668521
+logistic,feature,macd16_48,13,0.069634699
+logistic,feature,macd32_96,13,0.098585238
+logistic,feature,high252,13,0.0010757361
+logistic,feature,age63,13,8.7179053e-05
+logistic,feature,turn63_252,13,0.00051710299
+logistic,feature,trend_age,13,0.00011667587
+logistic,feature,stretch,13,0.064484167
+logistic,feature,vol_chg,13,0.00058130565
+logistic,feature,fracdiff,13,0.0015707815
+logistic,feature,event_move,13,0.000572541
+logistic,feature,vol_rel,13,0.00032062423
+logistic,feature,vol_mean,13,0.0032764325
+logistic,feature,carry_rank,13,0.00030301934
+logistic,feature,spread12,13,0.00011212482
+logistic,feature,value,13,0.0015686753
+logistic,feature,carry_mean,13,0.00040463911
+logistic,feature,rank21,13,0.0008205352
+logistic,feature,rank12_1,13,0.0011099118
+logistic,feature,corr63,13,0.0013963107
+logistic,feature,vr21,13,0.0036140038
+logistic,feature,vr63,13,0.0054159773
+logistic,feature,s1,13,-0.00095602188
+logistic,feature,sadf,13,0.00020295214
+logistic,feature,csw,13,0.0012828632
+logistic,feature,entropy,13,0.00043504638
+logistic,feature,mom252_mean,13,-0.00067336931
+logistic,feature,class_bond,13,0.0011413477
+logistic,feature,class_commodity,13,0.00079984026
+logistic,feature,class_country,13,-0.00024371242
+logistic,feature,class_us_industry,13,0.00049162815
+logistic,feature,class_us_style,13,0.00073938253
+logistic,feature,ln_vix,13,0.013183455
+logistic,feature,vix_term,13,0.0029576793
+logistic,feature,curve,13,0.0018276204
+logistic,feature,baa,13,0.014541774
+logistic,feature,dbaa,13,-0.00012525437
+logistic,feature,dusd,13,-0.00118934
+logistic,feature,breadth,13,0.0025760684
+logistic,feature,dispersion,13,-0.002569407
+logistic,feature,pair_corr,13,0.0014259255
+logistic,feature,rr25_30,13,0.0022645826
+logistic,feature,term_slope,13,0.0037538508
+logistic,feature,vrp,13,0.00063553538
+logistic,feature,n_fomc,13,0.00095687121
+logistic,feature,n_cpi,13,0.00027945103
+logistic,feature,n_nfp,13,-2.1499377e-05
+logistic,feature,etf_effect,13,-0.0017019863
+hgb,family,A 动量与趋势,13,-0.002685371
+hgb,family,B 套息与价值,13,8.4177709e-07
+hgb,family,C 横截面排名,13,1.2112881e-05
+hgb,family,D 结构突变与熵,13,-8.1237539e-05
+hgb,family,E 市场层面,13,0.0050000344
+hgb,family,F 资产类别,13,0.00045028466
+hgb,family,H ETF 效应,13,0.0013460455
+hgb,family,I 周期,13,0.00076462176
+hgb,family,J 季节,13,-3.9200438e-05
+hgb,feature,mom21,13,-6.8157783e-05
+hgb,feature,mom63,13,2.9817284e-05
+hgb,feature,mom126,13,-0.00012948016
+hgb,feature,mom252,13,-8.9978504e-05
+hgb,feature,mom12_1,13,-0.00049066866
+hgb,feature,macd8_24,13,0.00011263883
+hgb,feature,macd16_48,13,-0.00035332936
+hgb,feature,macd32_96,13,5.8711437e-06
+hgb,feature,high252,13,-0.00012832026
+hgb,feature,age63,13,0.00014901409
+hgb,feature,turn63_252,13,-0.00056407054
+hgb,feature,trend_age,13,-8.8562966e-05
+hgb,feature,stretch,13,-0.00014464175
+hgb,feature,vol_chg,13,-0.00068222215
+hgb,feature,fracdiff,13,3.8731515e-06
+hgb,feature,event_move,13,1.2752386e-05
+hgb,feature,vol_rel,13,-0.001094845
+hgb,feature,vol_mean,13,0.0006429252
+hgb,feature,carry_rank,13,-3.9801783e-05
+hgb,feature,spread12,13,-1.0191222e-05
+hgb,feature,value,13,5.3799615e-05
+hgb,feature,carry_mean,13,2.7574033e-05
+hgb,feature,rank21,13,-7.9613883e-06
+hgb,feature,rank12_1,13,4.1187003e-05
+hgb,feature,corr63,13,-0.00011142193
+hgb,feature,vr21,13,0.00067920828
+hgb,feature,vr63,13,0.00030280013
+hgb,feature,s1,13,-9.717558e-05
+hgb,feature,sadf,13,-7.115043e-05
+hgb,feature,csw,13,-7.8808718e-05
+hgb,feature,entropy,13,3.8419423e-05
+hgb,feature,mom252_mean,13,4.6923e-05
+hgb,feature,class_bond,13,-3.1878857e-05
+hgb,feature,class_commodity,13,0.00032326028
+hgb,feature,class_country,13,-5.1360913e-05
+hgb,feature,class_us_industry,13,9.8068233e-05
+hgb,feature,class_us_style,13,0.00016653354
+hgb,feature,ln_vix,13,0.0011897385
+hgb,feature,vix_term,13,-0.0012914279
+hgb,feature,curve,13,0.0081270108
+hgb,feature,baa,13,0.0041554058
+hgb,feature,dbaa,13,-0.0033011376
+hgb,feature,dusd,13,0.00035834717
+hgb,feature,breadth,13,0.0029547943
+hgb,feature,dispersion,13,-0.0039781123
+hgb,feature,pair_corr,13,-0.002199738
+hgb,feature,rr25_30,13,0.00014609781
+hgb,feature,term_slope,13,-0.0066126781
+hgb,feature,vrp,13,-2.2317501e-05
+hgb,feature,n_fomc,13,-0.00019773841
+hgb,feature,n_cpi,13,-6.3271279e-05
+hgb,feature,n_nfp,13,-5.7343883e-05
+hgb,feature,etf_effect,13,0.00063980316
+logistic,family,A 动量与趋势,12,0.0058396733
+logistic,family,B 套息与价值,12,-0.00023849555
+logistic,family,C 横截面排名,12,0.0040512537
+logistic,family,D 结构突变与熵,12,0.0021588137
+logistic,family,E 市场层面,12,-0.00010146985
+logistic,family,F 资产类别,12,0.012470594
+logistic,family,H ETF 效应,12,0.0055597998
+logistic,family,I 周期,12,0.0026699618
+logistic,family,J 季节,12,0.0013229415
+logistic,feature,mom21,12,0.0043850578
+logistic,feature,mom63,12,0.00029855315
+logistic,feature,mom126,12,0.0036164314
+logistic,feature,mom252,12,-0.00081185928
+logistic,feature,mom12_1,12,-0.00080879764
+logistic,feature,macd8_24,12,0.0069596803
+logistic,feature,macd16_48,12,0.065706741
+logistic,feature,macd32_96,12,0.10691448
+logistic,feature,high252,12,-5.1118219e-05
+logistic,feature,age63,12,0.002294276
+logistic,feature,turn63_252,12,-0.00056211322
+logistic,feature,trend_age,12,0.00045133059
+logistic,feature,stretch,12,0.031671772
+logistic,feature,vol_chg,12,0.0008404195
+logistic,feature,fracdiff,12,0.0048680146
+logistic,feature,event_move,12,0.00078226131
+logistic,feature,vol_rel,12,0.00022094875
+logistic,feature,vol_mean,12,0.001045128
+logistic,feature,carry_rank,12,0.00026395035
+logistic,feature,spread12,12,0.00016025098
+logistic,feature,value,12,-0.00065739465
+logistic,feature,carry_mean,12,0.00031664962
+logistic,feature,rank21,12,0.00086274521
+logistic,feature,rank12_1,12,0.00071742118
+logistic,feature,corr63,12,0.0025323703
+logistic,feature,vr21,12,0.0045654091
+logistic,feature,vr63,12,0.0098256152
+logistic,feature,s1,12,0.0013860016
+logistic,feature,sadf,12,0.0017802879
+logistic,feature,csw,12,0.00035042959
+logistic,feature,entropy,12,-0.00016928589
+logistic,feature,mom252_mean,12,0.0012612632
+logistic,feature,class_bond,12,0.0025873022
+logistic,feature,class_commodity,12,0.00023786792
+logistic,feature,class_country,12,-6.5536668e-05
+logistic,feature,class_us_industry,12,0.0010987029
+logistic,feature,class_us_style,12,0.00025790627
+logistic,feature,ln_vix,12,-0.0049710663
+logistic,feature,vix_term,12,-0.0031634032
+logistic,feature,curve,12,-0.00026454059
+logistic,feature,baa,12,0.0033907814
+logistic,feature,dbaa,12,0.0029324775
+logistic,feature,dusd,12,-0.0016611111
+logistic,feature,breadth,12,0.0031230243
+logistic,feature,dispersion,12,0.0029379945
+logistic,feature,pair_corr,12,-0.0024523536
+logistic,feature,rr25_30,12,-0.00096390871
+logistic,feature,term_slope,12,0.01317054
+logistic,feature,vrp,12,-0.0014655504
+logistic,feature,n_fomc,12,-0.00035991045
+logistic,feature,n_cpi,12,-0.00011098564
+logistic,feature,n_nfp,12,0.00078442707
+logistic,feature,etf_effect,12,0.0041877402
+hgb,family,A 动量与趋势,12,4.4884687e-05
+hgb,family,B 套息与价值,12,-0.00029637389
+hgb,family,C 横截面排名,12,0.00078938535
+hgb,family,D 结构突变与熵,12,-0.00038648586
+hgb,family,E 市场层面,12,-0.0096730182
+hgb,family,F 资产类别,12,0.0020305794
+hgb,family,H ETF 效应,12,5.4277848e-05
+hgb,family,I 周期,12,-0.00056720573
+hgb,family,J 季节,12,0.00062091352
+hgb,feature,mom21,12,-3.7440412e-05
+hgb,feature,mom63,12,-9.282508e-05
+hgb,feature,mom126,12,0.00016018474
+hgb,feature,mom252,12,-4.5800907e-05
+hgb,feature,mom12_1,12,-0.00037434909
+hgb,feature,macd8_24,12,4.1220388e-05
+hgb,feature,macd16_48,12,-0.00056951561
+hgb,feature,macd32_96,12,-0.00041738051
+hgb,feature,high252,12,-1.4330996e-05
+hgb,feature,age63,12,0.00028912368
+hgb,feature,turn63_252,12,-0.0010629433
+hgb,feature,trend_age,12,0.00021809487
+hgb,feature,stretch,12,-5.2757453e-05
+hgb,feature,vol_chg,12,0.00038259314
+hgb,feature,fracdiff,12,0.00010366276
+hgb,feature,event_move,12,1.3990114e-19
+hgb,feature,vol_rel,12,-0.00012080007
+hgb,feature,vol_mean,12,7.8005663e-05
+hgb,feature,carry_rank,12,1.9920534e-06
+hgb,feature,spread12,12,1.6038515e-06
+hgb,feature,value,12,-0.00032189004
+hgb,feature,carry_mean,12,1.36482e-05
+hgb,feature,rank21,12,1.0871509e-05
+hgb,feature,rank12_1,12,-5.3750029e-07
+hgb,feature,corr63,12,0.00073028145
+hgb,feature,vr21,12,2.6861507e-05
+hgb,feature,vr63,12,0.0004939529
+hgb,feature,s1,12,0.00060444506
+hgb,feature,sadf,12,-0.00015453252
+hgb,feature,csw,12,-0.00024211469
+hgb,feature,entropy,12,-6.9294701e-06
+hgb,feature,mom252_mean,12,-0.00024833156
+hgb,feature,class_bond,12,-9.2205917e-06
+hgb,feature,class_commodity,12,0.00032807039
+hgb,feature,class_country,12,-2.9196363e-05
+hgb,feature,class_us_industry,12,0.0015875886
+hgb,feature,class_us_style,12,6.5306566e-05
+hgb,feature,ln_vix,12,-0.001751888
+hgb,feature,vix_term,12,-0.0042963705
+hgb,feature,curve,12,-0.00067625523
+hgb,feature,baa,12,-0.0044145784
+hgb,feature,dbaa,12,0.0010054139
+hgb,feature,dusd,12,0.0027673152
+hgb,feature,breadth,12,0.0019378834
+hgb,feature,dispersion,12,-8.0041452e-05
+hgb,feature,pair_corr,12,-0.0016592546
+hgb,feature,rr25_30,12,-0.0053882386
+hgb,feature,term_slope,12,0.0028342991
+hgb,feature,vrp,12,-0.0048295313
+hgb,feature,n_fomc,12,-0.00014745541
+hgb,feature,n_cpi,12,-2.5200524e-05
+hgb,feature,n_nfp,12,6.4787331e-05
+hgb,feature,etf_effect,12,0.0003121416
+logistic,family,A 动量与趋势,15,0.0040864778
+logistic,family,B 套息与价值,15,0.00031189166
+logistic,family,C 横截面排名,15,0.00043211867
+logistic,family,D 结构突变与熵,15,0.0025693991
+logistic,family,E 市场层面,15,-0.0011139386
+logistic,family,F 资产类别,15,0.016033999
+logistic,family,H ETF 效应,15,0.00044415744
+logistic,family,I 周期,15,0.0083704621
+logistic,family,J 季节,15,0.0001178188
+logistic,feature,mom21,15,0.0013958237
+logistic,feature,mom63,15,0.00054693452
+logistic,feature,mom126,15,0.0023461244
+logistic,feature,mom252,15,-7.1042314e-05
+logistic,feature,mom12_1,15,-0.00017699193
+logistic,feature,macd8_24,15,0.0067150344
+logistic,feature,macd16_48,15,0.020301917
+logistic,feature,macd32_96,15,0.080350042
+logistic,feature,high252,15,0.0012561421
+logistic,feature,age63,15,0.00045635595
+logistic,feature,turn63_252,15,0.00077338926
+logistic,feature,trend_age,15,0.00075688589
+logistic,feature,stretch,15,0.029070635
+logistic,feature,vol_chg,15,8.3779438e-05
+logistic,feature,fracdiff,15,0.0028808131
+logistic,feature,event_move,15,7.6347032e-05
+logistic,feature,vol_rel,15,0.00088050111
+logistic,feature,vol_mean,15,0.0033709138
+logistic,feature,carry_rank,15,0.00049178716
+logistic,feature,spread12,15,0.00077818166
+logistic,feature,value,15,-0.0011695489
+logistic,feature,carry_mean,15,0.00042364219
+logistic,feature,rank21,15,0.00073405339
+logistic,feature,rank12_1,15,4.9063824e-05
+logistic,feature,corr63,15,-0.00033980111
+logistic,feature,vr21,15,0.0096187731
+logistic,feature,vr63,15,0.020139546
+logistic,feature,s1,15,0.00015541973
+logistic,feature,sadf,15,-0.00066469618
+logistic,feature,csw,15,0.0033671248
+logistic,feature,entropy,15,-0.00012278114
+logistic,feature,mom252_mean,15,0.00052155466
+logistic,feature,class_bond,15,0.0025731785
+logistic,feature,class_commodity,15,0.00060636003
+logistic,feature,class_country,15,0.00030811263
+logistic,feature,class_us_industry,15,0.0014858941
+logistic,feature,class_us_style,15,0.00066675754
+logistic,feature,ln_vix,15,0.00069947925
+logistic,feature,vix_term,15,0.0015479415
+logistic,feature,curve,15,0.0026217576
+logistic,feature,baa,15,0.0035516017
+logistic,feature,dbaa,15,3.396424e-05
+logistic,feature,dusd,15,-0.0015095921
+logistic,feature,breadth,15,-0.0010897842
+logistic,feature,dispersion,15,-0.0016967108
+logistic,feature,pair_corr,15,0.00051317604
+logistic,feature,rr25_30,15,0.0055326205
+logistic,feature,term_slope,15,0.016392869
+logistic,feature,vrp,15,7.2130204e-05
+logistic,feature,n_fomc,15,-0.00034093595
+logistic,feature,n_cpi,15,0.00014809928
+logistic,feature,n_nfp,15,-0.00092840984
+logistic,feature,etf_effect,15,-0.0012007119
+hgb,family,A 动量与趋势,15,-0.00070802968
+hgb,family,B 套息与价值,15,-0.00021413144
+hgb,family,C 横截面排名,15,-0.00041907541
+hgb,family,D 结构突变与熵,15,-0.000246642
+hgb,family,E 市场层面,15,-0.00098496072
+hgb,family,F 资产类别,15,0.0019305288
+hgb,family,H ETF 效应,15,-0.00098229361
+hgb,family,I 周期,15,0.00056557288
+hgb,family,J 季节,15,-3.5531175e-05
+hgb,feature,mom21,15,-9.0029738e-05
+hgb,feature,mom63,15,-9.7072749e-05
+hgb,feature,mom126,15,5.477946e-05
+hgb,feature,mom252,15,8.5674618e-05
+hgb,feature,mom12_1,15,-1.8077434e-05
+hgb,feature,macd8_24,15,0.00021090159
+hgb,feature,macd16_48,15,-5.2792203e-05
+hgb,feature,macd32_96,15,-5.5393387e-05
+hgb,feature,high252,15,3.9350794e-05
+hgb,feature,age63,15,-8.1374954e-05
+hgb,feature,turn63_252,15,0.00031673146
+hgb,feature,trend_age,15,-0.00034752702
+hgb,feature,stretch,15,8.1841546e-05
+hgb,feature,vol_chg,15,-0.00059103135
+hgb,feature,fracdiff,15,-8.046504e-06
+hgb,feature,event_move,15,-3.6412222e-07
+hgb,feature,vol_rel,15,0.00023617932
+hgb,feature,vol_mean,15,-0.00021591707
+hgb,feature,carry_rank,15,-8.3509989e-05
+hgb,feature,spread12,15,3.9967689e-05
+hgb,feature,value,15,-0.00014667586
+hgb,feature,carry_mean,15,-8.9311807e-05
+hgb,feature,rank21,15,-3.0898192e-07
+hgb,feature,rank12_1,15,5.6421684e-06
+hgb,feature,corr63,15,-0.0004661061
+hgb,feature,vr21,15,0.00015058689
+hgb,feature,vr63,15,2.2626277e-05
+hgb,feature,s1,15,-2.3599133e-05
+hgb,feature,sadf,15,-4.2488944e-05
+hgb,feature,csw,15,-0.0002438358
+hgb,feature,entropy,15,4.8783436e-06
+hgb,feature,mom252_mean,15,-0.00022262579
+hgb,feature,class_bond,15,0.00016873602
+hgb,feature,class_commodity,15,9.362922e-07
+hgb,feature,class_country,15,4.5655033e-06
+hgb,feature,class_us_industry,15,0.0014978633
+hgb,feature,class_us_style,15,2.8077343e-05
+hgb,feature,ln_vix,15,-0.0010021768
+hgb,feature,vix_term,15,0.00052543917
+hgb,feature,curve,15,0.0006528905
+hgb,feature,baa,15,-0.0039215478
+hgb,feature,dbaa,15,1.2224496e-05
+hgb,feature,dusd,15,-0.0006244383
+hgb,feature,breadth,15,-3.795753e-05
+hgb,feature,dispersion,15,0.00075033208
+hgb,feature,pair_corr,15,0.0028664164
+hgb,feature,rr25_30,15,-0.00015545318
+hgb,feature,term_slope,15,0.00042510526
+hgb,feature,vrp,15,-0.00037117329
+hgb,feature,n_fomc,15,-2.1330996e-05
+hgb,feature,n_cpi,15,5.224154e-05
+hgb,feature,n_nfp,15,-0.00050810111
+hgb,feature,etf_effect,15,-0.0002681415
+logistic,family,A 动量与趋势,14,0.0020622949
+logistic,family,B 套息与价值,14,0.00061917589
+logistic,family,C 横截面排名,14,0.00080774674
+logistic,family,D 结构突变与熵,14,-0.00018536536
+logistic,family,E 市场层面,14,0.0020618768
+logistic,family,F 资产类别,14,0.0084694146
+logistic,family,H ETF 效应,14,0.0033814566
+logistic,family,I 周期,14,0.0014693781
+logistic,family,J 季节,14,-0.0003209764
+logistic,feature,mom21,14,0.0014396121
+logistic,feature,mom63,14,0.002346276
+logistic,feature,mom126,14,0.0012129296
+logistic,feature,mom252,14,3.9184339e-05
+logistic,feature,mom12_1,14,0.00023584024
+logistic,feature,macd8_24,14,0.07041321
+logistic,feature,macd16_48,14,0.20829319
+logistic,feature,macd32_96,14,0.26913676
+logistic,feature,high252,14,-0.00099976531
+logistic,feature,age63,14,-0.00022577008
+logistic,feature,turn63_252,14,-0.00011951298
+logistic,feature,trend_age,14,0.00011234914
+logistic,feature,stretch,14,0.081100776
+logistic,feature,vol_chg,14,0.0013311232
+logistic,feature,fracdiff,14,0.0058470259
+logistic,feature,event_move,14,0.00070393175
+logistic,feature,vol_rel,14,-2.9853686e-05
+logistic,feature,vol_mean,14,0.0014858153
+logistic,feature,carry_rank,14,0.00094127201
+logistic,feature,spread12,14,0.00027807138
+logistic,feature,value,14,-0.00064028848
+logistic,feature,carry_mean,14,0.00030906023
+logistic,feature,rank21,14,6.0540549e-05
+logistic,feature,rank12_1,14,0.00012206774
+logistic,feature,corr63,14,0.00061345643
+logistic,feature,vr21,14,0.003947883
+logistic,feature,vr63,14,0.0032228662
+logistic,feature,s1,14,-0.00031232569
+logistic,feature,sadf,14,-0.00064367392
+logistic,feature,csw,14,0.00052822404
+logistic,feature,entropy,14,-0.00019513936
+logistic,feature,mom252_mean,14,0.0026936345
+logistic,feature,class_bond,14,-0.00055220129
+logistic,feature,class_commodity,14,0.00091669702
+logistic,feature,class_country,14,-0.00017604487
+logistic,feature,class_us_industry,14,0.00059104671
+logistic,feature,class_us_style,14,0.00087008084
+logistic,feature,ln_vix,14,-0.0036602836
+logistic,feature,vix_term,14,0.0025755983
+logistic,feature,curve,14,0.0038068371
+logistic,feature,baa,14,0.0033951922
+logistic,feature,dbaa,14,0.00083282693
+logistic,feature,dusd,14,-0.0026553957
+logistic,feature,breadth,14,0.0092752099
+logistic,feature,dispersion,14,0.0057394414
+logistic,feature,pair_corr,14,0.0022408021
+logistic,feature,rr25_30,14,0.0055222934
+logistic,feature,term_slope,14,0.00057488453
+logistic,feature,vrp,14,0.0039025753
+logistic,feature,n_fomc,14,-0.00074905987
+logistic,feature,n_cpi,14,-0.00040883954
+logistic,feature,n_nfp,14,-0.0006585511
+logistic,feature,etf_effect,14,0.00031820719
+hgb,family,A 动量与趋势,14,0.00011470158
+hgb,family,B 套息与价值,14,0.00022295115
+hgb,family,C 横截面排名,14,0.0012698821
+hgb,family,D 结构突变与熵,14,-0.00026566814
+hgb,family,E 市场层面,14,0.010481804
+hgb,family,F 资产类别,14,0.0012365668
+hgb,family,H ETF 效应,14,-0.00058552216
+hgb,family,I 周期,14,-0.00019160673
+hgb,family,J 季节,14,6.9976614e-05
+hgb,feature,mom21,14,0.00013625632
+hgb,feature,mom63,14,0.00024221743
+hgb,feature,mom126,14,-0.00012977784
+hgb,feature,mom252,14,-4.2905014e-05
+hgb,feature,mom12_1,14,0.00012082256
+hgb,feature,macd8_24,14,-2.2465573e-05
+hgb,feature,macd16_48,14,2.2389463e-08
+hgb,feature,macd32_96,14,9.736315e-05
+hgb,feature,high252,14,-0.00032814134
+hgb,feature,age63,14,-0.00012309576
+hgb,feature,turn63_252,14,-0.0005940724
+hgb,feature,trend_age,14,8.0858845e-05
+hgb,feature,stretch,14,3.2015308e-05
+hgb,feature,vol_chg,14,-0.00011645365
+hgb,feature,fracdiff,14,-2.1732123e-05
+hgb,feature,event_move,14,8.1333262e-06
+hgb,feature,vol_rel,14,0.00012632449
+hgb,feature,vol_mean,14,-0.00034198418
+hgb,feature,carry_rank,14,2.9414457e-05
+hgb,feature,spread12,14,-1.0598063e-06
+hgb,feature,value,14,0.00016556114
+hgb,feature,carry_mean,14,8.2324923e-05
+hgb,feature,rank21,14,1.4775223e-06
+hgb,feature,rank12_1,14,3.6728261e-06
+hgb,feature,corr63,14,0.0013721544
+hgb,feature,vr21,14,0.00032266661
+hgb,feature,vr63,14,-0.00012005484
+hgb,feature,s1,14,-6.0738437e-08
+hgb,feature,sadf,14,-2.7116711e-05
+hgb,feature,csw,14,-0.00015510162
+hgb,feature,entropy,14,-6.6088873e-05
+hgb,feature,mom252_mean,14,-3.5136554e-06
+hgb,feature,class_bond,14,-4.0032806e-05
+hgb,feature,class_commodity,14,0.00046248306
+hgb,feature,class_country,14,-0.00012490762
+hgb,feature,class_us_industry,14,0.00068568751
+hgb,feature,class_us_style,14,-5.9284682e-05
+hgb,feature,ln_vix,14,-0.00010442747
+hgb,feature,vix_term,14,0.0026344961
+hgb,feature,curve,14,-0.00028150744
+hgb,feature,baa,14,0.0064916227
+hgb,feature,dbaa,14,0.0048039358
+hgb,feature,dusd,14,0.0027287482
+hgb,feature,breadth,14,0.005034451
+hgb,feature,dispersion,14,0.0019374194
+hgb,feature,pair_corr,14,0.003746628
+hgb,feature,rr25_30,14,-0.0044616624
+hgb,feature,term_slope,14,-0.00038384681
+hgb,feature,vrp,14,0.0015243155
+hgb,feature,n_fomc,14,-0.00031528282
+hgb,feature,n_cpi,14,-9.3702397e-06
+hgb,feature,n_nfp,14,-0.00010238001
+hgb,feature,etf_effect,14,-0.00042742789
+logistic,family,A 动量与趋势,16,0.0093208073
+logistic,family,B 套息与价值,16,0.00076613965
+logistic,family,C 横截面排名,16,0.0045310573
+logistic,family,D 结构突变与熵,16,0.0012328671
+logistic,family,E 市场层面,16,-0.0052007755
+logistic,family,F 资产类别,16,0.017685958
+logistic,family,H ETF 效应,16,0.0040180484
+logistic,family,I 周期,16,0.0061602241
+logistic,family,J 季节,16,4.2105628e-06
+logistic,feature,mom21,16,0.0002637424
+logistic,feature,mom63,16,0.0020162159
+logistic,feature,mom126,16,0.0024751246
+logistic,feature,mom252,16,0.00069671926
+logistic,feature,mom12_1,16,0.00054875638
+logistic,feature,macd8_24,16,0.055907085
+logistic,feature,macd16_48,16,0.16789803
+logistic,feature,macd32_96,16,0.2580677
+logistic,feature,high252,16,0.0019829143
+logistic,feature,age63,16,-0.00031940354
+logistic,feature,turn63_252,16,0.0028408679
+logistic,feature,trend_age,16,-5.755186e-06
+logistic,feature,stretch,16,0.097348156
+logistic,feature,vol_chg,16,6.4545346e-06
+logistic,feature,fracdiff,16,0.0066463287
+logistic,feature,event_move,16,0.00097127095
+logistic,feature,vol_rel,16,0.00097659566
+logistic,feature,vol_mean,16,0.0014088522
+logistic,feature,carry_rank,16,0.0018615779
+logistic,feature,spread12,16,-0.00061415408
+logistic,feature,value,16,-0.00029530979
+logistic,feature,carry_mean,16,0.0010947398
+logistic,feature,rank21,16,0.0015333221
+logistic,feature,rank12_1,16,0.00051851117
+logistic,feature,corr63,16,0.0024947305
+logistic,feature,vr21,16,0.018635173
+logistic,feature,vr63,16,0.014011582
+logistic,feature,s1,16,-0.00015863319
+logistic,feature,sadf,16,-0.00017946439
+logistic,feature,csw,16,0.0015088067
+logistic,feature,entropy,16,-0.00010981928
+logistic,feature,mom252_mean,16,0.00082111356
+logistic,feature,class_bond,16,0.0037374226
+logistic,feature,class_commodity,16,0.0015667974
+logistic,feature,class_country,16,-0.00032358894
+logistic,feature,class_us_industry,16,0.0019804917
+logistic,feature,class_us_style,16,0.00034221712
+logistic,feature,ln_vix,16,-0.0017621643
+logistic,feature,vix_term,16,0.0022402689
+logistic,feature,curve,16,-0.0036302864
+logistic,feature,baa,16,0.02194142
+logistic,feature,dbaa,16,0.0035902881
+logistic,feature,dusd,16,-6.7786894e-05
+logistic,feature,breadth,16,0.0010107469
+logistic,feature,dispersion,16,-0.0013977323
+logistic,feature,pair_corr,16,0.0010975131
+logistic,feature,rr25_30,16,0.00072962339
+logistic,feature,term_slope,16,0.0072921327
+logistic,feature,vrp,16,0.0001544002
+logistic,feature,n_fomc,16,0.0011520992
+logistic,feature,n_cpi,16,-0.00042677491
+logistic,feature,n_nfp,16,0.00062973975
+logistic,feature,etf_effect,16,0.001111222
+hgb,family,A 动量与趋势,16,0.00048345532
+hgb,family,B 套息与价值,16,0.0001188548
+hgb,family,C 横截面排名,16,-0.0003630591
+hgb,family,D 结构突变与熵,16,4.4474608e-05
+hgb,family,E 市场层面,16,-0.008139837
+hgb,family,F 资产类别,16,0.0016707067
+hgb,family,H ETF 效应,16,0.00089241181
+hgb,family,I 周期,16,0.0022985641
+hgb,family,J 季节,16,0.0002645644
+hgb,feature,mom21,16,0.00012960381
+hgb,feature,mom63,16,9.6511511e-06
+hgb,feature,mom126,16,-0.00035379082
+hgb,feature,mom252,16,2.817666e-05
+hgb,feature,mom12_1,16,0.00066067974
+hgb,feature,macd8_24,16,-0.00012881338
+hgb,feature,macd16_48,16,-3.6914789e-05
+hgb,feature,macd32_96,16,0.00030641203
+hgb,feature,high252,16,-0.00012311913
+hgb,feature,age63,16,-0.00032350221
+hgb,feature,turn63_252,16,0.0018567197
+hgb,feature,trend_age,16,-3.375002e-05
+hgb,feature,stretch,16,0.00023704641
+hgb,feature,vol_chg,16,-0.00026623439
+hgb,feature,fracdiff,16,-1.6095463e-05
+hgb,feature,event_move,16,-6.8901531e-20
+hgb,feature,vol_rel,16,0.00020528514
+hgb,feature,vol_mean,16,-0.00019639295
+hgb,feature,carry_rank,16,-5.2009104e-07
+hgb,feature,spread12,16,-7.8317726e-06
+hgb,feature,value,16,0.00013521283
+hgb,feature,carry_mean,16,0.00016114004
+hgb,feature,rank21,16,-1.3091308e-06
+hgb,feature,rank12_1,16,3.8096957e-08
+hgb,feature,corr63,16,-0.00040841978
+hgb,feature,vr21,16,0.00013428648
+hgb,feature,vr63,16,-0.00023072809
+hgb,feature,s1,16,0.00021077447
+hgb,feature,sadf,16,-6.1000915e-06
+hgb,feature,csw,16,3.1986719e-06
+hgb,feature,entropy,16,4.2640327e-05
+hgb,feature,mom252_mean,16,-0.00012596744
+hgb,feature,class_bond,16,-3.3760911e-05
+hgb,feature,class_commodity,16,0.00022036352
+hgb,feature,class_country,16,-5.881291e-05
+hgb,feature,class_us_industry,16,0.00065697142
+hgb,feature,class_us_style,16,0.00078428959
+hgb,feature,ln_vix,16,-0.0013754507
+hgb,feature,vix_term,16,-0.0023462461
+hgb,feature,curve,16,-0.0016311976
+hgb,feature,baa,16,0.0040332826
+hgb,feature,dbaa,16,-0.0010902283
+hgb,feature,dusd,16,-0.00071373674
+hgb,feature,breadth,16,-0.0015073273
+hgb,feature,dispersion,16,-0.0022059967
+hgb,feature,pair_corr,16,0.00093454526
+hgb,feature,rr25_30,16,0.0016340451
+hgb,feature,term_slope,16,0.00045970845
+hgb,feature,vrp,16,0.0010383823
+hgb,feature,n_fomc,16,0.00087016944
+hgb,feature,n_cpi,16,-0.00010240025
+hgb,feature,n_nfp,16,-0.00013550743
+hgb,feature,etf_effect,16,0.0011698185
+logistic,family,A 动量与趋势,17,0.0024613106
+logistic,family,B 套息与价值,17,0.00067379136
+logistic,family,C 横截面排名,17,0.0016902335
+logistic,family,D 结构突变与熵,17,0.0026193489
+logistic,family,E 市场层面,17,0.0053115892
+logistic,family,F 资产类别,17,0.0062184893
+logistic,family,H ETF 效应,17,0.0055555231
+logistic,family,I 周期,17,0.0052489096
+logistic,family,J 季节,17,-0.0014902728
+logistic,feature,mom21,17,0.00015550094
+logistic,feature,mom63,17,0.0010036373
+logistic,feature,mom126,17,0.00051947628
+logistic,feature,mom252,17,0.00029690737
+logistic,feature,mom12_1,17,5.0976986e-05
+logistic,feature,macd8_24,17,0.0094241797
+logistic,feature,macd16_48,17,0.031721553
+logistic,feature,macd32_96,17,0.067820401
+logistic,feature,high252,17,0.0043762263
+logistic,feature,age63,17,0.00056194082
+logistic,feature,turn63_252,17,0.00087692192
+logistic,feature,trend_age,17,-3.3585426e-05
+logistic,feature,stretch,17,0.041818953
+logistic,feature,vol_chg,17,-7.8832797e-05
+logistic,feature,fracdiff,17,0.009804449
+logistic,feature,event_move,17,0.0011842606
+logistic,feature,vol_rel,17,-0.00038863604
+logistic,feature,vol_mean,17,0.0040809516
+logistic,feature,carry_rank,17,0.00045391584
+logistic,feature,spread12,17,-0.00015104952
+logistic,feature,value,17,0.00025889805
+logistic,feature,carry_mean,17,0.00023331306
+logistic,feature,rank21,17,0.00023181351
+logistic,feature,rank12_1,17,0.0010251108
+logistic,feature,corr63,17,0.00038969646
+logistic,feature,vr21,17,0.002972729
+logistic,feature,vr63,17,0.0073328949
+logistic,feature,s1,17,-0.0015314779
+logistic,feature,sadf,17,0.0014729262
+logistic,feature,csw,17,0.00088985231
+logistic,feature,entropy,17,0.00010052484
+logistic,feature,mom252_mean,17,0.0025269838
+logistic,feature,class_bond,17,0.0041394138
+logistic,feature,class_commodity,17,-0.00040382676
+logistic,feature,class_country,17,-6.2161091e-05
+logistic,feature,class_us_industry,17,0.0016266118
+logistic,feature,class_us_style,17,0.00035479282
+logistic,feature,ln_vix,17,0.0025687316
+logistic,feature,vix_term,17,0.0011910838
+logistic,feature,curve,17,-0.0069534926
+logistic,feature,baa,17,0.0039291465
+logistic,feature,dbaa,17,0.00949339
+logistic,feature,dusd,17,0.00094734219
+logistic,feature,breadth,17,0.0066266473
+logistic,feature,dispersion,17,0.0011968606
+logistic,feature,pair_corr,17,0.016961175
+logistic,feature,rr25_30,17,0.012367698
+logistic,feature,term_slope,17,0.0082203961
+logistic,feature,vrp,17,0.0025666895
+logistic,feature,n_fomc,17,0.00035885357
+logistic,feature,n_cpi,17,0.0001697943
+logistic,feature,n_nfp,17,-8.7091345e-05
+logistic,feature,etf_effect,17,0.0035046744
+hgb,family,A 动量与趋势,17,-0.0029954985
+hgb,family,B 套息与价值,17,-0.00010710652
+hgb,family,C 横截面排名,17,-0.0004634364
+hgb,family,D 结构突变与熵,17,3.2577462e-06
+hgb,family,E 市场层面,17,-0.012632717
+hgb,family,F 资产类别,17,0.00096551378
+hgb,family,H ETF 效应,17,0.0021908175
+hgb,family,I 周期,17,0.00012909122
+hgb,family,J 季节,17,-0.00074069367
+hgb,feature,mom21,17,0.00011767135
+hgb,feature,mom63,17,-2.761504e-05
+hgb,feature,mom126,17,-3.5542946e-05
+hgb,feature,mom252,17,-0.00022195742
+hgb,feature,mom12_1,17,-0.00066044463
+hgb,feature,macd8_24,17,-0.00076725454
+hgb,feature,macd16_48,17,4.5270987e-05
+hgb,feature,macd32_96,17,0.00013286657
+hgb,feature,high252,17,-7.8056148e-06
+hgb,feature,age63,17,-0.00067068784
+hgb,feature,turn63_252,17,-0.0011279651
+hgb,feature,trend_age,17,-0.0002773567
+hgb,feature,stretch,17,-0.00025493451
+hgb,feature,vol_chg,17,-0.001263776
+hgb,feature,fracdiff,17,-0.00012597018
+hgb,feature,event_move,17,-4.70819e-05
+hgb,feature,vol_rel,17,0.00041727649
+hgb,feature,vol_mean,17,0.00016110354
+hgb,feature,carry_rank,17,0.00011628018
+hgb,feature,spread12,17,-3.0861189e-05
+hgb,feature,value,17,-0.00021977326
+hgb,feature,carry_mean,17,0.00015062161
+hgb,feature,rank21,17,9.0743543e-06
+hgb,feature,rank12_1,17,-2.6603054e-05
+hgb,feature,corr63,17,-0.0005170719
+hgb,feature,vr21,17,0.00032310675
+hgb,feature,vr63,17,0.00039640678
+hgb,feature,s1,17,-0.00065345557
+hgb,feature,sadf,17,-7.1263153e-05
+hgb,feature,csw,17,0.00016553451
+hgb,feature,entropy,17,-9.0331833e-05
+hgb,feature,mom252_mean,17,0.0003882745
+hgb,feature,class_bond,17,0.00019414081
+hgb,feature,class_commodity,17,6.165067e-06
+hgb,feature,class_country,17,1.4854463e-08
+hgb,feature,class_us_industry,17,0.00068499699
+hgb,feature,class_us_style,17,-1.4253606e-05
+hgb,feature,ln_vix,17,0.00015088532
+hgb,feature,vix_term,17,-0.0010536285
+hgb,feature,curve,17,-0.0085845151
+hgb,feature,baa,17,-0.0039404642
+hgb,feature,dbaa,17,0.0011469619
+hgb,feature,dusd,17,-0.00062460827
+hgb,feature,breadth,17,-0.00097855485
+hgb,feature,dispersion,17,0.0017083886
+hgb,feature,pair_corr,17,-0.0014283923
+hgb,feature,rr25_30,17,0.0026205958
+hgb,feature,term_slope,17,-0.0027247479
+hgb,feature,vrp,17,-0.00035605354
+hgb,feature,n_fomc,17,0.0003015383
+hgb,feature,n_cpi,17,1.2421694e-05
+hgb,feature,n_nfp,17,-1.1584349e-05
+hgb,feature,etf_effect,17,0.0014715711
+logistic,family,A 动量与趋势,19,0.015529884
+logistic,family,B 套息与价值,19,-0.00032930664
+logistic,family,C 横截面排名,19,0.0014607322
+logistic,family,D 结构突变与熵,19,0.0042540194
+logistic,family,E 市场层面,19,-0.0003521473
+logistic,family,F 资产类别,19,0.018919411
+logistic,family,H ETF 效应,19,0.0093116399
+logistic,family,I 周期,19,0.0068439517
+logistic,family,J 季节,19,0.00030189207
+logistic,feature,mom21,19,0.0043529605
+logistic,feature,mom63,19,0.0017372899
+logistic,feature,mom126,19,-0.0005402583
+logistic,feature,mom252,19,0.0006112813
+logistic,feature,mom12_1,19,0.00059671981
+logistic,feature,macd8_24,19,0.040126292
+logistic,feature,macd16_48,19,0.10818198
+logistic,feature,macd32_96,19,0.16557713
+logistic,feature,high252,19,-0.0013061193
+logistic,feature,age63,19,9.1765248e-05
+logistic,feature,turn63_252,19,0.00030715872
+logistic,feature,trend_age,19,3.5036655e-05
+logistic,feature,stretch,19,0.14102716
+logistic,feature,vol_chg,19,0.00069646428
+logistic,feature,fracdiff,19,0.0070408738
+logistic,feature,event_move,19,0.00080532616
+logistic,feature,vol_rel,19,-0.0022982839
+logistic,feature,vol_mean,19,0.00026937955
+logistic,feature,carry_rank,19,8.2716779e-05
+logistic,feature,spread12,19,0.00011908792
+logistic,feature,value,19,-0.00066233461
+logistic,feature,carry_mean,19,0.00096730867
+logistic,feature,rank21,19,0.00056278436
+logistic,feature,rank12_1,19,0.001133714
+logistic,feature,corr63,19,-0.00014271551
+logistic,feature,vr21,19,0.0074349994
+logistic,feature,vr63,19,0.0059601045
+logistic,feature,s1,19,0.00038871229
+logistic,feature,sadf,19,0.0021626143
+logistic,feature,csw,19,0.0017920246
+logistic,feature,entropy,19,-0.00025006527
+logistic,feature,mom252_mean,19,0.0046621078
+logistic,feature,class_bond,19,0.0037464594
+logistic,feature,class_commodity,19,0.0024369665
+logistic,feature,class_country,19,-0.00018192686
+logistic,feature,class_us_industry,19,0.0020629946
+logistic,feature,class_us_style,19,0.002057557
+logistic,feature,ln_vix,19,0.016700394
+logistic,feature,vix_term,19,-0.0057255515
+logistic,feature,curve,19,-0.002831439
+logistic,feature,baa,19,0.0073061882
+logistic,feature,dbaa,19,-0.00085424571
+logistic,feature,dusd,19,0.0025377989
+logistic,feature,breadth,19,0.0085079055
+logistic,feature,dispersion,19,0.0022110786
+logistic,feature,pair_corr,19,0.0017767374
+logistic,feature,rr25_30,19,0.039565656
+logistic,feature,term_slope,19,0.018802866
+logistic,feature,vrp,19,0.000132409
+logistic,feature,n_fomc,19,-0.0004773691
+logistic,feature,n_cpi,19,0.0013887978
+logistic,feature,n_nfp,19,4.1022787e-05
+logistic,feature,etf_effect,19,0.0053913124
+hgb,family,A 动量与趋势,19,-0.00055986368
+hgb,family,B 套息与价值,19,-0.0002843137
+hgb,family,C 横截面排名,19,-5.7930526e-05
+hgb,family,D 结构突变与熵,19,9.7558038e-05
+hgb,family,E 市场层面,19,-0.0037790738
+hgb,family,F 资产类别,19,0.0015279828
+hgb,family,H ETF 效应,19,0.0014064543
+hgb,family,I 周期,19,-0.00032124133
+hgb,family,J 季节,19,0.00041736865
+hgb,feature,mom21,19,-0.0001129417
+hgb,feature,mom63,19,-0.00052512631
+hgb,feature,mom126,19,-0.00021759293
+hgb,feature,mom252,19,-5.2279937e-06
+hgb,feature,mom12_1,19,0.00017569143
+hgb,feature,macd8_24,19,-0.00032213991
+hgb,feature,macd16_48,19,-0.00032796697
+hgb,feature,macd32_96,19,-0.0003366079
+hgb,feature,high252,19,-0.00024955245
+hgb,feature,age63,19,0.00027531218
+hgb,feature,turn63_252,19,-0.00029118011
+hgb,feature,trend_age,19,-0.00024047609
+hgb,feature,stretch,19,-5.9534148e-05
+hgb,feature,vol_chg,19,0.00079044549
+hgb,feature,fracdiff,19,5.7549831e-06
+hgb,feature,event_move,19,8.1197635e-20
+hgb,feature,vol_rel,19,-0.00013837571
+hgb,feature,vol_mean,19,0.00061038054
+hgb,feature,carry_rank,19,-8.3537822e-05
+hgb,feature,spread12,19,6.9947836e-06
+hgb,feature,value,19,-0.00017338918
+hgb,feature,carry_mean,19,2.5662869e-05
+hgb,feature,rank21,19,-2.246608e-06
+hgb,feature,rank12_1,19,6.9987991e-06
+hgb,feature,corr63,19,-0.0001744522
+hgb,feature,vr21,19,-0.0004578309
+hgb,feature,vr63,19,8.6311852e-05
+hgb,feature,s1,19,0.00042441274
+hgb,feature,sadf,19,-0.00022142926
+hgb,feature,csw,19,0.00030922898
+hgb,feature,entropy,19,1.6948003e-05
+hgb,feature,mom252_mean,19,3.6438245e-05
+hgb,feature,class_bond,19,-5.4578206e-05
+hgb,feature,class_commodity,19,5.312845e-07
+hgb,feature,class_country,19,1.6152432e-05
+hgb,feature,class_us_industry,19,0.0012125336
+hgb,feature,class_us_style,19,8.5404887e-05
+hgb,feature,ln_vix,19,-0.00037039607
+hgb,feature,vix_term,19,-0.0024405581
+hgb,feature,curve,19,-0.0071470653
+hgb,feature,baa,19,-0.0023107559
+hgb,feature,dbaa,19,0.0026536974
+hgb,feature,dusd,19,0.003306302
+hgb,feature,breadth,19,0.0017745221
+hgb,feature,dispersion,19,0.0014425519
+hgb,feature,pair_corr,19,-0.0010937853
+hgb,feature,rr25_30,19,0.001692768
+hgb,feature,term_slope,19,-0.0034839668
+hgb,feature,vrp,19,-0.0028581961
+hgb,feature,n_fomc,19,-9.1558041e-05
+hgb,feature,n_cpi,19,0.00056790645
+hgb,feature,n_nfp,19,0.00066946181
+hgb,feature,etf_effect,19,0.00099946658
+logistic,family,A 动量与趋势,18,0.035048897
+logistic,family,B 套息与价值,18,-0.00040365429
+logistic,family,C 横截面排名,18,0.0088766922
+logistic,family,D 结构突变与熵,18,0.0067994603
+logistic,family,E 市场层面,18,0.026884093
+logistic,family,F 资产类别,18,0.0039003761
+logistic,family,H ETF 效应,18,0.0040263146
+logistic,family,I 周期,18,0.0052890884
+logistic,family,J 季节,18,0.00045186119
+logistic,feature,mom21,18,0.00078386571
+logistic,feature,mom63,18,0.00074983221
+logistic,feature,mom126,18,0.0027285788
+logistic,feature,mom252,18,-0.0004334433
+logistic,feature,mom12_1,18,-0.00039171091
+logistic,feature,macd8_24,18,0.021558567
+logistic,feature,macd16_48,18,0.033179344
+logistic,feature,macd32_96,18,0.067035507
+logistic,feature,high252,18,0.004104293
+logistic,feature,age63,18,0.0011417842
+logistic,feature,turn63_252,18,0.0022323076
+logistic,feature,trend_age,18,-0.0001056388
+logistic,feature,stretch,18,0.089834612
+logistic,feature,vol_chg,18,0.0029743506
+logistic,feature,fracdiff,18,0.0064413035
+logistic,feature,event_move,18,6.312489e-05
+logistic,feature,vol_rel,18,-0.0043803961
+logistic,feature,vol_mean,18,0.00079379831
+logistic,feature,carry_rank,18,0.00073880164
+logistic,feature,spread12,18,-0.00042589105
+logistic,feature,value,18,-0.0007027863
+logistic,feature,carry_mean,18,0.0012692822
+logistic,feature,rank21,18,0.0012954454
+logistic,feature,rank12_1,18,0.002527867
+logistic,feature,corr63,18,0.0049323777
+logistic,feature,vr21,18,0.006507398
+logistic,feature,vr63,18,0.0082409376
+logistic,feature,s1,18,0.00058166352
+logistic,feature,sadf,18,-0.00011577384
+logistic,feature,csw,18,0.0070247738
+logistic,feature,entropy,18,-0.00020954586
+logistic,feature,mom252_mean,18,0.0015034903
+logistic,feature,class_bond,18,-0.00044017692
+logistic,feature,class_commodity,18,-0.00037797094
+logistic,feature,class_country,18,-9.3973979e-05
+logistic,feature,class_us_industry,18,4.5728196e-05
+logistic,feature,class_us_style,18,0.00019607024
+logistic,feature,ln_vix,18,0.010749148
+logistic,feature,vix_term,18,-0.00093260084
+logistic,feature,curve,18,0.0027240493
+logistic,feature,baa,18,0.012500994
+logistic,feature,dbaa,18,0.00073131273
+logistic,feature,dusd,18,-0.0032296616
+logistic,feature,breadth,18,0.019121433
+logistic,feature,dispersion,18,0.0036374238
+logistic,feature,pair_corr,18,-0.001585082
+logistic,feature,rr25_30,18,0.031975937
+logistic,feature,term_slope,18,0.024883474
+logistic,feature,vrp,18,0.0013108681
+logistic,feature,n_fomc,18,-0.00025323607
+logistic,feature,n_cpi,18,-9.2947786e-05
+logistic,feature,n_nfp,18,-0.00025420882
+logistic,feature,etf_effect,18,0.00060471531
+hgb,family,A 动量与趋势,18,0.00081964835
+hgb,family,B 套息与价值,18,0.00012869731
+hgb,family,C 横截面排名,18,0.00046602944
+hgb,family,D 结构突变与熵,18,0.00015359567
+hgb,family,E 市场层面,18,0.0072435069
+hgb,family,F 资产类别,18,0.00027188924
+hgb,family,H ETF 效应,18,-2.4492956e-05
+hgb,family,I 周期,18,0.0013840483
+hgb,family,J 季节,18,0.0018773225
+hgb,feature,mom21,18,-0.00020802959
+hgb,feature,mom63,18,4.6516497e-06
+hgb,feature,mom126,18,0.00022736309
+hgb,feature,mom252,18,-2.2372463e-05
+hgb,feature,mom12_1,18,6.6260166e-05
+hgb,feature,macd8_24,18,9.2895678e-06
+hgb,feature,macd16_48,18,2.0398534e-05
+hgb,feature,macd32_96,18,-0.00033216631
+hgb,feature,high252,18,7.3983231e-05
+hgb,feature,age63,18,0.00027191432
+hgb,feature,turn63_252,18,0.00088262794
+hgb,feature,trend_age,18,7.203651e-05
+hgb,feature,stretch,18,0.00067305061
+hgb,feature,vol_chg,18,-0.00038683206
+hgb,feature,fracdiff,18,1.556831e-05
+hgb,feature,event_move,18,-1.0529958e-05
+hgb,feature,vol_rel,18,3.2096308e-05
+hgb,feature,vol_mean,18,6.1725131e-05
+hgb,feature,carry_rank,18,8.8533238e-05
+hgb,feature,spread12,18,-4.7785992e-20
+hgb,feature,value,18,4.9411715e-05
+hgb,feature,carry_mean,18,0.00013775042
+hgb,feature,rank21,18,1.6949133e-05
+hgb,feature,rank12_1,18,5.1664516e-05
+hgb,feature,corr63,18,0.00035362091
+hgb,feature,vr21,18,0.00049521819
+hgb,feature,vr63,18,-4.8948394e-05
+hgb,feature,s1,18,0.0018882974
+hgb,feature,sadf,18,-4.1361443e-06
+hgb,feature,csw,18,0.00013706746
+hgb,feature,entropy,18,-8.7395339e-06
+hgb,feature,mom252_mean,18,-9.0378411e-05
+hgb,feature,class_bond,18,-0.00010140673
+hgb,feature,class_commodity,18,-5.9000739e-05
+hgb,feature,class_country,18,9.191906e-06
+hgb,feature,class_us_industry,18,0.00030199107
+hgb,feature,class_us_style,18,7.4538795e-05
+hgb,feature,ln_vix,18,-0.0013594576
+hgb,feature,vix_term,18,-5.8243839e-05
+hgb,feature,curve,18,0.0045043653
+hgb,feature,baa,18,0.0033464567
+hgb,feature,dbaa,18,0.0015189013
+hgb,feature,dusd,18,-0.005158536
+hgb,feature,breadth,18,0.002670822
+hgb,feature,dispersion,18,-0.00049184403
+hgb,feature,pair_corr,18,0.00033926799
+hgb,feature,rr25_30,18,0.0070612733
+hgb,feature,term_slope,18,-0.00081782344
+hgb,feature,vrp,18,-0.0017008705
+hgb,feature,n_fomc,18,-2.1299263e-05
+hgb,feature,n_cpi,18,-2.0524654e-05
+hgb,feature,n_nfp,18,-0.00023681336
+hgb,feature,etf_effect,18,2.0363813e-05

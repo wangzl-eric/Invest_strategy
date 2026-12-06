@@ -1,0 +1,78 @@
+{
+ "began": "2026-12-06 13:20:49",
+ "ended": "2026-12-06 13:22:25",
+ "commit": "85073b4dfa276ffa4cca8b4c93882ffb55183870",
+ "window": [
+  "2006-01-04",
+  "2021-12-31"
+ ],
+ "seed_months": [
+  20261204,
+  87,
+  "label index",
+  "model index (0 logistic, 1 hgb, 2 none)"
+ ],
+ "draws": 1000,
+ "draws_file": "data/ml_deliverables/g55/fit/stage_c_draws.parquet",
+ "draws_sha256": "fe89f62deeb9a1a95bf76db07d6cea35f30fe65dc014634650b2772d9fc36106",
+ "inputs_sha256": {
+  "data/ml_deliverables/g55/fit/oos_m1_cash_logistic.parquet": "4c6b661c0dd68ca136039bf34747d2c735752585868e8be5e53887e73f00f8bd",
+  "data/ml_deliverables/g55/fit/oos_m1_cash_hgb.parquet": "17689095b646896e8e92e464d4fb678b9e203ca0220c4998b54bfcafae516230",
+  "data/ml_deliverables/g55/fit/oos_m1_drift_logistic.parquet": "5c9914dd3e7b12674d7098afb2cd1c2d5a0a9d3000dc352e7fc699d2381de237",
+  "data/ml_deliverables/g55/fit/oos_m1_drift_hgb.parquet": "d3f3cbea7673e2b8bfa953e62f07da2c78ffb98aa7c3a33a007edcd1b353b77f",
+  "data/ml_deliverables/g55/fit/oos_m2_cash_logistic.parquet": "299d911b00b85d490064f2e52bf549e92b333189d7d87b3011618d62d9f80fbb",
+  "data/ml_deliverables/g55/fit/oos_m2_cash_hgb.parquet": "1444fa1e9ac0398dce6bffc3b70e8731c328856172d83c8ca0b48a934a357f03",
+  "data/ml_deliverables/g55/fit/oos_m2_drift_logistic.parquet": "2c5b34a80a199fab14f45fe6f605f622302d9c9d582f1b162f277ea0c0494742",
+  "data/ml_deliverables/g55/fit/oos_m2_drift_hgb.parquet": "7f3ec471c3576e5453fb6e7f5fb6284219ccf878541d1aa7cd96d26e8746c3cf",
+  "data/ml_deliverables/g55/fit/importance_cash.parquet": "e38d4a46c8ab21b4186a96f6204fb2da58b330b8620d86192416983d914641b7",
+  "data/ml_deliverables/g55/fit/importance_drift.parquet": "0e84ecb78091ff75d5a1b86a171f29513db4f32cf4c5fde29f6d22f82b20c8bf",
+  "data/ml_deliverables/g55/reference/worlds.csv": "3f2da44249015d3651770f4e750dfea081637e9cfb4dcf42312903c44450d39a",
+  "data/ml_deliverables/g55/reference/worlds.n.json": "2757faa297820a37eeca3fb73a20b111b66df4a213f814e2ae72ebacd91be78d",
+  "knowledge/studies/2026-12-04_afml_two_model/deliverable/events.json": "cd6dbe1bc579d214f78ab4839a49ca0856c8273f906cc2f05d7cc0c7b7c16f68"
+ },
+ "reference_worlds": {
+  "s10": 0.022176093787301936,
+  "sd_up": 1.2933854444729525,
+  "s_up": 0.028682236919763394,
+  "n": 127,
+  "cap": 250
+ },
+ "g52_check": {
+  "days": 4027,
+  "days_in_book": 4027,
+  "corr": 0.9999998608785682,
+  "max_abs_daily_gap": 3.238091862438862e-05,
+  "sharpe_here": 0.037372395154850996,
+  "sharpe_g52": 0.037206098256256696
+ },
+ "below_detection_power": {
+  "cash": [
+   {
+    "what": "(E) 市场状态（日期层面）",
+    "where": "第 8 步：种入 IC 0.10，两个模型都检出 15/20，线 16/20"
+   },
+   {
+    "what": "(H) ETF 效应",
+    "where": "第 8 步：各 ETF 上碰率差 4 个百分点，两个模型都检出 0/20，线 16/20"
+   },
+   {
+    "what": "(I) 周期",
+    "where": "第 8 步：种入 IC 0.05，整组拿掉重训，两个模型都检出 0/20，线 16/20"
+   }
+  ],
+  "drift": [
+   {
+    "what": "(E) 市场状态（日期层面）",
+    "where": "第 8 步：种入 IC 0.10，两个模型都检出 14/20，线 16/20"
+   },
+   {
+    "what": "(H) ETF 效应",
+    "where": "第 8 步：各 ETF 上碰率差 4 个百分点，两个模型都检出 3/20，线 16/20"
+   },
+   {
+    "what": "(I) 周期",
+    "where": "第 8 步：种入 IC 0.05，整组拿掉重训，两个模型都检出 1/20，线 16/20"
+   }
+  ]
+ }
+}

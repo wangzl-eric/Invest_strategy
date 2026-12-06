@@ -1,5 +1,6 @@
 # 2026-12-04: created by researcher afml-etf-meta, assignment G55 (owner decisions DX72-DX74). Knowledge study: no card, no trial.
 # 2026-12-06: next_step after stage B and the owner's DX87 (lead 11:15).
+# 2026-12-06: stage C read once (look 27); report.md and the DX79 page in; next_step updated.
 id: 2026-12-04_afml_two_model
 date: 2026-12-04
 title: "Two-model ML on 104 core ETFs: direction and bet size"
@@ -35,10 +36,10 @@ inputs:
     dataset: official/events/us_macro/native
     check: unverified
     note: "availability stamps used; status to confirm in the code step"
-report: null
+report: report.md
 ideas: []
 verdict: ""
-next_step: "stage B done (controls.md B1-B7: leak checks, planted signal, DX82 negative control passed under both labels, B5 noise band of importance). Owner DX87 (2026-12-06): the main read of timing is the book's Lo timing term next to its shuffled-label value; AUC is description only, next to a random-price reference (plan s.12 BC). Next: the world builder and its check committed, then the first real fit on data to 2021-12-31, the reference, stage C (report.md) and the DX79 page; 2022-01..2025-09 shown once at the end"
+next_step: "stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. Next: the lead recounts from the saved files; the four BE item-3 choices wait for the lead's answer; then 2022-01..2025-09 shown once"
 notes: >-
   Exploratory (DX72-DX74). Training and reads on data to 2021-12-31; 2022-01..2025-09 is seen data, shown once at
   the end. Looks are logged in plan.md s.14.
