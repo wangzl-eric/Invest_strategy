@@ -1,0 +1,1896 @@
+# 2026-12-06: created by researcher afml-etf-meta, goal G46 (RF-TEAM triage, non-trial). Plan: triage_g46.md.
+"""G46 triage: can the recorded delta-IC test tell a real take/skip skill from noise on the 104 core ETFs?
+
+The plan is ``triage_g46.md`` (sections 0-10, committed before any run). Real data is read to 2021-12-31 only,
+for the unconditional bar statistics of (a) and the shape of the synthetic worlds. Every power number comes from
+synthetic worlds run through G49's pipeline (``walk.py``, imported unchanged). No real forward return is paired
+with a score, a feature or a gate, so nothing here is a look, a screen or a trial.
+
+Run from the repo root with PYTHONPATH=. (threads 1; see the plan, section 2):
+
+    python alpha_research/research/themes/afml-etf-meta/triage_g46.py selftest      # run 1: made-up data only
+    python alpha_research/research/themes/afml-etf-meta/triage_g46.py real          # run 2: (a), shape facts
+    python alpha_research/research/themes/afml-etf-meta/triage_g46.py pilot -w 6    # run 3: kappa per grid AUC
+    python alpha_research/research/themes/afml-etf-meta/triage_g46.py power -w 6    # run 4: (b) and (c)
+    python alpha_research/research/themes/afml-etf-meta/triage_g46.py reads         # (b)-(e), JSON, worlds CSV
+
+Large outputs go to the git-ignored ``data/planted_runs/g46/`` (PP-124). No ETF name is written in any DX38 or
+short-route output: counts only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import io
+import json
+import os
+import platform
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from scipy import sparse, stats  # noqa: E402
+from scipy.optimize import minimize  # noqa: E402
+from scipy.signal import lfilter  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT / "knowledge" / "studies" / "2026-12-04_afml_walkthrough"))
+
+import walk  # noqa: E402  (G49, unchanged)
+
+from alpha_research.backtests.stats.multiple_testing import fdr_correction  # noqa: E402
+from alpha_research.signals.evaluate import daily_ic, hac_mean_test  # noqa: E402
+
+REAL_CLOCK = (
+    "2021-12-31"  # real data is read to here only (plan s.1, DX52 training period)
+)
+SYN_END = "2025-09-30"  # the synthetic calendar runs to the exploratory cutoff (DX42)
+D = 0.4  # fracdiff d, G49's choice on data to 2021-12-31
+SEED = 20261206
+DF = 5  # Student-t shocks (G39)
+GARCH_A, GARCH_B = 0.08, 0.90  # G39
+PHI = 0.5 ** (1 / 21)  # planted state: AR(1), half-life 21 sessions
+ENTRY_LAG = {
+    "trend": 0,
+    "reversion": 1,
+}  # reversion enters at the next session's close (plan s.2)
+Q_KEEP = 0.70  # keep share per ETF x side (plan s.3)
+N_NULL = 100  # rotation-null draws per run
+U_RANGE = (0.1, 0.9)
+N0, N_POWER, N_C = (
+    60,
+    40,
+    40,
+)  # worlds: strength 0, each other strength, part (c) (timing rule may cut, s.4)
+C_STEPS = (0, 2, 4)
+TILT = {1: 0.8, -1: 0.4}  # review F1's tilt gate: keep longs at 0.8, shorts at 0.4
+BH_MAX = 0.067
+FAMILY = {  # ledger one-sided p-values (2026-12-06), padded looks at p = 1 (plan s.6)
+    "trend": {
+        "family": "ts_momentum",
+        "recorded": [0.060376, 0.016378, 0.005870],
+        "looks": 2,
+    },
+    "reversion": {
+        "family": "flow_positioning",
+        "recorded": [0.082420, 0.111644, 0.197777, 0.948703],
+        "looks": 2,
+    },
+}
+ALT_FAMILY = {"family": "value", "recorded": [0.999132, 0.945270], "looks": 2}
+EDA_LOOKS = 3
+PLAN_PZ = {"trend": (0.0335, 1.832), "reversion": (0.00957, 2.343)}
+GRID = {
+    "trend": [0.500, 0.508, 0.5165, 0.530, 0.550],
+    "reversion": [0.500, 0.515, 0.527, 0.554, 0.580],
+}
+HALVED, PRIOR = 1, 2  # grid steps of the halved prior and the prior
+KAPPA_GRID = [0.0, 0.01, 0.02, 0.04, 0.08, 0.15, 0.3, 0.5]
+KAPPA_MAX = 0.5
+PILOT_WORLDS = [10_000 + i for i in range(4)]  # the pilot's own seeds
+MODELS = walk.MODELS
+SCOPES = ("pooled", "longs", "shorts")
+C_FEATURES = ["trend_age", "stretch", "mom21", "vol", "vol_chg", "fracdiff", "planted"]
+OUT = ROOT / "data" / "planted_runs" / "g46"
+# PP-130: every block states its source, so no reader takes a simulated number for a real one
+SOURCE_REAL = "real data to 2021-12-31, unconditional statistics only"
+SOURCE_SYN = "synthetic worlds (simulated, not a research result on real data)"
+JSON_OUT = HERE / "triage_g46.json"
+CSV_OUT = HERE / "triage_g46_worlds.csv.gz"
+
+
+# ----------------------------------------------------------------------------- honest n (plan s.6)
+def p_star(recorded: list, looks: int, bh_max: float = BH_MAX) -> float:
+    """Largest one-sided p that the ledger's own BH passes at ``bh_max`` beside the family and the padded looks."""
+    base = np.r_[np.asarray(recorded, float), np.ones(looks)]
+    lo, hi = 0.0, bh_max
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if fdr_correction(np.r_[base, mid])[1][-1] <= bh_max:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+def honest_n() -> dict:
+    out = {}
+    for p, f in FAMILY.items():
+        m = len(f["recorded"]) + f["looks"] + 1
+        ps = p_star(f["recorded"], f["looks"])
+        ps_eda = p_star(f["recorded"], f["looks"] + EDA_LOOKS)
+        out[p] = {
+            **f,
+            "m": m,
+            "p_star": ps,
+            "z_star": float(stats.norm.isf(ps)),
+            "with_eda_looks": {
+                "m": m + EDA_LOOKS,
+                "p_star": ps_eda,
+                "z_star": float(stats.norm.isf(ps_eda)),
+            },
+        }
+    ps = p_star(ALT_FAMILY["recorded"], ALT_FAMILY["looks"])
+    out["reversion"]["alternative"] = {
+        **ALT_FAMILY,
+        "m": len(ALT_FAMILY["recorded"]) + ALT_FAMILY["looks"] + 1,
+        "p_star": ps,
+        "z_star": float(stats.norm.isf(ps)),
+    }
+    return out
+
+
+HONEST = honest_n()
+P_STAR = {p: HONEST[p]["p_star"] for p in FAMILY}
+Z_STAR = {p: HONEST[p]["z_star"] for p in FAMILY}
+
+
+# ----------------------------------------------------------------------------- real data (plan s.1)
+def load_real() -> dict:
+    """The one loader: total return, as-traded close, volume and DTB3, cut at REAL_CLOCK and asserted."""
+    from alpha_research.signals.bundle import load_bundle
+    from alpha_research.signals.spec import SignalInput
+
+    tickers = walk.core_tickers()
+    b = load_bundle(
+        [
+            SignalInput(kind="etf_bars", ids=tickers),
+            SignalInput(kind="fred", ids=["DTB3"]),
+        ],
+        research_clock=REAL_CLOCK,
+    )
+    clock = pd.Timestamp(REAL_CLOCK)
+    tr = b.etf("tr_index")[tickers].sort_index().dropna(how="all")
+    close = b.etf("close")[tickers].reindex(tr.index)
+    volume = b.etf("volume")[tickers].reindex(tr.index)
+    for day in walk.CPER_BAD:  # ETF-KI-1, ETF-KI-2, as G49
+        if "CPER" in tr:
+            i = tr.index.get_loc(pd.Timestamp(day))
+            tr.iloc[i, tr.columns.get_loc("CPER")] = tr["CPER"].iloc[i - 1]
+            close.iloc[i, close.columns.get_loc("CPER")] = close["CPER"].iloc[i - 1]
+    inside = tr.ffill().where(
+        tr.bfill().notna()
+    )  # a missing session inside a listing is carried (G49)
+    n_filled = int((inside.notna() & tr.isna()).sum().sum())
+    tr = inside
+    close = close.ffill().where(tr.notna())
+    macro = b.macro()
+    assert (
+        tr.index.max() <= clock
+        and close.index.max() <= clock
+        and volume.index.max() <= clock
+    )
+    assert macro.index.max() <= clock, "the loader returned data after the clock"
+    dtb3 = macro["DTB3"].reindex(tr.index.union(macro.index)).ffill().reindex(tr.index)
+    return {
+        "tr": tr,
+        "close": close,
+        "volume": volume,
+        "rf": walk.risk_free(dtb3),
+        "n_filled": n_filled,
+    }
+
+
+def synthetic_calendar(real_index: pd.DatetimeIndex) -> pd.DatetimeIndex:
+    """Real sessions to 2021-12-31, then weekdays less US federal holidays to 2025-09-30 (dates, not data)."""
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+
+    start = pd.Timestamp(REAL_CLOCK) + pd.Timedelta(days=1)
+    after = pd.bdate_range(start, SYN_END)
+    after = after.difference(USFederalHolidayCalendar().holidays(start, SYN_END))
+    return pd.DatetimeIndex(
+        real_index[real_index <= pd.Timestamp(REAL_CLOCK)].append(after)
+    )
+
+
+def shape_facts(real: dict) -> dict:
+    """Each ETF's start, drift and volatility, and the correlation matrix, from data to 2021-12-31 (G38, G39)."""
+    tr = real["tr"]
+    ex = np.log(tr).diff().sub(np.log1p(real["rf"]), axis=0)  # daily log excess return
+    c = ex.corr(min_periods=252).fillna(0.0).to_numpy().copy()
+    np.fill_diagonal(c, 1.0)
+    w, v = np.linalg.eigh(c)
+    c = (v * np.clip(w, 1e-6, None)) @ v.T
+    dd = np.sqrt(np.diag(c))
+    c = c / np.outer(dd, dd)
+    cal = synthetic_calendar(tr.index)
+    first = np.array([cal.get_loc(tr[k].first_valid_index()) for k in tr.columns])
+    return {
+        "tickers": np.array(tr.columns),
+        "mu": ex.mean().to_numpy(),
+        "sigma": ex.std().to_numpy(),
+        "L": np.linalg.cholesky(c),
+        "first": first,
+        "cal": cal.asi8,
+        "n_real": int((cal <= pd.Timestamp(REAL_CLOCK)).sum()),
+        "max_offdiag": float(np.max(c - np.eye(len(c)))),
+        "min_eig": float(w.min()),
+    }
+
+
+def madeup_facts(n_names: int = 104, start: str = "1993-01-29", seed: int = 7) -> dict:
+    """A made-up panel shape for the selftest and the timing rule: no real data is read."""
+    from pandas.tseries.holiday import USFederalHolidayCalendar
+
+    rng = np.random.default_rng(seed)
+    real_part = pd.bdate_range(start, REAL_CLOCK)
+    real_part = real_part.difference(
+        USFederalHolidayCalendar().holidays(start, REAL_CLOCK)
+    )
+    cal = synthetic_calendar(real_part)
+    n_real = len(real_part)
+    first = np.sort(rng.integers(0, int(0.7 * n_real), n_names))
+    first[0] = 0
+    beta = rng.uniform(0.2, 0.9, n_names)
+    c = np.outer(beta, beta)
+    np.fill_diagonal(c, 1.0)
+    return {
+        "tickers": np.array([f"M{i:03d}" for i in range(n_names)]),
+        "mu": rng.normal(2e-4, 1.5e-4, n_names),
+        "sigma": rng.uniform(0.005, 0.02, n_names),
+        "L": np.linalg.cholesky(c),
+        "first": first,
+        "cal": cal.asi8,
+        "n_real": n_real,
+    }
+
+
+def save_facts(facts: dict, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(path, **facts)
+
+
+def read_facts(path: Path) -> dict:
+    z = np.load(path, allow_pickle=False)
+    return {k: z[k] for k in z.files}
+
+
+# ----------------------------------------------------------------------------- worlds (plan s.4)
+def ar1(rng, t: int, n: int, phi: float = PHI) -> np.ndarray:
+    """Unit-variance AR(1) paths, started in the stationary law."""
+    eta = rng.standard_normal((t, n))
+    g0 = rng.standard_normal(n)
+    return lfilter(
+        [np.sqrt(1 - phi**2)], [1.0, -phi], eta, axis=0, zi=(phi * g0)[None, :]
+    )[0]
+
+
+def world_noise(facts: dict, w: int) -> dict:
+    """Shocks, GARCH multipliers and the two planted states of world ``w`` (the same at every strength)."""
+    rng = np.random.default_rng([SEED, w])
+    t, n = len(facts["cal"]), len(facts["mu"])
+    e = (rng.standard_t(DF, size=(t, n)) * np.sqrt((DF - 2) / DF)) @ facts["L"].T
+    h = np.empty((t, n))
+    h[0] = 1.0
+    for i in range(1, t):
+        h[i] = (
+            (1 - GARCH_A - GARCH_B)
+            + GARCH_A * h[i - 1] * e[i - 1] ** 2
+            + GARCH_B * h[i - 1]
+        )
+    g = {p: ar1(rng, t, n) for p in walk.PRIMARIES}
+    return {"e": e, "h": h, "g": g}
+
+
+def make_world(facts: dict, noise: dict, kappa: dict) -> dict:
+    """Total-return paths: drift + sigma sqrt(h) e + the planted push of each primary (plan s.4)."""
+    cal = pd.DatetimeIndex(facts["cal"])
+    first, mu, sig = facts["first"], facts["mu"], facts["sigma"]
+    t_n, n = noise["e"].shape
+    scale = sig[None, :] * np.sqrt(noise["h"])
+    base = mu[None, :] + scale * noise["e"]
+    rows = np.arange(t_n)[:, None]
+    k_t, k_r = float(kappa["trend"]), float(kappa["reversion"])
+    sides = None
+    if k_t == 0.0 and k_r == 0.0:
+        logtr = np.cumsum(np.where(rows > first[None, :], base, 0.0), axis=0)
+        tr = np.where(rows >= first[None, :], 100.0 * np.exp(logtr), np.nan)
+    else:
+        g_t, g_r = noise["g"]["trend"], noise["g"]["reversion"]
+        tr = np.full((t_n, n), np.nan)
+        sides = {"trend": np.zeros((t_n, n)), "reversion": np.zeros((t_n, n))}
+        c1 = np.zeros(
+            (t_n + 1, n)
+        )  # prefix sums of TR and TR^2 (row t + 1 = through t)
+        c2 = np.zeros((t_n + 1, n))
+        logtr = np.zeros(n)
+        push = np.zeros(n)
+        for t in range(t_n):
+            on = t >= first
+            logtr = logtr + np.where(t > first, base[t] + push, 0.0)
+            lvl = np.where(on, 100.0 * np.exp(logtr), 0.0)
+            c1[t + 1] = c1[t] + lvl
+            c2[t + 1] = c2[t] + lvl * lvl
+            tr[t] = np.where(on, lvl, np.nan)
+            if t + 1 == t_n:
+                break
+            n_obs = t - first + 1
+            lo50, lo200, lo20 = max(t - 49, 0), max(t - 199, 0), max(t - 19, 0)
+            s50 = (c1[t + 1] - c1[lo50]) / 50
+            s200 = (c1[t + 1] - c1[lo200]) / 200
+            m20 = (c1[t + 1] - c1[lo20]) / 20
+            sd20 = np.sqrt(np.maximum((c2[t + 1] - c2[lo20]) / 20 - m20**2, 0.0))
+            s_t = np.where(
+                n_obs >= 200, np.sign(s50 - s200), 0.0
+            )  # trend side at the close of t
+            band = np.where(
+                lvl > m20 + 2 * sd20, -1.0, np.where(lvl < m20 - 2 * sd20, 1.0, 0.0)
+            )
+            s_r = np.where(
+                n_obs >= 20, band, 0.0
+            )  # band side at the close of t, 0 inside the band
+            sides["trend"][t], sides["reversion"][t] = s_t, s_r
+            push = scale[t + 1] * (k_t * g_t[t] * s_t + k_r * g_r[t] * s_r)
+    return {
+        "tr": pd.DataFrame(tr, index=cal, columns=list(facts["tickers"])),
+        "planted": noise["g"],
+        "sides": sides,
+    }
+
+
+def cut_world(world: dict, n_rows: int) -> dict:
+    return {
+        "tr": world["tr"].iloc[:n_rows],
+        "planted": {p: g[:n_rows] for p, g in world["planted"].items()},
+    }
+
+
+# ----------------------------------------------------------------------------- events and cells (plan s.2)
+def build_events(
+    tr: pd.DataFrame, planted: dict | None, labels: str = "full", cells: bool = False
+) -> dict:
+    """``walk.build_events`` with G46's two changes: reversion enters at the next session's close, and the planted
+    column (g at the event close). ``labels``: "full", "t1" (label ends only, for (a)) or "none".
+    """
+    cal = tr.index
+    t_n, n = tr.shape
+    eligible = np.zeros((t_n, n), bool)
+    rows = {p: [] for p in walk.PRIMARIES}
+    cusum_pos, cell_rows = {}, []
+    for k, ticker in enumerate(tr.columns):
+        s = tr[ticker].dropna()
+        if len(s) < 2:
+            continue
+        off = cal.get_loc(s.index[0])
+        assert cal[off : off + len(s)].equals(s.index), "a listing must be contiguous"
+        st = walk.series_state(s, D)
+        good = st[walk.ELIGIBLE_COLS]
+        ok = (good.notna().all(axis=1) & np.isfinite(good).all(axis=1)).to_numpy()
+        eligible[off + np.flatnonzero(ok), k] = True
+        pos, direction, size = walk.cusum_events(
+            st["r"].to_numpy(), st["sigma"].to_numpy()
+        )
+        keep = ok[pos]
+        pos, direction, size = pos[keep], direction[keep], size[keep]
+        cusum_pos[ticker] = off + pos
+        e = st.iloc[pos]
+        for p in walk.PRIMARIES:
+            lag = ENTRY_LAG[p]
+            side = e["trend_side" if p == "trend" else "rev_side"].to_numpy(float)
+            m = np.isfinite(side) & (side != 0) & (pos + lag < len(s))
+            sd, ev, dr, mg, ps = side[m], e[m], direction[m], size[m], pos[m]
+            if p == "trend":
+                x = {
+                    "trend_age": ev["trend_age"].to_numpy(),
+                    "stretch": sd * ev["stretch_u"].to_numpy(),
+                    "mom21": sd * ev["mom21_u"].to_numpy(),
+                    "event_move": sd * dr * mg,
+                }
+            else:
+                x = {
+                    "band_excess": ev["band_excess"].to_numpy(),
+                    "speed5": -sd * ev["speed5_u"].to_numpy(),
+                    "trend_with": sd * ev["trend_gap_u"].to_numpy(),
+                    "event_move": -sd * dr * mg,
+                }
+            x["vol"] = ev["vol"].to_numpy()
+            x["vol_chg"] = ev["vol_chg"].to_numpy()
+            x["fracdiff"] = sd * ev["fd_z"].to_numpy()
+            names = list(walk.FEATURES[p])
+            if planted is not None:
+                x["planted"] = planted[p][off + ps, k]
+                names.append("planted")
+            f = pd.DataFrame(x)[names]
+            f.insert(0, "ticker", ticker)
+            f.insert(1, "col", k)
+            f.insert(2, "t0", ev.index)
+            f.insert(3, "p0", off + ps)
+            f.insert(4, "pe", off + ps + lag)
+            f.insert(5, "side", sd.astype(int))
+            if labels != "none" and len(f):
+                entry = s.index[ps + lag]
+                lab = walk.side_labels(s, st["sigma"], entry, sd, walk.HORIZON[p])
+                f["t1"] = lab["t1"].to_numpy()
+                f["p1"] = cal.get_indexer(pd.DatetimeIndex(lab["t1"]))
+                if labels == "full":
+                    for c in ("ret", "meta", "censored"):
+                        f[c] = lab[c].to_numpy()
+                del lab  # (a) reads label ends only
+            rows[p].append(f)
+        if cells:
+            cell_rows.append(
+                trend_cells(
+                    st, s, off, k, ok, planted["trend"] if planted is not None else None
+                )
+            )
+    events = {
+        p: pd.concat(v, ignore_index=True).sort_values(["p0", "col"], ignore_index=True)
+        for p, v in rows.items()
+    }
+    out = {"events": events, "eligible": eligible, "cusum_pos": cusum_pos}
+    if cells:
+        out["cells"] = pd.concat(cell_rows, ignore_index=True).sort_values(
+            ["p0", "col"], ignore_index=True
+        )
+    return out
+
+
+def trend_cells(
+    st: pd.DataFrame, s: pd.Series, off: int, k: int, ok: np.ndarray, g
+) -> pd.DataFrame:
+    """Part (c): every eligible session with a trend side is a cell; fixed 21-session label, no barriers."""
+    h = walk.HORIZON["trend"]
+    side = st["trend_side"].to_numpy()
+    idx = np.flatnonzero(ok & np.isfinite(side) & (side != 0))
+    idx = idx[idx + h < len(s)]
+    v = s.to_numpy()
+    fwd = v[idx + h] / v[idx] - 1
+    sd = side[idx]
+    return pd.DataFrame(
+        {
+            "col": k,
+            "p0": off + idx,
+            "pe": off + idx,
+            "p1": off + idx + h,
+            "side": sd.astype(int),
+            "trend_age": st["trend_age"].to_numpy()[idx],
+            "stretch": sd * st["stretch_u"].to_numpy()[idx],
+            "mom21": sd * st["mom21_u"].to_numpy()[idx],
+            "vol": st["vol"].to_numpy()[idx],
+            "vol_chg": st["vol_chg"].to_numpy()[idx],
+            "fracdiff": sd * st["fd_z"].to_numpy()[idx],
+            "planted": g[off + idx, k] if g is not None else np.nan,
+            "ret": sd * fwd,
+            "meta": (sd * fwd > 0).astype(int),
+        }
+    )
+
+
+def uniqueness_fast(col: np.ndarray, p0: np.ndarray, p1: np.ndarray) -> np.ndarray:
+    """``walk.uniqueness`` by difference arrays and prefix sums (the selftest asserts they are equal)."""
+    out = np.full(len(p0), np.nan)
+    for c in np.unique(col):
+        i = np.flatnonzero(col == c)
+        lo = int(p0[i].min())
+        a = p0[i] - lo + 1  # first return day of the span (p0, p1]
+        b = p1[i] - lo  # last return day
+        size = int(b.max()) + 2
+        conc = np.cumsum(
+            np.bincount(a, minlength=size) - np.bincount(b + 1, minlength=size)
+        )[: size - 1]
+        inv = np.where(conc > 0, 1.0 / np.where(conc > 0, conc, 1), 0.0)
+        pre = np.r_[0.0, np.cumsum(inv)]
+        span = b - a + 1
+        ok = span > 0
+        out[i[ok]] = (pre[b[ok] + 1] - pre[a[ok]]) / span[ok]
+    return out
+
+
+# ----------------------------------------------------------------------------- fits, gate, scores, test (s.2-s.3)
+def oof(df: pd.DataFrame, cal: pd.DatetimeIndex, features: list) -> dict:
+    """Out-of-fold probabilities from G49's purged 5-fold on whole dates (embargo 21 sessions), both models."""
+    x = df[features].to_numpy(float)
+    y = df["meta"].to_numpy(int)
+    w = df["w"].to_numpy(float)
+    out = {m: np.full(len(df), np.nan) for m in MODELS}
+    last, last_test = {}, None
+    for tr_i, te_i in walk.purged_folds(df, cal):
+        for m in MODELS:
+            last[m] = walk.MetaModel(m).fit(x[tr_i], y[tr_i], w[tr_i])
+            out[m][te_i] = last[m].predict(x[te_i])
+        last_test = te_i
+    # purged_kfold_split tests sessions [i * (n // 5), (i + 1) * (n // 5)), so the last n mod 5 sessions are in no
+    # test fold. They sit after the last test block, inside its embargo, so the last fold's model (trained on
+    # purged data before that block only) predicts them: every labelled event gets an out-of-fold probability.
+    rest = np.flatnonzero(~np.isfinite(out[MODELS[0]]))
+    if len(rest):
+        p0 = df["p0"].to_numpy()
+        assert (
+            p0[rest].min() > p0[last_test].max()
+        ), "untested events must follow the last test block"
+        for m in MODELS:
+            out[m][rest] = last[m].predict(x[rest])
+    assert all(
+        np.isfinite(v).all() for v in out.values()
+    ), "every labelled event needs an out-of-fold probability"
+    out["n_after_last_fold"] = int(len(rest))
+    return out
+
+
+def quantile_keep(
+    value: np.ndarray, group: np.ndarray, q: float = Q_KEEP
+) -> np.ndarray:
+    """Keep a trade when its value is at or above the (1 - q) quantile of its ETF x side over the window."""
+    thr = pd.Series(value).groupby(group).quantile(1 - q)
+    return value >= thr.reindex(group).to_numpy()
+
+
+class Rotation:
+    """The side-matched rotation null (plan s.3): each ETF x side's keep flags, in time order, rotated by
+    round(u n) places with one u per draw; the keep count of every group is asserted unchanged.
+    """
+
+    def __init__(self, group: np.ndarray, when: np.ndarray):
+        self.group = group
+        self.idx = np.lexsort((when, group))
+        g = group[self.idx]
+        starts = np.flatnonzero(np.r_[True, g[1:] != g[:-1]])
+        sizes = np.diff(np.r_[starts, len(g)])
+        self.n_of = np.repeat(sizes, sizes)
+        self.start_of = np.repeat(starts, sizes)
+        self.rank = np.arange(len(g)) - self.start_of
+
+    def draw(self, keep: np.ndarray, u: float) -> np.ndarray:
+        shift = np.rint(u * self.n_of).astype(int) % self.n_of
+        src = self.idx[self.start_of + (self.rank - shift) % self.n_of]
+        out = np.empty_like(keep)
+        out[self.idx] = keep[src]
+        assert np.array_equal(
+            np.bincount(self.group, out.astype(float)),
+            np.bincount(self.group, keep.astype(float)),
+        ), "the rotation changed a keep share"
+        return out
+
+
+class FastIC:
+    """``daily_ic``'s time-series IC and the delta-IC mean on fixed cells, in numpy (asserted equal)."""
+
+    def __init__(self, y: np.ndarray, f: np.ndarray, cols: np.ndarray | None = None):
+        mask = np.isfinite(y) & np.isfinite(f)
+        if cols is not None:
+            mask &= cols[None, :]
+        self.mask = mask
+        self.cnt = np.maximum(mask.sum(axis=0), 1)
+        fm = np.where(mask, f, 0.0)
+        rms = np.sqrt((fm**2).sum(axis=0) / self.cnt)
+        self.b = np.where(mask, fm / np.where(rms > 0, rms, 1.0), 0.0)
+        self.ic_y = self.ic(y)
+        self.rows = np.isfinite(self.ic_y)
+
+    def ic(self, s: np.ndarray) -> np.ndarray:
+        sm = np.where(self.mask, s, 0.0)
+        rms = np.sqrt((sm**2).sum(axis=0) / self.cnt)
+        good = self.mask & (rms > 0)[None, :]
+        a = np.where(good, sm / np.where(rms > 0, rms, 1.0), 0.0)
+        den = good.sum(axis=1)
+        return np.where(den > 0, (a * self.b).sum(axis=1) / np.maximum(den, 1), np.nan)
+
+    def diff(self, g: np.ndarray) -> np.ndarray:
+        return np.nan_to_num(self.ic(g)[self.rows]) - self.ic_y[self.rows]
+
+    def mean(self, g: np.ndarray) -> float:
+        return float(self.diff(g).mean())
+
+
+def recorded_test(y, g, f, h: int, cal, cols) -> dict:
+    """``signals condition``'s signal-base metric with its own functions: delta IC, Newey-West lag h, one-sided p."""
+    fr = pd.DataFrame(f, index=cal, columns=cols)
+    ic_u = daily_ic(pd.DataFrame(y, index=cal, columns=cols), fr, "time_series")
+    ic_g = daily_ic(
+        pd.DataFrame(g, index=cal, columns=cols), fr, "time_series"
+    ).reindex(ic_u.index)
+    diff = (ic_g.fillna(0.0) - ic_u)["ic"]
+    return hac_mean_test(diff, h)
+
+
+def forward(tr: np.ndarray, h: int) -> np.ndarray:
+    """Excess return from the close of t to the close of t + h (cash earns 0 in the world)."""
+    f = np.full(tr.shape, np.nan)
+    f[:-h] = tr[h:] / tr[:-h] - 1
+    return f
+
+
+class Incidence:
+    """Which cells each trade is in force on: after the close of t for entry <= t < exit (plan s.3)."""
+
+    def __init__(self, pe: np.ndarray, p1: np.ndarray, col: np.ndarray, shape: tuple):
+        t_n, n = shape
+        length = np.maximum(p1 - pe, 0)
+        who = np.repeat(np.arange(len(pe)), length)
+        offset = np.arange(length.sum()) - np.repeat(np.cumsum(length) - length, length)
+        cell = (np.repeat(pe, length) + offset) * n + np.repeat(col, length)
+        self.m = sparse.csr_matrix(
+            (np.ones(len(who)), (cell, who)), shape=(t_n * n, len(pe))
+        )
+        self.count = np.asarray(self.m.sum(axis=1)).ravel()
+        self.shape = shape
+
+    def score(self, value: np.ndarray, eligible: np.ndarray) -> np.ndarray:
+        a = self.m @ value
+        s = np.divide(
+            a, self.count, out=np.zeros_like(a), where=self.count > 0
+        ).reshape(self.shape)
+        return np.where(eligible, s, np.nan)
+
+
+def auc(y: np.ndarray, x: np.ndarray) -> float:
+    return walk.auc(y, x) if len(y) else float("nan")
+
+
+def null_rng(w: int, k: int, primary: str, gate: str) -> np.random.Generator:
+    ids = {"trend": 0, "reversion": 1, "C1": 2, "C2": 3}
+    gates = {"logistic": 0, "hgb": 1, "tilt": 2, "cluster": 3}
+    return np.random.default_rng([SEED, w, k, ids[primary], gates[gate]])
+
+
+def common_state(w: int, t_n: int) -> np.ndarray:
+    """The clustered gate's common date-level AR(1) state (21-session half-life), one path per world."""
+    return ar1(np.random.default_rng([SEED, w, 99]), t_n, 1)[:, 0]
+
+
+# ----------------------------------------------------------------------------- one design on one world
+def read_design(
+    lab: pd.DataFrame,
+    tr: np.ndarray,
+    eligible: np.ndarray,
+    cal: pd.DatetimeIndex,
+    tickers: list,
+    name: str,
+    h: int,
+    gates: dict,
+    w: int,
+    k: int,
+    scopes: dict,
+    hold_free: np.ndarray | None,
+    raw: dict,
+) -> list:
+    """Recorded test, rotation null and centred Z for every gate and scope of one design (plan s.3)."""
+    side = lab["side"].to_numpy()
+    ret = lab["ret"].to_numpy(float)
+    group = lab["col"].to_numpy() * 2 + (side > 0)
+    rot = Rotation(group, lab["p0"].to_numpy())
+    f = forward(tr, h)
+    sub = {s: np.flatnonzero(m) for s, m in scopes.items()}
+    inc = {
+        s: Incidence(
+            lab["pe"].to_numpy()[i],
+            lab["p1"].to_numpy()[i],
+            lab["col"].to_numpy()[i],
+            tr.shape,
+        )
+        for s, i in sub.items()
+    }
+    y = {s: inc[s].score(side[i].astype(float), eligible) for s, i in sub.items()}
+    fast = {s: FastIC(y[s], f) for s in sub}
+    if hold_free is not None:
+        fast["hold_free"] = FastIC(y["pooled"], f, hold_free)
+    rows = []
+    for gate, keep in gates.items():
+        us = null_rng(w, k, name, gate).uniform(*U_RANGE, N_NULL)
+        nulls = {s: np.empty(N_NULL) for s in fast}
+        for b, u in enumerate(us):
+            kn = rot.draw(keep, u)
+            for s, i in sub.items():
+                g = inc[s].score((side * kn)[i].astype(float), eligible)
+                nulls[s][b] = fast[s].mean(g)
+                if s == "pooled" and "hold_free" in fast:
+                    nulls["hold_free"][b] = fast["hold_free"].mean(g)
+        raw[f"{name}_{gate}"] = np.stack([nulls[s] for s in fast])
+        for s in fast:
+            i = sub["pooled" if s == "hold_free" else s]
+            g = inc["pooled" if s == "hold_free" else s].score(
+                (side * keep)[i].astype(float), eligible
+            )
+            yy = y["pooled" if s == "hold_free" else s]
+            if s == "hold_free":
+                drop = ~hold_free[None, :]
+                rt = recorded_test(
+                    np.where(drop, np.nan, yy),
+                    np.where(drop, np.nan, g),
+                    f,
+                    h,
+                    cal,
+                    tickers,
+                )
+            else:
+                rt = recorded_test(yy, g, f, h, cal, tickers)
+            s_fast = fast[s].mean(g)
+            nm, nsd = float(nulls[s].mean()), float(nulls[s].std(ddof=1))
+            lng, sht = side[i] > 0, side[i] < 0
+            kk, rr = keep[i], ret[i]
+            rows.append(
+                {
+                    "model": gate,
+                    "scope": s,
+                    "S": rt["mean"],
+                    "S_fast": s_fast,
+                    "t": rt["tstat"],
+                    "p": rt["p_one_sided"],
+                    "n_dates": rt["n_obs"],
+                    "Z": (s_fast - nm) / nsd if nsd > 0 else float("nan"),
+                    "null_mean": nm,
+                    "null_sd": nsd,
+                    "keep_L": float(kk[lng].mean()) if lng.any() else float("nan"),
+                    "keep_S": float(kk[sht].mean()) if sht.any() else float("nan"),
+                    "lift_L": float(rr[lng & kk].mean() - rr[lng].mean())
+                    if lng.any()
+                    else float("nan"),
+                    "lift_S": float(rr[sht & kk].mean() - rr[sht].mean())
+                    if sht.any()
+                    else float("nan"),
+                    "n_trades": int(len(i)),
+                    "hold_free_names": int(hold_free.sum())
+                    if s == "hold_free"
+                    else None,
+                }
+            )
+    return rows
+
+
+def model_gates(
+    lab: pd.DataFrame, cal, features: list, quantile_group: np.ndarray
+) -> tuple:
+    probs = oof(lab, cal, features)
+    return probs, {m: quantile_keep(probs[m], quantile_group) for m in MODELS}
+
+
+def read_primary(
+    world: dict,
+    ev: dict,
+    primary: str,
+    w: int,
+    k: int,
+    checks: bool,
+    hold_free,
+    raw: dict,
+    timer: dict,
+) -> list:
+    """(b) for one primary on one world: fits, gate, recorded test, rotation null, AUCs, lifts (plan s.7 b)."""
+    tr_df = world["tr"]
+    cal, tickers = tr_df.index, list(tr_df.columns)
+    h = walk.HORIZON[primary]
+    e = ev["events"][primary]
+    lab = e[~e["censored"].astype(bool)].reset_index(drop=True)
+    assert (
+        lab["p1"] > lab["pe"]
+    ).all(), "a labelled trade is held at least one session"
+    t0 = time.perf_counter()
+    u = walk.uniqueness(
+        lab["col"].to_numpy(), lab["pe"].to_numpy(), lab["p1"].to_numpy()
+    )
+    lab["u"] = u
+    lab["w"] = u / np.nanmean(u)
+    side = lab["side"].to_numpy()
+    group = lab["col"].to_numpy() * 2 + (side > 0)
+    probs, gates = model_gates(lab, cal, walk.FEATURES[primary] + ["planted"], group)
+    timer["fit"] = timer.get("fit", 0.0) + time.perf_counter() - t0
+    if checks:
+        rng = np.random.default_rng([SEED, w, k, 0 if primary == "trend" else 1, 7])
+        gates["tilt"] = rng.random(len(lab)) < np.where(side > 0, TILT[1], TILT[-1])
+        c = common_state(w, len(cal))[lab["p0"].to_numpy()]
+        gates["cluster"] = quantile_keep(c, group)
+    scopes = {"pooled": np.ones(len(lab), bool), "longs": side > 0, "shorts": side < 0}
+    t0 = time.perf_counter()
+    rows = read_design(
+        lab,
+        tr_df.to_numpy(),
+        ev["eligible"],
+        cal,
+        tickers,
+        primary,
+        h,
+        gates,
+        w,
+        k,
+        scopes,
+        hold_free if primary == "reversion" else None,
+        raw,
+    )
+    timer["null"] = timer.get("null", 0.0) + time.perf_counter() - t0
+    meta, pl = lab["meta"].to_numpy(int), lab["planted"].to_numpy()
+    lng, sht = side > 0, side < 0
+    common = {
+        "planted_auc_L": auc(meta[lng], pl[lng]),
+        "planted_auc_S": auc(meta[sht], pl[sht]),
+        "direction_auc": auc(meta, side),
+        "long_share": float(lng.mean()),
+        "n_eff": float(np.nansum(u)),
+        "base_rate_L": float(meta[lng].mean()) if lng.any() else float("nan"),
+        "base_rate_S": float(meta[sht].mean()) if sht.any() else float("nan"),
+    }
+    for r in rows:
+        if r["model"] in probs:
+            p = probs[r["model"]]
+            r["auc_L"] = auc(meta[lng], p[lng])
+            r["auc_S"] = auc(meta[sht], p[sht])
+        r.update(common)
+    return rows
+
+
+def read_cells(world: dict, ev: dict, w: int, k: int, raw: dict, timer: dict) -> list:
+    """(c) C1 (daily long/cash) and C2 (daily long/short), fixed 21-session labels (plan s.7 c)."""
+    tr_df = world["tr"]
+    cal, tickers = tr_df.index, list(tr_df.columns)
+    cells = ev["cells"]
+    rows = []
+    for arm in ("C1", "C2"):
+        lab = (cells[cells["side"] > 0] if arm == "C1" else cells).reset_index(
+            drop=True
+        )
+        t0 = time.perf_counter()
+        u = uniqueness_fast(
+            lab["col"].to_numpy(), lab["p0"].to_numpy(), lab["p1"].to_numpy()
+        )
+        lab["u"] = u
+        lab["w"] = u / np.nanmean(u)
+        side = lab["side"].to_numpy()
+        group = lab["col"].to_numpy() * 2 + (side > 0)
+        probs, gates = model_gates(lab, cal, C_FEATURES, group)
+        timer["fit_c"] = timer.get("fit_c", 0.0) + time.perf_counter() - t0
+        t0 = time.perf_counter()
+        sub_rows = read_design(
+            lab,
+            tr_df.to_numpy(),
+            ev["eligible"],
+            cal,
+            tickers,
+            arm,
+            walk.HORIZON["trend"],
+            gates,
+            w,
+            k,
+            {"pooled": np.ones(len(lab), bool)},
+            None,
+            raw,
+        )
+        timer["null_c"] = timer.get("null_c", 0.0) + time.perf_counter() - t0
+        meta, pl = lab["meta"].to_numpy(int), lab["planted"].to_numpy()
+        lng, sht = side > 0, side < 0
+        for r in sub_rows:
+            p = probs[r["model"]]
+            r.update(
+                {
+                    "scope": arm,
+                    "auc_L": auc(meta[lng], p[lng]),
+                    "auc_S": auc(meta[sht], p[sht]),
+                    "planted_auc_L": auc(meta[lng], pl[lng]),
+                    "planted_auc_S": auc(meta[sht], pl[sht]),
+                    "direction_auc": auc(meta, side),
+                    "long_share": float(lng.mean()),
+                    "n_eff": float(np.nansum(u)),
+                }
+            )
+        rows += sub_rows
+    return rows
+
+
+# ----------------------------------------------------------------------------- tasks
+_FACTS: dict = {}
+
+
+def facts_for(path: str) -> dict:
+    if path not in _FACTS:
+        _FACTS[path] = read_facts(Path(path))
+    return _FACTS[path]
+
+
+def run_task(task: dict) -> dict:
+    """One world at one strength: (b) for both primaries (+ null checks at strength 0), the window to 2021-12-31
+    alone, and (c) when asked. Writes its result file; returns the rows."""
+    facts = facts_for(task["facts"])
+    w, k = task["w"], task["k"]
+    kappa = task["kappa"]
+    timer: dict = {}
+    t_all = time.perf_counter()
+    t0 = time.perf_counter()
+    world = make_world(facts, world_noise(facts, w), kappa)
+    timer["world"] = time.perf_counter() - t0
+    hold_free = (
+        np.asarray(task["hold_free"], bool)
+        if task.get("hold_free") is not None
+        else None
+    )
+    raw: dict = {}
+    rows = []
+    t0 = time.perf_counter()
+    ev = build_events(world["tr"], world["planted"], "full", cells=task["with_c"])
+    timer["events"] = time.perf_counter() - t0
+    for p in walk.PRIMARIES:
+        for r in read_primary(
+            world, ev, p, w, k, task["checks"], hold_free, raw, timer
+        ):
+            rows.append({"part": "b", "primary": p, **r})
+    if task["with_c"]:
+        for r in read_cells(world, ev, w, k, raw, timer):
+            rows.append({"part": "c", "primary": "trend", **r})
+    if task["window"]:
+        t0 = time.perf_counter()
+        cw = cut_world(world, int(facts["n_real"]))
+        evc = build_events(cw["tr"], cw["planted"], "full")
+        raw_c: dict = {}
+        for p in walk.PRIMARIES:
+            for r in read_primary(cw, evc, p, w, k, False, None, raw_c, {}):
+                if r["scope"] == "pooled":
+                    rows.append({"part": "b_to2021", "primary": p, **r})
+        raw.update({f"to2021_{a}": b for a, b in raw_c.items()})
+        timer["window"] = time.perf_counter() - t0
+    for r in rows:
+        r.update(
+            {
+                "w": w,
+                "k": k,
+                "kappa_trend": kappa["trend"],
+                "kappa_reversion": kappa["reversion"],
+            }
+        )
+    timer["total"] = time.perf_counter() - t_all
+    out = {
+        "task": {a: b for a, b in task.items() if a != "hold_free"},
+        "rows": rows,
+        "timer": timer,
+    }
+    if task.get("out"):
+        dest = Path(task["out"])
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(dest.with_suffix(".npz"), **raw)
+        dest.write_text(json.dumps(out, default=float))
+    return out
+
+
+def pilot_task(task: dict) -> dict:
+    """The pilot fits no model: within-side AUC of the planted column against the meta-label, per primary."""
+    facts = facts_for(task["facts"])
+    kap = task["kappa"]
+    world = make_world(
+        facts, world_noise(facts, task["w"]), {"trend": kap, "reversion": kap}
+    )
+    ev = build_events(world["tr"], world["planted"], "full")
+    out = {"w": task["w"], "kappa": kap}
+    for p in walk.PRIMARIES:
+        e = ev["events"][p]
+        e = e[~e["censored"].astype(bool)]
+        side, meta, pl = (
+            e["side"].to_numpy(),
+            e["meta"].to_numpy(int),
+            e["planted"].to_numpy(),
+        )
+        a_l, a_s = auc(meta[side > 0], pl[side > 0]), auc(meta[side < 0], pl[side < 0])
+        out[p] = {"auc_L": a_l, "auc_S": a_s, "auc": (a_l + a_s) / 2, "n": int(len(e))}
+    if task.get("out"):
+        Path(task["out"]).parent.mkdir(parents=True, exist_ok=True)
+        Path(task["out"]).write_text(json.dumps(out))
+    return out
+
+
+def pool_map(fn, tasks: list, workers: int) -> list:
+    if workers <= 1:
+        return [fn(t) for t in tasks]
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        return list(ex.map(fn, tasks))
+
+
+# ----------------------------------------------------------------------------- (a) bars on real data
+def bar_stats(x: np.ndarray) -> dict | None:
+    x = x[np.isfinite(x)]
+    if len(x) < 30:
+        return None
+    jb = float(stats.jarque_bera(x).statistic)
+    return {
+        "n": int(len(x)),
+        "ac1": float(np.corrcoef(x[1:], x[:-1])[0, 1]),
+        "skew": float(stats.skew(x)),
+        "exkurt": float(stats.kurtosis(x)),
+        "jb": jb,
+        "jb_per_bar": jb / len(x),
+    }
+
+
+def dollar_bar_closes(dv: np.ndarray, start: int) -> np.ndarray:
+    """A bar closes when close x volume summed since the last bar reaches 10 x the trailing 252-session mean
+    daily dollar value (data <= t)."""
+    trailing = pd.Series(dv).rolling(252, min_periods=252).mean().to_numpy()
+    closes, cum = [], 0.0
+    for t in range(start, len(dv)):
+        cum += dv[t] if np.isfinite(dv[t]) else 0.0
+        if np.isfinite(trailing[t]) and trailing[t] > 0 and cum >= 10 * trailing[t]:
+            closes.append(t)
+            cum = 0.0
+    return np.array(closes, int)
+
+
+def summarise(values: list) -> dict:
+    v = np.array([x for x in values if x is not None and np.isfinite(x)])
+    if not len(v):
+        return {"n": 0}
+    return {
+        "n": int(len(v)),
+        "median": float(np.median(v)),
+        "p10": float(np.percentile(v, 10)),
+        "p90": float(np.percentile(v, 90)),
+    }
+
+
+def part_a(real: dict, facts: dict) -> dict:
+    """(a): events, uniqueness, long share and AFML ch. 2 bar statistics, real data to 2021-12-31, unconditional.
+    No label value, barrier type or trade return is read: the label ends feed uniqueness only.
+    """
+    tr = real["tr"]
+    cal = tr.index
+    ev = build_events(tr, None, labels="t1")
+    elig = ev["eligible"]
+    etf_years = float(elig.sum() / 252)
+    out = {
+        "eligible_etf_years": etf_years,
+        "n_etfs": int(elig.any(axis=0).sum()),
+        "n_filled": real["n_filled"],
+    }
+    n_cusum = sum(len(v) for v in ev["cusum_pos"].values())
+    out["events_per_etf_year"] = {"cusum": n_cusum / etf_years}
+    mu = pd.Series(facts["mu"], index=facts["tickers"])
+    for p in walk.PRIMARIES:
+        e = ev["events"][p]
+        h = walk.HORIZON[p]
+        out["events_per_etf_year"][p] = len(e) / etf_years
+        full = e[
+            (e["pe"] + h <= len(cal) - 1) & (e["p1"] >= 0)
+        ]  # H sessions after entry: never censored
+        u = walk.uniqueness(
+            full["col"].to_numpy(), full["pe"].to_numpy(), full["p1"].to_numpy()
+        )
+        n_by = e.groupby("ticker").size()
+        out[p] = {
+            "trades": int(len(e)),
+            "trades_with_h_sessions_left": int(len(full)),
+            "mean_uniqueness": float(np.nanmean(u)),
+            "effective_n": float(np.nansum(u)),
+            "long_share": float((e["side"] > 0).mean()),
+            "mu_h_trade_weighted": float(
+                (mu.reindex(n_by.index) * h * n_by).sum() / n_by.sum()
+            ),
+        }
+    logtr = np.log(tr.to_numpy())
+    dv = (real["close"] * real["volume"]).to_numpy(float)
+    per = {"daily": [], "cusum_event": [], "dollar_value": []}
+    bars_per_year = {"daily": [], "cusum_event": [], "dollar_value": []}
+    for k, ticker in enumerate(tr.columns):
+        ok = np.flatnonzero(elig[:, k])
+        if len(ok) < 300:
+            continue
+        a, b = ok[0], ok[-1]
+        years = (b - a + 1) / 252
+        x = np.diff(logtr[a : b + 1, k])
+        per["daily"].append(bar_stats(x))
+        bars_per_year["daily"].append(len(x) / years)
+        pos = ev["cusum_pos"].get(ticker, np.array([], int))
+        per["cusum_event"].append(bar_stats(np.diff(logtr[pos, k])))
+        bars_per_year["cusum_event"].append(len(pos) / years)
+        col_dv = dv[:, k]
+        if np.nansum(col_dv) > 0:
+            closes = dollar_bar_closes(col_dv, a)
+            per["dollar_value"].append(bar_stats(np.diff(logtr[closes, k])))
+            bars_per_year["dollar_value"].append(len(closes) / years)
+    out["bars"] = {}
+    for kind, items in per.items():
+        good = [i for i in items if i is not None]
+        out["bars"][kind] = {
+            "etfs": len(good),
+            "bars_per_etf_year": summarise(bars_per_year[kind]),
+            **{
+                s: summarise([i[s] for i in good])
+                for s in ("ac1", "skew", "exkurt", "jb", "jb_per_bar")
+            },
+        }
+    return out
+
+
+def break_even(a: dict) -> dict:
+    """(d) rule 3, both drift terms, at the planned gate and for the tilt gate."""
+    out = {}
+    for p in walk.PRIMARIES:
+        pl = a[p]["long_share"]
+        ps = 1 - pl
+        mu_h = a[p]["mu_h_trade_weighted"]
+        tilt = (TILT[1] * pl * mu_h - TILT[-1] * ps * mu_h) / np.sqrt(
+            TILT[1] * pl + TILT[-1] * ps
+        ) - (pl - ps) * mu_h
+        out[p] = {
+            "pi_L": pl,
+            "pi_S": ps,
+            "mu_H": mu_h,
+            "required_lift_per_trade": (1 / np.sqrt(Q_KEEP) - 1) * (pl - ps) * mu_h,
+            "factor": 1 / np.sqrt(Q_KEEP) - 1,
+            "tilt_gate_drift_term": float(tilt),
+        }
+    return out
+
+
+# ----------------------------------------------------------------------------- reads (b)-(e)
+def wilson(k: int, n: int, z: float = 1.96) -> list:
+    if n == 0:
+        return [float("nan"), float("nan")]
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [float(c - h), float(c + h)]
+
+
+def above_nominal(k: int, n: int, p: float) -> float:
+    return (
+        float(stats.binomtest(k, n, p, alternative="greater").pvalue)
+        if n
+        else float("nan")
+    )
+
+
+def probit_min_effect(x: np.ndarray, y: np.ndarray, level: float = 0.20) -> dict:
+    """(e): the planted within-side AUC at which a probit of the world-level pass on AUC - 0.5 crosses ``level``."""
+    if len(np.unique(y)) < 2:
+        return {"auc_at_level": None, "note": "no variation in the pass indicator"}
+
+    def nll(b):
+        q = np.clip(stats.norm.cdf(b[0] + b[1] * x), 1e-12, 1 - 1e-12)
+        return -np.sum(y * np.log(q) + (1 - y) * np.log(1 - q))
+
+    res = minimize(
+        nll, [stats.norm.ppf(np.clip(y.mean(), 0.01, 0.99)), 10.0], method="Nelder-Mead"
+    )
+    a, b = res.x
+    if b <= 0:
+        return {
+            "auc_at_level": None,
+            "note": "fitted slope is not positive",
+            "a": float(a),
+            "b": float(b),
+        }
+    x_l = (stats.norm.ppf(level) - a) / b
+    return {
+        "auc_at_level": float(0.5 + x_l),
+        "extrapolated": bool(x_l > x.max()),
+        "a": float(a),
+        "b": float(b),
+    }
+
+
+def centred(df: pd.DataFrame, z_star: float, k_steps: list, n0: int, n: int) -> dict:
+    """Bar from the strength-0 worlds, power per strength with a Wilson interval and the normal approximation."""
+    z0 = df[(df["k"] == 0) & (df["w"] < n0)]["Z"].dropna().to_numpy()
+    if len(z0) < 3:
+        return {}
+    bar = float(z0.mean() + z_star * z0.std(ddof=1))
+    out = {
+        "n0": int(len(z0)),
+        "bar": bar,
+        "z0_mean": float(z0.mean()),
+        "z0_sd": float(z0.std(ddof=1)),
+        "z0_skew": float(stats.skew(z0)),
+        "z0_exkurt": float(stats.kurtosis(z0)),
+        "strength0_pass_rate": float((z0 > bar).mean()),
+        "power": {},
+    }
+    for k in k_steps:
+        if k == 0:
+            continue
+        zk = df[(df["k"] == k) & (df["w"] < n)]["Z"].dropna().to_numpy()
+        if not len(zk):
+            continue
+        hits = int((zk > bar).sum())
+        out["power"][int(k)] = {
+            "n": int(len(zk)),
+            "passes": hits,
+            "power": hits / len(zk),
+            "wilson95": wilson(hits, len(zk)),
+            "normal_approx": float(stats.norm.cdf((zk.mean() - bar) / zk.std(ddof=1)))
+            if len(zk) > 2
+            else None,
+            "z_mean": float(zk.mean()),
+        }
+    return out
+
+
+def reads(
+    df: pd.DataFrame, a: dict | None, pilot: dict | None, n0: int, n: int, n_c: int
+) -> dict:
+    out: dict = {
+        "b": {},
+        "null_checks": {},
+        "to2021": {},
+        "c": {},
+        "e": {},
+        "stop": {},
+        "dropped_steps": {},
+    }
+    for (
+        p
+    ) in (
+        walk.PRIMARIES
+    ):  # stop rule 5: a grid point the pilot cannot reach is read nowhere
+        gone = [
+            int(s)
+            for s, v in (pilot or {}).get(p, {}).get("kappa", {}).items()
+            if v is None
+        ]
+        out["dropped_steps"][p] = gone
+        df = df[~((df["primary"] == p) & df["k"].isin(gone))]
+    b = df[df["part"] == "b"]
+    for p in walk.PRIMARIES:
+        zs = Z_STAR[p]
+        ps = P_STAR[p]
+        bp = b[b["primary"] == p]
+        out["b"][p] = {}
+        for m in MODELS:
+            out["b"][p][m] = {}
+            for s in list(SCOPES) + (["hold_free"] if p == "reversion" else []):
+                d = bp[(bp["model"] == m) & (bp["scope"] == s)]
+                if d.empty:
+                    continue
+                d0 = d[(d["k"] == 0) & (d["w"] < n0)]
+                fp = int(((d0["p"] <= ps) & (d0["S"] > 0)).sum())
+                read = {
+                    "recorded_test_strength0": {
+                        "n": int(len(d0)),
+                        "false_passes": fp,
+                        "rate": fp / max(len(d0), 1),
+                        "binomial_p_vs_p_star": above_nominal(fp, len(d0), ps),
+                        "t_mean": float(d0["t"].mean()),
+                        "t_sd": float(d0["t"].std(ddof=1)),
+                        "S_mean": float(d0["S"].mean()),
+                        "S_sd": float(d0["S"].std(ddof=1)),
+                    },
+                    "centred": centred(d, zs, sorted(d["k"].unique()), n0, n),
+                    "by_step": {},
+                }
+                for k in sorted(d["k"].unique()):
+                    dk = d[(d["k"] == k) & (d["w"] < (n0 if k == 0 else n))]
+                    read["by_step"][int(k)] = {
+                        "target_auc": GRID[p][int(k)],
+                        "planted_auc": float(
+                            ((dk["planted_auc_L"] + dk["planted_auc_S"]) / 2).mean()
+                        ),
+                        "model_auc_L": float(dk["auc_L"].mean()),
+                        "model_auc_S": float(dk["auc_S"].mean()),
+                        "direction_auc": float(dk["direction_auc"].mean()),
+                        "lift_L": float(dk["lift_L"].mean()),
+                        "lift_S": float(dk["lift_S"].mean()),
+                        "keep_L": float(dk["keep_L"].mean()),
+                        "keep_S": float(dk["keep_S"].mean()),
+                        "recorded_pass_rate": float(
+                            ((dk["p"] <= ps) & (dk["S"] > 0)).mean()
+                        ),
+                    }
+                if s == "hold_free":
+                    read["hold_free_names"] = int(d["hold_free_names"].dropna().iloc[0])
+                out["b"][p][m][s] = read
+        # null checks at strength 0, pooled
+        nc = {}
+        for gate in ("tilt", "cluster"):
+            d0 = bp[(bp["model"] == gate) & (bp["scope"] == "pooled") & (bp["k"] == 0)]
+            if d0.empty:
+                continue
+            fp = int(((d0["p"] <= ps) & (d0["S"] > 0)).sum())
+            row = {
+                "n": int(len(d0)),
+                "recorded_passes": fp,
+                "recorded_rate": fp / len(d0),
+                "recorded_binomial_p": above_nominal(fp, len(d0), ps),
+                "z_mean": float(d0["Z"].mean()),
+                "z_sd": float(d0["Z"].std(ddof=1)),
+                "keep_L": float(d0["keep_L"].mean()),
+                "keep_S": float(d0["keep_S"].mean()),
+            }
+            for m in MODELS:
+                bar = out["b"][p][m].get("pooled", {}).get("centred", {}).get("bar")
+                if bar is None:
+                    continue
+                hits = int((d0["Z"] > bar).sum())
+                row[f"centred_vs_{m}_bar"] = {
+                    "passes": hits,
+                    "rate": hits / len(d0),
+                    "binomial_p": above_nominal(hits, len(d0), ps),
+                }
+            nc[gate] = row
+        out["null_checks"][p] = nc
+        # the window to 2021-12-31 alone
+        bw = df[(df["part"] == "b_to2021") & (df["primary"] == p)]
+        out["to2021"][p] = {
+            m: centred(bw[bw["model"] == m], zs, sorted(bw["k"].unique()), n0, n)
+            for m in MODELS
+        }
+        # (e) probit, pooled and per side, both models
+        out["e"][p] = {}
+        for m in MODELS:
+            out["e"][p][m] = {}
+            for s in SCOPES:
+                c = out["b"][p][m].get(s, {}).get("centred", {})
+                if not c:
+                    continue
+                d = bp[(bp["model"] == m) & (bp["scope"] == s)]
+                d = d[d["w"] < np.where(d["k"] == 0, n0, n)]
+                x = np.array([GRID[p][int(k)] - 0.5 for k in d["k"]])
+                y = (d["Z"].to_numpy() > c["bar"]).astype(float)
+                out["e"][p][m][s] = probit_min_effect(x, y)
+    # (c): own bars from w < n_c at strength 0
+    c = df[df["part"] == "c"]
+    bt = b[b["primary"] == "trend"]
+    arms = {
+        "C1": c[c["scope"] == "C1"],
+        "C2": c[c["scope"] == "C2"],
+        "C3": bt[bt["scope"] == "pooled"],
+        "C4": bt[bt["scope"] == "longs"],
+    }
+    for arm, d in arms.items():
+        d = d[(d["w"] < n_c) & d["k"].isin(C_STEPS)]
+        out["c"][arm] = {
+            m: centred(d[d["model"] == m], Z_STAR["trend"], list(C_STEPS), n_c, n_c)
+            for m in MODELS
+        }
+    # stop reads (plan s.7)
+    for p in walk.PRIMARIES:
+        r = out["b"][p]
+        sc1 = {}
+        for m in MODELS:
+            pw = r[m].get("pooled", {}).get("centred", {}).get("power", {}).get(HALVED)
+            sc1[m] = pw
+        below = all(v is not None and v["power"] < 0.20 for v in sc1.values())
+        near = any(
+            v is not None and v["wilson95"][0] <= 0.20 <= v["wilson95"][1]
+            for v in sc1.values()
+        )
+        hold = any(
+            r[m]
+            .get("pooled", {})
+            .get("recorded_test_strength0", {})
+            .get("binomial_p_vs_p_star", 1)
+            < 0.05
+            for m in MODELS
+        )
+        tilt = out["null_checks"][p].get("tilt", {})
+        null_fail = any(
+            tilt.get(f"centred_vs_{m}_bar", {}).get("binomial_p", 1) < 0.05
+            for m in MODELS
+        )
+        out["stop"][p] = {
+            "power_at_halved_prior": sc1,
+            "stop_condition_1": bool(below),
+            "near_the_line": bool(near),
+            "hold_rule_5": bool(hold),
+            "null_check_failed": bool(null_fail),
+        }
+    if a is not None:
+        out["d"] = break_even(a)
+    if pilot is not None:
+        out["pilot"] = pilot
+    return out
+
+
+# ----------------------------------------------------------------------------- outputs
+def write_worlds_csv(df: pd.DataFrame, path: Path) -> None:
+    cols = [
+        "part",
+        "w",
+        "k",
+        "primary",
+        "model",
+        "scope",
+        "kappa_trend",
+        "kappa_reversion",
+        "S",
+        "t",
+        "p",
+        "Z",
+        "null_mean",
+        "null_sd",
+        "keep_L",
+        "keep_S",
+        "auc_L",
+        "auc_S",
+        "lift_L",
+        "lift_S",
+        "planted_auc_L",
+        "planted_auc_S",
+        "direction_auc",
+        "long_share",
+        "n_trades",
+        "n_eff",
+    ]
+    d = df.reindex(columns=cols).sort_values(
+        ["part", "primary", "model", "scope", "k", "w"]
+    )
+    buf = io.StringIO()
+    d.to_csv(buf, index=False, float_format="%.6g")
+    with open(path, "wb") as fh, gzip.GzipFile(
+        filename="", mode="wb", fileobj=fh, mtime=0
+    ) as gz:
+        gz.write(buf.getvalue().encode())
+
+
+def env() -> dict:
+    import scipy
+    import sklearn
+
+    return {
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "pandas": pd.__version__,
+        "scipy": scipy.__version__,
+        "scikit-learn": sklearn.__version__,
+        "threads": {
+            v: os.environ.get(v)
+            for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
+        },
+    }
+
+
+def jdump(obj, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=1, default=float) + "\n")
+
+
+def log_run(cmd: str, **info) -> None:
+    """Append one line per finished command to the run log (plan s.9), with the commit it ran on."""
+    import subprocess
+
+    head = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain"], capture_output=True, text=True, cwd=ROOT
+    )
+    row = {
+        "cmd": cmd,
+        "finished": pd.Timestamp.now(tz="Asia/Singapore").isoformat(timespec="seconds"),
+        "commit": head.stdout.strip(),
+        "uncommitted_files": len([x for x in dirty.stdout.splitlines() if x.strip()]),
+        **info,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    with open(OUT / "runlog.jsonl", "a") as fh:
+        fh.write(json.dumps(row, default=float) + "\n")
+
+
+# ----------------------------------------------------------------------------- selftest (run 1)
+def selftest(timing: bool, workers: int) -> dict:
+    """Made-up panels only (no real data): the pipeline end to end, the vectorised uniqueness equals G49's, the
+    rotation keeps every keep share, the numpy IC equals daily_ic, the honest n matches the plan; then the timing
+    rule of plan s.4 on a full-size made-up panel."""
+    res: dict = {}
+    for p, (ps, zs) in PLAN_PZ.items():
+        assert abs(P_STAR[p] - ps) / ps < 0.005 and abs(Z_STAR[p] - zs) < 0.0015, (
+            p,
+            P_STAR[p],
+            Z_STAR[p],
+        )
+    alt = HONEST["reversion"]["alternative"]["z_star"]
+    assert (
+        abs(alt - 2.214) < 0.0015
+        and abs(HONEST["trend"]["with_eda_looks"]["z_star"] - 2.008) < 0.0015
+    )
+    assert abs(HONEST["reversion"]["with_eda_looks"]["z_star"] - 2.473) < 0.0015
+    res["honest_n"] = HONEST
+    small = madeup_facts(n_names=10, start="2006-01-03", seed=3)
+    path = OUT / "selftest" / "facts_small.npz"
+    save_facts(small, path)
+    noise = world_noise(small, 0)
+    w0 = make_world(small, noise, {"trend": 0.0, "reversion": 0.0})
+    # the sequential path at kappa 0 is the vectorised path
+    tiny = make_world(small, noise, {"trend": 1e-300, "reversion": 0.0})
+    assert np.allclose(
+        w0["tr"].to_numpy(), tiny["tr"].to_numpy(), equal_nan=True, rtol=1e-12
+    )
+    w1 = make_world(small, noise, {"trend": 0.3, "reversion": 0.3})
+    # the sides the generator pushes with are walk.series_state's sides on the generated prices
+    agree = {"trend": [], "reversion": []}
+    for k, c in enumerate(w1["tr"].columns):
+        s = w1["tr"][c].dropna()
+        assert np.isfinite(s.to_numpy()).all()
+        st = walk.series_state(s, D)
+        off = int(small["first"][k])
+        for p, colname in (("trend", "trend_side"), ("reversion", "rev_side")):
+            gen = w1["sides"][p][off : off + len(s), k][:-1]
+            ref = st[colname].fillna(0.0).to_numpy()[:-1]
+            agree[p].append(float(np.mean(gen == ref)))
+    res["generator_side_agreement_min"] = {p: min(v) for p, v in agree.items()}
+    assert min(res["generator_side_agreement_min"].values()) >= 0.9999, res[
+        "generator_side_agreement_min"
+    ]
+    ev = build_events(w1["tr"], w1["planted"], "full", cells=True)
+    for p in walk.PRIMARIES:
+        e = ev["events"][p]
+        e = e[~e["censored"].astype(bool)]
+        a = walk.uniqueness(e["col"].to_numpy(), e["pe"].to_numpy(), e["p1"].to_numpy())
+        b = uniqueness_fast(e["col"].to_numpy(), e["pe"].to_numpy(), e["p1"].to_numpy())
+        assert np.allclose(a, b, equal_nan=True, rtol=1e-12, atol=1e-14), p
+        res[f"events_{p}"] = int(len(e))
+        assert (e["pe"] - e["p0"] == ENTRY_LAG[p]).all()
+    cells = ev["cells"]
+    a = walk.uniqueness(
+        cells["col"].to_numpy(), cells["p0"].to_numpy(), cells["p1"].to_numpy()
+    )
+    b = uniqueness_fast(
+        cells["col"].to_numpy(), cells["p0"].to_numpy(), cells["p1"].to_numpy()
+    )
+    assert np.allclose(a, b, equal_nan=True, rtol=1e-12, atol=1e-14)
+    res["cells"] = int(len(cells))
+    # numpy IC = daily_ic, and its mean = hac_mean_test's mean
+    e = ev["events"]["trend"]
+    e = e[~e["censored"].astype(bool)].reset_index(drop=True)
+    side = e["side"].to_numpy()
+    inc = Incidence(
+        e["pe"].to_numpy(), e["p1"].to_numpy(), e["col"].to_numpy(), w1["tr"].shape
+    )
+    y = inc.score(side.astype(float), ev["eligible"])
+    rng = np.random.default_rng(1)
+    keep = rng.random(len(e)) < 0.7
+    g = inc.score(side * keep.astype(float), ev["eligible"])
+    f = forward(w1["tr"].to_numpy(), 21)
+    fast = FastIC(y, f)
+    cal, cols = w1["tr"].index, list(w1["tr"].columns)
+    ref_y = daily_ic(
+        pd.DataFrame(y, cal, cols), pd.DataFrame(f, cal, cols), "time_series"
+    )["ic"]
+    got_y = pd.Series(fast.ic_y, cal).dropna()
+    assert np.allclose(
+        got_y.reindex(ref_y.dropna().index), ref_y.dropna(), rtol=1e-10, atol=1e-13
+    )
+    rt = recorded_test(y, g, f, 21, cal, cols)
+    assert abs(rt["mean"] - fast.mean(g)) < 1e-12, (rt["mean"], fast.mean(g))
+    # a gate that keeps nothing in one ETF: daily_ic drops that ETF's cells; FastIC must too
+    keep2 = keep.copy()
+    keep2[e["col"].to_numpy() == 0] = False
+    g2 = inc.score(side * keep2.astype(float), ev["eligible"])
+    assert abs(recorded_test(y, g2, f, 21, cal, cols)["mean"] - fast.mean(g2)) < 1e-12
+    # rotation keeps every group's keep count (asserted inside draw) and moves the flags
+    group = e["col"].to_numpy() * 2 + (side > 0)
+    rot = Rotation(group, e["p0"].to_numpy())
+    kn = rot.draw(keep, 0.5)
+    res["rotation_changed_share"] = float((kn != keep).mean())
+    assert res["rotation_changed_share"] > 0.2
+    # one full task on the small world: every read finite
+    t = {
+        "facts": str(path),
+        "w": 0,
+        "k": 1,
+        "kappa": {"trend": 0.05, "reversion": 0.1},
+        "checks": True,
+        "with_c": True,
+        "window": True,
+        "hold_free": list(np.arange(10) % 2 == 0),
+        "out": str(OUT / "selftest" / "task_small.json"),
+    }
+    out = run_task(t)
+    df = pd.DataFrame(out["rows"])
+    need = ["S", "t", "p", "Z", "null_sd"]
+    assert df[need].notna().all().all(), df[df[need].isna().any(axis=1)][
+        ["part", "primary", "model", "scope"]
+    ]
+    assert np.allclose(df["S"], df["S_fast"], rtol=1e-9, atol=1e-12)
+    assert set(df["part"]) == {"b", "c", "b_to2021"}
+    res["small_task_rows"] = int(len(df))
+    res["small_task_timer"] = out["timer"]
+    if timing:
+        res["timing"] = timing_rule(workers)
+    jdump(res, OUT / "selftest" / "selftest.json")
+    log_run("selftest", data="made-up panels only", timing=bool(timing))
+    return res
+
+
+def timing_rule(workers: int) -> dict:
+    """Plan s.4: time a batch of ``workers`` full-size made-up tasks run in parallel, then project the full set."""
+    big = madeup_facts(n_names=104)
+    path = OUT / "selftest" / "facts_full.npz"
+    save_facts(big, path)
+    base = {"facts": str(path), "hold_free": list(np.arange(104) % 2 == 0), "out": None}
+    batch = [
+        {
+            **base,
+            "w": 500 + i,
+            "k": 0,
+            "kappa": {"trend": 0.0, "reversion": 0.0},
+            "checks": True,
+            "with_c": True,
+        }
+        | {"window": True}
+        for i in range(workers)
+    ]
+    t0 = time.perf_counter()
+    outs = pool_map(run_task, batch, workers)
+    wall_full = time.perf_counter() - t0
+    timers = pd.DataFrame([o["timer"] for o in outs]).mean()
+    cpu_full = float(timers["total"])
+    cpu_b = (
+        cpu_full
+        - float(timers.get("window", 0))
+        - float(timers.get("fit_c", 0))
+        - float(timers.get("null_c", 0))
+    )
+    cpu_c = float(timers.get("fit_c", 0) + timers.get("null_c", 0))
+    cpu_w = float(timers.get("window", 0))
+    slow = (
+        wall_full / cpu_full
+    )  # parallel slowdown of one task in a full batch (shared cores)
+
+    def project(n0: int, n: int, n_c: int) -> float:
+        tasks_b = n0 + 4 * n
+        cpu = tasks_b * (cpu_b + cpu_w) + n_c * len(C_STEPS) * cpu_c
+        return cpu * slow / workers / 60
+
+    cut = None
+    minutes = project(N0, N_POWER, N_C)
+    if minutes > 90:
+        for f in np.linspace(1, 0, 101):
+            n0, n, nc = (
+                max(int(N0 * f), 40),
+                max(int(N_POWER * f), 30),
+                max(int(N_C * f), 30),
+            )
+            if project(n0, n, nc) <= 90 or (n0, n, nc) == (40, 30, 30):
+                cut = {
+                    "N0": n0,
+                    "N": n,
+                    "N_C": nc,
+                    "projected_minutes": project(n0, n, nc),
+                }
+                break
+    return {
+        "workers": workers,
+        "batch_wall_s": wall_full,
+        "task_cpu_s": cpu_full,
+        "parts_cpu_s": {k: float(v) for k, v in timers.items()},
+        "parallel_slowdown": slow,
+        "projected_minutes_full_set": minutes,
+        "cut": cut,
+    }
+
+
+# ----------------------------------------------------------------------------- CLI
+def cmd_real() -> None:
+    real = load_real()
+    facts = shape_facts(real)
+    save_facts(facts, OUT / "facts.npz")
+    a = part_a(real, facts)
+    shape = {
+        "sessions_real": int(facts["n_real"]),
+        "sessions_total": int(len(facts["cal"])),
+        "first_session": str(pd.Timestamp(facts["cal"][0]).date()),
+        "etfs": int(len(facts["tickers"])),
+        "mu_daily_median": float(np.median(facts["mu"])),
+        "mu_annual_median": float(np.median(facts["mu"]) * 252),
+        "sigma_annual_median": float(np.median(facts["sigma"]) * np.sqrt(252)),
+        "sigma_annual_p10_p90": [
+            float(np.percentile(facts["sigma"] * np.sqrt(252), q)) for q in (10, 90)
+        ],
+        "corr_max_offdiag": facts["max_offdiag"],
+        "corr_min_eigenvalue_before_floor": facts["min_eig"],
+    }
+    a = {"source": SOURCE_REAL, **a}
+    shape = {
+        "source": SOURCE_REAL + "; used only to shape the synthetic worlds",
+        **shape,
+    }
+    jdump({"a": a, "d": break_even(a), "shape": shape, "env": env()}, OUT / "real.json")
+    log_run("real", data="lake to 2021-12-31")
+    print(
+        json.dumps(
+            {"a": a, "d": break_even(a), "shape": shape}, indent=1, default=float
+        )
+    )
+
+
+def cmd_pilot(workers: int) -> None:
+    fpath = str(OUT / "facts.npz")
+    tasks = [
+        {
+            "facts": fpath,
+            "w": w,
+            "kappa": k,
+            "out": str(OUT / "pilot" / f"k{k}_w{w}.json"),
+        }
+        for k in KAPPA_GRID
+        for w in PILOT_WORLDS
+    ]
+    todo = [t for t in tasks if not Path(t["out"]).exists()]
+    pool_map(pilot_task, todo, workers)
+    res = [json.loads(Path(t["out"]).read_text()) for t in tasks]
+    table = {}
+    for p in walk.PRIMARIES:
+        by = (
+            pd.DataFrame([{"kappa": r["kappa"], "auc": r[p]["auc"]} for r in res])
+            .groupby("kappa")["auc"]
+            .mean()
+        )
+        x, yv = by.index.to_numpy(), np.maximum.accumulate(by.to_numpy() - 0.5)
+        kap = {}
+        for step, target in enumerate(GRID[p]):
+            if step == 0:
+                kap[step] = 0.0
+            elif target - 0.5 > yv.max():
+                kap[step] = None  # stop rule 5: unreachable with kappa <= 0.5
+            else:
+                kap[step] = float(np.interp(target - 0.5, yv, x))
+        table[p] = {
+            "auc_by_kappa": {str(a): float(b) for a, b in by.items()},
+            "kappa": kap,
+        }
+    jdump(table, OUT / "pilot.json")
+    log_run("pilot", data="synthetic", worlds=len(tasks))
+    print(json.dumps(table, indent=1))
+
+
+def cmd_power(
+    workers: int, n0: int, n: int, n_c: int, window: bool, extra: str | None
+) -> None:
+    from core.universe import TradableRegistry
+
+    fpath = str(OUT / "facts.npz")
+    facts = read_facts(Path(fpath))
+    reg = TradableRegistry.load()
+    if not reg.available:
+        raise SystemExit(
+            "the local tradable list is unavailable: F7 cannot be read; stopping (plan s.7 b4)"
+        )
+    held = reg.hold_map(list(facts["tickers"]))
+    hold_free = [
+        t not in held for t in facts["tickers"]
+    ]  # in memory only; never written per name
+    pilot = json.loads((OUT / "pilot.json").read_text())
+    tasks = []
+    steps = [(w, 0) for w in range(n0)] + [
+        (w, k) for k in range(1, 5) for w in range(n)
+    ]
+    if extra:
+        k_extra = int(extra)
+        steps = [(w, k_extra) for w in range(n, n + 40)]
+    for w, k in steps:
+        kap = {p: pilot[p]["kappa"][str(k)] for p in walk.PRIMARIES}
+        # stop rule 5: a point the pilot cannot reach is dropped for that primary (reads skip it); the world is
+        # still built at kappa 0.5 so the other primary's point runs
+        kap = {p: (v if v is not None else KAPPA_MAX) for p, v in kap.items()}
+        tasks.append(
+            {
+                "facts": fpath,
+                "w": w,
+                "k": k,
+                "kappa": kap,
+                "checks": k == 0,
+                "with_c": (not extra) and k in C_STEPS and w < n_c,
+                "window": window and not extra,
+                "hold_free": hold_free,
+                "out": str(OUT / "tasks" / f"w{w:03d}_k{k}.json"),
+            }
+        )
+    todo = [t for t in tasks if not Path(t["out"]).exists()]
+    print(f"{len(tasks)} tasks, {len(todo)} to run, {workers} workers", flush=True)
+    t0 = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        for i, o in enumerate(ex.map(run_task, todo)):
+            print(
+                f"[{time.perf_counter() - t0:7.0f}s] {i + 1}/{len(todo)} w={o['task']['w']} k={o['task']['k']} "
+                f"{o['timer']['total']:.0f}s",
+                flush=True,
+            )
+    log_run(
+        "power",
+        data="synthetic",
+        tasks=len(tasks),
+        ran=len(todo),
+        wall_s=time.perf_counter() - t0,
+        n0=n0,
+        n=n,
+        n_c=n_c,
+        extra_step=extra,
+        hold_free_names=int(sum(hold_free)),
+    )
+
+
+def cmd_reads(n0: int, n: int, n_c: int) -> None:
+    rows = []
+    for fp in sorted((OUT / "tasks").glob("w*_k*.json")):
+        rows += json.loads(fp.read_text())["rows"]
+    df = pd.DataFrame(rows)
+    real = (
+        json.loads((OUT / "real.json").read_text())
+        if (OUT / "real.json").exists()
+        else None
+    )
+    pilot = (
+        json.loads((OUT / "pilot.json").read_text())
+        if (OUT / "pilot.json").exists()
+        else None
+    )
+    st_path = OUT / "selftest" / "selftest.json"
+    selftest_json = json.loads(st_path.read_text()) if st_path.exists() else {}
+    log = OUT / "runlog.jsonl"
+    runlog = (
+        [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
+    )
+    r = reads(df, real["a"] if real else None, pilot, n0, n, n_c)
+    out = {
+        "goal": "G46",
+        "kind": "triage (non-trial)",
+        "plan": "triage_g46.md",
+        "settings": {
+            "seed": SEED,
+            "q_keep": Q_KEEP,
+            "n_null": N_NULL,
+            "n0": n0,
+            "n": n,
+            "n_c": n_c,
+            "grid": GRID,
+            "kappa_grid": KAPPA_GRID,
+            "fracdiff_d": D,
+            "real_clock": REAL_CLOCK,
+            "synthetic_end": SYN_END,
+        },
+        "honest_n": HONEST,
+        "a": real["a"] if real else None,
+        "shape": real["shape"] if real else None,
+        **r,
+        "timing_rule": selftest_json.get("timing"),
+        "run_log": runlog,
+        "env": env(),
+    }
+    jdump(out, JSON_OUT)
+    write_worlds_csv(df, CSV_OUT)
+    print(json.dumps(r["stop"], indent=1, default=float))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=["selftest", "real", "pilot", "power", "reads"])
+    ap.add_argument("-w", "--workers", type=int, default=6)
+    ap.add_argument("--no-timing", action="store_true")
+    ap.add_argument("--n0", type=int, default=N0)
+    ap.add_argument("--n", type=int, default=N_POWER)
+    ap.add_argument("--n-c", type=int, default=N_C)
+    ap.add_argument("--no-window", action="store_true")
+    ap.add_argument(
+        "--extra-step",
+        default=None,
+        help="stop rule 1: 40 more worlds once at this step",
+    )
+    a = ap.parse_args()
+    if a.cmd == "selftest":
+        print(json.dumps(selftest(not a.no_timing, a.workers), indent=1, default=float))
+    elif a.cmd == "real":
+        cmd_real()
+    elif a.cmd == "pilot":
+        cmd_pilot(a.workers)
+    elif a.cmd == "power":
+        cmd_power(a.workers, a.n0, a.n, a.n_c, not a.no_window, a.extra_step)
+    else:
+        cmd_reads(a.n0, a.n, a.n_c)
+
+
+if __name__ == "__main__":
+    main()
