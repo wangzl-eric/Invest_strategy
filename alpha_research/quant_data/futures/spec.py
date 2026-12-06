@@ -42,9 +42,12 @@ CONTRACTS_YAML = Path(__file__).with_name("contracts.yaml")
 MONTH_CODES = "FGHJKMNQUVXZ"
 ROLL_ANCHORS = ("last_trade", "first_notice")
 ROLL_TRIGGERS = ("open_interest", "volume")
+# A root may start with a digit (CME currency roots: 6E, 6J, 6M).
 _SYMBOL = re.compile(
-    rf"^(?P<root>[A-Z][A-Z0-9]*?)(?P<code>[{MONTH_CODES}])(?P<year>\d{{1,2}})$"
+    rf"^(?P<root>[A-Z0-9][A-Z0-9]*?)(?P<code>[{MONTH_CODES}])(?P<year>\d{{1,2}})$"
 )
+#: Lake universe of the signed-off 15-root chain; other roots name theirs in the YAML.
+DEFAULT_LAKE_UNIVERSE = "cme"
 
 
 class CMEHolidayCalendar(AbstractHolidayCalendar):
@@ -114,6 +117,24 @@ def last_trade_date(rule: Mapping[str, Any], year: int, month: int) -> pd.Timest
         return _bdays_in_month(year, month)[-1] - int(rule["n"]) * BDAY
     if kind == "bday_before_third_wednesday":
         return _nth_weekday(year, month, 2, 3, int(rule["month_offset"])) - BDAY
+    if kind == "nth_weekday":
+        day = _nth_weekday(
+            year,
+            month,
+            int(rule["weekday"]),
+            int(rule["n"]),
+            int(rule.get("month_offset", 0)),
+        )
+        bdays = int(rule.get("bdays_before", 0))
+        return day - bdays * BDAY if bdays else _rollback(day)
+    if kind == "nth_bday":
+        return _bdays_in_month(year, month, int(rule.get("month_offset", 0)))[
+            int(rule["n"]) - 1
+        ]
+    if kind == "last_weekday":
+        start = _month_start(year, month)
+        days = pd.date_range(start, start + pd.offsets.MonthEnd(0), freq="D")
+        return _rollback(days[days.weekday == int(rule["weekday"])][-1])
     raise ValueError(f"unknown last_trade rule {kind!r}")
 
 
@@ -142,6 +163,13 @@ class ContractSpec:
     in_lake: bool
     micro_of: Optional[str] = None
     data_start: Optional[pd.Timestamp] = None
+    #: lake universe of the chain that holds this root (``databento/futures_chain/<it>/1d``)
+    lake_universe: str = DEFAULT_LAKE_UNIVERSE
+
+    @property
+    def chain_dataset(self) -> str:
+        """Lake slug of the daily chain that holds this root."""
+        return f"databento/futures_chain/{self.lake_universe}/1d"
 
     def is_active(self, month_code: str) -> bool:
         return month_code in self.active_months
@@ -249,9 +277,17 @@ def get_spec(root: str) -> ContractSpec:
         ) from None
 
 
-def lake_roots() -> list[str]:
-    """Roots held in the Databento chain (spec-only micros excluded)."""
-    return [root for root, spec in load_specs().items() if spec.in_lake]
+def lake_roots(universe: Optional[str] = None) -> list[str]:
+    """Roots held in a Databento chain (spec-only micros excluded).
+
+    ``universe`` keeps the roots of one lake universe (``cme``, ``cme_ext``); the
+    default lists every chain.
+    """
+    return [
+        root
+        for root, spec in load_specs().items()
+        if spec.in_lake and (universe is None or spec.lake_universe == universe)
+    ]
 
 
 __all__ = [
@@ -259,6 +295,7 @@ __all__ = [
     "CME_HOLIDAYS",
     "CONTRACTS_YAML",
     "ContractSpec",
+    "DEFAULT_LAKE_UNIVERSE",
     "MONTH_CODES",
     "contract_id",
     "contract_month",

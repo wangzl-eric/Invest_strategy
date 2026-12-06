@@ -206,7 +206,20 @@ class TestFacade:
         "ids, want",
         [
             (["ES"], ("databento/futures_chain/cme/1d",)),
-            (["HO", "RB"], ("eia/futures_chain/nymex_energy_nearby/1d",)),
+            (
+                ["HO", "RB"],
+                (
+                    "databento/futures_chain/cme_ext/1d",
+                    "eia/futures_chain/nymex_energy_nearby/1d",
+                ),
+            ),
+            (
+                ["ES", "6E", "ZB"],
+                (
+                    "databento/futures_chain/cme/1d",
+                    "databento/futures_chain/cme_ext/1d",
+                ),
+            ),
             (
                 ["CL", "GC"],
                 (

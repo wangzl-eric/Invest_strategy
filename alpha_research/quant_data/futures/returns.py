@@ -20,8 +20,9 @@ back-adjusted levels change after every later roll, returns do not.
   CME chain ranks (EIA contract *k* = chain rank *k-1*) over the overlap
   (2010-06 → 2024-04): checks the method and the data, before EIA history is used.
 * :func:`futures_returns` — one daily return series per root: EIA rolled returns
-  before the first CME continuous return, CME after (CL, NG); EIA only for HO and
-  RB (frozen at 2024-04-05); CME only for the rest. ``source`` says which.
+  before the first CME continuous return, CME after (CL, NG, HO, RB; the HO and RB
+  chain is the 2026-12 extension, ``cme_ext``); CME only for every other root.
+  ``source`` says which.
 
 Every return is indexed by availability date: the EIA stamp is 18:00 New York on the
 session date, and the CME chain is read point-in-time, so a return at *t* uses only
@@ -46,9 +47,10 @@ from alpha_research.quant_data.qconfig import QuantDataSettings
 #: EIA products and the root whose last-trade rule dates their contracts
 EIA_PRODUCTS = ("CL", "HO", "RB", "NG")
 #: CME roots that have an EIA history to splice in front of the chain
-EIA_SPLICE = ("CL", "NG")
-#: roots with EIA history only (frozen 2024-04-05)
-EIA_ONLY = ("HO", "RB")
+EIA_SPLICE = ("CL", "NG", "HO", "RB")
+#: roots with EIA history only: none since the CME extension (``cme_ext``, 2026-12-07)
+#: holds HO and RB; kept so callers can still ask
+EIA_ONLY: tuple[str, ...] = ()
 HOLD = 2
 RETURN_COLUMNS = ["ret", "source"]
 
@@ -216,16 +218,19 @@ def reconcile_eia_cme(
 def splice(eia: pd.Series, cme: pd.Series) -> pd.DataFrame:
     """EIA returns strictly before the first CME return, CME from then on."""
     cme = cme.dropna()
+    eia = eia.dropna()
     if cme.empty:
-        out = eia.dropna().to_frame("ret")
+        out = eia.to_frame("ret")
         out["source"] = "eia_c2"
         return out
-    first = cme.index.min()
-    head = eia[eia.index < first].dropna().to_frame("ret")
-    head["source"] = "eia_c2"
     tail = cme.to_frame("ret")
     tail["source"] = "cme_continuous"
-    out = pd.concat([head, tail])
+    if eia.empty:  # a root with no EIA history (every root outside EIA_SPLICE)
+        out = tail
+    else:
+        head = eia[eia.index < cme.index.min()].to_frame("ret")
+        head["source"] = "eia_c2"
+        out = pd.concat([head, tail])
     out.index.name = "date"
     return out
 
@@ -244,7 +249,7 @@ def futures_returns(
     root = root.upper()
     lo = pd.Timestamp(start)
     hi = pd.Timestamp(end) if end is not None else None
-    eia_ret = pd.Series(dtype=float)
+    eia_ret = pd.Series(dtype=float, index=pd.DatetimeIndex([], name="date"))
     if use_eia and root in EIA_SPLICE + EIA_ONLY:
         frame = read_eia(settings) if eia is None else eia
         eia_ret = eia_held_returns(root, frame)["ret"]

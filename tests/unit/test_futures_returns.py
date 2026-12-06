@@ -13,7 +13,7 @@ import pytest
 from alpha_research.quant_data.futures import returns as R
 from alpha_research.quant_data.futures.continuous import build_continuous
 from alpha_research.quant_data.futures.spec import BDAY, get_spec, last_trade_date
-from tests.unit.futures_chain_fixtures import cl_chain, es_chain, pit_views
+from tests.unit.futures_chain_fixtures import cl_chain, es_chain, gc_chain, pit_views
 
 
 # ----------------------------------------------------------------- EIA fixture
@@ -126,8 +126,16 @@ class TestReconcile:
 
 
 # ----------------------------------------------------------------- CME returns
+def _no_cme(root):
+    """A continuous series with no sessions (the EIA leg alone)."""
+    cols = ["unadjusted", "panama", "ratio"]
+    return R.ContinuousSeries(
+        root=root, series=pd.DataFrame(columns=cols, dtype=float), rolls=pd.DataFrame()
+    )
+
+
 def _cs(root):
-    raw = {"ES": es_chain, "CL": cl_chain}[root]()
+    raw = {"ES": es_chain, "CL": cl_chain, "GC": gc_chain}[root]()
     prices, liquidity = pit_views(raw)
     return build_continuous(prices, liquidity, get_spec(root))
 
@@ -174,10 +182,23 @@ class TestSplice:
         assert out.index.is_unique and out.index.is_monotonic_increasing
         assert out.loc["2010-06-08", "ret"] == 0.02
 
-    def test_futures_returns_eia_only_root(self):
+    def test_ho_and_rb_splice_since_the_extension(self):
+        # the CME extension (cme_ext) holds HO and RB: EIA before the chain, CME after
+        assert {"HO", "RB"} <= set(R.EIA_SPLICE) and not R.EIA_ONLY
         frame, _, _ = eia_like("HO")
-        out = R.futures_returns("HO", eia=frame)
+        out = R.futures_returns("HO", eia=frame, cme=_no_cme("HO"))
         assert set(out["source"]) == {"eia_c2"} and len(out) > 200
+
+    @pytest.mark.parametrize("root", ["GC", "ES"])
+    def test_root_without_eia_history(self, root):
+        # regression: the empty EIA series used to be compared with a Timestamp
+        # (TypeError on every root outside CL, NG, HO and RB)
+        cs = _cs(root)
+        out = R.futures_returns(root, cme=cs)
+        assert set(out["source"]) == {"cme_continuous"}
+        pd.testing.assert_series_equal(
+            out["ret"], R.continuous_returns(cs).dropna(), check_names=False
+        )
 
     def test_futures_returns_spliced_root(self):
         frame, _, _ = eia_like("CL", start="2023-06-01", end="2024-03-29")
@@ -189,6 +210,8 @@ class TestSplice:
 
     def test_futures_returns_window(self):
         frame, _, _ = eia_like("HO")
-        out = R.futures_returns("HO", "2023-03-01", "2023-03-31", eia=frame)
+        out = R.futures_returns(
+            "HO", "2023-03-01", "2023-03-31", eia=frame, cme=_no_cme("HO")
+        )
         assert out.index.min() >= pd.Timestamp("2023-03-01")
         assert out.index.max() <= pd.Timestamp("2023-03-31")
