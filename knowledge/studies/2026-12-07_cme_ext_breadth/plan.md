@@ -49,7 +49,7 @@ Sets: (a) IDEA-065's 8 commodity roots, a method check against 4.67 (its read to
 tolerance 0.3); (b) the 15 signed-off roots; (c) the 21 commodity roots; (d) all 44 roots; (e) each
 asset class alone. Months: those where every root of the set has a return.
 
-*Amended 01:50 SGT, still before any new data was read:*
+*Amended 01:44 SGT, still before any new data was read:*
 
 - **Main read on weekly returns** (Wednesday to Wednesday, compounded daily returns), 2010-07 to
   2021-12, about 600 weeks. With 44 roots and about 138 months, sample noise alone spreads the
@@ -62,8 +62,11 @@ asset class alone. Months: those where every root of the set has a return.
 - **Late starters**: a root whose first return comes after 2011-01-31 (TN, RTY, others R1 finds) is
   left out of the R2 sets and listed, so one late root does not shorten every set's window.
 
-**R3. Carry dispersion.** Each month-end, annualised carry per root from the held and next
-contract, $\text{carry} = (F_1 - F_2) / F_2 \times 365 / (\text{days between their expiries})$.
+**R3. Carry dispersion.** Each month-end, annualised carry per root as the platform computes it
+(`futures_curve`, Koijen et al. 2018 in log form, front and next active months):
+$\text{carry} = (\ln F_{\text{front}} - \ln F_{\text{next}}) \times 365 / (T_{\text{next}} - T_{\text{front}})$,
+$T$ in calendar days to expiry. *(Amended 01:46 SGT, before the data: the first draft wrote the
+simple-return form; the platform's log form is used so the read matches what a screen would see.)*
 Read the cross-sectional standard deviation for sets (b) and (d), and the share of its variance
 that lies between asset classes rather than within them. This is a description of the score; it
 is never set against returns.
