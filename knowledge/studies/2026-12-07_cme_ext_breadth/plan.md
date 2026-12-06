@@ -65,7 +65,7 @@ asset class alone. Months: those where every root of the set has a return.
 **R3. Carry dispersion.** Each month-end, annualised carry per root as the platform computes it
 (`futures_curve`, Koijen et al. 2018 in log form, front and next active months):
 $\text{carry} = (\ln F_{\text{front}} - \ln F_{\text{next}}) \times 365 / (T_{\text{next}} - T_{\text{front}})$,
-$T$ in calendar days to expiry. *(Amended 01:46 SGT, before the data: the first draft wrote the
+$T$ in calendar days to expiry. *(Amended 01:45 SGT, before the data: the first draft wrote the
 simple-return form; the platform's log form is used so the read matches what a screen would see.)*
 Read the cross-sectional standard deviation for sets (b) and (d), and the share of its variance
 that lies between asset classes rather than within them. This is a description of the score; it
@@ -79,6 +79,13 @@ IC 0.020, 9 trials, gate rule set 2:
    bets are computed from the planted-signal harness's own correlation model (simulated, no
    returns read), on the same definition as R2. Nearest is on a log scale; when the set sits
    between two studied universes, the smaller probability is read.
+
+*Clarified 01:46 SGT, before the data, with the harness side only:* the studied universes'
+cross-sectional bets, from the harness's correlation model (no returns read), are equity12 5.14,
+track_a 4.96 and theme104 10.49 (106 names in the harness). "Between two studied universes" means
+between these numbers, and the smaller probability is read. So a set needs at least 10.49
+cross-sectional bets for the theme104 read (0.250 at IC 0.020, 7+ trials); below 4.96 or between
+4.96 and 10.49 it reads 0.175. The raw-names read R4.1 is reported beside it.
 
 ## Decision rule (fixed now)
 
