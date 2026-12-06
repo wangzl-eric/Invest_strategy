@@ -18,6 +18,7 @@ gets printed: the one real read is stage C (plan s.12 BC).
 
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/real.py selftest
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/real.py fit <label> [workers]
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/real.py fit-seen <label> [workers]   (plan s.12 BJ)
 """
 
 from __future__ import annotations
@@ -55,6 +56,8 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = base.HERE.parents[2]
 OUT = ROOT / "data" / "ml_deliverables" / "g55" / "fit"
+OUT_SEEN = OUT.parent / "fit_seen"  # plan s.12 BJ: the seen data's fit
+SEEN_CLOCK = "2025-09-30"  # plan step 7 and s.11: the seen data's clock (loader.py refuses later)
 LOOKS = base.HERE / "data" / "looks.json"
 FIRST_ONE = model_two.FIRST_ONE  # 2003: model one's first out-of-sample year (plan s.7)
 FIRST_TWO = 2006  # model two's first out-of-sample year (plan s.7)
@@ -336,7 +339,71 @@ def log_look(step: str, what: str, clock: str) -> None:
 
 
 def fit(label: str, workers: str = "6") -> None:
+    _fit_run(
+        label,
+        workers,
+        base.CLOCK_TRAIN,
+        OUT,
+        f"real.py fit {label}",
+        "模型一（2003 年起）和模型二（2006 年起）在真实标签上按年前推，两种模型；输出存 git 以外，不打印任何表现",
+    )
+
+
+def fit_seen(label: str, workers: str = "6") -> None:
+    """Plan s.12 BJ: the same fit to the seen data's clock (2025-09-30), once; then the training years must equal
+    the saved training fit to the last bit."""
+    _fit_run(
+        label,
+        workers,
+        SEEN_CLOCK,
+        OUT_SEEN,
+        f"real.py fit-seen {label}",
+        "看过的数据（BJ 条）：同一套按年前推接着走到 2025-09-30，模型一 2003–2025、模型二 2006–2025，两种模型；输出存 git 以外，不打印任何表现",
+    )
+    same = same_as_train(label)
+    (OUT_SEEN / f"same_as_train_{label}.json").write_text(
+        json.dumps(same, indent=1) + "\n"
+    )
+    print(
+        f"{label}: the training years equal the training fit to the last bit",
+        flush=True,
+    )
+
+
+def same_as_train(label: str, train: Path = OUT, seen: Path = OUT_SEEN) -> dict:
+    """Model one's three probabilities (test years to 2021) and model two's q (to 2021) of every event or signal of
+    the training fit, found in the seen fit by (p0, col), equal to the last bit; counts only.
+    """
+    out = {}
+    for st, cols in (("m1", [f"p_{c}" for c in model.CLASSES]), ("m2", ["q"])):
+        for kind in KINDS:
+            a = pd.read_parquet(train / f"oos_{st}_{label}_{kind}.parquet")
+            b = pd.read_parquet(seen / f"oos_{st}_{label}_{kind}.parquet")
+            b = b[(b["fit_year"] <= 2021).fillna(True).to_numpy(bool)]
+            m = a.merge(
+                b,
+                on=["p0", "col"],
+                how="left",
+                suffixes=("", "_seen"),
+                validate="one_to_one",
+                indicator=True,
+            )
+            assert (m["_merge"] == "both").all(), f"{st} {kind}: a training row missing"
+            for c in [*cols, "fit_year"]:
+                x, y = (
+                    m[k].to_numpy(dtype=float, na_value=np.nan)
+                    for k in (c, f"{c}_seen")
+                )
+                assert np.array_equal(x, y, equal_nan=True), f"{st} {kind}: {c} moved"
+            out[f"{st}_{kind}"] = {"training_rows": len(a), "seen_rows_to_2021": len(b)}
+    return out
+
+
+def _fit_run(
+    label: str, workers: str, clock: str, out: Path, step: str, what: str
+) -> None:
     assert label in base.LABELS
+    OUT = out  # noqa: N806  (the body below is the training fit's, unchanged)
     final = [OUT / f"oos_m1_{label}_{k}.parquet" for k in KINDS] + [
         OUT / f"oos_m2_{label}_{k}.parquet" for k in KINDS
     ]
@@ -350,18 +417,13 @@ def fit(label: str, workers: str = "6") -> None:
             "refused: the study folder has uncommitted changes; the fit runs on committed code only"
         )
     OUT.mkdir(parents=True, exist_ok=True)
-    step = f"real.py fit {label}"
     looks = json.loads(LOOKS.read_text()) if LOOKS.exists() else []
     if not any(
         r["step"] == step for r in looks
     ):  # a rerun after a stop is the same look
-        log_look(
-            step,
-            "模型一（2003 年起）和模型二（2006 年起）在真实标签上按年前推，两种模型；输出存 git 以外，不打印任何表现",
-            base.CLOCK_TRAIN,
-        )
+        log_look(step, what, clock)
     began = time.strftime("%Y-%m-%d %H:%M:%S")
-    built = panel.build()
+    built = panel.build(clock)
     data, classes = built["data"], built["classes"]
     cal = data["tr"].index
     ev = base.events(data, label, classes)
@@ -390,7 +452,7 @@ def fit(label: str, workers: str = "6") -> None:
         if (OUT / f"models_m1_{lb}.pkl").exists():
             stores |= null_worlds.load_models(OUT / f"models_m1_{lb}.pkl")
     null_worlds.save_models(OUT / "models_m1.pkl", stores)
-    events = loader.events(base.CLOCK_TRAIN, features_e.EVENTS, "1999-01-01")
+    events = loader.events(clock, features_e.EVENTS, "1999-01-01")
     calendar = model_two.to_next(
         cal, events.assign(day=pd.to_datetime(events["reference_date"]))
     )
@@ -424,7 +486,7 @@ def fit(label: str, workers: str = "6") -> None:
             for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
         },
         "workers": int(workers),
-        "clock": base.CLOCK_TRAIN,
+        "clock": clock,
         "data_sha256": {k: frame_digest(data[k]) for k in ("tr", "close", "rf")},
         "events_sha256": digest(
             *(ev[c].to_numpy() for c in ("p0", "col", "p1", "y", "uniq"))
@@ -597,4 +659,6 @@ def fit_raw(label: str, workers: str = "6") -> None:
 
 
 if __name__ == "__main__":
-    {"selftest": selftest, "fit": fit, "fit-raw": fit_raw}[sys.argv[1]](*sys.argv[2:])
+    {"selftest": selftest, "fit": fit, "fit-raw": fit_raw, "fit-seen": fit_seen}[
+        sys.argv[1]
+    ](*sys.argv[2:])
