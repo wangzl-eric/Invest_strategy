@@ -1,0 +1,9 @@
+label,model,stat,reps,below_5,above_95,mean_pct,calibrated,status
+cash,hgb,sharpe,200,0.075,0.845,0.88099,False,未校准（PP-098）
+cash,hgb,timing,200,0.35,0.4,0.52462,False,未校准（PP-098）
+cash,logistic,sharpe,200,0.065,0.785,0.87351,False,未校准（PP-098）
+cash,logistic,timing,200,0.36,0.375,0.50343,False,未校准（PP-098）
+drift,hgb,sharpe,200,0.025,0.855,0.93749,False,未校准（PP-098）
+drift,hgb,timing,200,0.345,0.37,0.53029,False,未校准（PP-098）
+drift,logistic,sharpe,200,0.11,0.745,0.8241,False,未校准（PP-098）
+drift,logistic,timing,200,0.475,0.3,0.40713,False,未校准（PP-098）

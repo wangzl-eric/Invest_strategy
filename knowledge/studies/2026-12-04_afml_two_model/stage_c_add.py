@@ -29,6 +29,7 @@ assert the path's held weights equal stage C's book on the real sizes; ``run`` a
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/stage_c_add.py selftest
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/stage_c_add.py calibrate [workers]
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/stage_c_add.py run
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/stage_c_add.py page   # tables into the DX79 page
 """
 
 from __future__ import annotations
@@ -64,6 +65,17 @@ PATHS, CHUNK = 10_000, 500
 SLOW = 63  # a slow fall: more than 63 sessions from peak to trough
 GROUPS = ("low", "mid", "high")
 UNCALIBRATED = "未校准（PP-098）"
+FALL_COLUMNS = [
+    "label",
+    "book",
+    "event",
+    "peak",
+    "trough",
+    "sessions",
+    "spy_return",
+    "done_when_net_negative",
+    "never_negative",
+]
 CALIBRATED = "已校准"
 MODEL_BOOKS = ("m1", "m1m2")
 NO_MODEL = tuple(stage_c.NO_MODEL)
@@ -371,6 +383,39 @@ def calibration_table(summary: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def spread(draws: pd.DataFrame) -> pd.DataFrame:
+    """Why a calibration misses (a description of flip worlds only): per cell and statistic, the SD of the
+    clustered book's value over the repetitions against the mean SD of the shifts inside one repetition, and the
+    median of (clustered value - its repetition's shift median)."""
+    rows = []
+    for (label, kind), g in draws.groupby(["label", "model"], sort=False):
+        made = g[g["draw"] == -1].set_index("rep").sort_index()
+        inner = g[g["draw"] >= 0].groupby("rep")
+        for stat in ("sharpe", "timing"):
+            sd_in = inner[stat].std().sort_index()
+            rows.append(
+                {
+                    "label": label,
+                    "model": kind,
+                    "stat": stat,
+                    "clustered_sd": float(made[stat].std()),
+                    "shift_sd_within": float(sd_in.mean()),
+                    "sd_ratio": float(made[stat].std() / sd_in.mean()),
+                    "clustered_minus_shift_median": float(
+                        (made[stat] - inner[stat].median().sort_index()).median()
+                    ),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def diagnose() -> None:
+    """``spread`` of the saved calibration draws into ``gate_calibration_spread.csv`` (no real result)."""
+    table = spread(pd.read_parquet(OUT / "calibration_draws.parquet"))
+    table.to_csv(ADD / "gate_calibration_spread.csv", index=False, float_format="%.6g")
+    print(table.to_string(index=False))
+
+
 # --- items 3 and 4 (plan s.12 BH) ---
 
 
@@ -615,14 +660,14 @@ def read_add(mk: dict, inputs: dict, add: Path, out: Path) -> dict:
             name = f"matched_{b}"
             f2, _ = stage_c.daily_frame({name: held}, mk)
             m = tail.book_row(f2, name)
-            match.append({"label": label, "book": b, "which": "model", **rows[b]})
+            match.append({**rows[b], "label": label, "book": b, "which": "model"})
             extra = {
                 "k": k,
                 "spy_weight": w,
                 "beta_er": rows["er_hold"]["beta"],
                 "beta_target": rows[b]["beta"],
             }
-            match.append({"label": label, "book": b, "which": "matched", **extra, **m})
+            match.append({**m, "label": label, "book": b, "which": "matched", **extra})
         # item 4
         closes = list(frame["position_date"]) + [frame["date"].iloc[-1]]
         spy = outputs.spy_close(frame)
@@ -668,7 +713,7 @@ def read_add(mk: dict, inputs: dict, add: Path, out: Path) -> dict:
         "gate.csv": pd.DataFrame(gate),
         "matched.csv": pd.DataFrame(match),
         "step10.csv": pd.DataFrame(step10),
-        "slow_falls.csv": pd.DataFrame(falls),
+        "slow_falls.csv": pd.DataFrame(falls, columns=FALL_COLUMNS),
         "raw_units.csv": pd.DataFrame(units),
     }
     for name, t in tables.items():
@@ -809,6 +854,190 @@ def run() -> None:
     print(f"stage_c_add run: tables written to {ADD.relative_to(real.ROOT)}")
 
 
+# --- the DX79 page: the four items as extra tables of both run folders ---
+
+TABLES = ("gate.csv", "matched.csv", "step10.csv", "slow_falls.csv", "raw_units.csv")
+STAT_NAMES = {"sharpe": "夏普（扣成本，同组合表）", "timing": "择时项（Lo，年化，未扣成本）"}
+GROUP_NAMES = {"low": "低波动", "mid": "中波动", "high": "高波动", "all": "全部"}
+UNIT_NAMES = {"sigma": "σ 单位（主拟合）", "raw": "原始单位（不除 σ）"}
+
+
+def add_tables(label: str, tables: dict) -> list:
+    """This label's tables of the four items as the page's ``extra_tables``, each with its plain-words note (DX85)."""
+    fmt, pct, num = stage_c.fmt, stage_c.pct, stage_c.num
+
+    def pct2(v: float) -> str:
+        return fmt(v, ".2%")
+
+    def show(stat: str, v: float) -> str:
+        return num(v) if stat == "sharpe" else fmt(v, ".3%")
+
+    g = tables["gate.csv"].query("label == @label")
+    gate = pd.DataFrame(
+        [
+            {
+                "模型": outputs.MODELS[r["model"]],
+                "统计量": STAT_NAMES[st],
+                "真实值": show(st, r[st]),
+                "移位 500 次：5% / 50% / 95%": " / ".join(
+                    show(st, r[f"{st}_null_{q}"]) for q in ("p05", "p50", "p95")
+                ),
+                "真实值的分位": pct(r[f"{st}_pct"]),
+                "校准 200 次：低于 5% / 高于 95%（容差各 2%–9%）": f"{pct(r[f'{st}_cal_below_5'])} / "
+                f"{pct(r[f'{st}_cal_above_95'])}",
+                "状态": r[f"{st}_status"],
+            }
+            for _, r in g.iterrows()
+            for st in ("sharpe", "timing")
+        ]
+    )
+    m = tables["matched.csv"].query("label == @label")
+    mod, mat = (m[m["which"] == w].set_index("book") for w in ("model", "matched"))
+    matched_t = pd.DataFrame(
+        [
+            {
+                "组合": stage_c.book_name(b),
+                "模型组合：夏普 / 最大回撤 / Calmar / β": f"{num(a['sharpe'])} / {pct(a['max_drawdown'])} / "
+                f"{num(a['calmar'])} / {num(a['beta'])}",
+                "同 β 的 SPY + 现金：夏普 / 最大回撤 / Calmar": f"{num(a['base_sharpe'])} / "
+                f"{pct(a['base_max_drawdown'])} / {num(a['base_calmar'])}",
+                "等敞口（G49 §13）：k / SPY 头寸 b": f"{num(z['k'])} / {num(z['spy_weight'])}",
+                "等敞口：夏普 / 最大回撤 / Calmar": f"{num(z['sharpe'])} / {pct(z['max_drawdown'])} / "
+                f"{num(z['calmar'])}",
+                "等敞口：ES99 / SPY 最差 5% 日的平均": f"{pct2(z['es99'])} / {pct2(z['spy_worst5_mean'])}",
+                "配好后：平均总敞口 / β（模型组合的）": f"{num(z['avg_gross'])}（{num(a['avg_gross'])}）/ "
+                f"{num(z['beta'])}（{num(a['beta'])}）",
+            }
+            for b in mod.index
+            for a, z in [(mod.loc[b], mat.loc[b])]
+        ]
+    )
+    s10 = tables["step10.csv"].query("label == @label")
+    step = pd.DataFrame(
+        {
+            "组合": s10["book"].map(stage_c.book_name).to_numpy(),
+            "最大回撤": s10["max_drawdown"].map(pct).to_numpy(),
+            "独立正态路径里回撤更深的占比（对平静基准）": s10["normal_deeper_share"].map(pct).to_numpy(),
+            "正态路径的回撤：中位数 / 5% 分位": [
+                f"{pct(a)} / {pct(b)}"
+                for a, b in zip(s10["normal_mdd_p50"], s10["normal_mdd_p05"])
+            ],
+            "VaR99：实际 / 正态（比）": [
+                f"{pct2(a)} / {pct2(b)}（{num(c)}）"
+                for a, b, c in zip(
+                    s10["var99"], s10["var99_normal"], s10["var99_ratio"]
+                )
+            ],
+            "ES99：实际 / 正态（比）": [
+                f"{pct2(a)} / {pct2(b)}（{num(c)}）"
+                for a, b, c in zip(s10["es99"], s10["es99_normal"], s10["es99_ratio"])
+            ],
+        }
+    )
+    sf = tables["slow_falls.csv"].query("label == @label")
+    falls = pd.DataFrame(
+        [
+            {
+                "组合": stage_c.book_name(b),
+                **{
+                    f"{r['peak']} → {r['trough']}（{r['sessions']} 日，SPY {pct(r['spy_return'])}）": (
+                        "未转负"
+                        if r["never_negative"]
+                        else pct(r["done_when_net_negative"])
+                    )
+                    for _, r in rows.iterrows()
+                },
+            }
+            for b, rows in sf.groupby("book", sort=False)
+        ]
+    )
+    u = tables["raw_units.csv"].query("label == @label")
+    units = pd.DataFrame(
+        {
+            "特征单位": u["units"].map(UNIT_NAMES).to_numpy(),
+            "模型": u["model"].map(outputs.MODELS).to_numpy(),
+            "组": [
+                f"{GROUP_NAMES[g_]}（{n} 只，σ {pct(a)}–{pct(b)}）"
+                for g_, n, a, b in zip(
+                    u["group"], u["etfs"], u["sigma_min"], u["sigma_max"]
+                )
+            ],
+            "ETF × 年 AUC（描述）": u["auc_within_year"]
+            .map(lambda v: fmt(v, ".4f"))
+            .to_numpy(),
+            "平均总敞口份额": u["exposure_share"].map(pct).to_numpy(),
+            "成本前盈亏（年化）": u["pnl_before_cost"].map(pct2).to_numpy(),
+            "盈亏份额": u["pnl_share"].map(pct).to_numpy(),
+        }
+    )
+    out = [
+        {
+            "file": "gate_shift.csv",
+            "frame": gate,
+            "title": "模型二的随机下注门（研究主管 12:08 定，PP-098）：大小循环移位 500 次",
+            "note": "问的是模型二定的大小，是不是比“同一批大小换个排法”好。每只 ETF × 方向内把大小序列整体循环移位至少"
+            " 21 个信号：大小在时间上的聚集原样保留，只拆开“哪天下多大”与之后收益的对应。分位接近 50% 说明这样排大小与随机"
+            "排无异。用前校准（没有真实结果）：翻转世界里造按月聚集、与收益无关的大小，200 次里落在零分布 5% 以下、95% "
+            "以上的比例应各在 2%–9%；不在内的标“未校准（PP-098）”，分位照样列出，不进任何结论。",
+        },
+        {
+            "file": "matched_baselines.csv",
+            "frame": matched_t,
+            "title": "敞口与 β 都配平的两个基准（扣成本，每周成交，2006–2021）",
+            "note": "两个基准都问“同样的市场暴露，不用模型能拿到多少”。同 β 的 SPY + 现金只配 β；等敞口（G49 §13）把等风险、"
+            "只做多的全部 ETF 整条乘 k，使平均总敞口与模型组合相同，再加常数 SPY 头寸 b = β模型 − k·β等风险 把 β 配平"
+            "（b 为负即做空 SPY，照付融券费），所以加 b 之后的总敞口会与模型组合略有不同，表中一并列出。",
+        },
+        {
+            "file": "step10_normal.csv",
+            "frame": step,
+            "title": "第 10 步：最大回撤与 VaR / ES 对同均值、同波动的正态（独立同分布，没有波动聚集）",
+            "note": "正态路径是独立同分布的日收益（10,000 条，各组合共用同一组随机数），没有波动聚集，所以占比读作"
+            "“对一个平静的基准”：占比越小，真实回撤在平静世界里越少见。VaR99 / ES99 是最差 1% 的日亏损（取正）；"
+            "比大于 1 说明尾部比同均值、同波动的正态厚。",
+        },
+        {
+            "file": "slow_falls.csv",
+            "frame": falls,
+            "title": "第 10 步：慢跌段（SPY 高点到低点超过 63 个交易日）里，净敞口第一次转负时跌幅已完成多少",
+            "note": "净敞口 = 持仓权重之和（多减空）。百分比越小说明组合越早转成净空；高点当天已为负记 0%，整段没转负记"
+            "“未转负”。只描述，不设线。",
+        },
+        {
+            "file": "raw_units.csv",
+            "frame": units,
+            "title": "原始单位（不除 σ）与 σ 单位并排：按 2006–2021 年化 σ 中位数分三组",
+            "note": "σ 单位的特征把每只 ETF 的动量等除以它自己的波动，高波动和低波动的 ETF 放在同一把尺子上；原始单位不除。"
+            "看模型一等大小组合的敞口和成本前盈亏落在哪一组：两种单位下份额若差不多，除以 σ 这一步对组合影响不大。"
+            "组合总盈亏接近 0 时份额会很大或为负，只看方向。AUC 只作描述（DX87）。",
+        },
+    ]
+    return [t for t in out if len(t["frame"])]  # no slow fall in the window: no table
+
+
+def page(folder: str | None = None, add: str | None = None) -> None:
+    """The four items' tables into both run folders of the DX79 page (``extra_tables``), from the saved tables;
+    entries of the same file are replaced, every other entry kept. The builder's validate and build run after it.
+    """
+    root = Path(folder) if folder else stage_c.DELIVERABLE
+    source = Path(add) if add else ADD
+    tables = {n: pd.read_csv(source / n) for n in TABLES}
+    for label in base.LABELS:
+        run_dir = root / outputs.RUNS[label]
+        meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+        new = add_tables(label, tables)
+        for t in new:
+            t["frame"].to_csv(run_dir / t["file"], index=False)
+        names = {t["file"] for t in new}
+        meta["extra_tables"] = [
+            x for x in meta["extra_tables"] if x["file"] not in names
+        ] + [{k: t[k] for k in ("file", "title", "note")} for t in new]
+        (run_dir / "run.json").write_text(outputs.dump(meta), encoding="utf-8")
+    print(
+        f"stage_c_add page: {len(TABLES)} tables in each run folder under {root.name}"
+    )
+
+
 # --- selftest ---
 
 
@@ -903,6 +1132,8 @@ def selftest() -> None:
             and summary[["pct_sharpe", "pct_timing"]].stack().between(0, 1).all()
         )
         table = calibration_table(summary)
+        sp = spread(draws)
+        assert len(sp) == 2 * len(CELLS) and (sp["shift_sd_within"] > 0).all()
         assert len(table) == 2 * len(CELLS) and set(table["status"]) <= {
             CALIBRATED,
             UNCALIBRATED,
@@ -929,12 +1160,21 @@ def selftest() -> None:
         n_ = len(mk["tickers"])
         g52 = np.zeros((len(cal), n_))
         g52[s:] = np.sign(rng.normal(size=(len(cal) - s, n_))) / n_
+        events = stage_c.spy_events(mk)
+        slow_one = {  # a made-up slow fall, so the slow-fall table is written
+            "id": 99,
+            "peak": str(cal[s + 10].date()),
+            "trough": str(cal[s + 90].date()),
+            "sessions": 80,
+            "spy_return": -0.1,
+        }
+        events = {**events, "events": [*events["events"], slow_one]}
         inputs = {
             "m1": fake["m1"],
             "m2": fake["m2"],
             "m1_raw": raw,
             "g52": g52 * mk["eligible"],
-            "events": stage_c.spy_events(mk),
+            "events": events,
             "calibration": table,
             "stage": None,
         }
@@ -966,12 +1206,48 @@ def selftest() -> None:
                 2 * len(real.KINDS) + len(NO_MODEL)
             )
             assert (Path(tmp) / "out" / "gate_draws.parquet").exists()
+            # the page's tables: added beside the run folders' own entries, the same file replaced on a rerun
+            for label in base.LABELS:
+                run_dir = Path(tmp) / "page" / outputs.RUNS[label]
+                run_dir.mkdir(parents=True)
+                kept = {"file": "lo_books.csv", "title": "t", "note": "n"}
+                (run_dir / "run.json").write_text(
+                    outputs.dump({"extra_tables": [kept]})
+                )
+            for _ in range(2):
+                page(str(Path(tmp) / "page"), str(Path(tmp) / "add"))
+            for label in base.LABELS:
+                run_dir = Path(tmp) / "page" / outputs.RUNS[label]
+                listed = json.loads((run_dir / "run.json").read_text())["extra_tables"]
+                made = add_tables(
+                    label, {n: pd.read_csv(Path(tmp) / "add" / n) for n in TABLES}
+                )
+                assert [x["file"] for x in listed] == ["lo_books.csv"] + [
+                    t["file"] for t in made
+                ]
+                assert len(made) == len(TABLES)
+                assert (
+                    add_tables(
+                        label,
+                        {
+                            **{n: pd.read_csv(Path(tmp) / "add" / n) for n in TABLES},
+                            "slow_falls.csv": pd.DataFrame(columns=FALL_COLUMNS),
+                        },
+                    )[-1]["file"]
+                    == "raw_units.csv"
+                )
+                for x in listed[1:]:
+                    assert len(pd.read_csv(run_dir / x["file"])) > 0, x["file"]
     finally:
         stage_c.FIRST = keep
     print("stage_c_add selftest ok")
 
 
 if __name__ == "__main__":
-    {"selftest": selftest, "calibrate": calibrate, "run": run}[sys.argv[1]](
-        *sys.argv[2:]
-    )
+    {
+        "selftest": selftest,
+        "calibrate": calibrate,
+        "diagnose": diagnose,
+        "run": run,
+        "page": page,
+    }[sys.argv[1]](*sys.argv[2:])
