@@ -1,0 +1,13 @@
+# 2026-12-06: created by researcher afml-etf-meta, goal G46 (RF-TEAM triage): the theme's record in the repo.
+# Theme "AFML meta-labels on the core ETFs, time series" (owner decisions DX66, DX67): CUSUM events on daily
+# total-return prices, triple-barrier labels, a meta-label take/skip on two fixed primaries (trend with a
+# 21-session vertical barrier, Bollinger-band reversion with 5 sessions). Cards IDEA-073 (trend) and IDEA-074
+# (reversion) are reserved for G47 and are written only for a primary whose G46 centred power reaches 0.20.
+# Earlier work of this theme sits in knowledge/studies/ (G49 walkthrough, G50 pack, G52 features, G55 two models).
+# Check: python -m alpha_research.lead deliverable --theme afml-etf-meta --level final
+theme: afml-etf-meta
+researcher: afml-etf-meta
+opened: 2026-12-03
+status: open  # open | closed
+outcome: null  # proposal | closed, set with the final deliverable
+cards: []
