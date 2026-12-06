@@ -523,5 +523,78 @@ def selftest() -> None:
     print("real selftest ok")
 
 
+OUT_RAW = OUT.parent / "fit_raw"  # plan s.12 BH item 1, outside git as OUT
+
+
+def fit_raw(label: str, workers: str = "6") -> None:
+    """Plan s.12 BH item 1 (step 9 item 5): model one, both kinds, on the raw-unit columns (``features_raw``), the
+    same walk forward from 2003 and the same events; model two is not refitted. Outputs outside git; one look.
+    """
+    import features_raw
+
+    assert label in base.LABELS
+    final = [OUT_RAW / f"oos_m1_{label}_{k}.parquet" for k in KINDS]
+    if any(f.exists() for f in final):
+        sys.exit(
+            f"refused: the raw-unit {label} fit has been run (outputs in {OUT_RAW})"
+        )
+    head, dirty = commit()
+    if dirty:
+        sys.exit("refused: the study folder has uncommitted changes")
+    OUT_RAW.mkdir(parents=True, exist_ok=True)
+    step = f"real.py fit-raw {label}"
+    looks = json.loads(LOOKS.read_text()) if LOOKS.exists() else []
+    if not any(r["step"] == step for r in looks):
+        log_look(
+            step,
+            "原始单位特征（第 9 步第 5 项，计划 BH 第 1 条）：模型一在真实标签上按年前推，两种模型；输出存 git 以外，不打印任何表现",
+            base.CLOCK_TRAIN,
+        )
+    began = time.strftime("%Y-%m-%d %H:%M:%S")
+    data_in = base.load(base.CLOCK_TRAIN)
+    ext = panel.inputs(data_in)
+    built = features_raw.to_raw(
+        panel.assemble(data_in, ext, base.feats.peer_classes()), ext
+    )
+    data, classes = built["data"], built["classes"]
+    cal = data["tr"].index
+    ev = base.events(data, label, classes)
+    trees, linear = panel.matrices(built, ev)
+    frames = {"logistic": linear, "hgb": trees}
+    m1, timing = walk_models(
+        m1_state(frames, ev, cal, FIRST_ONE),
+        OUT_RAW / "models",
+        f"m1raw_{label}",
+        int(workers),
+    )
+    probs = null_worlds.score_by_year(m1, frames, ev)
+    ref_base = outputs.past_shares(ev, cal)
+    side = eda_a4.tsmom_side(data["tr"], data["rf"]).to_numpy()
+    ref_tsmom = side[ev["p0"].to_numpy(), ev["col"].to_numpy()]
+    for kind, p in probs.items():
+        m1_table(ev, p, m1[kind], cal, ref_base, ref_tsmom).to_parquet(
+            OUT_RAW / f"oos_m1_{label}_{kind}.parquet"
+        )
+    meta = {
+        "label": label,
+        "began": began,
+        "ended": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "commit": head,
+        "workers": int(workers),
+        "clock": base.CLOCK_TRAIN,
+        "raw_columns": list(features_raw.OWN + features_raw.MARKET),
+        "events_sha256": digest(
+            *(ev[c].to_numpy() for c in ("p0", "col", "p1", "y", "uniq"))
+        ),
+        "columns": {k: list(f.columns) for k, f in frames.items()},
+        "fits": timing,
+    }
+    (OUT_RAW / f"run_meta_{label}.json").write_text(json.dumps(meta, indent=1) + "\n")
+    print(
+        f"{label}: raw-unit fit done; outputs in {OUT_RAW.relative_to(ROOT)}",
+        flush=True,
+    )
+
+
 if __name__ == "__main__":
-    {"selftest": selftest, "fit": fit}[sys.argv[1]](*sys.argv[2:])
+    {"selftest": selftest, "fit": fit, "fit-raw": fit_raw}[sys.argv[1]](*sys.argv[2:])
