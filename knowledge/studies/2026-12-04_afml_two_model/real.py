@@ -19,6 +19,8 @@ gets printed: the one real read is stage C (plan s.12 BC).
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/real.py selftest
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/real.py fit <label> [workers]
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/real.py fit-seen <label> [workers]   (plan s.12 BJ)
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/real.py seen-check <label>   (BJ check, amended)
+    PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/real.py selftest-same
 """
 
 from __future__ import annotations
@@ -58,6 +60,22 @@ ROOT = base.HERE.parents[2]
 OUT = ROOT / "data" / "ml_deliverables" / "g55" / "fit"
 OUT_SEEN = OUT.parent / "fit_seen"  # plan s.12 BJ: the seen data's fit
 SEEN_CLOCK = "2025-09-30"  # plan step 7 and s.11: the seen data's clock (loader.py refuses later)
+# plan s.12 BJ, the check as amended after look 31 (lead, 2026-12-06): model two's q and weights
+Q_TOL = 1e-9  # largest |q_seen - q| on a signal scored by a fit for 2021 or earlier
+W_TOL = 1e-12  # relative: weight = one common constant x the training fit's, on every training-set signal to 2021
+SAME_M2 = (
+    "ticker",
+    "t0",
+    "p1",
+    "t1",
+    "side",
+    "meta",
+    "gain",
+    "value",
+    "sigma",
+    "mu",
+    "fit_year",
+)
 LOOKS = base.HERE / "data" / "looks.json"
 FIRST_ONE = model_two.FIRST_ONE  # 2003: model one's first out-of-sample year (plan s.7)
 FIRST_TWO = 2006  # model two's first out-of-sample year (plan s.7)
@@ -350,8 +368,8 @@ def fit(label: str, workers: str = "6") -> None:
 
 
 def fit_seen(label: str, workers: str = "6") -> None:
-    """Plan s.12 BJ: the same fit to the seen data's clock (2025-09-30), once; then the training years must equal
-    the saved training fit to the last bit."""
+    """Plan s.12 BJ: the same fit to the seen data's clock (2025-09-30), once; then the training years must pass the
+    BJ check as amended after look 31 (``same_as_train``)."""
     _fit_run(
         label,
         workers,
@@ -360,22 +378,58 @@ def fit_seen(label: str, workers: str = "6") -> None:
         f"real.py fit-seen {label}",
         "看过的数据（BJ 条）：同一套按年前推接着走到 2025-09-30，模型一 2003–2025、模型二 2006–2025，两种模型；输出存 git 以外，不打印任何表现",
     )
+    seen_check(label)
+
+
+def seen_check(label: str) -> None:
+    """The BJ check on the saved training and seen fits (reads no data and no performance): writes
+    ``same_as_train_<label>.json`` beside the seen fit, or stops at the first item that fails.
+    """
     same = same_as_train(label)
     (OUT_SEEN / f"same_as_train_{label}.json").write_text(
         json.dumps(same, indent=1) + "\n"
     )
     print(
-        f"{label}: the training years equal the training fit to the last bit",
+        f"{label}: the training years pass the BJ check as amended after look 31",
         flush=True,
     )
 
 
-def same_as_train(label: str, train: Path = OUT, seen: Path = OUT_SEEN) -> dict:
-    """Model one's three probabilities (test years to 2021) and model two's q (to 2021) of every event or signal of
-    the training fit, found in the seen fit by (p0, col), equal to the last bit; counts only.
+def year_start_from(tables: list, year: int) -> int:
+    """``walk.year_start`` from the fit tables alone: the calendar position of the first session of ``year``, read
+    off their (p0, t0) and (p1, t1) pairs; the position before it must be a known session of an earlier year.
     """
+    pairs = pd.concat(
+        [
+            pd.DataFrame({"p": t[p].to_numpy(), "d": pd.to_datetime(t[d]).to_numpy()})
+            for t in tables
+            for p, d in (("p0", "t0"), ("p1", "t1"))
+        ]
+    ).drop_duplicates()
+    assert pairs["p"].is_unique, "a calendar position with two dates"
+    at = pairs.set_index("p")["d"]
+    first = int(at[at >= pd.Timestamp(f"{year}-01-01")].index.min())
+    assert (
+        first - 1 in at.index and at[first - 1].year < year
+    ), f"the session before {year}'s first is not known"
+    return first
+
+
+def same_as_train(label: str, train: Path = OUT, seen: Path = OUT_SEEN) -> dict:
+    """Plan s.12 BJ as amended after look 31 (lead, 2026-12-06), on every event or signal of the training fit, found
+    in the seen fit by (p0, col):
+
+    - model one: the three probabilities and the fit year equal to the last bit;
+    - model two: the same ticker, dates, side, label, returns, sigma, mu and fit year; the weight equal to one common
+      constant times the training fit's, within ``W_TOL`` relative, on every signal in the training set of a fit for
+      2021 or earlier (label end before the last such fit's cut; the count checked against that fit's record); and
+      ``|q_seen - q| <= Q_TOL``, NaN where the other is NaN.
+
+    Counts and the largest deviations only.
+    """
+    record = json.loads((train / f"run_meta_{label}.json").read_text())["fits"]
     out = {}
-    for st, cols in (("m1", [f"p_{c}" for c in model.CLASSES]), ("m2", ["q"])):
+    for st in ("m1", "m2"):
         for kind in KINDS:
             a = pd.read_parquet(train / f"oos_{st}_{label}_{kind}.parquet")
             b = pd.read_parquet(seen / f"oos_{st}_{label}_{kind}.parquet")
@@ -389,14 +443,181 @@ def same_as_train(label: str, train: Path = OUT, seen: Path = OUT_SEEN) -> dict:
                 indicator=True,
             )
             assert (m["_merge"] == "both").all(), f"{st} {kind}: a training row missing"
-            for c in [*cols, "fit_year"]:
-                x, y = (
-                    m[k].to_numpy(dtype=float, na_value=np.nan)
-                    for k in (c, f"{c}_seen")
+            same = (
+                [*(f"p_{c}" for c in model.CLASSES), "fit_year"]
+                if st == "m1"
+                else list(SAME_M2)
+            )
+            for c in same:
+                x, y = m[c], m[f"{c}_seen"]
+                equal = pd.array((x == y) | (x.isna() & y.isna()), dtype="boolean")
+                assert equal.fillna(False).all(), f"{st} {kind}: {c} moved"
+            row = {"training_rows": len(a), "seen_rows_to_2021": len(b)}
+            if st == "m2":
+                last = int(a["fit_year"].max())
+                cut = year_start_from([a, b], last) - walk.EMBARGO
+                inside = (m["p1"] < cut).to_numpy()
+                fits = [
+                    r["train_rows"]
+                    for r in record
+                    if (r["stage"], r["kind"], r["year"]) == (f"m2_{label}", kind, last)
+                ]
+                assert fits == [
+                    int(inside.sum())
+                ], f"m2 {kind}: {int(inside.sum())} signals before the cut, the {last} fit had {fits}"
+                w, ws = (m.loc[inside, k].to_numpy(float) for k in ("w", "w_seen"))
+                c = float(np.median(ws[w != 0] / w[w != 0]))
+                off = np.abs(ws - c * w) > W_TOL * np.abs(c * w)
+                assert (
+                    not off.any()
+                ), f"m2 {kind}: {int(off.sum())} training-set weights off one common constant"
+                q, qs = (
+                    m[k].to_numpy(dtype=float, na_value=np.nan) for k in ("q", "q_seen")
                 )
-                assert np.array_equal(x, y, equal_nan=True), f"{st} {kind}: {c} moved"
-            out[f"{st}_{kind}"] = {"training_rows": len(a), "seen_rows_to_2021": len(b)}
+                assert np.array_equal(
+                    np.isnan(q), np.isnan(qs)
+                ), f"m2 {kind}: q scored in one fit only"
+                dq = np.abs(qs - q)[np.isfinite(q)]
+                assert not (
+                    dq > Q_TOL
+                ).any(), f"m2 {kind}: |dq| up to {dq.max():.3g} > {Q_TOL}"
+                row |= {
+                    "last_fit_year": last,
+                    "training_set_signals": int(inside.sum()),
+                    "weight_constant": c,
+                    "weight_max_rel_dev": float(
+                        np.max(np.abs(ws[w != 0] / (c * w[w != 0]) - 1))
+                    ),
+                    "q_rows_moved": int((dq > 0).sum()),
+                    "q_max_abs_diff": float(dq.max()) if len(dq) else 0.0,
+                }
+            out[f"{st}_{kind}"] = row
     return out
+
+
+def selftest_same() -> None:
+    """The amended BJ check on made-up fit tables. Pass: later seen rows, model two's weights times one constant,
+    weights moved outside every training set to 2021, q moved by 1e-11. Fail: model one moved by one bit, a training
+    row missing, a label flipped, q moved by 2e-9, q scored in one fit only, one training-set weight off the
+    constant by 1e-10, a training-set count that is not the fit's record.
+    """
+    rng = np.random.default_rng(7)
+    cal = pd.bdate_range("2019-01-01", "2022-12-30")
+    n = len(cal) - 30
+    p0 = np.arange(n)
+    p1 = p0 + 1 + rng.integers(0, 25, n)
+    t0 = cal[p0]
+    year = t0.year.to_numpy()
+    done = cal[p1] <= pd.Timestamp(
+        "2021-12-31"
+    )  # the training run has only events whose label ended by its clock
+
+    def fit_year(first, to):
+        return pd.array([y if first <= y <= to else pd.NA for y in year], dtype="Int64")
+
+    common = {
+        "p0": p0,
+        "col": p0 % 3,
+        "t0": t0,
+        "p1": p1,
+        "t1": cal[p1],
+    }
+    m1 = pd.DataFrame(
+        common
+        | {f"p_{c}": rng.random(n) for c in model.CLASSES}
+        | {"fit_year": fit_year(2020, 2022)}
+    )
+    m2 = pd.DataFrame(
+        common
+        | {
+            "ticker": np.array(["AAA", "BBB", "CCC"])[p0 % 3],
+            "side": rng.choice([-1, 1], n),
+            "meta": rng.integers(0, 2, n),
+            "gain": rng.normal(size=n),
+            "value": rng.normal(size=n),
+            "sigma": rng.random(n) + 0.5,
+            "mu": rng.normal(size=n) / 100,
+            "w": rng.random(n) + 0.01,
+            "fit_year": fit_year(2021, 2022),
+        }
+    )
+    m2["q"] = np.where(m2["fit_year"].notna(), rng.random(n), np.nan)
+    train = {
+        "m1": m1[done].reset_index(drop=True),
+        "m2": m2[done].reset_index(drop=True),
+    }
+    cut = walk.year_start(cal, 2021) - walk.EMBARGO
+    assert year_start_from([train["m2"]], 2021) == walk.year_start(cal, 2021)
+    rows = int((train["m2"]["p1"] < cut).sum())
+    seen = {"m1": m1.copy(), "m2": m2.copy()}
+    seen["m2"]["w"] = np.where(
+        seen["m2"]["p1"] < cut, 0.995 * m2["w"], 3.0 * m2["w"]
+    )  # a constant inside the 2021 fit's training set, anything outside it
+    seen["m2"]["q"] = m2["q"] + 1e-11
+
+    def check(tables, train_rows=rows):
+        with tempfile.TemporaryDirectory() as tmp:
+            tr, se = Path(tmp) / "train", Path(tmp) / "seen"
+            for folder, t in ((tr, train), (se, tables)):
+                folder.mkdir()
+                for st in t:
+                    for kind in KINDS:
+                        t[st].to_parquet(folder / f"oos_{st}_cash_{kind}.parquet")
+            fits = [
+                {"stage": "m2_cash", "kind": k, "year": 2021, "train_rows": train_rows}
+                for k in KINDS
+            ]
+            (tr / "run_meta_cash.json").write_text(json.dumps({"fits": fits}))
+            return same_as_train("cash", tr, se)
+
+    got = check(seen)
+    assert (
+        got["m2_hgb"]["training_set_signals"] == rows
+        and abs(got["m2_hgb"]["weight_constant"] - 0.995) < 1e-15
+    ), got
+    assert 0 < got["m2_hgb"]["q_max_abs_diff"] < 2e-11, got
+
+    def fails(change, train_rows=rows):
+        tables = {k: v.copy() for k, v in seen.items()}
+        change(tables)
+        try:
+            check(tables, train_rows)
+        except AssertionError:
+            return
+        raise AssertionError(
+            f"the BJ check passed a change it must catch: {change.__doc__}"
+        )
+
+    def one_bit(t):
+        """model one moved by one bit"""
+        t["m1"].loc[0, "p_0"] = np.nextafter(t["m1"].loc[0, "p_0"], 2.0)
+
+    def missing(t):
+        """a training row missing"""
+        t["m1"] = t["m1"].iloc[1:]
+
+    def label(t):
+        """a label flipped"""
+        t["m2"].loc[5, "meta"] = 1 - t["m2"].loc[5, "meta"]
+
+    def q_far(t):
+        """q moved by 2e-9"""
+        i = t["m2"]["q"].first_valid_index()
+        t["m2"].loc[i, "q"] += 2e-9
+
+    def q_one(t):
+        """q scored in one fit only"""
+        i = t["m2"]["q"].first_valid_index()
+        t["m2"].loc[i, "q"] = np.nan
+
+    def weight(t):
+        """one training-set weight off the constant by 1e-10"""
+        t["m2"].loc[0, "w"] *= 1 + 1e-10
+
+    for change in (one_bit, missing, label, q_far, q_one, weight):
+        fails(change)
+    fails(lambda t: None, rows + 1)  # a training-set count that is not the fit's record
+    print("real selftest-same ok")
 
 
 def _fit_run(
@@ -659,6 +880,11 @@ def fit_raw(label: str, workers: str = "6") -> None:
 
 
 if __name__ == "__main__":
-    {"selftest": selftest, "fit": fit, "fit-raw": fit_raw, "fit-seen": fit_seen}[
-        sys.argv[1]
-    ](*sys.argv[2:])
+    {
+        "selftest": selftest,
+        "selftest-same": selftest_same,
+        "fit": fit,
+        "fit-raw": fit_raw,
+        "fit-seen": fit_seen,
+        "seen-check": seen_check,
+    }[sys.argv[1]](*sys.argv[2:])

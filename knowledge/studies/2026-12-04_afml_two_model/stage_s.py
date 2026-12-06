@@ -454,46 +454,8 @@ def selftest() -> None:
                 ], listed
                 for x in listed[1:]:
                     assert len(pd.read_csv(d / x["file"])) > 0, x["file"]
-            # real.same_as_train on made-up fit tables: later seen rows pass, a value moved by one bit fails
-            train, seen = Path(tmp) / "train", Path(tmp) / "seen"
-            train.mkdir()
-            seen.mkdir()
-            for st, cols in (
-                ("m1", [f"p_{c}" for c in outputs.CLASSES]),
-                ("m2", ["q"]),
-            ):
-                for kind in real.KINDS:
-                    a = pd.DataFrame(
-                        {
-                            "p0": [1, 2, 3],
-                            "col": [0, 0, 1],
-                            "fit_year": pd.array([2020, 2021, pd.NA], dtype="Int64"),
-                            **{c: [0.1, 0.2, np.nan] for c in cols},
-                        }
-                    )
-                    later = pd.DataFrame(
-                        {
-                            "p0": [4],
-                            "col": [0],
-                            "fit_year": pd.array([2022], dtype="Int64"),
-                            **{c: [0.5] for c in cols},
-                        }
-                    )
-                    a.to_parquet(train / f"oos_{st}_cash_{kind}.parquet")
-                    pd.concat([a, later], ignore_index=True).to_parquet(
-                        seen / f"oos_{st}_cash_{kind}.parquet"
-                    )
-            same = real.same_as_train("cash", train, seen)
-            assert same["m1_hgb"] == {"training_rows": 3, "seen_rows_to_2021": 3}, same
-            moved = pd.read_parquet(seen / "oos_m2_cash_hgb.parquet")
-            moved.iloc[0, moved.columns.get_loc("q")] = np.nextafter(0.1, 1.0)
-            moved.to_parquet(seen / "oos_m2_cash_hgb.parquet")
-            try:
-                real.same_as_train("cash", train, seen)
-            except AssertionError:
-                pass
-            else:
-                raise AssertionError("a value moved by one bit passed")
+            # real.same_as_train, the BJ check as amended after look 31, on its own made-up fit tables
+            real.selftest_same()
     finally:
         stage_c.FIRST, SEEN_FIRST = keep, keep_seen
     print("stage_s selftest ok")
