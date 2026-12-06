@@ -260,3 +260,13 @@ proposal, and the share report.
   draws (the first wording did not say full width or half-width).
 - **DX85.** Every method, statistic or control comes with its intuition in plain words wherever it is reported; the
   standing list is the section 直觉理解 of `docs/guides/ml_research_literature.md`.
+
+## 15. Decisions of 2026-12-06 (DX86, DX87)
+<!-- 2026-12-06: added by the research lead. -->
+- **DX86.** The research lead works around the clock; the bell also rings at 17:00 SGT (01, 05, 09, 13, 17, 21). The
+  account usage limit stays the only stop (DX76).
+- **DX87.** Whether an ML model can time is read on the book's timing term (Lo's split), with its interval. AUC is a
+  description: within ETF and test year an earlier event's label window is a later event's feature window, so the
+  statistic does not read 0.5 on random-walk prices (0.365 for a 63-day momentum score). It sits next to a
+  random-price reference (the fitted model on sign-flip worlds). The 0.49 to 0.51 line stays the negative control's
+  line. Process text: `docs/guides/ml_research_process.md` (results page item 1, B4, C1, C2).

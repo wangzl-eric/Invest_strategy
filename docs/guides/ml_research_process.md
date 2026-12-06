@@ -5,6 +5,7 @@
 <!-- 2026-12-05: pointer to the literature basis, docs/guides/ml_research_literature.md (DX83). -->
 <!-- 2026-12-06: pointer to the shared deliverable builder, docs/guides/ml_deliverable_builder.md (G51). -->
 <!-- 2026-12-06: large inputs outside git with a manifest (G51b, the lead's decision). -->
+<!-- 2026-12-06: timing skill is read on the book's timing term; AUC is a description with a random-price reference (DX87). -->
 
 How a machine-learning study is run and handed over in this repo: the three research stages (ML EDA, model
 validation, result evaluation; DX80) and the deliverable (the results page, DX79, which contains the DX69 pack).
@@ -76,6 +77,10 @@ The DX69 pack (stacked chart, statistics table, key-event case studies) is secti
      below 0.5 with no leak when the score absorbs earlier years (0.44 in G55), so it is never the headline. For a
      three-class model the AUC of P(+1) minus P(-1) between the +1 and -1 events, plus the one-vs-rest macro AUC.
      Each AUC sits next to the base-rate reference and the shuffled-label value computed the same way (DX82).
+     An AUC within ETF and test year compares an ETF's earlier and later events, and the earlier event's label
+     window is the later event's feature window: on random-walk prices a 63-day momentum score reads 0.365 and its
+     reverse 0.635 (G55). So AUC is a description, never the read of timing skill, and it also sits next to a
+     random-price reference (DX87; stage C2).
    - F1 with precision and recall: macro-F1 and per-class values with the confusion matrix for a multi-class model; for
      a meta-label (bet or no bet) model, F1 at the threshold the plan fixed. (lead) F1 has no natural zero, so each F1
      sits next to two references: the same model on the shuffled labels of the negative control, and a predictor that
@@ -159,6 +164,10 @@ three stages in this order. Each stage ends in a file; the next stage starts whe
   the full model's shuffled-label value as a reference without a line. Before redesigning a failed control, separate
   the candidate causes on synthetic data. Use enough draws that each side of the band (from the null centre to the line) is at least 2.5 standard errors of the
   mean across draws (DX84).
+  A shuffled-label control cuts the link between labels and the price path, so it checks for leaks and cannot see an
+  offset that comes from overlapping label and feature windows: passing it does not make 0.5 the zero point of the
+  real AUC. Before a line is drawn on a statistic, test the statistic itself on random-walk prices with fixed scores
+  (DX87).
 - B5 Importance on noise: permutation importance on shuffled labels gives the noise band; importance is read against it.
 - B6 Two model types, one linear and one tree. A read counts only when both agree.
 - B7 Stop rules are written before the run. A failed control stops the run: no retuning. Fixing an instrument once
@@ -166,9 +175,14 @@ three stages in this order. Each stage ends in a file; the next stage starts whe
 
 **Stage C. Result evaluation** (the one real read). Files: the result tables, `report.md`, the DX79 page.
 - C1 Fixed reading order: model quality (AUC within ETF and test year and pooled, F1 with its references, calibration), importance by
-  family against the noise band, positions, then the book.
+  family against the noise band, positions, then the book. Whether the model can time is read on the book's timing
+  term (Lo's split of the mean return: the part earned by positions moving over time, weights at t against returns
+  at t+1), with its interval and its shuffled-label value; AUC is a description (DX87).
 - C2 Every number sits next to its references: its percentile in the noise world, the shuffled-label value, the
-  no-model baselines of A5, and a random gate with the same keep ratio per side.
+  no-model baselines of A5, and a random gate with the same keep ratio per side. An AUC also sits next to its
+  random-price reference: the fitted model, unchanged, scores worlds in which each day's returns keep their size and
+  get one random sign shared by all instruments. The design, the code and the rule for the number of worlds are
+  fixed before the real fit; the reference runs after it (DX87).
 - C3 Decompose before concluding: fixed tilt against timing (the ETF's mean past score against the rest); long and
   short separately; by year; by asset class.
 - C4 Exposure: compare books at equal gross exposure and at actual positions; a sizing rule is compared

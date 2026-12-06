@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-06: research lead — ML process guide: timing skill is read on the book's timing term, AUC is a description with a random-price reference (DX87)
 # 2026-12-06: RF-TEAM G51d (researcher ml-deliverable-builder) — G50's input hash stays put on rebuild (daily.csv.gz with no gzip time, PP-126); the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line (PP-127); no card, no trial
 # 2026-12-06: RF-TEAM G51c (researcher ml-deliverable-builder) — the ML page at G55's size: curves packed to a stated step, the per-underlying view at weekly points with every field for every book, 6,902 KB against the 10,000 KB cap; no card, no trial
 # 2026-12-06: RF-TEAM G51b (researcher ml-deliverable-builder) — builder gaps found by G55's wiring: base-rate reference fixed per AUC stratum (DX82, refused if it moves), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest; schema stays ml_deliverable/1; no card, no trial
@@ -3467,6 +3468,20 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/guides/ml_research_literature.md` (three entries), `CLAUDE.md`, this tracker. No study data read beyond G50's
   committed outputs; no model fit.
 - Status: COMPLETE (PR open, not merged; the lead merges)
+
+### 2026-12-06 — ML process guide: timing skill read on the timing term, AUC descriptive (research lead; owner decision DX87)
+- G55's researcher found (plan s.12 AV, synthetic random walks only) that the AUC within ETF and test year does not
+  read 0.5 without predictability: an earlier event's label window is a later event's feature window (63-day momentum
+  score 0.365, its reverse 0.635). The shuffled-label control cannot see this. The owner agreed ("可以", 2026-12-06
+  11:05 SGT) to the lead's recommendation, which settles DX82 item 6: the read of whether a model can time is the
+  book's timing term (Lo's split) with its interval; AUC is a description next to a random-price reference (the
+  fitted model, unchanged, on sign-flip worlds; design, code and the number-of-worlds rule fixed before the real fit).
+  The 0.49 to 0.51 line stays the negative control's line. No pass line added or changed.
+- Files modified: `docs/guides/ml_research_process.md` (results page item 1, B4, C1, C2),
+  `docs/guides/ml_research_literature.md` (three intuition entries, one own-choice row, one weakness),
+  `docs/plans/2026-12-01_research_team_design.md` (section 15: DX86, DX87); the researcher manual outside the repo
+  carries the same process text. No study data read; no model fit.
+- Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

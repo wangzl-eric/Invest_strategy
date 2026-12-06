@@ -1,6 +1,7 @@
 # Literature basis for the ML research process
 
 <!-- 2026-12-05: created by researcher ml-lit-basis for the research lead (owner decision DX83). Every citation was checked against its source on 2026-12-05. -->
+<!-- 2026-12-06: DX87 entries by the research lead: the real AUC's zero point, the random-price reference, the timing term as the read of timing skill. -->
 
 The ML process in [ml_research_process.md](ml_research_process.md) (DX69, DX79, DX80, DX82) is built from parts that
 come from the literature: triple-barrier and meta-labels, uniqueness weights, purged validation, permutation
@@ -50,6 +51,8 @@ step number or letter.
 - **为什么按块打乱。** 行情有连续性，同一个月里的标签彼此相似。逐日打乱会把这种连续性也打碎，对照就比真实数据"容易"。所以按 21 天整块搬动，块内保持原样。
 - **为什么 AUC 在"ETF × 年"内算。** 把不同 ETF、不同年份的打分混在一起排名，会把"哪只 ETF、哪一年整体偏高"也算进预测能力里。前两版负对照就栽在这里：一个只知道各 ETF 历史上碰率的预测器，本应读 0.5，合并计算却读 0.444。只在同一只 ETF 的同一年内比较，这个假象就消失了。好比比较各班学生成绩时先在班内排名，否则比的是哪个班的卷子容易。
 - **`etf_effect` 为什么不进对照模型。** 这一列是"这只 ETF 过去标签的上碰率"，本身就是用标签造出来的。标签打乱后它仍然带着打乱后的标签信息，会把零点拉偏。所以对照里拿掉它，另用代码检查证明它从不使用未来的标签。
+- **为什么真实 AUC 不拿 0.5 当零点（DX87）。** 在同一只 ETF、同一年里比较前后两个样本时，前一个样本“之后 21 天”的走势，正好落在后一个样本“过去 21 到 252 天”的特征里。前一个样本涨了，后一个样本的过去收益就偏高。所以哪怕价格是纯随机游走，按过去 63 天收益打分也读 0.365，反过来打分读 0.635。好比两场考试共用了一部分题目，两场的分数自然连在一起，不能再当作两次独立的考试。打乱标签的负对照切断了标签和走势的联系，看不见这个偏移，所以它只查泄漏。
+- **随机价格参照线（DX87）。** 把每天所有 ETF 的涨跌一起乘同一个随机的正负号：每天波动多大不变，方向变成抛硬币，过去的走势对以后不再有任何信息，而上面说的重叠照样存在。把真实数据上拟合好的模型原样拿去给这些假世界打分，读出的 AUC 就是这个模型自己的零点。合成数据上，一个没有任何本事的树模型在数据本身读 0.585，在 10 个假世界里平均读 0.586。真实 AUC 和这条线比，不和 0.5 比。
 - **植入信号对照。** 往数据里加一列我们自己造的、强度已知的假信号，看流程能不能找出来。强度 IC 0.05 的假信号 20 次里找到 20 次，说明这个强度的真信号不会被漏掉；强度为 0 的 20 次里误报 0 次，说明流程不会无中生有。日期层面 IC 0.10 的只找到 15 次和 14 次，低于 16 次的线，所以"市场状态"类的读数一律标"低于检出能力"。好比验钞机出厂前先拿真钞和假钞各试 20 张。
 - **每侧至少 2.5 个标准误（抽多少次）。** 抽样次数少，平均值自己就会晃。线到 0.5 的距离是 0.01，要求它至少是平均值晃动幅度的 2.5 倍，否则流程即使没问题也常常因为运气出线。抽 20 次时只有 1.5 倍，抽 60 次时是 2.6 倍。
 
@@ -62,6 +65,7 @@ step number or letter.
 **结果评估**
 
 - **静态倾斜和择时（Lo 分解）。** 组合赚钱有两个来源：一直多拿长期上涨的资产（倾斜），或者在对的时候加仓、减仓（择时）。前者买指数就能得到，后者才是模型的本事，所以要分开报。
+- **会不会择时，读组合的择时项（DX87）。** 仓位在 t 日收盘定好，乘的是 t+1 日的收益，不拿两个样本互相比，所以没有上面说的重叠。G55 里打乱标签后，择时部分的夏普均值是 0.03 到 0.05（线是 0.25）。“模型有没有择时本事”以它和它的区间为准，AUC 只作描述。
 - **和同敞口、同贝塔的基准比。** 一个平均七成仓位做多的策略，在牛市里本来就该赚钱。要和"同样仓位的 SPY 加现金"比，才知道模型有没有多做出什么。
 - **不只看夏普。** 夏普高但偶尔大亏的策略，和夏普略低但回撤小的策略，前者未必更好。所以夏普和最大回撤、Calmar、尾部指标一起报。
 
@@ -164,6 +168,7 @@ step number or letter.
 | 20 shuffles for B5 | B5; G55 plan item AL (4) | The first 20 of the same 60 shuffles; the plan gives no reason (B5 on these 20 was estimated at about 10.8 hours of machine time). |
 | Each side of the band must be at least 2.5 standard errors of the mean across draws | B4 (DX82, reworded by DX84) | Written into the guide with DX82; no derivation. The first wording ("the band is at least 2.5 standard errors wide") did not say full width or half-width: as the full width, 20 draws already met it (3.0 standard errors); as the half-width, a standard deviation of 0.030 across draws needs about 57 draws, and the 60 that were run give 2.6. DX84 (2026-12-05) fixed the wording to the half-width, the reading the 60 draws followed. |
 | AUC within ETF and test year | B4, C1 (DX82) | From G55's diagnosis (plan items Y, Z, AB and the AC addendum): pooling an ETF's test years lets an expanding-window score absorb earlier years, so a predictor that knows only past hit rates reads 0.44 with no leak. Per-fold and covariate-adjusted AUCs are in the literature (Parker et al.; Forman and Scholz; Janes and Pepe); the choice of strata and the uniqueness weights are ours. |
+| The real AUC is read against a random-price reference; timing skill is read on the book's timing term | B4, C1, C2 (DX87); G55 plan items AV, AX | From G55's test on random walks (plan AV): within ETF and test year an earlier event's label window is a later event's feature window, so a fixed 63-day momentum score reads 0.365 with no predictability. The sign-flip worlds (one random sign a day, shared by all ETFs) and scoring them with the fitted model unchanged are our own construction; no source has been checked for them. The split into a static and a timing part is Lo (2008), above. |
 | `etf_effect` left out of the negative control's model | B4 (DX82); G55 plan item AL (2) | A feature built from past labels that updates within a stratum can pull the null centre below 0.5 by itself (plan AC addendum; not measured). It is covered instead by a code check and a tamper test, and the full model's shuffled-label value is reported with no line. No paper prescribes this. |
 | Shrink the Sharpe ratio, then scale by the ETF's volatility | L-drift; G55 plan section 12 A | Shrinking mean returns toward the class mean would impose the bond class's drift on short bonds with about 1% volatility (worked example in the plan), so the shrinkage is done in σ units and multiplied back by the ETF's own pre-$t_0$ σ. Parts are in the literature (Merton: the mean is imprecise and the variance precise; Stein-type shrinkage); shrinking Sharpe ratios toward a peer mean has no checked source. |
 | L-drift as a label | DX73; G55 plan step 2 | No paper defines it. It combines the triple barrier (AFML 3.4), the mean-adjusted returns of event studies (Brown and Warner), Stein-type shrinkage of that mean (James and Stein, Efron and Morris, Jorion) and the static-against-timing split (Lo 2008), with the historical mean as the bar a timing signal must beat (Welch and Goyal; Campbell and Thompson; Huang et al.). |
@@ -197,6 +202,9 @@ step number or letter.
 - **The AUC literature assumes independent cases.** Parker et al., Forman and Scholz and Janes and Pepe work with
   independent samples. Our strata hold overlapping labels and few events per ETF and year; the variance of the
   uniqueness-weighted stratified AUC is not derived, and strata lacking a class are skipped, which selects strata.
+- **The random-price reference is incomplete.** In a sign-flip world VIX, the BAA spread and the dollar keep their
+  real values and no longer match the world's own price path, so the part of the offset a model takes through them is
+  not in the reference (G55 plan AX). The timing term has no such gap; it is the main read of timing skill (DX87).
 - **The shuffled-label null keeps each ETF's base rate.** It is a base-rate null, not pure noise; importance bands for
   the asset-class and `etf_effect` families include base-rate information (G55 plan, B5 note).
 - **Calibration has no checked source here.** DX79 asks for calibration wherever a probability sets the size; the
