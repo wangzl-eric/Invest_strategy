@@ -1278,6 +1278,13 @@ def test_g50_tear_sheets_are_stamped_and_refuse_a_changed_byte(tmp_path, sheet):
     assert hashlib.sha256(original).hexdigest() == legacy.OLD_PAGES[rel].sha256
     assert block.count("\n") == 7 and f">{OLD_BANNER}</div>" in block
     assert all(ok for _, ok, _ in legacy.check_old_page(rel, root))
+    # the sheets' floated columns leave <body> short, so only their mark adds flow-root (the banner then stays on
+    # screen); G49's and G50's pages, merged in #220, keep their mark as it was
+    assert "body{display:flow-root}" in block
+    assert {p for p, e in legacy.OLD_PAGES.items() if e.flow_root} == {
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_{s}.html"
+        for s in ("trend_gate_hgb", "reversion_gate_logistic")
+    }
     # refused: one byte of the sheet changed, before or after the mark
     page = root / rel
     page.write_bytes(data.replace(b"Tearsheet", b"Tearsheat", 1))

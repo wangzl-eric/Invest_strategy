@@ -3542,6 +3542,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `git diff --numstat`: `7 0` for each; deleting the added lines gives the committed bytes (checked with git and
   shasum); a second run changes nothing. `lead deliverable` on G50's folder: 18 of 18 (three files, six items each).
 - Tests: one accept and one refusal (a changed byte, before or after the mark) per tear sheet.
+- Browser check found the banner scrolling away on the tear sheets: QuantStats floats its two columns, so `<body>` is
+  162 px tall on a 4,900 px page and a sticky banner cannot leave it. Their entries set `flow_root`, which adds
+  `body{display:flow-root}` to the mark's style line (still seven added lines); the banner then stays on screen, all
+  7,020 and 8,798 elements keep their position and size (browser, 1024 px), and the page gains 10 px of blank space at
+  the bottom. G49's and G50's pages (merged in #220) keep their mark as it was.
 - Files modified: `alpha_research/backtests/reporting/ml_deliverable/{legacy,__init__}.py`, the two tear sheets,
   `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`, `docs/guides/ml_research_process.md`
   (above `## Backtest deliverables`), `CLAUDE.md`, this tracker.

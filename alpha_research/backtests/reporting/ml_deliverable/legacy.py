@@ -256,7 +256,10 @@ _STUDY = G50.relative_to(REPO).as_posix()
 class OldPage:
     """A page made before the builder, as committed: its bytes' SHA-256, the commit and time that added it, the rows
     of the study's look log its numbers come from, the part of the data it read that was already seen, and the page's
-    own sticky bars (moved below the banner)."""
+    own sticky bars (moved below the banner). ``flow_root``: the page's columns are floats its ``<body>`` does not
+    contain (QuantStats: ``<body>`` is 162 px tall on a 4,900 px page), so a sticky banner would scroll away with
+    that short box; the mark then adds ``body{display:flow-root}``, which only makes ``<body>`` contain them.
+    """
 
     path: str
     sha256: str
@@ -266,6 +269,7 @@ class OldPage:
     looks_file: str
     seen: str
     sticky: Tuple[str, ...]
+    flow_root: bool = False
 
 
 #: the only pages that may carry the old-page mark (G51e): G49's and G50's real pages and G50's two QuantStats tear
@@ -305,6 +309,7 @@ OLD_PAGES: Dict[str, OldPage] = {
             looks_file=f"{_STUDY}/data/looks.json",
             seen="2022-01 至 2025-09",
             sticky=(),
+            flow_root=True,
         )
         for name, sha in (
             (
@@ -403,8 +408,11 @@ def mark_block(entry: OldPage, looks: List[Look]) -> str:
     style = (
         "#source-banner{position:sticky;top:0;z-index:20;margin:0 0 10px;padding:7px 16px;font-size:14px;"
         "font-weight:600;color:#fff;background:#1e3a5f;text-align:center;line-height:1.5}"
-        + (f"{sticky}{{top:var(--banner-h,36px)}}" if sticky else "")
     )
+    if sticky:
+        style += f"{sticky}{{top:var(--banner-h,36px)}}"
+    if entry.flow_root:
+        style += "body{display:flow-root}"
     script = (
         '(()=>{const b=document.getElementById("source-banner"),'
         'f=()=>document.documentElement.style.setProperty("--banner-h",b.offsetHeight+"px");'

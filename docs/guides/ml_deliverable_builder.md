@@ -446,7 +446,13 @@ normal-model diagnostics) to real results already read, and change a page the ow
 - `legacy.OLD_PAGES` lists exactly these four files, each with the SHA-256 and commit of the file as committed (all
   byte-identical to the versions merged on 2026-12-04, PR #204 and PR #205), the look rows it comes from (2 and 3,
   commit c5dab54, cutoff 2025-09-30) and the already-seen part of its data (2022-01 to 2025-09). The tear sheets have
-  no sticky bar of their own; their `<body onload="save()">` line is followed by the same seven lines.
+  no sticky bar of their own; their `<body onload="save()">` line is followed by the same seven lines. Their two
+  columns are floats that `<body>` does not contain (`<body>` is 162 px tall on a 4,900 px page), and a sticky banner
+  cannot leave its parent's box, so it would scroll away after the first 160 px. Their entries set `flow_root`, which
+  adds `body{display:flow-root}` to the mark's style line: `<body>` then contains its columns, and the banner stays on
+  screen. Checked in the browser at 1024 px: all 7,020 and 8,798 elements keep their position and size, and the only
+  change is 10 px more blank space at the very bottom, where `<body>`'s own 30 px margin now sits below the columns.
+  G49's and G50's pages keep their mark as merged.
 - `mark-old <page>` adds seven whole lines right after the line that opens `<body>`: a first and a last comment line,
   `<meta name="data-source" content="real">`, a JSON block (`id="data-source"`: the look rows, their commit and cutoff,
   the original hash and commit), the banner's style (it also moves the page's own sticky bar below the banner), the
