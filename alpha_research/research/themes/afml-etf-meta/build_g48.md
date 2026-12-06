@@ -52,16 +52,27 @@ The full triage took 238 minutes, against G48's 4-hour cap, so G48 re-runs a see
   | w 2, k 2 | (b), side read, (c), window to 2021 |
   | w 3, k 3 | (b), side read, window to 2021 |
   | w 4, k 4 | (b), side read, (c), window to 2021 |
-  | w 59, k 0 | (b) and null checks on a strength-0 world from the 40-59 range |
+  | w 59, k 0 | (b), null checks and window to 2021 on a strength-0 world from the 40-59 range (G46 ran (c) on worlds 0-39 only) |
 
   Together the six tasks cover every part, both primaries, both models and every grid step: 6 of 220 tasks, about 25 CPU minutes, run on 3 workers with nothing else heavy beside them.
+- **Also compared (amendment, 2026-12-07, before any run).** Each task's null draws (`.npz`, 100 per gate and scope) bit for bit, and each task's settings against the stored ones. Every bound function goes through a call counter, so the output shows the package actually ran.
+- **Equivalence step (amendment, 2026-12-07, before any run).** G46's final run used the whole-window side read only (lead's call B), so the six tasks never reach some pieces. These are compared directly, study code against the package, on G46's world 0 (synthetic), before any binding:
+  - purged folds (only the dropped 5-fold side read calls them);
+  - dollar bars (only part (a) calls them; here on synthetic prices x made-up volume);
+  - G49's loop uniqueness (only part (a) and G46's selftest call it);
+  - bet size and the within-group shuffle (G49's book code, not called by the triage);
+  - the past-only cutoff against its brute force, and the rotation;
+  - plus CUSUM, labels on both sides, fracdiff and the first out-of-sample year.
+
+  Exact equality everywhere, with one exception: G49's loop uniqueness equals the package only up to summation order (prefix sums against a mean of 1/c), so it is held to G46's own selftest tolerance (rtol 1e-12, atol 1e-14). The package equals the triage's `uniqueness_fast` bit for bit. A difference is reported to the lead, like the subset.
+- **Part (a) is not re-run.** It reads real data to 2021-12-31 (counts only). It is not a per-world row, its numbers enter the reads from the stored `real.json`, and it uses G49's loop uniqueness, which the package matches only up to summation order. The equivalence step covers its pieces on synthetic data.
 - **Checks, row for row.**
   1. Each re-run row, written by G46's own writer (`write_worlds_csv`, 6 significant digits), equals the committed `triage_g46_worlds.csv.gz` row with the same (part, w, k, primary, model, scope), field by field as text.
   2. Each re-run row equals the stored full-precision row (`data/planted_runs/g46/tasks/w*_k*.json`), bit for bit, on every field.
   3. The row counts per task are equal.
 - **Reads, rebuilt by the package.** The triage's `reads` runs with the package's `centred`, `wilson`, `above_nominal` and `probit_min_effect` bound in.
   1. From the stored full-precision rows of all 220 tasks, the result must equal `triage_g46.json`, `env` and `run_log` aside. Settings are taken from the JSON's own `settings` block.
-  2. From the committed CSV, which is all a reader outside this machine has: every count, pass and verdict must equal the JSON, and every float must agree to the CSV's 6 significant digits. The CSV does not carry `hold_free_names`, so its single value (a count) is taken from the JSON.
+  2. From the committed CSV, which is all a reader outside this machine has: every count, pass and verdict should equal the JSON, and floats should agree to about the CSV's 6 significant digits. The CSV does not carry `hold_free_names`, so its single value (a count) is taken from the JSON. Amendment (2026-12-07, before any run): read 2 is a reader's check, not a stop. Rounding to 6 significant digits moves means and fitted values in their last digits, and a Z within rounding of a bar could move one pass. I report every count, pass or verdict that differs and the largest float gaps.
 - **Determinism and tolerance, fixed before the run.**
   - Neither model is random: logistic regression uses lbfgs, and HGB runs with `early_stopping=False` and `random_state=0` (no subsampling).
   - Threads are pinned to 1, as in G46.
@@ -81,4 +92,5 @@ The full triage took 238 minutes, against G48's 4-hour cap, so G48 re-runs a see
 
 | Step | When (SGT) | Commit | Result |
 |---|---|---|---|
-| Plan | 2026-12-07 | (this commit) | committed and pushed before any run |
+| Plan | 2026-12-07 | 44bf627 | committed and pushed before any run |
+| Package, tests, driver; plan amended (equivalence step, null draws, read 2 a reader's check) | 2026-12-07 | (this commit) | committed and pushed before any run; 38 unit tests pass |
