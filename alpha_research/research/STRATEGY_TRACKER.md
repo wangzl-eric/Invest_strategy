@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G46 (researcher afml-etf-meta) — AFML meta-label triage on the 104 core ETFs (synthetic worlds; real data to 2021-12-31 only for unconditional statistics and the worlds' shape): both primaries meet stop condition 1 (centred power at the halved prior: trend 0/40 and 1/40, fade 3/40 each), so G47 gets no card; G48 runs next; no card, no trial
 # 2026-12-07: RF-TEAM G51e-b (researcher ml-deliverable-builder) — G50's two QuantStats tear sheets keep every byte and gain the same real-run mark (7 added lines each); no card, no trial
 # 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; G49/G50's pages of 2026-12-04 keep every byte and gain the mark (7 added lines each); no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — the seen data 2022-01..2025-09 read once (looks 31-33, the BJ check amended by the lead after look 31): the same answer as the training period; report.md section 8; no card, no trial
@@ -3699,3 +3700,37 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - Next: the lead recounts and merges #208.
 - Files modified: knowledge/studies/2026-12-04_afml_two_model/{plan.md,eda_ml.md,controls.md,report.md,study.yaml,outputs.py,null_worlds.py,panel.py,features_e.py,features_raw.py,negative_dx82.py,real.py,real_importance.py,stage_c.py,stage_c_add.py,stage_s.py,data/looks.json,data/stage_c/*,data/stage_c_add/*,data/stage_s/*,data/controls_items*.csv,data/controls_planted_m2*.csv,data/controls_dx82*.csv,data/controls_b5*.csv,deliverable/*}, knowledge/studies/INDEX.md, docs/guides/ml_research_literature.md
 - Status: [COMPLETE] (the lead merges)
+
+## AFML meta-label triage (theme afml-etf-meta, G46, DX66-DX67)
+
+### 2026-12-06 — RF-TEAM G46: triage plan, code and the real-data step (researcher afml-etf-meta; non-trial, no card, no trial slot)
+- The question: before any card, can the test a card would use (`signals condition`'s delta IC) tell a real take/skip skill from noise on the 104 core ETFs? It is asked for two fixed primaries, trend with a 21-session vertical barrier (DX66) and a Bollinger fade with 5 sessions (DX67), once drift is taken out, at the effect the house record makes plausible. No real forward return is paired with a score, so nothing is a look or a trial.
+- The plan was committed and pushed before any run (9143941):
+  - G49's pipeline imported unchanged;
+  - a quantile gate per ETF × side, a side-matched rotation null, and a bar centred on the pipeline's own strength-0 worlds;
+  - honest n from the ledger: trend $p^*$ 0.0335, fade 0.00957;
+  - the prior from G49, halved: trend 0.508, fade 0.527;
+  - stop rules.
+- Code and a made-up-data selftest came next (8e1f539). Run 2 on the lead's go read real data to 2021-12-31, unconditional statistics only:
+  - 45,346 trend and 16,422 fade trades;
+  - uniqueness 0.547 and 0.982, long share 0.669 and 0.536;
+  - CUSUM event bars about 100 times closer to normal per bar than daily bars (Jarque-Bera per bar 0.032 against 3.55);
+  - break-even lift with both drift terms 0.023% a trade (trend) and 0.001% (fade).
+- The lead's call: walk-forward by year, a cutoff from the past only, side reads and PP-130 source labels. It was written into the plan before run 3.
+- Files: alpha_research/research/themes/afml-etf-meta/{theme.yaml,triage_g46.md,triage_g46.py}
+- Status: [IN PROGRESS] (continued 2026-12-07)
+
+### 2026-12-07 — RF-TEAM G46: the lead's call B, runs 3 to 5, both primaries meet stop condition 1 (researcher afml-etf-meta; no card, no trial)
+- Timing on a made-up panel: the main set projected to 176 minutes at full counts and 129 at the floors, so the run stopped as planned. The lead chose B: the full 60/40/40 counts plus the whole-window side read, purged 5-fold out, and a hard stop at 240 minutes. B was written into plan s.9 before run 3 (9ebfc70).
+- Runs 3 and 4 ran 00:25 to 04:23 SGT under `caffeinate -i`: 238 minutes, exit 0. Run 5 read them.
+- Result: no card for either primary (G47).
+  - Centred power at the halved prior is 0/40 and 1/40 for trend (0.508) and 3/40 for each fade model (0.527; upper bound 0.199).
+  - One step up, at a planted 0.562, the fade passes in 39 and 40 of 40 worlds.
+  - 0.20 power needs a within-side AUC of 0.521 on trend (HGB) and about 0.53 on the fade.
+- The instruments held. The tilt null check passes, and the recorded test is near nominal with the quantile gate, so there is no hold. Three lessons for G48:
+  - A no-skill long tilt passes the recorded test in 33 of 60 trend worlds.
+  - The rotation null is 1.7 to 3.0 times too narrow for clustered gates and for the models, so the bar must be centred.
+  - Adding shorts takes the old daily design from 0.475 to 0.875 power at an AUC of 0.550.
+- Step fix after run 4, reads only: stop rule 1 had read the fade at grid step 1 (0.515). The code now takes each primary's own step and asserts it against plan s.5. Only the stop block changed, and the verdict is the same. The fade's planted AUC landed off target at steps 1, 3 and 4; both values are reported.
+- Files: alpha_research/research/themes/afml-etf-meta/{triage_g46.md,triage_g46.py,triage_g46.json,triage_g46_worlds.csv.gz}, alpha_research/research/STRATEGY_TRACKER.md
+- Status: [COMPLETE] (the lead merges; G48 next)
