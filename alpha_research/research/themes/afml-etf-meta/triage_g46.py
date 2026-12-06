@@ -97,6 +97,7 @@ GRID = {
     "reversion": [0.500, 0.515, 0.527, 0.554, 0.580],
 }
 HALVED, PRIOR = 1, 2  # grid steps of the halved prior and the prior
+N_EXTRA = 40  # stop rule 1: worlds added once at the halved prior when 0.20 lies inside the Wilson interval
 KAPPA_GRID = [0.0, 0.01, 0.02, 0.04, 0.08, 0.15, 0.3, 0.5]
 KAPPA_MAX = 0.5
 PILOT_WORLDS = [10_000 + i for i in range(4)]  # the pilot's own seeds
@@ -1421,7 +1422,10 @@ def centred(df: pd.DataFrame, z_star: float, k_steps: list, n0: int, n: int) -> 
     for k in k_steps:
         if k == 0:
             continue
-        zk = df[(df["k"] == k) & (df["w"] < n)]["Z"].dropna().to_numpy()
+        nk = (
+            n[int(k)] if isinstance(n, dict) else n
+        )  # stop rule 1 may add worlds at one step
+        zk = df[(df["k"] == k) & (df["w"] < nk)]["Z"].dropna().to_numpy()
         if not len(zk):
             continue
         hits = int((zk > bar).sum())
@@ -1439,8 +1443,23 @@ def centred(df: pd.DataFrame, z_star: float, k_steps: list, n0: int, n: int) -> 
 
 
 def reads(
-    df: pd.DataFrame, a: dict | None, pilot: dict | None, n0: int, n: int, n_c: int
+    df: pd.DataFrame,
+    a: dict | None,
+    pilot: dict | None,
+    n0: int,
+    n: int,
+    n_c: int,
+    extra: dict | None = None,
 ) -> dict:
+    """(b)-(e) and the stop reads. ``extra`` maps a primary to the step where stop rule 1 added N_EXTRA worlds;
+    only that primary's read at that step uses them (the bar stays)."""
+
+    def n_for(p: str) -> dict:
+        return {
+            k: n + N_EXTRA if (extra or {}).get(p) == k else n
+            for k in range(1, len(GRID[p]))
+        }
+
     out: dict = {
         "b": {},
         "null_checks": {},
@@ -1466,6 +1485,7 @@ def reads(
     for p in walk.PRIMARIES:
         zs = Z_STAR[p]
         ps = P_STAR[p]
+        n_p = n_for(p)
         bp = b[b["primary"] == p]
         out["b"][p] = {}
         for m in MODELS:
@@ -1487,11 +1507,11 @@ def reads(
                         "S_mean": float(d0["S"].mean()),
                         "S_sd": float(d0["S"].std(ddof=1)),
                     },
-                    "centred": centred(d, zs, sorted(d["k"].unique()), n0, n),
+                    "centred": centred(d, zs, sorted(d["k"].unique()), n0, n_p),
                     "by_step": {},
                 }
                 for k in sorted(d["k"].unique()):
-                    dk = d[(d["k"] == k) & (d["w"] < (n0 if k == 0 else n))]
+                    dk = d[(d["k"] == k) & (d["w"] < (n0 if k == 0 else n_p[int(k)]))]
                     read["by_step"][int(k)] = {
                         "target_auc": GRID[p][int(k)],
                         "planted_auc": float(
@@ -1555,7 +1575,9 @@ def reads(
                 if not c:
                     continue
                 d = bp[(bp["model"] == m) & (bp["scope"] == s)]
-                d = d[d["w"] < np.where(d["k"] == 0, n0, n)]
+                d = d[
+                    d["w"] < np.array([n0 if k == 0 else n_p[int(k)] for k in d["k"]])
+                ]
                 x = np.array([GRID[p][int(k)] - 0.5 for k in d["k"]])
                 y = (d["Z"].to_numpy() > c["bar"]).astype(float)
                 out["e"][p][m][s] = probit_min_effect(x, y)
@@ -1605,6 +1627,7 @@ def reads(
             "near_the_line": bool(near),
             "hold_rule_5": bool(hold),
             "null_check_failed": bool(null_fail),
+            "extra_worlds_at_step": (extra or {}).get(p),
         }
     # side reads, pooled scope: the whole-window cutoff on the walk-forward probabilities; purged 5-fold
     out["side_reads"] = {}
@@ -1625,7 +1648,7 @@ def reads(
                     "rate": fp / max(len(d0), 1),
                     "binomial_p_vs_p_star": above_nominal(fp, len(d0), P_STAR[p]),
                 },
-                "centred": centred(d, Z_STAR[p], steps, n0, n),
+                "centred": centred(d, Z_STAR[p], steps, n0, n_for(p)),
                 "model_auc_by_step": {
                     int(k): float(
                         ((d[d["k"] == k]["auc_L"] + d[d["k"] == k]["auc_S"]) / 2).mean()
@@ -2008,8 +2031,10 @@ def timing_rule(workers: int) -> dict:
     }
 
 
-def planned() -> dict:
-    """The counts and side reads the timing rule chose (s.4). Power and reads refuse to run without them."""
+def planned(lead_call: str | None = None) -> dict:
+    """The counts and side reads the timing rule chose (s.4). Power and reads refuse to run without them, unless
+    the timing rule stopped the run and the lead's call (s.9 row 1b) is passed with explicit counts.
+    """
     st = OUT / "selftest" / "selftest.json"
     dec = (
         json.loads(st.read_text()).get("timing", {}).get("decision")
@@ -2020,7 +2045,7 @@ def planned() -> dict:
         raise SystemExit(
             "no timing decision: run `selftest` with timing first (plan s.4)"
         )
-    if dec["stop"]:
+    if dec["stop"] and not lead_call:
         raise SystemExit(f"the timing rule stopped the run (plan s.4): {dec}")
     return dec
 
@@ -2100,7 +2125,14 @@ def cmd_pilot(workers: int) -> None:
 
 
 def cmd_power(
-    workers: int, n0: int, n: int, n_c: int, window: bool, extra: str | None, side: str
+    workers: int,
+    n0: int,
+    n: int,
+    n_c: int,
+    window: bool,
+    extra: str | None,
+    side: str,
+    lead_call: str | None,
 ) -> None:
     from core.universe import TradableRegistry
 
@@ -2122,7 +2154,7 @@ def cmd_power(
     ]
     if extra:
         k_extra = int(extra)
-        steps = [(w, k_extra) for w in range(n, n + 40)]
+        steps = [(w, k_extra) for w in range(n, n + N_EXTRA)]
     for w, k in steps:
         kap = {p: pilot[p]["kappa"][str(k)] for p in walk.PRIMARIES}
         # stop rule 5: a point the pilot cannot reach is dropped for that primary (reads skip it); the world is
@@ -2163,11 +2195,14 @@ def cmd_power(
         n_c=n_c,
         extra_step=extra,
         side=side,
+        lead_call=lead_call,
         hold_free_names=int(sum(hold_free)),
     )
 
 
-def cmd_reads(n0: int, n: int, n_c: int) -> None:
+def cmd_reads(
+    n0: int, n: int, n_c: int, extra: dict, side: str, lead_call: str | None
+) -> None:
     rows = []
     for fp in sorted((OUT / "tasks").glob("w*_k*.json")):
         rows += json.loads(fp.read_text())["rows"]
@@ -2188,7 +2223,7 @@ def cmd_reads(n0: int, n: int, n_c: int) -> None:
     runlog = (
         [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
     )
-    r = reads(df, real["a"] if real else None, pilot, n0, n, n_c)
+    r = reads(df, real["a"] if real else None, pilot, n0, n, n_c, extra)
     timing = selftest_json.get("timing")
     out = {
         "goal": "G46",
@@ -2212,6 +2247,12 @@ def cmd_reads(n0: int, n: int, n_c: int) -> None:
             "fracdiff_d": D,
             "real_clock": REAL_CLOCK,
             "synthetic_end": SYN_END,
+            "warm": WARM,
+            "side_reads": side,
+            "extra_worlds": {
+                p: {"step": k, "worlds": N_EXTRA} for p, k in extra.items()
+            },
+            "lead_call": lead_call,
         },
         "honest_n": {"source": SOURCE_LEDGER, **HONEST},
         "a": {**real["a"], "source": SOURCE_REAL} if real else None,
@@ -2257,6 +2298,16 @@ def main() -> None:
         default=None,
         help="stop rule 1: 40 more worlds once at this step",
     )
+    ap.add_argument(
+        "--extra-for",
+        default="",
+        help="reads: primaries (comma list) for which stop rule 1 added worlds at the halved prior",
+    )
+    ap.add_argument(
+        "--lead-call",
+        default=None,
+        help="the lead's call after a timing stop (plan s.9 row 1b); counts and --side are then explicit",
+    )
     a = ap.parse_args()
     if a.cmd == "selftest":
         print(json.dumps(selftest(not a.no_timing, a.workers), indent=1, default=float))
@@ -2265,15 +2316,23 @@ def main() -> None:
     elif a.cmd == "pilot":
         cmd_pilot(a.workers)
     else:
-        dec = planned()
+        dec = planned(a.lead_call)
+        if dec["stop"] and (None in (a.n0, a.n, a.n_c) or a.side is None):
+            raise SystemExit(
+                "after a timing stop the lead's call sets the run: pass --n0, --n, --n-c and --side"
+            )
         n0 = a.n0 if a.n0 is not None else dec["N0"]
         n = a.n if a.n is not None else dec["N"]
         n_c = a.n_c if a.n_c is not None else dec["N_C"]
+        side = a.side or dec["side"]
         if a.cmd == "power":
-            side = a.side or dec["side"]
-            cmd_power(a.workers, n0, n, n_c, not a.no_window, a.extra_step, side)
+            cmd_power(
+                a.workers, n0, n, n_c, not a.no_window, a.extra_step, side, a.lead_call
+            )
         else:
-            cmd_reads(n0, n, n_c)
+            extra = {p: HALVED for p in a.extra_for.split(",") if p}
+            assert set(extra) <= set(walk.PRIMARIES), extra
+            cmd_reads(n0, n, n_c, extra, side, a.lead_call)
 
 
 if __name__ == "__main__":

@@ -266,6 +266,8 @@ ETFs, averaged over the two sides.
   - **The side reads** are then added at the chosen counts, the whole-window cutoff first and purged 5-fold
     second, each only while the projection stays within 90 minutes.
   - The outcome is written in section 9 before run 3.
+  - Outcome, 2026-12-07: the main set did not fit at the floors, so the run stopped. The lead lifted the line for
+    this run only and chose the full counts with the whole-window side read (section 9).
 
 ## 5. Prior, halved (stop condition 1)
 
@@ -462,8 +464,8 @@ These are runs, not looks. No real forward return is paired with a score.
 | 1 | Selftest on a made-up random-walk panel (first design, purged 5-fold): pipeline, vectorised uniqueness = G49's, rotation keep share, recorded-test functions. Passed. Its timing batch was stopped when the lead changed the design | none | 2026-12-06 | 8e1f539 |
 | 2 | (a) and the shape facts, real data to 2021-12-31 (the lead's go) | lake to 2021-12-31 | 2026-12-06 23:57 SGT | 8e1f539 (clean tree) |
 | 2b | Plan amended on the lead's call: walk-forward by year, cutoff from the past only, side reads, F2 wording, PP-130 sources | none | 2026-12-07 | this commit |
-| 1b | Selftest of the amended code (the past-only cutoff equals its brute-force loop; every main gate, null check and side read runs; the window run is pooled only) and section 4's timing batch | none (made-up panel) | 2026-12-07 00:08-00:17 SGT | this commit |
-| 3 | Pilot: $\kappa$ for each grid AUC | synthetic | after the lead's call on the timing stop | |
+| 1b | Selftest of the amended code (the past-only cutoff equals its brute-force loop; every main gate, null check and side read runs; the window run is pooled only) and section 4's timing batch. Outcome: the timing rule stopped the run at the floors; the lead chose option B (below) | none (made-up panel) | 2026-12-07 00:08-00:17 SGT | 193354b |
+| 3 | Pilot: $\kappa$ for each grid AUC | synthetic | after the lead's call B, 2026-12-07 | |
 | 4 | Power runs (b) and (c) | synthetic | after 3 | |
 | 5 | Reads (a) to (e) filled in here; tracker; pre-commit | none | after 4 | |
 
@@ -488,6 +490,20 @@ These are runs, not looks. No real forward return is paired with a score.
   - *In plain words:* the daily-cell design of (c) refits two models at every year start on every eligible
     ETF-day so far (about half a million by 2025: 1,658 eligible ETF-years to 2021 in (a), plus the
     synthetic years), and that alone is 55 of the 129 minutes at the floors.
+- **The lead's call after the stop (2026-12-07): option B.** The 90-minute line is lifted for this run only.
+  The full counts run: $N_0 = 60$, $N = 40$, (c) 40, plus the whole-window side read, about 183 minutes on 6
+  workers. Purged 5-fold stays out; (c) stays in. The lead's reasons:
+  - the floors exist only to fit 90 minutes, and the planned counts were set for precision;
+  - $N_0$ sets the bar. The bar $\bar Z_0 + z^*\,\mathrm{sd}(Z_0)$ has a standard error of about
+    $\mathrm{sd}(Z_0)\sqrt{1/n + z^{*2}/(2(n-1))}$: $0.31\,\mathrm{sd}(Z_0)$ at 40 worlds and 0.25 at 60
+    ($z^* = 2.343$).
+  - *In plain words:* near a power of 0.20, a bar that is off by 0.31 sd moves the power read by about 0.09,
+    against 0.07 at 60 worlds. That comes on top of the Wilson interval, and the read sits on the 0.20 line.
+  - No synthetic result had been seen when the call was made, so the counts are still fixed before any
+    result (C7).
+- **Run notes from the call.** The runs go under `caffeinate -i`. Stop rule 1's extra step runs if it fires
+  (about 13 minutes). Hard stop: if the wall time of runs 3 and 4 passes 240 minutes, the run stops and is
+  reported. The lead starts nothing heavy beside it.
 
 ## 10. Defaults the lead can change before run 2
 
