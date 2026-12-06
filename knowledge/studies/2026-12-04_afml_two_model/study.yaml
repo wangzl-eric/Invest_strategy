@@ -2,6 +2,7 @@
 # 2026-12-06: next_step after stage B and the owner's DX87 (lead 11:15).
 # 2026-12-06: stage C read once (look 27); report.md and the DX79 page in; next_step updated.
 # 2026-12-06: the four BE item-3 items read once (looks 28-30, plan s.12 BH, BI); next_step updated.
+# 2026-12-06: the seen data 2022-01..2025-09 read once (looks 31-33, plan s.12 BJ, report.md section 8); next_step updated.
 id: 2026-12-04_afml_two_model
 date: 2026-12-04
 title: "Two-model ML on 104 core ETFs: direction and bet size"
@@ -40,7 +41,7 @@ inputs:
 report: report.md
 ideas: []
 verdict: ""
-next_step: "stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. The four BE item-3 items (looks 28-30, report.md section 7): model two's random bet gate failed its calibration, so it is labelled uncalibrated (PP-098) and used in no conclusion; both exposure- and beta-matched baselines beat all 8 model books on Sharpe and max drawdown; the model books' ES99 is 1.7-2.0x normal; raw-unit features do not tilt the book toward high-vol ETFs. Next: the lead recounts from the saved files; then 2022-01..2025-09 shown once (cleared by the lead once the four items are reported)"
+next_step: "stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. The four BE item-3 items (looks 28-30, report.md section 7): model two's random bet gate failed its calibration, so it is labelled uncalibrated (PP-098) and used in no conclusion; both exposure- and beta-matched baselines beat all 8 model books on Sharpe and max drawdown; the model books' ES99 is 1.7-2.0x normal; raw-unit features do not tilt the book toward high-vol ETFs. The seen data 2022-01..2025-09 read once (looks 31-33, report.md section 8; plan BJ's bit-for-bit check failed for model two by float rounding of a whole-run weight scale, max |dq| 4.5e-11, and the lead amended it to a 1e-9 tolerance before any further run): the same answer: timing Sharpe -1.10 to +0.64 with three of four intervals across 0; model-one books -1.52 to +0.18 net of costs against SPY 0.43 and G52 tsmom -0.27; L-drift's gains in the three SPY falls come from its static net short, which the no-model tilt shows more cheaply; model two's Brier no better than saying 0.5. Next: the lead recounts from the saved files and merges #208"
 notes: >-
   Exploratory (DX72-DX74). Training and reads on data to 2021-12-31; 2022-01..2025-09 is seen data, shown once at
   the end. Looks are logged in plan.md s.14.
