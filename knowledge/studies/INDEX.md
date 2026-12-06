@@ -50,7 +50,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Can an ML direction model on the 104 core ETFs beat the ungated time-series momentum rule on return and on tail, and does a separate bet-size model trained on its out-of-sample calls add to it?
 - **Verdict**: —
-- **Next step**: plan committed before any data run; code steps start from origin/main after PR #206 merges; positive controls before any real read
+- **Next step**: stage B done (controls.md B1-B7: leak checks, planted signal, DX82 negative control passed under both labels, B5 noise band of importance). Owner DX87 (2026-12-06): the main read of timing is the book's Lo timing term next to its shuffled-label value; AUC is description only, next to a random-price reference (plan s.12 BC). Next: the world builder and its check committed, then the first real fit on data to 2021-12-31, the reference, stage C (report.md) and the DX79 page; 2022-01..2025-09 shown once at the end
 
 | Input | From | Check |
 |---|---|---|
