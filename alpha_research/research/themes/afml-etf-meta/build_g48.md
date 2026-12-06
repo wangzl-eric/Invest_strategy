@@ -1,6 +1,7 @@
 # G48 plan: the AFML pipeline as a shared, tested module
 
 <!-- 2026-12-07: written by researcher afml-etf-meta, goal G48 (RF-TEAM build, non-trial; DX67). Committed and pushed before the reproduction run. -->
+<!-- 2026-12-07: amended before any run (equivalence step, null draws, read 2 a reader's check); run log and result filled after the runs. -->
 
 Goal G48, kind build (non-trial), DX67: "地基和市场无关" (the foundation does not depend on the market). The G49 pipeline (`knowledge/studies/2026-12-04_afml_walkthrough/walk.py`) and G46's harness (`triage_g46.py`) become one shared, tested package. Single stocks (DX65) and later markets can then use it. No real forward return is paired with a score, and nothing here is a trial.
 
@@ -93,4 +94,11 @@ The full triage took 238 minutes, against G48's 4-hour cap, so G48 re-runs a see
 | Step | When (SGT) | Commit | Result |
 |---|---|---|---|
 | Plan | 2026-12-07 | 44bf627 | committed and pushed before any run |
-| Package, tests, driver; plan amended (equivalence step, null draws, read 2 a reader's check) | 2026-12-07 | (this commit) | committed and pushed before any run; 38 unit tests pass |
+| Package, tests, driver; plan amended (equivalence step, null draws, read 2 a reader's check) | 2026-12-07 | 02eda41 | committed and pushed before any run; 38 unit tests pass |
+| Equivalence step | 05:32 | 02eda41 | all equal: CUSUM (23,830 events, 40 ETFs), side labels (47,660), fracdiff (every d of the grid), purged folds (5 folds, 6,645 rows), dollar bars (49,884 bars, 104 ETFs), bet size, shuffle, past-only cutoff = brute force (2,997 trades), rotation, first out-of-sample year; package uniqueness = `uniqueness_fast` bit for bit, G49's loop within 3.0e-13 |
+| Subset: 6 tasks, 3 workers | 05:33-05:40 | 02eda41 (3 doc files not yet committed, none read by the run) | **identical**: 152 rows, 4,964 fields, 0 differences; 92 null-draw arrays equal; task settings equal; the worlds CSV with the six tasks swapped in equals the committed one byte for byte (5,560 rows); 415 s wall |
+| Reads rebuilt | 05:41 | 02eda41 | read 1 **identical**: every block of `triage_g46.json` but `env` and `run_log` (the env is equal too), and the rebuilt CSV equals the committed one; read 2 (CSV alone): no count, pass or verdict differs; of 1,652 floats 714 are bit-equal, the largest relative gap is 4.4e-4 (a near-zero mean, 0.001025 against 0.001026), the median 2.2e-8 |
+
+## 5. Result
+
+The package reproduces G46 exactly. The six seeded tasks give G46's rows bit for bit, with every bound function routed through the package. The call counters show it: `side_labels` 2,496 calls, `cusum_events`, `daily_vol` and `ffd` 1,248 each, `past_keep` 60, `Rotation` 46, `walk_forward` 30, `uniqueness_fast` 30, `quantile_keep` 28; in the reads, `centred` 30, `above_nominal` 30, `probit_min_effect` 12. No full re-run is needed. Outputs: `data/planted_runs/g48_rerun/` (`compare.json`, `reads_compare.json`, `equivalence.json`; git-ignored).
