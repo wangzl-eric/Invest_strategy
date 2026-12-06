@@ -269,6 +269,23 @@ def test_a_closed_theme_with_memo_and_share_report_passes(tmp_path):
     assert rep.ok, rep.lines()
 
 
+def test_a_theme_closed_before_any_card_passes(tmp_path):
+    paths = _repo(tmp_path, [_card()], theme_cards=[])
+    _final(paths, cards=())
+    rep = check_final("etf-theme-xs", paths)
+    assert rep.ok, rep.lines()
+    record = {i.name: i for i in rep.items}["theme record"]
+    assert "closed before any card" in record.detail
+
+
+@pytest.mark.parametrize("outcome", ["proposal", "null"])
+def test_a_theme_with_no_card_needs_to_be_closed(tmp_path, outcome):
+    paths = _repo(tmp_path, [_card()], theme_cards=[])
+    _final(paths, outcome=outcome, cards=())
+    rep = {i.name: i for i in check_final("etf-theme-xs", paths).items}
+    assert not rep["theme record"].ok
+
+
 def test_final_names_what_is_missing(tmp_path):
     paths = _repo(tmp_path, [_card()])
     folder = _final(paths, figures=2)
