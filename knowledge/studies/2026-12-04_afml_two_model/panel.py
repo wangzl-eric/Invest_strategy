@@ -1,4 +1,6 @@
 # 2026-12-04: created by researcher afml-etf-meta, assignment G55 (owner decisions DX72-DX74).
+# 2026-12-06: build split into inputs (loaded once) and assemble (from the prices), so a flip world can reuse the
+# outside inputs (owner DX87, plan s.12 BC); the cached panel is reproduced item by item.
 """All features of model one in one place: date x ETF panels, date-level market state, event matrices.
 
 plan.md s.3. The panels are saved outside the repository (a cache that can be rebuilt).
@@ -34,10 +36,26 @@ EFFECT = "etf_effect"  # (H), computed from labels, so added per label set
 
 def build(clock: str = base.CLOCK_TRAIN) -> dict:
     data = base.load(clock)
-    tr, classes = data["tr"], base.feats.peer_classes()
+    return assemble(data, inputs(data), base.feats.peer_classes())
+
+
+def inputs(data: dict) -> dict:
+    """What the features take from outside the ETFs' prices, loaded once: carry (dividends over the real close,
+    yields, curves, EIA; the prices only give its dates, tickers and gaps) and the market-state series (macro, ES
+    options, the event schedule). A flip world (null_worlds.py, plan s.12 BC) reuses them unchanged.
+    """
+    raw, spread12 = features_b.carry(
+        data["tr"], data["close"], *features_b.load_real(data)
+    )
+    return {"carry": (raw, spread12), "market": features_e.load_inputs(data)}
+
+
+def assemble(data: dict, ext: dict, classes: dict) -> dict:
+    """Every feature from the ETFs' prices in ``data`` (with sigma, excess returns and eligibility derived from
+    them) and the outside inputs ``ext`` of ``inputs``."""
+    tr = data["tr"]
     a = features_a.panels(tr)
-    actions, yields, curve, eia = features_b.load_real(data)
-    raw, spread12 = features_b.carry(tr, data["close"], actions, yields, curve, eia)
+    raw, spread12 = ext["carry"]
     own = {
         **a,
         **features_b.panels(tr, data["sigma"], raw, spread12, classes),
@@ -54,7 +72,7 @@ def build(clock: str = base.CLOCK_TRAIN) -> dict:
         "data": {k: data[k] for k in keep},
         "classes": classes,
         "own": own,
-        "market": features_e.load_real(data),
+        "market": features_e.build(tr, data["sigma"], *ext["market"]),
     }
 
 

@@ -1,4 +1,5 @@
 # 2026-12-04: created by researcher afml-etf-meta, assignment G55 (owner decisions DX72-DX74).
+# 2026-12-06: load_inputs split out of load_real, so a flip world reuses the outside inputs (owner DX87, plan s.12 BC).
 """Family (E), market state: one value per session, in both models.
 
 plan.md s.3. Everything at date t is known at the close of t; the event counts use the published
@@ -139,15 +140,20 @@ def selftest() -> None:
     print("selftest ok")
 
 
-def load_real(data: dict) -> pd.DataFrame:
-    """Macro (PIT), ES option features and the event schedule to the clock of ``data``."""
+def load_inputs(data: dict) -> tuple:
+    """Macro (PIT), ES option features and the event schedule to the clock of ``data``; no prices."""
     clock = str(data["tr"].index.max().date())
     macro = loader.macro(clock, FRED)
     options = loader.wide(clock, "option_features", ["ES"], "2010-01-01", OPTIONS)
     options = pd.DataFrame({n: options[n]["ES"] for n in OPTIONS})
     events = loader.events(clock, EVENTS, "1999-01-01")
     events = events.assign(day=pd.to_datetime(events["reference_date"]))
-    return build(data["tr"], data["sigma"], macro, options, events)
+    return macro, options, events
+
+
+def load_real(data: dict) -> pd.DataFrame:
+    """The market-state frame on ``data``'s prices: ``build`` on the inputs of ``load_inputs``."""
+    return build(data["tr"], data["sigma"], *load_inputs(data))
 
 
 def check() -> None:
