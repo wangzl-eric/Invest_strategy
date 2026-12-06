@@ -3532,7 +3532,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   No research run, no new real data read, no old test page deleted.
 - Status: COMPLETE (PR open, not merged; the lead merges)
 
-### 2026-12-07 — RF-TEAM G51e-b: source stamp on G50's two QuantStats tear sheets (researcher ml-deliverable-builder; lead's request; stacked on G51e; no card, no trial)
+### 2026-12-07 — RF-TEAM G51e-b: source stamp on G50's two QuantStats tear sheets (researcher ml-deliverable-builder; lead's request; follows G51e; no card, no trial)
 - The lead: anything the owner can open says whether it is a real run or made-up data, so G50's two QuantStats tear
   sheets of 2026-12-04 (`tearsheet_trend_gate_hgb.html`, `tearsheet_reversion_gate_logistic.html` in
   `knowledge/studies/2026-12-04_afml_walkthrough/deliverable/`) get the same mark as G49's and G50's pages.
@@ -3545,7 +3545,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `alpha_research/backtests/reporting/ml_deliverable/{legacy,__init__}.py`, the two tear sheets,
   `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`, `docs/guides/ml_research_process.md`
   (above `## Backtest deliverables`), `CLAUDE.md`, this tracker.
-- Status: COMPLETE (PR open, stacked on G51e's PR #220, not merged; the lead merges)
+- Built on G51e's branch; after the lead merged G51e's PR #220 into main (fafa2ac), origin/main was merged in with no
+  file change, and the PR targets main.
+- Status: COMPLETE (PR open against main, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
