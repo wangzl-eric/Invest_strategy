@@ -174,9 +174,21 @@ def g50(out: Path, study: Path = G50) -> Path:
             "extra_stats": {
                 "file": "extra_stats.csv",
                 "columns": {
-                    "sharpe_before_costs": {"label": "扣费前夏普", "format": "num"},
-                    "cost_per_year": {"label": "年交易成本", "format": "pct2"},
-                    "trade_hit_rate": {"label": "笔胜率", "format": "pct"},
+                    "sharpe_before_costs": {
+                        "label": "扣费前夏普",
+                        "format": "num",
+                        "basis": "real",
+                    },
+                    "cost_per_year": {
+                        "label": "年交易成本",
+                        "format": "pct2",
+                        "basis": "real",
+                    },
+                    "trade_hit_rate": {
+                        "label": "笔胜率",
+                        "format": "pct",
+                        "basis": "real",
+                    },
                 },
             },
         }
@@ -193,6 +205,10 @@ def g50(out: Path, study: Path = G50) -> Path:
     config = {
         "schema": SCHEMA,
         "kind": "pack",
+        # G50's look log: row 2 read the trend primary, row 3 the reversion primary (G51e)
+        "data_source": "real",
+        "look": [2, 3],
+        "looks": (study / "data" / "looks.json").relative_to(REPO).as_posix(),
         "title": "AFML 元标签走通演示：G49 交付包（共用构建器重建）",
         "runs": list(spec["PRIMARY_NAME"]),
         "events": "events.json",

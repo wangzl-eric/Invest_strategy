@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — the seen data 2022-01..2025-09 read once (looks 31-33, the BJ check amended by the lead after look 31): the same answer as the training period; report.md section 8; no card, no trial
 # 2026-12-06: research lead — ML process guide: timing skill is read on the book's timing term, AUC is a description with a random-price reference (DX87)
 # 2026-12-06: RF-TEAM G51d (researcher ml-deliverable-builder) — G50's input hash stays put on rebuild (daily.csv.gz with no gzip time, PP-126); the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line (PP-127); no card, no trial
@@ -3486,6 +3487,42 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/plans/2026-12-01_research_team_design.md` (section 15: DX86, DX87); the researcher manual outside the repo
   carries the same process text. No study data read; no model fit.
 - Status: COMPLETE
+
+### 2026-12-07 — RF-TEAM G51e: every ML page says real run or made-up data, every table real or control (researcher ml-deliverable-builder; lead's request; no card, no trial)
+- Why: the owner could not tell which results were based on simulation and which on a real run. A G55 stage C
+  self-test page on made-up returns (7,170 return rows, SPY's worst drawdown −1.3%) had the real page's title word for
+  word and no mark; its HGB drawdowns read −5.8% and −0.0%, the real page's −50% and −62%.
+- `deliverable.json` `data_source` is required, `real` or `synthetic`. A synthetic page's title starts with
+  【假数据·不是研究结果】, a red banner stays at the top while the page scrolls, every label reads 假数据 and every chart
+  carries a slanted watermark; it cites no look. A real page cites rows of the study's `data/looks.json` in `look`:
+  each must exist, be a real read (no self-test or synthetic words), be dated before the build and name a commit and a
+  data cutoff, and every run must end on or before the latest cutoff. Its navy banner: "真实运行 · 查看记录第 N 行 ·
+  提交 … · 数据截止 … · 回测，不是持仓，不是建议".
+- Every section, table and chart declares its basis: 真实运行 (`real`) or 模拟对照（尺子，不是结果） (`control`,
+  drawn gray); a mixed table grays its control columns or rows. The builder's own tables carry theirs in code; a
+  study declares its tables in the spec (`extra_tables[i].basis`, each `extra_stats` column's `basis`,
+  `compare_basis`), and `validate` refuses a table without one. `page.check_page` reads the marks back:
+  `lead deliverable --level backtest` gains four items (banner, title, basis, look rows), and `validate` runs them on
+  a page that is current.
+- G55 rebuilt with the marks (`look` 27, 30, 33; control: the 60 shuffled-label runs, the random-price worlds, the
+  500 gate shifts and their calibration, the normal-path drawdowns, the seen data's shuffled reference, and
+  `b2_insample.csv` as a whole). Against main's page every table cell (79 tables, 7,065 cells), every figure value
+  (6 figures, 11,744 values), the packed series of all 104 underlyings and the numbers JSON are the same; only the
+  labels, the banner and 12 legend names per run ("（模拟对照）") are new. A one-cell change in a copy (−0.52 to 9.99)
+  is caught by the comparison. Page 4,566 KB to 4,571 KB; the lead's check passes 13 of 13. G55's large inputs were
+  read in place in their only copy, not moved or changed.
+- G50: not rebuilt here. Its committed page was made by G50's own `build.py` and `page.py` before the builder existed
+  (22 tables in its own layout), and the builder's numbers match G50's `stats.csv` to eight significant digits only
+  (largest gap 9.25e-08), so the builder's page cannot be compared with it table for table. Asked the lead: switch G50
+  to the builder's page and compare the cells both show, or leave G50's page as it is. `legacy.g50` already writes
+  `data_source: real`, `look` [2, 3] (G50's two real-data runs, commit c5dab54) and real `extra_stats` columns; a
+  scratch G50 page built that way is 2,490 KB and passes the lead's check except "events first" (a scratch folder).
+- Files modified: `alpha_research/backtests/reporting/ml_deliverable/{schema,page,legacy,synthetic,__main__,__init__}.py`,
+  `static/page.js`, `static/page.css`, `alpha_research/lead/deliverables.py`, G55's `deliverable.json`, both
+  `run.json` and the rebuilt page, `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`,
+  `docs/guides/ml_research_process.md` (one paragraph above `## Backtest deliverables`), `CLAUDE.md`, this tracker.
+  No research run, no new real data read, no old test page deleted.
+- Status: IN PROGRESS (PR open, not merged, the lead merges; G50 waits for the lead's answer)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

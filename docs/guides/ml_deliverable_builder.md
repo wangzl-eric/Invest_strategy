@@ -4,6 +4,7 @@
 <!-- 2026-12-06: G51b (lead's request after G55 wired its outputs): base-rate reference fixed per AUC stratum (DX82), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest. Schema stays ml_deliverable/1: every addition is optional. -->
 <!-- 2026-12-06: G51c (lead's request: G55's page at weekly points was 26.8 MB): curves packed to a stated step, sample_every "week", the per-underlying view inflated one underlying at a time; a G55-size page is about 6,900 KB. Schema stays ml_deliverable/1. -->
 <!-- 2026-12-06: G51d (lead's request, PP-126 and PP-127): daily.csv.gz written with no gzip time, so a rebuilt folder keeps its input hash; the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line. Schema stays ml_deliverable/1. -->
+<!-- 2026-12-07: G51e (lead's request after the owner could not tell simulated results from real runs): data_source real or synthetic, required; a synthetic page's title, banner, labels and charts say 假数据; a real page cites rows of its look log; every section, table and chart declares real or control. Schema name stays ml_deliverable/1, but a folder from before G51e is refused until it states these. -->
 
 One module builds the owner-facing pages of an ML backtest from saved outputs, so every study ships the same page
 and no study writes page code: `alpha_research/backtests/reporting/ml_deliverable/`. It makes two pages from one
@@ -21,7 +22,7 @@ reads no market data and makes no network call.
 ## Commands
 
 ```bash
-python -m alpha_research.backtests.reporting.ml_deliverable validate <study>/deliverable   # schema check only
+python -m alpha_research.backtests.reporting.ml_deliverable validate <study>/deliverable   # schema check; a current page's source marks too (G51e)
 python -m alpha_research.backtests.reporting.ml_deliverable build <study>/deliverable      # writes deliverable.html
 python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder>             # test fixture, not a result
 python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder> --g55-size  # the same at G55's size
@@ -42,7 +43,7 @@ Returns are simple daily returns as decimals (0.0012 = 0.12%). Weights and expos
 
 | File | Required | What |
 |---|---|---|
-| `deliverable.json` | yes | `schema: "ml_deliverable/1"`; `kind` (`pack` or `ml`); `title`; `runs` (run folder names, in display order); `events` (default `events.json`); `notes` (plain sentences for the warning box: what is descriptive, what data was already seen, costs; the DX38 hold as counts only); `seen_from` (optional date: data on or after it was already seen); `intuition` (optional overrides, panel id → text) |
+| `deliverable.json` | yes | `schema: "ml_deliverable/1"`; `kind` (`pack` or `ml`); `title`; `runs` (run folder names, in display order); `events` (default `events.json`); `notes` (plain sentences for the warning box: what is descriptive, what data was already seen, costs; the DX38 hold as counts only); `seen_from` (optional date: data on or after it was already seen); `intuition` (optional overrides, panel id → text); **`data_source`** (required since G51e: `real` or `synthetic`); `look` (a real page: the row number of the study's look log it shows, or a list of them; a synthetic page has none); `looks` (optional: the look log's path, relative to this folder or to the repo root; default `../data/looks.json`); `compare_basis` (with a `compare.csv`: `real`, `control`, or a map naming the basis of every section of `compare.csv`). See "Real run or made-up data" |
 | `events.json` | yes | the DX69 key events from SPY alone, G50/G52 format: `rule`, `span`, `window_sessions`, `events[]` with `id, name, peak, trough, open, spy_return, sessions, window_start, window_end, clipped_start, clipped_end`. Committed before any strategy chart (the lead's check reads git history) |
 | `compare.csv` | optional | the cross-run table shown above the runs, one column per run (two labels or two runs side by side). Long: `section`, `metric`, `run` (a `run_id` of this page), then either `value` or `book` + `stat` (a column of the builder's statistics table, e.g. `sharpe`, `max_drawdown`, `calmar`, `beta`, `spy_worst5_mean`; the builder fills the number from that run's own table and marks it †), optional `format` (`num`, `num3`, `pct`, `pct2`, `int`; default `num3`) and `note`. `deliverable.json` `compare` may name another file |
 | `inputs_manifest.json` | written by the builder when a run has `inputs_dir` | one entry per large input kept outside git: `key` (`<run>/<file>`), `run`, `inputs_dir`, `file`, `rows`, `bytes`, `sha256`. Committed with the page; never edited by hand |
@@ -81,11 +82,11 @@ One run folder per primary or label (G50: `trend`, `reversion`; G55: `l_cash`, `
 | `position_fields` | extra columns of the weights files shown per underlying; each must be in at least one book's weights file and be one the page has a scale for: `target_weight`, `direction`, `p_m1`, `q`, `size`, `sigma`, `trade` (G51d; see "The per-underlying view") |
 | `inputs_dir` | optional: where the run's large inputs live outside git, a repo-relative folder under `data/ml_deliverables/` (git-ignored), e.g. `data/ml_deliverables/g55/l_cash`. See "Large inputs outside git" |
 | `files` | optional map from a file key to a study's own file name, paths relative to the run folder (looked up in `inputs_dir` too). Keys: `daily`, `assets`, `asset_returns`, `weights/<book>`, `contrib/<book>`, `oos_m1/<model>`, `oos_m2/<model>`, `references`, `importance`, `importance_noise`, `controls`, `derivation` |
-| `extra_stats` | optional {`file`, `columns` {column: {`label`, `format`}}}: study-specific columns added to the statistics table (G50: Sharpe before costs, annual cost, trade hit rate) |
+| `extra_stats` | optional {`file`, `columns` {column: {`label`, `format`, `basis`}}}: study-specific columns added to the statistics table (G50: Sharpe before costs, annual cost, trade hit rate); `basis` (`real` or `control`) required since G51e |
 | `case_books` | the books drawn in the case studies (default: the first two) |
 | `sample_every` | which closes the per-underlying view keeps: a whole number of sessions (default 5), `"week"` (the last close of each calendar week, the close a weekly book trades at) or `"day"`; the first and last close always. The page counts each book's position changes that fall between two kept closes and says so (G51c) |
 | `below_detection_power` | [{`what`, `where`}]: reads the controls marked; drawn in gray and labelled "低于检出能力" |
-| `models`, `classes`, `bet_probability`, `f1_threshold`, `extra_tables` | `ml` only: [{id, name}]; e.g. [-1, 0, 1]; `m2` (model two's `q` sets the size) or `m1`; default 0.5; [{`file`, `title`, `note`}] |
+| `models`, `classes`, `bet_probability`, `f1_threshold`, `extra_tables` | `ml` only: [{id, name}]; e.g. [-1, 0, 1]; `m2` (model two's `q` sets the size) or `m1`; default 0.5; [{`file`, `title`, `note`, `basis`}], `basis` required since G51e: `real`, `control`, or a map naming the basis of every column of the file |
 
 ## Rules the builder enforces
 
@@ -105,7 +106,12 @@ On load (`SchemaError` names the file and the rule):
 - every `position_fields` entry is in some book's weights file and is one the page has a panel for
   (`schema.POSITION_FIELDS`; a new field needs its scale in `page.UNDER_PANEL` and an intuition line, G51d);
 - `inputs_dir` is a repo-relative folder under `data/ml_deliverables/` (no absolute path, no `..`), and no file is
-  both in the run folder and in `inputs_dir`.
+  both in the run folder and in `inputs_dir`;
+- G51e: `data_source` is `real` or `synthetic`; a synthetic title starts with 【假数据·不是研究结果】 and cites no
+  look; a real page's title says none of the made-up-data words, and its `look` rows exist in the look log, are real
+  reads, are dated before the build and name a commit and a data cutoff; every run's last return date is on or
+  before the latest cited cutoff; every `extra_tables` entry, `extra_stats` column and `compare.csv` section declares
+  its basis (details in "Real run or made-up data").
 
 On build (`BuildError` or `IntuitionError`):
 - every panel has an intuition line (DX85). The default is the matching entry of section 直觉理解 of
@@ -121,10 +127,13 @@ On build (`BuildError` or `IntuitionError`):
   under it: "Page size and packing" below);
 - `sample_every` is a whole number of sessions, `"week"` or `"day"`;
 - the label "回测，不是持仓，不是建议（backtest, not holdings, not advice）" on the page;
+- G51e: the source banner at the top (red for made-up data, navy for a real run), a basis label beside every
+  section, table and chart title, and on a synthetic page a 假数据 watermark across every chart;
 - long and short in the colour-blind-safe pair (blue `#2166ac` long, orange `#e66101` short, gray flat).
 
-The page carries a build stamp (`<meta name="ml-deliverable">`: schema, kind, input hash) and the numbers it shows
-as JSON. The input hash is SHA-256 over every input's key (its path in the deliverable folder, `<run>/<file>` for a
+The page carries a build stamp (`<meta name="ml-deliverable">`: schema, kind, input hash; `<script
+id="build-stamp">` adds, since G51e, `data_source`, the cited `looks` (row, time in UTC, commit, data cutoff) and
+`built`, the build time in UTC) and the numbers it shows as JSON. The input hash is SHA-256 over every input's key (its path in the deliverable folder, `<run>/<file>` for a
 file in `inputs_dir`) and the SHA-256 of its content, in key order, so it can be recomputed from
 `inputs_manifest.json` without the large files (G51b; a page built before G51b carries the older whole-file hash and
 needs one rebuild). `lead deliverable --level backtest` rebuilds nothing: it reloads the folder, recomputes the hash
@@ -134,6 +143,88 @@ The hash reads bytes, so a gzip file must not carry the time it was written. The
 (`legacy.convert_run`, `synthetic`) write `daily.csv.gz` with `schema.GZIP` (`{"method": "gzip", "mtime": 0}`;
 PP-126, G51d): the same table written twice has the same bytes, and the hash moves only when the data do. A study
 that writes its own `.csv.gz` passes the same `compression=` to pandas.
+
+## Real run or made-up data (G51e)
+
+Lead's request, 2026-12-07, after the owner could not tell which results were based on simulation and which
+on a real run. A self-test page built on made-up returns (SPY's worst drawdown −1.3%) had the same title as the real
+G55 page and no word saying so; its HGB drawdowns read −5.8% and −0.0% where the real page reads −50% and −62%. Before
+G51e only the author's own title words ("合成数据", "冒烟测试") told them apart. Now the builder states it, and a page
+that does not cannot be built.
+
+**Every page: `data_source`.** `deliverable.json` names `real` or `synthetic`; `validate` refuses a folder without it.
+
+**A synthetic page** (made-up data: test fixtures, self-tests, page-size checks):
+- its title starts with 【假数据·不是研究结果】 (`schema.SYNTHETIC_MARK`), and it cites no look;
+- a red banner at the top, which stays on screen while the page scrolls: "【假数据·不是研究结果】 这一页的数都是编造的，只用来检查页面，不是任何研究的读数";
+- every basis label reads 假数据, and every chart (the lazy case charts and the per-underlying view included) carries
+  the same words as a slanted watermark.
+
+**A real page** cites the reads its numbers come from: `look` is a row number of the study's look log
+(`data/looks.json` beside the study's `deliverable/`, or the path in `looks`), or a list of them. A row's number is its
+`n` when it has one, else its place in the list from 1. Each cited row must:
+- exist;
+- be a real read: no string in it says synthetic, self-test, dry-run, smoke-test, fake, 合成, 假数据, 自检, 冒烟 or
+  编造 (`schema.NOT_REAL`);
+- carry a time (`time_sgt` or `at` in Singapore time, `utc` in UTC) earlier than the build;
+- name its commit (`commit` or `code_commit`, hex) and its data cutoff (`data_to` or `research_clock`, `YYYY-MM-DD`).
+
+The real page's title says none of those words, and every run's last return date is on or before the latest cited
+cutoff (a page cannot show data its looks did not read). The navy banner reads "真实运行 · 查看记录第 27、30、33 行 ·
+提交 85073b4、6c6af5e、80c98e7 · 数据截止 2021-12-31、2025-09-30 · 回测，不是持仓，不是建议" (G55's), and hovering
+over it names the look log.
+
+**Real numbers and the ruler beside them: `basis`.** A real page also shows simulated controls: shuffled labels,
+random-price worlds, a random bet gate, normal paths, a planted signal. Each section, table and chart says which it
+is, with a label beside its title: 真实运行 (`real`), or 模拟对照（尺子，不是结果） (`control`, its numbers drawn gray).
+A table that holds both is `mixed`: it shows both labels, and its control columns or rows are gray. The rule for a
+column:
+- `control`: a number that describes only the simulated world, such as the mean, spread and quantiles of the draws,
+  the number of worlds, a calibration status;
+- `real`: a number of the real run, or one that places it on the ruler, such as a percentile, a rank, the count of
+  draws at or above the real value, a real-over-simulated ratio; bootstrap intervals of a real number, the base-rate
+  reference and the matched baselines are real too.
+
+Intuition, with G55's L-cash numbers: the logistic model's timing Sharpe of −0.267 is the real run; "0.040 ± 0.265"
+beside it is the ruler, what 60 runs on shuffled labels give; "52 of 60 not below the real value" is real again,
+because it says where −0.267 sits on that ruler.
+
+Where each basis comes from:
+- **The builder's own tables, sections and charts** carry theirs in code. The statistics table, baselines, tail and
+  case studies are real; in the normal-model table the normal paths' median and 95% point drawdowns are control,
+  and the normal VaR and ES are grayed inside their cells; the AUC and model-two tables gray their shuffled-label row; the references
+  table (`references.csv`) and the portfolio controls (`controls.csv`) are control; the importance chart is mixed when
+  it shows the noise band or draws, and their legend names end in （模拟对照）.
+- **A study's own tables** declare theirs in the spec, never in the saved outputs: `extra_tables[i].basis` in
+  `run.json` (`real`, `control`, or a map naming every column of the file), `extra_stats.columns[k].basis`, and
+  `compare_basis` in `deliverable.json` for `compare.csv` (one basis, or a map naming every section). `validate`
+  refuses a table without one, and a map that misses a column or names one the file lacks.
+- **Known limit.** A study cell that holds both kinds, such as G55's `step10_normal.csv` "VaR99：实际 / 正态（比）",
+  is declared by its column and so reads real; split such a column in the study's file to gray its normal part.
+
+On a synthetic page every label reads 假数据 whatever the declaration says.
+
+The page marks every `<table>`, section title and `.chart` with `data-basis="real|control|mixed"`.
+`page.check_page(text, cfg, folder)` reads them back, item by item:
+- **banner**: present, saying what the spec says (the banner's class, `data-source`, the build stamp and the page
+  script agree), with the mark for made-up data, or for a real page "真实运行", every cited row, commit and cutoff, and
+  "回测，不是持仓，不是建议";
+- **title**: a synthetic title starts with the mark; a real title says none of the made-up-data words;
+- **basis**: every table, section and chart declares real, control or mixed; a synthetic page has only 假数据 labels,
+  a real page none;
+- **look rows**: a real page's stamp cites the same rows as the spec and the look log, read again against the page's
+  build time; a synthetic page cites none.
+
+`lead deliverable --level backtest` reports these four items ("banner (G51e)", ...); `validate` runs them on a
+`deliverable.html` that is current (its input hash matches the saved outputs) and says when the page is older.
+
+G55's declarations (`knowledge/studies/2026-12-04_afml_two_model/deliverable/`): `look` [27, 30, 33] (stage C's
+training read, its four additions, the seen data's single read); `compare_basis` real; in both run folders control
+columns in `main_timing.csv` (the 60 shuffled-label runs), `auc_reference.csv` (the random-price mean, half width,
+spread and number of worlds), `gate_shift.csv` (the 500 shifts' quantiles, the calibration column and its status),
+`step10_normal.csv` (the normal paths' drawdown) and `seen_timing.csv` (the shuffled-label reference), and
+`b2_insample.csv` control as a whole; every other table real. Its rebuilt page matches the page before G51e in every
+table cell (7,065), figure value and packed series; only the labels, the banner and the legend suffixes are new.
 
 ## Large inputs outside git (G51b)
 
@@ -337,3 +428,7 @@ run folder; `legacy.g50(out)` does it for `knowledge/studies/2026-12-04_afml_wal
 `daily.csv.gz` with no gzip time, so every rebuild of the G50 folder has the same input hash; the hash changed once
 against folders built before. The rebuilt G50 page
 matches the committed statistics to the eight significant digits G50 wrote (`tests/unit/test_ml_deliverable.py`).
+Since G51e the converted folder is `data_source: real` with `look` [2, 3], the two real-data runs of G50's
+`data/looks.json` (commit c5dab54, research clock 2025-09-30), and its `extra_stats` columns are real. The page
+committed in G50's own `deliverable/` is still the one G50's `build.py` and `page.py` made before the builder existed,
+so it has no G51e banner or labels.

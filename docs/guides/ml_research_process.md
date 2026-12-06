@@ -6,6 +6,7 @@
 <!-- 2026-12-06: pointer to the shared deliverable builder, docs/guides/ml_deliverable_builder.md (G51). -->
 <!-- 2026-12-06: large inputs outside git with a manifest (G51b, the lead's decision). -->
 <!-- 2026-12-06: timing skill is read on the book's timing term; AUC is a description with a random-price reference (DX87). -->
+<!-- 2026-12-07: every page says real run or made-up data, and every table real or control (G51e, the lead's request). -->
 
 How a machine-learning study is run and handed over in this repo: the three research stages (ML EDA, model
 validation, result evaluation; DX80) and the deliverable (the results page, DX79, which contains the DX69 pack).
@@ -31,6 +32,11 @@ columns, units), the rules it enforces and the commands are in `docs/guides/ml_d
 Large inputs stay out of git (G51b, lead 2026-12-06): each run's `inputs_dir` under the git-ignored
 `data/ml_deliverables/` of the main checkout holds them, and the study commits the page with `inputs_manifest.json`
 (file, rows, SHA-256); the lead's check says whether it read the full files or the manifest only.
+Real run or made-up data (G51e, lead 2026-12-07): every page states `data_source` in `deliverable.json`. A real page
+cites the rows of the study's `data/looks.json` it shows (`look`); a page on made-up data (a self-test, a smoke run, a
+size check) is `synthetic`, and its title, a red banner and every chart say 【假数据·不是研究结果】. Each section,
+table and chart is labelled 真实运行 or 模拟对照（尺子，不是结果）, and a study declares the basis of its own tables in
+the spec (`docs/guides/ml_deliverable_builder.md`, "Real run or made-up data").
 
 ## Backtest deliverables (owner decision DX69, 2026-12-04)
 Owner, 2026-12-04: "机器学习的回测deliverable需要有以下几个：1.  Stacked Chart showing 1）Return overlaying over benchmark like SPY 2）持仓action overtime for each asset over time 3）key event vertical band for indications 2. Statistics like SR， MDD 3. key event case studies before and after。可以用backtrader的plot或者quantstats的plot"; answers "SPY + 同一批 ETF 等权持有 (Recommended)", "按实际仓位，不加杠杆 (Recommended)", "按规则：SPY 从高点跌超 15% 的每一段 (Recommended)".

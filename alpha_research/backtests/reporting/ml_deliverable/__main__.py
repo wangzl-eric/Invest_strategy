@@ -14,8 +14,8 @@ import sys
 from pathlib import Path
 
 from .intuition import IntuitionError
-from .page import BuildError, build
-from .schema import SchemaError, load_deliverable
+from .page import BuildError, build, check_page
+from .schema import SchemaError, load_deliverable, verify_inputs
 
 
 def main(argv=None) -> int:
@@ -47,8 +47,27 @@ def main(argv=None) -> int:
         if args.command == "validate":
             dlv = load_deliverable(Path(args.folder))
             print(
-                f"OK: {dlv.folder} ({dlv.kind}; runs {', '.join(r.run_id for r in dlv.runs)})"
+                f"OK: {dlv.folder} ({dlv.kind}, {dlv.source}; runs {', '.join(r.run_id for r in dlv.runs)})"
             )
+            # a page built from these outputs must say where its numbers come from (G51e)
+            page = dlv.folder / "deliverable.html"
+            if page.exists():
+                text = page.read_text(encoding="utf-8")
+                if f";{verify_inputs(dlv.folder).stamp}" not in text:
+                    print(
+                        "NOTE: deliverable.html is older than the saved outputs (rebuild it); its marks not checked"
+                    )
+                else:
+                    bad = [
+                        f"{item}: {detail}"
+                        for item, ok, detail in check_page(text, dlv.config, dlv.folder)
+                        if not ok
+                    ]
+                    if bad:
+                        raise BuildError("deliverable.html: " + "; ".join(bad))
+                    print(
+                        "OK: deliverable.html has its banner, title, basis labels and look rows"
+                    )
         elif args.command == "build":
             kwargs = {"normal_paths": args.paths} if args.paths else {}
             done = build(
