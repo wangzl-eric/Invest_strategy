@@ -466,11 +466,11 @@ These are runs, not looks. No real forward return is paired with a score.
 | 0 | This plan committed and pushed | none | 2026-12-06 | 9143941 |
 | 1 | Selftest on a made-up random-walk panel (first design, purged 5-fold): pipeline, vectorised uniqueness = G49's, rotation keep share, recorded-test functions. Passed. Its timing batch was stopped when the lead changed the design | none | 2026-12-06 | 8e1f539 |
 | 2 | (a) and the shape facts, real data to 2021-12-31 (the lead's go) | lake to 2021-12-31 | 2026-12-06 23:57 SGT | 8e1f539 (clean tree) |
-| 2b | Plan amended on the lead's call: walk-forward by year, cutoff from the past only, side reads, F2 wording, PP-130 sources | none | 2026-12-07 | this commit |
+| 2b | Plan amended on the lead's call: walk-forward by year, cutoff from the past only, side reads, F2 wording, PP-130 sources | none | 2026-12-07 | 193354b |
 | 1b | Selftest of the amended code (the past-only cutoff equals its brute-force loop; every main gate, null check and side read runs; the window run is pooled only) and section 4's timing batch. Outcome: the timing rule stopped the run at the floors; the lead chose option B (below) | none (made-up panel) | 2026-12-07 00:08-00:17 SGT | 193354b |
 | 3 | Pilot: $\kappa$ for each grid AUC (every grid point reached with $\kappa \le 0.5$; stop rule 5 did not fire) | synthetic | 2026-12-07 00:25-00:26 SGT | 9ebfc70 |
 | 4 | Power runs (b) and (c): 220 tasks, 6 workers, under `caffeinate -i`; exit 0 | synthetic | 2026-12-07 00:26-04:23 SGT (237 min; 238 min from the start of run 3, inside the 240-minute hard stop) | 9ebfc70 (one uncommitted file: this table's rows 3 and 4) |
-| 5 | Reads (a) to (e) filled in here; tracker; pre-commit. Read at 04:23, then again at 04:26 after the step fix below | none | 2026-12-07 04:23-04:26 SGT | this commit |
+| 5 | Reads (a) to (e) filled in here; tracker; pre-commit. Read at 04:23, then again at 04:26 after the step fix below | none | 2026-12-07 04:23-04:26 SGT | 07f36c7 |
 
 - **Format fix after run 2 (no rerun).** The shape-facts file stored the ETF list as Python objects and the
   calendar in microseconds. It was re-saved with the list as text and the calendar in nanoseconds; the
