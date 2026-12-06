@@ -1,0 +1,18 @@
+id: 2026-12-07_cme_ext_breadth
+date: 2026-12-07
+title: "CME extension: breadth and power for cross-sectional futures research (G56)"
+question: "Do 29 more CME roots give a cross-sectional futures card enough independent bets to reach the 0.20 power line?"
+status: active
+data_cutoff: 2025-09-30
+inputs:
+  - name: CME daily futures chain, 15 signed-off roots (settles, volume, open interest, point in time)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CME daily futures chain extension, 29 roots (Databento GLBX.MDP3 statistics + definition)
+    source: Databento batch backfill of 2026-12-07, running when this plan was written
+    check: unverified
+    note: not signed off; every number from it is marked as such
+report: plan.md
+ideas: []
+verdict: ""
+next_step: "Plan committed before the data; run R1-R4 once the backfill is verified"
