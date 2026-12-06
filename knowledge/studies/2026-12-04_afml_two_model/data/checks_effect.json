@@ -1,0 +1,456 @@
+{
+ "cash": {
+  "sampled_dates": 200,
+  "slow_build_matches": true,
+  "max_abs_gap": 5.828670879282072e-16,
+  "cuts": 36,
+  "cuts_kept": 36,
+  "cuts_moved_after": 36,
+  "tamper": [
+   {
+    "t": "2006-01-03",
+    "labels_redrawn": 359140,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2007-01-03",
+    "labels_redrawn": 346616,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2008-01-02",
+    "labels_redrawn": 331772,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2009-01-02",
+    "labels_redrawn": 314090,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2010-01-04",
+    "labels_redrawn": 295012,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2011-01-03",
+    "labels_redrawn": 275358,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2012-01-03",
+    "labels_redrawn": 253918,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2013-01-02",
+    "labels_redrawn": 231001,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2014-01-02",
+    "labels_redrawn": 206421,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2015-01-02",
+    "labels_redrawn": 181155,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2016-01-04",
+    "labels_redrawn": 156162,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2017-01-03",
+    "labels_redrawn": 130516,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2018-01-02",
+    "labels_redrawn": 104384,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2019-01-02",
+    "labels_redrawn": 77744,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2020-01-02",
+    "labels_redrawn": 52123,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2021-01-04",
+    "labels_redrawn": 26105,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1996-05-24",
+    "labels_redrawn": 420479,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1996-12-17",
+    "labels_redrawn": 420334,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1996-12-20",
+    "labels_redrawn": 420331,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1998-08-25",
+    "labels_redrawn": 415708,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1999-05-10",
+    "labels_redrawn": 413489,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2000-12-05",
+    "labels_redrawn": 406255,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2000-12-12",
+    "labels_redrawn": 406175,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2002-08-26",
+    "labels_redrawn": 393921,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2002-10-15",
+    "labels_redrawn": 392648,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2004-01-12",
+    "labels_redrawn": 380966,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2004-08-02",
+    "labels_redrawn": 375435,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2004-11-19",
+    "labels_redrawn": 371830,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2006-08-01",
+    "labels_redrawn": 351831,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2011-07-22",
+    "labels_redrawn": 263486,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2011-09-21",
+    "labels_redrawn": 260126,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2014-03-21",
+    "labels_redrawn": 201355,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2017-01-05",
+    "labels_redrawn": 130314,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2018-02-20",
+    "labels_redrawn": 100185,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2018-03-09",
+    "labels_redrawn": 99731,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2018-09-07",
+    "labels_redrawn": 86643,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   }
+  ],
+  "pass": true
+ },
+ "drift": {
+  "sampled_dates": 200,
+  "slow_build_matches": true,
+  "max_abs_gap": 1.0130785099704553e-15,
+  "cuts": 36,
+  "cuts_kept": 36,
+  "cuts_moved_after": 36,
+  "tamper": [
+   {
+    "t": "2006-01-03",
+    "labels_redrawn": 359157,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2007-01-03",
+    "labels_redrawn": 346626,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2008-01-02",
+    "labels_redrawn": 331757,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2009-01-02",
+    "labels_redrawn": 314094,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2010-01-04",
+    "labels_redrawn": 295007,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2011-01-03",
+    "labels_redrawn": 275349,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2012-01-03",
+    "labels_redrawn": 253924,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2013-01-02",
+    "labels_redrawn": 231016,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2014-01-02",
+    "labels_redrawn": 206489,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2015-01-02",
+    "labels_redrawn": 181174,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2016-01-04",
+    "labels_redrawn": 156163,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2017-01-03",
+    "labels_redrawn": 130526,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2018-01-02",
+    "labels_redrawn": 104427,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2019-01-02",
+    "labels_redrawn": 77751,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2020-01-02",
+    "labels_redrawn": 52191,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2021-01-04",
+    "labels_redrawn": 26118,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1996-04-25",
+    "labels_redrawn": 420507,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1996-09-16",
+    "labels_redrawn": 420411,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1996-10-04",
+    "labels_redrawn": 420397,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1998-05-28",
+    "labels_redrawn": 416563,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "1999-06-29",
+    "labels_redrawn": 413033,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2000-01-31",
+    "labels_redrawn": 410897,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2000-04-11",
+    "labels_redrawn": 409894,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2002-02-26",
+    "labels_redrawn": 398144,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2002-07-24",
+    "labels_redrawn": 394346,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2005-02-17",
+    "labels_redrawn": 369244,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2005-07-27",
+    "labels_redrawn": 364153,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2005-10-07",
+    "labels_redrawn": 361672,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2008-01-03",
+    "labels_redrawn": 331638,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2009-01-07",
+    "labels_redrawn": 313866,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2011-09-15",
+    "labels_redrawn": 260467,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2013-10-17",
+    "labels_redrawn": 211652,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2013-12-17",
+    "labels_redrawn": 207652,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2016-01-25",
+    "labels_redrawn": 153935,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2017-01-30",
+    "labels_redrawn": 128666,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   },
+   {
+    "t": "2019-08-19",
+    "labels_redrawn": 61322,
+    "kept_up_to_t": true,
+    "moved_after_t": true
+   }
+  ],
+  "pass": true
+ }
+}

@@ -1,0 +1,203 @@
+{
+ "run_id": "l_drift",
+ "title": "l_drift：训练段 2006–2021 样本外",
+ "label": "L-drift：超过该 ETF 自身漂移线的部分先碰哪道障碍（纯择时）",
+ "model": "模型一（三分类）与模型二（下注大小）：逻辑回归、HGB",
+ "window": {
+  "start": "2006-01-03",
+  "end": "2021-12-31"
+ },
+ "books": [
+  {
+   "id": "m1_logistic",
+   "name": "模型一，等大小（逻辑回归）",
+   "reference": "equal_weight"
+  },
+  {
+   "id": "m1m2_logistic",
+   "name": "模型一 + 模型二定大小（逻辑回归）",
+   "reference": "m1_logistic"
+  },
+  {
+   "id": "m1_hgb",
+   "name": "模型一，等大小（HGB）",
+   "reference": "equal_weight"
+  },
+  {
+   "id": "m1m2_hgb",
+   "name": "模型一 + 模型二定大小（HGB）",
+   "reference": "m1_hgb"
+  },
+  {
+   "id": "tsmom",
+   "name": "G52 不加门控的时序动量（G52 的定义与实际仓位）",
+   "reference": "equal_weight"
+  }
+ ],
+ "benchmarks": [
+  {
+   "id": "spy",
+   "name": "SPY"
+  },
+  {
+   "id": "equal_weight",
+   "name": "等权持有（当天合格的 ETF）"
+  }
+ ],
+ "heat_scale": "slot",
+ "position_fields": [
+  "direction",
+  "q",
+  "size",
+  "target_weight",
+  "sigma"
+ ],
+ "case_books": [
+  "m1_logistic",
+  "m1m2_logistic"
+ ],
+ "sample_every": "week",
+ "below_detection_power": [
+  {
+   "what": "(E) 市场状态（日期层面）",
+   "where": "第 8 步：种入 IC 0.10，两个模型都检出 14/20，线 16/20"
+  },
+  {
+   "what": "(H) ETF 效应",
+   "where": "第 8 步：各 ETF 上碰率差 4 个百分点，两个模型都检出 3/20，线 16/20"
+  },
+  {
+   "what": "(I) 周期",
+   "where": "第 8 步：种入 IC 0.05，整组拿掉重训，两个模型都检出 1/20，线 16/20"
+  }
+ ],
+ "models": [
+  {
+   "id": "logistic",
+   "name": "逻辑回归"
+  },
+  {
+   "id": "hgb",
+   "name": "HGB"
+  }
+ ],
+ "classes": [
+  -1,
+  0,
+  1
+ ],
+ "bet_probability": "m2",
+ "f1_threshold": 0.5,
+ "extra_stats": {
+  "file": "lo_split.csv",
+  "columns": {
+   "static": {
+    "label": "倾斜（Lo 2008，年化，未扣成本）",
+    "format": "pct2"
+   },
+   "timing": {
+    "label": "择时（Lo 2008，年化，未扣成本）",
+    "format": "pct2"
+   }
+  }
+ },
+ "extra_tables": [
+  {
+   "file": "lo_by_class.csv",
+   "title": "Lo (2008) 分解，按资产类别",
+   "note": "平均超额收益 = 静态倾斜（平均权重 × 平均超额收益）+ 择时（权重与次日超额收益的协方差），未扣成本。"
+  },
+  {
+   "file": "b2_insample.csv",
+   "title": "B2：一列纯噪声被读成“有用”的次数（95% 下限在 0 之上），样本内与样本外",
+   "note": "样本内的重要性会把纯噪声读成有用，所以本页只读样本外的重要性（计划第 8 步 B2）。"
+  },
+  {
+   "file": "main_timing.csv",
+   "title": "主读数（DX87）：模型一等大小组合的择时项，年化夏普",
+   "note": "问的是模型下注重的那些日子，之后的收益是不是也高：权重在 t 日收盘定好，乘 t+1 日的超额收益，所以没有 AUC 那种前后事件重叠的偏移。打乱标签 60 次的均值和逐次标准差是“标签里没有信息时这个数会散到哪里”；区间来自整月重抽 1,000 次。没有模型的组合放在下面作对照（SPY 持有的权重不动，择时项按构造为 0）。无事后通过线，只描述并给区间。"
+  },
+  {
+   "file": "auc_reference.csv",
+   "title": "AUC（描述）与随机价格参照（翻转世界，固定做法）",
+   "note": "参照 = 同一批拟合好的模型原样不动，给“每天所有 ETF 一起随机翻转方向”的价格打分：这种价格什么都预测不了，但前后事件的重叠还在，所以参照就是这个模型在没有信号时的读数（随机游走上 0.34–0.67，计划 s.12 AV）。d 除以单个世界的标准差，说明真实读数离这个读数有几个“世界与世界之间的差距”；不设线。VIX、BAA 利差和美元在世界里保留真实值，经由它们的那部分偏移不在参照里（计划 s.12 BC）。"
+  },
+  {
+   "file": "books_vs_baselines.csv",
+   "title": "组合与没有模型的基线：夏普、最大回撤、Calmar 与尾部（扣成本，每周成交，2006–2021）",
+   "note": "不只看夏普（PP-117/118）：最大回撤是净值从高点到低点的最大跌幅，Calmar = 年化收益 ÷ 最大回撤；SPY 最差 5% 日的平均回答“股市大跌那几天这个组合在干什么”；最后一列是按本组合自己的 beta 配 SPY 加现金，敞口一样大时被动持有能拿到多少。"
+  },
+  {
+   "file": "lo_books.csv",
+   "title": "各组合的 Lo (2008) 分解（年化，未扣成本），括号内为整月重抽 1,000 次的 95% 区间",
+   "note": "平均超额收益 = 静态倾斜（平均权重 × 平均超额收益）+ 择时（权重与次日超额收益的协方差），未扣成本。择时项的中心化用全样本均值；倾斜项每次重抽重算均值。模型二没有打乱标签的对照。"
+  },
+  {
+   "file": "ablation.csv",
+   "title": "去一族消融：拿掉一族后重训，样本外对数损失增加多少（没有噪声带）",
+   "note": "与上面的排列重要性互补：排列是“打乱这组、模型不重训”，消融是“没有这组、模型重新学”；别的族能替它说话时消融读数就小。B5 只给了排列重要性的噪声带，这张表只有自己的区间。"
+  },
+  {
+   "file": "dx38_hold.csv",
+   "title": "DX38 最短持有期（104 只中 60 只有持有期；只给两位小数）",
+   "note": "持有期在运行时加，只写个数和两位小数的汇总，不写名单。"
+  },
+  {
+   "file": "gate_shift.csv",
+   "title": "模型二的随机下注门（研究主管 12:08 定，PP-098）：大小循环移位 500 次",
+   "note": "问的是模型二定的大小，是不是比“同一批大小换个排法”好。每只 ETF × 方向内把大小序列整体循环移位至少 21 个信号：大小在时间上的聚集原样保留，只拆开“哪天下多大”与之后收益的对应。分位接近 50% 说明这样排大小与随机排无异。用前校准（没有真实结果）：翻转世界里造按月聚集、与收益无关的大小，200 次里落在零分布 5% 以下、95% 以上的比例应各在 2%–9%；不在内的标“未校准（PP-098）”，分位照样列出，不进任何结论。"
+  },
+  {
+   "file": "matched_baselines.csv",
+   "title": "敞口与 β 都配平的两个基准（扣成本，每周成交，2006–2021）",
+   "note": "两个基准都问“同样的市场暴露，不用模型能拿到多少”。同 β 的 SPY + 现金只配 β；等敞口（G49 §13）把等风险、只做多的全部 ETF 整条乘 k，使平均总敞口与模型组合相同，再加常数 SPY 头寸 b = β模型 − k·β等风险 把 β 配平（b 为负即做空 SPY，照付融券费），所以加 b 之后的总敞口会与模型组合略有不同，表中一并列出。"
+  },
+  {
+   "file": "step10_normal.csv",
+   "title": "第 10 步：最大回撤与 VaR / ES 对同均值、同波动的正态（独立同分布，没有波动聚集）",
+   "note": "正态路径是独立同分布的日收益（10,000 条，各组合共用同一组随机数），没有波动聚集，所以占比读作“对一个平静的基准”：占比越小，真实回撤在平静世界里越少见。VaR99 / ES99 是最差 1% 的日亏损（取正）；比大于 1 说明尾部比同均值、同波动的正态厚。"
+  },
+  {
+   "file": "slow_falls.csv",
+   "title": "第 10 步：慢跌段（SPY 高点到低点超过 63 个交易日）里，净敞口第一次转负时跌幅已完成多少",
+   "note": "净敞口 = 持仓权重之和（多减空）。百分比越小说明组合越早转成净空；高点当天已为负记 0%，整段没转负记“未转负”。只描述，不设线。"
+  },
+  {
+   "file": "raw_units.csv",
+   "title": "原始单位（不除 σ）与 σ 单位并排：按 2006–2021 年化 σ 中位数分三组",
+   "note": "σ 单位的特征把每只 ETF 的动量等除以它自己的波动，高波动和低波动的 ETF 放在同一把尺子上；原始单位不除。看模型一等大小组合的敞口和成本前盈亏落在哪一组：两种单位下份额若差不多，除以 σ 这一步对组合影响不大。组合总盈亏接近 0 时份额会很大或为负，只看方向。AUC 只作描述（DX87）。"
+  },
+  {
+   "file": "seen_timing.csv",
+   "title": "看过的数据（2022-01 至 2025-09）：模型一的择时项",
+   "note": "同一个函数，组合从 2022 年首个收盘起建仓。择时夏普问的是重仓的那些日子之后是不是也涨；打乱标签的参照只在训练段有，这里写“—”，只看整月重抽的区间。"
+  },
+  {
+   "file": "seen_books.csv",
+   "title": "看过的数据（2022-01 至 2025-09）：组合对基线（扣成本）",
+   "note": "与训练段同样的组合、成本和基线。ES99 / 正态大于 1 就是尾巴比同均值同波动的正态厚；等敞口基准把等风险只做多组合缩到模型的平均总敞口，再用 SPY 配平 β。"
+  },
+  {
+   "file": "seen_legs.csv",
+   "title": "看过的数据（2022-01 至 2025-09）：SPY 跌 15% 以上的段",
+   "note": "段由 SPY 自己的序列定，先写出再读模型；每格是这段里组合的复合收益。"
+  }
+ ],
+ "files": {
+  "weights/m1_logistic": "positions_l_drift_m1_logistic.parquet",
+  "contrib/m1_logistic": "contrib_l_drift_m1_logistic.parquet",
+  "weights/m1m2_logistic": "positions_l_drift_m1m2_logistic.parquet",
+  "contrib/m1m2_logistic": "contrib_l_drift_m1m2_logistic.parquet",
+  "weights/m1_hgb": "positions_l_drift_m1_hgb.parquet",
+  "contrib/m1_hgb": "contrib_l_drift_m1_hgb.parquet",
+  "weights/m1m2_hgb": "positions_l_drift_m1m2_hgb.parquet",
+  "contrib/m1m2_hgb": "contrib_l_drift_m1m2_hgb.parquet",
+  "weights/tsmom": "positions_l_drift_tsmom.parquet",
+  "contrib/tsmom": "contrib_l_drift_tsmom.parquet",
+  "oos_m1/logistic": "oos_m1_l_drift_logistic.parquet",
+  "oos_m1/hgb": "oos_m1_l_drift_hgb.parquet",
+  "oos_m2/logistic": "oos_m2_l_drift_logistic.parquet",
+  "oos_m2/hgb": "oos_m2_l_drift_hgb.parquet"
+ },
+ "inputs_dir": "data/ml_deliverables/g55/l_drift"
+}

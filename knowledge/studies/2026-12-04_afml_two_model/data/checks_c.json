@@ -1,0 +1,29 @@
+{
+ "family": "C, I (variance ratios), J; the F dummies are constant and exempt from (K)",
+ "dates": [
+  "2006-01-01",
+  "2021-12-31"
+ ],
+ "scale_ratio": {
+  "rank21": 1.0177,
+  "rank12_1": 1.0224,
+  "s1": 0.8483
+ },
+ "change_share": {
+  "rank21": 0.6964,
+  "rank12_1": 0.4103,
+  "corr63": 0.9888,
+  "vr21": 1.0,
+  "vr63": 1.0,
+  "s1": 1.0
+ },
+ "missing_share": {
+  "rank21": 0.0,
+  "rank12_1": 0.0,
+  "corr63": 0.0,
+  "vr21": 0.083,
+  "vr63": 0.083,
+  "s1": 0.1902
+ },
+ "stops": []
+}

@@ -1,0 +1,174 @@
+{
+ "cash": {
+  "panel_etfs": 104,
+  "panel_etfs_with_hold": 60,
+  "books": {
+   "m1_logistic": {
+    "without_hold": {
+     "cagr": -0.04,
+     "sharpe_net": -0.43,
+     "max_drawdown": -0.69,
+     "avg_exposure": 0.79,
+     "turnover_per_year": 8.18
+    },
+    "with_hold": {
+     "cagr": -0.03,
+     "sharpe_net": -0.42,
+     "max_drawdown": -0.67,
+     "avg_exposure": 0.8,
+     "turnover_per_year": 7.81
+    }
+   },
+   "m1m2_logistic": {
+    "without_hold": {
+     "cagr": 0.01,
+     "sharpe_net": -0.18,
+     "max_drawdown": -0.09,
+     "avg_exposure": 0.06,
+     "turnover_per_year": 1.08
+    },
+    "with_hold": {
+     "cagr": 0.01,
+     "sharpe_net": -0.12,
+     "max_drawdown": -0.09,
+     "avg_exposure": 0.07,
+     "turnover_per_year": 1.05
+    }
+   },
+   "m1_hgb": {
+    "without_hold": {
+     "cagr": -0.02,
+     "sharpe_net": -0.26,
+     "max_drawdown": -0.5,
+     "avg_exposure": 0.74,
+     "turnover_per_year": 8.78
+    },
+    "with_hold": {
+     "cagr": -0.02,
+     "sharpe_net": -0.23,
+     "max_drawdown": -0.48,
+     "avg_exposure": 0.74,
+     "turnover_per_year": 8.38
+    }
+   },
+   "m1m2_hgb": {
+    "without_hold": {
+     "cagr": 0.0,
+     "sharpe_net": -0.21,
+     "max_drawdown": -0.14,
+     "avg_exposure": 0.08,
+     "turnover_per_year": 1.6
+    },
+    "with_hold": {
+     "cagr": 0.0,
+     "sharpe_net": -0.18,
+     "max_drawdown": -0.15,
+     "avg_exposure": 0.09,
+     "turnover_per_year": 1.53
+    }
+   },
+   "tsmom_g52": {
+    "without_hold": {
+     "cagr": 0.01,
+     "sharpe_net": 0.04,
+     "max_drawdown": -0.48,
+     "avg_exposure": 0.93,
+     "turnover_per_year": 5.63
+    },
+    "with_hold": {
+     "cagr": 0.01,
+     "sharpe_net": 0.04,
+     "max_drawdown": -0.47,
+     "avg_exposure": 0.93,
+     "turnover_per_year": 5.35
+    }
+   }
+  }
+ },
+ "drift": {
+  "panel_etfs": 104,
+  "panel_etfs_with_hold": 60,
+  "books": {
+   "m1_logistic": {
+    "without_hold": {
+     "cagr": -0.05,
+     "sharpe_net": -0.52,
+     "max_drawdown": -0.71,
+     "avg_exposure": 0.83,
+     "turnover_per_year": 6.93
+    },
+    "with_hold": {
+     "cagr": -0.04,
+     "sharpe_net": -0.52,
+     "max_drawdown": -0.7,
+     "avg_exposure": 0.83,
+     "turnover_per_year": 6.63
+    }
+   },
+   "m1m2_logistic": {
+    "without_hold": {
+     "cagr": 0.0,
+     "sharpe_net": -0.78,
+     "max_drawdown": -0.07,
+     "avg_exposure": 0.09,
+     "turnover_per_year": 1.32
+    },
+    "with_hold": {
+     "cagr": 0.0,
+     "sharpe_net": -0.68,
+     "max_drawdown": -0.07,
+     "avg_exposure": 0.09,
+     "turnover_per_year": 1.29
+    }
+   },
+   "m1_hgb": {
+    "without_hold": {
+     "cagr": -0.05,
+     "sharpe_net": -0.58,
+     "max_drawdown": -0.62,
+     "avg_exposure": 0.78,
+     "turnover_per_year": 7.89
+    },
+    "with_hold": {
+     "cagr": -0.05,
+     "sharpe_net": -0.62,
+     "max_drawdown": -0.62,
+     "avg_exposure": 0.78,
+     "turnover_per_year": 7.51
+    }
+   },
+   "m1m2_hgb": {
+    "without_hold": {
+     "cagr": -0.0,
+     "sharpe_net": -0.42,
+     "max_drawdown": -0.16,
+     "avg_exposure": 0.1,
+     "turnover_per_year": 1.38
+    },
+    "with_hold": {
+     "cagr": -0.0,
+     "sharpe_net": -0.36,
+     "max_drawdown": -0.17,
+     "avg_exposure": 0.1,
+     "turnover_per_year": 1.33
+    }
+   },
+   "tsmom_g52": {
+    "without_hold": {
+     "cagr": 0.01,
+     "sharpe_net": 0.04,
+     "max_drawdown": -0.48,
+     "avg_exposure": 0.93,
+     "turnover_per_year": 5.63
+    },
+    "with_hold": {
+     "cagr": 0.01,
+     "sharpe_net": 0.04,
+     "max_drawdown": -0.47,
+     "avg_exposure": 0.93,
+     "turnover_per_year": 5.35
+    }
+   }
+  }
+ }
+}

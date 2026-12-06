@@ -1,0 +1,5 @@
+label,model,book,timing_sharpe,lo,hi,signals
+cash,logistic,m1_logistic,-1.0986677,-2.1338141,-0.050576269,95472
+cash,hgb,m1_hgb,-0.016695068,-1.1011468,1.0826297,95472
+drift,logistic,m1_logistic,-0.36752365,-1.4953648,0.73841593,95472
+drift,hgb,m1_hgb,0.64182153,-0.35381785,1.4016503,95472

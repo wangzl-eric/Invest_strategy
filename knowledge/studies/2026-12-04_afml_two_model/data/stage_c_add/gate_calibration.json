@@ -1,0 +1,37 @@
+{
+ "commit": "8f03fdfdbdd6eb8aa08869f5eb9e63fb81715e8f",
+ "began": "2026-12-06 14:06:09",
+ "workers": 6,
+ "cells": {
+  "cash_logistic": {
+   "signals": 358192,
+   "groups": 208,
+   "groups_below_43": 0,
+   "nonzeros": 1262088,
+   "ms_per_book": 4.9
+  },
+  "cash_hgb": {
+   "signals": 358192,
+   "groups": 208,
+   "groups_below_43": 0,
+   "nonzeros": 1262088,
+   "ms_per_book": 5.6
+  },
+  "drift_logistic": {
+   "signals": 358192,
+   "groups": 208,
+   "groups_below_43": 0,
+   "nonzeros": 1267400,
+   "ms_per_book": 6.8
+  },
+  "drift_hgb": {
+   "signals": 358192,
+   "groups": 208,
+   "groups_below_43": 0,
+   "nonzeros": 1267400,
+   "ms_per_book": 4.1
+  }
+ },
+ "ended": "2026-12-06 14:22:36",
+ "seed": "[SEED, 89, 99, label, model], the rep-th SeedSequence child"
+}

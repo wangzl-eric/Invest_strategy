@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
+| [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
 | [Drawdown early warning, which market information moves first](2026-12-04_drawdown_leaders/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_drawdown_leaders/report.md) | — |
 | [EDA: etf daily timing](2026-12-03_eda_etf_daily_timing/) | 2026-12-03 | complete | 2025-09-30 | [eda.md](2026-12-03_eda_etf_daily_timing/eda.md) | [IDEA-071](../reports/IDEAS.md#idea-071) |
@@ -42,6 +43,24 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | daily bars of the 104 core ETFs (config/universe/core_etfs.yaml, role core) | lake `yfinance/bars/etf_us/1d` | signed-off — verify WARN, owner sign-off 2026-11-18; returns from tr_index only (ETF-KI-3); CPER bad prints carried (ETF-KI-1, ETF-KI-2) |
 | FRED VIXCLS, BAA10Y, T10Y2Y, DTWEXBGS, DTB3 (PIT) | lake `fred/macro/global/native` | verified — through the research facade; BAMLH0A0HYM2 and BAMLC0A0CM have no history in the training period (FRED-KI-1) |
+
+## Two-model ML on 104 core ETFs: direction and bet size
+
+`2026-12-04_afml_two_model` · active · data to 2025-09-30
+
+- **Question**: Can an ML direction model on the 104 core ETFs beat the ungated time-series momentum rule on return and on tail, and does a separate bet-size model trained on its out-of-sample calls add to it?
+- **Verdict**: —
+- **Next step**: stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. The four BE item-3 items (looks 28-30, report.md section 7): model two's random bet gate failed its calibration, so it is labelled uncalibrated (PP-098) and used in no conclusion; both exposure- and beta-matched baselines beat all 8 model books on Sharpe and max drawdown; the model books' ES99 is 1.7-2.0x normal; raw-unit features do not tilt the book toward high-vol ETFs. The seen data 2022-01..2025-09 read once (looks 31-33, report.md section 8; plan BJ's bit-for-bit check failed for model two by float rounding of a whole-run weight scale, max \|dq\| 4.5e-11, and the lead amended it to a 1e-9 tolerance before any further run): the same answer: timing Sharpe -1.10 to +0.64 with three of four intervals across 0; model-one books -1.52 to +0.18 net of costs against SPY 0.43 and G52 tsmom -0.27; L-drift's gains in the three SPY falls come from its static net short, which the no-model tilt shows more cheaply; model two's Brier no better than saying 0.5. Next: the lead recounts from the saved files and merges #208
+
+| Input | From | Check |
+|---|---|---|
+| daily bars of the 104 core ETFs (config/universe/core_etfs.yaml, role core) | lake `yfinance/bars/etf_us/1d` | signed-off — verify WARN, owner sign-off 2026-11-18; so far only presence read, for the sample count |
+| ETF distributions (carry) | lake `yfinance/corporate_actions/etf_us/1d` | unverified — re-ingested 2026-11-29 with no verify since; compared with the tr_index/close gap before use |
+| FRED yields, spreads, VIX, dollar (PIT) | lake `fred/macro/global/native` | verified — through the research facade; ICE BofA OAS excluded (FRED-KI-1) |
+| CME futures chain settles (commodity carry) | lake `databento/futures_chain/cme/1d` | unverified — from 2010-06-07, frozen at 2026-10-23; settles read directly (FUT-KI-5); sign-off status to confirm in the code step |
+| EIA NYMEX energy nearby contracts | lake `eia/futures_chain/nymex_energy_nearby/1d` | unverified — pre-2010 energy carry only; ends 2024-04-05; status to confirm in the code step |
+| ES options constant-maturity IV features | lake `features/options/iv_cm/cme_es/1d` | unverified — from 2010-06-07; status to confirm in the code step |
+| US macro release calendar | lake `official/events/us_macro/native` | unverified — availability stamps used; status to confirm in the code step |
 
 ## AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test
 

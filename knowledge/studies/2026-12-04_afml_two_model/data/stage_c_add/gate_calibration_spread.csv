@@ -1,0 +1,9 @@
+label,model,stat,clustered_sd,shift_sd_within,sd_ratio,clustered_minus_shift_median
+cash,logistic,sharpe,0.267146,0.0524138,5.09686,0.265177
+cash,logistic,timing,0.00181814,0.000304133,5.97809,-3.46371e-05
+cash,hgb,sharpe,0.301069,0.0484917,6.20867,0.301239
+cash,hgb,timing,0.00357688,0.000405136,8.82885,0.000227051
+drift,logistic,sharpe,0.280329,0.0555483,5.04657,0.267152
+drift,logistic,timing,0.00247783,0.000331646,7.4713,-0.000362968
+drift,hgb,sharpe,0.227504,0.0438952,5.18289,0.288188
+drift,hgb,timing,0.00334834,0.000427695,7.82882,0.000192524

@@ -1,0 +1,105 @@
+{
+ "rule": "SPY total-return index, daily closes; zigzag, 15% both ways; every down leg, peak to trough",
+ "span": [
+  "2006-01-03",
+  "2021-12-31",
+  4028
+ ],
+ "window_sessions": {
+  "before_peak": 63,
+  "after_trough": 126
+ },
+ "events": [
+  {
+   "id": 1,
+   "name": "2008 金融危机·第一段（高点到雷曼之后）",
+   "peak": "2007-10-09",
+   "trough": "2008-10-27",
+   "open": false,
+   "spy_return": -0.452294,
+   "sessions": 265,
+   "window_start": "2007-07-11",
+   "window_end": "2009-04-29",
+   "clipped_start": false,
+   "clipped_end": false
+  },
+  {
+   "id": 2,
+   "name": "2008 金融危机·第二段（大选后再跌）",
+   "peak": "2008-11-04",
+   "trough": "2008-11-20",
+   "open": false,
+   "spy_return": -0.248581,
+   "sessions": 12,
+   "window_start": "2008-08-06",
+   "window_end": "2009-05-26",
+   "clipped_start": false,
+   "clipped_end": false
+  },
+  {
+   "id": 3,
+   "name": "2008 金融危机·第三段（2009 年初到大底）",
+   "peak": "2009-01-06",
+   "trough": "2009-03-09",
+   "open": false,
+   "spy_return": -0.271317,
+   "sessions": 42,
+   "window_start": "2008-10-06",
+   "window_end": "2009-09-04",
+   "clipped_start": false,
+   "clipped_end": false
+  },
+  {
+   "id": 4,
+   "name": "2010 欧债危机初起与闪电崩盘",
+   "peak": "2010-04-23",
+   "trough": "2010-07-02",
+   "open": false,
+   "spy_return": -0.157001,
+   "sessions": 49,
+   "window_start": "2010-01-22",
+   "window_end": "2010-12-31",
+   "clipped_start": false,
+   "clipped_end": false
+  },
+  {
+   "id": 5,
+   "name": "2011 美债降级与欧债危机",
+   "peak": "2011-04-29",
+   "trough": "2011-10-03",
+   "open": false,
+   "spy_return": -0.186091,
+   "sessions": 108,
+   "window_start": "2011-01-28",
+   "window_end": "2012-04-03",
+   "clipped_start": false,
+   "clipped_end": false
+  },
+  {
+   "id": 6,
+   "name": "2018 年四季度加息抛售",
+   "peak": "2018-09-20",
+   "trough": "2018-12-24",
+   "open": false,
+   "spy_return": -0.193388,
+   "sessions": 65,
+   "window_start": "2018-06-21",
+   "window_end": "2019-06-26",
+   "clipped_start": false,
+   "clipped_end": false
+  },
+  {
+   "id": 7,
+   "name": "2020 新冠崩盘",
+   "peak": "2020-02-19",
+   "trough": "2020-03-23",
+   "open": false,
+   "spy_return": -0.336998,
+   "sessions": 23,
+   "window_start": "2019-11-15",
+   "window_end": "2020-09-21",
+   "clipped_start": false,
+   "clipped_end": false
+  }
+ ]
+}

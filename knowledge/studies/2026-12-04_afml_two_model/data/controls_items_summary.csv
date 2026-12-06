@@ -1,0 +1,7 @@
+label,group,sum,size,pass
+cash,H,0,20,False
+cash,I,0,20,False
+cash,J,20,20,True
+drift,H,3,20,False
+drift,I,1,20,False
+drift,J,16,20,True

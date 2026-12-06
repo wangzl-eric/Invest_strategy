@@ -1,0 +1,9 @@
+label,kind,ic,detected,draws,corr,pass
+cash,date,0,0,20,-0.006847,True
+cash,date,0.1,16,20,0.1055,True
+cash,etf,0,0,20,-0.000882,True
+cash,etf,0.05,20,20,0.04948,True
+drift,date,0,0,20,0.002043,True
+drift,date,0.1,14,20,0.09341,False
+drift,etf,0,0,20,-0.0009324,True
+drift,etf,0.05,20,20,0.05119,True

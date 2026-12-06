@@ -1,0 +1,53 @@
+{
+ "rule": "SPY total-return index, daily closes; zigzag, 15% both ways; every down leg, peak to trough",
+ "span": [
+  "2022-01-03",
+  "2025-09-30",
+  939
+ ],
+ "window_sessions": {
+  "before_peak": 63,
+  "after_trough": 126
+ },
+ "events": [
+  {
+   "id": 1,
+   "name": "2022 通胀与加息熊市",
+   "peak": "2022-01-03",
+   "trough": "2022-06-16",
+   "open": false,
+   "spy_return": -0.230126,
+   "sessions": 114,
+   "window_start": "2022-01-03",
+   "window_end": "2022-12-15",
+   "clipped_start": true,
+   "clipped_end": false
+  },
+  {
+   "id": 2,
+   "name": "2022 夏季反弹后再下探",
+   "peak": "2022-08-16",
+   "trough": "2022-10-12",
+   "open": false,
+   "spy_return": -0.166777,
+   "sessions": 40,
+   "window_start": "2022-05-16",
+   "window_end": "2023-04-14",
+   "clipped_start": false,
+   "clipped_end": false
+  },
+  {
+   "id": 3,
+   "name": "2025 关税冲击",
+   "peak": "2025-02-19",
+   "trough": "2025-04-08",
+   "open": false,
+   "spy_return": -0.187553,
+   "sessions": 34,
+   "window_start": "2024-11-14",
+   "window_end": "2025-09-30",
+   "clipped_start": false,
+   "clipped_end": true
+  }
+ ]
+}

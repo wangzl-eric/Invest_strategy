@@ -1,0 +1,9 @@
+label,book,event,peak,trough,sessions,spy_return,done_when_net_negative,never_negative
+cash,m1_logistic,1,2022-01-03,2022-06-16,114,-0.230126,0.32528799,False
+cash,m1m2_logistic,1,2022-01-03,2022-06-16,114,-0.230126,0.10570042,False
+cash,m1_hgb,1,2022-01-03,2022-06-16,114,-0.230126,0.41425102,False
+cash,m1m2_hgb,1,2022-01-03,2022-06-16,114,-0.230126,,True
+drift,m1_logistic,1,2022-01-03,2022-06-16,114,-0.230126,0.10570042,False
+drift,m1m2_logistic,1,2022-01-03,2022-06-16,114,-0.230126,0.10570042,False
+drift,m1_hgb,1,2022-01-03,2022-06-16,114,-0.230126,0.10570042,False
+drift,m1m2_hgb,1,2022-01-03,2022-06-16,114,-0.230126,0.10570042,False

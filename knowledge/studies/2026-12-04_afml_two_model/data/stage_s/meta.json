@@ -1,0 +1,103 @@
+{
+ "began": "2026-12-06 15:30:16",
+ "ended": "2026-12-06 15:31:02",
+ "commit": "80c98e7399c452bcb89fec4870cc7a58c94cc51a",
+ "clock": "2025-09-30",
+ "window": [
+  "2022-01-04",
+  "2025-09-30"
+ ],
+ "seed_months": [
+  20261204,
+  87,
+  "label index",
+  "model index"
+ ],
+ "draws_file": "data/ml_deliverables/g55/fit_seen/stage_s_draws.parquet",
+ "draws_sha256": "1b025d3e2ab5f59ad5f1c96a329ac5fc651feade81a160212f3557107092a825",
+ "inputs_sha256": {
+  "data/ml_deliverables/g55/fit_seen/oos_m1_cash_logistic.parquet": "28b483784ebc5876a7244a7d1cf785fae328294b821cd3a8f7591482b7fcb97d",
+  "data/ml_deliverables/g55/fit_seen/oos_m1_cash_hgb.parquet": "9c809022b6f75c0874ccb9998464a4c36341f94622cfda5670bb4deb444bfbb0",
+  "data/ml_deliverables/g55/fit_seen/oos_m1_drift_logistic.parquet": "51c8a91b9368ad1d98ce04b6fb421271244abef73d9f9c4ea113a388474848f9",
+  "data/ml_deliverables/g55/fit_seen/oos_m1_drift_hgb.parquet": "ecd7c81fed908c67a85ba7f38abc2bea7389dc3f67d9fc2205aecd2124b08437",
+  "data/ml_deliverables/g55/fit_seen/oos_m2_cash_logistic.parquet": "4a431dec9bf686af4da4e8bc2444c194c8b7450694818cf51517454d81617b64",
+  "data/ml_deliverables/g55/fit_seen/oos_m2_cash_hgb.parquet": "dd803f6aa2228c4f302c9e520aee6be37640a0cf6ba9aba088650bc797223c32",
+  "data/ml_deliverables/g55/fit_seen/oos_m2_drift_logistic.parquet": "5332a9e49ec17835ec1eff237e4466e9e431aee78d936b4888b3d7b1a7a46395",
+  "data/ml_deliverables/g55/fit_seen/oos_m2_drift_hgb.parquet": "6c950404d187e5f65b23a9d3ddaf7a840d3e9803ba29a9b2d8eff675d02981a9",
+  "data/ml_deliverables/g55/fit_seen/same_as_train_cash.json": "f4018ba337c469af69d69d665390b165a74d9b838a0162c287bae5026bb5f06a",
+  "data/ml_deliverables/g55/fit_seen/same_as_train_drift.json": "ddb2eb27d9433ad164942949d1dac34ff900827e6bbf9217e80de48d131d63a5",
+  "data/ml_deliverables/g55/fit/importance_cash.parquet": "e38d4a46c8ab21b4186a96f6204fb2da58b330b8620d86192416983d914641b7",
+  "data/ml_deliverables/g55/fit/importance_drift.parquet": "0e84ecb78091ff75d5a1b86a171f29513db4f32cf4c5fde29f6d22f82b20c8bf",
+  "knowledge/studies/2026-12-04_afml_two_model/data/stage_s/events_seen.json": "fa94fea4d65119105685b25e77d1847d93f63bee0759f88510a2d908c3189832"
+ },
+ "not_written": {
+  "tables": [
+   "auc.csv",
+   "importance.csv",
+   "ablation.csv"
+  ],
+  "columns": "any AUC (DX87) and the shuffled-label control's"
+ },
+ "same_as_train": {
+  "cash": {
+   "m1_logistic": {
+    "training_rows": 421057,
+    "seen_rows_to_2021": 423241
+   },
+   "m1_hgb": {
+    "training_rows": 421057,
+    "seen_rows_to_2021": 423241
+   },
+   "m2_logistic": {
+    "training_rows": 390186,
+    "seen_rows_to_2021": 392370,
+    "last_fit_year": 2021,
+    "training_set_signals": 362222,
+    "weight_constant": 0.9952808164281226,
+    "weight_max_rel_dev": 2.220446049250313e-16,
+    "q_rows_moved": 357741,
+    "q_max_abs_diff": 1.8568591109158206e-11
+   },
+   "m2_hgb": {
+    "training_rows": 390186,
+    "seen_rows_to_2021": 392370,
+    "last_fit_year": 2021,
+    "training_set_signals": 362222,
+    "weight_constant": 0.9952808164281226,
+    "weight_max_rel_dev": 2.220446049250313e-16,
+    "q_rows_moved": 153549,
+    "q_max_abs_diff": 2.917110997202599e-13
+   }
+  },
+  "drift": {
+   "m1_logistic": {
+    "training_rows": 421057,
+    "seen_rows_to_2021": 423241
+   },
+   "m1_hgb": {
+    "training_rows": 421057,
+    "seen_rows_to_2021": 423241
+   },
+   "m2_logistic": {
+    "training_rows": 390186,
+    "seen_rows_to_2021": 392370,
+    "last_fit_year": 2021,
+    "training_set_signals": 362203,
+    "weight_constant": 0.9931095195334015,
+    "weight_max_rel_dev": 2.220446049250313e-16,
+    "q_rows_moved": 357820,
+    "q_max_abs_diff": 4.5328740760908204e-11
+   },
+   "m2_hgb": {
+    "training_rows": 390186,
+    "seen_rows_to_2021": 392370,
+    "last_fit_year": 2021,
+    "training_set_signals": 362203,
+    "weight_constant": 0.9931095195334015,
+    "weight_max_rel_dev": 2.220446049250313e-16,
+    "q_rows_moved": 81280,
+    "q_max_abs_diff": 3.0836444508963723e-13
+   }
+  }
+ }
+}
