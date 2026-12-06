@@ -53,6 +53,9 @@ python -m alpha_research.backtests.reporting.ml_deliverable build <study>/delive
 #   large inputs stay out of git (G51b): run.json inputs_dir under data/ml_deliverables/, build writes inputs_manifest.json
 #   curves packed to a step the page states (G51c): run.json sample_every "week" keeps every weekly trade on the chart
 #   model outputs on one sub-panel per scale, each with its intuition line (G51d); write .csv.gz with mtime=0 (schema.GZIP)
+#   deliverable.json data_source real (cites look rows of data/looks.json) or synthetic (title, banner, watermark 【假数据·不是研究结果】);
+#   every study table declares basis real or control (extra_tables, extra_stats columns, compare_basis) (G51e)
+#   G49/G50's pages of 2026-12-04 are not rebuilt: `... ml_deliverable mark-old <page>` adds the mark, lines only (G51e)
 python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable    # the lead's check of the page
 
 # EDA before a screen (UP-21, DX42): cards IDEA-063+ (alpha / conditioner); plan committed before any data
@@ -112,7 +115,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
     reporting/       Performance suite + Markdown / professional reports
       ml_deliverable/  Shared ML-backtest page builder (G51): DX69 pack + DX79 results page from saved outputs
                        (large inputs outside git under data/ml_deliverables/, checked by inputs_manifest.json; G51b;
-                       curves packed to a stated step by pack.py, one underlying inflated when shown; G51c)
+                       curves packed to a stated step by pack.py, one underlying inflated when shown; G51c;
+                       every page says real run or made-up data, every table real or control; G51e)
   review/            One-call review pipeline: manifest → QC → backtest + replay → rigor battery
                      → artifacts under run_id → pool (python -m alpha_research.review)
   pool/              Strategy pool registry: lifecycle candidate→paper→live→retired,

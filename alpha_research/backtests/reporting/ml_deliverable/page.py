@@ -12,9 +12,11 @@ from __future__ import annotations
 import html
 import io
 import json
+import re
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -24,9 +26,12 @@ from . import intuition as it
 from . import ml_metrics as mm
 from . import pack as pk
 from . import stats as st
+from .schema import BASES, BASIS_LABEL
 from .schema import FORMATS as FORMAT_NAMES
 from .schema import (
+    LOOKS_DEFAULT,
     SCHEMA,
+    SYNTHETIC_MARK,
     Deliverable,
     Run,
     load_deliverable,
@@ -36,7 +41,8 @@ from .schema import (
 
 MAX_KB = 10_000
 STATIC = Path(__file__).resolve().parent / "static"
-DISCLAIMER = "回测，不是持仓，不是建议（backtest, not holdings, not advice）"
+BACKTEST = "回测，不是持仓，不是建议"
+DISCLAIMER = f"{BACKTEST}（backtest, not holdings, not advice）"
 PALETTE = [
     "#111827",
     "#1b9e77",
@@ -110,10 +116,82 @@ FORMATS = {
 assert set(FORMATS) == set(FORMAT_NAMES), "page.FORMATS must match schema.FORMATS"
 
 
-def table(head: List[str], rows: List[List[str]]) -> str:
-    h = "".join(f"<th>{html.escape(c)}</th>" for c in head)
-    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
-    return f'<div class="scroll"><table><thead><tr>{h}</tr></thead><tbody>{body}</tbody></table></div>'
+#: the label of a section, table or chart that holds both: the real run, with simulated rulers in gray (G51e)
+MIXED_LABEL = "灰色：" + BASIS_LABEL["control"]
+FAKE_LABEL = '<span class="basis fake">假数据</span>'
+
+
+def marks(basis: str) -> str:
+    """The label beside a title (G51e): 真实运行, 模拟对照（尺子，不是结果）, or both for ``mixed``."""
+    if basis == "mixed":
+        return f'<span class="basis real">{BASIS_LABEL["real"]}</span><span class="basis control">{MIXED_LABEL}</span>'
+    return f'<span class="basis {basis}">{BASIS_LABEL[basis]}</span>'
+
+
+def heading(tag: str, text: str, basis: str) -> str:
+    """A section or table title with its basis label; ``text`` is HTML."""
+    return f'<{tag} data-basis="{basis}">{text}{marks(basis)}</{tag}>'
+
+
+def chart(div_id: str, basis: str) -> str:
+    """A chart's panel: its basis label above the plot."""
+    return (
+        f'<div class="panel"><p class="cap">{marks(basis)}</p>'
+        f'<div id="{div_id}" class="chart" data-basis="{basis}"></div></div>'
+    )
+
+
+def ctl(text: str) -> str:
+    """A simulated number inside a cell that also holds a real one (G51e: control numbers are gray)."""
+    return f'<span class="ctl">{text}</span>'
+
+
+def table(
+    head: List[str],
+    rows: List[List[str]],
+    basis: Union[str, List[str]],
+    control_rows=(),
+    title: Optional[str] = None,
+) -> str:
+    """A table whose every column declares its basis (G51e): ``real``, ``control``, or one per column; rows in
+    ``control_rows`` are simulated rulers. Control cells are gray. The label goes beside the title (HTML) when the
+    table has one, else in its caption."""
+    cols = [basis] * len(head) if isinstance(basis, str) else list(basis)
+    if len(cols) != len(head) or any(b not in BASES for b in cols):
+        raise BuildError(
+            f"table '{head[0] if head else '?'}': basis must be one of {', '.join(BASES)}, or one per column"
+        )
+    rows_ctl = set(control_rows)
+    kinds = set(cols) | ({"control"} if rows_ctl else set())
+    whole = kinds.pop() if len(kinds) == 1 else "mixed"
+    gray = ' class="ctl"'
+    cls = [gray if b == "control" else "" for b in cols]
+    h = "".join(f"<th{k}>{html.escape(c)}</th>" for c, k in zip(head, cls))
+    body = "".join(
+        "<tr>"
+        + "".join(f"<td{gray if i in rows_ctl else k}>{c}</td>" for c, k in zip(r, cls))
+        + "</tr>"
+        for i, r in enumerate(rows)
+    )
+    top = heading("h3", title, whole) if title is not None else ""
+    cap = "" if title is not None else f"<caption>{marks(whole)}</caption>"
+    return (
+        f'{top}<div class="scroll"><table data-basis="{whole}">{cap}'
+        f"<thead><tr>{h}</tr></thead><tbody>{body}</tbody></table></div>"
+    )
+
+
+def fake_labels(obj):
+    """On a synthetic page every label reads 假数据 (G51e): no number on it is a result."""
+    if isinstance(obj, str):  # a mixed title's two labels become one
+        return re.sub(
+            r'(?:<span class="basis (?:real|control)">[^<]*</span>)+', FAKE_LABEL, obj
+        )
+    if isinstance(obj, dict):
+        return {k: fake_labels(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [fake_labels(v) for v in obj]
+    return obj
 
 
 def why(text: str) -> str:
@@ -275,7 +353,8 @@ def stats_html(run: Run, numbers: Dict[str, Any], text: Dict[str, str]) -> str:
                 else "—"
             )
         rows.append(row)
-    out = [why(text["stats"]), table(head, rows)]
+    basis = ["real"] * (len(head) - len(cols)) + [c["basis"] for c in cols.values()]
+    out = [why(text["stats"]), table(head, rows, basis)]
     out.append(
         "<p>夏普、Sortino 用超额收益（减去当天 T-bill）；年化、波动、回撤、Calmar 用总收益；回撤从起点算，起点也算一个高点。"
         "按实际仓位，不加杠杆、不缩放。</p>"
@@ -318,7 +397,7 @@ def stats_html(run: Run, numbers: Dict[str, Any], text: Dict[str, str]) -> str:
         )
     out += [
         why(text["baselines"]),
-        table(head, rows),
+        table(head, rows, "real"),
         "<p>同敞口基准：参照组合按 k = 本组合平均总敞口 ÷ 参照平均总敞口 缩放；同 β 基准：SPY 按本组合对 SPY 的 β 缩放（同一时段，事后匹配）。"
         "两者省下的资金都放现金、赚当天 T-bill（只缩放超过现金的那部分收益），不计成本和融券费。</p>",
     ]
@@ -351,7 +430,7 @@ def stats_html(run: Run, numbers: Dict[str, Any], text: Dict[str, str]) -> str:
         )
     out += [
         why(text["tail"]),
-        table(head, rows),
+        table(head, rows, "real"),
         "<p>β、α：组合日超额收益对 SPY 日超额收益回归，α 乘 252，标准误用 Newey-West（21 日）。下跌日 / 上涨日 β 分别回归，各带截距。"
         "事件 n：从 SPY 高点收盘到低点收盘的累计收益。</p>",
     ]
@@ -375,14 +454,17 @@ def stats_html(run: Run, numbers: Dict[str, Any], text: Dict[str, str]) -> str:
                 pct(r["mdd_normal_p50"]),
                 pct(r["mdd_normal_p95"]),
                 f"<b>{pct(r['mdd_percentile'], 0)}</b>",
-                f"{pct(r['var99_real'], 2)} / {pct(r['var99_normal'], 2)}（×{r['var99_ratio']:.2f}）",
-                f"{pct(r['es99_real'], 2)} / {pct(r['es99_normal'], 2)}（×{r['es99_ratio']:.2f}）",
+                f"{pct(r['var99_real'], 2)} / {ctl(pct(r['var99_normal'], 2))}（×{r['var99_ratio']:.2f}）",
+                f"{pct(r['es99_real'], 2)} / {ctl(pct(r['es99_normal'], 2))}（×{r['es99_ratio']:.2f}）",
             ]
         )
     paths = int(nrm["normal_paths"].iloc[0])
     out += [
         why(text["normal"]),
-        table(head, rows),
+        # the normal model is a simulated ruler; where the real drawdown falls on it, and the ratios, are real
+        table(
+            head, rows, ["real", "real", "control", "control", "real", "real", "real"]
+        ),
         f"<p>正态模型：日对数收益独立同分布、均值和波动取本组合自己的，长度相同，模拟 {paths:,} 条路径。VaR、ES 用日对数收益，"
         "正态值 = 2.326σ − μ 和 2.665σ − μ。</p>",
     ]
@@ -445,10 +527,12 @@ def case_blocks(run: Run, numbers: Dict[str, Any], events: List[dict]) -> List[d
         blocks.append(
             {
                 "id": e["id"],
-                "title": f"{e['id']}. {html.escape(e['name'])}（SPY {e['spy_return']:+.1%}）",
+                "title": f"{e['id']}. {html.escape(e['name'])}（SPY {e['spy_return']:+.1%}）"
+                + marks("real"),
                 "note": window_note(e, hi - j),
                 "sentences": [html.escape(s) for s in sentences],
-                "table": table(head, rows),
+                "table": table(head, rows, "real"),
+                "basis": "real",
                 "lo": lo,
                 "peak": i,
                 "trough": j,
@@ -581,7 +665,13 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
             "P(+1) − P(−1)，只比 +1 和 −1 的事件" if len(classes) == 3 else f"P({classes[-1]})"
         )
         out.append(
-            f"<h3>模型一：{html.escape(name)}（AUC 的打分 = {what}）</h3>" + table(head, rows)
+            table(
+                head,
+                rows,
+                "real",
+                control_rows=[len(rows) - 1],
+                title=f"模型一：{html.escape(name)}（AUC 的打分 = {what}）",
+            )
         )
         if mid == list(models)[0]:
             out.append(why(text["f1"]))
@@ -603,10 +693,11 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                 [str(c)] + [f"{v:,}" for v in row]
                 for c, row in zip(classes, f1["confusion"])
             ],
+            "real",
         )
         out.append(
             f"<p>合并的各类 F1（取概率最大的类别）：宏 F1 {num(f1['macro_f1'], 3)}；F1 没有天然的零点，参照见上表最后两行。</p>"
-            + table(head, rows)
+            + table(head, rows, "real")
             + "<p>混淆矩阵（行 = 真实，列 = 预测）：</p>"
             + conf
         )
@@ -650,13 +741,20 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                     "",
                 ]
             )
-            out.append(f"<h3>模型二（元标签）：{html.escape(name)}</h3>" + table(head, rows))
+            out.append(
+                table(
+                    head,
+                    rows,
+                    "real",
+                    control_rows=[len(rows) - 1],
+                    title=f"模型二（元标签）：{html.escape(name)}",
+                )
+            )
     refs = ml["references"]
     other = refs[~refs["metric"].isin(SHOWN_METRICS)]
     if not other.empty:  # nothing in references.csv is left off the page
-        out.append(
-            "<h3>其他参照（references.csv）</h3>"
-            + table(
+        out.append(  # references.csv holds simulated rulers only (shuffled labels, random-price worlds, a coin)
+            table(
                 ["模型", "读数", "参照"],
                 [
                     [
@@ -666,6 +764,8 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                     ]
                     for x in other.to_dict("records")
                 ],
+                "control",
+                title="其他参照（references.csv）",
             )
         )
     # calibration of the probability that sets the size
@@ -712,7 +812,7 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
             "legend": {"orientation": "h", "y": -0.25},
         },
     )
-    out.append(f'<div class="panel"><div id="cal_{run.run_id}"></div></div>')
+    out.append(chart(f"cal_{run.run_id}", "real"))
     # importance
     out.append(why(text["importance"]))
     imp = ml["importance"]
@@ -768,7 +868,7 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                         {
                             "type": "scatter",
                             "mode": "markers",
-                            "name": f"{html.escape(name)} {what}",
+                            "name": f"{html.escape(name)} {what}（模拟对照）",
                             "orientation": "h",
                             **group,
                             "x": g[col].tolist(),
@@ -786,7 +886,7 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                         {
                             "type": "scatter",
                             "mode": "markers",
-                            "name": f"{html.escape(name)} 打乱标签的原值",
+                            "name": f"{html.escape(name)} 打乱标签的原值（模拟对照）",
                             "offsetgroup": str(mid),
                             "alignmentgroup": "imp",
                             "orientation": "h",
@@ -812,7 +912,12 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                 "legend": {"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom"},
             },
         )
-        out.append(f'<h3>{label}</h3><div class="panel"><div id="{fid}"></div></div>')
+        # bars are the real run; the noise band and the shuffled-label draws are simulated rulers
+        ruler = noise is not None or any(
+            c in part.columns and part[c].notna().any()
+            for c in ("noise_p95", "noise_median")
+        )
+        out.append(f"<h3>{label}</h3>" + chart(fid, "mixed" if ruler else "real"))
     if (
         noise is not None
     ):  # the raw draws beside the band (B5): median, 95% point, then every value
@@ -841,10 +946,11 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                 ]
             )
         out.append(
-            "<h3>噪声带背后的原值（打乱标签）</h3>"
-            + table(
+            table(
                 ["模型", "特征族 / 特征", "重要性", "噪声中位数", "噪声 95% 分位", "次数", "打乱标签的原值（从小到大）"],
                 rows,
+                ["real", "real", "real", "control", "control", "control", "control"],
+                title="噪声带背后的原值（打乱标签）",
             )
         )
     notes = imp[imp["below_power"].fillna(False).astype(bool)]
@@ -868,11 +974,14 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
         )
     for extra in meta.get("extra_tables", []):
         frame = pd.read_csv(run.find(extra["file"]))
+        head = [str(c) for c in frame.columns]
+        basis = extra["basis"]  # declared in run.json, checked by the schema (G51e)
         out.append(
-            f"<h3>{html.escape(extra['title'])}</h3>"
-            + table(
-                [str(c) for c in frame.columns],
+            table(
+                head,
                 [[html.escape(str(v)) for v in r] for r in frame.values.tolist()],
+                basis if isinstance(basis, str) else [basis[c] for c in head],
+                title=html.escape(extra["title"]),
             )
         )
         if extra.get("note"):
@@ -899,10 +1008,11 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
             d_out.append(f"<p>{html.escape(step['plain'])}</p>")
     ex = deriv["example"]
     d_out.append(
-        f"<h3>一个真实算例：{html.escape(str(ex.get('asset', '')))}，{html.escape(str(ex.get('date', '')))}</h3>"
-        + table(
+        table(
             ["这一步", "数值"],
             [[html.escape(str(a)), html.escape(str(b))] for a, b in ex["rows"]],
+            "real",
+            title=f"一个真实算例：{html.escape(str(ex.get('asset', '')))}，{html.escape(str(ex.get('date', '')))}",
         )
     )
     if deriv.get("exposure"):
@@ -914,6 +1024,7 @@ def ml_html(run: Run, text: Dict[str, str]) -> tuple:
                     [html.escape(e["step"]), pct(float(e["avg_gross"]))]
                     for e in deriv["exposure"]
                 ],
+                "real",
             )
         )
     return "".join(out), figures, "".join(d_out)
@@ -943,7 +1054,8 @@ def controls_html(run: Run) -> str:
                 html.escape(str(r["note"])) if pd.notna(r["note"]) else "",
             ]
         )
-    return table(["对照", "读数", "线", "结果", "抽样次数", "说明"], rows)
+    # controls.csv holds the portfolio-level rulers: values from shuffled labels or simulated worlds (G51e)
+    return table(["对照", "读数", "线", "结果", "抽样次数", "说明"], rows, "control")
 
 
 def compare_html(dlv: Deliverable, numbers: Dict[str, Dict[str, pd.DataFrame]]) -> str:
@@ -952,8 +1064,11 @@ def compare_html(dlv: Deliverable, numbers: Dict[str, Dict[str, pd.DataFrame]]) 
     """
     cmp = dlv.compare
     runs = [r for r in dlv.runs if r.run_id in set(cmp["run"])]
-    rows, filled = [], False
+    rows, filled, ruler = [], False, []
+    basis = dlv.config["compare_basis"]  # one for the table, or one per section (G51e)
     for (section, metric), g in cmp.groupby(["section", "metric"], sort=False):
+        if (basis if isinstance(basis, str) else basis[str(section)]) == "control":
+            ruler.append(len(rows))
         fmts = g["format"].dropna()
         fmt = FORMATS[fmts.iloc[0]] if len(fmts) else FORMATS["num3"]
         cells = []
@@ -991,7 +1106,7 @@ def compare_html(dlv: Deliverable, numbers: Dict[str, Dict[str, pd.DataFrame]]) 
     foot = (
         '<p class="gray">† 由构造器从这次运行自己的每日序列算出（和下面各运行的统计表是同一个数）。</p>' if filled else ""
     )
-    return table(head, rows) + foot
+    return table(head, rows, "real", control_rows=ruler) + foot
 
 
 # ---------------------------------------------------------------------------
@@ -1306,6 +1421,25 @@ def under_why(text: Dict[str, str]) -> str:
     return f'<div id="under-why" hidden>{lines}</div>'
 
 
+def banner_html(dlv: Deliverable) -> str:
+    """The strip that stays at the top while the page scrolls (G51e): made-up data, or a real run with the rows of
+    the look log it read, their commits and data cutoffs."""
+    if dlv.source == "synthetic":
+        text = f"{SYNTHETIC_MARK} 这一页的数都是编造的，只用来检查页面，不是任何研究的读数"
+        where = ""
+    else:
+        looks = dlv.looks
+        rows = "、".join(str(look.row) for look in looks)
+        commits = "、".join(dict.fromkeys(look.commit[:7] for look in looks))
+        cutoffs = "、".join(sorted({look.data_to for look in looks}))
+        text = f"真实运行 · 查看记录第 {rows} 行 · 提交 {commits} · 数据截止 {cutoffs} · {BACKTEST}"
+        where = f' title="查看记录：{html.escape(str(dlv.config.get("looks") or LOOKS_DEFAULT))}"'
+    return (
+        f'<div id="source-banner" class="banner {dlv.source}" data-source="{dlv.source}"{where}>'
+        f"{html.escape(text)}</div>"
+    )
+
+
 def body_html(
     dlv: Deliverable, text: Dict[str, str], stamp: Dict[str, Any], compare: str = ""
 ) -> str:
@@ -1329,6 +1463,7 @@ def body_html(
     )
     n = 2 if ml else 0
     parts = [
+        banner_html(dlv),
         f"<main><h1>{html.escape(cfg['title'])}（{DISCLAIMER}）</h1>",
         f'<div class="warn"><p><b>{DISCLAIMER}。</b>按实际仓位，不加杠杆、不缩放；现金赚 T-bill；成本按各次运行自己的设定。</p>{notes}{seen}</div>',
         '<div class="bar"><span id="runs"></span>',
@@ -1339,28 +1474,36 @@ def body_html(
         f'<p class="gray">{caption}</p><p id="loading">正在解压数据和画图（几秒钟）……</p>',
     ]
     if compare:
-        parts.append(f"<h2>各次运行并排</h2>{why(text['compare'])}{compare}")
+        basis = cfg["compare_basis"]
+        kinds = {basis} if isinstance(basis, str) else set(basis.values())
+        whole = kinds.pop() if len(kinds) == 1 else "mixed"
+        parts.append(heading("h2", "各次运行并排", whole) + why(text["compare"]) + compare)
     controls = "controls" in text
     if ml:
-        parts += [
-            '<h2>1. 模型质量（只看样本外）</h2><div id="ml"></div>',
-            '<h2>2. 从模型到目标仓位</h2><div id="derivation"></div>',
-        ]
+        parts += (
+            [  # section 1 always shows shuffled-label rows beside the real readings
+                heading("h2", "1. 模型质量（只看样本外）", "mixed") + '<div id="ml"></div>',
+                heading("h2", "2. 从模型到目标仓位", "real") + '<div id="derivation"></div>',
+            ]
+        )
     parts += [
-        f"<h2>{n + 1}. 叠放图</h2>{why(text['stacked'])}",
+        heading("h2", f"{n + 1}. 叠放图", "real") + why(text["stacked"]),
         why(text["underlying"]) if ml else "",
         "<p><b>看什么：</b>上面板是起点为 1 的累计总收益（对数坐标），中间是每只资产的仓位，下面是回撤。灰色竖带（带编号）是 SPY 从高点跌超 15% 的每一段。"
         "框选放大，各面板一起动；底部滑块选时间段；双击还原。</p>",
-        '<div id="sampled"></div><div class="panel"><div id="stack"></div></div>',
+        '<div id="sampled"></div>' + chart("stack", "real"),
         under_why(text) if ml else "",
         '<p id="eventlist"></p>',
-        f'<h2>{n + 2}. 统计量</h2><div id="stats"></div>',
+        # the statistics always hold the normal-model ruler beside the real drawdowns
+        heading("h2", f"{n + 2}. 统计量", "mixed") + '<div id="stats"></div>',
         (
-            f"<h2>{n + 3}. 组合层面的对照</h2>{why(text['controls'])}<div id=\"controls\"></div>"
+            heading("h2", f"{n + 3}. 组合层面的对照", "control")
+            + why(text["controls"])
+            + '<div id="controls"></div>'
             if controls
             else ""
         ),
-        f"<h2>{n + 3 + controls}. 关键事件案例</h2>{why(text['cases'])}",
+        heading("h2", f"{n + 3 + controls}. 关键事件案例", "real") + why(text["cases"]),
         "<p>每个事件窗口 = 高点前 63 个交易日到低点后 126 个交易日（被数据截断处会写明）。曲线在窗口起点归 1；灰带是高点到低点。</p>",
         '<div id="cases"></div>',
         f"<footer>由 ml_deliverable 构建器（{SCHEMA}）只用保存的输出生成，没有重新拟合。输入哈希 {stamp['inputs_sha256'][:16]}；"
@@ -1398,6 +1541,7 @@ def build(
             "plotly is not in this env (DX79: install nothing, say which package)"
         ) from exc
     dlv = load_deliverable(Path(folder))
+    built = datetime.now(timezone.utc)
     if dlv.kind == "ml":
         try:
             import sklearn  # noqa: F401
@@ -1437,6 +1581,10 @@ def build(
             "max_gap": max(c["max_gap"] for c in checks),
         },
         "panels": {p: text[p] for p in panels},
+        # where the numbers come from (G51e): a real run and the looks it read, or made-up data
+        "data_source": dlv.source,
+        "looks": [look.stamp() for look in dlv.looks],
+        "built": built.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     # one packed blob per underlying, holding every run's series (G51c)
     under = {}
@@ -1447,6 +1595,8 @@ def build(
     for run_payload_ in payload.values():
         # the tables, model figures and case notes are text that packs about four to one (G51c)
         parts = _clean({k: run_payload_.pop(k) for k in PACKED_TEXT})
+        if dlv.source == "synthetic":
+            parts = fake_labels(parts)
         run_payload_["text"] = pk.packed(
             json.dumps(
                 parts, ensure_ascii=False, separators=(",", ":"), allow_nan=False
@@ -1456,16 +1606,22 @@ def build(
         rid: _clean(n["stats"].drop(columns=["legs"]).to_dict("records"))
         for rid, n in numbers.items()
     }
+    body = body_html(
+        dlv, text, stamp, compare_html(dlv, numbers) if dlv.compare is not None else ""
+    )
+    if dlv.source == "synthetic":
+        body = fake_labels(body)
     page = (
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<meta name="ml-deliverable" content="{SCHEMA};{dlv.kind};{stamp["inputs_sha256"]}">'
         f"<title>{html.escape(dlv.config['title'])}</title>"
         f"<style>{(STATIC / 'page.css').read_text(encoding='utf-8')}</style></head><body>"
-        f"{body_html(dlv, text, stamp, compare_html(dlv, numbers) if dlv.compare is not None else '')}"
+        f"{body}"
         f'<script type="application/json" id="build-stamp">{_dumps(_clean(stamp))}</script>'
         f'<script type="application/json" id="numbers">{_dumps(summary)}</script>'
-        f'<script>const B85="{pk.ALPHABET}";const PLOTLY="{pk.packed(get_plotlyjs().encode())}";'
+        f'<script>const SOURCE="{dlv.source}";const B85="{pk.ALPHABET}";'
+        f'const PLOTLY="{pk.packed(get_plotlyjs().encode())}";'
         f"const KINDS={_dumps([[k, v.per, int(v.log)] for k, v in pk.KINDS.items()])};"
         f"const UNDER={_dumps(under)};const PAGE={_dumps(_clean(payload))};"
         f"{(STATIC / 'page.js').read_text(encoding='utf-8')}</script></body></html>\n"
@@ -1479,6 +1635,195 @@ def build(
     target = Path(out) if out else dlv.folder / "deliverable.html"
     target.write_text(page, encoding="utf-8")
     return Built(target, size, numbers, stamp["inputs_sha256"])
+
+
+# ---------------------------------------------------------------------------
+# Reading a built page back (G51e): ``validate`` and the lead's check use the same items
+# ---------------------------------------------------------------------------
+
+
+def _fragments(text: str) -> List[str]:
+    """The page's HTML: the body before the scripts, then each run's packed tables, figures and case notes."""
+    out = [text.split("<script", 1)[0]]
+    at = text.find("const PAGE=")
+    if at < 0:
+        return out
+    payload, _ = json.JSONDecoder().raw_decode(text, at + len("const PAGE="))
+
+    def strings(obj):
+        if isinstance(obj, str):
+            yield obj
+        elif isinstance(obj, dict):
+            for v in obj.values():
+                yield from strings(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                yield from strings(v)
+
+    for p in payload.values():
+        if isinstance(p.get("text"), str):
+            p = dict(p, **json.loads(pk.unpacked(p.pop("text"))))
+        out += list(strings({k: p.get(k) for k in PACKED_TEXT}))
+        # each case's two charts are drawn by the page script with the case's basis
+        out += [
+            f'<div class="chart" data-basis="{c.get("basis")}">' * 2
+            for c in p.get("cases") or []
+        ]
+    return out
+
+
+def check_page(
+    text: str, cfg: Dict[str, Any], folder: Path
+) -> List[tuple]:  # (item, passed, detail)
+    """Where a built page says its numbers come from (G51e), item by item: the banner, the title, the basis of every
+    section, table and chart, and for a real page the look-log rows it cites."""
+    from .schema import NOT_REAL, cited_looks
+
+    items = []
+    want = str(cfg.get("data_source"))
+    stamp_m = re.search(
+        r'<script type="application/json" id="build-stamp">(.+?)</script>', text
+    )
+    stamp = json.loads(stamp_m.group(1)) if stamp_m else {}
+    script = re.search(r'const SOURCE="([a-z]+)"', text)
+    banner = re.search(
+        r'<div id="source-banner" class="banner ([a-z]+)" data-source="([a-z]+)"[^>]*>([^<]*)</div>',
+        text,
+    )
+    said = banner.group(3) if banner else ""
+    looks = stamp.get("looks") or []
+    if not banner:
+        items.append(
+            ("banner", False, "no source banner: rebuild with the G51e builder")
+        )
+    else:
+        sources = {
+            banner.group(1),
+            banner.group(2),
+            stamp.get("data_source"),
+            script.group(1) if script else None,
+        }
+        gaps = [
+            w
+            for w in (
+                [SYNTHETIC_MARK]
+                if want == "synthetic"
+                else ["真实运行", BACKTEST]
+                + [str(x["row"]) for x in looks]
+                + [x["commit"][:7] for x in looks]
+                + [x["data_to"] for x in looks]
+            )
+            if w not in said
+        ]
+        ok = sources == {want} and not gaps
+        items.append(
+            (
+                "banner",
+                ok,
+                f"'{said[:90]}'"
+                + (
+                    ""
+                    if sources == {want}
+                    else f"; says {sorted(map(str, sources))}, the spec says '{want}'"
+                )
+                + (f"; lacks {', '.join(gaps)}" if gaps else ""),
+            )
+        )
+    title = re.search(r"<title>(.*?)</title>", text, re.S)
+    title = html.unescape(title.group(1)) if title else ""
+    if want == "synthetic":
+        ok = title.startswith(SYNTHETIC_MARK)
+        items.append(
+            (
+                "title",
+                ok,
+                f"'{title[:60]}'"
+                + ("" if ok else f" does not start with {SYNTHETIC_MARK}"),
+            )
+        )
+    else:
+        hit = NOT_REAL.search(title)
+        items.append(
+            (
+                "title",
+                not hit,
+                f"'{title[:60]}'" + (f" says '{hit.group(0)}'" if hit else ""),
+            )
+        )
+    frags = "".join(_fragments(text))
+    counts, gaps = {}, []
+    for what, pattern in (
+        ("tables", r"<table\b[^>]*>"),
+        ("sections", r"<h2\b[^>]*>"),
+        ("charts", r'<div [^>]*class="chart"[^>]*>'),
+    ):
+        tags = re.findall(pattern, frags)
+        bad = [
+            t for t in tags if not re.search(r'data-basis="(real|control|mixed)"', t)
+        ]
+        counts[what] = len(tags)
+        if bad:
+            gaps.append(f"{len(bad)} of {len(tags)} {what} without a basis")
+    old = frags.count('<div class="panel"><div id=')
+    if old:
+        gaps.append(f"{old} charts without a basis label")
+    labels = {k: frags.count(f'class="basis {k}"') for k in ("real", "control", "fake")}
+    if want == "synthetic" and (
+        labels["real"] or labels["control"] or not labels["fake"]
+    ):
+        gaps.append("a synthetic page labels everything 假数据")
+    if want == "real" and labels["fake"]:
+        gaps.append("a real page has 假数据 labels")
+    items.append(
+        (
+            "basis",
+            not gaps,
+            "; ".join(gaps)
+            or ", ".join(f"{n} {k}" for k, n in counts.items())
+            + f" each declare real or control; labels {labels['real']} real, {labels['control']} control"
+            + (
+                f", {labels['fake']} 假数据, charts watermarked"
+                if want == "synthetic"
+                else ""
+            ),
+        )
+    )
+    if want == "synthetic":
+        ok = not looks and cfg.get("look") is None
+        items.append(
+            (
+                "look rows",
+                ok,
+                "a synthetic page cites no look"
+                if ok
+                else "a synthetic page cites looks",
+            )
+        )
+        return items
+    try:
+        built = datetime.strptime(
+            str(stamp.get("built")), "%Y-%m-%dT%H:%M:%SZ"
+        ).replace(tzinfo=timezone.utc)
+        now = cited_looks(folder, cfg, now=built)
+        same = [x.stamp() for x in now] == looks
+        items.append(
+            (
+                "look rows",
+                same,
+                (
+                    f"rows {', '.join(str(x.row) for x in now)} of the look log exist, are real reads and predate "
+                    f"the build ({stamp['built']})"
+                )
+                if same
+                else f"the page cites {looks}, the spec and look log say {[x.stamp() for x in now]}: rebuild",
+            )
+        )
+    except (
+        ValueError,
+        TypeError,
+    ) as exc:  # SchemaError is a ValueError; a page with no build time is a TypeError
+        items.append(("look rows", False, str(exc)))
+    return items
 
 
 __all__ = [
