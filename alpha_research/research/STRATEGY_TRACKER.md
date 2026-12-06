@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: research lead G56 (DATA-3) — CME extension on free Databento credits: 29 roots (cme_ext) + six currencies re-pulled deeper (cme_fx), both verified WARN, not signed off; breadth EDA, one run: 10.37 weekly cross-sectional bets against the 10.49 line, power read stays 0.175, no improvement; no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — the seen data 2022-01..2025-09 read once (looks 31-33, the BJ check amended by the lead after look 31): the same answer as the training period; report.md section 8; no card, no trial
 # 2026-12-06: research lead — ML process guide: timing skill is read on the book's timing term, AUC is a description with a random-price reference (DX87)
 # 2026-12-06: RF-TEAM G51d (researcher ml-deliverable-builder) — G50's input hash stays put on rebuild (daily.csv.gz with no gzip time, PP-126); the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line (PP-127); no card, no trial
@@ -3486,6 +3487,29 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/plans/2026-12-01_research_team_design.md` (section 15: DX86, DX87); the researcher manual outside the repo
   carries the same process text. No study data read; no model fit.
 - Status: COMPLETE
+
+### 2026-12-07 — G56: CME extension on free Databento credits, verified, then read for breadth (research lead; DATA-3; no card, no trial)
+- Owner's go (2026-12-07, 00:51 and 01:23 SGT): spend the free credits on the data most needed, clean it, run an EDA
+  and see whether it helps. Bought 29 more CME roots (`databento/futures_chain/cme_ext/1d`, $5.66) and a deeper
+  re-pull of six currencies with serial months (`databento/futures_chain/cme_fx/1d`, $1.46). Credits fell from
+  $110.73 to $103.61; nothing was charged.
+- Data work: both chains verified WARN (Yahoo within 0.5% on 99.8% or more of days, EIA match for HO and RB, every
+  expired contract on its last-trade rule after fixes for Brent, feeder cattle, currencies with US bank holidays and
+  the peso; palladium tick 0.50). Known issues logged: FUT-KI-6 (TN rows before 2016 are another product;
+  `data_start` 2016-01-11), FUT-KI-7 (FX chain too shallow for carry; fixed by `cme_fx`), FUT-KI-8 (in 2026 the
+  five-contract FX chain misses a second quarterly on 22-24% of sessions), VA-009 (6MF7 settle). Not signed off.
+- EDA (plan written and pushed before the data; one run at 04:03 SGT; 0 predictive looks): weekly cross-sectional
+  bets 6.77 for the 12 signed-off roots with full history and 10.37 for 39 roots, against the 10.49 line fixed before
+  the data, so the IDEA-067 power read stays 0.175: no improvement (commodities 9.46, also 0.175). Five equity-index
+  roots act as 1.4 bets and six rates roots as 1.8; the new bets come from currencies, grains and livestock. Carry
+  dispersion 9.3% to 14.6% a year; between-class share 54% to 28%.
+- Files modified: `alpha_research/quant_data/futures/{spec.py,contracts.yaml,continuous.py}`,
+  `alpha_research/quant_data/research.py`, `scripts/verify_futures_chain.py`,
+  `tests/unit/{test_futures_spec.py,test_signals_futures.py}`, `knowledge/studies/2026-12-07_cme_ext_breadth/`,
+  `knowledge/studies/INDEX.md`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`,
+  `docs/data/history/2026-12-07_cme_extension_verification.md`,
+  `data/verification/databento/futures_chain/{cme_ext,cme_fx}/2026-12-07/`
+- Status: COMPLETE (the read); the data sign-off of both chains waits for the owner
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

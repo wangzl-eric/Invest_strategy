@@ -235,9 +235,13 @@ def main() -> None:
     for root, t in YAHOO.items():
         if root not in held:
             continue
-        y = yf.download(t, start="2010-06-01", progress=False, auto_adjust=False)[
-            "Close"
-        ].squeeze()
+        raw = yf.download(t, start="2010-06-01", progress=False, auto_adjust=False)
+        # squeeze columns only: a one-row download must stay a Series, not a scalar
+        y = (
+            raw["Close"].squeeze(axis="columns")
+            if "Close" in raw
+            else pd.Series(dtype=float)
+        )
         rr = r0[(r0.root == root) & (r0.raw_symbol == r0.prev_sym)].set_index(
             "session_date"
         )

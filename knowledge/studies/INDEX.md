@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | active | 2025-09-30 | [plan.md](2026-12-07_cme_ext_breadth/plan.md) | — |
+| [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
@@ -34,16 +34,17 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## CME extension: breadth and power for cross-sectional futures research (G56)
 
-`2026-12-07_cme_ext_breadth` · active · data to 2025-09-30
+`2026-12-07_cme_ext_breadth` · complete · data to 2025-09-30
 
 - **Question**: Do 29 more CME roots give a cross-sectional futures card enough independent bets to reach the 0.20 power line?
-- **Verdict**: —
-- **Next step**: Plan committed before the data; run R1-R4 once the backfill is verified
+- **Verdict**: No improvement by the rule fixed before the data: 39 roots with full history hold 10.37 weekly cross-sectional bets against the 10.49 line (signed-off 12: 6.77), so the IDEA-067 power read stays 0.175; commodities 9.46, also 0.175. Data not signed off (数据未签收).
+- **Next step**: Owner signs off cme_ext and cme_fx; the futures theme stays closed unless new roots that are not copies (softs, non-US rates and indices) or a stronger prior move the read (lead decision, spending is the owner's)
 
 | Input | From | Check |
 |---|---|---|
 | CME daily futures chain, 15 signed-off roots (settles, volume, open interest, point in time) | lake `databento/futures_chain/cme/1d` | signed-off |
-| CME daily futures chain extension, 29 roots (Databento GLBX.MDP3 statistics + definition) | Databento batch backfill of 2026-12-07, running when this plan was written | unverified — not signed off; every number from it is marked as such |
+| CME daily futures chain extension, 23 roots read here (Databento GLBX.MDP3 statistics + definition) | lake `databento/futures_chain/cme_ext/1d` | verified — verification WARN 2026-12-07; not signed off: every number from it is marked 数据未签收 |
+| CME currency futures, 6 roots at depth 5 (6M 7) (Databento GLBX.MDP3 statistics + definition) | lake `databento/futures_chain/cme_fx/1d` | verified — verification WARN 2026-12-07; not signed off; pulled after the first data check (FUT-KI-7), before any R2-R4 number |
 
 ## AFML meta-label on 104 core ETFs: richer features and stronger primaries
 

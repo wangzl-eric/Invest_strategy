@@ -96,8 +96,8 @@ def load_chain(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """PIT price view (settle-anchored) and liquidity view (OI-anchored) of one root.
 
-    The chain is read from the lake universe the root's spec names (``cme`` or
-    ``cme_ext``).
+    The chain is read from the lake universe the root's spec names (``cme``,
+    ``cme_ext`` or ``cme_fx``).
     """
     universe = get_spec(root).lake_universe
     prices = get_futures_chain(

@@ -2,8 +2,10 @@
 
 Descriptive only: no signal is set against later returns (0 predictive looks). Effective
 bets and the power read use sessions to 2021-12-31 (DX52); coverage uses data to
-2025-09-30 (DX42). Every number from the 29 extension roots is from a chain that is
-**not signed off** yet (``databento/futures_chain/cme_ext/1d``).
+2025-09-30 (DX42). Every number from the 29 extension roots is from chains that are
+**not signed off** yet (``databento/futures_chain/cme_ext/1d``; six currencies from the deeper
+``databento/futures_chain/cme_fx/1d``, chosen after the first data check and before any R2-R4
+number was computed: FUT-KI-7). Each root is read from the chain its spec names.
 
     PYTHONPATH=. python knowledge/studies/2026-12-07_cme_ext_breadth/breadth.py
 
@@ -283,7 +285,7 @@ def main() -> None:
     }
 
     out = {
-        "note": "descriptive; 0 predictive looks; cme_ext data NOT signed off",
+        "note": "descriptive; 0 predictive looks; cme_ext and cme_fx data NOT signed off",
         "windows": {
             "bets_and_power": "2010-07-01..2021-12-31",
             "coverage": "..2025-09-30",

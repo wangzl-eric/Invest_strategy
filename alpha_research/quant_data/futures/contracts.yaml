@@ -461,7 +461,7 @@ roots:
     settlement_time: "14:30"
     settlement_tz: America/New_York
     settlement_type: cash
-    last_trade: {rule: nth_last_bday, n: 1, month_offset: -2}
+    last_trade: {rule: ice_brent}  # London days; checked on 197 lake expiries (G56)
     roll_anchor: last_trade
     in_lake: true
     lake_universe: cme_ext
@@ -488,8 +488,8 @@ roots:
     exchange: NYMEX
     asset_class: metals
     multiplier: 100
-    tick_size: 0.05
-    tick_value: 5.0
+    tick_size: 0.5  # 0.05 to 2015, 0.10 in 2019, 0.50 by 2022 (Databento definitions)
+    tick_value: 50.0
     price_unit: USD/troy oz
     listed_months: FGHJKMNQUVXZ
     active_months: HMUZ
@@ -634,11 +634,13 @@ roots:
     settlement_time: "13:05"
     settlement_tz: America/Chicago
     settlement_type: cash
-    last_trade: {rule: last_weekday, weekday: 3}
+    last_trade: {rule: cme_feeder_cattle}
     roll_anchor: last_trade
     in_lake: true
     lake_universe: cme_ext
-  # --- Currencies (CME; serial months listed, quarterly months held)
+  # --- Currencies (CME; serial months listed, quarterly months held). 6E 6J 6B 6A 6C 6M read the
+  # deeper chain `databento/futures_chain/cme_fx/1d` (c.0-c.5, 6M c.0-c.7): with serial months listed
+  # (since 2017; 6M always) c.0-c.2 never holds two quarterlies, so no carry (FUT-KI-7). 6S, 6N: no serials.
   6E:
     name: Euro FX
     exchange: CME
@@ -652,10 +654,10 @@ roots:
     settlement_time: "14:00"
     settlement_tz: America/Chicago
     settlement_type: physical
-    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2}
+    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2, bank_holidays: true}
     roll_anchor: last_trade
     in_lake: true
-    lake_universe: cme_ext
+    lake_universe: cme_fx
   6J:
     name: Japanese Yen
     exchange: CME
@@ -669,10 +671,10 @@ roots:
     settlement_time: "14:00"
     settlement_tz: America/Chicago
     settlement_type: physical
-    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2}
+    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2, bank_holidays: true}
     roll_anchor: last_trade
     in_lake: true
-    lake_universe: cme_ext
+    lake_universe: cme_fx
   6B:
     name: British Pound
     exchange: CME
@@ -686,10 +688,10 @@ roots:
     settlement_time: "14:00"
     settlement_tz: America/Chicago
     settlement_type: physical
-    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2}
+    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2, bank_holidays: true}
     roll_anchor: last_trade
     in_lake: true
-    lake_universe: cme_ext
+    lake_universe: cme_fx
   6A:
     name: Australian Dollar
     exchange: CME
@@ -703,10 +705,10 @@ roots:
     settlement_time: "14:00"
     settlement_tz: America/Chicago
     settlement_type: physical
-    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2}
+    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2, bank_holidays: true}
     roll_anchor: last_trade
     in_lake: true
-    lake_universe: cme_ext
+    lake_universe: cme_fx
   6C:
     name: Canadian Dollar
     exchange: CME
@@ -723,7 +725,7 @@ roots:
     last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 1}
     roll_anchor: last_trade
     in_lake: true
-    lake_universe: cme_ext
+    lake_universe: cme_fx
   6S:
     name: Swiss Franc
     exchange: CME
@@ -737,7 +739,7 @@ roots:
     settlement_time: "14:00"
     settlement_tz: America/Chicago
     settlement_type: physical
-    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2}
+    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2, bank_holidays: true}
     roll_anchor: last_trade
     in_lake: true
     lake_universe: cme_ext
@@ -754,7 +756,7 @@ roots:
     settlement_time: "14:00"
     settlement_tz: America/Chicago
     settlement_type: physical
-    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2}
+    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2, bank_holidays: true}
     roll_anchor: last_trade
     in_lake: true
     lake_universe: cme_ext
@@ -771,10 +773,10 @@ roots:
     settlement_time: "14:00"
     settlement_tz: America/Chicago
     settlement_type: physical
-    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 1}
+    last_trade: {rule: nth_weekday, weekday: 2, n: 3, bdays_before: 2, bank_holidays: true}
     roll_anchor: last_trade
     in_lake: true
-    lake_universe: cme_ext
+    lake_universe: cme_fx
   # --- Rates (CBOT)
   ZT:
     name: 2-Year T-Note
@@ -861,6 +863,9 @@ roots:
     roll_anchor: first_notice
     in_lake: true
     lake_universe: cme_ext
+    # TN rows from 2010-10 to 2012-04 are another CBOT product (Feb/May/Aug/Nov
+    # Wednesday expiries, no settles or OI); the Ultra 10-Year starts 2016-01-11.
+    data_start: 2016-01-11
   # --- Equity index
   YM:
     name: E-mini Dow ($5)

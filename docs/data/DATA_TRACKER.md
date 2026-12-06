@@ -10,6 +10,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 |---|---|---|---|---|
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
 | `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, FUT-KI-5, VA-001, VA-003 |
+| `databento/futures_chain/cme_ext/1d` | success 2026-12-06 · rows 357,625, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | — | FUT-KI-6, FUT-KI-7, VA-009 |
+| `databento/futures_chain/cme_fx/1d` | success 2026-12-06 · rows 132,249, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | — | FUT-KI-8 |
 | `databento/options_chain/cme_e1a/1d` | success 2026-10-26 · rows 19,754, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_e1b/1d` | success 2026-10-26 · rows 20,626, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_e1c/1d` | success 2026-10-26 · rows 22,656, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
@@ -49,7 +51,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (15)
+## Open known issues (19)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -69,6 +71,18 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: in ticket draft, user to submit
 - **VA-003** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — No settlement statistics on 6 vendor-degraded dates (2014-06-12, 2014-09-23..25, 2020-02-27, 2020-06-30).
   - status note: in ticket draft, user to submit
+- **FUT-KI-6** (`databento/futures_chain/cme_ext/1d`, issue, since 2026-12-06) — TN rows from 2010-10-04 to 2012-04 are another CBOT product filed under TN (Feb/May/Aug/Nov Wednesday expiries, mostly NaN settles, no OI); the Ultra 10-Year starts 2016-01-11, so TN has no rows 2012-05 to 2016-01
+  - workaround: contracts.yaml TN data_start 2016-01-11: the platform (build_continuous, curve_features) drops the earlier rows
+  - status note: open; found by the research lead in the G56 spec check (2026-12-07)
+- **FUT-KI-7** (`databento/futures_chain/cme_ext/1d`, issue, since 2026-12-06) — Currency chains at depth c.0-c.2 hold one quarterly month only once CME lists serial months (6E 6J 6B 6A 6C from 2017; 6M always): carry from the front and next quarterly cannot be computed, and the held contract rolls through a serial month for one or two sessions each quarter
+  - workaround: the six currencies are re-pulled at depth c.0-c.5 (6M c.0-c.7) as databento/futures_chain/cme_fx/1d and contracts.yaml routes them there; their cme_ext files stay in the lake, unused
+  - status note: open until the owner signs off cme_fx (G56, 2026-12-07)
+- **VA-009** (`databento/futures_chain/cme_ext/1d`, vendor, since 2026-12-06) — 6MF7 (MXN, January 2017 serial) final settle 0.004607 on session 2017-01-13 is a factor of ten below its prior settle (about 0.0460); every other move above 25 percent in the chain is a real March-April 2020 move (PA, RB). (Corrects the session date written in this item's first entry.)
+  - workaround: 6M holds quarterly months only, so the held series never reads it; the verifier reports it as L3_moves_gt_25pct
+  - status note: open; seen 2026-12-07 in the cme_ext verification
+- **FUT-KI-8** (`databento/futures_chain/cme_fx/1d`, issue, since 2026-12-06) — The chain holds the five nearest contracts (c.0-c.4; 6M c.0-c.6). To 2025-09-30 that gives two quarterly months on every session except the serial month's last trading day (about 4 a year). In 2026 CME lists more serial months, so 6E 6J 6B 6A 6C hold one quarterly month on 0.76-0.78 of 2026 sessions (6E: 6 sessions in April, 18 from mid-June to mid-July, 25 from mid-September to 2026-10-19). Held-contract returns are unaffected (the platform rolls through the serial month); front-next carry is missing on those sessions.
+  - workaround: History to the 2025-09-30 exploratory cutoff is unaffected. A run that reads FX carry after 2025-09-30 (the holdout) needs these five re-pulled from 2025-10 at depth 7, as 6M.
+  - status note: open; found by the research lead in the G56 cme_fx check (2026-12-07)
 - **VA-002** (`databento/options_chain/cme_es/1d`, vendor, since 2026-09-29) — Parent-symbology batch jobs include records of recycled instrument ids from periods outside the parent.
   - status note: in ticket draft, user to submit
 - **VA-005** (`databento/options_chain/cme_es/1d`, vendor, since 2026-09-29) — Erroneous 'final' option settlements on 2016-08-22 (0.05) and 2024-02-01 (0.02); handled by preliminary corroboration.
@@ -92,6 +106,20 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: open; found by researcher etf-theme-xs in the IDEA-064 EDA (2026-12-02)
 
 ## Log
+
+### 2026-12-06
+
+- `ingest success` `databento/futures_chain/cme_ext/1d` — rows 357,625, sessions 2010-06-07 → 2026-10-26 ([ref](../../data_lake/clean/databento/futures_chain/cme_ext/1d/_ingest_manifest.json))
+- `verify WARN` `databento/futures_chain/cme_ext/1d` — rows 357,625; NaN settles 46; early rolls 0; ZQ identity 0/0; golden failures 0 ([ref](../../data/verification/databento/futures_chain/cme_ext/2026-12-07/report.json))
+- `issue` `databento/futures_chain/cme_ext/1d` **FUT-KI-6** — TN rows from 2010-10-04 to 2012-04 are another CBOT product filed under TN (Feb/May/Aug/Nov Wednesday expiries, mostly NaN settles, no OI); the Ultra 10-Year starts 2016-01-11, so TN has no rows 2012-05 to 2016-01 ([ref](../../data/verification/databento/futures_chain/cme_ext/2026-12-07/report.json))
+- `issue` `databento/futures_chain/cme_ext/1d` **FUT-KI-7** — Currency chains at depth c.0-c.2 hold one quarterly month only once CME lists serial months (6E 6J 6B 6A 6C from 2017; 6M always): carry from the front and next quarterly cannot be computed, and the held contract rolls through a serial month for one or two sessions each quarter ([ref](../../data/verification/databento/futures_chain/cme_ext/2026-12-07/report.json))
+- `vendor` `databento/futures_chain/cme_ext/1d` **VA-009** — 6MF7 (MXN, January 2017 serial) final settle 0.004607 on 2026-01-13 is a factor of ten below its prior settle (about 0.0460); every other move above 25 percent in the chain is a real March-April 2020 move (PA, RB) ([ref](../../data/verification/databento/futures_chain/cme_ext/2026-12-07/report.json))
+- `vendor` `databento/futures_chain/cme_ext/1d` **VA-009** — 6MF7 (MXN, January 2017 serial) final settle 0.004607 on session 2017-01-13 is a factor of ten below its prior settle (about 0.0460); every other move above 25 percent in the chain is a real March-April 2020 move (PA, RB). (Corrects the session date written in this item's first entry.) ([ref](../../data/verification/databento/futures_chain/cme_ext/2026-12-07/report.json))
+- `ingest success` `databento/futures_chain/cme_fx/1d` — rows 132,249, sessions 2010-06-07 → 2026-10-26 ([ref](../../data_lake/clean/databento/futures_chain/cme_fx/1d/_ingest_manifest.json))
+- `verify WARN` `databento/futures_chain/cme_fx/1d` — rows 132,249; NaN settles 2; early rolls 0; ZQ identity 0/0; golden failures 0 ([ref](../../data/verification/databento/futures_chain/cme_fx/2026-12-07/report.json))
+- `issue` `databento/futures_chain/cme_fx/1d` **FUT-KI-8** — The chain holds the five nearest contracts (c.0-c.4; 6M c.0-c.6). To 2025-09-30 that gives two quarterly months on every session except the serial month's last trading day (about 4 a year). In 2026 CME lists more serial months, so 6E 6J 6B 6A 6C hold one quarterly month on 0.76-0.78 of 2026 sessions (6E: 6 sessions in April, 18 from mid-June to mid-July, 25 from mid-September to 2026-10-19). Held-contract returns are unaffected (the platform rolls through the serial month); front-next carry is missing on those sessions. ([ref](history/2026-12-07_cme_extension_verification.md))
+- `note` `databento/futures_chain/cme_fx/1d` — 6MF7's final settle on session 2017-01-13 (0.004607, a tenth of its prior settle) is in this chain too: it is the one move above 25 percent the verifier counts, the same vendor error as VA-009 on cme_ext. 6M is held in quarterly months only, so the held series never reads it. ([ref](../../data/verification/databento/futures_chain/cme_fx/2026-12-07/report.json))
+- `note` `databento/futures_chain/cme_ext/1d` — Correction to FUT-KI-7 (2026-12-07): a requested depth of N keeps N contracts (the download fetches one more for roll days and trims it). The currency chains here hold c.0-c.1, not c.0-c.2; the cme_fx re-pull holds c.0-c.4 (6M c.0-c.6), not c.0-c.5 (c.0-c.7) as the FUT-KI-7 workaround says. ([ref](history/2026-12-07_cme_extension_verification.md))
 
 ### 2026-12-02
 

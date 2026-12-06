@@ -217,6 +217,7 @@ class TestFacade:
                 ["ES", "6E", "ZB"],
                 (
                     "databento/futures_chain/cme/1d",
+                    "databento/futures_chain/cme_fx/1d",
                     "databento/futures_chain/cme_ext/1d",
                 ),
             ),

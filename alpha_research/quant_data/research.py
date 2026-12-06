@@ -334,7 +334,7 @@ def _read_futures_returns(ids, start, end, settings) -> pd.DataFrame:
 
 
 def _chain_inputs(ids: Sequence[str]) -> list[str]:
-    """The daily chain that holds each root (``cme`` or ``cme_ext``, from its spec)."""
+    """The daily chain that holds each root (``cme``, ``cme_ext`` or ``cme_fx``, from its spec)."""
     from alpha_research.quant_data.futures.spec import get_spec
 
     out: list[str] = []

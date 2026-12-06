@@ -2,17 +2,21 @@ id: 2026-12-07_cme_ext_breadth
 date: 2026-12-07
 title: "CME extension: breadth and power for cross-sectional futures research (G56)"
 question: "Do 29 more CME roots give a cross-sectional futures card enough independent bets to reach the 0.20 power line?"
-status: active
+status: complete
 data_cutoff: 2025-09-30
 inputs:
   - name: CME daily futures chain, 15 signed-off roots (settles, volume, open interest, point in time)
     dataset: databento/futures_chain/cme/1d
     check: signed-off
-  - name: CME daily futures chain extension, 29 roots (Databento GLBX.MDP3 statistics + definition)
-    source: Databento batch backfill of 2026-12-07, running when this plan was written
-    check: unverified
-    note: not signed off; every number from it is marked as such
-report: plan.md
+  - name: CME daily futures chain extension, 23 roots read here (Databento GLBX.MDP3 statistics + definition)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: verified
+    note: "verification WARN 2026-12-07; not signed off: every number from it is marked 数据未签收"
+  - name: CME currency futures, 6 roots at depth 5 (6M 7) (Databento GLBX.MDP3 statistics + definition)
+    dataset: databento/futures_chain/cme_fx/1d
+    check: verified
+    note: "verification WARN 2026-12-07; not signed off; pulled after the first data check (FUT-KI-7), before any R2-R4 number"
+report: report.md
 ideas: []
-verdict: ""
-next_step: "Plan committed before the data; run R1-R4 once the backfill is verified"
+verdict: "No improvement by the rule fixed before the data: 39 roots with full history hold 10.37 weekly cross-sectional bets against the 10.49 line (signed-off 12: 6.77), so the IDEA-067 power read stays 0.175; commodities 9.46, also 0.175. Data not signed off (数据未签收)."
+next_step: "Owner signs off cme_ext and cme_fx; the futures theme stays closed unless new roots that are not copies (softs, non-US rates and indices) or a stronger prior move the read (lead decision, spending is the owner's)"
