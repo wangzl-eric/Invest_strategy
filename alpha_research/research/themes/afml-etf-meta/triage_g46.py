@@ -1,7 +1,10 @@
 # 2026-12-06: created by researcher afml-etf-meta, goal G46 (RF-TEAM triage, non-trial). Plan: triage_g46.md.
+# 2026-12-07: walk-forward by year, cutoff from the past only, side reads, part-by-part timing, PP-130 sources
+# (the lead's call of 2026-12-06, plan sections 2-4 amended before run 3).
 """G46 triage: can the recorded delta-IC test tell a real take/skip skill from noise on the 104 core ETFs?
 
-The plan is ``triage_g46.md`` (sections 0-10, committed before any run). Real data is read to 2021-12-31 only,
+The plan is ``triage_g46.md`` (sections 0-10, committed before any run; amended before run 3 on the lead's call:
+walk-forward by year, cutoff from the past only). Real data is read to 2021-12-31 only,
 for the unconditional bar statistics of (a) and the shape of the synthetic worlds. Every power number comes from
 synthetic worlds run through G49's pipeline (``walk.py``, imported unchanged). No real forward return is paired
 with a score, a feature or a gate, so nothing here is a look, a screen or a trial.
@@ -63,6 +66,7 @@ ENTRY_LAG = {
     "reversion": 1,
 }  # reversion enters at the next session's close (plan s.2)
 Q_KEEP = 0.70  # keep share per ETF x side (plan s.3)
+WARM = 20  # past-only cutoff: earlier probabilities an ETF x side needs before its own quantile is used
 N_NULL = 100  # rotation-null draws per run
 U_RANGE = (0.1, 0.9)
 N0, N_POWER, N_C = (
@@ -100,9 +104,21 @@ MODELS = walk.MODELS
 SCOPES = ("pooled", "longs", "shorts")
 C_FEATURES = ["trend_age", "stretch", "mom21", "vol", "vol_chg", "fracdiff", "planted"]
 OUT = ROOT / "data" / "planted_runs" / "g46"
-# PP-130: every block states its source, so no reader takes a simulated number for a real one
-SOURCE_REAL = "real data to 2021-12-31, unconditional statistics only"
-SOURCE_SYN = "synthetic worlds (simulated, not a research result on real data)"
+# PP-130 (lead, 2026-12-06): every block states its source, so no reader takes a simulated number for a real one
+SOURCE_REAL = (
+    "真实数据到 2021-12-31，只有无条件统计 (real data to 2021-12-31, unconditional statistics only)"
+)
+SOURCE_SYN = "合成世界 (synthetic worlds: simulated, not a research result on real data)"
+SOURCE_MADEUP = "made-up random-walk panel (no real data): code checks and timing only"
+SOURCE_LEDGER = "signal ledger p-values of the family (no data read)"
+SIDE_MODELS = [
+    f"{m}_{s}" for s in ("window", "5fold") for m in MODELS
+]  # side reads (lead, 2026-12-06)
+SIDE_MODES = (
+    "none",
+    "window",
+    "both",
+)  # side reads a power run carries; the timing rule picks (s.4)
 JSON_OUT = HERE / "triage_g46.json"
 CSV_OUT = HERE / "triage_g46_worlds.csv.gz"
 
@@ -224,12 +240,12 @@ def shape_facts(real: dict) -> dict:
     cal = synthetic_calendar(tr.index)
     first = np.array([cal.get_loc(tr[k].first_valid_index()) for k in tr.columns])
     return {
-        "tickers": np.array(tr.columns),
+        "tickers": np.array(tr.columns, dtype=str),
         "mu": ex.mean().to_numpy(),
         "sigma": ex.std().to_numpy(),
         "L": np.linalg.cholesky(c),
         "first": first,
-        "cal": cal.asi8,
+        "cal": cal.as_unit("ns").asi8,
         "n_real": int((cal <= pd.Timestamp(REAL_CLOCK)).sum()),
         "max_offdiag": float(np.max(c - np.eye(len(c)))),
         "min_eig": float(w.min()),
@@ -258,7 +274,7 @@ def madeup_facts(n_names: int = 104, start: str = "1993-01-29", seed: int = 7) -
         "sigma": rng.uniform(0.005, 0.02, n_names),
         "L": np.linalg.cholesky(c),
         "first": first,
-        "cal": cal.asi8,
+        "cal": cal.as_unit("ns").asi8,
         "n_real": n_real,
     }
 
@@ -647,7 +663,16 @@ def auc(y: np.ndarray, x: np.ndarray) -> float:
 
 def null_rng(w: int, k: int, primary: str, gate: str) -> np.random.Generator:
     ids = {"trend": 0, "reversion": 1, "C1": 2, "C2": 3}
-    gates = {"logistic": 0, "hgb": 1, "tilt": 2, "cluster": 3}
+    gates = {
+        "logistic": 0,
+        "hgb": 1,
+        "tilt": 2,
+        "cluster": 3,
+        "logistic_window": 4,
+        "hgb_window": 5,
+        "logistic_5fold": 6,
+        "hgb_5fold": 7,
+    }
     return np.random.default_rng([SEED, w, k, ids[primary], gates[gate]])
 
 
@@ -755,11 +780,159 @@ def read_design(
     return rows
 
 
-def model_gates(
-    lab: pd.DataFrame, cal, features: list, quantile_group: np.ndarray
-) -> tuple:
-    probs = oof(lab, cal, features)
-    return probs, {m: quantile_keep(probs[m], quantile_group) for m in MODELS}
+def walk_forward(
+    lab: pd.DataFrame, cal: pd.DatetimeIndex, features: list, y0: int
+) -> dict:
+    """G49's out-of-sample reading (``walk.walk_forward``; lead, 2026-12-06): at each year start, both models are
+    refitted on the trades whose labels ended before the year start less the 21-session embargo, weighted by their
+    uniqueness over that training set, and score the trades of that year. Trades before ``y0`` get no probability.
+    The weights use the span from entry to label end (reversion enters a session after the event).
+    """
+    x = lab[features].to_numpy(float)
+    y = lab["meta"].to_numpy(int)
+    col, pe, p1 = (lab[c].to_numpy() for c in ("col", "pe", "p1"))
+    year = pd.DatetimeIndex(cal[lab["p0"].to_numpy()]).year.to_numpy()
+    out = {m: np.full(len(lab), np.nan) for m in MODELS}
+    n_train = []
+    for yr in range(y0, cal[-1].year + 1):
+        te = np.flatnonzero(year == yr)
+        if not len(te):
+            continue
+        tr_i = np.flatnonzero(p1 < walk.year_start(cal, yr) - walk.EMBARGO)
+        u = uniqueness_fast(col[tr_i], pe[tr_i], p1[tr_i])
+        w = u / np.nanmean(u)
+        for m in MODELS:
+            out[m][te] = walk.MetaModel(m).fit(x[tr_i], y[tr_i], w).predict(x[te])
+        n_train.append(len(tr_i))
+    out["n_train_first"] = int(n_train[0]) if n_train else 0
+    return out
+
+
+def past_keep(
+    p: np.ndarray,
+    group: np.ndarray,
+    side: np.ndarray,
+    when: np.ndarray,
+    q: float = Q_KEEP,
+    warm: int = WARM,
+) -> np.ndarray:
+    """Cutoff from the past only (lead, 2026-12-06): a trade is taken when its out-of-sample probability is at or
+    above the 30% quantile of the earlier out-of-sample probabilities of the same ETF x side (event closes strictly
+    before its own). Warm-up: with fewer than ``warm`` earlier ones, the same quantile of the earlier probabilities
+    of the same side across all ETFs is used; with fewer than ``warm`` there too, the trade is taken.
+    """
+    df = pd.DataFrame(
+        {"p": p, "g": group, "s": side, "t": when, "i": np.arange(len(p))}
+    )
+    df = df.sort_values(["t", "g"], kind="stable").reset_index(drop=True)
+    own = df.groupby("g", sort=False)["p"].transform(
+        lambda x: x.expanding().quantile(1 - q).shift(1)
+    )
+    n_own = df.groupby("g", sort=False).cumcount().to_numpy()
+    cut = np.where(n_own >= warm, own.to_numpy(), np.nan)
+    t_all, s_all, p_all = df["t"].to_numpy(), df["s"].to_numpy(), df["p"]
+    for s in (1, -1):
+        m = np.flatnonzero(s_all == s)
+        if not len(m):
+            continue
+        qi = p_all.iloc[m].expanding().quantile(1 - q).to_numpy()
+        before = np.searchsorted(
+            t_all[m], t_all[m], side="left"
+        )  # same-side trades on strictly earlier days
+        pooled = np.where(before >= warm, qi[np.maximum(before - 1, 0)], np.nan)
+        cut[m] = np.where(np.isnan(cut[m]), pooled, cut[m])
+    keep = np.empty(len(p), bool)
+    keep[df["i"].to_numpy()] = df["p"].to_numpy() >= np.nan_to_num(cut, nan=-np.inf)
+    return keep
+
+
+def past_keep_slow(
+    p, group, side, when, q: float = Q_KEEP, warm: int = WARM
+) -> np.ndarray:
+    """The same rule by brute force, for the selftest."""
+    keep = np.empty(len(p), bool)
+    for i in range(len(p)):
+        own = p[(group == group[i]) & (when < when[i])]
+        pool = p[(side == side[i]) & (when < when[i])]
+        if len(own) >= warm:
+            keep[i] = p[i] >= np.quantile(own, 1 - q)
+        elif len(pool) >= warm:
+            keep[i] = p[i] >= np.quantile(pool, 1 - q)
+        else:
+            keep[i] = True
+    return keep
+
+
+def design_rows(
+    lab: pd.DataFrame,
+    probs: dict,
+    tr_df: pd.DataFrame,
+    eligible: np.ndarray,
+    name: str,
+    h: int,
+    w: int,
+    k: int,
+    scopes: dict,
+    hold_free,
+    raw: dict,
+    extra_gates: dict,
+    side_probs: dict | None,
+    timer: dict,
+    key: str = "null",
+) -> list:
+    """Main gates (out-of-sample walk-forward probability, past-only cutoff) on every scope; the null checks and the
+    side reads (whole-window cutoff; purged 5-fold) on the pooled scope; AUCs per side. Each part is timed apart for
+    the timing rule (s.4)."""
+    cal, tickers = tr_df.index, list(tr_df.columns)
+    side = lab["side"].to_numpy()
+    group = lab["col"].to_numpy() * 2 + (side > 0)
+    when = lab["p0"].to_numpy()
+    tr = tr_df.to_numpy()
+    one = {"pooled": np.ones(len(lab), bool)}
+
+    def run(part: str, make_gates, sc: dict, hf) -> list:
+        t0 = time.perf_counter()
+        got = read_design(
+            lab, tr, eligible, cal, tickers, name, h, make_gates(), w, k, sc, hf, raw
+        )
+        timer[part] = timer.get(part, 0.0) + time.perf_counter() - t0
+        return got
+
+    rows = run(
+        key,
+        lambda: {m: past_keep(probs[m], group, side, when) for m in MODELS},
+        scopes,
+        hold_free,
+    )
+    if extra_gates:  # the null checks of s.7, read on the pooled scope
+        rows += run("null_checks", lambda: extra_gates, one, None)
+    if side_probs is not None:  # side reads, pooled scope only
+        rows += run(
+            "side_window",
+            lambda: {f"{m}_window": quantile_keep(probs[m], group) for m in MODELS},
+            one,
+            None,
+        )
+        if side_probs:
+            rows += run(
+                "side_5fold",
+                lambda: {
+                    f"{m}_5fold": quantile_keep(p, group) for m, p in side_probs.items()
+                },
+                one,
+                None,
+            )
+    else:
+        side_probs = {}
+    meta = lab["meta"].to_numpy(int)
+    lng, sht = side > 0, side < 0
+    every = {**probs, **{f"{m}_5fold": p for m, p in side_probs.items()}}
+    for r in rows:
+        base = r["model"].replace("_window", "")
+        if base in every:
+            r["auc_L"] = auc(meta[lng], every[base][lng])
+            r["auc_S"] = auc(meta[sht], every[base][sht])
+    return rows
 
 
 def read_primary(
@@ -768,56 +941,85 @@ def read_primary(
     primary: str,
     w: int,
     k: int,
+    y0: int,
     checks: bool,
     hold_free,
     raw: dict,
     timer: dict,
+    fivefold: bool = False,
+    side_reads: bool = True,
+    pooled_only: bool = False,
 ) -> list:
-    """(b) for one primary on one world: fits, gate, recorded test, rotation null, AUCs, lifts (plan s.7 b)."""
+    """(b) for one primary on one world: walk-forward fits, past-only gate, recorded test, rotation null, AUCs,
+    lifts, on the out-of-sample span from ``y0`` (plan s.7 b, lead 2026-12-06)."""
     tr_df = world["tr"]
-    cal, tickers = tr_df.index, list(tr_df.columns)
-    h = walk.HORIZON[primary]
+    cal = tr_df.index
     e = ev["events"][primary]
     lab = e[~e["censored"].astype(bool)].reset_index(drop=True)
     assert (
         lab["p1"] > lab["pe"]
     ).all(), "a labelled trade is held at least one session"
+    feats = walk.FEATURES[primary] + ["planted"]
     t0 = time.perf_counter()
-    u = walk.uniqueness(
-        lab["col"].to_numpy(), lab["pe"].to_numpy(), lab["p1"].to_numpy()
-    )
-    lab["u"] = u
-    lab["w"] = u / np.nanmean(u)
-    side = lab["side"].to_numpy()
-    group = lab["col"].to_numpy() * 2 + (side > 0)
-    probs, gates = model_gates(lab, cal, walk.FEATURES[primary] + ["planted"], group)
+    wf = walk_forward(lab, cal, feats, y0)
+    five = {}
     timer["fit"] = timer.get("fit", 0.0) + time.perf_counter() - t0
+    if fivefold:
+        t5 = time.perf_counter()
+        u_all = uniqueness_fast(
+            lab["col"].to_numpy(), lab["pe"].to_numpy(), lab["p1"].to_numpy()
+        )
+        lab["w"] = u_all / np.nanmean(u_all)
+        f5 = oof(lab, cal, feats)
+        five = {m: f5[m] for m in MODELS}
+        timer["fit5"] = timer.get("fit5", 0.0) + time.perf_counter() - t5
+    start = walk.year_start(cal, y0)
+    oos = lab["p0"].to_numpy() >= start
+    assert (
+        np.isfinite(wf[MODELS[0]][oos]).all()
+        and not np.isfinite(wf[MODELS[0]][~oos]).any()
+    )
+    probs = {m: wf[m][oos] for m in MODELS}
+    five = {m: v[oos] for m, v in five.items()}
+    lab = lab[oos].reset_index(drop=True)
+    side = lab["side"].to_numpy()
+    extra = {}
     if checks:
+        group = lab["col"].to_numpy() * 2 + (side > 0)
         rng = np.random.default_rng([SEED, w, k, 0 if primary == "trend" else 1, 7])
-        gates["tilt"] = rng.random(len(lab)) < np.where(side > 0, TILT[1], TILT[-1])
-        c = common_state(w, len(cal))[lab["p0"].to_numpy()]
-        gates["cluster"] = quantile_keep(c, group)
-    scopes = {"pooled": np.ones(len(lab), bool), "longs": side > 0, "shorts": side < 0}
-    t0 = time.perf_counter()
-    rows = read_design(
+        extra["tilt"] = rng.random(len(lab)) < np.where(side > 0, TILT[1], TILT[-1])
+        extra["cluster"] = quantile_keep(
+            common_state(w, len(cal))[lab["p0"].to_numpy()], group
+        )
+    eligible = ev["eligible"].copy()
+    eligible[:start] = False  # the test runs on the out-of-sample span only
+    scopes = {"pooled": np.ones(len(lab), bool)}
+    if not pooled_only:
+        scopes.update({"longs": side > 0, "shorts": side < 0})
+    rows = design_rows(
         lab,
-        tr_df.to_numpy(),
-        ev["eligible"],
-        cal,
-        tickers,
+        probs,
+        tr_df,
+        eligible,
         primary,
-        h,
-        gates,
+        walk.HORIZON[primary],
         w,
         k,
         scopes,
         hold_free if primary == "reversion" else None,
         raw,
+        extra,
+        five if side_reads else None,
+        timer,
     )
-    timer["null"] = timer.get("null", 0.0) + time.perf_counter() - t0
     meta, pl = lab["meta"].to_numpy(int), lab["planted"].to_numpy()
     lng, sht = side > 0, side < 0
+    u = uniqueness_fast(
+        lab["col"].to_numpy(), lab["pe"].to_numpy(), lab["p1"].to_numpy()
+    )
     common = {
+        "y0": int(y0),
+        "n_train_first": wf["n_train_first"],
         "planted_auc_L": auc(meta[lng], pl[lng]),
         "planted_auc_S": auc(meta[sht], pl[sht]),
         "direction_auc": auc(meta, side),
@@ -827,60 +1029,61 @@ def read_primary(
         "base_rate_S": float(meta[sht].mean()) if sht.any() else float("nan"),
     }
     for r in rows:
-        if r["model"] in probs:
-            p = probs[r["model"]]
-            r["auc_L"] = auc(meta[lng], p[lng])
-            r["auc_S"] = auc(meta[sht], p[sht])
         r.update(common)
     return rows
 
 
-def read_cells(world: dict, ev: dict, w: int, k: int, raw: dict, timer: dict) -> list:
-    """(c) C1 (daily long/cash) and C2 (daily long/short), fixed 21-session labels (plan s.7 c)."""
+def read_cells(
+    world: dict, ev: dict, w: int, k: int, y0: int, raw: dict, timer: dict
+) -> list:
+    """(c) C1 (daily long/cash) and C2 (daily long/short), fixed 21-session labels, the same walk-forward and
+    past-only gate on the same out-of-sample span as (b) (plan s.7 c)."""
     tr_df = world["tr"]
-    cal, tickers = tr_df.index, list(tr_df.columns)
-    cells = ev["cells"]
+    cal = tr_df.index
+    start = walk.year_start(cal, y0)
+    eligible = ev["eligible"].copy()
+    eligible[:start] = False
     rows = []
     for arm in ("C1", "C2"):
+        cells = ev["cells"]
         lab = (cells[cells["side"] > 0] if arm == "C1" else cells).reset_index(
             drop=True
         )
         t0 = time.perf_counter()
+        wf = walk_forward(lab, cal, C_FEATURES, y0)
+        timer["fit_c"] = timer.get("fit_c", 0.0) + time.perf_counter() - t0
+        oos = lab["p0"].to_numpy() >= start
+        probs = {m: wf[m][oos] for m in MODELS}
+        lab = lab[oos].reset_index(drop=True)
+        one = {"pooled": np.ones(len(lab), bool)}
+        sub_rows = design_rows(
+            lab,
+            probs,
+            tr_df,
+            eligible,
+            arm,
+            walk.HORIZON["trend"],
+            w,
+            k,
+            one,
+            None,
+            raw,
+            {},
+            None,
+            timer,
+            "null_c",
+        )
+        side = lab["side"].to_numpy()
+        meta, pl = lab["meta"].to_numpy(int), lab["planted"].to_numpy()
+        lng, sht = side > 0, side < 0
         u = uniqueness_fast(
             lab["col"].to_numpy(), lab["p0"].to_numpy(), lab["p1"].to_numpy()
         )
-        lab["u"] = u
-        lab["w"] = u / np.nanmean(u)
-        side = lab["side"].to_numpy()
-        group = lab["col"].to_numpy() * 2 + (side > 0)
-        probs, gates = model_gates(lab, cal, C_FEATURES, group)
-        timer["fit_c"] = timer.get("fit_c", 0.0) + time.perf_counter() - t0
-        t0 = time.perf_counter()
-        sub_rows = read_design(
-            lab,
-            tr_df.to_numpy(),
-            ev["eligible"],
-            cal,
-            tickers,
-            arm,
-            walk.HORIZON["trend"],
-            gates,
-            w,
-            k,
-            {"pooled": np.ones(len(lab), bool)},
-            None,
-            raw,
-        )
-        timer["null_c"] = timer.get("null_c", 0.0) + time.perf_counter() - t0
-        meta, pl = lab["meta"].to_numpy(int), lab["planted"].to_numpy()
-        lng, sht = side > 0, side < 0
         for r in sub_rows:
-            p = probs[r["model"]]
             r.update(
                 {
-                    "scope": arm,
-                    "auc_L": auc(meta[lng], p[lng]),
-                    "auc_S": auc(meta[sht], p[sht]),
+                    "scope": arm if r["scope"] == "pooled" else r["scope"],
+                    "y0": int(y0),
                     "planted_auc_L": auc(meta[lng], pl[lng]),
                     "planted_auc_S": auc(meta[sht], pl[sht]),
                     "direction_auc": auc(meta, side),
@@ -923,13 +1126,30 @@ def run_task(task: dict) -> dict:
     t0 = time.perf_counter()
     ev = build_events(world["tr"], world["planted"], "full", cells=task["with_c"])
     timer["events"] = time.perf_counter() - t0
+    # G49's rule: the first year with 2,000 ended labels per primary (the small selftest world sets a lower count)
+    min_train = int(task.get("min_train", walk.MIN_TRAIN))
+    y0, _ = walk.first_oos_year(ev["events"], world["tr"].index, min_train)
+    assert y0 is not None, "too few events for a first out-of-sample year"
+    side = task.get("side", "window")
+    assert side in SIDE_MODES, side
     for p in walk.PRIMARIES:
         for r in read_primary(
-            world, ev, p, w, k, task["checks"], hold_free, raw, timer
+            world,
+            ev,
+            p,
+            w,
+            k,
+            y0,
+            task["checks"],
+            hold_free,
+            raw,
+            timer,
+            side == "both",
+            side != "none",
         ):
             rows.append({"part": "b", "primary": p, **r})
     if task["with_c"]:
-        for r in read_cells(world, ev, w, k, raw, timer):
+        for r in read_cells(world, ev, w, k, y0, raw, timer):
             rows.append({"part": "c", "primary": "trend", **r})
     if task["window"]:
         t0 = time.perf_counter()
@@ -937,8 +1157,10 @@ def run_task(task: dict) -> dict:
         evc = build_events(cw["tr"], cw["planted"], "full")
         raw_c: dict = {}
         for p in walk.PRIMARIES:
-            for r in read_primary(cw, evc, p, w, k, False, None, raw_c, {}):
-                if r["scope"] == "pooled":
+            for r in read_primary(
+                cw, evc, p, w, k, y0, False, None, raw_c, {}, False, False, True
+            ):
+                if r["scope"] == "pooled" and r["model"] in MODELS:
                     rows.append({"part": "b_to2021", "primary": p, **r})
         raw.update({f"to2021_{a}": b for a, b in raw_c.items()})
         timer["window"] = time.perf_counter() - t0
@@ -1384,16 +1606,71 @@ def reads(
             "hold_rule_5": bool(hold),
             "null_check_failed": bool(null_fail),
         }
+    # side reads, pooled scope: the whole-window cutoff on the walk-forward probabilities; purged 5-fold
+    out["side_reads"] = {}
+    for p in walk.PRIMARIES:
+        bp = b[(b["primary"] == p) & (b["scope"] == "pooled")]
+        sr = {}
+        for m in SIDE_MODELS:
+            d = bp[bp["model"] == m]
+            if d.empty:
+                continue
+            d0 = d[(d["k"] == 0) & (d["w"] < n0)]
+            fp = int(((d0["p"] <= P_STAR[p]) & (d0["S"] > 0)).sum())
+            steps = sorted(d["k"].unique())
+            sr[m] = {
+                "recorded_test_strength0": {
+                    "n": int(len(d0)),
+                    "false_passes": fp,
+                    "rate": fp / max(len(d0), 1),
+                    "binomial_p_vs_p_star": above_nominal(fp, len(d0), P_STAR[p]),
+                },
+                "centred": centred(d, Z_STAR[p], steps, n0, n),
+                "model_auc_by_step": {
+                    int(k): float(
+                        ((d[d["k"] == k]["auc_L"] + d[d["k"] == k]["auc_S"]) / 2).mean()
+                    )
+                    for k in steps
+                },
+            }
+        out["side_reads"][p] = sr
+    # the first out-of-sample year per world (G49's rule: 2,000 ended labels per primary) and the first training set
+    first = b.drop_duplicates(["primary", "w", "k"])
+    out["oos_start"] = {
+        p: {
+            "y0_min": int(first[first["primary"] == p]["y0"].min()),
+            "y0_median": float(first[first["primary"] == p]["y0"].median()),
+            "y0_max": int(first[first["primary"] == p]["y0"].max()),
+            "n_train_first_median": float(
+                first[first["primary"] == p]["n_train_first"].median()
+            ),
+        }
+        for p in walk.PRIMARIES
+        if (first["primary"] == p).any()
+    }
     if a is not None:
-        out["d"] = break_even(a)
+        out["d"] = {"source": SOURCE_REAL + " (arithmetic on (a))", **break_even(a)}
     if pilot is not None:
-        out["pilot"] = pilot
+        out["pilot"] = {"source": SOURCE_SYN, **pilot}
+    for key in (
+        "b",
+        "null_checks",
+        "to2021",
+        "c",
+        "e",
+        "stop",
+        "dropped_steps",
+        "side_reads",
+        "oos_start",
+    ):
+        out[key] = {"source": SOURCE_SYN, **out[key]}
     return out
 
 
 # ----------------------------------------------------------------------------- outputs
 def write_worlds_csv(df: pd.DataFrame, path: Path) -> None:
     cols = [
+        "source",
         "part",
         "w",
         "k",
@@ -1420,9 +1697,13 @@ def write_worlds_csv(df: pd.DataFrame, path: Path) -> None:
         "long_share",
         "n_trades",
         "n_eff",
+        "y0",
+        "n_train_first",
     ]
-    d = df.reindex(columns=cols).sort_values(
-        ["part", "primary", "model", "scope", "k", "w"]
+    d = (
+        df.assign(source=SOURCE_SYN)
+        .reindex(columns=cols)
+        .sort_values(["part", "primary", "model", "scope", "k", "w"])
     )
     buf = io.StringIO()
     d.to_csv(buf, index=False, float_format="%.6g")
@@ -1570,6 +1851,21 @@ def selftest(timing: bool, workers: int) -> dict:
     keep2[e["col"].to_numpy() == 0] = False
     g2 = inc.score(side * keep2.astype(float), ev["eligible"])
     assert abs(recorded_test(y, g2, f, 21, cal, cols)["mean"] - fast.mean(g2)) < 1e-12
+    # the past-only cutoff equals its brute-force definition (same-day trades across ETFs included)
+    rng2 = np.random.default_rng(5)
+    n_t = 3000
+    when_t = np.sort(rng2.integers(0, 400, n_t))
+    group_t = rng2.integers(0, 12, n_t)
+    side_t = np.where(group_t % 2 == 1, 1, -1)
+    keep_t = np.unique(np.c_[when_t, group_t], axis=0, return_index=True)[
+        1
+    ]  # one trade per group and day
+    when_t, group_t, side_t = when_t[keep_t], group_t[keep_t], side_t[keep_t]
+    p_t = rng2.random(len(when_t))
+    fast_k = past_keep(p_t, group_t, side_t, when_t)
+    slow_k = past_keep_slow(p_t, group_t, side_t, when_t)
+    assert np.array_equal(fast_k, slow_k), int((fast_k != slow_k).sum())
+    res["past_keep_share"] = float(fast_k.mean())
     # rotation keeps every group's keep count (asserted inside draw) and moves the flags
     group = e["col"].to_numpy() * 2 + (side > 0)
     rot = Rotation(group, e["p0"].to_numpy())
@@ -1585,6 +1881,8 @@ def selftest(timing: bool, workers: int) -> dict:
         "checks": True,
         "with_c": True,
         "window": True,
+        "side": "both",
+        "min_train": 300,  # 10 made-up names give too few events for G49's 2,000
         "hold_free": list(np.arange(10) % 2 == 0),
         "out": str(OUT / "selftest" / "task_small.json"),
     }
@@ -1596,6 +1894,11 @@ def selftest(timing: bool, workers: int) -> dict:
     ]
     assert np.allclose(df["S"], df["S_fast"], rtol=1e-9, atol=1e-12)
     assert set(df["part"]) == {"b", "c", "b_to2021"}
+    b_models = set(df[df["part"] == "b"]["model"])
+    assert b_models == set(MODELS) | {"tilt", "cluster"} | set(SIDE_MODELS), b_models
+    assert set(df[df["part"] != "b"]["model"]) == set(MODELS)
+    assert (df[df["part"] == "b_to2021"]["scope"] == "pooled").all()
+    res["small_task_y0"] = int(df["y0"].iloc[0])
     res["small_task_rows"] = int(len(df))
     res["small_task_timer"] = out["timer"]
     if timing:
@@ -1606,7 +1909,13 @@ def selftest(timing: bool, workers: int) -> dict:
 
 
 def timing_rule(workers: int) -> dict:
-    """Plan s.4: time a batch of ``workers`` full-size made-up tasks run in parallel, then project the full set."""
+    """Plan s.4, amended for the walk-forward design (lead, 2026-12-06). ``workers`` full-size made-up tasks run in
+    parallel at strength 0 with every part on: (b) with the null checks, the window to 2021, (c) and both side
+    reads. The full set is projected part by part. The main set is (b), the null checks, the window to 2021 and
+    (c). Above 90 minutes on ``workers`` processes, N0, N and N_C are cut in proportion, to no fewer than 40, 30
+    and 30; if the main set still does not fit at the floors, the run stops and the projection is reported. Side
+    reads are then added at the chosen counts in the lead's order (whole-window cutoff, then purged 5-fold) while
+    the projection stays within 90 minutes."""
     big = madeup_facts(n_names=104)
     path = OUT / "selftest" / "facts_full.npz"
     save_facts(big, path)
@@ -1619,58 +1928,101 @@ def timing_rule(workers: int) -> dict:
             "kappa": {"trend": 0.0, "reversion": 0.0},
             "checks": True,
             "with_c": True,
+            "window": True,
+            "side": "both",
         }
-        | {"window": True}
         for i in range(workers)
     ]
     t0 = time.perf_counter()
     outs = pool_map(run_task, batch, workers)
-    wall_full = time.perf_counter() - t0
-    timers = pd.DataFrame([o["timer"] for o in outs]).mean()
-    cpu_full = float(timers["total"])
-    cpu_b = (
-        cpu_full
-        - float(timers.get("window", 0))
-        - float(timers.get("fit_c", 0))
-        - float(timers.get("null_c", 0))
-    )
-    cpu_c = float(timers.get("fit_c", 0) + timers.get("null_c", 0))
-    cpu_w = float(timers.get("window", 0))
-    slow = (
-        wall_full / cpu_full
-    )  # parallel slowdown of one task in a full batch (shared cores)
+    wall = time.perf_counter() - t0
+    tm = pd.DataFrame([o["timer"] for o in outs]).fillna(0.0).mean()
 
-    def project(n0: int, n: int, n_c: int) -> float:
-        tasks_b = n0 + 4 * n
-        cpu = tasks_b * (cpu_b + cpu_w) + n_c * len(C_STEPS) * cpu_c
-        return cpu * slow / workers / 60
+    def part(*keys: str) -> float:
+        return float(sum(tm.get(x, 0.0) for x in keys))
 
-    cut = None
-    minutes = project(N0, N_POWER, N_C)
-    if minutes > 90:
-        for f in np.linspace(1, 0, 101):
-            n0, n, nc = (
-                max(int(N0 * f), 40),
-                max(int(N_POWER * f), 30),
-                max(int(N_C * f), 30),
-            )
-            if project(n0, n, nc) <= 90 or (n0, n, nc) == (40, 30, 30):
-                cut = {
-                    "N0": n0,
-                    "N": n,
-                    "N_C": nc,
-                    "projected_minutes": project(n0, n, nc),
-                }
-                break
-    return {
-        "workers": workers,
-        "batch_wall_s": wall_full,
-        "task_cpu_s": cpu_full,
-        "parts_cpu_s": {k: float(v) for k, v in timers.items()},
-        "parallel_slowdown": slow,
-        "projected_minutes_full_set": minutes,
-        "cut": cut,
+    total = part("total")
+    parts = {
+        "checks": part("null_checks"),
+        "side_window": part("side_window"),
+        "side_5fold": part("fit5", "side_5fold"),
+        "window_to2021": part("window"),
+        "c": part("fit_c", "null_c"),
     }
+    parts["b_main"] = total - sum(parts.values())
+    slow = (
+        wall / total
+    )  # the batch's wall time over one task's mean time (task imbalance)
+
+    def project(n0: int, n: int, n_c: int, side: str) -> float:
+        extra = {
+            "none": 0.0,
+            "window": parts["side_window"],
+            "both": parts["side_window"] + parts["side_5fold"],
+        }
+        per = parts["b_main"] + parts["window_to2021"] + extra[side]
+        sec = (
+            n0 * (per + parts["checks"]) + 4 * n * per + n_c * len(C_STEPS) * parts["c"]
+        )
+        return sec * slow / workers / 60
+
+    counts = None
+    for f in np.linspace(1, 0, 101):
+        cand = (max(int(N0 * f), 40), max(int(N_POWER * f), 30), max(int(N_C * f), 30))
+        if project(*cand, "none") <= 90:
+            counts = cand
+            break
+        if cand == (40, 30, 30):
+            break
+    if counts is None:
+        decision = {
+            "stop": True,
+            "projected_minutes_at_floors": project(40, 30, 30, "none"),
+        }
+    else:
+        side = "none"
+        for s_mode in ("window", "both"):
+            if project(*counts, s_mode) > 90:
+                break
+            side = s_mode
+        decision = {
+            "stop": False,
+            "N0": counts[0],
+            "N": counts[1],
+            "N_C": counts[2],
+            "side": side,
+            "projected_minutes": project(*counts, side),
+        }
+    return {
+        "source": SOURCE_MADEUP,
+        "workers": workers,
+        "batch_wall_s": wall,
+        "task_mean_s": total,
+        "parts_s": parts,
+        "timer_mean_s": {a: float(b) for a, b in tm.items()},
+        "parallel_slowdown": slow,
+        "projected_minutes_full_counts": {
+            m: project(N0, N_POWER, N_C, m) for m in SIDE_MODES
+        },
+        "decision": decision,
+    }
+
+
+def planned() -> dict:
+    """The counts and side reads the timing rule chose (s.4). Power and reads refuse to run without them."""
+    st = OUT / "selftest" / "selftest.json"
+    dec = (
+        json.loads(st.read_text()).get("timing", {}).get("decision")
+        if st.exists()
+        else None
+    )
+    if not dec:
+        raise SystemExit(
+            "no timing decision: run `selftest` with timing first (plan s.4)"
+        )
+    if dec["stop"]:
+        raise SystemExit(f"the timing rule stopped the run (plan s.4): {dec}")
+    return dec
 
 
 # ----------------------------------------------------------------------------- CLI
@@ -1748,7 +2100,7 @@ def cmd_pilot(workers: int) -> None:
 
 
 def cmd_power(
-    workers: int, n0: int, n: int, n_c: int, window: bool, extra: str | None
+    workers: int, n0: int, n: int, n_c: int, window: bool, extra: str | None, side: str
 ) -> None:
     from core.universe import TradableRegistry
 
@@ -1785,6 +2137,7 @@ def cmd_power(
                 "checks": k == 0,
                 "with_c": (not extra) and k in C_STEPS and w < n_c,
                 "window": window and not extra,
+                "side": side,
                 "hold_free": hold_free,
                 "out": str(OUT / "tasks" / f"w{w:03d}_k{k}.json"),
             }
@@ -1809,6 +2162,7 @@ def cmd_power(
         n=n,
         n_c=n_c,
         extra_step=extra,
+        side=side,
         hold_free_names=int(sum(hold_free)),
     )
 
@@ -1835,10 +2189,17 @@ def cmd_reads(n0: int, n: int, n_c: int) -> None:
         [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
     )
     r = reads(df, real["a"] if real else None, pilot, n0, n, n_c)
+    timing = selftest_json.get("timing")
     out = {
         "goal": "G46",
         "kind": "triage (non-trial)",
         "plan": "triage_g46.md",
+        "sources": {
+            "a, d, shape": SOURCE_REAL,
+            "b, c, e, null_checks, to2021, side_reads, oos_start, stop, pilot": SOURCE_SYN,
+            "timing_rule": SOURCE_MADEUP,
+            "honest_n": SOURCE_LEDGER,
+        },
         "settings": {
             "seed": SEED,
             "q_keep": Q_KEEP,
@@ -1852,11 +2213,16 @@ def cmd_reads(n0: int, n: int, n_c: int) -> None:
             "real_clock": REAL_CLOCK,
             "synthetic_end": SYN_END,
         },
-        "honest_n": HONEST,
-        "a": real["a"] if real else None,
-        "shape": real["shape"] if real else None,
+        "honest_n": {"source": SOURCE_LEDGER, **HONEST},
+        "a": {**real["a"], "source": SOURCE_REAL} if real else None,
+        "shape": {
+            **real["shape"],
+            "source": SOURCE_REAL + "; used only to shape the synthetic worlds",
+        }
+        if real
+        else None,
         **r,
-        "timing_rule": selftest_json.get("timing"),
+        "timing_rule": {**timing, "source": SOURCE_MADEUP} if timing else None,
         "run_log": runlog,
         "env": env(),
     }
@@ -1870,9 +2236,21 @@ def main() -> None:
     ap.add_argument("cmd", choices=["selftest", "real", "pilot", "power", "reads"])
     ap.add_argument("-w", "--workers", type=int, default=6)
     ap.add_argument("--no-timing", action="store_true")
-    ap.add_argument("--n0", type=int, default=N0)
-    ap.add_argument("--n", type=int, default=N_POWER)
-    ap.add_argument("--n-c", type=int, default=N_C)
+    ap.add_argument(
+        "--n0", type=int, default=None, help="default: the timing decision (s.4)"
+    )
+    ap.add_argument(
+        "--n", type=int, default=None, help="default: the timing decision (s.4)"
+    )
+    ap.add_argument(
+        "--n-c", type=int, default=None, help="default: the timing decision (s.4)"
+    )
+    ap.add_argument(
+        "--side",
+        choices=SIDE_MODES,
+        default=None,
+        help="default: the timing decision (s.4)",
+    )
     ap.add_argument("--no-window", action="store_true")
     ap.add_argument(
         "--extra-step",
@@ -1886,10 +2264,16 @@ def main() -> None:
         cmd_real()
     elif a.cmd == "pilot":
         cmd_pilot(a.workers)
-    elif a.cmd == "power":
-        cmd_power(a.workers, a.n0, a.n, a.n_c, not a.no_window, a.extra_step)
     else:
-        cmd_reads(a.n0, a.n, a.n_c)
+        dec = planned()
+        n0 = a.n0 if a.n0 is not None else dec["N0"]
+        n = a.n if a.n is not None else dec["N"]
+        n_c = a.n_c if a.n_c is not None else dec["N_C"]
+        if a.cmd == "power":
+            side = a.side or dec["side"]
+            cmd_power(a.workers, n0, n, n_c, not a.no_window, a.extra_step, side)
+        else:
+            cmd_reads(n0, n, n_c)
 
 
 if __name__ == "__main__":

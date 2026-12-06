@@ -1,4 +1,6 @@
 # 2026-12-06: created by researcher afml-etf-meta, goal G46 (RF-TEAM triage, non-trial). No card, no trial slot.
+# 2026-12-07: amended before run 3 on the lead's call of 2026-12-06: walk-forward by year, cutoff from the past only,
+# side reads, the F2 wording, PP-130 source labels, the timing outcome (sections 2, 3, 4, 7, 8, 9, 10).
 
 # G46 triage: AFML meta-labels on the core ETFs, two time-series primaries
 
@@ -14,9 +16,11 @@ shape of the synthetic worlds (each ETF's start date, volatility and drift, and 
 Every power number comes from synthetic worlds run through the exact pipeline. No real data after
 2021-12-31 is read. Nothing here is a look, a screen or a trial.
 
-**Status.** Sections 0 to 10 are the plan, committed and pushed before any run (run log, section 9).
-Sections (a) to (e) after the plan are filled after the lead's go, from [`triage_g46.json`](triage_g46.json)
-written by [`triage_g46.py`](triage_g46.py).
+**Status.** Sections 0 to 10 are the plan, committed and pushed before any run (run log, section 9). The
+lead approved run 2 on 2026-12-06 and changed the gate's reading in two ways; the plan was amended and pushed
+before run 3 (section 9, row 2b). Sections (a) to (e) after the plan are filled from
+[`triage_g46.json`](triage_g46.json) written by [`triage_g46.py`](triage_g46.py). Each states its source
+(PP-130): real data to 2021-12-31 for (a) and (d), synthetic worlds for (b), (c) and (e).
 
 ## 0. Known before this plan was written
 
@@ -102,32 +106,53 @@ shared module and re-runs this triage to the same numbers.
     stopping, `random_state` 0.
   - Env: conda `ibkr-analytics`, Python 3.12.16, scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.2, scipy 1.18.1.
     BLAS and OpenMP threads are 1 in every worker.
-- **CV (rule 1).** Purged 5-fold over the pooled panel, split on whole dates. `purged_kfold_split` runs
-  through G49's `purged_folds`.
-  - **The row-share embargo (line 48).** There is one row per session of the span, and the share is
-    $21.5/n_{\text{sessions}}$, so the embargo is exactly 21 sessions. That holds for both primaries,
-    including the 5-session reversion labels.
-  - **Date-keyed label ends (lines 52 to 62).** Each session's label end is the latest end among its events,
-    so a session is purged on its last label.
-  - Every labelled event gets an out-of-fold probability.
-  - *In plain words:* the model is never trained on a trade whose outcome window overlaps a trade it is tested
-    on. The 21-session gap is one trend label wide.
+- **CV (rule 1), amended 2026-12-07 on the lead's call: walk-forward by year,** the out-of-sample reading of
+  G49 and G55. The first plan's purged 5-fold is now a side read.
+  - At each year start from $y_0$, both models are refitted on the trades whose labels ended before the year
+    start less the 21-session embargo. The weights are uniqueness over that training set. The refit scores
+    that year's trades (by event close).
+  - This is G49's `walk_forward` / `train_mask` / `training_set` rule. The triage runs its own loop because
+    G49's helper takes the uniqueness span from the event close, and reversion enters a session later.
+  - $y_0$ is G49's `first_oos_year` rule, per world: the first year before which both primaries have 2,000
+    labels that must have ended. Trades before $y_0$ get no probability. The test, the null and the bar run
+    on the trades and dates from $y_0$ only: the out-of-sample span.
+  - *In plain words:* each year's take/skip calls come from a model that saw only trades whose outcome was
+    known a month before that year began. With a 21-session label, a trade that opened in late November is
+    still running on 1 January, so it waits for the next refit.
+  - **Side read: purged 5-fold,** as first planned, only if the timing rule leaves room (section 4). It is
+    read on the same out-of-sample span, with the whole-window cutoff.
+    - It splits the pooled panel on whole dates through G49's `purged_folds`.
+    - The row-share embargo (line 48): one row per session and a share of $21.5/n_{\text{sessions}}$, so
+      the embargo is exactly 21 sessions for both primaries.
+    - Date-keyed label ends (lines 52 to 62): a session is purged on its last label.
+    - `purged_kfold_split` never tests the last $n \bmod 5$ sessions. The last fold's model scores them;
+      they follow its test block, so it never trained on them.
 - **Daily-cell weights (part (c) only).** A vectorised uniqueness is used: concurrency by difference arrays,
   then the mean of $1/c$ by prefix sums. The selftest asserts that it equals G49's `uniqueness` on events.
 
 ## 3. The gate and the test
 
-**Gate (fixed).** Keep share $q = 0.7$ on each side of each ETF: a trade is taken when its out-of-fold
-probability is at or above the 30% quantile of the probabilities for the same ETF and side over the window.
-The quantile uses no label.
+**Gate: keep share $q = 0.7$ per ETF × side, cutoff from the past only** (amended 2026-12-07 on the lead's
+call; the first plan used the window's quantile). A trade is taken when its out-of-sample probability is at
+or above the 30% quantile of the earlier out-of-sample probabilities of the same ETF and side (event closes
+strictly before its own). The quantile uses no label.
 
+- **Warm-up (fixed now).** With fewer than 20 earlier probabilities in its ETF × side, the cutoff is the same
+  quantile of the earlier probabilities of that side across all ETFs. With fewer than 20 there too, the trade
+  is taken.
+  - *In plain words:* the gate knows only what it would have known that day. An ETF's 25th trend short
+    is judged against its own 24 earlier shorts; its 5th, against every earlier trend short in the panel.
+- **The selftest** checks the fast code against a brute-force loop over each trade's earlier trades.
+- **Side read: the whole-window quantile** (the first plan's gate), on the same walk-forward probabilities,
+  pooled scope, with its own strength-0 bar.
 - Why not G49's $p > 0.5$: with drift, a fitted model learns that longs win more often than shorts and keeps
   more longs (review F1). That tilt earns drift, not timing.
   - G49's trend HGB gate kept 84% of longs and 53% of shorts (G49 plan section 19b).
-- The quantile gate keeps the same share of every ETF and side. So it can score only by choosing well within
-  an ETF and side, which is what rule 2 judges.
-- A live version would use a trailing quantile; the triage uses the window's. Either way the keep share is
-  0.7, which is the planned keep share of rule 3.
+- The quantile gate keeps close to the same share of every ETF and side. So it can score only by choosing
+  well within an ETF and side, which is what rule 2 judges.
+- The past-only cutoff is the one a live gate could use. Its keep share moves around 0.7 rather than sitting
+  on it; (b) reports the keep share per side. The rotation null keeps each ETF × side's own keep count, so
+  that movement needs no correction.
 - No sizing is tested, and no book is built (rule 5), so the leverage cap of the G49 lesson does not arise.
 
 **The primary as a score.**
@@ -164,7 +189,8 @@ The quantile uses no label.
 - For draw $b$, draw $u_b \sim U(0.1, 0.9)$ once.
 - For every ETF × side with $n$ trades in time order, the null keep flags are the model's flags rotated by
   $\mathrm{round}(u_b n)$ places (mod $n$).
-- So each ETF-side keeps exactly the model's keep share; the code asserts it.
+- So each ETF-side keeps exactly the model's keep count, whatever the past-only cutoff made it; the code
+  asserts it.
 - Runs of taken or skipped trades stay together, so clusters are kept.
 - One $u_b$ for every ETF-side keeps the alignment across ETFs roughly: the same fraction of each history.
 - $B = 100$ draws per run.
@@ -229,9 +255,17 @@ ETFs, averaged over the two sides.
   primary, model).
 - **Counts:** $N_0 = 60$ worlds at strength 0, which set the bar, and $N = 40$ at each other strength
   ($w = 0..39$, shared with strength 0).
-- **Timing rule (fixed now).** The code is first timed on a made-up random-walk panel of full size (no real
-  data). If the full set projects to more than 90 minutes of wall time on 6 workers, $N_0$, $N$ and (c) are cut
-  in proportion, to no fewer than 40, 30 and 30. The cut is written in section 9 before the first shaped run.
+- **Timing rule (fixed now; amended 2026-12-07 for the walk-forward design, lead 2026-12-06).**
+  - The code is first timed on a made-up random-walk panel of full size (no real data): 6 tasks in parallel at
+    strength 0, with every part on. Each part is timed apart and the full set is projected part by part.
+  - **The main set** is (b) with its null checks, the window to 2021-12-31, and (c).
+  - If it projects to more than 90 minutes of wall time on 6 workers, $N_0$, $N$ and (c) are cut in
+    proportion, to no fewer than 40, 30 and 30.
+  - If the main set still projects above 90 minutes at those floors, the run stops and the projection is
+    reported (lead).
+  - **The side reads** are then added at the chosen counts, the whole-window cutoff first and purged 5-fold
+    second, each only while the projection stays within 90 minutes.
+  - The outcome is written in section 9 before run 3.
 
 ## 5. Prior, halved (stop condition 1)
 
@@ -309,7 +343,7 @@ strength.
 1. **Strength 0 first.**
    - The recorded test: its false-pass rate against $p^*$, and the distribution of its $t$ and $S$.
    - $Z_0$ and the centred bar.
-2. **Null checks at strength 0.** Each is also scored against its own side-matched null.
+2. **Null checks at strength 0**, pooled scope. Each is also scored against its own side-matched null.
    - **Tilt gate.** It keeps longs at 0.8 and shorts at 0.4, at random per trade (review F1). It has two pass
      rates: on the recorded test, and on the centred test.
    - **Clustered gate.** It is uninformative and side-neutral. Its keep flag ranks a common date-level AR(1)
@@ -320,14 +354,18 @@ strength.
    - the model's within-side AUC;
    - the direction-only control (the side alone predicting the meta-label, pooled AUC; the G49 lesson).
 4. **Subsets, counts only.**
-   - **Short leg limited to instruments with a permitted short route (F2).** `core/universe.py` lists no
-     permitted short route for any core ETF: no ETF options, and the permitted index futures are not ETF
-     positions. So the count is 0 and this read is the long-side read (section 10, item 1).
+   - **Short leg limited to instruments with a permitted short route (F2).** `core/universe.py` gives 0
+     short routes for the core ETFs. So the count is 0 and this read is the long-side read (section 10,
+     item 1; wording shortened 2026-12-07 at the lead's request).
    - **Reversion on the names the DX38 hold does not bind (F7).** The set comes from
      `TradableRegistry.hold_map` at run time and is written as a count only. Y, G, the null and the bar are
      all restricted to it. If the local list is unavailable, the run stops and reports; nothing is
      substituted.
-5. **The window to 2021-12-31 alone**, as a diagnostic.
+5. **The window to 2021-12-31 alone**, as a diagnostic: pooled scope, the same world cut at 2021-12-31, the
+   same $y_0$.
+6. **Side reads** (added 2026-12-07), pooled scope, each with its own strength-0 bar: the whole-window
+   cutoff, and purged 5-fold with the whole-window cutoff if the timing rule leaves room. They are reported
+   beside the main read and never replace it in a stop rule.
 
 **(c) Trend only: the old design, on the same worlds.**
 - **Settings:** strengths $k \in \{0, 2, 4\}$ (0, the prior 0.5165, 0.550); worlds $w = 0..39$; the bar comes
@@ -337,7 +375,8 @@ strength.
   - The label is 1 when the 21-session return from that close is positive: a fixed horizon with no barriers.
   - Weights come from uniqueness over the 21-session windows.
   - Features are the same, less `event_move` (there is no event), plus the planted column.
-  - The gate is the quantile gate on longs per ETF, and the statistic is the same.
+  - The gate is the past-only quantile gate on longs per ETF, and the statistic is the same.
+  - The fits are the same walk-forward by year, from the same $y_0$, on the same out-of-sample span.
 - **C2:** C1 with shorts. Every eligible session with side ±1 is a cell, the label is signed by the side, and
   the gate works per ETF × side.
 - **C3:** (b)'s trend run (events, triple barrier, long/short). **C4:** (b)'s trend run read on longs only.
@@ -404,6 +443,14 @@ strength.
   - per-draw null statistics;
   - event tables and the pilot's raw tables.
 - No ETF name appears in any committed DX38 or short-route output. Counts only.
+- **Sources (PP-130, added 2026-12-07).** Every block of the JSON, every row of the CSV and every results
+  section title below states its source:
+  - (a), (d) and the shape facts: "真实数据到 2021-12-31，只有无条件统计" (real data to 2021-12-31,
+    unconditional statistics only);
+  - (b), (c), (e), the pilot and the stop reads: "合成世界" (synthetic worlds);
+  - the timing rule: a made-up random-walk panel, no real data.
+  - Any page or figure drawn from the synthetic blocks, or from a selftest, has a title that starts with
+    "【假数据·不是研究结果】" and the same text at its top (G51e).
 
 ## 9. Run order and run log
 
@@ -411,12 +458,36 @@ These are runs, not looks. No real forward return is paired with a score.
 
 | # | Run | Data read | When | Commit |
 |---|---|---|---|---|
-| 0 | This plan committed and pushed | none | 2026-12-06 | (this commit) |
-| 1 | Selftest on a made-up random-walk panel: pipeline, vectorised uniqueness = G49's, rotation keep share, recorded-test functions; timing for section 4's rule | none | after the plan | |
-| 2 | (a) and the shape facts, real data to 2021-12-31 | lake to 2021-12-31 | after the lead's go | |
-| 3 | Pilot: $\kappa$ for each grid AUC | synthetic | after 2 | |
+| 0 | This plan committed and pushed | none | 2026-12-06 | 9143941 |
+| 1 | Selftest on a made-up random-walk panel (first design, purged 5-fold): pipeline, vectorised uniqueness = G49's, rotation keep share, recorded-test functions. Passed. Its timing batch was stopped when the lead changed the design | none | 2026-12-06 | 8e1f539 |
+| 2 | (a) and the shape facts, real data to 2021-12-31 (the lead's go) | lake to 2021-12-31 | 2026-12-06 23:57 SGT | 8e1f539 (clean tree) |
+| 2b | Plan amended on the lead's call: walk-forward by year, cutoff from the past only, side reads, F2 wording, PP-130 sources | none | 2026-12-07 | this commit |
+| 1b | Selftest of the amended code (the past-only cutoff equals its brute-force loop; every main gate, null check and side read runs; the window run is pooled only) and section 4's timing batch | none (made-up panel) | 2026-12-07 00:08-00:17 SGT | this commit |
+| 3 | Pilot: $\kappa$ for each grid AUC | synthetic | after the lead's call on the timing stop | |
 | 4 | Power runs (b) and (c) | synthetic | after 3 | |
 | 5 | Reads (a) to (e) filled in here; tracker; pre-commit | none | after 4 | |
+
+- **Format fix after run 2 (no rerun).** The shape-facts file stored the ETF list as Python objects and the
+  calendar in microseconds. It was re-saved with the list as text and the calendar in nanoseconds; the
+  values were asserted unchanged, and `real.json`'s first-session date was re-derived (1993-01-29).
+- **Timing outcome (row 1b): the run stops at the floors (section 4).** Six full-size made-up tasks ran in
+  parallel in 446 s, a mean of 436 s a task. The parts, in seconds per task:
+
+  | Part | Seconds per task | Runs in |
+  |---|---|---|
+  | (b): world, events, walk-forward fits, main null | 100 | every task |
+  | Null checks (tilt, clustered gate) | 13 | strength-0 tasks |
+  | The window to 2021-12-31 (pooled) | 56 | every task |
+  | (c): walk-forward fits on the daily cells (202) and null (20) | 222 | $n_c$ worlds × 3 strengths |
+  | Side read: whole-window cutoff | 11 | every task, if added |
+  | Side read: purged 5-fold (fits 23, null 11) | 33 | every task, if added |
+
+  - The main set projects to **176 minutes** on 6 workers at 60 / 40 / 40, and to **129 minutes at the
+    floors 40 / 30 / 30**, so it does not fit in 90 minutes at the floors. As the lead set, the run stops
+    here and the projection goes to the lead; nothing after row 1b has run.
+  - *In plain words:* the daily-cell design of (c) refits two models at every year start on every eligible
+    ETF-day so far (about half a million by 2025: 1,658 eligible ETF-years to 2021 in (a), plus the
+    synthetic years), and that alone is 55 of the 129 minutes at the floors.
 
 ## 10. Defaults the lead can change before run 2
 
@@ -427,25 +498,97 @@ These are runs, not looks. No real forward return is paired with a score.
 4. **Window.** The synthetic sample runs to 2025-09-30, the size of a screen at the exploratory cutoff. The
    window to 2021-12-31 is read beside it.
 
+**The lead's answers (2026-12-06, with the go for run 2).**
+- Item 1 agreed; its reason in section 7 shortened to the count.
+- Item 2 agreed: `flow_positioning`, $z^*$ 2.343.
+- Item 3 agreed with two changes, written into sections 2 to 4 before run 3:
+  - (a) walk-forward by year in place of purged 5-fold, which becomes a side read if time allows;
+  - (b) the cutoff from the past only, with a warm-up rule of the researcher's choosing; the whole-window
+    quantile becomes a side read;
+  - if the walk-forward pushes the timing projection past 90 minutes, worlds are cut per section 4, and the
+    run stops at the floors.
+- Item 4 agreed.
+- Every output states its source (PP-130, section 8). Item 2 of the theme (G48) runs whatever this finds.
+
 ---
 
-## (a) Bars
+## (a) Bars · 真实数据到 2021-12-31，只有无条件统计 (real data to 2021-12-31, unconditional statistics only)
 
-*To be filled after run 2.*
+Run 2 (commit 8e1f539, 2026-12-06). It read 104 ETFs from 1993-01-29 to 2021-12-31: 7,285 sessions and
+1,657.7 eligible ETF-years. No label value, barrier type or trade return was read; label ends were used for
+uniqueness only.
 
-## (b) Synthetic power
+**Events and trades.**
+
+| | Trend ($H = 21$) | Reversion ($H = 5$, next-day entry) |
+|---|---|---|
+| Trades per ETF-year (CUSUM events: 27.36) | 27.36 | 9.91 |
+| Trades | 45,346 | 16,422 |
+| Mean uniqueness | 0.547 | 0.982 |
+| Effective sample (sum of uniqueness) | 24,655 | 16,122 |
+| Long share $\pi_L$ | 0.669 | 0.536 |
+| Drift over the horizon $\mu_H$ (trade-weighted) | 0.352% | 0.083% |
+
+- Every event gets a trend side, since the two moving averages almost never tie. Only events outside the band
+  get a fade side, about one in three.
+- These match G49's preview to 2025-09-30 (27.5 and 9.9 events per ETF-year; uniqueness 0.543 and 0.997;
+  long share 0.652 and 0.531). The fade's uniqueness is a little lower here, 0.982.
+- *In plain words:* the 45,346 trend trades are worth about 24,655 independent ones. Two trend trades in one
+  ETF share about half of their 21 days, so half of each trade's outcome is already in its neighbour's.
+
+**AFML ch. 2 bar statistics,** per ETF, then the median across ETFs with the 10th and 90th percentiles.
+
+| Bar type | Bars per ETF-year | Lag-1 autocorrelation | Skew | Excess kurtosis | Jarque-Bera | JB per bar |
+|---|---|---|---|---|---|---|
+| Daily time | 251.9 | −0.061 [−0.131, 0.017] | −0.43 [−1.19, 0.09] | 9.20 [4.64, 33.6] | 15,941 [3,085; 105,619] | 3.55 [0.90, 48.0] |
+| CUSUM event | 27.5 [26.2, 28.6] | −0.031 [−0.118, 0.098] | −0.21 [−0.46, 0.03] | 0.36 [−0.75, 4.34] | 13.7 [3.2, 259] | 0.032 [0.009, 0.81] |
+| Dollar value | 26.2 [24.5, 28.5] | −0.027 [−0.099, 0.087] | −0.68 [−1.50, −0.16] | 4.34 [1.23, 14.9] | 379 [34; 3,957] | 0.84 [0.09, 9.63] |
+
+- **Jarque-Bera grows with the number of bars**, $JB = \frac{n}{6}\left(S^2 + K^2/4\right)$, so JB per bar is the
+  fair comparison across bar types.
+  - *In plain words:* a normal sample gives a JB near 2 whatever its size. The median ETF has about 4,000
+    daily bars with excess kurtosis 9.2, so $4000/24 \times 9.2^2 \approx 14{,}000$: daily returns are far from
+    a bell curve.
+- **AFML's claim holds on this panel, with a caveat.** Event bars are about 100 times closer to normal per bar
+  than daily bars (0.032 against 3.55), and dollar bars sit between (0.84).
+  - The caveat: a CUSUM bar closes after a move of about $3\sigma$, with $\sigma$ the ETF's current daily
+    volatility. Its size is set by the rule, so volatility clustering, the main source of fat tails, is
+    largely sampled out. Normal-looking bars say nothing yet about predictability.
+- **Lag-1 autocorrelation** is small for every bar type (medians −0.06 to −0.03).
+- **Shape facts for the synthetic worlds.** Median drift 4.8% a year; median volatility 24.2% a year (10th to
+  90th percentile 10.6% to 35.1%); highest pairwise correlation 0.965. The pairwise correlation matrix (pairs
+  with at least 252 common days) had a smallest eigenvalue of −1.32 before the planned floor at $10^{-6}$ (G38's
+  method), so the worlds' correlations are the nearest valid matrix rather than the raw pairs.
+
+## (b) Synthetic power · 合成世界 (synthetic worlds)
 
 *To be filled after run 4.*
 
-## (c) Old design against new (trend)
+## (c) Old design against new, trend · 合成世界 (synthetic worlds)
 
 *To be filled after run 4.*
 
-## (d) Break-even with both drift terms
+## (d) Break-even with both drift terms · 真实数据到 2021-12-31，只有无条件统计 (arithmetic on (a))
 
-*To be filled after run 2.*
+The formula of section 7 (d) with the counts of (a). No return of any trade was read: $\mu_H$ is each ETF's
+mean daily log excess return to 2021-12-31 times $H$, weighted by its number of trades.
 
-## (e) Minimum effect for 0.20 centred power
+| | Trend | Reversion |
+|---|---|---|
+| $\pi_L - \pi_S$ | 0.339 | 0.072 |
+| $\mu_H$ | 0.352% | 0.083% |
+| Lift a gate keeping 0.7 of each side must add per trade, $0.195\,(\pi_L - \pi_S)\,\mu_H$ | 0.0233% | 0.0012% |
+| The tilt gate's drift term (keeps longs 0.8, shorts 0.4, no skill) | +0.0545% | +0.0197% |
+
+- **Trend.** A gate that keeps 70% of each side at random gives up a little of the long-heavy book's drift.
+  It must lift its taken trades by 0.023% each, about one-sixtieth of a typical day's move at 24% a year
+  ($0.24/\sqrt{252} = 1.5\%$), just to break even on delta IC. A tilt gate with no skill gains 0.054% a trade
+  from drift alone, 2.3 times that bar. That is why the recorded test cannot be read without the side-matched
+  null.
+- **Reversion.** The fade's mix is close to even, so its two drift terms almost cancel: the break-even lift
+  is 0.001% a trade. The tilt gate's drift term is still positive (0.020%), so the null matters here too.
+
+## (e) Minimum effect for 0.20 centred power · 合成世界 (synthetic worlds)
 
 *To be filled after run 4.*
 
