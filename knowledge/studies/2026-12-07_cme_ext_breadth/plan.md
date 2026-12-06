@@ -1,6 +1,6 @@
 # Plan: does the CME extension give cross-sectional futures research enough breadth? (G56)
 
-Written 2026-12-07 01:40 SGT by the research lead, before any of the new data was read. The
+Written 2026-12-07 01:35 SGT by the research lead, before any of the new data was read. The
 backfill (29 roots, Databento free credits, owner's go of 2026-12-07) was still downloading. This
 plan is committed and pushed before the first read; anything added after the first read is marked
 "added after the data" in the report.
@@ -48,6 +48,19 @@ over the eigenvalues $\lambda$ of their correlation matrix (the IDEA-065 method)
 Sets: (a) IDEA-065's 8 commodity roots, a method check against 4.67 (its read to 2021-12;
 tolerance 0.3); (b) the 15 signed-off roots; (c) the 21 commodity roots; (d) all 44 roots; (e) each
 asset class alone. Months: those where every root of the set has a return.
+
+*Amended 01:50 SGT, still before any new data was read:*
+
+- **Main read on weekly returns** (Wednesday to Wednesday, compounded daily returns), 2010-07 to
+  2021-12, about 600 weeks. With 44 roots and about 138 months, sample noise alone spreads the
+  eigenvalues and pulls the monthly count down (independent roots would read about 44 / (1 + 44/138)
+  = 33). Weekly returns cut that noise; they are close enough in time that different settlement
+  hours matter little. The monthly read stays: it is the method check for (a) and a second read.
+- **Yardstick**: for each set and frequency, the count the same panel gives when each root's periods
+  are shuffled independently (200 shuffles, mean). It is what fully independent roots would read
+  with this much data.
+- **Late starters**: a root whose first return comes after 2011-01-31 (TN, RTY, others R1 finds) is
+  left out of the R2 sets and listed, so one late root does not shorten every set's window.
 
 **R3. Carry dispersion.** Each month-end, annualised carry per root from the held and next
 contract, $\text{carry} = (F_1 - F_2) / F_2 \times 365 / (\text{days between their expiries})$.
