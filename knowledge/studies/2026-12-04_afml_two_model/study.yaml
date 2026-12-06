@@ -1,6 +1,7 @@
 # 2026-12-04: created by researcher afml-etf-meta, assignment G55 (owner decisions DX72-DX74). Knowledge study: no card, no trial.
 # 2026-12-06: next_step after stage B and the owner's DX87 (lead 11:15).
 # 2026-12-06: stage C read once (look 27); report.md and the DX79 page in; next_step updated.
+# 2026-12-06: the four BE item-3 items read once (looks 28-30, plan s.12 BH, BI); next_step updated.
 id: 2026-12-04_afml_two_model
 date: 2026-12-04
 title: "Two-model ML on 104 core ETFs: direction and bet size"
@@ -39,7 +40,7 @@ inputs:
 report: report.md
 ideas: []
 verdict: ""
-next_step: "stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. Next: the lead recounts from the saved files; the four BE item-3 choices wait for the lead's answer; then 2022-01..2025-09 shown once"
+next_step: "stage C read once on 2006-2021 (look 27, report.md, DX79 page in deliverable/): the timing term is negative in all four cells (Sharpe -0.08 to -0.27) and inside the shuffled-label spread; the models forecast whether a barrier is hit (volatility), not direction; net of costs the model-one books lose (Sharpe -0.26 to -0.58) and fall with SPY in the 2008 and 2020 legs where ungated tsmom gains. The four BE item-3 items (looks 28-30, report.md section 7): model two's random bet gate failed its calibration, so it is labelled uncalibrated (PP-098) and used in no conclusion; both exposure- and beta-matched baselines beat all 8 model books on Sharpe and max drawdown; the model books' ES99 is 1.7-2.0x normal; raw-unit features do not tilt the book toward high-vol ETFs. Next: the lead recounts from the saved files; then 2022-01..2025-09 shown once (cleared by the lead once the four items are reported)"
 notes: >-
   Exploratory (DX72-DX74). Training and reads on data to 2021-12-31; 2022-01..2025-09 is seen data, shown once at
   the end. Looks are logged in plan.md s.14.
