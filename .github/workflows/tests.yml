@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12" # the default env's version: flake8 reads inside f-strings only from 3.12
       - name: Install linters (same pins as requirements.txt)
         run: pip install black==23.11.0 flake8==6.1.0
       - name: flake8
@@ -37,6 +37,7 @@ jobs:
       - name: black
         run: black --check core/ dashboard/ alpha_research/
 
+  # The fallback env (Python 3.10, requirements.txt), kept until the old env is retired.
   unit:
     name: unit tests
     runs-on: ubuntu-latest
@@ -63,8 +64,8 @@ jobs:
           mkdir -p "$IBKR_SHARED_ROOT"
           python -m pytest tests/unit -m "not requires_ibkr and not requires_network" -q -rfE --tb=short
 
-  # TOOL-7 (DX58): the same suite on Python 3.12 and the Apple-silicon env's versions, until the
-  # default env is switched. See docs/guides/python_env.md.
+  # TOOL-7 (DX59): the same suite on Python 3.12 and the versions of the default (Apple-silicon) env.
+  # See docs/guides/python_env.md.
   unit-py312:
     name: unit tests (python 3.12)
     runs-on: ubuntu-latest

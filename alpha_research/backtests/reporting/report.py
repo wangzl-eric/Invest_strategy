@@ -152,7 +152,7 @@ def _chart_return_hist(returns: pd.Series, var95: Optional[float], path: Path) -
     ax.hist(returns.values * 100, bins=60, color="#1f77b4", alpha=0.8)
     if var95 is not None and var95 == var95:
         ax.axvline(
-            var95 * 100, color="#d62728", lw=1.2, label=f"95% VaR {var95*100:.2f}%"
+            var95 * 100, color="#d62728", lw=1.2, label=f"95% VaR {var95 * 100:.2f}%"
         )
         ax.legend(fontsize=8)
     ax.set_title("Daily return distribution")
@@ -266,9 +266,9 @@ def render_backtest_report(
     L: List[str] = [
         f"# Backtest Report — {name}",
         "",
-        f"> **run_id:** `{run_id}` · **window:** {win.get('start','?')} → {win.get('end','?')} "
-        f"({win.get('n_days','?')} days, {_num(win.get('years'),1)}y) · "
-        f"**verdict:** `{gates.get('verdict','?')}`",
+        f"> **run_id:** `{run_id}` · **window:** {win.get('start', '?')} → {win.get('end', '?')} "
+        f"({win.get('n_days', '?')} days, {_num(win.get('years'), 1)}y) · "
+        f"**verdict:** `{gates.get('verdict', '?')}`",
         "> _Auto-generated from the run bundle — do not hand-edit; re-render with "
         "`python -m alpha_research.review report <run_id>`._",
         "",
@@ -277,11 +277,11 @@ def render_backtest_report(
         "| metric | value | | metric | value |",
         "|---|---|---|---|---|",
         f"| Net Sharpe | **{_num(metrics.get('sharpe_ratio'))}** | | Max drawdown | {_pct(risk_g.get('max_drawdown'))} |",
-        f"| CAGR | {_pct(ret_g.get('cagr'))} | | Max DD duration | {risk_g.get('max_drawdown_days','n/a')}d |",
+        f"| CAGR | {_pct(ret_g.get('cagr'))} | | Max DD duration | {risk_g.get('max_drawdown_days', 'n/a')}d |",
         f"| Ann. return | {_pct(ret_g.get('annualized_return'))} | | Sortino | {_num(ra_g.get('sortino'))} |",
         f"| Ann. vol | {_pct(risk_g.get('annual_volatility'))} | | Calmar | {_num(ra_g.get('calmar'))} |",
-        f"| Annual turnover | {_pct(metrics.get('annual_turnover'),0)} | | Win rate | {_pct(ret_g.get('win_rate'),1)} |",
-        f"| vs EW baseline | {_num(metrics.get('sharpe_vs_baseline'))} | | Profit factor | {_num(ret_g.get('profit_factor'),2)} |",
+        f"| Annual turnover | {_pct(metrics.get('annual_turnover'), 0)} | | Win rate | {_pct(ret_g.get('win_rate'), 1)} |",
+        f"| vs EW baseline | {_num(metrics.get('sharpe_vs_baseline'))} | | Profit factor | {_num(ret_g.get('profit_factor'), 2)} |",
         "",
     ]
 
@@ -314,13 +314,13 @@ def render_backtest_report(
         "",
         "| stat | value |",
         "|---|---|",
-        f"| PSR | {_pct(battery.get('psr'),1)} |",
-        f"| DSR (n_trials={battery.get('n_trials_effective','?')}) | {_num(battery.get('dsr'))} |",
-        f"| MinBTL (days) | {battery.get('min_backtest_length_days','n/a')} (have {battery.get('n_days','?')}, "
+        f"| PSR | {_pct(battery.get('psr'), 1)} |",
+        f"| DSR (n_trials={battery.get('n_trials_effective', '?')}) | {_num(battery.get('dsr'))} |",
+        f"| MinBTL (days) | {battery.get('min_backtest_length_days', 'n/a')} (have {battery.get('n_days', '?')}, "
         f"{'OK' if battery.get('minbtl_satisfied') else 'FAIL'}) |",
-        f"| Sharpe 95% CI | {battery.get('sharpe_ci_95','n/a')} |",
-        f"| Walk-forward +windows (OOS) | {battery.get('walkforward_positive_segments','?')}/"
-        f"{len(battery.get('walkforward_segments',[]))} |",
+        f"| Sharpe 95% CI | {battery.get('sharpe_ci_95', 'n/a')} |",
+        f"| Walk-forward +windows (OOS) | {battery.get('walkforward_positive_segments', '?')}/"
+        f"{len(battery.get('walkforward_segments', []))} |",
         "",
     ]
 
@@ -330,10 +330,10 @@ def render_backtest_report(
         "",
         "| metric | value | metric | value |",
         "|---|---|---|---|",
-        f"| Downside dev | {_pct(risk_g.get('downside_deviation'))} | Skew | {_num(risk_g.get('skew'),2)} |",
-        f"| 95% VaR (daily) | {_pct(risk_g.get('var_95_daily'))} | Kurtosis | {_num(risk_g.get('kurtosis'),1)} |",
-        f"| 95% CVaR (daily) | {_pct(risk_g.get('cvar_95_daily'))} | Tail ratio | {_num(risk_g.get('tail_ratio'),2)} |",
-        f"| Time in drawdown | {_pct(risk_g.get('time_in_drawdown_pct'),0)} | Ulcer index | {_num(risk_g.get('ulcer_index'),2)} |",
+        f"| Downside dev | {_pct(risk_g.get('downside_deviation'))} | Skew | {_num(risk_g.get('skew'), 2)} |",
+        f"| 95% VaR (daily) | {_pct(risk_g.get('var_95_daily'))} | Kurtosis | {_num(risk_g.get('kurtosis'), 1)} |",
+        f"| 95% CVaR (daily) | {_pct(risk_g.get('cvar_95_daily'))} | Tail ratio | {_num(risk_g.get('tail_ratio'), 2)} |",
+        f"| Time in drawdown | {_pct(risk_g.get('time_in_drawdown_pct'), 0)} | Ulcer index | {_num(risk_g.get('ulcer_index'), 2)} |",
         "",
     ]
 
@@ -358,10 +358,10 @@ def render_backtest_report(
             "",
             "| metric | value | metric | value |",
             "|---|---|---|---|",
-            f"| Beta | {_num(vb.get('beta'),2)} | Correlation | {_num(vb.get('correlation'),2)} |",
-            f"| Alpha (ann.) | {_pct(vb.get('alpha_annualized'))} | R² | {_num(vb.get('r_squared'),2)} |",
-            f"| Information ratio | {_num(vb.get('information_ratio'),2)} | Tracking error | {_pct(vb.get('tracking_error'))} |",
-            f"| Up capture | {_num(vb.get('up_capture'),2)} | Down capture | {_num(vb.get('down_capture'),2)} |",
+            f"| Beta | {_num(vb.get('beta'), 2)} | Correlation | {_num(vb.get('correlation'), 2)} |",
+            f"| Alpha (ann.) | {_pct(vb.get('alpha_annualized'))} | R² | {_num(vb.get('r_squared'), 2)} |",
+            f"| Information ratio | {_num(vb.get('information_ratio'), 2)} | Tracking error | {_pct(vb.get('tracking_error'))} |",
+            f"| Up capture | {_num(vb.get('up_capture'), 2)} | Down capture | {_num(vb.get('down_capture'), 2)} |",
             "",
         ]
 

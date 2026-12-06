@@ -21,6 +21,7 @@ help:
 
 # Install dependencies
 install:
+	@python -c "import sys; sys.exit(sys.version_info >= (3, 12))" || { echo "requirements.txt is for the Python 3.10 fallback env; build the 3.12 env with infrastructure/python-env/create_env.sh"; exit 1; }
 	pip install -r requirements.txt
 
 # Run tests
