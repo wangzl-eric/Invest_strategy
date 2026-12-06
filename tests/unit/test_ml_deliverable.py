@@ -2,8 +2,11 @@
 baselines, the run-folder schema, the intuition requirement (DX85), the pages, G50's rebuild and the lead's backtest
 check; the fixed base-rate reference, noise draws, reference notes, control and cross-run tables, per-book model outputs
 and large inputs kept outside git with a manifest (G51b); packed curves within their stated step, weekly sampling and a
-page at G55's real size under the cap (G51c)."""
+page at G55's real size under the cap (G51c); every page says whether its numbers come from a real run or made-up
+data, a real page cites real rows of its look log, every section, table and chart declares real or control, and
+G49's and G50's pages of 2026-12-04 keep every byte and only gain the real-run mark (G51e)."""
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -922,3 +925,371 @@ def test_rebuilt_folders_keep_their_input_hash(tmp_path, monkeypatch):
         for gz in sorted(Path(one).rglob("*.csv.gz")):
             twin = Path(two) / gz.relative_to(one)
             assert gz.read_bytes() == twin.read_bytes(), gz.name
+
+
+# ---------------------------------------------------------------------------
+# G51e: every page says whether its numbers come from a real run or made-up data
+# ---------------------------------------------------------------------------
+
+
+def _edit(path: Path, change) -> None:
+    obj = json.loads(path.read_text(encoding="utf-8"))
+    change(obj)
+    path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+
+
+def _real(folder: Path, look, rows) -> str:
+    """Turn the synthetic copy into a real page citing ``look``; ``rows`` go to the study's ../data/looks.json.
+    Returns the run's last return date (a row's ``data_to`` of None becomes it)."""
+    end = str(pd.read_csv(folder / "label_a" / "daily.csv.gz")["date"].iloc[-1])
+    log = folder.parent / "data" / "looks.json"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(
+        json.dumps([dict(r, data_to=r.get("data_to") or end) for r in rows]),
+        encoding="utf-8",
+    )
+
+    def change(cfg):
+        cfg.update(data_source="real", look=look, title="一次真实运行（测试）")
+
+    _edit(folder / "deliverable.json", change)
+    return end
+
+
+def _html(path: Path) -> str:
+    """The page's HTML as the browser gets it: the body, then each run's packed tables and case notes decoded."""
+    return "".join(pg._fragments(path.read_text(encoding="utf-8")))
+
+
+READ = {
+    "n": 1,
+    "time_sgt": "2026-01-05 10:00",
+    "step": "stage_c.py run",
+    "commit": "abcdef1",
+}
+
+
+def test_page_without_data_source_is_refused(built, tmp_path):
+    target = _copy(built[0], tmp_path)
+    _edit(target / "deliverable.json", lambda c: c.pop("data_source"))
+    with pytest.raises(SchemaError, match="needs 'data_source'"):
+        load_deliverable(target)
+    _edit(target / "deliverable.json", lambda c: c.update(data_source="simulated"))
+    with pytest.raises(SchemaError, match="needs 'data_source'"):
+        load_deliverable(target)
+
+
+def test_synthetic_page_must_say_so(built, tmp_path):
+    """The title starts with the words (validate), the banner says them and every label reads 假数据 (the page)."""
+    target = _copy(built[0], tmp_path)
+    title = json.loads((target / "deliverable.json").read_text(encoding="utf-8"))[
+        "title"
+    ]
+    _edit(
+        target / "deliverable.json",
+        lambda c: c.update(title=title.replace(sc.SYNTHETIC_MARK, "")),
+    )
+    with pytest.raises(SchemaError, match="starts with '【假数据·不是研究结果】'"):
+        load_deliverable(target)
+    _edit(target / "deliverable.json", lambda c: c.update(title=title, look=[1]))
+    with pytest.raises(SchemaError, match="cites no look"):
+        load_deliverable(target)
+    text = built[1].path.read_text(encoding="utf-8")
+    cfg = json.loads((built[0] / "deliverable.json").read_text(encoding="utf-8"))
+    assert all(ok for _, ok, _ in pg.check_page(text, cfg, built[0]))
+    lost = text.replace(f">{sc.SYNTHETIC_MARK} ", ">", 1)
+    bad = {i: d for i, ok, d in pg.check_page(lost, cfg, built[0]) if not ok}
+    assert list(bad) == ["banner"] and sc.SYNTHETIC_MARK in bad["banner"]
+
+
+def test_real_page_cites_real_rows_of_its_look_log(built, tmp_path):
+    rows = [
+        READ,
+        dict(READ, n=2, step="selftest on made-up data"),
+        dict(READ, n=3, time_sgt="2099-01-01 09:00"),
+        dict(READ, n=4, data_to="2001-01-31"),
+        {"n": 5, "time_sgt": "2026-01-05 11:00", "step": "fit"},
+    ]
+    for look, rule in (
+        ([7], "row 7 is not in the look log"),
+        ([2], "row 2 says 'selftest'"),
+        ([3], "after this build"),
+        ([4], "after every cited look's data cutoff"),
+        ([5], "row 5 names no commit"),
+        ([], "names the looks it shows"),
+        (["1"], "names the looks it shows"),
+    ):
+        target = _copy(built[0], tmp_path / f"case{look}")
+        _real(target, look, rows)
+        with pytest.raises(SchemaError, match=rule):
+            load_deliverable(target)
+    target = _copy(built[0], tmp_path / "ok")
+    _real(target, [1], rows)
+    assert [x.row for x in load_deliverable(target).looks] == [1]
+    _edit(target / "deliverable.json", lambda c: c.update(title="合成数据的一页"))
+    with pytest.raises(SchemaError, match="a real page's title says '合成'"):
+        load_deliverable(target)
+    (target.parent / "data" / "looks.json").unlink()
+    _edit(target / "deliverable.json", lambda c: c.update(title="一次真实运行"))
+    with pytest.raises(SchemaError, match="the look log is missing"):
+        load_deliverable(target)
+
+
+def test_real_page_banner_and_labels(built, tmp_path, monkeypatch):
+    from alpha_research.lead import deliverables as d
+
+    target = _copy(built[0], tmp_path)
+    end = _real(target, [1], [READ, dict(READ, n=2, commit="1234567fff")])
+    _edit(target / "deliverable.json", lambda c: c.update(look=[1, 2]))
+    done = pg.build(target, normal_paths=20)
+    text = done.path.read_text(encoding="utf-8")
+    banner = text.split('<div id="source-banner"', 1)[1].split("</div>", 1)[0]
+    assert 'class="banner real"' in banner
+    assert (
+        f">真实运行 · 查看记录第 1、2 行 · 提交 abcdef1、1234567 · 数据截止 {end} · 回测，不是持仓，不是建议"
+        in banner
+    )
+    assert 'const SOURCE="real"' in text
+    full = _html(done.path)
+    assert (
+        '<span class="basis real">' in full and '<span class="basis fake">' not in full
+    )
+    # the shuffled-label row of the AUC table and the normal model's columns are rulers, in gray
+    assert '<td class="ctl">参照：打乱标签（负对照）</td>' in full
+    assert '<th class="ctl">正态模型：中位数</th>' in full
+    assert '<h2 data-basis="control">' in full and '<h2 data-basis="mixed">' in full
+    monkeypatch.setattr(
+        d, "_first_commit", lambda path, repo: 1 if path.name == "events.json" else None
+    )
+    rep = d.check("backtest", folder=target)
+    assert rep.ok, rep.lines()
+    assert {i.name for i in rep.items} >= {
+        "banner (G51e)",
+        "title (G51e)",
+        "basis (G51e)",
+        "look rows (G51e)",
+    }
+    # a look row dropped from the log after the build, and a table without its basis, fail the check
+    (target.parent / "data" / "looks.json").write_text(
+        json.dumps([dict(READ, data_to=end)]), encoding="utf-8"
+    )
+    page = target / "deliverable.html"
+    page.write_text(
+        text.replace('<table data-basis="real">', "<table>", 1), encoding="utf-8"
+    )
+    bad = {
+        i.name: i.detail for i in d.check("backtest", folder=target).items if not i.ok
+    }
+    assert "row 2 is not in the look log" in bad["saved outputs"]
+    cfg = json.loads((target / "deliverable.json").read_text(encoding="utf-8"))
+    cfg["look"] = [1]
+    items = {
+        i: (ok, x)
+        for i, ok, x in pg.check_page(page.read_text(encoding="utf-8"), cfg, target)
+    }
+    assert not items["basis"][0] and "1 of" in items["basis"][1]
+    # the banner still says what the page was built from; the page now cites rows the spec no longer names
+    assert items["banner"][0] and not items["look rows"][0]
+    assert "rebuild" in items["look rows"][1]
+
+
+def test_every_study_table_declares_its_basis(built, tmp_path):
+    target = _copy(built[0], tmp_path)
+    pd.DataFrame({"模型": ["逻辑回归"], "择时夏普": [-0.27], "打乱 60 次：均值": [0.04]}).to_csv(
+        target / "label_a" / "timing.csv", index=False
+    )
+    run = target / "label_a" / "run.json"
+    table = {"file": "timing.csv", "title": "择时项"}
+    _edit(run, lambda m: m.update(extra_tables=[table]))
+    with pytest.raises(
+        SchemaError, match=r"extra_tables\[1\] \(timing.csv\): needs 'basis'"
+    ):
+        load_deliverable(target)
+    _edit(
+        run,
+        lambda m: m.update(
+            extra_tables=[dict(table, basis={"模型": "real", "择时夏普": "real"})]
+        ),
+    )
+    with pytest.raises(SchemaError, match="missing: 打乱 60 次：均值"):
+        load_deliverable(target)
+    basis = {"模型": "real", "择时夏普": "real", "打乱 60 次：均值": "control"}
+    _edit(run, lambda m: m.update(extra_tables=[dict(table, basis=basis)]))
+    _edit(
+        run,
+        lambda m: m.update(
+            extra_stats={
+                "file": "timing.csv",
+                "columns": {"x": {"label": "x", "format": "num"}},
+            }
+        ),
+    )
+    with pytest.raises(SchemaError, match="extra_stats column 'x': needs 'basis'"):
+        load_deliverable(target)
+    _edit(run, lambda m: m.pop("extra_stats"))
+    _edit(target / "deliverable.json", lambda c: c.pop("compare_basis"))
+    with pytest.raises(SchemaError, match="compare_basis: needs 'basis'"):
+        load_deliverable(target)
+    _edit(target / "deliverable.json", lambda c: c.update(compare_basis={"模型": "real"}))
+    with pytest.raises(SchemaError, match="compare_basis: basis names every column"):
+        load_deliverable(target)
+    sections = list(
+        dict.fromkeys(pd.read_csv(target / "compare.csv")["section"].astype(str))
+    )
+    _edit(
+        target / "deliverable.json",
+        lambda c: c.update(
+            compare_basis={
+                s: "control" if k else "real" for k, s in enumerate(sections)
+            }
+        ),
+    )
+    full = _html(pg.build(target, normal_paths=20).path)
+    # the compare table's second section is a ruler: its rows are gray
+    assert f'<td class="ctl">{sections[1]}</td>' in full
+    assert '<th>择时夏普</th><th class="ctl">打乱 60 次：均值</th>' in full
+    # a synthetic page relabels everything 假数据, the real/control split stays in the gray cells
+    assert '<h3 data-basis="mixed">择时项<span class="basis fake">假数据</span></h3>' in full
+    assert '<td class="ctl">0.04</td>' in full
+
+
+# ---------------------------------------------------------------------------
+# G51e: G49's and G50's pages of 2026-12-04 keep every byte and only gain a source mark
+# ---------------------------------------------------------------------------
+
+OLD_BANNER = (
+    "真实运行 · 查看记录第 2、3 行（c5dab54）· 数据截止 2025-09-30（含看过的 2022-01 至 2025-09）· "
+    "回测，不是持仓，不是建议"
+)
+
+
+def _old_root(tmp_path: Path, marked: bool = True) -> Path:
+    """A repo-shaped copy with the two old pages (as committed, or as they were before the mark) and their look log."""
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+
+    root = tmp_path / "repo"
+    for rel, entry in legacy.OLD_PAGES.items():
+        data = (REPO / rel).read_bytes()
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data if marked else legacy.strip_mark(data)[0])
+        (root / entry.looks_file).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / entry.looks_file, root / entry.looks_file)
+    return root
+
+
+def test_old_pages_keep_every_byte_and_only_gain_lines(tmp_path):
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+
+    assert sorted(legacy.OLD_PAGES) == [
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/deliverable.html",
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_reversion_gate_logistic.html",
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_trend_gate_hgb.html",
+        f"{G50.relative_to(REPO).as_posix()}/page.html",
+    ]
+    for rel, entry in legacy.OLD_PAGES.items():
+        data = (REPO / rel).read_bytes()
+        original, block, _ = legacy.strip_mark(data)
+        # the committed page is the page of 2026-12-04 with seven whole lines added after the <body> line
+        assert block is not None
+        assert hashlib.sha256(original).hexdigest() == entry.sha256
+        old, new = original.splitlines(keepends=True), data.splitlines(keepends=True)
+        k = next(i for i, line in enumerate(old) if b"<body" in line) + 1
+        assert len(new) - len(old) == 7
+        assert new[:k] == old[:k] and new[k + 7 :] == old[k:]
+        assert f">{OLD_BANNER}</div>" in block
+        assert '<meta name="data-source" content="real">' in block
+    # marking the pages of 2026-12-04 again gives the committed bytes (the mark has no time stamp)
+    root = _old_root(tmp_path, marked=False)
+    for rel in legacy.OLD_PAGES:
+        legacy.mark(rel, root)
+        assert (root / rel).read_bytes() == (REPO / rel).read_bytes()
+        assert all(ok for _, ok, _ in legacy.check_old_page(rel, root))
+        assert "already marked" in legacy.mark(rel, root)
+        assert (root / rel).read_bytes() == (REPO / rel).read_bytes()
+
+
+def test_old_page_mark_refuses_changes_and_unlisted_pages(tmp_path):
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+    from alpha_research.lead import deliverables as d
+
+    root = _old_root(tmp_path)
+    rel = f"{G50.relative_to(REPO).as_posix()}/deliverable/deliverable.html"
+    page, paths = root / rel, d.Paths(repo=root)
+
+    def bad(which=rel):
+        return {i: x for i, ok, x in legacy.check_old_page(which, root) if not ok}
+
+    # the lead's check accepts the two listed pages, by name, in their folders
+    for folder in (page.parent, page.parent.parent):
+        rep = d.check_backtest(folder, paths)
+        assert rep.ok, rep.lines()
+        assert any(i.name.startswith("original bytes (G51e") for i in rep.items)
+    text = page.read_bytes()
+    original, block, _ = legacy.strip_mark(text)
+    # one byte of the page of 2026-12-04 changed
+    page.write_bytes(text.replace("走通演示".encode(), "走通演习".encode(), 1))
+    assert "is not the page committed in 6ecf7d0" in bad()["original bytes"]
+    # the banner reworded
+    page.write_bytes(text.replace("真实运行 ·".encode(), "运行 ·".encode(), 1))
+    assert "banner" in bad()
+    # the mark moved above the <body> line
+    lines = original.splitlines(keepends=True)
+    page.write_bytes(lines[0] + block.encode() + b"".join(lines[1:]))
+    assert "not right after the <body> line" in bad()["original bytes"]
+    # a cited row dropped from the look log, or marked as a self-test
+    page.write_bytes(text)
+    log = root / legacy.OLD_PAGES[rel].looks_file
+    rows = json.loads(log.read_text(encoding="utf-8"))
+    log.write_text(json.dumps(rows[:2]), encoding="utf-8")
+    assert "row 3 is not in the look log" in bad()["look rows"]
+    log.write_text(
+        json.dumps([rows[0], rows[1], dict(rows[2], kind="self-test")]),
+        encoding="utf-8",
+    )
+    assert "says 'self-test'" in bad()["look rows"]
+    log.write_text(json.dumps(rows), encoding="utf-8")
+    assert not bad()
+    # a page changed before it was marked is refused, and so is any page not on the list
+    page.write_bytes(original.replace(b"</h1>", b" </h1>", 1))
+    with pytest.raises(pg.BuildError, match="only the page as committed may be marked"):
+        legacy.mark(rel, root)
+    other = root / "knowledge" / "studies" / "2099-01-01_new" / "deliverable"
+    other.mkdir(parents=True)
+    (other / "deliverable.html").write_bytes(text)
+    other_rel = (other / "deliverable.html").relative_to(root).as_posix()
+    with pytest.raises(pg.BuildError, match="not an old page"):
+        legacy.mark(other_rel, root)
+    assert "old page" in bad(other_rel)
+    # a folder without deliverable.json and without a listed page still fails the lead's check
+    rep = d.check_backtest(other, paths)
+    assert not rep.ok and [i.name for i in rep.items] == ["saved outputs"]
+
+
+@pytest.mark.parametrize("sheet", ["trend_gate_hgb", "reversion_gate_logistic"])
+def test_g50_tear_sheets_are_stamped_and_refuse_a_changed_byte(tmp_path, sheet):
+    """G51e-b: G50's two QuantStats tear sheets carry the same seven-line mark; one changed byte is refused."""
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+
+    rel = f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_{sheet}.html"
+    root = _old_root(tmp_path)
+    # accepted: the committed sheet is the sheet of 2026-12-04 plus the mark, and every check passes
+    data = (REPO / rel).read_bytes()
+    original, block, _ = legacy.strip_mark(data)
+    assert hashlib.sha256(original).hexdigest() == legacy.OLD_PAGES[rel].sha256
+    assert block.count("\n") == 7 and f">{OLD_BANNER}</div>" in block
+    assert all(ok for _, ok, _ in legacy.check_old_page(rel, root))
+    # the sheets' floated columns leave <body> short, so only their mark adds flow-root (the banner then stays on
+    # screen); G49's and G50's pages, merged in #220, keep their mark as it was
+    assert "body{display:flow-root}" in block
+    assert {p for p, e in legacy.OLD_PAGES.items() if e.flow_root} == {
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/tearsheet_{s}.html"
+        for s in ("trend_gate_hgb", "reversion_gate_logistic")
+    }
+    # refused: one byte of the sheet changed, before or after the mark
+    page = root / rel
+    page.write_bytes(data.replace(b"Tearsheet", b"Tearsheat", 1))
+    bad = {i: x for i, ok, x in legacy.check_old_page(rel, root) if not ok}
+    assert "is not the page committed in 6ecf7d0" in bad["original bytes"]
+    page.write_bytes(original.replace(b"Tearsheet", b"Tearsheat", 1))
+    with pytest.raises(pg.BuildError, match="only the page as committed may be marked"):
+        legacy.mark(rel, root)
