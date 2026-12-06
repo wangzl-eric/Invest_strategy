@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G51e-b (researcher ml-deliverable-builder) — G50's two QuantStats tear sheets keep every byte and gain the same real-run mark (7 added lines each); no card, no trial
 # 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; G49/G50's pages of 2026-12-04 keep every byte and gain the mark (7 added lines each); no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — the seen data 2022-01..2025-09 read once (looks 31-33, the BJ check amended by the lead after look 31): the same answer as the training period; report.md section 8; no card, no trial
 # 2026-12-06: research lead — ML process guide: timing skill is read on the book's timing term, AUC is a description with a random-price reference (DX87)
@@ -3530,6 +3531,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/guides/ml_research_process.md` (one paragraph above `## Backtest deliverables`), `CLAUDE.md`, this tracker.
   No research run, no new real data read, no old test page deleted.
 - Status: COMPLETE (PR open, not merged; the lead merges)
+
+### 2026-12-07 — RF-TEAM G51e-b: source stamp on G50's two QuantStats tear sheets (researcher ml-deliverable-builder; lead's request; stacked on G51e; no card, no trial)
+- The lead: anything the owner can open says whether it is a real run or made-up data, so G50's two QuantStats tear
+  sheets of 2026-12-04 (`tearsheet_trend_gate_hgb.html`, `tearsheet_reversion_gate_logistic.html` in
+  `knowledge/studies/2026-12-04_afml_walkthrough/deliverable/`) get the same mark as G49's and G50's pages.
+- Bytes checked first: both are in git, committed once in 6ecf7d0 (2026-12-04 10:52 SGT), and the files on disk equal
+  the committed blobs and the versions merged in PR #205 (sha256 fe336a2d… and c065b1b7…). Added to
+  `legacy.OLD_PAGES` with those hashes; `mark-old` added seven lines after each `<body onload="save()">` line.
+  `git diff --numstat`: `7 0` for each; deleting the added lines gives the committed bytes (checked with git and
+  shasum); a second run changes nothing. `lead deliverable` on G50's folder: 18 of 18 (three files, six items each).
+- Tests: one accept and one refusal (a changed byte, before or after the mark) per tear sheet.
+- Files modified: `alpha_research/backtests/reporting/ml_deliverable/{legacy,__init__}.py`, the two tear sheets,
+  `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`, `docs/guides/ml_research_process.md`
+  (above `## Backtest deliverables`), `CLAUDE.md`, this tracker.
+- Status: COMPLETE (PR open, stacked on G51e's PR #220, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

@@ -5,8 +5,8 @@ of a slot, so weights add up to the daily exposure within half a percent of NAV)
 folder; :func:`g50` writes G50's whole deliverable folder (both primaries) so the shared builder can redraw G50's page.
 Reads saved files only.
 
-Old pages (G51e). The owner received two real pages on 2026-12-04, before the shared builder existed: G49's
-walkthrough page and G50's DX69 pack. They are not rebuilt (lead, 2026-12-07): the builder's page would add readings
+Old pages (G51e). The owner received real pages on 2026-12-04, before the shared builder existed: G49's walkthrough
+page, G50's DX69 pack and G50's two QuantStats tear sheets (G51e-b). They are not rebuilt (lead, 2026-12-07): the builder's page would add readings
 (matched baselines, tail, normal-model diagnostics) to real results already read, and change a page the owner has seen.
 :func:`mark` gives each the real-run banner and a machine-readable mark (``<meta name="data-source" content="real">``
 and a JSON block naming the look rows, their commit and the page's original hash), as whole new lines after the line
@@ -268,7 +268,8 @@ class OldPage:
     sticky: Tuple[str, ...]
 
 
-#: the only pages that may carry the old-page mark (G51e): G49's and G50's real pages, sent to the owner on 2026-12-04
+#: the only pages that may carry the old-page mark (G51e): G49's and G50's real pages and G50's two QuantStats tear
+#: sheets, sent to the owner on 2026-12-04
 OLD_PAGES: Dict[str, OldPage] = {
     p.path: p
     for p in (
@@ -292,6 +293,29 @@ OLD_PAGES: Dict[str, OldPage] = {
             seen="2022-01 至 2025-09",
             sticky=(".bar",),
         ),
+    )
+    + tuple(
+        # G51e-b (lead, 2026-12-07): G50's two QuantStats tear sheets, also real outputs the owner can open
+        OldPage(
+            path=f"{_STUDY}/deliverable/tearsheet_{name}.html",
+            sha256=sha,
+            commit="6ecf7d0",
+            committed="2026-12-04T10:52:21+08:00",
+            looks=(2, 3),
+            looks_file=f"{_STUDY}/data/looks.json",
+            seen="2022-01 至 2025-09",
+            sticky=(),
+        )
+        for name, sha in (
+            (
+                "trend_gate_hgb",
+                "fe336a2dbe387377dd4d6bb01ed61a3470f62394ff1a255f241195c3c5b7fbf8",
+            ),
+            (
+                "reversion_gate_logistic",
+                "c065b1b74ee54b4994048989bf560ce3ccfcc54457e02293ce1212363e3c0d11",
+            ),
+        )
     )
 }
 

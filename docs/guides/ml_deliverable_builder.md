@@ -5,6 +5,7 @@
 <!-- 2026-12-06: G51c (lead's request: G55's page at weekly points was 26.8 MB): curves packed to a stated step, sample_every "week", the per-underlying view inflated one underlying at a time; a G55-size page is about 6,900 KB. Schema stays ml_deliverable/1. -->
 <!-- 2026-12-06: G51d (lead's request, PP-126 and PP-127): daily.csv.gz written with no gzip time, so a rebuilt folder keeps its input hash; the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line. Schema stays ml_deliverable/1. -->
 <!-- 2026-12-07: G51e (lead's request after the owner could not tell simulated results from real runs): data_source real or synthetic, required; a synthetic page's title, banner, labels and charts say 假数据; a real page cites rows of its look log; every section, table and chart declares real or control; G49's and G50's pages of 2026-12-04 keep every byte and gain the mark as added lines (mark-old). Schema name stays ml_deliverable/1, but a folder from before G51e is refused until it states these. -->
+<!-- 2026-12-07: G51e-b (lead): G50's two QuantStats tear sheets carry the same seven-line mark; legacy.OLD_PAGES lists four files. -->
 
 One module builds the owner-facing pages of an ML backtest from saved outputs, so every study ships the same page
 and no study writes page code: `alpha_research/backtests/reporting/ml_deliverable/`. It makes two pages from one
@@ -219,10 +220,10 @@ The page marks every `<table>`, section title and `.chart` with `data-basis="rea
 `lead deliverable --level backtest` reports these four items ("banner (G51e)", ...); `validate` runs them on a
 `deliverable.html` that is current (its input hash matches the saved outputs) and says when the page is older.
 
-**Pages made before the builder.** Two real pages reached the owner on 2026-12-04, before the builder existed: G49's
-walkthrough page and G50's DX69 pack. They are marked, not rebuilt (see "Older studies"); `lead deliverable` accepts
-that mark for those two pages by name and for no other page, so any other folder without `deliverable.json` still
-fails.
+**Pages made before the builder.** Real pages reached the owner on 2026-12-04, before the builder existed: G49's
+walkthrough page, G50's DX69 pack and G50's two QuantStats tear sheets. They are marked, not rebuilt (see "Older
+studies"); `lead deliverable` accepts that mark for those four files by name and for no other page, so any other
+folder without `deliverable.json` still fails.
 
 G55's declarations (`knowledge/studies/2026-12-04_afml_two_model/deliverable/`): `look` [27, 30, 33] (stage C's
 training read, its four additions, the seen data's single read); `compare_basis` real; in both run folders control
@@ -437,13 +438,15 @@ matches the committed statistics to the eight significant digits G50 wrote (`tes
 Since G51e the converted folder is `data_source: real` with `look` [2, 3], the two real-data runs of G50's
 `data/looks.json` (commit c5dab54, research clock 2025-09-30), and its `extra_stats` columns are real.
 
-**Old pages keep every byte and gain a source mark (G51e, lead 2026-12-07).** G49's `page.html` and G50's
-`deliverable/deliverable.html` in `knowledge/studies/2026-12-04_afml_walkthrough/` are the real pages the owner
-received on 2026-12-04. They are not rebuilt: the builder's page would add readings (matched baselines, tail,
+**Old pages keep every byte and gain a source mark (G51e, lead 2026-12-07).** G49's `page.html`, G50's
+`deliverable/deliverable.html` and G50's two QuantStats tear sheets (`deliverable/tearsheet_trend_gate_hgb.html`,
+`deliverable/tearsheet_reversion_gate_logistic.html`; G51e-b) in `knowledge/studies/2026-12-04_afml_walkthrough/` are
+the real pages the owner received on 2026-12-04. They are not rebuilt: the builder's page would add readings (matched baselines, tail,
 normal-model diagnostics) to real results already read, and change a page the owner has seen.
-- `legacy.OLD_PAGES` lists exactly these two pages, each with the SHA-256 and commit of the page as committed (both
+- `legacy.OLD_PAGES` lists exactly these four files, each with the SHA-256 and commit of the file as committed (all
   byte-identical to the versions merged on 2026-12-04, PR #204 and PR #205), the look rows it comes from (2 and 3,
-  commit c5dab54, cutoff 2025-09-30) and the already-seen part of its data (2022-01 to 2025-09).
+  commit c5dab54, cutoff 2025-09-30) and the already-seen part of its data (2022-01 to 2025-09). The tear sheets have
+  no sticky bar of their own; their `<body onload="save()">` line is followed by the same seven lines.
 - `mark-old <page>` adds seven whole lines right after the line that opens `<body>`: a first and a last comment line,
   `<meta name="data-source" content="real">`, a JSON block (`id="data-source"`: the look rows, their commit and cutoff,
   the original hash and commit), the banner's style (it also moves the page's own sticky bar below the banner), the
