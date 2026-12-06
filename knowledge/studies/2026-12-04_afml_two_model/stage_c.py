@@ -306,7 +306,9 @@ def read_mask(ev: pd.DataFrame) -> np.ndarray:
 
 def assets_table(tickers: list, classes: dict) -> pd.DataFrame:
     doc = yaml.safe_load((ROOT / "config" / "universe" / "core_etfs.yaml").read_text())
-    bucket = {e["ticker"]: e["bucket"] for e in doc["etfs"]}
+    # the two cash entries have no bucket; they are not in the panel (plan step 1)
+    bucket = {e["ticker"]: e["bucket"] for e in doc["etfs"] if "bucket" in e}
+    assert set(tickers) <= set(bucket), "a panel ETF without a bucket"
     order = list(CLASS_NAMES)
     return pd.DataFrame(
         {
