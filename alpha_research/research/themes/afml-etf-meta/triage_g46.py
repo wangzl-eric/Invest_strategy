@@ -1,6 +1,7 @@
 # 2026-12-06: created by researcher afml-etf-meta, goal G46 (RF-TEAM triage, non-trial). Plan: triage_g46.md.
 # 2026-12-07: walk-forward by year, cutoff from the past only, side reads, part-by-part timing, PP-130 sources
 # (the lead's call of 2026-12-06, plan sections 2-4 amended before run 3).
+# 2026-12-07: stop rule 1 reads each primary's own halved-prior step (fix after run 4, reads only; plan s.9).
 """G46 triage: can the recorded delta-IC test tell a real take/skip skill from noise on the 104 core ETFs?
 
 The plan is ``triage_g46.md`` (sections 0-10, committed before any run; amended before run 3 on the lead's call:
@@ -96,7 +97,18 @@ GRID = {
     "trend": [0.500, 0.508, 0.5165, 0.530, 0.550],
     "reversion": [0.500, 0.515, 0.527, 0.554, 0.580],
 }
-HALVED, PRIOR = 1, 2  # grid steps of the halved prior and the prior
+# Plan s.5: the prior is the better model's mean over the two sides in G49.
+PRIOR_SOURCE = {"trend": 0.5165, "reversion": 0.554}
+# Grid steps of the prior and the halved prior, per primary (plan s.5: halved trend 0.508, reversion 0.527).
+# 2026-12-07 fix after run 4, reads only: one step 1 for both primaries read reversion's stop rule at 0.515.
+PRIOR = {"trend": 2, "reversion": 3}
+HALVED = {"trend": 1, "reversion": 2}
+for _p, _src in PRIOR_SOURCE.items():
+    assert GRID[_p][PRIOR[_p]] == _src, (_p, "prior step")
+    assert abs(GRID[_p][HALVED[_p]] - (0.5 + (_src - 0.5) / 2)) < 1e-3, (
+        _p,
+        "halved-prior step",
+    )
 N_EXTRA = 40  # stop rule 1: worlds added once at the halved prior when 0.20 lies inside the Wilson interval
 KAPPA_GRID = [0.0, 0.01, 0.02, 0.04, 0.08, 0.15, 0.3, 0.5]
 KAPPA_MAX = 0.5
@@ -1601,7 +1613,13 @@ def reads(
         r = out["b"][p]
         sc1 = {}
         for m in MODELS:
-            pw = r[m].get("pooled", {}).get("centred", {}).get("power", {}).get(HALVED)
+            pw = (
+                r[m]
+                .get("pooled", {})
+                .get("centred", {})
+                .get("power", {})
+                .get(HALVED[p])
+            )
             sc1[m] = pw
         below = all(v is not None and v["power"] < 0.20 for v in sc1.values())
         near = any(
@@ -1622,6 +1640,8 @@ def reads(
             for m in MODELS
         )
         out["stop"][p] = {
+            "halved_prior_step": HALVED[p],
+            "halved_prior_auc": GRID[p][HALVED[p]],
             "power_at_halved_prior": sc1,
             "stop_condition_1": bool(below),
             "near_the_line": bool(near),
@@ -2296,7 +2316,7 @@ def main() -> None:
     ap.add_argument(
         "--extra-step",
         default=None,
-        help="stop rule 1: 40 more worlds once at this step",
+        help="stop rule 1: 40 more worlds once at this step (the halved prior: trend 1, reversion 2)",
     )
     ap.add_argument(
         "--extra-for",
@@ -2330,7 +2350,7 @@ def main() -> None:
                 a.workers, n0, n, n_c, not a.no_window, a.extra_step, side, a.lead_call
             )
         else:
-            extra = {p: HALVED for p in a.extra_for.split(",") if p}
+            extra = {p: HALVED[p] for p in a.extra_for.split(",") if p}
             assert set(extra) <= set(walk.PRIMARIES), extra
             cmd_reads(n0, n, n_c, extra, side, a.lead_call)
 

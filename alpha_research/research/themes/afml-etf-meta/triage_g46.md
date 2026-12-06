@@ -1,6 +1,8 @@
 # 2026-12-06: created by researcher afml-etf-meta, goal G46 (RF-TEAM triage, non-trial). No card, no trial slot.
 # 2026-12-07: amended before run 3 on the lead's call of 2026-12-06: walk-forward by year, cutoff from the past only,
 # side reads, the F2 wording, PP-130 source labels, the timing outcome (sections 2, 3, 4, 7, 8, 9, 10).
+# 2026-12-07: results (b), (c), (e) and the conclusion after runs 3 to 5 (lead's call B); stop rule 1's step fixed per
+# primary after run 4, reads only (section 9). Both primaries meet stop condition 1: no card.
 
 # G46 triage: AFML meta-labels on the core ETFs, two time-series primaries
 
@@ -20,7 +22,8 @@ Every power number comes from synthetic worlds run through the exact pipeline. N
 lead approved run 2 on 2026-12-06 and changed the gate's reading in two ways; the plan was amended and pushed
 before run 3 (section 9, row 2b). Sections (a) to (e) after the plan are filled from
 [`triage_g46.json`](triage_g46.json) written by [`triage_g46.py`](triage_g46.py). Each states its source
-(PP-130): real data to 2021-12-31 for (a) and (d), synthetic worlds for (b), (c) and (e).
+(PP-130): real data to 2021-12-31 for (a) and (d), synthetic worlds for (b), (c) and (e). Runs 3 to 5 ran on
+2026-12-07. Both primaries meet stop condition 1 and get no card (Conclusion, at the end).
 
 ## 0. Known before this plan was written
 
@@ -465,9 +468,9 @@ These are runs, not looks. No real forward return is paired with a score.
 | 2 | (a) and the shape facts, real data to 2021-12-31 (the lead's go) | lake to 2021-12-31 | 2026-12-06 23:57 SGT | 8e1f539 (clean tree) |
 | 2b | Plan amended on the lead's call: walk-forward by year, cutoff from the past only, side reads, F2 wording, PP-130 sources | none | 2026-12-07 | this commit |
 | 1b | Selftest of the amended code (the past-only cutoff equals its brute-force loop; every main gate, null check and side read runs; the window run is pooled only) and section 4's timing batch. Outcome: the timing rule stopped the run at the floors; the lead chose option B (below) | none (made-up panel) | 2026-12-07 00:08-00:17 SGT | 193354b |
-| 3 | Pilot: $\kappa$ for each grid AUC | synthetic | after the lead's call B, 2026-12-07 | |
-| 4 | Power runs (b) and (c) | synthetic | after 3 | |
-| 5 | Reads (a) to (e) filled in here; tracker; pre-commit | none | after 4 | |
+| 3 | Pilot: $\kappa$ for each grid AUC (every grid point reached with $\kappa \le 0.5$; stop rule 5 did not fire) | synthetic | 2026-12-07 00:25-00:26 SGT | 9ebfc70 |
+| 4 | Power runs (b) and (c): 220 tasks, 6 workers, under `caffeinate -i`; exit 0 | synthetic | 2026-12-07 00:26-04:23 SGT (237 min; 238 min from the start of run 3, inside the 240-minute hard stop) | 9ebfc70 (one uncommitted file: this table's rows 3 and 4) |
+| 5 | Reads (a) to (e) filled in here; tracker; pre-commit. Read at 04:23, then again at 04:26 after the step fix below | none | 2026-12-07 04:23-04:26 SGT | this commit |
 
 - **Format fix after run 2 (no rerun).** The shape-facts file stored the ETF list as Python objects and the
   calendar in microseconds. It was re-saved with the list as text and the calendar in nanoseconds; the
@@ -504,6 +507,20 @@ These are runs, not looks. No real forward return is paired with a score.
 - **Run notes from the call.** The runs go under `caffeinate -i`. Stop rule 1's extra step runs if it fires
   (about 13 minutes). Hard stop: if the wall time of runs 3 and 4 passes 240 minutes, the run stops and is
   reported. The lead starts nothing heavy beside it.
+- **After run 4.** Stop rule 1's extra step did not fire for either primary: 0.20 lies outside every interval at the
+  halved prior. Had it fired, it would have started past the 240-minute hard stop (238 minutes had passed), so it
+  would have gone to the lead first. Purged 5-fold did not run (call B).
+- **Step fix after run 4 (reads only; no run repeated).**
+  - The code read stop rule 1 at grid step 1 for both primaries. Section 5 puts the halved prior at step 1 for trend
+    (0.508) but at step 2 for reversion (0.527).
+  - The code now takes the step per primary and asserts both steps against section 5's values (`HALVED`, `PRIOR`).
+  - The reads ran again (3 seconds). Only the stop block changed; the rest of the JSON was checked to be the same,
+    byte for byte.
+  - The first read, at reversion's step 1 (0.515), gave 1 and 0 of 40 worlds. The corrected read at 0.527 gives 3
+    and 3 of 40. Both meet stop condition 1, and neither is near the line.
+- **Planted AUC off target (found in the reads, no rule touched).** Reversion's steps 1, 3 and 4 landed at 0.512,
+  0.562 and 0.602 against 0.515, 0.554 and 0.580; its halved prior landed on target. (b) and (e) report both values.
+  (e) is coded on the targets, and two checks added after the run give it on the measured values.
 
 ## 10. Defaults the lead can change before run 2
 
@@ -578,11 +595,265 @@ uniqueness only.
 
 ## (b) Synthetic power · 合成世界 (synthetic worlds)
 
-*To be filled after run 4.*
+Run 4 (2026-12-07 00:26 to 04:23 SGT, commit 9ebfc70) ran 220 tasks on 6 workers under `caffeinate -i`. It ran
+$N_0 = 60$ worlds at strength 0, $N = 40$ at each other strength, and (c) on worlds 0 to 39. Every world runs both
+primaries through the exact pipeline, and run 5 read them (section 9). The worlds are simulated: none of these numbers
+is a result on real data.
+
+- **Out-of-sample span.** $y_0$ is 2006 in the median world (2005 to 2006), so the test, the null and the bar cover
+  2006 to 2025-09-30. The first training set holds a median of 6,510 trend trades and 2,366 reversion trades:
+  reversion's 2,000 labels set $y_0$.
+- **Trades scored per world** (median, out of sample): 50,806 trend and 18,461 reversion. Their mean uniqueness is
+  0.54 and 0.98, as in (a).
+- **The worlds' side mix is not the real one.** Out of sample, the trend book is 57% long (67% on real data, (a)) and
+  the fade is 44% long (54% on real data).
+  - The worlds carry each ETF's real drift and volatility, but not the long trends of real markets.
+  - The centred read does not depend on the mix: the null keeps every ETF × side's keep count, so it earns the same
+    drift as the gate.
+  - The recorded test does depend on it: its drift term scales with $\pi_L - \pi_S$, which is 0.13 in the worlds and
+    0.34 on real data ((d)).
+- **Pilot (run 3).** $\kappa$ per grid step, in daily $\sigma$ per unit of $g$:
+  - trend 0.0057, 0.0117, 0.0217 and 0.0361;
+  - reversion 0.049, 0.111, 0.251 and 0.404.
+  - Every step was reached with $\kappa \le 0.5$, so stop rule 5 did not fire.
+  - *In plain words:* the fade needs about ten times the push. Its push acts only on the days of a trade when the
+    price is still outside the band; the trend push acts on every day of a 21-day trade.
+- **The planted AUC the runs measured** (out of sample, mean over worlds):
+  - Trend's steps landed within 0.001 of the grid.
+  - Reversion's halved prior landed on target (0.5269).
+  - Reversion's other steps did not: step 1 at 0.512 (target 0.515), step 3 at 0.562 (target 0.554, the prior) and
+    step 4 at 0.602 (target 0.580).
+  - The pilot draws a straight line in $AUC - 0.5$ through 4 worlds per $\kappa$, and the fade's curve bends. The
+    tables below give both values.
+
+**Stop reads (section 7).** Centred power at the halved prior, pooled, with the 95% Wilson interval.
+
+| Primary | Halved prior: planted AUC (grid step) | Logistic | HGB | Stop condition 1 | Near the line | Hold (rule 2) | Null check fails (rule 3) |
+|---|---|---|---|---|---|---|---|
+| Trend | 0.508 (1) | 0.000 [0.000, 0.088] (0/40) | 0.025 [0.004, 0.129] (1/40) | yes | no | no | no |
+| Reversion | 0.527 (2) | 0.075 [0.026, 0.199] (3/40) | 0.075 [0.026, 0.199] (3/40) | yes | no | no | no |
+
+- **Stop condition 1 holds for both primaries.** Power is below 0.20 for both models. 0.20 lies outside every
+  interval, so no extra worlds ran. Reversion's upper bound, 0.199, misses the line by 0.001.
+- The step of the halved prior was fixed in the code after run 4, for the reads only (section 9). The first read took
+  reversion at step 1 (0.515) and got 1 and 0 of 40 worlds. Both reads meet stop condition 1.
+- *In plain words:* if a true effect were the size of the halved prior, a screen would find it about once in 13 tries
+  on reversion, and almost never on trend.
+
+**Strength 0: the recorded test and the centred bar** (pooled; 60 worlds with no planted skill)
+
+| Primary | Model | Recorded test: false passes | Binomial $p$ vs $p^*$ | $S$ mean (sd) | $t$ mean (sd) | $Z_0$ mean (sd) | $Z_0$ skew, excess kurtosis | Bar | Worlds above the bar |
+|---|---|---|---|---|---|---|---|---|---|
+| Trend ($p^*$ 0.0335) | Logistic | 4/60 | 0.142 | −0.0031 (0.0122) | −0.41 (1.36) | −0.11 (3.02) | −0.64, 0.91 | 5.42 | 1/60 |
+| | HGB | 3/60 | 0.326 | −0.0027 (0.0091) | −0.41 (1.21) | −0.25 (2.24) | −0.43, 0.12 | 3.84 | 3/60 |
+| Reversion ($p^*$ 0.00957) | Logistic | 0/60 | 1.000 | −0.0001 (0.0043) | −0.13 (1.13) | −0.29 (2.21) | −0.02, 0.04 | 4.89 | 1/60 |
+| | HGB | 0/60 | 1.000 | −0.0001 (0.0030) | −0.12 (1.10) | −0.24 (1.66) | 0.29, 0.09 | 3.65 | 1/60 |
+
+- **Rule 2 (hold) does not fire.** With the quantile gate, the recorded test passes no-skill worlds near its nominal
+  rate.
+  - Trend: 4 and 3 of 60, against 2.0 expected (binomial $p$ 0.14 and 0.33).
+  - Reversion: none, against 0.6 expected.
+  - On trend, two things roughly cancel. Skipping trades at random gives up drift, so $S$ leans negative ($t$ mean
+    −0.41). The Newey-West $t$ is also wider than a normal (sd 1.36).
+- **$Z_0$ spreads 1.7 to 3.0 times as wide as the null predicts.** So the bar sits at 3.6 to 5.4 rather than at
+  $z^*$, and 1 to 3 of 60 no-skill worlds clear it, near the nominal rate.
+  - *In plain words:* with no skill, the trend logistic gate's score lands 3.0 null-widths from the null's centre,
+    where the null expects 1.0.
+  - The model's take/skip calls move together across ETFs and weeks, because its features are volatility and trend
+    states that markets share. A null that rotates each ETF's history keeps only part of that.
+  - The Newey-West $t$ of the same score is much closer to calibrated (sd 1.1 to 1.4).
+
+**Null checks at strength 0** (pooled; each gate against its own side-matched null)
+
+| Primary | Gate | Keep L / S | Recorded test passes (binomial $p$) | $Z$ mean (sd) | Above the logistic bar (binomial $p$) | Above the HGB bar (binomial $p$) |
+|---|---|---|---|---|---|---|
+| Trend | Tilt | 0.80 / 0.40 | 33/60 ($8 \times 10^{-33}$) | 0.03 (0.98) | 0/60 (1.00) | 0/60 (1.00) |
+| Trend | Clustered | 0.70 / 0.70 | 2/60 (0.60) | −0.37 (2.51) | 1/60 (0.87) | 3/60 (0.33) |
+| Reversion | Tilt | 0.80 / 0.40 | 16/60 ($5 \times 10^{-19}$) | 0.27 (0.97) | 0/60 (1.00) | 0/60 (1.00) |
+| Reversion | Clustered | 0.70 / 0.70 | 0/60 (1.00) | −0.92 (2.25) | 0/60 (1.00) | 2/60 (0.11) |
+
+- **Rule 3 does not fire.** The tilt gate clears neither centred bar in any world.
+- **The recorded test cannot be read on a gate that keeps sides unevenly.** A no-skill gate that keeps 80% of longs
+  and 40% of shorts passes it in 33 of 60 trend worlds and 16 of 60 fade worlds. The nominal rates are 3.35% and
+  0.96%. This is (d)'s drift term at work: the tilt earns drift, and delta IC counts it as skill.
+- **The rotation null is exact for gates that do not cluster, and too narrow for gates that do.**
+  - The tilt gate keeps or skips each trade at random; its $Z$ has sd 0.98 and 0.97.
+  - The clustered gate follows one common slow state, ranked per ETF × side; its $Z$ has sd 2.51 and 2.25.
+  - Against $z^*$ alone, the clustered gate would pass about one trend world in five
+    ($P(Z > 1.83) = 0.19$ at mean −0.37 and sd 2.51). Against the centred bars it passes at chance (binomial $p$ 0.11
+    to 1.00).
+  - *In plain words:* rotating each ETF's history keeps a gate's runs together inside one ETF. But it puts different
+    ETFs' runs on different dates, so the null forgets that one common state switches many ETFs at once. The centred
+    bar, set on the pipeline's own no-skill worlds, carries that spread (VERDICT-019).
+
+**Centred power:** the share of worlds above the bar, with the 95% Wilson interval and passes of 40. The header gives
+the planted within-side AUC.
+
+*Trend*
+
+| Model | Scope | 0.508 (halved prior) | 0.5165 (prior) | 0.530 | 0.550 |
+|---|---|---|---|---|---|
+| Logistic | pooled | 0.000 [0.000, 0.088] (0/40) | 0.000 [0.000, 0.088] (0/40) | 0.175 [0.087, 0.320] (7/40) | 0.650 [0.495, 0.779] (26/40) |
+| Logistic | longs | 0.050 [0.014, 0.165] (2/40) | 0.050 [0.014, 0.165] (2/40) | 0.150 [0.071, 0.291] (6/40) | 0.500 [0.352, 0.648] (20/40) |
+| Logistic | shorts | 0.050 [0.014, 0.165] (2/40) | 0.050 [0.014, 0.165] (2/40) | 0.075 [0.026, 0.199] (3/40) | 0.300 [0.181, 0.454] (12/40) |
+| HGB | pooled | 0.025 [0.004, 0.129] (1/40) | 0.125 [0.055, 0.261] (5/40) | 0.275 [0.161, 0.428] (11/40) | 0.900 [0.769, 0.960] (36/40) |
+| HGB | longs | 0.075 [0.026, 0.199] (3/40) | 0.125 [0.055, 0.261] (5/40) | 0.225 [0.123, 0.375] (9/40) | 0.775 [0.625, 0.877] (31/40) |
+| HGB | shorts | 0.075 [0.026, 0.199] (3/40) | 0.100 [0.040, 0.231] (4/40) | 0.125 [0.055, 0.261] (5/40) | 0.475 [0.329, 0.625] (19/40) |
+
+*Reversion*
+
+| Model | Scope | 0.515 (planted 0.512) | 0.527 (halved prior; planted 0.527) | 0.554 (prior; planted 0.562) | 0.580 (planted 0.602) |
+|---|---|---|---|---|---|
+| Logistic | pooled | 0.025 [0.004, 0.129] (1/40) | 0.075 [0.026, 0.199] (3/40) | 0.975 [0.871, 0.996] (39/40) | 1.000 [0.912, 1.000] (40/40) |
+| Logistic | longs | 0.050 [0.014, 0.165] (2/40) | 0.050 [0.014, 0.165] (2/40) | 0.650 [0.495, 0.779] (26/40) | 1.000 [0.912, 1.000] (40/40) |
+| Logistic | shorts | 0.025 [0.004, 0.129] (1/40) | 0.025 [0.004, 0.129] (1/40) | 0.900 [0.769, 0.960] (36/40) | 1.000 [0.912, 1.000] (40/40) |
+| Logistic | hold-free names | 0.025 [0.004, 0.129] (1/40) | 0.100 [0.040, 0.231] (4/40) | 0.900 [0.769, 0.960] (36/40) | 1.000 [0.912, 1.000] (40/40) |
+| HGB | pooled | 0.000 [0.000, 0.088] (0/40) | 0.075 [0.026, 0.199] (3/40) | 1.000 [0.912, 1.000] (40/40) | 1.000 [0.912, 1.000] (40/40) |
+| HGB | longs | 0.025 [0.004, 0.129] (1/40) | 0.025 [0.004, 0.129] (1/40) | 0.575 [0.422, 0.715] (23/40) | 1.000 [0.912, 1.000] (40/40) |
+| HGB | shorts | 0.025 [0.004, 0.129] (1/40) | 0.075 [0.026, 0.199] (3/40) | 0.800 [0.652, 0.895] (32/40) | 1.000 [0.912, 1.000] (40/40) |
+| HGB | hold-free names | 0.000 [0.000, 0.088] (0/40) | 0.000 [0.000, 0.088] (0/40) | 0.900 [0.769, 0.960] (36/40) | 1.000 [0.912, 1.000] (40/40) |
+
+*Normal approximation, pooled* (the four strengths in the order above)
+
+| Primary | Logistic | HGB |
+|---|---|---|
+| Trend | 0.031, 0.055, 0.190, 0.684 | 0.063, 0.118, 0.283, 0.908 |
+| Reversion | 0.028, 0.076, 0.982, 1.000 | 0.009, 0.107, 0.990, 1.000 |
+
+- **Trend** stays below 0.20 up to the prior for both models (0.000 and 0.125 at 0.5165). It reaches 0.65 and 0.90
+  only at 0.550. Within one side, power is lower: the short side, 43% of the worlds' trades, reaches 0.30 and 0.48 at
+  0.550.
+- **Reversion** is flat to the halved prior (0.075 for both models), then steep: 0.975 and 1.000 at step 3. That step
+  was meant for the prior (0.554) and landed at a planted 0.562, so power at 0.554 itself is somewhat lower.
+  - *In plain words:* measured in the score's no-skill spread, the average world moves 1.1 at the halved prior and
+    4.1 to 4.8 at step 3. The bar asks for 2.34.
+  - Two things set that bar: the score's own no-skill spread, and the fade family's earlier tries. With them, $z^*$ is
+    2.343 at $m = 7$, against 1.50 for a lone test at the ledger's 0.067.
+- **F2 (short route):** 0 routes, so the short-limited read is the longs read.
+- **Reversion on the names the DX38 hold does not bind** (44 of 104, a count only): 0.100 and 0.000 at the halved
+  prior, and 0.900 at step 3 for both models.
+- **The normal approximation** agrees with the counts within their intervals.
+- **The recorded test's own pass rate** (last column below) is higher at reversion's halved prior: 11 and 5 of 40
+  worlds.
+  - Its no-skill $t$ is wider than a normal (sd 1.13), so its real size is above nominal: about 1.4% against 0.96%
+    by the normal approximation. Part of the 11 is size, not power.
+  - Centred on its own strength-0 runs, the same $t$ passes 7 and 4 of 40, still below 0.20 (0.175 and 0.100).
+  - This centred-$t$ figure is a check added after the run. It is not a plan read and changes no rule.
+
+**What the models recover** (pooled, means over worlds; the model's AUC is out of sample and within side; lift is the
+mean trade return of taken trades minus all trades, in %)
+
+*Trend*
+
+| Model | Step | Planted AUC | Model AUC L / S | Direction AUC | Lift L / S (%) | Keep L / S | Recorded pass rate |
+|---|---|---|---|---|---|---|---|
+| Logistic | 0 | 0.5001 | 0.4991 / 0.4968 | 0.530 | −0.047 / 0.012 | 0.720 / 0.706 | 0.067 |
+| Logistic | 1 | 0.5079 | 0.5002 / 0.4964 | 0.531 | −0.037 / 0.004 | 0.724 / 0.709 | 0.050 |
+| Logistic | 2 | 0.5164 | 0.5062 / 0.5022 | 0.531 | −0.005 / 0.035 | 0.719 / 0.707 | 0.075 |
+| Logistic | 3 | 0.5306 | 0.5206 / 0.5171 | 0.532 | 0.079 / 0.122 | 0.713 / 0.701 | 0.250 |
+| Logistic | 4 | 0.5509 | 0.5454 / 0.5416 | 0.533 | 0.236 / 0.270 | 0.704 / 0.695 | 0.750 |
+| HGB | 0 | 0.5001 | 0.4995 / 0.4992 | 0.530 | −0.028 / 0.015 | 0.727 / 0.715 | 0.050 |
+| HGB | 1 | 0.5079 | 0.5002 / 0.4999 | 0.531 | −0.029 / 0.021 | 0.731 / 0.716 | 0.025 |
+| HGB | 2 | 0.5164 | 0.5041 / 0.5032 | 0.531 | −0.006 / 0.038 | 0.728 / 0.715 | 0.075 |
+| HGB | 3 | 0.5306 | 0.5164 / 0.5151 | 0.532 | 0.069 / 0.106 | 0.721 / 0.707 | 0.150 |
+| HGB | 4 | 0.5509 | 0.5418 / 0.5384 | 0.533 | 0.221 / 0.251 | 0.710 / 0.698 | 0.800 |
+
+*Reversion*
+
+| Model | Step | Planted AUC | Model AUC L / S | Direction AUC | Lift L / S (%) | Keep L / S | Recorded pass rate |
+|---|---|---|---|---|---|---|---|
+| Logistic | 0 | 0.5000 | 0.4940 / 0.4973 | 0.516 | −0.010 / −0.004 | 0.729 / 0.723 | 0.000 |
+| Logistic | 1 | 0.5121 | 0.4984 / 0.5017 | 0.516 | 0.009 / 0.014 | 0.722 / 0.711 | 0.025 |
+| Logistic | 2 | 0.5269 | 0.5137 / 0.5155 | 0.516 | 0.058 / 0.053 | 0.713 / 0.707 | 0.275 |
+| Logistic | 3 | 0.5622 | 0.5523 / 0.5548 | 0.516 | 0.194 / 0.199 | 0.702 / 0.702 | 0.975 |
+| Logistic | 4 | 0.6016 | 0.5929 / 0.5989 | 0.517 | 0.374 / 0.390 | 0.697 / 0.697 | 1.000 |
+| HGB | 0 | 0.5000 | 0.4962 / 0.4980 | 0.516 | 0.002 / −0.002 | 0.737 / 0.733 | 0.000 |
+| HGB | 1 | 0.5121 | 0.5000 / 0.5012 | 0.516 | 0.009 / 0.006 | 0.735 / 0.726 | 0.000 |
+| HGB | 2 | 0.5269 | 0.5089 / 0.5110 | 0.516 | 0.039 / 0.039 | 0.731 / 0.725 | 0.125 |
+| HGB | 3 | 0.5622 | 0.5451 / 0.5493 | 0.516 | 0.172 / 0.183 | 0.713 / 0.712 | 1.000 |
+| HGB | 4 | 0.6016 | 0.5888 / 0.5948 | 0.517 | 0.360 / 0.378 | 0.705 / 0.704 | 1.000 |
+
+- **The models recover less than the planted effect, and almost none of a small one.** The model sees the planted
+  state directly as one of its 8 features.
+  - At trend's halved prior (planted 0.508), its out-of-sample AUC is 0.500 on longs and 0.496 to 0.500 on shorts.
+  - At 0.550 it recovers about 85% of the excess over 0.5 (logistic 0.545 / 0.542).
+  - A model fitted on noise scores a little below 0.5 out of sample (0.494 to 0.500 at strength 0).
+- **Direction alone has a pooled AUC of 0.530 to 0.533 (trend) and 0.516 to 0.517 (fade) at every strength.** In a
+  drifting world, longs win more often than shorts. A pooled AUC, as in G49's $p > 0.5$ gate, would count this as
+  skill. The within-side read and the quantile gate leave it out.
+- **Keep shares run from 0.70 to 0.74 per side** (0.695 at the lowest). The past-only cutoff and its warm-up take a
+  few more trades than 0.7 with no skill, and a little fewer as skill grows.
+- **The planted AUC column** is the mean of the long and short within-side AUCs, measured out of sample (see the
+  pilot bullet above for reversion's offsets from the grid).
+
+**The window to 2021-12-31 alone** (pooled, each with its own bar from strength 0)
+
+| Primary | Model | Bar | Step 1 | Step 2 | Step 3 | Step 4 |
+|---|---|---|---|---|---|---|
+| Trend | Logistic | 5.11 | 0.000 [0.000, 0.088] (0/40) | 0.025 [0.004, 0.129] (1/40) | 0.200 [0.105, 0.348] (8/40) | 0.625 [0.470, 0.758] (25/40) |
+| Trend | HGB | 3.87 | 0.025 [0.004, 0.129] (1/40) | 0.125 [0.055, 0.261] (5/40) | 0.225 [0.123, 0.375] (9/40) | 0.825 [0.680, 0.913] (33/40) |
+| Reversion | Logistic | 4.82 | 0.050 [0.014, 0.165] (2/40) | 0.075 [0.026, 0.199] (3/40) | 0.900 [0.769, 0.960] (36/40) | 1.000 [0.912, 1.000] (40/40) |
+| Reversion | HGB | 3.77 | 0.000 [0.000, 0.088] (0/40) | 0.025 [0.004, 0.129] (1/40) | 0.950 [0.835, 0.986] (38/40) | 1.000 [0.912, 1.000] (40/40) |
+
+- The same verdict holds on 2006 to 2021.
+  - At the halved prior: 0.000 and 0.025 (trend), 0.075 and 0.025 (reversion).
+  - One step up: 0.025 and 0.125 (trend, the prior), 0.900 and 0.950 (reversion, step 3).
+- With about 16 years instead of 20, power is a little lower where it rises (trend step 4, reversion step 3).
+
+**Side read: the whole-window cutoff** (pooled, its own bar; the first plan's gate on the same walk-forward
+probabilities)
+
+| Primary | Model | Recorded test: false passes (binomial $p$) | Bar | Step 1 | Step 2 | Step 3 | Step 4 |
+|---|---|---|---|---|---|---|---|
+| Trend | Logistic | 2/60 (0.60) | 4.82 | 0.000 [0.000, 0.088] (0/40) | 0.025 [0.004, 0.129] (1/40) | 0.175 [0.087, 0.320] (7/40) | 0.575 [0.422, 0.715] (23/40) |
+| Trend | HGB | 2/60 (0.60) | 3.67 | 0.025 [0.004, 0.129] (1/40) | 0.025 [0.004, 0.129] (1/40) | 0.175 [0.087, 0.320] (7/40) | 0.825 [0.680, 0.913] (33/40) |
+| Reversion | Logistic | 0/60 (1.00) | 4.08 | 0.025 [0.004, 0.129] (1/40) | 0.125 [0.055, 0.261] (5/40) | 1.000 [0.912, 1.000] (40/40) | 1.000 [0.912, 1.000] (40/40) |
+| Reversion | HGB | 0/60 (1.00) | 3.39 | 0.000 [0.000, 0.088] (0/40) | 0.075 [0.026, 0.199] (3/40) | 1.000 [0.912, 1.000] (40/40) | 1.000 [0.912, 1.000] (40/40) |
+
+- The past-only cutoff costs nothing the intervals can see.
+  - At the halved prior, the whole-window cutoff reads 0.000 and 0.025 (trend) and 0.125 and 0.075 (reversion).
+  - At trend's 0.550, the past-only cutoff reads 0.650 and 0.900 against 0.575 and 0.825.
+- So a live gate can use the past-only cutoff. As section 7 set, the side read stays beside the main read and does
+  not enter a stop rule.
+- Purged 5-fold did not run (the lead's call B).
+
+**Reading `triage_g46_worlds.csv.gz`.**
+- Some columns are per world and primary (out of sample, pooled) and repeat on every scope row of that world: the
+  planted AUC, the direction AUC, the long share and `n_eff`.
+- On the hold-free rows, only $S$, $t$, $p$ and $Z$ are restricted to the 44 names. Their trade count, keep shares
+  and lifts are the pooled ones.
 
 ## (c) Old design against new, trend · 合成世界 (synthetic worlds)
 
-*To be filled after run 4.*
+All arms use the same 40 worlds ($w = 0..39$) at strengths 0, 2 and 4. Each arm's bar comes from its own 40
+strength-0 runs, with $z^*$ 1.832. C3 and C4 are (b)'s trend runs, so their bars differ a little from (b)'s, which
+use 60 worlds.
+
+| Arm | Model | Bar | 0.5165 (prior) | 0.550 |
+|---|---|---|---|---|
+| C1: daily cells, longs | Logistic | 4.00 | 0.050 [0.014, 0.165] (2/40) | 0.475 [0.329, 0.625] (19/40) |
+| | HGB | 3.14 | 0.050 [0.014, 0.165] (2/40) | 0.425 [0.285, 0.578] (17/40) |
+| C2: daily cells, long/short | Logistic | 4.01 | 0.050 [0.014, 0.165] (2/40) | 0.875 [0.739, 0.945] (35/40) |
+| | HGB | 3.90 | 0.075 [0.026, 0.199] (3/40) | 0.850 [0.709, 0.929] (34/40) |
+| C3: events, long/short ((b)) | Logistic | 5.27 | 0.025 [0.004, 0.129] (1/40) | 0.750 [0.598, 0.858] (30/40) |
+| | HGB | 4.12 | 0.125 [0.055, 0.261] (5/40) | 0.875 [0.739, 0.945] (35/40) |
+| C4: events, longs ((b)) | Logistic | 5.04 | 0.050 [0.014, 0.165] (2/40) | 0.475 [0.329, 0.625] (19/40) |
+| | HGB | 3.76 | 0.125 [0.055, 0.261] (5/40) | 0.700 [0.546, 0.819] (28/40) |
+
+- **At the prior, no design reaches 0.20.** Every arm reads from 0.025 to 0.125.
+- **Shorts carry real power.** Adding the short side lifts power at 0.550 in both designs:
+  - on daily cells (C1 → C2), from 0.475 to 0.875 (logistic) and from 0.425 to 0.850 (HGB); the intervals do not
+    overlap;
+  - on events (C4 → C3), from 0.475 to 0.750 and from 0.700 to 0.875.
+  - *In plain words:* the planted state helps longs and shorts alike. Adding the shorts adds trades on which the same
+    skill can show.
+- **Events and barriers change little.**
+  - On longs (C1 → C4): 0.475 to 0.475 (logistic) and 0.425 to 0.700 (HGB).
+  - On long/short (C2 → C3): 0.875 to 0.750 and 0.850 to 0.875.
+  - In every case the two intervals overlap; for HGB on longs only just (0.546 against 0.578).
+  - *In plain words:* daily cells look like nine times the data: 452,806 long/short cells against 50,761 event trades
+    (medians, out of sample). But neighbouring cells share 20 of their 21 days. The cells are worth about 21,700
+    independent outcomes, fewer than the 27,300 of the event trades.
 
 ## (d) Break-even with both drift terms · 真实数据到 2021-12-31，只有无条件统计 (arithmetic on (a))
 
@@ -606,8 +877,63 @@ mean daily log excess return to 2021-12-31 times $H$, weighted by its number of 
 
 ## (e) Minimum effect for 0.20 centred power · 合成世界 (synthetic worlds)
 
-*To be filled after run 4.*
+This is the planted within-side AUC at which a probit of the world-level pass on $AUC - 0.5$ crosses 0.20. The fit
+uses every strength's worlds, strength 0 included, and none of the values is an extrapolation. The code fits on the
+grid's target AUCs.
 
-## Conclusion
+| Primary | Model | Pooled | Longs | Shorts |
+|---|---|---|---|---|
+| Trend | Logistic | 0.5317 | 0.5309 | 0.5420 |
+| Trend | **HGB (better)** | **0.5209** | 0.5232 | 0.5302 |
+| Reversion | **Logistic (better)** | **0.5279** | 0.5324 | 0.5306 |
+| Reversion | HGB | 0.5285 | 0.5359 | 0.5305 |
 
-*To be filled after run 5.*
+- **Trend needs 0.521** (HGB). Its excess over 0.5 is 0.021: 1.3 times the G49 prior's 0.0165, and 2.6 times the
+  halved prior's 0.008.
+- **Reversion needs about 0.53.** The plan's fit gives 0.528 (logistic) and 0.529 (HGB), next to the halved prior
+  (0.527). Two checks, added after the run, put it a little higher:
+  - The probit is generous at the halved prior. It fits 0.18 at 0.527, where 3 of 40 worlds passed (0.075). One
+    slope cannot follow a curve that is flat to 0.527 and then rises to 0.975 one step later.
+  - Fitted on the planted AUCs the runs measured, the probit gives 0.529 and 0.530. A straight line between the
+    measured 0.527 and 0.562 crosses 0.20 at 0.532.
+- For trend, the probit stays within the intervals: 0.13 and 0.39 at 0.5165 and 0.530 (HGB), against 0.125 and 0.275
+  seen. On the measured AUCs it moves by less than 0.001.
+- *In plain words:* a trend meta-label would need a within-side AUC of at least 0.52 to be worth a screen.
+  - That matches G49's best trend cell (HGB shorts, 0.522) and is above both of G49's trend averages (0.506 and
+    0.5165). It is at the top of G52's range (0.49 to 0.52).
+  - A fade meta-label would need about 0.53. That is near the low end of G49's fade cells (0.530 to 0.558), which
+    section 5 halves for the reasons given there.
+
+## Conclusion · 合成世界 (synthetic worlds) for the power reads; 真实数据到 2021-12-31，只有无条件统计 for (a) and (d)
+
+1. **Trend gets no card (stop condition 1).**
+   - Centred power at the halved prior (0.508) is 0.000 for logistic and 0.025 for HGB. At G49's own prior (0.5165)
+     it is 0.000 and 0.125.
+   - The models recover nothing of a 0.508 effect out of sample, even with the planted state as a feature: their
+     within-side AUC is 0.496 to 0.500.
+   - Power reaches 0.20 at 0.521, which is G49's best trend cell.
+2. **Reversion gets no card (stop condition 1), close to the line.**
+   - At the halved prior (0.527), 3 of 40 worlds pass for each model: 0.075, upper bound 0.199. One step up, at a
+     planted 0.562, 39 and 40 of 40 pass.
+   - Power reaches 0.20 near 0.53.
+   - The bar is high for two reasons: the score's no-skill spread (bar 4.89 for logistic), and the fade family's
+     earlier tries ($z^*$ 2.343 at $m = 7$).
+   - Section 5's halving stands, for the reasons it gives. The plan allows no re-run with new settings.
+3. **Nothing undermines the instrument.**
+   - The tilt null check passes: 0 of 60 tilt worlds clear a centred bar.
+   - The recorded test is near nominal with the quantile gate, so there is no hold.
+   - The past-only cutoff and the window to 2021 give the same verdicts.
+   - Two things were caught and are on record (section 9). The step of reversion's halved prior was fixed for the
+     reads only. Reversion's steps 1, 3 and 4 landed off their targets.
+4. **What the runs showed about the tools, for G48 and any later meta-label card:**
+   - Read delta IC only for a gate that keeps each side at the same share, or against a side-matched null. A
+     no-skill long tilt passes the recorded test in 55% of trend worlds.
+   - Centre every rotation-null read on the pipeline's own no-skill runs. The null is exact for gates that do not
+     cluster ($Z$ sd 0.98), but 1.7 to 3.0 times too narrow for clustered gates and for the models. The Newey-West
+     $t$ of the same score is closer (sd 1.1 to 1.4).
+   - The short side carries power. Adding it takes the old daily design from 0.475 to 0.875 at 0.550 ((c)). Events
+     and barriers change little.
+5. **Next.**
+   - G47 gets no card from this triage, for either primary.
+   - G48 (DX67) moves the G49 code into a shared module and re-runs this triage to these numbers, whatever it found.
+     Its target is this `triage_g46.json`, read after the step fix.
