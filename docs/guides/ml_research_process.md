@@ -36,7 +36,8 @@ Real run or made-up data (G51e, lead 2026-12-07): every page states `data_source
 cites the rows of the study's `data/looks.json` it shows (`look`); a page on made-up data (a self-test, a smoke run, a
 size check) is `synthetic`, and its title, a red banner and every chart say 【假数据·不是研究结果】. Each section,
 table and chart is labelled 真实运行 or 模拟对照（尺子，不是结果）, and a study declares the basis of its own tables in
-the spec (`docs/guides/ml_deliverable_builder.md`, "Real run or made-up data").
+the spec (`docs/guides/ml_deliverable_builder.md`, "Real run or made-up data"). G49's and G50's pages of 2026-12-04,
+made before the builder, keep every byte and gain the real-run mark as added lines (same guide, "Older studies").
 
 ## Backtest deliverables (owner decision DX69, 2026-12-04)
 Owner, 2026-12-04: "机器学习的回测deliverable需要有以下几个：1.  Stacked Chart showing 1）Return overlaying over benchmark like SPY 2）持仓action overtime for each asset over time 3）key event vertical band for indications 2. Statistics like SR， MDD 3. key event case studies before and after。可以用backtrader的plot或者quantstats的plot"; answers "SPY + 同一批 ETF 等权持有 (Recommended)", "按实际仓位，不加杠杆 (Recommended)", "按规则：SPY 从高点跌超 15% 的每一段 (Recommended)".

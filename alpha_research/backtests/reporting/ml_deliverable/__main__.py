@@ -3,6 +3,7 @@
     python -m alpha_research.backtests.reporting.ml_deliverable validate <folder>
     python -m alpha_research.backtests.reporting.ml_deliverable build <folder> [--out PAGE] [--paths N]
     python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder> [--g55-size]
+    python -m alpha_research.backtests.reporting.ml_deliverable mark-old <page>   # G49/G50's pages of 2026-12-04 only
 
 Exit 0 done, 1 the folder breaks the schema or a page rule, 2 the command could not run.
 """
@@ -42,6 +43,11 @@ def main(argv=None) -> int:
         action="store_true",
         help="G55's real size (104 ETFs, 2005-2025, two labels, five books): the page-size fixture",
     )
+    p = sub.add_parser(
+        "mark-old",
+        help="add the real-run mark to a page made before the builder (G51e; the pages in legacy.OLD_PAGES only)",
+    )
+    p.add_argument("page")
     args = parser.parse_args(argv)
     try:
         if args.command == "validate":
@@ -76,6 +82,13 @@ def main(argv=None) -> int:
             print(
                 f"OK: {done.path} {done.size_kb:,.0f} KB, inputs {done.inputs_sha256[:16]}"
             )
+        elif args.command == "mark-old":
+            from .legacy import check_old_page, mark, relative
+
+            rel = relative(Path(args.page))
+            print(f"OK: {mark(rel)}")
+            for item, ok, detail in check_old_page(rel):
+                print(f"  {'ok     ' if ok else 'missing'}  {item}: {detail}")
         else:
             from .synthetic import make, scale
 

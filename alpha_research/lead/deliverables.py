@@ -793,6 +793,20 @@ def check_backtest(folder: Path, paths: Paths = Paths()) -> Report:
     if not folder.is_absolute():
         folder = paths.repo / folder
     rep = Report("backtest", str(folder))
+    if not (folder / "deliverable.json").exists():
+        # G51e: G49's and G50's pages of 2026-12-04, made before the builder, carry an added source mark and are
+        # accepted by name (legacy.OLD_PAGES); any other folder without deliverable.json fails below, as before
+        from alpha_research.backtests.reporting.ml_deliverable.legacy import (
+            check_old_page,
+            old_pages_in,
+        )
+
+        listed = old_pages_in(folder, paths.repo)
+        for rel in listed:
+            for item, ok, detail in check_old_page(rel, paths.repo):
+                rep.add(f"{item} (G51e, {Path(rel).name})", ok, detail)
+        if listed:
+            return rep
     try:
         inputs = verify_inputs(folder)
         if inputs.full:

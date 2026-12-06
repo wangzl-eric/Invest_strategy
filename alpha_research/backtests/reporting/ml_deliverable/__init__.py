@@ -24,7 +24,9 @@ Every page says where its numbers come from (G51e): ``deliverable.json`` ``data_
 rows of the study's look log in ``look``; a navy banner names them, their commits and data cutoffs) or ``synthetic``
 (title, a red banner and a watermark on every chart say 【假数据·不是研究结果】). Every section, table and chart is
 labelled 真实运行 (``real``) or 模拟对照（尺子，不是结果） (``control``, drawn gray); a study declares the basis of its
-own tables in the spec. :func:`.page.check_page` reads the marks back for ``validate`` and the lead's check.
+own tables in the spec. :func:`.page.check_page` reads the marks back for ``validate`` and the lead's check. G49's
+and G50's pages of 2026-12-04, made before the builder, are not rebuilt: :func:`.legacy.mark` adds the real-run mark
+to them as whole new lines (``mark-old``), and the lead's check accepts it for those two pages only.
 
 Schema and rules: ``docs/guides/ml_deliverable_builder.md``.
 """

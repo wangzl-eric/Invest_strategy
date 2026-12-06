@@ -4,7 +4,7 @@
 <!-- 2026-12-06: G51b (lead's request after G55 wired its outputs): base-rate reference fixed per AUC stratum (DX82), noise draws, reference notes, control and cross-run tables, per-book model outputs, large inputs outside git with a manifest. Schema stays ml_deliverable/1: every addition is optional. -->
 <!-- 2026-12-06: G51c (lead's request: G55's page at weekly points was 26.8 MB): curves packed to a stated step, sample_every "week", the per-underlying view inflated one underlying at a time; a G55-size page is about 6,900 KB. Schema stays ml_deliverable/1. -->
 <!-- 2026-12-06: G51d (lead's request, PP-126 and PP-127): daily.csv.gz written with no gzip time, so a rebuilt folder keeps its input hash; the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line. Schema stays ml_deliverable/1. -->
-<!-- 2026-12-07: G51e (lead's request after the owner could not tell simulated results from real runs): data_source real or synthetic, required; a synthetic page's title, banner, labels and charts say 假数据; a real page cites rows of its look log; every section, table and chart declares real or control. Schema name stays ml_deliverable/1, but a folder from before G51e is refused until it states these. -->
+<!-- 2026-12-07: G51e (lead's request after the owner could not tell simulated results from real runs): data_source real or synthetic, required; a synthetic page's title, banner, labels and charts say 假数据; a real page cites rows of its look log; every section, table and chart declares real or control; G49's and G50's pages of 2026-12-04 keep every byte and gain the mark as added lines (mark-old). Schema name stays ml_deliverable/1, but a folder from before G51e is refused until it states these. -->
 
 One module builds the owner-facing pages of an ML backtest from saved outputs, so every study ships the same page
 and no study writes page code: `alpha_research/backtests/reporting/ml_deliverable/`. It makes two pages from one
@@ -26,6 +26,7 @@ python -m alpha_research.backtests.reporting.ml_deliverable validate <study>/del
 python -m alpha_research.backtests.reporting.ml_deliverable build <study>/deliverable      # writes deliverable.html
 python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder>             # test fixture, not a result
 python -m alpha_research.backtests.reporting.ml_deliverable synthetic <folder> --g55-size  # the same at G55's size
+python -m alpha_research.backtests.reporting.ml_deliverable mark-old <page>                # G49/G50's pages of 2026-12-04 only (G51e)
 python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable     # the lead's check
 ```
 
@@ -217,6 +218,11 @@ The page marks every `<table>`, section title and `.chart` with `data-basis="rea
 
 `lead deliverable --level backtest` reports these four items ("banner (G51e)", ...); `validate` runs them on a
 `deliverable.html` that is current (its input hash matches the saved outputs) and says when the page is older.
+
+**Pages made before the builder.** Two real pages reached the owner on 2026-12-04, before the builder existed: G49's
+walkthrough page and G50's DX69 pack. They are marked, not rebuilt (see "Older studies"); `lead deliverable` accepts
+that mark for those two pages by name and for no other page, so any other folder without `deliverable.json` still
+fails.
 
 G55's declarations (`knowledge/studies/2026-12-04_afml_two_model/deliverable/`): `look` [27, 30, 33] (stage C's
 training read, its four additions, the seen data's single read); `compare_basis` real; in both run folders control
@@ -429,6 +435,25 @@ run folder; `legacy.g50(out)` does it for `knowledge/studies/2026-12-04_afml_wal
 against folders built before. The rebuilt G50 page
 matches the committed statistics to the eight significant digits G50 wrote (`tests/unit/test_ml_deliverable.py`).
 Since G51e the converted folder is `data_source: real` with `look` [2, 3], the two real-data runs of G50's
-`data/looks.json` (commit c5dab54, research clock 2025-09-30), and its `extra_stats` columns are real. The page
-committed in G50's own `deliverable/` is still the one G50's `build.py` and `page.py` made before the builder existed,
-so it has no G51e banner or labels.
+`data/looks.json` (commit c5dab54, research clock 2025-09-30), and its `extra_stats` columns are real.
+
+**Old pages keep every byte and gain a source mark (G51e, lead 2026-12-07).** G49's `page.html` and G50's
+`deliverable/deliverable.html` in `knowledge/studies/2026-12-04_afml_walkthrough/` are the real pages the owner
+received on 2026-12-04. They are not rebuilt: the builder's page would add readings (matched baselines, tail,
+normal-model diagnostics) to real results already read, and change a page the owner has seen.
+- `legacy.OLD_PAGES` lists exactly these two pages, each with the SHA-256 and commit of the page as committed (both
+  byte-identical to the versions merged on 2026-12-04, PR #204 and PR #205), the look rows it comes from (2 and 3,
+  commit c5dab54, cutoff 2025-09-30) and the already-seen part of its data (2022-01 to 2025-09).
+- `mark-old <page>` adds seven whole lines right after the line that opens `<body>`: a first and a last comment line,
+  `<meta name="data-source" content="real">`, a JSON block (`id="data-source"`: the look rows, their commit and cutoff,
+  the original hash and commit), the banner's style (it also moves the page's own sticky bar below the banner), the
+  banner "真实运行 · 查看记录第 2、3 行（c5dab54）· 数据截止 2025-09-30（含看过的 2022-01 至 2025-09）· 回测，不是持仓，不是建议",
+  and a one-line script that measures the banner's height. Every original line stays as it was: `git diff --numstat`
+  shows `7 0` for each page, and the page minus those lines is byte for byte the committed page. The mark has no time
+  stamp, so marking again gives the same bytes; a page already marked is checked and left as it is; a page whose bytes
+  differ from the recorded hash, or any page not on the list, is refused.
+- `lead deliverable --level backtest --folder <folder>` on a folder without `deliverable.json` checks the listed pages
+  in it: listed, original bytes (the page minus the mark has the recorded hash, the mark sits right after the `<body>`
+  line), look rows (exist, are real reads, predate the page's commit), banner, machine mark, and self-contained (the
+  added lines load nothing from outside and are exactly what `mark-old` writes). A folder with no listed page fails
+  as before.

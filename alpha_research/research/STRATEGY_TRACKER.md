@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; no card, no trial
+# 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; G49/G50's pages of 2026-12-04 keep every byte and gain the mark (7 added lines each); no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — the seen data 2022-01..2025-09 read once (looks 31-33, the BJ check amended by the lead after look 31): the same answer as the training period; report.md section 8; no card, no trial
 # 2026-12-06: research lead — ML process guide: timing skill is read on the book's timing term, AUC is a description with a random-price reference (DX87)
 # 2026-12-06: RF-TEAM G51d (researcher ml-deliverable-builder) — G50's input hash stays put on rebuild (daily.csv.gz with no gzip time, PP-126); the per-underlying view draws the model outputs on one sub-panel per scale, each with its intuition line (PP-127); no card, no trial
@@ -3511,18 +3511,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   labels, the banner and 12 legend names per run ("（模拟对照）") are new. A one-cell change in a copy (−0.52 to 9.99)
   is caught by the comparison. Page 4,566 KB to 4,571 KB; the lead's check passes 13 of 13. G55's large inputs were
   read in place in their only copy, not moved or changed.
-- G50: not rebuilt here. Its committed page was made by G50's own `build.py` and `page.py` before the builder existed
-  (22 tables in its own layout), and the builder's numbers match G50's `stats.csv` to eight significant digits only
-  (largest gap 9.25e-08), so the builder's page cannot be compared with it table for table. Asked the lead: switch G50
-  to the builder's page and compare the cells both show, or leave G50's page as it is. `legacy.g50` already writes
-  `data_source: real`, `look` [2, 3] (G50's two real-data runs, commit c5dab54) and real `extra_stats` columns; a
-  scratch G50 page built that way is 2,490 KB and passes the lead's check except "events first" (a scratch folder).
+- G49 and G50, the lead's choice (option 3, 2026-12-07): not converted to the builder's page, which would add new
+  readings (matched baselines, tail, normal diagnostics) to results already read and change a page the owner has
+  seen. Their two real pages of 2026-12-04, `page.html` and `deliverable/deliverable.html` in
+  `knowledge/studies/2026-12-04_afml_walkthrough/`, keep every byte and gain seven lines after the `<body>` line: the
+  banner "真实运行 · 查看记录第 2、3 行（c5dab54）· 数据截止 2025-09-30（含看过的 2022-01 至 2025-09）· 回测，不是持仓，不是建议",
+  `<meta name="data-source" content="real">` and a JSON block with the look rows and the original hash
+  (`legacy.mark`, CLI `mark-old`). Hash check first: both files are byte-identical to the versions merged on
+  2026-12-04 (PR #204 at 05:03, PR #205 at 13:03; sha256 4a6016d4… and 52b45407…), the only versions in git; the
+  12-04 reports recorded only their sizes (7.8 MB and 3.2 MB), which match. `git diff --numstat`: `7 0` for each;
+  deleting the added lines gives the committed bytes (checked with git and shasum). `lead deliverable` accepts the
+  mark for these two pages only (`legacy.OLD_PAGES`); any other folder without `deliverable.json` still fails. In the
+  browser the banner stays on top and each page's own sticky bar sits below it; no console errors.
 - Files modified: `alpha_research/backtests/reporting/ml_deliverable/{schema,page,legacy,synthetic,__main__,__init__}.py`,
   `static/page.js`, `static/page.css`, `alpha_research/lead/deliverables.py`, G55's `deliverable.json`, both
-  `run.json` and the rebuilt page, `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`,
+  `run.json` and the rebuilt page, G49's `page.html` and G50's `deliverable.html` (seven lines added to each),
+  `tests/unit/test_ml_deliverable.py`, `docs/guides/ml_deliverable_builder.md`,
   `docs/guides/ml_research_process.md` (one paragraph above `## Backtest deliverables`), `CLAUDE.md`, this tracker.
   No research run, no new real data read, no old test page deleted.
-- Status: IN PROGRESS (PR open, not merged, the lead merges; G50 waits for the lead's answer)
+- Status: COMPLETE (PR open, not merged; the lead merges)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

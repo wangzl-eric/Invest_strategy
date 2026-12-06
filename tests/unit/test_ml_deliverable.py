@@ -3,9 +3,10 @@ baselines, the run-folder schema, the intuition requirement (DX85), the pages, G
 check; the fixed base-rate reference, noise draws, reference notes, control and cross-run tables, per-book model outputs
 and large inputs kept outside git with a manifest (G51b); packed curves within their stated step, weekly sampling and a
 page at G55's real size under the cap (G51c); every page says whether its numbers come from a real run or made-up
-data, a real page cites real rows of its look log, and every section, table and chart declares real or control
-(G51e)."""
+data, a real page cites real rows of its look log, every section, table and chart declares real or control, and
+G49's and G50's pages of 2026-12-04 keep every byte and only gain the real-run mark (G51e)."""
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -1150,3 +1151,113 @@ def test_every_study_table_declares_its_basis(built, tmp_path):
     # a synthetic page relabels everything 假数据, the real/control split stays in the gray cells
     assert '<h3 data-basis="mixed">择时项<span class="basis fake">假数据</span></h3>' in full
     assert '<td class="ctl">0.04</td>' in full
+
+
+# ---------------------------------------------------------------------------
+# G51e: G49's and G50's pages of 2026-12-04 keep every byte and only gain a source mark
+# ---------------------------------------------------------------------------
+
+OLD_BANNER = (
+    "真实运行 · 查看记录第 2、3 行（c5dab54）· 数据截止 2025-09-30（含看过的 2022-01 至 2025-09）· "
+    "回测，不是持仓，不是建议"
+)
+
+
+def _old_root(tmp_path: Path, marked: bool = True) -> Path:
+    """A repo-shaped copy with the two old pages (as committed, or as they were before the mark) and their look log."""
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+
+    root = tmp_path / "repo"
+    for rel, entry in legacy.OLD_PAGES.items():
+        data = (REPO / rel).read_bytes()
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data if marked else legacy.strip_mark(data)[0])
+        (root / entry.looks_file).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / entry.looks_file, root / entry.looks_file)
+    return root
+
+
+def test_old_pages_keep_every_byte_and_only_gain_lines(tmp_path):
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+
+    assert sorted(legacy.OLD_PAGES) == [
+        f"{G50.relative_to(REPO).as_posix()}/deliverable/deliverable.html",
+        f"{G50.relative_to(REPO).as_posix()}/page.html",
+    ]
+    for rel, entry in legacy.OLD_PAGES.items():
+        data = (REPO / rel).read_bytes()
+        original, block, _ = legacy.strip_mark(data)
+        # the committed page is the page of 2026-12-04 with seven whole lines added after the <body> line
+        assert block is not None
+        assert hashlib.sha256(original).hexdigest() == entry.sha256
+        old, new = original.splitlines(keepends=True), data.splitlines(keepends=True)
+        k = next(i for i, line in enumerate(old) if b"<body" in line) + 1
+        assert len(new) - len(old) == 7
+        assert new[:k] == old[:k] and new[k + 7 :] == old[k:]
+        assert f">{OLD_BANNER}</div>" in block
+        assert '<meta name="data-source" content="real">' in block
+    # marking the pages of 2026-12-04 again gives the committed bytes (the mark has no time stamp)
+    root = _old_root(tmp_path, marked=False)
+    for rel in legacy.OLD_PAGES:
+        legacy.mark(rel, root)
+        assert (root / rel).read_bytes() == (REPO / rel).read_bytes()
+        assert all(ok for _, ok, _ in legacy.check_old_page(rel, root))
+        assert "already marked" in legacy.mark(rel, root)
+        assert (root / rel).read_bytes() == (REPO / rel).read_bytes()
+
+
+def test_old_page_mark_refuses_changes_and_unlisted_pages(tmp_path):
+    from alpha_research.backtests.reporting.ml_deliverable import legacy
+    from alpha_research.lead import deliverables as d
+
+    root = _old_root(tmp_path)
+    rel = f"{G50.relative_to(REPO).as_posix()}/deliverable/deliverable.html"
+    page, paths = root / rel, d.Paths(repo=root)
+
+    def bad(which=rel):
+        return {i: x for i, ok, x in legacy.check_old_page(which, root) if not ok}
+
+    # the lead's check accepts the two listed pages, by name, in their folders
+    for folder in (page.parent, page.parent.parent):
+        rep = d.check_backtest(folder, paths)
+        assert rep.ok, rep.lines()
+        assert any(i.name.startswith("original bytes (G51e") for i in rep.items)
+    text = page.read_bytes()
+    original, block, _ = legacy.strip_mark(text)
+    # one byte of the page of 2026-12-04 changed
+    page.write_bytes(text.replace("走通演示".encode(), "走通演习".encode(), 1))
+    assert "is not the page committed in 6ecf7d0" in bad()["original bytes"]
+    # the banner reworded
+    page.write_bytes(text.replace("真实运行 ·".encode(), "运行 ·".encode(), 1))
+    assert "banner" in bad()
+    # the mark moved above the <body> line
+    lines = original.splitlines(keepends=True)
+    page.write_bytes(lines[0] + block.encode() + b"".join(lines[1:]))
+    assert "not right after the <body> line" in bad()["original bytes"]
+    # a cited row dropped from the look log, or marked as a self-test
+    page.write_bytes(text)
+    log = root / legacy.OLD_PAGES[rel].looks_file
+    rows = json.loads(log.read_text(encoding="utf-8"))
+    log.write_text(json.dumps(rows[:2]), encoding="utf-8")
+    assert "row 3 is not in the look log" in bad()["look rows"]
+    log.write_text(
+        json.dumps([rows[0], rows[1], dict(rows[2], kind="self-test")]),
+        encoding="utf-8",
+    )
+    assert "says 'self-test'" in bad()["look rows"]
+    log.write_text(json.dumps(rows), encoding="utf-8")
+    assert not bad()
+    # a page changed before it was marked is refused, and so is any page not on the list
+    page.write_bytes(original.replace(b"</h1>", b" </h1>", 1))
+    with pytest.raises(pg.BuildError, match="only the page as committed may be marked"):
+        legacy.mark(rel, root)
+    other = root / "knowledge" / "studies" / "2099-01-01_new" / "deliverable"
+    other.mkdir(parents=True)
+    (other / "deliverable.html").write_bytes(text)
+    other_rel = (other / "deliverable.html").relative_to(root).as_posix()
+    with pytest.raises(pg.BuildError, match="not an old page"):
+        legacy.mark(other_rel, root)
+    assert "old page" in bad(other_rel)
+    # a folder without deliverable.json and without a listed page still fails the lead's check
+    rep = d.check_backtest(other, paths)
+    assert not rep.ok and [i.name for i in rep.items] == ["saved outputs"]
