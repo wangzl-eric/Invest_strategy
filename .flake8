@@ -1,0 +1,5 @@
+# The options live on the command lines (Makefile, .github/workflows/tests.yml, .pre-commit-config.yaml).
+[flake8]
+per-file-ignores =
+    # Python 3.12 lets flake8 read inside f-strings. This script is a rejected strategy's record and is not edited.
+    alpha_research/research/strategies/vol_conditioned_reversal_2026-06-13_rejected/preliminary_backtest.py: E225,E226

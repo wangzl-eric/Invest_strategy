@@ -26,7 +26,6 @@ repos:
     rev: 23.11.0
     hooks:
       - id: black
-        language_version: python3.9
 
   # isort - import sorting
   - repo: https://github.com/pycqa/isort
@@ -50,19 +49,19 @@ repos:
     hooks:
       - id: check-ideas-integrity
         name: idea pool integrity (IDs, reciprocal edges, slug match, live links)
-        entry: python3 scripts/check_ideas_integrity.py
+        entry: scripts/hook_python.sh scripts/check_ideas_integrity.py
         language: system
         pass_filenames: false
         files: ^(knowledge/reports/.*\.md|alpha_research/signals/regimes\.py)$
       - id: check-strategy-thesis
         name: strategy thesis (rationale, what it earns, when it fails — DX16)
-        entry: python scripts/check_strategy_thesis.py
+        entry: scripts/hook_python.sh scripts/check_strategy_thesis.py
         language: system
         pass_filenames: false
         files: ^alpha_research/(research/(signals|conditions|pool)/.*\.yaml|signals/(thesis|regimes)\.py)$
       - id: check-brain-integrity
         name: brain integrity (concepts, verdicts, wikilinks, index sync)
-        entry: python3 scripts/check_brain_integrity.py
+        entry: scripts/hook_python.sh scripts/check_brain_integrity.py
         language: system
         pass_filenames: false
         files: ^knowledge/(brain|reports)/.*\.md$
@@ -70,14 +69,14 @@ repos:
       # IDEAS cards and studies link both ways, INDEX.md is in sync.
       - id: check-study-registry
         name: study registry (study.yaml schema, embargo, IDEAS links, INDEX sync)
-        entry: env PYTHONPATH=. python3 -m knowledge.shared.study_registry check
+        entry: scripts/hook_python.sh -m knowledge.shared.study_registry check
         language: system
         pass_filenames: false
         files: ^knowledge/(studies/|reports/IDEAS\.md$|shared/study_registry\.py$)
       # Data tracker (2026-09-30): DATA_TRACKER.md is generated from ledger.jsonl.
       - id: check-data-tracker
         name: data tracker in sync with its ledger
-        entry: env PYTHONPATH=. python3 -m alpha_research.quant_data.tracker check
+        entry: scripts/hook_python.sh -m alpha_research.quant_data.tracker check
         language: system
         pass_filenames: false
         files: ^docs/data/(ledger\.jsonl|DATA_TRACKER\.md)$

@@ -1444,7 +1444,7 @@ class MarketDataService:
                 t2, y2 = yc_years[i + 1], yc_yields[i + 1]
                 if t2 > t1 and y1 is not None and y2 is not None:
                     fwd = (y2 * t2 - y1 * t1) / (t2 - t1)
-                    fwd_labels.append(f"{yc_tenors[i]}-{yc_tenors[i+1]}")
+                    fwd_labels.append(f"{yc_tenors[i]}-{yc_tenors[i + 1]}")
                     fwd_rates.append(round(fwd, 4))
 
         latest_date = ""
