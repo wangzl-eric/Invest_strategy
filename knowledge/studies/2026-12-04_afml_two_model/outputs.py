@@ -3,6 +3,9 @@
 # 2026-12-06: lead 04:30: model two's coin reference row; ``size`` (the page at real size); per-ETF view every 21
 # sessions as the smoke fallback only (lead 05:06: the real page is weekly with every field, after G51c).
 # 2026-12-06: lead 06:27, G51c merged: the per-ETF view is weekly with all five fields; the 21-session fallback is gone.
+# 2026-12-06: owner DX87 (lead 11:15): AUC is a description beside the random-price reference (references.csv rows,
+# compare.csv notes); 0.49-0.51 is the negative control's leak line only; each book's IBKR commission passed through;
+# daily.csv.gz written with no gzip time (G51d).
 """G55's outputs in the shared results-page schema ``ml_deliverable/1`` (G51, docs/guides/ml_deliverable_builder.md).
 
 No page code here: the shared builder draws the page. This module turns the study's own arrays into the
@@ -57,7 +60,7 @@ from scipy.stats import norm
 
 from alpha_research.backtests.reporting.ml_deliverable import ml_metrics
 from alpha_research.backtests.reporting.ml_deliverable.events import make_events
-from alpha_research.backtests.reporting.ml_deliverable.schema import SCHEMA
+from alpha_research.backtests.reporting.ml_deliverable.schema import GZIP, SCHEMA
 from core.paths import repo_root
 
 CLASSES = (-1, 0, 1)
@@ -111,21 +114,30 @@ COMPARE_STATS = (  # compare.csv rows the builder fills from each run's own stat
     ("monthly_skew", "月收益偏度", "num"),
 )
 # the caveats of the reference values sit beside them on the page (references.csv note; lead 2026-12-06 04:05)
-NOTE_CONTROL = "DX82 第三版控制模型（不含 etf_effect），线 {:g}–{:g}，过线与否见对照表".format(
-    *items.AUC_BAND
+NOTE_CONTROL = (
+    "DX82 第三版控制模型（不含 etf_effect），线 {:g}–{:g} 查泄漏，不是真实 AUC 的零点（DX87）；过线与否见对照表".format(
+        *items.AUC_BAND
+    )
 )
 NOTE_FULL = "完整模型，只作参照，不设线"
+NOTE_WORLD = (  # DX87 (owner 2026-12-06 11:05): the AUC's own zero point, plan s.12 AV, AX, BC
+    "随机价格参照：拟合好的模型原样不动，给每天所有 ETF 一起随机翻转方向的价格打分；价格里没有信号，"
+    "读数离 0.5 的部分是统计量本身的偏移（计划 s.12 AV），真实 AUC 与它比，不与 0.5 比；± 为单个世界的标准差"
+)
+AUC_DESCRIBED = "描述（DX87），不以 0.5 为零点"
 NOTE_BASE = "各 ETF 测试年开始前的类别份额，一层之内分数相同：按构造读 0.5，查的是统计量本身，不是模型"
 NOTE_M2 = "本研究没有模型二的打乱标签对照；0.5 只是抛硬币的理论值，不是对照的读数"  # lead 04:30, item (d)
 # DX85: G55's own plain-words lines (the other panels take the guide's entries for now)
 INTUITION = {
     "auc": "随机抽一个后来涨了的样本和一个后来跌了的样本，模型给前者打分更高的概率，0.5 等于抛硬币。"
-    "主读数在同一只 ETF、同一测试年内比较（DX82），负对照线是 0.49 到 0.51（打乱标签 60 次）。",
+    "本研究里 AUC 只作描述（DX87）：在同一只 ETF、同一测试年内比较时，前一个事件的标签窗口正是后一个事件的特征窗口，"
+    "没有信号的随机游走上也能读到 0.34 到 0.67（计划 s.12 AV），所以旁边放随机价格参照，不拿 0.5 当零点。"
+    "0.49 到 0.51 只是负对照（打乱标签 60 次）查泄漏的线。择时的主读数是组合的择时项。",
     "importance": "把一组特征打乱，看模型在没见过的数据上成绩掉多少；掉得多，说明模型真的在用它。"
     "只读样本外：一列纯噪声，HGB 在样本内 20 次全被读成有用，样本外 0 次（见下面的 B2 表）。"
     "柱子上的点是标签打乱 20 次时同一组的掉分（B5 噪声带），柱子要高过这些点的 95% 分位才算比噪声大。",
     "compare": "同一套模型和仓位规则，只换标签并排看：L-cash 问持有期内跑赢现金没有，L-drift 扣掉每只 ETF 自己的漂移，只问择时。"
-    "若 L-cash 的超额几乎全在 Lo 分解的倾斜项、L-drift 的 AUC 贴着 0.5，模型学到的只是哪些 ETF 长期上涨；"
+    "若 L-cash 的超额几乎全在 Lo 分解的倾斜项、L-drift 的择时项贴着打乱标签时的值，模型学到的只是哪些 ETF 长期上涨；"
     "每个组合的最后一行看 SPY 跌 15% 以上那几段，组合平均是净多还是净空。",
     "controls": "把标签打乱 60 次，用同一套模型和仓位规则重走一遍：标签里已没有信息，ETF × 年 AUC 应在 0.49 到 0.51 之间，"
     "择时夏普应在 ±0.25 以内；越线说明读数来自规则或统计量本身，不是模型学到的东西。",
@@ -346,15 +358,33 @@ def noise_table(noise: pd.DataFrame) -> pd.DataFrame:
 
 
 def references_from(
-    rows: pd.DataFrame, rates: pd.DataFrame, label: str
+    rows: pd.DataFrame, rates: pd.DataFrame, label: str, world=None
 ) -> pd.DataFrame:
     """``references.csv`` from DX82's per-draw rows (``controls_dx82.csv``; ``rates``: ``controls_dx82_baserate.csv``):
     per model the shuffled-label means of the control model (``shuffled``, the line), of the full model
     (``shuffled_full``, no line) and of the base rate (0.5 by construction), each caveat in ``note`` beside its
     value. The page's ``auc_within`` is DX82's ``auc_within_year`` (ETF x test year); DX82's own ``auc_within``
-    (one ETF, test years pooled) is not on the page.
+    (one ETF, test years pooled) is not on the page. ``world`` (``null_worlds.reference_summary``) adds the
+    random-price reference (DX87) beside both AUCs: the mean over the worlds, one world's sd and the world count.
     """
     out = []
+    if world is not None:
+        for _, w in world[world["label"] == label].iterrows():
+            for metric, mean, sd in (
+                ("auc_within", "mean", "sd"),
+                ("auc_pooled", "pooled_mean", "pooled_sd"),
+            ):
+                out.append(
+                    {
+                        "model": w["model"],
+                        "metric": metric,
+                        "reference": "random_price",
+                        "value": w[mean],
+                        "sd": w[sd],
+                        "n_draws": int(w["worlds"]),
+                        "note": NOTE_WORLD,
+                    }
+                )
     b = rates.loc[rates["label"] == label, "auc_within_year"]
     for m in MODELS:
         g = rows[(rows["label"] == label) & (rows["model"] == m)]
@@ -489,7 +519,8 @@ def spy_close(daily: pd.DataFrame) -> pd.Series:
 
 def write_run(folder: Path, market: dict, run: dict, inputs=None) -> dict:
     """One run folder (a label). ``market``: cal, tickers, assets, ret, rf, eligible, spy (ticker), start.
-    ``run``: run_id, title, label, books [{id, name, reference, held, fields}], m1 / m2 {model: frame},
+    ``run``: run_id, title, label, books [{id, name, reference, held, fields, commission (optional: the book's
+    commission per day and ETF as NAV fractions, ``account``'s rows)}], m1 / m2 {model: frame},
     references, importance, noise and controls (optional), below [{what, where}], derivation, case_books, tables.
     ``inputs``: (root, rel) puts the large files under ``root / rel``, ``rel`` being the run's repo-relative
     ``inputs_dir`` under data/ml_deliverables/ (G51b; the real run: shared_root() and INPUTS/<run>); None keeps
@@ -516,7 +547,7 @@ def write_run(folder: Path, market: dict, run: dict, inputs=None) -> dict:
     lo, by_class = [], []
     cls = market["assets"].set_index("asset").loc[tickers, "class"].to_numpy()
     for b in run["books"]:
-        acc = account(b["held"], ret, rf, start)
+        acc = account(b["held"], ret, rf, start, b.get("commission"))
         for key in ("total", "gross", "net", "cost"):
             daily[f"{b['id']}__{key}"] = acc[key]
         h = acc["held"]
@@ -549,7 +580,9 @@ def write_run(folder: Path, market: dict, run: dict, inputs=None) -> dict:
     }
     daily["n_eligible"] = eligible[start:-1].sum(axis=1)
     daily = pd.DataFrame(daily)
-    daily.to_csv(large / "daily.csv.gz", index=False, float_format="%.12g")
+    daily.to_csv(  # no gzip time: the file's hash in inputs_manifest.json holds on a rebuild (G51d, PP-126)
+        large / "daily.csv.gz", index=False, float_format="%.12g", compression=GZIP
+    )
     market["assets"].to_csv(folder / "assets.csv", index=False)
     have = ~np.isnan(ret[start + 1 :])
     long_rows(dates, tickers, have, {"ret": ret[start + 1 :]}).to_parquet(
@@ -636,6 +669,11 @@ def compare_rows(run: dict, out: dict, events: dict) -> list:
     reference) is left out: its two columns would be the same.
     """
     rid = run["run_id"]
+    refs = run["references"]
+    world = refs[
+        (refs["reference"] == "random_price") & (refs["metric"] == "auc_within")
+    ]
+    world = world.set_index("model")
     rows = [
         {
             "section": "模型一：ETF × 年 AUC（样本外）",
@@ -643,6 +681,13 @@ def compare_rows(run: dict, out: dict, events: dict) -> list:
             "run": rid,
             "value": ml_metrics.auc_within(frame, CLASSES)["auc"],
             "format": "num3",
+            "note": AUC_DESCRIBED
+            + (
+                f"；随机价格参照 {world.loc[m, 'value']:.3f} ± {world.loc[m, 'sd']:.3f}"
+                f"（{int(world.loc[m, 'n_draws'])} 个世界）"
+                if m in world.index
+                else ""
+            ),
         }
         for m, frame in run["m1"].items()
     ]
