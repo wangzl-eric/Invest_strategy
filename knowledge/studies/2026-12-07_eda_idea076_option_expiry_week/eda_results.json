@@ -1,0 +1,341 @@
+[
+  {
+    "check": "expiry_day_volume",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "n_etfs": 77,
+      "median_ratio_all": 1.016,
+      "median_ratio_monthly_only": 0.977,
+      "median_ratio_quarterly": 1.088,
+      "share_etfs_above_1": 0.649,
+      "median_by_year": {
+        "2000": 0.786,
+        "2001": 1.016,
+        "2002": 1.063,
+        "2003": 1.001,
+        "2004": 0.956,
+        "2005": 0.994,
+        "2006": 0.952,
+        "2007": 1.077,
+        "2008": 1.157,
+        "2009": 1.006,
+        "2010": 0.984,
+        "2011": 1.013,
+        "2012": 1.055,
+        "2013": 1.154,
+        "2014": 1.007,
+        "2015": 1.112,
+        "2016": 0.869,
+        "2017": 0.988,
+        "2018": 0.974,
+        "2019": 1.053,
+        "2020": 0.932,
+        "2021": 1.093,
+        "2022": 1.077,
+        "2023": 0.986,
+        "2024": 1.051
+      }
+    },
+    "note": "median ratio \u2265 1.1 and quarterly above monthly?",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "expiry_week_volume",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "n_etfs": 77,
+      "median_ratio": 1.06,
+      "share_etfs_above_1": 0.766,
+      "median_by_period": {
+        "2000-2011": 1.071,
+        "2012-2021": 1.047,
+        "2022-2025-09": 1.065
+      }
+    },
+    "note": "median ratio \u2265 1.02?",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "vix_falls_in_expiry_week",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "n_months": 309,
+      "mean_dW_logpts": -0.0052,
+      "mean_dA_logpts": 0.0023,
+      "diff_mean": -0.0075,
+      "diff_t": -0.66,
+      "by_period": {
+        "2000-2011": {
+          "mean": -0.0081,
+          "t": -0.53,
+          "n": 144
+        },
+        "2012-2021": {
+          "mean": -0.021,
+          "t": -1.03,
+          "n": 120
+        },
+        "2022-2025-09": {
+          "mean": 0.0302,
+          "t": 1.17,
+          "n": 45
+        }
+      }
+    },
+    "note": "difference < 0 with t \u2264 \u22122?",
+    "error": null,
+    "seconds": 0.11
+  },
+  {
+    "check": "vol_damped_in_expiry_week",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "pooled_ratio": 1.023,
+      "band_90": [
+        0.972,
+        1.077
+      ],
+      "median_etf_ratio": 1.022,
+      "share_etfs_below_1": 0.286,
+      "by_period": {
+        "2000-2011": 1.092,
+        "2012-2021": 0.958,
+        "2022-2025-09": 1.073
+      }
+    },
+    "note": "pooled ratio 0.85 to 0.98?",
+    "error": null,
+    "seconds": 2.14
+  },
+  {
+    "check": "p7_1_cycle_open_to_open",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "P7-1 not run yet (run_looks.py)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_2_cycle_close_to_close",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "P7-2 not run yet (run_looks.py)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_3_weekly_options_era",
+    "link": "failure:post_2021",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "P7-3 not run yet (run_looks.py)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "score_shape_and_costs",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "share_plus": 0.233,
+      "share_zero": 0.529,
+      "share_minus": 0.239,
+      "position_changes_a_year": 24.0,
+      "notional_per_unit_at_8pct": 0.313,
+      "measured_cost_median_equity_bp": 3.47,
+      "prior_gap_bp_a_year": 25.7,
+      "cost_bp_a_year_flat_5bp": 37.6,
+      "cost_bp_a_year_measured": 26.1
+    },
+    "note": "at the prior gap, the trading costs more at both rules",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "power_at_prior",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "sample": "2006-02-22 to 2021-12-31",
+      "n_dates": 3994,
+      "n_etfs": 45,
+      "draws": 200,
+      "book_exposure": 0.232,
+      "median_cost_bp_measured": 2.83,
+      "median_notional": 0.322,
+      "delta_0": {
+        "p7_1_detection": 0.055,
+        "p7_1_median_t": 0.08,
+        "book_flat_5bp_detection": 0.0,
+        "book_flat_5bp_median_net_gap_bp_a_year": -35.0,
+        "book_measured_detection": 0.0,
+        "book_measured_median_net_gap_bp_a_year": -23.1
+      },
+      "delta_0.017": {
+        "p7_1_detection": 0.13,
+        "p7_1_median_t": 0.36,
+        "book_flat_5bp_detection": 0.04,
+        "book_flat_5bp_median_net_gap_bp_a_year": -23.1,
+        "book_measured_detection": 0.05,
+        "book_measured_median_net_gap_bp_a_year": -11.2
+      },
+      "delta_0.05": {
+        "p7_1_detection": 0.35,
+        "p7_1_median_t": 1.16,
+        "book_flat_5bp_detection": 0.085,
+        "book_flat_5bp_median_net_gap_bp_a_year": 39.1,
+        "book_measured_detection": 0.13,
+        "book_measured_median_net_gap_bp_a_year": 50.9
+      }
+    },
+    "note": "null rate near 0.05 and the flat 5 bp below the measured-cost rate?",
+    "error": null,
+    "seconds": 19.5
+  },
+  {
+    "check": "noise_to_gap",
+    "link": "failure:high_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_sd_ratio_in_out": 2.21,
+      "median_sd_in_bp": 269.6,
+      "median_sd_out_bp": 120.9,
+      "source_gap_share_of_sd_in": 0.007,
+      "source_gap_share_of_sd_out": 0.017,
+      "high_vol_share_of_sessions": 0.194
+    },
+    "note": "ratio 1.5 to 2.5?",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_share_of_weeks",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_W_sessions_in_bear": 0.1,
+      "base_share_in_bear": 0.097,
+      "vix_diff_in_bear": 0.0625,
+      "vix_diff_out_bear": -0.0137,
+      "n_months_in_bear": 25
+    },
+    "note": "share 10%-30%, VIX difference smaller (less negative) inside?",
+    "error": null,
+    "seconds": 0.12
+  },
+  {
+    "check": "post_2021_share",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "expirations_2022_to_cutoff": 45,
+      "expiry_day_ratio_2012_2021": 1.009,
+      "expiry_day_ratio_2022_2025": 1.028,
+      "week_ratio_2012_2021": 1.047,
+      "week_ratio_2022_2025": 1.065
+    },
+    "note": "expiry-day ratio lower after 2021?",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "dealer_sign_unobserved",
+    "link": "failure:dealer_sign",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "expiry_day_ratio_by_dollar_volume_tercile": {
+        "low": 0.999,
+        "mid": 1.002,
+        "high": 1.061
+      }
+    },
+    "note": "not measurable: no option open interest by holder type; a bound only",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "non_equity_classes",
+    "link": "failure:non_equity",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "equity": {
+        "n_etfs": 77,
+        "expiry_day_ratio": 1.016,
+        "sd_ratio_W_A": 1.023
+      },
+      "rates": {
+        "n_etfs": 9,
+        "expiry_day_ratio": 0.915,
+        "sd_ratio_W_A": 1.059
+      },
+      "credit": {
+        "n_etfs": 8,
+        "expiry_day_ratio": 0.973,
+        "sd_ratio_W_A": 1.104
+      },
+      "commodity": {
+        "n_etfs": 10,
+        "expiry_day_ratio": 1.004,
+        "sd_ratio_W_A": 1.038
+      }
+    },
+    "note": "every other class's expiry-day ratio nearer 1 than equity's?",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "power_quarterly_post_hoc",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "refuted",
+    "numbers": {
+      "n_dates": 3994,
+      "n_etfs": 45,
+      "draws": 200,
+      "delta_0_detection": 0.075,
+      "delta_0.017_detection": 0.12,
+      "delta_0.05_detection": 0.17,
+      "delta_0.1_detection": 0.43
+    },
+    "note": "quarterly-only detection at \u03b4 = 0.05 below 0.20",
+    "error": null,
+    "seconds": 24.97
+  }
+]
