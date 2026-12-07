@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
+# 2026-12-07: RF-TEAM G64 (researcher ml-lit-basis) — IDEA-067 EDA on the 39 CME roots (plan amended before any data): chain supported on 32 scoreable roots, pooled read stays 0.175; ranking within class gives 15.96 weekly bets (read 0.250) but keeps 22% of the score; recommend narrow; no look, no trial
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
 # 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
 # 2026-12-07: RF-TEAM G46 (researcher afml-etf-meta) — AFML meta-label triage on the 104 core ETFs (synthetic worlds; real data to 2021-12-31 only for unconditional statistics and the worlds' shape): both primaries meet stop condition 1 (centred power at the halved prior: trend 0/40 and 1/40, fade 3/40 each), so G47 gets no card; G48 runs next; no card, no trial
@@ -3797,3 +3798,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Checks: G49's yearly AUCs reproduced (120 rows, gap 5e-9); label pass equals the main run's predictions bit for bit (first attempt stopped at its own check, too tight for a 10-digit file; fixed in 3466b9a before the rerun); G55's recorded scores reproduced (AUC gap <= 3.6e-9). Compute 16 of 60 minutes. In-sample random-price read not run (needs new code around G46's world generator; optional in the addendum).
 - Files: `alpha_research/research/themes/afml-etf-meta/{insample_g59.md, insample_g59.py, insample_g59_labels.py, insample_g59_g55.py, insample_g59.json, insample_g59_rows.csv.gz, insample_g59_labels.json, insample_g59_labels_rows.csv.gz, insample_g59_g55.json, insample_g59.html, looks.json, report_g59.md}`, `alpha_research/research/STRATEGY_TRACKER.md`
 - Status: COMPLETE (PR open; the lead merges)
+
+## Futures carry on 39 CME roots (theme futures-premia, G64, DX92)
+
+### 2026-12-07 — RF-TEAM G64: IDEA-067 term-structure EDA on cme + cme_ext + cme_fx (researcher ml-lit-basis)
+- The 2026-12-02 plan (15 roots, never run) was amended to G56's 39 roots and to the lead's power levers, then pushed (d939070) before any data run.
+- Chain supported by the plan's rule on the 32 roots that can be scored. ZN, ZT, ZF, ZB, UB, PL and PA have carry in too few months for a 12-month mean.
+- Results: ends span classes in 98% of months; 12-month rank autocorrelation 0.61; momentum overlap 0.42; G56's breadth reused (10.37 bets, read 0.175).
+- Levers, each read once by the plan's rule:
+  - grouping within class: 15.96 weekly bets, line 10.49, read 0.250; but 22% of the score is within class;
+  - horizon: no gain (rank autocorrelation 0.98 / 0.93 / 0.82);
+  - carry definition: the unscaled mean is the same ranking (0.94).
+- Recommendation: narrow (carry ranked within asset class, a new score definition; the source paper's construction). The lead decides.
+- Run record: the first run computed volatility on the union calendar (a code error against the plan); it was fixed to each root's own sessions and every row re-run; no status changed.
+- Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (EDA level; lead decision pending)

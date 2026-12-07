@@ -1,0 +1,21 @@
+{
+ "within_class_bets": {
+  "weeks": 601,
+  "first": "2010-07-07",
+  "last": "2022-01-05",
+  "bets_xs_recomputed": 10.37,
+  "bets_within_class": 15.96,
+  "line": 10.49,
+  "lifts": true
+ },
+ "score_within_class_share": 0.217,
+ "horizon_persistence": {
+  "1": 0.981,
+  "3": 0.925,
+  "6": 0.819
+ },
+ "carry_definitions": {
+  "raw_month_end_carry": 0.637,
+  "carry12_unscaled": 0.939
+ }
+}
