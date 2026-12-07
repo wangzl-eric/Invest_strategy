@@ -13,7 +13,9 @@ The writer never types the probability. It is read off a generated planted-signa
 * a ``signal.yaml`` is read on the "Quick screen" table of the gate rule set it declares
   (``gate_rules``, UP-26): rule set 1 on the UP-8 results
   (``docs/calibration/UP-8_planted_signal_results.md``), rule set 2 on
-  ``docs/calibration/UP-26_rule_set_2_screen_power.md``. A prior is for a new trial, and a
+  ``docs/calibration/UP-26_rule_set_2_screen_power.md``, rule set 3 on
+  ``docs/calibration/UP-29_rule_set_3_screen_power.md`` (UP-29, DX95: band, measured ETF
+  cost). A prior is for a new trial, and a
   new trial is judged under the config's current rule set, so a spec that declares another
   set gets no prior;
 * a ``condition.yaml`` whose base is a signal and whose primary metric is delta IC is read
@@ -59,8 +61,12 @@ POWER_TABLE = "docs/calibration/UP-8_planted_signal_results.md"
 SCREEN_POWER_TABLES = {
     1: POWER_TABLE,
     2: "docs/calibration/UP-26_rule_set_2_screen_power.md",
+    # UP-29 (DX95): judged under the candidate block until the config defines set 3
+    3: "docs/calibration/UP-29_rule_set_3_screen_power.md",
 }
-TABLE_SOURCES = {1: "up8_table", 2: "rule_set_2_table"}  # Prior.source, by rule set
+# Prior.source, by rule set
+TABLE_SOURCES = {1: "up8_table", 2: "rule_set_2_table", 3: "rule_set_3_table"}
+TABLE_WORK_ITEMS = {2: "UP-26", 3: "UP-29"}  # the work item that generated each table
 SECTIONS = {"screen": "## Quick screen", "condition": "## Conditional gate"}
 UNIVERSES = {"equity12": 12, "track_a": 18, "theme104": 104}  # studied breadths
 SCOPES = ("cross_sectional", "time_series")
@@ -100,7 +106,7 @@ def table_name(test: str, gate_rules: int = 1) -> str:
     """How ``method`` names the table a probability was read off."""
     if test != "screen" or gate_rules == 1:
         return "UP-8"
-    return f"UP-26 rule set {gate_rules}"
+    return f"{TABLE_WORK_ITEMS.get(gate_rules, 'UP-26')} rule set {gate_rules}"
 
 
 def table_source(test: str, gate_rules: int = 1) -> str:
@@ -338,7 +344,7 @@ class Prior(BaseModel):
     # The screen rule set the probability was read under (UP-26). 1 in a file written
     # before rule sets existed, and for every conditional test.
     gate_rules: int = Field(default=1, ge=1)
-    source: Literal["up8_table", "rule_set_2_table", "manual"]
+    source: Literal["up8_table", "rule_set_2_table", "rule_set_3_table", "manual"]
     method: str = Field(min_length=1)
     power_table_sha256: str = ""
     written_at: datetime
