@@ -1345,11 +1345,7 @@
   "available": true,
   "free": 44,
   "with_hold": 60,
-  "with_hold_by_class": {
-   "equity": 57,
-   "rates": 0,
-   "credit": 3,
-   "commodity": 0
-  }
+  "free_of_the_equity_and_commodity": 30,
+  "equity_and_commodity": 87
  }
 }
