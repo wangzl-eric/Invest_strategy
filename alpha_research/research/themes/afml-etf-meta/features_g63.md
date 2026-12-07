@@ -135,3 +135,19 @@ fit, plus one row "re-read, not a look" for the baseline re-fit. They change no 
   number of dates than of events; G46's random-price worlds carry no family features.
 
 ## Run log
+
+| Time (SGT) | Step | Outcome |
+|---|---|---|
+| 10:17 | plan and code committed and pushed (978c6ef) | before any build or fit |
+| 10:17 | `build` | 45,139 trend and 16,418 reversion events; class values for every event (no fallback); all finite; last event 2021-12-23 |
+| 10:17-10:26 | `run` (536 s, 4 workers) | looks.json rows 14-22 written before the first fit; baseline check 64 rows, max gap 5.0e-11, pass; 168 family tasks |
+| 10:26 | `page` | `features_g63.html`, checked in a browser |
+
+Results (`features_g63.json`; report `report_g63.md`): by s.5, **neither family adds** for either primary (0 of 8 cells
+meet c1; reversion cells meet c2 and c3 only because the baseline already does). Mean out-of-sample gain over the
+baseline (paired SE): trend HGB A -0.002 (0.010), B -0.019 (0.013); trend logistic A +0.000 (0.006), B +0.010 (0.010);
+reversion HGB A -0.013 (0.008), B +0.000 (0.007); reversion logistic A -0.005 (0.006), B -0.019 (0.009).
+
+Operational note: before this plan was written, a coverage check called `quant_data.api.get_data` and wrote two FRED
+series and a coverage file into the main checkout's shared market-data cache (10:10 SGT). G63 reads only the lake.
+Reported to the lead; nothing deleted.
