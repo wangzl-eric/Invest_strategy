@@ -1,0 +1,25 @@
+id: 2026-12-07_eda_idea074_treasury_auction_cycle
+date: 2026-12-07
+title: "EDA: IDEA-074 Treasury auction cycle in Treasury ETFs"
+question: "Does Treasury auction supply leave a pre-auction cheapening and post-auction recovery in the Treasury ETF of the auctioned maturity, link by link?"
+status: active
+kind: eda
+card: IDEA-074
+data_cutoff: 2025-09-30
+inputs:
+  - name: US Treasury auction results (announcement-dated)
+    dataset: official/auctions/us_treasury/native
+    check: signed-off
+  - name: SHY, IEI, IEF, TLT, TIP daily total returns
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: DGS2, DGS5, DGS10, DGS30 constant-maturity yields
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: FOMC, CPI and payroll release dates (redundancy only)
+    dataset: official/events/us_macro/native
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-074]
+verdict: ""
+next_step: "plan committed and pushed; run checks.py and the three P7 looks, then write eda.md"
