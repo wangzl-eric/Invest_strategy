@@ -153,7 +153,7 @@ says nothing; a bucket-by-bucket read belongs to the rates ETFs, outside this ca
 Recommendation: close
 Reason: The pressure link holds (the expiration week trades 6% more than the week after) but neither trace link does (VIX falls only 0.75% more over the expiration week, $t$ −0.66, and the week is not calmer, ratio 1.02), and the read cannot be powered: at the card's prior the P7-1 statistic detects the effect 13 times in 100 and the narrower quarterly design 12 (17 at the high end), below the theme's 0.20 stop line after two attempts, while the score's own trading costs more than its prior gap at both the flat 5 bp and the G70 measured costs; no look was spent.
 Concluded: 2026-12-07
-Lead decision: pending
+Lead decision: close (lead, 2026-12-07)
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
