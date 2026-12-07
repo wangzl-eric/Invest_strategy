@@ -4142,6 +4142,6 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 ### 2026-12-08 — RF-TEAM G71: theme futures-premia closes (researcher ml-lit-basis)
 - Close memo (结题书) and share report (研究过程分享报告) under `alpha_research/research/themes/futures-premia/`; theme.yaml status closed, outcome closed, cards IDEA-073 and IDEA-067 (IDEA-067 also stays listed under the earlier theme futures-roots-xs, where its first card work sat).
 - IDEA-073: conditioner (lead accepted, G61). IDEA-067: closed at a pass-probability read of 0.175, under the 0.20 line fixed before any value (G66: 13.44 within-class bets × 173/257 months = 9.05 < 10.49).
-- Reopen paths: ICE breadth once the owner signs off G77's bars (the lead decides whether IDEA-067's power is read again; nine roots need a volume-rank re-pull quoted at 10.54 USD), or about 28 more months of history (needs the exploratory cutoff moved, the owner's call). No trial spent in the theme.
+- Reopen paths: ICE breadth once the owner signs off G77's bars (the lead decides whether IDEA-067's power is read again; nine roots need a volume-rank re-pull quoted at 10.54 USD; bought 2026-12-08, see the G77 PR), or about 28 more months of history (needs the exploratory cutoff moved, the owner's call). No trial spent in the theme.
 - Files: `alpha_research/research/themes/futures-premia/{theme.yaml, close_memo.md, share_report.md, figures/}`
 - Status: COMPLETE (final level; `lead deliverable --theme futures-premia --level final` exit 0)

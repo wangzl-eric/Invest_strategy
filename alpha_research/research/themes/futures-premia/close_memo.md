@@ -57,8 +57,9 @@ enough to test them with power?
 - **Data.**
   - CFTC COT (`official/positions/cftc_cot/native`): verified WARN, the owner's sign-off pending.
   - ICE daily bars (`databento/futures_bars/ice/1d`, G77, DATA-4): clean layer and verification, proposed WARN,
-    the owner's sign-off pending. Three roots (C, G, I) are carry-ready on every day; nine need a re-pull of
-    volume ranks, quoted at $10.54 and not bought.
+    the owner's sign-off pending. After the lead's volume-rank re-pull ($10.54, 2026-12-08), eight roots are
+    carry-ready on every day (C, G, I, CC, CT, KC, SB, SO3). MFS, MME, R and Z are carry-ready only in the
+    roll weeks (shares 0.16-0.72), because only their front contract trades outside them.
 - **Code and studies.**
   - The within-class carry score `wc` in `knowledge/studies/2026-12-02_eda_cross_asset_carry/checks.py`.
   - The power-table rule: bets scaled to the table's 257 periods.
@@ -73,9 +74,10 @@ enough to test them with power?
 The theme reopens on either path. Neither is in hand today.
 
 1. **ICE breadth.** After the owner signs off G77's data, the lead decides whether IDEA-067's power is read again
-   with the ICE roots added. The nine short roots need the volume-rank re-pull ($10.54, under the $12.72 left on the
-   $50 line; the lead's and the owner's call). Gilts, Euribor, SONIA, FTSE, the MSCI minis and the softs would add
-   independent bets, mostly non-US rates and equity, the cross-sections the source paper sorts.
+   with the ICE roots added. The volume-rank re-pull is bought ($10.54, 2026-12-08): eight ICE roots are
+   carry-ready on every day (Euribor, SONIA, gasoil, London cocoa and the four US softs); the gilt, FTSE and MSCI
+   minis only in the roll weeks. These are mostly non-US rates and commodities, the cross-sections the source
+   paper sorts.
 2. **More history.** At 13.44 bets the within-class book reaches the `theme104` line after about 201 scored months,
    about 28 more than today. That is 2028-01 at the earliest, and only if the exploratory cutoff moves, which is the
    owner's call.
