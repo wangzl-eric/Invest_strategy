@@ -25,7 +25,7 @@
 - The window covers about 8% of sessions (5 sessions × 4 quarter-ends out of 252), so the pooled IC is about $\sqrt{0.08} \approx 0.28$ times the in-window IC. A signal that is on only one session in twelve shows a little over a quarter of its strength across all sessions.
 - In-window IC 0.03 → pooled 0.0085 → lead power about 0.10 (UP-26 rule set 2 table, theme104 cross-section, n_trials 14). The test would find a real effect of that size about one time in ten.
 - Reaching 0.20 needs an in-window IC of about 0.06, about twice the usual one-day reversal IC among ETFs.
-- He (2004, Journal of Business 77(3), 493–510, "Quarterly trading patterns of financial institutions"; abstract read): banks, life insurers, mutual funds and external managers sell their losers more in the fourth quarter than in the first three. So the real events are about 22 year-ends, not 88 quarter-ends.
+- He, Ng & Wang (2004, Journal of Business 77(3), 493–509, "Quarterly trading patterns of financial institutions"; abstract read, authors and pages from the Crossref record of DOI 10.1086/386527): banks, life insurers, mutual funds and external managers sell their losers more in the fourth quarter than in the first three. So the real events are about 22 year-ends, not 88 quarter-ends.
 
 ## 3. What stays open
 
