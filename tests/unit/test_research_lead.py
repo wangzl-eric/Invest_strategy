@@ -494,7 +494,7 @@ def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
     repo_with_tables, record_under_live_rule_sets, live_factory_config
 ):
     current = live_factory_config.screen_rules_version()
-    assert current == 2  # DX51; a later set needs its own table and its own test
+    assert current == 3  # DX95 (set 2: DX51); a later set needs its own table and test
     out, prior = pr.write_prior(
         "unused",
         expected_ic=0.03,
@@ -503,10 +503,10 @@ def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
         ledger_hashes=[],
         written_by="test",
     )
-    table = repo_with_tables / pr.SCREEN_POWER_TABLES[2]
-    assert (prior.gate_rules, prior.source) == (2, "rule_set_2_table")
+    table = repo_with_tables / pr.SCREEN_POWER_TABLES[3]
+    assert (prior.gate_rules, prior.source) == (3, "rule_set_3_table")
     assert prior.method.startswith(
-        "UP-26 rule set 2 screen table, track_a, time_series"
+        "UP-29 rule set 3 screen table, track_a, time_series"
     )
     assert prior.power_table_sha256 == hashlib.sha256(table.read_bytes()).hexdigest()
     assert (
@@ -522,9 +522,9 @@ def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
     )
     assert pr.parse_prior(json.loads(out.read_text())) == prior
     # a spec left on the earlier rule set cannot be a new trial: no prior, and the fix
-    with pytest.raises(pr.PriorError, match="set `gate_rules: 2` in the spec"):
+    with pytest.raises(pr.PriorError, match="set `gate_rules: 3` in the spec"):
         pr.write_prior(
-            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(1), ledger_hashes=[]
+            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(2), ledger_hashes=[]
         )
     # a spec with a recorded trial is never told to change: the ledger answers first
     with pytest.raises(pr.PriorError, match="after its trial") as refused:

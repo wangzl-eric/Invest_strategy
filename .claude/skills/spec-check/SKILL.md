@@ -100,7 +100,7 @@ and what you found, with file:line where it helps.
    - The power is the probability of a PASS under the rule set the spec declares. A `signal.yaml`
      with `gate_rules: 2` is read on the rule-set-2 table
      (`docs/calibration/UP-26_rule_set_2_screen_power.md`;
-     `python -m alpha_research.lead power --test screen …` reads it by default and prints the
+     `python -m alpha_research.lead power --test screen …` reads the current set's table by default and prints the
      table's name). A power taken from the rule-set-1 table (`UP-8 screen table`) for such a spec
      is a `note`: a time-series signal passes several times as often under rule set 2. A
      `signal.yaml` with `gate_rules: 3` (UP-29, DX95: band and measured ETF cost) is read on
@@ -118,9 +118,9 @@ and what you found, with file:line where it helps.
      `signal.yaml` too. The signal function's file is committed and unmodified.
    - Not committed, modified, or not pushed is a hold (the CLI refuses a `clear` in that case anyway).
    - Rule set (`signal.yaml` only; a `condition.yaml` has none): `gate_rules` equals
-     `gate_rules.screen.current` in `factory_config.yaml` (2 since owner decision DX51,
-     2026-12-01). A missing field means rule set 1. Any other value than the current set is a
-     hold: the recorded screen would refuse the spec, and the fix (`gate_rules: 2`) changes its
+     `gate_rules.screen.current` in `factory_config.yaml` (3 since owner decision DX95's config
+     PR; 2 from DX51, 2026-12-01). A missing field means rule set 1. Any other value than the current set is a
+     hold: the recorded screen would refuse the spec, and the fix (`gate_rules: 3`) changes its
      hash, so it needs a new check.
 
 7. **`eda`** — the card's EDA came first (DX42, UP-21; design `docs/plans/2026-11-19_eda_step_design.md`).

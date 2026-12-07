@@ -113,6 +113,14 @@ PINNED_SCREEN_SETS: dict = {
         "nonoverlap_tstat_min": 1.282,
     }
 }
+PINNED_SCREEN_SETS[3] = {  # UP-29, owner decision DX95 (2026-12-07)
+    **PINNED_SCREEN_SETS[2],
+    "no_trade_band": 0.25,
+    "cost_model": "etf_measured",
+    "cost_floor_bps": 2.0,
+    "cost_missing_bps": 5.0,
+    "cost_stress_multiple": 2.0,
+}
 PINNED_REVIEW_SETS: dict = {
     2: {
         "drawdown_rule": "relative_long_only",
@@ -121,7 +129,7 @@ PINNED_REVIEW_SETS: dict = {
     }
 }
 # The set a new screen spec / a new review spec must declare. Moving it is the owner's.
-PINNED_CURRENT = {"screen": 2, "review": 2}
+PINNED_CURRENT = {"screen": 3, "review": 2}  # screen 3: DX95 (2026-12-07)
 
 SCREEN_SET_2 = {
     "time_series_baseline_rule": "spanning_only",
