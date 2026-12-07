@@ -7,7 +7,9 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
+| [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
+| [EDA: IDEA-075 macro-announcement days across the core ETFs](2026-12-07_eda_idea075_macro_announcement_days/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea075_macro_announcement_days/eda.md) | [IDEA-075](../reports/IDEAS.md#idea-075) |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
@@ -19,7 +21,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Power scout round 2: momentum and the 52-week high ranked within asset class](2026-12-03_power_scout_within_class/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout_within_class/report.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
 | [Drift in the screen's baseline comparison: a case for the owner (G45)](2026-12-03_screen_baseline_drift/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_screen_baseline_drift/report.md) | — |
 | [US single-stock cross-section: scoping](2026-12-03_us_stocks_scoping/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_us_stocks_scoping/report.md) | — |
-| [EDA: carry across futures classes](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_cross_asset_carry/eda_plan.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
+| [EDA: carry across futures classes (39 CME roots)](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_cross_asset_carry/eda.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
 | [EDA: IDEA-069, calendar seasons repeat across baskets](2026-12-02_eda_idea069_calendar_seasonality/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea069_calendar_seasonality/eda_plan.md) | [IDEA-069](../reports/IDEAS.md#idea-069) |
@@ -47,6 +49,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | CME daily futures chain extension, 23 roots read here (Databento GLBX.MDP3 statistics + definition) | lake `databento/futures_chain/cme_ext/1d` | verified — verification WARN 2026-12-07; not signed off: every number from it is marked 数据未签收 |
 | CME currency futures, 6 roots at depth 5 (6M 7) (Databento GLBX.MDP3 statistics + definition) | lake `databento/futures_chain/cme_fx/1d` | verified — verification WARN 2026-12-07; not signed off; pulled after the first data check (FUT-KI-7), before any R2-R4 number |
 
+## EDA: hedging pressure from the COT across commodity and Treasury ETFs
+
+`2026-12-07_eda_idea073_cot_hedging_pressure` · complete · data to 2025-09-30
+
+- **Question**: Do commercial hedgers' COT positions show the IDEA-073 chain (who, pressure, trace, breadth) across the 14 commodity and Treasury markets that have an ETF in the lake, link by link?
+- **Verdict**: chain supported (hedgers net short in 7 of 10 commodities, speculators mirror them at -0.93, ETFs track their futures), but the 14-market ranking is nearly a fixed tilt (rank autocorrelation 0.85 at 12 months, 72% of its ranks explained by known traits) on 5.78 effective bets; recommend conditioner
+- **Next step**: lead decides the recommendation (conditioner of the futures carry card IDEA-067, G64); owner sign-off of the COT dataset
+
+| Input | From | Check |
+|---|---|---|
+| CFTC Commitments of Traders, futures only (legacy, disaggregated, financial), weekly | lake `official/positions/cftc_cot/native` | verified |
+| ETF daily total returns of the 14 mapped ETFs | lake tr_index (yfinance) | unverified |
+| CME daily futures chain, 9 of the 14 roots (carry, front leg) | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME daily futures chain, 5 of the 14 roots (PL, PA, ZT, ZF, ZB) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| regime states vol_spike, equity_bear, dollar_rally, post_2021, high_vol | alpha_research/signals/regimes.py | unverified |
+
 ## EDA: IDEA-074 Treasury auction cycle in Treasury ETFs
 
 `2026-12-07_eda_idea074_treasury_auction_cycle` · complete · data to 2025-09-30
@@ -61,6 +79,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | SHY, IEI, IEF, TLT, TIP daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 | DGS2, DGS5, DGS10, DGS30 constant-maturity yields | lake `fred/macro/global/native` | signed-off |
 | FOMC, CPI and payroll release dates (redundancy only) | lake `official/events/us_macro/native` | signed-off |
+
+## EDA: IDEA-075 macro-announcement days across the core ETFs
+
+`2026-12-07_eda_idea075_macro_announcement_days` · complete · data to 2025-09-30
+
+- **Question**: Do scheduled FOMC, CPI and payroll sessions carry a risk premium in the core ETFs, link by link?
+- **Verdict**: Inconclusive by the plan's rule (pressure link +0.02 of its +0.03 line), but the trace holds (VIX falls over every kind, FOMC t -3.6) and the three training looks are positive: P7-1 t 2.36, P7-2 FOMC t 2.86, P7-3 2015-2021 t 1.87; recommendation spec
+- **Next step**: the lead decides on eda.md section 8; a spec would need n_trials 11, the 30 hold-free equity and commodity ETFs, a month-end control, a prior.json, a clear pre-check and a trial slot
+
+| Input | From | Check |
+|---|---|---|
+| FOMC, CPI and payroll release dates | lake `official/events/us_macro/native` | signed-off |
+| 104 core ETFs daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
+| VIXCLS and DGS2 | lake `fred/macro/global/native` | signed-off |
+| US Treasury auction results (redundancy only) | lake `official/auctions/us_treasury/native` | signed-off |
 
 ## AFML meta-label on 104 core ETFs: richer features and stronger primaries
 
@@ -208,17 +241,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | synthetic stock worlds; parameters from the published sources named in params.json (no stock data read) | published tables, read on the web 2026-12-03 | unverified |
 
-## EDA: carry across futures classes
+## EDA: carry across futures classes (39 CME roots)
 
-`2026-12-02_eda_cross_asset_carry` · active · data to 2025-09-30
+`2026-12-02_eda_cross_asset_carry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-067 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: EDA not started: the plan is committed; the lead decides whether to run it
+- **Verdict**: G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close
+- **Next step**: lead decides close (or keeps the card open); it reopens with more independent bets (non-US futures) or a longer history, and a free live source
 
 | Input | From | Check |
 |---|---|---|
 | CME daily futures chain, 15 non-micro roots (settles, volume, open interest, point in time) | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME extension chain, 23 roots (G56, DX88) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| CME currency chain, six currencies with serial months (G56, DX88) | lake `databento/futures_chain/cme_fx/1d` | signed-off |
 
 ## EDA: IDEA-066, a bear-state gate on basket momentum
 

@@ -341,7 +341,23 @@ def screen(
         paper = render_screen_paper(paper_t)
     except Exception as exc:  # noqa: BLE001 — a display table never fails a screen
         log.error("paper-style table failed: %s", exc)
-    (out / "verdict.md").write_text(render_verdict(manifest, result, paper))
+    raw: Optional[List[str]] = None
+    try:  # DX93: raw Sharpe against cash opens verdict.md; display only
+        from alpha_research.backtests.reporting.raw_sharpe import render_markdown
+        from alpha_research.signals.paper_table import screen_raw_sharpe
+
+        raw = render_markdown(
+            screen_raw_sharpe(
+                manifest,
+                scores,
+                eval_frames,
+                research_clock=research_clock,
+                cost_bps=result["cost_bps_one_way"],
+            )
+        )
+    except Exception as exc:  # noqa: BLE001 — a display line never fails a screen
+        log.error("raw Sharpe line failed: %s", exc)
+    (out / "verdict.md").write_text(render_verdict(manifest, result, paper, raw))
     if paper is not None:  # for the card line only; signal_eval.json stays as recorded
         result["paper_red_flags"] = paper_t["red_flags"]
     if stages:
@@ -376,7 +392,7 @@ def screen(
 
                 mt = screen_multiple_testing_line(result, manifest.n_trials, diag)
                 (out / "verdict.md").write_text(
-                    render_verdict(manifest, result, paper + [mt, ""])
+                    render_verdict(manifest, result, paper + [mt, ""], raw)
                 )
             with open(out / "verdict.md", "a") as fh:
                 fh.write("\n" + md)

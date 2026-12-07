@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from alpha_research.backtests.reporting.raw_sharpe import markdown_from_run
 from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
@@ -266,6 +267,7 @@ def render_backtest_report(
     L: List[str] = [
         f"# Backtest Report — {name}",
         "",
+        *markdown_from_run(run_dir),  # DX93: raw Sharpe against cash, first
         f"> **run_id:** `{run_id}` · **window:** {win.get('start','?')} → {win.get('end','?')} "
         f"({win.get('n_days','?')} days, {_num(win.get('years'),1)}y) · "
         f"**verdict:** `{gates.get('verdict','?')}`",

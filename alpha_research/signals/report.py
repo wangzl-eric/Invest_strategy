@@ -59,15 +59,20 @@ def rule_set_lines(r: Dict[str, Any], mark: Dict[bool, str]) -> List[str]:
 
 
 def render_verdict(
-    m: SignalManifest, r: Dict[str, Any], paper: Optional[List[str]] = None
+    m: SignalManifest,
+    r: Dict[str, Any],
+    paper: Optional[List[str]] = None,
+    raw: Optional[List[str]] = None,
 ) -> str:
-    """``paper``: the paper-style table lines (UP-22), placed first, before the gates."""
+    """``paper``: the paper-style table lines (UP-22), placed before the gates.
+    ``raw``: the raw-Sharpe-against-cash lines (DX93), placed first, under the title."""
     c, s, p = r["checks"], r["sample"], r["primary"]
     mark = {True: "pass", False: "**fail**"}
     gate = r["gate_statistic"]
     lines = [
         f"# Quick screen — `{m.signal_id}`: **{r['verdict']}**",
         "",
+        *(raw or []),
         f"Family `{m.family}` · tier `{m.evidence_tier}` · {m.scope} · kind `{m.kind}` · "
         f"primary horizon {m.primary_horizon}d · rebalance {m.rebalance_days}d · "
         f"spec `{r['spec_hash'][:12]}`",

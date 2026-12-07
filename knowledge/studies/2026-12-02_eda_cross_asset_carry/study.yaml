@@ -1,8 +1,8 @@
 id: 2026-12-02_eda_cross_asset_carry
 date: 2026-12-02
-title: "EDA: carry across futures classes"
+title: "EDA: carry across futures classes (39 CME roots)"
 question: "Does the IDEA-067 mechanism hold up in the data, link by link?"
-status: active
+status: complete
 kind: eda
 card: IDEA-067
 data_cutoff: 2025-09-30
@@ -10,7 +10,13 @@ inputs:
   - name: CME daily futures chain, 15 non-micro roots (settles, volume, open interest, point in time)
     dataset: databento/futures_chain/cme/1d
     check: signed-off
-report: eda_plan.md
+  - name: CME extension chain, 23 roots (G56, DX88)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: CME currency chain, six currencies with serial months (G56, DX88)
+    dataset: databento/futures_chain/cme_fx/1d
+    check: signed-off
+report: eda.md
 ideas: [IDEA-067]
-verdict: ""
-next_step: "EDA not started: the plan is committed; the lead decides whether to run it"
+verdict: "G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close"
+next_step: "lead decides close (or keeps the card open); it reopens with more independent bets (non-US futures) or a longer history, and a free live source"

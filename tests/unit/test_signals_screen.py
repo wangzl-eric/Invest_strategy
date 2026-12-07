@@ -69,6 +69,9 @@ def test_planted_signal_passes_and_writes_artifacts(ledger, tmp_path):
     ).read_text()  # UP-22: the paper table leads, before the gates
     assert v.index("## Paper-style table (DX43)") < v.index("## Gates")
     assert "**Multiple testing**" in v
+    # DX93: raw Sharpe against cash opens the verdict (its table, or why there is none)
+    assert "(DX93)" in v.splitlines()[2]
+    assert v.index("(DX93)") < v.index("## Paper-style table (DX43)")
     diag = ledger.diagnostics(_manifest().spec_hash())
     assert sorted(diag["kind"]) == ["family_stats", "placebo", "shifted_windows"]
     assert json.loads((run / "signal_eval.json").read_text())["verdict"] == "PASS"
