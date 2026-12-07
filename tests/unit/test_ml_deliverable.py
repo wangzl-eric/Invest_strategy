@@ -286,6 +286,11 @@ def test_ml_page_follows_the_rules(built):
     )
     assert stamp["inputs_sha256"] == done.inputs_sha256
     assert set(done.numbers["label_a"]) == {"stats", "baselines", "normal", "cases"}
+    # DX93: raw Sharpe against cash opens the page, right under the title
+    after_h1 = text.split("</h1>", 1)[1]
+    assert after_h1.lstrip().startswith('<div class="scroll"><table data-basis="real">')
+    assert "对现金的原始夏普（DX93）" in after_h1.split("</table>", 1)[0]
+    assert "同贝塔持有：" in after_h1.split("</table>", 1)[0]
 
 
 @pytest.mark.parametrize(

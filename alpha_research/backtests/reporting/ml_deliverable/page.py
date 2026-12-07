@@ -1440,6 +1440,32 @@ def banner_html(dlv: Deliverable) -> str:
     )
 
 
+def raw_html(dlv: Deliverable) -> str:
+    """DX93: each strategy book against cash, beside a simple SPY hold with the same beta,
+    first on the page. Cash is the run's own ``rf`` column, as in the statistics below.
+    """
+    from alpha_research.backtests.reporting import raw_sharpe as rs
+
+    many = len(dlv.runs) > 1
+    body: List[List[str]] = []
+    notes: List[str] = []
+    for r in dlv.runs:
+        d = r.daily.set_index(pd.DatetimeIndex(pd.to_datetime(r.daily["date"])))
+        for b in r.books:
+            name = f"{r.meta['title']} · {b.name}" if many else b.name
+            line = rs.raw_sharpe_line(
+                d[f"{b.id}__total"], d["rf"], d["spy__total"], book=name
+            )
+            line["cash"] = "本次运行自己的现金列（rf），和下面的统计量相同"
+            body += [[html.escape(c) for c in row] for row in rs.rows(line, "zh")]
+            notes.append(rs.note(line, "zh"))
+    if not body:
+        return ""
+    return table(rs.WORDS["zh"]["head"], body, "real") + "".join(
+        f'<p class="gray">{html.escape(n)}</p>' for n in dict.fromkeys(notes)
+    )
+
+
 def body_html(
     dlv: Deliverable, text: Dict[str, str], stamp: Dict[str, Any], compare: str = ""
 ) -> str:
@@ -1465,6 +1491,7 @@ def body_html(
     parts = [
         banner_html(dlv),
         f"<main><h1>{html.escape(cfg['title'])}（{DISCLAIMER}）</h1>",
+        raw_html(dlv),  # DX93: raw Sharpe against cash, first on the page
         f'<div class="warn"><p><b>{DISCLAIMER}。</b>按实际仓位，不加杠杆、不缩放；现金赚 T-bill；成本按各次运行自己的设定。</p>{notes}{seen}</div>',
         '<div class="bar"><span id="runs"></span>',
         '<label style="font-size:13px">组合 <select id="book"></select></label>',

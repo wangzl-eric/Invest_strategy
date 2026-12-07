@@ -106,6 +106,10 @@ class TestRunReview:
         pro = (run_dir / "03_PROFESSIONAL_REPORT.md").read_text()
         assert "## Methodology & Backtest Rigor" in pro
         assert "## Portfolio Manager Review" in pro
+        # DX93: the run saves its raw-Sharpe line; the report opens with it
+        raw = json.loads((run_dir / "raw_sharpe.json").read_text())
+        assert raw["decision"] == "DX93" and raw["strategy"]["n_sessions"] > 0
+        assert pro.splitlines()[2].startswith("| Raw, against cash (DX93) |")
 
         # Pool entry created as candidate with the run attached
         entry = pool.get("pipeline_test")
