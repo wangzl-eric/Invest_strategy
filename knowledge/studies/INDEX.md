@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea080_treasury_vrp/eda_plan.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
@@ -36,6 +37,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-080 Treasury variance risk premium on OZB options
+
+`2026-12-08_eda_idea080_treasury_vrp` · active · data to 2025-09-30
+
+- **Question**: Does a delta-hedged short one-month at-the-money straddle on the 30-year Treasury bond future earn the variance risk premium after costs, does implied-over-realised vol at entry time it, and does it diversify the equity version (IDEA-079), with the tail shown beside Sharpe?
+- **Verdict**: —
+- **Next step**: EDA plan committed before any data run; waits for the owner's sign-off of the OZB chain (DATA-4), then the hedged straddle series, the panels, the power check and (if powered) the looks
+
+| Input | From | Check |
+|---|---|---|
+| OZB options chain (options on the ZB future, American, 1/64 tick) | databento/options_chain/cme_ozb/1d, pulled 2026-12-07 (DATA-4, PR | unverified — verified 2026-12-08 (DATA-4, PR |
+| ZB futures chain (forward and hedge), ranks 0-1 | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| FOMC, CPI and payroll release dates (announcement-day variance) | lake `official/events/us_macro/native` | signed-off |
+| VIXCLS, DGS10, DFF, DTB3, T10Y2Y and T10YIE (read PIT) | lake `fred/macro/global/native` | signed-off |
+| WP-1.2 implied-vol features of the E-mini (vrp, for P8 against the equity side) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off E-mini chain (WP-1.2); no sign-off of its own |
 
 ## CME extension: breadth and power for cross-sectional futures research (G56)
 
