@@ -21,6 +21,7 @@ IDS = {
     "futures_returns": ["CL", "ES", "GC"],
     "option_features": ["ES"],
     "treasury_auctions": ["2Y", "10Y", "30Y"],
+    "treasury_auction_calendar": ["5Y", "10Y", "30Y"],
 }
 CUTOFFS = (180, 320, 450)  # row positions in the 520-session calendar
 
@@ -45,15 +46,27 @@ def _synthetic_macro_calendar(idx: pd.DatetimeIndex, ids) -> dict:
     return {"event_day": pd.DataFrame(cols).sort_index()}
 
 
+def _synthetic_auction_calendar(idx: pd.DatetimeIndex, ids) -> dict:
+    """Announcements every 15 sessions per tenor, each auction 2 to 4 weekdays later, so
+    some auctions are announced before a cutoff and held after it (G65)."""
+    day = pd.DataFrame(np.nan, index=idx, columns=ids)
+    amt = day.copy()
+    for j, tenor in enumerate(ids):
+        for ann in idx[5 + 4 * j :: 15]:
+            held = ann + pd.offsets.BDay(2 + j)
+            day.loc[ann, tenor] = float((held - pd.Timestamp("1970-01-01")).days)
+            amt.loc[ann, tenor] = 4.0e10
+    return {"auction_day": day, "offering_amt": amt}
+
+
 def _synthetic_bundle(n: int = 520, seed: int = 7) -> SignalBundle:
     rng = np.random.default_rng(seed)
     idx = pd.bdate_range("2018-01-02", periods=n)
     data = {}
     for kind, fields in KIND_FIELDS.items():
         ids = IDS[kind]
-        if (
-            kind == "macro_calendar"
-        ):  # draws no random numbers: other kinds are unchanged
+        if kind == "macro_calendar":
+            # draws no random numbers, so the other kinds' frames are unchanged
             data[kind] = _synthetic_macro_calendar(idx, ids)
             continue
         frames = {}
@@ -67,6 +80,9 @@ def _synthetic_bundle(n: int = 520, seed: int = 7) -> SignalBundle:
             frame.iloc[:40, 0] = np.nan  # a late-inception instrument
             frames[f] = frame
         data[kind] = frames
+    data["treasury_auction_calendar"] = _synthetic_auction_calendar(
+        idx, IDS["treasury_auction_calendar"]
+    )
     return SignalBundle(research_clock=idx[-1], data=data)
 
 

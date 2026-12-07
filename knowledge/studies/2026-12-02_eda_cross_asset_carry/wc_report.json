@@ -1,0 +1,25 @@
+{
+ "rank_corr_with_pooled_score": 0.652,
+ "roots_per_month": {
+  "median": 31.0,
+  "min": 31,
+  "max": 31
+ },
+ "classes_per_month_median": 6.0,
+ "share_of_months_class_full": {
+  "energy": 1.0,
+  "metals": 1.0,
+  "agriculture": 1.0,
+  "equity": 1.0,
+  "livestock": 1.0,
+  "fx": 1.0
+ },
+ "power_rule": {
+  "bets_within_class": 13.44,
+  "months_T_w": 173,
+  "table_periods": 257,
+  "bets_equivalent": 9.05,
+  "table": "equity12",
+  "below_smallest": false
+ }
+}

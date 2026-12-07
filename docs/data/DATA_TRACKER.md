@@ -48,7 +48,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
-| `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | — | — |
+| `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
@@ -115,6 +115,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
     - passing `format='ISO8601'` if your str ([ref](../../data_lake/clean/official/positions/cftc_cot/native/_ingest_manifest.json))
 - `ingest success` `official/positions/cftc_cot/native` — rows 529,297, sessions 1986-01-15 → 2026-12-01 ([ref](../../data_lake/clean/official/positions/cftc_cot/native/_ingest_manifest.json))
 - `verify WARN` `official/positions/cftc_cot/native` — COT legacy 293,429 rows / disaggregated 188,162 / financial 47,706; API read-back 105 values, 0 FAIL, 5 WARN ([ref](../../data/verification/official/positions/cftc_cot/2026-12-07/report.json))
+- `signoff WARN` `official/positions/cftc_cot/native` — owner sign-off 2026-12-07 ("签收") of the 2026-12-07 verification (WARN, no FAIL): CFTC Commitments of Traders, free official history files, 63 raw files; legacy 293,429 rows on 966 markets 1986-01-15 to 2026-12-01, disaggregated 188,162 rows on 664 markets and financial 47,706 rows on 149 markets 2006-06-13 to 2026-12-01. WARNs: report gaps outside 5-9 days (1.5-1.7%), 1,598 legacy rows off the identity by 1-2 contracts (rounding), no hand-typed golden values (the public-API read-back stands in). Used by G61 (IDEA-073). ([ref](../../data/verification/official/positions/cftc_cot/2026-12-07/report.json))
 
 ### 2026-12-06
 

@@ -174,7 +174,7 @@ too deep, not that the test is wrong; no number in the plan changed.
 Recommendation: spec
 Reason: Every link held: dealers carry a median 23% to 39% of each bucket's auctions, every bucket has 8 to 24 auctions a year, auctions clear 0.7 to 1.1 bp above the previous day's market in three of four tenors, and the ETFs carry their maturity's yield ($R^2$ 0.81 to 0.92), and both training-period timing reads are strong ($t$ 6.71 within ETF, 6.14 level-neutral) and survive the non-dealer era at two thirds strength ($t$ 2.57), so the card has earned one pre-registered spec; that spec must fix in advance how it treats the month-end and payroll overlaps (P8) and SHY's costs, and the falling dealer share means the 2022–2025 holdout may read weaker than the training years.
 Concluded: 2026-12-07
-Lead decision: pending
+Lead decision: spec (lead, 2026-12-07)
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or

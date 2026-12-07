@@ -29,6 +29,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from alpha_research.backtests.reporting.raw_sharpe import markdown_from_run
 from alpha_research.research_pack import plots
 from alpha_research.research_pack.stages import (
     StageStore,
@@ -647,6 +648,7 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
         ),
         f"# {manifest.strategy_id} — formal review `{run_id}`: **{v['verdict']}**",
         "",
+        *markdown_from_run(review_run_dir(run_id)),  # DX93: raw Sharpe against cash
         f"Gates alone: **{v['gate_verdict']}** · research end {rec['research_clock']} · recorded by "
         f"`{rec['provenance']}` · fingerprint `{fp['id']}`",
         "",

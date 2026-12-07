@@ -52,6 +52,7 @@ class SignalInput(BaseModel):
         "macro_calendar",
         "option_features",
         "treasury_auctions",
+        "treasury_auction_calendar",
     ]
     ids: List[str]
 
