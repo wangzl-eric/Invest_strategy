@@ -248,6 +248,46 @@ class TestFacade:
     def test_signal_input_kind(self):
         assert SignalInput(kind="treasury_auctions", ids=["10y"]).ids == ["10Y"]
 
+    def test_calendar_known_at_the_announcement(self, lake):
+        # G65: an auction is in the calendar from its announcement day, before it is held
+        tracker.record("signoff", it.AUCTIONS_ID.slug(), "test", status="WARN")
+        out = research.load(
+            "treasury_auction_calendar",
+            ["10Y", "30Y"],
+            "2000-01-01",
+            research_clock="2024-11-01",
+            settings=lake,
+        )
+        by = out.set_index("id")
+        assert by.loc["10Y", "date"] == pd.Timestamp("2024-10-30")
+        assert by.loc["10Y", "reference_date"] == pd.Timestamp("2024-11-05")
+        held = pd.Timestamp("1970-01-01") + pd.Timedelta(
+            days=by.loc["10Y", "auction_day"]
+        )
+        assert held == pd.Timestamp("2024-11-05")
+        assert by.loc["10Y", "offering_amt"] == 42e9
+        assert by.loc["30Y", "date"] == pd.Timestamp("2006-02-01")
+
+    def test_calendar_hides_unannounced_and_cash_bills(self, lake):
+        tracker.record("signoff", it.AUCTIONS_ID.slug(), "test", status="WARN")
+        before = research.load(
+            "treasury_auction_calendar",
+            ["10Y"],
+            "2024-01-01",
+            research_clock="2024-10-29",
+            settings=lake,
+        )
+        assert before.empty  # announced 2024-10-30
+        cmbs = research.load(
+            "treasury_auction_calendar",
+            ["CMB"],
+            "2024-01-01",
+            research_clock="2024-12-31",
+            settings=lake,
+        )
+        assert cmbs.empty  # cash-management bills are not coupon auctions
+        assert SignalInput(kind="treasury_auction_calendar", ids=["5y"]).ids == ["5Y"]
+
 
 class TestVerifier:
     def test_clean_rows_pass(self):

@@ -1,8 +1,23 @@
 # EDA — IDEA-067 carry across futures classes (39 CME roots)
 
-*2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: [eda_plan.md](eda_plan.md) (written 2026-12-02, amended 2026-12-07 to the 39 roots, pushed in d939070 before any data run) · notebook: [eda.ipynb](eda.ipynb) · levers: [levers.json](levers.json)*
+*2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: [eda_plan.md](eda_plan.md) (written 2026-12-02, amended 2026-12-07 to the 39 roots, pushed in d939070 before any data run) · notebook: [eda.ipynb](eda.ipynb) · levers: [levers.json](levers.json) · G66 addendum: plan §2c pushed in 44c46f3, results in [wc_report.json](wc_report.json) and section 7b*
 
-**In one paragraph.**
+**G66 in one paragraph (the within-class score; section 7b).**
+
+- **The score.** The lead ruled G64 "narrow". The card now ranks carry over volatility **inside each asset class**
+  (centred rank from −0.5 to +0.5, so no class bet). 31 roots in six classes score in all 173 months from 2011-05
+  to 2025-09. Rates drop out: only ZQ scores in that class.
+- **The trace holds** by the addendum's rule. 26 of 31 roots reach an end of the ranking in 10% of months; the
+  12-month rank autocorrelation is 0.63; the overlap with within-class momentum is 0.25.
+- **Breadth.** The within-class book of these 31 roots holds **13.44** weekly bets (G64's 15.96 counted all 39
+  roots, including eight that never score).
+- **Power: 0.175, not 0.250.** The power tables were simulated over 257 non-overlapping months; this score has 173.
+  Scaled to the tables' history the bets are $13.44 \times 173/257 = 9.05$, under `theme104`'s 10.49. So the
+  table is `equity12` and the read is **0.175**, under the 0.20 line. G64's 0.250 does not count.
+- **Recommendation: close** (section 8). The idea is sound and the data show its trace. But the data in hand cannot
+  test it with power: they hold too few independent bets and too few months.
+
+**G64 in one paragraph (the pooled score, as recorded).**
 
 - **Coverage.** Of G56's 39 roots, **32** can be scored. The four Treasury notes and bonds beyond ZN and ZQ, ZN
   itself, and PL and PA have a month-end carry too rarely for a 12-month mean.
@@ -59,6 +74,14 @@ What the data add:
 | `equity_bear_joins_the_roots` | failure:equity_bear | in an equity bear market the roots move together | mean pairwise daily correlation inside equity_bear months exceeds outside by under 0.05 | **refuted** — correlation 0.14 outside, 0.19 inside | inside 0.188, outside 0.14, difference 0.048, days_inside 49, days_outside 4211 |
 | `hiking_moves_rate_carry` | failure:hiking_cycle | in a hiking cycle the rate roots' carry moves more | the median over ZQ, ZT, ZF, ZN, ZB, UB of mean |monthly change of carry| inside over outside hiking_cycle is 1.0 or less | holds — median ratio 1.30 | median_ratio 1.3, ratio_by_root {'ZQ': 5.466, 'ZT': 1.974, 'ZF': 0.927, 'ZN': 0.443, 'ZB': 1.566, 'UB': 1.026}, months_inside {'ZQ': 12, 'ZT': 4, 'ZF': 4, 'ZN': 4, 'ZB': 4, 'UB': 4} |
 | `dispersion_shrinks_after_2021` | failure:post_2021 | the carry differences are smaller from 2021 on | median cross-sectional interquartile range of the score in post_2021 months over earlier months is 1.0 or more | **refuted** — ratio 1.20 | ratio 1.2, median_post 0.407, median_before 0.338, months_post 57, months_before 116 |
+| `wc_ranks_move_between_roots` | trace | (2c) inside a class the leader changes over time | the 12-month rank autocorrelation of w is 0.8 or more, or fewer than 20 roots spend 10% of months at an end | holds — 26 of 31 roots reach 10%; 12-month rank autocorrelation 0.63 | roots_at_10pct 26, roots_in_w 31, rank_autocorr_12m 0.631, share_at_an_end {'CL': 0.145, 'NG': 0.861, 'HO': 0.173, 'RB': 0.601, 'GC': 0.792, 'SI': 0.486, 'HG': 0.723, 'ZC': 0.324, 'ZS': 0.023, 'ZW': 0.289, 'ES': 0.139, 'NQ': 0.283, 'BZ': 0.22, 'ZM': 0.52, 'ZL': 0.087, 'ZO': 0.202, 'ZR': 0.555, 'LE': 0.532, 'HE': 0.775, 'GF': 0.694, '6E': 0.006, '6J': 0.225, '6B': 0.058, '6A': 0.191, '6C': 0.04, '6S': 0.769, '6N': 0.711, '6M': 1.0, 'YM': 0.613, 'EMD': 0.162, 'NKD': 0.803}, months 173, first 2011-05, last 2025-09 |
+| `wc_score_lasts_a_month` | returns | (2c) the within-class ranking lasts over the holding period | the mean 1-month rank autocorrelation of w is under 0.5 | holds — 0.96 | rank_autocorr_1m 0.957, pairs 172 |
+| `wc_score_is_not_momentum` | trace | (2c) within-class carry is its own input | the median month-end rank correlation of w with within-class momentum is 0.5 or more in absolute value | holds — median rank correlation with within-class momentum 0.25 | median_rank_corr 0.246, mean_rank_corr 0.246, months 173 |
+| `wc_roots_give_enough_bets` | returns | (2c) the within-class book holds enough separate bets | weekly cross-sectional bets of the w roots' returns less the class mean are under 5 | holds — 13.44 weekly within-class bets on 31 roots | bets_within_class 13.4, roots 31, weeks 601, first 2010-07-07, last 2022-01-05 |
+| `wc_vol_spike_reshuffles` | failure:vol_spike | (2c) a volatility spike reshuffles the within-class ranking | the 1-month rank autocorrelation of w with a vol_spike day minus without is 0 or above | holds — difference -0.014 | inside 0.948, outside 0.962, difference -0.014, months_inside 61, months_outside 111 |
+| `wc_equity_bear_reshuffles` | failure:equity_bear | (2c) a recession moves curves and reshuffles the within-class ranking | the 1-month rank autocorrelation of w in equity_bear months minus other months is 0 or above | holds — difference -0.028 | inside 0.929, outside 0.957, difference -0.028, months_inside 2, months_outside 170 |
+| `wc_hiking_turns_fx` | failure:hiking_cycle | (2c) a hiking cycle turns the currency ranking over | the 1-month rank autocorrelation of w among the eight currencies in hiking_cycle months minus others is 0 or above | holds — difference -0.002 | inside 0.994, outside 0.996, difference -0.002, months_inside 12, months_outside 160 |
+| `wc_dispersion_after_2021` | failure:post_2021 | (2c) the within-class carry differences are smaller from 2021 on | the median over classes of the within-class IQR of the score, post_2021 over earlier months, is 1.0 or more | holds — median ratio over classes 0.98 | median_ratio 0.979, by_class {'energy': 0.786, 'metals': 4.055, 'agriculture': 1.068, 'equity': 1.049, 'livestock': 0.688, 'fx': 0.909}, months_post 57 |
 <!-- eda-checks:end -->
 
 **How to read the failure rows.** `holds` means the sentence in the row was seen.
@@ -176,6 +199,8 @@ score needs a cap or a rank; and no free live source for the futures exists (the
   0.020 is, if anything, a better fit for a within-class score than for the pooled one. That is judgement, not a
   measurement.
 - No one-sign check: it needs a predictive look.
+- *G66, the within-class score (section 7b):* bets scaled to the tables' history give 9.05, so the read is
+  `equity12`'s **0.175**; the 0.250 above does not count.
 
 ## 7. Predictive looks
 
@@ -184,9 +209,126 @@ Predictive looks: 0
 The plan used none: futures specs have no trial slot while no free live source exists, and the pooled read is
 under 0.20.
 
+## 7b. Addendum G66: carry ranked within asset class
+
+*Plan: [eda_plan.md §2c](eda_plan.md), committed and pushed (44c46f3) before any value of $w$ was computed.
+Notebook: the cells after "Addendum G66" in [eda.ipynb](eda.ipynb). The check rows are the `wc_` rows of section 2.*
+
+**What $w$ is.** For each class with two or more scored roots, the month-end score (12-month mean carry over
+volatility) is ranked inside the class and centred: $w = (r - (n_c+1)/2)/(n_c-1)$. The top root of every class
+gets $+0.5$ and the bottom gets $-0.5$. A screen would rank $w$ across all roots, so each class is long its own
+high-carry roots and short its low-carry roots.
+
+*Intuition:* the pooled score asked "is the peso's carry higher than natural gas's?". $w$ asks only "is the
+peso's carry high for a currency?". Of the pooled ranking, 78% was the first question (G64). $w$ keeps only the
+second.
+
+**Coverage (P1).**
+
+- 31 roots in every one of the 173 months, six classes, each class full in every month: energy 5, metals 3 (GC,
+  SI, HG), agriculture 7, livestock 3, equity 5, currencies 8.
+- Left out: the rate roots (ZN, ZT, ZF, ZB, UB never score; ZQ is alone in its class) and PL, PA.
+
+**Who sits where (P1).** The share of months each root spends in the upper or lower part of its class
+($w \ge 0.25$ or $\le -0.25$):
+
+| class | mostly high carry | mostly low carry | moves around |
+|---|---|---|---|
+| currencies | 6M (peso) 100%, 6N 71% | 6S (franc) 100%, 6J 57%, 6E 43% | 6B, 6C, 6A sit in the middle |
+| energy | RB 79%, BZ 63% | NG 95%, CL 67% | HO |
+| agriculture | ZM 67% | ZW 75%, ZR 58% | ZS, ZO, ZL, ZC |
+| equity index | YM 80% | NQ 76% | ES, NKD, EMD |
+| metals | — | GC 57% | SI, HG |
+| livestock | LE 50% | HE 56% | GF |
+
+- Some classes are close to a fixed tilt. In currencies the peso is always top and the franc always bottom. The
+  12-month autocorrelation of $w$ is 0.90 for 6B, 0.83 for 6A, 0.82 for ES and 0.80 for NKD. That is the funding
+  currency against the high-rate currency, and the dividend gap between equity indices.
+- Others turn over within a year: CL, NG, HO, BZ, ZO, ZR and 6S have 12-month autocorrelations near zero or below,
+  as the commodity curves move between contango and backwardation.
+
+![w by class](eda_assets/g66_w_by_class.png)
+
+**The checks (section 2, `wc_` rows).**
+
+| check | result | numbers |
+|---|---|---|
+| `wc_ranks_move_between_roots` | holds | 26 of 31 roots at an end in 10% of months; 12-month rank autocorrelation 0.63 |
+| `wc_score_lasts_a_month` | holds | 1-month rank autocorrelation 0.96 |
+| `wc_score_is_not_momentum` | holds | median rank correlation with within-class momentum 0.25 |
+| `wc_roots_give_enough_bets` | holds | 13.44 weekly within-class bets on 31 roots, 601 weeks 2010-07 to 2022-01 |
+| `wc_vol_spike_reshuffles` | holds, small | 1-month rank autocorrelation 0.948 with a spike day against 0.962 (61 against 111 months) |
+| `wc_equity_bear_reshuffles` | holds, 2 months | 0.929 against 0.957; only 2 bear months in the sample |
+| `wc_hiking_turns_fx` | holds, negligible | currencies 0.994 against 0.996, 12 hiking months |
+| `wc_dispersion_after_2021` | holds, mixed | median ratio over classes 0.98: energy 0.79, livestock 0.69, currencies 0.91 shrink; metals 4.06, agriculture 1.07, equity 1.05 do not |
+
+**By the addendum's reading rule:** the three trace rows hold, so $w$ shows the chain's trace. The breadth row
+holds, so it is not too thin by the rule's floor of 5. The failure rows all lean the expected way, but each
+difference is small or rests on a handful of months; read together they say little.
+
+**Regimes and change over time (P4).**
+
+- The 1-month rank autocorrelation by regime state (more than half the month in the state): vol_spike 0.926 in 7
+  months against 0.958; equity_bear 0.929 in 2 against 0.957; post_2021 0.961 against 0.955. In hiking months the
+  whole $w$ ranking is *more* stable (0.976 against 0.956), the opposite of the currency-only row.
+- One mean break, in 2015-11: 0.940 before, 0.964 after. The ranking has become steadier, not noisier.
+- The mean absolute monthly change of $w$ is 0.02 to 0.04 a year throughout, so turnover is low and even.
+
+![persistence](eda_assets/g66_p4_persistence.png)
+
+**Redundancy (P8)**, month-end rank correlations with $w$, mean over 173 months (NW t):
+
+| trait | rank correlation | t | months with \|corr\| > 0.5 |
+|---|---|---|---|
+| within-class 12-month momentum | 0.25 | 5.9 | 15% |
+| within-class 252-session volatility | −0.02 | −0.3 | 0% |
+| within-class beta to SPY | 0.15 | 4.4 | 1% |
+| the pooled §2 score | 0.66 | 35.9 | 98% |
+
+- Ranks of the four traits together leave **49%** of $w$'s ranks unexplained; almost all of the explained part
+  is the pooled score.
+- *Intuition:* this does not contradict G64's 22%. That figure was a share of the score's variance; this is a
+  correlation of ranks. Inside a class, the order of the roots on the pooled score and on $w$ is the same by
+  construction. So the rank correlation is high even though the class level, most of the pooled score's spread,
+  is gone.
+
+**Power: which table, and why (the lead's point 3).**
+
+- *Why breadth alone is not the match.* A screen's t-statistic is the mean rank IC over its standard error. That
+  error falls with the independent bets in each month's cross-section and with the number of months. The three
+  planted-signal tables were all simulated over the same history: 5,389 sessions, 257 non-overlapping 21-session
+  periods (`n_obs` and `n_nonoverlap` in `data/planted_runs/up26_confirm_xs/results.jsonl`). A screen of $w$
+  would see 173 months.
+- *The rule, fixed in §2c before the data:* $B_{\text{eq}} = B_w \times T_w / 257 = 13.44 \times 173 / 257 =
+  \mathbf{9.05}$. That is under `theme104`'s 10.49 and above `equity12`'s 5.14, so the table is `equity12`.
+- *Read:* `python -m alpha_research.lead power --test screen --universe equity12 --scope cross_sectional --ic 0.020
+  --n-trials 9` gives **0.175**. It is under 0.20 and still overstated: n_trials 9 is past the table's last column.
+- *Why 0.250 does not count.* G64 read it from `theme104` on 15.96 bets. Those bets counted eight roots that never
+  score, and they ignored that this history is a third shorter than the table's. Neither correction alone moves
+  the read off `theme104`: the 31 roots unscaled give 13.44, the 39 roots scaled give $15.96 \times 173/257 =
+  10.74$. Only both together, the breadth the test would actually have, fall under the line (9.05). The case is
+  the same as IDEA-065's 0.212: the table is set by the breadth of the test itself. The decision is close: 9.05
+  against 10.49.
+- *Also against power, not adjusted:* $w$'s rank autocorrelation is 0.96 at one month, against 0.76 at 21 sessions
+  for the planted score. A persistent score makes the daily IC series persistent, which widens its Newey-West
+  error. The true power is lower still.
+- *Cross-check by names* (prior.py's default rule): 31 names on a log scale sit nearer `track_a` (18) than
+  `theme104` (104); `track_a` reads 0.175 too.
+
+**What would lift it.** Breadth that is independent: the same within-class sort on index, bond and currency futures
+outside the United States (KMPV's cross-sections), which the lake does not hold. Or a longer history: at 13.44
+bets, $B_{\text{eq}} \ge 10.49$ needs 201 months, about 2.3 more years of scored history. Neither is in hand. A higher
+prior would need new evidence, not this data.
+
+**Post hoc, beyond the addendum:** none. Every number above is a §2c row, a §2c reported item, or a P1/P4/P8
+panel the addendum named.
+
 ## 8. Conclusion
 
-Recommendation: narrow
-Reason: the chain's descriptive links held on 32 scoreable roots (ends span classes, the ranking turns over, it is not momentum), but the pooled sort stays at 0.175 on G56's 10.37 bets while a within-class ranking, the construction of the source paper, gives 15.96 bets and reads 0.250; the narrower card is carry ranked within each asset class, a new score definition (only 22% of the current score is within class), and it still waits for a free live source before any spec.
+*G64 (the pooled score): the researcher recommended narrowing to a within-class score and the lead accepted
+"narrow" on 2026-12-07. The lines below are G66's conclusion on that within-class score.*
+
+Recommendation: close
+Reason: carry ranked within asset class shows the chain's trace on 31 roots (the leader inside a class changes, 12-month rank autocorrelation 0.63; it lasts a month, 0.96; it is not within-class momentum, 0.25) and holds 13.44 weekly bets, but by the power rule fixed before the data those bets scaled to the tables' 257 periods are 9.05 on 173 months, under theme104's 10.49, so the pass probability read is equity12's 0.175, under the 0.20 line (and overstated, by n_trials 9 and by the score's persistence); G64's 0.250 does not count; with no powered trial possible on the data in hand and no free live source (G9), the card closes until independent breadth (non-US futures) or about 28 more months of history are in hand.
 Concluded: 2026-12-07
 Lead decision: pending

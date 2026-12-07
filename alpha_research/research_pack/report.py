@@ -65,6 +65,30 @@ def _paper_lines(manifest, eval_frames: Dict[str, Any]) -> List[str]:
         return [f"_Paper-style table unavailable: {type(exc).__name__}: {exc}_", ""]
 
 
+def _raw_lines(
+    manifest, scores, eval_frames: Dict[str, Any], rec, battery
+) -> List[str]:
+    """DX93: raw Sharpe against cash, beside a same-beta SPY hold (display only)."""
+    try:
+        from alpha_research.backtests.reporting.raw_sharpe import render_markdown
+        from alpha_research.signals.paper_table import screen_raw_sharpe
+
+        return render_markdown(
+            screen_raw_sharpe(
+                manifest,
+                scores,
+                eval_frames,
+                research_clock=rec["research_clock"],
+                cost_bps=battery["cost_bps_one_way"],
+            )
+        )
+    except Exception as exc:  # noqa: BLE001 — older packs may lack a frame
+        return [
+            f"_Raw Sharpe against cash (DX93) unavailable: {type(exc).__name__}: {exc}_",
+            "",
+        ]
+
+
 def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
     """Write ``spec_dir/report.md`` and its figures; returns the report path."""
     rec = store.manifest()
@@ -110,6 +134,7 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         ),
         f"# {manifest.signal_id} — quick screen: **{verdict}**",
         "",
+        *_raw_lines(manifest, scores, eval_frames, rec, battery),
         f"Ideas {', '.join(manifest.idea_ids) or '—'} · family `{manifest.family}` · "
         f"research clock {rec['research_clock']} · recorded by `{rec['provenance']}` · "
         f"fingerprint `{fp['id']}`",

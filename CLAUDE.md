@@ -241,7 +241,8 @@ The mandatory path from idea to pool (philosophy & methodology:
    backtest (the screen), an **integer-share replay on the native engine at design and
    first-live capital** (the promotion numbers, `replay.json`, D7), walk-forward segments, PSR/DSR/MinBTL/bootstrap CI, cost (1×/2×/3×) and
    parameter (±20/40%) sensitivity, correlation vs active pool, equal-weight baseline,
-   a **comprehensive performance suite** (`performance.json`: Sortino/Calmar/CAGR/VaR/
+   the **raw Sharpe against cash** beside a same-beta SPY hold, which opens every
+   strategy report (`raw_sharpe.json`, DX93, display only), a **comprehensive performance suite** (`performance.json`: Sortino/Calmar/CAGR/VaR/
    CVaR/tail ratio/monthly+yearly tables/alpha-beta vs benchmark), an **independent
    event-driven reconciliation** of the engine (`engine_reconciliation.json`), and a
    QuantStats tear sheet when available; auto-renders both the chart-embedded

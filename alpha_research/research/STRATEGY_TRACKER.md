@@ -1,11 +1,15 @@
 # Strategy Tracker
 # 2026-12-07: RF-TEAM G70 (researcher event-flows) — measured ETF trading costs (per ETF and year, 2006-2025-09) against the screen's flat 5 bp; owner memo with a rule-set proposal; no screen
+# 2026-12-07: research lead G68 — raw Sharpe against cash, beside a same-beta SPY hold, opens every strategy report (owner decision DX93); gates unchanged
+# 2026-12-07: RF-TEAM G65 (researcher event-flows) — IDEA-074 spec auction_cycle_ts_idea074 (gate_rules 2, n_trials 10), prior and power; cost-aware simulated pass probability 0.01 at the screen's 5 bp (table 0.325); no screen
 # 2026-12-07: research lead — G59 read and G60 dropped (DX89 condition); week of 2026-12-07 opened on four research directions (DX90-DX92)
 # 2026-12-07: RF-TEAM G63 (researcher afml-etf-meta) — features, not models (DX92): cross-asset state and macro state/surprise added to G49's meta-label at fixed models; neither family adds persistent signal in any of 8 cells; diagnostic, no trial
+# 2026-12-07: RF-TEAM G67 (researcher afml-etf-meta, theme event-flows) — IDEA-075 macro-announcement days carded and EDA concluded: VIX falls over every kind of announcement session, three training looks positive (all t 2.36, FOMC t 2.86, 2015-2021 t 1.87), pressure link short of its line; recommendation spec, lead decides; no trial
 # 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
 # 2026-12-07: RF-TEAM G64 (researcher ml-lit-basis) — IDEA-067 EDA on the 39 CME roots (plan amended before any data): chain supported on 32 scoreable roots, pooled read stays 0.175; ranking within class gives 15.96 weekly bets (read 0.250) but keeps 22% of the score; recommend narrow; no look, no trial
 # 2026-12-07: RF-TEAM G61 (researcher ml-lit-basis) — card IDEA-073 (COT hedging pressure across 14 commodity and Treasury ETFs), CFTC COT ingested free and verified WARN (0 FAIL, owner sign-off pending), EDA: chain supported but the ranking is nearly a fixed tilt on 5.78 bets; recommend conditioner; no look, no trial
 # 2026-12-07: RF-TEAM G62 (researcher event-flows) — IDEA-074 Treasury auction cycle: card, EDA plan before any data, EDA concluded (recommendation spec); three P7 looks (ledger 32-34), no screen, no trial
+# 2026-12-07: RF-TEAM G66 (researcher ml-lit-basis) — IDEA-067 narrowed to carry ranked within asset class; EDA addendum 2c: trace holds on 31 roots, but bets scaled to the tables' history read equity12 (0.175), not 0.250; recommend close
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
 # 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
 # 2026-12-07: RF-TEAM G46 (researcher afml-etf-meta) — AFML meta-label triage on the 104 core ETFs (synthetic worlds; real data to 2021-12-31 only for unconditional statistics and the worlds' shape): both primaries meet stop condition 1 (centred power at the halved prior: trend 0/40 and 1/40, fade 3/40 each), so G47 gets no card; G48 runs next; no card, no trial
@@ -3634,6 +3638,68 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
 - Status: COMPLETE (EDA level; waits for the lead's decision)
 
+### 2026-12-07 — RF-TEAM G65: IDEA-074 spec, prior and power (researcher event-flows; no screen, no trial slot)
+- Lead decision on G62: spec (the lead's G65 message; recorded in eda.md §8). Spec
+  `alpha_research/research/signals/auction_cycle_ts_idea074/signal.yaml`, `gate_rules: 2`, `n_trials: 10`
+  (universe {4 ETFs, +SHY, TLT only} × controls {on, off} = 6, + h = 5, + the 3 P7 looks). IEI, IEF, TLT, TIP:
+  −1 on the announced weekdays up to an auction of the ETF's bucket, +1 on the auction session and four after.
+  Controls fixed before any new data read: NaN when the next weekday is among the month's last 3 or first 2,
+  and on the two weekdays before payrolls (BLS calendar rule, 277/279 release days). SHY left out on cost
+  (about 74 turnover a year alone: 371 bp at 5 bp against 39 bp gross at IC 0.03).
+- Code: new research and bundle kind `treasury_auction_calendar` (coupon auctions keyed by the announcement
+  date, 16:00 New York), signal `treasury_auction_cycle` (alpha_research/signals/library/auction_cycle.py), tests
+  (window, announcement cap, overlap, holiday, controls, payroll rule against published dates, truncation).
+- Power: lead table (UP-26 rule set 2, track_a, time_series, power_n7) 0.325 at IC 0.03, matched on the
+  date-clustered breadth the lead set (4,828 dates against track_a's implied about 5,350). Cost-aware, through
+  the real battery on SIMULATED returns (power_check.py / .json, 200 paths per IC): PASS 0.01 at IC 0.03 (0.28
+  at 0.05) at the screen's 5 bp; 0.57 at 1 bp. The IC gate passes in 0.975 of paths; the spanning gate in 0.01
+  (book turnover 95.5 a year, cost 478 bp a year, net Sharpe median −0.18 against gross 0.67). Variants
+  (100 paths): TLT alone without controls 0.30, with controls 0.18, four ETFs without controls 0.01.
+  prior.json records the table's number (the prior tool takes no other for a screen) and its note carries
+  the simulated one.
+- Files: alpha_research/quant_data/research.py, alpha_research/signals/{bundle,spec}.py,
+  alpha_research/signals/library/auction_cycle.py, tests/unit/{test_auction_cycle_signal,test_treasury_auctions,
+  test_signals_truncation}.py, alpha_research/research/signals/auction_cycle_ts_idea074/{signal.yaml,
+  power_check.py,power_check.json,prior.json,precheck.json},
+  knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.md (lead decision line)
+- Status: COMPLETE (spec level; no screen: the simulated pass probability at the screen's cost is under the
+  0.20 a slot needs, so the next step is the lead's)
+
+### 2026-12-07 — G68 (research lead): raw Sharpe against cash opens every strategy report (owner decision DX93)
+- Owner: "对于策略，我们的线是不是定太高了，应该回报 raw sharpe ratio（假设cash interest rate 为基准）".
+  The lead's answer: the line is not what blocks results; too few independent bets do (15 trials, none with
+  enough power). Raw Sharpe against cash also counts plain market exposure: from 2006 to 2025 holding SPY gave
+  0.54, and an equal-weight hold of our ETFs 0.39. So the strategy's raw numbers sit beside a simple hold with
+  the same beta. Owner: "好的" (DX93).
+- Checked first, G6: the quick screen converts DTB3 at / 360 per session (about 70% of the bill rate; PR #199
+  open). The review engine and the conditional screen use / 252. The new line computes its own cash at / 252.
+- Built: `alpha_research/backtests/reporting/raw_sharpe.py`.
+  - Numbers: Sharpe of daily returns over cash, compounded return per year, max drawdown (the start counts
+    as a peak).
+  - Same-beta hold: `cash + β × (SPY − cash)`, with β the slope of the strategy's excess return on SPY's,
+    measured on the same sessions.
+- Where it appears, first under the title. Display only; no gate reads it.
+  - Quick screen `verdict.md` and its research-pack `report.md`: the battery's long-only book, rebuilt with the
+    right cash.
+  - Conditional screen `verdict.md` and pack: the gated book. A signal base says it has no book.
+  - Formal review: `raw_sharpe.json` beside `main_table.json`, read by `02`, `03` and the review pack. Older
+    runs say they predate DX93.
+  - ML results page: every book, from the run's own `rf` column.
+- Read on three recorded screens, nothing written to their folders (Sharpe, return per year, max drawdown):
+
+  | Screen | Long-only book | Same-beta SPY hold |
+  |---|---|---|
+  | IDEA-051 dollar trend | 0.51 · 5.6% · −19.4% | β 0.20: 0.53 · 3.5% · −12.0% |
+  | IDEA-008 BAB | 0.32 · 6.1% · −58.2% | β 0.74: 0.42 · 7.2% · −43.4% |
+  | IDEA-056 seasonality | 0.21 · 4.7% · −61.2% | β 0.88: 0.49 · 9.6% · −50.4% |
+
+  The raw Sharpe is positive, and the same-beta hold beats it on Sharpe each time.
+- Files modified: the module and its tests; `signals/{paper_table,report,screen,condition}.py`;
+  `research_pack/{report,condition_pack,review_pack}.py`; `review/{main_table,pipeline}.py`;
+  `backtests/reporting/{report,professional_report}.py`; `backtests/reporting/ml_deliverable/page.py`; tests;
+  `docs/guides/backtest_output_reference.md`; `docs/plans/2026-12-01_research_team_design.md` (DX93); `CLAUDE.md`.
+- Status: COMPLETE when the PR merges
+
 ### 2026-12-07 — RF-TEAM G70: measured ETF trading costs for the screen (researcher event-flows; build, no screen, no trial)
 - Why: G65 found IDEA-074 passes 0.01 at the screen's flat 5 bp one way and 0.57 at 1 bp; the lead
   (DX54) kept the spec off the trial list as written and asked for measured costs before taking the
@@ -3895,6 +3961,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Run record: the first run computed volatility on the union calendar (a code error against the plan); it was fixed to each root's own sessions and every row re-run; no status changed.
 - Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE (EDA level; lead decision pending)
+
+### 2026-12-07 — RF-TEAM G66: IDEA-067 within-class carry, EDA addendum (researcher ml-lit-basis)
+- The lead ruled G64 "narrow". The card now ranks carry inside each asset class (sketch, statement, thesis and when-it-fails lines rewritten; same economic idea, the source paper's construction). Plan addendum §2c (score, eight checks, reading rule, power-table rule) pushed in 44c46f3 before any value of the new score was computed.
+- Results: 31 roots in six classes (rates drop out: only ZQ scores); 173 months 2011-05 to 2025-09. The trace holds: 26 of 31 roots reach an end in 10% of months, 12-month rank autocorrelation 0.63, 1-month 0.96, within-class momentum overlap 0.25. Within-class weekly bets on the 31 roots: 13.44 (G64's 15.96 was on 39 roots).
+- Power: no table matches. The tables were simulated over 257 non-overlapping periods; this score has 173 months, so the equivalent bets are 13.44 × 173 / 257 = 9.05, under theme104's 10.49: the read is equity12's 0.175, and G64's 0.250 does not count.
+- Failure rows all lean the expected way but are thin (equity_bear 2 months, hiking 12 months on 8 currencies, differences −0.03 to −0.002); post_2021 dispersion ratio 0.98.
+- Recommendation: close (lead decides). Reopens with more independent bets (non-US futures) or a free live source and a prior above 0.020 from new evidence.
+- Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/` (eda_plan.md §2c, checks.py, eda.ipynb, eda.md, eda_results.json, wc_report.json, eda_assets/g66_*), `knowledge/reports/IDEAS.md`
+- Status: COMPLETE (EDA level; lead decision pending)
+
 ## Futures premia (theme futures-premia, G61, DX90-DX92)
 
 ### 2026-12-07 — RF-TEAM G61: COT hedging pressure across commodity and Treasury ETFs (researcher ml-lit-basis)
@@ -3905,3 +3981,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Run record: the grains' pre-1998 codes were joined as the plan allows after P1 showed the same contract; the plan's link label of one row was changed after the run (`who` to `failure:commercial_mix`, label only) so the gate counts the thesis's fifth failure condition.
 - Files: `alpha_research/quant_data/{connectors/cftc_cot.py,pipelines/ingest_cftc_cot.py,verify_cftc_cot.py,spec.py}`, `tests/unit/test_cftc_cot.py`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`, `data/verification/official/positions/cftc_cot/2026-12-07/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/futures-premia/theme.yaml`
 - Status: COMPLETE (EDA level; lead decision and COT sign-off pending)
+
+### 2026-12-07 — RF-TEAM G67: IDEA-075 card and EDA, macro-announcement days across the core ETFs (researcher afml-etf-meta; theme event-flows; no trial)
+- Why: the lead's G67, the second event-flow card (DX92 direction "事件与机械资金流"), candidate (a): the premium for holding risky assets through scheduled FOMC, CPI and payroll releases (Savor & Wilson 2013; Lucca & Moench 2015; Kurov, Wolfe & Gilbert 2021).
+- Card: IDEA-075 with thesis (risk premium; five failure conditions), breadth from the calendar alone (688 announcement sessions and 53,740 day x ETF pairs to 2021-12-31), written prior (0.04 sd per session, IC 0.013), lead power 0.374 at n_trials 11, live sources, not-a-repeat check; theme event-flows.
+- EDA (plan committed 91d13a6 before any data; code 11d3674 before the looks): VIX falls over every kind of announcement session (FOMC -2.2%, t -3.6); rates ETFs 1.2-1.4 times as volatile on announcement days, equity only 1.04; first-component share +0.02 (line +0.03). P7-1 all announcements 0.07 sd, t 2.36; P7-2 FOMC 0.18 sd, t 2.86; P7-3 2015-2021 0.09 sd, t 1.87 (ledger rows 35-37, train to 2021-12-31). Power at the prior 0.33. P8: 35% of FOMC sessions in the month-end window, 33-35% of announcement sessions in IEF's and TLT's pre-auction windows (IDEA-074). DX38: 44 of 104 hold-free (counts only).
+- Verdict: inconclusive by the plan's rule (pressure link short of its line), the premium itself there; recommendation spec on the 30 hold-free equity and commodity ETFs with a month-end control; the lead decides.
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/event-flows/theme.yaml`, `alpha_research/research/STRATEGY_TRACKER.md`
+- Status: COMPLETE (PR open, stacked on #228; the lead merges)

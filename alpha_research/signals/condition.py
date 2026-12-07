@@ -749,6 +749,32 @@ def evaluate_book(
     return book_result(spec, books, bt)
 
 
+def condition_raw_sharpe(
+    gated: Optional[pd.Series],
+    cash: Optional[pd.Series],
+    tr: Optional[pd.DataFrame],
+) -> Dict[str, Any]:
+    """DX93: the gated book against cash, beside a same-beta SPY hold (display only).
+
+    ``gated``: the gated book's daily total returns (cash leg included); None for a
+    signal base, which reads IC and has no book. ``tr``: total-return closes holding SPY.
+    """
+    from alpha_research.backtests.reporting import raw_sharpe as rs
+
+    if gated is None:
+        return rs.unavailable(
+            "gated signal", "a signal-base conditional screen reads IC, not a book"
+        )
+    spy = (
+        tr["SPY"].ffill().pct_change(fill_method=None)
+        if tr is not None and "SPY" in tr.columns
+        else None
+    )
+    return rs.raw_sharpe_line(
+        gated, cash, spy, book="gated book, next-open fills, net of costs"
+    )
+
+
 def condition_checks(primary: Dict[str, Any], fdr: Dict[str, Any]) -> Dict[str, Any]:
     """The two pass conditions: BH-adjusted p within the screen gate, and a positive delta."""
     p_max = load_factory_config().quick_screen_p_max()
@@ -946,7 +972,21 @@ def condition(
     (out / "condition_eval.json").write_text(
         json.dumps(result, indent=2, default=_json)
     )
-    (out / "verdict.md").write_text(render_condition(spec, result))
+    raw: Optional[List[str]] = None
+    try:  # DX93: raw Sharpe against cash opens verdict.md; display only
+        from alpha_research.backtests.reporting.raw_sharpe import render_markdown
+
+        bt = parts.get("backtests") if manifest is None else None
+        raw = render_markdown(
+            condition_raw_sharpe(
+                bt["results"]["gated"].daily_returns if bt else None,
+                bt["rf"] if bt else None,
+                bundle.etf("tr_index") if bt else None,
+            )
+        )
+    except Exception as exc:  # noqa: BLE001 — a display line never fails a run
+        log.error("raw Sharpe line failed: %s", exc)
+    (out / "verdict.md").write_text(render_condition(spec, result, raw))
     if manifest is None:  # WP-2.8: the research pack's saved stages (book base)
         try:
             from alpha_research.research_pack.condition_pack import (
@@ -999,12 +1039,16 @@ def condition_summary(result: Dict[str, Any]) -> str:
     )
 
 
-def render_condition(spec: ConditionSpec, r: Dict[str, Any]) -> str:
+def render_condition(
+    spec: ConditionSpec, r: Dict[str, Any], raw: Optional[List[str]] = None
+) -> str:
+    """``raw``: the raw-Sharpe-against-cash lines (DX93), placed first, under the title."""
     p, c = r["primary"], r["checks"]
     mark = {True: "pass", False: "**fail**"}
     lines = [
         f"# Conditional screen — `{spec.condition_id}`: **{r['verdict']}**",
         "",
+        *(raw or []),
         f"Y = {spec.base.kind} `{r['base'].get('signal_id') or r['family']}` · family "
         f"`{r['family']}` · X = {', '.join(s.signal for s in spec.conditioner.signals)} "
         f"({spec.conditioner.combine}) · rule `{spec.conditioner.rule.type}` · spec "
