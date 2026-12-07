@@ -371,7 +371,8 @@ def test_every_screen_rule_set_in_the_config_has_a_power_table(live_factory_conf
         for universe in pr.UNIVERSES:
             for scope in pr.SCOPES:
                 grid = t[("screen", universe, scope)]
-                assert [ic for ic, _ in grid] == [0.0, 0.02, 0.03, 0.05, 0.08]
+                # every table has the no-edge row and IC 0.02-0.05 (set 3 stops at 0.05)
+                assert {0.0, 0.02, 0.03, 0.05} <= {ic for ic, _ in grid}
                 for _, values in grid:
                     assert set(values) == {"power", "power_n3", "power_n7"}
                     assert all(0.0 <= v <= 1.0 for v in values.values())
@@ -599,7 +600,7 @@ def test_the_power_command_reads_the_current_rule_set(
         "time_series",
     ]
     assert main(args + ["--ic", "0.03"]) == 0
-    assert "UP-26 rule set 2 screen table" in capsys.readouterr().out
+    assert "UP-29 rule set 3 screen table" in capsys.readouterr().out
     assert main(args + ["--ic", "0.03", "--gate-rules", "1"]) == 0
     assert "UP-8 screen table" in capsys.readouterr().out
     assert main(args + ["--ic", "0.03", "--gate-rules", "4"]) == 1

@@ -2574,7 +2574,7 @@ class TestRuleSetPowerTable:
             ("other_p_limit", "p limit other than 0.067"),
             ("long_biased", "long-biased study"),
             ("same_cell_twice", "is in both a and b"),
-            ("not_defined", "defines no screen rule set 3"),
+            ("not_defined", "defines no screen rule set 4"),
             ("no_study", "no saved study"),
             ("no_screens", "no screen rows"),
         ],
@@ -2607,7 +2607,7 @@ class TestRuleSetPowerTable:
             names = ["a", "b"]
         elif case == "not_defined":
             self.study(root, "a", "time_series")
-            version = 3
+            version = 4
         elif case == "no_screens":
             self.study(root, "a", "time_series", rows=[])
         out = tmp_path / "refused.md"
