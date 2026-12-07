@@ -18,7 +18,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Power scout round 2: momentum and the 52-week high ranked within asset class](2026-12-03_power_scout_within_class/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_power_scout_within_class/report.md) | [IDEA-072](../reports/IDEAS.md#idea-072) |
 | [Drift in the screen's baseline comparison: a case for the owner (G45)](2026-12-03_screen_baseline_drift/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_screen_baseline_drift/report.md) | — |
 | [US single-stock cross-section: scoping](2026-12-03_us_stocks_scoping/) | 2026-12-03 | complete | 2021-12-31 | [report.md](2026-12-03_us_stocks_scoping/report.md) | — |
-| [EDA: carry across futures classes (39 CME roots)](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_cross_asset_carry/eda_plan.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
+| [EDA: carry across futures classes (39 CME roots)](2026-12-02_eda_cross_asset_carry/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_cross_asset_carry/eda.md) | [IDEA-067](../reports/IDEAS.md#idea-067) |
 | [EDA: IDEA-066, a bear-state gate on basket momentum](2026-12-02_eda_idea066_bear_gate_momentum/) | 2026-12-02 | complete | 2025-09-30 | [eda.md](2026-12-02_eda_idea066_bear_gate_momentum/eda.md) | [IDEA-066](../reports/IDEAS.md#idea-066) |
 | [EDA: IDEA-068, linked baskets lead the laggard](2026-12-02_eda_idea068_linked_baskets/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea068_linked_baskets/eda_plan.md) | [IDEA-068](../reports/IDEAS.md#idea-068) |
 | [EDA: IDEA-069, calendar seasons repeat across baskets](2026-12-02_eda_idea069_calendar_seasonality/) | 2026-12-02 | active | 2025-09-30 | [eda_plan.md](2026-12-02_eda_idea069_calendar_seasonality/eda_plan.md) | [IDEA-069](../reports/IDEAS.md#idea-069) |
@@ -194,11 +194,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: carry across futures classes (39 CME roots)
 
-`2026-12-02_eda_cross_asset_carry` · active · data to 2025-09-30
+`2026-12-02_eda_cross_asset_carry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-067 mechanism hold up in the data, link by link?
-- **Verdict**: —
-- **Next step**: plan amended 2026-12-07 (G64) to the 39 roots before any data run; run the checks and the power levers
+- **Verdict**: chain supported on 32 scoreable roots of 39; the pooled read stays 0.175; ranking within asset class gives 15.96 weekly bets (theme104 line 10.49, read 0.250) but keeps 22% of the current score; recommend narrow (a within-class carry score, a new spec definition the lead decides)
+- **Next step**: lead decides narrow (within-class carry) or close; futures specs still wait for a free live source
 
 | Input | From | Check |
 |---|---|---|
