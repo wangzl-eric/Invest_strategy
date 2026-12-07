@@ -25,26 +25,34 @@ from typing import Any, Mapping, Optional
 import pandas as pd
 import yaml
 from pandas.tseries.holiday import (
+    MO,
     AbstractHolidayCalendar,
+    EasterMonday,
     GoodFriday,
     Holiday,
+    USColumbusDay,
     USLaborDay,
     USMartinLutherKingJr,
     USMemorialDay,
     USPresidentsDay,
     USThanksgivingDay,
     nearest_workday,
+    next_monday,
+    next_monday_or_tuesday,
     sunday_to_monday,
 )
-from pandas.tseries.offsets import CustomBusinessDay
+from pandas.tseries.offsets import CustomBusinessDay, DateOffset
 
 CONTRACTS_YAML = Path(__file__).with_name("contracts.yaml")
 MONTH_CODES = "FGHJKMNQUVXZ"
 ROLL_ANCHORS = ("last_trade", "first_notice")
 ROLL_TRIGGERS = ("open_interest", "volume")
+# A root may start with a digit (CME currency roots: 6E, 6J, 6M).
 _SYMBOL = re.compile(
-    rf"^(?P<root>[A-Z][A-Z0-9]*?)(?P<code>[{MONTH_CODES}])(?P<year>\d{{1,2}})$"
+    rf"^(?P<root>[A-Z0-9][A-Z0-9]*?)(?P<code>[{MONTH_CODES}])(?P<year>\d{{1,2}})$"
 )
+#: Lake universe of the signed-off 15-root chain; other roots name theirs in the YAML.
+DEFAULT_LAKE_UNIVERSE = "cme"
 
 
 class CMEHolidayCalendar(AbstractHolidayCalendar):
@@ -72,6 +80,45 @@ class CMEHolidayCalendar(AbstractHolidayCalendar):
 
 CME_HOLIDAYS = CMEHolidayCalendar()
 BDAY = CustomBusinessDay(calendar=CME_HOLIDAYS)
+
+
+class USBankHolidayCalendar(CMEHolidayCalendar):
+    """CME holidays plus the US bank holidays CME trades through (Columbus, Veterans).
+
+    CME currency futures stop trading a set number of *bank* business days before
+    the third Wednesday, so Columbus Day moves an October expiry back to Friday.
+    """
+
+    rules = CMEHolidayCalendar.rules + [
+        USColumbusDay,
+        Holiday("VeteransDay", month=11, day=11, observance=sunday_to_monday),
+    ]
+
+
+class UKHolidayCalendar(AbstractHolidayCalendar):
+    """England and Wales bank holidays (ICE Futures Europe), rule-based.
+
+    Ad-hoc days (royal weddings, jubilees, the 2022 state funeral) are left out:
+    none falls on a Brent expiry date between 2010 and 2026.
+    """
+
+    rules = [
+        Holiday("NewYearsDay", month=1, day=1, observance=next_monday),
+        GoodFriday,
+        EasterMonday,
+        Holiday("EarlyMay", month=5, day=1, offset=DateOffset(weekday=MO(1))),
+        Holiday("SpringBank", month=5, day=31, offset=DateOffset(weekday=MO(-1))),
+        Holiday("SummerBank", month=8, day=31, offset=DateOffset(weekday=MO(-1))),
+        Holiday("Christmas", month=12, day=25, observance=next_monday),
+        Holiday("BoxingDay", month=12, day=26, observance=next_monday_or_tuesday),
+    ]
+
+
+BANK_BDAY = CustomBusinessDay(calendar=USBankHolidayCalendar())
+UK_BDAY = CustomBusinessDay(calendar=UKHolidayCalendar())
+#: ICE moved Brent expiry to the last business day of the second prior month from
+#: the March 2016 contract; earlier contracts used the 15-days-before rule.
+_BRENT_NEW_RULE_FROM = (2016, 3)
 
 
 def _month_start(year: int, month: int, offset: int = 0) -> pd.Timestamp:
@@ -114,7 +161,65 @@ def last_trade_date(rule: Mapping[str, Any], year: int, month: int) -> pd.Timest
         return _bdays_in_month(year, month)[-1] - int(rule["n"]) * BDAY
     if kind == "bday_before_third_wednesday":
         return _nth_weekday(year, month, 2, 3, int(rule["month_offset"])) - BDAY
+    if kind == "nth_weekday":
+        day = _nth_weekday(
+            year,
+            month,
+            int(rule["weekday"]),
+            int(rule["n"]),
+            int(rule.get("month_offset", 0)),
+        )
+        bdays = int(rule.get("bdays_before", 0))
+        bday = BANK_BDAY if rule.get("bank_holidays") else BDAY
+        return day - bdays * bday if bdays else _rollback(day)
+    if kind == "nth_bday":
+        return _bdays_in_month(year, month, int(rule.get("month_offset", 0)))[
+            int(rule["n"]) - 1
+        ]
+    if kind == "last_weekday":
+        start = _month_start(year, month)
+        days = pd.date_range(start, start + pd.offsets.MonthEnd(0), freq="D")
+        return _rollback(days[days.weekday == int(rule["weekday"])][-1])
+    if kind == "ice_brent":
+        return _ice_brent(year, month)
+    if kind == "cme_feeder_cattle":
+        return _feeder_cattle(year, month)
     raise ValueError(f"unknown last_trade rule {kind!r}")
+
+
+def _ice_brent(year: int, month: int) -> pd.Timestamp:
+    """ICE Brent expiry (CME BZ settles on it), London business days.
+
+    From March 2016: the last business day of the second month before delivery,
+    or the business day before that when it is the business day preceding New
+    Year's Day (so every February contract stops one day early). Before: the
+    business day before the 15th day prior to the delivery month's first day,
+    that 15th day rolled back to a business day.
+    """
+    if (year, month) >= _BRENT_NEW_RULE_FROM:
+        start = _month_start(year, month, -2)
+        last = UK_BDAY.rollback(start + pd.offsets.MonthEnd(0))
+        return last - UK_BDAY if last.month == 12 else last
+    fifteenth = UK_BDAY.rollback(pd.Timestamp(year, month, 1) - pd.Timedelta(days=15))
+    return fifteenth - UK_BDAY
+
+
+def _feeder_cattle(year: int, month: int) -> pd.Timestamp:
+    """CME Feeder Cattle: the last Thursday of the month (November: the Thursday
+    before Thanksgiving), moved a week earlier while it or any of the four weekdays
+    before it is a holiday (Good Friday, Memorial Day)."""
+    if month == 11:
+        day = _nth_weekday(year, 11, 3, 4) - pd.Timedelta(days=7)
+    else:
+        start = _month_start(year, month)
+        days = pd.date_range(start, start + pd.offsets.MonthEnd(0), freq="D")
+        day = days[days.weekday == 3][-1]
+    holidays = set(CME_HOLIDAYS.holidays(day - pd.Timedelta(days=60), day))
+    while any(
+        d in holidays for d in pd.bdate_range(end=day, periods=5)
+    ):  # the day itself and the four weekdays before it
+        day -= pd.Timedelta(days=7)
+    return day
 
 
 @dataclass(frozen=True)
@@ -142,6 +247,13 @@ class ContractSpec:
     in_lake: bool
     micro_of: Optional[str] = None
     data_start: Optional[pd.Timestamp] = None
+    #: lake universe of the chain that holds this root (``databento/futures_chain/<it>/1d``)
+    lake_universe: str = DEFAULT_LAKE_UNIVERSE
+
+    @property
+    def chain_dataset(self) -> str:
+        """Lake slug of the daily chain that holds this root."""
+        return f"databento/futures_chain/{self.lake_universe}/1d"
 
     def is_active(self, month_code: str) -> bool:
         return month_code in self.active_months
@@ -249,9 +361,17 @@ def get_spec(root: str) -> ContractSpec:
         ) from None
 
 
-def lake_roots() -> list[str]:
-    """Roots held in the Databento chain (spec-only micros excluded)."""
-    return [root for root, spec in load_specs().items() if spec.in_lake]
+def lake_roots(universe: Optional[str] = None) -> list[str]:
+    """Roots held in a Databento chain (spec-only micros excluded).
+
+    ``universe`` keeps the roots of one lake universe (``cme``, ``cme_ext``); the
+    default lists every chain.
+    """
+    return [
+        root
+        for root, spec in load_specs().items()
+        if spec.in_lake and (universe is None or spec.lake_universe == universe)
+    ]
 
 
 __all__ = [
@@ -259,6 +379,7 @@ __all__ = [
     "CME_HOLIDAYS",
     "CONTRACTS_YAML",
     "ContractSpec",
+    "DEFAULT_LAKE_UNIVERSE",
     "MONTH_CODES",
     "contract_id",
     "contract_month",

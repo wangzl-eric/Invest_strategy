@@ -333,14 +333,25 @@ def _read_futures_returns(ids, start, end, settings) -> pd.DataFrame:
     return _long(df, "root", KINDS["futures_returns"].fields)
 
 
+def _chain_inputs(ids: Sequence[str]) -> list[str]:
+    """The daily chain that holds each root (``cme``, ``cme_ext`` or ``cme_fx``, from its spec)."""
+    from alpha_research.quant_data.futures.spec import get_spec
+
+    out: list[str] = []
+    for i in ids:
+        chain = get_spec(i.upper()).chain_dataset
+        if chain not in out:
+            out.append(chain)
+    return out
+
+
 def _futures_returns_inputs(ids: Sequence[str]) -> tuple[str, ...]:
-    """The CME chain gates every root; EIA history gates the roots that splice it."""
+    """The chain that holds each root gates it; EIA history gates the roots that
+    splice it."""
     from alpha_research.quant_data.futures.returns import EIA_ONLY, EIA_SPLICE
 
     ids = [i.upper() for i in ids]
-    out = []
-    if any(i not in EIA_ONLY for i in ids):
-        out.append("databento/futures_chain/cme/1d")
+    out = _chain_inputs([i for i in ids if i not in EIA_ONLY])
     if any(i in EIA_SPLICE + EIA_ONLY for i in ids):
         out.append("eia/futures_chain/nymex_energy_nearby/1d")
     return tuple(out)
@@ -371,7 +382,7 @@ KINDS: Dict[str, Kind] = {
     ),
     "futures_curve": Kind(
         reader=_read_futures_curve,
-        datasets=lambda ids: ("databento/futures_chain/cme/1d",),
+        datasets=lambda ids: tuple(_chain_inputs(ids)),
         fields=("carry", "slope", "curvature", "roll_yield"),
     ),
     "futures_returns": Kind(

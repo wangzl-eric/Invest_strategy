@@ -1,0 +1,995 @@
+{
+ "note": "descriptive; 0 predictive looks; cme_ext and cme_fx data NOT signed off",
+ "windows": {
+  "bets_and_power": "2010-07-01..2021-12-31",
+  "coverage": "..2025-09-30"
+ },
+ "late_starters": [
+  "KE",
+  "RTY",
+  "SDA",
+  "SR3",
+  "TN"
+ ],
+ "sets": {
+  "a_idea065_8": [
+   "CL",
+   "NG",
+   "GC",
+   "SI",
+   "HG",
+   "ZC",
+   "ZS",
+   "ZW"
+  ],
+  "b_cme15": [
+   "CL",
+   "NG",
+   "GC",
+   "SI",
+   "HG",
+   "ZC",
+   "ZS",
+   "ZW",
+   "ES",
+   "NQ",
+   "ZN",
+   "ZQ"
+  ],
+  "c_commodities": [
+   "CL",
+   "NG",
+   "HO",
+   "RB",
+   "GC",
+   "SI",
+   "HG",
+   "ZC",
+   "ZS",
+   "ZW",
+   "BZ",
+   "PL",
+   "PA",
+   "ZM",
+   "ZL",
+   "ZO",
+   "ZR",
+   "LE",
+   "HE",
+   "GF"
+  ],
+  "d_all": [
+   "CL",
+   "NG",
+   "HO",
+   "RB",
+   "GC",
+   "SI",
+   "HG",
+   "ZC",
+   "ZS",
+   "ZW",
+   "ES",
+   "NQ",
+   "ZN",
+   "ZQ",
+   "BZ",
+   "PL",
+   "PA",
+   "ZM",
+   "ZL",
+   "ZO",
+   "ZR",
+   "LE",
+   "HE",
+   "GF",
+   "6E",
+   "6J",
+   "6B",
+   "6A",
+   "6C",
+   "6S",
+   "6N",
+   "6M",
+   "ZT",
+   "ZF",
+   "ZB",
+   "UB",
+   "YM",
+   "EMD",
+   "NKD"
+  ],
+  "e_agriculture": [
+   "ZC",
+   "ZS",
+   "ZW",
+   "ZM",
+   "ZL",
+   "ZO",
+   "ZR"
+  ],
+  "e_energy": [
+   "CL",
+   "NG",
+   "HO",
+   "RB",
+   "BZ"
+  ],
+  "e_equity": [
+   "ES",
+   "NQ",
+   "YM",
+   "EMD",
+   "NKD"
+  ],
+  "e_fx": [
+   "6E",
+   "6J",
+   "6B",
+   "6A",
+   "6C",
+   "6S",
+   "6N",
+   "6M"
+  ],
+  "e_livestock": [
+   "LE",
+   "HE",
+   "GF"
+  ],
+  "e_metals": [
+   "GC",
+   "SI",
+   "HG",
+   "PL",
+   "PA"
+  ],
+  "e_rates": [
+   "ZN",
+   "ZQ",
+   "ZT",
+   "ZF",
+   "ZB",
+   "UB"
+  ]
+ },
+ "R1_coverage": [
+  {
+   "root": "CL",
+   "asset_class": "energy",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3886,
+   "carry_share": 0.993,
+   "median_held_oi": 338025.0,
+   "rolls_per_year": 12.08,
+   "late_starter": false
+  },
+  {
+   "root": "NG",
+   "asset_class": "energy",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3885,
+   "carry_share": 0.993,
+   "median_held_oi": 249938.0,
+   "rolls_per_year": 12.02,
+   "late_starter": false
+  },
+  {
+   "root": "HO",
+   "asset_class": "energy",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3936,
+   "carry_share": 0.98,
+   "median_held_oi": 91598.0,
+   "rolls_per_year": 12.02,
+   "late_starter": false
+  },
+  {
+   "root": "RB",
+   "asset_class": "energy",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3937,
+   "carry_share": 0.98,
+   "median_held_oi": 107854.0,
+   "rolls_per_year": 12.02,
+   "late_starter": false
+  },
+  {
+   "root": "GC",
+   "asset_class": "metals",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3884,
+   "carry_share": 0.969,
+   "median_held_oi": 319047.0,
+   "rolls_per_year": 6.01,
+   "late_starter": false
+  },
+  {
+   "root": "SI",
+   "asset_class": "metals",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3884,
+   "carry_share": 0.809,
+   "median_held_oi": 108582.0,
+   "rolls_per_year": 5.03,
+   "late_starter": false
+  },
+  {
+   "root": "HG",
+   "asset_class": "metals",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3885,
+   "carry_share": 0.809,
+   "median_held_oi": 108488.0,
+   "rolls_per_year": 5.03,
+   "late_starter": false
+  },
+  {
+   "root": "ZC",
+   "asset_class": "agriculture",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3891,
+   "carry_share": 0.992,
+   "median_held_oi": 636534.0,
+   "rolls_per_year": 5.03,
+   "late_starter": false
+  },
+  {
+   "root": "ZS",
+   "asset_class": "agriculture",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3903,
+   "carry_share": 0.94,
+   "median_held_oi": 315668.0,
+   "rolls_per_year": 4.96,
+   "late_starter": false
+  },
+  {
+   "root": "ZW",
+   "asset_class": "agriculture",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3891,
+   "carry_share": 0.992,
+   "median_held_oi": 205056.0,
+   "rolls_per_year": 5.03,
+   "late_starter": false
+  },
+  {
+   "root": "ES",
+   "asset_class": "equity",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3938,
+   "carry_share": 0.933,
+   "median_held_oi": 2650088.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "NQ",
+   "asset_class": "equity",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3909,
+   "carry_share": 0.939,
+   "median_held_oi": 263276.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "RTY",
+   "asset_class": "equity",
+   "chain": "cme",
+   "first_return": "2017-07-11",
+   "sessions_to_cutoff": 2096,
+   "carry_share": 0.941,
+   "median_held_oi": 478108.0,
+   "rolls_per_year": 4.01,
+   "late_starter": true
+  },
+  {
+   "root": "SDA",
+   "asset_class": "equity",
+   "chain": "cme",
+   "first_return": "2015-11-17",
+   "sessions_to_cutoff": 2490,
+   "carry_share": 0.997,
+   "median_held_oi": 52534.0,
+   "rolls_per_year": 1.01,
+   "late_starter": true
+  },
+  {
+   "root": "ZN",
+   "asset_class": "rates",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3867,
+   "carry_share": 0.727,
+   "median_held_oi": 3193071.0,
+   "rolls_per_year": 3.98,
+   "late_starter": false
+  },
+  {
+   "root": "ZQ",
+   "asset_class": "rates",
+   "chain": "cme",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3938,
+   "carry_share": 0.98,
+   "median_held_oi": 197881.0,
+   "rolls_per_year": 12.02,
+   "late_starter": false
+  },
+  {
+   "root": "SR3",
+   "asset_class": "rates",
+   "chain": "cme",
+   "first_return": "2018-05-07",
+   "sessions_to_cutoff": 1862,
+   "carry_share": 1.0,
+   "median_held_oi": 287330.0,
+   "rolls_per_year": 4.05,
+   "late_starter": true
+  },
+  {
+   "root": "BZ",
+   "asset_class": "energy",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3911,
+   "carry_share": 0.986,
+   "median_held_oi": 22362.0,
+   "rolls_per_year": 12.08,
+   "late_starter": false
+  },
+  {
+   "root": "PL",
+   "asset_class": "metals",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3886,
+   "carry_share": 0.643,
+   "median_held_oi": 58356.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "PA",
+   "asset_class": "metals",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3886,
+   "carry_share": 0.642,
+   "median_held_oi": 19914.0,
+   "rolls_per_year": 3.98,
+   "late_starter": false
+  },
+  {
+   "root": "KE",
+   "asset_class": "agriculture",
+   "chain": "cme_ext",
+   "first_return": "2013-12-17",
+   "sessions_to_cutoff": 2991,
+   "carry_share": 0.992,
+   "median_held_oi": 115462.0,
+   "rolls_per_year": 5.01,
+   "late_starter": true
+  },
+  {
+   "root": "ZM",
+   "asset_class": "agriculture",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3911,
+   "carry_share": 0.987,
+   "median_held_oi": 146752.0,
+   "rolls_per_year": 8.1,
+   "late_starter": false
+  },
+  {
+   "root": "ZL",
+   "asset_class": "agriculture",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3911,
+   "carry_share": 0.987,
+   "median_held_oi": 158638.0,
+   "rolls_per_year": 8.1,
+   "late_starter": false
+  },
+  {
+   "root": "ZO",
+   "asset_class": "agriculture",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3890,
+   "carry_share": 0.992,
+   "median_held_oi": 4479.0,
+   "rolls_per_year": 5.03,
+   "late_starter": false
+  },
+  {
+   "root": "ZR",
+   "asset_class": "agriculture",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3896,
+   "carry_share": 0.991,
+   "median_held_oi": 7695.0,
+   "rolls_per_year": 6.01,
+   "late_starter": false
+  },
+  {
+   "root": "LE",
+   "asset_class": "livestock",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3891,
+   "carry_share": 0.99,
+   "median_held_oi": 132451.0,
+   "rolls_per_year": 6.01,
+   "late_starter": false
+  },
+  {
+   "root": "HE",
+   "asset_class": "livestock",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3898,
+   "carry_share": 0.988,
+   "median_held_oi": 88329.0,
+   "rolls_per_year": 8.1,
+   "late_starter": false
+  },
+  {
+   "root": "GF",
+   "asset_class": "livestock",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3857,
+   "carry_share": 0.999,
+   "median_held_oi": 18904.0,
+   "rolls_per_year": 8.03,
+   "late_starter": false
+  },
+  {
+   "root": "6E",
+   "asset_class": "fx",
+   "chain": "cme_fx",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3869,
+   "carry_share": 0.996,
+   "median_held_oi": 455948.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "6J",
+   "asset_class": "fx",
+   "chain": "cme_fx",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3869,
+   "carry_share": 0.996,
+   "median_held_oi": 189126.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "6B",
+   "asset_class": "fx",
+   "chain": "cme_fx",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3869,
+   "carry_share": 0.996,
+   "median_held_oi": 187062.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "6A",
+   "asset_class": "fx",
+   "chain": "cme_fx",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3869,
+   "carry_share": 0.996,
+   "median_held_oi": 139258.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "6C",
+   "asset_class": "fx",
+   "chain": "cme_fx",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3855,
+   "carry_share": 1.0,
+   "median_held_oi": 133688.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "6S",
+   "asset_class": "fx",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3856,
+   "carry_share": 0.952,
+   "median_held_oi": 48801.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "6N",
+   "asset_class": "fx",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3856,
+   "carry_share": 0.952,
+   "median_held_oi": 38897.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "6M",
+   "asset_class": "fx",
+   "chain": "cme_fx",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3879,
+   "carry_share": 0.994,
+   "median_held_oi": 147228.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "ZT",
+   "asset_class": "rates",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3889,
+   "carry_share": 0.611,
+   "median_held_oi": 1721305.0,
+   "rolls_per_year": 3.98,
+   "late_starter": false
+  },
+  {
+   "root": "ZF",
+   "asset_class": "rates",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3889,
+   "carry_share": 0.611,
+   "median_held_oi": 3091638.0,
+   "rolls_per_year": 3.98,
+   "late_starter": false
+  },
+  {
+   "root": "ZB",
+   "asset_class": "rates",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3867,
+   "carry_share": 0.727,
+   "median_held_oi": 806029.0,
+   "rolls_per_year": 3.98,
+   "late_starter": false
+  },
+  {
+   "root": "UB",
+   "asset_class": "rates",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3867,
+   "carry_share": 0.727,
+   "median_held_oi": 845956.0,
+   "rolls_per_year": 3.98,
+   "late_starter": false
+  },
+  {
+   "root": "TN",
+   "asset_class": "rates",
+   "chain": "cme_ext",
+   "first_return": "2016-01-12",
+   "sessions_to_cutoff": 2447,
+   "carry_share": 0.728,
+   "median_held_oi": 969838.0,
+   "rolls_per_year": 4.01,
+   "late_starter": true
+  },
+  {
+   "root": "YM",
+   "asset_class": "equity",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3913,
+   "carry_share": 0.939,
+   "median_held_oi": 95332.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "EMD",
+   "asset_class": "equity",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3974,
+   "carry_share": 0.924,
+   "median_held_oi": 80149.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  },
+  {
+   "root": "NKD",
+   "asset_class": "equity",
+   "chain": "cme_ext",
+   "first_return": "2010-06-08",
+   "sessions_to_cutoff": 3857,
+   "carry_share": 0.952,
+   "median_held_oi": 29046.0,
+   "rolls_per_year": 4.05,
+   "late_starter": false
+  }
+ ],
+ "R2_bets": {
+  "a_idea065_8": {
+   "weekly": {
+    "roots": 8,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 4.67,
+    "bets_xs": 4.94,
+    "yardstick_raw": 7.91,
+    "yardstick_xs": 6.93,
+    "mean_pair_corr": 0.25
+   },
+   "monthly": {
+    "roots": 8,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 4.64,
+    "bets_xs": 4.71,
+    "yardstick_raw": 7.61,
+    "yardstick_xs": 6.69,
+    "mean_pair_corr": 0.232
+   }
+  },
+  "b_cme15": {
+   "weekly": {
+    "roots": 12,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 6.33,
+    "bets_xs": 6.77,
+    "yardstick_raw": 11.78,
+    "yardstick_xs": 10.82,
+    "mean_pair_corr": 0.155
+   },
+   "monthly": {
+    "roots": 12,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 6.16,
+    "bets_xs": 6.22,
+    "yardstick_raw": 11.12,
+    "yardstick_xs": 10.25,
+    "mean_pair_corr": 0.131
+   }
+  },
+  "c_commodities": {
+   "weekly": {
+    "roots": 20,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 7.01,
+    "bets_xs": 9.46,
+    "yardstick_raw": 19.38,
+    "yardstick_xs": 18.44,
+    "mean_pair_corr": 0.235
+   },
+   "monthly": {
+    "roots": 20,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 6.98,
+    "bets_xs": 8.58,
+    "yardstick_raw": 17.59,
+    "yardstick_xs": 16.8,
+    "mean_pair_corr": 0.2
+   }
+  },
+  "d_all": {
+   "weekly": {
+    "roots": 39,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 8.66,
+    "bets_xs": 10.37,
+    "yardstick_raw": 36.68,
+    "yardstick_xs": 35.8,
+    "mean_pair_corr": 0.167
+   },
+   "monthly": {
+    "roots": 39,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 7.49,
+    "bets_xs": 8.76,
+    "yardstick_raw": 30.55,
+    "yardstick_xs": 29.93,
+    "mean_pair_corr": 0.146
+   }
+  },
+  "e_agriculture": {
+   "weekly": {
+    "roots": 7,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 3.26,
+    "bets_xs": 4.62,
+    "yardstick_raw": 6.93,
+    "yardstick_xs": 5.95,
+    "mean_pair_corr": 0.401
+   },
+   "monthly": {
+    "roots": 7,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 3.03,
+    "bets_xs": 4.47,
+    "yardstick_raw": 6.71,
+    "yardstick_xs": 5.78,
+    "mean_pair_corr": 0.426
+   }
+  },
+  "e_energy": {
+   "weekly": {
+    "roots": 5,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 1.76,
+    "bets_xs": 1.65,
+    "yardstick_raw": 4.97,
+    "yardstick_xs": 3.98,
+    "mean_pair_corr": 0.576
+   },
+   "monthly": {
+    "roots": 5,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 1.78,
+    "bets_xs": 1.6,
+    "yardstick_raw": 4.85,
+    "yardstick_xs": 3.9,
+    "mean_pair_corr": 0.545
+   }
+  },
+  "e_equity": {
+   "weekly": {
+    "roots": 5,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 1.37,
+    "bets_xs": 2.32,
+    "yardstick_raw": 4.97,
+    "yardstick_xs": 3.98,
+    "mean_pair_corr": 0.807
+   },
+   "monthly": {
+    "roots": 5,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 1.47,
+    "bets_xs": 2.3,
+    "yardstick_raw": 4.87,
+    "yardstick_xs": 3.91,
+    "mean_pair_corr": 0.764
+   }
+  },
+  "e_fx": {
+   "weekly": {
+    "roots": 8,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 3.36,
+    "bets_xs": 4.72,
+    "yardstick_raw": 7.9,
+    "yardstick_xs": 6.92,
+    "mean_pair_corr": 0.393
+   },
+   "monthly": {
+    "roots": 8,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 2.79,
+    "bets_xs": 4.99,
+    "yardstick_raw": 7.59,
+    "yardstick_xs": 6.68,
+    "mean_pair_corr": 0.475
+   }
+  },
+  "e_livestock": {
+   "weekly": {
+    "roots": 3,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 1.91,
+    "bets_xs": 1.32,
+    "yardstick_raw": 2.99,
+    "yardstick_xs": 2.0,
+    "mean_pair_corr": 0.456
+   },
+   "monthly": {
+    "roots": 3,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 1.95,
+    "bets_xs": 1.31,
+    "yardstick_raw": 2.96,
+    "yardstick_xs": 1.98,
+    "mean_pair_corr": 0.426
+   }
+  },
+  "e_metals": {
+   "weekly": {
+    "roots": 5,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 2.19,
+    "bets_xs": 3.13,
+    "yardstick_raw": 4.97,
+    "yardstick_xs": 3.98,
+    "mean_pair_corr": 0.548
+   },
+   "monthly": {
+    "roots": 5,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 2.32,
+    "bets_xs": 2.91,
+    "yardstick_raw": 4.86,
+    "yardstick_xs": 3.9,
+    "mean_pair_corr": 0.515
+   }
+  },
+  "e_rates": {
+   "weekly": {
+    "roots": 6,
+    "periods": 601,
+    "first": "2010-07-07",
+    "last": "2022-01-05",
+    "bets_raw": 1.76,
+    "bets_xs": 1.92,
+    "yardstick_raw": 5.95,
+    "yardstick_xs": 4.96,
+    "mean_pair_corr": 0.622
+   },
+   "monthly": {
+    "roots": 6,
+    "periods": 138,
+    "first": "2010-07-31",
+    "last": "2021-12-31",
+    "bets_raw": 1.7,
+    "bets_xs": 1.92,
+    "yardstick_raw": 5.78,
+    "yardstick_xs": 4.84,
+    "mean_pair_corr": 0.662
+   }
+  }
+ },
+ "R3_carry": {
+  "b_cme15": {
+   "months": 139,
+   "median_roots_with_carry": 12.0,
+   "median_xs_sd": 0.0928,
+   "between_class_share": 0.541
+  },
+  "d_all": {
+   "months": 139,
+   "median_roots_with_carry": 39.0,
+   "median_xs_sd": 0.1463,
+   "between_class_share": 0.276
+  }
+ },
+ "R4_power": {
+  "ic": 0.02,
+  "n_trials": 9,
+  "lead_power": {
+   "equity12": "0.175  UP-26 rule set 2 screen table, equity12, cross_sectional: power_n7 at IC 0.02 = 0.175 (linear between studied ICs); n_trials 9 is past the largest studied count (7), so power_n7 overstates power",
+   "track_a": "0.175  UP-26 rule set 2 screen table, track_a, cross_sectional: power_n7 at IC 0.02 = 0.175 (linear between studied ICs); n_trials 9 is past the largest studied count (7), so power_n7 overstates power",
+   "theme104": "0.250  UP-26 rule set 2 screen table, theme104, cross_sectional: power_n7 at IC 0.02 = 0.250 (linear between studied ICs); n_trials 9 is past the largest studied count (7), so power_n7 overstates power"
+  },
+  "studied_xs_bets": {
+   "track_a": 4.96,
+   "equity12": 5.14,
+   "theme104": 10.49
+  },
+  "a_idea065_8": {
+   "names": 8,
+   "by_names": {
+    "universe": "equity12",
+    "power": 0.175
+   },
+   "by_bets": {
+    "universe": "track_a",
+    "power": 0.175,
+    "how": "at or below the smallest studied bets"
+   },
+   "xs_bets_weekly": 4.94
+  },
+  "b_cme15": {
+   "names": 15,
+   "by_names": {
+    "universe": "track_a",
+    "power": 0.175
+   },
+   "by_bets": {
+    "universe": "equity12",
+    "power": 0.175,
+    "how": "between equity12 and theme104: the smaller probability"
+   },
+   "xs_bets_weekly": 6.77
+  },
+  "c_commodities": {
+   "names": 21,
+   "by_names": {
+    "universe": "track_a",
+    "power": 0.175
+   },
+   "by_bets": {
+    "universe": "equity12",
+    "power": 0.175,
+    "how": "between equity12 and theme104: the smaller probability"
+   },
+   "xs_bets_weekly": 9.46
+  },
+  "d_all": {
+   "names": 44,
+   "by_names": {
+    "universe": "theme104",
+    "power": 0.25
+   },
+   "by_bets": {
+    "universe": "equity12",
+    "power": 0.175,
+    "how": "between equity12 and theme104: the smaller probability"
+   },
+   "xs_bets_weekly": 10.37
+  }
+ },
+ "verdict": {
+  "cross_asset": "no improvement",
+  "commodities": "no improvement",
+  "bets_ratio_d_over_b_weekly_xs": 1.53,
+  "method_check_a_monthly_raw": 4.64,
+  "method_check_target": 4.67
+ }
+}

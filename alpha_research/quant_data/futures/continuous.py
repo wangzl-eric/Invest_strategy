@@ -94,9 +94,19 @@ def load_chain(
     *,
     settings: QuantDataSettings | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """PIT price view (settle-anchored) and liquidity view (OI-anchored) of one root."""
+    """PIT price view (settle-anchored) and liquidity view (OI-anchored) of one root.
+
+    The chain is read from the lake universe the root's spec names (``cme``,
+    ``cme_ext`` or ``cme_fx``).
+    """
+    universe = get_spec(root).lake_universe
     prices = get_futures_chain(
-        [root], start, end, columns=list(PRICE_COLUMNS), settings=settings
+        [root],
+        start,
+        end,
+        columns=list(PRICE_COLUMNS),
+        universe=universe,
+        settings=settings,
     )
     liquidity = get_futures_chain(
         [root],
@@ -104,6 +114,7 @@ def load_chain(
         end,
         columns=list(LIQUIDITY_COLUMNS),
         pit_anchor="open_interest",
+        universe=universe,
         settings=settings,
     )
     return prices, liquidity

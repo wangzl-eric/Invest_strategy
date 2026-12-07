@@ -185,16 +185,24 @@ class TestCheck:
         [
             ({"universe": ROOTS + ["SPY"]}, "mixes ETFs"),
             ({"rebalance": {"execution_convention": "t_close"}}, "t\\+1_close"),
-            (
-                {"universe": ROOTS + ["HO"], "futures_roots": ROOTS + ["HO"]},
-                "EIA history only",
-            ),
             ({"benchmark_portfolio": {"SPY": 0.6, "IEF": 0.4}}, "benchmark_portfolio"),
         ],
     )
     def test_refusals(self, over, match):
         with pytest.raises(ValueError, match=match):
             check_futures_review(_manifest(**over))
+
+    def test_ho_has_a_cme_chain_since_the_extension(self):
+        with_ho = {"universe": ROOTS + ["HO"], "futures_roots": ROOTS + ["HO"]}
+        check_futures_review(_manifest(**with_ho))
+
+    def test_a_root_with_eia_history_only_is_refused(self, monkeypatch):
+        from alpha_research.quant_data.futures import returns as R
+
+        monkeypatch.setattr(R, "EIA_ONLY", ("HO",))
+        with_ho = {"universe": ROOTS + ["HO"], "futures_roots": ROOTS + ["HO"]}
+        with pytest.raises(ValueError, match="EIA history only"):
+            check_futures_review(_manifest(**with_ho))
 
 
 class TestReturnsIndex:

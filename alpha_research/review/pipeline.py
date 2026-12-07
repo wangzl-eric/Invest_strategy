@@ -165,7 +165,8 @@ def default_price_loader(tickers: List[str], start: str, end: str) -> pd.DataFra
     return wide
 
 
-#: the dataset every futures review reads (the CME chain; UP-6)
+#: the signed-off 15-root CME chain (UP-6); a root's own chain comes from its spec
+#: (``ContractSpec.chain_dataset``: ``cme`` or the 2026-12 extension ``cme_ext``)
 FUTURES_CHAIN = "databento/futures_chain/cme/1d"
 #: the CME continuous series starts here (the chain's first session)
 FUTURES_CHAIN_START = "2010-01-01"
@@ -183,8 +184,10 @@ def default_futures_loader(roots: List[str], start: str, end: str) -> pd.DataFra
     """
     from alpha_research.quant_data import research
     from alpha_research.quant_data.futures.continuous import continuous
+    from alpha_research.quant_data.futures.spec import get_spec
 
-    used, _ = research.check_verified([FUTURES_CHAIN])
+    chains = sorted({get_spec(r).chain_dataset for r in roots} or {FUTURES_CHAIN})
+    used, _ = research.check_verified(chains)
     lo = max(pd.Timestamp(start), pd.Timestamp(FUTURES_CHAIN_START))
     series = {r: continuous(r, lo, end) for r in roots}
     return futures_returns_index(series, verification=[v.id for v in used])
@@ -221,7 +224,8 @@ def check_futures_review(manifest: StrategyManifest) -> None:
 
     Raises ``ValueError`` for a mixed book (ETFs and futures in one universe), any
     convention other than ``t+1_close`` (DX40: decide on settle t, fill at settle t+1),
-    a root with no CME chain (HO, RB: EIA history only, no contract to replay) or a
+    a root with no CME chain (``EIA_ONLY``; empty since the 2026-12 extension holds HO
+    and RB) or a
     ``benchmark_portfolio`` (its replay is ETF-only).
     """
     roots = list(manifest.futures_roots)
