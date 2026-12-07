@@ -29,7 +29,7 @@
 
 ## 3. What stays open
 
-IDEA-074 and IDEA-075 are written again under `gate_rules: 3` as new specs, each a new counted trial, once the set-3 config PR merges. That PR waits for the owner's word. Until then the theme has no trial to run and no candidate to card.
+IDEA-074 and IDEA-075 are written again under `gate_rules: 3` as new specs, each a new counted trial, once set 3 is the current screen rule set. Its code is merged (UP-29, #242); the config change that makes it current waits for the owner's word (`factory_config.yaml` still says `current: 2`). Until then the theme has no trial to run and no candidate to card.
 
 ## 4. IDEA-078
 
