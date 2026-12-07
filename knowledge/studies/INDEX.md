@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
+| [EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options](2026-12-08_eda_idea081_iv_calendar/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea081_iv_calendar/eda.md) | [IDEA-081](../reports/IDEAS.md#idea-081) |
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
@@ -44,7 +45,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does a delta-hedged short one-month ATM E-mini straddle earn the variance risk premium after costs, and does implied-over-realised vol at entry time it, with the tail shown beside Sharpe?
 - **Verdict**: Carry small and gone: the hedged short one-month ATM E-mini straddle earns +17.8 bp of notional a month gross, +10.9 net of 1x costs (t 1.15) over 2010-07 to 2021-12, all in 2010-2016; March 2020 = 55 months of carry; post hoc alpha after the ES return -0.4 bp gross (beta 0.145); timing by implied minus realised refuted (t -1.29, -1.45); recommendation close; 3 looks spent (ledger 38-40)
-- **Next step**: the lead decides on eda.md section 8 (recommendation close); reopening ideas in the close memo (the put wing, form (c) after DATA-4, the reversed timing as a new counted card)
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G79); the form-(b1) calendar went on as IDEA-081
 
 | Input | From | Check |
 |---|---|---|
@@ -52,6 +53,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | E-mini S&P 500 option chain, quarterly parent ES (open interest, with EW) | lake `databento/options_chain/cme_es/1d` | signed-off |
 | ES futures chain (forward and hedge) | lake `databento/futures_chain/cme/1d` | signed-off |
 | WP-1.2 implied-vol features (atm_iv_30, rv_21, vrp, rr25_30, term_slope) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
+| VIXCLS, VXVCLS and T10Y2Y (read PIT) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options
+
+`2026-12-08_eda_idea081_iv_calendar` · complete · data to 2025-09-30
+
+- **Question**: Does a vega-neutral calendar (short this month's ATM E-mini straddle, long next month's at the same strike, both delta-hedged) earn the front month's variance premium after the ES return and after costs, with the tail shown beside Sharpe?
+- **Verdict**: Not powered: who holds (front puts 2.2 times next month's open interest) but the front implied stands +0.9 vol points above trailing realised (-0.3 since 2022) and one calendar costs 10.2 bp a month at 1x over training; at the prior (alpha after the ES return -3 bp net) the look detects 0.000 of the time, 0.116 at the high end (+2 bp), below the 0.20 line; recommendation close; no look spent
+- **Next step**: the lead decides on eda.md section 8 (recommendation close); reopening ideas in the close memo (the VIX futures curve after a download on the owner's word and SOP verification, the put wing, SPX or XSP options); the declared look stays unspent
+
+| Input | From | Check |
+|---|---|---|
+| E-mini S&P 500 option chain, end-of-month parent EW (both legs of the calendar) | lake `databento/options_chain/cme_ew/1d` | signed-off |
+| E-mini S&P 500 option chain, quarterly parent ES (open interest by expiry, with EW) | lake `databento/options_chain/cme_es/1d` | signed-off |
+| ES futures chain (forwards and hedges) | lake `databento/futures_chain/cme/1d` | signed-off |
+| WP-1.2 implied-vol features (atm_iv_30, rv_21, term_slope) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
 | VIXCLS, VXVCLS and T10Y2Y (read PIT) | lake `fred/macro/global/native` | signed-off |
 
 ## CME extension: breadth and power for cross-sectional futures research (G56)
