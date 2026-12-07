@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G72 (researcher event-flows) — IDEA-076 option-expiration weeks: card (candidate d over c), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.13 at the prior); no look spent, no trial
 # 2026-12-07: RF-TEAM G70 (researcher event-flows) — measured ETF trading costs (per ETF and year, 2006-2025-09) against the screen's flat 5 bp; owner memo with a rule-set proposal; no screen
 # 2026-12-07: research lead G68 — raw Sharpe against cash, beside a same-beta SPY hold, opens every strategy report (owner decision DX93); gates unchanged
 # 2026-12-07: RF-TEAM G65 (researcher event-flows) — IDEA-074 spec auction_cycle_ts_idea074 (gate_rules 2, n_trials 10), prior and power; cost-aware simulated pass probability 0.01 at the screen's 5 bp (table 0.325); no screen
@@ -3730,6 +3731,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `alpha_research/signals/report.py`, `alpha_research/research_pack/report.py`,
   `tests/unit/test_signals_evaluate.py`, the EDA's `eda.md` §8, `docs/data/`.
 - Status: COMPLETE (build; the cost rule waits on the owner)
+
+### 2026-12-07 — RF-TEAM G72: IDEA-076 option-expiration weeks, card and EDA (researcher event-flows; non-trial, no trial slot)
+- Card IDEA-076 (theme candidate d). Chosen over (c) leveraged-ETF rebalancing: (c) needs the leveraged funds'
+  shares-outstanding history (paid, on IDEA-059's data needs) and its trace reverts at the next open (Barbon et al.),
+  which the screen's next-open fill cannot trade; (d) is a rule calendar with a week-long window. Breadth: 264
+  monthly expirations to 2021-12-31 (88 quarterly), 20,690 ETF-expiration pairs. Prior IC 0.006; lead power 0.172 at
+  n_trials 14.
+- EDA (plan 8679591 pushed before any data): pressure holds (expiration-week volume 1.06 times the week after); trace
+  does not (VIX difference −0.75%, t −0.66; realised-volatility ratio 1.02); expiration-day volume 1.02 (quarterly
+  1.09). Power at this score's shape: P7-1 0.13 at the prior, 0.35 at the high end; quarterly design (post hoc)
+  0.12 / 0.17. Cost-aware book at the prior: detection 0.04 at the flat 5 bp, 0.05 at G70's measured costs; net gap
+  −23 / −11 bp a year. P8: 12.5% of expiration-week sessions are CPI days (IDEA-075), 26% of week-after sessions are
+  in the month-end window, IDEA-074's market-wide auction flag is open 90% of sessions (uninformative).
+- No P7 look run (a look with 0.13 power adds a family row for nothing); recommendation close; lead decides.
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/,
+  knowledge/studies/INDEX.md, alpha_research/research/themes/event-flows/theme.yaml,
+  alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
