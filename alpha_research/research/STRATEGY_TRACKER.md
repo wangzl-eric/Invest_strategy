@@ -1,4 +1,7 @@
 # Strategy Tracker
+# 2026-12-07: research lead — G59 read and G60 dropped (DX89 condition); week of 2026-12-07 opened on four research directions (DX90-DX92)
+# 2026-12-07: RF-TEAM G63 (researcher afml-etf-meta) — features, not models (DX92): cross-asset state and macro state/surprise added to G49's meta-label at fixed models; neither family adds persistent signal in any of 8 cells; diagnostic, no trial
+# 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
 # 2026-12-07: RF-TEAM G64 (researcher ml-lit-basis) — IDEA-067 EDA on the 39 CME roots (plan amended before any data): chain supported on 32 scoreable roots, pooled read stays 0.175; ranking within class gives 15.96 weekly bets (read 0.250) but keeps 22% of the score; recommend narrow; no look, no trial
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
 # 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
@@ -3590,6 +3593,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `data/verification/databento/futures_chain/{cme_ext,cme_fx}/2026-12-07/`
 - Status: COMPLETE (the read; both chains signed off by the owner on 2026-12-07, "两份数据都签收")
 
+
+### 2026-12-07 — Research lead: G59 read, G60 dropped, the week opened on four new directions (owner decisions DX89 to DX92)
+- G59 (in-sample vs out-of-sample, PR #226): the lead recounted the headline numbers from
+  `insample_g59_rows.csv.gz` (16 test years); they match the report to 4 decimals.
+  - Verdict: the models do not lack capacity.
+  - HGB overfits: Bollinger reversion at depth 8 scores 0.519 out of sample, against 0.550 at depth 3 (2.7 SE).
+  - The root cause is too little persistent signal. Trend scores 0.500-0.515 out of sample, inside the shuffled
+    and random-price references. Reversion logistic scores 0.571 both in and out of sample.
+  - G60 (tuning) is dropped under DX89's own condition: no higher-capacity point beats the G49 setting by
+    max(2 SE, 0.01).
+- Owner: "对于研究还是要分配更多精力和探索". Answers to the lead's questions:
+  - DX90: no day line until the 2026-12-12 reset.
+  - DX91: effort high to explore, max to finalize.
+  - DX92: four directions.
+- Plan: mix research 0.8 / build 0.2; trial cap 1, unchanged. Goals G61-G64 went to three researchers:
+  futures-premia (G61, then G64), event-flows (G62) and afml-etf-meta (G63).
+- Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16 and the DX77 note). The lead's
+  charter, researcher rules, plan, roster and theme files live outside the repo; backups were kept.
+- Status: IN PROGRESS (G61-G64 running)
+
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
 ### 2026-12-04 — G53 drawdown early-warning scan across markets
@@ -3789,6 +3812,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/backtests/afml/*`, `tests/unit/test_afml_pipeline.py`, `alpha_research/research/themes/afml-etf-meta/{build_g48.md, rerun_g48.py}`, `docs/guides/afml_pipeline.md`, `CLAUDE.md`, `docs/repo_layout.md`.
 - Status: COMPLETE (PR open, stacked on #224; the lead merges)
 
+### 2026-12-07 — RF-TEAM G59: in-sample vs out-of-sample fit of the ML models (researcher afml-etf-meta; diagnostic, non-trial)
+- Why: the owner asked (08:45 SGT) whether the ML models lack capacity or overfit; every ML number of this theme had been out of sample. Addendum (09:00 SGT): every metric on the model's own label (meta-label; G55's three-class label), read against a shuffled-label floor and a random-price reference, not 0.5.
+- What was run (plan `themes/afml-etf-meta/insample_g59.md` s.1-12, committed before every run; data to 2021-12-31 only): G49's two primaries x two models, in-sample vs walk-forward out-of-sample within-side AUC and log loss; shuffled-label floor (rotation and permutation within ETF x side, 20 draws); capacity curve (HGB depth 1-8, logistic C 0.01-100); learning curve from G49's saved files; label pass (confusion matrix, precision/recall against base rates, log loss and Brier against base-rate predictors, G46's strength-0 worlds quoted as the random-price reference); G55's direction model scored in and out of sample from its saved fits.
+- Result: rules (fixed before any run) give trend/logistic (c), reversion/HGB (b), trend/HGB and reversion/logistic none; (a) holds nowhere. HGB in-sample .62-.64 against out-of-sample .55/.52; at depth 8 real-label in-sample equals shuffled (.968, .997). Trend's out-of-sample AUC (.512, .498) sits inside the shuffled (.508) and random-price (.500 ± .011) references; reversion's (.543, .557) is 4.9-5.7 world SDs above the random-price mean, and logistic's in-sample equals its out-of-sample (.571). G55: in-sample .84 (HGB) / .63 (logistic) against out-of-sample .51-.56. Answer to the owner: not too little capacity; HGB overfits, but the root is too little persistent signal.
+- Looks: 12 diagnostic looks on training data (looks.json, written before the first fit); they change no verdict and no card may cite them.
+- Checks: G49's yearly AUCs reproduced (120 rows, gap 5e-9); label pass equals the main run's predictions bit for bit (first attempt stopped at its own check, too tight for a 10-digit file; fixed in 3466b9a before the rerun); G55's recorded scores reproduced (AUC gap <= 3.6e-9). Compute 16 of 60 minutes. In-sample random-price read not run (needs new code around G46's world generator; optional in the addendum).
+- Files: `alpha_research/research/themes/afml-etf-meta/{insample_g59.md, insample_g59.py, insample_g59_labels.py, insample_g59_g55.py, insample_g59.json, insample_g59_rows.csv.gz, insample_g59_labels.json, insample_g59_labels_rows.csv.gz, insample_g59_g55.json, insample_g59.html, looks.json, report_g59.md}`, `alpha_research/research/STRATEGY_TRACKER.md`
+- Status: COMPLETE (PR open; the lead merges)
+
+### 2026-12-07 — RF-TEAM G63: features, not models (researcher afml-etf-meta; diagnostic, non-trial)
+- Why: owner direction DX92 ("ML 换特征不换模型"), after G59 found the bottleneck is persistent signal, not capacity. Does one new feature family, at G49's fixed models, settings, label and walk-forward, raise the out-of-sample within-side AUC on the meta-label?
+- What was run (plan `themes/afml-etf-meta/features_g63.md` s.1-8, committed and pushed in 978c6ef before any build or fit; data to 2021-12-31 only; lake via `load_bundle`, PIT, no network): family A cross-asset state (7: asset-class momentum and vol ratio, USDJPY, 10y, 2s10s, Baa spread, VIX), family B macro state and surprise (6: unemployment, payrolls surprise, claims, core CPI impulse, industrial production, fed funds); family C (COT) left out until G61 verifies the data. Per family x primary x model: real labels plus 20 rotation draws; G49 baseline re-fitted as a check.
+- Result: by the rule fixed before the run (gain > max(2 SE, 0.01), above the family's shuffled max, above G46's q95) neither family adds in any of 8 cells. Best cell trend logistic + B: +0.010 (SE 0.010). Reversion logistic + B is 0.019 worse (2.0 SE). HGB's in-sample rises 0.07-0.085 while out-of-sample falls; the shuffled in-sample rises with it (date-level memorisation); out-of-sample log loss against the constant base rate worsens in most cells.
+- Looks: 8 diagnostic looks plus 1 re-read (looks.json, written before the first fit); they change no verdict and no card may cite them.
+- Checks: baseline re-fit equals G59's rows (64 rows, max gap 5.0e-11); no class fallback used; every family value finite. Compute 536 s on 4 workers. An earlier coverage check (before the plan) called `quant_data.api.get_data` and wrote two FRED series and a coverage file into the main checkout's shared market-data cache; nothing of G63 reads it; reported to the lead, nothing deleted.
+- Files: `alpha_research/research/themes/afml-etf-meta/{features_g63.md, features_g63.py, features_g63.json, features_g63_rows.csv.gz, features_g63.html, looks.json, report_g63.md}`, `alpha_research/research/STRATEGY_TRACKER.md`
+- Status: COMPLETE (PR open; the lead merges)
 ## Futures carry on 39 CME roots (theme futures-premia, G64, DX92)
 
 ### 2026-12-07 — RF-TEAM G64: IDEA-067 term-structure EDA on cme + cme_ext + cme_fx (researcher ml-lit-basis)
