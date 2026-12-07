@@ -4,6 +4,7 @@
 # 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
 # 2026-12-07: RF-TEAM G64 (researcher ml-lit-basis) — IDEA-067 EDA on the 39 CME roots (plan amended before any data): chain supported on 32 scoreable roots, pooled read stays 0.175; ranking within class gives 15.96 weekly bets (read 0.250) but keeps 22% of the score; recommend narrow; no look, no trial
 # 2026-12-07: RF-TEAM G61 (researcher ml-lit-basis) — card IDEA-073 (COT hedging pressure across 14 commodity and Treasury ETFs), CFTC COT ingested free and verified WARN (0 FAIL, owner sign-off pending), EDA: chain supported but the ranking is nearly a fixed tilt on 5.78 bets; recommend conditioner; no look, no trial
+# 2026-12-07: RF-TEAM G62 (researcher event-flows) — IDEA-074 Treasury auction cycle: card, EDA plan before any data, EDA concluded (recommendation spec); three P7 looks (ledger 32-34), no screen, no trial
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
 # 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
 # 2026-12-07: RF-TEAM G46 (researcher afml-etf-meta) — AFML meta-label triage on the 104 core ETFs (synthetic worlds; real data to 2021-12-31 only for unconditional statistics and the worlds' shape): both primaries meet stop condition 1 (centred power at the halved prior: trend 0/40 and 1/40, fade 3/40 each), so G47 gets no card; G48 runs next; no card, no trial
@@ -3613,6 +3614,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16 and the DX77 note). The lead's
   charter, researcher rules, plan, roster and theme files live outside the repo; backups were kept.
 - Status: IN PROGRESS (G61-G64 running)
+## Event and mechanical flows (theme event-flows, G62, DX92)
+
+### 2026-12-07 — RF-TEAM G62: IDEA-074 Treasury auction cycle, card and EDA (researcher event-flows; non-trial, no trial slot)
+- Card IDEA-074 (family `flow_positioning`, evidence `novel`): Treasury auction supply as a forced, price-insensitive
+  flow; dealers carry it and are paid a concession that builds before the auction and reverses after. Chosen over
+  pre-FOMC drift (weakened after 2015, Kurov et al. 2021), leveraged-ETF rebalancing (no free AUM history) and
+  opex/reconstitution (one date a month or a year) for its breadth: 1,322 auctions and 1,165 ETF-weeks to 2021-12-31
+  on SHY, IEI, IEF, TLT, TIP. Not a repeat of IDEA-005 (slow issuance mix, FAIL) or IDEA-006 (month-end flow, FAIL).
+  lead power 0.325 at IC 0.03, n_trials 8.
+- EDA (plan 9117306 committed and pushed before any data run): every chain link held (dealer share 23%-39% by bucket,
+  falling from 46% in 2008-2014 to 21% from 2015; auctions clear 0.7-1.1 bp above the previous day's CMT in 2Y, 5Y,
+  30Y; ETF R² 0.81-0.92 on its maturity's yield). P7 looks (training data to 2021-12-31, ledger rows 32-34): P7-1
+  within-ETF t 6.71 (IC 0.049), P7-2 level-neutral t 6.14, P7-3 2015-2021 t 2.57. P8: SHY/IEI scores overlap the
+  month-end window (corr 0.36/0.50), payroll days sit in pre-auction windows (corr about -0.23). Recommendation: spec;
+  the lead decides. Design questions for a spec: month-end and payroll controls, SHY's costs, one-session horizon.
+- Files: knowledge/reports/IDEAS.md (IDEA-074 + reciprocal edges), knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/,
+  alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
+- Status: COMPLETE (EDA level; waits for the lead's decision)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
