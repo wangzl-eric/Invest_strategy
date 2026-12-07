@@ -1,0 +1,390 @@
+[
+  {
+    "check": "funding_rate_at_month_end",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "outside_zero_bp": 1.52,
+      "outside_zero_t": 1.09,
+      "n_outside": 201,
+      "inside_zero_bp": -1.27,
+      "n_inside": 108,
+      "by_period_outside_zero": {
+        "2000-2011": {
+          "bp": 0.61,
+          "t": 0.28,
+          "n": 107
+        },
+        "2012-2021": {
+          "bp": 1.42,
+          "t": 1.23,
+          "n": 51
+        },
+        "2022-2025-09": {
+          "bp": 3.89,
+          "t": 1.25,
+          "n": 43
+        }
+      }
+    },
+    "note": "above 0 with t \u2265 2?",
+    "error": null,
+    "seconds": 0.09
+  },
+  {
+    "check": "turn_volume",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "n_etfs": 77,
+      "median_T_over_other": 0.998,
+      "median_P_over_other": 0.95,
+      "share_etfs_T_above_1": 0.468,
+      "T_by_period": {
+        "2000-2011": 0.971,
+        "2012-2021": 1.015,
+        "2022-2025-09": 0.987
+      }
+    },
+    "note": "median ratio \u2265 1.02?",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "yields_rise_before_turn",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "n_turns": 308,
+      "mean_dP_bp_per_session": 0.026,
+      "mean_dT_bp_per_session": -0.176,
+      "diff_mean_bp": 0.202,
+      "diff_t": 1.16,
+      "by_period": {
+        "2000-2011": {
+          "mean": 0.311,
+          "t": 1.1,
+          "n": 144
+        },
+        "2012-2021": {
+          "mean": -0.045,
+          "t": -0.19,
+          "n": 120
+        },
+        "2022-2025-09": {
+          "mean": 0.519,
+          "t": 1.11,
+          "n": 44
+        }
+      }
+    },
+    "note": "difference > 0 with t \u2265 2?",
+    "error": null,
+    "seconds": 0.04
+  },
+  {
+    "check": "vix_falls_at_turn",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "n_turns": 308,
+      "mean_dP_logpts_per_session": 0.0017,
+      "mean_dT_logpts_per_session": 0.00116,
+      "diff_T_minus_P": -0.00054,
+      "diff_t": -0.19,
+      "by_period": {
+        "2000-2011": {
+          "mean": -0.00389,
+          "t": -1.44,
+          "n": 144
+        },
+        "2012-2021": {
+          "mean": 0.00172,
+          "t": 0.3,
+          "n": 120
+        },
+        "2022-2025-09": {
+          "mean": 0.00424,
+          "t": 0.57,
+          "n": 44
+        }
+      }
+    },
+    "note": "difference < 0 with t \u2264 \u22122?",
+    "error": null,
+    "seconds": 0.04
+  },
+  {
+    "check": "p7_1_turn_open_to_open",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "P7-1 not run (eda.md \u00a77)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_2_turn_close_to_close",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "P7-2 not run (eda.md \u00a77)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_3_turn_window_alone",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "P7-3 not run (eda.md \u00a77)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "score_shape_and_costs",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_plus": 0.334,
+      "share_zero": 0.475,
+      "share_minus": 0.191,
+      "position_changes_a_year": 24.0,
+      "notional_per_unit_at_8pct": 0.313,
+      "measured_cost_median_equity_bp": 3.47,
+      "prior_gap_bp_a_year": 54.5,
+      "high_end_gap_bp_a_year": 145.4,
+      "cost_bp_a_year_flat_5bp": 37.6,
+      "cost_bp_a_year_measured": 26.1
+    },
+    "note": "shares in range and measured cost under the prior gap?",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "power_at_prior",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "sample": "2006-02-22 to 2021-12-31",
+      "n_dates": 3994,
+      "n_etfs": 45,
+      "draws": 200,
+      "book_exposure": 0.334,
+      "median_cost_bp_measured": 2.83,
+      "median_notional": 0.322,
+      "delta_0": {
+        "p7_1_detection": 0.06,
+        "p7_1_median_t": -0.06,
+        "p7_3_detection": 0.04,
+        "book_flat_5bp_detection": 0.015,
+        "book_flat_5bp_median_net_gap_bp_a_year": -40.7,
+        "book_measured_detection": 0.02,
+        "book_measured_median_net_gap_bp_a_year": -28.9
+      },
+      "delta_0.03": {
+        "p7_1_detection": 0.185,
+        "p7_1_median_t": 0.87,
+        "p7_3_detection": 0.17,
+        "book_flat_5bp_detection": 0.065,
+        "book_flat_5bp_median_net_gap_bp_a_year": 25.5,
+        "book_measured_detection": 0.105,
+        "book_measured_median_net_gap_bp_a_year": 37.4
+      },
+      "delta_0.08": {
+        "p7_1_detection": 0.685,
+        "p7_1_median_t": 2.04,
+        "p7_3_detection": 0.55,
+        "book_flat_5bp_detection": 0.39,
+        "book_flat_5bp_median_net_gap_bp_a_year": 111.4,
+        "book_measured_detection": 0.435,
+        "book_measured_median_net_gap_bp_a_year": 123.2
+      }
+    },
+    "note": "null rate near 0.05 and the flat 5 bp below the measured-cost rate?",
+    "error": null,
+    "seconds": 36.7
+  },
+  {
+    "check": "noise_to_gap",
+    "link": "failure:high_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_sd_ratio_in_out": 2.21,
+      "median_sd_in_bp": 269.6,
+      "median_sd_out_bp": 120.9,
+      "prior_gap_share_of_sd_in": 0.015,
+      "prior_gap_share_of_sd_out": 0.033,
+      "high_vol_share_of_sessions": 0.194
+    },
+    "note": "ratio 1.5 to 2.5?",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "bear_share_of_turns",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_T_sessions_in_bear": 0.095,
+      "base_share_in_bear": 0.097,
+      "vix_diff_in_bear": -0.00302,
+      "vix_diff_out_bear": -0.00031,
+      "n_turns_in_bear": 26
+    },
+    "note": "share 5%-20%, VIX difference less negative inside?",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "zero_rates_funding",
+    "link": "failure:zero_rates",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_turns_in_zero_rates_train": 0.402,
+      "funding_diff_bp_inside": -1.27,
+      "funding_diff_bp_outside": 1.52,
+      "yield_diff_bp_inside": 0.141,
+      "yield_diff_t_inside": 0.45,
+      "yield_diff_bp_outside": 0.235,
+      "yield_diff_t_outside": 1.12
+    },
+    "note": "both smaller inside?",
+    "error": null,
+    "seconds": 0.13
+  },
+  {
+    "check": "settlement_and_era",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "settlement": {
+        "T+3": {
+          "n_turns": 212,
+          "volume_T_over_other": 0.984,
+          "yield_diff_bp": 0.209,
+          "yield_t": 0.95,
+          "vix_diff": -0.00185,
+          "vix_t": -0.58
+        },
+        "T+2": {
+          "n_turns": 80,
+          "volume_T_over_other": 1.031,
+          "yield_diff_bp": -0.046,
+          "yield_t": -0.15,
+          "vix_diff": -0.00198,
+          "vix_t": -0.33
+        },
+        "T+1": {
+          "n_turns": 16,
+          "volume_T_over_other": 0.941,
+          "yield_diff_bp": 1.357,
+          "yield_t": 3.08,
+          "vix_diff": 0.02399,
+          "vix_t": 1.8
+        }
+      },
+      "period": {
+        "2000-2011": {
+          "n_turns": 144,
+          "volume_T_over_other": 0.971,
+          "yield_diff_bp": 0.311,
+          "yield_t": 1.1,
+          "vix_diff": -0.00389,
+          "vix_t": -1.44
+        },
+        "2012-2021": {
+          "n_turns": 120,
+          "volume_T_over_other": 1.015,
+          "yield_diff_bp": -0.045,
+          "yield_t": -0.19,
+          "vix_diff": 0.00172,
+          "vix_t": 0.3
+        },
+        "2022-2025-09": {
+          "n_turns": 44,
+          "volume_T_over_other": 0.987,
+          "yield_diff_bp": 0.519,
+          "yield_t": 1.11,
+          "vix_diff": 0.00424,
+          "vix_t": 0.57
+        }
+      }
+    },
+    "note": "yield and VIX differences smaller after 2012?",
+    "error": null,
+    "seconds": 0.09
+  },
+  {
+    "check": "contribution_timing_unobserved",
+    "link": "failure:pay_timing",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "volume_T_over_other_2000_2011": 0.971,
+      "volume_T_over_other_2012_2025": 1.006
+    },
+    "note": "not measurable: no history of plan contribution dates; a bound only",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "non_equity_classes",
+    "link": "failure:non_equity",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "equity": {
+        "n_etfs": 77,
+        "volume_T_over_other": 0.998,
+        "volume_P_over_other": 0.95
+      },
+      "rates": {
+        "n_etfs": 9,
+        "volume_T_over_other": 1.11,
+        "volume_P_over_other": 0.954
+      },
+      "credit": {
+        "n_etfs": 8,
+        "volume_T_over_other": 1.069,
+        "volume_P_over_other": 0.972
+      },
+      "commodity": {
+        "n_etfs": 10,
+        "volume_T_over_other": 0.992,
+        "volume_P_over_other": 0.966
+      }
+    },
+    "note": "rates and credit above 1?",
+    "error": null,
+    "seconds": 0.01
+  }
+]

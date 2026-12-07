@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G73 (researcher event-flows) — IDEA-077 turn of the month: card (candidate b1 over b2), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.185 at the prior); IDEA-076 closed on the lead's decision; no look spent, no trial
 # 2026-12-07: RF-TEAM G72 (researcher event-flows) — IDEA-076 option-expiration weeks: card (candidate d over c), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.13 at the prior); no look spent, no trial
 # 2026-12-07: RF-TEAM G70 (researcher event-flows) — measured ETF trading costs (per ETF and year, 2006-2025-09) against the screen's flat 5 bp; owner memo with a rule-set proposal; no screen
 # 2026-12-07: research lead G68 — raw Sharpe against cash, beside a same-beta SPY hold, opens every strategy report (owner decision DX93); gates unchanged
@@ -3748,6 +3749,27 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/,
   knowledge/studies/INDEX.md, alpha_research/research/themes/event-flows/theme.yaml,
   alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE
+
+### 2026-12-07 — RF-TEAM G73: IDEA-077 turn of the month, card and EDA (researcher event-flows; non-trial, no trial slot)
+- Card IDEA-077 (theme candidate b1, month-end cash needs and turn-of-month inflows; Etula et al. 2020). Chosen over
+  (b2) a quarter-end trace: fund window dressing is a stock-level cross-section that averages out inside ETFs, bank
+  window dressing shows in repo rates (IDEA-039), and quarter-ends give 88 training events against 264 month turns.
+  Breadth: 264 turns to 2021-12-31, 20,719 ETF-turn pairs. Prior IC 0.011 (gap 0.03 daily sd, after the decay
+  Han, Han & Tian report); lead power 0.316 at n_trials 14.
+- EDA (plan 5545052 pushed before any data): no chain link holds. Month-end funding rate +1.52 bp (t 1.09, outside
+  zero rates); equity turn-window volume 0.998 (rates 1.11, credit 1.07, which the month-end auctions overlap);
+  10-year yield up before the turn and down in it by 0.20 bp a session (t 1.16); VIX t −0.19. Power: P7-1 0.185 at
+  the prior, 0.685 at the high end; P7-3 0.17. Cost-aware book at the prior: detection 0.065 at the flat 5 bp, 0.105
+  at G70's measured costs; net gap +25 / +37 bp a year (costs covered; size is the limit). P8: correlation 0.68 with
+  IDEA-006's month-end window; 64% of pre-turn sessions are IDEA-076's week after.
+- No P7 look run (the plan's 0.20 line); recommendation close; lead decides. IDEA-076 closed (graveyard) on the
+  lead's decision of 2026-12-07, written in its eda.md §8 and on the card.
+- Fix in passing: IDEA-077's FRED rows are moved back one calendar day (the exact inverse of the PIT lag); IDEA-076's
+  business-day helper collides on the calendar-daily DFF.
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-07_eda_idea077_turn_of_month/,
+  knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/eda.md, knowledge/studies/INDEX.md,
+  alpha_research/research/themes/event-flows/theme.yaml, alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
