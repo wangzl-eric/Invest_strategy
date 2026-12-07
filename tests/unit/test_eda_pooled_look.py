@@ -79,7 +79,10 @@ def test_recorded_look_hashes_do_not_move():
         "scope",
     ]
     for r in recs:
-        look = PR.Look(**{k: r[k] for k in fields})
+        kw = {k: r[k] for k in fields}
+        if "pooling" in r:  # a pooled look's record carries it, and it is in the hash
+            kw["pooling"] = r["pooling"]
+        look = PR.Look(**kw)
         assert look.spec_hash() == r["spec_hash"], r["signal_id"]
 
 

@@ -121,6 +121,9 @@ def test_render_backtest_report(tmp_path):
     report = (out / "02_BACKTEST_REPORT.md").read_text()
     assert "# Backtest Report" in report
     assert "## Headline" in report
+    # DX93: a run without raw_sharpe.json says so on the first line under the title
+    assert report.splitlines()[2].startswith("_Raw Sharpe against cash (DX93): ")
+    assert "recorded before DX93" in report.splitlines()[2]
     assert "## Promotion gates" in report
     assert "## Statistical significance" in report
     assert "Engine reconciliation" in report
@@ -142,3 +145,45 @@ def test_render_backtest_report(tmp_path):
 def test_render_missing_bundle_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         render_backtest_report("nope", run_root=tmp_path)
+
+
+@pytest.mark.unit
+def test_reports_open_with_the_saved_raw_sharpe_line(tmp_path):
+    """DX93: the review saves raw_sharpe.json; 02 and 03 put it first, under the title."""
+    import numpy as np
+
+    from alpha_research.backtests.reporting.professional_report import (
+        render_professional_report,
+    )
+    from alpha_research.backtests.reporting.raw_sharpe import raw_sharpe_line
+    from alpha_research.review.engine import BacktestResult
+    from alpha_research.review.main_table import review_raw_sharpe
+
+    run_root = tmp_path / "runs"
+    _make_bundle(run_root / "dx93")
+    idx = pd.bdate_range("2020-01-01", periods=300)
+    rng = np.random.default_rng(5)
+    spy = pd.Series(100 * np.cumprod(1 + rng.normal(0.0004, 0.01, len(idx))), index=idx)
+    rf = pd.Series(0.0001, index=idx)
+    total = (rf + 0.5 * (spy.pct_change() - rf)).dropna()
+    primary = BacktestResult(
+        daily_returns=total,
+        equity_curve=pd.DataFrame(),
+        weights=pd.DataFrame(),
+        excess_returns=total - rf.reindex(total.index),
+    )
+    line = review_raw_sharpe(primary, rf, spy)
+    assert line["beta"] == pytest.approx(0.5)
+    assert line == json.loads(json.dumps(line))  # JSON-ready, as the pipeline saves it
+    (run_root / "dx93" / "raw_sharpe.json").write_text(json.dumps(line))
+    out = tmp_path / "out"
+    render_backtest_report("dx93", run_root=run_root, out_dir=out, filename="02.md")
+    render_professional_report("dx93", run_root=run_root, out_dir=out, filename="03.md")
+    for name in ("02.md", "03.md"):
+        lines = (out / name).read_text().splitlines()
+        assert lines[2].startswith("| Raw, against cash (DX93) | Sharpe |"), name
+        assert lines[4].startswith("| Strategy: the primary stream, net of costs |")
+        assert lines[5].startswith("| Same-beta hold: 0.50 × SPY + 0.50 × cash |")
+    no_rf = review_raw_sharpe(primary, None, spy)
+    assert no_rf["cash"] == "0: this run had no DTB3"
+    assert raw_sharpe_line(total, rf, None, book="x")["hold"] is None

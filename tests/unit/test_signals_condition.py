@@ -271,9 +271,11 @@ def test_inverted_gate_fails_and_dry_run_is_provisional(ledger, tmp_path):
     assert _run(bad, ledger, tmp_path)["ledger"]["recorded"]
     assert len(ledger.family_summary("test_family")) == 2
     assert ledger.bh_adjust("test_family", "probe", 0.5)["n_ledger_specs"] == 2
-    assert (
+    v = (
         tmp_path / "runs" / "cond_regime_gate" / out["spec_hash"] / "verdict.md"
-    ).exists()
+    ).read_text()
+    # DX93: the raw-Sharpe line opens the verdict; a signal base has no book to price
+    assert "(DX93)" in v.splitlines()[2] and "reads IC, not a book" in v.splitlines()[2]
 
 
 def test_embargo_and_missing_inputs(ledger, tmp_path):

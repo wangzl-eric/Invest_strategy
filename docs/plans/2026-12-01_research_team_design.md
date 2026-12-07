@@ -246,7 +246,7 @@ proposal, and the share report.
 
 ## 14. Decisions of 2026-12-05 (DX77 to DX85)
 <!-- 2026-12-05: added by the research lead. -->
-- **DX77.** Every researcher session runs on Opus 5.5 at max effort; zelin-mode reaches researchers through the
+- **DX77.** Every researcher session runs on Opus 5.5 at max effort (amended by DX91, section 16); zelin-mode reaches researchers through the
   `CLAUDE.md` import. This replaces "Sonnet or Opus per theme" in section 2.
 - **DX79 and DX80.** ML studies follow one process (ML EDA, model validation, result evaluation) and hand over one
   results page. The text is in `docs/guides/ml_research_process.md` and in the researcher manual.
@@ -270,3 +270,25 @@ proposal, and the share report.
   statistic does not read 0.5 on random-walk prices (0.365 for a 63-day momentum score). It sits next to a
   random-price reference (the fitted model on sign-flip worlds). The 0.49 to 0.51 line stays the negative control's
   line. Process text: `docs/guides/ml_research_process.md` (results page item 1, B4, C1, C2).
+
+## 16. Decisions of 2026-12-07 (DX88 to DX93)
+<!-- 2026-12-07: added by the research lead. -->
+- **DX88.** The lead may spend Databento's free credits on the data research needs most. It prepares and verifies
+  the data, runs the EDA, and reports whether research improves. G56 bought `cme_ext` and `cme_fx`; the owner
+  signed both off the same day.
+- **DX89.** ML hyperparameters stay at G49's fixed settings by default. Tuning is allowed only when the capacity
+  curve shows room, and only by nested walk-forward: an inner purged CV picks the setting on the label's log loss,
+  the search space is fixed first, and every run counts as looks. G59's curve was flat, so G60 was dropped.
+- **DX90.** For the week to the reset on 2026-12-12 18:59 SGT, the day line (DX55) is suspended. Only the weekly
+  92% line and the 5-hour lines stop new assignments, and two or three researchers run at once.
+- **DX91.** Researchers stay on Opus 5.5, at high effort to explore (cards, EDA plans and runs, data, diagnostics,
+  studies) and max effort to finalize (a trial, a formal review, a final report or close memo). Amends DX77.
+- **DX92.** Four directions from the week of 2026-12-07:
+  - futures positioning (CFTC COT) applied to ETFs (G61, IDEA-073);
+  - event and mechanical flows in ETFs (G62, IDEA-074);
+  - ML features, not models (G63);
+  - term structure on the 39 CME roots, EDA only until a free live source exists (G64, IDEA-067).
+- **DX93.** Every strategy report opens with the strategy's raw Sharpe against cash (DTB3 / 252 per session), its
+  return per year and its max drawdown, beside the same three numbers for a simple SPY hold with the same beta.
+  The gates are unchanged and read none of it. Module `alpha_research/backtests/reporting/raw_sharpe.py`; the
+  screen's own `/ 360` cash (G6, PR #199) never reaches this line.

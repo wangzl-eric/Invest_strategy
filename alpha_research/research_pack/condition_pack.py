@@ -430,6 +430,25 @@ def condition_figures(store: StageStore) -> Dict[str, Any]:
     return figs
 
 
+def _raw_lines(store: StageStore) -> List[str]:
+    """DX93: the gated book against cash, beside a same-beta SPY hold (display only)."""
+    try:
+        from alpha_research.backtests.reporting.raw_sharpe import (
+            cash_per_session,
+            render_markdown,
+        )
+
+        gated = store.get("05_portfolio", "returns_gated")
+        cash = cash_per_session(store.get("01_data", "fred.value")["DTB3"], gated.index)
+        tr = store.get("01_data", "etf_bars.tr_index")
+        return render_markdown(C.condition_raw_sharpe(gated, cash, tr))
+    except Exception as exc:  # noqa: BLE001 — older packs may lack a frame
+        return [
+            f"_Raw Sharpe against cash (DX93) unavailable: {type(exc).__name__}: {exc}_",
+            "",
+        ]
+
+
 def condition_report(
     spec: C.ConditionSpec, store: StageStore, *, spec_dir: Path
 ) -> Path:
@@ -487,6 +506,7 @@ def condition_report(
         ),
         f"# {spec.condition_id} — conditional screen: **{saved['verdict']}**",
         "",
+        *_raw_lines(store),
         f"Ideas (X) {', '.join(spec.idea_ids) or '—'} · family `{base.family}` · research clock "
         f"{rec['research_clock']} · recorded by `{rec['provenance']}` · fingerprint `{fp['id']}`",
         "",
