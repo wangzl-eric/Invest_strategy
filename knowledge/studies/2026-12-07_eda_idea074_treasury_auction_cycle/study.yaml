@@ -2,7 +2,7 @@ id: 2026-12-07_eda_idea074_treasury_auction_cycle
 date: 2026-12-07
 title: "EDA: IDEA-074 Treasury auction cycle in Treasury ETFs"
 question: "Does Treasury auction supply leave a pre-auction cheapening and post-auction recovery in the Treasury ETF of the auctioned maturity, link by link?"
-status: active
+status: complete
 kind: eda
 card: IDEA-074
 data_cutoff: 2025-09-30
@@ -19,7 +19,7 @@ inputs:
   - name: FOMC, CPI and payroll release dates (redundancy only)
     dataset: official/events/us_macro/native
     check: signed-off
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-074]
-verdict: ""
-next_step: "plan committed and pushed; run checks.py and the three P7 looks, then write eda.md"
+verdict: "Mechanism supported: every chain link held and the three training-period looks read P7-1 t 6.71, P7-2 t 6.14, P7-3 (2015-2021) t 2.57; recommendation spec, with month-end and payroll overlaps and SHY costs as design questions"
+next_step: "the lead decides on eda.md section 8; a spec would need n_trials 8, a prior.json, a clear pre-check and a trial slot"

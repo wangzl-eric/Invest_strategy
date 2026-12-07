@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
-| [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | active | 2025-09-30 | [eda_plan.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda_plan.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
+| [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
@@ -49,11 +49,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-074 Treasury auction cycle in Treasury ETFs
 
-`2026-12-07_eda_idea074_treasury_auction_cycle` · active · data to 2025-09-30
+`2026-12-07_eda_idea074_treasury_auction_cycle` · complete · data to 2025-09-30
 
 - **Question**: Does Treasury auction supply leave a pre-auction cheapening and post-auction recovery in the Treasury ETF of the auctioned maturity, link by link?
-- **Verdict**: —
-- **Next step**: plan committed and pushed; run checks.py and the three P7 looks, then write eda.md
+- **Verdict**: Mechanism supported: every chain link held and the three training-period looks read P7-1 t 6.71, P7-2 t 6.14, P7-3 (2015-2021) t 2.57; recommendation spec, with month-end and payroll overlaps and SHY costs as design questions
+- **Next step**: the lead decides on eda.md section 8; a spec would need n_trials 8, a prior.json, a clear pre-check and a trial slot
 
 | Input | From | Check |
 |---|---|---|
