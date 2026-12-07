@@ -42,6 +42,10 @@ OUT_ROWS = HERE / "insample_g59_labels_rows.csv.gz"
 G46_WORLDS = HERE / "triage_g46_worlds.csv.gz"
 SHRINK = 20.0  # pseudo-labels pulling an ETF x side's rate to its side's rate
 N_DRAWS = G.N_DRAWS_G49
+EXACT = 1e-12  # same code, same inputs: the predictions should be bit-equal
+ROWS_PRECISION = 5.0e-11 * (
+    1 + 1e-6
+)  # half a unit of the 10th significant digit, for an AUC in [0.1, 1)
 
 
 def brier(y: np.ndarray, p: np.ndarray) -> float:
@@ -125,7 +129,8 @@ def task(spec: tuple) -> dict:
         pooled["q_cell"][m],
         "oos",
     )
-    return {"spec": spec, "rows": rows, "pooled": pool}
+    p_oos = pooled["p"] if scheme == "real" else None
+    return {"spec": spec, "rows": rows, "pooled": pool, "p_oos": p_oos}
 
 
 def g46_reference() -> dict:
@@ -209,7 +214,21 @@ def run() -> None:
         recs += [{**key, **row} for row in r["rows"]]
         pools.append({**key, **r["pooled"]})
     rows, pooled = pd.DataFrame(recs), pd.DataFrame(pools)
-    # check: the same fits as the main run (per-side AUCs, every year, real labels and every rotation draw)
+    # check 1, exact: the real-label out-of-sample predictions equal the main run's saved, unrounded ones
+    exact = {}
+    for r in res:
+        if r["p_oos"] is None:
+            continue
+        p, kind, point = r["spec"][:3]
+        saved = np.load(G.OUT / f"oos_{p}_{kind}_{point}.npy")
+        same_nan = bool(np.array_equal(np.isnan(saved), np.isnan(r["p_oos"])))
+        gap = float(np.nanmax(np.abs(saved - r["p_oos"])))
+        exact[f"{p}/{kind}/{point}"] = gap
+        assert (
+            same_nan and gap <= EXACT
+        ), f"{p}/{kind}: predictions differ from the main run ({gap})"
+    # check 2: per-side AUCs, every year, real labels and every rotation draw, against the main run's rows file,
+    # which keeps 10 significant digits (an AUC in [0.1, 1) is stored to +-5e-11)
     main = pd.read_csv(G.ROWS)
     main = main[
         (main["year"] != "pooled") & main["scheme"].isin(["real", "rotation"])
@@ -223,7 +242,7 @@ def run() -> None:
         for s in ("L", "S")
     ]
     assert (
-        len(both) == len(rows) and max(gaps) < 1e-12
+        len(both) == len(rows) and max(gaps) <= ROWS_PRECISION
     ), f"label pass differs from the main run: {gaps}"
     with open(OUT_ROWS, "wb") as raw, gzip.GzipFile(
         fileobj=raw, mode="wb", mtime=0, filename=""
@@ -238,8 +257,12 @@ def run() -> None:
         "nature": "diagnostic on the model's own label (meta-label); training data to 2021-12-31 only",
         "shrink_pseudo_labels": SHRINK,
         "check_same_fits_as_main_run": {
+            "exact_oos_prediction_gap": exact,
             "rows": int(len(both)),
             "max_auc_gap": max(gaps),
+            "rows_file_precision": ROWS_PRECISION,
+            "first_attempt": "stopped at this check with gaps up to 4.9998e-11 under a 1e-12 tolerance that "
+            "ignored the rows file's 10-digit rounding; check 1 added, check 2 set to the file's precision",
         },
         "summary": summarise(rows, pooled),
         "random_price_reference_g46": g46_reference(),

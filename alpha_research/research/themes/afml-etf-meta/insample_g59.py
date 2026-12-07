@@ -661,6 +661,12 @@ def page(summary: dict, rows: pd.DataFrame, path: Path) -> None:
     from plotly.subplots import make_subplots
 
     names = {"trend": "趋势主信号", "reversion": "布林回归主信号"}
+    labels_json = HERE / "insample_g59_labels.json"
+    ref_g46 = (
+        json.loads(labels_json.read_text())["random_price_reference_g46"]
+        if labels_json.exists()
+        else None
+    )
     fig = make_subplots(
         rows=2,
         cols=2,
@@ -748,6 +754,28 @@ def page(summary: dict, rows: pd.DataFrame, path: Path) -> None:
             fig.add_hline(
                 y=0.5, line=dict(color="#444", width=1, dash="dot"), row=i, col=j
             )
+            ref = (ref_g46 or {}).get(f"{p}/{kind}")
+            if ref:
+                g = POINTS[kind].index(G49_POINT[kind])
+                fig.add_trace(
+                    go.Scatter(
+                        x=[xs[g]],
+                        y=[ref["within_auc_mean"]],
+                        mode="markers",
+                        marker=dict(symbol="diamond", size=11, color="#8e44ad"),
+                        name="样本外 · 随机价格世界（合成，G46 强度 0，60 个，均值与 5%–95%）",
+                        showlegend=show,
+                        legendgroup="g46",
+                        error_y=dict(
+                            type="data",
+                            symmetric=False,
+                            array=[ref["within_auc_q95"] - ref["within_auc_mean"]],
+                            arrayminus=[ref["within_auc_mean"] - ref["within_auc_q05"]],
+                        ),
+                    ),
+                    row=i,
+                    col=j,
+                )
     fig.update_yaxes(title_text="同侧 AUC（多空各算再平均）")
     fig.update_layout(
         height=820,
@@ -869,6 +897,11 @@ def page(summary: dict, rows: pd.DataFrame, path: Path) -> None:
         "<p style='font:14px sans-serif;max-width:1100px'>【真实数据 · 训练段到 2021-12-31】诊断，不是试验；不改任何结论，"
         "任何卡片不得引用。打乱标签的线是对照（同一 ETF × 方向内把标签按时间整体轮转），不是研究结果。"
         "来源：<code>insample_g59.json</code>、<code>insample_g59_rows.csv.gz</code>（G59）；学习曲线来自 G49 存档。</p>"
+        "<p style='font:14px sans-serif;max-width:1100px'>读法：红线（样本内）高出灰虚线（同一模型在打乱标签上的样本内）的部分，"
+        "才是模型从真实标签里学到的东西；蓝线（样本外）高出灰点线（打乱标签的样本外）的部分，才是能带到下一年的东西。"
+        "紫色菱形【合成 · 随机价格】是 G46 存档的强度 0 世界（价格是随机游走，没有任何可学的规律，训练段到 2021，60 个世界）"
+        "上同一设定的样本外 AUC，均值与 5%–95%：真实的蓝点要高出它才算有东西。注意 G46 的回归主信号在下一个收盘进场，"
+        "G49/G59 在事件当天收盘进场，两者不完全相同。来源：<code>insample_g59_labels.json</code>。</p>"
     )
     parts = [
         fig.to_html(full_html=False, include_plotlyjs="cdn"),
