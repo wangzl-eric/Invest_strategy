@@ -4,10 +4,13 @@
 # 21-session vertical barrier, Bollinger-band reversion with 5 sessions). Cards IDEA-073 (trend) and IDEA-074
 # (reversion) are reserved for G47 and are written only for a primary whose G46 centred power reaches 0.20.
 # Earlier work of this theme sits in knowledge/studies/ (G49 walkthrough, G50 pack, G52 features, G55 two models).
+# 2026-12-07: G57 final: the strategy track closed under stop condition 1 for both primaries at G46 (lead's close,
+# 04:58 SGT, DX54); IDEA-073 and IDEA-074 released unused, no card written; close_memo.md, share_report.md, figures/.
+# G48 (the foundation build) still runs (DX67).
 # Check: python -m alpha_research.lead deliverable --theme afml-etf-meta --level final
 theme: afml-etf-meta
 researcher: afml-etf-meta
 opened: 2026-12-03
-status: open  # open | closed
-outcome: null  # proposal | closed, set with the final deliverable
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable
 cards: []

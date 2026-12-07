@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
 # 2026-12-07: RF-TEAM G46 (researcher afml-etf-meta) — AFML meta-label triage on the 104 core ETFs (synthetic worlds; real data to 2021-12-31 only for unconditional statistics and the worlds' shape): both primaries meet stop condition 1 (centred power at the halved prior: trend 0/40 and 1/40, fade 3/40 each), so G47 gets no card; G48 runs next; no card, no trial
 # 2026-12-07: RF-TEAM G51e-b (researcher ml-deliverable-builder) — G50's two QuantStats tear sheets keep every byte and gain the same real-run mark (7 added lines each); no card, no trial
 # 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; G49/G50's pages of 2026-12-04 keep every byte and gain the mark (7 added lines each); no card, no trial
@@ -3733,4 +3734,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - Adding shorts takes the old daily design from 0.475 to 0.875 power at an AUC of 0.550.
 - Step fix after run 4, reads only: stop rule 1 had read the fade at grid step 1 (0.515). The code now takes each primary's own step and asserts it against plan s.5. Only the stop block changed, and the verdict is the same. The fade's planted AUC landed off target at steps 1, 3 and 4; both values are reported.
 - Files: alpha_research/research/themes/afml-etf-meta/{triage_g46.md,triage_g46.py,triage_g46.json,triage_g46_worlds.csv.gz}, alpha_research/research/STRATEGY_TRACKER.md
+- Status: [COMPLETE] (the lead merges; G48 next)
+
+### 2026-12-07 — RF-TEAM G57: afml-etf-meta strategy track closes (researcher afml-etf-meta; level final; no new run, no look, no trial)
+- Why: at G46 both primaries met stop condition 1, so the lead closed the strategy track (2026-12-07 04:58 SGT, DX54). G47 was dropped and IDEA-073 / IDEA-074 were released unused, never written in IDEAS.md. G48, the foundation build, still runs (DX67).
+- `close_memo.md` (结题书) leads with the economic reading. The meta-label was to keep the trend and liquidity-provision premiums and skip the trades that fail. It did not show on these ETFs for three reasons:
+  - the state does not sort winners within a side (real within-side AUC 0.47-0.52 on trend and tsmom; 0.53-0.56 on the fade, seen data, same-close fills);
+  - gate gains were mostly a change in the side mix (G52: SPY beta from -0.12/-0.26 to +0.12..+0.25);
+  - 104 correlated ETFs are too few bets for a screen to see the lift at half of G49's size (synthetic: 0-2.5% on trend, 7.5% on the fade).
+- `What the data said` tags every line real (train, seen, unconditional), control or synthetic (PP-130), and marks each link of the economic chain refuted, undecided or not measured. `What is kept`: the G48 foundation, the centred bar and the side-matched null with their measured limits, PP-132, the G46 grid and per-world rows. `Next`: re-open the fade only with an outside prior (about 0.56 before halving); single stocks on the G48 foundation; market-state features only with a design whose control passes.
+- `share_report.md` (研究过程分享报告) in Chinese, with four figures copied byte for byte from the committed notebooks' saved outputs (walkthrough.ipynb cells 27 and 44, features.ipynb cells 15 and 17; no reporting code, DX21). All four are real data; G46's synthetic results have no saved figure and none was drawn.
+- Check: `python -m alpha_research.lead deliverable --theme afml-etf-meta --level final` reads ok on outcome, close memo, share report and figures (4). It reads MISSING only on 'theme record: 0 card(s)', as expected until G58 merges (PP-133, #223 open).
+- Files: alpha_research/research/themes/afml-etf-meta/{close_memo.md,share_report.md,theme.yaml,figures/*.png}, alpha_research/research/STRATEGY_TRACKER.md
 - Status: [COMPLETE] (the lead merges; G48 next)
