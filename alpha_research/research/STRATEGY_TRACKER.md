@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-08: RF-TEAM G78 (researcher afml-etf-meta, theme event-flows) — IDEA-080 Treasury variance risk premium on OZB options: card (thesis first) and EDA plan committed before any data run; stops at level card until the owner signs off the OZB chain (DATA-4); no data run, no trial
+# 2026-12-08: RF-TEAM G71 (researcher ml-lit-basis) — theme futures-premia closes: close memo and share report (IDEA-073 conditioner, IDEA-067 closed at 0.175); reopen paths ICE breadth and more history
 # 2026-12-08: RF-TEAM G79 (researcher event-flows) — IDEA-081 front-against-back implied-vol calendar: card (b1 over b2 and w), EDA plan before data, EDA concluded (recommendation close, not powered: detection 0.000 at the prior, 0.116 at the high end); no look spent; IDEA-079 to graveyard (lead decision)
 # 2026-12-08: RF-TEAM G76 (researcher event-flows) — IDEA-079 implied-vol carry (owner ask): card, EDA plan before data, EDA concluded (recommendation close: carry +10.9 bp/month net t 1.15, all 2010-2016, equity beta post hoc; timing refuted); 3 looks spent (ledger 38-40), no trial
 # 2026-12-07: RF-TEAM G75 (researcher event-flows) — theme memo: no powered candidate left among (c), (d), (b2); IDEA-077 to graveyard (lead decision); IDEA-078 released unused; no data run, no trial
@@ -4164,3 +4165,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE (spec level; no screen: the simulated pass probability at the screen's cost is under the 0.20 a
   slot needs; whether the half-life gate should read a scheduled-event score is the lead's and the owner's question)
+
+### 2026-12-08 — RF-TEAM G71: theme futures-premia closes (researcher ml-lit-basis)
+- Close memo (结题书) and share report (研究过程分享报告) under `alpha_research/research/themes/futures-premia/`; theme.yaml status closed, outcome closed, cards IDEA-073 and IDEA-067 (IDEA-067 also stays listed under the earlier theme futures-roots-xs, where its first card work sat).
+- IDEA-073: conditioner (lead accepted, G61). IDEA-067: closed at a pass-probability read of 0.175, under the 0.20 line fixed before any value (G66: 13.44 within-class bets × 173/257 months = 9.05 < 10.49).
+- Reopen paths: ICE breadth once the owner signs off G77's bars (the lead decides whether IDEA-067's power is read again; nine roots need a volume-rank re-pull quoted at 10.54 USD; bought 2026-12-08, see the G77 PR), or about 28 more months of history (needs the exploratory cutoff moved, the owner's call). No trial spent in the theme.
+- Files: `alpha_research/research/themes/futures-premia/{theme.yaml, close_memo.md, share_report.md, figures/}`
+- Status: COMPLETE (final level; `lead deliverable --theme futures-premia --level final` exit 0)
