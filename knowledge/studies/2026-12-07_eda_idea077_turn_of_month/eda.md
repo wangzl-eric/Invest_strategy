@@ -201,7 +201,7 @@ records them.
 Recommendation: close
 Reason: No link of the chain holds on free data: the month-end funding rate is 1.5 bp higher ($t$ 1.09), equity ETFs trade no more in the turn window (0.998), the 10-year yield rises before the turn and falls in it by only 0.2 bp a session ($t$ 1.16), and VIX does not move ($t$ −0.19). At the card's decayed prior the P7-1 statistic detects the effect 18.5 times in 100 and the turn window alone 17, below the plan's 0.20 line, so no look was spent; the score covers its costs at both the flat 5 bp and G70's measured costs, and at rule set 3's measured cost with a 2 bp floor, so it is the effect's size, not cost, that stops it.
 Concluded: 2026-12-07
-Lead decision: pending
+Lead decision: close (lead, 2026-12-07)
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
