@@ -166,6 +166,27 @@ def test_the_band_trades_to_its_edge_and_starts_flat():
     assert w == pytest.approx([0.4, 0.4, 0.2, 0.2])
 
 
+def test_a_target_that_drops_to_zero_leaves_b_held():
+    # 4-ETF book, all returns valid: b = 0.25 / 4 = 0.0625. A's target goes 0.25 -> 0.
+    # Flat -> 0.25 trades to the edge 0.1875; then 0 is 0.1875 away, so A trades to 0 + b
+    # and keeps min(b, w - b) = 0.0625 until its target moves again (an event book is
+    # never flat between events; design note, "A target that drops to 0").
+    idx = _idx(4)
+    r = pd.DataFrame(0.01, idx, list("ABCD"))
+    b = band_width(r, 0.25)
+    assert b.tolist() == pytest.approx([0.0625] * 4)
+    target = pd.DataFrame(
+        {"A": [0.25, 0.0, 0.0, 0.0], "B": 0.25, "C": 0.25, "D": 0.25}, idx
+    )
+    w = banded_held(target, 1, b)
+    assert w["A"].tolist() == pytest.approx([0.1875, 0.0625, 0.0625, 0.0625])
+    # the whole book flat at target 0 keeps n * b = 0.25 of unit gross on
+    all_off = pd.DataFrame(0.0, idx, list("ABCD"))
+    all_off.iloc[0] = 0.25
+    w0 = banded_held(all_off, 1, b)
+    assert w0.iloc[-1].abs().sum() == pytest.approx(0.25)
+
+
 def test_the_band_acts_on_rebalance_days_only():
     idx = _idx(6)
     target = pd.DataFrame({"A": [0.5, 1.0, 1.0, -0.5, -0.5, -0.5]}, idx)

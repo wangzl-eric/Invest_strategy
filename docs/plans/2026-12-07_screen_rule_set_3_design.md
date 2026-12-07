@@ -41,6 +41,20 @@ costed. Every gate of set 2 stays as it is.
    the 1x line: the signal book, the long-only book and the joint spanning alpha t. The verdict
    reads only the 1x line.
 
+## A target that drops to 0
+
+Trading to the band's edge never closes a position when the target goes to 0.
+
+- At the edge, the gap left is b, which sits inside the band. So the book keeps min(b, w − b) in
+  that instrument until its target moves again.
+- For example, on a 4-ETF book b = 0.0625. A target of 0.25 is first reached at 0.1875, the edge.
+  When the target drops to 0, the holding trades down to 0.0625 and stays there.
+- An event book (a target of 0 between events) is therefore never flat between events. Up to
+  n·b = 0.25 of unit gross stays on.
+- The spanning regression absorbs this static exposure: the equal-weight baseline carries the
+  same band. The IC tests read the scores, not the held book, so they never see it.
+- `tests/unit/test_up29_rule_set_3.py::test_a_target_that_drops_to_zero_leaves_b_held` pins it.
+
 ## Where it lives
 
 | Piece | File |
