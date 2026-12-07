@@ -363,6 +363,39 @@ def held(weights: pd.DataFrame, rebalance_days: int) -> pd.DataFrame:
     )
 
 
+def band_width(r_oo: pd.DataFrame, fraction: float) -> pd.Series:
+    """The no-trade band of screen rule set 3 (UP-29, DX95): ``fraction`` of an equal
+    slot, ``b_t = fraction / n_t`` with ``n_t`` the instruments that have a valid
+    open-to-open return on t (inf when none has: nothing trades)."""
+    n = r_oo.notna().sum(axis=1).astype(float)
+    return (fraction / n.where(n > 0)).fillna(np.inf)
+
+
+def banded_held(
+    weights: pd.DataFrame, rebalance_days: int, band: pd.Series
+) -> pd.DataFrame:
+    """:func:`held` with a no-trade band (screen rule set 3, UP-29, DX95).
+
+    The book starts flat. On a rebalance day, per instrument: a holding more than
+    ``band[t]`` from its target trades to the band's edge (target - sign(target - held)
+    x band), else it does not trade; in between it is held. With proportional costs this
+    is the no-trade region of the optimal policy (Constantinides 1986; Davis-Norman
+    1990): trading to the edge, not to the target, is what makes the band cheaper.
+    """
+    target = weights.fillna(0.0).to_numpy(dtype=float)
+    b = band.reindex(weights.index).to_numpy(dtype=float)
+    out = np.zeros_like(target)
+    cur = np.zeros(target.shape[1])
+    for i in range(len(target)):
+        if i % rebalance_days == 0:
+            gap = target[i] - cur
+            move = np.abs(gap) > b[i]  # never when b is inf (no valid return that day)
+            cur = cur.copy()
+            cur[move] = target[i][move] - np.sign(gap[move]) * b[i]
+        out[i] = cur
+    return pd.DataFrame(out, index=weights.index, columns=weights.columns)
+
+
 #: one-way bp per unit of turnover: one number, or ticker -> bp (G70)
 CostBps = Union[float, Mapping[str, float]]
 
@@ -375,6 +408,39 @@ def cost_label(cost_bps_one_way: Any) -> str:
     return f"{cost_bps_one_way:g} bp"
 
 
+def scale_cost(cost_bps: CostBps, multiple: float) -> CostBps:
+    """The same cost at ``multiple`` times its size (the set-3 stress line)."""
+    if isinstance(cost_bps, (int, float)):
+        return float(cost_bps) * multiple
+    return {k: float(v) * multiple for k, v in dict(cost_bps).items()}
+
+
+def measured_cost(
+    universe, rules: ScreenRules, asset_class: str, flat: CostBps
+) -> Tuple[CostBps, Dict[str, Any]]:
+    """The cost screen rule set 3 charges (UP-29, DX95), and what it was built from.
+
+    An ETF spec: each ETF's measured one-way cost from the latest dated table
+    (``alpha_research.backtests.costs.screen_costs``) at an order of the design capital
+    over the spec's instruments, floored, with the missing-ETF cost for any ETF the table
+    lacks. Any other asset class keeps ``flat``, and the record says so.
+    """
+    if asset_class != "etf":
+        return flat, {
+            "model": "flat",
+            "reason": f"a {asset_class} spec keeps the flat cost; the band still applies",
+        }
+    from alpha_research.backtests.costs.screen_costs import etf_costs
+    from alpha_research.factory.config import load_factory_config
+
+    return etf_costs(
+        list(universe),
+        capital=load_factory_config().design_capital(),
+        floor_bps=float(rules.cost_floor_bps),
+        missing_bps=float(rules.cost_missing_bps),
+    )
+
+
 def portfolio_returns(
     weights: pd.DataFrame,
     r_oo: pd.DataFrame,
@@ -383,6 +449,7 @@ def portfolio_returns(
     rebalance_days: int,
     cost_bps: CostBps,
     self_financing: bool,
+    band: Optional[pd.Series] = None,
 ) -> pd.DataFrame:
     """Daily gross / net excess returns of trading ``weights`` at the next open.
 
@@ -394,8 +461,16 @@ def portfolio_returns(
     ``cost_bps`` is one-way bp per unit of turnover: one number for every
     instrument (the screen's default), or a mapping ticker -> bp that charges each
     instrument its own cost (G70; every column of ``r_oo`` needs a value).
+
+    ``band``: the no-trade band per date (:func:`band_width`, screen rule set 3); the
+    book, its turnover and its cost are then those of :func:`banded_held`.
     """
-    w = held(weights.reindex(columns=r_oo.columns).fillna(0.0), rebalance_days)
+    w = weights.reindex(columns=r_oo.columns).fillna(0.0)
+    w = (
+        held(w, rebalance_days)
+        if band is None
+        else banded_held(w, rebalance_days, band)
+    )
     ret = r_oo if self_financing else r_oo.sub(rf, axis=0)
     gross = (w.shift(2) * ret).sum(axis=1, min_count=1)
     dw = w.diff().abs()
@@ -548,6 +623,12 @@ def evaluate(
     rf = label_rf(bundle, scores.index, asset)
     fwd = {k: forward_excess_returns(adj, rf, k) for k in HORIZONS}
     r_oo = open_to_open_returns(adj)
+    # How the books are costed: sets 1 and 2 hold the target and charge the flat cost;
+    # set 3 trades inside a no-trade band and charges each ETF its measured cost (UP-29)
+    band = band_width(r_oo, rules.no_trade_band) if rules.no_trade_band else None
+    cost_info: Optional[Dict[str, Any]] = None
+    if rules.cost_model == "etf_measured":
+        cost_bps, cost_info = measured_cost(universe, rules, asset, cost_bps)
     rec("adj_open", adj)
     rec("risk_free_daily", rf.rename("rf"))
     rec("fwd_excess_primary", fwd[h])
@@ -585,11 +666,18 @@ def evaluate(
         rf,
         rebalance_days=rb,
         cost_bps=cost_bps,
+        band=band,
         self_financing=self_fin,
     )
     ew_w = positions(scores.notna().astype(float).where(scores.notna()), "time_series")
     ew_pf = portfolio_returns(
-        ew_w, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
+        ew_w,
+        r_oo,
+        rf,
+        rebalance_days=rb,
+        cost_bps=cost_bps,
+        band=band,
+        self_financing=False,
     )
     rec("portfolio_signal", sig_pf)
     rec("portfolio_equal_weight", ew_pf)
@@ -600,7 +688,13 @@ def evaluate(
     if scope == "time_series":
         _, lf = long_only_book(scores, scope, len(universe))
         lf_pf = portfolio_returns(
-            lf, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
+            lf,
+            r_oo,
+            rf,
+            rebalance_days=rb,
+            cost_bps=cost_bps,
+            band=band,
+            self_financing=False,
         )
         rec("portfolio_long_flat", lf_pf)
         portfolios["long_flat"] = {
@@ -611,7 +705,13 @@ def evaluate(
         k = max(1, len(universe) // 3)
         _, tk = long_only_book(scores, scope, len(universe))
         tk_pf = portfolio_returns(
-            tk, r_oo, rf, rebalance_days=rb, cost_bps=cost_bps, self_financing=False
+            tk,
+            r_oo,
+            rf,
+            rebalance_days=rb,
+            cost_bps=cost_bps,
+            band=band,
+            self_financing=False,
         )
         rec(f"portfolio_top_{k}", tk_pf)
         portfolios[f"top_{k}"] = {
@@ -641,6 +741,7 @@ def evaluate(
             rf,
             rebalance_days=rb,
             cost_bps=cost_bps,
+            band=band,
             self_financing=self_fin,
         )
         rec(f"baseline_ic_{name}", b_ic)
@@ -694,6 +795,60 @@ def evaluate(
         for row in base_rows.values():
             row["beaten"] = joint_ok
 
+    stress: Optional[Dict[str, Any]] = None
+    if (
+        rules.cost_stress_multiple
+    ):  # set 3: the net line at a multiple of the cost, not gated
+        mult = float(rules.cost_stress_multiple)
+        c2 = scale_cost(cost_bps, mult)
+
+        def at_c2(w: pd.DataFrame, sf: bool) -> pd.DataFrame:
+            return portfolio_returns(
+                w,
+                r_oo,
+                rf,
+                rebalance_days=rb,
+                cost_bps=c2,
+                self_financing=sf,
+                band=band,
+            )
+
+        s2 = at_c2(positions(scores, scope, kind), self_fin)
+        lo_name, lo_w = long_only_book(scores, scope, len(universe))
+        reg2 = {
+            name: at_c2(positions(base[name].reindex(scores.index), scope), self_fin)[
+                "net"
+            ]
+            for name in regressors
+        }
+        joint2 = (
+            spanning_alpha(s2["net"], reg2)
+            if reg2
+            else {"available": False, "reason": "no usable baselines"}
+        )
+        stress = {
+            "multiple": mult,
+            "cost": cost_label(c2),
+            "gated": False,
+            "signal_net": perf(s2["net"]),
+            f"{lo_name}_net": perf(at_c2(lo_w, False)["net"]),
+            "spanning_vs_baselines": {
+                k: joint2.get(k)
+                for k in ("available", "reason", "alpha_annual", "alpha_tstat", "r2")
+                if k in joint2
+            },
+        }
+    to = turnover_stats(scores, scope, kind, rb)
+    if band is not None:
+        to["annual_turnover_banded"] = float(
+            banded_held(positions(scores, scope, kind), rb, band)
+            .diff()
+            .abs()
+            .sum(axis=1)
+            .mean()
+            * TRADING_DAYS
+        )
+
     return {
         "signal_id": manifest.signal_id,
         "spec_hash": manifest.spec_hash(),
@@ -714,6 +869,20 @@ def evaluate(
             if isinstance(cost_bps, (int, float))
             else {k: float(v) for k, v in dict(cost_bps).items()}
         ),
+        **({"cost_model": cost_info} if cost_info is not None else {}),
+        **(
+            {
+                "no_trade_band": {
+                    "fraction_of_equal_slot": float(rules.no_trade_band),
+                    "band_median": float(band[np.isfinite(band)].median()),
+                    "n_instruments_median": float(r_oo.notna().sum(axis=1).median()),
+                    "starts_flat": True,
+                }
+            }
+            if band is not None
+            else {}
+        ),
+        **({"cost_stress": stress} if stress is not None else {}),
         "sample": {
             "first_score": str(scores.dropna(how="all").index.min().date()),
             "last_score": str(scores.dropna(how="all").index.max().date()),
@@ -724,7 +893,7 @@ def evaluate(
         "horizons": horizons,
         "fold_ic": fold_ic(scores, fwd[h], scope, h),
         "decay": decay(scores, fwd[h], scope, rb),
-        "turnover": turnover_stats(scores, scope, kind, rb),
+        "turnover": to,
         "regimes": {k: hac_mean_test(v, h) for k, v in regimes.items()},
         "portfolios": portfolios,
         "baselines": base_rows,
@@ -749,7 +918,11 @@ __all__ = [
     "label_index",
     "label_rf",
     "portfolio_returns",
+    "band_width",
+    "banded_held",
     "long_only_book",
+    "measured_cost",
+    "scale_cost",
     "positions",
     "screen_rules_for",
 ]

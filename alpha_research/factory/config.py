@@ -23,6 +23,7 @@ CONFIG_PATH = (
 EVIDENCE_TIERS = ("documented", "novel")
 BASELINE_RULES = ("ic_and_spanning", "spanning_only", "spanning_joint")
 IC_TSTAT_METHODS = ("newey_west_lag_h", "newey_west_andrews")
+COST_MODELS = ("flat", "etf_measured")
 DRAWDOWN_RULES = ("absolute", "relative_long_only")
 DRAWDOWN_REFERENCES = ("equal_weight_baseline", "benchmark")
 
@@ -73,6 +74,23 @@ class ScreenRules:
     ic_tstat_method: str = "newey_west_lag_h"
     # second significance gate: the t of the non-overlapping subsample (None: reported only)
     nonoverlap_tstat_min: Optional[float] = None
+    # --- how the books are costed (UP-29, DX95; None / "flat": as in sets 1 and 2) ---
+    # No-trade band on every book the battery costs, as a fraction of an equal slot:
+    # b_t = no_trade_band / n_t (n_t = instruments with a valid open-to-open return).
+    # On a rebalance day a holding more than b_t from its target trades to the band's
+    # edge, else it does not trade; the book starts flat.
+    no_trade_band: Optional[float] = None
+    # "flat": the battery's one cost for every instrument (5 bp). "etf_measured": each
+    # ETF's own one-way cost from the dated table (alpha_research/backtests/costs/
+    # screen_costs.py): half its spread plus IBKR tiered fees on the design capital over
+    # the spec's instruments, never below ``cost_floor_bps``; an ETF missing from the
+    # table pays ``cost_missing_bps``. A futures spec keeps the flat cost.
+    cost_model: str = "flat"
+    cost_floor_bps: Optional[float] = None
+    cost_missing_bps: Optional[float] = None
+    # The net results at this multiple of the charged cost, shown beside the 1x line and
+    # never gated (None: no stress line)
+    cost_stress_multiple: Optional[float] = None
 
     def __post_init__(self) -> None:
         if self.time_series_baseline_rule not in BASELINE_RULES:
@@ -92,6 +110,29 @@ class ScreenRules:
             raise FactoryConfigError(
                 f"time_series_bh_adjusted_p_max must be in (0, 1), got {p}"
             )
+        band = self.no_trade_band
+        _number("no_trade_band", band, optional=True)
+        if band is not None and not 0.0 < band < 1.0:
+            raise FactoryConfigError(
+                f"no_trade_band is a fraction of an equal slot in (0, 1), got {band}"
+            )
+        if self.cost_model not in COST_MODELS:
+            raise FactoryConfigError(
+                f"cost_model must be one of {COST_MODELS}, got {self.cost_model!r}"
+            )
+        for name in ("cost_floor_bps", "cost_missing_bps", "cost_stress_multiple"):
+            v = getattr(self, name)
+            _number(name, v, optional=True)
+            if v is not None and v <= 0:
+                raise FactoryConfigError(f"{name} must be above 0, got {v}")
+        measured = self.cost_model == "etf_measured"
+        for name in ("cost_floor_bps", "cost_missing_bps"):
+            if measured and getattr(self, name) is None:
+                raise FactoryConfigError(f"cost_model etf_measured needs {name}")
+            if not measured and getattr(self, name) is not None:
+                raise FactoryConfigError(
+                    f"{name} applies to cost_model etf_measured only"
+                )
 
     def baseline_rule(self, scope: str) -> str:
         return (

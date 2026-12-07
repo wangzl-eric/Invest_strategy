@@ -651,7 +651,35 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def rule_set_power(names: Sequence[str], version: int, out_md: Path) -> Path:
+def _cost_settings(rules) -> list:
+    """Rows for how a rule set costs its books (UP-29); none for sets 1 and 2."""
+    rows = []
+    if rules.no_trade_band is not None:
+        rows.append(
+            ("no-trade band, share of an equal slot", f"{rules.no_trade_band:g}")
+        )
+    if rules.cost_model != "flat":
+        rows += [
+            ("cost model", rules.cost_model),
+            ("cost floor, bp one way", f"{rules.cost_floor_bps:g}"),
+            (
+                "cost of an ETF missing from the table, bp",
+                f"{rules.cost_missing_bps:g}",
+            ),
+        ]
+    if rules.cost_stress_multiple is not None:
+        rows.append(
+            ("cost-stress line (shown, not gated)", f"{rules.cost_stress_multiple:g}x")
+        )
+    return rows
+
+
+def rule_set_power(
+    names: Sequence[str],
+    version: int,
+    out_md: Path,
+    rules_path: Optional[str | Path] = None,
+) -> Path:
     """Write the quick-screen pass-probability table of screen rule set ``version``.
 
     Read from saved studies whose screens were judged under that rule set: no screen runs
@@ -663,14 +691,23 @@ def rule_set_power(names: Sequence[str], version: int, out_md: Path) -> Path:
     the zero-mean score, as the UP-8 one); a study with missing screen runs; two studies
     covering the same universe and scope. The output has no timestamp: the same studies
     give the same bytes.
+
+    ``rules_path``: a candidate ``gate_rules`` block (UP-29) that defines the rule set
+    before the config does; the table then says it was judged under the candidate, and
+    it stands for the config's set only once the config holds the same values.
     """
     from alpha_research.factory.config import load_factory_config
     from alpha_research.planted import harness as H
 
-    live = load_factory_config()
+    live = H.candidate_config(rules_path) if rules_path else load_factory_config()
+    where = (
+        f"the candidate block `{Path(rules_path).as_posix()}`"
+        if rules_path
+        else "factory_config.yaml"
+    )
     if version not in live.rule_set_versions("screen"):
         raise ValueError(
-            f"factory_config.yaml defines no screen rule set {version} "
+            f"{where} defines no screen rule set {version} "
             f"(defined: {live.rule_set_versions('screen')})"
         )
     rules = live.screen_rules(version)
@@ -694,7 +731,7 @@ def rule_set_power(names: Sequence[str], version: int, out_md: Path) -> Path:
                 ) from exc
             if kept_rules != rules:
                 raise ValueError(
-                    f"{name}: judged under {kept_rules}, but factory_config.yaml "
+                    f"{name}: judged under {kept_rules}, but {where} "
                     f"defines screen rule set {version} as {rules}"
                 )
             judged = (
@@ -791,10 +828,13 @@ def rule_set_power(names: Sequence[str], version: int, out_md: Path) -> Path:
                     else f"{rules.nonoverlap_tstat_min:g}"
                 ),
             ),
-        ],
+        ]
+        + _cost_settings(rules),
         columns=["setting", "value"],
     )
-    names_arg = " ".join(names)
+    names_arg = " ".join(names) + (
+        f" --rules {Path(rules_path).as_posix()}" if rules_path else ""
+    )
     parts = [
         f"# Quick-screen pass probability under gate rule set {version}: generated table",
         "",
@@ -811,7 +851,17 @@ def rule_set_power(names: Sequence[str], version: int, out_md: Path) -> Path:
         "rule set 1 and every conditional test are read on "
         "`UP-8_planted_signal_results.md`: the conditional test has no rule sets.",
         "",
-        f"## Rule set {version} as factory_config.yaml defines it",
+        *(
+            [
+                f"Judged under {where}, before the config defines rule set {version}: the "
+                "table stands for the config's rule set only while the config holds the "
+                "same values (`tests/unit/test_up29_rule_set_3.py` checks it).",
+                "",
+            ]
+            if rules_path
+            else []
+        ),
+        f"## Rule set {version} as {where} defines it",
         settings.to_markdown(index=False) + "\n",
         "## Studies",
         pd.DataFrame(sources).to_markdown(index=False) + "\n",
