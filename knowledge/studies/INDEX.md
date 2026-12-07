@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
+| [EDA: IDEA-075 macro-announcement days across the core ETFs](2026-12-07_eda_idea075_macro_announcement_days/) | 2026-12-07 | active | 2025-09-30 | [eda_plan.md](2026-12-07_eda_idea075_macro_announcement_days/eda_plan.md) | [IDEA-075](../reports/IDEAS.md#idea-075) |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
@@ -61,6 +62,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | SHY, IEI, IEF, TLT, TIP daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 | DGS2, DGS5, DGS10, DGS30 constant-maturity yields | lake `fred/macro/global/native` | signed-off |
 | FOMC, CPI and payroll release dates (redundancy only) | lake `official/events/us_macro/native` | signed-off |
+
+## EDA: IDEA-075 macro-announcement days across the core ETFs
+
+`2026-12-07_eda_idea075_macro_announcement_days` · active · data to 2025-09-30
+
+- **Question**: Do scheduled FOMC, CPI and payroll sessions carry a risk premium in the core ETFs, link by link?
+- **Verdict**: —
+- **Next step**: run the checks and the three P7 looks, then write eda.md
+
+| Input | From | Check |
+|---|---|---|
+| FOMC, CPI and payroll release dates | lake `official/events/us_macro/native` | signed-off |
+| 104 core ETFs daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
+| VIXCLS and DGS2 | lake `fred/macro/global/native` | signed-off |
+| US Treasury auction results (redundancy only) | lake `official/auctions/us_treasury/native` | signed-off |
 
 ## AFML meta-label on 104 core ETFs: richer features and stronger primaries
 

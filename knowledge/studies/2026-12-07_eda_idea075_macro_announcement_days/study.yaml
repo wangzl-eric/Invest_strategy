@@ -1,0 +1,25 @@
+id: 2026-12-07_eda_idea075_macro_announcement_days
+date: 2026-12-07
+title: "EDA: IDEA-075 macro-announcement days across the core ETFs"
+question: "Do scheduled FOMC, CPI and payroll sessions carry a risk premium in the core ETFs, link by link?"
+status: active
+kind: eda
+card: IDEA-075
+data_cutoff: 2025-09-30
+inputs:
+  - name: FOMC, CPI and payroll release dates
+    dataset: official/events/us_macro/native
+    check: signed-off
+  - name: 104 core ETFs daily total returns
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: VIXCLS and DGS2
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: US Treasury auction results (redundancy only)
+    dataset: official/auctions/us_treasury/native
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-075]
+verdict: ""
+next_step: "run the checks and the three P7 looks, then write eda.md"
