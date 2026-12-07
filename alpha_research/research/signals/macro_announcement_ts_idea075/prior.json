@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "spec_path": "alpha_research/research/signals/macro_announcement_ts_idea075/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "macro_announcement_ts_idea075",
+  "spec_hash": "d2c61096794489a7ab281d8e22a4a31331247de7a943cbb1a50a49ce900a29db",
+  "test": "screen",
+  "scope": "time_series",
+  "n_names": 87,
+  "asset_class": "etf",
+  "universe": "theme104",
+  "universe_note": "Nearest studied breadth to 87 names. The 87 ETFs share one calendar: the spec's simulation reads t/IC about 105, about 11,000 independent dates, between track_a (about 5,350; 0.081 at IC 0.013) and theme104 (about 19,300). The table plants a slow score and is cost-blind for this one. The spec's power_check.py (real screen battery, SIMULATED returns, 200 paths per premium) gives PASS 0.00 at the prior at the screen's 5 bp (0 of 200; at most 0.01 at any premium tried; 0.06 at 1 bp): the spanning gate binds at the prior (book turnover 45.8 a year, cost 229 bp a year; Sharpe 0.43 gross, 0.02 net) and the IC half-life gate above it (the lag-1 IC holds only the drift, so a one-session premium larger than the drift fails by construction). Read that number before granting a slot.",
+  "expected_ic": 0.013,
+  "ic_source": "IDEA-075 card's written prior, 0.04 of a daily sd per window (Savor & Wilson's ~10 bp a day halved for decay since publication and since 2015, weighted 77% equity), as an effect IC 0.04 x sqrt(p(1-p)) = 0.013 with p = 0.123 the share of window sessions the month-end control leaves; below the EDA's training reads (P7-1 0.07 sd, P7-2 FOMC 0.18 sd, P7-3 2015-2021 0.09 sd; ledger rows 35-37) for selection and because the screen's open-to-open window holds only part of the close-to-close CPI and payroll premium",
+  "n_trials": 15,
+  "pass_probability": 0.3737,
+  "gate_rules": 2,
+  "source": "rule_set_2_table",
+  "method": "UP-26 rule set 2 screen table, theme104, time_series: power_n7 at IC 0.013 = 0.374 (linear between studied ICs); n_trials 15 is past the largest studied count (7), so power_n7 overstates power",
+  "power_table_sha256": "3813a211266151fdf4723dc8cb23b38ed2bf7dd9de50b7aa20e47575cc0c2770",
+  "written_at": "2026-12-07T05:55:24.005862Z",
+  "written_by": "9d41e023-4c2f-48d3-9d3f-9d16cd0de4c3"
+}
