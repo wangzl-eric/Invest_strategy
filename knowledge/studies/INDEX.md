@@ -10,6 +10,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
 | [EDA: IDEA-075 macro-announcement days across the core ETFs](2026-12-07_eda_idea075_macro_announcement_days/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea075_macro_announcement_days/eda.md) | [IDEA-075](../reports/IDEAS.md#idea-075) |
+| [EDA: IDEA-076 option-expiration week in the core ETFs](2026-12-07_eda_idea076_option_expiry_week/) | 2026-12-07 | active | 2025-09-30 | [eda_plan.md](2026-12-07_eda_idea076_option_expiry_week/eda_plan.md) | [IDEA-076](../reports/IDEAS.md#idea-076) |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
@@ -94,6 +95,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | 104 core ETFs daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 | VIXCLS and DGS2 | lake `fred/macro/global/native` | signed-off |
 | US Treasury auction results (redundancy only) | lake `official/auctions/us_treasury/native` | signed-off |
+
+## EDA: IDEA-076 option-expiration week in the core ETFs
+
+`2026-12-07_eda_idea076_option_expiry_week` · active · data to 2025-09-30
+
+- **Question**: Do option market makers' hedges around the monthly expiration leave a higher expiration-week and lower following-week return in equity ETFs, link by link, and does it survive the screen's next-open fill?
+- **Verdict**: —
+- **Next step**: run checks, panels and the three P7 looks; write eda.md
+
+| Input | From | Check |
+|---|---|---|
+| 104 core ETFs daily bars (open, close, total-return index, volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| VIXCLS | lake `fred/macro/global/native` | signed-off |
+| FOMC, CPI and payroll release dates (P8 only) | lake `official/events/us_macro/native` | signed-off |
+| US Treasury auction results (P8 only, IDEA-074's windows) | lake `official/auctions/us_treasury/native` | signed-off |
 
 ## AFML meta-label on 104 core ETFs: richer features and stronger primaries
 
