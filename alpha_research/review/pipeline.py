@@ -99,7 +99,11 @@ from alpha_research.review.ledger import (
     derive_hypothesis_id,
     manifest_spec_hash,
 )
-from alpha_research.review.main_table import MAIN_TABLE_TICKERS, review_main_table
+from alpha_research.review.main_table import (
+    MAIN_TABLE_TICKERS,
+    review_main_table,
+    review_raw_sharpe,
+)
 from alpha_research.review.replay import run_futures_replays, run_replays
 from alpha_research.review.timing import StageTimer
 from alpha_research.review.validation import reconcile_reference_loop
@@ -1610,6 +1614,9 @@ def run_review(
         universe_prices, rebalance=manifest.rebalance.frequency, **engine_kw(1.0)
     )
     # UP-22 (DX43): the paper-style main table + the validation/train kill input.
+    extra_px = load_extra_prices(
+        prices, MAIN_TABLE_TICKERS, price_loader, start, prices.index.max()
+    )
     main_table = review_main_table(
         primary=primary,
         gross=run_weights_backtest(weights, universe_prices, **engine_kw(0.0)),
@@ -1617,13 +1624,13 @@ def run_review(
         universe_prices=universe_prices,
         prices=prices,
         benchmark=manifest.benchmark,
-        extra=load_extra_prices(
-            prices, MAIN_TABLE_TICKERS, price_loader, start, prices.index.max()
-        ),
+        extra=extra_px,
         bps=manifest.cost_model.bps,
         rf_daily=rf_daily,
         financing_spread=config.financing_spread(),
     )
+    # DX93: raw Sharpe against cash beside a same-beta SPY hold; display only
+    raw_sharpe = review_raw_sharpe(primary, rf_daily, extra_px.get("SPY"))
     timer.lap("main_table")
 
     benchmark_portfolio, correlation_matrix = _portfolio_artifacts(
@@ -1814,6 +1821,7 @@ def run_review(
     run_manager.save_json_artifact(run_id, "engine_reconciliation.json", reconciliation)
     run_manager.save_json_artifact(run_id, "diagnostics.json", diagnostics)
     run_manager.save_json_artifact(run_id, "main_table.json", main_table)
+    run_manager.save_json_artifact(run_id, "raw_sharpe.json", raw_sharpe)
     run_manager.save_json_artifact(
         run_id, "sensitivity.json", {"cost": cost_rows, "params": param_rows}
     )

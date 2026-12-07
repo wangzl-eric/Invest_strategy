@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: research lead G68 — raw Sharpe against cash, beside a same-beta SPY hold, opens every strategy report (owner decision DX93); gates unchanged
 # 2026-12-07: research lead — G59 read and G60 dropped (DX89 condition); week of 2026-12-07 opened on four research directions (DX90-DX92)
 # 2026-12-07: RF-TEAM G63 (researcher afml-etf-meta) — features, not models (DX92): cross-asset state and macro state/surprise added to G49's meta-label at fixed models; neither family adds persistent signal in any of 8 cells; diagnostic, no trial
 # 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
@@ -3632,6 +3633,41 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: knowledge/reports/IDEAS.md (IDEA-074 + reciprocal edges), knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/,
   alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
 - Status: COMPLETE (EDA level; waits for the lead's decision)
+
+### 2026-12-07 — G68 (research lead): raw Sharpe against cash opens every strategy report (owner decision DX93)
+- Owner: "对于策略，我们的线是不是定太高了，应该回报 raw sharpe ratio（假设cash interest rate 为基准）".
+  The lead's answer: the line is not what blocks results; too few independent bets do (15 trials, none with
+  enough power). Raw Sharpe against cash also counts plain market exposure: from 2006 to 2025 holding SPY gave
+  0.54, and an equal-weight hold of our ETFs 0.39. So the strategy's raw numbers sit beside a simple hold with
+  the same beta. Owner: "好的" (DX93).
+- Checked first, G6: the quick screen converts DTB3 at / 360 per session (about 70% of the bill rate; PR #199
+  open). The review engine and the conditional screen use / 252. The new line computes its own cash at / 252.
+- Built: `alpha_research/backtests/reporting/raw_sharpe.py`.
+  - Numbers: Sharpe of daily returns over cash, compounded return per year, max drawdown (the start counts
+    as a peak).
+  - Same-beta hold: `cash + β × (SPY − cash)`, with β the slope of the strategy's excess return on SPY's,
+    measured on the same sessions.
+- Where it appears, first under the title. Display only; no gate reads it.
+  - Quick screen `verdict.md` and its research-pack `report.md`: the battery's long-only book, rebuilt with the
+    right cash.
+  - Conditional screen `verdict.md` and pack: the gated book. A signal base says it has no book.
+  - Formal review: `raw_sharpe.json` beside `main_table.json`, read by `02`, `03` and the review pack. Older
+    runs say they predate DX93.
+  - ML results page: every book, from the run's own `rf` column.
+- Read on three recorded screens, nothing written to their folders (Sharpe, return per year, max drawdown):
+
+  | Screen | Long-only book | Same-beta SPY hold |
+  |---|---|---|
+  | IDEA-051 dollar trend | 0.51 · 5.6% · −19.4% | β 0.20: 0.53 · 3.5% · −12.0% |
+  | IDEA-008 BAB | 0.32 · 6.1% · −58.2% | β 0.74: 0.42 · 7.2% · −43.4% |
+  | IDEA-056 seasonality | 0.21 · 4.7% · −61.2% | β 0.88: 0.49 · 9.6% · −50.4% |
+
+  The raw Sharpe is positive, and the same-beta hold beats it on Sharpe each time.
+- Files modified: the module and its tests; `signals/{paper_table,report,screen,condition}.py`;
+  `research_pack/{report,condition_pack,review_pack}.py`; `review/{main_table,pipeline}.py`;
+  `backtests/reporting/{report,professional_report}.py`; `backtests/reporting/ml_deliverable/page.py`; tests;
+  `docs/guides/backtest_output_reference.md`; `docs/plans/2026-12-01_research_team_design.md` (DX93); `CLAUDE.md`.
+- Status: COMPLETE when the PR merges
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

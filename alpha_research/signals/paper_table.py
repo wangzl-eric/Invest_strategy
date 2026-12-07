@@ -12,6 +12,10 @@ Red flags (display only, no gate): the signal's gate IC has opposite signs in tr
 validation; a baseline's gate IC is above the signal's on the full sample or on
 validation. Built at render time from the frames the battery already captured, so it is
 never a stage, a battery key or a trial.
+
+:func:`screen_raw_sharpe` builds the lines above that table (owner decision DX93): the
+screen's long-only book against cash, beside a simple SPY hold with the same beta. Also
+display only, also rebuilt from the captured frames.
 """
 
 from __future__ import annotations
@@ -183,6 +187,78 @@ def screen_multiple_testing_line(
     )
 
 
+def screen_raw_sharpe(
+    manifest,
+    scores: pd.DataFrame,
+    eval_frames: Mapping[str, Any],
+    *,
+    research_clock: Any,
+    cost_bps: float,
+    ext: Any = None,
+) -> Dict[str, Any]:
+    """DX93: the screen's long-only book against cash, beside a same-beta SPY hold.
+
+    The book is the one the battery trades (long-flat for a time-series signal, top
+    third for a cross-sectional one; next-open fills, the flat cost), rebuilt on the
+    captured open-to-open returns with cash at DTB3 / 252 per session, so the screen's
+    own /360 (G6) never reaches this line. ``ext``: a bundle holding FRED DTB3 and SPY's
+    ETF bars; read from the lake, cut at ``research_clock``, when not given.
+    """
+    from alpha_research.backtests.reporting import raw_sharpe as rs
+    from alpha_research.signals.bundle import load_bundle
+    from alpha_research.signals.evaluate import (
+        adjusted_open,
+        long_only_book,
+        open_to_open_returns,
+        portfolio_returns,
+    )
+    from alpha_research.signals.spec import SignalInput
+
+    r_oo = eval_frames.get("open_to_open")
+    if r_oo is None or len(r_oo) == 0:
+        return rs.unavailable("long-only book", "this run did not capture its returns")
+    universe = list(r_oo.columns)
+    name, w = long_only_book(
+        scores.reindex(index=r_oo.index, columns=universe),
+        manifest.scope,
+        len(universe),
+    )
+    book = f"long-only book `{name}`, net of {cost_bps:g} bps"
+    try:
+        if ext is None:
+            ext = load_bundle(
+                [
+                    SignalInput(kind="fred", ids=["DTB3"]),
+                    SignalInput(kind="etf_bars", ids=["SPY"]),
+                ],
+                research_clock=research_clock,
+                start=r_oo.index[0] - pd.Timedelta(days=31),
+            )
+        dtb3 = ext.macro()["DTB3"]
+    except Exception as exc:  # noqa: BLE001 — no cash series, no line
+        return rs.unavailable(book, f"DTB3 could not be read ({type(exc).__name__})")
+    cash = rs.cash_per_session(dtb3, r_oo.index)
+    futures = getattr(manifest, "asset_class", "etf") == "futures"
+    pf = portfolio_returns(  # futures labels are already excess; ETF labels are not
+        w,
+        r_oo,
+        pd.Series(0.0, index=r_oo.index) if futures else cash,
+        rebalance_days=manifest.rebalance_days,
+        cost_bps=cost_bps,
+        self_financing=False,
+    )
+    total = pf["net"] + cash.reindex(pf.index)  # idle cash and collateral earn cash
+    try:
+        spy = (
+            ext.etf("tr_index")["SPY"].pct_change(fill_method=None)
+            if futures
+            else open_to_open_returns(adjusted_open(ext, ["SPY"]))["SPY"]
+        )
+    except Exception:  # noqa: BLE001 — the strategy row still prints
+        spy = None
+    return rs.raw_sharpe_line(total, cash, spy, book=book)
+
+
 __all__ = [
     "DISPLAY_BASELINES",
     "GATE_BASELINES",
@@ -190,4 +266,5 @@ __all__ = [
     "render_screen_paper",
     "screen_multiple_testing_line",
     "screen_paper_table",
+    "screen_raw_sharpe",
 ]
