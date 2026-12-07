@@ -103,7 +103,10 @@ def month_end_sessions(sessions: pd.DatetimeIndex, last: int, first: int) -> np.
     d = nxt.to_numpy().astype("datetime64[D]")
     month_start = nxt.to_period("M").to_timestamp().to_numpy().astype("datetime64[D]")
     month_end = (nxt + pd.offsets.MonthEnd(0)).to_numpy().astype("datetime64[D]")
-    after = np.busday_count(d + 1, month_end + 1)  # weekdays left in the month after it
+    one = np.timedelta64(1, "D")
+    after = np.busday_count(
+        d + one, month_end + one
+    )  # weekdays left in the month after it
     before = np.busday_count(month_start, d)  # weekdays of the month before it
     return (after <= last - 1) | (before <= first - 1)
 

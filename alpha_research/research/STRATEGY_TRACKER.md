@@ -1,5 +1,7 @@
 # Strategy Tracker
 # 2026-12-07: UP-29 / RF-TEAM G74 (researcher afml-etf-meta; build, no trial) — screen rule set 3 built (DX95): no-trade band 25% of an equal slot, measured per-ETF cost (2 bp floor, 5 bp missing), 2x cost line; sets 1 and 2 pinned unchanged; set-3 power table from planted studies; config PR (current: 3) waits for the owner
+# 2026-12-07: RF-TEAM G73 (researcher event-flows) — IDEA-077 turn of the month: card (candidate b1 over b2), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.185 at the prior); IDEA-076 closed on the lead's decision; no look spent, no trial
+# 2026-12-07: RF-TEAM G69 (researcher afml-etf-meta, theme event-flows) — IDEA-075 spec macro_announcement_ts_idea075 (gate_rules 2, n_trials 16; the first spec held by the pre-check for look-ahead, fixed on the published NYSE schedule), prior, pre-check and power; cost-aware simulated pass probability 0.00 at the screen's 5 bp (table 0.374): cost binds at the prior, the IC half-life gate above it; no screen
 # 2026-12-07: RF-TEAM G72 (researcher event-flows) — IDEA-076 option-expiration weeks: card (candidate d over c), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.13 at the prior); no look spent, no trial
 # 2026-12-07: RF-TEAM G70 (researcher event-flows) — measured ETF trading costs (per ETF and year, 2006-2025-09) against the screen's flat 5 bp; owner memo with a rule-set proposal; no screen
 # 2026-12-07: research lead G68 — raw Sharpe against cash, beside a same-beta SPY hold, opens every strategy report (owner decision DX93); gates unchanged
@@ -3760,6 +3762,28 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   alpha_research/research/STRATEGY_TRACKER.md
 - Status: COMPLETE
 
+### 2026-12-07 — RF-TEAM G73: IDEA-077 turn of the month, card and EDA (researcher event-flows; non-trial, no trial slot)
+- Card IDEA-077 (theme candidate b1, month-end cash needs and turn-of-month inflows; Etula et al. 2020). Chosen over
+  (b2) a quarter-end trace: fund window dressing is a stock-level cross-section that averages out inside ETFs, bank
+  window dressing shows in repo rates (IDEA-039), and quarter-ends give 88 training events against 264 month turns.
+  Breadth: 264 turns to 2021-12-31, 20,719 ETF-turn pairs. Prior IC 0.011 (gap 0.03 daily sd, after the decay
+  Han, Han & Tian report); lead power 0.316 at n_trials 14.
+- EDA (plan 5545052 pushed before any data): no chain link holds. Month-end funding rate +1.52 bp (t 1.09, outside
+  zero rates); equity turn-window volume 0.998 (rates 1.11, credit 1.07, which the month-end auctions overlap);
+  10-year yield up before the turn and down in it by 0.20 bp a session (t 1.16); VIX t −0.19. Power: P7-1 0.185 at
+  the prior, 0.685 at the high end; P7-3 0.17. Cost-aware book at the prior: detection 0.065 at the flat 5 bp, 0.105
+  at G70's measured costs, 0.105 at rule set 3's cost (measured, 2 bp floor; DX95, added at the lead's request); net
+  gap +25 / +37 / +36 bp a year (costs covered; size is the limit). P8: correlation 0.68 with
+  IDEA-006's month-end window; 64% of pre-turn sessions are IDEA-076's week after.
+- No P7 look run (the plan's 0.20 line); recommendation close; lead decides. IDEA-076 closed (graveyard) on the
+  lead's decision of 2026-12-07, written in its eda.md §8 and on the card.
+- Fix in passing: IDEA-077's FRED rows are moved back one calendar day (the exact inverse of the PIT lag); IDEA-076's
+  business-day helper collides on the calendar-daily DFF.
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-07_eda_idea077_turn_of_month/,
+  knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/eda.md, knowledge/studies/INDEX.md,
+  alpha_research/research/themes/event-flows/theme.yaml, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE
+
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
 ### 2026-12-04 — G53 drawdown early-warning scan across markets
@@ -4018,3 +4042,53 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Verdict: inconclusive by the plan's rule (pressure link short of its line), the premium itself there; recommendation spec on the 30 hold-free equity and commodity ETFs with a month-end control; the lead decides.
 - Files: `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/event-flows/theme.yaml`, `alpha_research/research/STRATEGY_TRACKER.md`
 - Status: COMPLETE (PR open, stacked on #228; the lead merges)
+
+### 2026-12-07 — RF-TEAM G69: IDEA-075 spec, prior and power (researcher afml-etf-meta; theme event-flows; no screen, no trial slot)
+- Lead decision on G67: spec (the lead's G69 message, DX54; recorded in eda.md §8). Spec
+  `alpha_research/research/signals/macro_announcement_ts_idea075/signal.yaml`, `gate_rules: 2`, `n_trials: 16`
+  (universe {87 equity and commodity, 104 core, the 30 hold-free of the 87} × kinds {all three, FOMC alone} × month-end
+  control {on, off} = 12, + the 3 P7 looks, + the held first spec). The 87 equity and commodity core ETFs: 1 on the
+  session whose open-to-open label holds a scheduled release, placed by the release clock (CPI and payrolls, 08:30:
+  open(D−1) to open(D); FOMC, during the session: open(D) to open(D+1)), 0 otherwise, NaN on the month-end sessions
+  (IDEA-074's rule; it drops 21.4% of the 808 windows to 2025-09-30: FOMC 34.6%, payrolls 32.5%, CPI 0.7%). DX38
+  applies at run time in any book (counts only: 30 of the 87 hold-free).
+- Pre-check: the first spec (hash d2c610967944) was HELD by the fresh-context check for look-ahead: its windows were
+  found among the ETF bar dates after t, so 29 of the 6,475 scores to 2025-09-30 changed when later bars were removed
+  (holidays after the clock; the 2001, 2004, 2018 and 2025 closures). Record kept (precheck.json at cea8946). Fix as a
+  new spec: param `forward_calendar: nyse_scheduled`, the sessions after t from the NYSE schedule as published ahead
+  (weekdays less the exchange's regular holidays, `exchange_calendars` XNYS); unscheduled closures unknown ahead. 0 of
+  6,475 rows now change; against the held placement 3 windows are lost (CPI 2001-09-18, CPI 2004-06-15, payrolls
+  2018-12-07) and 1 moves (payrolls 2025-01-10: 7 to 8 January). The held spec counts as variant 16. The new spec
+  (eba861d16856): pre-check CLEAR (fresh-context checker, 7 ok, 4 notes: the fixed five-weekday dating of releases;
+  open-to-open window and 87 not the hold-free subset; scoreboard reads the table's 0.374; ETF-KI-2 CPER close of
+  2014-12-04 inside one window label); `lead deliverable IDEA-075 --level spec` exits 0.
+- Code: research and bundle kind `macro_calendar` (scheduled FOMC, CPI and payroll releases from the signed-off lake
+  calendar, dated five weekdays before each release), signal `macro_announcement_window`
+  (alpha_research/signals/library/macro_announcement.py) with `scheduled_sessions`, tests (release clock, regular
+  holidays, a holiday between clock and release, unscheduled closures, FOMC alone, month-end, past the last bar, the
+  reader); the shared truncation test's synthetic sessions now skip a weekday after each cutoff, so a session calendar
+  read from later bars fails it (a guard test shows the held placement failing at all three cutoffs);
+  `auction_cycle.month_end_sessions` (G65) now serves both specs, with explicit day units (NumPy 2.5 deprecates
+  `d + 1` on datetime64; identical output).
+- Power: lead table (UP-26 rule set 2, theme104, time_series, power_n7) 0.374 at IC 0.013, n_trials 16 (track_a
+  0.081). Cost-aware, through the real battery on SIMULATED returns on the NYSE sessions (power_check.py / .json, 200
+  paths per premium): PASS 0.00 at the prior 0.04 sd and at most 0.025 at any premium tried (0 to 0.18 sd) at the
+  screen's 5 bp; at 1 bp 0.065, at most 0.125. Two gates: the spanning gate at the prior (237 bp a year of cost;
+  Sharpe 0.45 gross, 0.01 net) and the IC half-life gate above it (the lag-1 IC holds only the drift, so a
+  one-session premium larger than the drift fails by construction; without that gate PASS 0.525 at 0.12 sd, 0.975 at
+  0.18). Variants (100-200 paths, never run on real data): FOMC alone with the control 0.005 at its assumed prior 0.08 sd
+  and at most 0.035; without the control, all kinds without it, or on the 104 at most 0.02 at 5 bp; none above 0.12 at 1 bp.
+  G70's measured costs (a proposal to the owner) put at most 8% of the lake's ETFs under 1 bp in any year, so a screen
+  on them would read near or below the 1 bp numbers. prior.json records the table's number (`lead prior` takes no
+  manual number for a quick screen); its note carries the simulated one.
+- EDA fix (DX38): G67's eda.md §5 and data/panels.json gave hold counts by asset class, which name every ETF of a
+  class whose count is 0 or the whole class; both now give totals only (checks.py `hold_counts` too). The old text
+  stays in main's history.
+- Files: alpha_research/quant_data/research.py, alpha_research/signals/{bundle,spec}.py,
+  alpha_research/signals/library/{macro_announcement,auction_cycle}.py, tests/unit/{test_macro_announcement_signal,
+  test_signals_truncation}.py, alpha_research/research/signals/macro_announcement_ts_idea075/{signal.yaml,
+  power_check.py,power_check.json,prior.json,precheck.json},
+  knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/{eda.md,checks.py,data/panels.json},
+  alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE (spec level; no screen: the simulated pass probability at the screen's cost is under the 0.20 a
+  slot needs; whether the half-life gate should read a scheduled-event score is the lead's and the owner's question)

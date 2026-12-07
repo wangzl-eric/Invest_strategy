@@ -761,7 +761,11 @@ def panel_p8(ctx) -> dict:
 
 
 def hold_counts() -> dict:
-    """DX38: how many of the 104 carry the 30-day hold, counts only (never names)."""
+    """DX38: how many of the 104 carry the 30-day hold, counts only (never names).
+
+    Totals only, never one count per asset class: a class count of 0, or of the whole class,
+    would say which ETFs carry the hold (2026-12-07, G69).
+    """
     try:
         from core.universe import TradableRegistry
 
@@ -769,14 +773,13 @@ def hold_counts() -> dict:
         if not reg.available:
             return {"available": False}
         holds = reg.hold_map(UNIVERSE)
-        by_class = {c: 0 for c in CLASSES}
-        for t in holds:
-            by_class[CLASS_OF[t]] += 1
+        eq_comm = [t for t in UNIVERSE if CLASS_OF[t] in ("equity", "commodity")]
         return {
             "available": True,
             "free": len(UNIVERSE) - len(holds),
             "with_hold": len(holds),
-            "with_hold_by_class": by_class,
+            "free_of_the_equity_and_commodity": sum(t not in holds for t in eq_comm),
+            "equity_and_commodity": len(eq_comm),
         }
     except Exception as exc:  # noqa: BLE001 — reported, not raised
         return {"available": False, "error": type(exc).__name__}
