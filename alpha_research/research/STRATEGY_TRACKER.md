@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-07: research lead G56 (DATA-3) — CME extension on free Databento credits: 29 roots (cme_ext) + six currencies re-pulled deeper (cme_fx), both verified WARN, not signed off; breadth EDA, one run: 10.37 weekly cross-sectional bets against the 10.49 line, power read stays 0.175, no improvement; no card, no trial
+# 2026-12-07: research lead G56 (DATA-3) — CME extension on free Databento credits: 29 roots (cme_ext) + six currencies re-pulled deeper (cme_fx), both verified WARN, signed off by the owner on 2026-12-07 ("两份数据都签收"; FUT-KI-7 resolved); breadth EDA, one run: 10.37 weekly cross-sectional bets against the 10.49 line, power read stays 0.175, no improvement; no card, no trial
 # 2026-12-07: RF-TEAM G51e-b (researcher ml-deliverable-builder) — G50's two QuantStats tear sheets keep every byte and gain the same real-run mark (7 added lines each); no card, no trial
 # 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; G49/G50's pages of 2026-12-04 keep every byte and gain the mark (7 added lines each); no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — the seen data 2022-01..2025-09 read once (looks 31-33, the BJ check amended by the lead after look 31): the same answer as the training period; report.md section 8; no card, no trial
@@ -3564,7 +3564,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   expired contract on its last-trade rule after fixes for Brent, feeder cattle, currencies with US bank holidays and
   the peso; palladium tick 0.50). Known issues logged: FUT-KI-6 (TN rows before 2016 are another product;
   `data_start` 2016-01-11), FUT-KI-7 (FX chain too shallow for carry; fixed by `cme_fx`), FUT-KI-8 (in 2026 the
-  five-contract FX chain misses a second quarterly on 22-24% of sessions), VA-009 (6MF7 settle). Not signed off.
+  five-contract FX chain misses a second quarterly on 22-24% of sessions), VA-009 (6MF7 settle). Signed off by the owner on 2026-12-07 ("两份数据都签收"), both at WARN; FUT-KI-7 resolved.
 - EDA (plan written and pushed before the data; one run at 04:03 SGT; 0 predictive looks): weekly cross-sectional
   bets 6.77 for the 12 signed-off roots with full history and 10.37 for 39 roots, against the 10.49 line fixed before
   the data, so the IDEA-067 power read stays 0.175: no improvement (commodities 9.46, also 0.175). Five equity-index
@@ -3576,7 +3576,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `knowledge/studies/INDEX.md`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`,
   `docs/data/history/2026-12-07_cme_extension_verification.md`,
   `data/verification/databento/futures_chain/{cme_ext,cme_fx}/2026-12-07/`
-- Status: COMPLETE (the read); the data sign-off of both chains waits for the owner
+- Status: COMPLETE (the read; both chains signed off by the owner on 2026-12-07, "两份数据都签收")
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

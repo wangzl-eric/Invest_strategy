@@ -104,3 +104,10 @@ Pulled because of FUT-KI-7, after the first data check and before any number of 
   returns are unaffected; front-next carry is missing on those sessions. History to the 2025-09-30
   exploratory cutoff is unaffected. A run that reads FX carry after 2025-09-30 (the holdout) needs
   the five re-pulled from 2025-10 at depth 7, as 6M.
+
+## Sign-off
+
+- 2026-12-07, about 08:39 SGT, the owner in the research-lead session, verbatim: "两份数据都签收". Both chains
+  are signed off at WARN (`databento/futures_chain/cme_ext/1d`, `databento/futures_chain/cme_fx/1d`), recorded
+  with `python -m alpha_research.quant_data.tracker signoff` (ledger `kind: signoff`, `by: owner`).
+- FUT-KI-7 is resolved by the `cme_fx` sign-off. FUT-KI-8 and VA-009 stay open as known exceptions.
