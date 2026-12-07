@@ -1,13 +1,16 @@
 """Clean layer of the Databento ICE daily bars (DATA-4, goal G77).
 
 Raw input (bought 2026-12-07 on the owner's word, pulled by ``scripts/pull_ice_bars.py``): ``ohlcv-1d`` and
-``definition`` of the continuous ranks ``<ROOT>.c.0`` to ``.c.2`` on three ICE venues, 2018-12-23 to
-2026-12-06, under ``{lake}/raw/databento/futures_bars/ice/1d/`` with the pull manifest
-``_manifest_<UTC stamp>.json``.
+``definition`` of continuous ranks on three ICE venues, 2018-12-23 to 2026-12-06, under
+``{lake}/raw/databento/futures_bars/ice/1d/``, one pull manifest ``_manifest_<UTC stamp>.json`` per pull. Two
+pulls so far, both read:
 
-  IFUS.IMPACT  MFS, MME, SB, KC, CC, CT
-  IFLL.IMPACT  Z, R, I, SO3
-  IFEU.IMPACT  G, C
+  calendar ranks c.0-c.2 (12 roots)   IFUS.IMPACT MFS, MME, SB, KC, CC, CT · IFLL.IMPACT Z, R, I, SO3 · IFEU.IMPACT G, C
+  volume ranks   v.0-v.1 (9 roots)    the same without I, G and C (their calendar ranks already pair two traded months)
+
+A bar is keyed by (date, root, roll, rank), ``roll`` ``c`` (calendar) or ``v`` (volume). The same contract on
+the same date can sit in both families (e.g. CC.c.1 and CC.v.0); both rows are kept, and the two must agree
+field by field (``pull_disagreement`` otherwise).
 
 What the clean layer is (each rule names an anomaly kind; nothing is dropped without a row in
 ``_anomalies.parquet``):
@@ -23,9 +26,13 @@ What the clean layer is (each rule names an anomaly kind; nothing is dropped wit
 * ``unmapped_instrument`` — no definition for the bar's instrument id. Dropped, logged.
 * ``expiration_revised`` — the instrument's definition changed its expiration during the window; the bar
   carries the definition valid on its date (point in time). Kept, flagged, logged.
-* ``rank_order`` — on a date the ranks of a root are not in strictly increasing expiration order, or one
-  instrument fills two ranks. Kept, flagged, logged.
+* ``rank_order`` — on a date the calendar ranks of a root are not in strictly increasing expiration order, or
+  one instrument fills two ranks of one family. Kept, flagged, logged.
+* ``pull_disagreement`` — the same contract on the same date carries different prices or volume in two rows
+  (two pulls). Both kept, flagged, logged; verification fails on any.
 * ``after_expiry`` — a bar dated after its contract's expiration. Kept, flagged, logged.
+* ``price_scale`` and ``price_jump`` are read once per contract and date (the union of both families), then
+  applied to every row of that bar.
 * ``price_scale`` — a bar whose close is a tenth (0.08 to 0.12) or ten times (8 to 12) the median close of
   the same instrument's three bars before and three after: a vendor scale error (seen 2021-08-13 on MFS and
   MME, 2024-08-09 on I, every price of the bar a tenth). Prices set to NaN, bar kept, logged; never rescaled.
@@ -36,11 +43,14 @@ Ranks and delivery cycles: Databento's ``c.N`` ranks every listed contract by ex
 months that hardly trade (ICE cocoa lists an April contract that expires on 3 March, before the March
 contract). So ``c.0`` is often a dead contract. Each bar carries its ``month_code`` and ``traded_cycle``:
 True when the month holds at least 1% of the root's exchange volume over the window (``CYCLE_SHARE``), a rule
-read from the data and recorded per root in the manifest. Carry is read only from ``traded_cycle`` contracts;
-``carry_ready`` days (two such contracts with a close on the date) are counted per root.
+read from the data (each contract and date counted once) and recorded per root in the manifest. Carry is read
+only from ``traded_cycle`` contracts. One rule for all twelve roots: a ``carry_ready`` day has two distinct
+traded-cycle contracts with a close on the date, from every rank pulled (calendar for all twelve, volume for
+the nine). The volume ranks fix what the calendar ranks miss: Databento's ``v.N`` ranks by the previous day's
+volume, so v.0 and v.1 are the two most traded contracts.
 
 What the close is: the last trade of the UTC day on the exchange, **not a settlement price**. It is fit for
-carry read from ranks 0 and 1 on the same date (both are last trades of the same day), with the caveat that a
+carry read from two traded-cycle contracts on the same date (both are last trades of the same day), with the caveat that a
 thin front rank may have last traded hours before the next rank. It is not fit for daily returns against a
 settle-based series, or for anything that needs the official settle.
 
@@ -48,6 +58,7 @@ Output:
     {lake}/clean/databento/futures_bars/ice/1d/root=<ROOT>/part-000.parquet
     {lake}/clean/databento/futures_bars/ice/1d/_anomalies.parquet
     {lake}/clean/databento/futures_bars/ice/1d/_ingest_manifest.json      (L0: hashes, records, coverage)
+    {lake}/raw/databento/futures_bars/ice/1d/_manifests/ice_clean_<UTC stamp>.json   (a copy per run)
 
 Usage:
     PYTHONPATH=. python -m alpha_research.quant_data.pipelines.ingest_ice_bars
@@ -96,6 +107,7 @@ PRICES = ["open", "high", "low", "close"]
 COLUMNS = [
     "date",
     "root",
+    "roll",
     "rank",
     "symbol",
     "venue",
@@ -123,7 +135,10 @@ KINDS = (
     "after_expiry",
     "price_scale",
     "price_jump",
+    "pull_disagreement",
 )
+DROPPED = ("off_market_trades", "weekend_bar", "unmapped_instrument")
+BAR_FIELDS = [*PRICES, "volume"]
 
 
 # ----------------------------------------------------------------- reading raw
@@ -137,11 +152,12 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def latest_pull_manifest(raw: Path) -> Path:
+def pull_manifests(raw: Path) -> list[Path]:
+    """Every pull manifest under the raw folder, oldest first; each pull's files are read."""
     found = sorted(raw.glob("_manifest_*.json"))
     if not found:
         raise FileNotFoundError(f"no pull manifest _manifest_*.json under {raw}")
-    return found[-1]
+    return found
 
 
 def check_raw_files(raw: Path, pull: dict) -> list[dict]:
@@ -178,13 +194,16 @@ def check_raw_files(raw: Path, pull: dict) -> list[dict]:
 
 
 def read_dbn(paths: Iterable[Path]) -> Tuple[pd.DataFrame, Dict[str, int]]:
-    """Records of the DBN files with their continuous symbol; record count per file."""
+    """Records of the DBN files with their continuous symbol; record count per ``<job_id>/<file>``.
+
+    The vendor names a job's file after venue, window and schema only, so two jobs share file names.
+    """
     import databento as db
 
     frames, counts = [], {}
     for p in paths:
         df = db.DBNStore.from_file(str(p)).to_df(map_symbols=True).reset_index()
-        counts[p.name] = int(len(df))
+        counts[f"{p.parent.name}/{p.name}"] = int(len(df))
         frames.append(df)
     return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()), counts
 
@@ -199,9 +218,15 @@ def raw_paths(raw: Path, schema: str) -> list[Path]:
 # ----------------------------------------------------------------- cleaning (pure; golden-tested)
 
 
-def split_symbol(symbol: pd.Series) -> Tuple[pd.Series, pd.Series]:
+def split_symbol(symbol: pd.Series) -> Tuple[pd.Series, pd.Series, pd.Series]:
+    """``CC.v.1`` -> root ``CC``, roll ``v``, rank 1."""
     parts = symbol.astype(str).str.rsplit(".", n=2)
-    return parts.str[0], parts.str[2].astype(int)
+    roll = parts.str[1]
+    if not roll.isin(["c", "v"]).all():
+        raise ValueError(
+            f"continuous rolls with no rule: {sorted(set(roll) - {'c', 'v'})}"
+        )
+    return parts.str[0], roll, parts.str[2].astype(int)
 
 
 def definitions_asof(defs: pd.DataFrame) -> pd.DataFrame:
@@ -240,13 +265,13 @@ def _log(rows: pd.DataFrame, kind: str, note: str = "") -> pd.DataFrame:
 def clean_bars(
     bars: pd.DataFrame, defs: pd.DataFrame
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Exchange bars keyed by (date, root, rank) with their point-in-time definition, and the anomaly log."""
+    """Exchange bars keyed by (date, root, roll, rank) with their point-in-time definition, and the anomaly log."""
     logs = []
     b = bars.copy()
     b["date"] = (
         pd.to_datetime(b["ts_event"], utc=True).dt.tz_localize(None).dt.normalize()
     )
-    b["root"], b["rank"] = split_symbol(b["symbol"])
+    b["root"], b["roll"], b["rank"] = split_symbol(b["symbol"])
     b["publisher_id"] = b["publisher_id"].astype(int)
     b["venue"] = b["publisher_id"].map({**EXCHANGE_PUBLISHERS, **OFF_MARKET_PUBLISHERS})
     unknown = b[b["venue"].isna()]
@@ -343,10 +368,13 @@ def clean_bars(
     for i in merged.index[rev]:
         flags[i].append("expiration_revised")
 
-    g = merged.sort_values(["root", "date", "rank"]).groupby(["root", "date"])
+    g = merged.sort_values(["root", "roll", "date", "rank"]).groupby(
+        ["root", "roll", "date"]
+    )
     order_bad = g["expiration"].transform(
         lambda s: not s.is_monotonic_increasing or s.duplicated().any()
     )
+    order_bad = order_bad & (merged["roll"] == "c").reindex(order_bad.index)
     dup_inst = g["instrument_id"].transform(lambda s: s.duplicated(keep=False).any())
     ro = (order_bad | dup_inst).reindex(merged.index).fillna(False).astype(bool)
     logs.append(_log(merged[ro], "rank_order"))
@@ -358,16 +386,37 @@ def clean_bars(
     for i in merged.index[after]:
         flags[i].append("after_expiry")
 
-    s = merged.sort_values(["instrument_id", "date"])
+    bar = pd.MultiIndex.from_frame(merged[["instrument_id", "date"]])
+    fields = merged[BAR_FIELDS].astype(float).fillna(-1.0)
+    differ = (
+        fields.groupby([merged["instrument_id"], merged["date"]]).transform("nunique")
+        > 1
+    ).any(axis=1)
+    logs.append(
+        _log(
+            merged[differ],
+            "pull_disagreement",
+            "same contract and date, different fields in two rows",
+        )
+    )
+    for i in merged.index[differ]:
+        flags[i].append("pull_disagreement")
+
+    # one series per contract: each (contract, date) once, whichever family it came in
+    s = merged.drop_duplicates(["instrument_id", "date"]).sort_values(
+        ["instrument_id", "date"]
+    )
     near = s.groupby("instrument_id")["close"].transform(
         lambda x: pd.concat([x.shift(k) for k in (-3, -2, -1, 1, 2, 3)], axis=1).median(
             axis=1
         )
     )
-    ratio = (s["close"] / near).reindex(merged.index)
-    scale = pd.Series(False, index=merged.index)
+    ratio = s["close"] / near
+    scale_bar = pd.Series(False, index=s.index)
     for lo_, hi_ in SCALE_BANDS:
-        scale |= ratio.between(lo_, hi_)
+        scale_bar |= ratio.between(lo_, hi_)
+    scaled = pd.MultiIndex.from_frame(s.loc[scale_bar, ["instrument_id", "date"]])
+    scale = pd.Series(bar.isin(scaled), index=merged.index)
     logs.append(
         _log(
             merged[scale],
@@ -378,9 +427,12 @@ def clean_bars(
     for i in merged.index[scale]:
         flags[i].append("price_scale")
     merged.loc[scale, PRICES] = np.nan
-    s = merged.sort_values(["instrument_id", "date"])
-    jump = np.log(s["close"]).groupby(s["instrument_id"]).diff().abs() > PRICE_JUMP
-    jump = jump.reindex(merged.index).fillna(False).astype(bool)
+    s = merged.drop_duplicates(["instrument_id", "date"]).sort_values(
+        ["instrument_id", "date"]
+    )
+    jump_bar = np.log(s["close"]).groupby(s["instrument_id"]).diff().abs() > PRICE_JUMP
+    jumped = pd.MultiIndex.from_frame(s.loc[jump_bar, ["instrument_id", "date"]])
+    jump = pd.Series(bar.isin(jumped), index=merged.index)
     logs.append(
         _log(merged[jump], "price_jump", f"|log change of close| > {PRICE_JUMP}")
     )
@@ -396,11 +448,13 @@ def clean_bars(
         for r, mc in zip(merged["root"], merged["month_code"])
     ]
     merged["flags"] = flags.map(lambda x: ";".join(sorted(set(x))))
-    clean = merged.sort_values(["root", "date", "rank"])[COLUMNS].reset_index(drop=True)
-    keys = clean.duplicated(["date", "root", "rank"])
+    clean = merged.sort_values(["root", "date", "roll", "rank"])[COLUMNS].reset_index(
+        drop=True
+    )
+    keys = clean.duplicated(["date", "root", "roll", "rank"])
     if keys.any():
         raise ValueError(
-            f"{int(keys.sum())} duplicate (date, root, rank) keys after cleaning"
+            f"{int(keys.sum())} duplicate (date, root, roll, rank) keys after cleaning"
         )
     anomalies = (
         pd.concat([x for x in logs if not x.empty], ignore_index=True)
@@ -414,6 +468,7 @@ def clean_bars(
             "note",
             "date",
             "root",
+            "roll",
             "rank",
             "symbol",
             "publisher_id",
@@ -429,7 +484,9 @@ def clean_bars(
 
 
 def cycles(bars: pd.DataFrame) -> Dict[str, list]:
-    """Per root, the month codes holding at least ``CYCLE_SHARE`` of its exchange volume."""
+    """Per root, the month codes holding at least ``CYCLE_SHARE`` of its exchange volume (each bar once)."""
+    if {"instrument_id", "date"} <= set(bars.columns):
+        bars = bars.drop_duplicates(["instrument_id", "date"])
     v = bars.groupby(["root", "month_code"])["volume"].sum()
     share = v / v.groupby(level=0).transform("sum")
     return {
@@ -439,21 +496,34 @@ def cycles(bars: pd.DataFrame) -> Dict[str, list]:
 
 
 def coverage(clean: pd.DataFrame) -> Dict[str, Dict[str, Any]]:
-    """Per root and rank: share of the root's exchange trading days (any rank traded) with a usable close."""
+    """Per root: share of its exchange trading days (any rank traded) with a usable close, per rank, and the
+    carry-ready days (two distinct traded-cycle contracts with a close) from every rank and from calendar only.
+    """
+
+    def ready_days(x: pd.DataFrame) -> int:
+        tc = x[x["traded_cycle"] & x["close"].notna()]
+        return int((tc.groupby("date")["instrument_id"].nunique() >= 2).sum())
+
     out: Dict[str, Dict[str, Any]] = {}
     for root, g in clean.groupby("root"):
         days = g["date"].nunique()
         ranks = {}
-        for k in (0, 1, 2):
-            gk = g[(g["rank"] == k) & g["close"].notna()]
-            ranks[f"c.{k}"] = round(gk["date"].nunique() / days, 4) if days else None
+        for (roll, k), gk in g[g["close"].notna()].groupby(["roll", "rank"]):
+            ranks[f"{roll}.{k}"] = round(gk["date"].nunique() / days, 4)
         tc = g[g["traded_cycle"] & g["close"].notna()]
-        ready = int((tc.groupby("date")["instrument_id"].nunique() >= 2).sum())
+        ready = ready_days(g)
+        ready_c = ready_days(g[g["roll"] == "c"])
         out[root] = {
             "days": int(days),
+            "rolls": sorted(g["roll"].unique().tolist()),
             "carry_ready_days": ready,
             "carry_ready_share": round(ready / days, 4) if days else None,
-            "traded_cycle_front_rank": tc.groupby("date")["rank"]
+            "carry_ready_share_calendar_only": round(ready_c / days, 4)
+            if days
+            else None,
+            # calendar rank of the nearest traded-cycle contract (how often c.0 is a serial month)
+            "traded_cycle_front_rank": tc[tc["roll"] == "c"]
+            .groupby("date")["rank"]
             .min()
             .value_counts()
             .sort_index()
@@ -475,21 +545,23 @@ def ingest(
     lake = DataLakeConfig(settings.data_lake_root)
     raw = raw or dataset_root(lake, layer=DatasetLayer.RAW, dataset_id=ICE_ID)
     out = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=ICE_ID)
-    pull_path = latest_pull_manifest(raw)
-    pull = json.loads(pull_path.read_text())
+    pull_paths = pull_manifests(raw)
+    pulls = [json.loads(p.read_text()) for p in pull_paths]
+    jobs = [j for pull in pulls for j in pull["jobs"]]
     man = IngestManifest(
         dataset=ICE_ID.slug(),
         request={
             "raw": str(raw.relative_to(lake.root)),
-            "pull_manifest": pull_path.name,
-            "pull_requests": [j["request"] for j in pull["jobs"]],
-            "owner_go": pull.get("owner_go", ""),
+            "pull_manifests": [p.name for p in pull_paths],
+            "pull_purposes": [pull.get("purpose", "") for pull in pulls],
+            "pull_requests": [j["request"] for j in jobs],
+            "owner_go": sorted({pull.get("owner_go", "") for pull in pulls}),
         },
-        jobs={j["job_id"]: j["request"]["schema"] for j in pull["jobs"]},
+        jobs={j["job_id"]: j["request"]["schema"] for j in jobs},
     )
     path = out / "_ingest_manifest.json"
     try:
-        files = check_raw_files(raw, pull)
+        files = [f for pull in pulls for f in check_raw_files(raw, pull)]
         bad = [f for f in files if not f["ok"]]
         if bad:
             raise RuntimeError(
@@ -498,7 +570,7 @@ def ingest(
         bars, n_bars = read_dbn(raw_paths(raw, "ohlcv-1d"))
         defs, n_defs = read_dbn(raw_paths(raw, "definition"))
         for f in files:
-            f["n_records"] = {**n_bars, **n_defs}.get(f["file"])
+            f["n_records"] = {**n_bars, **n_defs}.get(f"{f['job_id']}/{f['file']}")
             man.add_file(
                 f["job_id"],
                 f["file"],
@@ -511,11 +583,7 @@ def ingest(
         }
         man.condition = _conditions(raw)
         clean, anomalies = clean_bars(bars, defs)
-        accounted = len(clean) + int(
-            anomalies["kind"]
-            .isin(["off_market_trades", "weekend_bar", "unmapped_instrument"])
-            .sum()
-        )
+        accounted = len(clean) + int(anomalies["kind"].isin(DROPPED).sum())
         if accounted != len(bars):
             raise RuntimeError(
                 f"records not accounted for: {len(bars)} read, {accounted} clean or dropped"
@@ -530,6 +598,12 @@ def ingest(
         ).to_parquet(out / "_anomalies.parquet", index=False)
         counts = anomalies["kind"].value_counts().to_dict()
         man.anomalies = {k: int(counts.get(k, 0)) for k in KINDS}
+        bars_by_kind = (
+            anomalies.drop_duplicates(["kind", "instrument_id", "date"])["kind"]
+            .value_counts()
+            .to_dict()
+        )
+        shared = clean.duplicated(["instrument_id", "date"], keep=False)
         man.outputs = {
             "rows": int(len(clean)),
             "roots": sorted(clean["root"].unique().tolist()),
@@ -537,10 +611,16 @@ def ingest(
                 str(clean["date"].min().date()),
                 str(clean["date"].max().date()),
             ],
-            "dropped": {
-                k: man.anomalies[k]
-                for k in ("off_market_trades", "weekend_bar", "unmapped_instrument")
+            "rows_by_roll": clean["roll"].value_counts().sort_index().to_dict(),
+            "anomaly_bars": {k: int(bars_by_kind.get(k, 0)) for k in KINDS},
+            "pull_overlap": {
+                "rows_in_both_families": int(shared.sum()),
+                "bars": int(
+                    clean[shared].drop_duplicates(["instrument_id", "date"]).shape[0]
+                ),
+                "disagreeing_rows": man.anomalies["pull_disagreement"],
             },
+            "dropped": {k: man.anomalies[k] for k in DROPPED},
             "off_market_zero_close": int(
                 (
                     (anomalies["kind"] == "off_market_trades")
@@ -561,6 +641,9 @@ def ingest(
         record_ingest(ICE_ID.slug(), man, path)
         raise
     man.write(path)
+    # history copy beside the raw pulls, as the other pipelines keep (the clean manifest is overwritten)
+    stamp = man.started_at.replace(":", "").replace("-", "")[:15]
+    man.write(raw / "_manifests" / f"ice_clean_{stamp}.json")
     record_ingest(ICE_ID.slug(), man, path)
     return man, path
 

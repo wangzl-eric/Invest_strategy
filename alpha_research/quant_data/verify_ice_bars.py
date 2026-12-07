@@ -1,12 +1,14 @@
 """Verify the ICE daily-bar clean layer (DATA-4, goal G77) and write the report.
 
-Checks (fixed 2026-12-08 after the first ingest; none reads a return for research):
-  L0  ingest manifest status success; every raw file of the pull manifest present with its sha256 and size;
+Checks (fixed 2026-12-08 after the first ingest; the volume-rank pull of the same day added L1's agreement
+check and read L2 over every rank pulled; none reads a return for research):
+  L0  ingest manifest status success; every raw file of every pull manifest present with its sha256 and size;
       clean rows on disk = manifest rows; read records = clean rows + dropped rows                     FAIL
-  L1  unique (date, root, rank); no empty key; every price present is > 0; volume >= 0                  FAIL
-  L2  carry coverage: per root, the share of its trading days with two traded-cycle contracts holding a
-      close among the three pulled ranks; under 0.90                                                    WARN
-  L3  ranks in expiration order, no bar after its contract's expiration, no unmapped instrument       FAIL
+  L1  unique (date, root, roll, rank); no empty key; every price present is > 0; volume >= 0; the same
+      contract and date identical in every row it appears in (pull_disagreement)                       FAIL
+  L2  carry coverage: per root, the share of its trading days with two distinct traded-cycle contracts
+      holding a close, over every rank pulled (c.0-c.2, plus v.0-v.1 for nine roots); under 0.90        WARN
+  L3  calendar ranks in expiration order, no bar after its contract's expiration, no unmapped instrument FAIL
   L4  anomaly kinds: zero_price_field, price_scale (vendor errors, nulled) WARN; price_jump listed (information)
   L5  vendor condition: dates the vendor marks degraded                                                 WARN
   L6  independent cross-check (Yahoo Finance front-month series, free, settles): SB, KC, CC, CT only; the
@@ -110,8 +112,11 @@ def verify(
         fail.append(
             f"L0 ingest manifest status {man['status']}: {man.get('error', '')}"
         )
-    pull = json.loads((raw / man["request"]["pull_manifest"]).read_text())
-    files = ice.check_raw_files(raw, pull)
+    files = [
+        f
+        for name in man["request"]["pull_manifests"]
+        for f in ice.check_raw_files(raw, json.loads((raw / name).read_text()))
+    ]
     bad = [f["file"] for f in files if not f["ok"]]
     if bad:
         fail.append(f"L0 raw files failing presence/sha256/size: {bad}")
@@ -121,18 +126,20 @@ def verify(
         fail.append(
             f"L0 clean rows on disk {len(clean)} != manifest {man['outputs']['rows']}"
         )
-    dropped = int(
-        an["kind"]
-        .isin(["off_market_trades", "weekend_bar", "unmapped_instrument"])
-        .sum()
-    )
+    dropped = int(an["kind"].isin(ice.DROPPED).sum())
     read = man["record_counts"]["ohlcv-1d"]["records"]
     if len(clean) + dropped != read:
         fail.append(f"L0 records read {read} != clean {len(clean)} + dropped {dropped}")
 
     # L1
-    keys = clean.duplicated(["date", "root", "rank"]).sum()
-    empty = clean[["date", "root", "rank", "instrument_id"]].isna().any(axis=1).sum()
+    keys = clean.duplicated(["date", "root", "roll", "rank"]).sum()
+    empty = (
+        clean[["date", "root", "roll", "rank", "instrument_id"]]
+        .isna()
+        .any(axis=1)
+        .sum()
+    )
+    disagree = int((an["kind"] == "pull_disagreement").sum())
     nonpos = int((clean[ice.PRICES] <= 0).sum().sum())
     negvol = int((clean["volume"] < 0).sum())
     for n, what in (
@@ -140,6 +147,7 @@ def verify(
         (empty, "empty keys"),
         (nonpos, "prices <= 0"),
         (negvol, "volume < 0"),
+        (disagree, "rows where the same contract and date differ between pulls"),
     ):
         if n:
             fail.append(f"L1 {n} {what}")
@@ -153,14 +161,18 @@ def verify(
     }
     if short:
         warn.append(
-            "L2 carry coverage under 0.90 (two traded-cycle contracts with a close among c.0-c.2): "
+            "L2 carry coverage under 0.90 (two distinct traded-cycle contracts with a close, every rank pulled): "
             + ", ".join(
-                f"{r} {v:.2f}" for r, v in sorted(short.items(), key=lambda kv: kv[1])
+                f"{r} {v:.2f} ({'+'.join(cov[r]['rolls'])})"
+                for r, v in sorted(short.items(), key=lambda kv: kv[1])
             )
-            + ". Cause: the calendar ranks include serial months that hardly trade, so three ranks often hold"
-            " one traded contract. Fix needs a re-pull (volume ranks or deeper calendar ranks): a paid pull,"
-            " the lead's and owner's call"
+            + ". The rest of the days hold one traded contract with a close in every rank pulled"
         )
+    po = man["outputs"].get("pull_overlap", {})
+    info.append(
+        f"L1 the two pulls share {po.get('bars', 0):,} bars (same contract, same date; "
+        f"{po.get('rows_in_both_families', 0):,} rows); disagreeing rows {po.get('disagreeing_rows', 0)}"
+    )
 
     # L3
     for kind in (
@@ -174,7 +186,11 @@ def verify(
             fail.append(f"L3 {n} {kind}")
 
     # L4
-    by = an.groupby(["kind", "root"]).size()
+    by = (
+        an.drop_duplicates(["kind", "instrument_id", "date"])
+        .groupby(["kind", "root"])
+        .size()
+    )
     for kind in ("zero_price_field", "price_scale"):
         if kind in by.index.get_level_values(0):
             s = by[kind]
@@ -186,10 +202,10 @@ def verify(
     info.append(
         f"L4 price_jump {len(jumps)} bars kept (information): "
         + "; ".join(
-            f"{d.date()} {r} c.{k} {c}"
-            for d, r, k, c in jumps[["date", "root", "rank", "close"]].itertuples(
-                index=False
-            )
+            f"{d.date()} {r} {f}.{k} {c}"
+            for d, r, f, k, c in jumps[
+                ["date", "root", "roll", "rank", "close"]
+            ].itertuples(index=False)
         )
     )
     info.append(
@@ -252,6 +268,9 @@ def verify(
         "roots": sorted(clean["root"].unique().tolist()),
         "sessions": man["outputs"]["sessions"],
         "anomalies": man["anomalies"],
+        "anomaly_bars": man["outputs"].get("anomaly_bars", {}),
+        "rows_by_roll": man["outputs"].get("rows_by_roll", {}),
+        "pull_overlap": man["outputs"].get("pull_overlap", {}),
         "coverage": cov,
         "traded_cycle": man["outputs"].get("traded_cycle", {}),
         "cross_check": xc,
@@ -280,13 +299,23 @@ def write_report(report: Dict[str, Any], out: Path) -> Path:
         "",
         "## By root",
         "",
-        "| root | days | c.0 | c.1 | c.2 | traded cycle | carry-ready share |",
-        "|---|---|---|---|---|---|---|",
+        "Rank columns: share of the root's trading days with a close at that rank (— = not pulled). Carry-ready:"
+        " two distinct traded-cycle contracts with a close, from the calendar ranks only and from every rank.",
+        "",
+        "| root | days | c.0 | c.1 | c.2 | v.0 | v.1 | traded cycle | carry-ready, calendar only |"
+        " carry-ready, every rank |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
+
+    def cell(c: Dict[str, Any], k: str) -> str:
+        return f"{c[k]:.2f}" if k in c else "—"
+
     for r, c in report["coverage"].items():
         lines.append(
-            f"| {r} | {c['days']} | {c['c.0']:.2f} | {c['c.1']:.2f} | {c['c.2']:.2f} | "
-            f"{''.join(report['traded_cycle'].get(r, []))} | {c['carry_ready_share']:.2f} |"
+            f"| {r} | {c['days']} | "
+            + " | ".join(cell(c, k) for k in ("c.0", "c.1", "c.2", "v.0", "v.1"))
+            + f" | {''.join(report['traded_cycle'].get(r, []))} | "
+            f"{c['carry_ready_share_calendar_only']:.2f} | {c['carry_ready_share']:.2f} |"
         )
     if report["cross_check"]:
         lines += [
@@ -305,8 +334,19 @@ def write_report(report: Dict[str, Any], out: Path) -> Path:
                     f"{s['share_within_1pct']:.2f} | {s['share_within_3pct']:.2f} | "
                     f"{s['daily_change_corr_same_contract']} |"
                 )
-    lines += ["", "## Anomaly kinds", "", "| kind | bars |", "|---|---|"]
-    lines += [f"| {k} | {v:,} |" for k, v in report["anomalies"].items()]
+    lines += [
+        "",
+        "## Anomaly kinds",
+        "",
+        "Rows count each rank a bar sits in; bars count each contract and date once.",
+        "",
+        "| kind | rows | bars |",
+        "|---|---|---|",
+    ]
+    lines += [
+        f"| {k} | {v:,} | {report['anomaly_bars'].get(k, 0):,} |"
+        for k, v in report["anomalies"].items()
+    ]
     (out / "report.md").write_text("\n".join(lines) + "\n")
     return out / "report.json"
 

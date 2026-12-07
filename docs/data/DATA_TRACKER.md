@@ -10,7 +10,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 |---|---|---|---|---|
 | `costs/etf_screen_costs` | — | — | — | — |
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
-| `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 42,542, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | — | ICE-KI-1, ICE-KI-2, VA-010 |
+| `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 74,219, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | — | ICE-KI-2, ICE-KI-3, VA-010 |
 | `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, FUT-KI-5, VA-001, VA-003 |
 | `databento/futures_chain/cme_ext/1d` | success 2026-12-06 · rows 357,625, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-6, VA-009 |
 | `databento/futures_chain/cme_fx/1d` | success 2026-12-06 · rows 132,249, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-8 |
@@ -62,11 +62,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: None planned: the CME plan has lapsed (DX5); trim if the bars are ever re-ingested.
 - **VA-007** (`databento/bars/cme_futures/1m`, vendor, since 2026-10-27) — Doubled 1-minute bar volume on four UTC days (2011-05-09, 2011-11-28, 2013-05-07, 2013-06-04): every bar's volume was exactly 2x in the 2026-10-02 job; re-published correctly in the 2026-10-26 job (OHLC unchanged). 190/196 month files byte-identical; 2011-12 changed hash with no field change.
   - status note: fixed by the vendor (no ticket)
-- **ICE-KI-1** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — Calendar ranks c.0-c.2 include serial months that hardly trade, so two traded-cycle contracts with a close exist on only 1-72% of days for nine roots (R 0.01, MFS 0.13, KC 0.19, MME 0.19, SO3 0.23, CC 0.23, SB 0.29, CT 0.52, Z 0.72); C, G, I are carry-ready on every day
-  - workaround: read carry only from traded_cycle contracts on carry-ready days
-  - fix: re-pull volume ranks (v.0-v.1 for the nine roots quoted 10.54 USD) on the lead and owner word
 - **ICE-KI-2** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — The ohlcv-1d close is the last exchange trade of the UTC day, not a settlement; a thin contract may have last traded hours before the next one
   - workaround: carry from two traded-cycle contracts on the same date only; never returns against settle-based series
+- **ICE-KI-3** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — MFS 0.16, MME 0.24, R 0.48, Z 0.72 carry-ready with every rank pulled: outside the quarterly roll weeks only the front contract trades (MSCI minis and gilt two-contract days cluster in Mar, Jun, Sep, Dec; the FTSE deferred trades a median 14 lots). The volume rank's second contract has no bar on those days, so no further pull adds a close
+  - workaround: read carry for these four only on carry-ready days (roll windows), or from a model (rates less dividends) outside this dataset; Z's deferred close is a thin last trade
+  - fix: none in the data; market structure
 - **VA-010** (`databento/futures_bars/ice/1d`, vendor, since 2026-12-07) — Seven ICE bars a tenth of their price on 2021-08-13 (MFS, MME) and 2024-08-09 (I); nulled as price_scale, never rescaled
   - status note: open, no ticket
 - **FUT-KI-2** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag.
@@ -134,6 +134,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `issue` `databento/futures_bars/ice/1d` **ICE-KI-1** — Calendar ranks c.0-c.2 include serial months that hardly trade, so two traded-cycle contracts with a close exist on only 1-72% of days for nine roots (R 0.01, MFS 0.13, KC 0.19, MME 0.19, SO3 0.23, CC 0.23, SB 0.29, CT 0.52, Z 0.72); C, G, I are carry-ready on every day ([ref](history/2026-12-08_ice_bars_verification.md))
 - `issue` `databento/futures_bars/ice/1d` **ICE-KI-2** — The ohlcv-1d close is the last exchange trade of the UTC day, not a settlement; a thin contract may have last traded hours before the next one ([ref](history/2026-12-08_ice_bars_verification.md))
 - `vendor` `databento/futures_bars/ice/1d` **VA-010** — Seven ICE bars a tenth of their price on 2021-08-13 (MFS, MME) and 2024-08-09 (I); nulled as price_scale, never rescaled ([ref](vendor_anomalies.md))
+- `ingest success` `databento/futures_bars/ice/1d` — rows 74,219, sessions 2018-12-26 → 2026-12-04 ([ref](../../data_lake/clean/databento/futures_bars/ice/1d/_ingest_manifest.json))
+- `verify WARN` `databento/futures_bars/ice/1d` — ICE bars 74,219 rows, 12 roots; 0 FAIL, 7 WARN ([ref](../../data/verification/databento/futures_bars/ice/2026-12-08/report.json))
+- `issue` `databento/futures_bars/ice/1d` **ICE-KI-3** — MFS 0.16, MME 0.24, R 0.48, Z 0.72 carry-ready with every rank pulled: outside the quarterly roll weeks only the front contract trades (MSCI minis and gilt two-contract days cluster in Mar, Jun, Sep, Dec; the FTSE deferred trades a median 14 lots). The volume rank's second contract has no bar on those days, so no further pull adds a close ([ref](history/2026-12-08_ice_bars_verification.md))
+- `note` `databento/futures_bars/ice/1d` — Re-ingest 2026-12-08 with both pulls (calendar c.0-c.2, volume v.0-v.1): 136,987 bar records, 74,219 clean rows keyed (date, root, roll, rank); the 18,748 bars present in both pulls agree field by field; 5 of the first ingest's 8 price_jump rows were moves across month-long gaps in a thin calendar-rank series and are under 25% once the volume ranks fill the series; first ingest manifest kept under raw/_manifests/ ([ref](history/2026-12-08_ice_bars_verification.md))
+- `resolve` `databento/futures_bars/ice/1d` **ICE-KI-1** — Volume ranks v.0-v.1 for the nine roots (lead's re-pull, 10.54 USD, 2026-12-07) read with the calendar ranks: carry-ready share now CC 1.00, CT 1.00, KC 1.00, SB 1.00, SO3 0.99 (C, G, I 1.00 as before); MFS, MME, R, Z stay short for a market reason, ICE-KI-3 (docs/data/history/2026-12-08_ice_bars_verification.md)
 
 ### 2026-12-06
 

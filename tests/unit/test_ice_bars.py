@@ -103,3 +103,44 @@ def test_cycle_rule_reads_volume_share():
         {"root": ["X"] * 3, "month_code": ["H", "J", "K"], "volume": [5000, 10, 4990]}
     )
     assert m.cycles(bars) == {"X": ["H", "K"]}
+
+
+def test_volume_ranks_pair_the_traded_months_calendar_ranks_miss():
+    # KC 2023-02-27..03-01: the calendar ranks hold one traded contract (March, c.1; c.0 and c.2 did not
+    # trade), the volume ranks hold May and July
+    clean, an = _load("ice_kc_volume_rank_20230227")
+    assert set(clean["roll"]) == {"c", "v"}
+    assert not clean.duplicated(["date", "root", "roll", "rank"]).any()
+    assert (an["kind"] == "off_market_trades").sum() == 8
+    v0 = clean[(clean["roll"] == "v") & (clean["rank"] == 0)]
+    v1 = clean[(clean["roll"] == "v") & (clean["rank"] == 1)]
+    assert set(v0["month_code"]) == {"K"} and set(v1["month_code"]) == {"N"}
+    cov = m.coverage(clean)["KC"]
+    assert (
+        cov["carry_ready_days"] == 3 and cov["carry_ready_share_calendar_only"] == 0.0
+    )
+    assert cov["rolls"] == ["c", "v"]
+
+
+def _with_copy_in_other_family(close_delta: float):
+    bars = pd.read_csv(
+        FIX / "ice_kc_volume_rank_20230227_bars.csv", parse_dates=["ts_event"]
+    )
+    defs = pd.read_csv(
+        FIX / "ice_kc_volume_rank_20230227_defs.csv",
+        parse_dates=["ts_event", "expiration"],
+    )
+    row = bars[(bars["symbol"] == "KC.v.0") & (bars["publisher_id"] == 97)].iloc[[-1]]
+    row = row.assign(symbol="KC.c.2", close=row["close"] + close_delta)
+    return m.clean_bars(pd.concat([bars, row], ignore_index=True), defs)
+
+
+def test_same_bar_in_both_families_must_agree():
+    clean, an = _with_copy_in_other_family(0.0)
+    assert (an["kind"] == "pull_disagreement").sum() == 0
+    assert clean.duplicated(["instrument_id", "date"]).sum() == 1
+
+    clean, an = _with_copy_in_other_family(0.05)
+    bad = an[an["kind"] == "pull_disagreement"]
+    assert len(bad) == 2 and set(bad["symbol"]) == {"KC.v.0", "KC.c.2"}
+    assert clean["flags"].str.contains("pull_disagreement").sum() == 2
