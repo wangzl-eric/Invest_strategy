@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: research lead — researchers at high effort for all work, finalization included (owner decision DX94); docs only
 # 2026-12-07: RF-TEAM G70 (researcher event-flows) — measured ETF trading costs (per ETF and year, 2006-2025-09) against the screen's flat 5 bp; owner memo with a rule-set proposal; no screen
 # 2026-12-07: research lead G68 — raw Sharpe against cash, beside a same-beta SPY hold, opens every strategy report (owner decision DX93); gates unchanged
 # 2026-12-07: RF-TEAM G65 (researcher event-flows) — IDEA-074 spec auction_cycle_ts_idea074 (gate_rules 2, n_trials 10), prior and power; cost-aware simulated pass probability 0.01 at the screen's 5 bp (table 0.325); no screen
@@ -3619,6 +3620,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16 and the DX77 note). The lead's
   charter, researcher rules, plan, roster and theme files live outside the repo; backups were kept.
 - Status: IN PROGRESS (G61-G64 running)
+### 2026-12-07 — Research lead: researchers at high effort for all work (owner decision DX94)
+- Owner, about 15:20 SGT, word for word: "把研究员effort降到high". Every researcher now runs Opus 5.5 at high
+  effort, a trial, a formal review, a final report or close memo included. DX91's max tier for finalization is
+  gone; max only on the owner's word. The weekly allowance was 52% used on day 2 of 7.
+- Applied with `set_session_effort`: spare-3 (G69 spec, max under DX91) from its next turn, spare-4 and spare-1
+  from max; event-flows and ml-lit-basis were already at high. Notion: DX94 added, DX91 marked Superseded.
+- Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16, the DX77 and DX91 notes). The
+  lead's charter, researcher rules, roster and theme files live outside the repo; backups were kept.
+- Status: COMPLETE
 ## Event and mechanical flows (theme event-flows, G62, DX92)
 
 ### 2026-12-07 — RF-TEAM G62: IDEA-074 Treasury auction cycle, card and EDA (researcher event-flows; non-trial, no trial slot)
