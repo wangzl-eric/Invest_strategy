@@ -96,6 +96,15 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
   replays only) = the first three, with the lag at the horizon and every baseline judged on a
   higher IC and a positive spanning α; the non-overlapping t is shown, not a condition.
 
+  **Rule set 3** (UP-29, owner decision DX95; built, in force only once its config PR makes it
+  `current`, then a new spec declares `gate_rules: 3`): the same four conditions, but the books
+  are costed differently. Every costed book trades inside a no-trade band of 25% of an equal slot
+  (to the band's edge, starting flat), each ETF pays its measured one-way cost from the dated
+  table (`alpha_research/backtests/costs/tables/`, floor 2 bp, 5 bp for an ETF the table lacks,
+  listed in `verdict.md`; a futures spec keeps 5 bp), and `verdict.md` shows the net results at
+  2× the charged cost beside the 1× line. The 2× line is never a gate. Guide:
+  `docs/guides/strategy_pool_workflow.md` ("Gate rule sets").
+
 ## 3. Read the verdict honestly
 
 Open `verdict.md`. Before writing anything, answer in the PR / tracker:
