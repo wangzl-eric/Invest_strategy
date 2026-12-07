@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
+| [EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options](2026-12-08_eda_idea081_iv_calendar/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea081_iv_calendar/eda_plan.md) | [IDEA-081](../reports/IDEAS.md#idea-081) |
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
@@ -52,6 +53,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | E-mini S&P 500 option chain, quarterly parent ES (open interest, with EW) | lake `databento/options_chain/cme_es/1d` | signed-off |
 | ES futures chain (forward and hedge) | lake `databento/futures_chain/cme/1d` | signed-off |
 | WP-1.2 implied-vol features (atm_iv_30, rv_21, vrp, rr25_30, term_slope) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
+| VIXCLS, VXVCLS and T10Y2Y (read PIT) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options
+
+`2026-12-08_eda_idea081_iv_calendar` · active · data to 2025-09-30
+
+- **Question**: Does a vega-neutral calendar (short this month's ATM E-mini straddle, long next month's at the same strike, both delta-hedged) earn the front month's variance premium after the ES return and after costs, with the tail shown beside Sharpe?
+- **Verdict**: —
+- **Next step**: EDA plan committed before any data run; build the calendar series, then the chain checks, the panels and the power read at the prior; the one look runs only if the power read clears 0.20
+
+| Input | From | Check |
+|---|---|---|
+| E-mini S&P 500 option chain, end-of-month parent EW (both legs of the calendar) | lake `databento/options_chain/cme_ew/1d` | signed-off |
+| E-mini S&P 500 option chain, quarterly parent ES (open interest by expiry, with EW) | lake `databento/options_chain/cme_es/1d` | signed-off |
+| ES futures chain (forwards and hedges) | lake `databento/futures_chain/cme/1d` | signed-off |
+| WP-1.2 implied-vol features (atm_iv_30, rv_21, term_slope) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
 | VIXCLS, VXVCLS and T10Y2Y (read PIT) | lake `fred/macro/global/native` | signed-off |
 
 ## CME extension: breadth and power for cross-sectional futures research (G56)
