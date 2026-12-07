@@ -169,3 +169,37 @@ Owner, verbatim: "在反思一下，我们用了triple bar labelling，对于一
   before any of the above.
 
 ## Run log
+
+| SGT 2026-12-07 | Step | Result |
+|---|---|---|
+| 08:59:55-09:09:21 | `insample_g59.py run` at 6e72144 (looks.json written before the first fit) | exit 0, 563 s; G49's `auc.csv` 2006-2020 reproduced: 120 rows, max gap 5e-9 (CSV rounding) |
+| 09:09:24-09:11:54 | `insample_g59_labels.py run`, first attempt | stopped at its own check: AUC gaps up to 4.9998e-11 against the main run's rows file, which keeps 10 significant digits; the 1e-12 tolerance ignored that rounding. Nothing written. |
+| 09:11:54-09:14:14 | `insample_g59_g55.py run` | exit 0, 138 s; data and event hashes equal G55's fit; pooled out-of-sample scores reproduce `m1_quality.csv` (AUC gap <= 3.6e-9) |
+| 09:14 | 3466b9a: the label pass checks its real-label predictions against the main run's saved, unrounded ones (exact) and the per-year AUCs to the rows file's precision (5e-11) | committed before the rerun; no label-pass result had been read |
+| 09:14:32-09:16:41 | `insample_g59_labels.py run`, rerun | exit 0, 127 s; predictions equal bit for bit (gap 0); 1,344 per-year AUCs within 5.0e-11 |
+| 09:18 | `insample_g59.py page` | `insample_g59.html`, Plotly inlined (the repo's convention for pages); renders 3 figures with G46's reference at G49's points |
+
+Compute: 978 s of the 60-minute cap. The in-sample random-price read (s.12, optional) was not run: G46 saved only
+out-of-sample AUCs, so it needs new code around G46's world generator, with its own plan and selftest; the (c) rule
+reads in sample against the shuffled-label floor, which is measured. Item 5 (G55) ran.
+
+### Results (the full report, in Chinese: `report_g59.md`)
+
+- Rules (s.8): trend/hgb none; trend/logistic (c); reversion/hgb (b); reversion/logistic none. (a) holds nowhere.
+- G49's point (in sample / out of sample, mean of 16 fits / pooled / rotation in sample / rotation out of sample):
+  trend hgb .6185 / .5152 / .5122 / .5651 / .5072; trend logistic .5209 / .5028 / .4982 / .5095 / .5059;
+  reversion hgb .6431 / .5502 / .5431 / .6169 / .5060; reversion logistic .5710 / .5710 / .5574 / .5154 / .5113.
+- Capacity: out of sample never rises with capacity; reversion hgb d8 is .031 below d3 (SE .0116); at d8 real-label
+  in sample equals shuffled (.968 trend, .997 reversion); logistic C 1 and C 100 agree to four decimals.
+- G46 strength-0 reference (pooled out-of-sample within-side AUC, 60 worlds, synthetic): trend hgb .4997 +- .0110;
+  trend logistic .4977 +- .0130; reversion hgb .4965 +- .0082; reversion logistic .4950 +- .0126. Real reversion sits
+  4.9-5.7 world SDs above; trend inside the 5-95% band.
+- Label pass (pooled out of sample, per side): precision over the side's base rate, trend within +-0.01 (shuffled the
+  same), reversion +0.021 to +0.064 (shuffled +0.003 to +0.005). Log loss: only reversion logistic beats both
+  base-rate predictors out of sample (by 0.004 and 0.006).
+- G55 (item 5): in-sample AUC within ETF x year .835 / .627 / .840 / .637 (cash hgb, cash logistic, drift hgb, drift
+  logistic) against pooled out of sample .5435 / .5100 / .5640 / .5346; random-price worlds reaching the real value:
+  16, 26, 3 and 9 of 127.
+- Learning curve (G49 saved, 15 years): Spearman rho +0.06 (trend logistic), -0.28 (the other three), p >= 0.32.
+- Reading: no capacity limit; HGB overfits at G49's depth and more so with depth; trend carries no out-of-sample
+  signal on its own label; reversion carries a small one, which logistic holds without overfitting.

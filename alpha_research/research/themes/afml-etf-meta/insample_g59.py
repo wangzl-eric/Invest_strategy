@@ -904,9 +904,9 @@ def page(summary: dict, rows: pd.DataFrame, path: Path) -> None:
         "G49/G59 在事件当天收盘进场，两者不完全相同。来源：<code>insample_g59_labels.json</code>。</p>"
     )
     parts = [
-        fig.to_html(full_html=False, include_plotlyjs="cdn"),
-        fig2.to_html(full_html=False, include_plotlyjs=False),
-        fig3.to_html(full_html=False, include_plotlyjs=False),
+        fig.to_html(full_html=False, include_plotlyjs=True, div_id="g59-capacity"),
+        fig2.to_html(full_html=False, include_plotlyjs=False, div_id="g59-yearly"),
+        fig3.to_html(full_html=False, include_plotlyjs=False, div_id="g59-learning"),
     ]
     html = (
         "<!DOCTYPE html><html lang='zh'><head><meta charset='utf-8'><title>G59 样本内与样本外</title></head><body>"
@@ -914,7 +914,8 @@ def page(summary: dict, rows: pd.DataFrame, path: Path) -> None:
         + "".join(parts)
         + "</body></html>"
     )
-    path.write_text(html)
+    # the repo's hooks strip trailing whitespace (some sits inside plotly.js) and want a final newline: write it so
+    path.write_text("\n".join(line.rstrip() for line in html.split("\n")) + "\n")
 
 
 # ----------------------------------------------------------------------------- commands
