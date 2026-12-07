@@ -1,0 +1,28 @@
+id: 2026-12-07_eda_idea073_cot_hedging_pressure
+date: 2026-12-07
+title: "EDA: hedging pressure from the COT across commodity and Treasury ETFs"
+question: "Do commercial hedgers' COT positions show the IDEA-073 chain (who, pressure, trace, breadth) across the 14 commodity and Treasury markets that have an ETF in the lake, link by link?"
+status: active
+kind: eda
+card: IDEA-073
+data_cutoff: 2025-09-30
+inputs:
+  - name: CFTC Commitments of Traders, futures only (legacy, disaggregated, financial), weekly
+    source: CFTC historical files, to be ingested by G61 as official/positions/cftc_cot/native
+    check: unverified
+  - name: ETF daily total returns of the 14 mapped ETFs
+    source: lake tr_index (yfinance)
+    check: unverified
+  - name: CME daily futures chain, 9 of the 14 roots (carry, front leg)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CME daily futures chain, 5 of the 14 roots (PL, PA, ZT, ZF, ZB)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: regime states vol_spike, equity_bear, dollar_rally, post_2021, high_vol
+    source: alpha_research/signals/regimes.py
+    check: unverified
+report: eda_plan.md
+ideas: [IDEA-073]
+verdict: ""
+next_step: "plan committed before any data run; ingest the COT reports (G61), then run the checks"
