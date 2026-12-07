@@ -133,4 +133,17 @@ SE = the paired standard error of section 3. "G49's point" = d3 for HGB, C 1 for
 - 4 worker processes, BLAS and OpenMP threads 1. Wall time at most 60 minutes; the usage lines apply.
 - G55's direction model (lead item 5): only if cheap after the above; the report says what was done or why not.
 
+## 11. Item 5, G55's direction model (written before it runs)
+
+Cheap, so done: no refit. G55's yearly model-one fits on the training period (looks 23-24, data to 2021-12-31) are
+loaded from the git-ignored `data/ml_deliverables/g55/fit/models_m1.pkl`. G55's feature state is rebuilt with G55's
+own code at the clock 2021-12-31 (`panel.build`, `base.events`, `panel.matrices`, `real.m1_state`), and must match
+the hashes G55 recorded (prices; events: p0, col, p1, y, uniqueness) and reproduce G55's recorded pooled
+out-of-sample AUC (`data/stage_c/m1_quality.csv`) within 1e-6, else it stops. Each year's model (2006-2021) scores
+the rows it was fit on and that year's events. Statistic: G55's own (DX82), the AUC of P(+1) - P(-1) between +1 and
+-1 events within ETF x year, uniqueness-weighted mean over strata (in sample, a row's stratum year is its own year);
+F1 per class of the arg-max class (unweighted) and the uniqueness-weighted macro F1. Both labels, both models.
+Not a look: the out-of-sample setting is G55's recorded one; in-sample reads are not looks. Script:
+`insample_g59_g55.py run`, after the main run (nothing CPU-heavy beside it).
+
 ## Run log
