@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: UP-29 / RF-TEAM G74 config PR — screen rule set 3 added to factory_config.yaml and made current for new screen specs (DX95); set 2's gates and the review rule set unchanged; in force from the merge, which waits for the owner's word
 # 2026-12-07: UP-29 / RF-TEAM G74 (researcher afml-etf-meta; build, no trial) — screen rule set 3 built (DX95): no-trade band 25% of an equal slot, measured per-ETF cost (2 bp floor, 5 bp missing), 2x cost line; sets 1 and 2 pinned unchanged; set-3 power table from planted studies; config PR (current: 3) waits for the owner
 # 2026-12-07: RF-TEAM G72 (researcher event-flows) — IDEA-076 option-expiration weeks: card (candidate d over c), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.13 at the prior); no look spent, no trial
 # 2026-12-07: RF-TEAM G70 (researcher event-flows) — measured ETF trading costs (per ETF and year, 2006-2025-09) against the screen's flat 5 bp; owner memo with a rule-set proposal; no screen
@@ -2943,6 +2944,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Power (planted studies up29_set3_ts / up29_set3_xs; seed 29261207; 300 no-edge runs and 40 per IC; simulated, never a trial): `docs/calibration/UP-29_rule_set_3_screen_power.md`, read by `lead prior` for a set-3 spec. False passes at IC 0, set 3 against set 2: time series equity12 0.023 vs 0.033, theme104 0.013 vs 0.010, track_a 0.017; cross section equity12 0.030 vs 0.010, theme104 0.013 vs 0.007, track_a 0.030 vs 0.043. All are within each other's 95% intervals, so the band and the cheaper cost let no measurable extra noise through.
 - Files: alpha_research/factory/config.py, signals/{evaluate,paper_table,report,screen}.py, research_pack/report.py, backtests/costs/screen_costs.py + tables/, lead/prior.py, planted/{study,__main__}.py, tests (test_up29_rule_set_3.py, up29_golden.py + golden JSON, test_research_lead.py), docs (guide, design note docs/plans/2026-12-07_screen_rule_set_3_design.md, candidate block, power table, CLAUDE.md, skills, repo layout), scripts/up29_dx95_turnover.py. factory_config.yaml unchanged: the config PR (set 3, current: 3) opens after this PR merges and merges only on the owner's word.
 - Status: IN PROGRESS (code PR open; config PR waits)
+
+### 2026-12-07 — UP-29 / RF-TEAM G74 config: screen rule set 3 current for new screen specs (DX95; researcher afml-etf-meta)
+- `factory_config.yaml` `gate_rules.screen.sets.3` = set 2's four gate values + `no_trade_band: 0.25`, `cost_model: etf_measured`, `cost_floor_bps: 2.0`, `cost_missing_bps: 5.0`, `cost_stress_multiple: 2.0`; `gate_rules.screen.current: 3`. Review rule set 2 and every other value unchanged. The values are the candidate block the set-3 power table was judged under (`docs/calibration/UP-29_candidate_rule_set_3.yaml`; a test checks they match).
+- From the merge, a new `signal.yaml` declares `gate_rules: 3`; specs recorded under sets 1 and 2 keep them and replay unchanged. A set-2 spec that is cleared but not yet recorded (G69's eba861d16856) is refused and would be a new set-3 spec.
+- Pins: `PINNED_SCREEN_SETS[3]`, `PINNED_CURRENT` screen 3 (tests/unit/test_up26_gate_rules.py). Docs: CLAUDE.md, the guide, the quick-screen and spec-check skills name set 3 as current.
+- Status: IN PROGRESS (merges only on the owner's word)
 
 ### 2026-12-01 — UP-21 follow-up (DX52): recorded PASS re-runs are diagnostics; P7 looks read the training period only
 - Owner decision DX52 (2026-12-01, "是" to the research lead's recommendation on both questions left open at the UP-21 go-live):
