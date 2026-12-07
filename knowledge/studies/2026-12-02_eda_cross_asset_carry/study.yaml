@@ -1,6 +1,6 @@
 id: 2026-12-02_eda_cross_asset_carry
 date: 2026-12-02
-title: "EDA: carry across futures classes"
+title: "EDA: carry across futures classes (39 CME roots)"
 question: "Does the IDEA-067 mechanism hold up in the data, link by link?"
 status: active
 kind: eda
@@ -10,7 +10,13 @@ inputs:
   - name: CME daily futures chain, 15 non-micro roots (settles, volume, open interest, point in time)
     dataset: databento/futures_chain/cme/1d
     check: signed-off
+  - name: CME extension chain, 23 roots (G56, DX88)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: CME currency chain, six currencies with serial months (G56, DX88)
+    dataset: databento/futures_chain/cme_fx/1d
+    check: signed-off
 report: eda_plan.md
 ideas: [IDEA-067]
 verdict: ""
-next_step: "EDA not started: the plan is committed; the lead decides whether to run it"
+next_step: "plan amended 2026-12-07 (G64) to the 39 roots before any data run; run the checks and the power levers"
