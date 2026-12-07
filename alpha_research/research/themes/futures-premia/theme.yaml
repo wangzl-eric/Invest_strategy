@@ -1,0 +1,10 @@
+# 2026-12-07: created by Claude (researcher ml-lit-basis, goal G61; lead's theme of 2026-12-07 on the owner's
+# direction DX92: "期货持仓 → ETF" and "39 个 CME 品种期限结构"). The researcher adds each new card here in the
+# card's PR. The final deliverables, close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
+# Check: python -m alpha_research.lead deliverable --theme futures-premia --level final
+theme: futures-premia
+researcher: ml-lit-basis
+opened: 2026-12-07
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-073]

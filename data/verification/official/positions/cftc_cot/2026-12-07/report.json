@@ -1,0 +1,56 @@
+{
+  "dataset": "official/positions/cftc_cot/native",
+  "run_date": "2026-12-07",
+  "status": "WARN",
+  "fail": [],
+  "warn": [
+    "L2 legacy: 4771 gaps between a market's reports outside 5-9 days since 1992-10",
+    "L3 legacy: 1598 rows off the identity by 1-2 contracts (rounding)",
+    "L2 disaggregated: 3229 gaps between a market's reports outside 5-9 days since 1992-10",
+    "L2 financial: 728 gaps between a market's reports outside 5-9 days since 1992-10",
+    "L6 no golden values typed by hand; the L5 read-back of the public API stands in"
+  ],
+  "stats": {
+    "legacy": {
+      "rows": 293429,
+      "markets": 966,
+      "gaps_outside_5_9_days": 4771,
+      "gap_share_outside": 0.0168,
+      "first": "1986-01-15",
+      "last": "2026-12-01",
+      "not_tuesday": 10671,
+      "not_tuesday_from_1992_10": 3092,
+      "identity_breaks": 1598,
+      "identity_worst_gap": 2.0,
+      "identity_break_years": [
+        2010,
+        2026
+      ],
+      "api_values_checked": 60
+    },
+    "disaggregated": {
+      "rows": 188162,
+      "markets": 664,
+      "gaps_outside_5_9_days": 3229,
+      "gap_share_outside": 0.0172,
+      "first": "2006-06-13",
+      "last": "2026-12-01",
+      "not_tuesday": 2012,
+      "not_tuesday_from_1992_10": 2012,
+      "api_values_checked": 27
+    },
+    "financial": {
+      "rows": 47706,
+      "markets": 149,
+      "gaps_outside_5_9_days": 728,
+      "gap_share_outside": 0.0153,
+      "first": "2006-06-13",
+      "last": "2026-12-01",
+      "not_tuesday": 564,
+      "not_tuesday_from_1992_10": 564,
+      "api_values_checked": 18
+    }
+  },
+  "manifest_started_at": "2026-12-07T02:22:53.181147+00:00",
+  "files": 63
+}
