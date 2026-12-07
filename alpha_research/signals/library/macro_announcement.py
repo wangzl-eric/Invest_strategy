@@ -16,8 +16,8 @@ places each window:
   session before D.
 
 A release on a day without a session (a payroll Friday that is a market holiday) belongs to
-the first session after it, whose opening gap carries it. The score is 1 on a window and 0
-otherwise, the same for every ETF (one calendar); NaN where the ETF has no bar.
+the first scheduled session after it, whose opening gap carries it. The score is 1 on a window
+and 0 otherwise, the same for every ETF (one calendar); NaN where the ETF has no bar.
 
 Control, fixed in the spec before any return was read for it (G69): the score is NaN (not
 read by the screen, flat in its book) on the sessions ``t`` whose label starts in the
@@ -28,15 +28,22 @@ Bond and balanced funds rebalance there, and 35% of the FOMC sessions fall insid
 P8).
 
 Point in time: the calendar is the ``macro_calendar`` input, every scheduled release dated
-five weekdays before it (``quant_data.research``). The score at ``t`` reads only releases one
-or two sessions after ``t``. Which weekdays are sessions comes from the bundle's bar dates,
-standing in for the exchange holiday calendar, which is published years ahead. After the
-last bar the next weekdays are used: a holiday there is not in the bundle, and the scores
-that reach past the last bar have no label yet. Scores are unshifted.
+five weekdays before it (``quant_data.research``). Which days after ``t`` are sessions comes
+from the exchange's schedule as published ahead (``forward_calendar: nyse_scheduled``, the
+only value): weekdays less the NYSE's regular holidays, from the ``exchange_calendars`` XNYS
+rules. The bars after ``t`` never place a window: the G69 pre-check held the first spec,
+whose windows were found among the ETF bar dates, so a score changed when later bars were
+removed (29 of 6,475 rows to 2025-09-30). Unscheduled closures (11 to 14 September 2001,
+the days of mourning in 2004, 2007, 2018 and 2025, Hurricane Sandy in 2012) were not known
+ahead: a window the schedule puts on one has no bar and is lost, and a release after one is
+placed as the schedule placed it. Two scheduled sessions span at most three weekdays and a
+release is known five weekdays ahead, so every release that places a window at ``t`` is
+already in the bundle at ``t``. Scores are unshifted.
 """
 
 from __future__ import annotations
 
+import functools
 from typing import Any, Dict, List
 
 import numpy as np
@@ -51,8 +58,11 @@ CALENDAR = "macro_calendar"
 _EPOCH = pd.Timestamp("1970-01-01")
 #: Sessions from the score's date ``t`` to the release session, by release clock.
 SESSIONS_AHEAD = {"before_open": 2, "during_session": 1}
-#: Weekdays appended after the bundle's last bar (the windows reach two sessions ahead).
-_TAIL_WEEKDAYS = 10
+#: ``forward_calendar`` values: the exchange whose published schedule places the windows.
+FORWARD_CALENDARS = {"nyse_scheduled": "XNYS"}
+#: Days of schedule kept either side of the bars and releases (a window sits at most three
+#: weekdays before its release).
+_PAD_DAYS = 14
 
 
 def release_days(bundle: SignalBundle, kinds: List[str]) -> pd.DatetimeIndex:
@@ -71,27 +81,57 @@ def release_days(bundle: SignalBundle, kinds: List[str]) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(days).sort_values()
 
 
+def scheduled_sessions(
+    start: str | pd.Timestamp, end: str | pd.Timestamp, exchange: str = "XNYS"
+) -> pd.DatetimeIndex:
+    """Sessions as the exchange schedules them ahead: weekdays less its regular holidays.
+
+    Unscheduled closures (``exchange_calendars``' ad hoc holidays, such as 11 September 2001
+    or a national day of mourning) are left in: nobody could know them ahead.
+    """
+    start, end = pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize()
+    holidays = _regular_holidays(exchange, start.year, end.year)
+    return pd.bdate_range(start, end).difference(holidays)
+
+
+@functools.lru_cache(maxsize=16)
+def _regular_holidays(
+    exchange: str, first_year: int, last_year: int
+) -> pd.DatetimeIndex:
+    import exchange_calendars as xcals
+
+    rules = xcals.get_calendar(exchange).regular_holidays
+    days = rules.holidays(f"{first_year}-01-01", f"{last_year}-12-31")
+    return pd.DatetimeIndex(days).normalize()
+
+
 def window_flags(
-    sessions: pd.DatetimeIndex, days: pd.DatetimeIndex, ahead: int
+    sessions: pd.DatetimeIndex,
+    days: pd.DatetimeIndex,
+    ahead: int,
+    schedule: pd.DatetimeIndex,
 ) -> np.ndarray:
-    """1.0 on each session ``t`` that sits ``ahead`` sessions before a release's session."""
+    """1.0 on each session ``t`` that the schedule puts ``ahead`` sessions before a release.
+
+    ``schedule`` (scheduled sessions, covering every release) places the windows; ``sessions``
+    (the bar dates) only says where a score is written. A release on a day off belongs to
+    the first scheduled session after it; a window on a scheduled day without a bar is lost.
+    """
     flag = np.zeros(len(sessions))
     if len(sessions) == 0 or len(days) == 0:
         return flag
-    tail = pd.bdate_range(
-        sessions[-1] + pd.offsets.BDay(1), periods=_TAIL_WEEKDAYS
-    ).normalize()
-    ext = sessions.normalize().append(tail)
-    pos = ext.searchsorted(days.normalize())  # the first session on or after each day
-    t = pos[pos < len(ext)] - ahead
-    t = t[(t >= 0) & (t < len(sessions))]
-    flag[np.unique(t)] = 1.0
+    pos = schedule.searchsorted(
+        days.normalize()
+    )  # the first scheduled session on or after
+    t = pos[pos < len(schedule)] - ahead
+    flag[sessions.normalize().isin(schedule[t[t >= 0]])] = 1.0
     return flag
 
 
 _EXAMPLE = {
     "before_open": ["CPI", "NFP"],
     "during_session": ["FOMC"],
+    "forward_calendar": "nyse_scheduled",
     "month_end_last": 3,
     "month_end_first": 2,
 }
@@ -108,16 +148,35 @@ def macro_announcement_window(
     """1 on the sessions whose next-open label holds a scheduled macro release, else 0.
 
     Params: ``before_open`` and ``during_session`` (kinds of the ``macro_calendar`` input
-    by release clock; either may be empty), ``month_end_last`` / ``month_end_first``
-    (weekdays of the month-end control; 0 and 0 turn it off).
+    by release clock; either may be empty), ``forward_calendar`` (``nyse_scheduled``: the
+    schedule that says which days after ``t`` are sessions), ``month_end_last`` /
+    ``month_end_first`` (weekdays of the month-end control; 0 and 0 turn it off).
     """
-    sessions = bundle.calendar
-    flag = np.zeros(len(sessions))
-    for clock, ahead in SESSIONS_AHEAD.items():
-        kinds = [str(k).upper() for k in params.get(clock) or []]
-        flag = np.maximum(
-            flag, window_flags(sessions, release_days(bundle, kinds), ahead)
+    forward = params.get("forward_calendar")
+    if forward not in FORWARD_CALENDARS:
+        raise ValueError(
+            f"forward_calendar must be one of {sorted(FORWARD_CALENDARS)}, got {forward!r}: "
+            "the sessions after t come from the published schedule, never from the bars "
+            "after t"
         )
+    sessions = bundle.calendar
+    by_clock = {
+        clock: release_days(bundle, [str(k).upper() for k in params.get(clock) or []])
+        for clock in SESSIONS_AHEAD
+    }
+    flag = np.zeros(len(sessions))
+    every = pd.DatetimeIndex(np.concatenate([d.to_numpy() for d in by_clock.values()]))
+    if len(sessions) and len(every):
+        pad = pd.Timedelta(days=_PAD_DAYS)
+        schedule = scheduled_sessions(
+            min(sessions[0], every.min()) - pad,
+            max(sessions[-1], every.max()) + pad,
+            FORWARD_CALENDARS[forward],
+        )
+        for clock, ahead in SESSIONS_AHEAD.items():
+            flag = np.maximum(
+                flag, window_flags(sessions, by_clock[clock], ahead, schedule)
+            )
     window = pd.Series(flag, index=sessions)
     trace.record("window", window.copy())
 

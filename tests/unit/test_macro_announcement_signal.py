@@ -1,10 +1,13 @@
 """The IDEA-075 macro-announcement window signal and its calendar input (G69).
 
 Known answers on hand-made calendars: each release lands in the open-to-open label its
-release clock says (CPI and payrolls before the open, FOMC during the session), holidays
-move the window by sessions, a release on a market holiday belongs to the next session,
-the month-end control blanks the sessions it names, and the ``macro_calendar`` reader dates
-every scheduled release five weekdays ahead and drops unscheduled actions.
+release clock says (CPI and payrolls before the open, FOMC during the session), the NYSE's
+published schedule (not the bars after ``t``) moves the window by sessions, a release on a
+market holiday belongs to the next scheduled session, an unscheduled closure is not known
+ahead, the score at ``t`` is the same when the bars after ``t`` are removed (the G69
+pre-check case), the month-end control blanks the sessions it names, and the
+``macro_calendar`` reader dates every scheduled release five weekdays ahead and drops
+unscheduled actions.
 """
 
 import numpy as np
@@ -36,7 +39,11 @@ def _bundle(sessions, releases, clock=None, etfs=("SPY", "GLD")) -> SignalBundle
     )
 
 
-ALL = {"before_open": ["CPI", "NFP"], "during_session": ["FOMC"]}
+ALL = {
+    "before_open": ["CPI", "NFP"],
+    "during_session": ["FOMC"],
+    "forward_calendar": "nyse_scheduled",
+}
 
 
 def _score(bundle, **params) -> pd.Series:
@@ -72,6 +79,13 @@ def test_a_holiday_moves_the_window_by_sessions_not_weekdays():
     # two sessions before Tue 16th: Fri 12th (-1), Thu 11th (-2); the label of Thu 11th
     # runs open Fri 12th -> open Tue 16th, which holds the release gap
     assert list(s[s == 1].index.strftime("%Y-%m-%d")) == ["2024-01-11"]
+    # the schedule places it, not the bars: a (wrong) bar on the holiday moves nothing
+    wrong = _bundle(
+        pd.bdate_range("2024-01-08", "2024-01-19"),
+        {"CPI": ["2024-01-16"], "NFP": [], "FOMC": []},
+    )
+    s = _score(wrong)
+    assert list(s[s == 1].index.strftime("%Y-%m-%d")) == ["2024-01-11"]
 
 
 @pytest.mark.unit
@@ -94,7 +108,12 @@ def test_fomc_alone_variant_ignores_the_other_kinds():
         {"CPI": ["2024-06-12"], "NFP": ["2024-06-07"], "FOMC": ["2024-06-12"]},
     )
     out = ma.macro_announcement_window(
-        b, {"before_open": [], "during_session": ["FOMC"]}
+        b,
+        {
+            "before_open": [],
+            "during_session": ["FOMC"],
+            "forward_calendar": "nyse_scheduled",
+        },
     )
     s = out["SPY"]
     assert list(s[s == 1].index.strftime("%Y-%m-%d")) == ["2024-06-11"]
@@ -138,7 +157,7 @@ def test_same_score_for_every_etf_and_nan_before_listing():
 
 
 @pytest.mark.unit
-def test_a_release_after_the_last_bar_is_placed_from_weekdays():
+def test_a_release_after_the_last_bar_is_placed_from_the_schedule():
     # bars to Mon 10 June; CPI Wed 12th is dated (keyed 5 June) but after the last bar
     sessions = pd.bdate_range("2024-06-03", "2024-06-10")
     b = _bundle(sessions, {"CPI": ["2024-06-12"], "NFP": [], "FOMC": []})
@@ -151,6 +170,66 @@ def test_a_release_after_the_last_bar_is_placed_from_weekdays():
 
 def release_days_empty(bundle) -> bool:
     return len(ma.release_days(bundle, ["CPI"])) == 0
+
+
+@pytest.mark.unit
+def test_the_score_at_t_does_not_read_bars_after_t():
+    # payrolls Fri 2019-07-05 after the 4 July holiday, the pre-check's case: the held spec
+    # placed this window among the bar dates, so at the clock of Tue 2nd (no bar yet on
+    # Wed 3rd or Fri 5th) it fell on Wed 3rd, and in the full sample on Tue 2nd
+    sessions = pd.bdate_range("2019-06-24", "2019-07-12").drop(
+        pd.Timestamp("2019-07-04")
+    )
+    b = _bundle(sessions, {"CPI": ["2019-07-11"], "NFP": ["2019-07-05"], "FOMC": []})
+    full = _score(b)
+    for t in sessions:
+        at_t = _score(b.truncate(t)).iloc[-1]
+        assert at_t == full.loc[t], t
+    # two scheduled sessions before Fri 5th: Wed 3rd (-1), Tue 2nd (-2)
+    assert list(full[full == 1].index.strftime("%Y-%m-%d")) == [
+        "2019-07-02",
+        "2019-07-09",
+    ]
+
+
+@pytest.mark.unit
+def test_an_unscheduled_closure_is_not_known_ahead():
+    # 11-14 September 2001: two scheduled sessions before the CPI of Tue 18th is Fri 14th,
+    # a day without a bar, so the window is lost; Mon 10th is not a window, as its clock
+    # could not know the closure
+    sessions = pd.bdate_range("2001-08-27", "2001-09-28").drop(
+        pd.bdate_range("2001-09-11", "2001-09-14")
+    )
+    b = _bundle(sessions, {"CPI": ["2001-09-18"], "NFP": [], "FOMC": []})
+    assert (_score(b) == 1).sum() == 0
+    # payrolls Fri 2025-01-10 after the closure of Thu 9th keep the scheduled window, Wed 8th
+    sessions = pd.bdate_range("2024-12-30", "2025-01-17").drop(
+        pd.DatetimeIndex(["2025-01-01", "2025-01-09"])
+    )
+    b = _bundle(sessions, {"CPI": [], "NFP": ["2025-01-10"], "FOMC": []})
+    s = _score(b)
+    assert list(s[s == 1].index.strftime("%Y-%m-%d")) == ["2025-01-08"]
+
+
+@pytest.mark.unit
+def test_scheduled_sessions_are_weekdays_less_regular_holidays():
+    s = ma.scheduled_sessions("2024-01-01", "2024-12-31")
+    assert len(s) == 252
+    for off in ("2024-01-15", "2024-03-29", "2024-06-19", "2024-07-04", "2024-12-25"):
+        assert pd.Timestamp(off) not in s
+    # unscheduled closures stay in: nobody knew them ahead
+    for adhoc in ("2001-09-11", "2004-06-11", "2012-10-29", "2018-12-05", "2025-01-09"):
+        assert pd.Timestamp(adhoc) in ma.scheduled_sessions(adhoc, adhoc)
+
+
+@pytest.mark.unit
+def test_forward_calendar_must_be_the_published_schedule():
+    sessions = pd.bdate_range("2024-06-03", "2024-06-21")
+    b = _bundle(sessions, {"CPI": ["2024-06-12"], "NFP": [], "FOMC": []})
+    with pytest.raises(ValueError, match="forward_calendar"):
+        ma.macro_announcement_window(b, {"before_open": ["CPI"], "during_session": []})
+    with pytest.raises(ValueError, match="forward_calendar"):
+        ma.macro_announcement_window(b, {**ALL, "forward_calendar": "bar_dates"})
 
 
 @pytest.mark.unit

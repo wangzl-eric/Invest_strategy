@@ -1,5 +1,7 @@
 # 2026-12-07: created by Claude (researcher afml-etf-meta, plan G69) — cost-aware power of this spec,
 # through the real screen battery, on SIMULATED returns and the real macro calendar.
+# 2026-12-07: NYSE sessions instead of weekdays; the spec's windows now sit on the published NYSE schedule
+# (forward_calendar nyse_scheduled, after the pre-check held the first spec for look-ahead).
 """Cost-aware power of ``macro_announcement_ts_idea075`` (IDEA-075, G69). SIMULATED DATA ONLY.
 
 Why: the UP-26 rule-set-2 power table (``lead power``) plants a slow, mean-zero score
@@ -14,8 +16,10 @@ What is real and what is simulated:
 * real: the spec, the signal function, the macro calendar (the ``macro_calendar`` input read
   through the lake and cut at the research clock), the month-end control, the screen battery,
   rule set 2, and the family's ledger p-values for the BH pass;
-* simulated: every ETF return. Weekday sessions 2000-01-03 to 2025-09-30 (holidays count as
-  sessions), from the UP-8 market model's theme104 universe (GARCH-t volatility, Student-t
+* simulated: every ETF return, on the NYSE's sessions 2000-01-03 to 2025-09-30
+  (``exchange_calendars`` XNYS, 6,475: the dates of the lake's ETF bars, so the unscheduled
+  closures cost the windows they cost the screen), from the UP-8 market model's theme104
+  universe (GARCH-t volatility, Student-t
   joint tails, correlations; an ETF without its own fit follows an asset-class proxy, see
   ``alpha_research/planted/universes.py``). Each ETF is listed from its first lake session
   (Parquet footers; no price is read). No return of a real ETF is read.
@@ -93,7 +97,13 @@ def core104() -> List[str]:
 
 
 def sessions_for(manifest) -> pd.DatetimeIndex:
-    return pd.bdate_range(manifest.start, CLOCK)
+    """The NYSE's sessions from the spec's start to the clock (the lake's ETF bar dates)."""
+    import exchange_calendars as xcals
+
+    start = pd.Timestamp(manifest.start)
+    cal = xcals.get_calendar("XNYS", start=start - pd.DateOffset(years=1))
+    days = cal.sessions_in_range(start, CLOCK)
+    return pd.DatetimeIndex(days.tz_localize(None) if days.tz is not None else days)
 
 
 def first_sessions(tickers: List[str]) -> Dict[str, pd.Timestamp]:
@@ -119,7 +129,7 @@ def macro_calendar(manifest) -> Dict[str, Any]:
 
 
 def real_scores(manifest, calendar, sessions, listed) -> pd.DataFrame:
-    """The spec's score on the real calendar and weekday sessions."""
+    """The spec's score on the real calendar and the NYSE sessions."""
     from alpha_research.signals.bundle import SignalBundle
     from alpha_research.signals.registry import compute_scores
 
