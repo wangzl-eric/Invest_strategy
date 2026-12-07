@@ -190,8 +190,8 @@
     "sessions": 6067,
     "years": 24.08,
     "share_dropped_month_end": 0.0,
-    "share_dropped_payroll": 0.092,
-    "share_dropped_controls": 0.092,
+    "share_dropped_payroll": 0.0,
+    "share_dropped_controls": 0.0,
     "share_score_nonzero": {
      "IEI": 0.396,
      "IEF": 0.375,
@@ -351,8 +351,8 @@
     "sessions": 6067,
     "years": 24.08,
     "share_dropped_month_end": 0.0,
-    "share_dropped_payroll": 0.092,
-    "share_dropped_controls": 0.092,
+    "share_dropped_payroll": 0.0,
+    "share_dropped_controls": 0.0,
     "share_score_nonzero": {
      "TLT": 0.37
     },

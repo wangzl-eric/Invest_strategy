@@ -116,8 +116,15 @@ def calendar_stats(manifest, scores: pd.DataFrame) -> Dict[str, Any]:
 
     sessions = scores.index
     p = manifest.params
-    me = month_end_sessions(sessions, p["month_end_last"], p["month_end_first"])
-    pay = payroll_sessions(sessions)
+    me = month_end_sessions(
+        sessions, int(p.get("month_end_last", 0)), int(p.get("month_end_first", 0))
+    )
+    pay = (
+        payroll_sessions(sessions)
+        if p.get("payroll")
+        else np.zeros(len(sessions), dtype=bool)
+    )  # only the controls the variant has (the spot-check of 2026-12-07 found 9.2% here
+    # for the two variants without controls: a reporting slip, their scores were right)
     years = len(sessions) / 252.0
     w = held(positions(scores, "time_series", manifest.kind), manifest.rebalance_days)
     turnover = float(w.diff().abs().sum(axis=1).sum() / years)
