@@ -118,7 +118,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do month-end cash needs and turn-of-month inflows leave a lower pre-turn and higher turn-window return in equity ETFs, link by link, and does it survive the screen's next-open fill?
 - **Verdict**: Not powered: no chain link holds (month-end funding +1.5 bp t 1.09; equity turn volume 0.998; 10-year yield up before the turn by 0.2 bp a session t 1.16; VIX t -0.19); P7-1 power 0.185 at the prior and P7-3 0.17, below the plan's 0.20 line; the score covers its costs at 5 bp, at measured costs and at set 3's 2 bp-floor cost; recommendation close; no look spent
-- **Next step**: the lead decides on eda.md section 8 (recommendation close); the three declared looks stay unspent
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-07, eda.md section 8), card moved to graveyard (G75); the three declared looks stay unspent
 
 | Input | From | Check |
 |---|---|---|
