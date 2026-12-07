@@ -11,6 +11,18 @@ from alpha_research.backtests.reporting import raw_sharpe as rs
 IDX = pd.bdate_range("2020-01-01", periods=300)
 
 
+def _same_stats(a, b):
+    """Equal stats up to float rounding: β is estimated, so the hold can differ from the
+    book in the last bits (CI's x86 numpy rounds differently from a local arm64 build).
+    """
+    assert a.keys() == b.keys()
+    for k, v in a.items():
+        if isinstance(v, float):
+            assert v == pytest.approx(b[k], rel=1e-9, abs=1e-12), k
+        else:
+            assert v == b[k], k
+
+
 def test_cash_per_session_is_dtb3_over_252_carried_forward():
     dtb3 = pd.Series([5.04, 2.52], index=[IDX[10], IDX[100]])
     cash = rs.cash_per_session(dtb3, IDX)
@@ -73,7 +85,7 @@ def test_same_beta_hold_recovers_beta_and_matches_a_pure_beta_book():
     assert beta == pytest.approx(0.5)
     pd.testing.assert_series_equal(hold, book, check_names=False)
     line = rs.raw_sharpe_line(book, cash, spy, book="pure beta")
-    assert line["strategy"] == line["hold"]  # nothing beyond the beta
+    _same_stats(line["strategy"], line["hold"])  # nothing beyond the beta
 
 
 def test_both_rows_use_the_sessions_they_share():
@@ -217,7 +229,7 @@ def test_condition_line_prices_the_gated_book_against_spy():
     line = condition_raw_sharpe(gated, cash, pd.DataFrame({"SPY": spy_tr, "IEF": 1.0}))
     assert line["book"] == "gated book, next-open fills, net of costs"
     assert line["beta"] == pytest.approx(0.6)
-    assert line["strategy"] == line["hold"]
+    _same_stats(line["strategy"], line["hold"])
     none = condition_raw_sharpe(None, None, None)
     assert "reads IC, not a book" in none["unavailable"]
     no_spy = condition_raw_sharpe(gated, cash, pd.DataFrame({"IEF": 1.0}, index=IDX))
