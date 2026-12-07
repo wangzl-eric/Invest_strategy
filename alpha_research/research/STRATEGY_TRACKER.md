@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-07: UP-29 / RF-TEAM G74 config PR — screen rule set 3 added to factory_config.yaml and made current for new screen specs (DX95); set 2's gates and the review rule set unchanged; in force from the merge, which waits for the owner's word
+# 2026-12-07: RF-TEAM G75 (researcher event-flows) — theme memo: no powered candidate left among (c), (d), (b2); IDEA-077 to graveyard (lead decision); IDEA-078 released unused; no data run, no trial
 # 2026-12-07: research lead — screen turnover measured on saved scores; owner decision DX95: screen rule set 3 (no-trade band of 25% of an equal slot + each ETF's measured cost, 2 bp floor, 2x cost line), built under UP-29; discussion only
 # 2026-12-07: UP-29 / RF-TEAM G74 (researcher afml-etf-meta; build, no trial) — screen rule set 3 built (DX95): no-trade band 25% of an equal slot, measured per-ETF cost (2 bp floor, 5 bp missing), 2x cost line; sets 1 and 2 pinned unchanged; set-3 power table from planted studies; config PR (current: 3) waits for the owner
 # 2026-12-07: RF-TEAM G73 (researcher event-flows) — IDEA-077 turn of the month: card (candidate b1 over b2), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.185 at the prior); IDEA-076 closed on the lead's decision; no look spent, no trial
@@ -3826,6 +3827,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-07_eda_idea077_turn_of_month/,
   knowledge/studies/2026-12-07_eda_idea076_option_expiry_week/eda.md, knowledge/studies/INDEX.md,
   alpha_research/research/themes/event-flows/theme.yaml, alpha_research/research/STRATEGY_TRACKER.md
+- Status: COMPLETE
+
+### 2026-12-07 — RF-TEAM G75 (researcher event-flows): theme memo, no powered candidate left; IDEA-077 to graveyard
+- Literature, breadth and free-data check of the theme's three untested candidates, read-only (no data run, no download): (c) leveraged and inverse ETF rebalancing is blocked by data (no complete free dated history of these funds' shares outstanding or AUM, closed funds included; ProShares' "Historical NAVs (.csv)" fields unknown, download needs the owner's OK; already on IDEA-059's data needs), and its next-day trace lands at the open the screen fills at; (d) Russell reconstitution gives 22 June events on 4 correlated ETFs, the S&P quarterly rebalance falls inside IDEA-076's expiration weeks; (b2) quarter-end window dressing covers about 8% of sessions, so its pooled IC is about 0.28 of the in-window IC: lead power about 0.10 at an in-window IC of 0.03, 0.20 needs about 0.06, and He, Ng & Wang (2004) put the selling of losers mostly in the fourth quarter (about 22 year-ends).
+- Lead decision (A), 2026-12-07: a theme memo instead of a card; IDEA-078 released unused; the theme stays open for IDEA-074 and IDEA-075's specs under `gate_rules: 3` once the set-3 config PR merges (owner's word).
+- IDEA-077 moved to graveyard on the lead's DX54 decision (eda.md section 8); study.yaml next_step updated.
+- Files modified: alpha_research/research/themes/event-flows/memo_G75.md (new), alpha_research/research/themes/event-flows/theme.yaml (header line), knowledge/reports/IDEAS.md (IDEA-077 status), knowledge/studies/2026-12-07_eda_idea077_turn_of_month/study.yaml, knowledge/studies/INDEX.md (regenerated)
 - Status: COMPLETE
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
