@@ -1,0 +1,298 @@
+[
+  {
+    "check": "commodity_hedgers_are_net_short",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_net_short": {
+        "gold": 0.819,
+        "silver": 0.995,
+        "copper": 0.617,
+        "platinum": 0.961,
+        "palladium": 0.778,
+        "wti_crude": 0.788,
+        "natural_gas": 0.422,
+        "corn": 0.581,
+        "soybeans": 0.699,
+        "wheat_srw": 0.446,
+        "note_2y": 0.317,
+        "note_5y": 0.352,
+        "note_10y": 0.256,
+        "bond": 0.424
+      },
+      "weeks": {
+        "gold": 1788,
+        "silver": 1788,
+        "copper": 1788,
+        "platinum": 1788,
+        "palladium": 1714,
+        "wti_crude": 1787,
+        "natural_gas": 1781,
+        "corn": 1789,
+        "soybeans": 1789,
+        "wheat_srw": 1789,
+        "note_2y": 1777,
+        "note_5y": 1789,
+        "note_10y": 1789,
+        "bond": 1789
+      },
+      "commodity_markets_at_60pct": 7
+    },
+    "note": "7 of 10 commodity markets net short in 60% or more of weeks",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "speculators_take_the_other_side",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_corr": -0.932,
+      "corr_by_market": {
+        "gold": -0.969,
+        "silver": -0.935,
+        "copper": -0.944,
+        "platinum": -0.96,
+        "palladium": -0.905,
+        "wti_crude": -0.929,
+        "natural_gas": -0.948,
+        "corn": -0.951,
+        "soybeans": -0.936,
+        "wheat_srw": -0.922,
+        "note_2y": -0.858,
+        "note_5y": -0.91,
+        "note_10y": -0.841,
+        "bond": -0.842
+      }
+    },
+    "note": "median correlation -0.93",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "lean_moves_across_markets",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "rank_autocorr_12m": 0.847,
+      "rank_autocorr_1m": 0.991,
+      "share_in_top_or_bottom_third": {
+        "gold": 1.0,
+        "silver": 0.961,
+        "copper": 0.608,
+        "platinum": 1.0,
+        "palladium": 0.978,
+        "wti_crude": 0.599,
+        "natural_gas": 0.685,
+        "corn": 0.185,
+        "soybeans": 0.44,
+        "wheat_srw": 0.754,
+        "note_2y": 0.427,
+        "note_5y": 0.44,
+        "note_10y": 0.474,
+        "bond": 0.448
+      },
+      "markets_at_15pct": 14,
+      "month_ends": 232,
+      "first": "2006-06",
+      "last": "2025-09"
+    },
+    "note": "12-month rank autocorrelation 0.85; 14 of 14 markets reach 15%",
+    "error": null,
+    "seconds": 0.12
+  },
+  {
+    "check": "legacy_commercials_are_hedgers",
+    "link": "failure:commercial_mix",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "median_corr": 0.685,
+      "corr_by_market": {
+        "gold": 0.668,
+        "silver": 0.656,
+        "copper": 0.703,
+        "platinum": 0.471,
+        "palladium": 0.928,
+        "wti_crude": -0.255,
+        "natural_gas": 0.238,
+        "corn": 0.81,
+        "soybeans": 0.85,
+        "wheat_srw": 0.809
+      },
+      "weeks": {
+        "gold": 1008,
+        "silver": 1008,
+        "copper": 1008,
+        "platinum": 1008,
+        "palladium": 1008,
+        "wti_crude": 1008,
+        "natural_gas": 1008,
+        "corn": 1008,
+        "soybeans": 1008,
+        "wheat_srw": 1008
+      }
+    },
+    "note": "median correlation 0.69",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "lean_goes_with_the_curve",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_rank_corr": 0.12,
+      "mean_rank_corr": 0.098,
+      "share_positive": 0.73,
+      "month_ends": 122,
+      "names_min": 10,
+      "names_median": 13.5
+    },
+    "note": "median rank correlation with carry 0.12",
+    "error": null,
+    "seconds": 0.08
+  },
+  {
+    "check": "etfs_follow_their_futures",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "corr_by_market": {
+        "gold": 0.994,
+        "silver": 0.994,
+        "copper": 0.982,
+        "platinum": 0.977,
+        "palladium": 0.982,
+        "wti_crude": 0.941,
+        "natural_gas": 0.99,
+        "corn": 0.962,
+        "soybeans": 0.946,
+        "wheat_srw": 0.981,
+        "note_2y": 0.901,
+        "note_5y": 0.981,
+        "note_10y": 0.985,
+        "bond": 0.968
+      },
+      "months": {
+        "gold": 184,
+        "silver": 184,
+        "copper": 166,
+        "platinum": 184,
+        "palladium": 184,
+        "wti_crude": 184,
+        "natural_gas": 184,
+        "corn": 184,
+        "soybeans": 168,
+        "wheat_srw": 168,
+        "note_2y": 184,
+        "note_5y": 184,
+        "note_10y": 184,
+        "bond": 184
+      },
+      "markets_at_0_8": 14,
+      "markets_under_0_6": []
+    },
+    "note": "14 of 14 at 0.8 or more; 0 under 0.6",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "fourteen_markets_are_enough_bets",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "effective_bets": 5.78,
+      "months": 166,
+      "first": "2011-12",
+      "last": "2025-09",
+      "mean_pair_corr": 0.157,
+      "max_pair_corr": 0.968,
+      "pc1_share": 0.29
+    },
+    "note": "5.78 effective bets from 14 ETFs",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "lean_shrinks_after_2021",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ratio": 0.861,
+      "median_post": 0.217,
+      "median_before": 0.252,
+      "months_post": 57,
+      "months_before": 175
+    },
+    "note": "ratio 0.86",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "markets_fall_together_in_bear",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "inside": 0.21,
+      "outside": 0.173,
+      "difference": 0.038,
+      "days_inside": 43,
+      "days_outside": 3444
+    },
+    "note": "correlation 0.17 outside, 0.21 inside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "commodities_fall_together_in_dollar_rally",
+    "link": "failure:dollar_rally",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "inside": 0.23,
+      "outside": 0.228,
+      "difference": 0.002,
+      "days_inside": 477,
+      "days_outside": 3010
+    },
+    "note": "correlation 0.23 outside, 0.23 inside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "speculators_cut_after_vol_spike",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "after_spike": 0.0013,
+      "rest": 0.0001,
+      "difference": 0.0012,
+      "n_after": 2442,
+      "n_rest": 21498
+    },
+    "note": "difference +0.0012",
+    "error": null,
+    "seconds": 0.22
+  }
+]

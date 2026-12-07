@@ -48,6 +48,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
+| `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
@@ -109,6 +110,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `signoff WARN` `databento/futures_chain/cme_ext/1d` — owner sign-off 2026-12-07 ("两份数据都签收") of the 2026-12-07 verification (WARN, no FAIL): 29 CME roots, 357,625 rows, 2010-06-07 to 2026-10-26. 0 duplicate keys, 0 sentinels, no roll before expiry; Yahoo front settle within 0.5% on 99.8% or more of days on 28 roots (EMD has no Yahoo series); EIA HO/RB match 100% on the same calendar; every expired contract on its last-trade rule after the spec fixes (FUT-KI-6). WARNs as in the report: NaN settles on 9 roots (at most 12 rows), 7 moves over 25% outside rates, vendor-degraded dates. Narrative docs/data/history/2026-12-07_cme_extension_verification.md (G56, DATA-3, PR #222). ([ref](../../data/verification/databento/futures_chain/cme_ext/2026-12-07/report.json))
 - `signoff WARN` `databento/futures_chain/cme_fx/1d` — owner sign-off 2026-12-07 ("两份数据都签收") of the 2026-12-07 verification (WARN, no FAIL): six CME currencies re-pulled deeper (five contracts, 6M seven), 132,249 rows. 0 duplicate keys, 0 sentinels, no roll before expiry; Yahoo front settle within 0.5% on 99.97% or more of days on all six; last-trade rules count US bank holidays. Known exceptions stay open: FUT-KI-8 (in 2026 the five-contract chain misses a second quarterly on 22-24% of sessions; history to 2025-09-30 unaffected) and VA-009 (6MF7 settle). Closes FUT-KI-7. Narrative docs/data/history/2026-12-07_cme_extension_verification.md (G56, DATA-3, PR #222). ([ref](../../data/verification/databento/futures_chain/cme_fx/2026-12-07/report.json))
 - `resolve` `databento/futures_chain/cme_ext/1d` **FUT-KI-7** — Resolved 2026-12-07 by the owner's sign-off of databento/futures_chain/cme_fx/1d ("两份数据都签收"): the six currencies read from the deeper cme_fx chain (five contracts, 6M seven), which holds two quarterly months once CME lists serials. 2026 sessions short of a second quarterly are tracked as FUT-KI-8.
+- `ingest failed` `official/positions/cftc_cot/native` — FAILED: time data "12/27/2016 12:00:00 AM" doesn't match format "%Y-%m-%d". You might want to try:
+    - passing `format` if your strings have a consistent format;
+    - passing `format='ISO8601'` if your str ([ref](../../data_lake/clean/official/positions/cftc_cot/native/_ingest_manifest.json))
+- `ingest success` `official/positions/cftc_cot/native` — rows 529,297, sessions 1986-01-15 → 2026-12-01 ([ref](../../data_lake/clean/official/positions/cftc_cot/native/_ingest_manifest.json))
+- `verify WARN` `official/positions/cftc_cot/native` — COT legacy 293,429 rows / disaggregated 188,162 / financial 47,706; API read-back 105 values, 0 FAIL, 5 WARN ([ref](../../data/verification/official/positions/cftc_cot/2026-12-07/report.json))
 
 ### 2026-12-06
 
