@@ -176,9 +176,10 @@ def main() -> None:
         .round(1)
         .to_dict()
     )
-    detail["inverted_curve_months_net_1x_bp"] = (
-        tr.loc[tr["term_slope_S"] < 0, "pi_net1_bp"].round(1).to_dict()
-    )
+    detail["inverted_curve_months_net_1x_bp"] = {
+        str(k.date()): v
+        for k, v in tr.loc[tr["term_slope_S"] < 0, "pi_net1_bp"].round(1).items()
+    }
     (HERE / "data").mkdir(exist_ok=True)
     checks.DETAIL_FILE.write_text(json.dumps(detail, indent=1, default=str) + "\n")
 

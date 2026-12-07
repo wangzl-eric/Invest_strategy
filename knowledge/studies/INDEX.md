@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea079_iv_carry/eda_plan.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
+| [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
@@ -40,11 +40,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-079 implied-vol carry on E-mini S&P options
 
-`2026-12-08_eda_idea079_iv_carry` · active · data to 2025-09-30
+`2026-12-08_eda_idea079_iv_carry` · complete · data to 2025-09-30
 
 - **Question**: Does a delta-hedged short one-month ATM E-mini straddle earn the variance risk premium after costs, and does implied-over-realised vol at entry time it, with the tail shown beside Sharpe?
-- **Verdict**: —
-- **Next step**: EDA plan committed before any data run; build the hedged straddle series, then the panels, the power check and (if powered) the looks
+- **Verdict**: Carry small and gone: the hedged short one-month ATM E-mini straddle earns +17.8 bp of notional a month gross, +10.9 net of 1x costs (t 1.15) over 2010-07 to 2021-12, all in 2010-2016; March 2020 = 55 months of carry; post hoc alpha after the ES return -0.4 bp gross (beta 0.145); timing by implied minus realised refuted (t -1.29, -1.45); recommendation close; 3 looks spent (ledger 38-40)
+- **Next step**: the lead decides on eda.md section 8 (recommendation close); reopening ideas in the close memo (the put wing, form (c) after DATA-4, the reversed timing as a new counted card)
 
 | Input | From | Check |
 |---|---|---|

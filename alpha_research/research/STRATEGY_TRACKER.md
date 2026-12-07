@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-08: RF-TEAM G76 (researcher event-flows) — IDEA-079 implied-vol carry (owner ask): card, EDA plan before data, EDA concluded (recommendation close: carry +10.9 bp/month net t 1.15, all 2010-2016, equity beta post hoc; timing refuted); 3 looks spent (ledger 38-40), no trial
 # 2026-12-07: RF-TEAM G75 (researcher event-flows) — theme memo: no powered candidate left among (c), (d), (b2); IDEA-077 to graveyard (lead decision); IDEA-078 released unused; no data run, no trial
 # 2026-12-07: research lead — screen turnover measured on saved scores; owner decision DX95: screen rule set 3 (no-trade band of 25% of an equal slot + each ETF's measured cost, 2 bp floor, 2x cost line), built under UP-29; discussion only
 # 2026-12-07: UP-29 / RF-TEAM G74 (researcher afml-etf-meta; build, no trial) — screen rule set 3 built (DX95): no-trade band 25% of an equal slot, measured per-ETF cost (2 bp floor, 5 bp missing), 2x cost line; sets 1 and 2 pinned unchanged; set-3 power table from planted studies; config PR (current: 3) waits for the owner
@@ -3828,6 +3829,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - IDEA-077 moved to graveyard on the lead's DX54 decision (eda.md section 8); study.yaml next_step updated.
 - Files modified: alpha_research/research/themes/event-flows/memo_G75.md (new), alpha_research/research/themes/event-flows/theme.yaml (header line), knowledge/reports/IDEAS.md (IDEA-077 status), knowledge/studies/2026-12-07_eda_idea077_turn_of_month/study.yaml, knowledge/studies/INDEX.md (regenerated)
 - Status: COMPLETE
+
+### 2026-12-08 — RF-TEAM G76 (researcher event-flows): IDEA-079 implied-vol carry on E-mini S&P options, card and EDA (recommendation close)
+- Owner's ask (2026-12-08, "看看有没有 IV carry trade"); lead goal G76. Card IDEA-079 (form a: variance-risk-premium timing; forms b and c named, c waits for DATA-4), thesis first, blocked by an options P&L model in the native engine. EDA plan committed and pushed before any data run (28c016f).
+- Research P&L built from the signed-off chain (`straddles.py`): short one-month ATM EW straddle, delta-hedged daily at the settle, 183 months 2010-07 to 2025-09, costs 1 tick per option and half a tick per future, 2x line.
+- Results (training 2010-07 to 2021-12): protection bid holds (put/call OI 1.9, risk reversal negative on every session); ATM implied only 0.9 vol points above trailing realised; always-on +17.8 bp/month gross, +10.9 net 1x (t 1.15), +3.9 net 2x; 2010-2016 +17.7, 2017-2021 +0.2; max drawdown 1,506 bp, skew -2.1, March 2020 -600 bp (55 months of carry); post hoc alpha after the ES return -0.4 bp gross (beta 0.145). Timing by implied minus realised refuted (P7-2 t -1.29; P7-3 -7.7 bp t -1.45). Three P7 looks spent, ledger rows 38-40 (family carry).
+- Files modified: knowledge/reports/IDEAS.md (IDEA-079 card, reciprocal links on 045/047/048/052/058/076), knowledge/studies/2026-12-08_eda_idea079_iv_carry/ (new), alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
+- Status: COMPLETE (lead decides on eda.md section 8)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
