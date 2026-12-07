@@ -145,7 +145,9 @@ both re-run. (2) `fomc_news_at_zlb` reads medians of 2-year yield moves, and FRE
 1 bp, so inside `zero_rates` both medians are 2 bp and the ratio is exactly 1.0; the plan's median is
 kept, read as "no extra news". (3) By the plan's rule the verdict is **inconclusive at this power**,
 not supported: `news_is_systematic` reached +0.02 of its +0.03 line (undecided, not refuted), though
-the trace and every return read hold.
+the trace and every return read hold. (4) The VIX figure (`eda_assets/vix_around_announcements.png`)
+shows the build-up before FOMC decisions two sessions out, about +1.6% from session −3 to −2, outside
+the plan's one-session pre window, which is why `pre_t` is near zero; read as description only.
 
 ## 8. Conclusion
 
