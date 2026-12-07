@@ -355,9 +355,9 @@ def test_each_screen_rule_set_reads_its_own_tracked_table():
     ) == pr.pass_probability("condition", "track_a", "time_series", 0.05)
     assert pr.power_table_path("condition", 2) == pr.power_table_path("condition", 1)
     with pytest.raises(
-        pr.PriorError, match="no quick-screen power table for gate rule set 3"
+        pr.PriorError, match="no quick-screen power table for gate rule set 4"
     ):
-        pr.pass_probability("screen", "track_a", "time_series", 0.03, gate_rules=3)
+        pr.pass_probability("screen", "track_a", "time_series", 0.03, gate_rules=4)
 
 
 def test_every_screen_rule_set_in_the_config_has_a_power_table(live_factory_config):
@@ -602,7 +602,7 @@ def test_the_power_command_reads_the_current_rule_set(
     assert "UP-26 rule set 2 screen table" in capsys.readouterr().out
     assert main(args + ["--ic", "0.03", "--gate-rules", "1"]) == 0
     assert "UP-8 screen table" in capsys.readouterr().out
-    assert main(args + ["--ic", "0.03", "--gate-rules", "3"]) == 1
+    assert main(args + ["--ic", "0.03", "--gate-rules", "4"]) == 1
     assert "no quick-screen power table" in capsys.readouterr().out
 
 
