@@ -50,6 +50,7 @@ C076 = _load("c076_helpers", "2026-12-07_eda_idea076_option_expiry_week/checks.p
 VOL_TARGET = C076.VOL_TARGET  # 0.08 / sqrt(252), daily
 PRIOR_DELTA = 0.03  # T minus P, daily sd units (card prior)
 HIGH_DELTA = 0.08
+SET3_FLOOR_BP = 2.0  # rule set 3's cost floor (DX95), added post hoc
 FLAT_COST_BP = 5.0
 REGIMES = ["high_vol", "equity_bear", "zero_rates", "post_2021"]
 N_DRAWS = 200
@@ -463,6 +464,10 @@ def score_shape_and_costs(ctx):
     gap = _prior_gap_bp(PRIOR_DELTA, shares["plus"], shares["minus"])
     cost5 = per_year * FLAT_COST_BP * notional
     costm = per_year * meas_med * notional
+    # rule set 3's cost (owner decision DX95, 2026-12-07, after the first data run; the lead asked
+    # for it in G73's power read): each ETF's measured one-way cost with a 2 bp floor
+    meas_fl_med = float(meas.clip(lower=SET3_FLOOR_BP).loc["2006":].median().median())
+    costf = per_year * meas_fl_med * notional
     nums = {
         **{f"share_{k}": v for k, v in shares.items()},
         "position_changes_a_year": per_year,
@@ -474,6 +479,8 @@ def score_shape_and_costs(ctx):
         ),
         "cost_bp_a_year_flat_5bp": round(cost5, 1),
         "cost_bp_a_year_measured": round(costm, 1),
+        "measured_floor2_cost_median_equity_bp": round(meas_fl_med, 2),
+        "cost_bp_a_year_measured_floor2": round(costf, 1),
     }
     if cost5 > gap and costm > gap:
         return Outcome(
@@ -538,6 +545,9 @@ def power_at_prior(ctx):
             columns=cols,
         ),
         "measured": meas * notional,
+        # rule set 3's cost (DX95; added after the first data run at the lead's request): the
+        # measured one-way cost with a 2 bp floor; set 3's no-trade band is not modelled here
+        "measured_floor2": meas.clip(lower=SET3_FLOOR_BP) * notional,
     }
     expo = float((score.shift(1) == 1).mean().mean())
     rng = np.random.default_rng(SEED)
@@ -568,6 +578,9 @@ def power_at_prior(ctx):
         "draws": N_DRAWS,
         "book_exposure": round(expo, 3),
         "median_cost_bp_measured": round(float(meas.median().median()), 2),
+        "median_cost_bp_measured_floor2": round(
+            float(meas.clip(lower=SET3_FLOOR_BP).median().median()), 2
+        ),
         "median_notional": round(float(notional.median()), 3),
         **res,
     }

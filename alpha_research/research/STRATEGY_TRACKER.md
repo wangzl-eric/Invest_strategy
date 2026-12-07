@@ -3761,7 +3761,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   zero rates); equity turn-window volume 0.998 (rates 1.11, credit 1.07, which the month-end auctions overlap);
   10-year yield up before the turn and down in it by 0.20 bp a session (t 1.16); VIX t −0.19. Power: P7-1 0.185 at
   the prior, 0.685 at the high end; P7-3 0.17. Cost-aware book at the prior: detection 0.065 at the flat 5 bp, 0.105
-  at G70's measured costs; net gap +25 / +37 bp a year (costs covered; size is the limit). P8: correlation 0.68 with
+  at G70's measured costs, 0.105 at rule set 3's cost (measured, 2 bp floor; DX95, added at the lead's request); net
+  gap +25 / +37 / +36 bp a year (costs covered; size is the limit). P8: correlation 0.68 with
   IDEA-006's month-end window; 64% of pre-turn sessions are IDEA-076's week after.
 - No P7 look run (the plan's 0.20 line); recommendation close; lead decides. IDEA-076 closed (graveyard) on the
   lead's decision of 2026-12-07, written in its eda.md §8 and on the card.

@@ -171,11 +171,13 @@
       "prior_gap_bp_a_year": 54.5,
       "high_end_gap_bp_a_year": 145.4,
       "cost_bp_a_year_flat_5bp": 37.6,
-      "cost_bp_a_year_measured": 26.1
+      "cost_bp_a_year_measured": 26.1,
+      "measured_floor2_cost_median_equity_bp": 3.47,
+      "cost_bp_a_year_measured_floor2": 26.1
     },
     "note": "shares in range and measured cost under the prior gap?",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.02
   },
   {
     "check": "power_at_prior",
@@ -190,6 +192,7 @@
       "draws": 200,
       "book_exposure": 0.334,
       "median_cost_bp_measured": 2.83,
+      "median_cost_bp_measured_floor2": 2.83,
       "median_notional": 0.322,
       "delta_0": {
         "p7_1_detection": 0.06,
@@ -198,7 +201,9 @@
         "book_flat_5bp_detection": 0.015,
         "book_flat_5bp_median_net_gap_bp_a_year": -40.7,
         "book_measured_detection": 0.02,
-        "book_measured_median_net_gap_bp_a_year": -28.9
+        "book_measured_median_net_gap_bp_a_year": -28.9,
+        "book_measured_floor2_detection": 0.02,
+        "book_measured_floor2_median_net_gap_bp_a_year": -29.9
       },
       "delta_0.03": {
         "p7_1_detection": 0.185,
@@ -207,7 +212,9 @@
         "book_flat_5bp_detection": 0.065,
         "book_flat_5bp_median_net_gap_bp_a_year": 25.5,
         "book_measured_detection": 0.105,
-        "book_measured_median_net_gap_bp_a_year": 37.4
+        "book_measured_median_net_gap_bp_a_year": 37.4,
+        "book_measured_floor2_detection": 0.105,
+        "book_measured_floor2_median_net_gap_bp_a_year": 36.3
       },
       "delta_0.08": {
         "p7_1_detection": 0.685,
@@ -216,12 +223,14 @@
         "book_flat_5bp_detection": 0.39,
         "book_flat_5bp_median_net_gap_bp_a_year": 111.4,
         "book_measured_detection": 0.435,
-        "book_measured_median_net_gap_bp_a_year": 123.2
+        "book_measured_median_net_gap_bp_a_year": 123.2,
+        "book_measured_floor2_detection": 0.435,
+        "book_measured_floor2_median_net_gap_bp_a_year": 122.2
       }
     },
     "note": "null rate near 0.05 and the flat 5 bp below the measured-cost rate?",
     "error": null,
-    "seconds": 36.7
+    "seconds": 36.57
   },
   {
     "check": "noise_to_gap",
@@ -239,7 +248,7 @@
     },
     "note": "ratio 1.5 to 2.5?",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.0
   },
   {
     "check": "bear_share_of_turns",
@@ -256,7 +265,7 @@
     },
     "note": "share 5%-20%, VIX difference less negative inside?",
     "error": null,
-    "seconds": 0.06
+    "seconds": 0.04
   },
   {
     "check": "zero_rates_funding",
@@ -275,7 +284,7 @@
     },
     "note": "both smaller inside?",
     "error": null,
-    "seconds": 0.13
+    "seconds": 0.12
   },
   {
     "check": "settlement_and_era",

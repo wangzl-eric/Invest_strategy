@@ -38,8 +38,8 @@ What we could and could not see:
 | `p7_1_turn_open_to_open` | returns | not run (§7) | — |
 | `p7_2_turn_close_to_close` | returns | not run (§7) | — |
 | `p7_3_turn_window_alone` | returns | not run (§7) | — |
-| `score_shape_and_costs` | returns | holds | +1 / 0 / −1 shares 33% / 48% / 19%; 24 position changes a year at 0.31 of a unit of notional each; prior gap 54.5 bp a year at the 8% target (145 bp at the high end); trading cost 37.6 bp a year at the flat 5 bp, 26.1 bp at the measured cost (median equity ETF 3.47 bp, 2000-2025) |
-| `power_at_prior` | returns | holds (as a check of the test; it shows the test is weak) | P7-1 detection 0.06 at $\delta = 0$, **0.185** at the prior 0.03, 0.685 at 0.08; P7-3 0.04 / 0.17 / 0.55; cost-aware book detection 0.065 (5 bp) and 0.105 (measured) at the prior |
+| `score_shape_and_costs` | returns | holds | +1 / 0 / −1 shares 33% / 48% / 19%; 24 position changes a year at 0.31 of a unit of notional each; prior gap 54.5 bp a year at the 8% target (145 bp at the high end); trading cost 37.6 bp a year at the flat 5 bp, 26.1 bp at the measured cost (median equity ETF 3.47 bp, 2000-2025), 26.1 bp at the measured cost with set 3's 2 bp floor |
+| `power_at_prior` | returns | holds (as a check of the test; it shows the test is weak) | P7-1 detection 0.06 at $\delta = 0$, **0.185** at the prior 0.03, 0.685 at 0.08; P7-3 0.04 / 0.17 / 0.55; cost-aware book detection 0.065 (5 bp), 0.105 (measured) and 0.105 (measured, 2 bp floor) at the prior |
 | `noise_to_gap` | failure:high_vol | holds | daily sd 2.2 times higher inside `high_vol` (270 against 121 bp); the prior gap is 1.5% of a daily sd inside, 3.3% outside; 19% of sessions |
 | `bear_share_of_turns` | failure:equity_bear | undecided | 9.5% of $T$ sessions in `equity_bear` (base 9.7%); VIX falls more over $T$ than $P$ inside bear months (−0.30% a session) than outside (−0.03%), 26 turns |
 | `zero_rates_funding` | failure:zero_rates | holds | 40% of training turns at zero rates; funding gap −1.27 bp inside against +1.52 outside; yield gap +0.14 bp ($t$ 0.45) inside against +0.24 ($t$ 1.12) outside |
@@ -142,11 +142,11 @@ past 7 trials).
 The EDA's own read uses this score's shape on the 45 equity ETFs live through 2006-2021 (3,994
 dates). Whole dates were shuffled with a planted gap, 200 draws each:
 
-| planted gap $\delta$ (daily sd) | P7-1 detection (median $t$) | P7-3 detection | cost-aware book, flat 5 bp: detection / median net gap a year | measured costs: detection / median net gap a year |
-|---|---|---|---|---|
-| 0 | 0.06 (−0.06) | 0.04 | 0.015 / −40.7 bp | 0.02 / −28.9 bp |
-| 0.03 (prior) | **0.185** (0.87) | 0.17 | 0.065 / +25.5 bp | 0.105 / +37.4 bp |
-| 0.08 (high end) | 0.685 (2.04) | 0.55 | 0.39 / +111.4 bp | 0.435 / +123.2 bp |
+| planted gap $\delta$ (daily sd) | P7-1 detection (median $t$) | P7-3 detection | cost-aware book, flat 5 bp (set 2, in force): detection / median net gap a year | measured costs: detection / median net gap a year | measured costs, 2 bp floor (set 3's cost, DX95): detection / median net gap a year |
+|---|---|---|---|---|---|
+| 0 | 0.06 (−0.06) | 0.04 | 0.015 / −40.7 bp | 0.02 / −28.9 bp | 0.02 / −29.9 bp |
+| 0.03 (prior) | **0.185** (0.87) | 0.17 | 0.065 / +25.5 bp | 0.105 / +37.4 bp | 0.105 / +36.3 bp |
+| 0.08 (high end) | 0.685 (2.04) | 0.55 | 0.39 / +111.4 bp | 0.435 / +123.2 bp | 0.435 / +122.2 bp |
 
 *Intuition.*
 - The book holds equity ETFs a third of the time and must beat the same average exposure held every
@@ -158,8 +158,10 @@ dates). Whole dates were shuffled with a planted gap, 200 draws each:
 - What fails is detection. With 200 draws, 0.185 carries a standard error of about 0.03, so it is
   within one standard error of the 0.20 line. It is still below the line the plan fixed before the
   data.
-- The measured costs (rule set 3, the owner's decision) would raise the book's detection from 0.065
-  to 0.105, still far from 0.20. The cost rule is not what limits this card; the size of the effect
+- Rule set 3's cost (DX95: each ETF's measured cost with a 2 bp floor) raises the book's detection
+  from 0.065 to 0.105, still far from 0.20. The floor costs about 1 bp a year here, since few of
+  these 45 liquid equity ETFs are measured below 2 bp. Set 3's no-trade band (25% of an equal slot)
+  is not modelled; its effect on power comes from UP-29's power table. The cost rule is not what limits this card; the size of the effect
   after its documented decay is.
 
 ## 7. Predictive looks
@@ -190,11 +192,14 @@ records them.
    open at the window's first open; the open-to-open label shifts one overnight in seven.
 3. The measured cost in `score_shape_and_costs` is the median over 2000-2025 (3.47 bp), wider than
    G70's 2025 equity median (2.19 bp), because early years carry wider modelled spreads.
+4. The third cost rule (measured cost with a 2 bp floor, rule set 3's cost, owner decision DX95 of
+   17:00) was added after the first data run at the lead's request. The rerun reproduces every
+   earlier number exactly (the cost rules do not touch the random draws) and adds that column.
 
 ## 8. Conclusion
 
 Recommendation: close
-Reason: No link of the chain holds on free data: the month-end funding rate is 1.5 bp higher ($t$ 1.09), equity ETFs trade no more in the turn window (0.998), the 10-year yield rises before the turn and falls in it by only 0.2 bp a session ($t$ 1.16), and VIX does not move ($t$ −0.19). At the card's decayed prior the P7-1 statistic detects the effect 18.5 times in 100 and the turn window alone 17, below the plan's 0.20 line, so no look was spent; the score covers its costs at both the flat 5 bp and G70's measured costs, so it is the effect's size, not cost, that stops it.
+Reason: No link of the chain holds on free data: the month-end funding rate is 1.5 bp higher ($t$ 1.09), equity ETFs trade no more in the turn window (0.998), the 10-year yield rises before the turn and falls in it by only 0.2 bp a session ($t$ 1.16), and VIX does not move ($t$ −0.19). At the card's decayed prior the P7-1 statistic detects the effect 18.5 times in 100 and the turn window alone 17, below the plan's 0.20 line, so no look was spent; the score covers its costs at both the flat 5 bp and G70's measured costs, and at rule set 3's measured cost with a 2 bp floor, so it is the effect's size, not cost, that stops it.
 Concluded: 2026-12-07
 Lead decision: pending
 
