@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: research lead — G59 read and G60 dropped (DX89 condition); week of 2026-12-07 opened on four research directions (DX90-DX92)
 # 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
 # 2026-12-07: RF-TEAM G62 (researcher event-flows) — IDEA-074 Treasury auction cycle: card, EDA plan before any data, EDA concluded (recommendation spec); three P7 looks (ledger 32-34), no screen, no trial
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
@@ -3590,6 +3591,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/data/history/2026-12-07_cme_extension_verification.md`,
   `data/verification/databento/futures_chain/{cme_ext,cme_fx}/2026-12-07/`
 - Status: COMPLETE (the read; both chains signed off by the owner on 2026-12-07, "两份数据都签收")
+
+### 2026-12-07 — Research lead: G59 read, G60 dropped, the week opened on four new directions (owner decisions DX89 to DX92)
+- G59 (in-sample vs out-of-sample, PR #226): the lead recounted the headline numbers from
+  `insample_g59_rows.csv.gz` (16 test years); they match the report to 4 decimals.
+  - Verdict: the models do not lack capacity.
+  - HGB overfits: Bollinger reversion at depth 8 scores 0.519 out of sample, against 0.550 at depth 3 (2.7 SE).
+  - The root cause is too little persistent signal. Trend scores 0.500-0.515 out of sample, inside the shuffled
+    and random-price references. Reversion logistic scores 0.571 both in and out of sample.
+  - G60 (tuning) is dropped under DX89's own condition: no higher-capacity point beats the G49 setting by
+    max(2 SE, 0.01).
+- Owner: "对于研究还是要分配更多精力和探索". Answers to the lead's questions:
+  - DX90: no day line until the 2026-12-12 reset.
+  - DX91: effort high to explore, max to finalize.
+  - DX92: four directions.
+- Plan: mix research 0.8 / build 0.2; trial cap 1, unchanged. Goals G61-G64 went to three researchers:
+  futures-premia (G61, then G64), event-flows (G62) and afml-etf-meta (G63).
+- Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16 and the DX77 note). The lead's
+  charter, researcher rules, plan, roster and theme files live outside the repo; backups were kept.
+- Status: IN PROGRESS (G61-G64 running)
 
 ## Event and mechanical flows (theme event-flows, G62, DX92)
 
