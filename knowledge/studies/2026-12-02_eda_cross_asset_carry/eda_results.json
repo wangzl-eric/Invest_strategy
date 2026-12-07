@@ -1,0 +1,256 @@
+[
+  {
+    "check": "carry_keeps_its_sign",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_on_main_sign": {
+        "CL": 0.561,
+        "NG": 0.867,
+        "HO": 0.566,
+        "RB": 0.728,
+        "GC": 1.0,
+        "SI": 1.0,
+        "HG": 0.948,
+        "ZC": 0.595,
+        "ZS": 0.538,
+        "ZW": 1.0,
+        "ES": 0.636,
+        "NQ": 0.532,
+        "ZN": null,
+        "ZQ": 0.705,
+        "BZ": 0.671,
+        "PL": null,
+        "PA": null,
+        "ZM": 0.647,
+        "ZL": 0.746,
+        "ZO": 0.514,
+        "ZR": 0.751,
+        "LE": 0.613,
+        "HE": 0.936,
+        "GF": 0.757,
+        "6E": 0.925,
+        "6J": 1.0,
+        "6B": 0.613,
+        "6A": 0.503,
+        "6C": 0.584,
+        "6S": 1.0,
+        "6N": 0.775,
+        "6M": 1.0,
+        "ZT": null,
+        "ZF": null,
+        "ZB": null,
+        "UB": null,
+        "YM": 0.688,
+        "EMD": 0.514,
+        "NKD": 0.728
+      },
+      "roots_at_0_7": 17,
+      "scored_roots": 32
+    },
+    "note": "17 of 32 roots keep one sign on 70% of month-ends",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "ends_span_classes",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share": 0.977,
+      "median_classes_top": 3.0,
+      "median_classes_bottom": 4.0,
+      "months": 173
+    },
+    "note": "share 0.98",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "ranks_move_between_roots",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "roots_at_10pct": 25,
+      "rank_autocorr_12m": 0.607,
+      "share_at_an_end": {
+        "CL": 0.393,
+        "NG": 0.74,
+        "HO": 0.416,
+        "RB": 0.595,
+        "GC": 0.064,
+        "SI": 0.0,
+        "HG": 0.006,
+        "ZC": 0.676,
+        "ZS": 0.41,
+        "ZW": 0.491,
+        "ES": 0.139,
+        "NQ": 0.046,
+        "ZN": null,
+        "ZQ": 0.931,
+        "BZ": 0.636,
+        "PL": null,
+        "PA": null,
+        "ZM": 0.532,
+        "ZL": 0.208,
+        "ZO": 0.416,
+        "ZR": 0.827,
+        "LE": 0.705,
+        "HE": 0.861,
+        "GF": 0.728,
+        "6E": 0.168,
+        "6J": 0.225,
+        "6B": 0.0,
+        "6A": 0.324,
+        "6C": 0.023,
+        "6S": 0.491,
+        "6N": 0.422,
+        "6M": 0.988,
+        "ZT": null,
+        "ZF": null,
+        "ZB": null,
+        "UB": null,
+        "YM": 0.289,
+        "EMD": 0.017,
+        "NKD": 0.231
+      },
+      "months": 173,
+      "first": "2011-05",
+      "last": "2025-09"
+    },
+    "note": "25 roots reach 10%; 12-month rank autocorrelation 0.61",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "score_is_not_momentum",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_rank_corr": 0.416,
+      "mean_rank_corr": 0.36,
+      "months": 173
+    },
+    "note": "median rank correlation with momentum 0.42",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "roots_give_enough_bets",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "bets_xs_weekly": 10.37,
+      "bets_raw_weekly": 8.66,
+      "weeks": 601,
+      "source": "G56 results.json"
+    },
+    "note": "10.37 weekly cross-sectional bets (G56)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "score_lasts_a_month",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rank_autocorr_1m": 0.981,
+      "pairs": 172
+    },
+    "note": "0.98",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "vol_spike_reshuffles_ranks",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "with_spike": 0.976,
+      "without": 0.985,
+      "difference": -0.009,
+      "months_with": 61,
+      "months_without": 111
+    },
+    "note": "difference -0.009",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "equity_bear_joins_the_roots",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "inside": 0.188,
+      "outside": 0.14,
+      "difference": 0.048,
+      "days_inside": 49,
+      "days_outside": 4211
+    },
+    "note": "correlation 0.14 outside, 0.19 inside",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "hiking_moves_rate_carry",
+    "link": "failure:hiking_cycle",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_ratio": 1.296,
+      "ratio_by_root": {
+        "ZQ": 5.466,
+        "ZT": 1.974,
+        "ZF": 0.927,
+        "ZN": 0.443,
+        "ZB": 1.566,
+        "UB": 1.026
+      },
+      "months_inside": {
+        "ZQ": 12,
+        "ZT": 4,
+        "ZF": 4,
+        "ZN": 4,
+        "ZB": 4,
+        "UB": 4
+      }
+    },
+    "note": "median ratio 1.30",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "dispersion_shrinks_after_2021",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "ratio": 1.203,
+      "median_post": 0.407,
+      "median_before": 0.338,
+      "months_post": 57,
+      "months_before": 116
+    },
+    "note": "ratio 1.20",
+    "error": null,
+    "seconds": 0.01
+  }
+]
