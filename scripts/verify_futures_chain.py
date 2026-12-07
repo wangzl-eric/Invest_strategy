@@ -9,11 +9,15 @@ Checks (docs/guides/data_verification_sop.md):
   L4  settle / OI availability never before the session
   L5  ZQ identity: expiry-day settle vs 100 − mean daily EFFR (FRED DFF, direct API);
       rank-0 settle vs Yahoo continuous close on non-roll days
+  L5  (extension) HO / RB hold-contract-2 returns vs the independent EIA NYMEX history
   L6  golden values (CLK0 / CLM0 April 2020)
 
-Output: data/verification/databento/futures_chain/cme/<run date>/report.{json,md}
+Checks on a root run only when the chain holds it (ZQ identity, CL golden values, EIA).
+
+Output: data/verification/databento/futures_chain/<universe>/<run date>/report.{json,md}
 
 Usage: PYTHONPATH=. python scripts/verify_futures_chain.py
+       VERIFY_UNIVERSE=cme_ext PYTHONPATH=. python scripts/verify_futures_chain.py
 """
 
 from __future__ import annotations
@@ -34,12 +38,14 @@ import pyarrow.dataset as ds
 warnings.filterwarnings("ignore")
 logging.disable(logging.WARNING)
 
-LAKE = Path(os.getenv("VERIFY_LAKE", "data_lake/clean/databento/futures_chain/cme/1d"))
+UNIVERSE = os.getenv("VERIFY_UNIVERSE", "cme")  # cme | cme_ext (the 2026-12 extension)
+DATASET = f"databento/futures_chain/{UNIVERSE}/1d"
+LAKE = Path(os.getenv("VERIFY_LAKE", f"data_lake/clean/{DATASET}"))
 OUT = Path(
     os.getenv(
         "VERIFY_OUT",
         str(
-            Path("data/verification/databento/futures_chain/cme")
+            Path(f"data/verification/databento/futures_chain/{UNIVERSE}")
             / date.today().isoformat()
         ),
     )
@@ -48,10 +54,24 @@ CALENDARS = {
     "CL": "NYMEX", "NG": "NYMEX", "GC": "COMEX", "SI": "COMEX", "HG": "COMEX",
     "ZC": "CBOT", "ZS": "CBOT", "ZW": "CBOT", "ZN": "CBOT", "ZQ": "CBOT",
     "SR3": "CME", "ES": "CMES", "NQ": "CMES", "RTY": "CMES", "SDA": "CMES",
+    # the 2026-12 extension (cme_ext)
+    "HO": "NYMEX", "RB": "NYMEX", "BZ": "NYMEX", "PL": "NYMEX", "PA": "NYMEX",
+    "KE": "CBOT", "ZM": "CBOT", "ZL": "CBOT", "ZO": "CBOT", "ZR": "CBOT",
+    "LE": "CME", "HE": "CME", "GF": "CME",
+    "6E": "CME", "6J": "CME", "6B": "CME", "6A": "CME", "6C": "CME", "6S": "CME",
+    "6N": "CME", "6M": "CME",
+    "ZT": "CBOT", "ZF": "CBOT", "ZB": "CBOT", "UB": "CBOT", "TN": "CBOT",
+    "YM": "CMES", "EMD": "CMES", "NKD": "CMES",
 }  # fmt: skip
 YAHOO = {
     "CL": "CL=F", "NG": "NG=F", "GC": "GC=F", "SI": "SI=F", "HG": "HG=F", "ZC": "ZC=F",
     "ZS": "ZS=F", "ZW": "ZW=F", "ZN": "ZN=F", "ES": "ES=F", "NQ": "NQ=F",
+    # the 2026-12 extension (cme_ext); a root Yahoo does not carry reports 0 days
+    "HO": "HO=F", "RB": "RB=F", "BZ": "BZ=F", "PL": "PL=F", "PA": "PA=F", "KE": "KE=F",
+    "ZM": "ZM=F", "ZL": "ZL=F", "ZO": "ZO=F", "ZR": "ZR=F", "LE": "LE=F", "HE": "HE=F",
+    "GF": "GF=F", "6E": "6E=F", "6J": "6J=F", "6B": "6B=F", "6A": "6A=F", "6C": "6C=F",
+    "6S": "6S=F", "6N": "6N=F", "6M": "6M=F", "ZT": "ZT=F", "ZF": "ZF=F", "ZB": "ZB=F",
+    "UB": "UB=F", "TN": "TN=F", "YM": "YM=F", "EMD": "EMD=F", "NKD": "NKD=F",
 }  # fmt: skip
 GOLDEN = {("CLK0", "2020-04-16"): 19.87, ("CLK0", "2020-04-17"): 18.27, ("CLK0", "2020-04-20"): -37.63,
           ("CLK0", "2020-04-21"): 10.01, ("CLM0", "2020-04-17"): 25.03, ("CLM0", "2020-04-20"): 20.43,
@@ -110,8 +130,14 @@ def main() -> None:
     )
     # L2
     f["L2_nan_settle"] = ch[ch.settle.isna()].groupby("root").size().to_dict()
+    held = set(ch.root.unique())
+    unknown = sorted(held - set(CALENDARS))
+    if unknown:
+        raise SystemExit(f"no exchange calendar for {unknown}: add them to CALENDARS")
     cal_rows = {}
     for root, cal in CALENDARS.items():
+        if root not in held:
+            continue
         s = pd.DatetimeIndex(sorted(ch.loc[ch.root == root, "session_date"].unique()))
         exch, nyse = _sessions(cal, s.min(), s.max()), _sessions(
             "XNYS", s.min(), s.max()
@@ -180,8 +206,9 @@ def main() -> None:
             < o.session_date + pd.Timedelta(hours=12)
         ).sum()
     )
-    # L5 ZQ identity
-    dff = fred("DFF")
+    # L5 ZQ identity (when the chain holds ZQ)
+    zq_rows = ch[ch.root == "ZQ"]
+    dff = fred("DFF") if len(zq_rows) else pd.Series(dtype=float)
     zq = (
         ch[ch.root == "ZQ"]
         .dropna(subset=["settle"])
@@ -196,38 +223,59 @@ def main() -> None:
         eff = dff.reindex(pd.date_range(m.start_time, m.end_time.normalize()))
         if not eff.isna().any():
             diffs.append((r.settle - (100 - eff.mean())) * 100)
-    d = pd.Series(diffs)
+    d = pd.Series(diffs, dtype=float)
     f["L5_zq_identity"] = {
         "contracts": len(d),
         "within_0.5bp": int((d.abs() <= 0.5).sum()),
-        "max_abs_bp": round(float(d.abs().max()), 4),
+        "max_abs_bp": round(float(d.abs().max()), 4) if len(d) else None,
+        "applies": bool(len(zq_rows)),
     }
     # L5 Yahoo
     yrows = {}
     for root, t in YAHOO.items():
-        y = yf.download(t, start="2010-06-01", progress=False, auto_adjust=False)[
-            "Close"
-        ].squeeze()
+        if root not in held:
+            continue
+        raw = yf.download(t, start="2010-06-01", progress=False, auto_adjust=False)
+        # squeeze columns only: a one-row download must stay a Series, not a scalar
+        y = (
+            raw["Close"].squeeze(axis="columns")
+            if "Close" in raw
+            else pd.Series(dtype=float)
+        )
         rr = r0[(r0.root == root) & (r0.raw_symbol == r0.prev_sym)].set_index(
             "session_date"
         )
+        if y.empty:
+            yrows[root] = {"days": 0, "equal": None, "within_0.5pct": None}
+            continue
         j = rr[["settle"]].join(y.rename("y"), how="inner").dropna()
         rel = (j.settle / j.y - 1).abs()
         yrows[root] = {
             "days": len(j),
-            "equal": round(float((rel <= 1e-6).mean()), 4),
-            "within_0.5pct": round(float((rel <= 0.005).mean()), 4),
+            "equal": round(float((rel <= 1e-6).mean()), 4) if len(j) else None,
+            "within_0.5pct": round(float((rel <= 0.005).mean()), 4) if len(j) else None,
         }
     f["L5_yahoo"] = yrows
-    # L6
+    # L5 EIA: HO / RB hold-contract-2 returns from this chain vs the EIA NYMEX history
+    from alpha_research.quant_data.futures.returns import reconcile_eia_cme
+
+    f["L5_eia"] = {
+        p: reconcile_eia_cme(
+            p, chain=ch.loc[ch.root == p, ["session_date", "rank", "settle"]]
+        )
+        for p in ("HO", "RB")
+        if p in held
+    }
+    # L6 (golden values are CL contracts; they apply when the chain holds CL)
     got = ch.set_index(["raw_symbol", ch.session_date.dt.strftime("%Y-%m-%d")])[
         "settle"
     ]
     f["L6_golden_failures"] = [
         (k, v, float(got.get(k, np.nan)))
         for k, v in GOLDEN.items()
-        if not np.isclose(got.get(k, np.nan), v)
+        if "CL" in held and not np.isclose(got.get(k, np.nan), v)
     ]
+    f["L6_applies"] = "CL" in held
     f["anomalies"] = an.kind.value_counts().to_dict()
     f["vendor_degraded_dates"] = [
         x["date"] for x in manifest["condition"].get("not_available", [])
@@ -253,7 +301,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "report.json").write_text(json.dumps(f, indent=2, default=str))
     lines = [
-        f"# Futures chain verification — {date.today()}",
+        f"# Futures chain verification ({DATASET}) — {date.today()}",
         "",
         f"**Status: {f['status']}** (rows {f['rows']:,})",
         "",
@@ -292,7 +340,7 @@ def main() -> None:
     )
     record_safely(
         "verify",
-        "databento/futures_chain/cme/1d",
+        DATASET,
         summary,
         status=f["status"],
         ref=str(OUT / "report.json"),

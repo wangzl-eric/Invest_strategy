@@ -3,6 +3,8 @@
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
 # 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
 # 2026-12-07: RF-TEAM G46 (researcher afml-etf-meta) — AFML meta-label triage on the 104 core ETFs (synthetic worlds; real data to 2021-12-31 only for unconditional statistics and the worlds' shape): both primaries meet stop condition 1 (centred power at the halved prior: trend 0/40 and 1/40, fade 3/40 each), so G47 gets no card; G48 runs next; no card, no trial
+# 2026-12-07: research lead G58 — `lead deliverable --level final` accepts a theme closed before any card (PP-133); the four closed themes with no card now pass
+# 2026-12-07: research lead G56 (DATA-3) — CME extension on free Databento credits: 29 roots (cme_ext) + six currencies re-pulled deeper (cme_fx), both verified WARN, signed off by the owner on 2026-12-07 ("两份数据都签收"; FUT-KI-7 resolved); breadth EDA, one run: 10.37 weekly cross-sectional bets against the 10.49 line, power read stays 0.175, no improvement; no card, no trial
 # 2026-12-07: RF-TEAM G51e-b (researcher ml-deliverable-builder) — G50's two QuantStats tear sheets keep every byte and gain the same real-run mark (7 added lines each); no card, no trial
 # 2026-12-07: RF-TEAM G51e (researcher ml-deliverable-builder) — every ML page says real run or made-up data (data_source, banner, look rows; synthetic pages marked and watermarked) and every section, table and chart real or control; G55 rebuilt with every cell unchanged; G49/G50's pages of 2026-12-04 keep every byte and gain the mark (7 added lines each); no card, no trial
 # 2026-12-06: RF-TEAM G55 (researcher afml-etf-meta) — the seen data 2022-01..2025-09 read once (looks 31-33, the BJ check amended by the lead after look 31): the same answer as the training period; report.md section 8; no card, no trial
@@ -3079,6 +3081,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: alpha_research/lead/{deliverables.py (new),__main__.py,__init__.py}, knowledge/shared/eda/templates/eda.md, alpha_research/research/themes/ (new), docs/plans/2026-12-01_research_team_design.md (section 13), tests/unit/test_lead_deliverables.py (new), this tracker.
 - Status: COMPLETE
 
+### 2026-12-07 — G58 (research lead): the final check accepts a theme that closed before any card (PP-133)
+- Found while queuing afml-etf-meta's close (G57, after G46 met stop condition 1 for both primaries): the `theme record` item of `python -m alpha_research.lead deliverable --theme <name> --level final` required at least one card, so every theme that stopped at its triage or EDA before writing a card read MISSING, although its close memo and share report were complete: trend-meta-ts, etf-pairs-rv, etf-macro-vol-ts and multi-asset-ts on main, and afml-etf-meta next. A researcher stops on MISSING, so a correct close could not pass its own check.
+- Fix: a theme with no card passes the item when its outcome is `closed` (the detail says "closed before any card"); a proposal, or a theme not yet closed, still needs a card. Nothing else in the final check changed (close memo sections, status closed, share report sections, figures).
+- Checked on main's themes: all seven closed themes now exit 0 (the four above, plus etf-theme-xs, futures-roots-xs and etf-daily-timing as before).
+- Files modified: alpha_research/lead/deliverables.py, tests/unit/test_lead_deliverables.py (three new cases), this tracker.
+- Status: COMPLETE
+
 ### 2026-12-02 — RF-TEAM G9: free live source check for CME commodity settlements (researcher futures-roots-xs)
 - Asked: a free source of daily settlements by contract month (CL, NG, GC, SI, HG, ZC, ZS, ZW; front and second active month) after the frozen chain ends 2026-10-23, automated access allowed, no account or payment.
 - Result: none qualifies. CME pages and Yahoo bar automated collection, CME's public FTP files are retired, EIA ends 2024-04-05, East Money and Sina terms bar copying. The IBKR API needs the owner's account: named for the research lead, not tried, not rated. No price fetched, nothing ingested, no sign-off. Verdict table and evidence basis (several rows rest on search excerpts only): [note](../../docs/data/history/2026-12-02_futures_live_source_check.md).
@@ -3557,6 +3566,29 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Built on G51e's branch; after the lead merged G51e's PR #220 into main (fafa2ac), origin/main was merged in with no
   file change, and the PR targets main.
 - Status: COMPLETE (PR open against main, not merged; the lead merges)
+
+### 2026-12-07 — G56: CME extension on free Databento credits, verified, then read for breadth (research lead; DATA-3; no card, no trial)
+- Owner's go (2026-12-07, 00:51 and 01:23 SGT): spend the free credits on the data most needed, clean it, run an EDA
+  and see whether it helps. Bought 29 more CME roots (`databento/futures_chain/cme_ext/1d`, $5.66) and a deeper
+  re-pull of six currencies with serial months (`databento/futures_chain/cme_fx/1d`, $1.46). Credits fell from
+  $110.73 to $103.61; nothing was charged.
+- Data work: both chains verified WARN (Yahoo within 0.5% on 99.8% or more of days, EIA match for HO and RB, every
+  expired contract on its last-trade rule after fixes for Brent, feeder cattle, currencies with US bank holidays and
+  the peso; palladium tick 0.50). Known issues logged: FUT-KI-6 (TN rows before 2016 are another product;
+  `data_start` 2016-01-11), FUT-KI-7 (FX chain too shallow for carry; fixed by `cme_fx`), FUT-KI-8 (in 2026 the
+  five-contract FX chain misses a second quarterly on 22-24% of sessions), VA-009 (6MF7 settle). Signed off by the owner on 2026-12-07 ("两份数据都签收"), both at WARN; FUT-KI-7 resolved.
+- EDA (plan written and pushed before the data; one run at 04:03 SGT; 0 predictive looks): weekly cross-sectional
+  bets 6.77 for the 12 signed-off roots with full history and 10.37 for 39 roots, against the 10.49 line fixed before
+  the data, so the IDEA-067 power read stays 0.175: no improvement (commodities 9.46, also 0.175). Five equity-index
+  roots act as 1.4 bets and six rates roots as 1.8; the new bets come from currencies, grains and livestock. Carry
+  dispersion 9.3% to 14.6% a year; between-class share 54% to 28%.
+- Files modified: `alpha_research/quant_data/futures/{spec.py,contracts.yaml,continuous.py}`,
+  `alpha_research/quant_data/research.py`, `scripts/verify_futures_chain.py`,
+  `tests/unit/{test_futures_spec.py,test_signals_futures.py}`, `knowledge/studies/2026-12-07_cme_ext_breadth/`,
+  `knowledge/studies/INDEX.md`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`,
+  `docs/data/history/2026-12-07_cme_extension_verification.md`,
+  `data/verification/databento/futures_chain/{cme_ext,cme_fx}/2026-12-07/`
+- Status: COMPLETE (the read; both chains signed off by the owner on 2026-12-07, "两份数据都签收")
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

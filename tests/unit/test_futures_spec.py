@@ -24,13 +24,23 @@ LAKE_ROOTS = {
     "ZQ",
     "SR3",
 }
+#: the 2026-12 extension (G56): its own chain, ``databento/futures_chain/cme_ext/1d``
+EXT_ROOTS = {
+    "HO", "RB", "BZ", "PL", "PA", "KE", "ZM", "ZL", "ZO", "ZR", "LE", "HE", "GF",
+    "6S", "6N", "ZT", "ZF", "ZB", "UB", "TN", "YM", "EMD", "NKD",
+}  # fmt: skip
+#: currencies with serial months: the deeper chain ``databento/futures_chain/cme_fx/1d`` (FUT-KI-7)
+FX_ROOTS = {"6E", "6J", "6B", "6A", "6C", "6M"}
 
 
 @pytest.mark.unit
 class TestSpecFile:
     def test_lake_roots_and_micros(self):
         specs = fspec.load_specs()
-        assert set(fspec.lake_roots()) == LAKE_ROOTS
+        assert set(fspec.lake_roots("cme")) == LAKE_ROOTS
+        assert set(fspec.lake_roots("cme_ext")) == EXT_ROOTS
+        assert set(fspec.lake_roots("cme_fx")) == FX_ROOTS
+        assert set(fspec.lake_roots()) == LAKE_ROOTS | EXT_ROOTS | FX_ROOTS
         micros = {r for r, s in specs.items() if s.micro_of}
         assert {"MES", "MNQ", "M2K", "MCL", "MGC"} <= micros
         assert all(
@@ -61,6 +71,29 @@ class TestSpecFile:
         with pytest.raises(KeyError, match="contracts.yaml"):
             fspec.get_spec("XX")
 
+    def test_each_root_names_its_chain(self):
+        assert fspec.get_spec("CL").chain_dataset == "databento/futures_chain/cme/1d"
+        assert fspec.get_spec("MES").lake_universe == "cme"  # spec-only micro, default
+        for roots, universe in ((EXT_ROOTS, "cme_ext"), (FX_ROOTS, "cme_fx")):
+            for root in roots:
+                spec = fspec.get_spec(root)
+                assert spec.in_lake and spec.lake_universe == universe, root
+                assert spec.chain_dataset == f"databento/futures_chain/{universe}/1d"
+
+    def test_extension_economics(self):
+        e6, zt, le = (fspec.get_spec(r) for r in ("6E", "ZT", "LE"))
+        assert (e6.multiplier, e6.tick_value) == (125000, 6.25)
+        assert zt.tick_value == pytest.approx(7.8125)
+        assert le.asset_class == "livestock" and le.price_unit == "USc/lb"
+        pa, tn = fspec.get_spec("PA"), fspec.get_spec("TN")
+        assert (pa.tick_size, pa.tick_value) == (
+            0.5,
+            50.0,
+        )  # Databento definition, 2025
+        assert tn.data_start == pd.Timestamp(
+            "2016-01-11"
+        )  # earlier TN rows: another product
+
 
 # Expiries observed in the lake (``expiration``, exchange-local date).
 GOLDEN_EXPIRIES = [
@@ -81,6 +114,41 @@ GOLDEN_EXPIRIES = [
     ("ZQ", 2027, 8, "2027-08-31"),
     ("SR3", 2027, 9, "2027-12-14"),
     ("SR3", 2024, 3, "2024-06-18"),
+    # the 2026-12 extension (rules added for it: nth_weekday, nth_bday, last_weekday)
+    ("6E", 2025, 3, "2025-03-17"),  # two business days before the third Wednesday
+    ("6C", 2025, 3, "2025-03-18"),  # one business day before it
+    ("NKD", 2025, 3, "2025-03-13"),  # business day before the second Friday
+    ("HE", 2025, 2, "2025-02-14"),  # tenth business day
+    ("BZ", 2025, 3, "2025-01-31"),  # last business day, two months before
+    ("ZT", 2025, 3, "2025-03-31"),  # last business day
+    ("ZB", 2025, 3, "2025-03-20"),  # seventh business day before the last
+    # exceptions seen in the cme_ext lake expiries (all 3,398 expired contracts match)
+    (
+        "6E",
+        2025,
+        10,
+        "2025-10-10",
+    ),  # Columbus Day is a bank holiday: Friday, not Monday
+    (
+        "6M",
+        2021,
+        1,
+        "2021-01-15",
+    ),  # two bank days before the third Wednesday (MLK Monday)
+    ("6M", 2023, 6, "2023-06-16"),  # Juneteenth Monday
+    ("BZ", 2016, 1, "2015-12-16"),  # old ICE rule: day before the 15th day prior
+    (
+        "BZ",
+        2016,
+        2,
+        "2016-01-14",
+    ),  # 15th day prior is a Sunday: roll back, then one more
+    ("BZ", 2017, 2, "2016-12-29"),  # business day before New Year's Day moves back one
+    ("BZ", 2020, 10, "2020-08-28"),  # London summer bank holiday on 31 August
+    ("GF", 2023, 11, "2023-11-16"),  # November: the Thursday before Thanksgiving
+    ("GF", 2024, 5, "2024-05-23"),  # Memorial Day in the four days before: a week early
+    ("GF", 2025, 4, "2025-04-17"),  # Good Friday in the four days before
+    ("GF", 2025, 3, "2025-03-27"),  # plain last Thursday
 ]
 
 
@@ -119,6 +187,22 @@ class TestRollDeadline:
 )
 def test_contract_id_resolves_recycled_symbols(symbol, expiration, label):
     assert fspec.contract_id(symbol, pd.Timestamp(expiration, tz="UTC")) == label
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "symbol,parsed",
+    [
+        ("6EH5", ("6E", "H", "5")),  # a root may start with a digit
+        ("6MH5", ("6M", "H", "5")),  # the root's own letter is a month code
+        ("TNH6", ("TN", "H", "6")),
+        ("GFF5", ("GF", "F", "5")),
+        ("EMDH5", ("EMD", "H", "5")),
+        ("SR3U7", ("SR3", "U", "7")),
+    ],
+)
+def test_parse_symbol_extension_roots(symbol, parsed):
+    assert fspec.parse_symbol(symbol) == parsed
 
 
 @pytest.mark.unit
