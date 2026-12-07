@@ -290,6 +290,45 @@ def _read_treasury_auctions(ids, start, end, settings) -> pd.DataFrame:
     return _long(out, "tenor", fields)
 
 
+#: How far past ``end`` the announced calendar scans auction dates: an auction announced by
+#: the clock but held after it is known at the clock (Treasury announces 2-7 sessions ahead).
+CALENDAR_LEAD_DAYS = 31
+
+
+def _read_treasury_auction_calendar(ids, start, end, settings) -> pd.DataFrame:
+    """Announced coupon auctions per tenor, keyed by the **announcement** date (G65).
+
+    One row per auction of a nominal note or bond, or a TIPS (FRNs and cash-management
+    bills are left out; bills have no tenor id here). ``date`` is the day the offering
+    amount was announced (``offering_amt_available_at``, end of day), so a row exists only
+    once the auction is known; ``auction_day`` is the auction date as days since
+    1970-01-01. The results of the auction arrive later and are not in this kind (see
+    ``treasury_auctions``). Auction dates are scanned to ``end`` plus
+    :data:`CALENDAR_LEAD_DAYS`; :func:`load` then cuts every row announced after the clock.
+    """
+    from alpha_research.quant_data.lake import scan
+
+    df = scan(
+        kind="auctions",
+        universe="us_treasury",
+        provider="official",
+        start=start,
+        end=pd.Timestamp(end) + pd.Timedelta(days=CALENDAR_LEAD_DAYS),
+        columns=["tenor", "frn", "cmb", "offering_amt"],
+        filters={"tenor": list(ids), "frn": False, "cmb": False},
+        pit_anchor="offering_amt",
+        settings=settings,
+    )
+    fields = KINDS["treasury_auction_calendar"].fields
+    if df.empty:
+        return _long(df, "tenor", fields)
+    held = pd.to_datetime(df["reference_date"]).dt.normalize()
+    df = df.assign(
+        auction_day=(held - pd.Timestamp("1970-01-01")).dt.days.astype(float)
+    )
+    return _long(df, "tenor", fields)
+
+
 def _read_news(ids, start, end, settings) -> pd.DataFrame:
     from alpha_research.quant_data.lake import scan
 
@@ -399,6 +438,11 @@ KINDS: Dict[str, Kind] = {
         reader=_read_treasury_auctions,
         datasets=lambda ids: ("official/auctions/us_treasury/native",),
         fields=(*AUCTION_AMOUNTS, "n_auctions"),
+    ),
+    "treasury_auction_calendar": Kind(
+        reader=_read_treasury_auction_calendar,
+        datasets=lambda ids: ("official/auctions/us_treasury/native",),
+        fields=("auction_day", "offering_amt"),
     ),
     "news": Kind(
         reader=_read_news,

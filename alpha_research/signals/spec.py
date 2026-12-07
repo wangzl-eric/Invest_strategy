@@ -51,6 +51,7 @@ class SignalInput(BaseModel):
         "futures_returns",
         "option_features",
         "treasury_auctions",
+        "treasury_auction_calendar",
     ]
     ids: List[str]
 

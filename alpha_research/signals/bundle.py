@@ -34,6 +34,8 @@ KIND_FIELDS: Dict[str, tuple[str, ...]] = {
         "public_accepted",
         "n_auctions",
     ),
+    # G65: coupon auctions keyed by the announcement date; the auction date as a day number
+    "treasury_auction_calendar": ("auction_day", "offering_amt"),
     "futures_curve": ("carry", "slope", "curvature", "roll_yield"),
     # UP-6: daily return of the contract held overnight (returns only, never levels)
     "futures_returns": ("ret",),
