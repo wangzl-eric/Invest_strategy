@@ -1,6 +1,10 @@
 # Strategy Tracker
 # 2026-12-07: RF-TEAM G67 (researcher afml-etf-meta, theme event-flows) — IDEA-075 macro-announcement days carded and EDA concluded: VIX falls over every kind of announcement session, three training looks positive (all t 2.36, FOMC t 2.86, 2015-2021 t 1.87), pressure link short of its line; recommendation spec, lead decides; no trial
+# 2026-12-07: research lead — G59 read and G60 dropped (DX89 condition); week of 2026-12-07 opened on four research directions (DX90-DX92)
+# 2026-12-07: RF-TEAM G63 (researcher afml-etf-meta) — features, not models (DX92): cross-asset state and macro state/surprise added to G49's meta-label at fixed models; neither family adds persistent signal in any of 8 cells; diagnostic, no trial
 # 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
+# 2026-12-07: RF-TEAM G64 (researcher ml-lit-basis) — IDEA-067 EDA on the 39 CME roots (plan amended before any data): chain supported on 32 scoreable roots, pooled read stays 0.175; ranking within class gives 15.96 weekly bets (read 0.250) but keeps 22% of the score; recommend narrow; no look, no trial
+# 2026-12-07: RF-TEAM G61 (researcher ml-lit-basis) — card IDEA-073 (COT hedging pressure across 14 commodity and Treasury ETFs), CFTC COT ingested free and verified WARN (0 FAIL, owner sign-off pending), EDA: chain supported but the ranking is nearly a fixed tilt on 5.78 bets; recommend conditioner; no look, no trial
 # 2026-12-07: RF-TEAM G62 (researcher event-flows) — IDEA-074 Treasury auction cycle: card, EDA plan before any data, EDA concluded (recommendation spec); three P7 looks (ledger 32-34), no screen, no trial
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
 # 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
@@ -3592,6 +3596,25 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `data/verification/databento/futures_chain/{cme_ext,cme_fx}/2026-12-07/`
 - Status: COMPLETE (the read; both chains signed off by the owner on 2026-12-07, "两份数据都签收")
 
+
+### 2026-12-07 — Research lead: G59 read, G60 dropped, the week opened on four new directions (owner decisions DX89 to DX92)
+- G59 (in-sample vs out-of-sample, PR #226): the lead recounted the headline numbers from
+  `insample_g59_rows.csv.gz` (16 test years); they match the report to 4 decimals.
+  - Verdict: the models do not lack capacity.
+  - HGB overfits: Bollinger reversion at depth 8 scores 0.519 out of sample, against 0.550 at depth 3 (2.7 SE).
+  - The root cause is too little persistent signal. Trend scores 0.500-0.515 out of sample, inside the shuffled
+    and random-price references. Reversion logistic scores 0.571 both in and out of sample.
+  - G60 (tuning) is dropped under DX89's own condition: no higher-capacity point beats the G49 setting by
+    max(2 SE, 0.01).
+- Owner: "对于研究还是要分配更多精力和探索". Answers to the lead's questions:
+  - DX90: no day line until the 2026-12-12 reset.
+  - DX91: effort high to explore, max to finalize.
+  - DX92: four directions.
+- Plan: mix research 0.8 / build 0.2; trial cap 1, unchanged. Goals G61-G64 went to three researchers:
+  futures-premia (G61, then G64), event-flows (G62) and afml-etf-meta (G63).
+- Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16 and the DX77 note). The lead's
+  charter, researcher rules, plan, roster and theme files live outside the repo; backups were kept.
+- Status: IN PROGRESS (G61-G64 running)
 ## Event and mechanical flows (theme event-flows, G62, DX92)
 
 ### 2026-12-07 — RF-TEAM G62: IDEA-074 Treasury auction cycle, card and EDA (researcher event-flows; non-trial, no trial slot)
@@ -3819,6 +3842,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/research/themes/afml-etf-meta/{insample_g59.md, insample_g59.py, insample_g59_labels.py, insample_g59_g55.py, insample_g59.json, insample_g59_rows.csv.gz, insample_g59_labels.json, insample_g59_labels_rows.csv.gz, insample_g59_g55.json, insample_g59.html, looks.json, report_g59.md}`, `alpha_research/research/STRATEGY_TRACKER.md`
 - Status: COMPLETE (PR open; the lead merges)
 
+### 2026-12-07 — RF-TEAM G63: features, not models (researcher afml-etf-meta; diagnostic, non-trial)
+- Why: owner direction DX92 ("ML 换特征不换模型"), after G59 found the bottleneck is persistent signal, not capacity. Does one new feature family, at G49's fixed models, settings, label and walk-forward, raise the out-of-sample within-side AUC on the meta-label?
+- What was run (plan `themes/afml-etf-meta/features_g63.md` s.1-8, committed and pushed in 978c6ef before any build or fit; data to 2021-12-31 only; lake via `load_bundle`, PIT, no network): family A cross-asset state (7: asset-class momentum and vol ratio, USDJPY, 10y, 2s10s, Baa spread, VIX), family B macro state and surprise (6: unemployment, payrolls surprise, claims, core CPI impulse, industrial production, fed funds); family C (COT) left out until G61 verifies the data. Per family x primary x model: real labels plus 20 rotation draws; G49 baseline re-fitted as a check.
+- Result: by the rule fixed before the run (gain > max(2 SE, 0.01), above the family's shuffled max, above G46's q95) neither family adds in any of 8 cells. Best cell trend logistic + B: +0.010 (SE 0.010). Reversion logistic + B is 0.019 worse (2.0 SE). HGB's in-sample rises 0.07-0.085 while out-of-sample falls; the shuffled in-sample rises with it (date-level memorisation); out-of-sample log loss against the constant base rate worsens in most cells.
+- Looks: 8 diagnostic looks plus 1 re-read (looks.json, written before the first fit); they change no verdict and no card may cite them.
+- Checks: baseline re-fit equals G59's rows (64 rows, max gap 5.0e-11); no class fallback used; every family value finite. Compute 536 s on 4 workers. An earlier coverage check (before the plan) called `quant_data.api.get_data` and wrote two FRED series and a coverage file into the main checkout's shared market-data cache; nothing of G63 reads it; reported to the lead, nothing deleted.
+- Files: `alpha_research/research/themes/afml-etf-meta/{features_g63.md, features_g63.py, features_g63.json, features_g63_rows.csv.gz, features_g63.html, looks.json, report_g63.md}`, `alpha_research/research/STRATEGY_TRACKER.md`
+- Status: COMPLETE (PR open; the lead merges)
+
 ### 2026-12-07 — RF-TEAM G67: IDEA-075 card and EDA, macro-announcement days across the core ETFs (researcher afml-etf-meta; theme event-flows; no trial)
 - Why: the lead's G67, the second event-flow card (DX92 direction "事件与机械资金流"), candidate (a): the premium for holding risky assets through scheduled FOMC, CPI and payroll releases (Savor & Wilson 2013; Lucca & Moench 2015; Kurov, Wolfe & Gilbert 2021).
 - Card: IDEA-075 with thesis (risk premium; five failure conditions), breadth from the calendar alone (688 announcement sessions and 53,740 day x ETF pairs to 2021-12-31), written prior (0.04 sd per session, IC 0.013), lead power 0.374 at n_trials 11, live sources, not-a-repeat check; theme event-flows.
@@ -3826,3 +3858,27 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Verdict: inconclusive by the plan's rule (pressure link short of its line), the premium itself there; recommendation spec on the 30 hold-free equity and commodity ETFs with a month-end control; the lead decides.
 - Files: `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/event-flows/theme.yaml`, `alpha_research/research/STRATEGY_TRACKER.md`
 - Status: COMPLETE (PR open, stacked on #228; the lead merges)
+## Futures carry on 39 CME roots (theme futures-premia, G64, DX92)
+
+### 2026-12-07 — RF-TEAM G64: IDEA-067 term-structure EDA on cme + cme_ext + cme_fx (researcher ml-lit-basis)
+- The 2026-12-02 plan (15 roots, never run) was amended to G56's 39 roots and to the lead's power levers, then pushed (d939070) before any data run.
+- Chain supported by the plan's rule on the 32 roots that can be scored. ZN, ZT, ZF, ZB, UB, PL and PA have carry in too few months for a 12-month mean.
+- Results: ends span classes in 98% of months; 12-month rank autocorrelation 0.61; momentum overlap 0.42; G56's breadth reused (10.37 bets, read 0.175).
+- Levers, each read once by the plan's rule:
+  - grouping within class: 15.96 weekly bets, line 10.49, read 0.250; but 22% of the score is within class;
+  - horizon: no gain (rank autocorrelation 0.98 / 0.93 / 0.82);
+  - carry definition: the unscaled mean is the same ranking (0.94).
+- Recommendation: narrow (carry ranked within asset class, a new score definition; the source paper's construction). The lead decides.
+- Run record: the first run computed volatility on the union calendar (a code error against the plan); it was fixed to each root's own sessions and every row re-run; no status changed.
+- Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (EDA level; lead decision pending)
+## Futures premia (theme futures-premia, G61, DX90-DX92)
+
+### 2026-12-07 — RF-TEAM G61: COT hedging pressure across commodity and Treasury ETFs (researcher ml-lit-basis)
+- Card IDEA-073 written thesis first: commercial hedgers pay speculators, read from the CFTC Commitments of Traders, ranked across 14 markets with a lake ETF (10 commodity, 4 Treasury). Power read 0.134 at IC 0.015 (below 0.20, stated with what could raise it). EDA plan committed and pushed before any COT download.
+- Data: CFTC COT history files (legacy from 1986, disaggregated and financial from 2006-06) ingested free into `official/positions/cftc_cot/native` (new connector, pipeline, verifier, tracker events). Verified WARN, 0 FAIL: 105 values read back from the CFTC public API all match; 1,598 rows across all markets off the open-interest identity by 1-2 contracts (none in the 14); no golden values typed. Sign-off is the owner's.
+- EDA (descriptive, no P7 look): commercials net short in 7 of 10 commodities, net long in Treasuries; speculators mirror them (median -0.93); link to carry 0.12; ETFs track their front legs 0.90-0.99. But the 14-market ranking is nearly fixed (rank autocorrelation 0.99 at 1 month, 0.847 at 12 against a 0.85 refutation line), 72% of its ranks explained by beta, momentum, carry, volatility and a Treasury dummy, on 5.78 effective bets. In crude and gas the legacy commercial line is not the producers (-0.26, 0.24). Leans narrowed in post_2021 (0.86) and widened again from 2023-12.
+- Recommendation: conditioner (state input for the futures carry card IDEA-067, G64); the lead decides.
+- Run record: the grains' pre-1998 codes were joined as the plan allows after P1 showed the same contract; the plan's link label of one row was changed after the run (`who` to `failure:commercial_mix`, label only) so the gate counts the thesis's fifth failure condition.
+- Files: `alpha_research/quant_data/{connectors/cftc_cot.py,pipelines/ingest_cftc_cot.py,verify_cftc_cot.py,spec.py}`, `tests/unit/test_cftc_cot.py`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`, `data/verification/official/positions/cftc_cot/2026-12-07/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-07_eda_idea073_cot_hedging_pressure/`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/futures-premia/theme.yaml`
+- Status: COMPLETE (EDA level; lead decision and COT sign-off pending)
