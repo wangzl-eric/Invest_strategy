@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G65 (researcher event-flows) — IDEA-074 spec auction_cycle_ts_idea074 (gate_rules 2, n_trials 10), prior and power; cost-aware simulated pass probability 0.01 at the screen's 5 bp (table 0.325); no screen
 # 2026-12-07: research lead — G59 read and G60 dropped (DX89 condition); week of 2026-12-07 opened on four research directions (DX90-DX92)
 # 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
 # 2026-12-07: RF-TEAM G62 (researcher event-flows) — IDEA-074 Treasury auction cycle: card, EDA plan before any data, EDA concluded (recommendation spec); three P7 looks (ledger 32-34), no screen, no trial
@@ -3629,6 +3630,33 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: knowledge/reports/IDEAS.md (IDEA-074 + reciprocal edges), knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/,
   alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
 - Status: COMPLETE (EDA level; waits for the lead's decision)
+
+### 2026-12-07 — RF-TEAM G65: IDEA-074 spec, prior and power (researcher event-flows; no screen, no trial slot)
+- Lead decision on G62: spec (the lead's G65 message; recorded in eda.md §8). Spec
+  `alpha_research/research/signals/auction_cycle_ts_idea074/signal.yaml`, `gate_rules: 2`, `n_trials: 10`
+  (universe {4 ETFs, +SHY, TLT only} × controls {on, off} = 6, + h = 5, + the 3 P7 looks). IEI, IEF, TLT, TIP:
+  −1 on the announced weekdays up to an auction of the ETF's bucket, +1 on the auction session and four after.
+  Controls fixed before any new data read: NaN when the next weekday is among the month's last 3 or first 2,
+  and on the two weekdays before payrolls (BLS calendar rule, 277/279 release days). SHY left out on cost
+  (about 74 turnover a year alone: 371 bp at 5 bp against 39 bp gross at IC 0.03).
+- Code: new research and bundle kind `treasury_auction_calendar` (coupon auctions keyed by the announcement
+  date, 16:00 New York), signal `treasury_auction_cycle` (alpha_research/signals/library/auction_cycle.py), tests
+  (window, announcement cap, overlap, holiday, controls, payroll rule against published dates, truncation).
+- Power: lead table (UP-26 rule set 2, track_a, time_series, power_n7) 0.325 at IC 0.03, matched on the
+  date-clustered breadth the lead set (4,828 dates against track_a's implied about 5,350). Cost-aware, through
+  the real battery on SIMULATED returns (power_check.py / .json, 200 paths per IC): PASS 0.01 at IC 0.03 (0.28
+  at 0.05) at the screen's 5 bp; 0.57 at 1 bp. The IC gate passes in 0.975 of paths; the spanning gate in 0.01
+  (book turnover 95.5 a year, cost 478 bp a year, net Sharpe median −0.18 against gross 0.67). Variants
+  (100 paths): TLT alone without controls 0.30, with controls 0.18, four ETFs without controls 0.01.
+  prior.json records the table's number (the prior tool takes no other for a screen) and its note carries
+  the simulated one.
+- Files: alpha_research/quant_data/research.py, alpha_research/signals/{bundle,spec}.py,
+  alpha_research/signals/library/auction_cycle.py, tests/unit/{test_auction_cycle_signal,test_treasury_auctions,
+  test_signals_truncation}.py, alpha_research/research/signals/auction_cycle_ts_idea074/{signal.yaml,
+  power_check.py,power_check.json,prior.json,precheck.json},
+  knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda.md (lead decision line)
+- Status: COMPLETE (spec level; no screen: the simulated pass probability at the screen's cost is under the
+  0.20 a slot needs, so the next step is the lead's)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
