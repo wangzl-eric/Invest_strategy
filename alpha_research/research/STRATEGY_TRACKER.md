@@ -6,6 +6,7 @@
 # 2026-12-07: RF-TEAM G64 (researcher ml-lit-basis) — IDEA-067 EDA on the 39 CME roots (plan amended before any data): chain supported on 32 scoreable roots, pooled read stays 0.175; ranking within class gives 15.96 weekly bets (read 0.250) but keeps 22% of the score; recommend narrow; no look, no trial
 # 2026-12-07: RF-TEAM G61 (researcher ml-lit-basis) — card IDEA-073 (COT hedging pressure across 14 commodity and Treasury ETFs), CFTC COT ingested free and verified WARN (0 FAIL, owner sign-off pending), EDA: chain supported but the ranking is nearly a fixed tilt on 5.78 bets; recommend conditioner; no look, no trial
 # 2026-12-07: RF-TEAM G62 (researcher event-flows) — IDEA-074 Treasury auction cycle: card, EDA plan before any data, EDA concluded (recommendation spec); three P7 looks (ledger 32-34), no screen, no trial
+# 2026-12-07: RF-TEAM G66 (researcher ml-lit-basis) — IDEA-067 narrowed to carry ranked within asset class; EDA addendum 2c: trace holds on 31 roots, but bets scaled to the tables' history read equity12 (0.175), not 0.250; recommend close
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
 # 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
 # 2026-12-07: RF-TEAM G46 (researcher afml-etf-meta) — AFML meta-label triage on the 104 core ETFs (synthetic worlds; real data to 2021-12-31 only for unconditional statistics and the worlds' shape): both primaries meet stop condition 1 (centred power at the halved prior: trend 0/40 and 1/40, fade 3/40 each), so G47 gets no card; G48 runs next; no card, no trial
@@ -3899,6 +3900,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Run record: the first run computed volatility on the union calendar (a code error against the plan); it was fixed to each root's own sessions and every row re-run; no status changed.
 - Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE (EDA level; lead decision pending)
+
+### 2026-12-07 — RF-TEAM G66: IDEA-067 within-class carry, EDA addendum (researcher ml-lit-basis)
+- The lead ruled G64 "narrow". The card now ranks carry inside each asset class (sketch, statement, thesis and when-it-fails lines rewritten; same economic idea, the source paper's construction). Plan addendum §2c (score, eight checks, reading rule, power-table rule) pushed in 44c46f3 before any value of the new score was computed.
+- Results: 31 roots in six classes (rates drop out: only ZQ scores); 173 months 2011-05 to 2025-09. The trace holds: 26 of 31 roots reach an end in 10% of months, 12-month rank autocorrelation 0.63, 1-month 0.96, within-class momentum overlap 0.25. Within-class weekly bets on the 31 roots: 13.44 (G64's 15.96 was on 39 roots).
+- Power: no table matches. The tables were simulated over 257 non-overlapping periods; this score has 173 months, so the equivalent bets are 13.44 × 173 / 257 = 9.05, under theme104's 10.49: the read is equity12's 0.175, and G64's 0.250 does not count.
+- Failure rows all lean the expected way but are thin (equity_bear 2 months, hiking 12 months on 8 currencies, differences −0.03 to −0.002); post_2021 dispersion ratio 0.98.
+- Recommendation: close (lead decides). Reopens with more independent bets (non-US futures) or a free live source and a prior above 0.020 from new evidence.
+- Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/` (eda_plan.md §2c, checks.py, eda.ipynb, eda.md, eda_results.json, wc_report.json, eda_assets/g66_*), `knowledge/reports/IDEAS.md`
+- Status: COMPLETE (EDA level; lead decision pending)
+
 ## Futures premia (theme futures-premia, G61, DX90-DX92)
 
 ### 2026-12-07 — RF-TEAM G61: COT hedging pressure across commodity and Treasury ETFs (researcher ml-lit-basis)

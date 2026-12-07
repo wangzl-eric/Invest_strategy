@@ -435,3 +435,251 @@ def levers(ctx) -> dict:
         "horizon_persistence": persistence,
         "carry_definitions": defs,
     }
+
+
+# ----------------------------------------------------------------- §2c addendum G66: the within-class score
+
+TABLE_PERIODS = 257  # non-overlapping 21-session periods of the UP-26 tables (results.jsonl n_nonoverlap)
+TABLE_BETS = {"theme104": 10.49, "equity12": 5.14, "track_a": 4.96}
+
+
+def within_class_rank(panel: pd.DataFrame, classes: dict) -> pd.DataFrame:
+    """Centred within-class rank (r - (n+1)/2)/(n-1), classes with two or more names in the row."""
+    cls = pd.Series(classes)
+    out = pd.DataFrame(np.nan, index=panel.index, columns=panel.columns)
+    for c in cls.unique():
+        cols = [r for r in panel.columns if cls.get(r) == c]
+        sub = panel[cols]
+        n = sub.notna().sum(axis=1)
+        w = sub.rank(axis=1).sub((n + 1) / 2, axis=0).div(n - 1, axis=0)
+        out[cols] = w.where(n >= 2, axis=0)
+    return out
+
+
+def wc(ctx) -> SimpleNamespace:
+    """The §2c objects, built once from the §2 context."""
+    if getattr(ctx, "_wc", None) is not None:
+        return ctx._wc
+    w_all = within_class_rank(ctx.score, ctx.classes)
+    w = w_all[w_all.notna().sum(axis=1) >= MIN_SCORED]
+    w = w.loc[:, w.notna().any()]
+    mom_w = within_class_rank(ctx.mom.reindex(columns=ROOTS), ctx.classes)
+    roots = list(w.columns)
+    ctx._wc = SimpleNamespace(w=w, mom=mom_w, roots=roots)
+    return ctx._wc
+
+
+def _rank_ac_by_flag(w: pd.DataFrame, flag: pd.Series, min_names: int = MIN_SCORED):
+    ac = pd.Series(
+        {
+            t: rank_corr(w.loc[t], w.loc[t - 1], min_names=min_names)
+            for t in w.index
+            if t - 1 in w.index
+        },
+        dtype=float,
+    ).dropna()
+    f = flag.reindex(ac.index).fillna(False).astype(bool)
+    return ac, f
+
+
+def _flag_outcome(ac: pd.Series, f: pd.Series):
+    diff = float(ac[f].mean() - ac[~f].mean())
+    return Outcome(
+        "holds" if diff < 0 else "refuted",
+        {
+            "inside": _r(ac[f].mean()),
+            "outside": _r(ac[~f].mean()),
+            "difference": _r(diff),
+            "months_inside": int(f.sum()),
+            "months_outside": int((~f).sum()),
+        },
+        f"difference {diff:+.3f}",
+    )
+
+
+@eda_check(
+    link="trace",
+    implication="(2c) inside a class the leader changes over time",
+    refuted_if="the 12-month rank autocorrelation of w is 0.8 or more, or fewer than 20 roots spend 10% of months at an end",
+)
+def wc_ranks_move_between_roots(ctx):
+    w = wc(ctx).w
+    top, bottom = _ends(w)
+    at_end = top | bottom
+    share = {r: _r(at_end[r][w[r].notna()].mean()) for r in w.columns}
+    moving = sum(1 for v in share.values() if v is not None and v >= 0.10)
+    ac = float(rank_autocorr(w, 12).mean())
+    return Outcome(
+        "refuted" if moving < 20 or ac >= 0.8 else "holds",
+        {
+            "roots_at_10pct": moving,
+            "roots_in_w": len(w.columns),
+            "rank_autocorr_12m": _r(ac),
+            "share_at_an_end": share,
+            "months": len(w),
+            "first": str(w.index.min()),
+            "last": str(w.index.max()),
+        },
+        f"{moving} of {len(w.columns)} roots reach 10%; 12-month rank autocorrelation {ac:.2f}",
+    )
+
+
+@eda_check(
+    link="returns",
+    implication="(2c) the within-class ranking lasts over the holding period",
+    refuted_if="the mean 1-month rank autocorrelation of w is under 0.5",
+)
+def wc_score_lasts_a_month(ctx):
+    ac = rank_autocorr(wc(ctx).w, 1)
+    m = float(ac.mean())
+    return Outcome(
+        "holds" if m >= 0.5 else "refuted",
+        {"rank_autocorr_1m": _r(m), "pairs": len(ac)},
+        f"{m:.2f}",
+    )
+
+
+@eda_check(
+    link="trace",
+    implication="(2c) within-class carry is its own input",
+    refuted_if="the median month-end rank correlation of w with within-class momentum is 0.5 or more in absolute value",
+)
+def wc_score_is_not_momentum(ctx):
+    x = wc(ctx)
+    c = pd.Series(
+        {t: rank_corr(x.w.loc[t], x.mom.loc[t]) for t in x.w.index if t in x.mom.index}
+    ).dropna()
+    med = float(c.median())
+    return Outcome(
+        "holds" if abs(med) < 0.5 else "refuted",
+        {"median_rank_corr": _r(med), "mean_rank_corr": _r(c.mean()), "months": len(c)},
+        f"median rank correlation with within-class momentum {med:.2f}",
+    )
+
+
+def wc_bets(ctx) -> dict:
+    """Weekly cross-sectional bets of the w roots' returns less the week's class mean (G56's weeks and code)."""
+    roots = wc(ctx).roots
+    daily = ctx.ret.loc[WEEKS[0] : WEEKS[1], roots]
+    grp = (1.0 + daily).resample("W-WED")
+    weekly = (grp.prod(min_count=1) - 1.0).where(grp.count() > 0)
+    m = weekly.dropna()
+    z = (m - m.mean()) / m.std()
+    cls = pd.Series(ctx.classes)[roots]
+    within = z - z.T.groupby(cls).transform("mean").T
+    bets = _pr(np.linalg.eigvalsh(np.cov(within.to_numpy(), rowvar=False)))
+    return {
+        "bets_within_class": bets,
+        "roots": len(roots),
+        "weeks": int(len(m)),
+        "first": str(m.index.min().date()),
+        "last": str(m.index.max().date()),
+    }
+
+
+@eda_check(
+    link="returns",
+    implication="(2c) the within-class book holds enough separate bets",
+    refuted_if="weekly cross-sectional bets of the w roots' returns less the class mean are under 5",
+)
+def wc_roots_give_enough_bets(ctx):
+    b = wc_bets(ctx)
+    return Outcome(
+        "holds" if b["bets_within_class"] >= 5 else "refuted",
+        {**b, "bets_within_class": _r(b["bets_within_class"], 2)},
+        f"{b['bets_within_class']:.2f} weekly within-class bets on {b['roots']} roots",
+    )
+
+
+@eda_check(
+    link="failure:vol_spike",
+    implication="(2c) a volatility spike reshuffles the within-class ranking",
+    refuted_if="the 1-month rank autocorrelation of w with a vol_spike day minus without is 0 or above",
+)
+def wc_vol_spike_reshuffles(ctx):
+    return _flag_outcome(*_rank_ac_by_flag(wc(ctx).w, ctx.any_day["vol_spike"]))
+
+
+@eda_check(
+    link="failure:equity_bear",
+    implication="(2c) a recession moves curves and reshuffles the within-class ranking",
+    refuted_if="the 1-month rank autocorrelation of w in equity_bear months minus other months is 0 or above",
+)
+def wc_equity_bear_reshuffles(ctx):
+    return _flag_outcome(*_rank_ac_by_flag(wc(ctx).w, ctx.in_state["equity_bear"]))
+
+
+@eda_check(
+    link="failure:hiking_cycle",
+    implication="(2c) a hiking cycle turns the currency ranking over",
+    refuted_if="the 1-month rank autocorrelation of w among the eight currencies in hiking_cycle months minus others is 0 or above",
+)
+def wc_hiking_turns_fx(ctx):
+    fx = [r for r in wc(ctx).w.columns if ctx.classes[r] == "fx"]
+    return _flag_outcome(
+        *_rank_ac_by_flag(wc(ctx).w[fx], ctx.in_state["hiking_cycle"], min_names=6)
+    )
+
+
+@eda_check(
+    link="failure:post_2021",
+    implication="(2c) the within-class carry differences are smaller from 2021 on",
+    refuted_if="the median over classes of the within-class IQR of the score, post_2021 over earlier months, is 1.0 or more",
+)
+def wc_dispersion_after_2021(ctx):
+    x = wc(ctx)
+    s = ctx.score.loc[x.w.index, x.roots].where(x.w.notna())
+    cls = pd.Series(ctx.classes)[x.roots]
+    flag = ctx.in_state["post_2021"].reindex(s.index).fillna(False).astype(bool)
+    ratios = {}
+    for c in cls.unique():
+        sub = s[cls[cls == c].index]
+        iqr = (sub.quantile(0.75, axis=1) - sub.quantile(0.25, axis=1))[
+            sub.notna().sum(axis=1) >= 2
+        ]
+        f = flag.reindex(iqr.index)
+        ratios[c] = _r(float(iqr[f].median() / iqr[~f].median()))
+    med = float(np.median([v for v in ratios.values() if v is not None]))
+    return Outcome(
+        "holds" if med < 1 else "refuted",
+        {"median_ratio": _r(med), "by_class": ratios, "months_post": int(flag.sum())},
+        f"median ratio over classes {med:.2f}",
+    )
+
+
+def wc_report(ctx) -> dict:
+    """The §2c reported items and the power read by the rule written there."""
+    x = wc(ctx)
+    pooled = pd.Series(
+        {t: rank_corr(x.w.loc[t], ctx.score.loc[t]) for t in x.w.index}
+    ).dropna()
+    cls = pd.Series(ctx.classes)[x.roots]
+    n_by_class = x.w.notna().T.groupby(cls).sum().T
+    full = {
+        c: _r(float((n_by_class[c] == (cls == c).sum()).mean())) for c in cls.unique()
+    }
+    b = wc_bets(ctx)["bets_within_class"]
+    t_w = int(len(x.w.loc[: pd.Period("2025-09", "M")]))
+    b_eq = b * t_w / TABLE_PERIODS
+    table = next(
+        (u for u, v in sorted(TABLE_BETS.items(), key=lambda kv: -kv[1]) if b_eq >= v),
+        "track_a",
+    )
+    return {
+        "rank_corr_with_pooled_score": _r(float(pooled.median())),
+        "roots_per_month": {
+            "median": float(x.w.notna().sum(axis=1).median()),
+            "min": int(x.w.notna().sum(axis=1).min()),
+            "max": int(x.w.notna().sum(axis=1).max()),
+        },
+        "classes_per_month_median": float((n_by_class > 0).sum(axis=1).median()),
+        "share_of_months_class_full": full,
+        "power_rule": {
+            "bets_within_class": _r(b, 2),
+            "months_T_w": t_w,
+            "table_periods": TABLE_PERIODS,
+            "bets_equivalent": _r(b_eq, 2),
+            "table": table,
+            "below_smallest": bool(b_eq < TABLE_BETS["track_a"]),
+        },
+    }

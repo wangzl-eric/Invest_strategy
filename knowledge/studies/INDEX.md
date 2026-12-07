@@ -230,8 +230,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_cross_asset_carry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-067 mechanism hold up in the data, link by link?
-- **Verdict**: chain supported on 32 scoreable roots of 39; the pooled read stays 0.175; ranking within asset class gives 15.96 weekly bets (theme104 line 10.49, read 0.250) but keeps 22% of the current score; recommend narrow (a within-class carry score, a new spec definition the lead decides)
-- **Next step**: lead decides narrow (within-class carry) or close; futures specs still wait for a free live source
+- **Verdict**: G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close
+- **Next step**: lead decides close (or keeps the card open); it reopens with more independent bets (non-US futures) or a longer history, and a free live source
 
 | Input | From | Check |
 |---|---|---|
