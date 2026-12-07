@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G67 (researcher afml-etf-meta, theme event-flows) — IDEA-075 macro-announcement days carded and EDA concluded: VIX falls over every kind of announcement session, three training looks positive (all t 2.36, FOMC t 2.86, 2015-2021 t 1.87), pressure link short of its line; recommendation spec, lead decides; no trial
 # 2026-12-07: RF-TEAM G62 (researcher event-flows) — IDEA-074 Treasury auction cycle: card, EDA plan before any data, EDA concluded (recommendation spec); three P7 looks (ledger 32-34), no screen, no trial
 # 2026-12-07: RF-TEAM G48 (researcher afml-etf-meta) — the AFML pipeline as the shared package alpha_research/backtests/afml (38 known-answer tests); G46's seeded subset re-run on it is identical row for row and G46's reads rebuild exactly; no trial
 # 2026-12-07: RF-TEAM G57 (researcher afml-etf-meta) — afml-etf-meta strategy track closes: close memo and share report (G49, G50, G52, G55, G46; real vs synthetic on every line), theme.yaml closed with no card (IDEA-073/074 released); no new run, no look, no trial
@@ -3807,3 +3808,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Synthetic worlds only: no real forward return paired with a score; no look, no screen, no trial, no card.
 - Files: `alpha_research/backtests/afml/*`, `tests/unit/test_afml_pipeline.py`, `alpha_research/research/themes/afml-etf-meta/{build_g48.md, rerun_g48.py}`, `docs/guides/afml_pipeline.md`, `CLAUDE.md`, `docs/repo_layout.md`.
 - Status: COMPLETE (PR open, stacked on #224; the lead merges)
+
+### 2026-12-07 — RF-TEAM G67: IDEA-075 card and EDA, macro-announcement days across the core ETFs (researcher afml-etf-meta; theme event-flows; no trial)
+- Why: the lead's G67, the second event-flow card (DX92 direction "事件与机械资金流"), candidate (a): the premium for holding risky assets through scheduled FOMC, CPI and payroll releases (Savor & Wilson 2013; Lucca & Moench 2015; Kurov, Wolfe & Gilbert 2021).
+- Card: IDEA-075 with thesis (risk premium; five failure conditions), breadth from the calendar alone (688 announcement sessions and 53,740 day x ETF pairs to 2021-12-31), written prior (0.04 sd per session, IC 0.013), lead power 0.374 at n_trials 11, live sources, not-a-repeat check; theme event-flows.
+- EDA (plan committed 91d13a6 before any data; code 11d3674 before the looks): VIX falls over every kind of announcement session (FOMC -2.2%, t -3.6); rates ETFs 1.2-1.4 times as volatile on announcement days, equity only 1.04; first-component share +0.02 (line +0.03). P7-1 all announcements 0.07 sd, t 2.36; P7-2 FOMC 0.18 sd, t 2.86; P7-3 2015-2021 0.09 sd, t 1.87 (ledger rows 35-37, train to 2021-12-31). Power at the prior 0.33. P8: 35% of FOMC sessions in the month-end window, 33-35% of announcement sessions in IEF's and TLT's pre-auction windows (IDEA-074). DX38: 44 of 104 hold-free (counts only).
+- Verdict: inconclusive by the plan's rule (pressure link short of its line), the premium itself there; recommendation spec on the 30 hold-free equity and commodity ETFs with a month-end control; the lead decides.
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/event-flows/theme.yaml`, `alpha_research/research/STRATEGY_TRACKER.md`
+- Status: COMPLETE (PR open, stacked on #228; the lead merges)

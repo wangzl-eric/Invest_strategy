@@ -1,0 +1,521 @@
+[
+  {
+    "check": "announcement_risk_is_large",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "equity": {
+        "FOMC": {
+          "ratio": 1.059,
+          "band95": [
+            0.976,
+            1.146
+          ],
+          "n_sessions": 205,
+          "n_pairs": 12745
+        },
+        "CPI": {
+          "ratio": 1.017,
+          "band95": [
+            0.947,
+            1.089
+          ],
+          "n_sessions": 309,
+          "n_pairs": 19211
+        },
+        "NFP": {
+          "ratio": 1.039,
+          "band95": [
+            0.953,
+            1.147
+          ],
+          "n_sessions": 309,
+          "n_pairs": 19189
+        },
+        "any": {
+          "ratio": 1.036,
+          "band95": [
+            0.979,
+            1.093
+          ],
+          "n_sessions": 807,
+          "n_pairs": 50090
+        }
+      },
+      "rates": {
+        "FOMC": {
+          "ratio": 1.278,
+          "band95": [
+            1.142,
+            1.403
+          ],
+          "n_sessions": 205,
+          "n_pairs": 1453
+        },
+        "CPI": {
+          "ratio": 1.205,
+          "band95": [
+            1.093,
+            1.317
+          ],
+          "n_sessions": 309,
+          "n_pairs": 2188
+        },
+        "NFP": {
+          "ratio": 1.419,
+          "band95": [
+            1.304,
+            1.523
+          ],
+          "n_sessions": 309,
+          "n_pairs": 2184
+        },
+        "any": {
+          "ratio": 1.302,
+          "band95": [
+            1.221,
+            1.378
+          ],
+          "n_sessions": 807,
+          "n_pairs": 5700
+        }
+      },
+      "credit": {
+        "FOMC": {
+          "ratio": 1.159,
+          "band95": [
+            0.952,
+            1.409
+          ],
+          "n_sessions": 205,
+          "n_pairs": 1086
+        },
+        "CPI": {
+          "ratio": 1.08,
+          "band95": [
+            0.886,
+            1.27
+          ],
+          "n_sessions": 309,
+          "n_pairs": 1636
+        },
+        "NFP": {
+          "ratio": 1.294,
+          "band95": [
+            0.904,
+            1.804
+          ],
+          "n_sessions": 309,
+          "n_pairs": 1635
+        },
+        "any": {
+          "ratio": 1.161,
+          "band95": [
+            0.948,
+            1.427
+          ],
+          "n_sessions": 807,
+          "n_pairs": 4259
+        }
+      },
+      "commodity": {
+        "FOMC": {
+          "ratio": 1.034,
+          "band95": [
+            0.94,
+            1.14
+          ],
+          "n_sessions": 205,
+          "n_pairs": 1376
+        },
+        "CPI": {
+          "ratio": 0.934,
+          "band95": [
+            0.867,
+            1.0
+          ],
+          "n_sessions": 309,
+          "n_pairs": 2077
+        },
+        "NFP": {
+          "ratio": 1.06,
+          "band95": [
+            0.967,
+            1.159
+          ],
+          "n_sessions": 309,
+          "n_pairs": 2071
+        },
+        "any": {
+          "ratio": 1.01,
+          "band95": [
+            0.96,
+            1.064
+          ],
+          "n_sessions": 807,
+          "n_pairs": 5400
+        }
+      }
+    },
+    "note": "rates > 1.1 on CPI and payrolls, equity > 1 on FOMC and CPI?",
+    "error": null,
+    "seconds": 0.47
+  },
+  {
+    "check": "news_is_systematic",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "n_etfs": 50,
+      "sessions_on": 617,
+      "sessions_off": 4350,
+      "pc1_share_on": 0.596,
+      "pc1_share_off": 0.577,
+      "diff": 0.02,
+      "diff_band95": [
+        -0.011,
+        0.05
+      ],
+      "effective_n_on": 2.68,
+      "effective_n_off": 2.88,
+      "by_class": {
+        "equity": {
+          "n_etfs": 43,
+          "pc1_on": 0.69,
+          "pc1_off": 0.662
+        },
+        "rates": {
+          "n_etfs": 5,
+          "pc1_on": 0.851,
+          "pc1_off": 0.805
+        }
+      }
+    },
+    "note": "first-component share higher by 0.03 or more?",
+    "error": null,
+    "seconds": 0.57
+  },
+  {
+    "check": "vix_builds_and_resolves",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "FOMC": {
+        "event_session_pct": -2.216,
+        "event_t": -3.63,
+        "pre_session_pct": 0.184,
+        "pre_t": 0.36,
+        "n_events": 205
+      },
+      "CPI": {
+        "event_session_pct": -1.19,
+        "event_t": -2.89,
+        "pre_session_pct": 0.374,
+        "pre_t": 0.83,
+        "n_events": 309
+      },
+      "NFP": {
+        "event_session_pct": -1.703,
+        "event_t": -4.11,
+        "pre_session_pct": 0.335,
+        "pre_t": 0.8,
+        "n_events": 309
+      },
+      "n_sessions": 6473
+    },
+    "note": "FOMC fall with t \u2264 \u22122, no fall before?",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_1_all_announcements",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "slope": 0.0003472687358474229,
+      "t": 2.3594593428650747,
+      "p_value": 0.009150793100994925,
+      "ic_mean": 0.021704119306511026,
+      "n": 428625,
+      "n_dates": 5536,
+      "n_etfs": 104,
+      "bh_adjusted_p": 0.01830158620198985,
+      "ledger_id": 35
+    },
+    "note": "slope > 0 with one-sided p \u2264 0.05",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_2_fomc",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "slope": 0.0008958959315776554,
+      "t": 2.8644064524632094,
+      "p_value": 0.0020889576940687662,
+      "ic_mean": 0.02519797898406763,
+      "n": 389092,
+      "n_dates": 5023,
+      "n_etfs": 104,
+      "bh_adjusted_p": 0.006266873082206299,
+      "ledger_id": 36
+    },
+    "note": "slope > 0 with one-sided p \u2264 0.05",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_3_since_2015",
+    "link": "failure:post_2021",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "slope": 0.0004495809609484868,
+      "t": 1.8721134398883614,
+      "p_value": 0.03059545550071174,
+      "ic_mean": 0.02886333507825525,
+      "n": 182327,
+      "n_dates": 1762,
+      "n_etfs": 104,
+      "bh_adjusted_p": 0.050992425834519566,
+      "ledger_id": 37
+    },
+    "note": "slope > 0 with one-sided p \u2264 0.05",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "score_shape_and_costs",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_score_1_median": 0.124,
+      "share_score_1_min_max": [
+        0.123,
+        0.125
+      ],
+      "round_trips_per_year_median": 31.0,
+      "round_trips_per_year_min_max": [
+        28,
+        32
+      ],
+      "back_to_back_sessions": 24,
+      "prior_effect_bp_at_8pct_target": 2.02,
+      "breakeven_by_class": {
+        "equity": {
+          "n": 77,
+          "above_1bp": 77,
+          "breakeven_bp_median": 2.41,
+          "breakeven_bp_min_max": [
+            1.26,
+            5.26
+          ]
+        },
+        "rates": {
+          "n": 9,
+          "above_1bp": 2,
+          "breakeven_bp_median": 0.45,
+          "breakeven_bp_min_max": [
+            0.15,
+            2.67
+          ]
+        },
+        "credit": {
+          "n": 8,
+          "above_1bp": 2,
+          "breakeven_bp_median": 0.8,
+          "breakeven_bp_min_max": [
+            0.09,
+            1.22
+          ]
+        },
+        "commodity": {
+          "n": 10,
+          "above_1bp": 10,
+          "breakeven_bp_median": 2.85,
+          "breakeven_bp_min_max": [
+            1.61,
+            5.5
+          ]
+        }
+      }
+    },
+    "note": "break-even above 1 bp a side for most equity ETFs?",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "power_at_prior",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "sample": "2000-01-03 to 2021-12-31",
+      "n_dates": 5536,
+      "draws": 200,
+      "null_t_p5_p50_p95": [
+        -1.33,
+        0.11,
+        1.78
+      ],
+      "null_reject_rate": 0.065,
+      "planted_t_p5_p50_p95": [
+        -0.19,
+        1.29,
+        3.1
+      ],
+      "detection_P7_1": 0.33
+    },
+    "note": "detection at one-sided 5%",
+    "error": null,
+    "seconds": 27.26
+  },
+  {
+    "check": "noise_in_high_vol",
+    "link": "failure:high_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "equity": {
+        "sd_in_bp": 276.3,
+        "sd_out_bp": 139.9,
+        "ratio": 1.97,
+        "prior_effect_share_of_sd_in": 0.0183,
+        "prior_effect_share_of_sd_out": 0.0361
+      },
+      "rates": {
+        "sd_in_bp": 92.9,
+        "sd_out_bp": 65.9,
+        "ratio": 1.41,
+        "prior_effect_share_of_sd_in": 0.0126,
+        "prior_effect_share_of_sd_out": 0.0177
+      },
+      "credit": {
+        "sd_in_bp": 130.3,
+        "sd_out_bp": 49.1,
+        "ratio": 2.65,
+        "prior_effect_share_of_sd_in": 0.0124,
+        "prior_effect_share_of_sd_out": 0.0329
+      },
+      "commodity": {
+        "sd_in_bp": 238.9,
+        "sd_out_bp": 184.4,
+        "ratio": 1.3,
+        "prior_effect_share_of_sd_in": 0.0245,
+        "prior_effect_share_of_sd_out": 0.0318
+      },
+      "announcement_sessions_in_high_vol": 164
+    },
+    "note": "equity ratio 1.5 to 2.5?",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "fomc_news_at_zlb",
+    "link": "failure:zero_rates",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside_zero_rates": {
+        "ratio": 1.0,
+        "band95": [
+          1.0,
+          2.0
+        ],
+        "median_abs_bp_fomc": 2.0,
+        "median_abs_bp_none": 2.0,
+        "n_fomc": 73
+      },
+      "outside_zero_rates": {
+        "ratio": 1.67,
+        "band95": [
+          1.33,
+          1.67
+        ],
+        "median_abs_bp_fomc": 5.0,
+        "median_abs_bp_none": 3.0,
+        "n_fomc": 132
+      }
+    },
+    "note": "lower inside zero_rates?",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "bear_share",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "equity_bear": {
+        "share_of_announcement_sessions": 0.099,
+        "share_of_all_sessions": 0.097
+      },
+      "high_vol": {
+        "share_of_announcement_sessions": 0.206,
+        "share_of_all_sessions": 0.199
+      }
+    },
+    "note": "10% to 25%?",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "risk_by_class",
+    "link": "failure:asset_class",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "sd_ratio": {
+        "equity": {
+          "FOMC": 1.059,
+          "CPI": 1.017,
+          "NFP": 1.039
+        },
+        "rates": {
+          "FOMC": 1.278,
+          "CPI": 1.205,
+          "NFP": 1.419
+        },
+        "credit": {
+          "FOMC": 1.159,
+          "CPI": 1.08,
+          "NFP": 1.294
+        },
+        "commodity": {
+          "FOMC": 1.034,
+          "CPI": 0.934,
+          "NFP": 1.06
+        }
+      },
+      "pair_share": {
+        "equity": 0.765,
+        "rates": 0.087,
+        "credit": 0.065,
+        "commodity": 0.083
+      }
+    },
+    "note": "rates react to CPI and payrolls?",
+    "error": null,
+    "seconds": 0.01
+  }
+]
