@@ -1,0 +1,200 @@
+[
+ {
+  "n": 1,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "re-read, not a look",
+  "what": "G49's meta-models at G49's settings (HGB d3, logistic C 1), both primaries: out of sample 2006-2021 as recorded by G49, plus in-sample and shuffled-label reads",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 2,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "trend, hgb d1: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 3,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "trend, hgb d2: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 4,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "trend, hgb d5: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 5,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "trend, hgb d8: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 6,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "trend, logistic C0.01: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 7,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "trend, logistic C100: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 8,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "reversion, hgb d1: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 9,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "reversion, hgb d2: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 10,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "reversion, hgb d5: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 11,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "reversion, hgb d8: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 12,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "reversion, logistic C0.01: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 13,
+  "time_sgt": "2026-12-07 08:59",
+  "goal": "G59",
+  "kind": "diagnostic look",
+  "what": "reversion, logistic C100: out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "6e7214434c8439b03bc2eb019826b27e10bcab6b"
+ },
+ {
+  "n": 14,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "re-read, not a look",
+  "what": "G49's 7 features at G49's settings, both primaries and models: re-fit as G63's baseline, checked against G59's rows",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ },
+ {
+  "n": 15,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "diagnostic look",
+  "what": "trend, hgb d3 + family A (7 features): out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ },
+ {
+  "n": 16,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "diagnostic look",
+  "what": "trend, logistic C1 + family A (7 features): out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ },
+ {
+  "n": 17,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "diagnostic look",
+  "what": "reversion, hgb d3 + family A (7 features): out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ },
+ {
+  "n": 18,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "diagnostic look",
+  "what": "reversion, logistic C1 + family A (7 features): out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ },
+ {
+  "n": 19,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "diagnostic look",
+  "what": "trend, hgb d3 + family B (6 features): out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ },
+ {
+  "n": 20,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "diagnostic look",
+  "what": "trend, logistic C1 + family B (6 features): out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ },
+ {
+  "n": 21,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "diagnostic look",
+  "what": "reversion, hgb d3 + family B (6 features): out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ },
+ {
+  "n": 22,
+  "time_sgt": "2026-12-07 10:17",
+  "goal": "G63",
+  "kind": "diagnostic look",
+  "what": "reversion, logistic C1 + family B (6 features): out-of-sample within-side AUC 2006-2021 (yearly walk-forward); changes no verdict, no card may cite it",
+  "data_to": "2021-12-31",
+  "commit": "978c6efa99805de6771945ee4faf9bfc3336400b"
+ }
+]
