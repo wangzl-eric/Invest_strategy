@@ -19,7 +19,7 @@ from PIL import Image
 from alpha_research.research_pack import plots
 from alpha_research.research_pack.stages import StageStore
 from alpha_research.signals.evaluate import cost_label
-from alpha_research.signals.report import baseline_rule_cells
+from alpha_research.signals.report import baseline_rule_cells, rule_set_3_cost_lines
 
 
 def _save_png(fig, path: Path) -> None:
@@ -248,6 +248,7 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         "|---|---|---|---|",
         *_book_rows(battery["portfolios"]),
         "",
+        *rule_set_3_cost_lines(battery),
         "![cumulative](report_assets/cumulative.png)",
         "",
         *native_section(store, assets),

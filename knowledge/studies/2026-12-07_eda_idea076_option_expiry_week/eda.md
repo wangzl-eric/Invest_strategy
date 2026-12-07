@@ -1,0 +1,169 @@
+# EDA — IDEA-076 option-expiration weeks across the core ETFs
+
+*2026-12-07, researcher event-flows, plan goal G72. Plan: `eda_plan.md` (committed and pushed before
+any data run, 8679591). Checks: `checks.py` → `eda_results.json`; panels: `run_panels.py` →
+`data/panels.json`, `eda_assets/`. Descriptive data to 2025-09-30; no P7 look was run (§7).*
+
+## 1. Economic logic
+
+End users buy index and equity puts; option market makers sell them and hedge by holding short
+positions in the underlying. As the month's options run out of the money into the third-Friday
+expiration, their deltas fall to zero and the market makers must buy back those hedges whatever the
+price; after expiration the next month's positions are hedged again with sales. A rule-bound flow on
+a contract calendar: buying in the expiration week, selling in the week after. Stivers & Sun (2013)
+find it in S&P 100 stocks with heavy option activity, with implied volatility falling over the week.
+The card asks whether it reaches the 77 core equity ETFs at the screen's next-open fill.
+
+What we could and could not see: option open interest by holder type is not free, so the "who" link
+is read through ETF share volume on expiration days, a proxy; the hedges themselves trade in stocks,
+futures and the options, not only in the ETF.
+
+## 2. Implications: results
+
+| check | link | result | key numbers |
+|---|---|---|---|
+| `expiry_day_volume` | who | undecided | median equity ETF: expiration-day volume / other Fridays 1.02 (monthly only 0.98, quarterly 1.09); 65% of ETFs above 1; by year 0.79 to 1.16 |
+| `expiry_week_volume` | pressure | **holds** | expiration week / week after 1.06 (77% of ETFs above 1); 1.07, 1.05, 1.07 in 2000-11, 2012-21, 2022-25.09 |
+| `vix_falls_in_expiry_week` | trace | undecided | VIX log change over W −0.52%, over A +0.23%; difference −0.75%, $t$ −0.66 (309 months); 2012-21 −2.1% ($t$ −1.03); 2022-25.09 +3.0% ($t$ 1.17) |
+| `vol_damped_in_expiry_week` | trace | undecided | sd in W / sd in A 1.02 (90% band 0.97 to 1.08); 2000-11 1.09, 2012-21 0.96, 2022-25.09 1.07 |
+| `p7_1_cycle_open_to_open` | returns | not run (§7) | — |
+| `p7_2_cycle_close_to_close` | returns | not run (§7) | — |
+| `p7_3_weekly_options_era` | failure:post_2021 | not run (§7) | — |
+| `score_shape_and_costs` | returns | **refuted** | +1 / 0 / −1 shares 23% / 53% / 24%; 24 position changes a year; prior gap 25.7 bp a year at the 8% target; trading cost 37.6 bp a year at the flat 5 bp, 26.1 bp at the measured cost (median equity ETF 3.47 bp, 2000-2025) |
+| `power_at_prior` | returns | holds (as a check of the test; it shows the test is weak) | P7-1 detection 0.055 at $\delta = 0$, **0.13** at the prior 0.017, 0.35 at 0.05; cost-aware book detection 0.04 (5 bp) / 0.05 (measured) at the prior, 0.085 / 0.13 at 0.05 |
+| `noise_to_gap` | failure:high_vol | holds | daily sd 2.2 times higher inside `high_vol` (270 against 121 bp); the source's 2 bp a day is 0.7% of a daily sd inside, 1.7% outside |
+| `bear_share_of_weeks` | failure:equity_bear | holds | 10% of W sessions in `equity_bear` (base 9.7%); VIX rises over W relative to A inside (+6.3%), falls outside (−1.4%), 25 bear months |
+| `post_2021_share` | failure:post_2021 | undecided | 45 expirations after 2021; expiration-day volume ratio 1.01 (2012-21) against 1.03 (2022-25.09): no dilution seen in ETF volume |
+| `dealer_sign_unobserved` | failure:dealer_sign | not measurable | expiration-day volume ratio by dollar-volume tercile: low 1.00, mid 1.00, high 1.06 |
+| `non_equity_classes` | failure:non_equity | undecided | expiration-day volume ratio: equity 1.02, rates 0.92, credit 0.97, commodity 1.00; sd ratio W/A 1.02, 1.06, 1.10, 1.04 |
+| `power_quarterly_post_hoc` | returns (post hoc) | refuted | quarterly expirations only: P7-1 detection 0.075 at 0, 0.12 at the prior, **0.17** at 0.05, 0.43 at 0.10 |
+
+**Intuition, one line each (DX85).** *Volume ratio:* if dealers and index funds crowd into the
+expiration close, the ETF should trade more that day than on an ordinary Friday; 1.02 means 2% more,
+which is nothing next to the 9% more on quarterly expirations, when index funds rebalance. *VIX over
+the week:* if the expiring risk is released, implied volatility should fall over the week; it fell
+0.75% more than in the following week, inside its noise ($t$ −0.66). *Realised volatility ratio:* if
+market makers are long gamma near expiry, they sell rallies and buy dips and the week is calmer; at
+1.02 it is not calmer. *Power at the prior:* with the effect we expect, a test that would flag it at
+5% flags it only 13 times in 100 runs; flipping a coin weighted 5% flags it 5 times.
+
+## 3. Standard panels
+
+- **P1.** 309 expirations from 2000-01 to 2025-09, 9 to 12 a year (2000 starts in January, 2025 stops
+  in September), 302 on a Friday and 7 moved to Thursday by Good Friday (2000-04-20, 2003-04-17,
+  2008-03-20, 2011-04-21, 2014-04-17, 2019-04-18, 2025-04-17). W has 5 sessions in 271 months and 4
+  in 38 (a Monday holiday); A always has 5. The expiration day falls on the 16th to the 22nd. No
+  duplicate return rows; the audit's zero-return days (for example 21 for SPY, 483 for SHY) are
+  ordinary flat sessions, not sentinels. The score's ACF is the calendar's: lag 1 0.70, lag 5
+  −0.49, lag 21 0.35. VIXCLS covers every session.
+- **P4.** The W and A shares are the same inside and outside every regime (`high_vol` 19% of +1 and
+  of −1 sessions against a base of 19%; `equity_bear` 9% / 8% / 9%; `zero_rates` 35%; `post_2021`
+  18%), so the score carries no regime tilt. Every owner event but one has an expiration within 14
+  days, as any monthly calendar would. The expiration-day volume ratio by year is in
+  `eda_assets/expiry_day_volume.png`: it moves between 0.8 and 1.2 with no trend; the quarterly ratio
+  sits above it in most years.
+- **P8 overlap (the lead's question).** Against the equity score's common value: month-end window
+  (last 3 and first 2 sessions) correlation −0.21: no W session is in it, 26% of A sessions are (the
+  week after a late expiration reaches the month's last days); IDEA-075's announcement sessions
+  correlation +0.13: 16% of W sessions are announcement sessions against 15% of other sessions, all
+  from CPI (12.5% of W sessions are CPI days, 0.6% of A sessions), FOMC 4% of W, 3% of A;
+  IDEA-074's auction windows: any of the five Treasury buckets has a window open on 90% of every kind
+  of session, so the market-wide flag is uninformative (correlation 0.03); the overlap that matters
+  is bucket by bucket on the rates ETFs, outside this card's equity read. $R^2$ of the score on all
+  of these 0.07: the expiration cycle is its own calendar, with a CPI cluster in W and a month-end
+  tail in A. Figure: `eda_assets/p8_overlap.png`.
+- **Hold counts (DX38, counts only).** Equity 20 free, 57 with the 30-day hold; rates 9 / 0; credit
+  5 / 3; commodity 10 / 0. A week-long book could hold only the 20 free equity ETFs.
+
+## 4. Failure conditions
+
+- `high_vol`: noise doubles (2.2 times), so a fixed 2 bp gap is half as visible inside; 19% of
+  sessions.
+- `equity_bear`: VIX rises over the expiration week in bear months (+6.3% relative to the week
+  after), the opposite of the thesis, as puts expire in the money and are not unwound; 10% of W
+  sessions. Consistent with the thesis's failure condition, on 25 months.
+- `post_2021`: no sign in ETF volume that daily options thinned the monthly expiration (ratio 1.01 →
+  1.03); the VIX difference turned positive after 2021 (+3.0%, $t$ 1.17), in line with the
+  practitioner tallies the card cites. Not read on returns (no look).
+- `dealer_sign`: not measurable from free data; volume concentration on expiration days is only in
+  the most traded tercile (1.06), where option activity is largest.
+- `non_equity`: rates and credit ETFs trade less on expiration days than on other Fridays (0.92,
+  0.97); commodity 1.00.
+
+## 5. Spec choices
+
+None proposed. If the card were reopened with a powered design, the choices would be: the equity
+ETFs only, 20 free of the hold; the open-to-open label (the screen's fill); a CPI control (12.5% of
+W sessions are CPI days, which IDEA-075 reads as its own effect); the month-end window as a control
+for the week after.
+
+## 6. Prior and power
+
+The card's written prior: a gap of 0.017 daily sd between W and A (about 10 bp a week at index
+level), IC about 0.006; lead power 0.172 at n_trials 14 (the table overstates past 7 trials).
+
+The EDA's own read, at this score's shape, on the 45 equity ETFs live through 2006-2021 (3,994
+dates), shuffled whole dates with a planted gap (200 draws each):
+
+| planted gap $\delta$ (daily sd) | P7-1 detection | cost-aware book, flat 5 bp: detection / median net gap a year | measured costs: detection / median net gap a year |
+|---|---|---|---|
+| 0 | 0.055 | 0.00 / −35.0 bp | 0.00 / −23.1 bp |
+| 0.017 (prior) | **0.13** | 0.04 / −23.1 bp | 0.05 / −11.2 bp |
+| 0.05 (high end) | 0.35 | 0.085 / +39.1 bp | 0.13 / +50.9 bp |
+
+Post hoc, the narrower design (quarterly expirations only, 88 in training): detection 0.12 at the
+prior, 0.17 at 0.05, 0.43 at 0.10.
+
+*Intuition.* The book holds equity ETFs one week in four and must beat the same average exposure held
+every day. It changes position 24 times a year; at the 8% vol target that trades about 0.32 of a unit
+of notional each time, so the flat 5 bp costs about 35 bp a year and the measured costs (median 2.8
+bp over 2006-2021 for these ETFs) about 23 bp a year (the $\delta = 0$ row), while the prior gap earns
+about 26 bp a year by arithmetic (the simulated medians move by about 10 bp with draw noise).
+The measured cost turns the net gap from −23 to −11 bp a year at the prior, but it does not make the
+test see anything: detection stays at 0.05 for the book and 0.13 for P7-1. The cost rule (rule set
+3, the owner's decision) is not what limits this card; the size of the effect is.
+
+## 7. Predictive looks
+
+Predictive looks: 0
+
+None of the three declared looks was run. The decision was taken after `power_at_prior` was read
+(post hoc, 2026-12-07): at the prior effect P7-1 detects 0.13, the quarterly design 0.12, and even
+the high end of the prior range reaches only 0.35 and 0.17, below the theme's 0.20 line for the
+quarterly design and far below it at the prior for both. A look that cannot tell the prior from noise
+spends one of the card's three looks and adds a row to the `flow_positioning` family, which IDEA-074
+and IDEA-075 specs are corrected against, for no information. The trace rows the looks would rest on
+did not hold either (VIX $t$ −0.66, no damping of volatility). The three looks stay declared in the
+plan, unspent; if the lead wants them run, `run_looks.py P7-1` (and P7-2, P7-3) records them.
+
+*Post hoc notes (after the first data run, 2026-12-07; none changes a plan definition).* (1)
+`power_quarterly_post_hoc` was added after the first run (marked `post_hoc=True` in `checks.py`): the
+stop rule speaks of two attempts, and the quarterly expirations (with the S&P rebalance) are the only
+narrower design on these ETFs. (2) The question whether the trace survives the next-open fill (P7-1
+against P7-2) was not answered with data, since no look ran; by construction the expiration week is
+on a published calendar, so a position can be open at the week's first open, and the open-to-open
+label loses at most the overnight part of one session in five. (3) The measured cost in
+`score_shape_and_costs` is the median over 2000-2025 (3.47 bp), wider than G70's 2025 equity median
+(2.19 bp) because early years carry wider modelled spreads. (4) IDEA-074's overlap was read as a
+market-wide flag (any bucket's window open), as the plan wrote it; it is open on 90% of sessions and
+says nothing; a bucket-by-bucket read belongs to the rates ETFs, outside this card's equity scope.
+
+## 8. Conclusion
+
+Recommendation: close
+Reason: The pressure link holds (the expiration week trades 6% more than the week after) but neither trace link does (VIX falls only 0.75% more over the expiration week, $t$ −0.66, and the week is not calmer, ratio 1.02), and the read cannot be powered: at the card's prior the P7-1 statistic detects the effect 13 times in 100 and the narrower quarterly design 12 (17 at the high end), below the theme's 0.20 stop line after two attempts, while the score's own trading costs more than its prior gap at both the flat 5 bp and the G70 measured costs; no look was spent.
+Concluded: 2026-12-07
+Lead decision: close (lead, 2026-12-07)
+
+The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
+card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
+two sentences of reason, and the date. The research lead writes the decision at the next shift
+(owner decision DX54), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
+`conditioner` decision goes in the daily digest, and the owner can overrule it.
+
+**Close memo (the theme's stop rule).** IDEA-076 closes because the option-expiration cycle on
+ETFs is too small to measure here: about 10 bp a week at index level in the literature's era, with a
+daily noise of 120 bp, on only 264 independent expiration weeks in training. The stock-level effect
+Stivers & Sun found needs single stocks with option activity, which the screen does not trade. What
+would reopen it: option open interest by holder type (to size the hedge flow each month, turning a
+calendar dummy into a measured flow), or a universe of single stocks. Neither is free.

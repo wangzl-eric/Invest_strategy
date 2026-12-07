@@ -353,6 +353,7 @@ def screen(
                 eval_frames,
                 research_clock=research_clock,
                 cost_bps=result["cost_bps_one_way"],
+                rules=cfg.screen_rules(manifest.gate_rules),
             )
         )
     except Exception as exc:  # noqa: BLE001 — a display line never fails a screen

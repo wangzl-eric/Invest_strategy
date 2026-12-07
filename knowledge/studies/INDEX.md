@@ -10,6 +10,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
 | [EDA: IDEA-075 macro-announcement days across the core ETFs](2026-12-07_eda_idea075_macro_announcement_days/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea075_macro_announcement_days/eda.md) | [IDEA-075](../reports/IDEAS.md#idea-075) |
+| [EDA: IDEA-076 option-expiration week in the core ETFs](2026-12-07_eda_idea076_option_expiry_week/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea076_option_expiry_week/eda.md) | [IDEA-076](../reports/IDEAS.md#idea-076) |
+| [EDA: IDEA-077 turn of the month in the core ETFs](2026-12-07_eda_idea077_turn_of_month/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea077_turn_of_month/eda.md) | [IDEA-077](../reports/IDEAS.md#idea-077) |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
@@ -94,6 +96,36 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | 104 core ETFs daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 | VIXCLS and DGS2 | lake `fred/macro/global/native` | signed-off |
 | US Treasury auction results (redundancy only) | lake `official/auctions/us_treasury/native` | signed-off |
+
+## EDA: IDEA-076 option-expiration week in the core ETFs
+
+`2026-12-07_eda_idea076_option_expiry_week` · complete · data to 2025-09-30
+
+- **Question**: Do option market makers' hedges around the monthly expiration leave a higher expiration-week and lower following-week return in equity ETFs, link by link, and does it survive the screen's next-open fill?
+- **Verdict**: Not powered: expiration-week volume 1.06 times the week after, but VIX falls only 0.75% more (t -0.66) and the week is not calmer (1.02); P7-1 power 0.13 at the prior and 0.12 for the quarterly design, below the 0.20 stop line after two attempts; costs exceed the prior gap at 5 bp and at measured costs; recommendation close; no look spent
+- **Next step**: the lead decides on eda.md section 8 (recommendation close); the three declared looks stay unspent
+
+| Input | From | Check |
+|---|---|---|
+| 104 core ETFs daily bars (open, close, total-return index, volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| VIXCLS | lake `fred/macro/global/native` | signed-off |
+| FOMC, CPI and payroll release dates (P8 only) | lake `official/events/us_macro/native` | signed-off |
+| US Treasury auction results (P8 only, IDEA-074's windows) | lake `official/auctions/us_treasury/native` | signed-off |
+
+## EDA: IDEA-077 turn of the month in the core ETFs
+
+`2026-12-07_eda_idea077_turn_of_month` · complete · data to 2025-09-30
+
+- **Question**: Do month-end cash needs and turn-of-month inflows leave a lower pre-turn and higher turn-window return in equity ETFs, link by link, and does it survive the screen's next-open fill?
+- **Verdict**: Not powered: no chain link holds (month-end funding +1.5 bp t 1.09; equity turn volume 0.998; 10-year yield up before the turn by 0.2 bp a session t 1.16; VIX t -0.19); P7-1 power 0.185 at the prior and P7-3 0.17, below the plan's 0.20 line; the score covers its costs at 5 bp, at measured costs and at set 3's 2 bp-floor cost; recommendation close; no look spent
+- **Next step**: the lead decides on eda.md section 8 (recommendation close); the three declared looks stay unspent
+
+| Input | From | Check |
+|---|---|---|
+| 104 core ETFs daily bars (open, close, total-return index, volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| DFF, DGS10 and VIXCLS (read PIT) | lake `fred/macro/global/native` | signed-off |
+| FOMC, CPI and payroll release dates (P8 only) | lake `official/events/us_macro/native` | signed-off |
+| US Treasury auction results (P8 only, IDEA-074's windows) | lake `official/auctions/us_treasury/native` | signed-off |
 
 ## AFML meta-label on 104 core ETFs: richer features and stronger primaries
 

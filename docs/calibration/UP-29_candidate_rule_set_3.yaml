@@ -1,0 +1,48 @@
+# 2026-12-07: UP-29 (owner decision DX95) — CANDIDATE screen rule set 3. NOT IN FORCE.
+#
+# The gate_rules block as the config PR would enter it in
+# alpha_research/research/factory/factory_config.yaml (owner-only; nobody merges that PR
+# until the owner says so). Used here only to judge simulated runs:
+#
+#   python -m alpha_research.planted run --name up29_set3_ts --seed 29261207 --stages screen \
+#       --rules docs/calibration/UP-29_candidate_rule_set_3.yaml --scopes time_series ...
+#   python -m alpha_research.planted rule-set-power --rule-set 3 --names up29_set3_ts up29_set3_xs \
+#       --rules docs/calibration/UP-29_candidate_rule_set_3.yaml \
+#       --out docs/calibration/UP-29_rule_set_3_screen_power.md
+#
+# Sets 2 (screen and review) are copied from the config unchanged. Set 3 keeps every set-2
+# gate value and changes only how the books are costed (DX95): a no-trade band of 25% of an
+# equal slot on every costed book, each ETF's measured one-way cost (2 bp floor, 5 bp for an
+# ETF missing from the table), and a 2x cost line shown in the report and never gated.
+gate_rules:
+  screen:
+    current: 3
+    sets:
+      2:
+        time_series_baseline_rule: spanning_joint
+        time_series_spanning_min_tstat: 1.645
+        ic_tstat_method: newey_west_andrews
+        nonoverlap_tstat_min: 1.282
+      3:
+        # the gates of set 2, value for value
+        time_series_baseline_rule: spanning_joint
+        time_series_spanning_min_tstat: 1.645
+        ic_tstat_method: newey_west_andrews
+        nonoverlap_tstat_min: 1.282
+        # DX95 (1): no-trade band, b_t = 0.25 / n_t on every costed book; books start flat
+        no_trade_band: 0.25
+        # DX95 (2): each ETF's measured one-way cost from the dated table
+        # (alpha_research/backtests/costs/tables/), never below 2 bp; 5 bp when missing
+        cost_model: etf_measured
+        cost_floor_bps: 2.0
+        cost_missing_bps: 5.0
+        # DX95 (3): the net results at twice the charged cost, shown, not gated
+        cost_stress_multiple: 2.0
+  review:
+    current: 2
+    sets:
+      2:
+        max_drawdown:
+          rule: relative_long_only
+          reference: benchmark
+          max_excess_drawdown: -0.10

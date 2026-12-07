@@ -100,10 +100,10 @@ In one line each (DX85 intuition, real numbers):
 Scope time series, read within each ETF (fixed effects), horizon one session, daily rebalance, the
 score as carded (1 on the session before an announcement session). For a spec, four questions the
 EDA leaves to the lead:
-1. **Universe.** 60 of the 104 carry the 30-day hold (DX38; counts only: 57 equity, 3 credit), so a
-   one-session book can hold 44: 20 equity, 10 commodity, 9 rates, 5 credit. Costs leave equity and
-   commodity (break-even 1.3 to 5.5 bp a side); rates and credit mostly below 1 bp. A spec on the
-   30 free equity and commodity ETFs is the tradable form.
+1. **Universe.** 60 of the 104 carry the 30-day hold (DX38; counts only, totals only), so a
+   one-session book can hold 44, 30 of them among the 87 equity and commodity ETFs. Costs leave
+   equity and commodity (break-even 1.3 to 5.5 bp a side); rates and credit mostly below 1 bp. A
+   spec on the 30 free equity and commodity ETFs is the tradable form.
 2. **Kinds.** FOMC sessions carry 2.6 times the all-announcement effect (0.18 against 0.07 sd); a
    spec on FOMC alone has 8 sessions a year (175 in training).
 3. **Month-end.** 35% of FOMC sessions sit in the turn-of-month window; a spec should read the score
@@ -154,7 +154,7 @@ the plan's one-session pre window, which is why `pre_t` is near zero; read as de
 Recommendation: spec
 Reason: The trace holds (VIX falls over every kind of announcement session, FOMC $t$ −3.6) and all three training-period looks are positive and significant (P7-1 $t$ 2.36, P7-2 FOMC $t$ 2.86, P7-3 2015–2021 $t$ 1.87), while the pressure link only reached two thirds of its line (first-component share +0.02 against +0.03) and equity announcement days are barely riskier than other days, so by the plan's rule the chain is inconclusive but the premium itself is there; one pre-registered spec on the 30 hold-free equity and commodity ETFs, with the month-end flag as a control and FOMC sessions as its own variant, is the test that settles it.
 Concluded: 2026-12-07
-Lead decision: pending
+Lead decision: spec (lead, 2026-12-07)
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or

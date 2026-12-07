@@ -2,10 +2,12 @@
 # Theme opened by the research lead on the owner's direction (DX92, 2026-12-07): event and mechanical
 # flows in ETFs. The researcher adds each new card here in the card's PR.
 # 2026-12-07: IDEA-075 added by researcher afml-etf-meta (plan goal G67), the theme's second researcher.
+# 2026-12-07: IDEA-076 added by researcher event-flows (plan goal G72).
+# 2026-12-07: IDEA-077 added by researcher event-flows (plan goal G73); IDEA-076 closed by the lead.
 # Check: python -m alpha_research.lead deliverable --theme event-flows --level final
 theme: event-flows
 researcher: event-flows
 opened: 2026-12-07
 status: open  # open | closed
 outcome: ""  # proposal | closed, set with the final deliverable
-cards: [IDEA-074, IDEA-075]
+cards: [IDEA-074, IDEA-075, IDEA-076, IDEA-077]

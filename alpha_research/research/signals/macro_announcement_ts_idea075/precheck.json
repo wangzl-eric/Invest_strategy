@@ -1,0 +1,71 @@
+{
+  "schema_version": 2,
+  "spec_path": "alpha_research/research/signals/macro_announcement_ts_idea075/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "macro_announcement_ts_idea075",
+  "spec_hash": "eba861d16856ac476bbbf654df838ec38f645b4e13c93bc20036238731c96b44",
+  "spec_sha256": "745071e99df42e7ac140764beb422b9d291f5ce3525146e127780cbd01663f2a",
+  "n_trials": 16,
+  "commit": "d760006bf6f23b3a3d3831c9094cf2bb65173305",
+  "pushed": true,
+  "checker_session": "spec-check-d02bc460-25e7-405e-b96a-9d438463b112",
+  "checked_at": "2026-12-07T07:58:59+00:00",
+  "status": "clear",
+  "findings": [
+    {
+      "item": "look_ahead",
+      "result": "ok",
+      "detail": "Inputs come only through the bundle: etf_bars (tr_index used only as the listed mask, alpha_research/signals/library/macro_announcement.py:189-195), macro_calendar (event_day, :68-81; each scheduled release dated SCHEDULE_LEAD_WEEKDAYS = 5 weekdays before it, unscheduled FOMC actions dropped, alpha_research/quant_data/research.py:252-295) and DTB3 for the evaluator's rf, which has a lag entry (alpha_research/quant_data/pit.py:91). No direct lake or API read; the only outside source is the exchange_calendars XNYS regular-holiday rules (:97-105), a published schedule, with ad hoc closures deliberately left out. The held spec's fault is fixed: the sessions after t now come from scheduled_sessions (weekdays less regular holidays, :84-94), and bundle.calendar (the bar dates) only says where a score is written (:108-128). The schedule's end depends on the last bar and last known release, but its content up to any date does not. No shift(-k), centred window, bfill or full-sample statistic; the month-end control (alpha_research/signals/library/auction_cycle.py:97-111) is weekday arithmetic on t+1 weekday; scores are returned unshifted. Registered @signal (signals list shows macro_announcement_window), example_params equal the spec's params exactly; tests/unit/test_signals_truncation.py -k macro_announcement: 3 passed (exit 0, --no-cov), tests/unit/test_macro_announcement_signal.py: 13 passed. Own check (scratch script, real macro calendar from the bundle, the XNYS sessions 2000-01-03..2025-09-30, synthetic bars of ones, no ETF returns read): at each of the 6,475 sessions the score with the bundle cut at that session equals the full-sample score, 0 rows differ; 635 window rows and 1,477 NaN rows (22.8%) after the control, as the header states."
+    },
+    {
+      "item": "look_ahead",
+      "result": "note",
+      "detail": "The five-weekday dating of scheduled releases is a fixed lead, not each release's real publication date. The header names the 2013 shutdown re-dating (payrolls of 2013-10-22 announced 2013-10-17) as the only one in the sample; with a window at most three weekdays before its release (two scheduled sessions, plus a release on a day off moving to the next session) the score at t never reads a release that had no date yet. That rests on the lake's scheduled flag and the header's account of re-dated releases, which this check did not audit release by release."
+    },
+    {
+      "item": "n_trials",
+      "result": "ok",
+      "detail": "Header (signal.yaml, n_trials block) names the variants and the arithmetic: universe {87, 104 core, the EDA's hold-free subset} x kinds {all three, FOMC alone} x month-end control {on, off} = 12, plus the EDA's three P7 looks (ledger rows 35-37, EDA_LOOK, family flow_positioning, confirmed by signals ledger --family flow_positioning) plus the held first spec d2c610967944 = 16 = declared n_trials. The ledger holds 10 flow_positioning rows (4 FAIL screens, IDEA-074's 3 looks, IDEA-075's 3 looks), as the header says; no earlier screen of IDEA-075, no fork or derived_from. The card and EDA section 6 wrote 11 (family rows); the spec explains why it counts this idea's variants instead, and 16 > 11."
+    },
+    {
+      "item": "thesis_match",
+      "result": "ok",
+      "detail": "Rule set 2 (gate_rules: 2). Horizon 1 session, daily rebalance, matches the card's one-session hold; scope time_series matches a claim about when to hold each ETF. The 87 names are exactly the core pool minus its 17 rates and credit buckets (config/universe/core_etfs.yaml, checked by bucket), and etf_bars ids equal target_universe. Labels are excess open-to-open returns from the t+1 open (alpha_research/signals/evaluate.py:111-116); window placement checked against them: FOMC (14:00) at t = D-1 gives open(D) to open(D+1), CPI and payrolls (08:30) at t = D-2 give open(D-1) to open(D), both holding the release. One-sign: score is 1 on a window, 0 otherwise, so a higher score predicts a higher return, as the thesis says. Baselines: equal_weight, inverse_vol, momentum_12_1 (quick_screen.must_beat_baselines); under rule set 2 the book's net alpha must clear HAC t > 1.645 against them jointly (spanning_joint), which is the drift control for a never-negative score that holds the market about 10% of sessions (VERDICT-014)."
+    },
+    {
+      "item": "thesis_match",
+      "result": "note",
+      "detail": "What the screen reads differs from what the evidence measured and from the tradable form, each with a written reason. (a) The EDA's looks and Savor & Wilson are close-to-close on the release day; for CPI and payrolls the spec's window is open(D-1) to open(D): it holds the overnight reaction and the pre-release session, and leaves out the release-day session, so it may hold only part of the premium the looks read (the header says so). (b) The EDA recommended its hold-free subset as the tradable form; the screen reads all 87 because a spec that names the subset would publish which ETFs carry the 30-day hold (DX38); a book would apply the hold at run time. (c) The card's sketch holds at an 8% vol target; the screen's book is unit gross across listed ETFs. None changes the sign or the question, but a PASS or FAIL here is about the 87-ETF open-to-open window, not the close-to-close announcement day or the tradable subset."
+    },
+    {
+      "item": "prior_power",
+      "result": "ok",
+      "detail": "Prior written with its source (header Prior block): 0.04 daily sd per window (range 0.02-0.10), the card's prior from Savor & Wilson's ~10 bp a day halved for decay (Kurov, Wolfe & Gilbert), weighted 77% equity, deliberately below the EDA looks' reads (P7-1 0.07, P7-2 0.18, P7-3 0.09 sd; EDA section 6 quoted). IC arithmetic checked: 0.04 x sqrt(0.127 x 0.873) = 0.013 with p = 635/4,998. Power written two ways: lead power --test screen --universe theme104 --scope time_series --ic 0.013 --n-trials 16 re-run here gives 0.374 from the UP-26 rule set 2 table (correct table for gate_rules 2), and a cost-aware simulation through the real evaluate()/screen_checks() on simulated returns (power_check.py, power_check.json; spec_hash in the file matches this spec). The header's numbers match power_check.json."
+    },
+    {
+      "item": "prior_power",
+      "result": "note",
+      "detail": "The trial can almost not pass at the screen's settings. Cost-aware PASS (power_check.json, 200 paths per premium, 5 bp one-way): 0.00 at the prior 0.04 sd, 0.00 at 0.02, 0.005 at 0.08, 0.025 at 0.12, 0.01 at 0.18; at 1 bp 0.065 at the prior, at most 0.125. Two gates bind: the spanning gate (47.3 units of turnover a year, 237 bp a year at 5 bp; net Sharpe ~0.01 at the prior) and the IC half-life >= 1 session gate, which a one-window premium larger than the drift fails by construction. The header itself states this is below the 0.20 a trial slot needs. prior.json beside the spec records pass_probability 0.374 (rule_set_2_table, past its largest studied n_trials of 7) for this hash, and its universe_note points to the cost-aware 0.00; the powered-trials scoreboard reads the 0.374. Whether to spend a slot is the lead's call."
+    },
+    {
+      "item": "live_sources",
+      "result": "ok",
+      "detail": "docs/data/DATA_TRACKER.md, read 2026-12-07. yfinance/bars/etf_us/1d (etf_bars): last ingest 2026-11-29 (sessions to 2026-11-27), verify WARN 2026-11-29, owner sign-off WARN 2026-11-18, live. official/events/us_macro/native (macro_calendar): ingest 2026-11-01 (885 rows), verify WARN 2026-11-01, owner sign-off WARN 2026-11-03; source is the Fed and BLS published calendars, live. fred/macro/global/native (DTB3): ingest 2026-11-29, verify WARN, sign-off WARN 2026-12-01, live. No input frozen or provisional; the research clock 2025-09-30 is inside every dataset."
+    },
+    {
+      "item": "live_sources",
+      "result": "note",
+      "detail": "Open issue ETF-KI-2: CPER (in the universe) has a bad close on 2014-12-04 (-33% then +50%). That date sits inside a window label: t = 2014-12-03 holds the payrolls of 2014-12-05 (label open 2014-12-04 to open 2014-12-05; not blocked by the month-end control). The label uses open x tr_index / close (alpha_research/signals/evaluate.py:60-69), so it is clean only if tr_index carries the same bad print as the close; not checked here (no ETF return read). One ETF-day of tens of thousands; worth confirming before reading the result. ETF-KI-3 (unadjusted closes) does not touch the total-return label."
+    },
+    {
+      "item": "committed",
+      "result": "ok",
+      "detail": "git status --porcelain is empty for the spec, the signal module, auction_cycle.py and quant_data/research.py (the only modified file in the worktree is STRATEGY_TRACKER.md, not an input). Spec last commit d760006 (2026-12-07 15:51 +08:00, header-only change after 7565972, spec hash eba861d16856 unchanged), contained in origin/claude/rf-event-flows-G69-20261207, which equals HEAD (pushed). Signal module last changed in 7565972, before the spec's last commit. The merge 1c0dea2 brought a per-ETF cost option into evaluate.py; the default stays 5 bp, so the screen this spec gets is unchanged. gate_rules 2 equals gate_rules.screen.current 2 in factory_config.yaml."
+    },
+    {
+      "item": "eda",
+      "result": "ok",
+      "detail": "python -m knowledge.shared.eda check IDEA-075 --spec <spec>: eda OK, all seven lines ok (plan 91d13a6 before summary 986dd45; eda.md before the spec d760006; chain and 5 failure rows; 3 looks, ledger = p7_looks.json = eda.md; every look ends 2021-12-31 or earlier; n_trials 16 >= 3 + 1). eda.md read: no chain link refuted (news_is_systematic undecided at +0.02 of its +0.03 line; risk, trace and the three looks hold); the lead's decision is spec. Section 5 choices: month-end control adopted, FOMC-alone counted as a variant, horizon and scope as carded; the universe (87 instead of the recommended hold-free subset) and the open-to-open window placement depart from section 5 with written reasons (DX38; the screen's label clock). The post-spec EDA edit 9aac11f only redacted per-class hold counts to totals (DX38), no number of substance changed. No predictive statistic pairs the score with returns after 2021-12-31 outside the ledger looks (the 2022-2025 figures in P4 are volatility ratios, descriptive). The spec does not lean on the post-hoc VIX note."
+    }
+  ]
+}

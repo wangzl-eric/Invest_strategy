@@ -355,9 +355,9 @@ def test_each_screen_rule_set_reads_its_own_tracked_table():
     ) == pr.pass_probability("condition", "track_a", "time_series", 0.05)
     assert pr.power_table_path("condition", 2) == pr.power_table_path("condition", 1)
     with pytest.raises(
-        pr.PriorError, match="no quick-screen power table for gate rule set 3"
+        pr.PriorError, match="no quick-screen power table for gate rule set 4"
     ):
-        pr.pass_probability("screen", "track_a", "time_series", 0.03, gate_rules=3)
+        pr.pass_probability("screen", "track_a", "time_series", 0.03, gate_rules=4)
 
 
 def test_every_screen_rule_set_in_the_config_has_a_power_table(live_factory_config):
@@ -602,7 +602,7 @@ def test_the_power_command_reads_the_current_rule_set(
     assert "UP-26 rule set 2 screen table" in capsys.readouterr().out
     assert main(args + ["--ic", "0.03", "--gate-rules", "1"]) == 0
     assert "UP-8 screen table" in capsys.readouterr().out
-    assert main(args + ["--ic", "0.03", "--gate-rules", "3"]) == 1
+    assert main(args + ["--ic", "0.03", "--gate-rules", "4"]) == 1
     assert "no quick-screen power table" in capsys.readouterr().out
 
 
@@ -844,3 +844,57 @@ def test_git_index_keeps_every_version_across_rewrites_and_moves(tmp_path):
     rows = [LedgerRow("a_moved", "h-a2", "FAIL", (), datetime(2026, 12, 2, 12, 0))]
     [trial] = sb.build_trials(rows, [], index)
     assert (trial.prior_status, trial.pass_probability) == ("registered", 0.6)
+
+
+@pytest.fixture
+def config_at_candidate_set_3(tmp_path, monkeypatch):
+    """The repo's config with the UP-29 candidate block: screen rule set 3 is current."""
+    import yaml
+
+    from alpha_research.factory import config as fc
+
+    raw = yaml.safe_load(fc.CONFIG_PATH.read_text()) or {}
+    cand = REAL_REPO / "docs/calibration/UP-29_candidate_rule_set_3.yaml"
+    raw["gate_rules"] = yaml.safe_load(cand.read_text())["gate_rules"]
+    path = tmp_path / "factory_config.yaml"
+    path.write_text(yaml.safe_dump(raw, sort_keys=False))
+    monkeypatch.setattr(fc, "CONFIG_PATH", path)
+    fc._load.cache_clear()
+    yield
+    fc._load.cache_clear()
+
+
+def test_a_set_3_spec_reads_the_set_3_table(
+    repo_with_tables, config_at_candidate_set_3
+):
+    # UP-29 (DX95): once set 3 is current, a new spec declares it and its prior is read
+    # on the set-3 table; a spec still on set 2 is refused, as set 1 was under set 2
+    _, prior = pr.write_prior(
+        "unused",
+        expected_ic=0.03,
+        ic_source="paper X table 3, halved",
+        info=ts_spec(3),
+        ledger_hashes=[],
+        written_by="test",
+    )
+    table = repo_with_tables / pr.SCREEN_POWER_TABLES[3]
+    assert (prior.gate_rules, prior.source) == (3, "rule_set_3_table")
+    assert prior.method.startswith(
+        "UP-29 rule set 3 screen table, track_a, time_series"
+    )
+    assert prior.power_table_sha256 == hashlib.sha256(table.read_bytes()).hexdigest()
+    assert (
+        prior.pass_probability
+        == pr.pass_probability(
+            "screen",
+            "track_a",
+            "time_series",
+            0.03,
+            1,
+            pr.load_power_table(table, tests=("screen",)),
+        )[0]
+    )
+    with pytest.raises(pr.PriorError, match="set `gate_rules: 3` in the spec"):
+        pr.write_prior(
+            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(2), ledger_hashes=[]
+        )
