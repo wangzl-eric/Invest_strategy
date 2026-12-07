@@ -18,6 +18,7 @@ from PIL import Image
 
 from alpha_research.research_pack import plots
 from alpha_research.research_pack.stages import StageStore
+from alpha_research.signals.evaluate import cost_label
 from alpha_research.signals.report import baseline_rule_cells
 
 
@@ -241,7 +242,7 @@ def screen_report(manifest, store: StageStore, *, spec_dir: Path) -> Path:
         "",
         "## Books",
         "",
-        f"Traded at the next open, {battery['cost_bps_one_way']:g} bp per unit of turnover.",
+        f"Traded at the next open, {cost_label(battery['cost_bps_one_way'])} per unit of turnover.",
         "",
         "| book | ann. return | ann. vol | Sharpe |",
         "|---|---|---|---|",

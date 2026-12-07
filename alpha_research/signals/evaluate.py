@@ -37,7 +37,7 @@ baselines are computed on the same index.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Mapping, Optional, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -363,13 +363,25 @@ def held(weights: pd.DataFrame, rebalance_days: int) -> pd.DataFrame:
     )
 
 
+#: one-way bp per unit of turnover: one number, or ticker -> bp (G70)
+CostBps = Union[float, Mapping[str, float]]
+
+
+def cost_label(cost_bps_one_way: Any) -> str:
+    """The cost a battery charged, for a report line: "5 bp" or "per ETF, 0.4-3.1 bp"."""
+    if isinstance(cost_bps_one_way, dict):
+        v = [float(x) for x in cost_bps_one_way.values()]
+        return f"per ETF, {min(v):.2g}-{max(v):.2g} bp"
+    return f"{cost_bps_one_way:g} bp"
+
+
 def portfolio_returns(
     weights: pd.DataFrame,
     r_oo: pd.DataFrame,
     rf: pd.Series,
     *,
     rebalance_days: int,
-    cost_bps: float,
+    cost_bps: CostBps,
     self_financing: bool,
 ) -> pd.DataFrame:
     """Daily gross / net excess returns of trading ``weights`` at the next open.
@@ -378,12 +390,24 @@ def portfolio_returns(
     which ``r_oo`` books on t+2: hence the 2-session shift. Costs are charged
     on the turnover at each open. Long-only books earn returns in excess of rf;
     dollar-neutral (self-financing) books are already excess.
+
+    ``cost_bps`` is one-way bp per unit of turnover: one number for every
+    instrument (the screen's default), or a mapping ticker -> bp that charges each
+    instrument its own cost (G70; every column of ``r_oo`` needs a value).
     """
     w = held(weights.reindex(columns=r_oo.columns).fillna(0.0), rebalance_days)
     ret = r_oo if self_financing else r_oo.sub(rf, axis=0)
     gross = (w.shift(2) * ret).sum(axis=1, min_count=1)
-    turnover = w.diff().abs().sum(axis=1).shift(2)
-    net = gross - turnover * cost_bps / 1e4
+    dw = w.diff().abs()
+    turnover = dw.sum(axis=1).shift(2)
+    if isinstance(cost_bps, (int, float)):
+        net = gross - turnover * cost_bps / 1e4
+    else:
+        per = pd.Series(dict(cost_bps), dtype=float).reindex(w.columns)
+        if per.isna().any():
+            missing = sorted(per.index[per.isna()])
+            raise ValueError(f"cost_bps has no value for {missing}")
+        net = gross - (dw * per).sum(axis=1).shift(2) / 1e4
     return pd.DataFrame({"gross": gross, "net": net, "turnover": turnover}).dropna()
 
 
@@ -498,7 +522,7 @@ def evaluate(
     bundle: SignalBundle,
     scores: pd.DataFrame,
     *,
-    cost_bps: float = 5.0,
+    cost_bps: CostBps = 5.0,
     capture: Optional[Callable[[str, Any], None]] = None,
     rules: Optional[ScreenRules] = None,
 ) -> Dict[str, Any]:
@@ -685,7 +709,11 @@ def evaluate(
         "primary_horizon": h,
         "rebalance_days": rb,
         "gate_statistic": gate_col,
-        "cost_bps_one_way": cost_bps,
+        "cost_bps_one_way": (
+            cost_bps
+            if isinstance(cost_bps, (int, float))
+            else {k: float(v) for k, v in dict(cost_bps).items()}
+        ),
         "sample": {
             "first_score": str(scores.dropna(how="all").index.min().date()),
             "last_score": str(scores.dropna(how="all").index.max().date()),
