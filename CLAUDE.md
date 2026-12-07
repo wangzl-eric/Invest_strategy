@@ -111,6 +111,9 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
       manifest.py    Strategy manifest schema + weights contract (pool registration unit)
     runners/         Weights-contract strategy entrypoints (sector_rotation, momentum, ...)
     stats/           Statistical tests (PSR, deflated Sharpe, CPCV, bootstrap)
+    afml/            AFML meta-labeling pipeline (G48): CUSUM events, dollar bars, side-aware triple-barrier
+                     labels (extends strategies/labeling.py), uniqueness + sequential bootstrap, purged date folds,
+                     yearly walk-forward, bet size, side-matched nulls, power reads (docs/guides/afml_pipeline.md)
     costs/           Transaction cost & slippage models
     reporting/       Performance suite + Markdown / professional reports
       ml_deliverable/  Shared ML-backtest page builder (G51): DX69 pack + DX79 results page from saved outputs

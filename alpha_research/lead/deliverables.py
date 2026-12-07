@@ -669,13 +669,17 @@ def check_final(theme: str, paths: Paths = Paths(), ledger=None) -> Report:
             card_block(c, paths.ideas)
         except KeyError:
             missing.append(c)
+    outcome = meta.get("outcome")
+    # A theme can stop at its triage or EDA before any card is written (PP-133): closed with no card is a
+    # complete record, and the close memo says why. A proposal still needs the card it proposes.
+    closed_before_a_card = not cards and outcome == "closed"
     rep.add(
         "theme record",
-        cards and not missing,
+        bool(cards or closed_before_a_card) and not missing,
         f"{len(cards)} card(s)"
+        + ("; closed before any card" if closed_before_a_card else "")
         + (f"; not in IDEAS.md: {', '.join(missing)}" if missing else ""),
     )
-    outcome = meta.get("outcome")
     rep.add(
         "outcome",
         outcome in ("proposal", "closed"),
