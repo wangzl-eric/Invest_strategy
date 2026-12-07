@@ -1,0 +1,345 @@
+[
+  {
+    "check": "front_put_open_interest",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months_with_oi": 183,
+      "median_front_over_next": 2.197346218943397,
+      "share_years_front_larger": 1.0,
+      "by_year": {
+        "2010": 2.694,
+        "2011": 2.411,
+        "2012": 2.224,
+        "2013": 2.273,
+        "2014": 2.039,
+        "2015": 1.864,
+        "2016": 2.593,
+        "2017": 1.981,
+        "2018": 1.69,
+        "2019": 2.025,
+        "2020": 2.893,
+        "2021": 2.608,
+        "2022": 2.46,
+        "2023": 2.629,
+        "2024": 1.643,
+        "2025": 1.575
+      }
+    },
+    "note": "front puts hold more open interest in most years",
+    "error": null,
+    "seconds": 14.35
+  },
+  {
+    "check": "front_gap",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months": 182,
+      "share_above_0": 0.6483516483516484,
+      "mean_pts": 0.9203593268441168,
+      "median_pts": 1.5382525998536423,
+      "by_year": {
+        "2010": 5.42,
+        "2011": 1.39,
+        "2012": 2.42,
+        "2013": 2.27,
+        "2014": 1.97,
+        "2015": 0.1,
+        "2016": 0.66,
+        "2017": 1.94,
+        "2018": -2.14,
+        "2019": 1.36,
+        "2020": -0.34,
+        "2021": 2.58,
+        "2022": -1.25,
+        "2023": 0.59,
+        "2024": 0.44,
+        "2025": -1.11
+      },
+      "by_regime": {
+        "vol_spike": {
+          "inside": -1.4605506711926053,
+          "outside": 1.1035062497700185
+        },
+        "high_vol": {
+          "inside": -1.8335883184697224,
+          "outside": 1.3386804881576113
+        },
+        "equity_bear": {
+          "inside": -12.160567500148472,
+          "outside": 1.1395927373523724
+        },
+        "post_2021": {
+          "inside": 0.34841970400482214,
+          "outside": 1.1745547147726922
+        }
+      }
+    },
+    "note": "between the lines",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "curve_up_in_calm",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_back_above_front": 0.7595628415300546,
+      "share_fwd_above_front": 0.7595628415300546,
+      "mean_back_minus_front_pts": 0.5861705534702503,
+      "mean_fwd_minus_front_pts": 1.068828750756591,
+      "share_inverted_in_stress": 0.5806451612903226,
+      "share_inverted_in_calm": 0.17105263157894737,
+      "share_of_inversions_in_stress": 0.4090909090909091
+    },
+    "note": "outside the expected shape",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "vega_ratio_and_costs",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "k": {
+        "count": 183.0,
+        "mean": 0.697,
+        "std": 0.016,
+        "min": 0.649,
+        "25%": 0.688,
+        "50%": 0.697,
+        "75%": 0.707,
+        "max": 0.731
+      },
+      "entry_cost_bp": {
+        "count": 183.0,
+        "mean": 13.9,
+        "std": 22.14,
+        "min": -86.5,
+        "25%": 2.9,
+        "50%": 17.65,
+        "75%": 28.58,
+        "max": 71.41
+      },
+      "cost1_bp_mean": 8.724559266592085,
+      "cost2_bp_mean": 17.44911853318417,
+      "cost1_bp_by_year": {
+        "2010": 17.4,
+        "2011": 16.16,
+        "2012": 14.5,
+        "2013": 12.43,
+        "2014": 10.63,
+        "2015": 9.94,
+        "2016": 9.72,
+        "2017": 8.19,
+        "2018": 7.41,
+        "2019": 6.99,
+        "2020": 6.38,
+        "2021": 4.72,
+        "2022": 5.13,
+        "2023": 4.73,
+        "2024": 3.74,
+        "2025": 3.35
+      },
+      "cost1_over_front_premium": 0.028171058939902262,
+      "hedge_turnover_mean": 2.7095607756104108,
+      "months_two_futures": 61
+    },
+    "note": "k 0.6 to 0.8 and 1x costs 6 to 10 bp a month",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_1_calendar_alpha",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {},
+    "note": "P7-1 not run (eda.md \u00a77)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "power_at_prior",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "months": 138,
+      "detection": {
+        "alpha_+0bp": 0.068,
+        "alpha_-3bp": 0.0,
+        "alpha_+2bp": 0.116,
+        "alpha_+8bp": 0.696
+      },
+      "p7_1_at_prior": 0.0
+    },
+    "note": "P7-1 detects the prior less than 0.20 of the time: the look stays unspent",
+    "error": null,
+    "seconds": 0.14
+  },
+  {
+    "check": "vol_spike_and_crash_legs",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_sessions_vol_spike": 0.07348740586860555,
+      "2018-02-05": {
+        "E": "2018-02-01",
+        "iv_front_pts": 11.27712331502717,
+        "iv_back_pts": 11.79846929871188,
+        "rv21_S": 9.317655373387261,
+        "k": 0.69562343340766
+      },
+      "2020-03 (2020-03-09 to 2020-03-23)": {
+        "E": "2020-03-02",
+        "iv_front_pts": 28.83777454367462,
+        "iv_back_pts": 26.553227819529052,
+        "rv21_S": 26.47361278618382,
+        "k": 0.702162929587687
+      },
+      "curve_up_at_both_entries": false
+    },
+    "note": "the curve was inverted at one crash entry",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "high_vol_curve",
+    "link": "failure:high_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "slope_inside_pts": -0.34000759381499135,
+      "slope_outside_pts": 0.7327177286736112,
+      "share_entries_inside": 0.1366120218579235
+    },
+    "note": "the curve is flatter or inverted in high vol",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_share",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_entries_inside": 0.01639344262295082,
+      "front_gap_inside_pts": -12.160567500148472,
+      "front_gap_outside_pts": 1.1395927373523724
+    },
+    "note": "outside 5% to 20%",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "crowding_front",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "by_period": {
+        "2010-2016": {
+          "front_gap_pts": 1.771667714034606,
+          "back_minus_front_pts": 0.6078663765999958,
+          "iv_front_pts": 15.313500557648965
+        },
+        "2017-2021": {
+          "front_gap_pts": 0.6801520722371879,
+          "back_minus_front_pts": 0.7084241146528228,
+          "iv_front_pts": 15.085064588364377
+        },
+        "2022-2025-09": {
+          "front_gap_pts": -0.26122292143866505,
+          "back_minus_front_pts": 0.38050728760197194,
+          "iv_front_pts": 16.25192443128863
+        }
+      }
+    },
+    "note": "the front gap is smaller after 2021",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "entry_curve_inversion",
+    "link": "failure:curve",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "entries_inverted": 44,
+      "share": 0.24043715846994534,
+      "months": [
+        "2010-07",
+        "2011-08",
+        "2011-09",
+        "2011-10",
+        "2011-11",
+        "2012-06",
+        "2012-08",
+        "2012-11",
+        "2014-02",
+        "2014-08",
+        "2014-10",
+        "2015-02",
+        "2015-09",
+        "2015-10",
+        "2016-01",
+        "2016-11",
+        "2018-03",
+        "2018-04",
+        "2019-01",
+        "2019-06",
+        "2019-08",
+        "2019-10",
+        "2020-02",
+        "2020-03",
+        "2020-04",
+        "2020-05",
+        "2020-11",
+        "2021-10",
+        "2021-12",
+        "2022-03",
+        "2022-05",
+        "2022-06",
+        "2022-07",
+        "2022-09",
+        "2022-10",
+        "2023-03",
+        "2023-10",
+        "2024-06",
+        "2024-08",
+        "2024-11",
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04"
+      ],
+      "in_regime": {
+        "vol_spike": 0.18181818181818182,
+        "high_vol": 0.36363636363636365,
+        "equity_bear": 0.06818181818181818,
+        "post_2021": 0.38636363636363635
+      }
+    },
+    "note": "outside 5% to 15%",
+    "error": null,
+    "seconds": 0.0
+  }
+]
