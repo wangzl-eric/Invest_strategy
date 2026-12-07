@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "spec_path": "alpha_research/research/signals/auction_cycle_ts_idea074/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "auction_cycle_ts_idea074",
+  "spec_hash": "d812f4ee4ec5a18d3bf75e2eaead17b894a4615e0830ddc08c4489297897c124",
+  "test": "screen",
+  "scope": "time_series",
+  "n_names": 4,
+  "asset_class": "etf",
+  "universe": "track_a",
+  "universe_note": "Date-clustered breadth, as the lead set it: the four ETFs share dates (22,677 ETF-days on 4,828 training dates), which matches track_a's implied breadth of about 5,350 dates (median t 2.195 at IC 0.03); equity12 implies about 3,660, theme104 about 19,300. The table plants a slow score and is cost-blind for this one. The spec's power_check.py (real screen battery, SIMULATED returns, 200 paths per IC) gives PASS 0.01 at IC 0.03 at the screen's 5 bp per unit of turnover (book turnover 95.5 a year; IC gate 0.975, spanning gate 0.01) and 0.57 at 1 bp; read that number before granting a slot.",
+  "expected_ic": 0.03,
+  "ic_source": "IDEA-074 EDA sections 6-7 (ledger rows 32-34, training data to 2021-12-31): P7-2 level-neutral IC 0.037 (2002-2021) and P7-3 0.030 (2015-2021, after the primary-dealer share fell); central 0.03 per the research lead's G65 instruction; P7-1's 0.049 (raw, within ETF) not used",
+  "n_trials": 10,
+  "pass_probability": 0.325,
+  "gate_rules": 2,
+  "source": "rule_set_2_table",
+  "method": "UP-26 rule set 2 screen table, track_a, time_series: power_n7 at IC 0.03 = 0.325 (linear between studied ICs); n_trials 10 is past the largest studied count (7), so power_n7 overstates power",
+  "power_table_sha256": "3813a211266151fdf4723dc8cb23b38ed2bf7dd9de50b7aa20e47575cc0c2770",
+  "written_at": "2026-12-07T03:31:57.374309Z",
+  "written_by": "6e174f9d-7de0-4da0-aae8-a6484147b96c"
+}
