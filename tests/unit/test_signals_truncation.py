@@ -15,6 +15,7 @@ from alpha_research.signals.registry import Registered, features, signals
 IDS = {
     "etf_bars": ["SPY", "TLT", "GLD", "EEM", "HYG"],
     "fred": ["DTB3", "T10Y2Y"],
+    "macro_calendar": ["FOMC", "CPI", "NFP"],
     "futures_curve": ["CL", "GC"],
     "futures_range_vol": ["ES", "CL"],
     "futures_returns": ["CL", "ES", "GC"],
@@ -24,12 +25,37 @@ IDS = {
 CUTOFFS = (180, 320, 450)  # row positions in the 520-session calendar
 
 
+def _synthetic_macro_calendar(idx: pd.DatetimeIndex, ids) -> dict:
+    """Scheduled releases dated five weekdays ahead (as the ``macro_calendar`` kind keys
+    them), with a release one and two sessions after every cutoff, so each truncated
+    bundle holds releases it has dated but not yet seen (G69)."""
+    n = len(idx)
+    where = {
+        "FOMC": list(range(12, n, 30)) + [c + 1 for c in CUTOFFS],
+        "CPI": list(range(9, n, 21)) + [c + 2 for c in CUTOFFS],
+        "NFP": list(range(3, n, 21)),
+    }
+    cols = {}
+    for kind in ids:
+        held = idx[sorted(set(where[kind]))]
+        keys = held - pd.offsets.BDay(5)
+        cols[kind] = pd.Series(
+            (held - pd.Timestamp("1970-01-01")).days.astype(float), index=keys
+        )
+    return {"event_day": pd.DataFrame(cols).sort_index()}
+
+
 def _synthetic_bundle(n: int = 520, seed: int = 7) -> SignalBundle:
     rng = np.random.default_rng(seed)
     idx = pd.bdate_range("2018-01-02", periods=n)
     data = {}
     for kind, fields in KIND_FIELDS.items():
         ids = IDS[kind]
+        if (
+            kind == "macro_calendar"
+        ):  # draws no random numbers: other kinds are unchanged
+            data[kind] = _synthetic_macro_calendar(idx, ids)
+            continue
         frames = {}
         for f in fields:
             if kind == "etf_bars" and f not in ("volume",):
