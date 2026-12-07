@@ -161,10 +161,12 @@
 #     1% at 0.18. Without it (a diagnostic, not a rule) PASS would be 0.115 at 0.08 sd, 0.525 at
 #     0.12 and 0.975 at 0.18. Where a premium is large enough to beat the cost, this gate stops it.
 #   At 1 bp per unit, nearer these ETFs' spreads: PASS 0.065 at the prior and at most 0.125 (at 0.08
-#   sd); without the half-life gate 0.23 at the prior and 0.695 at 0.08. The screen's cost and gates
-#   are not this spec's to set. At the screen's settings the cost-aware pass probability is about
-#   0.00 (0 of 200 paths at the prior, at most 0.025 at any premium tried), below the 0.20 a trial
-#   slot needs.
+#   sd); without the half-life gate 0.23 at the prior and 0.695 at 0.08. G70's measured costs (a
+#   proposal to the owner; the screen still charges 5 bp) put at most 8% of the lake's ETFs under 1 bp
+#   one way in any year, median 2.2 to 4.3 bp, so a screen on measured costs would read near or below
+#   these 1 bp numbers, not above them. The screen's cost and gates are not this spec's to set. At
+#   the screen's settings the cost-aware pass probability is about 0.00 (0 of 200 paths at the
+#   prior, at most 0.025 at any premium tried), below the 0.20 a trial slot needs.
 #   Four of the list's variants, same simulation (power_check.json "variants", never run on real
 #   data), PASS at the screen's 5 bp for a premium of 0.04 / 0.08 / 0.18 sd:
 #     3. FOMC alone, control on (200 paths; 5.2 windows a year, 52 bp a year of cost): 0.01 / 0.005
