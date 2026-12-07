@@ -5,6 +5,8 @@
 # 2026-12-07: IDEA-076 added by researcher event-flows (plan goal G72).
 # 2026-12-07: IDEA-077 added by researcher event-flows (plan goal G73); IDEA-076 closed by the lead.
 # 2026-12-07: theme memo memo_G75.md by researcher event-flows (plan goal G75): no powered candidate left; IDEA-077 closed by the lead; IDEA-078 released unused.
+# 2026-12-08: IDEA-079 added by researcher event-flows (plan goal G76, the owner's ask): implied-vol carry on E-mini S&P options.
+# 2026-12-08: IDEA-081 added by researcher event-flows (plan goal G79): the front-against-back implied-vol calendar; IDEA-079 closed by the lead.
 # 2026-12-08: IDEA-080 added by researcher afml-etf-meta (plan goal G78, the owner's ask): Treasury variance risk premium on OZB options.
 # Check: python -m alpha_research.lead deliverable --theme event-flows --level final
 theme: event-flows
@@ -12,4 +14,4 @@ researcher: event-flows
 opened: 2026-12-07
 status: open  # open | closed
 outcome: ""  # proposal | closed, set with the final deliverable
-cards: [IDEA-074, IDEA-075, IDEA-076, IDEA-077, IDEA-080]
+cards: [IDEA-074, IDEA-075, IDEA-076, IDEA-077, IDEA-079, IDEA-080, IDEA-081]
