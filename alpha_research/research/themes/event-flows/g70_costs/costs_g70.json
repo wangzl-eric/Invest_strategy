@@ -1,0 +1,717 @@
+{
+ "what": "G70: measured one-way trading cost per ETF and year (lake ETFs, 2006-2025-09)",
+ "universe": {
+  "tickers": 114,
+  "etf_years": 2049
+ },
+ "order_usd": 25000.0,
+ "commission_median_bp_2025_by_order_usd": {
+  "5,000": 1.115,
+  "25,000": 0.957,
+  "100,000": 0.958
+ },
+ "spread_model": {
+  "coef": {
+   "const": 5.0334,
+   "log_tick": 0.0422,
+   "log_dollar_volume": -0.2896,
+   "log_vol": 0.2625
+  },
+  "n": 79,
+  "r2_log": 0.527,
+  "loo_median_abs_err_bp": 0.7,
+  "loo_share_within_1bp": 0.671,
+  "loo_median_err_bp": 0.26
+ },
+ "validation_2025_vs_published": {
+  "n": 79,
+  "published_median_bp": 2.0,
+  "ar_bp": {
+   "median_estimate_bp": 33.41,
+   "median_ratio_to_published": 13.6,
+   "spearman": 0.19
+  },
+  "ar_pooled_bp": {
+   "median_estimate_bp": 44.65,
+   "median_ratio_to_published": 18.14,
+   "spearman": 0.12
+  },
+  "cs_bp": {
+   "median_estimate_bp": 29.5,
+   "median_ratio_to_published": 11.44,
+   "spearman": 0.24
+  },
+  "tick_bp": {
+   "median_estimate_bp": 1.3,
+   "median_ratio_to_published": 0.95,
+   "spearman": 0.47
+  },
+  "model_loo_bp": {
+   "median_estimate_bp": 2.02,
+   "median_ratio_to_published": 1.21,
+   "spearman": 0.79
+  },
+  "by_asset_class": {
+   "cash": {
+    "n": 2,
+    "published_median_bp": 1.0,
+    "ar_median_bp": 0.6,
+    "cs_median_bp": 0.5,
+    "model_loo_median_bp": 1.04,
+    "vol_median_bp": 7.1
+   },
+   "commodity": {
+    "n": 3,
+    "published_median_bp": 2.0,
+    "ar_median_bp": 27.2,
+    "cs_median_bp": 22.0,
+    "model_loo_median_bp": 3.14,
+    "vol_median_bp": 112.9
+   },
+   "credit": {
+    "n": 7,
+    "published_median_bp": 1.0,
+    "ar_median_bp": 13.6,
+    "cs_median_bp": 9.3,
+    "model_loo_median_bp": 1.26,
+    "vol_median_bp": 46.5
+   },
+   "equity": {
+    "n": 60,
+    "published_median_bp": 2.0,
+    "ar_median_bp": 39.2,
+    "cs_median_bp": 34.4,
+    "model_loo_median_bp": 2.33,
+    "vol_median_bp": 135.3
+   },
+   "rates": {
+    "n": 7,
+    "published_median_bp": 1.0,
+    "ar_median_bp": 3.7,
+    "cs_median_bp": 7.4,
+    "model_loo_median_bp": 1.21,
+    "vol_median_bp": 32.2
+   }
+  },
+  "ar_bias_vs_vol_spearman": 0.4,
+  "ar_over_vol_median": 0.26,
+  "published_at_most_1bp": {
+   "n": 30,
+   "ar_median_bp": 22.5,
+   "cs_median_bp": 21.3,
+   "ar_min_bp": 0.51,
+   "ar_within_2bp": 3
+  }
+ },
+ "placebo": {
+  "vol_10bp_spread_0bp": {
+   "ar_mean_bp": 2.03,
+   "ar_sd_bp": 0.59,
+   "cs_mean_bp": 3.98,
+   "cs_sd_bp": 0.28
+  },
+  "vol_10bp_spread_1bp": {
+   "ar_mean_bp": 2.19,
+   "ar_sd_bp": 0.64,
+   "cs_mean_bp": 4.44,
+   "cs_sd_bp": 0.26
+  },
+  "vol_10bp_spread_5bp": {
+   "ar_mean_bp": 4.52,
+   "ar_sd_bp": 0.86,
+   "cs_mean_bp": 7.03,
+   "cs_sd_bp": 0.32
+  },
+  "vol_25bp_spread_0bp": {
+   "ar_mean_bp": 5.35,
+   "ar_sd_bp": 1.89,
+   "cs_mean_bp": 10.1,
+   "cs_sd_bp": 0.77
+  },
+  "vol_25bp_spread_1bp": {
+   "ar_mean_bp": 5.15,
+   "ar_sd_bp": 1.88,
+   "cs_mean_bp": 10.12,
+   "cs_sd_bp": 0.73
+  },
+  "vol_25bp_spread_5bp": {
+   "ar_mean_bp": 6.43,
+   "ar_sd_bp": 1.94,
+   "cs_mean_bp": 12.5,
+   "cs_sd_bp": 0.78
+  },
+  "vol_50bp_spread_0bp": {
+   "ar_mean_bp": 10.19,
+   "ar_sd_bp": 3.02,
+   "cs_mean_bp": 20.06,
+   "cs_sd_bp": 1.24
+  },
+  "vol_50bp_spread_1bp": {
+   "ar_mean_bp": 10.58,
+   "ar_sd_bp": 3.64,
+   "cs_mean_bp": 20.19,
+   "cs_sd_bp": 1.28
+  },
+  "vol_50bp_spread_5bp": {
+   "ar_mean_bp": 10.97,
+   "ar_sd_bp": 3.77,
+   "cs_mean_bp": 21.99,
+   "cs_sd_bp": 1.68
+  },
+  "vol_100bp_spread_0bp": {
+   "ar_mean_bp": 20.58,
+   "ar_sd_bp": 6.35,
+   "cs_mean_bp": 40.74,
+   "cs_sd_bp": 2.56
+  },
+  "vol_100bp_spread_1bp": {
+   "ar_mean_bp": 22.29,
+   "ar_sd_bp": 6.8,
+   "cs_mean_bp": 40.46,
+   "cs_sd_bp": 3.17
+  },
+  "vol_100bp_spread_5bp": {
+   "ar_mean_bp": 21.81,
+   "ar_sd_bp": 6.99,
+   "cs_mean_bp": 41.61,
+   "cs_sd_bp": 2.88
+  },
+  "vol_150bp_spread_0bp": {
+   "ar_mean_bp": 30.3,
+   "ar_sd_bp": 9.93,
+   "cs_mean_bp": 59.58,
+   "cs_sd_bp": 4.05
+  },
+  "vol_150bp_spread_1bp": {
+   "ar_mean_bp": 31.04,
+   "ar_sd_bp": 9.93,
+   "cs_mean_bp": 59.55,
+   "cs_sd_bp": 4.17
+  },
+  "vol_150bp_spread_5bp": {
+   "ar_mean_bp": 32.78,
+   "ar_sd_bp": 12.16,
+   "cs_mean_bp": 61.93,
+   "cs_sd_bp": 4.96
+  }
+ },
+ "shares_under_one_way": {
+  "cost_bp (anchored spread / 2 + fees)": {
+   "2006": {
+    "n": 65,
+    "under_1bp": 0.015,
+    "under_2bp": 0.2,
+    "under_5bp": 0.8
+   },
+   "2007": {
+    "n": 74,
+    "under_1bp": 0.014,
+    "under_2bp": 0.23,
+    "under_5bp": 0.811
+   },
+   "2008": {
+    "n": 80,
+    "under_1bp": 0.013,
+    "under_2bp": 0.212,
+    "under_5bp": 0.762
+   },
+   "2009": {
+    "n": 82,
+    "under_1bp": 0.0,
+    "under_2bp": 0.146,
+    "under_5bp": 0.646
+   },
+   "2010": {
+    "n": 92,
+    "under_1bp": 0.0,
+    "under_2bp": 0.174,
+    "under_5bp": 0.685
+   },
+   "2011": {
+    "n": 98,
+    "under_1bp": 0.01,
+    "under_2bp": 0.214,
+    "under_5bp": 0.694
+   },
+   "2012": {
+    "n": 103,
+    "under_1bp": 0.01,
+    "under_2bp": 0.184,
+    "under_5bp": 0.66
+   },
+   "2013": {
+    "n": 106,
+    "under_1bp": 0.009,
+    "under_2bp": 0.198,
+    "under_5bp": 0.679
+   },
+   "2014": {
+    "n": 108,
+    "under_1bp": 0.009,
+    "under_2bp": 0.231,
+    "under_5bp": 0.694
+   },
+   "2015": {
+    "n": 108,
+    "under_1bp": 0.009,
+    "under_2bp": 0.204,
+    "under_5bp": 0.639
+   },
+   "2016": {
+    "n": 111,
+    "under_1bp": 0.009,
+    "under_2bp": 0.207,
+    "under_5bp": 0.631
+   },
+   "2017": {
+    "n": 112,
+    "under_1bp": 0.018,
+    "under_2bp": 0.25,
+    "under_5bp": 0.723
+   },
+   "2018": {
+    "n": 113,
+    "under_1bp": 0.018,
+    "under_2bp": 0.274,
+    "under_5bp": 0.735
+   },
+   "2019": {
+    "n": 113,
+    "under_1bp": 0.018,
+    "under_2bp": 0.265,
+    "under_5bp": 0.735
+   },
+   "2020": {
+    "n": 114,
+    "under_1bp": 0.018,
+    "under_2bp": 0.272,
+    "under_5bp": 0.754
+   },
+   "2021": {
+    "n": 114,
+    "under_1bp": 0.079,
+    "under_2bp": 0.368,
+    "under_5bp": 0.842
+   },
+   "2022": {
+    "n": 114,
+    "under_1bp": 0.035,
+    "under_2bp": 0.36,
+    "under_5bp": 0.825
+   },
+   "2023": {
+    "n": 114,
+    "under_1bp": 0.053,
+    "under_2bp": 0.36,
+    "under_5bp": 0.825
+   },
+   "2024": {
+    "n": 114,
+    "under_1bp": 0.061,
+    "under_2bp": 0.351,
+    "under_5bp": 0.833
+   },
+   "2025": {
+    "n": 114,
+    "under_1bp": 0.07,
+    "under_2bp": 0.386,
+    "under_5bp": 0.851
+   }
+  },
+  "cost_ar_bp (Abdi-Ranaldo / 2 + fees)": {
+   "2006": {
+    "n": 65,
+    "under_1bp": 0.0,
+    "under_2bp": 0.015,
+    "under_5bp": 0.138
+   },
+   "2007": {
+    "n": 74,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.014
+   },
+   "2008": {
+    "n": 80,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.013
+   },
+   "2009": {
+    "n": 82,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.061
+   },
+   "2010": {
+    "n": 92,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.054
+   },
+   "2011": {
+    "n": 98,
+    "under_1bp": 0.0,
+    "under_2bp": 0.01,
+    "under_5bp": 0.071
+   },
+   "2012": {
+    "n": 103,
+    "under_1bp": 0.0,
+    "under_2bp": 0.01,
+    "under_5bp": 0.097
+   },
+   "2013": {
+    "n": 106,
+    "under_1bp": 0.0,
+    "under_2bp": 0.019,
+    "under_5bp": 0.094
+   },
+   "2014": {
+    "n": 108,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.12
+   },
+   "2015": {
+    "n": 108,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.093
+   },
+   "2016": {
+    "n": 111,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.108
+   },
+   "2017": {
+    "n": 112,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.134
+   },
+   "2018": {
+    "n": 113,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.115
+   },
+   "2019": {
+    "n": 113,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.097
+   },
+   "2020": {
+    "n": 114,
+    "under_1bp": 0.009,
+    "under_2bp": 0.018,
+    "under_5bp": 0.061
+   },
+   "2021": {
+    "n": 114,
+    "under_1bp": 0.0,
+    "under_2bp": 0.026,
+    "under_5bp": 0.088
+   },
+   "2022": {
+    "n": 114,
+    "under_1bp": 0.0,
+    "under_2bp": 0.018,
+    "under_5bp": 0.035
+   },
+   "2023": {
+    "n": 114,
+    "under_1bp": 0.0,
+    "under_2bp": 0.018,
+    "under_5bp": 0.114
+   },
+   "2024": {
+    "n": 114,
+    "under_1bp": 0.0,
+    "under_2bp": 0.018,
+    "under_5bp": 0.096
+   },
+   "2025": {
+    "n": 114,
+    "under_1bp": 0.009,
+    "under_2bp": 0.026,
+    "under_5bp": 0.088
+   }
+  },
+  "cost_cs_bp (Corwin-Schultz / 2 + fees)": {
+   "2006": {
+    "n": 65,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.031
+   },
+   "2007": {
+    "n": 74,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.054
+   },
+   "2008": {
+    "n": 80,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.025
+   },
+   "2009": {
+    "n": 82,
+    "under_1bp": 0.0,
+    "under_2bp": 0.0,
+    "under_5bp": 0.037
+   },
+   "2010": {
+    "n": 92,
+    "under_1bp": 0.0,
+    "under_2bp": 0.011,
+    "under_5bp": 0.054
+   },
+   "2011": {
+    "n": 98,
+    "under_1bp": 0.0,
+    "under_2bp": 0.01,
+    "under_5bp": 0.061
+   },
+   "2012": {
+    "n": 103,
+    "under_1bp": 0.0,
+    "under_2bp": 0.01,
+    "under_5bp": 0.097
+   },
+   "2013": {
+    "n": 106,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.085
+   },
+   "2014": {
+    "n": 108,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.102
+   },
+   "2015": {
+    "n": 108,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.074
+   },
+   "2016": {
+    "n": 111,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.081
+   },
+   "2017": {
+    "n": 112,
+    "under_1bp": 0.0,
+    "under_2bp": 0.009,
+    "under_5bp": 0.107
+   },
+   "2018": {
+    "n": 113,
+    "under_1bp": 0.0,
+    "under_2bp": 0.018,
+    "under_5bp": 0.106
+   },
+   "2019": {
+    "n": 113,
+    "under_1bp": 0.0,
+    "under_2bp": 0.018,
+    "under_5bp": 0.097
+   },
+   "2020": {
+    "n": 114,
+    "under_1bp": 0.009,
+    "under_2bp": 0.026,
+    "under_5bp": 0.088
+   },
+   "2021": {
+    "n": 114,
+    "under_1bp": 0.0,
+    "under_2bp": 0.026,
+    "under_5bp": 0.096
+   },
+   "2022": {
+    "n": 114,
+    "under_1bp": 0.0,
+    "under_2bp": 0.018,
+    "under_5bp": 0.053
+   },
+   "2023": {
+    "n": 114,
+    "under_1bp": 0.009,
+    "under_2bp": 0.018,
+    "under_5bp": 0.053
+   },
+   "2024": {
+    "n": 114,
+    "under_1bp": 0.018,
+    "under_2bp": 0.026,
+    "under_5bp": 0.088
+   },
+   "2025": {
+    "n": 114,
+    "under_1bp": 0.018,
+    "under_2bp": 0.018,
+    "under_5bp": 0.079
+   }
+  }
+ },
+ "median_cost_bp_by_year": {
+  "2006": {
+   "anchored": 3.24,
+   "ar": 11.21,
+   "cs": 16.43
+  },
+  "2007": {
+   "anchored": 3.08,
+   "ar": 20.92,
+   "cs": 19.38
+  },
+  "2008": {
+   "anchored": 3.53,
+   "ar": 31.73,
+   "cs": 38.5
+  },
+  "2009": {
+   "anchored": 4.26,
+   "ar": 26.51,
+   "cs": 30.38
+  },
+  "2010": {
+   "anchored": 3.66,
+   "ar": 21.57,
+   "cs": 20.69
+  },
+  "2011": {
+   "anchored": 3.5,
+   "ar": 25.44,
+   "cs": 22.27
+  },
+  "2012": {
+   "anchored": 3.73,
+   "ar": 10.39,
+   "cs": 15.34
+  },
+  "2013": {
+   "anchored": 3.58,
+   "ar": 13.86,
+   "cs": 13.6
+  },
+  "2014": {
+   "anchored": 3.29,
+   "ar": 12.47,
+   "cs": 13.86
+  },
+  "2015": {
+   "anchored": 3.71,
+   "ar": 11.85,
+   "cs": 15.45
+  },
+  "2016": {
+   "anchored": 3.67,
+   "ar": 15.37,
+   "cs": 15.22
+  },
+  "2017": {
+   "anchored": 3.21,
+   "ar": 9.38,
+   "cs": 10.7
+  },
+  "2018": {
+   "anchored": 3.21,
+   "ar": 14.48,
+   "cs": 15.97
+  },
+  "2019": {
+   "anchored": 3.09,
+   "ar": 10.71,
+   "cs": 13.71
+  },
+  "2020": {
+   "anchored": 3.19,
+   "ar": 31.58,
+   "cs": 26.13
+  },
+  "2021": {
+   "anchored": 2.52,
+   "ar": 14.56,
+   "cs": 17.97
+  },
+  "2022": {
+   "anchored": 2.66,
+   "ar": 22.1,
+   "cs": 23.0
+  },
+  "2023": {
+   "anchored": 2.74,
+   "ar": 9.59,
+   "cs": 16.22
+  },
+  "2024": {
+   "anchored": 2.52,
+   "ar": 14.6,
+   "cs": 14.77
+  },
+  "2025": {
+   "anchored": 2.22,
+   "ar": 19.2,
+   "cs": 17.44
+  }
+ },
+ "median_cost_bp_2025_by_class": {
+  "cash": 1.21,
+  "commodity": 4.82,
+  "credit": 2.18,
+  "equity": 2.19,
+  "rates": 1.24
+ },
+ "idea074_etfs": {
+  "IEF": {
+   "cost_bp_mean_2007_2025": 1.456,
+   "cost_bp_max_year": 2.17,
+   "max_year": 2007,
+   "cost_bp_2008": 2.092,
+   "cost_bp_2025": 1.228,
+   "published_bp": 1.0
+  },
+  "IEI": {
+   "cost_bp_mean_2007_2025": 1.464,
+   "cost_bp_max_year": 2.989,
+   "max_year": 2007,
+   "cost_bp_2008": 2.023,
+   "cost_bp_2025": 1.089,
+   "published_bp": 1.0
+  },
+  "SHY": {
+   "cost_bp_mean_2007_2025": 1.387,
+   "cost_bp_max_year": 1.567,
+   "max_year": 2007,
+   "cost_bp_2008": 1.503,
+   "cost_bp_2025": 1.388,
+   "published_bp": 1.0
+  },
+  "TIP": {
+   "cost_bp_mean_2007_2025": 1.275,
+   "cost_bp_max_year": 1.791,
+   "max_year": 2007,
+   "cost_bp_2008": 1.609,
+   "cost_bp_2025": 1.123,
+   "published_bp": 1.0
+  },
+  "TLT": {
+   "cost_bp_mean_2007_2025": 1.203,
+   "cost_bp_max_year": 1.662,
+   "max_year": 2007,
+   "cost_bp_2008": 1.561,
+   "cost_bp_2025": 1.311,
+   "published_bp": 1.0
+  }
+ }
+}

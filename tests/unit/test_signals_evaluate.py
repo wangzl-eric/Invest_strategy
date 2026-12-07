@@ -133,3 +133,25 @@ def test_evaluate_payload_shape():
     assert "quantile_spread" in out["portfolios"]
     ts = evaluate(_manifest(scope="time_series"), b, b.curve("carry"))
     assert ts["gate_statistic"] == "ic" and "long_flat" in ts["portfolios"]
+
+
+def test_per_etf_cost_charges_each_instrument_its_own_cost():
+    """G70: a ticker -> bp mapping charges each instrument's turnover at its own cost;
+    the same value for every ticker reproduces the flat-cost book exactly."""
+    idx = pd.bdate_range("2024-01-01", periods=8)
+    r = pd.DataFrame(0.001, index=idx, columns=["A", "B"])
+    w = pd.DataFrame(
+        {"A": [0, 1, 0, 1, 0, 1, 0, 1], "B": [0, 0, 1, 1, 1, 1, 0, 0]}, index=idx
+    )
+    w = w.astype(float)
+    rf = pd.Series(0.0, index=idx)
+    kw = dict(rebalance_days=1, self_financing=True)
+    flat = portfolio_returns(w, r, rf, cost_bps=5.0, **kw)
+    same = portfolio_returns(w, r, rf, cost_bps={"A": 5.0, "B": 5.0}, **kw)
+    pd.testing.assert_frame_equal(flat, same)
+    per = portfolio_returns(w, r, rf, cost_bps={"A": 1.0, "B": 10.0}, **kw)
+    dw = w.diff().abs().fillna(0.0).shift(2)
+    expect = per["gross"] - (dw["A"] * 1.0 + dw["B"] * 10.0).reindex(per.index) / 1e4
+    np.testing.assert_allclose(per["net"].values, expect.values)
+    with pytest.raises(ValueError, match="no value"):
+        portfolio_returns(w, r, rf, cost_bps={"A": 1.0}, **kw)

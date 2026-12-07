@@ -181,3 +181,5 @@ card kept as a conditioner of a book; a narrower scope or universe; or close the
 two sentences of reason, and the date. The research lead writes the decision at the next shift
 (owner decision DX54), as `Lead decision: <one of the four> (lead, YYYY-MM-DD)`; a `close` or
 `conditioner` decision goes in the daily digest, and the owner can overrule it.
+
+Spec decision: no trial slot for `auction_cycle_ts_idea074` as written (lead, 2026-12-07, DX54; recorded by the researcher from the lead's G70 message). Its cost-aware pass probability is 0.01 at the screen's flat 5 bp one way (G65 `power_check.json`). The one variant above 0.20 (TLT alone without controls, 0.30) was simulated on the screen's open-to-open label, while the evidence sits on close-to-close vol-scaled returns, and a fourth look is not allowed. The spec stays on file and comes back first if the screen's cost model changes; the measured costs are G70 (`alpha_research/research/themes/event-flows/g70_costs/`).
