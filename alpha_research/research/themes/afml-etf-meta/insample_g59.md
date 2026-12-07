@@ -146,4 +146,26 @@ F1 per class of the arg-max class (unweighted) and the uniqueness-weighted macro
 Not a look: the out-of-sample setting is G55's recorded one; in-sample reads are not looks. Script:
 `insample_g59_g55.py run`, after the main run (nothing CPU-heavy beside it).
 
+## 12. Addendum (owner 09:00 SGT, lead 09:00): every score on the model's own label (written before it runs)
+
+Owner, verbatim: "在反思一下，我们用了triple bar labelling，对于一个sample我们根据未来1-21天的实际涨跌幅去标定。在模型评估的时候我们也应该用这个label而不是实际涨跌幅".
+- Every G59 metric is against the model's own label: the meta-label for G49's primaries (AUC and log loss above
+  already are), the three-class triple-barrier label for G55. No return-based metric is in G59.
+- **Label pass** (`insample_g59_labels.py run`), at G49's settings (HGB d3, logistic C 1), both primaries, on the
+  main run's saved event tables (no data loaded again), real labels and the main run's 20 rotation draws (same
+  seeds). Per yearly fit, in sample and out of sample, per side and both sides: the confusion matrix of G49's plain
+  gate (take when p > 0.5); precision of each class against its base rate and recall against the share predicted in
+  that class (what a coin with the same take share would score); log loss and Brier of the model against two
+  base-rate predictors from the training rows (uniqueness-weighted): the side's rate, and each ETF x side's rate
+  shrunk to the side's rate with 20 pseudo-labels (as G55 s.3's per-ETF past shares, given the side). Summaries: mean
+  over fits (in sample, out of sample) and pooled out of sample. Check: the per-side AUCs equal the main run's.
+- **Two references, not 0.5.** (1) The shuffled-label floor (rotation; the permutation beside it for AUC). (2) The
+  random-price reference: for the meta-labels, G46's saved strength-0 worlds, window to 2021-12-31 (part
+  `b_to2021`, 60 worlds per primary x model, G49's pipeline and settings): their out-of-sample within-side AUC,
+  quoted beside the real out-of-sample numbers; for G55, its saved 127-world reference (`reference/worlds.csv`).
+  The barrier width comes from trailing volatility and one label window overlaps the next event's features, so a
+  label can be partly predictable with no direction in it; these references measure that.
+- An in-sample random-price read is run only if it fits the 60 minutes after the above; item 5 (G55) is dropped
+  before any of the above.
+
 ## Run log
