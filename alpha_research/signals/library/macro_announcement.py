@@ -44,6 +44,7 @@ import pandas as pd
 
 from alpha_research.signals import trace
 from alpha_research.signals.bundle import SignalBundle
+from alpha_research.signals.library.auction_cycle import month_end_sessions
 from alpha_research.signals.registry import signal
 
 CALENDAR = "macro_calendar"
@@ -86,22 +87,6 @@ def window_flags(
     t = t[(t >= 0) & (t < len(sessions))]
     flag[np.unique(t)] = 1.0
     return flag
-
-
-def month_end_sessions(sessions: pd.DatetimeIndex, last: int, first: int) -> np.ndarray:
-    """True where the next weekday after ``t`` is one of the last ``last`` or first
-    ``first`` weekdays of its month (the IDEA-074 spec's control, G65)."""
-    if last <= 0 and first <= 0:
-        return np.zeros(len(sessions), dtype=bool)
-    nxt = (sessions + pd.offsets.BDay(1)).normalize()
-    d = nxt.to_numpy().astype("datetime64[D]")
-    month_start = nxt.to_period("M").to_timestamp().to_numpy().astype("datetime64[D]")
-    month_end = (nxt + pd.offsets.MonthEnd(0)).to_numpy().astype("datetime64[D]")
-    after = np.busday_count(
-        d + np.timedelta64(1, "D"), month_end + np.timedelta64(1, "D")
-    )  # weekdays left in the month after it
-    before = np.busday_count(month_start, d)  # weekdays of the month before it
-    return (after <= last - 1) | (before <= first - 1)
 
 
 _EXAMPLE = {
