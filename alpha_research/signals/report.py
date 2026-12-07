@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from alpha_research.signals.evaluate import cost_label
 from alpha_research.signals.spec import SignalManifest
 
 
@@ -128,8 +129,13 @@ def render_verdict(
             else ""
         ),
         "",
-        "## Portfolios (next-open fills, flat cost "
-        f"{r['cost_bps_one_way']} bps one way, rebalance {m.rebalance_days}d)",
+        "## Portfolios (next-open fills, "
+        + (
+            f"cost {cost_label(r['cost_bps_one_way'])}"
+            if isinstance(r["cost_bps_one_way"], dict)
+            else f"flat cost {r['cost_bps_one_way']} bps"
+        )
+        + f" one way, rebalance {m.rebalance_days}d)",
         "",
         "| Book | Ann. return | Vol | Sharpe |",
         "|---|---|---|---|",

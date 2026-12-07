@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-07: RF-TEAM G70 (researcher event-flows) — measured ETF trading costs (per ETF and year, 2006-2025-09) against the screen's flat 5 bp; owner memo with a rule-set proposal; no screen
 # 2026-12-07: research lead — G59 read and G60 dropped (DX89 condition); week of 2026-12-07 opened on four research directions (DX90-DX92)
 # 2026-12-07: RF-TEAM G63 (researcher afml-etf-meta) — features, not models (DX92): cross-asset state and macro state/surprise added to G49's meta-label at fixed models; neither family adds persistent signal in any of 8 cells; diagnostic, no trial
 # 2026-12-07: RF-TEAM G59 (researcher afml-etf-meta) — in-sample vs out-of-sample fit of the ML models (owner question): no capacity limit anywhere; HGB overfits; trend carries no out-of-sample signal on its own label, Bollinger reversion a small one that logistic holds; diagnostic, no trial
@@ -3632,6 +3633,37 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: knowledge/reports/IDEAS.md (IDEA-074 + reciprocal edges), knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/,
   alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
 - Status: COMPLETE (EDA level; waits for the lead's decision)
+
+### 2026-12-07 — RF-TEAM G70: measured ETF trading costs for the screen (researcher event-flows; build, no screen, no trial)
+- Why: G65 found IDEA-074 passes 0.01 at the screen's flat 5 bp one way and 0.57 at 1 bp; the lead
+  (DX54) kept the spec off the trial list as written and asked for measured costs before taking the
+  cost rule to the owner. Decision recorded in the EDA's §8 (the `Lead decision: spec` line as in #234, and a
+  `Spec decision:` line).
+- Built `alpha_research/research/themes/event-flows/g70_costs/`: per-ETF, per-year cost for the 114
+  lake ETFs, 2006 to 2025-09 (2,049 ETF-years), from our own raw daily bars; the issuers' published
+  30-day median spreads for 79 of them (iShares 56, SPDR 22, Vanguard 1; snapshot 2026-12-04/06);
+  IBKR tiered fees on a USD 25,000 order (0.96 bp at the median ETF).
+- Finding: Abdi-Ranaldo (2017) and Corwin-Schultz (2012) cannot measure ETF spreads near 1 bp from
+  daily bars: 13.6x and 11.4x the published spread at the median ETF (rank correlation 0.19 and
+  0.24); on simulated zero-spread days they read about 0.2x and 0.4x the daily volatility. Used
+  instead: each ETF's published level (or a regression on tick, dollar volume and volatility,
+  leave-one-out error 0.7 bp), moved across years by that regression, never below one cent.
+- Costs: 2025 median one way 2.22 bp (cash 1.21, rates 1.24, credit 2.18, equity 2.19, commodity
+  4.82); share of the lake under 1 / 2 / 5 bp one way: 7% / 39% / 85% in 2025, 1% / 21% / 76% in
+  2008, 2% / 27% / 75% in 2020. IDEA-074's ETFs 1.20-1.46 bp (mean 2007-2025).
+- IDEA-074 (simulated, 200 paths, IC 0.03): PASS 0.01 at 5 bp (G65 reproduced), 0.495 at measured
+  per-ETF cost, 0.205 at twice it, 0.375 with a 2 bp floor; 0.005 at IC 0 (both measured and floor).
+- Code: `evaluate()` / `portfolio_returns()` take an optional per-ETF cost (ticker -> bp); the default
+  stays the flat 5 bp and every recorded screen is unchanged (report text identical for a flat cost).
+  The IDEA-074 runner reuses the spec's `power_check.py` (PR #234) unchanged, with its own copy of
+  the run loop over cost settings (checked identical to power_check's loop on 3 seeds).
+- Memo for the owner `MEMO_screen_costs.md`: proposal of a screen rule set 3 (per-ETF measured cost,
+  2 bp floor, yearly refresh, a cost-stress line). No rule set, default or recorded result changed.
+- Data tracker: two notes (issuer snapshot; the daily bars cannot resolve 1 bp spreads).
+- Files: `alpha_research/research/themes/event-flows/g70_costs/*`, `alpha_research/signals/evaluate.py`,
+  `alpha_research/signals/report.py`, `alpha_research/research_pack/report.py`,
+  `tests/unit/test_signals_evaluate.py`, the EDA's `eda.md` §8, `docs/data/`.
+- Status: COMPLETE (build; the cost rule waits on the owner)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

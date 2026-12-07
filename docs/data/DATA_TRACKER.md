@@ -45,6 +45,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `fred/macro/global/native` | success 2026-11-29 · rows 212,499, sessions 1919-01-01 → 2026-11-30 | WARN 2026-11-29 | WARN 2026-12-01 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
+| `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
@@ -115,6 +116,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
     - passing `format='ISO8601'` if your str ([ref](../../data_lake/clean/official/positions/cftc_cot/native/_ingest_manifest.json))
 - `ingest success` `official/positions/cftc_cot/native` — rows 529,297, sessions 1986-01-15 → 2026-12-01 ([ref](../../data_lake/clean/official/positions/cftc_cot/native/_ingest_manifest.json))
 - `verify WARN` `official/positions/cftc_cot/native` — COT legacy 293,429 rows / disaggregated 188,162 / financial 47,706; API read-back 105 values, 0 FAIL, 5 WARN ([ref](../../data/verification/official/positions/cftc_cot/2026-12-07/report.json))
+- `note` `issuers/etf_median_spread/us/snapshot` — G70 snapshot of the issuers' published 30-day median bid/ask spreads (SEC rule 6c-11) for the 114 lake ETFs, read from free fund pages on 2026-12-07: iShares 56 and SPDR 22 (both rounded to 0.01%), Vanguard 1 (0.001%); 35 tickers of other issuers not read. Values as of 2026-12-04 (iShares, Vanguard) and the SPDR page date 2026-12-06. Research snapshot in the theme folder, not a lake dataset; median 2 bp, 30 of 79 at 1 bp or less. ([ref](../../alpha_research/research/themes/event-flows/g70_costs/issuer_spreads_20261207.csv))
+- `note` `yfinance/bars/etf_us/1d` — G70 finding: the daily OHLC cannot measure ETF spreads near 1 bp. Abdi-Ranaldo (2017) and Corwin-Schultz (2012) on these bars read 13.6x and 11.4x the issuers' published median spreads (79 ETFs, 2025 bars; rank correlation 0.19 and 0.24); on simulated days with no spread they read about 0.2x and 0.4x the daily volatility. Prices are raw (unadjusted), so the one-cent tick is usable: 1 cent / price is 0.95x the published spread at the median. ([ref](../../alpha_research/research/themes/event-flows/g70_costs/costs_g70.json))
 
 ### 2026-12-06
 
