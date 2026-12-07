@@ -59,6 +59,67 @@ def rule_set_lines(r: Dict[str, Any], mark: Dict[bool, str]) -> List[str]:
     return lines
 
 
+def rule_set_3_cost_lines(r: Dict[str, Any]) -> List[str]:
+    """How a screen rule set 3 battery costed its books, and the cost-stress line
+    (UP-29, DX95); no line for a battery without them (sets 1 and 2)."""
+    lines: List[str] = []
+    band, cm, st = r.get("no_trade_band"), r.get("cost_model"), r.get("cost_stress")
+    if band:
+        lines.append(
+            f"- **No-trade band**: {band['fraction_of_equal_slot']:g} of an equal slot "
+            f"(median {band['band_median']:.2%} of the book over "
+            f"{band['n_instruments_median']:g} instruments), on every costed book; a "
+            "holding outside it trades to the band's edge; books start flat. "
+            f"Annual one-way turnover of the signal book "
+            f"{_f((r.get('turnover') or {}).get('annual_turnover_banded'), '.1f')}× "
+            f"banded against {_f((r.get('turnover') or {}).get('annual_turnover'), '.1f')}× "
+            "at the target."
+        )
+    if cm and cm.get("model") == "etf_measured":
+        miss = cm.get("missing") or []
+        lines.append(
+            f"- **Cost**: each ETF's measured one-way cost, {cost_label(r['cost_bps_one_way'])} "
+            f"(half the spread + IBKR tiered fees at {cm['order_usd']:,.0f} USD an order: "
+            f"{cm['order_rule']}; floor {cm['floor_bps']:g} bp, {cm['n_on_floor']} ETFs on "
+            f"it; table `{cm['table']}`). "
+            + (
+                f"Not in the table, charged {cm['missing_bps']:g} bp: {', '.join(miss)}."
+                if miss
+                else "Every ETF is in the table."
+            )
+        )
+    elif cm:
+        lines.append(
+            f"- **Cost**: {cost_label(r['cost_bps_one_way'])}: {cm.get('reason')}."
+        )
+    if st:
+        joint = st.get("spanning_vs_baselines") or {}
+        lo = next((k for k in st if k.endswith("_net") and k != "signal_net"), None)
+        lines += [
+            "",
+            f"**Net at {st['multiple']:g}× the charged cost ({st['cost']}), shown, not gated**",
+            "",
+            "| Book | 1× Sharpe | "
+            f"{st['multiple']:g}× Sharpe | {st['multiple']:g}× ann. return |",
+            "|---|---|---|---|",
+            f"| signal (net) | {_f(r['portfolios']['signal']['net']['sharpe'], '.2f')} | "
+            f"{_f(st['signal_net']['sharpe'], '.2f')} | {_pct(st['signal_net']['ann_return'])} |",
+        ]
+        if lo:
+            name = lo[: -len("_net")]
+            one = (r["portfolios"].get(name) or {}).get("net") or {}
+            lines.append(
+                f"| {name} (net) | {_f(one.get('sharpe'), '.2f')} | "
+                f"{_f(st[lo]['sharpe'], '.2f')} | {_pct(st[lo]['ann_return'])} |"
+            )
+        one_j = r.get("spanning_vs_baselines") or {}
+        lines.append(
+            f"| joint spanning α t | {_f(one_j.get('alpha_tstat'), '.2f')} | "
+            f"{_f(joint.get('alpha_tstat'), '.2f')} | {_pct(joint.get('alpha_annual'))} |"
+        )
+    return lines + ([""] if lines else [])
+
+
 def render_verdict(
     m: SignalManifest,
     r: Dict[str, Any],
@@ -154,6 +215,8 @@ def render_verdict(
             )
     fold, dec, to = r["fold_ic"], r["decay"], r["turnover"]
     lines += [""]
+    set3 = rule_set_3_cost_lines(r)
+    lines += set3
     if fold.get("available"):
         ics = ", ".join(_f(fd["mean_ic"], ".3f") for fd in fold["folds"])
         lines.append(
@@ -172,8 +235,13 @@ def render_verdict(
         "",
         "## Caveats",
         "",
-        "- Quick screen only: flat costs, no integer sizing, no compliance check — the formal review and "
-        "executable replay decide promotion.",
+        (
+            "- Quick screen only: measured costs inside a no-trade band (rule set 3), no integer sizing, "
+            "no compliance check — the formal review and executable replay decide promotion."
+            if set3
+            else "- Quick screen only: flat costs, no integer sizing, no compliance check — the formal review and "
+            "executable replay decide promotion."
+        ),
         "- ETF lake survivorship: closed ETFs are absent, so the universe is biased toward survivors.",
         f"- Ledger: {'recorded' if r['ledger']['recorded'] else 'NOT recorded (' + str(r['ledger']['error']) + ')'}; "
         "a spec that is not recorded cannot pass.",
@@ -182,4 +250,4 @@ def render_verdict(
     return "\n".join(lines)
 
 
-__all__ = ["render_verdict"]
+__all__ = ["render_verdict", "rule_set_3_cost_lines"]

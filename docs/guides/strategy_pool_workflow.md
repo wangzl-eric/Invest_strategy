@@ -129,6 +129,28 @@ How often a quick screen passes under rule set 2, by universe, scope and planted
 `docs/calibration/UP-26_rule_set_2_screen_power.md`. The research lead's prior reads the table
 of the rule set a spec declares (`python -m alpha_research.lead power …`, `lead prior <spec>`).
 
+**Screen rule set 3 (UP-29, owner decision DX95, 2026-12-07): built, not in force.** The code
+judges a spec that declares `gate_rules: 3` once the config defines set 3; the config change
+(`gate_rules.screen.sets.3`, `current: 3`) is its own PR, merged only on the owner's word. Set 3
+keeps every gate value of set 2 and changes how the screen's books are costed:
+
+| | Rule sets 1 and 2 | Rule set 3 |
+|---|---|---|
+| Trading | every rebalance day, to the target | a no-trade band on every costed book (signal, long-only, each baseline, equal-weight long, the DX93 raw-Sharpe line): a holding more than b = 0.25 / n_t from its target trades to the band's edge, else it does not trade; n_t = instruments with a valid open-to-open return that day; books start flat |
+| Cost, ETF spec | 5 bp one way for every ETF | each ETF's measured one-way cost: half its published 30-day median spread (G70's regression spread where none is published) + IBKR tiered fees on the design capital over the spec's instruments, floor 2 bp; an ETF missing from the table pays 5 bp and the report lists it |
+| Cost, futures spec | 5 bp | 5 bp, and the report says so; the band applies |
+| Report | the 1x line | the 1x line, the band, the cost, and the net results at 2x the charged cost (signal book, long-only book, joint spanning alpha t), shown and never gated |
+
+The cost table is a committed, dated file, `alpha_research/backtests/costs/tables/
+etf_screen_costs_<YYYYMMDD>.csv` (built from G70's outputs by `python -m
+alpha_research.backtests.costs.screen_costs build ...`); a screen uses the latest one and records
+its name and sha256 in `signal_eval.json` (`cost_model`). It is refreshed once a year from the
+issuers' pages as a new dated file and a data-tracker event (`python -m
+alpha_research.quant_data.tracker note costs/etf_screen_costs ...`). Pass probability under set 3:
+`docs/calibration/UP-29_rule_set_3_screen_power.md` (judged under the candidate block
+`docs/calibration/UP-29_candidate_rule_set_3.yaml`); design note
+`docs/plans/2026-12-07_screen_rule_set_3_design.md`.
+
 A spec recorded under rule set 1 is replayed under rule set 1 and its verdict does not move.
 Screening such an idea again under rule set 2 is a new spec (a new folder and id, never an edit
 of the recorded one) and a new counted trial. Only the cards the research lead's weekly plan
@@ -149,6 +171,9 @@ What a later set can change:
 | screen | `time_series_bh_adjusted_p_max` | the BH-adjusted p limit of a time-series signal (set 1: `quick_screen.bh_adjusted_p_max`) |
 | screen | `ic_tstat_method: newey_west_andrews` | the Newey-West lag follows the IC's own persistence (Andrews 1991 plug-in), never below the horizon |
 | screen | `nonoverlap_tstat_min` | a fourth pass condition: the t on every h-th IC observation |
+| screen | `no_trade_band` | a no-trade band of this share of an equal slot on every costed book (set 3: 0.25) |
+| screen | `cost_model: etf_measured` | each ETF's measured one-way cost from the dated table, with `cost_floor_bps` (set 3: 2) and `cost_missing_bps` for an ETF the table lacks (set 3: 5) |
+| screen | `cost_stress_multiple` | the net results at this multiple of the charged cost, shown and never gated (set 3: 2) |
 | review | `max_drawdown.rule: relative_long_only` | a never-short book below `max_drawdown_limit` is killed only if it also lost more than `max_excess_drawdown` beyond its `reference` (`equal_weight_baseline` or `benchmark`) since the same peak; a book with any short keeps the absolute rule |
 
 Under `spanning_only` and `spanning_joint` the alpha is the only evidence, so a missing
@@ -168,9 +193,10 @@ python -m alpha_research.planted run --name <study>_b10 --scopes time_series --s
 # every candidate on the saved runs, without running a screen again (--with: more studies)
 python -m alpha_research.planted.gate_calibration screen --name <study> --with <study>_b10 --rules <yaml>
 python -m alpha_research.planted.gate_calibration drawdown --name <study>
-# once a set is in the config: its quick-screen pass-probability table, from saved studies judged
-# under exactly that set (refused otherwise); the research lead's prior reads the table
-python -m alpha_research.planted rule-set-power --rule-set <N> --names <study> [<study> ...] --out docs/calibration/<file>.md
+# a set's quick-screen pass-probability table, from saved studies judged under exactly that set
+# (refused otherwise); the research lead's prior reads the table. Before the config defines the
+# set, --rules names the candidate block (UP-29); --ics picks the planted ICs of a study
+python -m alpha_research.planted rule-set-power --rule-set <N> --names <study> [<study> ...] --out docs/calibration/<file>.md [--rules <yaml>]
 ```
 
 A time-series rule has to hold under both nulls. The zero-mean score has no edge at all;

@@ -193,8 +193,9 @@ def screen_raw_sharpe(
     eval_frames: Mapping[str, Any],
     *,
     research_clock: Any,
-    cost_bps: float,
+    cost_bps: Any,
     ext: Any = None,
+    rules: Any = None,
 ) -> Dict[str, Any]:
     """DX93: the screen's long-only book against cash, beside a same-beta SPY hold.
 
@@ -203,14 +204,21 @@ def screen_raw_sharpe(
     captured open-to-open returns with cash at DTB3 / 252 per session, so the screen's
     own /360 (G6) never reaches this line. ``ext``: a bundle holding FRED DTB3 and SPY's
     ETF bars; read from the lake, cut at ``research_clock``, when not given.
+
+    ``cost_bps`` is what the battery charged (one number, or per ETF under screen rule
+    set 3). ``rules``: the screen rule set (default: the one the spec declares); under
+    set 3 the book trades inside the same no-trade band as the battery's (UP-29).
     """
     from alpha_research.backtests.reporting import raw_sharpe as rs
     from alpha_research.signals.bundle import load_bundle
     from alpha_research.signals.evaluate import (
         adjusted_open,
+        band_width,
+        cost_label,
         long_only_book,
         open_to_open_returns,
         portfolio_returns,
+        screen_rules_for,
     )
     from alpha_research.signals.spec import SignalInput
 
@@ -223,7 +231,13 @@ def screen_raw_sharpe(
         manifest.scope,
         len(universe),
     )
-    book = f"long-only book `{name}`, net of {cost_bps:g} bps"
+    rules = rules if rules is not None else screen_rules_for(manifest)
+    band = band_width(r_oo, rules.no_trade_band) if rules.no_trade_band else None
+    book = (
+        f"long-only book `{name}`, net of {cost_bps:g} bps"
+        if isinstance(cost_bps, (int, float))
+        else f"long-only book `{name}`, net of {cost_label(cost_bps)}"
+    ) + ("" if band is None else f", no-trade band {rules.no_trade_band:g} of a slot")
     try:
         if ext is None:
             ext = load_bundle(
@@ -246,6 +260,7 @@ def screen_raw_sharpe(
         rebalance_days=manifest.rebalance_days,
         cost_bps=cost_bps,
         self_financing=False,
+        band=band,
     )
     total = pf["net"] + cash.reindex(pf.index)  # idle cash and collateral earn cash
     try:
