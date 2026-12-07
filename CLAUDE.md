@@ -114,7 +114,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
     afml/            AFML meta-labeling pipeline (G48): CUSUM events, dollar bars, side-aware triple-barrier
                      labels (extends strategies/labeling.py), uniqueness + sequential bootstrap, purged date folds,
                      yearly walk-forward, bet size, side-matched nulls, power reads (docs/guides/afml_pipeline.md)
-    costs/           Transaction cost & slippage models
+    costs/           Transaction cost & slippage models; tables/ = dated per-ETF screen cost table
+                     (screen rule set 3, UP-29/DX95; screen_costs.py builds and reads it)
     reporting/       Performance suite + Markdown / professional reports
       ml_deliverable/  Shared ML-backtest page builder (G51): DX69 pack + DX79 results page from saved outputs
                        (large inputs outside git under data/ml_deliverables/, checked by inputs_manifest.json; G51b;
@@ -236,7 +237,10 @@ The mandatory path from idea to pool (philosophy & methodology:
    (`gate_rules.{screen|review}.current`); a recorded screen and a new review refuse another
    value. A spec recorded under rule set 1 keeps it and is only replayed there; the same idea
    under rule set 2 is a new spec and a new counted trial. Rule sets are owner-only and frozen
-   once in the config. Guide: `docs/guides/strategy_pool_workflow.md` ("Gate rule sets").
+   once in the config. Screen rule set 3 (UP-29, DX95: a no-trade band of 25% of an equal slot,
+   each ETF's measured cost with a 2 bp floor, a 2x cost line shown and not gated) is built and
+   waits for the owner's word on its config PR. Guide: `docs/guides/strategy_pool_workflow.md`
+   ("Gate rule sets").
 4. `python -m alpha_research.review run <manifest>` — runs QC preflight, a vectorized
    backtest (the screen), an **integer-share replay on the native engine at design and
    first-live capital** (the promotion numbers, `replay.json`, D7), walk-forward segments, PSR/DSR/MinBTL/bootstrap CI, cost (1×/2×/3×) and

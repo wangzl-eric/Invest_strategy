@@ -246,7 +246,7 @@ proposal, and the share report.
 
 ## 14. Decisions of 2026-12-05 (DX77 to DX85)
 <!-- 2026-12-05: added by the research lead. -->
-- **DX77.** Every researcher session runs on Opus 5.5 at max effort (amended by DX91, section 16); zelin-mode reaches researchers through the
+- **DX77.** Every researcher session runs on Opus 5.5 at max effort (amended by DX91 and DX94, section 16); zelin-mode reaches researchers through the
   `CLAUDE.md` import. This replaces "Sonnet or Opus per theme" in section 2.
 - **DX79 and DX80.** ML studies follow one process (ML EDA, model validation, result evaluation) and hand over one
   results page. The text is in `docs/guides/ml_research_process.md` and in the researcher manual.
@@ -271,7 +271,7 @@ proposal, and the share report.
   random-price reference (the fitted model on sign-flip worlds). The 0.49 to 0.51 line stays the negative control's
   line. Process text: `docs/guides/ml_research_process.md` (results page item 1, B4, C1, C2).
 
-## 16. Decisions of 2026-12-07 (DX88 to DX93)
+## 16. Decisions of 2026-12-07 (DX88 to DX94)
 <!-- 2026-12-07: added by the research lead. -->
 - **DX88.** The lead may spend Databento's free credits on the data research needs most. It prepares and verifies
   the data, runs the EDA, and reports whether research improves. G56 bought `cme_ext` and `cme_fx`; the owner
@@ -282,7 +282,8 @@ proposal, and the share report.
 - **DX90.** For the week to the reset on 2026-12-12 18:59 SGT, the day line (DX55) is suspended. Only the weekly
   92% line and the 5-hour lines stop new assignments, and two or three researchers run at once.
 - **DX91.** Researchers stay on Opus 5.5, at high effort to explore (cards, EDA plans and runs, data, diagnostics,
-  studies) and max effort to finalize (a trial, a formal review, a final report or close memo). Amends DX77.
+  studies) and max effort to finalize (a trial, a formal review, a final report or close memo). Amends DX77;
+  superseded by DX94.
 - **DX92.** Four directions from the week of 2026-12-07:
   - futures positioning (CFTC COT) applied to ETFs (G61, IDEA-073);
   - event and mechanical flows in ETFs (G62, IDEA-074);
@@ -292,3 +293,6 @@ proposal, and the share report.
   return per year and its max drawdown, beside the same three numbers for a simple SPY hold with the same beta.
   The gates are unchanged and read none of it. Module `alpha_research/backtests/reporting/raw_sharpe.py`; the
   screen's own `/ 360` cash (G6, PR #199) never reaches this line.
+- **DX94.** Every researcher runs on Opus 5.5 at high effort for all work, finalization included (a trial, a
+  formal review, a final report or close memo). DX91's max tier is gone; a researcher runs at max only on the
+  owner's word. Amends DX91 and DX77. The owner, word for word: "把研究员effort降到high".

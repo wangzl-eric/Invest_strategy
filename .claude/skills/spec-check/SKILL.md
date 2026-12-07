@@ -103,6 +103,8 @@ and what you found, with file:line where it helps.
      `python -m alpha_research.lead power --test screen …` reads it by default and prints the
      table's name). A power taken from the rule-set-1 table (`UP-8 screen table`) for such a spec
      is a `note`: a time-series signal passes several times as often under rule set 2. A
+     `signal.yaml` with `gate_rules: 3` (UP-29, DX95: band and measured ETF cost) is read on
+     `docs/calibration/UP-29_rule_set_3_screen_power.md`. A
      `condition.yaml` has no rule sets and stays on the UP-8 conditional table.
 5. **`live_sources`** — the status of each input today.
    - For each dataset the inputs resolve to, read `docs/data/DATA_TRACKER.md`: last ingest, last

@@ -6,9 +6,10 @@
                                          [--review-reps RR] [--workers W] [--max-jobs J]
                                          [--stages screen ...] [--half-life D] [--save-series]
                                          [--rules candidate_gate_rules.yaml] [--seed S]
-                                         [--scopes time_series ...] [--score-bias B]
+                                         [--scopes time_series ...] [--score-bias B] [--ics 0.02 ...]
     python -m alpha_research.planted report [--name N] [--out PATH]
     python -m alpha_research.planted rule-set-power --rule-set N --names STUDY [STUDY ...] --out PATH
+                                         [--rules candidate_gate_rules.yaml]
                                          # pass-probability table of a screen rule set in force,
                                          # from saved studies judged under it (the research lead reads it)
 
@@ -52,6 +53,9 @@ def main(argv=None) -> int:
             p.add_argument("--save-series", action="store_true")
             p.add_argument("--scopes", nargs="*", default=None)
             p.add_argument(
+                "--ics", nargs="*", type=float, default=None, help="planted ICs (> 0)"
+            )
+            p.add_argument(
                 "--score-bias",
                 type=float,
                 default=None,
@@ -72,6 +76,11 @@ def main(argv=None) -> int:
     p.add_argument("--rule-set", type=int, required=True)
     p.add_argument("--names", nargs="+", required=True, help="saved studies")
     p.add_argument("--out", required=True)
+    p.add_argument(
+        "--rules",
+        default=None,
+        help="candidate gate_rules YAML that defines the rule set (before the config does)",
+    )
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     print(BANNER, file=sys.stderr)
@@ -80,7 +89,7 @@ def main(argv=None) -> int:
         from alpha_research.planted import study
 
         try:
-            out = study.rule_set_power(a.names, a.rule_set, a.out)
+            out = study.rule_set_power(a.names, a.rule_set, a.out, a.rules)
         except ValueError as exc:
             print(f"ERROR: {exc}")
             return 1
@@ -118,6 +127,8 @@ def main(argv=None) -> int:
         kw["seed"] = a.seed
     if getattr(a, "scopes", None):
         kw["scopes"] = tuple(a.scopes)
+    if getattr(a, "ics", None):
+        kw["ics"] = tuple(a.ics)
     if getattr(a, "score_bias", None):
         kw["score_bias"] = a.score_bias
     cfg = study.StudyConfig(**kw)
