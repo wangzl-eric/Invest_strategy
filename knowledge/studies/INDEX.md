@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
-| [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | active | 2025-09-30 | [eda_plan.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda_plan.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
+| [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [AFML meta-label on 104 core ETFs: richer features and stronger primaries](2026-12-04_afml_features/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_features/report.md) | — |
 | [Two-model ML on 104 core ETFs: direction and bet size](2026-12-04_afml_two_model/) | 2026-12-04 | active | 2025-09-30 | [report.md](2026-12-04_afml_two_model/report.md) | — |
 | [AFML meta-labeling end to end on the 104 core ETFs: a walkthrough, not a test](2026-12-04_afml_walkthrough/) | 2026-12-04 | complete | 2025-09-30 | [report.md](2026-12-04_afml_walkthrough/report.md) | — |
@@ -49,15 +49,15 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: hedging pressure from the COT across commodity and Treasury ETFs
 
-`2026-12-07_eda_idea073_cot_hedging_pressure` · active · data to 2025-09-30
+`2026-12-07_eda_idea073_cot_hedging_pressure` · complete · data to 2025-09-30
 
 - **Question**: Do commercial hedgers' COT positions show the IDEA-073 chain (who, pressure, trace, breadth) across the 14 commodity and Treasury markets that have an ETF in the lake, link by link?
-- **Verdict**: —
-- **Next step**: plan committed before any data run; ingest the COT reports (G61), then run the checks
+- **Verdict**: chain supported (hedgers net short in 7 of 10 commodities, speculators mirror them at -0.93, ETFs track their futures), but the 14-market ranking is nearly a fixed tilt (rank autocorrelation 0.85 at 12 months, 72% of its ranks explained by known traits) on 5.78 effective bets; recommend conditioner
+- **Next step**: lead decides the recommendation (conditioner of the futures carry card IDEA-067, G64); owner sign-off of the COT dataset
 
 | Input | From | Check |
 |---|---|---|
-| CFTC Commitments of Traders, futures only (legacy, disaggregated, financial), weekly | CFTC historical files, to be ingested by G61 as official/positions/cftc_cot/native | unverified |
+| CFTC Commitments of Traders, futures only (legacy, disaggregated, financial), weekly | lake `official/positions/cftc_cot/native` | verified |
 | ETF daily total returns of the 14 mapped ETFs | lake tr_index (yfinance) | unverified |
 | CME daily futures chain, 9 of the 14 roots (carry, front leg) | lake `databento/futures_chain/cme/1d` | signed-off |
 | CME daily futures chain, 5 of the 14 roots (PL, PA, ZT, ZF, ZB) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
