@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea079_iv_carry/eda_plan.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
@@ -36,6 +37,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-079 implied-vol carry on E-mini S&P options
+
+`2026-12-08_eda_idea079_iv_carry` · active · data to 2025-09-30
+
+- **Question**: Does a delta-hedged short one-month ATM E-mini straddle earn the variance risk premium after costs, and does implied-over-realised vol at entry time it, with the tail shown beside Sharpe?
+- **Verdict**: —
+- **Next step**: EDA plan committed before any data run; build the hedged straddle series, then the panels, the power check and (if powered) the looks
+
+| Input | From | Check |
+|---|---|---|
+| E-mini S&P 500 option chain, end-of-month parent EW (the straddles) | lake `databento/options_chain/cme_ew/1d` | signed-off |
+| E-mini S&P 500 option chain, quarterly parent ES (open interest, with EW) | lake `databento/options_chain/cme_es/1d` | signed-off |
+| ES futures chain (forward and hedge) | lake `databento/futures_chain/cme/1d` | signed-off |
+| WP-1.2 implied-vol features (atm_iv_30, rv_21, vrp, rr25_30, term_slope) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
+| VIXCLS, VXVCLS and T10Y2Y (read PIT) | lake `fred/macro/global/native` | signed-off |
 
 ## CME extension: breadth and power for cross-sectional futures research (G56)
 

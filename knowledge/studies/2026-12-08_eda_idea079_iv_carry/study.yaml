@@ -1,0 +1,29 @@
+id: 2026-12-08_eda_idea079_iv_carry
+date: 2026-12-08
+title: "EDA: IDEA-079 implied-vol carry on E-mini S&P options"
+question: "Does a delta-hedged short one-month ATM E-mini straddle earn the variance risk premium after costs, and does implied-over-realised vol at entry time it, with the tail shown beside Sharpe?"
+status: active
+kind: eda
+card: IDEA-079
+data_cutoff: 2025-09-30
+inputs:
+  - name: E-mini S&P 500 option chain, end-of-month parent EW (the straddles)
+    dataset: databento/options_chain/cme_ew/1d
+    check: signed-off
+  - name: E-mini S&P 500 option chain, quarterly parent ES (open interest, with EW)
+    dataset: databento/options_chain/cme_es/1d
+    check: signed-off
+  - name: ES futures chain (forward and hedge)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: WP-1.2 implied-vol features (atm_iv_30, rv_21, vrp, rr25_30, term_slope)
+    dataset: features/options/iv_cm/cme_es/1d
+    check: spot-checked
+    note: built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own
+  - name: VIXCLS, VXVCLS and T10Y2Y (read PIT)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-079]
+verdict: ""
+next_step: "EDA plan committed before any data run; build the hedged straddle series, then the panels, the power check and (if powered) the looks"
