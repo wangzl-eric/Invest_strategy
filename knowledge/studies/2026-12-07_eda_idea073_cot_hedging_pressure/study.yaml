@@ -1,0 +1,28 @@
+id: 2026-12-07_eda_idea073_cot_hedging_pressure
+date: 2026-12-07
+title: "EDA: hedging pressure from the COT across commodity and Treasury ETFs"
+question: "Do commercial hedgers' COT positions show the IDEA-073 chain (who, pressure, trace, breadth) across the 14 commodity and Treasury markets that have an ETF in the lake, link by link?"
+status: complete
+kind: eda
+card: IDEA-073
+data_cutoff: 2025-09-30
+inputs:
+  - name: CFTC Commitments of Traders, futures only (legacy, disaggregated, financial), weekly
+    dataset: official/positions/cftc_cot/native
+    check: verified
+  - name: ETF daily total returns of the 14 mapped ETFs
+    source: lake tr_index (yfinance)
+    check: unverified
+  - name: CME daily futures chain, 9 of the 14 roots (carry, front leg)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CME daily futures chain, 5 of the 14 roots (PL, PA, ZT, ZF, ZB)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: regime states vol_spike, equity_bear, dollar_rally, post_2021, high_vol
+    source: alpha_research/signals/regimes.py
+    check: unverified
+report: eda.md
+ideas: [IDEA-073]
+verdict: "chain supported (hedgers net short in 7 of 10 commodities, speculators mirror them at -0.93, ETFs track their futures), but the 14-market ranking is nearly a fixed tilt (rank autocorrelation 0.85 at 12 months, 72% of its ranks explained by known traits) on 5.78 effective bets; recommend conditioner"
+next_step: "lead decides the recommendation (conditioner of the futures carry card IDEA-067, G64); owner sign-off of the COT dataset"
