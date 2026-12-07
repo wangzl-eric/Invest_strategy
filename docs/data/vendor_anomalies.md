@@ -119,6 +119,19 @@ the sessions are absent from the chain (reported as WARN by
   (compare month-file hashes against the previous job before replacing the lake).
 - Status: informational — fixed by the vendor (no ticket).
 
+## VA-010 — ICE daily bars a tenth of their price on two days (IFUS MSCI minis, IFLL Euribor)
+
+- Found: 2026-12-08 (DATA-4, goal G77), cleaning the ICE `ohlcv-1d` pull of 2026-12-07 (jobs
+  IFUS-20261207-TN3U76X89C, IFLL-20261207-8TYW5A6AFX; continuous c.0–c.2).
+- Every price of the bar is a tenth of the neighbouring days on the same contract, volume normal:
+  2021-08-13 MFS c.0 (instrument 5886703: close 237.49, against 2362.10 the day before and 2362.80
+  after) and c.1, MME c.0 and c.1; 2024-08-09 I c.0, c.1, c.2 (close 9.6465, against 96.46 and 96.47).
+  Seven bars, exchange publisher only.
+- Our handling: kind `price_scale` in the clean layer; prices set to NaN, bar kept and logged, never
+  rescaled. Golden test `test_price_scale_day_is_nulled_and_never_rescaled`.
+- Status: **open** — not in the ticket draft yet; a ticket goes from the owner's account only on the
+  owner's word.
+
 ---
 
 ## Ticket draft (Databento support)

@@ -10,6 +10,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 |---|---|---|---|---|
 | `costs/etf_screen_costs` | — | — | — | — |
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
+| `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 42,542, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | — | ICE-KI-1, ICE-KI-2, VA-010 |
 | `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, FUT-KI-5, VA-001, VA-003 |
 | `databento/futures_chain/cme_ext/1d` | success 2026-12-06 · rows 357,625, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-6, VA-009 |
 | `databento/futures_chain/cme_fx/1d` | success 2026-12-06 · rows 132,249, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-8 |
@@ -54,13 +55,20 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (18)
+## Open known issues (21)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
   - fix: None planned: the CME plan has lapsed (DX5); trim if the bars are ever re-ingested.
 - **VA-007** (`databento/bars/cme_futures/1m`, vendor, since 2026-10-27) — Doubled 1-minute bar volume on four UTC days (2011-05-09, 2011-11-28, 2013-05-07, 2013-06-04): every bar's volume was exactly 2x in the 2026-10-02 job; re-published correctly in the 2026-10-26 job (OHLC unchanged). 190/196 month files byte-identical; 2011-12 changed hash with no field change.
   - status note: fixed by the vendor (no ticket)
+- **ICE-KI-1** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — Calendar ranks c.0-c.2 include serial months that hardly trade, so two traded-cycle contracts with a close exist on only 1-72% of days for nine roots (R 0.01, MFS 0.13, KC 0.19, MME 0.19, SO3 0.23, CC 0.23, SB 0.29, CT 0.52, Z 0.72); C, G, I are carry-ready on every day
+  - workaround: read carry only from traded_cycle contracts on carry-ready days
+  - fix: re-pull volume ranks (v.0-v.1 for the nine roots quoted 10.54 USD) on the lead and owner word
+- **ICE-KI-2** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — The ohlcv-1d close is the last exchange trade of the UTC day, not a settlement; a thin contract may have last traded hours before the next one
+  - workaround: carry from two traded-cycle contracts on the same date only; never returns against settle-based series
+- **VA-010** (`databento/futures_bars/ice/1d`, vendor, since 2026-12-07) — Seven ICE bars a tenth of their price on 2021-08-13 (MFS, MME) and 2024-08-09 (I); nulled as price_scale, never rescaled
+  - status note: open, no ticket
 - **FUT-KI-2** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag.
   - workaround: start RTY at 2017-07-10
   - fix: trim pre-launch sessions
@@ -121,6 +129,11 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `note` `issuers/etf_median_spread/us/snapshot` — G70 snapshot of the issuers' published 30-day median bid/ask spreads (SEC rule 6c-11) for the 114 lake ETFs, read from free fund pages on 2026-12-07: iShares 56 and SPDR 22 (both rounded to 0.01%), Vanguard 1 (0.001%); 35 tickers of other issuers not read. Values as of 2026-12-04 (iShares, Vanguard) and the SPDR page date 2026-12-06. Research snapshot in the theme folder, not a lake dataset; median 2 bp, 30 of 79 at 1 bp or less. ([ref](../../alpha_research/research/themes/event-flows/g70_costs/issuer_spreads_20261207.csv))
 - `note` `yfinance/bars/etf_us/1d` — G70 finding: the daily OHLC cannot measure ETF spreads near 1 bp. Abdi-Ranaldo (2017) and Corwin-Schultz (2012) on these bars read 13.6x and 11.4x the issuers' published median spreads (79 ETFs, 2025 bars; rank correlation 0.19 and 0.24); on simulated days with no spread they read about 0.2x and 0.4x the daily volatility. Prices are raw (unadjusted), so the one-cent tick is usable: 1 cent / price is 0.95x the published spread at the median. ([ref](../../alpha_research/research/themes/event-flows/g70_costs/costs_g70.json))
 - `note` `costs/etf_screen_costs` — UP-29 (DX95): dated per-ETF one-way cost table for screen rule set 3, alpha_research/backtests/costs/tables/etf_screen_costs_20261207.csv: 114 lake ETFs, spread = issuer's published 30-day median for 79 (as of 2026-12-04..06), G70 regression spread for 35, never below one tick; reference price = 2025 mean close; built from G70's outputs (PR #237) by screen_costs build. Refresh once a year from the issuers' pages as a new dated file and a note here. ([ref](../plans/2026-12-07_screen_rule_set_3_design.md))
+- `ingest success` `databento/futures_bars/ice/1d` — rows 42,542, sessions 2018-12-26 → 2026-12-04 ([ref](../../data_lake/clean/databento/futures_bars/ice/1d/_ingest_manifest.json))
+- `verify WARN` `databento/futures_bars/ice/1d` — ICE bars 42,542 rows, 12 roots; 0 FAIL, 7 WARN ([ref](../../data/verification/databento/futures_bars/ice/2026-12-08/report.json))
+- `issue` `databento/futures_bars/ice/1d` **ICE-KI-1** — Calendar ranks c.0-c.2 include serial months that hardly trade, so two traded-cycle contracts with a close exist on only 1-72% of days for nine roots (R 0.01, MFS 0.13, KC 0.19, MME 0.19, SO3 0.23, CC 0.23, SB 0.29, CT 0.52, Z 0.72); C, G, I are carry-ready on every day ([ref](history/2026-12-08_ice_bars_verification.md))
+- `issue` `databento/futures_bars/ice/1d` **ICE-KI-2** — The ohlcv-1d close is the last exchange trade of the UTC day, not a settlement; a thin contract may have last traded hours before the next one ([ref](history/2026-12-08_ice_bars_verification.md))
+- `vendor` `databento/futures_bars/ice/1d` **VA-010** — Seven ICE bars a tenth of their price on 2021-08-13 (MFS, MME) and 2024-08-09 (I); nulled as price_scale, never rescaled ([ref](vendor_anomalies.md))
 
 ### 2026-12-06
 
