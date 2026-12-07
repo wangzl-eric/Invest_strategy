@@ -60,6 +60,35 @@ def _sharpe(ex: pd.Series) -> Optional[float]:
     )
 
 
+def review_raw_sharpe(
+    primary: BacktestResult,
+    rf_daily: Optional[pd.Series],
+    spy_close: Optional[pd.Series],
+) -> Dict[str, Any]:
+    """DX93: the primary stream against cash, beside a same-beta SPY hold.
+
+    Display only, saved as ``raw_sharpe.json`` and placed first in every review report.
+    ``primary.daily_returns`` is the net total return with idle cash at ``rf_daily``.
+    """
+    from alpha_research.backtests.reporting import raw_sharpe as rs
+
+    total = primary.daily_returns
+    cash = (
+        rf_daily.reindex(total.index).fillna(0.0)
+        if rf_daily is not None
+        else pd.Series(0.0, index=total.index)
+    )
+    spy = (
+        spy_close.ffill().pct_change(fill_method=None)
+        if spy_close is not None and spy_close.notna().any()
+        else None
+    )
+    line = rs.raw_sharpe_line(total, cash, spy, book="the primary stream, net of costs")
+    if rf_daily is None:
+        line["cash"] = "0: this run had no DTB3"
+    return line
+
+
 def segment_split(index: pd.DatetimeIndex) -> Dict[str, Any]:
     return fixed_split(index, purge=0)
 
@@ -311,6 +340,7 @@ def multiple_testing_line(
 
 
 __all__ = [
+    "review_raw_sharpe",
     "DISPLAY_BASELINES",
     "MAIN_TABLE_TICKERS",
     "display_baseline_books",

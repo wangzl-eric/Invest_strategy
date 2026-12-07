@@ -94,6 +94,64 @@ Power is read only through `python -m alpha_research.lead power` tables. No new 
 is chosen by its result after the fact. A lever that lifts the read goes to the lead as a proposal, not into a
 spec.
 
+### 2c. Addendum G66: the within-class score (written 2026-12-07, before any data read of it)
+
+*Researcher `ml-lit-basis`, goal G66, the lead's ruling of 2026-12-07 on G64 ("narrow"). Committed and pushed
+before any value of the score below is computed. §1–§2b and their results stay as recorded; everything here is a
+new read of a new score. What was seen before: the G64 results (`eda.md`, `levers.json`): within-class share 0.217
+of the pooled score's spread, within-class weekly bets 15.96 on the 39 roots' returns.*
+
+**Definitions, fixed here.**
+
+- *Classes for this score:* the seven of §2, but a class enters a month only with at least two scored roots that
+  month. Rates has only ZQ scored (G64), so it drops out; PL and PA are never scored. That leaves at most 31 roots:
+  energy 5, metals 3 (GC, SI, HG), agriculture 7, livestock 3, equity 5, currencies 8.
+- *Within-class score* $w$: the §2 score ranked inside its class at each month-end (average ranks for ties), centred
+  and scaled to $(r - (n_c+1)/2)/(n_c-1)$, which runs from $-0.5$ to $+0.5$ in every class. A screen would rank $w$
+  across all roots. A class therefore holds no net bet, and no class's carry level enters.
+- *Within-class scored month:* a month-end with $w$ for at least 20 roots. Ends: rank percentile of $w$ across
+  roots $\le 0.2$ or $> 0.8$.
+- *Within-class momentum:* the 12-month compounded held-contract return ranked inside its class the same way.
+
+| check | link | implication | data and method | expected | refuted if |
+|---|---|---|---|---|---|
+| `wc_ranks_move_between_roots` | trace | inside a class the leader changes over time | 12-month rank autocorrelation of $w$ (mean over months); share of within-class scored months each root spends at an end | autocorrelation below 0.8 and at least 20 roots at an end in 10% of months | autocorrelation 0.8 or more, or fewer than 20 roots reach 0.10 |
+| `wc_score_lasts_a_month` | returns | the within-class ranking lasts over the holding period | mean 1-month rank autocorrelation of $w$ | at least 0.5 | under 0.5 |
+| `wc_score_is_not_momentum` | trace | within-class carry is its own input | median month-end rank correlation of $w$ with within-class momentum | below 0.5 in absolute value | 0.5 or more |
+| `wc_roots_give_enough_bets` | returns | the within-class book holds enough separate bets | weekly cross-sectional effective bets of the scorable roots' held-contract returns less the week's class mean (roots in a class with two scored roots in the week's month), G56's weeks 2010-07-07 to 2022-01-05 and code | 5 or more | under 5 |
+| `wc_vol_spike_reshuffles` | failure:vol_spike | a volatility spike reshuffles the within-class ranking | 1-month rank autocorrelation of $w$ in months with a `vol_spike` day against months without | lower with a spike | the difference is 0 or above |
+| `wc_equity_bear_reshuffles` | failure:equity_bear | a recession moves curves and reshuffles the ranking | the same, `equity_bear` months against others | lower in a bear market | the difference is 0 or above |
+| `wc_hiking_turns_fx` | failure:hiking_cycle | a hiking cycle turns the currency ranking over | 1-month rank autocorrelation of $w$ among the eight currencies, `hiking_cycle` months against others | lower in a hiking cycle | the difference is 0 or above |
+| `wc_dispersion_after_2021` | failure:post_2021 | the within-class carry differences are smaller from 2021 on | median over classes of the within-class interquartile range of the §2 score, `post_2021` months over earlier months | below 1 | the ratio is 1.0 or more |
+
+Reported beside the checks, with no rule: the median month-end rank correlation of $w$ with the pooled §2 score;
+the number of roots and classes in $w$ per month; the share of months each class has its full count.
+
+**Reading rule, fixed here.** The within-class score shows the chain's trace if `wc_ranks_move_between_roots`,
+`wc_score_lasts_a_month` and `wc_score_is_not_momentum` all hold. It is too thin for a screen if
+`wc_roots_give_enough_bets` is refuted. No row reads a return after a score date. The failure rows describe; none
+changes the recommendation on its own.
+
+**Power read, fixed here (the lead's point 3).** A screen's power at a given IC is set by how noisy the mean rank
+IC is, and that noise falls with the independent bets in each cross-section *and* with the number of independent
+periods. The three planted-signal tables differ in both names and bets, and all three were simulated over the
+same span, 2005-01 to the 2025-09-30 clock: 5,389 sessions, 257 non-overlapping 21-session periods (read from the
+study's `results.jsonl`, `n_obs` and `n_nonoverlap`). A screen of $w$ would see far fewer periods. So the table is
+matched on bets scaled to the table's history:
+
+$$B_{\text{eq}} = B_{w} \times \frac{T_{w}}{257},$$
+
+with $B_w$ the bets of `wc_roots_give_enough_bets` and $T_w$ the within-class scored months from the first one to
+2025-09. The table read is the studied one with the largest bets at or below $B_{\text{eq}}$ (G56's convention:
+nothing is rounded up): `theme104` (10.49) if $B_{\text{eq}} \ge 10.49$, else `equity12` (5.14) if
+$B_{\text{eq}} \ge 5.14$, else `track_a` (4.96), outside the table below 4.96. IC 0.020 and `n_trials` 9 as on the
+card. The 0.250 of G64 counts only if this rule gives `theme104`. Not adjusted, but stated: the score's rank
+autocorrelation (0.98 at one month in G64, against 0.76 at 21 sessions for the planted score) makes the daily IC
+series more persistent than in the tables, which lowers power further.
+
+**P7:** none, for the reason in §4. P1, P4 and P8 are re-run on $w$ (P8 against within-class momentum, volatility,
+beta to SPY and the pooled score, without class dummies, since $w$ has no class mean).
+
 ## 3. Standard panels
 
 - **P1 signal and input audit** — required: coverage by root and by class, carry month-ends per root, late
