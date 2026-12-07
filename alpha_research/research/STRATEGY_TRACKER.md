@@ -1,8 +1,10 @@
 # Strategy Tracker
+# 2026-12-07: research lead — screen turnover measured on saved scores; owner decision DX95: screen rule set 3 (no-trade band of 25% of an equal slot + each ETF's measured cost, 2 bp floor, 2x cost line), built under UP-29; discussion only
 # 2026-12-07: UP-29 / RF-TEAM G74 (researcher afml-etf-meta; build, no trial) — screen rule set 3 built (DX95): no-trade band 25% of an equal slot, measured per-ETF cost (2 bp floor, 5 bp missing), 2x cost line; sets 1 and 2 pinned unchanged; set-3 power table from planted studies; config PR (current: 3) waits for the owner
 # 2026-12-07: RF-TEAM G73 (researcher event-flows) — IDEA-077 turn of the month: card (candidate b1 over b2), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.185 at the prior); IDEA-076 closed on the lead's decision; no look spent, no trial
 # 2026-12-07: RF-TEAM G69 (researcher afml-etf-meta, theme event-flows) — IDEA-075 spec macro_announcement_ts_idea075 (gate_rules 2, n_trials 16; the first spec held by the pre-check for look-ahead, fixed on the published NYSE schedule), prior, pre-check and power; cost-aware simulated pass probability 0.00 at the screen's 5 bp (table 0.374): cost binds at the prior, the IC half-life gate above it; no screen
 # 2026-12-07: RF-TEAM G72 (researcher event-flows) — IDEA-076 option-expiration weeks: card (candidate d over c), EDA plan before any data, EDA concluded (recommendation close, not powered: P7-1 power 0.13 at the prior); no look spent, no trial
+# 2026-12-07: research lead — researchers at high effort for all work, finalization included (owner decision DX94); docs only
 # 2026-12-07: RF-TEAM G70 (researcher event-flows) — measured ETF trading costs (per ETF and year, 2006-2025-09) against the screen's flat 5 bp; owner memo with a rule-set proposal; no screen
 # 2026-12-07: research lead G68 — raw Sharpe against cash, beside a same-beta SPY hold, opens every strategy report (owner decision DX93); gates unchanged
 # 2026-12-07: RF-TEAM G65 (researcher event-flows) — IDEA-074 spec auction_cycle_ts_idea074 (gate_rules 2, n_trials 10), prior and power; cost-aware simulated pass probability 0.01 at the screen's 5 bp (table 0.325); no screen
@@ -3632,6 +3634,41 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16 and the DX77 note). The lead's
   charter, researcher rules, plan, roster and theme files live outside the repo; backups were kept.
 - Status: IN PROGRESS (G61-G64 running)
+### 2026-12-07 — Research lead: screen turnover, a no-trade band and measured costs (owner decision DX95)
+- Owner, in the afternoon: "换仓感觉有点高，可以帮我算一下换手率吗，" then "应该有一个band，band 里的都不trigger换手，或者加一个
+  penalization".
+- Annual one-way turnover across the 21 recorded screens (from each run's `signal_eval.json`): median 4.6x, from 1.1x
+  (bab_equity_xs_idea008) to 31.1x (rebalance_flow_6040_idea006). The event books turn over far more: IDEA-075 47x,
+  IDEA-074 95.5x.
+- A no-trade band of 25% of an equal slot was measured on five recorded books, using positions from saved scores and no
+  returns. It cuts turnover by 16% to 43%: tsmom 4.2 to 2.4, dollar trend 4.6 to 3.5, seasonality XS 12.8 to 10.8,
+  vol spike 15.9 to 11.9, 60/40 rebalance flow 31.1 to 20.0. On average the held book stays 17% to 25% short of
+  its target. Without the band, the recomputed turnover matched the recorded value on all five books.
+- Partial adjustment (a squared penalty) saves nothing on monthly books: 4.6 stays 4.6 and 4.2 stays 4.2. A linear
+  (L1) penalty is the same as a band. A band does not change an event book's edge per trip.
+- Found in the lead's review of #242: trading to the band's edge never closes a position whose target drops to 0.
+  The book keeps min(b, w - b) there, so an event book is never flat between events (at most 0.25 of unit gross).
+  The same-band baselines absorb this in the spanning test, and the IC tests never see it.
+- Cost reaches the screen's verdict only through the baseline check (spanning alpha of net books); the IC tests are
+  computed before cost.
+- Owner decision DX95, about 17:00 SGT. From the lead's three questions the owner chose "Screen rule set 3", "25%"
+  and "Change both". Screen rule set 3 applies to new specs only, and the gates are unchanged:
+  - every costed book gets a band b = 0.25/n, trading only to the band's edge;
+  - each ETF pays its measured G70 one-way cost, with a 2 bp floor;
+  - every report shows a 2x cost line, which is not gated.
+  The build is work item UP-29 (plan G74): a code PR, then a config PR that merges only on the owner's word for that PR.
+- Files modified: discussion only; the build is in UP-29's PRs.
+- Status: COMPLETE (decision); the build is IN PROGRESS under UP-29.
+
+### 2026-12-07 — Research lead: researchers at high effort for all work (owner decision DX94)
+- Owner, about 15:20 SGT, word for word: "把研究员effort降到high". Every researcher now runs Opus 5.5 at high
+  effort, a trial, a formal review, a final report or close memo included. DX91's max tier for finalization is
+  gone; max only on the owner's word. The weekly allowance was 52% used on day 2 of 7.
+- Applied with `set_session_effort`: spare-3 (G69 spec, max under DX91) from its next turn, spare-4 and spare-1
+  from max; event-flows and ml-lit-basis were already at high. Notion: DX94 added, DX91 marked Superseded.
+- Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16, the DX77 and DX91 notes). The
+  lead's charter, researcher rules, roster and theme files live outside the repo; backups were kept.
+- Status: COMPLETE
 ## Event and mechanical flows (theme event-flows, G62, DX92)
 
 ### 2026-12-07 — RF-TEAM G62: IDEA-074 Treasury auction cycle, card and EDA (researcher event-flows; non-trial, no trial slot)
