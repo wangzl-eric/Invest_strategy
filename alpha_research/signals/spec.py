@@ -49,6 +49,7 @@ class SignalInput(BaseModel):
         "futures_curve",
         "futures_range_vol",
         "futures_returns",
+        "macro_calendar",
         "option_features",
         "treasury_auctions",
         "treasury_auction_calendar",

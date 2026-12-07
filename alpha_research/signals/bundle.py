@@ -27,6 +27,8 @@ from alpha_research.signals.spec import SignalInput, SignalManifest
 KIND_FIELDS: Dict[str, tuple[str, ...]] = {
     "etf_bars": ("open", "high", "low", "close", "volume", "ret_total", "tr_index"),
     "fred": ("value",),
+    # G69: scheduled FOMC / CPI / payroll releases, dated ahead; the release day as a day number
+    "macro_calendar": ("event_day",),
     "treasury_auctions": (
         "offering_amt",
         "total_accepted",
