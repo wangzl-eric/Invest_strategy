@@ -249,6 +249,52 @@ def _read_events(ids, start, end, settings) -> pd.DataFrame:
     return _long(df, "event", KINDS["events"].fields)
 
 
+#: Weekdays before a scheduled release on which the ``macro_calendar`` kind dates it (G69).
+SCHEDULE_LEAD_WEEKDAYS = 5
+#: How far past ``end`` the macro calendar scans release dates: a release held after the
+#: clock but dated before it (by the lead above) is known at the clock.
+MACRO_CALENDAR_SCAN_DAYS = 14
+
+
+def _read_macro_calendar(ids, start, end, settings) -> pd.DataFrame:
+    """Scheduled macro releases per event kind, dated ahead of the release (G69).
+
+    One row per **scheduled** release of ``ids`` (``FOMC``, ``CPI``, ``NFP``) in the lake's
+    ``us_macro`` calendar; unscheduled FOMC actions are left out, as they are known only when
+    they happen. The lake stamps every row with the release instant, which is when the
+    *outcome* is known. The *date* of a scheduled release is known well before it: the
+    Federal Reserve posts each year's FOMC meetings, and the BLS each year's CPI and
+    Employment Situation dates, ahead of the year. The lake keeps no publication date, so
+    this kind dates each release ``SCHEDULE_LEAD_WEEKDAYS`` weekdays before it (``date``),
+    keeps the release day in ``reference_date`` and carries it as ``event_day`` (days since
+    1970-01-01). The calendars' own record in 2000-2025: the releases re-dated after the
+    October 2013 shutdown were announced three or more weekdays ahead (payrolls of 22
+    October on 17 October), so a signal that reads a release at most two sessions ahead
+    never reads one that had no date yet. Release days are scanned to ``end`` plus
+    :data:`MACRO_CALENDAR_SCAN_DAYS`; :func:`load` then cuts every row dated after the clock.
+    """
+    from alpha_research.quant_data.lake import scan
+
+    fields = KINDS["macro_calendar"].fields
+    df = scan(
+        kind="events",
+        universe="us_macro",
+        provider="official",
+        start=start,
+        end=pd.Timestamp(end) + pd.Timedelta(days=MACRO_CALENDAR_SCAN_DAYS),
+        filters={"event": list(ids)},
+        settings=settings,
+    )
+    if df.empty:
+        return _long(df, "event", fields)
+    df = df[df["scheduled"].astype(bool)].copy()
+    held = pd.to_datetime(df["reference_date"]).dt.normalize()
+    df["reference_date"] = held
+    df["date"] = held.map(lambda d: d - pd.offsets.BDay(SCHEDULE_LEAD_WEEKDAYS))
+    df["event_day"] = (held - pd.Timestamp("1970-01-01")).dt.days.astype(float)
+    return _long(df, "event", fields)
+
+
 #: Amounts the ``treasury_auctions`` kind sums per (availability date, tenor).
 AUCTION_AMOUNTS = ("offering_amt", "total_accepted", "soma_accepted", "public_accepted")
 
@@ -433,6 +479,11 @@ KINDS: Dict[str, Kind] = {
         reader=_read_events,
         datasets=lambda ids: ("official/events/us_macro/native",),
         fields=("event_at", "scheduled", "time_exact", "has_sep"),
+    ),
+    "macro_calendar": Kind(
+        reader=_read_macro_calendar,
+        datasets=lambda ids: ("official/events/us_macro/native",),
+        fields=("event_day",),
     ),
     "treasury_auctions": Kind(
         reader=_read_treasury_auctions,
