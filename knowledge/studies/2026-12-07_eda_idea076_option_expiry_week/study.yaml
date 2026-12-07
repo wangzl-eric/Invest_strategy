@@ -2,7 +2,7 @@ id: 2026-12-07_eda_idea076_option_expiry_week
 date: 2026-12-07
 title: "EDA: IDEA-076 option-expiration week in the core ETFs"
 question: "Do option market makers' hedges around the monthly expiration leave a higher expiration-week and lower following-week return in equity ETFs, link by link, and does it survive the screen's next-open fill?"
-status: active
+status: complete
 kind: eda
 card: IDEA-076
 data_cutoff: 2025-09-30
@@ -19,7 +19,7 @@ inputs:
   - name: US Treasury auction results (P8 only, IDEA-074's windows)
     dataset: official/auctions/us_treasury/native
     check: signed-off
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-076]
-verdict: ""
-next_step: "run checks, panels and the three P7 looks; write eda.md"
+verdict: "Not powered: expiration-week volume 1.06 times the week after, but VIX falls only 0.75% more (t -0.66) and the week is not calmer (1.02); P7-1 power 0.13 at the prior and 0.12 for the quarterly design, below the 0.20 stop line after two attempts; costs exceed the prior gap at 5 bp and at measured costs; recommendation close; no look spent"
+next_step: "the lead decides on eda.md section 8 (recommendation close); the three declared looks stay unspent"
