@@ -210,7 +210,7 @@ P7-2 by fifths of the score (net 1x, bp a month, about 27 months each):
 Recommendation: close
 Reason: The one-month at-the-money E-mini straddle, sold every month and delta-hedged, earns +10.9 bp of notional a month net of 1x costs over 2010–2021 ($t$ 1.15), all of it in 2010–2016, and it is equity beta (post hoc alpha after the ES return −0.4 bp gross) with a worse tail (March 2020 = 55 months of carry). The timing score is refuted twice (slope $t$ −1.29; timed minus scaled always-on −7.7 bp, $t$ −1.45), so no engine build for an options P&L model is justified by this card.
 Concluded: 2026-12-08
-Lead decision: pending
+Lead decision: close (lead, 2026-12-08)
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
