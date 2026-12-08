@@ -1,0 +1,4 @@
+ts_event,instrument_id,raw_symbol,expiration,currency,unit_of_measure_qty,min_price_increment,symbol
+2022-08-24 00:00:00+00:00,6348100,KC  FMH0023!,2023-03-21 00:00:00+00:00,USX,37500.0,0.05,KC.v.1
+2022-11-18 00:00:00+00:00,6394269,KC  FMK0023!,2023-05-18 00:00:00+00:00,USX,37500.0,0.05,KC.v.1
+2023-02-17 00:00:00+00:00,6442174,KC  FMN0023!,2023-07-19 00:00:00+00:00,USX,37500.0,0.05,KC.v.1

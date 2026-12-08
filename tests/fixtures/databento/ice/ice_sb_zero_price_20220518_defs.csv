@@ -1,0 +1,2 @@
+ts_event,instrument_id,raw_symbol,expiration,currency,unit_of_measure_qty,min_price_increment,symbol
+2022-03-15 00:00:00+00:00,6122247,SB  FMN0022!,2022-06-30 00:00:00+00:00,USX,112000.0,0.01,SB.c.2

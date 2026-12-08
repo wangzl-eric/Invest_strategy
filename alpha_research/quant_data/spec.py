@@ -49,6 +49,9 @@ class MarketDataKind(str, Enum):
     AUCTIONS = "auctions"
     HOLDINGS = "holdings"
     POSITIONS = "positions"
+    FUTURES_BARS = (
+        "futures_bars"  # daily bars of continuous futures ranks (ICE, DATA-4)
+    )
 
 
 @dataclass(frozen=True)

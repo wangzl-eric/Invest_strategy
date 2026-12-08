@@ -1,0 +1,3 @@
+ts_event,instrument_id,raw_symbol,expiration,currency,unit_of_measure_qty,min_price_increment,symbol
+2022-12-14 00:00:00+00:00,6652976,CC  FMH0023!,2023-03-16 00:00:00+00:00,USD,10.0,1.0,CC.c.2
+2023-01-06 00:00:00+00:00,6693924,CC  FMK0023!,2023-05-15 00:00:00+00:00,USD,10.0,1.0,CC.c.2
