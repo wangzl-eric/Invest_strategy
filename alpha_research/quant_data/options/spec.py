@@ -67,6 +67,11 @@ def get_parent(parent: str) -> OptionParent:
         ) from None
 
 
+def parents_on(root: str) -> list[str]:
+    """Option parents whose underlying futures root is ``root`` (e.g. every ES parent)."""
+    return [p for p, spec in load_parents().items() if spec.underlying_root == root]
+
+
 def parent_of_universe(universe: str) -> OptionParent:
     return get_parent(universe.removeprefix("cme_"))
 
@@ -86,5 +91,6 @@ __all__ = [
     "get_parent",
     "load_parents",
     "parent_of_universe",
+    "parents_on",
     "session_close",
 ]

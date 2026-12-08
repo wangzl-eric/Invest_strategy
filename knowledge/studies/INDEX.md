@@ -7,8 +7,9 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
-| [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea080_treasury_vrp/eda_plan.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
+| [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea080_treasury_vrp/eda.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
 | [EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options](2026-12-08_eda_idea081_iv_calendar/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea081_iv_calendar/eda.md) | [IDEA-081](../reports/IDEAS.md#idea-081) |
+| [EDA: IDEA-082 the ES straddle that expires on a scheduled release day](2026-12-08_eda_idea082_event_straddle/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea082_event_straddle/eda.md) | [IDEA-082](../reports/IDEAS.md#idea-082) |
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
@@ -58,15 +59,15 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-080 Treasury variance risk premium on OZB options
 
-`2026-12-08_eda_idea080_treasury_vrp` · active · data to 2025-09-30
+`2026-12-08_eda_idea080_treasury_vrp` · complete · data to 2025-09-30
 
 - **Question**: Does a delta-hedged short one-month at-the-money straddle on the 30-year Treasury bond future earn the variance risk premium after costs, does implied-over-realised vol at entry time it, and does it diversify the equity version (IDEA-079), with the tail shown beside Sharpe?
-- **Verdict**: —
-- **Next step**: EDA plan committed before any data run; waits for the owner's sign-off of the OZB chain (DATA-4), then the hedged straddle series, the panels, the power check and (if powered) the looks
+- **Verdict**: No Treasury vol carry after costs: the delta-hedged short one-month ATM OZB straddle keeps +5.4 bp of notional a cycle gross (t 1.24, 2.6% of the premium) and -2.3 bp net of 1x costs (P7-1 t -0.51) over 2010-07 to 2021-12, +9.8 gross in 2010-2016 and -0.2 in 2017-2021; the COVID cycles lost 317 bp gross (58 cycles of carry); timing by implied minus realised refuted (P7-2 t -0.49, P7-3 0.0); monthly P&L correlates 0.47 with IDEA-079 and loses in the same crashes; recommendation close; 3 looks spent (ledger 41-43)
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G80); reopen paths in the close memo: the put wing, ZB against ES implied vol
 
 | Input | From | Check |
 |---|---|---|
-| OZB options chain (options on the ZB future, American, 1/64 tick) | databento/options_chain/cme_ozb/1d, pulled 2026-12-07 (DATA-4, PR | unverified — verified 2026-12-08 (DATA-4, PR |
+| OZB options chain (options on the ZB future, American, 1/64 tick) | lake `databento/options_chain/cme_ozb/1d` | signed-off — signed off by the owner 2026-12-08 as WARN ("签收", DATA-4, |
 | ZB futures chain (forward and hedge), ranks 0-1 | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | FOMC, CPI and payroll release dates (announcement-day variance) | lake `official/events/us_macro/native` | signed-off |
 | VIXCLS, DGS10, DFF, DTB3, T10Y2Y and T10YIE (read PIT) | lake `fred/macro/global/native` | signed-off |
@@ -78,7 +79,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does a vega-neutral calendar (short this month's ATM E-mini straddle, long next month's at the same strike, both delta-hedged) earn the front month's variance premium after the ES return and after costs, with the tail shown beside Sharpe?
 - **Verdict**: Not powered: who holds (front puts 2.2 times next month's open interest) but the front implied stands +0.9 vol points above trailing realised (-0.3 since 2022) and one calendar costs 10.2 bp a month at 1x over training; at the prior (alpha after the ES return -3 bp net) the look detects 0.000 of the time, 0.116 at the high end (+2 bp), below the 0.20 line; recommendation close; no look spent
-- **Next step**: the lead decides on eda.md section 8 (recommendation close); reopening ideas in the close memo (the VIX futures curve after a download on the owner's word and SOP verification, the put wing, SPX or XSP options); the declared look stays unspent
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G80); the declared look stays unspent; the event-conditional form went on as IDEA-082
 
 | Input | From | Check |
 |---|---|---|
@@ -87,6 +88,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | ES futures chain (forwards and hedges) | lake `databento/futures_chain/cme/1d` | signed-off |
 | WP-1.2 implied-vol features (atm_iv_30, rv_21, term_slope) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
 | VIXCLS, VXVCLS and T10Y2Y (read PIT) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-082 the ES straddle that expires on a scheduled release day
+
+`2026-12-08_eda_idea082_event_straddle` · complete · data to 2025-09-30
+
+- **Question**: Does the delta-hedged ES straddle that expires on a scheduled NFP, CPI or FOMC day, sold at the prior settle, earn after the ES return and after costs, and more than on an ordinary expiry day, with the tail shown beside Sharpe?
+- **Verdict**: Inconclusive at this power, recommendation close: the release day is priced richer (+5.8 vol points over ordinary expiry days on 82% of events; implied vol falls after the release) but the short hedged straddle keeps +3.6 bp per event of alpha after the ES return net of 1x (t 0.96, p 0.17, P7-1, ledger 44) and +6.6 bp over an ordinary expiry day (t 1.45, p 0.074, P7-2, ledger 45); +9.4 bp net in 2010-2016 (all of it 2010-2011), -0.6 bp in 2017-2021, +0.6 bp at 2x; two looks spent, one slot left unspent
+- **Next step**: lead decision (DX54) on eda.md section 8: recommendation close; reopening needs the options P&L model and a written reason for the post-2021 premium (holdout), or SPX/XSP or VIX futures data on the owner's word
+
+| Input | From | Check |
+|---|---|---|
+| E-mini S&P 500 option chain, weekly and end-of-month parents (the expiring straddles) | lake `databento/options_chain/cme_ew/1d` | signed-off |
+| E-mini S&P 500 option chain, quarterly parent ES (with the weekly parents, one sign-off) | lake `databento/options_chain/cme_es/1d` | signed-off |
+| ES futures chain (forward, hedge and expiry value) | lake `databento/futures_chain/cme/1d` | signed-off |
+| FOMC, CPI and payroll release dates (scheduled) | lake `official/events/us_macro/native` | signed-off |
+| WP-1.2 implied-vol features (atm_iv_30) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
+| VIXCLS (read PIT) | lake `fred/macro/global/native` | signed-off |
 
 ## CME extension: breadth and power for cross-sectional futures research (G56)
 

@@ -1,0 +1,419 @@
+[
+  {
+    "check": "event_volume",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_days_with_volume": 0.2413447064726543,
+      "days": 1993
+    },
+    "note": "not measurable: the lake's weekly parents carry no cleared volume or open interest on most days",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "event_iv_premium",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "events": 327,
+      "share_above_0": 0.8226299694189603,
+      "mean_pts": 5.798193720892607,
+      "median_pts": 3.909419504791005,
+      "by_type": {
+        "mean": {
+          "CPI": 7.58,
+          "CPI+FOMC": 5.51,
+          "FOMC": 6.76,
+          "NFP": 4.66
+        },
+        "median": {
+          "CPI": 4.56,
+          "CPI+FOMC": 4.8,
+          "FOMC": 5.19,
+          "NFP": 3.29
+        },
+        "count": {
+          "CPI": 79,
+          "CPI+FOMC": 6,
+          "FOMC": 65,
+          "NFP": 177
+        }
+      },
+      "by_year": {
+        "2010": 0.49,
+        "2011": 4.67,
+        "2012": 2.76,
+        "2013": 2.85,
+        "2014": 3.43,
+        "2015": 5.54,
+        "2016": 3.17,
+        "2017": 1.2,
+        "2018": 4.79,
+        "2019": 3.93,
+        "2020": 7.88,
+        "2021": 4.3,
+        "2022": 12.76,
+        "2023": 8.73,
+        "2024": 7.65,
+        "2025": 7.6
+      },
+      "implied_move_bp_event_mean": 85.85937701297149,
+      "implied_move_bp_ordinary_mean": 74.17331388039817,
+      "iv_event_mean_pts": 20.463207005901104,
+      "iv_ordinary_mean_pts": 15.389908093892206,
+      "by_regime": {
+        "vol_spike": {
+          "inside": 16.68238236515709,
+          "outside": 5.051239598247005
+        },
+        "high_vol": {
+          "inside": 11.635025679814179,
+          "outside": 4.890700412791725
+        },
+        "equity_bear": {
+          "inside": 12.27728245442745,
+          "outside": 5.677089258583544
+        },
+        "post_2021": {
+          "inside": 8.283546268087921,
+          "outside": 3.89051771169404
+        }
+      }
+    },
+    "note": "above the local baseline on more than 70% of events",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "vol_crush",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "event_mean_pts": -0.24458519441504847,
+      "ordinary_mean_pts": 0.039561939565694426,
+      "difference_pts": -0.28414713398074287,
+      "event_share_below_0": 0.6463414634146342,
+      "ordinary_share_below_0": 0.5384615384615384,
+      "by_type": {
+        "CPI": -0.121,
+        "CPI+FOMC": -0.289,
+        "FOMC": -0.148,
+        "NFP": -0.334
+      },
+      "n_event": 328,
+      "n_ordinary": 1651
+    },
+    "note": "the 30-day vol falls more on release days",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "costs_vs_premium",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "cost1_bp_mean": 2.3518787253169564,
+      "cost2_bp_mean": 4.703757450633913,
+      "implied_move_bp_mean": 85.85937701297149,
+      "cost1_share_of_premium_mean": 0.03461713467545625,
+      "by_year": {
+        "2010": 0.054,
+        "2011": 0.0552,
+        "2012": 0.0625,
+        "2013": 0.0579,
+        "2014": 0.0549,
+        "2015": 0.0417,
+        "2016": 0.0461,
+        "2017": 0.0788,
+        "2018": 0.0396,
+        "2019": 0.0351,
+        "2020": 0.0201,
+        "2021": 0.0241,
+        "2022": 0.0114,
+        "2023": 0.0168,
+        "2024": 0.0153,
+        "2025": 0.0124
+      },
+      "hedge_abs_mean": 0.04420335257089394
+    },
+    "note": "1x costs under 6% of the implied move",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_1_event_alpha",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "mean": 3.561289090352257,
+      "t": 0.9610091940064904,
+      "p_value": 0.1682737725299613,
+      "n": 213,
+      "bh_adjusted_p": 0.6730950901198453,
+      "ledger_id": 44
+    },
+    "note": "mean > 0 but p > 0.05",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_2_event_vs_ordinary",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "slope": 0.0006567308267542672,
+      "t": 1.4458620521916605,
+      "p_value": 0.07410794870576586,
+      "n": 1086,
+      "bh_adjusted_p": 0.5048213175898839,
+      "ledger_id": 45
+    },
+    "note": "slope > 0 but p > 0.05",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "power_at_prior",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "events": 213,
+      "a_p7_1": {
+        "0.00_of_premium": 0.066,
+        "0.08_of_premium": 0.456,
+        "0.16_of_premium": 0.896
+      },
+      "b_p7_2": {
+        "0.00_of_premium": 0.054,
+        "0.04_of_premium": 0.202,
+        "0.10_of_premium": 0.472
+      },
+      "ordinary": 873,
+      "p7_1_at_prior": 0.456,
+      "p7_2_at_prior": 0.202
+    },
+    "note": "both looks detect their prior at least 0.20 of the time",
+    "error": null,
+    "seconds": 0.24
+  },
+  {
+    "check": "surprise_and_crash_legs",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_events_in_vol_spike": 0.06402439024390244,
+      "implied_move_inside_bp": 143.30091020471778,
+      "implied_move_outside_bp": 81.93015161549047,
+      "2018-02 (2018-02-05)": [
+        {
+          "t": "2018-02-02",
+          "type": "NFP",
+          "implied_move_bp": 62.9
+        },
+        {
+          "t": "2018-02-14",
+          "type": "CPI",
+          "implied_move_bp": 124.9
+        }
+      ],
+      "2020-03 (2020-03-09 to 2020-03-23)": [
+        {
+          "t": "2020-03-06",
+          "type": "NFP",
+          "implied_move_bp": 213.9
+        },
+        {
+          "t": "2020-03-11",
+          "type": "CPI",
+          "implied_move_bp": 310.6
+        }
+      ],
+      "anchors_on_or_after_release": [
+        {
+          "anchor": "us_downgrade",
+          "date": "2011-08-08"
+        },
+        {
+          "anchor": "volmageddon",
+          "date": "2018-02-05"
+        },
+        {
+          "anchor": "first_hike_2022",
+          "date": "2022-03-16"
+        },
+        {
+          "anchor": "svb",
+          "date": "2023-03-10"
+        },
+        {
+          "anchor": "yen_carry_unwind",
+          "date": "2024-08-05"
+        }
+      ]
+    },
+    "note": "the priced move is larger inside vol_spike: the market prices the stress",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "high_vol_events",
+    "link": "failure:high_vol",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_events_inside": 0.13719512195121952,
+      "iv_premium_inside_pts": 11.635025679814179,
+      "iv_premium_outside_pts": 4.890700412791725
+    },
+    "note": "the event premium is larger in high vol",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_events",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_events_inside": 0.018292682926829267,
+      "iv_premium_inside_pts": 12.27728245442745,
+      "iv_premium_outside_pts": 5.677089258583544
+    },
+    "note": "outside 2% to 15%",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "crowding_events",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "by_period": {
+        "2010-2016": {
+          "events": 87,
+          "iv_premium_pts": 3.4855984515744423,
+          "implied_move_bp": 81.43751383306281
+        },
+        "2017-2021": {
+          "events": 126,
+          "iv_premium_pts": 4.2548831975864605,
+          "implied_move_bp": 70.74869432259003
+        },
+        "2022-2025-09": {
+          "events": 115,
+          "iv_premium_pts": 9.218544321744229,
+          "implied_move_bp": 105.76066497505953
+        }
+      }
+    },
+    "note": "the event premium is not smaller after 2021",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "moved_releases",
+    "link": "failure:moved",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "scheduled_releases": 487,
+      "unscheduled_rows": 7,
+      "scheduled_without_expiry": {
+        "CPI": 98,
+        "FOMC": 50,
+        "NFP": 4
+      },
+      "without_expiry_by_year": {
+        "2010": 9,
+        "2011": 18,
+        "2012": 18,
+        "2013": 20,
+        "2014": 19,
+        "2015": 20,
+        "2016": 17,
+        "2017": 2,
+        "2018": 7,
+        "2019": 5,
+        "2020": 9,
+        "2021": 5,
+        "2022": 3
+      },
+      "2013_10_releases": [
+        {
+          "event": "NFP",
+          "day": "2013-10-22"
+        },
+        {
+          "event": "FOMC",
+          "day": "2013-10-30"
+        },
+        {
+          "event": "CPI",
+          "day": "2013-10-30"
+        }
+      ],
+      "2020_03_releases": [
+        {
+          "event": "FOMC",
+          "day": "2020-03-03",
+          "scheduled": "False"
+        },
+        {
+          "event": "NFP",
+          "day": "2020-03-06",
+          "scheduled": "True"
+        },
+        {
+          "event": "CPI",
+          "day": "2020-03-11",
+          "scheduled": "True"
+        },
+        {
+          "event": "FOMC",
+          "day": "2020-03-15",
+          "scheduled": "False"
+        },
+        {
+          "event": "FOMC",
+          "day": "2020-03-19",
+          "scheduled": "False"
+        },
+        {
+          "event": "FOMC",
+          "day": "2020-03-23",
+          "scheduled": "False"
+        },
+        {
+          "event": "FOMC",
+          "day": "2020-03-31",
+          "scheduled": "False"
+        }
+      ]
+    },
+    "note": "listed (descriptive)",
+    "error": null,
+    "seconds": 0.03
+  }
+]

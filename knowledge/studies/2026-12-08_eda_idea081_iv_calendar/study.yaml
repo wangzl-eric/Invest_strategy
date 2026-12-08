@@ -26,4 +26,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-081]
 verdict: "Not powered: who holds (front puts 2.2 times next month's open interest) but the front implied stands +0.9 vol points above trailing realised (-0.3 since 2022) and one calendar costs 10.2 bp a month at 1x over training; at the prior (alpha after the ES return -3 bp net) the look detects 0.000 of the time, 0.116 at the high end (+2 bp), below the 0.20 line; recommendation close; no look spent"
-next_step: "the lead decides on eda.md section 8 (recommendation close); reopening ideas in the close memo (the VIX futures curve after a download on the owner's word and SOP verification, the put wing, SPX or XSP options); the declared look stays unspent"
+next_step: "none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G80); the declared look stays unspent; the event-conditional form went on as IDEA-082"
