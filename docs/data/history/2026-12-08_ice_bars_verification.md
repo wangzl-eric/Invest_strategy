@@ -1,6 +1,7 @@
-# 2026-12-08 — ICE daily bars: clean layer and verification (DATA-4, goal G77)
+# 2026-12-08 — ICE daily bars: clean layer and verification, signed off (DATA-4, goal G77)
 
-*Researcher `ml-lit-basis`, for the owner's sign-off. Dataset `databento/futures_bars/ice/1d`. First written for
+*Researcher `ml-lit-basis`. Signed off by the owner on 2026-12-08 ("都签收"), WARN with six exceptions in
+`config/data_exceptions.yaml`. Dataset `databento/futures_bars/ice/1d`. First written for
 the calendar-rank pull; rebuilt the same day after the lead's volume-rank re-pull.*
 
 ## What was bought and why
@@ -104,7 +105,7 @@ over both pulls.
 
 - **Code and report.** `alpha_research/quant_data/verify_ice_bars.py` writes
   `data/verification/databento/futures_bars/ice/2026-12-08/report.md`.
-- **Proposed status: WARN, 0 FAIL.** Each exception:
+- **Status: WARN, 0 FAIL, signed off by the owner 2026-12-08 ("都签收").** Each exception:
   1. L2 carry coverage under 0.90 for MFS 0.16, MME 0.24, R 0.48 and Z 0.72 (above). Fit for carry on every
      day: C, G, I, CC, CT, KC, SB and SO3.
   2. L4 zero price fields (244 bars) and price-scale days (7 bars), nulled.
@@ -134,4 +135,5 @@ over both pulls.
 - **Golden tests.** `tests/unit/test_ice_bars.py` has 10 tests. Its fixtures are raw records cut from the
   pulls, under `tests/fixtures/databento/ice/`. The KC fixture of 2023-02-27 to 2023-03-01 shows the volume
   ranks pairing May and July on days when the calendar ranks hold only March.
-- **No research read before sign-off.** Research may not read these bars before the owner signs off.
+- **Research read.** The owner signed off on 2026-12-08, so research may read these bars, for the uses in item 5
+  only.
