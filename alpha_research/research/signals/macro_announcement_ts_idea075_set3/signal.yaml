@@ -1,0 +1,296 @@
+# 2026-12-07: created by Claude (researcher afml-etf-meta, plan G69, theme event-flows) — pre-registered
+# quick screen of IDEA-075 (macro-announcement-days-pay-the-risk-bearer), the spec stage the research
+# lead accepted from the G67 EDA (recommendation spec; lead decision spec, DX54, 2026-12-07). Written
+# before any screen run and before any new read of ETF returns: the only return data this idea has
+# seen are the EDA's three counted P7 looks (signal ledger rows 35-37, training data to 2021-12-31).
+# One spec, run once, and only in a trial slot the lead grants after a clear pre-check.
+# 2026-12-07: second spec of this idea. The first (spec hash d2c610967944, commit e3bbd00, never run)
+# found the sessions after t among the ETF bar dates; the fresh-context pre-check held it for
+# look-ahead (its record: precheck.json at commit cea8946). This spec is the same test with the
+# sessions after t taken from the NYSE schedule as published ahead (forward_calendar, Point in time
+# below); the held spec counts in n_trials as variant 16.
+# 2026-12-08: third spec of this idea, plan G83 (owner decision DX96: screen rule set 3 is current for new
+# specs). The set-2 spec (macro_announcement_ts_idea075/, hash eba861d16856, pre-check clear, never run)
+# stays on file, unrun. This spec is that one written again under `gate_rules: 3`. What changed, each
+# named, and nothing else:
+#   1. gate_rules 2 -> 3. The gates are set 2's, value for value; the books are costed by set 3 (a
+#      no-trade band of 0.25 of an equal slot, each ETF's measured one-way cost with a 2 bp floor, the
+#      2x cost line shown and not gated). See Must beat and Power below.
+#   2. n_trials 16 -> 17: the set-2 spec is variant 17, considered and not run (see n_trials).
+#   3. signal_id macro_announcement_ts_idea075 -> macro_announcement_ts_idea075_set3, so the two specs
+#      keep separate folders (identity only; outside the spec hash).
+#   4. This header: Must beat, n_trials and Power rewritten for set 3; created 2026-12-08.
+# Score, windows, control, universe, inputs, params, horizon, family, tier and thesis are the set-2
+# spec's, unchanged. No new P7 look: the cost-aware read below is on simulated returns only.
+#
+# Hypothesis. A scheduled FOMC decision, CPI release or payroll release resolves macro uncertainty that
+# every risky asset carries, at a time published in advance. Investors who will not carry that jump
+# cut exposure or hedge before it; whoever holds the asset through it bears a systematic risk and is
+# paid for it (Savor & Wilson 2013, JFQA 48(2): US stock returns and Sharpe ratios much higher on
+# scheduled announcement days, 1958-2009; Lucca & Moench 2015, JF 70(1): the pre-FOMC drift,
+# 1994-2011; Kurov, Wolfe & Gilbert 2021, FRL 40: that drift weaker since 2015). An ETF should earn
+# more over the window that holds a release (score 1) than over its other sessions (score 0). Time
+# series, within each ETF: the claim is about when to hold each ETF, not which one.
+#
+# Windows, set by the release clock (the lead's G69 instruction), not by data. The screen's label for
+# t is the raw open-to-open return from the t+1 open to the t+2 open. Each score targets the label
+# that holds its release, on release day D:
+#   - CPI and payrolls (before_open): released 08:30 New York, before the 09:30 open, so the news
+#     lands in the gap into D's open. Window: open(D-1) to open(D), the label of t two sessions
+#     before D.
+#   - FOMC (during_session): the statement comes out during D's session (the lake stamps 14:00).
+#     Window: open(D) to open(D+1), the label of t one session before D.
+#   A release on a day without a session (the payrolls of Good Friday 2021) belongs to the first
+#   scheduled session after it, whose opening gap carries it. The card's sketch (s_t = 1 when session
+#   t+1 is an announcement day) was written for the EDA's close-to-close label, on which that window
+#   holds the release; on the screen's open-to-open label the window that holds an 08:30 release starts
+#   one session earlier. This is the card's window placed by the clock, not a new variant. What the
+#   window leaves out: the release-day session after an 08:30 release (open(D) to close(D)), which the
+#   EDA's close-to-close looks read. If part of the CPI and payroll premium accrues there, this spec
+#   holds only part of it (see Power).
+#
+# Params come from the card, the EDA and the lead's G69 instruction, not from data:
+#   - before_open [CPI, NFP], during_session [FOMC]: the card's three scheduled kinds, each placed by
+#     its release clock. The 16 unscheduled FOMC actions in the lake are not in the score: nobody
+#     knew them ahead.
+#   - forward_calendar nyse_scheduled: which days after t are sessions comes from the NYSE's schedule
+#     as published ahead, never from the bars after t (Point in time, below).
+#   - month_end_last 3, month_end_first 2: the control below.
+#   - primary_horizon 1, rebalance_days 1: one window is one session's label.
+#   - kind direction: the score is 1 or 0 (NaN on the control's sessions); the screen's book holds
+#     every listed ETF on a window session, unit gross across them, and is flat otherwise.
+#   - start 2000-01-01: the lake calendar starts in 2000-01.
+#
+# Universe: the 87 equity and commodity ETFs of the core pool (config/universe/core_etfs.yaml: 77
+# equity, 10 commodity), from the EDA's cost arithmetic on the score's shape alone (EDA §2 and §5): at
+# the card's prior the break-even cost is 2.4 bp a side for the median equity ETF and 0.45 bp for the
+# median rates ETF; all 77 equity and 10 commodity ETFs clear 1 bp a side, against 2 of 9 rates and 2
+# of 8 credit ETFs. Rates and credit would add cost and no expected edge. The EDA recommended, as the
+# tradable form, the 30 of these 87 that carry no 30-day hold (DX38). A spec that named them would
+# publish which ETFs carry the hold, so the screen reads all 87, and any book applies the hold at run
+# time through core.universe.TradableRegistry (counts only: 30 of the 87 can be held one session).
+# The 30-ETF form stays in the trial count below.
+#
+# Control, fixed here before any new data read: month-end. The score is NaN (not read by the screen,
+# flat in its book) on the sessions t whose label starts in the month-end window: the next weekday after
+# t is among the last 3 or first 2 weekdays of its month. It is the IDEA-074 spec's rule (G65), so the
+# theme's two specs drop the same days. Bond and balanced funds rebalance there (IDEA-006), and EDA P8
+# found 34.6% of FOMC sessions inside the window (the late-month meetings). Counted on the calendar
+# alone, on the NYSE's 6,475 sessions 2000-01-03 to 2025-09-30, the lake's ETF bar dates
+# (power_check.json, "calendar"): the control drops 21.4% of the 808 window sessions (FOMC 34.6%;
+# payrolls 32.5%, whose window starts on the day before an early-month release; CPI 0.7%) and leaves 635
+# (539 to 2021-12-31), 24.7 a year; it blanks 22.8% of all sessions. No other control: EDA P8 found the
+# score is not a relabelled calendar effect (R^2 0.16 on the month-end, option-expiry, Monday, Friday
+# and auction-window flags together), and IDEA-074's auction windows overlap the announcement sessions
+# in the Treasury ETFs, which this universe leaves out.
+#
+# Point in time: the macro_calendar input (lake official/events/us_macro/native, owner sign-off WARN
+# 2026-11-03) dates every scheduled release five weekdays before it (quant_data.research,
+# SCHEDULE_LEAD_WEEKDAYS). The lake stamps each row with its release instant, but the dates are public
+# long before: the Fed publishes its meeting calendar and the BLS its release schedules ahead of each
+# year. The only re-dated releases in the sample, the 2013 shutdown's, were announced at least three
+# weekdays ahead (the payrolls of 22 October 2013 on 17 October). Which days after t are sessions
+# comes from the NYSE's schedule as published ahead (forward_calendar nyse_scheduled): weekdays less
+# the exchange's regular holidays (exchange_calendars XNYS rules), never the bars after t. Two
+# scheduled sessions span at most three weekdays (checked 1990-2045), so a release that places a
+# window at t falls at most three weekdays after t and was dated at least two weekdays before t.
+# Unscheduled closures were not known ahead and are not in the schedule: a window the schedule puts
+# on one has no bar and is lost, and a release after one is placed as the schedule placed it. Against
+# the held spec's placement that loses three windows (the CPI of 18 September 2001, after the
+# 11-14 September closure; the CPI of 15 June 2004, after the closure of 11 June; the payrolls of 7
+# December 2018, after the closure of 5 December) and moves one (the payrolls of 10 January 2025,
+# after the closure of 9 January: from 7 to 8 January, whose label starts at the release day's open):
+# 808 windows instead of 811. Checked on the real calendar and bar dates: at each of the 6,475
+# sessions to 2025-09-30 the score equals what the function gives with the bundle cut at that session
+# (0 rows differ; with the held spec's placement 29 did). Tests: tests/unit/test_signals_truncation.py
+# and tests/unit/test_macro_announcement_signal.py (a holiday between the clock and the release, an
+# unscheduled closure, the schedule's known answers).
+#
+# Must beat (factory_config quick_screen.must_beat_baselines; gates of rule set 3, which are set 2's):
+# equal_weight, inverse_vol and momentum_12_1 on these 87 ETFs, together. The alpha HAC t of this book's
+# NET returns on the three baseline books must exceed 1.645 (spanning_joint), with BH p <= 0.067 in
+# family flow_positioning, IC half-life >= 1 session (rebalance_days), and non-overlap t >= 1.282.
+# How set 3 costs the books (factory_config gate_rules.screen.sets.3): every costed book (this one,
+# the long-only book, the baselines, equal-weight long) trades inside a no-trade band b_t = 0.25 / n_t,
+# a holding outside it trading to the band's edge, from a flat start; each ETF pays its measured
+# one-way cost (half its 30-day median spread, or G70's regression where none is published, plus IBKR
+# tiered fees at the design capital over the 87 ETFs, an order of about $1,149) from the table
+# etf_screen_costs_20261207.csv, never below 2 bp. On these 87 ETFs: median 4.83 bp, mean 5.52, range
+# 3.33 to 22.48, none on the floor, none missing (60 published spreads, 27 from the regression). The
+# small order makes the fee most of it, so set 3's charge per unit is near set 2's flat 5 bp; what set 3
+# changes is the band. On this score the band enters each window at 0.75 of the target and leaves it at
+# 0.25, where the book stays until the next window: turnover 23.7 a year against set 2's 47.3, and a
+# standing long of a quarter of the book between windows (power_check.json "calendar"). The net line at
+# twice the cost is reported and not gated.
+# One-sign check (VERDICT-014): the score is never negative, so the screen's undemeaned IC carries
+# each ETF's drift on the window sessions (about 0.010 of gate IC with no premium planted, G69's
+# power_check.json); the banded book holds 0.75 of the market on window sessions (about 9.8% of
+# sessions) and 0.25 on the rest, and the spanning regression on the always-long baselines takes out
+# what that exposure earns, so drift cannot pass for the premium.
+#
+# n_trials = 17: every spec of this idea considered, run or not, the EDA's three looks, the held spec and
+# the set-2 spec.
+#   universe {87 equity and commodity, 104 core, the 30 hold-free of the 87} x kinds {all three,
+#   FOMC alone} x month-end control {on, off} = 12 specs at h = 1
+#     1. 87, all three kinds, control on                       THIS SPEC, rule set 3 (runs in a slot)
+#     2. 87, all three kinds, control off                      not run
+#     3. 87, FOMC alone, control on                            not run (the lead's FOMC variant)
+#     4. 87, FOMC alone, control off                           not run
+#     5-8. the same four on the 104 core ETFs                  not run
+#     9-12. the same four on the 30 hold-free ETFs             not run (the EDA's tradable form; a
+#           spec cannot list them, DX38)
+#   13-15. EDA P7-1, P7-2, P7-3 (ledger rows 35-37, verdict EDA_LOOK, family flow_positioning)
+#   16. the held first spec (hash d2c610967944): spec 1 with the windows found among the bar dates;
+#       held by the pre-check for look-ahead and never run, counted as a discarded variant
+#   17. the set-2 spec (hash eba861d16856, G69): spec 1 under rule set 2; pre-check clear, never run,
+#       stays on file; counted as a discarded variant (the same idea under another rule set is a new
+#       spec and a new counted trial, UP-26)
+#   12 + 3 + 1 + 1 = 17. On 2026-12-08 the ledger holds 10 flow_positioning rows: 4 screens (IDEA-006,
+#   040, 052, 056, all FAIL), IDEA-074's 3 looks (rows 32-34) and this idea's 3 looks. With this spec
+#   that makes 11 values; the BH pass pads them to 17 with p = 1.
+#
+# Prior: a premium of 0.04 of a daily standard deviation over each window, range 0.02 to 0.10, the
+# card's written prior (Savor & Wilson's ~10 bp a day, about 0.10 sd of the stock market, halved for
+# decay since publication and since 2015, weighted 77% equity). It sits below the looks' reads (P7-1
+# 0.07 sd all kinds, P7-2 0.18 FOMC, P7-3 0.09 in 2015-2021, close to close) on purpose: the looks are
+# why this spec exists, so their reads carry selection, and the screen's open-to-open window holds
+# only part of the close-to-close premium of CPI and payrolls (above). In IC units 0.04 sd is an
+# effect IC of 0.04 x sqrt(p(1-p)) = 0.013, with p = 0.127 the share of window sessions among the
+# sessions the control leaves (635 of 4,998). The screen's undemeaned gate IC adds the drift: about 0.023
+# at the prior (power_check.json). FOMC alone, a variant: 0.08 sd assumed (P7-2's 0.18, halved for
+# selection and cut toward the post-2015 fade).
+#
+# Power: two reads that disagree; the slot rule reads the second (the lead's G69 and G83 instructions).
+#   (a) The lead's table: python -m alpha_research.lead power --test screen --universe theme104
+#   --scope time_series --ic 0.013 --n-trials 17 --gate-rules 3 (UP-29 rule set 3 screen table; column
+#   power_n7, which overstates at n_trials 17): 0.376 at IC 0.013 (set 2's table: 0.374). Row theme104,
+#   the nearest studied breadth to 87 names and the number prior.json records. The table plants a slow
+#   score, so the band costs it little; it says nothing about this score's cost.
+#   (b) Cost-aware, through the real screen battery under rule set 3: power_check.py and
+#   power_check.json beside this spec (G69's method, the same seeds and so the same simulated paths).
+#   SIMULATED returns from the UP-8 market model (theme104 fit) on the NYSE's 6,475 sessions, the real
+#   calendar, control, evaluate() with set 3's band and 2x line, screen_checks(), each ETF charged the
+#   measured cost of the real ETF it stands for, and the family's 10 ledger p-values padded to 17;
+#   200 paths per premium. PASS at the measured cost, beside G69's set-2 read at a flat 5 bp:
+#       premium (daily sd)        0.02    0.04    0.08    0.12    0.18
+#       set 3, measured           0.00    0.00    0.00    0.025   0.01
+#       set 2, flat 5 bp          0.00    0.00    0.005   0.025   0.01
+#     without the IC half-life gate (a diagnostic, not a rule):
+#       set 3, measured           0.00    0.01    0.115   0.53    0.975
+#       set 2, flat 5 bp          0.005   0.01    0.115   0.525   0.975
+#   At the prior (0.04 sd): 0 of 200 paths pass, the same as set 2; 0.01 without the half-life gate.
+#   False PASS with no premium: 0.00.
+#   - The band leaves 23.7 units of turnover a year (set 2: 47.3) and 125 bp a year of cost at the
+#     measured rates (set 2: 237 bp at 5 bp). It does not move the read, because on a one-session score
+#     it shrinks the timing bet by the same half: the book holds 0.75 of the target in each window and
+#     0.25 between windows, so what separates window from non-window sessions is 0.5 of the book instead
+#     of 1. The 0.25 standing long earns the drift, which the spanning regression on the always-long
+#     baselines takes out. Net of that, alpha and cost both halve: the joint spanning alpha t at the
+#     prior has median -0.92 (set 2: -0.95), net Sharpe 0.50 and gross 0.72 (the standing long lifts
+#     both against set 2's 0.01 and 0.45, without moving the alpha). The spanning gate binds at the prior:
+#     it passes in 1% of paths; BH passes in 64.5% (median t 2.31) and non-overlap in 90%.
+#   - The IC half-life gate (>= 1 session) still decides the read above the prior. Set 3 does not touch
+#     it: it is read on the score, not on the book. The lag-1 IC stays at the drift (0.010 to 0.012 at
+#     every premium) while the lag-0 IC grows with the premium (0.023 at 0.04 sd, 0.049 at 0.12), so the
+#     gate passes in 49% of paths at the prior, 23.5% at 0.08, 9.5% at 0.12 and 1% at 0.18. Where the
+#     spanning gate opens (0.12 sd and up, three times the prior), this gate closes it.
+#   - Twice the cost (the set-3 line, shown and not gated): joint alpha t median -3.3 at the prior.
+#   - Every ETF at the 2 bp floor (a sensitivity below every measured cost of these 87): PASS 0.03 at
+#     the prior, at most 0.085 (0.08 sd); without the half-life gate 0.145 at the prior and 0.59 at 0.08.
+#   The FOMC-alone variant (spec 3 of the n_trials list; 100 paths; never run on real data): 5.2 windows
+#   and 5.3 units of banded turnover a year, 28 bp a year at the measured rates. PASS 0.00 / 0.01 / 0.00 /
+#   0.02 / 0.04 at 0.02 / 0.04 / 0.08 / 0.12 / 0.18 sd; at its assumed prior of 0.08 sd 0.00 (0.06
+#   without the half-life gate, 0.03 at the 2 bp floor). It is cheap, but one kind of release a month
+#   gives too little breadth (IC t median 1.81 at 0.08 sd), and the half-life gate passes in 11% to 36%
+#   of paths.
+#   At set 3's settings the cost-aware pass probability is about 0.00 (0 of 200 paths at the prior, at
+#   most 0.025 at any premium tried), below the 0.20 a trial slot needs. No form read here reaches 0.20
+#   at the prior, with or without the half-life gate.
+#   The split premium (argued, not simulated; G69): if part of the CPI and payroll premium sits in the
+#   release-day session, the label after the window carries that part and the half-life gate can pass,
+#   but the window then holds only the rest, so the spanning gate needs a larger total premium.
+#
+# Lessons used: G69's set-2 power read (the same score, the same paths; the half-life and spanning
+# gates bind it), VERDICT-014 (a long-only timing score inherits the drift; here the score holds about
+# 9.8% of sessions and the spanning gate takes the exposure out), IDEA-006 (FAIL: the month-end flow,
+# now this spec's control), IDEA-074 (the sibling spec, G65: the same control rule, and its power
+# check found that a fast score's turnover at 5 bp swamps a small edge, the reason for this spec's
+# cost-aware read), EDA §5 (the cost arithmetic behind the universe), the G69 pre-check hold (the
+# sessions after t come from the published schedule, never from the bars after t).
+#
+# Research clock: run with --clock 2025-09-30, the exploratory cutoff (DX42). No data after it.
+schema_version: 1
+signal_id: macro_announcement_ts_idea075_set3
+family: flow_positioning
+idea_ids: [IDEA-075]
+evidence_tier: novel
+kind: direction
+scope: time_series
+primary_horizon: 1
+rebalance_days: 1
+signal_fn: macro_announcement_window
+inputs:
+  - kind: etf_bars
+    ids: [SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO, GLD, SLV, USO, CPER, DBA,
+          GSG, UNG, WEAT, XLK, XLF, XLE, XLV, XLI, XLY, XLP, XLU, XLB, IYR, VOX, SMH, IGV, FDN,
+          CIBR, SKYY, BOTZ, KBE, KRE, KIE, XBI, IHI, XHB, XRT, ITA, IYT, XOP, OIH, AMLP, GDX,
+          GDXJ, SILJ, COPX, XME, URA, ICLN, LIT, IGF, MOO, KWEB, MTUM, SCHD, IJH, RSP, FXI, EWT,
+          EWY, EWZ, EWW, EWC, EWU, EWG, EWQ, EWL, EWA, EWH, EZA, EWS, EWI, EWP, ILF, AAXJ, VNM,
+          KSA, EIDO, PPLT, PALL]
+  - kind: fred
+    ids: [DTB3]
+  - kind: macro_calendar
+    ids: [FOMC, CPI, NFP]
+target_universe: [SPY, IWM, EFA, EEM, EWJ, VGK, INDA, QUAL, USMV, IWD, IWN, IWO, GLD, SLV, USO,
+                  CPER, DBA, GSG, UNG, WEAT, XLK, XLF, XLE, XLV, XLI, XLY, XLP, XLU, XLB, IYR, VOX,
+                  SMH, IGV, FDN, CIBR, SKYY, BOTZ, KBE, KRE, KIE, XBI, IHI, XHB, XRT, ITA, IYT,
+                  XOP, OIH, AMLP, GDX, GDXJ, SILJ, COPX, XME, URA, ICLN, LIT, IGF, MOO, KWEB, MTUM,
+                  SCHD, IJH, RSP, FXI, EWT, EWY, EWZ, EWW, EWC, EWU, EWG, EWQ, EWL, EWA, EWH, EZA,
+                  EWS, EWI, EWP, ILF, AAXJ, VNM, KSA, EIDO, PPLT, PALL]
+params:
+  before_open: [CPI, NFP]
+  during_session: [FOMC]
+  forward_calendar: nyse_scheduled
+  month_end_last: 3
+  month_end_first: 2
+gate_rules: 3
+n_trials: 17
+start: "2000-01-01"
+author: claude
+created: 2026-12-08
+description: >
+  Macro-announcement windows (IDEA-075): per ETF, 1 on the session t whose next-open label holds a
+  scheduled release, placed by the release clock (CPI and payrolls, 08:30: the label that ends at the
+  release day's open, t two sessions before it; FOMC, 14:00: the label from the release day's open, t one
+  session before it), 0 otherwise, NaN on the month-end sessions. Next-session horizon, daily rebalance,
+  time series within each ETF; the 87 equity and commodity ETFs of the core pool.
+thesis:
+  rationale: >-
+    Scheduled FOMC decisions, CPI releases and payroll releases resolve macro uncertainty that every risky
+    asset carries, at times published in advance. Investors who cannot or will not bear that jump risk
+    step out or hedge before the release; whoever holds the asset through it bears a systematic,
+    non-diversifiable risk and is paid for it in the window that holds the release.
+  earns:
+    source: risk_premium
+    detail: >-
+      Compensation for bearing scheduled macro-news risk through the release window, paid by the investors
+      who cut exposure or buy protection ahead of the release.
+  fails_when:
+  - when: >-
+      The premium has been published since 2013 and the pre-FOMC drift has faded since 2015, so investors
+      may now hold through announcements
+    proxy: post_2021
+  - when: >-
+      In high volatility the news of the day swamps a premium of a few hundredths of a daily standard
+      deviation
+    proxy: high_vol
+  - when: At the zero lower bound with forward guidance, FOMC decisions carry less news
+    proxy: zero_rates
+  - when: >-
+      In equity bear markets the news resolves more often against the holder, so the premium is realised
+      as a loss
+    proxy: equity_bear
+  - when: The premium is a stock-market result and may not reach the commodity ETFs
+    unmeasured: >-
+      no regime proxy marks an asset class; the screen pools 77 equity and 10 commodity ETFs, and the EDA
+      read announcement-window risk by asset class instead

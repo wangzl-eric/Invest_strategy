@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-08: RF-TEAM G83 (researcher afml-etf-meta, theme event-flows) — IDEA-075 spec written again under screen rule set 3 (gate_rules 3, n_trials 17, prior, cost-aware power 0.00 at the prior as under set 2; no pre-check, no screen)
 # 2026-12-08: RF-TEAM G80 (researcher event-flows) — IDEA-082 ES straddle expiring on a scheduled release day (owner ask): card, EDA plan before data, EDA concluded (recommendation close: alpha after ES +3.6 bp/event net t 0.96, +6.6 bp over ordinary days t 1.45; 2017-2021 -0.6 bp); 2 looks spent (ledger 44-45), no trial; IDEA-080 and IDEA-081 to graveyard (lead decisions)
 # 2026-12-08: RF-TEAM G78 EDA (researcher afml-etf-meta, theme event-flows) — IDEA-080 EDA run on the signed-off OZB chain: no Treasury vol carry after costs (P7-1 net -2.3 bp a cycle, t -0.51), timing refuted, correlates 0.47 with IDEA-079; recommendation close; 3 looks (ledger 41-43)
 # 2026-12-08: RF-TEAM G78 (researcher afml-etf-meta, theme event-flows) — IDEA-080 Treasury variance risk premium on OZB options: card (thesis first) and EDA plan committed before any data run; stops at level card until the owner signs off the OZB chain (DATA-4); no data run, no trial
@@ -3882,6 +3883,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - IDEA-081 and IDEA-080 moved to graveyard on the lead's decisions (close, DX54, 2026-12-08); their study.yaml next_step updated; origin/main merged after #251.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-082 card and row, reciprocal links, IDEA-080/081 status and eda lines), knowledge/studies/2026-12-08_eda_idea082_event_straddle/ (new), knowledge/studies/2026-12-08_eda_idea081_iv_calendar/study.yaml, knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/study.yaml, alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
 - Status: COMPLETE (lead decides on eda.md section 8)
+
+### 2026-12-08 — RF-TEAM G83 (researcher afml-etf-meta, theme event-flows): IDEA-075 spec under screen rule set 3 (no pre-check, no screen)
+- DX96 made screen rule set 3 current (#244). The set-2 spec (eba861d16856, G69, unrun) written again as macro_announcement_ts_idea075_set3 (05a70053f1aa): gate_rules 3, n_trials 17 (the set-2 spec is variant 17), new signal_id; score, windows, control, universe and thesis unchanged.
+- Measured costs on the 87 ETFs: median 4.83 bp, mean 5.52 (orders of about $1,149, so fees dominate); set 3's charge per unit sits near set 2's flat 5 bp. The band halves turnover (47.3 to 23.7 a year; 237 to 125 bp a year) and halves the timing bet with it (0.75 in each window, 0.25 between).
+- Cost-aware power (power_check.py, real battery under set 3, simulated returns, G69's seeds, 200 paths): PASS 0.00 at the prior 0.04 sd (set 2: 0.00), at most 0.025 at any premium; without the IC half-life gate 0.01 / 0.115 / 0.53 at 0.04 / 0.08 / 0.12 sd (set 2: 0.01 / 0.115 / 0.525). The spanning gate binds at the prior (joint alpha t median -0.92), the half-life gate above it (set 3 leaves it unchanged; it still decides the read where the premium beats the cost). FOMC alone: 0.00 at its 0.08 prior. All-ETFs at the 2 bp floor: 0.03.
+- Below 0.20: no pre-check, stopped with the power report. Recommendation: close (lead decides). Lead table 0.376 recorded in prior.json (the table is cost-blind for this score).
+- Files modified: alpha_research/research/signals/macro_announcement_ts_idea075_set3/{signal.yaml,prior.json,power_check.py,power_check.json}, knowledge/reports/IDEAS.md (IDEA-075 triage note)
+- Status: COMPLETE (recommendation close, waits for the lead's decision)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
