@@ -9,6 +9,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
 | [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea080_treasury_vrp/eda_plan.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
 | [EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options](2026-12-08_eda_idea081_iv_calendar/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea081_iv_calendar/eda.md) | [IDEA-081](../reports/IDEAS.md#idea-081) |
+| [EDA: IDEA-082 the ES straddle that expires on a scheduled release day](2026-12-08_eda_idea082_event_straddle/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea082_event_straddle/eda_plan.md) | [IDEA-082](../reports/IDEAS.md#idea-082) |
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
 | [EDA: hedging pressure from the COT across commodity and Treasury ETFs](2026-12-07_eda_idea073_cot_hedging_pressure/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea073_cot_hedging_pressure/eda.md) | [IDEA-073](../reports/IDEAS.md#idea-073) |
 | [EDA: IDEA-074 Treasury auction cycle in Treasury ETFs](2026-12-07_eda_idea074_treasury_auction_cycle/) | 2026-12-07 | complete | 2025-09-30 | [eda.md](2026-12-07_eda_idea074_treasury_auction_cycle/eda.md) | [IDEA-074](../reports/IDEAS.md#idea-074) |
@@ -87,6 +88,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | ES futures chain (forwards and hedges) | lake `databento/futures_chain/cme/1d` | signed-off |
 | WP-1.2 implied-vol features (atm_iv_30, rv_21, term_slope) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
 | VIXCLS, VXVCLS and T10Y2Y (read PIT) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-082 the ES straddle that expires on a scheduled release day
+
+`2026-12-08_eda_idea082_event_straddle` · active · data to 2025-09-30
+
+- **Question**: Does the delta-hedged ES straddle that expires on a scheduled NFP, CPI or FOMC day, sold at the prior settle, earn after the ES return and after costs, and more than on an ordinary expiry day, with the tail shown beside Sharpe?
+- **Verdict**: —
+- **Next step**: EDA plan committed before any data run; build the event and ordinary-day straddles, then the chain checks, the panels and the power read at the prior; each look runs only if its power read clears 0.20
+
+| Input | From | Check |
+|---|---|---|
+| E-mini S&P 500 option chain, weekly and end-of-month parents (the expiring straddles) | lake `databento/options_chain/cme_ew/1d` | signed-off |
+| E-mini S&P 500 option chain, quarterly parent ES (with the weekly parents, one sign-off) | lake `databento/options_chain/cme_es/1d` | signed-off |
+| ES futures chain (forward, hedge and expiry value) | lake `databento/futures_chain/cme/1d` | signed-off |
+| FOMC, CPI and payroll release dates (scheduled) | lake `official/events/us_macro/native` | signed-off |
+| WP-1.2 implied-vol features (atm_iv_30) | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own |
+| VIXCLS (read PIT) | lake `fred/macro/global/native` | signed-off |
 
 ## CME extension: breadth and power for cross-sectional futures research (G56)
 

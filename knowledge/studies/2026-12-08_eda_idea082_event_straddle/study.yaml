@@ -1,0 +1,32 @@
+id: 2026-12-08_eda_idea082_event_straddle
+date: 2026-12-08
+title: "EDA: IDEA-082 the ES straddle that expires on a scheduled release day"
+question: "Does the delta-hedged ES straddle that expires on a scheduled NFP, CPI or FOMC day, sold at the prior settle, earn after the ES return and after costs, and more than on an ordinary expiry day, with the tail shown beside Sharpe?"
+status: active
+kind: eda
+card: IDEA-082
+data_cutoff: 2025-09-30
+inputs:
+  - name: E-mini S&P 500 option chain, weekly and end-of-month parents (the expiring straddles)
+    dataset: databento/options_chain/cme_ew/1d
+    check: signed-off
+  - name: E-mini S&P 500 option chain, quarterly parent ES (with the weekly parents, one sign-off)
+    dataset: databento/options_chain/cme_es/1d
+    check: signed-off
+  - name: ES futures chain (forward, hedge and expiry value)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: FOMC, CPI and payroll release dates (scheduled)
+    dataset: official/events/us_macro/native
+    check: signed-off
+  - name: WP-1.2 implied-vol features (atm_iv_30)
+    dataset: features/options/iv_cm/cme_es/1d
+    check: spot-checked
+    note: built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own
+  - name: VIXCLS (read PIT)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-082]
+verdict: ""
+next_step: "EDA plan committed before any data run; build the event and ordinary-day straddles, then the chain checks, the panels and the power read at the prior; each look runs only if its power read clears 0.20"
