@@ -9,6 +9,7 @@
 # 2026-12-08: IDEA-081 added by researcher event-flows (plan goal G79): the front-against-back implied-vol calendar; IDEA-079 closed by the lead.
 # 2026-12-08: IDEA-080 added by researcher afml-etf-meta (plan goal G78, the owner's ask): Treasury variance risk premium on OZB options.
 # 2026-12-08: IDEA-082 added by researcher event-flows (plan goal G80, the owner's ask): the ES straddle expiring on a scheduled release day; IDEA-081 closed by the lead.
+# 2026-12-08: IDEA-074's spec written again under screen rule set 3 by researcher event-flows (plan goal G81, DX96); IDEA-080, IDEA-081 and IDEA-082 closed by the lead.
 # Check: python -m alpha_research.lead deliverable --theme event-flows --level final
 theme: event-flows
 researcher: event-flows

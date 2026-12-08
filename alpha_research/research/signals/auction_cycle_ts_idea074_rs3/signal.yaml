@@ -1,0 +1,225 @@
+# 2026-12-08: created by Claude (researcher event-flows, plan G81) — IDEA-074's set-2 spec
+# (auction_cycle_ts_idea074, G65, on file and never run) written again under screen rule set 3
+# (owner decisions DX95 and DX96; set 3 current since config PR #244). A new spec: the gate rule set is
+# part of the spec hash, so it needs its own prior and its own pre-check. Written before any screen run
+# and before any new read of ETF returns: the only return data this idea has seen are the EDA's three
+# counted P7 looks (signal ledger rows 32-34, training data to 2021-12-31). One spec, run once, and
+# only in a trial slot the lead grants after a clear pre-check.
+#
+# What changed from the set-2 spec, and why (nothing else changed: signal function, inputs, universe,
+# params, horizon, rebalance, start, family, tier and thesis are the set-2 spec's, value for value):
+#   1. gate_rules: 2 -> 3. Set 3 keeps every gate value of set 2 and changes how the books are costed:
+#      a no-trade band of 25% of an equal slot on every costed book, each ETF's measured one-way cost
+#      (2 bp floor), and the net line at 2x the charged cost, shown and not gated.
+#   2. signal_id: auction_cycle_ts_idea074 -> auction_cycle_ts_idea074_rs3 (a new folder; the recorded
+#      spec is never edited).
+#   3. n_trials: 10 -> 11. The set-2 spec stays on the list as a spec considered (never run); this is
+#      the eleventh.
+#   4. The cost lines of these comments (must-beat, SHY, power) and the description now read set 3;
+#      created 2026-12-08.
+#
+# Hypothesis. The Treasury sells a fixed amount of each note and bond on a date it announces a few
+# days ahead, whatever the price. Primary dealers carry what end investors do not take at once and
+# ask a concession for it: the auctioned maturity cheapens over the sessions before the auction and
+# recovers after it (Lou, Yan & Zhang 2013, RFS 26(8), daily 1980-2008; Fleming, Liu & Nguyen 2026,
+# NY Fed SR 1188, intraday 1991-2024, smaller in 2015-2024). A Treasury ETF of that maturity should
+# earn less over the next session while it sits in the announced pre-auction window (score -1) than
+# in the post-auction window (score +1). Time series, within each ETF: the claim is about when to
+# hold each ETF, not which one.
+#
+# Params come from the card and the EDA plan (fixed before any data run, G62), not from data:
+#   - buckets: each ETF takes the auctions of its maturity (IEI 5Y and 7Y notes, IEF 10Y, TLT 20Y and
+#     30Y bonds, TIP every TIPS tenor); window 5 sessions on each side; offerings above $100mn (drops
+#     three $25mn records in the calendar). These are the definitions the P7 looks read
+#     (knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle/eda_plan.md).
+#   - primary_horizon 1, rebalance_days 1: the concession builds and reverses within days (card).
+#   - kind direction: the score is -1, 0 or +1; the screen's book holds each ETF at the sign, unit
+#     gross across the ETFs.
+#   - start 2002-07-01: the first month with all three of IEF, TLT and the auction calendar.
+#
+# Universe: IEI, IEF, TLT, TIP. SHY is left out, as in the set-2 spec: a design choice from cost
+# arithmetic on the auction calendar alone (no return read). Its 2-year and 3-year cycles overlap, so
+# its score switches about 64 times a year (EDA §5), and SHY's daily sd (9.6 bp) is under a quarter of
+# IEF's. SHY alone would turn over about 74 times a year. Under set 3 it would pay its measured cost,
+# the 2 bp floor (half its 1.21 bp published spread plus fees is under 2 bp): about 148 bp a year of
+# cost against about 39 bp a year of gross edge at IC 0.03. Set 3 does not change that choice. Its
+# auctions still count: the EDA read them, and the trial count below includes the 5-ETF variants.
+#
+# Controls, fixed here before any new data read. EDA P8 found the overlaps; their effect on the timing
+# read was never looked at. The score is NaN (not read by the screen, flat in its book) on the
+# sessions t whose label overlaps another calendar flow. The screen's label for t runs from the t+1
+# open to the t+2 open.
+#   - month-end (month_end_last 3, month_end_first 2): the next weekday after t is among the last 3
+#     or first 2 weekdays of its month, the P8 window. Bond index funds extend duration at month-end,
+#     and the 2-, 5- and 7-year auctions sit in the last week (P8: correlation 0.50 with IEI's score).
+#   - payroll (payroll: true): t is one or two weekdays before the Employment Situation release day
+#     D. The 08:30 release falls in the label of D-2, and the release-day session in that of D-1 (P8:
+#     correlation -0.22 to -0.26 with the IEF and TLT scores). D comes from the BLS calendar rule
+#     (third Friday after the week holding the 12th; January and Independence Day moves), never from
+#     the release data. The rule matches 277 of the 279 releases from 2002-07 to 2025-09; the two
+#     misses are the October-November 2013 shutdown.
+#   Dropping the sessions, rather than adding regressors, keeps one score for both the IC and the
+#   book: a NaN takes the confounded label out of both. The controls drop 29.7% of the weekday
+#   sessions 2002-07 to 2025-09 (month-end 23.0%, payroll 9.2%, both 2.5%), counted on the
+#   calendar alone (power_check.json, "calendar").
+#
+# Point in time: the calendar input treasury_auction_calendar is keyed by the announcement date
+# (offering amount available 16:00 New York on that day; all 2,638 coupon rows in the lake). A
+# session before the announcement scores 0. The pre-auction window counts weekdays to the auction, so
+# the score at t uses no session after t. The signal is truncation-invariant
+# (tests/unit/test_signals_truncation.py, tests/unit/test_auction_cycle_signal.py), and it equals
+# the EDA's score on 21,857 of 21,861 ETF-days. The 4 cells differ where a holiday falls inside a
+# pre-window: the EDA counted 5 weekdays, the signal shortens the window by that session.
+#
+# Must beat (factory_config quick_screen.must_beat_baselines, rule set 3): equal_weight,
+# inverse_vol and momentum_12_1 on these four ETFs, together. The alpha HAC t of this book's NET
+# returns on the three baseline books must exceed 1.645 (spanning_joint), with BH p <= 0.067 in
+# family flow_positioning, IC half-life >= 1 session, and non-overlap t >= 1.282 (the gates of set 2,
+# value for value). Every book (this one and the baselines) trades inside the no-trade band
+# b_t = 0.25 / n_t and pays each ETF's measured one-way cost from the latest dated table
+# (alpha_research/backtests/costs/tables/etf_screen_costs_20261207.csv): IEI, IEF, TLT and TIP each
+# sit on the 2 bp floor (half a published spread of 1.0 to 1.14 bp plus IBKR fees on a USD 25,000
+# order). The report shows the net results at 4 bp (2x), not gated. Drift cannot pass for timing:
+# the score is -1 or +1 about equally often within each ETF (EDA P1, one-sign check), and the
+# spanning regression takes out what the long baseline books earn.
+#
+# n_trials = 11: every spec of this idea considered, run or not, plus the EDA's three looks.
+#   universe {IEI+IEF+TLT+TIP, +SHY, TLT only} x controls {on, off} = 6 specs at h = 1
+#     1. IEI, IEF, TLT, TIP, controls on, h = 1, rule set 2          auction_cycle_ts_idea074, not run
+#     2. IEI, IEF, TLT, TIP, controls off                          not run
+#     3. SHY, IEI, IEF, TLT, TIP, controls on                      not run (SHY's costs, above)
+#     4. SHY, IEI, IEF, TLT, TIP, controls off                     not run
+#     5. TLT only, controls on                                     not run
+#     6. TLT only, controls off                                    not run
+#   7. spec 1's score at h = 5 (the whole window)                  not run
+#   8-10. EDA P7-1, P7-2, P7-3 (ledger rows 32-34, verdict EDA_LOOK, family flow_positioning)
+#   11. spec 1 under rule set 3                                    THIS SPEC (runs in a slot)
+#   6 + 1 + 3 + 1 = 11. On 2026-12-08 the ledger holds 10 flow_positioning rows: 4 screens (IDEA-006,
+#   040, 052, 056, all FAIL), IDEA-074's 3 looks and IDEA-075's 3 looks (rows 35-37). With this spec
+#   that makes 11 values, so no padding is needed.
+#
+# Prior: a mean daily gate IC (time series, the screen's undemeaned statistic) of 0.03, range 0.02
+# to 0.05. Source: EDA §6-7. P7-1 read 0.049 within ETF, P7-2 0.037 level-neutral (2002-2021), and
+# P7-3 0.030 level-neutral in 2015-2021, the years after the dealer share fell (EDA §4: median 46%
+# in 2008-2014, 21% in 2015-2025). Central 0.03 per the lead's G65 instruction: the level-neutral
+# read with its post-2015 decline, not P7-1's 0.049. The card's written prior was also 0.03, from
+# Lou, Yan & Zhang's 2-year figure halved twice. The screen reads the raw label, as P7-1 did, so
+# 0.03 sits below the training read. The 2022-2025 years have never been read, and the falling
+# dealer share says they may read weaker.
+#
+# Power: two reads, as in the set-2 spec; the cost-aware one is the number to read.
+#   (a) The lead's table: python -m alpha_research.lead power --test screen --universe track_a
+#   --scope time_series --ic 0.03 --n-trials 11 --gate-rules 3 (UP-29 rule set 3 screen table,
+#   column power_n7, which overstates at n_trials 11): 0.275 at IC 0.03. Row track_a for the
+#   date-clustered breadth (22,677 ETF-days on 4,828 training dates; the set-2 spec's reasoning).
+#   The table plants a slow score that barely trades, so it does not see this score's turnover. It
+#   is the number prior.json records (the prior tool reads only the table for a screen).
+#   (b) Cost-aware, through the real screen battery under set 3: power_check.py and
+#   power_check.json beside this spec. SIMULATED returns from the UP-8 market model fitted to these
+#   four ETFs; the real calendar, controls, evaluate(), screen_checks(), the dated cost table and
+#   the family's 10 ledger p-values; G65's model, calibration and seeds, 200 paths per IC, the same
+#   paths for all three settings below.
+#     IC       set 3 (band, 2 bp)   set 2 at 5 bp (G65)   set 2 at 2 bp (no band)
+#     0        0.005                0.000                 0.005    (false PASS)
+#     0.02     0.085                0.000                 0.090
+#     0.03     0.370                0.010                 0.375    (the prior)
+#     0.04     0.645                0.040                 0.640
+#     0.05     0.795                0.280                 0.795
+#   The set-2 column reproduces G65's recorded numbers path for path, a check of the run.
+#   - What each ETF pays: 2 bp one way, all four on the floor (half a published spread of 1.0 bp
+#     for IEI and TIP, 1.06 for IEF, 1.14 for TLT, plus IBKR fees on a USD 25,000 order, is under
+#     2 bp). Set 2 charged 5 bp.
+#   - Turnover: the band (b = 0.25 / 4 = 0.0625 of weight when all four ETFs trade) cuts the book's
+#     turnover from 95.5 to 85.1 a year: a sign flip moves an ETF by about 0.5 of weight, far
+#     outside the band, so most trades still happen; the band skips the small re-weightings when
+#     another ETF's score changes. Cost: 85.1 x 2 bp = 170 bp a year, against 478 under set 2.
+#   - So the lower cost does the work, not the band: set 2 at 2 bp passes as often (0.375). At IC
+#     0.03 the net Sharpe median is 0.41 (gross 0.76) and the joint alpha t median 1.52.
+#   - Binding gates at IC 0.03: the spanning gate (0.465 of paths) and the IC half-life gate
+#     (>= 1 session, 0.72: the half-life sits near 1.2 sessions and noise pushes it under 1). The
+#     BH gate passes in 0.975 and the non-overlap gate in 1.000.
+#   - The 2x line (4 bp, shown, not gated) is thin: at IC 0.03 the joint alpha t clears 1.645 in
+#     2.5% of paths (median -0.14), net Sharpe median 0.09. A pass at the prior would not survive
+#     doubled costs; the report will show that line.
+#   At the card's prior the cost-aware pass probability is 0.37, above the 0.20 a trial slot needs.
+#
+# Lessons used: VERDICT-014 (one-sign check: a drift cannot pass for timing), VERDICT-018 (breadth
+# limits a switch between similar ETFs; here the breadth is 1,165 ETF-weeks of auctions to 2021),
+# IDEA-005 (FAIL: slow issuance mix on the same ETFs and calendar; this spec reads the concession
+# inside each cycle), IDEA-006 (FAIL: month-end flow into bonds, now a control here). The
+# turnover-cost lesson in the power line above.
+#
+# Research clock: run with --clock 2025-09-30, the exploratory cutoff (DX42). No data after it.
+schema_version: 1
+signal_id: auction_cycle_ts_idea074_rs3
+family: flow_positioning
+idea_ids: [IDEA-074]
+evidence_tier: novel
+kind: direction
+scope: time_series
+primary_horizon: 1
+rebalance_days: 1
+signal_fn: treasury_auction_cycle
+inputs:
+  - kind: etf_bars
+    ids: [IEI, IEF, TLT, TIP]
+  - kind: fred
+    ids: [DTB3]
+  - kind: treasury_auction_calendar
+    ids: [5Y, 7Y, 10Y, 20Y, 30Y, TIPS5Y, TIPS10Y, TIPS20Y, TIPS30Y]
+target_universe: [IEI, IEF, TLT, TIP]
+params:
+  buckets:
+    IEI: [5Y, 7Y]
+    IEF: [10Y]
+    TLT: [20Y, 30Y]
+    TIP: [TIPS5Y, TIPS10Y, TIPS20Y, TIPS30Y]
+  window: 5
+  min_offering: 1.0e8
+  month_end_last: 3
+  month_end_first: 2
+  payroll: true
+gate_rules: 3
+n_trials: 11
+start: "2002-07-01"
+author: claude
+created: 2026-12-08
+description: >
+  Treasury auction cycle (IDEA-074): per Treasury ETF, -1 on the announced weekdays up to an auction
+  of its maturity bucket and +1 on the auction session and the four after (5 sessions each side,
+  clipped), NaN on the month-end and pre-payroll sessions. Next-session horizon, daily rebalance,
+  time series within each ETF. Rule set 3: no-trade band and measured per-ETF costs.
+thesis:
+  rationale: >-
+    Auction supply is forced and price-insensitive: the Treasury fixes amount and date in advance and
+    sells at whatever price clears. Dealers with limited balance sheet hold the new paper until end
+    investors arrive and ask a concession for it, built in the sessions before the auction and paid
+    back in the sessions after it.
+  earns:
+    source: risk_premium
+    detail: >-
+      A liquidity-provision premium for holding the auctioned maturity's duration through the auction
+      window, paid by the Treasury through a higher clearing yield and by investors who need the new
+      issue at once; the holder bears the inventory risk dealers want to shed.
+  fails_when:
+  - when: >-
+      Investment funds and other non-dealers buy more of each auction directly, so dealers carry less
+      and need a smaller concession
+    unmeasured: >-
+      no regime proxy marks it; the EDA read the primary-dealer share from the lake's auction results
+      (median 46% in 2008-2014, 21% in 2015-2025), a slow trend rather than a regime
+  - when: The Federal Reserve buys Treasuries in the secondary market and absorbs the new supply
+    proxy: qe_expanding
+  - when: >-
+      Rate news swamps a concession of one or two basis points in daily open-to-open returns
+    proxy: high_vol
+  - when: >-
+      At the zero lower bound the five- and seven-year yields move little, so IEI's concession in
+      price terms shrinks
+    proxy: zero_rates
+  - when: >-
+      The concession sits in the on-the-run issue while each ETF holds its whole maturity bucket, so
+      the trace in the ETF is diluted
+    unmeasured: >-
+      daily ETF prices cannot separate the on-the-run issue from the rest of the bucket; the EDA bounds
+      it by each ETF's R-squared on its maturity's yield (0.53 to 0.92)
