@@ -29,4 +29,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-082]
 verdict: "Inconclusive at this power, recommendation close: the release day is priced richer (+5.8 vol points over ordinary expiry days on 82% of events; implied vol falls after the release) but the short hedged straddle keeps +3.6 bp per event of alpha after the ES return net of 1x (t 0.96, p 0.17, P7-1, ledger 44) and +6.6 bp over an ordinary expiry day (t 1.45, p 0.074, P7-2, ledger 45); +9.4 bp net in 2010-2016 (all of it 2010-2011), -0.6 bp in 2017-2021, +0.6 bp at 2x; two looks spent, one slot left unspent"
-next_step: "lead decision (DX54) on eda.md section 8: recommendation close; reopening needs the options P&L model and a written reason for the post-2021 premium (holdout), or SPX/XSP or VIX futures data on the owner's word"
+next_step: "none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G81); the third look slot stays unspent; reopen paths in the close memo"

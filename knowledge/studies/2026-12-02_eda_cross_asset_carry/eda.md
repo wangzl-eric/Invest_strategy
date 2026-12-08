@@ -2,6 +2,23 @@
 
 *2026-12-07 · descriptive data to 2025-09-30, P7 looks to 2021-12-31 (none used) (lake only) · plan: [eda_plan.md](eda_plan.md) (written 2026-12-02, amended 2026-12-07 to the 39 roots, pushed in d939070 before any data run) · notebook: [eda.ipynb](eda.ipynb) · levers: [levers.json](levers.json) · G66 addendum: plan §2c pushed in 44c46f3, results in [wc_report.json](wc_report.json) and section 7b*
 
+**G82 in one paragraph (the power read again, with the ICE roots; section 7c).**
+
+- **What changed.** The owner signed off the ICE daily bars on 2026-12-08 (DX96). The plan addendum §2d fixed the
+  rule before any ICE value was read (pushed in 7240be8): same score, same within-class rank, same prior and the
+  same table as the 0.175 read, with the ICE roots added.
+- **Seven ICE roots score**: gasoil, London and New York cocoa, coffee and the two short-rate futures (Euribor,
+  SONIA) from 2019-11, cotton from 2024-04. With ZQ, the two short rates bring the rates class back. Sugar, the
+  FTSE, the gilt and the two MSCI minis never get 10 of 12 months of carry.
+- **More bets, too few months.** In the 71 months with ICE roots, the within-class bets rise by a factor of 1.24
+  (13.89 against 11.16 on the same 158 weeks), to 16.73. Scaled to the tables' 257 periods:
+  $(13.44 \times 102 + 16.73 \times 71)/257 = \mathbf{9.95}$, still under `theme104`'s 10.49. The table stays
+  `equity12` and the read stays **0.175**, under the 0.20 line.
+- **Robust to the root list.** Counting all 12 ICE roots in every month from 2019-11 would give 10.44, still
+  under 10.49.
+- **Recommendation: the card stays closed** (section 8). It reopens after about nine more scored months at this
+  breadth, which needs the exploratory cutoff moved past 2025-09 (the owner's call), and a free live source.
+
 **G66 in one paragraph (the within-class score; section 7b).**
 
 - **The score.** The lead ruled G64 "narrow". The card now ranks carry over volatility **inside each asset class**
@@ -323,12 +340,91 @@ prior would need new evidence, not this data.
 **Post hoc, beyond the addendum:** none. Every number above is a §2c row, a §2c reported item, or a P1/P4/P8
 panel the addendum named.
 
+## 7c. Addendum G82: the power read with the ICE roots
+
+*2026-12-08, researcher `ml-lit-basis`, goal G82. Rule: plan §2d, pushed in 7240be8 before any ICE carry, return or
+score was computed. Code: `g82`, `g82_report` in [checks.py](checks.py); results in
+[g82_report.json](g82_report.json), rebuilt by `PYTHONPATH=. python <this folder>/checks.py`. Data: the ICE clean layer, read after `research.check_verified` returned the
+owner's WARN sign-off (2026-12-08). Power only: no P7 look, no row pairs a score with a later return.*
+
+**Which ICE roots score (each over its own history, from 2018-12-26).**
+
+| root | class | carry days | carry months | scored months | first scored | share to 2021-12 |
+|---|---|---|---|---|---|---|
+| G gasoil | energy | 1,706 | 81 | 71 | 2019-11 | 0.37 |
+| C London cocoa | agriculture | 1,707 | 81 | 71 | 2019-11 | 0.37 |
+| CC cocoa | agriculture | 1,658 | 81 | 71 | 2019-11 | 0.37 |
+| KC coffee | agriculture | 1,653 | 81 | 71 | 2019-11 | 0.37 |
+| CT cotton | agriculture | 1,496 | 62 | 12 | 2024-04 | 0.00 |
+| I Euribor | rates | 1,718 | 81 | 70 | 2019-12 | 0.36 |
+| SO3 SONIA | rates | 1,683 | 80 | 70 | 2019-12 | 0.36 |
+| SB sugar | agriculture | 1,151 | 53 | 0 | — | — |
+| Z FTSE 100 | equity | 831 | 14 | 0 | — | — |
+| R Long Gilt | rates | 361 | 3 | 0 | — | — |
+| MME MSCI EM | equity | 39 | 0 | 0 | — | — |
+| MFS MSCI EAFE | equity | 9 | 0 | 0 | — | — |
+
+- *Why five never score.* The score needs a month-end carry (15 carry days in the month) in 10 of 12 months.
+  - Sugar loses four months a year and cotton three: in the months before each contract's expiry the front is
+    inside the 30-day deadline, and the next two contracts do not both have a close on enough days.
+  - The FTSE, the gilt and the MSCI minis have a second traded contract only in roll weeks (the data's ICE-KI-3).
+- *Most of the new weight is out of training.* Only about 36% of an ICE root's scored months fall up to
+  2021-12. The ICE history starts in 2019, so most of it lies in 2022-2025.
+- *Rates come back.* With I, SO3 and ZQ, the rates class has two or more scored roots in 70 months. The book holds
+  a median of 37 roots in a month with ICE roots.
+
+**Bets, by the rule.** On the 158 weeks from 2019-01-02 to 2022-01-05 where all 38 roots (31 CME, 7 ICE) have a
+return, the within-class bets are 13.89. The 31 CME roots alone on the same weeks give 11.16. So
+$k = 13.89/11.16 = 1.24$.
+- *Why 11.16 and not 13.44.* Three years of weeks against 31 to 38 roots spread the sample eigenvalues and lower
+  both counts, which is why the rule uses the ratio.
+- *The bets per month.* 13.44 in the 102 months before 2019-11. In the 71 months from 2019-11 to 2025-09 they are
+  $13.44 \times 1.24 = 16.73$.
+
+$$B_{\text{eq}} = \frac{13.44 \times 102 + 16.73 \times 71}{257} = \frac{2{,}558}{257} = 9.95 < 10.49.$$
+
+**Read.** The table is `equity12`. `python -m alpha_research.lead power --test screen --universe equity12 --scope
+cross_sectional --ic 0.020 --n-trials 9 --gate-rules 2` gives **0.175**. This is the table of the G66 read (UP-26
+rule set 2), and it is under the 0.20 line. Two caveats push the same way:
+- *A new spec would read lower still.* It would have to declare rule set 3, current since UP-29, where `equity12`
+  reads 0.075; `theme104` would read 0.325.
+- *The read is overstated, as in G66.* `n_trials` 9 is past the tables' last column, and the score is more
+  persistent than the planted one.
+
+**Beside the read (no rule).**
+
+| what | $k$ | $B_{\text{eq}}$ |
+|---|---|---|
+| the rule (7 ICE roots that score, weeks to 2022-01) | 1.24 | 9.95 |
+| without each ICE root in turn | 1.17 to 1.28 | — |
+| weeks to 2025-09-30 (353 weeks) | 1.17 | — |
+| the 8 roots carry-ready every day, every month from 2019-11 | 1.30 | 10.16 |
+| all 12 ICE roots, every month from 2019-11 (134 weeks) | 1.38 | 10.44 |
+
+The line needs $k \ge 1.39$ over 71 months. No version of the root list reaches it.
+
+**How far the line is.** The gap is $10.49 \times 257 - 2{,}558 = 138$ bet-months. At 16.73 bets a month that is
+about **nine more scored months**, against about 28 at 13.44 without ICE. Months after 2025-09 are the holdout, so
+using them needs the exploratory cutoff moved, which is the owner's call. A screen of this card would also still
+need a free live source for the futures (G9).
+
+**The CME-ICE mix.** Each root's return comes from its own source and contract, never from a settle to a last trade.
+- *Here.* The bets use weekly returns.
+- *In a screen.* The holding period would be monthly (21 sessions), entering and leaving at each root's own close
+  of the same date, with no daily test. The timing gap is then the hours between ICE's last trade and CME's settle
+  on one day out of 21.
+- *The one bias it leaves.* Those hours lower measured cross-correlations and raise the bet count. Here that bias
+  works toward a pass, and the read still does not reach the line.
+
 ## 8. Conclusion
 
 *G64 (the pooled score): the researcher recommended narrowing to a within-class score and the lead accepted
-"narrow" on 2026-12-07. The lines below are G66's conclusion on that within-class score.*
+"narrow" on 2026-12-07. G66 (the within-class score) recommended close, and the lead closed the card on
+2026-12-07; its reason, as recorded: carry ranked within asset class shows the chain's trace on 31 roots (the leader inside a class changes, 12-month rank autocorrelation 0.63; it lasts a month, 0.96; it is not within-class momentum, 0.25) and holds 13.44 weekly bets, but by the power rule fixed before the data those bets scaled to the tables' 257 periods are 9.05 on 173 months, under theme104's 10.49, so the pass probability read is equity12's 0.175, under the 0.20 line (and overstated, by n_trials 9 and by the score's persistence); G64's 0.250 does not count; with no powered trial possible on the data in hand and no free live source (G9), the card closes until independent breadth (non-US futures) or about 28 more months of history are in hand.*
+
+*The lines below are G82's conclusion, after the ICE breadth (section 7c).*
 
 Recommendation: close
-Reason: carry ranked within asset class shows the chain's trace on 31 roots (the leader inside a class changes, 12-month rank autocorrelation 0.63; it lasts a month, 0.96; it is not within-class momentum, 0.25) and holds 13.44 weekly bets, but by the power rule fixed before the data those bets scaled to the tables' 257 periods are 9.05 on 173 months, under theme104's 10.49, so the pass probability read is equity12's 0.175, under the 0.20 line (and overstated, by n_trials 9 and by the score's persistence); G64's 0.250 does not count; with no powered trial possible on the data in hand and no free live source (G9), the card closes until independent breadth (non-US futures) or about 28 more months of history are in hand.
-Concluded: 2026-12-07
-Lead decision: pending
+Reason: with the seven ICE roots that score (gasoil, both cocoas, coffee, Euribor, SONIA from 2019-11; cotton from 2024-04) the within-class bets rise by k = 1.24 to 16.73 in the 71 months from 2019-11, but scaled to the tables' 257 periods the bets are 9.95, under theme104's 10.49 (10.44 even with all 12 ICE roots in every month), so the read stays equity12's 0.175 under the rule set of the G66 read (0.075 under rule set 3, current for a new spec), under the 0.20 line; the card stays closed and reopens after about nine more scored months at this breadth (the exploratory cutoff moved past 2025-09, the owner's call) and a free live source (G9).
+Concluded: 2026-12-08
+Lead decision: close (lead, 2026-12-08)

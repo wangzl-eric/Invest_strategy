@@ -95,7 +95,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the delta-hedged ES straddle that expires on a scheduled NFP, CPI or FOMC day, sold at the prior settle, earn after the ES return and after costs, and more than on an ordinary expiry day, with the tail shown beside Sharpe?
 - **Verdict**: Inconclusive at this power, recommendation close: the release day is priced richer (+5.8 vol points over ordinary expiry days on 82% of events; implied vol falls after the release) but the short hedged straddle keeps +3.6 bp per event of alpha after the ES return net of 1x (t 0.96, p 0.17, P7-1, ledger 44) and +6.6 bp over an ordinary expiry day (t 1.45, p 0.074, P7-2, ledger 45); +9.4 bp net in 2010-2016 (all of it 2010-2011), -0.6 bp in 2017-2021, +0.6 bp at 2x; two looks spent, one slot left unspent
-- **Next step**: lead decision (DX54) on eda.md section 8: recommendation close; reopening needs the options P&L model and a written reason for the post-2021 premium (holdout), or SPX/XSP or VIX futures data on the owner's word
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G81); the third look slot stays unspent; reopen paths in the close memo
 
 | Input | From | Check |
 |---|---|---|
@@ -347,14 +347,15 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_cross_asset_carry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-067 mechanism hold up in the data, link by link?
-- **Verdict**: G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close
-- **Next step**: lead decides close (or keeps the card open); it reopens with more independent bets (non-US futures) or a longer history, and a free live source
+- **Verdict**: G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close. G82 (ICE roots added, addendum 2d): seven ICE roots score, bets 16.73 in the 71 months from 2019-11, scaled 9.95 < 10.49, read stays 0.175 (equity12, rule set 2); recommend close (stays closed)
+- **Next step**: lead decides; the card reopens after about nine more scored months at the ICE-widened breadth (exploratory cutoff moved past 2025-09, owner call) and a free live source
 
 | Input | From | Check |
 |---|---|---|
 | CME daily futures chain, 15 non-micro roots (settles, volume, open interest, point in time) | lake `databento/futures_chain/cme/1d` | signed-off |
 | CME extension chain, 23 roots (G56, DX88) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | CME currency chain, six currencies with serial months (G56, DX88) | lake `databento/futures_chain/cme_fx/1d` | signed-off |
+| ICE daily bars, 12 roots, calendar and volume ranks (G77, DX96; G82 power read) | lake `databento/futures_bars/ice/1d` | signed-off |
 
 ## EDA: IDEA-066, a bear-state gate on basket momentum
 
