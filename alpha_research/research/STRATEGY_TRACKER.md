@@ -3916,6 +3916,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
+### 2026-12-08 — RF-TEAM G85 (researcher event-flows): theme event-flows closed, close memo and share report; IDEA-075 to graveyard
+- The lead called the theme's stop (2026-12-08): every card is closed or failed its screen. Final level (DX54):
+  `themes/event-flows/close_memo.md` (结题书) and `share_report.md` (研究过程分享报告, five figures linked from the
+  EDA and screen assets already in the repo); theme.yaml `status: closed`, `outcome: closed`.
+- Eight cards: IDEA-074 screened-fail (ledger 46: IC 0.016, BH pass, baselines and half-life fail); IDEA-075 closed
+  after G83's set-3 power read (0.00 at the prior); IDEA-076, 077, 079, 080, 081, 082 closed at their EDAs.
+  IDEA-078 released unused (G75). Spent: one trial, 14 looks (ledger 32-45).
+- Learned (facts only, gates are the owner's): a one-session premium fails the IC half-life gate, more surely the
+  larger it is (IDEA-075 sim: gate pass 0.585 at zero premium, 0.095 at 0.12 sd; pass 0.025 with the gate, 0.53
+  without); daily switching at 2-5 bp a side is about the size of the premia found (1-4 bp per event).
+- IDEA-075 card to graveyard with the lead's decision on its eda line; its study.yaml next_step updated.
+- Files: alpha_research/research/themes/event-flows/{close_memo.md, share_report.md, theme.yaml},
+  knowledge/reports/IDEAS.md, knowledge/studies/2026-12-07_eda_idea075_macro_announcement_days/study.yaml. No data
+  run, no look, no screen.
+- Status: COMPLETE
+
 ### 2026-12-04 — G53 drawdown early-warning scan across markets
 - Exploratory discovery/confirmation scan, plan pushed before any data: 176 candidates (FRED, ETF ratios, market structure) against 10/15/20% drawdown onsets of 83 risk ETFs, circular-shift null on 63-session clusters, negative and planted-leader controls.
 - Discovery (to 2013): 1 candidate passes (2-year yield 63-session rise); about 2.5 expected by luck. Confirmation (2014-2021): not confirmed (p 0.148). Seen period not looked at. No card, no recorded screen, no trial.
