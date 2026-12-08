@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-08: RF-TEAM G78 (researcher afml-etf-meta, theme event-flows) — IDEA-080 Treasury variance risk premium on OZB options: card (thesis first) and EDA plan committed before any data run; stops at level card until the owner signs off the OZB chain (DATA-4); no data run, no trial
 # 2026-12-08: RF-TEAM G71 (researcher ml-lit-basis) — theme futures-premia closes: close memo and share report (IDEA-073 conditioner, IDEA-067 closed at 0.175); reopen paths ICE breadth and more history
 # 2026-12-08: RF-TEAM G79 (researcher event-flows) — IDEA-081 front-against-back implied-vol calendar: card (b1 over b2 and w), EDA plan before data, EDA concluded (recommendation close, not powered: detection 0.000 at the prior, 0.116 at the high end); no look spent; IDEA-079 to graveyard (lead decision)
 # 2026-12-08: RF-TEAM G76 (researcher event-flows) — IDEA-079 implied-vol carry (owner ask): card, EDA plan before data, EDA concluded (recommendation close: carry +10.9 bp/month net t 1.15, all 2010-2016, equity beta post hoc; timing refuted); 3 looks spent (ledger 38-40), no trial
@@ -3846,6 +3847,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - IDEA-079 moved to graveyard on the lead's decision (close, DX54, 2026-12-08); its study.yaml next_step updated.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-081 card, reciprocal links on 047/052/079, IDEA-079 status and eda line), knowledge/studies/2026-12-08_eda_idea081_iv_calendar/ (new), knowledge/studies/2026-12-08_eda_idea079_iv_carry/study.yaml, alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
 - Status: COMPLETE (lead decides on eda.md section 8)
+
+### 2026-12-08 — RF-TEAM G78 (researcher afml-etf-meta, theme event-flows): IDEA-080 card and EDA plan, Treasury variance risk premium
+- The owner's ask (2026-12-08, "看看有没有 IV carry trade"), Treasury side; the equity side is goal G76's card (E-mini straddles). Card IDEA-080: delta-hedged short one-month at-the-money OZB straddle, hedged daily with the ZB future it settles into; score = American implied vol of the next expiry minus the ZB future's trailing 21-session realised vol; always-on and timed books, costs 1 tick a leg (1x) and 2 ticks (2x).
+- Thesis (DX16): risk premium paid by duration hedgers (banks, insurers, mortgage convexity) to dealers who carry jump and vol risk; seven failure conditions, five with regimes.py proxies (rates_falling, rates_rising, hiking_cycle, vol_spike, stock_bond_corr_positive), refinancing waves and announcement-day surprises not measurable as states.
+- Written prior: 10% of the entry premium a cycle net of 1x costs; timing correlation 0.10; about 138 cycles in training; n_trials for a spec 5 today, up to 8. Scores 3/3/3 = 9/15; data `reachable` (the chain is in the lake, not signed off).
+- EDA plan (knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/eda_plan.md) committed and pushed before any data run: chain rows, 7 failure rows, power check, three P7 looks on training cycles, tail and crash legs beside Sharpe, P8 correlation with the equity card's hedged P&L read after P7-1. `eda check IDEA-080`: plan covers the chain and 7 failure rows; eda.md waits for the run.
+- Stops at level card: the OZB chain is verified but not signed off (DATA-4, PR #245); no OZB value was read. blocked by: the sign-off, an options P&L model in the native engine, TLT option history for the tradable form.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-080, its summary row, reciprocal edges on IDEA-003, -020, -045, -063, -074, -075), knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/ (new), knowledge/studies/INDEX.md (regenerated), alpha_research/research/themes/event-flows/theme.yaml (IDEA-080 added)
+- Status: BLOCKED (on DATA-4)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
