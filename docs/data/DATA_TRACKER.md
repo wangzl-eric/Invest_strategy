@@ -40,7 +40,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew2/1d` | success 2026-10-26 · rows 28,340, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_ew3/1d` | success 2026-10-26 · rows 204,758, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-26 · rows 29,714, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
-| `databento/options_chain/cme_ozb/1d` | success 2026-12-07 · rows 3,187,999, sessions 2010-06 → 2026-12 | FAIL 2026-12-07 | — | VA-010, VA-011 |
+| `databento/options_chain/cme_ozb/1d` | success 2026-12-07 · rows 3,187,999, sessions 2010-06 → 2026-12 | FAIL 2026-12-07 | WARN 2026-12-08 | VA-010, VA-011 |
 | `eia/futures_chain/nymex_energy_nearby/1d` | success 2026-11-16 · rows 121,719, sessions 1980-01-02 → 2024-04-05 | WARN 2026-11-16 | WARN 2026-11-16 | — |
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
@@ -114,6 +114,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: open; found by researcher etf-theme-xs in the IDEA-064 EDA (2026-12-02)
 
 ## Log
+
+### 2026-12-08
+
+- `signoff WARN` `databento/options_chain/cme_ozb/1d` — owner sign-off 2026-12-08 ("签收", the answer to the lead's question "OZB 数据按 WARN 签收吗（推荐签收）？") of the 2026-12-08 verification of OZB.OPT, options on the 30-year T-bond future: 3,187,999 rows over 4,157 sessions 2010-06-07 to 2026-12-04, 398 files sha256-checked, record counts equal the jobs'. The verifier reports FAIL on two hard items, accepted as WARN with five exceptions in config/data_exceptions.yaml: 9 settle conflicts (each below one tick or equal to intrinsic), the zero in-the-money settle of OZBU5 C0110 on 2015-06-29 (VA-010, research treats it as missing), the missing sessions 2014-03-11/12 (VA-011) and four vendor-degraded dates, the 2015-07-03 holiday, and the OZB verifier parameters (tick 1/64, American lower bound). No-arbitrage violations 0.011% of 3,149,047 strike pairs; parity against ZB settles median 0.0 bp, 99.994% of 15,854 regressions within 10 bp. ([ref](../../data/verification/databento/options_chain/cme_ozb/2026-12-08/report.json))
 
 ### 2026-12-07
 

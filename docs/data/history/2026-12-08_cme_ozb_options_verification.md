@@ -1,8 +1,9 @@
-# OZB options (options on the 30-year T-bond future): verified for the owner's sign-off (DATA-4, 2026-12-08)
+# OZB options (options on the 30-year T-bond future): verified and signed off (DATA-4, 2026-12-08)
 
-**Status: the verifier reports FAIL on two hard items: 9 unresolved settle conflicts and 1 zero
-settle in the money. All other checks are within their lines. Proposed for sign-off: WARN, with
-the exceptions below. Not signed off.**
+**Status: signed off by the owner on 2026-12-08 as WARN, in the owner's words "签收" (the answer to
+the lead's question "OZB 数据按 WARN 签收吗（推荐签收）？"). The verifier reports FAIL on two hard items:
+9 unresolved settle conflicts and 1 zero settle in the money. All other checks are within their
+lines. Both items and three more are accepted as the exceptions below.**
 
 Pulled with the account's Databento credits on the owner's word of 2026-12-07
 ("你直接拉数据吧，用到50usd 停止，你需要盘算一下"):
@@ -92,7 +93,7 @@ PYTHONPATH=. python scripts/verify_option_chains.py --parents cme_ozb \
 Tests: `tests/unit/test_verify_option_chains.py` (tick tolerance, default parents) and
 `TestGoldenOZBU5ZeroSettle` in `tests/unit/test_databento_options_connector.py`.
 
-## Proposed for the sign-off (entries in `config/data_exceptions.yaml` once the owner signs)
+## Exceptions accepted at the sign-off (in `config/data_exceptions.yaml`)
 
 - `L1_conflict`: the 9 rows above, all immaterial (below one tick, or equal to intrinsic).
 - `P3c_zero_in_the_money`: OZBU5 C0110 on 2015-06-29 (VA-010); research treats it as missing.
