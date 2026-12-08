@@ -152,6 +152,68 @@ series more persistent than in the tables, which lowers power further.
 **P7:** none, for the reason in §4. P1, P4 and P8 are re-run on $w$ (P8 against within-class momentum, volatility,
 beta to SPY and the pooled score, without class dummies, since $w$ has no class mean).
 
+### 2d. Addendum G82: the power read again, with the ICE roots (written 2026-12-08, before any ICE score is read)
+
+*Researcher `ml-lit-basis`, goal G82. The lead's assignment of 2026-12-08: the ICE daily bars
+(`databento/futures_bars/ice/1d`) were signed off WARN by the owner (DX96, #249), and the close memo of G71 named
+them as this card's first reopen path. Committed and pushed before any ICE carry, score or return is computed.
+§1–§2c and their results stay as recorded; this addendum changes no definition of §2c, it adds roots.*
+
+*What was seen before: the G66 read (`eda.md` §7b, `wc_report.json`): 13.44 weekly within-class bets on 31 CME
+roots, 173 scored months, $B_{\text{eq}} = 9.05$, table `equity12`, read 0.175. From the data work on the ICE bars
+(G77): which days each ICE root has two traded-cycle contracts with a close (carry-ready share C, G, I, CC, CT, KC,
+SB 1.00, SO3 0.99, Z 0.72, R 0.48, MME 0.24, MFS 0.16). No ICE carry level, return or score has been read.*
+
+**ICE roots and classes, fixed here.** G energy; C, CC, KC, SB, CT agriculture; Z, MFS, MME equity; R, I, SO3
+rates. Read through `research.check_verified` on the ICE dataset (the sign-off is in the data ledger) from the clean
+layer, exchange rows only, each contract and date once.
+
+**ICE carry.** On each date, from the traded-cycle contracts with a close whose expiration is more than 30 calendar
+days away (a stand-in for the CME chains' notice or last-trade deadline; it keeps delivery months out): *front* is
+the nearest, *next* the following one. Carry $= (\ln F_{\text{front}} - \ln F_{\text{next}}) \cdot 365 / (T_{\text{next}}
+- T_{\text{front}})$ in days, the CME definition. A date has carry only with both closes, so MFS, MME, R and Z
+count only on their carry-ready days, as the sign-off allows. Both prices are ICE last trades of the same UTC day.
+
+**ICE returns.** The daily return of the front contract: its close over its own previous close (any rank of either
+pull, within five sessions), never spliced with another contract or with a settle. On a roll the new front's
+return is read from its own previous close.
+
+**Score and $w$.** The §2 score (12-month mean of month-end carry with at least 15 carry days in the month and 10
+of 12 months, over the root's 252-session volatility with at least 230 sessions) and the §2c within-class rank,
+over the 31 CME roots of §2c plus every ICE root that gets a score. A class enters a month with two or more scored
+roots, so the rates class comes back if two of ZQ, R, I and SO3 are scored that month.
+
+**Bets, counted over each root's own history.** The ICE roots exist only from 2018-12-26, so a single weekly
+covariance over §2c's weeks cannot hold them. The rule:
+
+- $k$ = (§2c bets of the CME and ICE roots in $w$) / (§2c bets of the 31 CME roots), both on the same weeks: G56's
+  weekly window to 2022-01-05, rows where every root of the larger set has a return (the code of `wc_bets`).
+- Bets per month: 13.44 (as recorded) in a scored month with no ICE root in $w$; $13.44\,k$ in a month with one.
+- $B_{\text{eq}} = \sum_t B_t / 257$ over the scored months to 2025-09; with no ICE root this is the recorded
+  13.44 × 173 / 257 = 9.05.
+- Table and read as §2c: the studied table with the largest bets at or below $B_{\text{eq}}$; `python -m
+  alpha_research.lead power --test screen --universe <table> --scope cross_sectional --ic 0.020 --n-trials 9`.
+  The line is 0.20 (fixed before any value, the G66 rule).
+
+Reported beside the read, with no rule: each ICE root's scored months and its first one, the share of those months
+up to 2021-12, $k$ without each ICE root in turn, and $k$ on weeks to 2025-09-30 (the descriptive window). Not
+adjusted, stated: about 150 common weeks for about 40 roots spread the sample eigenvalues and lower both bet counts;
+the hours between an ICE last trade and a CME settle lower measured correlations and raise the larger count.
+
+**Mixing CME settles with ICE last trades.** The book would rank each root's carry (ICE carry from two ICE closes of
+one date, CME carry from settles) and hold each root's own contract. Kept honest by:
+
+- each root's return from its own source and contract only, never a return from a settle to a last trade;
+- a monthly (21-session) holding period in any screen, entering and leaving at each root's own close of the same
+  date, so the timing gap is at most the hours between ICE's last trade and CME's settle on one day out of 21;
+- no daily-horizon test on the mixed book.
+
+The bets here use weekly returns under the same rules.
+
+**Decision rule.** At or above 0.20: recommend the next step (an EDA amendment re-running §2c's checks on the wider
+$w$, or a spec) and stop. Below 0.20: the card stays closed; say what would reopen it. No P7 look, screen, condition
+test or review.
+
 ## 3. Standard panels
 
 - **P1 signal and input audit** — required: coverage by root and by class, carry month-ends per root, late
