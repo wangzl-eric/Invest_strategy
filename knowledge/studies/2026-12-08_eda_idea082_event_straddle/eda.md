@@ -263,7 +263,7 @@ ate the premium.
 Recommendation: close
 Reason: The release day is priced richer (+5.8 vol points over ordinary expiry days, 82% of events, and implied vol falls after the release) but the short straddle keeps only +3.6 bp per event of alpha after the ES return net of 1x ($t$ 0.96, P7-1) and +6.6 bp over an ordinary day ($t$ 1.45, P7-2); all of it is in 2010-2016 (+9.4 bp net; in fact 2010-2011), while 2017-2021 earns −0.6 bp and 2012-2021 −0.8 bp, and at 2x costs the training period keeps +0.6 bp.
 Concluded: 2026-12-08
-Lead decision: pending
+Lead decision: close (lead, 2026-12-08)
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
