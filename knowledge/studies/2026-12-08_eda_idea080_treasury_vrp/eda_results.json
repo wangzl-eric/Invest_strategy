@@ -70,7 +70,7 @@
     },
     "note": "options OI above 5% of futures OI in most years",
     "error": null,
-    "seconds": 9.05
+    "seconds": 0.0
   },
   {
     "check": "skew_by_correlation_regime",
@@ -325,9 +325,17 @@
     "link": "returns",
     "tier": "predictive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "P7-1 not run (eda.md \u00a77)",
+    "status": "refuted",
+    "numbers": {
+      "mean": -0.0002253266062061845,
+      "t": -0.5144419643995698,
+      "p_value": 0.6965284869140405,
+      "ic_mean": -0.0002253266062061845,
+      "n": 138,
+      "bh_adjusted_p": 0.9264028067415176,
+      "ledger_id": 41
+    },
+    "note": "mean \u2264 0",
     "error": null,
     "seconds": 0.0
   },
@@ -336,9 +344,17 @@
     "link": "returns",
     "tier": "predictive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "P7-2 not run (eda.md \u00a77)",
+    "status": "refuted",
+    "numbers": {
+      "slope": -8.958035128255558e-05,
+      "t": -0.492845859980471,
+      "p_value": 0.6889392479699608,
+      "ic_mean": 0.04569977784830212,
+      "n": 137,
+      "bh_adjusted_p": 0.9264028067415176,
+      "ledger_id": 42
+    },
+    "note": "slope \u2264 0",
     "error": null,
     "seconds": 0.0
   },
@@ -347,9 +363,17 @@
     "link": "returns",
     "tier": "predictive",
     "post_hoc": false,
-    "status": "undecided",
-    "numbers": {},
-    "note": "P7-3 not run (eda.md \u00a77)",
+    "status": "refuted",
+    "numbers": {
+      "mean": -2.0775894535094326e-07,
+      "t": -0.0008875339879757242,
+      "p_value": 0.5003540747866118,
+      "ic_mean": -2.0775894535094326e-07,
+      "n": 126,
+      "bh_adjusted_p": 0.9264028067415176,
+      "ledger_id": 43
+    },
+    "note": "mean \u2264 0",
     "error": null,
     "seconds": 0.0
   },
