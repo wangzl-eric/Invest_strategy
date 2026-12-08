@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-08: RF-TEAM G78 EDA (researcher afml-etf-meta, theme event-flows) — IDEA-080 EDA run on the signed-off OZB chain: no Treasury vol carry after costs (P7-1 net -2.3 bp a cycle, t -0.51), timing refuted, correlates 0.47 with IDEA-079; recommendation close; 3 looks (ledger 41-43)
 # 2026-12-08: RF-TEAM G78 (researcher afml-etf-meta, theme event-flows) — IDEA-080 Treasury variance risk premium on OZB options: card (thesis first) and EDA plan committed before any data run; stops at level card until the owner signs off the OZB chain (DATA-4); no data run, no trial
 # 2026-12-08: RF-TEAM G71 (researcher ml-lit-basis) — theme futures-premia closes: close memo and share report (IDEA-073 conditioner, IDEA-067 closed at 0.175); reopen paths ICE breadth and more history
 # 2026-12-08: RF-TEAM G79 (researcher event-flows) — IDEA-081 front-against-back implied-vol calendar: card (b1 over b2 and w), EDA plan before data, EDA concluded (recommendation close, not powered: detection 0.000 at the prior, 0.116 at the high end); no look spent; IDEA-079 to graveyard (lead decision)
@@ -3856,6 +3857,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Stops at level card: the OZB chain is verified but not signed off (DATA-4, PR #245); no OZB value was read. blocked by: the sign-off, an options P&L model in the native engine, TLT option history for the tradable form.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-080, its summary row, reciprocal edges on IDEA-003, -020, -045, -063, -074, -075), knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/ (new), knowledge/studies/INDEX.md (regenerated), alpha_research/research/themes/event-flows/theme.yaml (IDEA-080 added)
 - Status: BLOCKED (on DATA-4)
+
+### 2026-12-08 — RF-TEAM G78 EDA (researcher afml-etf-meta, theme event-flows): IDEA-080 EDA run, Treasury variance risk premium
+- The owner signed off the OZB chain (DATA-4, "签收", #245); the EDA ran per the committed plan, with the sign-off's exceptions. OZB added to parents.yaml (American, on ZB) with tests; the ES IV feature build now reads only ES parents, so OZB rows neither break nor enter it.
+- 183 expiry cycles (2010-07 to 2025-09), P&L for the 138 training cycles only. Trace thin: implied above trailing realised at 56% of scoring sessions, mean 0.10 vol points. Open interest about 40% of ZB futures OI; the put side is bid, most when bonds and stocks move together.
+- Power at the prior: P7-1 0.996, P7-2 0.45 (P7-3's own 0.156; P7-2's null rate 0.104). Looks (ledger 41-43): P7-1 always-on net 1x -2.3 bp a cycle (t -0.51; gross +5.4, t 1.24; 2x -9.9); P7-2 slope t -0.49; P7-3 0.0. In-sample gross +9.8, out-of-sample -0.2. COVID cycles -317 bp gross (58 cycles of carry). Beta control: correlation with ZB's hold return -0.16.
+- P8 after P7-1: monthly net P&L correlates 0.47 with IDEA-079's; both lost in 2011-08 and 2020-03. Recommendation close (eda.md section 8); the lead decides.
+- Files modified: alpha_research/quant_data/options/{parents.yaml,spec.py,surface.py,features.py}, alpha_research/quant_data/research.py, tests/unit/test_option_iv_features.py, knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/ (code, data, eda.md, results), knowledge/reports/IDEAS.md (IDEA-080 eda and applies-to lines), knowledge/studies/INDEX.md
+- Status: COMPLETE (recommendation close, waits for the lead's decision)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

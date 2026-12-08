@@ -2,15 +2,15 @@ id: 2026-12-08_eda_idea080_treasury_vrp
 date: 2026-12-08
 title: "EDA: IDEA-080 Treasury variance risk premium on OZB options"
 question: "Does a delta-hedged short one-month at-the-money straddle on the 30-year Treasury bond future earn the variance risk premium after costs, does implied-over-realised vol at entry time it, and does it diversify the equity version (IDEA-079), with the tail shown beside Sharpe?"
-status: active
+status: complete
 kind: eda
 card: IDEA-080
 data_cutoff: 2025-09-30
 inputs:
   - name: OZB options chain (options on the ZB future, American, 1/64 tick)
-    source: databento/options_chain/cme_ozb/1d, pulled 2026-12-07 (DATA-4, PR #245)
-    check: unverified
-    note: verified 2026-12-08 (DATA-4, PR #245, proposed WARN) but not signed off and not yet in the data ledger on main; no OZB value is read before the owner's sign-off
+    dataset: databento/options_chain/cme_ozb/1d
+    check: signed-off
+    note: signed off by the owner 2026-12-08 as WARN ("签收", DATA-4, #245); the EDA follows the sign-off's exceptions
   - name: ZB futures chain (forward and hedge), ranks 0-1
     dataset: databento/futures_chain/cme_ext/1d
     check: signed-off
@@ -24,7 +24,7 @@ inputs:
     dataset: features/options/iv_cm/cme_es/1d
     check: spot-checked
     note: built from the signed-off E-mini chain (WP-1.2); no sign-off of its own
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-080]
-verdict: ""
-next_step: "EDA plan committed before any data run; waits for the owner's sign-off of the OZB chain (DATA-4), then the hedged straddle series, the panels, the power check and (if powered) the looks"
+verdict: "No Treasury vol carry after costs: the delta-hedged short one-month ATM OZB straddle keeps +5.4 bp of notional a cycle gross (t 1.24, 2.6% of the premium) and -2.3 bp net of 1x costs (P7-1 t -0.51) over 2010-07 to 2021-12, +9.8 gross in 2010-2016 and -0.2 in 2017-2021; the COVID cycles lost 317 bp gross (58 cycles of carry); timing by implied minus realised refuted (P7-2 t -0.49, P7-3 0.0); monthly P&L correlates 0.47 with IDEA-079 and loses in the same crashes; recommendation close; 3 looks spent (ledger 41-43)"
+next_step: "the research lead decides the recommendation (close, eda.md section 8, DX54); reopen paths in the close memo: the put wing, ZB against ES implied vol"

@@ -1,0 +1,699 @@
+[
+  {
+    "check": "options_open_interest",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "cycles_with_oi": 181,
+      "median_opt_oi": 339064.0,
+      "median_opt_over_fut": 0.3934232021607619,
+      "median_near_share": 0.45284718715281286,
+      "share_years_above_5pct": 1.0,
+      "by_year": {
+        "opt_oi": {
+          "2010": 233884.0,
+          "2011": 281080.0,
+          "2012": 319997.5,
+          "2013": 291271.5,
+          "2014": 256288.5,
+          "2015": 259699.0,
+          "2016": 303536.5,
+          "2017": 386001.5,
+          "2018": 532957.0,
+          "2019": 628545.0,
+          "2020": 441001.5,
+          "2021": 377905.0,
+          "2022": 315196.5,
+          "2023": 289758.0,
+          "2024": 391543.5,
+          "2025": 492713.5
+        },
+        "opt_over_fut": {
+          "2010": 0.394,
+          "2011": 0.463,
+          "2012": 0.553,
+          "2013": 0.453,
+          "2014": 0.336,
+          "2015": 0.528,
+          "2016": 0.554,
+          "2017": 0.614,
+          "2018": 0.658,
+          "2019": 0.633,
+          "2020": 0.392,
+          "2021": 0.312,
+          "2022": 0.271,
+          "2023": 0.237,
+          "2024": 0.244,
+          "2025": 0.268
+        },
+        "near_share": {
+          "2010": 0.347,
+          "2011": 0.433,
+          "2012": 0.484,
+          "2013": 0.476,
+          "2014": 0.549,
+          "2015": 0.467,
+          "2016": 0.461,
+          "2017": 0.509,
+          "2018": 0.472,
+          "2019": 0.421,
+          "2020": 0.497,
+          "2021": 0.599,
+          "2022": 0.353,
+          "2023": 0.366,
+          "2024": 0.399,
+          "2025": 0.385
+        }
+      }
+    },
+    "note": "options OI above 5% of futures OI in most years",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "skew_by_correlation_regime",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "cycles_with_rr": 183,
+      "share_rr_above_0_outside": 0.44594594594594594,
+      "share_rr_above_0_inside": 0.17142857142857143,
+      "mean_rr_outside_vol_pts": -0.06338146519278533,
+      "mean_rr_inside_vol_pts": -0.5342936641866316,
+      "cycles_inside": 35,
+      "daily_share_above_0_outside": 0.4307998672419515,
+      "daily_share_above_0_inside": 0.2007255139056832,
+      "daily_mean_outside": -0.06295870198343254,
+      "daily_mean_inside": -0.5235646642743351,
+      "rr_by_year_mean": {
+        "2010": -0.24,
+        "2011": -0.18,
+        "2012": -0.36,
+        "2013": -0.51,
+        "2014": 0.14,
+        "2015": 0.19,
+        "2016": -0.14,
+        "2017": 0.1,
+        "2018": -0.17,
+        "2019": 0.33,
+        "2020": 0.3,
+        "2021": -0.5,
+        "2022": -0.57,
+        "2023": -0.4,
+        "2024": -0.43,
+        "2025": 0.0
+      }
+    },
+    "note": "outside the expected pattern",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "implied_above_trailing",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "cycles": 182,
+      "share_positive": 0.5604395604395604,
+      "mean_vol_pts": 0.09994319055663585,
+      "median_vol_pts": 0.2725598403603466,
+      "daily_share_positive": 0.6171875,
+      "daily_mean_vol_pts": 0.328615722774952,
+      "daily_median_vol_pts": 0.4803061179696817,
+      "by_year_mean": {
+        "2010": 0.29,
+        "2011": 0.71,
+        "2012": 0.57,
+        "2013": 0.42,
+        "2014": 0.66,
+        "2015": -1.29,
+        "2016": 0.35,
+        "2017": 0.92,
+        "2018": 0.14,
+        "2019": -1.05,
+        "2020": -1.32,
+        "2021": 0.53,
+        "2022": -0.31,
+        "2023": 0.09,
+        "2024": 0.55,
+        "2025": 0.62
+      },
+      "by_year_share_positive": {
+        "2010": 0.67,
+        "2011": 0.58,
+        "2012": 0.58,
+        "2013": 0.58,
+        "2014": 0.67,
+        "2015": 0.33,
+        "2016": 0.75,
+        "2017": 0.83,
+        "2018": 0.58,
+        "2019": 0.17,
+        "2020": 0.58,
+        "2021": 0.67,
+        "2022": 0.42,
+        "2023": 0.42,
+        "2024": 0.58,
+        "2025": 0.62
+      },
+      "by_regime": {
+        "rates_falling": {
+          "inside": -1.1272779667963875,
+          "outside": 0.24299350951189633,
+          "n_inside": 19
+        },
+        "rates_rising": {
+          "inside": -0.16004605719430492,
+          "outside": 0.13755169809293552,
+          "n_inside": 23
+        },
+        "hiking_cycle": {
+          "inside": 0.2894350170534437,
+          "outside": 0.08656729692156709,
+          "n_inside": 12
+        },
+        "vol_spike": {
+          "inside": -1.9841738495784889,
+          "outside": 0.2211127859133292,
+          "n_inside": 10
+        },
+        "stock_bond_corr_positive": {
+          "inside": 0.144791767180425,
+          "outside": 0.08926495802716226,
+          "n_inside": 35
+        },
+        "zero_rates": {
+          "inside": 0.10509668011915496,
+          "outside": 0.09501135645917139,
+          "n_inside": 89
+        }
+      }
+    },
+    "note": "positive on 50% to 65% of cycles, or outside the expected size",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "announcement_variance_share",
+    "link": "failure:announcement",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "all": {
+        "FOMC": {
+          "share_sessions": 0.031461258450338016,
+          "share_variance": 0.027666180730394535,
+          "var_ratio_on_vs_off": 0.8759407382505774
+        },
+        "CPI": {
+          "share_sessions": 0.04758190327613104,
+          "share_variance": 0.05623937217771571,
+          "var_ratio_on_vs_off": 1.1927912304127588
+        },
+        "NFP": {
+          "share_sessions": 0.04758190327613104,
+          "share_variance": 0.08402264587955093,
+          "var_ratio_on_vs_off": 1.8361047142155833
+        },
+        "any": {
+          "share_sessions": 0.12402496099843993,
+          "share_variance": 0.16453201086441444,
+          "var_ratio_on_vs_off": 1.3909234301901066
+        }
+      },
+      "by_year_any": {
+        "2010": {
+          "share_sessions": 0.124,
+          "share_variance": 0.126,
+          "var_ratio_on_vs_off": 1.022
+        },
+        "2011": {
+          "share_sessions": 0.126,
+          "share_variance": 0.147,
+          "var_ratio_on_vs_off": 1.188
+        },
+        "2012": {
+          "share_sessions": 0.126,
+          "share_variance": 0.222,
+          "var_ratio_on_vs_off": 1.973
+        },
+        "2013": {
+          "share_sessions": 0.123,
+          "share_variance": 0.283,
+          "var_ratio_on_vs_off": 2.826
+        },
+        "2014": {
+          "share_sessions": 0.119,
+          "share_variance": 0.146,
+          "var_ratio_on_vs_off": 1.269
+        },
+        "2015": {
+          "share_sessions": 0.126,
+          "share_variance": 0.116,
+          "var_ratio_on_vs_off": 0.906
+        },
+        "2016": {
+          "share_sessions": 0.123,
+          "share_variance": 0.081,
+          "var_ratio_on_vs_off": 0.628
+        },
+        "2017": {
+          "share_sessions": 0.116,
+          "share_variance": 0.133,
+          "var_ratio_on_vs_off": 1.17
+        },
+        "2018": {
+          "share_sessions": 0.127,
+          "share_variance": 0.183,
+          "var_ratio_on_vs_off": 1.539
+        },
+        "2019": {
+          "share_sessions": 0.123,
+          "share_variance": 0.116,
+          "var_ratio_on_vs_off": 0.934
+        },
+        "2020": {
+          "share_sessions": 0.12,
+          "share_variance": 0.133,
+          "var_ratio_on_vs_off": 1.131
+        },
+        "2021": {
+          "share_sessions": 0.126,
+          "share_variance": 0.144,
+          "var_ratio_on_vs_off": 1.158
+        },
+        "2022": {
+          "share_sessions": 0.127,
+          "share_variance": 0.155,
+          "var_ratio_on_vs_off": 1.256
+        },
+        "2023": {
+          "share_sessions": 0.127,
+          "share_variance": 0.219,
+          "var_ratio_on_vs_off": 1.917
+        },
+        "2024": {
+          "share_sessions": 0.123,
+          "share_variance": 0.259,
+          "var_ratio_on_vs_off": 2.486
+        },
+        "2025": {
+          "share_sessions": 0.128,
+          "share_variance": 0.181,
+          "var_ratio_on_vs_off": 1.503
+        }
+      },
+      "per_hold_share_variance_median": 0.14933872815724616,
+      "per_hold_share_variance_q25_q75": [
+        0.08413557181857231,
+        0.2631292860213673
+      ]
+    },
+    "note": "above their session share but outside 20% to 40%",
+    "error": null,
+    "seconds": 0.04
+  },
+  {
+    "check": "p7_1_always_on",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "mean": -0.0002253266062061845,
+      "t": -0.5144419643995698,
+      "p_value": 0.6965284869140405,
+      "ic_mean": -0.0002253266062061845,
+      "n": 138,
+      "bh_adjusted_p": 0.9264028067415176,
+      "ledger_id": 41
+    },
+    "note": "mean \u2264 0",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_2_timing_slope",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "slope": -8.958035128255558e-05,
+      "t": -0.492845859980471,
+      "p_value": 0.6889392479699608,
+      "ic_mean": 0.04569977784830212,
+      "n": 137,
+      "bh_adjusted_p": 0.9264028067415176,
+      "ledger_id": 42
+    },
+    "note": "slope \u2264 0",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_3_timed_vs_always",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "mean": -2.0775894535094326e-07,
+      "t": -0.0008875339879757242,
+      "p_value": 0.5003540747866118,
+      "ic_mean": -2.0775894535094326e-07,
+      "n": 126,
+      "bh_adjusted_p": 0.9264028067415176,
+      "ledger_id": 43
+    },
+    "note": "mean \u2264 0",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "score_shape_and_costs",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "cycles": 183,
+      "s_mean": 0.09994319055663586,
+      "s_sd": 2.304357541978588,
+      "s_quantiles": {
+        "0.05": -2.92,
+        "0.25": -0.69,
+        "0.5": 0.27,
+        "0.75": 1.22,
+        "0.95": 2.87
+      },
+      "s_acf": {
+        "1": -0.03569598410800966,
+        "2": 0.10558487474922205,
+        "3": 0.13611574808278018,
+        "4": -0.018310352865772792,
+        "5": -0.013782636856842717,
+        "6": 0.054475874406988194,
+        "7": -0.07536027492417448,
+        "8": 0.1068996686551558,
+        "9": 0.0038675490947709876,
+        "10": -0.03721487766024128,
+        "11": -0.0909664640907637,
+        "12": 0.08499779757753005
+      },
+      "share_cycles_timed_sells": 0.4678362573099415,
+      "premium_pts_by_year": {
+        "2010": 3.53,
+        "2011": 3.48,
+        "2012": 3.28,
+        "2013": 2.75,
+        "2014": 2.28,
+        "2015": 3.89,
+        "2016": 3.64,
+        "2017": 2.62,
+        "2018": 2.3,
+        "2019": 2.5,
+        "2020": 3.47,
+        "2021": 3.02,
+        "2022": 4.22,
+        "2023": 3.44,
+        "2024": 2.94,
+        "2025": 2.73
+      },
+      "premium_bp_by_year": {
+        "2010": 265.0,
+        "2011": 285.0,
+        "2012": 223.0,
+        "2013": 196.0,
+        "2014": 167.0,
+        "2015": 244.0,
+        "2016": 232.0,
+        "2017": 172.0,
+        "2018": 162.0,
+        "2019": 164.0,
+        "2020": 194.0,
+        "2021": 190.0,
+        "2022": 306.0,
+        "2023": 278.0,
+        "2024": 243.0,
+        "2025": 237.0
+      },
+      "premium_bp_median": 222.31632437010373,
+      "hedge_turnover_median": 3.1763361167471245,
+      "cost1_share_of_premium_median": 0.03635437198972016,
+      "cost2_share_of_premium_median": 0.07270874397944033,
+      "cost1_bp_median": 7.903146526279516,
+      "option_ticks_share_of_cost1_median": 0.5573874934126012
+    },
+    "note": "1x costs under 4% of the premium",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "power_at_prior",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "cycles": 138,
+      "a_always_on": {
+        "0.00_of_premium": 0.056,
+        "0.10_of_premium": 0.996,
+        "0.20_of_premium": 1.0
+      },
+      "b_timing_slope": {
+        "rho_0.00": 0.104,
+        "rho_0.10": 0.45,
+        "rho_0.25": 0.952
+      },
+      "c_timed_vs_always": {
+        "rho_0.00": 0.062,
+        "rho_0.10": 0.156,
+        "rho_0.25": 0.476
+      },
+      "cycles_with_score": 137,
+      "p7_1_at_prior": 0.996,
+      "p7_2_and_p7_3_at_prior": 0.45
+    },
+    "note": "P7-1 and P7-2 detect the prior at least 0.20 of the time",
+    "error": null,
+    "seconds": 0.27
+  },
+  {
+    "check": "flight_to_quality_vol",
+    "link": "failure:rates_falling",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_cycles_S_in_rates_falling": 0.1092896174863388,
+      "2011-08-08": {
+        "last_S": "2011-07-22",
+        "last_S_score_percentile": 0.5,
+        "s_before_mean": 1.1746330557332452,
+        "iv_before_mean": 11.624775424554317,
+        "rv_before_mean": 10.450142368821073,
+        "iv_after_max": 18.62861232683478,
+        "rv_after_max": 19.463943849105725,
+        "s_after_min": -3.218707153663974
+      },
+      "2020-03-09": {
+        "last_S": "2020-02-21",
+        "last_S_score_percentile": 0.6869565217391305,
+        "s_before_mean": 1.152085138691698,
+        "iv_before_mean": 9.797890259116084,
+        "rv_before_mean": 8.645805120424388,
+        "iv_after_max": 40.50302609551984,
+        "rv_after_max": 33.52576315864356,
+        "s_after_min": -21.31346166584113
+      },
+      "2023-03-10": {
+        "last_S": "2023-02-24",
+        "last_S_score_percentile": 0.9536423841059603,
+        "s_before_mean": 1.1788635050898868,
+        "iv_before_mean": 12.726837440787076,
+        "rv_before_mean": 11.547973935697188,
+        "iv_after_max": 21.876189228276264,
+        "rv_after_max": 18.13543845143215,
+        "s_after_min": -4.48630257375662
+      }
+    },
+    "note": "the score was high before at least one of them",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "selloff_vol",
+    "link": "failure:rates_rising",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_cycles_S_inside": 0.12568306010928962,
+      "s_inside": -0.16004605719430492,
+      "s_outside": 0.13755169809293552,
+      "by_period": {
+        "2010-2016": {
+          "inside": -0.6822704961296585,
+          "outside": 0.33236457171480266
+        },
+        "2017-2021": {
+          "inside": 0.09615615590089821,
+          "outside": -0.1712944725003366
+        },
+        "2022-2025-09": {
+          "inside": 0.06202812997968485,
+          "outside": 0.25924581734015933
+        }
+      },
+      "daily_2022_mean_s": -0.1438564255725222,
+      "daily_2022_share_s_below_0": 0.4820717131474104,
+      "daily_2022_by_month": {
+        "iv_pts": {
+          "1": 9.64,
+          "2": 10.45,
+          "3": 12.46,
+          "4": 13.96,
+          "5": 13.62,
+          "6": 14.19,
+          "7": 14.34,
+          "8": 13.14,
+          "9": 15.1,
+          "10": 16.66,
+          "11": 14.16,
+          "12": 14.28
+        },
+        "rv_pts": {
+          "1": 9.06,
+          "2": 9.5,
+          "3": 15.61,
+          "4": 13.01,
+          "5": 14.02,
+          "6": 14.63,
+          "7": 15.61,
+          "8": 12.57,
+          "9": 12.77,
+          "10": 15.86,
+          "11": 16.0,
+          "12": 14.73
+        },
+        "s": {
+          "1": 0.58,
+          "2": 0.95,
+          "3": -3.14,
+          "4": 0.94,
+          "5": -0.4,
+          "6": -0.44,
+          "7": -1.27,
+          "8": 0.57,
+          "9": 2.33,
+          "10": 0.79,
+          "11": -1.84,
+          "12": -0.45
+        }
+      }
+    },
+    "note": "s smaller inside, near or below 0 through 2022",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "hiking_cycle_vol",
+    "link": "failure:hiking_cycle",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_cycles_S_inside": 0.06557377049180328,
+      "s_inside": 0.2894350170534437,
+      "s_outside": 0.08656729692156709,
+      "fomc_day_variance": {
+        "inside": {
+          "share_sessions": 0.02962962962962963,
+          "share_variance": 0.014101126180555002,
+          "var_ratio_on_vs_off": 0.4684170909173301
+        },
+        "outside": {
+          "share_sessions": 0.03159955257270693,
+          "share_variance": 0.029509524979943167,
+          "var_ratio_on_vs_off": 0.9318478110865807
+        }
+      }
+    },
+    "note": "s larger inside a hiking cycle",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "equity_stress_co_move",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_cycles_S_inside": 0.0546448087431694,
+      "cycles_inside": 10,
+      "corr_at_S_all": 0.5274233181534512,
+      "corr_at_S_inside": 0.7773327478134907,
+      "daily_corr_all": 0.5077763608875373,
+      "daily_corr_inside": 0.6444450402559071,
+      "daily_corr_outside": 0.46658560240880254,
+      "daily_sessions_inside": 282
+    },
+    "note": "the two scores move together more inside vol_spike",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "correlation_regime_premium",
+    "link": "failure:stock_bond_corr_positive",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_cycles_S_inside": 0.1912568306010929,
+      "iv_S_inside": 11.542468584232058,
+      "iv_S_outside": 9.7475437603085,
+      "rv_S_inside": 11.397676817051632,
+      "rv_S_outside": 9.648124832243603,
+      "s_inside": 0.144791767180425,
+      "s_outside": 0.08926495802716228,
+      "daily_iv_inside": 11.803077282509406,
+      "daily_iv_outside": 9.85758545694509,
+      "daily_s_inside": 0.40456396403840245,
+      "daily_s_outside": 0.3077696572174101
+    },
+    "note": "implied vol higher inside the regime",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "refinancing_wave_vol",
+    "link": "failure:refinancing",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "stand_in": "DGS10 more than 100 bp below its trailing 504-session high",
+      "share_cycles_S_inside": 0.32786885245901637,
+      "rv_inside": 10.288580833365616,
+      "rv_outside": 9.778843935014507,
+      "s_inside": 0.31980124947501903,
+      "s_outside": 0.33299204350141903,
+      "cycles_s_inside": -0.11411701967691405,
+      "cycles_s_outside": 0.20262247839224107,
+      "daily_sessions_inside": 1274
+    },
+    "note": "realised vol higher and s smaller inside (stand-in)",
+    "error": null,
+    "seconds": 0.0
+  }
+]

@@ -1,13 +1,15 @@
-# CME E-mini S&P 500 option parents in the Databento lake (WP-1.2, 2026-10-23).
+# CME option parents in the Databento lake (WP-1.2, 2026-10-23; OZB added 2026-12-08, G78).
 #
 # One entry per `options_chain/cme_<parent>` universe. Futures economics (multiplier,
 # tick, settlement time / tz) come from the futures spec table
 # (`quant_data/futures/contracts.yaml`, root named in `underlying_root`); this file adds
 # what is specific to the options. Loaded and validated by `options/spec.py`.
 #
-#   exercise    american | european. Only the quarterly ES options are American
-#               (AM-settled into the futures contract on its last trading day); the
-#               end-of-month and weekly parents are European and PM-settled.
+#   exercise    american | european. Among the ES parents only the quarterly options
+#               are American (AM-settled into the futures contract on its last trading
+#               day); the end-of-month and weekly parents are European and PM-settled.
+#               OZB (options on 30-year T-bond futures, root ZB) is American and
+#               exercises into the ZB contract named by each option's `underlying`.
 #   cycle       quarterly | monthly | weekly — informational
 #   weekday     expiry weekday of a weekly parent (Mon..Fri)
 #   week        week of the month a weekly parent expires in (1-5)
@@ -22,6 +24,7 @@ defaults:
 
 parents:
   ES:  {exercise: american, cycle: quarterly, name: Quarterly E-mini S&P 500 options}
+  OZB: {underlying_root: ZB, exercise: american, cycle: monthly, name: Options on 30-year U.S. Treasury bond futures}
   EW:  {cycle: monthly, name: End-of-month E-mini S&P 500 options}
   EW1: {weekday: Fri, week: 1}
   EW2: {weekday: Fri, week: 2}

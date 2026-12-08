@@ -10,12 +10,14 @@ import pytest
 from scipy.optimize import brentq
 from scipy.stats import norm
 
+from alpha_research.quant_data import research
 from alpha_research.quant_data.options import features as F
 from alpha_research.quant_data.options import surface
 from alpha_research.quant_data.options.black76 import baw_price, black76_price
 from alpha_research.quant_data.options.spec import (
     get_parent,
     load_parents,
+    parents_on,
     session_close,
 )
 
@@ -144,7 +146,37 @@ class TestParents:
         assert get_parent("ES").american
         assert not get_parent("ew3").american
         assert {p.exercise for p in parents.values()} == {"american", "european"}
-        assert all(p.underlying_root == "ES" for p in parents.values())
+        assert {p.underlying_root for p in parents.values()} == {"ES", "ZB"}
+
+    def test_ozb_is_american_on_zb(self):
+        ozb = get_parent("ozb")
+        assert ozb.american and ozb.underlying_root == "ZB"
+        assert ozb.universe == "cme_ozb"
+        assert ozb.underlying_spec().settlement_time == "14:00"
+
+    def test_es_builds_read_only_es_parents(self):
+        es = parents_on("ES")
+        assert "ES" in es and "EW3" in es and "OZB" not in es
+        assert parents_on("ZB") == ["OZB"]
+        inputs = research._option_feature_inputs(["es_iv"])
+        assert not any("cme_ozb" in d for d in inputs)
+        assert "databento/options_chain/cme_ew/1d" in inputs
+
+    def test_expiry_time_uses_each_parents_own_close(self):
+        rows = pd.DataFrame(
+            {
+                "asset": ["OZB", "EW"],
+                "reference_date": [pd.Timestamp("2024-01-10")] * 2,
+                "date": [pd.Timestamp("2024-01-10")] * 2,
+                "expiration": [pd.Timestamp("2024-01-26 20:00", tz="UTC")] * 2,
+                "settle": [1.0, 1.0],
+                "strike": [120.0, 4800.0],
+                "option_type": ["C", "C"],
+            }
+        )
+        out = surface.prepare_options(rows).set_index("parent")["T"] * 365 * 24
+        # ZB settles 14:00 CST (20:00 UTC), ES 15:00 CST (21:00 UTC): one hour more for OZB
+        assert out["OZB"] - out["EW"] == pytest.approx(1.0)
 
     def test_unknown_parent(self):
         with pytest.raises(KeyError):

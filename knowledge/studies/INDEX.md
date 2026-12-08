@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
-| [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea080_treasury_vrp/eda_plan.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
+| [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea080_treasury_vrp/eda.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
 | [EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options](2026-12-08_eda_idea081_iv_calendar/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea081_iv_calendar/eda.md) | [IDEA-081](../reports/IDEAS.md#idea-081) |
 | [EDA: IDEA-082 the ES straddle that expires on a scheduled release day](2026-12-08_eda_idea082_event_straddle/) | 2026-12-08 | active | 2025-09-30 | [eda_plan.md](2026-12-08_eda_idea082_event_straddle/eda_plan.md) | [IDEA-082](../reports/IDEAS.md#idea-082) |
 | [CME extension: breadth and power for cross-sectional futures research (G56)](2026-12-07_cme_ext_breadth/) | 2026-12-07 | complete | 2025-09-30 | [report.md](2026-12-07_cme_ext_breadth/report.md) | — |
@@ -59,15 +59,15 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: IDEA-080 Treasury variance risk premium on OZB options
 
-`2026-12-08_eda_idea080_treasury_vrp` · active · data to 2025-09-30
+`2026-12-08_eda_idea080_treasury_vrp` · complete · data to 2025-09-30
 
 - **Question**: Does a delta-hedged short one-month at-the-money straddle on the 30-year Treasury bond future earn the variance risk premium after costs, does implied-over-realised vol at entry time it, and does it diversify the equity version (IDEA-079), with the tail shown beside Sharpe?
-- **Verdict**: —
-- **Next step**: EDA plan committed before any data run; waits for the owner's sign-off of the OZB chain (DATA-4), then the hedged straddle series, the panels, the power check and (if powered) the looks
+- **Verdict**: No Treasury vol carry after costs: the delta-hedged short one-month ATM OZB straddle keeps +5.4 bp of notional a cycle gross (t 1.24, 2.6% of the premium) and -2.3 bp net of 1x costs (P7-1 t -0.51) over 2010-07 to 2021-12, +9.8 gross in 2010-2016 and -0.2 in 2017-2021; the COVID cycles lost 317 bp gross (58 cycles of carry); timing by implied minus realised refuted (P7-2 t -0.49, P7-3 0.0); monthly P&L correlates 0.47 with IDEA-079 and loses in the same crashes; recommendation close; 3 looks spent (ledger 41-43)
+- **Next step**: the research lead decides the recommendation (close, eda.md section 8, DX54); reopen paths in the close memo: the put wing, ZB against ES implied vol
 
 | Input | From | Check |
 |---|---|---|
-| OZB options chain (options on the ZB future, American, 1/64 tick) | databento/options_chain/cme_ozb/1d, pulled 2026-12-07 (DATA-4, PR | unverified — verified 2026-12-08 (DATA-4, PR |
+| OZB options chain (options on the ZB future, American, 1/64 tick) | lake `databento/options_chain/cme_ozb/1d` | signed-off — signed off by the owner 2026-12-08 as WARN ("签收", DATA-4, |
 | ZB futures chain (forward and hedge), ranks 0-1 | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | FOMC, CPI and payroll release dates (announcement-day variance) | lake `official/events/us_macro/native` | signed-off |
 | VIXCLS, DGS10, DFF, DTB3, T10Y2Y and T10YIE (read PIT) | lake `fred/macro/global/native` | signed-off |
