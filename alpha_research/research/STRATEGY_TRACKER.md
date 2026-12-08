@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-08: RF-TEAM G81 (researcher event-flows) — IDEA-074 spec written again under screen rule set 3 (gate_rules 3, n_trials 11): set-3 cost-aware pass probability 0.37 at the prior (set 2 at 5 bp: 0.01); pre-check run; no screen; IDEA-082 to graveyard (lead decision)
 # 2026-12-08: RF-TEAM G80 (researcher event-flows) — IDEA-082 ES straddle expiring on a scheduled release day (owner ask): card, EDA plan before data, EDA concluded (recommendation close: alpha after ES +3.6 bp/event net t 0.96, +6.6 bp over ordinary days t 1.45; 2017-2021 -0.6 bp); 2 looks spent (ledger 44-45), no trial; IDEA-080 and IDEA-081 to graveyard (lead decisions)
 # 2026-12-08: RF-TEAM G78 EDA (researcher afml-etf-meta, theme event-flows) — IDEA-080 EDA run on the signed-off OZB chain: no Treasury vol carry after costs (P7-1 net -2.3 bp a cycle, t -0.51), timing refuted, correlates 0.47 with IDEA-079; recommendation close; 3 looks (ledger 41-43)
 # 2026-12-08: RF-TEAM G78 (researcher afml-etf-meta, theme event-flows) — IDEA-080 Treasury variance risk premium on OZB options: card (thesis first) and EDA plan committed before any data run; stops at level card until the owner signs off the OZB chain (DATA-4); no data run, no trial
@@ -3882,6 +3883,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - IDEA-081 and IDEA-080 moved to graveyard on the lead's decisions (close, DX54, 2026-12-08); their study.yaml next_step updated; origin/main merged after #251.
 - Files modified: knowledge/reports/IDEAS.md (IDEA-082 card and row, reciprocal links, IDEA-080/081 status and eda lines), knowledge/studies/2026-12-08_eda_idea082_event_straddle/ (new), knowledge/studies/2026-12-08_eda_idea081_iv_calendar/study.yaml, knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/study.yaml, alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
 - Status: COMPLETE (lead decides on eda.md section 8)
+
+### 2026-12-08 — RF-TEAM G81 (researcher event-flows): IDEA-074 spec under screen rule set 3; IDEA-082 to graveyard
+- Owner decision DX96 ("都签收"): screen rule set 3 (DX95) current since config PR #244. G65 had left IDEA-074's set-2 spec (auction_cycle_ts_idea074, never run) at a cost-aware pass probability of 0.01 at the flat 5 bp.
+- New spec alpha_research/research/signals/auction_cycle_ts_idea074_rs3/signal.yaml: the set-2 spec value for value except gate_rules 2 -> 3, the new signal_id, n_trials 10 -> 11 (the set-2 spec stays on the list as a spec considered) and the cost comments; thesis unchanged. prior.json from the UP-29 set-3 table (track_a, time series, IC 0.03): 0.275.
+- Set-3 cost-aware power (power_check.py, G65's model, calendar, calibration and seeds, 200 paths per IC, SIMULATED returns, real screen battery and dated cost table): PASS 0.37 at IC 0.03 (0.005 at IC 0, 0.085 at 0.02, 0.645 at 0.04, 0.795 at 0.05). The same paths reproduce G65's set-2 numbers at 5 bp (0.01 at 0.03). Each ETF pays the 2 bp floor; the band cuts turnover from 95.5 to 85.1 a year (170 bp a year of cost against 478). Set 2 at 2 bp without a band passes 0.375: the lower cost does the work, not the band. Binding gates at the prior: spanning 0.465, IC half-life 0.72. The 2x line (not gated) clears the joint alpha in 2.5% of paths.
+- Pre-check (spec-check skill, fresh context) run on the pushed spec; result in precheck.json beside it. No screen, condition test or review; the lead assigns any trial slot.
+- IDEA-082 moved to graveyard on the lead's decision (close, DX54, 2026-12-08); its study.yaml next_step updated.
+- Files modified: alpha_research/research/signals/auction_cycle_ts_idea074_rs3/ (new: signal.yaml, prior.json, power_check.py, power_check.json, precheck.json), knowledge/reports/IDEAS.md (IDEA-082 status and eda line), knowledge/studies/2026-12-08_eda_idea082_event_straddle/study.yaml, knowledge/studies/INDEX.md, alpha_research/research/themes/event-flows/theme.yaml
+- Status: COMPLETE (the lead decides on a trial slot)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

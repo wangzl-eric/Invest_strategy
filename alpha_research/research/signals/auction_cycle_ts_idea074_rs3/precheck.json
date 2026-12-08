@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "spec_path": "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "auction_cycle_ts_idea074_rs3",
+  "spec_hash": "8d054bd3c7f86443116e1c36f338d03dcee1a64637970688dbc2e77560342eb8",
+  "spec_sha256": "83979d9b45761ab16de4afefe351dc78e8a5ca670975a0241db192d32a3a2b6c",
+  "n_trials": 11,
+  "commit": "4c99cf85dcfb3a5a195a07948f9058376490d0d5",
+  "pushed": true,
+  "checker_session": "spec-check-g81-idea074-rs3-20261208",
+  "checked_at": "2026-12-08T04:46:09+00:00",
+  "status": "clear",
+  "findings": [
+    {
+      "item": "look_ahead",
+      "result": "ok",
+      "detail": "auction_cycle.py: inputs come only through the bundle (bundle.get treasury_auction_calendar auction_day/offering_amt, bundle.etf tr_index as a listing mask). The calendar kind is keyed by the announcement date via pit_anchor offering_amt (quant_data/research.py:344-375) and cut at the clock by load; a session before the announcement scores 0 (cycle_column lo = first session on/after announcement, :88). Pre-window counts weekdays from t+1 to the announced auction date (:91), post-window counts bundle sessions from the auction (:93), so no session after t is read. Month-end (:97-111) and payroll (:114-137) controls are deterministic calendar rules, no release data. No shift(-k), centred windows, bfill, full-sample stats or forward labels; scores returned unshifted (:189). DTB3 has a lag entry in pit.py:91 (1 day). treasury_auction_cycle is registered (signals list) with example_params covering every spec param key (buckets, window, min_offering, month_end_last/first, payroll); pytest tests/unit/test_signals_truncation.py -k treasury_auction_cycle: 3 passed; tests/unit/test_auction_cycle_signal.py: 16 passed (the coverage-threshold message is the repo-wide coverage gate, not a test failure). Minor: min_offering 1.0e8 loads from YAML as the string '1.0e8' (PyYAML needs a signed exponent) and the function casts it with float(), so the value is 1e8 as intended."
+    },
+    {
+      "item": "n_trials",
+      "result": "ok",
+      "detail": "Header gives the arithmetic: universe {4 ETFs, +SHY, TLT only} x controls {on, off} = 6 specs at h=1, + 1 (h=5 variant) + 3 EDA P7 looks + 1 (this spec under rule set 3) = 11; declared n_trials 11. The set-2 spec auction_cycle_ts_idea074 (on file, never run, not in the ledger) is counted as item 1. signals ledger --family flow_positioning shows 10 rows: 4 FAIL screens (IDEA-006, 040, 052, 056), IDEA-074 P7-1..3 (counted here) and IDEA-075 P7-1..3 (another idea). No derived_from; no other IDEA-074 spec in alpha_research/research/signals (IDEA-075's spec only cites it)."
+    },
+    {
+      "item": "thesis_match",
+      "result": "ok",
+      "detail": "Horizon: primary_horizon 1, rebalance_days 1 match the card sketch (one-session horizon, daily rebalance) and EDA section 5. Scope: time_series within each ETF matches the thesis (when to hold each ETF, not which). Universe IEI, IEF, TLT, TIP: Treasury ETFs of the auctioned maturities, in the lake and the cost table; SHY dropped with a stated cost reason, which EDA section 5 asked the spec to decide. Rule set declared: gate_rules 3; baselines named: equal_weight, inverse_vol, momentum_12_1 together via spanning_joint (alpha HAC t > 1.645 on net returns); the score is -1/+1 about equally often within each ETF and the book is long/short by sign, so drift alone cannot pass (VERDICT-014). One-sign check: +1 on the auction session and after (recovery, higher next return), -1 before (cheapening), so a higher score means a higher forward return, as the thesis predicts; no sign param to flip."
+    },
+    {
+      "item": "thesis_match",
+      "result": "note",
+      "detail": "The card sketch trades long/flat at an 8% vol target (hold when +1, out when -1) and the EDA's P7 reads used close-to-close vol-scaled returns; the screen's direction book holds each ETF at the sign (long/short, unit gross) on raw open-to-open labels. The test still asks the thesis's question, but the screened book is not the carded implementation, and the prior IC 0.03 sits below the EDA reads partly for this reason (stated in the spec's Prior)."
+    },
+    {
+      "item": "prior_power",
+      "result": "ok",
+      "detail": "Prior in the header: mean daily gate IC 0.03 (range 0.02-0.05), sourced to EDA sections 6-7 (P7-2 0.037, P7-3 0.030, ledger rows 33-34) and the card's halved Lou-Yan-Zhang figure. Power under the declared rule set 3: lead power --test screen --universe track_a --scope time_series --ic 0.03 --n-trials 11 --gate-rules 3 reproduces 0.275 from the UP-29 rule set 3 table (docs/calibration/UP-29_rule_set_3_screen_power.md), matching prior.json (gate_rules 3, source rule_set_3_table, hash 8d054bd3 = current spec). The cost-aware check through the real screen battery under set 3 (power_check.json, spec_hash 8d054bd3..., 200 simulated paths per IC) gives PASS 0.37 at IC 0.03 (spanning gate 0.465, half-life gate 0.72, BH 0.975, non-overlap 1.0) and 0.005 at IC 0, consistent with the header."
+    },
+    {
+      "item": "prior_power",
+      "result": "note",
+      "detail": "For the owner: the table power 0.275 is under ~30% and overstates (power_n7 read at n_trials 11); the 0.37 rests on the simulated cost-aware run. At the prior a pass would not survive doubled costs: at 4 bp (2x line, shown, not gated) the joint alpha t clears 1.645 in 2.5% of paths, net Sharpe median 0.09. The 2022-2025 years have never been read and the falling dealer share (46% -> 21%) says they may read weaker."
+    },
+    {
+      "item": "live_sources",
+      "result": "ok",
+      "detail": "etf_bars IEI/IEF/TLT/TIP -> yfinance/bars/etf_us/1d: live, last ingest 2026-11-29 (to 2026-11-27), verify WARN 2026-11-29, owner sign-off WARN 2026-11-18; open issues ETF-KI-2 (CPER) and ETF-KI-3 (unadjusted close; the signal only uses tr_index as a mask) do not touch these inputs. fred DTB3 -> fred/macro/global/native: live, ingest 2026-11-29, sign-off WARN 2026-12-01 (lead under DX44); FRED-KI-1/2 do not touch DTB3."
+    },
+    {
+      "item": "live_sources",
+      "result": "note",
+      "detail": "treasury_auction_calendar -> official/auctions/us_treasury/native: one ingest 2026-11-03 (sessions to 2026-10-22), verify WARN, owner sign-off WARN 2026-11-04 (VA-008 is a 2009 bill auction, outside the coupon tenors used). No scheduled re-ingest found in scripts/ or config/, so the history stops at 2026-10-22 until someone re-ingests it (free source). It covers the research clock 2025-09-30; a strategy built on it would need a refresh cadence before paper."
+    },
+    {
+      "item": "committed",
+      "result": "ok",
+      "detail": "git status --porcelain on the spec and on alpha_research/signals/library/auction_cycle.py is empty. Spec last commit 4c99cf85dcfb (RF-TEAM G81), contained in origin/claude/rf-event-flows-G81-20261208 (pushed, checked after git fetch). Signal file last commit bc9b1dd, unmodified. gate_rules 3 equals gate_rules.screen.current 3 in factory_config.yaml."
+    },
+    {
+      "item": "eda",
+      "result": "ok",
+      "detail": "python -m knowledge.shared.eda check IDEA-074 --spec <spec>: eda OK, no hold (EDA folder knowledge/studies/2026-12-07_eda_idea074_treasury_auction_cycle; plan 9117306 committed before the summary; eda.md committed before the spec; chain and 6 failure rows covered; 3 P7 looks = ledger = p7_looks.json; every look stops at 2021-12-31; n_trials 11 >= 3 + 1). eda.md read: every chain link holds (who, pressure, trace, returns), none refuted; spec horizon (1), scope (time series) and controls (score read only outside month-end/payroll sessions) follow section 5; SHY dropped with its cost stated as section 5 asked; the Prior quotes sections 6-7. No predictive statistic pairs the score with ETF returns after 2021-12-31 (the 2015-on auction-day concession in auction_clears_cheap is a plan-committed descriptive trace on auction yields, not the score against ETF returns). Post-hoc notes in section 7 are data fixes; the spec does not lean on them."
+    }
+  ]
+}
