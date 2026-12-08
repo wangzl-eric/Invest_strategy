@@ -38,12 +38,13 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
   (= the card's), `kind`, `scope` (time_series | cross_sectional), **`primary_horizon`** ∈
   {1, 5, 21, 63} chosen from the mechanism's own clock, `rebalance_days`, inputs, target universe
   (tradable ETFs only), params, `start`.
-- **`gate_rules: 2`** in the yaml: the rule set the spec is judged under, kept for life (UP-26;
-  owner decisions DX50 and DX51). It must be the config's current screen set
-  (`factory_config.yaml` → `gate_rules.screen.current`, 2 since 2026-12-01): a recorded screen and
+- **`gate_rules: 3`** in the yaml: the rule set the spec is judged under, kept for life (UP-26,
+  UP-29; owner decisions DX50, DX51, DX95). It must be the config's current screen set
+  (`factory_config.yaml` → `gate_rules.screen.current`, 3 since the DX95 config PR; 2 from
+  2026-12-01): a recorded screen and
   `python -m alpha_research.lead prior` refuse any other value before a trial is spent. It is
   part of the spec hash. Never add it to a spec that already has a recorded run: that run stays
-  under rule set 1 and is only replayed there. Screening an earlier idea again under rule set 2
+  under its rule set and is only replayed there. Screening an earlier idea again under rule set 3
   is a **new** spec (a new folder and `signal_id`, its own prior and pre-check) and a new counted
   trial. Do it only for a card the research lead's plan names; the earlier screen is a spec of the
   same idea, so the `n_trials` rule below counts it.
@@ -81,7 +82,7 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
   `screened-fail`), a FAIL sets `screened-fail` unless the card is already `screened-pass`, so a
   card with several specs keeps its PASS. A card at `proposal` or later, or in `graveyard`, keeps
   its status and only gains the line.
-- PASS under **rule set 2** (what a new spec declares) = all four:
+- PASS under **rule set 2** (and rule set 3, which a new spec declares) = all four:
   - BH-adjusted p ≤ `quick_screen.bh_adjusted_p_max`, the IC t-stat on a Newey-West lag that
     follows the IC's own persistence (Andrews), never below the horizon;
   - the baselines in `must_beat_baselines` are beaten. A **time-series** spec: one regression of
@@ -96,8 +97,8 @@ python -m alpha_research.signals screen alpha_research/research/signals/<signal_
   replays only) = the first three, with the lag at the horizon and every baseline judged on a
   higher IC and a positive spanning α; the non-overlapping t is shown, not a condition.
 
-  **Rule set 3** (UP-29, owner decision DX95; built, in force only once its config PR makes it
-  `current`, then a new spec declares `gate_rules: 3`): the same four conditions, but the books
+  **Rule set 3** (UP-29, owner decision DX95; what a new spec declares): the same four
+  conditions, but the books
   are costed differently. Every costed book trades inside a no-trade band of 25% of an equal slot
   (to the band's edge, starting flat), each ETF pays its measured one-way cost from the dated
   table (`alpha_research/backtests/costs/tables/`, floor 2 bp, 5 bp for an ETF the table lacks,

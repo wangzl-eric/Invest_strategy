@@ -232,14 +232,14 @@ The mandatory path from idea to pool (philosophy & methodology:
 3. Create `alpha_research/research/pool/<strategy_id>/manifest.yaml`
    (schema: `alpha_research/backtests/strategies/manifest.py`). Declare `n_trials`
    honestly — it feeds the DSR gate. Promotion rules are pre-committed here.
-   **Gate rule sets (UP-26, owner decisions DX50/DX51):** a new `signal.yaml` and a new pool
-   `manifest.yaml` declare `gate_rules: 2`, the current rule set in `factory_config.yaml`
-   (`gate_rules.{screen|review}.current`); a recorded screen and a new review refuse another
-   value. A spec recorded under rule set 1 keeps it and is only replayed there; the same idea
-   under rule set 2 is a new spec and a new counted trial. Rule sets are owner-only and frozen
-   once in the config. Screen rule set 3 (UP-29, DX95: a no-trade band of 25% of an equal slot,
-   each ETF's measured cost with a 2 bp floor, a 2x cost line shown and not gated) is built and
-   waits for the owner's word on its config PR. Guide: `docs/guides/strategy_pool_workflow.md`
+   **Gate rule sets (UP-26 / UP-29, owner decisions DX50/DX51/DX95):** a new `signal.yaml`
+   declares `gate_rules: 3` and a new pool `manifest.yaml` `gate_rules: 2`, the current rule sets
+   in `factory_config.yaml` (`gate_rules.{screen|review}.current`); a recorded screen and a new
+   review refuse another value. A spec recorded under an earlier set keeps it and is only replayed
+   there; the same idea under the current set is a new spec and a new counted trial. Rule sets are
+   owner-only and frozen once in the config. Screen rule set 3 (DX95) keeps set 2's gates and costs
+   the books differently: a no-trade band of 25% of an equal slot, each ETF's measured cost with a
+   2 bp floor, a 2x cost line shown and not gated. Guide: `docs/guides/strategy_pool_workflow.md`
    ("Gate rule sets").
 4. `python -m alpha_research.review run <manifest>` — runs QC preflight, a vectorized
    backtest (the screen), an **integer-share replay on the native engine at design and

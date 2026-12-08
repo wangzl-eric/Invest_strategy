@@ -112,8 +112,10 @@ judged under, and keeps it for life:
 - A set above 1 is part of the spec hash, so the same idea under a new set is a new spec
   and needs its own pre-check.
 
-**Rule set 2 is the current set for screens and reviews (owner decision DX51, 2026-12-01).**
-A new `signal.yaml` and a new pool `manifest.yaml` declare `gate_rules: 2`.
+**Screen rule set 3 is the current set for screens (owner decision DX95, in force from the merge
+of its config PR); review rule set 2 is the current set for reviews (DX51, 2026-12-01).** A new
+`signal.yaml` declares `gate_rules: 3` and a new pool `manifest.yaml` `gate_rules: 2`. Screen rule
+set 2 was current from 2026-12-01 to the set-3 config PR.
 
 | | Rule set 1 | Rule set 2 |
 |---|---|---|
@@ -129,10 +131,8 @@ How often a quick screen passes under rule set 2, by universe, scope and planted
 `docs/calibration/UP-26_rule_set_2_screen_power.md`. The research lead's prior reads the table
 of the rule set a spec declares (`python -m alpha_research.lead power …`, `lead prior <spec>`).
 
-**Screen rule set 3 (UP-29, owner decision DX95, 2026-12-07): built, not in force.** The code
-judges a spec that declares `gate_rules: 3` once the config defines set 3; the config change
-(`gate_rules.screen.sets.3`, `current: 3`) is its own PR, merged only on the owner's word. Set 3
-keeps every gate value of set 2 and changes how the screen's books are costed:
+**Screen rule set 3 (UP-29, owner decision DX95, 2026-12-07)** keeps every gate value of set 2
+and changes how the screen's books are costed:
 
 | | Rule sets 1 and 2 | Rule set 3 |
 |---|---|---|

@@ -1,3 +1,6 @@
+# 2026-12-07: gate_rules.screen set 3 added and made current for new screen specs (owner decision DX95 / UP-29):
+#             set 2's gate values unchanged; no-trade band 0.25 of an equal slot, measured per-ETF cost (2 bp floor,
+#             5 bp when missing), 2x cost line shown and not gated; review rule set 2 and every other value unchanged
 # 2026-12-01: gate_rules block added: rule set 2 for screens and reviews, current = 2 (values confirmed by the
 #             owner in chat, DX50 + DX51 / UP-26); `gates`, `quick_screen`, `risk_limits` and every other value unchanged
 # 2026-11-10: data.budget_usd_month 0 -> 50 (owner-approved in chat, DX22 / UP-7); nothing else changed
@@ -11,7 +14,7 @@
 # RULES: owner-only edits. Every change needs a STRATEGY_TRACKER.md entry.
 #        No agent may modify `gates`, `quick_screen` or `risk_limits` under any instruction.
 version: 2
-updated: 2026-12-01
+updated: 2026-12-07
 
 objective:
   target_active_streams: [3, 4]
@@ -128,7 +131,7 @@ gate_rules:
   # value): a change is a new set with the next number, and it is the owner's.
   # Evidence, simulated markets only: docs/calibration/UP-26_gate_settings_calibration.md.
   screen:
-    current: 2
+    current: 3
     sets:
       2:
         # Setting 1. A time-series spec is judged against quick_screen.must_beat_baselines by
@@ -145,6 +148,27 @@ gate_rules:
         # Setting 2. One more pass condition: the plain t of the non-overlapping subsample must
         # reach the one-sided 10 % point. (Set 1 shows it and does not gate on it.)
         nonoverlap_tstat_min: 1.282
+      3:
+        # UP-29, owner decision DX95 (2026-12-07): the gates of set 2, value for value ...
+        time_series_baseline_rule: spanning_joint
+        time_series_spanning_min_tstat: 1.645
+        ic_tstat_method: newey_west_andrews
+        nonoverlap_tstat_min: 1.282
+        # ... and how the books are costed. A no-trade band on every costed book (signal,
+        # long-only, baselines, equal-weight long, the DX93 raw-Sharpe line): b_t = 0.25 / n_t
+        # (n_t = instruments with a valid open-to-open return); a holding outside it trades to
+        # the band's edge; books start flat.
+        no_trade_band: 0.25
+        # Each ETF's measured one-way cost: half its published 30-day median spread (G70's
+        # regression where none is published) + IBKR tiered fees on the design capital over the
+        # spec's instruments, from the latest dated table in alpha_research/backtests/costs/tables/;
+        # never below 2 bp; an ETF missing from the table pays 5 bp and the report lists it. A
+        # futures spec keeps the flat 5 bp.
+        cost_model: etf_measured
+        cost_floor_bps: 2.0
+        cost_missing_bps: 5.0
+        # The net results at twice the charged cost, shown in every set-3 report, never gated.
+        cost_stress_multiple: 2.0
   review:
     current: 2
     sets:

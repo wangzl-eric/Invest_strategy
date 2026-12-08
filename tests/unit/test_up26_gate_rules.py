@@ -113,6 +113,14 @@ PINNED_SCREEN_SETS: dict = {
         "nonoverlap_tstat_min": 1.282,
     }
 }
+PINNED_SCREEN_SETS[3] = {  # UP-29, owner decision DX95 (2026-12-07)
+    **PINNED_SCREEN_SETS[2],
+    "no_trade_band": 0.25,
+    "cost_model": "etf_measured",
+    "cost_floor_bps": 2.0,
+    "cost_missing_bps": 5.0,
+    "cost_stress_multiple": 2.0,
+}
 PINNED_REVIEW_SETS: dict = {
     2: {
         "drawdown_rule": "relative_long_only",
@@ -121,7 +129,7 @@ PINNED_REVIEW_SETS: dict = {
     }
 }
 # The set a new screen spec / a new review spec must declare. Moving it is the owner's.
-PINNED_CURRENT = {"screen": 2, "review": 2}
+PINNED_CURRENT = {"screen": 3, "review": 2}  # screen 3: DX95 (2026-12-07)
 
 SCREEN_SET_2 = {
     "time_series_baseline_rule": "spanning_only",
@@ -2566,7 +2574,7 @@ class TestRuleSetPowerTable:
             ("other_p_limit", "p limit other than 0.067"),
             ("long_biased", "long-biased study"),
             ("same_cell_twice", "is in both a and b"),
-            ("not_defined", "defines no screen rule set 3"),
+            ("not_defined", "defines no screen rule set 4"),
             ("no_study", "no saved study"),
             ("no_screens", "no screen rows"),
         ],
@@ -2599,7 +2607,7 @@ class TestRuleSetPowerTable:
             names = ["a", "b"]
         elif case == "not_defined":
             self.study(root, "a", "time_series")
-            version = 3
+            version = 4
         elif case == "no_screens":
             self.study(root, "a", "time_series", rows=[])
         out = tmp_path / "refused.md"

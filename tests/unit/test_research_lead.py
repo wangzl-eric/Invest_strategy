@@ -371,7 +371,8 @@ def test_every_screen_rule_set_in_the_config_has_a_power_table(live_factory_conf
         for universe in pr.UNIVERSES:
             for scope in pr.SCOPES:
                 grid = t[("screen", universe, scope)]
-                assert [ic for ic, _ in grid] == [0.0, 0.02, 0.03, 0.05, 0.08]
+                # every table has the no-edge row and IC 0.02-0.05 (set 3 stops at 0.05)
+                assert {0.0, 0.02, 0.03, 0.05} <= {ic for ic, _ in grid}
                 for _, values in grid:
                     assert set(values) == {"power", "power_n3", "power_n7"}
                     assert all(0.0 <= v <= 1.0 for v in values.values())
@@ -494,7 +495,7 @@ def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
     repo_with_tables, record_under_live_rule_sets, live_factory_config
 ):
     current = live_factory_config.screen_rules_version()
-    assert current == 2  # DX51; a later set needs its own table and its own test
+    assert current == 3  # DX95 (set 2: DX51); a later set needs its own table and test
     out, prior = pr.write_prior(
         "unused",
         expected_ic=0.03,
@@ -503,10 +504,10 @@ def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
         ledger_hashes=[],
         written_by="test",
     )
-    table = repo_with_tables / pr.SCREEN_POWER_TABLES[2]
-    assert (prior.gate_rules, prior.source) == (2, "rule_set_2_table")
+    table = repo_with_tables / pr.SCREEN_POWER_TABLES[3]
+    assert (prior.gate_rules, prior.source) == (3, "rule_set_3_table")
     assert prior.method.startswith(
-        "UP-26 rule set 2 screen table, track_a, time_series"
+        "UP-29 rule set 3 screen table, track_a, time_series"
     )
     assert prior.power_table_sha256 == hashlib.sha256(table.read_bytes()).hexdigest()
     assert (
@@ -522,9 +523,9 @@ def test_a_prior_is_read_under_the_rule_set_the_spec_declares(
     )
     assert pr.parse_prior(json.loads(out.read_text())) == prior
     # a spec left on the earlier rule set cannot be a new trial: no prior, and the fix
-    with pytest.raises(pr.PriorError, match="set `gate_rules: 2` in the spec"):
+    with pytest.raises(pr.PriorError, match="set `gate_rules: 3` in the spec"):
         pr.write_prior(
-            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(1), ledger_hashes=[]
+            "unused", expected_ic=0.03, ic_source="s", info=ts_spec(2), ledger_hashes=[]
         )
     # a spec with a recorded trial is never told to change: the ledger answers first
     with pytest.raises(pr.PriorError, match="after its trial") as refused:
@@ -599,7 +600,7 @@ def test_the_power_command_reads_the_current_rule_set(
         "time_series",
     ]
     assert main(args + ["--ic", "0.03"]) == 0
-    assert "UP-26 rule set 2 screen table" in capsys.readouterr().out
+    assert "UP-29 rule set 3 screen table" in capsys.readouterr().out
     assert main(args + ["--ic", "0.03", "--gate-rules", "1"]) == 0
     assert "UP-8 screen table" in capsys.readouterr().out
     assert main(args + ["--ic", "0.03", "--gate-rules", "4"]) == 1
