@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "spec_path": "alpha_research/research/signals/macro_announcement_ts_idea075_set3/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "macro_announcement_ts_idea075_set3",
+  "spec_hash": "05a70053f1aa0f8b24d03da85b43cc6ff0ca52b7f638a746ac369a46cba3ace5",
+  "test": "screen",
+  "scope": "time_series",
+  "n_names": 87,
+  "asset_class": "etf",
+  "universe": "theme104",
+  "universe_note": "Nearest studied breadth to 87 names (the 87 ETFs share one calendar: about 10,000 independent dates, between track_a and theme104). The table plants a slow score and is cost-blind for this one. The spec's power_check.py (real screen battery under rule set 3: band 0.25 of an equal slot, each ETF's measured cost, median 4.83 bp; SIMULATED returns on the NYSE sessions, 200 paths per premium) gives PASS 0.00 at the prior (0 of 200; at most 0.025 at any premium tried), the same as set 2's 0.00 at 5 bp: the band halves the turnover (47.3 to 23.7 a year, 237 to 125 bp) and halves the timing bet with it (0.75 in each window, 0.25 between), so the joint alpha t stays near -0.9; the spanning gate binds at the prior (0.01 without the IC half-life gate) and the half-life gate above it (0.53 without it at 0.12 sd). Read that number before granting a slot: lead prior takes no manual number for a quick screen, so pass_probability holds the table's.",
+  "expected_ic": 0.013,
+  "ic_source": "IDEA-075 card's written prior, 0.04 of a daily sd per window (Savor & Wilson's ~10 bp a day halved for decay since publication and since 2015, weighted 77% equity), as an effect IC 0.04 x sqrt(p(1-p)) = 0.013 with p = 0.127 the share of window sessions the month-end control leaves; below the EDA's training reads (P7-1 0.07 sd, P7-2 FOMC 0.18 sd, P7-3 2015-2021 0.09 sd; ledger rows 35-37) for selection and because the screen's open-to-open window holds only part of the close-to-close CPI and payroll premium. Unchanged from the set-2 spec (G69).",
+  "n_trials": 17,
+  "pass_probability": 0.3762,
+  "gate_rules": 3,
+  "source": "rule_set_3_table",
+  "method": "UP-29 rule set 3 screen table, theme104, time_series: power_n7 at IC 0.013 = 0.376 (linear between studied ICs); n_trials 17 is past the largest studied count (7), so power_n7 overstates power",
+  "power_table_sha256": "14183218c3987614d3483cc895ff3cdf7bc6fa2526062c099f6f2777cc803c6d",
+  "written_at": "2026-12-08T05:20:11.043813Z",
+  "written_by": "9d41e023-4c2f-48d3-9d3f-9d16cd0de4c3"
+}

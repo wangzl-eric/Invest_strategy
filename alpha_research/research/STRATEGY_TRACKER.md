@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-08: RF-TEAM G83 (researcher afml-etf-meta, theme event-flows) — IDEA-075 spec written again under screen rule set 3 (gate_rules 3, n_trials 17, prior, cost-aware power 0.00 at the prior as under set 2; no pre-check, no screen)
 # 2026-12-08: RF-TEAM G82 (researcher ml-lit-basis) — IDEA-067 power read again with the ICE roots (signed off DX96): seven score, bets 16.73 from 2019-11, scaled 9.95 < 10.49, read stays 0.175; recommend close (stays closed)
 # 2026-12-08: RF-TEAM G84 (researcher event-flows) — recorded screen of IDEA-074 under rule set 3 (auction_cycle_ts_idea074_rs3, 8d054bd3c7f8, slot 1 of week 2026-12-07): FAIL (IC 0.016 t 2.07, BH p 0.035; baselines joint α t 0.46 and half-life 0.7 fail); card screened-fail
 # 2026-12-08: RF-TEAM G81 (researcher event-flows) — IDEA-074 spec written again under screen rule set 3 (gate_rules 3, n_trials 11): set-3 cost-aware pass probability 0.37 at the prior (set 2 at 5 bp: 0.01); pre-check run; no screen; IDEA-082 to graveyard (lead decision)
@@ -3904,6 +3905,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Research pack built and checked (notebook, report, fail test). No review, no condition test, no second screen.
 - Files modified: alpha_research/research/signals/auction_cycle_ts_idea074_rs3/ (notebook.ipynb, report.md, report_assets/, failtest.md, failtest.json), knowledge/reports/IDEAS.md (IDEA-074 status, screen line and reason)
 - Status: COMPLETE (FAIL recorded; the owner or lead picks the next card)
+
+### 2026-12-08 — RF-TEAM G83 (researcher afml-etf-meta, theme event-flows): IDEA-075 spec under screen rule set 3 (no pre-check, no screen)
+- DX96 made screen rule set 3 current (#244). The set-2 spec (eba861d16856, G69, unrun) written again as macro_announcement_ts_idea075_set3 (05a70053f1aa): gate_rules 3, n_trials 17 (the set-2 spec is variant 17), new signal_id; score, windows, control, universe and thesis unchanged.
+- Measured costs on the 87 ETFs: median 4.83 bp, mean 5.52 (orders of about $1,149, so fees dominate); set 3's charge per unit sits near set 2's flat 5 bp. The band halves turnover (47.3 to 23.7 a year; 237 to 125 bp a year) and halves the timing bet with it (0.75 in each window, 0.25 between).
+- Cost-aware power (power_check.py, real battery under set 3, simulated returns, G69's seeds, 200 paths): PASS 0.00 at the prior 0.04 sd (set 2: 0.00), at most 0.025 at any premium; without the IC half-life gate 0.01 / 0.115 / 0.53 at 0.04 / 0.08 / 0.12 sd (set 2: 0.01 / 0.115 / 0.525). The spanning gate binds at the prior (joint alpha t median -0.92), the half-life gate above it (set 3 leaves it unchanged; it still decides the read where the premium beats the cost). FOMC alone: 0.00 at its 0.08 prior. All-ETFs at the 2 bp floor: 0.03.
+- Below 0.20: no pre-check, stopped with the power report. Recommendation: close (lead decides). Lead table 0.376 recorded in prior.json (the table is cost-blind for this score).
+- Files modified: alpha_research/research/signals/macro_announcement_ts_idea075_set3/{signal.yaml,prior.json,power_check.py,power_check.json}, knowledge/reports/IDEAS.md (IDEA-075 triage note)
+- Status: COMPLETE (recommendation close, waits for the lead's decision)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 
