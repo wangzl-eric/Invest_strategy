@@ -56,7 +56,11 @@ def alpha_statistic(es: pd.Series):
     def stat(look, score, returns):
         fwd = predictive.forward_returns(returns, look.horizon)
         x = pd.concat([score.iloc[:, 0], fwd.iloc[:, 0], es], axis=1).dropna()
-        fit = ols_hac(x.iloc[:, 1].to_numpy() * 1e4, np.column_stack([np.ones(len(x)), x.iloc[:, 2].to_numpy()]), lags=1)
+        fit = ols_hac(
+            x.iloc[:, 1].to_numpy() * 1e4,
+            np.column_stack([np.ones(len(x)), x.iloc[:, 2].to_numpy()]),
+            lags=1,
+        )
         a, se = float(fit["beta"][0]), float(fit["se"][0])
         return {"ic_mean": a, "mean": a, "t": a / se, "n": int(len(x))}
 
@@ -80,8 +84,27 @@ def main(look_id: str) -> None:
         res = run_look(_look("P7-2"), s, r, plan_path=PLAN, record=True)
     else:
         raise SystemExit("usage: run_looks.py P7-1|P7-2")
-    print(json.dumps({k: res.get(k) for k in ("mean", "slope", "t", "p_value", "n", "ledger_id", "bh_adjusted_p", "research_clock")}, default=str))
-    assert pd.Timestamp(res.get("research_clock", train_end())) <= pd.Timestamp(train_end())
+    print(
+        json.dumps(
+            {
+                k: res.get(k)
+                for k in (
+                    "mean",
+                    "slope",
+                    "t",
+                    "p_value",
+                    "n",
+                    "ledger_id",
+                    "bh_adjusted_p",
+                    "research_clock",
+                )
+            },
+            default=str,
+        )
+    )
+    assert pd.Timestamp(res.get("research_clock", train_end())) <= pd.Timestamp(
+        train_end()
+    )
 
 
 if __name__ == "__main__":

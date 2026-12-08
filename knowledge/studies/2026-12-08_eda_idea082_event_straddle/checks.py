@@ -34,10 +34,18 @@ OOS = ("2017-01-01", "2021-12-31")
 N_DRAWS = 500
 SEED = 20261208 + 82
 PRIOR_SHARE_1, HIGH_SHARE_1 = 0.08, 0.16  # P7-1: share of each event's premium, gross
-PRIOR_SHARE_2, HIGH_SHARE_2 = 0.04, 0.10  # P7-2: event minus ordinary, share of the event premium
+PRIOR_SHARE_2, HIGH_SHARE_2 = (
+    0.04,
+    0.10,
+)  # P7-2: event minus ordinary, share of the event premium
 POWER_LINE = 0.20
-BASELINE_DAYS = 28  # calendar days before t-1 (about 20 sessions) for the local baseline
-CRASH_MONTHS = {"2018-02": "2018-02 (2018-02-05)", "2020-03": "2020-03 (2020-03-09 to 2020-03-23)"}
+BASELINE_DAYS = (
+    28  # calendar days before t-1 (about 20 sessions) for the local baseline
+)
+CRASH_MONTHS = {
+    "2018-02": "2018-02 (2018-02-05)",
+    "2020-03": "2020-03 (2020-03-09 to 2020-03-23)",
+}
 
 
 # ---------------------------------------------------------------- context
@@ -48,13 +56,19 @@ def _feat() -> pd.DataFrame:
 
     f = read_features("iv_cm")
     f["reference_date"] = pd.to_datetime(f["reference_date"])
-    f = f.sort_values(["reference_date", "date"]).drop_duplicates("reference_date", keep="last")
+    f = f.sort_values(["reference_date", "date"]).drop_duplicates(
+        "reference_date", keep="last"
+    )
     return cut(f.set_index("reference_date"), cutoff())
 
 
 def _baseline(df: pd.DataFrame) -> pd.Series:
     """Median implied vol of the ordinary expiry days whose t-1 falls in the 28 days up to this t-1."""
-    ordi = df[(df["is_event"] == 0) & (df["status"] == "ok")].set_index("t_prev")["iv"].sort_index()
+    ordi = (
+        df[(df["is_event"] == 0) & (df["status"] == "ok")]
+        .set_index("t_prev")["iv"]
+        .sort_index()
+    )
     out = []
     for tp in df["t_prev"]:
         w = ordi.loc[tp - pd.Timedelta(days=BASELINE_DAYS) : tp - pd.Timedelta(days=1)]
@@ -73,13 +87,17 @@ def build_context(clock=None):
     df["iv_premium_pts"] = df["iv_pts"] - df["baseline_pts"]
     feat = _feat()
     iv30 = feat["atm_iv_30"] * 100
-    df["d_iv30_pts"] = iv30.reindex(df["t"]).to_numpy() - iv30.reindex(df["t_prev"]).to_numpy()
+    df["d_iv30_pts"] = (
+        iv30.reindex(df["t"]).to_numpy() - iv30.reindex(df["t_prev"]).to_numpy()
+    )
     df["iv30_prev"] = iv30.reindex(df["t_prev"]).to_numpy()
     fred = load_fred(["VIXCLS"], start="2009-01-01", clock=clock)
     asof = fred.reindex(fred.index.union(df["t_prev"])).ffill().reindex(df["t_prev"])
     df["VIXCLS"] = asof["VIXCLS"].to_numpy()
     regimes = load_regimes(REGIMES, start="2009-01-01", clock=clock)
-    rS = regimes.reindex(regimes.index.union(df["t_prev"])).ffill().reindex(df["t_prev"])
+    rS = (
+        regimes.reindex(regimes.index.union(df["t_prev"])).ffill().reindex(df["t_prev"])
+    )
     for c in REGIMES:
         df[f"reg_{c}"] = rS[c].to_numpy()
     return SimpleNamespace(df=df, feat=feat)
@@ -109,10 +127,20 @@ def alpha_fit(y: pd.Series, r: pd.Series) -> dict:
     d = pd.concat([y, r], axis=1).dropna()
     if len(d) < 6:
         return {"n": int(len(d))}
-    fit = ols_hac(d.iloc[:, 0].to_numpy(), np.column_stack([np.ones(len(d)), d.iloc[:, 1].to_numpy()]), lags=1)
+    fit = ols_hac(
+        d.iloc[:, 0].to_numpy(),
+        np.column_stack([np.ones(len(d)), d.iloc[:, 1].to_numpy()]),
+        lags=1,
+    )
     a, b = fit["beta"]
     sa, sb = fit["se"]
-    return {"alpha_bp": float(a), "t_alpha": float(a / sa), "beta": float(b), "t_beta": float(b / sb), "n": int(len(d))}
+    return {
+        "alpha_bp": float(a),
+        "t_alpha": float(a / sa),
+        "beta": float(b),
+        "t_beta": float(b / sb),
+        "n": int(len(d)),
+    }
 
 
 def book_stats(x: pd.Series, per_year: float) -> dict:
@@ -140,7 +168,9 @@ def book_stats(x: pd.Series, per_year: float) -> dict:
 def _look(look_id: str):
     if not LOOKS_FILE.exists():
         return None
-    rows = [r for r in json.loads(LOOKS_FILE.read_text()) if r.get("look_id") == look_id]
+    rows = [
+        r for r in json.loads(LOOKS_FILE.read_text()) if r.get("look_id") == look_id
+    ]
     return rows[-1] if rows else None
 
 
@@ -148,7 +178,9 @@ def _look_outcome(look_id: str, key: str) -> Outcome:
     r = _look(look_id)
     if r is None:
         return Outcome("undecided", {}, f"{look_id} not run (eda.md §7)")
-    nums = {k: r.get(k) for k in (key, "t", "p_value", "n", "bh_adjusted_p", "ledger_id")}
+    nums = {
+        k: r.get(k) for k in (key, "t", "p_value", "n", "bh_adjusted_p", "ledger_id")
+    }
     v, p = r.get(key), r.get("p_value")
     if v is not None and p is not None and v > 0 and p <= 0.05:
         return Outcome("holds", nums, f"{key} > 0 with one-sided p ≤ 0.05")
@@ -178,7 +210,11 @@ def event_volume(ctx):
     ev, base = d[d["is_event"] == 1], d[d["is_event"] == 0]
     ratio = ev["volume_expiry"].median() / base["volume_expiry"].median()
     nums["median_ratio"] = float(ratio)
-    return Outcome("holds" if ratio > 1.2 else "refuted" if ratio < 1.0 else "undecided", nums, "volume ratio")
+    return Outcome(
+        "holds" if ratio > 1.2 else "refuted" if ratio < 1.0 else "undecided",
+        nums,
+        "volume ratio",
+    )
 
 
 @eda_check(
@@ -191,7 +227,11 @@ def event_iv_premium(ctx):
     od = ordinary(ctx, cutoff())
     x = ev["iv_premium_pts"].dropna()
     share = float((x > 0).mean())
-    by_type = ev.groupby("event_type")["iv_premium_pts"].agg(["mean", "median", "count"]).round(2)
+    by_type = (
+        ev.groupby("event_type")["iv_premium_pts"]
+        .agg(["mean", "median", "count"])
+        .round(2)
+    )
     nums = {
         "events": int(len(x)),
         "share_above_0": share,
@@ -212,9 +252,13 @@ def event_iv_premium(ctx):
         },
     }
     if share > 0.70:
-        return Outcome("holds", nums, "above the local baseline on more than 70% of events")
+        return Outcome(
+            "holds", nums, "above the local baseline on more than 70% of events"
+        )
     if share < 0.50:
-        return Outcome("refuted", nums, "above the local baseline on fewer than half the events")
+        return Outcome(
+            "refuted", nums, "above the local baseline on fewer than half the events"
+        )
     return Outcome("undecided", nums, "between 50% and 70%")
 
 
@@ -338,10 +382,18 @@ def power_at_prior(ctx):
     b = pw["b_p7_2"][f"{PRIOR_SHARE_2:.2f}_of_premium"]
     nums = {**pw, "p7_1_at_prior": a, "p7_2_at_prior": b}
     if a >= POWER_LINE and b >= POWER_LINE:
-        return Outcome("holds", nums, "both looks detect their prior at least 0.20 of the time")
+        return Outcome(
+            "holds", nums, "both looks detect their prior at least 0.20 of the time"
+        )
     if a < POWER_LINE and b < POWER_LINE:
-        return Outcome("refuted", nums, "neither look detects its prior 0.20 of the time: both stay unspent")
-    return Outcome("undecided", nums, "one look clears 0.20 at its prior, the other does not")
+        return Outcome(
+            "refuted",
+            nums,
+            "neither look detects its prior 0.20 of the time: both stay unspent",
+        )
+    return Outcome(
+        "undecided", nums, "one look clears 0.20 at its prior, the other does not"
+    )
 
 
 @eda_check(
@@ -360,7 +412,11 @@ def surprise_and_crash_legs(ctx):
     for mo, name in CRASH_MONTHS.items():
         x = ev[ev["t"].dt.strftime("%Y-%m") == mo]
         nums[name] = [
-            {"t": str(r.t.date()), "type": r.event_type, "implied_move_bp": round(float(r.implied_move_bp), 1)}
+            {
+                "t": str(r.t.date()),
+                "type": r.event_type,
+                "implied_move_bp": round(float(r.implied_move_bp), 1),
+            }
             for r in x.itertuples()
         ]
     from knowledge.shared.eda.events import load_events
@@ -374,11 +430,19 @@ def surprise_and_crash_legs(ctx):
         if a.date in days or (a.date - pd.offsets.BDay(1)) in days
     ]
     if nums["implied_move_inside_bp"] > nums["implied_move_outside_bp"]:
-        return Outcome("holds", nums, "the priced move is larger inside vol_spike: the market prices the stress")
+        return Outcome(
+            "holds",
+            nums,
+            "the priced move is larger inside vol_spike: the market prices the stress",
+        )
     return Outcome("undecided", nums, "the priced move is not larger inside vol_spike")
 
 
-@eda_check(link="failure:high_vol", implication="In high vol every release moves the index more", refuted_if="— (descriptive)")
+@eda_check(
+    link="failure:high_vol",
+    implication="In high vol every release moves the index more",
+    refuted_if="— (descriptive)",
+)
 def high_vol_events(ctx):
     ev = events(ctx, cutoff())
     x, reg = ev["iv_premium_pts"], ev["reg_high_vol"]
@@ -392,14 +456,20 @@ def high_vol_events(ctx):
     return Outcome("undecided", nums, "the event premium is larger in high vol")
 
 
-@eda_check(link="failure:equity_bear", implication="In bear markets releases are read for recession", refuted_if="— (descriptive)")
+@eda_check(
+    link="failure:equity_bear",
+    implication="In bear markets releases are read for recession",
+    refuted_if="— (descriptive)",
+)
 def bear_events(ctx):
     ev = events(ctx, cutoff())
     x, reg = ev["iv_premium_pts"], ev["reg_equity_bear"]
     share = float(reg.mean())
     nums = {
         "share_events_inside": share,
-        "iv_premium_inside_pts": float(x[reg == 1].mean()) if (reg == 1).any() else None,
+        "iv_premium_inside_pts": float(x[reg == 1].mean())
+        if (reg == 1).any()
+        else None,
         "iv_premium_outside_pts": float(x[reg == 0].mean()),
     }
     if 0.02 <= share <= 0.15:
@@ -428,7 +498,11 @@ def crowding_events(ctx):
     return Outcome("undecided", nums, "the event premium is not smaller after 2021")
 
 
-@eda_check(link="failure:moved", implication="A release moved or cancelled after the trade is set", refuted_if="— (descriptive)")
+@eda_check(
+    link="failure:moved",
+    implication="A release moved or cancelled after the trade is set",
+    refuted_if="— (descriptive)",
+)
 def moved_releases(ctx):
     from alpha_research.quant_data.lake import scan
 
@@ -452,8 +526,16 @@ def moved_releases(ctx):
         "unscheduled_rows": int((~ev["scheduled"].astype(bool)).sum()),
         "scheduled_without_expiry": miss.groupby("event").size().to_dict(),
         "without_expiry_by_year": miss.groupby(miss["day"].dt.year).size().to_dict(),
-        "2013_10_releases": sched[sched["day"].dt.strftime("%Y-%m") == "2013-10"][["event", "day"]].astype(str).to_dict("records"),
-        "2020_03_releases": ev[ev["day"].dt.strftime("%Y-%m") == "2020-03"][["event", "day", "scheduled"]].astype(str).to_dict("records"),
+        "2013_10_releases": sched[sched["day"].dt.strftime("%Y-%m") == "2013-10"][
+            ["event", "day"]
+        ]
+        .astype(str)
+        .to_dict("records"),
+        "2020_03_releases": ev[ev["day"].dt.strftime("%Y-%m") == "2020-03"][
+            ["event", "day", "scheduled"]
+        ]
+        .astype(str)
+        .to_dict("records"),
     }
     return Outcome("holds", nums, "listed (descriptive)")
 
@@ -466,17 +548,31 @@ def panel_p1(ctx) -> dict:
     o = df[df["status"] == "ok"]
     return {
         "days": int(len(df)),
-        "status_by_kind": df.groupby(["is_event", "status"]).size().rename(lambda x: str(x)).to_dict(),
+        "status_by_kind": df.groupby(["is_event", "status"])
+        .size()
+        .rename(lambda x: str(x))
+        .to_dict(),
         "events_by_type": o[o["is_event"] == 1]["event_type"].value_counts().to_dict(),
-        "events_by_year": o[o["is_event"] == 1].groupby(o["t"].dt.year).size().to_dict(),
-        "ordinary_by_year": o[o["is_event"] == 0].groupby(o["t"].dt.year).size().to_dict(),
-        "ordinary_by_weekday": o[o["is_event"] == 0]["t"].dt.day_name().value_counts().to_dict(),
+        "events_by_year": o[o["is_event"] == 1]
+        .groupby(o["t"].dt.year)
+        .size()
+        .to_dict(),
+        "ordinary_by_year": o[o["is_event"] == 0]
+        .groupby(o["t"].dt.year)
+        .size()
+        .to_dict(),
+        "ordinary_by_weekday": o[o["is_event"] == 0]["t"]
+        .dt.day_name()
+        .value_counts()
+        .to_dict(),
         "parent_chosen": o["parent"].value_counts().to_dict(),
         "forward_source": o["forward_source"].value_counts().to_dict(),
         "iv_fail": int(o["iv"].isna().sum()),
         "strike_dist_bp_abs": o["strike_dist_bp"].abs().describe().round(2).to_dict(),
         "T_days": o["T_days"].round(2).value_counts().head(6).to_dict(),
-        "baseline_missing_events": int(o[o["is_event"] == 1]["baseline_pts"].isna().sum()),
+        "baseline_missing_events": int(
+            o[o["is_event"] == 1]["baseline_pts"].isna().sum()
+        ),
     }
 
 
@@ -494,8 +590,16 @@ def panel_p4(ctx) -> dict:
     anc = load_events()
     anc = anc[anc["date"] >= "2010-06-01"]
     ver = verify_events(es_returns(), anc)
-    by_year = ev.groupby(ev["t"].dt.year)[["implied_move_bp", "iv_pts", "iv_premium_pts"]].mean().round(2)
-    by_type = ev.groupby("event_type")[["implied_move_bp", "iv_pts", "iv_premium_pts"]].mean().round(2)
+    by_year = (
+        ev.groupby(ev["t"].dt.year)[["implied_move_bp", "iv_pts", "iv_premium_pts"]]
+        .mean()
+        .round(2)
+    )
+    by_type = (
+        ev.groupby("event_type")[["implied_move_bp", "iv_pts", "iv_premium_pts"]]
+        .mean()
+        .round(2)
+    )
     return {
         "anchors_verified": int(ver["ok"].sum()),
         "anchors": int(len(ver)),

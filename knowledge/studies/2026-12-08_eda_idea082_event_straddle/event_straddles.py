@@ -19,7 +19,6 @@ writes data/event_straddles.csv (to the exploratory cutoff; the P7 looks cut at 
 from __future__ import annotations
 
 import logging
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -70,17 +69,32 @@ def release_days() -> pd.DataFrame:
     if d.dt.tz is not None:
         d = d.dt.tz_localize(None)
     ev["day"] = d.dt.normalize()
-    return ev.groupby("day")["event"].apply(lambda x: "+".join(sorted(set(x)))).rename("event_type")
+    return (
+        ev.groupby("day")["event"]
+        .apply(lambda x: "+".join(sorted(set(x))))
+        .rename("event_type")
+    )
 
 
 def expiry_days() -> dict:
-    parents = [p for p in yaml.safe_load((ROOT / "alpha_research/quant_data/options/parents.yaml").read_text())["parents"] if p != "ES"]
+    parents = [
+        p
+        for p in yaml.safe_load(
+            (ROOT / "alpha_research/quant_data/options/parents.yaml").read_text()
+        )["parents"]
+        if p != "ES"
+    ]
     out: dict = {}
     for p in parents:
         c = lake.get_option_chain(p, START, END, columns=["expiration"])
         if c.empty:
             continue
-        for x in pd.to_datetime(c["expiration"], utc=True).dt.tz_localize(None).dt.normalize().unique():
+        for x in (
+            pd.to_datetime(c["expiration"], utc=True)
+            .dt.tz_localize(None)
+            .dt.normalize()
+            .unique()
+        ):
             out.setdefault(pd.Timestamp(x), []).append(p)
     return out
 
@@ -92,7 +106,11 @@ def one_day(t, prev, parents, futures, rates) -> dict:
         raw = lake.get_option_chain(p, prev, prev, columns=COLS)
         if raw.empty:
             continue
-        exp = pd.to_datetime(raw["expiration"], utc=True).dt.tz_localize(None).dt.normalize()
+        exp = (
+            pd.to_datetime(raw["expiration"], utc=True)
+            .dt.tz_localize(None)
+            .dt.normalize()
+        )
         raw = raw[exp == t]
         n = int(raw["settle"].notna().sum())
         if n > best_n:
@@ -101,7 +119,9 @@ def one_day(t, prev, parents, futures, rates) -> dict:
         return {**row, "status": "no_chain"}
     parent, raw = best
     row["parent"] = parent
-    row["volume_expiry"] = float(pd.to_numeric(raw["cleared_volume"], errors="coerce").sum())
+    row["volume_expiry"] = float(
+        pd.to_numeric(raw["cleared_volume"], errors="coerce").sum()
+    )
     d = raw[raw["settle"].notna()].copy()
     if "settle_conflict" in d:
         d = d[~d["settle_conflict"].fillna(False).astype(bool)]
@@ -109,14 +129,18 @@ def one_day(t, prev, parents, futures, rates) -> dict:
     d["reference_date"] = pd.to_datetime(d["reference_date"])
     d = primary_rows(d)
     expiration = pd.to_datetime(d["expiration"], utc=True)
-    d["T"] = (expiration - session_close(d["reference_date"])).dt.total_seconds().to_numpy() / (365.0 * 86400.0)
+    d["T"] = (
+        expiration - session_close(d["reference_date"])
+    ).dt.total_seconds().to_numpy() / (365.0 * 86400.0)
     d["exercise"] = "european"
     d = attach_forwards(d, futures)
     if d.empty:
         return {**row, "status": "no_forward"}
     d["asof"] = d[["date", "forward_date"]].max(axis=1)
     d = attach_rates(d, rates)
-    pair = d.pivot_table(index="strike", columns="option_type", values="settle", aggfunc="last")
+    pair = d.pivot_table(
+        index="strike", columns="option_type", values="settle", aggfunc="last"
+    )
     if not {"C", "P"} <= set(pair.columns) or pair[["C", "P"]].dropna().empty:
         return {**row, "status": "no_pair_at_entry"}
     pair = pair[["C", "P"]].dropna()
@@ -125,11 +149,23 @@ def one_day(t, prev, parents, futures, rates) -> dict:
     K = float(k[np.lexsort((k, np.abs(k - F0)))[0]])
     leg = d[d["strike"] == K]
     T = float(leg["T"].iloc[0])
-    r = float(leg["rate"].iloc[0]) if "rate" in leg and pd.notna(leg["rate"].iloc[0]) else 0.0
+    r = (
+        float(leg["rate"].iloc[0])
+        if "rate" in leg and pd.notna(leg["rate"].iloc[0])
+        else 0.0
+    )
     uid = leg["underlying_id"].mode().iloc[0]
     C, P = float(pair.loc[K, "C"]), float(pair.loc[K, "P"])
-    ivc = float(implied_vol(np.array([C]), np.array([F0]), K, np.array([T]), np.array([r]), "C")[0])
-    ivp = float(implied_vol(np.array([P]), np.array([F0]), K, np.array([T]), np.array([r]), "P")[0])
+    ivc = float(
+        implied_vol(
+            np.array([C]), np.array([F0]), K, np.array([T]), np.array([r]), "C"
+        )[0]
+    )
+    ivp = float(
+        implied_vol(
+            np.array([P]), np.array([F0]), K, np.array([T]), np.array([r]), "P"
+        )[0]
+    )
     dc = float(np.nan_to_num(black76_delta(F0, K, T, ivc, "C")))
     dp = float(np.nan_to_num(black76_delta(F0, K, T, ivp, "P")))
     h = dc + dp
@@ -143,7 +179,9 @@ def one_day(t, prev, parents, futures, rates) -> dict:
     V = C + P
     payoff = abs(F1 - K)
     pnl = V - payoff + h * (F1 - Fp)
-    cost1 = 2 * OPT_TICK + (FUT_HALF_TICK if F1 != K else 0.0) + 2 * FUT_HALF_TICK * abs(h)
+    cost1 = (
+        2 * OPT_TICK + (FUT_HALF_TICK if F1 != K else 0.0) + 2 * FUT_HALF_TICK * abs(h)
+    )
     row.update(
         status="ok",
         K=K,
@@ -168,10 +206,22 @@ def one_day(t, prev, parents, futures, rates) -> dict:
 def build() -> pd.DataFrame:
     rel = release_days()
     exp = expiry_days()
-    futures = lake.get_futures_chain(["ES"], "2010-06-01", END, columns=["instrument_id", "settle"])
-    sess = pd.DatetimeIndex(sorted(pd.to_datetime(futures.loc[futures["settle"].notna(), "reference_date"]).unique()))
+    futures = lake.get_futures_chain(
+        ["ES"], "2010-06-01", END, columns=["instrument_id", "settle"]
+    )
+    sess = pd.DatetimeIndex(
+        sorted(
+            pd.to_datetime(
+                futures.loc[futures["settle"].notna(), "reference_date"]
+            ).unique()
+        )
+    )
     rates = fred_rate("DFF", start="2010-05-01")
-    days = [d for d in sorted(exp) if pd.Timestamp(START) <= d <= pd.Timestamp(END) and d in sess]
+    days = [
+        d
+        for d in sorted(exp)
+        if pd.Timestamp(START) <= d <= pd.Timestamp(END) and d in sess
+    ]
     rows = []
     for t in days:
         prev = sess[sess < t]
