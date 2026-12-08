@@ -1,0 +1,130 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "d6fc1a4cedf92563",
+  "kind": "screen",
+  "nw_lag": 1,
+  "primary": "daily IC at 1d",
+  "primary_is_ic": true,
+  "research_clock": "2025-09-30",
+  "rows": [
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no regime proxy marks it; the EDA read the primary-dealer share from the lake's auction results (median 46% in 2008-2014, 21% in 2015-2025), a slow trend rather than a regime",
+      "when": "Investment funds and other non-dealers buy more of each auction directly, so dealers carry less and need a smaller concession"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.03689039055035322,
+            "sharpe": 0.5620307569148565
+          },
+          "out": {
+            "ann_return": 0.003209109210822364,
+            "sharpe": 0.05359174048588872
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.026150231658807074,
+            "sharpe": 0.47696641393453126
+          },
+          "out": {
+            "ann_return": 0.0012038632070692497,
+            "sharpe": 0.023291222438233637
+          }
+        }
+      },
+      "description": "Fed balance sheet up more than 2% over 13 weeks: asset purchases under way",
+      "diff": 0.0290270645333112,
+      "diff_t": 1.614197578566958,
+      "in_mean": 0.035534645110475056,
+      "n_days": 3987,
+      "n_in": 1374,
+      "out_mean": 0.006507580577163171,
+      "outcome": "holds up there",
+      "proxy": "qe_expanding",
+      "share_in": 0.34462001504890893,
+      "when": "The Federal Reserve buys Treasuries in the secondary market and absorbs the new supply"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.06997420958859096,
+            "sharpe": 0.7453090145351221
+          },
+          "out": {
+            "ann_return": 0.0033085174418282354,
+            "sharpe": 0.06419673061376721
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.0758791181086269,
+            "sharpe": 0.9357556708778577
+          },
+          "out": {
+            "ann_return": -0.004422043372960045,
+            "sharpe": -0.10131933051771301
+          }
+        }
+      },
+      "description": "VIX close above 25",
+      "diff": 0.06437886367703267,
+      "diff_t": 2.165940876074606,
+      "in_mean": 0.06931016498470276,
+      "n_days": 4102,
+      "n_in": 721,
+      "out_mean": 0.004931301307677686,
+      "outcome": "holds up there (significant)",
+      "proxy": "high_vol",
+      "share_in": 0.1757679180887372,
+      "when": "Rate news swamps a concession of one or two basis points in daily open-to-open returns"
+    },
+    {
+      "books": {
+        "long/flat book (net)": {
+          "in": {
+            "ann_return": 0.056732326254374986,
+            "sharpe": 0.841628465287027
+          },
+          "out": {
+            "ann_return": -0.01158835307136338,
+            "sharpe": -0.20391855172106818
+          }
+        },
+        "signal book (net)": {
+          "in": {
+            "ann_return": 0.013319673351916203,
+            "sharpe": 0.24438080565315665
+          },
+          "out": {
+            "ann_return": 0.007512812625061614,
+            "sharpe": 0.1478363441809344
+          }
+        }
+      },
+      "description": "Fed funds rate below 0.25%: the zero lower bound",
+      "diff": 0.013806372143314045,
+      "diff_t": 0.8444520281782358,
+      "in_mean": 0.02467828398201651,
+      "n_days": 4102,
+      "n_in": 1597,
+      "out_mean": 0.010871911838702022,
+      "outcome": "holds up there",
+      "proxy": "zero_rates",
+      "share_in": 0.3893222818137494,
+      "when": "At the zero lower bound the five- and seven-year yields move little, so IEI's concession in price terms shrinks"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "daily ETF prices cannot separate the on-the-run issue from the rest of the bucket; the EDA bounds it by each ETF's R-squared on its maturity's yield (0.53 to 0.92)",
+      "when": "The concession sits in the on-the-run issue while each ETF holds its whole maturity bucket, so the trace in the ETF is diluted"
+    }
+  ],
+  "test": "auction_cycle_ts_idea074_rs3",
+  "thesis": "12a06aee7835"
+}
