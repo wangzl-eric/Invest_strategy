@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-08: RF-TEAM G80 (researcher event-flows) — IDEA-082 ES straddle expiring on a scheduled release day (owner ask): card, EDA plan before data, EDA concluded (recommendation close: alpha after ES +3.6 bp/event net t 0.96, +6.6 bp over ordinary days t 1.45; 2017-2021 -0.6 bp); 2 looks spent (ledger 44-45), no trial; IDEA-080 and IDEA-081 to graveyard (lead decisions)
 # 2026-12-08: RF-TEAM G78 EDA (researcher afml-etf-meta, theme event-flows) — IDEA-080 EDA run on the signed-off OZB chain: no Treasury vol carry after costs (P7-1 net -2.3 bp a cycle, t -0.51), timing refuted, correlates 0.47 with IDEA-079; recommendation close; 3 looks (ledger 41-43)
 # 2026-12-08: RF-TEAM G78 (researcher afml-etf-meta, theme event-flows) — IDEA-080 Treasury variance risk premium on OZB options: card (thesis first) and EDA plan committed before any data run; stops at level card until the owner signs off the OZB chain (DATA-4); no data run, no trial
 # 2026-12-08: RF-TEAM G71 (researcher ml-lit-basis) — theme futures-premia closes: close memo and share report (IDEA-073 conditioner, IDEA-067 closed at 0.175); reopen paths ICE breadth and more history
@@ -3865,6 +3866,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - P8 after P7-1: monthly net P&L correlates 0.47 with IDEA-079's; both lost in 2011-08 and 2020-03. Recommendation close (eda.md section 8); the lead decides.
 - Files modified: alpha_research/quant_data/options/{parents.yaml,spec.py,surface.py,features.py}, alpha_research/quant_data/research.py, tests/unit/test_option_iv_features.py, knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/ (code, data, eda.md, results), knowledge/reports/IDEAS.md (IDEA-080 eda and applies-to lines), knowledge/studies/INDEX.md
 - Status: COMPLETE (recommendation close, waits for the lead's decision)
+
+### 2026-12-08 — RF-TEAM G80 (researcher event-flows): IDEA-082 the ES straddle that expires on a scheduled release day, card and EDA (recommendation close); IDEA-080 and IDEA-081 to graveyard
+- The owner's ask ("vix 或者SPY options做event driven IV carry 可以吗", then "开吧"), on ES options since SPY options (OPRA) and VIX futures are not in the lake. Card IDEA-082, thesis first (DX16): hedgers buy the option that expires on an NFP, CPI or FOMC day; dealers cannot hedge the release gap; a risk premium. Family `carry`, n_trials for a spec 10. EDA plan committed and pushed before any data run (062d5b6).
+- Research series built from the signed-off chain (`event_straddles.py`): at the t-1 settle short the ATM straddle of the expiry on t, delta-hedged in the future it settles into, valued at |F_t - K|; 1,997 expiry days 2010-07 to 2025-09 (329 release days, 1,668 ordinary), 4 without a chain.
+- Chain: the release day is priced +5.8 vol points over the local baseline (82% of events; implied move 86 bp against 74); implied vol falls 0.25 points after a release, +0.04 on ordinary days; 1x costs 3.5% of the premium. The who row is not measurable (weekly parents carry no cleared volume on most days). Premium larger after 2021 (+9.2 vol points), not smaller.
+- Power at the prior (500 draws): P7-1 0.456 (8% of premium), P7-2 0.202 (4%), so both looks ran once (ledger 44, 45). P7-1 alpha after the ES return net of 1x +3.56 bp per event, t 0.96, p 0.168 (gross +6.4, 2x +0.6; beta -0.01); P7-2 release minus ordinary +6.57 bp, t 1.45, p 0.074. In-sample 2010-2016 +9.4 bp net, out-of-sample 2017-2021 -0.6; post hoc, the gain is the first 21 events (2010-2011), 2012-2021 -0.8 bp. Ordinary one-session straddles lose 3.1 bp net with skew -2.2. Recommendation close (eda.md section 8); the lead decides.
+- IDEA-081 and IDEA-080 moved to graveyard on the lead's decisions (close, DX54, 2026-12-08); their study.yaml next_step updated; origin/main merged after #251.
+- Files modified: knowledge/reports/IDEAS.md (IDEA-082 card and row, reciprocal links, IDEA-080/081 status and eda lines), knowledge/studies/2026-12-08_eda_idea082_event_straddle/ (new), knowledge/studies/2026-12-08_eda_idea081_iv_calendar/study.yaml, knowledge/studies/2026-12-08_eda_idea080_treasury_vrp/study.yaml, alpha_research/research/themes/event-flows/theme.yaml, knowledge/studies/INDEX.md
+- Status: COMPLETE (lead decides on eda.md section 8)
 
 ## Drawdown early warning (theme drawdown-leaders, G53, DX71)
 

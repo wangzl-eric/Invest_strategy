@@ -27,4 +27,4 @@ inputs:
 report: eda.md
 ideas: [IDEA-080]
 verdict: "No Treasury vol carry after costs: the delta-hedged short one-month ATM OZB straddle keeps +5.4 bp of notional a cycle gross (t 1.24, 2.6% of the premium) and -2.3 bp net of 1x costs (P7-1 t -0.51) over 2010-07 to 2021-12, +9.8 gross in 2010-2016 and -0.2 in 2017-2021; the COVID cycles lost 317 bp gross (58 cycles of carry); timing by implied minus realised refuted (P7-2 t -0.49, P7-3 0.0); monthly P&L correlates 0.47 with IDEA-079 and loses in the same crashes; recommendation close; 3 looks spent (ledger 41-43)"
-next_step: "the research lead decides the recommendation (close, eda.md section 8, DX54); reopen paths in the close memo: the put wing, ZB against ES implied vol"
+next_step: "none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G80); reopen paths in the close memo: the put wing, ZB against ES implied vol"
