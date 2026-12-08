@@ -1,6 +1,14 @@
-"""Verify the Databento E-mini S&P option chains (SOP P3) and write a report.
+"""Verify Databento CME option-on-futures chains (SOP P3) and write a report.
 
-Runs month by month over all option parents in the lake (``options_chain/cme_*``).
+Runs month by month over the option parents in the lake that match ``--parents``
+(default ``cme_e*``: the E-mini S&P family, checked against the ES futures chain).
+Other families pass their own futures chain, tick and exercise style, e.g. OZB (options
+on the 30-year T-bond future, American style, premium tick 1/64):
+
+    PYTHONPATH=. python scripts/verify_option_chains.py --parents cme_ozb \
+        --futures data_lake/clean/databento/futures_chain/cme_ext/1d/root=ZB/part-000.parquet \
+        --tick 0.015625 --american OZB \
+        --out data/verification/databento/options_chain/cme_ozb/<date>
 
 Checks
   L1  keys: duplicate (session, raw_symbol); option_type in {C, P}; strike > 0;
@@ -34,6 +42,7 @@ Thresholds are fixed here, before looking at results (SOP: no widening to pass):
 
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import os
@@ -80,6 +89,12 @@ NOARB_WARN, NOARB_FAIL = 1e-3, 1e-2  # violation rate per checked pair
 LB_TICKS = 2
 DF_BAND = 10.0  # all strikes
 AMERICAN = {"ES"}  # quarterly E-mini options: American style (parity is an inequality)
+
+
+def _shown(path: str) -> str:
+    """A path as written to the report: from ``data_lake/`` on, never a local prefix."""
+    i = str(path).find("data_lake/")
+    return str(path)[i:] if i >= 0 else str(path)
 
 
 def fred(series: str) -> pd.Series:
@@ -135,7 +150,7 @@ def load_month(parents: list[str], y: str, m: str) -> pd.DataFrame:
     )
 
 
-def no_arbitrage(d: pd.DataFrame) -> pd.DataFrame:
+def no_arbitrage(d: pd.DataFrame, tick: float = TICK) -> pd.DataFrame:
     """Per-pair violation flags on strike-sorted (session, parent, expiry, type) groups."""
     g = ["session_date", "parent", "expiration", "option_type"]
     d = d.sort_values(g + ["strike"])
@@ -144,11 +159,11 @@ def no_arbitrage(d: pd.DataFrame) -> pd.DataFrame:
     dk, dv = k.diff(), v.diff()
     slope = dv / dk
     sign = np.where(d["option_type"] == "C", 1.0, -1.0)  # calls should fall, puts rise
-    mono = same & (sign * dv > TICK)
-    slope_bad = same & (slope.abs() > 1 + 2 * TICK / dk)
+    mono = same & (sign * dv > tick)
+    slope_bad = same & (slope.abs() > 1 + 2 * tick / dk)
     prev_slope = slope.where(same).shift(1)
     same2 = same & same.shift(1, fill_value=False)
-    convex = same2 & ((slope - prev_slope) < -(2 * TICK / dk + 2 * TICK / dk.shift(1)))
+    convex = same2 & ((slope - prev_slope) < -(2 * tick / dk + 2 * tick / dk.shift(1)))
     return pd.DataFrame(
         {
             "parent": d["parent"],
@@ -200,8 +215,29 @@ def parity(d: pd.DataFrame, band: float = ATM_BAND) -> pd.DataFrame:
     return out[out.df > 0]
 
 
-def main() -> None:
-    parents = sorted(p.name for p in LAKE.iterdir() if p.name.startswith("cme_"))
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument(
+        "--parents",
+        default="cme_e*",
+        help="glob of option parents under the lake (default: the E-mini family)",
+    )
+    ap.add_argument(
+        "--futures", default=str(FUT), help="futures chain of the underlying root"
+    )
+    ap.add_argument("--tick", type=float, default=TICK, help="option premium tick")
+    ap.add_argument(
+        "--american",
+        default=",".join(sorted(AMERICAN)),
+        help="comma list of American-style parents (parity is an inequality)",
+    )
+    ap.add_argument("--out", default=str(OUT), help="report directory")
+    args = ap.parse_args(argv)
+    tick, out = args.tick, Path(args.out)
+    american = {x.strip().upper() for x in args.american.split(",") if x.strip()}
+    parents = sorted(p.name for p in LAKE.glob(args.parents) if p.is_dir())
+    if not parents:
+        raise SystemExit(f"no option parents match {args.parents!r} under {LAKE}")
     months = sorted(
         {
             (f.parent.parent.name[5:], f.parent.name[6:])
@@ -210,7 +246,7 @@ def main() -> None:
         }
     )
     fut = pd.read_parquet(
-        FUT, columns=["session_date", "raw_symbol", "settle"]
+        Path(args.futures), columns=["session_date", "raw_symbol", "settle"]
     ).dropna()
     fut_px = fut.set_index(["session_date", "raw_symbol"])["settle"]
     dff = fred("DFF") / 100
@@ -296,7 +332,7 @@ def main() -> None:
                 (x.settle_available_at.dt.tz_localize(None) < x.session_date).sum()
             )
 
-        na = no_arbitrage(d)
+        na = no_arbitrage(d, tick)
         for p, x in na.groupby("parent"):
             r = per[p]
             r["noarb_pairs"] += int(x.pairs.sum())
@@ -354,9 +390,9 @@ def main() -> None:
                 lb.option_type == "C", lb.fut - lb.strike, lb.strike - lb.fut
             ).clip(min=0)
             disc = np.where(
-                lb.parent.isin(AMERICAN), 1.0, lb["df"]
+                lb.parent.isin(american), 1.0, lb["df"]
             )  # American: immediate exercise bound
-            viol = lb.settle < disc * intrinsic - LB_TICKS * TICK
+            viol = lb.settle < disc * intrinsic - LB_TICKS * tick
             zero_itm = (lb.settle == 0) & (intrinsic > 1)
             for p, x in lb.assign(v=viol, z=zero_itm).groupby("parent"):
                 per[p]["lower_bound_checked"] += len(x)
@@ -370,7 +406,7 @@ def main() -> None:
                     .values.tolist()
                 )
 
-        eu = d[~d.parent.isin(AMERICAN)]
+        eu = d[~d.parent.isin(american)]
         key = ["session_date", "underlying", "expiration", "strike", "option_type"]
         multi = eu[eu.duplicated(key, keep=False)]
         if len(multi):
@@ -413,7 +449,7 @@ def main() -> None:
         }
     worst = vs.reindex(vs.bp.abs().sort_values(ascending=False).index).head(10)
     cross = pd.concat(cross_all, ignore_index=True) if cross_all else pd.DataFrame()
-    cross_bad = cross[(cross.hi - cross.lo) > TICK] if len(cross) else cross
+    cross_bad = cross[(cross.hi - cross.lo) > tick] if len(cross) else cross
     if len(cross_bad):
         examples["cross"] = cross_bad.head(10).astype(str).values.tolist()
 
@@ -429,7 +465,7 @@ def main() -> None:
             )
             if len(same_day_par)
             else None,
-            "note": "same-day expiries settle vs the 15:00 CT fixing, not the daily settle",
+            "note": "same-day expiries are excluded (E-mini: settled vs the 15:00 CT fixing, not the daily settle)",
         },
         "parity_worst": worst[
             [
@@ -465,7 +501,10 @@ def main() -> None:
         },
         "examples": examples,
         "thresholds": {
-            "tick": TICK,
+            "parents": parents,
+            "futures": _shown(args.futures),
+            "american": sorted(american),
+            "tick": tick,
             "lower_bound_tolerance": f"{LB_TICKS} ticks, all-strike DF, same-day expiries excluded (revised after runs 1-2; see header)",
             "atm_band": ATM_BAND,
             "parity_bp_fail": PARITY_BP_FAIL,
@@ -519,10 +558,10 @@ def main() -> None:
         else ("WARN" if "WARN" in status.values() or len(cross_bad) else "PASS")
     )
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "report.json").write_text(json.dumps(f, indent=2, default=str))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(json.dumps(f, indent=2, default=str))
     lines = [
-        f"# Option chains verification — {date.today()}",
+        f"# Option chains verification ({', '.join(parents)}) — {date.today()}",
         "",
         f"**Status: {f['status']}** (rows {f['rows']:,})",
         "",
@@ -532,7 +571,7 @@ def main() -> None:
         for k, v in f.items()
         if k not in ("status", "rows")
     ]
-    (OUT / "report.md").write_text("\n".join(lines) + "\n")
+    (out / "report.md").write_text("\n".join(lines) + "\n")
     print(
         json.dumps(
             {
@@ -546,7 +585,7 @@ def main() -> None:
             default=str,
         )
     )
-    print("report ->", OUT)
+    print("report ->", out)
 
     from alpha_research.quant_data.tracker import record_safely
 
@@ -561,7 +600,7 @@ def main() -> None:
             f"databento/options_chain/cme_{p.lower()}/1d",
             summary,
             status=r["status"],
-            ref=str(OUT / "report.json"),
+            ref=str(out / "report.json"),
         )
 
 

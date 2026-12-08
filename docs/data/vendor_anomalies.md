@@ -119,20 +119,48 @@ the sessions are absent from the chain (reported as WARN by
   (compare month-file hashes against the previous job before replacing the lake).
 - Status: informational — fixed by the vendor (no ticket).
 
-## VA-010 — ICE daily bars a tenth of their price on two days (IFUS MSCI minis, IFLL Euribor)
+---
+
+## VA-010 — A deep in-the-money Treasury option settled at zero (OZBU5 C0110, 2015-06-29)
+
+- Found: 2026-12-08 (DATA-4, verification of `databento/options_chain/cme_ozb/1d`). Dataset
+  GLBX.MDP3, parent OZB.OPT, schema `statistics`.
+- Raw (re-pulled for the fixture): session 2015-06-29 has one settlement record for
+  instrument_id 93333 (OZBU5 C0110, strike 110, underlying ZBU5): ts_recv 2015-06-29
+  23:27:31.516 UTC, ts_ref 2015-06-29, stat_type 3, stat_flags 2 (legacy feed), price
+  0.000000. No other settle follows. ZBU5 settled 150.90625 that day (intrinsic 40.90625);
+  the call settled 40.84375 on 06-30 and 38.84375 on 07-01, and the put at the same strike
+  0.015625 on all three days.
+- Our handling: the pipeline keeps the session's only settle; `scripts/verify_option_chains.py`
+  counts it as `zero_settle_in_the_money` (the only such row in 3,187,999). Research treats a
+  settle below intrinsic as missing. Golden test `TestGoldenOZBU5ZeroSettle`
+  (`tests/fixtures/databento/ozbu5_2015_06_*.csv`).
+- Status: **open; to add to the ticket draft** (the user files tickets).
+
+## VA-011 — No OZB option settlements on two sessions the vendor does not flag (2014-03-11, 2014-03-12)
+
+- Found: 2026-12-08 (DATA-4). Dataset GLBX.MDP3, parent OZB.OPT, schema `statistics`.
+- Raw (parent query, 2014-03-10 12:00 to 2014-03-14 06:00 UTC): settlement records exist for
+  sessions 2014-03-10 (1,596) and 2014-03-13 (1,064), none for 03-11 or 03-12. The job's
+  condition list marks both days available. ZB futures settled both days, and the ES option
+  chains have full rows on both days, so the gap is specific to OZB.
+- Our handling: the two sessions are absent from the chain (never filled). The verifier's
+  calendar check does not see an absent session; it was found by comparing the chain's
+  sessions with the ZB futures sessions.
+- Status: **open; to add to the ticket draft**.
+
+## VA-012 — ICE daily bars a tenth of their price on two days (IFUS MSCI minis, IFLL Euribor)
 
 - Found: 2026-12-08 (DATA-4, goal G77), cleaning the ICE `ohlcv-1d` pull of 2026-12-07 (jobs
   IFUS-20261207-TN3U76X89C, IFLL-20261207-8TYW5A6AFX; continuous c.0–c.2).
 - Every price of the bar is a tenth of the neighbouring days on the same contract, volume normal:
   2021-08-13 MFS c.0 (instrument 5886703: close 237.49, against 2362.10 the day before and 2362.80
   after) and c.1, MME c.0 and c.1; 2024-08-09 I c.0, c.1, c.2 (close 9.6465, against 96.46 and 96.47).
-  Seven bars, exchange publisher only.
+  Seven bars, exchange publisher only (the volume-rank re-pull of the same day carries the same seven bars).
 - Our handling: kind `price_scale` in the clean layer; prices set to NaN, bar kept and logged, never
   rescaled. Golden test `test_price_scale_day_is_nulled_and_never_rescaled`.
 - Status: **open** — not in the ticket draft yet; a ticket goes from the owner's account only on the
   owner's word.
-
----
 
 ## Ticket draft (Databento support)
 

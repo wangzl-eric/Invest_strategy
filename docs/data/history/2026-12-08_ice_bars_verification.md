@@ -8,11 +8,12 @@ the calendar-rank pull; rebuilt the same day after the lead's volume-rank re-pul
 - **Why.** IDEA-067's EDA closed at a pass-probability read of 0.175, on the CME roots alone. These bars widen
   its cross-section with non-US futures.
 - **Who and on what word.** The lead bought both pulls on 2026-12-07, on the owner's word ("你直接拉数据吧，
-  用到50usd 停止"). The night's total was 47.82 USD.
+  用到50usd 停止"). The two ICE pulls cost 22.81 USD; the night's total, with the OZB options
+  chain (DATA-4, #245), was 47.82 USD.
 
 | pull | manifest | roots | ranks | cost |
 |---|---|---|---|---|
-| 1 | `_manifest_20261207T145416.json` | 12 | calendar c.0-c.2 | 37.28 USD |
+| 1 | `_manifest_20261207T145416.json` | 12 | calendar c.0-c.2 | 12.27 USD |
 | 2 | `_manifest_20261207T182208.json` | 9 (all but I, G, C) | volume v.0-v.1 | 10.54 USD |
 
 - **What each pull holds.** Schemas `ohlcv-1d` and `definition`, 2018-12-23 to 2026-12-06, on three venues:
@@ -47,7 +48,7 @@ the calendar-rank pull; rebuilt the same day after the lead's volume-rank re-pul
 | `off_market_trades` | 60,195 | 46,053 | Dropped. See below. |
 | `weekend_bar` | 2,573 | 1,897 | Dropped. These are Sunday-evening opens on G, MFS and MME, which belong to Monday's trade date. |
 | `zero_price_field` | 395 | 244 | The field is set to NaN and the bar kept. |
-| `price_scale` | 11 | 7 | Prices set to NaN and the bar kept, never rescaled. Vendor anomaly VA-010: 2021-08-13 on MFS and MME, 2024-08-09 on I. |
+| `price_scale` | 11 | 7 | Prices set to NaN and the bar kept, never rescaled. Vendor anomaly VA-012: 2021-08-13 on MFS and MME, 2024-08-09 on I. |
 | `price_jump` | 3 | 3 | Kept as information: G 2022-03-09, CT 2022-06-24 in delivery, CC 2026-05-08. |
 | `pull_disagreement`, `ohlc_inconsistent`, `unmapped_instrument`, `expiration_revised`, `rank_order`, `after_expiry` | 0 | 0 | — |
 

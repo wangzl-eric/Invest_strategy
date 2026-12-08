@@ -5,7 +5,7 @@ Never prints the key; it is read from the environment (``DatabentoConfig.from_en
 Paid: it quotes first and aborts if the total exceeds the cap. Never run it without the owner's go.
 
 Runs so far, both by the research lead on the owner's word (2026-12-07, "你直接拉数据吧，用到50usd 停止"):
-    # 12 roots, calendar ranks c.0-c.2 ($37.28)
+    # 12 roots, calendar ranks c.0-c.2 ($12.27)
     DATA_LAKE_ROOT=<lake> PYTHONPATH=. python scripts/pull_ice_bars.py --cap 50
     # 9 roots, volume ranks v.0-v.1 ($10.54): the calendar ranks hold serial months that hardly trade
     DATA_LAKE_ROOT=<lake> PYTHONPATH=. python scripts/pull_ice_bars.py --cap 12.72 --roll v --ranks 2 \\
