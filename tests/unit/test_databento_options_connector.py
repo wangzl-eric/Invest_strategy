@@ -399,6 +399,36 @@ class TestGoldenE1D2024Recycle:
         assert not ch["raw_symbol"].str.startswith("E1DK4").any()
 
 
+class TestGoldenOZBU5ZeroSettle:
+    """Real records (GLBX.MDP3, OZB.OPT, 2015-06-29..07-01; VA-010): on 2015-06-29 the
+    deep in-the-money call OZBU5 C0110 (ZBU5 settled 150.90625, intrinsic 40.9) got a
+    single settlement record, 0.000000 with stat_flags 2 (actual, preliminary), and no
+    final. The pipeline keeps the vendor value; the option-chain verifier counts it as
+    `zero_settle_in_the_money`, and research treats it as missing (below intrinsic)."""
+
+    FIX = Path(__file__).resolve().parents[1] / "fixtures" / "databento"
+
+    def _chain(self):
+        d = pd.read_csv(self.FIX / "ozbu5_2015_06_definition.csv")
+        for c in ("ts_recv", "expiration", "activation"):
+            d[c] = pd.to_datetime(d[c], utc=True, format="ISO8601")
+        s = pd.read_csv(self.FIX / "ozbu5_2015_06_statistics.csv")
+        for c in ("ts_recv", "ts_ref"):
+            s[c] = pd.to_datetime(s[c], utc=True, format="ISO8601")
+        chain, _ = build_option_chain_with_anomalies(
+            s.set_index("ts_recv"), d.set_index("ts_recv")
+        )
+        return chain.set_index(["session_date", "raw_symbol"])["settle"]
+
+    def test_vendor_zero_is_kept_and_neighbours_are_intact(self):
+        st = self._chain()
+        assert st[(pd.Timestamp("2015-06-29"), "OZBU5 C0110")] == 0.0
+        assert st[(pd.Timestamp("2015-06-30"), "OZBU5 C0110")] == 40.84375
+        assert st[(pd.Timestamp("2015-07-01"), "OZBU5 C0110")] == 38.84375
+        for day in ("2015-06-29", "2015-06-30", "2015-07-01"):
+            assert st[(pd.Timestamp(day), "OZBU5 P0110")] == 0.015625
+
+
 def test_recycled_on_expiry_day_old_contract_keeps_the_session():
     defs = pd.DataFrame(
         {

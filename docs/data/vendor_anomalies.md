@@ -121,6 +121,34 @@ the sessions are absent from the chain (reported as WARN by
 
 ---
 
+## VA-010 — A deep in-the-money Treasury option settled at zero (OZBU5 C0110, 2015-06-29)
+
+- Found: 2026-12-08 (DATA-4, verification of `databento/options_chain/cme_ozb/1d`). Dataset
+  GLBX.MDP3, parent OZB.OPT, schema `statistics`.
+- Raw (re-pulled for the fixture): session 2015-06-29 has one settlement record for
+  instrument_id 93333 (OZBU5 C0110, strike 110, underlying ZBU5): ts_recv 2015-06-29
+  23:27:31.516 UTC, ts_ref 2015-06-29, stat_type 3, stat_flags 2 (legacy feed), price
+  0.000000. No other settle follows. ZBU5 settled 150.90625 that day (intrinsic 40.90625);
+  the call settled 40.84375 on 06-30 and 38.84375 on 07-01, and the put at the same strike
+  0.015625 on all three days.
+- Our handling: the pipeline keeps the session's only settle; `scripts/verify_option_chains.py`
+  counts it as `zero_settle_in_the_money` (the only such row in 3,187,999). Research treats a
+  settle below intrinsic as missing. Golden test `TestGoldenOZBU5ZeroSettle`
+  (`tests/fixtures/databento/ozbu5_2015_06_*.csv`).
+- Status: **open; to add to the ticket draft** (the user files tickets).
+
+## VA-011 — No OZB option settlements on two sessions the vendor does not flag (2014-03-11, 2014-03-12)
+
+- Found: 2026-12-08 (DATA-4). Dataset GLBX.MDP3, parent OZB.OPT, schema `statistics`.
+- Raw (parent query, 2014-03-10 12:00 to 2014-03-14 06:00 UTC): settlement records exist for
+  sessions 2014-03-10 (1,596) and 2014-03-13 (1,064), none for 03-11 or 03-12. The job's
+  condition list marks both days available. ZB futures settled both days, and the ES option
+  chains have full rows on both days, so the gap is specific to OZB.
+- Our handling: the two sessions are absent from the chain (never filled). The verifier's
+  calendar check does not see an absent session; it was found by comparing the chain's
+  sessions with the ZB futures sessions.
+- Status: **open; to add to the ticket draft**.
+
 ## Ticket draft (Databento support)
 
 > **Subject:** GLBX.MDP3 statistics — (1) settlement record with wrong ts_ref for CLK0 on 2020-04-20; (2) question on parent-symbology batch semantics with recycled instrument ids

@@ -197,3 +197,37 @@
     - SOMA take-up and the bidder breakdown exist only from 2008-04-07; before that total_accepted includes Fed and foreign add-ons, so offering_amt is the clean public-supply number across the whole history
     - tenor = the sector of the term REMAINING at auction (the regular 2-year auction sometimes reopens an old 5- or 7-year note)
     - results are stamped available 16:00 ET on the auction date, announced quantities 16:00 ET on the announcement date
+
+- dataset: databento/options_chain/cme_ozb/1d   # OZB.OPT, options on the 30-year T-bond future (ZB); not covered by the cme_* E-mini entry above
+  version: ingest 2026-12-08 (jobs GLBX-20261207-NWLF8GDKEA statistics / GLBX-20261207-BAREYTDAAC definition), 3,187,999 rows, 4,157 sessions 2010-06-07..2026-12-04
+  report: data/verification/databento/options_chain/cme_ozb/2026-12-08/report.json
+  status: WARN
+  signed_off_by: owner
+  signed_off_at: 2026-12-08
+  exceptions:
+    - check_id: L1_conflict
+      key: the 9 chain contract-sessions with settle_conflict = True — 7 deep out-of-the-money options 2017-07..2017-10 (final 0.007, then 0.001, kept); OZBZ6 C2200 2016-08-22 (0.001, then 0.0, kept); OZBZ6 P2200 2016-08-22 (0.001, then 49.09375, kept)
+      justification: immaterial — each pair differs by less than one tick (1/64), or the kept value equals intrinsic against ZBZ6's settle of 170.90625 exactly; the later final-actual settle is kept
+      evidence: cme_ozb _anomalies final_conflict rows; docs/data/history/2026-12-08_cme_ozb_options_verification.md
+    - check_id: P3c_zero_in_the_money
+      key: OZBU5 C0110, session 2015-06-29 (settle 0.0, intrinsic 40.9)
+      justification: a zero settle on a deep in-the-money option is a record error; research treats it as missing
+      evidence: docs/data/vendor_anomalies.md VA-010; raw records in tests/fixtures/databento/ozbu5_2015_06_*.csv (TestGoldenOZBU5ZeroSettle)
+    - check_id: L2_missing_sessions
+      key: 2014-03-11 and 2014-03-12 (no OZB settlement records although the vendor marks both days available); 2014-06-12, 2014-09-23, 2014-09-24, 2014-09-25 (vendor-degraded, as in the futures chain)
+      justification: missing sessions, never filled, zeroed or forward-filled
+      evidence: docs/data/vendor_anomalies.md VA-011 and VA-003
+    - check_id: P3b_holiday
+      key: 2015-07-03
+      justification: US holiday on which ZB's settles repeat 07-02's, so the options on ZBZ5 imply a forward exactly 1 point higher; a non-session for parity
+      evidence: report.json P3b worst gap (67.8 bp)
+    - check_id: verifier_parameters
+      key: tick 1/64; American lower bound (settle >= intrinsic - 2 ticks); ZB settles from cme_ext ranks 0-1; same-day expiries excluded from P3b and P3c
+      justification: OZB's own contract terms; the E-mini defaults (tick 0.25, sixteen OZB ticks, and ES futures) would mis-test the chain
+      evidence: scripts/verify_option_chains.py --parents/--futures/--tick/--american; tests/unit/test_verify_option_chains.py
+  notes_for_research:
+    - identify contracts by (underlying, expiration, strike, option_type) — never by instrument_id (recycled)
+    - American exercise makes parity an inequality; take discount factors from parity regressions, not from FRED
+    - contract-sessions with only a theoretical settle are not in the chain (192,820, about 6% of rows, mostly far wings and long-dated expiries)
+    - 14.6% of rows have no ZB settle to compare with (options on ZB contracts beyond ranks 0-1, and 25,516 rows after 2026-10-26, where the ZB chain ends)
+    - settles of 0.001 to 0.007 are nominal values of far out-of-the-money options, below one tick
