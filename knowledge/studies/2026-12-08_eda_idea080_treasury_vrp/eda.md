@@ -274,6 +274,7 @@ One month in 2020 erased five years of the gross edge.
 Recommendation: close
 Reason: The delta-hedged one-month ATM OZB straddle kept +5.4 bp of notional a cycle before costs over 2010–2021 ($t$ 1.24), all of it before 2017, and −2.3 bp net of 1x costs ($t$ −0.51); one COVID cycle pair took 58 cycles of gross carry, and the timing score is refuted (P7-2 $t$ −0.49, P7-3 0.0). Its monthly P&L correlates 0.47 with the E-mini version (IDEA-079) and loses in the same crashes, so it neither earns nor diversifies.
 Concluded: 2026-12-08
+Lead decision: close (lead, 2026-12-08)
 
 The researcher writes the first three lines: exactly one recommendation, a reason in one or two
 sentences, and the date. The research lead writes the decision at the next shift (DX54), as
