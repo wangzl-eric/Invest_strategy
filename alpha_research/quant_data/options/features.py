@@ -56,6 +56,7 @@ import numpy as np
 import pandas as pd
 
 from alpha_research.quant_data import lake, tracker
+from alpha_research.quant_data.options.spec import parents_on
 from alpha_research.quant_data.options.surface import (
     OPTION_COLUMNS,
     SMILE_COLUMNS,
@@ -252,7 +253,9 @@ def build_smiles(
     frames = []
     for lo, hi in _months(start_ts, end_ts):
         t0 = time.time()
-        chain = lake.get_option_chain(None, lo, hi, columns=OPTION_COLUMNS, settings=s)
+        chain = lake.get_option_chain(
+            parents_on(ROOT), lo, hi, columns=OPTION_COLUMNS, settings=s
+        )
         if chain.empty:
             continue
         sm = expiry_smiles(chain, futures, rates)

@@ -140,7 +140,12 @@ def prepare_options(options: pd.DataFrame) -> pd.DataFrame:
         raise KeyError(f"option parents {unknown} missing from parents.yaml")
     d["exercise"] = d["parent"].map(styles)
     expiration = pd.to_datetime(d["expiration"], utc=True)
-    close = session_close(d["reference_date"])
+    # each parent's session closes at its own futures settlement (ES 15:00 CT, ZB 14:00 CT)
+    roots = d["parent"].map({p: s.underlying_root for p, s in load_parents().items()})
+    close = pd.Series(pd.NaT, index=d.index, dtype="datetime64[ns, UTC]")
+    for root in roots.unique():
+        m = roots == root
+        close[m] = session_close(d.loc[m, "reference_date"], root)
     d["T"] = (expiration - close).dt.total_seconds().to_numpy() / (365.0 * 86400.0)
     d["expiration"] = expiration
     return d[(d["T"] >= MIN_T) & (d["T"] <= MAX_T)]
