@@ -1,0 +1,468 @@
+{
+  "dataset": "databento/futures_bars/ice/1d",
+  "run_date": "2026-12-08",
+  "status": "WARN",
+  "fail": [],
+  "warn": [
+    "L2 carry coverage under 0.90 (two distinct traded-cycle contracts with a close, every rank pulled): MFS 0.16 (c+v), MME 0.24 (c+v), R 0.48 (c+v), Z 0.72 (c+v). The rest of the days hold one traded contract with a close in every rank pulled",
+    "L4 zero_price_field 244 bars, prices nulled: CC 43, CT 66, KC 47, MFS 10, MME 14, SB 64",
+    "L4 price_scale 7 bars, prices nulled: I 3, MFS 2, MME 2",
+    "L5 vendor marks dates degraded (of 2,490 calendar dates): IFEU 93, IFLL 171, IFUS 21; bars on those dates are kept, none is missing a key",
+    "L6 CC vs CC=F: median gap 0.0042, daily-change correlation 0.857",
+    "L6 no free independent source for MFS, MME, Z, R, I, SO3, G, C: unchecked against a second source",
+    "Use: the close is the last exchange trade of the UTC day, not a settlement; carry from two traded-cycle contracts on the same date only; not for returns against settle-based series"
+  ],
+  "info": [
+    "L1 the two pulls share 18,748 bars (same contract, same date; 37,496 rows); disagreeing rows 0",
+    "L4 price_jump 3 bars kept (information): 2022-03-09 G c.0 1118.25; 2022-06-24 CT c.0 100.0; 2026-05-08 CC c.0 4225.0",
+    "L4 dropped: off_market_trades 60195 (of which close <= 0: 11649), weekend_bar 2573"
+  ],
+  "manifest_started_at": "2026-12-07T18:27:38.583808+00:00",
+  "files": 40,
+  "rows": 74219,
+  "roots": [
+    "C",
+    "CC",
+    "CT",
+    "G",
+    "I",
+    "KC",
+    "MFS",
+    "MME",
+    "R",
+    "SB",
+    "SO3",
+    "Z"
+  ],
+  "sessions": [
+    "2018-12-26",
+    "2026-12-04"
+  ],
+  "anomalies": {
+    "off_market_trades": 60195,
+    "weekend_bar": 2573,
+    "zero_price_field": 395,
+    "ohlc_inconsistent": 0,
+    "unmapped_instrument": 0,
+    "expiration_revised": 0,
+    "rank_order": 0,
+    "after_expiry": 0,
+    "price_scale": 11,
+    "price_jump": 3,
+    "pull_disagreement": 0
+  },
+  "anomaly_bars": {
+    "off_market_trades": 46053,
+    "weekend_bar": 1897,
+    "zero_price_field": 244,
+    "ohlc_inconsistent": 0,
+    "unmapped_instrument": 0,
+    "expiration_revised": 0,
+    "rank_order": 0,
+    "after_expiry": 0,
+    "price_scale": 7,
+    "price_jump": 3,
+    "pull_disagreement": 0
+  },
+  "rows_by_roll": {
+    "c": 42542,
+    "v": 31677
+  },
+  "pull_overlap": {
+    "rows_in_both_families": 37496,
+    "bars": 18748,
+    "disagreeing_rows": 0
+  },
+  "coverage": {
+    "C": {
+      "days": 2007,
+      "rolls": [
+        "c"
+      ],
+      "carry_ready_days": 2007,
+      "carry_ready_share": 1.0,
+      "carry_ready_share_calendar_only": 1.0,
+      "traded_cycle_front_rank": {
+        "0": 2007
+      },
+      "first": "2018-12-27",
+      "last": "2026-12-04",
+      "c.0": 1.0,
+      "c.1": 1.0,
+      "c.2": 1.0
+    },
+    "CC": {
+      "days": 1998,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 1997,
+      "carry_ready_share": 0.9995,
+      "carry_ready_share_calendar_only": 0.2057,
+      "traded_cycle_front_rank": {
+        "0": 87,
+        "1": 1336,
+        "2": 328
+      },
+      "first": "2018-12-26",
+      "last": "2026-12-04",
+      "c.0": 0.0435,
+      "c.1": 0.6687,
+      "c.2": 0.3699,
+      "v.0": 0.9995,
+      "v.1": 0.9995
+    },
+    "CT": {
+      "days": 1998,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 1996,
+      "carry_ready_share": 0.999,
+      "carry_ready_share_calendar_only": 0.5225,
+      "traded_cycle_front_rank": {
+        "0": 1258,
+        "1": 171,
+        "2": 292
+      },
+      "first": "2018-12-26",
+      "last": "2026-12-04",
+      "c.0": 0.7292,
+      "c.1": 0.5521,
+      "c.2": 0.6682,
+      "v.0": 1.0,
+      "v.1": 0.999
+    },
+    "G": {
+      "days": 2052,
+      "rolls": [
+        "c"
+      ],
+      "carry_ready_days": 2052,
+      "carry_ready_share": 1.0,
+      "carry_ready_share_calendar_only": 1.0,
+      "traded_cycle_front_rank": {
+        "0": 2052
+      },
+      "first": "2018-12-26",
+      "last": "2026-12-04",
+      "c.0": 1.0,
+      "c.1": 1.0,
+      "c.2": 1.0
+    },
+    "I": {
+      "days": 2033,
+      "rolls": [
+        "c"
+      ],
+      "carry_ready_days": 2031,
+      "carry_ready_share": 0.999,
+      "carry_ready_share_calendar_only": 0.999,
+      "traded_cycle_front_rank": {
+        "0": 2032
+      },
+      "first": "2018-12-27",
+      "last": "2026-12-04",
+      "c.0": 0.9995,
+      "c.1": 0.999,
+      "c.2": 0.9926
+    },
+    "KC": {
+      "days": 1998,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 1996,
+      "carry_ready_share": 0.999,
+      "carry_ready_share_calendar_only": 0.1862,
+      "traded_cycle_front_rank": {
+        "0": 123,
+        "1": 1463,
+        "2": 305
+      },
+      "first": "2018-12-26",
+      "last": "2026-12-04",
+      "c.0": 0.0616,
+      "c.1": 0.7322,
+      "c.2": 0.3388,
+      "v.0": 0.999,
+      "v.1": 0.999
+    },
+    "MFS": {
+      "days": 2054,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 337,
+      "carry_ready_share": 0.1641,
+      "carry_ready_share_calendar_only": 0.1344,
+      "traded_cycle_front_rank": {
+        "0": 1765,
+        "1": 150,
+        "2": 137
+      },
+      "first": "2018-12-26",
+      "last": "2026-12-04",
+      "c.0": 0.8593,
+      "c.1": 0.2064,
+      "c.2": 0.0677,
+      "v.0": 0.9995,
+      "v.1": 0.1621
+    },
+    "MME": {
+      "days": 2054,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 497,
+      "carry_ready_share": 0.242,
+      "carry_ready_share_calendar_only": 0.1943,
+      "traded_cycle_front_rank": {
+        "0": 1765,
+        "1": 150,
+        "2": 137
+      },
+      "first": "2018-12-26",
+      "last": "2026-12-04",
+      "c.0": 0.8593,
+      "c.1": 0.2653,
+      "c.2": 0.0691,
+      "v.0": 0.9995,
+      "v.1": 0.2386
+    },
+    "R": {
+      "days": 2006,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 964,
+      "carry_ready_share": 0.4806,
+      "carry_ready_share_calendar_only": 0.011,
+      "traded_cycle_front_rank": {
+        "0": 298,
+        "1": 1074,
+        "2": 490
+      },
+      "first": "2018-12-27",
+      "last": "2026-12-04",
+      "c.0": 0.1486,
+      "c.1": 0.5354,
+      "c.2": 0.2552,
+      "v.0": 1.0,
+      "v.1": 0.4631
+    },
+    "SB": {
+      "days": 1998,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 1996,
+      "carry_ready_share": 0.999,
+      "carry_ready_share_calendar_only": 0.2487,
+      "traded_cycle_front_rank": {
+        "0": 984,
+        "1": 511,
+        "2": 236
+      },
+      "first": "2018-12-26",
+      "last": "2026-12-04",
+      "c.0": 0.4925,
+      "c.1": 0.2558,
+      "c.2": 0.3669,
+      "v.0": 0.999,
+      "v.1": 0.999
+    },
+    "SO3": {
+      "days": 2006,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 1987,
+      "carry_ready_share": 0.9905,
+      "carry_ready_share_calendar_only": 0.2268,
+      "traded_cycle_front_rank": {
+        "0": 760,
+        "1": 740,
+        "2": 461
+      },
+      "first": "2018-12-27",
+      "last": "2026-12-04",
+      "c.0": 0.3789,
+      "c.1": 0.4821,
+      "c.2": 0.4546,
+      "v.0": 0.9721,
+      "v.1": 0.9696
+    },
+    "Z": {
+      "days": 2006,
+      "rolls": [
+        "c",
+        "v"
+      ],
+      "carry_ready_days": 1449,
+      "carry_ready_share": 0.7223,
+      "carry_ready_share_calendar_only": 0.7213,
+      "traded_cycle_front_rank": {
+        "0": 2006
+      },
+      "first": "2018-12-27",
+      "last": "2026-12-04",
+      "c.0": 1.0,
+      "c.1": 0.7129,
+      "c.2": 0.1077,
+      "v.0": 1.0,
+      "v.1": 0.6974
+    }
+  },
+  "traded_cycle": {
+    "C": [
+      "H",
+      "K",
+      "N",
+      "U",
+      "Z"
+    ],
+    "CC": [
+      "H",
+      "K",
+      "N",
+      "U",
+      "Z"
+    ],
+    "CT": [
+      "H",
+      "K",
+      "N",
+      "Z"
+    ],
+    "G": [
+      "F",
+      "G",
+      "H",
+      "J",
+      "K",
+      "M",
+      "N",
+      "Q",
+      "U",
+      "V",
+      "X",
+      "Z"
+    ],
+    "I": [
+      "F",
+      "G",
+      "H",
+      "J",
+      "K",
+      "M",
+      "N",
+      "Q",
+      "U",
+      "V",
+      "X",
+      "Z"
+    ],
+    "KC": [
+      "H",
+      "K",
+      "N",
+      "U",
+      "Z"
+    ],
+    "MFS": [
+      "H",
+      "M",
+      "U",
+      "Z"
+    ],
+    "MME": [
+      "H",
+      "M",
+      "U",
+      "Z"
+    ],
+    "R": [
+      "H",
+      "M",
+      "U",
+      "Z"
+    ],
+    "SB": [
+      "H",
+      "K",
+      "N",
+      "V"
+    ],
+    "SO3": [
+      "H",
+      "M",
+      "U",
+      "Z"
+    ],
+    "Z": [
+      "H",
+      "M",
+      "U",
+      "Z"
+    ]
+  },
+  "cross_check": {
+    "SB": {
+      "ticker": "SB=F",
+      "days": 1996,
+      "median_abs_log_gap": 0.00138,
+      "share_within_1pct": 0.9855,
+      "share_within_3pct": 0.995,
+      "daily_change_corr_same_contract": 0.9511,
+      "days_same_contract": 1963
+    },
+    "KC": {
+      "ticker": "KC=F",
+      "days": 1997,
+      "median_abs_log_gap": 0.00316,
+      "share_within_1pct": 0.8533,
+      "share_within_3pct": 0.9685,
+      "daily_change_corr_same_contract": 0.9057,
+      "days_same_contract": 1787
+    },
+    "CC": {
+      "ticker": "CC=F",
+      "days": 1997,
+      "median_abs_log_gap": 0.00417,
+      "share_within_1pct": 0.7496,
+      "share_within_3pct": 0.9379,
+      "daily_change_corr_same_contract": 0.857,
+      "days_same_contract": 1775
+    },
+    "CT": {
+      "ticker": "CT=F",
+      "days": 1998,
+      "median_abs_log_gap": 0.00175,
+      "share_within_1pct": 0.7412,
+      "share_within_3pct": 0.9274,
+      "daily_change_corr_same_contract": 0.914,
+      "days_same_contract": 1902
+    }
+  },
+  "degraded_dates": {
+    "IFLL-20261207-8TYW5A6AFX": 171,
+    "IFEU-20261207-UH6HCGS9WT": 93,
+    "IFUS-20261207-N9B5U9JK6U": 21,
+    "IFLL-20261207-3TFUJTP9E8": 171,
+    "IFUS-20261207-TN3U76X89C": 21,
+    "IFEU-20261207-XGJK3ML8BA": 93,
+    "IFLL-20261207-85U7WGC4XP": 171,
+    "IFLL-20261207-ESQ8SW6AV5": 171,
+    "IFUS-20261207-SHMAKB8KEQ": 21,
+    "IFUS-20261207-GBNNFDAVE9": 21
+  }
+}

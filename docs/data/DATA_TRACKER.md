@@ -10,7 +10,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 |---|---|---|---|---|
 | `costs/etf_screen_costs` | — | — | — | — |
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
-| `databento/futures_bars/ice/1d` | — | — | — | — |
+| `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 74,219, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | WARN 2026-12-08 | ICE-KI-2, ICE-KI-3, VA-012 |
 | `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, FUT-KI-5, VA-001, VA-003 |
 | `databento/futures_chain/cme_ext/1d` | success 2026-12-06 · rows 357,625, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-6, VA-009 |
 | `databento/futures_chain/cme_fx/1d` | success 2026-12-06 · rows 132,249, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-8 |
@@ -56,13 +56,20 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (20)
+## Open known issues (23)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
   - fix: None planned: the CME plan has lapsed (DX5); trim if the bars are ever re-ingested.
 - **VA-007** (`databento/bars/cme_futures/1m`, vendor, since 2026-10-27) — Doubled 1-minute bar volume on four UTC days (2011-05-09, 2011-11-28, 2013-05-07, 2013-06-04): every bar's volume was exactly 2x in the 2026-10-02 job; re-published correctly in the 2026-10-26 job (OHLC unchanged). 190/196 month files byte-identical; 2011-12 changed hash with no field change.
   - status note: fixed by the vendor (no ticket)
+- **ICE-KI-2** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — The ohlcv-1d close is the last exchange trade of the UTC day, not a settlement; a thin contract may have last traded hours before the next one
+  - workaround: carry from two traded-cycle contracts on the same date only; never returns against settle-based series
+- **ICE-KI-3** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — MFS 0.16, MME 0.24, R 0.48, Z 0.72 carry-ready with every rank pulled: outside the quarterly roll weeks only the front contract trades (MSCI minis and gilt two-contract days cluster in Mar, Jun, Sep, Dec; the FTSE deferred trades a median 14 lots). The volume rank's second contract has no bar on those days, so no further pull adds a close
+  - workaround: read carry for these four only on carry-ready days (roll windows), or from a model (rates less dividends) outside this dataset; Z's deferred close is a thin last trade
+  - fix: none in the data; market structure
+- **VA-012** (`databento/futures_bars/ice/1d`, vendor, since 2026-12-08) — Seven ICE bars a tenth of their price on 2021-08-13 (MFS, MME) and 2024-08-09 (I); nulled as price_scale, never rescaled (numbered VA-010 before the merge with the OZB vendor items)
+  - status note: open, no ticket
 - **FUT-KI-2** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — RTY sessions 2017-07-06/07 precede the CME launch (2017-07-10); no OI; cause of the RTY early-roll flag.
   - workaround: start RTY at 2017-07-10
   - fix: trim pre-launch sessions
@@ -118,6 +125,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 ### 2026-12-08
 
 - `signoff WARN` `databento/options_chain/cme_ozb/1d` — owner sign-off 2026-12-08 ("签收", the answer to the lead's question "OZB 数据按 WARN 签收吗（推荐签收）？") of the 2026-12-08 verification of OZB.OPT, options on the 30-year T-bond future: 3,187,999 rows over 4,157 sessions 2010-06-07 to 2026-12-04, 398 files sha256-checked, record counts equal the jobs'. The verifier reports FAIL on two hard items, accepted as WARN with five exceptions in config/data_exceptions.yaml: 9 settle conflicts (each below one tick or equal to intrinsic), the zero in-the-money settle of OZBU5 C0110 on 2015-06-29 (VA-010, research treats it as missing), the missing sessions 2014-03-11/12 (VA-011) and four vendor-degraded dates, the 2015-07-03 holiday, and the OZB verifier parameters (tick 1/64, American lower bound). No-arbitrage violations 0.011% of 3,149,047 strike pairs; parity against ZB settles median 0.0 bp, 99.994% of 15,854 regressions within 10 bp. ([ref](../../data/verification/databento/options_chain/cme_ozb/2026-12-08/report.json))
+- `vendor` `databento/futures_bars/ice/1d` **VA-012** — Seven ICE bars a tenth of their price on 2021-08-13 (MFS, MME) and 2024-08-09 (I); nulled as price_scale, never rescaled (numbered VA-010 before the merge with the OZB vendor items) ([ref](vendor_anomalies.md))
+- `signoff WARN` `databento/futures_bars/ice/1d` — owner sign-off 2026-12-08 ("都签收", the owner's answer to the lead's list of items waiting on the owner, which named the ICE sign-off of PR #249, after the lead's question "ICE 日线也按 WARN 签收吗（推荐签收）？") of the 2026-12-08 verification of the ICE daily bars: 12 roots (IFUS MFS, MME, SB, KC, CC, CT; IFLL Z, R, I, SO3; IFEU G, C), calendar ranks c.0-c.2 and volume ranks v.0-v.1, 74,219 clean rows over sessions 2018-12-26 to 2026-12-04, 40 raw files sha256-checked. 0 FAIL and 7 WARN, accepted with six exceptions in config/data_exceptions.yaml: carry coverage under 0.90 for MFS, MME, R and Z (ICE-KI-3); 244 zero-price bars nulled; 7 price-scale bars nulled (VA-012); vendor-degraded dates kept (IFEU 93, IFLL 171, IFUS 21); the CC cross-check against CC=F (median gap 0.42%, daily-change correlation 0.857) and eight roots with no free second source; the close is the last trade of the UTC day, not a settlement (ICE-KI-2). Fit for carry from two traded-cycle contracts on the same date; not for returns against settle-based series. ([ref](../../data/verification/databento/futures_bars/ice/2026-12-08/report.json))
 
 ### 2026-12-07
 
@@ -139,6 +148,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `vendor` `databento/options_chain/cme_ozb/1d` **VA-011** — no OZB option settlement records for sessions 2014-03-11 and 2014-03-12, which the vendor marks available (ZB futures and ES options have both days) ([ref](vendor_anomalies.md))
 - `note` `databento/options_chain/cme_ozb/1d` — verification run 2026-12-08: FAIL on two hard items (9 immaterial settle conflicts, 1 zero settle in the money, VA-010); all other checks within their lines (parity vs ZB median 0.0 bp, no-arbitrage 0.011%, lower bounds 0.006%); proposed WARN with five exceptions; not signed off ([ref](history/2026-12-08_cme_ozb_options_verification.md))
 - `note` `databento/futures_bars/ice/1d` — raw pull 2026-12-07 (DATA-4): ohlcv-1d and definition, IFUS (MFS MME SB KC CC CT), IFLL (Z R I SO3), IFEU (G C), continuous c.0-c.2 (calendar roll), 2018-12-23 to 2026-12-06; six batch jobs, every file's SHA-256 checked against the vendor's listing; cost $12.27 of credits. Raw only: no clean layer or verification yet, so not usable for research. Open: second-publisher rows (about 4,508 zero closes at IFUS publisher 98), thin calendar-roll c.0 near expiry (CC, SB, R coverage 86-92% of weekdays) ([ref](../../data_lake/raw/databento/futures_bars/ice/1d/_manifest_20261207T145416.json))
+- `ingest success` `databento/futures_bars/ice/1d` — rows 42,542, sessions 2018-12-26 → 2026-12-04 ([ref](../../data_lake/clean/databento/futures_bars/ice/1d/_ingest_manifest.json))
+- `verify WARN` `databento/futures_bars/ice/1d` — ICE bars 42,542 rows, 12 roots; 0 FAIL, 7 WARN ([ref](../../data/verification/databento/futures_bars/ice/2026-12-08/report.json))
+- `issue` `databento/futures_bars/ice/1d` **ICE-KI-1** — Calendar ranks c.0-c.2 include serial months that hardly trade, so two traded-cycle contracts with a close exist on only 1-72% of days for nine roots (R 0.01, MFS 0.13, KC 0.19, MME 0.19, SO3 0.23, CC 0.23, SB 0.29, CT 0.52, Z 0.72); C, G, I are carry-ready on every day ([ref](history/2026-12-08_ice_bars_verification.md))
+- `issue` `databento/futures_bars/ice/1d` **ICE-KI-2** — The ohlcv-1d close is the last exchange trade of the UTC day, not a settlement; a thin contract may have last traded hours before the next one ([ref](history/2026-12-08_ice_bars_verification.md))
+- `ingest success` `databento/futures_bars/ice/1d` — rows 74,219, sessions 2018-12-26 → 2026-12-04 ([ref](../../data_lake/clean/databento/futures_bars/ice/1d/_ingest_manifest.json))
+- `verify WARN` `databento/futures_bars/ice/1d` — ICE bars 74,219 rows, 12 roots; 0 FAIL, 7 WARN ([ref](../../data/verification/databento/futures_bars/ice/2026-12-08/report.json))
+- `issue` `databento/futures_bars/ice/1d` **ICE-KI-3** — MFS 0.16, MME 0.24, R 0.48, Z 0.72 carry-ready with every rank pulled: outside the quarterly roll weeks only the front contract trades (MSCI minis and gilt two-contract days cluster in Mar, Jun, Sep, Dec; the FTSE deferred trades a median 14 lots). The volume rank's second contract has no bar on those days, so no further pull adds a close ([ref](history/2026-12-08_ice_bars_verification.md))
+- `note` `databento/futures_bars/ice/1d` — Re-ingest 2026-12-08 with both pulls (calendar c.0-c.2, volume v.0-v.1): 136,987 bar records, 74,219 clean rows keyed (date, root, roll, rank); the 18,748 bars present in both pulls agree field by field; 5 of the first ingest's 8 price_jump rows were moves across month-long gaps in a thin calendar-rank series and are under 25% once the volume ranks fill the series; first ingest manifest kept under raw/_manifests/ ([ref](history/2026-12-08_ice_bars_verification.md))
+- `resolve` `databento/futures_bars/ice/1d` **ICE-KI-1** — Volume ranks v.0-v.1 for the nine roots (lead's re-pull, 10.54 USD, 2026-12-07) read with the calendar ranks: carry-ready share now CC 1.00, CT 1.00, KC 1.00, SB 1.00, SO3 0.99 (C, G, I 1.00 as before); MFS, MME, R, Z stay short for a market reason, ICE-KI-3 (docs/data/history/2026-12-08_ice_bars_verification.md)
 
 ### 2026-12-06
 

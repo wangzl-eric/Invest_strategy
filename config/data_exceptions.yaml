@@ -231,3 +231,39 @@
     - contract-sessions with only a theoretical settle are not in the chain (192,820, about 6% of rows, mostly far wings and long-dated expiries)
     - 14.6% of rows have no ZB settle to compare with (options on ZB contracts beyond ranks 0-1, and 25,516 rows after 2026-10-26, where the ZB chain ends)
     - settles of 0.001 to 0.007 are nominal values of far out-of-the-money options, below one tick
+
+- dataset: databento/futures_bars/ice/1d   # ICE daily bars (ohlcv-1d), 12 roots; continuous calendar ranks c.0-c.2 and volume ranks v.0-v.1
+  version: ingest 2026-12-08 (2026-12-07T18:27Z; both pulls of 2026-12-07, calendar and volume ranks), 74,219 clean rows, 12 roots (IFUS MFS, MME, SB, KC, CC, CT; IFLL Z, R, I, SO3; IFEU G, C), sessions 2018-12-26..2026-12-04, 40 raw files
+  report: data/verification/databento/futures_bars/ice/2026-12-08/report.json
+  status: WARN
+  signed_off_by: owner
+  signed_off_at: 2026-12-08
+  exceptions:
+    - check_id: L2_carry_coverage
+      key: MFS 0.16, MME 0.24, R 0.48, Z 0.72 of trading days carry-ready (two distinct traded-cycle contracts with a close, every rank pulled)
+      justification: outside the quarterly cycle these contracts hardly trade; carry is formed only on days with two traded-cycle closes and the other days are missing, never filled; C, G, I, CC, CT, KC, SB and SO3 are carry-ready on every day
+      evidence: report.json coverage; docs/data/DATA_TRACKER.md ICE-KI-3; docs/data/history/2026-12-08_ice_bars_verification.md
+    - check_id: L4_zero_price_field
+      key: 244 bars with a zero price field (CC 43, CT 66, KC 47, MFS 10, MME 14, SB 64)
+      justification: a zero price is a record error; its prices are nulled, never filled
+      evidence: report.json anomalies zero_price_field; tests/fixtures/databento/ice/ice_sb_zero_price_20220518_*.csv (tests/unit/test_ice_bars.py)
+    - check_id: L4_price_scale
+      key: 7 bars at a tenth of their price (MFS and MME 2021-08-13, I 2024-08-09)
+      justification: a vendor scale error; prices nulled, never rescaled
+      evidence: docs/data/vendor_anomalies.md VA-012; tests/fixtures/databento/ice/ice_mfs_price_scale_20210813_*.csv
+    - check_id: L5_vendor_degraded
+      key: vendor-degraded dates out of 2,490 calendar dates (IFEU 93, IFLL 171, IFUS 21)
+      justification: bars on those dates are kept; none is missing a key, and the two pulls agree on every shared bar
+      evidence: report.json degraded_dates
+    - check_id: L6_cross_check
+      key: CC against Yahoo CC=F (median gap 0.42%, daily-change correlation 0.857, under the 0.9 line); MFS, MME, Z, R, I, SO3, G and C have no free second source
+      justification: ours is the last trade of the UTC day and Yahoo's a settle, rolled on different days, so a gap is expected; SB, KC and CT match within 0.14-0.32% median (correlation 0.91-0.95); eight roots stay unchecked against a second source and are named as such
+      evidence: report.json cross_check
+    - check_id: use_close_is_last_trade
+      key: the ohlcv-1d close (every root, every rank)
+      justification: the close is the last exchange trade of the UTC day, not a settlement; a thin contract's last trade can be hours older than the next contract's
+      evidence: docs/data/DATA_TRACKER.md ICE-KI-2
+  notes_for_research:
+    - fit for carry from two traded-cycle contracts on the same date only; not for returns against settle-based series (CME settles, FRED)
+    - identify contracts by (root, expiration), never by instrument_id
+    - the volume ranks v.0-v.1 pair the traded-cycle months on days when the calendar ranks hold only serial months (KC 2023-02-27..03-01 golden test)

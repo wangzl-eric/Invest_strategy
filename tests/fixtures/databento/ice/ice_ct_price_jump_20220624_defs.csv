@@ -1,0 +1,3 @@
+ts_event,instrument_id,raw_symbol,expiration,currency,unit_of_measure_qty,min_price_increment,symbol
+2021-12-17 00:00:00+00:00,6122244,CT  FMN0022!,2022-07-07 00:00:00+00:00,USX,50000.0,0.01,CT.c.2
+2022-05-06 00:00:00+00:00,6192760,CT  FMV0022!,2022-10-07 00:00:00+00:00,USX,50000.0,0.01,CT.c.2
