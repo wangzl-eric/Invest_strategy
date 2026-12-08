@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "spec_path": "alpha_research/research/signals/auction_cycle_ts_idea074_rs3/signal.yaml",
+  "spec_kind": "signal",
+  "spec_id": "auction_cycle_ts_idea074_rs3",
+  "spec_hash": "8d054bd3c7f86443116e1c36f338d03dcee1a64637970688dbc2e77560342eb8",
+  "test": "screen",
+  "scope": "time_series",
+  "n_names": 4,
+  "asset_class": "etf",
+  "universe": "track_a",
+  "universe_note": "Date-clustered breadth, as for the set-2 spec: 22,677 ETF-days on 4,828 training dates, near track_a's implied breadth (about 5,350 dates). The table plants a slow score and does not see this score's turnover. The spec's power_check.py (real screen battery under rule set 3, SIMULATED returns, 200 paths per IC) gives PASS 0.37 at IC 0.03 (band turnover 85.1 a year, each ETF 2 bp; spanning gate 0.465, half-life gate 0.72; set 2 at 5 bp: 0.01); read that number before granting a slot.",
+  "expected_ic": 0.03,
+  "ic_source": "IDEA-074 EDA sections 6-7 (ledger rows 32-34, training data to 2021-12-31): P7-2 level-neutral IC 0.037 (2002-2021) and P7-3 0.030 (2015-2021, after the primary-dealer share fell); central 0.03 as in the set-2 spec (G65, the lead's instruction); P7-1's 0.049 (raw, within ETF) not used",
+  "n_trials": 11,
+  "pass_probability": 0.275,
+  "gate_rules": 3,
+  "source": "rule_set_3_table",
+  "method": "UP-29 rule set 3 screen table, track_a, time_series: power_n7 at IC 0.03 = 0.275 (linear between studied ICs); n_trials 11 is past the largest studied count (7), so power_n7 overstates power",
+  "power_table_sha256": "14183218c3987614d3483cc895ff3cdf7bc6fa2526062c099f6f2777cc803c6d",
+  "written_at": "2026-12-08T04:41:35.729261Z",
+  "written_by": "6e174f9d-7de0-4da0-aae8-a6484147b96c"
+}
