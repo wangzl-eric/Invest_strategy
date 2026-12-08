@@ -1,0 +1,156 @@
+{
+ "signoff_used": [
+  "Verification(dataset='databento/futures_bars/ice/1d', status='WARN', ts='2026-12-08T03:50:53+00:00', ref='data/verification/databento/futures_bars/ice/2026-12-08/report.json')"
+ ],
+ "months_T_w": 173,
+ "months_with_ice": 71,
+ "first_month_with_ice": "2019-11",
+ "roots_in_w": {
+  "cme": 31,
+  "ice": [
+   "G",
+   "C",
+   "CC",
+   "KC",
+   "CT",
+   "I",
+   "SO3"
+  ]
+ },
+ "roots_per_month_with_ice_median": 37.0,
+ "rates_class_months": 70,
+ "k_rule": {
+  "k": 1.244,
+  "bets_cme_ice": 13.888,
+  "bets_cme": 11.16,
+  "weeks": 158,
+  "weeks_cme": 158,
+  "first": "2019-01-02",
+  "last": "2022-01-05"
+ },
+ "power_rule": {
+  "bets_recorded_cme": 13.44,
+  "bets_months_with_ice": 16.73,
+  "bet_months": 2558.4,
+  "table_periods": 257,
+  "bets_equivalent": 9.95,
+  "table": "equity12",
+  "theme104_needs": 10.49
+ },
+ "per_root": {
+  "G": {
+   "class": "energy",
+   "carry_days": 1706,
+   "carry_months": 81,
+   "scored_months": 71,
+   "first_scored": "2019-11",
+   "share_to_2021_12": 0.366
+  },
+  "C": {
+   "class": "agriculture",
+   "carry_days": 1707,
+   "carry_months": 81,
+   "scored_months": 71,
+   "first_scored": "2019-11",
+   "share_to_2021_12": 0.366
+  },
+  "CC": {
+   "class": "agriculture",
+   "carry_days": 1658,
+   "carry_months": 81,
+   "scored_months": 71,
+   "first_scored": "2019-11",
+   "share_to_2021_12": 0.366
+  },
+  "KC": {
+   "class": "agriculture",
+   "carry_days": 1653,
+   "carry_months": 81,
+   "scored_months": 71,
+   "first_scored": "2019-11",
+   "share_to_2021_12": 0.366
+  },
+  "SB": {
+   "class": "agriculture",
+   "carry_days": 1151,
+   "carry_months": 53,
+   "scored_months": 0,
+   "first_scored": null,
+   "share_to_2021_12": null
+  },
+  "CT": {
+   "class": "agriculture",
+   "carry_days": 1496,
+   "carry_months": 62,
+   "scored_months": 12,
+   "first_scored": "2024-04",
+   "share_to_2021_12": 0.0
+  },
+  "Z": {
+   "class": "equity",
+   "carry_days": 831,
+   "carry_months": 14,
+   "scored_months": 0,
+   "first_scored": null,
+   "share_to_2021_12": null
+  },
+  "MFS": {
+   "class": "equity",
+   "carry_days": 9,
+   "carry_months": 0,
+   "scored_months": 0,
+   "first_scored": null,
+   "share_to_2021_12": null
+  },
+  "MME": {
+   "class": "equity",
+   "carry_days": 39,
+   "carry_months": 0,
+   "scored_months": 0,
+   "first_scored": null,
+   "share_to_2021_12": null
+  },
+  "R": {
+   "class": "rates",
+   "carry_days": 361,
+   "carry_months": 3,
+   "scored_months": 0,
+   "first_scored": null,
+   "share_to_2021_12": null
+  },
+  "I": {
+   "class": "rates",
+   "carry_days": 1718,
+   "carry_months": 81,
+   "scored_months": 70,
+   "first_scored": "2019-12",
+   "share_to_2021_12": 0.357
+  },
+  "SO3": {
+   "class": "rates",
+   "carry_days": 1683,
+   "carry_months": 80,
+   "scored_months": 70,
+   "first_scored": "2019-12",
+   "share_to_2021_12": 0.357
+  }
+ },
+ "k_leave_one_out": {
+  "G": 1.239,
+  "C": 1.275,
+  "CC": 1.264,
+  "KC": 1.173,
+  "CT": 1.183,
+  "I": 1.177,
+  "SO3": 1.177
+ },
+ "k_weeks_to_2025_09": {
+  "k": 1.172,
+  "bets_cme_ice": 15.516,
+  "bets_cme": 13.244,
+  "weeks": 353,
+  "weeks_cme": 353,
+  "first": "2019-01-02",
+  "last": "2025-10-01"
+ }
+}

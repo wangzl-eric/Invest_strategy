@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-08: RF-TEAM G82 (researcher ml-lit-basis) — IDEA-067 power read again with the ICE roots (signed off DX96): seven score, bets 16.73 from 2019-11, scaled 9.95 < 10.49, read stays 0.175; recommend close (stays closed)
 # 2026-12-08: RF-TEAM G84 (researcher event-flows) — recorded screen of IDEA-074 under rule set 3 (auction_cycle_ts_idea074_rs3, 8d054bd3c7f8, slot 1 of week 2026-12-07): FAIL (IC 0.016 t 2.07, BH p 0.035; baselines joint α t 0.46 and half-life 0.7 fail); card screened-fail
 # 2026-12-08: RF-TEAM G81 (researcher event-flows) — IDEA-074 spec written again under screen rule set 3 (gate_rules 3, n_trials 11): set-3 cost-aware pass probability 0.37 at the prior (set 2 at 5 bp: 0.01); pre-check run; no screen; IDEA-082 to graveyard (lead decision)
 # 2026-12-08: RF-TEAM G80 (researcher event-flows) — IDEA-082 ES straddle expiring on a scheduled release day (owner ask): card, EDA plan before data, EDA concluded (recommendation close: alpha after ES +3.6 bp/event net t 0.96, +6.6 bp over ordinary days t 1.45; 2017-2021 -0.6 bp); 2 looks spent (ledger 44-45), no trial; IDEA-080 and IDEA-081 to graveyard (lead decisions)
@@ -4219,3 +4220,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Reopen paths: ICE breadth once the owner signs off G77's bars (the lead decides whether IDEA-067's power is read again; nine roots need a volume-rank re-pull quoted at 10.54 USD; bought 2026-12-08, see the G77 PR), or about 28 more months of history (needs the exploratory cutoff moved, the owner's call). No trial spent in the theme.
 - Files: `alpha_research/research/themes/futures-premia/{theme.yaml, close_memo.md, share_report.md, figures/}`
 - Status: COMPLETE (final level; `lead deliverable --theme futures-premia --level final` exit 0)
+
+### 2026-12-08 — RF-TEAM G82: IDEA-067 power read with the ICE breadth (researcher ml-lit-basis)
+- Plan addendum §2d (ICE roots and classes, ICE carry from two ICE closes of one date with a 30-day deadline, front-contract returns from ICE closes only, the bets rule k and $B_{eq} = \sum_t B_t / 257$, the CME-ICE mix, the decision rule) committed and pushed in 7240be8 before any ICE value was computed.
+- Seven ICE roots score (G, C, CC, KC, I, SO3 from 2019-11; CT from 2024-04); SB, Z, R, MFS, MME never reach 10 of 12 carry months. Rates class back with I, SO3, ZQ.
+- k = 13.89 / 11.16 = 1.24 on 158 common weeks (2019-01 to 2022-01); bets 16.73 in 71 months; $B_{eq}$ = (13.44 x 102 + 16.73 x 71)/257 = 9.95 < 10.49 (10.44 with all 12 ICE roots in every month). Read `equity12` 0.175 under rule set 2 (the G66 table); 0.075 under rule set 3.
+- Recommendation: close (the card stays closed). Reopens after about nine more scored months at this breadth (exploratory cutoff past 2025-09, owner's call) and a free live source (G9).
+- Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/{eda_plan.md, checks.py, eda.md, g82_report.json, study.yaml}`, `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`, this tracker
+- Status: COMPLETE (study level; no P7 look, no trial)
