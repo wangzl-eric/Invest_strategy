@@ -10,10 +10,11 @@
 # 2026-12-08: IDEA-080 added by researcher afml-etf-meta (plan goal G78, the owner's ask): Treasury variance risk premium on OZB options.
 # 2026-12-08: IDEA-082 added by researcher event-flows (plan goal G80, the owner's ask): the ES straddle expiring on a scheduled release day; IDEA-081 closed by the lead.
 # 2026-12-08: IDEA-074's spec written again under screen rule set 3 by researcher event-flows (plan goal G81, DX96); IDEA-080, IDEA-081 and IDEA-082 closed by the lead.
+# 2026-12-08: theme closed by researcher event-flows (plan goal G85, the lead's stop): close_memo.md and share_report.md; IDEA-075 closed by the lead after G83.
 # Check: python -m alpha_research.lead deliverable --theme event-flows --level final
 theme: event-flows
 researcher: event-flows
 opened: 2026-12-07
-status: open  # open | closed
-outcome: ""  # proposal | closed, set with the final deliverable
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable (G85, 2026-12-08)
 cards: [IDEA-074, IDEA-075, IDEA-076, IDEA-077, IDEA-079, IDEA-080, IDEA-081, IDEA-082]

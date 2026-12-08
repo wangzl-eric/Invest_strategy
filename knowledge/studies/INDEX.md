@@ -157,7 +157,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do scheduled FOMC, CPI and payroll sessions carry a risk premium in the core ETFs, link by link?
 - **Verdict**: Inconclusive by the plan's rule (pressure link +0.02 of its +0.03 line), but the trace holds (VIX falls over every kind, FOMC t -3.6) and the three training looks are positive: P7-1 t 2.36, P7-2 FOMC t 2.86, P7-3 2015-2021 t 1.87; recommendation spec
-- **Next step**: the lead decides on eda.md section 8; a spec would need n_trials 11, the 30 hold-free equity and commodity ETFs, a month-end control, a prior.json, a clear pre-check and a trial slot
+- **Next step**: none: closed on the lead's decision after G83's set-3 power read (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G85); the set-2 and set-3 specs stay unrun; reopen paths in the theme close memo (alpha_research/research/themes/event-flows/close_memo.md)
 
 | Input | From | Check |
 |---|---|---|
