@@ -344,7 +344,7 @@ panel the addendum named.
 
 *2026-12-08, researcher `ml-lit-basis`, goal G82. Rule: plan §2d, pushed in 7240be8 before any ICE carry, return or
 score was computed. Code: `g82`, `g82_report` in [checks.py](checks.py); results in
-[g82_report.json](g82_report.json). Data: the ICE clean layer, read after `research.check_verified` returned the
+[g82_report.json](g82_report.json), rebuilt by `PYTHONPATH=. python <this folder>/checks.py`. Data: the ICE clean layer, read after `research.check_verified` returned the
 owner's WARN sign-off (2026-12-08). Power only: no P7 look, no row pairs a score with a later return.*
 
 **Which ICE roots score (each over its own history, from 2018-12-26).**

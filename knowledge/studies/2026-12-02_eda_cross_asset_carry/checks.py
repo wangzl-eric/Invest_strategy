@@ -892,3 +892,10 @@ def g82_report(ctx) -> dict:
             key: (_r(v, 3) if isinstance(v, float) else v) for key, v in k_long.items()
         },
     }
+
+
+if __name__ == "__main__":
+    # G82: PYTHONPATH=. python knowledge/studies/2026-12-02_eda_cross_asset_carry/checks.py
+    (HERE / "g82_report.json").write_text(
+        json.dumps(g82_report(build_context()), indent=1, default=str) + "\n"
+    )
