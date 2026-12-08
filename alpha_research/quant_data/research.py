@@ -444,12 +444,12 @@ def _futures_returns_inputs(ids: Sequence[str]) -> tuple[str, ...]:
 
 def _option_feature_inputs(ids: Sequence[str]) -> tuple[str, ...]:
     """The signed-off inputs of the IV build (its manifest ``inputs``)."""
-    from alpha_research.quant_data.options.spec import load_parents
+    from alpha_research.quant_data.options.spec import get_parent, parents_on
 
     if not ids:
         return ()
     chains = [
-        f"databento/options_chain/{p.universe}/1d" for p in load_parents().values()
+        f"databento/options_chain/{get_parent(p).universe}/1d" for p in parents_on("ES")
     ]
     return ("databento/futures_chain/cme/1d", "fred/macro/global/native", *chains)
 
