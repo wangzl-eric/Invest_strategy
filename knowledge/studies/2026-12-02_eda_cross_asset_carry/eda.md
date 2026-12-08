@@ -427,4 +427,4 @@ need a free live source for the futures (G9).
 Recommendation: close
 Reason: with the seven ICE roots that score (gasoil, both cocoas, coffee, Euribor, SONIA from 2019-11; cotton from 2024-04) the within-class bets rise by k = 1.24 to 16.73 in the 71 months from 2019-11, but scaled to the tables' 257 periods the bets are 9.95, under theme104's 10.49 (10.44 even with all 12 ICE roots in every month), so the read stays equity12's 0.175 under the rule set of the G66 read (0.075 under rule set 3, current for a new spec), under the 0.20 line; the card stays closed and reopens after about nine more scored months at this breadth (the exploratory cutoff moved past 2025-09, the owner's call) and a free live source (G9).
 Concluded: 2026-12-08
-Lead decision: pending
+Lead decision: close (lead, 2026-12-08)
