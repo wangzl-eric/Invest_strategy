@@ -2,7 +2,7 @@ id: 2026-12-08_eda_idea082_event_straddle
 date: 2026-12-08
 title: "EDA: IDEA-082 the ES straddle that expires on a scheduled release day"
 question: "Does the delta-hedged ES straddle that expires on a scheduled NFP, CPI or FOMC day, sold at the prior settle, earn after the ES return and after costs, and more than on an ordinary expiry day, with the tail shown beside Sharpe?"
-status: active
+status: complete
 kind: eda
 card: IDEA-082
 data_cutoff: 2025-09-30
@@ -26,7 +26,7 @@ inputs:
   - name: VIXCLS (read PIT)
     dataset: fred/macro/global/native
     check: signed-off
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-082]
-verdict: ""
-next_step: "EDA plan committed before any data run; build the event and ordinary-day straddles, then the chain checks, the panels and the power read at the prior; each look runs only if its power read clears 0.20"
+verdict: "Inconclusive at this power, recommendation close: the release day is priced richer (+5.8 vol points over ordinary expiry days on 82% of events; implied vol falls after the release) but the short hedged straddle keeps +3.6 bp per event of alpha after the ES return net of 1x (t 0.96, p 0.17, P7-1, ledger 44) and +6.6 bp over an ordinary expiry day (t 1.45, p 0.074, P7-2, ledger 45); +9.4 bp net in 2010-2016 (all of it 2010-2011), -0.6 bp in 2017-2021, +0.6 bp at 2x; two looks spent, one slot left unspent"
+next_step: "lead decision (DX54) on eda.md section 8: recommendation close; reopening needs the options P&L model and a written reason for the post-2021 premium (holdout), or SPX/XSP or VIX futures data on the owner's word"
