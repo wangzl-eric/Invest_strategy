@@ -10,6 +10,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 |---|---|---|---|---|
 | `costs/etf_screen_costs` | — | — | — | — |
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
+| `databento/futures_bars/ice/1d` | — | — | — | — |
 | `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, FUT-KI-5, VA-001, VA-003 |
 | `databento/futures_chain/cme_ext/1d` | success 2026-12-06 · rows 357,625, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-6, VA-009 |
 | `databento/futures_chain/cme_fx/1d` | success 2026-12-06 · rows 132,249, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-8 |
@@ -39,6 +40,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew2/1d` | success 2026-10-26 · rows 28,340, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_ew3/1d` | success 2026-10-26 · rows 204,758, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-26 · rows 29,714, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
+| `databento/options_chain/cme_ozb/1d` | success 2026-12-07 · rows 3,187,999, sessions 2010-06 → 2026-12 | FAIL 2026-12-07 | WARN 2026-12-08 | VA-010, VA-011 |
 | `eia/futures_chain/nymex_energy_nearby/1d` | success 2026-11-16 · rows 121,719, sessions 1980-01-02 → 2024-04-05 | WARN 2026-11-16 | WARN 2026-11-16 | — |
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
@@ -54,7 +56,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
-## Open known issues (18)
+## Open known issues (20)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -87,6 +89,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: in ticket draft, user to submit
 - **VA-005** (`databento/options_chain/cme_es/1d`, vendor, since 2026-09-29) — Erroneous 'final' option settlements on 2016-08-22 (0.05) and 2024-02-01 (0.02); handled by preliminary corroboration.
   - status note: in ticket draft, user to submit
+- **VA-010** (`databento/options_chain/cme_ozb/1d`, vendor, since 2026-12-07) — OZBU5 C0110 settled 0.000000 on 2015-06-29 (one record, no final) while ZBU5 settled 150.90625: a deep in-the-money call at zero
+  - workaround: research treats a settle below intrinsic as missing; the verifier counts it as zero_settle_in_the_money; golden test TestGoldenOZBU5ZeroSettle
+  - status note: open; seen 2026-12-08 in the OZB verification; to add to the ticket draft
+- **VA-011** (`databento/options_chain/cme_ozb/1d`, vendor, since 2026-12-07) — no OZB option settlement records for sessions 2014-03-11 and 2014-03-12, which the vendor marks available (ZB futures and ES options have both days)
+  - workaround: both sessions are absent from the chain and never filled; research treats them as missing
+  - status note: open; seen 2026-12-08 in the OZB verification; to add to the ticket draft
 - **RANGE-KI-1** (`features/futures/range_vol/cme/1d`, issue, since 2026-11-01) — Held contract has no 1-minute bars on some sessions: the bars cover the three nearest expiries (c.0-c.2) and serial months can sit in front of the held active month (FUT-KI-4). Sessions without bars: GC 876, HG 1040, SI 1101, ZS 404, SR3 1235, ZQ 139, SDA 253 (others 0-7). Those rows are NaN. ZQ, SR3 and SDA are also too thin in the day session (under 60 traded minutes on most sessions).
   - workaround: Rows stay NaN, never filled from a thinner contract. Complete roots: CL, NG, ES, NQ, RTY, ZN, ZC, ZW. Check coverage before using GC, HG, SI, ZS; do not use ZQ, SR3, SDA. Cannot be re-pulled: the CME plan ended 2026-10-26.
 - **FRED-KI-1** (`fred/macro/global/native`, issue, since 2026-10-18) — ICE BofA OAS series (BAMLH0A0HYM2 high yield, BAMLC0A0CM investment grade) are served on FRED as a rolling ~3-year window only (first observation 2023-10-17) under ICE licensing; history before that is not available from FRED. sector_rotation_v1 (retired) used BAMLH0A0HYM2.
@@ -107,6 +115,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-12-08
+
+- `signoff WARN` `databento/options_chain/cme_ozb/1d` — owner sign-off 2026-12-08 ("签收", the answer to the lead's question "OZB 数据按 WARN 签收吗（推荐签收）？") of the 2026-12-08 verification of OZB.OPT, options on the 30-year T-bond future: 3,187,999 rows over 4,157 sessions 2010-06-07 to 2026-12-04, 398 files sha256-checked, record counts equal the jobs'. The verifier reports FAIL on two hard items, accepted as WARN with five exceptions in config/data_exceptions.yaml: 9 settle conflicts (each below one tick or equal to intrinsic), the zero in-the-money settle of OZBU5 C0110 on 2015-06-29 (VA-010, research treats it as missing), the missing sessions 2014-03-11/12 (VA-011) and four vendor-degraded dates, the 2015-07-03 holiday, and the OZB verifier parameters (tick 1/64, American lower bound). No-arbitrage violations 0.011% of 3,149,047 strike pairs; parity against ZB settles median 0.0 bp, 99.994% of 15,854 regressions within 10 bp. ([ref](../../data/verification/databento/options_chain/cme_ozb/2026-12-08/report.json))
+
 ### 2026-12-07
 
 - `signoff WARN` `databento/futures_chain/cme_ext/1d` — owner sign-off 2026-12-07 ("两份数据都签收") of the 2026-12-07 verification (WARN, no FAIL): 29 CME roots, 357,625 rows, 2010-06-07 to 2026-10-26. 0 duplicate keys, 0 sentinels, no roll before expiry; Yahoo front settle within 0.5% on 99.8% or more of days on 28 roots (EMD has no Yahoo series); EIA HO/RB match 100% on the same calendar; every expired contract on its last-trade rule after the spec fixes (FUT-KI-6). WARNs as in the report: NaN settles on 9 roots (at most 12 rows), 7 moves over 25% outside rates, vendor-degraded dates. Narrative docs/data/history/2026-12-07_cme_extension_verification.md (G56, DATA-3, PR #222). ([ref](../../data/verification/databento/futures_chain/cme_ext/2026-12-07/report.json))
@@ -121,6 +133,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `note` `issuers/etf_median_spread/us/snapshot` — G70 snapshot of the issuers' published 30-day median bid/ask spreads (SEC rule 6c-11) for the 114 lake ETFs, read from free fund pages on 2026-12-07: iShares 56 and SPDR 22 (both rounded to 0.01%), Vanguard 1 (0.001%); 35 tickers of other issuers not read. Values as of 2026-12-04 (iShares, Vanguard) and the SPDR page date 2026-12-06. Research snapshot in the theme folder, not a lake dataset; median 2 bp, 30 of 79 at 1 bp or less. ([ref](../../alpha_research/research/themes/event-flows/g70_costs/issuer_spreads_20261207.csv))
 - `note` `yfinance/bars/etf_us/1d` — G70 finding: the daily OHLC cannot measure ETF spreads near 1 bp. Abdi-Ranaldo (2017) and Corwin-Schultz (2012) on these bars read 13.6x and 11.4x the issuers' published median spreads (79 ETFs, 2025 bars; rank correlation 0.19 and 0.24); on simulated days with no spread they read about 0.2x and 0.4x the daily volatility. Prices are raw (unadjusted), so the one-cent tick is usable: 1 cent / price is 0.95x the published spread at the median. ([ref](../../alpha_research/research/themes/event-flows/g70_costs/costs_g70.json))
 - `note` `costs/etf_screen_costs` — UP-29 (DX95): dated per-ETF one-way cost table for screen rule set 3, alpha_research/backtests/costs/tables/etf_screen_costs_20261207.csv: 114 lake ETFs, spread = issuer's published 30-day median for 79 (as of 2026-12-04..06), G70 regression spread for 35, never below one tick; reference price = 2025 mean close; built from G70's outputs (PR #237) by screen_costs build. Refresh once a year from the issuers' pages as a new dated file and a note here. ([ref](../plans/2026-12-07_screen_rule_set_3_design.md))
+- `ingest success` `databento/options_chain/cme_ozb/1d` — rows 3,187,999, sessions 2010-06 → 2026-12 ([ref](../../data_lake/clean/databento/options_chain/cme_ozb/1d/_ingest_manifest.json))
+- `verify FAIL` `databento/options_chain/cme_ozb/1d` — rows 3,187,999; no-arb violation rate 0.01%; lower-bound 0.01%; parity median 0.0 bp vs futures ([ref](../../data/verification/databento/options_chain/cme_ozb/2026-12-08/report.json))
+- `vendor` `databento/options_chain/cme_ozb/1d` **VA-010** — OZBU5 C0110 settled 0.000000 on 2015-06-29 (one record, no final) while ZBU5 settled 150.90625: a deep in-the-money call at zero ([ref](vendor_anomalies.md))
+- `vendor` `databento/options_chain/cme_ozb/1d` **VA-011** — no OZB option settlement records for sessions 2014-03-11 and 2014-03-12, which the vendor marks available (ZB futures and ES options have both days) ([ref](vendor_anomalies.md))
+- `note` `databento/options_chain/cme_ozb/1d` — verification run 2026-12-08: FAIL on two hard items (9 immaterial settle conflicts, 1 zero settle in the money, VA-010); all other checks within their lines (parity vs ZB median 0.0 bp, no-arbitrage 0.011%, lower bounds 0.006%); proposed WARN with five exceptions; not signed off ([ref](history/2026-12-08_cme_ozb_options_verification.md))
+- `note` `databento/futures_bars/ice/1d` — raw pull 2026-12-07 (DATA-4): ohlcv-1d and definition, IFUS (MFS MME SB KC CC CT), IFLL (Z R I SO3), IFEU (G C), continuous c.0-c.2 (calendar roll), 2018-12-23 to 2026-12-06; six batch jobs, every file's SHA-256 checked against the vendor's listing; cost $12.27 of credits. Raw only: no clean layer or verification yet, so not usable for research. Open: second-publisher rows (about 4,508 zero closes at IFUS publisher 98), thin calendar-roll c.0 near expiry (CC, SB, R coverage 86-92% of weekdays) ([ref](../../data_lake/raw/databento/futures_bars/ice/1d/_manifest_20261207T145416.json))
 
 ### 2026-12-06
 

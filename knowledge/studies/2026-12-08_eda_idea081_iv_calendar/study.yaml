@@ -1,0 +1,29 @@
+id: 2026-12-08_eda_idea081_iv_calendar
+date: 2026-12-08
+title: "EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options"
+question: "Does a vega-neutral calendar (short this month's ATM E-mini straddle, long next month's at the same strike, both delta-hedged) earn the front month's variance premium after the ES return and after costs, with the tail shown beside Sharpe?"
+status: complete
+kind: eda
+card: IDEA-081
+data_cutoff: 2025-09-30
+inputs:
+  - name: E-mini S&P 500 option chain, end-of-month parent EW (both legs of the calendar)
+    dataset: databento/options_chain/cme_ew/1d
+    check: signed-off
+  - name: E-mini S&P 500 option chain, quarterly parent ES (open interest by expiry, with EW)
+    dataset: databento/options_chain/cme_es/1d
+    check: signed-off
+  - name: ES futures chain (forwards and hedges)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: WP-1.2 implied-vol features (atm_iv_30, rv_21, term_slope)
+    dataset: features/options/iv_cm/cme_es/1d
+    check: spot-checked
+    note: built from the signed-off chain (WP-1.2), sanity-checked 2026-10-24 (data ledger note); no sign-off of its own
+  - name: VIXCLS, VXVCLS and T10Y2Y (read PIT)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: eda.md
+ideas: [IDEA-081]
+verdict: "Not powered: who holds (front puts 2.2 times next month's open interest) but the front implied stands +0.9 vol points above trailing realised (-0.3 since 2022) and one calendar costs 10.2 bp a month at 1x over training; at the prior (alpha after the ES return -3 bp net) the look detects 0.000 of the time, 0.116 at the high end (+2 bp), below the 0.20 line; recommendation close; no look spent"
+next_step: "none: closed on the lead's decision (DX54, 2026-12-08, eda.md section 8), card moved to graveyard (G80); the declared look stays unspent; the event-conditional form went on as IDEA-082"

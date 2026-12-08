@@ -1,0 +1,414 @@
+{
+ "P1": {
+  "cycles": 183,
+  "first_last_expiry": [
+   "2010-07-23",
+   "2025-09-26"
+  ],
+  "status": {
+   "ok": 183
+  },
+  "cme_rule_mismatch": [
+   {
+    "e_m": "2010-12-23",
+    "cme_rule_expiry": "2010-12-24"
+   },
+   {
+    "e_m": "2011-04-21",
+    "cme_rule_expiry": "2011-04-22"
+   },
+   {
+    "e_m": "2015-12-24",
+    "cme_rule_expiry": "2015-12-18"
+   },
+   {
+    "e_m": "2016-03-24",
+    "cme_rule_expiry": "2016-03-18"
+   },
+   {
+    "e_m": "2020-06-26",
+    "cme_rule_expiry": "2020-06-19"
+   },
+   {
+    "e_m": "2020-12-24",
+    "cme_rule_expiry": "2020-12-18"
+   },
+   {
+    "e_m": "2021-12-23",
+    "cme_rule_expiry": "2021-12-17"
+   }
+  ],
+  "cycles_with_missing_leg_days": 2,
+  "missing_leg_days_total": 2,
+  "below_intrinsic_total": 0,
+  "iv_fail_days_total": 38,
+  "cycles_with_iv_fail": 7,
+  "strike_distance_bp_median": 11.411182959300113,
+  "strike_distance_bp_max": 39.8406374501992,
+  "legs_ending_deep_itm_cycles": 46,
+  "rate_source_entry": {
+   "parity": 183
+  },
+  "parity_sessions_share_mean": 0.996282474998197,
+  "parity_minus_dtb3_bp": {
+   "count": 183.0,
+   "mean": -48.0,
+   "std": 62.2,
+   "min": -241.0,
+   "25%": -72.5,
+   "50%": -16.0,
+   "75%": -5.0,
+   "max": 62.0
+  },
+  "near_money_theoretical_at_entry": 0,
+  "theoretical_rows_in_reads": 0,
+  "T_entry_days": {
+   "count": 183.0,
+   "mean": 27.43,
+   "std": 3.31,
+   "min": 24.08,
+   "25%": 25.08,
+   "50%": 25.08,
+   "75%": 32.08,
+   "max": 32.12
+  },
+  "sessions_held": {
+   "count": 183.0,
+   "mean": 19.99,
+   "std": 2.34,
+   "min": 17.0,
+   "25%": 18.0,
+   "50%": 19.0,
+   "75%": 23.0,
+   "max": 24.0
+  },
+  "score_missing_cycles": 1,
+  "score_distribution": {
+   "count": 182.0,
+   "mean": 0.1,
+   "std": 2.3,
+   "min": -20.59,
+   "25%": -0.69,
+   "50%": 0.27,
+   "75%": 1.22,
+   "max": 5.43
+  },
+  "daily_sessions": 3840,
+  "daily_first_last": [
+   "2010-07-01",
+   "2025-09-30"
+  ],
+  "daily_rate_source": {
+   "parity": 3835,
+   "dtb3": 5
+  }
+ },
+ "P4": {
+  "events_verified_against_zb": [
+   {
+    "date": "2011-08-08",
+    "max_abs_z": 3.5395101044118102,
+    "ok": true,
+    "detail": "largest move 3.5 sd"
+   },
+   {
+    "date": "2013-05-22",
+    "max_abs_z": 2.2845758376019707,
+    "ok": true,
+    "detail": "largest move 2.3 sd"
+   },
+   {
+    "date": "2014-06-20",
+    "max_abs_z": 0.981874389297337,
+    "ok": true,
+    "detail": "local extreme of the level"
+   },
+   {
+    "date": "2015-08-11",
+    "max_abs_z": 1.9694846510921311,
+    "ok": false,
+    "detail": "largest move 2.0 sd"
+   },
+   {
+    "date": "2016-02-11",
+    "max_abs_z": 2.584609722966258,
+    "ok": true,
+    "detail": "local extreme of the level"
+   },
+   {
+    "date": "2018-02-05",
+    "max_abs_z": 1.8708380828639777,
+    "ok": false,
+    "detail": "largest move 1.9 sd"
+   },
+   {
+    "date": "2018-10-03",
+    "max_abs_z": 2.193536425210412,
+    "ok": true,
+    "detail": "local extreme of the level"
+   },
+   {
+    "date": "2018-12-24",
+    "max_abs_z": 0.8235381328251895,
+    "ok": true,
+    "detail": "local extreme of the level"
+   },
+   {
+    "date": "2020-02-19",
+    "max_abs_z": 1.614449974774686,
+    "ok": true,
+    "detail": "local extreme of the level"
+   },
+   {
+    "date": "2020-03-23",
+    "max_abs_z": 6.2893311729091135,
+    "ok": false,
+    "detail": "not a local extreme"
+   },
+   {
+    "date": "2022-03-16",
+    "max_abs_z": 2.751580407856714,
+    "ok": true,
+    "detail": "largest move 2.8 sd"
+   },
+   {
+    "date": "2022-09-23",
+    "max_abs_z": 3.4842303108071793,
+    "ok": true,
+    "detail": "largest move 3.5 sd"
+   },
+   {
+    "date": "2023-03-10",
+    "max_abs_z": 4.0105248233431645,
+    "ok": true,
+    "detail": "largest move 4.0 sd"
+   },
+   {
+    "date": "2024-08-05",
+    "max_abs_z": 3.128398818257552,
+    "ok": true,
+    "detail": "largest move 3.1 sd"
+   },
+   {
+    "date": "2024-11-05",
+    "max_abs_z": 2.488466866887727,
+    "ok": true,
+    "detail": "largest move 2.5 sd"
+   },
+   {
+    "date": "2025-04-02",
+    "max_abs_z": 3.8135705862550964,
+    "ok": true,
+    "detail": "largest move 3.8 sd"
+   },
+   {
+    "date": "2025-06-13",
+    "max_abs_z": 1.7721805659177505,
+    "ok": false,
+    "detail": "largest move 1.8 sd"
+   }
+  ],
+  "events_in_holds": [
+   {
+    "event": "us_downgrade",
+    "date": "2011-08-08",
+    "cycle_entry": "2011-07-25"
+   },
+   {
+    "event": "taper_tantrum",
+    "date": "2013-05-22",
+    "cycle_entry": "2013-04-29"
+   },
+   {
+    "event": "oil_crash_start",
+    "date": "2014-06-20",
+    "cycle_entry": null
+   },
+   {
+    "event": "cny_devaluation",
+    "date": "2015-08-11",
+    "cycle_entry": "2015-07-27"
+   },
+   {
+    "event": "oil_crash_bottom",
+    "date": "2016-02-11",
+    "cycle_entry": "2016-01-25"
+   },
+   {
+    "event": "volmageddon",
+    "date": "2018-02-05",
+    "cycle_entry": "2018-01-29"
+   },
+   {
+    "event": "q4_2018_start",
+    "date": "2018-10-03",
+    "cycle_entry": "2018-09-24"
+   },
+   {
+    "event": "q4_2018_bottom",
+    "date": "2018-12-24",
+    "cycle_entry": "2018-12-24"
+   },
+   {
+    "event": "covid_peak",
+    "date": "2020-02-19",
+    "cycle_entry": "2020-01-27"
+   },
+   {
+    "event": "covid_bottom",
+    "date": "2020-03-23",
+    "cycle_entry": "2020-02-24"
+   },
+   {
+    "event": "first_hike_2022",
+    "date": "2022-03-16",
+    "cycle_entry": "2022-02-22"
+   },
+   {
+    "event": "uk_ldi",
+    "date": "2022-09-23",
+    "cycle_entry": null
+   },
+   {
+    "event": "svb",
+    "date": "2023-03-10",
+    "cycle_entry": "2023-02-27"
+   },
+   {
+    "event": "yen_carry_unwind",
+    "date": "2024-08-05",
+    "cycle_entry": "2024-07-29"
+   },
+   {
+    "event": "us_election_2024",
+    "date": "2024-11-05",
+    "cycle_entry": "2024-10-28"
+   },
+   {
+    "event": "liberation_day",
+    "date": "2025-04-02",
+    "cycle_entry": "2025-03-24"
+   },
+   {
+    "event": "israel_iran",
+    "date": "2025-06-13",
+    "cycle_entry": "2025-05-27"
+   }
+  ],
+  "by_year": {
+   "s": {
+    "2010": 0.29,
+    "2011": 0.71,
+    "2012": 0.57,
+    "2013": 0.42,
+    "2014": 0.66,
+    "2015": -1.29,
+    "2016": 0.35,
+    "2017": 0.92,
+    "2018": 0.14,
+    "2019": -1.05,
+    "2020": -1.32,
+    "2021": 0.53,
+    "2022": -0.31,
+    "2023": 0.09,
+    "2024": 0.55,
+    "2025": 0.62
+   },
+   "iv_S_pts": {
+    "2010": 12.5,
+    "2011": 12.77,
+    "2012": 9.97,
+    "2013": 8.85,
+    "2014": 7.52,
+    "2015": 11.32,
+    "2016": 10.69,
+    "2017": 8.02,
+    "2018": 7.17,
+    "2019": 7.16,
+    "2020": 9.19,
+    "2021": 8.84,
+    "2022": 13.48,
+    "2023": 12.83,
+    "2024": 11.25,
+    "2025": 11.31
+   },
+   "rv_S_pts": {
+    "2010": 12.41,
+    "2011": 12.06,
+    "2012": 9.4,
+    "2013": 8.43,
+    "2014": 6.85,
+    "2015": 12.61,
+    "2016": 10.34,
+    "2017": 7.1,
+    "2018": 7.03,
+    "2019": 8.22,
+    "2020": 10.51,
+    "2021": 8.31,
+    "2022": 13.79,
+    "2023": 12.74,
+    "2024": 10.71,
+    "2025": 10.69
+   },
+   "premium_bp": {
+    "2010": 273.34,
+    "2011": 288.37,
+    "2012": 220.43,
+    "2013": 198.72,
+    "2014": 166.18,
+    "2015": 257.62,
+    "2016": 234.61,
+    "2017": 173.54,
+    "2018": 162.1,
+    "2019": 164.01,
+    "2020": 206.86,
+    "2021": 195.0,
+    "2022": 306.1,
+    "2023": 284.33,
+    "2024": 248.32,
+    "2025": 249.26
+   }
+  },
+  "share_cycles_S_in_regime": {
+   "rates_falling": 0.1092896174863388,
+   "rates_rising": 0.12568306010928962,
+   "hiking_cycle": 0.06557377049180328,
+   "vol_spike": 0.0546448087431694,
+   "stock_bond_corr_positive": 0.1912568306010929,
+   "zero_rates": 0.4918032786885246
+  }
+ },
+ "P8": {
+  "redundancy": {
+   "corr_level": {
+    "es_vrp_idea079": 0.527,
+    "vix_level": -0.309,
+    "t10y2y_idea045": 0.098,
+    "t10yie_63d_change_idea063": 0.2,
+    "dgs10_63d_change": 0.111
+   },
+   "corr_change": {
+    "es_vrp_idea079": 0.516,
+    "vix_level": -0.366,
+    "t10y2y_idea045": -0.085,
+    "t10yie_63d_change_idea063": 0.145,
+    "dgs10_63d_change": 0.108
+   },
+   "n": {
+    "es_vrp_idea079": 180,
+    "vix_level": 182,
+    "t10y2y_idea045": 182,
+    "t10yie_63d_change_idea063": 182,
+    "dgs10_63d_change": 182
+   }
+  },
+  "r2_all": 0.30742972540722224,
+  "hold_share_in_10y_30y_auction_weeks_mean": 0.3254899472030939,
+  "hold_share_in_10y_30y_auction_weeks_quartiles": [
+   0.2631578947368421,
+   0.2777777777777778,
+   0.43478260869565216
+  ],
+  "idea079_pnl_correlation": "read after P7-1 only (data/p7_detail.json)"
+ }
+}
