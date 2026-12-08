@@ -347,14 +347,15 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-02_eda_cross_asset_carry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-067 mechanism hold up in the data, link by link?
-- **Verdict**: G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close
-- **Next step**: lead decides close (or keeps the card open); it reopens with more independent bets (non-US futures) or a longer history, and a free live source
+- **Verdict**: G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close. G82 (ICE roots added, addendum 2d): seven ICE roots score, bets 16.73 in the 71 months from 2019-11, scaled 9.95 < 10.49, read stays 0.175 (equity12, rule set 2); recommend close (stays closed)
+- **Next step**: lead decides; the card reopens after about nine more scored months at the ICE-widened breadth (exploratory cutoff moved past 2025-09, owner call) and a free live source
 
 | Input | From | Check |
 |---|---|---|
 | CME daily futures chain, 15 non-micro roots (settles, volume, open interest, point in time) | lake `databento/futures_chain/cme/1d` | signed-off |
 | CME extension chain, 23 roots (G56, DX88) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | CME currency chain, six currencies with serial months (G56, DX88) | lake `databento/futures_chain/cme_fx/1d` | signed-off |
+| ICE daily bars, 12 roots, calendar and volume ranks (G77, DX96; G82 power read) | lake `databento/futures_bars/ice/1d` | signed-off |
 
 ## EDA: IDEA-066, a bear-state gate on basket momentum
 

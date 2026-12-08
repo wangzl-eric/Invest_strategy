@@ -16,7 +16,10 @@ inputs:
   - name: CME currency chain, six currencies with serial months (G56, DX88)
     dataset: databento/futures_chain/cme_fx/1d
     check: signed-off
+  - name: ICE daily bars, 12 roots, calendar and volume ranks (G77, DX96; G82 power read)
+    dataset: databento/futures_bars/ice/1d
+    check: signed-off
 report: eda.md
 ideas: [IDEA-067]
-verdict: "G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close"
-next_step: "lead decides close (or keeps the card open); it reopens with more independent bets (non-US futures) or a longer history, and a free live source"
+verdict: "G64 (pooled score): chain supported on 32 of 39 roots, read 0.175, lead ruled narrow. G66 (carry ranked within asset class, addendum 2c): trace holds on 31 roots (rank autocorrelation 0.63 at 12 months, momentum overlap 0.25, 13.44 weekly within-class bets), but bets scaled to the power tables' 257 periods are 9.05, under theme104's 10.49, so the read is 0.175 (equity12), not 0.250; recommend close. G82 (ICE roots added, addendum 2d): seven ICE roots score, bets 16.73 in the 71 months from 2019-11, scaled 9.95 < 10.49, read stays 0.175 (equity12, rule set 2); recommend close (stays closed)"
+next_step: "lead decides; the card reopens after about nine more scored months at the ICE-widened breadth (exploratory cutoff moved past 2025-09, owner call) and a free live source"

@@ -683,3 +683,212 @@ def wc_report(ctx) -> dict:
             "below_smallest": bool(b_eq < TABLE_BETS["track_a"]),
         },
     }
+
+
+# ----------------------------------------------------------------- §2d addendum G82: the ICE roots in the power read
+
+ICE_DATASET = "databento/futures_bars/ice/1d"
+ICE_CLASSES = {
+    "G": "energy",
+    "C": "agriculture",
+    "CC": "agriculture",
+    "KC": "agriculture",
+    "SB": "agriculture",
+    "CT": "agriculture",
+    "Z": "equity",
+    "MFS": "equity",
+    "MME": "equity",
+    "R": "rates",
+    "I": "rates",
+    "SO3": "rates",
+}
+ICE_DEADLINE_DAYS = 30
+ICE_PREV_SESSIONS = 5
+WC_BETS_RECORDED = 13.44  # §2c, wc_report.json
+TRAIN_END = pd.Period("2021-12", "M")
+DESCRIPTIVE_END = pd.Timestamp("2025-09-30")
+
+
+def ice_root(clean: pd.DataFrame, root: str, when: pd.Timestamp) -> SimpleNamespace:
+    """§2d carry and front-contract returns of one ICE root, from two ICE closes of one date."""
+    g = clean[(clean["root"] == root) & clean["traded_cycle"] & clean["close"].notna()]
+    g = g[g["date"] <= when].drop_duplicates(["date", "instrument_id"])
+    g = g[g["expiration"] > g["date"] + pd.Timedelta(days=ICE_DEADLINE_DAYS)]
+    g = g.sort_values(["date", "expiration"])
+    pos = g.groupby("date").cumcount()
+    front = g[pos == 0].set_index("date")
+    nxt = g[pos == 1].set_index("date")
+    both = front.join(nxt, rsuffix="_n", how="inner")
+    days = (both["expiration_n"] - both["expiration"]).dt.days
+    carry = (np.log(both["close"]) - np.log(both["close_n"])) * 365.0 / days
+    # front return: the held contract's close over its own previous close (any rank), within five sessions
+    px = (
+        clean[
+            (clean["root"] == root) & clean["close"].notna() & (clean["date"] <= when)
+        ]
+        .drop_duplicates(["date", "instrument_id"])
+        .pivot(index="date", columns="instrument_id", values="close")
+        .sort_index()
+    )
+    prev = px.ffill(limit=ICE_PREV_SESSIONS - 1).shift(1)
+    held = front["instrument_id"]
+    idx = px.index.get_indexer(held.index)
+    col = px.columns.get_indexer(held.to_numpy())
+    now = px.to_numpy()[idx, col]
+    before = prev.to_numpy()[idx, col]
+    ret = pd.Series(now / before - 1.0, index=held.index).dropna()
+    return SimpleNamespace(
+        carry=carry.sort_index(), ret=ret.sort_index(), cls=ICE_CLASSES[root]
+    )
+
+
+def _score(carry: pd.Series, ret: pd.Series) -> pd.Series:
+    carry12 = _month_end_carry(carry).rolling(12, min_periods=10).mean()
+    vol = ret.rolling(252, min_periods=230).std() * np.sqrt(252)
+    vol_m = _month_end(vol.ffill(limit=5).to_frame("v"))["v"]
+    return carry12 / vol_m.reindex(carry12.index)
+
+
+def _bets(daily: pd.DataFrame, classes: dict, start, end) -> dict:
+    """§2c's weekly within-class bets (the code of wc_bets) for any set of roots and weeks."""
+    d = daily.loc[start:end]
+    grp = (1.0 + d).resample("W-WED")
+    weekly = (grp.prod(min_count=1) - 1.0).where(grp.count() > 0)
+    m = weekly.dropna()
+    z = (m - m.mean()) / m.std()
+    cls = pd.Series(classes)[list(d.columns)]
+    within = z - z.T.groupby(cls).transform("mean").T
+    return {
+        "bets": _pr(np.linalg.eigvalsh(np.cov(within.to_numpy(), rowvar=False))),
+        "weeks": int(len(m)),
+        "first": str(m.index.min().date()) if len(m) else None,
+        "last": str(m.index.max().date()) if len(m) else None,
+    }
+
+
+def g82(ctx) -> SimpleNamespace:
+    """The §2d objects: the ICE roots read from the signed-off clean layer, w over CME and ICE."""
+    if getattr(ctx, "_g82", None) is not None:
+        return ctx._g82
+    from alpha_research.quant_data import research
+    from alpha_research.quant_data.pipelines.ingest_ice_bars import load_ice_bars
+
+    used, _ = research.check_verified([ICE_DATASET])
+    clean = load_ice_bars()
+    clean = clean[clean["publisher_id"].isin([57, 97, 99])]
+    ice = {r: ice_root(clean, r, ctx.clock) for r in ICE_CLASSES}
+    ice_score = pd.DataFrame({r: _score(x.carry, x.ret) for r, x in ice.items()})
+    cme_roots = wc(ctx).roots
+    score = pd.concat([ctx.score[cme_roots], ice_score], axis=1).sort_index()
+    classes = {**{r: ctx.classes[r] for r in cme_roots}, **ICE_CLASSES}
+    w_all = within_class_rank(score, classes)
+    w = w_all[w_all.notna().sum(axis=1) >= MIN_SCORED]
+    w = w.loc[:, w.notna().any()]
+    ice_in = [r for r in ICE_CLASSES if r in w.columns]
+    daily = pd.concat(
+        [ctx.ret[cme_roots], pd.DataFrame({r: ice[r].ret for r in ice_in})], axis=1
+    ).sort_index()
+    ctx._g82 = SimpleNamespace(
+        signoff=used,
+        ice=ice,
+        score=score,
+        classes=classes,
+        w=w,
+        cme_roots=cme_roots,
+        ice_in=ice_in,
+        daily=daily,
+    )
+    return ctx._g82
+
+
+def _k(x, roots_ice: list, end) -> dict:
+    """k = bets(CME + ICE) / bets(CME) on the same weeks: rows where every root of the larger set has a return."""
+    big = x.cme_roots + roots_ice
+    d = x.daily[big].loc[WEEKS[0] : end]
+    grp = (1.0 + d).resample("W-WED")
+    weekly = (grp.prod(min_count=1) - 1.0).where(grp.count() > 0)
+    weeks = weekly.dropna().index
+    # restrict both counts to the common weeks: daily rows inside those weeks only
+    wk = d.index.to_series().dt.to_period("W-WED").dt.end_time.dt.normalize()
+    keep = wk.isin(weeks.normalize())
+    b_big = _bets(d[keep.to_numpy()], x.classes, WEEKS[0], end)
+    b_cme = _bets(d[keep.to_numpy()][x.cme_roots], x.classes, WEEKS[0], end)
+    return {
+        "k": b_big["bets"] / b_cme["bets"],
+        "bets_cme_ice": b_big["bets"],
+        "bets_cme": b_cme["bets"],
+        "weeks": b_big["weeks"],
+        "weeks_cme": b_cme["weeks"],
+        "first": b_big["first"],
+        "last": b_big["last"],
+    }
+
+
+def g82_report(ctx) -> dict:
+    """§2d: k, bets per month, B_eq, the table; the per-root and sensitivity items beside them."""
+    x = g82(ctx)
+    end_m = pd.Period("2025-09", "M")
+    w = x.w.loc[:end_m]
+    has_ice = (
+        w[x.ice_in].notna().any(axis=1) if x.ice_in else pd.Series(False, index=w.index)
+    )
+    kk = _k(x, x.ice_in, WEEKS[1])
+    b_t = np.where(has_ice, WC_BETS_RECORDED * kk["k"], WC_BETS_RECORDED)
+    b_eq = float(b_t.sum()) / TABLE_PERIODS
+    table = next(
+        (u for u, v in sorted(TABLE_BETS.items(), key=lambda kv: -kv[1]) if b_eq >= v),
+        "track_a",
+    )
+    per_root = {}
+    for r in ICE_CLASSES:
+        s = w[r].dropna() if r in w.columns else pd.Series(dtype=float)
+        carry_m = _month_end_carry(x.ice[r].carry)
+        per_root[r] = {
+            "class": ICE_CLASSES[r],
+            "carry_days": int(x.ice[r].carry.notna().sum()),
+            "carry_months": int(carry_m.notna().sum()),
+            "scored_months": int(len(s)),
+            "first_scored": str(s.index.min()) if len(s) else None,
+            "share_to_2021_12": _r(float((s.index <= TRAIN_END).mean()))
+            if len(s)
+            else None,
+        }
+    loo = {
+        r: _r(_k(x, [q for q in x.ice_in if q != r], WEEKS[1])["k"]) for r in x.ice_in
+    }
+    k_long = _k(x, x.ice_in, DESCRIPTIVE_END)
+    n_by_class = w.notna().T.groupby(pd.Series(x.classes)[w.columns]).sum().T
+    return {
+        "signoff_used": x.signoff,
+        "months_T_w": int(len(w)),
+        "months_with_ice": int(has_ice.sum()),
+        "first_month_with_ice": str(w.index[has_ice.to_numpy()].min())
+        if has_ice.any()
+        else None,
+        "roots_in_w": {"cme": len(x.cme_roots), "ice": x.ice_in},
+        "roots_per_month_with_ice_median": float(
+            w[has_ice].notna().sum(axis=1).median()
+        )
+        if has_ice.any()
+        else None,
+        "rates_class_months": int(
+            (n_by_class.get("rates", pd.Series(0, index=w.index)) >= 2).sum()
+        ),
+        "k_rule": {
+            key: (_r(v, 3) if isinstance(v, float) else v) for key, v in kk.items()
+        },
+        "power_rule": {
+            "bets_recorded_cme": WC_BETS_RECORDED,
+            "bets_months_with_ice": _r(WC_BETS_RECORDED * kk["k"], 2),
+            "bet_months": _r(float(b_t.sum()), 1),
+            "table_periods": TABLE_PERIODS,
+            "bets_equivalent": _r(b_eq, 2),
+            "table": table,
+            "theme104_needs": TABLE_BETS["theme104"],
+        },
+        "per_root": per_root,
+        "k_leave_one_out": loo,
+        "k_weeks_to_2025_09": {
+            key: (_r(v, 3) if isinstance(v, float) else v) for key, v in k_long.items()
+        },
+    }
