@@ -203,7 +203,7 @@ to power a screen; capital-gains distributions folded into dividends also push t
 measurement warning line. What could reopen it: published fund-level evidence for a prior of 0.03 or more, or the
 owner's rule on the baseline comparison for within-class specs (PP-049, PP-090).
 Concluded: 2026-12-09
-Lead decision: pending
+Lead decision: close (lead, 2026-12-09)
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
