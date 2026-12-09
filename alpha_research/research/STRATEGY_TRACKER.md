@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-09: RF-TEAM G89 (researcher event-flows, theme alt-data, DX101) — card IDEA-084 (insider buying breadth by industry on 23 US sector and industry ETFs) and EDA plan with a fixed SIC map before any data; SEC insider ingest code (connector, pipeline, verifier, tests); no data downloaded yet
 # 2026-12-09: RF-TEAM G88 (researcher ml-lit-basis) — theme etf-yield-carry closed: close memo and share report; IDEA-083 to graveyard
 # 2026-12-09: RF-TEAM G87 (researcher ml-lit-basis, theme etf-yield-carry) — IDEA-083 EDA: coverage holds, ex-dates confirmed; chain holds only in credit (8 funds), refuted in US equity (high yield = low downside beta); power at the prior 0.099 vs baselines, no P7 look; recommend close
 # 2026-12-09: RF-TEAM G86 (researcher ml-lit-basis, theme etf-yield-carry, DX99) — card IDEA-083 (ETF distribution-yield carry within asset class, 94 funds in five classes) and EDA plan committed before any data; prior IC 0.015; lead power theme104 rule set 3 0.245, about 0.10 against the screen's baselines (~0.024)
@@ -3690,6 +3691,29 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16, the DX77 and DX91 notes). The
   lead's charter, researcher rules, roster and theme files live outside the repo; backups were kept.
 - Status: COMPLETE
+## Alternative data (theme alt-data, G89, DX101)
+
+### 2026-12-09 — RF-TEAM G89 (researcher event-flows): IDEA-084 card and EDA plan; SEC insider ingest code (no data downloaded yet)
+- Theme alt-data opened by the lead on the owner's go (DX101). Card IDEA-084: when officers and directors across
+  many firms of one industry buy on the open market, the industry is priced too low (mispricing; family `value`,
+  evidence `novel`, data `reachable`). Score: buying breadth, the share of a group's active Form 4 issuers with an
+  officer or director purchase (code P) filed in the last 3 months, by filing date; centred rank across 23 US sector
+  and industry ETFs; 21 sessions; monthly. Sales read apart.
+- Written prior IC 0.03 a month; lead power 0.175 on the 12-ETF rule set 3 table (n_trials 6: 2 `value` rows + 3
+  looks + 1 spec); what could raise it: effective breadth near 18 (0.375) or IC 0.05 (0.650). The EDA measures the
+  breadth first; the looks run only at >= 0.20.
+- EDA plan committed and pushed (953597f) before any data, with the fixed SIC map `sic_map.yaml` (KRE left out: SIC
+  cannot separate regional banks, so 24 became 23 ETFs). Baselines named: 12-1 momentum, industry one-month reversal.
+- Ingest code (a08caa6): `connectors/sec_insider.py` (quarterly zips from 2006 Q1, paced at 5 requests a second with
+  a generic User-Agent; issuer SIC from the submissions API; original filings for the read-back),
+  `pipelines/ingest_sec_insider.py` (lake `official/positions/sec_insider/native`; writes nothing on failure; owner
+  names and addresses not kept), `verify_sec_insider.py` (L0-L7), `tests/unit/test_sec_insider.py` (11 tests).
+- Blocked: the download waits for the owner's explicit OK in the researcher's session; then the ingest, the
+  verification report and the owner's sign-off before the EDA (G90).
+- Files: knowledge/reports/IDEAS.md, alpha_research/research/themes/alt-data/theme.yaml,
+  knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/, the four code files above.
+- Status: IN PROGRESS
+
 ## Event and mechanical flows (theme event-flows, G62, DX92)
 
 ### 2026-12-07 — RF-TEAM G62: IDEA-074 Treasury auction cycle, card and EDA (researcher event-flows; non-trial, no trial slot)
