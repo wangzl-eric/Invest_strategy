@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-09: RF-TEAM G86 (researcher ml-lit-basis, theme etf-yield-carry, DX99) — card IDEA-083 (ETF distribution-yield carry within asset class, 94 funds in five classes) and EDA plan committed before any data; prior IC 0.015; lead power theme104 rule set 3 0.245, about 0.10 against the screen's baselines (~0.024)
 # 2026-12-08: RF-TEAM G83 (researcher afml-etf-meta, theme event-flows) — IDEA-075 spec written again under screen rule set 3 (gate_rules 3, n_trials 17, prior, cost-aware power 0.00 at the prior as under set 2; no pre-check, no screen)
 # 2026-12-08: RF-TEAM G82 (researcher ml-lit-basis) — IDEA-067 power read again with the ICE roots (signed off DX96): seven score, bets 16.73 from 2019-11, scaled 9.95 < 10.49, read stays 0.175; recommend close (stays closed)
 # 2026-12-08: RF-TEAM G84 (researcher event-flows) — recorded screen of IDEA-074 under rule set 3 (auction_cycle_ts_idea074_rs3, 8d054bd3c7f8, slot 1 of week 2026-12-07): FAIL (IC 0.016 t 2.07, BH p 0.035; baselines joint α t 0.46 and half-life 0.7 fail); card screened-fail
@@ -4253,3 +4254,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recommendation: close (the card stays closed). Reopens after about nine more scored months at this breadth (exploratory cutoff past 2025-09, owner's call) and a free live source (G9).
 - Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/{eda_plan.md, checks.py, eda.md, g82_report.json, study.yaml}`, `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md`, this tracker
 - Status: COMPLETE (study level; no P7 look, no trial)
+
+### 2026-12-09 — RF-TEAM G86: card IDEA-083, ETF distribution-yield carry within asset class (researcher ml-lit-basis)
+- New theme etf-yield-carry (owner's pick, DX99): `alpha_research/research/themes/etf-yield-carry/theme.yaml` opened with IDEA-083.
+- Card written before any price, distribution or return of the funds was loaded: thesis (risk premium; seven failure conditions, six with a regimes.py proxy), sketch (trailing 12-month cash distributions over the as-traded close, centred rank inside each of five classes, commodities not ranked by definition), written prior pooled within-class IC 0.015 (range 0.008 to 0.025; rates set to 0 from IDEA-049's cross-sectional fail).
+- Power: `lead power --universe theme104 --scope cross_sectional --ic 0.015 --n-trials 10 --gate-rules 3` → 0.245 (upper reading); against the screen's `ic_and_spanning` comparison with baselines at about 0.024, $\Phi((0.015-0.024)/0.007) \approx 0.10$, under 0.20; what could raise it is on the card.
+- EDA plan (`knowledge/studies/2026-12-09_eda_etf_yield_carry/eda_plan.md`): chain rows, failure rows, PIT and noise checks, coverage by year and class, P1/P4/P5/P8 (P3 on trailing data), two P7 looks that run only if the read against the baselines reaches 0.20 (§6).
+- Files: `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-09_eda_etf_yield_carry/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/etf-yield-carry/theme.yaml`, this tracker
+- Status: COMPLETE (card level; no data run, no trial)
