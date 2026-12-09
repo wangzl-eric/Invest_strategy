@@ -1,0 +1,1617 @@
+[
+  {
+    "check": "who_downside_beta",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "pooled": {
+        "mean": -0.1577,
+        "t": -4.3,
+        "n": 297
+      },
+      "by_class": {
+        "equity_us_broad_style": {
+          "mean": -0.5108,
+          "t": -9.8,
+          "n": 293
+        },
+        "equity_international": {
+          "mean": 0.021,
+          "t": 0.38,
+          "n": 297
+        },
+        "rates": {
+          "mean": -0.0623,
+          "t": -0.85,
+          "n": 267
+        },
+        "credit": {
+          "mean": 0.4259,
+          "t": 5.57,
+          "n": 210
+        },
+        "equity_us_sector_theme": {
+          "mean": -0.2967,
+          "t": -5.32,
+          "n": 297
+        }
+      }
+    },
+    "note": "positive in credit and the US equity classes expected; rates set by the curve",
+    "error": null,
+    "seconds": 3.2
+  },
+  {
+    "check": "pressure_rank_persistence",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "pooled_lag1": {
+        "mean": 0.9675,
+        "t": 321.73,
+        "n": 296
+      },
+      "by_class_lag1": {
+        "equity_us_broad_style": 0.976,
+        "equity_international": 0.96,
+        "rates": 0.946,
+        "credit": 0.966,
+        "equity_us_sector_theme": 0.98
+      },
+      "pooled_lag12": {
+        "mean": 0.741,
+        "t": 43.35,
+        "n": 285
+      },
+      "by_class_lag12": {
+        "equity_us_broad_style": 0.884,
+        "equity_international": 0.649,
+        "rates": 0.62,
+        "credit": 0.843,
+        "equity_us_sector_theme": 0.799
+      }
+    },
+    "note": "expected >= 0.8 at one month, >= 0.5 at twelve",
+    "error": null,
+    "seconds": 0.09
+  },
+  {
+    "check": "trace_gap_widens_risk_off",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "mean_relative_widening": {
+        "vol_spike": -0.024,
+        "equity_bear": 0.375
+      },
+      "classes_wider": {
+        "vol_spike": 2,
+        "equity_bear": 5
+      },
+      "by_class": {
+        "equity_us_broad_style": {
+          "vol_spike": {
+            "in": 0.0124,
+            "out": 0.0122,
+            "n_in": 18,
+            "n_out": 275
+          },
+          "equity_bear": {
+            "in": 0.0154,
+            "out": 0.0119,
+            "n_in": 25,
+            "n_out": 268
+          }
+        },
+        "equity_international": {
+          "vol_spike": {
+            "in": 0.0331,
+            "out": 0.0335,
+            "n_in": 18,
+            "n_out": 279
+          },
+          "equity_bear": {
+            "in": 0.0532,
+            "out": 0.0316,
+            "n_in": 26,
+            "n_out": 271
+          }
+        },
+        "rates": {
+          "vol_spike": {
+            "in": 0.0144,
+            "out": 0.0176,
+            "n_in": 17,
+            "n_out": 250
+          },
+          "equity_bear": {
+            "in": 0.0207,
+            "out": 0.0172,
+            "n_in": 14,
+            "n_out": 253
+          }
+        },
+        "credit": {
+          "vol_spike": {
+            "in": 0.0348,
+            "out": 0.0352,
+            "n_in": 15,
+            "n_out": 195
+          },
+          "equity_bear": {
+            "in": 0.0453,
+            "out": 0.0344,
+            "n_in": 14,
+            "n_out": 196
+          }
+        },
+        "equity_us_sector_theme": {
+          "vol_spike": {
+            "in": 0.0312,
+            "out": 0.0292,
+            "n_in": 18,
+            "n_out": 279
+          },
+          "equity_bear": {
+            "in": 0.0389,
+            "out": 0.0283,
+            "n_in": 26,
+            "n_out": 271
+          }
+        }
+      }
+    },
+    "note": "spread = mean yield of the class's top third minus its bottom third, in yield units",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "p7_1_within_class_ic",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "run": false,
+      "p_table": 0.245,
+      "method": "UP-29 rule set 3 screen table, theme104, cross_sectional: power_n7 at IC 0.015 = 0.245 (linear between studied ICs); n_trials 10 is past the largest studied count (7), so power_n7 overstates power",
+      "sigma_ic_table": 0.007,
+      "p_base": 0.099,
+      "power_measured": 0.099,
+      "median_scored_names_to_2021_12": 78,
+      "months_scored_to_2021_12": 252
+    },
+    "note": "not run: power_measured under 0.20 (plan \u00a74); no look spent",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "p7_2_vs_momentum",
+    "link": "returns",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "run": false,
+      "power_measured": 0.099
+    },
+    "note": "not run: P7-1 not run (plan \u00a74); no look spent",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_vol_spike",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_vol_spike_month_ends": 0.058,
+      "classes_higher": 4,
+      "by_class": {
+        "equity_us_broad_style": {
+          "in": 0.8983,
+          "out": 0.8794,
+          "n_in": 18,
+          "n_out": 284
+        },
+        "equity_international": {
+          "in": 0.6554,
+          "out": 0.5982,
+          "n_in": 18,
+          "n_out": 289
+        },
+        "rates": {
+          "in": 0.6965,
+          "out": 0.7486,
+          "n_in": 17,
+          "n_out": 259
+        },
+        "credit": {
+          "in": 0.385,
+          "out": 0.3459,
+          "n_in": 15,
+          "n_out": 205
+        },
+        "equity_us_sector_theme": {
+          "in": 0.5383,
+          "out": 0.5133,
+          "n_in": 18,
+          "n_out": 289
+        }
+      }
+    },
+    "note": "average pairwise correlation inside the class, trailing 63 sessions",
+    "error": null,
+    "seconds": 0.88
+  },
+  {
+    "check": "fail_equity_bear",
+    "link": "failure:equity_bear",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_equity_bear_month_ends": 0.084,
+      "classes_more_negative": 1,
+      "by_class": {
+        "equity_us_broad_style": {
+          "in": 0.2224,
+          "out": 0.2116,
+          "n_in": 25,
+          "n_out": 267
+        },
+        "credit": {
+          "in": -0.7321,
+          "out": -0.1915,
+          "n_in": 13,
+          "n_out": 196
+        },
+        "equity_us_sector_theme": {
+          "in": 0.167,
+          "out": 0.0585,
+          "n_in": 26,
+          "n_out": 271
+        }
+      }
+    },
+    "note": "Spearman of yield with drawdown: negative = high yield is the fallen side",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "fail_dollar_rally",
+    "link": "failure:dollar_rally",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "international": {
+        "mean": 0.0566,
+        "t": 1.6,
+        "n": 237
+      },
+      "credit": {
+        "mean": -0.0829,
+        "t": -0.96,
+        "n": 210
+      },
+      "EMLC_mean_centred_yield_rank": 0.294,
+      "EMLC_mean_centred_dollar_beta_rank": 0.005
+    },
+    "note": "negative = the high-yield funds fall when the dollar rises",
+    "error": null,
+    "seconds": 2.83
+  },
+  {
+    "check": "fail_rates_rising",
+    "link": "failure:rates_rising",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "by_class": {
+        "equity_us_broad_style": {
+          "mean": -0.0704,
+          "t": -1.01,
+          "n": 293
+        },
+        "equity_us_sector_theme": {
+          "mean": -0.0455,
+          "t": -0.86,
+          "n": 297
+        }
+      },
+      "share_rates_rising_month_ends": 0.123
+    },
+    "note": "negative = high-yield funds fall when the ten-year yield rises",
+    "error": null,
+    "seconds": 3.14
+  },
+  {
+    "check": "fail_curve_inverted",
+    "link": "failure:curve_inverted",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "rates_yield_vs_vol": {
+        "in": 0.6524,
+        "out": 0.4839,
+        "n_in": 36,
+        "n_out": 231
+      }
+    },
+    "note": "positive outside expected, lower or negative inside",
+    "error": null,
+    "seconds": 0.04
+  },
+  {
+    "check": "fail_post_2021",
+    "link": "failure:post_2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "post_2021_month_ends": 57,
+      "scored_names": {
+        "equity_us_broad_style": {
+          "2021-12": 11,
+          "2025-09": 11
+        },
+        "equity_international": {
+          "2021-12": 27,
+          "2025-09": 27
+        },
+        "rates": {
+          "2021-12": 9,
+          "2025-09": 9
+        },
+        "credit": {
+          "2021-12": 8,
+          "2025-09": 8
+        },
+        "equity_us_sector_theme": {
+          "2021-12": 39,
+          "2025-09": 39
+        }
+      }
+    },
+    "note": "count only (plan)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_measurement",
+    "link": "failure:measurement",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "share_with_special": {
+        "equity_us_broad_style": 0.0092,
+        "equity_international": 0.1208,
+        "rates": 0.072,
+        "credit": 0.119,
+        "equity_us_sector_theme": 0.111
+      },
+      "classes_over_10pct": [
+        "equity_international",
+        "credit",
+        "equity_us_sector_theme"
+      ]
+    },
+    "note": "a special = a payment over 3x the median of the fund's previous 8 payments",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "coverage_by_year_class",
+    "link": "failure:coverage",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_of_104_at_2021_12": 1.0,
+      "funds_with_no_action_rows": [
+        "CPER",
+        "GLD",
+        "GSG",
+        "PALL",
+        "PPLT",
+        "WEAT"
+      ],
+      "by_year_end": {
+        "2000-12-29": {
+          "equity_us_broad_style": 0,
+          "equity_international": 0,
+          "rates": 0,
+          "credit": 0,
+          "commodities": 0,
+          "equity_us_sector_theme": 0,
+          "ranked_94": 0,
+          "all_104": 0
+        },
+        "2001-12-31": {
+          "equity_us_broad_style": 6,
+          "equity_international": 15,
+          "rates": 0,
+          "credit": 0,
+          "commodities": 0,
+          "equity_us_sector_theme": 11,
+          "ranked_94": 32,
+          "all_104": 32
+        },
+        "2002-12-31": {
+          "equity_us_broad_style": 6,
+          "equity_international": 17,
+          "rates": 0,
+          "credit": 0,
+          "commodities": 0,
+          "equity_us_sector_theme": 13,
+          "ranked_94": 36,
+          "all_104": 36
+        },
+        "2003-12-31": {
+          "equity_us_broad_style": 6,
+          "equity_international": 17,
+          "rates": 3,
+          "credit": 1,
+          "commodities": 0,
+          "equity_us_sector_theme": 13,
+          "ranked_94": 39,
+          "all_104": 40
+        },
+        "2004-12-31": {
+          "equity_us_broad_style": 7,
+          "equity_international": 19,
+          "rates": 5,
+          "credit": 1,
+          "commodities": 0,
+          "equity_us_sector_theme": 13,
+          "ranked_94": 44,
+          "all_104": 45
+        },
+        "2005-12-30": {
+          "equity_us_broad_style": 7,
+          "equity_international": 20,
+          "rates": 5,
+          "credit": 1,
+          "commodities": 1,
+          "equity_us_sector_theme": 15,
+          "ranked_94": 47,
+          "all_104": 49
+        },
+        "2006-12-29": {
+          "equity_us_broad_style": 7,
+          "equity_international": 21,
+          "rates": 5,
+          "credit": 1,
+          "commodities": 1,
+          "equity_us_sector_theme": 17,
+          "ranked_94": 50,
+          "all_104": 52
+        },
+        "2007-12-31": {
+          "equity_us_broad_style": 7,
+          "equity_international": 21,
+          "rates": 5,
+          "credit": 1,
+          "commodities": 4,
+          "equity_us_sector_theme": 27,
+          "ranked_94": 60,
+          "all_104": 65
+        },
+        "2008-12-31": {
+          "equity_us_broad_style": 7,
+          "equity_international": 21,
+          "rates": 8,
+          "credit": 4,
+          "commodities": 6,
+          "equity_us_sector_theme": 29,
+          "ranked_94": 69,
+          "all_104": 75
+        },
+        "2009-12-31": {
+          "equity_us_broad_style": 7,
+          "equity_international": 22,
+          "rates": 8,
+          "credit": 4,
+          "commodities": 6,
+          "equity_us_sector_theme": 30,
+          "ranked_94": 71,
+          "all_104": 77
+        },
+        "2010-12-31": {
+          "equity_us_broad_style": 7,
+          "equity_international": 23,
+          "rates": 9,
+          "credit": 5,
+          "commodities": 6,
+          "equity_us_sector_theme": 31,
+          "ranked_94": 75,
+          "all_104": 81
+        },
+        "2011-12-30": {
+          "equity_us_broad_style": 7,
+          "equity_international": 24,
+          "rates": 9,
+          "credit": 6,
+          "commodities": 8,
+          "equity_us_sector_theme": 35,
+          "ranked_94": 81,
+          "all_104": 89
+        },
+        "2012-12-31": {
+          "equity_us_broad_style": 9,
+          "equity_international": 24,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 36,
+          "ranked_94": 86,
+          "all_104": 96
+        },
+        "2013-12-31": {
+          "equity_us_broad_style": 9,
+          "equity_international": 25,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 37,
+          "ranked_94": 88,
+          "all_104": 98
+        },
+        "2014-12-31": {
+          "equity_us_broad_style": 11,
+          "equity_international": 26,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 37,
+          "ranked_94": 91,
+          "all_104": 101
+        },
+        "2015-12-31": {
+          "equity_us_broad_style": 11,
+          "equity_international": 26,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 37,
+          "ranked_94": 91,
+          "all_104": 101
+        },
+        "2016-12-30": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 38,
+          "ranked_94": 93,
+          "all_104": 103
+        },
+        "2017-12-29": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        },
+        "2018-12-31": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        },
+        "2019-12-31": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        },
+        "2020-12-31": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        },
+        "2021-12-31": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        },
+        "2022-12-30": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        },
+        "2023-12-29": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        },
+        "2024-12-31": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        },
+        "2025-09-30": {
+          "equity_us_broad_style": 11,
+          "equity_international": 27,
+          "rates": 9,
+          "credit": 8,
+          "commodities": 10,
+          "equity_us_sector_theme": 39,
+          "ranked_94": 94,
+          "all_104": 104
+        }
+      }
+    },
+    "note": "a fund counts once it has 12 months of price history; no payment gives a yield of 0",
+    "error": null,
+    "seconds": 0.03
+  },
+  {
+    "check": "pit_ex_date",
+    "link": "failure:pit",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "payments": 8242,
+      "slope_on_date": -0.97,
+      "slope_day_before": -0.031,
+      "median_payment_over_prior_close": 0.00364
+    },
+    "note": "slope of the close-to-close return on the payment over the prior close (through the origin)",
+    "error": null,
+    "seconds": 0.43
+  },
+  {
+    "check": "noise_capital_gains",
+    "link": "failure:measurement",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "mean_share_by_class": {
+        "equity_us_broad_style": 0.0,
+        "equity_international": 0.0,
+        "rates": 0.0,
+        "credit": 0.0,
+        "equity_us_sector_theme": 0.0
+      },
+      "by_year": {
+        "2000": NaN,
+        "2001": 0.0,
+        "2002": 0.0,
+        "2003": 0.0,
+        "2004": 0.0,
+        "2005": 0.0,
+        "2006": 0.0,
+        "2007": 0.0,
+        "2008": 0.0,
+        "2009": 0.0,
+        "2010": 0.0,
+        "2011": 0.0,
+        "2012": 0.0,
+        "2013": 0.0,
+        "2014": 0.0,
+        "2015": 0.0,
+        "2016": 0.0,
+        "2017": 0.0,
+        "2018": 0.0,
+        "2019": 0.0,
+        "2020": 0.0,
+        "2021": 0.0,
+        "2022": 0.0,
+        "2023": 0.0,
+        "2024": 0.0,
+        "2025": 0.0
+      }
+    },
+    "note": "reported",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "noise_specials",
+    "link": "failure:measurement",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "specials_by_class": {
+        "equity_us_sector_theme": 121,
+        "credit": 19,
+        "equity_international": 89,
+        "rates": 18,
+        "equity_us_broad_style": 2
+      },
+      "by_class_year": {
+        "equity_us_sector_theme": {
+          "2020": 11,
+          "2021": 10,
+          "2018": 6,
+          "2019": 4,
+          "2022": 6,
+          "2023": 3,
+          "2017": 3,
+          "2012": 7,
+          "2024": 5,
+          "2013": 2,
+          "2016": 3,
+          "2015": 5,
+          "2011": 4,
+          "2006": 3,
+          "2014": 7,
+          "2001": 5,
+          "2004": 2,
+          "2005": 2,
+          "2007": 4,
+          "2008": 10,
+          "2009": 8,
+          "2010": 7,
+          "2000": 1,
+          "2002": 2,
+          "2003": 1
+        },
+        "credit": {
+          "2011": 1,
+          "2012": 1,
+          "2013": 2,
+          "2014": 1,
+          "2015": 1,
+          "2016": 1,
+          "2017": 1,
+          "2018": 1,
+          "2019": 1,
+          "2020": 1,
+          "2021": 1,
+          "2022": 6,
+          "2007": 1
+        },
+        "equity_international": {
+          "2003": 3,
+          "2004": 4,
+          "2012": 2,
+          "2013": 3,
+          "2024": 3,
+          "2006": 5,
+          "2007": 6,
+          "1998": 3,
+          "1999": 7,
+          "2000": 10,
+          "2008": 5,
+          "2014": 2,
+          "2018": 5,
+          "2019": 4,
+          "2016": 4,
+          "2017": 4,
+          "2021": 5,
+          "2022": 5,
+          "2023": 2,
+          "2002": 1,
+          "2015": 1,
+          "2005": 2,
+          "2009": 1,
+          "2010": 1,
+          "2011": 1
+        },
+        "rates": {
+          "2009": 2,
+          "2010": 1,
+          "2014": 4,
+          "2015": 1,
+          "2003": 1,
+          "2021": 1,
+          "2011": 2,
+          "2019": 2,
+          "2020": 1,
+          "2022": 1,
+          "2025": 2
+        },
+        "equity_us_broad_style": {
+          "2012": 1,
+          "2022": 1
+        }
+      }
+    },
+    "note": "reported",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "noise_frequency",
+    "link": "failure:measurement",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "modal_frequency_by_class": {
+        "equity_us_broad_style": {
+          "quarterly": 11
+        },
+        "equity_international": {
+          "semiannual": 20,
+          "annual": 6,
+          "quarterly": 1
+        },
+        "rates": {
+          "monthly": 8,
+          "quarterly": 1
+        },
+        "credit": {
+          "monthly": 8
+        },
+        "equity_us_sector_theme": {
+          "quarterly": 24,
+          "annual": 11,
+          "none": 2,
+          "semiannual": 2
+        }
+      },
+      "share_zero_yield": {
+        "equity_us_broad_style": 0.0,
+        "equity_international": 0.0176,
+        "rates": 0.0,
+        "credit": 0.0,
+        "equity_us_sector_theme": 0.0507
+      }
+    },
+    "note": "reported",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "noise_tips_accrual",
+    "link": "failure:measurement",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "year_end": {
+        "2004": {
+          "TIP": 0.0392,
+          "rates_median": 0.0374
+        },
+        "2005": {
+          "TIP": 0.0598,
+          "rates_median": 0.0437
+        },
+        "2006": {
+          "TIP": 0.0432,
+          "rates_median": 0.0432
+        },
+        "2007": {
+          "TIP": 0.0425,
+          "rates_median": 0.0429
+        },
+        "2008": {
+          "TIP": 0.0694,
+          "rates_median": 0.0362
+        },
+        "2009": {
+          "TIP": 0.0389,
+          "rates_median": 0.0375
+        },
+        "2010": {
+          "TIP": 0.025,
+          "rates_median": 0.0374
+        },
+        "2011": {
+          "TIP": 0.041,
+          "rates_median": 0.0317
+        },
+        "2012": {
+          "TIP": 0.0222,
+          "rates_median": 0.0222
+        },
+        "2013": {
+          "TIP": 0.0115,
+          "rates_median": 0.0178
+        },
+        "2014": {
+          "TIP": 0.0167,
+          "rates_median": 0.02
+        },
+        "2015": {
+          "TIP": 0.0034,
+          "rates_median": 0.0245
+        },
+        "2016": {
+          "TIP": 0.0148,
+          "rates_median": 0.0221
+        },
+        "2017": {
+          "TIP": 0.0207,
+          "rates_median": 0.0223
+        },
+        "2018": {
+          "TIP": 0.0271,
+          "rates_median": 0.0263
+        },
+        "2019": {
+          "TIP": 0.0175,
+          "rates_median": 0.0222
+        },
+        "2020": {
+          "TIP": 0.0117,
+          "rates_median": 0.015
+        },
+        "2021": {
+          "TIP": 0.0428,
+          "rates_median": 0.015
+        },
+        "2022": {
+          "TIP": 0.0696,
+          "rates_median": 0.0231
+        },
+        "2023": {
+          "TIP": 0.0273,
+          "rates_median": 0.0299
+        },
+        "2024": {
+          "TIP": 0.0252,
+          "rates_median": 0.0374
+        }
+      }
+    },
+    "note": "reported",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "split_check",
+    "link": "failure:measurement",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "splits_checked": 36,
+      "jumps_over_50pct": [
+        "COPX",
+        "EEM",
+        "EFA",
+        "EWT",
+        "GDXJ",
+        "IHI",
+        "LIT",
+        "OIH",
+        "OIH",
+        "URA",
+        "XBI"
+      ],
+      "rows": [
+        {
+          "symbol": "AMLP",
+          "date": "2020-05-18",
+          "ratio": 0.2,
+          "after_over_before": 0.73
+        },
+        {
+          "symbol": "COPX",
+          "date": "2015-11-18",
+          "ratio": 0.3333333333333333,
+          "after_over_before": 0.32
+        },
+        {
+          "symbol": "EEM",
+          "date": "2005-06-09",
+          "ratio": 3.0,
+          "after_over_before": 6.76
+        },
+        {
+          "symbol": "EEM",
+          "date": "2008-07-24",
+          "ratio": 3.0,
+          "after_over_before": 0.55
+        },
+        {
+          "symbol": "EFA",
+          "date": "2005-06-09",
+          "ratio": 3.0,
+          "after_over_before": 2.47
+        },
+        {
+          "symbol": "EMLC",
+          "date": "2018-10-26",
+          "ratio": 0.5,
+          "after_over_before": 1.03
+        },
+        {
+          "symbol": "EWI",
+          "date": "2016-11-07",
+          "ratio": 0.5,
+          "after_over_before": 0.97
+        },
+        {
+          "symbol": "EWJ",
+          "date": "2016-11-07",
+          "ratio": 0.25,
+          "after_over_before": 1.39
+        },
+        {
+          "symbol": "EWS",
+          "date": "2016-11-07",
+          "ratio": 0.5,
+          "after_over_before": 1.32
+        },
+        {
+          "symbol": "EWT",
+          "date": "2016-11-07",
+          "ratio": 0.5,
+          "after_over_before": 1.79
+        },
+        {
+          "symbol": "EWU",
+          "date": "2016-11-07",
+          "ratio": 0.5,
+          "after_over_before": 1.01
+        },
+        {
+          "symbol": "EZA",
+          "date": "2008-07-24",
+          "ratio": 2.0,
+          "after_over_before": 0.74
+        },
+        {
+          "symbol": "FXI",
+          "date": "2008-07-24",
+          "ratio": 3.0,
+          "after_over_before": 0.55
+        },
+        {
+          "symbol": "GDXJ",
+          "date": "2013-07-01",
+          "ratio": 0.25,
+          "after_over_before": 0.02
+        },
+        {
+          "symbol": "IHI",
+          "date": "2021-07-19",
+          "ratio": 6.0,
+          "after_over_before": 0.42
+        },
+        {
+          "symbol": "IJH",
+          "date": "2005-06-09",
+          "ratio": 2.0,
+          "after_over_before": 1.23
+        },
+        {
+          "symbol": "IJH",
+          "date": "2024-02-22",
+          "ratio": 5.0,
+          "after_over_before": 0.96
+        },
+        {
+          "symbol": "ILF",
+          "date": "2008-07-24",
+          "ratio": 5.0,
+          "after_over_before": 0.61
+        },
+        {
+          "symbol": "ITA",
+          "date": "2020-12-07",
+          "ratio": 2.0,
+          "after_over_before": 0.79
+        },
+        {
+          "symbol": "IWM",
+          "date": "2005-06-09",
+          "ratio": 2.0,
+          "after_over_before": 1.03
+        },
+        {
+          "symbol": "IWN",
+          "date": "2005-06-09",
+          "ratio": 3.0,
+          "after_over_before": 0.99
+        },
+        {
+          "symbol": "IYR",
+          "date": "2005-06-09",
+          "ratio": 2.0,
+          "after_over_before": 1.01
+        },
+        {
+          "symbol": "IYT",
+          "date": "2024-03-07",
+          "ratio": 4.0,
+          "after_over_before": 0.88
+        },
+        {
+          "symbol": "KIE",
+          "date": "2017-11-30",
+          "ratio": 3.0,
+          "after_over_before": 1.24
+        },
+        {
+          "symbol": "LIT",
+          "date": "2015-11-18",
+          "ratio": 0.5,
+          "after_over_before": 3.74
+        },
+        {
+          "symbol": "OIH",
+          "date": "2012-02-14",
+          "ratio": 3.0,
+          "after_over_before": 24.48
+        },
+        {
+          "symbol": "OIH",
+          "date": "2020-04-15",
+          "ratio": 0.05,
+          "after_over_before": 0.31
+        },
+        {
+          "symbol": "RSP",
+          "date": "2006-04-27",
+          "ratio": 4.0,
+          "after_over_before": 1.16
+        },
+        {
+          "symbol": "SCHD",
+          "date": "2024-10-11",
+          "ratio": 3.0,
+          "after_over_before": 1.04
+        },
+        {
+          "symbol": "SMH",
+          "date": "2023-05-05",
+          "ratio": 2.0,
+          "after_over_before": 1.14
+        },
+        {
+          "symbol": "URA",
+          "date": "2013-05-16",
+          "ratio": 0.3333333333333333,
+          "after_over_before": 0.49
+        },
+        {
+          "symbol": "URA",
+          "date": "2015-11-18",
+          "ratio": 0.5,
+          "after_over_before": 0.57
+        },
+        {
+          "symbol": "XBI",
+          "date": "2015-09-11",
+          "ratio": 3.0,
+          "after_over_before": 0.35
+        },
+        {
+          "symbol": "XLF",
+          "date": "2016-09-19",
+          "ratio": 1.231,
+          "after_over_before": 1.03
+        },
+        {
+          "symbol": "XOP",
+          "date": "2020-03-30",
+          "ratio": 0.25,
+          "after_over_before": 0.9
+        },
+        {
+          "symbol": "XRT",
+          "date": "2015-09-11",
+          "ratio": 2.0,
+          "after_over_before": 1.27
+        }
+      ]
+    },
+    "note": "restated = each payment before the split divided by the split ratio",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "power_measured",
+    "link": "returns",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "p_table": 0.245,
+      "method": "UP-29 rule set 3 screen table, theme104, cross_sectional: power_n7 at IC 0.015 = 0.245 (linear between studied ICs); n_trials 10 is past the largest studied count (7), so power_n7 overstates power",
+      "sigma_ic_table": 0.007,
+      "p_base": 0.099,
+      "power_measured": 0.099,
+      "median_scored_names_to_2021_12": 78,
+      "months_scored_to_2021_12": 252
+    },
+    "note": "P_measured = min(P_table, Phi((IC_prior - 0.024) / sigma)); descriptive, no forward return read",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "posthoc_split_basis",
+    "link": "failure:measurement",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "refuted",
+    "numbers": {
+      "splits": 37,
+      "before_outside_band": [
+        "EEM",
+        "EEM",
+        "EFA",
+        "EZA",
+        "FXI",
+        "IGV",
+        "IHI",
+        "IJH",
+        "ITA",
+        "IWM",
+        "IWN",
+        "IYT",
+        "KIE",
+        "OIH",
+        "RSP",
+        "SMH",
+        "XBI",
+        "XLF",
+        "XOP"
+      ],
+      "rows": [
+        {
+          "symbol": "AMLP",
+          "date": "2020-05-18",
+          "before": -1.0,
+          "n_before": 8,
+          "after": -1.16,
+          "n_after": 8
+        },
+        {
+          "symbol": "COPX",
+          "date": "2015-11-18",
+          "before": -0.71,
+          "n_before": 2,
+          "after": -0.8,
+          "n_after": 2
+        },
+        {
+          "symbol": "EEM",
+          "date": "2005-06-09",
+          "before": -0.08,
+          "n_before": 3,
+          "after": -0.32,
+          "n_after": 2
+        },
+        {
+          "symbol": "EEM",
+          "date": "2008-07-24",
+          "before": 0.21,
+          "n_before": 3,
+          "after": -0.91,
+          "n_after": 5
+        },
+        {
+          "symbol": "EFA",
+          "date": "2005-06-09",
+          "before": -0.42,
+          "n_before": 3,
+          "after": -1.03,
+          "n_after": 2
+        },
+        {
+          "symbol": "EMLC",
+          "date": "2018-10-26",
+          "before": -1.18,
+          "n_before": 24,
+          "after": -0.84,
+          "n_after": 24
+        },
+        {
+          "symbol": "EWI",
+          "date": "2016-11-07",
+          "before": -0.93,
+          "n_before": 4,
+          "after": -1.11,
+          "n_after": 4
+        },
+        {
+          "symbol": "EWJ",
+          "date": "2016-11-07",
+          "before": -0.66,
+          "n_before": 4,
+          "after": -1.75,
+          "n_after": 4
+        },
+        {
+          "symbol": "EWS",
+          "date": "2016-11-07",
+          "before": -0.65,
+          "n_before": 4,
+          "after": -1.18,
+          "n_after": 4
+        },
+        {
+          "symbol": "EWT",
+          "date": "2016-11-07",
+          "before": -0.72,
+          "n_before": 2,
+          "after": -1.3,
+          "n_after": 2
+        },
+        {
+          "symbol": "EWU",
+          "date": "2016-11-07",
+          "before": -0.68,
+          "n_before": 4,
+          "after": -1.35,
+          "n_after": 4
+        },
+        {
+          "symbol": "EZA",
+          "date": "2008-07-24",
+          "before": -0.23,
+          "n_before": 3,
+          "after": -0.23,
+          "n_after": 4
+        },
+        {
+          "symbol": "FXI",
+          "date": "2008-07-24",
+          "before": -0.01,
+          "n_before": 3,
+          "after": -1.47,
+          "n_after": 4
+        },
+        {
+          "symbol": "GDXJ",
+          "date": "2013-07-01",
+          "before": -0.88,
+          "n_before": 2,
+          "after": -10.79,
+          "n_after": 1
+        },
+        {
+          "symbol": "IGV",
+          "date": "2024-03-07",
+          "before": -359.4,
+          "n_before": 2,
+          "after": null,
+          "n_after": 0
+        },
+        {
+          "symbol": "IHI",
+          "date": "2021-07-19",
+          "before": 2.34,
+          "n_before": 9,
+          "after": -3.45,
+          "n_after": 9
+        },
+        {
+          "symbol": "IJH",
+          "date": "2005-06-09",
+          "before": -0.95,
+          "n_before": 10,
+          "after": -0.79,
+          "n_after": 8
+        },
+        {
+          "symbol": "IJH",
+          "date": "2024-02-22",
+          "before": -2.48,
+          "n_before": 8,
+          "after": -1.92,
+          "n_after": 7
+        },
+        {
+          "symbol": "ILF",
+          "date": "2008-07-24",
+          "before": -0.53,
+          "n_before": 3,
+          "after": -2.32,
+          "n_after": 6
+        },
+        {
+          "symbol": "ITA",
+          "date": "2020-12-07",
+          "before": 3.8,
+          "n_before": 9,
+          "after": -2.73,
+          "n_after": 8
+        },
+        {
+          "symbol": "IWM",
+          "date": "2005-06-09",
+          "before": 0.26,
+          "n_before": 9,
+          "after": 0.31,
+          "n_after": 8
+        },
+        {
+          "symbol": "IWN",
+          "date": "2005-06-09",
+          "before": -0.28,
+          "n_before": 9,
+          "after": -0.05,
+          "n_after": 8
+        },
+        {
+          "symbol": "IYR",
+          "date": "2005-06-09",
+          "before": -1.23,
+          "n_before": 8,
+          "after": -0.89,
+          "n_after": 8
+        },
+        {
+          "symbol": "IYT",
+          "date": "2024-03-07",
+          "before": -3.17,
+          "n_before": 8,
+          "after": -1.02,
+          "n_after": 7
+        },
+        {
+          "symbol": "KIE",
+          "date": "2017-11-30",
+          "before": -1.82,
+          "n_before": 8,
+          "after": -0.97,
+          "n_after": 8
+        },
+        {
+          "symbol": "LIT",
+          "date": "2015-11-18",
+          "before": -1.31,
+          "n_before": 2,
+          "after": -0.86,
+          "n_after": 2
+        },
+        {
+          "symbol": "OIH",
+          "date": "2012-02-14",
+          "before": -3.03,
+          "n_before": 51,
+          "after": -1.48,
+          "n_after": 2
+        },
+        {
+          "symbol": "OIH",
+          "date": "2020-04-15",
+          "before": -0.98,
+          "n_before": 2,
+          "after": -3.12,
+          "n_after": 2
+        },
+        {
+          "symbol": "RSP",
+          "date": "2006-04-27",
+          "before": -0.39,
+          "n_before": 8,
+          "after": 0.61,
+          "n_after": 8
+        },
+        {
+          "symbol": "SCHD",
+          "date": "2024-10-11",
+          "before": -1.46,
+          "n_before": 8,
+          "after": -1.23,
+          "n_after": 4
+        },
+        {
+          "symbol": "SMH",
+          "date": "2023-05-05",
+          "before": -2.11,
+          "n_before": 2,
+          "after": 1.68,
+          "n_after": 2
+        },
+        {
+          "symbol": "URA",
+          "date": "2013-05-16",
+          "before": -0.97,
+          "n_before": 1,
+          "after": -1.12,
+          "n_after": 2
+        },
+        {
+          "symbol": "URA",
+          "date": "2015-11-18",
+          "before": -1.12,
+          "n_before": 2,
+          "after": -1.04,
+          "n_after": 2
+        },
+        {
+          "symbol": "XBI",
+          "date": "2015-09-11",
+          "before": -2.61,
+          "n_before": 8,
+          "after": 0.91,
+          "n_after": 8
+        },
+        {
+          "symbol": "XLF",
+          "date": "2016-09-19",
+          "before": -2.5,
+          "n_before": 8,
+          "after": -1.18,
+          "n_after": 7
+        },
+        {
+          "symbol": "XOP",
+          "date": "2020-03-30",
+          "before": -5.96,
+          "n_before": 8,
+          "after": -3.06,
+          "n_after": 8
+        },
+        {
+          "symbol": "XRT",
+          "date": "2015-09-11",
+          "before": -0.94,
+          "n_before": 8,
+          "after": -2.48,
+          "n_after": 8
+        }
+      ]
+    },
+    "note": "one fund's slope over a few payments is noisy (a day's return is several times a payment); read the count",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "posthoc_capital_gains_in_dividends",
+    "link": "failure:measurement",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "holds",
+    "numbers": {
+      "capital_gain_rows_ranked": 0,
+      "specials": 249,
+      "share_of_specials_in_december": 0.546
+    },
+    "note": "a year-end special in an equity fund is usually a capital-gains distribution",
+    "error": null,
+    "seconds": 0.06
+  }
+]

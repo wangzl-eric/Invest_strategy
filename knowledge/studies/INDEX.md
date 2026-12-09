@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: ETF distribution-yield carry within asset class (IDEA-083)](2026-12-09_eda_etf_yield_carry/) | 2026-12-09 | active | 2025-09-30 | [eda_plan.md](2026-12-09_eda_etf_yield_carry/eda_plan.md) | [IDEA-083](../reports/IDEAS.md#idea-083) |
+| [EDA: ETF distribution-yield carry within asset class (IDEA-083)](2026-12-09_eda_etf_yield_carry/) | 2026-12-09 | complete | 2025-09-30 | [eda.md](2026-12-09_eda_etf_yield_carry/eda.md) | [IDEA-083](../reports/IDEAS.md#idea-083) |
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
 | [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea080_treasury_vrp/eda.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
 | [EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options](2026-12-08_eda_idea081_iv_calendar/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea081_iv_calendar/eda.md) | [IDEA-081](../reports/IDEAS.md#idea-081) |
@@ -44,11 +44,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: ETF distribution-yield carry within asset class (IDEA-083)
 
-`2026-12-09_eda_etf_yield_carry` · active · data to 2025-09-30
+`2026-12-09_eda_etf_yield_carry` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-083 mechanism hold up in the data, link by link, and does the distribution data cover the theme pool?
-- **Verdict**: —
-- **Next step**: G87: run checks.py on the committed plan (coverage, PIT and noise checks, chain rows, P1/P4/P5/P8, power at the measured breadth)
+- **Verdict**: G87: coverage holds (104 of 104 with 12 months at 2021-12; 78 funds scored in the median training month); dates are ex-dates (close falls 0.97x the payment). Chain refuted where most names are: in US equity (50 of 94) high yield is the low-downside-beta side (-0.51, -0.30), in international no link; holds only in credit (8 funds, +0.43). Capital gains folded into dividends: specials over 10% of fund-months in three classes. Power at the prior 0.099 against the baselines (0.245 table), no P7 look spent; recommend close
+- **Next step**: lead decides (recommend close); reopens on published fund-level evidence for a prior of 0.03 or more, or the owner's baseline rule for within-class specs (PP-049, PP-090)
 
 | Input | From | Check |
 |---|---|---|

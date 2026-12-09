@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-09: RF-TEAM G87 (researcher ml-lit-basis, theme etf-yield-carry) — IDEA-083 EDA: coverage holds, ex-dates confirmed; chain holds only in credit (8 funds), refuted in US equity (high yield = low downside beta); power at the prior 0.099 vs baselines, no P7 look; recommend close
 # 2026-12-09: RF-TEAM G86 (researcher ml-lit-basis, theme etf-yield-carry, DX99) — card IDEA-083 (ETF distribution-yield carry within asset class, 94 funds in five classes) and EDA plan committed before any data; prior IC 0.015; lead power theme104 rule set 3 0.245, about 0.10 against the screen's baselines (~0.024)
 # 2026-12-08: RF-TEAM G83 (researcher afml-etf-meta, theme event-flows) — IDEA-075 spec written again under screen rule set 3 (gate_rules 3, n_trials 17, prior, cost-aware power 0.00 at the prior as under set 2; no pre-check, no screen)
 # 2026-12-08: RF-TEAM G82 (researcher ml-lit-basis) — IDEA-067 power read again with the ICE roots (signed off DX96): seven score, bets 16.73 from 2019-11, scaled 9.95 < 10.49, read stays 0.175; recommend close (stays closed)
@@ -4262,3 +4263,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - EDA plan (`knowledge/studies/2026-12-09_eda_etf_yield_carry/eda_plan.md`): chain rows, failure rows, PIT and noise checks, coverage by year and class, P1/P4/P5/P8 (P3 on trailing data), two P7 looks that run only if the read against the baselines reaches 0.20 (§6).
 - Files: `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-09_eda_etf_yield_carry/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/etf-yield-carry/theme.yaml`, this tracker
 - Status: COMPLETE (card level; no data run, no trial)
+
+### 2026-12-09 — RF-TEAM G87: IDEA-083 EDA, ETF distribution-yield carry within asset class (researcher ml-lit-basis)
+- Plan amended before any data (9a93852): failure row for the measurement condition (the gate counts one row per thesis condition). Two `eda run`s; the second added two post-hoc checks (split basis, capital gains folded into dividends); panels P1/P4/P5/P8 and three figures from the same code.
+- Coverage: all 104 theme ETFs have 12 months of history at 2021-12 (the theme's stop condition does not bind); 78 funds scored in the median training month, 94 from 2017-12. Ex-dates confirmed: the as-traded close falls 0.97x the payment on the date, 0.03x the day before (8,242 payments).
+- Chain: persistence holds (one-month rank correlation 0.97, twelve-month 0.74). Downside beta: credit +0.43 (t 5.6), US broad and style −0.51 (t −9.8), US sectors and themes −0.30 (t −5.3), international +0.02, rates −0.06. The yield gap widens in equity_bear in all five classes, not in vol_spike. Dollar beta and curve-inversion rows not found.
+- Measurement: no capital-gains rows (folded into dividends); 249 specials, 55% in December; over 10% of fund-months in international, credit, sectors and themes. Split basis around 11 of 36 splits uncertain (noisy).
+- Power (plan §6): table 0.245, against the baselines Phi((0.015−0.024)/0.007) = 0.099 → no P7 look (run rule); family carry still 9 rows.
+- P8: inverse volatility +0.14 (t 3.5), momentum −0.07, within-class momentum −0.08, five-year return −0.10; residual share 0.81.
+- Recommendation: close (lead decides).
+- Files: `knowledge/studies/2026-12-09_eda_etf_yield_carry/{eda_plan.md, checks.py, eda_results.json, eda.md, study.yaml, data/panels.json, figures/}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`, this tracker
+- Status: COMPLETE (eda level; no look, no trial)

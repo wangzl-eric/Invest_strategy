@@ -2,7 +2,7 @@ id: 2026-12-09_eda_etf_yield_carry
 date: 2026-12-09
 title: "EDA: ETF distribution-yield carry within asset class (IDEA-083)"
 question: "Does the IDEA-083 mechanism hold up in the data, link by link, and does the distribution data cover the theme pool?"
-status: active
+status: complete
 kind: eda
 card: IDEA-083
 data_cutoff: 2025-09-30
@@ -16,7 +16,7 @@ inputs:
   - name: FRED DGS10 and DTWEXBGS (PIT)
     dataset: fred/macro/global/native
     check: signed-off
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-083]
-verdict: ""
-next_step: "G87: run checks.py on the committed plan (coverage, PIT and noise checks, chain rows, P1/P4/P5/P8, power at the measured breadth)"
+verdict: "G87: coverage holds (104 of 104 with 12 months at 2021-12; 78 funds scored in the median training month); dates are ex-dates (close falls 0.97x the payment). Chain refuted where most names are: in US equity (50 of 94) high yield is the low-downside-beta side (-0.51, -0.30), in international no link; holds only in credit (8 funds, +0.43). Capital gains folded into dividends: specials over 10% of fund-months in three classes. Power at the prior 0.099 against the baselines (0.245 table), no P7 look spent; recommend close"
+next_step: "lead decides (recommend close); reopens on published fund-level evidence for a prior of 0.03 or more, or the owner's baseline rule for within-class specs (PP-049, PP-090)"
