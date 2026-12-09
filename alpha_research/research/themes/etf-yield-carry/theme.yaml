@@ -1,10 +1,11 @@
 # 2026-12-09: created by Claude (researcher ml-lit-basis, goal G86; the lead's theme of 2026-12-09 on the owner's
 # pick of the direction "ETF 收益率 carry", DX99: "好"). The researcher adds each new card here in the card's PR.
 # The final deliverables, close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
+# 2026-12-09: IDEA-083 closed by the lead after G87's EDA (DX54); theme closed by researcher ml-lit-basis (goal G88, the theme's stop rule): close_memo.md and share_report.md.
 # Check: python -m alpha_research.lead deliverable --theme etf-yield-carry --level final
 theme: etf-yield-carry
 researcher: ml-lit-basis
 opened: 2026-12-09
-status: open  # open | closed
-outcome: ""  # proposal | closed, set with the final deliverable
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable (G88, 2026-12-09)
 cards: [IDEA-083]

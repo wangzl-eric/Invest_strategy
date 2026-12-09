@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-09: RF-TEAM G88 (researcher ml-lit-basis) — theme etf-yield-carry closed: close memo and share report; IDEA-083 to graveyard
 # 2026-12-09: RF-TEAM G87 (researcher ml-lit-basis, theme etf-yield-carry) — IDEA-083 EDA: coverage holds, ex-dates confirmed; chain holds only in credit (8 funds), refuted in US equity (high yield = low downside beta); power at the prior 0.099 vs baselines, no P7 look; recommend close
 # 2026-12-09: RF-TEAM G86 (researcher ml-lit-basis, theme etf-yield-carry, DX99) — card IDEA-083 (ETF distribution-yield carry within asset class, 94 funds in five classes) and EDA plan committed before any data; prior IC 0.015; lead power theme104 rule set 3 0.245, about 0.10 against the screen's baselines (~0.024)
 # 2026-12-08: RF-TEAM G83 (researcher afml-etf-meta, theme event-flows) — IDEA-075 spec written again under screen rule set 3 (gate_rules 3, n_trials 17, prior, cost-aware power 0.00 at the prior as under set 2; no pre-check, no screen)
@@ -4274,3 +4275,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recommendation: close (lead decides).
 - Files: `knowledge/studies/2026-12-09_eda_etf_yield_carry/{eda_plan.md, checks.py, eda_results.json, eda.md, study.yaml, data/panels.json, figures/}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`, this tracker
 - Status: COMPLETE (eda level; no look, no trial)
+
+### 2026-12-09 — RF-TEAM G88: theme etf-yield-carry closed (researcher ml-lit-basis)
+- The theme's only card, IDEA-083, closed by the lead after G87's EDA (DX54): the chain holds only in credit (8 funds, downside-beta rank correlation +0.43), in US equity the high-yield side is the low-downside-beta side (−0.51, −0.30), and the pass probability at the written prior is 0.099 against the screen's baselines. No new card proposed, so the theme stops on its stop rule.
+- Close memo (结题书) and share report (研究过程分享报告, three figures). Reopen paths: published fund-level evidence for a prior of 0.03 or more; an owner rule on the baseline comparison for within-class specs (PP-049, PP-090; unchanged, DX96). Data gaps stated as facts: PP-134 (sign-off predates the added symbols), PP-135 (capital gains folded into dividends).
+- IDEA-083 to graveyard; theme.yaml closed; study next_step updated.
+- Files: `alpha_research/research/themes/etf-yield-carry/{theme.yaml, close_memo.md, share_report.md, figures/}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-09_eda_etf_yield_carry/study.yaml`, `knowledge/studies/INDEX.md`, this tracker
+- Status: COMPLETE (no trial, no look)
