@@ -271,11 +271,53 @@ def test_parse_original_reads_table_one():
         sec.parse_original("<html>no filing</html>")
 
 
-def test_get_raises_refused_on_403(monkeypatch):
+FAKE_AGENT = "Test Client test-client@example.invalid"
+
+
+def _no_http(*a, **k):
+    raise AssertionError("an HTTP call was made")
+
+
+@pytest.fixture
+def agent(monkeypatch):
+    monkeypatch.setattr(
+        sec, "_load_env", lambda: None
+    )  # never read the real .env in tests
     monkeypatch.setattr(sec, "PACER", sec._Pacer(rate=1000))
-    session = SimpleNamespace(get=lambda *a, **k: SimpleNamespace(status_code=403))
-    with pytest.raises(sec.Refused):
-        sec.get("https://www.sec.gov/x", session)
+    monkeypatch.setenv(sec.ENV_VAR, FAKE_AGENT)
+    return monkeypatch
+
+
+def test_get_raises_refused_on_403_without_the_agent_value(agent):
+    sent = {}
+
+    def fake_get(url, headers, timeout):
+        sent.update(headers)
+        return SimpleNamespace(status_code=403)
+
+    with pytest.raises(sec.Refused) as err:
+        sec.get("https://www.sec.gov/x", SimpleNamespace(get=fake_get))
+    assert sent["User-Agent"] == FAKE_AGENT
+    assert FAKE_AGENT not in str(err.value) and "example.invalid" not in str(err.value)
+
+
+def test_a_missing_agent_refuses_before_any_http_call(agent):
+    agent.delenv(sec.ENV_VAR)
+    with pytest.raises(sec.NoUserAgent, match="SEC_USER_AGENT is not set"):
+        sec.get("https://www.sec.gov/x", SimpleNamespace(get=_no_http))
+    agent.setenv(sec.ENV_VAR, "  ")
+    with pytest.raises(sec.NoUserAgent, match="not set"):
+        sec.fetch_quarter("2006q1", SimpleNamespace(get=_no_http))
+
+
+@pytest.mark.parametrize(
+    "bad", ["Test Client no-contact", "Tëst Client tëst@example.invalid"]
+)
+def test_a_malformed_agent_refuses_without_echoing_it(agent, bad):
+    agent.setenv(sec.ENV_VAR, bad)
+    with pytest.raises(sec.NoUserAgent) as err:
+        sec.get("https://www.sec.gov/x", SimpleNamespace(get=_no_http))
+    assert bad not in str(err.value) and "Client" not in str(err.value)
 
 
 def test_ingest_writes_tables_codes_and_a_matching_readback(settings):

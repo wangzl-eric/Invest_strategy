@@ -211,7 +211,7 @@ def ingest_sec_insider(
             "archive": sec.ARCHIVE,
             "first": wanted[0],
             "last": wanted[-1],
-            "user_agent": sec.USER_AGENT,
+            "user_agent": f"from {sec.ENV_VAR} (value not recorded)",
             "max_rate": sec.MAX_RATE,
         },
     )
@@ -373,6 +373,7 @@ def main() -> None:
     )
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    sec.user_agent()  # refuse before any work when SEC_USER_AGENT is missing (the value is never shown)
     m = ingest_sec_insider(
         first=a.first, last=a.last, readback_per_year=a.readback, with_sic=not a.no_sic
     )

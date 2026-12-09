@@ -20,13 +20,17 @@ holds the company's current code, not a dated history.
 The read-back check compares sample accessions with the original filing in the EDGAR archive
 (``/Archives/edgar/data/<cik>/<accession>.txt``, the full submission text with the ownership XML inside).
 
-Fair access (https://www.sec.gov/os/accessing-edgar-data): at most 10 requests a second and a declared User-Agent.
-The client paces itself at ``MAX_RATE`` and sends a generic client name with no personal or project details.
+Fair access (https://www.sec.gov/os/accessing-edgar-data): at most 10 requests a second and a declared User-Agent
+with a contact. sec.gov refused a generic client name (403, 2026-12-09), so the User-Agent is the owner's
+``SEC_USER_AGENT`` ("<name> <email>"), set in the repo-root ``.env`` that ``core.config`` loads. Without it no request
+is sent, and there is no fallback. The value goes into the request header only: it is never printed, logged, put in an
+exception, a manifest or a tracker event. The client paces itself at ``MAX_RATE``.
 """
 
 from __future__ import annotations
 
 import io
+import os
 import re
 import threading
 import time
@@ -45,7 +49,7 @@ DATA_SETS = (
 )
 SUBMISSIONS_API = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 ARCHIVE = SEC + "/Archives/edgar/data/{cik}/{accession}.txt"
-USER_AGENT = "research-data-client (open data research)"
+ENV_VAR = "SEC_USER_AGENT"
 MAX_RATE = 5.0  # requests a second, half the SEC's limit
 FIRST_QUARTER = "2006q1"
 
@@ -136,15 +140,42 @@ class Refused(RuntimeError):
     """sec.gov refused the client (HTTP 403): the User-Agent question goes to the owner."""
 
 
+class NoUserAgent(RuntimeError):
+    """``SEC_USER_AGENT`` is missing or malformed: the owner sets it in the repo-root ``.env``."""
+
+
+def _load_env() -> None:
+    """Load the shared ``.env`` into the environment (``core.config`` does it on import; existing values win)."""
+    import core.config  # noqa: F401
+
+
+def user_agent() -> str:
+    """The owner's declared User-Agent. Raises ``NoUserAgent`` (never echoing the value) when unusable."""
+    _load_env()
+    value = os.environ.get(ENV_VAR, "").strip()
+    if not value:
+        raise NoUserAgent(
+            f'{ENV_VAR} is not set: the owner sets it in the repo-root .env as "<name> <email>"; '
+            "no request was sent"
+        )
+    if not value.isascii() or "@" not in value:
+        raise NoUserAgent(
+            f'{ENV_VAR} is set but is not an ASCII "<name> <email>" string (value not shown): the owner fixes '
+            "it in the repo-root .env; no request was sent"
+        )
+    return value
+
+
 def get(url: str, session: Optional[requests.Session] = None, retries: int = 4):
     """One paced GET with the declared User-Agent. 404 is returned to the caller; 403 raises ``Refused``."""
     http = session or requests
+    agent = user_agent()  # before any HTTP call
     for attempt in range(retries):
         PACER.wait()
         try:
             r = http.get(
                 url,
-                headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip, deflate"},
+                headers={"User-Agent": agent, "Accept-Encoding": "gzip, deflate"},
                 timeout=120,
             )
         except requests.RequestException:
@@ -153,7 +184,9 @@ def get(url: str, session: Optional[requests.Session] = None, retries: int = 4):
             time.sleep(2**attempt)
             continue
         if r.status_code == 403:
-            raise Refused(f"403 from {url}: sec.gov refused the declared User-Agent")
+            raise Refused(
+                f"403 from {url}: sec.gov refused the declared User-Agent ({ENV_VAR})"
+            )
         if r.status_code == 404:
             return r
         if r.status_code in (429, 500, 502, 503, 504) and attempt < retries - 1:
