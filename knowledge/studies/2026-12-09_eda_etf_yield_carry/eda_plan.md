@@ -3,6 +3,8 @@
 *Written 2026-12-09 by researcher ml-lit-basis (lead goal G86, theme etf-yield-carry, DX99). Commit this file
 **before** running any data (DX42, design §3a step 3). Anything added after the first data run goes into `eda.md`
 marked post hoc, never back into this plan.*
+*Amended 2026-12-09 (goal G87), before any data run: row `fail_measurement` added, so the plan tests the thesis's
+seventh failure condition (the EDA gate counts one failure row per condition). No data had been read.*
 *Data: lake only. Descriptive panels and checks read to the exploratory cutoff 2025-09-30. A P7 predictive look
 reads the training period only, to 2021-12-31 (DX52).*
 *What was read before this plan: the configs (`config/universe/core_etfs.yaml`, `config/universe/etf_lake.yaml`),
@@ -40,6 +42,7 @@ From the card's thesis (KMPV 2018: carry is the return an asset earns if its pri
 | `fail_rates_rising` | failure:`rates_rising` | High-dividend equity funds are bond proxies and lose when yields rise | The two US equity classes: rank correlation of the yield score with the trailing 252-session beta of daily returns to daily changes in `DGS10` (PIT) | negative | ≥ 0 | descriptive |
 | `fail_curve_inverted` | failure:`curve_inverted` | With an inverted curve the short funds yield more, so the rates rank stops being a term-premium rank | Rates class: rank correlation of the yield score with trailing 252-session volatility (a duration proxy), `curve_inverted` month-ends against the others | positive outside, lower or negative inside | no difference | descriptive |
 | `fail_post_2021` | failure:`post_2021` | Crowding into dividend and income funds after publication; only the count is read | Month-ends in `post_2021` to 2025-09-30; names per class over time (no return) | — (count only) | — | descriptive |
+| `fail_measurement` | failure:measurement | The yield misreads the carry: specials, capital-gains distributions, TIPS accruals, tax-exempt coupons (return of capital is not measurable) | The points-to-settle checks below (`noise_specials`, `noise_capital_gains`, `noise_tips_accrual`, `noise_frequency`); summarised here as the share of ranked fund-months whose 12-month yield holds a special, by class | under 10% of fund-months in every class | over 10% in a class: a measurement warning on that class, reported, the score unchanged | descriptive |
 
 **Points the card must settle** (the theme's questions; each is a descriptive check):
 
