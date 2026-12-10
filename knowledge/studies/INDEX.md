@@ -7,6 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
+| [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | active | 2025-09-30 | [eda_plan.md](2026-12-11_eda_trend_gate_6040/eda_plan.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: ETF distribution-yield carry within asset class (IDEA-083)](2026-12-09_eda_etf_yield_carry/) | 2026-12-09 | complete | 2025-09-30 | [eda.md](2026-12-09_eda_etf_yield_carry/eda.md) | [IDEA-083](../reports/IDEAS.md#idea-083) |
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
 | [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea080_treasury_vrp/eda.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
@@ -58,6 +59,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | CME ES futures settles (the options' underlying) | lake `databento/futures_chain/cme/1d` | signed-off |
 | CME end-of-month ES option settles | lake `databento/options_chain/cme_ew/1d` | signed-off |
 | CME quarterly ES option settles | lake `databento/options_chain/cme_es/1d` | signed-off |
+
+## EDA: the trend gates both legs of the 60/40 (tail-hedge)
+
+`2026-12-11_eda_trend_gate_6040` · active · data to 2025-09-30
+
+- **Question**: Do the 60/40's crisis months sit in persistent declines of the leg that lost, so that a trend gate on each leg (SPY and IEF, each on its own trend) can see them coming?
+- **Verdict**: —
+- **Next step**: G95: run the plan's checks (eda_plan.md committed before any data run, G94)
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (SPY, IEF, SGOV, BIL; total-return index) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: ETF distribution-yield carry within asset class (IDEA-083)
 

@@ -1,0 +1,19 @@
+id: 2026-12-11_eda_trend_gate_6040
+date: 2026-12-11
+title: "EDA: the trend gates both legs of the 60/40 (tail-hedge)"
+question: "Do the 60/40's crisis months sit in persistent declines of the leg that lost, so that a trend gate on each leg (SPY and IEF, each on its own trend) can see them coming?"
+status: active
+kind: eda
+card: IDEA-086
+data_cutoff: 2025-09-30
+inputs:
+  - name: yfinance ETF daily bars (SPY, IEF, SGOV, BIL; total-return index)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-086]
+verdict: ""
+next_step: "G95: run the plan's checks (eda_plan.md committed before any data run, G94)"
