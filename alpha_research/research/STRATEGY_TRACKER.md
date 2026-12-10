@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: RF-TEAM G92 (researcher ml-lit-basis, theme tail-hedge, DX104/DX105) — card IDEA-085 (the crash speed picks the hedge: monthly ES puts for fast crashes, the 126-session trend state for slow ones, on the 60/40) and EDA plan committed before any data; prior d 0.25 on crisis months; manual power 0.217
 # 2026-12-09: RF-TEAM G88 (researcher ml-lit-basis) — theme etf-yield-carry closed: close memo and share report; IDEA-083 to graveyard
 # 2026-12-09: RF-TEAM G87 (researcher ml-lit-basis, theme etf-yield-carry) — IDEA-083 EDA: coverage holds, ex-dates confirmed; chain holds only in credit (8 funds), refuted in US equity (high yield = low downside beta); power at the prior 0.099 vs baselines, no P7 look; recommend close
 # 2026-12-09: RF-TEAM G86 (researcher ml-lit-basis, theme etf-yield-carry, DX99) — card IDEA-083 (ETF distribution-yield carry within asset class, 94 funds in five classes) and EDA plan committed before any data; prior IC 0.015; lead power theme104 rule set 3 0.245, about 0.10 against the screen's baselines (~0.024)
@@ -4282,3 +4283,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - IDEA-083 to graveyard; theme.yaml closed; study next_step updated.
 - Files: `alpha_research/research/themes/etf-yield-carry/{theme.yaml, close_memo.md, share_report.md, figures/}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-09_eda_etf_yield_carry/study.yaml`, `knowledge/studies/INDEX.md`, this tracker
 - Status: COMPLETE (no trial, no look)
+
+### 2026-12-11 — RF-TEAM G92: card IDEA-085 and EDA plan (researcher ml-lit-basis, theme tail-hedge)
+- New theme tail-hedge (lead, DX104; Lead row DX105) on the owner's "尾部风险更严重" (2026-12-04, PP-118). Card IDEA-085, role `risk`, family `defensive_vol`: hedge the 60/40's equity leg half with monthly ES puts at 95% (priced from CME settles, held to expiry) and half with SPY's 126-session trend state; the crash mix decides the value.
+- Crash catalogue rule fixed before any data: SPY total-return episodes from an all-time high to recovery, depth ≤ −10%, speed = peak-to-trough sessions (fast ≤ 63, middle 64–126, slow > 126), 1993-01 to 2025-09-30.
+- Written prior: standardised crisis-month effect d 0.25 (0.10–0.40), halved from the recorded trend gate (cond_trend_gate_equity_rp, t 2.53 over 26 months). `lead power` does not cover a book test on crisis months, so the read is manual: noncentral t, n 26, BH p ≤ 0.067 with n_trials 3 → 0.217 (0.064 to 0.48); an upper reading because months cluster in episodes.
+- EDA plan: 11 descriptive rows (who, pressure, two trace, two returns, five failure rows: equity_drawdown, bear_rebound, vol_spike, stock_bond_corr_positive, low_vol), P2/P3 used, P5/P6 not; no P7 look planned (the trend leg's return is recorded).
+- Files: `knowledge/reports/IDEAS.md` (IDEA-085; reciprocal edges on IDEA-001, 009, 034, 037, 047), `knowledge/studies/2026-12-11_eda_tail-hedge/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
+- Status: COMPLETE (card level; no data run, no look, no trial)
