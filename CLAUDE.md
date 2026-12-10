@@ -61,6 +61,7 @@ python -m alpha_research.lead deliverable --level backtest --folder <study>/deli
 # EDA before a screen (UP-21, DX42): cards IDEA-063+ (alpha / conditioner); plan committed before any data
 python -m knowledge.shared.eda new IDEA-0NN --slug <topic>          # knowledge/studies/<date>_eda_<topic>/ (eda_plan.md, checks.py, eda.ipynb)
 python -m knowledge.shared.eda run <folder>                         # the card's @eda_check analyses → eda_results.json + eda.md table
+python -m knowledge.shared.eda fill <folder>                        # eda.md section 2 table from the saved eda_results.json (no check re-run, G7)
 python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]       # spec-check item 7 (plan first, chain covered, P7 looks counted, each inside the training period)
 
 # A recorded PASS at a later research clock (DX52): a diagnostic, never a trial; the recorded p-value stays

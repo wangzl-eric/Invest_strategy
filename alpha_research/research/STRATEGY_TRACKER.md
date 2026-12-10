@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: UP-21 follow-up G7 (PP-018, PP-140) — `eda fill` writes the eda.md table from saved results (no check re-run); `eda run` / `eda summary` order no longer matters; `eda new` scaffolds eda.md; `eda check` holds a concluded EDA whose table is the placeholder; IDEA-075 and IDEA-086 EDA tables filled from their saved results
 # 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
 # 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
 # 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
@@ -3016,6 +3017,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Real path, on this branch: `signals screen <IDEA-049 spec> --no-ledger` and `signals condition <cond_vix_term_gate_equity_rp spec> --no-ledger` both wrote under `_dry/` and printed the notice; the 100 files under the three recorded run folders I compared were byte for byte the same before and after; the ledger stayed at 27 rows, 2 PASS, 2 diagnostics rows.
 - Not repaired here: the two overwritten PASS folders. Their recorded stages cannot be restored exactly (the stage fingerprint includes the code commit). Rebuilding those two packs is the research lead's goal G4.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
+- Status: COMPLETE
+
+### 2026-12-11 — UP-21 follow-up G7 (PP-018, PP-140): the EDA table from saved results; a placeholder table holds a concluded EDA
+- The problem: `eda run` wrote the eda.md section 2 table only when eda.md already existed, and `eda summary` wrote the template with the placeholder, so running them as run → summary left the placeholder in place. Filling it meant running the checks again (PP-018, a card's second and last allowed EDA run). Neither `eda check` nor `lead deliverable` noticed (PP-140, G98: IDEA-086 and IDEA-087).
+- The fix (knowledge/shared/eda): `eda fill <folder>` rebuilds the table from eda_results.json and runs no check. The implication text comes from the saved file (runs now save it) or from checks.py's declarations, imported but never called. `eda summary` writes the template only when eda.md is missing, then fills the table from the saved results when it is still the placeholder, so the order of run and summary no longer matters. `eda new` scaffolds eda.md with the markers.
+- Gate: `eda check` holds a concluded eda.md (with a `Concluded:` date) whose section 2 is still the placeholder, and names the `eda fill` command. Rule 2 now times the data run by eda_results.json's first commit (eda.md's when the folder has none), because eda.md now arrives with the plan. On every EDA folder on main the gate reads as before. The only changes were the two placeholder EDAs, which held until filled and pass again after the fill. In the two folders where eda_results.json first landed in a different commit than eda.md (IDEA-071, IDEA-080), it landed earlier, so no spec timing check can turn into a hold.
+- Old EDAs filled from their own eda_results.json (numbers unchanged, no check re-run): IDEA-075 (2026-12-07_eda_idea075_macro_announcement_days), IDEA-086 (2026-12-11_eda_trend_gate_6040).
+- Files modified: knowledge/shared/eda/{report,scaffold,gate,__main__}.py, tests/unit/test_eda_toolkit.py, CLAUDE.md, docs/plans/2026-11-19_eda_step_design.md, the two eda.md files
 - Status: COMPLETE
 
 ### 2026-12-01 — RF-TEAM IDEA-064: card + EDA plan, equity baskets near their 52-week high (researcher etf-theme-xs, plan G2; non-trial)

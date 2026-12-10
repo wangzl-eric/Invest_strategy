@@ -2,7 +2,10 @@
 
 Creates ``knowledge/studies/<date>_eda_<slug>/`` with ``study.yaml`` (``kind: eda``),
 ``eda_plan.md`` (to fill and commit first), ``checks.py`` (the card's own analyses),
-``eda.ipynb`` (standard panels + the checks) — ``eda.md`` is written after the data run.
+``eda.ipynb`` (standard panels + the checks) and ``eda.md`` from its template, with the
+markers the implication table goes between (G7). ``eda run`` fills the table; the rest of
+``eda.md`` is written after the data run. The EDA gate times the data run by
+``eda_results.json``, so an ``eda.md`` scaffolded with the plan does not count as data.
 """
 
 from __future__ import annotations
@@ -127,7 +130,7 @@ def new_eda(
         'verdict: ""\n'
         'next_step: "fill eda_plan.md and commit it before any data run"\n'
     )
-    for name in ("eda_plan.md",):
+    for name in ("eda_plan.md", "eda.md"):
         (folder / name).write_text((TEMPLATES / name).read_text().format(**fill))
     (folder / "checks.py").write_text(CHECKS_STUB.format(**fill))
     nb = nbf.v4.new_notebook()
@@ -142,7 +145,14 @@ def new_eda(
 
 
 def write_summary_template(folder: Path, card: str, title: str = "") -> Path:
-    """``eda.md`` from the template (after the data run)."""
+    """``eda.md`` from the template when it does not exist yet, then the implication table
+    from the saved ``eda_results.json`` when the table is still the placeholder.
+
+    It never writes over an existing ``eda.md`` and never puts the placeholder back over a
+    filled table, so ``eda run`` and ``eda summary`` work in either order (G7, PP-140).
+    """
+    from knowledge.shared.eda.report import RESULTS_FILE, fill_table, table_unfilled
+
     folder = Path(folder)
     fill = {
         "card": card,
@@ -154,6 +164,8 @@ def write_summary_template(folder: Path, card: str, title: str = "") -> Path:
     out = folder / "eda.md"
     if not out.exists():
         out.write_text((TEMPLATES / "eda.md").read_text().format(**fill))
+    if (folder / RESULTS_FILE).exists() and table_unfilled(out.read_text()):
+        fill_table(folder)
     return out
 
 
