@@ -7,4 +7,4 @@ researcher: ml-lit-basis
 opened: 2026-12-11
 status: open  # open | closed
 outcome: ""  # proposal | closed, set with the final deliverable
-cards: [IDEA-085]
+cards: [IDEA-085, IDEA-086]

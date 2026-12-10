@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
 # 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
 # 2026-12-11: RF-TEAM G92 (researcher ml-lit-basis, theme tail-hedge, DX104/DX105) — card IDEA-085 (the crash speed picks the hedge: monthly ES puts for fast crashes, the 126-session trend state for slow ones, on the 60/40) and EDA plan committed before any data; prior d 0.25 on crisis months; manual power 0.217
 # 2026-12-09: RF-TEAM G88 (researcher ml-lit-basis) — theme etf-yield-carry closed: close memo and share report; IDEA-083 to graveyard
@@ -4303,3 +4304,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recommendation: close (lead decides). Proposed follow-up: a hedge for slow bears and bond-led months.
 - Files: `knowledge/studies/2026-12-11_eda_tail-hedge/{checks.py, eda.md, eda_results.json, study.yaml, data/panels.json, figures/}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE (eda level; no look, no trial)
+
+### 2026-12-11 — RF-TEAM G94: card IDEA-086 and EDA plan (researcher ml-lit-basis, theme tail-hedge)
+- Follow-up named by the lead's close of IDEA-085 (e1767ee): the 60/40's worst months are 43% slow equity bears and 36% bond-led, so gate each leg on its own trend.
+- Card IDEA-086, role `conditioner`, family `ts_momentum`, via `etf`: the conditioner of `cond_trend_gate_equity_rp` unchanged (ewmac_multi + breakout_multi, ew_z, gate = clip(z,0,2)/2) on SPY and IEF of the 60/40. What is new: the 60/40 headline book (about 90% equity risk) with its bond leg on its own trend, read on the vol- and beta-matched yardstick.
+- Written prior d 0.35 (0.20–0.50), cut from the recorded 0.50. Manual power (book condition not in the tables): n 27 crisis months, BH p ≤ 0.067 with n_trials 3 → 0.398.
+- EDA plan: who/pressure/three trace rows, P7-1 (bond gate IC on IEF, train, only if power ≥ 0.20), five failure rows (vol_spike, bear_rebound, rates_falling, rates_rising, choppy). Catalogues fixed before data: SPY ≤ −10%, IEF ≤ −5%.
+- Files: `knowledge/reports/IDEAS.md` (IDEA-086; reciprocal edges on IDEA-001, 009, 037, 085), `knowledge/studies/2026-12-11_eda_trend_gate_6040/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
+- Status: COMPLETE (card level; no data run, no look, no trial)
