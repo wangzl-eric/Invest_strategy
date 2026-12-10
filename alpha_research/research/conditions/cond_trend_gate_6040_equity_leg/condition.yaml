@@ -1,0 +1,77 @@
+# 2026-12-11: created by researcher ml-lit-basis (lead goal G98, theme tail-hedge) and committed BEFORE any run —
+# pre-registration. The narrowed spec of IDEA-086 named by the lead's decision on its EDA (eda.md section 8,
+# "narrow", 2026-12-11). Nothing here may change after the run; a change is a new trial (new spec hash, new ledger
+# row). Prepared only: the run waits for a trial slot in the plan for the week of 2026-12-14.
+#
+# Y: the 60/40 base book of cond_sbcorr_gate_6040_bond_leg, copied unchanged (SPY 0.6 / IEF 0.4, monthly).
+# X: the conditioner of cond_trend_gate_equity_rp (IDEA-037), parameters unchanged, gating the SPY leg only;
+#    IEF is held static (gated_instruments: [SPY]). The gated-out SPY weight sits in cash (SGOV/BIL).
+# Rule set: a conditional test has no `gate_rules` field (ConditionSpec; rule sets apply to signal screens and pool
+#    reviews). Its gate is the conditional test's own: one-sided paired t of the vol-matched crisis-month
+#    difference, BH-adjusted in the balanced_6040 family, against the factory's conditional p line.
+# n_trials 4 (eda.md section 6): this spec; the IDEA-086 P7-1 look (ledger id 47, family ts_momentum); the choice of
+#    the two-signal gate after IDEA-037's three screens; and the narrowing to the equity leg, chosen after P7-1.
+# Yardstick beside the primary (display, not gating; read from the run's recorded daily returns): Sharpe, CAGR,
+#    max drawdown raw and vol-matched (reported by the test), Calmar, monthly skew, tail beta to SPY, and the
+#    gated book against the 60/40 de-levered to the same SPY beta (the test reports a same-beta SPY hold, DX93).
+schema_version: 1
+condition_id: cond_trend_gate_6040_equity_leg
+idea_ids: [IDEA-086]
+evidence_tier: novel
+base:
+  kind: book
+  family: balanced_6040
+  universe: [SPY, IEF]
+  construct:
+    method: fixed_weights
+    weights: {SPY: 0.6, IEF: 0.4}
+  rebalance: monthly
+  cash_instruments: [SGOV, BIL]
+  crisis_benchmark: {SPY: 0.6, IEF: 0.4}
+  cost_model: ibkr_tiered
+  slippage_bps: 5.0
+conditioner:
+  signals:
+    - signal: ewmac_multi
+      params: {speeds: [8, 16, 32, 64], vol_span: 36}
+    - signal: breakout_multi
+      params: {lookbacks: [20, 40, 80, 160, 320]}
+  combine: ew_z
+  cap: 2.0
+  gated_instruments: [SPY]
+  rule: {type: scale, floor: 0.0, cap: 2.0}
+primary_metric: crisis_month_mean
+crisis_quantile: 0.10
+n_trials: 4
+start: "2003-01-01"
+author: claude
+created: 2026-12-11
+description: >
+  Does gating the SPY leg of a 60/40 SPY/IEF book by the recorded Track A trend gate (equal-weight z of
+  ewmac_multi and breakout_multi on SPY, gate = clip(z, 0, 2)/2, the rest of the SPY weight in cash; IEF static)
+  improve the book in the worst 10% of 60/40 months at matched volatility? Primary: gated minus vol-matched
+  ungated mean return over those months, one-sided paired t, BH in the balanced_6040 family. Prior d 0.35 (0.20 to
+  0.50), manual pass probability 0.350 (27 crisis months in 19 episodes, n_trials 4; 0.243 at the episode count).
+thesis:
+  rationale: >-
+    The 60/40's worst months are mostly equity-led: 23 of its 27 worst months from 2003-08 to 2025-09 were led by
+    the SPY leg, and the slow and middle equity bears among them ran for months. Investors sell late into
+    persistent declines and hedgers trade on mandate, so a slow bear keeps going, and a trend gate on the equity
+    leg steps out once the decline has persisted, while the bond leg stays in as the flight-to-quality cushion.
+  earns:
+    source: risk_premium
+    detail: >-
+      The trend premium: the gate bears whipsaw risk, giving up return in choppy markets and sharp rebounds, and is
+      paid in persistent equity declines, which are this book's crisis months; the static bond leg keeps the
+      cushion that paid in 2007-09 and 2020.
+  fails_when:
+  - when: A crash shorter than the gate's lookbacks, starting from calm, finds the gate still on at the trough
+    proxy: vol_spike
+  - when: A sharp rebound after a bear market whipsaws the gate back in late
+    proxy: bear_rebound
+  - when: Bond-led crisis months, when stocks and bonds fall together, which the equity gate cannot reach
+    proxy: stock_bond_corr_positive
+  - when: Choppy, trendless equity markets switch the gate in and out
+    unmeasured: >-
+      no trend-strength proxy that does not reuse the signal itself; the IDEA-086 EDA counted a median of four gate
+      switches a year

@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
 # 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
 # 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
@@ -4321,3 +4322,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recommendation: narrow (the gate on the SPY leg only, IEF static). The lead decides.
 - Files: `knowledge/studies/2026-12-11_eda_trend_gate_6040/{checks.py, eda.md, eda_results.json, p7_looks.json, data/panels.json, figures/*.png, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE (one P7 look used; no trial)
+
+### 2026-12-11 — RF-TEAM G98: IDEA-086 narrowed spec prepared (researcher ml-lit-basis, theme tail-hedge)
+- `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/condition.yaml` (spec hash b536673e126e): base = the 60/40 of `cond_sbcorr_gate_6040_bond_leg` unchanged; conditioner = `cond_trend_gate_equity_rp`'s unchanged, `gated_instruments: [SPY]`; primary crisis_month_mean, quantile 0.10, start 2003-01-01, `n_trials` 4; thesis with four failure conditions.
+- `prior.json` beside it: manual pass probability 0.350 (n 27, d 0.35, BH p <= 0.067, n_trials 4).
+- No `gate_rules` field: ConditionSpec has none (pydantic would drop it silently); rule sets cover signal screens and pool reviews; prior.json records the default 1.
+- Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
+- Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
+- Status: IN PROGRESS (spec level; trial pending a slot)
