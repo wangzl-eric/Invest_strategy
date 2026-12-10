@@ -116,7 +116,8 @@ Sources:
 
 ## Sign-off
 
-- Signed off WARN by the owner on 2026-12-11, with the three known issues above.
+- Signed off WARN by the owner on 2026-12-11 at 01:36 SGT, with the three known issues above. The ledger stamps
+  events in UTC, so the tracker shows the sign-off as 2026-12-10.
 - The owner's words: "QIANSHOU" (pinyin of 签收), answering "带上这三条已知问题，按 WARN 签收吗？（推荐：签收）".
 - An earlier answer on 2026-12-10, "听你的", was not recorded as a sign-off: the question it answered said the dates
   and amounts were right and left out the split finding.
