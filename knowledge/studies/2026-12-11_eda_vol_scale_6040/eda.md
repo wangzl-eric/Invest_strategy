@@ -108,7 +108,7 @@ declared and did not run. `power_measured` read 0.104, under the plan's 0.20 run
 Recommendation: close
 Reason: The who and pressure links hold: 23 of 27 crisis months are equity-led and SPY's volatility clusters (rank correlation 0.65). But the trace the card depends on is refuted. In the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02), the vol scale also reached 0.5 only at or after the trough, because those crashes start from calm. In the other three fast crashes the gate was already out. So the scale adds almost nothing to the narrowed IDEA-086 gate, it is largely the recorded rv_stress input (−0.88), and the power read is 0.104. Fast crashes from calm are not hedgeable by any backward-looking rule in this book; a hedge for them needs a forward-looking price such as options, which IDEA-085 found too expensive.
 Concluded: 2026-12-11
-Lead decision: pending
+Lead decision: close (lead, 2026-12-11). In the three fast crashes the trend gate misses, all three starting from calm, the scale reaches 0.5 only at or after the trough; on top of the gate it removes at most 0.11 of the SPY leg at the trough, it is largely the recorded rv_stress input (−0.88), and the power read is 0.104. The fast-crash leg has now failed three ways (puts too dear in IDEA-085, trend and vol scaling too late here), so the theme carries on with the narrowed IDEA-086 spec only.
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
