@@ -113,3 +113,10 @@ Sources:
   those payments.
   - Workaround: as for ETF-KI-5. A result that leans on these funds' total return on those days names it.
   - Fix: resolved with ETF-KI-5.
+
+## Sign-off
+
+- Signed off WARN by the owner on 2026-12-11, with the three known issues above.
+- The owner's words: "QIANSHOU" (pinyin of 签收), answering "带上这三条已知问题，按 WARN 签收吗？（推荐：签收）".
+- An earlier answer on 2026-12-10, "听你的", was not recorded as a sign-off: the question it answered said the dates
+  and amounts were right and left out the split finding.
