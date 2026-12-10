@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: RF-TEAM G96 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-087 (21-session vol scale of the 60/40 SPY leg, cap 1, weekly) and EDA plan before any data; prior d 0.15; manual power 0.104
 # 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
 # 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
 # 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
@@ -4321,3 +4322,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recommendation: narrow (the gate on the SPY leg only, IEF static). The lead decides.
 - Files: `knowledge/studies/2026-12-11_eda_trend_gate_6040/{checks.py, eda.md, eda_results.json, p7_looks.json, data/panels.json, figures/*.png, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE (one P7 look used; no trial)
+
+### 2026-12-11 — RF-TEAM G96: card IDEA-087 and EDA plan (researcher ml-lit-basis, theme tail-hedge)
+- Follow-up named by the lead after G95: the recorded trend gate was still above zero at the trough of 3 of 6 fast SPY crashes.
+- Card IDEA-087, role `conditioner`, family `defensive_vol`, via `etf`: SPY weight × min(1, expanding median of 21-session RV / 21-session RV), weekly, no floor, never levered; alone and on top of the narrowed IDEA-086 gate. Moreira and Muir (2017) basis.
+- What is new against the recorded work: the binary rv_stress gate on equity RP (FAIL, crisis t 0.40), the vol-blend gate on Track A (FAIL), and IDEA-008's sleeve rule are different rules on different books; none scales the 60/40 equity leg continuously.
+- Unit of analysis: crisis months (27 in 19 episodes); fast crashes described, not tested. Written prior d 0.15 (0.05–0.30); manual power 0.104 (n_trials 3). Under 0.20 before any data; P7-1 runs only at ≥ 0.20.
+- EDA plan: the refutable claim is IDEA-009's latency (scale ≤ 0.5 only after the trough in fast crashes), the scale against the trend gate per crash, normal-time cost, four measurable failure rows.
+- Files: `knowledge/reports/IDEAS.md` (IDEA-087; edges on IDEA-008, 009, 022, 047, 048, 086), `knowledge/studies/2026-12-11_eda_vol_scale_6040/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
+- Status: COMPLETE (card level; no data run, no look, no trial)

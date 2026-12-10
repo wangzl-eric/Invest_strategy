@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
+| [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | active | 2025-09-30 | [eda_plan.md](2026-12-11_eda_vol_scale_6040/eda_plan.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
 | [EDA: ETF distribution-yield carry within asset class (IDEA-083)](2026-12-09_eda_etf_yield_carry/) | 2026-12-09 | complete | 2025-09-30 | [eda.md](2026-12-09_eda_etf_yield_carry/eda.md) | [IDEA-083](../reports/IDEAS.md#idea-083) |
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
 | [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea080_treasury_vrp/eda.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
@@ -72,6 +73,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | yfinance ETF daily bars (SPY, IEF, SGOV, BIL; total-return index) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)
+
+`2026-12-11_eda_vol_scale_6040` · active · data to 2025-09-30
+
+- **Question**: Does scaling the 60/40's SPY leg by its 21-session realized volatility take risk off before the trough of fast crashes, where the trend gate is late, or does it share the trend rule's latency (IDEA-009)?
+- **Verdict**: —
+- **Next step**: G97: run the plan's checks (eda_plan.md committed before any data run, G96)
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (SPY, IEF, SGOV, BIL; total-return index) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS (PIT; cash, VIX and regime proxies) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: ETF distribution-yield carry within asset class (IDEA-083)
 
