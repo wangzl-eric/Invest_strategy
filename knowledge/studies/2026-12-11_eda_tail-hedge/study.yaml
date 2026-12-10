@@ -2,7 +2,7 @@ id: 2026-12-11_eda_tail-hedge
 date: 2026-12-11
 title: "EDA: the crash speed picks the hedge (tail-hedge)"
 question: "Which hedge covers which kind of crash of the 60/40 book, and at what cost in normal times: monthly ES puts for fast crashes, the trend state for slow ones?"
-status: active
+status: complete
 kind: eda
 card: IDEA-085
 data_cutoff: 2025-09-30
@@ -22,7 +22,7 @@ inputs:
   - name: CME quarterly ES option settles
     dataset: databento/options_chain/cme_es/1d
     check: signed-off
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-085]
-verdict: ""
-next_step: "G93: run the plan's checks (eda_plan.md committed before any data run, G92)"
+verdict: "G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes, 43% in slow bears, 36% in bond-led months (bond leg 27% of the loss when stock-bond corr is positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close"
+next_step: "the lead decides on eda.md section 8 (DX54); recommendation close"
