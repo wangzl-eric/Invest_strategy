@@ -53,10 +53,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
-| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
-| `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
+| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
+| `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
-## Open known issues (23)
+## Open known issues (26)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -119,8 +119,25 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - workaround: Build price-level features from the total-return index (cumulated ret_total) or split-adjust close by the ratio of the day's close move to its total return, as the IDEA-064 EDA amendment does.
   - fix: Store a split factor or an adjusted close beside close in the ETF bars, or document the convention in the dataset card.
   - status note: open; found by researcher etf-theme-xs in the IDEA-064 EDA (2026-12-02)
+- **ETF-KI-6** (`yfinance/bars/etf_us/1d`, issue, since 2026-12-10) — ret_total = (close + dividend + capital gain) / prior close - 1 is built from the corporate-actions payments, so on the ex-dates of the 11 split windows in ETF-KI-5 (10 funds incl. EEM and EFA) it is wrong by any error in those payments, over the prior close.
+  - workaround: As for ETF-KI-5; a result that leans on these funds' total return on those days names it.
+  - fix: Resolved with ETF-KI-5.
+- **ETF-KI-4** (`yfinance/corporate_actions/etf_us/1d`, issue, since 2026-12-10) — yfinance returns no capital-gains rows, so capital-gains distributions sit inside dividends: 249 payments are over 3x the fund's recent median, 55% of them in December; the share of fund-months whose 12-month window holds one is 12.1% in international, 11.9% in credit and 11.1% in sectors and themes (over the IDEA-083 EDA's 10% line). Return of capital is not marked. Found by the IDEA-083 EDA (G87, PR #259); PP-135.
+  - workaround: Read distribution yield with this warning; a card that needs a clean income yield names a paid or issuer source on its blocked-by line.
+  - fix: An issuer or paid source that splits income, capital gains and return of capital.
+- **ETF-KI-5** (`yfinance/corporate_actions/etf_us/1d`, issue, since 2026-12-10) — Per-share payments jump by over 50% across 11 of 36 splits once restated (COPX 2015-11-18, EEM 2005-06-09, EFA 2005-06-09, EWT 2016-11-07, GDXJ 2013-07-01, IHI 2021-07-19, LIT 2015-11-18, OIH 2012-02-14 and 2020-04-15, URA 2013-05-16, XBI 2015-09-11). The post-hoc close-drop test could not tell a data error from a real change in payments (19 of 37 pre-split windows have a slope outside [-1.5, -0.5]). The ETF bars' ret_total is built from these payments (ETF-KI-6). Found by the IDEA-083 EDA (G87, PR #259).
+  - workaround: A card that scores these ten funds' payments in the 12 months after a flagged split checks them against the issuer's distribution history first, or leaves those fund-months out.
+  - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-10
+
+- `note` `yfinance/corporate_actions/etf_us/1d` — 2026-12-10 validation of the symbols added since the 2026-10-24 sign-off (11 sector SPDRs 2026-11-07, 66 theme-pool ETFs 2026-11-16; version checked = the 2026-11-29 re-ingest, 114 symbols, 9,165 rows): ex-dates PASS (8,242 payments of the 104 theme-pool ETFs; the close falls 0.97x the payment on the date and 0.03x the day before), golden split ratios 4/4 (bars verification 2026-11-29); WARN ETF-KI-4, ETF-KI-5 (and ETF-KI-6 on the ETF bars). Evidence from the IDEA-083 EDA (G87, PR #259); PP-134. ([ref](history/2026-12-10_etf_corporate_actions_validation.md))
+- `issue` `yfinance/corporate_actions/etf_us/1d` **ETF-KI-4** — yfinance returns no capital-gains rows, so capital-gains distributions sit inside dividends: 249 payments are over 3x the fund's recent median, 55% of them in December; the share of fund-months whose 12-month window holds one is 12.1% in international, 11.9% in credit and 11.1% in sectors and themes (over the IDEA-083 EDA's 10% line). Return of capital is not marked. Found by the IDEA-083 EDA (G87, PR #259); PP-135. ([ref](history/2026-12-10_etf_corporate_actions_validation.md))
+- `issue` `yfinance/corporate_actions/etf_us/1d` **ETF-KI-5** — Per-share payments jump by over 50% across 11 of 36 splits once restated (COPX 2015-11-18, EEM 2005-06-09, EFA 2005-06-09, EWT 2016-11-07, GDXJ 2013-07-01, IHI 2021-07-19, LIT 2015-11-18, OIH 2012-02-14 and 2020-04-15, URA 2013-05-16, XBI 2015-09-11). The post-hoc close-drop test could not tell a data error from a real change in payments (19 of 37 pre-split windows have a slope outside [-1.5, -0.5]). The ETF bars' ret_total is built from these payments (ETF-KI-6). Found by the IDEA-083 EDA (G87, PR #259). ([ref](history/2026-12-10_etf_corporate_actions_validation.md))
+- `issue` `yfinance/bars/etf_us/1d` **ETF-KI-6** — ret_total = (close + dividend + capital gain) / prior close - 1 is built from the corporate-actions payments, so on the ex-dates of the 11 split windows in ETF-KI-5 (10 funds incl. EEM and EFA) it is wrong by any error in those payments, over the prior close. ([ref](history/2026-12-10_etf_corporate_actions_validation.md))
+- `signoff WARN` `yfinance/corporate_actions/etf_us/1d` — owner sign-off 2026-12-11, WARN. Owner's words: 'QIANSHOU' (pinyin of 签收), answering '带上这三条已知问题，按 WARN 签收吗？（推荐：签收）'. An earlier answer on 2026-12-10, '听你的', was not recorded: the question it answered overstated the check. Covers the 2026-11-29 version (114 symbols, 9,165 rows), incl. the 11 sector SPDRs (2026-11-07) and the 66 theme-pool ETFs (2026-11-16): ex-dates PASS (8,242 payments), golden split ratios 4/4; WARN with ETF-KI-4, ETF-KI-5, ETF-KI-6. PP-134. ([ref](history/2026-12-10_etf_corporate_actions_validation.md))
 
 ### 2026-12-08
 
