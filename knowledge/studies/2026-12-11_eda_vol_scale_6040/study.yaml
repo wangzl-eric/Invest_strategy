@@ -1,0 +1,19 @@
+id: 2026-12-11_eda_vol_scale_6040
+date: 2026-12-11
+title: "EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)"
+question: "Does scaling the 60/40's SPY leg by its 21-session realized volatility take risk off before the trough of fast crashes, where the trend gate is late, or does it share the trend rule's latency (IDEA-009)?"
+status: complete
+kind: eda
+card: IDEA-087
+data_cutoff: 2025-09-30
+inputs:
+  - name: yfinance ETF daily bars (SPY, IEF, SGOV, BIL; total-return index)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, VIXCLS (PIT; cash, VIX and regime proxies)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: eda.md
+ideas: [IDEA-087]
+verdict: "close — vol clusters (rank corr 0.65) but in the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02) the scale also reached 0.5 only at or after the trough; elsewhere the gate was already out; scale ~ rv_stress (-0.88); power 0.104, no look run"
+next_step: "the lead decides on eda.md section 8 (DX54); recommendation close"
