@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
 # 2026-12-11: RF-TEAM G96 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-087 (21-session vol scale of the 60/40 SPY leg, cap 1, weekly) and EDA plan before any data; prior d 0.15; manual power 0.104
 # 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
 # 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
@@ -4331,3 +4332,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - EDA plan: the refutable claim is IDEA-009's latency (scale ≤ 0.5 only after the trough in fast crashes), the scale against the trend gate per crash, normal-time cost, four measurable failure rows.
 - Files: `knowledge/reports/IDEAS.md` (IDEA-087; edges on IDEA-008, 009, 022, 047, 048, 086), `knowledge/studies/2026-12-11_eda_vol_scale_6040/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
 - Status: COMPLETE (card level; no data run, no look, no trial)
+
+### 2026-12-11 — RF-TEAM G97: IDEA-087 EDA (researcher ml-lit-basis, theme tail-hedge)
+- Checks on the plan of 9111342. Who/pressure hold: 23/27 crisis months equity-led; SPY 21-session vol ranks next month's at 0.65.
+- Trace: held weekly scale <= 0.5 before the trough in 3/6 fast (tie, undecided), 0/2 middle, 4/4 slow SPY crashes. In the three fast crashes the IDEA-086 gate missed (1997-02, 1997-10, 2018-02) the scale crossed 0.5 at or after the trough (2018-02: 1.0 at the trough); in 1998, 2020, 2025 the gate was out first or at the same session. Combined exposure at the trough differs from the gate alone by at most 0.11.
+- Scale: mean 0.83, at cap 45% of weeks, SPY-weight turnover 1.26/yr one-way; correlates −0.88 with recorded rv_stress, 0.66 with the trend gate.
+- Power 0.104 (n 27, d 0.15, n_trials 3); combined 0.066; P7-1 not run (run rule).
+- Recommendation: close. The lead decides.
+- Files: `knowledge/studies/2026-12-11_eda_vol_scale_6040/{checks.py, eda.md, eda_results.json, data/panels.json, figures/*.png, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (no look, no trial)
