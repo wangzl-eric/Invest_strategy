@@ -2,7 +2,7 @@ id: 2026-12-11_eda_trend_gate_6040
 date: 2026-12-11
 title: "EDA: the trend gates both legs of the 60/40 (tail-hedge)"
 question: "Do the 60/40's crisis months sit in persistent declines of the leg that lost, so that a trend gate on each leg (SPY and IEF, each on its own trend) can see them coming?"
-status: active
+status: complete
 kind: eda
 card: IDEA-086
 data_cutoff: 2025-09-30
@@ -13,7 +13,7 @@ inputs:
   - name: FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies)
     dataset: fred/macro/global/native
     check: signed-off
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-086]
-verdict: ""
-next_step: "G95: run the plan's checks (eda_plan.md committed before any data run, G94)"
+verdict: "narrow — the equity half holds (23 of 27 crisis months equity-led; the recorded gate off before the trough in every slow and middle SPY bear); the bond half does not (4 bond-led months; P7-1 IC -0.07, t -0.82; the bond gate removed the cushion in 2015 and 2018-Q4); power 0.350 at n_trials 4"
+next_step: "the lead decides on eda.md section 8 (DX54); recommendation narrow: the recorded gate on the SPY leg of the 60/40 only, IEF static, a condition spec in the week of 2026-12-14 if a slot is given"

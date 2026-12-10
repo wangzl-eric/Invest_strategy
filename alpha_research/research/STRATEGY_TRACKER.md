@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
 # 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
 # 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
 # 2026-12-11: RF-TEAM G92 (researcher ml-lit-basis, theme tail-hedge, DX104/DX105) — card IDEA-085 (the crash speed picks the hedge: monthly ES puts for fast crashes, the 126-session trend state for slow ones, on the 60/40) and EDA plan committed before any data; prior d 0.25 on crisis months; manual power 0.217
@@ -4312,3 +4313,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - EDA plan: who/pressure/three trace rows, P7-1 (bond gate IC on IEF, train, only if power ≥ 0.20), five failure rows (vol_spike, bear_rebound, rates_falling, rates_rising, choppy). Catalogues fixed before data: SPY ≤ −10%, IEF ≤ −5%.
 - Files: `knowledge/reports/IDEAS.md` (IDEA-086; reciprocal edges on IDEA-001, 009, 037, 085), `knowledge/studies/2026-12-11_eda_trend_gate_6040/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
 - Status: COMPLETE (card level; no data run, no look, no trial)
+
+### 2026-12-11 — RF-TEAM G95: IDEA-086 EDA (researcher ml-lit-basis, theme tail-hedge)
+- Checks on the plan of 23ac3ae. 60/40 crisis months 2003-08..2025-09: 27, 23 equity-led, 4 bond-led (IEF leg lost and carried ≥ 1/3). G93's "36% bond-led" corrected: it was the share outside every ≥10% SPY drawdown.
+- Equity gate (recorded `cond_trend_gate_equity_rp` conditioner on SPY): off before the trough in 4/4 slow, 2/2 middle, 3/6 fast SPY bears. Bond gate on IEF: in time in 9/10 IEF drawdowns, but P7-1 (train, month-ends, h 21) IC −0.070, t −0.82, n 232, ledger id 47; off at the SPY peak in 2015 and 2018-Q4 when IEF then rallied.
+- Gated book holds 42% of the 60/40 on average; both gates off 4.8% of sessions. Power 0.398 (n 27, n_trials 3); 0.350 at n_trials 4 for the narrowed spec.
+- Recommendation: narrow (the gate on the SPY leg only, IEF static). The lead decides.
+- Files: `knowledge/studies/2026-12-11_eda_trend_gate_6040/{checks.py, eda.md, eda_results.json, p7_looks.json, data/panels.json, figures/*.png, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (one P7 look used; no trial)
