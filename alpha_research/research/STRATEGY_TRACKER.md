@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
 # 2026-12-11: RF-TEAM G92 (researcher ml-lit-basis, theme tail-hedge, DX104/DX105) — card IDEA-085 (the crash speed picks the hedge: monthly ES puts for fast crashes, the 126-session trend state for slow ones, on the 60/40) and EDA plan committed before any data; prior d 0.25 on crisis months; manual power 0.217
 # 2026-12-09: RF-TEAM G88 (researcher ml-lit-basis) — theme etf-yield-carry closed: close memo and share report; IDEA-083 to graveyard
 # 2026-12-09: RF-TEAM G87 (researcher ml-lit-basis, theme etf-yield-carry) — IDEA-083 EDA: coverage holds, ex-dates confirmed; chain holds only in credit (8 funds), refuted in US equity (high yield = low downside beta); power at the prior 0.099 vs baselines, no P7 look; recommend close
@@ -4291,3 +4292,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - EDA plan: 11 descriptive rows (who, pressure, two trace, two returns, five failure rows: equity_drawdown, bear_rebound, vol_spike, stock_bond_corr_positive, low_vol), P2/P3 used, P5/P6 not; no P7 look planned (the trend leg's return is recorded).
 - Files: `knowledge/reports/IDEAS.md` (IDEA-085; reciprocal edges on IDEA-001, 009, 034, 037, 047), `knowledge/studies/2026-12-11_eda_tail-hedge/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
 - Status: COMPLETE (card level; no data run, no look, no trial)
+
+### 2026-12-11 — RF-TEAM G93: IDEA-085 EDA (researcher ml-lit-basis, theme tail-hedge)
+- Plan committed in f36d25c (G92) before any data. Every row descriptive; no P7 look.
+- Put leg (monthly 95% ES put from CME settles, 182 rolls 2010-07 → 2025-09): payoff 0.34 of premium, −5.0% a year of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95; pays per premium 2.19 in fast, 3.54 middle, 0.81 slow episodes (6 episodes with data).
+- Crash catalogue (SPY TR 1993 → 2025-09, ≤ −10%): 12 episodes, 6 fast, 2 middle, 4 slow. The 60/40's 28 worst months: fast 14%, middle 7%, slow 43%, none 36% (bond-led, 2022+; bond leg 27% of the loss when the stock-bond correlation is positive).
+- Trend latency: 126-session state in time in 4/4 slow and 3/6 fast episodes (undecided by the plan's rule; a tie first scored refuted, corrected before the summary); 63-session state in time 5/6 fast.
+- Yardstick (60/40 with puts on 0.30 of the book, 2010-07 → 2025-09): Sharpe 0.87 vs 0.89, max DD −20.8% vs −18.2% for the vol-matched book, Calmar 0.41 vs 0.49, crisis months −0.24%/mo vs vol-matched (t −2.32); skew better (−0.27 vs −0.38).
+- Power at the measured sample (23 crisis months 2003-08 → 2021-12, 17 episodes): 0.194, under 0.20 (first attempt).
+- Recommendation: close (lead decides). Proposed follow-up: a hedge for slow bears and bond-led months.
+- Files: `knowledge/studies/2026-12-11_eda_tail-hedge/{checks.py, eda.md, eda_results.json, study.yaml, data/panels.json, figures/}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (eda level; no look, no trial)
