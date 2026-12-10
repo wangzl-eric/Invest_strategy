@@ -125,7 +125,7 @@ Predictive looks: 1
 Recommendation: narrow
 Reason: The equity half of the chain holds on the 60/40's own tail. 23 of its 27 crisis months are equity-led, and the recorded gate was off before the trough in every slow and middle SPY bear. The bond half does not hold: only 4 crisis months are bond-led (G93's 36% was months outside a 10% SPY drawdown, not bond losses), the bond gate shows no timing on training data (P7-1 IC −0.07, t −0.82), and it was off at the peak of two of the three slow or middle equity bears in which IEF then rallied. Narrow to the recorded gate on the equity leg only, with IEF static; power 0.350 at n_trials 4.
 Concluded: 2026-12-11
-Lead decision: pending
+Lead decision: narrow (lead, 2026-12-11). Gate only the SPY leg with the recorded IDEA-037 trend gate and hold IEF static: 23 of 27 crisis months are equity-led and the gate was fully out before the trough in every slow and middle decline, while the bond gate shows no timing (P7-1 IC −0.07, t −0.82) and twice cut the bond cushion before an equity fall (2015, 2018 Q4). Next: a spec of the narrowed gate on the 60/40 waits for a trial slot in the week of 2026-12-14 (power 0.398).
 
 The researcher writes the first three lines: exactly one recommendation (a spec as carded; the
 card kept as a conditioner of a book; a narrower scope or universe; or close the card), one or
