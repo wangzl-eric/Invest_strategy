@@ -1,0 +1,19 @@
+id: 2026-12-09_eda_idea084_insider_buying_by_industry
+date: 2026-12-09
+title: "EDA: IDEA-084 insider buying breadth by industry, on US sector and industry ETFs"
+question: "Does the IDEA-084 mechanism hold up in the data, link by link?"
+status: active
+kind: eda
+card: IDEA-084
+data_cutoff: 2025-09-30
+inputs:
+  - name: SEC insider transactions (Forms 3, 4, 5 as filed) and each issuer's SIC code
+    dataset: official/positions/sec_insider/native
+    check: verified
+  - name: 23 US sector and industry ETFs and SPY, daily total returns
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-084]
+verdict: ""
+next_step: "SEC insider data ingested and verified WARN on 2026-12-12 (G89, docs/data/history/2026-12-12_sec_insider_verification.md); checks.py written and tested on synthetic data on 2026-12-12 (it refuses to read before the sign-off); the EDA (G90) runs only after the owner signs the data off"

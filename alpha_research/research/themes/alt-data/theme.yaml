@@ -1,0 +1,16 @@
+# 2026-12-09: created by Claude (researcher event-flows, goal G89). Theme opened by the research lead on the owner's
+# go (DX101, 2026-12-09): alternative data on the ETFs we can trade, monthly or slower. Two cards, in this order:
+#   1. IDEA-084, insider buying by industry (SEC Form 4) on US sector and industry ETFs (G89 card and data; G90 EDA
+#      after the owner signs off the SEC data).
+#   2. ETF Global fund flows (daily shares outstanding, creations and redemptions): waits for the data, which the
+#      owner's colleague is getting (G91). Its IDEA number is reserved when G91 opens; it is not listed under
+#      `cards:` until it has one.
+# The researcher adds each new card here in the card's PR. Final deliverables, close_memo.md (结题书) and
+# share_report.md (研究过程分享报告), sit beside this file.
+# Check: python -m alpha_research.lead deliverable --theme alt-data --level final
+theme: alt-data
+researcher: event-flows
+opened: 2026-12-09
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-084]

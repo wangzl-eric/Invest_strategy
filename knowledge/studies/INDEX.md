@@ -10,6 +10,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
 | [EDA: ETF distribution-yield carry within asset class (IDEA-083)](2026-12-09_eda_etf_yield_carry/) | 2026-12-09 | complete | 2025-09-30 | [eda.md](2026-12-09_eda_etf_yield_carry/eda.md) | [IDEA-083](../reports/IDEAS.md#idea-083) |
+| [EDA: IDEA-084 insider buying breadth by industry, on US sector and industry ETFs](2026-12-09_eda_idea084_insider_buying_by_industry/) | 2026-12-09 | active | 2025-09-30 | [eda_plan.md](2026-12-09_eda_idea084_insider_buying_by_industry/eda_plan.md) | [IDEA-084](../reports/IDEAS.md#idea-084) |
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
 | [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea080_treasury_vrp/eda.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
 | [EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options](2026-12-08_eda_idea081_iv_calendar/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea081_iv_calendar/eda.md) | [IDEA-081](../reports/IDEAS.md#idea-081) |
@@ -100,6 +101,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | yfinance ETF daily bars (as traded, total-return index) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | yfinance ETF corporate actions (dividends, capital gains, splits) | lake `yfinance/corporate_actions/etf_us/1d` | signed-off |
 | FRED DGS10 and DTWEXBGS (PIT) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-084 insider buying breadth by industry, on US sector and industry ETFs
+
+`2026-12-09_eda_idea084_insider_buying_by_industry` · active · data to 2025-09-30
+
+- **Question**: Does the IDEA-084 mechanism hold up in the data, link by link?
+- **Verdict**: —
+- **Next step**: SEC insider data ingested and verified WARN on 2026-12-12 (G89, docs/data/history/2026-12-12_sec_insider_verification.md); checks.py written and tested on synthetic data on 2026-12-12 (it refuses to read before the sign-off); the EDA (G90) runs only after the owner signs the data off
+
+| Input | From | Check |
+|---|---|---|
+| SEC insider transactions (Forms 3, 4, 5 as filed) and each issuer's SIC code | lake `official/positions/sec_insider/native` | verified |
+| 23 US sector and industry ETFs and SPY, daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## EDA: IDEA-079 implied-vol carry on E-mini S&P options
 
