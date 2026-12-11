@@ -1211,7 +1211,122 @@ def panels(ctx, events: Optional[pd.DataFrame] = None) -> Dict[str, object]:
             k: v for k, v in P.leader_tenure(score).items() if k != "spells"
         },
     }
-    return {"P1": p1, "P4": p4, "P5": p5, "P8": p8}
+    books = baseline_books(ctx)
+    return {
+        "P1": p1,
+        "P4": p4,
+        "P5": p5,
+        "P8": p8,
+        "baselines": {
+            "stats": books["stats"],
+            "levels": books["levels"],
+            "month_end_levels": books["levels"]
+            .groupby(books["levels"].index.to_period("M"))
+            .last(),
+        },
+    }
+
+
+# ----------------------------------------------------------------------------- baseline books (REPORT_STYLE, DX113)
+def baseline_weights(ctx) -> Dict[str, pd.DataFrame]:
+    """Month-end weights of the screen's three baseline books on the 23 ETFs (factory_config.yaml
+    quick_screen.must_beat_baselines), over the ETFs that trade at t: equal weight, inverse 63-session volatility,
+    and the top third by 12-1 momentum (7 of 23, the screen's long-only book). They are what a screen of this card
+    would be judged against. Display only: the idea's own curve comes with its recorded test.
+    """
+    me = ctx.dates.index
+    ret = ctx.ret.reindex(columns=list(UNIVERSE))
+    live = ctx.live.reindex(index=me, columns=list(UNIVERSE)).eq(True)
+    vol = ret.rolling(63, min_periods=63).std().reindex(me)
+    k = max(1, len(UNIVERSE) // 3)
+    mom = ctx.mom.reindex(index=me, columns=list(UNIVERSE)).where(live)
+    top = (mom.rank(axis=1, ascending=False) <= k).astype(float).where(mom.notna())
+
+    def norm(w: pd.DataFrame) -> pd.DataFrame:
+        return w.div(w.sum(axis=1).replace(0.0, np.nan), axis=0)
+
+    return {
+        "equal_weight": norm(live.astype(float).where(live)),
+        "inverse_vol": norm((1.0 / vol).where(live)),
+        f"momentum_12_1_top{k}": norm(top),
+    }
+
+
+def book_levels(weights: pd.DataFrame, ret: pd.DataFrame) -> pd.Series:
+    """Daily value of a book bought at each month-end close with ``weights`` and held to the next month-end (buy
+    and hold inside the month, total returns, no costs), 1 at the first month-end."""
+    me = weights.index
+    ret = ret.reindex(columns=weights.columns)
+    parts = [pd.Series([1.0], index=me[:1])]
+    level = 1.0
+    for t0, t1 in zip(me[:-1], me[1:]):
+        w = weights.loc[t0].dropna()
+        w = w[w > 0]
+        seg = ret.loc[(ret.index > t0) & (ret.index <= t1), list(w.index)].fillna(0.0)
+        if not len(seg):
+            continue
+        if not len(w):
+            val = pd.Series(1.0, index=seg.index)
+        else:
+            val = (1 + seg).cumprod().mul(w / w.sum(), axis=1).sum(axis=1)
+        parts.append(level * val)
+        level = float(level * val.iloc[-1])
+    return pd.concat(parts)
+
+
+def book_stats(level: pd.Series, market: pd.Series) -> Dict[str, float]:
+    """CAGR, volatility, raw Sharpe (no cash rate), max drawdown, Calmar, skew, beta to the market, worst month."""
+    level = level.dropna()
+    r = level.pct_change().dropna()
+    if len(r) < 60:
+        return {}
+    years = len(r) / 252.0
+    cagr = float((level.iloc[-1] / level.iloc[0]) ** (1 / years) - 1)
+    vol = float(r.std() * np.sqrt(252))
+    mdd = float((level / level.cummax() - 1).min())
+    m = market.pct_change().reindex(r.index)
+    ok = m.notna()
+    beta = (
+        float(np.cov(r[ok], m[ok])[0, 1] / m[ok].var())
+        if ok.sum() > 60
+        else float("nan")
+    )
+    monthly = level.groupby(level.index.to_period("M")).last().pct_change().dropna()
+    return {
+        "cagr": cagr,
+        "vol": vol,
+        "sharpe_raw": float(r.mean() * 252 / vol) if vol > 0 else float("nan"),
+        "max_drawdown": mdd,
+        "calmar": cagr / abs(mdd) if mdd < 0 else float("nan"),
+        "skew_daily": float(r.skew()),
+        "beta_to_spy": beta,
+        "worst_month": float(monthly.min()) if len(monthly) else float("nan"),
+        "worst_month_end": str(monthly.idxmin()) if len(monthly) else None,
+    }
+
+
+def baseline_books(ctx) -> Dict[str, object]:
+    """The baseline books and SPY as daily levels, with their statistics on the training period (to 2021-12-31),
+    the later exploratory years (2022 to the cutoff) and the whole span."""
+    ret = ctx.ret
+    levels = {name: book_levels(w, ret) for name, w in baseline_weights(ctx).items()}
+    spy = pd.DataFrame({MARKET: 1.0}, index=ctx.dates.index)
+    levels[MARKET] = book_levels(spy, ret)
+    lv = pd.DataFrame(levels)
+    market = lv[MARKET]
+    spans = {
+        "train": (lv.index.min(), TRAIN_END),
+        "2022_to_cutoff": (pd.Timestamp("2021-12-31"), ctx.end),
+        "full": (lv.index.min(), ctx.end),
+    }
+    stats = {}
+    for span, (a, b) in spans.items():
+        part = lv.loc[(lv.index >= a) & (lv.index <= b)]
+        for name in lv.columns:
+            stats[(name, span)] = book_stats(part[name], part[MARKET])
+    table = pd.DataFrame(stats).T
+    table.index = [f"{book} | {span}" for book, span in table.index]
+    return {"levels": lv, "stats": table, "market": market}
 
 
 def _jsonable(x):
@@ -1231,11 +1346,13 @@ def _jsonable(x):
 
 
 def figures(tables: Dict[str, object], out_dir: Path) -> list:
-    """Two small PNGs for eda.md: breadth per year, and breadth around the 2008 and 2020 crises."""
+    """PNGs for eda.md: breadth per year, breadth around the 2008 and 2020 crises, and the baseline books
+    (value and drawdown, train end marked)."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator, NullFormatter
 
     blue, orange = "#257de0", "#f47230"
     out_dir = Path(out_dir)
@@ -1250,6 +1367,7 @@ def figures(tables: Dict[str, object], out_dir: Path) -> list:
         by_year.index, by_year["selling"], color=orange, lw=2, label="selling breadth q"
     )
     ax.set_ylabel("share of active issuers")
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax.legend(frameon=False)
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="y", alpha=0.3)
@@ -1281,6 +1399,59 @@ def figures(tables: Dict[str, object], out_dir: Path) -> list:
         paths.append(out_dir / "breadth_around_crises.png")
         fig.savefig(paths[-1], dpi=110)
         plt.close(fig)
+    lv = tables.get("baselines", {}).get("levels")
+    if lv is not None and len(lv):
+        colors = ("#257de0", "#f47230", "#00b894", "#f2a600")
+        fig, (top, bottom) = plt.subplots(
+            2, 1, figsize=(8, 5.2), sharex=True, gridspec_kw={"height_ratios": [3, 1.3]}
+        )
+        ends = []
+        for name, color in zip(lv.columns, colors):
+            s = lv[name].dropna()
+            top.plot(s.index, s, color=color, lw=1.6, label=name)
+            bottom.plot(s.index, s / s.cummax() - 1, color=color, lw=1.1)
+            ends.append((name, s.index[-1], float(s.iloc[-1])))
+        top.set_yscale("log")
+        top.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+        top.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        top.yaxis.set_minor_formatter(NullFormatter())
+        lo, hi = np.log(top.get_ylim())
+        gap, ceiling = 0.07 * (hi - lo), np.inf
+        for name, x, y in sorted(
+            ends, key=lambda e: -e[2]
+        ):  # top end first, the others stacked below it
+            ly = min(np.log(y), ceiling - gap)
+            ceiling = ly
+            top.annotate(
+                name,
+                (x, y),
+                xytext=(1.01, float(np.exp(ly))),
+                textcoords=("axes fraction", "data"),
+                va="center",
+                fontsize=7,
+                color="#333333",
+                annotation_clip=False,
+            )
+        for ax in (top, bottom):
+            ax.axvline(TRAIN_END, color="#888888", lw=1, ls="--")
+            ax.spines[["top", "right"]].set_visible(False)
+            ax.grid(axis="y", alpha=0.3)
+        top.set_ylabel("value of 1 (log scale)")
+        top.text(
+            TRAIN_END,
+            top.get_ylim()[1],
+            " train | later years ",
+            ha="center",
+            va="top",
+            fontsize=7,
+        )
+        top.legend(frameon=False, fontsize=7, loc="upper left")
+        bottom.set_ylabel("drawdown")
+        fig.tight_layout()
+        fig.subplots_adjust(right=0.8)  # room for the end labels
+        paths.append(out_dir / "baseline_books.png")
+        fig.savefig(paths[-1], dpi=110)
+        plt.close(fig)
     return paths
 
 
@@ -1288,8 +1459,13 @@ def write_panels(
     ctx, folder: Path = HERE, events: Optional[pd.DataFrame] = None
 ) -> Path:
     tables = panels(ctx, events)
+    Path(folder).mkdir(parents=True, exist_ok=True)
     out = Path(folder) / "panels.json"
-    out.write_text(json.dumps(_jsonable(tables), indent=2, default=str) + "\n")
+    saved = {
+        **tables,
+        "baselines": {k: v for k, v in tables["baselines"].items() if k != "levels"},
+    }
+    out.write_text(json.dumps(_jsonable(saved), indent=2, default=str) + "\n")
     figures(tables, Path(folder) / "figures")
     return out
 

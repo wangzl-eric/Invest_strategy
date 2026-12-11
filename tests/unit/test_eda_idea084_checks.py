@@ -660,11 +660,34 @@ def test_panels_and_figures_write(world, tmp_path):
     )
     out = C.write_panels(ctx, tmp_path, events=events)
     tables = json.loads(out.read_text())
-    assert set(tables) == {"P1", "P4", "P5", "P8"}
+    assert set(tables) == {"P1", "P4", "P5", "P8", "baselines"}
     assert tables["P1"]["sentinels"]["price_above_100k"] > 0
     assert set(tables["P4"]["events"]) == {"lehman", "covid_bottom"}
     assert (tmp_path / "figures" / "breadth_by_year.png").stat().st_size > 0
     assert (tmp_path / "figures" / "breadth_around_crises.png").stat().st_size > 0
+    assert (tmp_path / "figures" / "baseline_books.png").stat().st_size > 0
+    stats = tables["baselines"]["stats"]
+    books = {k.split(" | ")[0] for k in stats}
+    assert books == {"equal_weight", "inverse_vol", "momentum_12_1_top7", "SPY"}
+    assert stats["SPY | full"]["beta_to_spy"] == pytest.approx(1.0)
+    assert "levels" not in tables["baselines"]  # month-end levels only in the json
+
+
+def test_book_levels_golden():
+    """Two ETFs, equal weight, bought at the month-end close and held: A gains 1% a session, B nothing."""
+    idx = pd.bdate_range("2010-01-29", "2010-03-31")
+    ret = pd.DataFrame({"A": 0.01, "B": 0.0}, index=idx)
+    me = pd.DatetimeIndex(["2010-01-29", "2010-02-26", "2010-03-31"])
+    w = pd.DataFrame({"A": 0.5, "B": 0.5}, index=me)
+    lv = C.book_levels(w, ret)
+    n_feb = len(idx[(idx > me[0]) & (idx <= me[1])])
+    n_mar = len(idx[(idx > me[1]) & (idx <= me[2])])
+    feb = 0.5 * 1.01**n_feb + 0.5  # buy and hold inside the month: weights drift
+    assert lv.loc[me[0]] == 1.0
+    assert lv.loc[me[1]] == pytest.approx(feb)
+    assert lv.loc[me[2]] == pytest.approx(
+        feb * (0.5 * 1.01**n_mar + 0.5)
+    )  # rebalanced to 50/50 at February's end
 
 
 def test_build_context_refuses_before_the_sign_off(monkeypatch):
