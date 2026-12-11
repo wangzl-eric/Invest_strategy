@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
 # 2026-12-11: RF-TEAM G96 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-087 (21-session vol scale of the 60/40 SPY leg, cap 1, weekly) and EDA plan before any data; prior d 0.15; manual power 0.104
 # 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
@@ -4341,3 +4342,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recommendation: close. The lead decides.
 - Files: `knowledge/studies/2026-12-11_eda_vol_scale_6040/{checks.py, eda.md, eda_results.json, data/panels.json, figures/*.png, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
 - Status: COMPLETE (no look, no trial)
+### 2026-12-11 — RF-TEAM G98: IDEA-086 narrowed spec prepared (researcher ml-lit-basis, theme tail-hedge)
+- `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/condition.yaml` (spec hash b536673e126e): base = the 60/40 of `cond_sbcorr_gate_6040_bond_leg` unchanged; conditioner = `cond_trend_gate_equity_rp`'s unchanged, `gated_instruments: [SPY]`; primary crisis_month_mean, quantile 0.10, start 2003-01-01, `n_trials` 4; thesis with four failure conditions.
+- `prior.json` beside it: manual pass probability 0.350 (n 27, d 0.35, BH p <= 0.067, n_trials 4).
+- No `gate_rules` field: ConditionSpec has none (pydantic would drop it silently); rule sets cover signal screens and pool reviews; prior.json records the default 1.
+- Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
+- Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
+- Status: IN PROGRESS (spec level; trial pending a slot)
