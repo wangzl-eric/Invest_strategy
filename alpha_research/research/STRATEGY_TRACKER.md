@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49
+# 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49; lead decision narrow (wait for breadth)
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -4379,4 +4379,5 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Figures: the power chart and the baseline curve (base book = recorded run d8cba4eb re-read, and 60/40; the idea's own curve comes with its recorded test).
 - Data note for the data layer: the continuous return on the availability index repeats sessions with exact zeros; check `futures_returns` before any futures spec.
 - Files: `knowledge/studies/2026-12-12_eda_skew-premium/` (eda_plan.md, checks.py, eda_results.json, p7_looks.json, panels.json, figures.py, figures.json, figures/, eda.md, study.yaml), `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md` (IDEA-058 *eda:* and *data check:* lines), this tracker
-- Status: COMPLETE (EDA level; lead decision pending)
+- Lead decision (2026-12-12 01:10 SGT, written verbatim in eda.md section 8 and on the card): narrow. No spec and no trial now (0.059 < 0.20). The card's economic logic now reads "whoever bears the crash risk is paid": the thesis's what-it-earns moved from both to risk premium, the mechanism was revised and the first reading marked superseded. blocked by: non-US equity-index and government-bond futures to B_eq >= 10.5. The lead's hypothesis, not verified: G106's pysystemtrade histories (DX114) may hold them; check the breadth first after sign-off.
+- Status: COMPLETE (EDA level; lead decision narrow, waits for breadth)

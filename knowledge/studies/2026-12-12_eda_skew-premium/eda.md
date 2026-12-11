@@ -247,7 +247,16 @@ was committed before the looks (d6a16f5).
 Recommendation: spec
 Reason: The returns link holds in the training data (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities) and the score is its own variable (84% of it left after carry, momentum and volatility; not a fixed ordering), though the lottery "who" is refuted (speculators and small traders hold the negatively skewed commodities) and a year on, the rank keeps only 0.20 of its order. By plan rule 1 the spec stands only with the lever the card names: on the 38 CME roots the power at the written prior is 0.059 (equity12, B_eq 9.66; 0.175 even at IC 0.03), so it should be screened once breadth reaches B_eq 10.49 (theme104, 0.245 at the prior) from the papers' non-US index and bond futures — an owner data decision — and is not worth a trial on today's roots.
 Concluded: 2026-12-12
-Lead decision: pending
+Lead decision: narrow (lead, 2026-12-12)
+
+The lead's decision, 2026-12-12 01:10 SGT, in the lead's words: 「IDEA-058 收窄并等待广度（narrow）：现在不写 spec、不跑试验（先验下通过概率 0.059，低于 0.20）；卡片的经济逻辑按 EDA 改为"承担崩盘风险者拿补偿"；blocked by 写明需要非美股指和国债期货把有效广度提到 B_eq ≥ 10.5。主管的假设（未核实）：G106 正在下载的 pysystemtrade 期货长历史（DX114，免费）可能含这些品种；验证签收后请你先核对广度，够了再写 spec 并申请试验。」
+
+In short: the card is narrowed to the within-class futures form and waits for breadth. No spec and no trial now
+(pass probability 0.059 at the prior, below 0.20). The card's economic logic now reads "whoever bears the crash
+risk is paid". It is blocked by non-US equity-index and government-bond futures that lift the effective breadth to
+$B_{eq} \ge 10.5$. The lead's hypothesis, not verified: the pysystemtrade long futures histories that G106 is
+downloading (DX114, free) may hold these markets. Once they are verified and signed off, check the breadth first;
+only if it is enough, write the spec and ask for a trial.
 
 The research lead writes the decision at the next shift (DX54), as `Lead decision: <one of the four> (lead,
 YYYY-MM-DD)`.

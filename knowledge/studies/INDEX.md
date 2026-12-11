@@ -51,8 +51,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_eda_skew-premium` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?
-- **Verdict**: Returns link holds in training (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49
-- **Next step**: lead decision (DX54, eda.md section 8); the lever for a powered screen is a returns-fit dataset of non-US equity-index and bond futures (owner data decision, shared with IDEA-067); check the futures_returns input for the repeated zero-return sessions before any spec
+- **Verdict**: Returns link holds in training (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49; lead decision narrow (2026-12-12): wait for breadth
+- **Next step**: lead decision narrow (2026-12-12, eda.md section 8): no spec and no trial now; waits for non-US equity-index and government-bond futures that lift breadth to B_eq >= 10.5; the lead's hypothesis, not verified: the pysystemtrade histories G106 is downloading (DX114) may hold them; once signed off, check the breadth first, then spec and ask for a trial; check futures_returns for the repeated zero-return sessions before any spec
 
 | Input | From | Check |
 |---|---|---|
