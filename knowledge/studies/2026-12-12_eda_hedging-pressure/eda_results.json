@@ -1,0 +1,289 @@
+[
+  {
+    "check": "physical_hedgers_are_net_short",
+    "link": "who",
+    "implication": "Producers who sell output forward make the producer-merchant class net short in most commodities most of the time",
+    "refuted_if": "fewer than 10 of 20 roots net short in 60% or more of weeks",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "roots_net_short_60pct": 19,
+      "of": 20,
+      "median_share_of_weeks": 0.98,
+      "below_60pct": {
+        "BZ": 0.51
+      },
+      "by_class_median_share": {
+        "energy": 0.855,
+        "metals": 0.991,
+        "grains": 0.937,
+        "livestock": 1.0
+      }
+    },
+    "note": "19 of 20 roots have the producer-merchant class net short in 60% or more of weeks",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "speculators_and_swap_dealers_absorb_hedging",
+    "link": "pressure",
+    "implication": "The hedgers' changes are taken by managed money and swap dealers, not by small or other traders",
+    "refuted_if": "median absorbed share under 0.5",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_absorbed_share": 0.938,
+      "median_corr_pm_mm": -0.762,
+      "median_corr_pm_sd": -0.144,
+      "roots_absorbed_under_0_5": [
+        "BZ"
+      ],
+      "by_class_absorbed": {
+        "energy": 0.85,
+        "metals": 0.942,
+        "grains": 0.824,
+        "livestock": 1.017
+      },
+      "by_class_corr_mm": {
+        "energy": -0.489,
+        "metals": -0.712,
+        "grains": -0.874,
+        "livestock": -0.757
+      },
+      "by_class_corr_sd": {
+        "energy": -0.067,
+        "metals": 0.3,
+        "grains": -0.264,
+        "livestock": -0.207
+      }
+    },
+    "note": "managed money and swap dealers take a median 0.94 of the hedgers' weekly changes",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "speculative_capital_leaves_in_crashes",
+    "link": "pressure",
+    "implication": "The capital that takes the long is limited and leaves in a crash",
+    "refuted_if": "after-spike mean 4-week change of managed money long no lower than the rest",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "mean_4wk_change_after_spike": -0.0007,
+      "mean_4wk_change_other": 0.0002,
+      "difference": -0.001,
+      "spike_weeks": 138,
+      "roots_lower_after_spike": 12,
+      "of": 20
+    },
+    "note": "managed money long changes by -0.0010 of open interest more after a spike week than otherwise",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "lean_moves_across_roots",
+    "link": "pressure",
+    "implication": "The lean is not a fixed ordering of roots; otherwise a sort on it cannot be told from any other fixed trait of the roots",
+    "refuted_if": "12-month rank autocorrelation 0.9 or more, or between-root share of rank variance 0.85 or more",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "rank_autocorr": {
+        "1m": 0.993,
+        "3m": 0.972,
+        "6m": 0.934,
+        "12m": 0.849
+      },
+      "between_root_share": 0.665,
+      "months": 220
+    },
+    "note": "12-month rank autocorrelation 0.85; 67% of the rank variance is between roots",
+    "error": null,
+    "seconds": 0.26
+  },
+  {
+    "check": "lean_goes_with_the_curve",
+    "link": "trace",
+    "implication": "Net-short hedging comes with backwardation, without being carry read again",
+    "refuted_if": "median 0 or below (no link), or 0.7 or above (carry read again)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_rank_corr": 0.132,
+      "share_positive": 0.689,
+      "months": 183
+    },
+    "note": "median month-end rank correlation of the lean with the curve carry 0.13",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "lean_is_not_last_years_price",
+    "link": "trace",
+    "implication": "The lean comes from the hedgers' business, not from last year's price move",
+    "refuted_if": "absolute median rank correlation with the last 252 sessions' return 0.5 or more",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_rank_corr": 0.203,
+      "share_positive": 0.733,
+      "months": 172
+    },
+    "note": "median month-end rank correlation of the lean with the last year's return 0.20",
+    "error": null,
+    "seconds": 0.06
+  },
+  {
+    "check": "lean_is_not_carry_or_momentum",
+    "link": "trace",
+    "implication": "The lean is information the base book's carry and trend ranks do not already hold",
+    "refuted_if": "median residual share under 0.4",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_residual_share": 0.822,
+      "median_residual_share_with_class_dummies": 0.446,
+      "median_rank_corr": {
+        "carry_rank": 0.203,
+        "mom_12_1": 0.212
+      },
+      "months": 172
+    },
+    "note": "carry rank and 12-1 momentum leave 82% of the lean's rank variance unexplained (median month)",
+    "error": null,
+    "seconds": 0.36
+  },
+  {
+    "check": "twenty_roots_are_enough_bets",
+    "link": "returns",
+    "implication": "The returns the score must rank are independent enough",
+    "refuted_if": "under 5 effective bets after removing the cross-sectional mean (2010-07 to 2021-12)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "bets_xs_train": 7.96,
+      "bets_raw_train": 6.98,
+      "bets_xs_to_2025_09": 8.5,
+      "months_train": 138,
+      "roots": 20
+    },
+    "note": "7.96 effective bets in the 20 roots' monthly returns after removing the cross-sectional mean",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "lean_is_not_a_class_label",
+    "link": "returns",
+    "implication": "The sort ranks roots, not four asset classes (a class bet holds at most three bets)",
+    "refuted_if": "median share of the rank variance explained by the class labels 0.7 or more",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_class_share": 0.435,
+      "share_months_top7_one_class": 0.155,
+      "mean_rank_by_class": {
+        "energy": 0.292,
+        "grains": 0.455,
+        "livestock": 0.624,
+        "metals": 0.779
+      },
+      "months": 220
+    },
+    "note": "the four class labels explain a median 44% of the lean's month-end rank variance",
+    "error": null,
+    "seconds": 0.16
+  },
+  {
+    "check": "producers_and_legacy_commercials_agree",
+    "link": "failure:commercial_mix",
+    "implication": "The legacy commercial class (the papers' hedgers) measures the same lean as the producer-merchant class",
+    "refuted_if": "median weekly correlation under 0.5, or 5 or more roots under 0.3",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "median_weekly_corr": 0.776,
+      "roots_under_0_3": {
+        "CL": -0.26,
+        "NG": 0.24
+      },
+      "median_month_end_rank_corr": 0.594,
+      "by_class_weekly_corr": {
+        "energy": 0.498,
+        "metals": 0.668,
+        "grains": 0.85,
+        "livestock": 0.556
+      }
+    },
+    "note": "weekly legacy and producer-merchant lean correlate at a median 0.78; 2 roots under 0.3",
+    "error": null,
+    "seconds": 0.07
+  },
+  {
+    "check": "lean_shrinks_after_2021",
+    "link": "failure:post_2021",
+    "implication": "More index and trend capital absorbs hedging cheaply, so the leans narrow",
+    "refuted_if": "median cross-sectional standard deviation of the lean after 2021 at least as large as before",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "median_xs_sd_before": 0.243,
+      "median_xs_sd_post_2021": 0.274,
+      "ratio": 1.127,
+      "months_after": 57,
+      "mm_gross_share_of_oi_median_root": {
+        "before": 0.266,
+        "after": 0.283
+      }
+    },
+    "note": "the cross-sectional spread of the lean after 2021 is 1.13 times its earlier level",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "roots_fall_together_in_bear",
+    "link": "failure:equity_bear",
+    "implication": "In an equity bear market commodities fall together and the cross-section has less to sort",
+    "refuted_if": "pairwise correlation inside equity_bear months higher by less than 0.05",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside": 0.299,
+      "outside": 0.185,
+      "diff": 0.114,
+      "days_inside": 49
+    },
+    "note": "mean pairwise correlation 0.30 inside equity_bear months, 0.18 outside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "roots_fall_together_in_dollar_rally",
+    "link": "failure:dollar_rally",
+    "implication": "A dollar rally pushes dollar-priced commodities together whatever the hedging",
+    "refuted_if": "pairwise correlation inside dollar_rally months higher by 0 or less",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "inside": 0.198,
+      "outside": 0.19,
+      "diff": 0.008,
+      "days_inside": 514
+    },
+    "note": "mean pairwise correlation 0.20 inside dollar_rally months, 0.19 outside",
+    "error": null,
+    "seconds": 0.0
+  }
+]

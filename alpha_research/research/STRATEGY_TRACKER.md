@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G103 (researcher drawdown-leaders, theme futures-premia-2) — IDEA-061 EDA on the 20 CME commodity roots: producers net short in 19 of 20, managed money absorbs 0.94 of their weekly changes, the lean is not carry or momentum but nearly fixed by root; 7.96 bets, screen 0.059; recommend conditioner (lead decides)
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -4366,3 +4367,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
 - Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
 - Status: IN PROGRESS (spec level; trial pending a slot)
+
+## Futures premia 2 (theme futures-premia-2, G103, DX107)
+
+### 2026-12-12 — RF-TEAM G103: IDEA-061 EDA, hedging pressure across the 20 CME commodity roots (researcher drawdown-leaders)
+- Theme futures-premia-2 (base book, DX107): IDEA-061 read as an addition to the base book. Data first: the CFTC COT is in the lake and signed off (WARN, 2026-12-07); the 20 commodity chains are signed off (cme 2026-10-28, cme_ext 2026-12-07). The card's `blocked by:` now names only the missing 25+ commodities from about 1990.
+- Plan d69f338, before any data: producer-merchant hedging pressure from the disaggregated report (not the legacy commercials), 52-week mean, a report used from its as-of date + 7 days (two shutdown windows later), 13 descriptive rows with reading and recommendation rules, no P7 look (standard error at least 0.0195 against the card's IC of 0.015).
+- Chain: producers and merchants net short in 19 of 20 roots (median 98% of weeks); managed money and swap dealers absorb a median 0.94 of the hedgers' weekly changes (managed money −0.76, swap dealers −0.14); trace rows hold (curve 0.13, last year's return 0.20, carry rank and 12-1 momentum leave 0.82 of the lean's ranks).
+- Breadth: 25 commodity roots with COT and prices (20 from 2010-06); 7.96 effective bets (8.58 by G56's method); the lean is nearly fixed (12-month rank autocorrelation 0.85, between-root share 0.665, class labels 0.435).
+- Failure rows: equity_bear holds on two months (pairwise correlation 0.30 against 0.18); dollar_rally undecided; post_2021 refuted (the leans widened 1.13 times); commercial mix undecided (crude −0.26, gas 0.24; month-end ranks agree at 0.59).
+- Power: screen 0.059 (rule set 3, IC 0.015, equity12 by G56's rule; 0.175 at IC 0.03); conditional test 0.125.
+- Recommendation: conditioner (lead decides).
+- Files: `knowledge/studies/2026-12-12_eda_hedging-pressure/{eda_plan.md, checks.py, eda_results.json, eda.md, eda.ipynb, eda_assets/, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (eda level; no look, no trial)
