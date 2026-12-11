@@ -256,12 +256,41 @@ def main(runs_dir: Path) -> dict:
             "sixty_forty_mean": float(worst.mean()),
             "book_mean": float(bb.reindex(worst.index).mean()),
         }
+        sb_path = runs_dir / run / "stats_battery.json"
+        if sb_path.exists():
+            battery = json.loads(sb_path.read_text())
+            segs = battery.get("walkforward_segments") or []
+            res["walkforward"] = {
+                "method": battery.get("walkforward_method"),
+                "oos_start": battery.get("walkforward_oos_start"),
+                "oos_end": battery.get("walkforward_oos_end"),
+                "oos_sharpe_mean": battery.get("walkforward_oos_sharpe_mean"),
+                "segment_sharpes": [float(x["sharpe"]) for x in segs],
+                "first_train_days": int(segs[0]["train_days"]) if segs else None,
+            }
+            # the same split read on both books as recorded (display): before and inside the out-of-sample span
+            oos = slice(
+                pd.Timestamp(battery["walkforward_oos_start"]),
+                pd.Timestamp(battery["walkforward_oos_end"]),
+            )
+            pre = slice(
+                None,
+                pd.Timestamp(battery["walkforward_oos_start"]) - pd.Timedelta(days=1),
+            )
+            for part, sl in (("first_train_block", pre), ("out_of_sample", oos)):
+                res["walkforward"][part] = {
+                    lab: {
+                        x: stats(ser.loc[sl], rf.loc[sl], spy.loc[sl])[x]
+                        for x in ("sharpe", "vol", "excess_return_ann", "max_drawdown")
+                    }
+                    for lab, ser in (("book", book), ("sixty_forty", b6040))
+                }
         out["runs"][run] = res
     n = max(r["sessions"] for r in out["runs"].values())
     out["gaussian_reference"] = {
         f"sharpe_{sr}": gaussian_rho(sr, n) for sr in (0.3, 0.5, 0.7, 1.0)
     }
-    (HERE / "reread.json").write_text(json.dumps(out, indent=1))
+    (HERE / "reread.json").write_text(json.dumps(out, indent=1) + "\n")
     return out
 
 
@@ -399,6 +428,31 @@ def render(o: dict) -> str:
         "![book v1 and 60/40 at the 10% line](reread.png)",
         "",
     ]
+    wf = o["runs"]["d8cba4eb"].get("walkforward")
+    if wf:
+        L += [
+            f"Shaded in the figure: the recorded review's walk-forward out-of-sample segments ({wf['method']}, "
+            f"{wf['oos_start']} to {wf['oos_end']}, {len(wf['segment_sharpes'])} segments, mean segment Sharpe "
+            f"{wf['oos_sharpe_mean']:.2f}: "
+            + ", ".join(f"{x:.2f}" for x in wf["segment_sharpes"])
+            + "); before it, "
+            "the first training block. The book has no fitted parameters, so 'training' is where the review's "
+            "expanding window starts, not a period the rule was tuned on.",
+            "",
+            "| part (as recorded, not scaled) | book Sharpe | 60/40 Sharpe | book vol | book max drawdown | "
+            "60/40 max drawdown |",
+            "|---|---|---|---|---|---|",
+        ]
+        for part, name in (
+            ("first_train_block", "first training block"),
+            ("out_of_sample", "walk-forward out of sample"),
+        ):
+            x = wf[part]
+            L.append(
+                f"| {name} | {x['book']['sharpe']:.2f} | {x['sixty_forty']['sharpe']:.2f} | {_pct(x['book']['vol'])} | "
+                f"{_pct(x['book']['max_drawdown'])} | {_pct(x['sixty_forty']['max_drawdown'])} |"
+            )
+        L.append("")
     return "\n".join(L)
 
 
@@ -407,6 +461,7 @@ def figure(runs_dir: Path, o: dict) -> None:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.gridspec import GridSpec
 
     from knowledge.shared.eda.data import load_etf_panel, load_fred
 
@@ -430,28 +485,183 @@ def figure(runs_dir: Path, o: dict) -> None:
     key = "maxdd_0.100_margin_0%"
     sb = scaled(book, rf, a["scale_to_drawdown"][key]["book"]["k"])
     s6 = scaled(b6040, rf, a["scale_to_drawdown"][key]["sixty_forty"]["k"])
-    fig, ax = plt.subplots(
-        2, 1, figsize=(10, 6.5), sharex=True, gridspec_kw={"height_ratios": [2, 1]}
+    ink, muted, grid = "#1f1f1f", "#6b6b6b", "#e3e3e3"
+    colors = {
+        "book": "#257de0",
+        "sixty_forty": "#f47230",
+    }  # dataviz reference slots 1 and 2
+    plt.rcParams.update(
+        {
+            "font.size": 9,
+            "axes.edgecolor": grid,
+            "axes.labelcolor": muted,
+            "xtick.color": muted,
+            "ytick.color": muted,
+        }
     )
-    for ser, lab, col in (
-        (sb, "book v1 at the 10% line", "#1f77b4"),
-        (s6, "60/40 at the 10% line", "#d62728"),
-        (rf, "cash (DTB3)", "#7f7f7f"),
-    ):
+    fig = plt.figure(figsize=(13, 6.6))
+    gs = GridSpec(
+        2,
+        2,
+        width_ratios=[2.3, 1],
+        height_ratios=[2, 1],
+        wspace=0.10,
+        hspace=0.08,
+        figure=fig,
+    )
+    ax0, ax1 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[1, 0])
+    ax1.sharex(ax0)
+    wf = a.get("walkforward") or {}
+    if wf.get("oos_start"):
+        for ax in (ax0, ax1):
+            ax.axvspan(
+                pd.Timestamp(wf["oos_start"]),
+                pd.Timestamp(wf["oos_end"]),
+                color="#f2f2f2",
+                zorder=0,
+            )
+        ax0.text(
+            pd.Timestamp(wf["oos_start"]) + pd.Timedelta(days=60),
+            2.05,
+            "walk-forward out of sample (recorded review)",
+            fontsize=8,
+            color=muted,
+        )
+        ax0.text(
+            idx[0] + pd.Timedelta(days=1000),
+            2.05,
+            "first training block",
+            fontsize=8,
+            color=muted,
+        )
+    series = (("book", sb, "book v1"), ("sixty_forty", s6, "60/40"))
+    for key_, ser, lab in series:
         eq = (1 + ser).cumprod()
-        ax[0].plot(eq.index, eq.values, label=lab, color=col, lw=1.3)
-        if lab.startswith("cash"):
-            continue
-        ax[1].plot(eq.index, 100 * (eq / eq.cummax() - 1), color=col, lw=1.0)
-    ax[0].set_ylabel("growth of 1")
-    ax[0].legend(frameon=False, loc="upper left")
-    ax[0].set_title(
-        "Re-read of a recorded run: rp_trend_book_v1 (d8cba4eb) and 60/40, each scaled to a 10% max drawdown"
+        ax0.plot(
+            eq.index,
+            eq.values,
+            color=colors[key_],
+            lw=1.6,
+            label=f"{lab} at the 10% line",
+        )
+        ax0.plot(eq.index[-1], eq.iloc[-1], "o", ms=4, color=colors[key_])
+        dy = 7 if key_ == "sixty_forty" else -7
+        ax0.annotate(
+            f"{lab}  {eq.iloc[-1]:.2f}x",
+            xy=(eq.index[-1], eq.iloc[-1]),
+            xytext=(6, dy),
+            textcoords="offset points",
+            va="center",
+            fontsize=8,
+            color=ink,
+        )
+        ax1.plot(eq.index, 100 * (eq / eq.cummax() - 1), color=colors[key_], lw=1.1)
+    eqc = (1 + rf).cumprod()
+    ax0.plot(
+        eqc.index, eqc.values, color="#9a9a9a", lw=1.0, ls="--", label="cash (DTB3)"
     )
-    ax[1].set_ylabel("drawdown, %")
-    ax[1].axhline(-10, color="k", lw=0.6, ls="--")
-    fig.tight_layout()
-    fig.savefig(HERE / "reread.png", dpi=110)
+    for ax in (ax0, ax1):
+        ax.grid(axis="y", color=grid, lw=0.6)
+        ax.spines[["top", "right"]].set_visible(False)
+    ax0.set_ylim(0.95, 2.1)
+    ax0.set_ylabel("growth of 1")
+    ax0.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 0.92), fontsize=8)
+    ax0.tick_params(labelbottom=False)
+    ax0.set_xlim(idx[0], idx[-1] + pd.Timedelta(days=1500))
+    ax1.axhline(-10, color=muted, lw=0.6, ls=":")
+    ax1.set_ylabel("drawdown, %")
+    ax1.set_xticks([pd.Timestamp(f"{y}-01-01") for y in range(2006, 2026, 4)])
+    ax1.set_xticklabels([str(y) for y in range(2006, 2026, 4)])
+    fig.suptitle(
+        "Re-read of a recorded run: rp_trend_book_v1 (d8cba4eb) and 60/40, each scaled to a 10% max drawdown",
+        x=0.01,
+        ha="left",
+        fontsize=10.5,
+        color=ink,
+    )
+
+    def st(r: pd.Series) -> dict:
+        x = stats(r, rf, ret.loc[idx, "SPY"])
+        return x
+
+    tb_stats = {"book": st(sb), "sixty_forty": st(s6)}
+    mb = (1 + b6040).groupby(b6040.index.to_period("M")).prod() - 1
+    worst = mb.nsmallest(int(round(len(mb) * 0.10))).index
+    wd = {
+        k: float(
+            ((1 + v).groupby(v.index.to_period("M")).prod() - 1).reindex(worst).mean()
+        )
+        for k, v in (("book", sb), ("sixty_forty", s6))
+    }
+
+    def leg(month: str) -> dict:
+        return next(x for x in a["crash_legs"] if x["spy_peak"].startswith(month))
+
+    rows = [
+        ("Sharpe", lambda k: f"{tb_stats[k]['sharpe']:.2f}"),
+        ("vol", lambda k: f"{100 * tb_stats[k]['vol']:.1f}%"),
+        ("excess return", lambda k: f"{100 * tb_stats[k]['excess_return_ann']:.2f}%"),
+        ("CAGR", lambda k: f"{100 * tb_stats[k]['cagr']:.2f}%"),
+        ("max drawdown", lambda k: f"{100 * tb_stats[k]['max_drawdown']:.1f}%"),
+        ("Calmar", lambda k: f"{tb_stats[k]['calmar']:.2f}"),
+        ("worst 10% of 60/40 months", lambda k: f"{100 * wd[k]:+.2f}%"),
+        (
+            "leg: GFC 2007-09",
+            lambda k: f"{100 * leg('2007-10')[k + '_at_10pct_dd']:+.1f}%",
+        ),
+        (
+            "leg: Feb 2018",
+            lambda k: f"{100 * leg('2018-01')[k + '_at_10pct_dd']:+.1f}%",
+        ),
+        ("leg: Q4 2018", lambda k: f"{100 * leg('2018-09')[k + '_at_10pct_dd']:+.1f}%"),
+        (
+            "leg: Covid 2020",
+            lambda k: f"{100 * leg('2020-02')[k + '_at_10pct_dd']:+.1f}%",
+        ),
+        ("leg: 2022", lambda k: f"{100 * leg('2022-01')[k + '_at_10pct_dd']:+.1f}%"),
+    ]
+    axt = fig.add_subplot(gs[:, 1])
+    axt.axis("off")
+    cell = [[f(k) for k in ("book", "sixty_forty")] for _, f in rows]
+    tb = axt.table(
+        cellText=cell,
+        rowLabels=[r for r, _ in rows],
+        colLabels=["book v1", "60/40"],
+        loc="upper center",
+        cellLoc="right",
+        rowLoc="left",
+        bbox=[0.42, 0.20, 0.58, 0.76],
+    )
+    tb.auto_set_font_size(False)
+    tb.set_fontsize(8.5)
+    for (r, c), cl in tb.get_celld().items():
+        cl.set_edgecolor(grid)
+        cl.set_linewidth(0.5)
+        if r == 0:
+            cl.set_text_props(color=ink, weight="bold")
+    axt.text(
+        0.42,
+        0.975,
+        f"Both at the 10% line, {a['window'][0]} to {a['window'][1]}",
+        fontsize=8.5,
+        color=ink,
+        transform=axt.transAxes,
+    )
+    note = (
+        "From the run's saved daily returns (pool run d8cba4eb, spec v1,\n"
+        f"gross 1.5): book k {a['scale_to_drawdown'][key]['book']['k']:.2f}, "
+        f"60/40 k {a['scale_to_drawdown'][key]['sixty_forty']['k']:.2f} (scale on excess\n"
+        "returns, the rest in cash). Crash legs: SPY peak to trough, 10% or\n"
+        "deeper."
+    )
+    if wf.get("oos_sharpe_mean") is not None:
+        note += (
+            f" Recorded walk-forward: {len(wf['segment_sharpes'])} out-of-sample\n"
+            f"segments, mean Sharpe {wf['oos_sharpe_mean']:.2f} (full window {a['book']['sharpe']:.2f})."
+        )
+    axt.text(0.0, 0.02, note, fontsize=7.5, color=muted, transform=axt.transAxes)
+    fig.savefig(HERE / "reread.png", dpi=120, bbox_inches="tight")
+    plt.close(fig)
 
 
 if __name__ == "__main__":

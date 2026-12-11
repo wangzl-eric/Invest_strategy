@@ -68,3 +68,10 @@ Target volatility = 10% / rho.
 Normal-walk reference, rho at the 50 / 80 / 95% levels over the same length of history: Sharpe 0.3: 3.25 / 4.39 / 5.87; Sharpe 0.5: 2.69 / 3.53 / 4.63; Sharpe 0.7: 2.33 / 2.97 / 3.82; Sharpe 1.0: 1.94 / 2.41 / 3.04.
 
 ![book v1 and 60/40 at the 10% line](reread.png)
+
+Shaded in the figure: the recorded review's walk-forward out-of-sample segments (expanding_oos, 2013-06-28 to 2025-03-24, 6 segments, mean segment Sharpe 0.25: 0.02, 0.32, 0.22, 0.95, -0.14, 0.12); before it, the first training block. The book has no fitted parameters, so 'training' is where the review's expanding window starts, not a period the rule was tuned on.
+
+| part (as recorded, not scaled) | book Sharpe | 60/40 Sharpe | book vol | book max drawdown | 60/40 max drawdown |
+|---|---|---|---|---|---|
+| first training block | 0.75 | 0.44 | 2.7% | -2.7% | -32.6% |
+| walk-forward out of sample | 0.34 | 0.74 | 2.3% | -7.0% | -21.3% |

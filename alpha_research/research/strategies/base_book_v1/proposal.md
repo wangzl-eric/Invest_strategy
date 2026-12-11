@@ -1,4 +1,5 @@
 <!-- 2026-12-12: created by researcher ml-lit-basis (lead goal G101, theme base-book, owner decision DX107). -->
+<!-- 2026-12-12: G101 follow-up — the re-read adds the recorded review's walk-forward split (item 1 of section 3's changes). -->
 # base_book_v1 — documented premia in one book (proposal)
 
 **Status: proposal, draft manifest and runner; this spec has not been run.** Lead goal G101, theme base-book (DX107),
@@ -62,7 +63,11 @@ bond ETFs.
 **What changed from `rp_trend_book_v1`, and why.**
 1. The trend *gate* is gone. It scaled the core by $\operatorname{clip}(z, 0, 2)/2$, so the book held about half its
    target in cash and realised 2.5% volatility against a 10% target, and it could only cut, never earn from a
-   downtrend. Trend is now its own sleeve that can be short, as in the published rule.
+   downtrend. Trend is now its own sleeve that can be short, as in the published rule. The recorded book's edge was
+   the 2008 crash: before the recorded review's walk-forward out-of-sample span its Sharpe was 0.75 against 0.44 for
+   60/40, inside the span (2013-06-28 to 2025-03-24) 0.34 against 0.74 (re-read of a recorded run,
+   [`reread/reread.md`](reread/reread.md)). A cash-heavy gate earns little in calm markets; the trend and carry
+   sleeves are there to earn in them.
 2. Two premium sleeves, trend and duration carry, join the five asset-class sleeves.
 3. The volatility target comes from the owner's drawdown line (section 5), not from the factory's 10% ceiling.
 
