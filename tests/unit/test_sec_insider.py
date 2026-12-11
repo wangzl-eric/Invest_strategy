@@ -442,6 +442,32 @@ def test_issuer_cache_resumes(tmp_path):
     assert calls == [1, 2, 3]
 
 
+def test_verify_counts_issuers_by_integer_cik(settings):
+    """Golden case from the first ingest: one issuer published as 0000320193 in one quarter and 320193 in another
+    is one issuer with one SIC lookup, not two."""
+
+    def fetch(q):
+        issuer = {"2006q1": "0000320193", "2006q2": "320193"}[q]
+        return (
+            _quarter_zip(f"0000000000-{q[2:4]}{q[5]}", FILED[q], issuer=issuer),
+            "test://" + q,
+        )
+
+    ing.ingest_sec_insider(
+        fetch_quarter=fetch,
+        fetch_issuer=_fetch_issuer,
+        fetch_original=_fetch_original(),
+        settings=settings,
+        first="2006q1",
+        last="2006q2",
+    )
+    report = v.verify(settings, today=date(2006, 9, 1))
+    assert not any("SIC lookup" in f for f in report["fail"]), report["fail"]
+    assert (
+        report["stats"]["issuers"] == 1 and report["stats"]["issuer_cik_spellings"] == 2
+    )
+
+
 def test_verify_grades_a_clean_run_warn_and_a_tampered_file_fail(settings):
     ing.ingest_sec_insider(
         fetch_quarter=_fetch_quarter({"2006q1", "2006q2"}),

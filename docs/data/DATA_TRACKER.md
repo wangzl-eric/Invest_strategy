@@ -53,7 +53,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
-| `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | — | — | — |
+| `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-10-24 | — |
 
@@ -126,6 +126,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 ### 2026-12-11
 
 - `ingest success` `official/positions/sec_insider/native` — rows 7,353,719, sessions 2006-01-03 → 2026-09-30 ([ref](../../data_lake/clean/official/positions/sec_insider/native/_ingest_manifest.json))
+- `ingest success` `official/positions/sec_insider/native` — rows 7,353,719, sessions 2006-01-03 → 2026-09-30 ([ref](../../data_lake/clean/official/positions/sec_insider/native/_ingest_manifest.json))
+- `verify FAIL` `official/positions/sec_insider/native` — SEC insider 4,496,561 filings / 7,353,719 Table I rows, quarters 2006q1-2026q3; read-back 63 filings; 1 FAIL, 9 WARN ([ref](../../data/verification/official/positions/sec_insider/2026-12-12/report.json))
+- `verify WARN` `official/positions/sec_insider/native` — SEC insider 4,496,561 filings / 7,353,719 Table I rows, quarters 2006q1-2026q3; read-back 63 filings; 0 FAIL, 9 WARN ([ref](../../data/verification/official/positions/sec_insider/2026-12-12/report.json))
+- `note` `official/positions/sec_insider/native` — First ingest and verification (G89, IDEA-084): 83 quarters 2006q1-2026q3, 7,353,719 Table I rows, 20,899 issuers with SIC lookups; read-back 63/63 after the half-up cents fix; verified WARN (0 FAIL, 9 WARN). Readable report for the owner's sign-off linked. ([ref](history/2026-12-12_sec_insider_verification.md))
 
 ### 2026-12-08
 

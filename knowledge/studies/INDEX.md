@@ -63,11 +63,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-084 mechanism hold up in the data, link by link?
 - **Verdict**: —
-- **Next step**: G89 builds and verifies the SEC insider ingest; the EDA (G90) runs only after the owner signs the data off
+- **Next step**: SEC insider data ingested and verified WARN on 2026-12-12 (G89, docs/data/history/2026-12-12_sec_insider_verification.md); the EDA (G90) runs only after the owner signs the data off
 
 | Input | From | Check |
 |---|---|---|
-| SEC insider transactions (Forms 3, 4, 5 as filed) and each issuer's SIC code | SEC insider transactions data sets and EDGAR company data (free); lake slug official/positions/sec_insider/native once ingested (G89) | unverified |
+| SEC insider transactions (Forms 3, 4, 5 as filed) and each issuer's SIC code | lake `official/positions/sec_insider/native` | verified |
 | 23 US sector and industry ETFs and SPY, daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## EDA: IDEA-079 implied-vol carry on E-mini S&P options

@@ -232,14 +232,23 @@ def verify(
         codes_t = None
         fail.append("L6 no issuer SIC table")
     if codes_t is not None:
-        n_iss = int(sub["issuercik"].nunique())
+        # the files publish a CIK with leading zeros in some quarters and without in others: compare integers
+        cik = pd.to_numeric(sub["issuercik"], errors="coerce")
+        if cik.isna().any():
+            fail.append(
+                f"L6 {int(cik.isna().sum())} filings with an issuer CIK that is not a number"
+            )
+        ints = set(cik.dropna().astype(int))
+        n_iss = len(ints)
         stats["issuers"] = n_iss
+        stats["issuer_cik_spellings"] = int(sub["issuercik"].nunique())
         stats["issuers_not_found"] = int((codes_t["status"] == 404).sum())
         stats["issuers_without_sic"] = int(
             ((codes_t["status"] == 200) & codes_t["sic"].isna()).sum()
         )
-        if len(codes_t) < n_iss:
-            fail.append(f"L6 {n_iss - len(codes_t)} issuers have no SIC lookup")
+        no_lookup = ints - set(codes_t["cik"].astype(int))
+        if no_lookup:
+            fail.append(f"L6 {len(no_lookup)} issuers have no SIC lookup")
         if stats["issuers_not_found"]:
             warn.append(
                 f"L6 {stats['issuers_not_found']:,} issuer CIKs unknown to the submissions API"

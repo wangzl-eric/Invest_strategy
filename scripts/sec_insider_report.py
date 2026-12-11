@@ -22,6 +22,7 @@ from datetime import date
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -29,9 +30,13 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 
+from alpha_research.quant_data.paths import DataLakeConfig, dataset_root  # noqa: E402
 from alpha_research.quant_data.pipelines.ingest_sec_insider import (  # noqa: E402
+    INSIDER_ID,
     load_insider,
 )
+from alpha_research.quant_data.qconfig import QuantDataSettings  # noqa: E402
+from alpha_research.quant_data.spec import DatasetLayer  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 SIC_MAP = (
@@ -88,6 +93,13 @@ def main() -> None:
     )
     args = ap.parse_args()
     rep = json.loads((VERIFY / args.run_date / "report.json").read_text())
+    lake = DataLakeConfig(root=QuantDataSettings.from_env().data_lake_root)
+    clean = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=INSIDER_ID)
+    anom = json.loads((clean / "_ingest_manifest.json").read_text())["anomalies"]
+    tabs = ("submission", "reportingowner", "nonderiv_trans")
+    dup_within = sum(anom[f"{x}_dup_keys_within_quarter"] for x in tabs)
+    dup_across = sum(anom[f"{x}_dup_keys_across_quarters"] for x in tabs)
+    orphans = anom["orphan_reportingowner"] + anom["orphan_nonderiv_trans"]
     sub = load_insider("submission")
     own = load_insider("reportingowner")
     tr = load_insider("nonderiv_trans")
@@ -197,8 +209,8 @@ def main() -> None:
     sector_t["share of P issuers"] = sector_t["group"].map(s_iss).fillna(0)
     for c in ("share of P rows", "share of P issuers"):
         sector_t[c] = sector_t[c].map("{:.1%}".format)
-    mapped_rows = float(~p["sector"].isin(["no SIC", "unmapped", "exclude"]).mean())
-    ind_rows = float(~p["industry"].isin(["no SIC", "unmapped"]).mean())
+    mapped_rows = float((~p["sector"].isin(["no SIC", "unmapped", "exclude"])).mean())
+    ind_rows = float((~p["industry"].isin(["no SIC", "unmapped"])).mean())
     no_sic_rows = float((p["sector"] == "no SIC").mean())
 
     # 4. amendments and duplicates
@@ -255,6 +267,8 @@ def main() -> None:
         w,
         color=BLUE,
         label="issuers with a purchase (P)",
+        edgecolor="white",
+        linewidth=1.5,
     )
     ax.bar(
         yrs + w / 2,
@@ -262,10 +276,12 @@ def main() -> None:
         w,
         color=ORANGE,
         label="issuers with a sale (S)",
+        edgecolor="white",
+        linewidth=1.5,
     )
     style(ax)
     ax.set_title(
-        "Issuers with an open-market purchase or sale, Form 4, by filing year",
+        "Issuers with an open-market purchase or sale, Form 4, by filing year (2026: three quarters)",
         fontsize=9,
         color=INK,
         loc="left",
@@ -277,6 +293,9 @@ def main() -> None:
 
     fig, ax = plt.subplots(figsize=(7.2, 2.6), dpi=110)
     vals = t4["lag"].dropna().clip(upper=30)
+    ax.yaxis.set_major_formatter(
+        matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1e6:.2f}M" if v else "0")
+    )
     ax.hist(
         vals, bins=np.arange(-0.5, 31.5, 1), color=BLUE, edgecolor="white", linewidth=1
     )
@@ -328,7 +347,7 @@ def main() -> None:
         "## 1. Purchases (P) and sales (S) per filing year",
         "",
         'Form 4 originals. "Officer or director" is the EDA plan\'s buyer: at least one reporting owner on the filing is '
-        "an officer or a director.",
+        "an officer or a director. 2026 holds three quarters (to 2026-09-30).",
         "",
         f"![issuers per year]({rel_fig}/issuers_p_s_per_year.png)",
         "",
@@ -360,9 +379,8 @@ def main() -> None:
         "- **Handling (fixed in the EDA plan before any data):** the score reads Form 4 originals only. An amendment "
         "corrects a filing already counted; counting both would count a purchase twice, and an amendment filed weeks "
         "later carries a later filing date. Amendments stay in the lake, unchanged.",
-        f"- Duplicate keys inside a quarter: {sum(1 for x in rep['fail'] if 'share a key' in x)} tables flagged "
-        "(see FAIL/WARN). A key posted in two quarters is a WARN, listed above; the clean tables keep every row as "
-        "posted.",
+        f"- Duplicate keys, all three tables: {dup_within} inside a quarter, {dup_across} posted in two quarters; "
+        f"child rows without a filing: {orphans}. The clean tables keep every row as posted.",
         "",
         *table(am_t),
         "",

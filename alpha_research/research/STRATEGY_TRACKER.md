@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
 # 2026-12-09: RF-TEAM G89 (researcher event-flows, theme alt-data, DX101) — card IDEA-084 (insider buying breadth by industry on 23 US sector and industry ETFs) and EDA plan with a fixed SIC map before any data; SEC insider ingest code (connector, pipeline, verifier, tests); no data downloaded yet
 # 2026-12-09: RF-TEAM G88 (researcher ml-lit-basis) — theme etf-yield-carry closed: close memo and share report; IDEA-083 to graveyard
 # 2026-12-09: RF-TEAM G87 (researcher ml-lit-basis, theme etf-yield-carry) — IDEA-083 EDA: coverage holds, ex-dates confirmed; chain holds only in credit (8 funds), refuted in US equity (high yield = low downside beta); power at the prior 0.099 vs baselines, no P7 look; recommend close
@@ -3692,6 +3693,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   lead's charter, researcher rules, roster and theme files live outside the repo; backups were kept.
 - Status: COMPLETE
 ## Alternative data (theme alt-data, G89, DX101)
+
+### 2026-12-12 — RF-TEAM G89 (researcher event-flows): SEC insider data ingested and verified WARN; waits for the owner's sign-off
+- Download on the owner's OK ("好", 2026-12-09, 83 quarterly zips, about 1 GB, sec.gov). sec.gov refused a generic
+  User-Agent (403, 2026-12-09); the owner chose to declare a contact (DX102, "A"), set as SEC_USER_AGENT in the
+  shared .env and never written anywhere (connector refuses without it). Go from the lead 2026-12-11 21:24 SGT.
+- First real file (2026q3) checked against its own line counts and the CSVW metadata; two parser fixes from it
+  (FORM3_HOLDINGS_REPORTED, AFF10B5ONE published as 1/0 and true/false).
+- Ingest: 83 of 83 quarters 2006q1-2026q3, 4,496,561 filings, 7,353,719 Table I rows; 0 duplicate keys, 0 orphan
+  rows, 0 filings outside their posted quarter; 20,899 issuers, all known to EDGAR, 2,068 without a SIC code.
+- Read-back of 63 Form 4 filings against the EDGAR originals: first run 62/63; the one difference (7.1750 vs 7.18)
+  was my comparison's float rounding, fixed to the SEC's half-up cents (golden test), rerun from the raw layer 63/63.
+- Verifier: first run FAIL on a counting bug (CIK spellings with and without leading zeros: 21,004 for 20,899
+  issuers; golden test), fixed, rerun WARN (0 FAIL, 9 WARN). Both earlier events stay in the data ledger.
+- Report for the owner (REPORT_STYLE order, open items with resolutions):
+  docs/data/history/2026-12-12_sec_insider_verification.md. 90.7% of Form 4 purchase rows map to a sector ETF
+  through the fixed sic_map.yaml; 10b5-1 flag only from April 2023 (P 5.5% flagged, S 51.0%).
+- Files: connectors/sec_insider.py, pipelines/ingest_sec_insider.py, verify_sec_insider.py,
+  tests/unit/test_sec_insider.py, scripts/sec_insider_report.py, docs/data/{ledger.jsonl,DATA_TRACKER.md},
+  data/verification/official/positions/sec_insider/2026-12-12/, the EDA study.yaml (input now the lake dataset).
+- Status: BLOCKED (owner's sign-off before the EDA, G90)
 
 ### 2026-12-09 — RF-TEAM G89 (researcher event-flows): IDEA-084 card and EDA plan; SEC insider ingest code (no data downloaded yet)
 - Theme alt-data opened by the lead on the owner's go (DX101). Card IDEA-084: when officers and directors across
