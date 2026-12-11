@@ -1,0 +1,25 @@
+id: 2026-12-12_eda_skew-premium
+date: 2026-12-12
+title: "EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)"
+question: "Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?"
+status: active
+kind: eda
+card: IDEA-058
+data_cutoff: 2025-09-30
+inputs:
+  - name: CME daily futures chain, original non-micro roots (settles, open interest, point in time)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CME extension chain (G56, DX88)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: CME currency chain, six currencies with serial months (G56, DX88)
+    dataset: databento/futures_chain/cme_fx/1d
+    check: signed-off
+  - name: CFTC Commitments of Traders, legacy report (who row, 10 commodities)
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-058]
+verdict: ""
+next_step: "plan committed before any data run (G104); then checks.py, the descriptive rows, the three P7 looks"
