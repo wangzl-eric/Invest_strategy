@@ -361,6 +361,24 @@ def test_ingest_writes_tables_codes_and_a_matching_readback(settings):
     assert codes["sic"].tolist() == [3571]
 
 
+def test_readback_rounds_half_up_like_the_sec():
+    """Golden case from the first ingest (2016 Q2 filing, 2026-12-12): the original reports 7.1750 a share and the
+    SEC's flat file publishes 7.18; a float round of 7.175 gives 7.17 and flagged a false mismatch.
+    """
+    flat = [
+        {
+            "trans_code": "P",
+            "trans_date": pd.Timestamp("2016-06-10"),
+            "trans_shares": 22252.0,
+            "trans_pricepershare": 7.18,
+            "trans_acquired_disp_cd": "A",
+        }
+    ]
+    original = [dict(flat[0], trans_pricepershare=float("7.1750"))]
+    assert ing._rows(flat) == ing._rows(original)
+    assert ing._rows([dict(flat[0], trans_pricepershare=7.165)]) != ing._rows(original)
+
+
 def test_readback_counts_a_differing_price(settings):
     m = ing.ingest_sec_insider(
         fetch_quarter=_fetch_quarter({"2006q1"}),

@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import logging
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -119,7 +120,16 @@ def readback_sample(
     return pd.concat(picks, ignore_index=True) if picks else pool.iloc[:0]
 
 
+def _cents(x) -> Optional[Decimal]:
+    """Half-up to the cent, as the SEC rounds the flat files (an original's 7.1750 is published as 7.18; a float
+    ``round`` would give 7.17, since 7.175 is stored as 7.17499...)."""
+    if x is None or pd.isna(x):
+        return None
+    return Decimal(str(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
 def _rows(records) -> list[tuple]:
+    """Purchase and sale rows at the precision the flat files publish (cents for shares and price)."""
     out = []
     for r in records:
         if r["trans_code"] not in READ_CODES:
@@ -131,12 +141,8 @@ def _rows(records) -> list[tuple]:
                 pd.Timestamp(r["trans_date"]).date()
                 if pd.notna(r["trans_date"])
                 else None,
-                round(float(r["trans_shares"]), 2)
-                if r["trans_shares"] is not None and pd.notna(r["trans_shares"])
-                else None,
-                round(float(price), 2)
-                if price is not None and pd.notna(price)
-                else None,
+                _cents(r["trans_shares"]),
+                _cents(price),
                 r["trans_acquired_disp_cd"],
             )
         )
