@@ -175,8 +175,9 @@ Numbers in [panels.json](panels.json) (written by `python checks.py`).
     and `cme`, from 2013–2017) multiplies the bets by 1.002 on their common weeks, so $B_{eq}$ stays 9.67.
     They are near-copies of ZW, ZN and ES.
   - The breadth the papers had comes from non-US equity-index and government-bond futures and more
-    commodities: 19 equity and 9 bond series against our 5 and 5. That needs a futures dataset with settlement
-    prices fit for returns. The ICE bars in the lake are last trades, signed off for carry only. This is an
+    commodities: Baltas & Salinas (2019) sort 19 equity-index, 9 bond, 9 currency and 24 commodity series, as
+    the card's triage line reports from secondary summaries (the paper itself was not read here), against our
+    5, 5, 8 and 20. That needs a futures dataset with settlement prices fit for returns. The ICE bars in the lake are last trades, signed off for carry only. This is an
     owner data decision (DX30).
 - **Second read, from P7-1's own standard error** (0.0125). At the written prior the expected $t$ is 1.20 over
   the 127 training months, 1.40 over the screen's 172. A one-sided 5% test would pass about 0.33 and 0.40 of the
