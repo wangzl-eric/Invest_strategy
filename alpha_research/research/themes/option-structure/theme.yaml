@@ -1,0 +1,12 @@
+# 2026-12-12: created by researcher afml-etf-meta, goal G102 (the lead's theme option-structure, opened 2026-12-12
+# 00:01 SGT on the owner's idea of 2026-12-11): the option chain's structure (skew, open interest, volume, the term
+# ratio) on the ES and OZB chains as a stress read that might move before spot and VIX; role conditioner on the base
+# book (rp_trend_book_v1 and the 60/40). The researcher adds each new card here in the card's PR. The final
+# deliverables, close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
+# Check: python -m alpha_research.lead deliverable --theme option-structure --level final
+theme: option-structure
+researcher: afml-etf-meta
+opened: 2026-12-12
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-088]
