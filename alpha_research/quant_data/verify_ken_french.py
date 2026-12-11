@@ -137,7 +137,10 @@ def spy_against_market(
     tr: pd.Series, monthly: pd.DataFrame, daily: Optional[pd.DataFrame]
 ) -> dict[str, Any]:
     out: dict[str, Any] = {}
-    month_ret = tr.resample("ME").last().pct_change().dropna()
+    # no fill: a month without a session leaves that month and the next out, never a two-month return
+    month_ret = (
+        tr.resample(pd.offsets.MonthEnd()).last().pct_change(fill_method=None).dropna()
+    )
     month_ret.index = month_ret.index.to_period("M")
     m = monthly.dropna(subset=["Mkt-RF", "RF"]).copy()
     m.index = m.index.to_period("M")
@@ -151,7 +154,9 @@ def spy_against_market(
             "mean_gap_pp_a_year": float((m.loc[both, "Mkt-RF"] - spy_x).mean() * 1200),
         }
     if daily is not None and not daily.empty:
-        day_ret = tr.pct_change().dropna()
+        day_ret = tr.pct_change(
+            fill_method=None
+        ).dropna()  # tr has no gaps: missing sessions were dropped
         d = daily.dropna(subset=["Mkt-RF", "RF"])
         both_d = day_ret.index.intersection(d.index)
         if len(both_d) >= MIN_MONTHS * 21:

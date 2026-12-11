@@ -37,7 +37,9 @@ def settings(tmp_path, monkeypatch):
 
 
 def _months(start: str, end: str) -> pd.DatetimeIndex:
-    return pd.date_range(start, end, freq="ME")
+    return pd.date_range(
+        start, end, freq=pd.offsets.MonthEnd()
+    )  # "ME" is missing in pandas 2.1
 
 
 def _exact(z: np.ndarray, mean: float, sd: float) -> np.ndarray:
