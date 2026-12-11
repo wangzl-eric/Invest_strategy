@@ -108,7 +108,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-084 mechanism hold up in the data, link by link?
 - **Verdict**: —
-- **Next step**: SEC insider data ingested and verified WARN on 2026-12-12 (G89, docs/data/history/2026-12-12_sec_insider_verification.md); the EDA (G90) runs only after the owner signs the data off
+- **Next step**: SEC insider data ingested and verified WARN on 2026-12-12 (G89, docs/data/history/2026-12-12_sec_insider_verification.md); checks.py written and tested on synthetic data on 2026-12-12 (it refuses to read before the sign-off); the EDA (G90) runs only after the owner signs the data off
 
 | Input | From | Check |
 |---|---|---|

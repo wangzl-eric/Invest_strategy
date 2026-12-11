@@ -357,6 +357,10 @@ def test_ingest_writes_tables_codes_and_a_matching_readback(settings):
     }
     tr = ing.load_insider("nonderiv_trans", settings)
     assert set(tr["quarter"]) == {"2006q1", "2006q2"}
+    two = ing.load_insider(
+        "nonderiv_trans", settings, columns=["trans_code", "quarter"]
+    )
+    assert list(two.columns) == ["trans_code", "quarter"] and len(two) == len(tr)
     codes = ing.load_insider("issuer_sic", settings)
     assert codes["sic"].tolist() == [3571]
 

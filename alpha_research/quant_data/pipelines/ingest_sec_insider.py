@@ -366,16 +366,23 @@ def ingest_sec_insider(
 
 
 def load_insider(
-    table: str, settings: Optional[QuantDataSettings] = None
+    table: str,
+    settings: Optional[QuantDataSettings] = None,
+    columns: Optional[list[str]] = None,
 ) -> pd.DataFrame:
-    """One clean table, every quarter (``submission``, ``reportingowner``, ``nonderiv_trans`` or ``issuer_sic``)."""
+    """One clean table, every quarter (``submission``, ``reportingowner``, ``nonderiv_trans`` or ``issuer_sic``).
+
+    ``columns`` reads only those columns (all by default): the transaction table has 7 million rows.
+    """
     settings = settings or QuantDataSettings.from_env()
     lake = DataLakeConfig(root=settings.data_lake_root)
     root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=INSIDER_ID)
     files = sorted((root / f"table={table}").glob("**/part-000.parquet"))
     if not files:
         raise FileNotFoundError(f"no clean {table} rows under {root}")
-    return pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    return pd.concat(
+        [pd.read_parquet(f, columns=columns) for f in files], ignore_index=True
+    )
 
 
 def main() -> None:

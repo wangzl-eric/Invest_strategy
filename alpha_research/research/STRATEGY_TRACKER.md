@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
@@ -3717,6 +3718,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   lead's charter, researcher rules, roster and theme files live outside the repo; backups were kept.
 - Status: COMPLETE
 ## Alternative data (theme alt-data, G89, DX101)
+
+### 2026-12-12 — RF-TEAM G90 preparation (researcher event-flows): IDEA-084 EDA checks.py, tested on synthetic data; waits for the data sign-off
+- What: while the owner's sign-off of the SEC insider data is pending, wrote the EDA's `checks.py` on the plan committed before any data (953597f, unchanged): one `@eda_check` per row of the plan (12 descriptive rows and the three P7 looks), the score builder (buying and selling breadth by group at month-end sessions, from Form 4 originals by officers or directors, filed by the session before t, at least 10 active issuers), the standard panels P1/P4/P5/P8 with two figures, and the plan's run rule for the looks (only if the power read at the measured breadth reaches 0.20; a look is run once). Nine readings of the plan where its words leave a choice are fixed in the file's header before the EDA run; none changes a definition, threshold or look.
+- Nothing in this step opened the lake's SEC tables or any return series for the card. `build_context` calls `research.check_verified` first and refuses until the SEC data set is signed off (checked: the ledger has no sign-off yet). Tested on made-up data only: 20 tests (hand-computed golden values for the timing rule, the filters, the integer-CIK join, the first-match SIC map, the dispersion ratio, the pooled correlations, the effective breadth, the value concentration and the 10b5-1 share; the P7 rule both ways; the refusal before sign-off), green on Python 3.12/pandas 3.1 and Python 3.10/pandas 2.1.
+- Reminder from the card (written 2026-12-09): on the 12-ETF power table the prior (IC 0.03, n_trials 6, rule set 3) reads 0.175, under the 0.20 line; only an effective breadth of 18 or more (the `track_a` table, 0.375) would let the looks run. With 23 US equity sector and industry ETFs that is unlikely, so the likely EDA outcome is the descriptive chain read in full and no P7 look spent, then a second attempt or a close under the theme's stop rule.
+- `load_insider` gained an optional `columns` argument (default all), so the EDA reads 6 of the transaction table's 15 columns.
+- Files: `knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/checks.py`, `tests/unit/test_eda_idea084_checks.py`, `alpha_research/quant_data/pipelines/ingest_sec_insider.py`, `tests/unit/test_sec_insider.py`, the study's `study.yaml` (next step), `knowledge/studies/INDEX.md` (regenerated)
+- Status: BLOCKED (the EDA run waits for the owner's sign-off of the SEC data; DX104 default at 05:40 SGT per the lead)
 
 ### 2026-12-12 — RF-TEAM G89 (researcher event-flows): SEC insider data ingested and verified WARN; waits for the owner's sign-off
 - Download on the owner's OK ("好", 2026-12-09, 83 quarterly zips, about 1 GB, sec.gov). sec.gov refused a generic
