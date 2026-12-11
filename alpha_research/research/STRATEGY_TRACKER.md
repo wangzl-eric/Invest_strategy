@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
 # 2026-12-11: RF-TEAM G96 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-087 (21-session vol scale of the 60/40 SPY leg, cap 1, weekly) and EDA plan before any data; prior d 0.15; manual power 0.104
@@ -3020,6 +3021,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Real path, on this branch: `signals screen <IDEA-049 spec> --no-ledger` and `signals condition <cond_vix_term_gate_equity_rp spec> --no-ledger` both wrote under `_dry/` and printed the notice; the 100 files under the three recorded run folders I compared were byte for byte the same before and after; the ledger stayed at 27 rows, 2 PASS, 2 diagnostics rows.
 - Not repaired here: the two overwritten PASS folders. Their recorded stages cannot be restored exactly (the stage fingerprint includes the code commit). Rebuilding those two packs is the research lead's goal G4.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
+- Status: COMPLETE
+
+### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec
+- DX106 (lead default under DX104, 2026-12-11): a card with role risk from IDEA-063 on needs an EDA before its spec, as alpha and conditioner cards already do (DX42). Tightening only; method cards and other roles stay exempt.
+- The change: `eda_required` in knowledge/shared/eda/gate.py reads the roles from `EDA_ROLES` = alpha, conditioner, risk. It decides `eda check`, the spec-check skill's item 7 and `lead deliverable` at card (EDA plan), eda and spec (lead decision) level.
+- Before/after: the gate on all 85 cards on main, without a spec and with each of the card's specs (117 runs). The only value that changed is IDEA-085's "required" flag (False → True), the only risk card from IDEA-063 on; its status stays ok, because its EDA is concluded and passes (`lead deliverable IDEA-085 --level eda` exits 0). No card newly holds. The five older risk cards (IDEA-008, 009, 011, 048, 057) predate the step and stay exempt.
+- Files modified: knowledge/shared/eda/gate.py, tests/unit/{test_eda_toolkit,test_lead_deliverables}.py, CLAUDE.md, docs/plans/2026-11-19_eda_step_design.md
 - Status: COMPLETE
 
 ### 2026-12-11 — UP-21 follow-up G7 (PP-018, PP-140): the EDA table from saved results; a placeholder table holds a concluded EDA

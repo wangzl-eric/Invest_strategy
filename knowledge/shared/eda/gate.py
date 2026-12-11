@@ -5,8 +5,8 @@ prints one finding per rule and exits 1 on any hold. The spec-check agent runs i
 copies the findings into ``precheck.json`` (judging the content of the analyses stays
 the agent's job).
 
-Rules, for alpha and conditioner cards from :data:`EDA_REQUIRED_FROM` on (older cards and
-method cards are exempt, owner DX42):
+Rules, for alpha, conditioner and risk cards from :data:`EDA_REQUIRED_FROM` on (older cards
+and method cards are exempt; owner DX42, risk cards added by DX106 on 2026-12-11):
 
 1. the card has an ``*eda:*`` line linking ``../studies/<folder>/``; the folder exists with
    ``study.yaml`` ``kind: eda`` and ``card`` = this card;
@@ -75,9 +75,14 @@ def card_number(card: str) -> int:
     return int(card.split("-")[1])
 
 
+#: Card roles that need an EDA before their spec: alpha and conditioner (DX42), risk since
+#: DX106 (2026-12-11, tightening only). Method and any other role stay exempt.
+EDA_ROLES = ("alpha", "conditioner", "risk")
+
+
 def eda_required(card: str, block: str) -> bool:
     role = _ROLE.search(block)
-    if role and role.group(1) not in ("alpha", "conditioner"):
+    if role and role.group(1) not in EDA_ROLES:
         return False
     return card_number(card) >= EDA_REQUIRED_FROM
 
@@ -124,7 +129,7 @@ def gate(
         add(
             "ok",
             f"{card} predates the EDA step (first card IDEA-{EDA_REQUIRED_FROM:03d}) or is not "
-            "an alpha / conditioner card: not required",
+            "an alpha / conditioner / risk card: not required",
         )
         return {"card": card, "required": False, "status": "ok", "findings": findings}
 
@@ -276,6 +281,7 @@ def gate(
 
 __all__ = [
     "EDA_REQUIRED_FROM",
+    "EDA_ROLES",
     "card_block",
     "eda_required",
     "failure_conditions",
