@@ -1,6 +1,7 @@
 # 2026-12-12: created by researcher ml-lit-basis (lead goal G101, theme base-book, DX107). Re-read of two recorded
 # review runs of rp_trend_book_v1 (pool runs d8cba4eb = spec v1, gross 1.5; cc1feaca = spec v2, gross 1.0).
 # No new trial: it reads the saved daily returns of those runs and the lake's SPY, IEF and DTB3 for the same dates.
+# 2026-12-12: G101 follow-up: the recorded walk-forward split, and the Sharpe-difference test behind the owner note.
 """Re-read of a recorded run: rp_trend_book_v1 against 60/40 on the owner's four measures (DX107/DX108).
 
     PYTHONPATH=. python alpha_research/research/strategies/base_book_v1/reread/reread_rp_trend_book.py \
@@ -107,6 +108,17 @@ def _maxdd_paths(paths: np.ndarray) -> np.ndarray:
     return 1.0 - (eq / np.maximum.accumulate(eq, axis=1)).min(axis=1)
 
 
+def _sb_index(rng: np.random.Generator, m: int, n: int) -> np.ndarray:
+    """m stationary-bootstrap paths of n dates: blocks of geometric length, mean BOOT_BLOCK."""
+    idx = np.empty((m, n), dtype=np.int64)
+    idx[:, 0] = rng.integers(0, n, m)
+    new = rng.random((m, n)) < 1.0 / BOOT_BLOCK
+    jump = rng.integers(0, n, (m, n))
+    for t in range(1, n):
+        idx[:, t] = np.where(new[:, t], jump[:, t], (idx[:, t - 1] + 1) % n)
+    return idx
+
+
 def stationary_bootstrap_rho(
     r: pd.Series, rf: pd.Series, seed: int = BOOT_SEED
 ) -> dict:
@@ -124,12 +136,7 @@ def stationary_bootstrap_rho(
     rng = np.random.default_rng(seed)
     rhos = []
     for _ in range(BOOT_PATHS // 500):
-        idx = np.empty((500, n), dtype=np.int64)
-        idx[:, 0] = rng.integers(0, n, 500)
-        new = rng.random((500, n)) < 1.0 / BOOT_BLOCK
-        jump = rng.integers(0, n, (500, n))
-        for t in range(1, n):
-            idx[:, t] = np.where(new[:, t], jump[:, t], (idx[:, t - 1] + 1) % n)
+        idx = _sb_index(rng, 500, n)
         paths = cash[idx] + k * ex[idx]
         rhos.append(_maxdd_paths(paths) / BOOT_VOL)
     rho = np.concatenate(rhos)
@@ -158,6 +165,54 @@ def gaussian_rho(sharpe: float, n: int, seed: int = BOOT_SEED) -> dict:
         rhos.append(_maxdd_paths(paths) / BOOT_VOL)
     rho = np.concatenate(rhos)
     return {f"rho_q{int(q * 100)}": float(np.quantile(rho, q)) for q in LEVELS}
+
+
+def _memmel(x1: np.ndarray, x2: np.ndarray, per_year: int) -> dict:
+    """Memmel (2003): Jobson-Korkie test of a Sharpe difference with the corrected variance."""
+    n = len(x1)
+    s1, s2 = x1.mean() / x1.std(ddof=1), x2.mean() / x2.std(ddof=1)
+    rho = float(np.corrcoef(x1, x2)[0, 1])
+    var = (2 - 2 * rho + 0.5 * (s1**2 + s2**2 - 2 * s1 * s2 * rho**2)) / n
+    se = float(np.sqrt(var * per_year))
+    diff = float((s1 - s2) * np.sqrt(per_year))
+    return {"diff": diff, "se": se, "t": diff / se, "corr": rho, "n": n}
+
+
+def sharpe_difference(
+    r1: pd.Series, r2: pd.Series, rf: pd.Series, seed: int = BOOT_SEED
+) -> dict:
+    """Annual Sharpe of r1 minus r2 (excess of cash), with three standard errors.
+
+    Memmel (2003) on daily and on monthly excess returns (normal returns assumed), and the
+    spread of the difference over stationary-bootstrap paths that draw the same dates for
+    both books, which keeps fat tails, serial dependence and the books' co-movement.
+    """
+    x1, x2 = (r1 - rf).values, (r2 - rf).values
+
+    def monthly(s: pd.Series) -> pd.Series:
+        return (1 + s).groupby(s.index.to_period("M")).prod() - 1
+
+    m1, m2, mf = monthly(r1), monthly(r2), monthly(rf)
+    out = {
+        "daily_memmel": _memmel(x1, x2, TD),
+        "monthly_memmel": _memmel((m1 - mf).values, (m2 - mf).values, 12),
+    }
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(BOOT_PATHS // 500):
+        idx = _sb_index(rng, 500, len(x1))
+        a, c = x1[idx], x2[idx]
+        sa = a.mean(axis=1) / a.std(axis=1, ddof=1)
+        sc = c.mean(axis=1) / c.std(axis=1, ddof=1)
+        diffs.append((sa - sc) * np.sqrt(TD))
+    d = np.concatenate(diffs)
+    out["bootstrap"] = {
+        "se": float(d.std(ddof=1)),
+        "paths": BOOT_PATHS,
+        "mean_block": BOOT_BLOCK,
+        "seed": seed,
+    }
+    return out
 
 
 def main(runs_dir: Path) -> dict:
@@ -256,6 +311,7 @@ def main(runs_dir: Path) -> dict:
             "sixty_forty_mean": float(worst.mean()),
             "book_mean": float(bb.reindex(worst.index).mean()),
         }
+        res["sharpe_difference_vs_6040"] = sharpe_difference(book, b6040, rf)
         sb_path = runs_dir / run / "stats_battery.json"
         if sb_path.exists():
             battery = json.loads(sb_path.read_text())
@@ -347,12 +403,20 @@ def render(o: dict) -> str:
             f"| {name} | {f(a['book'][key])} | {f(b['book'][key])} | {f(a['sixty_forty'][key])} |"
         )
     vm = a["book_at_6040_vol"]
+    sd = a["sharpe_difference_vs_6040"]
+    dm, mm, bs = sd["daily_memmel"], sd["monthly_memmel"], sd["bootstrap"]
     L += [
         "",
         f"Book v1 scaled to the 60/40's volatility (k = {vm['k']:.2f}): excess return {_pct(vm['excess_return_ann'])} a year,",
         f"max drawdown {_pct(vm['max_drawdown'])}, Calmar on excess {vm['calmar_excess']:.2f}"
         f" (60/40: {_pct(a['sixty_forty']['excess_return_ann'])}, {_pct(a['sixty_forty']['max_drawdown'])},"
         f" {a['sixty_forty']['calmar_excess']:.2f}).",
+        "",
+        f"Sharpe of book v1 minus 60/40: {dm['diff']:+.2f}. Its standard error is {dm['se']:.2f} by Memmel (2003) on daily",
+        f"excess returns (correlation {dm['corr']:.2f}), t {dm['t']:+.2f}; {mm['se']:.2f} on monthly returns (t {mm['t']:+.2f});"
+        f" {bs['se']:.2f} over {bs['paths']:,} stationary-bootstrap",
+        f"paths (mean block {bs['mean_block']} sessions). A difference would need to be about {2 * dm['se']:.2f} to show"
+        " at t = 2 in this window.",
         "",
         "## 2. Scaled to the owner's drawdown line (DX108: 10%; margins 0, 20 and 33%)",
         "",

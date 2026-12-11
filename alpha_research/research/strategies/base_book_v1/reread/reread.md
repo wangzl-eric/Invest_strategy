@@ -28,6 +28,10 @@ Window 2005-09-01 to 2025-03-25 (4921 sessions).
 Book v1 scaled to the 60/40's volatility (k = 4.33): excess return 5.6% a year,
 max drawdown -27.6%, Calmar on excess 0.20 (60/40: 6.5%, -32.6%, 0.20).
 
+Sharpe of book v1 minus 60/40: -0.08. Its standard error is 0.28 by Memmel (2003) on daily
+excess returns (correlation 0.25), t -0.30; 0.25 on monthly returns (t -0.34); 0.23 over 10,000 stationary-bootstrap
+paths (mean block 63 sessions). A difference would need to be about 0.55 to show at t = 2 in this window.
+
 ## 2. Scaled to the owner's drawdown line (DX108: 10%; margins 0, 20 and 33%)
 
 | max drawdown held to | book v1: k · vol · excess · CAGR | book v2: k · vol · excess · CAGR | 60/40: k · vol · excess · CAGR |

@@ -4375,9 +4375,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   The book ran at 2.5% vol (the gate held half in cash): Sharpe 0.52 vs 0.60, max drawdown -7.0% vs -32.6%, monthly skew
   +0.24 vs -0.61, SPY beta 0.02 vs 0.54. Both scaled to a 10% max drawdown they earn the same over cash (1.86% vs 1.95%
   a year); the book's edge is the shape of its losses (2008-09 +7.7% vs -9.3% at the line), not return. Its max
-  drawdown is one 8-session cluster (6-18 March 2020). Sharpe difference -0.08, SE 0.30 (Memmel), t -0.27.
+  drawdown is one 8-session cluster (6-18 March 2020). Sharpe difference -0.08, SE 0.28 (Memmel, daily), t -0.30.
   Split by the recorded review's walk-forward: before its out-of-sample span Sharpe 0.75 vs 0.44; inside it
   (2013-06-28 to 2025-03-24) 0.34 vs 0.74. The figure now has the table beside it and the split shaded (REPORT_STYLE).
+- **Recount before the report:** the owner note's first draft gave the Sharpe difference SE 0.30, t -0.27, which no method
+  reproduces. The re-read script now computes the test: Memmel on daily excess returns 0.28 (t -0.30, correlation 0.25),
+  monthly 0.25, stationary bootstrap 0.23. The note is corrected; option B's posterior goes from 0.86 to 0.85; no reading
+  changes.
 - **Proposal** (thesis first, DX16): five recorded asset-class sleeves + trend (Hurst, Ooi & Pedersen 2017, 1/3/12-month
   signs, long and short) + duration carry (the recorded PASS duration_carry_ts_idea049, unchanged); ERC across the seven
   sleeves. Left out with reasons: IDEA-067 futures carry (DX40 research-only, CME frozen 2026-10-23), value, defensive,

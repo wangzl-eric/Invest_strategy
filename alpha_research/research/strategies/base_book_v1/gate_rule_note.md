@@ -1,4 +1,6 @@
 <!-- 2026-12-12: created by researcher ml-lit-basis (lead goal G101, theme base-book, DX107). Proposal text only. -->
+<!-- 2026-12-12: recount — the Sharpe-difference standard error is 0.28 (t -0.30), computed in reread/reread.json; the
+first draft's 0.30 (t -0.27) could not be reproduced. No reading below changes. -->
 # A book-level gate rule: what it could say (for the owner; proposal only, the rule is the owner's decision)
 
 ## Why the current gates cannot judge a base book
@@ -20,7 +22,7 @@ answers a different question: **at the owner's 10% drawdown line, is it a better
 
 | measure | book | 60/40 | reading |
 |---|---|---|---|
-| Sharpe, excess of cash | 0.52 | 0.60 | book 0.08 lower; standard error of the difference 0.30, t -0.27 |
+| Sharpe, excess of cash | 0.52 | 0.60 | book 0.08 lower; standard error of the difference 0.28, t -0.30 |
 | excess return a year, both scaled to a 10% max drawdown | 1.86% | 1.95% | equal |
 | max drawdown, book scaled to the 60/40's volatility (10.8%) | -27.6% | -32.6% | book shallower |
 | Calmar on excess return | 0.18 | 0.20 | equal |
@@ -31,8 +33,10 @@ answers a different question: **at the owner's 10% drawdown line, is it a better
 | mean of the 60/40's worst-decile months (24) | -0.26% | -4.71% | book far better, but below the factory's crisis line of 0 |
 
 In this window the recorded book earned the same as a de-levered 60/40 per unit of drawdown. Its edge was the shape
-of its losses, not the return. A standard error of 0.30 means twenty years cannot separate two books whose Sharpe
-ratios differ by less than about 0.6.
+of its losses, not the return. The standard error of the Sharpe difference is 0.28 by Memmel (2003) on daily excess
+returns, where the two books' daily correlation is 0.25; it is 0.25 on monthly returns and 0.23 over stationary-bootstrap
+paths ([`reread/reread.md`](reread/reread.md) section 1). So a difference has to be about 0.55 before twenty years show
+it at t = 2.
 
 ## Three ways a book rule could read
 
@@ -53,7 +57,7 @@ The recorded book passes 1, 2 and 4 and fails 3 (-0.26%): **fail**.
 - Take a prior for book-minus-60/40 Sharpe from the century studies, and our twenty years as the likelihood.
 - The book passes if the probability that the difference is above zero is at least 80%.
 - Illustration with an *example* prior of +0.20 ± 0.15; the real prior has to be read from paper notes, still to be
-  written. Our -0.08 ± 0.30 gives a posterior of +0.14 ± 0.13, about 0.86: **pass**.
+  written. Our -0.08 ± 0.28 gives a posterior of +0.14 ± 0.13, about 0.85: **pass**.
 - The prior carries the decision, which is the honest statement of where the evidence is.
 
 **C. Count of wins.** The book passes if it beats the drawdown-matched 60/40 on at least three of the four measures
