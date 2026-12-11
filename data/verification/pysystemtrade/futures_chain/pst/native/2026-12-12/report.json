@@ -1,0 +1,278 @@
+{
+  "dataset": "pysystemtrade/futures_chain/pst/native",
+  "run_date": "2026-12-12",
+  "status": "WARN",
+  "counts": {
+    "PASS": 12,
+    "WARN": 9,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "checks": [
+    {
+      "level": "L0",
+      "name": "manifest",
+      "status": "PASS",
+      "detail": {
+        "status": "success",
+        "stamp": "20261211T170710Z"
+      }
+    },
+    {
+      "level": "L0",
+      "name": "raw_sha256",
+      "status": "PASS",
+      "detail": {
+        "files": 792,
+        "changed_or_missing": []
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_adjusted",
+      "status": "PASS",
+      "detail": {
+        "clean": 7248713,
+        "manifest": 7248713
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_multiple",
+      "status": "PASS",
+      "detail": {
+        "clean": 7249183,
+        "manifest": 7249183
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_roll_calendar",
+      "status": "PASS",
+      "detail": {
+        "clean": 27912,
+        "manifest": 27912
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_fx",
+      "status": "PASS",
+      "detail": {
+        "clean": 95818,
+        "manifest": 95818
+      }
+    },
+    {
+      "level": "L1",
+      "name": "unique_instrument_ts",
+      "status": "PASS",
+      "detail": {
+        "adjusted": 0,
+        "multiple": 0,
+        "roll_calendar": 0,
+        "fx": 0
+      }
+    },
+    {
+      "level": "L1",
+      "name": "prices_finite",
+      "status": "PASS",
+      "detail": {
+        "adjusted": 0,
+        "multiple": 0,
+        "fx": 0
+      }
+    },
+    {
+      "level": "L1",
+      "name": "contracts_yyyymmdd",
+      "status": "PASS",
+      "detail": {
+        "bad": 0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "adjusted_have_multiple",
+      "status": "PASS",
+      "detail": {
+        "instruments": 252,
+        "without_multiple": []
+      }
+    },
+    {
+      "level": "L2",
+      "name": "adjusted_ts_in_multiple",
+      "status": "PASS",
+      "detail": {
+        "median_share": 1.0,
+        "lowest_share": 1.0
+      }
+    },
+    {
+      "level": "L3",
+      "name": "price_not_positive",
+      "status": "WARN",
+      "detail": {
+        "rows": 5,
+        "instruments": [
+          "HANGENT_mini",
+          "MSCITAIWAN"
+        ]
+      }
+    },
+    {
+      "level": "L6",
+      "name": "panama_identity",
+      "status": "PASS",
+      "detail": {
+        "instruments": 252,
+        "agreeing": 252,
+        "rows_compared": 7009858,
+        "worst": [
+          {
+            "instrument": "AEX",
+            "share": 1.0
+          },
+          {
+            "instrument": "AEX_mini",
+            "share": 1.0
+          },
+          {
+            "instrument": "ALUMINIUM",
+            "share": 1.0
+          },
+          {
+            "instrument": "ALUMINIUM_LME",
+            "share": 1.0
+          },
+          {
+            "instrument": "AUD",
+            "share": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "level": "L6",
+      "name": "roll_calendar_agreement",
+      "status": "WARN",
+      "detail": {
+        "switches": 28227,
+        "matched": 24551,
+        "share": 0.8697700782938321,
+        "first_unmatched": [
+          "AEX 2020-12-11 20201200->20210100",
+          "AEX 2021-01-11 20210100->20210200",
+          "AEX 2021-02-10 20210200->20210300",
+          "AEX 2021-03-15 20210300->20210400",
+          "AEX 2021-04-12 20210400->20210500",
+          "AEX 2021-05-14 20210500->20210600",
+          "AEX 2021-06-10 20210600->20210700",
+          "AEX 2021-07-14 20210700->20210800",
+          "AEX 2021-08-23 20210800->20210900",
+          "AEX 2021-09-13 20210900->20211000"
+        ]
+      }
+    },
+    {
+      "level": "L5",
+      "name": "settles_US10_vs_ZN",
+      "status": "WARN",
+      "detail": {
+        "sessions": 3458,
+        "first": "2010-06-07",
+        "last": "2024-03-28",
+        "median_ticks": 2.0,
+        "p95_ticks": 15.0,
+        "share_within_1_tick": 0.4826489300173511,
+        "mapping": "confirmed"
+      }
+    },
+    {
+      "level": "L5",
+      "name": "settles_US5_vs_ZF",
+      "status": "WARN",
+      "detail": {
+        "sessions": 3458,
+        "first": "2010-06-07",
+        "last": "2024-03-28",
+        "median_ticks": 2.0,
+        "p95_ticks": 18.0,
+        "share_within_1_tick": 0.473395026026605,
+        "mapping": "ASSUMED"
+      }
+    },
+    {
+      "level": "L5",
+      "name": "settles_US2_vs_ZT",
+      "status": "WARN",
+      "detail": {
+        "sessions": 3464,
+        "first": "2010-06-07",
+        "last": "2024-03-28",
+        "median_ticks": 1.1199999999989814,
+        "p95_ticks": 15.668000000000022,
+        "share_within_1_tick": 0.49855658198614317,
+        "mapping": "ASSUMED"
+      }
+    },
+    {
+      "level": "L5",
+      "name": "settles_GOLD_vs_GC",
+      "status": "WARN",
+      "detail": {
+        "sessions": 3457,
+        "first": "2010-06-07",
+        "last": "2024-03-28",
+        "median_ticks": 10.0,
+        "p95_ticks": 93.99999999999909,
+        "share_within_1_tick": 0.3147237489152444,
+        "mapping": "ASSUMED"
+      }
+    },
+    {
+      "level": "L5",
+      "name": "settles_CRUDE_W_vs_CL",
+      "status": "WARN",
+      "detail": {
+        "sessions": 1335,
+        "first": "2010-06-07",
+        "last": "2023-09-21",
+        "median_ticks": 7.9999999999998295,
+        "p95_ticks": 95.30000000000018,
+        "share_within_1_tick": 0.3595505617977528,
+        "mapping": "ASSUMED"
+      }
+    },
+    {
+      "level": "L5",
+      "name": "settles_CORN_vs_ZC",
+      "status": "WARN",
+      "detail": {
+        "sessions": 2036,
+        "first": "2010-06-07",
+        "last": "2024-03-28",
+        "median_ticks": 1.0,
+        "p95_ticks": 15.0,
+        "share_within_1_tick": 0.6080550098231827,
+        "mapping": "ASSUMED"
+      }
+    },
+    {
+      "level": "L5",
+      "name": "settles_SP500_vs_ES",
+      "status": "WARN",
+      "detail": {
+        "sessions": 3459,
+        "first": "2010-06-07",
+        "last": "2024-03-28",
+        "median_ticks": 3.0,
+        "p95_ticks": 99.09999999999991,
+        "share_within_1_tick": 0.3642671292281006,
+        "mapping": "ASSUMED"
+      }
+    }
+  ]
+}
