@@ -16,6 +16,13 @@
       <= 4 ticks over >= 250 sessions PASS; median > 4 ticks FAIL; else WARN. Other codes use an ASSUMED
       code -> root map and can only WARN. Our settles are read through the point-in-time chain view
       (``load_chain``); the session each settle describes is its ``reference_date``.
+  L5  returns over horizons (added 2026-12-12 at the lead's request, before these numbers were computed): the
+      same contract's daily returns in both sources over the same pairs of sessions (roll days left out), compounded
+      to weeks and months; correlation and annualised tracking error per horizon. A snapshot taken at another time
+      of day than the settle blurs daily returns but hardly monthly ones, so monthly correlation >= 0.99 over >= 60
+      months PASS, else WARN: the gap is then more than snapshot timing. Never FAIL (a diagnostic). Each horizon
+      also shows the correlation a timing-only gap would give, 1 - (1 - daily corr) / h, h the mean number of
+      daily returns in one period: a gap that does not build up shrinks with the horizon, one that builds up does not.
 
 Thresholds were fixed on 2026-12-12, before any file was seen; changing one is a new decision, not a fix.
 
@@ -55,6 +62,12 @@ MONTH_CODES = "FGHJKMNQUVXZ"
 REL_TOL = 1e-6
 ROLL_WINDOW_DAYS = 7
 MIN_OVERLAP = 250
+MIN_HORIZON_MONTHS = 60
+HORIZONS = (
+    ("daily", None, 252),
+    ("weekly", "W-FRI", 52),
+    ("monthly", pd.offsets.MonthEnd(), 12),
+)
 #: pysystemtrade code -> our root. US10 is the 10-year Treasury note future, our ZN (the G106 brief names it).
 CONFIRMED_ROOTS = {"US10": "ZN"}
 #: ASSUMED from the instrument names, not checked against pysystemtrade's instrument config: can only WARN.
@@ -144,14 +157,7 @@ def compare_to_settles(
     multiple_one: pd.DataFrame, settles: pd.DataFrame, root: str, tick: float
 ) -> dict[str, Any]:
     """PRICE of one pysystemtrade instrument against our settle of the same contract on the same session."""
-    m = (
-        multiple_one.dropna(subset=["price", "price_contract"])
-        .sort_values("ts")
-        .groupby("session_date", as_index=False)
-        .tail(1)
-    )
-    m = m.assign(contract=[contract_label(root, c) for c in m["price_contract"]])
-    j = m.merge(settles, on=["session_date", "contract"], how="inner")
+    j = _joined(multiple_one, settles, root)
     if j.empty:
         return {"sessions": 0}
     ticks = (j["price"] - j["settle"]).abs() / tick
@@ -163,6 +169,78 @@ def compare_to_settles(
         "p95_ticks": float(ticks.quantile(0.95)),
         "share_within_1_tick": float((ticks <= 1 + 1e-9).mean()),
     }
+
+
+def _joined(
+    multiple_one: pd.DataFrame, settles: pd.DataFrame, root: str
+) -> pd.DataFrame:
+    """The last PRICE row of each date (the daily rule) beside our settle of the same contract and session."""
+    m = (
+        multiple_one.dropna(subset=["price", "price_contract"])
+        .sort_values("ts")
+        .groupby("session_date", as_index=False)
+        .tail(1)
+    )
+    m = m.assign(contract=[contract_label(root, c) for c in m["price_contract"]])
+    j = m.merge(settles, on=["session_date", "contract"], how="inner")
+    return (
+        j.dropna(subset=["settle"]).sort_values("session_date").reset_index(drop=True)
+    )
+
+
+def same_contract_returns(
+    multiple_one: pd.DataFrame, settles: pd.DataFrame, root: str
+) -> pd.DataFrame:
+    """Daily returns of the contract pysystemtrade holds, in both sources, each over the same two sessions.
+
+    The join comes first, so both returns span the same sessions; a day whose contract differs from the previous
+    joined day (a roll), or follows a price at or below zero, is left out of both.
+    """
+    j = _joined(multiple_one, settles, root)
+    keep = (
+        j["contract"].eq(j["contract"].shift())
+        & (j["price"].shift() > 0)
+        & (j["settle"].shift() > 0)
+    ).to_numpy()
+    pst_ret = j["price"].pct_change(fill_method=None).to_numpy()
+    our_ret = j["settle"].pct_change(fill_method=None).to_numpy()
+    index = pd.DatetimeIndex(j["session_date"].to_numpy()[keep])
+    return pd.DataFrame({"pst": pst_ret[keep], "ours": our_ret[keep]}, index=index)
+
+
+def horizon_agreement(daily: pd.DataFrame) -> dict[str, Any]:
+    """Correlation and annualised tracking error per horizon, both series compounded over the same sessions."""
+    out: dict[str, Any] = {}
+    for name, rule, per_year in HORIZONS:
+        if rule is None:
+            r = daily
+        else:
+            grown = (1 + daily).resample(rule)
+            r = (grown.prod() - 1)[grown.count()["pst"] > 0]
+        enough = len(r) > 2
+        out[name] = {
+            "periods": int(len(r)),
+            "corr": float(r["pst"].corr(r["ours"])) if enough else None,
+            "tracking_error_a_year": float(
+                (r["pst"] - r["ours"]).std() * np.sqrt(per_year)
+            )
+            if enough
+            else None,
+        }
+    daily_corr = out["daily"]["corr"]
+    for name, _, _ in HORIZONS[1:]:
+        periods = out[name]["periods"]
+        if daily_corr is not None and periods:
+            h = out["daily"]["periods"] / periods
+            out[name]["timing_only_reference"] = float(1 - (1 - daily_corr) / h)
+    return out
+
+
+def grade_horizons(result: dict[str, Any]) -> str:
+    monthly = result.get("monthly", {})
+    if monthly.get("periods", 0) < MIN_HORIZON_MONTHS or monthly.get("corr") is None:
+        return SKIP
+    return PASS if monthly["corr"] >= 0.99 else WARN
 
 
 def grade_settles(result: dict[str, Any]) -> str:
@@ -222,6 +300,11 @@ def _settle_checks(
         status = grade_settles(result)
         result["mapping"] = "confirmed" if confirmed else "ASSUMED"
         checks.add("L5", name, status if confirmed else cap(status), result)
+        horizons = horizon_agreement(same_contract_returns(one, settles, root))
+        horizons["mapping"] = result["mapping"]
+        checks.add(
+            "L5", f"returns_{code}_vs_{root}", cap(grade_horizons(horizons)), horizons
+        )
 
 
 def verify(

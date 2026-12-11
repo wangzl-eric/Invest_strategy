@@ -396,3 +396,38 @@ def test_ingest_modules_have_no_network_code(module):
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module.split(".")[0])
     assert not imported & NETWORK_MODULES
+
+
+def test_monthly_returns_separate_snapshot_timing_from_real_differences():
+    """A price read at another time of day blurs daily returns but hardly monthly ones; another market does not agree."""
+    rng = np.random.default_rng(7)
+    days = pd.bdate_range("2012-01-02", "2019-12-31")
+    settle = 100 * np.exp(np.cumsum(rng.normal(0, 0.01, len(days))))
+    settles = pd.DataFrame(
+        {
+            "session_date": days,
+            "contract": ver.contract_label("ZN", "20991200"),
+            "settle": settle,
+        }
+    )
+    snapshot = pd.DataFrame(
+        {
+            "ts": days + pd.Timedelta(hours=23),
+            "session_date": days,
+            "price": settle * (1 + rng.normal(0, 0.002, len(days))),
+            "price_contract": "20991200",
+        }
+    )
+    res = ver.horizon_agreement(ver.same_contract_returns(snapshot, settles, "ZN"))
+    assert res["daily"]["corr"] < res["weekly"]["corr"] < res["monthly"]["corr"]
+    assert res["monthly"]["corr"] > 0.99 and ver.grade_horizons(res) == PASS
+    assert abs(res["monthly"]["corr"] - res["monthly"]["timing_only_reference"]) < 0.01
+    other = snapshot.assign(
+        price=100 * np.exp(np.cumsum(rng.normal(0, 0.01, len(days))))
+    )
+    assert (
+        ver.grade_horizons(
+            ver.horizon_agreement(ver.same_contract_returns(other, settles, "ZN"))
+        )
+        == WARN
+    )
