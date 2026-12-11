@@ -58,7 +58,7 @@ python -m alpha_research.backtests.reporting.ml_deliverable build <study>/delive
 #   G49/G50's pages and G50's tear sheets of 2026-12-04 are not rebuilt: `... mark-old <page>` adds the mark, lines only (G51e)
 python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable    # the lead's check of the page
 
-# EDA before a screen (UP-21, DX42): cards IDEA-063+ (alpha / conditioner); plan committed before any data
+# EDA before a screen (UP-21, DX42, DX106): cards IDEA-063+ (alpha / conditioner / risk); plan committed before any data
 python -m knowledge.shared.eda new IDEA-0NN --slug <topic>          # knowledge/studies/<date>_eda_<topic>/ (eda_plan.md, checks.py, eda.ipynb)
 python -m knowledge.shared.eda run <folder>                         # the card's @eda_check analyses → eda_results.json + eda.md table
 python -m knowledge.shared.eda fill <folder>                        # eda.md section 2 table from the saved eda_results.json (no check re-run, G7)
@@ -218,7 +218,7 @@ The mandatory path from idea to pool (philosophy & methodology:
    recorded run (every `research_pack build` runs it, and `research_pack check` fails a pack whose
    report or fail test predates the current thesis). Guide: `docs/guides/strategy_thesis.md`.
    **EDA before the screen (owner decision DX42, UP-21):** an alpha or conditioner card from IDEA-063 on
-   gets an EDA (`knowledge/shared/eda/`, design `docs/plans/2026-11-19_eda_step_design.md`) before its
+   (and a risk card, DX106, 2026-12-11) gets an EDA (`knowledge/shared/eda/`, design `docs/plans/2026-11-19_eda_step_design.md`) before its
    spec: the economic chain (who → pressure → trace → returns, plus each failure condition) as an
    implication table committed before any data run, the standard panels P1/P4/P8, and at most three
    counted predictive looks (P7, signal ledger). Exploratory data stop at 2025-09-30; later data is

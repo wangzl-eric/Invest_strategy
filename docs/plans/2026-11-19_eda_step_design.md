@@ -195,7 +195,7 @@ eda.md            # 一页摘要（格式如下）。2026-12-11 起（G7）`eda 
 
 ## 6. 强制方式
 
-- 适用范围：**上线以后新建的 alpha 和 conditioner 卡片**。已经在队列里的旧卡片不追溯；method 卡片不需要。
+- 适用范围：**上线以后新建的 alpha 和 conditioner 卡片**，2026-12-11 起也包括 **risk 卡片**（DX106，只收紧不放松；`gate.EDA_ROLES`）。已经在队列里的旧卡片不追溯；method 卡片不需要。
 - `spec-check` 增加第 7 项 **`eda`**：卡片有 `*eda:*` 链接；`eda_plan.md` 的提交早于数据运行的提交（先写后跑），数据运行的提交又早于 spec（2026-12-11 G7 起：数据运行以 `eda_results.json` 第一次提交为准，没有它时用 `eda.md`，因为 `eda new` 现在和计划一起生成 `eda.md` 模板）；已写 `Concluded:` 日期的 `eda.md` 第 2 节不能还是占位符（G7，PP-140）；经济链条的每一环和每个失效条件至少有一条推论；第 7 节记录的预测性查看次数和 ledger 一致，并且已经计入 spec 的 n_trials 下限。任何一条不满足就 hold。
 - study 登记表检查（pre-commit）校验 `kind: eda` 的文件夹有 `eda.md` 和 `card:`，并且卡片和文件夹互相链接。
 

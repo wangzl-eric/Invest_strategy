@@ -401,7 +401,26 @@ def test_gate_rules_from_card():
     assert eda_required("IDEA-070", CARD)
     assert not eda_required("IDEA-058", CARD.replace("IDEA-070", "IDEA-058"))
     assert not eda_required("IDEA-070", CARD.replace("role `alpha`", "role `method`"))
+    # DX106 (2026-12-11): risk cards from IDEA-063 on need an EDA too
+    assert eda_required("IDEA-070", CARD.replace("role `alpha`", "role `risk`"))
+    assert eda_required("IDEA-070", CARD.replace("role `alpha`", "role `conditioner`"))
+    assert not eda_required(
+        "IDEA-058",
+        CARD.replace("IDEA-070", "IDEA-058").replace("role `alpha`", "role `risk`"),
+    )
     assert failure_conditions(CARD) == 2
+
+
+def test_gate_holds_a_risk_card_without_eda_line(tmp_path):
+    from knowledge.shared.eda.gate import gate
+
+    ideas = tmp_path / "IDEAS.md"
+    ideas.write_text(CARD.replace("role `alpha`", "role `risk`"))
+    res = gate("IDEA-070", ideas=ideas)
+    assert res["required"] and res["status"] == "hold"
+    ideas.write_text(CARD.replace("role `alpha`", "role `method`"))
+    res = gate("IDEA-070", ideas=ideas)
+    assert not res["required"] and res["status"] == "ok"
 
 
 def test_gate_holds_without_eda_line(tmp_path):
