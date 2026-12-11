@@ -1,0 +1,19 @@
+id: 2026-12-12_two_scales_reread
+date: 2026-12-12
+title: "Recorded strategies on two common scales: 10% volatility and a 10% max drawdown (G109)"
+question: "Scaled to the owner's two lines (10% volatility; a 10% historical max drawdown), what do the recorded strategies with saved daily returns earn over cash, and do any beat a 60/40 or SPY on the same days?"
+status: complete
+kind: study
+data_cutoff: 2025-09-30
+inputs:
+  - name: SPY and IEF daily bars (adjusted closes), for the 60/40 and SPY baselines
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: DTB3, the 3-month T-bill, as cash (read point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: report.md
+ideas: []
+verdict: "at a 10% max drawdown no recorded strategy beats the 60/40 on the same days: the best, rp_trend_book_v1 (run d8cba4eb), earns +1.8% a year over cash at k 1.44 against the 60/40's +1.9%; sector_rotation_v1 +3.1% against +3.8%; every G55 model gate is below cash"
+next_step: "details if the lead asks: worst crash legs per stream, the IDEA-086 condition test once PR 275 merges, a common window"
+notes: "re-read of recorded runs (data/backtest_runs d8cba4eb, cc1feaca, 0f63c0e1, 20d2ae78; G55's saved daily file); no model re-run, no new parameter, no trial"
