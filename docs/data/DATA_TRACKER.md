@@ -53,7 +53,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
-| `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | — | — |
+| `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
@@ -139,6 +139,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify FAIL` `official/positions/sec_insider/native` — SEC insider 4,496,561 filings / 7,353,719 Table I rows, quarters 2006q1-2026q3; read-back 63 filings; 1 FAIL, 9 WARN ([ref](../../data/verification/official/positions/sec_insider/2026-12-12/report.json))
 - `verify WARN` `official/positions/sec_insider/native` — SEC insider 4,496,561 filings / 7,353,719 Table I rows, quarters 2006q1-2026q3; read-back 63 filings; 0 FAIL, 9 WARN ([ref](../../data/verification/official/positions/sec_insider/2026-12-12/report.json))
 - `note` `official/positions/sec_insider/native` — First ingest and verification (G89, IDEA-084): 83 quarters 2006q1-2026q3, 7,353,719 Table I rows, 20,899 issuers with SIC lookups; read-back 63/63 after the half-up cents fix; verified WARN (0 FAIL, 9 WARN). Readable report for the owner's sign-off linked. ([ref](history/2026-12-12_sec_insider_verification.md))
+- `signoff WARN` `official/positions/sec_insider/native` — owner sign-off 2026-12-12 ("签收", typed in the lead's chat at 00:32 SGT, answering "SEC 内部人数据签收吗？"; DX116) of the 2026-12-12 verification of the SEC insider data sets: 83 quarters 2006q1-2026q3, 4,496,561 filings, 7,353,719 Table I rows, read-back of 63 original filings; 0 FAIL, 9 WARN (12 rows with an empty transaction code; P/S rows with the wrong acquired/disposed mark 0.12% and 0.15%, no or non-positive price 0.79%, price over 100,000 0.04%, shares missing or <= 0 0.17%; 1,673 transactions dated after their filing; 2,068 issuers without a SIC code; no hand-typed golden values, the read-back of original filings stands in). Report: docs/data/history/2026-12-12_sec_insider_verification.md. ([ref](../../data/verification/official/positions/sec_insider/2026-12-12/report.json))
 
 ### 2026-12-10
 
