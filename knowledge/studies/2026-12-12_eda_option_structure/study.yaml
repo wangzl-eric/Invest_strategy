@@ -2,7 +2,7 @@ id: 2026-12-12_eda_option_structure
 date: 2026-12-12
 title: "EDA: the option chain as a stress read before spot and VIX (IDEA-088)"
 question: "Do the ES and OZB option chains (skew, put/call open interest and volume, out-of-the-money put share, the 30/90 vol ratio) alarm before the spot fall and before VIX, fall by fall since 2010, and is that more than VIX and realized vol already say?"
-status: active
+status: complete
 kind: eda
 card: IDEA-088
 data_cutoff: 2025-09-30
@@ -25,7 +25,7 @@ inputs:
   - name: SPY and IEF daily bars (adjusted closes)
     dataset: yfinance/bars/etf_us/1d
     check: signed-off
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-088]
-verdict: ""
-next_step: "plan committed; build the measures and run the checks"
+verdict: "close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior"
+next_step: "the lead decides on the recommendation (close); a longer history (the free Cboe SKEW and put/call ratios, owner yes pending) would be a new card"

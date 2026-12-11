@@ -124,10 +124,15 @@ From the card's thesis, in four links:
 | `fail_fast_crash` | failure:vol_spike | In fast crashes from calm the chain is late too | lead over spot in each of the three fast crashes, per ES measure | some measure first in at least 2 of 3 | every measure late or missing in at least 2 of 3 (the failure holds) | descriptive |
 | `fail_calm_noise` | failure:low_vol | Alarms in calm markets are noise | per measure, alarm onsets a year in `low_vol` sessions and in the other sessions | — (reported) | — | descriptive |
 | `fail_option_mix` | failure:post_2021 | After 2021 the volume measures mean something else (weekly and zero-day options took volume) | per measure, the lead and false-alarm rate in falls up to 2021 and after; the left-out parents' share of ES-complex volume by year | similar before and after | the lead turns from first to last after 2021 for most measures (the failure holds) | descriptive |
+| `fail_dealer_hedging` | failure:dealer_hedging | Dealers hedge their short puts in the futures at once, so the chain cannot lead (not measurable: no dealer positions, no signed option volume) | Not measured; the EDA names the gap | — | — | descriptive |
 
 The fifth failure condition on the card is dealers hedging their short puts in the futures at once,
 so the chain cannot lead. It is not measurable here: the lake holds no dealer positions and no
 signed (buy or sell) option volume.
+
+*2026-12-12, after the data run:* the row `fail_dealer_hedging` above was added to the table. Before
+any data, the plan stated this condition only in the paragraph above, and `eda check` counts
+`failure:` rows in the table. The row adds no test, as for IDEA-087's `fail_crowding`.
 
 ## 3. Standard panels
 
