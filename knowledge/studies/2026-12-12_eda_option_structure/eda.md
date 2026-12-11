@@ -6,7 +6,7 @@
 - In the ten SPY falls of 10% or more since 2010 (six independent clusters), no chain measure alarmed before both the −5% spot alarm and the VIX alarm in most falls.
 - The best were the ES skew and the 30/90-day vol ratio, each first on both in 4 of 10. On IEF's ten falls, OZB put/call volume was first in 5 of 10, a tie, which is not "most".
 - Alarms that fire as often, shifted at random, are first about as often: 3.5 to 5.2 of 10 (a baseline added after the plan).
-- The premise that VIX is late does not hold on these definitions either. The VIX alarm (VIX or the ES 30-day at-the-money vol) came before the −5% spot alarm in 10 of 10 falls, by a median of 43 sessions.
+- The premise that VIX is late does not hold on these definitions either. By the same rule, the VIX alarm (VIX or the ES 30-day at-the-money vol) came before the −5% spot alarm in 10 of 10 falls, by a median of 43.5 sessions (`data/leads.csv`). The rule's 63-session window flatters any alarm that fires a few times a year. So this says VIX is no later than the chain, not that VIX predicts falls.
 
 The chain does carry hedging demand that VIX does not: ES skew correlates −0.04 with VIX. That demand moves skew (correlation 0.23, Newey-West $t$ 5.8). But it is not early. Around the falls, normalized skew and put/call open interest fall after the peak rather than rise before it. Power at the written prior is 0.023, the CME history is frozen, and a live run would need a paid feed.
 
@@ -69,7 +69,7 @@ The shifted baseline is post hoc: it was added after the plan, and the plan's ru
   - Of the near-expiry ES rows, 0.6% (51,695 of 8.2 million) had no forward and were left out of the out-of-the-money put share.
   - Alarm shares ($z \ge 1.5$) run from 7% (OZB skew) to 17% (ES put/call open interest).
   - The left-out ES parents (EW3 and the Monday to Thursday weeklies) rose from 21% of ES-complex volume in 2016 to 66% in 2025. The volume ratios therefore read a shrinking part of the market.
-  - Put/call open interest steps at quarterly expiries, when a large series rolls off; these show as one-session spikes in its z ([z paths](eda_assets/z_paths.png)).
+  - Put/call open interest has a few one-session jumps, visible in its z ([z paths](eda_assets/z_paths.png)). The largest fall in September to December 2014 and in the August 2015 sell-off. They are not tied to quarterly expiries: 1 of the 20 largest falls within a week after one. They were not traced further, since the measure is refuted either way.
 - **P4 events, regimes and change over time.**
   - In `vol_spike` sessions, the 30/90 ratio's mean z is 1.98 (VIX 2.73) and ES skew's is 0.28.
   - In `high_vol` sessions skew's mean z is −0.49, and in `bear_rebound` −0.62: skew is low when stress is high.
@@ -77,7 +77,9 @@ The shifted baseline is post hoc: it was added after the plan, and the plan's ru
   - In the event study, no measure's mean z rises above 0.8 before the peak.
 - **P8 redundancy.**
   - The 30/90 ratio is the recorded VIX term gate in another form: correlation 0.87 with VIX/VIX3M and 0.86 with the ES 30-day at-the-money vol.
-  - Skew, put/call open interest and put/call volume form their own group (skew 0.41 with put/call open interest, 0.47 with put/call volume). They share almost nothing with VIX (−0.04) or SPY realized vol (−0.16).
+  - Skew, put/call open interest and put/call volume form their own group (skew 0.41 with put/call open interest, 0.47 with put/call volume).
+    - Skew and put/call volume share almost nothing with VIX (−0.04 and 0.00) or SPY realized vol (−0.16 and −0.14).
+    - Put/call open interest is lower when vol is high (−0.33 with VIX, −0.38 with realized vol).
   - The OZB measures are unrelated to bond vol ($|\rho| \le 0.11$).
   - So the chain is not the earlier gates' correlation trap: it carries information VIX does not. That information simply does not lead falls.
 
@@ -85,10 +87,11 @@ The shifted baseline is post hoc: it was added after the plan, and the plan's ru
 
 - **`bear_rebound`: does not hold.** The failure was a fear premium that keeps the alarm on into the rebound. No ES measure was in alarm for most of the 63 sessions after any trough (median share in alarm 0 to 0.14), while SPY rose a median 12.9% over those sessions. The chain switches off quickly, but it was not on before the fall either.
 - **`vol_spike` (crashes from calm): holds in form only.**
-  - ES skew alarmed 69, 64 and 49 sessions before the spot alarm in 2018-02, 2020-02 and 2025-02. That is the calm before each crash: normalized skew is high when at-the-money vol is low.
-  - The VIX alarm also came before the spot alarm in all three, by 5, 15 and 49 sessions. Skew was first on VIX in 2018-02 (+64) and 2020-02 (+49) and tied in 2025-02.
+  - ES skew alarmed 69, 64 and 49 sessions before the spot alarm in the three fast crashes (peaks 2018-01-26, 2020-02-19 and 2025-02-19).
+  - Those alarms came in the calm months before each crash. Skew here is scaled by at-the-money vol, and it reads high when that vol is low (its mean z is −0.49 in `high_vol` sessions).
+  - The VIX alarm also came before the spot alarm in all three, by 5, 15 and 49 sessions. Skew was first on VIX in the first two crashes (+64 and +49) and tied in the third.
   - Two of three, at skew's alarm rate of 1.8 onsets a year outside falls, is within chance.
-- **`low_vol`: the chain's alarms do not track stress the way VIX's do.** The chain measures alarm about as often in calm sessions as in others (ES skew 1.95 against 2.08 onsets a year; OZB put/call volume 3.89 against 2.41). The VIX alarm fires 0.71 a year in calm sessions and 2.62 in the rest.
+- **`low_vol`: the chain's alarms do not track stress the way VIX's do.** Seven of the eight chain measures alarm about as often in calm sessions as in others, or more often (ES skew 1.95 against 2.08 onsets a year; OZB put/call volume 3.89 against 2.41). The 30/90 ratio, the measure closest to VIX, fires less in calm sessions (1.95 against 2.84). The VIX alarm fires 0.71 a year in calm sessions and 2.62 in the rest.
 - **`post_2021`: undecided.**
   - 3 of 8 measures were first on spot in most falls up to 2021 and not after: ES skew (5 of 6, then 1 of 4), ES put/call volume (4 of 6, then 1 of 4) and OZB skew (3 of 5, then 2 of 5).
   - The share of volume the measures leave out tripled. A volume read would need the weekly parents, whose listing dates step the ratios.
