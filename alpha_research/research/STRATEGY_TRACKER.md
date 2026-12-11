@@ -4375,4 +4375,5 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Research pack built and checked green; fail test: fails in `bear_rebound` (NW t −3.94) as the thesis predicted, holds up in `stock_bond_corr_positive`.
 - Card: *screen:* line (writeback), *spec:* line updated, *role:* note, status screened-fail (the conditional writeback leaves status alone; set through `ideas status` so the lead's screen-level check is complete; reversible). Researcher's recommendation: close the card; the theme's three cards are then all closed (lead decides the close memo).
 - Files: `knowledge/reports/IDEAS.md`; `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/{report.md, notebook.ipynb, failtest.json, failtest.md, report_assets/, reads/}`
+- Lead decision, 2026-12-12 01:10 SGT (verbatim, also on the card and PR 275): 「IDEA-086 判 FAIL 后关闭，状态 screened-fail，不保留为条件因子（同 beta 下输 0.68%/月，balanced_6040 这一族已两次 FAIL，新证据只能等新的危机月）」
 - Status: COMPLETE (screen level, `lead deliverable IDEA-086 --level screen` all ok)
