@@ -1,0 +1,124 @@
+{
+  "earns": "risk_premium",
+  "fingerprint": "17b0db639d72d11f",
+  "kind": "condition",
+  "nw_lag": 5,
+  "primary": "gated minus ungated net return (what the gate adds)",
+  "primary_is_ic": false,
+  "research_clock": "2025-09-30",
+  "rows": [
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.08621936174617217,
+            "sharpe": 1.1803213345753096
+          },
+          "out": {
+            "ann_return": 0.04762248780660731,
+            "sharpe": 1.0193547235044613
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.13488769509799725,
+            "sharpe": 0.5730857778654709
+          },
+          "out": {
+            "ann_return": 0.08531459131054149,
+            "sharpe": 0.9336163021196275
+          }
+        }
+      },
+      "description": "VIX at least 1.5x its 21-day low: a volatility shock under way",
+      "diff": -0.01097622984788961,
+      "diff_t": -0.08197325954343652,
+      "in_mean": -0.04866833335182502,
+      "n_days": 5641,
+      "n_in": 384,
+      "out_mean": -0.03769210350393416,
+      "outcome": "fails there",
+      "proxy": "vol_spike",
+      "share_in": 0.06807303669562134,
+      "when": "A crash shorter than the gate's lookbacks, starting from calm, finds the gate still on at the trough"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.07573998745434514,
+            "sharpe": 1.6913684396417583
+          },
+          "out": {
+            "ann_return": 0.049239873941610855,
+            "sharpe": 1.002498128134641
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.5529976460318196,
+            "sharpe": 4.03317583488845
+          },
+          "out": {
+            "ann_return": 0.07029140942504723,
+            "sharpe": 0.6634434917332102
+          }
+        }
+      },
+      "description": "SPY down over 12 months but up more than 5% over the last month: the momentum-crash setting",
+      "diff": -0.45620612309405284,
+      "diff_t": -3.937978021755401,
+      "in_mean": -0.4772576585774742,
+      "n_days": 5641,
+      "n_in": 215,
+      "out_mean": -0.021051535483436374,
+      "outcome": "fails there (significant)",
+      "proxy": "bear_rebound",
+      "share_in": 0.03811380960822549,
+      "when": "A sharp rebound after a bear market whipsaws the gate back in late"
+    },
+    {
+      "books": {
+        "gated book (net)": {
+          "in": {
+            "ann_return": 0.056213822520935715,
+            "sharpe": 1.0648609917574972
+          },
+          "out": {
+            "ann_return": 0.048467444549318485,
+            "sharpe": 1.0148817272263475
+          }
+        },
+        "ungated book (net)": {
+          "in": {
+            "ann_return": 0.07176289973170843,
+            "sharpe": 0.7739785996094839
+          },
+          "out": {
+            "ann_return": 0.0937479708923302,
+            "sharpe": 0.8409564535688516
+          }
+        }
+      },
+      "description": "63-day correlation of SPY and IEF daily total returns above zero: bonds stop hedging equities",
+      "diff": 0.029731449132239456,
+      "diff_t": 0.9091867927255395,
+      "in_mean": -0.015549077210772706,
+      "n_days": 5641,
+      "n_in": 1298,
+      "out_mean": -0.04528052634301168,
+      "outcome": "holds up there",
+      "proxy": "stock_bond_corr_positive",
+      "share_in": 0.23010104591384506,
+      "when": "Bond-led crisis months, when stocks and bonds fall together, which the equity gate cannot reach"
+    },
+    {
+      "outcome": "not measured",
+      "proxy": null,
+      "unmeasured": "no trend-strength proxy that does not reuse the signal itself; the IDEA-086 EDA counted a median of four gate switches a year",
+      "when": "Choppy, trendless equity markets switch the gate in and out"
+    }
+  ],
+  "test": "cond_trend_gate_6040_equity_leg",
+  "thesis": "70a766a62bf3"
+}

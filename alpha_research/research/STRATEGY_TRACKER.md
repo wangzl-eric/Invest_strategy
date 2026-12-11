@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G105 (researcher ml-lit-basis, theme tail-hedge, owner exception DX112) — IDEA-086's recorded condition test run once: FAIL (+0.49%/month at matched vol in the 27 worst 60/40 months, t 1.47, BH p 0.154); reads, research pack, fail test; card screened-fail
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -4366,3 +4367,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
 - Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
 - Status: IN PROGRESS (spec level; trial pending a slot)
+
+### 2026-12-12 — RF-TEAM G105: IDEA-086 recorded condition test, one run, FAIL (researcher ml-lit-basis, theme tail-hedge)
+- Owner exception DX112 (one trial beyond the week's cap, this spec only). Checked first on a branch off origin/main: spec hash b536673e126e, `precheck.json` clear for that hash and file.
+- One recorded run, `python -m alpha_research.signals condition <condition.yaml> --writeback`, 2026-12-12 00:29 SGT (ledger row 48): **FAIL**. Gated minus the 60/40 de-levered to the same volatility (k 0.456), mean over the 27 worst 60/40 months (19 episodes), +0.49%/month, one-sided paired t 1.47, p 0.077, BH p 0.154 (family balanced_6040, 4 specs) against 0.067. No re-run, no second spec.
+- Reads of the recorded run (display, derived from its saved returns; `reads/reads_g105.py`, replays the primary exactly before reading): same SPY beta (0.11) −0.68%/month (t −2.34); static SPY at the gate's mean weight 0.303 + IEF 0.4 against a 60/40 at its volatility −0.13% (t −1.30; the pre-check's read −0.08%, t −0.74); gated against that static book +0.68% (t 2.04, observed, not tested); inside the EDA's look window +0.80% (t 1.70, 17 months), after it −0.03% (10 months). Max drawdown −11.8% vs −14.7% (60/40 at the same vol) and −31.5% (as held); Calmar 0.43 vs 0.34 / 0.27; Sharpe 0.69 vs 0.67 (difference t 0.10); tail beta −0.11 vs 0.28 / 0.63. Against the recorded base book d8cba4eb: daily correlation 0.35 with the test's stream (observed, not tested).
+- Research pack built and checked green; fail test: fails in `bear_rebound` (NW t −3.94) as the thesis predicted, holds up in `stock_bond_corr_positive`.
+- Card: *screen:* line (writeback), *spec:* line updated, *role:* note, status screened-fail (the conditional writeback leaves status alone; set through `ideas status` so the lead's screen-level check is complete; reversible). Researcher's recommendation: close the card; the theme's three cards are then all closed (lead decides the close memo).
+- Files: `knowledge/reports/IDEAS.md`; `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/{report.md, notebook.ipynb, failtest.json, failtest.md, report_assets/, reads/}`
+- Status: COMPLETE (screen level, `lead deliverable IDEA-086 --level screen` all ok)
