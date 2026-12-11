@@ -7,7 +7,9 @@ code is read from EDGAR's submissions API (one paced request per issuer CIK; the
 layer, so a stopped run resumes). Last, sample filings are read back from the EDGAR archive and compared with the
 flattened rows.
 
-Everything is fetched, parsed and checked before the clean layer is written: a failure leaves it as it was.
+Everything is fetched, parsed and checked before the clean layer is written: a failure leaves it as it was. Each
+downloaded zip is staged as received under ``raw/.../_incoming/`` (read on the next run instead of downloading again)
+and moves to ``quarter={q}/`` only when the run succeeds.
 
 Counts written to the manifest's ``anomalies`` (non-zero is for a person to read, not a failure):
 - ``<table>_dup_keys_within_quarter``: rows sharing a unique key inside one quarter;
@@ -233,8 +235,11 @@ def ingest_sec_insider(
             missing_tail: list[str] = []
             for i, q in enumerate(wanted):
                 stored = raw_root / f"quarter={q}" / sec.file_name(q)
+                staged = raw_root / "_incoming" / sec.file_name(q)
                 if stored.exists():
                     blob, url = stored.read_bytes(), "raw layer"
+                elif staged.exists():
+                    blob, url = staged.read_bytes(), "staged download"
                 else:
                     got = fetch_quarter(q)
                     if got is None:
@@ -243,6 +248,9 @@ def ingest_sec_insider(
                             continue
                         raise RuntimeError(f"{q} is not posted at any SEC location")
                     blob, url = got
+                    # staged as received, so a run stopped later (SIC lookup, read-back) does not download it again
+                    staged.parent.mkdir(parents=True, exist_ok=True)
+                    staged.write_bytes(blob)
                 frames, bad = sec.parse_quarter(blob)
                 for k, v in bad.items():
                     anomalies[f"unparseable.{k}"] = (
@@ -305,6 +313,9 @@ def ingest_sec_insider(
                 out.parent.mkdir(parents=True, exist_ok=True)
                 if not out.exists() or out.read_bytes() != blob:
                     out.write_bytes(blob)
+                staged = raw_root / "_incoming" / sec.file_name(q)
+                if staged.exists():
+                    staged.unlink()  # our own staging copy, now in quarter={q}
             for t, f in tables.items():
                 for q, part in f.groupby("quarter"):
                     out = clean_root / f"table={t.lower()}" / f"quarter={q}"

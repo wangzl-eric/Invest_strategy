@@ -245,6 +245,22 @@ def test_parse_quarter_types_dates_and_drops_owner_details():
     assert bad == {}
 
 
+def test_flags_are_normalised_and_odd_values_counted():
+    blob = _quarter_zip("0000000000-061", "15-FEB-2006")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(blob)) as src, zipfile.ZipFile(buf, "w") as z:
+        for n in src.namelist():
+            text = src.read(n).decode()
+            if n == "SUBMISSION.tsv":
+                rows = text.strip().split("\n")
+                flags = ["AFF10B5ONE", "true", "maybe"]
+                text = "\n".join(r + "\t" + f for r, f in zip(rows, flags)) + "\n"
+            z.writestr(n, text)
+    frames, bad = sec.parse_quarter(buf.getvalue())
+    assert frames["SUBMISSION"]["aff10b5one"].tolist() == ["1", ""]
+    assert bad == {"SUBMISSION.AFF10B5ONE": 1}
+
+
 def test_unparseable_dates_are_counted_not_dropped():
     blob = _quarter_zip("0000000000-061", "31-FOO-2006")
     frames, bad = sec.parse_quarter(blob)
@@ -372,6 +388,27 @@ def test_a_missing_middle_quarter_fails_and_writes_nothing(settings):
     assert not list(clean.glob("table=*"))
     raw = settings.data_lake_root / "raw/official/positions/sec_insider/native"
     assert not list(raw.glob("quarter=*"))
+    # the downloads before the failure are staged, and a rerun reads them instead of fetching again
+    assert sorted(p.name for p in (raw / "_incoming").iterdir()) == [
+        "2006q1_form345.zip"
+    ]
+    fetched = []
+
+    def fetch(q):
+        fetched.append(q)
+        return _fetch_quarter({"2006q1", "2006q2"})(q)
+
+    m = ing.ingest_sec_insider(
+        fetch_quarter=fetch,
+        fetch_issuer=_fetch_issuer,
+        fetch_original=_fetch_original(),
+        settings=settings,
+        first="2006q1",
+        last="2006q2",
+    )
+    assert m.status == "success" and fetched == ["2006q2"]
+    assert not list((raw / "_incoming").iterdir())
+    assert (raw / "quarter=2006q1" / "2006q1_form345.zip").exists()
 
 
 def test_issuer_cache_resumes(tmp_path):

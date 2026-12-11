@@ -61,7 +61,7 @@ TABLES: dict[str, list[str]] = {
         "DATE_OF_ORIG_SUB",
         "NO_SECURITIES_OWNED",
         "NOT_SUBJECT_SEC16",
-        "FORM3_HOLDING_REPORTED",
+        "FORM3_HOLDINGS_REPORTED",
         "FORM4_TRANS_REPORTED",
         "DOCUMENT_TYPE",
         "ISSUERCIK",
@@ -102,6 +102,8 @@ KEYS = {
 }
 #: columns that must be present in the published file (AFF10B5ONE exists only in the 2023+ files)
 OPTIONAL = {"AFF10B5ONE"}
+#: other spellings of a column seen in the published files, mapped to the name kept
+ALIASES = {"FORM3_HOLDING_REPORTED": "FORM3_HOLDINGS_REPORTED"}
 DATE_COLUMNS = {
     "FILING_DATE",
     "PERIOD_OF_REPORT",
@@ -109,6 +111,9 @@ DATE_COLUMNS = {
     "TRANS_DATE",
     "DEEMED_EXECUTION_DATE",
 }
+#: yes/no flags, published as 1/0 or true/false (both in the same 2026 file): kept as "1", "0" or "" (not reported)
+FLAG_COLUMNS = {"AFF10B5ONE"}
+FLAG_VALUES = {"1": "1", "TRUE": "1", "0": "0", "FALSE": "0", "": ""}
 NUMBER_COLUMNS = {
     "NONDERIV_TRANS_SK",
     "TRANS_SHARES",
@@ -283,7 +288,9 @@ def parse_quarter(blob: bytes) -> tuple[dict[str, pd.DataFrame], dict[str, int]]
                 encoding="utf-8",
                 on_bad_lines="error",
             )
-            raw.columns = [c.strip().upper() for c in raw.columns]
+            raw.columns = [
+                ALIASES.get(c.strip().upper(), c.strip().upper()) for c in raw.columns
+            ]
             missing = [c for c in cols if c not in raw.columns and c not in OPTIONAL]
             if missing:
                 raise ValueError(f"{table} lacks columns {missing}")
@@ -296,6 +303,9 @@ def parse_quarter(blob: bytes) -> tuple[dict[str, pd.DataFrame], dict[str, int]]
                 )
                 if c in DATE_COLUMNS:
                     out[c], n = parse_dates(col)
+                elif c in FLAG_COLUMNS:
+                    out[c] = col.str.upper().map(FLAG_VALUES).fillna("")
+                    n = int((~col.str.upper().isin(FLAG_VALUES)).sum())
                 elif c in NUMBER_COLUMNS:
                     num = pd.to_numeric(col.replace({"": None}), errors="coerce")
                     n = int(((col != "") & num.isna()).sum())
