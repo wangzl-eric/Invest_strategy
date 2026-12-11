@@ -146,6 +146,29 @@ explain 12% of it); month-end values; the 20 roots; and as host, the base book's
 - *One sign:* the lean is positive in 19 of 20 roots; the card's sort, long the most short-hedged, is on average long
   metals and livestock and short energy.
 
+### Baselines the idea would be judged against (DX113)
+
+Not the idea's return curve: that comes only with a recorded test, and the lead's decision plans none (screen 0.059,
+conditional test 0.125, both under 0.20). Two baselines, no score used ([baseline.py](baseline.py) →
+[baseline.json](baseline.json)): the 20 roots held at a fixed 1/20 each with collateral at the T-bill, standing in for
+the base book's commodity sleeve (no recorded run yet), and 60/40 SPY/IEF (DX107's benchmark). Validation is shaded.
+
+![baselines](eda_assets/baseline_curve.png)
+
+| baseline | period | CAGR | vol | Sharpe vs cash | max drawdown | Calmar | worst leg |
+|---|---|---|---|---|---|---|---|
+| 20 roots, equal weight | full 2010-06 to 2025-09 | 4.1% | 13.7% | 0.26 | -49.8% | 0.08 | 2011-04-25 → 2020-04-21 -49.8% (back 2022-01-25) |
+| 20 roots, equal weight | train 2010-06 to 2021-12 | 2.9% | 13.5% | 0.24 | -49.8% | 0.06 | 2011-04-25 → 2020-04-21 -49.8% (back not by 2025-09) |
+| 20 roots, equal weight | validation 2022-01 to 2025-09 | 7.9% | 14.4% | 0.30 | -17.8% | 0.44 | 2022-06-08 → 2023-05-31 -17.8% (back 2025-06-15) |
+| 60/40 SPY/IEF | full 2010-06 to 2025-09 | 10.0% | 9.8% | 0.88 | -21.3% | 0.47 | 2021-12-27 → 2022-10-14 -21.3% (back 2024-02-23) |
+| 60/40 SPY/IEF | train 2010-06 to 2021-12 | 11.4% | 9.2% | 1.17 | -18.9% | 0.60 | 2020-02-19 → 2020-03-23 -18.9% (back 2020-06-08) |
+| 60/40 SPY/IEF | validation 2022-01 to 2025-09 | 5.9% | 11.7% | 0.21 | -20.9% | 0.28 | 2022-01-03 → 2022-10-14 -20.9% (back 2024-02-22) |
+
+Monthly correlation of the two: 0.363. Data note (observed, not tested): the futures calendar carries
+796 Sunday-dated sessions and 214 Fridays (Monday 720, Thursday 770), so its daily
+dates do not line up with the ETF calendar; the two are compared on calendar months, and each series is annualised on
+its own sessions per year.
+
 ## 7. Predictive looks
 
 Predictive looks: 0
@@ -159,7 +182,7 @@ most 0.77; a look could not tell it from zero, and it would add a row to family 
 Recommendation: conditioner
 Reason: The positions support the chain (producers and merchants net short in 19 of 20 roots, managed money and swap dealers taking a median 94% of their weekly changes) and the lean is not the carry or momentum rank (together 18% of its ranks), but at 7.96 effective bets the card's sort reads a screen pass probability of 0.059 under rule set 3 (0.175 even at the papers' IC of 0.03) and two-thirds of its rank variance is a fixed ordering of roots, so by the plan's rule it stays an input to the base book's commodity sleeve, with no test until a conditional power read reaches 0.20 (0.125 now).
 Concluded: 2026-12-12
-Lead decision: pending
+Lead decision: conditioner (lead, 2026-12-12 01:10 SGT). Verbatim: 「IDEA-061 留作条件因子（conditioner），作为底仓商品袖的研究输入，不写 spec、不占试验（筛选功效 0.059、条件检验 0.125，都低于 0.20）；卡片 blocked by 保留"约 1990 年起 25 个以上商品的日度链"。」
 
 ## Post hoc (added after the data run; not in the plan, decides nothing)
 
