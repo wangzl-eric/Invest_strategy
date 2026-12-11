@@ -120,4 +120,6 @@ None was declared (plan §4): no candidate look reached power 0.20 at the writte
 Recommendation: close
 Reason: The who and pressure links hold: index option users are standing put buyers, and their demand moves skew. The trace link fails on all eight measures: none alarms before both the spot fall and the vol alarm in most of the ten SPY falls (best 4 of 10) or the ten IEF falls (best 5 of 10), each about where randomly shifted alarms land, while the VIX alarm itself comes before a 5% fall in 10 of 10. With power 0.023 at the written prior and a frozen CME history, there is nothing to spec.
 Concluded: 2026-12-12
-Lead decision: pending
+Lead decision: close (lead, 2026-12-12)
+
+The lead's words, 2026-12-12 01:10 SGT: "IDEA-088 关闭（close）。理由：8 个测度最好 4/10 次领先，随机平移的报警也有 3.5–5.2/10；功效 0.023，远低于 0.20；不写 spec、不占试验。"

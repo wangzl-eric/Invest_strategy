@@ -52,7 +52,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do the ES and OZB option chains (skew, put/call open interest and volume, out-of-the-money put share, the 30/90 vol ratio) alarm before the spot fall and before VIX, fall by fall since 2010, and is that more than VIX and realized vol already say?
 - **Verdict**: close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior
-- **Next step**: the lead decides on the recommendation (close); a longer history (the free Cboe SKEW and put/call ratios, owner yes pending) would be a new card
+- **Next step**: closed by the lead on 2026-12-12 (lead decision close, eda.md section 8); no spec and no trial
 
 | Input | From | Check |
 |---|---|---|
