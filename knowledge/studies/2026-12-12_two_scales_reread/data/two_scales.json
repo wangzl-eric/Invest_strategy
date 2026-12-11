@@ -1,0 +1,281 @@
+{
+ "sources": {
+  "rp_trend_book_v1, gross up to 1.5 (current manifest)": "run d8cba4eb (the pool's latest run), net",
+  "rp_trend_book_v1, gross up to 1.0 (declared variant)": "run cc1feaca (recorded run), net",
+  "sector_rotation_v1": "run 0f63c0e1 (the pool's latest run), net",
+  "vol_conditioned_reversal_v1": "run 20d2ae78 (newest recorded run; no pool entry), net",
+  "G55 primary: tsmom at full size": "G55 daily file (l_cash), book return",
+  "G55 cash label: M1 logistic": "G55 daily file (l_cash), book return",
+  "G55 cash label: M1+M2 logistic": "G55 daily file (l_cash), book return",
+  "G55 cash label: M1 HGB": "G55 daily file (l_cash), book return",
+  "G55 cash label: M1+M2 HGB": "G55 daily file (l_cash), book return",
+  "G55 drift label: M1 logistic": "G55 daily file (l_drift), book return",
+  "G55 drift label: M1+M2 logistic": "G55 daily file (l_drift), book return",
+  "G55 drift label: M1 HGB": "G55 daily file (l_drift), book return",
+  "G55 drift label: M1+M2 HGB": "G55 daily file (l_drift), book return"
+ },
+ "rows": {
+  "rp_trend_book_v1, gross up to 1.5 (current manifest)": {
+   "from": "2005-09-01",
+   "to": "2025-03-25",
+   "days": 4921,
+   "vol": 0.0248,
+   "sharpe": 0.52,
+   "spy_beta": 0.02,
+   "vol10_k": 4.03,
+   "vol10_excess": 0.0488,
+   "vol10_maxdd": -0.2594,
+   "vol10_calmar": 0.25,
+   "dd10_k": 1.44,
+   "dd10_excess": 0.0184,
+   "same_days": {
+    "60/40": 0.0195,
+    "SPY": 0.0171
+   }
+  },
+  "rp_trend_book_v1, gross up to 1.0 (declared variant)": {
+   "from": "2005-09-01",
+   "to": "2025-03-25",
+   "days": 4921,
+   "vol": 0.0177,
+   "sharpe": 0.48,
+   "spy_beta": 0.01,
+   "vol10_k": 5.63,
+   "vol10_excess": 0.0441,
+   "vol10_maxdd": -0.2574,
+   "vol10_calmar": 0.23,
+   "dd10_k": 2.03,
+   "dd10_excess": 0.0169,
+   "same_days": {
+    "60/40": 0.0195,
+    "SPY": 0.0171
+   }
+  },
+  "sector_rotation_v1": {
+   "from": "2012-08-01",
+   "to": "2025-09-30",
+   "days": 3310,
+   "vol": 0.1595,
+   "sharpe": 0.74,
+   "spy_beta": 0.91,
+   "vol10_k": 0.63,
+   "vol10_excess": 0.0725,
+   "vol10_maxdd": -0.2314,
+   "vol10_calmar": 0.38,
+   "dd10_k": 0.26,
+   "dd10_excess": 0.0307,
+   "same_days": {
+    "60/40": 0.0377,
+    "SPY": 0.0373
+   }
+  },
+  "vol_conditioned_reversal_v1": {
+   "from": "1999-05-03",
+   "to": "2025-03-25",
+   "days": 6515,
+   "vol": 0.0473,
+   "sharpe": -0.3,
+   "spy_beta": 0.05,
+   "vol10_k": 2.12,
+   "vol10_excess": -0.0349,
+   "vol10_maxdd": -0.468,
+   "vol10_calmar": -0.03,
+   "dd10_k": 0.52,
+   "dd10_excess": -0.0077,
+   "same_days": {
+    "60/40": 0.0205,
+    "SPY": 0.0174
+   }
+  },
+  "G55 primary: tsmom at full size": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.1439,
+   "sharpe": 0.04,
+   "spy_beta": -0.26,
+   "vol10_k": 0.69,
+   "vol10_excess": -0.0012,
+   "vol10_maxdd": -0.3573,
+   "vol10_calmar": 0.03,
+   "dd10_k": 0.18,
+   "dd10_excess": 0.0007,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "G55 cash label: M1 logistic": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.0987,
+   "sharpe": -0.43,
+   "spy_beta": 0.22,
+   "vol10_k": 1.01,
+   "vol10_excess": -0.0475,
+   "vol10_maxdd": -0.6905,
+   "vol10_calmar": -0.05,
+   "dd10_k": 0.15,
+   "dd10_excess": -0.0067,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "G55 cash label: M1+M2 logistic": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.0187,
+   "sharpe": -0.17,
+   "spy_beta": 0.04,
+   "vol10_k": 5.35,
+   "vol10_excess": -0.0223,
+   "vol10_maxdd": -0.5363,
+   "vol10_calmar": -0.02,
+   "dd10_k": 1.14,
+   "dd10_excess": -0.0039,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "G55 cash label: M1 HGB": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.0987,
+   "sharpe": -0.26,
+   "spy_beta": 0.17,
+   "vol10_k": 1.01,
+   "vol10_excess": -0.0304,
+   "vol10_maxdd": -0.5016,
+   "vol10_calmar": -0.04,
+   "dd10_k": 0.23,
+   "dd10_excess": -0.0062,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "G55 cash label: M1+M2 HGB": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.0328,
+   "sharpe": -0.2,
+   "spy_beta": 0.08,
+   "vol10_k": 3.05,
+   "vol10_excess": -0.0253,
+   "vol10_maxdd": -0.4467,
+   "vol10_calmar": -0.03,
+   "dd10_k": 0.76,
+   "dd10_excess": -0.0054,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "G55 drift label: M1 logistic": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.0999,
+   "sharpe": -0.52,
+   "spy_beta": 0.12,
+   "vol10_k": 1.0,
+   "vol10_excess": -0.0557,
+   "vol10_maxdd": -0.708,
+   "vol10_calmar": -0.06,
+   "dd10_k": 0.14,
+   "dd10_excess": -0.0071,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "G55 drift label: M1+M2 logistic": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.0092,
+   "sharpe": -0.76,
+   "spy_beta": 0.01,
+   "vol10_k": 10.92,
+   "vol10_excess": -0.0791,
+   "vol10_maxdd": -0.7789,
+   "vol10_calmar": -0.09,
+   "dd10_k": 1.32,
+   "dd10_excess": -0.0093,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "G55 drift label: M1 HGB": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.0993,
+   "sharpe": -0.58,
+   "spy_beta": 0.07,
+   "vol10_k": 1.01,
+   "vol10_excess": -0.0613,
+   "vol10_maxdd": -0.6253,
+   "vol10_calmar": -0.08,
+   "dd10_k": 0.17,
+   "dd10_excess": -0.0097,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "G55 drift label: M1+M2 HGB": {
+   "from": "2006-01-04",
+   "to": "2021-12-31",
+   "days": 4027,
+   "vol": 0.0314,
+   "sharpe": -0.42,
+   "spy_beta": 0.06,
+   "vol10_k": 3.18,
+   "vol10_excess": -0.046,
+   "vol10_maxdd": -0.5318,
+   "vol10_calmar": -0.07,
+   "dd10_k": 0.72,
+   "dd10_excess": -0.0096,
+   "same_days": {
+    "60/40": 0.0237,
+    "SPY": 0.0189
+   }
+  },
+  "60/40 (baseline)": {
+   "from": "2002-08-02",
+   "to": "2025-09-30",
+   "days": 5828,
+   "vol": 0.1064,
+   "sharpe": 0.66,
+   "spy_beta": 0.54,
+   "vol10_k": 0.94,
+   "vol10_excess": 0.0642,
+   "vol10_maxdd": -0.3081,
+   "vol10_calmar": 0.26,
+   "dd10_k": 0.3,
+   "dd10_excess": 0.0213
+  },
+  "SPY (baseline)": {
+   "from": "2002-07-31",
+   "to": "2025-09-30",
+   "days": 5830,
+   "vol": 0.1897,
+   "sharpe": 0.56,
+   "spy_beta": 1.0,
+   "vol10_k": 0.53,
+   "vol10_excess": 0.0532,
+   "vol10_maxdd": -0.3211,
+   "vol10_calmar": 0.22,
+   "dd10_k": 0.17,
+   "dd10_excess": 0.0181
+  }
+ }
+}
