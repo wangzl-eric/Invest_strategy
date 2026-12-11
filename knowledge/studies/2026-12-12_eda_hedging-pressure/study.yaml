@@ -1,0 +1,28 @@
+id: 2026-12-12_eda_hedging-pressure
+date: 2026-12-12
+title: "EDA: IDEA-061 hedging pressure across the CME commodity futures"
+question: "Does the IDEA-061 chain (producers and merchants net short, speculators and swap dealers paid to hold the long, a lean that is not carry or momentum read again) hold across the 20 CME commodity roots, and is the cross-section broad enough for a ranked test?"
+status: active
+kind: eda
+card: IDEA-061
+data_cutoff: 2025-09-30
+inputs:
+  - name: CFTC Commitments of Traders, futures only (disaggregated, legacy; financial for the breadth count), weekly
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+  - name: CME daily futures chain, 8 of the 20 roots (CL NG GC SI HG ZC ZS ZW) and ES
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CME daily futures chain, 12 of the 20 roots (HO RB BZ PL PA ZM ZL ZO ZR LE HE GF), KE for the breadth count
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: ICE US softs (CC KC SB CT), breadth count only
+    dataset: databento/futures_bars/ice/1d
+    check: signed-off
+  - name: regime states equity_bear, dollar_rally, post_2021, vol_spike, high_vol
+    source: alpha_research/signals/regimes.py
+    check: unverified
+report: eda_plan.md
+ideas: [IDEA-061]
+verdict: ""
+next_step: "plan committed and pushed (G103); run the checks and panels, then write eda.md"
