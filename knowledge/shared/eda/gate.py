@@ -10,8 +10,13 @@ method cards are exempt, owner DX42):
 
 1. the card has an ``*eda:*`` line linking ``../studies/<folder>/``; the folder exists with
    ``study.yaml`` ``kind: eda`` and ``card`` = this card;
-2. ``eda_plan.md`` was committed before ``eda.md`` (plan first, data second), and
-   ``eda.md`` before the spec;
+2. ``eda_plan.md`` was committed before the data run (plan first, data second), and the
+   data run before the spec. The data run is the first commit of ``eda_results.json`` (what
+   ``eda run`` writes), or of ``eda.md`` in a folder without one: since G7 ``eda new``
+   scaffolds ``eda.md`` with the plan, so ``eda.md``'s first commit no longer marks the data;
+2b. a concluded ``eda.md`` (a ``Concluded:`` date) has its implication table filled, not the
+   placeholder of the template (G7, PP-140: ``eda fill <folder>`` writes it from the saved
+   results);
 3. the plan's implication table covers who / pressure / trace / returns, and has at least as
    many ``failure:`` rows as the card's thesis lists failure conditions; it says for P2, P3,
    P5 and P6 whether each is used;
@@ -39,7 +44,13 @@ from knowledge.shared.eda.predictive import (
     card_looks,
     late_looks,
 )
-from knowledge.shared.eda.report import plan_rows
+from knowledge.shared.eda.report import (
+    PLACEHOLDER,
+    RESULTS_FILE,
+    is_concluded,
+    plan_rows,
+    table_unfilled,
+)
 
 REPO = Path(__file__).resolve().parents[3]
 IDEAS = REPO / "knowledge" / "reports" / "IDEAS.md"
@@ -137,16 +148,22 @@ def gate(
         if not f.exists():
             add("hold", f"{f.relative_to(REPO)} is missing")
     if plan.exists() and md.exists():
-        cp, cm = first_commit(plan), first_commit(md)
+        results = folder / RESULTS_FILE
+        data = results if results.exists() else md
+        cp, cm = first_commit(plan), first_commit(data)
         if not cp or not cm:
-            add("hold", "eda_plan.md and eda.md must both be committed")
+            add("hold", f"eda_plan.md and {data.name} must both be committed")
         elif not is_ancestor(cp, cm):
             add(
                 "hold",
-                f"eda_plan.md ({cp[:8]}) was not committed before eda.md ({cm[:8]})",
+                f"eda_plan.md ({cp[:8]}) was not committed before the data run "
+                f"({data.name} {cm[:8]})",
             )
         else:
-            add("ok", f"plan {cp[:8]} committed before summary {cm[:8]}")
+            add(
+                "ok",
+                f"plan {cp[:8]} committed before the data run ({data.name} {cm[:8]})",
+            )
         if spec_path and cm:
             cs = _git("log", "-1", "--format=%H", "--", str(spec_path))
             if not cs:
@@ -154,10 +171,18 @@ def gate(
             elif not (cm == cs or is_ancestor(cm, cs)):
                 add(
                     "hold",
-                    f"eda.md ({cm[:8]}) was not committed before the spec ({cs[:8]})",
+                    f"the data run ({data.name} {cm[:8]}) was not committed before the spec ({cs[:8]})",
                 )
             else:
-                add("ok", f"eda.md committed before the spec ({cs[:8]})")
+                add("ok", f"the data run committed before the spec ({cs[:8]})")
+    if md.exists():
+        text = md.read_text()
+        if is_concluded(text) and table_unfilled(text):
+            add(
+                "hold",
+                f"eda.md is concluded but section 2 still holds the placeholder {PLACEHOLDER!r}: "
+                f"python -m knowledge.shared.eda fill {folder.relative_to(REPO)}",
+            )
 
     if plan.exists():
         rows = plan_rows(plan)

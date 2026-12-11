@@ -2,7 +2,8 @@
 
     python -m knowledge.shared.eda new IDEA-0NN --slug <topic> [--title ...]   # new EDA folder
     python -m knowledge.shared.eda run <folder>              # run the card's checks → eda_results.json + eda.md table
-    python -m knowledge.shared.eda summary <folder> IDEA-0NN # write eda.md from the template (after the run)
+    python -m knowledge.shared.eda summary <folder> IDEA-0NN # eda.md from the template if missing, table from saved results
+    python -m knowledge.shared.eda fill <folder>             # eda.md section 2 table from eda_results.json (no check re-run)
     python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]   # spec-check item 7 (exit 1 on hold)
     python -m knowledge.shared.eda looks IDEA-0NN            # P7 looks the ledger holds for a card
     python -m knowledge.shared.eda verify-events             # event anchors vs SPY / TLT / USO moves
@@ -40,6 +41,8 @@ def main(argv=None) -> int:
     p.add_argument("folder", type=Path)
     p.add_argument("card")
     p.add_argument("--title", default="")
+    p = sub.add_parser("fill")
+    p.add_argument("folder", type=Path)
     p = sub.add_parser("check")
     p.add_argument("card")
     p.add_argument("--spec", type=Path)
@@ -73,6 +76,15 @@ def main(argv=None) -> int:
         from knowledge.shared.eda.scaffold import write_summary_template
 
         print(write_summary_template(a.folder, a.card, a.title))
+        return 0
+    if a.cmd == "fill":
+        from knowledge.shared.eda.report import FillError, fill_table
+
+        try:
+            print(f"wrote the table of {fill_table(a.folder)} from the saved results")
+        except FillError as exc:
+            print(f"cannot fill: {exc}", file=sys.stderr)
+            return 1
         return 0
     if a.cmd == "check":
         from knowledge.shared.eda.gate import gate

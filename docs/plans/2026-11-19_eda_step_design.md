@@ -176,9 +176,9 @@ study.yaml        # 现有登记表格式，另加 kind: eda 和 card: IDEA-0NN
 eda_plan.md       # 先提交：经济链条、推论表（§3a）、选了哪些标准面板及不选的理由、P7 计划
 checks.py         # 这张卡片的定制分析（@eda_check）
 eda.ipynb         # `python -m knowledge.shared.eda new` 生成的 notebook（不叫 notebook.ipynb：那个名字归 research pack 的 pre-commit 检查）
-eda_results.json  # `python -m knowledge.shared.eda run` 写出的推论表结果
+eda_results.json  # `python -m knowledge.shared.eda run` 写出的推论表结果；`eda fill` 从它重写 eda.md 第 2 节的表，不重跑检查（G7）
 p7_looks.json     # 只有用了 P7 时才有：每次预测性查看一行，和账本一一对应
-eda.md            # 后提交：一页摘要（格式如下）
+eda.md            # 一页摘要（格式如下）。2026-12-11 起（G7）`eda new` 就生成带表格标记的模板，`eda run` 与 `eda summary` 先后顺序都会填上表
 ```
 
 `eda.md` 的格式（遵循 DX35：先讲经济逻辑，再讲数字）：
@@ -196,7 +196,7 @@ eda.md            # 后提交：一页摘要（格式如下）
 ## 6. 强制方式
 
 - 适用范围：**上线以后新建的 alpha 和 conditioner 卡片**。已经在队列里的旧卡片不追溯；method 卡片不需要。
-- `spec-check` 增加第 7 项 **`eda`**：卡片有 `*eda:*` 链接；`eda_plan.md` 的提交早于 `eda.md` 的提交（先写后跑），`eda.md` 的提交又早于 spec；经济链条的每一环和每个失效条件至少有一条推论；第 7 节记录的预测性查看次数和 ledger 一致，并且已经计入 spec 的 n_trials 下限。任何一条不满足就 hold。
+- `spec-check` 增加第 7 项 **`eda`**：卡片有 `*eda:*` 链接；`eda_plan.md` 的提交早于数据运行的提交（先写后跑），数据运行的提交又早于 spec（2026-12-11 G7 起：数据运行以 `eda_results.json` 第一次提交为准，没有它时用 `eda.md`，因为 `eda new` 现在和计划一起生成 `eda.md` 模板）；已写 `Concluded:` 日期的 `eda.md` 第 2 节不能还是占位符（G7，PP-140）；经济链条的每一环和每个失效条件至少有一条推论；第 7 节记录的预测性查看次数和 ledger 一致，并且已经计入 spec 的 n_trials 下限。任何一条不满足就 hold。
 - study 登记表检查（pre-commit）校验 `kind: eda` 的文件夹有 `eda.md` 和 `card:`，并且卡片和文件夹互相链接。
 
 ## 7. 自动驾驶
