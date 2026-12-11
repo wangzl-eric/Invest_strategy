@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "spec_path": "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/condition.yaml",
+  "spec_kind": "condition",
+  "spec_id": "cond_trend_gate_6040_equity_leg",
+  "spec_hash": "b536673e126ec06cdb7ec9399ffba979b1a1025b62e8039cfe996d0ada522065",
+  "test": "condition",
+  "scope": null,
+  "n_names": 2,
+  "asset_class": "etf",
+  "universe": "",
+  "universe_note": "",
+  "expected_ic": null,
+  "ic_source": "",
+  "n_trials": 4,
+  "pass_probability": 0.35,
+  "gate_rules": 1,
+  "source": "manual",
+  "method": "manual: lead power has no table for a book condition judged on crisis months; one-sided paired t over n = 27 crisis months of the 60/40 (2003-08 to 2025-09, 19 episodes), pass at BH p <= 0.067 with n_trials 4 (p <= 0.0168, t >= 2.245), noncentral t at d = 0.35 -> 0.350 (0.243 at 19 episodes; upper reading, months in one episode are not independent). d from the IDEA-086 card prior (recorded cond_trend_gate_equity_rp d 0.50, cut for selection and the 60/40's bond cushion), kept by the EDA (knowledge/studies/2026-12-11_eda_trend_gate_6040/eda.md section 6)",
+  "power_table_sha256": "",
+  "written_at": "2026-12-10T21:18:27.112733Z",
+  "written_by": "researcher ml-lit-basis (G98)"
+}

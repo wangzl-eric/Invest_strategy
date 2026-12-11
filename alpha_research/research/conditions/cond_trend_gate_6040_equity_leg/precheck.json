@@ -1,0 +1,71 @@
+{
+  "schema_version": 2,
+  "spec_path": "alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/condition.yaml",
+  "spec_kind": "condition",
+  "spec_id": "cond_trend_gate_6040_equity_leg",
+  "spec_hash": "b536673e126ec06cdb7ec9399ffba979b1a1025b62e8039cfe996d0ada522065",
+  "spec_sha256": "3321ee11226b06eff2fd4daa130b426a32ce5e93199191b45adfd0f6c162c803",
+  "n_trials": 4,
+  "commit": "9efb349fa5c48fd4dda2fe48ac475fe0c4393577",
+  "pushed": true,
+  "checker_session": "spec-check-a472e94a-8ca",
+  "checked_at": "2026-12-10T21:23:14+00:00",
+  "status": "clear",
+  "findings": [
+    {
+      "item": "look_ahead",
+      "result": "ok",
+      "detail": "X = ewmac_multi + breakout_multi (alpha_research/signals/library/trend.py:62,73), both registered @signal (signals list). Only EWMs and trailing rolling max/min on the bundle's tr_index; no shift(-k), centred window, bfill or full-sample fit; scores returned unshifted. ew_z (alpha_research/portfolio/combine.py:24-34) divides by an expanding pooled mean |score| (rows <= t); gate_from (condition.py:325) is pointwise; book_weights applies the gate on rebalance rows unshifted (condition.py:484-517), the engine shifts. No conditioner inputs beyond the bundle; DTB3 (cash leg) has a 1-day lag in quant_data/pit.py:91. pytest tests/unit/test_signals_truncation.py -k 'ewmac_multi or breakout_multi': 6 passed (the exit 1 is the repo's coverage floor on a -k subset, not a test failure); test_signals_condition.py also covers book_weights and gated_instruments truncation (lines 182, 385). example_params use short speeds ([2,4], [10,20]) but run the same per-speed functions as the spec's params."
+    },
+    {
+      "item": "n_trials",
+      "result": "ok",
+      "detail": "Header (condition.yaml:12-13) names 4 counted items, 1+1+1+1 = 4 = declared n_trials: this spec, P7-1 (ledger id 47, ts_momentum, EDA_LOOK p 0.79), the choice of the two-signal gate after IDEA-037's three screens, and the narrowing to the equity leg chosen after P7-1 (the unwritten two-leg spec of the card). eda check confirms n_trials 4 >= 1 P7 look + 1. BH arithmetic checked against ledger.bh_adjust: family balanced_6040 holds cond_sbcorr_gate_6040_bond_leg (p 0.0666) + this spec, padded to 4 with p = 1, so pass needs 4p <= 0.067, p <= 0.0168 \u2014 matches prior.json."
+    },
+    {
+      "item": "n_trials",
+      "result": "note",
+      "detail": "This X has two recorded uses on other books that the floor counts as one selection item, not one each: cond_trend_gate_equity_rp (PASS, BH p 0.027, family equity_risk_parity) and the Track A overlay on a multi-asset risk-parity core (results.md, PR #55); plus the three IDEA-037 screens in ts_momentum. The header names them explicitly (not silent), and the prior is cut for the selection, but the X was chosen because it passed elsewhere."
+    },
+    {
+      "item": "thesis_match",
+      "result": "ok",
+      "detail": "Condition specs carry no primary_horizon; the monthly crisis-month test fits a thesis about slow bears that run for months. Scope: a time-series gate on when to hold SPY, correct for the claim. Universe SPY/IEF with cash SGOV/BIL, all ETFs in the lake, card tradable via etf. Sign: rule scale floor 0 cap 2 -> gate = clip(z,0,2)/2, higher trend = more SPY; the thesis predicts gated > vol-matched ungated in crisis months, i.e. a positive primary delta, which is what the test requires. Baseline: a conditional test is judged against the ungated book de-levered to equal vol, not must_beat_baselines. A read-only static check (SPY held at the gate's mean 0.49 x 0.6, IEF 0.4, rest cash; no gate timing, data to 2025-09-30) against the vol-matched 60/40 gives crisis-month delta -0.08%/month, t -0.74 over the same 27 months, so the gate's lower average equity share alone does not hand it a positive delta."
+    },
+    {
+      "item": "thesis_match",
+      "result": "note",
+      "detail": "The card's sketch compares against the ungated book matched to the same volatility AND the same SPY beta; the spec gates only on the vol-matched comparison and keeps the same-beta comparison as display (header lines 14-16). That is allowed by the test design but means a PASS is not yet a beta-matched result."
+    },
+    {
+      "item": "prior_power",
+      "result": "ok",
+      "detail": "Effect: d 0.35 (range 0.20-0.50) in the spec description and prior.json (committed with the spec, 9efb349); source: cond_trend_gate_equity_rp read t 2.53 over 26 crisis months, d 0.50, cut for selection, overlapping window and the 60/40's bond cushion (IDEA-086 card triage; EDA section 6). Power recomputed: one-sided paired t, BH line p <= 0.067/4 = 0.01675; n 27 -> t_crit 2.245, noncentral t power 0.350; n 19 episodes -> t_crit 2.302, power 0.243. Matches the spec and prior.json."
+    },
+    {
+      "item": "prior_power",
+      "result": "note",
+      "detail": "The spec has no '# Prior:' / '# Power:' header lines and no preregistration.md; the effect's source sits in prior.json and the card, not in the spec text. Power at the episode count (0.243) is below ~30%; months within one episode are not independent, so 0.350 is an upper reading."
+    },
+    {
+      "item": "live_sources",
+      "result": "ok",
+      "detail": "SPY, IEF, SGOV, BIL: yfinance/bars/etf_us/1d, live (last ingest 2026-11-29, sessions to 2026-11-27, verify WARN no FAIL 2026-11-29, owner sign-off WARN 2026-11-18); ret_total depends on yfinance/corporate_actions/etf_us/1d, signed off WARN 2026-12-11. Open issues ETF-KI-2/3/5/6 name other funds (CPER, splits in COPX, EEM, EFA, ...), none of these four; ETF-KI-4 (capital gains inside dividends) is generic. DTB3: fred/macro/global/native, live, WARN signed off 2026-12-01. No input frozen or provisional."
+    },
+    {
+      "item": "committed",
+      "result": "ok",
+      "detail": "git status --porcelain on the spec folder is empty; last commit of condition.yaml 9efb349 (with prior.json), contained in origin/claude/rf-ml-lit-basis-G98-20261211 (pushed). Base is a book (no base signal.yaml). trend.py, condition.py and combine.py are committed and unmodified."
+    },
+    {
+      "item": "eda",
+      "result": "ok",
+      "detail": "python -m knowledge.shared.eda check IDEA-086 --spec <spec>: 'eda OK', 7 ok lines (folder, plan 23ac3aed before summary 780e1a0d, eda.md before the spec 9efb349f, chain + 5 failure rows, 1 P7 look = ledger = p7_looks.json = eda.md, look ends by 2021-12-31, n_trials 4 >= 2). Judgement: the one refuted link (trace_gate_latency) is refuted on the IEF leg only (by_leg SPY undecided, IEF refuted) and P7-1 (bond gate) reads IC -0.07; the spec drops the bond gate, so no refuted link is ignored. Spec matches EDA section 5 (60/40 base of cond_sbcorr_gate_6040_bond_leg, conditioner unchanged, gated_instruments [SPY], crisis_month_mean, 0.10, start 2003-01-01) and the lead's 'narrow' decision; the description quotes section 6 (d 0.35, 0.350, 0.243, n_trials 4). No post-hoc rows in eda_results.json."
+    },
+    {
+      "item": "eda",
+      "result": "note",
+      "detail": "(a) The equity chain is not fully established: trace_crisis_in_episodes is undecided (16/23 = 69.6% vs a 70% line), SPY latency undecided (off before the trough in 3 of 6 fast bears), and vol_spike holds in part. (b) eda.md section 2 still shows the placeholder between the eda-checks markers; the 13 rows sit only in eda_results.json. (c) The EDA built the SPY gate on a SPY+IEF bundle; the run's book_bundle adds SGOV and BIL, which enter ew_z's pooled normaliser. A read-only comparison 2004-05 to 2025-04: correlation 0.998, mean gate 0.502 (run) vs 0.490 (EDA), share fully off 18.2% vs 18.1% \u2014 immaterial, but the gate the trial runs is not byte-identical to the one the EDA described."
+    }
+  ]
+}

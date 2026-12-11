@@ -6,6 +6,9 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
+| [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
+| [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
 | [EDA: ETF distribution-yield carry within asset class (IDEA-083)](2026-12-09_eda_etf_yield_carry/) | 2026-12-09 | complete | 2025-09-30 | [eda.md](2026-12-09_eda_etf_yield_carry/eda.md) | [IDEA-083](../reports/IDEAS.md#idea-083) |
 | [EDA: IDEA-084 insider buying breadth by industry, on US sector and industry ETFs](2026-12-09_eda_idea084_insider_buying_by_industry/) | 2026-12-09 | active | 2025-09-30 | [eda_plan.md](2026-12-09_eda_idea084_insider_buying_by_industry/eda_plan.md) | [IDEA-084](../reports/IDEAS.md#idea-084) |
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
@@ -42,6 +45,48 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: the crash speed picks the hedge (tail-hedge)
+
+`2026-12-11_eda_tail-hedge` · complete · data to 2025-09-30
+
+- **Question**: Which hedge covers which kind of crash of the 60/40 book, and at what cost in normal times: monthly ES puts for fast crashes, the trend state for slow ones?
+- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes, 43% in slow bears, 36% in bond-led months (bond leg 27% of the loss when stock-bond corr is positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
+- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (SPY, IEF, TLT, GLD; total-return index) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED VIXCLS, DTWEXBGS and DTB3 (PIT) | lake `fred/macro/global/native` | signed-off |
+| CME ES futures settles (the options' underlying) | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME end-of-month ES option settles | lake `databento/options_chain/cme_ew/1d` | signed-off |
+| CME quarterly ES option settles | lake `databento/options_chain/cme_es/1d` | signed-off |
+
+## EDA: the trend gates both legs of the 60/40 (tail-hedge)
+
+`2026-12-11_eda_trend_gate_6040` · complete · data to 2025-09-30
+
+- **Question**: Do the 60/40's crisis months sit in persistent declines of the leg that lost, so that a trend gate on each leg (SPY and IEF, each on its own trend) can see them coming?
+- **Verdict**: narrow — the equity half holds (23 of 27 crisis months equity-led; the recorded gate off before the trough in every slow and middle SPY bear); the bond half does not (4 bond-led months; P7-1 IC -0.07, t -0.82; the bond gate removed the cushion in 2015 and 2018-Q4); power 0.350 at n_trials 4
+- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation narrow: the recorded gate on the SPY leg of the 60/40 only, IEF static, a condition spec in the week of 2026-12-14 if a slot is given
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (SPY, IEF, SGOV, BIL; total-return index) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)
+
+`2026-12-11_eda_vol_scale_6040` · complete · data to 2025-09-30
+
+- **Question**: Does scaling the 60/40's SPY leg by its 21-session realized volatility take risk off before the trough of fast crashes, where the trend gate is late, or does it share the trend rule's latency (IDEA-009)?
+- **Verdict**: close — vol clusters (rank corr 0.65) but in the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02) the scale also reached 0.5 only at or after the trough; elsewhere the gate was already out; scale ~ rv_stress (-0.88); power 0.104, no look run
+- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (SPY, IEF, SGOV, BIL; total-return index) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS (PIT; cash, VIX and regime proxies) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: ETF distribution-yield carry within asset class (IDEA-083)
 

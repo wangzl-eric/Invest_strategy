@@ -1,5 +1,14 @@
 # Strategy Tracker
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
+# 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
+# 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
+# 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
+# 2026-12-11: RF-TEAM G96 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-087 (21-session vol scale of the 60/40 SPY leg, cap 1, weekly) and EDA plan before any data; prior d 0.15; manual power 0.104
+# 2026-12-11: UP-21 follow-up G7 (PP-018, PP-140) — `eda fill` writes the eda.md table from saved results (no check re-run); `eda run` / `eda summary` order no longer matters; `eda new` scaffolds eda.md; `eda check` holds a concluded EDA whose table is the placeholder; IDEA-075 and IDEA-086 EDA tables filled from their saved results
+# 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
+# 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
+# 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
+# 2026-12-11: RF-TEAM G92 (researcher ml-lit-basis, theme tail-hedge, DX104/DX105) — card IDEA-085 (the crash speed picks the hedge: monthly ES puts for fast crashes, the 126-session trend state for slow ones, on the 60/40) and EDA plan committed before any data; prior d 0.25 on crisis months; manual power 0.217
 # 2026-12-09: RF-TEAM G89 (researcher event-flows, theme alt-data, DX101) — card IDEA-084 (insider buying breadth by industry on 23 US sector and industry ETFs) and EDA plan with a fixed SIC map before any data; SEC insider ingest code (connector, pipeline, verifier, tests); no data downloaded yet
 # 2026-12-09: RF-TEAM G88 (researcher ml-lit-basis) — theme etf-yield-carry closed: close memo and share report; IDEA-083 to graveyard
 # 2026-12-09: RF-TEAM G87 (researcher ml-lit-basis, theme etf-yield-carry) — IDEA-083 EDA: coverage holds, ex-dates confirmed; chain holds only in credit (8 funds), refuted in US equity (high yield = low downside beta); power at the prior 0.099 vs baselines, no P7 look; recommend close
@@ -3016,6 +3025,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
 - Status: COMPLETE
 
+### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec
+- DX106 (lead default under DX104, 2026-12-11): a card with role risk from IDEA-063 on needs an EDA before its spec, as alpha and conditioner cards already do (DX42). Tightening only; method cards and other roles stay exempt.
+- The change: `eda_required` in knowledge/shared/eda/gate.py reads the roles from `EDA_ROLES` = alpha, conditioner, risk. It decides `eda check`, the spec-check skill's item 7 and `lead deliverable` at card (EDA plan), eda and spec (lead decision) level.
+- Before/after: the gate on all 85 cards on main, without a spec and with each of the card's specs (117 runs). The only value that changed is IDEA-085's "required" flag (False → True), the only risk card from IDEA-063 on; its status stays ok, because its EDA is concluded and passes (`lead deliverable IDEA-085 --level eda` exits 0). No card newly holds. The five older risk cards (IDEA-008, 009, 011, 048, 057) predate the step and stay exempt.
+- Files modified: knowledge/shared/eda/gate.py, tests/unit/{test_eda_toolkit,test_lead_deliverables}.py, CLAUDE.md, docs/plans/2026-11-19_eda_step_design.md
+- Status: COMPLETE
+
+### 2026-12-11 — UP-21 follow-up G7 (PP-018, PP-140): the EDA table from saved results; a placeholder table holds a concluded EDA
+- The problem: `eda run` wrote the eda.md section 2 table only when eda.md already existed, and `eda summary` wrote the template with the placeholder, so running them as run → summary left the placeholder in place. Filling it meant running the checks again (PP-018, a card's second and last allowed EDA run). Neither `eda check` nor `lead deliverable` noticed (PP-140, G98: IDEA-086 and IDEA-087).
+- The fix (knowledge/shared/eda): `eda fill <folder>` rebuilds the table from eda_results.json and runs no check. The implication text comes from the saved file (runs now save it) or from checks.py's declarations, imported but never called. `eda summary` writes the template only when eda.md is missing, then fills the table from the saved results when it is still the placeholder, so the order of run and summary no longer matters. `eda new` scaffolds eda.md with the markers.
+- Gate: `eda check` holds a concluded eda.md (with a `Concluded:` date) whose section 2 is still the placeholder, and names the `eda fill` command. Rule 2 now times the data run by eda_results.json's first commit (eda.md's when the folder has none), because eda.md now arrives with the plan. On every EDA folder on main the gate reads as before. The only changes were the two placeholder EDAs, which held until filled and pass again after the fill. In the two folders where eda_results.json first landed in a different commit than eda.md (IDEA-071, IDEA-080), it landed earlier, so no spec timing check can turn into a hold.
+- Old EDAs filled from their own eda_results.json (numbers unchanged, no check re-run): IDEA-075 (2026-12-07_eda_idea075_macro_announcement_days), IDEA-086 (2026-12-11_eda_trend_gate_6040).
+- Files modified: knowledge/shared/eda/{report,scaffold,gate,__main__}.py, tests/unit/test_eda_toolkit.py, CLAUDE.md, docs/plans/2026-11-19_eda_step_design.md, the two eda.md files
+- Status: COMPLETE
+
 ### 2026-12-01 — RF-TEAM IDEA-064: card + EDA plan, equity baskets near their 52-week high (researcher etf-theme-xs, plan G2; non-trial)
 - New card IDEA-064 `baskets-near-their-high-keep-rising` (family `xs_momentum`, the family's first card; role alpha; data in_lake; 4/3/5 = 12): rank the theme pool's 77 equity ETFs on as-traded close over the trailing 252-session high; 21-session horizon, monthly rebalance. Thesis: a mispricing — holders anchored to the 52-week high sell into it and hold losers far below it, so basket-wide news is priced slowly (George & Hwang 2004; Grinblatt & Han 2005; Huddart, Lang & Yetman 2009; Li & Yu 2012; Hong, Jordan & Liu 2015). Failure conditions: `bear_rebound`, `low_vol`, `high_vol`, and a speculative rush in a theme (not measurable).
 - Written prior: full in-sample strength 0.035–0.06 (Hong, Jordan & Liu: 0.60% a month on 20 US industries, 1963–2009, as given in a summary of the 2011 working paper; conversion to IC uses our assumed dispersion); after the post-publication fade (McLean & Pontiff 2016) our estimate is 0.015–0.025, central 0.018.
@@ -4327,3 +4351,63 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - IDEA-083 to graveyard; theme.yaml closed; study next_step updated.
 - Files: `alpha_research/research/themes/etf-yield-carry/{theme.yaml, close_memo.md, share_report.md, figures/}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/2026-12-09_eda_etf_yield_carry/study.yaml`, `knowledge/studies/INDEX.md`, this tracker
 - Status: COMPLETE (no trial, no look)
+
+### 2026-12-11 — RF-TEAM G92: card IDEA-085 and EDA plan (researcher ml-lit-basis, theme tail-hedge)
+- New theme tail-hedge (lead, DX104; Lead row DX105) on the owner's "尾部风险更严重" (2026-12-04, PP-118). Card IDEA-085, role `risk`, family `defensive_vol`: hedge the 60/40's equity leg half with monthly ES puts at 95% (priced from CME settles, held to expiry) and half with SPY's 126-session trend state; the crash mix decides the value.
+- Crash catalogue rule fixed before any data: SPY total-return episodes from an all-time high to recovery, depth ≤ −10%, speed = peak-to-trough sessions (fast ≤ 63, middle 64–126, slow > 126), 1993-01 to 2025-09-30.
+- Written prior: standardised crisis-month effect d 0.25 (0.10–0.40), halved from the recorded trend gate (cond_trend_gate_equity_rp, t 2.53 over 26 months). `lead power` does not cover a book test on crisis months, so the read is manual: noncentral t, n 26, BH p ≤ 0.067 with n_trials 3 → 0.217 (0.064 to 0.48); an upper reading because months cluster in episodes.
+- EDA plan: 11 descriptive rows (who, pressure, two trace, two returns, five failure rows: equity_drawdown, bear_rebound, vol_spike, stock_bond_corr_positive, low_vol), P2/P3 used, P5/P6 not; no P7 look planned (the trend leg's return is recorded).
+- Files: `knowledge/reports/IDEAS.md` (IDEA-085; reciprocal edges on IDEA-001, 009, 034, 037, 047), `knowledge/studies/2026-12-11_eda_tail-hedge/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
+- Status: COMPLETE (card level; no data run, no look, no trial)
+
+### 2026-12-11 — RF-TEAM G93: IDEA-085 EDA (researcher ml-lit-basis, theme tail-hedge)
+- Plan committed in f36d25c (G92) before any data. Every row descriptive; no P7 look.
+- Put leg (monthly 95% ES put from CME settles, 182 rolls 2010-07 → 2025-09): payoff 0.34 of premium, −5.0% a year of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95; pays per premium 2.19 in fast, 3.54 middle, 0.81 slow episodes (6 episodes with data).
+- Crash catalogue (SPY TR 1993 → 2025-09, ≤ −10%): 12 episodes, 6 fast, 2 middle, 4 slow. The 60/40's 28 worst months: fast 14%, middle 7%, slow 43%, none 36% (bond-led, 2022+; bond leg 27% of the loss when the stock-bond correlation is positive).
+- Trend latency: 126-session state in time in 4/4 slow and 3/6 fast episodes (undecided by the plan's rule; a tie first scored refuted, corrected before the summary); 63-session state in time 5/6 fast.
+- Yardstick (60/40 with puts on 0.30 of the book, 2010-07 → 2025-09): Sharpe 0.87 vs 0.89, max DD −20.8% vs −18.2% for the vol-matched book, Calmar 0.41 vs 0.49, crisis months −0.24%/mo vs vol-matched (t −2.32); skew better (−0.27 vs −0.38).
+- Power at the measured sample (23 crisis months 2003-08 → 2021-12, 17 episodes): 0.194, under 0.20 (first attempt).
+- Recommendation: close (lead decides). Proposed follow-up: a hedge for slow bears and bond-led months.
+- Files: `knowledge/studies/2026-12-11_eda_tail-hedge/{checks.py, eda.md, eda_results.json, study.yaml, data/panels.json, figures/}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (eda level; no look, no trial)
+
+### 2026-12-11 — RF-TEAM G94: card IDEA-086 and EDA plan (researcher ml-lit-basis, theme tail-hedge)
+- Follow-up named by the lead's close of IDEA-085 (e1767ee): the 60/40's worst months are 43% slow equity bears and 36% bond-led, so gate each leg on its own trend.
+- Card IDEA-086, role `conditioner`, family `ts_momentum`, via `etf`: the conditioner of `cond_trend_gate_equity_rp` unchanged (ewmac_multi + breakout_multi, ew_z, gate = clip(z,0,2)/2) on SPY and IEF of the 60/40. What is new: the 60/40 headline book (about 90% equity risk) with its bond leg on its own trend, read on the vol- and beta-matched yardstick.
+- Written prior d 0.35 (0.20–0.50), cut from the recorded 0.50. Manual power (book condition not in the tables): n 27 crisis months, BH p ≤ 0.067 with n_trials 3 → 0.398.
+- EDA plan: who/pressure/three trace rows, P7-1 (bond gate IC on IEF, train, only if power ≥ 0.20), five failure rows (vol_spike, bear_rebound, rates_falling, rates_rising, choppy). Catalogues fixed before data: SPY ≤ −10%, IEF ≤ −5%.
+- Files: `knowledge/reports/IDEAS.md` (IDEA-086; reciprocal edges on IDEA-001, 009, 037, 085), `knowledge/studies/2026-12-11_eda_trend_gate_6040/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
+- Status: COMPLETE (card level; no data run, no look, no trial)
+
+### 2026-12-11 — RF-TEAM G95: IDEA-086 EDA (researcher ml-lit-basis, theme tail-hedge)
+- Checks on the plan of 23ac3ae. 60/40 crisis months 2003-08..2025-09: 27, 23 equity-led, 4 bond-led (IEF leg lost and carried ≥ 1/3). G93's "36% bond-led" corrected: it was the share outside every ≥10% SPY drawdown.
+- Equity gate (recorded `cond_trend_gate_equity_rp` conditioner on SPY): off before the trough in 4/4 slow, 2/2 middle, 3/6 fast SPY bears. Bond gate on IEF: in time in 9/10 IEF drawdowns, but P7-1 (train, month-ends, h 21) IC −0.070, t −0.82, n 232, ledger id 47; off at the SPY peak in 2015 and 2018-Q4 when IEF then rallied.
+- Gated book holds 42% of the 60/40 on average; both gates off 4.8% of sessions. Power 0.398 (n 27, n_trials 3); 0.350 at n_trials 4 for the narrowed spec.
+- Recommendation: narrow (the gate on the SPY leg only, IEF static). The lead decides.
+- Files: `knowledge/studies/2026-12-11_eda_trend_gate_6040/{checks.py, eda.md, eda_results.json, p7_looks.json, data/panels.json, figures/*.png, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (one P7 look used; no trial)
+
+### 2026-12-11 — RF-TEAM G96: card IDEA-087 and EDA plan (researcher ml-lit-basis, theme tail-hedge)
+- Follow-up named by the lead after G95: the recorded trend gate was still above zero at the trough of 3 of 6 fast SPY crashes.
+- Card IDEA-087, role `conditioner`, family `defensive_vol`, via `etf`: SPY weight × min(1, expanding median of 21-session RV / 21-session RV), weekly, no floor, never levered; alone and on top of the narrowed IDEA-086 gate. Moreira and Muir (2017) basis.
+- What is new against the recorded work: the binary rv_stress gate on equity RP (FAIL, crisis t 0.40), the vol-blend gate on Track A (FAIL), and IDEA-008's sleeve rule are different rules on different books; none scales the 60/40 equity leg continuously.
+- Unit of analysis: crisis months (27 in 19 episodes); fast crashes described, not tested. Written prior d 0.15 (0.05–0.30); manual power 0.104 (n_trials 3). Under 0.20 before any data; P7-1 runs only at ≥ 0.20.
+- EDA plan: the refutable claim is IDEA-009's latency (scale ≤ 0.5 only after the trough in fast crashes), the scale against the trend gate per crash, normal-time cost, four measurable failure rows.
+- Files: `knowledge/reports/IDEAS.md` (IDEA-087; edges on IDEA-008, 009, 022, 047, 048, 086), `knowledge/studies/2026-12-11_eda_vol_scale_6040/{eda_plan.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/tail-hedge/theme.yaml`
+- Status: COMPLETE (card level; no data run, no look, no trial)
+
+### 2026-12-11 — RF-TEAM G97: IDEA-087 EDA (researcher ml-lit-basis, theme tail-hedge)
+- Checks on the plan of 9111342. Who/pressure hold: 23/27 crisis months equity-led; SPY 21-session vol ranks next month's at 0.65.
+- Trace: held weekly scale <= 0.5 before the trough in 3/6 fast (tie, undecided), 0/2 middle, 4/4 slow SPY crashes. In the three fast crashes the IDEA-086 gate missed (1997-02, 1997-10, 2018-02) the scale crossed 0.5 at or after the trough (2018-02: 1.0 at the trough); in 1998, 2020, 2025 the gate was out first or at the same session. Combined exposure at the trough differs from the gate alone by at most 0.11.
+- Scale: mean 0.83, at cap 45% of weeks, SPY-weight turnover 1.26/yr one-way; correlates −0.88 with recorded rv_stress, 0.66 with the trend gate.
+- Power 0.104 (n 27, d 0.15, n_trials 3); combined 0.066; P7-1 not run (run rule).
+- Recommendation: close. The lead decides.
+- Files: `knowledge/studies/2026-12-11_eda_vol_scale_6040/{checks.py, eda.md, eda_results.json, data/panels.json, figures/*.png, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Status: COMPLETE (no look, no trial)
+### 2026-12-11 — RF-TEAM G98: IDEA-086 narrowed spec prepared (researcher ml-lit-basis, theme tail-hedge)
+- `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/condition.yaml` (spec hash b536673e126e): base = the 60/40 of `cond_sbcorr_gate_6040_bond_leg` unchanged; conditioner = `cond_trend_gate_equity_rp`'s unchanged, `gated_instruments: [SPY]`; primary crisis_month_mean, quantile 0.10, start 2003-01-01, `n_trials` 4; thesis with four failure conditions.
+- `prior.json` beside it: manual pass probability 0.350 (n 27, d 0.35, BH p <= 0.067, n_trials 4).
+- No `gate_rules` field: ConditionSpec has none (pydantic would drop it silently); rule sets cover signal screens and pool reviews; prior.json records the default 1.
+- Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
+- Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
+- Status: IN PROGRESS (spec level; trial pending a slot)

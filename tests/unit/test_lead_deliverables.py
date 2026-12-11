@@ -27,7 +27,9 @@ pytestmark = pytest.mark.unit
 FOLDER = "2026-12-01_eda_idea064_test"
 
 
-def _card(n=64, *, power="0.226", extra="", eda=True, status="unvalidated"):
+def _card(
+    n=64, *, power="0.226", extra="", eda=True, status="unvalidated", role="alpha"
+):
     eda_line = (
         f"*eda:* 2026-12-01 · [EDA folder](../studies/{FOLDER.replace('064', f'{n:03d}')}/)"
         f"{extra}\n"
@@ -38,7 +40,7 @@ def _card(n=64, *, power="0.226", extra="", eda=True, status="unvalidated"):
         f"### IDEA-{n:03d} · test-card-{n}\n\n"
         f"`signal` · **status: {status}** · **12/15**\n"
         "*card:* tradable via `etf` · evidence `novel` · family `xs_momentum` · data `in_lake` "
-        "· role `alpha`\n"
+        f"· role `{role}`\n"
         f"{eda_line}"
         "*triage:* **Written prior (DX23).** (1) *Expected effect:* IC 0.018 (a paper). "
         f"(2) *Power:* `python -m alpha_research.lead power` at IC 0.018 → **{power}** on "
@@ -234,6 +236,50 @@ def test_a_spec_needs_the_leads_decision(tmp_path, decision, spec_name, ok):
     paths = _repo(tmp_path, [_card()])
     _eda(paths, conclusion_text=DONE.replace("pending", decision))
     item = d._lead_allows("IDEA-064", tmp_path / "x" / spec_name, paths)
+    assert item.ok is ok, item.detail
+
+
+# ------------------------------------------------------------------ DX106: risk cards need an EDA
+
+
+def test_a_risk_card_needs_its_eda_plan_at_card_level(tmp_path):
+    paths = _repo(tmp_path, [_card(role="risk", eda=False)])
+    items = {i.name: i for i in check_card("IDEA-064", paths).items}
+    assert "EDA plan" in items and not items["EDA plan"].ok
+    paths = _repo(tmp_path / "with", [_card(role="risk")])
+    _eda(paths)
+    items = {i.name: i for i in check_card("IDEA-064", paths).items}
+    assert items["EDA plan"].ok, items["EDA plan"].detail
+
+
+def test_a_method_card_still_needs_no_eda_plan(tmp_path):
+    paths = _repo(tmp_path, [_card(role="method", eda=False)])
+    assert "EDA plan" not in {i.name for i in check_card("IDEA-064", paths).items}
+
+
+def test_a_risk_card_at_eda_level(tmp_path):
+    paths = _repo(tmp_path, [_card(role="risk", extra=" · **recommends spec**")])
+    _eda(paths, conclusion_text=DONE)
+    rep = check_eda("IDEA-064", paths)
+    assert rep.ok, rep.lines()
+    paths = _repo(tmp_path / "without", [_card(role="risk", eda=False)])
+    rep = {i.name: i for i in check_eda("IDEA-064", paths).items}
+    assert not rep["conclusion"].ok
+
+
+@pytest.mark.parametrize(
+    "role, with_eda, ok",
+    [
+        ("risk", False, False),  # DX106: a risk card's spec waits for its EDA
+        ("risk", True, True),
+        ("method", False, True),  # still exempt
+    ],
+)
+def test_a_risk_card_spec_needs_the_eda(tmp_path, role, with_eda, ok):
+    paths = _repo(tmp_path, [_card(role=role, eda=with_eda)])
+    if with_eda:
+        _eda(paths, conclusion_text=DONE.replace("pending", "spec (lead, 2026-12-11)"))
+    item = d._lead_allows("IDEA-064", tmp_path / "x" / "signal.yaml", paths)
     assert item.ok is ok, item.detail
 
 

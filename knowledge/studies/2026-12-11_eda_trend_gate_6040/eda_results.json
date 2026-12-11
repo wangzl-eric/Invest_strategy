@@ -1,0 +1,547 @@
+[
+  {
+    "check": "who_crisis_cause",
+    "link": "who",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "crisis_months": 27,
+      "bond_led": 4,
+      "bond_led_to_2021": 1,
+      "months_to_2021": 17,
+      "bond_led_from_2022": 3,
+      "months_from_2022": 10,
+      "bond_led_months": [
+        "2004-04",
+        "2022-08",
+        "2023-02",
+        "2024-04"
+      ],
+      "mean_book_equity_led": -0.0471,
+      "mean_book_bond_led": -0.0334
+    },
+    "note": "bond-led = the IEF leg lost and carried at least a third of the book's month",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "pressure_leg_drawdowns",
+    "link": "pressure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "SPY": {
+        "episodes": 12,
+        "by_bucket": {
+          "fast": 6,
+          "slow": 4,
+          "middle": 2
+        },
+        "depth_share_over_63": 0.625,
+        "episodes_list": [
+          {
+            "peak": "1997-02-18",
+            "trough": "1997-04-11",
+            "depth": -0.1,
+            "sessions": 37,
+            "bucket": "fast"
+          },
+          {
+            "peak": "1997-10-07",
+            "trough": "1997-10-27",
+            "depth": -0.112,
+            "sessions": 14,
+            "bucket": "fast"
+          },
+          {
+            "peak": "1998-07-20",
+            "trough": "1998-08-31",
+            "depth": -0.19,
+            "sessions": 30,
+            "bucket": "fast"
+          },
+          {
+            "peak": "1999-07-16",
+            "trough": "1999-10-15",
+            "depth": -0.117,
+            "sessions": 64,
+            "bucket": "middle"
+          },
+          {
+            "peak": "2000-03-24",
+            "trough": "2002-10-09",
+            "depth": -0.475,
+            "sessions": 637,
+            "bucket": "slow"
+          },
+          {
+            "peak": "2007-10-09",
+            "trough": "2009-03-09",
+            "depth": -0.552,
+            "sessions": 355,
+            "bucket": "slow"
+          },
+          {
+            "peak": "2015-07-20",
+            "trough": "2016-02-11",
+            "depth": -0.13,
+            "sessions": 143,
+            "bucket": "slow"
+          },
+          {
+            "peak": "2018-01-26",
+            "trough": "2018-02-08",
+            "depth": -0.101,
+            "sessions": 9,
+            "bucket": "fast"
+          },
+          {
+            "peak": "2018-09-20",
+            "trough": "2018-12-24",
+            "depth": -0.193,
+            "sessions": 65,
+            "bucket": "middle"
+          },
+          {
+            "peak": "2020-02-19",
+            "trough": "2020-03-23",
+            "depth": -0.337,
+            "sessions": 23,
+            "bucket": "fast"
+          },
+          {
+            "peak": "2022-01-03",
+            "trough": "2022-10-12",
+            "depth": -0.245,
+            "sessions": 195,
+            "bucket": "slow"
+          },
+          {
+            "peak": "2025-02-19",
+            "trough": "2025-04-08",
+            "depth": -0.188,
+            "sessions": 34,
+            "bucket": "fast"
+          }
+        ]
+      },
+      "IEF": {
+        "episodes": 10,
+        "by_bucket": {
+          "fast": 4,
+          "middle": 4,
+          "slow": 2
+        },
+        "depth_share_over_63": 0.715,
+        "episodes_list": [
+          {
+            "peak": "2003-06-13",
+            "trough": "2003-07-29",
+            "depth": -0.074,
+            "sessions": 31,
+            "bucket": "fast"
+          },
+          {
+            "peak": "2004-03-16",
+            "trough": "2004-05-13",
+            "depth": -0.072,
+            "sessions": 41,
+            "bucket": "fast"
+          },
+          {
+            "peak": "2008-03-20",
+            "trough": "2008-06-13",
+            "depth": -0.062,
+            "sessions": 59,
+            "bucket": "fast"
+          },
+          {
+            "peak": "2008-09-17",
+            "trough": "2008-10-14",
+            "depth": -0.054,
+            "sessions": 19,
+            "bucket": "fast"
+          },
+          {
+            "peak": "2008-12-30",
+            "trough": "2009-06-10",
+            "depth": -0.104,
+            "sessions": 111,
+            "bucket": "middle"
+          },
+          {
+            "peak": "2010-10-11",
+            "trough": "2011-02-08",
+            "depth": -0.08,
+            "sessions": 83,
+            "bucket": "middle"
+          },
+          {
+            "peak": "2013-05-02",
+            "trough": "2013-09-05",
+            "depth": -0.091,
+            "sessions": 87,
+            "bucket": "middle"
+          },
+          {
+            "peak": "2015-01-30",
+            "trough": "2015-06-10",
+            "depth": -0.054,
+            "sessions": 90,
+            "bucket": "middle"
+          },
+          {
+            "peak": "2016-07-08",
+            "trough": "2018-05-17",
+            "depth": -0.088,
+            "sessions": 468,
+            "bucket": "slow"
+          },
+          {
+            "peak": "2020-08-04",
+            "trough": "2023-10-19",
+            "depth": -0.239,
+            "sessions": 808,
+            "bucket": "slow"
+          }
+        ]
+      }
+    },
+    "note": "SPY episodes <= -10% from 1993; IEF episodes <= -5% from 2002-07",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "trace_crisis_in_episodes",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "equity_led_in_spy_episode": 0.696,
+      "bond_led_in_ief_episode": 0.75,
+      "equity_led": 23,
+      "bond_led": 4,
+      "equity_led_outside": [
+        "2010-05",
+        "2011-09",
+        "2012-05",
+        "2019-05",
+        "2021-09",
+        "2022-12",
+        "2023-09"
+      ]
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "trace_gate_latency",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "SPY_fast_n": 6,
+      "SPY_fast_in_time": 0.5,
+      "SPY_fast_median_lag": 31.5,
+      "SPY_middle_n": 2,
+      "SPY_middle_in_time": 1.0,
+      "SPY_middle_median_lag": 21.5,
+      "SPY_slow_n": 4,
+      "SPY_slow_in_time": 1.0,
+      "SPY_slow_median_lag": 24.5,
+      "IEF_fast_n": 4,
+      "IEF_fast_in_time": 0.75,
+      "IEF_fast_median_lag": 36.0,
+      "IEF_middle_n": 4,
+      "IEF_middle_in_time": 1.0,
+      "IEF_middle_median_lag": 55.0,
+      "IEF_slow_n": 2,
+      "IEF_slow_in_time": 1.0,
+      "IEF_slow_median_lag": 61.5,
+      "by_leg": {
+        "SPY": "undecided",
+        "IEF": "refuted"
+      }
+    },
+    "note": "off = gate 0; lag in sessions from the peak; no return read",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "trace_gates_overlap",
+    "link": "trace",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "both_off": 0.048,
+      "one_off": 0.413,
+      "spy_off": 0.189,
+      "ief_off": 0.321,
+      "mean_gate_spy": 0.486,
+      "mean_gate_ief": 0.329,
+      "book_mean_exposure": 0.423,
+      "first_session": "2002-08-26"
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_vol_spike",
+    "link": "failure:vol_spike",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "fast_gate_at_trough_on_share": 0.5,
+      "fast_gate_at_peak_mean": 0.816,
+      "fast_gate_at_trough_mean": 0.116,
+      "spike_at_trough_share": 0.417
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "fail_bear_rebound",
+    "link": "failure:bear_rebound",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share_month_ends_bear_rebound": 0.041,
+      "SPY_median_sessions_trough_to_back": 39.5,
+      "IEF_median_sessions_trough_to_back": 62.0
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "fail_rates_falling",
+    "link": "failure:rates_falling",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "spy_episodes": [
+        {
+          "spy_peak": "2007-10-09",
+          "bucket": "slow",
+          "ief_gate_at_peak": 0.561,
+          "ief_return_peak_to_trough": 0.201
+        },
+        {
+          "spy_peak": "2015-07-20",
+          "bucket": "slow",
+          "ief_gate_at_peak": 0.0,
+          "ief_return_peak_to_trough": 0.074
+        },
+        {
+          "spy_peak": "2018-01-26",
+          "bucket": "fast",
+          "ief_gate_at_peak": 0.0,
+          "ief_return_peak_to_trough": -0.012
+        },
+        {
+          "spy_peak": "2018-09-20",
+          "bucket": "middle",
+          "ief_gate_at_peak": 0.0,
+          "ief_return_peak_to_trough": 0.034
+        },
+        {
+          "spy_peak": "2020-02-19",
+          "bucket": "fast",
+          "ief_gate_at_peak": 0.747,
+          "ief_return_peak_to_trough": 0.064
+        },
+        {
+          "spy_peak": "2022-01-03",
+          "bucket": "slow",
+          "ief_gate_at_peak": 0.0,
+          "ief_return_peak_to_trough": -0.154
+        },
+        {
+          "spy_peak": "2025-02-19",
+          "bucket": "fast",
+          "ief_gate_at_peak": 0.057,
+          "ief_return_peak_to_trough": 0.027
+        }
+      ],
+      "ief_gate_off_at_spy_peak": 4,
+      "share_month_ends_rates_falling": 0.12
+    },
+    "note": "gate state and IEF's return shown side by side per episode, not aggregated by gate state",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_rates_rising",
+    "link": "failure:rates_rising",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "bond_led_months": 4,
+      "bond_led_in_rates_rising_share": 0.0,
+      "ief_episodes": [
+        {
+          "peak": "2003-06-13",
+          "sessions": 31,
+          "lag": 22.0,
+          "in_time": true
+        },
+        {
+          "peak": "2004-03-16",
+          "sessions": 41,
+          "lag": 24.0,
+          "in_time": true
+        },
+        {
+          "peak": "2008-03-20",
+          "sessions": 59,
+          "lag": 48.0,
+          "in_time": true
+        },
+        {
+          "peak": "2008-09-17",
+          "sessions": 19,
+          "lag": 157.0,
+          "in_time": false
+        },
+        {
+          "peak": "2008-12-30",
+          "sessions": 111,
+          "lag": 85.0,
+          "in_time": true
+        },
+        {
+          "peak": "2010-10-11",
+          "sessions": 83,
+          "lag": 40.0,
+          "in_time": true
+        },
+        {
+          "peak": "2013-05-02",
+          "sessions": 87,
+          "lag": 15.0,
+          "in_time": true
+        },
+        {
+          "peak": "2015-01-30",
+          "sessions": 90,
+          "lag": 70.0,
+          "in_time": true
+        },
+        {
+          "peak": "2016-07-08",
+          "sessions": 468,
+          "lag": 66.0,
+          "in_time": true
+        },
+        {
+          "peak": "2020-08-04",
+          "sessions": 808,
+          "lag": 57.0,
+          "in_time": true
+        }
+      ]
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "fail_choppy",
+    "link": "failure:choppy",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "SPY_switches_per_year_median": 4.0,
+      "SPY_switches_per_year_max": 12.0,
+      "IEF_switches_per_year_median": 5.0,
+      "IEF_switches_per_year_max": 12.0
+    },
+    "note": "a switch = the gate crossing into or out of 0",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "coverage",
+    "link": "failure:coverage",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "etf_first": {
+        "SPY": "1993-02-01",
+        "IEF": "2002-07-31",
+        "SGOV": "2020-06-02",
+        "BIL": "2007-05-31"
+      },
+      "dtb3_first": "1990-01-03",
+      "gate_first": {
+        "SPY": "1993-05-26",
+        "IEF": "2002-08-26"
+      },
+      "verified": [
+        "yfinance/bars/etf_us/1d WARN",
+        "fred/macro/global/native WARN"
+      ]
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "gate_audit",
+    "link": "failure:gate_audit",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "recorded_mean_gate_equity_rp": 0.39,
+      "this_card": {
+        "SPY": {
+          "at_0": 0.181,
+          "at_1": 0.0,
+          "mean": 0.491
+        },
+        "IEF": {
+          "at_0": 0.338,
+          "at_1": 0.0,
+          "mean": 0.32
+        }
+      }
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "power_measured",
+    "link": "failure:power_measured",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "crisis_months": 27,
+      "episodes": 19,
+      "t_crit": 2.11,
+      "power_months": 0.398,
+      "power_if_episodes_were_the_sample": 0.285,
+      "prior_d": 0.35,
+      "n_trials": 3
+    },
+    "note": "upper reading: months in one episode are not independent",
+    "error": null,
+    "seconds": 0.0
+  }
+]

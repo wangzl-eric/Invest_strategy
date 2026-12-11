@@ -1,0 +1,28 @@
+[
+  {
+    "card": "IDEA-086",
+    "look_id": "P7-1",
+    "family": "ts_momentum",
+    "evidence_tier": "novel",
+    "horizon": 21,
+    "question": "time-series IC of IEF's trend gate with IEF's next 21-session excess return",
+    "scope": "time_series",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-086:P7-1",
+    "spec_hash": "5f53cccfd41a5b075a7843817a44ca8d6e1e7bc5937c9ca97eca38ed702b0c88",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
+    "ic_mean": -0.07025599551246976,
+    "slope": -0.003100137851000743,
+    "t": -0.8177166133672185,
+    "n": 232,
+    "p_value": 0.7932404890726309,
+    "recorded": true,
+    "ledger_id": 47,
+    "bh_adjusted_p": 0.7932404890726309,
+    "n_family_specs": 4,
+    "n_ledger_specs": 4,
+    "n_declared_padding": 0
+  }
+]

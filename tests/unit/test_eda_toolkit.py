@@ -401,7 +401,26 @@ def test_gate_rules_from_card():
     assert eda_required("IDEA-070", CARD)
     assert not eda_required("IDEA-058", CARD.replace("IDEA-070", "IDEA-058"))
     assert not eda_required("IDEA-070", CARD.replace("role `alpha`", "role `method`"))
+    # DX106 (2026-12-11): risk cards from IDEA-063 on need an EDA too
+    assert eda_required("IDEA-070", CARD.replace("role `alpha`", "role `risk`"))
+    assert eda_required("IDEA-070", CARD.replace("role `alpha`", "role `conditioner`"))
+    assert not eda_required(
+        "IDEA-058",
+        CARD.replace("IDEA-070", "IDEA-058").replace("role `alpha`", "role `risk`"),
+    )
     assert failure_conditions(CARD) == 2
+
+
+def test_gate_holds_a_risk_card_without_eda_line(tmp_path):
+    from knowledge.shared.eda.gate import gate
+
+    ideas = tmp_path / "IDEAS.md"
+    ideas.write_text(CARD.replace("role `alpha`", "role `risk`"))
+    res = gate("IDEA-070", ideas=ideas)
+    assert res["required"] and res["status"] == "hold"
+    ideas.write_text(CARD.replace("role `alpha`", "role `method`"))
+    res = gate("IDEA-070", ideas=ideas)
+    assert not res["required"] and res["status"] == "ok"
 
 
 def test_gate_holds_without_eda_line(tmp_path):
@@ -497,3 +516,183 @@ def test_scaffold_creates_valid_eda_study(tmp_path):
     md = write_summary_template(folder, "IDEA-070", "test topic")
     assert "P7 looks to 2021-12-31" in md.read_text() and "{" not in md.read_text()
     assert _looks_in_md(md) == 0  # the count line is still the one the gate reads
+
+
+# ------------------------------------------------------------------ G7: the table from saved results
+
+
+def _template_md(folder):
+    from knowledge.shared.eda.scaffold import TEMPLATES
+
+    fill = {
+        "card": "IDEA-070",
+        "title": "t",
+        "date": "2026-12-11",
+        "cutoff": "2025-09-30",
+        "train_end": "2021-12-31",
+    }
+    (folder / "eda.md").write_text((TEMPLATES / "eda.md").read_text().format(**fill))
+    return folder / "eda.md"
+
+
+def _tripwire_module():
+    """The same checks as :func:`_module`, each failing the test if it is ever called."""
+    mod = _module()
+    for name in ("persist", "stress", "boom"):
+        fn = getattr(mod, name)
+
+        def called(ctx, _name=name):
+            raise AssertionError(f"{_name} was run again")
+
+        called.__eda_check__ = fn.__eda_check__
+        setattr(mod, name, called)
+    return mod
+
+
+def test_template_placeholder_is_the_one_the_gate_reads(tmp_path):
+    md = _template_md(tmp_path)
+    assert R.PLACEHOLDER in md.read_text() and R.table_unfilled(md.read_text())
+
+
+def test_fill_writes_the_run_table_from_saved_results(tmp_path):
+    results = C.run_checks(_module(), ctx=None)
+    R.write_results(results, tmp_path)  # no eda.md yet: only the json is written
+    md = _template_md(tmp_path)
+    R.fill_table(tmp_path)
+    assert R.table_text(md.read_text()) == R.implication_table(results)
+    assert not R.table_unfilled(md.read_text())
+    # writing again gives the same file
+    before = md.read_text()
+    R.fill_table(tmp_path)
+    assert md.read_text() == before
+
+
+def test_fill_reads_old_results_without_running_a_check(tmp_path):
+    # results saved before G7 carry no implication text: it comes from checks.py's
+    # declarations, and no check function is called
+    results = C.run_checks(_module(), ctx=None)
+    R.write_results(results, tmp_path)
+    path = tmp_path / R.RESULTS_FILE
+    rows = json.loads(path.read_text())
+    for r in rows:
+        r.pop("implication"), r.pop("refuted_if")
+    path.write_text(json.dumps(rows))
+    md = _template_md(tmp_path)
+    R.fill_table(tmp_path, module=_tripwire_module())
+    assert R.table_text(md.read_text()) == R.implication_table(results)
+    with pytest.raises(R.FillError, match="cannot be rebuilt"):
+        R.fill_table(tmp_path, module=types.ModuleType("empty"))
+
+
+def test_fill_refuses_without_results_or_markers(tmp_path):
+    with pytest.raises(R.FillError, match="does not exist"):
+        R.fill_table(tmp_path)
+    (tmp_path / "eda.md").write_text("no markers\n")
+    R.write_results(C.run_checks(_module(), ctx=None), tmp_path)
+    with pytest.raises(R.FillError, match="markers"):
+        R.fill_table(tmp_path)
+
+
+def test_run_and_summary_work_in_either_order(tmp_path):
+    from knowledge.shared.eda.scaffold import write_summary_template
+
+    results = C.run_checks(_module(), ctx=None)
+    table = R.implication_table(results)
+    # run first, then summary (PP-018, PP-140): summary writes the template and fills it
+    a = tmp_path / "a"
+    a.mkdir()
+    R.write_results(results, a)
+    md = write_summary_template(a, "IDEA-070", "t")
+    assert R.table_text(md.read_text()) == table
+    # summary again never puts the placeholder back
+    write_summary_template(a, "IDEA-070", "t")
+    assert R.table_text(md.read_text()) == table
+    # summary first, then run
+    b = tmp_path / "b"
+    b.mkdir()
+    md = write_summary_template(b, "IDEA-070", "t")
+    assert R.table_unfilled(md.read_text())
+    R.write_results(results, b)
+    write_summary_template(b, "IDEA-070", "t")
+    assert R.table_text(md.read_text()) == table
+
+
+def test_cli_fill(tmp_path, capsys):
+    from knowledge.shared.eda.__main__ import main
+
+    R.write_results(C.run_checks(_module(), ctx=None), tmp_path)
+    assert main(["fill", str(tmp_path)]) == 1  # no eda.md yet
+    _template_md(tmp_path)
+    assert main(["fill", str(tmp_path)]) == 0
+    assert not R.table_unfilled((tmp_path / "eda.md").read_text())
+
+
+def test_new_scaffolds_eda_md_with_the_markers(tmp_path):
+    from knowledge.shared.eda.scaffold import new_eda
+
+    folder = new_eda(
+        "IDEA-070", "test_topic", root=tmp_path, date=pd.Timestamp("2026-11-30").date()
+    )
+    text = (folder / "eda.md").read_text()
+    assert R.START in text and R.END in text and R.table_unfilled(text)
+    assert not R.is_concluded(text)
+    # the first run fills it
+    R.write_results(C.run_checks(_module(), ctx=None), folder)
+    assert not R.table_unfilled((folder / "eda.md").read_text())
+
+
+def test_gate_holds_a_concluded_eda_with_the_placeholder(
+    tmp_path, monkeypatch, test_db
+):
+    gate, ideas = _eda_folder(tmp_path, monkeypatch, n_looks=0)
+    folder = next((tmp_path / "knowledge" / "studies").iterdir())
+    ledger = SignalLedger(session=test_db)
+    body = "## 7. Predictive looks\n\nPredictive looks: 0\n"
+
+    def holds(table: str, concluded: bool):
+        md = f"## 2.\n\n{R.START}\n{table}\n{R.END}\n\n{body}"
+        if concluded:
+            md += "\n## 8. Conclusion\n\nRecommendation: close\nConcluded: 2026-12-11\n"
+        (folder / "eda.md").write_text(md)
+        res = gate("IDEA-070", ledger=ledger, ideas=ideas)
+        return [f["detail"] for f in res["findings"] if "placeholder" in f["detail"]]
+
+    found = holds(R.PLACEHOLDER, concluded=True)
+    assert len(found) == 1 and f"eda fill {folder.relative_to(tmp_path)}" in found[0]
+    assert holds("", concluded=True)
+    assert not holds(R.PLACEHOLDER, concluded=False)  # still running: allowed
+    assert not holds("| check |\n|---|", concluded=True)
+
+
+def test_gate_times_the_data_run_by_the_results_file(tmp_path, monkeypatch, test_db):
+    # `eda new` now writes eda.md with the plan: the gate times the data by eda_results.json
+    import subprocess
+
+    from knowledge.shared.eda import gate as G
+
+    gate, ideas = _eda_folder(tmp_path, monkeypatch, n_looks=0)
+    folder = next((tmp_path / "knowledge" / "studies").iterdir())
+    real_git = G._git
+    monkeypatch.setattr(G, "_git", lambda *a, cwd=None: real_git(*a, cwd=tmp_path))
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    git("add", "-A")
+    git("commit", "-qm", "plan and the scaffolded eda.md")
+    ledger = SignalLedger(session=test_db)
+
+    def timing():
+        res = gate("IDEA-070", ledger=ledger, ideas=ideas)
+        return [f for f in res["findings"] if "data run" in f["detail"]][0]
+
+    found = timing()  # eda.md came with the plan and no data run is committed: hold
+    assert found["result"] == "hold" and "(eda.md " in found["detail"]
+    (folder / R.RESULTS_FILE).write_text("[]\n")
+    git("add", "-A")
+    git("commit", "-qm", "data run")
+    found = timing()
+    assert found["result"] == "ok" and "(eda_results.json " in found["detail"]
