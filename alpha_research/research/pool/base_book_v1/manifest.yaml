@@ -1,0 +1,119 @@
+# 2026-12-12: created by researcher ml-lit-basis (lead goal G101, theme base-book, owner decision DX107). A DRAFT,
+#   committed BEFORE any run of this spec (pre-registration); no review run yet — the trial waits for the lead's
+#   slot and, for its verdict, the owner's book-level gate rule (proposal and note in
+#   alpha_research/research/strategies/base_book_v1/). Every parameter is fixed here from a cited paper or a recorded
+#   spec, before any data of this book was seen; a change is a new spec (new hash, counted in the ledger).
+# What it is: the recorded rp_trend_book_v1 core (five asset-class sleeves, unchanged) without its trend gate, plus
+#   two premium sleeves: trend (Hurst, Ooi & Pedersen 2017, 1/3/12-month signs, long and short) and duration carry
+#   (the recorded PASS duration_carry_ts_idea049, parameters unchanged). ERC across the seven sleeves (the
+#   allocator's default: equal risk per premium), netted, vol-targeted.
+# vol_target 0.021 comes from the target-volatility rule written in the proposal (section 5) BEFORE it was applied:
+#   10% max drawdown (owner, DX108) / the 95th-percentile ratio of max drawdown to volatility over a history this
+#   long, the larger of a block bootstrap of the book's own days and a normal walk at its Sharpe. Before this book
+#   has a history the rule reads the prior: a normal walk at Sharpe 0.5 gives 4.63, so 10% / 4.63 = 2.16%, rounded
+#   down to 2.1%. After the review the rule is re-applied to this book's own returns; paper sizing may only go DOWN
+#   from 2.1% (never levered up on a result), and that is a sizing note, not a spec change.
+# n_trials = 13 (itemised in the proposal, section 6): the 10 of rp_trend_book_v1 (2 book specs, 3 ts_momentum
+#   screens, 3 risk-parity conditional tests, 1 overlay study, 1 ERC re-specification) + the 2 recorded
+#   duration-carry screens of IDEA-049 (TS PASS, XS FAIL) + this spec.
+schema_version: 1
+strategy_id: base_book_v1
+name: Base book of documented premia (risk-parity core + trend + duration carry)
+track: etf_rotation
+universe: [SPY, IWM, EFA, EEM, EWJ, SHY, IEI, IEF, TLT, ZROZ, TIP, LQD, HYG, EMB, GLD, SLV, USO, CPER, DBA, GSG, SGOV, BIL]
+entrypoint: alpha_research.backtests.runners.base_book:build_weights
+params:
+  sleeves:                        # the recorded rp_trend_book_v1 core, unchanged
+    equity: [SPY, IWM, EFA, EEM, EWJ]
+    rates: [SHY, IEF, TLT]
+    inflation: [TIP]
+    credit: [LQD, HYG, EMB]
+    commodity: [GLD, SLV, USO, CPER, DBA, GSG]
+  trend:                          # Hurst, Ooi & Pedersen (2017); vol as Moskowitz, Ooi & Pedersen (2012)
+    universe: null                # null = every core ETF (the 18 above)
+    lookbacks: [21, 63, 252]      # 1, 3 and 12 months, equal weights
+    vol_com: 60                   # EWMA centre of mass, sessions
+  carry:                          # duration_carry_ts_idea049 (recorded PASS, spec ac9aa96981da), unchanged
+    knots: {DTB3: 0.25, DGS2: 2.0, DGS5: 5.0, DGS10: 10.0, DGS30: 30.0}
+    etfs:                         # [maturity, modified duration] in years
+      SHY: [1.9, 1.9]
+      IEI: [4.6, 4.3]
+      IEF: [8.3, 7.3]
+      TLT: [25.5, 16.8]
+      ZROZ: [27.0, 26.5]
+    ffill_limit: 5
+    vol_window: 63
+  cash_instruments: [SGOV, BIL]   # SGOV once it trades, BIL before
+  rebalance: monthly
+  vol_target: 0.021               # the target-volatility rule (proposal section 5); tightens factory 0.10
+  gross_max: 1.5                  # = factory risk_limits.max_gross_leverage
+  vol_window: 63                  # within-sleeve inverse-vol window (core)
+  cov_window: 252                 # Ledoit-Wolf window (sleeves and instruments)
+  max_weight: 0.25                # per-ETF cap, as in rp_trend_book_v1
+  drawdown_rules:                 # the owner's re-entry rules of 2026-11-04 (rp_trend_book design Q4)
+    recover_above: -0.05
+    flat_days: 21
+    probation_days: 21
+  apply_drawdown_tiers: true      # factory tiers -10% halve / -20% flatten
+data_requirements:
+  - {id: DTB3, kind: macro}
+  - {id: DGS2, kind: macro}
+  - {id: DGS5, kind: macro}
+  - {id: DGS10, kind: macro}
+  - {id: DGS30, kind: macro}
+rebalance:
+  frequency: monthly
+  execution_convention: t+1_open
+cost_model:
+  id: ibkr_tiered
+  bps: 5.0
+benchmark: SPY
+naive_baseline: equal_weight
+benchmark_portfolio: {SPY: 0.6, IEF: 0.4}
+backtest_start: "2004-01-01"
+# The review's 18-month embargo puts the research-clock end at 2025-03-25 (exploratory cutoff), as for rp_trend_book_v1.
+backtest_end: "2026-09-25"
+n_trials: 13
+evidence_tier: novel              # "documented" relaxes the DSR gate; that is the owner's call (owner note)
+idea_ids: [IDEA-037, IDEA-049]
+promotion_rules:                  # candidate -> paper gates: factory_config rule set 2 (None = config)
+  min_paper_trading_days: 60
+  realized_vol_tolerance: 0.25
+proposal_path: alpha_research/research/strategies/base_book_v1/proposal.md
+author: researcher ml-lit-basis (lead goal G101), DX107
+created: 2026-12-12
+gate_rules: 2
+description: >
+  The base book of DX107: documented premia combined into one ETF book, fixed before any data and judged against
+  60/40. Seven sleeves get equal risk (ERC on a Ledoit-Wolf covariance of sleeve returns, each share <= 40%): the
+  five asset-class sleeves of rp_trend_book_v1 (equal risk per ETF inside), a trend sleeve (per ETF the average sign
+  of its 1-, 3- and 12-month excess return over its EWMA vol, long and short) and a duration-carry sleeve (each
+  Treasury bucket in proportion to its carry plus roll-down per unit of duration, short when the curve inverts).
+  Netted, vol-targeted to 2.1% (the drawdown rule) with gross <= 1.5 and per-ETF |w| <= 0.25, factory drawdown tiers
+  with the owner's re-entry rules, idle money in SGOV/BIL. Monthly, t+1 open, IBKR Tiered + 5 bps. Judged on
+  Sharpe, max drawdown, Calmar and tail (crash legs, skew, beta) against a vol-matched 60/40 and the same-beta SPY
+  hold (reported); the gates are rule set 2 until the owner sets a book-level rule.
+thesis:
+  rationale: >-
+    Equity, duration, credit, inflation-linked and commodity holders each earn a premium for a different bad time,
+    and trend and carry are two more documented premia whose bad times differ again. Holding all seven at equal
+    risk keeps any one from dominating, so the book's loss in any single kind of crisis is a fraction of 60/40's,
+    whose risk is about nine-tenths equity; trend adds gains in slow bear markets, when the core loses.
+  earns:
+    source: both
+    detail: >-
+      Risk premia for the core and carry: equity holders bear recession risk, duration holders inflation and rate
+      risk (more of it, and better paid, when the curve is steep), credit holders default and liquidity risk,
+      commodity holders the hedging pressure of producers. A mispricing for trend: prices under-react to news and
+      then over-extend as slow capital follows, so a 1-12 month trend persists until it reverses.
+  fails_when:
+  - when: Stocks and bonds fall together, so the core's diversification and the carry sleeve's duration both lose (2022)
+    proxy: stock_bond_corr_positive
+  - when: An inflation shock lifts yields across the curve faster than trend turns short
+    proxy: rates_rising
+  - when: A fast all-asset liquidation shorter than the 1-month lookback (March 2020, eight sessions)
+    proxy: vol_spike
+  - when: A sharp rebound after a bear market whipsaws the trend sleeve
+    proxy: bear_rebound
+  - when: The curve inverts, the carry sleeve goes short duration, and yields then fall into a recession
+    proxy: curve_inverted

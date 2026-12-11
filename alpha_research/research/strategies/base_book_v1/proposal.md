@@ -1,0 +1,173 @@
+<!-- 2026-12-12: created by researcher ml-lit-basis (lead goal G101, theme base-book, owner decision DX107). -->
+# base_book_v1 — documented premia in one book (proposal)
+
+**Status: proposal, draft manifest and runner; this spec has not been run.** Lead goal G101, theme base-book (DX107),
+owner's drawdown line 10% (DX108). Draft manifest: [`pool/base_book_v1/manifest.yaml`](../../pool/base_book_v1/manifest.yaml).
+Runner: `alpha_research/backtests/runners/base_book.py` (tests on synthetic data: `tests/unit/test_base_book_runner.py`).
+Re-read of the recorded book this one replaces: [`reread/reread.md`](reread/reread.md). Note for the owner on a book-level
+gate rule: [`gate_rule_note.md`](gate_rule_note.md).
+
+## 1. Thesis (DX16)
+
+- *Economic rationale:* equity, duration, credit, inflation-linked and commodity holders each earn a premium for a
+  different bad time; trend and carry are two more documented premia whose bad times differ again. Seven sleeves at
+  equal risk keep any one premium from dominating, so the loss in any single kind of crisis is a fraction of the
+  60/40's, whose risk is about nine-tenths equity. Trend earns in slow bear markets, when the core loses.
+- *What it earns:* **both**. Risk premia for the core and the carry sleeve: equity holders bear recession risk,
+  duration holders inflation and rate risk (more of it, and better paid, when the curve is steep), credit holders
+  default and liquidity risk, commodity holders the hedging pressure of producers. A mispricing for the trend sleeve:
+  prices under-react to news and then over-extend as slow capital follows, so a 1-12 month trend persists until it
+  turns (Hurst, Ooi & Pedersen 2017).
+- *When it fails:*
+
+  | condition | sleeves hit | proxy |
+  |---|---|---|
+  | stocks and bonds fall together, so diversification and the carry sleeve's duration both lose (2022) | core, carry | `stock_bond_corr_positive` |
+  | an inflation shock lifts yields across the curve faster than trend turns short | core rates, carry | `rates_rising` |
+  | a fast all-asset liquidation shorter than the 1-month lookback (6-18 March 2020, eight sessions) | all | `vol_spike` |
+  | a sharp rebound after a bear market whipsaws trend | trend | `bear_rebound` |
+  | the curve inverts, carry goes short duration, then yields fall into a recession | carry | `curve_inverted` |
+
+## 2. Why a book, not one more signal
+
+A Sharpe ratio's t-statistic is about $t \approx SR\sqrt{T}$ with $T$ in years. Twenty years of a Sharpe-0.4 stream give
+$t \approx 1.8$; the review's minimum backtest length for the recorded `rp_trend_book_v1` (Sharpe 0.52, 10 trials) was
+10,732 sessions, about 43 years, against the 4,921 we have. One more signal cannot be confirmed on this data. The
+premia below are documented over a century or more in published studies; the book combines them in advance and asks
+of our twenty years only whether the combination behaves as the century says, on the owner's four measures (Sharpe,
+max drawdown, Calmar, tail) against 60/40.
+
+## 3. Components, fixed before any data
+
+Every number is from a cited paper or a recorded spec. Nothing was tuned on this book's returns; none have been
+computed.
+
+| sleeve | holds | rule | parameters | source |
+|---|---|---|---|---|
+| core: equity, rates, inflation-linked, credit, commodity (5 sleeves) | SPY IWM EFA EEM EWJ · SHY IEF TLT · TIP · LQD HYG EMB · GLD SLV USO CPER DBA GSG | long only, equal risk per ETF inside a sleeve | 63-session vol | the recorded core of `rp_trend_book_v1`, unchanged; Asness, Frazzini & Pedersen (2012) |
+| trend | the 18 core ETFs | per ETF $s = \tfrac13\sum_{k} \operatorname{sign}(r^{ex}_{t-k,t})$, $k$ = 1, 3, 12 months; weight $\propto s / \sigma$; long and short | 21, 63, 252 sessions; $\sigma$ EWMA, centre of mass 60 sessions | Hurst, Ooi & Pedersen (2017); vol as Moskowitz, Ooi & Pedersen (2012) |
+| carry | SHY IEI IEF TLT ZROZ | per bucket $c = \big(y(M) - y(3m) + D\,(y(M) - y(M-1))\big)/D$ from the FRED curve; weight $\propto c / \sigma$; short when $c < 0$ | knots DTB3/DGS2/5/10/30, $[M, D]$ per ETF as recorded | the recorded PASS `duration_carry_ts_idea049` (spec `ac9aa96981da`, IC 0.223, NW t 2.64, BH p 0.021); Koijen, Moskowitz, Pedersen & Vrugt (2018) |
+
+**Combination.** The seven sleeves go to the WP-5.1 allocator unchanged: equal risk contribution (Maillard, Roncalli
+& Teiletche 2010) on a Ledoit-Wolf covariance of the sleeves' returns over 252 sessions, each sleeve's share at most
+40%; netted into one ETF book; ex-ante volatility targeted (section 5), gross at most 1.5, each ETF at most 25%; the
+factory drawdown tiers (-10% halve, -20% flatten) with the owner's re-entry rules of 2026-11-04; idle money in
+SGOV (BIL before SGOV traded). Monthly, executed at the next open, IBKR Tiered plus 5 bps.
+
+**Equal risk per sleeve, not per component.** ERC across the seven sleeves gives each premium one vote, about a
+seventh of the risk each; it is the allocator's default and adds no parameter. The alternative, a third each to core,
+trend and carry, would put a third of the book's risk on one duration-timing signal across five highly correlated
+bond ETFs.
+
+**What changed from `rp_trend_book_v1`, and why.**
+1. The trend *gate* is gone. It scaled the core by $\operatorname{clip}(z, 0, 2)/2$, so the book held about half its
+   target in cash and realised 2.5% volatility against a 10% target, and it could only cut, never earn from a
+   downtrend. Trend is now its own sleeve that can be short, as in the published rule.
+2. Two premium sleeves, trend and duration carry, join the five asset-class sleeves.
+3. The volatility target comes from the owner's drawdown line (section 5), not from the factory's 10% ceiling.
+
+## 4. Left out, and why
+
+| premium | why not in v1 | what it would take |
+|---|---|---|
+| futures carry within asset class (IDEA-067's construction) | a futures book is research-only and can never be promoted (UP-6, DX40); the CME chain is frozen at the 2026-10-23 session, so the carry input has no live source; the weights contract passes ETF prices, not curves | the owner's data decision on a live futures feed, then a research-only sister book `base_book_v1_fut`, a new counted spec |
+| the within-class rank on the Treasury ladder | its recorded screen failed: `duration_carry_xs_idea049`, rank IC -0.064 | — (the time-series form that passed is in v1) |
+| value across asset classes | no point-in-time valuation inputs for the ETFs in the lake (yield gaps, CAPE, PPP) | a data request on the weekly list (DX37) |
+| defensive / low risk (betting against beta) | needs single stocks or many leveraged ETFs; US single-stock data is not in scope | — |
+| FX trend and FX carry | no currency ETFs in the recorded universe; adding instruments is a new spec | a later spec with the currency ETFs |
+| credit and equity carry | no free point-in-time spread or dividend-yield inputs in the lake | a data request |
+| the volatility premium | options are out of this book's scope | — |
+
+## 5. The target-volatility rule, written before it is applied
+
+**Rule.** Let $\rho$ be the ratio of maximum drawdown to annualised volatility of the book's daily returns over a
+history $T$ sessions long. The target volatility is
+
+$$\sigma^{*} = \frac{10\%}{\rho_{95}},$$
+
+where $\rho_{95}$ is the larger of two estimates of the 95th percentile of $\rho$ over $T$ sessions:
+
+- **(a) bootstrap:** 10,000 stationary-bootstrap paths (Politis & Romano 1994; mean block 63 sessions; seed 20261212)
+  of the book's own daily returns, dates drawn jointly with the cash rate. Each path has $T$ sessions and is scaled to
+  3% volatility before its drawdown is read.
+- **(b) normal walk:** 10,000 paths of i.i.d. normal daily returns at the book's Sharpe (net, excess of cash), $T$
+  sessions, the same seed.
+
+**How the margin is set.** It is an output, not a choice: margin $= 1 - \rho_{hist}/\rho_{95}$, the gap between the
+history's own ratio and the 95th percentile. (a) keeps the book's fat tails and crisis clusters, but it can only
+rearrange the history it was given. In the recorded book, the 6-18 March 2020 cluster sets the drawdown in most paths,
+and (a) never builds a multi-year slump the history lacks. (b) builds those slumps, with thin tails. The larger of the
+two guards against both. Two caveats: a backtest's Sharpe is biased upward, so (b) at the measured Sharpe understates
+the risk; and the factory's -10% halve tier remains a backstop live.
+
+**Which history.**
+- *Before this book has one:* (b) at a prior Sharpe of 0.5. This is the recorded `rp_trend_book_v1`'s 0.52 and the
+  60/40's 0.60 in the same window, below the 0.7-1.0 the century studies report for diversified premia (a range from my memory of the papers; the missing paper notes, section 6, will pin it down). It gives
+  $\rho_{95} = 4.63$ and $\sigma^* = 2.16\%$, rounded down to **2.1%, the manifest's `vol_target`**. It is fixed
+  before any return of this book was computed.
+- *After the review:* the rule is re-applied to the review's daily returns, up to the research clock. If it gives less
+  than 2.1%, the paper size scales down. If more, the size stays: no leverage on a backtest result. Either way the
+  manifest does not change; this is sizing, not a new spec.
+
+**The 95% level is the owner's choice.** It sets leverage, which is a risk limit. 95% is my recommended default.
+What each level costs, from (b), over a history as long as ours (4,921 sessions):
+
+| book Sharpe | target vol at 50% / 80% / 95% | excess return a year at 95% |
+|---|---|---|
+| 0.3 | 3.08% / 2.28% / 1.70% | 0.51% |
+| 0.5 | 3.71% / 2.83% / 2.16% | 1.08% |
+| 0.7 | 4.30% / 3.37% / 2.62% | 1.83% |
+| 1.0 | 5.16% / 4.14% / 3.29% | 3.29% |
+
+So the owner's 10% line at 95% confidence means a book of about 2-3% volatility. Over cash it earns about one point
+a year at a Sharpe of 0.5, and three at a Sharpe of 1.0. The base book's purpose is the higher Sharpe; the line itself
+(DX108) is the owner's.
+
+**Applied to the recorded runs, as an illustration** ([`reread/reread.md`](reread/reread.md) section 4; a re-read of a
+recorded run):
+
+| | $\rho$ history | (a) $\rho_{95}$ | (b) $\rho_{95}$ | target vol | margin | excess a year at target |
+|---|---|---|---|---|---|---|
+| rp_trend_book_v1 (d8cba4eb) | 2.81 | 3.20 | 4.55 | 2.20% | 38% | 1.14% |
+| 60/40 | 3.07 | 3.62 | 4.22 | 2.37% | 27% | 1.43% |
+
+## 6. n_trials = 13 (the count is the owner's to confirm)
+
+| trials | count | why counted |
+|---|---|---|
+| `rp_trend_book_v1`'s declared trials: 2 book specs (gross 1.5 and 1.0), 3 `ts_momentum` screens (tsmom_12_1, ewmac_multi, breakout_multi), 3 risk-parity conditional tests (trend, VIX-term, RV-stress gates), 1 overlay study, 1 ERC re-specification | 10 | this book reuses that core and was designed after seeing those results |
+| IDEA-049's recorded screens: `duration_carry_ts_idea049` (PASS) and `duration_carry_xs_idea049` (FAIL) | 2 | the carry sleeve is the screen that passed, chosen after both were seen |
+| this spec | 1 | |
+
+Not counted: IDEA-067's power reads (no look, no trial, and the sleeve is not in v1); the tail-hedge EDAs on the 60/40
+(IDEA-085, IDEA-086, IDEA-087), whose looks sit in the ledger under their own cards and test hedges of the 60/40, not
+this book; the G98 condition spec, which has not run. **Evidence tier:** `novel` in the draft. `documented` (DSR gate
+0.80 instead of 0.95) needs the owner's agreement and paper notes for at least two independent studies of each
+mechanism. Today `knowledge/papers` has notes for Moskowitz, Ooi & Pedersen (2012), Hurst, Ooi & Pedersen (2013) and
+Koijen et al. (2018), and none yet for the risk-parity or century studies.
+
+## 7. What the review run will show, when the lead gives it a slot
+
+The one-call review of the manifest (rule set 2) reports:
+- the integer-share replay;
+- the vol-matched 60/40 (`benchmark_portfolio`);
+- the DX93 raw Sharpe beside the same-beta SPY hold.
+
+To that I will add the four measures, read from the run's daily returns exactly as in [`reread/reread.md`](reread/reread.md):
+- Sharpe;
+- max drawdown, raw and at the 60/40's volatility;
+- Calmar, on CAGR and on excess return;
+- tail: every SPY drawdown of 10% or more, skew, SPY beta, and the 60/40's worst-decile months.
+
+Under rule set 2 the likely verdict is a gate failure on DSR or minimum backtest length, for the reason in section 2.
+That is why the owner note proposes a book-level rule. The review is a counted trial and is not run here.
+
+## References
+
+- Asness, C., Frazzini, A., & Pedersen, L. H. (2012). Leverage aversion and risk parity. *Financial Analysts Journal*, 68(1), 47-59.
+- Hurst, B., Ooi, Y. H., & Pedersen, L. H. (2017). A century of evidence on trend-following investing. *Journal of Portfolio Management*, 44(1), 15-29.
+- Koijen, R. S. J., Moskowitz, T. J., Pedersen, L. H., & Vrugt, E. B. (2018). Carry. *Journal of Financial Economics*, 127(2), 197-225.
+- Ledoit, O., & Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. *Journal of Multivariate Analysis*, 88(2), 365-411.
+- Maillard, S., Roncalli, T., & Teiletche, J. (2010). The properties of equally weighted risk contribution portfolios. *Journal of Portfolio Management*, 36(4), 60-70.
+- Moskowitz, T. J., Ooi, Y. H., & Pedersen, L. H. (2012). Time series momentum. *Journal of Financial Economics*, 104(2), 228-250.
+- Politis, D. N., & Romano, J. P. (1994). The stationary bootstrap. *Journal of the American Statistical Association*, 89(428), 1303-1313.

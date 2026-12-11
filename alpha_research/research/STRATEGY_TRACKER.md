@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -4366,3 +4367,27 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
 - Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
 - Status: IN PROGRESS (spec level; trial pending a slot)
+
+## Base book of documented premia (theme base-book, G101, DX107)
+
+### 2026-12-12 — RF-TEAM G101: base_book_v1 proposal, runner and draft manifest; re-read of the recorded book (researcher ml-lit-basis)
+- **Re-read of a recorded run (no new trial):** rp_trend_book_v1 runs d8cba4eb / cc1feaca against 60/40, 2005-09 to 2025-03.
+  The book ran at 2.5% vol (the gate held half in cash): Sharpe 0.52 vs 0.60, max drawdown -7.0% vs -32.6%, monthly skew
+  +0.24 vs -0.61, SPY beta 0.02 vs 0.54. Both scaled to a 10% max drawdown they earn the same over cash (1.86% vs 1.95%
+  a year); the book's edge is the shape of its losses (2008-09 +7.7% vs -9.3% at the line), not return. Its max
+  drawdown is one 8-session cluster (6-18 March 2020). Sharpe difference -0.08, SE 0.30 (Memmel), t -0.27.
+- **Proposal** (thesis first, DX16): five recorded asset-class sleeves + trend (Hurst, Ooi & Pedersen 2017, 1/3/12-month
+  signs, long and short) + duration carry (the recorded PASS duration_carry_ts_idea049, unchanged); ERC across the seven
+  sleeves. Left out with reasons: IDEA-067 futures carry (DX40 research-only, CME frozen 2026-10-23), value, defensive,
+  FX, credit/equity carry, volatility premium.
+- **Target-vol rule written before it is applied:** 10% / the 95th-percentile max-drawdown-to-vol ratio, larger of a
+  stationary bootstrap and a normal walk at the book's Sharpe; prior (Sharpe 0.5) gives 2.16%, manifest vol_target 2.1%;
+  after the review it may only tighten. The 95% level is the owner's.
+- **Runner + tests:** alpha_research/backtests/runners/base_book.py; 10 synthetic tests (carry scores equal the recorded
+  signal function; no look-ahead). Draft manifest pool/base_book_v1 (gate_rules 2, n_trials 13 itemised, novel).
+- **Owner note:** book-level gate rule options A/B/C with the recorded numbers (rule set 2 fails a premia book on DSR and
+  minimum backtest length by construction: 43 years needed).
+- Files: alpha_research/research/strategies/base_book_v1/{proposal.md, gate_rule_note.md, reread/},
+  alpha_research/research/pool/base_book_v1/manifest.yaml, alpha_research/backtests/runners/base_book.py,
+  tests/unit/test_base_book_runner.py
+- Status: IN PROGRESS (no review run; waits for the lead's slot and the owner's book-rule decision)
