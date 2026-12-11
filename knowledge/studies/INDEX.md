@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | active | 2025-09-30 | [eda_plan.md](2026-12-12_eda_skew-premium/eda_plan.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
+| [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -48,11 +48,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)
 
-`2026-12-12_eda_skew-premium` · active · data to 2025-09-30
+`2026-12-12_eda_skew-premium` · complete · data to 2025-09-30
 
 - **Question**: Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?
-- **Verdict**: —
-- **Next step**: plan committed before any data run (G104); then checks.py, the descriptive rows, the three P7 looks
+- **Verdict**: Returns link holds in training (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49
+- **Next step**: lead decision (DX54, eda.md section 8); the lever for a powered screen is a returns-fit dataset of non-US equity-index and bond futures (owner data decision, shared with IDEA-067); check the futures_returns input for the repeated zero-return sessions before any spec
 
 | Input | From | Check |
 |---|---|---|
