@@ -8,6 +8,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 | Dataset | Last ingest | Last verification | Sign-off | Open issues |
 |---|---|---|---|---|
+| `aqr/factors/library/native` | — | — | — | — |
+| `cboe/bars/vol_indices/1d` | — | — | — | — |
+| `cboe/futures_chain/vx/1d` | — | — | — | — |
 | `costs/etf_screen_costs` | — | — | — | — |
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
 | `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 74,219, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | WARN 2026-12-08 | ICE-KI-2, ICE-KI-3, VA-012 |
@@ -49,10 +52,12 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
+| `ken_french/factors/us/native` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
+| `pysystemtrade/futures_chain/pst/native` | — | — | — | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
@@ -130,6 +135,14 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-11
+
+- `note` `pysystemtrade/futures_chain/pst/native` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
+- `note` `ken_french/factors/us/native` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
+- `note` `aqr/factors/library/native` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
+- `note` `cboe/bars/vol_indices/1d` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
+- `note` `cboe/futures_chain/vx/1d` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
 
 ### 2026-12-10
 
