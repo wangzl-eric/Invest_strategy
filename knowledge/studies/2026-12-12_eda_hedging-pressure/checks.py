@@ -907,7 +907,9 @@ def breadth_table(when: pd.Timestamp) -> pd.DataFrame:
         if r["chain"] is None and (ice / f"root={r['root']}").exists():
             f = str(ice / f"root={r['root']}" / "*.parquet")
             r["first_price"] = pd.Timestamp(
-                duckdb.sql(f"select min(date) from read_parquet('{f}')").fetchone()[0]
+                duckdb.sql(f"select min(date) from read_parquet('{f}')").fetchall()[0][
+                    0
+                ]
             )
             r["chain"] = "ice"
     out = pd.DataFrame(rows).set_index("root")
