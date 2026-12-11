@@ -1,0 +1,25 @@
+id: 2026-12-12_eda_skew-premium
+date: 2026-12-12
+title: "EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)"
+question: "Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?"
+status: complete
+kind: eda
+card: IDEA-058
+data_cutoff: 2025-09-30
+inputs:
+  - name: CME daily futures chain, original non-micro roots (settles, open interest, point in time)
+    dataset: databento/futures_chain/cme/1d
+    check: signed-off
+  - name: CME extension chain (G56, DX88)
+    dataset: databento/futures_chain/cme_ext/1d
+    check: signed-off
+  - name: CME currency chain, six currencies with serial months (G56, DX88)
+    dataset: databento/futures_chain/cme_fx/1d
+    check: signed-off
+  - name: CFTC Commitments of Traders, legacy report (who row, 10 commodities)
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+report: eda.md
+ideas: [IDEA-058]
+verdict: "Returns link holds in training (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49; lead decision narrow (2026-12-12): wait for breadth"
+next_step: "lead decision narrow (2026-12-12, eda.md section 8): no spec and no trial now; waits for non-US equity-index and government-bond futures that lift breadth to B_eq >= 10.5; the lead's hypothesis, not verified: the pysystemtrade histories G106 is downloading (DX114) may hold them; once signed off, check the breadth first, then spec and ask for a trial; check futures_returns for the repeated zero-return sessions before any spec"

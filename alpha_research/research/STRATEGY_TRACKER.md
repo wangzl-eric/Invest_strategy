@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49; lead decision narrow (wait for breadth)
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -4366,3 +4367,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
 - Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
 - Status: IN PROGRESS (spec level; trial pending a slot)
+
+### 2026-12-12 — RF-TEAM G104: IDEA-058 EDA, the skewness premium within asset class on 38 CME futures roots (researcher etf-pairs-rv, theme futures-premia-2; no trial)
+- Why: the lead's G104 (theme futures-premia-2, documented premia as base-book additions, DX107): the card's chain on the futures roots in the lake, breadth, persistence, overlap with carry and momentum, power, at most three training looks.
+- Plan committed and pushed before any data (2a9b377), amended before any check ran (18afb8e: returns indexed by session, because the lake's continuous return repeats 1,375 sessions with a zero return on its availability index; look return risk-scaled before the class mean); code committed before the looks (d6a16f5).
+- Score: minus the 252-session skewness of daily returns (FFFM 2018, Baltas & Salinas 2019), ranked within commodity (20), equity (5), rates (5) and currency (8). ICE not used (signed off for carry only).
+- Chain: who refuted with the opposite sign (small traders and speculators hold the negatively skewed commodities, rank correlation −0.27 / −0.38); pressure holds (open interest +1.45 pp more after up-jumps, t 2.7); trace undecided (12-month rank persistence 0.20, t 5.5); P8 holds (carry +0.24, momentum +0.01, residual share 0.84); not a fixed ordering (0.17).
+- Looks (training to 2021-12-31, ledger rows 49-51, family defensive_vol): P7-1 within-class IC +0.0371 (t 2.97, BH 0.003), P7-2 beyond carry and momentum +0.0261 (t 1.32), P7-3 commodities +0.0409 (t 1.71).
+- Power: B_eq 9.66 on the 38 roots, equity12 table, 0.059 at the written prior 0.015 (rule set 3, n 4); theme104 needs B_eq 10.49 (0.245). Post hoc: KE, TN, RTY lift the bets by 1.002 only.
+- Recommendation: spec, screened once breadth reaches B_eq 10.49 from non-US equity-index and bond futures (an owner data decision, the same lever as IDEA-067); no trial today (DX115 condition 2: 0.059 < 0.20). The lead decides.
+- Figures: the power chart and the baseline curve (base book = recorded run d8cba4eb re-read, and 60/40; the idea's own curve comes with its recorded test).
+- Data note for the data layer: the continuous return on the availability index repeats sessions with exact zeros; check `futures_returns` before any futures spec.
+- Files: `knowledge/studies/2026-12-12_eda_skew-premium/` (eda_plan.md, checks.py, eda_results.json, p7_looks.json, panels.json, figures.py, figures.json, figures/, eda.md, study.yaml), `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md` (IDEA-058 *eda:* and *data check:* lines), this tracker
+- Lead decision (2026-12-12 01:10 SGT, written verbatim in eda.md section 8 and on the card): narrow. No spec and no trial now (0.059 < 0.20). The card's economic logic now reads "whoever bears the crash risk is paid": the thesis's what-it-earns moved from both to risk premium, the mechanism was revised and the first reading marked superseded. blocked by: non-US equity-index and government-bond futures to B_eq >= 10.5. The lead's hypothesis, not verified: G106's pysystemtrade histories (DX114) may hold them; check the breadth first after sign-off.
+- Status: COMPLETE (EDA level; lead decision narrow, waits for breadth)
