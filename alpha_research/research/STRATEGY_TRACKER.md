@@ -4392,4 +4392,4 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/{proposal.md, gate_rule_note.md, reread/},
   alpha_research/research/pool/base_book_v1/manifest.yaml, alpha_research/backtests/runners/base_book.py,
   tests/unit/test_base_book_runner.py
-- Status: IN PROGRESS (no review run; waits for the lead's slot and the owner's book-rule decision)
+- Status: COMPLETE (G101 study and proposal; full unit suite 2691 passed). The review run has not been made: it waits for the owner's book-level gate rule and a slot from the lead.
