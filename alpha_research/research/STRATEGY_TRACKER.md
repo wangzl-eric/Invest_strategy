@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -3021,6 +3022,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Real path, on this branch: `signals screen <IDEA-049 spec> --no-ledger` and `signals condition <cond_vix_term_gate_equity_rp spec> --no-ledger` both wrote under `_dry/` and printed the notice; the 100 files under the three recorded run folders I compared were byte for byte the same before and after; the ledger stayed at 27 rows, 2 PASS, 2 diagnostics rows.
 - Not repaired here: the two overwritten PASS folders. Their recorded stages cannot be restored exactly (the stage fingerprint includes the code commit). Rebuilding those two packs is the research lead's goal G4.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
+- Status: COMPLETE
+
+### 2026-12-12 — RF-TEAM G102: IDEA-088 card and EDA, the option chain as a stress read (recommend close)
+- The owner's idea (theme option-structure): spot moves first and VIX after, so both are late; does the option chain move first? Card IDEA-088, role conditioner on the 60/40 and the base book; eight measures fixed in the plan before any data (ES skew, 30/90 vol ratio, put/call open interest and volume, OTM put volume share; OZB put/call open interest and volume, put skew), z against the trailing year, alarm at z >= 1.5.
+- Result, fall by fall: no measure alarmed before both the -5% spot alarm and the VIX alarm in most of the 10 SPY falls of 10%+ since 2010 (best 4 of 10, ES skew and 30/90 ratio) or before IEF's spot alarm and bond vol in most of the 10 IEF falls (best 5 of 10, a tie); randomly shifted alarms land at 3.5 to 5.2 of 10 (post hoc baseline). The VIX alarm itself came before a 5% SPY fall in 10 of 10 (median 43.5 sessions, by a window rule that flatters any frequent alarm). Skew and put/call measures carry hedging demand VIX does not (skew corr -0.04 with VIX; demand moves skew, corr 0.23, NW t 5.8), but it is not early: skew and put/call OI fall after the peak. The 30/90 ratio is the recorded VIX term gate in another form (corr 0.87 with VIX/VIX3M).
+- Power at the written prior 0.023 (18 crisis months, n_trials 8, d 0.10); no P7 look; the CME history is frozen at 2026-10-23, so a live run would need a paid feed. Recommendation close; the lead decides.
+- Lead decision (2026-12-12 01:10 SGT): close, no spec and no trial; written verbatim in eda.md section 8 and on the card. The card's status stays unvalidated, as for IDEA-085 to 087: the idea checker lets a conditioner card into graveyard only with a *role:* line saying it is still useful, and this one is not. The baseline return curve that REPORT_STYLE (DX113) asks of every result was added: the 60/40 and the base book (a re-read of the recorded run d8cba4eb), with drawdowns and a table; the idea itself has no curve, since it never reached a recorded test.
+- Files: knowledge/reports/IDEAS.md (IDEA-088 + reciprocal edges), alpha_research/research/themes/option-structure/theme.yaml, knowledge/studies/2026-12-12_eda_option_structure/ (plan, build_measures.py, checks.py, run_panels.py, eda.md, data, figures), knowledge/studies/INDEX.md
 - Status: COMPLETE
 
 ### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec

@@ -1,0 +1,31 @@
+id: 2026-12-12_eda_option_structure
+date: 2026-12-12
+title: "EDA: the option chain as a stress read before spot and VIX (IDEA-088)"
+question: "Do the ES and OZB option chains (skew, put/call open interest and volume, out-of-the-money put share, the 30/90 vol ratio) alarm before the spot fall and before VIX, fall by fall since 2010, and is that more than VIX and realized vol already say?"
+status: complete
+kind: eda
+card: IDEA-088
+data_cutoff: 2025-09-30
+inputs:
+  - name: ES options chain (parents ES, EW, EW1, EW2, EW4; open interest, cleared volume)
+    dataset: databento/options_chain/cme_es/1d
+    check: signed-off
+    note: the E-mini option chain from 2010-06, signed off with WP-1.2; the EW parents are read through the same reader
+  - name: OZB options chain (open interest, cleared volume)
+    dataset: databento/options_chain/cme_ozb/1d
+    check: signed-off
+    note: signed off by the owner 2026-12-08 as WARN (DATA-4, #245); the OZB front-expiry implied vol and risk reversal come from the IDEA-080 EDA's committed data/daily_vol.csv, derived from this chain and the ZB futures
+  - name: WP-1.2 implied-vol features of the E-mini (skew_30, atm_iv_30, atm_iv_90) and per-expiry forwards
+    dataset: features/options/iv_cm/cme_es/1d
+    check: spot-checked
+    note: built from the signed-off E-mini chain (WP-1.2); no sign-off of its own; iv_expiry gives the forwards
+  - name: VIXCLS and VXVCLS (read PIT)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: SPY and IEF daily bars (adjusted closes)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+report: eda.md
+ideas: [IDEA-088]
+verdict: "close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior"
+next_step: "closed by the lead on 2026-12-12 (lead decision close, eda.md section 8); no spec and no trial"
