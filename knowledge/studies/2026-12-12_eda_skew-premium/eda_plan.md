@@ -191,3 +191,27 @@ No recorded screen, condition test or review (no trial slot). No ICE data (§0).
 `blocked by:` line is updated: the within-class futures form is testable on the 38 CME roots in the lake; the
 remaining gaps (equity and rate classes of 5 names each, history from 2010-06, CME histories frozen at
 2026-10-23/26) are named there.
+
+## 8. Amendment, 2026-12-12 (before any check ran and before any P7 look)
+
+Read in the P1 audit of the calendar, before any statistic of the score or of returns after it was computed.
+Nothing else in §0–§7 changes, and the three P7 questions stay as declared.
+
+1. **Returns are indexed by their session.** The lake dates each continuous return by when its settle became
+   available: most Friday settles carry the following Sunday's date, and over the 38 roots 1,375 sessions appear
+   twice, the second copy a day later with a return of exactly zero. On that index the union calendar has about
+   272 rows a year, so 21 rows would be about 19.6 sessions, and the zero copies would put false zero days into
+   every skewness window. So each root's return is indexed by its session (the continuous series'
+   `reference_date`), the rows of one session compounded (the copies add zero), as the IDEA-065 EDA and G56 do.
+   The union calendar of sessions then has 250–254 rows a year, Monday to Friday, and "21 sessions" is exact. A
+   score at session $t$ reads sessions up to $t$ and the look's return starts at $t+1$, the end-of-day convention
+   of the ETF EDAs (a Friday settle is published by the Sunday).
+2. **The look's return is risk-scaled first, then taken relative to its class.** §4 wrote the return as the
+   root's return less the class mean, divided by the root's own volatility. That adds minus the class mean divided
+   by the root's volatility to every root: in a month its class rises, a low-volatility root ranks low for that
+   reason alone, noise unrelated to skew and tied to volatility, a neighbour of the score. The return a look reads
+   is instead $x_i(s) = \big(z_i(s) - \overline{z}_{c}(s)\big) \times 1\%$, with
+   $z_i(s) = r_i(s)/\sigma_i(s-1)$ ($\sigma_i$ the trailing 252-session standard deviation of the root's own daily
+   returns to the session before) and $\overline{z}_{c}(s)$ the equal-weight mean of $z$ over the roots of the
+   class that traded on $s$; a session the root did not trade counts 0 inside its own span. Each root then carries
+   the same risk, as §4 intended.
