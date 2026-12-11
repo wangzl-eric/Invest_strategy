@@ -1,0 +1,268 @@
+[
+  {
+    "check": "buyers_are_officers_directors",
+    "link": "who",
+    "implication": "If the buying is insiders' informed bet, officers and directors file most open-market purchases",
+    "refuted_if": "under 40% of purchase accessions (code P, Form 4) have an officer or director among the owners",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "share": 0.8014,
+      "min_year_share": 0.711,
+      "min_year": 2018,
+      "purchase_accessions": 377777
+    },
+    "note": "80.1% of purchase filings name an officer or director",
+    "error": null,
+    "seconds": 0.19
+  },
+  {
+    "check": "purchases_are_deliberate",
+    "link": "who",
+    "implication": "Open-market purchases are rare next to grants, exercises and sales",
+    "refuted_if": "P over 25% of Form 4 non-derivative rows",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "p_share_of_rows": 0.1183,
+      "purchase_events": 302736,
+      "sale_events": 749338,
+      "purchase_to_sale": 0.404,
+      "years_purchases_outnumber_sales": 0
+    },
+    "note": "P 11.8% of rows; purchases 302,736 vs sales 749,338",
+    "error": null,
+    "seconds": 0.18
+  },
+  {
+    "check": "breadth_beyond_chance",
+    "link": "pressure",
+    "implication": "Insider buying clusters by industry rather than falling on firms at random",
+    "refuted_if": "median ratio of the sectors' sd of b to the binomial sd under 1.1",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_ratio": 2.597,
+      "share_months_over_1_5": 0.982,
+      "months": 225
+    },
+    "note": "sector breadth is 2.60x as dispersed as independent firms give",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "buying_follows_falls",
+    "link": "trace",
+    "implication": "Insiders buy after the industry falls (contrarian)",
+    "refuted_if": "pooled within-ETF Spearman of b with the trailing 63-session return at or above 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rho": -0.3249,
+      "n": 5175,
+      "median_per_etf": -0.3348,
+      "etfs": 23
+    },
+    "note": "rho -0.325: more buying after falls",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "selling_is_routine",
+    "link": "trace",
+    "implication": "Sales are frequent and less tied to prices",
+    "refuted_if": "\u2014 (description)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rho_q_trailing_63": 0.2551,
+      "rank_autocorr_b": 0.8692,
+      "rank_autocorr_q": 0.9356
+    },
+    "note": "q vs past return +0.255; month-to-month rank correlation q 0.94 vs b 0.87",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "not_reversal_not_momentum",
+    "link": "returns",
+    "implication": "The score is not one-month reversal or 12-1 momentum renamed (redundancy)",
+    "refuted_if": "either |rho| > 0.7 (then the card is the baseline renamed: recommend close or narrow)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rho_reversal_1m": 0.08,
+      "rho_momentum_12_1": -0.2203
+    },
+    "note": "both |rho| at or under 0.5 (largest 0.22)",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "effective_breadth_and_power",
+    "link": "returns",
+    "implication": "The test can tell the prior from noise (power at the effective breadth)",
+    "refuted_if": "power under 0.20 at IC 0.03, n_trials 6, rule set 3 (no look is run; second attempt or close)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "n_eff": 2.36,
+      "months": 186,
+      "first_month": "2006-07",
+      "last_month": "2021-12",
+      "table": "equity12",
+      "pass_probability": 0.175
+    },
+    "note": "N_eff 2.36 -> equity12 table, power 0.175",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "p7_1_buying_ranks_returns",
+    "link": "returns",
+    "implication": "Broad insider buying ranks next-month ETF returns (P7-1)",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "run": false,
+      "pass_probability": 0.175,
+      "table": "equity12"
+    },
+    "note": "not run: power 0.175 under 0.2 (plan \u00a74); no look spent",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_2_selling_carries_little",
+    "link": "returns",
+    "implication": "Selling breadth carries little (P7-2): IC about 0, smaller than P7-1's",
+    "refuted_if": "\u2014 (description)",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "run": false,
+      "pass_probability": 0.175,
+      "table": "equity12"
+    },
+    "note": "not run: power 0.175 under 0.2 (plan \u00a74); no look spent",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "p7_3_aggregate_buying_market",
+    "link": "returns",
+    "implication": "Aggregate insider buying predicts the broad market (P7-3, secondary, market level)",
+    "refuted_if": "slope of SPY's next 63-session return on aggregate breadth <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "run": false,
+      "pass_probability": 0.175,
+      "table": "equity12"
+    },
+    "note": "not run: power 0.175 under 0.2 (plan \u00a74); no look spent",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "bear_buying",
+    "link": "failure:equity_bear",
+    "implication": "In bear markets insiders buy everywhere, early",
+    "refuted_if": "\u2014 (description; the return side is not read outside P7)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "mean_b_bear": 0.2617,
+      "mean_b_rest": 0.1946,
+      "sd_b_bear": 0.0906,
+      "sd_b_rest": 0.0793,
+      "bear_months": 14
+    },
+    "note": "level up, dispersion not up?",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "spike_collapses_spread",
+    "link": "failure:vol_spike",
+    "implication": "A crash makes every industry buy, so the rank loses its spread",
+    "refuted_if": "\u2014 (description)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "cv_spike": 0.3949,
+      "cv_rest": 0.4074,
+      "spike_months": 16
+    },
+    "note": "relative spread lower in spikes?",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "planned_trades_share",
+    "link": "failure:10b5-1",
+    "implication": "Scheduled trades are not views (10b5-1, not measurable in training)",
+    "refuted_if": "\u2014 (description; no flag before 2023)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "purchase_share_flagged": 0.0414,
+      "purchase_share_of_all_events": 0.038,
+      "purchase_events_reported": 26514,
+      "sale_share_flagged": 0.4518
+    },
+    "note": "4.1% of purchase events flagged 10b5-1",
+    "error": null,
+    "seconds": 0.03
+  },
+  {
+    "check": "small_firm_concentration",
+    "link": "failure:small_firms",
+    "implication": "Industry buying sits in small firms (small firms vs cap-weighted ETF, not measurable as a regime)",
+    "refuted_if": "\u2014 (description)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "median_top10_share": 0.8417,
+      "median_top10_share_ex_absurd": 0.8309,
+      "median_issuer_purchase_value": 99181.0,
+      "group_months": 4586
+    },
+    "note": "described (the plan sets no expected value)",
+    "error": null,
+    "seconds": 0.83
+  },
+  {
+    "check": "published_fade",
+    "link": "failure:post_2021",
+    "implication": "The effect fades once crowded (P1 counts only)",
+    "refuted_if": "\u2014 (return side outside training is not read)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "events_per_month_to_2021": 1353.7,
+      "events_per_month_2022_on": 951.7,
+      "mean_b_to_2021": 0.204,
+      "mean_b_2022_on": 0.1777
+    },
+    "note": "described (P1 counts; no return read)",
+    "error": null,
+    "seconds": 0.04
+  }
+]
