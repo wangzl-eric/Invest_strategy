@@ -78,6 +78,7 @@ Common window 2005-09-01 to 2025-03-25, 25 of the crisis months.
 | daily correlation, book vs the test's stream (gated minus 60/40 at the gated vol) | 0.35 |
 | monthly correlation, same pair | 0.23 |
 | daily correlation, book vs the timing stream (gated minus static at the gated vol) | 0.26 |
-| crisis-month mean: base book as recorded | -0.25% |
+| crisis-month mean: base book as recorded (vol 2.5%) / scaled to the gated book's vol | -0.25% / -0.64% |
 | crisis-month mean: the test's stream | +0.52% |
+| crisis-month mean, same months: gated / 60/40 / 60/40 at the gated vol | -1.45% / -4.58% / -2.00% |
 | correlation over those crisis months | 0.20 |

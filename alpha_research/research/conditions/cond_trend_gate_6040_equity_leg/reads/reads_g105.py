@@ -232,18 +232,22 @@ def main(run: Path, book_run: Path | None = None) -> dict:
         )
         out[f"months_{part}"] = [str(m.date()) for m in cm]
     if book_run is not None:
-        out["base_book"] = base_book_read(book_run, g, u_vol, static_vm, crisis)
+        out["base_book"] = base_book_read(book_run, g, u, u_vol, static_vm, crisis, rf)
     (HERE / "reads.json").write_text(json.dumps(out, indent=1) + "\n")
     figure(books, out)
     (HERE / "reads.md").write_text(render(out))
     return out
 
 
-def base_book_read(book_run: Path, g, u_vol, static_vm, crisis) -> dict:
+def base_book_read(book_run: Path, g, u, u_vol, static_vm, crisis, rf) -> dict:
     """The gate's streams against the recorded base book's daily returns (observed, not tested)."""
     book = pd.read_parquet(book_run / "daily_returns.parquet")["returns"]
     common = book.index.intersection(g.index)
     b = book.loc[common]
+    r = rf.loc[common]
+    b_at_g = r + (g.loc[common].std() / b.std()) * (
+        b - r
+    )  # the book scaled to the gated book's volatility
     test_stream = (g - u_vol).loc[
         common
     ]  # what the test scored: gated minus the vol-matched 60/40
@@ -262,6 +266,17 @@ def base_book_read(book_run: Path, g, u_vol, static_vm, crisis) -> dict:
         "n_crisis_months": int(len(cm)),
         "crisis_month_mean_book": float(monthly(b).reindex(cm).mean()),
         "crisis_month_mean_test_stream": float(monthly(test_stream).reindex(cm).mean()),
+        "book_vol": float(b.std() * np.sqrt(TD)),
+        "crisis_month_mean_book_at_gated_vol": float(
+            monthly(b_at_g).reindex(cm).mean()
+        ),
+        "crisis_month_mean_gated": float(monthly(g.loc[common]).reindex(cm).mean()),
+        "crisis_month_mean_ungated_6040": float(
+            monthly(u.loc[common]).reindex(cm).mean()
+        ),
+        "crisis_month_mean_ungated_vol_matched": float(
+            monthly(u_vol.loc[common]).reindex(cm).mean()
+        ),
         "corr_crisis_months_book_vs_test_stream": float(
             monthly(b).reindex(cm).corr(monthly(test_stream).reindex(cm))
         ),
@@ -567,8 +582,12 @@ def render(o: dict) -> str:
             f"| monthly correlation, same pair | {bb['corr_monthly_book_vs_test_stream']:.2f} |",
             f"| daily correlation, book vs the timing stream (gated minus static at the gated vol) | "
             f"{bb['corr_daily_book_vs_timing']:.2f} |",
-            f"| crisis-month mean: base book as recorded | {_p(bb['crisis_month_mean_book'])} |",
+            f"| crisis-month mean: base book as recorded (vol {100 * bb['book_vol']:.1f}%) / scaled to the gated "
+            f"book's vol | {_p(bb['crisis_month_mean_book'])} / {_p(bb['crisis_month_mean_book_at_gated_vol'])} |",
             f"| crisis-month mean: the test's stream | {_p(bb['crisis_month_mean_test_stream'])} |",
+            f"| crisis-month mean, same months: gated / 60/40 / 60/40 at the gated vol | "
+            f"{_p(bb['crisis_month_mean_gated'])} / {_p(bb['crisis_month_mean_ungated_6040'])} / "
+            f"{_p(bb['crisis_month_mean_ungated_vol_matched'])} |",
             f"| correlation over those crisis months | {bb['corr_crisis_months_book_vs_test_stream']:.2f} |",
             "",
         ]

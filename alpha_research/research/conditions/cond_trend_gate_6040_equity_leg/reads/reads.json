@@ -332,6 +332,11 @@
   "n_crisis_months": 25,
   "crisis_month_mean_book": -0.002481330420243415,
   "crisis_month_mean_test_stream": 0.005153068951136026,
+  "book_vol": 0.02484882911949976,
+  "crisis_month_mean_book_at_gated_vol": -0.006434874917829396,
+  "crisis_month_mean_gated": -0.014530598443211877,
+  "crisis_month_mean_ungated_6040": -0.045752792504080764,
+  "crisis_month_mean_ungated_vol_matched": -0.019995526424855237,
   "corr_crisis_months_book_vs_test_stream": 0.19626733866897436
  }
 }
