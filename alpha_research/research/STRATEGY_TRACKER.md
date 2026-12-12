@@ -4395,9 +4395,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - **Observed, not tested:** TIP was the largest loser in 7 of 11, at 14 to 23% of the book; the gate is most open at the end
   of a long rise; the VIX curve was already inverted at the last rebalance only in 2020.
 - The stretches were picked because they were bad: they suggest causes and test nothing. Two cards follow (IDEA-090 stress
-  volatility, IDEA-091 no cut after a fall in which everything dropped together), plans before data; March 2020 may not judge them.
-- The page `episodes.html` is drawn by the team's event-study module (goal G116, commit 01deac74); the page script runs
+  volatility, IDEA-091 a fall half won back by the rebalance stays out of the risk window), plans before data; March 2020
+  may not judge them.
+- The page `episodes.html` is drawn by the team's event-study module (goal G116, commit 924f49ab); the page script runs
   again only with that module on the path. The static PNGs are for the GitHub page and email.
+- **A fault of the recorded run (goal G126), checked here:** 18 of its 235 monthly rebalances were skipped (383 of 4,921
+  sessions). No day of the eleven falls or the six longer stretches lies in those months, so the readings stand; the way back
+  after the 2006 fall and the tenth-deepest fall are touched. `base_book_v1` needs G126's repair before it runs.
 - Files: alpha_research/research/strategies/base_book_v1/episodes/; proposal.md (two formulas GitHub refused to print; the
   pre-trial line is 10% since DX130)
 - Status: COMPLETE (review); the two cards and the book's written pass probability (DX126) follow

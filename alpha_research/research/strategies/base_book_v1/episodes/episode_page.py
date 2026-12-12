@@ -5,8 +5,8 @@
         --runs-dir <data/backtest_runs of the main checkout>
 
 Run episode_review.py first: the numbers are its episodes.json and the re-read's reread.json. The event charts
-are the team's event-study module (goal G116; built with its commit 01deac74, so this script runs on main once
-that goal is merged), relabelled in Chinese, with one colour per holding on every chart. One file, no network: hover, zoom, hide a line, switch the scale, pick a stretch.
+are the team's event-study module (goal G116, PR #281; built with its commit 924f49ab, so this script runs on main
+once that is merged), relabelled in Chinese, with one colour per holding on every chart. One file, no network: hover, zoom, hide a line, switch the scale, pick a stretch.
 """
 
 from __future__ import annotations
@@ -840,6 +840,14 @@ def build(runs_dir: Path) -> str:
     few = [above[k] for k in ("2013-05", "2022-01", "2024-10")]
     if not above["2010-11"] == above["2019-09"] == 0 < min(few):
         raise ValueError("the sentence on the VIX curve in rate shocks no longer holds")
+    gap = o["skipped_rebalances"]
+    stale = gap["stale_sessions_of_all"]
+    if any(n for part in ("falls", "long") for n, _ in stale[part].values()):
+        raise ValueError("a stretch now falls in a month without a rebalance")
+    back06, tenth = (
+        stale["2006-05, start of the fall to the new high"],
+        stale["tenth-deepest fall"],
+    )
     rest = max(abs(100 * left_over(e, in_table(e))) for e in rows)
     zh_sleeve = {english: zh for english, zh, _ in SLEEVE.values()}
     s = review.benchmarks(runs_dir)
@@ -972,6 +980,7 @@ def build(runs_dir: Path) -> str:
 {pc(min(others))} 到 {pc(max(others))}。慢跌伤它少得多：2022 年 1 到 10 月，两者都按 10% 波动率算，它亏 {pc(-y10["book"])}，60/40 亏 {pc(-y10["sixty_forty"])}，因为闸门早把
 {pc(y22["mean_cash_weight"], 0)} 的钱换成了现金。</p>
 <p>把握有多大：这十一段是因为亏得多才挑出来的。它们能说明发生了什么、提示可能的原因，不能证明任何改法有用。</p>
+<p>旧运行有一处毛病，后来才发现（目标 G126）：{gap["monthly_decisions"]} 次月度调仓里跳过了 {len(gap["months"])} 次，都在 2006 年 8 月到 2012 年 5 月之间，每次都因为一只新上市的 ETF 历史太短。下面十一段和更长的几段没有一天落在那些月份，读出来的结论不变。受影响的是两个次要的数：2006 年那段爬回原高点的时间（{back06[1]} 个交易日里有 {back06[0]} 个），和第十深的那次下跌（{tenth[1]} 个里有 {tenth[0]} 个）。</p>
 {provenance}
 <h2>撑住结论的几个数</h2>
 <ul>
@@ -1013,6 +1022,7 @@ def build(runs_dir: Path) -> str:
 <li>从这里出来两张卡，检验计划都写在读数据之前。IDEA-090：信用债、新兴债和 TIPS 按压力时的波动率定仓。IDEA-091：到调仓时已经涨回一半的那次下跌，不算进底仓一年的风险窗口，所以不因它砍仓。</li>
 <li>VIX 曲线的压力闸门是 IDEA-089（目标 G118），利率冲击和 2014 到 2016 那段弱年份是 IDEA-092（目标 G119），由别的研究员做。</li>
 <li>2020 年 3 月是这些想法的来处，所以不能拿它来判断想法对不对。图只画到下一次调仓后七个交易日以内（跌得更久的画到跌完），再往后发生了什么正是 IDEA-091 要检验的。</li>
+<li>新版底仓要等配仓程序的修复（G126）合并后才能跑。照旧规则，它会跳过 21 次月度调仓（G126 数的）。</li>
 </ul>
 <h2>底仓怎么做的</h2>
 <p>五类资产、18 只 ETF：股票（SPY、IWM、EFA、EEM、EWJ），国债（SHY、IEF、TLT），TIPS（TIP），信用债和新兴债（LQD、HYG、EMB），商品（GLD、SLV、USO、CPER、DBA、GSG）。闲钱放短期国债 ETF。</p>
@@ -1097,6 +1107,11 @@ async function inflate(packed) {
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 }
 let D;
+// when the window changes size Plotly takes the height of the box, not the layout's: pin the box first
+async function draw(el, data, layout) {
+  el.style.height = layout.height + 'px';
+  await Plotly.react(el, data, layout, config(el));
+}
 
 // --- the event charts: every day's label when there is room, else Mondays; a closed day's label is grey
 function dates(el, figure, days) {
@@ -1122,7 +1137,7 @@ async function drawEvent(el) {
   if (el.dataset.drawn) return;
   el.dataset.drawn = 1;
   const [id, group, at] = el.dataset.at.split('|'), {data, layout} = structuredClone(D.events[id][group][at]);
-  await Plotly.newPlot(el, data, layout, config(el));
+  await draw(el, data, layout);
   await fit(el);
   el.on('plotly_relayout', async e => {  // zoom one chart, and every chart of the stretch follows
     if (zooming || !Object.keys(e).some(k => k.startsWith('xaxis.range') || k === 'xaxis.autorange')) return;
@@ -1163,14 +1178,14 @@ async function history(scale) {
   traces.push({x: s.date, y: path(s.cash, s.cash, 1)[0], name: '现金', line: {color: '#9a9a9a', width: 1.2, dash: 'dot'}, mode: 'lines', hovertemplate: '现金 %{y:.3f}<extra></extra>'});
   const bands = D.stretches.map(([, a, b]) => ({type: 'rect', yref: 'paper', y0: 0, y1: 1, x0: a, x1: b, fillcolor: '#fca5a5', opacity: .45, line: {width: 0}, layer: 'below'}));
   const split = {type: 'line', yref: 'paper', y0: 0, y1: 1, x0: '2022-01-01', x1: '2022-01-01', line: {color: '#6b7280', width: 1, dash: 'dash'}};
-  await Plotly.react(el, traces, {
+  await draw(el, traces, {
     height: 560, margin: {l: 56, r: 14, t: 36, b: 34}, hovermode: 'x', dragmode: phone(el) ? false : 'zoom',
     font: {family: 'system-ui,-apple-system,"PingFang SC",sans-serif', size: 12, color: '#1f2937'}, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
     legend: {orientation: 'h', x: 0, y: 1, yanchor: 'bottom'}, shapes: [...bands, split],
     xaxis: {type: 'date', anchor: 'y2', gridcolor: '#f1f5f9', hoverformat: '%Y-%m-%d'},
     yaxis: {type: 'log', domain: [.4, 1], tickvals: [.5, .6, .8, 1, 1.25, 1.5, 2, 3, 4, 6, 8], gridcolor: '#e7e7e7', title: {text: '1 元变成多少（对数刻度）', font: {size: 11}}},
     yaxis2: {domain: [0, .34], ticksuffix: '%', gridcolor: '#e7e7e7', title: {text: '离前高（普通刻度）', font: {size: 11}}},
-  }, config(el));
+  });
   el.dataset.low = JSON.stringify(low);
   $('#scale-note').textContent = D.scales[scale].note;
   $('#scale-table').innerHTML = D.scales[scale].table;
@@ -1184,7 +1199,7 @@ async function start() {
   D = JSON.parse(data);
   for (const el of $$('.plot[data-fig]')) {
     const {data: traces, layout} = D.figures[el.dataset.fig];
-    await Plotly.newPlot(el, traces, {...layout, dragmode: phone(el) ? false : 'zoom'}, config(el));
+    await draw(el, traces, {...layout, dragmode: phone(el) ? false : 'zoom'});
   }
   await history('maxdd');
   for (const b of $$('#scales button')) b.onclick = () => history(b.dataset.scale);

@@ -9,6 +9,8 @@ Most of the old book's deepest losses are shocks that do most of their damage **
 
 How sure: these eleven stretches were picked because they were bad. They describe what happened and suggest causes. They test nothing.
 
+**A fault in the recorded run, found since** (goal G126): it skipped 18 of its 235 monthly rebalances, between August 2006 and May 2012, each time because one newly listed ETF had too short a history. None of the eleven falls and none of the longer stretches has a day in those months, so what is read from them stands. Two side numbers are touched: the way back after the 2006 fall (67 of its 123 sessions) and the tenth-deepest fall in the list below (23 of 33).
+
 | what | kind | made on | data to |
 |---|---|---|---|
 | book returns, weights and prices: `rp_trend_book_v1`, run `d8cba4eb` | re-read of a recorded run's saved stages, no new backtest | run 2026-11-04, re-read 2026-12-13 | 2025-03-25 |
@@ -45,6 +47,7 @@ How sure: these eleven stretches were picked because they were bad. They describ
 - Two cards come out of this review, each with its test plan written before any data is read. IDEA-090: size credit, EM debt and TIPS on a stress volatility. IDEA-091: a month whose fall is already half won back at the rebalance stays out of the book's one-year risk window, so the book does not cut on it. The daily VIX-curve gate is IDEA-089 (goal G118) and the rate-shock condition, with the weak years 2014 to 2016, is IDEA-092 (goal G119).
 - March 2020 is where these ideas came from, so none of them may be judged on it.
 - The charts stop within seven sessions of the next rebalance, or at the end of the fall if that is later. What came after is what IDEA-091 will test.
+- `base_book_v1` runs only with goal G126's repair of the allocator. Under the old rule it would have skipped 21 monthly rebalances, by that goal's count.
 
 ## How the book works
 
