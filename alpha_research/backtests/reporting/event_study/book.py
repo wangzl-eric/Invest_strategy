@@ -192,6 +192,11 @@ class Window:
         values = daily.reindex(self.sessions)
         return values.index[values.isna()]
 
+    def labels(self) -> List[str]:
+        """One date label per calendar day; the year is in it when the window crosses a year end."""
+        month = "%b" if self.calendar[0].year == self.calendar[-1].year else "%b %Y"
+        return [f"{d:%a} {d.day} {d:{month}}" for d in self.calendar]
+
     def span(self) -> str:
         return f"{day(self.calendar[0])} to {day(self.calendar[-1])}"
 
@@ -311,27 +316,39 @@ def signed_off(attrs: Mapping) -> str:
 
 
 def loss_table(book: Book, window: Window) -> pd.DataFrame:
-    """The window's profit by holding, largest loss first, with the weight and price move behind it."""
-    profit = profit_by_holding(book, window).iloc[-1]
+    """Profit by holding at the book's low and at the window's end, the largest loss at the low first.
+
+    Both, because a rebound can hide who did the damage: in March 2020 the inflation-linked bonds had cost run
+    d8cba4eb the most at its low, and had won nearly all of it back by the end of the month.
+    """
+    profit = profit_by_holding(book, window)
+    total = level(book.net, window) - 100
+    low = total.idxmin()
+    at_low = f"profit at the low, {day(low)}, %"
+    at_end = f"profit at the end, {day(window.sessions[-1])}, %"
     sleeve = {t: s for s, ts in book.groups().items() for t in ts}
     w = book.weights.reindex(window.sessions) * 100
     px = book.prices.reindex(window.sessions)
     rows = [
         {
             "holding": t,
-            "sleeve": sleeve.get(t, "cash"),
+            at_low: profit.at[low, t],
+            at_end: profit[t].iloc[-1],
             "weight, first day %": w[t].iloc[0],
             "weight, last day %": w[t].iloc[-1],
             "price change %": (px[t].iloc[-1] / px[t].iloc[0] - 1) * 100,
-            "profit, % of the book": profit[t],
+            "sleeve": sleeve.get(t, "cash"),
         }
         for t in w.columns
         if w[t].abs().max() > 0
     ]
-    table = pd.DataFrame(rows).sort_values("profit, % of the book", ignore_index=True)
-    total = level(book.net, window).iloc[-1] - 100
-    for label, value in ((RESIDUAL, profit[RESIDUAL]), ("the book", total)):
-        table.loc[len(table)] = {"holding": label, "profit, % of the book": value}
+    table = pd.DataFrame(rows).sort_values([at_low, at_end], ignore_index=True)
+    for label, values in ((RESIDUAL, profit[RESIDUAL]), ("the book", total)):
+        table.loc[len(table)] = {
+            "holding": label,
+            at_low: values[low],
+            at_end: values.iloc[-1],
+        }
     return table
 
 

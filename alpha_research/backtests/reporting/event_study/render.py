@@ -39,7 +39,7 @@ LABEL, LETTER = 13.0, 6.3  # px: height of an end label, width of a letter
 PADDED = (
     1.1  # both libraries leave 5% of the data's span free at each end of the y axis
 )
-EVERY_DAY = 62  # calendar days up to which a picture labels each day
+EVERY_DAY = 62  # date labels of a picture: every day up to this many, else as many Mondays at most
 #: matplotlib takes a letter the first one lacks from the next: phase labels may be in Chinese
 FONTS = ["DejaVu Sans", "Arial Unicode MS", "Noto Sans CJK SC"]
 
@@ -129,6 +129,7 @@ def figure(panel: Panel, study: Study, height: int = PLOT) -> go.Figure:
             )
         )
     names = ABOVE + (18 if len(panel.lines) > 4 else 0)  # px: a second row of names
+    dates = max(BELOW, 6 * max(map(len, study.window.labels())))  # px: with a year
     band = dict(type="rect", yref="paper", y0=0, y1=1, line_width=0, layer="below")
     shapes = [
         dict(band, x0=_iso(p.start), x1=_iso(p.end), fillcolor=SHADES[p.shade])
@@ -144,8 +145,8 @@ def figure(panel: Panel, study: Study, height: int = PLOT) -> go.Figure:
     ]
     fig.update_layout(
         template="none",
-        height=height + names - ABOVE,
-        margin=dict(l=62, r=int(widest * LETTER) + 14, t=names, b=BELOW),
+        height=height + names - ABOVE + dates - BELOW,
+        margin=dict(l=62, r=int(widest * LETTER) + 14, t=names, b=dates),
         font=dict(
             family='system-ui,-apple-system,"PingFang SC",sans-serif',
             size=12,
@@ -238,8 +239,8 @@ def page(study: Study) -> str:
     window = study.window
     closed = set(window.closed)
     days = [
-        [f"{d:%Y-%m-%d}", f"{d:%a} {d.day} {d:%b}", int(d in closed), d.weekday()]
-        for d in window.calendar
+        [f"{d:%Y-%m-%d}", label, int(d in closed), d.weekday()]
+        for d, label in zip(window.calendar, window.labels())
     ]
     title = f"Event study: {study.book.name}, {window.span()}"
     about = (
@@ -351,11 +352,11 @@ def picture(study: Study, section: Section) -> Figure:
         )
         for ax, panel in zip(axes, section.panels):
             _draw(ax, panel, study, (tall - gap) * 72)
-        step = 1 if m <= EVERY_DAY else 7
+        step = 1 if m <= EVERY_DAY else 7 * -(-m // (7 * EVERY_DAY))
         monday = next(i for i, d in enumerate(window.calendar) if d.weekday() == 0)
         ticks = list(range(0 if step == 1 else monday, m, step))
         axes[0].set_xlim(-0.8, m - 0.2)
-        axes[0].set_xticks(ticks)
+        labels = window.labels()
         for i, ax in enumerate(axes):
             if i >= len(section.panels):
                 ax.set_visible(False)
@@ -365,7 +366,7 @@ def picture(study: Study, section: Section) -> Figure:
             days = [window.calendar[t] for t in ticks]
             ax.set_xticks(
                 ticks,
-                [f"{d:%a} {d.day} {d:%b}" for d in days],
+                [labels[t] for t in ticks],
                 rotation=90,
                 fontsize=6.2,
             )

@@ -165,6 +165,16 @@ def test_the_axis_labels_every_day_and_greys_the_closed_ones(run_2020, lake):
     assert sorted(grey) == ["Sat"] * 6 + ["Sun"] * 6
 
 
+def test_a_long_window_labels_some_mondays_and_the_year(tmp_path, lake):
+    """512 days: every Monday would be 74 labels, more than 62, so every second one."""
+    book = es.load_run(make_run(tmp_path / "run", "2018-10-01", "2020-04-30"))
+    study = es.build(book, "2018-12-03", "2020-04-27", sections=["positions"])
+    axis = rd.picture(study, study.sections[0]).axes[0]
+    labels = [t.get_text() for t in axis.get_xticklabels()]
+    assert labels[:2] == ["Mon 3 Dec 2018", "Mon 17 Dec 2018"] and len(labels) == 37
+    assert '["2020-01-01", "Wed 1 Jan 2020", 1, 2]' in es.page(study)
+
+
 def test_yields_stay_blank_on_columbus_day_2008(tmp_path, lake):
     book = es.load_run(make_run(tmp_path / "run", "2008-06-02", "2008-11-26"))
     study = es.build(book, "2008-09-02", "2008-10-31", sections=["macro"])
@@ -260,8 +270,30 @@ def test_holdings_add_up_to_the_engines_net_return(tmp_path, lake, fill):
     )
     assert weight[0] != weight[1]
     table = bk.loss_table(book, window)
-    assert table.iloc[:-2, -1].is_monotonic_increasing
-    assert table.iloc[:-1, -1].sum() == pytest.approx(table.iloc[-1, -1])
+    assert table.iloc[:-2, 1].is_monotonic_increasing
+    for column, value in ((1, total.min()), (2, total.iloc[-1])):
+        assert table.iloc[:-1, column].sum() == pytest.approx(value)
+        assert table.iloc[-1, column] == pytest.approx(value)
+
+
+def test_the_loss_is_split_at_the_books_low_too():
+    """A falls 20% and comes back, B loses 5%: at the low A did the damage, at the end only B shows a loss."""
+    book, days = toy(
+        [0.0, 0.5 * -0.2 + 0.5 * -0.04, 0.5 * 0.25 + 0.5 * (95 / 96 - 1)],
+        {"A": [0.5] * 3, "B": [0.5] * 3},
+        {"A": [100.0, 80.0, 100.0], "B": [100.0, 96.0, 95.0]},
+        {"A": [100.0, 100.0, 80.0], "B": [100.0, 100.0, 96.0]},
+    )
+    table = bk.loss_table(book, es.Window.of(book, days[0], days[-1]))
+    low, end = table.columns[1:3]
+    assert low == "profit at the low, 3 Mar 2020, %"
+    assert end == "profit at the end, 4 Mar 2020, %"
+    assert table["holding"].tolist() == ["A", "B", bk.RESIDUAL, "the book"]
+    # the low: half of -20% and half of -4%; then the book, worth 88, makes 12.5% on A and -0.5208% on B
+    assert table[low].tolist() == pytest.approx([-10.0, -2.0, 0.0, -12.0])
+    assert table[end].tolist() == pytest.approx(
+        [-10 + 88 * 0.125, -2 - 88 * 0.5 / 96, 0.0, -12 + 88 * (0.125 - 0.5 / 96)]
+    )
 
 
 def test_a_book_that_does_not_add_up_is_refused(run_2020, lake):
@@ -394,7 +426,14 @@ def test_what_cannot_be_drawn_is_refused(run_2020, lake, tmp_path, capsys, extra
 def test_the_recorded_run_feb_to_march_2020():
     book = es.load_run("d8cba4eb")
     window = es.Window.of(book, "2020-02-19", "2020-03-31")
-    table = bk.loss_table(book, window).set_index("holding").iloc[:, -1]
-    assert table["the book"] == pytest.approx(-1.601, abs=5e-4)
-    assert table.index[0] == "EMB" and table["EMB"] == pytest.approx(-1.03, abs=5e-3)
-    assert table.iloc[:-1].sum() == pytest.approx(table["the book"])
+    split = bk.loss_table(book, window).set_index("holding")
+    assert "18 Mar 2020" in split.columns[0] and "31 Mar 2020" in split.columns[1]
+    for column, book_made, worst, cost in (
+        (0, -6.314, "TIP", -1.96),
+        (1, -1.601, "EMB", -1.03),
+    ):
+        table = split.iloc[:, column]
+        assert table["the book"] == pytest.approx(book_made, abs=5e-4)
+        assert table.iloc[:-2].idxmin() == worst
+        assert table[worst] == pytest.approx(cost, abs=5e-3)
+        assert table.iloc[:-1].sum() == pytest.approx(table["the book"])

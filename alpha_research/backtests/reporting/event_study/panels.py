@@ -135,14 +135,15 @@ class Study:
         )
 
     def origin(self, sections: Sequence[Section]) -> str:
-        """The footer: sources, the run and its date, the draw date."""
+        """The footer: sources, the run and its date, its costs, the draw date."""
         book = self.book
         run = f"run {book.run} (made {book.made})" if book.run else book.name
         sources = dict.fromkeys(s for section in sections for s in section.sources)
         return " ".join(
             [f"{s}." for s in sources]
             + [
-                f"Book: saved daily frames of {run}, re-read. Drawn {self.drawn}; no new backtest."
+                f"Book: saved daily frames of {run}, re-read; costs: {book.costs}. Drawn {self.drawn}; no new "
+                "backtest."
             ]
         )
 
@@ -369,7 +370,8 @@ def loss_section(book: Book, window: Window) -> Section:
         Line("the book", window.joined(total), BLACK),
     ]
     notes = [
-        "A holding's profit is its weight times its return, day by day, at the size the book had that morning."
+        "A holding's profit is its weight times its return, day by day, at the size the book had that morning, "
+        f"in % of the book's value on {day(window.base)}."
     ]
     if book.replay is not None:
         share = level(book.replay, window).iloc[-1] - 100
@@ -380,7 +382,7 @@ def loss_section(book: Book, window: Window) -> Section:
     return Section(
         "loss",
         "Loss by holding",
-        "Which holdings cost the money, and on which days.",
+        "Which holdings cost the money, and on which days. Read the book's low first: a rebound can hide the loss.",
         [
             Panel(
                 f"Running profit by holding since the close of {day(window.base)}; the lines add up to the book",
