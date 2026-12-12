@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G114 (researcher ml-lit-basis, theme base-book) — episode review of the recorded base book's eleven worst stretches from saved stages (no new backtest): interactive page, two kinds of "everything falls"
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
@@ -4334,6 +4335,27 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
   alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
 - Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
+
+### 2026-12-13 — RF-TEAM G114: episode review of the recorded base book, eleven stretches day by day (researcher ml-lit-basis)
+- **Re-read of a recorded run (no new backtest, no trial):** rp_trend_book_v1, run d8cba4eb (made 2026-11-04): daily returns,
+  weights and prices from the saved stages, market readings from the lake. The lead's March 2020 numbers reproduce exactly.
+- **What it says:** most of the deepest losses are shocks that do most of their damage between two monthly rebalances (6 of
+  11 entirely inside one holding month, never less than 66%). March 2020 is in a class of its own: -7.30% in eight
+  sessions, 18 normal moves; at 10% volatility the book lost 26.1%, the 60/40 12.1%, SPY 10.0%. The other ten cost 0.5% to 2.6%.
+- **Two kinds of "everything falls":** a dash for cash (2008, 2020: holdings 3 and 6 times as volatile as before, VIX up 34
+  points) and a rate shock (2010, 2013, 2019, 2022, 2024: 0.8 to 1.3 times, VIX up 8 points at most). A volatility alarm or a
+  stress volatility speaks to the first kind only.
+- **Corrected on the way:** "slow falls cost it almost nothing" holds for 2022 (at 10% volatility -2.0% against -15.9%) but
+  not for July 2008 to June 2009 (-10.9% against -12.4%): as run, the small loss is partly a small bet.
+- **Observed, not tested:** TIP was the largest loser in 7 of 11, at 14 to 23% of the book; the gate is most open at the end
+  of a long rise; the VIX curve was already inverted at the last rebalance only in 2020.
+- The stretches were picked because they were bad: they suggest causes and test nothing. Two cards follow (IDEA-090 stress
+  volatility, IDEA-091 no cut after a fall in which everything dropped together), plans before data; March 2020 may not judge them.
+- The page `episodes.html` is drawn by the team's event-study module (goal G116, commit 01deac74); the page script runs
+  again only with that module on the path. The static PNGs are for the GitHub page and email.
+- Files: alpha_research/research/strategies/base_book_v1/episodes/; proposal.md (two formulas GitHub refused to print; the
+  pre-trial line is 10% since DX130)
+- Status: COMPLETE (review); the two cards and the book's written pass probability (DX126) follow
 
 ## Futures premia (theme futures-premia, G61, DX90-DX92)
 
