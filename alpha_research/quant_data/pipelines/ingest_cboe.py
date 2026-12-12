@@ -12,8 +12,8 @@ Two datasets, each with its own manifest and tracker event:
   {lake}/clean/cboe/futures_chain/vx/1d/table=settlements/part-000.parquet
         expiry, expiry_source, duration_type (M monthly, W weekly), trade_date, futures, open, high, low, close,
         settle, settle_source, change, total_volume, efp, open_interest, source_file
-        (a price Cboe gives as 0 means "none" and is NaN here; a settle is published after the session: use it
-        from T+1)
+        (a price Cboe gives as 0 means "none" and is NaN here, and so are open, high, low and close on a day
+        without volume, when the file holds quotes; a settle is published after the session: use it from T+1)
   .../table=exchange_totals/part-000.parquet   trade_date, volume, open_interest over all VX contracts (a check only)
   raw copies under {lake}/raw/cboe/.../{stamp}/
 

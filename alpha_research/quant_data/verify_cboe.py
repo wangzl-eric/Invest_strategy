@@ -137,7 +137,7 @@ def index_checks(checks: Checks, settings: QuantDataSettings) -> None:
     bad = int((~np.isfinite(frame["close"]) | (frame["close"] <= 0)).sum())
     checks.add("L1", "close_positive", FAIL if bad else PASS, {"rows": bad})
 
-    weekend = int((frame["session_date"].dt.dayofweek >= 5).sum())
+    weekend = int((frame["session_date"].dt.day_of_week >= 5).sum())
     gaps = {
         s: int((g["session_date"].sort_values().diff().dt.days > 7).sum())
         for s, g in frame.groupby("symbol")
@@ -269,7 +269,7 @@ def vx_checks(checks: Checks, settings: QuantDataSettings) -> None:
     checks.add("L1", "settle_positive", WARN if nonpos else PASS, {"rows": nonpos})
 
     expiries = pd.Series(pd.to_datetime(vx["expiry"].unique()))
-    wed_or_tue = expiries.dt.dayofweek.isin([1, 2])
+    wed_or_tue = expiries.dt.day_of_week.isin([1, 2])
     share = float(wed_or_tue.mean()) if len(expiries) else None
     status = (
         SKIP if share is None else FAIL if share < 0.9 else WARN if share < 1 else PASS
@@ -342,15 +342,11 @@ def vx_checks(checks: Checks, settings: QuantDataSettings) -> None:
 def totals_agree(vx: pd.DataFrame, totals: pd.DataFrame, since: str) -> dict[str, Any]:
     """Share of sessions on which the contracts add up to the exchange's own totals, per column."""
     mine = vx.groupby("trade_date")[["total_volume", "open_interest"]].sum()
-    both = mine.join(totals.set_index("trade_date"), how="inner", rsuffix="_cfe").loc[
-        since:
-    ]
+    theirs = totals.set_index("trade_date").add_suffix("_cfe")
+    both = mine.join(theirs, how="inner").loc[since:]
     out: dict[str, Any] = {"sessions": int(len(both))}
-    for name, ours, theirs in (
-        ("volume", "total_volume", "volume"),
-        ("open_interest", "open_interest", "open_interest_cfe"),
-    ):
-        gap = (both[ours] - both[theirs]) / both[theirs]
+    for name, ours in (("volume", "total_volume"), ("open_interest", "open_interest")):
+        gap = both[ours] / both[f"{name}_cfe"] - 1
         off = gap[gap.abs() > 0.01]
         out[name] = {
             "share_within_1pct": float((gap.abs() <= 0.01).mean())

@@ -337,6 +337,26 @@ def test_zero_prices_are_missing_and_2013_settles_come_from_the_archive(tmp_path
     assert {k: drop.anomalies[k] for k in wanted} == wanted
 
 
+def test_quotes_of_a_day_without_trades_are_not_a_trading_range(tmp_path):
+    """Without volume the files put a bid in High and an offer in Low, so High is often below Low."""
+    (tmp_path / "VX_2026-07-29.csv").write_text(
+        f"{HEADER}\n"
+        "2026-06-29,N (Jul 2026),17.9,18.4,17.7,18.0,18.05,0.1,12,0,40\n"
+        "2026-06-30,N (Jul 2026),0,14.05,28.75,0,17.95,-0.1,0,0,40\n"
+    )
+    drop = cboe.parse_vx(tmp_path)
+    frame = drop.tables["settlements"].set_index("trade_date")
+    assert frame.loc["2026-06-29", ["open", "high", "low", "close"]].tolist() == [
+        17.9,
+        18.4,
+        17.7,
+        18.0,
+    ]
+    assert frame.loc["2026-06-30", ["open", "high", "low", "close"]].isna().all()
+    assert frame.loc["2026-06-30", "settle"] == 17.95 and "quotes" not in frame
+    assert drop.anomalies["untraded_rows_with_quotes"] == 1
+
+
 def test_weekly_contracts_stay_out_of_the_monthly_term_structure(settings):
     root, vix = local_files.inbox(settings, "cboe"), _vix()
     _write_indices(root, vix)

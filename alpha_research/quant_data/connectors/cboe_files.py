@@ -16,10 +16,14 @@ VIX futures, one file per contract, read on 2026-12-12 (G117) from the CFE histo
 at www-api.cboe.com/us/futures/market_statistics/historical_data/product/list/VX/ (JSON: expiry, M monthly or W
 weekly, file path on cdn.cboe.com). Files ``VX_<expiry YYYY-MM-DD>.csv`` from January 2013 on, columns Trade Date,
 Futures, Open, High, Low, Close, Settle, Change, Total Volume, EFP, Open Interest; on the expiry date Settle is the
-final settlement value. Two facts of the real files that a reader must not miss:
+final settlement value. Three facts of the real files that a reader must not miss:
 
 * **Zero means "none".** A day without a trade has Open/High/Low/Close 0, and a day without a settlement has Settle 0.
   VIX futures do not trade at zero, so every zero price is read as missing (counted in the manifest).
+* **On a day without a trade High and Low are quotes, not trades.** They look like the highest bid and the lowest
+  offer (Cboe states it nowhere on the page): High is below Low on 3,549 of the 6,212 untraded rows that carry both,
+  and on none of the 37,032 traded rows. Open, high, low and close are therefore missing here on a day with no
+  volume (``untraded_rows_with_quotes`` in the manifest); the raw files keep the quotes.
 * **The 2013 files carry no settles at all** (Settle 0 every day). The page's settlement archive
   (.../historical-data/settlement-archive) links the same twelve contracts as ``CFE_<month code><yy>_VX.csv`` with
   settles and with the 2012 sessions: a missing settle is taken from there (``settle_source = archive``), and rows the
@@ -188,6 +192,13 @@ def parse_vx_file(path: Path) -> pd.DataFrame:
     for col in PRICES:
         if col in out:
             out[col] = out[col].where(out[col] != 0)
+    if "total_volume" in out:
+        untraded = ~(out["total_volume"] > 0)
+        ranges = [c for c in OHLC if c in out]
+        out["quotes"] = untraded & out[ranges].notna().any(axis=1)
+        out[ranges] = out[ranges].where(~untraded)
+    else:
+        out["quotes"] = False
     if "change" in out:
         out["change"] = out["change"].where(out["settle"].notna())
     expiry = vx_expiry(path)
@@ -323,6 +334,7 @@ def parse_vx(root: Path) -> ParsedDrop:
             _fill_from_archive(frame, archive) if len(frame) else (archive, counts)
         )
     frame = frame.sort_values(["expiry", "trade_date"]).reset_index(drop=True)
+    quotes = int(frame.pop("quotes").sum())
     tables = {"settlements": frame}
     for path in find_files(root, [TOTALS])[-1:]:
         tables["exchange_totals"] = parse_totals(path)
@@ -330,10 +342,11 @@ def parse_vx(root: Path) -> ParsedDrop:
     return ParsedDrop(
         tables=tables,
         files=files,
-        time_col={name: "trade_date" for name in tables},
+        time_col={"settlements": "trade_date"},
         anomalies={
             "duplicate_rows": dup,
             "rows_without_settle": int(frame["settle"].isna().sum()),
+            "untraded_rows_with_quotes": quotes,
             "expiry_from_last_trade_date": int(
                 frame.loc[
                     frame["expiry_source"] == "last_trade_date", "expiry"
