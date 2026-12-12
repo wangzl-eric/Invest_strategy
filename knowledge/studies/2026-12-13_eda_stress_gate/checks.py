@@ -533,12 +533,9 @@ def episode_t(x: pd.Series) -> dict:
 
 
 def _spans_on(ctx, key: str) -> set:
-    return {
-        e.on
-        for e in ctx.sp.dropna(subset=["off"]).itertuples()
-        for a, b in known_spans(ctx)[key]
-        if b == e.off
-    }
+    """Gate-on rows of the episodes that end where a known span ends."""
+    ends = {b for _, b in known_spans(ctx)[key]}
+    return set(ctx.sp.loc[ctx.sp["off"].isin(ends), "on"])
 
 
 def look_bundle(
