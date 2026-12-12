@@ -81,6 +81,7 @@ What I would not repeat: another direction model on the same daily price feature
 - Add IDEA-086 when PR 275 merges.
 - **No episode review on this page yet** (the three worst stretches of each book, day by day). The base book's is already assigned (G114, on PR 272). For the others the lead decides which books are worth it.
 - G59 and G63 saved no daily strategy returns, only scores, calendars and event lists. A curve for them needs a new run.
+- **No common window yet.** Each book is read on its own dates. All ten groups overlap only from 2012-08 to 2021-12, which leaves out the bear markets of 2008 and 2022, so that window would favour anything that holds stocks.
 
 ## What each book is
 
@@ -88,13 +89,13 @@ What I would not repeat: another direction model on the same daily price feature
 
 - Inside a group: $w_i \propto 1/\sigma_{i}$, with $\sigma_i$ the 63-day volatility. Across groups: equal risk, on a 252-day shrunk covariance.
 - Size: aimed at 10% volatility, total weight at most 1.5 (or 1.0 in the second run), at most 25% in one ETF.
-- Trend gate: $g_i = \min(\max(z_i, 0),\, 2)/2$, where $z_i$ averages moving-average and breakout trend scores. The book holds $g_i w_i$; the rest goes to T-bill ETFs.
+- Trend gate: $g_i = \min(\max(z_i, 0), 2)/2$, where $z_i$ averages moving-average and breakout trend scores. The book holds $g_i w_i$; the rest goes to T-bill ETFs.
 - It halves at a 10% drawdown and goes flat at 20%. Weights reset monthly.
 - Intuition: own five premia in equal doses, and step out of whatever has been falling for months. A slow bear market gives the gate time; a crash inside one month does not.
 
 **Sector rotation** (`sector_rotation_v1`, retired 2026-10-02). US sector ETFs, always fully invested.
 
-- $w_i \propto 1 + 0.6\,\alpha_i$ with $\alpha_i = 0.5\,z(\text{6-month return, skipping the last month}) + 0.3\,\text{macro tilt}_i + 0.2\,z(\text{3-month return})$, at most 20% a sector.
+- $w_i \propto 1 + 0.6 \alpha_i$ with $\alpha_i = 0.5 z(\text{6-month return, skipping the last month}) + 0.3 \text{ macro tilt}_i + 0.2 z(\text{3-month return})$, at most 20% a sector.
 - Intuition: leading sectors tend to keep leading for some months. It is nearly the stock market itself (SPY beta 0.93), so it falls with it.
 
 **Weekly reversal** (`vol_conditioned_reversal_v1`, rejected in June). US sector ETFs, long and short in equal amounts.
@@ -104,7 +105,7 @@ What I would not repeat: another direction model on the same daily price feature
 
 **ML daily timing (G41).** 104 ETFs, long or out.
 
-- $p$ = a boosted-tree model's probability that the ETF beats T-bills over the next 10 sessions. Weight $= \min(1, \sigma^*/\hat\sigma)/N$ if $p > 0.5$, else 0; $\hat\sigma$ is the predicted volatility and $\sigma^*$ the ETF's usual one.
+- $p$ = a boosted-tree model's probability that the ETF beats T-bills over the next 10 sessions. Weight $= \min(1, \sigma_0/\hat\sigma)/N$ if $p > 0.5$, else 0; $\hat\sigma$ is the predicted volatility and $\sigma_0$ the ETF's usual one.
 - "Same ETFs held" keeps every ETF at the model book's own average weight. It asks whether the timing adds anything. It does not.
 
 **Trend and reversion rules with an ML gate (G49, G52).** 104 ETFs, long and short. A trade opens only after a move of three daily volatilities. It closes at a gain or loss of $\sigma\sqrt{H}$ ($\sigma$ the daily volatility), or after $H$ days.
@@ -113,7 +114,7 @@ What I would not repeat: another direction model on the same daily price feature
 - 12-month trend: side = the sign of the past year's return over T-bills, $H = 21$.
 - Bollinger reversion: short when the price is two standard deviations above its 20-day average, long when it is two below, $H = 5$.
 - Each ETF gets $1/N$ of the capital times the average side of its open trades.
-- ML gate: a second model gives $p$, the probability that the trade makes money; keep it if $p > 0.5$. ML bet size: scale the trade by $2\Phi\!\left(\frac{p-0.5}{\sqrt{p(1-p)}}\right) - 1$, zero below 0.5. A $p$ of 0.6 gives a size of 0.16.
+- ML gate: a second model gives $p$, the probability that the trade makes money; keep it if $p > 0.5$. ML bet size: scale the trade by $2\Phi\left(\frac{p-0.5}{\sqrt{p(1-p)}}\right) - 1$, zero below 0.5. A $p$ of 0.6 gives a size of 0.16.
 - "Logistic" is a straight-line model, "trees" a boosted-tree model. G52 adds features (breaks in the price path, strength against similar ETFs) and fits long and short trades apart; "old features" keeps G49's seven.
 - Intuition: the rule finds the trades and the model skips the ones that look like past losers.
 
@@ -327,7 +328,7 @@ A gate switches a book on and off. "Without the gate" is the same book left on.
 
 ## Method
 
-- **Sizing.** A book with daily return $r$ and T-bill return $c$ becomes $c + k\,(r - c)$: hold $k$ of the book, keep the rest in T-bills. This changes the size of the bet, not its Sharpe.
+- **Sizing.** A book with daily return $r$ and T-bill return $c$ becomes $c + k (r - c)$: hold $k$ of the book, keep the rest in T-bills. This changes the size of the bet, not its Sharpe.
 - **10% max drawdown.** $k$ is searched until the worst fall from a peak is exactly 10%. Example: the 60/40 fell 32.6% in 2008–09, so you can hold only 0.30 of it.
 - **10% volatility.** $k$ = 10% divided by the book's own volatility over T-bills. Example: the 60/40 moves 10.8% a year, so $k$ is 0.93.
 - Both are after-the-fact comparisons, not sizing rules: $k$ is found with the whole history in hand.
