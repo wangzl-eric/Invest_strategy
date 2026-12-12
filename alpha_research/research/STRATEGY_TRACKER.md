@@ -4,6 +4,7 @@
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
+# 2026-12-12: RF-TEAM G103 (researcher drawdown-leaders, theme futures-premia-2) — IDEA-061 EDA on the 20 CME commodity roots: producers net short in 19 of 20, managed money absorbs 0.94 of their weekly changes, the lean is not carry or momentum but nearly fixed by root; 7.96 bets, screen 0.059; recommend conditioner (lead decides)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
@@ -4273,6 +4274,20 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Checks: baseline re-fit equals G59's rows (64 rows, max gap 5.0e-11); no class fallback used; every family value finite. Compute 536 s on 4 workers. An earlier coverage check (before the plan) called `quant_data.api.get_data` and wrote two FRED series and a coverage file into the main checkout's shared market-data cache; nothing of G63 reads it; reported to the lead, nothing deleted.
 - Files: `alpha_research/research/themes/afml-etf-meta/{features_g63.md, features_g63.py, features_g63.json, features_g63_rows.csv.gz, features_g63.html, looks.json, report_g63.md}`, `alpha_research/research/STRATEGY_TRACKER.md`
 - Status: COMPLETE (PR open; the lead merges)
+## Futures premia 2 (theme futures-premia-2, G103, DX107)
+
+### 2026-12-12 — RF-TEAM G103: IDEA-061 EDA, hedging pressure across the 20 CME commodity roots (researcher drawdown-leaders)
+- Theme futures-premia-2 (base book, DX107): IDEA-061 read as an addition to the base book. Data first: the CFTC COT is in the lake and signed off (WARN, 2026-12-07); the 20 commodity chains are signed off (cme 2026-10-28, cme_ext 2026-12-07). The card's `blocked by:` now names only the missing 25+ commodities from about 1990.
+- Plan d69f338, before any data: producer-merchant hedging pressure from the disaggregated report (not the legacy commercials), 52-week mean, a report used from its as-of date + 7 days (two shutdown windows later), 13 descriptive rows with reading and recommendation rules, no P7 look (standard error at least 0.0195 against the card's IC of 0.015).
+- Chain: producers and merchants net short in 19 of 20 roots (median 98% of weeks); managed money and swap dealers absorb a median 0.94 of the hedgers' weekly changes (managed money −0.76, swap dealers −0.14); trace rows hold (curve 0.13, last year's return 0.20, carry rank and 12-1 momentum leave 0.82 of the lean's ranks).
+- Breadth: 25 commodity roots with COT and prices (20 from 2010-06); 7.96 effective bets (8.58 by G56's method); the lean is nearly fixed (12-month rank autocorrelation 0.85, between-root share 0.665, class labels 0.435).
+- Failure rows: equity_bear holds on two months (pairwise correlation 0.30 against 0.18); dollar_rally undecided; post_2021 refuted (the leans widened 1.13 times); commercial mix undecided (crude −0.26, gas 0.24; month-end ranks agree at 0.59).
+- Power: screen 0.059 (rule set 3, IC 0.015, equity12 by G56's rule; 0.175 at IC 0.03); conditional test 0.125.
+- Recommendation: conditioner (lead decides).
+- Files: `knowledge/studies/2026-12-12_eda_hedging-pressure/{eda_plan.md, checks.py, eda_results.json, eda.md, eda.ipynb, eda_assets/, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Lead decision 01:10 SGT: conditioner, no spec, no trial (verbatim on the card and in eda.md §8). DX113 baselines added: 20 roots equal weight (Sharpe vs cash 0.26, max drawdown -49.8%) and 60/40 SPY/IEF (0.88, -21.3%), 2010-06 to 2025-09 (`baseline.py`, `baseline.json`, `eda_assets/baseline_curve.png`).
+- Status: COMPLETE (eda level; no look, no trial)
+
 ## Futures carry on 39 CME roots (theme futures-premia, G64, DX92)
 
 ### 2026-12-07 — RF-TEAM G64: IDEA-067 term-structure EDA on cme + cme_ext + cme_fx (researcher ml-lit-basis)
