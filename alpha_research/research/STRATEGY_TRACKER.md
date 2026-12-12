@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
@@ -4397,3 +4398,22 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   alpha_research/research/pool/base_book_v1/manifest.yaml, alpha_research/backtests/runners/base_book.py,
   tests/unit/test_base_book_runner.py
 - Status: COMPLETE (G101 study and proposal; full unit suite 2691 passed). The review run has not been made: it waits for the owner's book-level gate rule and a slot from the lead.
+
+### 2026-12-13 — RF-TEAM G101/G114: the re-read charts and the proposal corrected before the merge (researcher ml-lit-basis)
+- **Re-read (no new trial):** SPY buy and hold added; the 60/40 and SPY now bear the book's costs (IBKR Tiered + 5 bp on
+  USD 100k), which takes 2.2 bp a year from the 60/40 (Sharpe 0.602 -> 0.599; return over cash at the 10% line 1.95% ->
+  1.94%; no reading changes). One chart per common scale, 10% max drawdown and 10% volatility, each with its table, axes in
+  words, the assumptions and a provenance table. At the 10% line: book 1.86%, 60/40 1.94%, SPY 1.73% a year over cash.
+  At 10% volatility the book would need 4.0 times its size, 4.3 times its capital at the peak: a comparison only.
+- **Proposal:** the thesis names the two kinds of "everything falls" as two conditions with two proxies (a dash for cash,
+  `vol_spike`; a rate or inflation shock, `rates_rising`), in the draft manifest too (outside the spec hash, 9f999b18 unchanged).
+  **Left out of the first version and added:** our own tests of the two new sleeves. Three trend screens FAIL (2026-10-24,
+  none beat equal weight); the carry PASS was followed by a no-go at its adversarial review (2026-11-01: timing IC 0.043,
+  t 0.74; second half of the sample 0.04).
+- **Gate note, three corrections after the owner chose A (DX117):** the recorded book's gate verdict was KILL (out-of-sample
+  over full-window Sharpe 0.48 against 0.5); line 4 cannot fail at 2.1% volatility and cash pays part of line 3; "cannot
+  pass in twenty years" is "almost never" (DSR about nine times in a hundred at a true Sharpe of 0.5 with 13 trials).
+  Line 3 still fails for the recorded book.
+- Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
+  alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
+- Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)

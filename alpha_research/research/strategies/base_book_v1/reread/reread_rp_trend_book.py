@@ -2,19 +2,23 @@
 # review runs of rp_trend_book_v1 (pool runs d8cba4eb = spec v1, gross 1.5; cc1feaca = spec v2, gross 1.0).
 # No new trial: it reads the saved daily returns of those runs and the lake's SPY, IEF and DTB3 for the same dates.
 # 2026-12-12: G101 follow-up: the recorded walk-forward split, and the Sharpe-difference test behind the owner note.
-"""Re-read of a recorded run: rp_trend_book_v1 against 60/40 on the owner's four measures (DX107/DX108).
+# 2026-12-13: the 60/40 and SPY bear the book's costs, SPY buy and hold beside the 60/40, one chart per common scale
+#   (10% max drawdown, 10% volatility) with axes in words, the assumptions and where each number comes from.
+"""Re-read of a recorded run: rp_trend_book_v1 against 60/40 and SPY on the owner's four measures (DX107/DX108).
 
     PYTHONPATH=. python alpha_research/research/strategies/base_book_v1/reread/reread_rp_trend_book.py \
         --runs-dir <data/backtest_runs of the main checkout>
 
-Writes reread.json beside this file. Every number in it is a re-read of a recorded run.
+Writes reread.json, reread.md and the two charts beside this file. Every number is a re-read of a recorded run.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import textwrap
 from pathlib import Path
+from typing import Dict
 
 import numpy as np
 import pandas as pd
@@ -28,6 +32,9 @@ DD_LINES = {
     "33%": 0.067,
 }  # owner's 10% max drawdown (DX108) with margins 0, 20, 33%
 CRASH_DEPTH = -0.10
+LINE = "maxdd_0.100_margin_0%"  # the owner's line, no margin
+VOL = 0.10  # the common volatility
+NAV, SLIPPAGE_BPS = 100_000.0, 5.0  # as the recorded runs were charged
 
 
 def max_dd(r: pd.Series) -> float:
@@ -62,6 +69,15 @@ def stats(r: pd.Series, rf: pd.Series, spy: pd.Series) -> dict:
 def scaled(r: pd.Series, rf: pd.Series, k: float) -> pd.Series:
     """Excess return scaled by k, financed (or parked) at the cash rate: rf + k (r - rf)."""
     return rf + k * (r - rf)
+
+
+STREAMS = ("book", "sixty_forty", "spy")
+
+
+def at_scale(r: pd.Series, rf: pd.Series, spy: pd.Series, k: float) -> dict:
+    st = stats(scaled(r, rf, k), rf, spy)
+    keep = ("vol", "excess_return_ann", "cagr", "max_drawdown", "calmar_excess")
+    return {"k": k, **{name: st[name] for name in keep}}
 
 
 def scale_for(r: pd.Series, rf: pd.Series, target: float) -> float:
@@ -215,30 +231,57 @@ def sharpe_difference(
     return out
 
 
-def main(runs_dir: Path) -> dict:
+def charge(trades: pd.DataFrame, prices: pd.DataFrame) -> pd.Series:
+    """What the recorded book's cost model takes from a book that makes these trades."""
+    from alpha_research.backtests.costs.ibkr import ibkr_cost
+
+    model = ibkr_cost("ibkr_tiered", nav=NAV, slippage_bps=SLIPPAGE_BPS)
+    return model(trades, prices)
+
+
+def load_series(runs_dir: Path, run: str) -> Dict[str, pd.Series]:
+    """The run's saved daily returns, cash, and both benchmarks with and without the book's costs.
+
+    60/40: reset at each month's first session, so a month's trade is only what the month before
+    drifted away from 60/40. SPY buy and hold: one purchase on the first day.
+    """
     from knowledge.shared.eda.data import load_etf_panel, load_fred
 
-    panel = load_etf_panel(["SPY", "IEF"], clock="2025-09-30")
-    ret = panel["ret"]
+    ret = load_etf_panel(["SPY", "IEF"], clock="2025-09-30")["ret"]
     fred = load_fred(["DTB3"], clock="2025-09-30")
+    book = pd.read_parquet(runs_dir / run / "daily_returns.parquet")["returns"]
+    idx = book.index.intersection(ret.dropna().index)
+    legs = ret.loc[idx, ["SPY", "IEF"]]
+    target = pd.Series({"SPY": 0.6, "IEF": 0.4})
+    parts, trades, held = [], {}, pd.Series(0.0, index=target.index)
+    for _, g in legs.groupby(idx.to_period("M")):
+        value = ((1 + g).cumprod() * target).sum(axis=1)
+        parts.append(value / value.shift(1).fillna(1.0) - 1)
+        trades[g.index[0]] = (target - held).abs()
+        grown = target * (1 + g).prod()
+        held = grown / grown.sum()
+    prices = pd.read_parquet(runs_dir / run / "stages/01_data/prices.parquet")
+    first = pd.DataFrame({"SPY": [1.0]}, index=idx[:1])
+    cost = charge(pd.DataFrame(trades).T, prices[["SPY", "IEF"]])
+    cost_spy = charge(first, prices[["SPY"]])
+    gross = pd.concat(parts)
+    cash = fred["DTB3"].reindex(ret.index, method="ffill") / 100 / TD
+    return {
+        "book": book.loc[idx],
+        "cash": cash.reindex(idx).fillna(0.0),
+        "spy_gross": legs["SPY"],
+        "spy": legs["SPY"] - cost_spy.reindex(idx).fillna(0.0),
+        "sixty_forty_gross": gross,
+        "sixty_forty": gross - cost.reindex(idx).fillna(0.0),
+    }
+
+
+def main(runs_dir: Path) -> dict:
     out = {"label": "re-read of a recorded run", "runs": {}}
     for run, desc in RUNS.items():
-        book = pd.read_parquet(runs_dir / run / "daily_returns.parquet")["returns"]
-        idx = book.index.intersection(ret.dropna().index)
-        book = book.loc[idx]
-        rf = (
-            (fred["DTB3"].reindex(ret.index, method="ffill") / 100 / TD)
-            .reindex(idx)
-            .fillna(0.0)
-        )
-        r = ret.loc[idx, ["SPY", "IEF"]]
-        parts = []
-        for _, g in r.groupby(r.index.to_period("M")):
-            grow = (1 + g).cumprod()
-            v = 0.6 * grow["SPY"] + 0.4 * grow["IEF"]
-            parts.append(v / v.shift(1).fillna(1.0) - 1)
-        b6040 = pd.concat(parts)
-        spy = r["SPY"]
+        s = load_series(runs_dir, run)
+        book, rf, b6040, idx = s["book"], s["cash"], s["sixty_forty"], s["book"].index
+        spy = s["spy_gross"]  # the market itself: betas and crash legs
         bk = stats(book, rf, spy)
         beta_hold = rf + bk["spy_beta"] * (spy - rf)
         res = {
@@ -247,25 +290,35 @@ def main(runs_dir: Path) -> dict:
             "sessions": int(len(idx)),
             "book": bk,
             "sixty_forty": stats(b6040, rf, spy),
+            "sixty_forty_no_costs": stats(s["sixty_forty_gross"], rf, spy),
+            "sixty_forty_cost_bps_a_year": float(
+                (s["sixty_forty_gross"] - b6040).mean() * TD * 1e4
+            ),
+            "spy": stats(s["spy"], rf, spy),
             "spy_hold_at_book_beta": stats(beta_hold, rf, spy),
             "scale_to_drawdown": {},
             "crash_legs": [],
         }
+        weights = pd.read_parquet(
+            runs_dir / run / "stages/05_portfolio/effective_weights.parquet"
+        ).loc[idx[0] : idx[-1]]
+        invested = (
+            weights.drop(columns=["SGOV", "BIL"], errors="ignore").abs().sum(axis=1)
+        )
+        res["invested"] = {  # share of the capital outside T-bills
+            "mean": float(invested.mean()),
+            "max": float(invested.max()),
+        }
         for name, line in DD_LINES.items():
             row = {}
-            for label, series in (("book", book), ("sixty_forty", b6040)):
-                k = scale_for(series, rf, line)
-                s = scaled(series, rf, k)
-                st = stats(s, rf, spy)
-                row[label] = {
-                    "k": k,
-                    "vol": st["vol"],
-                    "excess_return_ann": st["excess_return_ann"],
-                    "cagr": st["cagr"],
-                    "max_drawdown": st["max_drawdown"],
-                }
+            for label in STREAMS:
+                row[label] = at_scale(s[label], rf, spy, scale_for(s[label], rf, line))
             row["cash_cagr"] = float((1 + rf).prod() ** (TD / len(rf)) - 1)
             res["scale_to_drawdown"][f"maxdd_{line:.3f}_margin_{name}"] = row
+        res["at_common_volatility"] = {
+            label: at_scale(s[label], rf, spy, VOL / stats(s[label], rf, spy)["vol"])
+            for label in STREAMS
+        }
         kv = res["sixty_forty"]["vol"] / bk["vol"]
         vm = stats(scaled(book, rf, kv), rf, spy)
         res["book_at_6040_vol"] = {
@@ -275,13 +328,16 @@ def main(runs_dir: Path) -> dict:
                 for x in ("vol", "excess_return_ann", "max_drawdown", "calmar_excess")
             },
         }
-        k10 = {
-            lab: res["scale_to_drawdown"]["maxdd_0.100_margin_0%"][lab]["k"]
-            for lab in ("book", "sixty_forty")
-        }
-        s10 = {
-            "book": scaled(book, rf, k10["book"]),
-            "sixty_forty": scaled(b6040, rf, k10["sixty_forty"]),
+        on_scale = {
+            "as_run": {lab: s[lab] for lab in STREAMS},
+            "at_max_drawdown": {
+                lab: scaled(s[lab], rf, res["scale_to_drawdown"][LINE][lab]["k"])
+                for lab in STREAMS
+            },
+            "at_volatility": {
+                lab: scaled(s[lab], rf, res["at_common_volatility"][lab]["k"])
+                for lab in STREAMS
+            },
         }
         res["bootstrap"] = {
             "book": stationary_bootstrap_rho(book, rf),
@@ -295,12 +351,13 @@ def main(runs_dir: Path) -> dict:
                     "spy_peak": str(p.date()),
                     "spy_trough": str(t.date()),
                     "spy": float(depth),
-                    "sixty_forty": float((1 + b6040.loc[w]).prod() - 1),
-                    "book": float((1 + book.loc[w]).prod() - 1),
-                    "book_at_10pct_dd": float((1 + s10["book"].loc[w]).prod() - 1),
-                    "sixty_forty_at_10pct_dd": float(
-                        (1 + s10["sixty_forty"].loc[w]).prod() - 1
-                    ),
+                    **{
+                        scale: {
+                            lab: float((1 + r.loc[w]).prod() - 1)
+                            for lab, r in streams.items()
+                        }
+                        for scale, streams in on_scale.items()
+                    },
                 }
             )
         mb = (1 + b6040).groupby(b6040.index.to_period("M")).prod() - 1
@@ -364,113 +421,241 @@ def _gauss_at(o: dict, sharpe: float) -> float:
     return float(np.interp(sharpe, xs, ys))
 
 
+NAMES = {"book": "recorded book", "sixty_forty": "60/40", "spy": "SPY buy and hold"}
+COLORS = {"book": "#2a78d6", "sixty_forty": "#eb6834", "spy": "#1baf7a"}
+SCALES = {
+    "maxdd10": ("at_max_drawdown", "at a 10% maximum drawdown, the owner's line"),
+    "vol10": ("at_volatility", "at 10% volatility a year"),
+}
+LEGS = {"2007-10": "2007-09", "2020-02": "February and March 2020", "2022-01": "2022"}
+
+
+def at(a: dict, scale: str) -> dict:
+    """The streams' numbers on one of the two common scales."""
+    return (
+        a["scale_to_drawdown"][LINE]
+        if scale == "maxdd10"
+        else a["at_common_volatility"]
+    )
+
+
+def assumptions(a: dict) -> str:
+    plain, costed = a["sixty_forty_no_costs"]["sharpe"], a["sixty_forty"]["sharpe"]
+    return (
+        "The book is net of IBKR Tiered commissions and 5 bp slippage on every trade: whole shares on "
+        "USD 100,000, rebalanced monthly on data up to the close, filled at the next open. The 60/40 (SPY "
+        "60, IEF 40, reset at each month's first session) and SPY (bought once and held) are total returns "
+        f"and bear the same costs. That takes {a['sixty_forty_cost_bps_a_year']:.1f} bp a year from the "
+        f"60/40 and moves its Sharpe from {plain:.3f} to {costed:.3f}. Cash earns the 3-month Treasury bill."
+    )
+
+
+def scale_table(a: dict, scale: str) -> list:
+    x, block = at(a, scale), SCALES[scale][0]
+    rows = [
+        ("return over cash times", lambda k: f"{x[k]['k']:.2f}"),
+        ("volatility", lambda k: _pct(x[k]["vol"])),
+        ("return over cash, a year", lambda k: _pct(x[k]["excess_return_ann"], 2)),
+        ("total return, a year", lambda k: _pct(x[k]["cagr"], 2)),
+        ("max drawdown", lambda k: _pct(x[k]["max_drawdown"])),
+        ("return over cash / max drawdown", lambda k: f"{x[k]['calmar_excess']:.2f}"),
+    ]
+    L = [
+        "| | " + " | ".join(NAMES[k] for k in STREAMS) + " |",
+        "|---|---|---|---|",
+        *(
+            f"| {name} | " + " | ".join(f(k) for k in STREAMS) + " |"
+            for name, f in rows
+        ),
+    ]
+    for month, name in LEGS.items():
+        leg = next(c for c in a["crash_legs"] if c["spy_peak"].startswith(month))
+        L.append(
+            f"| SPY's fall of {name} | "
+            + " | ".join(f"{100 * leg[block][k]:+.1f}%" for k in STREAMS)
+            + " |"
+        )
+    return L
+
+
 def render(o: dict) -> str:
-    """reread.md: the tables, every number a re-read of a recorded run."""
+    """reread.md: every number a re-read of a recorded run."""
     runs = o["runs"]
     a, b = runs["d8cba4eb"], runs["cc1feaca"]
+    sixty, spy = a["sixty_forty"], a["spy"]
+    dd, inv = at(a, "maxdd10"), a["invested"]
+    kd, kv = dd["book"]["k"], at(a, "vol10")["book"]["k"]
+    sd = a["sharpe_difference_vs_6040"]
+    dm, mm, bs = sd["daily_memmel"], sd["monthly_memmel"], sd["bootstrap"]
+    leg = {
+        m: next(c for c in a["crash_legs"] if c["spy_peak"].startswith(m)) for m in LEGS
+    }
+    gfc, y22 = leg["2007-10"]["at_max_drawdown"], leg["2022-01"]["at_max_drawdown"]
     L = [
-        "# Re-read of a recorded run: rp_trend_book_v1 against 60/40",
+        "<!-- generated by reread_rp_trend_book.py from reread.json: edit the script, not this file -->",
+        "# The recorded base book against a 60/40 and SPY",
         "",
-        "Lead goal G101 (theme base-book, DX107). **Every number below is a re-read of a recorded run**: the saved",
-        "daily returns of pool runs `d8cba4eb` (spec v1, gross 1.5, the primary) and `cc1feaca` (spec v2, gross 1.0),",
-        "the executable replay at USD 100,000, net of costs. 60/40 = SPY 0.6 / IEF 0.4 rebalanced at each month's first",
-        "session, from the lake's total-return closes, no costs. Cash = DTB3 (PIT) as a daily rate. Scaling a series by",
-        "k means cash + k x (return - cash): leverage financed, or idle money parked, at the T-bill rate. No new trial;",
-        f"replay with `python {Path(__file__).name} --runs-dir <data/backtest_runs>`.",
+        "**A re-read of an old run. No new backtest, no trial.** The book is `rp_trend_book_v1`, run on "
+        "2026-11-04. Its successor `base_book_v1` has not been run.",
         "",
-        f"Window {a['window'][0]} to {a['window'][1]} ({a['sessions']} sessions).",
+        "## In short",
         "",
-        "## 1. At the recorded scale",
+        f"Scaled to the owner's 10% maximum drawdown, the old book earned {_pct(dd['book']['excess_return_ann'], 2)} a year "
+        f"over cash, the 60/40 {_pct(dd['sixty_forty']['excess_return_ann'], 2)} and SPY "
+        f"{_pct(dd['spy']['excess_return_ann'], 2)}. Its Sharpe is {a['book']['sharpe']:.2f}, against {sixty['sharpe']:.2f} "
+        f"for the 60/40 and {spy['sharpe']:.2f} for SPY. Twenty years cannot rank them: luck alone moves the "
+        f"gap between the first two by about {dm['se']:.2f}.",
         "",
-        "| | book v1 (gross 1.5) | book v2 (gross 1.0) | 60/40 |",
+        "What the book did better is when it lost. On the same scale it made "
+        f"{_pct(gfc['book'])} in SPY's fall of 2007-09, when the 60/40 lost {_pct(-gfc['sixty_forty'])}, and lost "
+        f"{_pct(-y22['book'])} in 2022 against {_pct(-y22['sixty_forty'])}. Its own worst loss came in eight sessions of "
+        "March 2020, from bonds that fell together.",
+        "",
+        "| what | kind | made on | data to |",
         "|---|---|---|---|",
+        "| the book: `rp_trend_book_v1`, runs `d8cba4eb` (up to 1.5 times its capital, the one shown) and `cc1feaca` "
+        "(up to 1.0) | re-read of saved daily returns, no new backtest | runs 2026-11-04, re-read 2026-12-13 | "
+        f"{a['window'][1]} |",
+        "| 60/40, SPY and cash over the same days | computed from the lake's prices and the 3-month bill | 2026-12-13 "
+        f"| {a['window'][1]} |",
+        "| `base_book_v1` | design only, not run | not run | not run |",
+        "",
+        f"**Assumptions behind every number and chart.** {assumptions(a)}",
+        "",
+        "## 1. How the book works",
+        "",
+        "Five sleeves (stocks, Treasuries, TIPS, credit with EM debt, commodities) hold 18 ETFs.",
+        "",
+        "- **Inside a sleeve**, each ETF's weight is one over its volatility: $w_i \\propto 1/\\sigma_i$, with "
+        "$\\sigma_i$ from the last 63 sessions. A calm ETF gets more money, so each brings the same risk.",
+        "- **Across sleeves**, weights are set so each sleeve brings the same share of the book's risk, measured on "
+        "252 sessions. No single kind of crisis should dominate.",
+        "- **Size.** The target is 10% volatility, with at most 1.5 times the money invested and 25% in one ETF. The "
+        "1.5 limit binds.",
+        "- **Trend gate.** Each ETF's weight is then multiplied by $\\mathrm{clip}(z_i, 0, 2)/2$, where $z_i$ averages "
+        "moving-average and breakout signals over 8 to 320 sessions. A falling ETF goes to zero and its money to "
+        f"T-bills. On average {_pct(inv['mean'], 0)} of the capital was invested, at most {_pct(inv['max'], 0)}, which is "
+        f"why the book ran at {_pct(a['book']['vol'])} volatility instead of 10%.",
+        "",
+        "## 2. Same max drawdown: 10%, the owner's line",
+        "",
+        "Each stream's return over cash is multiplied by one number for the whole history, chosen so that its deepest "
+        f"fall is 10%. For the book that is {kd:.2f} times: {kd * inv['mean']:.1f} times its capital on average and "
+        f"{kd * inv['max']:.1f} at the peak, about its own limit of 1.5. This compares them after the fact; it is not a "
+        "sizing.",
+        "",
+        "![growth and drawdown at a 10% max drawdown](reread_maxdd10.png)",
+        "",
+        *scale_table(a, "maxdd10"),
+        "",
+        "## 3. Same volatility: 10% a year",
+        "",
+        f"The book needs {kv:.1f} times its recorded size for this: {kv * inv['mean']:.1f} times its capital on average and "
+        f"{kv * inv['max']:.1f} at the peak, far over its own limit of 1.5. The chart shows the shape of the losses at "
+        "equal everyday risk; it is not a book anyone could hold.",
+        "",
+        "![growth and drawdown at 10% volatility](reread_vol10.png)",
+        "",
+        *scale_table(a, "vol10"),
+        "",
+        "## 4. As run, not scaled",
+        "",
+        "| | book, up to 1.5x | book, up to 1.0x | 60/40 | SPY buy and hold |",
+        "|---|---|---|---|---|",
     ]
     rows = [
         ("volatility", "vol", _pct),
-        ("Sharpe (excess of cash)", "sharpe", lambda x: f"{x:.2f}"),
-        ("excess return a year", "excess_return_ann", _pct),
-        ("CAGR", "cagr", _pct),
+        ("Sharpe, over cash", "sharpe", lambda x: f"{x:.2f}"),
+        ("return over cash, a year", "excess_return_ann", _pct),
+        ("total return, a year", "cagr", _pct),
         ("max drawdown", "max_drawdown", _pct),
-        ("Calmar (CAGR / max drawdown)", "calmar", lambda x: f"{x:.2f}"),
-        ("Calmar on excess return", "calmar_excess", lambda x: f"{x:.2f}"),
+        ("total return / max drawdown (Calmar)", "calmar", lambda x: f"{x:.2f}"),
+        ("return over cash / max drawdown", "calmar_excess", lambda x: f"{x:.2f}"),
         ("skew, daily", "skew_daily", lambda x: f"{x:+.2f}"),
         ("skew, monthly", "skew_monthly", lambda x: f"{x:+.2f}"),
         ("worst month", "worst_month", _pct),
-        ("SPY beta (daily, excess)", "spy_beta", lambda x: f"{x:.2f}"),
+        ("SPY beta (daily, over cash)", "spy_beta", lambda x: f"{x:.2f}"),
     ]
     for name, key, f in rows:
-        L.append(
-            f"| {name} | {f(a['book'][key])} | {f(b['book'][key])} | {f(a['sixty_forty'][key])} |"
-        )
+        cells = (f(x[key]) for x in (a["book"], b["book"], sixty, spy))
+        L.append(f"| {name} | " + " | ".join(cells) + " |")
     vm = a["book_at_6040_vol"]
-    sd = a["sharpe_difference_vs_6040"]
-    dm, mm, bs = sd["daily_memmel"], sd["monthly_memmel"], sd["bootstrap"]
     L += [
         "",
-        f"Book v1 scaled to the 60/40's volatility (k = {vm['k']:.2f}): excess return {_pct(vm['excess_return_ann'])} a year,",
-        f"max drawdown {_pct(vm['max_drawdown'])}, Calmar on excess {vm['calmar_excess']:.2f}"
-        f" (60/40: {_pct(a['sixty_forty']['excess_return_ann'])}, {_pct(a['sixty_forty']['max_drawdown'])},"
-        f" {a['sixty_forty']['calmar_excess']:.2f}).",
+        f"The book at the 60/40's volatility ({vm['k']:.2f} times its return over cash): {_pct(vm['excess_return_ann'])} a "
+        f"year over cash, max drawdown {_pct(vm['max_drawdown'])}. The 60/40: {_pct(sixty['excess_return_ann'])} and "
+        f"{_pct(sixty['max_drawdown'])}.",
         "",
-        f"Sharpe of book v1 minus 60/40: {dm['diff']:+.2f}. Its standard error is {dm['se']:.2f} by Memmel (2003) on daily",
-        f"excess returns (correlation {dm['corr']:.2f}), t {dm['t']:+.2f}; {mm['se']:.2f} on monthly returns (t {mm['t']:+.2f});"
-        f" {bs['se']:.2f} over {bs['paths']:,} stationary-bootstrap",
-        f"paths (mean block {bs['mean_block']} sessions). A difference would need to be about {2 * dm['se']:.2f} to show"
-        " at t = 2 in this window.",
+        "## 5. Can twenty years rank the two?",
         "",
-        "## 2. Scaled to the owner's drawdown line (DX108: 10%; margins 0, 20 and 33%)",
+        f"No. The book's Sharpe is {-dm['diff']:.2f} below the 60/40's, and the standard error of that gap, the usual size "
+        f"of luck in it, is {dm['se']:.2f}: t {dm['t']:+.2f}. A gap would have to be about {2 * dm['se']:.2f} to show.",
         "",
-        "| max drawdown held to | book v1: k · vol · excess · CAGR | book v2: k · vol · excess · CAGR | 60/40: k · vol · excess · CAGR |",
-        "|---|---|---|---|",
-    ]
-    for key, row in a["scale_to_drawdown"].items():
-        line = float(key.split("_")[1])
-        cells = []
-        for src in (
-            a["scale_to_drawdown"][key]["book"],
-            b["scale_to_drawdown"][key]["book"],
-            row["sixty_forty"],
-        ):
-            cells.append(
-                f"{src['k']:.2f} · {_pct(src['vol'])} · {_pct(src['excess_return_ann'], 2)} · {_pct(src['cagr'], 2)}"
-            )
-        L.append(f"| {_pct(line)} | " + " | ".join(cells) + " |")
-    L += [
+        "| how the standard error is measured | standard error | t |",
+        "|---|---|---|",
+        f"| Memmel (2003), daily returns (correlation {dm['corr']:.2f}) | {dm['se']:.2f} | {dm['t']:+.2f} |",
+        f"| Memmel (2003), monthly returns | {mm['se']:.2f} | {mm['t']:+.2f} |",
+        f"| {bs['paths']:,} bootstrap paths, blocks of about {bs['mean_block']} sessions | {bs['se']:.2f} | "
+        f"{dm['diff'] / bs['se']:+.2f} |",
         "",
-        f"Cash alone compounded at {_pct(row['cash_cagr'], 2)} a year over the window.",
+        "## 6. SPY's falls of 10% or more, peak to trough",
         "",
-        "## 3. Crash legs: every SPY drawdown of 10% or more, peak to trough",
-        "",
-        "| SPY peak | trough | SPY | 60/40 | book v1 | book v2 | 60/40 at the 10% line | book v1 at the 10% line |",
+        "| SPY peak | trough | SPY | 60/40 | book, up to 1.5x | book, up to 1.0x | 60/40 at the 10% line | book at the "
+        "10% line |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for c1, c2 in zip(a["crash_legs"], b["crash_legs"]):
+        run, line = c1["as_run"], c1["at_max_drawdown"]
         L.append(
-            f"| {c1['spy_peak']} | {c1['spy_trough']} | {_pct(c1['spy'])} | {_pct(c1['sixty_forty'])} | {_pct(c1['book'])}"
-            f" | {_pct(c2['book'])} | {_pct(c1['sixty_forty_at_10pct_dd'])} | {_pct(c1['book_at_10pct_dd'])} |"
+            f"| {c1['spy_peak']} | {c1['spy_trough']} | {_pct(c1['spy'])} | {_pct(run['sixty_forty'])} | "
+            f"{_pct(run['book'])} | {_pct(c2['as_run']['book'])} | {_pct(line['sixty_forty'])} | {_pct(line['book'])} |"
         )
     wd = a["sixty_forty_worst_decile_months"]
+    row = a["scale_to_drawdown"][LINE]
     L += [
         "",
-        f"The 60/40's worst {wd['n']} months (its worst decile): 60/40 mean {_pct(wd['sixty_forty_mean'], 2)},"
-        f" book v1 mean {_pct(wd['book_mean'], 2)}, book v2 {_pct(b['sixty_forty_worst_decile_months']['book_mean'], 2)}"
-        " (recorded scale).",
+        f"In the 60/40's worst {wd['n']} months, its worst tenth, the 60/40 lost {_pct(-wd['sixty_forty_mean'], 2)} on "
+        f"average and the book {_pct(-wd['book_mean'], 2)} (up to 1.0x: "
+        f"{_pct(-b['sixty_forty_worst_decile_months']['book_mean'], 2)}), as run.",
         "",
-        "## 4. The target-volatility rule, applied to the recorded returns (illustration only)",
+        "## 7. Smaller drawdown lines: 10%, 8% and 6.7%",
         "",
-        "rho = max drawdown / volatility. The rule (proposal section 5) takes the 95th percentile of rho over a history",
-        "as long as this one, from two estimates, and uses the larger: a stationary block bootstrap of the series' own",
-        f"days (mean block {a['bootstrap']['book']['mean_block']} sessions, {a['bootstrap']['book']['paths']:,} paths,"
-        f" seed {a['bootstrap']['book']['seed']}) and a normal random walk at the series' Sharpe.",
-        "Target volatility = 10% / rho.",
+        "Each cell: multiple of the return over cash, volatility, return over cash a year. Cash alone made "
+        f"{_pct(row['cash_cagr'], 2)} a year.",
         "",
-        "| | rho, history | bootstrap rho 50 / 80 / 95% | normal walk rho 95% at its Sharpe | rule rho | target vol | margin | excess a year at the target |",
+        "| max drawdown held to | book, up to 1.5x | book, up to 1.0x | 60/40 | SPY |",
+        "|---|---|---|---|---|",
+    ]
+    for key, row in a["scale_to_drawdown"].items():
+        sources = (
+            row["book"],
+            b["scale_to_drawdown"][key]["book"],
+            row["sixty_forty"],
+            row["spy"],
+        )
+        cells = (
+            f"{x['k']:.2f}, {_pct(x['vol'])}, {_pct(x['excess_return_ann'], 2)}"
+            for x in sources
+        )
+        L.append(f"| {_pct(float(key.split('_')[1]))} | " + " | ".join(cells) + " |")
+    L += [
+        "",
+        "## 8. The target-volatility rule, applied to the recorded returns (illustration only)",
+        "",
+        "How much volatility can a book run before a 10% drawdown becomes likely? The rule (proposal section 5) reads "
+        "rho, the ratio of max drawdown to volatility, and divides 10% by a rho that only one history in twenty would "
+        "exceed. It takes the larger of two estimates: the series' own days reshuffled in blocks of about "
+        f"{a['bootstrap']['book']['mean_block']} sessions ({a['bootstrap']['book']['paths']:,} paths, seed "
+        f"{a['bootstrap']['book']['seed']}), and a random walk with normal days at the series' Sharpe.",
+        "",
+        "| | rho, history | reshuffled, 50 / 80 / 95% | random walk, 95% | rho used | target volatility | margin | return "
+        "over cash at the target |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for lab, src, st in (
-        ("book v1", a["bootstrap"]["book"], a["book"]),
-        ("book v2", b["bootstrap"]["book"], b["book"]),
-        ("60/40", a["bootstrap"]["sixty_forty"], a["sixty_forty"]),
+        ("book, up to 1.5x", a["bootstrap"]["book"], a["book"]),
+        ("book, up to 1.0x", b["bootstrap"]["book"], b["book"]),
+        ("60/40", a["bootstrap"]["sixty_forty"], sixty),
     ):
         g = _gauss_at(o, st["sharpe"])
         rho = max(src["rho_q95"], g)
@@ -479,37 +664,33 @@ def render(o: dict) -> str:
             f" | {g:.2f} | {rho:.2f} | {_pct(0.10 / rho, 2)} | {_pct(1 - src['rho_hist'] / rho, 0)}"
             f" | {_pct(st['sharpe'] * 0.10 / rho, 2)} |"
         )
-    gr = o["gaussian_reference"]
     L += [
         "",
-        "Normal-walk reference, rho at the 50 / 80 / 95% levels over the same length of history: "
+        "The random walk's rho at 50 / 80 / 95% over the same length of history: "
         + "; ".join(
             f"Sharpe {k.split('_')[1]}: {v['rho_q50']:.2f} / {v['rho_q80']:.2f} / {v['rho_q95']:.2f}"
-            for k, v in gr.items()
+            for k, v in o["gaussian_reference"].items()
         )
         + ".",
         "",
-        "![book v1 and 60/40 at the 10% line](reread.png)",
-        "",
     ]
-    wf = o["runs"]["d8cba4eb"].get("walkforward")
+    wf = a.get("walkforward")
     if wf:
         L += [
-            f"Shaded in the figure: the recorded review's walk-forward out-of-sample segments ({wf['method']}, "
-            f"{wf['oos_start']} to {wf['oos_end']}, {len(wf['segment_sharpes'])} segments, mean segment Sharpe "
-            f"{wf['oos_sharpe_mean']:.2f}: "
-            + ", ".join(f"{x:.2f}" for x in wf["segment_sharpes"])
-            + "); before it, "
-            "the first training block. The book has no fitted parameters, so 'training' is where the review's "
-            "expanding window starts, not a period the rule was tuned on.",
+            "## 9. The recorded review's walk-forward split",
             "",
-            "| part (as recorded, not scaled) | book Sharpe | 60/40 Sharpe | book vol | book max drawdown | "
-            "60/40 max drawdown |",
+            f"The review read the book in {len(wf['segment_sharpes'])} out-of-sample segments from {wf['oos_start']} to "
+            f"{wf['oos_end']}. Their Sharpes: "
+            + ", ".join(f"{x:.2f}" for x in wf["segment_sharpes"])
+            + f"; mean {wf['oos_sharpe_mean']:.2f}. The book has no fitted parameters, so the training block is only "
+            "where the review's window starts, not a period the rule was tuned on.",
+            "",
+            "| as run | book Sharpe | 60/40 Sharpe | book volatility | book max drawdown | 60/40 max drawdown |",
             "|---|---|---|---|---|---|",
         ]
         for part, name in (
             ("first_train_block", "first training block"),
-            ("out_of_sample", "walk-forward out of sample"),
+            ("out_of_sample", "walk-forward, out of sample"),
         ):
             x = wf[part]
             L.append(
@@ -517,215 +698,122 @@ def render(o: dict) -> str:
                 f"{_pct(x['book']['max_drawdown'])} | {_pct(x['sixty_forty']['max_drawdown'])} |"
             )
         L.append("")
+    L += [
+        "Replay: `python reread_rp_trend_book.py --runs-dir <data/backtest_runs>` in this folder, from the repo root with "
+        "`PYTHONPATH=.`.",
+        "",
+    ]
     return "\n".join(L)
 
 
 def figure(runs_dir: Path, o: dict) -> None:
+    """One chart per common scale: growth over drawdown, the book beside the 60/40 and SPY."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.gridspec import GridSpec
 
-    from knowledge.shared.eda.data import load_etf_panel, load_fred
-
-    a = o["runs"]["d8cba4eb"]
-    book = pd.read_parquet(runs_dir / "d8cba4eb" / "daily_returns.parquet")["returns"]
-    ret = load_etf_panel(["SPY", "IEF"], clock="2025-09-30")["ret"]
-    idx = book.index.intersection(ret.dropna().index)
-    book = book.loc[idx]
-    fred = load_fred(["DTB3"], clock="2025-09-30")
-    rf = (
-        (fred["DTB3"].reindex(ret.index, method="ffill") / 100 / TD)
-        .reindex(idx)
-        .fillna(0.0)
-    )
-    parts = []
-    for _, g in ret.loc[idx, ["SPY", "IEF"]].groupby(idx.to_period("M")):
-        grow = (1 + g).cumprod()
-        v = 0.6 * grow["SPY"] + 0.4 * grow["IEF"]
-        parts.append(v / v.shift(1).fillna(1.0) - 1)
-    b6040 = pd.concat(parts)
-    key = "maxdd_0.100_margin_0%"
-    sb = scaled(book, rf, a["scale_to_drawdown"][key]["book"]["k"])
-    s6 = scaled(b6040, rf, a["scale_to_drawdown"][key]["sixty_forty"]["k"])
-    ink, muted, grid = "#1f1f1f", "#6b6b6b", "#e3e3e3"
-    colors = {
-        "book": "#257de0",
-        "sixty_forty": "#f47230",
-    }  # dataviz reference slots 1 and 2
-    plt.rcParams.update(
-        {
-            "font.size": 9,
-            "axes.edgecolor": grid,
-            "axes.labelcolor": muted,
-            "xtick.color": muted,
-            "ytick.color": muted,
-        }
-    )
-    fig = plt.figure(figsize=(13, 6.6))
-    gs = GridSpec(
-        2,
-        2,
-        width_ratios=[2.3, 1],
-        height_ratios=[2, 1],
-        wspace=0.10,
-        hspace=0.08,
-        figure=fig,
-    )
-    ax0, ax1 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[1, 0])
-    ax1.sharex(ax0)
-    wf = a.get("walkforward") or {}
-    if wf.get("oos_start"):
-        for ax in (ax0, ax1):
-            ax.axvspan(
-                pd.Timestamp(wf["oos_start"]),
-                pd.Timestamp(wf["oos_end"]),
-                color="#f2f2f2",
-                zorder=0,
+    a, s = o["runs"]["d8cba4eb"], load_series(runs_dir, "d8cba4eb")
+    ink, grid, paper = "#52514e", "#e1e0d9", "#fcfcfb"
+    title = dict(loc="left", fontsize=10, color=ink)
+    for scale, (_, words) in SCALES.items():
+        x = at(a, scale)
+        fig, (top, under) = plt.subplots(
+            2,
+            1,
+            figsize=(11.5, 6.4),
+            facecolor=paper,
+            gridspec_kw={"height_ratios": [1.7, 1], "hspace": 0.3},
+        )
+        for key in ("sixty_forty", "spy", "book"):
+            k, name = x[key]["k"], NAMES[key]
+            equity = (1 + scaled(s[key], s["cash"], k)).cumprod()
+            drop = equity / equity.cummax() - 1
+            borrowed = "levered " if k > 1 else ""
+            top.plot(
+                equity.index,
+                equity,
+                color=COLORS[key],
+                lw=1.6,
+                label=f"{name},\n{borrowed}{k:.2f}x: ends at {equity.iloc[-1]:.2f}",
             )
-        ax0.text(
-            pd.Timestamp(wf["oos_start"]) + pd.Timedelta(days=60),
-            2.05,
-            "walk-forward out of sample (recorded review)",
-            fontsize=8,
-            color=muted,
+            under.plot(
+                drop.index,
+                drop * 100,
+                color=COLORS[key],
+                lw=1.1,
+                label=f"{name}: {drop.min():.1%}\nin {drop.idxmin():%B %Y}",
+            )
+            under.plot(drop.idxmin(), drop.min() * 100, "o", color=COLORS[key], ms=5)
+        bills = (1 + s["cash"]).cumprod()
+        top.plot(
+            bills.index,
+            bills,
+            color="#8c8b86",
+            lw=1.1,
+            ls="--",
+            label=f"cash: ends at {bills.iloc[-1]:.2f}",
         )
-        ax0.text(
-            idx[0] + pd.Timedelta(days=1000),
-            2.05,
-            "first training block",
-            fontsize=8,
-            color=muted,
+        for ax, head in ((top, None), (under, "deepest fall")):
+            ax.legend(
+                title=head,
+                loc="center left",
+                bbox_to_anchor=(1.0, 0.5),
+                frameon=False,
+                fontsize=8.5,
+                title_fontsize=8.5,
+                labelcolor=ink,
+                labelspacing=1.1,
+                alignment="left",
+            )
+            ax.axvline(pd.Timestamp("2022-01-01"), color=ink, lw=0.8, ls=":")
+            ax.set_facecolor(paper)
+            ax.grid(axis="y", color=grid, lw=0.7)
+            ax.set_axisbelow(True)
+            ax.tick_params(colors=ink, length=0, labelsize=8.5)
+            ax.spines[["top", "right", "left"]].set_visible(False)
+            ax.spines["bottom"].set_color("#c3c2b7")
+        top.set_yscale("log")
+        ticks = [1, 1.25, 1.5, 2] if scale == "maxdd10" else [1, 1.5, 2, 3, 4]
+        top.set_yticks(ticks, [f"{v:g}" for v in ticks])
+        top.minorticks_off()
+        top.set_ylabel("growth of 1, log scale", color=ink, fontsize=9)
+        under.set_ylabel("% below the last peak,\nlinear scale", color=ink, fontsize=9)
+        top.set_title(
+            f"All three {words}: each one's return over cash times a fixed multiple. "
+            "A comparison, not a sizing",
+            **title,
         )
-    series = (("book", sb, "book v1"), ("sixty_forty", s6, "60/40"))
-    for key_, ser, lab in series:
-        eq = (1 + ser).cumprod()
-        ax0.plot(
-            eq.index,
-            eq.values,
-            color=colors[key_],
-            lw=1.6,
-            label=f"{lab} at the 10% line",
+        under.set_title("Drawdown from the last peak", **title)
+        low = top.get_ylim()[0]
+        for when, text, side in (
+            ("2021-11-15", "training period to 2021", "right"),
+            ("2022-02-15", "validation", "left"),
+        ):
+            top.annotate(
+                text,
+                (pd.Timestamp(when), low),
+                xytext=(0, 5),
+                textcoords="offset points",
+                ha=side,
+                color=ink,
+                fontsize=8,
+            )
+        note = (
+            "Re-read of recorded run d8cba4eb (rp_trend_book_v1, made 2026-11-04, daily returns "
+            f"{a['window'][0]} to {a['window'][1]}); no new backtest. " + assumptions(a)
         )
-        ax0.plot(eq.index[-1], eq.iloc[-1], "o", ms=4, color=colors[key_])
-        dy = 7 if key_ == "sixty_forty" else -7
-        ax0.annotate(
-            f"{lab}  {eq.iloc[-1]:.2f}x",
-            xy=(eq.index[-1], eq.iloc[-1]),
-            xytext=(6, dy),
-            textcoords="offset points",
-            va="center",
-            fontsize=8,
+        fig.text(
+            0.07,
+            0.0,
+            "\n".join(textwrap.wrap(note, 178)),
+            fontsize=8.2,
             color=ink,
+            va="top",
         )
-        ax1.plot(eq.index, 100 * (eq / eq.cummax() - 1), color=colors[key_], lw=1.1)
-    eqc = (1 + rf).cumprod()
-    ax0.plot(
-        eqc.index, eqc.values, color="#9a9a9a", lw=1.0, ls="--", label="cash (DTB3)"
-    )
-    for ax in (ax0, ax1):
-        ax.grid(axis="y", color=grid, lw=0.6)
-        ax.spines[["top", "right"]].set_visible(False)
-    ax0.set_ylim(0.95, 2.1)
-    ax0.set_ylabel("growth of 1")
-    ax0.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 0.92), fontsize=8)
-    ax0.tick_params(labelbottom=False)
-    ax0.set_xlim(idx[0], idx[-1] + pd.Timedelta(days=1500))
-    ax1.axhline(-10, color=muted, lw=0.6, ls=":")
-    ax1.set_ylabel("drawdown, %")
-    ax1.set_xticks([pd.Timestamp(f"{y}-01-01") for y in range(2006, 2026, 4)])
-    ax1.set_xticklabels([str(y) for y in range(2006, 2026, 4)])
-    fig.suptitle(
-        "Re-read of a recorded run: rp_trend_book_v1 (d8cba4eb) and 60/40, each scaled to a 10% max drawdown",
-        x=0.01,
-        ha="left",
-        fontsize=10.5,
-        color=ink,
-    )
-
-    def st(r: pd.Series) -> dict:
-        x = stats(r, rf, ret.loc[idx, "SPY"])
-        return x
-
-    tb_stats = {"book": st(sb), "sixty_forty": st(s6)}
-    mb = (1 + b6040).groupby(b6040.index.to_period("M")).prod() - 1
-    worst = mb.nsmallest(int(round(len(mb) * 0.10))).index
-    wd = {
-        k: float(
-            ((1 + v).groupby(v.index.to_period("M")).prod() - 1).reindex(worst).mean()
-        )
-        for k, v in (("book", sb), ("sixty_forty", s6))
-    }
-
-    def leg(month: str) -> dict:
-        return next(x for x in a["crash_legs"] if x["spy_peak"].startswith(month))
-
-    rows = [
-        ("Sharpe", lambda k: f"{tb_stats[k]['sharpe']:.2f}"),
-        ("vol", lambda k: f"{100 * tb_stats[k]['vol']:.1f}%"),
-        ("excess return", lambda k: f"{100 * tb_stats[k]['excess_return_ann']:.2f}%"),
-        ("CAGR", lambda k: f"{100 * tb_stats[k]['cagr']:.2f}%"),
-        ("max drawdown", lambda k: f"{100 * tb_stats[k]['max_drawdown']:.1f}%"),
-        ("Calmar", lambda k: f"{tb_stats[k]['calmar']:.2f}"),
-        ("worst 10% of 60/40 months", lambda k: f"{100 * wd[k]:+.2f}%"),
-        (
-            "leg: GFC 2007-09",
-            lambda k: f"{100 * leg('2007-10')[k + '_at_10pct_dd']:+.1f}%",
-        ),
-        (
-            "leg: Feb 2018",
-            lambda k: f"{100 * leg('2018-01')[k + '_at_10pct_dd']:+.1f}%",
-        ),
-        ("leg: Q4 2018", lambda k: f"{100 * leg('2018-09')[k + '_at_10pct_dd']:+.1f}%"),
-        (
-            "leg: Covid 2020",
-            lambda k: f"{100 * leg('2020-02')[k + '_at_10pct_dd']:+.1f}%",
-        ),
-        ("leg: 2022", lambda k: f"{100 * leg('2022-01')[k + '_at_10pct_dd']:+.1f}%"),
-    ]
-    axt = fig.add_subplot(gs[:, 1])
-    axt.axis("off")
-    cell = [[f(k) for k in ("book", "sixty_forty")] for _, f in rows]
-    tb = axt.table(
-        cellText=cell,
-        rowLabels=[r for r, _ in rows],
-        colLabels=["book v1", "60/40"],
-        loc="upper center",
-        cellLoc="right",
-        rowLoc="left",
-        bbox=[0.42, 0.20, 0.58, 0.76],
-    )
-    tb.auto_set_font_size(False)
-    tb.set_fontsize(8.5)
-    for (r, c), cl in tb.get_celld().items():
-        cl.set_edgecolor(grid)
-        cl.set_linewidth(0.5)
-        if r == 0:
-            cl.set_text_props(color=ink, weight="bold")
-    axt.text(
-        0.42,
-        0.975,
-        f"Both at the 10% line, {a['window'][0]} to {a['window'][1]}",
-        fontsize=8.5,
-        color=ink,
-        transform=axt.transAxes,
-    )
-    note = (
-        "From the run's saved daily returns (pool run d8cba4eb, spec v1,\n"
-        f"gross 1.5): book k {a['scale_to_drawdown'][key]['book']['k']:.2f}, "
-        f"60/40 k {a['scale_to_drawdown'][key]['sixty_forty']['k']:.2f} (scale on excess\n"
-        "returns, the rest in cash). Crash legs: SPY peak to trough, 10% or\n"
-        "deeper."
-    )
-    if wf.get("oos_sharpe_mean") is not None:
-        note += (
-            f" Recorded walk-forward: {len(wf['segment_sharpes'])} out-of-sample\n"
-            f"segments, mean Sharpe {wf['oos_sharpe_mean']:.2f} (full window {a['book']['sharpe']:.2f})."
-        )
-    axt.text(0.0, 0.02, note, fontsize=7.5, color=muted, transform=axt.transAxes)
-    fig.savefig(HERE / "reread.png", dpi=120, bbox_inches="tight")
-    plt.close(fig)
+        fig.subplots_adjust(left=0.07, right=0.77, top=0.95, bottom=0.07)
+        fig.savefig(HERE / f"reread_{scale}.png", dpi=130, bbox_inches="tight")
+        plt.close(fig)
 
 
 if __name__ == "__main__":

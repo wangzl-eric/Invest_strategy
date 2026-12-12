@@ -106,13 +106,19 @@ thesis:
       risk (more of it, and better paid, when the curve is steep), credit holders default and liquidity risk,
       commodity holders the hedging pressure of producers. A mispricing for trend: prices under-react to news and
       then over-extend as slow capital follows, so a 1-12 month trend persists until it reverses.
-  fails_when:
-  - when: Stocks and bonds fall together, so the core's diversification and the carry sleeve's duration both lose (2022)
-    proxy: stock_bond_corr_positive
-  - when: An inflation shock lifts yields across the curve faster than trend turns short
-    proxy: rates_rising
-  - when: A fast all-asset liquidation shorter than the 1-month lookback (March 2020, eight sessions)
+  fails_when:                     # 2026-12-13: the two kinds of "everything falls" named apart (outside the spec hash)
+  - when: >-
+      A dash for cash: holders sell whatever they can, so stocks, credit, TIPS, gold and Treasuries fall together
+      within days, faster than a monthly book or a 1-month trend can react (October 2008, March 2020)
     proxy: vol_spike
+  - when: >-
+      A rate or inflation shock: yields rise across the curve and everything with duration falls together by ordinary
+      moves for weeks, with equity volatility quiet, before trend turns short (May and June 2013, 2022)
+    proxy: rates_rising
+  - when: >-
+      Stocks and bonds move together for months, so the core's sleeves and the carry sleeve stop offsetting each
+      other (2022)
+    proxy: stock_bond_corr_positive
   - when: A sharp rebound after a bear market whipsaws the trend sleeve
     proxy: bear_rebound
   - when: The curve inverts, the carry sleeve goes short duration, and yields then fall into a recession
