@@ -121,7 +121,14 @@ def payload() -> dict:
         "table": rows,
         "analysis": {
             k: res[k]
-            for k in ("effects", "stress_gate_credit", "n_trials_after", "pair_tests")
+            for k in (
+                "effects",
+                "stress_gate_credit",
+                "n_trials_after",
+                "pair_tests",
+                "worst_stretches",
+                "distinct_curves",
+            )
         },
         "by_year": pd.read_csv(OUT / "switch_by_year.csv").to_dict("list"),
         "gate": gate.replace({np.nan: None}).to_dict("list"),
