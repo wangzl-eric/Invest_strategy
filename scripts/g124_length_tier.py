@@ -8,7 +8,7 @@ Method, the lead's: draw 21-day blocks of the recorded base book's own daily ret
 and minimum-backtest-length functions. No review, no trial, no new market data. The cost,
 correlation and spanning-alpha gates are not simulated, so every rate here is an upper bound.
 
-    PYTHONPATH=. python scripts/g124_length_tier.py        # about a minute
+    PYTHONPATH=. python scripts/g124_length_tier.py        # 5 to 15 minutes
 """
 
 from __future__ import annotations
@@ -99,6 +99,12 @@ def sharpe_needed(days: int, confidence: float) -> float:
     return round(float(ok[0]), 3)
 
 
+def gap_in_errors(mine: float, lead: float, paths: int) -> float:
+    """How far apart the two simulations are, in standard errors of their difference."""
+    noise = np.sqrt(lead * (1 - lead) * (1 / paths + 1 / LEAD_PATHS))
+    return float(abs(mine - lead) / noise)
+
+
 def simulate(paths: int = PATHS) -> dict:
     over, config = book_over_cash(), load_factory_config()
     min_psr = float(config.raw["gates"]["candidate_to_paper"]["min_psr"])
@@ -118,17 +124,15 @@ def simulate(paths: int = PATHS) -> dict:
             x = path + s * sd / np.sqrt(252)
             for c, ok in passes(x, min_psr, min_dsr).items():
                 won[s, c] += ok
-                if (
-                    i < 8
-                ):  # 40 paths a case: the review's own code gives the same answer
+                # 40 paths a case: the review's own code has to give the same answer
+                if i < 8:
                     if review_says(x, c, manifest, costs, config) != ok:
                         sys.exit(f"the review disagrees: path {i}, Sharpe {s}, {c}")
                     checked[c] += 1
     rate = {c: [won[s, c] / paths for s in TRUE_SHARPES] for c in CASES}
     for c, lead in LEAD.items():
         for s, mine, theirs in zip(TRUE_SHARPES[1:], rate[c][1:], lead):
-            noise = np.sqrt(theirs * (1 - theirs) * (1 / paths + 1 / LEAD_PATHS))
-            if abs(mine - theirs) > 3 * noise:
+            if gap_in_errors(mine, theirs, paths) > 3:
                 sys.exit(f"{c} at {s}: {mine:.1%} here, {theirs:.1%} from the lead")
     return {
         "run": RUN,
@@ -153,15 +157,20 @@ def render(d: dict) -> str:
     before, after = (
         d["pass_rate"][c][at] for c in ("documented_before", "documented_after")
     )
-    se = np.sqrt(after * (1 - after) / d["paths"])
+    gaps = [
+        (abs(mine - lead), gap_in_errors(mine, lead, d["paths"]))
+        for c in CASES
+        for mine, lead in zip(d["pass_rate"][c][1:], d["lead"][c])
+    ]
     head = " | ".join(f"{s:g}" for s in d["true_sharpes"])
     lines = [
         "# G124: the length gate at the evidence tier's own level (DX131)",
         "",
         f"**A documented book with a true Sharpe of 0.5 passes the three luck gates {after:.1%} of "
         f"the time under review rule set 4, {before:.1%} before.** The owner approved the change on "
-        f"the lead's 30.8% and 7.8%. Both are reproduced within the noise of two simulations "
-        f"(± {1.96 * se:.1%} here).",
+        f"the lead's 30.8% and 7.8% ({LEAD_PATHS:,} paths). Across all 12 of the lead's figures the "
+        f"largest gap is {100 * max(g for g, _ in gaps):.1f} points, {max(e for _, e in gaps):.1f} standard "
+        "errors, so the two simulations agree.",
         "",
         "A true Sharpe is the one the book would show over an endless history. On 19.5 years the "
         "Sharpe a backtest shows is that number plus luck, about ± 0.45 (95% range), so a good "

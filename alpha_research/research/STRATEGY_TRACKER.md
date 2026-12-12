@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G124 (researcher afml-etf-meta, theme one-standard) — review rule set 4 (owner decision DX131): the minimum-backtest-length gate is read at the evidence tier's own level (documented 0.80, novel 0.95) for new pool manifests; recorded reviews keep their set and verdict
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
@@ -4464,3 +4465,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md`; `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/{report.md, notebook.ipynb, failtest.json, failtest.md, report_assets/, reads/}`
 - Lead decision, 2026-12-12 01:10 SGT (verbatim, also on the card and PR 275): 「IDEA-086 判 FAIL 后关闭，状态 screened-fail，不保留为条件因子（同 beta 下输 0.68%/月，balanced_6040 这一族已两次 FAIL，新证据只能等新的危机月）」
 - Status: COMPLETE (screen level, `lead deliverable IDEA-086 --level screen` all ok)
+
+### 2026-12-13 — RF-TEAM G124: the length gate follows the evidence tier, review rule set 4 (researcher afml-etf-meta, theme one-standard)
+- Owner decision DX131 (2026-12-13 01:55 SGT, relayed by the lead): the minimum-backtest-length gate takes the confidence of the book's evidence tier, documented 0.80 and novel 0.95, the same numbers as the DSR gate. Until now it asked 95% of every book, so a documented book that passed DSR was stopped here.
+- New review rule set 4 = set 2 plus `min_length_confidence: evidence_tier`. A new pool manifest declares `gate_rules: 4`. Sets 1 and 2 give the same files as before: 4 recorded reviews replay identically on main's code and on this branch. Number 3 is left to the base-book set of PR 279.
+- With 13 trials and 4,921 sessions a documented book now needs an observed Sharpe of 0.62, not 0.80. A novel book still needs 0.80.
+- Simulation of the approved number: `scripts/g124_length_tier.py`, `docs/calibration/G124_length_tier.md`. It covers PSR, DSR and length only, so its rates are upper bounds.
+- Not changed: what counts as documented, PSR, DSR, cost, correlation, spanning alpha, the kill thresholds, the trial count, the trial cap. No recorded run was judged again.
+- Open with the owner: whether rule A (DX117, PR 279) stays beside this set or goes under one standard (G121).
+- Files: `alpha_research/research/factory/factory_config.yaml` (`gate_rules.review` only), `alpha_research/factory/config.py`, `alpha_research/review/{pipeline,main_table}.py`, `alpha_research/backtests/reporting/{report,professional_report}.py`, `alpha_research/research_pack/review_pack.py`, `alpha_research/backtests/strategies/manifest.py` (comment), `tests/unit/{test_g124_length_tier,test_up26_gate_rules,test_up29_rule_set_3}.py`, `docs/guides/{strategy_pool_workflow,backtest_output_reference}.md`, `EXECUTION_PLAN.md`
+- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
