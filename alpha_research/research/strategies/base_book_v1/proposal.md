@@ -72,7 +72,7 @@ computed.
 | sleeve | holds | rule | parameters | source |
 |---|---|---|---|---|
 | core: equity, rates, inflation-linked, credit, commodity (5 sleeves) | SPY IWM EFA EEM EWJ · SHY IEF TLT · TIP · LQD HYG EMB · GLD SLV USO CPER DBA GSG | long only, equal risk per ETF inside a sleeve | 63-session vol | the recorded core of `rp_trend_book_v1`, unchanged; Asness, Frazzini & Pedersen (2012) |
-| trend | the 18 core ETFs | per ETF $s = \tfrac13\sum_{k} \operatorname{sign}(r^{ex}_{t-k,t})$, $k$ = 1, 3, 12 months; weight $\propto s / \sigma$; long and short | 21, 63, 252 sessions; $\sigma$ EWMA, centre of mass 60 sessions | Hurst, Ooi & Pedersen (2017); vol as Moskowitz, Ooi & Pedersen (2012) |
+| trend | the 18 core ETFs | per ETF $s = \tfrac13\sum_{k} \mathrm{sign}(r^{ex}_{t-k,t})$, $k$ = 1, 3, 12 months; weight $\propto s / \sigma$; long and short | 21, 63, 252 sessions; $\sigma$ EWMA, centre of mass 60 sessions | Hurst, Ooi & Pedersen (2017); vol as Moskowitz, Ooi & Pedersen (2012) |
 | carry | SHY IEI IEF TLT ZROZ | per bucket $c = \big(y(M) - y(3m) + D (y(M) - y(M-1))\big)/D$ from the FRED curve; weight $\propto c / \sigma$; short when $c < 0$ | knots DTB3/DGS2/5/10/30, $[M, D]$ per ETF as recorded | the recorded PASS `duration_carry_ts_idea049` (spec `ac9aa96981da`, IC 0.223, NW t 2.64, BH p 0.021); Koijen, Moskowitz, Pedersen & Vrugt (2018) |
 
 **What our own tests say about the two added sleeves** (recorded runs; the first version of this proposal cited only the
@@ -100,7 +100,7 @@ trend and carry, would put a third of the book's risk on one duration-timing sig
 bond ETFs.
 
 **What changed from `rp_trend_book_v1`, and why.**
-1. The trend *gate* is gone. It scaled the core by $\operatorname{clip}(z, 0, 2)/2$, so the book held about half its
+1. The trend *gate* is gone. It scaled the core by $\mathrm{clip}(z, 0, 2)/2$, so the book held about half its
    target in cash and realised 2.5% volatility against a 10% target, and it could only cut, never earn from a
    downtrend. Trend is now its own sleeve that can be short, as in the published rule. The recorded book's edge was
    the 2008 crash: before the recorded review's walk-forward out-of-sample span its Sharpe was 0.75 against 0.43 for

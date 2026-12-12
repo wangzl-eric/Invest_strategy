@@ -1,6 +1,7 @@
 # Strategy Tracker
 # 2026-12-13: RF-TEAM DX126 (researcher ml-lit-basis, theme base-book) — base_book_v1's pass probability written before any run: under 0.1% as drafted, at most 0.4% as a documented book, the line is 10%; not run; trial count 29; the runner's cash rate repaired
 # 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
+# 2026-12-13: RF-TEAM G114 (researcher ml-lit-basis, theme base-book) — episode review of the recorded base book's eleven worst stretches from saved stages (no new backtest): interactive page, two kinds of "everything falls"
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
@@ -4343,6 +4344,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   tests/unit/test_base_book_runner.py
 - Status: COMPLETE (G101 study and proposal; full unit suite 2691 passed). The review run has not been made: it waits for the owner's book-level gate rule and a slot from the lead.
 
+### 2026-12-13 — RF-TEAM G114: cards IDEA-090 and IDEA-091 with EDA plans, nothing run
+- IDEA-090 sizes LQD, HYG, EMB and TIP on their own worst 63-session volatility so far; pass probability 0.110 at a judged
+  d of 0.15 on 18 crisis months. IDEA-091 leaves a month out of the book's one-year risk window when at least half of its
+  fall is won back by the rebalance; expected 0.06 to 0.08, under the 0.10 line of DX130. Both plans have no P7 look.
+- Read for the plans (weights only): nearly all of the recorded cut of 1 April 2020 came from the trend gate (without it
+  121% to 114% invested). The new book's core has no gate, but its 2.1% target would have cut it from 71% to 31% and kept
+  it at 29 to 31% for eleven more month-ends. Weights kept against weights cut: +1.5 points in April 2020, -3.0 in October 2008.
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-13_eda_stress_vol_sizing/,
+  knowledge/studies/2026-12-13_eda_won_back_falls/, alpha_research/research/themes/base-book/theme.yaml, episodes/ (one line each)
+- Status: [COMPLETE] for the cards; both EDAs wait for their own goal
+
 ### 2026-12-13 — RF-TEAM G101/G114: the re-read charts and the proposal corrected before the merge (researcher ml-lit-basis)
 - **Re-read (no new trial):** SPY buy and hold added; the 60/40 and SPY now bear the book's costs (IBKR Tiered + 5 bp on
   USD 100k), which takes 2.2 bp a year from the 60/40 (Sharpe 0.602 -> 0.599; return over cash at the 10% line 1.95% ->
@@ -4385,6 +4397,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   knowledge/reports/LEARNING_ROADMAP.md, knowledge/brain/concepts/CONCEPT-009-time-series-momentum.md,
   knowledge/domains/KNOWLEDGE_MACRO.md
 - Status: COMPLETE (reading and verdict). No trial, no run of the book; the design options wait for the lead.
+### 2026-12-13 — RF-TEAM G114: episode review of the recorded base book, eleven stretches day by day (researcher ml-lit-basis)
+- **Re-read of a recorded run (no new backtest, no trial):** rp_trend_book_v1, run d8cba4eb (made 2026-11-04): daily returns,
+  weights and prices from the saved stages, market readings from the lake. The lead's March 2020 numbers reproduce exactly.
+- **What it says:** most of the deepest losses are shocks that do most of their damage between two monthly rebalances (6 of
+  11 entirely inside one holding month, never less than 66%). March 2020 is in a class of its own: -7.30% in eight
+  sessions, 18 normal moves; at 10% volatility the book lost 26.1%, the 60/40 12.1%, SPY 10.0%. The other ten cost 0.5% to 2.6%.
+- **Two kinds of "everything falls":** a dash for cash (2008, 2020: holdings 3 and 6 times as volatile as before, VIX up 34
+  points) and a rate shock (2010, 2013, 2019, 2022, 2024: 0.8 to 1.3 times, VIX up 8 points at most). A volatility alarm or a
+  stress volatility speaks to the first kind only.
+- **Corrected on the way:** "slow falls cost it almost nothing" holds for 2022 (at 10% volatility -2.0% against -15.9%) but
+  not for July 2008 to June 2009 (-10.9% against -12.4%): as run, the small loss is partly a small bet.
+- **Observed, not tested:** TIP was the largest loser in 7 of 11, at 14 to 23% of the book; the gate is most open at the end
+  of a long rise; the VIX curve was already inverted at the last rebalance only in 2020.
+- The stretches were picked because they were bad: they suggest causes and test nothing. Two cards follow (IDEA-090 stress
+  volatility, IDEA-091 a fall half won back by the rebalance stays out of the risk window), plans before data; March 2020
+  may not judge them.
+- The page `episodes.html` is drawn by the team's event-study module (goal G116, commit 924f49ab); the page script runs
+  again only with that module on the path. The static PNGs are for the GitHub page and email.
+- **A fault of the recorded run (goal G126), checked here:** 18 of its 235 monthly rebalances were skipped (383 of 4,921
+  sessions). No day of the eleven falls or the six longer stretches lies in those months, so the readings stand; the way back
+  after the 2006 fall and the tenth-deepest fall are touched. `base_book_v1` needs G126's repair before it runs.
+- Files: alpha_research/research/strategies/base_book_v1/episodes/; proposal.md (two formulas GitHub refused to print; the
+  pre-trial line is 10% since DX130)
+- Status: COMPLETE (review); the two cards and the book's written pass probability (DX126) follow
 
 ### 2026-12-13 — RF-TEAM DX126: the base book's pass probability, written before any run: do not run it (researcher ml-lit-basis)
 - **Answer:** under 0.1% as drafted (novel tier, 29 trials), at most 0.4% in the documented tier. The line is 10% (DX130).
