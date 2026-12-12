@@ -175,6 +175,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `issue` `yfinance/bars/vix_etp/1d` **ETP-KI-1** — VXZ did not trade on 168 sessions of 2018 and on 2019-01-02, so those closes are old prices: the correlation with its index is 0.16 in 2018 and 0.93 to 0.99 a year from 2019. This is the dataset's one FAIL. ([ref](../../data/verification/yfinance/bars/vix_etp/1d/2026-12-13/report.json))
 - `issue` `yfinance/bars/vix_etp/1d` **ETP-KI-2** — UVXY volume is rounded away by Yahoo's split adjustment until 2015-05-19 (eleven-digit split factor; 576 sessions show zero). ([ref](../../data/verification/yfinance/bars/vix_etp/1d/2026-12-13/report.json))
 - `issue` `yfinance/bars/vix_etp/1d` **ETP-KI-3** — VXX closed more than 3% above VIXY's path from 2022-03-14 to 2022-09-16 (126 sessions, 34% at the peak on 2022-08-12): Barclays had stopped issuing the notes (14 March to 26 September 2022), so the price was not the index. ([ref](../../data/verification/yfinance/bars/vix_etp/1d/2026-12-13/report.json))
+- `note` `cboe/futures_chain/vx/1d` — Source (G117): 656 files, 5,829,926 bytes, the four index histories included, downloaded 2026-12-12 12:24-12:38 UTC with plain GET requests; no account, no bot check; on the owner's go of 2026-12-12 (DX114). URL, sha256 and size per file are in the lake, raw/cboe/futures_chain/vx/1d/_downloads/20261212_download_manifest.json. Personal, non-commercial use only: nothing from Cboe is committed or published. ([ref](../guides/local_file_ingest.md))
 
 ### 2026-12-11
 
