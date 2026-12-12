@@ -1,0 +1,43 @@
+# 2026-12-09: written by Claude (researcher event-flows, goal G89) with eda_plan.md, before any insider row or SIC
+# code was downloaded or read. Fixed: a change after the first data run is post hoc and goes into eda.md.
+#
+# Each issuer's 4-digit SIC code (EDGAR company data, today's code) maps to one sector ETF and at most one industry
+# ETF. Rows are read top to bottom and the first row whose range holds the code wins (so a specific range above a
+# wide one takes precedence). `exclude` drops the issuer from every group. A code no row holds is "unmapped" and is
+# counted in P1. Ranges are inclusive. The map approximates GICS from SIC; known mismatches are listed at the end.
+version: 1
+sectors:
+  - {etf: exclude, ranges: [[6770, 6770], [6189, 6189], [9995, 9999], [8888, 8888]]}  # blank checks (SPACs), ABS issuers, non-operating, foreign governments
+  - {etf: XLE, ranges: [[1220, 1229], [1300, 1399], [2900, 2999], [3533, 3533], [4610, 4619], [4922, 4923], [5170, 5172]]}
+  - {etf: XLI, ranges: [[4950, 4959]]}  # waste management (before utilities)
+  - {etf: XLU, ranges: [[4900, 4999]]}
+  - {etf: IYR, ranges: [[6500, 6553], [6798, 6798]]}
+  - {etf: XLF, ranges: [[6000, 6799]]}
+  - {etf: XLV, ranges: [[2830, 2836], [3840, 3851], [5047, 5047], [5120, 5122], [8000, 8099], [8731, 8731]]}
+  - {etf: VOX, ranges: [[2710, 2749], [4800, 4899], [7810, 7841]]}
+  - {etf: XLK, ranges: [[3570, 3579], [3660, 3679], [7370, 7379]]}
+  - {etf: XLP, ranges: [[100, 299], [2000, 2199], [2840, 2844], [5140, 5159], [5180, 5182], [5331, 5331], [5400, 5499], [5912, 5912]]}
+  - {etf: XLY, ranges: [[1520, 1531], [2300, 2399], [2451, 2452], [2500, 2599], [3011, 3011], [3140, 3199], [3630, 3651], [3710, 3716], [3750, 3751], [3790, 3799], [3940, 3949], [5200, 5999], [7000, 7099], [7200, 7299], [7900, 7999], [8200, 8299]]}
+  - {etf: XLB, ranges: [[1000, 1099], [1400, 1499], [2400, 2499], [2600, 2699], [2800, 2829], [2850, 2899], [3080, 3089], [3200, 3399], [3410, 3412]]}
+  - {etf: XLI, ranges: [[1500, 1799], [3400, 3599], [3600, 3629], [3640, 3648], [3690, 3799], [3800, 3829], [4000, 4799], [5000, 5099], [7300, 7369], [7380, 7389], [8700, 8799]]}
+industries:
+  - {etf: SMH, ranges: [[3674, 3674]]}
+  - {etf: IGV, ranges: [[7371, 7373]]}
+  - {etf: KBE, ranges: [[6020, 6036]]}
+  - {etf: KIE, ranges: [[6300, 6411]]}
+  - {etf: XBI, ranges: [[2833, 2836], [8731, 8731]]}
+  - {etf: IHI, ranges: [[3841, 3845], [3851, 3851]]}
+  - {etf: XHB, ranges: [[1520, 1531], [2451, 2452]]}
+  - {etf: XRT, ranges: [[5200, 5999]]}
+  - {etf: ITA, ranges: [[3720, 3729], [3760, 3769], [3812, 3812]]}
+  - {etf: IYT, ranges: [[4000, 4599], [4700, 4799]]}
+  - {etf: XOP, ranges: [[1311, 1311]]}
+  - {etf: OIH, ranges: [[1381, 1389], [3533, 3533]]}
+# Known mismatches against the funds' own (GICS) classification, accepted and not tuned:
+# - SIC 7370-7379 puts interactive media (search, social) in XLK; GICS has it in communication services (VOX).
+# - SIC 2834 (pharmaceutical preparations) sits in XLV and XBI alike, so large pharma enters the biotech group.
+# - Semiconductor equipment makers file under several codes (3559, 3674, 3827); SMH takes 3674 only.
+# - SIC cannot tell regional from money-centre banks, so KRE is left out (its score would equal KBE's).
+# - XRT holds staples retailers too (food, drug, variety stores), as the fund does; XLP takes them as a sector.
+# - An issuer's SIC is today's code, not a dated history; P1 counts the issuers whose code the SEC lists as changed
+#   if the company data shows it, and otherwise says the map is undated.
