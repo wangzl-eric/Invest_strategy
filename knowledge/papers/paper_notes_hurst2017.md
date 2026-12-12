@@ -82,4 +82,4 @@ market, in the direction it has been going.
 On our verified futures chains: the same rule on all roots from 2010, against always-long at equal risk. That is a counted trial, so it needs a card and the lead's go.
 
 ## What to do next (learning, not trading)
-- [ ] Replace "0.7 to 1.0" in the base book's proposal by 0.3 to 0.4 for the trend sleeve.
+- [x] The "0.7 to 1.0" in the base book's proposal is gone (2026-12-13); the prior for the trend sleeve is 0.3 to 0.4.
