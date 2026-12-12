@@ -2,8 +2,8 @@
 
 *2026-12-12 · researcher event-flows, goal G90, theme alt-data · descriptive data to 2025-09-30, P7 looks to
 2021-12-31 (none run) · plan: [eda_plan.md](eda_plan.md), committed before any data (953597f) · notebook:
-[eda.ipynb](eda.ipynb) · code: [checks.py](checks.py) · saved numbers: [eda_results.json](eda_results.json),
-[panels.json](panels.json)*
+[eda.ipynb](eda.ipynb), which rebuilds the saved numbers from the lake and checks them against the files · code:
+[checks.py](checks.py) · saved numbers: [eda_results.json](eda_results.json), [panels.json](panels.json)*
 
 ## Summary
 

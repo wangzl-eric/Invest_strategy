@@ -3741,7 +3741,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   purchase filings.
 - The baseline books stand beside SPY and a 60/40, gross of costs, with Sharpe against T-bills, three crash legs and the two
   common scales: at a 10% max drawdown all five books earn 1.6% to 2.1% a year over T-bills.
-- Files: `knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/{eda.md,eda_results.json,panels.json,figures/,checks.py,study.yaml}`,
+- Files: `knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/{eda.md,eda.ipynb,eda_results.json,panels.json,figures/,checks.py,study.yaml}`
+  (the notebook is executed and matches the saved files: 17 of 17 checks, all panels),
   `tests/unit/test_eda_idea084_checks.py` (25 tests), `knowledge/reports/IDEAS.md` (IDEA-084 `*eda:*` and `blocked by` lines),
   `knowledge/studies/INDEX.md`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`.
 - Status: COMPLETE (the lead's decision on the recommendation is open)
