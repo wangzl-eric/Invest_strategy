@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G120 (researcher base-book-components, theme base-book) — base-book components on and off, 16 variants, exploration only (no trial, nothing in the pool or ledger); no variant reaches the 20% pre-trial line
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
@@ -4397,3 +4398,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   alpha_research/research/pool/base_book_v1/manifest.yaml, alpha_research/backtests/runners/base_book.py,
   tests/unit/test_base_book_runner.py
 - Status: COMPLETE (G101 study and proposal; full unit suite 2691 passed). The review run has not been made: it waits for the owner's book-level gate rule and a slot from the lead.
+
+### 2026-12-13 — RF-TEAM G120: base-book components on and off, 16 variants (researcher base-book-components)
+- Owner question: what does each component of the base book earn and when does it hurt. Switches: trend gate (T), target volatility (V), drawdown tiers (D), new VIX over VIX3M stress gate on credit and TIPS (S). Same five-sleeve core, engine, dates (2005-09-01 to 2025-09-30) and costs for all. The plan was committed before any variant was run (dda9b9fa); T+D reproduces run `d8cba4eb` day by day.
+- Net results: no switches Sharpe 0.37, max drawdown -24.7%; T 0.52, -7.3%; T+S 0.58, -3.5% (best); 60/40 0.63, -31.5%. T+S against 60/40: -0.05, standard error 0.25. Chance of passing the formal review at 29 trials: best 6.9%, below the 20% line.
+- Switch effects on Sharpe (mean of 8 pairs, t): T +0.11 (0.7), V -0.10 (-1.8), D -0.00 (-0.2), S +0.04 (0.6). T pays in 2008 and 2022; S pays in February-March 2020 (+1.7 points on T) and loses 1.9 points over its other 40 episodes, mostly switching cost.
+- Count: 16 looks. If base_book_v1 uses this page, its draft n_trials goes from 13 to 29 (28 if T+D, already counted, is not counted twice); the lead decides. base_book_v1 itself was not run; no gate, config or manifest changed.
+- Files: `knowledge/studies/2026-12-12_base_book_components/` (`components.html`, `report.md`, `plan.md`, code, `results/`), `tests/unit/test_base_book_components_study.py`.
+- Status: COMPLETE (exploration). Confirmation needs data after 2025-09-30 or paper trading.

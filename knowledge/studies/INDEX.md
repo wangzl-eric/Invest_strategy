@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)](2026-12-12_base_book_components/) | 2026-12-12 | active | 2025-09-30 | — | — |
+| [Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)](2026-12-12_base_book_components/) | 2026-12-12 | complete | 2025-09-30 | [report.md](2026-12-12_base_book_components/report.md) | — |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -48,11 +48,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)
 
-`2026-12-12_base_book_components` · active · data to 2025-09-30
+`2026-12-12_base_book_components` · complete · data to 2025-09-30
 
 - **Question**: What does each component of the base book earn and when does it hurt, over all 16 on/off combinations?
-- **Verdict**: —
-- **Next step**: run the 16 variants as written in plan.md
+- **Verdict**: Exploration, 16 looks, no trial. No combination reaches a 20% chance of passing the formal review (best, trend plus stress, about 7% at 29 trials). Trend changes the shape of losses (2008, 2022) without proven Sharpe (+0.11, SE 0.17); target volatility is a sizing tool; the drawdown tiers are neutral; the VIX over VIX3M stress gate is paid for by February-March 2020 and the other 40 episodes sum to a loss, mostly switching cost.
+- **Next step**: lead decides; suggested to leave the stress gate out of base_book_v1 until G118 reports its base rates, and to stop permuting these four switches
 
 | Input | From | Check |
 |---|---|---|

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>底仓组件开关对比（G120）</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--mute:#5f5f5f;--line:#dedede;--bg:#fff;--soft:#f5f5f3}
+body{margin:0 auto;max-width:1280px;padding:20px 18px 60px;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:20px;margin:40px 0 8px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:16px;margin:18px 0 4px}
+p{margin:8px 0;max-width:900px}.note{color:var(--mute);font-size:13px;max-width:1000px}
+.concl{background:var(--soft);padding:12px 18px;border-radius:8px;max-width:1000px}.concl li{margin:6px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0;align-items:flex-end}
+.ctl div.g{display:flex;flex-direction:column;gap:3px}.ctl span.l{font-size:12.5px;color:var(--mute)}
+.seg{display:inline-flex;align-self:flex-start;justify-self:start;border:1px solid #bdbdbd;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 11px;font:13.5px inherit;font-family:inherit;cursor:pointer;border-right:1px solid #d8d8d8;color:var(--ink)}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:#191919;color:#fff}
+.seg button:focus-visible,select:focus-visible{outline:2px solid #2a78d6;outline-offset:1px}
+select{font:14px inherit;padding:5px 8px;border:1px solid #bdbdbd;border-radius:6px;background:#fff}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ececec;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--soft);cursor:pointer;font-weight:600;position:sticky;top:0;vertical-align:bottom;white-space:normal;min-width:74px}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:150px;white-space:normal}th:first-child{background:var(--soft);z-index:2}
+tr.b td{background:#f5f5f3}tr.hi td{font-weight:650}table.plain td,table.plain th{position:static;text-align:left;white-space:normal;cursor:default}
+.grid>div{min-width:0;overflow:hidden}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}body{padding:14px 10px 40px}h1{font-size:21px}}
+code{background:#f0f0ee;padding:1px 5px;border-radius:4px;font-size:13px}
+</style>
+<script>/*PLOTLY*/</script>
+</head>
+<body>
+<h1>底仓的四个组件，开和关各是什么样</h1>
+<p class="note">G120 · 探索性研究，不是正式评审 · 回测，不是持仓，不是投资建议 · 数据到 2025-09-30</p>
+
+<div class="concl">
+<ul id="conclusion"></ul>
+</div>
+
+<h3>数字是什么时候做的</h3>
+<div class="wrap"><table class="plain"><thead><tr><th>内容</th><th>性质</th><th>做出日期</th><th>数据到</th></tr></thead><tbody>
+<tr><td>16 个组合、60/40、SPY 的每日收益和下面所有表</td><td>新回测（不进策略池，不进账本；12 月 12 日首次跑，重跑一遍逐字节相同）</td><td class="made"></td><td>2025-09-30</td></tr>
+<tr><td>旧底仓 <code>rp_trend_book_v1</code>，运行 d8cba4eb</td><td>已记录的旧运行；这里的“趋势+回撤”组合逐日复现了它，误差小于 1e-15</td><td>2026-11-04</td><td>2025-03-25</td></tr>
+<tr><td>新底仓设计 <code>base_book_v1</code></td><td>没有运行。它另有趋势袋和利差袋，不在这四个开关里，本页对它们没有结论</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+
+<p class="note" id="assume"></p>
+
+<h2>1. 所有曲线</h2>
+<p>四个开关各选“全部、开、关”，图里只留下符合的组合。颜色代表趋势门控和目标波动率，虚线代表压力门控开着，细线代表回撤档位触发过。默认把所有曲线换算到同样的 10% 波动率，这样高低才可比。点图例可以单独隐藏一条。</p>
+<div class="ctl" id="switches"></div>
+<div class="ctl" id="views"></div>
+<div id="main" style="height:760px"></div>
+<p class="note" id="mainnote"></p>
+
+<h2>2. 综合评比</h2>
+<p>点表头排序。“放大到回撤 10%”是事后换算：把每条曲线按同一个倍数放大或缩小，让历史最大回撤正好 10%，再比每年比现金多赚多少。</p>
+<div class="wrap"><table id="cmp"></table></div>
+<p class="note">超额收益 = 减去三个月国库券利率。卡玛 = 年超额收益 ÷ 最大回撤。最差 5% 日均 = 最差的 5% 交易日的平均收益。SPY 大跌段 = SPY 从高点跌超 10% 的 7 段（高点到低点），取平均。所需总仓位 = 放大到回撤 10% 时历史上最高的总仓位；工厂上限是 1.5，超过就做不到。“总仓位不超 1.5”两列是封顶以后真能做到的数。放大倍数按国库券利率融资，没有另加融资利差。压力成本 = 压力门控交易当天的全部成本乘 3。</p>
+
+<h2>3. 每个组件赚什么、什么时候吃亏</h2>
+<p>每个开关都有 8 对“只差它一个”的组合。左图是这 8 对夏普差的平均，横线是正负两个标准误：横线碰到 0，就分不清是真本事还是运气。右边四张图是它每一年多赚或少赚多少。</p>
+<div id="eff" style="height:260px"></div>
+<div class="grid" id="years"></div>
+<p class="note">按年图：8 对平均，单位百分点，原始仓位，净成本。趋势门控和目标波动率都会把仓位变小，所以在好年份“少赚”，其中一部分只是仓位小。</p>
+
+<h2>4. 压力门控：41 次触发，一次一次看</h2>
+<p>规则（跑之前写定）：VIX 连续两个可用收盘高于 VIX3M，信用债和通胀债换成现金；连续五个收盘低于 VIX3M 再买回。每根柱子是一次触发里“开”减“关”的收益差。</p>
+<div class="ctl" id="gatectl"></div>
+<div id="gate" style="height:380px"></div>
+<p class="note" id="gatenote"></p>
+
+<h2>5. 过统计门槛的概率</h2>
+<p>办法：把每条曲线自己的每日收益切成 21 天一块，随机重排 4,000 次，每次都问“夏普、按试验次数打折后的夏普、最短样本长度”三关过不过。20% 是主人定的试验前标准线。</p>
+<div id="pass" style="height:440px"></div>
+<p class="note">这里假设“真实夏普 = 回测看到的夏普”，所以偏乐观；成本、相关性和独立收益三关没有模拟，真实概率只会更低。13 次是原草案的试验数，29 次是加上本页 16 个组合以后的数。</p>
+
+<h2>6. 压力时段，逐日看</h2>
+<p>横轴是日历日，每个点是一个交易日；休市日留白、线断开，不填补。橙色底是压力门控把信用债和通胀债放在现金里的日子（只对带“压力”的组合生效）。</p>
+<div class="ctl" id="epctl"></div>
+<p id="eptitle" style="font-weight:600"></p>
+<p id="eptext"></p>
+<div class="grid" id="ep"></div>
+<p class="note" id="epfoot"></p>
+
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s), NAME={T:'趋势',V:'目标波动',D:'回撤档位',S:'压力'};
+const name=c=>c==='none'?'朴素（全关）':c==='60/40'?'60/40（SPY 60 / IEF 40）':c==='SPY'?'SPY 买入持有':[...c].map(x=>NAME[x]).join('+');
+const BENCH=['60/40','SPY'],has=(c,s)=>c!=='none'&&!BENCH.includes(c)&&c.includes(s);
+const HUE={'00':'#2a78d6','10':'#eb6834','01':'#1baf7a','11':'#4a3aa7'};
+const color=c=>c==='60/40'?'#111111':c==='SPY'?'#8a8a8a':HUE[(has(c,'T')?1:0)+''+(has(c,'V')?1:0)];
+const dash=c=>has(c,'S')?'dash':'solid';
+const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
+const CFG={responsive:true,displayModeBar:innerWidth<700?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+const pc=(x,d=1)=>x==null?'—':(100*x).toFixed(d)+'%', nf=(x,d=2)=>x==null?'—':(+x).toFixed(d);
+const T=D.table,A=D.analysis;
+document.querySelectorAll('.made').forEach(e=>e.textContent=D.made);
+const ASSUME=`假设：净成本；IBKR 阶梯佣金（按 10 万美元账户，每单最低 0.35 美元）加单边 5 个基点滑点；收盘后决定、次日开盘成交；每月最后一个交易日调仓，压力门控和回撤档位每天检查；权重只用当天收盘前已公布的数据；VIX 数据按公布日再晚一天用；闲钱放 SGOV/BIL。60/40 和 SPY 走同一台引擎、同一套成本；引擎按固定权重持有，日常漂移的小额再平衡不收费（60/40 大约每年少算 1 个基点）。窗口 ${D.window[0]} 到 ${D.window[1]}，${D.sessions} 个交易日。`;
+$('#assume').textContent=ASSUME;
+
+/* ---------- conclusion: every number read from the results ---------- */
+(()=>{const b=D.best,t=T[b],m=T['60/40'],g=A.stress_gate_credit[b],h=A.stress_gate_credit[b+'|3x'],e=A.effects,pt=A.pair_tests[b+' - 60/40'];
+const pmax=Math.max(...D.codes.map(c=>T[c].p_pass_observed));
+$('#conclusion').innerHTML=[
+`<b>没有一个组合过得了 20% 的试验前标准线。</b>最高的是“${name(b)}”，通过概率约 ${pc(pmax,0)}（按 ${A.n_trials_after} 次试验算）。它的夏普 ${nf(t.sharpe)}，60/40 是 ${nf(m.sharpe)}，差 ${nf(pt.sharpe_diff)}，标准误 ${nf(pt.se)}，分不出高下。`,
+`<b>四个开关都没有超过两个标准误的夏普提升。</b>趋势门控 ${sg(e.T.sharpe.mean)}（t ${nf(e.T.t,1)}），压力门控 ${sg(e.S.sharpe.mean)}（t ${nf(e.S.t,1)}），回撤档位 ${sg(e.D.sharpe.mean)}，目标波动率 ${sg(e.V.sharpe.mean)}（t ${nf(e.V.t,1)}）。趋势门控是唯一把亏损形状明显改好的：SPY 大跌段里，朴素组合平均 ${pc(T.none.spy_dd_mean)}，加趋势后 ${pc(T.T.spy_dd_mean)}。`,
+`<b>压力门控靠 2020 年 3 月一次赚回来。</b>在趋势组合上，那一次多赚 ${pp(g.feb_mar_2020)}，其余 ${g.others_n} 次合计 ${pp(g.all_others)}，只有 ${g.others_positive} 次为正。换仓日成本按 3 倍算，其余合计 ${pp(h.all_others)}。它把最大回撤从 ${pc(T.T.max_dd)} 减到 ${pc(t.max_dd)}，但这条规则就是看着 2020 年 3 月写的。`,
+`<b>这页不能当作选择依据。</b>全部历史（含 2020 年 3 月）都已经看过，只有 2025-09-30 以后的数据和模拟盘结果能确认。看了 16 个组合，底仓的正式试验次数从 13 升到 ${A.n_trials_after}。`
+].map(x=>`<li>${x}</li>`).join('');
+function sg(x){return (x>=0?'+':'')+x.toFixed(2)} function pp(x){return (x>=0?'+':'')+(100*x).toFixed(1)+' 个百分点'}})();
+
+/* ---------- segmented controls ---------- */
+function seg(host,label,opts,val,cb){const g=document.createElement('div');g.className='g';g.innerHTML=`<span class="l">${label}</span>`;const s=document.createElement('div');s.className='seg';s.setAttribute('role','group');s.setAttribute('aria-label',label);
+ opts.forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.v=v;b.setAttribute('aria-pressed',v===val);b.onclick=()=>{[...s.children].forEach(x=>x.setAttribute('aria-pressed',x===b));cb(v)};s.appendChild(b)});g.appendChild(s);host.appendChild(g);
+ return v=>[...s.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
+function pick(host,label,opts,val,cb){const g=document.createElement('div');g.className='g';const id='s'+Math.random().toString(36).slice(2);g.innerHTML=`<label class="l" for="${id}" style="font-size:12.5px;color:#5f5f5f">${label}</label><select id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${v===val?'selected':''}>${t}</option>`).join('')}</select>`;g.querySelector('select').onchange=e=>cb(e.target.value);host.appendChild(g)}
+
+/* ---------- 1. curves ---------- */
+const st={T:'*',V:'*',D:'*',S:'*',scale:'1',axis:'linear',cost:'1'};const setters={};
+const LBL={T:'趋势门控',V:'目标波动率（2.1%）',D:'回撤档位（-10% 减半，-20% 清仓）',S:'压力门控（VIX 高于 VIX3M）'};
+for(const s of 'TVDS')setters[s]=seg($('#switches'),LBL[s],[['*','全部'],['1','开'],['0','关']],'*',v=>{st[s]=v;draw()});
+const PRE=[['all','全部 16 条'],['trend','只比趋势'],['stress','趋势之上加压力'],['plain','只看朴素']];
+pick($('#views'),'快捷组合',PRE,'all',v=>{const p={all:'****',trend:'*000',stress:'100*',plain:'0000'}[v];[...'TVDS'].forEach((s,i)=>{st[s]=p[i];setters[s](p[i])});draw()});
+seg($('#views'),'比较尺度',[['0','原始仓位'],['1','波动率都是 10%'],['2','最大回撤都是 10%']],'1',v=>{st.scale=v;draw()});
+seg($('#views'),'纵轴',[['linear','线性'],['log','对数']],'linear',v=>{st.axis=v;draw()});
+seg($('#views'),'压力门控交易日成本',[['1','1 倍'],['3','3 倍']],'1',v=>{st.cost=v;draw()});
+const cash=D.cash.map(x=>x/1e8);
+function curve(key,si){const k=D.scale[key][si],r=D.ret[key],n=r.length,g=new Array(n),dd=new Array(n);let v=1,p=1;for(let i=0;i<n;i++){const c=cash[i];v*=1+c+k*(r[i]/1e6-c);if(v>p)p=v;g[i]=+v.toFixed(4);dd[i]=+(100*(v/p-1)).toFixed(2)}return[g,dd]}
+function draw(){const si=+st.scale,show=D.codes.filter(c=>[...'TVDS'].every(s=>st[s]==='*'||has(c,s)===(st[s]==='1')));const tr=[];
+ for(const c of [...show.filter(c=>!show.includes(D.same[c])),'60/40','SPY']){const key=st.cost==='3'&&D.ret[c+'|3x']?c+'|3x':c,[g,dd]=curve(key,si),bench=c==='60/40'||c==='SPY';
+  const line={color:color(c),dash:dash(c),width:bench?2.4:has(c,'D')?1.1:2},twin=show.some(x=>D.same[x]===c),nm=name(c)+(twin?'（加回撤档位也是这条线）':'');
+  tr.push({x:D.dates,y:g,name:nm,legendgroup:c,line,mode:'lines',hovertemplate:'%{fullData.name}<br>%{x|%Y-%m-%d}：%{y:.3f}<extra></extra>'});
+  tr.push({x:D.dates,y:dd,name:nm,legendgroup:c,showlegend:false,line,mode:'lines',yaxis:'y2',xaxis:'x',hovertemplate:'%{fullData.name}<br>%{x|%Y-%m-%d}：距高点 %{y:.1f}%<extra></extra>'})}
+ const sc=['原始仓位','换算到波动率 10%','换算到最大回撤 10%'][si];
+ Plotly.react('main',tr,{font:FONT,paper_bgcolor:'#fff',plot_bgcolor:'#fff',margin:{l:62,r:16,t:40,b:40},hovermode:show.length>8?'closest':'x unified',hoverlabel:{font:{size:12}},
+  title:{text:`1 元的增长与回撤 · ${sc} · 净成本${st.cost==='3'?'（压力门控交易日成本 3 倍）':''}`,x:0,xref:'paper',font:{size:14}},
+  legend:{orientation:'h',y:-0.07,font:{size:11.5}},
+  xaxis:{domain:[0,1],anchor:'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee',showspikes:true,spikethickness:1,spikecolor:'#999',spikedash:'dot',spikemode:'across'},
+  yaxis:{domain:[0.4,1],title:{text:`1 元的增长（${st.axis==='log'?'对数':'线性'}刻度）`},type:st.axis,gridcolor:'#eee',zeroline:false},
+  yaxis2:{domain:[0,0.34],title:{text:'距离高点（%）'},gridcolor:'#eee',zeroline:true,zerolinecolor:'#999'}},CFG);
+ $('#mainnote').textContent=`图中是 ${show.length} 个组合加两条基准；其中回撤档位从未触发的组合与不带档位的完全重合，只画一条。`+(si?'换算倍数是事后算出来的常数，不是可以照做的仓位规则；很多组合需要的总仓位超过 1.5 的上限，见评比表。':'原始仓位的波动率差很多（目标波动率组合约 1% 到 2%，SPY 约 19%），直接比高低不公平，请切换比较尺度。')+' '+ASSUME}
+draw();
+
+/* ---------- 2. table ---------- */
+(()=>{const COL=[['组合',c=>name(c),0],['夏普',c=>nf(T[c].sharpe),'sharpe'],['年超额收益',c=>pc(T[c].excess),'excess'],['波动率',c=>pc(T[c].vol),'vol'],['最大回撤',c=>pc(T[c].max_dd),'max_dd'],['回撤：高点 → 低点 → 收复',c=>`${T[c].dd_peak} → ${T[c].dd_trough} → ${T[c].dd_recovered||'未收复'}`,0],['卡玛',c=>nf(T[c].calmar),'calmar'],['最差 5% 日均',c=>pc(T[c].es5,2),'es5'],['月偏度',c=>nf(T[c].skew_m),'skew_m'],['日偏度',c=>nf(T[c].skew_d),'skew_d'],['SPY 贝塔',c=>nf(T[c].beta),'beta'],['SPY 大跌段平均',c=>pc(T[c].spy_dd_mean),'spy_dd_mean'],['年换手（倍）',c=>nf(T[c].turnover,1),'turnover'],['年成本',c=>pc(T[c].cost_drag,2),'cost_drag'],['放大到波动 10%：年超额',c=>pc(T[c].excess_vol10),'excess_vol10'],['放大到波动 10%：最大回撤',c=>pc(T[c].max_dd_vol10),'max_dd_vol10'],['放大到回撤 10%：年超额',c=>pc(T[c].excess_dd10),'excess_dd10'],['所需总仓位',c=>nf(T[c].gross_at_dd10,1)+(T[c].gross_at_dd10>1.5+1e-9?' ✕超限':''),'gross_at_dd10'],['总仓位不超 1.5：年超额',c=>pc(T[c].excess_capped),'excess_capped'],['总仓位不超 1.5：最大回撤',c=>pc(T[c].max_dd_capped),'max_dd_capped'],['压力成本：夏普',c=>nf(T[c].sharpe_3x),'sharpe_3x'],['压力成本：放大到回撤 10% 年超额',c=>pc(T[c].excess_dd10_3x),'excess_dd10_3x'],[`通过概率（真夏普=看到的，${A.n_trials_after} 次）`,c=>pc(T[c].p_pass_observed),'p_pass_observed'],[`通过概率（真夏普=0.5，${A.n_trials_after} 次）`,c=>pc(T[c].p_pass_prior),'p_pass_prior']];
+let key=null,dir=-1;const all=[...D.codes,'60/40','SPY'];
+function render(){let r=all;if(key){r=[...all].sort((a,b)=>{const x=T[a][key],y=T[b][key];return x==null?1:y==null?-1:dir*(x-y)})}
+ $('#cmp').innerHTML='<thead><tr>'+COL.map((c,i)=>`<th data-i="${i}" ${c[2]?'title="点一下排序"':''}>${c[0]}${c[2]&&c[2]===key?(dir<0?' ↓':' ↑'):''}</th>`).join('')+'</tr></thead><tbody>'+r.map(c=>`<tr class="${c==='60/40'||c==='SPY'?'b':''} ${c===D.best||c==='none'?'hi':''}">`+COL.map((k,i)=>`<td>${k[1](c)}${i===0&&D.same[c]?`<br><span class="note">档位从未触发，与“${name(D.same[c])}”相同</span>`:''}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ $('#cmp').querySelectorAll('th').forEach(h=>h.onclick=()=>{const k=COL[+h.dataset.i][2];if(!k)return;dir=key===k?-dir:-1;key=k;render()})}
+render()})();
+
+/* ---------- 3. effects ---------- */
+const ORDER=['T','V','D','S'],SHORT={T:'趋势门控',V:'目标波动率',D:'回撤档位',S:'压力门控'};
+Plotly.newPlot('eff',[{type:'scatter',mode:'markers',x:ORDER.map(s=>A.effects[s].sharpe.mean),y:ORDER.map(s=>SHORT[s]),error_x:{type:'data',array:ORDER.map(s=>2*A.effects[s].sharpe_se),color:'#191919',thickness:1.5,width:5},marker:{size:11,color:'#2a78d6'},hovertemplate:'%{y}：夏普 %{x:+.2f}<extra></extra>'}],
+ {font:FONT,margin:{l:100,r:20,t:34,b:40},title:{text:'打开一个开关，夏普平均变多少（横线 = 正负两个标准误）',x:0,xref:'paper',font:{size:14}},xaxis:{title:{text:'夏普的变化'},zeroline:true,zerolinecolor:'#191919',zerolinewidth:1.2,gridcolor:'#eee'},yaxis:{autorange:'reversed'},plot_bgcolor:'#fff'},CFG);
+ORDER.forEach(s=>{const d=document.createElement('div');d.style.height='250px';$('#years').appendChild(d);const y=D.by_year[s].map(v=>100*v);
+ Plotly.newPlot(d,[{type:'bar',x:D.by_year.year,y,marker:{color:y.map(v=>v>=0?'#2a78d6':'#eb6834')},hovertemplate:'%{x} 年：%{y:+.1f} 个百分点<extra></extra>'}],{font:FONT,margin:{l:46,r:10,t:32,b:30},bargap:.25,title:{text:SHORT[s]+'：开减关（百分点）',x:0,xref:'paper',font:{size:13.5}},xaxis:{dtick:2,tickangle:0},yaxis:{range:[-6,11],gridcolor:'#eee',zeroline:true,zerolinecolor:'#191919'},plot_bgcolor:'#fff'},CFG)});
+
+[...$('#years').children].forEach(d=>Plotly.Plots.resize(d));
+
+/* ---------- 4. gate ---------- */
+const gs={pair:'TS',cost:'1'};
+pick($('#gatectl'),'在哪个组合上开压力门控',[['TS','趋势组合'],['S','朴素组合'],['VS','目标波动组合'],['TVS','趋势+目标波动组合']],'TS',v=>{gs.pair=v;gateDraw()});
+seg($('#gatectl'),'交易日成本',[['1','1 倍'],['3','3 倍']],'1',v=>{gs.cost=v;gateDraw()});
+function gateDraw(){const k=gs.pair+(gs.cost==='3'?'|3x':''),G=D.gate,y=G[k].map(v=>100*v),cr=A.stress_gate_credit[k];
+ Plotly.react('gate',[{type:'bar',x:G.cash_from_open_of,y,marker:{color:y.map(v=>v>=0?'#2a78d6':'#eb6834')},customdata:G.back_from_open_of.map((b,i)=>[b||'未结束',G.sessions[i],100*G.SPY[i]]),hovertemplate:'%{x} 开盘离场，%{customdata[0]} 开盘买回<br>门控开 %{customdata[1]} 个交易日<br>开减关 %{y:+.2f} 个百分点<br>同期 SPY %{customdata[2]:+.1f}%<extra></extra>'}],
+ {font:FONT,margin:{l:56,r:10,t:36,b:90},title:{text:`每次触发：开减关的收益（百分点，净成本${gs.cost==='3'?'，交易日 3 倍':''}）`,x:0,xref:'paper',font:{size:14}},xaxis:{type:'category',tickangle:-60,tickfont:{size:10}},yaxis:{gridcolor:'#eee',zeroline:true,zerolinecolor:'#191919',title:{text:'百分点'}},plot_bgcolor:'#fff',bargap:.25},CFG);
+ const n=x=>(x>=0?'+':'')+(100*x).toFixed(2);$('#gatenote').textContent=`2020 年 2-3 月那一次 ${n(cr.feb_mar_2020)} 个百分点；其余 ${cr.others_n} 次合计 ${n(cr.all_others)} 个百分点，其中 ${cr.others_positive} 次为正。按 1 倍成本看，其余那些触发亏掉的钱大部分是换仓成本：每次要把四只债券 ETF 卖掉再买回。VIX3M 从 2007-12-04 才有，之前门控不工作。`}
+gateDraw();
+
+/* ---------- 5. pass probability ---------- */
+(()=>{const c=[...D.codes.filter(x=>!D.same[x]),'60/40','SPY'].sort((a,b)=>T[a].p_pass_observed-T[b].p_pass_observed);
+Plotly.newPlot('pass',[{type:'bar',orientation:'h',name:`${A.n_trials_after} 次试验`,y:c.map(name),x:c.map(x=>100*T[x].p_pass_observed),marker:{color:'#2a78d6'},text:c.map(x=>pc(T[x].p_pass_observed,0)),textposition:'outside',hovertemplate:'%{y}：%{x:.1f}%<extra></extra>'},
+ {type:'scatter',mode:'markers',name:'13 次试验',y:c.map(name),x:c.map(x=>100*T[x].p_pass_observed_13),marker:{color:'#fff',size:9,line:{color:'#191919',width:1.5}},hovertemplate:'%{y}，13 次：%{x:.1f}%<extra></extra>'}],
+ {font:FONT,margin:{l:200,r:30,t:36,b:44},title:{text:'通过三道统计门槛的概率（相同曲线只画一次）',x:0,xref:'paper',font:{size:14}},xaxis:{range:[0,30],ticksuffix:'%',gridcolor:'#eee'},shapes:[{type:'line',x0:20,x1:20,y0:0,y1:1,yref:'paper',line:{color:'#191919',dash:'dot',width:1.5}}],annotations:[{x:20,y:0.04,yref:'paper',text:'20% 标准线',showarrow:false,xanchor:'left',xshift:4}],legend:{orientation:'h',y:-0.1},plot_bgcolor:'#fff'},CFG)})();
+
+/* ---------- 6. episodes ---------- */
+const distinct=D.codes.filter(c=>!D.same[c]),es={ep:'2020-02/03',a:'none',b:D.best};
+const EPN={'2020-02/03':'2020 年 2-3 月：抢现金','2008-09/10':'2008 年 9-10 月：雷曼','2013-05/06':'2013 年 5-6 月：缩减恐慌','2015-08':'2015 年 8 月：人民币贬值','2018-02':'2018 年 2 月：波动率踩踏','2022':'2022 年：加息，股债双跌'};
+const EPT={"2020-02/03": "抢现金：基金和企业急着换成美元现金，先卖好卖的东西，信用债、通胀债、黄金和国债一起跌。趋势门控没有减信用债和通胀债，因为它们此前一直在涨。压力门控 2 月 27 日开盘把这两袋换成现金，躲过了 3 月 9 日到 18 日的主跌段；5 月 4 日才买回，所以也错过了反弹的大部分。", "2008-09/10": "雷曼倒闭后的去杠杆。朴素组合在信用债和股票上亏得最多。趋势门控 9 月初已经把股票减到约 1%、信用债减到约 9%，所以几乎没受伤，压力门控 9 月 16 日再来时能救的已经不多。慢慢跌进去的危机，趋势门控够用。", "2013-05/06": "利率冲击，不是抢现金：美联储说要缩减购债，实际利率上升，通胀债和信用债跌，股票还在涨。VIX 没有倒挂，压力门控整段没有触发，趋势门控要等到月底调仓才减仓。", "2015-08": "人民币贬值引发的股票急跌。趋势组合此时已经没有信用债和通胀债，压力门控触发了也没有东西可卖；在朴素组合上，它 8 月 25 日开盘卖出，9 月 11 日买回，这一次净亏 0.3 个百分点。", "2018-02": "做空波动率的产品踩踏，跌的主要是股票。趋势门控前面涨得越多仓位越满，所以股票权重接近 18%，正好挨打。压力门控只管信用债和通胀债，帮助很小。", "2022": "通胀和加息：国债、通胀债、信用债和股票一起跌，分散失效。趋势门控年初就几乎清掉国债，全年不亏；压力门控触发三次，对趋势组合没有任何作用。这类冲击靠 VIX 期限结构看不见。"};
+pick($('#epctl'),'时段',Object.keys(EPN).map(k=>[k,EPN[k]]),es.ep,v=>{es.ep=v;epDraw()});
+pick($('#epctl'),'组合甲',distinct.map(c=>[c,name(c)]),es.a,v=>{es.a=v;epDraw()});
+pick($('#epctl'),'组合乙',distinct.map(c=>[c,name(c)]),es.b,v=>{es.b=v;epDraw()});
+const WD='日一二三四五六',SC={'股票':'#257de0','国债':'#f47230','通胀债 TIP':'#00b894','信用债':'#f2a600','商品':'#6a4ce2'},PCOL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+function epDraw(){const E=D.episodes[es.ep],cal=E.cal,host=$('#ep');host.innerHTML='';const open=E.levels.SPY.map(v=>v!=null),shapes=[];
+ const day=86400000,iso=t=>new Date(t).toISOString(),ms=d=>Date.parse(d+'T00:00:00Z');
+ let i=0;while(i<cal.length){if(!open[i]){let j=i;while(j+1<cal.length&&!open[j+1])j++;shapes.push({type:'rect',xref:'x',yref:'paper',x0:iso(ms(cal[i])-day/2),x1:iso(ms(cal[j])+day/2),y0:0,y1:1,fillcolor:'#fff',line:{width:0},layer:'below'});i=j+1}else i++}
+ const closed=shapes.splice(0);const anyS=has(es.a,'S')||has(es.b,'S');
+ if(anyS)E.on.forEach(([a,b])=>{const x0=Math.max(ms(a),ms(cal[0]))-day/2,x1=Math.min(ms(b)-day,ms(cal[cal.length-1]))+day/2;if(x1>x0)shapes.push({type:'rect',xref:'x',yref:'paper',x0:iso(x0),x1:iso(x1),y0:0,y1:1,fillcolor:'rgba(235,104,52,0.13)',line:{width:0},layer:'below'})});
+ shapes.push(...closed);
+ const every=cal.length<=62,tv=[],tt=[];cal.forEach((d,k)=>{const w=new Date(ms(d)).getUTCDay();if(every||w===1){tv.push(d);tt.push(`<span style="color:${open[k]?'#191919':'#b5b5b5'}">${d.slice(5)} ${WD[w]}</span>`)}});
+ const layout=(title,yt)=>({font:FONT,margin:{l:54,r:8,t:54,b:64},height:360,plot_bgcolor:'#efefec',shapes,hovermode:'x unified',title:{text:title,x:0,xref:'paper',font:{size:13.5}},legend:{orientation:'h',y:1.0,yanchor:'bottom',font:{size:11}},xaxis:{type:'date',range:[iso(ms(cal[0])-day*.7),iso(ms(cal[cal.length-1])+day*.7)],tickvals:tv,ticktext:tt,tickangle:-90,tickfont:{size:every?8:8.5},hoverformat:'%Y-%m-%d',showgrid:false},yaxis:{title:{text:yt},gridcolor:'#d9d9d6',zeroline:false}});
+ const ln=(y,nm,col,ds)=>({x:cal,y,name:nm,mode:'lines+markers',connectgaps:false,line:{color:col,width:1.7,dash:ds||'solid'},marker:{size:every?4.5:3,color:col},hovertemplate:'%{y:.2f}'});
+ const add=(tr,lay)=>{const d=document.createElement('div');host.appendChild(d);Plotly.newPlot(d,tr,lay,CFG)};
+ const books=es.a===es.b?[es.a]:[es.a,es.b],ca=c=>c===es.a?'#2a78d6':'#eb6834';
+ add([...books.map(c=>ln(E.levels[c],name(c),ca(c))),ln(E.levels['60/40'],'60/40','#111'),ln(E.levels.SPY,'SPY','#8a8a8a')],layout(`净值（净成本），${cal[open.indexOf(true)]} = 100`,'水平，线性刻度'));
+ add([ln(E.vix,'VIX（1 个月）','#ec4647'),ln(E.vix3m,'VIX3M（3 个月）','#257de0')],layout('隐含波动率：红线在蓝线上方 = 倒挂','指数点'));
+ add(Object.keys(E.prices).map((t,k)=>ln(E.prices[t],t,PCOL[k])),layout('持有资产的总回报价格，首日 = 100','水平，线性刻度'));
+ const cs=[...new Set(books.flatMap(c=>Object.keys(E.books[c].loss)))].filter(t=>books.some(c=>Math.abs(E.books[c].loss[t])>=.02)).sort((x,y)=>Math.min(...books.map(c=>E.books[c].loss[x]))-Math.min(...books.map(c=>E.books[c].loss[y])));
+ add(books.map(c=>({type:'bar',orientation:'h',name:name(c),y:cs,x:cs.map(t=>E.books[c].loss[t]),marker:{color:ca(c)},hovertemplate:'%{y}：%{x:+.2f} 个百分点'})),{font:FONT,height:Math.max(360,120+cs.length*26),margin:{l:54,r:8,t:54,b:40},plot_bgcolor:'#fff',barmode:'group',hovermode:'closest',title:{text:'盈亏按持仓拆开（权重 × 收益，成本前）',x:0,xref:'paper',font:{size:13.5}},legend:{orientation:'h',y:1.0,yanchor:'bottom',font:{size:11}},xaxis:{title:{text:'百分点'},gridcolor:'#eee',zeroline:true,zerolinecolor:'#191919'},yaxis:{autorange:'reversed'}});
+ books.forEach(c=>add(Object.keys(SC).map(s=>ln(E.books[c].weights[s],s,SC[s])),layout(`持仓权重：${name(c)}`,'占净值 %')));
+ [...host.children].forEach(d=>Plotly.Plots.resize(d));
+ $('#eptitle').textContent=`${EPN[es.ep]} · 每日数据 · ${cal.length} 个日历日，${E.n} 个交易日，每条线 ${E.n} 个点`;
+ $('#eptext').textContent=EPT[es.ep]||'';
+ const f=c=>{const v=E.levels[c].filter(x=>x!=null);return (v[v.length-1]-100).toFixed(1)+'%'};
+ $('#epfoot').textContent=`这段时间：${[...books,'60/40','SPY'].map(c=>name(c)+' '+f(c)).join('；')}。VIX 与 VIX3M 在交易日的缺值：${E.missing} 个。来源：研究湖里的 ETF 总回报价格和 FRED 的 VIXCLS、VXVCLS（按观察日画）；组合来自本研究 ${D.made} 的运行；净成本口径见页首；绘图 ${D.drawn}。`}
+epDraw();
+</script>
+</body>
+</html>
