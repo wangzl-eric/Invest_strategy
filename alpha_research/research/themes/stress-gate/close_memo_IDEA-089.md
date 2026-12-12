@@ -120,14 +120,17 @@ None is a finding, and none changes the decision.
    timing.
    - *Why it may help:* after the rebalance of 2 March 2020 the four funds were 39.7% of NAV, and they took 6.3 points off
      the book in eight sessions.
-   - *Why the book's own limits do not do it:* the draft of `base_book_v1` limits each sleeve's share of risk to 40% and
-     each ETF to 25% of NAV. Risk is read from past prices, and these funds looked calm: goal G114's review has LQD at
-     4.6% volatility at the last rebalance and 47.4% in the run.
+   - *Why the book's own limits do not do it:* the draft of [`base_book_v1`](../../pool/base_book_v1/manifest.yaml) limits
+     each sleeve's share of risk to 40% and each ETF to 25% of NAV. Risk is read from past prices, and these funds looked
+     calm: goal G114's review has LQD at 4.6% volatility at the last rebalance and 47.4% in the run.
+   - *First step:* read the group's weight in the new book once it has run. It has seven sleeves instead of five and no
+     trend gate on them, so the 46% of the old book does not carry over.
    - *Where the level should come from:* the loss the owner accepts, not a backtest. The two large runs took 17% and 20%
      off these funds, so every 10 points of weight cost 1.7 to 2.0 points of NAV.
    - *What it costs:* some yield every year.
-   - *Close relative:* goal G114's card IDEA-090 (on its own branch, not merged) sizes each of these funds on its own worst
-     volatility so far. The two overlap, and each would count as a trial of the base book.
+   - *Close relative:* goal G114's card IDEA-090 ([PR 294](https://github.com/wangzl-eric/Invest_strategy/pull/294), not
+     merged) sizes each of these funds on its own worst volatility so far. The two overlap, and each would count as a trial
+     of the base book.
 2. **One hedge instead of selling and buying back four funds:** VIX futures, or the fund VIXY that holds them. Goal G120
    raised it, because trading cost was about 1.4 of the 1.9 points that the other 40 alarms lost in its book.
    - *What it would not fix:* the alarms stay the same, and most lead nowhere. In 18 of the 41 the VIX had already made its
