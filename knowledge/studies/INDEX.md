@@ -54,7 +54,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the VIX closing above the three-month VIX for two sessions come early enough, and rarely enough, to step out of LQD, HYG, EMB and TIP before a run for cash, outside March 2020 where the idea was found?
 - **Verdict**: close — right about March 2020 (stepping out gained 5.0%), but the other 33 alarms of 2008 to 2021 lost 0.32% each (SE 0.16%, 24 of 33 lost money): the four funds earn 2.35 bp a day while the gate is out against 2.11 while it is in; three looks spent (ledger 52 to 54: t 0.79, −0.07, 0.90); pass probability 0.108 at 22 crisis months
-- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close, no trial
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-13, eda.md section 8), no trial and no second try at another threshold; card moved to graveyard; two directions left for later, not tested and with no card (a limit on the four funds' combined weight, one VIX hedge), are in the close memo (alpha_research/research/themes/stress-gate/close_memo_IDEA-089.md)
 
 | Input | From | Check |
 |---|---|---|

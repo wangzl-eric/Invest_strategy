@@ -10,7 +10,8 @@ which rebuilds the saved numbers and checks them against the files · code: [che
 
 ### Conclusion
 
-**I recommend closing this card.** The owner's observation about March 2020 is right: the VIX curve inverted on
+**I recommended closing this card, and the lead closed it on 2026-12-13, without a trial** (section 8,
+[close memo](../../../alpha_research/research/themes/stress-gate/close_memo_IDEA-089.md)). The owner's observation about March 2020 is right: the VIX curve inverted on
 24 February, two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained 5.0%.
 It does not repeat. The other 33 alarms from 2008 to 2021 lost 0.32% each on average, 10.5% in all, and 24 of the 33
 lost money. While the rule was out, these four funds earned as much as on other days.
@@ -109,9 +110,10 @@ it 1.2% before trading cost.
 
 ### What happens next
 
-1. **Close the card, spend no trial on it.** The lead decides in section 8.
-2. **For the base book's design:** consider a limit on the combined weight of these four funds, fixed in advance. It
-   needs no signal and no timing, and it costs some yield every year. I have not tested it.
+1. **The card is closed,** with no trial and no second try at another threshold (section 8).
+2. **Two directions are left for later, not tested, with no card open:** a limit on the combined weight of these four
+   funds, at a level fixed in advance; and one hedge (VIX futures or VIXY) instead of selling and buying back four funds.
+   The [close memo](../../../alpha_research/research/themes/stress-gate/close_memo_IDEA-089.md) says what each could and could not do.
 3. **What would reopen the idea:** a signal of the selling itself, such as fund outflows (the data goal G91 waits for) or
    the funds' discounts to net asset value. The lake holds neither.
 
@@ -324,4 +326,8 @@ correlate 0.99 with mine, alarm by alarm.
 Recommendation: close
 Reason: The curve inverts early (first or tied with VIX 30 in 10 of 19 cases), but the pressure and return links fail: the four funds' volatility does not rise after an alarm, they earn 2.35 bp a day while the gate is out against 2.11 bp while it is in, and a round trip without March 2020 loses 0.44% net of three times the cost, which is the plan's condition for closing; a recorded test would also pass only 11% of the time at the prior.
 Concluded: 2026-12-13
-Lead decision: pending
+Lead decision: close (lead, 2026-12-13), no trial. Outside March 2020 the rule lost money, the net gain rests on that one episode, and goal G120's separate calculation at the base book's costs agrees.
+
+The lead's words, 2026-12-13: "IDEA-089 关闭，不花试验。理由按你的证据：2008–2021 另外 33 次报警平均每次亏 0.32%（标准误 0.16%），24 次亏钱；收益集中在 2020 年 3 月一次；G120 按底仓成本独立复算，41 次进出日期一致、逐次盈亏相关 0.99，结论相同。"
+
+Two directions stay on record as not tested and left for later, without a card; the rule is not to be tried again with another threshold ([close memo](../../../alpha_research/research/themes/stress-gate/close_memo_IDEA-089.md), Next).

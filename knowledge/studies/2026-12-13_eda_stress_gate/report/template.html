@@ -11,7 +11,7 @@
 <h1>Selling credit and TIPS when the VIX curve inverts costs more than it saves</h1>
 <p class="meta">IDEA-089, goal G118. Exploratory data analysis of 13 December 2026. No trial and no backtest was run.</p>
 
-<p class="answer">I recommend closing this card. The owner's observation about March 2020 is right: the VIX curve inverted two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained {{m20_abs}}. It does not repeat. The other {{n}} alarms between 2008 and 2021 lost {{mean_abs}} each on average, {{sum_abs}} in all, and {{losses}} of the {{n}} lost money. While the rule was out, these funds earned as much as on other days.</p>
+<p class="answer">The card is closed, without a trial: I recommended it, and the lead decided it on 13 December 2026. The owner's observation about March 2020 is right: the VIX curve inverted two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained {{m20_abs}}. It does not repeat. The other {{n}} alarms between 2008 and 2021 lost {{mean_abs}} each on average, {{sum_abs}} in all, and {{losses}} of the {{n}} lost money. While the rule was out, these funds earned as much as on other days.</p>
 <p>How sure: the average of the {{n}} alarms is two standard errors below zero. A rule that truly broke even would look this bad about 3 times in 100.</p>
 
 <div class="facts">
@@ -122,8 +122,12 @@
 <li><b>Shorting does not rescue it.</b> A short earns the same payoff a second time. It would lose another {{mean_abs}} per alarm on average, before the borrow fee and the funds' yield, and it faces the rebound with a loss: LQD rose 4.3% on 13 March 2020, in the middle of the run.</li>
 </ul>
 
-<h2>What I would do next</h2>
-<p>Close the card and spend no trial on it. The finding that matters for the base book is the 46%: four funds that fall together in a run held nearly half of it. A limit on that group's weight needs no signal and no timing. It belongs in the base book's design, with a level fixed in advance. I have not tested it.</p>
+<h2>What happens next</h2>
+<p>The idea is not tried again with another threshold. Two directions are left for later. Neither has been tested, and neither has a card.</p>
+<ul>
+<li><b>A limit on the combined weight of the four funds.</b> What matters for the base book is the 46%: four funds that fall together in a run held nearly half of it. A limit needs no signal and no timing. It costs some yield every year, and its level has to be fixed in advance.</li>
+<li><b>One hedge instead of selling and buying back four funds,</b> with VIX futures or the VIXY fund. It would save trading cost. It would not make the alarm right more often. The price data wait for the owner's sign-off and start in 2011 and 2012, after the run of 2008.</li>
+</ul>
 <p>What could make a test of this kind worthwhile: about 44 crisis months instead of {{crisis}} (some 37 years of data), or a gate metric that reads the drawdown itself instead of a monthly mean, which is the owner's decision.</p>
 
 <h2>Other patterns seen, not tested</h2>
