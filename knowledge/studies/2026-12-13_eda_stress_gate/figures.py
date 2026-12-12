@@ -799,6 +799,8 @@ def facts(
     """Every number the page's text uses, as printed."""
     s = shown["round_trip_summary"]
     ex, wi = s["without 2020-03"], s["with 2020-03"]
+    ex08 = s["without 2020-03 and 2008-09"]
+    crash = next(r for r in stretches if r["peak"] == "2020-03-06")
     by = {f"{t.on:%Y-%m-%d}": t for t in trips.itertuples()}
     m20, g08, a19 = by["2020-02-26"], by["2008-09-15"], by["2019-08-07"]
     days = shown["day_means"]["P7-2"]
@@ -832,6 +834,15 @@ def facts(
         "g08_b": f"{100 * g08.gross_b:.1f}%",
         "g08_low": f"{100 * abs(g08.low):.1f}%",
         "book_sum": pc(ex["book_sum_gross"]),
+        "book_sum_abs": f"{100 * abs(ex['book_sum_gross']):.1f}%",
+        "book_cost": f"{100 * ex['book_sum_cost_1x']:.1f}%",
+        "book_net_abs": f"{100 * abs(ex['book_sum_gross'] - ex['book_sum_cost_1x']):.1f}%",
+        "m20_book_abs": f"{100 * m20.book:.1f}%",
+        "m20_fall": f"{100 * abs(crash['fall']):.1f}%",
+        "m20_part": f"{100 * abs(crash['four_funds']):.1f}",
+        "g08_book": f"{100 * g08.book:.1f}%",
+        "n_ex08": str(ex08["round_trips"]),
+        "book_ex08": f"{100 * abs(ex08['book_sum_gross']):.1f}%",
         "book_sum_with": pc(wi["book_sum_gross"]),
         "w20": f"{100 * m20.book_weight:.0f}%",
         "w19": f"{100 * a19.book_weight:.0f}%",

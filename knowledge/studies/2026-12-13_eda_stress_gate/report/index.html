@@ -59,14 +59,14 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:12px;color:v
 <h1>Selling credit and TIPS when the VIX curve inverts costs more than it saves</h1>
 <p class="meta">IDEA-089, goal G118. Exploratory data analysis of 13 December 2026. No trial and no backtest was run.</p>
 
-<p class="answer">I recommend closing this card. Selling LQD, HYG, EMB and TIP whenever the VIX closes above the three-month VIX gained 5.0% in March 2020. The other 33 alarms between 2008 and 2021 lost 0.32% each on average, 10.5% in all, and 24 of the 33 lost money. After an alarm these four funds earn what they earn on any other day. So the rule gives up their ordinary return and avoids no extra loss.</p>
+<p class="answer">I recommend closing this card. The owner's observation about March 2020 is right: the VIX curve inverted two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained 5.0%. It does not repeat. The other 33 alarms between 2008 and 2021 lost 0.32% each on average, 10.5% in all, and 24 of the 33 lost money. After an alarm these funds earn what they earn on any other day.</p>
 <p>How sure: the average of the 33 alarms is two standard errors below zero. A rule that truly broke even would look this bad about 3 times in 100.</p>
 
 <div class="facts">
 <div><b>−0.32%</b><span>average gain from stepping out, 33 alarms without March 2020. It has to be above zero. Standard error 0.16%.</span></div>
 <div><b>2.35 bp a day</b><span>return over cash of the four funds while the gate was out, against 2.11 bp while it was in. The idea needs the first to be lower.</span></div>
 <div><b>+5.0%</b><span>March 2020 alone, the episode that gave us the idea. On the base book it was worth +1.8% of NAV.</span></div>
-<div><b>−0.2% of NAV</b><span>what the gate would have added to the base book over 14 years without March 2020, before costs. With it: +1.6%.</span></div>
+<div><b>−0.2% of NAV</b><span>what the gate would have added to the base book over 14 years without March 2020, before 0.2% of trading cost. With March 2020: +1.6%.</span></div>
 <div><b>0.11</b><span>chance that a recorded test would pass if the effect were as large as I wrote down before looking. The sample holds 22 crisis months; one chance in five needs 44.</span></div>
 </div>
 
@@ -123,13 +123,18 @@ footer{margin-top:56px;border-top:1px solid var(--line);padding-top:12px;color:v
 <figure><div class="plot" id="paths"></div><figcaption>The four funds in equal weight, return over cash from 21 sessions before to 42 sessions after each alarm, 34 alarms to the end of 2021. Grey: the other alarms. This shows what followed an alarm, not what the gate earned.</figcaption></figure>
 
 <h2>March 2020 hurt because the book was full of these funds</h2>
-<p>On 26 February 2020 the book held 46% in the four funds, the most at any alarm; the median is 19%. The alarm itself looked like many others: in August 2019 the book held 42% and nothing happened.</p>
+<p>The curve first inverted on 24 February 2020. The book peaked on 6 March and fell 7.0% from 9 to 18 March, with the alarm on the whole time. The four funds made 6.3 points of that fall.</p>
+<p>At the alarm the book held 46% in them, the most of any alarm; the median is 19%. The alarm itself looked like many others: in August 2019 the book held 42% and nothing happened.</p>
 <p>In 2008 the four funds fell further, yet cost the book less. Its monthly trend gate took them to zero on 1 October, before the worst weeks. In 2020 the whole fall ran from 9 to 18 March, between two monthly rebalances.</p>
 <figure><div class="plot" id="weight"></div><figcaption>One dot per alarm to the end of 2021. Down: the most these funds had cost the recorded base book at any close while the gate was out, in basis points of NAV.</figcaption></figure>
 <h3>The base book's 8 falls of more than 2%, and whether an alarm was on</h3>
 <p>An alarm was on for all of March 2020 and for two thirds of the slow fall of 2008 and 2009. The four funds also did most of the damage in November 2010 and nearly half in September 2019. Both were rises in interest rates (the 10-year yield went from 2.53% to 2.85% and from 1.47% to 1.90%), and the VIX curve did not invert in either.</p>
 <div class="scroll"><table class=""><thead><tr><th>peak to trough</th><th class=n>fall</th><th class=n>from the four funds</th><th class=n>worst other group</th><th class=n>alarm on</th></tr></thead><tbody><tr><td>6 Mar 2020 to 18 Mar 2020</td><td class=n>−7.0%</td><td class=n>−6.3%</td><td class=n>Treasuries −0.8%</td><td class=n>8 of 8 sessions</td></tr><tr><td>10 May 2006 to 14 Jun 2006</td><td class=n>−2.7%</td><td class=n>0.0%</td><td class=n>commodities −1.8%</td><td class=n>no VIX3M history yet</td></tr><tr><td>2 May 2013 to 15 Mar 2016</td><td class=n>−2.6%</td><td class=n>−1.6%</td><td class=n>commodities −0.6%</td><td class=n>74 of 722 sessions</td></tr><tr><td>26 Jan 2018 to 8 Feb 2018</td><td class=n>−2.5%</td><td class=n>−0.4%</td><td class=n>equities −1.8%</td><td class=n>3 of 9 sessions</td></tr><tr><td>3 Jul 2008 to 4 May 2009</td><td class=n>−2.4%</td><td class=n>−1.9%</td><td class=n>commodities −1.1%</td><td class=n>136 of 209 sessions</td></tr><tr><td>4 Nov 2010 to 16 Nov 2010</td><td class=n>−2.1%</td><td class=n>−1.5%</td><td class=n>equities −0.3%</td><td class=n>0 of 8 sessions</td></tr><tr><td>27 Sep 2024 to 15 Nov 2024</td><td class=n>−2.0%</td><td class=n>−0.9%</td><td class=n>Treasuries −0.6%</td><td class=n>5 of 35 sessions</td></tr><tr><td>4 Sep 2019 to 13 Sep 2019</td><td class=n>−2.0%</td><td class=n>−0.9%</td><td class=n>Treasuries −0.9%</td><td class=n>0 of 7 sessions</td></tr></tbody></table></div>
 <p class="note">Re-read of the recorded run's saved weights and prices. Peak to trough of the book's net value; contributions are sums of weight times daily return before cost, so they do not add up exactly to the fall.</p>
+
+<h2>The best case for the gate</h2>
+<p>On the base book the gate costs less than on the funds themselves, because the book held few of them at most alarms. Over 14 years the other 33 alarms cost it 0.2% of NAV before trading cost and 0.4% after. March 2020 paid 1.8%. As insurance that is not expensive.</p>
+<p>Two things weigh against it. The low cost rests on September 2008, which earned the book 1.0% of NAV; without that alarm the remaining 32 cost it 1.2%. And only another March 2020 would pay, and one event cannot say how often to expect that. A limit on the weight of these funds cuts the same loss without a signal, at the price of some yield every year.</p>
 
 <h2>One alarm, day by day</h2>
 <p>Pick an alarm to see what the rule saw and what it did.</p>

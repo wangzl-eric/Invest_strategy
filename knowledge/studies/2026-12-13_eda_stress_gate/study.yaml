@@ -2,7 +2,7 @@ id: 2026-12-13_eda_stress_gate
 date: 2026-12-13
 title: "EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)"
 question: "Does the VIX closing above the three-month VIX for two sessions come early enough, and rarely enough, to step out of LQD, HYG, EMB and TIP before a run for cash, outside March 2020 where the idea was found?"
-status: active
+status: complete
 kind: eda
 card: IDEA-089
 data_cutoff: 2025-09-30
@@ -17,7 +17,7 @@ inputs:
     source: data/backtest_runs/d8cba4eb, recorded 2026-11-04, data to 2025-03-25
     check: spot-checked
     note: "a recorded review run read as saved, not a lake dataset; its net returns rebuild from the saved weights and prices (correlation 0.999)"
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-089]
-verdict: ""
-next_step: "G118: run the plan's checks (eda_plan.md committed before any data run)"
+verdict: "close — right about March 2020 (stepping out gained 5.0%), but the other 33 alarms of 2008 to 2021 lost 0.32% each (SE 0.16%, 24 of 33 lost money): the four funds earn 2.35 bp a day while the gate is out against 2.11 while it is in; three looks spent (ledger 52 to 54: t 0.79, −0.07, 0.90); pass probability 0.108 at 22 crisis months"
+next_step: "the lead decides on eda.md section 8 (DX54); recommendation close, no trial"

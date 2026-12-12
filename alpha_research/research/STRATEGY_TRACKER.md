@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-13: RF-TEAM G118 (researcher etf-pairs-rv, theme stress-gate) — card IDEA-089 (daily VIX > VIX3M gate on the base book's credit and TIPS sleeves) and EDA plan committed before any data; prior d 0.20; manual power 0.13, under the 0.20 line
+# 2026-12-13: RF-TEAM G118 (researcher etf-pairs-rv, theme stress-gate) — IDEA-089 (daily VIX > VIX3M gate on the base book's credit and TIPS sleeves), card and EDA: recommend close; right in March 2020 (+5.0%), the other 33 alarms lost 0.32% each; three looks (ledger 52-54), power 0.108, no trial
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -4368,10 +4368,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
 - Status: IN PROGRESS (spec level; trial pending a slot)
 
-### 2026-12-13 — RF-TEAM G118: card IDEA-089 and EDA plan (researcher etf-pairs-rv, theme stress-gate)
+### 2026-12-13 — RF-TEAM G118: IDEA-089 card and EDA, recommendation close (researcher etf-pairs-rv, theme stress-gate)
 - The owner's hypothesis of 2026-12-12: the VIX curve inverted about two weeks before the base book's March 2020 loss, so gate the book daily on it. Card IDEA-089, role `conditioner`, family `defensive_vol`, via `etf`: LQD, HYG, EMB and TIP go to cash after two sessions of VIX above VIX3M and come back after five below. The same rule as goal G120, one rule, not searched.
 - Written prior d 0.20 on the 60/40's crisis months (0.05 to 0.35). Manual power 0.104 at the prior, 0.132 averaged over it (n 21, n_trials 4), under the 0.20 line before any data: the EDA cannot end in a screen recommendation.
 - EDA plan: volume and weight at stake (who), volatility (pressure), order of the signals and round trips (trace), three counted looks to 2021-12-31 with March 2020 left out of the recorded number, four failure rows, the recommendation rule fixed in advance.
 - Found while planning: `signals condition` multiplies a gate in only on the base book's rebalance rows. The recorded VIX gate (IDEA-047) fired on 121 sessions and changed 5 of 209 month-end weights, so no daily gate has been tested here yet.
-- Files: `knowledge/reports/IDEAS.md` (IDEA-089; reciprocal edges on IDEA-009, 022, 047, 052, 063, 086, 087), `knowledge/studies/2026-12-13_eda_stress_gate/{eda_plan.md, eda.md, study.yaml, checks.py, eda.ipynb}`, `knowledge/studies/INDEX.md`, `alpha_research/research/themes/stress-gate/theme.yaml`
-- Status: COMPLETE (card level; no data run, no look, no trial)
+- Result: 41 alarms since 2007-12 (2.3 a year, 13.7% of sessions out). Three looks, run once each (ledger 52 to 54, training period, March 2020 left out): P7-1 +25.7 bp over 10 sessions, $t$ 0.79, all of it from September 2008; P7-2 −0.25 bp a day, refuted; P7-3 +0.42 bp of NAV a day, $t$ 0.90.
+- Round trips to 2021: March 2020 gained 5.0%; the other 33 lost 0.32% each (standard error 0.16%), 24 of 33 lost money, −0.44% net of three times the cost. On the base book: −0.2% of NAV without March 2020, +1.6% with it, before cost. Cost is not the problem, the rebound is.
+- Recommendation `close` by the rule fixed in the plan. Pass probability 0.108 at 22 crisis months; DX130's new line (0.10, for priors written after 01:30 SGT) does not change it. No screen, no trial; the lead decides (DX54).
+- Seen, not tested: the book held 46% of NAV in these four funds at the March 2020 alarm, the most of any alarm, so a limit on the group's weight belongs in the base book's design.
+- Found: `vix_term_ratio` loses Friday's VIX close, which the recorded gate of IDEA-047 used. Not fixed here; goal G123.
+- Files: `knowledge/reports/IDEAS.md` (IDEA-089; reciprocal edges on IDEA-009, 022, 047, 052, 063, 086, 087), `knowledge/studies/2026-12-13_eda_stress_gate/` (eda_plan.md, eda.md, eda.ipynb, checks.py, figures.py, p7_looks.json, data/, figures/, report/index.html, study.yaml), `knowledge/studies/INDEX.md`, `alpha_research/research/themes/stress-gate/theme.yaml`
+- Status: COMPLETE (EDA level; the lead decides)
