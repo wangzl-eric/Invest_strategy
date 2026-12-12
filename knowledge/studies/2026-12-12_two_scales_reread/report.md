@@ -1,6 +1,6 @@
 # Recorded strategies on the owner's two scales
 
-*G109, corrected the same evening (G113) · 2026-12-12 · researcher afml-etf-meta · saved daily returns read again: no new backtest, no model re-run, no trial*
+*G109, corrected the same evening (G113) · 2026-12-12 · IDEA-086 added 2026-12-13 · researcher afml-etf-meta · saved daily returns read again: no new backtest, no model re-run, no trial*
 
 ## Conclusion
 
@@ -10,7 +10,11 @@
 - **That is a tie, not a loss.** Its Sharpe ratio is 0.08 below the 60/40's. Redrawing the months at random puts that gap anywhere from −0.53 to +0.36.
 - **Every machine-learning book earns less than half of what the 60/40 earns at the same worst fall.** Ten of the 25 earn less than T-bills.
 
-One recorded test is missing here: the trend gate on the stock part of a 60/40 (IDEA-086). It joins when PR 275 merges. Until then this page does not settle whether anything on record beats the 60/40.
+**One recorded test does end ahead of the 60/40: the trend gate on its stock part (IDEA-086), +2.8% a year against +2.1%.** That is not a win:
+
+- It failed its own test on 2026-12-12 (adjusted p 0.154, at most 0.067 asked). The test asked whether it loses less in the worst months.
+- Its Sharpe ratio is the 60/40's: 0.68 against 0.67. The lead comes from a shallower worst fall, not from earning more for its risk.
+- Since 2022 it has done worse than the 60/40: Sharpe −0.04 against 0.21.
 
 ## When each number was made
 
@@ -30,7 +34,7 @@ Nothing was run today except the sizing (k) and the 60/40 and SPY lines. Every s
 | 12-month trend rule, ML with more features (G52) | `2026-12-04_afml_features/deliverable/tsmom`, commit `7186e9b` | re-read of a study run, not a trial | 2026-12-04 | 2006-01-04 to 2025-09-30 | IBKR Tiered fees + 5 bp, 0.5% a year to short; trades on events, at the same close |
 | ML picks the direction, trained on return over cash (G55) | `2026-12-04_afml_two_model`, files `g55/l_cash`, commit `85073b4` | re-read of a study run, not a trial | 2026-12-06 | 2006-01-04 to 2021-12-31 | IBKR Tiered fees + 5 bp, 0.5% a year to short; trades weekly, at the same close |
 | ML picks the direction, trained on return over own drift (G55) | `2026-12-04_afml_two_model`, files `g55/l_drift`, commit `85073b4` | re-read of a study run, not a trial | 2026-12-06 | 2006-01-04 to 2021-12-31 | IBKR Tiered fees + 5 bp, 0.5% a year to short; trades weekly, at the same close |
-| 28 recorded screens and condition tests | spec hash of each in their tables below | re-read of recorded tests | 2026-10-24 to 2026-12-08, date of each in their tables | to 2025-09-30 at the latest | screens: 5 bp (the auction test: each ETF's measured cost); gates: IBKR Tiered fees + 5 bp; all trade at the next open |
+| 29 recorded screens and condition tests | spec hash of each in their tables below | re-read of recorded tests | 2026-10-24 to 2026-12-12, date of each in their tables | to 2025-09-30 at the latest | screens: 5 bp (the auction test: each ETF's measured cost); gates: IBKR Tiered fees + 5 bp; all trade at the next open |
 | 60/40 and SPY | the lake's daily prices with dividends | built for this page | 2026-12-12 | the same days as each book | 60/40: 5 bp on each month-end trade; SPY: no cost |
 
 <!-- END sources -->
@@ -66,7 +70,7 @@ Read across a row, never down a column. The same 60/40 earns +1.9% in a window t
    - So one fast crash decides how much of it can be held.
 2. **An ML gate makes a weak rule less weak, not good.** On the two trend rules the gates lift the return from about zero to between +0.2% and +0.9% a year. They do it mostly by dropping short trades, so the book ends up holding stocks: SPY beta goes from −0.11 to between 0.13 and 0.26, and for the 12-month rule from −0.24 to between 0.13 and 0.19. A 60/40 gives you that exposure without a model.
 3. **Letting the model pick the direction was worse than a one-line rule.** All eight G55 books lose against T-bills. The 12-month trend rule beside them makes +0.1%.
-4. **No single signal carries a portfolio.** Of the 22 recorded screens the best at this scale is the dollar trend, +1.2% against +2.0%. Of the six gates on this page, the one that ends level with the 60/40 (+2.0% each) does no better than the same book without its gate (+2.1%).
+4. **No single signal carries a portfolio.** Of the 22 recorded screens the best at this scale is the dollar trend, +1.2% against +2.0%. Of the seven gates on this page, two keep up with the 60/40. The stock-bond correlation gate ends level with it (+2.0% each) and does no better than the same book without its gate (+2.1%). The trend gate on the stock part (IDEA-086) ends ahead, +2.8% against +2.2% without the gate, and did not pass its test.
 
 What I would not repeat: another direction model on the same daily price features, and any ranking of strategies measured over different dates.
 
@@ -78,7 +82,6 @@ What I would not repeat: another direction model on the same daily price feature
 
 ## What next
 
-- Add IDEA-086 when PR 275 merges.
 - **No episode review on this page yet** (the three worst stretches of each book, day by day). The base book's is already assigned (G114, on PR 272). For the others the lead decides which books are worth it.
 - G59 and G63 saved no daily strategy returns, only scores, calendars and event lists. A curve for them needs a new run.
 - **No common window yet.** Each book is read on its own dates. All ten groups overlap only from 2012-08 to 2021-12, which leaves out the bear markets of 2008 and 2022, so that window would favour anything that holds stocks.
@@ -264,7 +267,7 @@ What I would not repeat: another direction model on the same daily price feature
 
 ## Recorded screens and gates
 
-**Both tables: 10% max drawdown scale.** Not charted. These runs tested one signal or one gate each; their books were never meant as whole portfolios. Two passed their own test: duration carry on each Treasury ETF, and the trend gate on the equity risk-parity book. The other 26 failed theirs.
+**Both tables: 10% max drawdown scale.** Not charted. These runs tested one signal or one gate each; their books were never meant as whole portfolios. Two passed their own test: duration carry on each Treasury ETF, and the trend gate on the equity risk-parity book. The other 27 failed theirs.
 
 Those two passed on 2026-10-28 and 2026-10-24. Their files were written again on 2026-11-30 with data to 2025-09-30, and that later version is what is read here.
 
@@ -303,6 +306,7 @@ A gate switches a book on and off. "Without the gate" is the same book left on.
 
 | Recorded test | Spec hash | Made on | Days | k | Excess a year | Without the gate | 60/40, same days |
 |---|---|---|---|---|---|---|---|
+| Trend gate on a 60/40's stock part (IDEA-086)<br>`cond_trend_gate_6040_equity_leg` | `b536673e` | 2026-12-12 | 2003-05 to 2025-09 | 0.86 | +2.8% | +2.2% | +2.1% |
 | Stock-bond correlation gate on a 60/40's bond part<br>`cond_sbcorr_gate_6040_bond_leg` | `a03fd002` | 2026-10-27 | 2003-08 to 2025-04 | 0.31 | +2.0% | +2.1% | +2.0% |
 | VIX term-structure gate on the equity risk-parity book<br>`cond_vix_term_gate_equity_rp` | `75f68e9a` | 2026-10-25 | 2008-01 to 2025-04 | 0.56 | +1.4% | +0.7% | +2.0% |
 | Trend gate on the equity risk-parity book<br>`cond_trend_gate_equity_rp` | `1466c375` | 2026-11-30 | 2004-07 to 2025-09 | 0.99 | +1.3% | +1.1% | +2.0% |
@@ -315,7 +319,7 @@ A gate switches a book on and off. "Without the gate" is the same book left on.
 ## What changed since the first version (02:29 this morning)
 
 1. **The chart was on one scale and the table on the other.** Each scale now has its own chart with its own table under it.
-2. **"No recorded strategy beats the 60/40" rested on 13 curves.** It now rests on 36 curves plus 28 recorded tests, and it names the one that is missing.
+2. **"No recorded strategy beats the 60/40" rested on 13 curves.** It now rests on 36 curves plus 29 recorded tests. The last one, IDEA-086, joined on 2026-12-13 and is the only one ahead of the 60/40.
 3. **"G52 saved no daily returns" was wrong.** They were in the study folder, and G41's and G49's too. All three are now on the page.
 4. **The Sharpe comparison for sector rotation used different dates** (0.74 against 0.66). On its own days it has 0.75 and the 60/40 has 0.77.
 5. **Sector rotation now uses its newest run** (`dbc75d7c`, 2026-11-07) instead of the one the pool list points to (`0f63c0e1`, 2026-06-13). Both give +3.1%. The newer run stops in 2025-03, not 2025-09, so the 60/40 beside it now reads +3.6% instead of +3.8%. The first version also did not say that the strategy is retired.

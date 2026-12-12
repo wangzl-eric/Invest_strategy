@@ -81,6 +81,7 @@ TESTS = {
     "cond_sbcorr_gate_6040_bond_leg": "Stock-bond correlation gate on a 60/40's bond part",
     "cond_thresh_disp_gate_track_a_rp": "Dispersion gate on the 18-ETF risk-parity book",
     "cond_vol_blend_track_a_rp": "Volatility-blend gate on the 18-ETF risk-parity book",
+    "cond_trend_gate_6040_equity_leg": "Trend gate on a 60/40's stock part (IDEA-086)",
 }
 
 

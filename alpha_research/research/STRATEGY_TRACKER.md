@@ -3898,9 +3898,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Correction (owner, 2026-12-12 19:27 SGT): the first version's chart was on the volatility scale and the table beside it on the drawdown scale. Each scale now has its own chart with its own table under it, and a source table gives each run's id, kind, date made and days read.
 - Result at the 10% max-drawdown line: none of 36 book curves (25 ML) beats its 60/40. Base book `rp_trend_book_v1` (run d8cba4eb) +1.8% a year over T-bills against +1.9%, a tie (Sharpe gap -0.08, 95% range -0.53 to +0.36); sector rotation +3.1% against +3.6%; every ML book under half of its 60/40. Of 28 recorded screens and gates, one gate (stock-bond correlation, 60/40 bond part) ends level, +2.0% each.
 - Wrong in the first version and fixed on the page: G52, G49 and G41 had saved daily returns; the Sharpe comparison for sector rotation used different dates; the base book peaks at 1.53 times capital at k 1.44, not 2.2; G55's models pick the direction, they are not gates; G55's returns are after costs.
-- Not on the page: IDEA-086's recorded test (joins when PR 275 merges); the episode review (the base book's is G114); a reading over one common window (2012-08 to 2021-12).
+- Not on the page: IDEA-086's recorded test (added 2026-12-13, see below); the episode review (the base book's is G114); a reading over one common window (2012-08 to 2021-12).
 - Files: `knowledge/studies/2026-12-12_two_scales_reread/` (`two_scales.py`, `report.md`, `study.yaml`, `data/`, `scale_10pct_max_drawdown.png`, `scale_10pct_volatility.png`), `knowledge/studies/INDEX.md`
-- Status: COMPLETE (IDEA-086 to add after PR 275)
+- 2026-12-13: IDEA-086's recorded test added after PR 275 merged. It is the only one of the 29 recorded tests ahead of the 60/40 at the 10% max-drawdown line, +2.8% a year against +2.1%, at the same Sharpe (0.68 against 0.67). It failed its own test (adjusted p 0.154), so the page does not call it a win. Every other number is unchanged.
+- Status: COMPLETE
 
 ### 2026-12-07 — RF-TEAM G70: measured ETF trading costs for the screen (researcher event-flows; build, no screen, no trial)
 - Why: G65 found IDEA-074 passes 0.01 at the screen's flat 5 bp one way and 0.57 at 1 bp; the lead

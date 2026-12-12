@@ -69,8 +69,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-12_two_scales_reread` · complete · data to 2025-09-30
 
 - **Question**: Sized to the owner's two lines (a 10% historical max drawdown; 10% volatility), what do the recorded strategies with saved daily returns earn over T-bills, and do any beat a 60/40 or SPY on the same days?
-- **Verdict**: sized to a 10% max drawdown, none of the 36 recorded book curves (25 of them ML) earns more than the 60/40 on the same days: the closest, rp_trend_book_v1 (run d8cba4eb), makes +1.8% a year over T-bills at k 1.44 against +1.9% (a tie: Sharpe gap -0.08, 95% range -0.53 to +0.36); every ML book makes less than half of its 60/40; of 28 recorded screens and gates, one gate ends level with the 60/40; IDEA-086 is not on the page yet
-- **Next step**: add IDEA-086's recorded test when PR 275 merges; the lead decides which books beyond the base book (G114) get an episode review; a reading over one common window (2012-08 to 2021-12) is not done
+- **Verdict**: sized to a 10% max drawdown, none of the 36 recorded book curves (25 of them ML) earns more than the 60/40 on the same days: the closest, rp_trend_book_v1 (run d8cba4eb), makes +1.8% a year over T-bills at k 1.44 against +1.9% (a tie: Sharpe gap -0.08, 95% range -0.53 to +0.36); every ML book makes less than half of its 60/40; of 29 recorded screens and gates, one ends level with the 60/40 and one ahead of it: the trend gate on its stock part (IDEA-086), +2.8% against +2.1% at the same Sharpe (0.68 against 0.67), which failed its own test
+- **Next step**: the lead decides which books beyond the base book (G114) get an episode review; a reading over one common window (2012-08 to 2021-12) is not done
 
 | Input | From | Check |
 |---|---|---|
