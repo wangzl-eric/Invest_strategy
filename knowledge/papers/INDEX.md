@@ -55,12 +55,12 @@ These papers were surfaced independently across several book studies and consoli
 | Note | Paper |
 |------|-------|
 | [asness2013_fx](paper_notes_asness2013_fx.md) | Currency Value — Asness, Moskowitz, Pedersen (2013) *(companion to Value & Momentum Everywhere)* |
-| [baltussen2021](paper_notes_baltussen2021.md) | A Century of Global Factor Premiums — Baltussen et al. (2021) |
-| [geczy2017](paper_notes_geczy2017.md) | Two Centuries of Multi-Asset Momentum — Geczy & Samonov (2017) |
-| [hurst2013](paper_notes_hurst2013.md) | Trend-Following with Managed Futures — Hurst, Ooi, Pedersen (2013) |
+| [baltussen2021](paper_notes_baltussen2021.md) | Global Factor Premiums — Baltussen, Swinkels, van Vliet (2021) *(abstract only)* |
+| [geczy2017](paper_notes_geczy2017.md) | Two Centuries of Price-Return Momentum (2016) and Two Centuries of Multi-Asset Momentum (working paper) — Geczy & Samonov *(abstracts only)* |
+| [hurst2013](paper_notes_hurst2013.md) | Demystifying Managed Futures — Hurst, Ooi, Pedersen (2013) |
 | [gorton2006](paper_notes_gorton2006.md) | Facts and Fantasies about Commodity Futures — Gorton & Rouwenhorst (2006) |
-| [bhardwaj2015](paper_notes_bhardwaj2015.md) | Commodity Risk Premiums — Bhardwaj, Gorton, Rouwenhorst (2015) |
-| [levine2018](paper_notes_levine2018.md) | A Century of Commodity Returns — Levine et al. (2018) |
+| [bhardwaj2015](paper_notes_bhardwaj2015.md) | Facts and Fantasies about Commodity Futures Ten Years Later — Bhardwaj, Gorton, Rouwenhorst (2015) *(abstract only)* |
+| [levine2018](paper_notes_levine2018.md) | Commodities for the Long Run — Levine, Ooi, Richardson, Sasseville (2018) *(abstract only)* |
 | [bernanke2020](paper_notes_bernanke2020.md) | The Effects of Quantitative Easing on Financial Conditions — Bernanke (2020) |
 | [bridgewater2012](paper_notes_bridgewater2012.md) | Risk Parity Is about Balance — Bridgewater (2012) |
 | [funghsieh2004](paper_notes_funghsieh2004.md) | Hedge Fund Benchmarks: A Risk-Based Approach — Fung & Hsieh (2004) |
@@ -89,4 +89,37 @@ These papers were surfaced independently across several book studies and consoli
 
 ---
 
-*46 paper notes. Index regenerated when notes are added — keep one row per canonical note.*
+## Surfaced from the base book's evidence check (G125, 2026-12-13) — long-run premia
+
+Which sleeve of `base_book_v1` rests on documented evidence. The verdict per sleeve is in
+[evidence_by_sleeve.md](../../alpha_research/research/strategies/base_book_v1/evidence_by_sleeve.md).
+
+| Note | Paper | Sleeve |
+|------|-------|--------|
+| [jorda2019](paper_notes_jorda2019.md) | The Rate of Return on Everything, 1870–2015 — Jordà, Knoll, Kuvshinov, Schularick, Taylor (2019) | equity, rates |
+| [dimson2025](paper_notes_dimson2025.md) | UBS Global Investment Returns Yearbook 2025, summary edition — Dimson, Marsh, Staunton (2025) | equity, rates, commodity |
+| [anarkulova2022](paper_notes_anarkulova2022.md) | Stocks for the Long Run? — Anarkulova, Cederburg, O'Doherty (2022) *(abstract only)* | equity, against |
+| [asvanunt2017](paper_notes_asvanunt2017.md) | The Credit Risk Premium — Asvanunt & Richardson (2017) | credit |
+| [giesecke2011](paper_notes_giesecke2011.md) | Corporate Bond Default Risk: A 150-Year Perspective — Giesecke, Longstaff, Schaefer, Strebulaev (2011) *(abstract only)* | credit |
+| [meyer2022](paper_notes_meyer2022.md) | Sovereign Bonds Since Waterloo — Meyer, Reinhart, Trebesch (2022) | credit (emerging debt) |
+| [borri_verdelhan2011](paper_notes_borri_verdelhan2011.md) | Sovereign Risk Premia — Borri & Verdelhan (2011) *(abstract only)* | credit (emerging debt) |
+| [klingen2004](paper_notes_klingen2004.md) | How Private Creditors Fared in Emerging Debt Markets — Klingen, Weder, Zettelmeyer (2004) | credit (emerging debt), against |
+| [inflation_linked_premium](paper_notes_inflation_linked_premium.md) | Is there a documented premium in inflation-linked bonds? (topic note, five papers) | inflation |
+| [janardanan2026](paper_notes_janardanan2026.md) | An Index of Commodity Futures Returns Since 1871 — Janardanan, Qiao, Rouwenhorst (2026) | commodity |
+| [erb_harvey2006](paper_notes_erb_harvey2006.md) | The Strategic and Tactical Value of Commodity Futures — Erb & Harvey (2006) | commodity, against |
+| [barro_misra2016](paper_notes_barro_misra2016.md) | Gold Returns — Barro & Misra (2016) *(abstract only)* | commodity (gold), against |
+| [lemperiere2014](paper_notes_lemperiere2014.md) | Two Centuries of Trend Following — Lempérière, Deremble, Seager, Potters, Bouchaud (2014) | trend |
+| [hurst2017](paper_notes_hurst2017.md) | A Century of Evidence on Trend-Following Investing — Hurst, Ooi, Pedersen (2017) | trend |
+| [huang2020](paper_notes_huang2020.md) | Time Series Momentum: Is It There? — Huang, Li, Wang, Zhou (2020) | trend, against |
+| [baltussen_martens_penninga2021](paper_notes_baltussen_martens_penninga2021.md) | Predicting Bond Returns: 70 Years of International Evidence — Baltussen, Martens, Penninga (2021) | carry, trend (bonds) |
+| [thornton_valente2012](paper_notes_thornton_valente2012.md) | Out-of-Sample Predictions of Bond Excess Returns and Forward Rates — Thornton & Valente (2012) | carry, against |
+| [asness_risk_parity2012](paper_notes_asness_risk_parity2012.md) | Leverage Aversion and Risk Parity — Asness, Frazzini, Pedersen (2012) | the equal-risk core |
+| [anderson_risk_parity2012](paper_notes_anderson_risk_parity2012.md) | Will My Risk Parity Strategy Outperform? — Anderson, Bianchi, Goldberg (2012) | the equal-risk core, against leverage |
+
+Re-read and corrected on the same day, because their figures or sources were wrong: `koijen_carry_2018`,
+`moskowitz_tsmom_2012`, `hurst2013`, `geczy2017`, `baltussen2021`, `gorton2006`, `bhardwaj2015`, `levine2018`. Each says at
+the top what changed. Every other note here dates from March 2026 and has **not** been checked against its paper.
+
+---
+
+*65 paper notes. Index regenerated when notes are added — keep one row per canonical note. A note states what was really read; no figure is quoted from memory.*
