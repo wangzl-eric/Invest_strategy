@@ -249,13 +249,13 @@ def scales(f: pd.DataFrame) -> Dict[str, Any]:
                     pc(k[key] * x.std(ddof=1) * np.sqrt(TD)),
                     pc(fall),
                     num(over / -fall),
-                    f"{num(k[key])} 倍",
+                    num(k[key]),
                 ]
             )
         out[scale] = {
             "k": k,
             "table": table(
-                ["", "夏普", "一年比现金多赚", "年化波动率", "最大回撤", "多赚 ÷ 最大回撤", "整段放大或缩小"], rows
+                ["", "夏普", "一年比现金多赚", "年化波动率", "最大回撤", "多赚 ÷ 最大回撤", "放大倍数"], rows
             ),
             "note": {
                 "maxdd": "三条线各乘一个固定倍数，让最深的一次下跌正好是 10%（主人的线）。这是事后比较，不是定仓办法。",
@@ -339,27 +339,27 @@ def build() -> str:
         bold=(0,),
     )
     legs = table(
-        ["SPY 从高点到低点", "SPY", "60/40", "同样波动的 60/40", "加闸门"],
+        ["SPY 从高点到低点", "加闸门", "同样波动的 60/40", "60/40", "SPY"],
         [
             [
                 f"{x['spy_peak'][:7]} 到 {x['spy_trough'][:7]}",
-                pc(x["spy"]),
-                pc(x["ungated_6040"]),
-                pc(x["ungated_vol_matched"]),
                 pc(x["gated"], 1, True),
+                pc(x["ungated_vol_matched"]),
+                pc(x["ungated_6040"]),
+                pc(x["spy"]),
             ]
             for x in d["legs"]
         ],
     )
     quick = table(
-        ["急跌的起点", "跌了多少", "几个交易日见底", "见底时闸门还留着", "见底时缩放还留着"],
+        ["急跌的起点", "见底时闸门还留着", "见底时缩放还留着", "几个交易日见底", "跌了多少"],
         [
             [
                 c["peak"][:7],
-                pc(c["depth"]),
-                str(c["sessions"]),
                 pc(c["gate_at_trough"], 0),
                 pc(c["scale_at_trough"], 0),
+                str(c["sessions"]),
+                pc(c["depth"]),
             ]
             for c in fast
         ],
@@ -407,7 +407,7 @@ def build() -> str:
 <div id="scale-table"></div>
 <h2>波动率缩放：该来的时候没来</h2>
 {quick}
-<p class="hint">看后两列。数字是见底那天股票仓位还剩几成，0% 是已经全退了。</p>
+<p class="hint">看中间两列：见底那天，股票仓位还剩几成。0% 是已经全退了。</p>
 <p>闸门没来得及全退的有三次：1997 年两次，2018 年一次。缩放在这三次里留得更多，2018 年那次一成都没减。它们的共同点是从平静开始跌：波动率要先跌一段才升得起来，等它升，已经到底了。</p>
 <h2>学到什么</h2>
 <ol>
@@ -470,6 +470,7 @@ td:first-child{min-width:7em}td.d{white-space:nowrap}tr.sum td{background:#fdf4f
 button{font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;cursor:pointer}
 button[aria-pressed=true]{background:#1f2937;border-color:#1f2937;color:#fff}button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media(max-width:520px){table{font-size:12.5px}th,td{padding:4px 5px}th{min-width:2.7em}td:first-child{min-width:5.4em}}
 """
 
 JS = """
