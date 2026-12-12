@@ -7,7 +7,8 @@
       return of that index rebuilt from Cboe's settles (:func:`vix_term.index_returns`): VIXY and VXX the short-term
       index; SVXY -1x and UVXY 2x of it through 2018-02-27, then -0.5x and 1.5x (ProShares' change, effective after
       the close that day); VIXM and VXZ the mid-term index. Days on which the index moved more than 20% are left out
-      and counted: the ETPs close at 16:00 ET and the futures settle later, which matters on such days.
+      and counted: until October 2020 the futures settled at 16:15 ET, a quarter of an hour after the ETPs' close
+      (CFE moved the settlement to 16:00 ET then, rule filing of 2020-09-24), which matters on such days.
         tracks_index     per leverage period of >= 250 days: correlation >= 0.97 PASS, >= 0.90 WARN, else FAIL; and
                          the slope within 10% of the stated leverage PASS, 20% WARN, else FAIL.
         split_days       on every split date the return is within 0.10 of leverage x index PASS, 0.25 WARN, else

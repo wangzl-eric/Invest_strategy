@@ -5,11 +5,14 @@ return of that mix computed from the exchange's settles. If it does, both datase
 wrong split ratio, a wrong leverage date or a bad settle shows as a gap. This module only computes; the checks and
 their thresholds are in :mod:`verify_cboe` and :mod:`verify_vix_etp`. It is not a research signal.
 
-Index rule (S&P 500 VIX Short-Term and Mid-Term Futures indices, as documented by S&P): the roll runs from the
-session before one monthly expiry to the session before the next. Inside a roll period of ``dt`` sessions, with
-``dr`` sessions left after today, the short-term index holds ``dr/dt`` in the first contract and ``1 - dr/dt`` in the
-second; the mid-term index holds a third each in the fifth and sixth contract and splits the last third between the
-fourth (``dr/dt``) and the seventh. A day's return uses yesterday's weights. The interest the indices earn on the
+Index rule (S&P 500 VIX Short-Term and Mid-Term Futures indices). The roll runs from the close of the session before
+one monthly expiry to the close of the session before the next, ``dt`` sessions; with ``dr`` of them still to come,
+the first contract keeps the share ``dr/dt`` of the NUMBER of contracts and the second has the rest: all in the first
+at the start, all in the second at the end. The mid-term index holds a third each in the fifth and sixth contract and
+moves the last third from the fourth to the seventh. A day's return is the value change of the basket set the day
+before. Source for the contract weights, their 1-to-0 path and the mid-term basket: Avellaneda and Papanicolaou,
+"Statistics of VIX Futures and Applications to Trading Volatility Exchange-Traded Products" (2017), sections 3.2 and
+3.3 (S&P's own methodology page refuses automated access, so it was not read). The interest the indices earn on the
 cash is left out (about 0.02% a day at 5%).
 """
 
@@ -79,31 +82,27 @@ def index_returns(wide: pd.DataFrame, kind: str) -> pd.Series:
     # period k runs [roll[k-1], roll[k]); the contract expiring at k is the first one held in it
     k = np.searchsorted(roll, day, side="right")
     ok = (k >= 1) & (k < len(roll))
-    dt = np.where(
-        ok, roll[np.minimum(k, len(roll) - 1)] - roll[np.maximum(k - 1, 0)], np.nan
-    )
-    dr = np.where(ok, roll[np.minimum(k, len(roll) - 1)] - day - 1, np.nan)
+    this, last = np.minimum(k, len(roll) - 1), np.maximum(k - 1, 0)
+    dt = np.where(ok, roll[this] - roll[last], np.nan)
+    dr = np.where(ok, roll[this] - day, np.nan)
     share = dr / dt
-
-    values = wide.to_numpy(dtype="float64")
+    third = np.full_like(share, 1 / 3)
     legs = (
         ((0, share), (1, 1 - share))
         if kind == SHORT_TERM
-        else (
-            (3, share / 3),
-            (4, np.full_like(share, 1 / 3)),
-            (5, np.full_like(share, 1 / 3)),
-            (6, (1 - share) / 3),
-        )
+        else ((3, share / 3), (4, third), (5, third), (6, (1 - share) / 3))
     )
-    ret = np.full(len(wide), np.nan)
-    total = np.zeros(len(wide) - 1)
+    # number of contracts x settle, for the basket set at t-1: its value at t-1 and at t
+    values = wide.to_numpy(dtype="float64")
+    before, after = np.zeros(len(wide) - 1), np.zeros(len(wide) - 1)
     for step, weight in legs:
-        col = k[:-1] + step  # contracts are picked on the day the weights are set, t-1
-        good = ok[:-1] & (col < values.shape[1])
-        row = np.flatnonzero(good)
-        leg = np.full(len(total), np.nan)
-        leg[row] = values[row + 1, col[row]] / values[row, col[row]] - 1
-        total = total + weight[:-1] * leg
-    ret[1:] = total
+        held = weight[:-1]
+        col = k[:-1] + step
+        row = np.flatnonzero(ok[:-1] & (col < values.shape[1]))
+        for total, shift in ((before, 0), (after, 1)):
+            price = np.full(len(held), np.nan)
+            price[row] = values[row + shift, col[row]]
+            total += np.where(held == 0, 0.0, held * price)
+    ret = np.full(len(wide), np.nan)
+    ret[1:] = after / before - 1
     return pd.Series(ret, index=wide.index, name=f"sp500_vix_{kind}_term_index")

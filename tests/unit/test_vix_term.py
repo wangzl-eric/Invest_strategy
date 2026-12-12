@@ -63,33 +63,45 @@ def test_the_front_contract_is_the_next_one_on_expiry_day():
     )  # no contract after the last expiry
 
 
-def test_short_term_weights_count_sessions_to_the_next_roll():
-    """Roll period 2020-02-18 to 2020-03-17 has 20 sessions; after 2020-02-28, 11 are left: 11/20 in March."""
-    wide = _wide({("2020-03-18", "2020-03-02"): 0.10})
-    short = vt.index_returns(wide, vt.SHORT_TERM)
-    assert short["2020-03-02"] == pytest.approx(0.55 * 0.10)
-    assert short["2020-03-03"] == pytest.approx(0.0)
-    wide = _wide(
-        {("2020-02-19", "2020-02-19"): 0.50}
-    )  # rolled out the session before expiry
-    assert vt.index_returns(wide, vt.SHORT_TERM)["2020-02-19"] == pytest.approx(0.0)
-    wide = _wide({("2020-04-15", "2020-03-02"): 0.10})
-    assert vt.index_returns(wide, vt.SHORT_TERM)["2020-03-02"] == pytest.approx(
-        0.45 * 0.10
+def test_short_term_weights_are_contracts_and_count_the_sessions_still_to_come():
+    """Roll 2020-02-18 to 2020-03-17: 20 sessions; at the close of 2020-02-28, 12 are still to come (2 to 17 March).
+
+    So the basket is 0.6 of a March contract (settle 17) and 0.4 of an April contract (settle 18).
+    """
+    basket = 0.6 * 17 + 0.4 * 18
+    march = vt.index_returns(_wide({("2020-03-18", "2020-03-02"): 0.10}), vt.SHORT_TERM)
+    assert march["2020-03-02"] == pytest.approx(0.6 * 17 * 0.10 / basket)
+    assert march["2020-03-03"] == pytest.approx(0.0)
+    april = vt.index_returns(_wide({("2020-04-15", "2020-03-02"): 0.10}), vt.SHORT_TERM)
+    assert april["2020-03-02"] == pytest.approx(0.4 * 18 * 0.10 / basket)
+
+
+def test_the_roll_starts_all_in_the_first_contract_the_session_before_expiry():
+    """Set at the close of 2020-02-18, the basket is one March contract; February is already sold."""
+    for expiry, moved in (
+        ("2020-02-19", 0.0),
+        ("2020-03-18", 0.10),
+        ("2020-04-15", 0.0),
+    ):
+        short = vt.index_returns(_wide({(expiry, "2020-02-19"): 0.10}), vt.SHORT_TERM)
+        assert short["2020-02-19"] == pytest.approx(moved)
+    # one session later the first twentieth has moved on
+    april = vt.index_returns(_wide({("2020-04-15", "2020-02-20"): 0.10}), vt.SHORT_TERM)
+    assert april["2020-02-20"] == pytest.approx(
+        0.05 * 18 * 0.10 / (0.95 * 17 + 0.05 * 18)
     )
 
 
-def test_mid_term_weights_are_thirds_with_the_outer_pair_rolling():
-    for expiry, weight in (
-        ("2020-06-17", 11 / 20 / 3),
-        ("2020-07-22", 1 / 3),
-        ("2020-08-19", 1 / 3),
-        ("2020-09-16", 9 / 20 / 3),
-    ):
-        wide = _wide({(expiry, "2020-03-02"): 0.10})
-        assert vt.index_returns(wide, vt.MID_TERM)["2020-03-02"] == pytest.approx(
-            weight * 0.10
-        )
+def test_mid_term_basket_holds_thirds_with_the_outer_pair_rolling():
+    parts = {
+        "2020-06-17": 0.6 * 20,
+        "2020-07-22": 21,
+        "2020-08-19": 22,
+        "2020-09-16": 0.4 * 23,
+    }
+    for expiry, value in parts.items():
+        mid = vt.index_returns(_wide({(expiry, "2020-03-02"): 0.10}), vt.MID_TERM)
+        assert mid["2020-03-02"] == pytest.approx(value * 0.10 / sum(parts.values()))
 
 
 def test_one_common_move_gives_that_move_in_both_indices():

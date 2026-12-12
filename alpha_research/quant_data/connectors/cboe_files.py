@@ -25,6 +25,10 @@ final settlement value. Two facts of the real files that a reader must not miss:
   settles and with the 2012 sessions: a missing settle is taken from there (``settle_source = archive``), and rows the
   current file lacks are added. Where both carry a settle they must agree to half a tick, else the pair is counted.
 
+``cfevoloi.csv`` (linked on the same page) holds CFE's own daily totals over all contracts of a product: the columns
+VOLATILITY INDEX VOLUME and VOLATILITY INDEX OI become the table ``exchange_totals``, used only to check that no
+contract file is missing.
+
 Put the contract list into the drop as ``vx_list.json``: it gives each contract its type (``duration_type``) and the
 archive files their expiry. Without it the type is missing and an archive file's expiry is its last trade date.
 
@@ -55,6 +59,11 @@ INDEX_URL = (
 VX_PAGE = "https://www.cboe.com/markets/us/futures/market-statistics/historical-data/"
 VX_LIST_URL = "https://www-api.cboe.com/us/futures/market_statistics/historical_data/product/list/VX/"
 VX_LIST = "vx_list.json"
+TOTALS = "cfevoloi.csv"
+TOTALS_COLUMNS = {
+    "volatilityindexvolume": "volume",
+    "volatilityindexoi": "open_interest",
+}
 MONTH_CODES = "FGHJKMNQUVXZ"
 PRICES = ("open", "high", "low", "close", "settle")
 HALF_TICK = 0.025
@@ -190,6 +199,24 @@ def parse_vx_file(path: Path) -> pd.DataFrame:
     return out
 
 
+def parse_totals(path: Path) -> pd.DataFrame:
+    """CFE's daily volume and open interest summed over all VIX futures contracts (``trade_date, volume, open_interest``)."""
+    raw = _from_header(path, "Date")
+    by_key = {_key(c): c for c in raw.columns}
+    missing = [k for k in TOTALS_COLUMNS if k not in by_key]
+    if missing:
+        raise ValueError(f"{path.name}: missing columns {missing}")
+    raw = raw[raw[by_key["date"]].str.strip() != ""]
+    out = pd.DataFrame(
+        {"trade_date": dates(raw[by_key["date"]], DATE_FORMATS, path.name)}
+    )
+    for key, name in TOTALS_COLUMNS.items():
+        out[name] = numbers(raw[by_key[key]], f"{path.name} {name}")
+    return out.dropna(how="all", subset=list(TOTALS_COLUMNS.values())).reset_index(
+        drop=True
+    )
+
+
 def parse_indices(root: Path) -> ParsedDrop:
     files, frames = [], []
     for path in find_files(root, ["*_history.csv"]):
@@ -296,10 +323,14 @@ def parse_vx(root: Path) -> ParsedDrop:
             _fill_from_archive(frame, archive) if len(frame) else (archive, counts)
         )
     frame = frame.sort_values(["expiry", "trade_date"]).reset_index(drop=True)
+    tables = {"settlements": frame}
+    for path in find_files(root, [TOTALS])[-1:]:
+        tables["exchange_totals"] = parse_totals(path)
+        files.append(path)
     return ParsedDrop(
-        tables={"settlements": frame},
+        tables=tables,
         files=files,
-        time_col={"settlements": "trade_date"},
+        time_col={name: "trade_date" for name in tables},
         anomalies={
             "duplicate_rows": dup,
             "rows_without_settle": int(frame["settle"].isna().sum()),

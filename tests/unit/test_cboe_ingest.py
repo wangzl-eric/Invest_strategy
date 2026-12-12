@@ -210,7 +210,8 @@ def test_ingest_refuses_an_empty_folder(settings):
 
 
 def test_verify_passes_with_fred_in_the_lake(settings, tmp_path):
-    _, vix = _drop(settings)
+    root, vix = _drop(settings)
+    _write_totals(root)
     _fred_vixcls(settings, vix)
     ing.ingest_cboe(settings=settings)
     index, futures = ver.verify(settings, today="2026-12-12")
@@ -421,3 +422,40 @@ def test_slope_second_source_and_no_cboe_price_in_the_report(settings, monkeypat
         if not float(n).is_integer()
     }
     assert not reported & prices
+
+
+def _write_totals(root: Path) -> None:
+    """Cboe's ``cfevoloi.csv``: a disclaimer, the header, an empty line, then one row per day for every product."""
+    frames = [pd.read_csv(p) for p in sorted(root.glob("VX_*.csv"))]
+    total = (
+        pd.concat(frames).groupby("Trade Date")[["Total Volume", "Open Interest"]].sum()
+    )
+    lines = [
+        "CFE data is compiled for the convenience of site visitors,,,,",
+        "Date,VOLATILITY INDEX VOLUME,VOLATILITY INDEX OI,S&P 500 Variance Volume,S&P 500 Variance OI",
+        "",
+    ]
+    for day, (volume, oi) in zip(total.index, total.to_numpy()):
+        d = pd.Timestamp(day)
+        lines.append(f"{d.month}/{d.day}/{d.year},{volume:.0f},{oi:.0f},0,0")
+    (root / "cfevoloi.csv").write_text("\n".join(lines) + "\n")
+
+
+def test_contracts_must_add_up_to_the_exchange_totals(settings):
+    root, _ = _drop(settings)
+    _write_totals(root)
+    ing.ingest_cboe(settings=settings)
+    _, futures = ver.verify(settings, today="2026-12-12")
+    check = futures.get("adds_up_to_exchange_totals")
+    assert check.status == PASS and check.detail["volume"]["share_within_1pct"] == 1.0
+
+    (root / "VX_2020-03-18.csv").unlink()  # one contract file missing
+    ing.ingest_cboe(settings=settings, stamp="20261213T000001Z")
+    _, futures = ver.verify(settings, today="2026-12-12")
+    check = futures.get("adds_up_to_exchange_totals")
+    assert check.status == WARN
+    assert (
+        check.detail["open_interest"]["files_below_totals"]
+        == check.detail["open_interest"]["days_off"]
+        > 0
+    )

@@ -21,7 +21,9 @@ beyond three samples:
       expiry was read wrongly), any other weekday WARN. Rows after their expiry: > 1% FAIL, any WARN.
   L3  settle inside the day's low-high where both are above zero: WARN with the count. G117: volume and open
       interest never negative (FAIL); the front monthly contract has open interest on >= 99.5% of sessions PASS,
-      >= 97% WARN, else FAIL.
+      >= 97% WARN, else FAIL. Summed over all contracts, volume and open interest are within 1% of CFE's own daily
+      totals (cfevoloi.csv) on >= 99% of the sessions from 2013-01-02 on PASS, else WARN: a missing contract file
+      would show here. It can only warn, because Cboe does not say how the totals count block and TAS trades.
   L6  the settle on the expiry date against the VIX open that day (the final settlement value comes from a
       special opening quotation, not the open print, so this can only WARN): median gap <= 3% PASS.
       G117: the final settle is there for >= 99% of the expired monthly contracts PASS, >= 95% WARN, else FAIL;
@@ -54,6 +56,7 @@ from alpha_research.quant_data.pipelines.ingest_cboe import (
     VX_ID,
     load_cboe_index,
     load_vx,
+    load_vx_totals,
 )
 from alpha_research.quant_data.qconfig import QuantDataSettings
 from alpha_research.quant_data.spec import DatasetLayer
@@ -81,6 +84,7 @@ GOLDEN_VIX = ("2020-03-16", 82.69)
 FRED_TOL = 0.005
 STRESS_DATES = ("2015-08-24", "2018-02-05", "2020-03-16", "2024-08-05", "2025-04-04")
 VX_TICK = 0.05
+TOTALS_FROM = "2013-01-02"
 
 
 def fred_vixcls(settings: QuantDataSettings) -> pd.Series:
@@ -335,6 +339,31 @@ def vx_checks(checks: Checks, settings: QuantDataSettings) -> None:
     )
 
 
+def totals_agree(vx: pd.DataFrame, totals: pd.DataFrame, since: str) -> dict[str, Any]:
+    """Share of sessions on which the contracts add up to the exchange's own totals, per column."""
+    mine = vx.groupby("trade_date")[["total_volume", "open_interest"]].sum()
+    both = mine.join(totals.set_index("trade_date"), how="inner", rsuffix="_cfe").loc[
+        since:
+    ]
+    out: dict[str, Any] = {"sessions": int(len(both))}
+    for name, ours, theirs in (
+        ("volume", "total_volume", "volume"),
+        ("open_interest", "open_interest", "open_interest_cfe"),
+    ):
+        gap = (both[ours] - both[theirs]) / both[theirs]
+        off = gap[gap.abs() > 0.01]
+        out[name] = {
+            "share_within_1pct": float((gap.abs() <= 0.01).mean())
+            if len(both)
+            else None,
+            "days_off": int(len(off)),
+            "files_below_totals": int((off < 0).sum()),
+            "first_days_off": [str(d.date()) for d in off.index[:5]],
+            "by_year": off.groupby(off.index.year).size().to_dict(),
+        }
+    return out
+
+
 def _term_structure_checks(
     checks: Checks, vx: pd.DataFrame, settings: QuantDataSettings
 ) -> None:
@@ -413,6 +442,22 @@ def _term_structure_checks(
         FAIL if bad else band(held, pass_at=0.995, warn_at=0.97),
         {"negative_rows": bad, "sessions_with_front_open_interest": held},
     )
+
+    totals = load_vx_totals(settings)
+    if totals.empty:
+        checks.add(
+            "L3", "adds_up_to_exchange_totals", SKIP, "no cfevoloi.csv in the drop"
+        )
+    else:
+        res = totals_agree(vx, totals, TOTALS_FROM)
+        shares = [res[k]["share_within_1pct"] for k in ("volume", "open_interest")]
+        worst = None if None in shares else min(shares)
+        checks.add(
+            "L3",
+            "adds_up_to_exchange_totals",
+            cap(band(worst, pass_at=0.99, warn_at=0.95)),
+            res,
+        )
 
     vx1, vx2 = nth_contract(wide, 1), nth_contract(wide, 2)
     vix, vix3m = fred_series(settings, "VIXCLS"), fred_series(settings, "VXVCLS")

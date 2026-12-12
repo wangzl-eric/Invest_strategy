@@ -2,7 +2,8 @@
 
 Reads the files the owner or the lead downloaded into ``{lake}/inbox/cboe/`` (or ``--src``): ``<SYMBOL>_History.csv``
 for the indices (VIX, VIX9D, VVIX, SKEW, any other), and for the futures ``VX_<expiry>.csv``, the 2013 settlement
-archive ``CFE_<month><yy>_VX.csv`` and Cboe's contract list ``vx_list.json``. No network code path.
+archive ``CFE_<month><yy>_VX.csv``, Cboe's contract list ``vx_list.json`` and its daily totals ``cfevoloi.csv``. No
+network code path.
 Links, layouts, assumptions and terms are in :mod:`alpha_research.quant_data.connectors.cboe_files`.
 
 Two datasets, each with its own manifest and tracker event:
@@ -13,6 +14,7 @@ Two datasets, each with its own manifest and tracker event:
         settle, settle_source, change, total_volume, efp, open_interest, source_file
         (a price Cboe gives as 0 means "none" and is NaN here; a settle is published after the session: use it
         from T+1)
+  .../table=exchange_totals/part-000.parquet   trade_date, volume, open_interest over all VX contracts (a check only)
   raw copies under {lake}/raw/cboe/.../{stamp}/
 
 Usage:
@@ -99,6 +101,13 @@ def load_vx(
         frame[frame["duration_type"] == "M"].reset_index(drop=True)
         if monthly
         else frame
+    )
+
+
+def load_vx_totals(settings: Optional[QuantDataSettings] = None) -> pd.DataFrame:
+    """CFE's own daily totals over all VX contracts; empty when the drop had no ``cfevoloi.csv``."""
+    return read_table(
+        settings or QuantDataSettings.from_env(), VX_ID, "exchange_totals"
     )
 
 
