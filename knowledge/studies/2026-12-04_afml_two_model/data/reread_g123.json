@@ -1,0 +1,64 @@
+{
+ "what": "count of missing input cells; no label, return or model is read",
+ "etfs": [
+  "GLD",
+  "SLV",
+  "CPER",
+  "USO",
+  "UNG",
+  "WEAT"
+ ],
+ "of_etfs_in_the_study": 104,
+ "2010-06 to 2021-12 (looks 23-30)": {
+  "carry": {
+   "cells": 16181,
+   "empty_share": 0.2302,
+   "empty_share_by_day": {
+    "Friday": 0.9969,
+    "Monday": 0.0247,
+    "Thursday": 0.0505,
+    "Tuesday": 0.0323,
+    "Wednesday": 0.042
+   },
+   "empty_share_at_the_week_s_last_close": 0.9845
+  },
+  "slope": {
+   "cells": 8420,
+   "empty_share": 0.2058,
+   "empty_share_by_day": {
+    "Friday": 0.9976,
+    "Monday": 0.0013,
+    "Thursday": 0.0241,
+    "Tuesday": 0.0029,
+    "Wednesday": 0.0012
+   },
+   "empty_share_at_the_week_s_last_close": 0.9851
+  }
+ },
+ "2022-01 to 2025-09 (looks 31-33)": {
+  "carry": {
+   "cells": 5448,
+   "empty_share": 0.2313,
+   "empty_share_by_day": {
+    "Friday": 1.0,
+    "Monday": 0.0189,
+    "Thursday": 0.0536,
+    "Tuesday": 0.0293,
+    "Wednesday": 0.0405
+   },
+   "empty_share_at_the_week_s_last_close": 0.9895
+  },
+  "slope": {
+   "cells": 2817,
+   "empty_share": 0.2066,
+   "empty_share_by_day": {
+    "Friday": 1.0,
+    "Monday": 0.0,
+    "Thursday": 0.0212,
+    "Tuesday": 0.0,
+    "Wednesday": 0.0
+   },
+   "empty_share_at_the_week_s_last_close": 0.9898
+  }
+ }
+}

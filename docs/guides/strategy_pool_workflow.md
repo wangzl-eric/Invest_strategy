@@ -279,6 +279,12 @@ kept in a `reference_date` column. The review pipeline's macro loader additional
 aligns series to the price calendar (`pit.as_of_series`) so a strategy can never see an
 unpublished print. `pit=False` is for display/debugging only and logs a warning.
 
+A shifted date can be a day the market is closed: a Friday VIX close is dated Saturday, a Friday
+futures settlement Sunday. Put such a series on trading days with `pit.as_of_series`, or carry it
+over the union of both date sets and take the sessions last. `x.reindex(sessions).ffill()` drops
+Friday's value, and Monday shows Thursday's (found 2026-12-13, G123). The unit tests run every
+registered signal on closed-day dates (`tests/unit/test_signals_truncation.py`).
+
 ## 5. Current pool
 
 | strategy_id | track | state | note |

@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G123 (researcher etf-pairs-rv) — a Friday FRED close was lost on the way to Monday: `vix_term_ratio` fixed, two dormant copies made safe, every registered signal now tested on closed-day dates; IDEA-047's recorded FAIL re-read (0 of 209 month-ends change), four records carry a dated note; nothing re-screened
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
@@ -3027,6 +3028,20 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Real path, on this branch: `signals screen <IDEA-049 spec> --no-ledger` and `signals condition <cond_vix_term_gate_equity_rp spec> --no-ledger` both wrote under `_dry/` and printed the notice; the 100 files under the three recorded run folders I compared were byte for byte the same before and after; the ledger stayed at 27 rows, 2 PASS, 2 diagnostics rows.
 - Not repaired here: the two overwritten PASS folders. Their recorded stages cannot be restored exactly (the stage fingerprint includes the code commit). Rebuilding those two packs is the research lead's goal G4.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
+- Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G123: a Friday FRED close was lost on the way to Monday (researcher etf-pairs-rv; bug fix; no trial, no ledger row)
+- The bug, found during G118: FRED values are kept by the day they become available, so a Friday close is dated Saturday (a Friday futures or option settlement is dated Sunday). `x.reindex(sessions).ffill()` takes the trading days first and drops that row, so Monday showed Thursday's value. Late, never early: no look-ahead.
+- Fixed: `vix_term_ratio` (alpha_research/signals/library/stress.py). Two copies of the same shape only work because their caller aligns first, and no longer rely on that: `_vix_series` in runners/vol_conditioned_reversal.py and `signal_scores` in runners/composite.py.
+- Guard: tests/unit/test_signals_truncation.py runs every registered signal (27) on data dated on closed days and compares it with the same data dated on the next session. On the old code only `vix_term_ratio` failed. Known-answer tests for the Friday close: tests/unit/test_signals_stress.py.
+- Recorded results that used such code, each with a dated note beside it. Verdicts, reports and ledger rows stay as recorded:
+  - IDEA-047 `cond_vix_term_gate_equity_rp` (FAIL): the ratio was a session old on 946 of 4,358 days and crossed 1.10 on 9, but none of the 209 month-ends where the book reads it. Every number is unchanged (crisis month +0.27%, t 0.48, BH p 0.475). `reads/reads_g123.md`.
+  - IDEA-071 EDA (closed): input numbers re-read, every check keeps its status; spells of VIX inversion 105 → 123. The P7-3 look read the late VIX through its size model and was not run again. `reread_g123.md` in the study.
+  - Track A overlay study (PASS 3/3): only the T-bill rate was late, 0.004 bp a year; nothing moves. `reread_g123.md` in its folder.
+  - G55 two-model study: another form of the bug, `reindex(sessions)` without a fill. The futures carry of six commodity ETFs was empty on Fridays, where the book trades (98.5% of week-last closes). Not re-fitted: that would be a new look, and it is the lead's decision. `reread_g123.md` in the study.
+  - `vol_conditioned_reversal_v1` (gates KILL, in the graveyard): not affected. The saved VIX of run 20d2ae78 was aligned by the review loader, and the new code gives its saved weights.
+- Left for the lead: `review/pipeline.py` `_load_futures_book` joins ETF prices onto futures dates and loses 504 Friday closes of SPY in 2015-01 to 2025-09. No recorded run uses it; it needs a calendar decision before the first futures book review.
+- Files modified: alpha_research/signals/{library/stress,bundle}.py, alpha_research/backtests/runners/{composite,vol_conditioned_reversal}.py, knowledge/shared/eda/data.py (docstring), tests/unit/{test_signals_stress (new),test_signals_truncation,test_composite_runner,test_vol_conditioned_reversal_strategy}.py, docs/guides/strategy_pool_workflow.md, .claude/skills/quick-screen/SKILL.md, the four notes with their scripts and JSON, two study.yaml comment lines.
 - Status: COMPLETE
 
 ### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec
