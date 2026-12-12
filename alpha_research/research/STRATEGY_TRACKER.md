@@ -2,6 +2,7 @@
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
+# 2026-12-13: RF-TEAM G115 (researcher drawdown-leaders) — the professional report's return chart marks exposure changes without the cash ETFs, says how many there are, and shows every trade day in a strip; d8cba4eb had 18 marks, none from November 2007 to September 2024, for 217 changes
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
@@ -3709,6 +3710,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   The build is work item UP-29 (plan G74): a code PR, then a config PR that merges only on the owner's word for that PR.
 - Files modified: discussion only; the build is in UP-29's PRs.
 - Status: COMPLETE (decision); the build is IN PROGRESS under UP-29.
+
+### 2026-12-13 — RF-TEAM G115: what the markers on the professional report's return chart count (researcher drawdown-leaders)
+- Owner, 2026-12-12: run d8cba4eb's chart reads as "no position changes in between". The chart marked changes in the sum of all weights, and that sum includes the cash ETFs (SGOV, BIL). Once idle money sits in one of them the sum stays at 1. It moved on 18 days, so there was no marker from 1 November 2007 to 3 September 2024, while the book traded on 195 days in between.
+- Now the markers count changes in exposure without the cash ETFs (named in the manifest's `params` or `construction`, the review's own rule), and the chart and its caption say how many there are: "the 40 largest of 217 changes in exposure (SGOV and BIL counted as cash)". A strip under the curve shows what was bought plus sold on every trade day. The y axis says its scale, the benchmark is named, and the title claims a comparison only when one is drawn.
+- Without the strip the fix would miss the books that are always invested and only switch: dbc75d7c (sector_rotation_v1) has one exposure change in its life and 152 trade days. Markers before and after: d8cba4eb 18 of 217 changes, now 40 of 217; cc1feaca 15 of 217, now 40 of 217; 20d2ae78 (long and short, gross exposure) 40 of 341 both times, 759 trade days now visible.
+- Checks: known answers in `tests/unit/test_professional_report.py` (seven new cases fail on the old code); seven deliberate breaks each caught. No recorded file changed: the four runs were drawn to a scratch folder, and the 64 files of d8cba4eb have the same checksums.
+- Open: the charts of reports 02 and 03 still lack SPY beside the 60/40 and an assumptions line (the owner's chart rules of 2026-12-12).
+- Files: `alpha_research/backtests/reporting/professional_report.py`, `alpha_research/review/pipeline.py` (a comment), `tests/unit/test_professional_report.py`, `docs/guides/backtest_output_reference.md`, `CLAUDE.md`
+- Status: COMPLETE (display only; no gate, weight or number of any run changes)
 
 ### 2026-12-07 — Research lead: researchers at high effort for all work (owner decision DX94)
 - Owner, about 15:20 SGT, word for word: "把研究员effort降到high". Every researcher now runs Opus 5.5 at high
