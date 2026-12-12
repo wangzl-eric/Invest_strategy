@@ -23,7 +23,7 @@ Imports use real, component-qualified paths (`from core.config import settings`,
 | `alpha_research/pool/` | Alpha research | Active | Strategy pool registry: lifecycle state machine + CLI (`python -m alpha_research.pool`) |
 | `alpha_research/portfolio/` | Alpha research | Active | Alpha blending, optimization, risk analytics |
 | `alpha_research/execution/` | Alpha research | Active | Paper/live order flow, broker abstraction, risk checks |
-| `alpha_research/quant_data/` | Alpha research | Active | Data-ingestion code, schemas, connectors, lake, registry, PIT layer (`pit.py`), QC preflight (`qc.py`) |
+| `alpha_research/quant_data/` | Alpha research | Active | Data-ingestion code, schemas, connectors, lake, registry, PIT layer (`pit.py`), QC preflight (`qc.py`), local-folder ingest of hand-downloaded files (`connectors/local_files.py`, `verify_kit.py`; G106) |
 | `alpha_research/research/` | Alpha research | Active | Strategy notes, reviews, tracker, framework audits; `research/factory/factory_config.yaml` holds every gate; `research/pool/` holds git-versioned strategy manifests |
 | `knowledge/brain/` | Knowledge | Active | Concept/verdict KB — indexed into `data_lake/brain.sqlite` by `alpha_research/kb_index/`, pre-commit guarded |
 | `knowledge/domains/` | Knowledge | Active | Domain KBs (`KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md`) |
@@ -71,6 +71,8 @@ compatibility symlinks; an earlier transition used them but imports are now expl
 - `data_lake/` is the DuckDB-backed research lake used by `alpha_research/quant_data`
   (default `data_lake/research.duckdb`, overridable via `DATA_LAKE_ROOT`/`QDATA_DUCKDB_PATH`).
 - They are separate stores by design; consolidating them is a possible future cleanup.
+- `data_lake/inbox/<source>/` holds hand-downloaded files waiting for a local-folder ingest
+  (G106, `docs/guides/local_file_ingest.md`); it is git-ignored with the rest of `data_lake/`.
 
 ### Backtesting
 
