@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G122 (researcher afml-etf-meta, theme one-standard) — the pre-trial line is 10% for priors written from 2026-12-13 01:30 SGT (owner decision DX130); older priors and past scoreboard weeks keep 20%; no gate, trial cap or recorded verdict changes
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
@@ -4453,3 +4454,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
 - Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
 - Status: IN PROGRESS (spec level; trial pending a slot)
+
+### 2026-12-13 — RF-TEAM G122: the pre-trial line is 10% for new priors (researcher afml-etf-meta, theme one-standard)
+- Owner decision DX130 (2026-12-13 01:30 SGT): a written prior needs a pass probability of at least 10%, one line for signals, conditioners and the base book. It was 20% (DX44).
+- The code reads the line off the prior's own `written_at` (`powered_min` in `alpha_research/lead/plan.py`). The five recorded priors keep 20%, and the scoreboard of 2026-10-19 to 2026-12-13 counts the same trials as before.
+- A second copy of the 20% (`POWER_BAR` in `alpha_research/lead/deliverables.py`, the card check) is gone; the card check reads the same constant.
+- Not changed: gates, the trial cap, recorded verdicts, the rule that a recorded FAIL is never run again, the EDA step, the pre-check's hold rules.
+- Eight cards have a written number between the two lines: IDEA-061, 067, 068, 069, 073, 087 (open) and IDEA-076, 084 (closed). None is reopened here.
+- Files: `alpha_research/lead/{plan,prior,scoreboard,deliverables,__main__}.py`, `tests/unit/{test_research_lead,test_lead_deliverables}.py`, `docs/plans/2026-11-30_research_lead_design.md`, `docs/plans/2026-12-01_research_team_design.md`, `.claude/skills/spec-check/SKILL.md`
+- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
