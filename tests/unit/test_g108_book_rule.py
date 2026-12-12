@@ -489,7 +489,8 @@ class TestWhoIsABaseBook:
             if manifest.base_book:
                 assert manifest.gate_rules >= 3
                 continue
-            assert "base_book" not in manifest.to_yaml()
+            # the field, not the text: one book is called base_book_v1
+            assert "base_book" not in yaml.safe_load(manifest.to_yaml())
             # the flag alone is not in the hash; the rule set that must go with it is
             flagged = manifest.model_copy(update={"base_book": True})
             assert manifest_spec_hash(flagged) == manifest_spec_hash(manifest)
