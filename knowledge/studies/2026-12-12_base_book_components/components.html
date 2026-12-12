@@ -3791,7 +3791,7 @@ gateDraw();
 (()=>{const c=[...D.codes.filter(x=>!D.same[x]),'60/40','SPY'].sort((a,b)=>T[a].p_pass_observed-T[b].p_pass_observed);
 Plotly.newPlot('pass',[{type:'bar',orientation:'h',name:`${A.n_trials_after} 次试验`,y:c.map(name),x:c.map(x=>100*T[x].p_pass_observed),marker:{color:'#2a78d6'},text:c.map(x=>pc(T[x].p_pass_observed,0)),textposition:'outside',hovertemplate:'%{y}：%{x:.1f}%<extra></extra>'},
  {type:'scatter',mode:'markers',name:'13 次试验',y:c.map(name),x:c.map(x=>100*T[x].p_pass_observed_13),marker:{color:'#fff',size:9,line:{color:'#191919',width:1.5}},hovertemplate:'%{y}，13 次：%{x:.1f}%<extra></extra>'}],
- {font:FONT,margin:{l:200,r:30,t:36,b:44},title:{text:'通过三道统计门槛的概率（相同曲线只画一次）',x:0,xref:'paper',font:{size:14}},xaxis:{range:[0,30],ticksuffix:'%',gridcolor:'#eee'},shapes:[{type:'line',x0:10,x1:10,y0:0,y1:1,yref:'paper',line:{color:'#191919',dash:'dot',width:1.5}}],annotations:[{x:10,y:0.04,yref:'paper',text:'20% 标准线',showarrow:false,xanchor:'left',xshift:4}],legend:{orientation:'h',y:-0.1},plot_bgcolor:'#fff'},CFG)})();
+ {font:FONT,margin:{l:200,r:30,t:36,b:44},title:{text:'通过三道统计门槛的概率（相同曲线只画一次）',x:0,xref:'paper',font:{size:14}},xaxis:{range:[0,30],ticksuffix:'%',gridcolor:'#eee'},shapes:[{type:'line',x0:10,x1:10,y0:0,y1:1,yref:'paper',line:{color:'#191919',dash:'dot',width:1.5}}],annotations:[{x:10,y:0.04,yref:'paper',text:'10% 标准线',showarrow:false,xanchor:'left',xshift:4}],legend:{orientation:'h',y:-0.1},plot_bgcolor:'#fff'},CFG)})();
 
 /* ---------- 6. episodes ---------- */
 const distinct=D.codes.filter(c=>!D.same[c]),es={ep:'2020-02/03',a:'none',b:D.best};
