@@ -15,7 +15,7 @@ inputs:
 report: report.md
 ideas: []
 verdict: >-
-  Exploration, 16 looks, no trial. No combination reaches a 20% chance of passing the formal review (best, trend plus
+  Exploration, 16 looks, no trial. No combination reaches the 10% pre-trial line (DX130) for passing the formal review (best, trend plus
   stress, about 7% at 29 trials). Trend changes the shape of losses (2008, 2022) without proven Sharpe (+0.11, SE 0.17);
   target volatility is a sizing tool; the drawdown tiers are neutral; the VIX over VIX3M stress gate is paid for by
   February-March 2020 and the other 40 episodes sum to a loss, mostly switching cost.

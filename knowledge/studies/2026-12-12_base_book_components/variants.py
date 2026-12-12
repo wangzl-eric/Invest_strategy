@@ -88,6 +88,16 @@ def stress_state(
     return pd.Series(state, index=both.index, dtype=int)
 
 
+def on_calendar(state: pd.Series, calendar: pd.DatetimeIndex) -> pd.Series:
+    """State known at each session: join both calendars, fill forward, then keep the sessions.
+
+    FRED rows are dated when they become usable, so a Friday close sits on a Saturday. Taking the
+    sessions first (``reindex(calendar).ffill()``) would drop it and leave Monday on Thursday's close.
+    """
+    both = state.reindex(calendar.union(state.index)).ffill()
+    return both.reindex(calendar).fillna(0).astype(int)
+
+
 def daily_pass(
     base: pd.DataFrame,
     prices: pd.DataFrame,
@@ -184,13 +194,7 @@ def main(runs_dir: Path) -> None:
     )
     wide = fred.pivot_table(index="date", columns="id", values="value")
     state = stress_state(wide["VIXCLS"], wide["VXVCLS"])
-    stress = (
-        state.reindex(universe.index.union(state.index))
-        .ffill()
-        .reindex(universe.index)
-        .fillna(0)
-        .astype(int)
-    )
+    stress = on_calendar(state, universe.index)
 
     sleeves = {
         n: inverse_vol_sleeve(tradables, t, int(p["vol_window"]))

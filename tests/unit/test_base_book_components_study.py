@@ -104,3 +104,13 @@ def test_pass_probability_matches_the_repo_gates_on_one_path(analyze):
             and minimum_backtest_length(sharpe, 29) <= len(path)
         )
         assert analyze.pass_probability(m, sharpe, 29) == float(expected)
+
+
+def test_friday_close_is_known_on_monday(variants):
+    """A Friday close is usable from Saturday, which is not a session: Monday must show it."""
+    sessions = pd.bdate_range("2020-02-20", "2020-02-27")
+    state = pd.Series([0, 1], index=pd.to_datetime(["2020-02-21", "2020-02-22"]))
+    out = variants.on_calendar(state, sessions)
+    assert out["2020-02-21"] == 0
+    assert out["2020-02-24"] == 1
+    assert out["2020-02-20"] == 0 and len(out) == len(sessions)

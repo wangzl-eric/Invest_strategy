@@ -92,6 +92,9 @@ def boot_index(n: int, seed: int = SEED) -> np.ndarray:
     return idx.reshape(PATHS, -1)[:, :n]
 
 
+LINE = 0.10  # pre-trial pass-probability line, DX130 (owner, 2026-12-13; 0.20 before)
+
+
 def path_moments(ex: np.ndarray, idx: np.ndarray) -> dict:
     """Mean, sd, skew and excess kurtosis of every bootstrap path of centred excess returns."""
     c = ex - ex.mean()
@@ -209,7 +212,7 @@ def main(runs_dir: Path) -> None:
     }
 
     idx = boot_index(len(f))
-    table, need20 = {}, {}
+    table, need = {}, {}
     for c in codes + ["60/40", "SPY"]:
         r = f[c]
         s = statistics(r, rf, spy, legs)
@@ -240,7 +243,7 @@ def main(runs_dir: Path) -> None:
         s["p_pass_observed_13"] = pass_probability(mom, s["sharpe"], N_BEFORE)
         s["p_pass_prior"] = pass_probability(mom, PRIOR_SHARPE, n_after)
         if c in ("T", "TS"):
-            need20[c] = {str(k): sharpe_for(mom, 0.20, k) for k in (N_BEFORE, n_after)}
+            need[c] = {str(k): sharpe_for(mom, LINE, k) for k in (N_BEFORE, n_after)}
         table[c] = s
     t = pd.DataFrame(table).T
     same = {}
@@ -381,7 +384,8 @@ def main(runs_dir: Path) -> None:
             str(k): float(np.sqrt(TD) * _needed(len(f), k))
             for k in (1, N_BEFORE, n_after)
         },
-        "true_sharpe_for_20pct": need20,
+        "pre_trial_line": LINE,
+        "true_sharpe_for_line": need,
         "spy_legs": [[str(a.date()), str(b.date()), d] for a, b, d in legs],
         "pair_tests": {
             f"{b} - {a}": {
