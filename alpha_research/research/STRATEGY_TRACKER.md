@@ -3,6 +3,7 @@
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
+# 2026-12-13: RF-TEAM G121 (researcher afml-etf-meta, theme one-standard) — audit of the gates in use and a PROPOSAL for one standard for signals, switches and books (owner decision pending; no gate, config or recorded verdict changed)
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
 # 2026-12-12: RF-TEAM G105 (researcher ml-lit-basis, theme tail-hedge, owner exception DX112) — IDEA-086's recorded condition test run once: FAIL (+0.49%/month at matched vol in the 27 worst 60/40 months, t 1.47, BH p 0.154); reads, research pack, fail test; card screened-fail
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
@@ -2969,6 +2970,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Owner's word on the proposal: "听研究主管的". DX51 stands: the research lead picks any second screen, at most 3 a week, each a new spec and a new counted trial. Handed to the lead on the scoreboard's Q1 answer line (Notion) and as pain point PP-027 in its log.
 - Files modified: discussion only (this entry, and the status line of the entry above)
 - Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G121: one standard for signals, switches and books, a proposal (researcher afml-etf-meta, theme one-standard)
+- Asked for by the owner (DX126, no double standard). The page folds in DX130 (pre-trial line 10%) and DX131 (the length check follows the evidence tier). What it asks the owner: adopt one standard for all new ideas and withdraw rule A (DX117), or keep today's rules.
+- Audit, read from config, code, git history and both ledgers: 22 recorded screens (21 under set 1, one under set 3), 7 switch tests without rule sets, 10 book reviews (all set 1). 14 places where today's rules disagree or one number means several things.
+- Largest double standard left: a switch that is on or off by coin flip passes the condition test 28% to 61% of the time at one trial, because worst months are compared at equal volatility and a switch that is half the time in cash loses less anyway.
+- Base book: one that behaves like run d8cba4eb with a true Sharpe of 0.5 passes every check of today's review 22% of the time as a documented book (13 trials; 14% with 29) and 7% as a novel one (3% with 29). It does not need a rule of its own; it needs the paper notes of G125. The recorded old book fails under every rule.
+- Re-read of the 29 recorded trials under the proposal, from saved returns: 28 read the same; the recorded PASS duration_carry_ts_idea049 misses the alpha line (t 1.55 against 1.645). No recorded verdict changes.
+- Simulated or re-read only: no screen, review, look or trial was run, and no new market data was pulled.
+- Files: `docs/plans/2026-12-12_one_standard_proposal.md`, `docs/calibration/G121_one_standard{.json,.md,_skill.png,_base_book.png}`, `scripts/{g121_one_standard,g121_one_standard_page}.py`
+- Status: PROPOSAL (waits for the owner's answer)
 
 ### 2026-12-07 — UP-29 / RF-TEAM G74: screen rule set 3, a no-trade band and measured ETF costs (DX95; researcher afml-etf-meta; build, no trial)
 - What: rule set 3 for new screen specs; set 2's gate values unchanged. (1) A no-trade band on every costed book (signal, long-only, baselines, equal-weight long, the DX93 raw-Sharpe line): b = 0.25/n_t; a holding outside the band trades to its edge; books start flat. (2) Each ETF's measured one-way cost (G70 proposal): half the published spread + IBKR tiered fees at design capital / n, floor 2 bp, 5 bp for an ETF missing from the table (listed); futures keep 5 bp. (3) Net results at 2x cost in every set-3 report, not gated.
