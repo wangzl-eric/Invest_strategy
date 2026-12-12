@@ -1,4 +1,7 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
+# 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
+# 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
@@ -3029,6 +3032,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
 - Status: COMPLETE
 
+### 2026-12-12 — RF-TEAM G102: IDEA-088 card and EDA, the option chain as a stress read (recommend close)
+- The owner's idea (theme option-structure): spot moves first and VIX after, so both are late; does the option chain move first? Card IDEA-088, role conditioner on the 60/40 and the base book; eight measures fixed in the plan before any data (ES skew, 30/90 vol ratio, put/call open interest and volume, OTM put volume share; OZB put/call open interest and volume, put skew), z against the trailing year, alarm at z >= 1.5.
+- Result, fall by fall: no measure alarmed before both the -5% spot alarm and the VIX alarm in most of the 10 SPY falls of 10%+ since 2010 (best 4 of 10, ES skew and 30/90 ratio) or before IEF's spot alarm and bond vol in most of the 10 IEF falls (best 5 of 10, a tie); randomly shifted alarms land at 3.5 to 5.2 of 10 (post hoc baseline). The VIX alarm itself came before a 5% SPY fall in 10 of 10 (median 43.5 sessions, by a window rule that flatters any frequent alarm). Skew and put/call measures carry hedging demand VIX does not (skew corr -0.04 with VIX; demand moves skew, corr 0.23, NW t 5.8), but it is not early: skew and put/call OI fall after the peak. The 30/90 ratio is the recorded VIX term gate in another form (corr 0.87 with VIX/VIX3M).
+- Power at the written prior 0.023 (18 crisis months, n_trials 8, d 0.10); no P7 look; the CME history is frozen at 2026-10-23, so a live run would need a paid feed. Recommendation close; the lead decides.
+- Lead decision (2026-12-12 01:10 SGT): close, no spec and no trial; written verbatim in eda.md section 8 and on the card. The card's status stays unvalidated, as for IDEA-085 to 087: the idea checker lets a conditioner card into graveyard only with a *role:* line saying it is still useful, and this one is not. The baseline return curve that REPORT_STYLE (DX113) asks of every result was added: the 60/40 and the base book (a re-read of the recorded run d8cba4eb), with drawdowns and a table; the idea itself has no curve, since it never reached a recorded test.
+- Files: knowledge/reports/IDEAS.md (IDEA-088 + reciprocal edges), alpha_research/research/themes/option-structure/theme.yaml, knowledge/studies/2026-12-12_eda_option_structure/ (plan, build_measures.py, checks.py, run_panels.py, eda.md, data, figures), knowledge/studies/INDEX.md
+- Status: COMPLETE
+
 ### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec
 - DX106 (lead default under DX104, 2026-12-11): a card with role risk from IDEA-063 on needs an EDA before its spec, as alpha and conditioner cards already do (DX42). Tightening only; method cards and other roles stay exempt.
 - The change: `eda_required` in knowledge/shared/eda/gate.py reads the roles from `EDA_ROLES` = alpha, conditioner, risk. It decides `eda check`, the spec-check skill's item 7 and `lead deliverable` at card (EDA plan), eda and spec (lead decision) level.
@@ -4284,6 +4295,55 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Recommendation: close (lead decides). Reopens with more independent bets (non-US futures) or a free live source and a prior above 0.020 from new evidence.
 - Files: `knowledge/studies/2026-12-02_eda_cross_asset_carry/` (eda_plan.md §2c, checks.py, eda.ipynb, eda.md, eda_results.json, wc_report.json, eda_assets/g66_*), `knowledge/reports/IDEAS.md`
 - Status: COMPLETE (EDA level; lead decision pending)
+
+## Base book of documented premia (theme base-book, G101, DX107)
+
+### 2026-12-12 — RF-TEAM G101: base_book_v1 proposal, runner and draft manifest; re-read of the recorded book (researcher ml-lit-basis)
+- **Re-read of a recorded run (no new trial):** rp_trend_book_v1 runs d8cba4eb / cc1feaca against 60/40, 2005-09 to 2025-03.
+  The book ran at 2.5% vol (the gate held half in cash): Sharpe 0.52 vs 0.60, max drawdown -7.0% vs -32.6%, monthly skew
+  +0.24 vs -0.61, SPY beta 0.02 vs 0.54. Both scaled to a 10% max drawdown they earn the same over cash (1.86% vs 1.95%
+  a year); the book's edge is the shape of its losses (2008-09 +7.7% vs -9.3% at the line), not return. Its max
+  drawdown is one 8-session cluster (6-18 March 2020). Sharpe difference -0.08, SE 0.28 (Memmel, daily), t -0.30.
+  Split by the recorded review's walk-forward: before its out-of-sample span Sharpe 0.75 vs 0.44; inside it
+  (2013-06-28 to 2025-03-24) 0.34 vs 0.74. The figure now has the table beside it and the split shaded (REPORT_STYLE).
+- **Recount before the report:** the owner note's first draft gave the Sharpe difference SE 0.30, t -0.27, which no method
+  reproduces. The re-read script now computes the test: Memmel on daily excess returns 0.28 (t -0.30, correlation 0.25),
+  monthly 0.25, stationary bootstrap 0.23. The note is corrected; option B's posterior goes from 0.86 to 0.85; no reading
+  changes.
+- **Proposal** (thesis first, DX16): five recorded asset-class sleeves + trend (Hurst, Ooi & Pedersen 2017, 1/3/12-month
+  signs, long and short) + duration carry (the recorded PASS duration_carry_ts_idea049, unchanged); ERC across the seven
+  sleeves. Left out with reasons: IDEA-067 futures carry (DX40 research-only, CME frozen 2026-10-23), value, defensive,
+  FX, credit/equity carry, volatility premium.
+- **Target-vol rule written before it is applied:** 10% / the 95th-percentile max-drawdown-to-vol ratio, larger of a
+  stationary bootstrap and a normal walk at the book's Sharpe; prior (Sharpe 0.5) gives 2.16%, manifest vol_target 2.1%;
+  after the review it may only tighten. The 95% level is the owner's.
+- **Runner + tests:** alpha_research/backtests/runners/base_book.py; 10 synthetic tests (carry scores equal the recorded
+  signal function; no look-ahead). Draft manifest pool/base_book_v1 (gate_rules 2, n_trials 13 itemised, novel).
+- **Owner note:** book-level gate rule options A/B/C with the recorded numbers (rule set 2 fails a premia book on DSR and
+  minimum backtest length by construction: 43 years needed).
+- Files: alpha_research/research/strategies/base_book_v1/{proposal.md, gate_rule_note.md, reread/},
+  alpha_research/research/pool/base_book_v1/manifest.yaml, alpha_research/backtests/runners/base_book.py,
+  tests/unit/test_base_book_runner.py
+- Status: COMPLETE (G101 study and proposal; full unit suite 2691 passed). The review run has not been made: it waits for the owner's book-level gate rule and a slot from the lead.
+
+### 2026-12-13 — RF-TEAM G101/G114: the re-read charts and the proposal corrected before the merge (researcher ml-lit-basis)
+- **Re-read (no new trial):** SPY buy and hold added; the 60/40 and SPY now bear the book's costs (IBKR Tiered + 5 bp on
+  USD 100k), which takes 2.2 bp a year from the 60/40 (Sharpe 0.602 -> 0.599; return over cash at the 10% line 1.95% ->
+  1.94%; no reading changes). One chart per common scale, 10% max drawdown and 10% volatility, each with its table, axes in
+  words, the assumptions and a provenance table. At the 10% line: book 1.86%, 60/40 1.94%, SPY 1.73% a year over cash.
+  At 10% volatility the book would need 4.0 times its size, 4.3 times its capital at the peak: a comparison only.
+- **Proposal:** the thesis names the two kinds of "everything falls" as two conditions with two proxies (a dash for cash,
+  `vol_spike`; a rate or inflation shock, `rates_rising`), in the draft manifest too (outside the spec hash, 9f999b18 unchanged).
+  **Left out of the first version and added:** our own tests of the two new sleeves. Three trend screens FAIL (2026-10-24,
+  none beat equal weight); the carry PASS was followed by a no-go at its adversarial review (2026-11-01: timing IC 0.043,
+  t 0.74; second half of the sample 0.04).
+- **Gate note, three corrections after the owner chose A (DX117):** the recorded book's gate verdict was KILL (out-of-sample
+  over full-window Sharpe 0.48 against 0.5); line 4 cannot fail at 2.1% volatility and cash pays part of line 3; "cannot
+  pass in twenty years" is "almost never" (DSR about nine times in a hundred at a true Sharpe of 0.5 with 13 trials).
+  Line 3 still fails for the recorded book.
+- Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
+  alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
+- Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
 
 ## Futures premia (theme futures-premia, G61, DX90-DX92)
 
