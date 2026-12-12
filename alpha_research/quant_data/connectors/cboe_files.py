@@ -2,14 +2,14 @@
 
 This module has no network code.
 
-Index files, one per index, named ``<SYMBOL>_History.csv``. The VIX historical data page
-(https://www.cboe.com/tradable_products/vix/vix_historical_data/, read 2026-12-12) links
-https://cdn-api.cboe.com/api/global/us_indices/daily_prices/{VIX,VIX9D,VVIX}_History.csv ("1990 to present" for
-VIX). No page read shows the SKEW link: ASSUMED to follow the same pattern, find it on Cboe's SKEW page. Drop
-VIX_History.csv too: the verifier checks it against FRED's VIXCLS in our lake, and the VIX futures against it.
-Layout: not stated on any page read. ASSUMED: a header row starting with ``DATE`` (searched for, so a preamble is
-fine), then either OPEN, HIGH, LOW, CLOSE or a single value column (read as the close); dates ``MM/DD/YYYY`` or
-``YYYY-MM-DD``.
+Index files, one per index, named ``<SYMBOL>_History.csv``, from
+https://cdn-api.cboe.com/api/global/us_indices/daily_prices/<SYMBOL>_History.csv. The VIX historical data page
+(https://www.cboe.com/tradable_products/vix/vix_historical_data/, read 2026-12-12) links VIX, VIX9D and VVIX ("1990 to
+present" for VIX); no page read shows a SKEW link, but the same address serves it. Drop VIX_History.csv too: the
+verifier checks it against FRED's VIXCLS in our lake, and the VIX futures against it.
+Layout, confirmed on the files of 2026-12-12: VIX and VIX9D have DATE, OPEN, HIGH, LOW, CLOSE; VVIX and SKEW have DATE
+and one value column, read as the close; dates are ``MM/DD/YYYY``. The reader also takes a preamble above the header
+and ``YYYY-MM-DD`` dates.
 
 VIX futures, one file per contract, read on 2026-12-12 (G117) from the CFE historical data page
 (https://www.cboe.com/markets/us/futures/market-statistics/historical-data/futures): its script lists every contract

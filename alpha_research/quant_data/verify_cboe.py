@@ -34,7 +34,7 @@ beyond three samples:
       pysystemtrade VIX prices of the same contracts (end-of-day snapshots, not settles, so the level can only
       WARN): median gap <= 1 tick and p95 <= 4 PASS; monthly return correlation >= 0.99 PASS, else WARN.
 
-Thresholds were fixed on 2026-12-12, before any file was seen; changing one is a new decision, not a fix.
+The other thresholds (G106) were fixed on 2026-12-12 before any file was seen. Changing one is a new decision, not a fix.
 
 Usage:
   python -m alpha_research.quant_data.verify_cboe [--out DIR] [--no-record]
