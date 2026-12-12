@@ -692,6 +692,8 @@ def round_trips(ctx) -> pd.DataFrame:
         i, j = ctx.pos[s.on], ctx.pos[s.off]
         full = comp.loc[cal[i + 1] : cal[j]]
         main = float((1 + full).prod() - 1)
+        path = (1 + full).cumprod() - 1
+        low = path.idxmin() if path.min() < 0 else s.on
 
         def open_to_open(p: int, q: int) -> float:
             mid = comp.loc[cal[p + 1] : cal[q - 1]] if q - 1 >= p + 1 else comp.iloc[:0]
@@ -712,6 +714,9 @@ def round_trips(ctx) -> pd.DataFrame:
                 "sessions": s.sessions,
                 "vix_max": e.loc[s.on, "vix_max"],
                 "gross": -main,
+                "low": min(0.0, float(path.min())),
+                "low_on": low,
+                "low_to_off": j - ctx.pos[low],
                 "gross_a": -a,
                 "gross_b": -b,
                 "cost_1x": 2 * COST_BP / 1e4,
@@ -1136,38 +1141,80 @@ def panels(ctx) -> dict:
     }
 
 
+def day_means(ctx) -> dict:
+    """The two means whose difference is the slope of each daily look, on the recorded sample (bp a day)."""
+    score = blank(ctx, 1.0 - ctx.out.astype(float), known_spans(ctx)["2020-03"], 1)
+    out = {}
+    for name, r in (
+        ("P7-2", ctx.comp),
+        ("P7-3", ctx.book.contrib.reindex(ctx.win)),
+    ):
+        nxt = forward_returns(cut(r, TRAIN).to_frame("r"), 1)["r"]
+        d = pd.concat([cut(score, TRAIN).rename("s"), nxt], axis=1).dropna()
+        g = d.groupby("s")["r"]
+        out[name] = {
+            "in_bp": _f(1e4 * g.mean()[1.0], 2),
+            "out_bp": _f(1e4 * g.mean()[0.0], 2),
+            "days_in": int(g.size()[1.0]),
+            "days_out": int(g.size()[0.0]),
+        }
+    return out
+
+
+def book_lows(ctx) -> dict:
+    """Per round trip: the most the four funds had cost the base book at any close while the gate was out (NAV)."""
+    c = cut(ctx.book.contrib.reindex(ctx.win), TRAIN)
+    out = {}
+    for s in ctx.sp[ctx.sp["on"] <= TRAIN].itertuples():
+        r = c.iloc[ctx.pos[s.on] + 1 : ctx.pos[s.off] + 1]
+        out[s.on] = min(0.0, float(((1 + r).cumprod() - 1).min()))
+    return out
+
+
+def payoff_summary(d: pd.DataFrame) -> dict:
+    """What a set of round trips paid, per unit of the four funds and on the base book."""
+    win, loss = d[d["gross"] > 0], d[d["gross"] <= 0]
+    keep = ["gross", "gross_a", "gross_b", "net_1x", "net_3x", "net_range"]
+    return {
+        "round_trips": int(len(d)),
+        "whipsaws": int(d["whipsaw"].sum()),
+        "wins": int(len(win)),
+        "mean_win": _f(win["gross"].mean(), 5),
+        "losses": int(len(loss)),
+        "mean_loss": _f(loss["gross"].mean(), 5),
+        **{f"mean_{c}": _f(d[c].mean(), 5) for c in keep},
+        "median_gross": _f(d["gross"].median(), 5),
+        "sum_gross": _f(d["gross"].sum(), 4),
+        "break_even_one_way_bp": _f(1e4 * d["gross"].mean() / 2, 1),
+        "best": _f(d["gross"].max(), 4),
+        "worst": _f(d["gross"].min(), 4),
+        "book_sum_gross": _f(d["book"].sum(), 5),
+        "book_sum_cost_1x": _f(d["book_cost_1x"].sum(), 5),
+        "book_sum_cost_3x": _f(3 * d["book_cost_1x"].sum(), 5),
+    }
+
+
 def looks_display(ctx) -> dict:
     """Everything shown with the looks (no claim attached, plan §4). Reads the recorded looks; runs none."""
     t = round_trips(ctx)
-    ex20 = t[~t["discovery"]]
-    keep = ["gross", "gross_a", "gross_b", "net_1x", "net_3x", "net_range"]
-    summary = {
-        name: {
-            "round_trips": int(len(d)),
-            "whipsaws": int(d["whipsaw"].sum()),
-            "share_gross_negative": _f((d["gross"] < 0).mean(), 2),
-            **{f"mean_{c}": _f(d[c].mean(), 5) for c in keep},
-            "median_gross": _f(d["gross"].median(), 5),
-            "sum_gross": _f(d["gross"].sum(), 4),
-            "break_even_one_way_bp": _f(1e4 * d["gross"].mean() / 2, 1),
-            "best": _f(d["gross"].max(), 4),
-            "worst": _f(d["gross"].min(), 4),
-        }
-        for name, d in (("without 2020-03", ex20), ("with 2020-03", t))
+    p3 = out_paths(ctx, ctx.book.contrib.reindex(ctx.win)).set_index("on")["payoff"]
+    w = ctx.book.weights[GATED].sum(axis=1)
+    t["book"] = t["on"].map(p3)
+    t["book_low"] = t["on"].map(book_lows(ctx))
+    t["book_weight"] = t["on"].map(w)
+    t["book_cost_1x"] = COST_BP / 1e4 * (t["on"].map(w) + t["off"].map(w))
+    gfc = t["on"].isin(_spans_on(ctx, "2008-09"))
+    samples = {
+        "without 2020-03": t[~t["discovery"]],
+        "with 2020-03": t,
+        "without 2020-03 and 2008-09": t[~t["discovery"] & ~gfc],
     }
-    bundles = {
-        k: {kk: vv for kk, vv in run_bundle(ctx, k).items()}
-        for k in ("P7-1", "P7-2", "P7-3")
-    }
-    p3 = out_paths(ctx, ctx.book.contrib.reindex(ctx.win))
     return {
         "after_gate_on": after_gate_on(ctx),
-        "round_trip_summary": summary,
+        "day_means": day_means(ctx),
+        "round_trip_summary": {k: payoff_summary(d) for k, d in samples.items()},
         "round_trips": json.loads(t.to_json(orient="records", date_format="iso")),
-        "book_payoff_by_episode": json.loads(
-            p3.to_json(orient="records", date_format="iso")
-        ),
-        "bundles": bundles,
+        "bundles": {k: run_bundle(ctx, k) for k in ("P7-1", "P7-2", "P7-3")},
     }
 
 
