@@ -84,9 +84,9 @@ lower the pass probability of that test, which §6 already puts near the line.
   - *A new ETF* enters once it has 126 daily returns; until then the other ETFs of its sleeve carry its weight, and no
     month is skipped. This is the allocator as repaired by goal G126 (added here on 2026-12-13, before any data run; the
     recorded book skipped 18 monthly rebalances instead). The EDA waits until that repair is merged.
-- **Its size:** $k_t = 2.1\% / \hat\sigma_t$, where $\hat\sigma_t$ is the volatility of the unscaled core over the last 252
+- **Its size:** $k_t = 0.021 / \hat\sigma_t$, where $\hat\sigma_t$ is the volatility of the unscaled core over the last 252
   sessions. Twice the volatility, half the book.
-- **A normal month:** $N = 2.1\% / \sqrt{12} = 0.61\%$ of the book's value.
+- **A normal month:** $N = 0.021 / \sqrt{12} = 0.0061$, so 0.61% of the book's value.
 - **Fall and share won back,** inside the month from one rebalance to the next, on the core's own value $V$:
   $$F_t = 1 - \frac{V_{low}}{V_{high}}, \qquad R_t = \frac{V_t - V_{low}}{V_{high} - V_{low}} ,$$
   with $V_{high}$ and $V_{low}$ the ends of the deepest fall inside the month. $R$ is 0 at the low and 1 back at the
