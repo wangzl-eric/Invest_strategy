@@ -6,10 +6,12 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
 | [EDA: ETF distribution-yield carry within asset class (IDEA-083)](2026-12-09_eda_etf_yield_carry/) | 2026-12-09 | complete | 2025-09-30 | [eda.md](2026-12-09_eda_etf_yield_carry/eda.md) | [IDEA-083](../reports/IDEAS.md#idea-083) |
+| [EDA: IDEA-084 insider buying breadth by industry, on US sector and industry ETFs](2026-12-09_eda_idea084_insider_buying_by_industry/) | 2026-12-09 | complete | 2025-09-30 | [eda.md](2026-12-09_eda_idea084_insider_buying_by_industry/eda.md) | [IDEA-084](../reports/IDEAS.md#idea-084) |
 | [EDA: IDEA-079 implied-vol carry on E-mini S&P options](2026-12-08_eda_idea079_iv_carry/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea079_iv_carry/eda.md) | [IDEA-079](../reports/IDEAS.md#idea-079) |
 | [EDA: IDEA-080 Treasury variance risk premium on OZB options](2026-12-08_eda_idea080_treasury_vrp/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea080_treasury_vrp/eda.md) | [IDEA-080](../reports/IDEAS.md#idea-080) |
 | [EDA: IDEA-081 front-against-back implied-vol calendar on E-mini S&P options](2026-12-08_eda_idea081_iv_calendar/) | 2026-12-08 | complete | 2025-09-30 | [eda.md](2026-12-08_eda_idea081_iv_calendar/eda.md) | [IDEA-081](../reports/IDEAS.md#idea-081) |
@@ -44,6 +46,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: the option chain as a stress read before spot and VIX (IDEA-088)
+
+`2026-12-12_eda_option_structure` · complete · data to 2025-09-30
+
+- **Question**: Do the ES and OZB option chains (skew, put/call open interest and volume, out-of-the-money put share, the 30/90 vol ratio) alarm before the spot fall and before VIX, fall by fall since 2010, and is that more than VIX and realized vol already say?
+- **Verdict**: close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior
+- **Next step**: closed by the lead on 2026-12-12 (lead decision close, eda.md section 8); no spec and no trial
+
+| Input | From | Check |
+|---|---|---|
+| ES options chain (parents ES, EW, EW1, EW2, EW4; open interest, cleared volume) | lake `databento/options_chain/cme_es/1d` | signed-off — the E-mini option chain from 2010-06, signed off with WP-1.2; the EW parents are read through the same reader |
+| OZB options chain (open interest, cleared volume) | lake `databento/options_chain/cme_ozb/1d` | signed-off — signed off by the owner 2026-12-08 as WARN (DATA-4, |
+| WP-1.2 implied-vol features of the E-mini (skew_30, atm_iv_30, atm_iv_90) and per-expiry forwards | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off E-mini chain (WP-1.2); no sign-off of its own; iv_expiry gives the forwards |
+| VIXCLS and VXVCLS (read PIT) | lake `fred/macro/global/native` | signed-off |
+| SPY and IEF daily bars (adjusted closes) | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 
@@ -100,6 +118,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | yfinance ETF daily bars (as traded, total-return index) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | yfinance ETF corporate actions (dividends, capital gains, splits) | lake `yfinance/corporate_actions/etf_us/1d` | signed-off |
 | FRED DGS10 and DTWEXBGS (PIT) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: IDEA-084 insider buying breadth by industry, on US sector and industry ETFs
+
+`2026-12-09_eda_idea084_insider_buying_by_industry` · complete · data to 2025-09-30
+
+- **Question**: Does the IDEA-084 mechanism hold up in the data, link by link?
+- **Verdict**: close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); 23 US equity ETFs give N_eff 2.4, power 0.175 < 0.20, no look run
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-12, eda.md section 8), no second attempt; card moved to graveyard; what would reopen it is in the close memo (alpha_research/research/themes/alt-data/close_memo_IDEA-084.md)
+
+| Input | From | Check |
+|---|---|---|
+| SEC insider transactions (Forms 3, 4, 5 as filed) and each issuer's SIC code | lake `official/positions/sec_insider/native` | signed-off |
+| 23 US sector and industry ETFs and SPY, daily total returns | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## EDA: IDEA-079 implied-vol carry on E-mini S&P options
 
