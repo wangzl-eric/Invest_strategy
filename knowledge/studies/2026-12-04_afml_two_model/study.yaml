@@ -3,7 +3,7 @@
 # 2026-12-06: stage C read once (look 27); report.md and the DX79 page in; next_step updated.
 # 2026-12-06: the four BE item-3 items read once (looks 28-30, plan s.12 BH, BI); next_step updated.
 # 2026-12-06: the seen data 2022-01..2025-09 read once (looks 31-33, plan s.12 BJ, report.md section 8); next_step updated.
-# 2026-12-13: G123 (researcher etf-pairs-rv): the futures carry of six commodity ETFs was empty on Fridays in looks 23-33; counted in reread_g123.md, nothing re-run.
+# 2026-12-13: G123 (researcher etf-pairs-rv): the futures carry of six commodity ETFs was empty on Fridays in looks 23-33 (1.3% of all predictions); counted in reread_g123.md, nothing re-run.
 id: 2026-12-04_afml_two_model
 date: 2026-12-04
 title: "Two-model ML on 104 core ETFs: direction and bet size"

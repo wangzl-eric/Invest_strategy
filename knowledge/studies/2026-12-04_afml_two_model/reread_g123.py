@@ -1,6 +1,6 @@
 # 2026-12-13: created by researcher etf-pairs-rv (lead goal G123). Counts the cells of one input that were missing on
 # Fridays in the recorded runs. No label, no return, no model fit, no look; features_b.py stays as run.
-"""On which days did the models see the futures carry of the commodity ETFs?
+"""How many of the study's daily predictions were made without the futures carry of the commodity ETFs?
 
     PYTHONPATH=. python knowledge/studies/2026-12-04_afml_two_model/reread_g123.py
 
@@ -16,7 +16,6 @@ import json
 import base  # first: it puts the G49 and G52 study folders on the path
 import features_b
 import loader
-import numpy as np
 import pandas as pd
 
 # PPLT and PALL had no contract spec on 2026-12-04, so the recorded runs had no curve for them
@@ -27,55 +26,46 @@ WINDOWS = {
 }
 
 
-def cells(start: str, clock: str) -> pd.DataFrame:
-    """One row per ETF, field and session on which a curve value was known: was the cell empty?"""
-    tr = loader.bars(clock, ETFS)
-    cal = tr.index
-    week = cal.to_period("W")
-    week_last = np.append(week[1:] != week[:-1], True)
-    rows = []
-    for etf in ETFS:
+def sampled(start: str, clock: str) -> pd.DataFrame:
+    """The plan's counting rule (presence only): a price that day and 252 earlier ones."""
+    have = loader.bars(clock, list(base.feats.peer_classes())).notna()
+    on = have & (have.cumsum().shift(1, fill_value=0) >= base.HISTORY)
+    return on.loc[start:]
+
+
+def cells(on: pd.DataFrame, field: str, clock: str) -> pd.DataFrame:
+    """One row per ETF and sampled session on which a curve value was known: was the cell empty?"""
+    cal, rows = on.index, []
+    for etf in ETFS if field == "carry" else features_b.SPREAD12:
         root = features_b.ROOTS[etf]
-        curve = loader.wide(
-            clock, "futures_curve", [root], "2010-01-01", ("carry", "slope")
-        )
-        for field in ("carry", "slope"):
-            if field == "slope" and etf not in features_b.SPREAD12:
-                continue
-            x = curve[field][root]
-            known = x.reindex(cal.union(x.index)).ffill(limit=10).reindex(cal).notna()
-            live = (cal >= pd.Timestamp(start)) & (known & tr[etf].notna()).to_numpy()
-            rows.append(
-                pd.DataFrame(
-                    {
-                        "field": field,
-                        "day": cal[live].day_name(),
-                        "week_last": week_last[live],
-                        "empty": x.reindex(cal).isna().to_numpy()[live],
-                    }
-                )
-            )
+        x = loader.wide(clock, "futures_curve", [root], "2010-01-01", (field,))[field][
+            root
+        ]
+        known = x.reindex(cal.union(x.index)).ffill(limit=10).reindex(cal).notna()
+        live = (known & on[etf]).to_numpy()
+        empty = x.reindex(cal).isna().to_numpy()[live]
+        rows.append(pd.DataFrame({"day": cal[live].day_name(), "empty": empty}))
     return pd.concat(rows)
 
 
 def main() -> None:
-    out = {
-        "what": "count of missing input cells; no label, return or model is read",
-        "etfs": ETFS,
-        "of_etfs_in_the_study": 104,
-    }
+    out = {"what": "count of missing input cells; no label, return or model is read"}
     for label, (start, clock) in WINDOWS.items():
-        out[label] = {}
-        for field, x in cells(start, clock).groupby("field"):
+        on = sampled(start, clock)
+        total = int(on.to_numpy().sum())
+        out[label] = {"etfs": on.shape[1], "predictions": total, "with_a_curve": ETFS}
+        for field in ("carry", "slope"):
+            x = cells(on, field, clock)
             out[label][field] = {
-                "cells": int(len(x)),
+                "known": int(len(x)),
+                "empty": int(x["empty"].sum()),
                 "empty_share": round(float(x["empty"].mean()), 4),
                 "empty_share_by_day": x.groupby("day")["empty"]
                 .mean()
                 .round(4)
                 .to_dict(),
-                "empty_share_at_the_week_s_last_close": round(
-                    float(x.loc[x["week_last"], "empty"].mean()), 4
+                "empty_share_of_all_predictions": round(
+                    float(x["empty"].sum() / total), 4
                 ),
             }
     (base.HERE / "data" / "reread_g123.json").write_text(
