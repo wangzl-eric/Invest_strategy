@@ -1,0 +1,272 @@
+[
+  {
+    "check": "who_abnormal_volume",
+    "link": "who",
+    "implication": "Holders trade for cash when the gate turns on",
+    "refuted_if": "median ratio < 1.2",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "median_ratio": 1.3,
+      "quartiles": "1.13 to 1.58",
+      "median_all_other_days": 1.13,
+      "episodes": 38
+    },
+    "note": "a volume jump has a buyer for every seller: weak evidence of forced selling",
+    "error": null,
+    "seconds": 0.3
+  },
+  {
+    "check": "who_weight_at_stake",
+    "link": "who",
+    "implication": "The base book still holds these sleeves when the gate turns on",
+    "refuted_if": "median weight < 10% of NAV",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_weight": 0.193,
+      "quartiles": "0.032 to 0.281",
+      "median_all_days": 0.227,
+      "share_under_5pct": 0.28,
+      "episodes": 40
+    },
+    "note": "effective weights of the recorded run, after its own trend gate; the run ends 2025-03-25",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "pressure_vol_rises",
+    "link": "pressure",
+    "implication": "Volatility of the four ETFs rises after the gate turns on",
+    "refuted_if": "median ratio < 1.2",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "median_ratio": 0.91,
+      "quartiles": "0.66 to 1.34",
+      "median_all_other_days": 0.85,
+      "episodes": 31
+    },
+    "note": "volatility only, training period; no mean return is read here",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "trace_signal_order",
+    "link": "trace",
+    "implication": "The inversion is the earliest of the signals a daily book could use",
+    "refuted_if": "gate-on no later than VIX 30 in under half of the episodes that reached VIX 30",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_first_or_tied_vs_vix30": 0.53,
+      "episodes_with_vix30": 19,
+      "share_first_or_tied_vs_realised_vol": 1.0,
+      "episodes_with_realised_vol_stress": 5,
+      "trend_gate_level_at_on_median": 0.33,
+      "episodes_trend_gate_already_zero": 8,
+      "episodes": 41
+    },
+    "note": "looked for from the first inverted close to the re-entry row",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "trace_round_trips",
+    "link": "trace",
+    "implication": "The gate trades only in stress",
+    "refuted_if": "> 6 round trips a year, or out > 25% of sessions",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "round_trips": 41,
+      "years": 17.8,
+      "a_year": 2.31,
+      "share_of_sessions_out": 0.137,
+      "sessions_out_median": 10.0,
+      "sessions_out_max": 77,
+      "out_again_within_10_sessions": 8
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_rates_rising",
+    "link": "failure:rates_rising",
+    "implication": "A slow rate shock does not invert the VIX curve, so the gate stays in",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "2013_may_sep_gate_on": 0,
+      "2013_may_sep_out": "0 of 106 sessions",
+      "2022_gate_on": 3,
+      "2022_out": "26 of 251 sessions",
+      "rates_rising_sessions_out_share": 0.07,
+      "all_sessions_out_share": 0.137
+    },
+    "note": "signal only",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_v_shaped_scare",
+    "link": "failure:V-shaped scare",
+    "implication": "Many alarms are short scares that end before anyone is forced to sell",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "episodes_vix_never_30": 22,
+      "share": 0.54,
+      "episodes_vix_40_or_more": 9,
+      "episodes": 41
+    },
+    "note": "known only afterwards, so it cannot be used at the gate-on row",
+    "error": null,
+    "seconds": 0.03
+  },
+  {
+    "check": "fail_no_warning",
+    "link": "failure:vol_spike",
+    "implication": "In a jump the loss is already taken when the second inverted close prints",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_vix_peak_already_seen": 0.44,
+      "composite_before_median": -0.0081,
+      "composite_before_worst": -0.0531,
+      "spy_before_median": -0.0497,
+      "share_of_gate_on_rows_in_vol_spike": 0.54,
+      "episodes": 41
+    },
+    "note": "returns from the 21-session high to the close of the gate-on row, all before the trade",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "fail_policy_backstop",
+    "link": "failure:qe_expanding",
+    "implication": "A backstop ends the run while the gate is still out",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "sessions_vix_peak_to_reentry_median": 7.0,
+      "quartiles": "6 to 13",
+      "out_sessions_in_qe": 0.44,
+      "all_sessions_in_qe": 0.37
+    },
+    "note": "signal only; the price missed is in the round trips of P7-2",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "coverage",
+    "link": "failure:coverage",
+    "implication": "The inputs cover the window and row t shows the close of t-1",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "window": "2007-12-20 to 2025-09-30",
+      "sessions": 4472,
+      "sessions_to_2021": 3533,
+      "first_price": "LQD 2002-07-30, HYG 2007-04-11, EMB 2007-12-19, TIP 2003-12-05",
+      "last_price": "2025-09-30",
+      "dtb3": "2002-01-03 to 2025-09-30",
+      "vix_missing": 0,
+      "vix3m_missing": 0,
+      "ties": 1,
+      "inverted_closes": 464,
+      "row_t_shows_the_last_close_before_t": true,
+      "rows_showing_a_holiday_vix": 26,
+      "rows_showing_a_holiday_vix3m": 0,
+      "gate_sessions_that_move_without_holiday_values": 0,
+      "datasets": "yfinance/bars/etf_us/1d WARN; fred/macro/global/native WARN"
+    },
+    "note": "FRED carries a VIX value, and no VIX3M, on some exchange holidays since 2022; the next session shows it",
+    "error": null,
+    "seconds": 0.03
+  },
+  {
+    "check": "filter_counts",
+    "link": "failure:filter_counts",
+    "implication": "The count of trades against the fixed filter (the rule does not change)",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "in1_out3": "81 trips, 15.3% out",
+      "in1_out5": "69 trips, 18.7% out",
+      "in1_out10": "55 trips, 25.5% out",
+      "in2_out3": "46 trips, 11.1% out",
+      "in2_out5": "41 trips, 13.7% out",
+      "in2_out10": "34 trips, 19.0% out",
+      "in3_out3": "29 trips, 8.9% out",
+      "in3_out5": "27 trips, 10.7% out",
+      "in3_out10": "24 trips, 14.6% out"
+    },
+    "note": "counts only",
+    "error": null,
+    "seconds": 0.04
+  },
+  {
+    "check": "cost_per_round_trip",
+    "link": "failure:cost_per_round_trip",
+    "implication": "What a round trip costs",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "one_way_bp": "LQD 2, HYG 2, EMB 2, TIP 2",
+      "cost_table": "etf_screen_costs_20261207.csv",
+      "round_trip_bp_1x": 4.0,
+      "round_trip_bp_3x": 12.0,
+      "range_multiple_on_trade_days_median": 1.3,
+      "round_trip_bp_range_scaled_median": 5.4,
+      "round_trip_bp_range_scaled_max": 14.0,
+      "round_trip_bp_range_scaled_2020_03": 9.4,
+      "yearly_bp_of_the_sleeves_3x": 27.7
+    },
+    "note": "per unit of the four sleeves; two one-way trades",
+    "error": null,
+    "seconds": 0.15
+  },
+  {
+    "check": "power_measured",
+    "link": "failure:power_measured",
+    "implication": "Pass probability at the unit of analysis (crisis months)",
+    "refuted_if": "under 0.20",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "crisis_months": 22,
+      "episodes_of_months": 15,
+      "months_with_the_gate_out": 13,
+      "pass_at_prior_k4": 0.108,
+      "pass_averaged_k4": 0.137,
+      "pass_at_prior_k5": 0.092,
+      "pass_averaged_k5": 0.12,
+      "prior_d": 0.2
+    },
+    "note": "fixed formula of plan \u00a76; months inside one episode are not independent, so this is an upper reading",
+    "error": null,
+    "seconds": 0.78
+  }
+]
