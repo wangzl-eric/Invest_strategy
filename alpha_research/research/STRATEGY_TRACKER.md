@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
@@ -3718,6 +3719,29 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   lead's charter, researcher rules, roster and theme files live outside the repo; backups were kept.
 - Status: COMPLETE
 ## Alternative data (theme alt-data, G89, DX101)
+
+### 2026-12-12 — RF-TEAM G90 (researcher event-flows): IDEA-084 EDA on the signed-off SEC insider data; recommend close, no P7 look
+- Data first: the owner's "签收" (DX116, WARN) was recorded in the data ledger (`--by user`, e1da5a1) before any SEC row was
+  read for this card. Filings and prices to 2025-09-30; the plan (953597f) is unchanged.
+- The 15 planned checks (f23649e) and the panels P1/P4/P5/P8 with the screen's baseline books: officers and directors file 80%
+  of purchases (holds); industries differ 2.6x as much as chance in how broadly insiders buy (holds); buying rises after the
+  industry falls, within-ETF rank correlation −0.32 (holds); sales are routine (holds); not momentum (−0.22) or reversal
+  (+0.08) renamed (holds); P share 11.8% of Form 4 rows (undecided, the plan expected under 10%).
+- Power, the plan's run rule: the 23 US equity ETFs give 2.4 effective bets, so the read is the equity12 table of rule set 3
+  at the card's written prior (IC 0.03, 6 trials) = 0.175, under 0.20. No P7 look was run; the signal ledger has no row for
+  the card. The miss is thin (an IC of 0.031 would read 0.199), but the prior was not moved after the fact.
+- Post hoc, marked so in `eda_results.json` and eda.md: 56% of the score's variation is each ETF's own average rank (KBE and
+  XLF in the top third every month, SMH in the bottom third 86% of months), so the score is mostly a standing sector tilt
+  and the 2.6x clustering is largely permanent; with the common market move removed the ETFs still give 9.1 bets, so the
+  power table would not change.
+- Recommendation: close (the lead decides, eda.md section 8). If the lead wants a second attempt, it is a new plan scoring
+  each industry's buying against its own usual level, with the expected effect taken from published evidence first. Observed,
+  not tested: buying peaks in crises (3 months before the 2009 low, in the month of the 2020 low); 45% of sale events since
+  2023 were pre-scheduled 10b5-1 trades against 4% of purchases.
+- Files: `knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/{eda.md,eda_results.json,panels.json,figures/,checks.py,study.yaml}`,
+  `tests/unit/test_eda_idea084_checks.py` (22 tests), `knowledge/reports/IDEAS.md` (IDEA-084 `*eda:*` and `blocked by` lines),
+  `knowledge/studies/INDEX.md`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`.
+- Status: COMPLETE (the lead's decision on the recommendation is open)
 
 ### 2026-12-12 — RF-TEAM G90 preparation (researcher event-flows): IDEA-084 EDA checks.py, tested on synthetic data; waits for the data sign-off
 - What: while the owner's sign-off of the SEC insider data is pending, wrote the EDA's `checks.py` on the plan committed before any data (953597f, unchanged): one `@eda_check` per row of the plan (12 descriptive rows and the three P7 looks), the score builder (buying and selling breadth by group at month-end sessions, from Form 4 originals by officers or directors, filed by the session before t, at least 10 active issuers), the standard panels P1/P4/P5/P8, the baseline books a screen would judge the card against (equal weight, inverse volatility, 12-1 momentum top third, and SPY: value and drawdown curves with the train end marked, CAGR, Sharpe, max drawdown, Calmar, skew, beta, worst month; display only, as REPORT_STYLE asks of an EDA-stage card, the idea's own curve comes with its recorded test), three figures, and the plan's run rule for the looks (only if the power read at the measured breadth reaches 0.20; a look is run once). Nine readings of the plan where its words leave a choice are fixed in the file's header before the EDA run; none changes a definition, threshold or look.

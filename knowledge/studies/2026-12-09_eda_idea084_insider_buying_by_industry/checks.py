@@ -780,7 +780,7 @@ def selling_is_routine(ctx):
 @eda_check(
     link="returns",
     implication="The score is not one-month reversal or 12-1 momentum renamed (redundancy)",
-    refuted_if="either |rho| > 0.7 (then the card is the baseline renamed: recommend close or narrow)",
+    refuted_if="either correlation over 0.7 in size (then the card is the baseline renamed: recommend close or narrow)",
 )
 def not_reversal_not_momentum(ctx):
     rho_rev = pooled_rank_corr(ctx.score, ctx.rev)
@@ -792,13 +792,19 @@ def not_reversal_not_momentum(ctx):
     worst = max(abs(rho_rev), abs(rho_mom))
     if worst > 0.7:
         return Outcome(
-            "refuted", nums, f"|rho| {worst:.2f} > 0.7: the score is a baseline renamed"
+            "refuted",
+            nums,
+            f"a correlation of {worst:.2f} in size, over 0.7: the score is a baseline renamed",
         )
     if worst <= 0.5:
         return Outcome(
-            "holds", nums, f"both |rho| at or under 0.5 (largest {worst:.2f})"
+            "holds", nums, f"both correlations within 0.5 in size (largest {worst:.2f})"
         )
-    return Outcome("undecided", nums, f"largest |rho| {worst:.2f}, between 0.5 and 0.7")
+    return Outcome(
+        "undecided",
+        nums,
+        f"largest correlation {worst:.2f} in size, between 0.5 and 0.7",
+    )
 
 
 def power_read(ctx) -> Dict[str, object]:
@@ -1000,7 +1006,11 @@ def bear_buying(ctx):
         "bear_months": level["n_in"],
     }
     ok = level["in"] > level["out"] and spread["in"] <= spread["out"]
-    return Outcome("holds" if ok else "undecided", nums, "level up, dispersion not up?")
+    text = (
+        f"breadth {level['in']:.3f} in bears vs {level['out']:.3f}; "
+        f"spread across industries {spread['in']:.3f} vs {spread['out']:.3f}"
+    )
+    return Outcome("holds" if ok else "undecided", nums, text)
 
 
 @eda_check(
@@ -1017,9 +1027,8 @@ def spike_collapses_spread(ctx):
         "spike_months": r["n_in"],
     }
     ok = r["n_in"] > 0 and r["in"] < r["out"]
-    return Outcome(
-        "holds" if ok else "undecided", nums, "relative spread lower in spikes?"
-    )
+    text = f"spread relative to its mean {r['in']:.3f} in spikes vs {r['out']:.3f}"
+    return Outcome("holds" if ok else "undecided", nums, text)
 
 
 @eda_check(
@@ -1119,6 +1128,78 @@ def published_fade(ctx):
         "mean_b_2022_on": round(float(mb[b_post].mean()), 4),
     }
     return Outcome("undecided", nums, "described (P1 counts; no return read)")
+
+
+# ----------------------------------------------------------------------------- post hoc, 2026-12-12 (after the data run)
+# Written after the first data run (f23649e) and its panels: the plan is unchanged and these two checks decide no row
+# of it. Neither reads a forward return.
+def between_share(frame: pd.DataFrame) -> float:
+    """Share of a panel's variation that is each column's own average: 1 when a column never moves, 0 when every
+    column averages the same."""
+    v = frame.to_numpy(dtype=float)
+    ok = np.isfinite(v)
+    n = ok.sum(axis=0)
+    if ok.sum() < 2 or (n == 0).any():
+        return float("nan")
+    means = np.where(ok, v, 0.0).sum(axis=0) / n
+    grand = v[ok].mean()
+    total = float(((v[ok] - grand) ** 2).sum())
+    return (
+        float((n * (means - grand) ** 2).sum() / total) if total > 0 else float("nan")
+    )
+
+
+@eda_check(
+    link="pressure",
+    implication="The score ranks industries by their changing insider buying, not by a fixed level per industry",
+    refuted_if="over half of the score's variation is each ETF's own average rank",
+    post_hoc=True,
+)
+def score_is_not_a_fixed_tilt(ctx):
+    score = ctx.score.reindex(columns=list(UNIVERSE))
+    share = between_share(score)
+    pct = score.rank(axis=1, pct=True)
+    live = pct.notna().sum()
+    top, bottom = pct.ge(2 / 3).sum() / live, pct.le(1 / 3).sum() / live
+    nums = {
+        "fixed_share": round(share, 3) if np.isfinite(share) else None,
+        "etfs_top_third_90pct": int((top >= 0.9).sum()),
+        "etfs_bottom_third_75pct": int((bottom >= 0.75).sum()),
+    }
+    if not np.isfinite(share):
+        return Outcome("undecided", nums, "no score")
+    status = "refuted" if share > 0.5 else "holds" if share < 0.25 else "undecided"
+    return Outcome(
+        status,
+        nums,
+        f"{share:.0%} of the score's variation is each ETF's own average rank",
+    )
+
+
+@eda_check(
+    link="returns",
+    implication="Removing the common market move leaves under 18 independent bets, so the power table is the same",
+    refuted_if="N_eff of returns less the 23-ETF mean at or above 18 (the plan's table would change)",
+    post_hoc=True,
+)
+def power_table_holds_market_relative(ctx):
+    ret = ctx.ret.reindex(columns=list(UNIVERSE))
+    ret = ret.loc[(ret.index >= FILINGS_START) & (ret.index <= TRAIN_END)]
+    mr = monthly_returns(ret)
+    eb = effective_bets(mr.sub(mr.mean(axis=1), axis=0))
+    n_eff = eb["n_eff"]
+    nums = {
+        "n_eff_market_relative": round(n_eff, 2) if np.isfinite(n_eff) else None,
+        "n_eff_raw": round(_power(ctx)["n_eff"], 2)
+        if np.isfinite(_power(ctx)["n_eff"])
+        else None,
+        "months": eb["months"],
+    }
+    if not np.isfinite(n_eff):
+        return Outcome("undecided", nums, "too few months")
+    same = n_eff < TRACK_A_BREADTH
+    text = f"N_eff {n_eff:.1f} after removing the market move: the {'same' if same else 'track_a'} table"
+    return Outcome("holds" if same else "refuted", nums, text)
 
 
 # ----------------------------------------------------------------------------- panels P1, P4, P5, P8 (plan §3)
@@ -1397,6 +1478,40 @@ def figures(tables: Dict[str, object], out_dir: Path) -> list:
         ax.grid(axis="y", alpha=0.3)
         fig.tight_layout()
         paths.append(out_dir / "breadth_around_crises.png")
+        fig.savefig(paths[-1], dpi=110)
+        plt.close(fig)
+    p5 = tables.get("P5", {})
+    top3 = p5.get("share_of_months_in_top_third")
+    bottom3 = p5.get("share_of_months_in_bottom_third")
+    if top3 is not None and len(top3):
+        order = (top3 - bottom3).sort_values().index
+        fig, ax = plt.subplots(figsize=(7, 5.6))
+        y = np.arange(len(order))
+        ax.barh(
+            y,
+            top3.reindex(order),
+            height=0.7,
+            color=blue,
+            label="top third (broadest buying)",
+        )
+        ax.barh(
+            y,
+            -bottom3.reindex(order),
+            height=0.7,
+            color=orange,
+            label="bottom third (narrowest)",
+        )
+        ax.axvline(0, color="#888888", lw=1)
+        ax.set_yticks(y)
+        ax.set_yticklabels(list(order), fontsize=8)
+        ax.set_xlim(-1.02, 1.02)
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{abs(v):.0%}"))
+        ax.set_xlabel("share of months the ETF ranks in each third, 2007-01 to 2025-09")
+        ax.legend(frameon=False, fontsize=8, loc="lower right")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="x", alpha=0.3)
+        fig.tight_layout()
+        paths.append(out_dir / "industry_tilt.png")
         fig.savefig(paths[-1], dpi=110)
         plt.close(fig)
     lv = tables.get("baselines", {}).get("levels")

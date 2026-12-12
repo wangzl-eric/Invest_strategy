@@ -454,6 +454,22 @@ def test_one_check_per_plan_row_with_the_plan_link():
         assert names[name].tier == "descriptive"
     predictive = [c for c in names.values() if c.tier == "predictive"]
     assert len(predictive) == 3
+    extra = set(names) - {n for n, _ in rows} - {c.name for c in predictive}
+    assert extra and all(
+        names[n].post_hoc for n in extra
+    )  # anything outside the plan is marked post hoc
+
+
+def test_between_share_golden():
+    """Fixed columns give 1; columns that trade places give 0; half fixed, half moving in between."""
+    assert C.between_share(
+        pd.DataFrame({"a": [0.5, 0.5], "b": [-0.5, -0.5]})
+    ) == pytest.approx(1.0)
+    assert C.between_share(
+        pd.DataFrame({"a": [0.5, -0.5], "b": [-0.5, 0.5]})
+    ) == pytest.approx(0.0)
+    mixed = pd.DataFrame({"a": [1.0, 0.0], "b": [0.0, 1.0], "c": [-1.0, -1.0]})
+    assert 0 < C.between_share(mixed) < 1
 
 
 def test_the_three_looks_are_the_declared_ones():
@@ -666,6 +682,7 @@ def test_panels_and_figures_write(world, tmp_path):
     assert (tmp_path / "figures" / "breadth_by_year.png").stat().st_size > 0
     assert (tmp_path / "figures" / "breadth_around_crises.png").stat().st_size > 0
     assert (tmp_path / "figures" / "baseline_books.png").stat().st_size > 0
+    assert (tmp_path / "figures" / "industry_tilt.png").stat().st_size > 0
     stats = tables["baselines"]["stats"]
     books = {k.split(" | ")[0] for k in stats}
     assert books == {"equal_weight", "inverse_vol", "momentum_12_1_top7", "SPY"}

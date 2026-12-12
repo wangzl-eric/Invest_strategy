@@ -1,0 +1,3016 @@
+{
+  "P1": {
+    "document_types": {
+      "4": 3794915,
+      "3": 313053,
+      "4/A": 97385,
+      "5": 73563,
+      "3/A": 15278,
+      "5/A": 2433
+    },
+    "per_quarter": {
+      "2006Q1": {
+        "filings": 83657,
+        "form4_originals": 68520,
+        "officer_director_form4": 64675,
+        "purchase_events": 4227,
+        "sale_events": 15664,
+        "issuers": 6737,
+        "form4_rows": 157058
+      },
+      "2006Q2": {
+        "filings": 70295,
+        "form4_originals": 61143,
+        "officer_director_form4": 57340,
+        "purchase_events": 5089,
+        "sale_events": 13334,
+        "issuers": 6447,
+        "form4_rows": 142896
+      },
+      "2006Q3": {
+        "filings": 53564,
+        "form4_originals": 45879,
+        "officer_director_form4": 42529,
+        "purchase_events": 4724,
+        "sale_events": 10964,
+        "issuers": 6145,
+        "form4_rows": 119759
+      },
+      "2006Q4": {
+        "filings": 60959,
+        "form4_originals": 52452,
+        "officer_director_form4": 48841,
+        "purchase_events": 4089,
+        "sale_events": 14271,
+        "issuers": 6279,
+        "form4_rows": 142822
+      },
+      "2007Q1": {
+        "filings": 82540,
+        "form4_originals": 67718,
+        "officer_director_form4": 64100,
+        "purchase_events": 4168,
+        "sale_events": 14268,
+        "issuers": 6663,
+        "form4_rows": 173001
+      },
+      "2007Q2": {
+        "filings": 71855,
+        "form4_originals": 62595,
+        "officer_director_form4": 58925,
+        "purchase_events": 4543,
+        "sale_events": 15026,
+        "issuers": 6530,
+        "form4_rows": 169057
+      },
+      "2007Q3": {
+        "filings": 58307,
+        "form4_originals": 50262,
+        "officer_director_form4": 46441,
+        "purchase_events": 6847,
+        "sale_events": 12027,
+        "issuers": 6336,
+        "form4_rows": 169072
+      },
+      "2007Q4": {
+        "filings": 63747,
+        "form4_originals": 54201,
+        "officer_director_form4": 49535,
+        "purchase_events": 7208,
+        "sale_events": 12099,
+        "issuers": 6302,
+        "form4_rows": 179915
+      },
+      "2008Q1": {
+        "filings": 78685,
+        "form4_originals": 66183,
+        "officer_director_form4": 60785,
+        "purchase_events": 6466,
+        "sale_events": 8807,
+        "issuers": 6610,
+        "form4_rows": 167768
+      },
+      "2008Q2": {
+        "filings": 67641,
+        "form4_originals": 60025,
+        "officer_director_form4": 55191,
+        "purchase_events": 6252,
+        "sale_events": 10775,
+        "issuers": 6305,
+        "form4_rows": 173704
+      },
+      "2008Q3": {
+        "filings": 51472,
+        "form4_originals": 45108,
+        "officer_director_form4": 41050,
+        "purchase_events": 6392,
+        "sale_events": 8477,
+        "issuers": 5977,
+        "form4_rows": 93704
+      },
+      "2008Q4": {
+        "filings": 52300,
+        "form4_originals": 46435,
+        "officer_director_form4": 41820,
+        "purchase_events": 9713,
+        "sale_events": 4879,
+        "issuers": 5854,
+        "form4_rows": 76390
+      },
+      "2009Q1": {
+        "filings": 69390,
+        "form4_originals": 57749,
+        "officer_director_form4": 53918,
+        "purchase_events": 7251,
+        "sale_events": 4422,
+        "issuers": 6000,
+        "form4_rows": 80132
+      },
+      "2009Q2": {
+        "filings": 53088,
+        "form4_originals": 47488,
+        "officer_director_form4": 44302,
+        "purchase_events": 4554,
+        "sale_events": 6506,
+        "issuers": 5449,
+        "form4_rows": 67116
+      },
+      "2009Q3": {
+        "filings": 43619,
+        "form4_originals": 38922,
+        "officer_director_form4": 35765,
+        "purchase_events": 3527,
+        "sale_events": 8561,
+        "issuers": 5118,
+        "form4_rows": 67887
+      },
+      "2009Q4": {
+        "filings": 46888,
+        "form4_originals": 41829,
+        "officer_director_form4": 38881,
+        "purchase_events": 4328,
+        "sale_events": 8828,
+        "issuers": 5241,
+        "form4_rows": 72737
+      },
+      "2010Q1": {
+        "filings": 69725,
+        "form4_originals": 59854,
+        "officer_director_form4": 56927,
+        "purchase_events": 3601,
+        "sale_events": 9916,
+        "issuers": 5536,
+        "form4_rows": 94054
+      },
+      "2010Q2": {
+        "filings": 57898,
+        "form4_originals": 51761,
+        "officer_director_form4": 48936,
+        "purchase_events": 4215,
+        "sale_events": 9631,
+        "issuers": 5302,
+        "form4_rows": 80764
+      },
+      "2010Q3": {
+        "filings": 43766,
+        "form4_originals": 38478,
+        "officer_director_form4": 36247,
+        "purchase_events": 4196,
+        "sale_events": 7995,
+        "issuers": 5030,
+        "form4_rows": 60229
+      },
+      "2010Q4": {
+        "filings": 50146,
+        "form4_originals": 44795,
+        "officer_director_form4": 41896,
+        "purchase_events": 3411,
+        "sale_events": 12383,
+        "issuers": 5179,
+        "form4_rows": 80616
+      },
+      "2011Q1": {
+        "filings": 72582,
+        "form4_originals": 61854,
+        "officer_director_form4": 59036,
+        "purchase_events": 3248,
+        "sale_events": 11341,
+        "issuers": 5555,
+        "form4_rows": 101372
+      },
+      "2011Q2": {
+        "filings": 57671,
+        "form4_originals": 51958,
+        "officer_director_form4": 49433,
+        "purchase_events": 4016,
+        "sale_events": 10379,
+        "issuers": 5262,
+        "form4_rows": 80892
+      },
+      "2011Q3": {
+        "filings": 42254,
+        "form4_originals": 37543,
+        "officer_director_form4": 35305,
+        "purchase_events": 6023,
+        "sale_events": 6301,
+        "issuers": 5021,
+        "form4_rows": 59636
+      },
+      "2011Q4": {
+        "filings": 43181,
+        "form4_originals": 38762,
+        "officer_director_form4": 36393,
+        "purchase_events": 4404,
+        "sale_events": 7595,
+        "issuers": 4798,
+        "form4_rows": 62911
+      },
+      "2012Q1": {
+        "filings": 71282,
+        "form4_originals": 61816,
+        "officer_director_form4": 59118,
+        "purchase_events": 3241,
+        "sale_events": 11472,
+        "issuers": 5127,
+        "form4_rows": 98977
+      },
+      "2012Q2": {
+        "filings": 54814,
+        "form4_originals": 49333,
+        "officer_director_form4": 46926,
+        "purchase_events": 4519,
+        "sale_events": 7902,
+        "issuers": 4989,
+        "form4_rows": 70275
+      },
+      "2012Q3": {
+        "filings": 42682,
+        "form4_originals": 38092,
+        "officer_director_form4": 35869,
+        "purchase_events": 3465,
+        "sale_events": 9616,
+        "issuers": 4587,
+        "form4_rows": 65093
+      },
+      "2012Q4": {
+        "filings": 47981,
+        "form4_originals": 43363,
+        "officer_director_form4": 40570,
+        "purchase_events": 4023,
+        "sale_events": 10350,
+        "issuers": 4678,
+        "form4_rows": 80412
+      },
+      "2013Q1": {
+        "filings": 69605,
+        "form4_originals": 60675,
+        "officer_director_form4": 58175,
+        "purchase_events": 2935,
+        "sale_events": 11496,
+        "issuers": 4958,
+        "form4_rows": 97047
+      },
+      "2013Q2": {
+        "filings": 56930,
+        "form4_originals": 51177,
+        "officer_director_form4": 48786,
+        "purchase_events": 3482,
+        "sale_events": 11197,
+        "issuers": 4788,
+        "form4_rows": 78105
+      },
+      "2013Q3": {
+        "filings": 44336,
+        "form4_originals": 39372,
+        "officer_director_form4": 36925,
+        "purchase_events": 3465,
+        "sale_events": 11034,
+        "issuers": 4706,
+        "form4_rows": 65069
+      },
+      "2013Q4": {
+        "filings": 46586,
+        "form4_originals": 41951,
+        "officer_director_form4": 39679,
+        "purchase_events": 3089,
+        "sale_events": 11482,
+        "issuers": 4632,
+        "form4_rows": 71648
+      },
+      "2014Q1": {
+        "filings": 72485,
+        "form4_originals": 62997,
+        "officer_director_form4": 60602,
+        "purchase_events": 2783,
+        "sale_events": 12022,
+        "issuers": 5032,
+        "form4_rows": 102297
+      },
+      "2014Q2": {
+        "filings": 56980,
+        "form4_originals": 50899,
+        "officer_director_form4": 48852,
+        "purchase_events": 3600,
+        "sale_events": 10315,
+        "issuers": 5011,
+        "form4_rows": 74197
+      },
+      "2014Q3": {
+        "filings": 43042,
+        "form4_originals": 37613,
+        "officer_director_form4": 35225,
+        "purchase_events": 3485,
+        "sale_events": 9097,
+        "issuers": 4718,
+        "form4_rows": 60818
+      },
+      "2014Q4": {
+        "filings": 47604,
+        "form4_originals": 42248,
+        "officer_director_form4": 39970,
+        "purchase_events": 4259,
+        "sale_events": 10376,
+        "issuers": 4874,
+        "form4_rows": 70309
+      },
+      "2015Q1": {
+        "filings": 73143,
+        "form4_originals": 64108,
+        "officer_director_form4": 61609,
+        "purchase_events": 3251,
+        "sale_events": 11068,
+        "issuers": 5207,
+        "form4_rows": 101683
+      },
+      "2015Q2": {
+        "filings": 57345,
+        "form4_originals": 51233,
+        "officer_director_form4": 48916,
+        "purchase_events": 3717,
+        "sale_events": 9813,
+        "issuers": 4991,
+        "form4_rows": 73602
+      },
+      "2015Q3": {
+        "filings": 42553,
+        "form4_originals": 37398,
+        "officer_director_form4": 34965,
+        "purchase_events": 4909,
+        "sale_events": 7555,
+        "issuers": 4943,
+        "form4_rows": 59364
+      },
+      "2015Q4": {
+        "filings": 43357,
+        "form4_originals": 39169,
+        "officer_director_form4": 36733,
+        "purchase_events": 4407,
+        "sale_events": 8074,
+        "issuers": 4610,
+        "form4_rows": 63694
+      },
+      "2016Q1": {
+        "filings": 68776,
+        "form4_originals": 60393,
+        "officer_director_form4": 57935,
+        "purchase_events": 4274,
+        "sale_events": 7054,
+        "issuers": 5098,
+        "form4_rows": 91893
+      },
+      "2016Q2": {
+        "filings": 53490,
+        "form4_originals": 48422,
+        "officer_director_form4": 46473,
+        "purchase_events": 3434,
+        "sale_events": 8127,
+        "issuers": 4929,
+        "form4_rows": 66325
+      },
+      "2016Q3": {
+        "filings": 40073,
+        "form4_originals": 35714,
+        "officer_director_form4": 33550,
+        "purchase_events": 2842,
+        "sale_events": 8765,
+        "issuers": 4490,
+        "form4_rows": 57143
+      },
+      "2016Q4": {
+        "filings": 41983,
+        "form4_originals": 37663,
+        "officer_director_form4": 35408,
+        "purchase_events": 3098,
+        "sale_events": 9200,
+        "issuers": 4510,
+        "form4_rows": 60826
+      },
+      "2017Q1": {
+        "filings": 70217,
+        "form4_originals": 62097,
+        "officer_director_form4": 59680,
+        "purchase_events": 2614,
+        "sale_events": 10608,
+        "issuers": 4794,
+        "form4_rows": 99708
+      },
+      "2017Q2": {
+        "filings": 53955,
+        "form4_originals": 48943,
+        "officer_director_form4": 46576,
+        "purchase_events": 3193,
+        "sale_events": 9025,
+        "issuers": 4698,
+        "form4_rows": 70541
+      },
+      "2017Q3": {
+        "filings": 37451,
+        "form4_originals": 33276,
+        "officer_director_form4": 31314,
+        "purchase_events": 3084,
+        "sale_events": 7816,
+        "issuers": 4346,
+        "form4_rows": 51530
+      },
+      "2017Q4": {
+        "filings": 40873,
+        "form4_originals": 36485,
+        "officer_director_form4": 34115,
+        "purchase_events": 2972,
+        "sale_events": 9186,
+        "issuers": 4371,
+        "form4_rows": 59578
+      },
+      "2018Q1": {
+        "filings": 68559,
+        "form4_originals": 60501,
+        "officer_director_form4": 58168,
+        "purchase_events": 2879,
+        "sale_events": 9703,
+        "issuers": 4770,
+        "form4_rows": 98119
+      },
+      "2018Q2": {
+        "filings": 53913,
+        "form4_originals": 48520,
+        "officer_director_form4": 46494,
+        "purchase_events": 2973,
+        "sale_events": 9244,
+        "issuers": 4572,
+        "form4_rows": 69851
+      },
+      "2018Q3": {
+        "filings": 38571,
+        "form4_originals": 34377,
+        "officer_director_form4": 31894,
+        "purchase_events": 2818,
+        "sale_events": 8566,
+        "issuers": 4305,
+        "form4_rows": 56691
+      },
+      "2018Q4": {
+        "filings": 41008,
+        "form4_originals": 37062,
+        "officer_director_form4": 33016,
+        "purchase_events": 4575,
+        "sale_events": 6392,
+        "issuers": 4337,
+        "form4_rows": 69956
+      },
+      "2019Q1": {
+        "filings": 67537,
+        "form4_originals": 59924,
+        "officer_director_form4": 57117,
+        "purchase_events": 2698,
+        "sale_events": 9072,
+        "issuers": 4647,
+        "form4_rows": 101753
+      },
+      "2019Q2": {
+        "filings": 53007,
+        "form4_originals": 47698,
+        "officer_director_form4": 45090,
+        "purchase_events": 3528,
+        "sale_events": 8007,
+        "issuers": 4487,
+        "form4_rows": 70897
+      },
+      "2019Q3": {
+        "filings": 37647,
+        "form4_originals": 33497,
+        "officer_director_form4": 31493,
+        "purchase_events": 3569,
+        "sale_events": 7689,
+        "issuers": 4272,
+        "form4_rows": 54945
+      },
+      "2019Q4": {
+        "filings": 38145,
+        "form4_originals": 34311,
+        "officer_director_form4": 32492,
+        "purchase_events": 2788,
+        "sale_events": 8348,
+        "issuers": 4247,
+        "form4_rows": 56406
+      },
+      "2020Q1": {
+        "filings": 69408,
+        "form4_originals": 62017,
+        "officer_director_form4": 59878,
+        "purchase_events": 6088,
+        "sale_events": 8282,
+        "issuers": 4621,
+        "form4_rows": 100245
+      },
+      "2020Q2": {
+        "filings": 51459,
+        "form4_originals": 46840,
+        "officer_director_form4": 44967,
+        "purchase_events": 3559,
+        "sale_events": 7982,
+        "issuers": 4383,
+        "form4_rows": 69051
+      },
+      "2020Q3": {
+        "filings": 39096,
+        "form4_originals": 34024,
+        "officer_director_form4": 32190,
+        "purchase_events": 3233,
+        "sale_events": 8754,
+        "issuers": 4244,
+        "form4_rows": 59310
+      },
+      "2020Q4": {
+        "filings": 43607,
+        "form4_originals": 37745,
+        "officer_director_form4": 35456,
+        "purchase_events": 2667,
+        "sale_events": 10658,
+        "issuers": 4506,
+        "form4_rows": 71636
+      },
+      "2021Q1": {
+        "filings": 74944,
+        "form4_originals": 64665,
+        "officer_director_form4": 62061,
+        "purchase_events": 2388,
+        "sale_events": 12719,
+        "issuers": 5043,
+        "form4_rows": 119831
+      },
+      "2021Q2": {
+        "filings": 58798,
+        "form4_originals": 52394,
+        "officer_director_form4": 49840,
+        "purchase_events": 2690,
+        "sale_events": 11571,
+        "issuers": 4763,
+        "form4_rows": 87427
+      },
+      "2021Q3": {
+        "filings": 44057,
+        "form4_originals": 37416,
+        "officer_director_form4": 35112,
+        "purchase_events": 3204,
+        "sale_events": 10061,
+        "issuers": 4771,
+        "form4_rows": 72659
+      },
+      "2021Q4": {
+        "filings": 46675,
+        "form4_originals": 39978,
+        "officer_director_form4": 37568,
+        "purchase_events": 3620,
+        "sale_events": 9947,
+        "issuers": 4860,
+        "form4_rows": 78653
+      },
+      "2022Q1": {
+        "filings": 71395,
+        "form4_originals": 63194,
+        "officer_director_form4": 61211,
+        "purchase_events": 3249,
+        "sale_events": 8471,
+        "issuers": 5161,
+        "form4_rows": 104730
+      },
+      "2022Q2": {
+        "filings": 55261,
+        "form4_originals": 50481,
+        "officer_director_form4": 48401,
+        "purchase_events": 4177,
+        "sale_events": 6667,
+        "issuers": 4901,
+        "form4_rows": 68478
+      },
+      "2022Q3": {
+        "filings": 37955,
+        "form4_originals": 33681,
+        "officer_director_form4": 31803,
+        "purchase_events": 3178,
+        "sale_events": 6827,
+        "issuers": 4573,
+        "form4_rows": 52478
+      },
+      "2022Q4": {
+        "filings": 38307,
+        "form4_originals": 34958,
+        "officer_director_form4": 32907,
+        "purchase_events": 3335,
+        "sale_events": 7613,
+        "issuers": 4559,
+        "form4_rows": 57518
+      },
+      "2023Q1": {
+        "filings": 69457,
+        "form4_originals": 62557,
+        "officer_director_form4": 60526,
+        "purchase_events": 2866,
+        "sale_events": 9501,
+        "issuers": 4955,
+        "form4_rows": 101376
+      },
+      "2023Q2": {
+        "filings": 55207,
+        "form4_originals": 50854,
+        "officer_director_form4": 48847,
+        "purchase_events": 3871,
+        "sale_events": 7692,
+        "issuers": 4769,
+        "form4_rows": 67342
+      },
+      "2023Q3": {
+        "filings": 37036,
+        "form4_originals": 33190,
+        "officer_director_form4": 31278,
+        "purchase_events": 2725,
+        "sale_events": 7953,
+        "issuers": 4416,
+        "form4_rows": 52145
+      },
+      "2023Q4": {
+        "filings": 38108,
+        "form4_originals": 34786,
+        "officer_director_form4": 32547,
+        "purchase_events": 2795,
+        "sale_events": 7942,
+        "issuers": 4408,
+        "form4_rows": 56818
+      },
+      "2024Q1": {
+        "filings": 67671,
+        "form4_originals": 61366,
+        "officer_director_form4": 59260,
+        "purchase_events": 2202,
+        "sale_events": 10776,
+        "issuers": 4739,
+        "form4_rows": 108212
+      },
+      "2024Q2": {
+        "filings": 52802,
+        "form4_originals": 48887,
+        "officer_director_form4": 47127,
+        "purchase_events": 2620,
+        "sale_events": 8422,
+        "issuers": 4517,
+        "form4_rows": 68395
+      },
+      "2024Q3": {
+        "filings": 36075,
+        "form4_originals": 32530,
+        "officer_director_form4": 30744,
+        "purchase_events": 2278,
+        "sale_events": 8657,
+        "issuers": 4239,
+        "form4_rows": 54934
+      },
+      "2024Q4": {
+        "filings": 38547,
+        "form4_originals": 35197,
+        "officer_director_form4": 33064,
+        "purchase_events": 2326,
+        "sale_events": 9531,
+        "issuers": 4407,
+        "form4_rows": 62964
+      },
+      "2025Q1": {
+        "filings": 63284,
+        "form4_originals": 57797,
+        "officer_director_form4": 55938,
+        "purchase_events": 2317,
+        "sale_events": 9157,
+        "issuers": 4528,
+        "form4_rows": 100210
+      },
+      "2025Q2": {
+        "filings": 50861,
+        "form4_originals": 46845,
+        "officer_director_form4": 45134,
+        "purchase_events": 2637,
+        "sale_events": 7738,
+        "issuers": 4455,
+        "form4_rows": 65709
+      },
+      "2025Q3": {
+        "filings": 35457,
+        "form4_originals": 31672,
+        "officer_director_form4": 30017,
+        "purchase_events": 2250,
+        "sale_events": 8297,
+        "issuers": 4199,
+        "form4_rows": 54344
+      }
+    },
+    "lag_by_year": {
+      "2006": {
+        "rows": 383176,
+        "median_bdays": 2.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.084483,
+        "dated_after_filing": 105
+      },
+      "2007": {
+        "rows": 506929,
+        "median_bdays": 2.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.087947,
+        "dated_after_filing": 103
+      },
+      "2008": {
+        "rows": 358941,
+        "median_bdays": 2.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.071586,
+        "dated_after_filing": 88
+      },
+      "2009": {
+        "rows": 153209,
+        "median_bdays": 1.0,
+        "p90_bdays": 3.0,
+        "share_over_2_bdays": 0.119164,
+        "dated_after_filing": 22
+      },
+      "2010": {
+        "rows": 152680,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.099535,
+        "dated_after_filing": 56
+      },
+      "2011": {
+        "rows": 138837,
+        "median_bdays": 1.0,
+        "p90_bdays": 3.0,
+        "share_over_2_bdays": 0.108689,
+        "dated_after_filing": 99
+      },
+      "2012": {
+        "rows": 138016,
+        "median_bdays": 1.0,
+        "p90_bdays": 3.0,
+        "share_over_2_bdays": 0.108234,
+        "dated_after_filing": 34
+      },
+      "2013": {
+        "rows": 128232,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.083692,
+        "dated_after_filing": 25
+      },
+      "2014": {
+        "rows": 126074,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.096063,
+        "dated_after_filing": 16
+      },
+      "2015": {
+        "rows": 118926,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.091965,
+        "dated_after_filing": 19
+      },
+      "2016": {
+        "rows": 103020,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.094263,
+        "dated_after_filing": 18
+      },
+      "2017": {
+        "rows": 104369,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.090582,
+        "dated_after_filing": 10
+      },
+      "2018": {
+        "rows": 119361,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.091764,
+        "dated_after_filing": 18
+      },
+      "2019": {
+        "rows": 111691,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.084161,
+        "dated_after_filing": 8
+      },
+      "2020": {
+        "rows": 122320,
+        "median_bdays": 2.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.074542,
+        "dated_after_filing": 8
+      },
+      "2021": {
+        "rows": 158599,
+        "median_bdays": 2.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.073128,
+        "dated_after_filing": 14
+      },
+      "2022": {
+        "rows": 105264,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.080493,
+        "dated_after_filing": 5
+      },
+      "2023": {
+        "rows": 97465,
+        "median_bdays": 1.0,
+        "p90_bdays": 3.0,
+        "share_over_2_bdays": 0.10021,
+        "dated_after_filing": 8
+      },
+      "2024": {
+        "rows": 113751,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.079111,
+        "dated_after_filing": 12
+      },
+      "2025": {
+        "rows": 76692,
+        "median_bdays": 1.0,
+        "p90_bdays": 2.0,
+        "share_over_2_bdays": 0.063592,
+        "dated_after_filing": 4
+      }
+    },
+    "sentinels": {
+      "ps_rows": 3317552,
+      "price_missing_or_not_above_0": 24455,
+      "shares_missing_or_not_above_0": 4987,
+      "price_above_100k": 1141
+    },
+    "issuers_by_reason": {
+      "mapped": 16753,
+      "no_sic": 2068,
+      "excluded": 1727,
+      "unmapped": 351
+    },
+    "purchase_events_by_reason": {
+      "mapped": 277416,
+      "no_sic": 20170,
+      "unmapped": 4565,
+      "excluded": 585
+    },
+    "unmapped_top_codes": {
+      "3990.0": 56,
+      "0.0": 27,
+      "5190.0": 25,
+      "2750.0": 25,
+      "700.0": 21,
+      "3861.0": 18,
+      "5160.0": 15,
+      "7500.0": 15,
+      "7510.0": 13,
+      "3100.0": 10,
+      "5130.0": 9,
+      "3021.0": 9,
+      "3652.0": 9,
+      "3060.0": 8,
+      "900.0": 8
+    },
+    "active_issuers": {
+      "XLK": {
+        "min": 534,
+        "median": 639.0,
+        "months_under_10": 0
+      },
+      "XLF": {
+        "min": 705,
+        "median": 854.0,
+        "months_under_10": 0
+      },
+      "XLE": {
+        "min": 179,
+        "median": 339.0,
+        "months_under_10": 0
+      },
+      "XLV": {
+        "min": 686,
+        "median": 867.0,
+        "months_under_10": 0
+      },
+      "XLI": {
+        "min": 714,
+        "median": 819.0,
+        "months_under_10": 0
+      },
+      "XLY": {
+        "min": 445,
+        "median": 522.0,
+        "months_under_10": 0
+      },
+      "XLP": {
+        "min": 150,
+        "median": 192.0,
+        "months_under_10": 0
+      },
+      "XLU": {
+        "min": 86,
+        "median": 104.0,
+        "months_under_10": 0
+      },
+      "XLB": {
+        "min": 236,
+        "median": 324.0,
+        "months_under_10": 0
+      },
+      "IYR": {
+        "min": 267,
+        "median": 318.0,
+        "months_under_10": 0
+      },
+      "VOX": {
+        "min": 93,
+        "median": 149.0,
+        "months_under_10": 0
+      },
+      "SMH": {
+        "min": 80,
+        "median": 107.0,
+        "months_under_10": 0
+      },
+      "IGV": {
+        "min": 226,
+        "median": 261.0,
+        "months_under_10": 0
+      },
+      "KBE": {
+        "min": 358,
+        "median": 511.0,
+        "months_under_10": 0
+      },
+      "KIE": {
+        "min": 125,
+        "median": 143.0,
+        "months_under_10": 0
+      },
+      "XBI": {
+        "min": 403,
+        "median": 551.0,
+        "months_under_10": 0
+      },
+      "IHI": {
+        "min": 177,
+        "median": 197.0,
+        "months_under_10": 0
+      },
+      "XHB": {
+        "min": 21,
+        "median": 27.0,
+        "months_under_10": 0
+      },
+      "XRT": {
+        "min": 203,
+        "median": 267.0,
+        "months_under_10": 0
+      },
+      "ITA": {
+        "min": 33,
+        "median": 40.0,
+        "months_under_10": 0
+      },
+      "IYT": {
+        "min": 80,
+        "median": 89.0,
+        "months_under_10": 0
+      },
+      "XOP": {
+        "min": 75,
+        "median": 147.0,
+        "months_under_10": 0
+      },
+      "OIH": {
+        "min": 47,
+        "median": 72.0,
+        "months_under_10": 0
+      }
+    },
+    "score_months": {
+      "XLK": 225,
+      "XLF": 225,
+      "XLE": 225,
+      "XLV": 225,
+      "XLI": 225,
+      "XLY": 225,
+      "XLP": 225,
+      "XLU": 225,
+      "XLB": 225,
+      "IYR": 225,
+      "VOX": 225,
+      "SMH": 225,
+      "IGV": 225,
+      "KBE": 225,
+      "KIE": 225,
+      "XBI": 225,
+      "IHI": 225,
+      "XHB": 225,
+      "XRT": 225,
+      "ITA": 225,
+      "IYT": 225,
+      "XOP": 225,
+      "OIH": 225
+    },
+    "score_rank_persistence": {
+      "1": {
+        "mean_rank_corr": 0.869177,
+        "t": 147.867215,
+        "n": 224
+      },
+      "3": {
+        "mean_rank_corr": 0.679758,
+        "t": 46.196867,
+        "n": 222
+      },
+      "12": {
+        "mean_rank_corr": 0.605848,
+        "t": 32.443318,
+        "n": 213
+      }
+    }
+  },
+  "P4": {
+    "breadth_by_year": {
+      "2007": {
+        "buying": 0.213295,
+        "selling": 0.35198
+      },
+      "2008": {
+        "buying": 0.262771,
+        "selling": 0.286427
+      },
+      "2009": {
+        "buying": 0.225022,
+        "selling": 0.272304
+      },
+      "2010": {
+        "buying": 0.19829,
+        "selling": 0.354363
+      },
+      "2011": {
+        "buying": 0.215498,
+        "selling": 0.350698
+      },
+      "2012": {
+        "buying": 0.201558,
+        "selling": 0.364243
+      },
+      "2013": {
+        "buying": 0.188196,
+        "selling": 0.413861
+      },
+      "2014": {
+        "buying": 0.188966,
+        "selling": 0.414403
+      },
+      "2015": {
+        "buying": 0.209932,
+        "selling": 0.379098
+      },
+      "2016": {
+        "buying": 0.191696,
+        "selling": 0.363354
+      },
+      "2017": {
+        "buying": 0.177969,
+        "selling": 0.399276
+      },
+      "2018": {
+        "buying": 0.191846,
+        "selling": 0.39804
+      },
+      "2019": {
+        "buying": 0.20246,
+        "selling": 0.379375
+      },
+      "2020": {
+        "buying": 0.221729,
+        "selling": 0.353788
+      },
+      "2021": {
+        "buying": 0.170725,
+        "selling": 0.425012
+      },
+      "2022": {
+        "buying": 0.194744,
+        "selling": 0.359873
+      },
+      "2023": {
+        "buying": 0.181006,
+        "selling": 0.380548
+      },
+      "2024": {
+        "buying": 0.16122,
+        "selling": 0.402777
+      },
+      "2025": {
+        "buying": 0.172698,
+        "selling": 0.392924
+      }
+    },
+    "events": {
+      "gfc_start": {
+        "-6": 0.191139,
+        "-5": 0.209032,
+        "-4": 0.200122,
+        "-3": 0.198777,
+        "-2": 0.247653,
+        "-1": 0.245041,
+        "0": 0.244706,
+        "1": 0.237642,
+        "2": 0.250484,
+        "3": 0.264631,
+        "4": 0.250508,
+        "5": 0.251213,
+        "6": 0.244878
+      },
+      "lehman": {
+        "-6": 0.251213,
+        "-5": 0.244878,
+        "-4": 0.255887,
+        "-3": 0.227603,
+        "-2": 0.235271,
+        "-1": 0.252066,
+        "0": 0.24742,
+        "1": 0.262246,
+        "2": 0.321983,
+        "3": 0.339547,
+        "4": 0.32043,
+        "5": 0.266918,
+        "6": 0.261688
+      },
+      "gfc_bottom": {
+        "-6": 0.24742,
+        "-5": 0.262246,
+        "-4": 0.321983,
+        "-3": 0.339547,
+        "-2": 0.32043,
+        "-1": 0.266918,
+        "0": 0.261688,
+        "1": 0.262923,
+        "2": 0.26983,
+        "3": 0.20536,
+        "4": 0.197134,
+        "5": 0.185871,
+        "6": 0.16786
+      },
+      "us_downgrade": {
+        "-6": 0.16408,
+        "-5": 0.168918,
+        "-4": 0.174165,
+        "-3": 0.207424,
+        "-2": 0.2074,
+        "-1": 0.197749,
+        "0": 0.278792,
+        "1": 0.275963,
+        "2": 0.284128,
+        "3": 0.23425,
+        "4": 0.219493,
+        "5": 0.213236,
+        "6": 0.176581
+      },
+      "taper_tantrum": {
+        "-6": 0.194567,
+        "-5": 0.210744,
+        "-4": 0.213727,
+        "-3": 0.182912,
+        "-2": 0.171385,
+        "-1": 0.169881,
+        "0": 0.20098,
+        "1": 0.196886,
+        "2": 0.194584,
+        "3": 0.198657,
+        "4": 0.187646,
+        "5": 0.18585,
+        "6": 0.178491
+      },
+      "oil_crash_start": {
+        "-6": 0.17736,
+        "-5": 0.172676,
+        "-4": 0.156783,
+        "-3": 0.154482,
+        "-2": 0.161711,
+        "-1": 0.204146,
+        "0": 0.203782,
+        "1": 0.199758,
+        "2": 0.196738,
+        "3": 0.195026,
+        "4": 0.196908,
+        "5": 0.209221,
+        "6": 0.216357
+      },
+      "cny_devaluation": {
+        "-6": 0.195019,
+        "-5": 0.171199,
+        "-4": 0.177179,
+        "-3": 0.211109,
+        "-2": 0.197952,
+        "-1": 0.195784,
+        "0": 0.236629,
+        "1": 0.243425,
+        "2": 0.239087,
+        "3": 0.219937,
+        "4": 0.218952,
+        "5": 0.214126,
+        "6": 0.219336
+      },
+      "oil_crash_bottom": {
+        "-6": 0.236629,
+        "-5": 0.243425,
+        "-4": 0.239087,
+        "-3": 0.219937,
+        "-2": 0.218952,
+        "-1": 0.214126,
+        "0": 0.219336,
+        "1": 0.214304,
+        "2": 0.208086,
+        "3": 0.21511,
+        "4": 0.190755,
+        "5": 0.184218,
+        "6": 0.170537
+      },
+      "volmageddon": {
+        "-6": 0.196744,
+        "-5": 0.184678,
+        "-4": 0.188631,
+        "-3": 0.162458,
+        "-2": 0.171512,
+        "-1": 0.175705,
+        "0": 0.168537,
+        "1": 0.185007,
+        "2": 0.186465,
+        "3": 0.212752,
+        "4": 0.18621,
+        "5": 0.180804,
+        "6": 0.182155
+      },
+      "q4_2018_start": {
+        "-6": 0.186465,
+        "-5": 0.212752,
+        "-4": 0.18621,
+        "-3": 0.180804,
+        "-2": 0.182155,
+        "-1": 0.176411,
+        "0": 0.182601,
+        "1": 0.212537,
+        "2": 0.252965,
+        "3": 0.24841,
+        "4": 0.209228,
+        "5": 0.166155,
+        "6": 0.156308
+      },
+      "q4_2018_bottom": {
+        "-6": 0.18621,
+        "-5": 0.180804,
+        "-4": 0.182155,
+        "-3": 0.176411,
+        "-2": 0.182601,
+        "-1": 0.212537,
+        "0": 0.252965,
+        "1": 0.24841,
+        "2": 0.209228,
+        "3": 0.166155,
+        "4": 0.156308,
+        "5": 0.205338,
+        "6": 0.205553
+      },
+      "covid_peak": {
+        "-6": 0.234439,
+        "-5": 0.215729,
+        "-4": 0.214096,
+        "-3": 0.193235,
+        "-2": 0.172433,
+        "-1": 0.173801,
+        "0": 0.164892,
+        "1": 0.303917,
+        "2": 0.307855,
+        "3": 0.338537,
+        "4": 0.227642,
+        "5": 0.214934,
+        "6": 0.196087
+      },
+      "covid_bottom": {
+        "-6": 0.215729,
+        "-5": 0.214096,
+        "-4": 0.193235,
+        "-3": 0.172433,
+        "-2": 0.173801,
+        "-1": 0.164892,
+        "0": 0.303917,
+        "1": 0.307855,
+        "2": 0.338537,
+        "3": 0.227642,
+        "4": 0.214934,
+        "5": 0.196087,
+        "6": 0.188161
+      },
+      "first_hike_2022": {
+        "-6": 0.183436,
+        "-5": 0.181977,
+        "-4": 0.186543,
+        "-3": 0.204366,
+        "-2": 0.209059,
+        "-1": 0.186134,
+        "0": 0.17305,
+        "1": 0.174508,
+        "2": 0.233591,
+        "3": 0.228053,
+        "4": 0.22814,
+        "5": 0.196208,
+        "6": 0.17662
+      },
+      "uk_ldi": {
+        "-6": 0.17305,
+        "-5": 0.174508,
+        "-4": 0.233591,
+        "-3": 0.228053,
+        "-2": 0.22814,
+        "-1": 0.196208,
+        "0": 0.17662,
+        "1": 0.169366,
+        "2": 0.183671,
+        "3": 0.178524,
+        "4": 0.178439,
+        "5": 0.151384,
+        "6": 0.161599
+      },
+      "svb": {
+        "-6": 0.17662,
+        "-5": 0.169366,
+        "-4": 0.183671,
+        "-3": 0.178524,
+        "-2": 0.178439,
+        "-1": 0.151384,
+        "0": 0.161599,
+        "1": 0.165775,
+        "2": 0.217628,
+        "3": 0.199721,
+        "4": 0.196059,
+        "5": 0.183046,
+        "6": 0.169351
+      },
+      "yen_carry_unwind": {
+        "-6": 0.147708,
+        "-5": 0.149532,
+        "-4": 0.157148,
+        "-3": 0.175038,
+        "-2": 0.172752,
+        "-1": 0.166798,
+        "0": 0.176259,
+        "1": 0.156401,
+        "2": 0.154344,
+        "3": 0.155706,
+        "4": 0.15276,
+        "5": 0.149316,
+        "6": 0.143129
+      },
+      "us_election_2024": {
+        "-6": 0.175038,
+        "-5": 0.172752,
+        "-4": 0.166798,
+        "-3": 0.176259,
+        "-2": 0.156401,
+        "-1": 0.154344,
+        "0": 0.155706,
+        "1": 0.15276,
+        "2": 0.149316,
+        "3": 0.143129,
+        "4": 0.169835,
+        "5": 0.184746,
+        "6": 0.216708
+      }
+    },
+    "by_regime": {
+      "equity_bear": {
+        "mean_b_in": 0.261719,
+        "mean_b_out": 0.194565,
+        "sd_b_in": 0.090556,
+        "sd_b_out": 0.079336,
+        "months_in": 14.0
+      },
+      "vol_spike": {
+        "mean_b_in": 0.207121,
+        "mean_b_out": 0.198102,
+        "sd_b_in": 0.081358,
+        "sd_b_out": 0.079933,
+        "months_in": 16.0
+      },
+      "high_vol": {
+        "mean_b_in": 0.23572,
+        "mean_b_out": 0.190505,
+        "sd_b_in": 0.089443,
+        "sd_b_out": 0.077938,
+        "months_in": 41.0
+      },
+      "post_2021": {
+        "mean_b_in": 0.176257,
+        "mean_b_out": 0.206373,
+        "sd_b_in": 0.072922,
+        "sd_b_out": 0.082447,
+        "months_in": 57.0
+      }
+    },
+    "effective_breadth": {
+      "n_eff": 2.358485,
+      "months": 186,
+      "first": "2006-07",
+      "last": "2021-12",
+      "top_share": 0.640617,
+      "table": "equity12",
+      "pass_probability": 0.175,
+      "runs_looks": false
+    }
+  },
+  "P5": {
+    "share_of_months_in_top_third": {
+      "XLK": 0.0,
+      "XLF": 1.0,
+      "XLE": 0.524444,
+      "XLV": 0.204444,
+      "XLI": 0.031111,
+      "XLY": 0.191111,
+      "XLP": 0.2,
+      "XLU": 0.577778,
+      "XLB": 0.306667,
+      "IYR": 0.795556,
+      "VOX": 0.124444,
+      "SMH": 0.022222,
+      "IGV": 0.017778,
+      "KBE": 1.0,
+      "KIE": 0.822222,
+      "XBI": 0.355556,
+      "IHI": 0.28,
+      "XHB": 0.16,
+      "XRT": 0.324444,
+      "ITA": 0.137778,
+      "IYT": 0.186667,
+      "XOP": 0.568889,
+      "OIH": 0.182222
+    },
+    "share_of_months_in_bottom_third": {
+      "XLK": 0.826667,
+      "XLF": 0.0,
+      "XLE": 0.111111,
+      "XLV": 0.12,
+      "XLI": 0.306667,
+      "XLY": 0.182222,
+      "XLP": 0.173333,
+      "XLU": 0.102222,
+      "XLB": 0.093333,
+      "IYR": 0.004444,
+      "VOX": 0.48,
+      "SMH": 0.862222,
+      "IGV": 0.786667,
+      "KBE": 0.0,
+      "KIE": 0.013333,
+      "XBI": 0.142222,
+      "IHI": 0.262222,
+      "XHB": 0.706667,
+      "XRT": 0.12,
+      "ITA": 0.604444,
+      "IYT": 0.484444,
+      "XOP": 0.142222,
+      "OIH": 0.493333
+    },
+    "top_third_tenure_months": {
+      "mean": 5.195965,
+      "median": 2.0
+    }
+  },
+  "P8": {
+    "redundancy": {
+      "momentum_12_1": {
+        "mean_rank_corr": -0.218675,
+        "t": -6.03156,
+        "share_abs_gt_0_5": 0.155556,
+        "n_dates": 225
+      },
+      "reversal_1m": {
+        "mean_rank_corr": 0.080006,
+        "t": 3.558694,
+        "share_abs_gt_0_5": 0.097778,
+        "n_dates": 225
+      }
+    },
+    "residual_share_mean": 0.802079,
+    "selling_vs_buying_rank_corr": -0.35903,
+    "idea072_within_class_momentum": "same order as momentum_12_1 on these 23 ETFs (one class)"
+  },
+  "baselines": {
+    "stats": {
+      "equal_weight | train": {
+        "cagr": 0.096374,
+        "vol": 0.221832,
+        "sharpe_raw": 0.526259,
+        "max_drawdown": -0.561104,
+        "calmar": 0.171758,
+        "skew_daily": -0.422601,
+        "beta_to_spy": 1.063852,
+        "worst_month": -0.199373,
+        "worst_month_end": "2020-03"
+      },
+      "inverse_vol | train": {
+        "cagr": 0.102915,
+        "vol": 0.204897,
+        "sharpe_raw": 0.581056,
+        "max_drawdown": -0.533206,
+        "calmar": 0.193012,
+        "skew_daily": -0.440294,
+        "beta_to_spy": 0.991178,
+        "worst_month": -0.183746,
+        "worst_month_end": "2008-10"
+      },
+      "momentum_12_1_top7 | train": {
+        "cagr": 0.099266,
+        "vol": 0.218944,
+        "sharpe_raw": 0.54226,
+        "max_drawdown": -0.518406,
+        "calmar": 0.191484,
+        "skew_daily": -0.387694,
+        "beta_to_spy": 0.986896,
+        "worst_month": -0.194777,
+        "worst_month_end": "2008-10"
+      },
+      "SPY | train": {
+        "cagr": 0.105278,
+        "vol": 0.202447,
+        "sharpe_raw": 0.595884,
+        "max_drawdown": -0.552014,
+        "calmar": 0.190716,
+        "skew_daily": -0.068008,
+        "beta_to_spy": 1.0,
+        "worst_month": -0.165187,
+        "worst_month_end": "2008-10"
+      },
+      "equal_weight | 2022_to_cutoff": {
+        "cagr": 0.092534,
+        "vol": 0.183538,
+        "sharpe_raw": 0.573905,
+        "max_drawdown": -0.204287,
+        "calmar": 0.452961,
+        "skew_daily": 0.067489,
+        "beta_to_spy": 0.948261,
+        "worst_month": -0.095299,
+        "worst_month_end": "2022-09"
+      },
+      "inverse_vol | 2022_to_cutoff": {
+        "cagr": 0.080112,
+        "vol": 0.171223,
+        "sharpe_raw": 0.535642,
+        "max_drawdown": -0.199469,
+        "calmar": 0.401629,
+        "skew_daily": 0.072152,
+        "beta_to_spy": 0.886263,
+        "worst_month": -0.092048,
+        "worst_month_end": "2022-09"
+      },
+      "momentum_12_1_top7 | 2022_to_cutoff": {
+        "cagr": 0.139521,
+        "vol": 0.197436,
+        "sharpe_raw": 0.760474,
+        "max_drawdown": -0.196863,
+        "calmar": 0.70872,
+        "skew_daily": -0.231611,
+        "beta_to_spy": 0.904015,
+        "worst_month": -0.109893,
+        "worst_month_end": "2022-06"
+      },
+      "SPY | 2022_to_cutoff": {
+        "cagr": 0.110669,
+        "vol": 0.183216,
+        "sharpe_raw": 0.664272,
+        "max_drawdown": -0.244972,
+        "calmar": 0.451761,
+        "skew_daily": 0.383501,
+        "beta_to_spy": 1.0,
+        "worst_month": -0.092417,
+        "worst_month_end": "2022-09"
+      },
+      "equal_weight | full": {
+        "cagr": 0.095605,
+        "vol": 0.214704,
+        "sharpe_raw": 0.533107,
+        "max_drawdown": -0.561104,
+        "calmar": 0.170388,
+        "skew_daily": -0.363894,
+        "beta_to_spy": 1.044223,
+        "worst_month": -0.199373,
+        "worst_month_end": "2020-03"
+      },
+      "inverse_vol | full": {
+        "cagr": 0.098318,
+        "vol": 0.198605,
+        "sharpe_raw": 0.571936,
+        "max_drawdown": -0.533206,
+        "calmar": 0.18439,
+        "skew_daily": -0.376183,
+        "beta_to_spy": 0.973362,
+        "worst_month": -0.183746,
+        "worst_month_end": "2008-10"
+      },
+      "momentum_12_1_top7 | full": {
+        "cagr": 0.1072,
+        "vol": 0.214797,
+        "sharpe_raw": 0.58198,
+        "max_drawdown": -0.518406,
+        "calmar": 0.206788,
+        "skew_daily": -0.365169,
+        "beta_to_spy": 0.972823,
+        "worst_month": -0.194777,
+        "worst_month_end": "2008-10"
+      },
+      "SPY | full": {
+        "cagr": 0.106354,
+        "vol": 0.198732,
+        "sharpe_raw": 0.608101,
+        "max_drawdown": -0.552014,
+        "calmar": 0.192665,
+        "skew_daily": 0.002396,
+        "beta_to_spy": 1.0,
+        "worst_month": -0.165187,
+        "worst_month_end": "2008-10"
+      }
+    },
+    "month_end_levels": {
+      "2007-01": {
+        "equal_weight": 1.0,
+        "inverse_vol": 1.0,
+        "momentum_12_1_top7": 1.0,
+        "SPY": 1.0
+      },
+      "2007-02": {
+        "equal_weight": 0.988705,
+        "inverse_vol": 0.989816,
+        "momentum_12_1_top7": 0.987814,
+        "SPY": 0.980383
+      },
+      "2007-03": {
+        "equal_weight": 0.997463,
+        "inverse_vol": 0.997672,
+        "momentum_12_1_top7": 0.995992,
+        "SPY": 0.991755
+      },
+      "2007-04": {
+        "equal_weight": 1.040217,
+        "inverse_vol": 1.039804,
+        "momentum_12_1_top7": 1.019989,
+        "SPY": 1.035686
+      },
+      "2007-05": {
+        "equal_weight": 1.081148,
+        "inverse_vol": 1.07942,
+        "momentum_12_1_top7": 1.051051,
+        "SPY": 1.070816
+      },
+      "2007-06": {
+        "equal_weight": 1.055089,
+        "inverse_vol": 1.056257,
+        "momentum_12_1_top7": 1.0197,
+        "SPY": 1.055134
+      },
+      "2007-07": {
+        "equal_weight": 1.017728,
+        "inverse_vol": 1.02064,
+        "momentum_12_1_top7": 0.990461,
+        "SPY": 1.022098
+      },
+      "2007-08": {
+        "equal_weight": 1.029787,
+        "inverse_vol": 1.034349,
+        "momentum_12_1_top7": 0.999847,
+        "SPY": 1.035214
+      },
+      "2007-09": {
+        "equal_weight": 1.062591,
+        "inverse_vol": 1.070328,
+        "momentum_12_1_top7": 1.060087,
+        "SPY": 1.075278
+      },
+      "2007-10": {
+        "equal_weight": 1.077941,
+        "inverse_vol": 1.087049,
+        "momentum_12_1_top7": 1.078362,
+        "SPY": 1.089866
+      },
+      "2007-11": {
+        "equal_weight": 1.027511,
+        "inverse_vol": 1.045346,
+        "momentum_12_1_top7": 1.036903,
+        "SPY": 1.047653
+      },
+      "2007-12": {
+        "equal_weight": 1.024323,
+        "inverse_vol": 1.041147,
+        "momentum_12_1_top7": 1.07615,
+        "SPY": 1.035778
+      },
+      "2008-01": {
+        "equal_weight": 0.975515,
+        "inverse_vol": 0.984373,
+        "momentum_12_1_top7": 0.980623,
+        "SPY": 0.973154
+      },
+      "2008-02": {
+        "equal_weight": 0.954791,
+        "inverse_vol": 0.965165,
+        "momentum_12_1_top7": 1.016686,
+        "SPY": 0.948005
+      },
+      "2008-03": {
+        "equal_weight": 0.956654,
+        "inverse_vol": 0.965824,
+        "momentum_12_1_top7": 1.005028,
+        "SPY": 0.939443
+      },
+      "2008-04": {
+        "equal_weight": 1.00713,
+        "inverse_vol": 1.011333,
+        "momentum_12_1_top7": 1.076004,
+        "SPY": 0.984219
+      },
+      "2008-05": {
+        "equal_weight": 1.033872,
+        "inverse_vol": 1.044165,
+        "momentum_12_1_top7": 1.140418,
+        "SPY": 0.999097
+      },
+      "2008-06": {
+        "equal_weight": 0.95043,
+        "inverse_vol": 0.966496,
+        "momentum_12_1_top7": 1.122473,
+        "SPY": 0.915672
+      },
+      "2008-07": {
+        "equal_weight": 0.951982,
+        "inverse_vol": 0.972249,
+        "momentum_12_1_top7": 1.072106,
+        "SPY": 0.907444
+      },
+      "2008-08": {
+        "equal_weight": 0.97058,
+        "inverse_vol": 0.990496,
+        "momentum_12_1_top7": 1.058991,
+        "SPY": 0.921467
+      },
+      "2008-09": {
+        "equal_weight": 0.879788,
+        "inverse_vol": 0.894334,
+        "momentum_12_1_top7": 0.927966,
+        "SPY": 0.834506
+      },
+      "2008-10": {
+        "equal_weight": 0.705697,
+        "inverse_vol": 0.730003,
+        "momentum_12_1_top7": 0.74722,
+        "SPY": 0.696657
+      },
+      "2008-11": {
+        "equal_weight": 0.633014,
+        "inverse_vol": 0.659645,
+        "momentum_12_1_top7": 0.69179,
+        "SPY": 0.648165
+      },
+      "2008-12": {
+        "equal_weight": 0.647662,
+        "inverse_vol": 0.677756,
+        "momentum_12_1_top7": 0.709712,
+        "SPY": 0.654537
+      },
+      "2009-01": {
+        "equal_weight": 0.594256,
+        "inverse_vol": 0.62719,
+        "momentum_12_1_top7": 0.675058,
+        "SPY": 0.60079
+      },
+      "2009-02": {
+        "equal_weight": 0.529875,
+        "inverse_vol": 0.561314,
+        "momentum_12_1_top7": 0.601341,
+        "SPY": 0.536236
+      },
+      "2009-03": {
+        "equal_weight": 0.577318,
+        "inverse_vol": 0.607007,
+        "momentum_12_1_top7": 0.635602,
+        "SPY": 0.581
+      },
+      "2009-04": {
+        "equal_weight": 0.657194,
+        "inverse_vol": 0.676421,
+        "momentum_12_1_top7": 0.660902,
+        "SPY": 0.63872
+      },
+      "2009-05": {
+        "equal_weight": 0.695836,
+        "inverse_vol": 0.711733,
+        "momentum_12_1_top7": 0.683121,
+        "SPY": 0.676056
+      },
+      "2009-06": {
+        "equal_weight": 0.691409,
+        "inverse_vol": 0.714529,
+        "momentum_12_1_top7": 0.699502,
+        "SPY": 0.675599
+      },
+      "2009-07": {
+        "equal_weight": 0.753425,
+        "inverse_vol": 0.771746,
+        "momentum_12_1_top7": 0.746253,
+        "SPY": 0.726003
+      },
+      "2009-08": {
+        "equal_weight": 0.78835,
+        "inverse_vol": 0.799046,
+        "momentum_12_1_top7": 0.761168,
+        "SPY": 0.752821
+      },
+      "2009-09": {
+        "equal_weight": 0.821666,
+        "inverse_vol": 0.832058,
+        "momentum_12_1_top7": 0.78646,
+        "SPY": 0.779511
+      },
+      "2009-10": {
+        "equal_weight": 0.786937,
+        "inverse_vol": 0.800675,
+        "momentum_12_1_top7": 0.763219,
+        "SPY": 0.764525
+      },
+      "2009-11": {
+        "equal_weight": 0.830041,
+        "inverse_vol": 0.846183,
+        "momentum_12_1_top7": 0.797616,
+        "SPY": 0.811625
+      },
+      "2009-12": {
+        "equal_weight": 0.861349,
+        "inverse_vol": 0.878137,
+        "momentum_12_1_top7": 0.834189,
+        "SPY": 0.827103
+      },
+      "2010-01": {
+        "equal_weight": 0.837645,
+        "inverse_vol": 0.852555,
+        "momentum_12_1_top7": 0.784719,
+        "SPY": 0.797044
+      },
+      "2010-02": {
+        "equal_weight": 0.8704,
+        "inverse_vol": 0.884356,
+        "momentum_12_1_top7": 0.825325,
+        "SPY": 0.821907
+      },
+      "2010-03": {
+        "equal_weight": 0.927089,
+        "inverse_vol": 0.940903,
+        "momentum_12_1_top7": 0.896548,
+        "SPY": 0.871963
+      },
+      "2010-04": {
+        "equal_weight": 0.955663,
+        "inverse_vol": 0.966819,
+        "momentum_12_1_top7": 0.923956,
+        "SPY": 0.885452
+      },
+      "2010-05": {
+        "equal_weight": 0.877549,
+        "inverse_vol": 0.892709,
+        "momentum_12_1_top7": 0.851368,
+        "SPY": 0.815099
+      },
+      "2010-06": {
+        "equal_weight": 0.82469,
+        "inverse_vol": 0.844014,
+        "momentum_12_1_top7": 0.772532,
+        "SPY": 0.772921
+      },
+      "2010-07": {
+        "equal_weight": 0.88411,
+        "inverse_vol": 0.902009,
+        "momentum_12_1_top7": 0.832569,
+        "SPY": 0.825712
+      },
+      "2010-08": {
+        "equal_weight": 0.839559,
+        "inverse_vol": 0.860637,
+        "momentum_12_1_top7": 0.78242,
+        "SPY": 0.788571
+      },
+      "2010-09": {
+        "equal_weight": 0.923515,
+        "inverse_vol": 0.944065,
+        "momentum_12_1_top7": 0.864248,
+        "SPY": 0.85919
+      },
+      "2010-10": {
+        "equal_weight": 0.953446,
+        "inverse_vol": 0.974907,
+        "momentum_12_1_top7": 0.895695,
+        "SPY": 0.892013
+      },
+      "2010-11": {
+        "equal_weight": 0.965712,
+        "inverse_vol": 0.982884,
+        "momentum_12_1_top7": 0.91053,
+        "SPY": 0.892013
+      },
+      "2010-12": {
+        "equal_weight": 1.036292,
+        "inverse_vol": 1.049827,
+        "momentum_12_1_top7": 0.959744,
+        "SPY": 0.95164
+      },
+      "2011-01": {
+        "equal_weight": 1.057521,
+        "inverse_vol": 1.067553,
+        "momentum_12_1_top7": 0.972737,
+        "SPY": 0.973814
+      },
+      "2011-02": {
+        "equal_weight": 1.095646,
+        "inverse_vol": 1.104697,
+        "momentum_12_1_top7": 1.012263,
+        "SPY": 1.007641
+      },
+      "2011-03": {
+        "equal_weight": 1.107419,
+        "inverse_vol": 1.116615,
+        "momentum_12_1_top7": 1.026467,
+        "SPY": 1.007747
+      },
+      "2011-04": {
+        "equal_weight": 1.143918,
+        "inverse_vol": 1.157239,
+        "momentum_12_1_top7": 1.050782,
+        "SPY": 1.036933
+      },
+      "2011-05": {
+        "equal_weight": 1.134856,
+        "inverse_vol": 1.15371,
+        "momentum_12_1_top7": 1.035709,
+        "SPY": 1.025304
+      },
+      "2011-06": {
+        "equal_weight": 1.11231,
+        "inverse_vol": 1.131406,
+        "momentum_12_1_top7": 1.017354,
+        "SPY": 1.007992
+      },
+      "2011-07": {
+        "equal_weight": 1.082129,
+        "inverse_vol": 1.098357,
+        "momentum_12_1_top7": 1.014648,
+        "SPY": 0.987828
+      },
+      "2011-08": {
+        "equal_weight": 1.002483,
+        "inverse_vol": 1.028978,
+        "momentum_12_1_top7": 0.914035,
+        "SPY": 0.933521
+      },
+      "2011-09": {
+        "equal_weight": 0.912843,
+        "inverse_vol": 0.946186,
+        "momentum_12_1_top7": 0.809427,
+        "SPY": 0.868689
+      },
+      "2011-10": {
+        "equal_weight": 1.032525,
+        "inverse_vol": 1.059264,
+        "momentum_12_1_top7": 0.931052,
+        "SPY": 0.963504
+      },
+      "2011-11": {
+        "equal_weight": 1.027076,
+        "inverse_vol": 1.055716,
+        "momentum_12_1_top7": 0.931103,
+        "SPY": 0.959589
+      },
+      "2011-12": {
+        "equal_weight": 1.03191,
+        "inverse_vol": 1.064404,
+        "momentum_12_1_top7": 0.939498,
+        "SPY": 0.969606
+      },
+      "2012-01": {
+        "equal_weight": 1.09277,
+        "inverse_vol": 1.118303,
+        "momentum_12_1_top7": 0.959438,
+        "SPY": 1.014571
+      },
+      "2012-02": {
+        "equal_weight": 1.133643,
+        "inverse_vol": 1.157466,
+        "momentum_12_1_top7": 0.981827,
+        "SPY": 1.058609
+      },
+      "2012-03": {
+        "equal_weight": 1.16244,
+        "inverse_vol": 1.189022,
+        "momentum_12_1_top7": 1.022205,
+        "SPY": 1.092651
+      },
+      "2012-04": {
+        "equal_weight": 1.158641,
+        "inverse_vol": 1.18681,
+        "momentum_12_1_top7": 1.027632,
+        "SPY": 1.085357
+      },
+      "2012-05": {
+        "equal_weight": 1.087424,
+        "inverse_vol": 1.122948,
+        "momentum_12_1_top7": 0.994286,
+        "SPY": 1.020175
+      },
+      "2012-06": {
+        "equal_weight": 1.132212,
+        "inverse_vol": 1.169402,
+        "momentum_12_1_top7": 1.034048,
+        "SPY": 1.06152
+      },
+      "2012-07": {
+        "equal_weight": 1.138572,
+        "inverse_vol": 1.177918,
+        "momentum_12_1_top7": 1.043591,
+        "SPY": 1.074077
+      },
+      "2012-08": {
+        "equal_weight": 1.167219,
+        "inverse_vol": 1.199722,
+        "momentum_12_1_top7": 1.067433,
+        "SPY": 1.100985
+      },
+      "2012-09": {
+        "equal_weight": 1.195015,
+        "inverse_vol": 1.226998,
+        "momentum_12_1_top7": 1.09639,
+        "SPY": 1.128899
+      },
+      "2012-10": {
+        "equal_weight": 1.178865,
+        "inverse_vol": 1.213977,
+        "momentum_12_1_top7": 1.078806,
+        "SPY": 1.108355
+      },
+      "2012-11": {
+        "equal_weight": 1.188753,
+        "inverse_vol": 1.222397,
+        "momentum_12_1_top7": 1.098001,
+        "SPY": 1.114628
+      },
+      "2012-12": {
+        "equal_weight": 1.206401,
+        "inverse_vol": 1.239008,
+        "momentum_12_1_top7": 1.116904,
+        "SPY": 1.124659
+      },
+      "2013-01": {
+        "equal_weight": 1.284403,
+        "inverse_vol": 1.316399,
+        "momentum_12_1_top7": 1.198456,
+        "SPY": 1.18223
+      },
+      "2013-02": {
+        "equal_weight": 1.296298,
+        "inverse_vol": 1.330695,
+        "momentum_12_1_top7": 1.204873,
+        "SPY": 1.197314
+      },
+      "2013-03": {
+        "equal_weight": 1.347845,
+        "inverse_vol": 1.384686,
+        "momentum_12_1_top7": 1.267386,
+        "SPY": 1.242785
+      },
+      "2013-04": {
+        "equal_weight": 1.371091,
+        "inverse_vol": 1.413635,
+        "momentum_12_1_top7": 1.302568,
+        "SPY": 1.266662
+      },
+      "2013-05": {
+        "equal_weight": 1.399927,
+        "inverse_vol": 1.43448,
+        "momentum_12_1_top7": 1.322352,
+        "SPY": 1.296567
+      },
+      "2013-06": {
+        "equal_weight": 1.381121,
+        "inverse_vol": 1.418655,
+        "momentum_12_1_top7": 1.304131,
+        "SPY": 1.279244
+      },
+      "2013-07": {
+        "equal_weight": 1.460792,
+        "inverse_vol": 1.499028,
+        "momentum_12_1_top7": 1.378276,
+        "SPY": 1.345351
+      },
+      "2013-08": {
+        "equal_weight": 1.416608,
+        "inverse_vol": 1.454438,
+        "momentum_12_1_top7": 1.323824,
+        "SPY": 1.305001
+      },
+      "2013-09": {
+        "equal_weight": 1.479453,
+        "inverse_vol": 1.516026,
+        "momentum_12_1_top7": 1.383597,
+        "SPY": 1.346345
+      },
+      "2013-10": {
+        "equal_weight": 1.53511,
+        "inverse_vol": 1.578376,
+        "momentum_12_1_top7": 1.420799,
+        "SPY": 1.40869
+      },
+      "2013-11": {
+        "equal_weight": 1.570487,
+        "inverse_vol": 1.613015,
+        "momentum_12_1_top7": 1.487519,
+        "SPY": 1.450441
+      },
+      "2013-12": {
+        "equal_weight": 1.604745,
+        "inverse_vol": 1.648982,
+        "momentum_12_1_top7": 1.509228,
+        "SPY": 1.487999
+      },
+      "2014-01": {
+        "equal_weight": 1.569677,
+        "inverse_vol": 1.606319,
+        "momentum_12_1_top7": 1.487648,
+        "SPY": 1.435549
+      },
+      "2014-02": {
+        "equal_weight": 1.647219,
+        "inverse_vol": 1.682406,
+        "momentum_12_1_top7": 1.568062,
+        "SPY": 1.50089
+      },
+      "2014-03": {
+        "equal_weight": 1.656168,
+        "inverse_vol": 1.698576,
+        "momentum_12_1_top7": 1.540909,
+        "SPY": 1.513366
+      },
+      "2014-04": {
+        "equal_weight": 1.651572,
+        "inverse_vol": 1.700805,
+        "momentum_12_1_top7": 1.498423,
+        "SPY": 1.523886
+      },
+      "2014-05": {
+        "equal_weight": 1.686697,
+        "inverse_vol": 1.736349,
+        "momentum_12_1_top7": 1.522176,
+        "SPY": 1.55925
+      },
+      "2014-06": {
+        "equal_weight": 1.749674,
+        "inverse_vol": 1.789816,
+        "momentum_12_1_top7": 1.565692,
+        "SPY": 1.591425
+      },
+      "2014-07": {
+        "equal_weight": 1.69572,
+        "inverse_vol": 1.740062,
+        "momentum_12_1_top7": 1.509443,
+        "SPY": 1.570041
+      },
+      "2014-08": {
+        "equal_weight": 1.768495,
+        "inverse_vol": 1.809862,
+        "momentum_12_1_top7": 1.57813,
+        "SPY": 1.632
+      },
+      "2014-09": {
+        "equal_weight": 1.715751,
+        "inverse_vol": 1.763258,
+        "momentum_12_1_top7": 1.559039,
+        "SPY": 1.609491
+      },
+      "2014-10": {
+        "equal_weight": 1.758629,
+        "inverse_vol": 1.812105,
+        "momentum_12_1_top7": 1.618852,
+        "SPY": 1.647396
+      },
+      "2014-11": {
+        "equal_weight": 1.786155,
+        "inverse_vol": 1.853841,
+        "momentum_12_1_top7": 1.688821,
+        "SPY": 1.692653
+      },
+      "2014-12": {
+        "equal_weight": 1.783985,
+        "inverse_vol": 1.854605,
+        "momentum_12_1_top7": 1.697507,
+        "SPY": 1.68832
+      },
+      "2015-01": {
+        "equal_weight": 1.744186,
+        "inverse_vol": 1.816831,
+        "momentum_12_1_top7": 1.716814,
+        "SPY": 1.638297
+      },
+      "2015-02": {
+        "equal_weight": 1.843738,
+        "inverse_vol": 1.914135,
+        "momentum_12_1_top7": 1.765924,
+        "SPY": 1.730377
+      },
+      "2015-03": {
+        "equal_weight": 1.833744,
+        "inverse_vol": 1.90121,
+        "momentum_12_1_top7": 1.760421,
+        "SPY": 1.703134
+      },
+      "2015-04": {
+        "equal_weight": 1.841734,
+        "inverse_vol": 1.901631,
+        "momentum_12_1_top7": 1.720509,
+        "SPY": 1.719882
+      },
+      "2015-05": {
+        "equal_weight": 1.859609,
+        "inverse_vol": 1.921409,
+        "momentum_12_1_top7": 1.803146,
+        "SPY": 1.741993
+      },
+      "2015-06": {
+        "equal_weight": 1.829001,
+        "inverse_vol": 1.893158,
+        "momentum_12_1_top7": 1.797061,
+        "SPY": 1.706646
+      },
+      "2015-07": {
+        "equal_weight": 1.83314,
+        "inverse_vol": 1.912758,
+        "momentum_12_1_top7": 1.838377,
+        "SPY": 1.745198
+      },
+      "2015-08": {
+        "equal_weight": 1.736436,
+        "inverse_vol": 1.810221,
+        "momentum_12_1_top7": 1.71768,
+        "SPY": 1.638828
+      },
+      "2015-09": {
+        "equal_weight": 1.668332,
+        "inverse_vol": 1.753356,
+        "momentum_12_1_top7": 1.634904,
+        "SPY": 1.597149
+      },
+      "2015-10": {
+        "equal_weight": 1.794987,
+        "inverse_vol": 1.880191,
+        "momentum_12_1_top7": 1.751507,
+        "SPY": 1.733002
+      },
+      "2015-11": {
+        "equal_weight": 1.81477,
+        "inverse_vol": 1.89558,
+        "momentum_12_1_top7": 1.79073,
+        "SPY": 1.739337
+      },
+      "2015-12": {
+        "equal_weight": 1.75069,
+        "inverse_vol": 1.844572,
+        "momentum_12_1_top7": 1.734306,
+        "SPY": 1.70946
+      },
+      "2016-01": {
+        "equal_weight": 1.632242,
+        "inverse_vol": 1.733339,
+        "momentum_12_1_top7": 1.561484,
+        "SPY": 1.624352
+      },
+      "2016-02": {
+        "equal_weight": 1.634238,
+        "inverse_vol": 1.746093,
+        "momentum_12_1_top7": 1.548311,
+        "SPY": 1.62301
+      },
+      "2016-03": {
+        "equal_weight": 1.76819,
+        "inverse_vol": 1.877622,
+        "momentum_12_1_top7": 1.650091,
+        "SPY": 1.732149
+      },
+      "2016-04": {
+        "equal_weight": 1.808573,
+        "inverse_vol": 1.900532,
+        "momentum_12_1_top7": 1.630323,
+        "SPY": 1.738975
+      },
+      "2016-05": {
+        "equal_weight": 1.835592,
+        "inverse_vol": 1.929138,
+        "momentum_12_1_top7": 1.656363,
+        "SPY": 1.768558
+      },
+      "2016-06": {
+        "equal_weight": 1.841001,
+        "inverse_vol": 1.94387,
+        "momentum_12_1_top7": 1.718988,
+        "SPY": 1.77474
+      },
+      "2016-07": {
+        "equal_weight": 1.915751,
+        "inverse_vol": 2.019708,
+        "momentum_12_1_top7": 1.775407,
+        "SPY": 1.839467
+      },
+      "2016-08": {
+        "equal_weight": 1.921581,
+        "inverse_vol": 2.015271,
+        "momentum_12_1_top7": 1.747506,
+        "SPY": 1.84167
+      },
+      "2016-09": {
+        "equal_weight": 1.937709,
+        "inverse_vol": 2.020826,
+        "momentum_12_1_top7": 1.762696,
+        "SPY": 1.841812
+      },
+      "2016-10": {
+        "equal_weight": 1.882645,
+        "inverse_vol": 1.973496,
+        "momentum_12_1_top7": 1.713745,
+        "SPY": 1.809881
+      },
+      "2016-11": {
+        "equal_weight": 2.004502,
+        "inverse_vol": 2.087165,
+        "momentum_12_1_top7": 1.705634,
+        "SPY": 1.876554
+      },
+      "2016-12": {
+        "equal_weight": 2.031993,
+        "inverse_vol": 2.117235,
+        "momentum_12_1_top7": 1.75236,
+        "SPY": 1.914617
+      },
+      "2017-01": {
+        "equal_weight": 2.071753,
+        "inverse_vol": 2.160731,
+        "momentum_12_1_top7": 1.753172,
+        "SPY": 1.948879
+      },
+      "2017-02": {
+        "equal_weight": 2.130462,
+        "inverse_vol": 2.228735,
+        "momentum_12_1_top7": 1.760936,
+        "SPY": 2.025453
+      },
+      "2017-03": {
+        "equal_weight": 2.120427,
+        "inverse_vol": 2.222417,
+        "momentum_12_1_top7": 1.733793,
+        "SPY": 2.028
+      },
+      "2017-04": {
+        "equal_weight": 2.130081,
+        "inverse_vol": 2.244525,
+        "momentum_12_1_top7": 1.730406,
+        "SPY": 2.04813
+      },
+      "2017-05": {
+        "equal_weight": 2.127932,
+        "inverse_vol": 2.262345,
+        "momentum_12_1_top7": 1.750308,
+        "SPY": 2.077035
+      },
+      "2017-06": {
+        "equal_weight": 2.153275,
+        "inverse_vol": 2.282795,
+        "momentum_12_1_top7": 1.79526,
+        "SPY": 2.090274
+      },
+      "2017-07": {
+        "equal_weight": 2.186417,
+        "inverse_vol": 2.317063,
+        "momentum_12_1_top7": 1.848135,
+        "SPY": 2.133238
+      },
+      "2017-08": {
+        "equal_weight": 2.17646,
+        "inverse_vol": 2.316399,
+        "momentum_12_1_top7": 1.86691,
+        "SPY": 2.139462
+      },
+      "2017-09": {
+        "equal_weight": 2.265129,
+        "inverse_vol": 2.386464,
+        "momentum_12_1_top7": 1.938856,
+        "SPY": 2.182557
+      },
+      "2017-10": {
+        "equal_weight": 2.289517,
+        "inverse_vol": 2.41888,
+        "momentum_12_1_top7": 2.006385,
+        "SPY": 2.233987
+      },
+      "2017-11": {
+        "equal_weight": 2.359431,
+        "inverse_vol": 2.494133,
+        "momentum_12_1_top7": 2.046884,
+        "SPY": 2.30227
+      },
+      "2017-12": {
+        "equal_weight": 2.391169,
+        "inverse_vol": 2.520345,
+        "momentum_12_1_top7": 2.050255,
+        "SPY": 2.330094
+      },
+      "2018-01": {
+        "equal_weight": 2.503873,
+        "inverse_vol": 2.635557,
+        "momentum_12_1_top7": 2.212504,
+        "SPY": 2.461416
+      },
+      "2018-02": {
+        "equal_weight": 2.384565,
+        "inverse_vol": 2.516315,
+        "momentum_12_1_top7": 2.161044,
+        "SPY": 2.371918
+      },
+      "2018-03": {
+        "equal_weight": 2.368116,
+        "inverse_vol": 2.499386,
+        "momentum_12_1_top7": 2.118817,
+        "SPY": 2.306893
+      },
+      "2018-04": {
+        "equal_weight": 2.395013,
+        "inverse_vol": 2.520289,
+        "momentum_12_1_top7": 2.098467,
+        "SPY": 2.318815
+      },
+      "2018-05": {
+        "equal_weight": 2.459021,
+        "inverse_vol": 2.577745,
+        "momentum_12_1_top7": 2.215019,
+        "SPY": 2.375184
+      },
+      "2018-06": {
+        "equal_weight": 2.466582,
+        "inverse_vol": 2.593873,
+        "momentum_12_1_top7": 2.19779,
+        "SPY": 2.388856
+      },
+      "2018-07": {
+        "equal_weight": 2.537101,
+        "inverse_vol": 2.673936,
+        "momentum_12_1_top7": 2.245798,
+        "SPY": 2.477355
+      },
+      "2018-08": {
+        "equal_weight": 2.589962,
+        "inverse_vol": 2.73505,
+        "momentum_12_1_top7": 2.348195,
+        "SPY": 2.556432
+      },
+      "2018-09": {
+        "equal_weight": 2.590519,
+        "inverse_vol": 2.737758,
+        "momentum_12_1_top7": 2.378938,
+        "SPY": 2.571642
+      },
+      "2018-10": {
+        "equal_weight": 2.358503,
+        "inverse_vol": 2.512133,
+        "momentum_12_1_top7": 2.124174,
+        "SPY": 2.393931
+      },
+      "2018-11": {
+        "equal_weight": 2.394995,
+        "inverse_vol": 2.564578,
+        "momentum_12_1_top7": 2.114406,
+        "SPY": 2.438336
+      },
+      "2018-12": {
+        "equal_weight": 2.148317,
+        "inverse_vol": 2.310251,
+        "momentum_12_1_top7": 1.931024,
+        "SPY": 2.223915
+      },
+      "2019-01": {
+        "equal_weight": 2.367509,
+        "inverse_vol": 2.53168,
+        "momentum_12_1_top7": 2.072837,
+        "SPY": 2.401974
+      },
+      "2019-02": {
+        "equal_weight": 2.45625,
+        "inverse_vol": 2.623473,
+        "momentum_12_1_top7": 2.152493,
+        "SPY": 2.479836
+      },
+      "2019-03": {
+        "equal_weight": 2.47664,
+        "inverse_vol": 2.644111,
+        "momentum_12_1_top7": 2.211081,
+        "SPY": 2.524668
+      },
+      "2019-04": {
+        "equal_weight": 2.553323,
+        "inverse_vol": 2.730173,
+        "momentum_12_1_top7": 2.250033,
+        "SPY": 2.627806
+      },
+      "2019-05": {
+        "equal_weight": 2.357107,
+        "inverse_vol": 2.549243,
+        "momentum_12_1_top7": 2.171765,
+        "SPY": 2.460228
+      },
+      "2019-06": {
+        "equal_weight": 2.532546,
+        "inverse_vol": 2.725889,
+        "momentum_12_1_top7": 2.300831,
+        "SPY": 2.631445
+      },
+      "2019-07": {
+        "equal_weight": 2.55199,
+        "inverse_vol": 2.754136,
+        "momentum_12_1_top7": 2.336661,
+        "SPY": 2.671231
+      },
+      "2019-08": {
+        "equal_weight": 2.466331,
+        "inverse_vol": 2.69278,
+        "momentum_12_1_top7": 2.352683,
+        "SPY": 2.626506
+      },
+      "2019-09": {
+        "equal_weight": 2.525644,
+        "inverse_vol": 2.756806,
+        "momentum_12_1_top7": 2.39302,
+        "SPY": 2.67767
+      },
+      "2019-10": {
+        "equal_weight": 2.550811,
+        "inverse_vol": 2.787177,
+        "momentum_12_1_top7": 2.442768,
+        "SPY": 2.736859
+      },
+      "2019-11": {
+        "equal_weight": 2.64099,
+        "inverse_vol": 2.875571,
+        "momentum_12_1_top7": 2.502102,
+        "SPY": 2.835929
+      },
+      "2019-12": {
+        "equal_weight": 2.730958,
+        "inverse_vol": 2.945959,
+        "momentum_12_1_top7": 2.547953,
+        "SPY": 2.918266
+      },
+      "2020-01": {
+        "equal_weight": 2.660827,
+        "inverse_vol": 2.909808,
+        "momentum_12_1_top7": 2.575444,
+        "SPY": 2.917087
+      },
+      "2020-02": {
+        "equal_weight": 2.412569,
+        "inverse_vol": 2.651905,
+        "momentum_12_1_top7": 2.380328,
+        "SPY": 2.686154
+      },
+      "2020-03": {
+        "equal_weight": 1.931568,
+        "inverse_vol": 2.175573,
+        "momentum_12_1_top7": 2.102676,
+        "SPY": 2.351349
+      },
+      "2020-04": {
+        "equal_weight": 2.259449,
+        "inverse_vol": 2.512193,
+        "momentum_12_1_top7": 2.367481,
+        "SPY": 2.649932
+      },
+      "2020-05": {
+        "equal_weight": 2.385302,
+        "inverse_vol": 2.655707,
+        "momentum_12_1_top7": 2.492933,
+        "SPY": 2.776189
+      },
+      "2020-06": {
+        "equal_weight": 2.435256,
+        "inverse_vol": 2.710095,
+        "momentum_12_1_top7": 2.584828,
+        "SPY": 2.825494
+      },
+      "2020-07": {
+        "equal_weight": 2.548845,
+        "inverse_vol": 2.85363,
+        "momentum_12_1_top7": 2.730755,
+        "SPY": 2.991893
+      },
+      "2020-08": {
+        "equal_weight": 2.673253,
+        "inverse_vol": 3.00434,
+        "momentum_12_1_top7": 2.907302,
+        "SPY": 3.200718
+      },
+      "2020-09": {
+        "equal_weight": 2.559783,
+        "inverse_vol": 2.914977,
+        "momentum_12_1_top7": 2.84926,
+        "SPY": 3.081014
+      },
+      "2020-10": {
+        "equal_weight": 2.537436,
+        "inverse_vol": 2.886003,
+        "momentum_12_1_top7": 2.817048,
+        "SPY": 3.004194
+      },
+      "2020-11": {
+        "equal_weight": 2.93228,
+        "inverse_vol": 3.278519,
+        "momentum_12_1_top7": 3.158065,
+        "SPY": 3.33098
+      },
+      "2020-12": {
+        "equal_weight": 3.063067,
+        "inverse_vol": 3.402384,
+        "momentum_12_1_top7": 3.304572,
+        "SPY": 3.454446
+      },
+      "2021-01": {
+        "equal_weight": 3.127748,
+        "inverse_vol": 3.448093,
+        "momentum_12_1_top7": 3.551177,
+        "SPY": 3.419244
+      },
+      "2021-02": {
+        "equal_weight": 3.309625,
+        "inverse_vol": 3.574121,
+        "momentum_12_1_top7": 3.56513,
+        "SPY": 3.514318
+      },
+      "2021-03": {
+        "equal_weight": 3.458828,
+        "inverse_vol": 3.755064,
+        "momentum_12_1_top7": 3.675673,
+        "SPY": 3.673888
+      },
+      "2021-04": {
+        "equal_weight": 3.592332,
+        "inverse_vol": 3.921388,
+        "momentum_12_1_top7": 3.723626,
+        "SPY": 3.868275
+      },
+      "2021-05": {
+        "equal_weight": 3.665657,
+        "inverse_vol": 3.982638,
+        "momentum_12_1_top7": 3.866077,
+        "SPY": 3.893674
+      },
+      "2021-06": {
+        "equal_weight": 3.717902,
+        "inverse_vol": 4.010488,
+        "momentum_12_1_top7": 3.907364,
+        "SPY": 3.981177
+      },
+      "2021-07": {
+        "equal_weight": 3.686367,
+        "inverse_vol": 4.030078,
+        "momentum_12_1_top7": 3.717852,
+        "SPY": 4.078367
+      },
+      "2021-08": {
+        "equal_weight": 3.771134,
+        "inverse_vol": 4.128109,
+        "momentum_12_1_top7": 3.767517,
+        "SPY": 4.199739
+      },
+      "2021-09": {
+        "equal_weight": 3.673714,
+        "inverse_vol": 3.969137,
+        "momentum_12_1_top7": 3.883999,
+        "SPY": 4.004134
+      },
+      "2021-10": {
+        "equal_weight": 3.906939,
+        "inverse_vol": 4.215452,
+        "momentum_12_1_top7": 4.161711,
+        "SPY": 4.285078
+      },
+      "2021-11": {
+        "equal_weight": 3.789742,
+        "inverse_vol": 4.109446,
+        "momentum_12_1_top7": 4.005366,
+        "SPY": 4.250648
+      },
+      "2021-12": {
+        "equal_weight": 3.942172,
+        "inverse_vol": 4.307743,
+        "momentum_12_1_top7": 4.100085,
+        "SPY": 4.447398
+      },
+      "2022-01": {
+        "equal_weight": 3.802967,
+        "inverse_vol": 4.11953,
+        "momentum_12_1_top7": 4.084507,
+        "SPY": 4.212837
+      },
+      "2022-02": {
+        "equal_weight": 3.789939,
+        "inverse_vol": 4.089545,
+        "momentum_12_1_top7": 4.06912,
+        "SPY": 4.088487
+      },
+      "2022-03": {
+        "equal_weight": 3.915082,
+        "inverse_vol": 4.232036,
+        "momentum_12_1_top7": 4.35633,
+        "SPY": 4.242032
+      },
+      "2022-04": {
+        "equal_weight": 3.607845,
+        "inverse_vol": 3.936683,
+        "momentum_12_1_top7": 4.181411,
+        "SPY": 3.869713
+      },
+      "2022-05": {
+        "equal_weight": 3.659944,
+        "inverse_vol": 3.982464,
+        "momentum_12_1_top7": 4.516685,
+        "SPY": 3.878448
+      },
+      "2022-06": {
+        "equal_weight": 3.326344,
+        "inverse_vol": 3.650597,
+        "momentum_12_1_top7": 4.020333,
+        "SPY": 3.558596
+      },
+      "2022-07": {
+        "equal_weight": 3.616823,
+        "inverse_vol": 3.94181,
+        "momentum_12_1_top7": 4.286309,
+        "SPY": 3.886299
+      },
+      "2022-08": {
+        "equal_weight": 3.526328,
+        "inverse_vol": 3.835078,
+        "momentum_12_1_top7": 4.288614,
+        "SPY": 3.72773
+      },
+      "2022-09": {
+        "equal_weight": 3.190272,
+        "inverse_vol": 3.482066,
+        "momentum_12_1_top7": 3.881343,
+        "SPY": 3.383223
+      },
+      "2022-10": {
+        "equal_weight": 3.528947,
+        "inverse_vol": 3.824087,
+        "momentum_12_1_top7": 4.561271,
+        "SPY": 3.658196
+      },
+      "2022-11": {
+        "equal_weight": 3.727818,
+        "inverse_vol": 4.042698,
+        "momentum_12_1_top7": 4.72092,
+        "SPY": 3.861561
+      },
+      "2022-12": {
+        "equal_weight": 3.547773,
+        "inverse_vol": 3.859015,
+        "momentum_12_1_top7": 4.59658,
+        "SPY": 3.639225
+      },
+      "2023-01": {
+        "equal_weight": 3.814058,
+        "inverse_vol": 4.110229,
+        "momentum_12_1_top7": 4.732115,
+        "SPY": 3.868086
+      },
+      "2023-02": {
+        "equal_weight": 3.697797,
+        "inverse_vol": 3.989463,
+        "momentum_12_1_top7": 4.534126,
+        "SPY": 3.770832
+      },
+      "2023-03": {
+        "equal_weight": 3.674653,
+        "inverse_vol": 3.963127,
+        "momentum_12_1_top7": 4.424933,
+        "SPY": 3.910822
+      },
+      "2023-04": {
+        "equal_weight": 3.699039,
+        "inverse_vol": 4.000739,
+        "momentum_12_1_top7": 4.466565,
+        "SPY": 3.973297
+      },
+      "2023-05": {
+        "equal_weight": 3.619073,
+        "inverse_vol": 3.903642,
+        "momentum_12_1_top7": 4.434621,
+        "SPY": 3.991639
+      },
+      "2023-06": {
+        "equal_weight": 3.90282,
+        "inverse_vol": 4.196089,
+        "momentum_12_1_top7": 4.754513,
+        "SPY": 4.25035
+      },
+      "2023-07": {
+        "equal_weight": 4.104905,
+        "inverse_vol": 4.369885,
+        "momentum_12_1_top7": 4.915823,
+        "SPY": 4.389478
+      },
+      "2023-08": {
+        "equal_weight": 3.995927,
+        "inverse_vol": 4.249448,
+        "momentum_12_1_top7": 4.836396,
+        "SPY": 4.31814
+      },
+      "2023-09": {
+        "equal_weight": 3.81228,
+        "inverse_vol": 4.051296,
+        "momentum_12_1_top7": 4.596557,
+        "SPY": 4.113488
+      },
+      "2023-10": {
+        "equal_weight": 3.689077,
+        "inverse_vol": 3.931845,
+        "momentum_12_1_top7": 4.450519,
+        "SPY": 4.024189
+      },
+      "2023-11": {
+        "equal_weight": 4.012434,
+        "inverse_vol": 4.269612,
+        "momentum_12_1_top7": 4.931736,
+        "SPY": 4.391774
+      },
+      "2023-12": {
+        "equal_weight": 4.269154,
+        "inverse_vol": 4.51767,
+        "momentum_12_1_top7": 5.248186,
+        "SPY": 4.592313
+      },
+      "2024-01": {
+        "equal_weight": 4.249652,
+        "inverse_vol": 4.517044,
+        "momentum_12_1_top7": 5.312392,
+        "SPY": 4.665452
+      },
+      "2024-02": {
+        "equal_weight": 4.476885,
+        "inverse_vol": 4.742483,
+        "momentum_12_1_top7": 5.709591,
+        "SPY": 4.908927
+      },
+      "2024-03": {
+        "equal_weight": 4.672244,
+        "inverse_vol": 4.941507,
+        "momentum_12_1_top7": 5.853575,
+        "SPY": 5.069567
+      },
+      "2024-04": {
+        "equal_weight": 4.431581,
+        "inverse_vol": 4.706165,
+        "momentum_12_1_top7": 5.455594,
+        "SPY": 4.865164
+      },
+      "2024-05": {
+        "equal_weight": 4.596353,
+        "inverse_vol": 4.867621,
+        "momentum_12_1_top7": 5.743853,
+        "SPY": 5.111243
+      },
+      "2024-06": {
+        "equal_weight": 4.6317,
+        "inverse_vol": 4.883534,
+        "momentum_12_1_top7": 5.724916,
+        "SPY": 5.291591
+      },
+      "2024-07": {
+        "equal_weight": 4.823384,
+        "inverse_vol": 5.083372,
+        "momentum_12_1_top7": 6.040696,
+        "SPY": 5.355667
+      },
+      "2024-08": {
+        "equal_weight": 4.889265,
+        "inverse_vol": 5.192587,
+        "momentum_12_1_top7": 6.143475,
+        "SPY": 5.480806
+      },
+      "2024-09": {
+        "equal_weight": 4.953876,
+        "inverse_vol": 5.266861,
+        "momentum_12_1_top7": 6.217997,
+        "SPY": 5.595958
+      },
+      "2024-10": {
+        "equal_weight": 4.879741,
+        "inverse_vol": 5.184534,
+        "momentum_12_1_top7": 6.122148,
+        "SPY": 5.546022
+      },
+      "2024-11": {
+        "equal_weight": 5.228465,
+        "inverse_vol": 5.535052,
+        "momentum_12_1_top7": 6.495673,
+        "SPY": 5.87675
+      },
+      "2024-12": {
+        "equal_weight": 4.893565,
+        "inverse_vol": 5.18811,
+        "momentum_12_1_top7": 6.057349,
+        "SPY": 5.735127
+      },
+      "2025-01": {
+        "equal_weight": 5.074451,
+        "inverse_vol": 5.389292,
+        "momentum_12_1_top7": 6.303664,
+        "SPY": 5.889151
+      },
+      "2025-02": {
+        "equal_weight": 5.004303,
+        "inverse_vol": 5.34275,
+        "momentum_12_1_top7": 6.161705,
+        "SPY": 5.814389
+      },
+      "2025-03": {
+        "equal_weight": 4.801219,
+        "inverse_vol": 5.140832,
+        "momentum_12_1_top7": 5.844775,
+        "SPY": 5.490411
+      },
+      "2025-04": {
+        "equal_weight": 4.664543,
+        "inverse_vol": 4.999417,
+        "momentum_12_1_top7": 5.755401,
+        "SPY": 5.442808
+      },
+      "2025-05": {
+        "equal_weight": 4.899524,
+        "inverse_vol": 5.215283,
+        "momentum_12_1_top7": 6.078592,
+        "SPY": 5.784861
+      },
+      "2025-06": {
+        "equal_weight": 5.11217,
+        "inverse_vol": 5.402253,
+        "momentum_12_1_top7": 6.248638,
+        "SPY": 6.082165
+      },
+      "2025-07": {
+        "equal_weight": 5.178909,
+        "inverse_vol": 5.454159,
+        "momentum_12_1_top7": 6.335363,
+        "SPY": 6.222247
+      },
+      "2025-08": {
+        "equal_weight": 5.360278,
+        "inverse_vol": 5.617918,
+        "momentum_12_1_top7": 6.398082,
+        "SPY": 6.349924
+      },
+      "2025-09": {
+        "equal_weight": 5.482156,
+        "inverse_vol": 5.740656,
+        "momentum_12_1_top7": 6.67038,
+        "SPY": 6.576021
+      }
+    }
+  }
+}

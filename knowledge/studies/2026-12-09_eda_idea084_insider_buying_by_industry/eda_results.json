@@ -15,7 +15,7 @@
     },
     "note": "80.1% of purchase filings name an officer or director",
     "error": null,
-    "seconds": 0.19
+    "seconds": 0.13
   },
   {
     "check": "purchases_are_deliberate",
@@ -34,7 +34,7 @@
     },
     "note": "P 11.8% of rows; purchases 302,736 vs sales 749,338",
     "error": null,
-    "seconds": 0.18
+    "seconds": 0.16
   },
   {
     "check": "breadth_beyond_chance",
@@ -69,7 +69,7 @@
     },
     "note": "rho -0.325: more buying after falls",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.01
   },
   {
     "check": "selling_is_routine",
@@ -92,7 +92,7 @@
     "check": "not_reversal_not_momentum",
     "link": "returns",
     "implication": "The score is not one-month reversal or 12-1 momentum renamed (redundancy)",
-    "refuted_if": "either |rho| > 0.7 (then the card is the baseline renamed: recommend close or narrow)",
+    "refuted_if": "either correlation over 0.7 in size (then the card is the baseline renamed: recommend close or narrow)",
     "tier": "descriptive",
     "post_hoc": false,
     "status": "holds",
@@ -100,7 +100,7 @@
       "rho_reversal_1m": 0.08,
       "rho_momentum_12_1": -0.2203
     },
-    "note": "both |rho| at or under 0.5 (largest 0.22)",
+    "note": "both correlations within 0.5 in size (largest 0.22)",
     "error": null,
     "seconds": 0.0
   },
@@ -122,7 +122,7 @@
     },
     "note": "N_eff 2.36 -> equity12 table, power 0.175",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.01
   },
   {
     "check": "p7_1_buying_ranks_returns",
@@ -190,7 +190,7 @@
       "sd_b_rest": 0.0793,
       "bear_months": 14
     },
-    "note": "level up, dispersion not up?",
+    "note": "breadth 0.262 in bears vs 0.195; spread across industries 0.091 vs 0.079",
     "error": null,
     "seconds": 0.0
   },
@@ -207,7 +207,7 @@
       "cv_rest": 0.4074,
       "spike_months": 16
     },
-    "note": "relative spread lower in spikes?",
+    "note": "spread relative to its mean 0.395 in spikes vs 0.407",
     "error": null,
     "seconds": 0.0
   },
@@ -245,7 +245,7 @@
     },
     "note": "described (the plan sets no expected value)",
     "error": null,
-    "seconds": 0.83
+    "seconds": 0.65
   },
   {
     "check": "published_fade",
@@ -263,6 +263,40 @@
     },
     "note": "described (P1 counts; no return read)",
     "error": null,
-    "seconds": 0.04
+    "seconds": 0.03
+  },
+  {
+    "check": "score_is_not_a_fixed_tilt",
+    "link": "pressure",
+    "implication": "The score ranks industries by their changing insider buying, not by a fixed level per industry",
+    "refuted_if": "over half of the score's variation is each ETF's own average rank",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "refuted",
+    "numbers": {
+      "fixed_share": 0.555,
+      "etfs_top_third_90pct": 2,
+      "etfs_bottom_third_75pct": 3
+    },
+    "note": "56% of the score's variation is each ETF's own average rank",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "power_table_holds_market_relative",
+    "link": "returns",
+    "implication": "Removing the common market move leaves under 18 independent bets, so the power table is the same",
+    "refuted_if": "N_eff of returns less the 23-ETF mean at or above 18 (the plan's table would change)",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "holds",
+    "numbers": {
+      "n_eff_market_relative": 9.09,
+      "n_eff_raw": 2.36,
+      "months": 186
+    },
+    "note": "N_eff 9.1 after removing the market move: the same table",
+    "error": null,
+    "seconds": 0.0
   }
 ]
