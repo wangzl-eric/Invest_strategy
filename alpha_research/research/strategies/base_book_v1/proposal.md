@@ -5,9 +5,14 @@ re-read bears the book's costs; DX126 (a written pass probability before any run
 the trend and carry signals found, which the first version left out. No component, parameter or target changes. -->
 <!-- 2026-12-13 (G125): the literature read and checked sleeve by sleeve (evidence_by_sleeve.md); the Sharpe range quoted
 from memory in section 5 replaced by the papers' figures. No component, parameter or target changes. -->
+<!-- 2026-12-13 (DX126, DX130, DX131): section 8, the pass probability written before any run: under 0.1% as drafted,
+against a line of 10%, so the review is not run. The trial count is 29 (section 6), the review reads to 2025-09-30, and
+section 3 says what dropping the trend gate cost on our years. The runner's cash rate is repaired (one line, found by
+session etf-pairs-rv before any run; section 8, "Two repairs"). No component, parameter or target changes. -->
 # base_book_v1 — documented premia in one book (proposal)
 
-**Status: proposal, draft manifest and runner; this spec has not been run.** Lead goal G101, theme base-book (DX107),
+**Status: proposal, draft manifest and runner; this spec has not been run, and as drafted it should not be.** Its written
+chance to pass the review is under 0.1%; the line is 10% (DX126, DX130, section 8). Lead goal G101, theme base-book (DX107),
 owner's drawdown line 10% (DX108). Draft manifest: [`pool/base_book_v1/manifest.yaml`](../../pool/base_book_v1/manifest.yaml).
 Runner: `alpha_research/backtests/runners/base_book.py` (tests on synthetic data: `tests/unit/test_base_book_runner.py`).
 **Evidence check, 2026-12-13:** equity, rates, credit and trend are documented by two independent studies each;
@@ -22,6 +27,7 @@ gate rule: [`gate_rule_note.md`](gate_rule_note.md).
 | the book it replaces: `rp_trend_book_v1`, runs `d8cba4eb` and `cc1feaca` | re-read of saved daily returns, no new backtest | runs 2026-11-04, re-read 2026-12-13 | 2025-03-25 |
 | the volatility target of 2.1% (section 5) | simulation at an assumed Sharpe of 0.5, no market data | 2026-12-12 | not applicable |
 | our earlier tests of the trend and carry signals (section 3) | recorded runs | 2026-10-24 and 2026-11-01 | 2025-04-28 at the latest |
+| the pass probability (section 8) | re-read of saved daily returns of recorded runs, no new backtest | 2026-12-13 | 2025-03-25 |
 
 ## 1. Thesis (DX16)
 
@@ -100,7 +106,11 @@ bond ETFs.
    the 2008 crash: before the recorded review's walk-forward out-of-sample span its Sharpe was 0.75 against 0.43 for
    60/40, inside the span (2013-06-28 to 2025-03-24) 0.34 against 0.74 (re-read of a recorded run,
    [`reread/reread.md`](reread/reread.md)). A cash-heavy gate earns little in calm markets; the trend and carry
-   sleeves are there to earn in them.
+   sleeves are there to earn in them. **What this costs on our own years (2026-12-13):** in study G120's
+   rebuild (2005-09 to 2025-03) the old book has a Sharpe of 0.49. Taking the gate out leaves 0.34. Keeping the gate and
+   sizing to 2.1% volatility (section 5) also leaves 0.34. This book's core does both and has 0.30. The whole loss, 0.19
+   with an error of 0.18, is within luck; still, the papers and the drawdown rule, not our data, are the reasons for
+   both changes.
 2. Two premium sleeves, trend and duration carry, join the five asset-class sleeves.
 3. The volatility target comes from the owner's drawdown line (section 5), not from the factory's 10% ceiling.
 
@@ -171,13 +181,14 @@ recorded run):
 | rp_trend_book_v1 (d8cba4eb) | 2.81 | 3.20 | 4.55 | 2.20% | 38% | 1.14% |
 | 60/40 | 3.08 | 3.63 | 4.22 | 2.37% | 27% | 1.42% |
 
-## 6. n_trials = 13 (the count is the owner's to confirm)
+## 6. n_trials = 29 (the count is the owner's to confirm)
 
 | trials | count | why counted |
 |---|---|---|
 | `rp_trend_book_v1`'s declared trials: 2 book specs (gross 1.5 and 1.0), 3 `ts_momentum` screens (tsmom_12_1, ewmac_multi, breakout_multi), 3 risk-parity conditional tests (trend, VIX-term, RV-stress gates), 1 overlay study, 1 ERC re-specification | 10 | this book reuses that core and was designed after seeing those results |
 | IDEA-049's recorded screens: `duration_carry_ts_idea049` (PASS) and `duration_carry_xs_idea049` (FAIL) | 2 | the carry sleeve is the screen that passed, chosen after both were seen |
 | this spec | 1 | |
+| the 16 on/off variants of the old book's four components (study G120, 2026-12-13) | 16 | one of them is this book's core (the five sleeves at a 2.1% target, no gate), and their results were read before this spec was final; the lead set the count on 2026-12-13, it was 13 before |
 
 Not counted: IDEA-067's power reads (no look, no trial, and the sleeve is not in v1); the tail-hedge EDAs on the 60/40
 (IDEA-085, IDEA-086, IDEA-087), whose looks sit in the ledger under their own cards and test hedges of the 60/40, not
@@ -200,8 +211,93 @@ To that I will add the four measures, read from the run's daily returns exactly 
 - tail: every SPY drawdown of 10% or more, skew, SPY beta, and the 60/40's worst-decile months.
 
 Under rule set 2 the likely verdict is a gate failure on DSR or minimum backtest length, for the reason in section 2.
-That is why the owner note proposes a book-level rule. The review is a counted trial and is not run here. Since
-2026-12-12 it also waits for a written pass probability of at least 20% under the rule that will judge it (DX126).
+That is why the owner note proposes a book-level rule. The review is a counted trial and is not run here. It waits for a
+written pass probability of at least 10% under the rule that will judge it (DX126; 20% until DX130, 2026-12-13). Section 8
+is that calculation, and the answer is no.
+
+## 8. The pass probability, written before any run (DX126)
+
+**Under 0.1% as drafted; at most 0.4% if the book earned the documented tier. The line is 10%, so the review is not run.**
+The review would read the same years our recorded tests already cover, and each part of this book has a recorded return
+there. Added at the book's risk shares they give a Sharpe of about 0.44, give or take 0.10. The review asks 0.88. Changing
+the design does not help on these years: the best of the 16 variants of study G120 has 0.55.
+
+![Where the book would land against the Sharpe each rule asks for, and the chance to pass if the years were new](prior/prior.png)
+
+Interactive page, in Chinese: [`prior/prior.html`](prior/prior.html). Script and numbers: [`prior/prior.py`](prior/prior.py),
+[`prior/prior_read.json`](prior/prior_read.json). The prior itself: [`prior.json`](../../pool/base_book_v1/prior.json).
+
+| rule that would judge it | asks | the parts give | chance to pass |
+|---|---|---|---|
+| **today's review, novel, 29 trials (as drafted)** | Sharpe 0.88 | 0.44 ± 0.10 | **under 0.1%** |
+| today's review, documented (DX131), 29 trials | Sharpe 0.70 | same | at most 0.4% |
+| today's review, documented, 13 trials | Sharpe 0.62 | same | at most 0.4% (4% before the 2022 check) |
+| one standard (proposal of G121), documented, 29 trials | alpha t 2.5 over equal weight, SPY and IEF | 0.8 | 0.8% |
+| rule A (DX117, its config PR not merged) | no loss in the 60/40's worst tenth of months | -0.5% a month | about 0 |
+
+**How it is worked out.** Two questions sound alike.
+
+1. *If the years were new, how often would a book with a true Sharpe of, say, 0.5 pass?* Cut the recorded days into 21-day
+   blocks, reshuffle them 10,000 times, move the mean to the chosen Sharpe, and count the passes. This is how the lead,
+   G121 and G124 read it, and the script repeats their numbers: PSR, DSR and length at 13 documented trials give 28.9% at a
+   Sharpe of 0.5 (G124 28.9%, the lead 30.8%); with the alpha and 2022 checks added it is 22% (G121 22%). With the days
+   of this book's parts instead, and the Sharpe drawn around the 0.50 of section 5 (give or take 0.10), all checks pass
+   17% of the time as a documented book with 29 trials and 7% as drafted.
+2. *What will this run show?* The years are not new. The run would cover 2005-09 to today, and the parts' returns there
+   are known. This is the question that decides whether a run is worth a trial:
+
+| part | share of the risk | stands in for it | Sharpe, all years | to 2021 | from 2022 |
+|---|---|---|---|---|---|
+| five asset-class sleeves | 5/7 | the same sleeves at the same 2.1% target, no gate (study G120) | 0.30 | 0.47 | -0.56 |
+| trend | 1/7 | the mean of the three recorded trend screens on the same 18 ETFs | 0.24 | 0.28 | 0.01 |
+| duration carry | 1/7 | the recorded screen itself | 0.34 | 0.48 | -0.52 |
+| **the book** | 1 | the three added, plus 0.03 for the integer-share replay | **0.44** | 0.63 | -0.57 |
+
+With weekly correlations of 0.1 to 0.2 between the parts, risk shares of 5, 1 and 1 sevenths become volatility weights
+$x$ of 0.80, 0.33 and 0.28, and the book's Sharpe is $\sum_i x_i S_i$.
+
+- **The error.** Two streams that share a fraction $\rho$ of their moves have Sharpes that differ by about
+  $\sqrt{2(1-\rho)/T}$ over $T$ years. At $\rho = 0.9$ that is 0.10 over 19.5 years. The one pair of builds we have on
+  record shares 0.99. At 0.75 the chance stays under 5% in every tier.
+- **The 2022 check** is the harder one. The review asks the Sharpe from 2022 on to be at least half of the one before. Four
+  of the seven sleeves hold bonds outright, and all four lost when yields rose. The trend sleeve alone would have needed a
+  Sharpe of 2.7 from 2022 on.
+- **The trend sleeve** is the part least like its stand-in: the screens did not size each ETF by its volatility. It would
+  need 1.0 over the twenty years to lift the book to the documented bar. Our three versions had 0.17 to 0.24; Hurst, Ooi &
+  Pedersen (2017) report 0.76 for 1880-2016.
+- **The changes of section 3 in [`evidence_by_sleeve.md`](evidence_by_sleeve.md)** (TIPS into the rates sleeve, carry out)
+  would read 0.37 by the same arithmetic. They rest on the evidence, not on a better number.
+
+**What can change the answer: years we have not looked at.** The idea can be checked on 1970 to 2005, about 35 years that
+include the rising rates of the 1970s, the bad time this book fears most. Read on PSR, DSR and length in the documented
+tier:
+
+| true Sharpe | the older years alone, 1 trial counted | older and recent years pooled, 29 | the older years alone, 29 |
+|---|---|---|---|
+| 0.3 | 69% | 26% | 9% |
+| 0.4 | 86% | 48% | 23% |
+| 0.5 | 95% | 71% | 44% |
+
+Whether the count starts again on years nobody has looked at is the owner's to decide. Treasury yields from 1962, bills
+from 1954, farm futures and silver from 1970, gold from 1975 and S&P 500 futures from 1982 are in the lake (the futures are
+signed off for weekly and monthly returns only). US stock returns before 1982 are not: the French library has them free
+(DX114). Credit, TIPS and emerging markets have no clean history there, so this would be a simpler book: stocks,
+Treasuries, commodities, trend. The papers were written on those years too, so it would test how we build the book, not
+give fresh proof of the premia. It needs its own plan and its own spec.
+
+**Limits.** This reading uses up the same years as a run would: a design changed because of it counts one more trial each
+time. It stops at 2025-03-25 like every number it is compared with; a run today would read to 2025-09-30, which lowers the
+bars by 0.01 and lifts the core by 0.02. The alpha check (t 1.6 on the parts against 1.96 asked) and the cost checks are
+not multiplied in, so "at most" is meant.
+
+**Two repairs that must be in place before this book is ever run.** Neither changes a number on this page, because every
+number here comes from recorded returns of other runs.
+
+1. *Cash in the trend sleeve, repaired here on 2026-12-13.* The sleeve asks whether an ETF beat cash over 1, 3 and 12
+   months. The runner divided the yearly bill rate by 360 but added it only once per session, 252 times a year, so at a
+   5% rate cash earned 3.6%. A fund that made 4% in a year would have counted as rising when it had lost to cash. It now
+   divides by 252, like the review, and a test with a known answer holds it.
+2. *The allocator (G126).* Without its repair 21 monthly rebalances would be skipped.
 
 ## References
 

@@ -3,6 +3,9 @@
 #   slot and, for its verdict, the owner's book-level gate rule (proposal and note in
 #   alpha_research/research/strategies/base_book_v1/). Every parameter is fixed here from a cited paper or a recorded
 #   spec, before any data of this book was seen; a change is a new spec (new hash, counted in the ledger).
+# 2026-12-13 (DX126, DX130): DO NOT RUN as drafted. prior.json beside this file puts the chance to pass under 0.1%; the
+#   line is 10%. The calculation is section 8 of the proposal. n_trials 13 -> 29 (see below). No parameter changed, and
+#   the spec hash is the same.
 # What it is: the recorded rp_trend_book_v1 core (five asset-class sleeves, unchanged) without its trend gate, plus
 #   two premium sleeves: trend (Hurst, Ooi & Pedersen 2017, 1/3/12-month signs, long and short) and duration carry
 #   (the recorded PASS duration_carry_ts_idea049, parameters unchanged). ERC across the seven sleeves (the
@@ -13,9 +16,10 @@
 #   has a history the rule reads the prior: a normal walk at Sharpe 0.5 gives 4.63, so 10% / 4.63 = 2.16%, rounded
 #   down to 2.1%. After the review the rule is re-applied to this book's own returns; paper sizing may only go DOWN
 #   from 2.1% (never levered up on a result), and that is a sizing note, not a spec change.
-# n_trials = 13 (itemised in the proposal, section 6): the 10 of rp_trend_book_v1 (2 book specs, 3 ts_momentum
+# n_trials = 29 (itemised in the proposal, section 6): the 10 of rp_trend_book_v1 (2 book specs, 3 ts_momentum
 #   screens, 3 risk-parity conditional tests, 1 overlay study, 1 ERC re-specification) + the 2 recorded
-#   duration-carry screens of IDEA-049 (TS PASS, XS FAIL) + this spec.
+#   duration-carry screens of IDEA-049 (TS PASS, XS FAIL) + this spec + the 16 on/off variants of study G120, whose
+#   results were read before this spec was final (the lead's count, 2026-12-13; it was 13 before).
 schema_version: 1
 strategy_id: base_book_v1
 name: Base book of documented premia (risk-parity core + trend + duration carry)
@@ -71,9 +75,10 @@ benchmark: SPY
 naive_baseline: equal_weight
 benchmark_portfolio: {SPY: 0.6, IEF: 0.4}
 backtest_start: "2004-01-01"
-# The review's 18-month embargo puts the research-clock end at 2025-03-25 (exploratory cutoff), as for rp_trend_book_v1.
+# The review reads to the fixed exploratory cutoff, 2025-09-30 (DX42); the days after it are the holdout of the one final
+# run. rp_trend_book_v1 ended at 2025-03-25 under the older 18-month embargo.
 backtest_end: "2026-09-25"
-n_trials: 13
+n_trials: 29
 evidence_tier: novel              # "documented" relaxes the DSR gate; that is the owner's call (owner note)
 idea_ids: [IDEA-037, IDEA-049]
 promotion_rules:                  # candidate -> paper gates: factory_config rule set 2 (None = config)
