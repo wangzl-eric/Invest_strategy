@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import g121_one_standard as g  # noqa: E402
 
 TRIALS = ("1", "4", "13", "30")
+REBALANCE_BPS = 5.0  # charged on the month-end trades of the 60/40 in figure 5
 # "|" marks where a label may break on a phone
 LEVER_ZH = {
     "now": "原样：20 年，|13 次试验",
@@ -244,10 +245,32 @@ def table(
     )
 
 
+def _growth(r: Any) -> float:
+    """Compound return a year of a daily return series."""
+    return float((1 + r).prod() ** (g.TD / len(r)) - 1)
+
+
+def _mix_after_costs(f: Any) -> Any:
+    """The 60/40 over cash, reset at each month's end with that trade charged, as on the two-scales page."""
+    per = f.index.to_period("M")
+    end = (1 + f[["spy", "ief"]].add(f["cash"], axis=0)).groupby(per).prod()
+    end = end * [0.6, 0.4]
+    traded = (end.div(end.sum(axis=1), axis=0) - [0.6, 0.4]).abs().sum(axis=1)
+    charge = np.zeros(len(f))
+    charge[np.flatnonzero(~per.duplicated())[1:]] = (
+        traded.to_numpy()[:-1] * REBALANCE_BPS / 1e4
+    )
+    total = g.mix_monthly_reset(f) + f["cash"]
+    return (1 + total) * (1 - charge) - 1 - f["cash"]
+
+
 def curves() -> Dict[str, Any]:
-    """The recorded base book, SPY and the 60/40 on the two common scales, weekly points."""
+    """The recorded base book, SPY and the 60/40 on the two common scales, weekly points.
+
+    Definitions of the two-scales page (G109/G113): the excess is the compound return of the scaled stream
+    minus that of cash, and Calmar is the compound return over the worst fall."""
     f = g._book_frame(g.OLD_BOOK)
-    streams = {"book": f["book"], "mix": g.mix_monthly_reset(f), "spy": f["spy"]}
+    streams = {"book": f["book"], "mix": _mix_after_costs(f), "spy": f["spy"]}
     out: Dict[str, Any] = {"vol": {}, "dd": {}, "table": []}
     week = f.index.to_period("W-FRI")
     last = ~week.duplicated(keep="last")
@@ -268,19 +291,20 @@ def curves() -> Dict[str, Any]:
                 "level": [round(float(v), 4) for v in level[last]],
                 "under": [round(100 * float(v), 2) for v in under],
             }
-        at10 = g.max_drawdown((f["cash"] + k_vol * x).to_numpy())
-        excess = float(k_vol * x.mean() * g.TD)
+        cash = _growth(f["cash"])
+        at_vol, at_dd = (_growth(f["cash"] + k * x) for k in (k_vol, lo))
+        worst = g.max_drawdown((f["cash"] + k_vol * x).to_numpy())
         out["table"].append(
             {
                 "key": key,
                 "sharpe": float(x.mean() / x.std(ddof=1) * np.sqrt(g.TD)),
                 "vol": vol,
                 "k_vol": k_vol,
-                "excess_vol": excess,
-                "dd_vol": at10,
-                "calmar": excess / abs(at10),
+                "excess_vol": at_vol - cash,
+                "dd_vol": worst,
+                "calmar": at_vol / abs(worst),
                 "k_dd": lo,
-                "excess_dd": float(lo * x.mean() * g.TD),
+                "excess_dd": at_dd - cash,
             }
         )
     return out
@@ -693,10 +717,10 @@ def page(ev: Dict[str, Any], out: Path) -> None:
             ],
         )
         + """</section>""",
-        """<section><h2>图 5　被判的是什么：老底仓的收益曲线</h2>
+        f"""<section><h2>图 5　被判的是什么：老底仓的收益曲线</h2>
 <p>老底仓持有 18 只 ETF，分五类（股票、国债、抗通胀债、信用债、商品）。每只的权重 = 让五类风险相等的权重 × 趋势系数（0 到 1）× 杠杆（目标波动 10%，总仓位不超过 1.5 倍）；被趋势系数减掉的部分放现金。直觉是：五类资产各有各的坏日子，所以不押一类；趋势负责在长跌里减仓。</p>
 <div class="btns" data-chart="curves"></div><div id="curves" class="plot tall"></div>
-<p class="note">纵轴：1 元的增长，对数刻度；下图是从高点回落多少。每周一个点，回落取当周最深。老底仓已扣佣金（IBKR 阶梯价）和每笔 5 个基点滑点，每月调仓，次日开盘成交，只用前一天收盘以前的数据。SPY 和 60/40（SPY 60%、IEF 40%，月末调回）不扣费用。</p>"""
+<p class="note">纵轴：1 元的增长，对数刻度；下图是从高点回落多少。每周一个点，回落取当周最深。老底仓已扣佣金（IBKR 阶梯价）和每笔 5 个基点滑点，每月调仓，次日开盘成交，只用前一天收盘以前的数据。60/40 是 SPY 60%、IEF 40%，月末调回，调仓按 {REBALANCE_BPS:g} 个基点扣费。SPY 买入后一直持有，没有费用。</p>"""
         + table(
             [
                 "",
@@ -704,7 +728,7 @@ def page(ev: Dict[str, Any], out: Path) -> None:
                 "原本的波动",
                 "都调到 10% 波动：年超额",
                 "最大回撤",
-                "超额 ÷ 回撤",
+                "Calmar（年收益 ÷ 最大回撤）",
                 "倍数",
                 "都调到最大回撤 10%：年超额",
                 "倍数",
@@ -725,7 +749,7 @@ def page(ev: Dict[str, Any], out: Path) -> None:
             ],
             wide=True,
         )
-        + """<p>超额是比现金多赚的部分。老底仓调到 10% 波动要放大 4 倍，平均总仓位约 1.9 倍，超过 1.5 倍的上限，做不到；这里只用来比较。</p></section>""",
+        + """<p>年超额是复利年收益减去现金的复利年收益，和“两个口径”那一页（G113）算法相同。老底仓调到 10% 波动要放大 4 倍，总仓位平均约 1.9 倍、最高约 4.3 倍本金，做不到；这里只用来比较。</p></section>""",
         """<section><h2>现在的规则：各问什么，从什么时候起</h2>
 <p>从配置、代码和版本历史里读出来的，不是凭记忆。</p>"""
         + table(
