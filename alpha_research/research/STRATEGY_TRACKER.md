@@ -1,6 +1,6 @@
 # Strategy Tracker
-# 2026-12-13: RF-TEAM G107 (researcher ml-lit-basis) — theme tail-hedge closed: close memo, share report and an interactive page; IDEA-085 and IDEA-087 to graveyard; read after the test, the trend gate's +0.49%/month is 2008-09 alone (+0.02% over the other 22 months)
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
+# 2026-12-13: RF-TEAM G107 (researcher ml-lit-basis) — theme tail-hedge closed: close memo, share report and an interactive page; IDEA-085 and IDEA-087 to graveyard; read after the test, the trend gate's +0.49%/month is 2008-09 alone (+0.02% over the other 22 months)
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
