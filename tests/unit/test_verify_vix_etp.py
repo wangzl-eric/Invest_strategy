@@ -18,7 +18,7 @@ from alpha_research.quant_data.connectors import local_files
 from alpha_research.quant_data.connectors import yfinance_etf as yfe
 from alpha_research.quant_data.pipelines import ingest_cboe, ingest_etf_bars
 from alpha_research.quant_data.qconfig import QuantDataSettings
-from alpha_research.quant_data.verify_kit import FAIL, PASS
+from alpha_research.quant_data.verify_kit import FAIL, PASS, WARN
 from alpha_research.quant_data.vix_term import cfe_sessions
 
 START, END = pd.Timestamp("2016-06-01"), pd.Timestamp("2019-12-31")
@@ -148,6 +148,12 @@ def test_every_product_tracks_its_index(vx_lake, tmp_path, monkeypatch):
         "2017-07-17": 0.25
     }
     assert checks.get("UVXY_split_days").status == PASS
+    fit = checks.get("VIXY_tracks_index").detail
+    assert (
+        fit["settled_15_min_after_the_close"]["corr"] > 0.99
+        and fit["settled_at_the_close"]["corr"] is None
+    )
+    assert checks.get("VIXY_volume").status == PASS
     out = settings.data_lake_root / "clean/yfinance/bars"
     assert (out / "vix_etp/1d/symbol=VIXY/part-000.parquet").exists() and not (
         out / "etf_us"
@@ -170,3 +176,27 @@ def test_an_unrecorded_split_and_a_missed_leverage_change_fail(
         -1.0, abs=0.02
     )
     assert checks.status == FAIL
+
+
+def test_volume_flags_idle_sessions_and_yahoo_rounding():
+    """VXZ-like: no trades for two weeks. UVXY-like: splits of 1:1000 in all leave the early volume at zero."""
+    days = pd.bdate_range("2018-01-02", periods=60)
+    none = pd.Series(dtype="float64")
+    status, detail = ver.grade_volume(
+        pd.Series([0] * 10 + [500] * 50, index=days), none
+    )
+    assert status == WARN
+    assert detail == {
+        "rounded_away_until": None,
+        "sessions_without_a_trade": {"2018": 10},
+    }
+
+    volume = pd.Series([0] * 20 + [3000] * 40, index=days)
+    splits = pd.Series([0.001], index=[days[20]])
+    status, detail = ver.grade_volume(volume, splits)
+    assert status == WARN
+    assert detail == {
+        "rounded_away_until": str(days[19].date()),
+        "sessions_without_a_trade": {},
+    }
+    assert ver.grade_volume(volume + 1000, none)[0] == PASS

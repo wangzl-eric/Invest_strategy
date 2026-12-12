@@ -10,13 +10,19 @@
       and counted: until October 2020 the futures settled at 16:15 ET, a quarter of an hour after the ETPs' close
       (CFE moved the settlement to 16:00 ET then, rule filing of 2020-09-24), which matters on such days.
         tracks_index     per leverage period of >= 250 days: correlation >= 0.97 PASS, >= 0.90 WARN, else FAIL; and
-                         the slope within 10% of the stated leverage PASS, 20% WARN, else FAIL.
+                         the slope within 10% of the stated leverage PASS, 20% WARN, else FAIL. Shown beside it, not
+                         graded: the fit before and from 2020-10-26, CME's date for the same change of the settlement
+                         time (CFE set its own by a notice that was not found).
         split_days       on every split date the return is within 0.10 of leverage x index PASS, 0.25 WARN, else
                          FAIL: a wrong ratio or date would show as a jump of -50% or +300%.
         unexplained_days any other day more than 0.25 away: none PASS, all within 0.40 WARN, else FAIL (a split
                          Yahoo did not record).
+        volume           added on 2026-12-13 after the first read, so it can only warn: sessions without a trade, when
+                         the close is an old price; and the last session on which Yahoo's split adjustment rounds the
+                         volume away (one adjusted share stands for more than 10% of the median daily volume).
 
-Thresholds were fixed on 2026-12-12, before any of these prices was read; changing one is a new decision, not a fix.
+The other thresholds were fixed on 2026-12-12, before any of these prices was read; changing one is a new decision,
+not a fix.
 The committed report names days and ratios of Yahoo's and statistics of the comparison, no Cboe price.
 
 Usage:
@@ -62,6 +68,7 @@ PRODUCTS: dict[str, tuple[str, tuple[tuple[Optional[pd.Timestamp], float], ...]]
     "VIXM": (MID_TERM, ((None, 1.0),)),
     "VXZ": (MID_TERM, ((None, 1.0),)),
 }
+SETTLE_AT_THE_CLOSE = pd.Timestamp("2020-10-26")
 EXTREME_INDEX_MOVE = 0.20
 MIN_DAYS = 250
 
@@ -113,6 +120,43 @@ def grade_tracking(frame: pd.DataFrame) -> tuple[str, dict[str, Any]]:
         "periods": periods,
         "days_left_out_index_move_over_20pct": int(frame["extreme"].sum()),
     }
+
+
+def fit_by_settlement_time(frame: pd.DataFrame) -> dict[str, Any]:
+    """The same comparison before and after the futures settled at the ETPs' closing time; shown, never graded."""
+    used = frame[~frame["extreme"]]
+    late = used.index < SETTLE_AT_THE_CLOSE
+    out = {}
+    for name, part in (
+        ("settled_15_min_after_the_close", used[late]),
+        ("settled_at_the_close", used[~late]),
+    ):
+        enough = len(part) >= MIN_DAYS
+        target = part["leverage"] * part["index"]
+        out[name] = {
+            "days": int(len(part)),
+            "corr": float(target.corr(part["etp"])) if enough else None,
+            "gap_sd_pct": float(100 * part["gap"].std()) if enough else None,
+        }
+    return out
+
+
+def grade_volume(volume: pd.Series, splits: pd.Series) -> tuple[str, dict[str, Any]]:
+    """Sessions without a trade, and the stretch in which Yahoo's rounding leaves no volume. It can only warn."""
+    later = pd.Series(1.0, index=volume.index)
+    for day, ratio in splits.items():
+        later[volume.index < day] *= ratio
+    rounded = 1 / later > 0.10 * volume.median()
+    idle = volume.index[(volume == 0) & ~rounded]
+    detail = {
+        "rounded_away_until": str(volume.index[rounded][-1].date())
+        if rounded.any()
+        else None,
+        "sessions_without_a_trade": {
+            str(y): int(n) for y, n in idle.year.value_counts().sort_index().items()
+        },
+    }
+    return WARN if rounded.any() or len(idle) else PASS, detail
 
 
 def grade_splits(frame: pd.DataFrame, splits: pd.Series) -> tuple[str, dict[str, Any]]:
@@ -210,11 +254,12 @@ def verify(
         splits = actions.loc[
             actions["split_ratio"] != 1, ["ex_date", "split_ratio"]
         ].set_index("ex_date")["split_ratio"]
-        frame = compare(
-            symbol, bars.set_index("session_date")["ret_total"], indices[kind]
-        )
+        bars = bars.set_index("session_date")
+        frame = compare(symbol, bars["ret_total"], indices[kind])
+        fit, fit_detail = grade_tracking(frame)
         for name, (status, detail) in (
-            ("tracks_index", grade_tracking(frame)),
+            ("tracks_index", (fit, {**fit_detail, **fit_by_settlement_time(frame)})),
+            ("volume", grade_volume(bars["volume"], splits)),
             ("split_days", grade_splits(frame, splits)),
             (
                 "unexplained_days",
