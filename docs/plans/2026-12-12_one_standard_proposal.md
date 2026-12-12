@@ -270,7 +270,7 @@ Read from `factory_config.yaml`, the code and the git history on 2026-12-13.
    0.05 more Sharpe.
 2. **The documented tier had no effect until DX131.** The owner approved DSR 0.80 for documented ideas on 2026-10-01, and
    the length check beside it stayed at 95%. A book like the old one passed the luck checks 8.4% of the time as
-   documented and 8.1% as novel ([G124](../calibration/G124_length_tier.md)). DX131 fixes this for new books. Signals
+   documented and 8.1% as novel (G124, [PR 287](https://github.com/wangzl-eric/Invest_strategy/pull/287)). DX131 fixes this for new books. Signals
    and switches still have no tier.
 3. **Switches.** Five of the seven recorded tests read the worst months at equal volatility. That measure rewards being
    out of the market, not timing.
