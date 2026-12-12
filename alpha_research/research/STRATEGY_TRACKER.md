@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G107 (researcher ml-lit-basis) — theme tail-hedge closed: close memo, share report and an interactive page; IDEA-085 and IDEA-087 to graveyard; read after the test, the trend gate's +0.49%/month is 2008-09 alone (+0.02% over the other 22 months)
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
@@ -4524,3 +4525,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md`; `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/{report.md, notebook.ipynb, failtest.json, failtest.md, report_assets/, reads/}`
 - Lead decision, 2026-12-12 01:10 SGT (verbatim, also on the card and PR 275): 「IDEA-086 判 FAIL 后关闭，状态 screened-fail，不保留为条件因子（同 beta 下输 0.68%/月，balanced_6040 这一族已两次 FAIL，新证据只能等新的危机月）」
 - Status: COMPLETE (screen level, `lead deliverable IDEA-086 --level screen` all ok)
+
+### 2026-12-13 — RF-TEAM G107: theme tail-hedge closed (researcher ml-lit-basis)
+- All three cards were closed by the lead (IDEA-085 and IDEA-087 on 2026-12-11 after their EDAs, IDEA-086 on 2026-12-12 after its recorded FAIL), so the theme reaches its stop rule. One counted trial (ledger row 48) and one look at returns (P7-1, row 47) were spent. No new backtest, screen, look or trial in this goal.
+- Verdict: no cheap rule we tried makes the 60/40's worst months better than holding less of the 60/40. Puts: payoff 0.34 of premium, and only 14% of the worst months are fast crashes. Trend gate: +0.49%/month, t 1.47 against 2.25. Volatility scale: late in the three fast crashes the gate also missed.
+- New read of the recorded run's saved returns (observed, not tested): the gate won 13 of 27 worst months; the five months of 2008-06 to 2009-02 average +2.58%, the other 22 +0.02% (t 0.06). At the measured effect (d 0.28) about 63 worst months, some 50 years, are needed for an even chance at the bar.
+- For the base book: no overlay; size from the 10% drawdown line; trend stays as a sleeve judged on its own return. Reopen paths: the years 1970-2005 (about 40 more worst months), or a price that looks forward (VIX futures, cheaper option structures; not tested here).
+- Corrections on the record, no verdict changes: IDEA-085's 36% is months outside a 10% SPY fall, not bond-led months (G95 had found it; the card and study.yaml now say so); the earlier vol gate's test quoted on IDEA-087 had 21 crisis months, not 26 (d about 0.09, not 0.08); days without a bill rate were counted as zero interest in two EDAs (105 days from 2002-08 in IDEA-085, at most 0.005 of Sharpe, the same for every book compared; found by session etf-pairs-rv).
+- Files: `alpha_research/research/themes/tail-hedge/{close_memo.md, share_report.md, share_report.html, share_page.py, share_data.py, share_data.json.gz, theme.yaml}`; `knowledge/reports/IDEAS.md`; `knowledge/studies/2026-12-11_eda_{tail-hedge,trend_gate_6040,vol_scale_6040}/study.yaml`; `knowledge/studies/INDEX.md`
+- Status: COMPLETE (`lead deliverable --theme tail-hedge --level final` all ok)
