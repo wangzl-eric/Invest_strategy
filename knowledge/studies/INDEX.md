@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
 | [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
+| [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -73,6 +74,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | yfinance ETF daily bars (the 18 core ETFs of the draft base book, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: the option chain as a stress read before spot and VIX (IDEA-088)
+
+`2026-12-12_eda_option_structure` · complete · data to 2025-09-30
+
+- **Question**: Do the ES and OZB option chains (skew, put/call open interest and volume, out-of-the-money put share, the 30/90 vol ratio) alarm before the spot fall and before VIX, fall by fall since 2010, and is that more than VIX and realized vol already say?
+- **Verdict**: close: no ES or OZB chain measure (skew, put/call open interest and volume, OTM put share, 30/90 vol ratio) alarms before both the spot fall and the vol alarm in most of the 10 SPY falls since 2010 (best 4) or 10 IEF falls (best 5), about where randomly shifted alarms land; the VIX alarm itself precedes a 5% SPY fall in 10 of 10; power 0.023 at the prior
+- **Next step**: closed by the lead on 2026-12-12 (lead decision close, eda.md section 8); no spec and no trial
+
+| Input | From | Check |
+|---|---|---|
+| ES options chain (parents ES, EW, EW1, EW2, EW4; open interest, cleared volume) | lake `databento/options_chain/cme_es/1d` | signed-off — the E-mini option chain from 2010-06, signed off with WP-1.2; the EW parents are read through the same reader |
+| OZB options chain (open interest, cleared volume) | lake `databento/options_chain/cme_ozb/1d` | signed-off — signed off by the owner 2026-12-08 as WARN (DATA-4, |
+| WP-1.2 implied-vol features of the E-mini (skew_30, atm_iv_30, atm_iv_90) and per-expiry forwards | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off E-mini chain (WP-1.2); no sign-off of its own; iv_expiry gives the forwards |
+| VIXCLS and VXVCLS (read PIT) | lake `fred/macro/global/native` | signed-off |
+| SPY and IEF daily bars (adjusted closes) | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 

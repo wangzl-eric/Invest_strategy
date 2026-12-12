@@ -3,11 +3,16 @@
 <!-- 2026-12-13: where each number comes from; the thesis names the two kinds of "everything falls" apart; the 60/40 in the
 re-read bears the book's costs; DX126 (a written pass probability before any run); section 3 now says what our own tests of
 the trend and carry signals found, which the first version left out. No component, parameter or target changes. -->
+<!-- 2026-12-13 (G125): the literature read and checked sleeve by sleeve (evidence_by_sleeve.md); the Sharpe range quoted
+from memory in section 5 replaced by the papers' figures. No component, parameter or target changes. -->
 # base_book_v1 — documented premia in one book (proposal)
 
 **Status: proposal, draft manifest and runner; this spec has not been run.** Lead goal G101, theme base-book (DX107),
 owner's drawdown line 10% (DX108). Draft manifest: [`pool/base_book_v1/manifest.yaml`](../../pool/base_book_v1/manifest.yaml).
 Runner: `alpha_research/backtests/runners/base_book.py` (tests on synthetic data: `tests/unit/test_base_book_runner.py`).
+**Evidence check, 2026-12-13:** equity, rates, credit and trend are documented by two independent studies each;
+inflation-linked bonds and the commodity sleeve, as built, are not, and Treasury carry is contested. The tier stays
+`novel`, and three design changes wait for the lead before any run: [`evidence_by_sleeve.md`](evidence_by_sleeve.md).
 Re-read of the recorded book this one replaces: [`reread/reread.md`](reread/reread.md). Note for the owner on a book-level
 gate rule: [`gate_rule_note.md`](gate_rule_note.md).
 
@@ -21,7 +26,8 @@ gate rule: [`gate_rule_note.md`](gate_rule_note.md).
 ## 1. Thesis (DX16)
 
 - *Economic rationale:* equity, duration, credit, inflation-linked and commodity holders each earn a premium for a
-  different bad time; trend and carry are two more documented premia whose bad times differ again. Seven sleeves at
+  different bad time; trend and carry are two more premia from the literature whose bad times differ again (carry, as
+  built, is contested). Seven sleeves at
   equal risk keep any one premium from dominating, so the loss in any single kind of crisis is a fraction of the
   60/40's, whose risk is about nine-tenths equity. Trend earns in slow bear markets, when the core loses.
 - *What it earns:* **both**. Risk premia for the core and the carry sleeve: equity holders bear recession risk,
@@ -47,7 +53,8 @@ gate rule: [`gate_rule_note.md`](gate_rule_note.md).
 A Sharpe ratio's t-statistic is about $t \approx SR\sqrt{T}$ with $T$ in years. Twenty years of a Sharpe-0.4 stream give
 $t \approx 1.8$; the review's minimum backtest length for the recorded `rp_trend_book_v1` (Sharpe 0.52, 10 trials) was
 10,732 sessions, about 43 years, against the 4,921 we have. One more signal cannot be confirmed on this data. The
-premia below are documented over a century or more in published studies; the book combines them in advance and asks
+premia below are mostly documented over a century or more in published studies (which sleeves are not:
+[`evidence_by_sleeve.md`](evidence_by_sleeve.md)); the book combines them in advance and asks
 of our twenty years only whether the combination behaves as the century says, on the owner's four measures (Sharpe,
 max drawdown, Calmar, tail) against 60/40.
 
@@ -63,8 +70,10 @@ computed.
 | carry | SHY IEI IEF TLT ZROZ | per bucket $c = \big(y(M) - y(3m) + D (y(M) - y(M-1))\big)/D$ from the FRED curve; weight $\propto c / \sigma$; short when $c < 0$ | knots DTB3/DGS2/5/10/30, $[M, D]$ per ETF as recorded | the recorded PASS `duration_carry_ts_idea049` (spec `ac9aa96981da`, IC 0.223, NW t 2.64, BH p 0.021); Koijen, Moskowitz, Pedersen & Vrugt (2018) |
 
 **What our own tests say about the two added sleeves** (recorded runs; the first version of this proposal cited only the
-pass). Neither premium is confirmed on our data. They are in the book because the published studies document them over
-decades and many markets, not because our screens found them.
+pass). Neither premium is confirmed on our data. They are in the book because published studies describe them over
+decades and many markets, not because our screens found them. Read against the papers (2026-12-13), that holds for trend.
+For carry it holds between countries and asset classes; timing one country's bonds, which is what this sleeve does, has
+one study for it and one against.
 
 | signal | recorded test | what it found |
 |---|---|---|
@@ -131,7 +140,9 @@ the risk; and the factory's -10% halve tier remains a backstop live.
 
 **Which history.**
 - *Before this book has one:* (b) at a prior Sharpe of 0.5. This is the recorded `rp_trend_book_v1`'s 0.52 and the
-  60/40's 0.60 in the same window, below the 0.7-1.0 the century studies report for diversified premia (a range from my memory of the papers; the missing paper notes, section 6, will pin it down). It gives
+  60/40's 0.60 in the same window, and it is what the long studies report for stocks and bonds at equal risk: 0.52 before
+  costs (Asness et al. 2012) and 0.50 after trading costs, without borrowing (Anderson et al. 2012), both 1926-2010. The
+  first version quoted "0.7-1.0" from memory; no study we have read since reports that for a held, diversified book. It gives
   $\rho_{95} = 4.63$ and a target of 2.16%, rounded down to **2.1%, the manifest's `vol_target`**. It is fixed
   before any return of this book was computed.
 - *After the review:* the rule is re-applied to the review's daily returns, up to the research clock. If it gives less
@@ -172,8 +183,8 @@ Not counted: IDEA-067's power reads (no look, no trial, and the sleeve is not in
 (IDEA-085, IDEA-086, IDEA-087), whose looks sit in the ledger under their own cards and test hedges of the 60/40, not
 this book; the G98 condition spec, which has not run. **Evidence tier:** `novel` in the draft. `documented` (DSR gate
 0.80 instead of 0.95) needs the owner's agreement and paper notes for at least two independent studies of each
-mechanism. Today `knowledge/papers` has notes for Moskowitz, Ooi & Pedersen (2012), Hurst, Ooi & Pedersen (2013) and
-Koijen et al. (2018), and none yet for the risk-parity or century studies.
+mechanism. The notes are written (2026-12-13, G125) and the answer is no for the book as drafted: four sleeves meet the
+definition, three do not. Table, reasons and the changes that would meet it: [`evidence_by_sleeve.md`](evidence_by_sleeve.md).
 
 ## 7. What the review run will show, when the lead gives it a slot
 
@@ -195,6 +206,7 @@ That is why the owner note proposes a book-level rule. The review is a counted t
 
 ## References
 
+- Anderson, R. M., Bianchi, S. W., & Goldberg, L. R. (2012). Will my risk parity strategy outperform? *Financial Analysts Journal*, 68(6), 75-93.
 - Asness, C., Frazzini, A., & Pedersen, L. H. (2012). Leverage aversion and risk parity. *Financial Analysts Journal*, 68(1), 47-59.
 - Hurst, B., Ooi, Y. H., & Pedersen, L. H. (2017). A century of evidence on trend-following investing. *Journal of Portfolio Management*, 44(1), 15-29.
 - Koijen, R. S. J., Moskowitz, T. J., Pedersen, L. H., & Vrugt, E. B. (2018). Carry. *Journal of Financial Economics*, 127(2), 197-225.
