@@ -532,6 +532,10 @@ class FactoryConfig:
             raise FactoryConfigError(
                 f"gate_rules.review.sets.{version}.max_drawdown: {exc}"
             ) from None
+        except FactoryConfigError as exc:  # each message opens with the key it is about
+            raise FactoryConfigError(
+                f"gate_rules.review.sets.{version}.{exc}"
+            ) from None
 
     @staticmethod
     def _book_rule(version: int, raw: Any) -> Optional[BookRule]:
@@ -545,6 +549,10 @@ class FactoryConfig:
             return BookRule(**raw)
         except TypeError as exc:  # a missing or an unknown key
             raise FactoryConfigError(f"{where}: {exc}") from None
+        except FactoryConfigError as exc:
+            raise FactoryConfigError(
+                f"gate_rules.review.sets.{version}.{exc}"
+            ) from None
 
     def validate_rule_sets(self) -> None:
         """Every rule set the config defines parses, and the current ones exist.

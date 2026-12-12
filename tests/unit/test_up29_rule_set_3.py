@@ -120,9 +120,11 @@ def test_a_bad_set_3_value_is_refused(over):
 def test_the_candidate_block_keeps_every_set_2_gate_value(live_factory_config):
     block = yaml.safe_load(CANDIDATE.read_text())["gate_rules"]
     live = live_factory_config.raw["gate_rules"]
-    # set 2 (screen and review) as the config holds it
+    # set 2 (screen and review) as the config holds it. The config has since gained a review
+    # rule set for base books (set 3, G108); what this file held is still there unchanged.
     assert block["screen"]["sets"][2] == live["screen"]["sets"][2]
-    assert block["review"] == live["review"]
+    assert block["review"]["current"] == live["review"]["current"]
+    assert block["review"]["sets"] == {2: live["review"]["sets"][2]}
     set3 = dict(block["screen"]["sets"][3])
     costing = {
         k: set3.pop(k)

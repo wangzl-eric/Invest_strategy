@@ -502,6 +502,12 @@
       }
      }
     }
+   },
+   "mix_with_costs": {
+    "cost_bps_a_year": 2.2169101213367517,
+    "sharpe": 0.5994438564275572,
+    "max_drawdown": -0.3262406560854423,
+    "sharpe_shortfall": 0.07994529728852595
    }
   },
   "cc1feaca": {

@@ -22,6 +22,7 @@ import copy
 import gzip
 import hashlib
 import json
+import textwrap
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -352,6 +353,51 @@ def recorded_under_set_3(
     }
 
 
+def costed_mix(run: Path, streams: pd.DataFrame, rule: Any) -> pd.Series:
+    """The 60/40 charged like the book: IBKR Tiered + 5 bps on USD 100k, each month's reset.
+
+    The first day buys the whole portfolio; after that a trade is only what the month's drift
+    moved away from 60/40. Share counts use the run's own saved prices.
+    """
+    from alpha_research.backtests.costs.ibkr import ibkr_cost
+    from alpha_research.review.book_rule import mix_returns
+
+    legs = list(rule.reference)
+    target = pd.Series(rule.reference)
+    months = streams.index.to_period("M")
+    trades = {}
+    held = pd.Series(0.0, index=legs)
+    for month in months.unique():
+        days = streams.index[months == month]
+        trades[days[0]] = (target - held).abs()
+        grown = target * (1.0 + streams.loc[days, legs]).prod()
+        held = grown / grown.sum()
+    prices = pd.read_parquet(run / "stages/01_data/prices.parquet")[legs]
+    charge = ibkr_cost("ibkr_tiered", nav=100_000.0, slippage_bps=5.0)
+    cost = charge(pd.DataFrame(trades).T, prices)
+    gross = mix_returns(streams[legs], rule.reference)
+    return gross - cost.reindex(gross.index).fillna(0.0)
+
+
+def mix_with_costs(
+    run: Path, streams: pd.DataFrame, rule: Any, inp: Dict[str, Any]
+) -> Dict[str, float]:
+    """What the book's own cost model would take from the 60/40, and what it does to line 1."""
+    from alpha_research.review.book_rule import mix_returns
+
+    mix = costed_mix(run, streams, rule)
+    gross = mix_returns(streams[list(rule.reference)], rule.reference)
+    excess = mix - streams["cash"]
+    sharpe = float(excess.mean() / excess.std() * np.sqrt(TD))
+    level = (1 + mix).cumprod()
+    return {
+        "cost_bps_a_year": float((gross - mix).mean() * TD * 1e4),
+        "sharpe": sharpe,
+        "max_drawdown": float((level / level.cummax() - 1).min()),
+        "sharpe_shortfall": sharpe - inp["book"]["sharpe"],
+    }
+
+
 def evidence(runs_dir: Path, main_verdicts: Path) -> Dict[str, Any]:
     from alpha_research.factory.config import load_factory_config
     from alpha_research.review.book_rule import mix_returns
@@ -377,7 +423,10 @@ def evidence(runs_dir: Path, main_verdicts: Path) -> Dict[str, Any]:
             out["runs"][run][name] = {**read, "under_set_3": judged}
         if run == RUN:
             inp = out["runs"][run]["drafted"]["input"]
-            plot(streams, mix, inp)
+            out["runs"][run]["mix_with_costs"] = mix_with_costs(
+                runs_dir / run, streams, rule, inp
+            )
+            plot(streams, mix, out["runs"][run])
             split = {k: v["n_days"] for k, v in _segments(streams.index).items()}
             out["pass_odds"] = pass_odds(inp, split, config)
     before, now = _read(main_verdicts), json.loads(
@@ -413,64 +462,107 @@ def _segments(index: pd.DatetimeIndex) -> Dict[str, Dict[str, int]]:
     return {k: {"n_days": int(split[k].sum())} for k in ("train", "validation")}
 
 
-def plot(streams: pd.DataFrame, mix: pd.Series, inp: Dict[str, Any]) -> None:
-    """What lines 2 and 3 see: the recorded book and the 60/40 at one volatility."""
+def plot(streams: pd.DataFrame, mix: pd.Series, e: Dict[str, Any]) -> None:
+    """What lines 2 and 3 see: the recorded book, the 60/40 and SPY at one volatility."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    blue, orange, ink, grid = "#2a78d6", "#eb6834", "#52514e", "#e1e0d9"
-    cash, k = streams["cash"], inp["scale_to_reference_volatility"]
-    book = cash + k * (streams["book"] - cash)
+    inp, costed = e["drafted"]["input"], e["mix_with_costs"]
+    blue, orange, green = "#2a78d6", "#eb6834", "#1baf7a"
+    ink, grid = "#52514e", "#e1e0d9"
+    cash, vol = streams["cash"], mix.std()
     period = mix.index.to_period("M")
     m_mix = (1 + mix).groupby(period).prod() - 1
     m_book = (1 + streams["book"]).groupby(period).prod() - 1
     worst = m_mix.nsmallest(inp["worst_months"]["n"]).sort_index().index
 
-    fig = plt.figure(figsize=(11, 7.2), facecolor="#fcfcfb")
-    spec = fig.add_gridspec(3, 1, height_ratios=[1.5, 1, 1.15], hspace=0.42)
+    fig = plt.figure(figsize=(11.5, 8.6), facecolor="#fcfcfb")
+    spec = fig.add_gridspec(3, 1, height_ratios=[1.6, 1.05, 1.1], hspace=0.4)
     top, under, low = (fig.add_subplot(spec[i]) for i in range(3))
-    for series, color, name in ((book, blue, "recorded book"), (mix, orange, "60/40")):
-        equity = (1 + series).cumprod()
-        top.plot(equity.index, equity, color=color, lw=1.6, label=name)
+    k_book, k_spy = vol / streams["book"].std(), vol / streams["SPY"].std()
+    lines = (
+        (mix, orange, "60/40", "\n(SPY 60, IEF 40)", 1.0),
+        (
+            streams["SPY"],
+            green,
+            "SPY buy and hold",
+            f",\n{k_spy:.2f}x, the rest in cash",
+            k_spy,
+        ),
+        (streams["book"], blue, "recorded book", f",\nlevered {k_book:.1f}x", k_book),
+    )
+    for series, color, name, scaled, k in lines:
+        equity = (1 + cash + k * (series - cash)).cumprod()
+        label = f"{name}{scaled}: ends at {equity.iloc[-1]:.2f}"
+        top.plot(equity.index, equity, color=color, lw=1.6, label=label)
         drop = equity / equity.cummax() - 1
-        under.plot(drop.index, drop * 100, color=color, lw=1.2)
-        trough = drop.idxmin()
-        under.annotate(
-            f"{drop.min():.1%}",
-            (trough, drop.min() * 100),
-            xytext=(6, -2),
-            textcoords="offset points",
-            color=ink,
-            fontsize=9,
+        label = f"{name}: {drop.min():.1%}\nin {drop.idxmin():%B %Y}"
+        under.plot(drop.index, drop * 100, color=color, lw=1.1, label=label)
+        under.plot(drop.idxmin(), drop.min() * 100, "o", color=color, ms=5)
+    for ax, head in ((top, None), (under, "deepest fall")):
+        ax.legend(
+            title=head,
+            loc="center left",
+            bbox_to_anchor=(1.0, 0.5),
+            frameon=False,
+            fontsize=8.5,
+            title_fontsize=8.5,
+            labelcolor=ink,
+            labelspacing=1.1,
+            alignment="left",
         )
     top.set_yscale("log")
     top.set_yticks([1, 2, 4], ["1", "2", "4"])
     top.minorticks_off()
+    top.set_ylabel("growth of 1, log scale", color=ink, fontsize=9)
+    under.set_ylabel("% below the last peak, linear", color=ink, fontsize=9)
+    low.set_ylabel("month's return, %, linear", color=ink, fontsize=9)
+    title = dict(loc="left", fontsize=10, color=ink)
     top.set_title(
-        "Growth of 1, both at the 60/40's volatility (10.8% a year): the recorded book "
-        f"levered {k:.1f}x, for comparison only",
-        loc="left",
-        fontsize=10,
+        f"All three at the 60/40's volatility ({vol * np.sqrt(TD):.1%} a year), each times a fixed "
+        "multiple. For comparison only, not a sizing",
+        **title,
+    )
+    under.set_title("Line 2: drawdown from the last peak", **title)
+    for ax in (top, under):
+        ax.axvline(pd.Timestamp("2022-01-01"), color=ink, lw=0.8, ls=":")
+    top.text(
+        pd.Timestamp("2021-11-15"),
+        1.0,
+        "training period to 2021",
         color=ink,
+        fontsize=8,
+        ha="right",
     )
-    top.legend(frameon=False, loc="upper left", fontsize=9)
-    under.set_title(
-        "Line 2, drawdown from the peak (%)", loc="left", fontsize=10, color=ink
-    )
+    top.text(pd.Timestamp("2022-02-15"), 1.0, "validation", color=ink, fontsize=8)
     x = np.arange(len(worst))
-    low.bar(x - 0.2, m_mix[worst] * 100, 0.36, color=orange)
-    low.bar(x + 0.2, m_book[worst] * 100, 0.36, color=blue)
+    means = inp["worst_months"]
+    for dx, months, color, label in (
+        (-0.2, m_mix, orange, f"60/40: mean {means['mix']:.2%}"),
+        (
+            0.2,
+            m_book,
+            blue,
+            f"recorded book: mean {means['book_total']:.2%}\n(line 3 asks for at least 0)",
+        ),
+    ):
+        low.bar(x + dx, months[worst] * 100, 0.36, color=color, label=label)
+    low.legend(
+        loc="center left",
+        bbox_to_anchor=(1.0, 0.5),
+        frameon=False,
+        fontsize=8.5,
+        labelcolor=ink,
+        labelspacing=1.1,
+    )
     low.axhline(0, color=ink, lw=0.8)
     low.set_xticks(x, [str(p) for p in worst], rotation=60, fontsize=8)
+    low.set_xlim(-0.8, len(worst) - 0.2)
     low.set_title(
-        f"Line 3, the 60/40's {len(worst)} worst months of {len(m_mix)} (%, as run): mean "
-        f"{inp['worst_months']['mix']:.2%} for the 60/40, "
-        f"{inp['worst_months']['book_total']:.2%} for the book, which must be at least 0",
-        loc="left",
-        fontsize=10,
-        color=ink,
+        f"Line 3: the 60/40's {len(worst)} worst months of {len(m_mix)}, both as run (not scaled)",
+        **title,
     )
     for ax in (top, under, low):
         ax.set_facecolor("#fcfcfb")
@@ -480,14 +572,23 @@ def plot(streams: pd.DataFrame, mix: pd.Series, inp: Dict[str, Any]) -> None:
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.spines["bottom"].set_color("#c3c2b7")
-    fig.text(
-        0.125,
-        0.005,
-        f"Re-read of recorded run {RUN} (rp_trend_book_v1, made 2026-11-04, data "
-        "2005-09-01 to 2025-03-25). No new backtest.",
-        fontsize=8.5,
-        color=ink,
+    note = (
+        f"Re-read of recorded run {RUN} (rp_trend_book_v1, made 2026-11-04, daily returns 2005-09-01 to "
+        "2025-03-25); no new backtest. Book: net of IBKR Tiered commissions and 5 bp slippage on every "
+        "trade, whole shares on USD 100k, monthly rebalance on data up to the close, filled at the next "
+        "open. 60/40: total returns, reset to 60/40 at each month's end, no costs; with the book's "
+        f"costs its Sharpe is {costed['sharpe']:.3f} instead of {inp['mix']['sharpe']:.3f}. SPY: total "
+        "return, no costs. Cash earns the 3-month bill."
     )
+    fig.text(
+        0.07,
+        0.0,
+        "\n".join(textwrap.wrap(note, 175)),
+        fontsize=8.2,
+        color=ink,
+        va="top",
+    )
+    fig.subplots_adjust(left=0.07, right=0.76, top=0.95, bottom=0.1)
     fig.savefig(OUT.with_suffix(".png"), dpi=130, bbox_inches="tight")
     plt.close(fig)
 
@@ -496,6 +597,7 @@ def render(e: Dict[str, Any]) -> str:
     """docs/calibration/G108_base_book_rule.md, every number from the json beside it."""
     a = e["runs"][RUN]
     i, odds, blast = a["drafted"]["input"], e["pass_odds"], e["blast_radius"]
+    c = a["mix_with_costs"]
     in_ledger = {True: "yes", False: "no", None: "not saved"}
 
     def yes(flag: bool) -> str:
@@ -582,6 +684,13 @@ def render(e: Dict[str, Any]) -> str:
         f"{j['book']['volatility']:.2%}), the 60/40 at {i['mix']['volatility']:.2%}. One standard "
         "error is the usual size of luck in the gap between two Sharpe ratios measured on the same "
         f"{i['sessions']:,} days: {i['sharpe_difference_se']:.2f} here.",
+        "",
+        "The book's returns are net of IBKR Tiered commissions and 5 bp slippage on every trade, rebalanced "
+        "monthly on data up to the close and filled at the next open. The 60/40 bears no costs, as the rule "
+        f"reads it. Charged the same way on USD 100,000 it would lose {c['cost_bps_a_year']:.1f} bp a year: its "
+        f"Sharpe goes from {i['mix']['sharpe']:.3f} to {c['sharpe']:.3f}, its drawdown from "
+        f"{i['mix']['max_drawdown']:.2%} to {c['max_drawdown']:.2%} and line 1's gap from "
+        f"{i['sharpe_shortfall']:.3f} to {c['sharpe_shortfall']:.3f}. No line changes.",
         "",
         "## 2. What a low volatility does to lines 3 and 4",
         "",

@@ -27,6 +27,8 @@ The book holds 18 ETFs in five sleeves (equity, Treasuries, inflation-linked, cr
 
 The book ran at 2.48% volatility (`cc1feaca`: 1.78%), the 60/40 at 10.76%. One standard error is the usual size of luck in the gap between two Sharpe ratios measured on the same 4,921 days: 0.28 here.
 
+The book's returns are net of IBKR Tiered commissions and 5 bp slippage on every trade, rebalanced monthly on data up to the close and filled at the next open. The 60/40 bears no costs, as the rule reads it. Charged the same way on USD 100,000 it would lose 2.2 bp a year: its Sharpe goes from 0.602 to 0.599, its drawdown from -32.60% to -32.62% and line 1's gap from 0.082 to 0.080. No line changes.
+
 ## 2. What a low volatility does to lines 3 and 4
 
 The same book (`d8cba4eb`) at other volatilities. Line 3 reads the total return, and cash paid 0.15% a month in those months, so a small enough book passes on its cash. Line 4 reads the beta as run. A book's beta is at most its volatility over SPY's 19.2%, so at 2.1% no book can have more than 0.11 and the line cannot fail.
