@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [Recorded strategies on two common scales: 10% volatility and a 10% max drawdown (G109)](2026-12-12_two_scales_reread/) | 2026-12-12 | complete | 2025-09-30 | [report.md](2026-12-12_two_scales_reread/report.md) | — |
+| [Recorded strategies on two common scales: a 10% max drawdown and 10% volatility (G109, corrected in G113)](2026-12-12_two_scales_reread/) | 2026-12-12 | complete | 2025-09-30 | [report.md](2026-12-12_two_scales_reread/report.md) | — |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -46,13 +46,13 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
 
-## Recorded strategies on two common scales: 10% volatility and a 10% max drawdown (G109)
+## Recorded strategies on two common scales: a 10% max drawdown and 10% volatility (G109, corrected in G113)
 
 `2026-12-12_two_scales_reread` · complete · data to 2025-09-30
 
-- **Question**: Scaled to the owner's two lines (10% volatility; a 10% historical max drawdown), what do the recorded strategies with saved daily returns earn over cash, and do any beat a 60/40 or SPY on the same days?
-- **Verdict**: at a 10% max drawdown no recorded strategy beats the 60/40 on the same days: the best, rp_trend_book_v1 (run d8cba4eb), earns +1.8% a year over cash at k 1.44 against the 60/40's +1.9%; sector_rotation_v1 +3.1% against +3.8%; every G55 model gate is below cash
-- **Next step**: details if the lead asks: worst crash legs per stream, the IDEA-086 condition test once PR 275 merges, a common window
+- **Question**: Sized to the owner's two lines (a 10% historical max drawdown; 10% volatility), what do the recorded strategies with saved daily returns earn over T-bills, and do any beat a 60/40 or SPY on the same days?
+- **Verdict**: sized to a 10% max drawdown, none of the 36 recorded book curves (25 of them ML) earns more than the 60/40 on the same days: the closest, rp_trend_book_v1 (run d8cba4eb), makes +1.8% a year over T-bills at k 1.44 against +1.9% (a tie: Sharpe gap -0.08, 95% range -0.53 to +0.36); every ML book makes less than half of its 60/40; of 28 recorded screens and gates, one gate ends level with the 60/40; IDEA-086 is not on the page yet
+- **Next step**: add IDEA-086's recorded test when PR 275 merges; the lead decides which books beyond the base book (G114) get an episode review
 
 | Input | From | Check |
 |---|---|---|

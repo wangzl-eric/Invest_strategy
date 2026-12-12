@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G109/G113 (researcher afml-etf-meta, theme option-structure) — recorded strategies re-read on the owner's two scales (10% max drawdown, 10% volatility) from saved daily returns, one chart and table per scale; none of 36 book curves beats the same-days 60/40; no new backtest, no trial
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -4366,3 +4367,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
 - Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
 - Status: IN PROGRESS (spec level; trial pending a slot)
+
+### 2026-12-12 — RF-TEAM G109 and its correction G113: recorded strategies on two scales (researcher afml-etf-meta, theme option-structure)
+- What: every strategy book that saved daily returns, read again at a 10% max drawdown and at 10% volatility, each against a 60/40 and SPY on exactly its own days. No model re-run, no new backtest, no trial.
+- Correction (owner, 2026-12-12 19:27 SGT): the first version's chart was on the volatility scale and the table beside it on the drawdown scale. Each scale now has its own chart with its own table under it, and a source table gives each run's id, kind, date made and days read.
+- Result at the 10% max-drawdown line: none of 36 book curves (25 ML) beats its 60/40. Base book `rp_trend_book_v1` (run d8cba4eb) +1.8% a year over T-bills against +1.9%, a tie (Sharpe gap -0.08, 95% range -0.53 to +0.36); sector rotation +3.1% against +3.6%; every ML book under half of its 60/40. Of 28 recorded screens and gates, one gate (stock-bond correlation, 60/40 bond part) ends level, +2.0% each.
+- Wrong in the first version and fixed on the page: G52, G49 and G41 had saved daily returns; the Sharpe comparison for sector rotation used different dates; the base book peaks at 1.53 times capital at k 1.44, not 2.2; G55's models pick the direction, they are not gates; G55's returns are after costs.
+- Not on the page: IDEA-086's recorded test (joins when PR 275 merges); the episode review (the base book's is G114).
+- Files: `knowledge/studies/2026-12-12_two_scales_reread/` (`two_scales.py`, `report.md`, `study.yaml`, `data/`, `scale_10pct_max_drawdown.png`, `scale_10pct_volatility.png`), `knowledge/studies/INDEX.md`
+- Status: COMPLETE (IDEA-086 to add after PR 275)
