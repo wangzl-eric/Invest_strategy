@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
 | [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
@@ -47,6 +48,24 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: IDEA-061 hedging pressure across the CME commodity futures
+
+`2026-12-12_eda_hedging-pressure` · complete · data to 2025-09-30
+
+- **Question**: Does the IDEA-061 chain (producers and merchants net short, speculators and swap dealers paid to hold the long, a lean that is not carry or momentum read again) hold across the 20 CME commodity roots, and is the cross-section broad enough for a ranked test?
+- **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435) and 7.96 effective bets give a screen pass probability of 0.059 (rule set 3); researcher recommends conditioner
+- **Next step**: lead decided conditioner (2026-12-12 01:10 SGT): a research input to the base book's commodity sleeve, no spec, no trial; blocked by daily chains for 25+ commodities from about 1990
+
+| Input | From | Check |
+|---|---|---|
+| CFTC Commitments of Traders, futures only (disaggregated, legacy; financial for the breadth count), weekly | lake `official/positions/cftc_cot/native` | signed-off |
+| CME daily futures chain, 8 of the 20 roots (CL NG GC SI HG ZC ZS ZW) and ES | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME daily futures chain, 12 of the 20 roots (HO RB BZ PL PA ZM ZL ZO ZR LE HE GF), KE for the breadth count | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| ICE US softs (CC KC SB CT), breadth count only | lake `databento/futures_bars/ice/1d` | signed-off |
+| regime states equity_bear, dollar_rally, post_2021, vol_spike, high_vol | alpha_research/signals/regimes.py | unverified |
+| yfinance ETF daily bars (SPY, IEF; total-return index), baselines only (DX113) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3 (PIT), cash for the baselines | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: the option chain as a stress read before spot and VIX (IDEA-088)
 

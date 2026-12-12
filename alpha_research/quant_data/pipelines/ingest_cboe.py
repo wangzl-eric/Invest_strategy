@@ -1,0 +1,114 @@
+"""Cboe index histories and VIX futures settlements (local folder) -> raw copies + clean tables (G106).
+
+Reads the files the owner or the lead downloaded into ``{lake}/inbox/cboe/`` (or ``--src``): ``<SYMBOL>_History.csv``
+for the indices (VIX, VIX9D, VVIX, SKEW, any other) and ``VX_<expiry>.csv`` for the futures. No network code path.
+Links, layouts, assumptions and terms are in :mod:`alpha_research.quant_data.connectors.cboe_files`.
+
+Two datasets, each with its own manifest and tracker event:
+  {lake}/clean/cboe/bars/vol_indices/1d/table=daily/symbol={SYMBOL}/part-000.parquet
+        session_date, open, high, low, close      (an index close is known at that day's close)
+  {lake}/clean/cboe/futures_chain/vx/1d/table=settlements/part-000.parquet
+        expiry, expiry_source, trade_date, futures, open, high, low, close, settle, change, total_volume, efp,
+        open_interest, source_file                 (a settle is published after the session: use it from T+1)
+  raw copies under {lake}/raw/cboe/.../{stamp}/
+
+Usage:
+  python -m alpha_research.quant_data.pipelines.ingest_cboe [--src FOLDER]
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+from typing import Optional, Sequence
+
+import pandas as pd
+
+from alpha_research.quant_data.connectors import cboe_files as cboe
+from alpha_research.quant_data.connectors.local_files import (
+    find_files,
+    inbox,
+    read_table,
+    run_local_ingest,
+)
+from alpha_research.quant_data.io.databento_batch import IngestManifest
+from alpha_research.quant_data.qconfig import QuantDataSettings
+from alpha_research.quant_data.spec import DatasetFrequency, DatasetId, MarketDataKind
+
+SOURCE = "cboe"
+INDEX_ID = DatasetId(SOURCE, MarketDataKind.BARS, "vol_indices", DatasetFrequency.DAY)
+VX_ID = DatasetId(SOURCE, MarketDataKind.FUTURES_CHAIN, "vx", DatasetFrequency.DAY)
+
+
+def ingest_cboe(
+    src: Optional[Path] = None,
+    *,
+    settings: Optional[QuantDataSettings] = None,
+    stamp: Optional[str] = None,
+) -> dict[str, IngestManifest]:
+    """Ingest whichever of the two kinds of file the folder holds; raise when it holds neither."""
+    settings = settings or QuantDataSettings.from_env()
+    src = Path(src) if src else inbox(settings, SOURCE)
+    out: dict[str, IngestManifest] = {}
+    if find_files(src, ["*_history.csv"]):
+        out["indices"] = run_local_ingest(
+            ds=INDEX_ID,
+            description="Cboe index histories (VIX, VIX9D, VVIX, SKEW, ...), daily",
+            src=src,
+            parse=cboe.parse_indices,
+            settings=settings,
+            request={"source": cboe.INDEX_URL},
+            stamp=stamp,
+        )
+    if find_files(src, ["vx_*.csv"]):
+        out["vx"] = run_local_ingest(
+            ds=VX_ID,
+            description="Cboe CFE VIX futures daily settlements, one file per contract",
+            src=src,
+            parse=cboe.parse_vx,
+            settings=settings,
+            request={"source": cboe.VX_PAGE},
+            stamp=stamp,
+        )
+    if not out:
+        raise FileNotFoundError(
+            "no <SYMBOL>_History.csv or VX_<expiry>.csv files to read"
+        )
+    return out
+
+
+def load_cboe_index(
+    symbols: Optional[Sequence[str]] = None,
+    *,
+    settings: Optional[QuantDataSettings] = None,
+) -> pd.DataFrame:
+    settings = settings or QuantDataSettings.from_env()
+    return read_table(settings, INDEX_ID, "daily", key="symbol", values=symbols)
+
+
+def load_vx(settings: Optional[QuantDataSettings] = None) -> pd.DataFrame:
+    settings = settings or QuantDataSettings.from_env()
+    return read_table(settings, VX_ID, "settlements")
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument(
+        "--src",
+        type=Path,
+        default=None,
+        help="folder with the CSVs (default: the lake inbox)",
+    )
+    args = ap.parse_args(argv)
+    for kind, manifest in ingest_cboe(args.src).items():
+        out = manifest.outputs
+        print(
+            f"{manifest.dataset}: {manifest.status}, {out['rows']:,} rows from {len(manifest.files)} files, "
+            f"{out['sessions'][0]} -> {out['sessions'][1]}; {manifest.condition}; anomalies {manifest.anomalies}"
+        )
+    print("Next: python -m alpha_research.quant_data.verify_cboe")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
