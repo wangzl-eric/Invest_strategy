@@ -53,7 +53,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: What does each component of the base book earn and when does it hurt, over all 16 on/off combinations?
 - **Verdict**: Exploration, 16 looks, no trial. No combination reaches the 10% pre-trial line (DX130) for passing the formal review (best, trend plus stress, about 7% at 29 trials). Trend changes the shape of losses (2008, 2022) without proven Sharpe (+0.11, SE 0.17); target volatility is a sizing tool; the drawdown tiers are neutral; the VIX over VIX3M stress gate is paid for by February-March 2020 and the other 40 episodes sum to a loss, mostly switching cost.
-- **Next step**: lead decides; suggested to leave the stress gate out of base_book_v1 until G118 reports its base rates, and to stop permuting these four switches
+- **Next step**: decided by the lead 2026-12-13 - the stress gate stays out of base_book_v1 (IDEA-089 closed) and a citation of this page counts 29 trials; no more permutations of these four switches
 
 | Input | From | Check |
 |---|---|---|

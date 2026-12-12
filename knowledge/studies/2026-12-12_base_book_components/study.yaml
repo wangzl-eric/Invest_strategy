@@ -19,4 +19,4 @@ verdict: >-
   stress, about 7% at 29 trials). Trend changes the shape of losses (2008, 2022) without proven Sharpe (+0.11, SE 0.17);
   target volatility is a sizing tool; the drawdown tiers are neutral; the VIX over VIX3M stress gate is paid for by
   February-March 2020 and the other 40 episodes sum to a loss, mostly switching cost.
-next_step: lead decides; suggested to leave the stress gate out of base_book_v1 until G118 reports its base rates, and to stop permuting these four switches
+next_step: decided by the lead 2026-12-13 - the stress gate stays out of base_book_v1 (IDEA-089 closed) and a citation of this page counts 29 trials; no more permutations of these four switches
