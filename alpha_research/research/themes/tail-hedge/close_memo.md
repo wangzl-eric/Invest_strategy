@@ -116,9 +116,10 @@ takes about 63 worst months for an even chance of reaching the bar. At one month
 
 Nothing from this theme is in hand. Two things could reopen it, each as a new card with its own plan:
 
-1. **More bad months.** The years 1970 to 2005 would add about 40, with the slow bear of 1973-74 among them. The trend gate
-   needs only stocks, a Treasury and bills. US stock returns before 1982 are not in the lake; French's free daily file has
-   them (allowed by DX114).
+1. **More bad months.** The years 1970 to 2002 would add about 40, with the slow bear of 1973-74 among them. About 28 fall in
+   1970 to 1992, which no study here has used; the gate's state on SPY was read from 1993 on (IDEA-086's EDA). The trend
+   gate needs only stocks, a Treasury and bills. US stock returns before 1982 are not in the lake; French's free daily file
+   has them (allowed by DX114).
 2. **A price that looks forward.** In a fall that starts from calm every rule that reads past prices is late. VIX futures and
    cheaper option structures are the candidates, and the owner has confirmed they can be traded (2026-12-12). ES option
    settles in the lake end on 2026-10-23; live cover would need SPY option prices from IBKR.
