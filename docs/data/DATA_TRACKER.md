@@ -57,7 +57,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
-| `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | — | — |
+| `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
@@ -135,6 +135,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-12
+
+- `signoff WARN` `pysystemtrade/futures_chain/pst/native` — lead sign-off by default under DX104, 2026-12-12 09:05 SGT, WARN. The verification report was emailed to the owner 2026-12-12 02:41 SGT and the question '期货长历史这份数据签收吗？' asked in the lead's chat; no answer after more than 5 hours. Use is limited to weekly and monthly returns and to the history before our own CME data starts (2010-06); not for daily signals, not as a replacement for our CME settles (daily-change correlation 0.75-0.92, monthly 0.987-0.991). The owner may overturn. ([ref](../../data/verification/pysystemtrade/futures_chain/pst/native/2026-12-12/report.md))
 
 ### 2026-12-11
 
