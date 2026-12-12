@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_gate/eda_plan.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -44,6 +45,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)
+
+`2026-12-13_eda_stress_gate` · active · data to 2025-09-30
+
+- **Question**: Does the VIX closing above the three-month VIX for two sessions come early enough, and rarely enough, to step out of LQD, HYG, EMB and TIP before a run for cash, outside March 2020 where the idea was found?
+- **Verdict**: —
+- **Next step**: G118: run the plan's checks (eda_plan.md committed before any data run)
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (LQD, HYG, EMB, TIP, TLT, GLD, SPY, IEF) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED VIXCLS, VXVCLS, DTB3 and the regime proxies' series (PIT) | lake `fred/macro/global/native` | signed-off |
+| base book run d8cba4eb (rp_trend_book_v1), saved stages (weights, net returns) | data/backtest_runs/d8cba4eb, recorded 2026-11-04, data to 2025-03-25 | spot-checked — a recorded review run read as saved, not a lake dataset; its net returns rebuild from the saved weights and prices (correlation 0.999) |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 

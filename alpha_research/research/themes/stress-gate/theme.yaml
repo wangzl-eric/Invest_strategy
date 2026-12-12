@@ -1,0 +1,10 @@
+# 2026-12-13: created by Claude (researcher etf-pairs-rv, goal G118; the lead's theme of 2026-12-12 on the owner's
+# hypothesis of the same day: a daily gate on the base book when the VIX curve inverts). The researcher adds each new
+# card here in the card's PR. The final deliverables, close_memo.md (结题书) and share_report.md (研究过程分享报告), sit
+# beside this file. Check: python -m alpha_research.lead deliverable --theme stress-gate --level final
+theme: stress-gate
+researcher: etf-pairs-rv
+opened: 2026-12-12
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-089]
