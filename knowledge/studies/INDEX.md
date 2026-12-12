@@ -70,7 +70,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-13_rate_shock_episodes` · complete · data to 2025-09-30
 
 - **Question**: What does a rate or inflation shock do to the base book, could it have been seen at the time, and why did the book earn nothing from 2014 to 2016?
-- **Verdict**: The base book is about two bets, stocks and the 10-year real yield: without its trend gate it lost in 16 of 17 jumps of that yield since 2012, 3.1% on average; none of six signs comes before a jump, the best one a month after the low with half of it gone; 2014 to 2016 was flat by design (US stocks paid, the gate's timing cost 2.8 points)
+- **Verdict**: The base book is about two bets, stocks and the 10-year real yield: without its trend gate it lost in 16 of 17 jumps of that yield since 2012, 3.1% on average; none of six signs warns reliably before a jump, the best one comes a month after the low with half of it gone; 2014 to 2016 was flat by design (US stocks paid, the gate's timing cost 2.8 points)
 - **Next step**: the lead decides whether the EDA of IDEA-092 is run (plan committed, 2026-12-13_eda_real_yield_gate); two design questions for base_book_v1 in the README
 
 | Input | From | Check |

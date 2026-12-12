@@ -9,7 +9,7 @@ The base book splits its risk into five sleeves, but it really holds about two b
 
 The recorded book has the gate and lost 0.6% on average: in the long jumps of 2022 and 2023 the gate had already moved it to cash. In sudden jumps, or right after a rally, the gate is too late: May to June 2013 cost 2.1%, March 2020 7.3%. The new design `base_book_v1` drops this gate and has not been run.
 
-How sure: the exposure is measured on every day since 2012, not read off a few bad weeks. A warning is another matter. None of the six signs we checked comes before the jump. The best of them is on for only 12% of days and caught 25 of 29 jumps, but a month after the low, with half of the jump gone.
+How sure: the exposure is measured on every day since 2012, not read off a few bad weeks. A warning is another matter. None of the six signs we checked warns reliably. Five were on at the start of a jump about as often as on any other day, or less; the sixth, VIX above its three-month value, stands out only in the crisis of 2008 and 2009. The most useful one, the real yield up 0.25 points in a month, is on for only 12% of days and caught 25 of 29 jumps, but a month after the low, with half of the jump gone.
 
 | what | kind | made on | data to |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Each row is one jump: the 10-year real yield rose at least 0.4 points before fal
 1. **Equal risk per label is not equal risk per cause.** Three of the five sleeves are bonds and carry 71% of the book's variance. Their daily returns correlate 0.59 on average. A limit on each sleeve does not see this; a limit on the group would.
 2. **The gate is what saved the recorded book in slow shocks.** It sells what has been falling for weeks. `base_book_v1` replaces it with a trend sleeve that can also go short. Whether that makes up for the core's loss is for its own run to show.
 3. **Right after a rally the gate is wide open.** On 1 May 2013 it raised bonds from 37% to 65% of the book; two sessions later yields began their jump.
-4. **Nothing warns before a jump; a rule can only react to one.** It then earns only if a jump that has run for a month goes on. Published evidence cuts both ways: slow holders keep selling for weeks (mortgage hedgers, bond funds), yet since 2000 long yields have given back, within a year, most of what they gained together with short-term rates. That question is card IDEA-092.
+4. **No sign warns reliably before a jump, so a rule has to react to one.** It then earns only if a jump that has run for a month goes on. Published evidence cuts both ways: slow holders keep selling for weeks (mortgage hedgers, bond funds), yet since 2000 long yields have given back, within a year, most of what they gained together with short-term rates. That question is card IDEA-092.
 5. **2014 to 2016 was the design, not a fault.** US stocks and long Treasuries paid best; commodities, gold and most foreign stocks lost. The book is built not to lean on one asset, and the two largest trends on offer, falling commodities and a rising dollar, were out of its reach.
 
 ## Other patterns, observed and not tested
@@ -138,7 +138,7 @@ Yields are in percentage points. Losses by sleeve are weight times return, summe
 
 **What it cost.** The plain book lost 1.9%, of which stocks 0.77 and credit 0.48. The recorded book lost more, 2.6%: after a strong year its gate had stocks at 19%, twice the plain book's 9%.
 
-**Could it have known?** This one belongs half to the sister theme, stress in stocks: VIX closed above VIX3M on 2 February, one session before the crash. The sign from yields came on only on the last day of the stretch.
+**Could it have known?** This one belongs half to the sister theme, stress in stocks: VIX closed above VIX3M on 2 February, one session before the crash; our data show it a session later, on 5 February. The sign from yields came on only on the last day of the stretch.
 
 <!-- charts:2018 -->
 
@@ -192,7 +192,7 @@ Yields are in percentage points. Losses by sleeve are weight times return, summe
 
 ## What could be seen at the time
 
-Each sign uses only what was known at that day's close: ETF prices of the day, yields and option volatilities of the day before. All are round numbers and none was tuned.
+Each sign uses only what was known at that day's close: ETF prices of the day; yields, VIX and option volatilities of the day before. All are round numbers and none was tuned.
 
 - **Real yield up 0.25 points in a month** (21 sessions): the jump itself, once it is larger than an ordinary month's move.
 - **Real yield or breakeven inflation higher than three months ago** (63 sessions): the trend.
@@ -215,7 +215,7 @@ Each sign uses only what was known at that day's close: ETF prices of the day, y
 
 <!-- /table -->
 
-How to read it: a good warning would sit at the left of the chart on most jumps and be off on most other days. Breakeven inflation was already up at 14 of 29 lows, but it is up on half of all days. The stock-bond correlation, the favourite explanation of 2022, missed 15 of 29. The same signs in the five stretches above, counted from the first day of each stretch:
+How to read it: a good warning would sit at the left of the chart on most jumps and be off on most other days. Breakeven inflation was already up at 14 of 29 lows, but it is up on half of all days. VIX above VIX3M was on at 8 of 27 lows against 10% of all days; five of those eight are from 2008 and 2009, and outside these two years it was on at 3 of 20. The stock-bond correlation, the favourite explanation of 2022, missed 15 of 29. The same signs in the five stretches above, counted from the first day of each stretch:
 
 <!-- table:signs_in_episodes -->
 
