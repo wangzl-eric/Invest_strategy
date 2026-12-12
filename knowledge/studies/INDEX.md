@@ -6,6 +6,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
+| [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -45,6 +47,32 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)
+
+`2026-12-13_eda_stress_vol_sizing` · active · data to 2025-09-30
+
+- **Question**: Do LQD, HYG, EMB and TIP look calmer than they are before a run for cash, and is their own worst 63-session volatility so far a better number to size them on than the last 63 sessions (IDEA-090)?
+- **Verdict**: —
+- **Next step**: plan committed, nothing run; the lead assigns the EDA as its own goal. It can end in close or conditioner; a spec needs a measured pass probability of at least 0.10
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (LQD, HYG, EMB, TIP, SPY, IEF, GLD and the other core ETFs, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED BAA10Y, DGS10, DTB3, VIXCLS (PIT; Baa yield from 1986, cash, regime proxies) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: a fall that is half won back stays out of the risk window (base book)
+
+`2026-12-13_eda_won_back_falls` · active · data to 2025-09-30
+
+- **Question**: After a month in which the book fell and won back at least half, does its one-year risk window overstate the risk of the next quarter and year, so that the book stays too small (IDEA-091)?
+- **Verdict**: —
+- **Next step**: plan committed, nothing run; the lead assigns the EDA as its own goal. It can end in close or conditioner; a spec needs a measured pass probability of at least 0.10
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (the 18 core ETFs of the draft base book, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 

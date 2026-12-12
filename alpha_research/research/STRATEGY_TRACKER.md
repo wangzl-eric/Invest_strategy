@@ -4317,6 +4317,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   tests/unit/test_base_book_runner.py
 - Status: COMPLETE (G101 study and proposal; full unit suite 2691 passed). The review run has not been made: it waits for the owner's book-level gate rule and a slot from the lead.
 
+### 2026-12-13 — RF-TEAM G114: cards IDEA-090 and IDEA-091 with EDA plans, nothing run
+- IDEA-090 sizes LQD, HYG, EMB and TIP on their own worst 63-session volatility so far; pass probability 0.110 at a judged
+  d of 0.15 on 18 crisis months. IDEA-091 leaves a month out of the book's one-year risk window when at least half of its
+  fall is won back by the rebalance; expected 0.06 to 0.08, under the 0.10 line of DX130. Both plans have no P7 look.
+- Read for the plans (weights only): nearly all of the recorded cut of 1 April 2020 came from the trend gate (without it
+  121% to 114% invested). The new book's core has no gate, but its 2.1% target would have cut it from 71% to 31% and kept
+  it at 29 to 31% for eleven more month-ends. Weights kept against weights cut: +1.5 points in April 2020, -3.0 in October 2008.
+- Files: knowledge/reports/IDEAS.md, knowledge/studies/2026-12-13_eda_stress_vol_sizing/,
+  knowledge/studies/2026-12-13_eda_won_back_falls/, alpha_research/research/themes/base-book/theme.yaml, episodes/ (one line each)
+- Status: [COMPLETE] for the cards; both EDAs wait for their own goal
+
 ### 2026-12-13 — RF-TEAM G101/G114: the re-read charts and the proposal corrected before the merge (researcher ml-lit-basis)
 - **Re-read (no new trial):** SPY buy and hold added; the 60/40 and SPY now bear the book's costs (IBKR Tiered + 5 bp on
   USD 100k), which takes 2.2 bp a year from the 60/40 (Sharpe 0.602 -> 0.599; return over cash at the 10% line 1.95% ->

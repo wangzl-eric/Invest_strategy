@@ -42,7 +42,7 @@ How sure: these eleven stretches were picked because they were bad. They describ
 
 ## What I would do next
 
-- Two cards come out of this review, each with its test plan written before any data is read. IDEA-090: size credit, EM debt and TIPS on a stress volatility. IDEA-091: hold the positions, instead of cutting them, at the first rebalance after a fall in which everything dropped together. The daily VIX-curve gate is IDEA-089 (goal G118) and the rate-shock condition, with the weak years 2014 to 2016, is IDEA-092 (goal G119).
+- Two cards come out of this review, each with its test plan written before any data is read. IDEA-090: size credit, EM debt and TIPS on a stress volatility. IDEA-091: a month whose fall is already half won back at the rebalance stays out of the book's one-year risk window, so the book does not cut on it. The daily VIX-curve gate is IDEA-089 (goal G118) and the rate-shock condition, with the weak years 2014 to 2016, is IDEA-092 (goal G119).
 - March 2020 is where these ideas came from, so none of them may be judged on it.
 - The charts stop within seven sessions of the next rebalance, or at the end of the fall if that is later. What came after is what IDEA-091 will test.
 
