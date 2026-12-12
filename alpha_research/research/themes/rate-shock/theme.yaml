@@ -1,0 +1,12 @@
+# 2026-12-13: created by Claude (researcher event-flows, goal G119). Theme opened by the research lead on 2026-12-12:
+# the base book's second failure condition, a jump in rates or inflation expectations (2013, 2018, 2021, 2022, 2023);
+# the first one, a dash for cash, is theme stress-gate. Also the flat stretch of 2014 to 2016.
+# Episode review: knowledge/studies/2026-12-13_rate_shock_episodes/ (2026-12-13, no screen, no trial).
+# IDEA-092 is a card with a committed EDA plan; the EDA is not run until the lead says so (DX54).
+# Check: python -m alpha_research.lead deliverable IDEA-092 --level card
+theme: rate-shock
+researcher: event-flows
+opened: 2026-12-12
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-092]

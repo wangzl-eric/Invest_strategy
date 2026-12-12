@@ -6,6 +6,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA plan: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092, not run)](2026-12-13_eda_real_yield_gate/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_real_yield_gate/eda_plan.md) | [IDEA-092](../reports/IDEAS.md#idea-092) |
+| [Rate shocks and the base book: five episodes and the flat years 2014 to 2016 (G119)](2026-12-13_rate_shock_episodes/) | 2026-12-13 | complete | 2025-09-30 | [index.html](2026-12-13_rate_shock_episodes/report/index.html) | [IDEA-092](../reports/IDEAS.md#idea-092) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -45,6 +47,39 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA plan: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092, not run)
+
+`2026-12-13_eda_real_yield_gate` · active · data to 2025-09-30
+
+- **Question**: After the 10-year real yield has risen by more than a normal month's move, do the base book's bond sleeves keep losing against cash, or does the signal come when the loss is over?
+- **Verdict**: —
+- **Next step**: the lead decides whether the EDA runs (DX54); it starts with P7-1 on the 10-year Treasury, 1963 to 2002
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS10, DFII10, DGS2, DTB3 and the regime proxies' series (point-in-time) | lake `fred/macro/global/native` | signed-off |
+| ETF daily bars (SHY, IEF, TLT, TIP, LQD, HYG, EMB, MBB, SPY) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| CFTC traders in financial futures, weekly positions in Treasury futures | lake `official/positions/cftc_cot/native` | signed-off |
+| implied volatility of the front 30-year Treasury bond option | lake `databento/options_chain/cme_ozb/1d` | signed-off — read from IDEA-080's saved daily series |
+| weights of the plain risk-parity core and of the trend-gated book | recorded runs of 2026-11-05 (cond_thresh_disp_gate_track_a_rp, ungated arm) and 2026-11-04 (d8cba4eb), saved stages (git-ignored) | spot-checked |
+
+## Rate shocks and the base book: five episodes and the flat years 2014 to 2016 (G119)
+
+`2026-12-13_rate_shock_episodes` · complete · data to 2025-09-30
+
+- **Question**: What does a rate or inflation shock do to the base book, could it have been seen at the time, and why did the book earn nothing from 2014 to 2016?
+- **Verdict**: The base book is about two bets, stocks and the 10-year real yield: without its trend gate it lost in 16 of 17 jumps of that yield since 2012, 3.1% on average; none of six signs comes before a jump, the best one a month after the low with half of it gone; 2014 to 2016 was flat by design (US stocks paid, the gate's timing cost 2.8 points)
+- **Next step**: the lead decides whether the EDA of IDEA-092 is run (plan committed, 2026-12-13_eda_real_yield_gate); two design questions for base_book_v1 in the README
+
+| Input | From | Check |
+|---|---|---|
+| daily returns, weights and prices of pool run d8cba4eb (rp_trend_book_v1, the recorded book) | recorded review run of 2026-11-04, saved stages under data/backtest_runs (git-ignored) | spot-checked — profit by holding adds up to the recorded daily return to 1.4e-17 (goal G116's check); data to 2025-03-25 |
+| daily returns and weights of the ungated arm of cond_thresh_disp_gate_track_a_rp (the plain book) | recorded condition test of 2026-11-05, saved stages under data/signal_runs (git-ignored) | spot-checked — rebuilt from its saved weights and prices to the recorded daily return; data to 2025-03-25 |
+| ETF daily bars (total-return index; inputs of both runs and of the 60/40) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DGS2, DGS5, DGS10, DGS30, DFII10, T10YIE, DTWEXBGS, VIXCLS, VXVCLS, DTB3 | lake `fred/macro/global/native` | signed-off |
+| implied volatility of the front 30-year Treasury bond option (our stand-in for MOVE) | lake `databento/options_chain/cme_ozb/1d` | signed-off — read from IDEA-080's saved daily series (2026-12-08_eda_idea080_treasury_vrp/data/daily_vol.csv) |
+| FOMC, CPI and payroll release dates (marks on the charts) | lake `official/events/us_macro/native` | signed-off |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 

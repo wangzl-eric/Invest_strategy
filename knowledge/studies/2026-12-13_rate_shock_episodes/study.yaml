@@ -1,0 +1,32 @@
+id: 2026-12-13_rate_shock_episodes
+date: 2026-12-13
+title: "Rate shocks and the base book: five episodes and the flat years 2014 to 2016 (G119)"
+question: "What does a rate or inflation shock do to the base book, could it have been seen at the time, and why did the book earn nothing from 2014 to 2016?"
+status: complete
+data_cutoff: 2025-09-30
+inputs:
+  - name: daily returns, weights and prices of pool run d8cba4eb (rp_trend_book_v1, the recorded book)
+    source: recorded review run of 2026-11-04, saved stages under data/backtest_runs (git-ignored)
+    check: spot-checked
+    note: profit by holding adds up to the recorded daily return to 1.4e-17 (goal G116's check); data to 2025-03-25
+  - name: daily returns and weights of the ungated arm of cond_thresh_disp_gate_track_a_rp (the plain book)
+    source: recorded condition test of 2026-11-05, saved stages under data/signal_runs (git-ignored)
+    check: spot-checked
+    note: rebuilt from its saved weights and prices to the recorded daily return; data to 2025-03-25
+  - name: ETF daily bars (total-return index; inputs of both runs and of the 60/40)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DGS2, DGS5, DGS10, DGS30, DFII10, T10YIE, DTWEXBGS, VIXCLS, VXVCLS, DTB3
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: implied volatility of the front 30-year Treasury bond option (our stand-in for MOVE)
+    dataset: databento/options_chain/cme_ozb/1d
+    check: signed-off
+    note: read from IDEA-080's saved daily series (2026-12-08_eda_idea080_treasury_vrp/data/daily_vol.csv)
+  - name: FOMC, CPI and payroll release dates (marks on the charts)
+    dataset: official/events/us_macro/native
+    check: signed-off
+report: report/index.html
+ideas: [IDEA-092]
+verdict: "The base book is about two bets, stocks and the 10-year real yield: without its trend gate it lost in 16 of 17 jumps of that yield since 2012, 3.1% on average; none of six signs comes before a jump, the best one a month after the low with half of it gone; 2014 to 2016 was flat by design (US stocks paid, the gate's timing cost 2.8 points)"
+next_step: "the lead decides whether the EDA of IDEA-092 is run (plan committed, 2026-12-13_eda_real_yield_gate); two design questions for base_book_v1 in the README"

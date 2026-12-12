@@ -1,0 +1,2824 @@
+{
+ "made": "2026-12-13",
+ "runs": {
+  "gated": {
+   "run": "d8cba4eb",
+   "made": "2026-11-04",
+   "saved": "2026-11-07",
+   "window": [
+    "2005-09-01",
+    "2025-03-25",
+    "4921"
+   ]
+  },
+  "core": {
+   "run": "cond_thresh_disp_gate_track_a_rp",
+   "made": "2026-11-05",
+   "window": [
+    "2012-03-01",
+    "2025-03-25",
+    "3286"
+   ]
+  }
+ },
+ "shock_count": {
+  "all": 34,
+  "gated": 29,
+  "core": 17,
+  "gated_lost": 19,
+  "core_lost": 16,
+  "core_sum": -52.77469717110305,
+  "gated_sum_same": -11.03610133545161,
+  "core_mean": -3.104393951241356,
+  "gated_mean_same": -0.6491824314971535,
+  "gated_lost_same": 10,
+  "sixty_forty_mean": -1.052279695689315,
+  "sixty_forty_lost": 8,
+  "spy_mean": 2.379355320591099,
+  "gated_worst_is_TIP": 13
+ },
+ "explained": {
+  "core": {
+   "days": 3237,
+   "real": 0.5275893807419132,
+   "years": 3.7983064810503437,
+   "breakeven": 0.016478343074472934,
+   "spy": 0.23062382957052419,
+   "real+spy": 0.7722400788383577
+  },
+  "gated": {
+   "days": 3237,
+   "real": 0.218768167016553,
+   "years": 1.467338976410093,
+   "breakeven": 0.015735663112325327,
+   "spy": 0.09560965966496071,
+   "real+spy": 0.32019355265431104
+  },
+  "60/40": {
+   "days": 3237,
+   "real": 0.042083357653246,
+   "years": 2.611785560040249,
+   "breakeven": 0.04503212170469961,
+   "spy": 0.9274615347715514,
+   "real+spy": 0.9776985583303026
+  }
+ },
+ "worst_gated": {
+  "stretches": [
+   {
+    "peak": "2020-03-06",
+    "trough": "2020-03-18",
+    "regained": "2020-07-27",
+    "depth": -7.300715151459536,
+    "real_bp": 112,
+    "nominal_bp": 44,
+    "breakeven_bp": -68
+   },
+   {
+    "peak": "2013-05-02",
+    "trough": "2016-03-15",
+    "regained": "2017-07-20",
+    "depth": -3.0042563307407955,
+    "real_bp": 109,
+    "nominal_bp": 31,
+    "breakeven_bp": -78
+   },
+   {
+    "peak": "2006-05-10",
+    "trough": "2006-06-14",
+    "regained": "2006-11-02",
+    "depth": -2.639878611087887,
+    "real_bp": 7,
+    "nominal_bp": -8,
+    "breakeven_bp": -15
+   },
+   {
+    "peak": "2018-01-26",
+    "trough": "2018-02-08",
+    "regained": "2019-03-22",
+    "depth": -2.5500362658675835,
+    "real_bp": 19,
+    "nominal_bp": 19,
+    "breakeven_bp": 0
+   },
+   {
+    "peak": "2008-07-14",
+    "trough": "2009-06-22",
+    "regained": "2009-09-15",
+    "depth": -2.484870832281294,
+    "real_bp": 46,
+    "nominal_bp": -18,
+    "breakeven_bp": -64
+   },
+   {
+    "peak": "2009-12-02",
+    "trough": "2010-05-20",
+    "regained": "2010-08-10",
+    "depth": -2.1952326517114207,
+    "real_bp": 18,
+    "nominal_bp": -7,
+    "breakeven_bp": -25
+   },
+   {
+    "peak": "2010-11-04",
+    "trough": "2010-11-16",
+    "regained": "2011-04-20",
+    "depth": -2.1817757808507143,
+    "real_bp": 43,
+    "nominal_bp": 32,
+    "breakeven_bp": -11
+   },
+   {
+    "peak": "2019-09-04",
+    "trough": "2019-09-13",
+    "regained": "2020-01-13",
+    "depth": -2.1378574615891432,
+    "real_bp": 27,
+    "nominal_bp": 43,
+    "breakeven_bp": 16
+   },
+   {
+    "peak": "2024-09-27",
+    "trough": "2024-11-15",
+    "regained": "2025-03-19",
+    "depth": -2.097592162251416,
+    "real_bp": 50,
+    "nominal_bp": 68,
+    "breakeven_bp": 18
+   },
+   {
+    "peak": "2008-03-14",
+    "trough": "2008-05-01",
+    "regained": "2008-06-27",
+    "depth": -1.882328216294471,
+    "real_bp": 51,
+    "nominal_bp": 34,
+    "breakeven_bp": -17
+   },
+   {
+    "peak": "2011-09-02",
+    "trough": "2011-11-25",
+    "regained": "2012-04-26",
+    "depth": -1.7511220756652235,
+    "real_bp": 5,
+    "nominal_bp": -5,
+    "breakeven_bp": -10
+   },
+   {
+    "peak": "2024-04-09",
+    "trough": "2024-05-01",
+    "regained": "2024-07-03",
+    "depth": -1.6359791691948677,
+    "real_bp": 25,
+    "nominal_bp": 27,
+    "breakeven_bp": 2
+   },
+   {
+    "peak": "2007-05-07",
+    "trough": "2007-06-12",
+    "regained": "2007-07-18",
+    "depth": -1.5269174792718831,
+    "real_bp": 56,
+    "nominal_bp": 62,
+    "breakeven_bp": 6
+   },
+   {
+    "peak": "2005-09-29",
+    "trough": "2005-10-20",
+    "regained": "2005-11-17",
+    "depth": -1.3974841392506154,
+    "real_bp": 17,
+    "nominal_bp": 17,
+    "breakeven_bp": 0
+   },
+   {
+    "peak": "2021-11-09",
+    "trough": "2022-01-26",
+    "regained": "2022-03-08",
+    "depth": -1.337637622694976,
+    "real_bp": 64,
+    "nominal_bp": 39,
+    "breakeven_bp": -25
+   }
+  ],
+  "real_up": 15,
+  "nominal_up": 11,
+  "breakeven_up": 4,
+  "random_mean_up": 6.95035,
+  "random_share_at_least": 5e-05,
+  "draws": 20000
+ },
+ "worst_core": {
+  "stretches": [
+   {
+    "peak": "2021-11-09",
+    "trough": "2022-10-20",
+    "regained": "2024-08-13",
+    "depth": -14.175989287247814,
+    "real_bp": 290,
+    "nominal_bp": 278,
+    "breakeven_bp": -12
+   },
+   {
+    "peak": "2020-03-06",
+    "trough": "2020-03-18",
+    "regained": "2020-08-04",
+    "depth": -10.469788392496227,
+    "real_bp": 112,
+    "nominal_bp": 44,
+    "breakeven_bp": -68
+   },
+   {
+    "peak": "2015-04-27",
+    "trough": "2016-01-21",
+    "regained": "2016-06-08",
+    "depth": -4.953268942273237,
+    "real_bp": 71,
+    "nominal_bp": 8,
+    "breakeven_bp": -63
+   },
+   {
+    "peak": "2013-05-02",
+    "trough": "2013-06-24",
+    "regained": "2014-03-03",
+    "depth": -3.205639984858766,
+    "real_bp": 126,
+    "nominal_bp": 91,
+    "breakeven_bp": -35
+   },
+   {
+    "peak": "2016-09-28",
+    "trough": "2016-12-15",
+    "regained": "2017-05-17",
+    "depth": -2.8617279942628304,
+    "real_bp": 69,
+    "nominal_bp": 103,
+    "breakeven_bp": 34
+   },
+   {
+    "peak": "2018-01-26",
+    "trough": "2018-11-27",
+    "regained": "2019-01-31",
+    "depth": -2.664738972850622,
+    "real_bp": 58,
+    "nominal_bp": 40,
+    "breakeven_bp": -18
+   },
+   {
+    "peak": "2024-09-24",
+    "trough": "2024-12-19",
+    "regained": "2025-02-25",
+    "depth": -2.490672873715427,
+    "real_bp": 73,
+    "nominal_bp": 83,
+    "breakeven_bp": 10
+   },
+   {
+    "peak": "2014-08-29",
+    "trough": "2014-12-15",
+    "regained": "2015-04-06",
+    "depth": -2.2656938899823897,
+    "real_bp": 27,
+    "nominal_bp": -23,
+    "breakeven_bp": -50
+   },
+   {
+    "peak": "2021-02-10",
+    "trough": "2021-03-08",
+    "regained": "2021-05-05",
+    "depth": -1.4088354156808092,
+    "real_bp": 44,
+    "nominal_bp": 44,
+    "breakeven_bp": 0
+   },
+   {
+    "peak": "2019-09-04",
+    "trough": "2019-09-13",
+    "regained": "2019-11-01",
+    "depth": -1.311893433180733,
+    "real_bp": 27,
+    "nominal_bp": 43,
+    "breakeven_bp": 16
+   }
+  ],
+  "real_up": 10,
+  "nominal_up": 9,
+  "breakeven_up": 3,
+  "random_mean_up": 5.1499,
+  "random_share_at_least": 0.0015,
+  "draws": 20000
+ },
+ "worst_days_core": {
+  "days": 165,
+  "threshold": -0.3601773002538788,
+  "mean_return": {
+   "SPY": -1.15,
+   "TLT": -1.27,
+   "IEF": -0.65,
+   "TIP": -0.62,
+   "LQD": -0.93,
+   "GLD": -0.85
+  },
+  "share_down": 0.9111111111111111,
+  "share_down_other_days": 0.4447292534444088,
+  "real_bp": 8.382716049382717,
+  "breakeven_bp": -0.3950617283950615
+ },
+ "split": {
+  "core": {
+   "in a shock": {
+    "days": 1630,
+    "sum": -63.742607754428974,
+    "sharpe": -2.2696286267317567
+   },
+   "other days": {
+    "days": 1656,
+    "sum": 70.71151860629456,
+    "sharpe": 3.156078929680003
+   }
+  },
+  "gated": {
+   "in a shock": {
+    "days": 1630,
+    "sum": -21.295525405842206,
+    "sharpe": -1.353195329258749
+   },
+   "other days": {
+    "days": 1656,
+    "sum": 29.295911507467654,
+    "sharpe": 1.966944417074037
+   }
+  },
+  "60/40": {
+   "in a shock": {
+    "days": 1630,
+    "sum": -27.667365117029956,
+    "sharpe": -0.4201891001234662
+   },
+   "other days": {
+    "days": 1656,
+    "sum": 125.00498850594519,
+    "sharpe": 2.1199939859655568
+   }
+  },
+  "SPY": {
+   "in a shock": {
+    "days": 1630,
+    "sum": 31.320971288620708,
+    "sharpe": 0.2853208904879148
+   },
+   "other days": {
+    "days": 1656,
+    "sum": 135.12670864204887,
+    "sharpe": 1.2834507975960092
+   }
+  }
+ },
+ "exposure_core": {
+  "mean": 3.3620569373584415,
+  "p10": 1.7102936996424134,
+  "p90": 4.952376217142417,
+  "max": [
+   5.630682034390212,
+   "2023-06-02"
+  ],
+  "by_sleeve": {
+   "equity": -0.08589599957283235,
+   "rates": 1.0837660322627474,
+   "inflation": 1.4824298255183437,
+   "credit": 0.7067602334974991,
+   "commodity": 0.1734450959435695
+  },
+  "corr_with_level_of_real_yield": 0.7347799914195656,
+  "corr_with_real_yield_volatility": 0.33214840072135354,
+  "loss_vs_duration_at_low": -0.022525946698321787,
+  "loss_vs_size": -0.667041934858741,
+  "loss_vs_duration_times_size": 0.6047120949004138,
+  "loss_vs_duration_times_size_rank": 0.5637254901960785,
+  "quick_shocks": 6,
+  "quick_loss_vs_duration_times_size": 0.9479159754054972
+ },
+ "bets_core": {
+  "variance_share": {
+   "equity": 0.17078571920590718,
+   "rates": 0.17406920232441006,
+   "inflation": 0.24920072099848525,
+   "credit": 0.2847113299839916,
+   "commodity": 0.12123302748720763
+  },
+  "bond_money": 72.39304532036941,
+  "bond_variance_share": 0.707981253306887,
+  "bond_correlations": [
+   0.77968532542929,
+   0.4437817528337569,
+   0.5362310300905081
+  ],
+  "equity_rates_correlation": -0.09692679107193536,
+  "independent_bets": 2.12813824290616
+ },
+ "average_weight_core": {
+  "equity": 7.10509698969002,
+  "rates": 33.451380471048914,
+  "inflation": 21.379866048278075,
+  "credit": 17.56179880104243,
+  "commodity": 6.1930758968230055
+ },
+ "at_cap_share": {
+  "SHY": 0.9169202678027998,
+  "TIP": 0.2726719415702982
+ },
+ "performance": {
+  "as_run": {
+   "core": {
+    "k": 1.0,
+    "vol": 3.9552737291662954,
+    "excess": 0.5344386897961444,
+    "sharpe": 0.13519484972016124,
+    "max_drawdown": -14.175989287247814,
+    "calmar_excess": 0.037700274666326486,
+    "skew_monthly": -0.5905581845935859,
+    "return_2022": -10.280975999270447,
+    "invested_mean": 0.8569121820688244,
+    "invested_max": 1.0000000000000002
+   },
+   "gated": {
+    "k": 1.0,
+    "vol": 2.365024134436859,
+    "excess": 0.6135414782743802,
+    "sharpe": 0.25966168236670945,
+    "max_drawdown": -7.300715151459524,
+    "calmar_excess": 0.08403854492963252,
+    "skew_monthly": 0.14556221515698478,
+    "return_2022": 1.0543411250413026,
+    "invested_mean": 0.451548491269476,
+    "invested_max": 1.06255014795324
+   },
+   "60/40": {
+    "k": 1.0,
+    "vol": 9.617115836772888,
+    "excess": 7.464723400488933,
+    "sharpe": 0.7761908248958523,
+    "max_drawdown": -21.296794111858873,
+    "calmar_excess": 0.35050925323695964,
+    "skew_monthly": -0.38960690717274665,
+    "return_2022": -16.668342663825985
+   },
+   "SPY": {
+    "k": 1.0,
+    "vol": 16.504263441056366,
+    "excess": 12.764703390909531,
+    "sharpe": 0.7734137044718359,
+    "max_drawdown": -33.69981365621446,
+    "calmar_excess": 0.37877667577415935,
+    "skew_monthly": -0.43979261551377063,
+    "return_2022": -18.17182673196791
+   }
+  },
+  "vol_10": {
+   "core": {
+    "k": 2.529660600951809,
+    "vol": 10.001172126813634,
+    "excess": 1.3519484972016116,
+    "sharpe": 0.1351948497201612,
+    "max_drawdown": -33.878156947153734,
+    "calmar_excess": 0.03990619971772683,
+    "skew_monthly": -0.7032184714680574,
+    "return_2022": -27.090611920568776
+   },
+   "gated": {
+    "k": 4.23217812587052,
+    "vol": 10.000057016112267,
+    "excess": 2.596616823667093,
+    "sharpe": 0.259661682366709,
+    "max_drawdown": -28.040806427117182,
+    "calmar_excess": 0.09260136046429837,
+    "skew_monthly": -0.01885615480760036,
+    "return_2022": -2.1347846770269796
+   },
+   "60/40": {
+    "k": 1.0398119036065185,
+    "vol": 9.999965754153394,
+    "excess": 7.761908248958524,
+    "sharpe": 0.7761908248958517,
+    "max_drawdown": -22.11060538629157,
+    "calmar_excess": 0.35104910577305387,
+    "skew_monthly": -0.3902172051234365,
+    "return_2022": -17.380101630441903
+   },
+   "SPY": {
+    "k": 0.6059002554047809,
+    "vol": 10.000155060704508,
+    "excess": 7.7341370447183575,
+    "sharpe": 0.7734137044718354,
+    "max_drawdown": -21.457706756499018,
+    "calmar_excess": 0.36043632865734243,
+    "skew_monthly": -0.42347553208221533,
+    "return_2022": -10.110281923045905
+   }
+  },
+  "maxdd_10": {
+   "core": {
+    "k": 0.7147265882852492,
+    "vol": 2.8282205493453683,
+    "excess": 0.3819775414056367,
+    "sharpe": 0.1351948497201611,
+    "max_drawdown": -9.999999999999986,
+    "calmar_excess": 0.03819775414056373,
+    "skew_monthly": -0.4909858718984203,
+    "return_2022": -6.875320108140337
+   },
+   "gated": {
+    "k": 1.3853200874333778,
+    "vol": 3.274706614240999,
+    "excess": 0.8499513343270679,
+    "sharpe": 0.25966168236670906,
+    "max_drawdown": -9.999999999999998,
+    "calmar_excess": 0.08499513343270682,
+    "skew_monthly": 0.073266227735006,
+    "return_2022": 0.6760362557786337
+   },
+   "60/40": {
+    "k": 0.47516804262674306,
+    "vol": 4.5704945771530685,
+    "excess": 3.546998006960372,
+    "sharpe": 0.7761908248958519,
+    "max_drawdown": -9.999999999999998,
+    "calmar_excess": 0.3546998006960373,
+    "skew_monthly": -0.3452489183578431,
+    "return_2022": -7.036538215001631
+   },
+   "SPY": {
+    "k": 0.2720041209151692,
+    "vol": 4.4902153374341305,
+    "excess": 3.4720519245872263,
+    "sharpe": 0.7734137044718353,
+    "max_drawdown": -9.999999999999998,
+    "calmar_excess": 0.3472051924587227,
+    "skew_monthly": -0.3843636018246873,
+    "return_2022": -3.3524992751569838
+   }
+  },
+  "before_2021_11_09": {
+   "core": {
+    "k": 1.0,
+    "vol": 3.107884971687735,
+    "excess": 1.654012977657908,
+    "sharpe": 0.5323142094310095,
+    "max_drawdown": -10.469788392496227,
+    "calmar_excess": 0.15797959955364055,
+    "skew_monthly": -0.9442275591814664,
+    "return_2022": null
+   },
+   "gated": {
+    "k": 1.0,
+    "vol": 2.347415271228908,
+    "excess": 0.9249312397924284,
+    "sharpe": 0.39411806222665174,
+    "max_drawdown": -7.300715151459524,
+    "calmar_excess": 0.12669049820516837,
+    "skew_monthly": 0.16605184425349773,
+    "return_2022": null
+   },
+   "60/40": {
+    "k": 1.0,
+    "vol": 8.968796153437024,
+    "excess": 9.9569600134347,
+    "sharpe": 1.1100957948878325,
+    "max_drawdown": -18.87973034902063,
+    "calmar_excess": 0.5273888890023902,
+    "skew_monthly": -0.20923045983239577,
+    "return_2022": null
+   },
+   "SPY": {
+    "k": 1.0,
+    "vol": 16.208304960844885,
+    "excess": 15.370294225900654,
+    "sharpe": 0.9482431153465212,
+    "max_drawdown": -33.69981365621446,
+    "calmar_excess": 0.45609433876101785,
+    "skew_monthly": -0.49531256219109576,
+    "return_2022": null
+   }
+  },
+  "by_year": {
+   "core": {
+    "2012": 1.8578115197499079,
+    "2013": -1.252662436855967,
+    "2014": 1.8315743222342196,
+    "2015": -1.9893815057062114,
+    "2016": 4.124682339217212,
+    "2017": 4.974068335271586,
+    "2018": -1.3430550008837194,
+    "2019": 9.312000842294776,
+    "2020": 2.7082671351709164,
+    "2021": 1.683601207721508,
+    "2022": -10.280975999270447,
+    "2023": 6.549899529704284,
+    "2024": 5.387220123701364,
+    "2025": 2.8736287887044965
+   },
+   "gated": {
+    "2012": 1.239813392426603,
+    "2013": -1.1255750091457517,
+    "2014": -0.1885030984439484,
+    "2015": -1.0493069348674777,
+    "2016": 0.7085372711898907,
+    "2017": 3.9680005556202325,
+    "2018": 0.28466246219742697,
+    "2019": 5.445632077185425,
+    "2020": 3.4062494930715337,
+    "2021": 1.7928477330810155,
+    "2022": 1.0543411250413026,
+    "2023": 4.0194890474685385,
+    "2024": 5.865077366531901,
+    "2025": 1.5942863812589136
+   },
+   "60/40": {
+    "2012": 5.42884604670224,
+    "2013": 15.56656961759706,
+    "2014": 11.769065305839543,
+    "2015": 1.658030769710206,
+    "2016": 7.713752292037079,
+    "2017": 13.69714743175865,
+    "2018": -2.036101276545166,
+    "2019": 21.79053165972833,
+    "2020": 16.029402477233944,
+    "2021": 15.051049644837278,
+    "2022": -16.668342663825985,
+    "2023": 16.76614527809972,
+    "2024": 14.104322012090798,
+    "2025": 0.28638521781136905
+   },
+   "SPY": {
+    "2012": 6.182110505196681,
+    "2013": 32.30669699587927,
+    "2014": 13.462475788242067,
+    "2015": 1.2521006240211907,
+    "2016": 12.001283670075802,
+    "2017": 21.700272255403476,
+    "2018": -4.5568769915644065,
+    "2019": 31.222021175017865,
+    "2020": 18.37326739302172,
+    "2021": 28.74416892685856,
+    "2022": -18.17182673196791,
+    "2023": 26.189314221250193,
+    "2024": 24.885361818785732,
+    "2025": -1.5167676920080475
+   }
+  }
+ },
+ "march_2020": {
+  "core": -10.469788392496216,
+  "gated": -7.300715151459514,
+  "60/40": -13.030470873386001,
+  "SPY": -19.31688062451776
+ },
+ "episodes": {
+  "2013": {
+   "title": "May and June 2013",
+   "drawn": [
+    "2013-04-19",
+    "2013-07-12"
+   ],
+   "window": [
+    "2013-05-02",
+    "2013-06-25"
+   ],
+   "calendar_days": 55,
+   "trading_days": 38,
+   "moves": {
+    "DGS2": 23,
+    "DGS5": 84,
+    "DGS10": 94,
+    "DGS30": 78,
+    "DFII10": 126,
+    "T10YIE": -32,
+    "dollar_pct": 3.0
+   },
+   "books": {
+    "gated": {
+     "return": -2.0954681783367306,
+     "by_sleeve": {
+      "cash": 0.01,
+      "credit": -1.0,
+      "equity": -0.17,
+      "inflation": -0.62,
+      "rates": -0.24
+     },
+     "interest_minus_costs": -0.0732815789223445,
+     "weight_first": {
+      "equity": 6.2,
+      "rates": 27.5,
+      "inflation": 13.6,
+      "credit": 23.4,
+      "commodity": 0.0,
+      "cash": 29.3
+     },
+     "weight_last": {
+      "equity": 5.3,
+      "rates": 2.3,
+      "inflation": 0.0,
+      "credit": 2.9,
+      "commodity": 0.0,
+      "cash": 89.4
+     },
+     "largest_losers": {
+      "TIP": -0.62,
+      "LQD": -0.37,
+      "HYG": -0.34,
+      "EMB": -0.3
+     }
+    },
+    "core": {
+     "return": -3.007772097299693,
+     "by_sleeve": {
+      "cash": 0.0,
+      "commodity": -0.13,
+      "credit": -1.04,
+      "equity": -0.17,
+      "inflation": -1.13,
+      "rates": -0.53
+     },
+     "interest_minus_costs": -0.007681514440417172,
+     "weight_first": {
+      "equity": 3.5,
+      "rates": 30.4,
+      "inflation": 11.9,
+      "credit": 12.7,
+      "commodity": 3.0,
+      "cash": 38.6
+     },
+     "weight_last": {
+      "equity": 4.0,
+      "rates": 30.0,
+      "inflation": 12.0,
+      "credit": 11.3,
+      "commodity": 3.1,
+      "cash": 39.5
+     },
+     "largest_losers": {
+      "TIP": -1.13,
+      "EMB": -0.44,
+      "LQD": -0.38,
+      "IEF": -0.26
+     }
+    }
+   },
+   "sixty_forty": -2.80724389154956,
+   "spy": -0.2151047758413127,
+   "hard_days": [
+    {
+     "day": "2013-06-20",
+     "core": -0.6,
+     "gated": -0.19,
+     "real_bp": 17,
+     "spy": -2.48
+    },
+    {
+     "day": "2013-06-19",
+     "core": -0.48,
+     "gated": -0.12,
+     "real_bp": 15,
+     "spy": -1.38
+    },
+    {
+     "day": "2013-05-22",
+     "core": -0.28,
+     "gated": -0.37,
+     "real_bp": 10,
+     "spy": -0.74
+    },
+    {
+     "day": "2013-06-21",
+     "core": -0.28,
+     "gated": 0.03,
+     "real_bp": 13,
+     "spy": 0.32
+    }
+   ],
+   "signals": {
+    "SPY and IEF move together (60-session correlation above 0)": {
+     "at_start": false,
+     "first_on": null,
+     "gone": null,
+     "days_on": 0.0
+    },
+    "real yield higher than 63 sessions ago": {
+     "at_start": false,
+     "first_on": "2013-05-06",
+     "gone": 0.09,
+     "days_on": 0.95
+    },
+    "real yield up 25 bp in 21 sessions": {
+     "at_start": false,
+     "first_on": "2013-05-14",
+     "gone": 0.2,
+     "days_on": 0.74
+    },
+    "breakeven inflation higher than 63 sessions ago": {
+     "at_start": false,
+     "first_on": null,
+     "gone": null,
+     "days_on": 0.0
+    },
+    "Treasury implied volatility in the top fifth of its year": {
+     "at_start": false,
+     "first_on": "2013-05-29",
+     "gone": 0.41,
+     "days_on": 0.47
+    },
+    "VIX above VIX3M": {
+     "at_start": false,
+     "first_on": "2013-06-21",
+     "gone": 0.96,
+     "days_on": 0.03
+    }
+   },
+   "weights_after_trades": {
+    "gated": {
+     "2013-04-19": {
+      "equity": 5.9,
+      "rates": 20.4,
+      "inflation": 5.9,
+      "credit": 10.5,
+      "commodity": 0.1,
+      "cash": 57.1
+     },
+     "2013-05-01": {
+      "equity": 6.2,
+      "rates": 27.5,
+      "inflation": 13.6,
+      "credit": 23.4,
+      "commodity": 0.0,
+      "cash": 29.3
+     },
+     "2013-06-03": {
+      "equity": 5.3,
+      "rates": 2.3,
+      "inflation": 0.0,
+      "credit": 2.9,
+      "commodity": 0.0,
+      "cash": 89.4
+     },
+     "2013-07-01": {
+      "equity": 2.4,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.2,
+      "cash": 97.3
+     }
+    },
+    "core": {
+     "2013-04-19": {
+      "equity": 4.2,
+      "rates": 30.3,
+      "inflation": 13.6,
+      "credit": 13.6,
+      "commodity": 4.5,
+      "cash": 33.8
+     },
+     "2013-05-01": {
+      "equity": 3.5,
+      "rates": 30.4,
+      "inflation": 11.9,
+      "credit": 12.7,
+      "commodity": 3.0,
+      "cash": 38.6
+     },
+     "2013-06-03": {
+      "equity": 4.0,
+      "rates": 30.0,
+      "inflation": 12.0,
+      "credit": 11.3,
+      "commodity": 3.1,
+      "cash": 39.5
+     },
+     "2013-07-01": {
+      "equity": 4.7,
+      "rates": 31.3,
+      "inflation": 12.7,
+      "credit": 9.7,
+      "commodity": 4.3,
+      "cash": 37.3
+     }
+    }
+   }
+  },
+  "2018": {
+   "title": "January and February 2018",
+   "drawn": [
+    "2017-12-29",
+    "2018-03-02"
+   ],
+   "window": [
+    "2018-01-26",
+    "2018-02-08"
+   ],
+   "calendar_days": 14,
+   "trading_days": 10,
+   "moves": {
+    "DGS2": 0,
+    "DGS5": 10,
+    "DGS10": 19,
+    "DGS30": 23,
+    "DFII10": 19,
+    "T10YIE": 0,
+    "dollar_pct": 1.5
+   },
+   "books": {
+    "gated": {
+     "return": -2.550036265867604,
+     "by_sleeve": {
+      "cash": 0.01,
+      "commodity": -0.32,
+      "credit": -0.33,
+      "equity": -1.82,
+      "inflation": -0.05,
+      "rates": -0.01
+     },
+     "interest_minus_costs": -0.033536005803734864,
+     "weight_first": {
+      "equity": 19.0,
+      "rates": 1.1,
+      "inflation": 12.6,
+      "credit": 21.5,
+      "commodity": 4.4,
+      "cash": 41.4
+     },
+     "weight_last": {
+      "equity": 17.8,
+      "rates": 0.0,
+      "inflation": 1.8,
+      "credit": 10.4,
+      "commodity": 6.5,
+      "cash": 63.5
+     },
+     "largest_losers": {
+      "SPY": -0.51,
+      "EFA": -0.43,
+      "EWJ": -0.33,
+      "EEM": -0.3
+     }
+    },
+    "core": {
+     "return": -1.9469606764792218,
+     "by_sleeve": {
+      "cash": 0.0,
+      "commodity": -0.21,
+      "credit": -0.48,
+      "equity": -0.77,
+      "inflation": -0.31,
+      "rates": -0.16
+     },
+     "interest_minus_costs": -0.01616867673093023,
+     "weight_first": {
+      "equity": 9.3,
+      "rates": 34.8,
+      "inflation": 25.0,
+      "credit": 21.4,
+      "commodity": 5.9,
+      "cash": 3.6
+     },
+     "weight_last": {
+      "equity": 7.2,
+      "rates": 33.7,
+      "inflation": 23.2,
+      "credit": 17.8,
+      "commodity": 5.4,
+      "cash": 12.9
+     },
+     "largest_losers": {
+      "TIP": -0.31,
+      "SPY": -0.21,
+      "EMB": -0.2,
+      "EFA": -0.18
+     }
+    }
+   },
+   "sixty_forty": -6.572875441022519,
+   "spy": -10.101885353446672,
+   "hard_days": [
+    {
+     "day": "2018-02-08",
+     "core": -0.45,
+     "gated": -0.72,
+     "real_bp": 2,
+     "spy": -3.75
+    },
+    {
+     "day": "2018-02-02",
+     "core": -0.4,
+     "gated": -0.52,
+     "real_bp": 3,
+     "spy": -2.18
+    },
+    {
+     "day": "2018-01-29",
+     "core": -0.3,
+     "gated": -0.32,
+     "real_bp": 4,
+     "spy": -0.66
+    },
+    {
+     "day": "2018-02-07",
+     "core": -0.3,
+     "gated": -0.32,
+     "real_bp": 5,
+     "spy": -0.54
+    }
+   ],
+   "signals": {
+    "SPY and IEF move together (60-session correlation above 0)": {
+     "at_start": false,
+     "first_on": null,
+     "gone": null,
+     "days_on": 0.0
+    },
+    "real yield higher than 63 sessions ago": {
+     "at_start": true,
+     "first_on": "2018-01-26",
+     "gone": 0.0,
+     "days_on": 1.0
+    },
+    "real yield up 25 bp in 21 sessions": {
+     "at_start": false,
+     "first_on": "2018-02-08",
+     "gone": 1.0,
+     "days_on": 0.1
+    },
+    "breakeven inflation higher than 63 sessions ago": {
+     "at_start": true,
+     "first_on": "2018-01-26",
+     "gone": 0.0,
+     "days_on": 1.0
+    },
+    "Treasury implied volatility in the top fifth of its year": {
+     "at_start": false,
+     "first_on": "2018-01-31",
+     "gone": 0.21,
+     "days_on": 0.7
+    },
+    "VIX above VIX3M": {
+     "at_start": false,
+     "first_on": "2018-02-05",
+     "gone": 0.53,
+     "days_on": 0.4
+    }
+   },
+   "weights_after_trades": {
+    "gated": {
+     "2017-12-29": {
+      "equity": 18.2,
+      "rates": 1.3,
+      "inflation": 8.6,
+      "credit": 15.7,
+      "commodity": 3.5,
+      "cash": 52.6
+     },
+     "2018-01-02": {
+      "equity": 19.0,
+      "rates": 1.1,
+      "inflation": 12.6,
+      "credit": 21.5,
+      "commodity": 4.4,
+      "cash": 41.4
+     },
+     "2018-02-01": {
+      "equity": 17.8,
+      "rates": 0.0,
+      "inflation": 1.8,
+      "credit": 10.4,
+      "commodity": 6.5,
+      "cash": 63.5
+     },
+     "2018-03-01": {
+      "equity": 5.3,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 1.0,
+      "commodity": 4.1,
+      "cash": 89.6
+     }
+    },
+    "core": {
+     "2017-12-29": {
+      "equity": 10.1,
+      "rates": 34.4,
+      "inflation": 24.1,
+      "credit": 21.4,
+      "commodity": 6.0,
+      "cash": 4.0
+     },
+     "2018-01-02": {
+      "equity": 9.3,
+      "rates": 34.8,
+      "inflation": 25.0,
+      "credit": 21.4,
+      "commodity": 5.9,
+      "cash": 3.6
+     },
+     "2018-02-01": {
+      "equity": 7.2,
+      "rates": 33.7,
+      "inflation": 23.2,
+      "credit": 17.8,
+      "commodity": 5.4,
+      "cash": 12.9
+     },
+     "2018-03-01": {
+      "equity": 4.8,
+      "rates": 34.2,
+      "inflation": 25.0,
+      "credit": 17.1,
+      "commodity": 6.2,
+      "cash": 12.8
+     }
+    }
+   }
+  },
+  "2021": {
+   "title": "February and March 2021",
+   "drawn": [
+    "2021-01-25",
+    "2021-04-16"
+   ],
+   "window": [
+    "2021-02-10",
+    "2021-03-31"
+   ],
+   "calendar_days": 50,
+   "trading_days": 35,
+   "moves": {
+    "DGS2": 5,
+    "DGS5": 46,
+    "DGS10": 59,
+    "DGS30": 49,
+    "DFII10": 43,
+    "T10YIE": 16,
+    "dollar_pct": 2.0
+   },
+   "books": {
+    "gated": {
+     "return": -0.549955750636002,
+     "by_sleeve": {
+      "cash": -0.0,
+      "commodity": 0.15,
+      "credit": -0.1,
+      "equity": -0.1,
+      "inflation": -0.44,
+      "rates": -0.01
+     },
+     "interest_minus_costs": -0.04140539347493618,
+     "weight_first": {
+      "equity": 7.6,
+      "rates": 18.7,
+      "inflation": 23.0,
+      "credit": 7.6,
+      "commodity": 8.1,
+      "cash": 34.9
+     },
+     "weight_last": {
+      "equity": 7.4,
+      "rates": 9.3,
+      "inflation": 2.9,
+      "credit": 4.3,
+      "commodity": 9.6,
+      "cash": 66.4
+     },
+     "largest_losers": {
+      "TIP": -0.44,
+      "EEM": -0.09,
+      "EMB": -0.06,
+      "SLV": -0.05
+     }
+    },
+    "core": {
+     "return": -1.1105171026487852,
+     "by_sleeve": {
+      "cash": 0.0,
+      "commodity": -0.02,
+      "credit": -0.26,
+      "equity": -0.03,
+      "inflation": -0.38,
+      "rates": -0.41
+     },
+     "interest_minus_costs": -0.015745945856034237,
+     "weight_first": {
+      "equity": 3.2,
+      "rates": 30.8,
+      "inflation": 19.2,
+      "credit": 10.2,
+      "commodity": 3.1,
+      "cash": 33.4
+     },
+     "weight_last": {
+      "equity": 4.8,
+      "rates": 32.4,
+      "inflation": 17.4,
+      "credit": 14.8,
+      "commodity": 4.3,
+      "cash": 26.3
+     },
+     "largest_losers": {
+      "TIP": -0.38,
+      "IEF": -0.22,
+      "TLT": -0.16,
+      "EMB": -0.14
+     }
+    }
+   },
+   "sixty_forty": -0.6222655050392212,
+   "spy": 1.9356227110933322,
+   "hard_days": [
+    {
+     "day": "2021-02-25",
+     "core": -0.61,
+     "gated": -0.66,
+     "real_bp": 19,
+     "spy": -2.41
+    },
+    {
+     "day": "2021-03-18",
+     "core": -0.5,
+     "gated": -0.48,
+     "real_bp": 11,
+     "spy": -1.45
+    },
+    {
+     "day": "2021-03-08",
+     "core": -0.37,
+     "gated": -0.18,
+     "real_bp": 4,
+     "spy": -0.5
+    },
+    {
+     "day": "2021-03-12",
+     "core": -0.34,
+     "gated": -0.04,
+     "real_bp": 12,
+     "spy": 0.13
+    }
+   ],
+   "signals": {
+    "SPY and IEF move together (60-session correlation above 0)": {
+     "at_start": false,
+     "first_on": "2021-02-25",
+     "gone": 1.07,
+     "days_on": 0.71
+    },
+    "real yield higher than 63 sessions ago": {
+     "at_start": false,
+     "first_on": "2021-02-22",
+     "gone": 0.63,
+     "days_on": 0.8
+    },
+    "real yield up 25 bp in 21 sessions": {
+     "at_start": false,
+     "first_on": "2021-02-26",
+     "gone": 0.81,
+     "days_on": 0.46
+    },
+    "breakeven inflation higher than 63 sessions ago": {
+     "at_start": true,
+     "first_on": "2021-02-10",
+     "gone": 0.0,
+     "days_on": 1.0
+    },
+    "Treasury implied volatility in the top fifth of its year": {
+     "at_start": false,
+     "first_on": "2021-02-26",
+     "gone": 0.81,
+     "days_on": 0.14
+    },
+    "VIX above VIX3M": {
+     "at_start": false,
+     "first_on": null,
+     "gone": null,
+     "days_on": 0.0
+    }
+   },
+   "weights_after_trades": {
+    "gated": {
+     "2021-01-25": {
+      "equity": 9.4,
+      "rates": 20.7,
+      "inflation": 24.1,
+      "credit": 14.6,
+      "commodity": 9.7,
+      "cash": 21.4
+     },
+     "2021-02-01": {
+      "equity": 7.6,
+      "rates": 18.7,
+      "inflation": 23.0,
+      "credit": 7.6,
+      "commodity": 8.1,
+      "cash": 34.9
+     },
+     "2021-03-01": {
+      "equity": 7.4,
+      "rates": 9.3,
+      "inflation": 2.9,
+      "credit": 4.3,
+      "commodity": 9.6,
+      "cash": 66.4
+     },
+     "2021-04-01": {
+      "equity": 5.0,
+      "rates": 6.5,
+      "inflation": 2.8,
+      "credit": 4.2,
+      "commodity": 3.2,
+      "cash": 78.4
+     }
+    },
+    "core": {
+     "2021-01-25": {
+      "equity": 3.1,
+      "rates": 30.6,
+      "inflation": 19.5,
+      "credit": 9.2,
+      "commodity": 3.0,
+      "cash": 34.5
+     },
+     "2021-02-01": {
+      "equity": 3.2,
+      "rates": 30.8,
+      "inflation": 19.2,
+      "credit": 10.2,
+      "commodity": 3.1,
+      "cash": 33.4
+     },
+     "2021-03-01": {
+      "equity": 4.8,
+      "rates": 32.4,
+      "inflation": 17.4,
+      "credit": 14.8,
+      "commodity": 4.3,
+      "cash": 26.3
+     },
+     "2021-04-01": {
+      "equity": 4.8,
+      "rates": 32.3,
+      "inflation": 15.3,
+      "credit": 12.3,
+      "commodity": 3.9,
+      "cash": 31.3
+     }
+    }
+   }
+  },
+  "2022": {
+   "title": "January to October 2022",
+   "drawn": [
+    "2021-12-20",
+    "2022-11-30"
+   ],
+   "window": [
+    "2022-01-03",
+    "2022-10-24"
+   ],
+   "calendar_days": 295,
+   "trading_days": 204,
+   "moves": {
+    "DGS2": 372,
+    "DGS5": 299,
+    "DGS10": 262,
+    "DGS30": 239,
+    "DFII10": 263,
+    "T10YIE": -1,
+    "dollar_pct": 10.9
+   },
+   "books": {
+    "gated": {
+     "return": 0.5430108603924566,
+     "by_sleeve": {
+      "cash": 0.84,
+      "commodity": 0.48,
+      "credit": -0.2,
+      "equity": -0.26,
+      "inflation": -0.25,
+      "rates": -0.0
+     },
+     "interest_minus_costs": -0.06776495896963282,
+     "weight_first": {
+      "equity": 3.1,
+      "rates": 0.3,
+      "inflation": 15.0,
+      "credit": 8.5,
+      "commodity": 3.1,
+      "cash": 69.9
+     },
+     "weight_last": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.0,
+      "cash": 100.0
+     },
+     "largest_losers": {
+      "TIP": -0.25,
+      "SPY": -0.22,
+      "HYG": -0.16,
+      "CPER": -0.09
+     }
+    },
+    "core": {
+     "return": -13.114524093628475,
+     "by_sleeve": {
+      "cash": 0.04,
+      "commodity": -0.34,
+      "credit": -3.82,
+      "equity": -2.26,
+      "inflation": -2.89,
+      "rates": -3.76
+     },
+     "interest_minus_costs": -0.0776528599741223,
+     "weight_first": {
+      "equity": 7.5,
+      "rates": 33.6,
+      "inflation": 22.8,
+      "credit": 19.2,
+      "commodity": 6.3,
+      "cash": 10.7
+     },
+     "weight_last": {
+      "equity": 10.7,
+      "rates": 35.2,
+      "inflation": 23.1,
+      "credit": 15.8,
+      "commodity": 9.2,
+      "cash": 6.1
+     },
+     "largest_losers": {
+      "TIP": -2.89,
+      "LQD": -1.48,
+      "EMB": -1.38,
+      "TLT": -1.36
+     }
+    }
+   },
+   "sixty_forty": -18.528540786337345,
+   "spy": -19.773028613931764,
+   "hard_days": [
+    {
+     "day": "2022-06-13",
+     "core": -1.69,
+     "gated": -0.04,
+     "real_bp": 30,
+     "spy": -3.8
+    },
+    {
+     "day": "2022-09-26",
+     "core": -1.23,
+     "gated": -0.02,
+     "real_bp": 24,
+     "spy": -0.99
+    },
+    {
+     "day": "2022-05-05",
+     "core": -1.13,
+     "gated": 0.01,
+     "real_bp": 11,
+     "spy": -3.55
+    },
+    {
+     "day": "2022-03-14",
+     "core": -0.94,
+     "gated": -0.18,
+     "real_bp": 15,
+     "spy": -0.73
+    }
+   ],
+   "signals": {
+    "SPY and IEF move together (60-session correlation above 0)": {
+     "at_start": false,
+     "first_on": "2022-06-13",
+     "gone": 0.63,
+     "days_on": 0.45
+    },
+    "real yield higher than 63 sessions ago": {
+     "at_start": false,
+     "first_on": "2022-01-06",
+     "gone": 0.09,
+     "days_on": 0.98
+    },
+    "real yield up 25 bp in 21 sessions": {
+     "at_start": false,
+     "first_on": "2022-01-07",
+     "gone": 0.1,
+     "days_on": 0.59
+    },
+    "breakeven inflation higher than 63 sessions ago": {
+     "at_start": true,
+     "first_on": "2022-01-03",
+     "gone": 0.0,
+     "days_on": 0.39
+    },
+    "Treasury implied volatility in the top fifth of its year": {
+     "at_start": false,
+     "first_on": "2022-01-04",
+     "gone": 0.02,
+     "days_on": 0.79
+    },
+    "VIX above VIX3M": {
+     "at_start": false,
+     "first_on": "2022-01-27",
+     "gone": 0.14,
+     "days_on": 0.07
+    }
+   },
+   "weights_after_trades": {
+    "gated": {
+     "2021-12-20": {
+      "equity": 2.3,
+      "rates": 1.0,
+      "inflation": 15.8,
+      "credit": 0.0,
+      "commodity": 2.9,
+      "cash": 78.1
+     },
+     "2022-01-03": {
+      "equity": 3.1,
+      "rates": 0.3,
+      "inflation": 15.0,
+      "credit": 8.5,
+      "commodity": 3.1,
+      "cash": 69.9
+     },
+     "2022-02-01": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 4.6,
+      "cash": 95.4
+     },
+     "2022-03-01": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 8.0,
+      "cash": 92.0
+     },
+     "2022-04-01": {
+      "equity": 1.1,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 7.1,
+      "cash": 91.8
+     },
+     "2022-05-02": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 4.3,
+      "cash": 95.7
+     },
+     "2022-06-01": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 4.1,
+      "cash": 95.9
+     },
+     "2022-07-01": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 1.3,
+      "cash": 98.7
+     },
+     "2022-08-01": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.2,
+      "cash": 99.8
+     },
+     "2022-09-01": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 1.0,
+      "cash": 99.0
+     },
+     "2022-10-03": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.0,
+      "cash": 100.0
+     },
+     "2022-11-01": {
+      "equity": 0.0,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.2,
+      "cash": 99.8
+     }
+    },
+    "core": {
+     "2021-12-20": {
+      "equity": 7.3,
+      "rates": 33.0,
+      "inflation": 22.1,
+      "credit": 19.3,
+      "commodity": 5.6,
+      "cash": 12.8
+     },
+     "2022-01-03": {
+      "equity": 7.5,
+      "rates": 33.6,
+      "inflation": 22.8,
+      "credit": 19.2,
+      "commodity": 6.3,
+      "cash": 10.7
+     },
+     "2022-02-01": {
+      "equity": 7.6,
+      "rates": 33.9,
+      "inflation": 21.9,
+      "credit": 19.8,
+      "commodity": 6.9,
+      "cash": 9.8
+     },
+     "2022-03-01": {
+      "equity": 8.3,
+      "rates": 35.7,
+      "inflation": 22.1,
+      "credit": 20.4,
+      "commodity": 8.9,
+      "cash": 4.6
+     },
+     "2022-04-01": {
+      "equity": 8.6,
+      "rates": 35.9,
+      "inflation": 21.2,
+      "credit": 19.5,
+      "commodity": 8.3,
+      "cash": 6.5
+     },
+     "2022-05-02": {
+      "equity": 8.7,
+      "rates": 36.1,
+      "inflation": 22.9,
+      "credit": 18.2,
+      "commodity": 9.0,
+      "cash": 5.1
+     },
+     "2022-06-01": {
+      "equity": 8.3,
+      "rates": 35.7,
+      "inflation": 22.6,
+      "credit": 17.1,
+      "commodity": 8.6,
+      "cash": 7.7
+     },
+     "2022-07-01": {
+      "equity": 9.1,
+      "rates": 35.9,
+      "inflation": 24.5,
+      "credit": 16.3,
+      "commodity": 10.1,
+      "cash": 4.1
+     },
+     "2022-08-01": {
+      "equity": 9.7,
+      "rates": 36.2,
+      "inflation": 23.1,
+      "credit": 16.7,
+      "commodity": 9.5,
+      "cash": 4.8
+     },
+     "2022-09-01": {
+      "equity": 10.6,
+      "rates": 35.9,
+      "inflation": 24.4,
+      "credit": 15.7,
+      "commodity": 9.6,
+      "cash": 3.8
+     },
+     "2022-10-03": {
+      "equity": 10.7,
+      "rates": 35.2,
+      "inflation": 23.1,
+      "credit": 15.8,
+      "commodity": 9.2,
+      "cash": 6.1
+     },
+     "2022-11-01": {
+      "equity": 9.5,
+      "rates": 35.3,
+      "inflation": 23.7,
+      "credit": 14.9,
+      "commodity": 10.1,
+      "cash": 6.4
+     }
+    }
+   }
+  },
+  "2023": {
+   "title": "August to October 2023",
+   "drawn": [
+    "2023-07-17",
+    "2023-11-17"
+   ],
+   "window": [
+    "2023-07-31",
+    "2023-10-19"
+   ],
+   "calendar_days": 81,
+   "trading_days": 58,
+   "moves": {
+    "DGS2": 26,
+    "DGS5": 77,
+    "DGS10": 101,
+    "DGS30": 109,
+    "DFII10": 89,
+    "T10YIE": 12,
+    "dollar_pct": 5.1
+   },
+   "books": {
+    "gated": {
+     "return": 0.21879221464035936,
+     "by_sleeve": {
+      "cash": 0.88,
+      "commodity": 0.13,
+      "credit": -0.23,
+      "equity": -0.5,
+      "rates": -0.0
+     },
+     "interest_minus_costs": -0.06273493815758571,
+     "weight_first": {
+      "equity": 7.8,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 8.9,
+      "commodity": 1.6,
+      "cash": 81.7
+     },
+     "weight_last": {
+      "equity": 0.7,
+      "rates": 9.1,
+      "inflation": 0.0,
+      "credit": 0.9,
+      "commodity": 6.7,
+      "cash": 82.6
+     },
+     "largest_losers": {
+      "SPY": -0.17,
+      "HYG": -0.11,
+      "EMB": -0.1,
+      "EFA": -0.1
+     }
+    },
+    "core": {
+     "return": -4.037597687091761,
+     "by_sleeve": {
+      "cash": 0.02,
+      "commodity": 0.0,
+      "credit": -1.18,
+      "equity": -1.07,
+      "inflation": -0.9,
+      "rates": -0.88
+     },
+     "interest_minus_costs": -0.028458598704829904,
+     "weight_first": {
+      "equity": 11.0,
+      "rates": 29.7,
+      "inflation": 25.0,
+      "credit": 22.9,
+      "commodity": 8.6,
+      "cash": 2.8
+     },
+     "weight_last": {
+      "equity": 10.7,
+      "rates": 34.3,
+      "inflation": 23.7,
+      "credit": 18.1,
+      "commodity": 10.3,
+      "cash": 2.9
+     },
+     "largest_losers": {
+      "TIP": -0.9,
+      "TLT": -0.57,
+      "LQD": -0.45,
+      "EMB": -0.45
+     }
+    }
+   },
+   "sixty_forty": -6.451211455261829,
+   "spy": -6.517725940377572,
+   "hard_days": [
+    {
+     "day": "2023-10-03",
+     "core": -0.69,
+     "gated": -0.02,
+     "real_bp": 11,
+     "spy": -1.34
+    },
+    {
+     "day": "2023-10-02",
+     "core": -0.66,
+     "gated": -0.14,
+     "real_bp": 10,
+     "spy": -0.04
+    },
+    {
+     "day": "2023-09-21",
+     "core": -0.65,
+     "gated": -0.11,
+     "real_bp": 11,
+     "spy": -1.65
+    },
+    {
+     "day": "2023-08-01",
+     "core": -0.62,
+     "gated": -0.14,
+     "real_bp": 8,
+     "spy": -0.29
+    }
+   ],
+   "signals": {
+    "SPY and IEF move together (60-session correlation above 0)": {
+     "at_start": true,
+     "first_on": "2023-07-31",
+     "gone": 0.0,
+     "days_on": 1.0
+    },
+    "real yield higher than 63 sessions ago": {
+     "at_start": true,
+     "first_on": "2023-07-31",
+     "gone": 0.0,
+     "days_on": 1.0
+    },
+    "real yield up 25 bp in 21 sessions": {
+     "at_start": false,
+     "first_on": "2023-08-14",
+     "gone": 0.26,
+     "days_on": 0.57
+    },
+    "breakeven inflation higher than 63 sessions ago": {
+     "at_start": true,
+     "first_on": "2023-07-31",
+     "gone": 0.0,
+     "days_on": 1.0
+    },
+    "Treasury implied volatility in the top fifth of its year": {
+     "at_start": false,
+     "first_on": "2023-09-28",
+     "gone": 0.67,
+     "days_on": 0.24
+    },
+    "VIX above VIX3M": {
+     "at_start": false,
+     "first_on": null,
+     "gone": null,
+     "days_on": 0.0
+    }
+   },
+   "weights_after_trades": {
+    "gated": {
+     "2023-07-17": {
+      "equity": 7.8,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 8.9,
+      "commodity": 1.6,
+      "cash": 81.7
+     },
+     "2023-08-01": {
+      "equity": 12.7,
+      "rates": 1.7,
+      "inflation": 0.0,
+      "credit": 10.8,
+      "commodity": 9.0,
+      "cash": 65.8
+     },
+     "2023-09-01": {
+      "equity": 3.6,
+      "rates": 9.0,
+      "inflation": 0.0,
+      "credit": 6.5,
+      "commodity": 5.7,
+      "cash": 75.2
+     },
+     "2023-10-02": {
+      "equity": 0.7,
+      "rates": 9.1,
+      "inflation": 0.0,
+      "credit": 0.9,
+      "commodity": 6.7,
+      "cash": 82.6
+     },
+     "2023-11-01": {
+      "equity": 0.0,
+      "rates": 16.1,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 7.6,
+      "cash": 76.3
+     }
+    },
+    "core": {
+     "2023-07-17": {
+      "equity": 11.0,
+      "rates": 29.7,
+      "inflation": 25.0,
+      "credit": 22.9,
+      "commodity": 8.6,
+      "cash": 2.8
+     },
+     "2023-08-01": {
+      "equity": 11.2,
+      "rates": 32.4,
+      "inflation": 25.0,
+      "credit": 20.7,
+      "commodity": 8.7,
+      "cash": 2.0
+     },
+     "2023-09-01": {
+      "equity": 10.8,
+      "rates": 34.6,
+      "inflation": 24.8,
+      "credit": 19.3,
+      "commodity": 9.7,
+      "cash": 0.9
+     },
+     "2023-10-02": {
+      "equity": 10.7,
+      "rates": 34.3,
+      "inflation": 23.7,
+      "credit": 18.1,
+      "commodity": 10.3,
+      "cash": 2.9
+     },
+     "2023-11-01": {
+      "equity": 10.8,
+      "rates": 33.3,
+      "inflation": 23.4,
+      "credit": 18.7,
+      "commodity": 9.8,
+      "cash": 4.0
+     }
+    }
+   }
+  },
+  "2014_16": {
+   "title": "2014 to 2016",
+   "drawn": [
+    "2013-12-31",
+    "2016-12-30"
+   ],
+   "window": [
+    "2013-12-31",
+    "2016-12-30"
+   ],
+   "calendar_days": 1096,
+   "trading_days": 757,
+   "moves": {
+    "DGS2": 82,
+    "DGS5": 18,
+    "DGS10": -59,
+    "DGS30": -90,
+    "DFII10": -30,
+    "T10YIE": -29,
+    "dollar_pct": 26.5
+   },
+   "books": {
+    "gated": {
+     "return": -0.5360511167721143,
+     "by_sleeve": {
+      "cash": -0.09,
+      "commodity": -0.78,
+      "credit": 1.36,
+      "equity": -0.46,
+      "inflation": -0.23,
+      "rates": 0.72
+     },
+     "interest_minus_costs": -1.0596076684916427,
+     "weight_first": {
+      "equity": 10.3,
+      "rates": 21.9,
+      "inflation": 0.0,
+      "credit": 10.1,
+      "commodity": 0.0,
+      "cash": 57.7
+     },
+     "weight_last": {
+      "equity": 5.1,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 3.1,
+      "commodity": 1.1,
+      "cash": 90.7
+     },
+     "largest_losers": {
+      "TIP": -0.23,
+      "CPER": -0.22,
+      "EFA": -0.2,
+      "GSG": -0.17
+     }
+    },
+    "core": {
+     "return": 3.9224261993504967,
+     "by_sleeve": {
+      "cash": -0.01,
+      "commodity": -1.62,
+      "credit": 2.18,
+      "equity": 0.51,
+      "inflation": 1.44,
+      "rates": 1.75
+     },
+     "interest_minus_costs": -0.32788117216509277,
+     "weight_first": {
+      "equity": 6.9,
+      "rates": 32.8,
+      "inflation": 16.4,
+      "credit": 15.8,
+      "commodity": 6.8,
+      "cash": 21.4
+     },
+     "weight_last": {
+      "equity": 7.0,
+      "rates": 33.7,
+      "inflation": 23.4,
+      "credit": 13.2,
+      "commodity": 5.8,
+      "cash": 16.8
+     },
+     "largest_losers": {
+      "GSG": -0.7,
+      "USO": -0.63,
+      "EEM": -0.15,
+      "DBA": -0.12
+     }
+    }
+   },
+   "sixty_forty": 22.386768232197916,
+   "spy": 28.6705916947827,
+   "hard_days": [
+    {
+     "day": "2015-03-06",
+     "core": -0.71,
+     "gated": -0.35,
+     "real_bp": 14,
+     "spy": -1.41
+    },
+    {
+     "day": "2015-08-24",
+     "core": -0.66,
+     "gated": -0.15,
+     "real_bp": 0,
+     "spy": -4.21
+    },
+    {
+     "day": "2016-09-09",
+     "core": -0.66,
+     "gated": -0.55,
+     "real_bp": 8,
+     "spy": -2.39
+    },
+    {
+     "day": "2016-11-09",
+     "core": -0.59,
+     "gated": -0.24,
+     "real_bp": 10,
+     "spy": 1.06
+    }
+   ],
+   "signals": {
+    "SPY and IEF move together (60-session correlation above 0)": {
+     "at_start": true,
+     "first_on": "2013-12-31",
+     "gone": -0.0,
+     "days_on": 0.1
+    },
+    "real yield higher than 63 sessions ago": {
+     "at_start": true,
+     "first_on": "2013-12-31",
+     "gone": -0.0,
+     "days_on": 0.46
+    },
+    "real yield up 25 bp in 21 sessions": {
+     "at_start": false,
+     "first_on": "2014-09-11",
+     "gone": 1.27,
+     "days_on": 0.08
+    },
+    "breakeven inflation higher than 63 sessions ago": {
+     "at_start": true,
+     "first_on": "2013-12-31",
+     "gone": -0.0,
+     "days_on": 0.45
+    },
+    "Treasury implied volatility in the top fifth of its year": {
+     "at_start": false,
+     "first_on": "2014-09-15",
+     "gone": 1.1,
+     "days_on": 0.27
+    },
+    "VIX above VIX3M": {
+     "at_start": false,
+     "first_on": "2014-01-27",
+     "gone": 0.53,
+     "days_on": 0.07
+    }
+   },
+   "weights_after_trades": {
+    "gated": {
+     "2013-12-31": {
+      "equity": 10.3,
+      "rates": 21.9,
+      "inflation": 0.0,
+      "credit": 10.1,
+      "commodity": 0.0,
+      "cash": 57.7
+     },
+     "2014-01-02": {
+      "equity": 9.7,
+      "rates": 4.8,
+      "inflation": 0.0,
+      "credit": 12.0,
+      "commodity": 1.3,
+      "cash": 72.2
+     },
+     "2014-02-03": {
+      "equity": 3.6,
+      "rates": 16.0,
+      "inflation": 1.0,
+      "credit": 11.4,
+      "commodity": 0.0,
+      "cash": 68.1
+     },
+     "2014-03-03": {
+      "equity": 7.8,
+      "rates": 24.7,
+      "inflation": 3.1,
+      "credit": 16.7,
+      "commodity": 5.0,
+      "cash": 42.7
+     },
+     "2014-04-01": {
+      "equity": 5.7,
+      "rates": 5.3,
+      "inflation": 0.0,
+      "credit": 15.8,
+      "commodity": 3.6,
+      "cash": 69.6
+     },
+     "2014-05-01": {
+      "equity": 5.9,
+      "rates": 16.9,
+      "inflation": 12.2,
+      "credit": 17.2,
+      "commodity": 6.0,
+      "cash": 41.8
+     },
+     "2014-06-02": {
+      "equity": 9.2,
+      "rates": 31.6,
+      "inflation": 17.1,
+      "credit": 19.4,
+      "commodity": 4.8,
+      "cash": 18.0
+     },
+     "2014-07-01": {
+      "equity": 12.3,
+      "rates": 16.8,
+      "inflation": 16.6,
+      "credit": 20.6,
+      "commodity": 6.7,
+      "cash": 27.0
+     },
+     "2014-08-01": {
+      "equity": 7.8,
+      "rates": 11.1,
+      "inflation": 16.4,
+      "credit": 12.4,
+      "commodity": 1.0,
+      "cash": 51.3
+     },
+     "2014-09-02": {
+      "equity": 8.4,
+      "rates": 23.9,
+      "inflation": 15.3,
+      "credit": 22.8,
+      "commodity": 0.1,
+      "cash": 29.6
+     },
+     "2014-10-01": {
+      "equity": 2.4,
+      "rates": 12.9,
+      "inflation": 0.0,
+      "credit": 2.7,
+      "commodity": 0.0,
+      "cash": 82.0
+     },
+     "2014-11-03": {
+      "equity": 2.2,
+      "rates": 25.1,
+      "inflation": 1.4,
+      "credit": 16.5,
+      "commodity": 0.0,
+      "cash": 54.7
+     },
+     "2014-12-01": {
+      "equity": 5.5,
+      "rates": 25.1,
+      "inflation": 0.9,
+      "credit": 13.6,
+      "commodity": 0.0,
+      "cash": 54.8
+     },
+     "2015-01-02": {
+      "equity": 5.2,
+      "rates": 7.5,
+      "inflation": 0.0,
+      "credit": 11.9,
+      "commodity": 0.0,
+      "cash": 75.4
+     },
+     "2015-02-02": {
+      "equity": 2.7,
+      "rates": 27.2,
+      "inflation": 12.8,
+      "credit": 18.0,
+      "commodity": 0.8,
+      "cash": 38.5
+     },
+     "2015-03-02": {
+      "equity": 11.1,
+      "rates": 9.7,
+      "inflation": 0.8,
+      "credit": 18.0,
+      "commodity": 0.0,
+      "cash": 60.4
+     },
+     "2015-04-01": {
+      "equity": 8.8,
+      "rates": 19.5,
+      "inflation": 2.9,
+      "credit": 13.4,
+      "commodity": 0.1,
+      "cash": 55.3
+     },
+     "2015-05-01": {
+      "equity": 12.0,
+      "rates": 21.0,
+      "inflation": 8.5,
+      "credit": 18.8,
+      "commodity": 0.1,
+      "cash": 39.7
+     },
+     "2015-06-01": {
+      "equity": 9.9,
+      "rates": 14.8,
+      "inflation": 0.0,
+      "credit": 11.1,
+      "commodity": 0.2,
+      "cash": 64.1
+     },
+     "2015-07-01": {
+      "equity": 5.3,
+      "rates": 13.1,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.0,
+      "cash": 81.7
+     },
+     "2015-08-03": {
+      "equity": 4.2,
+      "rates": 10.4,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.0,
+      "cash": 85.4
+     },
+     "2015-09-01": {
+      "equity": 0.0,
+      "rates": 13.3,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.0,
+      "cash": 86.7
+     },
+     "2015-10-01": {
+      "equity": 0.0,
+      "rates": 23.5,
+      "inflation": 0.0,
+      "credit": 1.4,
+      "commodity": 0.0,
+      "cash": 75.1
+     },
+     "2015-11-02": {
+      "equity": 2.2,
+      "rates": 15.3,
+      "inflation": 0.0,
+      "credit": 6.7,
+      "commodity": 0.0,
+      "cash": 75.9
+     },
+     "2015-12-01": {
+      "equity": 3.4,
+      "rates": 0.8,
+      "inflation": 0.0,
+      "credit": 4.2,
+      "commodity": 0.0,
+      "cash": 91.7
+     },
+     "2016-01-04": {
+      "equity": 1.0,
+      "rates": 0.2,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.0,
+      "cash": 98.8
+     },
+     "2016-02-01": {
+      "equity": 0.0,
+      "rates": 22.8,
+      "inflation": 0.0,
+      "credit": 0.0,
+      "commodity": 0.0,
+      "cash": 77.2
+     },
+     "2016-03-01": {
+      "equity": 0.0,
+      "rates": 27.6,
+      "inflation": 11.1,
+      "credit": 4.8,
+      "commodity": 1.2,
+      "cash": 55.2
+     },
+     "2016-04-01": {
+      "equity": 2.6,
+      "rates": 23.2,
+      "inflation": 16.5,
+      "credit": 16.7,
+      "commodity": 1.6,
+      "cash": 39.4
+     },
+     "2016-05-02": {
+      "equity": 4.7,
+      "rates": 24.1,
+      "inflation": 15.7,
+      "credit": 20.7,
+      "commodity": 3.5,
+      "cash": 31.3
+     },
+     "2016-06-01": {
+      "equity": 3.4,
+      "rates": 13.1,
+      "inflation": 10.1,
+      "credit": 16.3,
+      "commodity": 2.3,
+      "cash": 54.9
+     },
+     "2016-07-01": {
+      "equity": 1.5,
+      "rates": 35.3,
+      "inflation": 21.8,
+      "credit": 20.6,
+      "commodity": 3.7,
+      "cash": 17.1
+     },
+     "2016-08-01": {
+      "equity": 6.6,
+      "rates": 24.1,
+      "inflation": 17.0,
+      "credit": 21.1,
+      "commodity": 2.9,
+      "cash": 28.3
+     },
+     "2016-09-01": {
+      "equity": 8.0,
+      "rates": 10.9,
+      "inflation": 14.4,
+      "credit": 21.7,
+      "commodity": 1.0,
+      "cash": 43.9
+     },
+     "2016-10-03": {
+      "equity": 6.0,
+      "rates": 21.0,
+      "inflation": 19.4,
+      "credit": 18.3,
+      "commodity": 1.6,
+      "cash": 33.6
+     },
+     "2016-11-01": {
+      "equity": 3.0,
+      "rates": 4.0,
+      "inflation": 12.5,
+      "credit": 8.1,
+      "commodity": 0.0,
+      "cash": 72.3
+     },
+     "2016-12-01": {
+      "equity": 5.1,
+      "rates": 0.0,
+      "inflation": 0.0,
+      "credit": 3.1,
+      "commodity": 1.1,
+      "cash": 90.7
+     }
+    },
+    "core": {
+     "2013-12-31": {
+      "equity": 6.9,
+      "rates": 32.8,
+      "inflation": 16.4,
+      "credit": 15.8,
+      "commodity": 6.8,
+      "cash": 21.4
+     },
+     "2014-01-02": {
+      "equity": 5.7,
+      "rates": 32.0,
+      "inflation": 15.9,
+      "credit": 16.7,
+      "commodity": 6.5,
+      "cash": 23.2
+     },
+     "2014-02-03": {
+      "equity": 5.9,
+      "rates": 32.1,
+      "inflation": 16.4,
+      "credit": 18.6,
+      "commodity": 6.5,
+      "cash": 20.5
+     },
+     "2014-03-03": {
+      "equity": 5.2,
+      "rates": 32.7,
+      "inflation": 17.6,
+      "credit": 19.3,
+      "commodity": 5.8,
+      "cash": 19.4
+     },
+     "2014-04-01": {
+      "equity": 5.6,
+      "rates": 33.2,
+      "inflation": 18.7,
+      "credit": 20.8,
+      "commodity": 5.9,
+      "cash": 15.7
+     },
+     "2014-05-01": {
+      "equity": 5.5,
+      "rates": 33.4,
+      "inflation": 18.6,
+      "credit": 20.7,
+      "commodity": 5.9,
+      "cash": 16.0
+     },
+     "2014-06-02": {
+      "equity": 5.9,
+      "rates": 33.1,
+      "inflation": 18.1,
+      "credit": 21.5,
+      "commodity": 6.1,
+      "cash": 15.4
+     },
+     "2014-07-01": {
+      "equity": 6.4,
+      "rates": 33.1,
+      "inflation": 17.6,
+      "credit": 20.3,
+      "commodity": 6.0,
+      "cash": 16.6
+     },
+     "2014-08-01": {
+      "equity": 7.2,
+      "rates": 33.1,
+      "inflation": 17.0,
+      "credit": 18.1,
+      "commodity": 6.4,
+      "cash": 18.2
+     },
+     "2014-09-02": {
+      "equity": 7.8,
+      "rates": 33.7,
+      "inflation": 18.9,
+      "credit": 18.4,
+      "commodity": 6.4,
+      "cash": 14.8
+     },
+     "2014-10-01": {
+      "equity": 7.7,
+      "rates": 33.9,
+      "inflation": 18.8,
+      "credit": 18.8,
+      "commodity": 6.4,
+      "cash": 14.4
+     },
+     "2014-11-03": {
+      "equity": 6.2,
+      "rates": 34.4,
+      "inflation": 21.3,
+      "credit": 20.2,
+      "commodity": 6.5,
+      "cash": 11.4
+     },
+     "2014-12-01": {
+      "equity": 6.2,
+      "rates": 34.6,
+      "inflation": 21.3,
+      "credit": 19.5,
+      "commodity": 5.4,
+      "cash": 13.0
+     },
+     "2015-01-02": {
+      "equity": 6.8,
+      "rates": 35.0,
+      "inflation": 23.7,
+      "credit": 16.5,
+      "commodity": 4.7,
+      "cash": 13.3
+     },
+     "2015-02-02": {
+      "equity": 7.4,
+      "rates": 34.0,
+      "inflation": 21.7,
+      "credit": 16.4,
+      "commodity": 5.0,
+      "cash": 15.5
+     },
+     "2015-03-02": {
+      "equity": 8.5,
+      "rates": 33.6,
+      "inflation": 22.1,
+      "credit": 17.1,
+      "commodity": 5.1,
+      "cash": 13.6
+     },
+     "2015-04-01": {
+      "equity": 8.5,
+      "rates": 33.4,
+      "inflation": 19.5,
+      "credit": 19.4,
+      "commodity": 5.6,
+      "cash": 13.6
+     },
+     "2015-05-01": {
+      "equity": 8.7,
+      "rates": 33.6,
+      "inflation": 18.2,
+      "credit": 20.6,
+      "commodity": 5.4,
+      "cash": 13.5
+     },
+     "2015-06-01": {
+      "equity": 8.4,
+      "rates": 33.2,
+      "inflation": 16.8,
+      "credit": 19.7,
+      "commodity": 6.0,
+      "cash": 15.9
+     },
+     "2015-07-01": {
+      "equity": 8.1,
+      "rates": 32.1,
+      "inflation": 17.1,
+      "credit": 20.1,
+      "commodity": 5.6,
+      "cash": 17.0
+     },
+     "2015-08-03": {
+      "equity": 7.8,
+      "rates": 32.2,
+      "inflation": 19.1,
+      "credit": 20.4,
+      "commodity": 6.2,
+      "cash": 14.3
+     },
+     "2015-09-01": {
+      "equity": 5.9,
+      "rates": 32.9,
+      "inflation": 22.4,
+      "credit": 19.7,
+      "commodity": 5.7,
+      "cash": 13.5
+     },
+     "2015-10-01": {
+      "equity": 5.2,
+      "rates": 34.0,
+      "inflation": 23.2,
+      "credit": 19.5,
+      "commodity": 5.7,
+      "cash": 12.4
+     },
+     "2015-11-02": {
+      "equity": 5.1,
+      "rates": 34.4,
+      "inflation": 23.9,
+      "credit": 18.5,
+      "commodity": 5.9,
+      "cash": 12.2
+     },
+     "2015-12-01": {
+      "equity": 5.5,
+      "rates": 34.5,
+      "inflation": 24.2,
+      "credit": 18.3,
+      "commodity": 5.9,
+      "cash": 11.6
+     },
+     "2016-01-04": {
+      "equity": 6.3,
+      "rates": 34.0,
+      "inflation": 25.0,
+      "credit": 15.8,
+      "commodity": 5.6,
+      "cash": 13.3
+     },
+     "2016-02-01": {
+      "equity": 5.1,
+      "rates": 33.9,
+      "inflation": 25.0,
+      "credit": 15.5,
+      "commodity": 5.1,
+      "cash": 15.4
+     },
+     "2016-03-01": {
+      "equity": 5.1,
+      "rates": 34.1,
+      "inflation": 25.0,
+      "credit": 15.9,
+      "commodity": 5.3,
+      "cash": 14.6
+     },
+     "2016-04-01": {
+      "equity": 5.3,
+      "rates": 35.2,
+      "inflation": 24.7,
+      "credit": 17.9,
+      "commodity": 5.6,
+      "cash": 11.3
+     },
+     "2016-05-02": {
+      "equity": 6.2,
+      "rates": 35.1,
+      "inflation": 22.8,
+      "credit": 19.0,
+      "commodity": 5.5,
+      "cash": 11.3
+     },
+     "2016-06-01": {
+      "equity": 6.9,
+      "rates": 35.7,
+      "inflation": 21.0,
+      "credit": 20.0,
+      "commodity": 5.4,
+      "cash": 11.1
+     },
+     "2016-07-01": {
+      "equity": 5.5,
+      "rates": 34.2,
+      "inflation": 24.3,
+      "credit": 19.2,
+      "commodity": 5.3,
+      "cash": 11.5
+     },
+     "2016-08-01": {
+      "equity": 6.0,
+      "rates": 34.2,
+      "inflation": 25.0,
+      "credit": 19.2,
+      "commodity": 5.3,
+      "cash": 10.3
+     },
+     "2016-09-01": {
+      "equity": 6.5,
+      "rates": 34.1,
+      "inflation": 24.8,
+      "credit": 18.3,
+      "commodity": 5.4,
+      "cash": 10.9
+     },
+     "2016-10-03": {
+      "equity": 7.4,
+      "rates": 34.9,
+      "inflation": 23.1,
+      "credit": 16.9,
+      "commodity": 5.5,
+      "cash": 12.2
+     },
+     "2016-11-01": {
+      "equity": 7.2,
+      "rates": 35.3,
+      "inflation": 23.0,
+      "credit": 16.3,
+      "commodity": 5.8,
+      "cash": 12.4
+     },
+     "2016-12-01": {
+      "equity": 7.0,
+      "rates": 33.7,
+      "inflation": 23.4,
+      "credit": 13.2,
+      "commodity": 5.8,
+      "cash": 16.8
+     }
+    }
+   }
+  }
+ },
+ "flat_years": {
+  "gain_by_etf": {
+   "BIL": -0.08740816394081641,
+   "CPER": -28.602617232187,
+   "DBA": -17.64948736761056,
+   "EEM": -10.72338393152351,
+   "EFA": -5.862868042164504,
+   "EMB": 17.0744331043144,
+   "EWJ": 5.198968362890177,
+   "GLD": -5.606271083576986,
+   "GSG": -51.32028348925704,
+   "HYG": 9.756589677050641,
+   "IEF": 11.824053676439593,
+   "IWM": 22.018762939317106,
+   "LQD": 13.485703002170823,
+   "SGOV": NaN,
+   "SHY": 1.7088253948081222,
+   "SLV": -19.24104545137617,
+   "SPY": 28.6705916947831,
+   "TIP": 6.540335428794353,
+   "TLT": 26.495890544683398,
+   "USO": -66.81766600143463
+  },
+  "moves": {
+   "DGS2": 82,
+   "DGS5": 18,
+   "DGS10": -59,
+   "DGS30": -90,
+   "DFII10": -30,
+   "T10YIE": -29,
+   "dollar_pct": 26.5
+  },
+  "static_part": 3.411976521273779,
+  "timing_part": -2.844041348173448,
+  "timing_by_sleeve": {
+   "cash": -0.03547057125086969,
+   "commodity": -0.2909632810159051,
+   "credit": -0.2097752242625881,
+   "equity": -1.3036168059233568,
+   "inflation": -0.6878471208460122,
+   "rates": -0.3163683448747161
+  },
+  "cash_return": 0.4007191017860068,
+  "rising_days": 335,
+  "other_days": 421,
+  "average_weight": {
+   "gated": {
+    "equity": 5.238801754686644,
+    "rates": 16.539600588740218,
+    "inflation": 6.891764530488749,
+    "credit": 12.090573162769989,
+    "commodity": 1.373415428443091,
+    "cash": 57.86584453487131,
+    "SPY": 2.013243292255987
+   },
+   "core": {
+    "equity": 6.549595810748566,
+    "rates": 33.79056974265541,
+    "inflation": 21.08100084746146,
+    "credit": 18.534381524817086,
+    "commodity": 5.72657829981706,
+    "cash": 14.317873774500427,
+    "SPY": 1.626423094924058
+   }
+  },
+  "by_year": {
+   "gated": {
+    "2014": -0.1885030984439484,
+    "2015": -1.0493069348674777,
+    "2016": 0.7085372711898907
+   },
+   "core": {
+    "2014": 1.8315743222342196,
+    "2015": -1.9893815057062114,
+    "2016": 4.124682339217212
+   }
+  },
+  "gated_excess_rising": -5.155649019137849,
+  "gated_excess_other": 4.262788545518411,
+  "gated_sharpe": -0.17260892400742966,
+  "core_excess_rising": -9.846714823699095,
+  "core_excess_other": 13.409701403843465,
+  "core_sharpe": 0.4279971370311659
+ }
+}
