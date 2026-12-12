@@ -187,7 +187,7 @@ What I would not repeat: another direction model on the same daily price feature
 
 ![10% volatility scale: growth of 1 and fall from the peak for every book, with the 60/40 and SPY on the same days](scale_10pct_volatility.png)
 
-**Table for the chart above: 10% volatility scale.** Calmar is the yearly return divided by the worst fall. SPY beta is how much the book moves when SPY moves 1. At this scale the base book would need more than four times its capital at its peak, so the scale is for comparison, not for sizing.
+**Table for the chart above: 10% volatility scale.** Calmar is the yearly return divided by the worst fall. SPY beta is how much the book moves when SPY moves 1, before any sizing. At this scale the base book would need more than four times its capital at its peak, so the scale is for comparison, not for sizing.
 
 <!-- BEGIN vol10 -->
 
@@ -318,12 +318,12 @@ A gate switches a book on and off. "Without the gate" is the same book left on.
 2. **"No recorded strategy beats the 60/40" rested on 13 curves.** It now rests on 36 curves plus 28 recorded tests, and it names the one that is missing.
 3. **"G52 saved no daily returns" was wrong.** They were in the study folder, and G41's and G49's too. All three are now on the page.
 4. **The Sharpe comparison for sector rotation used different dates** (0.74 against 0.66). On its own days it has 0.75 and the 60/40 has 0.77.
-5. **Sector rotation now uses its newest run** (`dbc75d7c`, 2026-11-07) instead of the one the pool list points to (`0f63c0e1`, 2026-06-13). Both give +3.1%. The first version also did not say that the strategy is retired.
+5. **Sector rotation now uses its newest run** (`dbc75d7c`, 2026-11-07) instead of the one the pool list points to (`0f63c0e1`, 2026-06-13). Both give +3.1%. The newer run stops in 2025-03, not 2025-09, so the 60/40 beside it now reads +3.6% instead of +3.8%. The first version also did not say that the strategy is retired.
 6. **Weekly reversal was compared with baselines that start three years later.** On shared days it earns −0.7% against +2.0%.
 7. **The base book's leverage was overstated.** Its total weight never passes 1.06, so k 1.44 peaks at 1.53 times capital, not 2.2, and fits an ordinary margin account.
 8. **G55's models pick the direction;** they do not gate the trend rule.
 9. **G55's returns are after costs.** The first version said this was not checked; the code that wrote them now confirms it.
-10. **The base book is not the only book without stock exposure.** Several ML books have almost none. They just earn nothing.
+10. **The base book is not the only book without stock exposure.** Several ML books have almost none either. The best of them earns +0.7% a year at a 10% max drawdown, against the base book's +1.8%.
 11. The 60/40 now pays for its month-end trades.
 
 ## Method
