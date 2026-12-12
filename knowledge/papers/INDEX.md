@@ -100,6 +100,8 @@ Which sleeve of `base_book_v1` rests on documented evidence. The verdict per sle
 | [dimson2025](paper_notes_dimson2025.md) | UBS Global Investment Returns Yearbook 2025, summary edition — Dimson, Marsh, Staunton (2025) | equity, rates, commodity |
 | [anarkulova2022](paper_notes_anarkulova2022.md) | Stocks for the Long Run? — Anarkulova, Cederburg, O'Doherty (2022) *(abstract only)* | equity, against |
 | [asvanunt2017](paper_notes_asvanunt2017.md) | The Credit Risk Premium — Asvanunt & Richardson (2017) | credit |
+| [ghaderi2025](paper_notes_ghaderi2025.md) | Pricing of Corporate Bonds: Evidence From a Century-Long Cross-Section — Ghaderi, Plante, Roussanov, Seo (2025) | credit |
+| [binsbergen_schwert2021](paper_notes_binsbergen_schwert2021.md) | Duration-Based Valuation of Corporate Bonds — van Binsbergen & Schwert (2021; with Nozawa 2025) | credit, against |
 | [giesecke2011](paper_notes_giesecke2011.md) | Corporate Bond Default Risk: A 150-Year Perspective — Giesecke, Longstaff, Schaefer, Strebulaev (2011) *(abstract only)* | credit |
 | [meyer2022](paper_notes_meyer2022.md) | Sovereign Bonds Since Waterloo — Meyer, Reinhart, Trebesch (2022) | credit (emerging debt) |
 | [borri_verdelhan2011](paper_notes_borri_verdelhan2011.md) | Sovereign Risk Premia — Borri & Verdelhan (2011) *(abstract only)* | credit (emerging debt) |
@@ -122,4 +124,4 @@ the top what changed. Every other note here dates from March 2026 and has **not*
 
 ---
 
-*65 paper notes. Index regenerated when notes are added — keep one row per canonical note. A note states what was really read; no figure is quoted from memory.*
+*67 paper notes. Index regenerated when notes are added — keep one row per canonical note. A note states what was really read; no figure is quoted from memory.*

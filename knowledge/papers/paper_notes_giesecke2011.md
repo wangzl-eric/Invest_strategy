@@ -35,7 +35,7 @@ whether holders came out ahead.
 - Spreads do not adjust to the defaults that follow, so a wide spread is pay for risk, not a forecast.
 
 ## Connection to our platform (required)
-- **Credit sleeve (`base_book_v1`: LQD, HYG)** — *validates* — the second independent study of the same held position.
+- **Credit sleeve (`base_book_v1`: LQD, HYG)** — *validates* — a third independent house for the same held position, after [asvanunt2017](paper_notes_asvanunt2017.md) and [ghaderi2025](paper_notes_ghaderi2025.md). Known to us by its abstract only, so it does not count towards the evidence tier.
 - **EMB** — *gap* — says nothing about emerging-market sovereigns; see [meyer2022](paper_notes_meyer2022.md).
 - **Failure condition in the proposal (credit stress)** — *consistent* — losses arrive in waves, so the sleeve's bad years come together.
 
