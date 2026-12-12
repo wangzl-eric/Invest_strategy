@@ -13,6 +13,7 @@ td:first-child{min-width:8em}td.d{white-space:nowrap}tr.sum td{background:#fdf4f
 button{font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;cursor:pointer}
 button[aria-pressed=true]{background:#1f2937;border-color:#1f2937;color:#fff}button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.nb{white-space:nowrap}
 @media(max-width:520px){table{font-size:12.5px}th,td{padding:4px 5px}th{min-width:2.7em}td:first-child{min-width:5.4em}}
 </style></head><body><main>
 <h1>新版底仓先不跑：这二十年里，它过关的机会不到 1%</h1>
@@ -20,7 +21,7 @@ button[aria-pressed=true]{background:#1f2937;border-color:#1f2937;color:#fff}but
 <h2>结论</h2>
 <p>新版底仓的每个部分，在这二十年里都有现成的记录。按它的配比加起来，夏普大约 <b>0.44</b>，上下 0.1。按草案的规则要测出 <b>0.88</b> 才过关，拿到“文献档”也要 0.70。过关机会不到 1%，主人定的线是 10%。<b>建议不跑。</b></p>
 <p>在这二十年上再改设计也救不了它：看过的 16 种开关组合里，最好的是 0.55，也不够。能改变答案的，是我们还没看过的年份。</p>
-<div class="scroll"><table><thead><tr><th>什么</th><th>种类</th><th>哪天做的</th><th>数据到</th></tr></thead><tbody><tr><td class="">新版底仓 base_book_v1</td><td class="">只有设计，没有跑过</td><td class="">没有跑</td><td class="">没有跑</td></tr><tr><td class="">旧版底仓 rp_trend_book_v1（运行 d8cba4eb）</td><td class="">跑过的正式记录，重读每日收益</td><td class="">运行 2026-11-04，重读 2026-12-13</td><td class="d">2025-03-25</td></tr><tr><td class="">五类资产不带闸门、16 种开关组合（目标 G120）</td><td class="">探索回测，重读每日收益</td><td class="">回测和重读 2026-12-13</td><td class="d">2025-03-25</td></tr><tr><td class="">趋势的三个测试、利差的测试</td><td class="">跑过的筛选，重读每日收益</td><td class="">趋势 2026-10-24，利差 2026-11-01（存下的每日收益是 11-30 重跑的），重读 2026-12-13</td><td class="d">2025-03-25</td></tr><tr><td class="">过关机会</td><td class="">用上面这些收益算的，没有新回测</td><td class="d">2026-12-13</td><td class="d">2025-03-25</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>什么</th><th>种类</th><th>哪天做的</th><th>数据到</th></tr></thead><tbody><tr><td class="">新版底仓 base_book_v1</td><td class="">只有设计，没有跑过</td><td class="">没有跑</td><td class="">没有跑</td></tr><tr><td class="">旧版底仓 rp_trend_book_v1（运行 d8cba4eb）</td><td class="">跑过的正式记录，重读每日收益</td><td class="">运行 <span class="nb">2026-11-04</span>，重读 <span class="nb">2026-12-13</span></td><td class="d"><span class="nb">2025-03-25</span></td></tr><tr><td class="">五类资产不带闸门、16 种开关组合（目标 G120）</td><td class="">探索回测，重读每日收益</td><td class="">回测和重读 <span class="nb">2026-12-13</span></td><td class="d"><span class="nb">2025-03-25</span></td></tr><tr><td class="">趋势的三个测试、利差的测试</td><td class="">跑过的筛选，重读每日收益</td><td class="">趋势 <span class="nb">2026-10-24</span>，利差 <span class="nb">2026-11-01</span>（存下的每日收益是 11-30 重跑的），重读 <span class="nb">2026-12-13</span></td><td class="d"><span class="nb">2025-03-25</span></td></tr><tr><td class="">过关机会</td><td class="">用上面这些收益算的，没有新回测</td><td class="d"><span class="nb">2026-12-13</span></td><td class="d"><span class="nb">2025-03-25</span></td></tr></tbody></table></div>
 <h2>底仓是什么</h2>
 <p>七个分仓，每个承担七分之一的风险，合起来把一年的波动压在 2.1% 左右，每月调一次，闲钱放短期国债。</p>
 <ul>

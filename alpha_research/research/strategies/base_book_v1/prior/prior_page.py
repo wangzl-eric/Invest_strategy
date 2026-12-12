@@ -58,13 +58,20 @@ def kind(cell: Any) -> str:
     return "d" if re.fullmatch(r"\d{4}-\d\d-\d\d", text) else ""
 
 
+def whole_dates(x: Any) -> str:
+    """A date in a cell never breaks over two lines (text only, not inside a tag)."""
+    return re.sub(
+        r"\d{4}-\d\d(?:-\d\d)?(?![^<]*>)", r'<span class="nb">\g<0></span>', str(x)
+    )
+
+
 def table(
     head: Sequence[str], rows: Sequence[Sequence[Any]], bold: Sequence[int] = ()
 ) -> str:
     cells = "".join(f"<th>{h}</th>" for h in head)
     body = "".join(
         f"<tr{' class=sum' if i in bold else ''}>"
-        + "".join(f'<td class="{kind(c)}">{c}</td>' for c in r)
+        + "".join(f'<td class="{kind(c)}">{whole_dates(c)}</td>' for c in r)
         + "</tr>"
         for i, r in enumerate(rows)
     )
@@ -744,6 +751,7 @@ td:first-child{min-width:8em}td.d{white-space:nowrap}tr.sum td{background:#fdf4f
 button{font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;cursor:pointer}
 button[aria-pressed=true]{background:#1f2937;border-color:#1f2937;color:#fff}button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.nb{white-space:nowrap}
 @media(max-width:520px){table{font-size:12.5px}th,td{padding:4px 5px}th{min-width:2.7em}td:first-child{min-width:5.4em}}
 """
 
