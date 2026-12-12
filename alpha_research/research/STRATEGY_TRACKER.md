@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
 # 2026-12-13: RF-TEAM G122 (researcher afml-etf-meta, theme one-standard) — the pre-trial line is 10% for priors written from 2026-12-13 01:30 SGT (owner decision DX130); older priors and past scoreboard weeks keep 20%; no gate, trial cap or recorded verdict changes
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
@@ -2925,6 +2926,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md (generated), this tracker
 - Status: COMPLETE
 
+### 2026-12-13 — RF-TEAM G122: the pre-trial line is 10% for new priors (researcher afml-etf-meta, theme one-standard)
+- Owner decision DX130 (2026-12-13 01:30 SGT): a written prior needs a pass probability of at least 10%, one line for signals, conditioners and the base book. It was 20% (DX44).
+- The code reads the line off the prior's own `written_at` (`powered_min` in `alpha_research/lead/plan.py`). The five recorded priors keep 20%, and the scoreboard of 2026-10-19 to 2026-12-13 counts the same trials as before.
+- A second copy of the 20% (`POWER_BAR` in `alpha_research/lead/deliverables.py`, the card check) is gone; the card check reads the same constant.
+- Not changed: gates, the trial cap, recorded verdicts, the rule that a recorded FAIL is never run again, the EDA step, the pre-check's hold rules.
+- Eight cards have a written number between the two lines: IDEA-061, 067, 068, 069, 073, 087 (open) and IDEA-076, 084 (closed). None is reopened here.
+- Files: `alpha_research/lead/{plan,prior,scoreboard,deliverables,__main__}.py`, `tests/unit/{test_research_lead,test_lead_deliverables}.py`, `docs/plans/2026-11-30_research_lead_design.md`, `docs/plans/2026-12-01_research_team_design.md`, `.claude/skills/spec-check/SKILL.md`
+- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
+
 ### 2026-12-01 — RF-AUTO run 25 pm: plan goal G1, lead power on the 13 open queue cards (triage, non-trial)
 - Wrote a `lead power` clause (test, universe, scope, IC and its source, n_trials, pass probability, call) on the triage line of IDEA-058, 061, 015, 030, 059, 014, 007, 044, 063, 020, 045, 029, 046, with `python -m alpha_research.lead power` (UP-8 screen table). No spec, no trial, no data run.
 - Cross-sectional: IDEA-058 0.34 on theme104 (closed on its EDA, not on power), IDEA-061 0.115 (closed, below 0.20), IDEA-029 0.30 on a placeholder IC (kept, still not testable). The ten time-series cards score 0.00–0.025 and are marked `waits for DX50` and kept, as the plan says. Eight cards carry no published IC; the lead's reference IC 0.03 is written as a placeholder and said so.
@@ -3028,6 +3038,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Real path, on this branch: `signals screen <IDEA-049 spec> --no-ledger` and `signals condition <cond_vix_term_gate_equity_rp spec> --no-ledger` both wrote under `_dry/` and printed the notice; the 100 files under the three recorded run folders I compared were byte for byte the same before and after; the ledger stayed at 27 rows, 2 PASS, 2 diagnostics rows.
 - Not repaired here: the two overwritten PASS folders. Their recorded stages cannot be restored exactly (the stage fingerprint includes the code commit). Rebuilding those two packs is the research lead's goal G4.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
+- Status: COMPLETE
+
+### 2026-12-12 — RF-TEAM G102: IDEA-088 card and EDA, the option chain as a stress read (recommend close)
+- The owner's idea (theme option-structure): spot moves first and VIX after, so both are late; does the option chain move first? Card IDEA-088, role conditioner on the 60/40 and the base book; eight measures fixed in the plan before any data (ES skew, 30/90 vol ratio, put/call open interest and volume, OTM put volume share; OZB put/call open interest and volume, put skew), z against the trailing year, alarm at z >= 1.5.
+- Result, fall by fall: no measure alarmed before both the -5% spot alarm and the VIX alarm in most of the 10 SPY falls of 10%+ since 2010 (best 4 of 10, ES skew and 30/90 ratio) or before IEF's spot alarm and bond vol in most of the 10 IEF falls (best 5 of 10, a tie); randomly shifted alarms land at 3.5 to 5.2 of 10 (post hoc baseline). The VIX alarm itself came before a 5% SPY fall in 10 of 10 (median 43.5 sessions, by a window rule that flatters any frequent alarm). Skew and put/call measures carry hedging demand VIX does not (skew corr -0.04 with VIX; demand moves skew, corr 0.23, NW t 5.8), but it is not early: skew and put/call OI fall after the peak. The 30/90 ratio is the recorded VIX term gate in another form (corr 0.87 with VIX/VIX3M).
+- Power at the written prior 0.023 (18 crisis months, n_trials 8, d 0.10); no P7 look; the CME history is frozen at 2026-10-23, so a live run would need a paid feed. Recommendation close; the lead decides.
+- Lead decision (2026-12-12 01:10 SGT): close, no spec and no trial; written verbatim in eda.md section 8 and on the card. The card's status stays unvalidated, as for IDEA-085 to 087: the idea checker lets a conditioner card into graveyard only with a *role:* line saying it is still useful, and this one is not. The baseline return curve that REPORT_STYLE (DX113) asks of every result was added: the 60/40 and the base book (a re-read of the recorded run d8cba4eb), with drawdowns and a table; the idea itself has no curve, since it never reached a recorded test.
+- Files: knowledge/reports/IDEAS.md (IDEA-088 + reciprocal edges), alpha_research/research/themes/option-structure/theme.yaml, knowledge/studies/2026-12-12_eda_option_structure/ (plan, build_measures.py, checks.py, run_panels.py, eda.md, data, figures), knowledge/studies/INDEX.md
 - Status: COMPLETE
 
 ### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec
@@ -4465,12 +4483,3 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md`; `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/{report.md, notebook.ipynb, failtest.json, failtest.md, report_assets/, reads/}`
 - Lead decision, 2026-12-12 01:10 SGT (verbatim, also on the card and PR 275): 「IDEA-086 判 FAIL 后关闭，状态 screened-fail，不保留为条件因子（同 beta 下输 0.68%/月，balanced_6040 这一族已两次 FAIL，新证据只能等新的危机月）」
 - Status: COMPLETE (screen level, `lead deliverable IDEA-086 --level screen` all ok)
-
-### 2026-12-13 — RF-TEAM G122: the pre-trial line is 10% for new priors (researcher afml-etf-meta, theme one-standard)
-- Owner decision DX130 (2026-12-13 01:30 SGT): a written prior needs a pass probability of at least 10%, one line for signals, conditioners and the base book. It was 20% (DX44).
-- The code reads the line off the prior's own `written_at` (`powered_min` in `alpha_research/lead/plan.py`). The five recorded priors keep 20%, and the scoreboard of 2026-10-19 to 2026-12-13 counts the same trials as before.
-- A second copy of the 20% (`POWER_BAR` in `alpha_research/lead/deliverables.py`, the card check) is gone; the card check reads the same constant.
-- Not changed: gates, the trial cap, recorded verdicts, the rule that a recorded FAIL is never run again, the EDA step, the pre-check's hold rules.
-- Eight cards have a written number between the two lines: IDEA-061, 067, 068, 069, 073, 087 (open) and IDEA-076, 084 (closed). None is reopened here.
-- Files: `alpha_research/lead/{plan,prior,scoreboard,deliverables,__main__}.py`, `tests/unit/{test_research_lead,test_lead_deliverables}.py`, `docs/plans/2026-11-30_research_lead_design.md`, `docs/plans/2026-12-01_research_team_design.md`, `.claude/skills/spec-check/SKILL.md`
-- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
