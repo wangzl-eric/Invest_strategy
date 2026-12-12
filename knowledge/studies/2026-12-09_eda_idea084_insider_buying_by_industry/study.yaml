@@ -1,0 +1,19 @@
+id: 2026-12-09_eda_idea084_insider_buying_by_industry
+date: 2026-12-09
+title: "EDA: IDEA-084 insider buying breadth by industry, on US sector and industry ETFs"
+question: "Does the IDEA-084 mechanism hold up in the data, link by link?"
+status: complete
+kind: eda
+card: IDEA-084
+data_cutoff: 2025-09-30
+inputs:
+  - name: SEC insider transactions (Forms 3, 4, 5 as filed) and each issuer's SIC code
+    dataset: official/positions/sec_insider/native
+    check: signed-off
+  - name: 23 US sector and industry ETFs and SPY, daily total returns
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+report: eda.md
+ideas: [IDEA-084]
+verdict: "close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); 23 US equity ETFs give N_eff 2.4, power 0.175 < 0.20, no look run"
+next_step: "none: closed on the lead's decision (DX54, 2026-12-12, eda.md section 8), no second attempt; card moved to graveyard; what would reopen it is in the close memo (alpha_research/research/themes/alt-data/close_memo_IDEA-084.md)"
