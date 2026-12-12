@@ -1,6 +1,8 @@
 # 2026-12-12: written by Claude (researcher event-flows, G90 preparation) on the plan committed in 953597f before any
 # data. Written while the owner's sign-off of the SEC data was pending: no SEC table and no return series of this
 # card was read to write it, and it was tested on small synthetic fixtures only (tests/unit/test_eda_idea084_checks.py).
+# 2026-12-12 evening (REPORT_STYLE rules of 01:07 and 19:33 SGT): the baseline books gained a 60/40, the Sharpe against
+# T-bills, three crash legs and the two common scales. Display only: no check, score or definition changed.
 """IDEA-084 EDA: the card's own analyses (design §3a), one @eda_check per row of eda_plan.md §2.
 
     PYTHONPATH=. python -m knowledge.shared.eda run knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry
@@ -46,6 +48,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+import textwrap
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict, Optional, Sequence
@@ -109,6 +112,23 @@ TOP_SHARE = 0.10
 MIN_BUYERS = 10
 FLAG_START = pd.Timestamp("2023-01-01")
 REGIMES = ("equity_bear", "vol_spike", "high_vol", "post_2021")
+BOND = "IEF"  # the bond leg of the 60/40 benchmark
+CASH_SERIES = "DTB3"  # 3-month T-bill yield: what "cash" earns in the Sharpe and the common scales
+SIXTY_FORTY = "60/40"
+SCALE_VOL = 0.10  # REPORT_STYLE: every book is compared at 10% volatility ...
+SCALE_DRAWDOWN = 0.10  # ... and at a 10% max drawdown
+CRASH_LEGS = ("GFC", "COVID crash", "2022 rate hikes")  # of review/crisis_windows.py
+BOOK_LABELS = {
+    "equal_weight": "equal weight, 23 funds",
+    "inverse_vol": "inverse volatility, 23 funds",
+    "momentum_12_1_top7": "12-1 momentum, top 7 funds",
+    MARKET: "SPY buy and hold",
+    SIXTY_FORTY: "60/40 (SPY 60 / IEF 40)",
+}
+BOOK_ASSUMPTIONS = (
+    "Gross of costs for all five lines: no commission, no slippage. Dividends reinvested. Bought at the month-end "
+    "close, on weights that use prices up to that close, and held to the next month-end (SPY: bought once)."
+)
 
 SUB_COLS = [
     "accession_number",
@@ -552,6 +572,8 @@ def assemble(
     ret: pd.DataFrame,
     regimes: pd.DataFrame,
     *,
+    bond: pd.Series,
+    bills: pd.Series,
     end=CUTOFF,
     used: Sequence[str] = (),
     sic_map: Optional[dict] = None,
@@ -594,6 +616,8 @@ def assemble(
         score_q=centred_rank(q, live),
         live=live,
         ret=ret.loc[ret.index <= end],
+        bond=bond.loc[bond.index <= end],
+        bills=bills.loc[bills.index <= end],
         r63=(tr / tr.shift(TRAILING) - 1).reindex(me),
         rev=-(tr / tr.shift(21) - 1).reindex(me),
         mom=(tr.shift(21) / tr.shift(252) - 1).reindex(me),
@@ -607,7 +631,7 @@ def build_context(clock=None):
     """Everything the checks read, from the lake, cut at the exploratory cutoff. Refuses before the data sign-off."""
     from alpha_research.quant_data import research
     from alpha_research.quant_data.pipelines.ingest_sec_insider import load_insider
-    from knowledge.shared.eda.data import load_etf_panel, load_regimes
+    from knowledge.shared.eda.data import load_etf_panel, load_fred, load_regimes
 
     end = CUTOFF if clock is None else min(CUTOFF, pd.Timestamp(clock).normalize())
     used, _ = research.check_verified(
@@ -623,6 +647,10 @@ def build_context(clock=None):
         list(UNIVERSE) + [MARKET], start="2005-01-01", clock=str(end.date())
     )
     regimes = load_regimes(list(REGIMES), start="2005-01-01", clock=str(end.date()))
+    # for the baseline books only; loaded apart so that no check's input changes
+    span = dict(start="2005-01-01", clock=str(end.date()))
+    bond = load_etf_panel([BOND], **span)["ret"][BOND]
+    bills = load_fred([CASH_SERIES], **span)[CASH_SERIES]
     return assemble(
         sub,
         own,
@@ -631,6 +659,8 @@ def build_context(clock=None):
         panel["close"],
         panel["ret"],
         regimes,
+        bond=bond,
+        bills=bills,
         end=end,
         used=[str(u) for u in used],
     )
@@ -1221,6 +1251,12 @@ def event_breadth(
     return pd.DataFrame(out, index=range(-before, after + 1)).T
 
 
+def groups_rising(b: pd.DataFrame, first: str, last: str) -> Dict[str, int]:
+    """In how many groups b is higher at the end of month ``last`` than at the end of month ``first``."""
+    d = b.loc[last].iloc[-1] - b.loc[first].iloc[-1]
+    return {"rose": int(d.gt(0).sum()), "of": int(d.notna().sum())}
+
+
 def regime_table(ctx) -> pd.DataFrame:
     mean_b, sd_b = ctx.b.mean(axis=1), ctx.b.std(axis=1)
     rows = {}
@@ -1273,6 +1309,10 @@ def panels(ctx, events: Optional[pd.DataFrame] = None) -> Dict[str, object]:
         .groupby(ctx.b.index.year)
         .mean(),
         "events": event_breadth(ctx, events),
+        "groups_rising": {
+            f"{a} to {z}": groups_rising(ctx.b, a, z)
+            for a, z in (("2008-09", "2008-12"), ("2020-02", "2020-03"))
+        },
         "by_regime": regime_table(ctx),
         "effective_breadth": {k: v for k, v in _power(ctx).items() if k != "method"},
     }
@@ -1299,7 +1339,11 @@ def panels(ctx, events: Optional[pd.DataFrame] = None) -> Dict[str, object]:
         "P5": p5,
         "P8": p8,
         "baselines": {
+            "assumptions": BOOK_ASSUMPTIONS,
             "stats": books["stats"],
+            "crash_legs": books["crash_legs"],
+            "scales": books["scales"],
+            "holdings": books["holdings"],
             "levels": books["levels"],
             "month_end_levels": books["levels"]
             .groupby(books["levels"].index.to_period("M"))
@@ -1355,8 +1399,63 @@ def book_levels(weights: pd.DataFrame, ret: pd.DataFrame) -> pd.Series:
     return pd.concat(parts)
 
 
-def book_stats(level: pd.Series, market: pd.Series) -> Dict[str, float]:
-    """CAGR, volatility, raw Sharpe (no cash rate), max drawdown, Calmar, skew, beta to the market, worst month."""
+def max_drawdown(level: pd.Series) -> float:
+    """The deepest fall from a running peak; the start value 1 counts as a peak."""
+    return float((level / level.cummax().clip(lower=1.0) - 1).min())
+
+
+def common_scales(ret: pd.Series, cash: pd.Series) -> Dict[str, float]:
+    """REPORT_STYLE's two scales for one book. A scaled book holds k times the book and the rest in T-bills, so its
+    daily return is cash + k x (return - cash). ``k_vol`` gives 10% annualised volatility of the excess return;
+    ``k_drawdown`` makes the deepest fall of the scaled book 10%. Excess return a year = 252 x the mean daily excess
+    return x k. Both multiples are chosen after the fact: they compare books, they do not size one.
+    """
+    ex = (ret - cash.reindex(ret.index)).dropna()
+    c = cash.reindex(ex.index)
+
+    def level(k: float) -> pd.Series:
+        return (1.0 + c + k * ex).cumprod()
+
+    vol, mean = float(ex.std() * np.sqrt(252)), float(ex.mean() * 252)
+    k_vol = SCALE_VOL / vol
+    at_vol = level(k_vol)
+    fall = max_drawdown(at_vol)
+    growth = float(at_vol.iloc[-1] ** (252 / len(at_vol)) - 1)
+    lo, hi = 0.0, 1.0
+    while -max_drawdown(level(hi)) < SCALE_DRAWDOWN and hi < 32:
+        hi *= 2
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if -max_drawdown(level(mid)) < SCALE_DRAWDOWN else (lo, mid)
+    return {
+        "sharpe": mean / vol,
+        "k_vol": k_vol,
+        "excess_at_vol": k_vol * mean,
+        "drawdown_at_vol": fall,
+        "calmar_at_vol": growth / abs(fall) if fall < 0 else float("nan"),
+        "k_drawdown": hi,
+        "excess_at_drawdown": hi * mean,
+    }
+
+
+def crash_legs(levels: pd.DataFrame) -> pd.DataFrame:
+    """Return of each book from the close of a crash window's first date to the close of its last one (the review's
+    own windows)."""
+    from alpha_research.review.crisis_windows import CRISIS_WINDOWS
+
+    return pd.DataFrame(
+        {
+            name: levels.asof(pd.Timestamp(b)) / levels.asof(pd.Timestamp(a)) - 1
+            for name, a, b in CRISIS_WINDOWS
+            if name in CRASH_LEGS
+        }
+    )
+
+
+def book_stats(
+    level: pd.Series, market: pd.Series, cash: pd.Series
+) -> Dict[str, float]:
+    """CAGR, volatility, Sharpe against T-bills (DX93), max drawdown, Calmar, skew, beta to the market, worst month."""
     level = level.dropna()
     r = level.pct_change().dropna()
     if len(r) < 60:
@@ -1364,6 +1463,7 @@ def book_stats(level: pd.Series, market: pd.Series) -> Dict[str, float]:
     years = len(r) / 252.0
     cagr = float((level.iloc[-1] / level.iloc[0]) ** (1 / years) - 1)
     vol = float(r.std() * np.sqrt(252))
+    ex = r - cash.reindex(r.index)
     mdd = float((level / level.cummax() - 1).min())
     m = market.pct_change().reindex(r.index)
     ok = m.notna()
@@ -1376,7 +1476,9 @@ def book_stats(level: pd.Series, market: pd.Series) -> Dict[str, float]:
     return {
         "cagr": cagr,
         "vol": vol,
-        "sharpe_raw": float(r.mean() * 252 / vol) if vol > 0 else float("nan"),
+        "sharpe": float(ex.mean() / ex.std() * np.sqrt(252))
+        if ex.std() > 0
+        else float("nan"),
         "max_drawdown": mdd,
         "calmar": cagr / abs(mdd) if mdd < 0 else float("nan"),
         "skew_daily": float(r.skew()),
@@ -1387,14 +1489,22 @@ def book_stats(level: pd.Series, market: pd.Series) -> Dict[str, float]:
 
 
 def baseline_books(ctx) -> Dict[str, object]:
-    """The baseline books and SPY as daily levels, with their statistics on the training period (to 2021-12-31),
-    the later exploratory years (2022 to the cutoff) and the whole span."""
-    ret = ctx.ret
-    levels = {name: book_levels(w, ret) for name, w in baseline_weights(ctx).items()}
-    spy = pd.DataFrame({MARKET: 1.0}, index=ctx.dates.index)
-    levels[MARKET] = book_levels(spy, ret)
+    """The baseline books beside SPY and a monthly 60/40 as daily levels, gross of costs (``BOOK_ASSUMPTIONS``), with
+    their statistics on the training period (to 2021-12-31), the later exploratory years (2022 to the cutoff) and the
+    whole span, their crash legs, and the two common scales over the whole span."""
+    from alpha_research.backtests.reporting.raw_sharpe import cash_per_session
+
+    ret, me = ctx.ret, ctx.dates.index
+    weights = baseline_weights(ctx)
+    levels = {name: book_levels(w, ret) for name, w in weights.items()}
+    levels[MARKET] = book_levels(pd.DataFrame({MARKET: 1.0}, index=me), ret)
+    levels[SIXTY_FORTY] = book_levels(
+        pd.DataFrame({MARKET: 0.6, BOND: 0.4}, index=me),
+        ret[[MARKET]].join(ctx.bond.rename(BOND)),
+    )
     lv = pd.DataFrame(levels)
     market = lv[MARKET]
+    cash = cash_per_session(ctx.bills, lv.index)
     spans = {
         "train": (lv.index.min(), TRAIN_END),
         "2022_to_cutoff": (pd.Timestamp("2021-12-31"), ctx.end),
@@ -1404,10 +1514,28 @@ def baseline_books(ctx) -> Dict[str, object]:
     for span, (a, b) in spans.items():
         part = lv.loc[(lv.index >= a) & (lv.index <= b)]
         for name in lv.columns:
-            stats[(name, span)] = book_stats(part[name], part[MARKET])
+            stats[(name, span)] = book_stats(part[name], part[MARKET], cash)
     table = pd.DataFrame(stats).T
     table.index = [f"{book} | {span}" for book, span in table.index]
-    return {"levels": lv, "stats": table, "market": market}
+    daily = lv.pct_change().iloc[1:]
+    return {
+        "levels": lv,
+        "stats": table,
+        "market": market,
+        "crash_legs": crash_legs(lv),
+        "holdings": {
+            "inverse_vol_mean_weight": weights["inverse_vol"].mean(),
+            "momentum_share_of_months_held_2021-12_to_2022-09": weights[
+                "momentum_12_1_top7"
+            ]
+            .loc["2021-12":"2022-09"]
+            .gt(0)
+            .mean(),
+        },
+        "scales": pd.DataFrame(
+            {name: common_scales(daily[name], cash) for name in lv.columns}
+        ).T,
+    }
 
 
 def _jsonable(x):
@@ -1516,22 +1644,27 @@ def figures(tables: Dict[str, object], out_dir: Path) -> list:
         plt.close(fig)
     lv = tables.get("baselines", {}).get("levels")
     if lv is not None and len(lv):
-        colors = ("#257de0", "#f47230", "#00b894", "#f2a600")
+        # the three baselines in colour, on top of the two benchmarks in grey (SPY dark, the 60/40 light)
+        grey = {MARKET: "#555555", SIXTY_FORTY: "#aaaaaa"}
+        hues = iter(("#257de0", "#f47230", "#00b894"))
         fig, (top, bottom) = plt.subplots(
-            2, 1, figsize=(8, 5.2), sharex=True, gridspec_kw={"height_ratios": [3, 1.3]}
+            2, 1, figsize=(8, 6), sharex=True, gridspec_kw={"height_ratios": [3, 1.4]}
         )
         ends = []
-        for name, color in zip(lv.columns, colors):
+        for name in lv.columns:
             s = lv[name].dropna()
-            top.plot(s.index, s, color=color, lw=1.6, label=name)
-            bottom.plot(s.index, s / s.cummax() - 1, color=color, lw=1.1)
-            ends.append((name, s.index[-1], float(s.iloc[-1])))
+            color = grey.get(name) or next(hues)
+            over = 2 if name in grey else 3
+            label = BOOK_LABELS.get(name, name)
+            top.plot(s.index, s, color=color, lw=1.3, zorder=over, label=label)
+            bottom.plot(s.index, s / s.cummax() - 1, color=color, lw=0.9, zorder=over)
+            ends.append((label.split(",")[0].split(" (")[0], s.index[-1], s.iloc[-1]))
         top.set_yscale("log")
         top.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
         top.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
         top.yaxis.set_minor_formatter(NullFormatter())
         lo, hi = np.log(top.get_ylim())
-        gap, ceiling = 0.07 * (hi - lo), np.inf
+        gap, ceiling = 0.04 * (hi - lo), np.inf
         for name, x, y in sorted(
             ends, key=lambda e: -e[2]
         ):  # top end first, the others stacked below it
@@ -1551,18 +1684,22 @@ def figures(tables: Dict[str, object], out_dir: Path) -> list:
             ax.axvline(TRAIN_END, color="#888888", lw=1, ls="--")
             ax.spines[["top", "right"]].set_visible(False)
             ax.grid(axis="y", alpha=0.3)
-        top.set_ylabel("value of 1 (log scale)")
+        top.set_ylabel("growth of 1 (log scale)")
         top.text(
             TRAIN_END,
             top.get_ylim()[1],
-            " train | later years ",
+            " training years | later years ",
             ha="center",
             va="top",
             fontsize=7,
         )
         top.legend(frameon=False, fontsize=7, loc="upper left")
-        bottom.set_ylabel("drawdown")
-        fig.tight_layout()
+        bottom.set_ylabel("fall from the peak (linear)")
+        bottom.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0%}"))
+        fig.text(
+            0.01, 0.01, textwrap.fill(BOOK_ASSUMPTIONS, 130), fontsize=7, va="bottom"
+        )
+        fig.tight_layout(rect=(0, 0.06, 1, 1))
         fig.subplots_adjust(right=0.8)  # room for the end labels
         paths.append(out_dir / "baseline_books.png")
         fig.savefig(paths[-1], dpi=110)

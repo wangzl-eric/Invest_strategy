@@ -15,5 +15,5 @@ inputs:
     check: signed-off
 report: eda.md
 ideas: [IDEA-084]
-verdict: "close — officers and directors file 80% of purchases and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); 23 US equity ETFs give N_eff 2.4, power 0.175 < 0.20, no look run"
+verdict: "close — officers and directors are on 80% of purchase filings and buy after falls (rho -0.32 within each industry), but 56% of the score is each industry's fixed buying level (banks always top, chips mostly bottom); 23 US equity ETFs give N_eff 2.4, power 0.175 < 0.20, no look run"
 next_step: "the lead decides on eda.md section 8 (DX54); recommendation close"

@@ -15,7 +15,7 @@
     },
     "note": "80.1% of purchase filings name an officer or director",
     "error": null,
-    "seconds": 0.13
+    "seconds": 0.19
   },
   {
     "check": "purchases_are_deliberate",
@@ -34,7 +34,7 @@
     },
     "note": "P 11.8% of rows; purchases 302,736 vs sales 749,338",
     "error": null,
-    "seconds": 0.16
+    "seconds": 0.26
   },
   {
     "check": "breadth_beyond_chance",
@@ -51,7 +51,7 @@
     },
     "note": "sector breadth is 2.60x as dispersed as independent firms give",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "buying_follows_falls",
@@ -69,7 +69,7 @@
     },
     "note": "rho -0.325: more buying after falls",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.03
   },
   {
     "check": "selling_is_routine",
@@ -86,7 +86,7 @@
     },
     "note": "q vs past return +0.255; month-to-month rank correlation q 0.94 vs b 0.87",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.03
   },
   {
     "check": "not_reversal_not_momentum",
@@ -102,7 +102,7 @@
     },
     "note": "both correlations within 0.5 in size (largest 0.22)",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   },
   {
     "check": "effective_breadth_and_power",
@@ -122,7 +122,7 @@
     },
     "note": "N_eff 2.36 -> equity12 table, power 0.175",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.02
   },
   {
     "check": "p7_1_buying_ranks_returns",
@@ -227,7 +227,7 @@
     },
     "note": "4.1% of purchase events flagged 10b5-1",
     "error": null,
-    "seconds": 0.03
+    "seconds": 0.05
   },
   {
     "check": "small_firm_concentration",
@@ -245,7 +245,7 @@
     },
     "note": "described (the plan sets no expected value)",
     "error": null,
-    "seconds": 0.65
+    "seconds": 1.42
   },
   {
     "check": "published_fade",
@@ -263,7 +263,7 @@
     },
     "note": "described (P1 counts; no return read)",
     "error": null,
-    "seconds": 0.03
+    "seconds": 0.05
   },
   {
     "check": "score_is_not_a_fixed_tilt",
@@ -297,6 +297,6 @@
     },
     "note": "N_eff 9.1 after removing the market move: the same table",
     "error": null,
-    "seconds": 0.0
+    "seconds": 0.01
   }
 ]

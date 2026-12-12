@@ -572,7 +572,11 @@ def _world(seed=7):
     reg.loc["2020-03-02":"2020-04-30", "vol_spike"] = 1
     reg.loc["2008-09-01":"2009-06-30", "high_vol"] = 1
     reg.loc["2022-01-01":, "post_2021"] = 1
-    return C.assemble(sub, own, tr, codes, close, ret, reg)
+    bond = pd.Series(
+        rng.normal(0.0001, 0.004, len(ret)), index=ret.index
+    )  # the 60/40's other leg
+    bills = pd.Series(2.0, index=ret.index)  # a flat 2% T-bill yield
+    return C.assemble(sub, own, tr, codes, close, ret, reg, bond=bond, bills=bills)
 
 
 @pytest.fixture(scope="module")
@@ -685,9 +689,35 @@ def test_panels_and_figures_write(world, tmp_path):
     assert (tmp_path / "figures" / "industry_tilt.png").stat().st_size > 0
     stats = tables["baselines"]["stats"]
     books = {k.split(" | ")[0] for k in stats}
-    assert books == {"equal_weight", "inverse_vol", "momentum_12_1_top7", "SPY"}
+    assert books == set(C.BOOK_LABELS) and {"SPY", "60/40"} <= books
     assert stats["SPY | full"]["beta_to_spy"] == pytest.approx(1.0)
+    assert stats["60/40 | full"]["beta_to_spy"] == pytest.approx(0.6, abs=0.03)
+    scales = tables["baselines"]["scales"]
+    assert set(scales) == books
+    assert scales["SPY"]["sharpe"] == pytest.approx(stats["SPY | full"]["sharpe"])
+    assert set(next(iter(tables["baselines"]["crash_legs"].values()))) == set(
+        C.CRASH_LEGS
+    )
+    assert "no commission" in tables["baselines"]["assumptions"]
+    held = tables["baselines"]["holdings"]
+    assert sum(held["inverse_vol_mean_weight"].values()) == pytest.approx(1.0, abs=0.02)
+    assert all(v["of"] <= 23 for v in tables["P4"]["groups_rising"].values())
     assert "levels" not in tables["baselines"]  # month-end levels only in the json
+
+
+def test_groups_rising_golden():
+    """Month-end to month-end: A rises, B falls, C does not move, D has no value at the start."""
+    idx = pd.DatetimeIndex(["2020-01-31", "2020-02-28", "2020-03-31"])
+    b = pd.DataFrame(
+        {
+            "A": [0.1, 0.2, 0.3],
+            "B": [0.1, 0.3, 0.2],
+            "C": [0.1, 0.1, 0.1],
+            "D": [np.nan, np.nan, 0.5],
+        },
+        index=idx,
+    )
+    assert C.groups_rising(b, "2020-02", "2020-03") == {"rose": 1, "of": 3}
 
 
 def test_book_levels_golden():
@@ -705,6 +735,40 @@ def test_book_levels_golden():
     assert lv.loc[me[2]] == pytest.approx(
         feb * (0.5 * 1.01**n_mar + 0.5)
     )  # rebalanced to 50/50 at February's end
+
+
+def test_common_scales_golden():
+    """100 sessions at +1%, two at -5%, 100 at +1%, cash 0. k times the book falls 1 - (1 - 0.05k)^2, which is 10%
+    at k = (1 - sqrt(0.9)) / 0.05; k_vol is 10% over the annualised volatility."""
+    idx = pd.bdate_range("2010-01-04", periods=202)
+    ret = pd.Series([0.01] * 100 + [-0.05] * 2 + [0.01] * 100, index=idx)
+    out = C.common_scales(ret, pd.Series(0.0, index=idx))
+    vol = ret.std() * np.sqrt(252)
+    assert out["k_vol"] == pytest.approx(0.10 / vol)
+    assert out["excess_at_vol"] == pytest.approx(0.10 * out["sharpe"])
+    assert out["drawdown_at_vol"] == pytest.approx((1 - 0.05 * out["k_vol"]) ** 2 - 1)
+    assert out["k_drawdown"] == pytest.approx((1 - np.sqrt(0.9)) / 0.05)
+    assert out["excess_at_drawdown"] == pytest.approx(
+        out["k_drawdown"] * ret.mean() * 252
+    )
+    # a book that only earns the T-bill rate has no excess return: its Sharpe numerator is 0
+    cash = pd.Series(0.0001, index=idx)
+    ex = C.common_scales(ret + cash, cash)
+    assert ex["sharpe"] == pytest.approx(out["sharpe"])
+
+
+def test_crash_legs_read_the_review_windows():
+    """Close of the first date to close of the last one: 100 to 45 in the GFC window is -55%."""
+    idx = pd.bdate_range("2007-01-31", "2025-09-30")
+    lv = pd.DataFrame({"A": 1.0}, index=idx)
+    lv.loc["2007-10-09":, "A"] = 100.0
+    lv.loc["2009-03-09":, "A"] = 45.0
+    lv.loc["2020-03-23":, "A"] = 36.0
+    legs = C.crash_legs(lv)
+    assert list(legs.columns) == list(C.CRASH_LEGS)
+    assert legs.loc["A", "GFC"] == pytest.approx(-0.55)
+    assert legs.loc["A", "COVID crash"] == pytest.approx(-0.20)
+    assert legs.loc["A", "2022 rate hikes"] == pytest.approx(0.0)
 
 
 def test_build_context_refuses_before_the_sign_off(monkeypatch):

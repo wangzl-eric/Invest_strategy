@@ -3723,8 +3723,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 ### 2026-12-12 — RF-TEAM G90 (researcher event-flows): IDEA-084 EDA on the signed-off SEC insider data; recommend close, no P7 look
 - Data first: the owner's "签收" (DX116, WARN) was recorded in the data ledger (`--by user`, e1da5a1) before any SEC row was
   read for this card. Filings and prices to 2025-09-30; the plan (953597f) is unchanged.
-- The 15 planned checks (f23649e) and the panels P1/P4/P5/P8 with the screen's baseline books: officers and directors file 80%
-  of purchases (holds); industries differ 2.6x as much as chance in how broadly insiders buy (holds); buying rises after the
+- The 15 planned checks (f23649e) and the panels P1/P4/P5/P8 with the screen's baseline books: officers and directors are on
+  80% of purchase filings (holds); industries differ 2.6x as much as chance in how broadly insiders buy (holds); buying rises after the
   industry falls, within-ETF rank correlation −0.32 (holds); sales are routine (holds); not momentum (−0.22) or reversal
   (+0.08) renamed (holds); P share 11.8% of Form 4 rows (undecided, the plan expected under 10%).
 - Power, the plan's run rule: the 23 US equity ETFs give 2.4 effective bets, so the read is the equity12 table of rule set 3
@@ -3736,10 +3736,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   power table would not change.
 - Recommendation: close (the lead decides, eda.md section 8). If the lead wants a second attempt, it is a new plan scoring
   each industry's buying against its own usual level, with the expected effect taken from published evidence first. Observed,
-  not tested: buying peaks in crises (3 months before the 2009 low, in the month of the 2020 low); 45% of sale events since
-  2023 were pre-scheduled 10b5-1 trades against 4% of purchases.
+  not tested: buying breadth jumps in crises (a peak in December 2008, 3 months before the 2009 low; in 2020 a jump in March,
+  the month of the low, and a peak in May); 45% of sale filings since 2023 were pre-scheduled 10b5-1 trades against 4% of
+  purchase filings.
+- The baseline books stand beside SPY and a 60/40, gross of costs, with Sharpe against T-bills, three crash legs and the two
+  common scales: at a 10% max drawdown all five books earn 1.6% to 2.1% a year over T-bills.
 - Files: `knowledge/studies/2026-12-09_eda_idea084_insider_buying_by_industry/{eda.md,eda_results.json,panels.json,figures/,checks.py,study.yaml}`,
-  `tests/unit/test_eda_idea084_checks.py` (22 tests), `knowledge/reports/IDEAS.md` (IDEA-084 `*eda:*` and `blocked by` lines),
+  `tests/unit/test_eda_idea084_checks.py` (25 tests), `knowledge/reports/IDEAS.md` (IDEA-084 `*eda:*` and `blocked by` lines),
   `knowledge/studies/INDEX.md`, `docs/data/{ledger.jsonl,DATA_TRACKER.md}`.
 - Status: COMPLETE (the lead's decision on the recommendation is open)
 

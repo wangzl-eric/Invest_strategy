@@ -9,13 +9,13 @@
 
 ### Conclusion
 
-**Recommend closing the card.** Insiders behave as the idea says: officers and directors file 80% of the open-market
-purchases, and they buy more broadly after their industry's fund has fallen. But two problems stop it.
+**Recommend closing the card.** Insiders behave as the idea says: officers and directors are on 80% of the open-market
+purchase filings, and they buy more broadly after their industry's fund has fallen. But two problems stop it.
 
 - **The score is mostly a standing habit, not a change of view.** It ranks industries by how broadly their insiders
   buy, and that ranking changes slowly: it correlates 0.61 with itself a year later. Banks and the financial sector
   are in the top third in every month; chip makers are in the bottom third in 86% of months. In most months a book on
-  this score would hold banks, insurers and real estate against tech.
+  this score would hold banks, insurers and real estate rather than chip makers and tech.
 - **The test would usually miss a real effect.** If the idea were true at the size the card assumed, our screen would
   pass it only 17.5% of the time, under the 20% we require, so a fail would say little. As the plan says, no
   predictive look was run and no return was compared with the score.
@@ -24,12 +24,35 @@ purchases, and they buy more broadly after their industry's fund has fallen. But
 
 | what | kind | made on | data to |
 |---|---|---|---|
-| EDA checks, [eda_results.json](eda_results.json): 15 planned, 2 post hoc | new run tonight | 2026-12-12: planned checks first run at 01:07 SGT (f23649e); the rerun with the two post-hoc checks gave the same 15 numbers | 2025-09-30 |
-| Panels, figures and baseline books, [panels.json](panels.json) | new run tonight | 2026-12-12 | 2025-09-30 |
+| EDA checks, 15 planned and 2 post hoc: [eda_results.json](eda_results.json), plan 953597f | new run tonight | 2026-12-12; the planned checks first ran at 01:07 SGT (f23649e), and every rerun since gave the same 15 numbers | 2025-09-30 |
+| Panels, figures and baseline books: [panels.json](panels.json) | new run tonight | 2026-12-12 | 2025-09-30 |
 | Verification of the SEC insider data (G89) | recorded run | 2026-12-12 | filings to 2026 Q3 |
-| Pass-probability table of gate rule set 3 (UP-29) | recorded run, on simulated signals | 2026-12-07 | simulated |
+| Pass-probability table of gate rule set 3 (UP-29, simulated signals) | recorded run | 2026-12-07 | none, simulated |
 
-The pass probabilities rest on the last row. Every other number in this report rests on the first two.
+The pass probabilities read the last row's table at the breadth measured in the first row. Every other number here
+rests on the first two rows.
+
+**Assumptions.** The idea has no return curve: none was run, and its own curve comes with its recorded test. The only
+return curves are the three baselines it would be judged against, beside SPY and the 60/40. All five are gross of
+costs (no commission, no slippage), with dividends reinvested. They are bought at the month-end close, on weights that
+use prices up to that close, and reset monthly (SPY is bought once). Cash earns the 3-month T-bill yield.
+
+### What the score is
+
+For industry fund $g$ at month-end $t$, with $L$ the session before $t$:
+
+$$b_{g,t} = \frac{\text{firms in } g \text{ with an officer or director purchase filed in the 3 months to } L}{\text{firms in } g \text{ with any officer or director Form 4 filed in the 12 months to } L}$$
+
+- **Score:** the rank of $b_{g,t}$ among the 23 funds, scaled from −0.5 (narrowest buying) to +0.5 (broadest).
+- **What it would hold:** our screen's book owns the top third, 7 funds at $w_g = 1/7$ each, and ranks again after a
+  month.
+- **In numbers:** in December 2008 $b$ averaged 0.34 across the 23 industries. In the average industry, one active
+  firm in three had an insider purchase filed in the past three months.
+- **Intuition:** an officer who buys with their own money casts a costly vote that their stock is too cheap. One vote
+  speaks for one firm. Many votes in one industry say the market sold the whole industry too far.
+- **In a crash:** insiders buy almost everywhere at once. Breadth rose in 22 of 23 industries from September to
+  December 2008 and in all 23 in March 2020. The book stays fully invested, so it would fall with the market: it
+  picks industries, it does not time.
 
 ### Key evidence
 
@@ -39,46 +62,53 @@ The pass probabilities rest on the last row. Every other number in this report r
 | The 23 funds act like **2.4** separate bets | 18 needed for the wider power table | US industry funds move together, so 23 of them give little independent evidence. Taking out the common market move still leaves only 9.1. |
 | **56%** of the score is each fund's own average rank | 0% if every fund averaged the same rank, 100% if no fund ever changed rank | More than half of the ranking is fixed: banks always near the top, tech mostly near the bottom. |
 | Buying against the past three months' return: **−0.32** | 0 if unrelated; the plan expected −0.10 or lower | Within each industry, insiders buy more broadly than usual after their fund falls. This is a clear link, not a tight one (−1 would be perfect). |
-| Officers or directors file **80%** of purchases | at least 60% expected, under 40% would refute | The buyers are the informed insiders the idea names, not outside holders. |
+| Officers or directors are on **80%** of purchase filings | at least 60% expected, under 40% would refute | The buyers are the informed insiders the idea names, not outside holders. |
 
 ![Share of months each fund ranks in the top and bottom third](figures/industry_tilt.png)
 
 *How to read it: a bar reaching 100% means the fund sat in that third in every month. KBE and XLF never left the top
-third; SMH, XLK and IGV are in the bottom third about 80% of the time. A score that moved with insiders' views would
+third; SMH, XLK and IGV are in the bottom third in 79% to 86% of months. A score that moved with insiders' views would
 show shorter bars on both sides of every fund.*
 
 ### What we learned
 
-1. **Ruled out:** ranking industries on raw insider-buying breadth. Do not use this score again: it mostly measures
-   which industries' insiders buy habitually.
-2. **Narrowed:** the information is in the change. Insiders buy more broadly than usual after their industry falls,
-   so a fair test of the idea would score each industry's buying against its own usual level.
-3. **On power:** insider filings exist only for US-listed firms, so the idea can only rank US equity funds, and every
-   realistic set of those reads on the same power table. A larger universe cannot help; only evidence for a bigger effect can.
-   The miss is thin: an expected IC of 0.031 instead of 0.030 would clear the line. But raising the assumption after
-   seeing the answer would be fitting the gate.
+1. **Ruled out as a test of this idea:** ranking industries on the raw breadth of insider buying. Do not reuse this
+   score: it mostly measures which industries' insiders buy habitually.
+2. **Narrowed:** the part that responds to prices is the change. Insiders buy more broadly than usual after their
+   industry falls, so a fair test would score each industry's buying against its own usual level.
+3. **On power:** insider filings exist only for US-listed firms, so the idea can only rank US equity funds. A larger
+   set of those would very likely read on the same power table, because they share the market's move (only these 23
+   were measured). What could change the read is evidence for a bigger effect. The miss is thin: an expected IC just
+   over 0.031, instead of 0.030, would clear the line. The table is also coarse, since 17.5% is 7 passes in 40
+   simulated histories. But the line and the expected effect were both fixed before the data, and raising the
+   assumption after seeing the answer would be fitting the gate.
 4. **For the next plan:** our clustering check passed, because industries differ 2.6 times as much as chance would give.
    Most of that spread is permanent, though. Future breadth checks should take out each industry's own average first.
 
 ### Other patterns seen (observed, not tested)
 
 - **Insiders buy into crises, sometimes early.** Average buying breadth rose from 0.25 in September 2008 to 0.34 in
-  December 2008, three months before the March 2009 low. In 2020 it jumped from 0.17 in February to 0.30 in March, the
-  month of the low. Breadth is also higher in bear markets: 0.26 against 0.19, over 14 months.
-- **Most sales are set in advance.** Since 2023, 45% of insider sale events were filed under a 10b5-1 plan, a trading
-  schedule fixed ahead of time, against 4% of purchase events.
-- **Insider buying has thinned.** There were 952 purchase filings a month since 2022, against 1,354 before. The cause
-  is not known.
+  December 2008, three months before the March 2009 low. In 2020 it jumped from 0.16 in February to 0.30 in March, the
+  month of the low, and peaked at 0.34 in May. The score counts three months of filings, so its peaks come late by
+  construction. Breadth is also higher in bear markets: 0.26 against 0.19, over 14 months.
+- **Nearly half of the sales are scheduled in advance.** Since the form gained the question in 2023, 45% of the officer
+  and director sale filings that answer it name a 10b5-1 plan, a trading schedule fixed ahead of time, against 4% of
+  purchase filings.
+- **Insider buying has thinned.** Officers and directors made 952 purchase filings a month from 2022 to 2025-09,
+  against 1,354 from 2006 to 2021. The cause is not known.
 - **Dollars sit in a few firms.** In a typical industry-month, the top tenth of buying firms make 84% of the purchase
-  dollars, while the middle buying firm's insiders bought about $99,000 over the three months the score counts. The score
-  counts every firm the same.
+  dollars, while the middle buying firm's insiders bought about $99,000 over the three months the score counts. The
+  score counts every firm the same.
+- **At a 10% drawdown limit, the baselines earn little.** Scaled so that their worst fall is 10%, all five books earn
+  only 1.6% to 2.1% a year more than T-bills (table in section 3). An industry score would have to improve on that to
+  matter.
 
 ### What I would do next
 
 1. **Close IDEA-084 as carded.** This is the lead's decision. It needs no data or trial slot.
 2. **If the lead prefers a second attempt** (the theme's stop rule allows one): write a new EDA plan that scores each
    industry's buying against its own usual level. Take the expected effect from published evidence before reading any
-   data. Without evidence for an IC of at least 0.031, the power read will miss the line again.
+   data. Without evidence for an IC of at least 0.032, which reads 22%, the power read will miss the line again.
 3. **A separate card, if wanted:** total insider buying across the market as a conditioner of the base book's equity
    weight. The crisis pattern above is the reason, and it is not evidence yet.
 
@@ -160,7 +190,7 @@ August) is not used.
 ![Average buying breadth around Lehman and the 2020 low](figures/breadth_around_crises.png)
 
 *Month 0 is the event's month-end. After Lehman, buying peaked three months later, before the low. In 2020 it jumped
-in the month of the low.*
+in the month of the low and stayed high to May, because the score counts three months of filings.*
 
 | regime | average breadth in / out | spread across funds in / out | months in |
 |---|---|---|---|
@@ -183,20 +213,50 @@ classes. Selling breadth tends to rank industries the other way round (−0.36).
 
 ### Baseline books: what a screen would judge the idea against
 
-Display only. These are the three baselines our screen requires, plus SPY, bought at each month-end close and held to
-the next, before costs. Sharpe here is not adjusted for cash. The idea's own curve comes with its recorded test; none
-was run.
+Display only. These are the three baselines our screen requires, beside SPY and the 60/40. The idea's own curve comes
+with its recorded test; none was run, so there is no episode review of its losses either.
 
-![Baseline books: value and drawdown, training years and later years](figures/baseline_books.png)
+**How each book is built.** Weights are set at month-end $t$. $P$ is the price with dividends reinvested.
 
-| book | CAGR (2007–2021) | Sharpe | max drawdown | Calmar | worst month | CAGR (2022–2025-09) | Sharpe | max drawdown |
+| book | weights | why it might earn, and what it does in a crash |
+|---|---|---|
+| equal weight | $1/23$ in each fund | No view. It earns the average industry's return and falls with the market. |
+| inverse volatility | $w_i \propto 1/\sigma_i$, with $\sigma_i$ the volatility of the past 63 sessions | It owns more of the calm industries (7.0% in staples against 2.6% in oil producers on average), so no wild one dominates. It stays fully invested, so it still falls. |
+| 12-1 momentum, top 7 | $1/7$ in each of the 7 funds with the highest $P_{t-21}/P_{t-252} - 1$ | Past winners tend to keep winning for some months, because news is absorbed slowly. In 2022 it held oil and energy funds and lost 2%. In 2008 and 2020 it fell with the rest. |
+| SPY buy and hold | all in SPY | The market itself. |
+| 60/40 | 0.6 in SPY, 0.4 in IEF (7-10 year Treasuries) | Treasuries often rise when stocks crash. In 2022 both fell. |
+
+![Baseline books beside SPY and the 60/40: growth of 1 and fall from the peak](figures/baseline_books.png)
+
+*Growth of 1 on a log scale above, the fall from the last peak on a linear scale below. The dashed line marks the end
+of the training years.*
+
+**As held.** Sharpe is against T-bills. The three crash legs run from 2007-10-09 to 2009-03-09, from 2020-02-19 to
+2020-03-23, and from 2022-01-03 to 2022-10-12.
+
+| book | Sharpe 2007–2021 | max drawdown 2007–2021 | Calmar 2007–2021 | 2008 leg | 2020 leg | 2022 leg | Sharpe 2022–2025-09 | max drawdown 2022–2025-09 |
 |---|---|---|---|---|---|---|---|---|
-| equal weight | 9.6% | 0.53 | −56.1% | 0.17 | −19.9% (2020-03) | 9.3% | 0.57 | −20.4% |
-| inverse volatility | 10.3% | 0.58 | −53.3% | 0.19 | −18.4% (2008-10) | 8.0% | 0.54 | −19.9% |
-| 12-1 momentum, top 7 | 9.9% | 0.54 | −51.8% | 0.19 | −19.5% (2008-10) | 14.0% | 0.76 | −19.7% |
-| SPY | 10.5% | 0.60 | −55.2% | 0.19 | −16.5% (2008-10) | 11.1% | 0.66 | −24.5% |
+| equal weight | 0.49 | −56.1% | 0.17 | −56.1% | −40.3% | −18.6% | 0.35 | −20.4% |
+| inverse volatility | 0.54 | −53.3% | 0.19 | −53.3% | −38.6% | −18.8% | 0.30 | −19.9% |
+| 12-1 momentum, top 7 | 0.51 | −51.8% | 0.19 | −48.6% | −33.3% | −2.4% | 0.56 | −19.7% |
+| SPY buy and hold | 0.56 | −55.2% | 0.19 | −55.2% | −33.7% | −24.5% | 0.44 | −24.5% |
+| 60/40 | 0.74 | −32.6% | 0.26 | −32.6% | −18.9% | −20.8% | 0.21 | −21.0% |
 
-No baseline beat SPY's Sharpe over the training years. All of them fell more than half in 2007–2009.
+**On two common scales, 2007 to 2025-09.** Each row holds $k$ times the book and the rest in T-bills. Every $k$ is
+under 1, so none needs borrowing. The multiples are set after the fact to compare the books, not to size one.
+
+| book | $k$ for 10% volatility | excess return a year | max drawdown | Calmar | $k$ for a 10% max drawdown | excess return a year |
+|---|---|---|---|---|---|---|
+| equal weight | 0.47 | 4.7% | −29.1% | 0.20 | 0.16 | 1.6% |
+| inverse volatility | 0.50 | 5.0% | −29.5% | 0.21 | 0.17 | 1.7% |
+| 12-1 momentum, top 7 | 0.47 | 5.2% | −27.2% | 0.23 | 0.17 | 1.8% |
+| SPY buy and hold | 0.50 | 5.4% | −30.8% | 0.21 | 0.17 | 1.8% |
+| 60/40 | 0.90 | 6.3% | −29.6% | 0.25 | 0.30 | 2.1% |
+
+- **No baseline beat SPY over the training years** (Sharpe 0.49 to 0.54 against 0.56), and the 60/40 beat them all
+  (0.74). All three baselines fell more than half in 2007–2009.
+- **At the same 10% volatility the five books fall about the same,** 27% to 31%. The 60/40's smaller losses come from
+  holding less risk, not from a different shape of loss.
 
 ## 4. Failure conditions
 
@@ -206,7 +266,7 @@ No baseline beat SPY's Sharpe over the training years. All of them fell more tha
 | A crash makes every industry buy at once, so the rank loses its spread | `vol_spike` | Barely. The spread relative to its average is 0.395 in spike months against 0.407 in the rest, so the ranking keeps almost all of it. Only 16 months. |
 | Trades scheduled in advance carry no view (10b5-1) | not measurable in training: the flag starts in 2023 | Small for purchases: 4.1% of the purchase events that report the flag (2023 to 2025-09). It is 45% for sales, one more reason to keep sales out. |
 | Buying sits in small firms while the fund is weighted by size | not measurable: the lake has no fund holdings | Open. The top tenth of buying firms hold 84% of purchase dollars in a typical industry-month, but the score counts firms equally. |
-| The effect is published and crowded, so it fades | `post_2021` | Purchase filings fell from 1,354 to 952 a month, and average breadth from 0.204 to 0.178. Returns after 2021 are not read (DX52). |
+| The effect is published and crowded, so it fades | `post_2021` | Officer and director purchase filings fell from 1,354 to 952 a month, and average breadth from 0.204 to 0.178. Returns after 2021 are not read (DX52). |
 
 ## 5. Spec choices
 
@@ -232,6 +292,6 @@ signal ledger has no row for this card.
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The who and trace links hold (officers and directors file 80% of purchases and buy after falls, rank correlation −0.32 within each industry), but 56% of the score is each industry's fixed buying level, and a true effect at the card's prior would pass the screen only 17.5% of the time, under the 20% line, with no wider universe available because insider filings exist only for US-listed firms.
+Reason: The who and trace links hold (officers and directors are on 80% of purchase filings and buy after falls, rank correlation −0.32 within each industry), but 56% of the score is each industry's fixed buying level, and a true effect at the card's prior would pass the screen only 17.5% of the time, under the 20% line, with no wider set of asset classes to rank, because insider filings exist only for US-listed firms.
 Concluded: 2026-12-12
 Lead decision: pending
