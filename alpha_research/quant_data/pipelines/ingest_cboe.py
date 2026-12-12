@@ -1,15 +1,18 @@
 """Cboe index histories and VIX futures settlements (local folder) -> raw copies + clean tables (G106).
 
 Reads the files the owner or the lead downloaded into ``{lake}/inbox/cboe/`` (or ``--src``): ``<SYMBOL>_History.csv``
-for the indices (VIX, VIX9D, VVIX, SKEW, any other) and ``VX_<expiry>.csv`` for the futures. No network code path.
+for the indices (VIX, VIX9D, VVIX, SKEW, any other), and for the futures ``VX_<expiry>.csv``, the 2013 settlement
+archive ``CFE_<month><yy>_VX.csv`` and Cboe's contract list ``vx_list.json``. No network code path.
 Links, layouts, assumptions and terms are in :mod:`alpha_research.quant_data.connectors.cboe_files`.
 
 Two datasets, each with its own manifest and tracker event:
   {lake}/clean/cboe/bars/vol_indices/1d/table=daily/symbol={SYMBOL}/part-000.parquet
         session_date, open, high, low, close      (an index close is known at that day's close)
   {lake}/clean/cboe/futures_chain/vx/1d/table=settlements/part-000.parquet
-        expiry, expiry_source, trade_date, futures, open, high, low, close, settle, change, total_volume, efp,
-        open_interest, source_file                 (a settle is published after the session: use it from T+1)
+        expiry, expiry_source, duration_type (M monthly, W weekly), trade_date, futures, open, high, low, close,
+        settle, settle_source, change, total_volume, efp, open_interest, source_file
+        (a price Cboe gives as 0 means "none" and is NaN here; a settle is published after the session: use it
+        from T+1)
   raw copies under {lake}/raw/cboe/.../{stamp}/
 
 Usage:
@@ -60,14 +63,14 @@ def ingest_cboe(
             request={"source": cboe.INDEX_URL},
             stamp=stamp,
         )
-    if find_files(src, ["vx_*.csv"]):
+    if find_files(src, ["vx_*.csv", "cfe_*_vx.csv"]):
         out["vx"] = run_local_ingest(
             ds=VX_ID,
             description="Cboe CFE VIX futures daily settlements, one file per contract",
             src=src,
             parse=cboe.parse_vx,
             settings=settings,
-            request={"source": cboe.VX_PAGE},
+            request={"source": cboe.VX_PAGE, "contract_list": cboe.VX_LIST_URL},
             stamp=stamp,
         )
     if not out:
@@ -86,9 +89,17 @@ def load_cboe_index(
     return read_table(settings, INDEX_ID, "daily", key="symbol", values=symbols)
 
 
-def load_vx(settings: Optional[QuantDataSettings] = None) -> pd.DataFrame:
+def load_vx(
+    settings: Optional[QuantDataSettings] = None, *, monthly: bool = False
+) -> pd.DataFrame:
+    """Daily rows per VX contract (a missing price is NaN, never 0); ``monthly=True`` drops the weekly contracts."""
     settings = settings or QuantDataSettings.from_env()
-    return read_table(settings, VX_ID, "settlements")
+    frame = read_table(settings, VX_ID, "settlements")
+    return (
+        frame[frame["duration_type"] == "M"].reset_index(drop=True)
+        if monthly
+        else frame
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

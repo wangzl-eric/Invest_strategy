@@ -11,21 +11,32 @@ Layout: not stated on any page read. ASSUMED: a header row starting with ``DATE`
 fine), then either OPEN, HIGH, LOW, CLOSE or a single value column (read as the close); dates ``MM/DD/YYYY`` or
 ``YYYY-MM-DD``.
 
-VIX futures, one file per contract. The CFE historical data page
-(https://www.cboe.com/markets/us/futures/market-statistics/historical-data/) offers "VX+VXT", "2013 to Current",
-through a script, so neither the link pattern nor the columns are stated in its HTML. ASSUMED (from the team's data
-menu of 2026-12-11, not a Cboe page): files named ``VX_<expiry YYYY-MM-DD>.csv`` with the columns Trade Date,
-Futures, Open, High, Low, Close, Settle, Change, Total Volume, EFP, Open Interest. Columns are matched by name; only
-Trade Date and Settle are required. When the name carries no date, the last trade date is taken as the expiry
-(``expiry_source = last_trade_date``) and the verifier's expiry check will show it.
+VIX futures, one file per contract, read on 2026-12-12 (G117) from the CFE historical data page
+(https://www.cboe.com/markets/us/futures/market-statistics/historical-data/futures): its script lists every contract
+at www-api.cboe.com/us/futures/market_statistics/historical_data/product/list/VX/ (JSON: expiry, M monthly or W
+weekly, file path on cdn.cboe.com). Files ``VX_<expiry YYYY-MM-DD>.csv`` from January 2013 on, columns Trade Date,
+Futures, Open, High, Low, Close, Settle, Change, Total Volume, EFP, Open Interest; on the expiry date Settle is the
+final settlement value. Two facts of the real files that a reader must not miss:
 
-Terms: the VIX page says the data are furnished without responsibility for accuracy; Cboe's use-of-content terms
-were not read (UNVERIFIED). Treated as no redistribution: the files stay in the git-ignored lake.
+* **Zero means "none".** A day without a trade has Open/High/Low/Close 0, and a day without a settlement has Settle 0.
+  VIX futures do not trade at zero, so every zero price is read as missing (counted in the manifest).
+* **The 2013 files carry no settles at all** (Settle 0 every day). The page's settlement archive
+  (.../historical-data/settlement-archive) links the same twelve contracts as ``CFE_<month code><yy>_VX.csv`` with
+  settles and with the 2012 sessions: a missing settle is taken from there (``settle_source = archive``), and rows the
+  current file lacks are added. Where both carry a settle they must agree to half a tick, else the pair is counted.
+
+Put the contract list into the drop as ``vx_list.json``: it gives each contract its type (``duration_type``) and the
+archive files their expiry. Without it the type is missing and an archive file's expiry is its last trade date.
+
+Terms (data menu of 2026-12-11, quoting https://www.cboe.com/terms/): one copy "for your personal non-commercial
+use", no redistribution. Nothing from Cboe, raw or derived series, is committed or published: the files stay in the
+git-ignored lake, and the verifier's committed report holds counts, shares and dates, not prices.
 """
 
 from __future__ import annotations
 
 import io
+import json
 import re
 from pathlib import Path
 
@@ -42,6 +53,11 @@ INDEX_URL = (
     "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/{symbol}_History.csv"
 )
 VX_PAGE = "https://www.cboe.com/markets/us/futures/market-statistics/historical-data/"
+VX_LIST_URL = "https://www-api.cboe.com/us/futures/market_statistics/historical_data/product/list/VX/"
+VX_LIST = "vx_list.json"
+MONTH_CODES = "FGHJKMNQUVXZ"
+PRICES = ("open", "high", "low", "close", "settle")
+HALF_TICK = 0.025
 DATE_FORMATS = ("%m/%d/%Y", "%Y-%m-%d")
 OHLC = ("open", "high", "low", "close")
 VX_COLUMNS = {
@@ -110,6 +126,36 @@ def vx_expiry(path: Path) -> pd.Timestamp | None:
     return pd.Timestamp(match.group(1)) if match else None
 
 
+def archive_month(path: Path) -> pd.Period | None:
+    """``CFE_H13_VX.csv`` -> 2013-03, the contract month of a settlement-archive file."""
+    match = re.match(rf"CFE_([{MONTH_CODES}])(\d{{2}})_VX\.csv$", Path(path).name, re.I)
+    if not match:
+        return None
+    month = MONTH_CODES.index(match.group(1).upper()) + 1
+    return pd.Period(year=2000 + int(match.group(2)), month=month, freq="M")
+
+
+def vx_contract_list(path: Path) -> pd.DataFrame:
+    """Cboe's own contract list: one row per file with its expiry and type, ``M`` monthly or ``W`` weekly."""
+    rows = [c for year in json.loads(Path(path).read_text()).values() for c in year]
+    frame = pd.DataFrame(rows)
+    missing = {"path", "expire_date", "duration_type"} - set(frame.columns)
+    if missing:
+        raise ValueError(
+            f"{Path(path).name}: the contract list lacks {sorted(missing)}"
+        )
+    out = pd.DataFrame(
+        {
+            "file": frame["path"].str.rsplit("/", n=1).str[-1],
+            "expiry": dates(frame["expire_date"], ("%Y-%m-%d",), Path(path).name),
+            "duration_type": frame["duration_type"].str.strip(),
+        }
+    )
+    if out["file"].duplicated().any():
+        raise ValueError(f"{Path(path).name}: a contract file is listed twice")
+    return out
+
+
 def parse_vx_file(path: Path) -> pd.DataFrame:
     """One contract's daily rows with its expiry."""
     raw = _from_header(path, "Trade Date")
@@ -130,6 +176,11 @@ def parse_vx_file(path: Path) -> pd.DataFrame:
             if key == "futures"
             else numbers(raw[by_key[key]], f"{path.name} {name}")
         )
+    for col in PRICES:
+        if col in out:
+            out[col] = out[col].where(out[col] != 0)
+    if "change" in out:
+        out["change"] = out["change"].where(out["settle"].notna())
     expiry = vx_expiry(path)
     out.insert(0, "expiry", expiry if expiry is not None else out["trade_date"].max())
     out.insert(
@@ -162,25 +213,109 @@ def parse_indices(root: Path) -> ParsedDrop:
     )
 
 
+def _fill_from_archive(
+    current: pd.DataFrame, archive: pd.DataFrame
+) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Settles the current files lack, and rows they do not have, from the settlement archive."""
+    key = ["expiry", "trade_date"]
+    cur = current.set_index(key)
+    arc = archive.set_index(key)
+    both = cur.index.intersection(arc.index)
+    ours, theirs = cur.loc[both, "settle"], arc.loc[both, "settle"]
+    fill = ours.isna() & theirs.notna()
+    conflict = ours.notna() & theirs.notna() & ((ours - theirs).abs() > HALF_TICK)
+    cols = [c for c in ("settle", "change") if c in cur and c in arc]
+    cur.loc[fill[fill].index, cols] = arc.loc[fill[fill].index, cols]
+    cur.loc[fill[fill].index, "settle_source"] = "archive"
+    added = arc[~arc.index.isin(cur.index) & arc["settle"].notna()]
+    out = pd.concat([cur, added]).reset_index()
+    return out, {
+        "settles_from_archive": int(fill.sum()),
+        "rows_added_from_archive": int(len(added)),
+        "archive_settle_conflicts": int(conflict.sum()),
+    }
+
+
 def parse_vx(root: Path) -> ParsedDrop:
-    files, frames = [], []
+    """Every VX contract file, plus the settlement archive and Cboe's contract list when the drop holds them."""
+    files: list[Path] = []
+    lists = find_files(root, [VX_LIST])
+    contracts = vx_contract_list(lists[-1]) if lists else None
+    files += lists[-1:]
+    kinds = (
+        {}
+        if contracts is None
+        else dict(zip(contracts["file"], contracts["duration_type"]))
+    )
+    monthly = (
+        {}
+        if contracts is None
+        else {
+            e.to_period("M"): e
+            for e in contracts.loc[contracts["duration_type"] == "M", "expiry"]
+        }
+    )
+    frames, old, unlisted = [], [], 0
     for path in find_files(root, ["vx_*.csv"]):
-        frames.append(parse_vx_file(path))
+        part = parse_vx_file(path)
+        part["duration_type"] = kinds.get(path.name)
+        unlisted += int(contracts is not None and path.name not in kinds)
+        frames.append(part)
         files.append(path)
-    if not frames:
-        raise ValueError("no VX_<expiry>.csv files")
-    frame = pd.concat(frames, ignore_index=True)
-    dup = frame.duplicated(["expiry", "trade_date"], keep="last")
-    frame = frame[~dup].sort_values(["expiry", "trade_date"]).reset_index(drop=True)
+    for path in find_files(root, ["cfe_*_vx.csv"]):
+        part = parse_vx_file(path)
+        expiry = monthly.get(archive_month(path))
+        if expiry is not None:
+            part["expiry"], part["expiry_source"] = expiry, "contract_list"
+            part["duration_type"] = "M"
+        old.append(part)
+        files.append(path)
+    if not frames and not old:
+        raise ValueError("no VX_<expiry>.csv or CFE_<month><yy>_VX.csv files")
+    counts = {
+        "settles_from_archive": 0,
+        "rows_added_from_archive": 0,
+        "archive_settle_conflicts": 0,
+    }
+    frame = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+    dup = 0
+    if len(frame):
+        mask = frame.duplicated(["expiry", "trade_date"], keep="last")
+        dup, frame = int(mask.sum()), frame[~mask]
+        frame["settle_source"] = (
+            frame["settle"].notna().map({True: "file", False: None})
+        )
+    if old:
+        archive = pd.concat(old, ignore_index=True).drop_duplicates(
+            ["expiry", "trade_date"], keep="last"
+        )
+        archive["settle_source"] = (
+            archive["settle"].notna().map({True: "archive", False: None})
+        )
+        frame, counts = (
+            _fill_from_archive(frame, archive) if len(frame) else (archive, counts)
+        )
+    frame = frame.sort_values(["expiry", "trade_date"]).reset_index(drop=True)
     return ParsedDrop(
         tables={"settlements": frame},
         files=files,
         time_col={"settlements": "trade_date"},
         anomalies={
-            "duplicate_rows": int(dup.sum()),
+            "duplicate_rows": dup,
+            "rows_without_settle": int(frame["settle"].isna().sum()),
             "expiry_from_last_trade_date": int(
-                frame.loc[frame["expiry_source"] != "file_name", "expiry"].nunique()
+                frame.loc[
+                    frame["expiry_source"] == "last_trade_date", "expiry"
+                ].nunique()
             ),
+            "files_not_in_contract_list": unlisted,
+            **counts,
         },
-        notes={"contracts": int(frame["expiry"].nunique())},
+        notes={
+            "contracts": int(frame["expiry"].nunique()),
+            "monthly": int(
+                frame.loc[frame["duration_type"] == "M", "expiry"].nunique()
+            ),
+            "weekly": int(frame.loc[frame["duration_type"] == "W", "expiry"].nunique()),
+        },
     )

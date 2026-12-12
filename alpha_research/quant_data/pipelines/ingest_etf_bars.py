@@ -16,6 +16,7 @@ Layout:
 Usage:
   python -m alpha_research.quant_data.pipelines.ingest_etf_bars
   python -m alpha_research.quant_data.pipelines.ingest_etf_bars --symbols SPY,TLT
+  python -m alpha_research.quant_data.pipelines.ingest_etf_bars --universe vix_etp   # G117: VIX futures ETPs
 """
 
 from __future__ import annotations
@@ -59,6 +60,25 @@ ACTIONS_ID = DatasetId(
 )
 
 Fetcher = Callable[[str], tuple[pd.DataFrame, dict[str, Any]]]
+
+
+#: VIX futures ETPs (G117): a dataset of their own (``yfinance/bars/vix_etp/1d``), so they carry their own
+#: verification and owner sign-off and are never read as part of ``etf_us``.
+VIX_UNIVERSE = "vix_etp"
+VIX_ETPS = ("VIXY", "VIXM", "VXX", "VXZ", "SVXY", "UVXY")
+
+
+def dataset_ids(universe: str = UNIVERSE) -> tuple[DatasetId, DatasetId]:
+    """(bars, corporate actions) dataset ids of one universe."""
+    return (
+        DatasetId("yfinance", MarketDataKind.BARS, universe, DatasetFrequency.DAY),
+        DatasetId(
+            "yfinance",
+            MarketDataKind.CORPORATE_ACTIONS,
+            universe,
+            DatasetFrequency.DAY,
+        ),
+    )
 
 
 def load_universe(path: Path = UNIVERSE_FILE) -> list[str]:
@@ -133,22 +153,24 @@ def ingest_etf_bars(
     pause: float = 0.5,
     settings: Optional[QuantDataSettings] = None,
     today: Optional[str] = None,
+    universe: str = UNIVERSE,
 ) -> IngestManifest:
+    bars_id, actions_id = dataset_ids(universe)
     settings = settings or QuantDataSettings.from_env()
     today = today or date.today().isoformat()
     lake = DataLakeConfig(root=settings.data_lake_root)
-    raw_root = dataset_root(lake, layer=DatasetLayer.RAW, dataset_id=BARS_ID)
-    bars_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=BARS_ID)
-    actions_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=ACTIONS_ID)
+    raw_root = dataset_root(lake, layer=DatasetLayer.RAW, dataset_id=bars_id)
+    bars_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=bars_id)
+    actions_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=actions_id)
     manifest = IngestManifest(
-        dataset=BARS_ID.slug(),
+        dataset=bars_id.slug(),
         request={"source": "yfinance", "symbols": symbols, "ingest_date": today},
     )
 
     init_meta_db(settings)
     with get_meta_db_context(settings) as db:
         reg = register_dataset_version(
-            db, ds=BARS_ID, description="yfinance ETF daily bars (as traded) + TR"
+            db, ds=bars_id, description="yfinance ETF daily bars (as traded) + TR"
         )
         run = start_ingestion_run(
             db, dataset_version_id=reg.dataset_version_id, parameters=manifest.request
@@ -235,11 +257,11 @@ def ingest_etf_bars(
             manifest.write(bars_root / "_ingest_manifest.json")
             stamp = manifest.started_at.replace(":", "").replace("+", "_")
             manifest.write(raw_root / "_manifests" / f"{stamp}.json")
-            record_ingest(BARS_ID.slug(), manifest, bars_root / "_ingest_manifest.json")
+            record_ingest(bars_id.slug(), manifest, bars_root / "_ingest_manifest.json")
             if manifest.status == "success":
                 record_safely(
                     "ingest",
-                    ACTIONS_ID.slug(),
+                    actions_id.slug(),
                     f"rows {manifest.outputs['action_rows']:,} "
                     f"(dividends, capital gains, splits; {len(fetched)} symbols)",
                     status="success",
@@ -251,14 +273,22 @@ def ingest_etf_bars(
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--symbols", help="comma-separated; default: the universe file")
+    p.add_argument(
+        "--universe",
+        default=UNIVERSE,
+        choices=(UNIVERSE, VIX_UNIVERSE),
+        help="etf_us (default) or vix_etp, each its own dataset",
+    )
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     symbols = (
         [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
         if args.symbols
+        else list(VIX_ETPS)
+        if args.universe == VIX_UNIVERSE
         else load_universe()
     )
-    m = ingest_etf_bars(symbols)
+    m = ingest_etf_bars(symbols, universe=args.universe)
     print(f"{m.status}: {m.outputs} anomalies={m.anomalies}")
 
 
