@@ -4379,4 +4379,5 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Power: screen 0.059 (rule set 3, IC 0.015, equity12 by G56's rule; 0.175 at IC 0.03); conditional test 0.125.
 - Recommendation: conditioner (lead decides).
 - Files: `knowledge/studies/2026-12-12_eda_hedging-pressure/{eda_plan.md, checks.py, eda_results.json, eda.md, eda.ipynb, eda_assets/, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
+- Lead decision 01:10 SGT: conditioner, no spec, no trial (verbatim on the card and in eda.md §8). DX113 baselines added: 20 roots equal weight (Sharpe vs cash 0.26, max drawdown -49.8%) and 60/40 SPY/IEF (0.88, -21.3%), 2010-06 to 2025-09 (`baseline.py`, `baseline.json`, `eda_assets/baseline_curve.png`).
 - Status: COMPLETE (eda level; no look, no trial)

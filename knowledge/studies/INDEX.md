@@ -52,7 +52,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does the IDEA-061 chain (producers and merchants net short, speculators and swap dealers paid to hold the long, a lean that is not carry or momentum read again) hold across the 20 CME commodity roots, and is the cross-section broad enough for a ranked test?
 - **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435) and 7.96 effective bets give a screen pass probability of 0.059 (rule set 3); researcher recommends conditioner
-- **Next step**: the research lead decides the recommendation (conditioner, G103); no test until a conditional power read reaches 0.20
+- **Next step**: lead decided conditioner (2026-12-12 01:10 SGT): a research input to the base book's commodity sleeve, no spec, no trial; blocked by daily chains for 25+ commodities from about 1990
 
 | Input | From | Check |
 |---|---|---|
@@ -61,6 +61,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | CME daily futures chain, 12 of the 20 roots (HO RB BZ PL PA ZM ZL ZO ZR LE HE GF), KE for the breadth count | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | ICE US softs (CC KC SB CT), breadth count only | lake `databento/futures_bars/ice/1d` | signed-off |
 | regime states equity_bear, dollar_rally, post_2021, vol_spike, high_vol | alpha_research/signals/regimes.py | unverified |
+| yfinance ETF daily bars (SPY, IEF; total-return index), baselines only (DX113) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3 (PIT), cash for the baselines | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 

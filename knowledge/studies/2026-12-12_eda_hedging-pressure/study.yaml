@@ -22,7 +22,13 @@ inputs:
   - name: regime states equity_bear, dollar_rally, post_2021, vol_spike, high_vol
     source: alpha_research/signals/regimes.py
     check: unverified
+  - name: yfinance ETF daily bars (SPY, IEF; total-return index), baselines only (DX113)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3 (PIT), cash for the baselines
+    dataset: fred/macro/global/native
+    check: signed-off
 report: eda.md
 ideas: [IDEA-061]
 verdict: "chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435) and 7.96 effective bets give a screen pass probability of 0.059 (rule set 3); researcher recommends conditioner"
-next_step: "the research lead decides the recommendation (conditioner, G103); no test until a conditional power read reaches 0.20"
+next_step: "lead decided conditioner (2026-12-12 01:10 SGT): a research input to the base book's commodity sleeve, no spec, no trial; blocked by daily chains for 25+ commodities from about 1990"
