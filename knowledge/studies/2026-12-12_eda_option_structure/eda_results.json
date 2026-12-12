@@ -1,0 +1,767 @@
+[
+  {
+    "check": "put_side_dominates",
+    "link": "who",
+    "implication": "Standing hedgers are net long index puts: ES put open interest exceeds call open interest",
+    "refuted_if": "the put/call open-interest ratio is at or below 1 in most years",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_by_year": {
+        "2010": 1.37,
+        "2011": 1.64,
+        "2012": 1.7,
+        "2013": 1.63,
+        "2014": 1.82,
+        "2015": 1.95,
+        "2016": 1.72,
+        "2017": 2.85,
+        "2018": 2.34,
+        "2019": 2.4,
+        "2020": 1.83,
+        "2021": 2.62,
+        "2022": 2.07,
+        "2023": 2.21,
+        "2024": 2.46,
+        "2025": 2.63
+      },
+      "years_above_1": "16 of 16"
+    },
+    "note": "ES put/call open interest above 1 in 16 of 16 years",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "demand_moves_price",
+    "link": "pressure",
+    "implication": "Put buying raises put prices: when put/call volume rises, skew rises with it",
+    "refuted_if": "the correlation of 5-session changes in es_pc_vol z and es_skew z is at or below 0",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "corr": 0.226,
+      "t_nw": 5.78,
+      "n": 744
+    },
+    "note": "corr 0.226 (NW t 5.78) over 744 5-session steps",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "lead_es_skew",
+    "link": "trace",
+    "implication": "es_skew alarms before the spot alarm and before the VIX alarm",
+    "refuted_if": "not first on both in most falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "falls_with_data": 10,
+      "first_on_both": 4,
+      "first_on_spot": 6,
+      "first_on_vol": 4,
+      "missed": 3,
+      "median_lead_spot": 64.0,
+      "median_lead_vol": 4.0,
+      "by_fall": {
+        "2011-04-29": "spot +87, vol +31",
+        "2015-07-20": "spot -1, vol -39",
+        "2015-11-03": "spot +93, vol -2",
+        "2018-01-26": "spot +69, vol +64",
+        "2018-09-20": "spot +5, vol +4",
+        "2020-02-19": "spot +64, vol +49",
+        "2022-01-03": "missed",
+        "2022-03-29": "missed",
+        "2022-08-16": "missed",
+        "2025-02-19": "spot +49, vol +0"
+      },
+      "shift_baseline_post_hoc": {
+        "null_mean": 3.96,
+        "p_shift": 0.626
+      }
+    },
+    "note": "first on both spot and VIX in 4 of 10 falls (3 missed); by chance (shifted alarms, post hoc) 3.96 of 10",
+    "error": null,
+    "seconds": 0.63
+  },
+  {
+    "check": "lead_es_term",
+    "link": "trace",
+    "implication": "es_term alarms before the spot alarm and before the VIX alarm",
+    "refuted_if": "not first on both in most falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "falls_with_data": 10,
+      "first_on_both": 4,
+      "first_on_spot": 10,
+      "first_on_vol": 4,
+      "missed": 0,
+      "median_lead_spot": 48.0,
+      "median_lead_vol": 0.0,
+      "by_fall": {
+        "2011-04-29": "spot +71, vol +15",
+        "2015-07-20": "spot +38, vol +0",
+        "2015-11-03": "spot +95, vol +0",
+        "2018-01-26": "spot +44, vol +39",
+        "2018-09-20": "spot +1, vol +0",
+        "2020-02-19": "spot +20, vol +5",
+        "2022-01-03": "spot +74, vol +39",
+        "2022-03-29": "spot +59, vol +0",
+        "2022-08-16": "spot +52, vol -19",
+        "2025-02-19": "spot +3, vol -46"
+      },
+      "shift_baseline_post_hoc": {
+        "null_mean": 4.53,
+        "p_shift": 0.755
+      }
+    },
+    "note": "first on both spot and VIX in 4 of 10 falls (0 missed); by chance (shifted alarms, post hoc) 4.53 of 10",
+    "error": null,
+    "seconds": 0.75
+  },
+  {
+    "check": "lead_es_pc_oi",
+    "link": "trace",
+    "implication": "es_pc_oi alarms before the spot alarm and before the VIX alarm",
+    "refuted_if": "not first on both in most falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "falls_with_data": 10,
+      "first_on_both": 1,
+      "first_on_spot": 2,
+      "first_on_vol": 1,
+      "missed": 7,
+      "median_lead_spot": 88.0,
+      "median_lead_vol": -1.0,
+      "by_fall": {
+        "2011-04-29": "spot +88, vol +32",
+        "2015-07-20": "spot +0, vol -38",
+        "2015-11-03": "spot +94, vol -1",
+        "2018-01-26": "missed",
+        "2018-09-20": "missed",
+        "2020-02-19": "missed",
+        "2022-01-03": "missed",
+        "2022-03-29": "missed",
+        "2022-08-16": "missed",
+        "2025-02-19": "missed"
+      },
+      "shift_baseline_post_hoc": {
+        "null_mean": 4.12,
+        "p_shift": 1.0
+      }
+    },
+    "note": "first on both spot and VIX in 1 of 10 falls (7 missed); by chance (shifted alarms, post hoc) 4.12 of 10",
+    "error": null,
+    "seconds": 0.6
+  },
+  {
+    "check": "lead_es_pc_vol",
+    "link": "trace",
+    "implication": "es_pc_vol alarms before the spot alarm and before the VIX alarm",
+    "refuted_if": "not first on both in most falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "falls_with_data": 10,
+      "first_on_both": 2,
+      "first_on_spot": 5,
+      "first_on_vol": 2,
+      "missed": 5,
+      "median_lead_spot": 37.0,
+      "median_lead_vol": -1.0,
+      "by_fall": {
+        "2011-04-29": "spot +88, vol +32",
+        "2015-07-20": "spot +37, vol -1",
+        "2015-11-03": "spot +93, vol -2",
+        "2018-01-26": "spot +23, vol +18",
+        "2018-09-20": "missed",
+        "2020-02-19": "missed",
+        "2022-01-03": "missed",
+        "2022-03-29": "missed",
+        "2022-08-16": "spot +15, vol -56",
+        "2025-02-19": "missed"
+      },
+      "shift_baseline_post_hoc": {
+        "null_mean": 4.78,
+        "p_shift": 0.997
+      }
+    },
+    "note": "first on both spot and VIX in 2 of 10 falls (5 missed); by chance (shifted alarms, post hoc) 4.78 of 10",
+    "error": null,
+    "seconds": 0.62
+  },
+  {
+    "check": "lead_es_otm_put",
+    "link": "trace",
+    "implication": "es_otm_put alarms before the spot alarm and before the VIX alarm",
+    "refuted_if": "not first on both in most falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "falls_with_data": 10,
+      "first_on_both": 3,
+      "first_on_spot": 9,
+      "first_on_vol": 3,
+      "missed": 1,
+      "median_lead_spot": 34.0,
+      "median_lead_vol": -5.0,
+      "by_fall": {
+        "2011-04-29": "spot +88, vol +32",
+        "2015-07-20": "spot +34, vol -4",
+        "2015-11-03": "spot +90, vol -5",
+        "2018-01-26": "spot +23, vol +18",
+        "2018-09-20": "missed",
+        "2020-02-19": "spot +1, vol -14",
+        "2022-01-03": "spot +65, vol +30",
+        "2022-03-29": "spot +52, vol -7",
+        "2022-08-16": "spot +34, vol -37",
+        "2025-02-19": "spot +10, vol -39"
+      },
+      "shift_baseline_post_hoc": {
+        "null_mean": 5.24,
+        "p_shift": 0.974
+      }
+    },
+    "note": "first on both spot and VIX in 3 of 10 falls (1 missed); by chance (shifted alarms, post hoc) 5.24 of 10",
+    "error": null,
+    "seconds": 0.62
+  },
+  {
+    "check": "lead_ozb_pc_oi",
+    "link": "trace",
+    "implication": "ozb_pc_oi alarms before IEF's spot alarm and before the bond vol alarm",
+    "refuted_if": "not first on both in most falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "falls_with_data": 10,
+      "first_on_both": 4,
+      "first_on_spot": 7,
+      "first_on_vol": 4,
+      "missed": 1,
+      "median_lead_spot": 32.0,
+      "median_lead_vol": -21.0,
+      "by_fall": {
+        "2013-05-01": "missed",
+        "2015-01-30": "spot -10, vol -48",
+        "2016-07-08": "spot +115, vol +35",
+        "2017-09-07": "spot +85, vol +155",
+        "2020-08-04": "spot -174, vol -21",
+        "2022-08-01": "spot +31, vol -46",
+        "2023-01-18": "spot +32, vol -48",
+        "2023-05-03": "spot +58, vol +11",
+        "2024-02-01": "spot +42, vol -29",
+        "2024-09-16": "spot +13, vol +24"
+      },
+      "shift_baseline_post_hoc": {
+        "null_mean": 3.49,
+        "p_shift": 0.466
+      }
+    },
+    "note": "first on both spot and bond vol in 4 of 10 falls (1 missed); by chance (shifted alarms, post hoc) 3.49 of 10",
+    "error": null,
+    "seconds": 0.62
+  },
+  {
+    "check": "lead_ozb_pc_vol",
+    "link": "trace",
+    "implication": "ozb_pc_vol alarms before IEF's spot alarm and before the bond vol alarm",
+    "refuted_if": "not first on both in most falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "falls_with_data": 10,
+      "first_on_both": 5,
+      "first_on_spot": 9,
+      "first_on_vol": 6,
+      "missed": 0,
+      "median_lead_spot": 57.5,
+      "median_lead_vol": 8.5,
+      "by_fall": {
+        "2013-05-01": "spot +53, vol +56",
+        "2015-01-30": "spot +5, vol -33",
+        "2016-07-08": "spot +121, vol +41",
+        "2017-09-07": "spot +85, vol +155",
+        "2020-08-04": "spot +118, vol +271",
+        "2022-08-01": "spot +77, vol +0",
+        "2023-01-18": "spot +32, vol -48",
+        "2023-05-03": "spot +62, vol +15",
+        "2024-02-01": "spot +47, vol -24",
+        "2024-09-16": "spot -9, vol +2"
+      },
+      "shift_baseline_post_hoc": {
+        "null_mean": 5.19,
+        "p_shift": 0.735
+      }
+    },
+    "note": "first on both spot and bond vol in 5 of 10 falls (0 missed); by chance (shifted alarms, post hoc) 5.19 of 10",
+    "error": null,
+    "seconds": 0.65
+  },
+  {
+    "check": "lead_ozb_skew",
+    "link": "trace",
+    "implication": "ozb_skew alarms before IEF's spot alarm and before the bond vol alarm",
+    "refuted_if": "not first on both in most falls",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "falls_with_data": 10,
+      "first_on_both": 3,
+      "first_on_spot": 5,
+      "first_on_vol": 5,
+      "missed": 0,
+      "median_lead_spot": 22.0,
+      "median_lead_vol": -7.5,
+      "by_fall": {
+        "2013-05-01": "spot +78, vol +81",
+        "2015-01-30": "spot -46, vol -84",
+        "2016-07-08": "spot +58, vol -22",
+        "2017-09-07": "spot -55, vol +15",
+        "2020-08-04": "spot +109, vol +262",
+        "2022-08-01": "spot +47, vol -30",
+        "2023-01-18": "spot -3, vol -83",
+        "2023-05-03": "spot +65, vol +18",
+        "2024-02-01": "spot -40, vol -111",
+        "2024-09-16": "spot -4, vol +7"
+      },
+      "shift_baseline_post_hoc": {
+        "null_mean": 4.36,
+        "p_shift": 0.884
+      }
+    },
+    "note": "first on both spot and bond vol in 3 of 10 falls (0 missed); by chance (shifted alarms, post hoc) 4.36 of 10",
+    "error": null,
+    "seconds": 0.63
+  },
+  {
+    "check": "beyond_vix_rv",
+    "link": "trace",
+    "implication": "The chain carries something VIX and realized vol do not",
+    "refuted_if": "the larger absolute correlation with the vol yardsticks is at or above 0.8 for most measures",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "by_measure": {
+        "es_skew": {
+          "corr": {
+            "vix": -0.043,
+            "spy_rv21": -0.158
+          },
+          "max_abs": 0.158,
+          "r2": 0.041
+        },
+        "es_term": {
+          "corr": {
+            "vix": 0.784,
+            "spy_rv21": 0.597
+          },
+          "max_abs": 0.784,
+          "r2": 0.615
+        },
+        "es_pc_oi": {
+          "corr": {
+            "vix": -0.331,
+            "spy_rv21": -0.375
+          },
+          "max_abs": 0.375,
+          "r2": 0.145
+        },
+        "es_pc_vol": {
+          "corr": {
+            "vix": -0.003,
+            "spy_rv21": -0.143
+          },
+          "max_abs": 0.143,
+          "r2": 0.05
+        },
+        "es_otm_put": {
+          "corr": {
+            "vix": 0.254,
+            "spy_rv21": 0.29
+          },
+          "max_abs": 0.29,
+          "r2": 0.086
+        },
+        "ozb_pc_oi": {
+          "corr": {
+            "ozb_iv": -0.091,
+            "ief_rv21": -0.016
+          },
+          "max_abs": 0.091,
+          "r2": 0.011
+        },
+        "ozb_pc_vol": {
+          "corr": {
+            "ozb_iv": -0.014,
+            "ief_rv21": -0.012
+          },
+          "max_abs": 0.014,
+          "r2": 0.0
+        },
+        "ozb_skew": {
+          "corr": {
+            "ozb_iv": -0.069,
+            "ief_rv21": -0.111
+          },
+          "max_abs": 0.111,
+          "r2": 0.012
+        }
+      },
+      "at_or_above_0.8": "0 of 8"
+    },
+    "note": "0 of 8 measures at or above |0.8| with a vol yardstick",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "fall_ahead_at_alarm",
+    "link": "returns",
+    "implication": "When a measure alarms, most of the fall is still ahead, so a conditioner could avoid it",
+    "refuted_if": "the median share of the fall still ahead is below 0.5 for every ES measure",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "median_share_ahead": {
+        "es_skew": 0.975,
+        "es_term": 1.0,
+        "es_pc_oi": 0.0,
+        "es_pc_vol": 0.5,
+        "es_otm_put": 1.0
+      },
+      "vix_alarm": 1.0
+    },
+    "note": "largest median share ahead 1.00 (es_term); VIX alarm 1.00",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "false_alarms",
+    "link": "returns",
+    "implication": "The chain is quiet outside falls: no more alarm onsets a year than the VIX alarm",
+    "refuted_if": "more than twice the VIX alarm's rate for most measures",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "onsets_per_year": {
+        "es_skew": 1.77,
+        "es_term": 2.27,
+        "es_pc_oi": 1.77,
+        "es_pc_vol": 2.37,
+        "es_otm_put": 2.67,
+        "ozb_pc_oi": 1.21,
+        "ozb_pc_vol": 2.87,
+        "ozb_skew": 2.11
+      },
+      "vix_alarm": 1.38,
+      "bond_vol_alarm": 1.51,
+      "ratio_to_yardstick": {
+        "es_skew": 1.28,
+        "es_term": 1.65,
+        "es_pc_oi": 1.28,
+        "es_pc_vol": 1.72,
+        "es_otm_put": 1.94,
+        "ozb_pc_oi": 0.8,
+        "ozb_pc_vol": 1.9,
+        "ozb_skew": 1.4
+      }
+    },
+    "note": "0 of 8 measures above twice their yardstick's rate, 1 at or below it",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "episode_count",
+    "link": "returns",
+    "implication": "The sample holds enough independent falls and crisis months to test a conditioner",
+    "refuted_if": "\u2014 (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "spy_falls": 10,
+      "spy_falls_with_data": 10,
+      "spy_clusters": 6,
+      "spy_falls_to_2021": 6,
+      "spy_falls_list": [
+        "2011-04-29 to 2011-10-03 (-18.6%)",
+        "2015-07-20 to 2015-08-25 (-11.9%)",
+        "2015-11-03 to 2016-02-11 (-12.8%)",
+        "2018-01-26 to 2018-02-08 (-10.1%)",
+        "2018-09-20 to 2018-12-24 (-19.3%)",
+        "2020-02-19 to 2020-03-23 (-33.7%)",
+        "2022-01-03 to 2022-03-08 (-12.9%)",
+        "2022-03-29 to 2022-06-16 (-20.6%)",
+        "2022-08-16 to 2022-10-12 (-16.7%)",
+        "2025-02-19 to 2025-04-08 (-18.8%)"
+      ],
+      "ief_falls": 11,
+      "ief_clusters": 5,
+      "ief_falls_list": [
+        "2010-10-11 to 2011-02-08 (-8.0%)",
+        "2013-05-01 to 2013-09-05 (-9.1%)",
+        "2015-01-30 to 2015-06-10 (-5.4%)",
+        "2016-07-08 to 2016-12-15 (-8.4%)",
+        "2017-09-07 to 2018-05-17 (-6.5%)",
+        "2020-08-04 to 2022-06-14 (-18.9%)",
+        "2022-08-01 to 2022-10-20 (-11.7%)",
+        "2023-01-18 to 2023-03-02 (-5.2%)",
+        "2023-05-03 to 2023-10-19 (-10.2%)",
+        "2024-02-01 to 2024-04-25 (-5.2%)",
+        "2024-09-16 to 2025-01-13 (-6.9%)"
+      ],
+      "crisis_months_6040": 18,
+      "crisis_month_list": [
+        "2011-09",
+        "2015-08",
+        "2018-10",
+        "2018-12",
+        "2019-05",
+        "2020-02",
+        "2020-03",
+        "2021-09",
+        "2022-01",
+        "2022-04",
+        "2022-06",
+        "2022-08",
+        "2022-09",
+        "2022-12",
+        "2023-02",
+        "2023-09",
+        "2024-04",
+        "2025-03"
+      ],
+      "power_at_prior": 0.023
+    },
+    "note": "reported: 10 SPY falls in 6 clusters, 11 IEF falls, 18 crisis months; power at the written prior 0.023",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_fear_premium",
+    "link": "failure:bear_rebound",
+    "implication": "The alarm stays on into the rebound, so a conditioner misses the recovery",
+    "refuted_if": "in alarm for most of the rebound in most falls (the failure holds)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "by_measure": {
+        "es_skew": {
+          "falls_mostly_on": "0 of 10",
+          "median_share_on": 0.0
+        },
+        "es_term": {
+          "falls_mostly_on": "0 of 10",
+          "median_share_on": 0.05
+        },
+        "es_pc_oi": {
+          "falls_mostly_on": "0 of 10",
+          "median_share_on": 0.0
+        },
+        "es_pc_vol": {
+          "falls_mostly_on": "0 of 10",
+          "median_share_on": 0.0
+        },
+        "es_otm_put": {
+          "falls_mostly_on": "0 of 10",
+          "median_share_on": 0.14
+        }
+      },
+      "median_spy_return_63_after_trough": 0.129
+    },
+    "note": "0 of 5 ES measures stay in alarm for most of the rebound in most falls",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_fast_crash",
+    "link": "failure:vol_spike",
+    "implication": "In fast crashes from calm the chain is late too",
+    "refuted_if": "every ES measure late or missing in at least 2 of 3 fast crashes (the failure holds)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "found": {
+        "2018-02": true,
+        "2020-02": true,
+        "2025-02": true
+      },
+      "lead_over_spot": {
+        "es_skew": {
+          "2018-02": "spot +69",
+          "2020-02": "spot +64",
+          "2025-02": "spot +49"
+        },
+        "es_term": {
+          "2018-02": "spot +44",
+          "2020-02": "spot +20",
+          "2025-02": "spot +3"
+        },
+        "es_pc_oi": {
+          "2018-02": "missed",
+          "2020-02": "missed",
+          "2025-02": "missed"
+        },
+        "es_pc_vol": {
+          "2018-02": "spot +23",
+          "2020-02": "missed",
+          "2025-02": "missed"
+        },
+        "es_otm_put": {
+          "2018-02": "spot +23",
+          "2020-02": "spot +1",
+          "2025-02": "spot +10"
+        },
+        "vix_alarm": {
+          "2018-02": "spot +5",
+          "2020-02": "spot +15",
+          "2025-02": "spot +49"
+        }
+      }
+    },
+    "note": "some ES measure first on spot in at least 2 of 3 fast crashes",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_calm_noise",
+    "link": "failure:low_vol",
+    "implication": "Alarms in calm markets are noise",
+    "refuted_if": "\u2014 (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "onsets_per_year": {
+        "es_skew": {
+          "calm": 1.95,
+          "other": 2.08
+        },
+        "es_term": {
+          "calm": 1.95,
+          "other": 2.84
+        },
+        "es_pc_oi": {
+          "calm": 1.59,
+          "other": 1.42
+        },
+        "es_pc_vol": {
+          "calm": 2.3,
+          "other": 2.08
+        },
+        "es_otm_put": {
+          "calm": 2.83,
+          "other": 2.85
+        },
+        "ozb_pc_oi": {
+          "calm": 2.3,
+          "other": 1.2
+        },
+        "ozb_pc_vol": {
+          "calm": 3.89,
+          "other": 2.41
+        },
+        "ozb_skew": {
+          "calm": 2.3,
+          "other": 2.65
+        },
+        "vix_alarm": {
+          "calm": 0.71,
+          "other": 2.62
+        }
+      }
+    },
+    "note": "reported: alarm onsets a year in low_vol sessions and in the other sessions",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_option_mix",
+    "link": "failure:post_2021",
+    "implication": "After 2021 the volume measures mean something else (weekly and zero-day options took volume)",
+    "refuted_if": "the lead turns from first to last after 2021 for most measures (the failure holds)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "by_measure": {
+        "es_skew": {
+          "first_on_spot_to_2021": "5 of 6",
+          "first_on_spot_after": "1 of 4"
+        },
+        "es_term": {
+          "first_on_spot_to_2021": "6 of 6",
+          "first_on_spot_after": "4 of 4"
+        },
+        "es_pc_oi": {
+          "first_on_spot_to_2021": "2 of 6",
+          "first_on_spot_after": "0 of 4"
+        },
+        "es_pc_vol": {
+          "first_on_spot_to_2021": "4 of 6",
+          "first_on_spot_after": "1 of 4"
+        },
+        "es_otm_put": {
+          "first_on_spot_to_2021": "5 of 6",
+          "first_on_spot_after": "4 of 4"
+        },
+        "ozb_pc_oi": {
+          "first_on_spot_to_2021": "2 of 5",
+          "first_on_spot_after": "5 of 5"
+        },
+        "ozb_pc_vol": {
+          "first_on_spot_to_2021": "5 of 5",
+          "first_on_spot_after": "4 of 5"
+        },
+        "ozb_skew": {
+          "first_on_spot_to_2021": "3 of 5",
+          "first_on_spot_after": "2 of 5"
+        }
+      },
+      "left_out_volume_share_by_year": {
+        "2016": 0.211,
+        "2017": 0.377,
+        "2018": 0.375,
+        "2019": 0.369,
+        "2020": 0.418,
+        "2021": 0.47,
+        "2022": 0.532,
+        "2023": 0.625,
+        "2024": 0.611,
+        "2025": 0.655
+      }
+    },
+    "note": "3 of 8 measures turn from first to not first after 2021",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "fail_dealer_hedging",
+    "link": "failure:dealer_hedging",
+    "implication": "Dealers hedge their short puts in the futures at once, so the chain cannot lead",
+    "refuted_if": "\u2014 (not measurable)",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "undecided",
+    "numbers": {},
+    "note": "not measurable: the lake holds no dealer positions and no signed (buy or sell) option volume",
+    "error": null,
+    "seconds": 0.0
+  }
+]
