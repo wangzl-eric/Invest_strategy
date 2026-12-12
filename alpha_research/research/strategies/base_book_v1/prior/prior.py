@@ -492,11 +492,13 @@ def averaged(
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# what could change the answer: years no variant of this book has been looked at
+# what could change the answer: years no variant of this book has been tried on. Nobody here has read a stock or a
+# Treasury return before 1993 (23 years, 1970 to 1992). 1993 to 2005 is partly used: three screens and the tail-hedge
+# studies read SPY from 1993, country ETFs were read from 1996 and Treasury ETFs from 2002. Crude was read from 1985.
 # ---------------------------------------------------------------------------------------------------------------------
 
 
-def older_years(expected: float, seen: float, extra: float = 35.0) -> Dict[str, Any]:
+def older_years(expected: float, seen: float, extra: float) -> Dict[str, Any]:
     """PSR, DSR and length on `extra` older years, alone and pooled with the years already seen."""
     rows = []
     for true in (0.3, 0.4, 0.5):
@@ -544,7 +546,8 @@ def read(paths: int) -> None:
             "papers_true_sharpe": PAPERS,
             "averaged_stand_in_days": averaged(book_days, **PAPERS),
         },
-        "older_years": older_years(now["expected_sharpe"], now["years"]),
+        "older_years": older_years(now["expected_sharpe"], now["years"], 35.0),
+        "untouched_years": older_years(now["expected_sharpe"], now["years"], 23.0),
     }
     OUT.write_text(json.dumps(result, indent=1) + "\n")
     print(f"{OUT.name} written")

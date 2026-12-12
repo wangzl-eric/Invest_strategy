@@ -4434,8 +4434,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   lead, G121 and G124 on that question. It is not the question a run on these years answers.
 - **What the redesign cost on these years (observed, not tested):** the old book 0.49; without its trend gate 0.34; with the
   gate but sized to 2.1% volatility 0.34; with both changes 0.30. The whole loss (0.19, error 0.18) is within luck.
-- **What could change the answer:** years nobody here has looked at, 1970 to 2005, with a simpler book (stocks, Treasuries,
-  commodities, trend). Needs the lead's yes, French's daily file (DX114) and the owner's rule on counting trials there.
+- **What could change the answer:** years nobody here has used, 1970 to 1992, with a simpler book (stocks, Treasuries,
+  commodities, trend). 1993 to 2005 is partly used (SPY from 1993, Treasury ETFs from 2002), and crude from 1985. Needs
+  the lead's yes, French's daily file (DX114) and the owner's rule on counting trials there.
 - **Trial count 13 -> 29** (the lead, 2026-12-13): the 16 on/off variants of study G120 were read before the spec was final.
   Not part of the spec hash, which is unchanged (9f999b18e887).
 - **Bug repaired before any run** (found by session etf-pairs-rv): `cash_index` in the runner divided the yearly bill rate by

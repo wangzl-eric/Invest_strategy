@@ -296,7 +296,7 @@ def as_if_new(d: Dict[str, Any], checks: str) -> go.Figure:
 
 
 def older(d: Dict[str, Any]) -> go.Figure:
-    o = d["older_years"]
+    o = d["untouched_years"]
     fig = go.Figure()
     for key, word, color in (
         ("alone_1", "只看老年份，试验算 1 次", "#0f9d8a"),
@@ -315,7 +315,9 @@ def older(d: Dict[str, Any]) -> go.Figure:
                 hovertemplate=f"{word}<br>真实夏普 %{{x}}<br>过关 %{{y:.0f}}%<extra></extra>",
             )
         )
-    fig.add_hline(y=10, line={"color": INK, "width": 1.5, "dash": "dash"})
+    fig.add_hline(
+        y=10, line={"color": "#94a3b8", "width": 1.5, "dash": "dash"}, layer="below"
+    )
     fig.update_layout(
         **base_layout(
             340,
@@ -372,13 +374,13 @@ def scales(f: pd.DataFrame) -> Dict[str, Any]:
                     pc(k[key] * x.std(ddof=1) * np.sqrt(TD), 1),
                     pc(fall, 1),
                     num(over / -fall),
-                    f"{num(k[key])} 倍",
+                    num(k[key]),
                 ]
             )
         out[scale] = {
             "k": k,
             "table": table(
-                ["", "夏普", "一年比现金多赚", "年化波动率", "最大回撤", "多赚 ÷ 最大回撤", "整段放大或缩小"], rows
+                ["", "夏普", "一年比现金多赚", "年化波动率", "最大回撤", "多赚 ÷ 最大回撤", "放大倍数"], rows
             ),
             "note": {
                 "maxdd": "三条线都乘一个固定倍数，让历史上最深的一次下跌正好是 10%（主人的线）。这是事后比较，不是定仓办法。",
@@ -544,7 +546,7 @@ def build() -> str:
         k: v + now["expected_sharpe"] - now["stand_in"]["sharpe"]["all"]
         for k, v in now["stand_in"]["sharpe"].items()
     }
-    o = d["older_years"]
+    o, wide = d["untouched_years"], d["older_years"]
     data = {
         "figures": {
             "landing": fig_dict(landing(d)),
@@ -596,13 +598,13 @@ def build() -> str:
                 chance(ask["novel", 29]["p_at_most"]),
             ],
             [
-                "现行规则，文献档，29 次",
+                "按 DX131 改过长度检查（配置还没合并），文献档，29 次",
                 f"夏普 {num(ask['documented', 29]['sharpe_needed'])}",
                 "同上",
                 "最多 " + chance(ask["documented", 29]["p_at_most"]),
             ],
             [
-                "现行规则，文献档，13 次",
+                "同上，13 次",
                 f"夏普 {num(ask['documented', 13]['sharpe_needed'])}",
                 "同上",
                 "最多 " + chance(ask["documented", 13]["p_at_most"]),
@@ -679,10 +681,13 @@ def build() -> str:
 <li><b>加进来的两个分仓帮了忙，但不够大。</b>它们和主体不怎么同涨同跌，把夏普从 {num(rec["core"]["all"])} 抬到大约 {num(now["stand_in"]["sharpe"]["all"])}。各占七分之一的风险，只能抬这么多。</li>
 </ol>
 <h2>下一步</h2>
-<p><b>先写计划，去没看过的年份里检验同一个想法：1970 到 2005 年，大约 35 年。</b>里面有 1970 年代的高通胀和加息，正好是底仓最怕的日子。</p>
-<figure><figcaption>多看 {o["extra_years"]:.0f} 年老数据，过关机会有多大（文献档）</figcaption><div class="plot" data-fig="older"></div></figure>
+<p><b>先写计划，去没看过的年份里检验同一个想法：1970 到 1992 年，{o["extra_years"]:.0f} 年。</b>查过信号账本、各次探索分析和研究，没有一次用到 1993 年以前的股票或国债收益。里面有 1970 年代的高通胀和加息，正好是底仓最怕的日子。</p>
+<figure><figcaption>用这 {o["extra_years"]:.0f} 年老数据，过关机会有多大（文献档）</figcaption><div class="plot" data-fig="older"></div></figure>
 <p class="hint">看试验怎么算数差多少：真实夏普 0.4 时，算 1 次是 {pc(o["rows"][1]["alone_1"])}，算 29 次是 {pc(o["rows"][1]["alone_29"])}。没看过的年份该不该从 1 重新数，要主人定。这里只算了“是不是运气”，没有算别的检查。</p>
 <ul>
+<li><b>1993 到 2005 年不能说没看过。</b>几个测试从 1993 年起读过 SPY，从 1996 年起读过各国股票 ETF，从 2002 年起读过国债 ETF。底仓这种搭法没在那里测过，所以可以摆在旁边看。把它们也算进来是 {wide["extra_years"]:.0f} 年，真实夏普 0.4、算 1 次，机会是 {pc(wide["rows"][1]["alone_1"])}。</li>
+<li><b>原油从 1985 年起看过</b>（一次关于期货曲线的复核），简化版里不放它。</li>
+<li><b>先后要排好：</b>IDEA-092 的计划也要读 1963 到 2002 年的 10 年期国债，还没有跑。底仓的设计要在那之前写死。</li>
 <li><b>数据大多已经在湖里：</b>国债收益率从 1962 年，短期利率从 1954 年，多种农产品期货和白银从 1970 年，黄金从 1975 年，标普期货从 1982 年。缺的是 1982 年以前的美国股票日收益，French 网站上有免费的（主人 12 月 12 日同意过下载）。</li>
 <li><b>限制：</b>信用债、通胀债和新兴市场在那些年份没有干净的数据，只能检验简化版：股票、国债、商品、趋势。论文也是看着这些年份写的，所以它检验的是我们的搭法，不是全新的证据。全新的证据只有以后的实盘年份。</li>
 <li><b>需要主管或主人：</b>同意写这份计划；定试验怎么数；French 的文件。</li>
@@ -739,6 +744,7 @@ td:first-child{min-width:8em}td.d{white-space:nowrap}tr.sum td{background:#fdf4f
 button{font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;cursor:pointer}
 button[aria-pressed=true]{background:#1f2937;border-color:#1f2937;color:#fff}button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media(max-width:520px){table{font-size:12.5px}th,td{padding:4px 5px}th{min-width:2.7em}td:first-child{min-width:5.4em}}
 """
 
 JS = """

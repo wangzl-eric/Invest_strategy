@@ -230,8 +230,8 @@ Interactive page, in Chinese: [`prior/prior.html`](prior/prior.html). Script and
 | rule that would judge it | asks | the parts give | chance to pass |
 |---|---|---|---|
 | **today's review, novel, 29 trials (as drafted)** | Sharpe 0.88 | 0.44 ± 0.10 | **under 0.1%** |
-| today's review, documented (DX131), 29 trials | Sharpe 0.70 | same | at most 0.4% |
-| today's review, documented, 13 trials | Sharpe 0.62 | same | at most 0.4% (4% before the 2022 check) |
+| the review with DX131's length rule (rule set 4, PR 287, not merged), documented, 29 trials | Sharpe 0.70 | same | at most 0.4% |
+| the same, documented, 13 trials | Sharpe 0.62 | same | at most 0.4% (4% before the 2022 check) |
 | one standard (proposal of G121), documented, 29 trials | alpha t 2.5 over equal weight, SPY and IEF | 0.8 | 0.8% |
 | rule A (DX117, its config PR not merged) | no loss in the 60/40's worst tenth of months | -0.5% a month | about 0 |
 
@@ -268,17 +268,28 @@ $x$ of 0.80, 0.33 and 0.28, and the book's Sharpe is $\sum_i x_i S_i$.
 - **The changes of section 3 in [`evidence_by_sleeve.md`](evidence_by_sleeve.md)** (TIPS into the rates sleeve, carry out)
   would read 0.37 by the same arithmetic. They rest on the evidence, not on a better number.
 
-**What can change the answer: years we have not looked at.** The idea can be checked on 1970 to 2005, about 35 years that
-include the rising rates of the 1970s, the bad time this book fears most. Read on PSR, DSR and length in the documented
-tier:
+**What can change the answer: years we have not looked at.** The idea can be checked on 1970 to 1992, 23 years that
+include the rising rates of the 1970s, the bad time this book fears most. The signal ledger, the EDAs and the studies were
+searched on 2026-12-13: none used a stock or a Treasury return from before 1993. Read on PSR, DSR and length in the
+documented tier:
 
-| true Sharpe | the older years alone, 1 trial counted | older and recent years pooled, 29 | the older years alone, 29 |
+| true Sharpe | 1970 to 1992 alone, 1 trial counted | pooled with the recent years, 29 | 1970 to 1992 alone, 29 |
 |---|---|---|---|
-| 0.3 | 69% | 26% | 9% |
-| 0.4 | 86% | 48% | 23% |
-| 0.5 | 95% | 71% | 44% |
+| 0.3 | 56% | 16% | 5% |
+| 0.4 | 74% | 31% | 12% |
+| 0.5 | 87% | 49% | 24% |
 
-Whether the count starts again on years nobody has looked at is the owner's to decide. Treasury yields from 1962, bills
+The review's own functions, run on 3,000 simulated samples of 23 years, say the same: 57%, 73% and 85% with one trial
+counted, 7%, 16% and 28% with 29 ([`check_untouched_years.py`](prior/check_untouched_years.py)).
+
+The years 1993 to 2005 are partly used. Three screens and the tail-hedge studies read SPY from 1993, other screens read
+country ETFs from 1996, the remaining stock ETFs from their listings and Treasury ETFs from 2002. No book of this kind was
+tried there, so those years can be shown beside the verdict but not called unseen. With them the sample is 35 years, and
+one counted trial passes 69%, 86% and 95% of the time. Crude futures were read from 1985 (the curve-sign replication), so
+the simpler book leaves crude out. The plan of IDEA-092 wants the 10-year Treasury from 1963 to 2002 and has not run: this
+book's design has to be fixed before that look.
+
+Whether the count starts again on unseen years is the owner's to decide. Treasury yields from 1962, bills
 from 1954, farm futures and silver from 1970, gold from 1975 and S&P 500 futures from 1982 are in the lake (the futures are
 signed off for weekly and monthly returns only). US stock returns before 1982 are not: the French library has them free
 (DX114). Credit, TIPS and emerging markets have no clean history there, so this would be a simpler book: stocks,
