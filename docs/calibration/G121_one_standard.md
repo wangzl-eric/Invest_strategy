@@ -66,7 +66,7 @@ EDA looks: 25 counted looks on 10 cards, without a verdict: IDEA-064 (2026-12-01
 
 The chance that at least one of N worthless ideas clears the luck check alone, and the Sharpe over cash that a book needs for it on 4,921 sessions.
 
-| trials counted | signal or switch (adjusted p 6.7%) | book, documented (DSR 0.80) | book, novel (DSR 0.95) and the length check | Sharpe needed: adjusted p | DSR 0.80 | DSR 0.95 |
+| trials counted | signal or switch (adjusted p 6.7%) | book, documented (DSR 0.80) | book, novel (DSR 0.95); before review set 4 the length check held every book here | Sharpe needed: adjusted p | DSR 0.80 | DSR 0.95 |
 |---|---|---|---|---|---|---|
 | 1 | 6.7% | 20.0% | 5.0% | 0.34 | 0.19 | 0.37 |
 | 3 | 6.6% | 11.7% | 1.6% | 0.45 | 0.39 | 0.58 |
@@ -97,64 +97,64 @@ Counted looks can lower the bar. The adjustment divides by the rank of the p-val
 | signal, today | 4 | 0.8% | 27.5% | 51.2% | 75.8% |
 | signal, today | 13 | 0.2% | 23.3% | 43.8% | 74.2% |
 | signal, today | 30 | 0.1% | 20.4% | 40.4% | 70.0% |
-| signal, one standard | 1 | 2.0% | 37.9% | 60.8% | 79.6% |
-| signal, one standard | 4 | 0.7% | 32.5% | 56.2% | 77.1% |
-| signal, one standard | 13 | 0.3% | 26.7% | 48.8% | 75.4% |
-| signal, one standard | 30 | 0.2% | 23.8% | 45.4% | 72.5% |
-| book, today (either tier) | 1 | 2.2% | 13.6% | 20.0% | 37.5% |
-| book, today (either tier) | 4 | 1.2% | 10.0% | 15.0% | 29.4% |
-| book, today (either tier) | 13 | 0.7% | 6.1% | 8.9% | 18.6% |
-| book, today (either tier) | 30 | 0.7% | 5.0% | 6.7% | 13.1% |
-| book, documented tier, length check follows it | 1 | 2.2% | 13.6% | 20.0% | 38.9% |
-| book, documented tier, length check follows it | 4 | 2.2% | 13.3% | 19.7% | 36.7% |
-| book, documented tier, length check follows it | 13 | 1.2% | 10.3% | 15.6% | 30.3% |
-| book, documented tier, length check follows it | 30 | 1.1% | 8.1% | 12.2% | 25.8% |
-| book, one standard | 1 | 5.9% | 26.1% | 43.3% | 69.7% |
-| book, one standard | 4 | 2.0% | 11.1% | 24.4% | 55.3% |
-| book, one standard | 13 | 0.8% | 3.9% | 13.9% | 41.4% |
-| book, one standard | 30 | 0.2% | 2.5% | 8.3% | 31.7% |
-| signal, one standard, 20% luck limit | 1 | 2.7% | 39.6% | 61.3% | 80.8% |
-| signal, one standard, 20% luck limit | 4 | 1.6% | 37.9% | 60.8% | 78.8% |
-| signal, one standard, 20% luck limit | 13 | 0.7% | 32.5% | 56.2% | 77.1% |
-| signal, one standard, 20% luck limit | 30 | 0.3% | 26.7% | 50.0% | 75.4% |
-| book, one standard, 20% luck limit | 1 | 5.9% | 26.1% | 43.3% | 69.7% |
-| book, one standard, 20% luck limit | 4 | 5.9% | 26.1% | 43.3% | 69.7% |
-| book, one standard, 20% luck limit | 13 | 1.9% | 10.8% | 23.6% | 54.4% |
-| book, one standard, 20% luck limit | 30 | 0.9% | 5.0% | 16.1% | 44.4% |
+| signal, one standard, novel | 1 | 2.0% | 37.9% | 60.8% | 79.6% |
+| signal, one standard, novel | 4 | 0.7% | 32.5% | 56.2% | 77.1% |
+| signal, one standard, novel | 13 | 0.3% | 26.7% | 48.8% | 75.4% |
+| signal, one standard, novel | 30 | 0.2% | 23.8% | 45.4% | 72.5% |
+| book, today, novel | 1 | 2.2% | 13.6% | 20.0% | 37.5% |
+| book, today, novel | 4 | 1.2% | 10.0% | 15.0% | 29.4% |
+| book, today, novel | 13 | 0.7% | 6.1% | 8.9% | 18.6% |
+| book, today, novel | 30 | 0.7% | 5.0% | 6.7% | 13.1% |
+| book, today, documented (review set 4, DX131) | 1 | 2.2% | 13.6% | 20.0% | 38.9% |
+| book, today, documented (review set 4, DX131) | 4 | 2.2% | 13.3% | 19.7% | 36.7% |
+| book, today, documented (review set 4, DX131) | 13 | 1.2% | 10.3% | 15.6% | 30.3% |
+| book, today, documented (review set 4, DX131) | 30 | 1.1% | 8.1% | 12.2% | 25.8% |
+| book, one standard, novel | 1 | 5.9% | 26.1% | 43.3% | 69.7% |
+| book, one standard, novel | 4 | 2.0% | 11.1% | 24.4% | 55.3% |
+| book, one standard, novel | 13 | 0.8% | 3.9% | 13.9% | 41.4% |
+| book, one standard, novel | 30 | 0.2% | 2.5% | 8.3% | 31.7% |
+| signal, one standard, documented | 1 | 2.7% | 39.6% | 61.3% | 80.8% |
+| signal, one standard, documented | 4 | 1.6% | 37.9% | 60.8% | 78.8% |
+| signal, one standard, documented | 13 | 0.7% | 32.5% | 56.2% | 77.1% |
+| signal, one standard, documented | 30 | 0.3% | 26.7% | 50.0% | 75.4% |
+| book, one standard, documented | 1 | 5.9% | 26.1% | 43.3% | 69.7% |
+| book, one standard, documented | 4 | 5.9% | 26.1% | 43.3% | 69.7% |
+| book, one standard, documented | 13 | 1.9% | 10.8% | 23.6% | 54.4% |
+| book, one standard, documented | 30 | 0.9% | 5.0% | 16.1% | 44.4% |
 
-The documented tier as coded (DSR 0.80, length check still at 95%) gives the same pass rates as the novel tier in every cell.
+Before review set 4 a documented book faced DSR 0.80 and a length check still at 95%. That gives the same pass rates as the novel tier in every cell: the tier had no effect.
 
 Switches. A coin is on or off by chance, in spells of about three months. A timer also steps out of some of the book's worst months and into some of its best. A shield steps out of some of its worst months and, by mistake, out of half as many of its best.
 
-| switch | own-part Sharpe | trials | today: worst months at the same volatility | one standard, claims a return | one standard, claims smaller losses |
-|---|---|---|---|---|---|
-| coin, on 50% of the time | -0.04 | 1 | 61.1% | 2.9% | 6.7% |
-| coin, on 50% of the time | -0.04 | 4 | 30.4% | 1.3% | 1.9% |
-| coin, on 50% of the time | -0.04 | 13 | 14.1% | 0.5% | 0.5% |
-| coin, on 75% of the time | -0.03 | 1 | 28.0% | 4.5% | 3.6% |
-| coin, on 75% of the time | -0.03 | 4 | 6.2% | 1.6% | 0.4% |
-| coin, on 75% of the time | -0.03 | 13 | 1.0% | 0.5% | 0.2% |
-| shield, skill 0.15 | 0.09 | 1 | 56.8% | 10.8% | 12.3% |
-| shield, skill 0.15 | 0.09 | 4 | 19.8% | 5.5% | 3.3% |
-| shield, skill 0.15 | 0.09 | 13 | 5.3% | 2.3% | 1.0% |
-| shield, skill 0.30 | 0.22 | 1 | 85.2% | 26.9% | 38.4% |
-| shield, skill 0.30 | 0.22 | 4 | 53.5% | 12.8% | 18.3% |
-| shield, skill 0.30 | 0.22 | 13 | 29.9% | 5.8% | 7.8% |
-| shield, skill 0.50 | 0.38 | 1 | 98.2% | 50.5% | 72.6% |
-| shield, skill 0.50 | 0.38 | 4 | 83.7% | 34.2% | 44.7% |
-| shield, skill 0.50 | 0.38 | 13 | 60.8% | 17.8% | 25.6% |
-| timer, skill 0.10 | 0.18 | 1 | 50.8% | 19.1% | 11.8% |
-| timer, skill 0.10 | 0.18 | 4 | 17.1% | 10.6% | 2.0% |
-| timer, skill 0.10 | 0.18 | 13 | 6.0% | 2.0% | 0.3% |
-| timer, skill 0.20 | 0.39 | 1 | 77.6% | 54.0% | 30.9% |
-| timer, skill 0.20 | 0.39 | 4 | 39.7% | 39.2% | 11.3% |
-| timer, skill 0.20 | 0.39 | 13 | 16.6% | 22.4% | 3.3% |
-| timer, skill 0.30 | 0.60 | 1 | 88.2% | 86.9% | 51.5% |
-| timer, skill 0.30 | 0.60 | 4 | 63.8% | 72.9% | 23.4% |
-| timer, skill 0.30 | 0.60 | 13 | 37.4% | 56.0% | 10.3% |
-| timer, skill 0.45 | 0.85 | 1 | 97.0% | 98.0% | 75.9% |
-| timer, skill 0.45 | 0.85 | 4 | 83.7% | 96.0% | 50.8% |
-| timer, skill 0.45 | 0.85 | 13 | 66.8% | 89.9% | 28.6% |
+| switch | own-part Sharpe | trials | today: worst months at the same volatility | one standard, claims a return, novel | the same, documented | one standard, claims smaller losses, novel | the same, documented |
+|---|---|---|---|---|---|---|---|
+| coin, on 50% of the time | -0.04 | 1 | 61.1% | 2.9% | 2.9% | 6.7% | 18.0% |
+| coin, on 50% of the time | -0.04 | 4 | 30.4% | 1.3% | 2.9% | 1.9% | 5.1% |
+| coin, on 50% of the time | -0.04 | 13 | 14.1% | 0.5% | 1.2% | 0.5% | 1.8% |
+| coin, on 75% of the time | -0.03 | 1 | 28.0% | 4.5% | 4.5% | 3.6% | 14.7% |
+| coin, on 75% of the time | -0.03 | 4 | 6.2% | 1.6% | 4.5% | 0.4% | 2.4% |
+| coin, on 75% of the time | -0.03 | 13 | 1.0% | 0.5% | 1.5% | 0.2% | 0.3% |
+| shield, skill 0.15 | 0.09 | 1 | 56.8% | 10.8% | 10.8% | 12.3% | 38.4% |
+| shield, skill 0.15 | 0.09 | 4 | 19.8% | 5.5% | 10.8% | 3.3% | 9.3% |
+| shield, skill 0.15 | 0.09 | 13 | 5.3% | 2.3% | 4.8% | 1.0% | 3.0% |
+| shield, skill 0.30 | 0.22 | 1 | 85.2% | 26.9% | 26.9% | 38.4% | 68.1% |
+| shield, skill 0.30 | 0.22 | 4 | 53.5% | 12.8% | 26.9% | 18.3% | 33.2% |
+| shield, skill 0.30 | 0.22 | 13 | 29.9% | 5.8% | 12.1% | 7.8% | 16.6% |
+| shield, skill 0.50 | 0.38 | 1 | 98.2% | 50.5% | 50.5% | 72.6% | 87.9% |
+| shield, skill 0.50 | 0.38 | 4 | 83.7% | 34.2% | 50.5% | 44.7% | 66.1% |
+| shield, skill 0.50 | 0.38 | 13 | 60.8% | 17.8% | 32.4% | 25.6% | 42.5% |
+| timer, skill 0.10 | 0.18 | 1 | 50.8% | 19.1% | 19.1% | 11.8% | 32.2% |
+| timer, skill 0.10 | 0.18 | 4 | 17.1% | 10.6% | 19.1% | 2.0% | 8.0% |
+| timer, skill 0.10 | 0.18 | 13 | 6.0% | 2.0% | 10.1% | 0.3% | 2.0% |
+| timer, skill 0.20 | 0.39 | 1 | 77.6% | 54.0% | 54.0% | 30.9% | 58.3% |
+| timer, skill 0.20 | 0.39 | 4 | 39.7% | 39.2% | 54.0% | 11.3% | 24.6% |
+| timer, skill 0.20 | 0.39 | 13 | 16.6% | 22.4% | 37.2% | 3.3% | 10.1% |
+| timer, skill 0.30 | 0.60 | 1 | 88.2% | 86.9% | 86.9% | 51.5% | 76.6% |
+| timer, skill 0.30 | 0.60 | 4 | 63.8% | 72.9% | 86.9% | 23.4% | 45.0% |
+| timer, skill 0.30 | 0.60 | 13 | 37.4% | 56.0% | 71.4% | 10.3% | 21.6% |
+| timer, skill 0.45 | 0.85 | 1 | 97.0% | 98.0% | 98.0% | 75.9% | 90.7% |
+| timer, skill 0.45 | 0.85 | 4 | 83.7% | 96.0% | 98.0% | 50.8% | 71.4% |
+| timer, skill 0.45 | 0.85 | 13 | 66.8% | 89.9% | 96.0% | 28.6% | 48.2% |
 
 Switches on a signal, judged on the gain in IC (UP-8, 600 worthless ones): 9.2% pass at 1 trial, 4.0% pass at 4 trials, 1.8% pass at 13 trials, 0.7% pass at 30 trials.
 
@@ -267,8 +267,8 @@ The recorded old book `d8cba4eb` (2005-09-01 to 2025-03-25, 4,921 sessions): Sha
 
 | rule | what stops it |
 |---|---|
-| today, novel tier | DSR 0.71 against 0.95; length; Sharpe after 2021 over before |
-| documented tier, length check follows it | DSR 0.71 against 0.80; Sharpe after 2021 over before |
+| today, novel | DSR 0.71 against 0.95; length; Sharpe after 2021 over before |
+| today, documented (review set 4, DX131) | DSR 0.71 against 0.80; length; Sharpe after 2021 over before |
 | rule A (DX117, not in force) | -0.41% a month over cash in the 60/40's worst months, at least 0 asked |
 | one standard, claims a return | alpha t 1.80 over SPY, IEF and equal weight; p x 10 trials = 0.36, at most 0.067 |
 | one standard, claims smaller losses | -0.13% a month against the 60/40 held at the book's beta (0.06), t -1.01 |
@@ -277,47 +277,60 @@ The alternative decides this reading. Against SPY and equal weight only, as the 
 
 Pass probability of a book that behaves like it, by true Sharpe over cash: 4,000 paths of 21-day blocks of its recorded days, all checks included.
 
-| true Sharpe | own-part Sharpe | trials | today, novel tier | documented tier, length check follows it | rule A, as G108 recommends it | one standard, claims a return | the same with a 20% luck limit (documented) | one standard, claims smaller losses | luck check alone, novel | luck check alone, documented |
+| true Sharpe | own-part Sharpe | trials | today, novel | today, documented (review set 4, DX131) | rule A, as G108 recommends it | one standard, novel | one standard, documented | one standard, novel, claims smaller losses | luck check alone, novel | luck check alone, documented |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0.21 (adds nothing) | 0.00 | 10 | 0.4% | 2.2% | 0.4% | 0.4% | 1.1% | 0.0% | 0.4% | 3.6% |
 | 0.21 (adds nothing) | 0.00 | 13 | 0.2% | 1.5% | 0.4% | 0.4% | 0.7% | 0.0% | 0.3% | 2.4% |
 | 0.21 (adds nothing) | 0.00 | 21 | 0.1% | 1.1% | 0.4% | 0.2% | 0.5% | 0.0% | 0.1% | 1.5% |
+| 0.21 (adds nothing) | 0.00 | 29 | 0.1% | 0.8% | 0.4% | 0.1% | 0.4% | 0.0% | 0.1% | 1.0% |
 | 0.30 | 0.12 | 10 | 1.2% | 6.3% | 0.6% | 1.8% | 4.4% | 0.0% | 1.5% | 9.6% |
 | 0.30 | 0.12 | 13 | 0.9% | 5.0% | 0.6% | 1.6% | 3.8% | 0.0% | 1.1% | 7.0% |
 | 0.30 | 0.12 | 21 | 0.4% | 2.9% | 0.6% | 0.7% | 2.4% | 0.0% | 0.5% | 4.1% |
+| 0.30 | 0.12 | 29 | 0.2% | 2.1% | 0.6% | 0.6% | 1.8% | 0.0% | 0.3% | 2.9% |
 | 0.40 | 0.25 | 10 | 3.4% | 14.5% | 1.1% | 6.5% | 12.4% | 0.1% | 4.4% | 19.3% |
 | 0.40 | 0.25 | 13 | 2.4% | 12.0% | 1.1% | 5.5% | 10.8% | 0.0% | 3.1% | 15.6% |
 | 0.40 | 0.25 | 21 | 1.4% | 8.5% | 1.1% | 4.2% | 8.4% | 0.0% | 1.7% | 11.0% |
+| 0.40 | 0.25 | 29 | 1.1% | 6.2% | 1.1% | 3.4% | 6.6% | 0.0% | 1.3% | 8.2% |
 | 0.50 | 0.37 | 10 | 9.1% | 25.2% | 1.7% | 16.6% | 25.4% | 0.1% | 11.2% | 32.9% |
 | 0.50 | 0.37 | 13 | 6.9% | 22.3% | 1.7% | 14.7% | 23.1% | 0.1% | 8.5% | 28.6% |
 | 0.50 | 0.37 | 21 | 4.3% | 16.9% | 1.7% | 11.7% | 19.1% | 0.0% | 5.3% | 21.4% |
+| 0.50 | 0.37 | 29 | 2.9% | 14.1% | 1.7% | 10.2% | 16.9% | 0.0% | 3.6% | 17.4% |
 | 0.60 | 0.50 | 10 | 18.0% | 41.3% | 2.5% | 31.1% | 42.7% | 0.2% | 21.7% | 52.7% |
 | 0.60 | 0.50 | 13 | 15.1% | 36.8% | 2.5% | 28.5% | 39.9% | 0.1% | 18.1% | 46.2% |
 | 0.60 | 0.50 | 21 | 10.8% | 28.8% | 2.5% | 24.2% | 35.1% | 0.1% | 12.8% | 35.4% |
+| 0.60 | 0.50 | 29 | 8.3% | 25.0% | 2.5% | 21.9% | 31.5% | 0.0% | 9.8% | 30.4% |
 | 0.70 | 0.62 | 10 | 30.1% | 56.3% | 3.3% | 48.6% | 57.3% | 0.3% | 35.6% | 71.0% |
 | 0.70 | 0.62 | 13 | 26.3% | 52.0% | 3.3% | 45.8% | 55.2% | 0.2% | 30.8% | 65.3% |
 | 0.70 | 0.62 | 21 | 20.1% | 45.0% | 3.3% | 41.6% | 51.6% | 0.1% | 23.5% | 55.2% |
+| 0.70 | 0.62 | 29 | 16.9% | 40.0% | 3.3% | 38.5% | 48.9% | 0.1% | 19.7% | 48.4% |
 | 0.80 | 0.75 | 10 | 46.2% | 68.4% | 4.4% | 61.3% | 66.6% | 0.4% | 55.2% | 85.0% |
 | 0.80 | 0.75 | 13 | 41.2% | 66.0% | 4.4% | 59.9% | 65.3% | 0.3% | 48.9% | 81.3% |
 | 0.80 | 0.75 | 21 | 32.6% | 59.8% | 4.4% | 57.0% | 63.0% | 0.2% | 38.1% | 73.2% |
+| 0.80 | 0.75 | 29 | 28.5% | 55.4% | 4.4% | 54.8% | 61.4% | 0.1% | 32.7% | 67.7% |
 | 1.00 | 1.00 | 10 | 73.3% | 82.5% | 7.1% | 73.4% | 73.9% | 0.9% | 85.8% | 97.0% |
 | 1.00 | 1.00 | 13 | 70.4% | 81.8% | 7.1% | 73.1% | 73.8% | 0.8% | 82.2% | 96.2% |
 | 1.00 | 1.00 | 21 | 64.5% | 79.8% | 7.1% | 72.5% | 73.5% | 0.4% | 74.6% | 93.5% |
+| 1.00 | 1.00 | 29 | 59.8% | 78.2% | 7.1% | 72.2% | 73.4% | 0.3% | 69.1% | 91.6% |
 
 The true Sharpe over cash such a book needs to reach each pre-trial line:
 
 | rule | trials | line at 20% | line at 10% |
 |---|---|---|---|
-| today, novel tier | 13 | 0.64 | 0.54 |
-| today, novel tier | 21 | 0.70 | 0.59 |
-| documented tier, length check follows it | 13 | 0.48 | 0.37 |
-| documented tier, length check follows it | 21 | 0.53 | 0.42 |
+| today, novel | 13 | 0.64 | 0.54 |
+| today, novel | 21 | 0.70 | 0.59 |
+| today, novel | 29 | 0.73 | 0.62 |
+| today, documented (review set 4, DX131) | 13 | 0.48 | 0.37 |
+| today, documented (review set 4, DX131) | 21 | 0.53 | 0.42 |
+| today, documented (review set 4, DX131) | 29 | 0.55 | 0.45 |
 | rule A, as G108 recommends it | 13 | not reached | not reached |
 | rule A, as G108 recommends it | 21 | not reached | not reached |
-| one standard, claims a return | 13 | 0.54 | 0.45 |
-| one standard, claims a return | 21 | 0.57 | 0.48 |
-| the same with a 20% luck limit (documented) | 13 | 0.47 | 0.39 |
-| the same with a 20% luck limit (documented) | 21 | 0.51 | 0.41 |
+| rule A, as G108 recommends it | 29 | not reached | not reached |
+| one standard, novel | 13 | 0.54 | 0.45 |
+| one standard, novel | 21 | 0.57 | 0.48 |
+| one standard, novel | 29 | 0.58 | 0.50 |
+| one standard, documented | 13 | 0.47 | 0.39 |
+| one standard, documented | 21 | 0.51 | 0.41 |
+| one standard, documented | 29 | 0.52 | 0.43 |
 
 ## 7. Noise: what it does at each step, and what helps
 
@@ -326,26 +339,27 @@ The case: a base book whose true Sharpe over cash is 0.5, own-part Sharpe 0.37, 
 | step | what noise does there | number |
 |---|---|---|
 | a look in the EDA | a real effect often does not show in the 16.3 training years | 44% chance of t 1.645 or more |
-| the pre-trial line | it reads the chance to pass, and noise keeps that chance low for a real book | 15% under the one standard, 7% today |
+| the pre-trial line | it reads the chance to pass, and noise keeps that chance low for a real book | today 22% documented, 7% novel; one standard 23% and 15% |
 | the one run | the measured Sharpe is the true one plus or minus luck | 0.11 to 0.93 on 19 of 20 paths |
-| the checks | a high bar keeps real books out, a low bar lets luck in | pass: real 14.7%, worthless 0.4% |
-| after a pass | the books that pass are the lucky draws | they measured 0.76 on average (today's rules: 0.91) and are worth 0.5 |
+| the checks | a high bar keeps real books out, a low bar lets luck in | one standard, documented: real 23.1%, worthless 0.7%; novel: 14.7% and 0.4% |
+| after a pass | the books that pass are the lucky draws | they measured 0.70 on average (one standard, documented), 0.76 (novel), and 0.77 and 0.91 under today's rules; the truth is 0.5 |
 
-What moves the chance to pass. Information lifts the real book and leaves the worthless one where it was. A lower bar lifts both. The pre-trial line moves neither: it decides which ideas get a run.
+What moves the chance to pass. Under the one standard more information lifts the real book and leaves the worthless one where it was. Under today's documented tier the worthless one rises too, because DSR counts plain market return as skill. A lower bar lifts both. The pre-trial line moves neither: it decides which ideas get a run.
 
-| change | sessions | trials | one standard: real book | worthless book | today: real book | worthless book | PSR, DSR and length alone |
-|---|---|---|---|---|---|---|---|
-| as it is | 4,921 | 13 | 14.7% | 0.4% | 6.9% | 0.2% | 8.5% |
-| 4 trials counted, not 13 | 4,921 | 4 | 23.8% | 0.8% | 20.8% | 1.4% | 26.6% |
-| 1 trial counted, not 13 | 4,921 | 1 | 36.6% | 3.2% | 46.3% | 7.3% | 74.0% |
-| twice the history, or a second independent market | 9,842 | 13 | 30.9% | 0.3% | 23.6% | 0.7% | 31.0% |
-| 43 years of history | 10,732 | 13 | 34.2% | 0.2% | 28.4% | 0.7% | 37.8% |
-| 1 more year, traded on paper | 5,173 | 13 | 15.4% | 0.3% | 7.3% | 0.2% | 8.9% |
-| 5 more years, traded on paper | 6,181 | 13 | 17.3% | 0.2% | 10.6% | 0.2% | 11.8% |
-| documented: a 20% luck limit | 4,921 | 13 | 23.1% | 0.7% | 22.3% | 1.5% | 8.5% |
-| a better book: true Sharpe 0.6 | 4,921 | 13 | 28.5% | 0.4% | 15.1% | 0.2% | 18.1% |
+| change | sessions | trials | today, novel: real | today, novel: worthless | today, documented (review set 4, DX131): real | today, documented (review set 4, DX131): worthless | one standard, novel: real | one standard, novel: worthless | one standard, documented: real | one standard, documented: worthless |
+|---|---|---|---|---|---|---|---|---|---|---|
+| as it is | 4,921 | 13 | 6.9% | 0.2% | 22.3% | 1.5% | 14.7% | 0.4% | 23.1% | 0.7% |
+| 29 trials counted, not 13 | 4,921 | 29 | 2.9% | 0.1% | 14.1% | 0.8% | 10.2% | 0.1% | 16.9% | 0.4% |
+| 4 trials counted, not 13 | 4,921 | 4 | 20.8% | 1.4% | 40.6% | 5.5% | 23.8% | 0.8% | 36.6% | 3.2% |
+| 1 trial counted, not 13 | 4,921 | 1 | 46.3% | 7.3% | 49.1% | 8.0% | 36.6% | 3.2% | 36.6% | 3.2% |
+| twice the history, or a second independent market | 9,842 | 13 | 23.6% | 0.7% | 48.2% | 4.1% | 30.9% | 0.3% | 41.9% | 0.9% |
+| 43 years of history | 10,732 | 13 | 28.4% | 0.7% | 51.9% | 4.2% | 34.2% | 0.2% | 44.2% | 0.8% |
+| 43 years of history and 29 trials counted | 10,732 | 29 | 17.9% | 0.2% | 41.7% | 1.8% | 27.0% | 0.1% | 37.1% | 0.3% |
+| 1 more year, traded on paper | 5,173 | 13 | 7.3% | 0.2% | 23.8% | 1.7% | 15.4% | 0.3% | 24.1% | 0.8% |
+| 5 more years, traded on paper | 6,181 | 13 | 10.6% | 0.2% | 33.2% | 2.2% | 17.3% | 0.2% | 27.6% | 0.8% |
+| a better book: true Sharpe 0.6 | 4,921 | 13 | 15.1% | 0.2% | 36.8% | 1.5% | 28.5% | 0.4% | 39.9% | 0.7% |
 
-The documented row reads the one standard with a 20% luck limit and today's rules with the length check following the tier. Years of data for an even chance under the one standard: 48 at 13 trials, 33 at 4, 20 at one.
+Years of data for an even chance under the one standard: novel 58 at 29 trials, 48 at 13, 33 at 4, 20 at one; documented 44 at 29 trials, 34 at 13, 20 at 4, 20 at one.
 
 Paper trading judged alone, one trial (a worthless book passes 5% of the time at any length):
 

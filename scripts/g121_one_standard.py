@@ -45,17 +45,17 @@ from core.paths import repo_root, shared_path
 OUT = repo_root() / "docs" / "calibration" / "G121_one_standard"
 TD = 252
 P_MAX = 0.067  # quick_screen.bh_adjusted_p_max
-P_DOC = 0.20  # 1 - DSR 0.80, the October tier for documented ideas, as a luck limit (variant)
+P_DOC = (
+    0.20  # 1 - DSR 0.80: the documented tier (kept by the owner, DX131) as a luck limit
+)
 ADD_T = 1.645  # gate_rules.screen set 3, time_series_spanning_min_tstat
 DD_TOL = 1.25  # proposed: the drawdown tolerance (section "losses" of the evidence)
 COUNTS = (1, 4, 13, 30)  # trials counted
 LINES = (0.20, 0.10)  # the pre-trial line before and since DX130 (2026-12-13)
 OLD_BOOK = "d8cba4eb"
-BOOK_TRIALS = (
-    10,
-    13,
-    21,
-)  # declared; with its component screens; with every trial of those families
+# the old book's own; the new book's draft; the config's written rule (own specs plus every test of
+# the parts' families); the draft plus the 16 component variants looked at in G120
+BOOK_TRIALS = (10, 13, 21, 29)
 REAL = 0.5  # the true Sharpe the noise section asks about
 LONG = 10732  # sessions the length check asks of the old base book (43 years)
 SEED = 20261213
@@ -109,9 +109,11 @@ def claim_bar(n: float, p_max: float = P_MAX) -> float:
     return max(luck_bar(n, p_max), ADD_T)
 
 
-def pass_probability(own_sharpe: float, years: float, n: float) -> float:
+def pass_probability(
+    own_sharpe: float, years: float, n: float, p_max: float = P_MAX
+) -> float:
     """One formula for every object: the chance that luck and adds are both cleared."""
-    return float(stats.norm.sf(claim_bar(n) - own_sharpe * np.sqrt(years)))
+    return float(stats.norm.sf(claim_bar(n, p_max) - own_sharpe * np.sqrt(years)))
 
 
 # ---------------------------------------------------------------------------
@@ -504,14 +506,14 @@ def gate_today(d: pd.DataFrame, n: int) -> pd.Series:
     return d.p_vol * n <= P_MAX
 
 
-def gate_one(d: pd.DataFrame, n: int) -> pd.Series:
+def gate_one(d: pd.DataFrame, n: int, p_max: float = P_MAX) -> pd.Series:
     """A gate that claims a return."""
-    return (d.t >= claim_bar(n)) & d.ahead2 & (d.dd <= DD_TOL)
+    return (d.t >= claim_bar(n, p_max)) & d.ahead2 & (d.dd <= DD_TOL)
 
 
-def gate_one_shield(d: pd.DataFrame, n: int) -> pd.Series:
+def gate_one_shield(d: pd.DataFrame, n: int, p_max: float = P_MAX) -> pd.Series:
     """A gate that claims smaller losses: worst months at the same average exposure, return not paid away."""
-    return (d.p_exposure * n <= P_MAX) & (d.t >= -1.0) & (d.dd <= DD_TOL)
+    return (d.p_exposure * n <= p_max) & (d.t >= -1.0) & (d.dd <= DD_TOL)
 
 
 def condition_ic_null() -> Dict[str, Any]:
@@ -552,6 +554,8 @@ def operating_points() -> Dict[str, Any]:
     add("gate_today", g, gate_today, "cell")
     add("gate_one", g, gate_one, "cell")
     add("gate_one_shield", g, gate_one_shield, "cell")
+    add("gate_one_doc", g, lambda d, n: gate_one(d, n, P_DOC), "cell")
+    add("gate_one_shield_doc", g, lambda d, n: gate_one_shield(d, n, P_DOC), "cell")
     out["gate_own"] = {k: float(x.own.mean()) for k, x in g.groupby("cell")}
 
     # One point per cell: the true own-part Sharpe (the cell's mean) and the share that passes
@@ -786,13 +790,13 @@ def _gate_reread(row: pd.Series, e: Dict[str, Any], draws: int = 0) -> Dict[str,
     return out
 
 
-def _judge(x: Dict[str, Any], n: int) -> Dict[str, Any]:
-    """The four questions on one re-read trial with ``n`` trials counted."""
+def _judge(x: Dict[str, Any], n: int, tier: str) -> Dict[str, Any]:
+    """The four questions on one re-read trial with ``n`` trials counted, at its declared tier."""
     out = {
         "count": n,
         "luck_documented": x["claim_p"] * n <= P_DOC,
         "p_times_trials": min(1.0, x["claim_p"] * n),
-        "luck": x["claim_p"] * n <= P_MAX,
+        "luck": x["claim_p"] * n <= (P_DOC if tier == "documented" else P_MAX),
         "adds": x["t"] >= (-1.0 if x["claim"] == "loses less" else ADD_T),
         "costs": x["ahead2"] > 0,
         "losses": None if x["dd_ratio"] is None else x["dd_ratio"] <= DD_TOL,
@@ -839,8 +843,10 @@ def recorded_trials_reread() -> List[Dict[str, Any]]:
             if gate
             else _signal_reread(r, e)
         )
-        row |= x | _judge(x, never_falls[i])
-        row["reading_declared_count"] = _judge(x, row["declared"])["reading"]
+        row |= x | _judge(x, never_falls[i], row["tier"])
+        row["reading_declared_count"] = _judge(x, row["declared"], row["tier"])[
+            "reading"
+        ]
         rows.append(row)
     return rows
 
@@ -989,6 +995,10 @@ RULE_KEYS = (
 )
 
 
+# today and the one standard, each for a novel and for a documented book
+BOTH_TIERS = ("today", "tier", "one", "one_doc")
+
+
 def book_paths(
     f: pd.DataFrame,
     drag: float,
@@ -1014,7 +1024,7 @@ def book_paths(
     split = sessions - after
     hits = {(s, t, k): 0 for s in grid for t in counts for k in RULE_KEYS}
     measured: List[float] = []
-    passed: Dict[str, List[float]] = {k: [] for k in ("today", "one")}
+    passed: Dict[str, List[float]] = {k: [] for k in BOTH_TIERS}
     for _ in range(paths):
         pick = (rng.integers(0, n, blocks)[:, None] + np.arange(block)).ravel()
         d = data[pick[:sessions] % n]
@@ -1108,13 +1118,12 @@ def noise(
     real book only; a lever that loosens the test lifts both.
     """
     own = next(r["own_sharpe"] for r in table if r["true_sharpe"] == REAL)
-    grid, counts = (nothing, REAL), (1, 4, 13)
+    grid, counts = (nothing, REAL), (1, 4, 13, 29)
     lengths = {
         "now": (n, after),
         "history_2x": (2 * n, after),
         "history_43y": (LONG, after),
         "forward_1y": (n + TD, after + TD),
-        "forward_2y": (n + 2 * TD, after + 2 * TD),
         "forward_5y": (n + 5 * TD, after + 5 * TD),
     }
     run = {
@@ -1122,37 +1131,29 @@ def noise(
         for k, (size, late) in lengths.items()
     }
 
-    def row(
-        key: str, length: str, t: int, old: str = "today", new: str = "one"
-    ) -> Dict:
+    def row(key: str, length: str, t: int) -> Dict[str, Any]:
         r = run[length]
-        return {
+        out: Dict[str, Any] = {
             "lever": key,
             "sessions": lengths[length][0],
             "trials": t,
-            "today": r[(REAL, t, old)],
-            "today_worthless": r[(nothing, t, old)],
-            "one": r[(REAL, t, new)],
-            "one_worthless": r[(nothing, t, new)],
-            "luck_alone": r[(REAL, t, "luck_today")],
         }
+        for k in BOTH_TIERS:
+            out[k], out[f"{k}_worthless"] = r[(REAL, t, k)], r[(nothing, t, k)]
+        return out
 
     better = next(r for r in table if r["true_sharpe"] == 0.6 and r["trials"] == 13)
     levers = [
         row("now", "now", 13),
+        row("trials_29", "now", 29),
         row("trials_4", "now", 4),
         row("trials_1", "now", 1),
         row("history_2x", "history_2x", 13),
         row("history_43y", "history_43y", 13),
+        row("history_43y_29", "history_43y", 29),
         row("forward_1y", "forward_1y", 13),
         row("forward_5y", "forward_5y", 13),
-        row("tier", "now", 13, "tier", "one_doc"),
-        dict(
-            row("better", "now", 13),
-            today=better["today"],
-            one=better["one"],
-            luck_alone=better["luck_today"],
-        ),
+        row("better", "now", 13) | {k: better[k] for k in BOTH_TIERS},
     ]
     years = n / TD
     return {
@@ -1162,10 +1163,10 @@ def noise(
         "look": float(stats.norm.sf(ADD_T - own * np.sqrt((n - after) / TD))),
         "look_years": (n - after) / TD,
         "years_for_even_chance": {
-            str(t): float((claim_bar(t) / own) ** 2) for t in counts
+            tier: {str(t): float((claim_bar(t, p) / own) ** 2) for t in counts}
+            for tier, p in (("novel", P_MAX), ("documented", P_DOC))
         },
         "levers": levers,
-        "forward_2y": row("forward_2y", "forward_2y", 13),
         "forward_alone": [
             {
                 "years": k,
@@ -1317,22 +1318,23 @@ CHECK_WORDS = {
 }
 LEVER_WORDS = {
     "now": "as it is",
+    "trials_29": "29 trials counted, not 13",
     "trials_4": "4 trials counted, not 13",
     "trials_1": "1 trial counted, not 13",
     "history_2x": "twice the history, or a second independent market",
     "history_43y": "43 years of history",
+    "history_43y_29": "43 years of history and 29 trials counted",
     "forward_1y": "1 more year, traded on paper",
     "forward_5y": "5 more years, traded on paper",
-    "tier": "documented: a 20% luck limit",
     "better": "a better book: true Sharpe 0.6",
 }
 BOOK_RULES = (
-    ("today", "today, novel tier"),
-    ("tier", "documented tier, length check follows it"),
+    ("today", "today, novel"),
+    ("tier", "today, documented (review set 4, DX131)"),
     ("rule_a", "rule A, as G108 recommends it"),
-    ("one", "one standard, claims a return"),
-    ("one_doc", "the same with a 20% luck limit (documented)"),
-    ("one_losses", "one standard, claims smaller losses"),
+    ("one", "one standard, novel"),
+    ("one_doc", "one standard, documented"),
+    ("one_losses", "one standard, novel, claims smaller losses"),
 )
 
 
@@ -1470,7 +1472,7 @@ def render(ev: Dict[str, Any]) -> str:
             "trials counted",
             "signal or switch (adjusted p 6.7%)",
             "book, documented (DSR 0.80)",
-            "book, novel (DSR 0.95) and the length check",
+            "book, novel (DSR 0.95); before review set 4 the length check held every book here",
             "Sharpe needed: adjusted p",
             "DSR 0.80",
             "DSR 0.95",
@@ -1535,12 +1537,12 @@ def render(ev: Dict[str, Any]) -> str:
     rows = []
     for label, key in (
         ("signal, today", "signal_today"),
-        ("signal, one standard", "signal_one"),
-        ("book, today (either tier)", "book_today"),
-        ("book, documented tier, length check follows it", "book_tier_length"),
-        ("book, one standard", "book_one"),
-        ("signal, one standard, 20% luck limit", "signal_one_doc"),
-        ("book, one standard, 20% luck limit", "book_one_doc"),
+        ("signal, one standard, novel", "signal_one"),
+        ("book, today, novel", "book_today"),
+        ("book, today, documented (review set 4, DX131)", "book_tier_length"),
+        ("book, one standard, novel", "book_one"),
+        ("signal, one standard, documented", "signal_one_doc"),
+        ("book, one standard, documented", "book_one_doc"),
     ):
         for n in COUNTS:
             rows.append(
@@ -1560,9 +1562,9 @@ def render(ev: Dict[str, Any]) -> str:
         for c in o["book_today"][str(n)]
     )
     L += [
-        "The documented tier as coded (DSR 0.80, length check still at 95%) gives "
+        "Before review set 4 a documented book faced DSR 0.80 and a length check still at 95%. That gives "
         + (
-            "the same pass rates as the novel tier in every cell."
+            "the same pass rates as the novel tier in every cell: the tier had no effect."
             if same
             else "other pass rates than the novel tier."
         ),
@@ -1585,7 +1587,13 @@ def render(ev: Dict[str, Any]) -> str:
                 [name, f"{own:.2f}", n]
                 + [
                     _pct(o[k][str(n)][cell][0], 1)
-                    for k in ("gate_today", "gate_one", "gate_one_shield")
+                    for k in (
+                        "gate_today",
+                        "gate_one",
+                        "gate_one_doc",
+                        "gate_one_shield",
+                        "gate_one_shield_doc",
+                    )
                 ]
             )
     L += _table(
@@ -1594,8 +1602,10 @@ def render(ev: Dict[str, Any]) -> str:
             "own-part Sharpe",
             "trials",
             "today: worst months at the same volatility",
-            "one standard, claims a return",
-            "one standard, claims smaller losses",
+            "one standard, claims a return, novel",
+            "the same, documented",
+            "one standard, claims smaller losses, novel",
+            "the same, documented",
         ],
         rows,
     )
@@ -1793,12 +1803,12 @@ def render(ev: Dict[str, Any]) -> str:
         ["rule", "what stops it"],
         [
             [
-                "today, novel tier",
+                "today, novel",
                 f"DSR {r0['dsr']:.2f} against 0.95; length; Sharpe after 2021 over before",
             ],
             [
-                "documented tier, length check follows it",
-                f"DSR {r0['dsr']:.2f} against 0.80; Sharpe after 2021 over before",
+                "today, documented (review set 4, DX131)",
+                f"DSR {r0['dsr']:.2f} against 0.80; length; Sharpe after 2021 over before",
             ],
             [
                 "rule A (DX117, not in force)",
@@ -1854,7 +1864,7 @@ def render(ev: Dict[str, Any]) -> str:
                 for line in LINES
             ]
             for k, w in BOOK_RULES[:5]
-            for t in (13, 21)
+            for t in BOOK_TRIALS[1:]
         ],
     )
     z = b["noise"]
@@ -1879,7 +1889,8 @@ def render(ev: Dict[str, Any]) -> str:
             [
                 "the pre-trial line",
                 "it reads the chance to pass, and noise keeps that chance low for a real book",
-                f"{_pct(now['one'])} under the one standard, {_pct(now['today'])} today",
+                f"today {_pct(now['tier'])} documented, {_pct(now['today'])} novel; one standard "
+                f"{_pct(now['one_doc'])} and {_pct(now['one'])}",
             ],
             [
                 "the one run",
@@ -1889,50 +1900,42 @@ def render(ev: Dict[str, Any]) -> str:
             [
                 "the checks",
                 "a high bar keeps real books out, a low bar lets luck in",
-                f"pass: real {_pct(now['one'], 1)}, worthless {_pct(now['one_worthless'], 1)}",
+                f"one standard, documented: real {_pct(now['one_doc'], 1)}, worthless "
+                f"{_pct(now['one_doc_worthless'], 1)}; novel: {_pct(now['one'], 1)} and {_pct(now['one_worthless'], 1)}",
             ],
             [
                 "after a pass",
                 "the books that pass are the lucky draws",
-                f"they measured {won['one']:.2f} on average (today's rules: {won['today']:.2f}) and are worth {z['true_sharpe']}",
+                f"they measured {won['one_doc']:.2f} on average (one standard, documented), {won['one']:.2f} (novel), "
+                f"and {won['tier']:.2f} and {won['today']:.2f} under today's rules; the truth is {z['true_sharpe']}",
             ],
         ],
     )
     L += [
-        "What moves the chance to pass. Information lifts the real book and leaves the worthless one where it was. A "
-        "lower bar lifts both. The pre-trial line moves neither: it decides which ideas get a run.",
+        "What moves the chance to pass. Under the one standard more information lifts the real book and leaves the "
+        "worthless one where it was. Under today's documented tier the worthless one rises too, because DSR counts plain "
+        "market return as skill. A lower bar lifts both. The pre-trial line moves neither: it decides which ideas get a "
+        "run.",
         "",
     ]
+    names = dict(BOOK_RULES)
     L += _table(
-        [
-            "change",
-            "sessions",
-            "trials",
-            "one standard: real book",
-            "worthless book",
-            "today: real book",
-            "worthless book",
-            "PSR, DSR and length alone",
-        ],
+        ["change", "sessions", "trials"]
+        + [f"{names[k]}: {w}" for k in BOTH_TIERS for w in ("real", "worthless")],
         [
             [LEVER_WORDS[r["lever"]], f"{r['sessions']:,}", r["trials"]]
-            + [
-                _pct(r[k], 1)
-                for k in (
-                    "one",
-                    "one_worthless",
-                    "today",
-                    "today_worthless",
-                    "luck_alone",
-                )
-            ]
+            + [_pct(r[k + w], 1) for k in BOTH_TIERS for w in ("", "_worthless")]
             for r in z["levers"]
         ],
     )
     L += [
-        "The documented row reads the one standard with a 20% luck limit and today's rules with the length check "
-        f"following the tier. Years of data for an even chance under the one standard: {half['13']:.0f} at 13 trials, "
-        f"{half['4']:.0f} at 4, {half['1']:.0f} at one.",
+        "Years of data for an even chance under the one standard: "
+        + "; ".join(
+            f"{tier} {half[tier]['29']:.0f} at 29 trials, {half[tier]['13']:.0f} at 13, "
+            f"{half[tier]['4']:.0f} at 4, {half[tier]['1']:.0f} at one"
+            for tier in ("novel", "documented")
+        )
+        + ".",
         "",
         "Paper trading judged alone, one trial (a worthless book passes 5% of the time at any length):",
         "",

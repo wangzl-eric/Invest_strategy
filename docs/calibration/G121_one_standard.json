@@ -2271,6 +2271,314 @@
     ]
    }
   },
+  "gate_one_doc": {
+   "1": {
+    "coin|0.5|0.0": [
+     0.029146,
+     1990
+    ],
+    "coin|0.75|0.0": [
+     0.045226,
+     1990
+    ],
+    "shield|0.75|0.15": [
+     0.10804,
+     398
+    ],
+    "shield|0.75|0.3": [
+     0.268844,
+     398
+    ],
+    "shield|0.75|0.5": [
+     0.505025,
+     398
+    ],
+    "timer|0.75|0.1": [
+     0.190955,
+     398
+    ],
+    "timer|0.75|0.2": [
+     0.540201,
+     398
+    ],
+    "timer|0.75|0.3": [
+     0.869347,
+     398
+    ],
+    "timer|0.75|0.45": [
+     0.979899,
+     398
+    ]
+   },
+   "4": {
+    "coin|0.5|0.0": [
+     0.029146,
+     1990
+    ],
+    "coin|0.75|0.0": [
+     0.045226,
+     1990
+    ],
+    "shield|0.75|0.15": [
+     0.10804,
+     398
+    ],
+    "shield|0.75|0.3": [
+     0.268844,
+     398
+    ],
+    "shield|0.75|0.5": [
+     0.505025,
+     398
+    ],
+    "timer|0.75|0.1": [
+     0.190955,
+     398
+    ],
+    "timer|0.75|0.2": [
+     0.540201,
+     398
+    ],
+    "timer|0.75|0.3": [
+     0.869347,
+     398
+    ],
+    "timer|0.75|0.45": [
+     0.979899,
+     398
+    ]
+   },
+   "13": {
+    "coin|0.5|0.0": [
+     0.011558,
+     1990
+    ],
+    "coin|0.75|0.0": [
+     0.014573,
+     1990
+    ],
+    "shield|0.75|0.15": [
+     0.047739,
+     398
+    ],
+    "shield|0.75|0.3": [
+     0.120603,
+     398
+    ],
+    "shield|0.75|0.5": [
+     0.324121,
+     398
+    ],
+    "timer|0.75|0.1": [
+     0.100503,
+     398
+    ],
+    "timer|0.75|0.2": [
+     0.371859,
+     398
+    ],
+    "timer|0.75|0.3": [
+     0.713568,
+     398
+    ],
+    "timer|0.75|0.45": [
+     0.959799,
+     398
+    ]
+   },
+   "30": {
+    "coin|0.5|0.0": [
+     0.00603,
+     1990
+    ],
+    "coin|0.75|0.0": [
+     0.005025,
+     1990
+    ],
+    "shield|0.75|0.15": [
+     0.030151,
+     398
+    ],
+    "shield|0.75|0.3": [
+     0.067839,
+     398
+    ],
+    "shield|0.75|0.5": [
+     0.211055,
+     398
+    ],
+    "timer|0.75|0.1": [
+     0.027638,
+     398
+    ],
+    "timer|0.75|0.2": [
+     0.246231,
+     398
+    ],
+    "timer|0.75|0.3": [
+     0.580402,
+     398
+    ],
+    "timer|0.75|0.45": [
+     0.934673,
+     398
+    ]
+   }
+  },
+  "gate_one_shield_doc": {
+   "1": {
+    "coin|0.5|0.0": [
+     0.179899,
+     1990
+    ],
+    "coin|0.75|0.0": [
+     0.146734,
+     1990
+    ],
+    "shield|0.75|0.15": [
+     0.384422,
+     398
+    ],
+    "shield|0.75|0.3": [
+     0.680905,
+     398
+    ],
+    "shield|0.75|0.5": [
+     0.879397,
+     398
+    ],
+    "timer|0.75|0.1": [
+     0.321608,
+     398
+    ],
+    "timer|0.75|0.2": [
+     0.582915,
+     398
+    ],
+    "timer|0.75|0.3": [
+     0.766332,
+     398
+    ],
+    "timer|0.75|0.45": [
+     0.907035,
+     398
+    ]
+   },
+   "4": {
+    "coin|0.5|0.0": [
+     0.050754,
+     1990
+    ],
+    "coin|0.75|0.0": [
+     0.024121,
+     1990
+    ],
+    "shield|0.75|0.15": [
+     0.092965,
+     398
+    ],
+    "shield|0.75|0.3": [
+     0.331658,
+     398
+    ],
+    "shield|0.75|0.5": [
+     0.660804,
+     398
+    ],
+    "timer|0.75|0.1": [
+     0.080402,
+     398
+    ],
+    "timer|0.75|0.2": [
+     0.246231,
+     398
+    ],
+    "timer|0.75|0.3": [
+     0.449749,
+     398
+    ],
+    "timer|0.75|0.45": [
+     0.713568,
+     398
+    ]
+   },
+   "13": {
+    "coin|0.5|0.0": [
+     0.017588,
+     1990
+    ],
+    "coin|0.75|0.0": [
+     0.002513,
+     1990
+    ],
+    "shield|0.75|0.15": [
+     0.030151,
+     398
+    ],
+    "shield|0.75|0.3": [
+     0.165829,
+     398
+    ],
+    "shield|0.75|0.5": [
+     0.424623,
+     398
+    ],
+    "timer|0.75|0.1": [
+     0.020101,
+     398
+    ],
+    "timer|0.75|0.2": [
+     0.100503,
+     398
+    ],
+    "timer|0.75|0.3": [
+     0.21608,
+     398
+    ],
+    "timer|0.75|0.45": [
+     0.482412,
+     398
+    ]
+   },
+   "30": {
+    "coin|0.5|0.0": [
+     0.007538,
+     1990
+    ],
+    "coin|0.75|0.0": [
+     0.001508,
+     1990
+    ],
+    "shield|0.75|0.15": [
+     0.015075,
+     398
+    ],
+    "shield|0.75|0.3": [
+     0.08794,
+     398
+    ],
+    "shield|0.75|0.5": [
+     0.298995,
+     398
+    ],
+    "timer|0.75|0.1": [
+     0.002513,
+     398
+    ],
+    "timer|0.75|0.2": [
+     0.045226,
+     398
+    ],
+    "timer|0.75|0.3": [
+     0.11809,
+     398
+    ],
+    "timer|0.75|0.45": [
+     0.324121,
+     398
+    ]
+   }
+  },
   "gate_own": {
    "coin|0.5|0.0": -0.042782,
    "coin|0.75|0.0": -0.028683,
@@ -4612,12 +4920,14 @@
    "p_times": {
     "10": 0.358204,
     "13": 0.465666,
-    "21": 0.752229
+    "21": 0.752229,
+    "29": 1.0
    },
    "p_saved_times": {
     "10": 0.03959,
     "13": 0.051467,
-    "21": 0.083139
+    "21": 0.083139,
+    "29": 0.114811
    },
    "ahead2": 0.004924,
    "sharpe2": 0.378327,
@@ -4683,6 +4993,20 @@
     "luck_tier": 0.01475
    },
    {
+    "true_sharpe": 0.205108,
+    "own_sharpe": 0.0,
+    "adds_nothing": true,
+    "trials": 29,
+    "today": 0.00075,
+    "tier": 0.00775,
+    "rule_a": 0.00375,
+    "one": 0.001,
+    "one_doc": 0.004,
+    "one_losses": 0.0,
+    "luck_today": 0.001,
+    "luck_tier": 0.00975
+   },
+   {
     "true_sharpe": 0.3,
     "own_sharpe": 0.11974,
     "adds_nothing": false,
@@ -4723,6 +5047,20 @@
     "one_losses": 0.0,
     "luck_today": 0.005,
     "luck_tier": 0.04125
+   },
+   {
+    "true_sharpe": 0.3,
+    "own_sharpe": 0.11974,
+    "adds_nothing": false,
+    "trials": 29,
+    "today": 0.0025,
+    "tier": 0.021,
+    "rule_a": 0.00625,
+    "one": 0.006,
+    "one_doc": 0.01775,
+    "one_losses": 0.0,
+    "luck_today": 0.003,
+    "luck_tier": 0.0295
    },
    {
     "true_sharpe": 0.4,
@@ -4767,6 +5105,20 @@
     "luck_tier": 0.11025
    },
    {
+    "true_sharpe": 0.4,
+    "own_sharpe": 0.245927,
+    "adds_nothing": false,
+    "trials": 29,
+    "today": 0.01075,
+    "tier": 0.06225,
+    "rule_a": 0.0105,
+    "one": 0.034,
+    "one_doc": 0.06625,
+    "one_losses": 0.0,
+    "luck_today": 0.013,
+    "luck_tier": 0.082
+   },
+   {
     "true_sharpe": 0.5,
     "own_sharpe": 0.372113,
     "adds_nothing": false,
@@ -4807,6 +5159,20 @@
     "one_losses": 0.00025,
     "luck_today": 0.05275,
     "luck_tier": 0.21375
+   },
+   {
+    "true_sharpe": 0.5,
+    "own_sharpe": 0.372113,
+    "adds_nothing": false,
+    "trials": 29,
+    "today": 0.02875,
+    "tier": 0.14125,
+    "rule_a": 0.017,
+    "one": 0.1015,
+    "one_doc": 0.16925,
+    "one_losses": 0.0,
+    "luck_today": 0.03575,
+    "luck_tier": 0.17425
    },
    {
     "true_sharpe": 0.6,
@@ -4851,6 +5217,20 @@
     "luck_tier": 0.35425
    },
    {
+    "true_sharpe": 0.6,
+    "own_sharpe": 0.4983,
+    "adds_nothing": false,
+    "trials": 29,
+    "today": 0.083,
+    "tier": 0.24975,
+    "rule_a": 0.025,
+    "one": 0.2195,
+    "one_doc": 0.31475,
+    "one_losses": 0.00025,
+    "luck_today": 0.098,
+    "luck_tier": 0.30375
+   },
+   {
     "true_sharpe": 0.7,
     "own_sharpe": 0.624486,
     "adds_nothing": false,
@@ -4891,6 +5271,20 @@
     "one_losses": 0.0005,
     "luck_today": 0.23525,
     "luck_tier": 0.552
+   },
+   {
+    "true_sharpe": 0.7,
+    "own_sharpe": 0.624486,
+    "adds_nothing": false,
+    "trials": 29,
+    "today": 0.1685,
+    "tier": 0.4,
+    "rule_a": 0.033,
+    "one": 0.3845,
+    "one_doc": 0.48925,
+    "one_losses": 0.0005,
+    "luck_today": 0.197,
+    "luck_tier": 0.48425
    },
    {
     "true_sharpe": 0.8,
@@ -4935,6 +5329,20 @@
     "luck_tier": 0.7315
    },
    {
+    "true_sharpe": 0.8,
+    "own_sharpe": 0.750672,
+    "adds_nothing": false,
+    "trials": 29,
+    "today": 0.28525,
+    "tier": 0.55425,
+    "rule_a": 0.044,
+    "one": 0.5475,
+    "one_doc": 0.61375,
+    "one_losses": 0.0005,
+    "luck_today": 0.327,
+    "luck_tier": 0.67675
+   },
+   {
     "true_sharpe": 1.0,
     "own_sharpe": 1.003045,
     "adds_nothing": false,
@@ -4975,6 +5383,20 @@
     "one_losses": 0.004,
     "luck_today": 0.746,
     "luck_tier": 0.93525
+   },
+   {
+    "true_sharpe": 1.0,
+    "own_sharpe": 1.003045,
+    "adds_nothing": false,
+    "trials": 29,
+    "today": 0.598,
+    "tier": 0.782,
+    "rule_a": 0.071,
+    "one": 0.7215,
+    "one_doc": 0.73375,
+    "one_losses": 0.00325,
+    "luck_today": 0.69125,
+    "luck_tier": 0.91625
    }
   ],
   "needed": {
@@ -5007,7 +5429,17 @@
    "one|21|0.20": 0.566267,
    "one|21|0.10": 0.477258,
    "one_doc|21|0.20": 0.505625,
-   "one_doc|21|0.10": 0.414953
+   "one_doc|21|0.10": 0.414953,
+   "today|29|0.20": 0.726981,
+   "today|29|0.10": 0.619883,
+   "tier|29|0.20": 0.554147,
+   "tier|29|0.10": 0.447785,
+   "rule_a|29|0.20": null,
+   "rule_a|29|0.10": null,
+   "one|29|0.20": 0.583475,
+   "one|29|0.10": 0.497778,
+   "one_doc|29|0.20": 0.521134,
+   "one_doc|29|0.10": 0.432767
   },
   "noise": {
    "true_sharpe": 0.5,
@@ -5017,15 +5449,26 @@
     "high": 0.9332,
     "when_passed": {
      "today": 0.907092,
-     "one": 0.755021
+     "tier": 0.768404,
+     "one": 0.755021,
+     "one_doc": 0.699729
     }
    },
    "look": 0.443598,
    "look_years": 16.31746,
    "years_for_even_chance": {
-    "1": 19.542576,
-    "4": 32.643185,
-    "13": 47.526671
+    "novel": {
+     "1": 19.542576,
+     "4": 32.643185,
+     "13": 47.526671,
+     "29": 57.935476
+    },
+    "documented": {
+     "1": 19.542576,
+     "4": 19.542576,
+     "13": 33.695769,
+     "29": 43.796581
+    }
    },
    "levers": [
     {
@@ -5034,9 +5477,25 @@
      "trials": 13,
      "today": 0.0685,
      "today_worthless": 0.00225,
+     "tier": 0.22325,
+     "tier_worthless": 0.01525,
      "one": 0.14725,
      "one_worthless": 0.0035,
-     "luck_alone": 0.0845
+     "one_doc": 0.23125,
+     "one_doc_worthless": 0.007
+    },
+    {
+     "lever": "trials_29",
+     "sessions": 4921,
+     "trials": 29,
+     "today": 0.02875,
+     "today_worthless": 0.00075,
+     "tier": 0.14125,
+     "tier_worthless": 0.00775,
+     "one": 0.1015,
+     "one_worthless": 0.001,
+     "one_doc": 0.16925,
+     "one_doc_worthless": 0.004
     },
     {
      "lever": "trials_4",
@@ -5044,9 +5503,12 @@
      "trials": 4,
      "today": 0.20775,
      "today_worthless": 0.0135,
+     "tier": 0.4065,
+     "tier_worthless": 0.0555,
      "one": 0.23825,
      "one_worthless": 0.0075,
-     "luck_alone": 0.26625
+     "one_doc": 0.36625,
+     "one_doc_worthless": 0.032
     },
     {
      "lever": "trials_1",
@@ -5054,9 +5516,12 @@
      "trials": 1,
      "today": 0.463,
      "today_worthless": 0.0735,
+     "tier": 0.4915,
+     "tier_worthless": 0.08,
      "one": 0.36625,
      "one_worthless": 0.032,
-     "luck_alone": 0.73975
+     "one_doc": 0.36625,
+     "one_doc_worthless": 0.032
     },
     {
      "lever": "history_2x",
@@ -5064,9 +5529,12 @@
      "trials": 13,
      "today": 0.23625,
      "today_worthless": 0.007,
+     "tier": 0.48225,
+     "tier_worthless": 0.041,
      "one": 0.30925,
      "one_worthless": 0.00275,
-     "luck_alone": 0.31025
+     "one_doc": 0.4195,
+     "one_doc_worthless": 0.0095
     },
     {
      "lever": "history_43y",
@@ -5074,9 +5542,25 @@
      "trials": 13,
      "today": 0.28425,
      "today_worthless": 0.0065,
+     "tier": 0.5195,
+     "tier_worthless": 0.04225,
      "one": 0.34225,
      "one_worthless": 0.002,
-     "luck_alone": 0.37775
+     "one_doc": 0.44225,
+     "one_doc_worthless": 0.00775
+    },
+    {
+     "lever": "history_43y_29",
+     "sessions": 10732,
+     "trials": 29,
+     "today": 0.17875,
+     "today_worthless": 0.002,
+     "tier": 0.41725,
+     "tier_worthless": 0.01775,
+     "one": 0.26975,
+     "one_worthless": 0.00075,
+     "one_doc": 0.37125,
+     "one_doc_worthless": 0.003
     },
     {
      "lever": "forward_1y",
@@ -5084,9 +5568,12 @@
      "trials": 13,
      "today": 0.07325,
      "today_worthless": 0.002,
+     "tier": 0.2385,
+     "tier_worthless": 0.01675,
      "one": 0.15375,
      "one_worthless": 0.003,
-     "luck_alone": 0.089
+     "one_doc": 0.2405,
+     "one_doc_worthless": 0.008
     },
     {
      "lever": "forward_5y",
@@ -5094,19 +5581,12 @@
      "trials": 13,
      "today": 0.10575,
      "today_worthless": 0.0025,
+     "tier": 0.3325,
+     "tier_worthless": 0.022,
      "one": 0.1735,
      "one_worthless": 0.002,
-     "luck_alone": 0.1185
-    },
-    {
-     "lever": "tier",
-     "sessions": 4921,
-     "trials": 13,
-     "today": 0.22325,
-     "today_worthless": 0.01525,
-     "one": 0.23125,
-     "one_worthless": 0.007,
-     "luck_alone": 0.0845
+     "one_doc": 0.276,
+     "one_doc_worthless": 0.008
     },
     {
      "lever": "better",
@@ -5114,21 +5594,14 @@
      "trials": 13,
      "today": 0.15075,
      "today_worthless": 0.00225,
+     "tier": 0.36775,
+     "tier_worthless": 0.01525,
      "one": 0.28475,
      "one_worthless": 0.0035,
-     "luck_alone": 0.1805
+     "one_doc": 0.399,
+     "one_doc_worthless": 0.007
     }
    ],
-   "forward_2y": {
-    "lever": "forward_2y",
-    "sessions": 5425,
-    "trials": 13,
-    "today": 0.0825,
-    "today_worthless": 0.00225,
-    "one": 0.15325,
-    "one_worthless": 0.00225,
-    "luck_alone": 0.10025
-   },
    "forward_alone": [
     {
      "years": 1,
