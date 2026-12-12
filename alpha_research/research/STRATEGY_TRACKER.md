@@ -1,7 +1,8 @@
 # Strategy Tracker
-# 2026-12-12: RF-TEAM G109/G113 (researcher afml-etf-meta, theme option-structure) — recorded strategies re-read on the owner's two scales (10% max drawdown, 10% volatility) from saved daily returns, one chart and table per scale; none of 36 book curves beats the same-days 60/40; no new backtest, no trial
+# 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
+# 2026-12-12: RF-TEAM G109/G113 (researcher afml-etf-meta, theme option-structure) — recorded strategies re-read on the owner's two scales (10% max drawdown, 10% volatility) from saved daily returns, one chart and table per scale; none of 36 book curves beats the same-days 60/40; no new backtest, no trial
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
 # 2026-12-12: RF-TEAM G105 (researcher ml-lit-basis, theme tail-hedge, owner exception DX112) — IDEA-086's recorded condition test run once: FAIL (+0.49%/month at matched vol in the 27 worst 60/40 months, t 1.47, BH p 0.154); reads, research pack, fail test; card screened-fail
@@ -3030,6 +3031,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
 - Status: COMPLETE
 
+### 2026-12-12 — RF-TEAM G102: IDEA-088 card and EDA, the option chain as a stress read (recommend close)
+- The owner's idea (theme option-structure): spot moves first and VIX after, so both are late; does the option chain move first? Card IDEA-088, role conditioner on the 60/40 and the base book; eight measures fixed in the plan before any data (ES skew, 30/90 vol ratio, put/call open interest and volume, OTM put volume share; OZB put/call open interest and volume, put skew), z against the trailing year, alarm at z >= 1.5.
+- Result, fall by fall: no measure alarmed before both the -5% spot alarm and the VIX alarm in most of the 10 SPY falls of 10%+ since 2010 (best 4 of 10, ES skew and 30/90 ratio) or before IEF's spot alarm and bond vol in most of the 10 IEF falls (best 5 of 10, a tie); randomly shifted alarms land at 3.5 to 5.2 of 10 (post hoc baseline). The VIX alarm itself came before a 5% SPY fall in 10 of 10 (median 43.5 sessions, by a window rule that flatters any frequent alarm). Skew and put/call measures carry hedging demand VIX does not (skew corr -0.04 with VIX; demand moves skew, corr 0.23, NW t 5.8), but it is not early: skew and put/call OI fall after the peak. The 30/90 ratio is the recorded VIX term gate in another form (corr 0.87 with VIX/VIX3M).
+- Power at the written prior 0.023 (18 crisis months, n_trials 8, d 0.10); no P7 look; the CME history is frozen at 2026-10-23, so a live run would need a paid feed. Recommendation close; the lead decides.
+- Lead decision (2026-12-12 01:10 SGT): close, no spec and no trial; written verbatim in eda.md section 8 and on the card. The card's status stays unvalidated, as for IDEA-085 to 087: the idea checker lets a conditioner card into graveyard only with a *role:* line saying it is still useful, and this one is not. The baseline return curve that REPORT_STYLE (DX113) asks of every result was added: the 60/40 and the base book (a re-read of the recorded run d8cba4eb), with drawdowns and a table; the idea itself has no curve, since it never reached a recorded test.
+- Files: knowledge/reports/IDEAS.md (IDEA-088 + reciprocal edges), alpha_research/research/themes/option-structure/theme.yaml, knowledge/studies/2026-12-12_eda_option_structure/ (plan, build_measures.py, checks.py, run_panels.py, eda.md, data, figures), knowledge/studies/INDEX.md
+- Status: COMPLETE
+
 ### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec
 - DX106 (lead default under DX104, 2026-12-11): a card with role risk from IDEA-063 on needs an EDA before its spec, as alpha and conditioner cards already do (DX42). Tightening only; method cards and other roles stay exempt.
 - The change: `eda_required` in knowledge/shared/eda/gate.py reads the roles from `EDA_ROLES` = alpha, conditioner, risk. It decides `eda check`, the spec-check skill's item 7 and `lead deliverable` at card (EDA plan), eda and spec (lead decision) level.
@@ -3884,6 +3893,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `docs/guides/backtest_output_reference.md`; `docs/plans/2026-12-01_research_team_design.md` (DX93); `CLAUDE.md`.
 - Status: COMPLETE when the PR merges
 
+### 2026-12-12 — RF-TEAM G109 and its correction G113: recorded strategies on two scales (researcher afml-etf-meta, theme option-structure)
+- What: every strategy book that saved daily returns, read again at a 10% max drawdown and at 10% volatility, each against a 60/40 and SPY on exactly its own days. No model re-run, no new backtest, no trial.
+- Correction (owner, 2026-12-12 19:27 SGT): the first version's chart was on the volatility scale and the table beside it on the drawdown scale. Each scale now has its own chart with its own table under it, and a source table gives each run's id, kind, date made and days read.
+- Result at the 10% max-drawdown line: none of 36 book curves (25 ML) beats its 60/40. Base book `rp_trend_book_v1` (run d8cba4eb) +1.8% a year over T-bills against +1.9%, a tie (Sharpe gap -0.08, 95% range -0.53 to +0.36); sector rotation +3.1% against +3.6%; every ML book under half of its 60/40. Of 28 recorded screens and gates, one gate (stock-bond correlation, 60/40 bond part) ends level, +2.0% each.
+- Wrong in the first version and fixed on the page: G52, G49 and G41 had saved daily returns; the Sharpe comparison for sector rotation used different dates; the base book peaks at 1.53 times capital at k 1.44, not 2.2; G55's models pick the direction, they are not gates; G55's returns are after costs.
+- Not on the page: IDEA-086's recorded test (joins when PR 275 merges); the episode review (the base book's is G114); a reading over one common window (2012-08 to 2021-12).
+- Files: `knowledge/studies/2026-12-12_two_scales_reread/` (`two_scales.py`, `report.md`, `study.yaml`, `data/`, `scale_10pct_max_drawdown.png`, `scale_10pct_volatility.png`), `knowledge/studies/INDEX.md`
+- Status: COMPLETE (IDEA-086 to add after PR 275)
+
 ### 2026-12-07 — RF-TEAM G70: measured ETF trading costs for the screen (researcher event-flows; build, no screen, no trial)
 - Why: G65 found IDEA-074 passes 0.01 at the screen's flat 5 bp one way and 0.57 at 1 bp; the lead
   (DX54) kept the spec off the trial list as written and asked for measured costs before taking the
@@ -4465,12 +4483,3 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md`; `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/{report.md, notebook.ipynb, failtest.json, failtest.md, report_assets/, reads/}`
 - Lead decision, 2026-12-12 01:10 SGT (verbatim, also on the card and PR 275): 「IDEA-086 判 FAIL 后关闭，状态 screened-fail，不保留为条件因子（同 beta 下输 0.68%/月，balanced_6040 这一族已两次 FAIL，新证据只能等新的危机月）」
 - Status: COMPLETE (screen level, `lead deliverable IDEA-086 --level screen` all ok)
-
-### 2026-12-12 — RF-TEAM G109 and its correction G113: recorded strategies on two scales (researcher afml-etf-meta, theme option-structure)
-- What: every strategy book that saved daily returns, read again at a 10% max drawdown and at 10% volatility, each against a 60/40 and SPY on exactly its own days. No model re-run, no new backtest, no trial.
-- Correction (owner, 2026-12-12 19:27 SGT): the first version's chart was on the volatility scale and the table beside it on the drawdown scale. Each scale now has its own chart with its own table under it, and a source table gives each run's id, kind, date made and days read.
-- Result at the 10% max-drawdown line: none of 36 book curves (25 ML) beats its 60/40. Base book `rp_trend_book_v1` (run d8cba4eb) +1.8% a year over T-bills against +1.9%, a tie (Sharpe gap -0.08, 95% range -0.53 to +0.36); sector rotation +3.1% against +3.6%; every ML book under half of its 60/40. Of 28 recorded screens and gates, one gate (stock-bond correlation, 60/40 bond part) ends level, +2.0% each.
-- Wrong in the first version and fixed on the page: G52, G49 and G41 had saved daily returns; the Sharpe comparison for sector rotation used different dates; the base book peaks at 1.53 times capital at k 1.44, not 2.2; G55's models pick the direction, they are not gates; G55's returns are after costs.
-- Not on the page: IDEA-086's recorded test (joins when PR 275 merges); the episode review (the base book's is G114); a reading over one common window (2012-08 to 2021-12).
-- Files: `knowledge/studies/2026-12-12_two_scales_reread/` (`two_scales.py`, `report.md`, `study.yaml`, `data/`, `scale_10pct_max_drawdown.png`, `scale_10pct_volatility.png`), `knowledge/studies/INDEX.md`
-- Status: COMPLETE (IDEA-086 to add after PR 275)
