@@ -888,13 +888,16 @@ def _pm_review_section(
         )
 
     verdict = (gates or {}).get("verdict", "?")
-    gate_pass = sum(
-        1 for g in (gates or {}).get("gates", {}).values() if g.get("passed")
-    )
-    gate_total = len((gates or {}).get("gates", {}))
+    all_gates = (gates or {}).get("gates", {})
+    # G108: a base book's set shows some gates without letting them decide
+    binding = [g for g in all_gates.values() if g.get("binding", True)]
+    gate_pass = sum(1 for g in binding if g.get("passed"))
+    shown = len(all_gates) - len(binding)
     obs.append(
         f"**Gate verdict.** Pre-committed promotion gates: **{verdict}** "
-        f"({gate_pass}/{gate_total} passed). Promotion to paper remains a human decision."
+        f"({gate_pass}/{len(binding)} passed"
+        f"{f', {shown} more reported only' if shown else ''}). "
+        "Promotion to paper remains a human decision."
     )
 
     L = [

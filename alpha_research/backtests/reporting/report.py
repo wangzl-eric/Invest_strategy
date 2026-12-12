@@ -170,6 +170,12 @@ def _chart_return_hist(returns: pd.Series, var95: Optional[float], path: Path) -
 # ---------------------------------------------------------------------------
 
 
+def check_mark(row: Dict[str, Any], ok: bool) -> str:
+    """The pass mark of a gate or a kill; a base book's reported-only check says so (G108)."""
+    mark = "✅" if ok else "❌"
+    return mark if row.get("binding", True) else f"{mark} (reported only)"
+
+
 def _gates_table(gates: Dict[str, Any]) -> List[str]:
     g = gates.get("gates", {})
     if not g:
@@ -179,7 +185,7 @@ def _gates_table(gates: Dict[str, Any]) -> List[str]:
         val = gg.get("value")
         val_s = _num(val) if isinstance(val, (int, float)) else str(val)
         lines.append(
-            f"| {name} | {val_s} | {gg.get('threshold')} | {'✅' if gg.get('passed') else '❌'} |"
+            f"| {name} | {val_s} | {gg.get('threshold')} | {check_mark(gg, bool(gg.get('passed')))} |"
         )
     return lines
 

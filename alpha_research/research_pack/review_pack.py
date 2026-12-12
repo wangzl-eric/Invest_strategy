@@ -152,6 +152,10 @@ def replay_review(run_id: str, manifest=None) -> ReviewReplay:
         drawdown=P.replay_drawdown(
             manifest, config, weights, primary, up, data["prices"], engine_kw
         ),
+        # G108: None unless the manifest is a base book
+        book_rule=P.review_book_rule(
+            manifest, config, primary, data["prices"], data["rf_daily"]
+        ),
     )
     return ReviewReplay(
         run_id,
@@ -192,12 +196,18 @@ KILL_RULE_KEYS = (
 
 def gate_table(gates: Dict[str, Any]) -> Dict[str, Any]:
     """What must match between a replay and the recorded run: every gate and kill."""
+
+    def binding(row: Dict[str, Any]) -> Dict[str, Any]:
+        # G108: only a check a base-book rule set reports without binding carries it
+        return {"binding": row["binding"]} if "binding" in row else {}
+
     return {
         "gates": {
             k: {
                 "passed": g.get("passed"),
                 "value": g.get("value"),
                 "threshold": g.get("threshold"),
+                **binding(g),
             }
             for k, g in gates["gates"].items()
         },
@@ -208,6 +218,7 @@ def gate_table(gates: Dict[str, Any]) -> Dict[str, Any]:
                 "threshold": g.get("threshold"),
                 # UP-26: what a later rule set's drawdown kill read (absent under set 1)
                 **{x: g[x] for x in KILL_RULE_KEYS if x in g},
+                **binding(g),
             }
             for k, g in gates.get("kills", {}).items()
         },
@@ -527,6 +538,24 @@ VERDICT_RULES = VERDICT.replace(
 )
 assert VERDICT_RULES != VERDICT
 
+# G108: a base book also rebuilds what rule A reads, from the replayed stream.
+VERDICT_BOOK = VERDICT_RULES.replace(
+    """                                                    universe_prices, prices, engine_kw))
+""",
+    """                                                    universe_prices, prices, engine_kw),
+                         # G108: rule A, the base book against the 60/40 over the same days
+                         book_rule=P.review_book_rule(manifest, config, primary, prices, rf_daily))
+""",
+)
+assert VERDICT_BOOK != VERDICT_RULES
+
+
+def verdict_cell(manifest) -> str:
+    """The notebook's gate cell for this manifest's rule set."""
+    if getattr(manifest, "base_book", False):
+        return VERDICT_BOOK
+    return VERDICT if getattr(manifest, "gate_rules", 1) == 1 else VERDICT_RULES
+
 
 def review_notebook(snapshot_rel: str, run_id: str, manifest, recorded: Dict[str, Any]):
     from nbformat.v4 import new_code_cell, new_markdown_cell
@@ -560,9 +589,7 @@ def review_notebook(snapshot_rel: str, run_id: str, manifest, recorded: Dict[str
         new_markdown_cell("## 4 · Rigor battery"),
         new_code_cell(BATTERY),
         new_markdown_cell("## 5 · Gates and verdict"),
-        new_code_cell(
-            VERDICT if getattr(manifest, "gate_rules", 1) == 1 else VERDICT_RULES
-        ),
+        new_code_cell(verdict_cell(manifest)),
         new_markdown_cell(nbk.EXPLORE),
         new_code_cell(nbk.EXPLORE_START),
     ]
@@ -599,8 +626,14 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
         _save_png,
         thesis_section,
     )
+    from alpha_research.review.book_rule import book_rule_lines
     from alpha_research.review.pipeline import drawdown_rule_lines
 
+    def verdict_mark(row: Dict[str, Any], key: str) -> str:
+        shown = "" if row.get("binding", True) else " (reported only)"  # G108
+        return _f(row[key]) + shown
+
+    book_rule = review_run_dir(run_id) / "book_rule.json"  # G108: a base book only
     rec = store.manifest()
     fp = rec["fingerprint"]
     b = store.get("04_eval", "battery")
@@ -683,14 +716,22 @@ def review_report(manifest, run_id: str, store: StageStore, *, out_dir: Path) ->
         "| gate | value | threshold | passed |",
         "|---|---|---|---|",
         *[
-            f"| {k} | {_f(x['value'])} | {_f(x.get('threshold'))} | {_f(x['passed'])} |"
+            f"| {k} | {_f(x['value'])} | {_f(x.get('threshold'))} | {verdict_mark(x, 'passed')} |"
             for k, x in g["gates"].items()
         ],
+        *(
+            book_rule_lines(
+                json.loads(book_rule.read_text()),
+                _read(review_run_dir(run_id), "gates.json")["gates"],
+            )
+            if book_rule.exists()
+            else []
+        ),
         "",
         "| kill threshold | value | threshold | breached |",
         "|---|---|---|---|",
         *[
-            f"| {k} | {_f(x['value'])} | {_f(x.get('threshold'))} | {_f(x['breached'])} |"
+            f"| {k} | {_f(x['value'])} | {_f(x.get('threshold'))} | {verdict_mark(x, 'breached')} |"
             for k, x in g["kills"].items()
         ],
         # UP-26: how a later rule set judged the drawdown (nothing under rule set 1)

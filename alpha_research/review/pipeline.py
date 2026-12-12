@@ -24,6 +24,8 @@ Artifact set per run (under ``data/backtest_runs/<run_id>/``):
                             windows (UP-23, DX43); the crisis table is also in performance.json
     sensitivity.json        cost (1x/2x/3x) and parameter (+/-20/40%) grids
     correlations.json       pairwise correlation vs active pool strategies
+    book_rule.json / book_rule_streams.parquet  a base book only (G108, DX117): what rule A
+                            read against the 60/40, and the daily streams it read it from
     gates.json              promotion-gate evaluation
     verdict.md              human-readable verdict summary
     review.json / review.md / quantstats_report.html  (reporting layer)
@@ -58,7 +60,7 @@ from alpha_research.backtests.reporting.performance import (
 from alpha_research.backtests.reporting.professional_report import (
     render_professional_report,
 )
-from alpha_research.backtests.reporting.report import render_backtest_report
+from alpha_research.backtests.reporting.report import check_mark, render_backtest_report
 from alpha_research.backtests.reporting.review import (
     ReviewConfig,
     build_review_bundle_from_run,
@@ -86,6 +88,12 @@ from alpha_research.factory.config import (
 )
 from alpha_research.pool.registry import PoolRegistry
 from alpha_research.quant_data.qc import run_price_qc
+from alpha_research.review.book_rule import (
+    book_rule_gates,
+    book_rule_input,
+    book_rule_lines,
+    book_rule_streams,
+)
 from alpha_research.review.diagnostics import load_extra_prices, review_diagnostics
 from alpha_research.review.drawdown import drawdown_input, relative_drawdown_kill
 from alpha_research.review.engine import (
@@ -623,6 +631,40 @@ def _pool_correlations(
     }
 
 
+def manifest_review_rules(
+    manifest: StrategyManifest, config: FactoryConfig
+) -> ReviewRules:
+    """The review rule set this manifest is judged under (its ``gate_rules``).
+
+    A base book and a base-book rule set go together (G108, DX117): either one without
+    the other is refused, so a strategy cannot reach the book rule, nor a base book an
+    ordinary set. A base book also declares the rule's reference mix as its
+    ``benchmark_portfolio``, which loads the mix's prices with the book's data.
+    """
+    rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
+    base_book = bool(getattr(manifest, "base_book", False))
+    if base_book != (rules.applies_to == "base_book"):
+        raise ValueError(
+            f"{manifest.strategy_id}: review rule set {rules.version} judges a "
+            f"{rules.applies_to}, and this manifest is "
+            f"{'a base book' if base_book else 'not a base book'}. `base_book: true` goes "
+            "with the set factory_config names in gate_rules.review.current_base_book"
+        )
+    if rules.book_rule is not None:
+        declared = manifest.benchmark_portfolio or {}
+        if declared != rules.book_rule.reference:
+            raise ValueError(
+                f"{manifest.strategy_id}: a base book declares the rule's reference as its "
+                f"benchmark_portfolio: {rules.book_rule.reference}, got {declared or None}"
+            )
+    return rules
+
+
+def _binds(row: Dict[str, Any]) -> bool:
+    """False for a check a base-book rule set shows without letting it decide."""
+    return bool(row.get("binding", True))
+
+
 def _evaluate_gates(
     manifest: StrategyManifest,
     battery: Dict[str, Any],
@@ -633,6 +675,7 @@ def _evaluate_gates(
     spanning: Optional[Dict[str, Any]] = None,
     paper: Optional[Dict[str, Any]] = None,
     drawdown: Optional[Dict[str, Any]] = None,
+    book_rule: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Candidate->paper gates + kill thresholds, from factory_config.yaml.
 
@@ -646,9 +689,13 @@ def _evaluate_gates(
     (``gate_rules``, UP-26). Set 1 is what it always was; under a later set the
     drawdown kill may read ``drawdown`` (``review_drawdown``: the book against its
     reference), and the result carries ``gate_rules``.
+
+    A base-book set (G108, DX117) adds the four lines of rule A, read off ``book_rule``
+    (``review_book_rule``; without it they fail), and marks the checks it only reports
+    ``binding: False``: they keep their value and pass mark and do not enter the verdict.
     """
     config = config or load_factory_config()
-    rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
+    rules = manifest_review_rules(manifest, config)
     thr = config.effective_gates(manifest.promotion_rules, manifest.evidence_tier)
     gates: Dict[str, Any] = {}
 
@@ -704,6 +751,9 @@ def _evaluate_gates(
             "note": "" if spanning.get("available") else spanning.get("reason", ""),
         }
 
+    if rules.book_rule is not None:
+        gates.update(book_rule_gates(rules.book_rule, book_rule))
+
     kills = _kill_checks(
         config.kill_thresholds(),
         battery,
@@ -713,8 +763,11 @@ def _evaluate_gates(
         rules=rules,
         drawdown=drawdown,
     )
-    all_passed = all(g["passed"] for g in gates.values())
-    if any(k["breached"] for k in kills.values()):
+    for name in rules.reported_only:
+        if name in gates or name in kills:
+            (gates if name in gates else kills)[name]["binding"] = False
+    all_passed = all(g["passed"] for g in gates.values() if _binds(g))
+    if any(k["breached"] for k in kills.values() if _binds(k)):
         verdict = "KILL"
     else:
         verdict = "PASS" if all_passed else "REVISE"
@@ -843,7 +896,7 @@ def review_drawdown(
     the configured reference over the same days: the equal-weight baseline of its own
     universe (same engine, costs and rebalance) or the manifest benchmark, buy & hold.
     """
-    rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
+    rules = manifest_review_rules(manifest, config)
     limit = config.kill_thresholds().get("max_drawdown_limit")
     if rules.drawdown_rule != "relative_long_only" or limit is None:
         return None
@@ -877,7 +930,7 @@ def replay_drawdown(
     engine_kw,
 ) -> Optional[Dict[str, Any]]:
     """``review_drawdown`` for a replay: rebuilds the baseline and benchmark as the run did."""
-    rules = config.review_rules(int(getattr(manifest, "gate_rules", 1) or 1))
+    rules = manifest_review_rules(manifest, config)
     if rules.drawdown_rule != "relative_long_only":
         return None
     baseline = equal_weight_baseline(
@@ -891,6 +944,34 @@ def replay_drawdown(
     return review_drawdown(
         manifest, config, weights, primary, baseline, benchmark_returns
     )
+
+
+def review_book_streams(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    primary: BacktestResult,
+    prices: pd.DataFrame,
+    rf_daily: Optional[pd.Series],
+) -> Optional[pd.DataFrame]:
+    """The daily streams rule A reads for a base book (G108, DX117); None for any other."""
+    rule = manifest_review_rules(manifest, config).book_rule
+    if rule is None:
+        return None
+    return book_rule_streams(primary.daily_returns, prices, rf_daily, rule)
+
+
+def review_book_rule(
+    manifest: StrategyManifest,
+    config: FactoryConfig,
+    primary: BacktestResult,
+    prices: pd.DataFrame,
+    rf_daily: Optional[pd.Series],
+) -> Optional[Dict[str, Any]]:
+    """What rule A reads for a base book, in a run and in its replay; None for any other."""
+    streams = review_book_streams(manifest, config, primary, prices, rf_daily)
+    if streams is None:
+        return None
+    return book_rule_input(streams, manifest_review_rules(manifest, config).book_rule)
 
 
 def drawdown_rule_lines(row: Dict[str, Any]) -> List[str]:
@@ -924,13 +1005,16 @@ def require_current_review_rules(
 
     A spec with a recorded run keeps the rule set it declared (its hash would change
     otherwise), so its later runs, the final run included, are judged as pre-committed.
+    A base book has its own current set (G108, DX117).
     """
-    current = config.review_rules_version()
+    base_book = bool(getattr(manifest, "base_book", False))
+    key = "current_base_book" if base_book else "current"
+    current = config.review_rules_version(base_book=base_book)
     if is_new_spec and manifest.gate_rules != current:
         raise ValueError(
             f"{manifest.strategy_id} declares review rule set {manifest.gate_rules}, but a "
             f"new spec is judged under rule set {current} (factory_config "
-            f"gate_rules.review.current): set `gate_rules: {current}` in the manifest. An "
+            f"gate_rules.review.{key}): set `gate_rules: {current}` in the manifest. An "
             "earlier rule set is for the runs of a spec first reviewed under it"
         )
 
@@ -1131,6 +1215,7 @@ def _verdict_markdown(
     gate_result: Dict[str, Any],
     trial: Optional[Dict[str, Any]] = None,
     replay: Optional[Dict[str, Any]] = None,
+    book_rule: Optional[Dict[str, Any]] = None,
 ) -> str:
     trial = trial or {}
     n_decl = trial.get("n_trials_declared", manifest.n_trials)
@@ -1184,9 +1269,9 @@ def _verdict_markdown(
         value = g["value"]
         value_s = f"{value:.3f}" if isinstance(value, float) else str(value)
         lines.append(
-            f"| {name} | {value_s} | {g['threshold']} | "
-            f"{'✅' if g['passed'] else '❌'} |"
+            f"| {name} | {value_s} | {g['threshold']} | {check_mark(g, g['passed'])} |"
         )
+    lines += book_rule_lines(book_rule, gate_result["gates"])
     kills = gate_result.get("kills") or {}
     if kills:
         lines += [
@@ -1199,7 +1284,7 @@ def _verdict_markdown(
         for name, k in kills.items():
             lines.append(
                 f"| {name} | {k['value']:.3f} | {k['threshold']} | "
-                f"{'❌' if k['breached'] else '✅'} |"
+                f"{check_mark(k, not k['breached'])} |"
             )
         lines += drawdown_rule_lines(kills.get("max_drawdown") or {})
     if gate_result.get("provisional_reason"):
@@ -1471,6 +1556,7 @@ def run_review(
         "n_trials_effective": manifest.n_trials,
     }
     config = factory_config or load_factory_config()
+    manifest_review_rules(manifest, config)  # refuse a mismatched set before any work
     if use_ledger:
         try:
             trial = ledger.plan_trial(hypothesis_id, spec_hash, manifest.n_trials)
@@ -1720,6 +1806,7 @@ def run_review(
     drawdown = review_drawdown(
         manifest, config, weights, primary, baseline, benchmark_returns
     )
+    book_rule = review_book_rule(manifest, config, primary, prices, rf_daily)
     gate_result = _evaluate_gates(
         manifest,
         battery,
@@ -1730,6 +1817,7 @@ def run_review(
         spanning=spanning,
         paper=main_table["kill_input"],
         drawdown=drawdown,
+        book_rule=book_rule,
     )
     if final:
         gate_result = _apply_embargo_check(
@@ -1851,6 +1939,10 @@ def run_review(
             saved = reference.reindex(primary.daily_returns.index).to_frame("returns")
             saved.attrs = {}
             saved.to_parquet(run_dir / "drawdown_reference.parquet", engine="pyarrow")
+    if book_rule is not None:  # G108: a base book only
+        run_manager.save_json_artifact(run_id, "book_rule.json", book_rule)
+        streams = review_book_streams(manifest, config, primary, prices, rf_daily)
+        streams.to_parquet(run_dir / "book_rule_streams.parquet", engine="pyarrow")
     run_manager.save_json_artifact(run_id, "gates.json", gate_result)
     run_manager.save_json_artifact(
         run_id,
@@ -1871,7 +1963,14 @@ def run_review(
         },
     )
     verdict_md = _verdict_markdown(
-        manifest, run_id, metrics, baseline.metrics, gate_result, trial, replay
+        manifest,
+        run_id,
+        metrics,
+        baseline.metrics,
+        gate_result,
+        trial,
+        replay,
+        book_rule=book_rule,
     )
     run_manager.save_text_artifact(run_id, "verdict.md", verdict_md)
     timer.lap("artifacts")
@@ -1895,7 +1994,10 @@ def run_review(
         run_id=run_id,
         review_config=review_config,
         benchmark_returns=benchmark_returns,
-        gate_summary={k: g["passed"] for k, g in gate_result["gates"].items()},
+        gate_summary={
+            k: g["passed"] if _binds(g) else f"{g['passed']} (reported only)"
+            for k, g in gate_result["gates"].items()
+        },
         residual_risks=[w.message for w in qc_report.warnings],
         title=manifest.name,
     )

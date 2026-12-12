@@ -33,6 +33,7 @@ from alpha_research.backtests.strategies.manifest import StrategyManifest
 from alpha_research.factory.config import (
     REVIEW_RULES_V1,
     SCREEN_RULES_V1,
+    BookRule,
     FactoryConfigError,
     ReviewRules,
     ScreenRules,
@@ -128,8 +129,26 @@ PINNED_REVIEW_SETS: dict = {
         "max_excess_drawdown": -0.10,
     }
 }
+PINNED_REVIEW_SETS[
+    3
+] = {  # G108, owner decision DX117 (2026-12-12): a base book, rule A
+    **PINNED_REVIEW_SETS[2],
+    "applies_to": "base_book",
+    "reported_only": ("dsr", "minbtl"),
+    "book_rule": BookRule(
+        reference={"SPY": 0.60, "IEF": 0.40},
+        sharpe_shortfall_max_se=1.0,
+        drawdown_excess_max=0.0,
+        worst_month_share=0.10,
+        worst_month_return_min=0.0,
+        worst_month_return="total",
+        spy_beta_max=0.30,
+        spy_beta_at="as_run",
+    ),
+}
 # The set a new screen spec / a new review spec must declare. Moving it is the owner's.
 PINNED_CURRENT = {"screen": 3, "review": 2}  # screen 3: DX95 (2026-12-07)
+PINNED_CURRENT_BASE_BOOK = 3  # what a new base book declares (DX117)
 
 SCREEN_SET_2 = {
     "time_series_baseline_rule": "spanning_only",
@@ -297,6 +316,7 @@ class TestRuleSetConfig:
         cfg = live_factory_config
         assert cfg.screen_rules_version() == PINNED_CURRENT["screen"]
         assert cfg.review_rules_version() == PINNED_CURRENT["review"]
+        assert cfg.review_rules_version(base_book=True) == PINNED_CURRENT_BASE_BOOK
 
     def test_rule_set_2_is_what_the_owner_confirmed(self, live_factory_config):
         # DX51 in plain numbers, read the way the screen and the review read them.

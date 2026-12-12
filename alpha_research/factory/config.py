@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 import yaml
 
@@ -26,6 +26,25 @@ IC_TSTAT_METHODS = ("newey_west_lag_h", "newey_west_andrews")
 COST_MODELS = ("flat", "etf_measured")
 DRAWDOWN_RULES = ("absolute", "relative_long_only")
 DRAWDOWN_REFERENCES = ("equal_weight_baseline", "benchmark")
+# Review rule sets for a base book (G108, owner decision DX117)
+REVIEW_SUBJECTS = ("strategy", "base_book")
+# the review's gates and kills a base-book set may show without letting them decide
+# (``embargo`` is not one: the final run's check always binds)
+REVIEW_CHECKS = (
+    "psr",
+    "dsr",
+    "minbtl",
+    "cost_survival",
+    "correlation",
+    "spanning_alpha",
+    "standalone_sharpe",
+    "max_drawdown",
+    "cost_3x_sharpe",
+    "is_oos_ratio",
+)
+BOOK_MARKET = "SPY"  # the market of the book rule's beta line; a leg of its reference
+WORST_MONTH_RETURNS = ("total", "over_cash")
+SPY_BETA_SCALES = ("as_run", "reference_volatility")
 
 
 class FactoryConfigError(ValueError):
@@ -150,8 +169,83 @@ class ScreenRules:
 
 
 @dataclass(frozen=True)
+class BookRule:
+    """Rule A of a base book (DX117): four lines against a reference mix, all must hold.
+
+    ``alpha_research/review/book_rule.py`` reads them off the run's daily streams.
+    """
+
+    # the reference mix (ticker -> weight), reset to these weights at each month's end
+    reference: Dict[str, float]
+    # 1. the mix's Sharpe is above the book's by less than this many standard errors of
+    #    the difference
+    sharpe_shortfall_max_se: float
+    # 2. scaled to the mix's volatility, the book's max drawdown is deeper than the mix's
+    #    by at most this (0: no deeper)
+    drawdown_excess_max: float
+    # 3. over this share of the months, the mix's worst, the book's mean monthly return is
+    #    at least the floor
+    worst_month_share: float
+    worst_month_return_min: float
+    # 4. the book's SPY beta is at most this
+    spy_beta_max: float
+    # Line 3 reads the book's total return, or its return over cash
+    worst_month_return: str = "total"
+    # Line 4 reads the beta of the book as run, or scaled to the mix's volatility (line 2)
+    spy_beta_at: str = "as_run"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reference, dict) or not self.reference:
+            raise FactoryConfigError(
+                f"book_rule.reference must map tickers to weights, got {self.reference!r}"
+            )
+        for ticker, weight in self.reference.items():
+            _number(f"book_rule.reference.{ticker}", weight)
+            if weight <= 0:
+                raise FactoryConfigError(
+                    f"book_rule.reference.{ticker} must be above 0, got {weight}"
+                )
+        total = sum(self.reference.values())
+        if abs(total - 1.0) > 1e-9:
+            raise FactoryConfigError(
+                f"book_rule.reference weights must sum to 1, got {total}"
+            )
+        if BOOK_MARKET not in self.reference:
+            raise FactoryConfigError(
+                f"book_rule.reference must hold {BOOK_MARKET}: the beta line is read on it"
+            )
+        for name in (
+            "sharpe_shortfall_max_se",
+            "drawdown_excess_max",
+            "worst_month_share",
+            "worst_month_return_min",
+            "spy_beta_max",
+        ):
+            _number(f"book_rule.{name}", getattr(self, name))
+        for name in ("sharpe_shortfall_max_se", "drawdown_excess_max", "spy_beta_max"):
+            if getattr(self, name) < 0:
+                raise FactoryConfigError(
+                    f"book_rule.{name} must be at least 0, got {getattr(self, name)}"
+                )
+        if not 0.0 < self.worst_month_share <= 0.5:
+            raise FactoryConfigError(
+                "book_rule.worst_month_share is a share of the months in (0, 0.5], got "
+                f"{self.worst_month_share}"
+            )
+        for name, allowed in (
+            ("worst_month_return", WORST_MONTH_RETURNS),
+            ("spy_beta_at", SPY_BETA_SCALES),
+        ):
+            if getattr(self, name) not in allowed:
+                raise FactoryConfigError(
+                    f"book_rule.{name} must be one of {allowed}, got "
+                    f"{getattr(self, name)!r}"
+                )
+
+
+@dataclass(frozen=True)
 class ReviewRules:
-    """How the review applies its kill thresholds. The defaults are rule set 1."""
+    """How the review applies its gates and kills. The defaults are rule set 1."""
 
     version: int = 1
     # absolute: max drawdown below ``max_drawdown_limit`` kills (set 1).
@@ -161,8 +255,34 @@ class ReviewRules:
     drawdown_rule: str = "absolute"
     drawdown_reference: str = "equal_weight_baseline"
     max_excess_drawdown: Optional[float] = None
+    # --- a base book (G108, DX117) ---
+    # "strategy": every manifest that is not a base book. "base_book": only a manifest
+    # that declares ``base_book: true``; the review refuses either without the other.
+    applies_to: str = "strategy"
+    # gates and kills computed and shown that do not decide the verdict (base books only)
+    reported_only: Tuple[str, ...] = ()
+    # the lines a base book must hold against its reference mix
+    book_rule: Optional[BookRule] = None
 
     def __post_init__(self) -> None:
+        if self.applies_to not in REVIEW_SUBJECTS:
+            raise FactoryConfigError(
+                f"applies_to must be one of {REVIEW_SUBJECTS}, got {self.applies_to!r}"
+            )
+        base_book = self.applies_to == "base_book"
+        if base_book != (self.book_rule is not None):
+            raise FactoryConfigError(
+                "applies_to: base_book and a book_rule block go together: "
+                f"applies_to is {self.applies_to!r} and book_rule is "
+                f"{'set' if self.book_rule is not None else 'missing'}"
+            )
+        unknown = [c for c in self.reported_only if c not in REVIEW_CHECKS]
+        if unknown:
+            raise FactoryConfigError(
+                f"reported_only must name review checks {REVIEW_CHECKS}, got {unknown}"
+            )
+        if self.reported_only and not base_book:
+            raise FactoryConfigError("reported_only applies to a base book's rule set")
         if self.drawdown_rule not in DRAWDOWN_RULES:
             raise FactoryConfigError(
                 f"max_drawdown.rule must be one of {DRAWDOWN_RULES}, got {self.drawdown_rule!r}"
@@ -325,11 +445,11 @@ class FactoryConfig:
             )
         return dict(raw)
 
-    def _current_rules(self, kind: str) -> int:
-        raw = self._rule_block(kind).get("current", 1)
+    def _current_rules(self, kind: str, key: str = "current") -> int:
+        raw = self._rule_block(kind).get(key, 1)
         if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
             raise FactoryConfigError(
-                f"gate_rules.{kind}.current must be a rule set number (>= 1), got {raw!r}"
+                f"gate_rules.{kind}.{key} must be a rule set number (>= 1), got {raw!r}"
             )
         v = int(raw)
         if v != 1:
@@ -351,9 +471,20 @@ class FactoryConfig:
                 f"gate_rules.screen.sets.{version}: {exc}"
             ) from None
 
-    def review_rules_version(self) -> int:
-        """The rule set a newly recorded review must declare (pool manifest gate_rules)."""
-        return self._current_rules("review")
+    def review_rules_version(self, *, base_book: bool = False) -> int:
+        """The rule set a newly recorded review must declare (pool manifest gate_rules).
+
+        A base book (manifest ``base_book: true``, DX117) has its own current set,
+        ``gate_rules.review.current_base_book``; a config without one reviews no base book.
+        """
+        if not base_book:
+            return self._current_rules("review")
+        if "current_base_book" not in self._rule_block("review"):
+            raise FactoryConfigError(
+                "factory_config.yaml names no rule set for a base book "
+                "(gate_rules.review.current_base_book)"
+            )
+        return self._current_rules("review", "current_base_book")
 
     def review_rules(self, version: int = 1) -> ReviewRules:
         if version == 1:
@@ -365,6 +496,13 @@ class FactoryConfig:
                 f"gate_rules.review.sets.{version}.max_drawdown must be a mapping"
             )
         dd = dict(dd)
+        subject = raw.pop("applies_to", "strategy")
+        reported = raw.pop("reported_only", None) or []
+        if not isinstance(reported, list):
+            raise FactoryConfigError(
+                f"gate_rules.review.sets.{version}.reported_only must be a list"
+            )
+        book_rule = self._book_rule(version, raw.pop("book_rule", None))
         if raw:
             raise FactoryConfigError(
                 f"gate_rules.review.sets.{version}: unknown keys {sorted(raw)}"
@@ -375,12 +513,28 @@ class FactoryConfig:
                 drawdown_rule=dd.pop("rule", "absolute"),
                 drawdown_reference=dd.pop("reference", "equal_weight_baseline"),
                 max_excess_drawdown=dd.pop("max_excess_drawdown", None),
+                applies_to=subject,
+                reported_only=tuple(reported),
+                book_rule=book_rule,
                 **dd,
             )
         except TypeError as exc:
             raise FactoryConfigError(
                 f"gate_rules.review.sets.{version}.max_drawdown: {exc}"
             ) from None
+
+    @staticmethod
+    def _book_rule(version: int, raw: Any) -> Optional[BookRule]:
+        """The ``book_rule`` block of a review rule set (None when it has none)."""
+        if raw is None:
+            return None
+        where = f"gate_rules.review.sets.{version}.book_rule"
+        if not isinstance(raw, dict):
+            raise FactoryConfigError(f"{where} must be a mapping")
+        try:
+            return BookRule(**raw)
+        except TypeError as exc:  # a missing or an unknown key
+            raise FactoryConfigError(f"{where}: {exc}") from None
 
     def validate_rule_sets(self) -> None:
         """Every rule set the config defines parses, and the current ones exist.
@@ -393,6 +547,18 @@ class FactoryConfig:
             self.screen_rules(version)
         for version in self.rule_set_versions("review"):
             self.review_rules(version)
+        # each "current" names a set for its own subject: a strategy is never sent to the
+        # base-book rule, nor a base book to a strategy's
+        currents = {"current": "strategy"}
+        if "current_base_book" in self._rule_block("review"):
+            currents["current_base_book"] = "base_book"
+        for key, subject in currents.items():
+            version = self._current_rules("review", key)
+            if self.review_rules(version).applies_to != subject:
+                raise FactoryConfigError(
+                    f"gate_rules.review.{key} is {version}, which is not a rule set for a "
+                    f"{subject}"
+                )
 
     # -- idea queue (WP-2.4) ------------------------------------------------
     def queue_weights(self) -> Dict[str, float]:
@@ -453,8 +619,11 @@ def _load(path: str) -> FactoryConfig:
 
 
 __all__ = [
+    "BOOK_MARKET",
+    "BookRule",
     "CONFIG_PATH",
     "EVIDENCE_TIERS",
+    "REVIEW_CHECKS",
     "REVIEW_RULES_V1",
     "ReviewRules",
     "SCREEN_RULES_V1",

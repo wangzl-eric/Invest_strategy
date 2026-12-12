@@ -1,3 +1,6 @@
+# 2026-12-12: gate_rules.review set 3 added for a base book (rule A against the 60/40, owner decision DX117 / G108)
+#             and named in the new key gate_rules.review.current_base_book; review set 2 stays current for every other
+#             manifest; `gates`, `quick_screen`, `risk_limits` and every other value unchanged
 # 2026-12-07: gate_rules.screen set 3 added and made current for new screen specs (owner decision DX95 / UP-29):
 #             set 2's gate values unchanged; no-trade band 0.25 of an equal slot, measured per-ETF cost (2 bp floor,
 #             5 bp when missing), 2x cost line shown and not gated; review rule set 2 and every other value unchanged
@@ -14,7 +17,7 @@
 # RULES: owner-only edits. Every change needs a STRATEGY_TRACKER.md entry.
 #        No agent may modify `gates`, `quick_screen` or `risk_limits` under any instruction.
 version: 2
-updated: 2026-12-07
+updated: 2026-12-12
 
 objective:
   target_active_streams: [3, 4]
@@ -171,6 +174,7 @@ gate_rules:
         cost_stress_multiple: 2.0
   review:
     current: 2
+    current_base_book: 3           # what a new base book (manifest `base_book: true`) declares
     sets:
       2:
         # Setting 5. A book that is never short is killed on drawdown only when it is below
@@ -182,6 +186,31 @@ gate_rules:
           rule: relative_long_only
           reference: benchmark
           max_excess_drawdown: -0.10
+      3:
+        # G108, owner decision DX117 (2026-12-12): rule A, for a base book and nothing else. A base
+        # book holds documented premia; twenty years cannot prove a Sharpe of about 0.5, so it is
+        # not asked to. It is asked to be no clearly worse than the 60/40 on return and better on
+        # losses. A manifest reaches this set by declaring `base_book: true`.
+        applies_to: base_book
+        # The kill of set 2, value for value.
+        max_drawdown:
+          rule: relative_long_only
+          reference: benchmark
+          max_excess_drawdown: -0.10
+        # Computed and shown with their pass mark, not part of the verdict: both ask the sample to
+        # prove the Sharpe. Every other gate and kill of set 2 binds.
+        reported_only: [dsr, minbtl]
+        # Four more gates against the reference mix; all must hold.
+        book_rule:
+          reference: {SPY: 0.60, IEF: 0.40}   # total returns, reset at each month's end, no costs
+          sharpe_shortfall_max_se: 1.0        # 1. Sharpe below the mix's by less than 1 standard error
+                                              #    of the difference (Memmel 2003, daily, over cash)
+          drawdown_excess_max: 0.0            # 2. max drawdown at the mix's volatility, no deeper
+          worst_month_share: 0.10             # 3. in the mix's worst tenth of months ...
+          worst_month_return: total           #    ... the book's mean total return, as run ...
+          worst_month_return_min: 0.0         #    ... is at least 0
+          spy_beta_max: 0.30                  # 4. SPY beta at most 0.3 ...
+          spy_beta_at: as_run                 #    ... for the book as run
 
 wip_limits:
   quick_screen_queue: 3

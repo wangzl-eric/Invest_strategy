@@ -225,6 +225,12 @@ class StrategyManifest(BaseModel):
     # the config's current set; a spec keeps its set for life, so its recorded runs
     # replay to their verdicts. In the spec hash when > 1.
     gate_rules: int = 1
+    # G108 (DX117): this manifest is a base book, the core that holds documented premia.
+    # It is judged by a base-book rule set (factory_config
+    # ``gate_rules.review.current_base_book``: rule A against the 60/40); the review
+    # refuses a base book under any other set, and any other book under that one. Not in
+    # the spec hash by itself: ``gate_rules``, which is, already says it.
+    base_book: bool = False
     # v2 composite blocks (WP-2.3); absent on v1 manifests
     signals: List[SignalRef] = Field(default_factory=list)
     combine: Optional[CombineSpec] = None
@@ -374,6 +380,8 @@ class StrategyManifest(BaseModel):
             data.get("gate_rules") == 1
         ):  # rule set 1 manifests stay as they were written
             data.pop("gate_rules")
+        if not data.get("base_book"):  # only a base book says so
+            data.pop("base_book", None)
         return yaml.dump(data, default_flow_style=False, sort_keys=False)
 
     def save(self, path: str | Path) -> Path:
