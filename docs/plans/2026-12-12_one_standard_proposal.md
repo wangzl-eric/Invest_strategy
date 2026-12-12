@@ -40,12 +40,20 @@ FAIL is never run again, and promotion stays the owner's.
 the old one and has a true Sharpe of 0.5 passes every check of today's review 22% of the time with 13 trials counted and
 14% with 29. As a novel idea it is 7% and 3%, under the 10% line. So it does not need a rule of its own.
 
-**Three double standards are left.** A switch that is on or off by coin flip passes 28% to 61% of the time at one trial. The
-documented tier exists for books only. And a signal, a switch and a book still face different questions at different bars.
+**Three double standards are left.**
 
-**One standard removes them.** Ideas of the same skill get the same chance. A novel coin-flip switch passes at most 7% of
-the time at one trial. On simulated markets with 13 trials counted, a worthless novel book passes about as often as today
-(0.8% against 0.7%) and a real one twice as often (41% against 19%).
+1. **A switch can pass without skill.** One that is on or off by coin flip passes 28% to 61% of the time at one trial.
+   Real data agree: move the two recorded trend switches in time by at least a year, so that their timing is gone, and
+   they still clear today's line 36% and 26% of the time. That line is meant to let 7% through.
+2. The documented tier exists for books only.
+3. A signal, a switch and a book still face different questions at different bars.
+
+**One standard removes them.** Ideas of the same skill get the same chance.
+
+- A novel coin-flip switch passes at most 7% of the time at one trial. The moved copies of the two real
+  switches pass 9% and 4% of the time (400 moves each, so give or take 3 points).
+- On simulated markets with 13 trials counted, a worthless novel book passes about as often as today
+  (0.8% against 0.7%) and a real one twice as often (41% against 19%).
 
 **It is looser in three places, all on purpose.**
 
