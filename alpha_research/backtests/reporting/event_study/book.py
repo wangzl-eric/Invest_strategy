@@ -20,6 +20,7 @@ from alpha_research.backtests.strategies.manifest import (
     StrategyManifest,
     load_manifest,
 )
+from alpha_research.research_pack.stages import StageStore
 
 #: the 60/40 every return chart carries (owner, 2026-12-12)
 MIX = {"SPY": 0.6, "IEF": 0.4}
@@ -97,48 +98,51 @@ def _sleeves(manifest: StrategyManifest) -> Dict[str, List[str]]:
 def load_run(run: str | Path) -> Book:
     """The book of one pool review: a run id under ``data/backtest_runs``, or the run's folder."""
     folder = Path(run) if Path(run).is_dir() else Path(DEFAULT_RUN_ROOT) / str(run)
-    stages = folder / "stages"
-    if not (stages / "05_portfolio" / "vectorized_returns.parquet").is_file():
+    store = StageStore(folder)
+
+    def saved(stage: str, name: str):
+        try:
+            return store.get(stage, name)
+        except (FileNotFoundError, KeyError):
+            return None
+
+    net = saved("05_portfolio", "vectorized_returns")
+    if net is None:
         raise EventStudyError(
-            f"{folder.name}: no stages/05_portfolio/vectorized_returns.parquet. An event study reads the "
-            "daily frames of a pool review; save them with `python -m alpha_research.research_pack build "
-            f"<its manifest.yaml> --run {folder.name}`"
+            f"{folder.name}: no saved daily frames. An event study reads the stages of a pool review; write "
+            "them with `python -m alpha_research.research_pack build <its manifest.yaml> --run "
+            f"{folder.name}`"
         )
-
-    def frame(stage: str, name: str) -> Optional[pd.DataFrame]:
-        path = stages / stage / f"{name}.parquet"
-        return pd.read_parquet(path) if path.is_file() else None
-
     manifest = load_manifest(folder / "manifest_snapshot.yaml")
+    if manifest.futures_roots:
+        raise EventStudyError(
+            f"{folder.name}: a book with futures is not supported: a future ties up no cash, so the cash and "
+            "the loss by holding drawn here would be wrong"
+        )
     config = yaml.safe_load((folder / "config.yaml").read_text(encoding="utf-8"))
-    written = yaml.safe_load((stages / "manifest.json").read_text(encoding="utf-8"))
     cash = manifest.params.get("cash_instruments") or (
         manifest.construction.cash_instruments if manifest.is_composite else []
     )
     fill = manifest.rebalance.execution_convention
-    rate, replay = frame("01_data", "rf_daily"), frame(
-        "05b_native", "native_returns_design"
-    )
     cost = manifest.cost_model
+    costs = COSTS.get(cost.id, f"cost model {cost.id or 'default'}, {{bps:g}} bps")
     return Book(
         name=manifest.name,
-        net=frame("05_portfolio", "vectorized_returns")["net"],
-        weights=frame("05_portfolio", "effective_weights"),
-        prices=frame("01_data", "prices"),
-        opens=frame("01_data", "opens")
+        net=net,
+        weights=saved("05_portfolio", "effective_weights"),
+        prices=saved("01_data", "prices"),
+        opens=saved("01_data", "opens")
         if fill is ExecutionConvention.T1_OPEN
         else None,
-        cash_rate=None if rate is None else rate["rf"],
+        cash_rate=saved("01_data", "rf_daily"),
         sleeves=_sleeves(manifest),
         cash=tuple(cash),
-        replay=None if replay is None else replay["net"],
+        replay=saved("05b_native", "native_returns_design"),
         about=" ".join(manifest.description.split()),
         run=str(config.get("run_id", folder.name)),
         made=str(config.get("created_at", ""))[:10],
-        saved=str(written.get("written_at", ""))[:10],
-        costs=COSTS.get(
-            cost.id, f"{cost.id or 'default cost model'}, {{bps:g}} bps"
-        ).format(bps=cost.bps),
+        saved=str(store.manifest()["written_at"])[:10],
+        costs=costs.format(bps=cost.bps),
         trading=f"{manifest.rebalance.frequency} rebalance, {FILLS[fill]}",
     )
 
@@ -188,12 +192,14 @@ class Window:
         values = daily.reindex(self.sessions)
         return values.index[values.isna()]
 
+    def span(self) -> str:
+        return f"{day(self.calendar[0])} to {day(self.calendar[-1])}"
+
     def headline(self) -> str:
         m, n = len(self.calendar), len(self.sessions)
         return (
-            f"DAILY on a calendar axis, {day(self.calendar[0])} to {day(self.calendar[-1])}: {m} calendar "
-            f"days, {n} trading days = {n} dots per line. Closed days (white bands, grey labels) have no dot "
-            "and the line is broken there."
+            f"DAILY on a calendar axis, {self.span()}: {m} calendar days, {n} trading days = {n} dots per "
+            "line. Closed days (white bands, grey labels) have no dot and the line is broken there."
         )
 
 
@@ -223,8 +229,9 @@ def holding_returns(book: Book) -> pd.DataFrame:
     """Each holding's part of the book's daily return, by the review engine's arithmetic.
 
     Filled at the open, a day has two legs: yesterday's weight earns the overnight gap, today's weight
-    earns open to close. Filled at a close, today's weight earns close to close. On a day without a trade
-    the parts plus interest on cash must equal the recorded net return.
+    earns open to close. Filled at a close, today's weight earns close to close. The parts plus interest on
+    cash must equal the recorded net return; a day with a trade or borrowed cash may fall short of them by
+    its cost, which the saved frames do not hold.
     """
     w = book.weights
     prices = book.prices.reindex(columns=w.columns)
@@ -242,13 +249,15 @@ def holding_returns(book: Book) -> pd.DataFrame:
         if book.cash_rate is None
         else book.cash_rate.reindex(w.index).ffill().fillna(0.0)
     )
-    # a trade day also carries costs, and borrowed cash pays a spread: neither is in the frames
-    quiet = (turnover(w) <= TOLERANCE) & (cash >= 0)
-    gap = (parts.sum(axis=1) + cash * rate - book.net)[quiet].abs().max()
-    if gap > TOLERANCE:
+    cost = parts.sum(axis=1) + cash * rate - book.net
+    free = (turnover(w) <= TOLERANCE) & (cash >= 0)
+    wrong = (cost < -TOLERANCE) | (free & (cost > TOLERANCE))
+    if wrong.any():
+        worst = cost[wrong].abs().idxmax()
         raise EventStudyError(
-            f"{book.run or book.name}: the holdings do not add up to the recorded net return (largest gap "
-            f"{gap:.1e} on a day without a trade), so a loss by holding would be wrong"
+            f"{book.run or book.name}: the holdings do not add up to the recorded net return on "
+            f"{wrong.sum()} days (worst {worst.date()}: off by {cost[worst]:.1e}), so a loss by holding "
+            "would be wrong"
         )
     return parts
 
@@ -269,6 +278,8 @@ def profit_by_holding(book: Book, window: Window) -> pd.DataFrame:
 def mix_level(prices: pd.DataFrame, window: Window) -> pd.Series:
     """The 60/40 at 100 on the window's first close: reset to its weights at each month-end close, no costs."""
     px = prices[list(MIX)].dropna()
+    if px.empty:
+        return pd.Series(float("nan"), index=window.sessions)
     share = pd.Series(MIX)
     value, anchor, out = 1.0, px.iloc[0], []
     for _, month in px.groupby(px.index.to_period("M")):
@@ -329,11 +340,10 @@ def worst_stretches(net: pd.Series, count: int = 3) -> pd.DataFrame:
     value = (1 + net).cumprod()
     high = value.cummax().clip(lower=1.0)
     under = value < high
-    rows = []
+    rows: List[dict] = []
     for _, spell in value[under].groupby((~under).cumsum()[under]):
-        first, last = value.index.get_loc(spell.index[0]), value.index.get_loc(
-            spell.index[-1]
-        )
+        first = value.index.get_loc(spell.index[0])
+        last = value.index.get_loc(spell.index[-1])
         # a book that starts with a loss has its peak before its first saved day
         peak, trough = value.index[max(first - 1, 0)], spell.idxmin()
         rows.append(
@@ -347,8 +357,6 @@ def worst_stretches(net: pd.Series, count: int = 3) -> pd.DataFrame:
                 "days to trough": (trough - peak).days,
             }
         )
-    return (
-        pd.DataFrame(rows).sort_values("depth %", ignore_index=True).head(count)
-        if rows
-        else pd.DataFrame()
-    )
+    columns = ["peak", "trough", "regained", "depth %", "days to trough"]
+    table = pd.DataFrame(rows, columns=columns)
+    return table.sort_values("depth %", ignore_index=True).head(count)

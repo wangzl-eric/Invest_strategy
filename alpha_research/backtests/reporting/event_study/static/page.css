@@ -1,0 +1,17 @@
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f8fafc;color:#111827}
+main{max-width:1480px;margin:0 auto;padding:14px 16px}
+h1{font-size:22px;margin:6px 0}h2{font-size:18px;margin:30px 0 2px}
+p{font-size:13px;line-height:1.6;margin:6px 0}
+.count{font-weight:600}.reads,footer{color:#6b7280}.notes{color:#4b5563;font-size:12px}
+.guard{background:#fef3c7;border-left:3px solid #f59e0b;padding:6px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:10px}
+figure{background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin:0;padding:8px;min-width:0}
+figcaption{font-size:13px;font-weight:600;padding:2px 4px}
+.one{margin-bottom:8px}.plot{width:100%}
+.gap{background:#f3f4f6;border-radius:6px;padding:24px 16px;color:#4b5563}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:12px;background:#fff;margin:8px 0}
+th,td{border:1px solid #e5e7eb;padding:4px 8px;text-align:left}th{background:#f1f5f9}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n,td:last-child{white-space:nowrap}
+footer{font-size:12px;margin:24px 0 8px}
