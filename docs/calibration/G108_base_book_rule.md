@@ -55,6 +55,8 @@ Rule set 2 kills a book whose Sharpe after 2021 is less than half its Sharpe bef
 | SPY | 0.57 | 0.28 | 0.499 | **killed** |
 | IEF | 0.53 | -0.80 | -1.499 | **killed** |
 
+The two runs of the recorded book were killed by this check in November too, on the reading it had then: the mean Sharpe of the walk-forward segments over the Sharpe of the whole window, 0.48 for `d8cba4eb` and 0.32 for `cc1feaca`.
+
 ## 4. How often each check passes a book of a given true Sharpe
 
 Over 19.5 years an annual Sharpe is measured with a standard error of 0.23. The last column asks whether the book survives the check of section 3. DSR is read with the 13 trials the draft manifest of base_book_v1 declares.

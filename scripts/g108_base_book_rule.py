@@ -414,6 +414,10 @@ def evidence(runs_dir: Path, main_verdicts: Path) -> Dict[str, Any]:
             "made_on": "2026-11-04",
             "by_volatility": by_volatility(streams, rule),
             "is_oos": kills,
+            # the reading of that check when the run was recorded: walk-forward over full window
+            "recorded_is_oos": _read(runs_dir / run / "gates.json")["kills"][
+                "is_oos_ratio"
+            ]["value"],
         }
         for name, cfg in versions.items():
             read = read_rule(streams, cfg.review_rules(3).book_rule)
@@ -727,6 +731,10 @@ def render(e: Dict[str, Any]) -> str:
             f"{'yes' if k['ratio'] >= 0.5 else '**killed**'} |"
             for name, k in a["is_oos"].items()
         ],
+        "",
+        "The two runs of the recorded book were killed by this check in November too, on the reading it had then: the mean "
+        "Sharpe of the walk-forward segments over the Sharpe of the whole window, "
+        f"{a['recorded_is_oos']:.2f} for `{RUN}` and {e['runs'][RUN_2]['recorded_is_oos']:.2f} for `{RUN_2}`.",
         "",
         "## 4. How often each check passes a book of a given true Sharpe",
         "",
