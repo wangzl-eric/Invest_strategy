@@ -9,8 +9,10 @@
 
 ### Conclusion
 
-**Recommend closing the card.** Insiders behave as the idea says: officers and directors are on 80% of the open-market
-purchase filings, and they buy more broadly after their industry's fund has fallen. But two problems stop it.
+**The card is closed.** I recommended it, and the lead decided it on 2026-12-12 ([close
+memo](../../../alpha_research/research/themes/alt-data/close_memo_IDEA-084.md)). Insiders behave as the idea says:
+officers and directors are on 80% of the open-market purchase filings, and they buy more broadly after their industry's
+fund has fallen. But two problems stop it.
 
 - **The score is mostly a standing habit, not a change of view.** It ranks industries by how broadly their insiders
   buy, and that ranking changes slowly: it correlates 0.61 with itself a year later. Banks and the financial sector
@@ -24,7 +26,7 @@ purchase filings, and they buy more broadly after their industry's fund has fall
 
 | what | kind | made on | data to |
 |---|---|---|---|
-| EDA checks, 15 planned and 2 post hoc: [eda_results.json](eda_results.json), plan 953597f | new run tonight | 2026-12-12; the planned checks first ran at 01:07 SGT (f23649e), and every rerun since gave the same 15 numbers | 2025-09-30 |
+| EDA checks, 15 planned and 3 post hoc: [eda_results.json](eda_results.json), plan 953597f | new run tonight | 2026-12-12; the planned checks first ran at 01:07 SGT (f23649e), and every rerun since gave the same 15 numbers | 2025-09-30 |
 | Panels, figures and baseline books: [panels.json](panels.json) | new run tonight | 2026-12-12 | 2025-09-30 |
 | Verification of the SEC insider data (G89) | recorded run | 2026-12-12 | filings to 2026 Q3 |
 | Pass-probability table of gate rule set 3 (UP-29, simulated signals) | recorded run | 2026-12-07 | none, simulated |
@@ -83,7 +85,8 @@ show shorter bars on both sides of every fund.*
    simulated histories. But the line and the expected effect were both fixed before the data, and raising the
    assumption after seeing the answer would be fitting the gate.
 4. **For the next plan:** our clustering check passed, because industries differ 2.6 times as much as chance would give.
-   Most of that spread is permanent, though. Future breadth checks should take out each industry's own average first.
+   But 73% of that spread is each sector's permanent level. Without it the ratio is 1.27, which the plan's own lines call
+   undecided. Future breadth checks should take out each industry's own average first.
 
 ### Other patterns seen (observed, not tested)
 
@@ -103,14 +106,13 @@ show shorter bars on both sides of every fund.*
   only 1.6% to 2.1% a year more than T-bills (table in section 3). An industry score would have to improve on that to
   matter.
 
-### What I would do next
+### What happens next
 
-1. **Close IDEA-084 as carded.** This is the lead's decision. It needs no data or trial slot.
-2. **If the lead prefers a second attempt** (the theme's stop rule allows one): write a new EDA plan that scores each
-   industry's buying against its own usual level. Take the expected effect from published evidence before reading any
-   data. Without evidence for an IC of at least 0.032, which reads 22%, the power read will miss the line again.
-3. **A separate card, if wanted:** total insider buying across the market as a conditioner of the base book's equity
-   weight. The crisis pattern above is the reason, and it is not evidence yet.
+1. **Nothing more on this card.** The theme's stop rule allowed a second attempt, and the lead decided against it.
+2. **What would reopen the idea,** as a new card: published evidence, read before any data, for an IC of at least 0.032,
+   which reads 22%; and a score that compares each industry's buying with its own usual level.
+3. **A separate card, if the lead wants it:** total insider buying across the market as a conditioner of the base book's
+   equity weight. The crisis pattern above is the reason, and it is not evidence yet.
 
 The SEC insider data stays in the lake for either path.
 
@@ -159,6 +161,7 @@ The data supports the behaviour but not the score:
 | check | link | implication | refuted if | result | key numbers |
 |---|---|---|---|---|---|
 | `score_is_not_a_fixed_tilt` | pressure | The score ranks industries by their changing insider buying, not by a fixed level per industry | over half of the score's variation is each ETF's own average rank | **refuted** — 56% of the score's variation is each ETF's own average rank | fixed_share 0.555, etfs_top_third_90pct 2, etfs_bottom_third_75pct 3 |
+| `clustering_beyond_usual_level` | pressure | Insider buying still clusters by industry once each sector's usual level is taken out | median ratio under 1.1 after taking out each sector's own average (breadth_beyond_chance's line) | undecided — 1.27x chance without each sector's usual level; that level is 73% of the spread | median_ratio_less_own_level 1.27, median_ratio_raw 2.6, permanent_share_of_spread 0.735, months 225 |
 | `power_table_holds_market_relative` | returns | Removing the common market move leaves under 18 independent bets, so the power table is the same | N_eff of returns less the 23-ETF mean at or above 18 (the plan's table would change) | holds — N_eff 9.1 after removing the market move: the same table | n_eff_market_relative 9.09, n_eff_raw 2.36, months 186 |
 <!-- eda-checks:end -->
 
@@ -294,4 +297,4 @@ signal ledger has no row for this card.
 Recommendation: close
 Reason: The who and trace links hold (officers and directors are on 80% of purchase filings and buy after falls, rank correlation −0.32 within each industry), but 56% of the score is each industry's fixed buying level, and a true effect at the card's prior would pass the screen only 17.5% of the time, under the 20% line, with no wider set of asset classes to rank, because insider filings exist only for US-listed firms.
 Concluded: 2026-12-12
-Lead decision: pending
+Lead decision: close (lead, 2026-12-12). No second attempt. 56% of the score is each industry's fixed buying level, and the pass probability, 17.5%, is under the 20% line.

@@ -324,6 +324,29 @@ def test_dispersion_ratio_is_one_for_independent_firms_and_high_for_clusters():
     assert C.dispersion_ratio(nb2, na, cols=cols).median() > 1.5
 
 
+def test_a_standing_habit_passes_the_planned_clustering_check_but_not_the_one_less_own_level():
+    """IDEA-084's lesson: sectors that always buy more look clustered (the planned check) though nothing changes."""
+    rng = np.random.default_rng(5)
+    idx = pd.date_range("2007-01-31", periods=400, freq=pd.offsets.MonthEnd())
+    cols = list("ABCDEFGHIJK")
+    na = pd.DataFrame(rng.integers(100, 400, (400, 11)), index=idx, columns=cols)
+    habit = np.linspace(0.05, 0.30, 11)  # each sector's rate never moves
+    nb = pd.DataFrame(rng.binomial(na.to_numpy(), habit), index=idx, columns=cols)
+    assert C.dispersion_ratio(nb, na, cols=cols).median() > 1.5
+    less = C.dispersion_ratio(nb, na, cols=cols, less_own_level=True).median()
+    assert 0.85 < less < 1.15
+    # sectors whose rates do move keep their clustering
+    rates = rng.uniform(0.02, 0.3, (400, 11))
+    nb2 = pd.DataFrame(rng.binomial(na.to_numpy(), rates), index=idx, columns=cols)
+    assert C.dispersion_ratio(nb2, na, cols=cols, less_own_level=True).median() > 1.5
+
+
+def test_own_level_is_each_groups_usual_gap_golden():
+    b = pd.DataFrame({"A": [0.1, 0.3], "B": [0.2, 0.2], "C": [0.3, 0.4]})
+    # month means 0.2 and 0.3; A's gaps -0.1 and 0.0, B's 0.0 and -0.1, C's +0.1 and +0.1
+    assert C.own_level(b).round(6).to_dict() == {"A": -0.05, "B": -0.05, "C": 0.1}
+
+
 def test_pooled_within_spearman_removes_each_etf_mean():
     rng = np.random.default_rng(5)
     idx = pd.date_range("2007-01-31", periods=60, freq=pd.offsets.MonthEnd())

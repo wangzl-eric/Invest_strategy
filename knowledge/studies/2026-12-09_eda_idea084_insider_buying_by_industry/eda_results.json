@@ -15,7 +15,7 @@
     },
     "note": "80.1% of purchase filings name an officer or director",
     "error": null,
-    "seconds": 0.19
+    "seconds": 0.5
   },
   {
     "check": "purchases_are_deliberate",
@@ -34,7 +34,7 @@
     },
     "note": "P 11.8% of rows; purchases 302,736 vs sales 749,338",
     "error": null,
-    "seconds": 0.26
+    "seconds": 0.64
   },
   {
     "check": "breadth_beyond_chance",
@@ -69,7 +69,7 @@
     },
     "note": "rho -0.325: more buying after falls",
     "error": null,
-    "seconds": 0.03
+    "seconds": 0.06
   },
   {
     "check": "selling_is_routine",
@@ -86,7 +86,7 @@
     },
     "note": "q vs past return +0.255; month-to-month rank correlation q 0.94 vs b 0.87",
     "error": null,
-    "seconds": 0.03
+    "seconds": 0.17
   },
   {
     "check": "not_reversal_not_momentum",
@@ -102,7 +102,7 @@
     },
     "note": "both correlations within 0.5 in size (largest 0.22)",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.02
   },
   {
     "check": "effective_breadth_and_power",
@@ -122,7 +122,7 @@
     },
     "note": "N_eff 2.36 -> equity12 table, power 0.175",
     "error": null,
-    "seconds": 0.02
+    "seconds": 0.1
   },
   {
     "check": "p7_1_buying_ranks_returns",
@@ -227,7 +227,7 @@
     },
     "note": "4.1% of purchase events flagged 10b5-1",
     "error": null,
-    "seconds": 0.05
+    "seconds": 0.12
   },
   {
     "check": "small_firm_concentration",
@@ -245,7 +245,7 @@
     },
     "note": "described (the plan sets no expected value)",
     "error": null,
-    "seconds": 1.42
+    "seconds": 3.84
   },
   {
     "check": "published_fade",
@@ -263,7 +263,7 @@
     },
     "note": "described (P1 counts; no return read)",
     "error": null,
-    "seconds": 0.05
+    "seconds": 0.15
   },
   {
     "check": "score_is_not_a_fixed_tilt",
@@ -283,6 +283,24 @@
     "seconds": 0.0
   },
   {
+    "check": "clustering_beyond_usual_level",
+    "link": "pressure",
+    "implication": "Insider buying still clusters by industry once each sector's usual level is taken out",
+    "refuted_if": "median ratio under 1.1 after taking out each sector's own average (breadth_beyond_chance's line)",
+    "tier": "descriptive",
+    "post_hoc": true,
+    "status": "undecided",
+    "numbers": {
+      "median_ratio_less_own_level": 1.272,
+      "median_ratio_raw": 2.597,
+      "permanent_share_of_spread": 0.735,
+      "months": 225
+    },
+    "note": "1.27x chance without each sector's usual level; that level is 73% of the spread",
+    "error": null,
+    "seconds": 0.03
+  },
+  {
     "check": "power_table_holds_market_relative",
     "link": "returns",
     "implication": "Removing the common market move leaves under 18 independent bets, so the power table is the same",
@@ -297,6 +315,6 @@
     },
     "note": "N_eff 9.1 after removing the market move: the same table",
     "error": null,
-    "seconds": 0.01
+    "seconds": 0.02
   }
 ]

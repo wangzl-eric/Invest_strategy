@@ -363,17 +363,29 @@ def centred_rank(
     return r.sub((n + 1) / 2, axis=0).div((n - 1).where(n > 1), axis=0)
 
 
+def own_level(b: pd.DataFrame) -> pd.Series:
+    """Each group's usual gap to the month's average group, over the whole sample: the part of b that never moves.
+    It looks ahead, so it describes the past and can never be a score."""
+    return b.sub(b.mean(axis=1), axis=0).mean()
+
+
 def dispersion_ratio(
-    n_buy: pd.DataFrame, n_active: pd.DataFrame, cols: Sequence[str] = SECTORS
+    n_buy: pd.DataFrame,
+    n_active: pd.DataFrame,
+    cols: Sequence[str] = SECTORS,
+    less_own_level: bool = False,
 ) -> pd.Series:
     """Per month: the sd of b over the groups against the sd a binomial draw at the pooled rate gives with each
-    group's denominator, sqrt(mean_g p(1-p)/n_g). One is what independent firms give."""
+    group's denominator, sqrt(mean_g p(1-p)/n_g). One is what independent firms give. ``less_own_level`` first
+    takes out each group's usual gap (``own_level``)."""
     nb, na = n_buy[list(cols)].astype(float), n_active[list(cols)].astype(float)
     ok = na >= MIN_ACTIVE
     nb, na = nb.where(ok), na.where(ok)
     b = nb / na
     p = nb.sum(axis=1) / na.sum(axis=1)
     expected = np.sqrt((1.0 / na).mul(p * (1 - p), axis=0).mean(axis=1))
+    if less_own_level:
+        b = b - own_level(b)
     observed = b.std(axis=1, ddof=1)
     return (observed / expected).where((ok.sum(axis=1) >= 3) & (expected > 0))
 
@@ -1203,6 +1215,37 @@ def score_is_not_a_fixed_tilt(ctx):
         status,
         nums,
         f"{share:.0%} of the score's variation is each ETF's own average rank",
+    )
+
+
+@eda_check(
+    link="pressure",
+    implication="Insider buying still clusters by industry once each sector's usual level is taken out",
+    refuted_if="median ratio under 1.1 after taking out each sector's own average (breadth_beyond_chance's line)",
+    post_hoc=True,
+)
+def clustering_beyond_usual_level(ctx):
+    nb, na = ctx.breadth.n_buy, ctx.breadth.n_active
+    raw = dispersion_ratio(nb, na).dropna()
+    ratio = dispersion_ratio(nb, na, less_own_level=True).dropna()
+    med = float(ratio.median()) if len(ratio) else float("nan")
+    b = (nb[list(SECTORS)] / na[list(SECTORS)]).reindex(raw.index)
+    gap = b.sub(b.mean(axis=1), axis=0)
+    spread = float((gap**2).mean().mean())
+    share = float((own_level(b) ** 2).mean()) / spread if spread > 0 else float("nan")
+    nums = {
+        "median_ratio_less_own_level": round(med, 3) if np.isfinite(med) else None,
+        "median_ratio_raw": round(float(raw.median()), 3) if len(raw) else None,
+        "permanent_share_of_spread": round(share, 3) if np.isfinite(share) else None,
+        "months": int(len(ratio)),
+    }
+    if not np.isfinite(med):
+        return Outcome("undecided", nums, "no months with enough active firms")
+    status = "holds" if med >= 1.5 else "refuted" if med < 1.1 else "undecided"
+    return Outcome(
+        status,
+        nums,
+        f"{med:.2f}x chance without each sector's usual level; that level is {share:.0%} of the spread",
     )
 
 

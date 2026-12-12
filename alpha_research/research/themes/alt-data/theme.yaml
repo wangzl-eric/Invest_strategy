@@ -7,6 +7,8 @@
 #      `cards:` until it has one.
 # The researcher adds each new card here in the card's PR. Final deliverables, close_memo.md (结题书) and
 # share_report.md (研究过程分享报告), sit beside this file.
+# 2026-12-12: IDEA-084 closed by the lead after G90's EDA (DX54), no second attempt: close_memo_IDEA-084.md (one card's
+#   memo). The theme stays open for card 2 (G91), which waits for its data; its own close_memo.md comes when it stops.
 # Check: python -m alpha_research.lead deliverable --theme alt-data --level final
 theme: alt-data
 researcher: event-flows
