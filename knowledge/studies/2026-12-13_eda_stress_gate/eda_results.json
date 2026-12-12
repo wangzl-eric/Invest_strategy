@@ -15,7 +15,7 @@
     },
     "note": "a volume jump has a buyer for every seller: weak evidence of forced selling",
     "error": null,
-    "seconds": 0.3
+    "seconds": 0.24
   },
   {
     "check": "who_weight_at_stake",
@@ -73,7 +73,7 @@
     },
     "note": "looked for from the first inverted close to the re-entry row",
     "error": null,
-    "seconds": 0.05
+    "seconds": 0.03
   },
   {
     "check": "trace_round_trips",
@@ -95,6 +95,81 @@
     "note": "",
     "error": null,
     "seconds": 0.0
+  },
+  {
+    "check": "p7_after_gate_on",
+    "link": "returns",
+    "implication": "The four sleeves lose against cash in the 10 sessions after the gate turns on (P7-1)",
+    "refuted_if": "slope <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "slope_bp": 25.7,
+      "t": 0.79,
+      "p_hac": 0.214,
+      "p_placebo": 0.138,
+      "p_episodes": 0.229,
+      "episodes": 33,
+      "rows": 3465,
+      "slope_bp_with_2020_03": 44.8,
+      "t_with_2020_03": 1.23,
+      "slope_bp_without_2008_too": -0.3,
+      "ledger_id": 52
+    },
+    "note": "positive = the gate helps; other days' 10-session excess return minus that after a gate-on row; training period to 2021-12-31",
+    "error": null,
+    "seconds": 0.45
+  },
+  {
+    "check": "p7_in_minus_out",
+    "link": "returns",
+    "implication": "The sleeves earn less on the days the gate is out than on the days it is in (P7-2)",
+    "refuted_if": "slope <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "slope_bp": -0.2,
+      "t": -0.07,
+      "p_hac": 0.528,
+      "p_placebo": 0.549,
+      "p_episodes": 0.971,
+      "episodes": 33,
+      "rows": 3483,
+      "slope_bp_with_2020_03": 0.7,
+      "t_with_2020_03": 0.18,
+      "slope_bp_without_2008_too": -0.8,
+      "ledger_id": 53
+    },
+    "note": "positive = the gate helps; daily excess return while in minus while out; training period to 2021-12-31",
+    "error": null,
+    "seconds": 0.26
+  },
+  {
+    "check": "p7_book_contribution",
+    "link": "returns",
+    "implication": "Something is left for the gate to add to the recorded base book, whose trend gate already cuts these sleeves (P7-3)",
+    "refuted_if": "slope <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "slope_bp": 0.4,
+      "t": 0.9,
+      "p_hac": 0.183,
+      "p_placebo": 0.124,
+      "p_episodes": 0.555,
+      "episodes": 33,
+      "rows": 3483,
+      "slope_bp_with_2020_03": 0.7,
+      "t_with_2020_03": 0.82,
+      "slope_bp_without_2008_too": 0.2,
+      "ledger_id": 54
+    },
+    "note": "positive = the gate helps; daily NAV contribution of the book's own four weights, in minus out; training period to 2021-12-31",
+    "error": null,
+    "seconds": 0.28
   },
   {
     "check": "fail_rates_rising",
@@ -152,7 +227,7 @@
     },
     "note": "returns from the 21-session high to the close of the gate-on row, all before the trade",
     "error": null,
-    "seconds": 0.05
+    "seconds": 0.02
   },
   {
     "check": "fail_policy_backstop",
@@ -170,7 +245,7 @@
     },
     "note": "signal only; the price missed is in the round trips of P7-2",
     "error": null,
-    "seconds": 0.05
+    "seconds": 0.03
   },
   {
     "check": "coverage",
@@ -199,7 +274,7 @@
     },
     "note": "FRED carries a VIX value, and no VIX3M, on some exchange holidays since 2022; the next session shows it",
     "error": null,
-    "seconds": 0.03
+    "seconds": 0.02
   },
   {
     "check": "filter_counts",
@@ -222,7 +297,7 @@
     },
     "note": "counts only",
     "error": null,
-    "seconds": 0.04
+    "seconds": 0.03
   },
   {
     "check": "cost_per_round_trip",
@@ -245,7 +320,7 @@
     },
     "note": "per unit of the four sleeves; two one-way trades",
     "error": null,
-    "seconds": 0.15
+    "seconds": 0.05
   },
   {
     "check": "power_measured",
@@ -267,6 +342,6 @@
     },
     "note": "fixed formula of plan \u00a76; months inside one episode are not independent, so this is an upper reading",
     "error": null,
-    "seconds": 0.78
+    "seconds": 0.52
   }
 ]
