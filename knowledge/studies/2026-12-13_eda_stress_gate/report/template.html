@@ -11,7 +11,7 @@
 <h1>Selling credit and TIPS when the VIX curve inverts costs more than it saves</h1>
 <p class="meta">IDEA-089, goal G118. Exploratory data analysis of 13 December 2026. No trial and no backtest was run.</p>
 
-<p class="answer">I recommend closing this card. The owner's observation about March 2020 is right: the VIX curve inverted two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained {{m20_abs}}. It does not repeat. The other {{n}} alarms between 2008 and 2021 lost {{mean_abs}} each on average, {{sum_abs}} in all, and {{losses}} of the {{n}} lost money. After an alarm these funds earn what they earn on any other day.</p>
+<p class="answer">I recommend closing this card. The owner's observation about March 2020 is right: the VIX curve inverted two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained {{m20_abs}}. It does not repeat. The other {{n}} alarms between 2008 and 2021 lost {{mean_abs}} each on average, {{sum_abs}} in all, and {{losses}} of the {{n}} lost money. While the rule was out, these funds earned as much as on other days.</p>
 <p>How sure: the average of the {{n}} alarms is two standard errors below zero. A rule that truly broke even would look this bad about 3 times in 100.</p>
 
 <div class="facts">
@@ -27,7 +27,7 @@
 <tr><td>Alarms, round trips, the three counted looks</td><td>new analysis for this page; looks in the signal ledger, rows 52 to 54</td><td>13 Dec 2026</td><td>looks and payoffs 31 Dec 2021; counts of alarms 30 Sep 2025</td></tr>
 <tr><td>Base book (<code>rp_trend_book_v1</code>, run <code>d8cba4eb</code>)</td><td>re-read of a recorded run's saved daily weights and returns, no new backtest</td><td>run of 4 Nov 2026</td><td>25 Mar 2025</td></tr>
 <tr><td>60/40 and SPY</td><td>computed from adjusted closes in the data lake</td><td>13 Dec 2026</td><td>25 Mar 2025</td></tr>
-<tr><td>The gated book's own return curve</td><td>not run. It comes with a recorded test, and this page recommends against one</td><td></td><td></td></tr>
+<tr><td>The gated book's own return curve</td><td>not run here. Goal G120 drew it as an exploration (<a href="https://github.com/wangzl-eric/Invest_strategy/pull/282">pull request 282</a>); I read it after my conclusion was committed</td><td>12 Dec 2026</td><td>30 Sep 2025</td></tr>
 </tbody></table></div>
 <p class="note">How the payoffs are made: daily total returns over cash (three-month Treasury bill), the four funds in equal weight. The alarm reads closing values up to the evening before; the position changes at that day's close. Payoffs are before cost unless marked net; cost is 2 bp a side, also shown three times as high. The base book is net of IBKR Tiered commission and 5 bp of slippage, rebalanced monthly at the next open.</p>
 
@@ -46,7 +46,7 @@
 <p class="note"><i>σ</i>: volatility of the last 63 days. <i>b</i>: group weights that equalise risk, from a 252-day covariance. <i>L</i>: leverage, up to 150% gross. <i>g</i>: trend gate between 0 and 1. The trend gate works in long declines; it is too slow for a run that starts and ends between two month-ends.</p>
 
 <h2>Outside March 2020, stepping out lost money</h2>
-<p>Each bar is one round trip: sold at the alarm, bought back after five calm closes. Winners gain {{mean_win}} on average and losers lose {{mean_loss}}, and there are {{losses}} losers against {{wins}} winners. Trading cost is not the problem. A round trip costs about 0.04%, while the average loss is eight times that. The loss is the rebound. At the typical alarm the four funds fell only another {{low_med}} and then rose, so the rule bought them back higher.</p>
+<p>Each bar is one round trip: sold at the alarm, bought back after five calm closes. Winners gain {{mean_win}} on average and losers lose {{mean_loss}}, and there are {{losses}} losers against {{wins}} winners. At the measured cost of these funds, 2 bp a side, trading is not the main loss: a round trip costs 0.04%, and the average alarm loses eight times that. The loss is the rebound. At the typical alarm the four funds fell only another {{low_med}} and then rose, so the rule bought them back higher.</p>
 <fieldset><legend>When the trade is done</legend>
 <label><input type="radio" name="timing" value="gross" checked>at the close of the alarm day</label>
 <label><input type="radio" name="timing" value="gross_a">at that day's open</label>
@@ -55,7 +55,7 @@
 <figure><div class="plot" id="payoff"></div><figcaption id="payoff-note">{{payoff_note}}</figcaption></figure>
 <p>September 2008 shows why one good outcome is weak evidence. The same alarm gained {{g08}}, {{g08_a}} or {{g08_b}} depending on which side of one night the trade was done. The four funds were down {{g08_low}} at the worst point, 31 sessions after the alarm, and down only {{g08}} when the rule let them back in.</p>
 
-<h2>After an alarm the four funds earn what they always earn</h2>
+<h2>No clear fall follows an alarm</h2>
 <p>If the curve warned of forced selling, the blue dots would sit well to the left of the grey marks. At 5 and 10 sessions none of the four is more than one standard error below its ordinary return.</p>
 <fieldset><legend>Sessions after the alarm</legend>
 <label><input type="radio" name="horizon" value="5">5</label>
@@ -85,8 +85,9 @@
 <p class="note">Re-read of the recorded run's saved weights and prices. Peak to trough of the book's net value; contributions are sums of weight times daily return before cost, so they do not add up exactly to the fall.</p>
 
 <h2>The best case for the gate</h2>
-<p>On the base book the gate costs less than on the funds themselves, because the book held few of them at most alarms. Over 14 years the other {{n}} alarms cost it {{book_sum_abs}} of NAV before trading cost and {{book_net_abs}} after. March 2020 paid {{m20_book_abs}}. As insurance that is not expensive.</p>
-<p>Two things weigh against it. The low cost rests on September 2008, which earned the book {{g08_book}} of NAV; without that alarm the remaining {{n_ex08}} cost it {{book_ex08}}. And only another March 2020 would pay, and one event cannot say how often to expect that. A limit on the weight of these funds cuts the same loss without a signal, at the price of some yield every year.</p>
+<p>On the base book the gate looks cheaper than on the funds themselves, because the book held few of them at most alarms. Over 14 years the other {{n}} alarms cost it {{book_sum_abs}} of NAV before trading cost, and March 2020 paid {{m20_book_abs}}. As insurance that is not expensive.</p>
+<p>That depends on the trading cost. At 2 bp a side the {{n}} alarms cost {{book_net_abs}}. The recorded book is charged more: 5 bp a side plus commission, and the same again on the cash fund it buys instead. Goal G120 ran this rule inside the book at those costs (<a href="https://github.com/wangzl-eric/Invest_strategy/pull/282">pull request 282</a>, an exploration, not a recorded test). It has the same 41 alarms on the same days. There March 2020 paid 1.7 points and the other 40 alarms to September 2025 took 1.9, most of it trading cost. The insurance did not pay for itself.</p>
+<p>The low figure also rests on September 2008, which earned the book {{g08_book}} of NAV; without that alarm the remaining {{n_ex08}} cost it {{book_ex08}} before trading cost. A limit on the weight of these funds would cut the same loss without a signal, at the price of some yield every year.</p>
 
 <h2>One alarm, day by day</h2>
 <p>Pick an alarm to see what the rule saw and what it did.</p>
@@ -96,7 +97,7 @@
 <p class="note">A dot on each trading day. Closed days stay on the axis as white bands and nothing is drawn across them. Solid line: out at that close. Dashed line: back in at that close. SPY is buy and hold; the 60/40 is 60% SPY and 40% IEF, reset monthly. TLT and GLD are off until you tap their names. Sources: VIX and VIX3M from FRED, ETF total returns from Yahoo Finance, both signed off. Drawn 13 December 2026.</p>
 
 <h2>What the idea would have to beat</h2>
-<p>This is the recorded base book beside the 60/40 and SPY. The idea's own curve is not here: drawing it outside a recorded test would be a hidden trial.</p>
+<p>This is the recorded base book beside the 60/40 and SPY. The idea's own curve is not here, because it belongs to a recorded test. Goal G120's exploration shows the book with this gate switched on and off (<a href="https://github.com/wangzl-eric/Invest_strategy/pull/282">pull request 282</a>).</p>
 {{RECORDED_TABLE}}
 <p class="note">{{window}}. Sharpe has no unit, so it is the same on both scales below. To the end of 2021 the Sharpe was {{sh_book_21}} for the base book and {{sh_mix_21}} for the 60/40; from 2022 it was {{sh_book_22}} and {{sh_mix_22}}.</p>
 <h3>Scaled to 10% volatility a year</h3>
@@ -143,6 +144,7 @@
 <li>The whole calculation ran first on made-up returns with a known effect and recovered it; with no effect, all three readings agreed by chance in 7 to 9% of 300 draws.</li>
 <li>A second script, written separately and reading the raw files, gave the same 41 alarms, the same slopes and every payoff to 0.0 bp.</li>
 <li>The recorded base book was rebuilt from its saved weights and prices: correlation 0.999 with its saved returns.</li>
+<li>Goal G120 wrote the same rule separately. Its 41 alarms start and end on the same days, and its payoffs inside the base book correlate 0.99 with mine, alarm by alarm.</li>
 <li>The VIX series needs care on weekends. Friday's close becomes available on Saturday, so it must be carried to Monday. The recorded gate of IDEA-047 loses it; this page does not.</li>
 </ul>
 </details>

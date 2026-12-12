@@ -13,7 +13,7 @@ which rebuilds the saved numbers and checks them against the files · code: [che
 **I recommend closing this card.** The owner's observation about March 2020 is right: the VIX curve inverted on
 24 February, two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained 5.0%.
 It does not repeat. The other 33 alarms from 2008 to 2021 lost 0.32% each on average, 10.5% in all, and 24 of the 33
-lost money. After an alarm these four funds earn what they earn on any other day.
+lost money. While the rule was out, these four funds earned as much as on other days.
 
 How sure: the average of the 33 alarms is two standard errors below zero. A rule that truly broke even would look this
 bad about 3 times in 100.
@@ -26,7 +26,7 @@ bad about 3 times in 100.
 | Three counted looks: [p7_looks.json](p7_looks.json), signal ledger rows 52 to 54, and the round trips shown with them | new analysis, each look run once | 2026-12-13 | 2021-12-31 |
 | Base book `rp_trend_book_v1`, run `d8cba4eb` | re-read of a recorded run's saved weights and returns, no new backtest | run of 2026-11-04 | 2025-03-25 |
 | 60/40 and SPY | computed from adjusted closes in the lake | 2026-12-13 | 2025-03-25 |
-| The gated book's own return curve | not run: it comes with a recorded test, and this EDA recommends against one | | |
+| The gated book's own return curve | not run here; goal G120 drew it as an exploration ([PR 282](https://github.com/wangzl-eric/Invest_strategy/pull/282)), read after this conclusion was committed (ace2cc2a) | 2026-12-12 | 2025-09-30 |
 
 **Assumptions.** Payoffs are returns over cash (3-month Treasury bill), the four funds in equal weight, before cost
 unless marked net. The alarm reads closes up to the evening before, and the position changes at that day's close. One
@@ -60,7 +60,7 @@ declines. It is too slow for a run that starts and ends between two month-ends.
 | What do the four funds return in the 10 sessions after an alarm? | **−0.04%** (standard error 0.34%) | +0.22% on other days | Lower, but well inside the noise. The whole gap comes from September 2008; without it the two are equal. |
 | What do they return while the gate is out? | **2.35 bp** a day | 2.11 bp while it is in | Sitting in cash gives up their ordinary return. |
 | What does one round trip earn? | **−0.32%** (standard error 0.16%) | above zero needed | 24 of 33 lose, and 15 are whipsaws (bought back higher within 10 sessions). With March 2020 counted the average is still −0.16%. |
-| How often does it trade, and at what cost? | **2.3** round trips a year, 4 bp each | at most 6 a year in the plan | Cost is not the problem. The average loss is eight times the cost. |
+| How often does it trade, and at what cost? | **2.3** round trips a year, 4 bp each | at most 6 a year in the plan | At the measured 2 bp a side, cost is not the main loss: the average alarm loses eight times as much. |
 | Would a recorded test see a real effect? | passes **11%** of the time | 20% in the plan | The sample holds 22 crisis months. One chance in five needs 44. |
 
 ![Gain from stepping out at each of the 34 alarms](figures/payoff.png)
@@ -70,13 +70,18 @@ gave the idea, not counted in the averages.*
 
 ### The best case for the gate
 
-On the base book the gate costs less than on the funds themselves, because the book held few of them at most alarms.
-Over 14 years the other 33 alarms cost it 0.2% of NAV before trading cost and 0.4% after. March 2020 paid 1.8%. As
-insurance that is not expensive.
+On the base book the gate looks cheaper than on the funds themselves, because the book held few of them at most alarms.
+Over 14 years the other 33 alarms cost it 0.2% of NAV before trading cost, and March 2020 paid 1.8%. As insurance that
+is not expensive.
 
-Two things weigh against it. The low cost rests on September 2008, which earned the book 1.0% of NAV; without that
-alarm the remaining 32 cost it 1.2%. And only another March 2020 would pay, and one event cannot say how often to
-expect that.
+That depends on the trading cost. At 2 bp a side the 33 alarms cost 0.4%. The recorded book is charged more: 5 bp a side
+plus commission, and the same again on the cash fund it buys instead. Goal G120 ran this rule inside the book at those
+costs ([PR 282](https://github.com/wangzl-eric/Invest_strategy/pull/282), an exploration, not a recorded test). There
+March 2020 paid 1.7 points and the other 40 alarms to September 2025 took 1.9, most of it trading cost. The insurance did
+not pay for itself.
+
+The low figure also rests on September 2008, which earned the book 1.0% of NAV. Without that alarm the remaining 32 cost
+it 1.2% before trading cost.
 
 ### What we learned
 
@@ -200,8 +205,9 @@ Together they explain 38% of it.
 
 ### Baseline: what the idea would be judged against
 
-The idea's own curve comes with its recorded test; none was run. This is the recorded base book beside the 60/40
-(60% SPY, 40% IEF, reset monthly, 5 bp on what it trades) and SPY (buy and hold, no cost).
+The idea's own curve comes with a recorded test; none was run. Goal G120's exploration shows the book with this gate
+switched on and off ([PR 282](https://github.com/wangzl-eric/Invest_strategy/pull/282)). Below is the recorded base book
+beside the 60/40 (60% SPY, 40% IEF, reset monthly, 5 bp on what it trades) and SPY (buy and hold, no cost).
 
 ![Base book, 60/40 and SPY at 10% volatility: growth of 1 and fall from the peak](figures/vol10.png)
 
@@ -309,7 +315,9 @@ At the other two timings of the plan the recorded mean is −0.17% (trade at tha
 **How the numbers were checked.** The whole calculation ran first on made-up returns with a known effect and recovered
 it. With no effect, all three readings fell to 0.10 or less together in 7 to 9% of 300 draws. A second script, written
 separately from the raw files, gave the same 41 alarms, the same slopes and every payoff to 0.0 bp. The base book rebuilt
-from its saved weights correlates 0.999 with its saved returns.
+from its saved weights correlates 0.999 with its saved returns. After the conclusion was committed I compared the rule with
+goal G120's separate version: the same 41 alarms, out and back in on the same days, and payoffs inside the book that
+correlate 0.99 with mine, alarm by alarm.
 
 ## 8. Conclusion
 
