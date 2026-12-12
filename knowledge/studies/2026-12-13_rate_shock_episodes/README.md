@@ -266,7 +266,7 @@ The recorded book shows the same over its longer history: the real yield rose in
 
 ## Observations
 
-Loose patterns met on the way, for the daily file. Each is observed, not tested, and none of them is used in IDEA-092's plan.
+Loose patterns met on the way, for the daily file. Each is observed, not tested. IDEA-092's plan uses the first one, to mark jumps in which the idea should fail; it does not use the others.
 
 - **The state of VIX at the low separates two kinds of jump.** Eight of 27 jumps began while VIX was above VIX3M: SPY lost 14.5% on average during those and gained 4.6% during the other 19. Five of the eight are from 2008 and 2009, so this is closer to one crisis than to eight. (`signals_by_shock.csv`, `shocks.csv`)
 - **Breakeven inflation was the wrong sign to watch in 2022.** It ended the stretch where it began, and TIP still fell 12.8% against 17.3% for IEF. Holding TIPS against inflation was mostly a bet on the real yield. (`loss_by_holding.csv`)

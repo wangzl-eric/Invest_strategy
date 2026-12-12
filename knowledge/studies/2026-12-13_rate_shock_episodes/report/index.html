@@ -1558,7 +1558,7 @@ z
 <li><strong>Re-run.</strong> <code>episodes.py</code> (numbers), <code>metric_null.py</code>, then <code>report.py</code> (tables, page, pictures). The first and last import goal G116's event-study module (<a href="https://github.com/wangzl-eric/Invest_strategy/pull/281">PR #281</a>), which is not on main yet; the saved outputs do not need it. Descriptions of meetings, auctions and data releases come from the public record; their dates were checked against the official calendar in the lake where it has them.</li>
 </ul>
 <h2>Observations</h2>
-<p>Loose patterns met on the way, for the daily file. Each is observed, not tested, and none of them is used in IDEA-092's plan.</p>
+<p>Loose patterns met on the way, for the daily file. Each is observed, not tested. IDEA-092's plan uses the first one, to mark jumps in which the idea should fail; it does not use the others.</p>
 <ul>
 <li><strong>The state of VIX at the low separates two kinds of jump.</strong> Eight of 27 jumps began while VIX was above VIX3M: SPY lost 14.5% on average during those and gained 4.6% during the other 19. Five of the eight are from 2008 and 2009, so this is closer to one crisis than to eight. (<code>signals_by_shock.csv</code>, <code>shocks.csv</code>)</li>
 <li><strong>Breakeven inflation was the wrong sign to watch in 2022.</strong> It ended the stretch where it began, and TIP still fell 12.8% against 17.3% for IEF. Holding TIPS against inflation was mostly a bet on the real yield. (<code>loss_by_holding.csv</code>)</li>

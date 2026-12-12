@@ -208,6 +208,8 @@ within 10 sessions. A rule like this is out almost a third of the time even when
   rise of 0.25 points in 21 sessions and how much of the jump was gone: on for 12% of days, 25 of 29 jumps seen, half gone
   at the median. Inside a dated jump the yield rises further by construction. What I do not know: the dates of this
   card's own rule, what followed the alarms outside the jumps, and what bonds earned over all alarms.
+- **Two kinds of jump.** 8 of 27 jumps began with the VIX above its three-month value; SPY lost 14.5% on average during those
+  and gained 4.6% during the other 19. The row `fail_dash_for_cash` uses this split, so it is not a fresh test of it.
 - **Random gates on the plain core** (`metric_null.py` of the review): the crisis-month test passes 10.1% of gates that
   are out half of the time, the Sharpe test 0.3%. This is why the primary is `sharpe`.
 - **Recorded neighbours:** ledger row 47 (IDEA-086, the bond leg's own trend, $t$ −0.82); row 48 (its equity leg, FAIL,
