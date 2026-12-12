@@ -1,6 +1,7 @@
 # Strategy Tracker
-# 2026-12-13: RF-TEAM G124 (researcher afml-etf-meta, theme one-standard) — review rule set 4 (owner decision DX131): the minimum-backtest-length gate is read at the evidence tier's own level (documented 0.80, novel 0.95) for new pool manifests; recorded reviews keep their set and verdict
+# 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
+# 2026-12-13: RF-TEAM G124 (researcher afml-etf-meta, theme one-standard) — review rule set 4 (owner decision DX131): the minimum-backtest-length gate is read at the evidence tier's own level (documented 0.80, novel 0.95) for new pool manifests; recorded reviews keep their set and verdict
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
@@ -2985,6 +2986,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pins: `PINNED_SCREEN_SETS[3]`, `PINNED_CURRENT` screen 3 (tests/unit/test_up26_gate_rules.py). Docs: CLAUDE.md, the guide, the quick-screen and spec-check skills name set 3 as current.
 - Status: IN PROGRESS (merges only on the owner's word)
 
+### 2026-12-13 — RF-TEAM G124: the length gate follows the evidence tier, review rule set 4 (researcher afml-etf-meta, theme one-standard)
+- Owner decision DX131 (2026-12-13 01:55 SGT, relayed by the lead): the minimum-backtest-length gate takes the confidence of the book's evidence tier, documented 0.80 and novel 0.95, the same numbers as the DSR gate. Until now it asked 95% of every book, so a documented book that passed DSR was stopped here.
+- New review rule set 4 = set 2 plus `min_length_confidence: evidence_tier`. A new pool manifest declares `gate_rules: 4`. Sets 1 and 2 give the same files as before: 4 recorded reviews replay identically on main's code and on this branch. Number 3 is left to the base-book set of PR 279.
+- With 13 trials and 4,921 sessions a documented book now needs an observed Sharpe of 0.62, not 0.80. A novel book still needs 0.80.
+- Simulation of the approved number: `scripts/g124_length_tier.py`, `docs/calibration/G124_length_tier.md`. It covers PSR, DSR and length only, so its rates are upper bounds.
+- Not changed: what counts as documented, PSR, DSR, cost, correlation, spanning alpha, the kill thresholds, the trial count, the trial cap. No recorded run was judged again.
+- Open with the owner: whether rule A (DX117, PR 279) stays beside this set or goes under one standard (G121).
+- Files: `alpha_research/research/factory/factory_config.yaml` (`gate_rules.review` only), `alpha_research/factory/config.py`, `alpha_research/review/{pipeline,main_table}.py`, `alpha_research/backtests/reporting/{report,professional_report}.py`, `alpha_research/research_pack/review_pack.py`, `alpha_research/backtests/strategies/manifest.py` (comment), `tests/unit/{test_g124_length_tier,test_up26_gate_rules,test_up29_rule_set_3}.py`, `docs/guides/{strategy_pool_workflow,backtest_output_reference}.md`, `EXECUTION_PLAN.md`
+- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
+
 ### 2026-12-01 — UP-21 follow-up (DX52): recorded PASS re-runs are diagnostics; P7 looks read the training period only
 - Owner decision DX52 (2026-12-01, "是" to the research lead's recommendation on both questions left open at the UP-21 go-live):
   1. The re-run of a recorded PASS at a later research clock is a diagnostic. It is not a new trial and does not change the recorded p-value.
@@ -3028,6 +3039,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Real path, on this branch: `signals screen <IDEA-049 spec> --no-ledger` and `signals condition <cond_vix_term_gate_equity_rp spec> --no-ledger` both wrote under `_dry/` and printed the notice; the 100 files under the three recorded run folders I compared were byte for byte the same before and after; the ledger stayed at 27 rows, 2 PASS, 2 diagnostics rows.
 - Not repaired here: the two overwritten PASS folders. Their recorded stages cannot be restored exactly (the stage fingerprint includes the code commit). Rebuilding those two packs is the research lead's goal G4.
 - Files modified: alpha_research/signals/{store,screen,condition,__main__}.py, tests/unit/test_dry_run_guard.py (new), .claude/skills/quick-screen/SKILL.md, this tracker.
+- Status: COMPLETE
+
+### 2026-12-12 — RF-TEAM G102: IDEA-088 card and EDA, the option chain as a stress read (recommend close)
+- The owner's idea (theme option-structure): spot moves first and VIX after, so both are late; does the option chain move first? Card IDEA-088, role conditioner on the 60/40 and the base book; eight measures fixed in the plan before any data (ES skew, 30/90 vol ratio, put/call open interest and volume, OTM put volume share; OZB put/call open interest and volume, put skew), z against the trailing year, alarm at z >= 1.5.
+- Result, fall by fall: no measure alarmed before both the -5% spot alarm and the VIX alarm in most of the 10 SPY falls of 10%+ since 2010 (best 4 of 10, ES skew and 30/90 ratio) or before IEF's spot alarm and bond vol in most of the 10 IEF falls (best 5 of 10, a tie); randomly shifted alarms land at 3.5 to 5.2 of 10 (post hoc baseline). The VIX alarm itself came before a 5% SPY fall in 10 of 10 (median 43.5 sessions, by a window rule that flatters any frequent alarm). Skew and put/call measures carry hedging demand VIX does not (skew corr -0.04 with VIX; demand moves skew, corr 0.23, NW t 5.8), but it is not early: skew and put/call OI fall after the peak. The 30/90 ratio is the recorded VIX term gate in another form (corr 0.87 with VIX/VIX3M).
+- Power at the written prior 0.023 (18 crisis months, n_trials 8, d 0.10); no P7 look; the CME history is frozen at 2026-10-23, so a live run would need a paid feed. Recommendation close; the lead decides.
+- Lead decision (2026-12-12 01:10 SGT): close, no spec and no trial; written verbatim in eda.md section 8 and on the card. The card's status stays unvalidated, as for IDEA-085 to 087: the idea checker lets a conditioner card into graveyard only with a *role:* line saying it is still useful, and this one is not. The baseline return curve that REPORT_STYLE (DX113) asks of every result was added: the 60/40 and the base book (a re-read of the recorded run d8cba4eb), with drawdowns and a table; the idea itself has no curve, since it never reached a recorded test.
+- Files: knowledge/reports/IDEAS.md (IDEA-088 + reciprocal edges), alpha_research/research/themes/option-structure/theme.yaml, knowledge/studies/2026-12-12_eda_option_structure/ (plan, build_measures.py, checks.py, run_panels.py, eda.md, data, figures), knowledge/studies/INDEX.md
 - Status: COMPLETE
 
 ### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec
@@ -4465,13 +4484,3 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/reports/IDEAS.md`; `alpha_research/research/conditions/cond_trend_gate_6040_equity_leg/{report.md, notebook.ipynb, failtest.json, failtest.md, report_assets/, reads/}`
 - Lead decision, 2026-12-12 01:10 SGT (verbatim, also on the card and PR 275): 「IDEA-086 判 FAIL 后关闭，状态 screened-fail，不保留为条件因子（同 beta 下输 0.68%/月，balanced_6040 这一族已两次 FAIL，新证据只能等新的危机月）」
 - Status: COMPLETE (screen level, `lead deliverable IDEA-086 --level screen` all ok)
-
-### 2026-12-13 — RF-TEAM G124: the length gate follows the evidence tier, review rule set 4 (researcher afml-etf-meta, theme one-standard)
-- Owner decision DX131 (2026-12-13 01:55 SGT, relayed by the lead): the minimum-backtest-length gate takes the confidence of the book's evidence tier, documented 0.80 and novel 0.95, the same numbers as the DSR gate. Until now it asked 95% of every book, so a documented book that passed DSR was stopped here.
-- New review rule set 4 = set 2 plus `min_length_confidence: evidence_tier`. A new pool manifest declares `gate_rules: 4`. Sets 1 and 2 give the same files as before: 4 recorded reviews replay identically on main's code and on this branch. Number 3 is left to the base-book set of PR 279.
-- With 13 trials and 4,921 sessions a documented book now needs an observed Sharpe of 0.62, not 0.80. A novel book still needs 0.80.
-- Simulation of the approved number: `scripts/g124_length_tier.py`, `docs/calibration/G124_length_tier.md`. It covers PSR, DSR and length only, so its rates are upper bounds.
-- Not changed: what counts as documented, PSR, DSR, cost, correlation, spanning alpha, the kill thresholds, the trial count, the trial cap. No recorded run was judged again.
-- Open with the owner: whether rule A (DX117, PR 279) stays beside this set or goes under one standard (G121).
-- Files: `alpha_research/research/factory/factory_config.yaml` (`gate_rules.review` only), `alpha_research/factory/config.py`, `alpha_research/review/{pipeline,main_table}.py`, `alpha_research/backtests/reporting/{report,professional_report}.py`, `alpha_research/research_pack/review_pack.py`, `alpha_research/backtests/strategies/manifest.py` (comment), `tests/unit/{test_g124_length_tier,test_up26_gate_rules,test_up29_rule_set_3}.py`, `docs/guides/{strategy_pool_workflow,backtest_output_reference}.md`, `EXECUTION_PLAN.md`
-- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
