@@ -64,7 +64,9 @@ Every run emits the same comprehensive set:
 | `stats_battery.json` | PSR, DSR (deflated by ledger n_trials), MinBTL, Sharpe CI, walk-forward segments, regime-conditional Sharpe |
 | `sensitivity.json` | cost 1×/2×/3× and every numeric parameter ±20/40% |
 | `correlations.json` | pairwise \|ρ\| vs every active pool strategy |
-| `gates.json` | pre-committed promotion-gate pass/fail |
+| `gates.json` | pre-committed promotion-gate pass/fail. For a base book (G108, DX117) it also holds the four lines of rule A, and a row with `binding: false` is shown without deciding the verdict |
+| `book_rule.json` | a base book only: what rule A read. Sharpe, volatility and max drawdown of the book and of the 60/40, the standard error of the Sharpe difference, the book's drawdown at the 60/40's volatility, both over the 60/40's worst tenth of months, the SPY betas; `available: false` with the reason when a line could not be read |
+| `book_rule_streams.parquet` | a base book only: the daily streams behind it (`book`, `mix`, `market`, `cash`) |
 | `daily_returns.parquet`, `equity_curve.parquet` | the return stream |
 | `qc_report.json` | data QC preflight |
 | `verdict.md` | human-readable summary (now includes the rich headline metrics) |

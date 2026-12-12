@@ -18,6 +18,7 @@ test reads. ``evidence`` writes docs/calibration/G108_base_book_rule.{md,json,pn
 from __future__ import annotations
 
 import argparse
+import copy
 import gzip
 import hashlib
 import json
@@ -32,6 +33,16 @@ RESEARCH = REPO / "alpha_research" / "research"
 OUT = REPO / "docs" / "calibration" / "G108_base_book_rule"
 FIXTURE = REPO / "tests/fixtures/review/rp_trend_book_v1_d8cba4eb_daily.csv.gz"
 RUN, RUN_2 = "d8cba4eb", "cc1feaca"
+BOOK = "the recorded book"
+# Rule set 3 with every open item settled as the PR recommends; the config holds the draft.
+RECOMMENDED = {
+    "max_drawdown": {"rule": "absolute", "limit": -0.10},
+    "reported_only": ["dsr", "minbtl", "spanning_alpha", "is_oos_ratio"],
+    "book_rule": {
+        "worst_month_return": "over_cash",
+        "spy_beta_at": "reference_volatility",
+    },
+}
 CLOCK = "2025-09-30"  # the lake's research clock; both runs end 2025-03-25
 TD = 252
 
@@ -233,7 +244,7 @@ def is_oos(streams: pd.DataFrame, mix: pd.Series) -> Dict[str, Dict[str, Any]]:
     from alpha_research.review.main_table import kill_input
 
     series = {
-        "the recorded book": streams["book"],
+        BOOK: streams["book"],
         "60/40": mix,
         "SPY": streams["SPY"],
         "IEF": streams["IEF"],
@@ -300,15 +311,26 @@ def _ppf(p: float) -> float:
     return float(stats.norm.ppf(p))
 
 
+def recommended_config(config: Any) -> Any:
+    """The repo's config with rule set 3 as the PR recommends it."""
+    from alpha_research.factory.config import FactoryConfig
+
+    raw = copy.deepcopy(config.raw)
+    drafted = raw["gate_rules"]["review"]["sets"][3]
+    drafted["book_rule"].update(RECOMMENDED["book_rule"])
+    drafted.update({k: v for k, v in RECOMMENDED.items() if k != "book_rule"})
+    out = FactoryConfig(raw)
+    out.validate_rule_sets()
+    return out
+
+
 def recorded_under_set_3(
-    run: Path, inp: Dict[str, Any], kill: Dict[str, Any]
+    run: Path, inp: Dict[str, Any], kill: Dict[str, Any], config: Any
 ) -> Dict[str, Any]:
     """The recorded run's saved inputs judged under rule set 3 (a re-read, not a verdict)."""
     from alpha_research.backtests.strategies.manifest import load_manifest
-    from alpha_research.factory.config import load_factory_config
     from alpha_research.review.pipeline import evaluate_gates
 
-    config = load_factory_config()
     manifest = load_manifest(run / "manifest_snapshot.yaml").model_copy(
         update={"base_book": True, "gate_rules": 3}
     )
@@ -323,50 +345,41 @@ def recorded_under_set_3(
         paper=kill,
         book_rule=inp,
     )
-    rest = [
-        k for k, v in result["kills"].items() if v["breached"] and k != "is_oos_ratio"
-    ]
     return {
         "verdict": result["verdict"],
-        "verdict_without_the_is_oos_kill": "KILL"
-        if rest
-        else ("PASS" if result["all_passed"] else "REVISE"),
         "gates": result["gates"],
         "kills": result["kills"],
     }
 
 
 def evidence(runs_dir: Path, main_verdicts: Path) -> Dict[str, Any]:
-    import dataclasses
-
     from alpha_research.factory.config import load_factory_config
     from alpha_research.review.book_rule import mix_returns
 
     config = load_factory_config()
+    versions = {"drafted": config, "recommended": recommended_config(config)}
     rule = config.review_rules(3).book_rule
-    tight = dataclasses.replace(
-        rule, worst_month_return="over_cash", spy_beta_at="reference_volatility"
-    )
-    out: Dict[str, Any] = {"runs": {}}
+    out: Dict[str, Any] = {"recommended_set_3": RECOMMENDED, "runs": {}}
     for run in (RUN, RUN_2):
         streams = daily_streams(runs_dir / run)
         mix = mix_returns(streams[["SPY", "IEF"]], rule.reference)
         kills = is_oos(streams, mix)
-        drafted = read_rule(streams, rule)
         out["runs"][run] = {
             "made_on": "2026-11-04",
-            "drafted": drafted,
-            "tight": read_rule(streams, tight),
             "by_volatility": by_volatility(streams, rule),
             "is_oos": kills,
-            "under_set_3": recorded_under_set_3(
-                runs_dir / run, drafted["input"], kills["the recorded book"]
-            ),
         }
+        for name, cfg in versions.items():
+            read = read_rule(streams, cfg.review_rules(3).book_rule)
+            judged = recorded_under_set_3(
+                runs_dir / run, read["input"], kills[BOOK], cfg
+            )
+            out["runs"][run][name] = {**read, "under_set_3": judged}
         if run == RUN:
-            plot(streams, mix, drafted["input"])
+            inp = out["runs"][run]["drafted"]["input"]
+            plot(streams, mix, inp)
             split = {k: v["n_days"] for k, v in _segments(streams.index).items()}
-            out["pass_odds"] = pass_odds(drafted["input"], split, config)
+            out["pass_odds"] = pass_odds(inp, split, config)
     before, now = _read(main_verdicts), json.loads(
         json.dumps(verdicts(runs_dir), default=float)
     )
@@ -483,11 +496,28 @@ def render(e: Dict[str, Any]) -> str:
     """docs/calibration/G108_base_book_rule.md, every number from the json beside it."""
     a = e["runs"][RUN]
     i, odds, blast = a["drafted"]["input"], e["pass_odds"], e["blast_radius"]
-    set_3 = a["under_set_3"]
     in_ledger = {True: "yes", False: "no", None: "not saved"}
 
     def yes(flag: bool) -> str:
         return "holds" if flag else "**fails**"
+
+    def two(x: float) -> str:
+        return f"{x:.2f}".replace("-0.00", "0.00")
+
+    def decides(judged: Dict[str, Any]) -> str:
+        """The verdict, and the binding checks behind it."""
+        kills = [
+            k
+            for k, x in judged["kills"].items()
+            if x["breached"] and x.get("binding", True)
+        ]
+        gates = [
+            k
+            for k, x in judged["gates"].items()
+            if not x["passed"] and x.get("binding", True)
+        ]
+        why = ", ".join(f"`{k}`" for k in kills or gates)
+        return f"{judged['verdict']}{f' ({why})' if why else ''}"
 
     L = [
         "<!-- generated by scripts/g108_base_book_rule.py evidence; edit the script, not this file -->",
@@ -495,22 +525,23 @@ def render(e: Dict[str, Any]) -> str:
         "",
         "**Conclusion.** The built rule gives the recorded book the answer the gate note gave: "
         f"three lines hold and line 3 fails, {i['worst_months']['book_total']:.2%} a month in the "
-        f"60/40's {i['worst_months']['n']} worst months where at least 0 is asked. No recorded "
-        f"verdict moves: {len(blast['runs'])} reviews judged again and {blast['specs_hashed']} "
-        "spec hashes are the same before and after the change. Two of the four lines lose their "
-        "bite at the 2.1% volatility the book will run at (table 2), and a kill that rule set 3 "
-        "keeps would end the 60/40 itself (table 3).",
+        f"60/40's {i['worst_months']['n']} worst months, where at least 0 is asked. No recorded "
+        f"verdict moves: {len(blast['runs'])} recorded reviews, judged again from their saved inputs, "
+        f"and {blast['specs_hashed']} spec hashes come out the same before and after the change. Two "
+        "things need the owner's word before the merge. At the 2.1% volatility the book will run at, "
+        "line 4 cannot fail and cash pays part of line 3 (section 2). And a kill that set 3 keeps from "
+        "set 2 would end the 60/40 itself (section 3).",
         "",
         "| what | kind | made on | data to |",
         "|---|---|---|---|",
-        f"| tables 1 and 2, the chart: the recorded book against the 60/40 | re-read of saved returns "
+        f"| sections 1, 2 and 5, the chart: the recorded book against the 60/40 | re-read of saved returns "
         f"of runs `{RUN}` and `{RUN_2}` (no new backtest) | runs 2026-11-04, re-read 2026-12-12 | "
         "2025-03-25 |",
-        "| table 3: validation over train Sharpe | re-read of the same returns | 2026-12-12 | "
+        "| section 3: Sharpe after 2021 over Sharpe before | re-read of the same returns | 2026-12-12 | "
         "2025-03-25 |",
-        "| table 4: how often each check passes | arithmetic, normal approximation, no simulation | "
+        "| section 4: how often each check passes | arithmetic, normal approximation, no simulation | "
         "2026-12-12 | not applicable |",
-        "| table 5: recorded verdicts judged again | re-read of each run's saved inputs | runs "
+        "| section 6: recorded verdicts judged again | re-read of each run's saved inputs | runs "
         "2026-06 to 2026-11, re-read 2026-12-12 | as recorded |",
         "| a review of base_book_v1 | design only, not run | not run | not run |",
         "",
@@ -518,9 +549,9 @@ def render(e: Dict[str, Any]) -> str:
         "",
         "## 1. Rule A on the two recorded runs of rp_trend_book_v1",
         "",
-        "The book: five asset-class sleeves (equity, Treasuries, inflation-linked, credit, "
-        "commodities) at equal risk, cut back when their trend turns down. `d8cba4eb` may hold up "
-        "to 1.5 times its capital, `cc1feaca` up to 1.0.",
+        "The book holds 18 ETFs in five sleeves (equity, Treasuries, inflation-linked, credit, "
+        "commodities), each sleeve with the same share of the risk, and moves an ETF towards cash as "
+        "its trend weakens. `d8cba4eb` may hold up to 1.5 times its capital, `cc1feaca` up to 1.0.",
         "",
         f"| line | `{RUN}` | `{RUN_2}` | the 60/40, or the limit |",
         "|---|---|---|---|",
@@ -556,11 +587,11 @@ def render(e: Dict[str, Any]) -> str:
         "",
         f"The same book (`{RUN}`) at other volatilities. Line 3 reads the total return, and cash paid "
         f"{i['worst_months']['cash']:.2%} a month in those months, so a small enough book passes on "
-        "its cash. Line 4 reads the beta as run: at 2.1% volatility even a book that is all SPY has a "
-        "beta of 0.11, so the line cannot fail there.",
+        "its cash. Line 4 reads the beta as run. A book's beta is at most its volatility over SPY's "
+        "19.2%, so at 2.1% no book can have more than 0.11 and the line cannot fail.",
         "",
         "| volatility | worst months, total return (as drafted) | worst months, over cash | SPY beta as "
-        "run (as drafted) | beta of an all-SPY book at that volatility |",
+        "run (as drafted) | highest beta any book of that volatility can have |",
         "|---|---|---|---|---|",
         *[
             f"| {r['volatility']:.2%}{' (as run)' if r['as_run'] else ''} | {r['worst_total']:+.2%} | "
@@ -577,27 +608,24 @@ def render(e: Dict[str, Any]) -> str:
         "## 3. The kill that would end the 60/40",
         "",
         "Rule set 2 kills a book whose Sharpe after 2021 is less than half its Sharpe before "
-        "(`is_oos_ratio`). The years 2022 to 2025 hold the one long stretch in which stocks and bonds "
-        "fell together, so the check reads that stretch and not the book.",
+        "(`is_oos_ratio`). In 2022 stocks and bonds fell together, so for a book that holds both, the "
+        "check mostly reads that year.",
         "",
         "| book | Sharpe to 2021 | Sharpe 2022 to 2025-03 | ratio | at least 0.5? |",
         "|---|---|---|---|---|",
         *[
-            f"| {name} | {k['train_sharpe']:.2f} | {k['validation_sharpe']:.2f} | {k['ratio']:.2f} | "
+            f"| {name} | {two(k['train_sharpe'])} | {two(k['validation_sharpe'])} | {k['ratio']:.3f} | "
             f"{'yes' if k['ratio'] >= 0.5 else '**killed**'} |"
             for name, k in a["is_oos"].items()
         ],
         "",
-        f"Under the drafted set the recorded book's saved inputs read **{set_3['verdict']}** because of "
-        f"this check; without it they read **{set_3['verdict_without_the_is_oos_kill']}**, on line 3 of "
-        "rule A.",
-        "",
         "## 4. How often each check passes a book of a given true Sharpe",
         "",
         f"Over {odds['years']:.1f} years an annual Sharpe is measured with a standard error of "
-        f"{odds['sharpe_se']:.2f}. The last column asks whether the book survives the check of table 3.",
+        f"{odds['sharpe_se']:.2f}. The last column asks whether the book survives the check of section 3. "
+        "DSR is read with the 13 trials the draft manifest of base_book_v1 declares.",
         "",
-        "| true Sharpe | line 1 | PSR at least 0.90 (binds) | DSR at least 0.95, 13 trials (reported) | "
+        "| true Sharpe | line 1 | PSR at least 0.90 (binds) | DSR at least 0.95 (reported) | "
         "survives the 2022-2025 check |",
         "|---|---|---|---|---|",
         *[
@@ -609,21 +637,55 @@ def render(e: Dict[str, Any]) -> str:
         f"PSR at 0.90 asks for a measured Sharpe of at least {odds['psr_needs_sharpe']:.2f}; DSR at 0.95 "
         f"with 13 trials for {odds['dsr_needs_sharpe_13_trials']:.2f}. With DSR only reported, PSR is the "
         "check that keeps out a book with no premium: one in ten such books passes it. The spanning "
-        "alpha (t at least 1.96 against SPY and an equal-weight hold of the book's own ETFs) passes "
-        + ", ".join(
-            f"{s['passes']:.0%} of books whose own part has a Sharpe of {s['residual_sharpe']:g}"
-            for s in odds["spanning"]
-        )
+        "alpha asks for t of at least 1.96 against SPY and an equal-weight hold of the book's own ETFs. "
+        "It passes "
+        + ", ".join(f"{q['passes']:.0%}" for q in odds["spanning"])
+        + " of books whose own part, what those two do not explain, has a true Sharpe of "
+        + ", ".join(f"{q['residual_sharpe']:g}" for q in odds["spanning"])
         + ".",
         "",
-        "## 5. Blast radius: no recorded verdict moves",
+        "## 5. The draft and the recommended version",
+        "",
+        "The config holds the draft: rule A as the note words it, and every check of set 2 but DSR and "
+        "minimum backtest length still deciding. The recommended version settles the open items of the "
+        "PR. Each was chosen before any base_book_v1 return exists, and neither version lets a recorded "
+        "book through.",
+        "",
+        "| | as drafted | as recommended |",
+        "|---|---|---|",
+        "| line 3 reads | the book's total return | its return over cash |",
+        "| line 4 reads | the beta as run | the beta at the 60/40's volatility |",
+        "| shown, not deciding | DSR, minimum backtest length | these, spanning alpha, Sharpe after 2021 "
+        "over before |",
+        "| drawdown kill | -30%; a never-short book must also lose 10 points more than SPY | -10% for "
+        "the book as run, the owner's line |",
+        *[
+            f"| `{run}` line 3 | {d['gates']['book_worst_months']['value']:+.2%}: "
+            f"{yes(d['gates']['book_worst_months']['passed'])} | "
+            f"{q['gates']['book_worst_months']['value']:+.2%}: "
+            f"{yes(q['gates']['book_worst_months']['passed'])} |\n"
+            f"| `{run}` line 4 | {d['gates']['book_spy_beta']['value']:.2f}: "
+            f"{yes(d['gates']['book_spy_beta']['passed'])} | "
+            f"{q['gates']['book_spy_beta']['value']:.2f}: "
+            f"{yes(q['gates']['book_spy_beta']['passed'])} |\n"
+            f"| `{run}` max drawdown as run | {d['input']['book']['max_drawdown']:.1%} | the same |\n"
+            f"| `{run}`, its saved inputs judged | {decides(d['under_set_3'])} | "
+            f"{decides(q['under_set_3'])} |"
+            for run, d, q in (
+                (k, v["drafted"], v["recommended"]) for k, v in e["runs"].items()
+            )
+        ],
+        "",
+        "## 6. Blast radius: no recorded verdict moves",
         "",
         "Every recorded review judged again from its own saved inputs, with the code before this change "
         "and after it. The two outputs are "
         f"{'identical' if blast['identical'] else '**different**'}: every gate, kill, threshold and "
         f"verdict, the hash of each of the {blast['specs_hashed']} committed signal, condition and "
         "strategy specs, the screen rule sets 1 to 3, the review rule sets 1 and 2, and the `gates`, "
-        "`quick_screen`, `risk_limits` and `rigor` blocks.",
+        "`quick_screen`, `risk_limits` and `rigor` blocks. The five runs of June 2026 were recorded as "
+        "REVISE before the review had kill rules; today's code reads a KILL for them, with or without "
+        "this change.",
         "",
         "| run | strategy | rule set | recorded verdict | gates alone, recorded | before | after | spec "
         "hash = ledger |",

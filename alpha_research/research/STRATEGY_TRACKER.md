@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-12: RF-TEAM G108 (researcher ml-lit-basis, theme base-book) — config PR draft: review rule set 3 for a base book (rule A against the 60/40, owner decision DX117), loader, review and replay; rp_trend_book_v1 still fails line 3; no recorded verdict moves; no review run, in force only from the merge on the owner's word
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
@@ -4366,3 +4367,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pre-check by a fresh-context agent (spec-check skill); the run waits for a trial slot (week of 2026-12-14). Not run.
 - Files: the spec, prior.json, precheck.json (written by the checker), `knowledge/reports/IDEAS.md` (*spec:* line on IDEA-086)
 - Status: IN PROGRESS (spec level; trial pending a slot)
+
+## Base-book gate rule (theme base-book, G108, DX117)
+
+### 2026-12-12 — RF-TEAM G108: review rule set 3, rule A for a base book; config PR draft (researcher ml-lit-basis)
+- **Why:** rule set 2 asks the sample to prove an edge (DSR, minimum backtest length) and would fail almost every
+  book of documented premia. The owner chose rule A (DX117): no clearly worse than the 60/40 on return, better on losses.
+- **What changed:** factory_config.yaml `gate_rules.review.sets.3` and the new key `current_base_book: 3` (set 2 and
+  `current: 2` unchanged; `gates`, `quick_screen`, `risk_limits` untouched); a new manifest field `base_book`; four lines
+  as promotion gates in alpha_research/review/book_rule.py; DSR and minimum backtest length reported, not deciding; the
+  replay and the pack rebuild the rule. The review refuses a base book under another set and any other book under this one.
+- **Known answer:** the recorded rp_trend_book_v1 (d8cba4eb, run 2026-11-04) fails line 3: -0.26% a month in the 60/40's
+  24 worst months of 235. Lines 1, 2 and 4 hold. Pinned on its daily returns as a unit test.
+- **Blast radius (re-read, no run):** 9 recorded reviews judged again from their saved inputs and 39 spec hashes, on the
+  code before and after: identical.
+- **Found while building, for the owner (PR text):** at 2.1% volatility no book can have a SPY beta above 0.11, so line 4
+  cannot fail; cash pays part of line 3; the IS/OOS kill kept from set 2 would end the 60/40 itself (its Sharpe after
+  2021 is 0.00 against 0.73 before); the owner's 10% drawdown line is not one of rule A's four lines.
+- Files: alpha_research/research/factory/factory_config.yaml, alpha_research/factory/config.py,
+  alpha_research/review/{book_rule,pipeline}.py, alpha_research/backtests/strategies/manifest.py,
+  alpha_research/backtests/reporting/{report,professional_report}.py, alpha_research/research_pack/review_pack.py,
+  scripts/g108_base_book_rule.py, docs/calibration/G108_base_book_rule.{md,json,png}, docs/guides/{strategy_pool_workflow,
+  backtest_output_reference}.md, tests/unit/{test_g108_book_rule,test_up26_gate_rules}.py
+- Status: IN PROGRESS (draft; in force only from the merge, which waits for the owner's word. No review has been run under it)

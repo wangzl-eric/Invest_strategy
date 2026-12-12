@@ -51,7 +51,8 @@ from alpha_research.review.pipeline import (
     review_book_rule,
     run_review,
 )
-from tests.unit.test_review_fail_closed import COSTS, GOOD, _battery
+from scripts.g108_base_book_rule import recommended_config
+from tests.unit.test_review_fail_closed import COSTS, _battery
 from tests.unit.test_review_pipeline import (
     _macro_loader,
     _make_manifest,
@@ -69,6 +70,7 @@ LINES = (
     "book_worst_months",
     "book_spy_beta",
 )
+METRICS = {"sharpe_ratio": 0.5, "max_drawdown": -0.06}  # the book as run
 SPANNING = {"available": True, "alpha_tstat": 3.0, "reason": ""}
 PAPER = {"ratio": 1.0, "train_sharpe": 1.0, "validation_sharpe": 1.0, "split": "x"}
 
@@ -129,7 +131,7 @@ def _judge(config, *, book_rule, manifest=None, battery=None, **kw) -> dict:
         battery or _battery(),
         COSTS,
         {},
-        metrics=GOOD,
+        metrics=kw.pop("metrics", METRICS),
         config=config,
         spanning=kw.pop("spanning", SPANNING),
         paper=kw.pop("paper", PAPER),
@@ -437,6 +439,42 @@ class TestWhatBinds:
         assert set(REVIEW_CHECKS) == {*out["gates"], *out["kills"]}
 
 
+class TestTheRecommendedVersion:
+    """Every open item of the PR settled as recommended: a change of the config, no code."""
+
+    def test_the_recorded_book_still_fails(self, recorded, live_factory_config):
+        cfg = recommended_config(live_factory_config)
+        rules = cfg.review_rules(3)
+        assert rules.max_drawdown_limit == -0.10
+        assert rules.reported_only == (
+            "dsr",
+            "minbtl",
+            "spanning_alpha",
+            "is_oos_ratio",
+        )
+        out = _judge(cfg, book_rule=_read_recorded(recorded, rules.book_rule))
+        assert out["verdict"] == "REVISE"
+        assert [k for k, g in out["gates"].items() if not g["passed"]] == [
+            "book_worst_months"
+        ]
+        # the repo's config still holds the draft
+        assert live_factory_config.review_rules(3).max_drawdown_limit is None
+
+    @pytest.mark.parametrize("depth, killed", [(-0.10, False), (-0.101, True)])
+    def test_the_10_percent_line_is_a_kill(self, live_factory_config, depth, killed):
+        metrics = {**METRICS, "max_drawdown": depth}
+        out = _judge(
+            recommended_config(live_factory_config), book_rule=_input(), metrics=metrics
+        )
+        row = out["kills"]["max_drawdown"]
+        assert row == {"value": depth, "threshold": -0.10, "breached": killed}
+        assert out["verdict"] == ("KILL" if killed else "PASS")
+        # under the draft the factory's -30% stands
+        drafted = _judge(live_factory_config, book_rule=_input(), metrics=metrics)
+        assert drafted["kills"]["max_drawdown"]["threshold"] == -0.30
+        assert drafted["verdict"] == "PASS"
+
+
 # ---------------------------------------------------------------------------
 # Which manifests reach the rule
 # ---------------------------------------------------------------------------
@@ -562,6 +600,21 @@ class TestTheLoaderRefuses:
             ),
             (lambda r: r.update(current_base_book=9), "9"),
             (lambda r: r["sets"][2].update(reported_only=["dsr"]), "base book"),
+            (
+                _set_3(max_drawdown={"rule": "absolute", "limit": -0.4}),
+                "only tighten the factory's -0.3",
+            ),
+            (_set_3(max_drawdown={"rule": "absolute", "limit": 0.1}), "only tighten"),
+            (
+                lambda r: r["sets"][3]["max_drawdown"].update(limit=-0.1),
+                "under the absolute rule",
+            ),
+            (
+                lambda r: r["sets"][2].update(
+                    max_drawdown={"rule": "absolute", "limit": -0.1}
+                ),
+                "a base book's own kill",
+            ),
         ],
     )
     def test_a_rule_set_it_cannot_apply(self, tmp_path, change, match):

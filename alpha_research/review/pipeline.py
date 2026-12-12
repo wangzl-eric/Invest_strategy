@@ -834,17 +834,18 @@ def _kill_checks(
             "breached": sharpe < thresholds["standalone_sharpe_min"],
         }
     mdd = metrics.get("max_drawdown")
-    if mdd is not None and "max_drawdown_limit" in thresholds:
+    limit = thresholds.get("max_drawdown_limit")
+    if rules is not None and rules.max_drawdown_limit is not None:
+        limit = rules.max_drawdown_limit  # a base book's own, tighter line (G108)
+    if mdd is not None and limit is not None:
         kills["max_drawdown"] = {
             "value": mdd,
-            "threshold": thresholds["max_drawdown_limit"],
-            "breached": mdd < thresholds["max_drawdown_limit"],
+            "threshold": limit,
+            "breached": mdd < limit,
         }
         if rules is not None and rules.drawdown_rule == "relative_long_only":
             kills["max_drawdown"].update(
-                relative_drawdown_kill(
-                    mdd, thresholds["max_drawdown_limit"], rules, drawdown
-                )
+                relative_drawdown_kill(mdd, limit, rules, drawdown)
             )
     row3 = next((r for r in cost_rows if r["cost_multiplier"] == 3.0), None)
     if row3 is not None and "cost_3x_sharpe_min" in thresholds:

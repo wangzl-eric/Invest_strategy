@@ -263,6 +263,9 @@ class ReviewRules:
     reported_only: Tuple[str, ...] = ()
     # the lines a base book must hold against its reference mix
     book_rule: Optional[BookRule] = None
+    # a base book's own max-drawdown kill, on the book as run (None: the factory's
+    # ``max_drawdown_limit``, which it may only tighten)
+    max_drawdown_limit: Optional[float] = None
 
     def __post_init__(self) -> None:
         if self.applies_to not in REVIEW_SUBJECTS:
@@ -283,6 +286,12 @@ class ReviewRules:
             )
         if self.reported_only and not base_book:
             raise FactoryConfigError("reported_only applies to a base book's rule set")
+        if self.max_drawdown_limit is not None:
+            _number("max_drawdown.limit", self.max_drawdown_limit)
+            if not base_book or self.drawdown_rule != "absolute":
+                raise FactoryConfigError(
+                    "max_drawdown.limit is a base book's own kill, under the absolute rule"
+                )
         if self.drawdown_rule not in DRAWDOWN_RULES:
             raise FactoryConfigError(
                 f"max_drawdown.rule must be one of {DRAWDOWN_RULES}, got {self.drawdown_rule!r}"
@@ -513,6 +522,7 @@ class FactoryConfig:
                 drawdown_rule=dd.pop("rule", "absolute"),
                 drawdown_reference=dd.pop("reference", "equal_weight_baseline"),
                 max_excess_drawdown=dd.pop("max_excess_drawdown", None),
+                max_drawdown_limit=dd.pop("limit", None),
                 applies_to=subject,
                 reported_only=tuple(reported),
                 book_rule=book_rule,
@@ -546,7 +556,15 @@ class FactoryConfig:
         for version in self.rule_set_versions("screen"):
             self.screen_rules(version)
         for version in self.rule_set_versions("review"):
-            self.review_rules(version)
+            own = self.review_rules(version).max_drawdown_limit
+            if own is None:
+                continue
+            floor = self.kill_thresholds().get("max_drawdown_limit", -1.0)
+            if not floor <= own < 0:
+                raise FactoryConfigError(
+                    f"gate_rules.review.sets.{version}.max_drawdown.limit is {own}: it may "
+                    f"only tighten the factory's {floor}"
+                )
         # each "current" names a set for its own subject: a strategy is never sent to the
         # base-book rule, nor a base book to a strategy's
         currents = {"current": "strategy"}

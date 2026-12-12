@@ -59,6 +59,7 @@ validated by `alpha_research/backtests/strategies/manifest.py` (Pydantic). Key f
 | `n_trials` | **declare honestly** — number of variations tried; feeds DSR & MinBTL |
 | `promotion_rules` | pre-committed gates; defaults come from `alpha_research/research/factory/factory_config.yaml` (`gates:`) and may only be tightened |
 | `gate_rules` | the rule set the book is judged under (default `1`); see "Gate rule sets" below |
+| `base_book` | `true` for a base book, a core that holds documented premia; it has its own rule set and declares the rule's 60/40 as `benchmark_portfolio`; see "A base book" below |
 | `proposal_path` | pointer to the narrative/PM-review document |
 
 ## 2. Run the review
@@ -82,6 +83,7 @@ Artifact bundle under `data/backtest_runs/<run_id>/`:
 | `sensitivity.json` | cost grid (1×/2×/3×) + per-param ±20/40% Sharpe grid |
 | `correlations.json` | pairwise correlation vs every active pool strategy |
 | `gates.json`, `verdict.md` | gate evaluation against the manifest's promotion rules |
+| `book_rule.json`, `book_rule_streams.parquet` | a base book only: what rule A read against the 60/40, and the daily streams it read it from |
 | `review.json`, `review.md`, `quantstats_report.html` | standardized review bundle (reporting layer) |
 
 **QC behavior:** end-side coverage gaps **fail** (stale cache / dead feed); start-side gaps
@@ -104,8 +106,9 @@ judged under, and keeps it for life:
   config and cannot be redefined. A spec that does not say `gate_rules` is under set 1, and
   its spec hash is the one it had before UP-26.
 - **Later sets** live in `factory_config.yaml` under `gate_rules.{screen|review}.sets`, with
-  `current` naming the set a new test must declare. Like the rest of that file they are
-  owner-only. A set, once in the config, is frozen: a unit test pins its values.
+  `current` naming the set a new test must declare (a base book: `review.current_base_book`).
+  Like the rest of that file they are owner-only. A set, once in the config, is frozen: a unit
+  test pins its values.
 - A recorded quick screen refuses a spec that does not declare the current screen set. A
   review refuses a **new** spec that does not declare the current review set; a spec first
   reviewed under an earlier set finishes under that set (its final run included).
@@ -114,8 +117,9 @@ judged under, and keeps it for life:
 
 **Screen rule set 3 is the current set for screens (owner decision DX95, in force from the merge
 of its config PR); review rule set 2 is the current set for reviews (DX51, 2026-12-01).** A new
-`signal.yaml` declares `gate_rules: 3` and a new pool `manifest.yaml` `gate_rules: 2`. Screen rule
-set 2 was current from 2026-12-01 to the set-3 config PR.
+`signal.yaml` declares `gate_rules: 3` and a new pool `manifest.yaml` `gate_rules: 2`; a base book
+declares `base_book: true` and `gate_rules: 3` (below). Screen rule set 2 was current from 2026-12-01
+to the set-3 config PR.
 
 | | Rule set 1 | Rule set 2 |
 |---|---|---|
@@ -151,6 +155,31 @@ alpha_research.quant_data.tracker note costs/etf_screen_costs ...`). Pass probab
 `docs/calibration/UP-29_candidate_rule_set_3.yaml`); design note
 `docs/plans/2026-12-07_screen_rule_set_3_design.md`.
 
+**A base book: review rule set 3 (G108, owner decision DX117, 2026-12-12; in force from the merge of
+its config PR).** A base book is a core that holds documented premia. Twenty years cannot prove a
+Sharpe of about 0.5, so rule set 2 would fail almost every such book on DSR and minimum backtest length.
+Rule A asks another question: is the book not clearly worse than a 60/40 on return, and better on
+losses? Four lines, read on the executable replay against 60% SPY / 40% IEF (total returns, reset
+each month, no costs), and all must hold:
+
+| Line | Reads | Limit |
+|---|---|---|
+| `book_sharpe_shortfall` | how far the book's Sharpe is below the 60/40's | less than one standard error of the difference (Memmel 2003, daily returns over cash) |
+| `book_drawdown` | the book's max drawdown, scaled to the 60/40's volatility | no deeper than the 60/40's |
+| `book_worst_months` | the book's mean total return over the 60/40's worst tenth of months | at least 0 |
+| `book_spy_beta` | the book's SPY beta as run | at most 0.3 |
+
+DSR and minimum backtest length are shown with their pass mark and marked `reported only`
+(`binding: false` in `gates.json`); every other gate and kill of set 2 decides as before. A line that
+cannot be read fails. A failed line gives REVISE; a breached kill gives KILL.
+
+A manifest reaches the set by declaring `base_book: true`, `gate_rules: 3` and
+`benchmark_portfolio: {SPY: 0.6, IEF: 0.4}`. The review refuses a base book under any other set and any
+other book under this one, before it loads data. Every base-book spec is a counted trial like any
+other. The recorded `rp_trend_book_v1` fails the third line (−0.26% a month) and a unit test pins that
+answer. Evidence: `docs/calibration/G108_base_book_rule.md` (`scripts/g108_base_book_rule.py`); code:
+`alpha_research/review/book_rule.py`.
+
 A spec recorded under rule set 1 is replayed under rule set 1 and its verdict does not move.
 Screening such an idea again under rule set 2 is a new spec (a new folder and id, never an edit
 of the recorded one) and a new counted trial. Only the cards the research lead's weekly plan
@@ -175,6 +204,10 @@ What a later set can change:
 | screen | `cost_model: etf_measured` | each ETF's measured one-way cost from the dated table, with `cost_floor_bps` (set 3: 2) and `cost_missing_bps` for an ETF the table lacks (set 3: 5) |
 | screen | `cost_stress_multiple` | the net results at this multiple of the charged cost, shown and never gated (set 3: 2) |
 | review | `max_drawdown.rule: relative_long_only` | a never-short book below `max_drawdown_limit` is killed only if it also lost more than `max_excess_drawdown` beyond its `reference` (`equal_weight_baseline` or `benchmark`) since the same peak; a book with any short keeps the absolute rule |
+| review | `applies_to: base_book` | the set judges base books (`base_book: true` in the manifest) and nothing else; the three keys below need it |
+| review | `book_rule` | the reference mix and the limits of rule A. `worst_month_return`: `total` or `over_cash`; `spy_beta_at`: `as_run` or `reference_volatility` |
+| review | `reported_only` | gates and kills that are computed and shown and do not decide |
+| review | `max_drawdown.limit` | a base book's own max-drawdown kill, under `rule: absolute`; it may only be tighter than `max_drawdown_limit` (set 3: not set) |
 
 Under `spanning_only` and `spanning_joint` the alpha is the only evidence, so a missing
 regression is a fail: a baseline that holds positions but has no regression is not beaten,
