@@ -163,7 +163,7 @@ Ranked. All three were found in this data, so they are hypotheses. The priors ar
 
 | | change | mechanism | seen here | prior, and chance that the seven later alarms prove it | data it needs |
 |---|---|---|---|---|---|
-| 1 | VIX for stocks, nothing for bonds: at the alarm keep the stocks and buy VIXY | the VIX insures stocks; selling gives the rebound away | SPY −0.42% against −0.96%, 60/40 −0.23% against −0.62% | 50%; 9% to 37% | daily VIX futures 2004 to 2012; before that S&P options from 1996 |
+| 1 | VIX for stocks, nothing for bonds: at the alarm keep the stocks and buy VIXY | the VIX insures stocks; selling gives the rebound away | SPY −0.42% against −0.96%, 60/40 −0.23% against −0.62% | 50%; 9% to 37% (60/40) | daily VIX futures 2004 to 2012; before that S&P options from 1996 |
 | 2 | act only from VIX / VIX3M = 1.10 | shallow inversions are calendar and small scares | VIXY −0.10% → +0.07%, half-selling −0.26% → −0.03%, February 2020 unchanged | 35%; 2% | the same. The line comes from IDEA-047, whose study read data to March 2025, so 2022 onward is not blind for it |
 | 3 | sell the hedge after two calm closes, before the funds are bought back | the VIX falls first and fastest | −0.10% → −0.004%, February 2020 +2.34% → +2.12% | 40%; too small to test alone | none of its own |
 
@@ -171,8 +171,8 @@ Moving the depth line does not change the sign of the improvement: from 1.05, 1.
 −0.01%, +0.07%, +0.04% and +0.03% with VIXY, and −0.05%, −0.03%, −0.05% and −0.08% with half-selling. They are mostly
 the same few alarms.
 
-**Why no trial now.** Seven alarms lie after 2021. If the stock version is as good as it looks here, they prove it with a
-chance of 37%; if it is half as good, 9%. What is missing is more crises. Daily VIX futures from 2004 to 2012 would add
+**Why no trial now.** Seven alarms lie after 2021. On the 60/40, the strongest row above, they prove the gap with a
+chance of 37% if it is as large as it looks here, and of 9% if it is half as large. What is missing is more crises. Daily VIX futures from 2004 to 2012 would add
 September 2008 and February 2009. Cboe's archive page has headings for those years, but I saw no files before 2013 there
 (page text read 2026-12-13, not settled).
 

@@ -1327,7 +1327,7 @@ def table_next(R: Dict) -> str:
             "报警时不卖股票，改买 VIXY，比例按 2020 年 3 月最低点的保护来定",
             f"SPY 平常一次 {pc(w['SPY']['VIXY']['hedge_ordinary'])}，减一半 {pc(w['SPY']['VIXY']['half_ordinary'])}；"
             f"60/40 是 {pc(w['60/40']['VIXY']['hedge_ordinary'])} 和 {pc(w['60/40']['VIXY']['half_ordinary'])}",
-            f"五成是真的；用 2022 年以后能证明的机会 {pc(later['half as large'], 0, False)}–{pc(later['as seen'], 0, False)}",
+            f"五成是真的；用 2022 年以后能证明的机会 {pc(later['half as large'], 0, False)}–{pc(later['as seen'], 0, False)}（按 60/40 算）",
             "2004–2012 年的每日 VIX 期货；再往前，1996 年起的标普期权",
         ],
         [
