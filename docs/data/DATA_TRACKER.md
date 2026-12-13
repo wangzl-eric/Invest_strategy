@@ -52,7 +52,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
-| `ken_french/factors/us/native` | — | — | — | — |
+| `ken_french/factors/us/native` | success 2026-12-13 · rows 238,780, sessions 1926-07-01 → 2026-10-31 | FAIL 2026-12-13 | — | FF-KI-1, FF-KI-2 |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
@@ -62,7 +62,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
-## Open known issues (26)
+## Open known issues (28)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -116,6 +116,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FRED-KI-2** (`fred/macro/global/native`, issue, since 2026-10-18) — October 2025 observation missing for CPIAUCSL, CPILFESL and UNRATE (federal shutdown: BLS did not publish it); the series jump from 2025-09-01 to 2025-11-01.
   - workaround: an as-of join carries September forward for one extra month; month-over-month changes across the gap span two months
   - fix: none (not published); keep the gap explicit, never interpolate
+- **FF-KI-1** (`ken_french/factors/us/native`, issue, since 2026-12-13) — The daily files print the bill rate RF to 0.01% a day. Added up over a year that is off by 0.26 percentage points on average and by 1.11 in the worst year (1949).
+  - workaround: Use load_daily_rf() in pipelines/ingest_ken_french.py: the monthly rate spread over the month's sessions, as the daily file's preamble defines it.
+- **FF-KI-2** (`ken_french/factors/us/native`, issue, since 2026-12-13) — The 5-factor monthly file's Mkt-RF differs from the 3-factor file's in 168 of 760 months, by 0.07 percentage points at most; the two daily files are identical on all 15,940 dates. Cause not known. This is the report's one FAIL.
+  - workaround: Take the market from the 3-factor tables; do not use Mkt-RF of ff5_monthly.
 - **VA-008** (`official/auctions/us_treasury/native`, vendor, since 2026-11-03) — Treasury results press release R_20090126_1 (13-week bill 912795L66, auction 2009-01-26) does not add up: primary dealer + direct + indirect accepted = $26,385,980,500 but total competitive is printed $26,395,980,500 ($10mn). Fiscal Data reproduces the release as published; total-accepted identity and SOMA are intact.
   - workaround: listed in verify_treasury_auctions.KNOWN_SOURCE_ERRORS: reported as WARN, not FAIL; bidder-class splits of this one auction are off by $10mn
 - **ETF-KI-2** (`yfinance/bars/etf_us/1d`, issue, since 2026-11-30) — CPER bad print 2014-12-04: close 13.05 (19.52 the day before, 19.56 the day after) on zero volume, so a -33% day then +50%; found by the IDEA-058 EDA (UP-21 pilot). Any 252-session moment of CPER (skew, kurtosis, vol) carries it until 2015-12; the EDA score jumped to 13 that day.
@@ -136,6 +140,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-13
+
+- `ingest success` `ken_french/factors/us/native` — rows 238,780, sessions 1926-07-01 → 2026-10-31 ([ref](../../data_lake/clean/ken_french/factors/us/native/_ingest_manifest.json))
+- `verify FAIL` `ken_french/factors/us/native` — FAIL: sessions_mom_daily WARN, sessions_ff3_daily WARN, daily_rf_compounds_to_monthly_ff3 WARN, daily_rf_compounds_to_monthly_ff5 WARN, ff3_equals_ff5_monthly FAIL, spy_vs_market_daily WARN ([ref](../../data/verification/ken_french/factors/us/native/2026-12-13/report.md))
+- `note` `ken_french/factors/us/native` — Source: Ken French data library (mba.tuck.dartmouth.edu), six factor zips (3 factors, 5 factors, momentum; daily and monthly), downloaded 2026-12-13 under DX114: no account, no terms to accept. Files dated 2026-12-08, made from the 202610 CRSP database. Download manifest (URL, sha256, size per file): lake raw/ken_french/factors/us/native/_downloads/20261213T022415Z.json. First ingest (G130): verified FAIL on one check (FF-KI-2), owner sign-off pending; research does not read it before.
+- `issue` `ken_french/factors/us/native` **FF-KI-1** — The daily files print the bill rate RF to 0.01% a day. Added up over a year that is off by 0.26 percentage points on average and by 1.11 in the worst year (1949). ([ref](../../data/verification/ken_french/factors/us/native/2026-12-13/report.md))
+- `issue` `ken_french/factors/us/native` **FF-KI-2** — The 5-factor monthly file's Mkt-RF differs from the 3-factor file's in 168 of 760 months, by 0.07 percentage points at most; the two daily files are identical on all 15,940 dates. Cause not known. This is the report's one FAIL. ([ref](../../data/verification/ken_french/factors/us/native/2026-12-13/report.md))
+- `note` `ken_french/factors/us/native` — Two of the report's warnings need no action. (1) 1927-06-13: the calendar library has a session, the files have none, and the NYSE was closed that day (Lindbergh parade), so the files are right. (2) SPY's daily correlation with the market is 0.9786 against a line of 0.98: the two move on the same day in every year, 0.95-0.96 up to 2007 and 0.99 from 2008. No date is shifted; why SPY fits less well in its early years was not established. ([ref](../../data/verification/ken_french/factors/us/native/2026-12-13/report.md))
 
 ### 2026-12-12
 

@@ -1,0 +1,530 @@
+{
+  "dataset": "ken_french/factors/us/native",
+  "run_date": "2026-12-13",
+  "status": "FAIL",
+  "counts": {
+    "PASS": 35,
+    "WARN": 5,
+    "FAIL": 1,
+    "SKIP": 0
+  },
+  "checks": [
+    {
+      "level": "L0",
+      "name": "manifest",
+      "status": "PASS",
+      "detail": {
+        "status": "success",
+        "stamp": "20261213T023430Z"
+      }
+    },
+    {
+      "level": "L0",
+      "name": "raw_sha256",
+      "status": "PASS",
+      "detail": {
+        "files": 6,
+        "changed_or_missing": []
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_mom_monthly",
+      "status": "PASS",
+      "detail": {
+        "clean": 1198,
+        "manifest": 1198
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_mom_annual",
+      "status": "PASS",
+      "detail": {
+        "clean": 99,
+        "manifest": 99
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_mom_daily",
+      "status": "PASS",
+      "detail": {
+        "clean": 26259,
+        "manifest": 26259
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_ff5_monthly",
+      "status": "PASS",
+      "detail": {
+        "clean": 4560,
+        "manifest": 4560
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_ff5_annual",
+      "status": "PASS",
+      "detail": {
+        "clean": 372,
+        "manifest": 372
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_ff5_daily",
+      "status": "PASS",
+      "detail": {
+        "clean": 95640,
+        "manifest": 95640
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_ff3_monthly",
+      "status": "PASS",
+      "detail": {
+        "clean": 4816,
+        "manifest": 4816
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_ff3_annual",
+      "status": "PASS",
+      "detail": {
+        "clean": 396,
+        "manifest": 396
+      }
+    },
+    {
+      "level": "L0",
+      "name": "rows_ff3_daily",
+      "status": "PASS",
+      "detail": {
+        "clean": 105440,
+        "manifest": 105440
+      }
+    },
+    {
+      "level": "L1",
+      "name": "unique_date_series",
+      "status": "PASS",
+      "detail": {
+        "mom_monthly": 0,
+        "mom_annual": 0,
+        "mom_daily": 0,
+        "ff5_monthly": 0,
+        "ff5_annual": 0,
+        "ff5_daily": 0,
+        "ff3_monthly": 0,
+        "ff3_annual": 0,
+        "ff3_daily": 0
+      }
+    },
+    {
+      "level": "L1",
+      "name": "values_finite",
+      "status": "PASS",
+      "detail": {
+        "mom_monthly": 0,
+        "mom_annual": 0,
+        "mom_daily": 0,
+        "ff5_monthly": 0,
+        "ff5_annual": 0,
+        "ff5_daily": 0,
+        "ff3_monthly": 0,
+        "ff3_annual": 0,
+        "ff3_daily": 0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "start_ff3_monthly",
+      "status": "PASS",
+      "detail": {
+        "first": "1926-07-31",
+        "stated": "1926-07-31"
+      }
+    },
+    {
+      "level": "L2",
+      "name": "start_ff3_daily",
+      "status": "PASS",
+      "detail": {
+        "first": "1926-07-01",
+        "stated": "1926-07-01"
+      }
+    },
+    {
+      "level": "L2",
+      "name": "start_ff5_monthly",
+      "status": "PASS",
+      "detail": {
+        "first": "1963-07-31",
+        "stated": "1963-07-31"
+      }
+    },
+    {
+      "level": "L2",
+      "name": "start_mom_monthly",
+      "status": "PASS",
+      "detail": {
+        "first": "1927-01-31",
+        "stated": "1927-01-31"
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage",
+      "status": "PASS",
+      "detail": {
+        "mom_monthly": [
+          "1927-01-31",
+          "2026-10-31",
+          1198
+        ],
+        "mom_annual": [
+          "1927-12-31",
+          "2025-12-31",
+          99
+        ],
+        "mom_daily": [
+          "1926-11-03",
+          "2026-10-30",
+          26259
+        ],
+        "ff5_monthly": [
+          "1963-07-31",
+          "2026-10-31",
+          760
+        ],
+        "ff5_annual": [
+          "1964-12-31",
+          "2025-12-31",
+          62
+        ],
+        "ff5_daily": [
+          "1963-07-01",
+          "2026-10-30",
+          15940
+        ],
+        "ff3_monthly": [
+          "1926-07-31",
+          "2026-10-31",
+          1204
+        ],
+        "ff3_annual": [
+          "1927-12-31",
+          "2025-12-31",
+          99
+        ],
+        "ff3_daily": [
+          "1926-07-01",
+          "2026-10-30",
+          26360
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "name": "monthly_no_missing_month",
+      "status": "PASS",
+      "detail": {
+        "mom_monthly": 0,
+        "ff5_monthly": 0,
+        "ff3_monthly": 0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "daily_weekdays_after_1952",
+      "status": "PASS",
+      "detail": {
+        "mom_daily": 0,
+        "ff5_daily": 0,
+        "ff3_daily": 0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "sessions_mom_daily",
+      "status": "WARN",
+      "detail": {
+        "from_1953": {
+          "calendar_weekdays": 18582,
+          "missing": 0,
+          "off_calendar": 0,
+          "dates": []
+        },
+        "before_1953": {
+          "calendar_weekdays": 6536,
+          "missing": 1,
+          "off_calendar": 0,
+          "dates": [
+            "missing 1927-06-13"
+          ],
+          "saturdays_not_checked": 1142
+        }
+      }
+    },
+    {
+      "level": "L2",
+      "name": "sessions_ff5_daily",
+      "status": "PASS",
+      "detail": {
+        "from_1953": {
+          "calendar_weekdays": 15940,
+          "missing": 0,
+          "off_calendar": 0,
+          "dates": []
+        },
+        "before_1953": {
+          "calendar_weekdays": 0,
+          "missing": 0,
+          "off_calendar": 0,
+          "dates": [],
+          "saturdays_not_checked": 0
+        }
+      }
+    },
+    {
+      "level": "L2",
+      "name": "sessions_ff3_daily",
+      "status": "WARN",
+      "detail": {
+        "from_1953": {
+          "calendar_weekdays": 18582,
+          "missing": 0,
+          "off_calendar": 0,
+          "dates": []
+        },
+        "before_1953": {
+          "calendar_weekdays": 6621,
+          "missing": 1,
+          "off_calendar": 0,
+          "dates": [
+            "missing 1927-06-13"
+          ],
+          "saturdays_not_checked": 1158
+        }
+      }
+    },
+    {
+      "level": "L3",
+      "name": "scale_ff5_monthly",
+      "status": "PASS",
+      "detail": {
+        "median_abs_mkt_rf": 0.027999999999999997
+      }
+    },
+    {
+      "level": "L3",
+      "name": "scale_ff5_daily",
+      "status": "PASS",
+      "detail": {
+        "median_abs_mkt_rf": 0.004699999999999999
+      }
+    },
+    {
+      "level": "L3",
+      "name": "scale_ff3_monthly",
+      "status": "PASS",
+      "detail": {
+        "median_abs_mkt_rf": 0.0297
+      }
+    },
+    {
+      "level": "L3",
+      "name": "scale_ff3_daily",
+      "status": "PASS",
+      "detail": {
+        "median_abs_mkt_rf": 0.0046
+      }
+    },
+    {
+      "level": "L3",
+      "name": "missing_sentinels",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "level": "L6",
+      "name": "daily_compounds_to_monthly_ff3",
+      "status": "PASS",
+      "detail": {
+        "months": 1204,
+        "share": 0.9966777408637874,
+        "median_gap_pp": 0.0382003366867517,
+        "worst": [
+          "1931-09",
+          "1989-05",
+          "1930-01"
+        ]
+      }
+    },
+    {
+      "level": "L6",
+      "name": "daily_rf_compounds_to_monthly_ff3",
+      "status": "WARN",
+      "detail": {
+        "months": 1204,
+        "share": 0.33222591362126247,
+        "median_gap_pp": 0.03907476682877006,
+        "worst": [
+          "1931-03",
+          "1951-01",
+          "1929-08"
+        ],
+        "rebuilt_rate_prints_the_same": 0.9908573596358118,
+        "printed_error_pp_a_year": 0.26159505396963945,
+        "printed_error_worst_year": [
+          1949,
+          -1.11
+        ]
+      }
+    },
+    {
+      "level": "L6",
+      "name": "daily_compounds_to_monthly_ff5",
+      "status": "PASS",
+      "detail": {
+        "months": 760,
+        "share": 0.9973684210526316,
+        "median_gap_pp": 0.0423383180996207,
+        "worst": [
+          "1989-05",
+          "1973-12",
+          "1980-01"
+        ]
+      }
+    },
+    {
+      "level": "L6",
+      "name": "daily_rf_compounds_to_monthly_ff5",
+      "status": "WARN",
+      "detail": {
+        "months": 760,
+        "share": 0.32105263157894737,
+        "median_gap_pp": 0.040841064958232816,
+        "worst": [
+          "1965-12",
+          "1967-05",
+          "2026-07"
+        ],
+        "rebuilt_rate_prints_the_same": 0.9873902132998745,
+        "printed_error_pp_a_year": 0.22777019291420264,
+        "printed_error_worst_year": [
+          2003,
+          -1.02
+        ]
+      }
+    },
+    {
+      "level": "L6",
+      "name": "ff3_equals_ff5_daily",
+      "status": "PASS",
+      "detail": {
+        "dates": 15940,
+        "share_Mkt-RF": 1.0,
+        "largest_gap_pp_Mkt-RF": 0.0,
+        "share_RF": 1.0,
+        "largest_gap_pp_RF": 0.0,
+        "share": 1.0
+      }
+    },
+    {
+      "level": "L6",
+      "name": "ff3_equals_ff5_monthly",
+      "status": "FAIL",
+      "detail": {
+        "dates": 760,
+        "share_Mkt-RF": 0.7789473684210526,
+        "largest_gap_pp_Mkt-RF": 0.07000000000000062,
+        "share_RF": 1.0,
+        "largest_gap_pp_RF": 0.0,
+        "share": 0.7789473684210526
+      }
+    },
+    {
+      "level": "L6",
+      "name": "monthly_compounds_to_annual_ff3",
+      "status": "PASS",
+      "detail": {
+        "years": 99,
+        "rf_share": 1.0,
+        "mkt_share_compounded_excess": 0.30303030303030304,
+        "mkt_share_market_minus_bill": 1.0
+      }
+    },
+    {
+      "level": "L5",
+      "name": "worst_market_day",
+      "status": "PASS",
+      "detail": {
+        "worst": "1987-10-19",
+        "known": "1987-10-19"
+      }
+    },
+    {
+      "level": "L5",
+      "name": "spy_vs_market_monthly",
+      "status": "PASS",
+      "detail": {
+        "months": 405,
+        "first": "1993-02",
+        "corr": 0.9873062785874742,
+        "mean_gap_pp_a_year": 0.18537008444737496
+      }
+    },
+    {
+      "level": "L5",
+      "name": "spy_vs_market_daily",
+      "status": "WARN",
+      "detail": {
+        "days": 8496,
+        "corr": 0.9786003985283483
+      }
+    },
+    {
+      "level": "L5",
+      "name": "rf_vs_fred_bill",
+      "status": "PASS",
+      "detail": {
+        "months": 873,
+        "first": "1954-02",
+        "last": "2026-10",
+        "corr": 0.9926529700452897,
+        "median_abs_gap_pp_a_year": 0.19472959995215453,
+        "corr_of_changes_by_shift": {
+          "-1": 0.024606113638936167,
+          "0": 0.6804890909325922,
+          "1": 0.09966280056757161
+        },
+        "best_shift": 0
+      }
+    },
+    {
+      "level": "L5",
+      "name": "rf_timing_vs_fred_bill",
+      "status": "PASS",
+      "detail": {
+        "best_shift_months": 0
+      }
+    },
+    {
+      "level": "L5",
+      "name": "market_vs_sp500_futures",
+      "status": "PASS",
+      "detail": {
+        "months": 332,
+        "first": "1982-10",
+        "last": "2010-05",
+        "corr": 0.9820755144615471,
+        "corr_to_1992": 0.9814448586441848
+      }
+    }
+  ]
+}
