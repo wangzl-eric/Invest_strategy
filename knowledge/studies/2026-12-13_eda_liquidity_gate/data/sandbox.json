@@ -1190,5 +1190,55 @@
     "paid": 6.74
    }
   ]
+ },
+ "afterwards": {
+  "any_day_20_sessions": {
+   "whole, cash": {
+    "starts": 3162,
+    "mean_pct": -1.349
+   },
+   "four funds, cash": {
+    "starts": 3162,
+    "mean_pct": -0.722
+   },
+   "four funds, Treasuries": {
+    "starts": 3162,
+    "mean_pct": -0.66
+   },
+   "four funds, gold": {
+    "starts": 3162,
+    "mean_pct": -0.612
+   },
+   "credit, cash": {
+    "starts": 3162,
+    "mean_pct": -0.436
+   },
+   "credit, Treasuries": {
+    "starts": 3162,
+    "mean_pct": -0.392
+   },
+   "credit, gold": {
+    "starts": 3162,
+    "mean_pct": -0.363
+   },
+   "LQD and HYG, cash": {
+    "starts": 3162,
+    "mean_pct": -0.296
+   },
+   "LQD and HYG, Treasuries": {
+    "starts": 3162,
+    "mean_pct": -0.263
+   },
+   "LQD and HYG, gold": {
+    "starts": 3162,
+    "mean_pct": -0.241
+   }
+  },
+  "luck_5000_worlds": {
+   "worlds": 5000,
+   "as_high": 0.0942,
+   "median": 0.7198431688180837,
+   "highest_tenth": 1.502135407288611
+  }
  }
 }
