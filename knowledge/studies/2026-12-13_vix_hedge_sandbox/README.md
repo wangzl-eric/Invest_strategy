@@ -12,8 +12,8 @@
   instead of +4.98% in February 2020.
 - **Putting the freed money into VIX is much worse:** −2.82% per ordinary alarm, and the deepest fall of the four funds
   goes from −18% to −50%.
-- **Keeping the funds and buying 2% VIXY is the cheapest variant (−0.10%) and passes the three lines written before the
-  run.** I still do not believe it. Its gap to half-selling could be luck (t = 1.28, and 0.36 once both protect the same
+- **Keeping the funds and adding a little VIX is the cheapest kind (2% VIXY: −0.10%), and it passes the three lines
+  written before the run.** I still do not believe it. Its gap to half-selling could be luck (t = 1.28, and 0.36 once both protect the same
   at the March 2020 low). With VIX futures instead of VIXY it fails one of the three lines. In the base book it costs
   more than half-selling (t = −0.33).
 - This is "no evidence that it is better", not "proved useless". The daily VIX products hold one real event, February
