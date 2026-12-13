@@ -80,7 +80,8 @@ def signal_scores(
         "etf_bars": {"close": prices, "tr_index": prices}
     }
     if macro:
-        data["fred"] = {"value": pd.DataFrame(macro).reindex(prices.index)}
+        # every date it has: a Friday value dated Saturday must reach Monday (G123)
+        data["fred"] = {"value": pd.DataFrame(macro)}
     bundle = SignalBundle(research_clock=prices.index.max(), data=data)
     out = {}
     for ref in signals:

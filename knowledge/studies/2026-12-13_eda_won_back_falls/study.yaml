@@ -1,0 +1,19 @@
+id: 2026-12-13_eda_won_back_falls
+date: 2026-12-13
+title: "EDA: a fall that is half won back stays out of the risk window (base book)"
+question: "After a month in which the book fell and won back at least half, does its one-year risk window overstate the risk of the next quarter and year, so that the book stays too small (IDEA-091)?"
+status: active
+kind: eda
+card: IDEA-091
+data_cutoff: 2025-09-30
+inputs:
+  - name: yfinance ETF daily bars (the 18 core ETFs of the draft base book, SGOV, BIL; total-return index, dollar volume)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: eda_plan.md
+ideas: [IDEA-091]
+verdict: ""
+next_step: "plan committed, nothing run; the lead assigns the EDA as its own goal. It can end in close or conditioner; a spec needs a measured pass probability of at least 0.10"

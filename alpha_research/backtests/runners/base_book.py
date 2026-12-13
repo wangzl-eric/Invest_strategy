@@ -102,8 +102,12 @@ def _series(
 def cash_index(
     macro: Optional[Mapping[str, pd.Series]], index: pd.DatetimeIndex
 ) -> pd.Series:
-    """Growth of 1 at the T-bill rate (DTB3, annual %, PIT); flat where the rate is missing."""
-    rate = _series(macro, RISK_FREE, index, 5).fillna(0.0) / 100.0 / 360.0
+    """Growth of 1 at the T-bill rate (DTB3, annual %, PIT); flat where the rate is missing.
+
+    One step per session, so the year is 252 steps, as in the review engine (2026-12-13: it was / 360, which
+    charged 3.6% a year at a 5% rate; found by session etf-pairs-rv before any run of the book).
+    """
+    rate = _series(macro, RISK_FREE, index, 5).fillna(0.0) / 100.0 / TRADING_DAYS
     return (1.0 + rate.shift(1).fillna(0.0)).cumprod()
 
 

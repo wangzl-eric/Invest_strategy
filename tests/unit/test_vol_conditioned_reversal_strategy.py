@@ -140,6 +140,18 @@ class TestBuildWeights:
         masked_gate = vix_gate({"VIXCLS": masked}, px.index, 60, 50)
         assert full_gate.loc[:t].equals(masked_gate.loc[:t])
 
+    def test_raw_pit_vix_gives_the_aligned_weights(self):
+        """The pipeline passes VIX aligned to the sessions. A raw PIT series dates a
+        Friday close Saturday; that row must reach Monday, not be dropped (G123)."""
+        px = _sector_prices()
+        seen = _vix(px.index)["VIXCLS"].iloc[1:]  # first session: nothing published yet
+        raw = seen.set_axis(px.index[:-1] + pd.Timedelta(days=1))
+        assert (~raw.index.isin(px.index)).mean() > 0.15  # the Saturday rows
+        pd.testing.assert_frame_equal(
+            build_weights(px, {"VIXCLS": raw}, FAST_PARAMS),
+            build_weights(px, {"VIXCLS": seen}, FAST_PARAMS),
+        )
+
     def test_warmup_fully_populated(self):
         """No weight row before a full trailing-60 VIX window exists (PM R6)."""
         px = _sector_prices()

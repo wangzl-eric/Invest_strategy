@@ -216,9 +216,31 @@ def as_of_series(
     return s.reindex(index.union(s.index)).ffill().reindex(index).rename(series_id)
 
 
+def as_of(
+    values: pd.Series | pd.DataFrame, days: pd.DatetimeIndex
+) -> pd.Series | pd.DataFrame:
+    """The last value of each column published on or before each of ``days``.
+
+    :func:`as_of_series` for a Series or a date x series frame that is already dated by
+    availability (``bundle.macro()``, the EDA's ``load_fred``). NaN before a column's first
+    value. Both short forms lose values on such a frame:
+
+    * ``x.reindex(days).ffill()``: a Friday close is dated Saturday, so it is dropped and
+      Monday shows Thursday's (G123);
+    * ``x.reindex(days, method="ffill")``: it looks rows up by date, and a frame of several
+      series is blank on a date only another series has. ``.fillna(0)`` then made the bill
+      rate zero: no interest on 126 sessions of one EDA (G129).
+    """
+    out = values.sort_index()
+    out = out[~out.index.duplicated(keep="last")]
+    sessions = pd.DatetimeIndex(days)
+    return out.reindex(sessions.union(out.index)).ffill().reindex(sessions)
+
+
 __all__ = [
     "PUBLICATION_LAG_DAYS",
     "get_publication_lag",
     "apply_publication_lag",
+    "as_of",
     "as_of_series",
 ]

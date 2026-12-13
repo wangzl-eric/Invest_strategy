@@ -1,0 +1,156 @@
+{
+ "run": "d8cba4eb",
+ "prices_to": "2025-03-25",
+ "commodity_sleeve_weights_pct": {
+  "all": {
+   "month_ends": 242,
+   "first": "2005-02-28",
+   "last": "2025-03-25",
+   "mean_weight": {
+    "GLD": 28.7,
+    "SLV": 13.4,
+    "USO": 12.2,
+    "CPER": 13.9,
+    "DBA": 25.0,
+    "GSG": 17.6
+   },
+   "gold_and_silver": {
+    "mean": 41.2,
+    "min": 18.4,
+    "max": 100.0
+   }
+  },
+  "since_all_six_trade": {
+   "month_ends": 158,
+   "first": "2012-02-29",
+   "last": "2025-03-25",
+   "mean_weight": {
+    "GLD": 21.6,
+    "SLV": 12.5,
+    "USO": 10.2,
+    "CPER": 13.9,
+    "DBA": 25.4,
+    "GSG": 16.4
+   },
+   "gold_and_silver": {
+    "mean": 34.0,
+    "min": 18.4,
+    "max": 46.8
+   }
+  }
+ },
+ "co_movement_weekly": {
+  "from": "2008-01-02",
+  "to": "2025-03-25",
+  "share_explained": {
+   "TIP": {
+    "by_IEF": {
+     "r2": 0.51,
+     "sign": "+",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.01,
+     "sign": "+",
+     "weeks": 867
+    }
+   },
+   "LQD": {
+    "by_IEF": {
+     "r2": 0.31,
+     "sign": "+",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.12,
+     "sign": "+",
+     "weeks": 867
+    }
+   },
+   "HYG": {
+    "by_IEF": {
+     "r2": 0.0,
+     "sign": "-",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.51,
+     "sign": "+",
+     "weeks": 867
+    }
+   },
+   "EMB": {
+    "by_IEF": {
+     "r2": 0.05,
+     "sign": "+",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.27,
+     "sign": "+",
+     "weeks": 867
+    }
+   },
+   "sleeve:equity": {
+    "by_IEF": {
+     "r2": 0.03,
+     "sign": "-",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.89,
+     "sign": "+",
+     "weeks": 867
+    }
+   },
+   "sleeve:rates": {
+    "by_IEF": {
+     "r2": 0.88,
+     "sign": "+",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.03,
+     "sign": "-",
+     "weeks": 867
+    }
+   },
+   "sleeve:inflation": {
+    "by_IEF": {
+     "r2": 0.51,
+     "sign": "+",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.01,
+     "sign": "+",
+     "weeks": 867
+    }
+   },
+   "sleeve:credit": {
+    "by_IEF": {
+     "r2": 0.09,
+     "sign": "+",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.35,
+     "sign": "+",
+     "weeks": 867
+    }
+   },
+   "sleeve:commodity": {
+    "by_IEF": {
+     "r2": 0.01,
+     "sign": "-",
+     "weeks": 867
+    },
+    "by_SPY": {
+     "r2": 0.21,
+     "sign": "+",
+     "weeks": 867
+    }
+   }
+  }
+ }
+}

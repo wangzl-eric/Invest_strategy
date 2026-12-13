@@ -1,0 +1,67 @@
+{
+ "run": "d8cba4eb",
+ "sessions": 4921,
+ "trials": 13,
+ "paths": 10000,
+ "block_days": 21,
+ "seed": 20261213,
+ "true_sharpes": [
+  0.0,
+  0.4,
+  0.5,
+  0.6,
+  0.7
+ ],
+ "pass_rate": {
+  "novel": [
+   0.0,
+   0.0285,
+   0.0807,
+   0.179,
+   0.3184
+  ],
+  "documented_before": [
+   0.0,
+   0.0292,
+   0.0839,
+   0.1852,
+   0.3252
+  ],
+  "documented_after": [
+   0.0015,
+   0.1525,
+   0.2889,
+   0.4698,
+   0.6538
+  ]
+ },
+ "lead": {
+  "novel": [
+   0.033,
+   0.074,
+   0.185,
+   0.326
+  ],
+  "documented_before": [
+   0.036,
+   0.078,
+   0.19,
+   0.333
+  ],
+  "documented_after": [
+   0.159,
+   0.308,
+   0.488,
+   0.644
+  ]
+ },
+ "sharpe_needed": {
+  "0.95": 0.799,
+  "0.80": 0.618
+ },
+ "checked_against_review": {
+  "novel": 40,
+  "documented_before": 40,
+  "documented_after": 40
+ }
+}
