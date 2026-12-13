@@ -20,6 +20,10 @@ rebalance date *t* using data ≤ *t* only:
    row between rebalance dates;
 8. idle budget to the first cash ETF that trades (``construct.add_cash``).
 
+A rebalance does not wait for a new ETF: one with fewer than ``min_cov_obs`` returns is left
+out until it has them, and the rest of its sleeve carries its weight (``short_history`` of
+:func:`allocate`, G126, 2026-12-13).
+
 Every limit comes from ``factory_config.yaml`` (``objective.target_portfolio_vol``,
 ``risk_limits``) through :meth:`AllocatorLimits.from_factory_config`; a limit missing
 there falls back to the EXECUTION_PLAN number and is reported as ``provisional_default``.
@@ -31,13 +35,16 @@ whole shares with ``sizing.ShareSizer`` and the no-trade band.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Collection, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
 
 from alpha_research.portfolio.construct import add_cash
+
+logger = logging.getLogger(__name__)
 
 TRADING_DAYS = 252
 # EXECUTION_PLAN v2 Phase 5 row 5.1 — used only when factory_config lacks the key.
@@ -51,6 +58,8 @@ PLAN_DEFAULTS: Dict[str, Any] = {
     ),
 }
 TIER_ACTIONS = ("halve_gross", "flatten_and_review")
+# What a rebalance does about an ETF that a sleeve wants before it has ``min_cov_obs`` returns.
+SHORT_HISTORY_RULES = ("leave_out", "skip_rebalance")
 
 
 class AllocatorError(ValueError):
@@ -271,6 +280,8 @@ class AllocationResult:
     nav: pd.Series  # simulated book NAV used for the tiers
     limits: AllocatorLimits
     rules: DrawdownRules
+    # the rule, the ETFs it met (returns so far, per rebalance date), the rebalances skipped
+    short_history: Dict[str, Any] = field(default_factory=dict)
 
     def diagnostics(self) -> Dict[str, Any]:
         """JSON-able summary written to ``allocator.json`` by the review."""
@@ -313,6 +324,12 @@ class AllocationResult:
             )
             if len(self.nav)
             else None,
+            # not under "skip_rebalance": a recorded run's replay must match the file it saved
+            **(
+                {"short_history": self.short_history}
+                if self.short_history.get("rule") == "leave_out"
+                else {}
+            ),
         }
 
 
@@ -374,14 +391,31 @@ def allocate(
     rules: DrawdownRules = DrawdownRules(),
     start: Optional[pd.Timestamp] = None,
     risk_budgets: Optional[Mapping[str, float]] = None,
+    short_history: str = "leave_out",
 ) -> AllocationResult:
     """Netted instrument targets from sleeves (see the module docstring for the steps).
 
-    ``prices`` holds every sleeve instrument (and the cash ETFs). A rebalance date is
-    used only when every sleeve is live, there are enough sleeve-return and instrument
-    observations for the covariances, and ``t >= start``. ``conditioner`` is indexed by
-    date × instrument with values in [0, 1]; it is read on the rebalance date.
+    ``prices`` holds every sleeve instrument (and the cash ETFs). The book starts on the
+    first rebalance date with every sleeve live, ``min_cov_obs`` sleeve returns for the
+    covariance and ``t >= start``. ``conditioner`` is indexed by date × instrument with
+    values in [0, 1]; it is read on the rebalance date.
+
+    ``short_history`` is the rule for an ETF that a sleeve wants before it has
+    ``min_cov_obs`` returns (an inverse-vol sleeve wants it after 63):
+
+    * ``"leave_out"``: the book rebalances without it and the other ETFs of its sleeve
+      carry its weight; it enters on the first rebalance on which it has them. The sleeve
+      covariance keeps the sleeve's own returns, the new ETF's first weeks included.
+    * ``"skip_rebalance"``: the whole book skips the rebalance and keeps every old target,
+      the conditioner's included. Only for replaying the runs recorded before 2026-12-13.
+
+    :attr:`AllocationResult.short_history` lists the dates and the ETFs under both, and a
+    skipped rebalance is logged as a warning.
     """
+    if short_history not in SHORT_HISTORY_RULES:
+        raise AllocatorError(
+            f"short_history must be one of {SHORT_HISTORY_RULES}, got {short_history!r}"
+        )
     cash = [c for c in cash_instruments if c in prices.columns]
     names = list(sleeves)
     instruments = sorted({c for w in sleeves.values() for c in w.columns} - set(cash))
@@ -396,6 +430,7 @@ def allocate(
 
     base_rows: Dict[pd.Timestamp, pd.Series] = {}
     rec_b, rec_rc, rec_rc_post, rec_scale, rec_vol = {}, {}, {}, {}, {}
+    young: Dict[str, Dict[str, int]] = {}
     for t in rebalance:
         if start is not None and t < start:
             continue
@@ -406,6 +441,17 @@ def allocate(
         ihist = irets.loc[:t].tail(cov_window)
         if len(hist) < min_cov_obs or len(ihist.dropna(how="all")) < min_cov_obs:
             continue
+        n_obs = ihist.notna().sum()
+        short = {
+            c: int(n_obs[c])
+            for c in instruments
+            if n_obs[c] < min_cov_obs
+            and any(abs(u.get(c, 0.0)) > 0 for u in unit.values())
+        }
+        if short:
+            young[str(t.date())] = short
+            if short_history == "leave_out":
+                unit = {n: _without(u, short) for n, u in unit.items()}
         s_cov = ledoit_wolf(hist.values)
         b = cap_budgets(budgets_in, limits.max_risk_contribution)
         x = erc_weights(s_cov, b)
@@ -414,6 +460,10 @@ def allocate(
             u = unit[n].reindex(instruments).fillna(0.0)
             net = net + xs * u
         live = net[net.abs() > 0].index
+        if live.empty:
+            raise AllocatorError(
+                f"{t.date()}: no sleeve holds an ETF with {min_cov_obs} returns"
+            )
         i_hist = ihist[live].dropna()
         if len(i_hist) < min_cov_obs:
             continue
@@ -446,6 +496,16 @@ def allocate(
 
     # daily pass: drawdown tiers on the simulated NAV, targets issued on change
     first = min(base_rows)
+    later = [t for t in rebalance if t > first]
+    skipped = [str(t.date()) for t in later if t not in base_rows]
+    if skipped:
+        logger.warning(
+            "%d of %d rebalances after %s skipped, every old target kept: %s",
+            len(skipped),
+            len(later),
+            first.date(),
+            "; ".join(f"{d} {young.get(d, '')}" for d in skipped),
+        )
     days = prices.index[prices.index >= first]
     all_rets = (
         prices.ffill()
@@ -500,7 +560,24 @@ def allocate(
         nav=pd.Series(navs),
         limits=limits,
         rules=rules,
+        short_history={
+            "rule": short_history,
+            "min_returns": min_cov_obs,
+            "etfs": young,
+            "skipped_rebalances": skipped,
+        },
     )
+
+
+def _without(unit: pd.Series, drop: Collection[str]) -> pd.Series:
+    """A sleeve's unit row without the ETFs in ``drop``, the others scaled up to its gross.
+
+    For a sleeve that sums to 1 (:func:`inverse_vol_sleeve`) this is exactly the sleeve built
+    without them. A sleeve with nothing else to hold stays in cash.
+    """
+    kept = unit.drop([c for c in drop if c in unit.index])
+    left = float(kept.abs().sum())
+    return kept * (float(unit.abs().sum()) / left) if left > 0 else kept
 
 
 def _with_cash(
@@ -551,6 +628,7 @@ __all__ = [
     "AllocatorLimits",
     "DrawdownRules",
     "PLAN_DEFAULTS",
+    "SHORT_HISTORY_RULES",
     "allocate",
     "cap_budgets",
     "erc_weights",
