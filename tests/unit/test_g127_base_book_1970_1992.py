@@ -320,3 +320,25 @@ def test_the_frozen_estimate_overstates_the_calmest_sleeve_and_the_comparison_do
     corr = own / np.outer(seen, seen)
     off = ~np.eye(4, dtype=bool)
     assert (np.abs(corr[off]) < np.abs(np.corrcoef(x.T)[off])).all()
+
+
+def test_the_written_prior_is_the_simulation_and_names_the_frozen_design():
+    prior, frozen, chances = (
+        json.loads((FOLDER / f).read_text())
+        for f in ("prior.json", "FROZEN.json", "chances.json")
+    )
+    assert prior["spec_hash"] == frozen["sha256"]["design.yaml"]
+    row = chances["share 0.75, 2000 histories"]
+    tiers = {"documented": row["pass_documented_1"], "novel": row["pass_novel_1"]}
+    assert prior["n_trials"] == 1 and prior["pass_probability_by_tier"] == tiers
+    assert prior["pass_probability"] == min(tiers.values())
+    assert prior["clears_the_line"] is (prior["pass_probability"] >= prior["line"])
+
+
+def test_the_series_the_run_saves_stay_out_of_git():
+    """They are made from the lake's files, and the repo is public."""
+    assert (
+        'shared_path("data", "base_book_1970_1992")' in (FOLDER / "run.py").read_text()
+    )
+    ignored = (FOLDER.parents[3] / ".gitignore").read_text().splitlines()
+    assert "data/base_book_1970_1992/" in ignored

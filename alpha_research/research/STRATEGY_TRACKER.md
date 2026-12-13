@@ -4547,7 +4547,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - **How returns are made from the data** is in the plan, as the data session (G130) asked: the Treasury is a par note
   repriced each week without roll-down (G130 would count it; about half a point a year on the note), a futures return is the
   change of the spliced price over the held contract's price, a market that moves more than 60% in a week is left out whole.
-- **Where the count of trials starts is the owner's decision;** the plan shows both and takes no side. Chance to pass every
+- **Decided the same day (DX135): the count starts at 1, with one run only.** The French returns are signed off (WARN, market
+  from the three-factor file, the one `run.py` reads). The written prior is `prior.json`: 12.3% documented, 11.8% novel, on 2,000
+  histories, against the 10% line. The frozen run was rehearsed from start to finish on made-up prices with the real dates
+  (`rehearse.py`). Rule A for a base book (DX117) is withdrawn; `gate_rule_note.md` and `proposal.md` say so.
+- **Where the count of trials starts was open when the plan was written;** it shows both answers. Chance to pass every
   check, 400 made-up histories per row (documented / novel tier): the papers' numbers in full 38% / 37% counted from 1
   and 24% / 14% from 29; three quarters of them, my estimate, 13% / 12% and 5% / 2%; half 2% / 2% and
   0 in 400 / 0 in 400; nothing pays 1 in 400 / 1 in 400 and 0 in 400 / 0 in 400. The line for a run is 10% (DX130): at my estimate a
@@ -4572,8 +4576,8 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_1970_1992/ (plan.md, design.yaml, book.py, run.py, FROZEN.json,
   chances.py, chances.json, go.example.yaml), tests/unit/test_g127_base_book_1970_1992.py, a pointer in
   strategies/base_book_v1/proposal.md section 8
-- Status: COMPLETE (plan and design). Not run, no trial. Waits for the owner's word on the count, the French returns'
-  sign-off (G130) and the lead's go.
+- Status: COMPLETE (plan, design and written prior). Not run, no trial. Waits for an independent check of the design, the
+  evidence tier, a slot and the lead's go.
 
 ## Futures premia (theme futures-premia, G61, DX90-DX92)
 

@@ -1,10 +1,13 @@
 # A simplified base book on 1970 to 1992: plan (G127)
 
 <!-- 2026-12-13: written by researcher ml-lit-basis (lead goal G127, theme base-book, after DX132). Design only. -->
+<!-- 2026-12-13, later: what the frozen code does to the equal risk (section 2); the owner's decision on the count (DX135)
+and the prior measured on 2,000 histories (sections 4 and 5, prior.json). No frozen file changed. -->
 
 **Not run.** The design was frozen and pushed in commit `86e0398e` on 2026-12-13, before any price, yield or return of
-1970 to 1992 was read. There will be one run, and it waits for three things: the sign-off of the stock returns, the
-owner's word on where the count of trials starts, and the lead's go.
+1970 to 1992 was read. On the same day the owner decided that the count of trials starts at 1 with one run only, and signed
+off the stock returns (DX135). The run still waits for an independent check of this design, the evidence tier, and the
+lead's go.
 
 **In short**
 
@@ -16,13 +19,15 @@ owner's word on where the count of trials starts, and the lead's go.
 - **A pass would say a lot, a fail little.** If nothing pays, the book passes 1 in 400 made-up histories counted from 1 and
   0 in 400 counted from 29. If the papers' numbers hold in full it passes 38% and 24% of the time (documented tier).
   So the test seldom lets an empty book through, and it misses most good ones.
-- **My estimate is that three quarters of those numbers hold.** Then the chance is 13% counted from 1 and 5% counted
-  from 29. The line for a run is 10% (DX130).
+- **My estimate is that three quarters of those numbers hold.** Then the chance is 12.3% as a documented book and 11.8%
+  as a novel one, counted from 1. That is above the line for a run, 10% (DX130). This is the written prior
+  ([`prior.json`](prior.json)).
 - **The count is not the tightest check.** Even counted from 1, 62% of the full-size books fail, most of them on the
   alpha check: the book has to beat the same three markets held in equal parts.
 - **It is above all a test of the trend sleeve.** Take the trends out of the made-up markets and the chance falls from
   38% to 1 in 200. Take out any one of the three premia and about 30% is left.
-- **Where the count starts is the owner's decision.** Section 4 puts both answers side by side. This plan takes no side.
+- **The count starts at 1, with one run only:** the owner's decision of 2026-12-13 (DX135). Section 4 keeps both answers
+  side by side, as they stood before it.
 
 | what | kind | made on | data to |
 |---|---|---|---|
@@ -146,7 +151,10 @@ choice was made on simulated markets, before the freeze and before any data.
 **It can still be changed, until the data is read.** A version with every market would be a new design with its own freeze,
 and it would take this one's place. Running both would be two tries on the same years. I recommend keeping six.
 
-## 4. Where the count of trials starts: the owner's decision
+## 4. Where the count of trials starts: at 1 (the owner's decision)
+
+**Decided on 2026-12-13, after this section was written: from 1, with one run only (DX135).** The section stays, so that a
+reader can see what was known about both answers.
 
 **What the count does.** Toss 29 coins ten times each and the best one will look like a lucky coin. The count tells the
 test how many coins were tossed, and the bar rises by the luck of the best of them.
@@ -158,18 +166,20 @@ test how many coins were tossed, and the bar rises by the luck of the best of th
 | Sharpe the run must show, documented / novel tier | **0.30** / 0.35 | **0.66** / 0.83 |
 | *chance to pass every check, documented / novel* | | |
 | the papers' numbers hold in full | 38% / 37% | 24% / 14% |
-| three quarters of them hold (**my estimate**) | **13% / 12%** | **5% / 2%** |
+| three quarters of them hold (**my estimate**) | **12.3% / 11.8%** | **4.8% / 2.1%** |
 | half of them hold | 2% / 2% | 0 in 400 / 0 in 400 |
 | nothing pays | 1 in 400 / 1 in 400 | 0 in 400 / 0 in 400 |
-| share of the numbers that must hold for a 10% chance | 68% / 69% | 82% / 92% |
+| share of the numbers that must hold for a 10% chance | 69% / 71% | 82% / 92% |
 
 *How to read it:* 400 made-up histories per row, each run through the frozen code and its own checks, so a number like
-30% carries an error of about 2 points. The last row is read off a straight line between the rows above it.
+30% carries an error of about 2 points. My estimate decides whether the run may happen, so that row was measured again on
+2,000 histories once the count was decided, and the new numbers stand whatever they said (error 0.7 points; the
+first 400 gave 13.2% / 12.5% and 4.8% / 2.5%). The last row is read off a straight line between the rows above it.
 
-**What each answer means for the run.** The line for a run is 10% (DX130). At my estimate the chance is above it counted
-from 1 and below it counted from 29. So with 29 the run would not go ahead on my estimate; it would take someone who
-expects 82% of the numbers or more to hold. That is a consequence, not an argument. Where the count starts should follow from which of the two cases above is
-right, not from which answer lets the run happen.
+**What the answer means for the run.** The line for a run is 10% (DX130). Counted from 1, the chance at my estimate is
+above it. It would be at the line if 69% of the papers' numbers held (documented) or 71% (novel), so the margin rests on
+my three quarters, which is a judgement and not a measurement. Counted from 29 the run would not have gone ahead on my
+estimate.
 
 Three facts that hold for both answers:
 
@@ -178,11 +188,12 @@ Three facts that hold for both answers:
   less (0.80 instead of 0.95) because others have confirmed the effect. Here the same years would then be used twice, once
   to earn the easier bar and once to clear it. Which tier applies is the lead's to say; stocks, the Treasury and trend meet
   our definition, a commodity basket is one study short ([`evidence_by_sleeve.md`](../base_book_v1/evidence_by_sleeve.md)).
-- **One run.** Whatever the answer, a second design on these years is a new plan and one more on the count.
+- **One run.** The owner allowed one (DX135). A second design on these years would need a new decision and would be one more
+  on the count.
 
 ## 5. What we expect, written down before the run
 
-**Sharpe after costs: about 0.42, with nine chances in ten that it lands between −0.03 and 0.85.** That is three
+**Sharpe after costs: about 0.44, with nine chances in ten that it lands between −0.02 and 0.88.** That is three
 quarters of what the papers report. The quarter off is a round number for what our smaller build loses. It is not the usual
 discount for new data, because these years are the papers' own.
 
@@ -250,12 +261,17 @@ tiers, whichever decides. The years 1993 to 2005 are run by the same code and sh
 
 ## 7. How it is run
 
-1. The French daily stock returns are ingested and signed off (G130).
-2. The owner says where the count starts. The lead sets the tier and gives the go.
-3. [`go.yaml`](go.example.yaml) is filled in and committed, with the owner's words as they were said.
-4. `python alpha_research/research/strategies/base_book_1970_1992/run.py --go`, once. It refuses if a frozen file or a
+1. *Done:* the French daily stock returns are ingested (G130) and signed off as WARN on 2026-12-13 (DX135). The sign-off
+   takes the market from the three-factor file, which is the one `run.py` reads. The frozen run was rehearsed from start to
+   finish on a stand-in lake ([`rehearse.py`](rehearse.py)): the real file names, columns, dates and contract codes, with
+   made-up prices. It finds every input, trades first on 1971-02-05, leaves no figure empty and refuses a second run.
+2. *Done:* the count starts at 1, one run only (DX135). The prior is written ([`prior.json`](prior.json)).
+3. Someone who did not write this design checks it. The lead sets the tier, gives a slot and the go.
+4. [`go.yaml`](go.example.yaml) is filled in and committed, with the owner's words as they were said.
+5. `python alpha_research/research/strategies/base_book_1970_1992/run.py --go`, once. It refuses if a frozen file or a
    shared function has changed, if the review's thresholds have moved, if anything is uncommitted, or if a result exists.
-5. `result.json` is committed as it comes out, before a sentence is written about it.
+6. `result.json` is committed as it comes out, before a sentence is written about it. The weekly series go to
+   `data/base_book_1970_1992/`, which git ignores: they are made from the lake's files, and the repo is public.
 
 ## 8. Known weak points
 
@@ -263,9 +279,9 @@ tiers, whichever decides. The years 1993 to 2005 are run by the same code and sh
   yield falls a little with age and its price gains; on an inverted curve, as at times in the 1970s and around 1980, it
   loses. G130 measured the size against the fund IEF from August 2002 to September 2025: our way earns 0.48 points a year
   less than the fund, the same note with roll-down 0.51 points more, both with a correlation of 0.99. Half a point a year is
-  about 0.06 of the note's Sharpe, and the note is about a quarter of the book's risk, so the choice moves the book little. G130
-  would count it, since whoever holds a note gets it. I keep the frozen choice: it errs on the careful side while the curve
-  slopes up, it needs one yield instead of two, and a frozen design should not move for a small effect.
+  about 0.06 of the note's Sharpe, and the note is about a quarter of the book's risk, so the choice moves the book little.
+  G130 would count it, since whoever holds a note gets it. I keep the frozen choice: it errs on the careful side while the
+  curve slopes up, it needs one yield instead of two, and a frozen design should not move for a small effect.
 - **Weekly closes hide the deepest point of a fall.** October 1987 will look milder than it was inside the week.
 - **The 10% drawdown line is harder than the review's own** (30%). A fall of 10% is nearly five times a normal
   year's movement, yet 16% of the full-size books reach it at least once in 22 years: small losses add up over a long
@@ -288,5 +304,7 @@ tiers, whichever decides. The years 1993 to 2005 are run by the same code and sh
 | [`book.py`](book.py), [`run.py`](run.py) | the book and its one run (frozen) |
 | [`FROZEN.json`](FROZEN.json) | hashes of the three files above and of the nine shared functions they call |
 | [`chances.py`](chances.py), [`chances.json`](chances.json) | the simulation behind sections 2 to 6 |
+| [`prior.json`](prior.json) | the chance to pass, written before the run |
+| [`rehearse.py`](rehearse.py) | the frozen run, start to finish, on made-up prices |
 | [`go.example.yaml`](go.example.yaml) | what the lead fills in before the run |
-| `tests/unit/test_g127_base_book_1970_1992.py` | 18 tests on made-up data |
+| `tests/unit/test_g127_base_book_1970_1992.py` | 20 tests on made-up data |
