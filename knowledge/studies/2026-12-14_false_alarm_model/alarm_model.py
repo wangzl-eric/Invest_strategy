@@ -112,6 +112,11 @@ def score(m: SimpleNamespace, x: np.ndarray) -> np.ndarray:
     return m.b[0] + ((x - m.mean) / m.sd) @ m.b[1:] - m.base
 
 
+def chance(m: SimpleNamespace, x: np.ndarray) -> np.ndarray:
+    """The model's probability that an alarm is real."""
+    return 1 / (1 + np.exp(-(score(m, x) + m.base)))
+
+
 def left_out(x: np.ndarray, y: np.ndarray, years: np.ndarray) -> np.ndarray:
     """Scores of every alarm from a model fitted on the other calendar years."""
     res = np.zeros(len(y))
@@ -480,10 +485,11 @@ def build() -> dict:
             d[label].to_numpy(bool),
             d["year"].to_numpy(),
         )
-        e[to] = [
-            float(score(fit(x[years != t], y[years != t]), q[None, :])[0])
-            for t, q in zip(e["year"], e[names].to_numpy(float))
-        ]
+        fits = [fit(x[years != t], y[years != t]) for t in e["year"]]
+        inputs = e[names].to_numpy(float)[:, None, :]
+        e[to] = [float(score(f, q)[0]) for f, q in zip(fits, inputs)]
+        e[f"p{to[1]}"] = [float(chance(f, q)[0]) for f, q in zip(fits, inputs)]
+        e[f"average{to[1]}"] = [float(1 / (1 + np.exp(-f.base))) for f in fits]
     e = e.assign(
         on=[x["on"] for x in recorded],
         kind=[x["kind"] for x in recorded],
@@ -502,7 +508,15 @@ def build() -> dict:
         },
         LOG,
     )
-    curves = {"mix": m.book}
+    import liq_exits
+
+    plain, times = liq_exits.lines(ctx)
+    res["times"] = times
+    curves = {
+        "mix": m.book,
+        "spy": plain["spy"].to_numpy(),
+        "b6040": plain["b6040"].to_numpy(),
+    }
     curves |= {
         k: m.book + overlay(masks[k], m)
         for k in (
@@ -519,5 +533,113 @@ def build() -> dict:
     return res
 
 
+def parts(d: pd.DataFrame, by: pd.Series, label: str) -> list[dict]:
+    """How many alarms, and how many of them real, in each group of ``by``."""
+    return [
+        {"group": str(g), "alarms": len(t), "real": int(t[label].sum())}
+        for g, t in d.groupby(by, observed=True)
+    ]
+
+
+def fall_by_sleeve(
+    d: pd.DataFrame, s: SimpleNamespace, m: SimpleNamespace
+) -> pd.DataFrame:
+    """What each class of assets gave to the mix from an alarm to its worst close of the 21 sessions, in shares of it."""
+    import liq_rules as sq
+
+    rows = []
+    for i in d["row"]:
+        low = i + 1 + int(np.argmin(s.value[i + 1 : i + 1 + WINDOW]))
+        part = np.nansum(m.each[i + 1 : low + 1], axis=0)
+        rows.append(
+            {
+                k: part[[m.at[c] for c in names if c in m.at]].sum()
+                for k, names in sq.SLEEVES.items()
+            }
+        )
+    return pd.DataFrame(rows, index=d.index)
+
+
+def afterwards() -> dict:
+    """Added after the results were read, to read them. Nothing here changes the plan's verdict: each of the owner's two
+    points by itself, the luck of the one threshold, and what a reader of the future would earn with the label.
+    """
+    import checks as ck
+
+    s, m = readings(ck.build_context())
+    res = json.loads((HERE / "data" / "model.json").read_text())
+    d, rng, n = table(s, alarms(s.ratio)), np.random.default_rng(SEED), len(s.ratio)
+    y, z = d["real"].to_numpy(), d["still"].to_numpy()
+    touch = pd.cut(
+        d["depth"],
+        [-1, 0.03, 0.10, 9],
+        right=False,
+        labels=["under 0.03", "0.03 to 0.10", "0.10 or more"],
+    )
+    cooled = (d["ratio_change"] <= -0.05).map(
+        {True: "fell by 0.05 or more", False: "did not"}
+    )
+    one = auc(d["depth"].to_numpy(), y)
+    chance = [auc(d["depth"].to_numpy(), rng.permutation(y)) for _ in range(5000)]
+    f, left = sb.without_the_best(sb.pays(deep_rule(s.ratio, d["row"]), m, SOLD, INTO))[
+        :2
+    ]
+    worlds = []
+    for k in rng.integers(63, n - 63, size=WORLDS):
+        r = np.roll(s.ratio, k)
+        g, exits = sb.without_the_best(sb.pays(deep_rule(r, alarms(r)), m, SOLD, INTO))[
+            :2
+        ]
+        worlds.append(g if exits >= sb.LEFT else 0.0)
+    back = (d["depth"] + d["ratio_change"] < 0).map(
+        {True: "under 1 again", False: "still at 1 or above"}
+    )
+    sleeves = fall_by_sleeve(d, s, m)
+    paid = pd.Series([a["paid"] for a in res["alarms"]])
+    big = paid[y].nlargest(2)
+    res["afterwards"] = {
+        "depth_alone": {
+            "auc": one,
+            "as_high_when_shuffled": float(
+                (1 + np.sum(np.array(chance) >= one)) / 5001
+            ),
+        },
+        "by_depth": parts(d, touch, "real"),
+        "by_cooling": parts(d, cooled, "still"),
+        "by_level": parts(d, back, "still"),
+        "by_new_low": parts(
+            d, d["new_low"].map({1.0: "new low", 0.0: "none"}), "still"
+        ),
+        "at_1.10_luck": {
+            "F": f,
+            "left": left,
+            "worlds": WORLDS,
+            "as_high": float((np.array(worlds) >= f).mean()),
+        },
+        "knowing_the_label": {
+            "exits": int(y.sum()),
+            "sum_pct": round(100 * float(paid[y].sum()), 2),
+            "two_best_pct": round(100 * float(big.sum()), 2),
+            "false_ones_pct": round(100 * float(paid[~y].sum()), 2),
+            "still_real": int(z.sum()),
+        },
+    }
+    two = big.index
+    rest = [i for i in d.index[y] if i not in two]
+    res["afterwards"]["fall_by_class_pct"] = {
+        k: {c: round(100 * float(v), 2) for c, v in sleeves.loc[i].mean().items()}
+        for k, i in (("two biggest", two), ("other real ones", rest))
+    }
+    for k, v in res["afterwards"].items():
+        sandbox_log.write(
+            f"{k} (afterwards)",
+            "the same 53 alarms",
+            v if isinstance(v, dict) else {"groups": v},
+            LOG,
+        )
+    (HERE / "data" / "model.json").write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
 if __name__ == "__main__":
-    build()
+    afterwards() if sys.argv[1:] == ["afterwards"] else build()

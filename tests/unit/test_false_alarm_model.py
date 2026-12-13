@@ -178,3 +178,35 @@ def test_the_luck_check_refits_in_every_world_and_repeats():
     got = am.luck(s, m, 1.0, worlds=8)
     assert got == am.luck(s, m, 1.0, worlds=8)
     assert 0 <= got["as_high"] <= 1 and am.luck(s, m, 1e9, worlds=4)["as_high"] == 0
+
+
+def test_the_chance_shown_is_the_score_put_back():
+    x = np.random.default_rng(3).standard_normal((60, 3))
+    y = x[:, 0] + 0.5 * np.random.default_rng(4).standard_normal(60) > 0.8
+    m = am.fit(x, y)
+    p = am.chance(m, x)
+    assert ((p >= 0) & (p <= 1)).all()
+    assert ((p >= y.mean()) == (am.score(m, x) >= 0)).all()
+
+
+def test_parts_counts_every_alarm_once():
+    d = pd.DataFrame(
+        {"real": [True, False, False, True], "depth": [0.01, 0.02, 0.2, 0.3]}
+    )
+    by = pd.cut(d["depth"], [-1, 0.1, 9], labels=["light", "deep"])
+    assert am.parts(d, by, "real") == [
+        {"group": "light", "alarms": 2, "real": 1},
+        {"group": "deep", "alarms": 2, "real": 1},
+    ]
+
+
+def test_the_fall_by_class_stops_at_the_worst_close():
+    s = quiet(n=40, value=np.r_[np.ones(11), 0.98, 0.95, np.full(27, 0.99)])
+    each = np.zeros((40, 2))
+    each[11], each[12], each[13] = (-0.02, 0.0), (-0.04, 0.01), (0.04, 0.0)
+    m = SimpleNamespace(each=each, at={"LQD": 0, "IEF": 1})
+    out = am.fall_by_sleeve(pd.DataFrame({"row": [10]}), s, m).iloc[0]
+    assert out["credit"] == pytest.approx(-0.06) and out["treasuries"] == pytest.approx(
+        0.01
+    )
+    assert out["stocks"] == 0
