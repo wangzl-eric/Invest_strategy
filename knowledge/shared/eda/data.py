@@ -99,7 +99,13 @@ def load_fred(
     clock: Optional[str | pd.Timestamp] = None,
     override: Optional[str] = None,
 ) -> pd.DataFrame:
-    """FRED series (point-in-time, keyed by availability date), date × series."""
+    """FRED series (point-in-time, keyed by availability date), date × series.
+
+    A Friday close is dated Saturday, so carry the values before taking the sessions:
+    ``x.reindex(days.union(x.index)).ffill().reindex(days)``. ``x.reindex(days).ffill()``
+    loses Friday's value and Monday shows Thursday's (G123); ``method="ffill"`` leaves a
+    hole where only another series has a row.
+    """
     from alpha_research.signals.bundle import load_bundle
     from alpha_research.signals.spec import SignalInput
 
