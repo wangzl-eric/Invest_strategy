@@ -55,7 +55,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-13_futures_session_dates` · complete · data to 2025-09-30
 
 - **Question**: Why do the derived daily futures returns carry Sunday dates, is the code shared, and which recorded numbers move once each return sits on its session?
-- **Verdict**: Cause: build_continuous writes one row per publication day and continuous_returns kept that index; shared code, fixed with tests. No return changes its size, only its date. No recorded screen, review or trial reads these returns. In the studies 0 of 126 checked numbers move for IDEA-058, 43 of 214 for IDEA-061, 65 of 340 for IDEA-067 and 86 of 769 for G56, mostly in the third digit; two check statuses flip and no recommendation or power read changes. The ES realised volatility stored with the option features is wrong on 37% of dates; IDEA-079's looks 2 and 3 used it and were not run again.
+- **Verdict**: Cause: build_continuous writes one row per publication day and continuous_returns kept that index; shared code, fixed with tests. No return changes its size, only its date; an independent series (IDEA-065) now agrees on all 22,359 comparable days, against 192 days apart before. No recorded screen, review or trial reads these returns. In the studies 0 of 126 checked numbers move for IDEA-058, 43 of 214 for IDEA-061, 65 of 340 for IDEA-067 and 86 of 769 for G56, by 1% at the median; two check statuses flip and no recommendation or power read changes. The ES realised volatility stored with the option features is wrong on 37% of dates; IDEA-079's looks 2 and 3 used it and were not run again.
 - **Next step**: the lead decides whether to rebuild the stored ES option features (one build, no download)
 
 | Input | From | Check |

@@ -5,7 +5,7 @@
     PYTHONPATH=. python knowledge/studies/2026-12-13_futures_session_dates/reread.py [step ...]
 
 Each step runs a study's own code as recorded and stops unless it gives the recorded numbers again; then it runs the
-same code on session dates. Writes reread.json (all steps: about 20 minutes).
+same code on session dates. Writes reread.json (all steps: about half an hour).
 """
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ import pandas as pd
 from alpha_research.quant_data.futures.continuous import (
     build_continuous,
     by_session,
+    continuous,
     label_contracts,
     load_chain,
 )
@@ -234,6 +235,35 @@ def idea067() -> dict:
     }
 
 
+def idea065() -> dict:
+    """A second source: this EDA built its own returns from the settles of two sessions.
+
+    Days on which both hold the same contract, before and after: how many can be compared, and
+    on how many the returns differ by more than 1 basis point.
+    """
+    study = "2026-12-01_eda_idea065_basis_momentum"
+    module = load(STUDIES / study / "checks.py")
+    ctx, out = module.build_context(), {}
+    for root in module.ROOTS:
+        cs = continuous(root, module.START, ctx.clock)
+        held = by_session(cs).series["contract"].astype(object)
+        leg = ctx.roots[root].legs["front"].shift(1)
+        own = ctx.r1[root][leg.reindex(ctx.r1.index) == held.reindex(ctx.r1.index)]
+        both = [
+            pd.concat([own, continuous_returns(cs, dated=d)], axis=1).dropna()
+            for d in ("available", "session")
+        ]
+        out[root] = {
+            "days": [len(x) for x in both],
+            "days_apart": [
+                int(((x.iloc[:, 0] - x.iloc[:, 1]).abs() > 1e-4).sum()) for x in both
+            ],
+        }
+    total = [sum(v["days_apart"][i] for v in out.values()) for i in (0, 1)]
+    assert total[0] == 192, total  # the recorded count, eda.md section 3
+    return {**out, "days_apart_all_roots": total}
+
+
 def idea058() -> dict:
     """This EDA already put each return on its session: its returns against the shared function's."""
     study = "2026-12-12_eda_skew-premium"
@@ -385,7 +415,10 @@ def options() -> dict:
     return out
 
 
-STEPS = {f.__name__: f for f in (facts, idea058, idea061, idea067, g56, g42, options)}
+STEPS = {
+    f.__name__: f
+    for f in (facts, idea065, idea058, idea061, idea067, g56, g42, options)
+}
 
 
 def main() -> None:

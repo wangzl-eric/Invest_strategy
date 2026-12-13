@@ -6,6 +6,7 @@
 # 2026-12-13: RF-TEAM G122 (researcher afml-etf-meta, theme one-standard) — the pre-trial line is 10% for priors written from 2026-12-13 01:30 SGT (owner decision DX130); older priors and past scoreboard weeks keep 20%; no gate, trial cap or recorded verdict changes
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G103 (researcher drawdown-leaders, theme futures-premia-2) — IDEA-061 EDA on the 20 CME commodity roots: producers net short in 19 of 20, managed money absorbs 0.94 of their weekly changes, the lean is not carry or momentum but nearly fixed by root; 7.96 bets, screen 0.059; recommend conditioner (lead decides)
+# 2026-12-13: RF-TEAM G111 (researcher drawdown-leaders) — a futures return is dated on its session, not on the day its settle was published (Friday's sat on Sunday): shared code fixed with tests; no recorded screen, review or trial used these returns; two EDA check statuses flip, no recommendation or power read changes; nothing re-screened
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
@@ -4353,6 +4354,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/studies/2026-12-12_eda_hedging-pressure/{eda_plan.md, checks.py, eda_results.json, eda.md, eda.ipynb, eda_assets/, study.yaml}`, `knowledge/reports/IDEAS.md`, `knowledge/studies/INDEX.md`
 - Lead decision 01:10 SGT: conditioner, no spec, no trial (verbatim on the card and in eda.md §8). DX113 baselines added: 20 roots equal weight (Sharpe vs cash 0.26, max drawdown -49.8%) and 60/40 SPY/IEF (0.88, -21.3%), 2010-06 to 2025-09 (`baseline.py`, `baseline.json`, `eda_assets/baseline_curve.png`).
 - Status: COMPLETE (eda level; no look, no trial)
+
+### 2026-12-13 — RF-TEAM G111: a futures return is dated on its session, not on its publication day (researcher drawdown-leaders; shared-code fix; no trial, no look)
+- Cause: `build_continuous` writes one row per publication day, and `continuous_returns` kept that index. CME publishes most Friday settles on Sunday afternoon, so 33,194 of 163,679 rows (20.3%, 44 roots to 2025-09-30) sat on a weekend: ES +9.19% of Friday 2020-03-13 was dated Sunday 2020-03-15. Another 1,516 rows repeated a session with a return of 0. The lake's `session_date` is right.
+- Fix: new `by_session` in `quant_data/futures/continuous.py`. `continuous_returns` and `futures_returns` date by session and keep the publication day in `available`; the research facade, the futures review with its replay, and the ES realised volatility follow. The money and the non-zero returns are the same, in the same order; only dates move.
+- Still point-in-time: of 162,163 held settles one came out after the next ETF open (platinum, session 2015-09-25).
+- Independent check: IDEA-065's EDA had built its own returns from session settles. Where both hold the same contract, 192 days differed by more than 1 bp; now none does, over 22,359 days instead of 17,953.
+- The calendar question G123 left for the lead is settled: a futures review of ES from 2015 to 2025-09 lost 518 of SPY's 2,702 closes on publication days and loses 5 by session.
+- Recorded numbers: no recorded screen, review or trial read these returns. The studies' own code gives every recorded number again, then runs on session dates:
+  - IDEA-058 (G104): 0 of 126 numbers move. Its EDA had already put returns on sessions.
+  - IDEA-061 (G103): 43 of 214 move. `twenty_roots_are_enough_bets` goes from undecided to holds (7.96 → 8.01 bets, line 8); the power read stays 0.059, the recommendation stands.
+  - IDEA-067: 65 of 340 move. The failure row `equity_bear_joins_the_roots` goes from refuted to holds (0.048 → 0.055, line 0.05); the power read stays 0.175.
+  - G56: 86 of 769 move, verdicts stand. G42: no lens reaches 0.20 under both reads, as recorded.
+- The stored ES option features counted 21 rows instead of 21 sessions in `rv_21` (IV-KI-1): wrong on 1,418 of 3,831 dates, mean `vrp` 0.869 → 0.706 vol points. IDEA-079 76 of 267 numbers move, IDEA-080 5 of 380, IDEA-081 32 of 174, IDEA-082 none; no check changes its status.
+- Not run again: IDEA-079 looks 2 and 3 (a second run would be a new look) and G55 (needs a refit).
+- Left for the lead: rebuild the stored ES option features; pull platinum and palladium one contract deeper (FUT-KI-9).
+- Files modified: alpha_research/quant_data/{futures/continuous,futures/returns,options/features,research}.py, alpha_research/review/pipeline.py, alpha_research/signals/bundle.py, six test files, docs/guides/{strategy_pool_workflow,backtest_output_reference}.md, .claude/skills/data_fetcher/SKILL.md, the data ledger, five studies' code pinned to their recorded dates, knowledge/studies/2026-12-13_futures_session_dates/ (new)
+- Status: COMPLETE (PR open; the lead merges)
 
 ## Futures carry on 39 CME roots (theme futures-premia, G64, DX92)
 
