@@ -95,6 +95,19 @@ def test_tsmom_uses_excess_return():
     assert (bb.tsmom_sleeve(px, None, ["A"])["A"].iloc[260:] > 0).all()
 
 
+def test_cash_earns_the_whole_yearly_rate():
+    idx = pd.bdate_range("2015-01-01", periods=300)
+    bills = {"DTB3": pd.Series(5.0, index=idx)}
+    year = bb.cash_index(bills, idx)
+    assert year.iloc[260] / year.iloc[260 - 252] - 1 == pytest.approx(
+        (1 + 0.05 / 252) ** 252 - 1
+    )
+    # 4% a year trails bills at 5%: down against cash at every lookback
+    px = pd.DataFrame({"A": 100 * (1 + 0.04 / 252) ** np.arange(300)}, index=idx)
+    px["A"] *= 1 + 1e-5 * np.sin(np.arange(300))
+    assert (bb.tsmom_sleeve(px, bills, ["A"])["A"].iloc[260:] < 0).all()
+
+
 def test_carry_scores_match_the_recorded_signal():
     px = _prices()
     macro = _macro(px.index)

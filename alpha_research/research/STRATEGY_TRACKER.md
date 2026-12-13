@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM DX126 (researcher ml-lit-basis, theme base-book) — base_book_v1's pass probability written before any run: under 0.1% as drafted, at most 0.4% as a documented book, the line is 10%; not run; trial count 29; the runner's cash rate repaired
 # 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
 # 2026-12-13: RF-TEAM G114 (researcher ml-lit-basis, theme base-book) — episode review of the recorded base book's eleven worst stretches from saved stages (no new backtest): interactive page, two kinds of "everything falls"
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
@@ -4597,6 +4598,31 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/episodes/; proposal.md (two formulas GitHub refused to print; the
   pre-trial line is 10% since DX130)
 - Status: COMPLETE (review); the two cards and the book's written pass probability (DX126) follow
+
+### 2026-12-13 — RF-TEAM DX126: the base book's pass probability, written before any run: do not run it (researcher ml-lit-basis)
+- **Answer:** under 0.1% as drafted (novel tier, 29 trials), at most 0.4% in the documented tier. The line is 10% (DX130).
+  `base_book_v1` is not run. prior.json sits beside its manifest; the calculation is section 8 of the proposal.
+- **Why so low:** the review would read 2005-09 to today, and every part of the book has a recorded return there: the five
+  asset-class sleeves 0.30 (study G120's rebuild), trend 0.24 (mean of our three screens), duration carry 0.34 (its own
+  screen). At the book's risk shares, plus 0.03 for the integer-share replay, that makes 0.44, give or take 0.10. The
+  review asks 0.88 (novel) or 0.70 (documented), and four of the seven sleeves lost from 2022 on.
+- **The other reading, for comparison:** if the years were new and the true Sharpe were 0.50 give or take 0.10, the chance is
+  7% as drafted and 17% as a documented book with 29 trials (11% and 23% with 13). The script repeats the numbers of the
+  lead, G121 and G124 on that question. It is not the question a run on these years answers.
+- **What the redesign cost on these years (observed, not tested):** the old book 0.49; without its trend gate 0.34; with the
+  gate but sized to 2.1% volatility 0.34; with both changes 0.30. The whole loss (0.19, error 0.18) is within luck.
+- **What could change the answer:** years nobody here has used, 1970 to 1992, with a simpler book (stocks, Treasuries,
+  commodities, trend). 1993 to 2005 is partly used (SPY from 1993, Treasury ETFs from 2002), and crude from 1985. Needs
+  the lead's yes, French's daily file (DX114) and the owner's rule on counting trials there.
+- **Trial count 13 -> 29** (the lead, 2026-12-13): the 16 on/off variants of study G120 were read before the spec was final.
+  Not part of the spec hash, which is unchanged (9f999b18e887).
+- **Bug repaired before any run** (found by session etf-pairs-rv): `cash_index` in the runner divided the yearly bill rate by
+  360 and added it once per session, so cash earned 3.6% a year at a 5% rate and the trend sleeve leaned long when rates are
+  high. Now 252, with a known-answer test. No recorded number used it. The allocator repair of G126 must also be in first.
+- Files: alpha_research/research/strategies/base_book_v1/{proposal.md,prior/}, alpha_research/research/pool/base_book_v1/
+  {manifest.yaml (comments, n_trials), prior.json}, alpha_research/backtests/runners/base_book.py,
+  tests/unit/test_base_book_runner.py
+- Status: COMPLETE (calculation). No trial, no run of the book.
 
 ## Futures premia (theme futures-premia, G61, DX90-DX92)
 
