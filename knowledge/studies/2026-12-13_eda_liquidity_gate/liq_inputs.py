@@ -289,6 +289,20 @@ def trend_book() -> SimpleNamespace:
     )
 
 
+def trend_headline() -> pd.Series:
+    """The same run's headline series: daily net returns of its integer-share replay, as its report and the page's curves
+    show them. It ends the squeeze of March 2020 0.3 points better than the vectorized series above.
+    """
+    f = (
+        lake_root().parent
+        / "data"
+        / "backtest_runs"
+        / BOOK_RUN
+        / "daily_returns.parquet"
+    )
+    return pd.read_parquet(f)["returns"].dropna().loc[:SEEN_END]
+
+
 def plain_core() -> SimpleNamespace:
     """The same five sleeves without the trend gate: the ungated arm of a recorded test. Weights from 2012-02-29."""
     st = next((lake_root().parent / "data" / "signal_runs" / CORE).iterdir()) / "stages"

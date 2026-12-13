@@ -671,7 +671,7 @@
     "first": "2008-09-02",
     "low": "2008-10-28",
     "core_pct": null,
-    "trend_pct": -1.1
+    "trend_pct": -1.0
    },
    {
     "first": "2014-11-26",
@@ -683,13 +683,13 @@
     "first": "2018-01-26",
     "low": "2018-02-09",
     "core_pct": -2.1,
-    "trend_pct": -2.5
+    "trend_pct": -2.4
    },
    {
     "first": "2020-02-26",
     "low": "2020-03-18",
     "core_pct": -9.7,
-    "trend_pct": -6.1
+    "trend_pct": -5.8
    }
   ],
   "how_long_accidents_last": {

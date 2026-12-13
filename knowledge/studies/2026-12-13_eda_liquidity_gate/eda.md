@@ -182,13 +182,14 @@ lowest close, with the mix held and not resized. Event names are my attribution.
 
 | first squeeze day | event | squeeze days | lowest close | mix | stocks | Treasuries | TIPS | credit | commodities | dollar | Baa spread | plain core | trend book |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2008-09-02 | Lehman and after | 18 | 2008-10-28 | −48.2% | −6.2% | +0.8% | −5.8% | −33.3% | −3.7% | +12.0% | +2.26 |  | −1.1% |
+| 2008-09-02 | Lehman and after | 18 | 2008-10-28 | −48.2% | −6.2% | +0.8% | −5.8% | −33.3% | −3.7% | +12.0% | +2.26 |  | −1.0% |
 | 2014-11-26 | OPEC keeps pumping | 1 | 2014-12-11 | −4.6% | −0.8% | +0.2% | −0.4% | −2.3% | −1.4% | +2.2% | +0.06 | −0.8% | −0.3% |
-| 2018-01-26 | Short-volatility funds collapse | 2 | 2018-02-09 | −11.4% | −3.8% | −1.0% | −1.8% | −3.3% | −1.6% | +1.5% | +0.07 | −2.1% | −2.5% |
-| 2020-02-26 | COVID, dash for cash | 9 | 2020-03-18 | −49.1% | −7.1% | +1.2% | −8.5% | −25.7% | −8.9% | +5.6% | +1.61 | −9.7% | −6.1% |
+| 2018-01-26 | Short-volatility funds collapse | 2 | 2018-02-09 | −11.4% | −3.8% | −1.0% | −1.8% | −3.3% | −1.6% | +1.5% | +0.07 | −2.1% | −2.4% |
+| 2020-02-26 | COVID, dash for cash | 9 | 2020-03-18 | −49.1% | −7.1% | +1.2% | −8.5% | −25.7% | −8.9% | +5.6% | +1.61 | −9.7% | −5.8% |
 
 The mix is a yardstick, not a book: it needs 3 to 5.4 times gross to reach 10% volatility. The recorded books hold 1.0
-times gross at about 3% volatility. The plain core's weights start in 2012.
+times gross at about 3% volatility. Their losses are over cash. The trend book's come from its run's integer-share replay,
+as in the curves below; the plain core has only the test's vectorized returns, and its weights start in 2012.
 
 **P8 redundancy.** States only, no return.
 

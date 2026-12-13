@@ -249,16 +249,23 @@ def what_the_dollar_removes(ctx) -> dict[str, dict]:
 
 
 def what_the_books_lost(ctx) -> list[dict]:
-    """Post hoc, label side only. The recorded books from the close of the first squeeze day to the mix's low."""
+    """Post hoc, label side only. The recorded books over cash, from the close of the first squeeze day to the mix's low.
+    The trend book is its run's headline series, as in the curves; the plain core has only the test's vectorized one.
+    """
     days, w = ctx.lab["d1"].index, ctx.lab["weights"]
+    trend = li.trend_headline()
+    books = {
+        "core": ck.books(ctx)["core"].excess,
+        "trend": (trend - ctx.bars.cash.reindex(trend.index)).dropna(),
+    }
     level = sq.growth(ctx.bars.ex[sq.UNIVERSE]).reindex(w.index)
     rows = []
     for a, z in ctx.squeezes:
         fall = sq.fall_of(w.index.get_loc(days[a]), w.index.get_loc(days[z]), w, level)
         row = {"first": str(days[a].date()), "low": str(w.index[fall.low].date())}
-        for name, b in ck.books(ctx).items():
-            e = b.excess.loc[days[a] : w.index[fall.low]].iloc[1:]
-            known = b.excess.index[0] <= days[a]
+        for name, excess in books.items():
+            e = excess.loc[days[a] : w.index[fall.low]].iloc[1:]
+            known = excess.index[0] <= days[a]
             row[f"{name}_pct"] = f(100 * ((1 + e).prod() - 1), 1) if known else None
         rows.append(row)
     return rows
