@@ -5,8 +5,10 @@ same day). Commit this file **before** running any data (DX42, design §3a step 
 run goes into `eda.md` marked post hoc, never back into this plan.*
 *Data: lake only, plus the saved stages of two recorded runs. The seen years are 2008 to 2021. From January 2022 to
 September 2025 this EDA reads one thing: how many squeezes each definition of §5.2 counts. No alarm, return, size or
-date from those years is computed, printed or drawn. A P7 predictive look reads the training period only, to 2021-12-31
-(DX52).*
+date from those years is computed, printed or drawn. The same holds for 1993 to 2007, which may serve as further unseen
+years (§6). A P7 predictive look reads the training period only, to 2021-12-31 (DX52).*
+*Amended on 2026-12-13 at 15:30 SGT, still before any data run: the owner's decision quoted (§5.1), the start of every
+history and of the moving windows fixed (§5.2, §5.4), 1993 to 2007 limited to a count.*
 
 **In one paragraph.** When many holders need dollars on the same day, they sell stocks, Treasuries, inflation-linked
 bonds, gold and good credit together, and the base book's spread over five kinds of assets stops helping. The VIX curve
@@ -103,7 +105,8 @@ squeezes.
 ## 4. P7 predictive looks (counted; at most 3)
 
 Family `defensive_vol`, evidence tier `novel`: the question is the one IDEA-089 asked with one sign, so the looks count
-with its three. Each look is one signal-ledger row (verdict `EDA_LOOK`) and counts in a later spec's `n_trials`.
+with its three. Each look is one signal-ledger row (verdict `EDA_LOOK`) and counts in a later spec's `n_trials`. If a
+gate ever enters the base book, its looks and its run count toward the book's trials as well.
 
 - P7-1: does the mix earn less over cash on the sessions the owner's pair is out than on the sessions it is in, horizon 1 sessions, time_series
 - P7-2: does the mix earn less over cash on the sessions the average of five signs is out than on the sessions it is in, horizon 1 sessions, time_series
@@ -134,8 +137,10 @@ them in time would then read *holds* at most one time in three, and one that kno
 
 ### 5.1 The mix: what the gate protects
 
-The owner's decision of 2026-12-13 is that the gate protects the whole base book. The rebuilt book has not been run, so
-the loss is measured on a plain stand-in for its core: the five sleeves at equal risk.
+The owner's decision of 2026-12-13 (typed): **“门控保护整本底仓”**, the gate protects the whole base book. So a squeeze is
+defined by the loss of the whole book when its safe sleeves fail together, and the gate moves the whole book to T-bills,
+not only its four credit and inflation-linked funds. The rebuilt book has not been run, so the loss is measured on a
+plain stand-in for its core: the five sleeves at equal risk.
 
 - Stocks SPY, IWM, EFA, EEM, EWJ; Treasuries SHY, IEF, TLT; inflation TIP; credit LQD, HYG, EMB; commodities GLD, SLV,
   USO, DBA, GSG. CPER is left out (it starts in 2011 and has known bad prints). An ETF enters after 63 sessions.
@@ -154,7 +159,8 @@ one in 2009 can be compared.
 3. the broad dollar rises by at least one ordinary ten-session move;
 4. the Baa corporate spread over Treasuries widens by at least one ordinary ten-session move.
 
-An ordinary ten-session move is the standard deviation of the last 252 daily changes times $\sqrt{10}$.
+An ordinary ten-session move is the standard deviation of the last 252 daily changes (at least 126) times $\sqrt{10}$. The
+label reads the dollar and the spread on the days they describe; on a session without a Fed value the last one stands.
 
 **D2 (the lead's proposal).** SPY, IEF, GLD and the average of LQD, HYG and EMB all earn less than cash over the next
 ten sessions, and the broad dollar rises.
@@ -178,10 +184,12 @@ correlations, fat tails, no squeeze anywhere) and counted:
 Both definitions are counted and printed. The pick does not change whatever the counts show.
 
 **Older label, 1993-07 to 2007-11.** Same four conditions on four sleeves, at least three losing: stocks (S&P 500
-futures), Treasuries (5-, 10- and 30-year futures), credit (a 20-year par bond built from the Baa yield), commodities
-(gold, copper, crude oil futures); the dollar is the dollar-index future. Futures are the signed-off pysystemtrade
-chains. Every series here starts in January 1993: the years 1970 to 1992 are reserved for the base book's own run (goal
-G127), and nothing in this EDA reads them, apart from the Baa spread, whose history since 1986 ranks sign 3.
+futures), Treasuries (5-, 10- and 30-year futures), credit (a 20-year par bond priced from the Baa yield, BAA10Y plus
+DGS10), commodities (gold, copper, crude oil futures); the dollar is the dollar-index future. Futures are the signed-off
+pysystemtrade chains. Only the count is printed.
+
+**No series in this EDA is read before January 1993.** The years 1970 to 1992 are reserved for the base book's own run
+(goal G127).
 
 ### 5.3 Squeeze
 
@@ -207,10 +215,11 @@ ETF bars to $t$, FRED values to $t-1$. Changes are over ten sessions, the horizo
 | | failed hedges | on the S&P 500's down days of the last 21 sessions: minus the mean excess return of IEF and GLD, each in units of its own 63-session volatility |
 | | TIPS | change of the 10-year real yield minus change of the 10-year breakeven (DFII10, T10YIE) |
 
-- **Indicator to reading.** Each indicator becomes its percentile among all its own earlier values (at least 126): 0.9
-  means higher than on nine days out of ten so far. For sign 4 this is done per fund and averaged.
+- **Indicator to reading.** Each indicator becomes its percentile among all its own earlier values since January 1993 (at
+  least 126): 0.9 means higher than on nine days out of ten so far. For sign 4 this is done per fund and averaged.
 - A sign's reading is the mean of its indicators. The **five-sign average** $S_t$ is the mean of the five readings, from
-  the first day all five exist (about June 2008).
+  the first day all eleven indicators exist (about June 2008). A fund that starts later joins the averages of signs 3, 4
+  and 5 once it has the history they need.
 - **A missing input.** The rate on weak commercial paper over strong paper is the most direct sign of a shortage of
   dollars, and it is not in the lake. If the lead has it ingested and signed off before step 4, it joins sign 2 as its
   third indicator: ten-session change of the 30-day A2/P2 rate minus the 30-day AA rate (FRED RIFSPPNA2P2D30NB,
