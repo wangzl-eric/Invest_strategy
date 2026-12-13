@@ -59,6 +59,16 @@ PYTHONPATH=. python -m alpha_research.quant_data.pipelines.ingest_option_chain \
   [--stats-job … --defs-job …]
 ```
 
+Hand-downloaded files (pysystemtrade, Ken French, AQR, Cboe; G106) have no download step in code: a person puts
+them in `data_lake/inbox/<source>/` on the owner's yes, then
+
+```bash
+PYTHONPATH=. python -m alpha_research.quant_data.pipelines.ingest_<source>   # pysystemtrade | ken_french | aqr | cboe
+PYTHONPATH=. python -m alpha_research.quant_data.verify_<source>             # PASS / WARN / FAIL per check, report + tracker event
+```
+
+Guide, file names and licences (AQR: never committed, aggregate numbers only): `docs/guides/local_file_ingest.md`.
+
 Long runs go in the background with output to `logs/`. Batch jobs queue on
 Databento's side first; a stopped process can be relaunched with the same job
 ids without losing server-side progress.

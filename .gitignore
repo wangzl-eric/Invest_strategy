@@ -125,3 +125,6 @@ data/planted_runs/
 # Large inputs of ML-backtest deliverables (G51b): kept out of git; the study's deliverable/
 # commits inputs_manifest.json (file, rows, sha256) instead
 data/ml_deliverables/
+
+# event-study pages and pictures (G116): about 2 MB each, redrawn from the saved run
+data/event_studies/
