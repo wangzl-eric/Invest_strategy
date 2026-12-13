@@ -99,8 +99,9 @@ its part: it saw the jumps, three quarters of the book was in bonds at the alarm
 1. **The Fed stopped following.** Before 1990 the alarm paid where short rates went up afterwards, and only there. Since 2012
    even the four alarms the Fed followed did not pay, because the step was in the price. The alarm never foresaw the Fed: after
    any day of the same years the share is 43%, 17% and 11%. What changed is how often the Fed raised rates at all.
-2. **Nothing at the alarm told which jumps it would follow.** Seven states were tried, among them rising inflation, rising
-   short rates and a flat curve. The best split looks as good by luck one time in ten.
+2. **Nothing at the alarm told which jumps would pay.** Eight states were tried, among them rising inflation, rising short rates
+   and a flat curve. The best of six splits looks as good by luck one time in ten. From 1990 to 2002 rising short rates did tell
+   whether the Fed would follow (5 of 10 alarms against 2 of 28), but those alarms lost more than the others.
 3. **Bonds began to pay for being held.** A 10-year Treasury earned nothing over cash before 1990 and 4.2% a year from 1990 to
    2002; IEF 3.8% in the days of the second look. A day out used to be free and now costs.
 4. **What tells the trips that paid from those that lost came after the alarm.** In the four that paid the real yield went on

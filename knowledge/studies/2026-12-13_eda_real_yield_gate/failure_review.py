@@ -91,6 +91,9 @@ ADDED = {
         +1,
     ),
 }
+#: Two more that ``best_by_luck`` reads, by rank only: the 2-year yield had risen at least as much as the 10-year over the
+#: month, and the Fed was buying bonds (the repo's ``qe_expanding`` proxy). Averaged too, so the table holds every split.
+RANKED = ("led_by_2y", "fed_buying")
 #: The Fed followed when the 3-month bill was at least this much higher 63 sessions after the alarm: one usual step
 #: within a quarter. Known only then. No other pair was tried.
 FOLLOWED, QUARTER = 0.25, 63
@@ -665,6 +668,18 @@ def follow_up(ctx, old: pd.DataFrame, new: pd.DataFrame) -> dict:
         went, stayed = trips[trips.followed == 1], trips[trips.followed == 0]
         known = trips.dropna(subset=["bill_after"])
         alike = stats.spearmanr(known.bill_after, known[pay])
+        # of the alarms with a state on, and of those without it, how many did the Fed follow
+        told = {
+            s: {
+                word: [int(part.followed.sum()), int(part.followed.notna().sum())]
+                for word, part in (
+                    ("on", trips[trips[s] == 1]),
+                    ("off", trips[trips[s] == 0]),
+                )
+            }
+            for s in [*BOTH_SAMPLES, *ADDED, *RANKED]
+            if s in trips
+        }
         fed[era] = {
             # the same question without a line at 0.25: do the two go together, by rank
             "rank_correlation": float(alike.statistic),
@@ -689,16 +704,11 @@ def follow_up(ctx, old: pd.DataFrame, new: pd.DataFrame) -> dict:
                 k: float(trips[k].mean())
                 for k in ("inflation", "bill", "curve", "bill_before")
             },
-            # of the alarms with a state on, and of those without it, how many did the Fed follow
-            "told_by": {
-                s: {
-                    word: [int(part.followed.sum()), int(part.followed.notna().sum())]
-                    for word, part in (
-                        ("on", trips[trips[s] == 1]),
-                        ("off", trips[trips[s] == 0]),
-                    )
-                }
-                for s in [*BOTH_SAMPLES, *ADDED]
+            "told_by": told,
+            # how often chance alone gives one such split a gap as wide (Fisher, two-sided)
+            "told_by_luck": {
+                s: float(stats.fisher_exact([[k, n - k] for k, n in t.values()])[1])
+                for s, t in told.items()
             },
         }
 
@@ -721,14 +731,14 @@ def follow_up(ctx, old: pd.DataFrame, new: pd.DataFrame) -> dict:
 
     return {
         "fed": fed,
-        # on one scale, 10% volatility; the last three states exist for the new sample only
+        # on one scale, 10% volatility; some states exist for the new sample only
         "by_era": {
             s: {
                 era: fed_by(trips[pay], trips[s])
                 for era, (trips, pay, *_) in stretches.items()
                 if s in trips
             }
-            for s in [*STATES, *ADDED, "followed"]
+            for s in [*STATES, *ADDED, *RANKED, "followed"]
         },
         "information_ratio": worth,
         "random_days": {

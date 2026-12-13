@@ -3271,9 +3271,9 @@ data before the work on an idea stops. It cuts the returns of the two looks agai
 no number of either look changes, and nothing after 2021 is opened. Code: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-13_eda_real_yield_gate/failure_review.py">failure_review.py</a>; numbers:
 <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-13_eda_real_yield_gate/data/failure_review.json">failure_review.json</a>; every trip: <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-13_eda_real_yield_gate/data/failure_trips_old.csv">1963 to 2002</a>, <a href="https://github.com/wangzl-eric/Invest_strategy/blob/main/knowledge/studies/2026-12-13_eda_real_yield_gate/data/failure_trips_new.csv">2012 to
 2021</a>. Five sandbox runs came after it, under &quot;Scope comparison&quot;.</em></p>
-<p><em>Fixed before reading:</em> five states at the alarm for both samples, three more for the new one, and the four scopes were
-committed (741d18b4) before any of their splits was read. The two states marked &quot;added&quot;, and the question whether the Fed
-followed, came after that first read.</p>
+<p><em>Fixed before reading:</em> five states at the alarm for both samples, three more for the new one, two that were to be read by rank
+only (the 2-year yield, the Fed's buying), and the four scopes were committed (741d18b4) before any of their splits was read.
+The two states marked &quot;added&quot;, and the question whether the Fed followed, came after that first read.</p>
 <h3>Where it failed</h3>
 <p><strong>At the link &quot;the rise then goes on&quot;.</strong> The card needs holders who sell late, pressure that lasts, a rise that goes on after
 the alarm, and bonds that earn less than cash meanwhile. What closed the card is the last number, 4 trips of 26. It was lost
@@ -3296,7 +3296,7 @@ one link earlier: after the alarm the yield stopped rising.</p>
   <td>who</td>
   <td>holders who follow rules sell late</td>
   <td>Treasury futures of two groups, 8 weeks after an alarm, standard deviations</td>
-  <td>below 0</td>
+  <td>−0.25 or lower</td>
   <td>+0.26</td>
   <td>failed</td>
 </tr>
@@ -3304,16 +3304,16 @@ one link earlier: after the alarm the yield stopped rising.</p>
   <td>pressure</td>
   <td>volatility rises and forces more selling</td>
   <td>yield volatility after the alarm against before the rise</td>
-  <td>above 1.00</td>
-  <td>1.01</td>
+  <td>1.15 or higher in both</td>
+  <td>1963 to 2002: 0.90<br>2004 to 2025: 1.01</td>
   <td>failed</td>
 </tr>
 <tr>
   <td>trace</td>
   <td>the alarm comes in time</td>
-  <td>share of the jump already gone</td>
-  <td>at most 50%</td>
-  <td>42%</td>
+  <td>jumps seen; share of the jump already gone</td>
+  <td>at least 22 of 29; at most 50%</td>
+  <td>22 of 29; 42%</td>
   <td>held</td>
 </tr>
 <tr>
@@ -3336,6 +3336,8 @@ one link earlier: after the alarm the yield stopped rising.</p>
 </table></div>
 <!-- /table -->
 
+<p><em>Needed: the pass marks of the plan, written before any data were read. The fourth line is the comparison this review added.</em></p>
+<p>The first two links failed as well. They say who sells and why; whether the rule pays hangs directly on the fourth.</p>
 <p>The rest of the rule did its part. The alarm saw 22 of 29 jumps, three quarters of the book was in bonds when it rang, and a
 round trip cost 3 bp of the book (9 bp at three times the cost) against the 41 bp it lost.</p>
 <figure><figcaption>How far the yield went after an alarm, in three stretches of years</figcaption><div class="plot" data-chart="path"></div></figure>
@@ -3742,10 +3744,14 @@ the four followed alarms paid, January 2018.</em></p>
 <p><em>My reading, not a measurement:</em> when inflation ran at 5% the Fed raised rates in long runs to catch up with it, and a jump
 of the 10-year yield was the first leg. With inflation at 2% and the Fed announcing its steps, a jump is mostly a higher
 premium asked for long bonds, and that is given back.</p>
-<p><strong>2. Nothing at the alarm told which ones it would follow.</strong> Seven states were tried. Before 1990 the Fed followed 26 of 51
-alarms with rising inflation and 18 of 39 without, 20 of 40 after a quarter of rising short rates and 24 of 50 without. The
-state that splits the payoffs best is a flat curve, +2.47% against +0.84% before 1990 and +0.11% against −0.40% from 1990 to
-2002. Even that is weak. Deal the payoffs out to the alarms at random, and the best of six splits (the five fixed states, and
+<p><strong>2. Nothing at the alarm told which ones would pay.</strong> Eight states were tried on the old sample and twelve on the new one.</p>
+<p><em>Would the Fed follow?</em> Before 1990, when that decided the payoff, no state told. It followed 26 of 51 alarms with rising
+inflation and 18 of 39 without, 20 of 40 after a quarter of rising short rates and 24 of 50 without. The widest gap is a 2-year
+yield that rose at least as much as the 10-year: 17 of 23 against 7 of 16, from 1977. Chance gives one split such a gap one time
+in eleven, and eight were tried. From 1990 to 2002 rising short rates did tell, 5 of 10 against 2 of 28 (one time in 125 by
+luck). But those alarms lost more than the others, −0.83% against −0.06%.</p>
+<p><em>Would the trip pay?</em> The state that splits the payoffs best is a flat curve, +2.47% against +0.84% before 1990 and +0.11%
+against −0.40% from 1990 to 2002. Even that is weak. Deal the payoffs out to the alarms at random, and the best of six splits (the five fixed states, and
 whether the 2-year yield led the rise) looks as good one time in ten. For the best of the nine since 2012 it is three times
 in ten.</p>
 <!-- table:states -->
@@ -3831,6 +3837,20 @@ in ten.</p>
   <td>−2.83% (0 of 4) / −0.89% (4 of 22)</td>
   <td></td>
 </tr>
+<tr>
+  <td>2-year yield up at least as much as the 10-year over the month (from 1977)</td>
+  <td>+1.28% (8 of 23) / +1.50% (8 of 16)</td>
+  <td>−0.07% (2 of 12) / −0.35% (9 of 27)</td>
+  <td>−0.95% (1 of 8) / −1.29% (3 of 18)</td>
+  <td>17 of 23 / 7 of 16</td>
+</tr>
+<tr>
+  <td>the Fed was buying bonds</td>
+  <td></td>
+  <td></td>
+  <td>−1.38% (2 of 9) / −1.08% (2 of 17)</td>
+  <td></td>
+</tr>
 </tbody>
 </table></div>
 <!-- /table -->
@@ -3910,7 +3930,8 @@ rest, all of it in March 2020. That trip was no rate shock: the real yield had r
 10-year yield had fallen 0.57. Holders were selling TIPS and credit for cash, until the Fed stepped in. Without it the average
 loss is 0.20%: 0.16 from the real yield, 0.09 from income, less 0.05 from the rest.</p>
 <p>Every trip, in % of the book, yields in points. A star marks a trip that touches one of the three stretches; its payoff here
-counts all its days. Three trips are drawn day by day in section 2.</p>
+counts all its days. The three parts add up to the payoff, but for 0.12 in March 2020: the total compounds. Three trips are drawn
+day by day in section 2.</p>
 <!-- table:each -->
 
 <div class="scroll"><table>
@@ -4482,7 +4503,8 @@ book and 47% of its bonds' yield risk, while HYG has none.</p>
 <!-- /table -->
 
 <p><em>Third column: what the fund does on average when the real yield rises by one point and expected inflation stays, fitted on
-the days of the second look.</em></p>
+the days of the second look. Sixth column: % of the fund or the bond itself, unscaled. Times the fund's share of the book it is
+the trip in the scope table (TIP: −0.83% times 22% is −0.18%). The table of eras has the same Treasury at 10% volatility.</em></p>
 <h3>Scope comparison</h3>
 <p><strong>No other choice pays.</strong> The rule sold all seven bond funds. Below are the same 26 alarms, days and costs with another choice of
 what is sold, and of what is done with it:</p>
@@ -4640,7 +4662,8 @@ z
  </g>
 </svg>
 </span> −3.1) and TIPS (−2.7) lose as much as the whole (−2.8), credit half as much and not clearly (−1.3). Nothing
-pays, before or after cost. Selling half halves the loss. Keeping the bonds and selling IEF against them loses too, and saves
+pays, before or after cost. The Sharpe ratios are before cost and on the days that count, without the three stretches that gave the
+idea. On every day to November 2021, and after cost, the plain book's was 0.53, not 0.70. Selling half halves the loss. Keeping the bonds and selling IEF against them loses too, and saves
 only part of the cost.</p>
 <p><strong>The whole book does no better (<span class="formula" role="img" aria-label="t"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.1" height="17.9" viewBox="0 0 11.76 20.76" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
@@ -4984,8 +5007,8 @@ standard error above zero. None qualified. Each was made once, and each is a lin
 ledger is not touched. The price: these ten years cannot confirm anything on this signal any more. The card is marked
 <code>confirmation: holdout_only</code>.</p>
 <p><strong>How many versions have been read by now.</strong> Eleven on the book's own years: the recorded rule, five other ways to sell (cut from
-returns the looks had read) and the five sandbox runs. On top, ten states at the alarm, each split in two (the table under cause
-2). Every average is a loss. The only number above zero is a part of the whole-book run: the commodities alone, +0.01% a trip and
+returns the looks had read) and the five sandbox runs. On top, twelve states at the alarm, each split in two (the table under
+cause 2). Every average is a loss. The only number above zero is a part of the whole-book run: the commodities alone, +0.01% a trip and
 nothing after three times the cost.</p>
 <h3>What to add</h3>
 <p>Two ideas, ranked. Each would be a new card in this card's family, marked as derived after the results and

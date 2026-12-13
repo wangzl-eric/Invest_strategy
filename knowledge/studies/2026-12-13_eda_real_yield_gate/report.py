@@ -324,17 +324,18 @@ def paid(cell: dict, count: bool = True) -> str:
 
 
 def table_failed() -> str:
-    """The chain link by link: what each link needed and what the data gave. The last but one decided the result."""
+    """The chain link by link: the plan's pass mark and what the data gave. The fourth line is the review's and decided it."""
     saved = json.loads((HERE / "eda_results.json").read_text())
     r, checks = review(), {c["check"]: c["numbers"] for c in saved}
     old, new = (r["eras"][e]["path"]["21"] for e in (ERAS[0], ERAS[2]))
     out, look = r["while_out"], load("look_p7_2.json")
+    volatility, seen = checks["pressure_volatility_rises"], checks["trace_early_enough"]
     return grid(
         ["link", "what it says", "measured as", "needed", "found", ""],
         [
-            ["who", "holders who follow rules sell late", "Treasury futures of two groups, 8 weeks after an alarm, standard deviations", "below 0", num(checks["who_slow_holders_sell"]["both, 8 weeks"], 2, True), "failed"],
-            ["pressure", "volatility rises and forces more selling", "yield volatility after the alarm against before the rise", "above 1.00", num(checks["pressure_volatility_rises"]["2004 to 2025, median ratio"], 2), "failed"],
-            ["trace", "the alarm comes in time", "share of the jump already gone", "at most 50%", f"{checks['trace_early_enough']['median share of the rise gone']:.0%}", "held"],
+            ["who", "holders who follow rules sell late", "Treasury futures of two groups, 8 weeks after an alarm, standard deviations", "−0.25 or lower", num(checks["who_slow_holders_sell"]["both, 8 weeks"], 2, True), "failed"],
+            ["pressure", "volatility rises and forces more selling", "yield volatility after the alarm against before the rise", "1.15 or higher in both", f"1963 to 2002: {num(volatility['1963 to 2002, median ratio'], 2)}<br>2004 to 2025: {num(volatility['2004 to 2025, median ratio'], 2)}", "failed"],
+            ["trace", "the alarm comes in time", "jumps seen; share of the jump already gone", "at least 22 of 29; at most 50%", f"{seen['seen']} of {seen['jumps']}; {seen['median share of the rise gone']:.0%}", "held"],
             ["**trace**", "**the rise then goes on**", "change of the yield over the next 21 sessions, in normal months' moves, against any day", "above any day", f"1963 to 1989: {num(old['mean'], 2, True)} against {num(old['any_day'], 2, True)}<br>**2012 to 2021: {num(new['mean'], 2, True)} against {num(new['any_day'], 2, True)}**", "held, then **failed**"],
             ["returns", "bonds earn less than cash while the rule is out", "round trips that paid, average payoff, 2012 to 2021", "average above 0", f"{out['paid']} of {out['trips']}, {pct(look['round_trips']['mean'])}", "failed"],
         ],
@@ -424,10 +425,13 @@ STATES = {
     "high_inflation": "inflation above 4% (added)",
     "fed_behind": "inflation above 4% and above the bill (added)",
 }
-NEW_STATES = {
+#: these are known for some of the years only
+LATE_STATES = {
     "nominal_too": "the rule on the ordinary 10-year yield is out too",
     "breakeven_down": "expected inflation (breakeven) fell over the month",
     "stocks_down": "SPY fell over the month",
+    "led_by_2y": "2-year yield up at least as much as the 10-year over the month (from 1977)",
+    "fed_buying": "the Fed was buying bonds",
 }
 
 
@@ -437,21 +441,11 @@ def table_states() -> str:
     by = r["follow_up"]["by_era"]
     told = {e: r["follow_up"]["fed"][e]["told_by"] for e in ERAS}
     rows = []
-    for key, label in STATES.items():
-        told_old = told[ERAS[0]][key]
-        rows.append(
-            [
-                label,
-                *(
-                    f"{paid(by[key][e]['on'])} / {paid(by[key][e]['off'])}"
-                    for e in ERAS
-                ),
-                f"{told_old['on'][0]} of {told_old['on'][1]} / {told_old['off'][0]} of {told_old['off'][1]}",
-            ]
-        )
-    for key, label in NEW_STATES.items():
-        s = by[key][ERAS[2]]
-        rows.append([label, "", "", f"{paid(s['on'])} / {paid(s['off'])}", ""])  # fmt: skip
+    for key, label in {**STATES, **LATE_STATES}.items():
+        halves = [f"{paid(by[key][e]['on'])} / {paid(by[key][e]['off'])}" if e in by[key] else "" for e in ERAS]  # fmt: skip
+        fed = told[ERAS[0]].get(key)
+        followed = " / ".join(f"{fed[w][0]} of {fed[w][1]}" for w in ("on", "off")) if fed else ""  # fmt: skip
+        rows.append([label, *halves, followed])
     return grid(
         ["at the alarm: on / off", *(f"payoff, {e}" for e in ERAS), "the Fed followed, 1963 to 1989"], rows
     )  # fmt: skip
