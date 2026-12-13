@@ -5,7 +5,7 @@ the lead at stop 2 · data of the seen years, 2008 to 2021; from 2022 to 2025-09
 of squeezes was read · plan: [eda_plan.md](eda_plan.md), committed before any data (2db358b8, changed once before the data
 in 3711ce4f) · interactive page: [report/index.html](report/index.html) (download it to open) · tree model:
 [eda_ml.md](eda_ml.md), [controls.md](controls.md) · code: [checks.py](checks.py), [liq_rules.py](liq_rules.py),
-[liq_inputs.py](liq_inputs.py), [liq_panels.py](liq_panels.py), [liq_model.py](liq_model.py)*
+[liq_inputs.py](liq_inputs.py), [liq_panels.py](liq_panels.py), [liq_model.py](liq_model.py), [liq_looks.py](liq_looks.py)*
 
 ## Summary
 
@@ -54,7 +54,7 @@ rarely all wrong, but they also agree rarely.
 |---|---|---|---|
 | How many squeezes were there? | **4** from 2008 to 2021, **3** from 2022, **1** from 1993 to 2007 | calm made-up markets give 3.8, 1.0 and 2.9 by accident | In the seen years the count is no higher than bad luck. |
 | How many look like a run? | **2**: autumn 2008 (18 squeeze days) and March 2020 (9) | 70% of accidental squeezes have 1 or 2 days; 5% of 14-year histories contain one of 9 or more | The other two (November 2014, January 2018) look like bad fortnights. The two that accident hardly explains are those we already knew. |
-| Does the dollar remove false alarms? | the curve's alarms fall from **65 to 28** (−57%) when a strong dollar is added and nothing else changes | 40 to 17 (−57%) if two closes in a row are asked for | Half of the owner's idea holds. Two alarms a year remain. |
+| Does the dollar remove alarms? | the curve's alarms fall from **65 to 28** (−57%) when a strong dollar is added and nothing else changes | 40 to 17 (−57%) if two closes in a row are asked for | Half of the owner's idea holds. Two alarms a year remain. Whether it dropped the right ones is step 4. |
 | How many of those alarms can be right? | **18 of 28** came in years without any squeeze | 20 of 31 for the rule of IDEA-089, 2 of 4 for the five signs | Yearly counts only; the match by day is step 4. |
 | Can a tree model learn the pattern? | it finds a planted pattern in **12 of 100** made-up worlds | the plan's line was 50; where there is nothing to find it claims a pattern in 8 of 100 | No. The model stops and look P7-3 is not run. A gate that was told the pattern finds it in 79, so the test was fair. |
 | Would a final run tell skill from luck? | **0.08** for the pair, which must catch 3 of 3 | line 0.10 | No. |
@@ -95,7 +95,8 @@ and the middle 80% of 1,000 histories.*
    stay unseen for an idea that can use them.
 2. **My proposal to the lead: run P7-1 and P7-2 once each, on data to 2021-12-31.** They answer the owner's question
    directly: how many alarms came in time, how many were false, and what stepping out cost a year. The price is two ledger
-   rows in the `defensive_vol` family. They cannot lead to a trial.
+   rows in the `defensive_vol` family. They cannot lead to a trial, and the word for P7-2 is already known (section 2).
+   The code is written and tested on made-up data ([liq_looks.py](liq_looks.py)).
 3. **Then close the card or keep the signs as a warning light,** by the rule of plan §6, which was written before the data.
 
 ## 1. Economic logic
@@ -148,8 +149,9 @@ sessions in three of the four squeezes. What fell together was everything that c
 - `power_measured` reads *holds* by its formula, because the five signs reach 0.36. That number is too kind: the gate
   fired four times in 13.6 years, so about 1.1 alarms are expected in the unseen 3.75 years and it needs two hits. If
   every alarm were right the chance is 0.30, if half were, 0.11 (post hoc, Poisson).
-- The five signs raised no alarm in 2014 or 2018, so they saw neither of the two squeezes outside the known ones. By the
-  plan's words P7-2 can no longer read *holds*. It would still show whether the alarms of 2008 and 2020 came in time.
+- The five signs raised no alarm in 2014 or 2018, so they missed both squeezes outside the two known ones. By the plan's
+  words P7-2 will read *refuted* whatever the returns say. It would still show whether the alarms of 2008 and 2020 came in
+  time and what the other two cost, which is the record a warning light needs.
 - The first version of `trace_vix_alone` made the dollar look useless (31 alarms against 28). The two rules differ in more
   than the dollar: mine acts on one close, IDEA-089's on two. Panel P8 changes one thing at a time.
 
@@ -250,11 +252,11 @@ compute the index from daily rates of all its currencies, which the lake does no
 ## 5. Spec choices
 
 None proposed. A spec needs a gate that *holds* and a pass probability of 0.10 (plan §6). The pair reaches 0.08, the five
-signs can no longer read *holds*, and the tree model failed its controls. Facts for anyone who builds such a gate later:
+signs will read *refuted*, and the tree model failed its controls. Facts for anyone who builds such a gate later:
 
 - **Cost of one round trip of the whole book:** 13.5 bp for the mix at measured costs and 40 bp at three times that; 3.7 and
   11 bp for the plain core, which holds 1.0 times gross.
-- **Two closes or one** matters as much as the dollar: 65 alarms against 40 for the curve alone.
+- **Two closes instead of one** also cuts alarms: 65 to 40 for the curve alone, against 65 to 28 with the dollar.
 
 ## 6. Prior and power
 
@@ -277,7 +279,10 @@ squeezes come in whole numbers.*
 
 Predictive looks: 0
 
-None was run. P7-1 (the pair) and P7-2 (the five signs) wait for the lead's word at stop 2. P7-3 (the tree model) will not
+None was run. P7-1 (the pair) and P7-2 (the five signs) wait for the lead's word at stop 2. What P7-1 can tell is limited:
+outside the two known squeezes only two are left, so it reads *holds* only if the pair caught both in time. A gate that
+catches 40% does that about one time in six, a gate that knows nothing one time in 25 (the plan guessed five squeezes and
+one time in three). P7-3 (the tree model) will not
 be run: the model failed its planted test ([controls.md](controls.md)).
 
 ## 8. Conclusion
@@ -292,6 +297,7 @@ left to decide is whether to close the card or to keep the signs as a warning li
   the mix (0.88 a day, 0.90 over ten sessions) is measured from 2012-03-01.
 - **Time stamp.** The plan says its last change was made at 15:30 SGT. The commit is from 15:15, before the first data was
   read at 15:23.
+- **Fewer squeezes than guessed.** The plan expected 5 to 12 in the seen years. There are 4.
 - **Calm markets** for 1993 to 2007 and 2022 to 2025 use the correlations and tails of 2008 to 2021, because only counts may
   be read in those years.
 - **Choices the plan left open for the tree model,** fixed in [liq_model.py](liq_model.py) and committed before the run:
