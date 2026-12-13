@@ -523,3 +523,113 @@ def test_more_planted_squeezes_stay_apart_and_run_through_all_gates():
     rows = lm.lesson(8, 0, d)
     assert [r["gate"] for r in rows] == ["told", "trees", "linear"]
     assert all(0 <= r["caught"] <= 1 and 0 <= r["p"] <= 1 for r in rows)
+
+
+# ------------------------------------------------------------------ step 4: the looks, before they are run
+def test_open_to_open_is_what_a_trade_at_the_next_open_earns():
+    import liq_looks as lk
+
+    days = pd.bdate_range("2021-01-04", periods=4)
+    o = pd.DataFrame({"A": [100.0, 102.0, 101.0, 105.0]}, index=days)
+    c = pd.DataFrame({"A": [101.0, 100.0, 104.0, 106.0]}, index=days)
+    cash = pd.Series(0.001, index=days)
+    got = lk.open_to_open(c.pct_change(), o, c, cash)["A"]
+    assert got.iloc[0] == pytest.approx(102 / 100 - 1 - 0.001)
+    assert got.iloc[2] == pytest.approx(105 / 101 - 1 - 0.001)
+    assert np.isnan(got.iloc[3])  # the next open is not known yet
+
+
+def test_a_payoff_runs_from_the_open_after_the_alarm_to_the_open_after_the_buy_back():
+    import liq_looks as lk
+
+    days = pd.bdate_range("2019-01-01", periods=10)
+    out = pd.Series([0, 0, 1, 1, 1, 0, 0, 0, 0, 1], index=days).astype(bool)
+    w = pd.DataFrame({"SPY": 2.0}, index=days)
+    moves = pd.DataFrame({"SPY": np.arange(10) / 1000.0}, index=days)
+    moves.iloc[-1] = np.nan
+    book = lk.held(w, moves)
+    assert np.isnan(book.iloc[0]) and book.iloc[3] == pytest.approx(0.006)
+    p = lk.payoffs(out, book, w, pd.Series({"SPY": 5.0}))
+    # alarm at the close of row 2, buy-back at the close of row 5: rows 3, 4 and 5 are missed
+    missed = 1.006 * 1.008 * 1.010 - 1
+    assert len(p) == 1 and p["missed"].iloc[0] == pytest.approx(missed)
+    assert p["cost"].iloc[0] == pytest.approx(2 * 2.0 * 3 * 5 / 1e4)
+    assert p["payoff"].iloc[0] == pytest.approx(-missed - 0.006)
+    assert not p["known"].iloc[0]
+
+
+def test_premium_leaves_out_the_known_squeezes_and_break_even_is_payout_over_premium():
+    import liq_looks as lk
+
+    days = pd.bdate_range("2008-06-06", "2021-12-31")
+    p = pd.DataFrame(
+        {
+            "on": pd.to_datetime(["2008-09-10", "2012-05-01", "2020-02-27"]),
+            "back": pd.to_datetime(["2008-11-20", "2012-05-20", "2020-03-30"]),
+            "payoff": [0.20, -0.05, 0.10],
+            "known": [True, False, True],
+        }
+    )
+    r = lk.insurance(p, days)
+    years = (~lk.known_rows(days)).sum() / 252
+    assert r["premium_a_year"] == pytest.approx(-0.05 / years)
+    assert r["payout"] == pytest.approx(0.15)
+    assert r["break_even_years"] == pytest.approx(0.15 / 0.05 * years)
+    later = lk.insurance(p.iloc[1:], days[days >= "2012-03-01"])
+    assert later["payout"] == pytest.approx(0.10)  # the book did not live through 2008
+
+
+def test_the_words_of_the_plan():
+    import liq_looks as lk
+
+    c = {"outside": {"caught": 2, "by_luck": 0.4, "p": 0.05}}
+    assert lk.word(1e-4, 0.05, c, 0.01) == "holds"
+    assert lk.word(1e-4, 0.30, c, 0.01) == "undecided"
+    assert lk.word(-1e-4, 0.05, c, 0.01) == "refuted"
+    c["outside"]["caught"] = 0
+    assert lk.word(1e-4, 0.05, c, 0.01) == "refuted"
+
+
+def test_step_four_needs_the_leads_word():
+    import subprocess
+
+    r = subprocess.run(
+        [sys.executable, str(FOLDER / "liq_looks.py")], capture_output=True, text=True
+    )
+    assert r.returncode != 0 and "lead's word" in r.stderr
+
+
+def test_step_four_runs_on_made_up_data(monkeypatch, tmp_path):
+    import json
+
+    import liq_looks as lk
+
+    import knowledge.shared.eda.predictive as pr
+
+    checks, ctx = made_up_context(monkeypatch)
+    w = sq.mix_weights(ctx.bars.ex[sq.UNIVERSE], sq.SLEEVES)
+    same = SimpleNamespace(weights=w, excess=None)
+    monkeypatch.setattr(li, "plain_core", lambda: same)
+    monkeypatch.setattr(li, "trend_book", lambda: same)
+    monkeypatch.setattr(checks, "build_context", lambda: ctx)
+    monkeypatch.setitem(sys.modules, "checks", checks)
+    seen = []
+
+    def look(look, score, returns, plan_path):
+        seen.append(look.look_id)
+        assert score.loc["2008-09-02":"2008-12-31"].isna().all().all()
+        assert score.loc["2020-02-20":"2020-05-29"].isna().all().all()
+        return {**pr.statistic(look, score, returns), "p_value": 0.5, "ledger_id": 0}
+
+    monkeypatch.setattr(pr, "run_look", look)
+    (tmp_path / "data").mkdir()
+    monkeypatch.setattr(lk, "HERE", tmp_path)
+    lk.main("made-up data, no lead")
+    r = json.loads((tmp_path / "data" / "looks.json").read_text())
+    assert seen == ["P7-1", "P7-2"]
+    for g in ("pair", "five"):
+        assert r["gates"][g]["word"] in ("holds", "refuted", "undecided")
+        a = r["gates"][g]["label"]["alarms"]
+        assert sum(a.values()) == len(sq.spells(ctx.gates[g].astype(bool)))
+        assert r["gates"][g]["books"]["mix"] == r["gates"][g]["books"]["trend"]
+    assert "word" not in r["gates"]["vix"]  # a reference, not a look
