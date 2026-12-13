@@ -643,15 +643,23 @@ def trace_better_forecast(ctx):
     )
 
 
+def cash_return(ctx) -> pd.Series:
+    """The T-bill rate per session on every trading day of the panel.
+
+    The FRED frame holds several series, so a day on which only another one has a value is a hole in this one. Those
+    holes are dropped before the last known rate is carried forward; otherwise cash would earn nothing on such a day.
+    """
+    rate = ctx.fred["DTB3"].dropna().reindex(ctx.ret.index, method="ffill")
+    return rate / 100 / 252
+
+
 @eda_check(
     link="returns",
     implication="The extra size is worth having: at least 5 bp of the book a year without the known runs",
     refuted_if="under 5 bp a year",
 )
 def returns_at_stake(ctx):
-    cash = (ctx.fred["DTB3"].reindex(ctx.ret.index, method="ffill") / 100 / 252).fillna(
-        0.0
-    )
+    cash = cash_return(ctx)
     daily = ctx.value.pct_change().dropna()
     held = (
         ctx.facts["invested"]

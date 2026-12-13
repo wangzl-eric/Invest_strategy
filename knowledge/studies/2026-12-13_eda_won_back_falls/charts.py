@@ -259,6 +259,8 @@ def forecast(d: Dict[str, Any], horizon: str) -> go.Figure:
     )
     fig.update_yaxes(
         type="category",
+        categoryorder="array",
+        categoryarray=names,
         autorange="reversed",
         gridcolor="#f1f5f9",
         tickfont={"size": 11},

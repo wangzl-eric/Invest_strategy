@@ -10,7 +10,7 @@ inputs:
   - name: yfinance ETF daily bars (the 18 core ETFs of the draft base book, SGOV, BIL; total-return index, dollar volume)
     dataset: yfinance/bars/etf_us/1d
     check: signed-off
-  - name: FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies)
+  - name: FRED DTB3, VIXCLS, VXVCLS, DGS10 (PIT; cash, regime proxies, the VIX curve of panel P8)
     dataset: fred/macro/global/native
     check: signed-off
 report: eda_plan.md

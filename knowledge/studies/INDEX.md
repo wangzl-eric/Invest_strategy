@@ -75,7 +75,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Input | From | Check |
 |---|---|---|
 | yfinance ETF daily bars (the 18 core ETFs of the draft base book, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
-| FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies) | lake `fred/macro/global/native` | signed-off |
+| FRED DTB3, VIXCLS, VXVCLS, DGS10 (PIT; cash, regime proxies, the VIX curve of panel P8) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: IDEA-061 hedging pressure across the CME commodity futures
 

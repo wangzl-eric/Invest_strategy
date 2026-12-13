@@ -74,7 +74,7 @@ def deepest(x: np.ndarray) -> float:
 
 
 def stats(r: pd.Series, cash: pd.Series) -> Dict[str, float]:
-    c = cash.reindex(r.index).fillna(0.0).to_numpy()
+    c = cash.reindex(r.index).to_numpy()
     x = r.to_numpy() - c
     vol = float(x.std(ddof=1) * np.sqrt(252))
     by_vol = 0.10 / vol
@@ -102,9 +102,7 @@ def main() -> None:
     m = checks()
     ctx = m.build_context()
     rebal = ctx.weights.index
-    cash = (ctx.fred["DTB3"].reindex(ctx.ret.index, method="ffill") / 100 / 252).fillna(
-        0.0
-    )
+    cash = m.cash_return(ctx)
     frame = pd.DataFrame(
         {
             "core": core_net(ctx),
@@ -113,6 +111,8 @@ def main() -> None:
         }
     ).dropna()
     frame["cash"] = cash.reindex(frame.index)
+    if frame["cash"].isna().any():
+        raise ValueError("a day of the baselines has no T-bill rate")
     parts = {
         "all": frame,
         "to_2021": frame.loc[:TRAIN_END],
