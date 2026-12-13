@@ -7,7 +7,9 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
+| [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
+| [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -62,6 +64,24 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | FRED VIXCLS, VXVCLS, DTB3 and the regime proxies' series (PIT) | lake `fred/macro/global/native` | signed-off |
 | base book run d8cba4eb (rp_trend_book_v1), saved stages (weights, net returns) | data/backtest_runs/d8cba4eb, recorded 2026-11-04, data to 2025-03-25 | spot-checked — a recorded review run read as saved, not a lake dataset; its net returns rebuild from the saved weights and prices (correlation 0.999) |
 
+## EDA: IDEA-061 hedging pressure across the CME commodity futures
+
+`2026-12-12_eda_hedging-pressure` · complete · data to 2025-09-30
+
+- **Question**: Does the IDEA-061 chain (producers and merchants net short, speculators and swap dealers paid to hold the long, a lean that is not carry or momentum read again) hold across the 20 CME commodity roots, and is the cross-section broad enough for a ranked test?
+- **Verdict**: chain supported in the positions (producers and merchants net short in 19 of 20 roots, managed money and swap dealers absorb a median 0.94 of their weekly changes, the lean is not the carry or momentum rank), but the lean is nearly a fixed ordering of roots (12-month rank autocorrelation 0.85, class labels 0.435) and 7.96 effective bets give a screen pass probability of 0.059 (rule set 3); researcher recommends conditioner
+- **Next step**: lead decided conditioner (2026-12-12 01:10 SGT): a research input to the base book's commodity sleeve, no spec, no trial; blocked by daily chains for 25+ commodities from about 1990
+
+| Input | From | Check |
+|---|---|---|
+| CFTC Commitments of Traders, futures only (disaggregated, legacy; financial for the breadth count), weekly | lake `official/positions/cftc_cot/native` | signed-off |
+| CME daily futures chain, 8 of the 20 roots (CL NG GC SI HG ZC ZS ZW) and ES | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME daily futures chain, 12 of the 20 roots (HO RB BZ PL PA ZM ZL ZO ZR LE HE GF), KE for the breadth count | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| ICE US softs (CC KC SB CT), breadth count only | lake `databento/futures_bars/ice/1d` | signed-off |
+| regime states equity_bear, dollar_rally, post_2021, vol_spike, high_vol | alpha_research/signals/regimes.py | unverified |
+| yfinance ETF daily bars (SPY, IEF; total-return index), baselines only (DX113) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3 (PIT), cash for the baselines | lake `fred/macro/global/native` | signed-off |
+
 ## EDA: the option chain as a stress read before spot and VIX (IDEA-088)
 
 `2026-12-12_eda_option_structure` · complete · data to 2025-09-30
@@ -77,6 +97,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | WP-1.2 implied-vol features of the E-mini (skew_30, atm_iv_30, atm_iv_90) and per-expiry forwards | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off E-mini chain (WP-1.2); no sign-off of its own; iv_expiry gives the forwards |
 | VIXCLS and VXVCLS (read PIT) | lake `fred/macro/global/native` | signed-off |
 | SPY and IEF daily bars (adjusted closes) | lake `yfinance/bars/etf_us/1d` | signed-off |
+
+## EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)
+
+`2026-12-12_eda_skew-premium` · complete · data to 2025-09-30
+
+- **Question**: Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?
+- **Verdict**: Returns link holds in training (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49; lead decision narrow (2026-12-12): wait for breadth
+- **Next step**: lead decision narrow (2026-12-12, eda.md section 8): no spec and no trial now; waits for non-US equity-index and government-bond futures that lift breadth to B_eq >= 10.5; the lead's hypothesis, not verified: the pysystemtrade histories G106 is downloading (DX114) may hold them; once signed off, check the breadth first, then spec and ask for a trial; check futures_returns for the repeated zero-return sessions before any spec
+
+| Input | From | Check |
+|---|---|---|
+| CME daily futures chain, original non-micro roots (settles, open interest, point in time) | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME extension chain (G56, DX88) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| CME currency chain, six currencies with serial months (G56, DX88) | lake `databento/futures_chain/cme_fx/1d` | signed-off |
+| CFTC Commitments of Traders, legacy report (who row, 10 commodities) | lake `official/positions/cftc_cot/native` | signed-off |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 
