@@ -1,6 +1,7 @@
 # Strategy Tracker
 # 2026-12-13: RF-TEAM G118 (researcher etf-pairs-rv, theme stress-gate) — IDEA-089 closed by the lead (DX54), no trial and no second try at another threshold: close memo, card to graveyard; two directions left for later, not tested, no card (a limit on the four funds' combined weight; one VIX hedge)
 # 2026-12-13: RF-TEAM G118 (researcher etf-pairs-rv, theme stress-gate) — IDEA-089 (daily VIX > VIX3M gate on the base book's credit and TIPS sleeves), card and EDA: recommend close; right in March 2020 (+5.0%), the other 33 alarms lost 0.32% each; three looks (ledger 52-54), power 0.108, no trial
+# 2026-12-13: RF-TEAM G129 (researcher etf-pairs-rv, theme stress-gate) — theme closed by the lead: theme close memo (one card, IDEA-089) and the Chinese share report, from saved numbers and charts; no new look, no backtest
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49; lead decision narrow (wait for breadth)
@@ -4571,3 +4572,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Found: `vix_term_ratio` loses Friday's VIX close, which the recorded gate of IDEA-047 used. Not fixed here; goal G123.
 - Files: `knowledge/reports/IDEAS.md` (IDEA-089; reciprocal edges on IDEA-009, 022, 047, 052, 063, 086, 087), `knowledge/studies/2026-12-13_eda_stress_gate/` (eda_plan.md, eda.md, eda.ipynb, checks.py, figures.py, p7_looks.json, data/, figures/, report/index.html, study.yaml), `knowledge/studies/INDEX.md`, `alpha_research/research/themes/stress-gate/{theme.yaml,close_memo_IDEA-089.md}`
 - Status: COMPLETE (card closed; the theme stays open until the lead closes it)
+
+### 2026-12-13 — RF-TEAM G129: theme stress-gate closed, close memo and share report (researcher etf-pairs-rv)
+- The lead closed the theme on 2026-12-13 with its only card, IDEA-089 (DX54): no gate on LQD, HYG, EMB and TIP when the VIX curve inverts, no trial, no second try at another threshold.
+- One card, so one memo: `close_memo_IDEA-089.md` was renamed to `close_memo.md` and now covers the theme. New in it: what is ruled out, not ruled out and left for the base book; the short version of the signal (described in the EDA, not run); G123's result (none of IDEA-047's 209 month-ends changes); and a new first step for the weight limit, because PR 296 advises against running the `base_book_v1` draft.
+- `share_report.md`, in Chinese for the owner, five figures. Three are charts the EDA page already had, saved as pictures (`figures.py pictures`). No look, no backtest, no new number.
+- Files: `alpha_research/research/themes/stress-gate/{close_memo.md,share_report.md,theme.yaml}`, `knowledge/studies/2026-12-13_eda_stress_gate/{figures.py,figures/,eda.md,study.yaml}` and `knowledge/reports/IDEAS.md` (links), `knowledge/studies/INDEX.md`
+- Status: COMPLETE (theme closed; `lead deliverable --theme stress-gate --level final` all ok)

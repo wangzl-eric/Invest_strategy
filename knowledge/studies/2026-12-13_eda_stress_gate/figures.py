@@ -1,9 +1,10 @@
 # 2026-12-13: written by researcher etf-pairs-rv (goal G118), after the three looks of IDEA-089 were recorded.
+# 2026-12-13: goal G129, `pictures` also saves three charts the page already had, for the theme's share report.
 """The interactive page of the IDEA-089 EDA, and the baseline numbers its tables quote.
 
     PYTHONPATH=. python knowledge/studies/2026-12-13_eda_stress_gate/figures.py
 
-    PYTHONPATH=. python knowledge/studies/2026-12-13_eda_stress_gate/figures.py pictures   # two PNGs for eda.md
+    PYTHONPATH=. python knowledge/studies/2026-12-13_eda_stress_gate/figures.py pictures   # PNGs of the page's charts
 
 Writes data/baseline.json and report/index.html (self-contained, no network) from report/{template.html,page.css,page.js}.
 Every number in the page's text comes from `facts`; a name the template uses and `facts` lacks stops the build.
@@ -959,7 +960,9 @@ def build() -> None:
 
 
 def pictures() -> None:
-    """Two static pictures for eda.md (GitHub shows no script), taken from the page itself with the installed Chrome."""
+    """Static pictures of the page's charts for eda.md and the theme's share report (GitHub shows no script), taken from
+    the page itself with the installed Chrome. The March 2020 picture keeps the page's title, caption and source line.
+    """
     from playwright.sync_api import sync_playwright
 
     (HERE / "figures").mkdir(exist_ok=True)
@@ -970,8 +973,19 @@ def pictures() -> None:
         )
         page.goto((OUT / "index.html").as_uri())
         page.wait_for_selector("body[data-ready=yes]", timeout=60_000)
-        for name in ("payoff", "vol10"):
+        for name in ("payoff", "vol10", "paths", "weight"):
             page.locator(f"#{name}").screenshot(path=HERE / "figures" / f"{name}.png")
+        clip = page.evaluate(
+            """() => {
+                const title = document.getElementById('episode-title').getBoundingClientRect();
+                const figure = document.getElementById('episode').closest('figure');
+                const note = figure.nextElementSibling.getBoundingClientRect();
+                return {x: title.left - 8, y: title.top + scrollY - 8, width: title.width + 16, height: note.bottom - title.top + 16};
+            }"""
+        )
+        page.screenshot(
+            path=HERE / "figures" / "episode_2020_03.png", clip=clip, full_page=True
+        )
         browser.close()
 
 

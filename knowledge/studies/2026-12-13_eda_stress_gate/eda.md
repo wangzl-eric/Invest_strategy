@@ -11,7 +11,7 @@ which rebuilds the saved numbers and checks them against the files · code: [che
 ### Conclusion
 
 **I recommended closing this card, and the lead closed it on 2026-12-13, without a trial** (section 8,
-[close memo](../../../alpha_research/research/themes/stress-gate/close_memo_IDEA-089.md)). The owner's observation about March 2020 is right: the VIX curve inverted on
+[close memo](../../../alpha_research/research/themes/stress-gate/close_memo.md)). The owner's observation about March 2020 is right: the VIX curve inverted on
 24 February, two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained 5.0%.
 It does not repeat. The other 33 alarms from 2008 to 2021 lost 0.32% each on average, 10.5% in all, and 24 of the 33
 lost money. While the rule was out, these four funds earned as much as on other days.
@@ -113,7 +113,7 @@ it 1.2% before trading cost.
 1. **The card is closed,** with no trial and no second try at another threshold (section 8).
 2. **Two directions are left for later, not tested, with no card open:** a limit on the combined weight of these four
    funds, at a level fixed in advance; and one hedge (VIX futures or VIXY) instead of selling and buying back four funds.
-   The [close memo](../../../alpha_research/research/themes/stress-gate/close_memo_IDEA-089.md) says what each could and could not do.
+   The [close memo](../../../alpha_research/research/themes/stress-gate/close_memo.md) says what each could and could not do.
 3. **What would reopen the idea:** a signal of the selling itself, such as fund outflows (the data goal G91 waits for) or
    the funds' discounts to net asset value. The lake holds neither.
 
@@ -330,4 +330,4 @@ Lead decision: close (lead, 2026-12-13), no trial. Outside March 2020 the rule l
 
 The lead's words, 2026-12-13: "IDEA-089 关闭，不花试验。理由按你的证据：2008–2021 另外 33 次报警平均每次亏 0.32%（标准误 0.16%），24 次亏钱；收益集中在 2020 年 3 月一次；G120 按底仓成本独立复算，41 次进出日期一致、逐次盈亏相关 0.99，结论相同。"
 
-Two directions stay on record as not tested and left for later, without a card; the rule is not to be tried again with another threshold ([close memo](../../../alpha_research/research/themes/stress-gate/close_memo_IDEA-089.md), Next).
+Two directions stay on record as not tested and left for later, without a card; the rule is not to be tried again with another threshold ([close memo](../../../alpha_research/research/themes/stress-gate/close_memo.md), Next).

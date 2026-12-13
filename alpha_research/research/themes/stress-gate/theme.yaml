@@ -2,12 +2,13 @@
 # hypothesis of the same day: a daily gate on the base book when the VIX curve inverts). The researcher adds each new
 # card here in the card's PR. The final deliverables, close_memo.md (结题书) and share_report.md (研究过程分享报告), sit
 # beside this file.
-# 2026-12-13: IDEA-089 closed by the lead after G118's EDA (DX54), no trial: close_memo_IDEA-089.md (one card's memo).
-#   The theme stays open until the lead closes it; its own close_memo.md and share_report.md come then.
+# 2026-12-13: IDEA-089 closed by the lead after G118's EDA (DX54), no trial.
+# 2026-12-13: theme closed by the lead; close papers by researcher etf-pairs-rv (goal G129). With one card there is one
+#   memo: close_memo_IDEA-089.md became close_memo.md. share_report.md is the owner's version, in Chinese.
 # Check: python -m alpha_research.lead deliverable --theme stress-gate --level final
 theme: stress-gate
 researcher: etf-pairs-rv
 opened: 2026-12-12
-status: open  # open | closed
-outcome: ""  # proposal | closed, set with the final deliverable
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable (G129, 2026-12-13)
 cards: [IDEA-089]

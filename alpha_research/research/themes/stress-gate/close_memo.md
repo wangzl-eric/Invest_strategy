@@ -1,15 +1,17 @@
-# Close memo (结题书) — card IDEA-089, the VIX curve as a daily gate on credit and inflation-linked bonds
+# Close memo (结题书) — theme stress-gate
 
-*Researcher etf-pairs-rv, goal G118, theme stress-gate, 2026-12-13. This memo closes one card. The theme stays open
-until the lead closes it; its own `close_memo.md` and `share_report.md` come then.*
+*Researcher etf-pairs-rv, goals G118, G123 and G129, 2026-12-13. The theme was opened on 2026-12-12, on the owner's
+observation that the VIX curve inverted about two weeks before the base book's loss of March 2020, and closed by the lead
+on 2026-12-13. One card: IDEA-089. For the owner, in Chinese: [share_report.md](share_report.md). Check: `python -m
+alpha_research.lead deliverable --theme stress-gate --level final`.*
 
-**In one paragraph.** IDEA-089 asked whether the base book should sell its credit and inflation-linked bond funds when
-one month of protection on the S&P 500 costs more than three months of it (the VIX closes above the VIX3M). The lead
-closed the card on 2026-12-13, without a trial (DX54). The owner's observation about March 2020 is right: the alarm came
-two weeks before the book began to fall, and stepping out gained 5.0% on the four funds. It does not repeat. The other 33
-alarms of 2008 to 2021 lost 0.32% each on average (standard error 0.16%), and 24 of them lost money. **The curve says that
-stock investors want protection. A run on bond funds needs something more, their own investors asking for cash, and the
-curve cannot show that.**
+**In one paragraph.** The theme's only card, IDEA-089, asked whether the base book should sell its credit and
+inflation-linked bond funds when one month of protection on the S&P 500 costs more than three months of it (the VIX closes
+above the VIX3M). The lead closed it on 2026-12-13, without a trial (DX54). The owner's observation about March 2020 is
+right: the alarm came two weeks before the book began to fall, and stepping out gained 5.0% on the four funds. It does
+not repeat. The other 33 alarms of 2008 to 2021 lost 0.32% each on average (standard error 0.16%), and 24 of them lost
+money. **The curve says that stock investors want protection. A run on bond funds needs something more, their own
+investors asking for cash, and the curve cannot show that.**
 
 | what | kind | made on | data to |
 |---|---|---|---|
@@ -17,6 +19,14 @@ curve cannot show that.**
 | Three counted looks and the round trips shown with them: [p7_looks.json](../../../../knowledge/studies/2026-12-13_eda_stress_gate/p7_looks.json), signal ledger rows 52 to 54 | new analysis, each look run once | 2026-12-13 | 2021-12-31 |
 | Weights and returns of the base book `rp_trend_book_v1`, run `d8cba4eb` | re-read of a recorded run, no new backtest | run of 2026-11-04 | 2025-03-25 |
 | The rule inside the base book, with its return curve: goal G120, [PR 282](https://github.com/wangzl-eric/Invest_strategy/pull/282) | another researcher's exploration, not a recorded test | 2026-12-12, same numbers when run again on 12-13 | 2025-09-30 |
+
+**Ruled out for the base book:** stepping out of these four funds when the VIX curve inverts, at this threshold or another,
+and selling them short on the same signal.
+
+**Not ruled out, because not tested:** a limit on their combined weight, one VIX hedge instead of selling and buying back
+four funds, and a signal read from the funds themselves.
+
+**Left for the base book:** no gate. March 2020 hurt because four funds that fall together were 46% of it.
 
 ## Question and thesis
 
@@ -53,6 +63,9 @@ When it costs more, people want cover now.
   days, and gains and losses that correlate 0.99 with mine, alarm by alarm. The gate cut the book's worst fall from 7.3%
   to 3.5%, all of it in March 2020. Leave February and March 2020 out, and the worst fall is 3.0% without the gate and
   3.5% with it. (G120 uses the screen's engine; the recorded run's own figure for March 2020 is 7.0%.)
+- **Selling short is no better** (described in the EDA, not run). A short position earns the same payoff a second time, so
+  it would lose about another 0.32% an alarm, before the borrow fee and the funds' yield. It also faces the rebound with a
+  loss: LQD rose 4.3% on 13 March 2020, in the middle of the run.
 - **A recorded test could not have settled it.** It would compare the worst tenth of the 60/40's months, of which there
   are 22. At the effect written down beforehand it would pass 11% of the time.
 
@@ -106,15 +119,15 @@ None is a finding, and none changes the decision.
   alarms with their events and the book's weight at each, the checks, and a page that shows any alarm day by day.
 - **No clean slate.** Three looks are spent (ledger rows 52 to 54) and count in any later test of this signal on these
   funds. Goal G120 has read the book's returns on all 41 alarms to 2025-09-30, so only later data could confirm it.
-- **A bug found on the way.** The library signal `vix_term_ratio` lost every Friday close. This EDA did not use it. The fix
-  and the notes beside the recorded results are in [PR 288](https://github.com/wangzl-eric/Invest_strategy/pull/288)
-  (goal G123).
+- **A bug found on the way.** The library signal `vix_term_ratio` lost every Friday close, so on Monday it showed
+  Thursday's. This EDA did not use it. Goal G123 ([PR 288](https://github.com/wangzl-eric/Invest_strategy/pull/288)) fixed
+  it and read the recorded results again: none of the 209 month-ends of IDEA-047's test changes, and its FAIL stands.
 - **Card.** IDEA-089 is in the graveyard. Its `*role:*` line, which the card check requires for a conditioner there, says
   that it is not kept as a gate.
 
 ## Next
 
-**Two directions for later. Neither is tested, and neither has a card.**
+Nothing from this theme is in hand. **Two directions are left for later. Neither is tested, and neither has a card.**
 
 1. **A limit on the combined weight of LQD, HYG, EMB and TIP,** at a level fixed in advance. It needs no signal and no
    timing.
@@ -123,8 +136,10 @@ None is a finding, and none changes the decision.
    - *Why the book's own limits do not do it:* the draft of [`base_book_v1`](../../pool/base_book_v1/manifest.yaml) limits
      each sleeve's share of risk to 40% and each ETF to 25% of NAV. Risk is read from past prices, and these funds looked
      calm: goal G114's review has LQD at 4.6% volatility at the last rebalance and 47.4% in the run.
-   - *First step:* read the group's weight in the new book once it has run. It has seven sleeves instead of five and no
-     trend gate on them, so the 46% of the old book does not carry over.
+   - *First step:* read the group's weight in the base book that runs next. That may not be this draft:
+     [PR 296](https://github.com/wangzl-eric/Invest_strategy/pull/296) (not merged) puts its chance to pass the review
+     under 0.1% and proposes a simpler book of stocks, Treasuries, commodities and trend. That one holds none of the four
+     funds, so the limit matters only when credit or inflation-linked bonds are in the book.
    - *Where the level should come from:* the loss the owner accepts, not a backtest. The two large runs took 17% and 20%
      off these funds, so every 10 points of weight cost 1.7 to 2.0 points of NAV.
    - *What it costs:* some yield every year.
