@@ -93,9 +93,9 @@ earned 3.6 bp a day over cash while the pair was in and 7.7 bp while it was out,
 a useful gate needs a positive one. A $t$ smaller than 2 means the gap may be chance, so the claim is "no sign that it is
 worse after an alarm", not "it is better".
 
-### Why, in the data
+### Scope comparison
 
-**Scope comparison: the same alarms, seven things to protect.** The mix is the yardstick in every cell, and every number
+**The same alarms, seven things to protect.** The mix is the yardstick in every cell, and every number
 is a share of the whole mix, so one class alone gives small numbers by itself. What to read is the sign and the last two
 rows of each block. The four funds are exactly the credit and TIPS sleeves of the mix, so that is one column.
 
@@ -162,6 +162,8 @@ Fund by fund, only credit does the work: TIP fell about as far as stocks do for 
 points comes from holding a whole sleeve alone. In the two short squeezes the four show no excess at all. Part of the
 result is built in, because a squeeze day asks for a wider Baa spread.
 
+### Why, in the data
+
 **Case by case.** Every exit of the pair is in section 3, and the [page](report/index.html) draws each one day by day
 (prices, what each class made or lost, the readings, the days every rule is out).
 
@@ -191,7 +193,7 @@ result is built in, because a squeeze day asks for a wider Baa spread.
 
 ### What to add
 
-The alarm cannot be tuned out of this, so an improvement either does without an alarm or uses data that show the seller.
+Another threshold does not touch the cause. An improvement either does without an alarm or uses data that show the seller.
 
 | rank | hypothesis | why it could work | what changes | chance to pass, rough | data |
 |---|---|---|---|---|---|
@@ -212,10 +214,11 @@ The alarm cannot be tuned out of this, so an improvement either does without an 
   the loss the base book may take.
 - **What must be settled first:** whether the base book holds these funds. The design now waiting for its test (G127) has
   neither credit nor TIPS, and then the first hypothesis has nothing to act on.
-- **If the gate is refined in the training years after all** (a logged sandbox, separate from this record), the table points
-  to one thing: do not sell Treasuries on an alarm, and move the money from credit into them rather than into cash. While
-  the pair was out they earned the mix about 0.2% an exit outside the two runs, 1.8% in autumn 2008 and 2.7% in March 2020.
-  Observed, not tested, and yields fell through most of these years.
+- **For the training sandbox the owner opened the same evening** (logged, separate from this record), the table points to
+  one thing first: do not sell Treasuries on an alarm, and move the money from credit into them rather than into cash.
+  While the pair was out they earned the mix about 0.2% an exit outside the two runs, 1.8% in autumn 2008 and 2.7% in March
+  2020. Observed, not tested, and yields fell through most of these years. A better way back has less room: 0.56% an exit
+  at the very most outside the two runs.
 - **Not worth another test:** the same alarms on credit only. That scope is picked from this table, and even in hindsight
   it only breaks even.
 

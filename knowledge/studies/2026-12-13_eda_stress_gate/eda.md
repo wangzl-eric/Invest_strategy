@@ -383,7 +383,12 @@ sell, and nothing was left to step out of.
 - **A higher VIX does not confirm the alarm.** The 13 exits during which it reached 30 lost 0.40% each, the 20 others
   0.27%.
 
-**Scope comparison: why these four funds?** The card took them as given and compared them with nothing. IDEA-093's study
+**Too few events to say more.** Outside March 2020 the counted sample holds one large run. Whatever separates it from the
+other 32 alarms is read from a single case.
+
+### Scope comparison
+
+**Why these four funds?** The card took them as given and compared them with nothing. IDEA-093's study
 did it afterwards, with this rule on a plain stand-in for the book (17 ETFs, five sleeves at equal risk, sized to 10%
 volatility). It starts in June 2008, so three alarms of early 2008 are missing, and it trades at the next open.
 
@@ -400,9 +405,6 @@ volatility). It starts in June 2008, so three alarms of early 2008 are missing, 
   2020, against 27% of its ordinary risk. TIP took 12% and 17% against 23%.
 - **This reason was found after the fact.** The card named them because such bonds are hard to sell and because they had
   led the base book's loss of March 2020. It never asked whether another choice would do better.
-
-**Too few events to say more.** Outside March 2020 the counted sample holds one large run. Whatever separates it from the
-other 32 alarms is read from a single case.
 
 ### What to add
 
