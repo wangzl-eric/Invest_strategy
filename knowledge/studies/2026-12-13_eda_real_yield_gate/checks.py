@@ -876,6 +876,8 @@ def look_old_treasuries(ctx):
 def look_core_bonds(ctx):
     core = cut(ctx.core, TRAIN)
     out = ctx.out.reindex(core.index)
+    if out.isna().any():
+        raise RuntimeError("the gate has no state on some session of the plain core")
     counted = pd.Series(True, core.index)
     for start, end in KNOWN:
         counted.loc[start:end] = False
@@ -1309,6 +1311,54 @@ def bond_against_ief(ctx) -> Dict[str, float]:
     }
 
 
+def positions_around(ctx) -> Dict[str, dict]:
+    """Median net futures position from 8 weeks before to 13 weeks after an alarm, as a change from the last report
+    before it, in standard deviations of an 8-week change. Open interest is held at its value in that report.
+    """
+    got = {}
+    p = ctx.positions
+    size = (p.open_interest_all * p.years).groupby(p.report_date).sum()
+    at = [
+        size.index.searchsorted(a - pd.Timedelta(days=3)) - 1 for a in ctx.trips.alarm
+    ]
+    for name, who in (
+        ("asset managers", BOTH[:1]),
+        ("leveraged funds", BOTH[1:]),
+        ("both", BOTH),
+    ):
+        net = sum(
+            p[f"{w}_positions_long_all"] - p[f"{w}_positions_short_all"] for w in who
+        )
+        net = (net * p.years).groupby(p.report_date).sum()
+        unit = ((net.shift(-8) - net) / size).std()
+        path = {}
+        for k in range(-8, 14):
+            change = (net.shift(-k) - net) / size / unit
+            path[k] = {
+                "after an alarm": _f(
+                    pd.Series([change.iloc[i] for i in at if i >= 0]).median(), 3
+                ),
+                "any week": _f(change.median(), 3),
+            }
+        got[name] = path
+    return got
+
+
+def daily_states(shown: pd.Series) -> pd.DataFrame:
+    """What the gate saw each day: the yield, its rise over 21 sessions, the normal move and the state."""
+    out = gate(shown)
+    frame = pd.DataFrame(
+        {
+            "yield": shown,
+            "rise": shown - shown.shift(WINDOW),
+            "normal_move": normal_move(shown),
+            "out": out,
+        }
+    )
+    frame.index.name = "date"
+    return frame[out.notna()].round(4)
+
+
 def build_panels(ctx) -> Dict[str, object]:
     from knowledge.shared.eda.events import load_events
 
@@ -1365,6 +1415,7 @@ def build_panels(ctx) -> Dict[str, object]:
             "inside_proxies": {
                 name: inside_outside(ctx.out, ctx.regimes[name]) for name in ctx.regimes
             },
+            "futures_positions_around_an_alarm": positions_around(ctx),
             "breaks_of_the_monthly_share_out": table(
                 panels.mean_breaks(monthly, min_size=24)["segments"].astype(str)
             ),
@@ -1383,11 +1434,24 @@ def build_panels(ctx) -> Dict[str, object]:
     }
 
 
+def main() -> None:
+    from alpha_research.backtests.reporting.ml_deliverable.schema import GZIP
+
+    ctx = build_context()
+    DATA.mkdir(exist_ok=True)
+    (DATA / "panels.json").write_text(
+        json.dumps(build_panels(ctx), indent=2, default=str) + "\n"
+    )
+    for name, shown in (
+        ("real", ctx.shown["DFII10"]),
+        ("nominal", ctx.shown["DGS10"]),
+        ("old", ctx.old.shown),
+    ):
+        daily_states(shown).to_csv(DATA / f"daily_{name}.csv.gz", compression=GZIP)
+    print(f"wrote panels.json and three daily files in {DATA.relative_to(HERE)}")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] != ["panels"]:
         sys.exit("usage: python checks.py panels")
-    DATA.mkdir(exist_ok=True)
-    (DATA / "panels.json").write_text(
-        json.dumps(build_panels(build_context()), indent=2, default=str) + "\n"
-    )
-    print(f"wrote {(DATA / 'panels.json').relative_to(HERE)}")
+    main()
