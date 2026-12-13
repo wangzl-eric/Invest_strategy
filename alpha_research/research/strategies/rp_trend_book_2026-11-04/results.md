@@ -1,3 +1,4 @@
+# 2026-12-13: known problem added (G126): 18 of the 235 monthly rebalances were skipped. Every number below stays as recorded.
 # 2026-11-04: created by Claude (WP-5.1) — results of the pre-registered run (preregistration.md, commit f9f69a7).
 
 # rp_trend_book_v1 — results
@@ -22,6 +23,35 @@ from 2005-09-01. IBKR Tiered + 5 bps, t+1 open, cash at DTB3. No-trade band 0.01
 
 - vs the ex-post vol-matched 60/40: **P1 pass, P2 pass, P3 fail by 0.3 pp** (−7.03% vs −6.76%).
 - vs the ex-ante (tradable) vol-matched 60/40: all three pass.
+
+**Known problem, found 2026-12-13 (G126): 18 of the 235 monthly rebalances were skipped.** A sleeve
+wants a new ETF after 63 daily returns, and the allocator's covariance needs 126. While one ETF was
+in between, the allocator skipped the rebalance of the whole book and kept every old target, the
+trend gate's included. Both runs skipped the same dates. Nothing here was run again.
+
+| no trade in | the new ETF (returns at the skipped month-ends) | what the book kept, and what the rule asked for |
+|---|---|---|
+| 2006-08 to 2007-01 | SLV and USO (64 to 120), then GSG (71 to 112) | 16% of NAV in risky ETFs; 52% to 95% |
+| 2007-05 to 2007-10 | DBA (78 to 121), then HYG (77 to 119) | end of June: TIP 19%, LQD 13%, IEF 8%; none of the three |
+| 2008-04 to 2008-06 | EMB (68 to 111) | end of May: SHY 22%, TIP 19%; 2% and 8% |
+| 2012-03 to 2012-05 | CPER (71 to 113) | end of March: SHY 22%, TIP 22%; 1% and 8% |
+
+- **What it touches:** 383 of the 4,921 sessions (7.8%), so every full-sample number in this note. It
+  does not touch a single day after May 2012: the out-of-sample segments (from 2013-06-28), 2018,
+  2020 and 2022 were held on the targets the rule asked for. In the `vol_window` row of the parameter
+  sensitivity, a window of 37, 50, 63, 75 or 88 days skipped 22, 21, 18, 15 or 12 rebalances, so
+  that row also compares how often the book traded.
+- **What it can change** (arithmetic on the saved returns): the two gates that failed stay failed. DSR
+  and the minimum length pass from a Sharpe of about 0.78, which would take 12.4% of NAV more over
+  those 18 months; one standard deviation of 18 months at this volatility is 3.1%. The IS/OOS kill is
+  closer: 0.48 against 0.50 would clear if the 18 months had earned 1.0% of NAV *less* in total,
+  because a worse early sample raises that ratio. For `cc1feaca` it would take 5.9% less. Which way
+  the 18 months would have gone is not known: the repaired book is a new spec and a counted trial,
+  and it has not been run.
+- **The repair:** `allocate()` now leaves such an ETF out until it has 126 returns and rebalances the
+  rest. This manifest has no `short_history` key, so it keeps the old rule and still replays the
+  recorded weights. The studies that re-read these two runs are listed in `STRATEGY_TRACKER.md`
+  (2026-12-13, G126).
 
 ## Replay at design and first-live capital vs a vol-matched 60/40
 
