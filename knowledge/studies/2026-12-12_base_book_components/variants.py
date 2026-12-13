@@ -239,6 +239,9 @@ def main(runs_dir: Path) -> None:
             cash_instruments=cash,
             rules=rules,
             start=start,
+            # the recorded rule (run d8cba4eb): a month-end with an ETF short of covariance history is
+            # skipped for the whole book. The default since G126 (PR 290) rebalances and leaves it out.
+            short_history="skip_rebalance",
         )
 
     risky = sorted(tradables.columns)

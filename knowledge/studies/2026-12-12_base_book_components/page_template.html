@@ -95,7 +95,7 @@ const CFG={responsive:true,displayModeBar:innerWidth<700?false:undefined,display
 const pc=(x,d=1)=>x==null?'—':(100*x).toFixed(d)+'%', nf=(x,d=2)=>x==null?'—':(+x).toFixed(d);
 const T=D.table,A=D.analysis;
 document.querySelectorAll('.made').forEach(e=>e.textContent=D.made);
-const ASSUME=`假设：净成本；IBKR 阶梯佣金（按 10 万美元账户，每单最低 0.35 美元）加单边 5 个基点滑点；收盘后决定、次日开盘成交；每月最后一个交易日调仓，压力门控和回撤档位每天检查；权重只用当天收盘前已公布的数据；VIX 数据按公布日再晚一天用，周五收盘在周一能看到；闲钱放 SGOV/BIL。60/40 和 SPY 走同一台引擎、同一套成本；引擎按固定权重持有，日常漂移的小额再平衡不收费（60/40 大约每年少算 1 个基点）。窗口 ${D.window[0]} 到 ${D.window[1]}，${D.sessions} 个交易日。`;
+const ASSUME=`假设：净成本；IBKR 阶梯佣金（按 10 万美元账户，每单最低 0.35 美元）加单边 5 个基点滑点；收盘后决定、次日开盘成交；每月最后一个交易日调仓，压力门控和回撤档位每天检查；权重只用当天收盘前已公布的数据；VIX 数据按公布日再晚一天用，周五收盘在周一能看到；闲钱放 SGOV/BIL。60/40 和 SPY 走同一台引擎、同一套成本；引擎按固定权重持有，日常漂移的小额再平衡不收费（60/40 大约每年少算 1 个基点）。已知问题：沿用旧底仓的规则，2006-07 到 2012-04 之间有 18 个月末没有调仓，16 个组合都一样（报告第 13 节）。窗口 ${D.window[0]} 到 ${D.window[1]}，${D.sessions} 个交易日。`;
 $('#assume').textContent=ASSUME;
 
 /* ---------- conclusion: every number read from the results ---------- */
