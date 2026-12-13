@@ -15,6 +15,7 @@
 # 2026-12-12: RF-TEAM G103 (researcher drawdown-leaders, theme futures-premia-2) — IDEA-061 EDA on the 20 CME commodity roots: producers net short in 19 of 20, managed money absorbs 0.94 of their weekly changes, the lean is not carry or momentum but nearly fixed by root; 7.96 bets, screen 0.059; recommend conditioner (lead decides)
 # 2026-12-13: RF-TEAM G124 (researcher afml-etf-meta, theme one-standard) — review rule set 4 (owner decision DX131): the minimum-backtest-length gate is read at the evidence tier's own level (documented 0.80, novel 0.95) for new pool manifests; recorded reviews keep their set and verdict
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
+# 2026-12-12: RF-TEAM G109/G113 (researcher afml-etf-meta, theme option-structure) — recorded strategies re-read on the owner's two scales (10% max drawdown, 10% volatility) from saved daily returns, one chart and table per scale; none of 36 book curves beats the same-days 60/40; no new backtest, no trial
 # 2026-12-13: RF-TEAM G116 (researcher drawdown-leaders) — event-study module, CLI and skill in the owner's fixed format of 2026-12-12; interactive page + pictures; loss by holding adds up to the recorded return; no backtest, no trial
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-13: RF-TEAM G115 (researcher drawdown-leaders) — the professional report's return chart marks exposure changes without the cash ETFs, says how many there are, and shows every trade day in a strip; d8cba4eb had 18 marks, none from November 2007 to September 2024, for 217 changes
@@ -4058,6 +4059,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `backtests/reporting/{report,professional_report}.py`; `backtests/reporting/ml_deliverable/page.py`; tests;
   `docs/guides/backtest_output_reference.md`; `docs/plans/2026-12-01_research_team_design.md` (DX93); `CLAUDE.md`.
 - Status: COMPLETE when the PR merges
+
+### 2026-12-12 — RF-TEAM G109 and its correction G113: recorded strategies on two scales (researcher afml-etf-meta, theme option-structure)
+- What: every strategy book that saved daily returns, read again at a 10% max drawdown and at 10% volatility, each against a 60/40 and SPY on exactly its own days. No model re-run, no new backtest, no trial.
+- Correction (owner, 2026-12-12 19:27 SGT): the first version's chart was on the volatility scale and the table beside it on the drawdown scale. Each scale now has its own chart with its own table under it, and a source table gives each run's id, kind, date made and days read.
+- Result at the 10% max-drawdown line: none of 36 book curves (25 ML) beats its 60/40. Base book `rp_trend_book_v1` (run d8cba4eb) +1.8% a year over T-bills against +1.9%, a tie (Sharpe gap -0.08, 95% range -0.53 to +0.36); sector rotation +3.1% against +3.6%; every ML book under half of its 60/40. Of 28 recorded screens and gates, one gate (stock-bond correlation, 60/40 bond part) ends level, +2.0% each.
+- Wrong in the first version and fixed on the page: G52, G49 and G41 had saved daily returns; the Sharpe comparison for sector rotation used different dates; the base book peaks at 1.53 times capital at k 1.44, not 2.2; G55's models pick the direction, they are not gates; G55's returns are after costs.
+- Not on the page: IDEA-086's recorded test (joins when PR 275 merges); the episode review (the base book's is G114); a reading over one common window (2012-08 to 2021-12).
+- Files: `knowledge/studies/2026-12-12_two_scales_reread/` (`two_scales.py`, `report.md`, `study.yaml`, `data/`, `scale_10pct_max_drawdown.png`, `scale_10pct_volatility.png`), `knowledge/studies/INDEX.md`
+- Status: COMPLETE (IDEA-086 to add after PR 275)
 
 ### 2026-12-07 — RF-TEAM G70: measured ETF trading costs for the screen (researcher event-flows; build, no screen, no trial)
 - Why: G65 found IDEA-074 passes 0.01 at the screen's flat 5 bp one way and 0.57 at 1 bp; the lead

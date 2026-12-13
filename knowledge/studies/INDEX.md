@@ -13,6 +13,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
 | [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
+| [Recorded strategies on two common scales: a 10% max drawdown and 10% volatility (G109, corrected in G113)](2026-12-12_two_scales_reread/) | 2026-12-12 | complete | 2025-09-30 | [report.md](2026-12-12_two_scales_reread/report.md) | — |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -155,6 +156,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | CME extension chain (G56, DX88) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | CME currency chain, six currencies with serial months (G56, DX88) | lake `databento/futures_chain/cme_fx/1d` | signed-off |
 | CFTC Commitments of Traders, legacy report (who row, 10 commodities) | lake `official/positions/cftc_cot/native` | signed-off |
+
+## Recorded strategies on two common scales: a 10% max drawdown and 10% volatility (G109, corrected in G113)
+
+`2026-12-12_two_scales_reread` · complete · data to 2025-09-30
+
+- **Question**: Sized to the owner's two lines (a 10% historical max drawdown; 10% volatility), what do the recorded strategies with saved daily returns earn over T-bills, and do any beat a 60/40 or SPY on the same days?
+- **Verdict**: sized to a 10% max drawdown, none of the 36 recorded book curves (25 of them ML) earns more than the 60/40 on the same days: the closest, rp_trend_book_v1 (run d8cba4eb), makes +1.8% a year over T-bills at k 1.44 against +1.9% (a tie: Sharpe gap -0.08, 95% range -0.53 to +0.36); every ML book makes less than half of its 60/40; of 28 recorded screens and gates, one gate ends level with the 60/40; IDEA-086 is not on the page yet
+- **Next step**: add IDEA-086's recorded test when PR 275 merges; the lead decides which books beyond the base book (G114) get an episode review; a reading over one common window (2012-08 to 2021-12) is not done
+
+| Input | From | Check |
+|---|---|---|
+| SPY and IEF daily bars (adjusted closes), for the 60/40 and SPY baselines | lake `yfinance/bars/etf_us/1d` | signed-off |
+| DTB3, the 3-month T-bill, as cash (read point in time) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 
