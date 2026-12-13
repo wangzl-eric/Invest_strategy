@@ -211,6 +211,12 @@ vectorized return, which is up to 0.3 points away from the replay above):
 
 On all days of 2008 to 2021 the five sleeves move the mix by 3.5% to 4.1% a year each (credit 4.1%).
 
+*The trend gate did not see it coming in the quiet funds.* At its rebalance on 2 March 2020 the book cut stocks from 7.9%
+to 0.5% and HYG and EMB from 15.2% to 7.9%, but raised TIP from 22.9% to 23.3% and LQD from 7.9% to 8.5%. Both were still
+rising, until 6 March. By 18 March they had fallen 11% and 18% from there. The whole window, with prices, positions and
+the loss by holding: `python -m alpha_research.backtests.reporting.event_study d8cba4eb --start 2020-02-18 --end
+2020-03-31 --out data/event_studies/d8cba4eb` (the other three squeezes: change the dates).
+
 **P8 redundancy.** States only, no return.
 
 | gate | other state | other is on | other on while the gate is out | gate out while the other is on | correlation |
