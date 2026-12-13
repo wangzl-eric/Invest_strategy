@@ -9,6 +9,7 @@
 # 2026-12-13: RF-TEAM G122 (researcher afml-etf-meta, theme one-standard) — the pre-trial line is 10% for priors written from 2026-12-13 01:30 SGT (owner decision DX130); older priors and past scoreboard weeks keep 20%; no gate, trial cap or recorded verdict changes
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G103 (researcher drawdown-leaders, theme futures-premia-2) — IDEA-061 EDA on the 20 CME commodity roots: producers net short in 19 of 20, managed money absorbs 0.94 of their weekly changes, the lean is not carry or momentum but nearly fixed by root; 7.96 bets, screen 0.059; recommend conditioner (lead decides)
+# 2026-12-13: RF-TEAM G124 (researcher afml-etf-meta, theme one-standard) — review rule set 4 (owner decision DX131): the minimum-backtest-length gate is read at the evidence tier's own level (documented 0.80, novel 0.95) for new pool manifests; recorded reviews keep their set and verdict
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-13: RF-TEAM G116 (researcher drawdown-leaders) — event-study module, CLI and skill in the owner's fixed format of 2026-12-12; interactive page + pictures; loss by holding adds up to the recorded return; no backtest, no trial
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
@@ -3059,6 +3060,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - From the merge, a new `signal.yaml` declares `gate_rules: 3`; specs recorded under sets 1 and 2 keep them and replay unchanged. A set-2 spec that is cleared but not yet recorded (G69's eba861d16856) is refused and would be a new set-3 spec.
 - Pins: `PINNED_SCREEN_SETS[3]`, `PINNED_CURRENT` screen 3 (tests/unit/test_up26_gate_rules.py). Docs: CLAUDE.md, the guide, the quick-screen and spec-check skills name set 3 as current.
 - Status: IN PROGRESS (merges only on the owner's word)
+
+### 2026-12-13 — RF-TEAM G124: the length gate follows the evidence tier, review rule set 4 (researcher afml-etf-meta, theme one-standard)
+- Owner decision DX131 (2026-12-13 01:55 SGT, relayed by the lead): the minimum-backtest-length gate takes the confidence of the book's evidence tier, documented 0.80 and novel 0.95, the same numbers as the DSR gate. Until now it asked 95% of every book, so a documented book that passed DSR was stopped here.
+- New review rule set 4 = set 2 plus `min_length_confidence: evidence_tier`. A new pool manifest declares `gate_rules: 4`. Sets 1 and 2 give the same files as before: 4 recorded reviews replay identically on main's code and on this branch. Number 3 is left to the base-book set of PR 279.
+- With 13 trials and 4,921 sessions a documented book now needs an observed Sharpe of 0.62, not 0.80. A novel book still needs 0.80.
+- Simulation of the approved number: `scripts/g124_length_tier.py`, `docs/calibration/G124_length_tier.md`. It covers PSR, DSR and length only, so its rates are upper bounds.
+- Not changed: what counts as documented, PSR, DSR, cost, correlation, spanning alpha, the kill thresholds, the trial count, the trial cap. No recorded run was judged again.
+- Open with the owner: whether rule A (DX117, PR 279) stays beside this set or goes under one standard (G121).
+- Files: `alpha_research/research/factory/factory_config.yaml` (`gate_rules.review` only), `alpha_research/factory/config.py`, `alpha_research/review/{pipeline,main_table}.py`, `alpha_research/backtests/reporting/{report,professional_report}.py`, `alpha_research/research_pack/review_pack.py`, `alpha_research/backtests/strategies/manifest.py` (comment), `tests/unit/{test_g124_length_tier,test_up26_gate_rules,test_up29_rule_set_3}.py`, `docs/guides/{strategy_pool_workflow,backtest_output_reference}.md`, `EXECUTION_PLAN.md`
+- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
 
 ### 2026-12-01 — UP-21 follow-up (DX52): recorded PASS re-runs are diagnostics; P7 looks read the training period only
 - Owner decision DX52 (2026-12-01, "是" to the research lead's recommendation on both questions left open at the UP-21 go-live):
