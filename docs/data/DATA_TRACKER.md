@@ -9,8 +9,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | Dataset | Last ingest | Last verification | Sign-off | Open issues |
 |---|---|---|---|---|
 | `aqr/factors/library/native` | — | — | — | — |
-| `cboe/bars/vol_indices/1d` | success 2026-12-12 · rows 27,800, sessions 1990-01-02 → 2026-12-11 | WARN 2026-12-12 | — | VOLIDX-KI-1, VOLIDX-KI-2 |
-| `cboe/futures_chain/vx/1d` | success 2026-12-12 · rows 52,313, sessions 2012-04-23 → 2026-12-11 | WARN 2026-12-12 | — | VX-KI-1, VX-KI-2, VX-KI-3 |
+| `cboe/bars/vol_indices/1d` | success 2026-12-12 · rows 27,800, sessions 1990-01-02 → 2026-12-11 | WARN 2026-12-12 | WARN 2026-12-13 | VOLIDX-KI-1, VOLIDX-KI-2 |
+| `cboe/futures_chain/vx/1d` | success 2026-12-12 · rows 52,313, sessions 2012-04-23 → 2026-12-11 | WARN 2026-12-12 | WARN 2026-12-13 | VX-KI-1, VX-KI-2, VX-KI-3 |
 | `costs/etf_screen_costs` | — | — | — | — |
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
 | `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 74,219, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | WARN 2026-12-08 | ICE-KI-2, ICE-KI-3, VA-012 |
@@ -60,7 +60,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
 | `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
-| `yfinance/bars/vix_etp/1d` | success 2026-12-12 · rows 20,124, sessions 2011-01-04 → 2026-12-11 | FAIL 2026-12-12 | — | ETP-KI-1, ETP-KI-2, ETP-KI-3 |
+| `yfinance/bars/vix_etp/1d` | success 2026-12-12 · rows 20,124, sessions 2011-01-04 → 2026-12-11 | FAIL 2026-12-12 | WARN 2026-12-13 | ETP-KI-1, ETP-KI-2, ETP-KI-3 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 | `yfinance/corporate_actions/vix_etp/1d` | success 2026-12-12 · rows 30 (dividends, capital gains, splits; 6 symbols) | — | — | — |
 
@@ -140,8 +140,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **ETF-KI-6** (`yfinance/bars/etf_us/1d`, issue, since 2026-12-10) — ret_total = (close + dividend + capital gain) / prior close - 1 is built from the corporate-actions payments, so on the ex-dates of the 11 split windows in ETF-KI-5 (10 funds incl. EEM and EFA) it is wrong by any error in those payments, over the prior close.
   - workaround: As for ETF-KI-5; a result that leans on these funds' total return on those days names it.
   - fix: Resolved with ETF-KI-5.
-- **ETP-KI-1** (`yfinance/bars/vix_etp/1d`, issue, since 2026-12-12) — VXZ did not trade on 168 sessions of 2018 and on 2019-01-02, so those closes are old prices: the correlation with its index is 0.16 in 2018 and 0.93 to 0.99 a year from 2019. This is the dataset's one FAIL.
-  - workaround: Leave VXZ out, or use it from 2019-01-03; VIXM tracks the same index from 2011.
+- **ETP-KI-1** (`yfinance/bars/vix_etp/1d`, issue, since 2026-12-13) — VXZ is excluded from the owner's sign-off of 2026-12-13. It did not trade on 168 sessions of 2018 and on 2019-01-02, so those closes are old prices: the correlation with its index is 0.16 in 2018 and 0.93 to 0.99 a year from 2019. This is the dataset's one FAIL.
+  - workaround: research.load refuses VXZ. VIXM tracks the same index from 2011.
 - **ETP-KI-2** (`yfinance/bars/vix_etp/1d`, issue, since 2026-12-12) — UVXY volume is rounded away by Yahoo's split adjustment until 2015-05-19 (eleven-digit split factor; 576 sessions show zero).
   - workaround: Use UVXY volume from 2015-05-20; prices and returns are not affected.
 - **ETP-KI-3** (`yfinance/bars/vix_etp/1d`, issue, since 2026-12-12) — VXX closed more than 3% above VIXY's path from 2022-03-14 to 2022-09-16 (126 sessions, 34% at the peak on 2022-08-12): Barclays had stopped issuing the notes (14 March to 26 September 2022), so the price was not the index.
@@ -154,6 +154,13 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-13
+
+- `signoff WARN` `cboe/futures_chain/vx/1d` — owner sign-off 2026-12-13, WARN. Owner's word: "好的", typed in the lead's chat on 2026-12-13 about 15:35 SGT, answering "你说的“都”也包括这四件吗：VIX 数据按 WARN 签收（VXZ 排除）、French 数据按 WARN 签收、1970–1992 年试验从 1 算且只许一次、采用一个标准并撤掉规则 A？" (DX135). Covers the 2026-12-13 verification of the VIX futures: 0 FAIL, 5 WARN, 3,682 sessions from 2012-04-23, none missing; open issues VX-KI-1 to VX-KI-3. A settle is usable from the next session. ([ref](../../data/verification/cboe/futures_chain/vx/1d/2026-12-13/report.md))
+- `signoff WARN` `cboe/bars/vol_indices/1d` — owner sign-off 2026-12-13, WARN. Owner's word: "好的", typed in the lead's chat on 2026-12-13 about 15:35 SGT, answering "你说的“都”也包括这四件吗：VIX 数据按 WARN 签收（VXZ 排除）、French 数据按 WARN 签收、1970–1992 年试验从 1 算且只许一次、采用一个标准并撤掉规则 A？" (DX135). Covers the 2026-12-13 verification of VIX, VIX9D, VVIX and SKEW: 0 FAIL, 3 WARN; open issues VOLIDX-KI-1 and VOLIDX-KI-2. ([ref](../../data/verification/cboe/bars/vol_indices/1d/2026-12-13/report.md))
+- `signoff WARN` `yfinance/bars/vix_etp/1d` — owner sign-off 2026-12-13, WARN, for five products: VIXY, VIXM, VXX, SVXY, UVXY. VXZ IS EXCLUDED AND NOT SIGNED OFF (ETP-KI-1; the report's one FAIL, which stays recorded). Owner's word: "好的", typed in the lead's chat on 2026-12-13 about 15:35 SGT, answering "你说的“都”也包括这四件吗：VIX 数据按 WARN 签收（VXZ 排除）、French 数据按 WARN 签收、1970–1992 年试验从 1 算且只许一次、采用一个标准并撤掉规则 A？" (DX135). Open issues ETP-KI-1 to ETP-KI-3. ([ref](../../data/verification/yfinance/bars/vix_etp/1d/2026-12-13/report.md))
+- `issue` `yfinance/bars/vix_etp/1d` **ETP-KI-1** — VXZ is excluded from the owner's sign-off of 2026-12-13. It did not trade on 168 sessions of 2018 and on 2019-01-02, so those closes are old prices: the correlation with its index is 0.16 in 2018 and 0.93 to 0.99 a year from 2019. This is the dataset's one FAIL. ([ref](../../data/verification/yfinance/bars/vix_etp/1d/2026-12-13/report.json))
 
 ### 2026-12-12
 
