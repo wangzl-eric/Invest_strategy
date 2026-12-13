@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
 | [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
@@ -48,6 +49,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)
+
+`2026-12-13_eda_stress_gate` · complete · data to 2025-09-30
+
+- **Question**: Does the VIX closing above the three-month VIX for two sessions come early enough, and rarely enough, to step out of LQD, HYG, EMB and TIP before a run for cash, outside March 2020 where the idea was found?
+- **Verdict**: close — right about March 2020 (stepping out gained 5.0%), but the other 33 alarms of 2008 to 2021 lost 0.32% each (SE 0.16%, 24 of 33 lost money): the four funds earn 2.35 bp a day while the gate is out against 2.11 while it is in; three looks spent (ledger 52 to 54: t 0.79, −0.07, 0.90); pass probability 0.108 at 22 crisis months
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-13, eda.md section 8), no trial and no second try at another threshold; card moved to graveyard; two directions left for later, not tested and with no card (a limit on the four funds' combined weight, one VIX hedge), are in the close memo (alpha_research/research/themes/stress-gate/close_memo.md)
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (LQD, HYG, EMB, TIP, TLT, GLD, SPY, IEF) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED VIXCLS, VXVCLS, DTB3 and the regime proxies' series (PIT) | lake `fred/macro/global/native` | signed-off |
+| base book run d8cba4eb (rp_trend_book_v1), saved stages (weights, net returns) | data/backtest_runs/d8cba4eb, recorded 2026-11-04, data to 2025-03-25 | spot-checked — a recorded review run read as saved, not a lake dataset; its net returns rebuild from the saved weights and prices (correlation 0.999) |
 
 ## EDA: IDEA-061 hedging pressure across the CME commodity futures
 

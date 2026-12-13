@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIX-curve alarm on the base book's credit and TIPS funds (IDEA-089)</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<main>
+<h1>Selling credit and TIPS when the VIX curve inverts costs more than it saves</h1>
+<p class="meta">IDEA-089, goal G118. Exploratory data analysis of 13 December 2026. No trial and no backtest was run.</p>
+
+<p class="answer">The card is closed, without a trial: I recommended it, and the lead decided it on 13 December 2026. The owner's observation about March 2020 is right: the VIX curve inverted two weeks before the base book began to fall, and selling LQD, HYG, EMB and TIP on that alarm gained {{m20_abs}}. It does not repeat. The other {{n}} alarms between 2008 and 2021 lost {{mean_abs}} each on average, {{sum_abs}} in all, and {{losses}} of the {{n}} lost money. While the rule was out, these funds earned as much as on other days.</p>
+<p>How sure: the average of the {{n}} alarms is two standard errors below zero. A rule that truly broke even would look this bad about 3 times in 100.</p>
+
+<div class="facts">
+<div><b>{{mean}}</b><span>average gain from stepping out, {{n}} alarms without March 2020. It has to be above zero. Standard error {{mean_se}}.</span></div>
+<div><b>{{out_bp}} bp a day</b><span>return over cash of the four funds while the gate was out, against {{in_bp}} bp while it was in. The idea needs the first to be lower.</span></div>
+<div><b>{{m20}}</b><span>March 2020 alone, the episode that gave us the idea. On the base book it was worth {{m20_book}} of NAV.</span></div>
+<div><b>{{book_sum}} of NAV</b><span>what the gate would have added to the base book over 14 years without March 2020, before {{book_cost}} of trading cost. With March 2020: {{book_sum_with}}.</span></div>
+<div><b>{{power}}</b><span>chance that a recorded test would pass if the effect were as large as I wrote down before looking. The sample holds {{crisis}} crisis months; one chance in five needs 44.</span></div>
+</div>
+
+<h3>Where each number comes from</h3>
+<div class="scroll"><table class="source"><thead><tr><th>what</th><th>kind</th><th>made on</th><th>data to</th></tr></thead><tbody>
+<tr><td>Alarms, round trips, the three counted looks</td><td>new analysis for this page; looks in the signal ledger, rows 52 to 54</td><td>13 Dec 2026</td><td>looks and payoffs 31 Dec 2021; counts of alarms 30 Sep 2025</td></tr>
+<tr><td>Base book (<code>rp_trend_book_v1</code>, run <code>d8cba4eb</code>)</td><td>re-read of a recorded run's saved daily weights and returns, no new backtest</td><td>run of 4 Nov 2026</td><td>25 Mar 2025</td></tr>
+<tr><td>60/40 and SPY</td><td>computed from adjusted closes in the data lake</td><td>13 Dec 2026</td><td>25 Mar 2025</td></tr>
+<tr><td>The gated book's own return curve</td><td>not run here. Goal G120 drew it as an exploration (<a href="https://github.com/wangzl-eric/Invest_strategy/pull/282">pull request 282</a>); I read it after my conclusion was committed</td><td>12 Dec 2026</td><td>30 Sep 2025</td></tr>
+</tbody></table></div>
+<p class="note">How the payoffs are made: daily total returns over cash (three-month Treasury bill), the four funds in equal weight. The alarm reads closing values up to the evening before; the position changes at that day's close. Payoffs are before cost unless marked net; cost is 2 bp a side, also shown three times as high. The base book is net of IBKR Tiered commission and 5 bp of slippage, rebalanced monthly at the next open.</p>
+
+<h2>The rule, and the book it was meant to protect</h2>
+<p>The VIX is the price of protecting the S&amp;P 500 for one month; VIX3M is the same for three months. Protection for the near month is normally cheaper: the median ratio is {{ratio}}. When it costs more, people want cover now. The idea was that option traders react within hours, while funds that owe their investors cash need days to sell bonds. The curve would then warn before the bonds fall.</p>
+<div class="formula">
+<i>out</i> at day <i>t</i>, when VIX &gt; VIX3M at the closes of <i>t</i>−1 and <i>t</i>−2<br>
+<i>back in</i>, when VIX &lt; VIX3M at five closes in a row<br>
+<i>gain from stepping out</i> = 1 − ∏ (1 + <i>r<sub>s</sub></i>) over the days out, with <i>r<sub>s</sub></i> the mean return over cash of LQD, HYG, EMB and TIP
+</div>
+<p>Two closes in a row skip the one-day spikes, which are half of all inversions. Five calm closes keep the rule from flipping back and forth.</p>
+<p>The base book holds 18 ETFs in five groups: equities, Treasuries, inflation-linked bonds, credit and commodities. Each group carries the same share of risk, so no single market decides the result. Inside a group, calmer funds get more weight. Then each fund is scaled by its own price trend, from 0 when it is falling to 1 when it is rising, and the rest sits in cash. It trades once a month.</p>
+<div class="formula">
+<i>w<sub>i</sub></i> = <i>g<sub>i</sub></i> · <i>L</i> · <i>b<sub>group</sub></i> · (1/<i>σ<sub>i</sub></i>) / ∑<sub>group</sub> (1/<i>σ<sub>j</sub></i>)
+</div>
+<p class="note"><i>σ</i>: volatility of the last 63 days. <i>b</i>: group weights that equalise risk, from a 252-day covariance. <i>L</i>: leverage, up to 150% gross. <i>g</i>: trend gate between 0 and 1. The trend gate works in long declines; it is too slow for a run that starts and ends between two month-ends.</p>
+
+<h2>Outside March 2020, stepping out lost money</h2>
+<p>Each bar is one round trip: sold at the alarm, bought back after five calm closes. Winners gain {{mean_win}} on average and losers lose {{mean_loss}}, and there are {{losses}} losers against {{wins}} winners. At the measured cost of these funds, 2 bp a side, trading is not the main loss: a round trip costs 0.04%, and the average alarm loses eight times that. The loss is the rebound. At the typical alarm the four funds fell only another {{low_med}} and then rose, so the rule bought them back higher.</p>
+<fieldset><legend>When the trade is done</legend>
+<label><input type="radio" name="timing" value="gross" checked>at the close of the alarm day</label>
+<label><input type="radio" name="timing" value="gross_a">at that day's open</label>
+<label><input type="radio" name="timing" value="gross_b">at the next day's open</label>
+</fieldset>
+<figure><div class="plot" id="payoff"></div><figcaption id="payoff-note">{{payoff_note}}</figcaption></figure>
+<p>September 2008 shows why one good outcome is weak evidence. The same alarm gained {{g08}}, {{g08_a}} or {{g08_b}} depending on which side of one night the trade was done. The four funds were down {{g08_low}} at the worst point, 31 sessions after the alarm, and down only {{g08}} when the rule let them back in.</p>
+
+<h2>No clear fall follows an alarm</h2>
+<p>If the curve warned of forced selling, the blue dots would sit well to the left of the grey marks. At 5 and 10 sessions none of the four is more than one standard error below its ordinary return.</p>
+<fieldset><legend>Sessions after the alarm</legend>
+<label><input type="radio" name="horizon" value="5">5</label>
+<label><input type="radio" name="horizon" value="10" checked>10</label>
+<label><input type="radio" name="horizon" value="21">21</label>
+</fieldset>
+<figure><div class="plot" id="after"></div><figcaption>Mean return over cash, {{n}} alarms from 2008 to 2021, March 2020 left out. Grey: the mean of all other days. Before cost.</figcaption></figure>
+{{AFTER_TABLE}}
+<h3>The three counted looks</h3>
+<p>These are the only tests of returns after an alarm. They were written down before any data was read, ran once each on data to the end of 2021 (signal ledger rows 52 to 54), and leave March 2020 out because it gave us the idea. The number is how much less the funds returned, so the gate helps when it is positive.</p>
+{{LOOKS_TABLE}}
+<p class="note">Three p-values, because an alarm is rare and one method alone can mislead. The first is the usual t-test on daily data. The second slides the alarm dates along the calendar and asks how often a random placement does as well. The third takes one number per alarm. The word uses the weakest of the three; "holds" needed all three at 0.10 or less. The first look's 26 bp comes from September 2008 alone: without it the number is {{look1_ex08}} bp.</p>
+
+<h2>Most alarms are scares that end quickly</h2>
+<p>The curve inverted for two closes in a row 41 times in 17.8 years, about {{per_year}} times a year, and stayed that way for a median of {{median_out}} sessions. In 22 of the 41 the VIX never reached 30. To the end of 2021, only three of 34 alarms were followed by a fall of more than 5% in the four funds: September 2008, February 2009 and March 2020.</p>
+<figure><div class="plot" id="timeline"></div><figcaption>VIX divided by VIX3M, daily closes, December 2007 to September 2025. Shaded: the gate is out. Drag to zoom, double-click to reset.</figcaption></figure>
+<figure><div class="plot" id="paths"></div><figcaption>The four funds in equal weight, return over cash from 21 sessions before to 42 sessions after each alarm, 34 alarms to the end of 2021. Grey: the other alarms. This shows what followed an alarm, not what the gate earned.</figcaption></figure>
+
+<h2>March 2020 hurt because the book was full of these funds</h2>
+<p>The curve first inverted on 24 February 2020. The book peaked on 6 March and fell {{m20_fall}} from 9 to 18 March, with the alarm on the whole time. The four funds made {{m20_part}} points of that fall.</p>
+<p>At the alarm the book held {{w20}} in them, the most of any alarm; the median is 19%. The alarm itself looked like many others: in August 2019 the book held {{w19}} and nothing happened.</p>
+<p>In 2008 the four funds fell further, yet cost the book less. Its monthly trend gate took them to zero on 1 October, before the worst weeks. In 2020 the whole fall ran from 9 to 18 March, between two monthly rebalances.</p>
+<figure><div class="plot" id="weight"></div><figcaption>One dot per alarm to the end of 2021. Down: the most these funds had cost the recorded base book at any close while the gate was out, in basis points of NAV.</figcaption></figure>
+<h3>The base book's {{stretches}} falls of more than 2%, and whether an alarm was on</h3>
+<p>An alarm was on for all of March 2020 and for two thirds of the slow fall of 2008 and 2009. The four funds also did most of the damage in November 2010 and nearly half in September 2019. Both were rises in interest rates (the 10-year yield went from 2.53% to 2.85% and from 1.47% to 1.90%), and the VIX curve did not invert in either.</p>
+{{STRETCH_TABLE}}
+<p class="note">Re-read of the recorded run's saved weights and prices. Peak to trough of the book's net value; contributions are sums of weight times daily return before cost, so they do not add up exactly to the fall.</p>
+
+<h2>The best case for the gate</h2>
+<p>On the base book the gate looks cheaper than on the funds themselves, because the book held few of them at most alarms. Over 14 years the other {{n}} alarms cost it {{book_sum_abs}} of NAV before trading cost, and March 2020 paid {{m20_book_abs}}. As insurance that is not expensive.</p>
+<p>That depends on the trading cost. At 2 bp a side the {{n}} alarms cost {{book_net_abs}}. The recorded book is charged more: 5 bp a side plus commission, and the same again on the cash fund it buys instead. Goal G120 ran this rule inside the book at those costs (<a href="https://github.com/wangzl-eric/Invest_strategy/pull/282">pull request 282</a>, an exploration, not a recorded test). It has the same 41 alarms on the same days. There March 2020 paid 1.7 points and the other 40 alarms to September 2025 took 1.9, most of it trading cost. The insurance did not pay for itself.</p>
+<p>The low figure also rests on September 2008, which earned the book {{g08_book}} of NAV; without that alarm the remaining {{n_ex08}} cost it {{book_ex08}} before trading cost. A limit on the weight of these funds would cut the same loss without a signal, at the price of some yield every year.</p>
+
+<h2>One alarm, day by day</h2>
+<p>Pick an alarm to see what the rule saw and what it did.</p>
+<p><label for="which" class="meta">Alarm (gain from stepping out)</label><br><select id="which"></select></p>
+<h3 id="episode-title"></h3>
+<figure><div class="plot" id="episode"></div><figcaption id="episode-note"></figcaption></figure>
+<p class="note">A dot on each trading day. Closed days stay on the axis as white bands and nothing is drawn across them. Solid line: out at that close. Dashed line: back in at that close. SPY is buy and hold; the 60/40 is 60% SPY and 40% IEF, reset monthly. TLT and GLD are off until you tap their names. Sources: VIX and VIX3M from FRED, ETF total returns from Yahoo Finance, both signed off. Drawn 13 December 2026.</p>
+
+<h2>What the idea would have to beat</h2>
+<p>This is the recorded base book beside the 60/40 and SPY. The idea's own curve is not here, because it belongs to a recorded test. Goal G120's exploration shows the book with this gate switched on and off (<a href="https://github.com/wangzl-eric/Invest_strategy/pull/282">pull request 282</a>).</p>
+{{RECORDED_TABLE}}
+<p class="note">{{window}}. Sharpe has no unit, so it is the same on both scales below. To the end of 2021 the Sharpe was {{sh_book_21}} for the base book and {{sh_mix_21}} for the 60/40; from 2022 it was {{sh_book_22}} and {{sh_mix_22}}.</p>
+<h3>Scaled to 10% volatility a year</h3>
+<figure><div class="plot" id="vol10"></div></figure>
+{{VOL_TABLE}}
+<h3>Scaled to a 10% maximum drawdown</h3>
+<figure><div class="plot" id="dd10"></div></figure>
+{{DD_TABLE}}
+<p class="note">Each line is cash plus a fixed multiple of its return over cash, set after the fact so the three can be compared. It is not a sizing rule. At 10% volatility the base book needs {{k_book}} times its recorded size: {{gross_mean}} gross on average and {{gross_max}} at its peak, against the 200% a standard margin account allows in ETFs. Base book: net of commission and 5 bp slippage, monthly, next open. 60/40: reset monthly, 5 bp on what it trades. SPY: buy and hold, no cost.</p>
+{{LEGS_TABLE}}
+
+<h2>A recorded test could not settle this</h2>
+<p>A test would compare the gated and the ungated book in the worst tenth of the 60/40's months. There are {{crisis}} since 2008, and the gate was out in 13 of them. With an effect one fifth the size of its own noise, which is what I wrote down beforehand, one test in nine would pass.</p>
+<figure><div class="plot" id="power"></div><figcaption>One-sided paired t-test at the family line of 0.067, four counted trials. "Effect" is the mean gain in a crisis month divided by its standard deviation.</figcaption></figure>
+<p>The line was 0.20 when I wrote the plan. The owner lowered it to 0.10 at 01:30 on 13 December for ideas written after that (decision DX130). On the new line this card would sit right at the edge: {{power}} with four trials, {{power5}} with five. It makes no difference here, because the payoffs close the card.</p>
+
+<h2>What this teaches</h2>
+<ul>
+<li><b>The curve is early, and it is not specific.</b> It came first or tied with VIX 30 in 10 of 19 cases, and before realised volatility every time. But most alarms end before anyone is forced to sell.</li>
+<li><b>Getting back in is the hard part.</b> In both large runs the rule was right about the fall and then waited through most of the recovery. In 2008 the funds were down {{g08_low}} at worst and {{g08}} at re-entry; in 2020, {{m20_low}} and {{m20_abs}}.</li>
+<li><b>Do not retry it with another filter or threshold.</b> The trouble is what the funds do after an alarm, not how the alarm is counted.</li>
+<li><b>Shorting does not rescue it.</b> A short earns the same payoff a second time. It would lose another {{mean_abs}} per alarm on average, before the borrow fee and the funds' yield, and it faces the rebound with a loss: LQD rose 4.3% on 13 March 2020, in the middle of the run.</li>
+</ul>
+
+<h2>What happens next</h2>
+<p>The idea is not tried again with another threshold. Two directions are left for later. Neither has been tested, and neither has a card.</p>
+<ul>
+<li><b>A limit on the combined weight of the four funds.</b> What matters for the base book is the 46%: four funds that fall together in a run held nearly half of it. A limit needs no signal and no timing. It costs some yield every year, and its level has to be fixed in advance.</li>
+<li><b>One hedge instead of selling and buying back four funds,</b> with VIX futures or the VIXY fund. It would save trading cost. It would not make the alarm right more often. The price data wait for the owner's sign-off and start in 2011 and 2012, after the run of 2008.</li>
+</ul>
+<p>What could make a test of this kind worthwhile: about 44 crisis months instead of {{crisis}} (some 37 years of data), or a gate metric that reads the drawdown itself instead of a monthly mean, which is the owner's decision.</p>
+
+<h2>Other patterns seen, not tested</h2>
+<ul>
+<li>Gold returned +1.43% in the five sessions after an alarm, against +0.11% on other days. That is 2.2 standard errors, and the largest of the 18 comparisons I looked at, so chance alone could produce it.</li>
+<li>At 21 sessions TIP and LQD are 1.8 and 1.5 standard errors below their ordinary return. By then the gate is usually back in.</li>
+<li>The curve did not invert in the bank run of March 2023: the ratio peaked at 0.995 on 13 March with the VIX at 26.5.</li>
+<li>Seven of the 41 alarms sit on a date everyone knew about: the Brexit vote, the Greek referendum, a French and three US elections, and the US debt ceiling of 2013. There the curve prices a date, not a run.</li>
+<li>Part of the fall comes before the alarm. At the median alarm SPY was already 5.0% below its highest close of the past month, and the four funds 0.8%.</li>
+</ul>
+
+<h2>Every alarm</h2>
+{{ALARM_TABLE}}
+<p class="note">Payoffs are read to the end of 2021 only; later alarms are counted, and their returns were not read. The event names are my own attribution, written before the payoffs were computed. "Against the month's high" compares the alarm day's close with the highest close of the 21 sessions before. "Trend gate" is the base book's own gate on the four funds that day, 0 to 1.</p>
+
+<details><summary>How the numbers were checked</summary>
+<ul>
+<li>The whole calculation ran first on made-up returns with a known effect and recovered it; with no effect, all three readings agreed by chance in 7 to 9% of 300 draws.</li>
+<li>A second script, written separately and reading the raw files, gave the same 41 alarms, the same slopes and every payoff to 0.0 bp.</li>
+<li>The recorded base book was rebuilt from its saved weights and prices: correlation 0.999 with its saved returns.</li>
+<li>Goal G120 wrote the same rule separately. Its 41 alarms start and end on the same days, and its payoffs inside the base book correlate 0.99 with mine, alarm by alarm.</li>
+<li>The VIX series needs care on weekends. Friday's close becomes available on Saturday, so it must be carried to Monday. The recorded gate of IDEA-047 loses it; this page does not.</li>
+</ul>
+</details>
+
+<footer>Plan, code and data: <code>knowledge/studies/2026-12-13_eda_stress_gate/</code>. The plan was committed before any data was read (a2e5ed21), the three looks once each (cb6dbc96). Researcher etf-pairs-rv.</footer>
+</main>
+<script>
+const SHARED={{SHARED}};
+const FIGS={{FIGS}};
+const EP={{EPISODES}};
+const PLOTLY="{{PLOTLY}}";
+{{JS}}
+</script>
+</body>
+</html>
