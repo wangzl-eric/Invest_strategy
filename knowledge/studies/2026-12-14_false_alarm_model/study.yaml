@@ -1,0 +1,20 @@
+# 2026-12-14: created by researcher etf-pairs-rv (lead goal G131/G134) with the plan, before any label was read.
+id: 2026-12-14_false_alarm_model
+date: 2026-12-14
+title: A linear model that tells false VIX-curve alarms from real ones (training period only)
+question: Can three readings on the day of a VIX-curve alarm, and three a week later, tell which alarms are followed by a real fall of the book?
+status: active
+data_cutoff: 2021-12-31
+inputs:
+  - name: US ETF daily bars (the 17 ETFs of the mix)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: WARN, signed off 2026-11-18
+  - name: VIX, VIX3M, broad dollar, bills, fed funds, Baa spread, yields
+    dataset: fred/macro/global/native
+    check: signed-off
+    note: WARN, signed off 2026-12-01
+report: plan.md
+ideas: []
+verdict: ""
+next_step: write and test the model on made-up data, then run it once by the plan
