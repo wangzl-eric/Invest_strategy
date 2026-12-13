@@ -134,8 +134,8 @@ counted as promising were committed before the first run (3ed8f72b); none qualif
 
 1. **Size the bonds as one bet, always, and stop timing them.** Treasuries, TIPS and credit are three names for one risk in a
    rate shock, and equal risk by group gives it three fifths of the budget. One budget for the three, measured by their loss
-   per point of real yield, and short TIPS in place of TIP. Rough prior one in five, a judgement: bonds brought most of what
-   the plain book earned over cash to 2021. Needs a short TIPS fund (not in the lake) and shocks from before 2003 or abroad:
+   per point of real yield, and short TIPS in place of TIP. Rough prior one in five that it beats the plain book, a judgement
+   and not a chance to pass a formal review: bonds brought most of what the plain book earned over cash to 2021. Needs a short TIPS fund (not in the lake) and shocks from before 2003 or abroad:
    everyone knows how 2022 ended, so the years from 2022 on are no fair judge of it by themselves.
 2. **Act on an alarm only when the curve is flat** (10-year yield less than one point above the bill), because with a steep
    curve a day out costs most. Rough prior: a pass probability of 0.07, under the 0.10 line, so first a look abroad without a
@@ -167,8 +167,8 @@ settings on the same ten years would not change that; more countries would.
 
 Nothing from this theme is in hand. The two ideas above need the lead's word and a card number each.
 
-1. **The first one is also a design question for `base_book_v1`** and belongs before that book's first run: cap its four bond
-   sleeves as one group. The stress-gate theme came to sizing credit and TIPS from the other side, the rush for cash; one card
+1. **The first one is also a design question for the base book's next version:** count its bond sleeves as one group.
+   `base_book_v1` itself will not run as drafted, because its chance to pass is under 0.1% (DX126). The stress-gate theme came to sizing credit and TIPS from the other side, the rush for cash; one card
    can set their size for both risks.
 2. **The second starts with data:** the short rates of four countries from FRED, then an EDA.
 

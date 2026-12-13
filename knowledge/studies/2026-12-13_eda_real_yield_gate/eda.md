@@ -162,8 +162,9 @@ even. A slow fall like 2022 is also the case a trend rule already covers: the re
    verdict as it is. Nothing on this rule waits for data, a trial slot or money.
 2. **Two refined ideas wait for the lead's word** (section 9, ranked): one risk budget for all bonds, always; and the alarm
    only with a flat curve, checked abroad first. Each would be a new card, marked `confirmation: holdout_only`.
-3. **The first is also a design question for the rebuilt base book (`base_book_v1`)**, and belongs before that book's first
-   run: cap its four bond sleeves as one group, and hold short TIPS in place of TIP. Short TIPS funds are not in the lake.
+3. **The first is also a design question for the base book's next version:** cap its bond sleeves as one group, and hold short
+   TIPS in place of TIP. Short TIPS funds are not in the lake. `base_book_v1` itself will not run as drafted: its chance to
+   pass is under 0.1% (DX126).
 4. The theme rate-shock is closed: [close memo](../../../alpha_research/research/themes/rate-shock/close_memo.md).
 
 ## 1. Economic logic
@@ -839,7 +840,8 @@ screen before the repo rule (goal G133) is in. The recorded rule is not run agai
   place of TIP.
 - *Rough prior: one in five* that it beats the plain book at equal volatility after cost, a judgement. Against it: the plain
   book earned 1.6% a year over cash to 2021, and its bonds brought 1.4 of that before cost, so a smaller share costs return in
-  calm years.
+  calm years. This is not a chance to pass a formal review, which is far smaller for any book judged on these same years
+  (`base_book_v1`: under 0.1%, DX126).
 - *Needs.* A short TIPS fund, which is not in the lake, and shocks from before 2003 or from abroad. The years from 2022 on, which
   the rule for derived cards names as the judge, are no fair one here: everyone knows what bonds did in 2022, and a book with
   fewer of them had to do better. So it should have to hold on the other shocks as well.
