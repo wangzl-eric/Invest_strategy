@@ -172,7 +172,10 @@ def _prior(args: argparse.Namespace) -> int:
         print(f"ERROR: {type(exc).__name__}: {exc}")
         return 1
     verdict = "powered" if prior.powered else "not powered"
-    print(f"WROTE {out}: pass probability {prior.pass_probability:.3f} ({verdict})")
+    print(
+        f"WROTE {out}: pass probability {prior.pass_probability:.3f} "
+        f"({verdict}: the pre-trial line is {prior.pretrial_line:.0%})"
+    )
     print(f"  {prior.method}")
     print("Commit and push it with the spec, before the pre-check.")
     return 0

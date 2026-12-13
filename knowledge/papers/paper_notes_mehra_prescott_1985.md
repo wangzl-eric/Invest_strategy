@@ -111,13 +111,13 @@ Raising γ to match the equity premium simultaneously drives $R_f$ to implausibl
 
 ### 7.1 Sharpe / Excess Return Infrastructure
 
-The framework at `/Users/zelin/Desktop/PA Investment/Invest_strategy/backtests/metrics.py` computes excess-return based performance metrics (Sharpe, Calmar). The Mehra-Prescott puzzle is the theoretical foundation for *why* a positive Sharpe is expected in the first place — the equity premium is the numerator of the Sharpe ratio evaluated over long horizons.
+The performance suite in `alpha_research/backtests/reporting/performance.py` computes excess-return based performance metrics (Sharpe, Calmar). The Mehra-Prescott puzzle is the theoretical foundation for *why* a positive Sharpe is expected in the first place — the equity premium is the numerator of the Sharpe ratio evaluated over long horizons.
 
-**Relevant functions in `backtests/metrics.py`:**
+**Relevant metrics there (the module was `backtests/metrics.py` when this note was written):**
 - `sharpe_ratio()` — computes annualised excess return / volatility, the empirical analogue of the puzzle's 6% / 16.7%.
 - `max_drawdown()` — captures the left tail that habit-formation and rare-disaster models are designed to explain.
 
-### 7.2 Statistical Testing (`backtests/stats/sharpe_tests.py`)
+### 7.2 Statistical Testing (`alpha_research/backtests/stats/sharpe_tests.py`)
 
 The Probabilistic Sharpe Ratio (PSR) and Deflated Sharpe Ratio (DSR) modules implement the López de Prado framework for testing whether observed Sharpe ratios are significant. The Mehra-Prescott puzzle implies that a strategy earning an unconditional equity premium (~0.37 Sharpe) is the **minimum credible baseline** — any strategy claiming alpha must beat this before statistical testing even begins.
 
