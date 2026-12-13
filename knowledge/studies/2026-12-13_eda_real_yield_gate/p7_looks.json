@@ -1,0 +1,28 @@
+[
+  {
+    "card": "IDEA-092",
+    "look_id": "P7-1",
+    "family": "ts_momentum",
+    "evidence_tier": "novel",
+    "horizon": 1,
+    "question": "does the 10-year Treasury earn less over cash on the sessions the gate is out than on the sessions it is in, 1963 to 2002, horizon 1 sessions, time_series",
+    "scope": "time_series",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-092:P7-1",
+    "spec_hash": "7bd33a3d785187e9c250e2e3c179e1c374af1b921e1ac6cc6d07a6e99f5d30ff",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
+    "ic_mean": 0.03266790114081918,
+    "slope": 0.0006017906960464617,
+    "t": 3.7753752348852228,
+    "n": 9976,
+    "p_value": 7.988348848134642e-05,
+    "recorded": true,
+    "ledger_id": 55,
+    "bh_adjusted_p": 0.00039941744240673207,
+    "n_family_specs": 5,
+    "n_ledger_specs": 5,
+    "n_declared_padding": 0
+  }
+]
