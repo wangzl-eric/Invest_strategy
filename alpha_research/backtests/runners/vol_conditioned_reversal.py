@@ -88,10 +88,14 @@ def _zscore_xs(s: pd.Series) -> pd.Series:
 def _vix_series(
     macro: Optional[Dict[str, pd.Series]], index: pd.DatetimeIndex
 ) -> Optional[pd.Series]:
-    """The PIT-shifted VIX series aligned (as-of ffill) to the price calendar."""
+    """The PIT-shifted VIX series aligned (as-of ffill) to the price calendar.
+
+    The review pipeline passes it already aligned. A raw PIT series dates a Friday close
+    Saturday, so it is carried before the sessions are taken (G123)."""
     if not macro or VIX_SERIES_ID not in macro or macro[VIX_SERIES_ID] is None:
         return None
-    return macro[VIX_SERIES_ID].reindex(index).ffill()
+    vix = macro[VIX_SERIES_ID]
+    return vix.reindex(index.union(vix.index)).ffill().reindex(index)
 
 
 def _gate_components(

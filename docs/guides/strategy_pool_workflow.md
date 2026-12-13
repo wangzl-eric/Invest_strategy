@@ -93,6 +93,11 @@ if the API is unreachable.
 failed. Either way the run is registered and the pool entry stays `candidate` —
 **promotion is always a human decision**.
 
+**Then zoom into the worst stretches (owner, 2026-12-12).** Every review owes an episode review of the book's three
+worst drawdowns: prices, positions, loss by holding, macro, liquidity, in the fixed daily format. It reads the saved
+run and is not a trial. Commands, reading order and the guard against fitting one event: `docs/guides/event_study.md`
+(skill `event-study`).
+
 ### Gate rule sets (UP-26, owner decision DX50)
 
 How a test is judged can change over time without changing any result already recorded.
@@ -291,6 +296,12 @@ series get a spacing-based conservative fallback + warning). The original refere
 kept in a `reference_date` column. The review pipeline's macro loader additionally as-of
 aligns series to the price calendar (`pit.as_of_series`) so a strategy can never see an
 unpublished print. `pit=False` is for display/debugging only and logs a warning.
+
+A shifted date can be a day the market is closed: a Friday VIX close is dated Saturday, a Friday
+futures settlement Sunday. Put such a series on trading days with `pit.as_of_series`, or carry it
+over the union of both date sets and take the sessions last. `x.reindex(sessions).ffill()` drops
+Friday's value, and Monday shows Thursday's (found 2026-12-13, G123). The unit tests run every
+registered signal on closed-day dates (`tests/unit/test_signals_truncation.py`).
 
 ## 5. Current pool
 

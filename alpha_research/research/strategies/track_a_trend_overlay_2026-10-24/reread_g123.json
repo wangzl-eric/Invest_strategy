@@ -1,0 +1,61 @@
+{
+ "what": "diagnostic re-read; not a trial, the recorded verdict stays",
+ "core": {
+  "sharpe": {
+   "recorded": 0.37040194467274673,
+   "corrected": 0.3703960015706685
+  },
+  "cagr": {
+   "recorded": 0.031008144228110268,
+   "corrected": 0.031008243375198807
+  },
+  "vol": {
+   "recorded": 0.04083286599474628,
+   "corrected": 0.040832866100148794
+  },
+  "max_drawdown": {
+   "recorded": -0.1417598928724778,
+   "corrected": -0.1417598928724776
+  },
+  "turnover_annual": {
+   "recorded": 0.8538721398982091,
+   "corrected": 0.8538721398982091
+  },
+  "C1_worst_months_mean": {
+   "recorded": -0.01832889748334256,
+   "corrected": -0.01832889748334256
+  }
+ },
+ "overlay": {
+  "sharpe": {
+   "recorded": 0.3317289147683312,
+   "corrected": 0.3317895031542038
+  },
+  "cagr": {
+   "recorded": 0.022418591475144245,
+   "corrected": 0.02241999386664517
+  },
+  "vol": {
+   "recorded": 0.018384398948359897,
+   "corrected": 0.018384416380790868
+  },
+  "max_drawdown": {
+   "recorded": -0.061281213934714196,
+   "corrected": -0.061281213934714085
+  },
+  "turnover_annual": {
+   "recorded": 3.762885125051883,
+   "corrected": 3.762885125051883
+  },
+  "C1_worst_months_mean": {
+   "recorded": -0.001709630466057579,
+   "corrected": -0.001709630466057579
+  }
+ },
+ "cash_rate": {
+  "sessions": 5071,
+  "differ": 736,
+  "mean_change_bp_a_year": 0.0035,
+  "largest_one_day_change_bp": 0.2937
+ }
+}
