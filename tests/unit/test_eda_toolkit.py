@@ -74,12 +74,13 @@ FRED = pd.DataFrame(
 )
 KNOWN = [5.0, 5.2, 5.2, 5.3]  # the bill rate an investor knew on each session
 
-#: Closed EDAs with such a line. Their recorded numbers stay; the sizes are in
-#: STRATEGY_TRACKER.md, 2026-12-13, G129.
-RECORDED_WITH_BLANKS = {
-    "knowledge/studies/2026-12-09_eda_etf_yield_carry/checks.py": "IDEA-083",
-    "knowledge/studies/2026-12-11_eda_tail-hedge/checks.py": "IDEA-085",
-    "knowledge/studies/2026-12-11_eda_vol_scale_6040/checks.py": "IDEA-087",
+#: Closed EDAs with such a line: their recorded numbers stay, and the sizes are in
+#: STRATEGY_TRACKER.md, 2026-12-13, G129. The last file repeats the line to count the days.
+KNOWN_WITH_BLANKS = {
+    "knowledge/studies/2026-12-09_eda_etf_yield_carry/checks.py",  # IDEA-083
+    "knowledge/studies/2026-12-11_eda_tail-hedge/checks.py",  # IDEA-085
+    "knowledge/studies/2026-12-11_eda_vol_scale_6040/checks.py",  # IDEA-087
+    "scripts/g129_blank_rate_days.py",
 }
 
 
@@ -154,10 +155,10 @@ def test_eda_run_refuses_a_folder_that_copies_blank_rows(tmp_path, capsys):
     assert "checks.py: line 2" in err and "load_cash(days)" in err
 
 
-def test_no_script_copies_blank_rows_but_the_three_recorded_ones():
+def test_no_other_script_copies_blank_rows():
     roots = ("alpha_research", "core", "dashboard", "knowledge", "scripts")
     found = scan(f for root in roots for f in sorted((REPO / root).rglob("*.py")))
-    assert {f.relative_to(REPO).as_posix() for f in found} == set(RECORDED_WITH_BLANKS)
+    assert {f.relative_to(REPO).as_posix() for f in found} == KNOWN_WITH_BLANKS
 
 
 def test_events_before_cutoff():
