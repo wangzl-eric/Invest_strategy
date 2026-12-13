@@ -5,8 +5,9 @@
     PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_page.py pictures   # PNGs for eda.md
 
 Every number in the page's text comes from `facts`; a name the template uses and `facts` lacks stops the build. Runs no
-look and no backtest. Nothing after 2021-12-31 is read except three counts saved in eda_results.json, and no chart puts
-an alarm and a squeeze, or an alarm and a price, side by side (plan §3, P4).
+look and no backtest: what the alarms paid is read from data/looks.json. Nothing after 2021-12-31 is read except three
+counts saved in eda_results.json. Alarms and squeezes share a chart only since the looks were run on the lead's word
+(plan §3, P4), and no chart shows the return curve of a gated book (plan §8).
 The chart helpers come from the page of IDEA-089, whose folder is closed.
 """
 
@@ -281,8 +282,25 @@ def signs_data(ctx) -> dict:
     }
 
 
+GATES = {
+    "pair": "the owner's pair",
+    "five": "the five signs",
+    "vix": "the VIX curve alone",
+}
+
+
+def days_out(out: pd.Series, days: pd.DatetimeIndex) -> list[int]:
+    """1 on each calendar day the book is in cash: after the close of the alarm, up to the close of the buy-back."""
+    flag = pd.Series(0, index=days)
+    win = out.index
+    for s in sq.spells(out).itertuples():
+        back = win[s.off] if s.off >= 0 else win[-1]
+        flag[(days > win[s.on]) & (days <= back)] = 1
+    return flag.tolist()
+
+
 def episode_data(ctx, squeezes: list) -> dict:
-    """Prices, dollar and spread around each squeeze, on calendar days. Label side only: no reading, no alarm."""
+    """Prices, dollar and spread around each squeeze, and the days each gate was out, on calendar days."""
     ret = ctx.bars.panel["ret"]
     usd, baa = ctx.outcome["DTWEXBGS"], ctx.outcome["BAA10Y"]
     flags = ctx.lab["d1"]
@@ -290,7 +308,7 @@ def episode_data(ctx, squeezes: list) -> dict:
     for q in squeezes:
         first, low = pd.Timestamp(q["first"]), pd.Timestamp(q["low"])
         days = pd.date_range(
-            first - pd.Timedelta(days=21), low + pd.Timedelta(days=21), freq="D"
+            first - pd.Timedelta(days=21), low + pd.Timedelta(days=28), freq="D"
         )
         sess = ctx.bars.days[(ctx.bars.days >= days[0]) & (ctx.bars.days <= days[-1])]
         g = (1 + ret[list(EPISODE)].reindex(sess)).cumprod()
@@ -309,12 +327,93 @@ def episode_data(ctx, squeezes: list) -> dict:
                 "first": q["first"],
                 "low": q["low"],
                 "squeeze_days": [f"{x:%Y-%m-%d}" for x in hit],
+                "out": {g: days_out(ctx.gates[g].astype(bool), days) for g in GATES},
                 "series": series,
                 "name": q["name"],
                 "note": q["note"],
             }
         )
-    return {"list": out, "colors": {**EPISODE, MIXED: INK2}}
+    return {"list": out, "colors": {**EPISODE, MIXED: INK2}, "gates": GATES}
+
+
+KIND = {
+    "in time": ("in time", BLUE, "circle", 11),
+    "late": ("late", ORANGE, "diamond", 11),
+    "false": ("false alarm", "#8d8d8d", "circle", 7),
+}
+RUNS = [("2008-09-02", "2008-12-31", "autumn 2008"), ("2020-02-20", "2020-05-29", "March 2020")]  # fmt: skip
+SHORT = [("2014-11-26", "Nov 2014"), ("2018-01-26", "Jan 2018")]
+
+
+def fig_alarms(looks: dict) -> dict:
+    """What each exit paid on the mix after three times the cost: one panel per gate, one scale for all three."""
+    data, notes = [], []
+    tops = {"pair": (0.70, 1.0), "five": (0.35, 0.65), "vix": (0.0, 0.30)}
+    for i, (gate, name) in enumerate(GATES.items()):
+        rows = looks["gates"][gate]["alarms"]
+        axis_of = f"y{i + 1}" if i else "y"
+        stems_x, stems_y = [], []
+        for r in rows:
+            stems_x += [r["on"], r["on"], None]
+            stems_y += [0, round(100 * r["mix_after_3x_cost"], 2), None]
+        data.append(dict(type="scatter", mode="lines", x=stems_x, y=stems_y, yaxis=axis_of, line=dict(color="#c9c9c9", width=1.5), showlegend=False, hoverinfo="skip"))  # fmt: skip
+        for kind, (label, color, symbol, size) in KIND.items():
+            some = [r for r in rows if r["kind"] == kind]
+            text = [
+                f"<b>{pc(r['mix_after_3x_cost'])}</b> for stepping out of the mix<br>"
+                f"{label}: out {day(r['on'])}, back {day(r['back'])}, {r['sessions']} sessions<br>"
+                + (
+                    f"plain core {pc(r['core_after_3x_cost'])}, "
+                    if r["core_after_3x_cost"] is not None
+                    else ""
+                )
+                + f"trend book {pc(r['trend_after_3x_cost'])}"
+                for r in some
+            ]
+            data.append(
+                dict(
+                    type="scatter", mode="markers", name=label, legendgroup=kind, showlegend=i == 0, yaxis=axis_of,
+                    x=[r["on"] for r in some] or [None], y=[round(100 * r["mix_after_3x_cost"], 2) for r in some] or [None],
+                    marker=dict(size=size, color=color, symbol=symbol, line=dict(width=2 if size > 8 else 1, color="#ffffff")),
+                    hovertext=text, hoverinfo="text",
+                )
+            )  # fmt: skip
+        n = looks["gates"][gate]["label"]["alarms"]
+        notes.append(
+            dict(
+                xref="paper", yref="paper", x=0, y=tops[gate][1], xanchor="left", yanchor="bottom", showarrow=False,
+                text=f"<b>{name}</b>: {n['in time']} in time, {n['late']} late, {n['false']} false", font=dict(size=12, color=INK),
+            )
+        )  # fmt: skip
+    shapes = [
+        dict(type="rect", yref="paper", y0=0, y1=1, x0=a, x1=b, fillcolor="#fde3e3", line=dict(width=0), layer="below")
+        for a, b, _ in RUNS
+    ] + [
+        dict(type="line", yref="paper", y0=0, y1=1, x0=d, x1=d, line=dict(color=INK2, width=1, dash="2px,3px"), layer="below")
+        for d, _ in SHORT
+    ]  # fmt: skip
+    foot = dict(name="when", yref="paper", y=0, yanchor="bottom", showarrow=False, font=dict(size=11, color=INK2), bgcolor="rgba(255,255,255,.8)")  # fmt: skip
+    notes += [dict(foot, x=b, text=t, xanchor="left", xshift=3) for _, b, t in RUNS[:1]]
+    notes += [
+        dict(foot, x=a, text=t, xanchor="right", xshift=-3) for a, _, t in RUNS[1:]
+    ]
+    notes += [dict(foot, x=d, text=t, xanchor="right", xshift=-3) for d, t in SHORT]
+    y = dict(range=[-7.5, 15], tickvals=[-5, 0, 5, 10], ticktext=["−5%", "0", "+5%", "+10%"], zeroline=True, zerolinecolor=INK2, zerolinewidth=1, fixedrange=True)  # fmt: skip
+    return {
+        "data": data,
+        "layout": layout(
+            560,
+            showlegend=True,
+            margin=dict(l=44, r=14, t=56, b=34),
+            legend=dict(orientation="h", x=0, y=1.045, yanchor="bottom", font=dict(color=INK)),
+            xaxis=axis(type="date", range=["2008-04-01", "2021-12-31"], showgrid=False, anchor="y3"),
+            yaxis=axis(domain=list(tops["pair"]), **y),
+            yaxis2=axis(domain=list(tops["five"]), **y),
+            yaxis3=axis(domain=list(tops["vix"]), **y),
+            shapes=shapes,
+            annotations=notes,
+        ),
+    }  # fmt: skip
 
 
 def fig_worlds(t: pd.DataFrame) -> dict:
@@ -441,6 +540,90 @@ def squeeze_tables(squeezes: list, lost: list) -> tuple[str, str]:
             split, cls="years",
         ),
     )  # fmt: skip
+
+
+def years(x: float) -> str:
+    return f"{x:.1f} years" if x < 10 else f"{x:.0f} years"
+
+
+def gates_table(looks: dict) -> str:
+    """The three gates side by side: alarms, squeezes caught, and stepping out of the mix as an insurance."""
+    g = [looks["gates"][k] for k in GATES]
+
+    def row(name, f, cls=""):
+        return [name, *[f"{cls and '<b>'}{f(v)}{cls and '</b>'}" for v in g]]
+
+    def head(name):
+        return [f"<b>{name}</b>", "", "", ""]
+
+    lab = lambda v: v["label"]  # noqa: E731
+    mix = lambda v: v["books"]["mix"]  # noqa: E731
+    rows = [
+        row("alarms, June 2008 to 2021", lambda v: len(v["alarms"])),
+        row("in time / late / false", lambda v: " / ".join(str(x) for x in lab(v)["alarms"].values()), "b"),
+        row("false alarms a year", lambda v: num(lab(v)["false_a_year"], 1 if lab(v)["false_a_year"] > 1 else 2)),
+        row("squeezes caught in time, of all 4", lambda v: lab(v)["all"]["caught"]),
+        row("squeezes caught in time, of the 2 we did not know", lambda v: lab(v)["outside"]["caught"], "b"),
+        head("stepping out of the mix, after 3× cost"),
+        row("average exit outside the two known runs", lambda v: pc(mix(v)["mean_payoff_outside"], 2), "b"),
+        row("exits outside them that gained", lambda v: f"{round(mix(v)['share_that_paid_outside'] * mix(v)['alarms_outside'])} of {mix(v)['alarms_outside']}"),
+        row("cost a year outside them", lambda v: pc(-mix(v)["premium_a_year"], 2).lstrip("+"), "b"),
+        row("gained in a known run, average of two", lambda v: pc(mix(v)["payout"])),
+        row("pays for itself with one run every", lambda v: years(mix(v)["break_even_years"]), "b"),
+        row("all exits added up, both runs included", lambda v: pc(sum(a["mix_after_3x_cost"] for a in v["alarms"]))),
+    ]  # fmt: skip
+    return table(["", *GATES.values()], rows, cls="looks")
+
+
+def recorded_gates_table(looks: dict) -> str:
+    """The same insurance read on the two recorded books."""
+    rows = []
+    for k, name, run in (
+        ("core", "plain core, from 2012", "gained in March 2020"),
+        ("trend", "trend book", "gained in a known run, average of two"),
+    ):
+        b = [looks["gates"][g]["books"][k] for g in GATES]
+        every = [
+            sum(a[f"{k}_after_3x_cost"] or 0.0 for a in looks["gates"][g]["alarms"])
+            for g in GATES
+        ]
+        rows += [
+            [f"<b>{name}</b>", "", "", ""],
+            ["cost a year outside the known runs", *[pc(-v["premium_a_year"], 2).lstrip("+") for v in b]],
+            [run, *[pc(v["payout"]) for v in b]],
+            ["pays for itself with one run every", *[years(v["break_even_years"]) for v in b]],
+            ["all exits added up", *[pc(v) for v in every]],
+        ]  # fmt: skip
+    return table(["after 3× cost", *GATES.values()], rows, cls="looks")
+
+
+def exits_table(looks: dict, gate: str) -> str:
+    """Every exit of one gate."""
+    rows = [
+        [
+            day(a["on"]), day(a["back"]), {"in time": "<b>in time</b>", "late": "late", "false": "false"}[a["kind"]], str(a["sessions"]),
+            pc(a["mix_after_cost"]), pc(a["mix_after_3x_cost"]),
+            "" if a["core_after_3x_cost"] is None else pc(a["core_after_3x_cost"]), pc(a["trend_after_3x_cost"]),
+        ]
+        for a in looks["gates"][gate]["alarms"]
+    ]  # fmt: skip
+    head = ["out at the close of", "back at the close of", "alarm", "sessions", "the mix, cost once", "the mix, 3× cost", "plain core, 3× cost", "trend book, 3× cost"]  # fmt: skip
+    return table(head, rows, left=3, cls="alarms")
+
+
+def kept_table(split: dict) -> str:
+    """The pair's exit of 27 February 2020: the fall it avoided, the rise it missed."""
+    names = {
+        "mix": "the mix, 10% volatility",
+        "core": "plain core",
+        "trend": "trend book",
+    }
+    rows = [
+        [names[r["book"]], pc(r["fell"]), pc(r["rose"]), f"<b>{pc(r['kept'])}</b>"]
+        for r in split["pair"]
+        if r["on"] == "2020-02-27"
+    ]
+    return table(["27 February to 8 April 2020, before cost", "fell to its low", "rose before the buy-back", "kept by stepping out"], rows)  # fmt: skip
 
 
 def year_table(panels: dict) -> str:
@@ -631,6 +814,42 @@ def quiet_funds(panels: dict) -> dict[str, str]:
     }
 
 
+def paid(looks: dict, split: dict) -> dict[str, str]:
+    """What the two looks found, as the text quotes it."""
+    g = looks["gates"]
+    res = {}
+    for k in GATES:
+        a, m, d = g[k]["label"]["alarms"], g[k]["books"]["mix"], g[k]["day_by_day"]
+        worst = min(g[k]["alarms"], key=lambda r: r["mix_after_3x_cost"])
+        res |= {
+            f"{k}_in_time": str(a["in time"]),
+            f"{k}_late": str(a["late"]),
+            f"{k}_false": str(a["false"]),
+            f"{k}_false_year": num(g[k]["label"]["false_a_year"], 1),
+            f"{k}_exit": pc(-m["mean_payoff_outside"], 2).lstrip("+"),
+            f"{k}_gained": str(round(m["share_that_paid_outside"] * m["alarms_outside"])),
+            f"{k}_outside": str(m["alarms_outside"]),
+            f"{k}_year": pc(-m["premium_a_year"]).lstrip("+"),
+            f"{k}_run": pc(m["payout"]).lstrip("+"),
+            f"{k}_even": years(m["break_even_years"]),
+            f"{k}_out_bp": num(d["bp_a_day_out"], 1),
+            f"{k}_in_bp": num(d["bp_a_day_in"], 1),
+            f"{k}_worst": pc(worst["mix_after_3x_cost"]),
+            f"{k}_worst_on": day(worst["on"]),
+        }  # fmt: skip
+        if "recorded" in g[k]:
+            r = g[k]["recorded"]
+            res |= {f"{k}_t": num(r["t"]), f"{k}_p": num(r["p_value"]), f"{k}_row": str(r["ledger_id"]), f"{k}_slope": num(1e4 * r["slope"], 1)}  # fmt: skip
+    plain = g["pair"]["books_after_plain_cost"]["mix"]
+    res["pair_year_1x"] = pc(-plain["premium_a_year"]).lstrip("+")
+    res["pair_even_1x"] = years(plain["break_even_years"])
+    res["pair_all_1x"] = pc(sum(a["mix_after_cost"] for a in g["pair"]["alarms"]))
+    res["five_luck"] = f"1 of {1 / g['five']['label']['all']['p']:.0f}"
+    core = next(r for r in split["pair"] if r["on"] == "2020-02-27" and r["book"] == "core")  # fmt: skip
+    res |= {f"core_{k}": pc(abs(core[k])).lstrip("+") for k in ("fell", "rose", "kept")}
+    return res
+
+
 def facts(results: dict, panels: dict, controls: dict, lessons: dict) -> dict:
     """Every number the page's text uses, as printed."""
     pw = results["power_measured"]["numbers"]
@@ -699,6 +918,7 @@ def build() -> None:
     results = {r["check"]: r for r in read("eda_results.json")}
     worlds = pd.read_csv(HERE / "data" / "controls_worlds.csv")
     lessons = read("data/controls_lessons.json")
+    looks, split = read("data/looks.json"), read("data/looks_split.json")
     squeezes = [
         {**q, "name": NAMES[q["first"]][0], "note": NAMES[q["first"]][1]}
         for q in panels["P4_squeezes"]
@@ -706,6 +926,7 @@ def build() -> None:
     res, curves = baseline(ctx)
     (HERE / "data" / "baseline.json").write_text(json.dumps(res, indent=1) + "\n")
     figs = {
+        "alarms": fig_alarms(looks),
         "counts": fig_counts(results),
         "power": fig_power(results["power_measured"]["numbers"]),
         "worlds": fig_worlds(worlds),
@@ -719,11 +940,17 @@ def build() -> None:
                 "table": old.scale_table(res[w], scale),
             }
     r05, r12 = res["since 2005"], res["since 2012"]
-    what, split = squeeze_tables(squeezes, panels["post_hoc"]["what_the_books_lost"])
+    what, sleeves = squeeze_tables(squeezes, panels["post_hoc"]["what_the_books_lost"])
     fill = {
         **facts(results, panels, controls, lessons),
+        **paid(looks, split),
+        "GATES_TABLE": gates_table(looks),
+        "BOOKS_TABLE": recorded_gates_table(looks),
+        "EXITS_PAIR": exits_table(looks, "pair"),
+        "EXITS_FIVE": exits_table(looks, "five"),
+        "KEPT_TABLE": kept_table(split),
         "SQUEEZE_TABLE": what,
-        "SLEEVE_TABLE": split,
+        "SLEEVE_TABLE": sleeves,
         "YEAR_TABLE": year_table(panels),
         "DOLLAR_TABLE": dollar_table(panels),
         "CONTROL_TABLE": control_table(controls),
@@ -763,7 +990,7 @@ def pictures() -> None:
         )
         page.goto((OUT / "index.html").as_uri())
         page.wait_for_selector("body[data-ready=yes]", timeout=60_000)
-        for name in ("counts", "power", "worlds", "lessons", "signs", "vol10"):
+        for name in ("alarms", "counts", "power", "worlds", "lessons", "signs", "vol10"):  # fmt: skip
             page.locator(f"#{name}").screenshot(path=HERE / "figures" / f"{name}.png")
         browser.close()
 

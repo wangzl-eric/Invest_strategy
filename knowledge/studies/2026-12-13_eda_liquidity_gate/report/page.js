@@ -14,6 +14,7 @@ const hover = {bgcolor: '#fff', bordercolor: '#e7e7e7', font: {color: '#191919',
 async function plot(id, fig, calm = true) {
   const {data, layout} = structuredClone(fig);
   if (narrow() && calm) layout.dragmode = false;  // a finger scrolls the page instead of zooming
+  if (narrow()) for (const a of layout.annotations ?? []) if (a.name === 'when') a.text = a.text.slice(-4);  // the year alone fits a phone
   await Plotly.react(id, data, layout, config);
 }
 
@@ -61,7 +62,7 @@ function signs() {
     shapes, annotations: [tag(0.8, 'out at 0.80'), tag(0.5, 'back under 0.50')],
   }, config);
   const s = SIGNS.spells[gate], out = s.reduce((n, r) => n + r[2], 0);
-  $('signs-note').textContent = `Shaded: the days this gate is out, ${s.length} alarms, ${out} sessions, June 2008 to December 2021. Signals only: nothing here says whether an alarm was right. Drag to zoom, double-click to reset. Under 500 days the closed days show as gaps.`;
+  $('signs-note').textContent = `Shaded: the days this gate is out, ${s.length} alarms, ${out} sessions, June 2008 to December 2021. Drag to zoom, double-click to reset. Under 500 days the closed days show as gaps.`;
 }
 
 // one squeeze, day by day: a calendar axis, a dot on each trading day, nothing drawn across a closed day
@@ -75,21 +76,24 @@ function episode(n) {
   for (const [d, dash] of [[t.first, 'solid'], [t.low, 'dash']]) shapes.push({type: 'line', yref: 'paper', y0: 0, y1: 1, x0: d, x1: d, line: {color: '#191919', width: 1.5, dash}});
   const small = narrow(), dots = t.open.filter(Boolean).length;
   const trace = (k, color, yaxis, name = k) => ({type: 'scatter', mode: 'lines+markers', connectgaps: false, x, y: t.series[k], name, yaxis, line: {color, width: 1.5}, marker: {color, size: len > 80 ? 3 : 5}, hovertemplate: '%{y}'});
-  const data = [...Object.entries(EP.colors).map(([k, c]) => trace(k, c, 'y')), trace('dollar', '#008a17', 'y2', 'broad dollar'), trace('spread', '#ec4647', 'y3', 'Baa spread')];
+  const gates = Object.entries(EP.gates);
+  const away = gates.map(([g, name], i) => ({type: 'scatter', mode: 'lines', connectgaps: false, showlegend: false, x, y: t.out[g].map(v => v ? gates.length - i : null), name, yaxis: 'y4', line: {color: '#191919', width: 8}, hovertemplate: 'in cash'}));
+  const data = [...Object.entries(EP.colors).map(([k, c]) => trace(k, c, 'y')), trace('dollar', '#008a17', 'y2', 'broad dollar'), trace('spread', '#ec4647', 'y3', 'Baa spread'), ...away];
   const room = Math.max(4, Math.floor(($('episode').clientWidth - 80) / 52)), step = Math.max(1, Math.ceil(len / room / 7));
   const ticks = x.filter((d, i) => new Date(d + 'T00:00Z').getUTCDay() === 1 && Math.floor(i / 7) % step === 0);
   const axis = domain => ({gridcolor: '#dfe3e8', zeroline: false, automargin: true, fixedrange: true, domain});
   const head = (y, text) => ({xref: 'paper', yref: 'paper', x: 0, y, xanchor: 'left', yanchor: 'bottom', text, showarrow: false, font: {size: 12, color: '#191919'}});
   const note = (d, text, xanchor) => ({x: d, y: 1, yref: 'paper', yanchor: 'bottom', xanchor, text, showarrow: false, font: {size: 11, color: '#191919'}});
   Plotly.react('episode', data, {
-    template: 'none', height: small ? 620 : 640, margin: {l: 52, r: 14, t: small ? 108 : 78, b: 40}, font, hoverlabel: hover,
+    template: 'none', height: small ? 700 : 720, margin: {l: 52, r: 14, t: small ? 108 : 78, b: 40}, font, hoverlabel: hover,
     paper_bgcolor: '#fff', plot_bgcolor: '#f1f3f6', hovermode: 'x unified', hoversubplots: 'axis', dragmode: small ? false : 'zoom',
     showlegend: true, legend: {orientation: 'h', x: 0, y: 1.04, yanchor: 'bottom', font: {color: '#191919'}},
-    xaxis: {type: 'date', range: [edge(0), mid(len - 1)], showgrid: false, anchor: 'y3', tickvals: ticks, ticktext: ticks.map(d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'})), hoverformat: '%a %-d %b %Y'},
-    yaxis: axis([0.5, 0.95]), yaxis2: axis([0.25, 0.43]), yaxis3: axis([0, 0.18]),
+    xaxis: {type: 'date', range: [edge(0), mid(len - 1)], showgrid: false, anchor: 'y4', tickvals: ticks, ticktext: ticks.map(d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'})), hoverformat: '%a %-d %b %Y'},
+    yaxis: axis([0.57, 0.955]), yaxis2: axis([0.37, 0.51]), yaxis3: axis([0.19, 0.31]),
+    yaxis4: {...axis([0, 0.13]), range: [0.4, gates.length + 0.6], tickvals: gates.map((_, i) => gates.length - i), ticktext: gates.map(([, name]) => name.replace('the ', '')), tickfont: {size: 11, color: '#191919'}},
     shapes, annotations: [
       note(t.first, 'first squeeze day', 'right'), note(t.low, small ? 'lowest close' : 'lowest close of the mix', 'left'),
-      head(0.95, 'total return, first squeeze day = 100'), head(0.43, 'broad dollar, same day = 100'), head(0.18, 'Baa spread over ten-year Treasuries, points'),
+      head(0.955, 'total return, first squeeze day = 100'), head(0.51, 'broad dollar, same day = 100'), head(0.31, 'Baa spread over ten-year Treasuries, points'), head(0.13, 'days each gate kept the book in cash'),
     ],
   }, config);
   $('episode-title').textContent = `${t.name}: ${word(first)} to ${word(first + (len - 1) * DAY)}, ${len} calendar days, ${dots} trading days`;

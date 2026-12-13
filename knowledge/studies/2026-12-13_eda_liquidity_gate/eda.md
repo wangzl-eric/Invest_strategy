@@ -115,9 +115,10 @@ twice, wrongly both times, and stayed silent in the other two squeezes. On the p
    chance ($t$ −1.08), but a gate needs the opposite sign. The clearest case is 21 June 2013: yields had jumped, the mix
    was 19% under its May high, and both gates rang one session before the lowest close. It was the costliest exit of each
    (−5.8% and −4.5%).
-3. **The dollar removes alarms, not the cost.** With nothing else changed, a strong dollar takes the curve's alarms from 65
-   to 28. The ones left are no better: an exit on the pair cost 1.49%, on the curve alone (the rule of IDEA-089) 1.08%, and
-   a year costs about the same.
+3. **Adding the dollar did not make a better gate.** With nothing else changed, a strong dollar takes the curve's alarms
+   from 65 to 28 (what the 65 would have cost was not read; that would be another look). Against the rule of IDEA-089, which
+   waits for two inverted closes, the pair rings about as often (28 against 31), catches the same two runs and costs about
+   the same a year (2.8% against 2.4%).
 4. **Even a timely exit keeps little when the run ends fast.** On 27 February 2020 the pair left one day after the squeeze
    began. The plain core then fell 8.8% and rose 7.7% before the pair came back on 8 April. The gate kept 1.8 points of
    the 8.8; on the trend book 0.3 of 5.2. The all-clear matters as much as the alarm.

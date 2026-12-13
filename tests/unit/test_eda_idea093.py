@@ -753,7 +753,48 @@ def test_step_four_runs_on_made_up_data(monkeypatch, tmp_path):
     assert "word" not in r["gates"]["vix"]  # a reference, not a look
 
 
+def test_the_saved_looks_agree_with_the_ledger_file_and_the_split():
+    """The committed outputs of step 4: one set of numbers, nothing after 2021, and what a timely exit kept is minus
+    what it missed."""
+    import json
+
+    looks = json.loads((FOLDER / "data" / "looks.json").read_text())
+    rows = {r["look_id"]: r for r in json.loads((FOLDER / "p7_looks.json").read_text())}
+    split = json.loads((FOLDER / "data" / "looks_split.json").read_text())
+    assert looks["data_to"] == "2021-12-31" and set(rows) == {"P7-1", "P7-2"}
+    for look_id, gate in {"P7-1": "pair", "P7-2": "five"}.items():
+        g, r = looks["gates"][gate], rows[look_id]
+        assert r["research_clock"] == "2021-12-31"
+        for k in ("slope", "t", "p_value", "n", "ledger_id"):
+            assert g["recorded"][k] == pytest.approx(r[k], abs=1e-7)
+    for gate, g in looks["gates"].items():
+        assert all(a["back"] <= "2021-12-31" for a in g["alarms"])
+        kinds = [a["kind"] for a in g["alarms"]]
+        assert g["label"]["alarms"] == {
+            k: kinds.count(k) for k in ("in time", "late", "false")
+        }
+        mix = g["books"]["mix"]
+        assert mix["break_even_years"] == pytest.approx(
+            mix["payout"] / -mix["premium_a_year"], rel=1e-4
+        )
+        missed = {a["on"]: a["mix_missed"] for a in g["alarms"]}
+        for s in split[gate]:
+            if s["book"] == "mix":
+                assert s["kept"] == pytest.approx(-missed[s["on"]], abs=1e-7)
+
+
 # ------------------------------------------------------------------ the page
+def test_days_in_cash_run_from_the_alarm_to_the_buy_back():
+    import liq_page as page
+
+    win = pd.bdate_range("2020-03-02", periods=10)
+    out = pd.Series(False, index=win)
+    out.iloc[2:5] = out.iloc[8:] = True  # Wednesday 4 to Monday 9; Thursday 12, open
+    days = pd.date_range("2020-03-01", "2020-03-14")
+    got = pd.Series(page.days_out(out, days), index=days)
+    assert [d.day for d in days[got == 1]] == [5, 6, 7, 8, 9, 13]
+
+
 def test_quiet_funds_share_of_the_loss_and_of_the_holdings():
     """Credit took 6 of the 8 points the mix lost; TIPS and credit were 40% of the book and 5 of its 6 points."""
     import liq_page as page
