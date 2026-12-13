@@ -3,8 +3,9 @@
 
 Written and tested on made-up data before any return after an alarm was read. It runs only on the lead's word:
 
-    python liq_looks.py "<the lead's words, with the date>"     # once: two ledger rows
+    python liq_looks.py "<the lead's words, with the date>"     # once: two ledger rows (done 2026-12-13, rows 57 and 58)
     python liq_looks.py show                                     # the same tables again, nothing recorded
+    python liq_looks.py split                                    # added after the looks: what each timely exit kept
 
 One look is one ledger row (`run_look`, data to 2021-12-31, run once). It has three readings, and the conclusion uses
 the weakest: the recorded t, the squeezes caught in time against the same alarms on random dates, and the mean payoff
@@ -195,6 +196,40 @@ def per_alarm(
     return rows
 
 
+def kept(out: pd.Series, falls: list, books: dict[str, pd.Series]) -> list[dict]:
+    """Added after the looks, to read them: what each alarm that met a squeeze did for each book, before cost. ``fell``
+    is the loss from the exit to the book's low, ``rose`` the way back from that low to the buy-back, ``kept`` both
+    together (minus what was missed), ``before`` the move from the first squeeze day's close to the exit.
+    """
+    days = out.index
+    rows = []
+    for a in sq.judge(out, falls).itertuples():
+        if a.squeeze < 0:
+            continue
+        first = falls[a.squeeze].first
+        back = a.off if a.off >= 0 else len(days) - 2
+        for k, r in books.items():
+            r = r.reindex(days)
+            away = (1 + r.iloc[a.on + 1 : back + 1]).cumprod()
+            if not len(away) or away.isna().any():
+                continue
+            low = min(1.0, float(away.min()))
+            rows.append(
+                {
+                    "on": str(days[a.on].date()),
+                    "back": str(days[back].date()),
+                    "kind": a.kind,
+                    "squeeze": str(days[first].date()),
+                    "book": k,
+                    "before": float((1 + r.iloc[first + 1 : a.on + 1]).prod() - 1),
+                    "fell": low - 1,
+                    "rose": float(away.iloc[-1]) / low - 1,
+                    "kept": 1 - float(away.iloc[-1]),
+                }
+            )
+    return rows
+
+
 def day_by_day(out: pd.Series, book: pd.Series) -> dict[str, float]:
     """Mean next-session return of the book while the gate is out and while it is in, outside the known squeezes."""
     nxt = book.reindex(out.index).shift(-1)[~known_rows(out.index)].dropna()
@@ -243,8 +278,8 @@ def score(out: pd.Series, without_known: bool = True) -> pd.Series:
     return s.mask(known_rows(out.index)) if without_known else s
 
 
-def measure(ctx) -> tuple[dict, pd.Series]:
-    """Every table of step 4 except the recorded statistic, and the daily return of the mix the looks read."""
+def read_books(ctx) -> tuple[dict, dict, pd.Series]:
+    """Daily open-to-open returns and weights of the mix and the two recorded books, and each ETF's measured cost."""
     import checks as ck
 
     from alpha_research.backtests.costs.screen_costs import etf_costs
@@ -261,6 +296,14 @@ def measure(ctx) -> tuple[dict, pd.Series]:
         etf_costs(names, capital=100_000, floor_bps=2.0, missing_bps=5.0)[0]
     )
     books = {k: held(w, moves).loc[win[0] :] for k, w in weights.items()}
+    return books, weights, cost
+
+
+def measure(ctx) -> tuple[dict, pd.Series]:
+    """Every table of step 4 except the recorded statistic, and the daily return of the mix the looks read."""
+    import checks as ck
+
+    books, weights, cost = read_books(ctx)
     falls = ck.falls(ctx)
     gates = {}
     for gate in (
@@ -319,6 +362,18 @@ def clean(x):
     return x
 
 
+def split() -> None:
+    """What the timely and late exits kept, gate by gate. Reads no day that the recorded looks did not."""
+    import checks as ck
+
+    ctx = ck.build_context()
+    books, falls = read_books(ctx)[0], ck.falls(ctx)
+    res = {g: kept(ctx.gates[g].astype(bool), falls, books) for g in ctx.gates}
+    path = HERE / "data" / "looks_split.json"
+    path.write_text(json.dumps(clean(res), indent=1) + "\n")
+    print(pd.concat({g: pd.DataFrame(r) for g, r in res.items()}).round(4).to_string())
+
+
 def main(words: str) -> None:
     """With the lead's words: run and record the two looks, once. With ``show``: rebuild the tables and check that the
     statistic still equals the recorded one."""
@@ -358,8 +413,9 @@ def main(words: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or (len(sys.argv[1]) < 10 and sys.argv[1] != "show"):
+    said = sys.argv[1] if len(sys.argv) == 2 else ""
+    if len(said) < 10 and said not in ("show", "split"):
         sys.exit(
             "Step 4 needs the lead's word (plan, stop 2). Usage: python liq_looks.py \"<the lead's words, date>\""
         )
-    main(sys.argv[1])
+    split() if said == "split" else main(said)

@@ -629,6 +629,31 @@ def test_one_row_per_alarm_with_its_word_and_its_payoffs():
     assert rows[1]["late_after_3x_cost"] == pytest.approx(1 - 1.01**2 - 6 * 5 / 1e4)
 
 
+def test_what_a_timely_exit_kept():
+    """Out at the close of row 5, back at the close of row 11. The book fell 2% a day for four days and rose 1% a day
+    for two, so the exit kept the fall less the way back."""
+    import liq_looks as lk
+
+    days = pd.bdate_range("2012-01-02", periods=40)
+    out = pd.Series(False, index=days)
+    out.iloc[5:11] = out.iloc[25:27] = True
+    book = pd.Series(0.0, index=days)
+    book.iloc[4:6], book.iloc[6:10], book.iloc[10:12] = -0.01, -0.02, 0.01
+    later = book.copy()
+    later.iloc[:20] = np.nan
+    fall = sq.Fall(first=3, last=6, low=9, depth=0.1, in_time=np.arange(3, 8))
+    rows = lk.kept(out, [fall], {"mix": book, "later": later})
+    assert (
+        len(rows) == 1
+    )  # the false alarm has no row, and the second book did not exist yet
+    r = rows[0]
+    assert (r["kind"], r["on"], r["back"]) == ("in time", str(days[5].date()), str(days[11].date()))  # fmt: skip
+    assert r["before"] == pytest.approx(0.99**2 - 1)
+    assert r["fell"] == pytest.approx(0.98**4 - 1)
+    assert r["rose"] == pytest.approx(1.01**2 - 1)
+    assert r["kept"] == pytest.approx(1 - 0.98**4 * 1.01**2)
+
+
 def test_the_days_out_and_in_explain_the_slope():
     """The look's slope is the mean of the days in minus the mean of the days out."""
     import liq_looks as lk

@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | active | 2025-09-30 | [eda.md](2026-12-13_eda_liquidity_gate/eda.md) | [IDEA-093](../reports/IDEAS.md#idea-093) |
+| [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_liquidity_gate/eda.md) | [IDEA-093](../reports/IDEAS.md#idea-093) |
 | [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
@@ -53,11 +53,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: the whole base book steps out when everyone needs dollars at once
 
-`2026-12-13_eda_liquidity_gate` · active · data to 2025-09-30
+`2026-12-13_eda_liquidity_gate` · complete · data to 2025-09-30
 
 - **Question**: Do several signs of a run for dollars, read together, see a squeeze in time, and can the unseen years tell that from luck?
-- **Verdict**: —
-- **Next step**: stop 2 of the plan: the lead reads eda_ml.md and controls.md and decides whether P7-1 and P7-2 are run (two ledger rows, data to 2021-12-31); the recommendation follows by the rule of plan section 6. No final run is proposed: its pass probability is 0.08, under the line of 0.10
+- **Verdict**: close — too few squeezes to prove any gate (4 from 2008 to 2021, 3.8 expected by accident; 3 from 2022 to 2025-09; pass probability of a final run 0.08, line 0.10), and the owner's pair cost more than it paid: 28 alarms, 3 in time (all in autumn 2008 and March 2020), 1 late, 24 false; outside those two runs an exit lost 1.49% of the mix after 3x cost, 2.76% a year against 10.9% gained in a run; the five signs 4 alarms, 2 in time in the same two runs, none outside; two looks spent (ledger 57 and 58: t -1.08 and -1.48); the tree model failed its planted test (12 of 100, line 50)
+- **Next step**: the lead decides on eda.md section 8 (DX54): recommendation close, no trial and no final run; the other choice is to keep the five signs as a warning light without a trading rule
 
 | Input | From | Check |
 |---|---|---|

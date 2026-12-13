@@ -1,37 +1,47 @@
 # EDA — IDEA-093 gate the whole base book when everyone needs dollars at once
 
-*2026-12-13 · researcher etf-pairs-rv, goal G131, theme liquidity-gate · steps 1 to 3 of the plan's four; it waits for
-the lead at stop 2 · data of the seen years, 2008 to 2021; from 2022 to 2025-09-30 and from 1993 to 2007 only the number
-of squeezes was read · plan: [eda_plan.md](eda_plan.md), committed before any data (2db358b8, changed once before the data
-in 3711ce4f) · interactive page: [report/index.html](report/index.html) (download it to open) · tree model:
-[eda_ml.md](eda_ml.md), [controls.md](controls.md) · code: [checks.py](checks.py), [liq_rules.py](liq_rules.py),
+*2026-12-13 · researcher etf-pairs-rv, goal G131, theme liquidity-gate · all four steps done; my recommendation is
+`close` and the lead decides (section 8) · data of the seen years, 2008 to 2021; from 2022 to 2025-09-30 and from 1993 to
+2007 only the number of squeezes was read · plan: [eda_plan.md](eda_plan.md), committed before any data (2db358b8, changed
+once before the data in 3711ce4f) · interactive page: [report/index.html](report/index.html) (download it to open) · tree
+model: [eda_ml.md](eda_ml.md), [controls.md](controls.md) · code: [checks.py](checks.py), [liq_rules.py](liq_rules.py),
 [liq_inputs.py](liq_inputs.py), [liq_panels.py](liq_panels.py), [liq_model.py](liq_model.py), [liq_looks.py](liq_looks.py)*
 
 ## Summary
 
 ### Conclusion
 
-**There are too few squeezes to prove any gate.** Under the definition I fixed before opening the data, 2008 to 2021
-holds 4 squeezes and 2022 to 2025 holds 3. A final run on those 3 would pass 8% of the time for the owner's pair (VIX
-curve inverted and a strong dollar) if it works as well as I expect. The line is 10%. I advise against that run.
+**There are too few squeezes to prove any gate: 4 from 2008 to 2021 and 3 from 2022 to 2025.** A final run on those last 3
+would pass 8% of the time for the owner's pair (VIX curve inverted and a strong dollar) if it works as well as I expected
+before I counted. The line is 10%. I advise against that run.
 
-How sure: the counts are exact for this definition. The 8% rests on my prior that a good gate sees 40% of squeezes in
-time; at 60% it would be 22%. **No return after an alarm has been read,** so nothing here says whether the alarms were
-right.
+**In the years we have seen, the pair rang falsely most of the time and cost more than it paid.** It stepped out 28 times:
+3 in time, 1 late, 24 false. The three timely exits are autumn 2008 and March 2020, the two runs we knew before the plan.
+The other exits cost the yardstick mix 2.8% a year. A run paid 10.9%. So the pair needs a run every four years to pay for
+itself, and we had two in fourteen.
+
+**My recommendation is `close`,** by the rule the plan fixed before the data. The lead decides.
+
+How sure: counts and payoffs are exact for this definition. The verdict on the pair rests on 24 exits outside the two
+known runs. The verdict on the five signs rests on only 2, so read it as "no support", not as "proved useless". The 8%
+rests on my prior that a good gate sees 40% of squeezes in time; at 60% it would be 22%.
 
 ### When each number was made
 
 | what | kind | made on | data to |
 |---|---|---|---|
 | Squeezes, readings, alarms, panels, controls: [eda_results.json](eda_results.json), [panels.json](data/panels.json), [controls.json](data/controls.json) | new analysis | 2026-12-13 | 2021-12-31; counts of squeezes alone for 1993 to 2007 and 2022-01 to 2025-09 |
+| What every alarm paid, and the two recorded statistics: [looks.json](data/looks.json), [p7_looks.json](p7_looks.json) | new analysis, two counted looks (signal ledger rows 57 and 58), run once on the lead's word | 2026-12-13 16:47 SGT | 2021-12-31 |
+| What a timely exit kept: [looks_split.json](data/looks_split.json) | new analysis, added after the looks to read them | 2026-12-13 | 2021-12-31 |
 | Plain core: the base book without its trend gate, ungated arm of `cond_thresh_disp_gate_track_a_rp` | re-read of a recorded test's saved weights and returns, no new backtest | test of 2026-11-07 | used to 2021-12-31 |
 | Trend book `rp_trend_book_v1`, run `d8cba4eb` | re-read of a recorded run, no new backtest | run of 2026-11-04 | used to 2021-12-31 |
 | 60/40 and SPY | computed from adjusted closes in the lake | 2026-12-13 | used to 2021-12-31 |
-| What followed the alarms; the gated book's own curve | **not run.** The first is step 4 of the plan and needs the lead's word; the second comes with a recorded test | | |
+| A backtest of the gated book | **not run.** It comes only with a recorded test, and none is proposed | | |
 
 **Assumptions.** A decision is made at a close, sees ETF bars to that close and FRED values to the day before, and trades
-at the next open. Returns are over cash (3-month Treasury bill). The two recorded books are net of IBKR Tiered commission
-and 5 bp of slippage, monthly. The 60/40 is reset monthly at 5 bp on what it trades; SPY is buy and hold without cost.
+at the next open. Returns are over cash (3-month Treasury bill). An exit sells the whole book and buys it back; it pays
+three times each ETF's measured cost, as the plan asks. The two recorded books are net of IBKR Tiered commission and 5 bp
+of slippage, monthly. The 60/40 is reset monthly at 5 bp on what it trades; SPY is buy and hold without cost.
 
 ### What the rule is
 
@@ -48,32 +58,74 @@ five sleeves (stocks, Treasuries, TIPS, credit, commodities) at equal risk, 17 E
 cash was wanted; the spread separates a need for cash from a plain rise in yields. Five thermometers that agree are
 rarely all wrong, but they also agree rarely.
 
-### Key evidence
+### Key evidence 1: too few squeezes
 
 | question | number | compare with | what it means |
 |---|---|---|---|
 | How many squeezes were there? | **4** from 2008 to 2021, **3** from 2022, **1** from 1993 to 2007 | calm made-up markets give 3.8, 1.0 and 2.9 by accident | In the seen years the count is no higher than bad luck. |
 | How many look like a run? | **2**: autumn 2008 (18 squeeze days) and March 2020 (9) | 70% of accidental squeezes have 1 or 2 days; 5% of 14-year histories contain one of 9 or more | The other two (November 2014, January 2018) look like bad fortnights. The two that accident hardly explains are those we already knew. |
-| Does the dollar remove alarms? | the curve's alarms fall from **65 to 28** (−57%) when a strong dollar is added and nothing else changes | 40 to 17 (−57%) if two closes in a row are asked for | Half of the owner's idea holds. Two alarms a year remain. Whether it dropped the right ones is step 4. |
-| How many of those alarms can be right? | **18 of 28** came in years without any squeeze | 20 of 31 for the rule of IDEA-089, 2 of 4 for the five signs | Yearly counts only; the match by day is step 4. |
-| Can a tree model learn the pattern? | it finds a planted pattern in **12 of 100** made-up worlds | the plan's line was 50; where there is nothing to find it claims a pattern in 8 of 100 | No. The model stops and look P7-3 is not run. A gate that was told the pattern finds it in 79, so the test was fair. |
 | Would a final run tell skill from luck? | **0.08** for the pair, which must catch 3 of 3 | line 0.10 | No. |
+| Can a tree model learn the pattern? | it finds a planted pattern in **12 of 100** made-up worlds | the plan's line was 50; where there is nothing to find it claims a pattern in 8 of 100 | No. The model stopped and look P7-3 was not run. A gate that was told the pattern finds it in 79, so the test was fair. |
 
 ![Squeezes counted in each period against what calm markets give by accident](figures/counts.png)
 
 *Number of squeezes. Blue: counted. Grey: calm made-up markets with the correlations and tails of 2008 to 2021, average
 and the middle 80% of 1,000 histories.*
 
+### Key evidence 2: what every alarm paid
+
+![What each exit paid on the mix, for the pair, the five signs and the VIX curve alone](figures/alarms.png)
+
+*One dot per exit, 2008 to 2021: what stepping out of the mix gained or lost against staying in, after three times the
+measured cost. Blue circle: in time. Orange diamond: late. Grey: false. Bands: the two runs known before the plan; dotted
+lines: the two short squeezes.*
+
+| 2008 to 2021 | owner's pair | five signs | VIX curve alone, for reference |
+|---|---|---|---|
+| alarms | 28 | 4 | 31 |
+| in time / late / false | **3 / 1 / 24** | 2 / 0 / 2 | 2 / 1 / 28 |
+| false alarms a year | **1.8** | 0.15 | 2.1 |
+| squeezes caught in time, of all 4 | 2 | 2 | 2 |
+| squeezes caught in time, of the 2 we did not know | **0** | 0 | 0 |
+| **the mix at 10% volatility, after 3× cost** | | | |
+| average exit outside the two known runs | **−1.49%**, 5 of 24 gained | −2.88%, 0 of 2 gained | −1.08%, 6 of 29 gained |
+| cost a year outside the two known runs | **2.76%** | 0.45% | 2.42% |
+| gained in a known run, average of the two | 10.9% | 9.4% | 10.7% |
+| pays for itself with one run every | **4.0 years** | 21 years | 4.4 years |
+| all exits added up, both runs included | **−13.9%** | +13.1% | −9.8% |
+| **plain core, about 3% volatility, from 2012** | | | |
+| cost a year, gained in March 2020, all exits added up | 0.70%, 1.7%, −5.0% | 0.15%, 1.3%, −0.1% | 0.59%, 2.8%, −2.8% |
+| **trend book, about 3% volatility** | | | |
+| cost a year, gained in a known run, all exits added up | 0.36%, 0.5%, −3.7% | 0.03%, 0.5%, +0.7% | 0.29%, 0.5%, −2.8% |
+
+*How to read it:* a gate is insurance. What it costs in years without a run is the premium, what it saves in a run is the
+payout, and 10.9% over 2.76% a year gives 4.0 years. At the measured cost itself the pair costs 2.2% a year and needs a
+run every 5.1 years; all its exits together still lose 6.1%. The verdict does not hang on the cost.
+
+**The five signs look good and are no evidence.** Two of their four alarms were right, and the same alarms on random dates
+catch two squeezes in 1 of 80 cases. But I chose these signs knowing 2008 and 2020. Outside those two runs they rang
+twice, wrongly both times, and stayed silent in the other two squeezes. On the plain core their exits add up to zero.
+
 ### What we learned
 
 1. **Count first.** Two real runs in fourteen years mean that no rule for them can be proved on our data, however good the
    rule is. This holds for the VIX curve, the pair, the five signs and the trees.
-2. **The pair filters better than the curve alone, from a poor start.** Halving 65 alarms leaves 28, for two runs.
-3. **A tree model is the wrong tool for a handful of events.** On random inputs it scores an AUC of 0.95 in sample and
+2. **The alarm comes when risk is paid best.** Outside the two known runs the mix earned 7.7 bp a day over cash while the
+   pair was out and 3.6 bp while it was in. The gate sells after a fall and buys back after the rebound. The gap may be
+   chance ($t$ −1.08), but a gate needs the opposite sign. The clearest case is 21 June 2013: yields had jumped, the mix
+   was 19% under its May high, and both gates rang one session before the lowest close. It was the costliest exit of each
+   (−5.8% and −4.5%).
+3. **The dollar removes alarms, not the cost.** With nothing else changed, a strong dollar takes the curve's alarms from 65
+   to 28. The ones left are no better: an exit on the pair cost 1.49%, on the curve alone (the rule of IDEA-089) 1.08%, and
+   a year costs about the same.
+4. **Even a timely exit keeps little when the run ends fast.** On 27 February 2020 the pair left one day after the squeeze
+   began. The plain core then fell 8.8% and rose 7.7% before the pair came back on 8 April. The gate kept 1.8 points of
+   the 8.8; on the trend book 0.3 of 5.2. The all-clear matters as much as the alarm.
+5. **A warning light has the same problem.** If nobody acts on it, it changes nothing. If somebody does, it is the gate
+   measured here.
+6. **A tree model is the wrong tool for a handful of events.** On random inputs it scores an AUC of 0.95 in sample and
    0.48 out of fold: with 30 squeeze days among 3,408 it can always fit something. With made-up squeezes it starts to find
    a strong pattern somewhere between 8 and 16 examples. We have 4.
-4. **Such a gate can only be judged as insurance,** by what it costs a year against what it pays in a run. That needs the
-   alarms' payoffs, which are step 4.
 
 ### Other patterns seen (observed, not tested)
 
@@ -84,7 +136,7 @@ and the middle 80% of 1,000 histories.*
 - **Treasuries held in three of the four squeezes.** A gate on the whole book sells them too. That costs little: in March
   2020 they added 1.2 points to the mix while the other four sleeves took 50.
 - **The two short squeezes began in a calm market,** with the VIX at 12.2 and 11.6. A gate that waits for a frightened
-  market comes late there by design.
+  market comes late there by design. In 2018 the pair rang on the day of the low.
 - **A rate shock is another problem.** When yields jump, the five signs read a little lower than on other days (0.44
   against 0.47) and no squeeze began there. The pair hardly overlaps with the real-yield gate of IDEA-092 (correlation
   0.06).
@@ -95,14 +147,12 @@ and the middle 80% of 1,000 histories.*
 
 ### What happens next
 
-1. **No final run on 2022 to 2025.** Its chance is under the line and a failed run would teach us nothing. The unseen years
+1. **The lead decides: close the card, or keep the five signs as a warning light.** I recommend closing. The light would
+   have rung four times in 13.6 years. It would need the dollar index built from same-day exchange rates, which the lake
+   does not hold, and a written rule for what to do when it rings.
+2. **No final run on 2022 to 2025.** Its chance is under the line and a failed run would teach us nothing. The unseen years
    stay unseen for an idea that can use them.
-2. **My proposal to the lead: run P7-1 and P7-2 once each, on data to 2021-12-31.** They answer the owner's question
-   directly: how many alarms came in time, how many were false, and what stepping out cost a year. The price is two ledger
-   rows in the `defensive_vol` family. They cannot lead to a trial, and the word for P7-2 is already known (section 2).
-   The code is written and tested on made-up data ([liq_looks.py](liq_looks.py)).
-3. **Then close the card or keep the signs as a warning light,** by the rule of plan §6, which was written before the data.
-4. **An alternative that needs no alarm, for the base book's design and not for this card:** size credit and TIPS by what
+3. **An alternative that needs no alarm, for the base book's design and not for this card:** size credit and TIPS by what
    they lose in a squeeze instead of by their everyday volatility. That gives up part of their premium in calm years. It
    was seen on four known episodes, so it needs its own plan.
 
@@ -119,7 +169,8 @@ options and currencies and within days in the bond funds (trace), and all sleeve
   in three of four (price impact 1.39 times at the median, under the 1.5 the plan expected).
 - **Trace: the signs are separate** (mean rank correlation 0.22) **and their agreement is rare** (four alarms in 13.6
   years). Adding the dollar to the curve removes more than half of its alarms, and two a year are left.
-- **Returns: not read.** The three looks are step 4.
+- **Returns: refuted.** The mix did not earn less after an alarm. Outside the two known runs it earned about twice as much
+  a day while the pair was out, and the 24 exits lost 1.49% each (standard error 0.34%).
 
 **The thesis, corrected.** "Everything is sold for dollars" is too strong over two weeks. IEF rose over the first ten
 sessions in three of the four squeezes. What fell together was everything that carries credit, inflation or growth risk.
@@ -280,9 +331,9 @@ goal G114.
 
 | condition (thesis) | proxy | what the data shows |
 |---|---|---|
-| Yields jump and nobody has to sell | `rates_rising` | Confirmed on the signal side: the average reading is 0.44 there and 0.47 elsewhere. No squeeze began in such a spell. The gate will not protect against a 2013 or a 2022. |
-| The central bank ends the run while the gate is out | `qe_expanding` | The pair returns after 13 sessions at the median and 47 at the longest, the five signs after 14 and 39. Half of the pair's buy-backs came while the Fed was expanding (45% of all sessions). What was missed is step 4. |
-| A squeeze starts in a calm market | `low_vol` | Two of four began with the VIX under 15. |
+| Yields jump and nobody has to sell | `rates_rising` | Confirmed, and worse than expected. The average reading is 0.44 there and 0.47 elsewhere, and no squeeze began in such a spell. In 2013 both gates stayed in while the mix fell 19% and rang one session before the lowest close. The gate will not protect against a 2013 or a 2022. |
+| The central bank ends the run while the gate is out | `qe_expanding` | The pair returns after 13 sessions at the median and 47 at the longest, the five signs after 14 and 39. Half of the pair's buy-backs came while the Fed was expanding (45% of all sessions). Confirmed in March 2020: after the pair left, the plain core fell 8.8% and then rose 7.7% before it came back, so 1.8 points were kept. On the trend book it was 0.3 of 5.2. |
+| A squeeze starts in a calm market | `low_vol` | Confirmed. Two of four began with the VIX under 15, and no gate left those two in time. |
 | The shock starts in the US and the dollar falls | none in the repo; the sign of the dollar itself | Two episodes of this kind, 2008 and 2013. The gate would stay in. |
 
 **One more, found here: the dollar index is late.** The Fed publishes each week's daily values on the next Monday. Read on
@@ -292,8 +343,9 @@ compute the index from daily rates of all its currencies, which the lake does no
 
 ## 5. Spec choices
 
-None proposed. A spec needs a gate that *holds* and a pass probability of 0.10 (plan §6). The pair reaches 0.08, the five
-signs will read *refuted*, and the tree model failed its controls. Facts for anyone who builds such a gate later:
+None proposed. A spec needs a gate that *holds* and a pass probability of 0.10 (plan §6). The pair and the five signs read
+*refuted*, the pair's probability is 0.08, and the tree model failed its controls. Facts for anyone who builds such a gate
+later:
 
 - **Cost of one round trip of the whole book:** 13.5 bp for the mix at measured costs and 40 bp at three times that; 3.7 and
   11 bp for the plain core, which holds 1.0 times gross.
@@ -318,19 +370,48 @@ squeezes come in whole numbers.*
 
 ## 7. Predictive looks
 
-Predictive looks: 0
+Predictive looks: 2
 
-None was run. P7-1 (the pair) and P7-2 (the five signs) wait for the lead's word at stop 2. What P7-1 can tell is limited:
-outside the two known squeezes only two are left, so it reads *holds* only if the pair caught both in time. A gate that
-catches 40% does that about one time in six, a gate that knows nothing one time in 25 (the plan guessed five squeezes and
-one time in three). P7-3 (the tree model) will not
-be run: the model failed its planted test ([controls.md](controls.md)).
+Run once each on the lead's word of 2026-12-13: "跑，两个都看（P7-1 主人的组合，P7-2 五个信号），只读到 2021-12-31，
+各记一行账，不是试验" (run both, read to 2021-12-31 only, one ledger row each, not a trial).
+P7-3 (the tree model) was not run: the model failed its planted test ([controls.md](controls.md)).
+
+The question of both: does the mix earn less over cash on the sessions the gate is out than on those it is in? The slope is
+a day in minus a day out, so a useful gate has a positive one. The two known runs are left out of every reading; the
+column with them is for information only.
+
+| look | slope, bp a day | $t$ | one-sided $p$ | adjusted $p$ in `defensive_vol` | sessions | ledger row | with the two known runs |
+|---|---|---|---|---|---|---|---|
+| P7-1, the owner's pair | −4.1 | −1.08 | 0.86 | 0.86 (8 specs) | 3,261, out on 329 | 57 | +2.6, $t$ 0.51 |
+| P7-2, the five signs | −28.5 | −1.48 | 0.93 | 0.93 (9 specs) | 3,261, out on 15 | 58 | +24.1, $t$ 1.42 |
+
+| reading (plan §4) | the owner's pair | the five signs |
+|---|---|---|
+| 1. recorded statistic: $p$ ≤ 0.10? | no, the slope is negative | no, the slope is negative |
+| 2. squeezes caught in time against random dates | 0 of 2, random dates catch 0.32 | 0 of 2, random dates catch 0.06 |
+| 3. average payoff after 3× cost above zero? | −1.49% | −2.88% |
+| **word** | **refuted** | **refuted** |
+
+Reading 2 alone would settle nothing. A gate that catches 40% of squeezes shows 0 of 2 in 36% of cases. The pair is
+refuted by readings 1 and 3. For the five signs all three rest on two alarms and 15 sessions.
+
+*Intuition:* $t$ measures how far the gap between days out and days in stands from zero, in units of its own noise. At
+−1.08 the sign is wrong and the size is ordinary noise.
 
 ## 8. Conclusion
 
-Not concluded. The plan stops here until the lead has read [eda_ml.md](eda_ml.md) and [controls.md](controls.md). The
-recommendation follows from the looks by the rule of plan §6. `spec` is already out of reach for all three gates; what is
-left to decide is whether to close the card or to keep the signs as a warning light.
+Recommendation: close
+Reason: The signs do rise together in a run (both gates left in autumn 2008 and March 2020), but the return link fails: outside those two known runs the pair's 24 exits lost 1.49% each after cost, the mix earned 7.7 bp a day while it was out against 3.6 while it was in, neither gate caught either of the other two squeezes, so both read refuted and the plan's rule gives close; and 4 squeezes in the seen years and 3 in the unseen ones are too few to prove any gate (pass probability 0.08, line 0.10).
+Concluded: 2026-12-13
+
+**The other choice, a warning light.** By the plan's rule it would need a gate that is neither refuted nor provable, and
+there is none. The case for it: the five signs rang only four times, twice in a real run, and one run in 21 years would pay
+for them on the mix. The case against it: I chose them knowing both runs, they have no hit outside them, and on the plain
+core their exits add up to zero.
+
+**What would change this.** Time: with five squeezes to judge on, the pair's chance rises to 0.12, and at the rate of the
+seen years that takes 17 years. A gate whose all-clear comes within days of the central bank's action would be another idea
+with its own card. Another threshold on the same signs is not a new idea and is not to be tried.
 
 ## 9. Departures from the plan
 
@@ -352,3 +433,11 @@ left to decide is whether to close the card or to keep the signs as a warning li
 - **Added after the first results,** all descriptive: how long accidental squeezes last, the dollar's effect with one change
   at a time, what the recorded books lost in the four squeezes and in which sleeves, the five signs' chance with few alarms, and the planted
   test with more squeezes and with a gate that was told the pattern.
+- **Step 4's code grew before it ran** (36f0017f): one row per alarm, the mix's days out against its days in, and the rule
+  of plan §6 in code. The plan does not say on which squeezes the "best gate" is chosen. I took those outside the two
+  known runs; the rule then names the five signs (0 and 0 caught, fewer false alarms). Nothing depends on it, because
+  every gate is refuted.
+- **Added after the looks:** what each timely exit kept (`python liq_looks.py split`). It splits payoffs already read and
+  reads no new day.
+- **The looks were recomputed by a second path:** percentiles by brute force, prices from adjusted opens, one explicit loop
+  per exit, and statsmodels for the two $t$ values. All 32 payoffs and both statistics agree (largest difference 5e-9).
