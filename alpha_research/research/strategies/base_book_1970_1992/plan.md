@@ -103,7 +103,10 @@ each reading is pulled toward the group's average. The lightest one always reads
   counted from 29.
 - *A new freeze would be harder to defend now.* I know from Hurst, Ooi and Pedersen that the trend did best in these very
   years, and this change gives the trend more money. And since the freeze another study here has read the Treasury's returns
-  of 1963 to 2002 (IDEA-092). I have not read its result.
+  of 1963 to 2002 (IDEA-092): its code kept those years shut until commit 86e0398e was filled in, and it looked at 11:05
+  SGT, a minute after the push. I have not read what that look found. When I checked the order of the two I printed, by
+  mistake, that study's descriptive checks. Their numbers start in 2003; for the years before they give only the dates the
+  series cover.
 - *`base_book_v1` uses the same estimator,* so the frozen design does test our book as it stands.
 
 **Timing.** Decided on the close of the month's last Friday, traded at the close a week later, earning from the week after
