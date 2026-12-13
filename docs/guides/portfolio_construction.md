@@ -1,9 +1,9 @@
 # Portfolio construction: what we use, how it works, what is open
 
-Status as of 2026-11-04. This guide covers how signals become a book of target weights, and how a
-book becomes orders. It sorts what is **adopted** (in code and used by a recorded result) from what
-is **in code but unused** and what is **planned** (WP-5.1, in progress). Each technique links to its
-code, and the last section lists questions for finer studies.
+Status as of 2026-11-04; sections 6 to 8 updated 2026-12-13 (the WP-5.1 allocator is in use). This
+guide covers how signals become a book of target weights, and how a book becomes orders. It sorts
+what is **adopted** (in code and used by a recorded result) from what is **in code but unused**.
+Each technique links to its code, and the last section lists questions for finer studies.
 
 Related: `docs/guides/strategy_pool_workflow.md` (the review path),
 `docs/guides/backtest_output_reference.md` (review artifacts), `EXECUTION_PLAN.md` §4 Phase 5.
@@ -175,15 +175,15 @@ fills at the next open, daily check, no-trade band on.
 
 ---
 
-## 6. Risk limits (owner-only, defined but not enforced yet)
+## 6. Risk limits (owner-only)
 
 `factory_config.yaml` → `risk_limits`:
 
 | Limit | Value | Enforced today? |
 |---|---|---|
-| `max_gross_leverage` | 1.5 | yes, as a hard cap in `scale_to_portfolio_vol` |
-| `max_risk_contribution` (per strategy) | 0.40 | no; needs the cross-strategy allocator (WP-5.1) |
-| `drawdown_tiers` | −10% → halve gross; −20% → flatten and review | no (WP-5.1 / WP-5.2) |
+| `max_gross_leverage` | 1.5 | yes, as a hard cap in `scale_to_portfolio_vol` and in the allocator (§8) |
+| `max_risk_contribution` (per strategy) | 0.40 | in allocator books (§8): per sleeve, before the gate |
+| `drawdown_tiers` | −10% → halve gross; −20% → flatten and review | in allocator books (§8), on the book's simulated value; live orders wait for WP-5.2 |
 | `strategy_drawdown_review` | −15% | no |
 | `capital_ramp` | 25% → 50% → 100% | no (Phase 6.3) |
 
@@ -197,26 +197,43 @@ These are encoded in `execution/risk.py` (WP-5.2), never in memory or a strategy
 |---|---|---|
 | `portfolio/optimizer.py` | CVXPY mean-variance with risk aversion, L1 turnover penalty, weight bounds, gross target | needs expected returns; no signal has a reliable one yet |
 | `portfolio/blend.py` | z-score blend of per-asset signal scores (single date) | superseded by `combine.py` (time series, no look-ahead) |
-| `portfolio/risk.py` | sample and **Ledoit-Wolf** covariance; single-period stress P&L | `construct.py` uses its own sample covariance; WP-5.1 is meant to move to Ledoit-Wolf |
+| `portfolio/risk.py` | sample and **Ledoit-Wolf** covariance; single-period stress P&L | `construct.py` uses its own sample covariance; the allocator (§8) calls the same Ledoit-Wolf estimator itself |
 | `portfolio/risk_analytics.py`, `advanced_analytics.py` | VaR/CVaR and account-level analytics | serve the dashboard, not research |
 
 ---
 
-## 8. Planned: the WP-5.1 allocator (in progress since 2026-11-04, decision DX9)
+## 8. The cross-sleeve allocator (WP-5.1, adopted 2026-11-04, decision DX9)
 
-Spec (`EXECUTION_PLAN.md` Phase 5): `alpha_research/portfolio/allocator.py`, a **cross-sleeve**
-allocator:
+Code: `alpha_research/portfolio/allocator.py`, called by `backtests/runners/allocator_book.py`. A
+**sleeve** is a set of unit weights, today one asset class. Once a month, on data up to the close:
 
-- **ERC** (equal risk contribution) across sleeves, on a **Ledoit-Wolf** covariance: solve for
-  $w$ such that $w_j (\Sigma w)_j = \frac{1}{J}\, w^\top \Sigma w$ for every sleeve $j$;
-- a portfolio vol target of 10%, risk contribution ≤ 40% per sleeve, gross ≤ 1.5×;
-- drawdown tiers from `risk_limits`;
-- netting of sleeve targets into one book, then integer sizing (§5);
-- a portfolio replay against a vol-matched 60/40, plus a correlation-matrix artifact.
+1. inside a sleeve, equal risk per ETF: weight proportional to $1/\sigma$ over 63 days;
+2. across sleeves, **ERC** (equal risk contribution) on a **Ledoit-Wolf** covariance of the
+   sleeves' returns over 252 days: solve for $w$ such that
+   $w_j (\Sigma w)_j = \frac{1}{J} w^\top \Sigma w$ for every sleeve $j$, each share at most 40%;
+3. the sleeves are netted into one book, scaled to a volatility target of 10% on the ETFs' own
+   Ledoit-Wolf covariance, with gross at most 1.5 and a cap per ETF;
+4. the trend gate (§4) multiplies each weight; what it cuts goes to SGOV or BIL;
+5. the drawdown tiers (§6) are checked every day on the book's simulated value.
 
-The first book: a multi-asset risk-parity core with the trend overlay/gate (§4), with IDEA-001's
-stock–bond correlation as a candidate input. Design questions go to the owner before coding (session
-`wp-5-1-allocator`). This guide gets updated when the allocator merges.
+Whole shares come after that (§5). The review replays the book beside a 60/40 at the same volatility
+and writes `allocator.json` and `correlation_matrix.json`. The one recorded book is
+`rp_trend_book_v1` (runs `d8cba4eb` and `cc1feaca`,
+[results](../../alpha_research/research/strategies/rp_trend_book_2026-11-04/results.md)).
+
+**A newly listed ETF (G126, 2026-12-13).** Its sleeve wants it after 63 returns; the covariance in
+step 3 needs 126, about half a year. `short_history` says what a rebalance does in between:
+
+| `short_history` | what happens | used by |
+|---|---|---|
+| `leave_out` | the book rebalances without the new ETF, and the other ETFs of its sleeve carry its weight until it has 126 returns | the default of `allocate()`; a new `allocator_book` spec must set it (`tests/unit/test_allocator.py` checks every manifest in the pool) |
+| `skip_rebalance` | the whole book skips the month and keeps every old target, the trend gate's included | the default of the `allocator_book` runner, only so that the two recorded runs replay unchanged |
+
+Intuition: EMB listed in December 2007 and had 68, 90 and 111 returns at the ends of March, April
+and May 2008. Under `skip_rebalance` that one new fund kept the whole book at its February weights
+until July: at the end of May it still held 22% in SHY, where the rule asked for 2%. Under
+`leave_out`, `allocator.json` lists each such date with the ETF and its number of returns. A skipped
+rebalance is logged as a warning under both.
 
 ---
 

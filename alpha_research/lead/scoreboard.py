@@ -7,7 +7,8 @@ Per DX23 trial week (Monday 00:00 SGT to the next Monday) it counts:
   research-pack re-run (ledger hash ``<hash>:rerunN``, verdict ``HELD:...``) is skipped too:
   it is not a new trial (DX23), and its held verdict waits for the owner's sign-off;
 * powered: trials with a prior written for that spec hash, committed before the trial ran,
-  whose pass probability is at least 20% (DX44);
+  whose pass probability reaches the pre-trial line in force when the prior was written: 20%
+  (DX44), 10% for priors written from 2026-12-13 01:30 SGT (DX130). Past weeks do not change;
 * passes: trials whose latest verdict is PASS;
 * expected passes: the sum of the registered pass probabilities. The lead compares it with
   the passes every quarter.
@@ -35,8 +36,15 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from alpha_research.audit.checks import LedgerRow, SpecFile
-from alpha_research.lead.plan import POWERED_MIN, SGT, utc, week_start
-from alpha_research.lead.prior import PRIOR_FILE, PriorError, parse_prior
+from alpha_research.lead.plan import (
+    DX130_FROM,
+    POWERED_MIN,
+    POWERED_MIN_BEFORE_DX130,
+    SGT,
+    utc,
+    week_start,
+)
+from alpha_research.lead.prior import PRIOR_FILE, Prior, PriorError, parse_prior
 
 REGISTERED = "registered"
 RERUN_MARK = ":rerun"  # research-pack re-runs (alpha_research/research_pack/rerun.py)
@@ -61,6 +69,7 @@ class Trial:
     pass_probability: Optional[float]  # from the registered prior only
     prior_source: str  # "up8_table" | "rule_set_{2,3}_table" | "manual" | ""
     prior_status: str  # REGISTERED, or why the trial is not counted as powered
+    pretrial_line: Optional[float] = None  # of the registered prior (DX130)
 
     @property
     def week(self) -> date:
@@ -75,7 +84,8 @@ class Trial:
         return (
             self.registered
             and self.pass_probability is not None
-            and self.pass_probability >= POWERED_MIN
+            and self.pretrial_line is not None
+            and self.pass_probability >= self.pretrial_line
         )
 
     @property
@@ -153,14 +163,14 @@ def _judge(
     other_hash: bool,
     spec_hash: str,
     trial_at: datetime,
-) -> Tuple[Optional[float], str, str]:
-    """(pass probability, source, status) of the newest valid prior committed before the trial."""
+) -> Tuple[Optional[Prior], str]:
+    """The newest valid prior committed before the trial, and the status."""
     if not versions:
         if on_disk:
-            return None, "", "prior not committed"
+            return None, "prior not committed"
         if other_hash:
-            return None, "", "prior written for another spec hash"
-        return None, "", "no prior"
+            return None, "prior written for another spec hash"
+        return None, "no prior"
     late = False
     for raw, committed_at in versions:  # newest first
         try:
@@ -172,10 +182,10 @@ def _judge(
         if committed_at > trial_at:
             late = True
             continue
-        return prior.pass_probability, prior.source, REGISTERED
+        return prior, REGISTERED
     if late:
-        return None, "", "prior committed after the trial"
-    return None, "", "no valid prior for this spec hash"
+        return None, "prior committed after the trial"
+    return None, "no valid prior for this spec hash"
 
 
 def _first_and_latest(
@@ -209,7 +219,7 @@ def build_trials(
     for spec_hash, row in first.items():
         trial_at = utc(row.created_at)
         versions = priors.versions(spec_hash)
-        prob, source, status = _judge(
+        prior, status = _judge(
             versions,
             spec_hash in priors.on_disk,
             row.signal_id in priors.spec_ids,
@@ -229,9 +239,10 @@ def build_trials(
                 or "unknown",
                 first_at=trial_at,
                 verdict=latest[spec_hash].verdict or "",
-                pass_probability=prob,
-                prior_source=source,
+                pass_probability=prior.pass_probability if prior else None,
+                prior_source=prior.source if prior else "",
                 prior_status=status,
+                pretrial_line=prior.pretrial_line if prior else None,
             )
         )
     return trials
@@ -280,7 +291,9 @@ def render(
     this = week_start(now).isoformat()
     lines = [
         f"Research lead scoreboard (UP-24, DX44), {utc(now).astimezone(SGT):%Y-%m-%d %H:%M} SGT",
-        f"Powered = a prior committed before the trial with pass probability >= {POWERED_MIN:.0%}.",
+        "Powered = a prior committed before the trial with pass probability >= "
+        f"{POWERED_MIN:.0%} (DX130), or {POWERED_MIN_BEFORE_DX130:.0%} for a prior written "
+        f"before {DX130_FROM:%Y-%m-%d %H:%M} SGT.",
         "",
         "| Week (Mon, SGT) | Trials | Powered | With prior | Expected passes | Passes |",
         "|---|---|---|---|---|---|",
@@ -299,7 +312,8 @@ def render(
             prob = (
                 ""
                 if t.pass_probability is None
-                else f", p={t.pass_probability:.2f} ({t.prior_source})"
+                else f", p={t.pass_probability:.2f} ({t.prior_source}), "
+                f"line {t.pretrial_line:.0%}"
             )
             lines.append(
                 f"- {t.first_at.date()} {t.signal_id} [{t.kind}] {t.verdict or '?'} — "
