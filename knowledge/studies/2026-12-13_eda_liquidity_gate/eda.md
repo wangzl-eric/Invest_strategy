@@ -156,8 +156,9 @@ sessions in three of the four squeezes. What fell together was everything that c
 - `power_measured` reads *holds* by its formula, because the five signs reach 0.36. That number is too kind: the gate
   fired four times in 13.6 years, so about 1.1 alarms are expected in the unseen 3.75 years and it needs two hits. If
   every alarm were right the chance is 0.30, if half were, 0.11 (post hoc, Poisson).
-- The five signs raised no alarm in 2014 or 2018, so they missed both squeezes outside the two known ones. By the plan's
-  words P7-2 will read *refuted* whatever the returns say. It would still show whether the alarms of 2008 and 2020 came in
+- The five signs rang once in 2008 and once in 2020. That looks accurate, but I knew both runs when I chose the signs, so
+  the plan leaves them out of the evidence. They raised no alarm in 2014 or 2018, so they missed both other squeezes. By
+  the plan's words P7-2 will read *refuted* whatever the returns say. It would still show whether the alarms of 2008 and 2020 came in
   time and what the other two cost, which is the record a warning light needs.
 - The first version of `trace_vix_alone` made the dollar look useless (31 alarms against 28). The two rules differ in more
   than the dollar: mine acts on one close, IDEA-089's on two. Panel P8 changes one thing at a time.
