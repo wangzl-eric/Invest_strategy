@@ -847,6 +847,18 @@ def test_the_comparison_runs_on_made_up_data_and_adds_up(monkeypatch):
     monkeypatch.setattr(li, "plain_core", lambda: same)
     monkeypatch.setattr(li, "trend_book", lambda: same)
     monkeypatch.setitem(sys.modules, "checks", checks)
+    days, jump = ctx.bars.days, 2000
+    rates = pd.DataFrame(
+        {"DEXJPUS": 100.0, "DEXUSEU": np.where(np.arange(len(days)) < jump, 1.0, 1.1)},
+        index=days,
+    )
+    monkeypatch.setattr(li, "described", lambda series, end: rates[series])
+    ten = sc.before_alarms(ctx)
+    assert ten["yen"].iloc[sq.H + 1 :].abs().max() == 0
+    assert ten["euro"].iloc[jump] == 0  # the rate of a day is known on the next one
+    assert ten["euro"].iloc[jump + 1] == pytest.approx(np.log(1.1))
+    grown = np.log1p(ctx.bars.panel["ret"]["GLD"].iloc[jump - sq.H + 1 : jump + 1])
+    assert ten["gold"].iloc[jump] == pytest.approx(grown.sum())
     res = sc.measure(ctx)
     assert set(res["rules"]) == {"pair", "five", "vix"}
     risk = res["share_of_ordinary_risk"]
@@ -912,6 +924,50 @@ def test_days_in_cash_run_from_the_alarm_to_the_buy_back():
     days = pd.date_range("2020-03-01", "2020-03-14")
     got = pd.Series(page.days_out(out, days), index=days)
     assert [d.day for d in days[got == 1]] == [5, 6, 7, 8, 9, 13]
+
+
+def test_the_viewer_prints_every_recorded_exit_as_the_tables_do():
+    """Every exit of every rule has its news and its numbers, and the review's text counts the same exits."""
+    import json
+
+    import liq_page as page
+
+    scopes, looks, panels = (
+        json.loads((FOLDER / "data" / f"{n}.json").read_text())
+        for n in ("scopes", "looks", "panels")
+    )
+    got = page.cases(scopes, looks, panels["P4_squeezes"])
+    assert {k: len(v) for k, v in got.items()} == {
+        "pair": 28,
+        "five": 4,
+        "vix": 31,
+        "squeeze": 4,
+    }
+    for rule in page.GATES:
+        table = page.cases_table(scopes, looks, rule)
+        for shown, x in zip(got[rule], scopes["rules"][rule]["exits"]):
+            assert shown["on"] == x["on"] and shown["news"] in table
+            assert page.pc(shown["paid"]["whole"] / 100) == page.pc(x["paid"]["whole"])
+    text = page.review(scopes)
+    assert text["cells"] == text["cells_lose"] == "21"
+    assert (text["pair_whole_exit"], text["pair_four_exit"]) == ("−1.49%", "−0.70%")
+
+
+def test_the_page_is_in_chinese():
+    """The owner reads it: no English sentence outside code, in the text or in what the script writes."""
+    import re
+
+    page = (FOLDER / "report" / "index.html").read_text()
+    assert '<html lang="zh-CN">' in page
+    script = page[page.rindex("const FIGS=") :]
+    body = page[page.index("<main>") : page.index("</main>")]
+    body = re.sub(r"<(code|select)\b.*?</\1>|<[^>]+>", " ", body, flags=re.S)
+    three_words = r"(?:\b[A-Za-z]{2,}\b[ ,]+){2,}[A-Za-z]{2,}"
+    assert re.findall(three_words, body) == []
+    for name in ("FIGS", "CHOICES", "CASES"):
+        data = re.search(rf"^const {name}=(.*);$", script, flags=re.M)[1]
+        strings = re.findall(r'"([^"]*)"', data)
+        assert strings and not [s for s in strings if re.search(three_words, s)]
 
 
 def test_quiet_funds_share_of_the_loss_and_of_the_holdings():

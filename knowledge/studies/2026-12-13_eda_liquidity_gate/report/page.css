@@ -32,7 +32,6 @@ table.alarms{font-size:13px}
 table.alarms td.n,table.alarms th.n{padding-left:11px}
 table.alarms th.n{min-width:62px}
 table.alarms td:nth-child(-n+2){white-space:nowrap;font-variant-numeric:tabular-nums}
-table.alarms td:nth-child(3){min-width:170px}
 table.source{min-width:640px}
 table:not(.looks):not(.source):not(.alarms) td:first-child{white-space:nowrap}
 table.looks th.n{min-width:66px}
@@ -52,3 +51,29 @@ table.years{font-size:13px}
 table.years td.n,table.years th.n{padding-left:10px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
 table.years td:nth-child(2):not(.n),table.controls td:nth-child(2):not(.n){min-width:140px}
+table.scopes{font-size:13.5px}
+table.scopes td.n,table.scopes th.n{padding-left:13px}
+table.scopes td:first-child,table.scopes th:first-child{position:sticky;left:0;background:#fff;padding-right:8px}
+table.plain td:nth-child(n+2){min-width:120px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid #999;border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:var(--wash)}
+@media (max-width:560px){table.scopes{font-size:12.5px}table.scopes td.n,table.scopes th.n{padding-left:10px}}
+table.chain{min-width:760px}
+table.chain td:nth-child(n+2){min-width:130px}
+table.chain td:first-child{font-weight:600}
+@media (max-width:560px){
+th.n{min-width:4em}
+table.scopes th.n,table.years th.n{min-width:0}
+table.plain{font-size:13px}
+table.plain td:nth-child(n+2){min-width:0}
+table.plain td:first-child{white-space:normal!important}
+table.chain,table.source{min-width:0;display:block}
+table.chain thead,table.source thead{display:none}
+table.chain tbody,table.source tbody{display:block}
+table.chain tr,table.source tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}
+table.chain td,table.source td{display:block;border:0;padding:2px 0;white-space:normal!important}
+table.chain td[data-head]::before,table.source td[data-head]:not(:first-child)::before{content:attr(data-head) "："; color:var(--ink2);font-weight:400}
+table.source td:first-child{font-weight:600}
+table.chain td:empty,table.source td:empty{display:none}
+}

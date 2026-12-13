@@ -186,6 +186,29 @@ def funds(ctx, falls: list, each: pd.DataFrame) -> dict:
     return {"squeezes": res, "everyday": pd.DataFrame(every).T.to_dict()}
 
 
+def before_alarms(ctx) -> pd.DataFrame:
+    """Added with the failure review: what moved over the ten sessions up to each close, as a gate sees it (exchange
+    rates one session late). A plus for the yen or the euro means it rose against the dollar. Description only: it was
+    read to see whether anything tells a timely alarm from a false one on the day it rings.
+    """
+    import liq_inputs as li
+
+    days = ctx.bars.days
+    fx = li.described(["DEXJPUS", "DEXUSEU"], li.SEEN_END)
+    rate = {c: np.log(sq.on_sessions(fx[c].dropna(), days).shift(1)) for c in fx}
+    log = np.log1p(ctx.bars.panel["ret"][["SPY", "IEF", "GLD"]]).rolling(sq.H).sum()
+    return pd.DataFrame(
+        {
+            "dollar": ctx.one["dollar"],
+            "euro": rate["DEXUSEU"].diff(sq.H),
+            "yen": -rate["DEXJPUS"].diff(sq.H),
+            "gold": log["GLD"],
+            "treasuries": log["IEF"],
+            "stocks": log["SPY"],
+        }
+    )
+
+
 def measure(ctx) -> dict:
     """Every number of the comparison: the mix at three times the cost and at the cost itself, the recorded books at
     three times, and one row per exit of the mix with the five readings at the alarm."""
@@ -198,6 +221,7 @@ def measure(ctx) -> dict:
     )
     falls = ck.falls(ctx)
     value = (1 + ck.mix_daily(ctx).fillna(0.0)).cumprod()
+    ten = before_alarms(ctx)
     each = class_days(ctx)
     calm = each[~lk.known_rows(each.index)]  # the mix day by day, the two runs left out
 
@@ -236,7 +260,11 @@ def measure(ctx) -> dict:
                     "cost": float(whole.loc[d, "cost"]),
                     **way.loc[d].to_dict(),
                     "paid": paid.loc[d].to_dict(),
-                    "readings": ctx.five.loc[d].to_dict(),
+                    "readings": {
+                        **ctx.five.loc[d].to_dict(),
+                        **ctx.pct.loc[d, ["vix_curve", "dollar"]].to_dict(),
+                    },
+                    "ten_sessions_before": ten.loc[d].to_dict(),
                 }
                 for d in whole.index
             ],
