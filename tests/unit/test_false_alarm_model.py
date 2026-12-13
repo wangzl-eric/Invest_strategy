@@ -19,6 +19,11 @@ def quiet(n=120, **kw):
     return SimpleNamespace(**{**base, **kw})
 
 
+def with_trend(s):
+    s.trend = pd.Series(s.ratio).diff(am.TREND).to_numpy()
+    return s
+
+
 def test_alarms_keep_21_sessions_apart():
     r = np.full(100, 0.9)
     r[[10, 11, 30, 31, 60]] = 1.0
@@ -32,7 +37,7 @@ def test_features_and_labels_of_one_alarm():
     s.breadth[40], s.breadth[45] = 0.8, 0.3
     s.value[44:] = 0.99  # a new low on session 4
     s.value[50:] = 0.96  # 4% under the alarm on session 10
-    d = am.table(s, [40]).iloc[0]
+    d = am.table(with_trend(s), [40]).iloc[0]
     assert (d["depth"], d["trend"], d["breadth"]) == pytest.approx((0.04, 0.14, 0.8))
     assert (d["ratio_change"], d["breadth_change"], d["new_low"]) == pytest.approx(
         (-0.07, -0.5, 1.0)
@@ -41,11 +46,11 @@ def test_features_and_labels_of_one_alarm():
     assert d["real"] and d["still"] and d["later"] == pytest.approx(0.96 / 0.99 - 1)
     s.value[:] = 1.0
     s.value[62:] = 0.5  # session 22 is past the window
-    d = am.table(s, [40]).iloc[0]
+    d = am.table(with_trend(s), [40]).iloc[0]
     assert (
         not d["real"] and d["new_low"] == 1.0
     )  # a flat line counts as its own low: ties
-    assert len(am.table(s, [5, 40, 99])) == 1
+    assert len(am.table(with_trend(s), [5, 40, 99])) == 1
 
 
 def test_nothing_after_the_decision_enters_a_feature():
@@ -54,11 +59,15 @@ def test_nothing_after_the_decision_enters_a_feature():
     b = SimpleNamespace(**{k: np.array(v, copy=True) if k != "days" else v for k, v in vars(a).items()})  # fmt: skip
     for k in ("ratio", "breadth", "value"):
         getattr(b, k)[41:] *= 1.5
-    assert am.table(a, [40])[am.ONE].equals(am.table(b, [40])[am.ONE])
+    assert am.table(with_trend(a), [40])[am.ONE].equals(
+        am.table(with_trend(b), [40])[am.ONE]
+    )
     c = SimpleNamespace(**{k: np.array(v, copy=True) if k != "days" else v for k, v in vars(a).items()})  # fmt: skip
     for k in ("ratio", "breadth", "value"):
         getattr(c, k)[46:] *= 1.5
-    assert am.table(a, [40])[am.TWO].equals(am.table(c, [40])[am.TWO])
+    assert am.table(with_trend(a), [40])[am.TWO].equals(
+        am.table(with_trend(c), [40])[am.TWO]
+    )
 
 
 def test_the_fit_is_the_usual_logistic_regression():
@@ -165,6 +174,7 @@ def test_the_luck_check_refits_in_every_world_and_repeats():
     sb, days, m = market(900, 5)
     rng = np.random.default_rng(6)
     s = SimpleNamespace(ratio=0.85 + 0.2 * rng.random(900), breadth=rng.random(900), value=np.cumprod(1 + 0.01 * rng.standard_normal(900)), days=days)  # fmt: skip
+    with_trend(s)
     got = am.luck(s, m, 1.0, worlds=8)
     assert got == am.luck(s, m, 1.0, worlds=8)
     assert 0 <= got["as_high"] <= 1 and am.luck(s, m, 1e9, worlds=4)["as_high"] == 0

@@ -49,10 +49,11 @@ def worst(value: np.ndarray, i: int, n: int) -> float:
 
 
 def table(s: SimpleNamespace, rows: list[int]) -> pd.DataFrame:
-    """Features of both stages and both labels for the alarms in ``rows``. ``s``: ratio, breadth, value, days."""
+    """Features of both stages and both labels for the alarms in ``rows``. ``s``: ratio, its change over ten sessions
+    (``trend``, read from before the window), breadth, value, days."""
     res = []
     for i in rows:
-        if i < TREND or i + WINDOW >= len(s.ratio):
+        if np.isnan(s.trend[i]) or i + WINDOW >= len(s.ratio):
             continue
         lows = [
             s.value[j] <= s.value[max(0, j - LOW + 1) : j + 1].min()
@@ -64,7 +65,7 @@ def table(s: SimpleNamespace, rows: list[int]) -> pd.DataFrame:
                 "row": i,
                 "year": s.days[i].year,
                 "depth": s.ratio[i] - 1,
-                "trend": s.ratio[i] - s.ratio[i - TREND],
+                "trend": s.trend[i],
                 "breadth": s.breadth[i],
                 "ratio_change": s.ratio[i + K] - s.ratio[i],
                 "breadth_change": s.breadth[i + K] - s.breadth[i],
@@ -160,7 +161,7 @@ def judged(
     scores = {
         "in_sample": score(m, x),
         "out_of_sample": left_out(x, y, years),
-        "at_1.10": deep.astype(float),
+        "at_1.10": np.asarray(deep, float),
         "depth_alone": plain,
     }
     rng = np.random.default_rng(SEED)
@@ -300,6 +301,7 @@ def luck(
     for k in rng.integers(63, n - 63, size=worlds):
         w = SimpleNamespace(
             ratio=np.roll(s.ratio, k),
+            trend=np.roll(s.trend, k),
             breadth=np.roll(s.breadth, k),
             value=s.value,
             days=s.days,
@@ -359,6 +361,7 @@ def readings(ctx) -> tuple[SimpleNamespace, SimpleNamespace]:
     credit, dollar = ctx.five["credit"].loc[ctx.win], ctx.pct["dollar"].loc[ctx.win]
     s = SimpleNamespace(
         ratio=signals.curve,
+        trend=ctx.one["vix_curve"].diff(TREND).loc[ctx.win].to_numpy(float),
         breadth=((credit + dollar) / 2).to_numpy(float),
         value=signals.value,
         days=ctx.win,
