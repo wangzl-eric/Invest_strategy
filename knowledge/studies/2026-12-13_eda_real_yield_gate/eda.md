@@ -488,6 +488,6 @@ and are not new looks.
 ## 8. Conclusion
 
 Recommendation: close
-Reason: in the book's own years the rule paid on 4 of 26 alarms and cost 0.41% of the book each time (P7-2 refuted, $t$ −1.98), which closes the card by the rule the plan fixed before any data; the first look held ($t$ 3.78), but on nominal yields and only through alarms before 1990; the late sellers the card relies on are not seen; and the rebuilt base book already holds the idea through its one-month trend (87% overlap).
+Reason: in the book's own years the rule paid on 4 of 26 alarms and cost 0.41% of the book on average (P7-2 refuted, $t$ −1.98), which closes the card by the rule the plan fixed before any data; the first look held ($t$ 3.78), but on nominal yields and only through alarms before 1990; the late sellers the card relies on are not seen; and the rebuilt base book already holds the idea through its one-month trend (87% overlap).
 Concluded: 2026-12-13
 Lead decision: pending

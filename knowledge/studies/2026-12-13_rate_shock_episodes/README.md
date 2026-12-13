@@ -262,7 +262,7 @@ The recorded book shows the same over its longer history: the real yield rose in
 - **Which returns.** Both books are the vectorized daily streams, the only ones saved with daily weights. The recorded book's official integer-share replay gives −7.0% instead of −7.3% for March 2020.
 - **Size of the plain book.** It may not borrow. Goal G120 ran a plain variant with up to 1.5 times its capital: its fall from November 2021 to October 2022 is −19.9% against −14.2% here.
 - **Episodes are discovery data.** They suggest a mechanism; they cannot confirm one.
-- **Re-run.** `episodes.py` (numbers), `metric_null.py`, then `report.py` (tables, page, pictures). The first and last import goal G116's event-study module ([PR #281](https://github.com/wangzl-eric/Invest_strategy/pull/281)), which is not on main yet; the saved outputs do not need it. Descriptions of meetings, auctions and data releases come from the public record; their dates were checked against the official calendar in the lake where it has them.
+- **Re-run.** `episodes.py` (numbers), `metric_null.py`, then `report.py` (tables, page, pictures). The first and last import goal G116's event-study module ([PR #281](https://github.com/wangzl-eric/Invest_strategy/pull/281)); the saved outputs do not need it. Descriptions of meetings, auctions and data releases come from the public record; their dates were checked against the official calendar in the lake where it has them.
 
 ## Observations
 

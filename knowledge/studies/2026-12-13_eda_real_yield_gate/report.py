@@ -7,7 +7,7 @@
 implication table is ``eda fill``'s), then renders it as ``report/index.html`` with each picture replaced by the same
 chart in interactive form. ``--pictures`` photographs those charts (Playwright) for GitHub and email. Nothing is
 computed from market data here. The page's style and script are those of the rate-shock review beside this folder. The
-round trips day by day are drawn by goal G116's event-study module, so a re-run needs it on the branch (PR 281).
+round trips day by day are drawn by goal G116's event-study module.
 """
 
 from __future__ import annotations
