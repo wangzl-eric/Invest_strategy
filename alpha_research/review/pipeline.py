@@ -182,6 +182,9 @@ def default_futures_loader(roots: List[str], start: str, end: str) -> pd.DataFra
     Each column is ``(1 + r).cumprod()`` of the daily return of the contract held
     overnight (``futures.returns.continuous_returns``) — never a back-adjusted level —
     starting at 1.0 on the root's first settle and flat on a session it did not settle.
+    The index is the trading session, not the settle's publication day (G111): one row a
+    session, so a fill at settle *t+1* is the next session's settle and an ETF input joins
+    on its own date.
     The review reads the CME continuous series only (no EIA splice): the replay needs the
     contract held each day, which the EIA nearby history does not name.
     ``attrs["futures"]`` holds the ``ContinuousSeries`` per root for the replay.
@@ -200,9 +203,11 @@ def default_futures_loader(roots: List[str], start: str, end: str) -> pd.DataFra
 def futures_returns_index(
     series: Dict[str, Any], verification: Optional[List[str]] = None
 ) -> pd.DataFrame:
-    """``date x root`` returns index of ``{root: ContinuousSeries}`` (see the loader)."""
+    """``session x root`` returns index of ``{root: ContinuousSeries}`` (see the loader)."""
+    from alpha_research.quant_data.futures.continuous import by_session
     from alpha_research.quant_data.futures.returns import continuous_returns
 
+    series = {root: by_session(cs) for root, cs in series.items()}
     cols = {}
     for root, cs in series.items():
         ret = continuous_returns(cs)
@@ -215,7 +220,7 @@ def futures_returns_index(
     }
     wide.attrs = shared_attrs(
         {
-            "futures": dict(series),
+            "futures": series,
             "inception": inception,
             "verification": list(verification or []),
         }
