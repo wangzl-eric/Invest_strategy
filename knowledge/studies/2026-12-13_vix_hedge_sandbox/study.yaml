@@ -1,0 +1,33 @@
+id: 2026-12-13_vix_hedge_sandbox
+date: 2026-12-13
+title: "Cut half, or buy VIX, when the VIX curve inverts (training sandbox on IDEA-089)"
+question: "When the VIX closes above the three-month VIX, is it better to cut LQD, HYG, EMB and TIP by half, or to put part of the money (or a small extra position) into VIX futures or VIXY, than to sell everything or do nothing?"
+status: complete
+data_cutoff: 2021-12-31
+inputs:
+  - name: yfinance ETF daily bars (LQD, HYG, EMB, TIP, SPY, IEF)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: VIXY and VIXM daily bars
+    dataset: yfinance/bars/vix_etp/1d
+    check: signed-off
+    note: "from 2011-01-04; VXZ is excluded from the sign-off and not read"
+  - name: VIX futures settles (VX1 to VX3)
+    dataset: cboe/futures_chain/vx/1d
+    check: signed-off
+    note: "from 2012-12-19; a settle is used from the next session; single values may not be published, so this folder holds only summary statistics of them (averages, medians, counts, t)"
+  - name: pysystemtrade VIX futures, Friday closes, 2008 to 2010
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+    note: "signed off for weekly and monthly returns only; side evidence, never mixed with the rest"
+  - name: FRED VIXCLS, VXVCLS, DTB3 (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: base book run d8cba4eb (rp_trend_book_v1), saved stages (weights, prices, net returns)
+    source: data/backtest_runs/d8cba4eb, recorded 2026-11-04, read to 2021-12-31
+    check: spot-checked
+    note: "a recorded review run read as saved, not a lake dataset"
+report: README.md
+ideas: []
+verdict: "Not better on what this data can show. Per ordinary alarm (23 from 2011 without February 2020, % of the four funds): sell all -0.52, sell half -0.26, half with all the freed money in VIXY -2.82, keep all + 2% VIXY -0.10 (SE 0.10). The last passes the three lines written before the run, but its gap to half-selling is t = 1.28 (0.36 with equal protection), VIX futures fail one line and in the base book it costs more than half-selling. One real event (February 2020) is covered and the idea comes from it. Observed, not tested: for stocks VIXY was cheaper than selling (t 2.6 to 2.8, with futures 0.6 to 1.3). confirmation: holdout_only."
+next_step: "IDEA-089 stays closed and no trial is proposed; the lead decides whether to look for daily VIX futures of 2004 to 2012, which would add September 2008 and February 2009 (hypothesis 1: VIX instead of selling, for stocks only). IDEA-089's card is not on main yet: link it here once PR 297 is merged."

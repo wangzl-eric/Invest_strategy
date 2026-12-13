@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIX 倒挂时减一半，或者买 VIX（IDEA-089 沙盒）</title>
+<style>{{css}}</style>
+</head>
+<body>
+<main>
+<h1>VIX 曲线倒挂时减一半，或者把钱放到 VIX 里，会不会更好？</h1>
+<p class="meta">IDEA-089（VIX 倒挂门控）的后续。训练期沙盒，数据只读到 2021-12-31，没有开正式试验。2026-12-13 晚上做，drawdown-leaders。</p>
+
+{{contents}}
+
+<h2>结论</h2>
+<p class="answer">没有变好。减一半，就是把原来的亏和赚一起缩小一半。把腾出来的钱全买 VIX，会坏很多。不减仓、只加一小笔 VIX 是最便宜的一类（2% VIXY 平常一次 −0.10%），也过了我事先写的三条线；可是便宜的那一点分不清是不是运气（t = {{gap2_t}}），换成期货就过不了线，放进底仓就没有了。</p>
+<p>这是“没有证据说更好”，不是“证明了没用”。VIX 类产品 2011 年才有日线，能测到的真正大跌只有 2020 年 2 月一次，而这个想法正是从那一次来的。我建议 IDEA-089 继续关着，不为这个开正式试验。</p>
+
+<div class="facts">
+<div><b>{{a2_ord}} 对 {{a1_ord}}</b><span>平常一次报警的平均盈亏：减一半，对全部卖出。2020 年 2 月那次是 {{a2_event}} 对 {{a1_event}}。两头都正好一半。</span></div>
+<div><b>{{b3_ord}}</b><span>减一半、腾出的钱全买 VIXY，平常一次报警的平均盈亏。2011–2021 年最大回撤 {{b3_fall}}，什么都不做是 {{plain_fall}}。</span></div>
+<div><b>{{c2_ord}}</b><span>不减仓、拿 2% 买 VIXY，平常一次报警的平均盈亏。比减一半少亏 {{gap2}} 个百分点，t = {{gap2_t}}；到 2 左右才分得清是不是运气。</span></div>
+<div><b>{{roll_on}} 对 {{roll_off}} bp</b><span>VIX 期货每天的展期：报警时对平时。展期确实不再吃亏，但同时期货价格每天跌 {{move_on}} bp，钱亏在这里。</span></div>
+<div><b>{{spy_hedge}} 对 {{spy_half}}</b><span>如果手里拿的是 SPY：买 VIXY 对减一半，平常一次报警，2020 年 3 月最低点时保护一样多，t = {{spy_t}}；换成期货，t 只有 {{spy_fut_t}}。看到的现象，没有检验过。</span></div>
+</div>
+
+<!--fig:cost-->
+<!--fig:event-->
+<!--table:main-->
+<p>保险要看两头：平常花多少，出事赔多少。按平常一年的花费算，减一半要每 {{a2_years}} 年来一个 2020 这样的年份才回本，2% VIXY 是每 {{c2_years}} 年。2008–2021 年真出事有 3 次，大约 4.7 年一次。单看这本账，2% VIXY 划算，减一半不划算；第 6 节讲为什么我还是不信它。</p>
+
+<h2>数字从哪来，数据能测到什么</h2>
+<!--table:sources-->
+<ul>
+<li>34 次报警里，VIXY 能测 24 次（2011-01-04 起），我们的 VIX 期货日线能测 20 次（2012-12-19 起）。2008 年 9 月雷曼那次没有日线。</li>
+<li>“真出事”指报警以后四只基金又跌了 5% 以上。2008–2021 年有 3 次：2008-09、2009-02、2020-02。VIX 类产品的日线只碰到最后一次。</li>
+<li>2008–2010 年只有一个来源的期货周线，单独放在<a href="#table-weekly">[[表 weekly]]</a>，不和别的数字混在一起。</li>
+<li>2022 年以后的价格和收益一个都没读。</li>
+</ul>
+
+<h2>规则、做法和公式</h2>
+<p><b>报警规则</b>是 IDEA-089 定的，没有动。VIX 是给标普 500 买一个月保险的价格，VIX3M 是三个月的。平时近的便宜；近的比远的贵，叫倒挂，说明现在就有人抢着买保险。</p>
+<div class="formula">
+报警：连续 2 个收盘 VIX &gt; VIX3M，下一个收盘动手<br>
+解除：连续 5 个收盘 VIX &lt; VIX3M，再下一个收盘恢复<br>
+倒挂深度 = VIX ÷ VIX3M，到 1.10 算深
+</div>
+<p><b>一次报警的盈亏</b>，都是和“什么都不做”比：</p>
+<div class="formula">
+盈亏 = (<i>a</i> − 1) × <i>R</i> + <i>w</i> × <i>H</i> − 成本
+</div>
+<p><i>R</i> 是报警期间四只基金的涨跌（扣掉现金利息），<i>a</i> 是还留着的仓位，<i>w</i> 是买 VIX 的比例，<i>H</i> 是 VIX 产品在持有期间的涨跌。拿 2020 年 2 月算一遍：四只基金 <i>R</i> = {{event_R}}，减一半就是 0.5 × {{event_R_abs}} − 0.02% 成本 = {{a2_event}}。VIXY 涨了 {{event_H}}，2% 的仓位就是 2% × {{event_H_abs}} = {{c2_event}}。</p>
+<p><b>四只基金</b>：LQD（投资级公司债）、HYG（高收益债）、EMB（新兴市场美元债）、TIP（通胀保值国债），等权。<b>VIXY</b> 是一只一直拿着最近两个月 VIX 期货、每天往后换一点的 ETF；<b>VIXM</b> 拿 4 到 7 个月的。平时远月比近月贵，天天卖便宜的、买贵的，这个损耗叫展期，所以 VIXY 放着不动，2013–2021 年跌掉 {{vixy_years}}。</p>
+<p><b>底仓</b>（rp_trend_book_v1）有 18 只 ETF，分股票、国债、通胀债、信用债、商品五类，每月调一次：</p>
+<div class="formula">
+<i>w<sub>i</sub></i> = <i>g<sub>i</sub></i> · <i>L</i> · <i>b</i><sub>类</sub> · (1/<i>σ<sub>i</sub></i>) ÷ ∑<sub>类内</sub> (1/<i>σ<sub>j</sub></i>)
+</div>
+<p><i>σ</i> 是过去 63 天的波动，波动小的多拿；<i>b</i> 让五类各担一样多的风险，所以没有哪一个市场说了算；<i>L</i> 是杠杆，总仓位最多 150%；<i>g</i> 在 0 到 1 之间，跟着这只基金自己的趋势走，跌势里减到 0。慢跌靠 <i>g</i> 躲开，一两周的急跌躲不开。平常报警那天，四只基金平均只占底仓的 {{book_w_ord}}；2020 年 2 月那天是 {{book_w_event}}。</p>
+<!--table:ways-->
+
+<h2>报警之后发生了什么</h2>
+<p>先看每一次。{{n_ord}} 次平常的报警里，减一半赚了 {{a2_wins}} 次，2% VIXY 赚了 {{c2_wins}} 次。</p>
+<!--fig:each-->
+<!--table:kinds-->
+<p>误报的 20 次里，减一半平均亏 {{a2_false}}，2% VIXY 亏 {{c2_false}}，大约便宜一半。及时的两次，两种做法各靠一次。2011 年 7 月四只基金中途跌 2.4%，到解除时差不多收平，VIXY 涨了 91.9%。2016 年 11 月四只基金最多跌 2.8%，VIXY 反而跌 20.6%：那次是利率上升、债券跌，股票在涨。</p>
+<p><b>买进去的时候，涨得最快的那一段已经过了。</b>第一次倒挂那天 VIXY 平均涨 {{first_day}}，规则等的两天又涨 {{waiting}}；买进以后到解除，平均跌 {{H_ord}}，中位数跌 {{H_median}}。24 次里有 {{lost10}} 次跌掉 10% 以上，最坏一次是 2020-10-28，10 个交易日跌 31.2%。</p>
+<!--fig:around-->
+<p><b>展期真的不再吃亏，但不够用。</b>平时拿着 VIX 期货，光展期每天就亏 {{roll_off_abs}} bp（1 bp = 0.01%）。报警时反过来，每天还赚 {{roll_on_abs}} bp。可是 VIX 从高处往下掉，期货价格跟着每天跌 {{move_on}} bp，是展期赚的 {{move_ratio}} 倍。而且报警的日子里，近月真的比次月贵的只有 {{inverted_on}}。</p>
+<!--fig:roll-->
+<!--table:roll-->
+<p><b>2008 年的旁证</b>，来自一个来源的周线，只看方向。雷曼那次，期货到解除时翻了一倍，中间最多涨 145%，同期四只基金最多跌 15.2%。其余 9 次在 −8% 到 +13% 之间。</p>
+<!--table:weekly-->
+
+<h2>收益曲线</h2>
+<p>两种统一的尺子：先把每条线都调到年波动 10%，再把每条线都调到最大回撤 10%（底仓定下的回撤上限）。放大倍数大于 1 就要借钱。</p>
+<!--fig:growth_vol-->
+<!--fig:fall_vol-->
+<!--table:paths_vol-->
+<!--fig:growth_fall-->
+<!--fig:fall_fall-->
+<!--table:paths_fall-->
+<p>减一半和 2% VIXY 都把 2020 年 3 月的坑填浅了，所以全段的 Sharpe 比什么都不做高。只看到 2019 年底，就反过来：什么都不做 {{plain_s19}}，减一半 {{a2_s19}}，2% VIXY {{c2_s19}}。两种做法的好处全部来自 2020 年那一次。</p>
+<p>放进底仓，用同样的 10% 回撤尺子：</p>
+<!--fig:book_growth-->
+<!--fig:book_fall-->
+<!--table:book-->
+
+<h2>哪里没过</h2>
+<p>这个想法是一条链：报警来得早 → 买进以后 VIX 还会涨 → 倒挂时拿着不亏展期 → 所以比减仓划算 → 对底仓有用。断在第二环。</p>
+<!--table:chain-->
+<p>“挑的时间有没有用”是这样查的：把 23 段持有期原样在日历上平移，挪到别的 {{slide_n}} 个位置，看有多少个位置不比真的差。真的平均是 {{slide_real}}，随便挪平均是 {{slide_other}}，{{slide_share}} 的位置不比真的差。也就是说，在报警时买 VIXY，不比随便挑日子买好。就算把 2020 年 2 月算进来，也还有 {{slide_event_share}} 的位置不比真的差；要少于 5%，才好说挑得准。</p>
+<!--fig:slide-->
+<!--fig:slide_deep-->
+<p>我在读收益之前写过三条线，三条都过才叫“更好”。不减仓 + 2% VIXY 在四只基金上三条全过，这一点要照实说。我不采信的原因有三个：换成直接用期货算，第二条就不过（{{fut_years}} 年）；比减一半便宜的那一点，t 只有 {{gap2_t}}；保护力度拉平以后，t 只剩 {{gap_low_t}}。</p>
+<p>对它最有利的一笔账也摆出来：把 2008–2010 年的周线（[[表 weekly]]）接上，14 年里 2% VIX 平均每年赚 {{years14_hedge}}，减一半每年亏 {{years14_half}}。可是这一点全靠 2008 年 9 月和 2020 年 2 月，拿掉其中任何一次就剩不下什么；照这个赚法和波动，要 {{years_needed}} 年的数据才能和零分开。</p>
+<!--table:lines-->
+
+<h2>为什么（数据里看）</h2>
+<p>每一次报警都可以在<a href="#fig-viewer">[[图 viewer]]</a>里选出来看。赚钱的和亏钱的，差在下面几处。</p>
+<ol>
+<li><b>买晚了。</b>规则要等两个收盘，再下一个收盘动手。24 次里有 {{top_before}} 次，VIX 的最高收盘在买进那天或更早就出现了。改成第一个倒挂收盘之后就买，也没有好：报警从 24 次变成 43 次，平常每次亏 {{l6_ord}}。</li>
+<li><b>有些倒挂只是日历。</b>选举、公投、债务上限这类日子定在那里，近月的保险自然贵，日子一过就掉下来。这样的 6 次，VIXY 全亏，平均 {{dated_H}}。这 6 次是 IDEA-089 在读 VIX 产品之前就标好的。</li>
+<li><b>浅的倒挂没有内容。</b>VIX ÷ VIX3M 从没到过 1.10 的有 {{shallow_n}} 次，只赚 {{shallow_wins}} 次，平均 {{shallow_H}}；去掉有日期的 6 次，剩下 11 次平均还是亏 {{shallow_rest}}。到过 1.10 的 {{deep_n}} 次赚了 {{deep_wins}} 次，平均 {{deep_H}}，其中最大的一份来自 2011 年 7 月。</li>
+<li><b>保错了东西。</b>VIX 是股票的保险，这四只是债券。报警以后 SPY 又跌 5% 以上的有 3 次，VIXY 平均涨 {{spy_fell_H}}；其余 21 次平均跌 {{spy_not_H}}。2016 年 11 月债券在跌、股票在涨，保险一分没赔。</li>
+</ol>
+<p>深浅和日期，动手那一刻就能看见；股票后面跌不跌，看不见。能拿来改规则的只有前两样。</p>
+<div id="fig-viewer" class="viewer">
+<p class="cap"><b>[[图 viewer]]</b>　逐次看：报警前 8 个交易日到解除后 5 个交易日</p>
+<label for="which">选一次报警</label> <select id="which"></select>
+<p class="note" id="which-note"></p>
+<div class="grid">
+<figure><p class="cap"><b>[[图 viewer]]-1</b>　四只基金和 SPY，动手那天收盘 = 100</p><div class="plot" id="v0"></div></figure>
+<figure><p class="cap"><b>[[图 viewer]]-2</b>　VIXY，动手那天收盘 = 100</p><div class="plot" id="v1"></div></figure>
+<figure><p class="cap"><b>[[图 viewer]]-3</b>　倒挂深度：VIX ÷ VIX3M，按收盘当天画</p><div class="plot" id="v2"></div></figure>
+<figure><p class="cap"><b>[[图 viewer]]-4</b>　和什么都不做比，赚亏多少（四只基金的 %，未扣成本）</p><div class="plot" id="v3"></div></figure>
+</div>
+<p class="note">日线，横轴是日历：一天一格，只有交易日有点，周末和假日留白、线断开，没有补数。两条虚线是动手那天和恢复那天，中间是报警期。四张小图的纵轴各不相同。</p>
+</div>
+<!--table:cases-->
+<details><summary>展开 [[表 all]]：34 次报警的逐次数字</summary>
+<!--table:all-->
+</details>
+
+<h2>换个范围对比</h2>
+<p>同一个报警、同样两个动作，只换手里的东西。VIXY 的比例都调到一样的保护：2020 年 3 月最低点时，和减一半挡住的一样多。</p>
+<!--fig:scope-->
+<!--table:scope-->
+<p>“等权减仓”也可以读成整个底仓按比例减一半，所以单列了一行：平常每次亏净值的 {{whole_half}}，比只减四只基金（{{book_half}}）还贵，2020 年 2 月只赚 {{whole_event}}。</p>
+<p><b>拿股票的时候，VIX 看起来比减仓便宜不少。</b>原因不在 VIX 便宜，在减仓贵：平常的报警期间 SPY 每天涨 {{spy_on_bp}} bp，不报警时每天 {{spy_off_bp}} bp，谁在这时卖出，谁就错过反弹。四只基金没有这么大的反弹（{{basket_on_bp}} 对 {{basket_off_bp}} bp），所以换成 VIX 省不出多少。</p>
+<p>三点保留。这是看过结果以后才去看的，前后比了 {{scope_tries}} 组。换成期货算，t 掉到 {{spy_fut_t}} 和 {{mix_fut_t}}。另外两次股票大跌，同样比例的 VIXY 只挡住减一半的 {{share_low}} 到 {{share_high}}（<a href="#table-falls">[[表 falls]]</a>），所以它便宜，一部分是因为保得少。</p>
+<!--table:falls-->
+
+<h2>该加什么</h2>
+<p>三条改法，按我觉得值不值得往下走来排。都是看过结果以后想到的，只能算新的假设。</p>
+<!--table:next-->
+<p>第二条的 1.10 不是拍出来的，也不是全新的：它是 IDEA-047 已经用过的线，而那个研究看过 2025 年 3 月以前的数据。挪动这条线，结果不会翻：</p>
+<!--table:depth-->
+<p><b>试过、没用的：</b></p>
+<ul>
+<li>换成 VIXM：同样 2%，平常只亏 {{vixm_ord}}；但它在最低点只挡住 {{vixm_cover}}，要挡得和减一半一样多得买到 {{vixm_size}}，花费就和减一半差不多了（t = {{vixm_t}}）。</li>
+<li>等期货曲线恢复正常就走，或者亏 10% 就走：平常的亏损从 {{c2_ord}} 减到 {{l1_ord}} 和 {{l2_ord}}，没有翻正。</li>
+<li>只在近月期货低于 VIX 时买：20 次里 19 次都满足，等于没筛。</li>
+<li>只在 SPY 已经晃得和 VIX 一样厉害时买：24 次里只剩 1 次，2020 年 2 月也被筛掉。</li>
+<li>照 Simon 和 Campasano 发表的规则做期货多头：在他们的样本之后，去掉 2020 年，{{e1_n}} 笔平均每张合约亏 {{e1_usd}} 美元，赚 {{e1_wins}} 笔。</li>
+</ul>
+<p><b>为什么不开试验。</b>2022 年以后只有 7 次报警（IDEA-089 已经数过的次数）。拿<a href="#table-scope">[[表 scope]]</a>里最强的 60/40 来算：就算差距真有这里看到的这么大，7 次能证明它的机会也只有 {{power_full}}；如果只有一半大，{{power_half}}。2% VIXY 在四只基金上的机会是 {{power_c2}}。想真的弄清楚，缺的是更多次危机。第一步是 2004–2012 年的每日 VIX 期货，能补上 2008 年 9 月和 2009 年 2 月；Cboe 的档案页列了这些年份，但我没看到 2013 年以前的文件，有没有还没核实。再往前要靠标普 500 期权（1996 年起，要付费），能加进 1997、1998、2001、2002 年几次；2004 年以前没有 VIX 期货，对冲得用期权去拼。</p>
+
+<h2>其他观察（看到，没有检验）</h2>
+<ul>
+<li>一直拿着 2% VIXY，平常一年花 {{always_ord}}，2020 年只赚 {{always_2020}}。只在报警时拿，花费少了 {{always_saved}}。这是因为只有 {{share_on}} 的日子在报警，不是因为挑得准。</li>
+<li>2018-02-05 那天，VIXY 在 16:00 收盘时涨了 34%，期货在 16:15 结算时涨得多得多。2020 年 10 月以前，两个价格差一刻钟，急的日子差别很大，所以 VIXY 版和期货版的结果会不一样。</li>
+<li>只减四只基金时，深度倒挂才动手也有帮助：减一半平常每次的亏损从 {{a2_ord}} 减到 {{l8_ord}}，2020 年 2 月照样赚 {{a2_event}}。</li>
+<li>报警期间股票平均是涨的。“VIX 倒挂就减股票”平均是亏的，和直觉相反。</li>
+</ul>
+
+<h2>沙盒记账、假设和文献</h2>
+<p>sandbox_log.jsonl 里有 {{log_lines}} 行，{{log_names}} 种不同的跑法：{{log_before}} 种在看到任何收益之前就写进了计划（提交 07247ada，21:26），{{log_after}} 种是看过第一批结果之后加的，日志里都标了。这些不算试验，也不算查看；由此出来的卡片只能用 2022 年以后的数据确认一次。</p>
+<p><b>假设。</b>看得见的只有前一天的收盘；动手都在当天收盘。成本单边：四只基金、SPY、60/40 是 2 bp（IDEA-089 量过基金的），VIXY 10 bp、VIXM 20 bp（假设，没有实测），期货 0.05 点并且每天换仓也付，底仓 5 bp。买 VIX 的钱按现金利率借。曲线里的 SPY 和 60/40 是买入持有的基准，不扣成本；60/40 是 60% SPY 加 40% IEF，月末调回。底仓用它存下的扣费后收益。</p>
+<p><b>别人做过的：</b></p>
+<ul>
+<li><a href="https://www.efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2013-Reading/papers/EFMA2013_0164_fullpaper.pdf">Simon 和 Campasano</a>（Journal of Derivatives，2014；我读的是 2013 年 4 月的作者稿）：2007–2011 年，期货低于 VIX 时做多，40 笔，每张合约平均赚 1,406 美元。对冲股票风险后 19 赚 21 亏，前半段 1,864 美元，后半段 785 美元，赚的钱集中在 2007 年到 2009 年年中。</li>
+<li><a href="https://www.jbs.cam.ac.uk/wp-content/uploads/2020/08/2020-cheng-volatility-markets-underreact-to-covid19.pdf">Cheng</a>（2020 年 4 月）：2020 年 3 月 2 日 VIX 是 33，3 月期货才 26。基差能预测期货收益，但去掉 2020 年就不显著了。和我们看到的一样。</li>
+<li><a href="https://ideas.repec.org/a/oup/rfinst/v32y2019i1p180-227..html">Cheng</a>（Review of Financial Studies，2019；只读了摘要）：风险上升时，买波动率保险要付的溢价反而下降或者不变。</li>
+<li><a href="https://www.slideshare.net/slideshow/the-hazards-of-volatility-diversication-dp2011-04/12557755">Alexander 和 Korovilas</a>（2011；只读了摘要和前几页）：除非时机挑得很准，拿 VIX 期货的成本会把分散的好处吃光。</li>
+</ul>
+<p>TLT 和 GLD 这两种换法由 etf-pairs-rv 在做，这里没有重复。</p>
+<footer>数字由 sandbox.py 生成，页面由 page.py 生成，共 {{n_figs}} 张图、{{n_tables}} 张表。VIX 和 VIX3M 收盘来自 FRED，基金和 ETF 是含分红的复权收益，VIX 期货结算价来自 Cboe（只用平均数，单次数值不放进来）。这是研究，不是投资建议。</footer>
+</main>
+<script>const FIGS={{figs}};const SHARED={{shared}};const EP={{episodes}};const PLOTLY="{{plotly}}";
+{{js}}</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
 Created 2026-12-12 (G106, env-arm64 researcher). Some free long-history sources are downloaded by hand, not
 through an API: pysystemtrade's futures CSVs, the Ken French data library, AQR's data sets and Cboe's volatility
 index and VIX futures files. Their ingest code reads a local folder and has no network code path. A person
-downloads the files, and only after the owner's yes; the code never downloads anything.
+downloads the files, and only after the owner's yes; the code never downloads anything. The real Cboe files and the
+VIX ETPs were added on 2026-12-13 (G117).
 
 ## The convention
 
@@ -20,6 +21,7 @@ downloads the files, and only after the owner's yes; the code never downloads an
 3. `python -m alpha_research.quant_data.verify_<source>` prints one line per check, PASS / WARN / FAIL / SKIP (a
    SKIP counts as WARN), writes `data/verification/<slug>/<date>/report.{json,md}` and a tracker `verify` event.
    It exits 1 on a FAIL. Thresholds were fixed before any real file was seen; each verifier's docstring lists them.
+   A failed check stays failed: explain it in the report, do not move its threshold.
 4. The first ingest of each dataset needs the owner's sign-off on the report (SOP, section 3). Record it with
    `python -m alpha_research.quant_data.tracker signoff <slug> --status PASS|WARN --by owner --report <report.json>`,
    with the owner's exact words in `--text`.
@@ -35,10 +37,58 @@ downloads the files, and only after the owner's yes; the code never downloads an
 | pysystemtrade | the `adjusted_prices_csv`, `multiple_prices_csv`, `roll_calendars_csv` and `fx_prices_csv` folders from `data/futures/` of github.com/pst-group/pysystemtrade (branch `develop`) | `pysystemtrade/futures_chain/pst/native`: `adjusted`, `multiple`, `roll_calendar`, `fx` (by instrument) | Panama stitch identity, roll calendar vs the multiple prices' contract switches, US10 vs our CME ZN settles from 2010-06 (other roots' mapping assumed, WARN at most) |
 | ken_french | `F-F_Research_Data_Factors[_daily]_CSV.zip`, `F-F_Research_Data_5_Factors_2x3[_daily]_CSV.zip`, `F-F_Momentum_Factor[_daily]_CSV.zip` (zip or the CSV inside, not both) | `ken_french/factors/us/native`: `ff3_daily`, `ff3_monthly`, `ff3_annual`, `ff5_*`, `mom_*` (by series) | stated start dates, daily compounds to monthly, monthly to annual (WARN at most), Mkt-RF vs SPY total return from our lake |
 | aqr | the xlsx files: `Time-Series-Momentum-Factors-Monthly`, `Century-of-Factor-Premia-Monthly`, `Value-and-Momentum-Everywhere-Factors-Monthly`, `Betting-Against-Beta-Equity-Factors-Monthly` / `-Daily`, `Quality-Minus-Junk-Factors-Monthly` | `aqr/factors/library/native`: `tsmom_monthly`, `century_monthly`, `vme_monthly`, `bab_monthly`, `bab_daily`, `qmj_monthly` (by sheet and series) | TSMOM 1985-2009 vs Moskowitz, Ooi and Pedersen (2012): volatility near 12% a year, Sharpe above 1 (WARN at most); AQR's US market, SMB, HML and UMD vs French's |
-| cboe | `VIX_History.csv`, `VIX9D_History.csv`, `VVIX_History.csv`, `SKEW_History.csv`; VIX futures as `VX_<expiry YYYY-MM-DD>.csv`, one per contract | `cboe/bars/vol_indices/1d` (`daily`, by symbol) and `cboe/futures_chain/vx/1d` (`settlements`) | VIX close vs FRED VIXCLS in our lake, VIX record close 82.69 on 2020-03-16, expiries on Wednesdays, final settle vs VIX open (WARN at most) |
+| cboe | `VIX_History.csv`, `VIX9D_History.csv`, `VVIX_History.csv`, `SKEW_History.csv`; VIX futures as `VX_<expiry YYYY-MM-DD>.csv`, one per contract, with the 2013 archive `CFE_<month code><yy>_VX.csv`, Cboe's contract list `vx_list.json` and its daily totals `cfevoloi.csv` | `cboe/bars/vol_indices/1d` (`daily`, by symbol) and `cboe/futures_chain/vx/1d` (`settlements`, `exchange_totals`) | VIX close vs FRED VIXCLS in our lake, VIX record close 82.69 on 2020-03-16, every CFE session present, VX1 - VX2 vs VIX - VIX3M on five stress dates, convergence to VIX before expiry, contracts add up to CFE's totals, pysystemtrade's VIX prices (WARN at most) |
 
 Files and folders a parser does not know are left out. French and AQR list the files and sheets they skip in the
 manifest's `condition`, and refuse two downloads of one file (say `x.xlsx` and `x (1).xlsx`): keep one.
+
+## VIX futures and VIX ETPs (G117)
+
+**Where the files come from** (read 2026-12-12 with plain GET requests: no account, no bot check; if that changes,
+stop and tell the owner). The contract list is `www-api.cboe.com/us/futures/market_statistics/historical_data/product/list/VX/`;
+each entry's `path` is a file on `cdn.cboe.com`. The twelve 2013 archive files and `cfevoloi.csv` are linked from the
+CFE historical-data page, the indices from `cdn-api.cboe.com/api/global/us_indices/daily_prices/<SYMBOL>_History.csv`.
+Keep the download manifest (URL, sha256, size per file) with the raw copies in `raw/cboe/futures_chain/vx/1d/_downloads/`.
+
+**Three things the VX files do not say**, all handled by the reader and counted in the manifest:
+
+1. Zero means "none". A day without a trade has prices of 0, a day without a settlement a settle of 0.
+2. The current files of the 2013 contracts have no settles at all. They come from the archive (`settle_source`).
+3. On a day without a trade High and Low are quotes (a bid and an offer), not trades: they are dropped.
+
+**Using the settles.** A settle is published after the session, so a signal may use it from T+1. Until late October 2020
+it was struck at 15:15 Chicago, a quarter of an hour after the stock close; since then at 15:00. So before November 2020
+never compare it with a stock or ETP close of the same day. `load_vx(monthly=True)` leaves out the weekly contracts,
+which hold 0.03% of the volume; `vix_term.nth_contract` gives VX1, VX2, ... and `vix_term.index_returns` the S&P short-
+and mid-term VIX futures index. Known gaps: `VX-KI-*` and `VOLIDX-KI-*` in the data tracker.
+
+**The six ETPs** (VIXY, VIXM, VXX, VXZ, SVXY, UVXY) come from Yahoo like the other ETFs, but into their own dataset
+`yfinance/bars/vix_etp/1d`, so that its sign-off is its own:
+
+```bash
+python -m alpha_research.quant_data.pipelines.ingest_etf_bars --universe vix_etp
+python -m alpha_research.quant_data.verify_vix_etp     # needs the VX settles in the lake
+```
+
+Its second source is the index rebuilt from the VX settles: a wrong split or leverage date shows as a gap. SVXY and UVXY
+are -1x and 2x until the close of 2018-02-27, then -0.5x and 1.5x. Known limits: `ETP-KI-*` in the tracker (VXZ did not
+trade in most of 2018, UVXY has no usable volume before 2015-05-20, VXX left its index from March to September 2022).
+
+**Reading them in research.** The owner signed all three datasets off at WARN on 2026-12-13, VXZ excluded. Research
+reads them through `quant_data.research.load` (the loaders above do not check the sign-off):
+
+| Kind | Ids | Fields | Usable from |
+|---|---|---|---|
+| `vix_futures` | `VX1` ... `VX9`, the n-th monthly contract | `settle`, `expiry_day`, `volume`, `open_interest` | the next CFE session |
+| `vol_indices` | `VIX`, `VIX9D`, `VVIX`, `SKEW` | `close` | the next CFE session |
+| `vix_etp_bars` | `VIXY`, `VIXM`, `VXX`, `SVXY`, `UVXY` | as `etf_bars` | the close of the day, as `etf_bars` |
+
+- `vix_futures` starts on 2012-12-19. The files start in April 2012 but hold no 2012 contract, so before that day the
+  nearest contract in them is not the front month.
+- `VX1` is another contract after a roll. Take a settle change only between rows with the same `expiry_day`; it is not a
+  return otherwise. A contract leaves the count on its expiry day.
+- VXZ is refused, also with `allow_unverified=True`. VVIX starts on 2006-11-14, and UVXY's volume is empty before
+  2015-05-20.
 
 ## Layouts that are assumed
 
@@ -46,10 +96,8 @@ No source page read on 2026-12-12 states these; the connector docstrings mark th
 that were read. The first real drop confirms them or the parser refuses the file:
 
 - AQR: one sheet per series group, a header row whose first cell is `DATE`, dates as Excel dates or text.
-- Cboe indices: a `DATE` header row, then `OPEN, HIGH, LOW, CLOSE` or one value column. The SKEW link is not
-  confirmed.
-- Cboe VIX futures: the file names and the columns (Trade Date, Futures, Open, High, Low, Close, Settle, Change,
-  Total Volume, EFP, Open Interest) come from the team's data menu, not from a Cboe page.
+- Cboe: confirmed on the real files on 2026-12-12 (indices, SKEW link and VIX futures columns). That High and Low are a
+  bid and an offer on a day without a trade is read from the data, not stated by Cboe.
 - pysystemtrade: the data's origin and licence are not stated (the code is GPL-3.0).
 
 ## Licences
@@ -57,8 +105,9 @@ that were read. The first real drop confirms them or the parser refuses the file
 - AQR's terms of use forbid copying or redistribution. Its files and values stay in the git-ignored lake; reports
   and the repo carry aggregate statistics only (a correlation, a Sharpe ratio), cited "AQR Capital Management, LLC".
 - Ken French: copyright Eugene F. Fama and Kenneth R. French; cite the data library.
-- Cboe: the data are furnished without responsibility for accuracy; the use terms were not read, so the files are
-  treated as not for redistribution.
+- Cboe: one copy for personal, non-commercial use, no redistribution (https://www.cboe.com/terms/, as quoted in the
+  team's data menu of 2026-12-11). Nothing from Cboe is committed or published, neither the files nor a series derived
+  from them; reports hold counts, shares, dates and correlations.
 - Nothing downloaded is ever committed. `data/verification/` reports hold counts and statistics, not the data.
 
 ## Code
@@ -70,4 +119,5 @@ that were read. The first real drop confirms them or the parser refuses the file
 | `connectors/{pysystemtrade_csv,ken_french,aqr_library,cboe_files}.py` | parsers, layouts with sources, licence notes |
 | `pipelines/ingest_{pysystemtrade,ken_french,aqr,cboe}.py` | dataset ids, ingest and load functions, CLI |
 | `verify_{pysystemtrade,ken_french,aqr,cboe}.py` | the checks per source, CLI (`--out`, `--no-record`) |
-| `tests/unit/test_{pysystemtrade,ken_french,aqr,cboe}_ingest.py` | made-up files in each layout; no network imports |
+| `vix_term.py`, `verify_vix_etp.py` | VIX futures curve and index from settles; the VIX ETPs checked against it (G117) |
+| `tests/unit/test_{pysystemtrade,ken_french,aqr,cboe}_ingest.py`, `test_vix_term.py`, `test_verify_vix_etp.py` | made-up files in each layout; no network imports |
