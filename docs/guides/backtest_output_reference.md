@@ -61,7 +61,7 @@ Every run emits the same comprehensive set:
 | `replay_trades.parquet` / `replay_positions.parquet` | every fill, and daily share holdings, at design capital |
 | `timings.json` | wall-clock seconds per stage, and whether parameter reruns ran serially or in processes |
 | `engine_reconciliation.json` | vectorized engine vs an **independent reference loop** — `reconciled: true` corroborates the result; a divergence flags a shift/cost/look-ahead bug |
-| `stats_battery.json` | PSR, DSR (deflated by ledger n_trials), MinBTL, Sharpe CI, walk-forward segments, regime-conditional Sharpe |
+| `stats_battery.json` | PSR, DSR (deflated by ledger n_trials), MinBTL (under review rule set 4 also the confidence it was read at, `min_backtest_length_confidence`), Sharpe CI, walk-forward segments, regime-conditional Sharpe |
 | `sensitivity.json` | cost 1×/2×/3× and every numeric parameter ±20/40% |
 | `correlations.json` | pairwise \|ρ\| vs every active pool strategy |
 | `gates.json` | pre-committed promotion-gate pass/fail |
