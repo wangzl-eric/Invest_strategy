@@ -1264,3 +1264,45 @@ def test_the_luck_of_a_pick_is_priced_with_all_its_tries():
     got = sb.luck(s, m, f, worlds=20)
     assert 0.0 <= got["as_high"] <= 1.0 and got == sb.luck(s, m, f, worlds=20)
     assert sb.luck(s, m, 1e9, worlds=5)["as_high"] == 0.0
+
+
+# ------------------------------------------------------------------------- the day of the alarm
+def test_the_kind_of_a_dollar_rise():
+    import liq_alarm_days as ad
+
+    assert ad.kind(0.05, 0.01, 0.01) == "rates"
+    assert ad.kind(-0.05, -0.01, 0.01) == "haven"
+    assert ad.kind(0.0, 0.01, -0.01) == "haven"
+    assert ad.kind(-0.05, -0.01, -0.01) == "dollars only"
+
+
+def test_what_tells_the_timely_alarms_apart():
+    import liq_alarm_days as ad
+
+    timely = pd.Series([True] * 3 + [False] * 24)
+    high = pd.Series([9.0, 8.0, 7.0] + [float(x) for x in np.linspace(0, 1, 24)])
+    got = ad.apart(high, timely)
+    assert (got["from_the_top"], got["tells"]) == (3, True)
+    high[2] = 0.5  # one of the three in the middle
+    assert not ad.apart(high, timely)["tells"]
+    assert not ad.apart(pd.Series(1.0, index=range(27)), timely)["tells"]
+
+
+def test_sessions_to_the_nearest_date():
+    import liq_alarm_days as ad
+
+    days = pd.bdate_range("2010-01-04", periods=20)
+    got = ad.to_nearest(days, days[[5, 15]])
+    assert got[[0, 5, 9, 10, 11, 15, 19]].tolist() == [5, 0, 4, 5, 4, 0, 4]
+
+
+def test_the_parts_of_a_round_trip_add_up():
+    import liq_alarm_days as ad
+
+    days = pd.bdate_range("2010-01-04", periods=40)
+    r = pd.Series(np.linspace(-0.01, 0.012, 40), index=days)
+    gross = -float((1 + r.iloc[6:21]).prod() - 1)
+    trip = {"on": days[5], "off": days[20], "gross": gross, "gross_b": gross + 0.001, "cost_3x": 0.0012}  # fmt: skip
+    p = ad.parts_089(r, [trip], days).iloc[0]
+    whole = p[["ten_sessions", "time_of_the_buy_back", "next_open", "cost"]].sum()
+    assert whole == pytest.approx(p["paid"]) == pytest.approx(gross - 0.0002)

@@ -228,6 +228,20 @@ def luck(
     }
 
 
+def on_any_day(
+    m: SimpleNamespace, sold: list[str], into: str | None, sessions: int
+) -> dict:
+    """The same trade begun at every close outside the two known runs, alarm or not: what the years alone gave it."""
+    rows = []
+    for j in range(sq.VOL, len(m.days) - sessions - 1):
+        if lk.known_rows(m.days[j : j + sessions + 1]).any():
+            continue
+        out = np.zeros(len(m.days), bool)
+        out[j : j + sessions] = True
+        rows.append(pays(out, m, sold, into)["paid"].iloc[0])
+    return {"starts": len(rows), "mean_pct": round(100 * float(np.mean(rows)), 3)}
+
+
 # --------------------------------------------------------------------------------- the seen years
 def load(ctx) -> tuple[SimpleNamespace, SimpleNamespace]:
     """Signals at each close and the market, on the sessions of the gates' window."""
@@ -378,5 +392,30 @@ def build() -> dict:
     return res
 
 
+def afterwards() -> dict:
+    """Added after the results were read, to read them; nothing here changes the pick or its verdict: the same trades on
+    any day, and the luck of the pick with ten times as many worlds."""
+    import checks as ck
+
+    s, m = load(ck.build_context())
+    res = json.loads((HERE / "data" / "sandbox.json").read_text())
+    any_day = {
+        f"{a}, {i}": on_any_day(m, SOLD[a], INTO[i], 20)
+        for a, i in SWAP
+        if a in ("credit", "four funds", "LQD and HYG", "whole")
+    }
+    more = luck(s, m, without_the_best(three_steps(s, m)["paid"])[0], worlds=5000)
+    res["afterwards"] = {"any_day_20_sessions": any_day, "luck_5000_worlds": more}
+    for k, v in any_day.items():
+        sandbox_log.write(
+            f"{k}, 20 sessions, begun on any day (afterwards)",
+            "mean payoff, 3x cost",
+            v,
+        )
+    sandbox_log.write("the pick again (afterwards)", "F in 5,000 worlds", more)
+    (HERE / "data" / "sandbox.json").write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
 if __name__ == "__main__":
-    build()
+    afterwards() if sys.argv[1:] == ["afterwards"] else build()
