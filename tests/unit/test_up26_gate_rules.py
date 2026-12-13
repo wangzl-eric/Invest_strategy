@@ -128,8 +128,12 @@ PINNED_REVIEW_SETS: dict = {
         "max_excess_drawdown": -0.10,
     }
 }
+PINNED_REVIEW_SETS[4] = {  # G124, owner decision DX131 (2026-12-13)
+    **PINNED_REVIEW_SETS[2],
+    "min_length_confidence": "evidence_tier",
+}
 # The set a new screen spec / a new review spec must declare. Moving it is the owner's.
-PINNED_CURRENT = {"screen": 3, "review": 2}  # screen 3: DX95 (2026-12-07)
+PINNED_CURRENT = {"screen": 3, "review": 4}  # DX95 (2026-12-07), DX131 (2026-12-13)
 
 SCREEN_SET_2 = {
     "time_series_baseline_rule": "spanning_only",
@@ -256,6 +260,7 @@ class TestRuleSetConfig:
         )
         assert REVIEW_RULES_V1 == ReviewRules(
             version=1,
+            min_length_confidence="fixed_95",
             drawdown_rule="absolute",
             drawdown_reference="equal_weight_baseline",
             max_excess_drawdown=None,
