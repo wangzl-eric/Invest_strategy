@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_liquidity_gate/eda_plan.md) | [IDEA-093](../reports/IDEAS.md#idea-093) |
 | [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
@@ -49,6 +50,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: the whole base book steps out when everyone needs dollars at once
+
+`2026-12-13_eda_liquidity_gate` · active · data to 2025-09-30
+
+- **Question**: Do several signs of a run for dollars, read together, see a squeeze in time, and can the unseen years tell that from luck?
+- **Verdict**: —
+- **Next step**: commit the plan, then step 1 of it: count the squeezes and measure the pass probability
+
+| Input | From | Check |
+|---|---|---|
+| US ETF daily bars (the 17 ETFs of the mix) | lake `yfinance/bars/etf_us/1d` | signed-off — WARN, signed off 2026-11-18 |
+| VIX, VIX3M, broad dollar, Baa spread, fed funds, bills, yields, real yield, breakeven, bank reserves | lake `fred/macro/global/native` | signed-off — WARN, signed off 2026-12-01 |
+| futures positions by type of trader | lake `official/positions/cftc_cot/native` | signed-off — WARN, signed off 2026-12-07 |
+| long futures histories (S&P 500, Treasuries, gold, copper, crude oil, dollar index), read from 1993 | lake `pysystemtrade/futures_chain/pst/native` | signed-off — WARN, signed off 2026-12-12 |
+| CME currency futures, to check the dollar index | lake `databento/futures_chain/cme_fx/1d` | signed-off — WARN, signed off 2026-12-07 |
+| saved stages of the recorded trend book (run d8cba4eb) and of the plain core (cond_thresh_disp_gate_track_a_rp) | saved stages of two recorded runs, re-read | spot-checked |
 
 ## EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)
 

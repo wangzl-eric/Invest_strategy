@@ -1,0 +1,37 @@
+# 2026-12-13: created by researcher etf-pairs-rv (goal G131, theme liquidity-gate) with the plan, before any data run.
+id: 2026-12-13_eda_liquidity_gate
+date: 2026-12-13
+title: "EDA: the whole base book steps out when everyone needs dollars at once"
+question: "Do several signs of a run for dollars, read together, see a squeeze in time, and can the unseen years tell that from luck?"
+status: active
+kind: eda
+card: IDEA-093
+data_cutoff: 2025-09-30
+inputs:
+  - name: US ETF daily bars (the 17 ETFs of the mix)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: WARN, signed off 2026-11-18
+  - name: VIX, VIX3M, broad dollar, Baa spread, fed funds, bills, yields, real yield, breakeven, bank reserves
+    dataset: fred/macro/global/native
+    check: signed-off
+    note: WARN, signed off 2026-12-01
+  - name: futures positions by type of trader
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+    note: WARN, signed off 2026-12-07
+  - name: long futures histories (S&P 500, Treasuries, gold, copper, crude oil, dollar index), read from 1993
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+    note: WARN, signed off 2026-12-12
+  - name: CME currency futures, to check the dollar index
+    dataset: databento/futures_chain/cme_fx/1d
+    check: signed-off
+    note: WARN, signed off 2026-12-07
+  - name: saved stages of the recorded trend book (run d8cba4eb) and of the plain core (cond_thresh_disp_gate_track_a_rp)
+    source: saved stages of two recorded runs, re-read
+    check: spot-checked
+report: eda_plan.md
+ideas: [IDEA-093]
+verdict: ""
+next_step: "commit the plan, then step 1 of it: count the squeezes and measure the pass probability"

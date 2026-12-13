@@ -1,0 +1,10 @@
+# 2026-12-13: created by Claude (researcher etf-pairs-rv, goal G131; the lead's theme of the same day on the owner's
+# direction: several signs of a run for dollars read together, protecting the whole base book). The researcher adds each
+# new card here in the card's PR.
+# Check: python -m alpha_research.lead deliverable IDEA-093 --level card
+theme: liquidity-gate
+researcher: etf-pairs-rv
+opened: 2026-12-13
+status: open  # open | closed
+outcome: null  # proposal | closed, set with the final deliverable
+cards: [IDEA-093]
