@@ -59,7 +59,8 @@ terms to accept. Three rules for using the tables:
 
 1. **Take the market from the 3-factor tables** (`load_french("ff3_daily", wide=True)` or `"ff3_monthly"`). The
    5-factor daily file has the same market to the last digit; the 5-factor monthly file differs in 168 of 760 months,
-   by 0.07 percentage points at most. We do not know why. This is the report's one FAIL, and it stays one.
+   by 0.07 percentage points at most. We do not know why. Where they differ by 0.02 or more (32 months), the 3-factor
+   file is the one closer to the daily data in 22. This is the report's one FAIL, and it stays one.
 2. **Take the daily bill rate from `load_daily_rf()`**, not from the `RF` column of a daily table. The files print it
    to 0.01% a day: added up over a year that is wrong by 0.26 percentage points on average and by 1.11 in 1949. The
    function applies the definition in the file's own preamble to the monthly rate.
