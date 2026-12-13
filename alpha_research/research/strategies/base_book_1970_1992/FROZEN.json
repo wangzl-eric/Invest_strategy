@@ -1,0 +1,18 @@
+{
+ "frozen": "2026-12-13",
+ "version": 1,
+ "sha256": {
+  "design.yaml": "7008a4c44b26f690d8e94eb424709fd230f5a1ab284e5954e435735a31168663",
+  "book.py": "c3abe74edfdf1f252b604408e433fc956be272333994b6a55b5b2a3b3c267492",
+  "run.py": "c3ed85eb8942e4efaedb5d0b93b262394ec4d21e233981095623e2bf965b5f4b",
+  "alpha_research.portfolio.allocator.ledoit_wolf": "89126f58f5ddce921005698677d8165ef13ae404a74d3c98d88c6496761bfe5f",
+  "alpha_research.portfolio.allocator.erc_weights": "08d36b2efc6e2d7e76da1304dc8c9cf448128bf1ebb46db496b070e9ba03de0a",
+  "alpha_research.portfolio.allocator.cap_budgets": "129e20ce5e5148d80e3bc6b43d5f118df97829a673b49baf0c27e5cf01fa9a95",
+  "alpha_research.portfolio.allocator.risk_contributions": "7612fc035d8f38e10535f4aeacca8f4cfd124fbac67db054fd355ead608dbbc2",
+  "alpha_research.backtests.stats.sharpe_tests.probabilistic_sharpe_ratio": "d76d33f3c57581b23cc6d5896f2b9c474e34c55dd040bb22af229f2853ada5f8",
+  "alpha_research.backtests.stats.sharpe_tests.deflated_sharpe_ratio": "74e2f7117992f47a6ff358c707364a50a344f692b065f3554db1e87cd7674f35",
+  "alpha_research.backtests.stats.sharpe_tests.expected_max_z": "d10840c571803773a6ada446274e201dcb713db58fdb8596f6247565faaf490f",
+  "alpha_research.backtests.stats.minimum_backtest.minimum_backtest_length": "ecd5a0aa67a1fbd749ef351c291471911da03b7ea928cb82c23deb0e4e54c686",
+  "alpha_research.backtests.stats.spanning.spanning_alpha": "ba79550b6b93aeeffa4f5f868f5573062bb44974cddb3eed407ef845fc2065cb"
+ }
+}
