@@ -1,0 +1,718 @@
+{
+ "made_on": "2026-12-14",
+ "window": [
+  "2005-09-01",
+  "2021-12-31"
+ ],
+ "sessions": 4112,
+ "clock": "2021-12-31",
+ "execution": "t+1_open (MOO fills at open prices)",
+ "hedge_bp_assumed": {
+  "VIXY": 10.0
+ },
+ "checks": {
+  "trend_vs_recorded_run": 9.0801931945661e-17,
+  "recorded_sessions": 4112,
+  "trend_vs_G120": 4.925384683440726e-10,
+  "core_vs_G120": 4.810660047399606e-10,
+  "stress_gate_on_trend_vs_G120": 4.9991331387000404e-11,
+  "B_alarm_dates_differ": [],
+  "B_alarms": 34,
+  "deep_alarm_dates_differ": [],
+  "deep_alarms": 14
+ },
+ "alarms": {
+  "A": [
+   {
+    "on": "2008-08-06",
+    "back": "2008-09-04",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2008-09-10",
+    "back": "2008-10-08",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2008-10-09",
+    "back": "2008-11-06",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2009-01-21",
+    "back": "2009-02-19",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2009-02-20",
+    "back": "2009-03-20",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2010-02-04",
+    "back": "2010-03-05",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2010-05-07",
+    "back": "2010-06-07",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2010-12-10",
+    "back": "2011-01-10",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2011-08-08",
+    "back": "2011-09-06",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2011-09-23",
+    "back": "2011-10-21",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2013-06-21",
+    "back": "2013-07-22",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2014-12-15",
+    "back": "2015-01-14",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2015-07-09",
+    "back": "2015-08-06",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2016-01-08",
+    "back": "2016-02-08",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2018-02-09",
+    "back": "2018-03-12",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2018-10-29",
+    "back": "2018-11-27",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2020-02-27",
+    "back": "2020-03-26",
+    "sessions": 20,
+    "acted": true
+   }
+  ],
+  "B": [
+   {
+    "on": "2008-01-08",
+    "back": "2008-01-15",
+    "sessions": 5,
+    "acted": false
+   },
+   {
+    "on": "2008-01-18",
+    "back": "2008-02-29",
+    "sessions": 28,
+    "acted": false
+   },
+   {
+    "on": "2008-03-04",
+    "back": "2008-03-28",
+    "sessions": 17,
+    "acted": false
+   },
+   {
+    "on": "2008-07-07",
+    "back": "2008-07-28",
+    "sessions": 15,
+    "acted": false
+   },
+   {
+    "on": "2008-09-15",
+    "back": "2009-01-05",
+    "sessions": 77,
+    "acted": false
+   },
+   {
+    "on": "2009-02-03",
+    "back": "2009-04-07",
+    "sessions": 44,
+    "acted": false
+   },
+   {
+    "on": "2009-11-03",
+    "back": "2009-11-10",
+    "sessions": 5,
+    "acted": false
+   },
+   {
+    "on": "2010-01-26",
+    "back": "2010-02-02",
+    "sessions": 5,
+    "acted": false
+   },
+   {
+    "on": "2010-02-08",
+    "back": "2010-02-17",
+    "sessions": 6,
+    "acted": false
+   },
+   {
+    "on": "2010-05-10",
+    "back": "2010-06-16",
+    "sessions": 26,
+    "acted": false
+   },
+   {
+    "on": "2011-03-17",
+    "back": "2011-03-28",
+    "sessions": 7,
+    "acted": true
+   },
+   {
+    "on": "2011-07-29",
+    "back": "2011-09-21",
+    "sessions": 37,
+    "acted": true
+   },
+   {
+    "on": "2011-09-23",
+    "back": "2011-10-12",
+    "sessions": 13,
+    "acted": true
+   },
+   {
+    "on": "2011-10-21",
+    "back": "2011-10-28",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2013-10-09",
+    "back": "2013-10-23",
+    "sessions": 10,
+    "acted": true
+   },
+   {
+    "on": "2014-01-28",
+    "back": "2014-02-13",
+    "sessions": 12,
+    "acted": true
+   },
+   {
+    "on": "2014-08-04",
+    "back": "2014-08-11",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2014-10-13",
+    "back": "2014-10-27",
+    "sessions": 10,
+    "acted": true
+   },
+   {
+    "on": "2015-01-16",
+    "back": "2015-01-26",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2015-07-10",
+    "back": "2015-07-17",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2015-08-24",
+    "back": "2015-09-10",
+    "sessions": 12,
+    "acted": true
+   },
+   {
+    "on": "2015-09-30",
+    "back": "2015-10-07",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2016-01-11",
+    "back": "2016-01-26",
+    "sessions": 10,
+    "acted": true
+   },
+   {
+    "on": "2016-06-28",
+    "back": "2016-07-06",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2016-11-04",
+    "back": "2016-11-16",
+    "sessions": 8,
+    "acted": true
+   },
+   {
+    "on": "2017-04-17",
+    "back": "2017-04-24",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2018-02-06",
+    "back": "2018-02-28",
+    "sessions": 15,
+    "acted": true
+   },
+   {
+    "on": "2018-03-26",
+    "back": "2018-04-18",
+    "sessions": 16,
+    "acted": true
+   },
+   {
+    "on": "2018-10-12",
+    "back": "2018-11-29",
+    "sessions": 33,
+    "acted": true
+   },
+   {
+    "on": "2018-12-10",
+    "back": "2019-01-11",
+    "sessions": 22,
+    "acted": true
+   },
+   {
+    "on": "2019-05-09",
+    "back": "2019-05-21",
+    "sessions": 8,
+    "acted": true
+   },
+   {
+    "on": "2019-08-07",
+    "back": "2019-08-23",
+    "sessions": 12,
+    "acted": true
+   },
+   {
+    "on": "2020-02-26",
+    "back": "2020-05-01",
+    "sessions": 46,
+    "acted": true
+   },
+   {
+    "on": "2020-10-28",
+    "back": "2020-11-11",
+    "sessions": 10,
+    "acted": true
+   }
+  ],
+  "two_steps": [
+   {
+    "on": "2008-01-08",
+    "back": "2008-01-15",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2008-01-18",
+    "back": "2008-02-29",
+    "sessions": 28,
+    "acted": true
+   },
+   {
+    "on": "2008-03-04",
+    "back": "2008-03-28",
+    "sessions": 17,
+    "acted": true
+   },
+   {
+    "on": "2008-07-07",
+    "back": "2008-07-28",
+    "sessions": 15,
+    "acted": true
+   },
+   {
+    "on": "2008-09-15",
+    "back": "2009-01-05",
+    "sessions": 77,
+    "acted": true
+   },
+   {
+    "on": "2009-02-03",
+    "back": "2009-04-07",
+    "sessions": 44,
+    "acted": true
+   },
+   {
+    "on": "2009-11-03",
+    "back": "2009-11-10",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2010-01-26",
+    "back": "2010-02-02",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2010-02-08",
+    "back": "2010-02-17",
+    "sessions": 6,
+    "acted": true
+   },
+   {
+    "on": "2010-05-10",
+    "back": "2010-06-16",
+    "sessions": 26,
+    "acted": true
+   },
+   {
+    "on": "2011-03-17",
+    "back": "2011-03-28",
+    "sessions": 7,
+    "acted": true
+   },
+   {
+    "on": "2011-07-29",
+    "back": "2011-09-21",
+    "sessions": 37,
+    "acted": true
+   },
+   {
+    "on": "2011-09-23",
+    "back": "2011-10-12",
+    "sessions": 13,
+    "acted": true
+   },
+   {
+    "on": "2011-10-21",
+    "back": "2011-10-28",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2013-10-09",
+    "back": "2013-10-23",
+    "sessions": 10,
+    "acted": true
+   },
+   {
+    "on": "2014-01-28",
+    "back": "2014-02-13",
+    "sessions": 12,
+    "acted": true
+   },
+   {
+    "on": "2014-08-04",
+    "back": "2014-08-11",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2014-10-13",
+    "back": "2014-10-27",
+    "sessions": 10,
+    "acted": true
+   },
+   {
+    "on": "2015-01-16",
+    "back": "2015-01-26",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2015-07-10",
+    "back": "2015-07-17",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2015-08-24",
+    "back": "2015-09-10",
+    "sessions": 12,
+    "acted": true
+   },
+   {
+    "on": "2015-09-30",
+    "back": "2015-10-07",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2016-01-11",
+    "back": "2016-01-26",
+    "sessions": 10,
+    "acted": true
+   },
+   {
+    "on": "2016-06-28",
+    "back": "2016-07-06",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2016-11-04",
+    "back": "2016-11-16",
+    "sessions": 8,
+    "acted": true
+   },
+   {
+    "on": "2017-04-17",
+    "back": "2017-04-24",
+    "sessions": 5,
+    "acted": true
+   },
+   {
+    "on": "2018-02-06",
+    "back": "2018-02-28",
+    "sessions": 15,
+    "acted": true
+   },
+   {
+    "on": "2018-03-26",
+    "back": "2018-04-18",
+    "sessions": 16,
+    "acted": true
+   },
+   {
+    "on": "2018-10-12",
+    "back": "2018-11-29",
+    "sessions": 33,
+    "acted": true
+   },
+   {
+    "on": "2018-12-10",
+    "back": "2019-01-11",
+    "sessions": 22,
+    "acted": true
+   },
+   {
+    "on": "2019-05-09",
+    "back": "2019-05-21",
+    "sessions": 8,
+    "acted": true
+   },
+   {
+    "on": "2019-08-07",
+    "back": "2019-08-23",
+    "sessions": 12,
+    "acted": true
+   },
+   {
+    "on": "2020-02-26",
+    "back": "2020-05-01",
+    "sessions": 46,
+    "acted": true
+   },
+   {
+    "on": "2020-10-28",
+    "back": "2020-11-11",
+    "sessions": 10,
+    "acted": true
+   }
+  ],
+  "deep": [
+   {
+    "on": "2008-07-15",
+    "back": "2008-08-12",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2008-09-16",
+    "back": "2008-10-14",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2008-10-15",
+    "back": "2008-11-12",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2008-11-13",
+    "back": "2008-12-12",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2010-05-07",
+    "back": "2010-06-07",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2011-08-01",
+    "back": "2011-08-29",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2014-10-14",
+    "back": "2014-11-11",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2015-08-24",
+    "back": "2015-09-22",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2018-02-06",
+    "back": "2018-03-07",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2018-10-11",
+    "back": "2018-11-08",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2018-12-21",
+    "back": "2019-01-23",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2019-08-06",
+    "back": "2019-09-04",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2020-02-27",
+    "back": "2020-03-26",
+    "sessions": 20,
+    "acted": true
+   },
+   {
+    "on": "2020-03-27",
+    "back": "2020-04-27",
+    "sessions": 20,
+    "acted": true
+   }
+  ]
+ },
+ "books": {
+  "trend": {
+   "turnover": 4.366110975838568,
+   "gross_mean": 0.49932865931151516,
+   "gross_max": 0.9673735734044966,
+   "IEF_max": 0.11984992527608505,
+   "credit_mean": 0.11535566791046484,
+   "funds_at_alarm": {
+    "pair_new_low": 0.17898913057562313,
+    "curve": 0.19302449172263078,
+    "deep": 0.20365801395884833
+   }
+  },
+  "core": {
+   "turnover": 0.7394616945745982,
+   "gross_mean": 1.1323803165421404,
+   "gross_max": 1.4119890660322933,
+   "IEF_max": 0.134621405474976,
+   "credit_mean": 0.2487230552215412,
+   "funds_at_alarm": {
+    "pair_new_low": 0.5356241002004895,
+    "curve": 0.5257324212977917,
+    "deep": 0.5390813617866639
+   }
+  },
+  "A|trend": {
+   "turnover": 4.655151393711471,
+   "gross_mean": 0.49986711956123553,
+   "gross_max": 0.9673735734044966,
+   "IEF_max": 0.36598360704030736,
+   "credit_mean": 0.10920507385173618,
+   "funds_at_alarm": null
+  },
+  "A|core": {
+   "turnover": 1.7746508996829564,
+   "gross_mean": 1.1294253572575217,
+   "gross_max": 1.5230564200648289,
+   "IEF_max": 0.6360918073872714,
+   "credit_mean": 0.22577797589473114,
+   "funds_at_alarm": null
+  },
+  "B|trend": {
+   "turnover": 4.39552731825102,
+   "gross_mean": 0.49932865931151516,
+   "gross_max": 0.9673735734044966,
+   "IEF_max": 0.11984992527608505,
+   "credit_mean": 0.11535566791046484,
+   "funds_at_alarm": null
+  },
+  "B|core": {
+   "turnover": 0.7397718814797931,
+   "gross_mean": 1.1323803165421404,
+   "gross_max": 1.4119890660322933,
+   "IEF_max": 0.134621405474976,
+   "credit_mean": 0.2487230552215412,
+   "funds_at_alarm": null
+  },
+  "two_steps|trend": {
+   "turnover": 5.039109879940984,
+   "gross_mean": 0.4821996835222888,
+   "gross_max": 0.9673735734044966,
+   "IEF_max": 0.11984992527608505,
+   "credit_mean": 0.1072978521640481,
+   "funds_at_alarm": null
+  },
+  "two_steps|core": {
+   "turnover": 2.9037431951912818,
+   "gross_mean": 1.079233747208387,
+   "gross_max": 1.4119890660322933,
+   "IEF_max": 0.134621405474976,
+   "credit_mean": 0.2212500766485129,
+   "funds_at_alarm": null
+  },
+  "deep|trend": {
+   "turnover": 4.683492572564744,
+   "gross_mean": 0.5003270055143108,
+   "gross_max": 0.9795306157397807,
+   "IEF_max": 0.4374491244239947,
+   "credit_mean": 0.10963827072292472,
+   "funds_at_alarm": null
+  },
+  "deep|core": {
+   "turnover": 1.7038776547671621,
+   "gross_mean": 1.1346889141747674,
+   "gross_max": 1.6431735118682156,
+   "IEF_max": 0.7562088991906581,
+   "credit_mean": 0.22998442530361596,
+   "funds_at_alarm": null
+  }
+ }
+}
