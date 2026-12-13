@@ -200,7 +200,8 @@ class StrategyManifest(BaseModel):
     backtest_start: Optional[str] = None  # ISO date
     backtest_end: Optional[str] = None  # ISO date
     n_trials: int = 1  # declared strategy variations tried — feeds DSR honestly
-    # Pre-declared on the idea card; selects the DSR gate (factory_config):
+    # Pre-declared on the idea card; selects the DSR gate (factory_config), and from
+    # review rule set 4 on the minimum-backtest-length gate's confidence too (G124):
     # documented (>= 2 independent OOS studies) or novel. Never changed after the fact.
     evidence_tier: Literal["documented", "novel"] = "novel"
     # Idea cards this strategy implements (knowledge/reports/IDEAS.md ids); metadata,

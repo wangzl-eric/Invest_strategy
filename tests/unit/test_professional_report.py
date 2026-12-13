@@ -1,22 +1,29 @@
 """Tests for the professional backtest report (artifact 03), 2026-06-16.
 
+2026-12-13 (G115): what the markers and the turnover strip of the return chart count, on known answers.
+
 Verifies robust markdown generation with the full visualization deck (return vs.
-buy-and-hold with buy/sell markers, drawdown, parameter stability, seasonality
+buy-and-hold with exposure markers and a turnover strip, drawdown, parameter stability, seasonality
 decomposition, return distribution with skew/kurtosis, multi-index beta exposure,
 rolling & vol-adjusted Sharpe), the signal math/rationale section, and the generated
 PM review — plus graceful degradation when the optional richer artifacts are absent.
 The existing report (02) and engine are untouched by this module.
 """
 import json
+from pathlib import Path
 
+import matplotlib.dates as mdates
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
+from alpha_research.backtests.reporting import professional_report as pro
 from alpha_research.backtests.reporting.performance import compute_performance_metrics
 from alpha_research.backtests.reporting.professional_report import (
     render_professional_report,
 )
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 
 
 def _base_bundle(run_dir, *, n=900):
@@ -188,8 +195,8 @@ def _base_bundle(run_dir, *, n=900):
 
 
 def _add_rich_artifacts(run_dir, idx, bench_spx, bench_ndx):
-    """Optional richer artifacts that unlock buy/sell markers, buy-and-hold overlay,
-    and multi-index beta."""
+    """Optional richer artifacts that unlock exposure markers, the trade strip, the
+    buy-and-hold overlay and multi-index beta."""
     rng = np.random.default_rng(11)
     tickers = ["AAA", "BBB", "CCC"]
     prices = pd.DataFrame(
@@ -344,3 +351,130 @@ def test_existing_report_untouched(tmp_path):
     # Distinct chart dirs — no collision.
     assert (out / "charts").exists()
     assert (out / "charts_pro").exists()
+
+
+# ---------------------------------------------------------------------------
+# What the markers and the strip count (G115)
+# ---------------------------------------------------------------------------
+
+
+def _return_chart(monkeypatch, tmp_path, weights=None, names_cash=None):
+    """Render a run that held ``weights``; returns the report's text and the return chart's axes."""
+    run_dir = tmp_path / "runs" / "marks"
+    _base_bundle(run_dir)
+    if weights is not None:
+        weights.reset_index(names="date").to_parquet(run_dir / "weights.parquet")
+    if names_cash:
+        path = run_dir / "manifest_snapshot.yaml"
+        manifest = yaml.safe_load(path.read_text())
+        manifest[names_cash] = {"cash_instruments": ["SGOV", "BIL"]}
+        path.write_text(yaml.safe_dump(manifest))
+    figures = []
+    monkeypatch.setattr(pro.plt, "close", figures.append)
+    out = tmp_path / "out"
+    render_professional_report("marks", run_root=tmp_path / "runs", out_dir=out)
+    return (out / "03_PROFESSIONAL_REPORT.md").read_text(), figures[0].axes
+
+
+def _marks(axis):
+    """Legend label -> the days its markers stand on."""
+    return {
+        c.get_label(): [f"{d:%Y-%m-%d}" for d in mdates.num2date(c.get_offsets()[:, 0])]
+        for c in axis.collections
+    }
+
+
+BUSINESS_DAYS = pd.bdate_range("2018-01-01", periods=60)
+DAY = [f"{BUSINESS_DAYS[i]:%Y-%m-%d}" for i in (0, 20, 40)]
+IN_TWO_PLACES = [[0.6, 0.4], [0.2, 0.8], [0.5, 0.5]]  # SPY and BIL, 20 days each
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "held, names_cash, marks, bars, said",
+    [
+        # the weights always add up to 1, so their sum would show the entry and nothing after it
+        (
+            IN_TWO_PLACES,
+            "params",
+            {"Exposure raised (2)": [DAY[0], DAY[2]], "Exposure cut (1)": [DAY[1]]},
+            [100, 80, 60],
+            "all 3 changes in exposure (BIL counted as cash)",
+        ),
+        (
+            IN_TWO_PLACES,
+            "construction",
+            {"Exposure raised (2)": [DAY[0], DAY[2]], "Exposure cut (1)": [DAY[1]]},
+            [100, 80, 60],
+            "all 3 changes in exposure (BIL counted as cash)",
+        ),
+        # a book that is always invested and only switches: the strip is what shows it trades
+        (
+            [[1.0, 0.0], [0.0, 1.0], [1.0, 0.0]],
+            None,
+            {"Exposure raised (1)": [DAY[0]]},
+            [100, 200, 200],
+            "the only change in exposure",
+        ),
+        # longs equal shorts: the net is always 0, so the markers follow the gross
+        (
+            [[0.5, -0.5], [0.25, -0.25], [0.5, -0.5]],
+            None,
+            {"Exposure raised (2)": [DAY[0], DAY[2]], "Exposure cut (1)": [DAY[1]]},
+            [100, 50, 50],
+            "all 3 changes in gross exposure, longs plus shorts",
+        ),
+    ],
+    ids=["cash-in-params", "cash-in-construction", "rotation", "long-short"],
+)
+def test_the_return_chart_marks_exposure_and_shows_every_trade_day(
+    monkeypatch, tmp_path, held, names_cash, marks, bars, said
+):
+    weights = pd.DataFrame(np.repeat(held, 20, axis=0), BUSINESS_DAYS, ["SPY", "BIL"])
+    report, (curve, strip) = _return_chart(monkeypatch, tmp_path, weights, names_cash)
+    assert _marks(curve) == marks
+    (stems,) = strip.collections
+    assert [x for (x, _), _ in stems.get_segments()] == list(mdates.date2num(DAY))
+    assert [top for _, (_, top) in stems.get_segments()] == pytest.approx(bars)
+    sentence = f"Markers: {said}. Strip: all 3 days the book traded."
+    assert sentence in report and sentence in [x.get_text() for x in curve.texts]
+
+
+@pytest.mark.unit
+def test_forty_markers_at_most_and_the_label_counts_the_rest(monkeypatch, tmp_path):
+    """The entry at 50%, then 59 changes of 0.1%, 0.2%, ... 5.9%, down and up in turn."""
+    moves = [0.5] + [(-1) ** k * k / 1000 for k in range(1, 60)]
+    weights = pd.DataFrame({"SPY": np.cumsum(moves)}, BUSINESS_DAYS)
+    report, (curve, strip) = _return_chart(monkeypatch, tmp_path, weights)
+    marked = sorted(d for days in _marks(curve).values() for d in days)
+    largest = [0, *range(21, 60)]
+    assert marked == [f"{BUSINESS_DAYS[i]:%Y-%m-%d}" for i in largest]
+    assert len(strip.collections[0].get_segments()) == 60
+    assert "the 40 largest of 60 changes in exposure. Strip: all 60 days" in report
+
+
+@pytest.mark.unit
+def test_the_return_chart_promises_only_what_it_draws(monkeypatch, tmp_path):
+    """No weights: no markers and no strip. No benchmark prices: the title does not claim a comparison."""
+    report, axes = _return_chart(monkeypatch, tmp_path)
+    (curve,) = axes
+    assert curve.get_title() == "Cumulative return" and not curve.collections
+    assert curve.get_ylabel() == "Growth of $1, linear scale"
+    assert "the run saved no benchmark prices to draw._" in report
+    assert "Markers" not in report
+
+
+@pytest.mark.unit
+@pytest.mark.skipif(
+    not (Path(DEFAULT_RUN_ROOT) / "d8cba4eb" / "weights.parquet").exists(),
+    reason="run d8cba4eb is not on this machine",
+)
+def test_the_recorded_run_that_was_misread():
+    """d8cba4eb trades every month; the sum of all its weights moved on 18 days, so 2008 to 2023 looked idle."""
+    weights = pro._frame_from_parquet(
+        Path(DEFAULT_RUN_ROOT) / "d8cba4eb" / "weights.parquet"
+    )
+    assert len(pro._exposure_changes(weights)) == 18
+    changes = pro._exposure_changes(weights, ["SGOV", "BIL"])
+    assert len(changes) == len(pro._traded(weights)) == 217
+    assert set(changes.index.year) == set(range(2005, 2026))
