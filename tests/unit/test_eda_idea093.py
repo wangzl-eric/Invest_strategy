@@ -1136,3 +1136,131 @@ def test_the_sandbox_log_keeps_every_run_once(tmp_path):
     assert [x["run"] for x in sandbox_log.rows(file)] == [1, 2]
     for x in sandbox_log.rows():
         assert x["data_to"] == "2021-12-31"
+
+
+# ------------------------------------------------------------------------- the sandbox
+def world(n=60, **kw):
+    base = {
+        "go": np.zeros(n, bool), "both": np.zeros(n), "curve": np.full(n, 0.9),
+        "credit": np.zeros(n), "value": np.ones(n),
+    }  # fmt: skip
+    return SimpleNamespace(**{**base, **kw})
+
+
+def rows_out(out):
+    return np.flatnonzero(out).tolist()
+
+
+def test_each_way_back():
+    import liq_sandbox as sb
+
+    n = 60
+    go = np.zeros(n, bool)
+    go[10] = True
+    both = np.zeros(n)
+    both[10:17] = 0.9
+    curve = np.full(n, 0.9)
+    curve[8:15] = 1.2
+    value = np.ones(n)
+    value[11:14] = [0.98, 0.96, 0.97]
+    value[14:30] = 0.97
+    value[30:] = 1.01
+    s = world(n, go=go, both=both, curve=curve, value=value)
+    assert rows_out(sb.gate(s)) == list(range(10, 17))
+    assert rows_out(sb.gate(s, "5 sessions")) == list(range(10, 15))
+    # the curve is under 1 from row 15 on, the fifth such close is row 19
+    assert rows_out(sb.gate(s, "curve")) == list(range(10, 19))
+    # the lowest close is row 12
+    assert rows_out(sb.gate(s, "no new low")) == list(range(10, 17))
+    assert rows_out(sb.gate(s, "above the alarm")) == list(range(10, 30))
+    s.value[30:] = 0.97  # never back above: after 40 sessions at the latest
+    assert rows_out(sb.gate(s, "above the alarm")) == list(range(10, 50))
+
+
+def test_an_alarm_that_waits_to_be_confirmed():
+    import liq_sandbox as sb
+
+    n = 60
+    go = np.zeros(n, bool)
+    go[25] = True
+    both = np.zeros(n)
+    both[25:33] = 0.9
+    value = np.linspace(1.0, 1.3, n)
+    value[28] = 0.9  # a new 21-session low three sessions after the alarm
+    s = world(n, go=go, both=both, value=value)
+    assert rows_out(sb.gate(s, act="new low")) == list(range(28, 33))
+    s.value[28] = 1.2
+    assert rows_out(sb.gate(s, act="new low")) == []
+    s.credit[27] = 0.85
+    assert rows_out(sb.gate(s, act="credit reading")) == list(range(27, 33))
+    s.curve[34] = 1.2  # deep enough only after the recorded alarm was over
+    assert rows_out(sb.gate(s, act="1.10")) == []
+    s.curve[31] = 1.1
+    assert rows_out(sb.gate(s, act="1.10")) == [31, 32]
+
+
+def made_up_market(n=400, seed=3):
+    import liq_sandbox as sb
+
+    ex = made_up(n, seed) / 2
+    w = pd.DataFrame(0.1, index=ex.index, columns=ex.columns)
+    cost = pd.Series(4.0, index=ex.columns)
+    return sb, ex, w, cost, sb.market(ex, w, ex, cost)
+
+
+def test_the_sandbox_pays_what_the_looks_paid_and_the_day_curve_passes_through_it():
+    import liq_looks as lk
+
+    sb, ex, w, cost, m = made_up_market()
+    out = np.zeros(len(ex), bool)
+    out[100:112] = out[200:207] = True
+    got = sb.pays(out, m, sq.UNIVERSE)
+    old = lk.payoffs(pd.Series(out, index=ex.index), lk.held(w, ex), w, cost)
+    assert got["paid"].tolist() == pytest.approx(old["payoff"].tolist())
+    part = sb.pays(out, m, ["LQD", "HYG"])
+    table = sb.after_days(m, [100, 200], ["LQD", "HYG"])
+    assert [table[0, 11], table[1, 6]] == pytest.approx(part["paid"].tolist())
+
+
+def test_a_purchase_has_the_volatility_of_what_is_sold():
+    sb, ex, w, cost, m = made_up_market()
+    out = np.zeros(len(ex), bool)
+    out[100:112] = True
+    cash = sb.pays(out, m, ["LQD", "HYG"])["paid"].iloc[0]
+    into = sb.pays(out, m, ["LQD", "HYG"], "IEF")["paid"].iloc[0]
+    past = ex.iloc[38:101]
+    a = (past[["LQD", "HYG"]] @ [0.1, 0.1]).std() / past["IEF"].std()
+    g = (1 + ex["IEF"].iloc[101:113]).prod()
+    assert into - cash == pytest.approx(a * (g - 1) - a * (1 + g) * 12e-4)
+
+
+def test_the_number_leaves_out_the_best_episode():
+    import liq_sandbox as sb
+
+    p = pd.DataFrame({"row": [10, 30, 100, 200], "paid": [5.0, -1.0, 1.0, -2.0]})
+    p["on"] = pd.bdate_range("2010-01-04", periods=4)
+    # rows 10 and 30 are one episode, which paid most
+    assert sb.without_the_best(p) == (0.5, 2, "2010-01-04")
+    # ten exits must be left, and a small lead goes to the recorded way
+    many = pd.DataFrame(
+        {"row": np.arange(12) * 50, "on": pd.bdate_range("2010-01-04", periods=12)}
+    )
+    a = many.assign(paid=[9.0] + [1.0, -2.0] * 5 + [1.0])
+    b = many.assign(paid=[9.0] + [1.0, -1.0] * 5 + [1.0])
+    near = many.assign(paid=[9.0] + [1.02, -2.0] * 5 + [1.0])
+    assert sb.choose({"recorded": a, "b": b, "few": p}, "recorded") == "b"
+    assert sb.choose({"recorded": a, "near": near}, "recorded") == "recorded"
+
+
+def test_the_luck_of_a_pick_is_priced_with_all_its_tries():
+    """In made-up noise the pick must look ordinary, and the same seed must give the same share."""
+    sb, ex, w, cost, m = made_up_market(700, 5)
+    rng = np.random.default_rng(1)
+    s = world(
+        700, go=rng.random(700) < 0.03, both=rng.random(700), credit=rng.random(700),
+        curve=0.8 + 0.4 * rng.random(700), value=np.cumprod(1 + np.nan_to_num(m.book)),
+    )  # fmt: skip
+    f = sb.without_the_best(sb.three_steps(s, m)["paid"])[0]
+    got = sb.luck(s, m, f, worlds=20)
+    assert 0.0 <= got["as_high"] <= 1.0 and got == sb.luck(s, m, f, worlds=20)
+    assert sb.luck(s, m, 1e9, worlds=5)["as_high"] == 0.0
