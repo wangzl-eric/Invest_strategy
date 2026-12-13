@@ -168,7 +168,7 @@ By the reading rule written before the numbers, the four funds as a group pass f
 more of what the runs paid than their 49% of ordinary risk (101% and 68% for the pair), and they pay for themselves with
 runs further apart than the whole mix (7.5 against 4.0 years). I had expected the second to come out close, and was wrong.
 Fund by fund, only credit does the work: TIP fell about as far as stocks do for its volatility, and its large loss in
-points comes from holding a whole sleeve alone. In the two short squeezes the four show no excess at all. Part of the
+points comes from holding a whole sleeve alone. In the two short squeezes the four took about their usual share. Part of the
 result is built in, because a squeeze day asks for a wider Baa spread.
 
 ### Why, in the data
@@ -213,11 +213,15 @@ Another threshold does not touch the cause. An improvement either does without a
 - **Why sizing first.** It needs returns only, so it could be tried on the years before 2007, which hold other runs. The
   alarm needs VIX3M, which starts in December 2007. Going back needs older credit and emerging-market bond returns; the
   lake has none, and a download needs the owner's yes.
-- **How I got the rough chances.** For IDEA-090: 18 crisis months since 2009 (February and March 2020 left out, where the
-  idea was seen), two counted trials, and an effect of 0.05 to 0.10 of a month's noise. If its scope were changed because of
-  the table above, it would count eight trials and fall to about 2%, so its EDA should run exactly as planned. For the
-  volatility forecast: an extra return of 0.10 of its own risk over 17 years and three to five trials. Counted with the
-  trials of the earlier volatility-scaling idea (IDEA-057), 23 in all, it is 1% to 2%.
+- **Both chances are under the line of 10%, so neither idea can go to a trial as it stands.** IDEA-090's own plan says 11%,
+  because it expects an effect of 0.15 of a month's noise. I expect 0.05 to 0.10: our recorded volatility and VIX-curve
+  gates on a stock book read 0.09 and 0.10, these four funds lost about their usual share in the two short squeezes, and the
+  test leaves out both runs, where the effect would be largest. Its plan provides for this. The EDA can run; under 10% there is
+  no trial, and using the rule is a design choice of the base book.
+- **How I got them.** For IDEA-090: the 18 crisis months since 2009 that its plan uses, and two counted trials. If its scope
+  were changed because of the table above, it would count eight trials and fall to about 2%, so its EDA should run exactly
+  as planned. For the volatility forecast: an extra return of 0.10 of its own risk over 17 years and three to five trials.
+  Counted with the trials of the earlier volatility-scaling idea (IDEA-057), 23 in all, it is 1% to 2%.
 - **What it costs.** Outside the two runs credit earns the mix 4.0% a year and TIPS 2.5%, more than the other three
   sleeves together (3.4%). Holding less of them gives part of that up in every calm year. Whether that is right depends on
   the loss the base book may take.
