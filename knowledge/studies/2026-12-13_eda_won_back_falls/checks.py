@@ -496,6 +496,26 @@ def extra_size(ctx, which: str = "without_known") -> pd.Series:
     return (ctx.ruled[which][1]["invested"] - ctx.facts["invested"]).astype(float)
 
 
+def size_after(ctx) -> pd.DataFrame:
+    """Per won-back month with a full year after it: invested share before, after and over the eleven months that follow."""
+    g = ctx.facts["invested"].astype(float)
+    dates = list(g.index)
+    rows = {}
+    for t in ctx.table.index[ctx.won]:
+        i = dates.index(t)
+        if i + 11 >= len(dates):
+            continue
+        before, later = g.iloc[i - 1], g.iloc[i : i + 12]
+        rows[t] = {
+            "before": before,
+            "after": later.iloc[0],
+            "lowest": later.min(),
+            "all_lower": bool((later < before).all()),
+            "back_in_3": bool((later.iloc[:4] >= before).any()),
+        }
+    return pd.DataFrame(rows).T.infer_objects()
+
+
 def clusters(dates: Iterable[pd.Timestamp]) -> List[List[pd.Timestamp]]:
     """Won-back months less than twelve months apart share a risk window and count as one."""
     out: List[List[pd.Timestamp]] = []
@@ -566,25 +586,8 @@ def pressure_falls_are_broad(ctx):
     refuted_if="back to the old share within three rebalances in half the cases or more",
 )
 def trace_cut_lasts(ctx):
-    g = ctx.facts["invested"].astype(float)
-    dates = list(g.index)
-    rows = []
-    for t in ctx.table.index[ctx.won]:
-        if known(t) or dates.index(t) + 11 >= len(dates):
-            continue
-        i = dates.index(t)
-        before, later = g.iloc[i - 1], g.iloc[i : i + 12]
-        rows.append(
-            {
-                "month": str(t.date()),
-                "before": _f(before),
-                "after": _f(later.iloc[0]),
-                "lowest": _f(later.min()),
-                "all_lower": bool((later < before).all()),
-                "back_in_3": bool((later.iloc[:4] >= before).any()),
-            }
-        )
-    d = pd.DataFrame(rows)
+    d = size_after(ctx)
+    d = d[[not known(t) for t in d.index]]
     lower, back = float(d["all_lower"].mean()), float(d["back_in_3"].mean())
     return Outcome(
         "refuted" if back >= 0.5 else ("holds" if lower > 0.5 else "undecided"),
@@ -594,9 +597,8 @@ def trace_cut_lasts(ctx):
             "back_within_three_share": _f(back, 2),
             "mean_invested_before": _f(d["before"].mean()),
             "mean_invested_after": _f(d["after"].mean()),
-            "cases_list": rows,
         },
-        "weights only",
+        "weights only; month by month in data/months.csv",
     )
 
 
@@ -774,38 +776,22 @@ def coverage(ctx):
     refuted_if="- (reported)",
 )
 def month_list(ctx):
-    r = window_reads(ctx)["fell"].mean(axis=1) * 6
     own = {str(t.to_period("M")) for t in own_value_months(ctx.core)}
     mine = {str(t.to_period("M")) for t in ctx.table.index[ctx.won]}
-
-    def rows(mask):
-        out = []
-        for t in ctx.table.index[mask]:
-            on = [n for n in REGIMES if bool(state_at(ctx, n, [t]).iloc[0])]
-            out.append(
-                {
-                    "month": str(t.to_period("M")),
-                    "fall_pct": _f(ctx.table.at[t, "fall"] * 100, 2),
-                    "won_back": _f(ctx.table.at[t, "won_back"], 2),
-                    "fell_of_six": _f(r.get(t, np.nan), 1),
-                    "states": on,
-                }
-            )
-        return out
-
+    rest = [str(t.to_period("M")) for t in ctx.table.index[ctx.other]]
     return Outcome(
         "holds",
         {
             "months": int(len(ctx.table)),
             "won_back": int(ctx.won.sum()),
             "not_won_back": int(ctx.other.sum()),
-            "won_back_list": rows(ctx.won),
-            "not_won_back_list": rows(ctx.other),
+            "won_back_months": " ".join(sorted(mine)),
+            "not_won_back_months": " ".join(rest),
             "flagged_on_the_rules_own_value": len(own),
-            "only_there": sorted(own - mine),
-            "only_here": sorted(mine - own),
+            "only_there": " ".join(sorted(own - mine)) or "none",
+            "only_here": " ".join(sorted(mine - own)) or "none",
         },
-        "nothing after the rebalance is read",
+        "nothing after the rebalance is read; each month's facts in data/months.csv",
     )
 
 
@@ -1011,6 +997,42 @@ def panels(ctx) -> Dict[str, Any]:
     }
 
 
+def months(ctx) -> pd.DataFrame:
+    """Every fall of at least a normal month: the fall, how broad it was, the states, and the size after it."""
+    broad = window_reads(ctx)["fell"].mean(axis=1) * 6
+    after = size_after(ctx).rename(
+        columns={
+            "before": "invested_before",
+            "after": "invested_after",
+            "lowest": "lowest_in_the_year",
+            "all_lower": "smaller_all_year",
+            "back_in_3": "back_within_three",
+        }
+    )
+    rows = {}
+    for t in ctx.table.index[ctx.won | ctx.other]:
+        x = ctx.table.loc[t]
+        rows[str(t.to_period("M"))] = {
+            "rebalance": str(t.date()),
+            "kind": "won back" if ctx.won[t] else "not won back",
+            "read_before_the_plan": known(t),
+            "fall_pct": _f(x["fall"] * 100, 2),
+            "won_back": _f(x["won_back"], 2),
+            "high": str(x["high"].date()),
+            "low": str(x["low"].date()),
+            "fell_of_six": _f(broad.get(t, np.nan), 1),
+            "states": " ".join(
+                n for n in REGIMES if bool(state_at(ctx, n, [t]).iloc[0])
+            ),
+            **(
+                {k: after.at[t, k] for k in after.columns}
+                if t in after.index
+                else {k: None for k in after.columns}
+            ),
+        }
+    return pd.DataFrame(rows).T
+
+
 def saved_series(ctx) -> pd.DataFrame:
     """What the charts draw: size and flags per rebalance. No return of the core with the rule."""
     out = pd.DataFrame(
@@ -1043,4 +1065,5 @@ if __name__ == "__main__" and len(sys.argv) > 1:
             {"won back": c.f_won, "not won back": c.f_other}, names=["kind", "month"]
         )
         both.astype(float).round(5).to_csv(data / "forecasts.csv")
+        months(c).to_csv(data / "months.csv", index_label="month")
         print(json.dumps(res, indent=1, default=str))
