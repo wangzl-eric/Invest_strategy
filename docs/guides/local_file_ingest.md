@@ -74,6 +74,22 @@ Its second source is the index rebuilt from the VX settles: a wrong split or lev
 are -1x and 2x until the close of 2018-02-27, then -0.5x and 1.5x. Known limits: `ETP-KI-*` in the tracker (VXZ did not
 trade in most of 2018, UVXY has no usable volume before 2015-05-20, VXX left its index from March to September 2022).
 
+**Reading them in research.** The owner signed all three datasets off at WARN on 2026-12-13, VXZ excluded. Research
+reads them through `quant_data.research.load` (the loaders above do not check the sign-off):
+
+| Kind | Ids | Fields | Usable from |
+|---|---|---|---|
+| `vix_futures` | `VX1` ... `VX9`, the n-th monthly contract | `settle`, `expiry_day`, `volume`, `open_interest` | the next CFE session |
+| `vol_indices` | `VIX`, `VIX9D`, `VVIX`, `SKEW` | `close` | the next CFE session |
+| `vix_etp_bars` | `VIXY`, `VIXM`, `VXX`, `SVXY`, `UVXY` | as `etf_bars` | the close of the day, as `etf_bars` |
+
+- `vix_futures` starts on 2012-12-19. The files start in April 2012 but hold no 2012 contract, so before that day the
+  nearest contract in them is not the front month.
+- `VX1` is another contract after a roll. Take a settle change only between rows with the same `expiry_day`; it is not a
+  return otherwise. A contract leaves the count on its expiry day.
+- VXZ is refused, also with `allow_unverified=True`. VVIX starts on 2006-11-14, and UVXY's volume is empty before
+  2015-05-20.
+
 ## Layouts that are assumed
 
 No source page read on 2026-12-12 states these; the connector docstrings mark them ASSUMED and cite the pages
