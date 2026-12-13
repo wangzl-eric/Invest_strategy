@@ -127,6 +127,24 @@ def errors(d: pd.DataFrame) -> Dict[str, Any]:
     return out
 
 
+def realised(d: pd.DataFrame) -> Dict[str, Any]:
+    """The core's realised volatility if every month were sized by the other estimates. Volatility only: the saved daily
+    returns of the core (``baseline.py``) times the ratio of the two sizes, so the mix of funds stays the allocator's.
+    """
+    daily = pd.read_csv(CLEAN / "baseline.csv", index_col=0, parse_dates=True)
+    x = daily["core"] - daily["cash"]
+    out: Dict[str, Any] = {}
+    for k in KINDS:
+        ratio = (d[f"size_{k}"] / d["size_shrunk"]).astype(float)
+        r = (x * ratio.reindex(x.index, method="ffill").shift(1)).dropna()
+        quarter = r.rolling(63).std()
+        out[k] = {
+            "all_days": round(float(r.std() * np.sqrt(252)), 4),
+            "median_quarter": round(float(quarter.median() * np.sqrt(252)), 4),
+        }
+    return out
+
+
 def main() -> None:
     m = load_checks()
     panel, _, _ = frames(m)
@@ -173,6 +191,7 @@ def main() -> None:
             k: round(float(tables["clean"][f"size_{k}"].mean()), 3) for k in KINDS
         },
         "errors_all_months": errors(tables["clean"]),
+        "realised_volatility_if_sized_by": realised(tables["clean"]),
         "risk_share_by_the_plain_covariance": {
             "aim": 0.2,
             "mean": {k: round(float(v), 3) for k, v in share.mean().items()},

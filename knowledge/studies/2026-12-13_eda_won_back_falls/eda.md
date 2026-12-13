@@ -200,9 +200,10 @@ Seen on the way. None of it changes the verdict, and none of it has been tested.
 2. **Equal risk is not equal.** The same shrinkage overstates the calmest funds every month. Measured by the plain
    covariance, Treasuries carry 14% of the core's risk instead of 20%, and 7% at the end of March 2020. Shrinking only the
    correlations would also have forecast the next quarter better: mean error 0.29 against 0.32, closer in 63% of 239 months,
-   about the same in both halves of the sample, and no different over the three quarters after. It would raise the average
-   size from 54% to 58%. This is volatility only; whether to change the allocator is a design choice for before the book's
-   first run, and it is shared code.
+   about the same in both halves of the sample, and no different over the three quarters after. It has a cost: the average
+   size would go from 54% to 58%, and the core's realised volatility from 2.3% to 2.5% a year, further above the 2.1%
+   target. The overstated variances are a hidden margin of safety today. This is volatility only; whether to change the
+   allocator is a design choice for before the book's first run, and it is shared code.
 3. **The core earned what its small stock exposure earned.** Over 20 years it made 0.63% a year over cash at 2.3%
    volatility. SPY held at the same beta of 0.06 made 0.64% at 1.2%. A better base book has to come from the trend and carry
    sleeves, which are not in the core.

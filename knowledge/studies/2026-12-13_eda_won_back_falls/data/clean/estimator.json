@@ -98,6 +98,20 @@
    }
   }
  },
+ "realised_volatility_if_sized_by": {
+  "shrunk": {
+   "all_days": 0.0232,
+   "median_quarter": 0.0189
+  },
+  "plain": {
+   "all_days": 0.0247,
+   "median_quarter": 0.0197
+  },
+  "own": {
+   "all_days": 0.0251,
+   "median_quarter": 0.02
+  }
+ },
  "risk_share_by_the_plain_covariance": {
   "aim": 0.2,
   "mean": {

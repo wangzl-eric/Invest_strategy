@@ -395,6 +395,7 @@ def build() -> str:
     bad, good = e["2014-12-31"]["recorded"], e["2014-12-31"]["clean"]
     err = e["errors_all_months"]["quarter"]
     share = e["risk_share_by_the_plain_covariance"]
+    calm = e["realised_volatility_if_sized_by"]
     base = d["baseline_stats"]
     core, mix = base["stats"]["all"]["core"], base["stats"]["all"]["sixty_forty"]
     same, late = base["stats"]["all"]["matched"], base["stats"]["from_2022"]["core"]
@@ -495,7 +496,7 @@ def build() -> str:
 <p>数据记录里 10 月就写下了规则：没有成交的收盘价不算价格。但新底仓的代码里还没有这一步。正式评审的数据检查会因为它报错，上一本底仓是人工放行的，价格并没有改。这条问题后来还从待办清单里掉了：它和另一个问题用了同一个编号，11 月那个解决，这个也跟着被划掉。我已经重新登记（ETF-KI-7），并建议在新底仓第一次跑之前补上；以后每个月用新价格定仓，同样会碰到。</p>
 <h3>五类平分风险，国债其实分得少</h3>
 <p>还是那一把“往平均值拉”。平时它也在把国债的波动说大，所以国债该承担 20% 的风险，按它自己的波动算平均只有 {pc(share['mean']['rates'])}，2020 年 3 月底只有 {pc(share['2020-03-31']['rates'])}。最能垫着的那一类，在最需要它的时候分得最少。</p>
-<p>换一种估法，让每只基金用自己的波动，只把相关性往中间收，之后一个季度的预测误差从 {num(err['shrunk']['mean_error'], 2)} 降到 {num(err['own']['mean_error'], 2)}，{err['own']['months']} 个月里 {pc(err['own']['closer_than_shrunk'])} 更准，前一半和后一半年份差不多；再往后三个季度没有差别。代价是平均仓位从 {pc(e['mean_size']['shrunk'])} 升到 {pc(e['mean_size']['own'])}，实际波动离 2.1% 更远。这里只看了波动，没有看收益，是设计时可以考虑的一项，不是结论。</p>
+<p>换一种估法，让每只基金用自己的波动，只把相关性往中间收，之后一个季度的预测误差从 {num(err['shrunk']['mean_error'], 2)} 降到 {num(err['own']['mean_error'], 2)}，{err['own']['months']} 个月里 {pc(err['own']['closer_than_shrunk'])} 更准，前一半和后一半年份差不多；再往后三个季度没有差别。代价是平均仓位从 {pc(e['mean_size']['shrunk'])} 升到 {pc(e['mean_size']['own'])}，实际波动从一年 {pc(calm['shrunk']['all_days'], 1)} 升到 {pc(calm['own']['all_days'], 1)}，离 2.1% 的目标更远。换句话说，把安静的基金看得太吵，现在等于一层没写出来的安全垫。这里只看了波动，没有看收益，是设计时可以考虑的一项，不是结论。</p>
 <h3>主体的软肋更多在利率</h3>
 <p>利率在涨的时候只占全部月份的 {pc(states['rates_rising']['share_of_all_months'])}，却占了跌得够深的月份的 {pc(states['rates_rising']['share_of_won_back'])} 到 {pc(states['rates_rising']['share_of_not_won_back'])}。五类资产里，怕利率涨的不止国债，通胀债、信用债和新兴债也怕。</p>
 <h3>五类分散，没有比一点点股票多赚</h3>
