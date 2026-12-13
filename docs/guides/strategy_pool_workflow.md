@@ -93,6 +93,11 @@ if the API is unreachable.
 failed. Either way the run is registered and the pool entry stays `candidate` —
 **promotion is always a human decision**.
 
+**Then zoom into the worst stretches (owner, 2026-12-12).** Every review owes an episode review of the book's three
+worst drawdowns: prices, positions, loss by holding, macro, liquidity, in the fixed daily format. It reads the saved
+run and is not a trial. Commands, reading order and the guard against fitting one event: `docs/guides/event_study.md`
+(skill `event-study`).
+
 ### Gate rule sets (UP-26, owner decision DX50)
 
 How a test is judged can change over time without changing any result already recorded.
@@ -113,9 +118,10 @@ judged under, and keeps it for life:
   and needs its own pre-check.
 
 **Screen rule set 3 is the current set for screens (owner decision DX95, in force from the merge
-of its config PR); review rule set 2 is the current set for reviews (DX51, 2026-12-01).** A new
-`signal.yaml` declares `gate_rules: 3` and a new pool `manifest.yaml` `gate_rules: 2`. Screen rule
-set 2 was current from 2026-12-01 to the set-3 config PR.
+of its config PR); review rule set 4 is the current set for reviews (owner decision DX131, in force
+from the merge of the G124 PR).** A new `signal.yaml` declares `gate_rules: 3` and a new pool
+`manifest.yaml` `gate_rules: 4`. Screen rule set 2 was current from 2026-12-01 to the set-3 config
+PR; review rule set 2 (DX51) from 2026-12-01 to the G124 PR.
 
 | | Rule set 1 | Rule set 2 |
 |---|---|---|
@@ -130,6 +136,17 @@ Evidence, on simulated markets only: `docs/calibration/UP-26_gate_settings_calib
 How often a quick screen passes under rule set 2, by universe, scope and planted IC:
 `docs/calibration/UP-26_rule_set_2_screen_power.md`. The research lead's prior reads the table
 of the rule set a spec declares (`python -m alpha_research.lead power …`, `lead prior <spec>`).
+
+**Review rule set 4 (G124, owner decision DX131, 2026-12-13)** is review set 2 with one change: the
+minimum-backtest-length gate is read at the evidence tier's own DSR level, the number in
+`gates.candidate_to_paper.min_dsr` (documented 0.80, novel 0.95). Sets 1 and 2 read it at 95% for
+every tier. The length gate asks "would this Sharpe still be there after the best of N worthless
+tries", the same question as the DSR gate, so a documented book that passed DSR at 0.80 was then
+stopped here at 0.95. With 13 trials and 4,921 sessions the bar moves from an observed Sharpe of
+0.80 to 0.62 for a documented book and stays at 0.80 for a novel one. A manifest that tightens its
+own `min_dsr` does not move the length gate. `stats_battery.json` and `gates.json` name the
+confidence a set-4 review used. Simulation: `docs/calibration/G124_length_tier.md`. Number 3 is
+left to the base-book set proposed in the G108 PR.
 
 **Screen rule set 3 (UP-29, owner decision DX95, 2026-12-07)** keeps every gate value of set 2
 and changes how the screen's books are costed:
@@ -175,6 +192,7 @@ What a later set can change:
 | screen | `cost_model: etf_measured` | each ETF's measured one-way cost from the dated table, with `cost_floor_bps` (set 3: 2) and `cost_missing_bps` for an ETF the table lacks (set 3: 5) |
 | screen | `cost_stress_multiple` | the net results at this multiple of the charged cost, shown and never gated (set 3: 2) |
 | review | `max_drawdown.rule: relative_long_only` | a never-short book below `max_drawdown_limit` is killed only if it also lost more than `max_excess_drawdown` beyond its `reference` (`equal_weight_baseline` or `benchmark`) since the same peak; a book with any short keeps the absolute rule |
+| review | `min_length_confidence: evidence_tier` | the minimum-backtest-length gate is read at the evidence tier's DSR level instead of 95% (set 4) |
 
 Under `spanning_only` and `spanning_joint` the alpha is the only evidence, so a missing
 regression is a fail: a baseline that holds positions but has no regression is not beaten,
@@ -278,6 +296,20 @@ series get a spacing-based conservative fallback + warning). The original refere
 kept in a `reference_date` column. The review pipeline's macro loader additionally as-of
 aligns series to the price calendar (`pit.as_of_series`) so a strategy can never see an
 unpublished print. `pit=False` is for display/debugging only and logs a warning.
+
+A shifted date can be a day the market is closed: a Friday VIX close is dated Saturday, a Friday
+futures settlement Sunday. Put such a series on trading days with `pit.as_of_series` (the long
+rows) or `pit.as_of` (a date × series frame): both carry it over the union of the two date sets and
+take the sessions last. `x.reindex(sessions).ffill()` drops Friday's value, and Monday shows
+Thursday's (found 2026-12-13, G123). The unit tests run every registered signal on closed-day dates
+(`tests/unit/test_signals_truncation.py`).
+
+A frame of several FRED series has a row for every date any of them has, and the others are blank
+there. `x.reindex(sessions, method="ffill")` looks rows up by date and copies the blank; with
+`.fillna(0)` after it, cash earns nothing that day (found 2026-12-13, G129: 126 sessions of IDEA-085).
+In an EDA use `load_fred([...], on=sessions)` and `load_cash(sessions)`
+(`knowledge/shared/eda/data.py`). `eda run` refuses a folder with such a line, and a unit test scans
+the repo (`knowledge/shared/eda/blank_rows.py`).
 
 ## 5. Current pool
 

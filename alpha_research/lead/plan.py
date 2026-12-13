@@ -53,7 +53,11 @@ MAX_QUESTIONS = 3  # DX44
 DEFAULT_YES_HOURS = 48  # DX44
 STALE_AFTER_DAYS = 9  # one missed Saturday run, with slack
 FUTURE_SLACK = timedelta(hours=1)  # clock skew allowed for a time stamped in the plan
-POWERED_MIN = 0.20  # DX44: a trial is powered at a pass probability of at least 20%
+# The pre-trial line: the pass probability a written prior must reach. One line for signals,
+# conditioners and the base book (DX126). A prior keeps the line in force when it was written.
+POWERED_MIN = 0.10  # DX130, the owner's word of 2026-12-13
+POWERED_MIN_BEFORE_DX130 = 0.20  # DX44, 2026-11-30
+DX130_FROM = datetime(2026, 12, 13, 1, 30, tzinfo=SGT)
 
 TRIAL_KINDS = ("screen", "condition")
 GOAL_KINDS = TRIAL_KINDS + (
@@ -114,6 +118,11 @@ def week_bounds(monday: date) -> Tuple[datetime, datetime]:
     start = datetime(monday.year, monday.month, monday.day, tzinfo=SGT)
     end = start + timedelta(days=7)
     return start.astimezone(timezone.utc), end.astimezone(timezone.utc)
+
+
+def powered_min(written_at: datetime) -> float:
+    """The pre-trial line a prior written at ``written_at`` is judged by."""
+    return POWERED_MIN if utc(written_at) >= DX130_FROM else POWERED_MIN_BEFORE_DX130
 
 
 def _aware(value: datetime, name: str) -> datetime:

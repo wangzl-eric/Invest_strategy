@@ -27,7 +27,7 @@ one output metric.
 | The lead decides alone | Weekly goals, the research/build mix, triage closes, new cards, merging its own PRs, build work on accepted RF items (amends DX23's no-build rule), sign-off of free-source data at WARN with no FAIL, task frequencies and usage budget, and the weekly trial cap within 1–5. It keeps a log of pain points across the research process and fixes them when it plans. |
 | Owner only, never defaulted | Gates and kill thresholds, n_trials rules and the embargo, any spending, promotion to paper or live, quarterly direction. |
 | Questions | At most 3 a week. If one is unanswered after 48 hours, the lead acts on its recommendation, logged and reversible. Owner-only topics never default. |
-| Metric | Powered trials a week: a trial counts if its pass probability from the UP-8 power curves is at least 20%. Also tracked: gate passes and the book-vs-60/40 gap (DX26). Predicted and actual pass rates are reconciled every quarter. |
+| Metric | Powered trials a week: a trial counts if its pass probability from the UP-8 power curves is at least 20% (**10% for a prior written from 2026-12-13 01:30 SGT, owner decision DX130**; an older prior keeps 20%). Also tracked: gate passes and the book-vs-60/40 gap (DX26). Predicted and actual pass rates are reconciled every quarter. |
 | Week 1 | The lead picks the focus. It must deliver a decision pack on the five UP-8 gate settings; each stays the owner's call. |
 | Self-improvement | The lead may change its own rules (goal rules, executor prompts, mix) after a 4-week baseline. Never gates, n_trials or the embargo. |
 
@@ -129,7 +129,15 @@ Each row is a DX23 week, Monday 00:00 SGT (Sunday 16:00 UTC) to the next Monday:
   and neither is a research-pack re-run (`<hash>:rerunN`, verdict `HELD:...`), whose held verdict
   waits for the owner.
 - **Powered**: trials with a prior for that spec hash, committed before the trial ran, at a pass
-  probability of at least 20%.
+  probability at or above the pre-trial line.
+  - The line is 10% for a prior written from 2026-12-13 01:30 SGT (owner decision DX130) and 20%
+    for an older one (DX44). `powered_min(written_at)` in `alpha_research/lead/plan.py` reads it off
+    the prior's own `written_at`, so no past week changes. The scoreboard prints each trial's line.
+  - It is one line for signals, conditioners and the base book (DX126). `lead prior` writes the file
+    for a signal or a condition only. The prior of a formal review is written by hand against the
+    same line.
+  - The line decides which idea gets a trial. It changes no gate, no trial cap and no recorded
+    verdict.
   - Every committed version of every `prior.json` is read and matched on the spec hash alone. A
     prior rewritten for a later spec still counts for the earlier trial, and moving a spec folder
     or renaming its id after the trial changes nothing.

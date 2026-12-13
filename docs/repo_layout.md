@@ -18,12 +18,12 @@ Imports use real, component-qualified paths (`from core.config import settings`,
 | `core/` | Infrastructure | Active | Config, DB/persistence, IBKR client, market-data platform, Flex ingestion, LLM plumbing (bottom layer) |
 | `dashboard/backend/` | Dashboard | Active | FastAPI service, IBKR integration, APIs (imports `core.*`) |
 | `dashboard/frontend/` | Dashboard | Active | Dash dashboard for monitoring and controls |
-| `alpha_research/backtests/` | Alpha research | Active | Native event-driven engine, runners, signals, stats, costs (incl. `costs/tables/`, the dated per-ETF screen cost table of screen rule set 3, UP-29), the AFML meta-labeling pipeline `afml/` (G48, guide `docs/guides/afml_pipeline.md`), reporting (incl. `reporting/ml_deliverable/`, the shared ML-backtest page builder, G51; its large inputs live in the git-ignored `data/ml_deliverables/`, G51b; its curves are packed to a stated step by `pack.py`, G51c) |
+| `alpha_research/backtests/` | Alpha research | Active | Native event-driven engine, runners, signals, stats, costs (incl. `costs/tables/`, the dated per-ETF screen cost table of screen rule set 3, UP-29), the AFML meta-labeling pipeline `afml/` (G48, guide `docs/guides/afml_pipeline.md`), reporting (incl. `reporting/ml_deliverable/`, the shared ML-backtest page builder, G51; its large inputs live in the git-ignored `data/ml_deliverables/`, G51b; its curves are packed to a stated step by `pack.py`, G51c; and `reporting/event_study/`, the event study of a saved run in the owner's fixed format, G116, guide `docs/guides/event_study.md`, pages in the git-ignored `data/event_studies/`) |
 | `alpha_research/review/` | Alpha research | Active | One-call review pipeline: manifest → QC → backtest → rigor battery → run artifacts → pool (`python -m alpha_research.review`) |
 | `alpha_research/pool/` | Alpha research | Active | Strategy pool registry: lifecycle state machine + CLI (`python -m alpha_research.pool`) |
 | `alpha_research/portfolio/` | Alpha research | Active | Alpha blending, optimization, risk analytics |
 | `alpha_research/execution/` | Alpha research | Active | Paper/live order flow, broker abstraction, risk checks |
-| `alpha_research/quant_data/` | Alpha research | Active | Data-ingestion code, schemas, connectors, lake, registry, PIT layer (`pit.py`), QC preflight (`qc.py`) |
+| `alpha_research/quant_data/` | Alpha research | Active | Data-ingestion code, schemas, connectors, lake, registry, PIT layer (`pit.py`), QC preflight (`qc.py`), local-folder ingest of hand-downloaded files (`connectors/local_files.py`, `verify_kit.py`; G106) |
 | `alpha_research/research/` | Alpha research | Active | Strategy notes, reviews, tracker, framework audits; `research/factory/factory_config.yaml` holds every gate; `research/pool/` holds git-versioned strategy manifests |
 | `knowledge/brain/` | Knowledge | Active | Concept/verdict KB — indexed into `data_lake/brain.sqlite` by `alpha_research/kb_index/`, pre-commit guarded |
 | `knowledge/domains/` | Knowledge | Active | Domain KBs (`KNOWLEDGE_{FX,EQUITY,MACRO,VOL}.md`) |
@@ -71,6 +71,8 @@ compatibility symlinks; an earlier transition used them but imports are now expl
 - `data_lake/` is the DuckDB-backed research lake used by `alpha_research/quant_data`
   (default `data_lake/research.duckdb`, overridable via `DATA_LAKE_ROOT`/`QDATA_DUCKDB_PATH`).
 - They are separate stores by design; consolidating them is a possible future cleanup.
+- `data_lake/inbox/<source>/` holds hand-downloaded files waiting for a local-folder ingest
+  (G106, `docs/guides/local_file_ingest.md`); it is git-ignored with the rest of `data_lake/`.
 
 ### Backtesting
 

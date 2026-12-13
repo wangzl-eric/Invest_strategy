@@ -25,7 +25,10 @@ def vix_term_ratio(bundle: SignalBundle, params: Dict[str, Any]) -> pd.DataFrame
     """VIX / VIX3M (FRED VIXCLS / VXVCLS): > 1 means one-month protection is priced
     above three-month. Column ``VIX_TERM``; NaN until both series exist."""
     num, den = params.get("num", "VIXCLS"), params.get("den", "VXVCLS")
-    macro = bundle.macro()[[num, den]].reindex(bundle.calendar).ffill()
+    raw, cal = bundle.macro()[[num, den]], bundle.calendar
+    # A Friday close is dated Saturday, the day it is available: carry it first, then take
+    # the sessions. Taking the sessions first lost it, and Monday showed Thursday (G123).
+    macro = raw.reindex(cal.union(raw.index)).ffill().reindex(cal)
     trace.record("vix_levels", macro)
     ratio = macro[num] / macro[den].where(macro[den] > 0)
     return ratio.replace([np.inf, -np.inf], np.nan).to_frame("VIX_TERM")
