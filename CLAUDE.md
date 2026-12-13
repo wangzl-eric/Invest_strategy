@@ -58,6 +58,11 @@ python -m alpha_research.backtests.reporting.ml_deliverable build <study>/delive
 #   G49/G50's pages and G50's tear sheets of 2026-12-04 are not rebuilt: `... mark-old <page>` adds the mark, lines only (G51e)
 python -m alpha_research.lead deliverable --level backtest --folder <study>/deliverable    # the lead's check of the page
 
+# Event study (G116): zoom into one stretch of a saved run; interactive page + pictures, fixed format (skill event-study)
+python -m alpha_research.backtests.reporting.event_study <run_id> --worst 3                  # the deepest drawdowns: where to zoom
+python -m alpha_research.backtests.reporting.event_study <run_id> --start D --end D --out DIR [--phase START:END:red:label] [--mark DATE:label]
+#   prices, positions, loss by holding, macro, liquidity; no backtest, no trial. Guide: docs/guides/event_study.md
+
 # EDA before a screen (UP-21, DX42, DX106): cards IDEA-063+ (alpha / conditioner / risk); plan committed before any data
 python -m knowledge.shared.eda new IDEA-0NN --slug <topic>          # knowledge/studies/<date>_eda_<topic>/ (eda_plan.md, checks.py, eda.ipynb)
 python -m knowledge.shared.eda run <folder>                         # the card's @eda_check analyses → eda_results.json + eda.md table
@@ -122,6 +127,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
                        (large inputs outside git under data/ml_deliverables/, checked by inputs_manifest.json; G51b;
                        curves packed to a stated step by pack.py, one underlying inflated when shown; G51c;
                        every page says real run or made-up data, every table real or control; G51e)
+      event_study/     Event study of a saved run (G116): the owner's fixed daily chart format, five panel sets,
+                       loss by holding that adds up to the recorded return (docs/guides/event_study.md)
   review/            One-call review pipeline: manifest → QC → backtest + replay → rigor battery
                      → artifacts under run_id → pool (python -m alpha_research.review)
   pool/              Strategy pool registry: lifecycle candidate→paper→live→retired,
@@ -260,6 +267,10 @@ The mandatory path from idea to pool (philosophy & methodology:
    bundle under `data/backtest_runs/<run_id>/` and registers the pool entry (`strategy_pool`
    table). A strategy is just a node (a `build_weights` runner + a manifest) plugged into
    this one shared backtester — see `docs/guides/backtest_output_reference.md`.
+   **Episode review (owner, 2026-12-12):** every backtest or re-read of a book zooms into its three worst
+   drawdown stretches with the `event-study` skill (`python -m alpha_research.backtests.reporting.event_study`),
+   never with a hand-made chart. An episode is discovery data: a change it suggests goes on a card, is tested on
+   the other episodes, and counts as a trial if it changes a spec. Guide: `docs/guides/event_study.md`.
 5. Promotion stays human: `python -m alpha_research.pool promote <id> --to paper --reason "..."`.
    Lifecycle: candidate → paper → live → retired (demotions allowed; retired is terminal).
 

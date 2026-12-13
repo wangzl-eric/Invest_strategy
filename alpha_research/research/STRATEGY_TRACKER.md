@@ -8,6 +8,7 @@
 # 2026-12-12: RF-TEAM G103 (researcher drawdown-leaders, theme futures-premia-2) — IDEA-061 EDA on the 20 CME commodity roots: producers net short in 19 of 20, managed money absorbs 0.94 of their weekly changes, the lean is not carry or momentum but nearly fixed by root; 7.96 bets, screen 0.059; recommend conditioner (lead decides)
 # 2026-12-13: RF-TEAM G111 (researcher drawdown-leaders) — a futures return is dated on its session, not on the day its settle was published (Friday's sat on Sunday): shared code fixed with tests; no recorded screen, review or trial used these returns; two EDA check statuses flip, no recommendation or power read changes; nothing re-screened
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
+# 2026-12-13: RF-TEAM G116 (researcher drawdown-leaders) — event-study module, CLI and skill in the owner's fixed format of 2026-12-12; interactive page + pictures; loss by holding adds up to the recorded return; no backtest, no trial
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
 # 2026-12-13: RF-TEAM G126 (researcher drawdown-leaders) — a newly listed ETF stopped the whole allocator book's monthly rebalance: 18 of 235 skipped in both recorded rp_trend_book_v1 runs (2006-07 to 2012-04); repaired in allocate(), the recorded runs keep the old rule and replay unchanged; nothing re-run, affected results listed
@@ -3800,6 +3801,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: `docs/plans/2026-12-01_research_team_design.md` (section 16, the DX77 and DX91 notes). The
   lead's charter, researcher rules, roster and theme files live outside the repo; backups were kept.
 - Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G116: event study as a module and a skill (researcher drawdown-leaders)
+- Owner, 2026-12-12: every event study follows one format, and charts the owner reads are interactive. The lead's script (`event_chart.py`, outside the repo) becomes `alpha_research/backtests/reporting/event_study/` with a CLI and the skill `event-study`. It sits under `alpha_research` because the review reports and the notebooks under `knowledge` can both import it there.
+- Five panel sets in reading order: prices (each holding at 100, with the book, SPY buy and hold and the 60/40), positions, loss by holding, macro, liquidity. One interactive page per episode and one picture per set.
+- Loss by holding repeats the review engine's arithmetic per holding and is refused when it does not add up to the recorded net return (largest gap on the four saved runs: 1.4e-17). It is given at the book's low and at the window's end, because a rebound hides who did the damage. Run d8cba4eb from 19 Feb 2020: at the low on 18 Mar the book was −6.31% (TIP −1.96%, EMB −1.69%, LQD −1.35%, HYG −0.50%, SPY −0.46%); by 31 Mar it was −1.60%, TIP had recovered to −0.17% and EMB was the largest loser (−1.03%). Re-read of saved returns, observed, not tested.
+- Known answers in `tests/unit/test_event_study.py`: 42 calendar days, 30 trading days, 30 dots for that window; the yields stay blank on 2008-10-13 while the VIX has a dot.
+- Two labels of the script corrected: reserves (WRESBAL) are the average of the week ending Wednesday, not the Wednesday level; the run was made 2026-11-04 (2026-11-07 is the day its frames were saved).
+- Gap: the federal debt and the TGA's closing balance, both daily, are not in the lake; the liquidity set says so in their place.
+- Files: the module, `tests/unit/test_event_study.py`, `docs/guides/event_study.md`, `.claude/skills/event-study/SKILL.md`, `CLAUDE.md`, `docs/repo_layout.md`, `docs/guides/strategy_pool_workflow.md`, `.gitignore`
+- Status: COMPLETE (tool; no backtest, no look, no trial)
+
 ## Alternative data (theme alt-data, G89, DX101)
 
 ### 2026-12-12 — RF-TEAM G90 (researcher event-flows): IDEA-084 EDA on the signed-off SEC insider data; closed by the lead, no P7 look

@@ -93,6 +93,11 @@ if the API is unreachable.
 failed. Either way the run is registered and the pool entry stays `candidate` —
 **promotion is always a human decision**.
 
+**Then zoom into the worst stretches (owner, 2026-12-12).** Every review owes an episode review of the book's three
+worst drawdowns: prices, positions, loss by holding, macro, liquidity, in the fixed daily format. It reads the saved
+run and is not a trial. Commands, reading order and the guard against fitting one event: `docs/guides/event_study.md`
+(skill `event-study`).
+
 ### Gate rule sets (UP-26, owner decision DX50)
 
 How a test is judged can change over time without changing any result already recorded.
