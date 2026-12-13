@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49; lead decision narrow (wait for breadth)
@@ -4448,6 +4449,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
   alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
 - Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
+
+### 2026-12-13 — RF-TEAM G125: is each sleeve documented? The base book stays novel as drafted (researcher ml-lit-basis)
+- **Question (DX131):** the DSR and minimum-backtest-length gates follow the evidence tier; `documented` asks for two
+  independent out-of-sample studies of the same mechanism per sleeve, with notes in knowledge/papers.
+- **Answer:** met for equity, rates (small), credit (thin since the 1980s) and trend. Not met for inflation-linked bonds
+  (no study on realised returns beyond two short samples with opposite signs), for the commodity sleeve as built (the
+  studies are on an equal-weight basket of all futures; ours is six funds, 34% bullion since 2012) and for timing US
+  duration by its curve (one study for, one against; our own adversarial review was a no-go). Table and reasons:
+  strategies/base_book_v1/evidence_by_sleeve.md. `evidence_tier` in the manifest is unchanged (novel); changing it is for
+  the lead, then the owner.
+- **Options put to the lead, before any run:** TIP into the rates sleeve; a broad commodity basket or none; carry out until
+  it can run across countries. Reason is DX107 (documented premia), not the gate.
+- **One read of saved prices** (run d8cba4eb, weights and co-movement, no average return): IEF explains 51% of TIP's weekly
+  swings and 9% of the credit sleeve's; SPY 35% of the credit sleeve's. Three of seven votes lean on yields not rising.
+- **Proposal:** the Sharpe range "0.7-1.0" quoted from memory replaced by the papers' 0.50-0.52 for stocks and bonds at equal
+  risk (1926-2010). No component, parameter or target changed.
+- **Notes corrected:** eight paper notes of March 2026 named the wrong paper or gave figures the paper does not contain; one
+  had six invented quotes. The wrong trend figures had spread to a report digest, CONCEPT-009, the learning roadmap and
+  IDEA-010, 013 and 037: dated corrections added. The other March notes have not been checked against their papers.
+- Files: knowledge/papers/ (21 new notes, 8 rewritten, INDEX.md), strategies/base_book_v1/{evidence_by_sleeve.md, evidence/,
+  proposal.md}, knowledge/reports/IDEAS.md, knowledge/reports/2013/factor_aqr_managed-futures_2013.md,
+  knowledge/reports/LEARNING_ROADMAP.md, knowledge/brain/concepts/CONCEPT-009-time-series-momentum.md,
+  knowledge/domains/KNOWLEDGE_MACRO.md
+- Status: COMPLETE (reading and verdict). No trial, no run of the book; the design options wait for the lead.
 
 ## Futures premia (theme futures-premia, G61, DX90-DX92)
 
