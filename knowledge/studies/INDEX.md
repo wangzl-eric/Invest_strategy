@@ -6,9 +6,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)](2026-12-13_eda_real_yield_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_real_yield_gate/eda.md) | [IDEA-092](../reports/IDEAS.md#idea-092) |
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
 | [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [Futures returns were dated on the publication day, Friday's on Sunday](2026-12-13_futures_session_dates/) | 2026-12-13 | complete | 2025-09-30 | [README.md](2026-12-13_futures_session_dates/README.md) | — |
+| [Rate shocks and the base book: five episodes and the flat years 2014 to 2016 (G119)](2026-12-13_rate_shock_episodes/) | 2026-12-13 | complete | 2025-09-30 | [index.html](2026-12-13_rate_shock_episodes/report/index.html) | [IDEA-092](../reports/IDEAS.md#idea-092) |
 | [Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)](2026-12-12_base_book_components/) | 2026-12-12 | complete | 2025-09-30 | [report.md](2026-12-12_base_book_components/report.md) | — |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
@@ -54,6 +56,22 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
 
+## EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)
+
+`2026-12-13_eda_real_yield_gate` · complete · data to 2025-09-30
+
+- **Question**: After the 10-year real yield has risen by more than a normal month's move, do the base book's bond sleeves keep losing against cash, or does the signal come when the loss is over?
+- **Verdict**: close: in the base book's own years (March 2012 to 2021) stepping out of the bond funds after the alarm paid on 4 of 26 round trips and cost 0.41% of the book on average (P7-2 refuted, t -1.98, 1,997 of 2,000 moved copies did at least as well); on the 10-year Treasury 1963 to 2002 the same rule held (P7-1 t 3.78) but only through alarms before 1990 and on nominal yields; no late selling in Treasury futures after an alarm, bond volatility no higher; on 87% of the days out IEF already trails cash over a month, so the rebuilt book's trend sleeve holds the idea. Failure review (eda.md section 9): the link that broke is 'the rise goes on', because the Fed followed 49% of alarms before 1990 and 16% from 2012 to 2021, nothing at the alarm told which, and a day out of bonds now costs; ten other versions lost too, five of them training-sandbox runs (DX136, sandbox_log.jsonl), so confirmation is holdout_only
+- **Next step**: none on this rule: closed on the lead's decision (DX54, 2026-12-13, eda.md section 8), card in graveyard, theme rate-shock closed with alpha_research/research/themes/rate-shock/close_memo.md. Two ideas for new cards (eda.md, What to add): one risk budget for the bond groups at all times, which is also a design question for the base book's next version; the alarm only when the curve is flat, first abroad
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS10, DFII10, DGS2, DTB3 and the regime proxies' series (point-in-time) | lake `fred/macro/global/native` | signed-off |
+| ETF daily bars (SHY, IEF, TLT, TIP, LQD, HYG, EMB, MBB, SPY) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| CFTC traders in financial futures, weekly positions in Treasury futures | lake `official/positions/cftc_cot/native` | signed-off |
+| implied volatility of the front 30-year Treasury bond option | lake `databento/options_chain/cme_ozb/1d` | signed-off — read from IDEA-080's saved daily series |
+| weights of the plain risk-parity core and of the trend-gated book | recorded runs of 2026-11-05 (cond_thresh_disp_gate_track_a_rp, ungated arm) and 2026-11-04 (d8cba4eb), saved stages (git-ignored) | spot-checked |
+
 ## EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)
 
 `2026-12-13_eda_stress_vol_sizing` · active · data to 2025-09-30
@@ -94,6 +112,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | CME futures settlements, 23 more roots | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | CME currency futures settlements, 6 roots | lake `databento/futures_chain/cme_fx/1d` | signed-off |
 | ES option implied-volatility features (rv_21, vrp) | lake `features/options/iv_cm/cme_es/1d` | unverified — rv_21 counts 21 rows, not 21 sessions: known issue IV-KI-1, open until the features are rebuilt |
+
+## Rate shocks and the base book: five episodes and the flat years 2014 to 2016 (G119)
+
+`2026-12-13_rate_shock_episodes` · complete · data to 2025-09-30
+
+- **Question**: What does a rate or inflation shock do to the base book, could it have been seen at the time, and why did the book earn nothing from 2014 to 2016?
+- **Verdict**: The base book is about two bets, stocks and the 10-year real yield: without its trend gate it lost in 16 of 17 jumps of that yield since 2012, 3.1% on average; none of six signs warns reliably before a jump, the best one comes a month after the low with half of it gone; 2014 to 2016 was flat by design (US stocks paid, the gate's timing cost 2.8 points)
+- **Next step**: IDEA-092 closed by the lead on 2026-12-13 after its EDA (2026-12-13_eda_real_yield_gate); theme rate-shock closed the same day (alpha_research/research/themes/rate-shock/close_memo.md); two design questions for base_book_v1 in the README
+
+| Input | From | Check |
+|---|---|---|
+| daily returns, weights and prices of pool run d8cba4eb (rp_trend_book_v1, the recorded book) | recorded review run of 2026-11-04, saved stages under data/backtest_runs (git-ignored) | spot-checked — profit by holding adds up to the recorded daily return to 1.4e-17 (goal G116's check); data to 2025-03-25 |
+| daily returns and weights of the ungated arm of cond_thresh_disp_gate_track_a_rp (the plain book) | recorded condition test of 2026-11-05, saved stages under data/signal_runs (git-ignored) | spot-checked — rebuilt from its saved weights and prices to the recorded daily return; data to 2025-03-25 |
+| ETF daily bars (total-return index; inputs of both runs and of the 60/40) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DGS2, DGS5, DGS10, DGS30, DFII10, T10YIE, DTWEXBGS, VIXCLS, VXVCLS, DTB3 | lake `fred/macro/global/native` | signed-off |
+| implied volatility of the front 30-year Treasury bond option (our stand-in for MOVE) | lake `databento/options_chain/cme_ozb/1d` | signed-off — read from IDEA-080's saved daily series (2026-12-08_eda_idea080_treasury_vrp/data/daily_vol.csv) |
+| FOMC, CPI and payroll release dates (marks on the charts) | lake `official/events/us_macro/native` | signed-off |
 
 ## Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)
 

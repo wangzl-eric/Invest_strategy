@@ -1,0 +1,1490 @@
+{
+  "P1": {
+    "coverage": {
+      "real yield": {
+        "first": "2003-01-02",
+        "last": "2025-09-29",
+        "rows": "5690",
+        "interior_missing": "67",
+        "max_gap": "1"
+      },
+      "10-year yield": {
+        "first": "2003-01-02",
+        "last": "2025-09-29",
+        "rows": "5690",
+        "interior_missing": "67",
+        "max_gap": "1"
+      },
+      "bill": {
+        "first": "2003-01-02",
+        "last": "2025-09-29",
+        "rows": "5690",
+        "interior_missing": "67",
+        "max_gap": "1"
+      }
+    },
+    "distribution_of_daily_changes": {
+      "real yield": {
+        "n": 5622,
+        "mean": -0.0003,
+        "sd": 0.052,
+        "skew": -0.2626,
+        "kurt": 8.1872,
+        "q01": -0.13,
+        "q99": 0.14,
+        "min": -0.62,
+        "max": 0.39,
+        "share_at_min": 0.0002,
+        "share_at_max": 0.0002,
+        "clipped": false
+      },
+      "10-year yield": {
+        "n": 5622,
+        "mean": -0.0001,
+        "sd": 0.0572,
+        "skew": -0.11,
+        "kurt": 2.6609,
+        "q01": -0.15,
+        "q99": 0.1479,
+        "min": -0.51,
+        "max": 0.29,
+        "share_at_min": 0.0002,
+        "share_at_max": 0.0002,
+        "clipped": false
+      },
+      "bill": {
+        "n": 5622,
+        "mean": 0.0001,
+        "sd": 0.0433,
+        "skew": -0.4535,
+        "kurt": 75.2551,
+        "q01": -0.1279,
+        "q99": 0.11,
+        "min": -0.81,
+        "max": 0.74,
+        "share_at_min": 0.0002,
+        "share_at_max": 0.0002,
+        "clipped": false
+      }
+    },
+    "share_out_by_year": {
+      "10-year yield, 1963 to 2002": {
+        "1963": 0.469,
+        "1964": 0.344,
+        "1965": 0.462,
+        "1966": 0.476,
+        "1967": 0.574,
+        "1968": 0.356,
+        "1969": 0.665,
+        "1970": 0.236,
+        "1971": 0.269,
+        "1972": 0.212,
+        "1973": 0.528,
+        "1974": 0.502,
+        "1975": 0.402,
+        "1976": 0.088,
+        "1977": 0.41,
+        "1978": 0.625,
+        "1979": 0.444,
+        "1980": 0.584,
+        "1981": 0.43,
+        "1982": 0.153,
+        "1983": 0.344,
+        "1984": 0.321,
+        "1985": 0.137,
+        "1986": 0.156,
+        "1987": 0.46,
+        "1988": 0.408,
+        "1989": 0.16,
+        "1990": 0.312,
+        "1991": 0.18,
+        "1992": 0.287,
+        "1993": 0.184,
+        "1994": 0.522,
+        "1995": 0.108,
+        "1996": 0.417,
+        "1997": 0.248,
+        "1998": 0.12,
+        "1999": 0.462,
+        "2000": 0.171,
+        "2001": 0.331,
+        "2002": 0.177
+      },
+      "10-year yield, 2004 to 2025": {
+        "2004": 0.199,
+        "2005": 0.298,
+        "2006": 0.363,
+        "2007": 0.359,
+        "2008": 0.202,
+        "2009": 0.345,
+        "2010": 0.294,
+        "2011": 0.127,
+        "2012": 0.156,
+        "2013": 0.571,
+        "2014": 0.115,
+        "2015": 0.298,
+        "2016": 0.333,
+        "2017": 0.203,
+        "2018": 0.367,
+        "2019": 0.115,
+        "2020": 0.0,
+        "2021": 0.222,
+        "2022": 0.602,
+        "2023": 0.328,
+        "2024": 0.31,
+        "2025": 0.226
+      },
+      "real yield, 2004 to 2025": {
+        "2004": 0.127,
+        "2005": 0.349,
+        "2006": 0.291,
+        "2007": 0.263,
+        "2008": 0.32,
+        "2009": 0.0,
+        "2010": 0.175,
+        "2011": 0.06,
+        "2012": 0.02,
+        "2013": 0.472,
+        "2014": 0.135,
+        "2015": 0.294,
+        "2016": 0.127,
+        "2017": 0.235,
+        "2018": 0.406,
+        "2019": 0.067,
+        "2020": 0.028,
+        "2021": 0.222,
+        "2022": 0.578,
+        "2023": 0.336,
+        "2024": 0.278,
+        "2025": 0.161
+      }
+    },
+    "spells": {
+      "10-year yield, 1963 to 2002": {
+        "alarms": 129,
+        "a_year": 3.23,
+        "median_sessions_out": 22.0,
+        "share_of_sessions_out": 0.343,
+        "new_alarm_within_10": 0.102
+      },
+      "10-year yield, 2004 to 2025": {
+        "alarms": 66,
+        "a_year": 3.04,
+        "median_sessions_out": 20.0,
+        "share_of_sessions_out": 0.275,
+        "new_alarm_within_10": 0.077
+      },
+      "real yield, 2004 to 2025": {
+        "alarms": 63,
+        "a_year": 2.9,
+        "median_sessions_out": 18.0,
+        "share_of_sessions_out": 0.225,
+        "new_alarm_within_10": 0.145
+      }
+    },
+    "bond_built_from_yields_against_IEF": {
+      "days": 5680,
+      "correlation_daily": 0.962,
+      "correlation_monthly": 0.985,
+      "volatility_built": 7.77,
+      "volatility_ief": 6.84,
+      "sharpe_built": 0.2,
+      "sharpe_ief": 0.3
+    },
+    "return_over_cash_from_any_day": {
+      "p7_1": {
+        "5": {
+          "mean": -0.00018,
+          "share_negative": 0.5
+        },
+        "10": {
+          "mean": -0.00034,
+          "share_negative": 0.5
+        },
+        "21": {
+          "mean": -0.00058,
+          "share_negative": 0.5
+        },
+        "42": {
+          "mean": -0.00093,
+          "share_negative": 0.51
+        },
+        "63": {
+          "mean": -0.0012,
+          "share_negative": 0.52
+        }
+      },
+      "p7_2": {
+        "5": {
+          "mean": 0.00039,
+          "share_negative": 0.41
+        },
+        "10": {
+          "mean": 0.00077,
+          "share_negative": 0.39
+        },
+        "21": {
+          "mean": 0.00157,
+          "share_negative": 0.36
+        },
+        "42": {
+          "mean": 0.00291,
+          "share_negative": 0.33
+        },
+        "63": {
+          "mean": 0.00408,
+          "share_negative": 0.35
+        }
+      }
+    }
+  },
+  "P4": {
+    "alarms": [
+      {
+        "alarm": "2004-04-06",
+        "back": "2004-05-21",
+        "sessions": 32,
+        "events": ""
+      },
+      {
+        "alarm": "2005-03-14",
+        "back": "2005-04-13",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2005-07-05",
+        "back": "2005-08-15",
+        "sessions": 29,
+        "events": ""
+      },
+      {
+        "alarm": "2005-10-04",
+        "back": "2005-11-28",
+        "sessions": 38,
+        "events": ""
+      },
+      {
+        "alarm": "2006-02-16",
+        "back": "2006-02-27",
+        "sessions": 6,
+        "events": ""
+      },
+      {
+        "alarm": "2006-03-09",
+        "back": "2006-03-17",
+        "sessions": 6,
+        "events": ""
+      },
+      {
+        "alarm": "2006-03-22",
+        "back": "2006-05-10",
+        "sessions": 34,
+        "events": ""
+      },
+      {
+        "alarm": "2006-06-20",
+        "back": "2006-07-17",
+        "sessions": 18,
+        "events": ""
+      },
+      {
+        "alarm": "2006-10-23",
+        "back": "2006-11-02",
+        "sessions": 8,
+        "events": ""
+      },
+      {
+        "alarm": "2006-12-29",
+        "back": "2007-02-01",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2007-05-21",
+        "back": "2007-07-11",
+        "sessions": 35,
+        "events": ""
+      },
+      {
+        "alarm": "2007-10-10",
+        "back": "2007-10-19",
+        "sessions": 7,
+        "events": "gfc_start"
+      },
+      {
+        "alarm": "2007-12-26",
+        "back": "2008-01-03",
+        "sessions": 5,
+        "events": ""
+      },
+      {
+        "alarm": "2008-04-10",
+        "back": "2008-05-16",
+        "sessions": 26,
+        "events": ""
+      },
+      {
+        "alarm": "2008-06-17",
+        "back": "2008-06-27",
+        "sessions": 8,
+        "events": ""
+      },
+      {
+        "alarm": "2008-08-07",
+        "back": "2008-08-21",
+        "sessions": 10,
+        "events": ""
+      },
+      {
+        "alarm": "2008-09-25",
+        "back": "2008-11-11",
+        "sessions": 33,
+        "events": "lehman"
+      },
+      {
+        "alarm": "2008-11-21",
+        "back": "2008-11-26",
+        "sessions": 3,
+        "events": ""
+      },
+      {
+        "alarm": "2010-04-06",
+        "back": "2010-04-21",
+        "sessions": 11,
+        "events": ""
+      },
+      {
+        "alarm": "2010-11-15",
+        "back": "2011-01-10",
+        "sessions": 38,
+        "events": ""
+      },
+      {
+        "alarm": "2011-02-08",
+        "back": "2011-02-23",
+        "sessions": 10,
+        "events": ""
+      },
+      {
+        "alarm": "2012-08-21",
+        "back": "2012-08-28",
+        "sessions": 5,
+        "events": ""
+      },
+      {
+        "alarm": "2013-01-04",
+        "back": "2013-01-23",
+        "sessions": 12,
+        "events": ""
+      },
+      {
+        "alarm": "2013-01-30",
+        "back": "2013-02-05",
+        "sessions": 4,
+        "events": ""
+      },
+      {
+        "alarm": "2013-05-06",
+        "back": "2013-07-22",
+        "sessions": 53,
+        "events": "taper_tantrum"
+      },
+      {
+        "alarm": "2013-08-16",
+        "back": "2013-09-19",
+        "sessions": 23,
+        "events": ""
+      },
+      {
+        "alarm": "2013-11-21",
+        "back": "2014-01-07",
+        "sessions": 30,
+        "events": ""
+      },
+      {
+        "alarm": "2014-09-10",
+        "back": "2014-10-09",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2014-11-14",
+        "back": "2014-12-01",
+        "sessions": 10,
+        "events": ""
+      },
+      {
+        "alarm": "2015-02-18",
+        "back": "2015-03-19",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2015-05-05",
+        "back": "2015-07-06",
+        "sessions": 42,
+        "events": ""
+      },
+      {
+        "alarm": "2015-11-12",
+        "back": "2015-11-30",
+        "sessions": 11,
+        "events": ""
+      },
+      {
+        "alarm": "2016-11-15",
+        "back": "2017-01-04",
+        "sessions": 33,
+        "events": ""
+      },
+      {
+        "alarm": "2017-03-10",
+        "back": "2017-04-03",
+        "sessions": 16,
+        "events": ""
+      },
+      {
+        "alarm": "2017-05-16",
+        "back": "2017-06-01",
+        "sessions": 11,
+        "events": ""
+      },
+      {
+        "alarm": "2017-07-03",
+        "back": "2017-07-20",
+        "sessions": 12,
+        "events": ""
+      },
+      {
+        "alarm": "2017-10-05",
+        "back": "2017-11-01",
+        "sessions": 19,
+        "events": ""
+      },
+      {
+        "alarm": "2018-01-31",
+        "back": "2018-03-14",
+        "sessions": 29,
+        "events": "volmageddon"
+      },
+      {
+        "alarm": "2018-05-02",
+        "back": "2018-05-25",
+        "sessions": 17,
+        "events": ""
+      },
+      {
+        "alarm": "2018-08-02",
+        "back": "2018-08-17",
+        "sessions": 11,
+        "events": ""
+      },
+      {
+        "alarm": "2018-09-19",
+        "back": "2018-11-19",
+        "sessions": 43,
+        "events": "q4_2018_start"
+      },
+      {
+        "alarm": "2018-11-28",
+        "back": "2018-11-30",
+        "sessions": 2,
+        "events": ""
+      },
+      {
+        "alarm": "2019-09-16",
+        "back": "2019-10-09",
+        "sessions": 17,
+        "events": ""
+      },
+      {
+        "alarm": "2020-03-18",
+        "back": "2020-03-27",
+        "sessions": 7,
+        "events": "covid_bottom"
+      },
+      {
+        "alarm": "2021-02-26",
+        "back": "2021-03-29",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2021-08-27",
+        "back": "2021-09-10",
+        "sessions": 9,
+        "events": ""
+      },
+      {
+        "alarm": "2021-09-29",
+        "back": "2021-10-22",
+        "sessions": 17,
+        "events": ""
+      },
+      {
+        "alarm": "2021-12-10",
+        "back": "2021-12-23",
+        "sessions": 9,
+        "events": ""
+      },
+      {
+        "alarm": "2022-01-06",
+        "back": "2022-02-28",
+        "sessions": 35,
+        "events": ""
+      },
+      {
+        "alarm": "2022-03-30",
+        "back": "2022-06-08",
+        "sessions": 48,
+        "events": ""
+      },
+      {
+        "alarm": "2022-06-14",
+        "back": "2022-07-15",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2022-08-30",
+        "back": "2022-10-27",
+        "sessions": 41,
+        "events": "uk_ldi"
+      },
+      {
+        "alarm": "2023-01-05",
+        "back": "2023-01-12",
+        "sessions": 5,
+        "events": ""
+      },
+      {
+        "alarm": "2023-02-27",
+        "back": "2023-03-14",
+        "sessions": 11,
+        "events": "svb"
+      },
+      {
+        "alarm": "2023-05-26",
+        "back": "2023-06-28",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2023-08-17",
+        "back": "2023-09-19",
+        "sessions": 22,
+        "events": ""
+      },
+      {
+        "alarm": "2023-09-28",
+        "back": "2023-11-02",
+        "sessions": 25,
+        "events": ""
+      },
+      {
+        "alarm": "2024-02-14",
+        "back": "2024-03-06",
+        "sessions": 14,
+        "events": ""
+      },
+      {
+        "alarm": "2024-04-11",
+        "back": "2024-05-10",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2024-10-22",
+        "back": "2024-12-02",
+        "sessions": 28,
+        "events": "us_election_2024"
+      },
+      {
+        "alarm": "2024-12-20",
+        "back": "2025-01-24",
+        "sessions": 21,
+        "events": ""
+      },
+      {
+        "alarm": "2025-04-11",
+        "back": "2025-04-29",
+        "sessions": 11,
+        "events": "liberation_day"
+      },
+      {
+        "alarm": "2025-05-06",
+        "back": "2025-05-13",
+        "sessions": 5,
+        "events": ""
+      }
+    ],
+    "by_decade": {
+      "10-year yield, 1963 to 2002": {
+        "1960s": {
+          "years": 6.9,
+          "alarms": 30,
+          "a_year": 4.34,
+          "share_out": 0.478
+        },
+        "1970s": {
+          "years": 9.9,
+          "alarms": 34,
+          "a_year": 3.44,
+          "share_out": 0.371
+        },
+        "1980s": {
+          "years": 9.9,
+          "alarms": 26,
+          "a_year": 2.63,
+          "share_out": 0.315
+        },
+        "1990s": {
+          "years": 9.9,
+          "alarms": 33,
+          "a_year": 3.32,
+          "share_out": 0.284
+        },
+        "2000s": {
+          "years": 3.0,
+          "alarms": 6,
+          "a_year": 2.02,
+          "share_out": 0.226
+        }
+      },
+      "10-year yield, 2004 to 2025": {
+        "2000s": {
+          "years": 6.0,
+          "alarms": 21,
+          "a_year": 3.5,
+          "share_out": 0.294
+        },
+        "2010s": {
+          "years": 10.0,
+          "alarms": 29,
+          "a_year": 2.9,
+          "share_out": 0.258
+        },
+        "2020s": {
+          "years": 5.7,
+          "alarms": 16,
+          "a_year": 2.79,
+          "share_out": 0.283
+        }
+      },
+      "real yield, 2004 to 2025": {
+        "2000s": {
+          "years": 6.0,
+          "alarms": 18,
+          "a_year": 3.0,
+          "share_out": 0.225
+        },
+        "2010s": {
+          "years": 10.0,
+          "alarms": 25,
+          "a_year": 2.5,
+          "share_out": 0.199
+        },
+        "2020s": {
+          "years": 5.7,
+          "alarms": 20,
+          "a_year": 3.49,
+          "share_out": 0.271
+        }
+      }
+    },
+    "inside_proxies": {
+      "rates_falling": {
+        "on": {
+          "years": 2.4,
+          "alarms": 2,
+          "a_year": 0.83,
+          "share_out": 0.02,
+          "new_alarm_within_10": 1
+        },
+        "off": {
+          "years": 19.3,
+          "alarms": 61,
+          "a_year": 3.16,
+          "share_out": 0.251,
+          "new_alarm_within_10": 8
+        }
+      },
+      "vol_spike": {
+        "on": {
+          "years": 1.5,
+          "alarms": 6,
+          "a_year": 3.94,
+          "share_out": 0.271,
+          "new_alarm_within_10": 1
+        },
+        "off": {
+          "years": 20.2,
+          "alarms": 57,
+          "a_year": 2.82,
+          "share_out": 0.222,
+          "new_alarm_within_10": 8
+        }
+      },
+      "qe_expanding": {
+        "on": {
+          "years": 7.5,
+          "alarms": 18,
+          "a_year": 2.39,
+          "share_out": 0.192,
+          "new_alarm_within_10": 3
+        },
+        "off": {
+          "years": 14.2,
+          "alarms": 45,
+          "a_year": 3.17,
+          "share_out": 0.243,
+          "new_alarm_within_10": 6
+        }
+      },
+      "hiking_cycle": {
+        "on": {
+          "years": 2.9,
+          "alarms": 10,
+          "a_year": 3.5,
+          "share_out": 0.344,
+          "new_alarm_within_10": 2
+        },
+        "off": {
+          "years": 18.8,
+          "alarms": 53,
+          "a_year": 2.81,
+          "share_out": 0.207,
+          "new_alarm_within_10": 7
+        }
+      },
+      "rates_rising": {
+        "on": {
+          "years": 2.6,
+          "alarms": 11,
+          "a_year": 4.21,
+          "share_out": 0.551,
+          "new_alarm_within_10": 2
+        },
+        "off": {
+          "years": 19.1,
+          "alarms": 52,
+          "a_year": 2.72,
+          "share_out": 0.181,
+          "new_alarm_within_10": 7
+        }
+      }
+    },
+    "futures_positions_around_an_alarm": {
+      "asset managers": {
+        "-8": {
+          "after an alarm": -0.322,
+          "any week": -0.165
+        },
+        "-7": {
+          "after an alarm": -0.348,
+          "any week": -0.152
+        },
+        "-6": {
+          "after an alarm": -0.292,
+          "any week": -0.139
+        },
+        "-5": {
+          "after an alarm": -0.207,
+          "any week": -0.125
+        },
+        "-4": {
+          "after an alarm": -0.065,
+          "any week": -0.109
+        },
+        "-3": {
+          "after an alarm": -0.036,
+          "any week": -0.092
+        },
+        "-2": {
+          "after an alarm": -0.049,
+          "any week": -0.055
+        },
+        "-1": {
+          "after an alarm": 0.037,
+          "any week": -0.021
+        },
+        "0": {
+          "after an alarm": 0.0,
+          "any week": 0.0
+        },
+        "1": {
+          "after an alarm": -0.053,
+          "any week": 0.021
+        },
+        "2": {
+          "after an alarm": 0.112,
+          "any week": 0.056
+        },
+        "3": {
+          "after an alarm": 0.302,
+          "any week": 0.091
+        },
+        "4": {
+          "after an alarm": 0.214,
+          "any week": 0.112
+        },
+        "5": {
+          "after an alarm": 0.186,
+          "any week": 0.129
+        },
+        "6": {
+          "after an alarm": 0.299,
+          "any week": 0.145
+        },
+        "7": {
+          "after an alarm": 0.27,
+          "any week": 0.155
+        },
+        "8": {
+          "after an alarm": 0.247,
+          "any week": 0.168
+        },
+        "9": {
+          "after an alarm": 0.263,
+          "any week": 0.192
+        },
+        "10": {
+          "after an alarm": 0.331,
+          "any week": 0.216
+        },
+        "11": {
+          "after an alarm": 0.342,
+          "any week": 0.246
+        },
+        "12": {
+          "after an alarm": 0.393,
+          "any week": 0.281
+        },
+        "13": {
+          "after an alarm": 0.415,
+          "any week": 0.321
+        }
+      },
+      "leveraged funds": {
+        "-8": {
+          "after an alarm": 0.303,
+          "any week": 0.166
+        },
+        "-7": {
+          "after an alarm": 0.299,
+          "any week": 0.178
+        },
+        "-6": {
+          "after an alarm": 0.31,
+          "any week": 0.173
+        },
+        "-5": {
+          "after an alarm": 0.19,
+          "any week": 0.146
+        },
+        "-4": {
+          "after an alarm": 0.229,
+          "any week": 0.116
+        },
+        "-3": {
+          "after an alarm": 0.147,
+          "any week": 0.091
+        },
+        "-2": {
+          "after an alarm": 0.222,
+          "any week": 0.074
+        },
+        "-1": {
+          "after an alarm": 0.063,
+          "any week": 0.018
+        },
+        "0": {
+          "after an alarm": 0.0,
+          "any week": 0.0
+        },
+        "1": {
+          "after an alarm": 0.032,
+          "any week": -0.018
+        },
+        "2": {
+          "after an alarm": 0.071,
+          "any week": -0.075
+        },
+        "3": {
+          "after an alarm": -0.103,
+          "any week": -0.095
+        },
+        "4": {
+          "after an alarm": -0.186,
+          "any week": -0.114
+        },
+        "5": {
+          "after an alarm": -0.13,
+          "any week": -0.145
+        },
+        "6": {
+          "after an alarm": -0.127,
+          "any week": -0.169
+        },
+        "7": {
+          "after an alarm": -0.063,
+          "any week": -0.177
+        },
+        "8": {
+          "after an alarm": -0.033,
+          "any week": -0.166
+        },
+        "9": {
+          "after an alarm": -0.204,
+          "any week": -0.22
+        },
+        "10": {
+          "after an alarm": -0.167,
+          "any week": -0.23
+        },
+        "11": {
+          "after an alarm": -0.334,
+          "any week": -0.292
+        },
+        "12": {
+          "after an alarm": -0.194,
+          "any week": -0.286
+        },
+        "13": {
+          "after an alarm": -0.294,
+          "any week": -0.325
+        }
+      },
+      "both": {
+        "-8": {
+          "after an alarm": -0.025,
+          "any week": -0.017
+        },
+        "-7": {
+          "after an alarm": 0.082,
+          "any week": 0.013
+        },
+        "-6": {
+          "after an alarm": 0.001,
+          "any week": -0.03
+        },
+        "-5": {
+          "after an alarm": 0.04,
+          "any week": -0.031
+        },
+        "-4": {
+          "after an alarm": 0.251,
+          "any week": -0.019
+        },
+        "-3": {
+          "after an alarm": 0.13,
+          "any week": -0.015
+        },
+        "-2": {
+          "after an alarm": 0.101,
+          "any week": -0.021
+        },
+        "-1": {
+          "after an alarm": 0.091,
+          "any week": -0.003
+        },
+        "0": {
+          "after an alarm": 0.0,
+          "any week": 0.0
+        },
+        "1": {
+          "after an alarm": 0.026,
+          "any week": 0.003
+        },
+        "2": {
+          "after an alarm": 0.244,
+          "any week": 0.021
+        },
+        "3": {
+          "after an alarm": 0.229,
+          "any week": 0.015
+        },
+        "4": {
+          "after an alarm": 0.31,
+          "any week": 0.018
+        },
+        "5": {
+          "after an alarm": 0.266,
+          "any week": 0.032
+        },
+        "6": {
+          "after an alarm": 0.27,
+          "any week": 0.031
+        },
+        "7": {
+          "after an alarm": 0.247,
+          "any week": -0.013
+        },
+        "8": {
+          "after an alarm": 0.205,
+          "any week": 0.017
+        },
+        "9": {
+          "after an alarm": 0.365,
+          "any week": 0.046
+        },
+        "10": {
+          "after an alarm": 0.403,
+          "any week": -0.014
+        },
+        "11": {
+          "after an alarm": 0.401,
+          "any week": 0.04
+        },
+        "12": {
+          "after an alarm": 0.345,
+          "any week": 0.033
+        },
+        "13": {
+          "after an alarm": 0.263,
+          "any week": 0.06
+        }
+      }
+    },
+    "dated_jumps": [
+      {
+        "low": "2005-09-02",
+        "high": "2006-06-28",
+        "points": 1.09,
+        "first_day_out": "2005-10-04",
+        "sessions_after_the_low": 21,
+        "share_gone": 0.26
+      },
+      {
+        "low": "2006-12-01",
+        "high": "2007-06-12",
+        "points": 0.73,
+        "first_day_out": "2006-12-29",
+        "sessions_after_the_low": 19,
+        "share_gone": 0.42
+      },
+      {
+        "low": "2007-11-26",
+        "high": "2007-12-26",
+        "points": 0.5,
+        "first_day_out": "2007-12-26",
+        "sessions_after_the_low": 21,
+        "share_gone": 1.0
+      },
+      {
+        "low": "2008-03-10",
+        "high": "2008-10-14",
+        "points": 2.15,
+        "first_day_out": "2008-04-10",
+        "sessions_after_the_low": 22,
+        "share_gone": 0.17
+      },
+      {
+        "low": "2008-10-22",
+        "high": "2008-11-21",
+        "points": 0.56,
+        "first_day_out": "2008-10-22",
+        "sessions_after_the_low": 0,
+        "share_gone": 0.0
+      },
+      {
+        "low": "2008-12-04",
+        "high": "2008-12-08",
+        "points": 0.49,
+        "first_day_out": null,
+        "sessions_after_the_low": null,
+        "share_gone": null
+      },
+      {
+        "low": "2008-12-18",
+        "high": "2009-01-05",
+        "points": 0.49,
+        "first_day_out": null,
+        "sessions_after_the_low": null,
+        "share_gone": null
+      },
+      {
+        "low": "2009-02-17",
+        "high": "2009-03-10",
+        "points": 0.62,
+        "first_day_out": null,
+        "sessions_after_the_low": null,
+        "share_gone": null
+      },
+      {
+        "low": "2009-03-18",
+        "high": "2009-07-06",
+        "points": 0.75,
+        "first_day_out": null,
+        "sessions_after_the_low": null,
+        "share_gone": null
+      },
+      {
+        "low": "2009-11-30",
+        "high": "2010-04-05",
+        "points": 0.57,
+        "first_day_out": null,
+        "sessions_after_the_low": null,
+        "share_gone": null
+      },
+      {
+        "low": "2010-10-14",
+        "high": "2011-02-08",
+        "points": 0.98,
+        "first_day_out": "2010-11-15",
+        "sessions_after_the_low": 22,
+        "share_gone": 0.47
+      },
+      {
+        "low": "2011-08-10",
+        "high": "2011-10-14",
+        "points": 0.41,
+        "first_day_out": null,
+        "sessions_after_the_low": null,
+        "share_gone": null
+      },
+      {
+        "low": "2012-12-06",
+        "high": "2013-09-05",
+        "points": 1.79,
+        "first_day_out": "2013-01-04",
+        "sessions_after_the_low": 19,
+        "share_gone": 0.18
+      },
+      {
+        "low": "2013-10-25",
+        "high": "2013-12-24",
+        "points": 0.46,
+        "first_day_out": "2013-11-21",
+        "sessions_after_the_low": 19,
+        "share_gone": 0.57
+      },
+      {
+        "low": "2014-08-15",
+        "high": "2014-09-18",
+        "points": 0.45,
+        "first_day_out": "2014-09-10",
+        "sessions_after_the_low": 17,
+        "share_gone": 0.62
+      },
+      {
+        "low": "2015-01-30",
+        "high": "2015-03-16",
+        "points": 0.42,
+        "first_day_out": "2015-02-18",
+        "sessions_after_the_low": 12,
+        "share_gone": 0.79
+      },
+      {
+        "low": "2015-04-17",
+        "high": "2015-12-16",
+        "points": 0.86,
+        "first_day_out": "2015-05-05",
+        "sessions_after_the_low": 12,
+        "share_gone": 0.31
+      },
+      {
+        "low": "2016-07-08",
+        "high": "2016-12-16",
+        "points": 0.8,
+        "first_day_out": "2016-11-15",
+        "sessions_after_the_low": 91,
+        "share_gone": 0.59
+      },
+      {
+        "low": "2017-09-08",
+        "high": "2018-11-08",
+        "points": 0.92,
+        "first_day_out": "2017-10-05",
+        "sessions_after_the_low": 19,
+        "share_gone": 0.26
+      },
+      {
+        "low": "2020-03-06",
+        "high": "2020-03-19",
+        "points": 1.19,
+        "first_day_out": "2020-03-18",
+        "sessions_after_the_low": 8,
+        "share_gone": 0.94
+      },
+      {
+        "low": "2020-08-06",
+        "high": "2021-03-18",
+        "points": 0.52,
+        "first_day_out": "2021-02-26",
+        "sessions_after_the_low": 140,
+        "share_gone": 0.71
+      },
+      {
+        "low": "2021-08-03",
+        "high": "2022-02-10",
+        "points": 0.77,
+        "first_day_out": "2021-08-27",
+        "sessions_after_the_low": 18,
+        "share_gone": 0.14
+      },
+      {
+        "low": "2022-03-08",
+        "high": "2022-06-14",
+        "points": 1.93,
+        "first_day_out": "2022-03-30",
+        "sessions_after_the_low": 16,
+        "share_gone": 0.27
+      },
+      {
+        "low": "2022-08-01",
+        "high": "2022-11-03",
+        "points": 1.65,
+        "first_day_out": "2022-08-30",
+        "sessions_after_the_low": 21,
+        "share_gone": 0.28
+      },
+      {
+        "low": "2022-12-02",
+        "high": "2022-12-28",
+        "points": 0.52,
+        "first_day_out": null,
+        "sessions_after_the_low": null,
+        "share_gone": null
+      },
+      {
+        "low": "2023-02-01",
+        "high": "2023-03-08",
+        "points": 0.52,
+        "first_day_out": "2023-02-27",
+        "sessions_after_the_low": 17,
+        "share_gone": 0.81
+      },
+      {
+        "low": "2023-04-06",
+        "high": "2023-10-25",
+        "points": 1.46,
+        "first_day_out": "2023-05-26",
+        "sessions_after_the_low": 35,
+        "share_gone": 0.35
+      },
+      {
+        "low": "2023-12-27",
+        "high": "2024-04-25",
+        "points": 0.64,
+        "first_day_out": "2024-02-14",
+        "sessions_after_the_low": 33,
+        "share_gone": 0.52
+      },
+      {
+        "low": "2024-09-17",
+        "high": "2025-01-10",
+        "points": 0.81,
+        "first_day_out": "2024-10-22",
+        "sessions_after_the_low": 25,
+        "share_gone": 0.42
+      }
+    ],
+    "trips_by_holding": {
+      "2020": {
+        "alarm": "2020-03-18",
+        "back": "2020-03-27",
+        "real_yield": [
+          0.55,
+          -0.22
+        ],
+        "by_holding": {
+          "SHY": {
+            "weight": 0.25,
+            "price_change": 0.00627,
+            "left_on_the_table": 0.00156
+          },
+          "IEF": {
+            "weight": 0.0594,
+            "price_change": 0.04473,
+            "left_on_the_table": 0.00262
+          },
+          "TLT": {
+            "weight": 0.0257,
+            "price_change": 0.16176,
+            "left_on_the_table": 0.00395
+          },
+          "TIP": {
+            "weight": 0.25,
+            "price_change": 0.10514,
+            "left_on_the_table": 0.02526
+          },
+          "LQD": {
+            "weight": 0.0745,
+            "price_change": 0.10786,
+            "left_on_the_table": 0.00793
+          },
+          "HYG": {
+            "weight": 0.0647,
+            "price_change": 0.05535,
+            "left_on_the_table": 0.00364
+          },
+          "EMB": {
+            "weight": 0.0759,
+            "price_change": 0.13695,
+            "left_on_the_table": 0.00988
+          }
+        }
+      },
+      "2017": {
+        "alarm": "2017-03-10",
+        "back": "2017-04-03",
+        "real_yield": [
+          0.57,
+          0.39
+        ],
+        "by_holding": {
+          "SHY": {
+            "weight": 0.25,
+            "price_change": 0.00365,
+            "left_on_the_table": 0.00079
+          },
+          "IEF": {
+            "weight": 0.0556,
+            "price_change": 0.02048,
+            "left_on_the_table": 0.00112
+          },
+          "TLT": {
+            "weight": 0.0262,
+            "price_change": 0.03987,
+            "left_on_the_table": 0.00104
+          },
+          "TIP": {
+            "weight": 0.2296,
+            "price_change": 0.0174,
+            "left_on_the_table": 0.00386
+          },
+          "LQD": {
+            "weight": 0.0629,
+            "price_change": 0.02093,
+            "left_on_the_table": 0.00128
+          },
+          "HYG": {
+            "weight": 0.0855,
+            "price_change": 0.0166,
+            "left_on_the_table": 0.00141
+          },
+          "EMB": {
+            "weight": 0.0611,
+            "price_change": 0.01865,
+            "left_on_the_table": 0.00111
+          }
+        }
+      },
+      "2018": {
+        "alarm": "2018-09-19",
+        "back": "2018-11-19",
+        "real_yield": [
+          0.93,
+          1.07
+        ],
+        "by_holding": {
+          "SHY": {
+            "weight": 0.25,
+            "price_change": 0.00547,
+            "left_on_the_table": 0.00041
+          },
+          "IEF": {
+            "weight": 0.0675,
+            "price_change": 0.00756,
+            "left_on_the_table": 0.00026
+          },
+          "TLT": {
+            "weight": 0.0279,
+            "price_change": -0.00902,
+            "left_on_the_table": -0.00028
+          },
+          "TIP": {
+            "weight": 0.2414,
+            "price_change": -0.00877,
+            "left_on_the_table": -0.00307
+          },
+          "LQD": {
+            "weight": 0.0634,
+            "price_change": -0.01799,
+            "left_on_the_table": -0.00134
+          },
+          "HYG": {
+            "weight": 0.0971,
+            "price_change": -0.02678,
+            "left_on_the_table": -0.00278
+          },
+          "EMB": {
+            "weight": 0.0376,
+            "price_change": -0.01745,
+            "left_on_the_table": -0.00075
+          }
+        }
+      }
+    },
+    "breaks_of_the_monthly_share_out": {
+      "0": {
+        "start": "2004-01-01",
+        "end": "2025-09-01",
+        "mean": "0.2246016146631628",
+        "n": "261"
+      }
+    }
+  },
+  "P8": {
+    "states": {
+      "IEF behind cash over 21 sessions": {
+        "sessions": 5470,
+        "on_while_out": 0.874,
+        "on_while_in": 0.314,
+        "out_while_on": 0.447,
+        "correlation": 0.47
+      },
+      "over 63 sessions": {
+        "sessions": 5470,
+        "on_while_out": 0.712,
+        "on_while_in": 0.338,
+        "out_while_on": 0.38,
+        "correlation": 0.32
+      },
+      "over 252 sessions": {
+        "sessions": 5470,
+        "on_while_out": 0.612,
+        "on_while_in": 0.316,
+        "out_while_on": 0.36,
+        "correlation": 0.25
+      },
+      "10-year yield up more than 0.50 in 63 sessions": {
+        "sessions": 5470,
+        "on_while_out": 0.294,
+        "on_while_in": 0.07,
+        "out_while_on": 0.551,
+        "correlation": 0.29
+      },
+      "SPY and IEF move together": {
+        "sessions": 5470,
+        "on_while_out": 0.339,
+        "on_while_in": 0.197,
+        "out_while_on": 0.334,
+        "correlation": 0.14
+      },
+      "VIX above its three-month value": {
+        "sessions": 4483,
+        "on_while_out": 0.1,
+        "on_while_in": 0.105,
+        "out_while_on": 0.211,
+        "correlation": -0.01
+      }
+    },
+    "trend_gate_level": {
+      "while_out": 0.167,
+      "while_in": 0.472,
+      "correlation_of_the_cut": 0.51,
+      "by_etf_while_out": {
+        "SHY": 0.31,
+        "IEF": 0.08,
+        "TLT": 0.07,
+        "TIP": 0.08,
+        "LQD": 0.13,
+        "HYG": 0.35,
+        "EMB": 0.18
+      }
+    }
+  }
+}
