@@ -381,3 +381,60 @@ def test_step_one_runs_on_made_up_data_and_finds_the_planted_squeezes(monkeypatc
         res = getattr(checks, name)(ctx)
         assert res.status in ("holds", "refuted", "undecided"), name
     assert ctx.cache["sims"]["seen"].mean() < 12
+
+
+def test_step_two_runs_on_made_up_data(monkeypatch):
+    checks, ctx = made_up_context(monkeypatch)
+    days, rng = ctx.bars.days, np.random.default_rng(9)
+    flags = pd.DataFrame(
+        (rng.random((len(days), len(checks.REGIMES))) < 0.2).astype(float),
+        index=days,
+        columns=checks.REGIMES,
+    )
+    monkeypatch.setattr(checks, "load_regimes", lambda *a, **k: flags)
+    tuesdays = days[days.weekday == 1]
+    net = pd.Series(
+        np.cumsum(0.01 * rng.standard_normal(len(tuesdays))), index=tuesdays
+    )
+    monkeypatch.setattr(li, "asset_manager_net", lambda codes, end: net)
+    monkeypatch.setattr(
+        li, "currency_basket", lambda roots, end: np.log(ctx.fred["DTWEXBGS"])
+    )
+    w = ctx.lab["weights"].fillna(0.0)
+    same = SimpleNamespace(weights=w, excess=checks.mix_daily(ctx).dropna())
+    monkeypatch.setattr(li, "plain_core", lambda: same)
+    monkeypatch.setattr(li, "trend_book", lambda: same)
+    names = [
+        "who_funds_cut",
+        "who_fund_volume",
+        "pressure_slow_bonds_fall_most",
+        "pressure_dealers_step_back",
+        "trace_separate_signs",
+        "trace_rare",
+        "trace_vix_alone",
+        "fail_rate_shock",
+        "fail_rescue",
+        "fail_from_calm",
+        "fail_dollar_falls",
+        "label_is_the_book",
+        "dollar_as_traded",
+        "cost_per_round_trip",
+    ]
+    got = {n: getattr(checks, n)(ctx) for n in names}
+    assert got["label_is_the_book"].status == "holds"
+    assert got["label_is_the_book"].numbers["core_daily"] == 1.0
+    assert (
+        got["dollar_as_traded"].numbers["rank_correlation_with_currency_futures"] == 1.0
+    )
+    assert got["who_fund_volume"].numbers["median_all_days"] == pytest.approx(
+        1.0, abs=0.1
+    )
+
+
+def test_weekly_release_shows_a_week_on_the_next_tuesday():
+    days = pd.bdate_range("2020-03-02", "2020-03-20")
+    v = pd.Series(np.arange(len(days), dtype=float), index=days)
+    got = li.weekly_release(v, days)
+    assert np.isnan(got.loc["2020-03-09"])  # Monday: not out before the close
+    assert got.loc["2020-03-10"] == v.loc["2020-03-06"] == got.loc["2020-03-16"]
+    assert got.loc["2020-03-17"] == v.loc["2020-03-13"]

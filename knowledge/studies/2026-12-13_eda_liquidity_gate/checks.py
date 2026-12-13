@@ -374,3 +374,411 @@ def power_measured(ctx):
         out,
         "averaged over the prior (40%, 20% to 60%); luck from alarms moved to random dates, the true overlap is not read",
     )
+
+
+# ================================================================================= step 2: the chain, described
+# Nothing below reads a return after an alarm. Squeezes and alarms are described apart.
+def after_and_before(
+    frame: pd.DataFrame, rows: pd.DatetimeIndex, how: str
+) -> pd.DataFrame:
+    """Mean of the ten sessions after each row over the ``how`` of the 63 sessions before it."""
+    after = frame[::-1].rolling(sq.H, min_periods=sq.H).mean()[::-1].shift(-1)
+    r = frame.shift(1).rolling(sq.VOL, min_periods=sq.VOL)
+    return (after / (r.median() if how == "median" else r.mean())).reindex(rows)
+
+
+def fund_frames(ctx) -> dict[str, pd.DataFrame]:
+    pn, f = ctx.bars.panel, sq.FUNDS
+    dollars = (pn["close"][f] * pn["volume"][f]).where(lambda d: d > 0)
+    return {
+        "volume": dollars,
+        "impact": pn["ret"][f].abs() / dollars,
+        "range_spread": sq.range_spread(pn["high"][f], pn["low"][f], pn["close"][f]),
+    }
+
+
+@eda_check(
+    link="who",
+    implication="Asset managers cut stocks and Treasuries in the same weeks",
+    refuted_if="the median change of either is zero or above",
+)
+def who_funds_cut(ctx):
+    out, med = {}, {}
+    for k, codes in CFTC.items():
+        net = li.asset_manager_net(codes, li.SEEN_END)
+        change = net.shift(-2) - net
+        sd = change.loc[li.SEEN[0] :].std()
+        at = []
+        for d in first_days(ctx):
+            last = net.index[net.index <= d]
+            at.append(change.loc[last[-1]] / sd if len(last) else np.nan)
+        med[k] = float(np.nanmedian(at))
+        out[f"{k}_median_change_sd"] = _f(med[k])
+        out[f"{k}_each_squeeze_sd"] = ", ".join(f"{x:+.1f}" for x in at)
+    status = (
+        "refuted"
+        if max(med.values()) >= 0
+        else ("holds" if max(med.values()) <= -0.25 else "undecided")
+    )
+    return Outcome(
+        status,
+        out,
+        "two weeks from the last Tuesday report; net long over open interest",
+    )
+
+
+@eda_check(
+    link="who",
+    implication="The bond funds change hands far more than usual",
+    refuted_if="median volume ratio at or below 1.1",
+)
+def who_fund_volume(ctx):
+    v = fund_frames(ctx)["volume"]
+    r = after_and_before(v, first_days(ctx), "median").median(axis=1)
+    every = after_and_before(v, ctx.lab["d1"].index, "median").median(axis=1)
+    m = float(r.median())
+    return Outcome(
+        "holds" if m >= 1.5 else ("refuted" if m <= 1.1 else "undecided"),
+        {
+            "median_ratio": _f(m),
+            "each_squeeze": ", ".join(f"{x:.1f}" for x in r),
+            "median_all_days": _f(every.median()),
+            "share_of_all_days_above_the_median_squeeze": _f((every >= m).mean(), 3),
+        },
+        "every sale has a buyer: weak evidence of forced selling",
+    )
+
+
+@eda_check(
+    link="pressure",
+    implication="Bonds that are harder to sell lose more than Treasuries of the same duration",
+    refuted_if="at least three of the four funds lose more in at most half of the squeezes",
+)
+def pressure_slow_bonds_fall_most(ctx):
+    a = sq.ahead(sq.growth(ctx.bars.ex)).reindex(first_days(ctx))
+    gap = pd.DataFrame(
+        {c: a[c] - a["IEF"] * sq.DURATION[c] / sq.DURATION["IEF"] for c in sq.FUNDS}
+    )
+    share = float(((gap < 0).sum(axis=1) >= 3).mean())
+    return Outcome(
+        "holds" if share >= 0.75 else ("refuted" if share <= 0.50 else "undecided"),
+        {
+            "share_of_squeezes": _f(share),
+            **{f"{c}_median_gap_pct": _f(100 * gap[c].median(), 1) for c in gap},
+            "EMB_and_TIP_lose_more": f"{int((gap['EMB'] < 0).sum())} and {int((gap['TIP'] < 0).sum())} of {len(gap)}",
+            "IEF_ten_sessions_pct": ", ".join(f"{100 * x:+.1f}" for x in a["IEF"]),
+        },
+        "for LQD and HYG partly built into the label (the Baa spread widens)",
+    )
+
+
+@eda_check(
+    link="pressure",
+    implication="Trading the funds costs more: more price move per dollar traded, wider ranges",
+    refuted_if="price impact or the range-based spread is not above its level of the 63 sessions before",
+)
+def pressure_dealers_step_back(ctx):
+    f = fund_frames(ctx)
+    days = first_days(ctx)
+    imp = after_and_before(f["impact"], days, "median").median(axis=1)
+    rng = after_and_before(f["range_spread"], days, "mean").median(axis=1)
+    a, b = float(imp.median()), float(rng.median())
+    return Outcome(
+        "refuted" if min(a, b) <= 1 else ("holds" if a >= 1.5 else "undecided"),
+        {
+            "impact_median_ratio": _f(a),
+            "impact_each": ", ".join(f"{x:.1f}" for x in imp),
+            "range_spread_median_ratio": _f(b),
+            "range_spread_each": ", ".join(f"{x:.1f}" for x in rng),
+        },
+    )
+
+
+@eda_check(
+    link="trace",
+    implication="The five readings are separate signs, not one sign measured five times",
+    refuted_if="mean rank correlation between the readings at or above 0.8",
+)
+def trace_separate_signs(ctx):
+    c = ctx.five.reindex(ctx.win).corr(method="spearman")
+    iu = np.triu_indices(len(c), 1)
+    m = float(c.to_numpy()[iu].mean())
+    top = np.argmax(c.to_numpy()[iu])
+    return Outcome(
+        "holds" if m <= 0.5 else ("refuted" if m >= 0.8 else "undecided"),
+        {
+            "mean_rank_correlation": _f(m),
+            "highest": f"{c.index[iu[0][top]]} and {c.index[iu[1][top]]} {c.to_numpy()[iu][top]:.2f}",
+            "share_of_sessions_average_at_0.80": _f(
+                (ctx.average.loc[ctx.win] >= sq.OUT_AT).mean(), 4
+            ),
+            "highest_average": _f(ctx.average.max()),
+        },
+        "signal only",
+    )
+
+
+def alarm_facts(out: pd.Series) -> dict[str, float]:
+    s = sq.spells(out)
+    years = (out.index[-1] - out.index[0]).days / 365.25
+    return {
+        "alarms": len(s),
+        "a_year": len(s) / years,
+        "median_sessions": float(s["sessions"].median()) if len(s) else np.nan,
+        "share_out": float(out.mean()),
+    }
+
+
+@eda_check(
+    link="trace",
+    implication="Signs read together are rarely all high",
+    refuted_if="the pair or the five signs raise more than four alarms a year or are out on more than 15% of sessions",
+)
+def trace_rare(ctx):
+    f = {g: alarm_facts(ctx.gates[g]) for g in ("vix", "pair", "five")}
+    two = [f["pair"], f["five"]]
+    worst_year, worst_share = (
+        max(x["a_year"] for x in two),
+        max(x["share_out"] for x in two),
+    )
+    return Outcome(
+        "refuted"
+        if worst_year > 4 or worst_share > 0.15
+        else ("holds" if worst_year <= 2 and worst_share <= 0.08 else "undecided"),
+        {
+            f"{g}": f"{x['alarms']} alarms, {x['a_year']:.1f} a year, median {x['median_sessions']:.0f} sessions, "
+            f"out {100 * x['share_out']:.1f}% of sessions"
+            for g, x in f.items()
+        },
+        f"signal only, {ctx.win[0].date()} to {ctx.win[-1].date()}",
+    )
+
+
+@eda_check(
+    link="trace",
+    implication="Most alarms of the VIX curve stand alone",
+    refuted_if="the pair and the five signs are also on during at least 80% of them",
+)
+def trace_vix_alone(ctx):
+    v = sq.spells(ctx.gates["vix"])
+    share = {}
+    for g in ("pair", "five"):
+        o = ctx.gates[g].to_numpy()
+        share[g] = float(
+            np.mean([o[a.on : a.on + a.sessions].any() for a in v.itertuples()])
+        )
+    return Outcome(
+        "refuted"
+        if min(share.values()) >= 0.8
+        else ("holds" if max(share.values()) <= 0.5 else "undecided"),
+        {
+            "vix_alarms": len(v),
+            "also_the_pair": _f(share["pair"]),
+            "also_the_five": _f(share["five"]),
+        },
+        "signal only",
+    )
+
+
+@eda_check(
+    link="failure:rates_rising",
+    implication="When yields jump nobody has to sell, so the readings stay low",
+    refuted_if="reported, not judged",
+)
+def fail_rate_shock(ctx):
+    r = regimes(ctx)["rates_rising"].reindex(ctx.win)
+    a = ctx.average.reindex(ctx.win)
+    on, off = float(a[r == 1].mean()), float(a[r == 0].mean())
+    at = regimes(ctx)["rates_rising"].reindex(first_days(ctx))
+    return Outcome(
+        "holds" if on < off else "undecided",
+        {
+            "average_reading_while_yields_jump": _f(on),
+            "average_reading_otherwise": _f(off),
+            "share_of_sessions_with_a_yield_jump": _f((r == 1).mean()),
+            "squeezes_that_begin_in_a_yield_jump": f"{int((at == 1).sum())} of {len(at)}",
+        },
+    )
+
+
+@eda_check(
+    link="failure:qe_expanding",
+    implication="The central bank supplies the cash while the gate is still out",
+    refuted_if="reported, not judged",
+)
+def fail_rescue(ctx):
+    q = regimes(ctx)["qe_expanding"].reindex(ctx.win)
+    out = {}
+    for g in ("pair", "five"):
+        s = sq.spells(ctx.gates[g])
+        back = s[s["off"] >= 0]
+        inside = q.iloc[back["off"].to_numpy()].eq(1).mean() if len(back) else np.nan
+        out[
+            f"{g}_sessions_to_the_buy_back"
+        ] = f"median {s['sessions'].median():.0f}, longest {s['sessions'].max()}"
+        out[f"{g}_buy_backs_while_the_Fed_expands"] = _f(inside)
+    out["share_of_sessions_the_Fed_expands"] = _f((q == 1).mean())
+    return Outcome("undecided", out, "signal only")
+
+
+@eda_check(
+    link="failure:low_vol",
+    implication="Some squeezes start in a calm market, before any sign can rise",
+    refuted_if="reported, not judged",
+)
+def fail_from_calm(ctx):
+    at = regimes(ctx)["low_vol"].reindex(first_days(ctx))
+    n = int((at == 1).sum())
+    return Outcome(
+        "holds" if len(at) and n / len(at) < 1 / 3 else "undecided",
+        {
+            "squeezes_that_begin_with_VIX_under_15": f"{n} of {len(at)}",
+            "share_of_sessions_with_VIX_under_15": _f(
+                (regimes(ctx)["low_vol"].reindex(ctx.lab["d1"].index) == 1).mean()
+            ),
+        },
+        "label only",
+    )
+
+
+@eda_check(
+    link="failure:dollar falls",
+    implication="Falls of the same kind in which the dollar drops are fewer than the squeezes",
+    refuted_if="reported, not judged",
+)
+def fail_dollar_falls(ctx):
+    n = len(sq.squeezes(ctx.lab["dollar_falls"]))
+    return Outcome(
+        "holds" if n < len(ctx.squeezes) else "undecided",
+        {
+            "episodes_with_a_falling_dollar": n,
+            "squeezes": len(ctx.squeezes),
+            "by_year": ", ".join(
+                str(ctx.lab["dollar_falls"].index[a].year)
+                for a, _ in sq.squeezes(ctx.lab["dollar_falls"])
+            )
+            or "none",
+        },
+        "label only",
+    )
+
+
+# --------------------------------------------------------------------------------- points the card must settle
+def books(ctx) -> dict[str, SimpleNamespace]:
+    return once(
+        ctx, "books", lambda: {"core": li.plain_core(), "trend": li.trend_book()}
+    )
+
+
+def mix_daily(ctx) -> pd.Series:
+    b = ctx.bars
+    w = once(ctx, "mix_w", lambda: sq.mix_weights(b.ex[sq.UNIVERSE], sq.SLEEVES))
+    return (w.shift(1) * b.ex[sq.UNIVERSE]).sum(axis=1, min_count=1)
+
+
+@eda_check(
+    link="returns",
+    implication="The mix loses when the base book loses",
+    refuted_if="daily correlation with the plain core below 0.70 (the work stops and goes to the lead)",
+)
+def label_is_the_book(ctx):
+    m = mix_daily(ctx).loc[li.SEEN[0] : li.SEEN[1]]
+    out, rho = {}, {}
+    for k, b in books(ctx).items():
+        j = pd.concat([m, b.excess], axis=1).dropna()
+        ten = j.rolling(sq.H).sum().dropna()
+        rho[k] = float(j.corr().iloc[0, 1])
+        out[f"{k}_daily"] = _f(rho[k])
+        out[f"{k}_ten_sessions"] = _f(ten.corr().iloc[0, 1])
+        out[f"{k}_from"] = str(j.index[0].date())
+    out["mix_volatility_pct"] = _f(100 * m.std() * np.sqrt(252), 1)
+    return Outcome(
+        "refuted"
+        if rho["core"] < 0.70
+        else ("holds" if rho["core"] >= 0.85 else "undecided"),
+        out,
+        "the plain core has saved weights only from February 2012 (the plan said 2004)",
+    )
+
+
+@eda_check(
+    link="trace",
+    implication="A live gate can see the dollar in time: the index follows currencies that trade all day",
+    refuted_if="rank correlation with the futures below 0.9, or more than one alarm in ten changes with the Fed's release days",
+)
+def dollar_as_traded(ctx):
+    idx = np.log(ctx.outcome["DTWEXBGS"].dropna())
+    fut = li.currency_basket(CURRENCIES, li.SEEN_END)
+    days = idx.index.intersection(fut.index)
+    a, b = idx.loc[days].diff(sq.H), fut.loc[days].diff(sq.H)
+    rho = float(a.corr(b, method="spearman"))
+    fred = ctx.fred.copy()
+    fred["DTWEXBGS"] = li.weekly_release(ctx.outcome["DTWEXBGS"], ctx.bars.days)
+    one = ctx.one.copy()
+    one["dollar"] = np.log(fred["DTWEXBGS"]).diff(sq.H)
+    pct, _, average = sq.readings(one, ctx.per_fund)
+    curve = (fred["VIXCLS"] / fred["VXVCLS"]).loc[ctx.win]
+    slow = {
+        "pair": sq.pair_gate(curve, pct.loc[ctx.win]),
+        "five": sq.five_gate(average.loc[ctx.win]),
+    }
+    out = {"rank_correlation_with_currency_futures": _f(rho, 3)}
+    moved = {}
+    for g in ("pair", "five"):
+        n = len(sq.spells(ctx.gates[g]))
+        moved[g] = 1 - near(ctx.gates[g], slow[g], within=5)
+        out[f"{g}_alarms_lost_or_moved"] = f"{round(moved[g] * n)} of {n}"
+        out[f"{g}_alarms_by_release_days"] = len(sq.spells(slow[g]))
+    good = rho >= 0.9 and max(moved.values()) <= 0.10
+    return Outcome(
+        "holds" if good else ("refuted" if rho < 0.9 else "undecided"),
+        out,
+        f"futures from {days[0].date()}; six currencies at equal weight",
+    )
+
+
+@eda_check(
+    link="returns",
+    implication="Stepping out of the whole book and back costs little against a squeeze of 4% or more",
+    refuted_if="reported, not judged",
+)
+def cost_per_round_trip(ctx):
+    from alpha_research.backtests.costs.screen_costs import etf_costs
+
+    w = {"mix": ctx.lab["weights"]}
+    w.update({k: b.weights for k, b in books(ctx).items()})
+    names = sorted({c for f in w.values() for c in f.columns} - {"SGOV", "BIL"})
+    costs, info = etf_costs(names, capital=100_000, floor_bps=2.0, missing_bps=5.0)
+    c = pd.Series(costs)
+    out = {
+        "cost_table": info["table"],
+        "one_way_bp": f"{c.min():.1f} to {c.max():.1f}",
+    }
+    for g in ("pair", "five"):
+        s = sq.spells(ctx.gates[g])
+        on = ctx.win[s["on"].to_numpy()]
+        off = ctx.win[[k if k >= 0 else len(ctx.win) - 1 for k in s["off"]]]
+        for k, f in w.items():
+            x = f.reindex(ctx.win, method=None).fillna(0.0)
+            cols = [z for z in x.columns if z in c.index]
+            trip = (x.loc[on, cols].abs() * c[cols]).sum(axis=1).to_numpy() + (
+                x.loc[off, cols].abs() * c[cols]
+            ).sum(axis=1).to_numpy()
+            held = trip[trip > 0]
+            out[f"{k}_{g}_bp_1x"] = _f(np.median(held), 1) if len(held) else None
+            out[f"{k}_{g}_bp_3x"] = _f(3 * np.median(held), 1) if len(held) else None
+        out[f"mix_{g}_yearly_bp_3x"] = _f(
+            3
+            * (
+                (ctx.lab["weights"].reindex(ctx.win).loc[on].abs() * c[sq.UNIVERSE])
+                .sum(axis=1)
+                .sum()
+                + (ctx.lab["weights"].reindex(ctx.win).loc[off].abs() * c[sq.UNIVERSE])
+                .sum(axis=1)
+                .sum()
+            )
+            / ((ctx.win[-1] - ctx.win[0]).days / 365.25),
+            1,
+        )
+    out["gross_of_the_mix"] = _f(ctx.lab["weights"].abs().sum(axis=1).median(), 1)
+    return Outcome("holds", out, "bp of the book; median over the alarms")

@@ -272,3 +272,72 @@ def starts() -> dict[str, str]:
     fut = futures_returns(SEEN_END)
     out.update({c: str(fut[c].first_valid_index().date()) for c in fut})
     return out
+
+
+# --------------------------------------------------------------------------------- saved books, re-read
+BOOK_RUN, CORE = "d8cba4eb", "cond_thresh_disp_gate_track_a_rp"
+
+
+def trend_book() -> SimpleNamespace:
+    """The recorded trend book (run d8cba4eb): weights decided at each close, net return over cash, to 2021."""
+    st = lake_root().parent / "data" / "backtest_runs" / BOOK_RUN / "stages"
+    w = pd.read_parquet(st / "05_portfolio" / "effective_weights.parquet")
+    net = pd.read_parquet(st / "05_portfolio" / "vectorized_returns.parquet")["net"]
+    rf = pd.read_parquet(st / "01_data" / "rf_daily.parquet")["rf"]
+    return SimpleNamespace(
+        weights=w.loc[:SEEN_END], excess=(net - rf.reindex(net.index)).loc[:SEEN_END]
+    )
+
+
+def plain_core() -> SimpleNamespace:
+    """The same five sleeves without the trend gate: the ungated arm of a recorded test. Weights from 2012-02-29."""
+    st = next((lake_root().parent / "data" / "signal_runs" / CORE).iterdir()) / "stages"
+    target = pd.read_parquet(st / "03_scores" / "weights_ungated.parquet")
+    total = pd.read_parquet(st / "01_data" / "etf_bars.tr_index.parquet")
+    target = target[target.notna().any(axis=1)].fillna(0.0)
+    w = target.reindex(total.index).ffill().loc[target.index[0] : SEEN_END]
+    net = pd.read_parquet(st / "05_portfolio" / "returns_ungated.parquet").iloc[:, 0]
+    bills = pd.read_parquet(st / "01_data" / "fred.value.parquet")["DTB3"].dropna()
+    cash = bills.reindex(bills.index.union(net.index)).ffill().reindex(net.index)
+    return SimpleNamespace(
+        weights=w, excess=(net - cash / 100 / 252).loc[:SEEN_END].dropna()
+    )
+
+
+# --------------------------------------------------------------------------------- positions and currency futures
+def asset_manager_net(codes: dict[str, float], end: pd.Timestamp) -> pd.Series:
+    """Asset managers' net long over open interest, contracts weighted by ``codes``, one row per Tuesday."""
+    from alpha_research.quant_data.pipelines.ingest_cftc_cot import load_cot
+
+    c = load_cot("financial")
+    code = c["cftc_contract_market_code"].astype(str).str.strip()
+    c = c[code.isin(codes) & (c["report_date"] <= end)].copy()
+    k = c["cftc_contract_market_code"].astype(str).str.strip().map(codes)
+    net = k * (c["asset_mgr_positions_long_all"] - c["asset_mgr_positions_short_all"])
+    size = k * c["open_interest_all"]
+    g = pd.DataFrame({"day": c["report_date"], "net": net, "size": size})
+    s = g.groupby("day")[["net", "size"]].sum()
+    return (s["net"] / s["size"]).sort_index()
+
+
+def currency_basket(roots: list[str], end: pd.Timestamp) -> pd.Series:
+    """Log level of the dollar against currency futures at equal weight, on the sessions the settles describe."""
+    from alpha_research.quant_data.futures.continuous import continuous
+
+    out = {}
+    for r in roots:
+        s = continuous(r, "2010-06-06", str(end.date())).series
+        s = s.dropna(subset=["ratio"]).drop_duplicates("reference_date", keep="last")
+        out[r] = np.log(s.set_index("reference_date")["ratio"].sort_index())
+    level = pd.DataFrame(out).ffill().dropna()
+    return -(level - level.iloc[0]).mean(axis=1)
+
+
+def weekly_release(values: pd.Series, days: pd.DatetimeIndex) -> pd.Series:
+    """The dollar index by the Fed's calendar: a week's values come out on the next Monday at 16:15, after the close,
+    so the first close that knows them is Tuesday's."""
+    v = values.dropna()
+    monday = v.index - pd.to_timedelta(v.index.weekday, unit="D")
+    known = v.groupby(monday).last()
+    known.index = known.index + pd.Timedelta(days=8)
+    return known.reindex(known.index.union(days)).ffill().reindex(days)
