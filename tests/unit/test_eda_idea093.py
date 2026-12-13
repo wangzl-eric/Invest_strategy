@@ -1,0 +1,383 @@
+"""IDEA-093's definitions (plan §5) on made-up data: the mix, squeeze days, falls, readings, gates, luck, power."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+import pytest
+
+FOLDER = (
+    Path(__file__).resolve().parents[2]
+    / "knowledge/studies/2026-12-13_eda_liquidity_gate"
+)
+sys.path.insert(0, str(FOLDER))
+
+import liq_inputs as li  # noqa: E402
+import liq_rules as sq  # noqa: E402
+
+pytestmark = pytest.mark.unit
+
+
+def made_up(n=700, seed=0, end="2021-12-31"):
+    rng = np.random.default_rng(seed)
+    days = pd.bdate_range(end=end, periods=n)
+    vol = np.linspace(0.002, 0.02, len(sq.UNIVERSE))
+    market = rng.standard_normal(n)
+    noise = rng.standard_normal((n, len(sq.UNIVERSE)))
+    x = (0.5 * market[:, None] + np.sqrt(0.75) * noise) * vol
+    return pd.DataFrame(x, index=days, columns=sq.UNIVERSE)
+
+
+# ------------------------------------------------------------------ the mix
+def test_mix_gives_every_sleeve_the_same_risk_and_ten_percent_in_all():
+    ex = made_up()
+    w = sq.mix_weights(ex, sq.SLEEVES)
+    t = 400
+    past = ex.iloc[t - sq.VOL + 1 : t + 1]
+    assert (past * w.iloc[t]).sum(axis=1).std() * np.sqrt(252) == pytest.approx(0.10)
+    risks = [
+        (past[list(v)] * w.iloc[t][list(v)]).sum(axis=1).std()
+        for v in sq.SLEEVES.values()
+    ]
+    assert max(risks) == pytest.approx(min(risks))
+    inside = w.iloc[t][sq.SLEEVES["stocks"]] * past[sq.SLEEVES["stocks"]].std()
+    assert inside.max() == pytest.approx(inside.min())
+
+
+def test_weights_read_nothing_later_and_wait_for_every_sleeve():
+    ex = made_up()
+    ex.iloc[:100, ex.columns.get_loc("TIP")] = np.nan  # TIP starts on row 100
+    ex.iloc[:300, ex.columns.get_loc("HYG")] = np.nan  # HYG joins a live sleeve
+    w = sq.mix_weights(ex, sq.SLEEVES)
+    assert w.iloc[: 100 + sq.VOL - 1].isna().all().all()
+    assert w.iloc[100 + sq.VOL - 1].notna().all()
+    assert (w["HYG"].iloc[200 : 300 + sq.VOL - 1] == 0).all()
+    assert w["HYG"].iloc[300 + sq.VOL - 1] > 0
+    later = ex.copy()
+    later.iloc[500:] *= 7
+    pd.testing.assert_frame_equal(
+        sq.mix_weights(later, sq.SLEEVES).iloc[:500], w.iloc[:500]
+    )
+
+
+def test_sleeve_results_hold_the_mix_for_ten_sessions():
+    ex = made_up()
+    w = sq.mix_weights(ex, sq.SLEEVES)
+    got = sq.sleeve_results(w, ex, sq.SLEEVES)
+    t = 300
+    grown = (1 + ex.iloc[t + 1 : t + 1 + sq.H]).prod() - 1
+    want = {
+        k: (w.iloc[t][list(v)] * grown[list(v)]).sum() for k, v in sq.SLEEVES.items()
+    }
+    assert got.iloc[t].to_dict() == pytest.approx(want)
+    assert got.iloc[-sq.H :].isna().all().all()
+
+
+# ------------------------------------------------------------------ squeeze days and squeezes
+def test_every_condition_of_d1_is_needed():
+    i = pd.RangeIndex(5)
+    parts = pd.DataFrame(
+        [
+            [-0.01, -0.01, -0.01, -0.01, 0.0],  # a squeeze: −4%, four of five
+            [-0.01, -0.01, -0.01, -0.005, 0.0],  # −3.5% only
+            [-0.03, -0.01, -0.01, 0.001, 0.001],  # three sleeves
+            [-0.01, -0.01, -0.01, -0.01, 0.0],  # the dollar rises too little
+            [-0.01, -0.01, -0.01, -0.01, 0.0],  # the spread widens too little
+        ],
+        index=i,
+        columns=list(sq.SLEEVES),
+    )
+    one = pd.Series(1.0, index=i)
+    usd = pd.Series([1.0, 2, 2, 0.9, 2], index=i)
+    baa = pd.Series([1.0, 2, 2, 2, 0.9], index=i)
+    assert sq.d1_days(parts, usd, one, baa, one, breadth=4).tolist() == [
+        True,
+        False,
+        False,
+        False,
+        False,
+    ]
+
+
+def test_squeeze_days_at_most_21_sessions_apart_are_one_squeeze():
+    days = pd.Series(False, index=range(100))
+    days[[5, 26, 48, 90]] = True
+    assert sq.squeezes(days) == [(5, 26), (48, 48), (90, 90)]
+    assert sq.squeezes(days & False) == []
+
+
+def test_fall_runs_to_the_low_and_marks_the_rows_with_half_of_it_ahead():
+    path = [1.00, 0.99, 0.97, 0.96, 0.93, 0.90, 0.92, 0.95] + [0.97] * 10
+    level = pd.DataFrame({"A": path})
+    w = pd.DataFrame({"A": np.ones(len(path))})
+    f = sq.fall_of(0, 2, w, level)
+    assert (f.first, f.low) == (0, 5)
+    assert f.depth == pytest.approx(0.10)
+    assert f.in_time.tolist() == [
+        0,
+        1,
+        2,
+        3,
+    ]  # at 0.96 0.06 is ahead, at 0.93 only 0.03
+
+
+def test_ordinary_move_is_one_deviation_of_ten_sessions():
+    rng = np.random.default_rng(1)
+    d = pd.bdate_range("2000-01-03", periods=600)
+    x = pd.Series(100 * np.exp(np.cumsum(0.004 * rng.standard_normal(600))), index=d)
+    m = sq.ordinary_move(x, log=True)
+    assert m.iloc[: sq.MIN_MOVE].isna().all() and m.iloc[sq.MIN_MOVE] > 0
+    assert m.iloc[-1] == pytest.approx(0.004 * np.sqrt(10), rel=0.15)
+
+
+# ------------------------------------------------------------------ readings
+def test_percentile_counts_earlier_values_only_and_ties_by_half():
+    rng = np.random.default_rng(2)
+    x = pd.Series(
+        np.round(rng.standard_normal(400), 1),
+        index=pd.bdate_range("2001-01-01", periods=400),
+    )
+    got = sq.percentile_so_far(x, least=126)
+    for t in (126, 200, 399):
+        past = x.iloc[:t]
+        want = ((past < x.iloc[t]).sum() + 0.5 * (past == x.iloc[t]).sum()) / t
+        assert got.iloc[t] == pytest.approx(want)
+    assert got.iloc[:126].isna().all()
+
+
+def test_percentile_skips_blank_days_and_the_years_before_1993():
+    x = pd.Series(np.arange(300.0), index=pd.bdate_range("1992-06-01", periods=300))
+    x.iloc[250] = np.nan
+    got = sq.percentile_so_far(x, least=100)
+    start = (x.index < "1993-01-01").sum()
+    first = start + 100 + 1  # one blank day among the first hundred
+    assert got.iloc[:first].isna().all() and got.iloc[first] == 1.0
+
+
+def test_range_spread_finds_a_planted_spread_and_is_never_negative():
+    rng = np.random.default_rng(3)
+    n, m, true = 1500, 390, 0.01
+    mid = 100 * np.exp(
+        np.cumsum(0.01 / np.sqrt(m) * rng.standard_normal((n, m)).ravel())
+    ).reshape(n, m)
+    trade = mid * (1 + true / 2 * rng.choice([-1, 1], size=(n, m)))
+    f = lambda a: pd.DataFrame({"X": a})  # noqa: E731
+    s = sq.range_spread(f(trade.max(1)), f(trade.min(1)), f(trade[:, -1]))["X"]
+    assert (s.dropna() >= 0).all()
+    assert 0.007 < s.mean() < 0.013
+
+
+def test_failed_hedges_is_high_when_bonds_and_gold_fall_with_stocks():
+    rng = np.random.default_rng(4)
+    spy = pd.Series(0.01 * rng.standard_normal(200))
+    helps = pd.DataFrame({"SPY": spy, "IEF": -0.3 * spy, "GLD": -0.5 * spy})
+    fails = pd.DataFrame({"SPY": spy, "IEF": 0.3 * spy, "GLD": 0.5 * spy})
+    assert sq.failed_hedges(helps, "SPY", ["IEF", "GLD"]).iloc[-1] < 0
+    assert sq.failed_hedges(fails, "SPY", ["IEF", "GLD"]).iloc[-1] > 0
+
+
+# ------------------------------------------------------------------ gates
+def test_gates_switch_and_stay():
+    avg = pd.Series([0.5, 0.79, 0.80, 0.6, 0.5, 0.49, 0.7, 0.9])
+    assert sq.five_gate(avg).tolist() == [
+        False,
+        False,
+        True,
+        True,
+        True,
+        False,
+        False,
+        True,
+    ]
+    curve = pd.Series([0.9, 1.0, 1.0, 0.95, 0.9])
+    pct = pd.DataFrame(
+        {"vix_curve": [0.5, 0.95, 0.95, 0.7, 0.4], "dollar": [0.9, 0.7, 0.8, 0.6, 0.3]}
+    )
+    assert sq.pair_gate(curve, pct).tolist() == [False, False, True, True, False]
+    vix = pd.Series([1.1, 1.1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9])
+    assert sq.vix_gate(vix).tolist() == [
+        False,
+        True,
+        True,
+        True,
+        True,
+        True,
+        False,
+        False,
+    ]
+
+
+def test_alarms_are_in_time_late_or_false():
+    falls = [sq.Fall(10, 12, 18, 0.05, np.array([10, 11, 12, 13]))]
+    out = pd.Series(False, index=range(60))
+    out[3:5] = True  # over before the fall
+    out[8:12] = True  # still out on the first squeeze day
+    out[16:20] = True  # inside the fall, too late
+    out[40:45] = True
+    assert sq.judge(out, falls)["kind"].tolist() == [
+        "false",
+        "in time",
+        "late",
+        "false",
+    ]
+    assert sq.caught(out.to_numpy(), falls).tolist() == [True]
+
+
+def test_luck_is_the_share_of_random_dates():
+    rng = np.random.default_rng(5)
+    n = 4000
+    out = np.zeros(n, bool)
+    for s in rng.choice(n - 20, 40, replace=False):
+        out[s : s + 10] = True
+    falls = [
+        sq.Fall(int(a), int(a) + 2, int(a) + 8, 0.05, np.arange(a, a + 5))
+        for a in range(200, 3800, 300)
+    ]
+    c = sq.shifted_counts(out, falls, runs=1000)
+    reach = np.convolve(out, np.ones(5), "valid") > 0
+    assert c.mean() / len(falls) == pytest.approx(reach.mean(), abs=0.03)
+
+
+# ------------------------------------------------------------------ power
+def test_power_matches_the_table_of_the_plan():
+    alpha = 0.067 / 4
+    assert sq.needed(2, 0.15, alpha) is None
+    table = {
+        3: (3, 0.06, 0.08),
+        4: (3, 0.18, 0.21),
+        5: (4, 0.09, 0.12),
+        8: (5, 0.17, 0.22),
+        10: (5, 0.37, 0.39),
+        20: (8, 0.58, 0.55),
+    }
+    for n, (k, at40, avg) in table.items():
+        assert sq.needed(n, 0.15, alpha) == k
+        assert sq.pass_probability(n, 0.15, alpha, 0.40) == pytest.approx(
+            at40, abs=0.006
+        )
+        assert sq.pass_probability(n, 0.15, alpha) == pytest.approx(avg, abs=0.006)
+    assert sq.pass_probability(2, 0.15, alpha) == 0.0
+
+
+# ------------------------------------------------------------------ inputs
+def test_par_bond_earns_its_coupon_and_loses_duration():
+    d = pd.date_range("2001-01-01", periods=3)
+    r = li.par_bond(pd.Series([8.0, 8.0, 8.1], index=d))
+    assert r.iloc[0] == pytest.approx(0.08 / 365.25)
+    assert r.iloc[1] == pytest.approx(0.08 / 365.25 - 0.00984, abs=0.0002)
+
+
+def test_the_unseen_years_give_counts_and_nothing_else(monkeypatch):
+    ex = made_up(n=1300, seed=6, end="2025-09-30")
+    days = ex.index
+    rng = np.random.default_rng(7)
+    obs = pd.DataFrame(
+        {
+            "DTWEXBGS": 110 * np.exp(np.cumsum(0.003 * rng.standard_normal(len(days)))),
+            "BAA10Y": 2 + np.cumsum(0.02 * rng.standard_normal(len(days))),
+        },
+        index=days,
+    )
+    monkeypatch.setattr(li, "bars", lambda end: SimpleNamespace(ex=ex, days=days))
+    monkeypatch.setattr(li, "described", lambda series, end: obs)
+    got = li.count_unseen()
+    assert set(got) == {"d1", "d2", "sessions"}
+    assert all(type(v) is int for v in got.values())
+    assert got["d2"] >= got["d1"]
+
+
+# ------------------------------------------------------------------ the checks of step 1, end to end on made-up data
+def made_up_context(monkeypatch, seed=8):
+    """A whole context from made-up bars, so that every check runs before it sees a real number."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "idea093_checks", FOLDER / "checks.py"
+    )
+    checks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks)
+
+    rng = np.random.default_rng(seed)
+    n = 4200
+    ex = made_up(n=n, seed=seed, end="2021-12-31")
+    days = ex.index
+    crash = [900, 1800, 2900, 3700]
+    for c in crash:
+        ex.iloc[c : c + 8] -= 0.8 * ex.std() * 2
+    close = 100 * (1 + ex).cumprod()
+    wide = 1 + np.abs(0.004 * rng.standard_normal(ex.shape))
+    panel = {
+        "ret": ex,
+        "close": close,
+        "high": close * wide,
+        "low": close / wide,
+        "open": close.shift(1).fillna(100.0),
+        "volume": pd.DataFrame(
+            1e6 * np.exp(0.3 * rng.standard_normal(ex.shape)),
+            index=days,
+            columns=ex.columns,
+        ),
+    }
+
+    def walk(start, step, lift=0.0):
+        d = step * rng.standard_normal(n)
+        for c in crash:
+            d[c : c + 10] += lift
+        return start + np.cumsum(d)
+
+    fred = pd.DataFrame(
+        {
+            "VIXCLS": 18 + 3 * np.abs(rng.standard_normal(n)),
+            "VXVCLS": 20.0,
+            "DTWEXBGS": walk(100, 0.2, 0.3),
+            "DFF": 2.0,
+            "DTB3": walk(2, 0.01),
+            "BAA10Y": walk(3, 0.02, 0.04),
+            "DFII10": walk(1, 0.03),
+            "T10YIE": walk(2, 0.03),
+            "DGS10": walk(3, 0.04),
+            "WRESBAL": walk(2000, 10),
+        },
+        index=days,
+    )
+    for c in crash:
+        fred.iloc[c - 3 : c + 15, fred.columns.get_loc("VIXCLS")] = 45.0
+    b = SimpleNamespace(panel=panel, days=days, cash=pd.Series(0.0, index=days), ex=ex)
+    names = [c for v in sq.OLD_SLEEVES.values() for c in v]
+    old = pd.DataFrame(
+        0.01 * rng.standard_normal((n, len(names))), index=days, columns=names
+    )
+    frame = SimpleNamespace(
+        days=days, ex=old, dollar=fred["DTWEXBGS"], spread=fred["BAA10Y"], cash=b.cash
+    )
+
+    from alpha_research.quant_data import research
+    from knowledge.shared.eda import data
+
+    monkeypatch.setattr(research, "check_verified", lambda *a, **k: ([], []))
+    monkeypatch.setattr(data, "load_fred", lambda *a, **k: fred)
+    monkeypatch.setattr(li, "bars", lambda end: b)
+    monkeypatch.setattr(li, "described", lambda series, end: fred[series])
+    monkeypatch.setattr(li, "old_frame", lambda end: frame)
+    monkeypatch.setattr(li, "count_unseen", lambda: {"d1": 2, "d2": 9, "sessions": 900})
+    monkeypatch.setattr(li, "count_old", lambda: {"d1_old": 7, "sessions": 3600})
+    ctx = checks.build_context()
+    return checks, ctx
+
+
+def test_step_one_runs_on_made_up_data_and_finds_the_planted_squeezes(monkeypatch):
+    checks, ctx = made_up_context(monkeypatch)
+    assert 3 <= len(ctx.squeezes) <= 8
+    for name in (
+        "episode_counts",
+        "more_than_bad_luck",
+        "older_years_usable",
+        "power_measured",
+    ):
+        res = getattr(checks, name)(ctx)
+        assert res.status in ("holds", "refuted", "undecided"), name
+    assert ctx.cache["sims"]["seen"].mean() < 12
