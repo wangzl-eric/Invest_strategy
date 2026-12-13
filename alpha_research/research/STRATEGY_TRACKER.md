@@ -23,6 +23,7 @@
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
 # 2026-12-11: RF-TEAM G96 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-087 (21-session vol scale of the 60/40 SPY leg, cap 1, weekly) and EDA plan before any data; prior d 0.15; manual power 0.104
 # 2026-12-11: UP-21 follow-up G7 (PP-018, PP-140) — `eda fill` writes the eda.md table from saved results (no check re-run); `eda run` / `eda summary` order no longer matters; `eda new` scaffolds eda.md; `eda check` holds a concluded EDA whose table is the placeholder; IDEA-075 and IDEA-086 EDA tables filled from their saved results
+# 2026-12-13: RF-TEAM G128 (researcher afml-etf-meta, theme one-standard) — process audit on main: four review notebooks rebuilt from saved stages and two recorded trials added to the research index, no number or verdict changed; why reviews 20d2ae78 and dbc75d7c no longer replay (read-only)
 # 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
 # 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
 # 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
@@ -2382,6 +2383,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   changed.
 - Files modified: this tracker only (the prompt and its backup are local, outside the repo).
 - Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G128: the process audit on main, and two reviews that no longer replay (researcher afml-etf-meta, theme one-standard)
+- Fixed with `research_pack build` and `research_pack index` only. The notebooks of the four replayable reviews (cc1feaca, d8cba4eb, dbc75d7c, 20d2ae78)
+  predated the UP-22 replay template (commit 62660642, 2026-11-30, cells 1 and 13); rebuilt from the saved stages with the same four fingerprints.
+  The index gains the two recorded trials it missed: `auction_cycle_ts_idea074_rs3` and `cond_trend_gate_6040_equity_leg` (29 trials in the signal ledger, 29 in the index).
+- No number moved: all 33 reports, 66 fail-test files and 255 charts are byte-identical to main; the 36 old index rows are unchanged.
+- Do not run `research_pack index` on main yet. It relabels the only two recorded PASS results (`duration_carry_ts_idea049`,
+  `cond_trend_gate_equity_rp`) as PROVISIONAL, because a dry run of 2026-11-30 overwrote their run folders (PP-029; the hole itself was closed the next day,
+  the folders were not put back). For this index both folders were re-created in a scratch folder with the code and data of the recorded packs, and their
+  stages hash to the fingerprints the committed reports print (53bb2411947da812, b79089dc67b51f18). The real folders were not touched.
+- Two pages read these folders as the dry run left them: the two-scales page (G109, which says so) and the one-standard proposal (G121, PR 289, which does
+  not). The two versions agree on every shared day; the dry run only adds the five months to 2025-09-30. On the recorded files G121 reads alpha t 1.51, not
+  1.55, for the duration signal and 0.43, not 0.55, for the trend switch. No reading changes; both pages are to be rebuilt once the folders are back.
+- Still red after this, and outside what build and index can do: the two overwritten folders (exact copies are ready, the lead decides); three specs that were
+  never run (`auction_cycle_ts_idea074`, `macro_announcement_ts_idea075`, `macro_announcement_ts_idea075_set3`), which `check --all` fails and the pre-commit
+  guard ignores; the main checkout behind origin/main; and the hub's experiment count, which the audit has to be given.
+- Why 20d2ae78 (`vol_conditioned_reversal_v1`) does not replay: the 30-day minimum hold (commit 82dd2d5e, UP-5, DX38, 2026-11-17), written after the run of
+  2026-11-07, now delays its weekly sells. Data and target weights still match. With the rule off, and at the commit before it, the run replays exactly.
+- Why dbc75d7c (`sector_rotation_v1`) does not: the same rule moves one weight on one day, and FRED's rolling three-year window (FRED-KI-1) dropped the first
+  15 days of BAMLH0A0HYM2 at the re-ingests of 2026-11-09 and 2026-11-30. With the rule off and the 15 days taken from our raw snapshot of 2026-11-06 it
+  replays exactly. Its daily returns on the native engine are the same today as recorded.
+- No gate or kill flips in either review on today's code. Nothing was fixed, re-run as a trial or re-recorded.
+- Files: `alpha_research/research/RESEARCH_INDEX.md`, the four `alpha_research/research/pool/*/runs/*/notebook.ipynb`
+- Status: PR open; the remaining red lines wait for the lead
 
 ### 2026-11-13 — Research autopilot run 13 pm: non-trial triage goal, written priors for IDEA-058 and IDEA-057
 
