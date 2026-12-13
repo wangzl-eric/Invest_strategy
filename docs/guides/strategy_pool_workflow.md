@@ -322,6 +322,10 @@ In an EDA use `load_fred([...], on=sessions)` and `load_cash(sessions)`
 (`knowledge/shared/eda/data.py`). `eda run` refuses a folder with such a line, and a unit test scans
 the repo (`knowledge/shared/eda/blank_rows.py`).
 
+An EDA, screen or review that fails gets a failure review before anyone recommends closing the idea
+(owner, 2026-12-13, G132): `.claude/skills/failure-review/SKILL.md`. From card IDEA-094 on, `eda check`
+refuses an `eda.md` that recommends `close` without it (`knowledge/shared/eda/failure_review.py`).
+
 ## 5. Current pool
 
 | strategy_id | track | state | note |

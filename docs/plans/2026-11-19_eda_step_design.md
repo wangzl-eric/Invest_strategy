@@ -192,6 +192,8 @@ eda.md            # 一页摘要（格式如下）。2026-12-11 起（G7）`eda 
 5. **spec 的选择**：scope、主周期、调仓频率、资产范围，每一项写明依据，比如"轮动周期约 40 天 → 主周期选 21 天"。
 6. **prior 和 power**：预期效应的大小、粗略的 power 估计、方向检查；这些会被 spec 的 `# Prior:` / `# Power:` 引用。
 7. **预测性查看记录**：做了几次、各看了什么、ledger 行号；没做就写"无"。
+8. **结论**：四选一的建议、理由、日期，以及主管的决定（DX54）。
+9. **失败复盘**（2026-12-13 起，G132；建议关闭时必写）：`Where it failed`、`Why, in the data`、`Scope comparison`、`What to add`。步骤见 `.claude/skills/failure-review/SKILL.md`。
 
 关键结论写回 IDEAS 卡片：更新 `**Thesis.**` 里的失效条件，并加一行 `*eda:*` 链接到文件夹。
 
@@ -199,6 +201,7 @@ eda.md            # 一页摘要（格式如下）。2026-12-11 起（G7）`eda 
 
 - 适用范围：**上线以后新建的 alpha 和 conditioner 卡片**，2026-12-11 起也包括 **risk 卡片**（DX106，只收紧不放松；`gate.EDA_ROLES`）。已经在队列里的旧卡片不追溯；method 卡片不需要。
 - `spec-check` 增加第 7 项 **`eda`**：卡片有 `*eda:*` 链接；`eda_plan.md` 的提交早于数据运行的提交（先写后跑），数据运行的提交又早于 spec（2026-12-11 G7 起：数据运行以 `eda_results.json` 第一次提交为准，没有它时用 `eda.md`，因为 `eda new` 现在和计划一起生成 `eda.md` 模板）；已写 `Concluded:` 日期的 `eda.md` 第 2 节不能还是占位符（G7，PP-140）；经济链条的每一环和每个失效条件至少有一条推论；第 7 节记录的预测性查看次数和 ledger 一致，并且已经计入 spec 的 n_trials 下限。任何一条不满足就 hold。
+- **失败复盘**（owner 2026-12-13，G132）：从 IDEA-094 起，`eda.md` 建议 `close` 时，`python -m knowledge.shared.eda check` 要求上面第 9 节的各段都有内容，并且有同一批事件的范围对照表（或写明为什么不适用），否则 hold、退出码 1。主管用的 `lead deliverable <card> --level eda` 走同一个检查。旧卡片不追溯（`knowledge/shared/eda/failure_review.py`）。
 - study 登记表检查（pre-commit）校验 `kind: eda` 的文件夹有 `eda.md` 和 `card:`，并且卡片和文件夹互相链接。
 
 ## 7. 自动驾驶

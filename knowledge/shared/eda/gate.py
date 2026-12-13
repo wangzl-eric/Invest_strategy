@@ -17,6 +17,9 @@ and method cards are exempt; owner DX42, risk cards added by DX106 on 2026-12-11
 2b. a concluded ``eda.md`` (a ``Concluded:`` date) has its implication table filled, not the
    placeholder of the template (G7, PP-140: ``eda fill <folder>`` writes it from the saved
    results);
+2c. from card IDEA-094 on, an ``eda.md`` that recommends ``close`` carries its failure review
+   (``failure_review.py``, owner 2026-12-13, G132): where it failed, why in the data, what to
+   add, and the choices the hypothesis fixed compared on the same events;
 3. the plan's implication table covers who / pressure / trace / returns, and has at least as
    many ``failure:`` rows as the card's thesis lists failure conditions; it says for P2, P3,
    P5 and P6 whether each is used;
@@ -38,6 +41,10 @@ import yaml
 
 from knowledge.shared.eda.checks import CHAIN
 from knowledge.shared.eda.data import train_end
+from knowledge.shared.eda.failure_review import REQUIRED_FROM as REVIEW_FROM
+from knowledge.shared.eda.failure_review import SKILL as REVIEW_SKILL
+from knowledge.shared.eda.failure_review import problems as review_problems
+from knowledge.shared.eda.failure_review import recommends_close
 from knowledge.shared.eda.predictive import (
     LOOKS_FILE,
     MAX_LOOKS,
@@ -188,6 +195,17 @@ def gate(
                 f"eda.md is concluded but section 2 still holds the placeholder {PLACEHOLDER!r}: "
                 f"python -m knowledge.shared.eda fill {folder.relative_to(REPO)}",
             )
+        if card_number(card) >= REVIEW_FROM and recommends_close(text):
+            owed = review_problems(text)
+            if owed:
+                add(
+                    "hold",
+                    "eda.md recommends close without its failure review: "
+                    + "; ".join(owed)
+                    + f". How: {REVIEW_SKILL}",
+                )
+            else:
+                add("ok", "the close carries its failure review and scope comparison")
 
     if plan.exists():
         rows = plan_rows(plan)
