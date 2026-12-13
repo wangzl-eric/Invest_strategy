@@ -298,10 +298,18 @@ aligns series to the price calendar (`pit.as_of_series`) so a strategy can never
 unpublished print. `pit=False` is for display/debugging only and logs a warning.
 
 A shifted date can be a day the market is closed: a Friday VIX close is dated Saturday, a Friday
-futures settlement Sunday. Put such a series on trading days with `pit.as_of_series`, or carry it
-over the union of both date sets and take the sessions last. `x.reindex(sessions).ffill()` drops
-Friday's value, and Monday shows Thursday's (found 2026-12-13, G123). The unit tests run every
-registered signal on closed-day dates (`tests/unit/test_signals_truncation.py`).
+futures settlement Sunday. Put such a series on trading days with `pit.as_of_series` (the long
+rows) or `pit.as_of` (a date × series frame): both carry it over the union of the two date sets and
+take the sessions last. `x.reindex(sessions).ffill()` drops Friday's value, and Monday shows
+Thursday's (found 2026-12-13, G123). The unit tests run every registered signal on closed-day dates
+(`tests/unit/test_signals_truncation.py`).
+
+A frame of several FRED series has a row for every date any of them has, and the others are blank
+there. `x.reindex(sessions, method="ffill")` looks rows up by date and copies the blank; with
+`.fillna(0)` after it, cash earns nothing that day (found 2026-12-13, G129: 126 sessions of IDEA-085).
+In an EDA use `load_fred([...], on=sessions)` and `load_cash(sessions)`
+(`knowledge/shared/eda/data.py`). `eda run` refuses a folder with such a line, and a unit test scans
+the repo (`knowledge/shared/eda/blank_rows.py`).
 
 ## 5. Current pool
 
