@@ -2329,6 +2329,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   `cond_trend_gate_equity_rp`) as PROVISIONAL, because a dry run of 2026-11-30 overwrote their run folders (PP-029; the hole itself was closed the next day,
   the folders were not put back). For this index both folders were re-created in a scratch folder with the code and data of the recorded packs, and their
   stages hash to the fingerprints the committed reports print (53bb2411947da812, b79089dc67b51f18). The real folders were not touched.
+- Two pages read these folders as the dry run left them: the two-scales page (G109, which says so) and the one-standard proposal (G121, PR 289, which does
+  not). The two versions agree on every shared day; the dry run only adds the five months to 2025-09-30. On the recorded files G121 reads alpha t 1.51, not
+  1.55, for the duration signal and 0.43, not 0.55, for the trend switch. No reading changes; both pages are to be rebuilt once the folders are back.
 - Still red after this, and outside what build and index can do: the two overwritten folders (exact copies are ready, the lead decides); three specs that were
   never run (`auction_cycle_ts_idea074`, `macro_announcement_ts_idea075`, `macro_announcement_ts_idea075_set3`), which `check --all` fails and the pre-commit
   guard ignores; the main checkout behind origin/main; and the hub's experiment count, which the audit has to be given.
