@@ -211,10 +211,19 @@ vectorized return, which is up to 0.3 points away from the replay above):
 
 On all days of 2008 to 2021 the five sleeves move the mix by 3.5% to 4.1% a year each (credit 4.1%).
 
-*The trend gate did not see it coming in the quiet funds.* At its rebalance on 2 March 2020 the book cut stocks from 7.9%
-to 0.5% and HYG and EMB from 15.2% to 7.9%, but raised TIP from 22.9% to 23.3% and LQD from 7.9% to 8.5%. Both were still
-rising, until 6 March. By 18 March they had fallen 11% and 18% from there. The whole window, with prices, positions and
-the loss by holding: `python -m alpha_research.backtests.reporting.event_study d8cba4eb --start 2020-02-18 --end
+*The trend gate kept the quiet funds, and the book trades once a month.* At the decision of 28 February 2020 the gate let
+stocks through at 0 to 0.16 of full size, HYG at 0.28 and EMB at 0.60, but TIP at 0.93 and LQD at 0.92, because both were
+still rising. So the book went into March with 0.5% in stocks and 31.8% in TIP and LQD. Their gates fell under one half on
+11 March, when the funds were 7.0% and 7.8% below their top of 6 March. The next rebalance came on 1 April, so the book
+held both through the low of 18 March (−11.2% and −17.7%). Whether trading more often would pay over all years is not
+tested here.
+
+*The deepest falls of the recorded trend book to 2021* (replay, total return). The first is a squeeze: −7.0%, 6 to 18 March
+2020. The next two are not: −2.7%, May to June 2006, and −2.6%, May 2013 to March 2016, a slow fall in which the squeeze of
+2014 took 0.3 points. A gate on squeezes works on the deepest fall and leaves the other two.
+
+Both come from `data/panels.json` (`trend_gates_march_2020`, `trend_book_deepest_falls`). The whole window, with prices,
+positions and the loss by holding: `python -m alpha_research.backtests.reporting.event_study d8cba4eb --start 2020-02-18 --end
 2020-03-31 --out data/event_studies/d8cba4eb` (the other three squeezes: change the dates).
 
 **P8 redundancy.** States only, no return.

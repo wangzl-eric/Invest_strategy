@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import yaml
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
@@ -22,6 +23,10 @@ if str(HERE) not in sys.path:
 import checks as ck  # noqa: E402
 import liq_inputs as li  # noqa: E402
 import liq_rules as sq  # noqa: E402
+
+BOOK_MANIFEST = (
+    HERE.parents[2] / "alpha_research/research/pool/rp_trend_book_v1/manifest.yaml"
+)
 
 
 def f(x, n=3):
@@ -314,6 +319,57 @@ def trend_book_by_sleeve(ctx) -> list[dict]:
     return rows
 
 
+def deepest_falls() -> list[dict]:
+    """Post hoc: the recorded trend book's three deepest falls to 2021, by the event-study tool's own rule."""
+    from alpha_research.backtests.reporting.event_study import book as es
+
+    return [
+        {
+            "peak": str(r["peak"]),
+            "trough": str(r["trough"]),
+            "depth_pct": f(r["depth %"], 2),
+        }
+        for r in es.worst_stretches(li.trend_headline(), 3).to_dict("records")
+    ]
+
+
+def when_gates_shut(
+    gate: pd.DataFrame, price: pd.DataFrame, decided: str, low: str
+) -> dict[str, dict]:
+    """For each fund: its gate at the book's decision, and the first later close with the gate under one half. Falls are
+    counted from the fund's highest close since the decision.
+    """
+    g, p = gate.loc[decided:low], price.loc[decided:low]
+    fall = p / p.cummax() - 1
+    out = {}
+    for c in g.columns:
+        shut = g.index[g[c] < 0.5]
+        out[c] = {
+            "gate_at_decision": f(g[c].iloc[0], 2),
+            "under_half_on": str(shut[0].date()) if len(shut) else None,
+            "fallen_by_then_pct": f(100 * fall[c].loc[shut[0]], 1)
+            if len(shut)
+            else None,
+            "fallen_at_the_low_pct": f(100 * fall[c].iloc[-1], 1),
+        }
+    return out
+
+
+def trend_gates_march_2020() -> dict[str, dict]:
+    """Post hoc, a re-read of the recorded trend book: its own gate (the runner's function on the run's saved prices) from
+    the month-end decision of 28 February 2020 to the mix's low on 18 March. The book traded on 2 March and on 1 April.
+    """
+    from alpha_research.backtests.reporting.event_study import book as es
+    from alpha_research.backtests.runners.allocator_book import trend_gate
+
+    run = es.load_run(li.lake_root().parent / "data" / "backtest_runs" / li.BOOK_RUN)
+    spec = yaml.safe_load(BOOK_MANIFEST.read_text())["params"]
+    funds = [c for e in spec["sleeves"].values() for c in e]
+    price = run.prices.loc[:"2020-03-18", funds]
+    gate = trend_gate(price, None, spec["gate"])
+    return when_gates_shut(gate, price, "2020-02-28", "2020-03-18")
+
+
 def how_long_accidents_last(ctx, runs: int = 1000) -> dict:
     """Post hoc, no market data beyond the measured correlations: squeeze days inside one accidental squeeze."""
     ch = ck._chance()
@@ -362,6 +418,8 @@ def main() -> None:
             "what_the_books_lost": what_the_books_lost(ctx),
             "ordinary_risk_of_the_sleeves": ordinary_risk(ctx),
             "trend_book_by_sleeve": trend_book_by_sleeve(ctx),
+            "trend_gates_march_2020": trend_gates_march_2020(),
+            "trend_book_deepest_falls": deepest_falls(),
             "how_long_accidents_last": how_long_accidents_last(ctx),
         },
     }

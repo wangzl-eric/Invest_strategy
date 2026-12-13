@@ -805,6 +805,133 @@
     }
    }
   ],
+  "trend_gates_march_2020": {
+   "SPY": {
+    "gate_at_decision": 0.16,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -23.3
+   },
+   "IWM": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -34.3
+   },
+   "EFA": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -27.2
+   },
+   "EEM": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -26.2
+   },
+   "EWJ": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -18.0
+   },
+   "SHY": {
+    "gate_at_decision": 0.96,
+    "under_half_on": null,
+    "fallen_by_then_pct": null,
+    "fallen_at_the_low_pct": -0.6
+   },
+   "IEF": {
+    "gate_at_decision": 0.91,
+    "under_half_on": null,
+    "fallen_by_then_pct": null,
+    "fallen_at_the_low_pct": -4.7
+   },
+   "TLT": {
+    "gate_at_decision": 0.89,
+    "under_half_on": "2020-03-18",
+    "fallen_by_then_pct": -15.7,
+    "fallen_at_the_low_pct": -15.7
+   },
+   "TIP": {
+    "gate_at_decision": 0.93,
+    "under_half_on": "2020-03-11",
+    "fallen_by_then_pct": -7.0,
+    "fallen_at_the_low_pct": -11.2
+   },
+   "LQD": {
+    "gate_at_decision": 0.92,
+    "under_half_on": "2020-03-11",
+    "fallen_by_then_pct": -7.8,
+    "fallen_at_the_low_pct": -17.7
+   },
+   "HYG": {
+    "gate_at_decision": 0.28,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -16.2
+   },
+   "EMB": {
+    "gate_at_decision": 0.6,
+    "under_half_on": "2020-03-09",
+    "fallen_by_then_pct": -9.3,
+    "fallen_at_the_low_pct": -26.5
+   },
+   "GLD": {
+    "gate_at_decision": 0.79,
+    "under_half_on": "2020-03-13",
+    "fallen_by_then_pct": -9.2,
+    "fallen_at_the_low_pct": -10.8
+   },
+   "SLV": {
+    "gate_at_decision": 0.12,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -31.2
+   },
+   "USO": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -52.5
+   },
+   "CPER": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -17.4
+   },
+   "DBA": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -11.7
+   },
+   "GSG": {
+    "gate_at_decision": 0.0,
+    "under_half_on": "2020-02-28",
+    "fallen_by_then_pct": 0.0,
+    "fallen_at_the_low_pct": -31.4
+   }
+  },
+  "trend_book_deepest_falls": [
+   {
+    "peak": "2020-03-06",
+    "trough": "2020-03-18",
+    "depth_pct": -7.03
+   },
+   {
+    "peak": "2006-05-10",
+    "trough": "2006-06-14",
+    "depth_pct": -2.67
+   },
+   {
+    "peak": "2013-05-02",
+    "trough": "2016-03-15",
+    "depth_pct": -2.6
+   }
+  ],
   "how_long_accidents_last": {
    "accidental_squeezes": 3782,
    "median_days": 2.0,

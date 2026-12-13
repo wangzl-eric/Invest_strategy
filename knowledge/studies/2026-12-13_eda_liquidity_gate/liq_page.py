@@ -618,11 +618,16 @@ def quiet_funds(panels: dict) -> dict[str, str]:
     book = {q["first"][:4]: q for q in panels["post_hoc"]["trend_book_by_sleeve"]}
     both = ("inflation", "credit")
     run = book["2020"]
+    gates = panels["post_hoc"]["trend_gates_march_2020"]
     return {
         "credit_2008": f"{-100 * mix['2008']['by_sleeve_pct']['credit'] / mix['2008']['fall_pct']:.0f}%",
         "credit_2020": f"{-100 * mix['2020']['by_sleeve_pct']['credit'] / mix['2020']['fall_pct']:.0f}%",
         "quiet_held": f"{sum(run['held_pct'][s] for s in both):.0f}%",
         "quiet_lost": f"{100 * sum(run['lost_pct'][s] for s in both) / run['book_pct']:.0f}%",
+        "tip_gate": f"{gates['TIP']['gate_at_decision']:.2f}",
+        "lqd_gate": f"{gates['LQD']['gate_at_decision']:.2f}",
+        "tip_late": f"{-gates['TIP']['fallen_by_then_pct']:.0f}%",
+        "lqd_late": f"{-gates['LQD']['fallen_by_then_pct']:.0f}%",
     }
 
 

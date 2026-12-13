@@ -668,7 +668,13 @@ def test_quiet_funds_share_of_the_loss_and_of_the_holdings():
                 year("2008-09-02", -6.0, 8.0),
                 year("2020-02-26", -5.0, 10.0),
             ],
-            "post_hoc": {"trend_book_by_sleeve": [book]},
+            "post_hoc": {
+                "trend_book_by_sleeve": [book],
+                "trend_gates_march_2020": {
+                    "TIP": {"gate_at_decision": 0.9, "fallen_by_then_pct": -7.0},
+                    "LQD": {"gate_at_decision": 0.8, "fallen_by_then_pct": -8.0},
+                },
+            },
         }
     )
     assert got == {
@@ -676,4 +682,27 @@ def test_quiet_funds_share_of_the_loss_and_of_the_holdings():
         "credit_2020": "50%",
         "quiet_held": "40%",
         "quiet_lost": "83%",
+        "tip_gate": "0.90",
+        "lqd_gate": "0.80",
+        "tip_late": "7%",
+        "lqd_late": "8%",
     }
+
+
+def test_when_a_fund_gate_falls_under_one_half():
+    """Full size at the decision, under one half on the third close; the fall is counted from the highest close."""
+    import liq_panels as panels
+
+    days = pd.bdate_range("2020-02-28", periods=5)
+    gate = pd.DataFrame({"TIP": [0.9, 0.9, 0.4, 0.1, 0.0], "SHY": 0.9}, index=days)
+    price = pd.DataFrame(
+        {"TIP": [98.0, 100.0, 95.0, 90.0, 80.0], "SHY": 100.0}, index=days
+    )
+    got = panels.when_gates_shut(gate, price, "2020-02-28", str(days[-1].date()))
+    assert got["TIP"] == {
+        "gate_at_decision": 0.9,
+        "under_half_on": str(days[2].date()),
+        "fallen_by_then_pct": -5.0,
+        "fallen_at_the_low_pct": -20.0,
+    }
+    assert got["SHY"]["under_half_on"] is None
