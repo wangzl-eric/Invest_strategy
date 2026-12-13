@@ -133,6 +133,8 @@ alpha_research/      Component 2 — alpha research & backtesting infrastructure
   quant_data/        Data lake & market data pipelines (connectors, pipelines, futures, lake, registry)
     pit.py           Point-in-time FRED layer (publication-lag shifting; default-on in get_data)
     qc.py            Data QC preflight (missing bars, stale prices, extreme returns)
+    connectors/local_files.py, verify_kit.py   Local-folder ingest of hand-downloaded files
+                     (data_lake/inbox/<source>/) and PASS/WARN/FAIL verifiers (G106, docs/guides/local_file_ingest.md)
   kb_index/          Indexer for knowledge/brain + IDEAS.md (data_lake/brain.sqlite)
   audit/             Process audit: cards = ledger = index, pre-checks, open PRs, stale checkout
                      (python -m alpha_research.audit)
@@ -269,6 +271,12 @@ The mandatory path from idea to pool (philosophy & methodology:
 4. Test: `curl http://localhost:8000/api/market/overview | python3 -m json.tool`
 
 For Parquet data lake: define tickers in `core/market_data_store.py`, map to file path, use Data Manager UI or `POST /api/data/pull`.
+
+Hand-downloaded files (pysystemtrade, Ken French, AQR, Cboe; G106): a person downloads them on the owner's yes into
+`data_lake/inbox/<source>/`, then `python -m alpha_research.quant_data.pipelines.ingest_<source>` and
+`python -m alpha_research.quant_data.verify_<source>` (PASS / WARN / FAIL per check). The code has no network path.
+AQR's terms forbid redistribution: its files and values stay in the git-ignored lake. Guide:
+`docs/guides/local_file_ingest.md`.
 
 ## Project Management (Notion) (MANDATORY)
 
