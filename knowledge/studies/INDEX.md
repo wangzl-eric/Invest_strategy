@@ -10,6 +10,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
+| [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
 | [EDA: the crash speed picks the hedge (tail-hedge)](2026-12-11_eda_tail-hedge/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_tail-hedge/eda.md) | [IDEA-085](../reports/IDEAS.md#idea-085) |
 | [EDA: the trend gates both legs of the 60/40 (tail-hedge)](2026-12-11_eda_trend_gate_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_trend_gate_6040/eda.md) | [IDEA-086](../reports/IDEAS.md#idea-086) |
 | [EDA: vol scaling of the 60/40's equity leg for fast crashes (tail-hedge)](2026-12-11_eda_vol_scale_6040/) | 2026-12-11 | complete | 2025-09-30 | [eda.md](2026-12-11_eda_vol_scale_6040/eda.md) | [IDEA-087](../reports/IDEAS.md#idea-087) |
@@ -109,6 +110,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | WP-1.2 implied-vol features of the E-mini (skew_30, atm_iv_30, atm_iv_90) and per-expiry forwards | lake `features/options/iv_cm/cme_es/1d` | spot-checked — built from the signed-off E-mini chain (WP-1.2); no sign-off of its own; iv_expiry gives the forwards |
 | VIXCLS and VXVCLS (read PIT) | lake `fred/macro/global/native` | signed-off |
 | SPY and IEF daily bars (adjusted closes) | lake `yfinance/bars/etf_us/1d` | signed-off |
+
+## EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)
+
+`2026-12-12_eda_skew-premium` · complete · data to 2025-09-30
+
+- **Question**: Does the IDEA-058 mechanism hold up in the data, link by link, in the form the papers test: minus 252-session skewness ranked within each asset class on 38 CME roots?
+- **Verdict**: Returns link holds in training (within-class IC +0.037, t 2.97, BH 0.003; +0.026 beyond carry and momentum; +0.041 in commodities), but the lottery who is refuted (speculators and small traders hold the negatively skewed commodities) and the 12-month rank persistence is 0.20; power at the written prior 0.059 on the 38 CME roots (equity12, B_eq 9.66); recommendation spec, screened once breadth reaches B_eq 10.49; lead decision narrow (2026-12-12): wait for breadth
+- **Next step**: lead decision narrow (2026-12-12, eda.md section 8): no spec and no trial now; waits for non-US equity-index and government-bond futures that lift breadth to B_eq >= 10.5; the lead's hypothesis, not verified: the pysystemtrade histories G106 is downloading (DX114) may hold them; once signed off, check the breadth first, then spec and ask for a trial; check futures_returns for the repeated zero-return sessions before any spec
+
+| Input | From | Check |
+|---|---|---|
+| CME daily futures chain, original non-micro roots (settles, open interest, point in time) | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME extension chain (G56, DX88) | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| CME currency chain, six currencies with serial months (G56, DX88) | lake `databento/futures_chain/cme_fx/1d` | signed-off |
+| CFTC Commitments of Traders, legacy report (who row, 10 commodities) | lake `official/positions/cftc_cot/native` | signed-off |
 
 ## EDA: the crash speed picks the hedge (tail-hedge)
 
