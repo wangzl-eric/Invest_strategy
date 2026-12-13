@@ -59,7 +59,8 @@ def load_root(root: str) -> dict:
     prices, liquidity = load_chain(root, START, CUTOFF)
     spec = get_spec(root)
     cs = build_continuous(prices, liquidity, spec)
-    ret = continuous_returns(cs).dropna()
+    # dated="available": the index this study was recorded on (G111)
+    ret = continuous_returns(cs, dated="available").dropna()
     curve = curve_features(prices, liquidity, spec)
     liq = label_contracts(liquidity.dropna(subset=["open_interest"]))
     oi = liq.set_index(["reference_date", "contract"])["open_interest"]

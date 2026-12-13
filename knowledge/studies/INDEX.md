@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
 | [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
+| [Futures returns were dated on the publication day, Friday's on Sunday](2026-12-13_futures_session_dates/) | 2026-12-13 | complete | 2025-09-30 | [README.md](2026-12-13_futures_session_dates/README.md) | — |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
 | [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
@@ -77,6 +78,21 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | yfinance ETF daily bars (the 18 core ETFs of the draft base book, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
 | FRED DTB3, VIXCLS, DGS10 (PIT; cash and regime proxies) | lake `fred/macro/global/native` | signed-off |
 
+## Futures returns were dated on the publication day, Friday's on Sunday
+
+`2026-12-13_futures_session_dates` · complete · data to 2025-09-30
+
+- **Question**: Why do the derived daily futures returns carry Sunday dates, is the code shared, and which recorded numbers move once each return sits on its session?
+- **Verdict**: Cause: build_continuous writes one row per publication day and continuous_returns kept that index; shared code, fixed with tests. No return changes its size, only its date; an independent series (IDEA-065) now agrees on all 22,359 comparable days, against 192 days apart before. No recorded screen, review or trial reads these returns. In the studies 0 of 126 checked numbers move for IDEA-058, 43 of 214 for IDEA-061, 65 of 340 for IDEA-067 and 86 of 769 for G56, by 1% at the median; two check statuses flip and no recommendation or power read changes. The ES realised volatility stored with the option features is wrong on 37% of dates; IDEA-079's looks 2 and 3 used it and were not run again.
+- **Next step**: the lead decides whether to rebuild the stored ES option features (one build, no download)
+
+| Input | From | Check |
+|---|---|---|
+| CME futures settlements, 15 roots | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME futures settlements, 23 more roots | lake `databento/futures_chain/cme_ext/1d` | signed-off |
+| CME currency futures settlements, 6 roots | lake `databento/futures_chain/cme_fx/1d` | signed-off |
+| ES option implied-volatility features (rv_21, vrp) | lake `features/options/iv_cm/cme_es/1d` | unverified — rv_21 counts 21 rows, not 21 sessions: known issue IV-KI-1, open until the features are rebuilt |
+
 ## EDA: IDEA-061 hedging pressure across the CME commodity futures
 
 `2026-12-12_eda_hedging-pressure` · complete · data to 2025-09-30
@@ -131,8 +147,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-11_eda_tail-hedge` · complete · data to 2025-09-30
 
 - **Question**: Which hedge covers which kind of crash of the 60/40 book, and at what cost in normal times: monthly ES puts for fast crashes, the trend state for slow ones?
-- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes, 43% in slow bears, 36% in bond-led months (bond leg 27% of the loss when stock-bond corr is positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
-- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close
+- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes, 43% in slow bears, 36% outside any SPY fall of 10% or more (first called bond-led here, corrected 2026-12-13 after IDEA-086's EDA: only 4 of 27 months are; the bond leg carried 27% of the loss when stock-bond corr was positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-11, eda.md section 8), card moved to graveyard; theme closed (G107), reopen paths in alpha_research/research/themes/tail-hedge/close_memo.md
 
 | Input | From | Check |
 |---|---|---|
@@ -148,7 +164,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do the 60/40's crisis months sit in persistent declines of the leg that lost, so that a trend gate on each leg (SPY and IEF, each on its own trend) can see them coming?
 - **Verdict**: narrow — the equity half holds (23 of 27 crisis months equity-led; the recorded gate off before the trough in every slow and middle SPY bear); the bond half does not (4 bond-led months; P7-1 IC -0.07, t -0.82; the bond gate removed the cushion in 2015 and 2018-Q4); power 0.350 at n_trials 4
-- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation narrow: the recorded gate on the SPY leg of the 60/40 only, IEF static, a condition spec in the week of 2026-12-14 if a slot is given
+- **Next step**: none: narrowed by the lead (2026-12-11), tested once on 2026-12-12 (G105, cond_trend_gate_6040_equity_leg, FAIL), closed and not kept as a conditioner; theme closed (G107), see alpha_research/research/themes/tail-hedge/close_memo.md
 
 | Input | From | Check |
 |---|---|---|
@@ -161,7 +177,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does scaling the 60/40's SPY leg by its 21-session realized volatility take risk off before the trough of fast crashes, where the trend gate is late, or does it share the trend rule's latency (IDEA-009)?
 - **Verdict**: close — vol clusters (rank corr 0.65) but in the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02) the scale also reached 0.5 only at or after the trough; elsewhere the gate was already out; scale ~ rv_stress (-0.88); power 0.104, no look run
-- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-11, eda.md section 8), card moved to graveyard; theme closed (G107), reopen paths in alpha_research/research/themes/tail-hedge/close_memo.md
 
 | Input | From | Check |
 |---|---|---|

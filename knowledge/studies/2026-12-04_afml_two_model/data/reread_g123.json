@@ -1,0 +1,79 @@
+{
+ "what": "count of missing input cells; no label, return or model is read",
+ "2010-06 to 2021-12 (looks 23-30)": {
+  "etfs": 104,
+  "predictions": 287485,
+  "with_a_curve": [
+   "GLD",
+   "SLV",
+   "CPER",
+   "USO",
+   "UNG",
+   "WEAT"
+  ],
+  "carry": {
+   "known": 15702,
+   "empty": 3611,
+   "empty_share": 0.23,
+   "empty_share_by_day": {
+    "Friday": 0.9968,
+    "Monday": 0.0241,
+    "Thursday": 0.0505,
+    "Tuesday": 0.0323,
+    "Wednesday": 0.0417
+   },
+   "empty_share_of_all_predictions": 0.0126
+  },
+  "slope": {
+   "known": 8168,
+   "empty": 1682,
+   "empty_share": 0.2059,
+   "empty_share_by_day": {
+    "Friday": 0.9976,
+    "Monday": 0.0013,
+    "Thursday": 0.0249,
+    "Tuesday": 0.003,
+    "Wednesday": 0.0012
+   },
+   "empty_share_of_all_predictions": 0.0059
+  }
+ },
+ "2022-01 to 2025-09 (looks 31-33)": {
+  "etfs": 104,
+  "predictions": 97656,
+  "with_a_curve": [
+   "GLD",
+   "SLV",
+   "CPER",
+   "USO",
+   "UNG",
+   "WEAT"
+  ],
+  "carry": {
+   "known": 5448,
+   "empty": 1260,
+   "empty_share": 0.2313,
+   "empty_share_by_day": {
+    "Friday": 1.0,
+    "Monday": 0.0189,
+    "Thursday": 0.0536,
+    "Tuesday": 0.0293,
+    "Wednesday": 0.0405
+   },
+   "empty_share_of_all_predictions": 0.0129
+  },
+  "slope": {
+   "known": 2817,
+   "empty": 582,
+   "empty_share": 0.2066,
+   "empty_share_by_day": {
+    "Friday": 1.0,
+    "Monday": 0.0,
+    "Thursday": 0.0212,
+    "Tuesday": 0.0,
+    "Wednesday": 0.0
+   },
+   "empty_share_of_all_predictions": 0.006
+  }
+ }
+}

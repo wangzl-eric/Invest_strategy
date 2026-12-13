@@ -3,24 +3,30 @@
 # 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
 # 2026-12-13: RF-TEAM G114 (researcher ml-lit-basis, theme base-book) — episode review of the recorded base book's eleven worst stretches from saved stages (no new backtest): interactive page, two kinds of "everything falls"
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
+# 2026-12-13: RF-TEAM G107 (researcher ml-lit-basis) — theme tail-hedge closed: close memo, share report and an interactive page; IDEA-085 and IDEA-087 to graveyard; read after the test, the trend gate's +0.49%/month is 2008-09 alone (+0.02% over the other 22 months)
+# 2026-12-13: RF-TEAM G123 (researcher etf-pairs-rv) — a Friday FRED close was lost on the way to Monday: `vix_term_ratio` fixed, two dormant copies made safe, every registered signal now tested on closed-day dates; IDEA-047's recorded FAIL re-read (0 of 209 month-ends change), four records carry a dated note; nothing re-screened
+# 2026-12-13: RF-TEAM G129 fixes (researcher etf-pairs-rv) — cash earned nothing on the days a frame of several FRED series is blank: `load_cash`, `load_fred(on=)`, a check that refuses the line; three closed EDAs had it, sizes listed, nothing recomputed; two test fixes
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49; lead decision narrow (wait for breadth)
 # 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
 # 2026-12-13: RF-TEAM G122 (researcher afml-etf-meta, theme one-standard) — the pre-trial line is 10% for priors written from 2026-12-13 01:30 SGT (owner decision DX130); older priors and past scoreboard weeks keep 20%; no gate, trial cap or recorded verdict changes
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G103 (researcher drawdown-leaders, theme futures-premia-2) — IDEA-061 EDA on the 20 CME commodity roots: producers net short in 19 of 20, managed money absorbs 0.94 of their weekly changes, the lean is not carry or momentum but nearly fixed by root; 7.96 bets, screen 0.059; recommend conditioner (lead decides)
+# 2026-12-13: RF-TEAM G124 (researcher afml-etf-meta, theme one-standard) — review rule set 4 (owner decision DX131): the minimum-backtest-length gate is read at the evidence tier's own level (documented 0.80, novel 0.95) for new pool manifests; recorded reviews keep their set and verdict
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-13: RF-TEAM G116 (researcher drawdown-leaders) — event-study module, CLI and skill in the owner's fixed format of 2026-12-12; interactive page + pictures; loss by holding adds up to the recorded return; no backtest, no trial
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-13: RF-TEAM G115 (researcher drawdown-leaders) — the professional report's return chart marks exposure changes without the cash ETFs, says how many there are, and shows every trade day in a strip; d8cba4eb had 18 marks, none from November 2007 to September 2024, for 217 changes
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
 # 2026-12-13: RF-TEAM G126 (researcher drawdown-leaders) — a newly listed ETF stopped the whole allocator book's monthly rebalance: 18 of 235 skipped in both recorded rp_trend_book_v1 runs (2006-07 to 2012-04); repaired in allocate(), the recorded runs keep the old rule and replay unchanged; nothing re-run, affected results listed
+# 2026-12-13: RF-TEAM G111 (researcher drawdown-leaders) — a futures return is dated on its session, not on the day its settle was published (Friday's sat on Sunday): shared code fixed with tests; no recorded screen, review or trial used these returns; two EDA check statuses flip, no recommendation or power read changes; nothing re-screened
 # 2026-12-12: RF-TEAM G105 (researcher ml-lit-basis, theme tail-hedge, owner exception DX112) — IDEA-086's recorded condition test run once: FAIL (+0.49%/month at matched vol in the 27 worst 60/40 months, t 1.47, BH p 0.154); reads, research pack, fail test; card screened-fail
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
 # 2026-12-11: RF-TEAM G97 (researcher ml-lit-basis, theme tail-hedge) — IDEA-087 EDA: the vol scale is late in exactly the fast crashes the trend gate misses; power 0.104; recommend close
 # 2026-12-11: RF-TEAM G96 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-087 (21-session vol scale of the 60/40 SPY leg, cap 1, weekly) and EDA plan before any data; prior d 0.15; manual power 0.104
 # 2026-12-11: UP-21 follow-up G7 (PP-018, PP-140) — `eda fill` writes the eda.md table from saved results (no check re-run); `eda run` / `eda summary` order no longer matters; `eda new` scaffolds eda.md; `eda check` holds a concluded EDA whose table is the placeholder; IDEA-075 and IDEA-086 EDA tables filled from their saved results
+# 2026-12-13: RF-TEAM G128 (researcher afml-etf-meta, theme one-standard) — process audit on main: four review notebooks rebuilt from saved stages and two recorded trials added to the research index, no number or verdict changed; why reviews 20d2ae78 and dbc75d7c no longer replay (read-only)
 # 2026-12-11: RF-TEAM G95 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 EDA: tail equity-led (23/27), bond gate no timing (P7-1 t −0.82); recommend narrow to the equity leg; power 0.350
 # 2026-12-11: RF-TEAM G94 (researcher ml-lit-basis, theme tail-hedge) — card IDEA-086 (the recorded Track A trend gate on both legs of the 60/40, each on its own trend) and EDA plan committed before any data; prior d 0.35; manual power 0.398
 # 2026-12-11: RF-TEAM G93 (researcher ml-lit-basis, theme tail-hedge) — IDEA-085 EDA: puts are paid-for insurance (payoff 0.34 of premium); the 60/40 tail is 14% fast crashes, 43% slow bears, 36% bond-led; static puts worse than de-levering (crisis −0.24%/mo, t −2.32); power 0.194; no look; recommend close
@@ -2381,6 +2387,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files modified: this tracker only (the prompt and its backup are local, outside the repo).
 - Status: COMPLETE
 
+### 2026-12-13 — RF-TEAM G128: the process audit on main, and two reviews that no longer replay (researcher afml-etf-meta, theme one-standard)
+- Fixed with `research_pack build` and `research_pack index` only. The notebooks of the four replayable reviews (cc1feaca, d8cba4eb, dbc75d7c, 20d2ae78)
+  predated the UP-22 replay template (commit 62660642, 2026-11-30, cells 1 and 13); rebuilt from the saved stages with the same four fingerprints.
+  The index gains the two recorded trials it missed: `auction_cycle_ts_idea074_rs3` and `cond_trend_gate_6040_equity_leg` (29 trials in the signal ledger, 29 in the index).
+- No number moved: all 33 reports, 66 fail-test files and 255 charts are byte-identical to main; the 36 old index rows are unchanged.
+- Do not run `research_pack index` on main yet. It relabels the only two recorded PASS results (`duration_carry_ts_idea049`,
+  `cond_trend_gate_equity_rp`) as PROVISIONAL, because a dry run of 2026-11-30 overwrote their run folders (PP-029; the hole itself was closed the next day,
+  the folders were not put back). For this index both folders were re-created in a scratch folder with the code and data of the recorded packs, and their
+  stages hash to the fingerprints the committed reports print (53bb2411947da812, b79089dc67b51f18). The real folders were not touched.
+- Two pages read these folders as the dry run left them: the two-scales page (G109, which says so) and the one-standard proposal (G121, PR 289, which does
+  not). The two versions agree on every shared day; the dry run only adds the five months to 2025-09-30. On the recorded files G121 reads alpha t 1.51, not
+  1.55, for the duration signal and 0.43, not 0.55, for the trend switch. No reading changes; both pages are to be rebuilt once the folders are back.
+- Still red after this, and outside what build and index can do: the two overwritten folders (exact copies are ready, the lead decides); three specs that were
+  never run (`auction_cycle_ts_idea074`, `macro_announcement_ts_idea075`, `macro_announcement_ts_idea075_set3`), which `check --all` fails and the pre-commit
+  guard ignores; the main checkout behind origin/main; and the hub's experiment count, which the audit has to be given.
+- Why 20d2ae78 (`vol_conditioned_reversal_v1`) does not replay: the 30-day minimum hold (commit 82dd2d5e, UP-5, DX38, 2026-11-17), written after the run of
+  2026-11-07, now delays its weekly sells. Data and target weights still match. With the rule off, and at the commit before it, the run replays exactly.
+- Why dbc75d7c (`sector_rotation_v1`) does not: the same rule moves one weight on one day, and FRED's rolling three-year window (FRED-KI-1) dropped the first
+  15 days of BAMLH0A0HYM2 at the re-ingests of 2026-11-09 and 2026-11-30. With the rule off and the 15 days taken from our raw snapshot of 2026-11-06 it
+  replays exactly. Its daily returns on the native engine are the same today as recorded.
+- No gate or kill flips in either review on today's code. Nothing was fixed, re-run as a trial or re-recorded.
+- Files: `alpha_research/research/RESEARCH_INDEX.md`, the four `alpha_research/research/pool/*/runs/*/notebook.ipynb`
+- Status: PR open; the remaining red lines wait for the lead
+
 ### 2026-11-13 — Research autopilot run 13 pm: non-trial triage goal, written priors for IDEA-058 and IDEA-057
 
 - Goal (kind triage): are IDEA-058 (cross-asset skew rank on the 18 Track A ETFs) and IDEA-057
@@ -3060,6 +3090,16 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Pins: `PINNED_SCREEN_SETS[3]`, `PINNED_CURRENT` screen 3 (tests/unit/test_up26_gate_rules.py). Docs: CLAUDE.md, the guide, the quick-screen and spec-check skills name set 3 as current.
 - Status: IN PROGRESS (merges only on the owner's word)
 
+### 2026-12-13 — RF-TEAM G124: the length gate follows the evidence tier, review rule set 4 (researcher afml-etf-meta, theme one-standard)
+- Owner decision DX131 (2026-12-13 01:55 SGT, relayed by the lead): the minimum-backtest-length gate takes the confidence of the book's evidence tier, documented 0.80 and novel 0.95, the same numbers as the DSR gate. Until now it asked 95% of every book, so a documented book that passed DSR was stopped here.
+- New review rule set 4 = set 2 plus `min_length_confidence: evidence_tier`. A new pool manifest declares `gate_rules: 4`. Sets 1 and 2 give the same files as before: 4 recorded reviews replay identically on main's code and on this branch. Number 3 is left to the base-book set of PR 279.
+- With 13 trials and 4,921 sessions a documented book now needs an observed Sharpe of 0.62, not 0.80. A novel book still needs 0.80.
+- Simulation of the approved number: `scripts/g124_length_tier.py`, `docs/calibration/G124_length_tier.md`. It covers PSR, DSR and length only, so its rates are upper bounds.
+- Not changed: what counts as documented, PSR, DSR, cost, correlation, spanning alpha, the kill thresholds, the trial count, the trial cap. No recorded run was judged again.
+- Open with the owner: whether rule A (DX117, PR 279) stays beside this set or goes under one standard (G121).
+- Files: `alpha_research/research/factory/factory_config.yaml` (`gate_rules.review` only), `alpha_research/factory/config.py`, `alpha_research/review/{pipeline,main_table}.py`, `alpha_research/backtests/reporting/{report,professional_report}.py`, `alpha_research/research_pack/review_pack.py`, `alpha_research/backtests/strategies/manifest.py` (comment), `tests/unit/{test_g124_length_tier,test_up26_gate_rules,test_up29_rule_set_3}.py`, `docs/guides/{strategy_pool_workflow,backtest_output_reference}.md`, `EXECUTION_PLAN.md`
+- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
+
 ### 2026-12-01 — UP-21 follow-up (DX52): recorded PASS re-runs are diagnostics; P7 looks read the training period only
 - Owner decision DX52 (2026-12-01, "是" to the research lead's recommendation on both questions left open at the UP-21 go-live):
   1. The re-run of a recorded PASS at a later research clock is a diagnostic. It is not a new trial and does not change the recorded p-value.
@@ -3109,8 +3149,39 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - The owner's idea (theme option-structure): spot moves first and VIX after, so both are late; does the option chain move first? Card IDEA-088, role conditioner on the 60/40 and the base book; eight measures fixed in the plan before any data (ES skew, 30/90 vol ratio, put/call open interest and volume, OTM put volume share; OZB put/call open interest and volume, put skew), z against the trailing year, alarm at z >= 1.5.
 - Result, fall by fall: no measure alarmed before both the -5% spot alarm and the VIX alarm in most of the 10 SPY falls of 10%+ since 2010 (best 4 of 10, ES skew and 30/90 ratio) or before IEF's spot alarm and bond vol in most of the 10 IEF falls (best 5 of 10, a tie); randomly shifted alarms land at 3.5 to 5.2 of 10 (post hoc baseline). The VIX alarm itself came before a 5% SPY fall in 10 of 10 (median 43.5 sessions, by a window rule that flatters any frequent alarm). Skew and put/call measures carry hedging demand VIX does not (skew corr -0.04 with VIX; demand moves skew, corr 0.23, NW t 5.8), but it is not early: skew and put/call OI fall after the peak. The 30/90 ratio is the recorded VIX term gate in another form (corr 0.87 with VIX/VIX3M).
 - Power at the written prior 0.023 (18 crisis months, n_trials 8, d 0.10); no P7 look; the CME history is frozen at 2026-10-23, so a live run would need a paid feed. Recommendation close; the lead decides.
-- Lead decision (2026-12-12 01:10 SGT): close, no spec and no trial; written verbatim in eda.md section 8 and on the card. The card's status stays unvalidated, as for IDEA-085 to 087: the idea checker lets a conditioner card into graveyard only with a *role:* line saying it is still useful, and this one is not. The baseline return curve that REPORT_STYLE (DX113) asks of every result was added: the 60/40 and the base book (a re-read of the recorded run d8cba4eb), with drawdowns and a table; the idea itself has no curve, since it never reached a recorded test.
+- Lead decision (2026-12-12 01:10 SGT): close, no spec and no trial; written verbatim in eda.md section 8 and on the card. The card's status stays unvalidated, as for IDEA-085 to 087: the idea checker lets a conditioner card into graveyard only with a *role:* line saying it is still useful, and this one is not. The baseline return curve that REPORT_STYLE (DX113) asks of every result was not in PR 273. This line said it was; that was wrong. It was added on 2026-12-13 as section 9 of eda.md: SPY, the 60/40 and the base book (a re-read of the recorded run d8cba4eb) on the owner's two scales. The idea itself has no curve, since it never reached a recorded test.
 - Files: knowledge/reports/IDEAS.md (IDEA-088 + reciprocal edges), alpha_research/research/themes/option-structure/theme.yaml, knowledge/studies/2026-12-12_eda_option_structure/ (plan, build_measures.py, checks.py, run_panels.py, eda.md, data, figures), knowledge/studies/INDEX.md
+
+### 2026-12-13 — RF-TEAM G123: a Friday FRED close was lost on the way to Monday (researcher etf-pairs-rv; bug fix; no trial, no ledger row)
+- The bug, found during G118: FRED values are kept by the day they become available, so a Friday close is dated Saturday (a Friday futures or option settlement is dated Sunday). `x.reindex(sessions).ffill()` takes the trading days first and drops that row, so Monday showed Thursday's value. Late, never early: no look-ahead.
+- Fixed: `vix_term_ratio` (alpha_research/signals/library/stress.py). Two copies of the same shape only work because their caller aligns first, and no longer rely on that: `_vix_series` in runners/vol_conditioned_reversal.py and `signal_scores` in runners/composite.py.
+- Guard: tests/unit/test_signals_truncation.py runs every registered signal (27) on data dated on closed days and compares it with the same data dated on the next session. On the old code only `vix_term_ratio` failed. Known-answer tests for the Friday close: tests/unit/test_signals_stress.py.
+- Recorded results that used such code, each with a dated note beside it. Verdicts, reports and ledger rows stay as recorded:
+  - IDEA-047 `cond_vix_term_gate_equity_rp` (FAIL): the ratio was a session old on 946 of 4,358 days and crossed 1.10 on 9, but none of the 209 month-ends where the book reads it. Every number is unchanged (crisis month +0.27%, t 0.48, BH p 0.475). `reads/reads_g123.md`.
+  - IDEA-071 EDA (closed): input numbers re-read, every check keeps its status; spells of VIX inversion 105 → 123. The P7-3 look read the late VIX through its size model and was not run again. `reread_g123.md` in the study.
+  - Track A overlay study (PASS 3/3): only the T-bill rate was late, 0.004 bp a year; nothing moves. `reread_g123.md` in its folder.
+  - G55 two-model study: another form of the bug, `reindex(sessions)` without a fill. The futures carry of six commodity ETFs was empty on Fridays: 23% of their predictions, 1.3% of all predictions in the study. Not re-fitted: that would be a new look, and it is the lead's decision. `reread_g123.md` in the study.
+  - `vol_conditioned_reversal_v1` (gates KILL, in the graveyard): not affected. The saved VIX of run 20d2ae78 was aligned by the review loader, and the new code gives its saved weights.
+- Left for the lead: `review/pipeline.py` `_load_futures_book` joins ETF prices onto futures dates and loses 504 Friday closes of SPY in 2015-01 to 2025-09. No recorded run uses it; it needs a calendar decision before the first futures book review.
+- Files modified: alpha_research/signals/{library/stress,bundle}.py, alpha_research/backtests/runners/{composite,vol_conditioned_reversal}.py, knowledge/shared/eda/data.py (docstring), tests/unit/{test_signals_stress (new),test_signals_truncation,test_composite_runner,test_vol_conditioned_reversal_strategy}.py, docs/guides/strategy_pool_workflow.md, .claude/skills/quick-screen/SKILL.md, the four notes with their scripts and JSON, two study.yaml comment lines.
+- Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G129: cash that earned nothing on some days, and two test fixes (researcher etf-pairs-rv; bug fix; no trial, no ledger row, nothing recomputed)
+- The bug, found during G118. An EDA that loads several FRED series at once gets one row for every date any of them has, and the others are blank there. `fred["DTB3"].reindex(days, method="ffill")` looks rows up by date and copies the blank; the `.fillna(0)` after it makes that day's interest zero: 1 to 11 days a year, around US holidays. The same line is in six scripts. In four of them the bill rate was loaded alone, which leaves no blanks.
+- Fixed in the shared loader (knowledge/shared/eda/data.py): `load_fred(..., on=days)` gives each series' last published value on those days, `load_cash(days)` the interest a day. Both use the new `pit.as_of`. The stub of a new EDA shows them.
+- Check (knowledge/shared/eda/blank_rows.py): `eda run` refuses a folder with such a line before it reads data, and a unit test scans every script in the repo. Only the three closed EDAs below have it, and the script that counts their days; every open PR is clean. The review engines and the screens are not affected: they carry the rate over before they take the trading days.
+- Closed cards with the line. Counted from dates and rates only (`python scripts/g129_blank_rate_days.py`). Their recorded numbers, verdicts and scripts stay as they are:
+
+| Card | Blank | Where it was read | Size |
+|---|---|---|---|
+| IDEA-085, tail hedge | bill rate, 126 of 8,224 sessions (1993 to 2025-09) | cash of its four books; the crash table; the trend rule | 4.1 bp a year of 139 in the books' window (64 of 3,836 sessions from 2010-07). Each Sharpe of about 0.89 is 0.004 to 0.005 too high, and the hedged book's gap to the others (−0.024) moves by less than 0.001. Crash table: at most 0.1 point, in 2007 to 2009. Trend rule: at most 0.21 point of interest over a year, so it matters only where SPY's return was that close to cash |
+| IDEA-087, vol scaling | bill rate, 59 of 7,285 sessions (to 2021) | only the look that never ran | none |
+| IDEA-087, vol scaling | VIX, 13 of 8,224 sessions | redundancy correlations | those days are left out, not zero |
+| IDEA-083, ETF yield carry | ten-year yield 42 of 6,475 sessions, dollar 33 of 4,966 | trailing betas in two failure checks | those days and the next are left out, not zero |
+
+- PR #295 gives 105 and 69 days for IDEA-085 and IDEA-087: the same days, counted where a 60/40 exists (from 2002-07-31) and the rate was above zero.
+- Tests: `test_cross_run_table_puts_labels_side_by_side` is skipped where quantstats or plotly is missing (the old 3.10 env). tests/conftest.py imports `ib_insync` once: its first import asks for the event loop and fails after a test has closed one, so on 3.12 seven account tests failed or passed by the order of the files.
+- Files modified: alpha_research/quant_data/pit.py, knowledge/shared/eda/{data,blank_rows (new),__main__,__init__,scaffold}.py, scripts/g129_blank_rate_days.py (new), tests/conftest.py, tests/unit/{test_eda_toolkit,test_ml_deliverable}.py, docs/guides/strategy_pool_workflow.md, docs/plans/2026-11-19_eda_step_design.md
 - Status: COMPLETE
 
 ### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec
@@ -4379,6 +4450,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Lead decision 01:10 SGT: conditioner, no spec, no trial (verbatim on the card and in eda.md §8). DX113 baselines added: 20 roots equal weight (Sharpe vs cash 0.26, max drawdown -49.8%) and 60/40 SPY/IEF (0.88, -21.3%), 2010-06 to 2025-09 (`baseline.py`, `baseline.json`, `eda_assets/baseline_curve.png`).
 - Status: COMPLETE (eda level; no look, no trial)
 
+### 2026-12-13 — RF-TEAM G111: a futures return is dated on its session, not on its publication day (researcher drawdown-leaders; shared-code fix; no trial, no look)
+- Cause: `build_continuous` writes one row per publication day, and `continuous_returns` kept that index. CME publishes most Friday settles on Sunday afternoon, so 33,194 of 163,679 rows (20.3%, 44 roots to 2025-09-30) sat on a weekend: ES +9.19% of Friday 2020-03-13 was dated Sunday 2020-03-15. Another 1,516 rows repeated a session with a return of 0. The lake's `session_date` is right.
+- Fix: new `by_session` in `quant_data/futures/continuous.py`. `continuous_returns` and `futures_returns` date by session and keep the publication day in `available`; the research facade, the futures review with its replay, and the ES realised volatility follow. The money and the non-zero returns are the same, in the same order; only dates move.
+- Still point-in-time: of 162,163 held settles one came out after the next ETF open (platinum, session 2015-09-25).
+- Independent check: IDEA-065's EDA had built its own returns from session settles. Where both hold the same contract, 192 days differed by more than 1 bp; now none does, over 22,359 days instead of 17,953.
+- The calendar question G123 left for the lead is settled: a futures review of ES from 2015 to 2025-09 lost 518 of SPY's 2,702 closes on publication days and loses 5 by session.
+- Recorded numbers: no recorded screen, review or trial read these returns. The studies' own code gives every recorded number again, then runs on session dates:
+  - IDEA-058 (G104): 0 of 126 numbers move. Its EDA had already put returns on sessions.
+  - IDEA-061 (G103): 43 of 214 move. `twenty_roots_are_enough_bets` goes from undecided to holds (7.96 → 8.01 bets, line 8); the power read stays 0.059, the recommendation stands.
+  - IDEA-067: 65 of 340 move. The failure row `equity_bear_joins_the_roots` goes from refuted to holds (0.048 → 0.055, line 0.05); the power read stays 0.175.
+  - G56: 86 of 769 move, verdicts stand. G42: no lens reaches 0.20 under both reads, as recorded.
+- The stored ES option features counted 21 rows instead of 21 sessions in `rv_21` (IV-KI-1): wrong on 1,418 of 3,831 dates, mean `vrp` 0.869 → 0.706 vol points. IDEA-079 76 of 267 numbers move, IDEA-080 5 of 380, IDEA-081 32 of 174, IDEA-082 none; no check changes its status.
+- Not run again: IDEA-079 looks 2 and 3 (a second run would be a new look) and G55 (needs a refit).
+- Left for the lead: rebuild the stored ES option features; pull platinum and palladium one contract deeper (FUT-KI-9).
+- Files modified: alpha_research/quant_data/{futures/continuous,futures/returns,options/features,research}.py, alpha_research/review/pipeline.py, alpha_research/signals/bundle.py, six test files, docs/guides/{strategy_pool_workflow,backtest_output_reference}.md, .claude/skills/data_fetcher/SKILL.md, the data ledger, five studies' code pinned to their recorded dates, knowledge/studies/2026-12-13_futures_session_dates/ (new)
+- Status: COMPLETE (PR open; the lead merges)
+
 ## Futures carry on 39 CME roots (theme futures-premia, G64, DX92)
 
 ### 2026-12-07 — RF-TEAM G64: IDEA-067 term-structure EDA on cme + cme_ext + cme_fx (researcher ml-lit-basis)
@@ -4729,3 +4817,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `knowledge/studies/2026-12-12_eda_skew-premium/` (eda_plan.md, checks.py, eda_results.json, p7_looks.json, panels.json, figures.py, figures.json, figures/, eda.md, study.yaml), `knowledge/studies/INDEX.md`, `knowledge/reports/IDEAS.md` (IDEA-058 *eda:* and *data check:* lines), this tracker
 - Lead decision (2026-12-12 01:10 SGT, written verbatim in eda.md section 8 and on the card): narrow. No spec and no trial now (0.059 < 0.20). The card's economic logic now reads "whoever bears the crash risk is paid": the thesis's what-it-earns moved from both to risk premium, the mechanism was revised and the first reading marked superseded. blocked by: non-US equity-index and government-bond futures to B_eq >= 10.5. The lead's hypothesis, not verified: G106's pysystemtrade histories (DX114) may hold them; check the breadth first after sign-off.
 - Status: COMPLETE (EDA level; lead decision narrow, waits for breadth)
+
+### 2026-12-13 — RF-TEAM G107: theme tail-hedge closed (researcher ml-lit-basis)
+- All three cards were closed by the lead (IDEA-085 and IDEA-087 on 2026-12-11 after their EDAs, IDEA-086 on 2026-12-12 after its recorded FAIL), so the theme reaches its stop rule. One counted trial (ledger row 48) and one look at returns (P7-1, row 47) were spent. No new backtest, screen, look or trial in this goal.
+- Verdict: no cheap rule we tried makes the 60/40's worst months better than holding less of the 60/40. Puts: payoff 0.34 of premium, and only 14% of the worst months are fast crashes. Trend gate: +0.49%/month, t 1.47 against 2.25. Volatility scale: late in the three fast crashes the gate also missed.
+- New read of the recorded run's saved returns (observed, not tested): the gate won 13 of 27 worst months; the five months of 2008-06 to 2009-02 average +2.58%, the other 22 +0.02% (t 0.06). At the measured effect (d 0.28) about 63 worst months, some 50 years, are needed for an even chance at the bar.
+- For the base book: no overlay; size from the 10% drawdown line; trend stays as a sleeve judged on its own return. Reopen paths: the years 1970-2002 (about 40 more worst months, about 28 of them before 1993, which no study here has used), or a price that looks forward (VIX futures, cheaper option structures; not tested here).
+- Corrections on the record, no verdict changes: IDEA-085's 36% is months outside a 10% SPY fall, not bond-led months (G95 had found it; the card and study.yaml now say so); the earlier vol gate's test quoted on IDEA-087 had 21 crisis months, not 26 (d about 0.09, not 0.08); days without a bill rate were counted as zero interest in two EDAs (105 days from 2002-08 in IDEA-085, at most 0.005 of Sharpe, the same for every book compared; found by session etf-pairs-rv).
+- Files: `alpha_research/research/themes/tail-hedge/{close_memo.md, share_report.md, share_report.html, share_page.py, share_data.py, share_data.json.gz, theme.yaml}`; `knowledge/reports/IDEAS.md`; `knowledge/studies/2026-12-11_eda_{tail-hedge,trend_gate_6040,vol_scale_6040}/study.yaml`; `knowledge/studies/INDEX.md`
+- Status: COMPLETE (`lead deliverable --theme tail-hedge --level final` all ok)
