@@ -273,10 +273,16 @@ def build_smiles(
 
 
 def es_realized_vol(settings: Optional[QuantDataSettings] = None) -> pd.Series:
-    from alpha_research.quant_data.futures.continuous import continuous
+    """ES trailing realised vol over 21 sessions, keyed by the day its last settle was known.
 
-    series = continuous(ROOT, settings=settings).series
-    return realized_vol(series["ratio"])
+    The window counts sessions (G111): the publication-day rows of ``continuous`` repeat a
+    session now and then with a return of 0, which used to take a place in the window.
+    """
+    from alpha_research.quant_data.futures.continuous import by_session, continuous
+
+    series = by_session(continuous(ROOT, settings=settings)).series
+    rv = realized_vol(series["ratio"])
+    return rv.set_axis(pd.DatetimeIndex(series["available"], name="date"))
 
 
 def _git_sha() -> str:

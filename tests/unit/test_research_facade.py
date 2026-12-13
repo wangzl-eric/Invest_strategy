@@ -216,6 +216,30 @@ class TestWide:
         out = research.wide(pd.DataFrame(columns=["date", "id", "value"]), "value")
         assert out.empty
 
+    def test_a_futures_return_is_cut_by_publication_and_used_by_session(
+        self, lake, monkeypatch
+    ):
+        """Friday's settle comes out on Sunday: known on Sunday, earned on Friday (G111)."""
+        from alpha_research.quant_data.futures import returns
+
+        _sign("databento/futures_chain/cme/1d")
+        thu, fri, sun, mon = pd.to_datetime(
+            ["2024-01-04", "2024-01-05", "2024-01-07", "2024-01-08"]
+        )
+        rows = pd.DataFrame(
+            {"ret": [0.01, 0.02, 0.03], "source": "x", "available": [thu, sun, mon]},
+            index=pd.DatetimeIndex([thu, fri, mon], name="date"),
+        )
+        monkeypatch.setattr(returns, "futures_returns", lambda *a, **k: rows)
+
+        def read(clock):
+            args = ("futures_returns", ["ES"], "2024-01-01", "2024-01-31", clock)
+            return research.load_wide(*args, settings=lake)["ret"]["ES"]
+
+        assert list(read("2024-01-31").index) == [thu, fri, mon]
+        assert list(read(sun).index) == [thu, fri]
+        assert list(read(fri).index) == [thu]  # not out yet on Friday's clock
+
 
 # ------------------------------------------------- consumers on the facade
 
