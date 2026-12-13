@@ -18,8 +18,10 @@
       Mkt-RF + RF compounded over each month's days against the monthly value, within 0.15 percentage points
       (rounding to 0.01% a day): >= 95% of months PASS, >= 50% WARN, else FAIL.
   L6  the daily bill rate compounds to the monthly one (G130): RF alone, within 0.02 percentage points (23 days
-      rounded to 0.001% plus a month rounded to 0.01%): >= 95% of months PASS, else WARN. That the daily RF is
-      built to do so is ASSUMED (not on a page read), so it never fails.
+      rounded to 0.001% plus a month rounded to 0.01%): >= 95% of months PASS, else WARN; never FAIL. The first real
+      files print two decimals, not three, so this warns. Shown with it, not graded (added after that first read):
+      the printed rate's error a year, and the share of days on which the rate rebuilt from the monthly file
+      (``daily_rate_from_monthly``, the definition in the daily file's preamble) rounds to the printed one.
   L6  the 3-factor and the 5-factor files carry the same Mkt-RF and RF (G130): share of common dates within
       0.005 percentage points, the worse of the two series: >= 99.9% PASS, >= 95% WARN, else FAIL.
   L6  monthly compounds to annual: RF and the market return compounded over each year against the annual block,
@@ -59,7 +61,11 @@ import numpy as np
 import pandas as pd
 
 from alpha_research.quant_data.paths import DataLakeConfig, dataset_root
-from alpha_research.quant_data.pipelines.ingest_ken_french import FRENCH_ID, load_french
+from alpha_research.quant_data.pipelines.ingest_ken_french import (
+    FRENCH_ID,
+    daily_rate_from_monthly,
+    load_french,
+)
 from alpha_research.quant_data.qconfig import QuantDataSettings
 from alpha_research.quant_data.spec import DatasetLayer
 from alpha_research.quant_data.verify_kit import (
@@ -162,6 +168,20 @@ def daily_to_monthly(daily: pd.DataFrame, monthly: pd.DataFrame) -> dict[str, An
     d = daily.dropna(subset=["Mkt-RF", "RF"])
     m = monthly.dropna(subset=["Mkt-RF", "RF"])
     return month_gaps(d["Mkt-RF"] + d["RF"], m["Mkt-RF"] + m["RF"], DAILY_TOL)
+
+
+def printed_rate_error(daily_rf: pd.Series, monthly_rf: pd.Series) -> dict[str, Any]:
+    """How far the printed daily bill rate is from the one rebuilt from the monthly file. Shown, not graded."""
+    exact = daily_rate_from_monthly(monthly_rf, daily_rf.index)
+    yearly = (daily_rf - exact).groupby(daily_rf.index.year).sum() * 100
+    worst = yearly.abs().idxmax()
+    return {
+        "rebuilt_rate_prints_the_same": float(
+            ((exact - daily_rf).abs() <= SAME_TOL + 1e-9).mean()
+        ),
+        "printed_error_pp_a_year": float(yearly.abs().mean()),
+        "printed_error_worst_year": [int(worst), round(float(yearly[worst]), 2)],
+    }
 
 
 def same_series(a: pd.DataFrame, b: pd.DataFrame) -> dict[str, Any]:
@@ -508,7 +528,11 @@ def verify(
                 band(res["share"], pass_at=0.95, warn_at=0.5),
                 res,
             )
-            res = month_gaps(daily["RF"].dropna(), monthly["RF"].dropna(), RF_DAILY_TOL)
+            rf_d, rf_m = daily["RF"].dropna(), monthly["RF"].dropna()
+            res = {
+                **month_gaps(rf_d, rf_m, RF_DAILY_TOL),
+                **printed_rate_error(rf_d, rf_m),
+            }
             checks.add(
                 "L6",
                 f"daily_rf_compounds_to_monthly_{kind}",

@@ -287,6 +287,29 @@ def test_bill_rate_rounded_too_coarsely_is_seen():
     assert fine["share"] == 1.0 and coarse["share"] < 0.5
 
 
+def test_daily_bill_rate_is_rebuilt_from_the_monthly_file(settings):
+    """0.45% a month is about 0.022% a day and prints as 0.02, which loses a tenth of it; the rebuilt rate does not."""
+    days = ver.nyse_weekdays(pd.Timestamp("1975-02-01"), pd.Timestamp("1975-04-30"))
+    ends = pd.to_datetime(["1975-02-28", "1975-03-31", "1975-04-30"])
+    rf = pd.Series([0.0045, 0.0040, 0.0050], index=ends)
+    daily = ing.daily_rate_from_monthly(rf, days)
+    assert daily.index.equals(days)
+    grown = (1 + daily).groupby(days.to_period("M")).prod() - 1
+    assert grown.to_numpy() == pytest.approx(rf.to_numpy())
+
+    shown = ver.printed_rate_error(daily.round(4), rf)
+    assert shown["rebuilt_rate_prints_the_same"] == 1.0
+    wrong = daily.round(4) + 0.0001  # a digit higher on every day
+    assert ver.printed_rate_error(wrong, rf)["rebuilt_rate_prints_the_same"] == 0.0
+
+    _write_drop(local_files.inbox(settings, "ken_french"))
+    ing.ingest_ken_french(settings=settings)
+    loaded = ing.load_daily_rf(settings=settings)
+    month = ing.load_french("ff3_monthly", wide=True, settings=settings)["RF"]
+    grown = (1 + loaded).groupby(loaded.index.to_period("M")).prod() - 1
+    assert grown.to_numpy() == pytest.approx(month.to_numpy())
+
+
 def test_two_files_with_different_markets_are_seen():
     names = ["Mkt-RF", "SMB", "HML", "RF"]
     a, _, _ = _series(1, "1970-01-02", "1972-12-29", names)

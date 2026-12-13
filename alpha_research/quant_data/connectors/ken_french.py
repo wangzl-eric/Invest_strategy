@@ -17,11 +17,16 @@ and daily from 1 July 1926; 5 factors monthly from July 1963; momentum monthly f
 2025 release the library uses CRSP's CIZ files, so monthly returns compound daily returns and the history before
 2025 changed with it: keep each download's raw copy.
 
-Layout: ASSUMED (not stated on any page read). A text preamble, then blocks: a header line whose first cell is empty
+Layout (confirmed on the real files, 2026-12-13): a text preamble, then blocks: a header line whose first cell is empty
 and the others are factor names (``,Mkt-RF,SMB,HML,RF``), then rows whose first cell is the date: ``YYYYMMDD`` (daily),
-``YYYYMM`` (monthly) or ``YYYY`` (the annual block after "Annual Factors: January-December"). Values ASSUMED to be
-percent (the pages' tables suggest so) and stored as decimals (/100); the verifier checks the scale. The parser
-refuses a block with a row of the wrong width or a mixed date width, and a file with two blocks of one frequency.
+``YYYYMM`` (monthly) or ``YYYY`` (the annual block after "Annual Factors: January-December"). Values are percent with
+two decimals, stored as decimals (/100); the verifier checks the scale. The parser refuses a block with a row of the
+wrong width or a mixed date width, and a file with two blocks of one frequency.
+
+Two decimals are fine for a factor return and coarse for the daily bill rate: RF is rounded to 0.01% a day, so it can
+be off by 0.005% a day. The daily file's preamble defines that rate as the simple daily rate that compounds to the
+month's bill return over its trading days; :func:`..pipelines.ingest_ken_french.load_daily_rf` rebuilds it from the
+monthly file.
 
 Licence: the pages carry "Copyright Eugene F. Fama and Kenneth R. French"; no terms of use were found. Treated like
 AQR's: the files stay in the git-ignored lake and nothing downloaded is committed.
