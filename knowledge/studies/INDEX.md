@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA plan: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092, not run)](2026-12-13_eda_real_yield_gate/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_real_yield_gate/eda_plan.md) | [IDEA-092](../reports/IDEAS.md#idea-092) |
+| [EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)](2026-12-13_eda_real_yield_gate/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_real_yield_gate/eda_plan.md) | [IDEA-092](../reports/IDEAS.md#idea-092) |
 | [Rate shocks and the base book: five episodes and the flat years 2014 to 2016 (G119)](2026-12-13_rate_shock_episodes/) | 2026-12-13 | complete | 2025-09-30 | [index.html](2026-12-13_rate_shock_episodes/report/index.html) | [IDEA-092](../reports/IDEAS.md#idea-092) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
@@ -51,13 +51,13 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
 
-## EDA plan: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092, not run)
+## EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)
 
 `2026-12-13_eda_real_yield_gate` · active · data to 2025-09-30
 
 - **Question**: After the 10-year real yield has risen by more than a normal month's move, do the base book's bond sleeves keep losing against cash, or does the signal come when the loss is over?
 - **Verdict**: —
-- **Next step**: the lead decides whether the EDA runs (DX54); it starts with P7-1 on the 10-year Treasury, 1963 to 2002
+- **Next step**: running on the owner's go of 2026-12-13 (都跑); the looks wait for the design commit of goal G127, which reads the same Treasury years
 
 | Input | From | Check |
 |---|---|---|

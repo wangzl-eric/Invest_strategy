@@ -1,6 +1,6 @@
 id: 2026-12-13_eda_real_yield_gate
 date: 2026-12-13
-title: "EDA plan: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092, not run)"
+title: "EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)"
 question: "After the 10-year real yield has risen by more than a normal month's move, do the base book's bond sleeves keep losing against cash, or does the signal come when the loss is over?"
 status: active
 kind: eda
@@ -26,4 +26,4 @@ inputs:
 report: eda_plan.md
 ideas: [IDEA-092]
 verdict: ""
-next_step: "the lead decides whether the EDA runs (DX54); it starts with P7-1 on the 10-year Treasury, 1963 to 2002"
+next_step: "running on the owner's go of 2026-12-13 (都跑); the looks wait for the design commit of goal G127, which reads the same Treasury years"

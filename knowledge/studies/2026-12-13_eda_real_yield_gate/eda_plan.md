@@ -7,14 +7,15 @@ into this plan.*
 Descriptive panels and checks read to the exploratory cutoff 2025-09-30. A P7 predictive look reads the training period
 only, to 2021-12-31 (DX52).*
 
-**Not started. The lead decides whether this EDA runs (DX54).** No bond return after a signal of this card has been
-computed. §7 lists what is already known, including the dates on which a near-identical sign came on.
+**The owner said go on 2026-12-13: "都跑" (run all of it).** §9 says what that changes and fixes the details the first
+version left open. It was written and pushed before any data was read: no bond return after a signal of this card had
+been computed. §7 lists what was already known, including the dates on which a near-identical sign came on.
 
 **In one paragraph.** The base book's three bond sleeves fall together when the 10-year real yield jumps. The card says:
 once the yield has risen by more than a normal month's move, late sellers are still selling, so hold cash instead of
 bonds until the rise stops. The question is whether bonds keep losing after that signal, or whether the signal comes when
 the loss is over. Forty years of Treasury history that played no part in forming the idea answer first. If they say no,
-the card closes and the second look is not spent.
+the card closes. (The first version also left the second look unspent in that case; §9 changes that.)
 
 ## 1. Economic chain
 
@@ -39,7 +40,7 @@ the card closes and the second look is not spent.
 | `trace_early_enough` | trace | The alarm comes while a good part of the jump is ahead | The 29 jumps of 0.40 points or more dated in the review (low to high, with hindsight): sessions from the low to the alarm, share of the rise already gone, jumps never seen. Beside the review's fixed 0.25-point sign (25 of 29 seen, 49% gone) | ≥ 22 of 29 seen, median ≤ 50% gone | < 15 seen, or median > 67% gone | descriptive |
 | `trace_round_trips` | trace | The alarm marks shocks, not every wiggle | Alarms a year, length of the out spells, share of sessions out, new alarms within 10 sessions of a return. The reference is a yield with no memory (§6, simulated): 3.3 a year, 20 sessions, 30% out, 9% | median spell ≥ 24 sessions, ≤ 4 alarms a year | > 6 alarms a year, or out > 45% of sessions | descriptive |
 | P7-1 | returns | The 10-year Treasury earns less than cash after the alarm and until the rise stops, in years no episode came from | §4: score 0 while in, −1 while out; next-session excess return of the 10-year Treasury at constant risk, 1963 to 2002 | slope > 0 | slope ≤ 0 | predictive |
-| P7-2 | returns | The plain core's own bond sleeves do the same, with the real yield as the signal | §4: same score on DFII10; next-session profit of the core's seven bond ETFs over cash, 2004 to 2021. Run only if the slope of P7-1 is above zero | slope > 0 | slope ≤ 0 | predictive |
+| P7-2 | returns | The plain core's own bond sleeves do the same, with the real yield as the signal | §4: same score on DFII10; next-session profit of the core's seven bond ETFs over cash, 2004 to 2021. Run only if the slope of P7-1 is above zero (dropped in §9: it runs anyway) | slope > 0 | slope ≤ 0 | predictive |
 | `fail_reversal` | failure:`rates_falling` | An alarm inside a falling trend of yields is the false one | Share of alarms that come within 63 sessions after a `rates_falling` day, by decade. State at the alarm only; the payoff by state is shown with the looks, without a claim | about a quarter | — (reported) | descriptive |
 | `fail_dash_for_cash` | failure:`vol_spike` | In a dash for cash more of the jump is over when the alarm comes | Share of alarms that come while `vol_spike` is on; share of the rise already gone in the 8 jumps that began with the VIX above its three-month value, against the other 19 | a larger share gone in the 8 | — (reported) | descriptive |
 | `fail_fed_buying` | failure:`qe_expanding` | While the Fed buys, jumps are rarer | Alarms a year and share of sessions out, inside and outside `qe_expanding`, from 2003. Signal only | fewer inside | — (reported) | descriptive |
@@ -80,7 +81,8 @@ later spec's `n_trials`.
 - P7-2: does the plain core's own profit from its seven bond ETFs over cash do the same, 2004 to 2021, horizon 1 sessions, time_series
 
 **Run rule.** P7-1 runs first, before `trace_early_enough` and `trace_round_trips` are read, because the length of an out
-spell already hints at the answer. P7-2 runs only if the slope of P7-1 is above zero. No third look.
+spell already hints at the answer. P7-2 runs only if the slope of P7-1 is above zero *(dropped in §9: both run)*. No
+third look.
 
 **What each look can tell.** P7-1 is blind: no date, episode or number of this idea comes from before 2003. But those are
 also the friendly years: before 2000 a move in yields tended to stay, since then it has tended to fade (§7). A yes there
@@ -233,3 +235,47 @@ within 10 sessions. A rule like this is out almost a third of the time even when
 - **Returns after 2021.** They are for the one recorded run, if there is one.
 - **A cap on the bond sleeves as one group**, and short TIPS instead of TIP. These are design questions for the rebuilt
   base book. They need no forecast, so they need no look; they are in the review.
+
+## 9. Amendments of 2026-12-13, before the first data run
+
+**The go and the order.**
+
+1. **Both looks run, whatever the first one says.** I had asked the owner whether to run the first look alone and close
+   the card if it failed, or to wait. The answer was "都跑". So the condition in §4 ("P7-2 runs only if the slope of
+   P7-1 is above zero") is dropped. Nothing else moves: a refuted P7-1 still closes the card, and P7-2 cannot bring it
+   back.
+2. **Treasury data before 2003 waits for goal G127.** That goal tests a base book on 1970 to 1992, the same Treasury
+   history (researcher ml-lit-basis). Its design is committed first, so that nothing found here can shape it. The order:
+   - first, the checks that read 2003 and later only and say nothing about what bonds earned after an alarm: `coverage`,
+     the two `who` checks, `pressure_mortgage_extension`, `nominal_matches_real`, `cost_per_round_trip`;
+   - then, once G127's design is on the remote, P7-1 and P7-2, in that order;
+   - then everything else.
+
+**Details the first version left open.**
+
+3. **Start of the gate.** It starts *in*, on the first row with 252 daily changes: January 1963 for DGS10 on its own
+   calendar, January 2004 for DFII10 on SPY's sessions.
+4. **Bond price.** $P(y;c,m) = \frac{c}{y}\left(1-q\right)+q$ with $q=(1+y/2)^{-2m}$, so a fractional number of half-years is
+   allowed and $P=1$ when the yield has not moved. The simple yield of a 91-day bill at discount $d$ is
+   $365d/(360-91d)$.
+5. **Constant risk.** The standard deviation known at row $t$ covers the 63 excess returns that end on the last yield
+   shown at row $t$, so it stops one session before $t$.
+6. **Placebo.** The gate's states are shifted in a circle against the returns by offsets drawn evenly from 63 to $n-63$
+   (2,000 draws, seed 20261213). Returns and left-out rows stay at their dates.
+7. **Round trips.** In P7-1 the payoff uses the constant-risk return, like the other two readings; the unscaled payoff is
+   shown beside it. In P7-2 the rows inside the three stretches do not count, and a trip with no row left drops out. A
+   trip still open on the last day of a window is closed there. The one-sided p comes from Student's t with one degree
+   of freedom less than the number of trips.
+8. **Information ratio $\hat x$ of §6.** Divide the gated and the ungated constant-risk return each by its own standard
+   deviation; take the daily difference; its mean over its standard deviation, times $\sqrt{252}$. The recorded Sharpe
+   test reads the same difference.
+9. **Checks that cover two periods or two series.** `pressure_volatility_rises` holds only if both periods do and is
+   refuted if either is. `trace_round_trips` is decided on DFII10 from 2004 to 2025-09; 1963 to 2002 stands beside it.
+   `nominal_matches_real` is refuted if either share is under 70%.
+10. **Other windows in `filter_counts`.** For a window of $w$ sessions the normal move is $\sigma_t\sqrt{w}$ and the exit
+    reads the change over the same $w$.
+11. **Who led the rise.** At the alarm, the 2-year yield led if its rise over the 21 sessions is at least that of the
+    10-year.
+12. **Proxies before SPY existed.** `rates_falling` and `hiking_cycle` are computed with the same formula on the yield's own
+    calendar for 1963 to 2002. `vol_spike` and `qe_expanding` do not exist for most of those years and are left out there.
+13. **Rows marked "reported".** They have no line to pass, so their result reads *undecided* whatever the number is.
