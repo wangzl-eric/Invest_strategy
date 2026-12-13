@@ -67,7 +67,9 @@ PYTHONPATH=. python -m alpha_research.quant_data.pipelines.ingest_<source>   # p
 PYTHONPATH=. python -m alpha_research.quant_data.verify_<source>             # PASS / WARN / FAIL per check, report + tracker event
 ```
 
-Guide, file names and licences (AQR: never committed, aggregate numbers only): `docs/guides/local_file_ingest.md`.
+Guide, file names and licences (AQR and Cboe: never committed, aggregate numbers only): `docs/guides/local_file_ingest.md`.
+The six VIX ETPs (G117) come from Yahoo into their own dataset: `pipelines.ingest_etf_bars --universe vix_etp`, then
+`verify_vix_etp`, which compares them with the index rebuilt from the VX settles.
 
 Long runs go in the background with output to `logs/`. Batch jobs queue on
 Databento's side first; a stopped process can be relaunched with the same job

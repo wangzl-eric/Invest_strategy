@@ -97,6 +97,10 @@ and what you found, with file:line where it helps.
    - Sanity-check the arithmetic: for an IC test, *t* ≈ IC / sd(IC) × √(*n* / *h*) with *n* days
      and horizon *h* (non-overlapping), and the family's BH pass raises the bar as `n_trials`
      grows. Missing prior or missing power is a hold; low power (< ~30%) is a `note` the owner sees.
+   - Say in the finding whether the prior clears the pre-trial line: a pass probability of at least
+     10% for a prior written from 2026-12-13 01:30 SGT (owner decision DX130), 20% for an older one.
+     Below the line is a `note` too: the lead gives the slot, not this check. `lead prior` prints the
+     line it judged the prior by.
    - The power is the probability of a PASS under the rule set the spec declares. A `signal.yaml`
      with `gate_rules: 2` is read on the rule-set-2 table
      (`docs/calibration/UP-26_rule_set_2_screen_power.md`;

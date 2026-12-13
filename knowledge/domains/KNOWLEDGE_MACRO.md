@@ -59,8 +59,8 @@ _All entries validated by kb-curator agent before write._
 - Commodity signals require term structure data (front vs back contracts), not just price momentum | [AUTO: LESSONS_LEARNED.md] | 2026-03-13
 
 ### Key Papers & Concepts
-- "Facts and Fantasies About Commodity Futures" | Erb & Harvey | 2006 | relevance: 85/100 | roll yield, term structure, momentum in commodities | cited
-- "The Strategic and Tactical Value of Commodity Futures" | Gorton & Rouwenhorst | 2006 | relevance: 80/100 | commodity risk premium sources | cited
+- "Facts and Fantasies About Commodity Futures" | Gorton & Rouwenhorst | 2006 | relevance: 85/100 | roll yield, term structure, momentum in commodities | cited
+- "The Strategic and Tactical Value of Commodity Futures" | Erb & Harvey | 2006 | relevance: 80/100 | commodity risk premium sources | cited
 
 ---
 

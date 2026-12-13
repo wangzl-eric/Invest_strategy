@@ -98,7 +98,14 @@ class SignalBundle:
         return self.get("etf_bars", field_name)
 
     def macro(self) -> pd.DataFrame:
-        """FRED values by availability date (sparse: not forward-filled)."""
+        """FRED values by availability date (sparse: not forward-filled).
+
+        A fifth of the dates are days the market is closed: a Friday close is dated
+        Saturday. Carry the values first, then take the sessions:
+        ``m.reindex(cal.union(m.index)).ffill().reindex(cal)``. With the sessions first,
+        ``m.reindex(cal).ffill()``, Friday's value is lost and Monday shows Thursday's
+        (G123). :meth:`curve` and :meth:`options` date a Friday settlement Sunday.
+        """
         return self.get("fred", "value")
 
     def curve(self, field_name: str = "carry") -> pd.DataFrame:
