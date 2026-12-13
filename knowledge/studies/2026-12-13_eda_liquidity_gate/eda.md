@@ -95,36 +95,45 @@ worse after an alarm", not "it is better".
 
 ### Scope comparison
 
-**The same alarms, seven things to protect.** The mix is the yardstick in every cell, and every number
-is a share of the whole mix, so one class alone gives small numbers by itself. What to read is the sign and the last two
-rows of each block. The four funds are exactly the credit and TIPS sleeves of the mix, so that is one column.
+**The same alarms, seven things to protect.** Every number is a share of the whole mix, after three times the cost, so one
+class alone gives small numbers by itself. Read the sign and the last two rows. *Breaks even* is how often a run must come
+for the rule to pay for itself. IDEA-089's four funds are exactly the credit and TIPS sleeves of the mix: one column.
 
-| % of the whole mix, after three times the cost | whole mix | four funds: credit + TIPS | stocks | Treasuries | TIPS | credit | commodities |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **VIX and dollar (the owner's pair), 24 exits outside the two runs** |  |  |  |  |  |  |  |
+**VIX and dollar, the owner's pair: 24 exits outside the two runs**
+
+| % of the mix | whole mix | four funds | stocks | Treasuries | TIPS | credit | commodities |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | average exit | −1.49 | −0.70 | −0.32 | −0.40 | −0.24 | −0.47 | −0.06 |
 | exits that gained | 5 | 5 | 8 | 8 | 7 | 4 | 10 |
 | cost a year | 2.76 | 1.31 | 0.60 | 0.75 | 0.44 | 0.86 | 0.11 |
-| autumn 2008 paid | +14.05 | +14.23 | +0.93 | −2.10 | +4.25 | +9.97 | +1.00 |
-| March 2020 paid | +7.77 | +5.31 | +1.88 | −2.85 | +1.45 | +3.86 | +3.43 |
-| years between runs to break even | 4.0 | 7.5 | 2.4 | never | 6.5 | 8.0 | 20 |
-| all exits added up | −13.9 | +2.6 | −4.9 | −14.6 | 0.0 | +2.6 | +3.0 |
-| **Five signs, 2 exits outside the two runs** |  |  |  |  |  |  |  |
+| paid in 2008 | +14.05 | +14.23 | +0.93 | −2.10 | +4.25 | +9.97 | +1.00 |
+| paid in 2020 | +7.77 | +5.31 | +1.88 | −2.85 | +1.45 | +3.86 | +3.43 |
+| breaks even, years | 4.0 | 7.5 | 2.4 | never | 6.5 | 8.0 | 20 |
+| all exits added | −13.9 | +2.6 | −4.9 | −14.6 | 0.0 | +2.6 | +3.0 |
+
+**Five signs: 2 exits outside the two runs**
+
+| % of the mix | whole mix | four funds | stocks | Treasuries | TIPS | credit | commodities |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | average exit | −2.88 | −1.50 | −0.71 | −0.29 | −0.69 | −0.81 | −0.39 |
 | exits that gained | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | cost a year | 0.45 | 0.23 | 0.11 | 0.04 | 0.11 | 0.12 | 0.06 |
-| autumn 2008 paid | +13.01 | +8.59 | +2.14 | +0.53 | +4.35 | +4.25 | +1.75 |
-| March 2020 paid | +5.82 | +2.65 | +1.39 | −0.20 | +0.10 | +2.54 | +1.98 |
-| years between runs to break even | 21 | 24 | 16 | 3.7 | 21 | 27 | 31 |
-| all exits added up | +13.1 | +8.2 | +2.1 | −0.2 | +3.1 | +5.2 | +3.0 |
-| **VIX alone (IDEA-089), 29 exits outside the two runs** |  |  |  |  |  |  |  |
+| paid in 2008 | +13.01 | +8.59 | +2.14 | +0.53 | +4.35 | +4.25 | +1.75 |
+| paid in 2020 | +5.82 | +2.65 | +1.39 | −0.20 | +0.10 | +2.54 | +1.98 |
+| breaks even, years | 21 | 24 | 16 | 3.7 | 21 | 27 | 31 |
+| all exits added | +13.1 | +8.2 | +2.1 | −0.2 | +3.1 | +5.2 | +3.0 |
+
+**VIX alone, the rule of IDEA-089: 29 exits outside the two runs**
+
+| % of the mix | whole mix | four funds | stocks | Treasuries | TIPS | credit | commodities |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | average exit | −1.08 | −0.48 | −0.18 | −0.35 | −0.20 | −0.28 | −0.06 |
 | exits that gained | 6 | 9 | 9 | 11 | 11 | 7 | 13 |
 | cost a year | 2.42 | 1.08 | 0.41 | 0.79 | 0.46 | 0.62 | 0.14 |
-| autumn 2008 paid | +10.45 | +8.64 | +1.50 | −1.13 | +4.31 | +4.33 | +1.43 |
-| March 2020 paid | +11.05 | +6.31 | +2.93 | −3.55 | +1.06 | +5.25 | +5.36 |
-| years between runs to break even | 4.4 | 6.9 | 5.5 | never | 5.9 | 7.7 | 24 |
-| all exits added up | −9.8 | +1.0 | −0.8 | −15.0 | −0.5 | +1.5 | +5.0 |
+| paid in 2008 | +10.45 | +8.64 | +1.50 | −1.13 | +4.31 | +4.33 | +1.43 |
+| paid in 2020 | +11.05 | +6.31 | +2.93 | −3.55 | +1.06 | +5.25 | +5.36 |
+| breaks even, years | 4.4 | 6.9 | 5.5 | never | 5.9 | 7.7 | 24 |
+| all exits added | −9.8 | +1.0 | −0.8 | −15.0 | −0.5 | +1.5 | +5.0 |
 
 - **No choice makes the ordinary alarms pay.** All 21 averages are negative, also at one time the measured cost.
 - **Narrower is cheaper, mostly because Treasuries are not sold.** Selling only Treasuries on the pair's alarms loses
@@ -437,41 +446,44 @@ Both come from `data/panels.json` (`trend_gates_march_2020`, `trend_book_deepest
 positions and the loss by holding: `python -m alpha_research.backtests.reporting.event_study d8cba4eb --start 2020-02-18 --end
 2020-03-31 --out data/event_studies/d8cba4eb` (the other three squeezes: change the dates).
 
-*Every exit of the pair* (the mix, after three times the cost; the news is my attribution). There are two groups of 24:
+*Every exit of the pair.* The date is the close at which it rang; the news is my attribution. *Days out* and *low after* are
+sessions. *Below high* is how far the mix stood under its 63-day high that day, *fell* the further fall, *rose* the rise from
+the low to the buy-back, all in percent. The last two columns are what the exit paid after three times the cost, in percent
+of the whole mix, when everything is sold and when only the four funds are. There are two groups of 24:
 24 alarms are false, 23 of them outside the two known runs and one, of 13 November 2008, inside autumn 2008; 24 exits lie
 outside the two runs, those 23 and the late one of 9 February 2018. The averages above are over the second group. The gate
 is out for 13 sessions at the median of all 28 exits and for 10 at the median of those 24.
 
-| alarm at the close of | news | alarm | sessions out | under its 63-day high | fell further | low after, sessions | rose by the buy-back | whole mix | four funds |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2008-08-01 | Fannie Mae and Freddie Mac | false | 16 | 6.4% | 1.3% | 7 | 0.6% | +0.3% | −0.6% |
-| 2008-09-10 | five days before Lehman | **in time** | 12 | 4.2% | 8.9% | 12 | 0.0% | +8.6% | +9.9% |
-| 2008-10-03 | rescue bill passed, markets still falling | **in time** | 23 | 15.4% | 10.9% | 16 | 3.1% | +8.0% | +4.9% |
-| 2008-11-13 | Citigroup in trouble | false | 17 | 21.9% | 0.9% | 5 | 3.3% | −2.5% | −0.6% |
-| 2009-01-21 | fear of bank nationalisation, UK and US | false | 6 | 2.6% | 0.7% | 1 | 1.0% | −0.5% | −0.5% |
-| 2009-02-03 | fear of bank nationalisation | false | 4 | 3.1% | 0.3% | 2 | 1.0% | −0.9% | −0.4% |
-| 2009-02-18 | US stocks on the way to the March low | false | 18 | 3.7% | 3.7% | 13 | 2.4% | +1.2% | +1.2% |
-| 2009-10-29 | a setback after six months of recovery | false | 8 | 2.4% | 0.2% | 2 | 3.1% | −3.2% | −1.7% |
-| 2010-01-26 | Volcker rule, China tightens, Greece | false | 14 | 2.2% | 3.3% | 11 | 1.9% | +1.1% | +1.4% |
-| 2010-04-28 | Greece cut to junk | false | 2 | 0.8% | 0.0% | 0 | 1.3% | −1.7% | −1.0% |
-| 2010-05-07 | the day after the flash crash | false | 24 | 4.0% | 2.3% | 11 | 2.0% | −0.1% | −0.4% |
-| 2010-11-29 | Ireland asks for help | false | 3 | 5.5% | 0.2% | 2 | 0.8% | −0.9% | +0.1% |
-| 2011-06-17 | second rescue of Greece | false | 4 | 2.8% | 0.0% | 0 | 1.5% | −2.1% | −1.4% |
-| 2011-08-05 | US downgrade, euro crisis | false | 46 | 3.9% | 0.2% | 40 | 1.3% | −1.4% | −0.8% |
-| 2013-02-26 | Italian election | false | 9 | 3.9% | 1.7% | 7 | 0.7% | −0.1% | +0.9% |
-| 2013-06-21 | the Fed plans to buy fewer bonds | false | 14 | 18.7% | 0.0% | 0 | 5.4% | −5.8% | −2.8% |
-| 2014-01-28 | emerging-market currencies fall | false | 11 | 1.9% | 0.0% | 0 | 2.1% | −2.7% | −0.7% |
-| 2014-08-01 | Argentina defaults, high-yield outflows | false | 9 | 4.3% | 0.4% | 1 | 2.4% | −2.6% | −2.0% |
-| 2014-12-15 | oil and the rouble collapse | false | 6 | 7.4% | 0.0% | 0 | 1.2% | −1.6% | −1.5% |
-| 2015-01-15 | Swiss franc floor removed | false | 5 | 2.3% | 0.0% | 0 | 0.8% | −1.3% | −0.6% |
-| 2015-07-09 | Greek referendum, Chinese stocks fall | false | 6 | 5.2% | 0.6% | 6 | 0.0% | +0.2% | −0.1% |
-| 2015-08-27 | after the yuan devaluation | false | 16 | 8.4% | 1.2% | 12 | 0.7% | 0.0% | +0.1% |
-| 2016-01-08 | Chinese trading halts, oil falls | false | 15 | 8.3% | 2.2% | 7 | 3.9% | −2.1% | −0.6% |
-| 2016-06-27 | Brexit vote | false | 3 | 0.9% | 0.0% | 0 | 4.0% | −4.4% | −2.7% |
-| 2018-02-09 | short-volatility funds collapse | late | 20 | 9.9% | 0.7% | 2 | 2.4% | −2.3% | −0.7% |
-| 2018-10-26 | sell-off of the fourth quarter of 2018 | false | 47 | 10.2% | 4.3% | 21 | 6.3% | −2.2% | −1.1% |
-| 2019-08-06 | US tariffs, the yuan passes 7 | false | 23 | 0.0% | 0.7% | 1 | 2.9% | −2.6% | −0.8% |
-| 2020-02-27 | COVID, dash for cash | **in time** | 29 | 6.0% | 15.1% | 14 | 8.3% | +7.8% | +5.3% |
+| alarm | news | kind | days out | below high | fell | low after | rose | whole mix | four funds |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2008-08-01 | Fannie Mae and Freddie Mac | false | 16 | 6.4 | 1.3 | 7 | 0.6 | +0.3 | −0.6 |
+| 2008-09-10 | five days before Lehman | **in time** | 12 | 4.2 | 8.9 | 12 | 0.0 | +8.6 | +9.9 |
+| 2008-10-03 | rescue bill passed, markets still falling | **in time** | 23 | 15.4 | 10.9 | 16 | 3.1 | +8.0 | +4.9 |
+| 2008-11-13 | Citigroup in trouble | false | 17 | 21.9 | 0.9 | 5 | 3.3 | −2.5 | −0.6 |
+| 2009-01-21 | fear of bank nationalisation, UK and US | false | 6 | 2.6 | 0.7 | 1 | 1.0 | −0.5 | −0.5 |
+| 2009-02-03 | fear of bank nationalisation | false | 4 | 3.1 | 0.3 | 2 | 1.0 | −0.9 | −0.4 |
+| 2009-02-18 | US stocks on the way to the March low | false | 18 | 3.7 | 3.7 | 13 | 2.4 | +1.2 | +1.2 |
+| 2009-10-29 | a setback after six months of recovery | false | 8 | 2.4 | 0.2 | 2 | 3.1 | −3.2 | −1.7 |
+| 2010-01-26 | Volcker rule, China tightens, Greece | false | 14 | 2.2 | 3.3 | 11 | 1.9 | +1.1 | +1.4 |
+| 2010-04-28 | Greece cut to junk | false | 2 | 0.8 | 0.0 | 0 | 1.3 | −1.7 | −1.0 |
+| 2010-05-07 | the day after the flash crash | false | 24 | 4.0 | 2.3 | 11 | 2.0 | −0.1 | −0.4 |
+| 2010-11-29 | Ireland asks for help | false | 3 | 5.5 | 0.2 | 2 | 0.8 | −0.9 | +0.1 |
+| 2011-06-17 | second rescue of Greece | false | 4 | 2.8 | 0.0 | 0 | 1.5 | −2.1 | −1.4 |
+| 2011-08-05 | US downgrade, euro crisis | false | 46 | 3.9 | 0.2 | 40 | 1.3 | −1.4 | −0.8 |
+| 2013-02-26 | Italian election | false | 9 | 3.9 | 1.7 | 7 | 0.7 | −0.1 | +0.9 |
+| 2013-06-21 | the Fed plans to buy fewer bonds | false | 14 | 18.7 | 0.0 | 0 | 5.4 | −5.8 | −2.8 |
+| 2014-01-28 | emerging-market currencies fall | false | 11 | 1.9 | 0.0 | 0 | 2.1 | −2.7 | −0.7 |
+| 2014-08-01 | Argentina defaults, high-yield outflows | false | 9 | 4.3 | 0.4 | 1 | 2.4 | −2.6 | −2.0 |
+| 2014-12-15 | oil and the rouble collapse | false | 6 | 7.4 | 0.0 | 0 | 1.2 | −1.6 | −1.5 |
+| 2015-01-15 | Swiss franc floor removed | false | 5 | 2.3 | 0.0 | 0 | 0.8 | −1.3 | −0.6 |
+| 2015-07-09 | Greek referendum, Chinese stocks fall | false | 6 | 5.2 | 0.6 | 6 | 0.0 | +0.2 | −0.1 |
+| 2015-08-27 | after the yuan devaluation | false | 16 | 8.4 | 1.2 | 12 | 0.7 | 0.0 | +0.1 |
+| 2016-01-08 | Chinese trading halts, oil falls | false | 15 | 8.3 | 2.2 | 7 | 3.9 | −2.1 | −0.6 |
+| 2016-06-27 | Brexit vote | false | 3 | 0.9 | 0.0 | 0 | 4.0 | −4.4 | −2.7 |
+| 2018-02-09 | short-volatility funds collapse | late | 20 | 9.9 | 0.7 | 2 | 2.4 | −2.3 | −0.7 |
+| 2018-10-26 | sell-off of the fourth quarter of 2018 | false | 47 | 10.2 | 4.3 | 21 | 6.3 | −2.2 | −1.1 |
+| 2019-08-06 | US tariffs, the yuan passes 7 | false | 23 | 0.0 | 0.7 | 1 | 2.9 | −2.6 | −0.8 |
+| 2020-02-27 | COVID, dash for cash | **in time** | 29 | 6.0 | 15.1 | 14 | 8.3 | +7.8 | +5.3 |
 
 The same list for the five signs and for VIX alone is on the [page](report/index.html) and in
 [scopes.json](data/scopes.json).

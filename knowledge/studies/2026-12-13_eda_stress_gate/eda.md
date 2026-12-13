@@ -390,14 +390,16 @@ other 32 alarms is read from a single case.
 
 **Why these four funds?** The card took them as given and compared them with nothing. IDEA-093's study
 did it afterwards, with this rule on a plain stand-in for the book (17 ETFs, five sleeves at equal risk, sized to 10%
-volatility). It starts in June 2008, so three alarms of early 2008 are missing, and it trades at the next open.
+volatility). It starts in June 2008, so three alarms of early 2008 are missing, and it trades at the next open. Every
+number is a share of the whole mix after three times the cost; *average exit* is over the 29 outside the two runs, *four
+funds* are its credit and TIPS sleeves.
 
-| VIX alone, % of the whole mix after three times the cost | whole mix | four funds: credit + TIPS | stocks | Treasuries | TIPS | credit | commodities |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| average exit, 29 outside the two runs | −1.08 | −0.48 | −0.18 | −0.35 | −0.20 | −0.28 | −0.06 |
-| autumn 2008 paid | +10.45 | +8.64 | +1.50 | −1.13 | +4.31 | +4.33 | +1.43 |
-| March 2020 paid | +11.05 | +6.31 | +2.93 | −3.55 | +1.06 | +5.25 | +5.36 |
-| all 31 exits added up | −9.8 | +1.0 | −0.8 | −15.0 | −0.5 | +1.5 | +5.0 |
+| % of the mix | whole mix | four funds | stocks | Treasuries | TIPS | credit | commodities |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| average exit | −1.08 | −0.48 | −0.18 | −0.35 | −0.20 | −0.28 | −0.06 |
+| paid in 2008 | +10.45 | +8.64 | +1.50 | −1.13 | +4.31 | +4.33 | +1.43 |
+| paid in 2020 | +11.05 | +6.31 | +2.93 | −3.55 | +1.06 | +5.25 | +5.36 |
+| all exits added | −9.8 | +1.0 | −0.8 | −15.0 | −0.5 | +1.5 | +5.0 |
 
 - **No choice pays outside the two runs.** The four funds lose less than the whole mix, mostly because Treasuries are not
   sold, and end about even over 13.6 years (+1.0%) with both runs known beforehand.

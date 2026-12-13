@@ -312,8 +312,14 @@ def said(x: float, n: int = 2) -> str:
     return text[1:] if float(text) == 0 else text.replace("-", "\u2212")
 
 
+def grid(rows: list[list[str]], words: int = 1) -> str:
+    """A markdown table: the first ``words`` columns hold text, the others numbers."""
+    rows = [rows[0], ["---"] * words + ["---:"] * (len(rows[0]) - words), *rows[1:]]
+    return "\n".join("| " + " | ".join(r) + " |" for r in rows)
+
+
 def markdown(res: dict) -> str:
-    """The comparison as eda.md prints it: rules below each other, what is protected side by side."""
+    """The comparison as eda.md prints it: one table a rule, what is protected side by side."""
     order = [
         "whole",
         "credit_tips",
@@ -325,7 +331,7 @@ def markdown(res: dict) -> str:
     ]
     names = [
         "whole mix",
-        "four funds: credit + TIPS",
+        "four funds",
         "stocks",
         "Treasuries",
         "TIPS",
@@ -339,66 +345,60 @@ def markdown(res: dict) -> str:
         "average exit": lambda c: said(c["average_exit_outside"]),
         "exits that gained": lambda c: str(c["gained_outside"]),
         "cost a year": lambda c: f"{-100 * c['a_year_outside']:.2f}",
-        "autumn 2008 paid": lambda c: said(c["run_2008"]),
-        "March 2020 paid": lambda c: said(c["run_2020"]),
-        "years between runs to break even": lambda c: years(
-            c["pays_with_one_run_every_years"]
-        ),
-        "all exits added up": lambda c: said(c["all_exits"], 1),
+        "paid in 2008": lambda c: said(c["run_2008"]),
+        "paid in 2020": lambda c: said(c["run_2020"]),
+        "breaks even, years": lambda c: years(c["pays_with_one_run_every_years"]),
+        "all exits added": lambda c: said(c["all_exits"], 1),
     }
     rules = {
-        "pair": "VIX and dollar (the owner's pair)",
+        "pair": "VIX and dollar, the owner's pair",
         "five": "Five signs",
-        "vix": "VIX alone (IDEA-089)",
+        "vix": "VIX alone, the rule of IDEA-089",
     }
-    rows = [
-        ["% of the whole mix, after three times the cost", *names],
-        ["---"] * (len(order) + 1),
-    ]
+    out = []
     for rule, name in rules.items():
         cells = res["rules"][rule]["mix"]
-        rows.append(
-            [
-                f"**{name}, {cells['whole']['exits_outside']} exits outside the two runs**",
-                *[""] * len(order),
-            ]
+        out.append(
+            f"**{name}: {cells['whole']['exits_outside']} exits outside the two runs**"
         )
-        rows += [[k, *[show(cells[s]) for s in order]] for k, show in lines.items()]
-    return "\n".join("| " + " | ".join(r) + " |" for r in rows)
+        out.append(
+            grid(
+                [["% of the mix", *names]]
+                + [[k, *[show(cells[s]) for s in order]] for k, show in lines.items()]
+            )
+        )
+    return "\n\n".join(out)
 
 
 def markdown_exits(res: dict) -> str:
     """Every exit of the pair as eda.md prints it."""
-    kind = {"in time": "**in time**"}
-    head = [
-        "alarm at the close of",
-        "news",
-        "alarm",
-        "sessions out",
-        "under its 63-day high",
-        "fell further",
+    size = lambda v: f"{abs(100 * v):.1f}"  # noqa: E731
+    rows = [
+        [
+            "alarm",
+            "news",
+            "kind",
+            "days out",
+            "below high",
+            "fell",
+            "low after",
+            "rose",
+            "whole mix",
+            "four funds",
+        ]
     ]
-    head += ["low after, sessions", "rose by the buy-back", "whole mix", "four funds"]
-    rows = [head, ["---"] * len(head)]
     for x in res["rules"]["pair"]["exits"]:
-        rows.append(
-            [
-                x["on"],
-                EVENTS[x["on"]],
-                kind.get(x["kind"], x["kind"]),
-                str(x["sessions"]),
-            ]
-            + [
-                f"{abs(100 * x['behind']):.1f}%",
-                f"{abs(100 * x['fell']):.1f}%",
-                str(x["to_low"]),
-            ]
-            + [
-                f"{100 * x['rose']:.1f}%",
-                *[f"{said(x['paid'][k], 1)}%" for k in ("whole", "credit_tips")],
-            ]
-        )
-    return "\n".join("| " + " | ".join(r) + " |" for r in rows)
+        kind = "**in time**" if x["kind"] == "in time" else x["kind"]
+        way = [
+            str(x["sessions"]),
+            size(x["behind"]),
+            size(x["fell"]),
+            str(x["to_low"]),
+            size(x["rose"]),
+        ]
+        paid = [said(x["paid"][k], 1) for k in ("whole", "credit_tips")]
+        rows.append([x["on"], EVENTS[x["on"]], kind, *way, *paid])
+    return grid(rows, words=3)
 
 
 def main() -> None:
