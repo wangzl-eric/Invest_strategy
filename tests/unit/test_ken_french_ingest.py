@@ -301,6 +301,8 @@ def test_daily_bill_rate_is_rebuilt_from_the_monthly_file(settings):
     assert shown["rebuilt_rate_prints_the_same"] == 1.0
     wrong = daily.round(4) + 0.0001  # a digit higher on every day
     assert ver.printed_rate_error(wrong, rf)["rebuilt_rate_prints_the_same"] == 0.0
+    other_year = rf.set_axis(rf.index + pd.DateOffset(years=1))
+    assert ver.printed_rate_error(daily, other_year) == {}  # no month in both
 
     _write_drop(local_files.inbox(settings, "ken_french"))
     ing.ingest_ken_french(settings=settings)

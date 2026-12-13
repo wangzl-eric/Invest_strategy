@@ -93,7 +93,7 @@ def load_daily_rf(*, settings: Optional[QuantDataSettings] = None) -> pd.Series:
     """The daily bill return, rebuilt from the monthly 3-factor file on the daily file's sessions.
 
     The daily file prints it to 0.01% a day; summed over a year that is off by 0.26 percentage points on average and
-    by 1.11 in the worst year (1949). The monthly file prints 0.01% a month.
+    by 1.11 in the worst year (1949, files of 2026-12-08). The monthly file prints 0.01% a month.
     """
     daily = load_french("ff3_daily", wide=True, settings=settings)
     monthly = load_french("ff3_monthly", wide=True, settings=settings)

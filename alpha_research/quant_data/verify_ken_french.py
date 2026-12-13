@@ -173,12 +173,13 @@ def daily_to_monthly(daily: pd.DataFrame, monthly: pd.DataFrame) -> dict[str, An
 def printed_rate_error(daily_rf: pd.Series, monthly_rf: pd.Series) -> dict[str, Any]:
     """How far the printed daily bill rate is from the one rebuilt from the monthly file. Shown, not graded."""
     exact = daily_rate_from_monthly(monthly_rf, daily_rf.index)
-    yearly = (daily_rf - exact).groupby(daily_rf.index.year).sum() * 100
+    gap = (daily_rf - exact).dropna()
+    if gap.empty:  # the two files share no month
+        return {}
+    yearly = gap.groupby(gap.index.year).sum() * 100
     worst = yearly.abs().idxmax()
     return {
-        "rebuilt_rate_prints_the_same": float(
-            ((exact - daily_rf).abs() <= SAME_TOL + 1e-9).mean()
-        ),
+        "rebuilt_rate_prints_the_same": float((gap.abs() <= SAME_TOL + 1e-9).mean()),
         "printed_error_pp_a_year": float(yearly.abs().mean()),
         "printed_error_worst_year": [int(worst), round(float(yearly[worst]), 2)],
     }
