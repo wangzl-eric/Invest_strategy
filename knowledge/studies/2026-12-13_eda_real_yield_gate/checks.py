@@ -465,43 +465,87 @@ def volatility_ratio(change: pd.Series, alarms: Sequence, after: int = 21) -> pd
 
 
 # --------------------------------------------------------------------------------------------- who
+def position_change(
+    ctx, who: Sequence[str], weeks: int, fixed_size: bool = False
+) -> tuple[pd.Series, float]:
+    """Change of the groups' net long Treasury futures around each alarm, in standard deviations of all such changes.
+
+    Counted from the last report published before the alarm, ``weeks`` ahead (or back, if negative). Contracts are
+    weighted by duration and divided by open interest weighted the same way; ``fixed_size`` keeps open interest at its
+    value in that last report. The second value is the median change from any week, alarm or not.
+    """
+    p = ctx.positions
+    net = sum(p[f"{w}_positions_long_all"] - p[f"{w}_positions_short_all"] for w in who)
+    net = (net * p.years).groupby(p.report_date).sum()
+    size = (p.open_interest_all * p.years).groupby(p.report_date).sum()
+    if fixed_size:
+        change = (net.shift(-weeks) - net) / size
+    else:
+        change = (net / size).shift(-weeks) - net / size
+    change = np.sign(weeks) * change / change.std()
+    # the report of a Tuesday is published on the Friday after
+    at = {
+        a: net.index.searchsorted(a - pd.Timedelta(days=3)) - 1 for a in ctx.trips.alarm
+    }
+    after = pd.Series({a: change.iloc[i] for a, i in at.items() if i >= 0}).dropna()
+    return after, float(change.median())
+
+
+BOTH = ("asset_mgr", "lev_money")
+
+
 @eda_check(
     link="who",
     implication="Asset managers and leveraged funds cut their net long Treasury futures after an alarm",
     refuted_if="8-week median change at or above zero",
 )
 def who_slow_holders_sell(ctx):
-    p = ctx.positions
-    groups = {"both": ["asset_mgr", "lev_money"], "asset managers": ["asset_mgr"]}
-    size = (p.open_interest_all * p.years).groupby(p.report_date).sum()
-    numbers, share = {}, {}
-    for name, who in groups.items():
-        net = sum(
-            p[f"{w}_positions_long_all"] - p[f"{w}_positions_short_all"] for w in who
-        )
-        share[name] = (net * p.years).groupby(p.report_date).sum() / size
-    weeks = share["both"].index
-    # the report of a Tuesday is published on the Friday after
-    last = {
-        a: weeks.searchsorted(a - pd.Timedelta(days=3)) - 1 for a in ctx.trips.alarm
+    main, usual = position_change(ctx, BOTH, 8)
+    m = float(main.median())
+    numbers = {
+        "both, 8 weeks": _f(m),
+        "alarms": len(main),
+        "share of alarms with a cut": _f((main < 0).mean()),
+        "both, any 8 weeks": _f(usual),
     }
-    for name, s in share.items():
-        for k in (4, 8, 13):
-            change = (s.shift(-k) - s) / (s.shift(-k) - s).std()
-            got = pd.Series(
-                {a: change.iloc[i] for a, i in last.items() if i >= 0}
-            ).dropna()
-            numbers[f"{name}, {k} weeks"] = _f(got.median())
-            if name == "both" and k == 8:
-                numbers["alarms"], numbers["share of alarms with a cut"] = len(got), _f(
-                    (got < 0).mean()
-                )
-                main = float(got.median())
+    for k in (4, 13):
+        numbers[f"both, {k} weeks"] = _f(position_change(ctx, BOTH, k)[0].median())
+    for k in (4, 8, 13):
+        numbers[f"asset managers, {k} weeks"] = _f(
+            position_change(ctx, BOTH[:1], k)[0].median()
+        )
     return Outcome(
-        _status(main, main <= -0.25, main >= 0),
+        _status(m, m <= -0.25, m >= 0),
         numbers,
         "median change in standard deviations of all such changes; a futures short of a leveraged fund may be the other "
         "side of a cash bond",
+    )
+
+
+@eda_check(
+    link="who",
+    implication="The same holders had already sold when the alarm came, and the answer above is not an effect of open interest",
+    refuted_if="— (reported)",
+    post_hoc=True,
+)
+def who_sold_before(ctx):
+    numbers = {}
+    for name, who in (
+        ("both", BOTH),
+        ("asset managers", BOTH[:1]),
+        ("leveraged funds", BOTH[1:]),
+    ):
+        for k, word in ((-8, "8 weeks up to the alarm"), (8, "8 weeks after")):
+            got, usual = position_change(ctx, who, k, fixed_size=True)
+            numbers[f"{name}, {word}"] = _f(got.median())
+            numbers[f"{name}, {word}: share of alarms with a cut"] = _f(
+                (got < 0).mean()
+            )
+        numbers[f"{name}, any 8 weeks"] = _f(usual)
+    return Outcome(
+        "undecided",
+        numbers,
+        "reported: open interest held at its value before the alarm",
     )
 
 
@@ -1041,7 +1085,7 @@ def coverage(ctx):
     before = pd.Series(ctx.sessions, ctx.sessions).shift(1).reindex(seen.index)
     ahead = int((seen >= seen.index).sum())
     etf = ctx.etf["ret"]
-    numbers["ETFs"] = ", ".join(
+    numbers["ETFs, loaded from 2003"] = ", ".join(
         f"{t} {_d(etf[t].first_valid_index())}" for t in [*SEVEN, "MBB"]
     )
     numbers["ETF sessions without a return"] = int(
@@ -1128,8 +1172,8 @@ def filter_counts(ctx):
 def cost_per_round_trip(ctx):
     from alpha_research.backtests.costs.screen_costs import etf_costs
 
-    floored, info = etf_costs(SEVEN, 100_000, floor_bps=2.0, missing_bps=5.0)
-    measured, _ = etf_costs(SEVEN, 100_000, floor_bps=0.0, missing_bps=5.0)
+    floored, info = etf_costs(SEVEN, capital=100_000, floor_bps=2.0, missing_bps=5.0)
+    measured, _ = etf_costs(SEVEN, capital=100_000, floor_bps=0.0, missing_bps=5.0)
     weights = ctx.core[[f"w_{t}" for t in SEVEN]].reindex(ctx.trips.alarm).dropna()
     trip = 2 * (weights.to_numpy() @ np.array([floored[t] for t in SEVEN]))
     return Outcome(
