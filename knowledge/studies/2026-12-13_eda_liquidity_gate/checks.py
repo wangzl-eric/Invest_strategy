@@ -8,8 +8,8 @@ Run in the order of the plan (§ "Order of work"):
     PYTHONPATH=. python -m knowledge.shared.eda run knowledge/studies/2026-12-13_eda_liquidity_gate      # steps 1 and 2
 
 No descriptive check pairs an alarm with what came after it. The only place where alarms and squeezes meet is
-``power_measured``, and there the alarms are moved to random dates first. The looks (step 4) are not in this file until
-the lead has read steps 1 to 3: the rows P7-1 to P7-3 say so.
+``power_measured``, and there the alarms are moved to random dates first. The looks (step 4) are in ``liq_looks.py`` and
+ran once, after the lead had read steps 1 to 3.
 """
 
 from __future__ import annotations
