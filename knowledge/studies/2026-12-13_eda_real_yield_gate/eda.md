@@ -2,8 +2,8 @@
 
 *2026-12-13 · researcher event-flows, goal G119, theme rate-shock · plan: [eda_plan.md](eda_plan.md), committed before any
 data (a2eee3b4, amended in 01ca9575 and 46418b01) · notebook: [eda.ipynb](eda.ipynb), which rebuilds the saved numbers and
-checks them against the files · code: [checks.py](checks.py), [report.py](report.py) · failure review added the same
-evening: section 9, [failure_review.py](failure_review.py)*
+checks them against the files · code: [checks.py](checks.py), [report.py](report.py) · added the same evening: the failure
+review and five sandbox runs, section 9, [failure_review.py](failure_review.py), [sandbox.py](sandbox.py)*
 
 **The owner's go:** "都跑" (run all of it), typed in the researcher's session on 2026-12-13 at 08:18 SGT, in answer to
 whether IDEA-092's EDA should run now.
@@ -40,8 +40,9 @@ The full review, with every trip, is in section 9.
   alarm told which. Meanwhile holding bonds began to pay: nothing over cash before 1990, about 4% a year since, so every
   day out costs.
 - **What to add.** First, size the three bond groups as one bet at all times instead of timing them. Second, act on an alarm
-  only when the curve is flat, checked on other countries' bonds before anything else. Another choice of what to sell does
-  not save the rule: only Treasuries, only TIPS, only credit, half of it, or a hedge all lost.
+  only when the curve is flat, checked on other countries' bonds before anything else. None of ten other versions saved the
+  rule: selling only Treasuries, only TIPS, only credit, half of it or the whole book lost, and so did a hedge, another
+  signal, two other windows and another way back in.
 
 ### When each number was made
 
@@ -53,6 +54,7 @@ The full review, with every trip, is in section 9.
 | **plain book**: five risk-parity sleeves without a trend gate, the ungated arm of `cond_thresh_disp_gate_track_a_rp` | re-read of a recorded run's saved weights and prices, no new backtest | run 2026-11-05, re-read 2026-12-13 | 2025-03-25 |
 | **recorded book**: the same sleeves with the trend gate, `rp_trend_book_v1`, run `d8cba4eb` | re-read of a recorded run's saved weights, no new backtest | run 2026-11-04, re-read 2026-12-13 | 2025-03-25 |
 | Failure review, section 9: [failure_review.json](data/failure_review.json) | the two looks' returns cut again on the same alarms; no new look, no trial | 2026-12-13, evening | 2021-12-31 |
+| Five sandbox runs, section 9: [sandbox_log.jsonl](sandbox_log.jsonl) | new runs on training data on the lead's word (DX136), each made once and logged; no look, no trial | 2026-12-13, 21:38 | 2021-12-31, from March 2012 |
 | The idea's own return curve | not run: it comes only with a recorded test | not run | not run |
 
 **Assumptions.** Payoffs are returns over cash (the 3-month Treasury bill). The rule reads the yield of the day before and
@@ -133,8 +135,9 @@ even. A slow fall like 2022 is also the case a trend rule already covers: the re
    wrong sign: the 12-month trend of IEF ([IDEA-086](../../reports/IDEAS.md#idea-086), $t$ −0.82), the VIX curve on credit and
    TIPS (IDEA-089, 0.32% lost per alarm over 33 alarms), now the real yield. What is left needs no forecast: how many bonds
    the book may hold as one group.
-4. **What I would not try again.** Other windows or thresholds of this rule: each is a new trial on the same ten years, and
-   the reason for the loss, that rises end quickly, does not depend on them. Nor the opposite rule, for the reason below.
+4. **What I would not try again.** Another window, signal or way back in for this rule: each lost when it was run (section
+   9). Other thresholds were not run, but the reason for the loss, that rises end quickly, would be the same. Nor the
+   opposite rule, for the reason below.
 
 ### Other patterns seen (observed, not tested)
 
@@ -158,7 +161,7 @@ even. A slow fall like 2022 is also the case a trend rule already covers: the re
 1. **The card is closed.** The lead decided it on 2026-12-13 (section 8). The failure review came after and leaves the
    verdict as it is. Nothing on this rule waits for data, a trial slot or money.
 2. **Two refined ideas wait for the lead's word** (section 9, ranked): one risk budget for all bonds, always; and the alarm
-   only with a flat curve, checked abroad first. Each would be a new card.
+   only with a flat curve, checked abroad first. Each would be a new card, marked `confirmation: holdout_only`.
 3. **The first is also a design question for the rebuilt base book (`base_book_v1`)**, and belongs before that book's first
    run: cap its four bond sleeves as one group, and hold short TIPS in place of TIP. Short TIPS funds are not in the lake.
 4. The theme rate-shock is closed: [close memo](../../../alpha_research/research/themes/rate-shock/close_memo.md).
@@ -480,7 +483,8 @@ slower than the proxy's 0.75 points in six months.
 ## 5. Spec choices
 
 None proposed. For the record: the condition harness would also have needed a daily gate on a monthly book. How the counts
-move with the window and the threshold is in the row `filter_counts`; no return was read for any other setting.
+move with the window and the threshold is in the row `filter_counts`. The returns of four other settings were read later, in
+the sandbox runs of section 9; all lost.
 
 ## 6. Prior and power
 
@@ -517,7 +521,7 @@ Lead decision: close (lead, 2026-12-13). The second look fails in the book's own
 data before the work on an idea stops. It cuts the returns of the two looks again, on the same alarms. No new look, no trial,
 no number of either look changes, and nothing after 2021 is opened. Code: [failure_review.py](failure_review.py); numbers:
 [failure_review.json](data/failure_review.json); every trip: [1963 to 2002](data/failure_trips_old.csv), [2012 to
-2021](data/failure_trips_new.csv).*
+2021](data/failure_trips_new.csv). Five sandbox runs came after it, under "Scope comparison".*
 
 *Fixed before reading:* five states at the alarm for both samples, three more for the new one, and the four scopes were
 committed (741d18b4) before any of their splits was read. The two states marked "added", and the question whether the Fed
@@ -541,8 +545,8 @@ one link earlier: after the alarm the yield stopped rising.
 
 <!-- /table -->
 
-The rest of the rule did its part. The alarm saw 22 of 29 jumps, 76% of the book was in bonds when it rang, and a round trip
-cost 3 bp of the book (9 bp at three times the cost) against the 41 bp it lost.
+The rest of the rule did its part. The alarm saw 22 of 29 jumps, three quarters of the book was in bonds when it rang, and a
+round trip cost 3 bp of the book (9 bp at three times the cost) against the 41 bp it lost.
 
 ![How far the yield went after an alarm, in three stretches of years](report/path.png)
 
@@ -577,9 +581,13 @@ moved after them (+0.02 points): the next step was in the price. Without any lin
 (rank correlation of the bill's move and the payoff 0.33, $p$ 0.001) and no longer after (0.11, then 0.05). Nobody has this
 number on the day of the alarm. It explains the result and is not a signal.
 
+The alarm itself never foresaw the Fed. After any day of the same years the bill rose that much in 43%, 17% and 11% of the
+cases, after an alarm in 49%, 18% and 16%. What changed is how often the Fed raised rates at all.
+
 ![What the 3-month bill did after each alarm, and what stepping out paid](report/fed.png)
 
-*One dot per alarm, the same axes in all three panels, both linear. Payoffs at 10% volatility, over cash, before cost. The
+*One dot per alarm, the same axes in all three panels, both linear; above each panel, how many of the alarms the Fed followed.
+Across: the change of the 3-month bill in the 63 sessions after the alarm. Payoffs at 10% volatility, over cash, before cost. The
 dotted line marks +0.25 points, the line drawn for "the Fed followed"; no other line was tried. The short lines are the means
 on either side of it. The last panel leaves out the days in the three stretches that gave the idea; with them counted, one of
 the four followed alarms paid, January 2018.*
@@ -656,6 +664,9 @@ is counted. Here 4 did, and chance gives so few one time in fifty.
 
 <!-- /table -->
 
+The three columns hold 27 trips, not 26. The trips of 2013 and 2018 in the last one paid only through the days that gave the
+idea; what is left of them without those days lost, and that is what counts among the 22. Nothing is left of the 2021 trip.
+
 The average loss of 0.41% of the book is 0.26 from the real yield falling back, 0.09 from income given up and 0.06 from the
 rest, all of it in March 2020. That trip was no rate shock: the real yield had risen 0.46 points in a month while the ordinary
 10-year yield had fallen 0.57. Holders were selling TIPS and credit for cash, until the Fed stepped in. Without it the average
@@ -726,8 +737,8 @@ the days of the second look.*
 
 ### Scope comparison
 
-The rule sold all seven bond funds. The same 26 alarms, days and costs with another choice of what is sold, and of what is
-done with it:
+**No other choice pays.** The rule sold all seven bond funds. Below are the same 26 alarms, days and costs with another choice of
+what is sold, and of what is done with it:
 
 <!-- table:scope -->
 
@@ -739,19 +750,20 @@ done with it:
 | only credit (LQD, HYG, EMB) | 19% | −0.12% (6 of 26) | −0.04% | −0.13% | −0.14% | −0.62% | 0.56 / 0.31 |
 | all seven, sell only half | 37% | −0.20% (4 of 26) | −0.10% |  | −0.25% |  |  |
 | keep all seven, sell IEF short against them | 34% | −0.22% (7 of 26) | −0.17% |  | −0.26% |  |  |
+| the whole book, stocks and commodities too (sandbox) | 87% | −0.44% (5 of 26) | −0.19% | −0.47% | −0.55% | −0.95% | 0.70 / 0.35 |
 
 <!-- /table -->
 
 *How to read it.* In % of the book a small part loses little because it is small. At 10% volatility all are on one scale:
 Treasuries ($t$ −3.1) and TIPS (−2.7) lose as much as the whole (−2.8), credit half as much and not clearly (−1.3). Nothing
 pays, before or after cost. Selling half halves the loss. Keeping the bonds and selling IEF against them loses too, and saves
-only part of the cost. Nor does another way back in help: bonds were ahead of cash 5, 10, 21, 42 and 63 sessions after the
-alarm (section 2), so every fixed length loses.
+only part of the cost.
 
-**Not in the table: the whole book.** Selling stocks and commodities too would mean reading what they earned after these
-alarms, and neither look did. What is known without a new read is how each part fared in the review's nine jumps to 2021,
-whose dates were set afterwards. Stocks made money in seven of them, commodities lost in eight, and all three bond groups
-lost in every one. A rule that sells stocks as well would have sold the part that held up.
+**The whole book does no better ($t$ −2.0).** At an alarm stocks and commodities are only 6% of the money each, because the book
+gives them the same risk as the calmer bonds. Selling the stocks too cost 0.04% a trip (8 of 26 paid), selling the commodities
+made 0.01% (13 of 26). Both are noise beside the bonds. The review's nine jumps to 2021, whose dates were set afterwards, say the
+same: stocks made money in seven, commodities lost in eight, and all three bond groups lost in every one. A rule that sells
+stocks as well sells the part that held up.
 
 <!-- table:jumps -->
 
@@ -773,13 +785,50 @@ lost in every one. A rule that sells stocks as well would have sold the part tha
 
 *% of the plain book, weight times return, before cost; last column the whole book after cost.*
 
-**Also not compared:** other windows and thresholds, and the ordinary yield as the trigger for these funds. Their counts are
-in `filter_counts` and `nominal_matches_real`; their returns would be a new read each.
+**Nor do the settings the card had fixed by assumption.** The signal, the window and the way back in had never been compared. Each
+was now run once:
+
+<!-- table:tried -->
+
+| what is changed | sessions out | payoff a trip (paid) | without March 2020 | after 3x cost | at 10% volatility (t) | Sharpe held / with the rule |
+|---|---|---|---|---|---|---|
+| **the rule as recorded** | 16 | −0.41% (4 of 26) | −0.20% | −0.49% | −1.19% (−2.8) | 0.80 / 0.39 |
+| the ordinary 10-year yield as the signal | 19 | −0.19% (6 of 26) | −0.19% | −0.27% | −0.85% (−1.6) | 0.80 / 0.65 |
+| a window of 10 sessions, not 21 | 8 | −0.23% (9 of 50) | −0.21% | −0.32% | −0.97% (−3.7) | 0.80 / 0.36 |
+| a window of 42 sessions, not 21 | 30 | −0.49% (1 of 14) | −0.24% | −0.57% | −1.56% (−3.5) | 0.80 / 0.55 |
+| back in after 21 sessions, whatever the yield does | 21 | −0.36% (7 of 23) | −0.09% | −0.44% | −0.84% (−1.4) | 0.80 / 0.53 |
+
+<!-- /table -->
+
+![Average payoff of a trip for the recorded rule and eight other choices, at 10% volatility](report/choices.png)
+
+*One dot per choice: the average payoff of a trip at 10% volatility, over cash, before cost, with two standard errors either way.
+Black: the recorded rule. Linear scale. To the right of zero stepping out would have paid.*
+
+*How to read it.* The shorter window rings twice as often and pays 9 times in 50 ($t$ −3.7 at 10% volatility). The longer one rings
+14 times and pays once. The ordinary yield loses least, because it never rang in March 2020, and it still loses in 20 of 26
+trips. Coming back after 21 sessions whatever the yield does loses 0.09% a trip without March 2020, a little less than a month
+out at any date costs (0.16%): the alarm adds next to nothing there. So the loss does not hang on the signal, the window or the
+way back in that I had picked. The threshold, one normal month's move, is the one setting still not varied.
+
+**How these runs were made.** The whole book and the four settings are training-period sandbox runs (DX136), on the lead's word of
+2026-12-13. What each changes, what I expected (a loss, five times) and what would have counted as promising were committed in
+3ed8f72b before the first run: a gain after three times the cost, with March 2020 and without it, and an average at least one
+standard error above zero. None qualified. Each was made once, and each is a line in [sandbox_log.jsonl](sandbox_log.jsonl)
+([sandbox.py](sandbox.py), every trip in [sandbox_trips.csv](data/sandbox_trips.csv)). They are neither looks nor trials, and the
+ledger is not touched. The price: these ten years cannot confirm anything on this signal any more. The card is marked
+`confirmation: holdout_only`.
+
+**How many versions have been read by now.** Eleven on the book's own years: the recorded rule, five other ways to sell (cut from
+returns the looks had read) and the five sandbox runs. On top, ten states at the alarm, each split in two (the table under cause
+2). Every average is a loss. The only number above zero is a part of the whole-book run: the commodities alone, +0.01% a trip and
+nothing after three times the cost.
 
 ### What to add
 
-Two ideas, ranked. Each would be a new card in this card's family, marked as derived after the results. The recorded rule is
-not run again.
+Two ideas, ranked. Each would be a new card in this card's family, marked as derived after the results and
+`confirmation: holdout_only`: its verdict is read on data from 2022 on, in one run, with a power estimate written first, and no
+screen before the repo rule (goal G133) is in. The recorded rule is not run again.
 
 **First: size the bonds as one bet, always, and stop timing them.**
 
@@ -791,8 +840,9 @@ not run again.
 - *Rough prior: one in five* that it beats the plain book at equal volatility after cost, a judgement. Against it: the plain
   book earned 1.6% a year over cash to 2021, and its bonds brought 1.4 of that before cost, so a smaller share costs return in
   calm years.
-- *Needs.* A short TIPS fund, which is not in the lake, and shocks from outside 2012 to 2021: before 2003, or abroad. Everyone
-  knows what bonds did in 2022, so the years after 2021 cannot judge this one fairly.
+- *Needs.* A short TIPS fund, which is not in the lake, and shocks from before 2003 or from abroad. The years from 2022 on, which
+  the rule for derived cards names as the judge, are no fair one here: everyone knows what bonds did in 2022, and a book with
+  fewer of them had to do better. So it should have to hold on the other shocks as well.
 - *One card, not two.* The stress-gate theme came to sizing from the other side, the rush for cash (IDEA-093, not on main
   yet). TIPS and credit carry both risks, so one card should set their size for both.
 
@@ -818,8 +868,8 @@ not run again.
   ratio 0.86 before 1990, 0.29 to 2002, −0.54 since 2012.
 - *Turn the rule round and buy after the jump.* Before 1990 that lost 1.7% a trip. Since 2012 half of its gain is March 2020,
   and half of the rest comes in the first week: 0.10% of the book, against a cost of 0.09% at three times the price.
-- *Ask the ordinary yield to confirm, sell one group only, sell half, hedge with IEF, come back after a fixed time.* All lose,
-  as shown above.
+- *Sell one group only, half, or the whole book; hedge with IEF; take the ordinary yield as the signal or ask it to confirm;
+  another window; a fixed time out.* All lose, as shown above.
 
 **Too few events to tell what would work.** Of the 26 trips the Fed followed four, and four began with a flat curve. These
 numbers can say that this rule failed and why the old years do not carry over; they cannot pick its successor. More settings

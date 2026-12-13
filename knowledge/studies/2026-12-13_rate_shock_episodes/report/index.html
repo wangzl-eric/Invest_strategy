@@ -1621,6 +1621,7 @@ async function draw(el) {
   const key = el.dataset.group;
   const {data, layout} = structuredClone(key ? figures.groups[key].figures[el.dataset.n] : figures.charts[el.dataset.chart]);
   if (!key && phone(el) && layout.margin.l > 100) { layout.margin.l = 128; layout.yaxis.tickfont = {size: 9}; }
+  el.style.height = layout.height + 'px'; // Plotly forgets the figure's height when the window changes size, and the box would collapse
   await Plotly.newPlot(el, data, layout, {
     responsive: true, doubleClick: 'reset', displaylogo: false, displayModeBar: phone(el) ? false : 'hover', showSendToCloud: false,
     modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'],

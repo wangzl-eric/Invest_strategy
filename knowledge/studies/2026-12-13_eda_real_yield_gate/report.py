@@ -302,6 +302,12 @@ def table_trips() -> str:
 ERAS = ("1963 to 1989", "1990 to 2002", "2012 to 2021")
 
 
+def sandbox() -> Dict[str, dict]:
+    """The five training-period runs: name -> its numbers."""
+    lines = (HERE / "sandbox_log.jsonl").read_text().splitlines()
+    return {line["name"]: line["numbers"] for line in map(json.loads, lines)}
+
+
 def review() -> dict:
     return load("failure_review.json")
 
@@ -499,10 +505,34 @@ def table_scope() -> str:
     ):  # fmt: skip
         s = r["how"][name]
         rows.append([label, f"{s['traded']:.0%}", paid(s["payoff"]), paid(s["without_2020"], False), "", pct(s["after_3x"]["mean"]), "", ""])  # fmt: skip
-    whole = r.get("whole")
-    if whole:
-        rows.append(whole)
+    w = sandbox()["whole_book"]
+    rows.append(["the whole book, stocks and commodities too (sandbox)", f"{w['share_traded']:.0%}", paid(w["payoff"]), paid(w["without_march_2020"], False), pct(w["after_1x"]["mean"]), pct(w["after_3x"]["mean"]), paid(w["at_10_vol"], False), f"{num(w['sharpe_held'], 2)} / {num(w['sharpe_with_rule'], 2)}"])  # fmt: skip
     return grid(["what the rule acts on", "share of the book traded", "payoff a trip (paid)", "without March 2020", "after 1x cost", "after 3x cost", "at 10% volatility", "Sharpe held / with the rule"], rows)  # fmt: skip
+
+
+#: the sandbox runs that change the rule and not what it sells
+CHANGED = (
+    ("nominal_yield", "the ordinary 10-year yield as the signal"),
+    ("window_10", "a window of 10 sessions, not 21"),
+    ("window_42", "a window of 42 sessions, not 21"),
+    ("back_after_21", "back in after 21 sessions, whatever the yield does"),
+)
+
+
+def table_tried() -> str:
+    """The recorded rule beside the sandbox runs with another signal, window or way back in."""
+    r = review()["scope"]["what"]["all bonds"]
+    old = {
+        **r,
+        "without_march_2020": r["without_2020"],
+        "sessions_out": float(pd.read_csv(DATA / "failure_trips_new.csv").query("payoff == payoff").sessions.median()),
+    }  # fmt: skip
+    runs = sandbox()
+    rows = [
+        [label, num(n["sessions_out"], 0), paid(n["payoff"]), paid(n["without_march_2020"], False), pct(n["after_3x"]["mean"]), f"{pct(n['at_10_vol']['mean'])} ({num(n['at_10_vol']['t'])})", f"{num(n['sharpe_held'], 2)} / {num(n['sharpe_with_rule'], 2)}"]
+        for label, n in (("**the rule as recorded**", old), *((label, runs[name]) for name, label in CHANGED))
+    ]  # fmt: skip
+    return grid(["what is changed", "sessions out", "payoff a trip (paid)", "without March 2020", "after 3x cost", "at 10% volatility (t)", "Sharpe held / with the rule"], rows)  # fmt: skip
 
 
 def table_jumps() -> str:
@@ -552,17 +582,18 @@ TABLES: Dict[str, Callable[[], str]] = {
     "states": table_states,
     "holdings": table_holdings,
     "scope": table_scope,
+    "tried": table_tried,
     "jumps": table_jumps,
     "vol_10": lambda: table_scale("vol_10"),
     "maxdd_10": lambda: table_scale("maxdd_10"),
 }
 
 
-def fill(text: str) -> str:
-    for key, make in TABLES.items():
+def fill(text: str, tables: Dict[str, Callable[[], str]] = TABLES) -> str:
+    for key, make in tables.items():
         spot = re.compile(rf"(<!-- table:{key} -->\n).*?(<!-- /table -->)", re.S)
         if not spot.search(text):
-            raise ValueError(f"eda.md has no place for table {key}")
+            raise ValueError(f"the text has no place for table {key}")
         table = make()
         text = spot.sub(lambda m: f"{m[1]}\n{table}\n\n{m[2]}", text)
     return text
@@ -730,27 +761,53 @@ WORDS = {
         "any": "after any day",
         "path_x": "trading sessions after the alarm",
         "path_y": "change of the 10-year yield,<br>in normal months' moves",
-        "fed_x": "change of the 3-month bill in the 63 sessions after the alarm, points",
+        "fed_x": "3-month bill 63 sessions later, points",
         "fed_y": "payoff of stepping out,<br>at 10% volatility",
         "fed_tip": "alarm {alarm}<br>3-month bill %{{x:+.2f}} points<br>stepping out paid %{{y:+.1f}}%",
-        "fed_title": "{era}<br>the Fed followed {n} of {of}",
+        "fed_title": "{era}<br>Fed: {n} of {of}",
         "follow": "+0.25",
         "mean": "mean {}",
         "date": "%-d %b %Y",
+        "choices": (
+            "the rule: all seven bond funds",
+            "only Treasuries",
+            "only TIPS",
+            "only credit",
+            "the whole book",
+            "signal: the ordinary yield",
+            "window: 10 sessions",
+            "window: 42 sessions",
+            "back after 21 sessions",
+        ),
+        "choices_x": "average payoff of a trip at 10% volatility",
+        "choices_tip": "{label}<br>average %{{x:+.2f}}%<br>two standard errors either way: {low} to {high}",
     },
     "zh": {
         "eras": dict(zip(ERAS, ("1963–1989 年", "1990–2002 年", "2012–2021 年"))),
         "alarm": "报警之后",
         "any": "任意一天之后",
         "path_x": "报警后第几个交易日",
-        "path_y": "10 年期收益率的变化<br>（1 = 平常一个月的波动）",
-        "fed_x": "报警后 63 个交易日里，3 个月国库券利率的变化（百分点）",
+        "path_y": "10 年期利率的变化<br>（1 = 平常一个月的波动）",
+        "fed_x": "国库券利率后来变了多少（百分点）",
         "fed_y": "退出一次的盈亏<br>（波动调到 10%）",
         "fed_tip": "{alarm} 报警<br>短端利率 %{{x:+.2f}} 个百分点<br>退出这一次 %{{y:+.1f}}%",
-        "fed_title": "{era}<br>{of} 次里 {n} 次美联储跟着加息",
+        "fed_title": "{era}<br>跟了 {n}/{of}",
         "follow": "+0.25",
         "mean": "平均 {}",
         "date": "%Y-%m-%d",
+        "choices": (
+            "原规则：七只债券基金",
+            "只卖国债",
+            "只卖通胀债",
+            "只卖信用债",
+            "整本底仓都卖",
+            "信号换成名义利率",
+            "窗口 10 个交易日",
+            "窗口 42 个交易日",
+            "固定 21 个交易日后买回",
+        ),
+        "choices_x": "退出一次的平均盈亏（波动调到 10%）",
+        "choices_tip": "{label}<br>平均 %{{x:+.2f}}%<br>左右各两个标准误：{low} 到 {high}",
     },
 }
 
@@ -824,10 +881,14 @@ def chart_fed(lang: str = "en") -> go.Figure:
             ("followed", (0.25, edges[1]), "right"),
         ):
             mean = fed[era]["payoff"][side]["mean"] * 100
+            both = [cell["mean"] * 100 for cell in fed[era]["payoff"].values()]
+            # two lines close together: the label of the higher one above it, of the lower one below
+            above = anchor == "left" if max(both) - min(both) > 2 else mean == max(both)
             fig.add_shape(type="line", x0=x0, x1=x1, y0=mean, y1=mean, line=dict(color=INK, width=1.4), row=1, col=col)  # fmt: skip
             fig.add_annotation(
                 x=x0 if anchor == "left" else x1, y=mean, text=say["mean"].format(num(mean, 1, True) + "%"), showarrow=False,
-                xanchor=anchor, yanchor="bottom" if anchor == "left" else "top", font=dict(size=11, color=INK), row=1, col=col,
+                xanchor=anchor, yanchor="bottom" if above else "top", font=dict(size=11, color=INK),
+                bgcolor="rgba(255,255,255,0.8)", borderpad=0, row=1, col=col,
             )  # fmt: skip
     fig.add_annotation(
         x=0.25, y=1, xref="x", yref="y domain", text=f" {say['follow']}", showarrow=False, xanchor="left", yanchor="top",
@@ -843,6 +904,37 @@ def chart_fed(lang: str = "en") -> go.Figure:
     fig.update_xaxes(title=say["fed_x"], row=1, col=2)
     for note in fig.layout.annotations[:3]:
         note.update(font=dict(size=12, color=INK))
+    return fig
+
+
+def chart_choices(lang: str = "en") -> go.Figure:
+    """Would another choice have paid? One dot per choice, all at 10% volatility, with two standard errors either way."""
+    say, what, runs = WORDS[lang], review()["scope"]["what"], sandbox()
+    tests = [what[k]["at_10_vol"] for k in ("all bonds", "Treasuries", "TIPS", "credit")]  # fmt: skip
+    tests += [runs[k]["at_10_vol"] for k in ("whole_book", *(name for name, _ in CHANGED))]  # fmt: skip
+    mean = [t["mean"] * 100 for t in tests]
+    width = [abs(2 * m / t["t"]) for m, t in zip(mean, tests)]
+    labels = list(say["choices"])
+    tips = [
+        say["choices_tip"].format(label=label, low=num(m - w, 1, True) + "%", high=num(m + w, 1, True) + "%") + "<extra></extra>"
+        for label, m, w in zip(labels, mean, width)
+    ]  # fmt: skip
+    fig = go.Figure(
+        go.Scatter(
+            x=[round(m, 2) for m in mean], y=labels, mode="markers", showlegend=False, hovertemplate=tips,
+            marker=dict(size=11, color=[BLACK] + [BLUE] * (len(labels) - 1)),
+            error_x=dict(type="data", array=[round(w, 2) for w in width], color="#9ca3af", thickness=1.6, width=0),
+        )
+    )  # fmt: skip
+    for label, m in zip(labels, mean):
+        fig.add_annotation(x=m, y=label, text=num(m, 2, True) + "%", showarrow=False, yshift=13, font=dict(size=11, color=INK))  # fmt: skip
+    fig.add_vline(x=0, line=dict(color="#6b7280", width=1.2))
+    for y in (3.5, 4.5):
+        fig.add_hline(y=y, line=dict(color=GRID, width=1))
+    ticks = [-3, -2, -1, 0, 1]
+    fig.update_layout(base_layout(430, margin={"l": 190, "r": 20, "t": 16, "b": 48}))
+    fig.update_yaxes(autorange="reversed", showgrid=False, zeroline=False, automargin=False)  # fmt: skip
+    fig.update_xaxes(title=say["choices_x"], gridcolor=GRID, zeroline=False, tickvals=ticks, ticktext=["0" if v == 0 else num(v, 0, True) + "%" for v in ticks])  # fmt: skip
     return fig
 
 
@@ -1021,6 +1113,7 @@ CHARTS: Dict[str, Callable[[], go.Figure]] = {
     "trips": chart_trips,
     "path": chart_path,
     "fed": chart_fed,
+    "choices": chart_choices,
     "positions": chart_positions,
     "alarms_real": lambda: chart_alarms(
         "real",
@@ -1092,14 +1185,33 @@ def _formula(latex: str) -> str:
     return f'<span class="formula" role="img" aria-label="{html.escape(latex, quote=True)}">{svg}</span>'
 
 
+def plain(fig: go.Figure) -> dict:
+    """A figure as Plotly's own JSON, without the template."""
+    chart = json.loads(fig.to_json())
+    chart["layout"].pop("template", None)
+    return chart
+
+
 def build(text: str) -> str:
-    """``eda.md`` as one self-contained page: no network, charts drawn when they come into view."""
-    charts: Dict[str, dict] = {
-        name: json.loads(make().to_json()) for name, make in CHARTS.items()
-    }
-    for chart in charts.values():
-        chart["layout"].pop("template", None)
-    groups = trip_groups()
+    """``eda.md`` as one page."""
+    here = re.search(r"The same text with hover.*?browser\)\.", text, re.S)[0]
+    text = text.replace(here, "Drag on a chart to zoom, double-click to go back.")
+    charts = {name: plain(make()) for name, make in CHARTS.items()}
+    return page(text, charts, trip_groups(), "report", BLOB)
+
+
+def page(
+    text: str,
+    charts: Dict[str, dict],
+    groups: Dict[str, dict],
+    pictures: str,
+    base: str,
+    lang: str = "en",
+    library: str = "",
+) -> str:
+    """A Markdown report as one self-contained page: no network, every picture in ``pictures/`` replaced by the chart
+    or the trip it was photographed from, drawn when it comes into view. ``library`` is script that runs with Plotly.
+    """
 
     def interactive(match: re.Match) -> str:
         name = match["name"]
@@ -1120,16 +1232,14 @@ def build(text: str) -> str:
         row = f'<div class="stops">{buttons}</div>' if buttons else ""
         return f'<figure><figcaption>{match["alt"]}</figcaption><div class="plot" data-chart="{name}"></div>{row}</figure>'
 
-    here = re.search(r"The same text with hover.*?browser\)\.", text, re.S)[0]
-    text = text.replace(here, "Drag on a chart to zoom, double-click to go back.")
     body = mistune.create_markdown(
         escape=False, plugins=["table", "math", "strikethrough"]
     )(text)
     body = re.sub(
-        r'href="(?!https?:|#)([^"]+)"', lambda m: f'href="{urljoin(BLOB, m[1])}"', body
+        r'href="(?!https?:|#)([^"]+)"', lambda m: f'href="{urljoin(base, m[1])}"', body
     )
     body = re.sub(
-        r'<p><img src="report/(?P<name>\w+)\.png" alt="(?P<alt>[^"]*)"\s*/?></p>',
+        rf'<p><img src="{pictures}/(?P<name>\w+)\.png" alt="(?P<alt>[^"]*)"\s*/?></p>',
         interactive,
         body,
     )
@@ -1150,25 +1260,25 @@ def build(text: str) -> str:
     )
     if "<img" in body or 'class="math"' in body or "$" in re.sub(r"<[^>]+>", "", body):
         raise ValueError(
-            "a picture or a formula of eda.md was not turned into its interactive form"
+            "a picture or a formula was not turned into its interactive form"
         )
-    missing = {*CHARTS, *TRIPS} - set(re.findall(r'data-(?:chart|trip)="(\w+)"', body))
+    missing = {*charts, *groups} - set(re.findall(r'data-(?:chart|trip)="(\w+)"', body))
     if missing:
-        raise ValueError(f"eda.md does not show {', '.join(sorted(missing))}")
+        raise ValueError(f"the text does not show {', '.join(sorted(missing))}")
     title = re.search(r"^# (.+)$", text, re.M)[1]
     figures = packed(
         json.dumps({"charts": charts, "groups": groups}, separators=(",", ":"))
     )
     style, script = ((REVIEW / f"page.{kind}").read_text() for kind in ("css", "js"))
     return (
-        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>{html.escape(title)}</title><style>{style}{STYLE}</style></head><body><main>{body}</main>"
-        f'<script>const FIGURES="{figures}";const PLOTLY="{packed(get_plotlyjs())}";{script}{BUTTONS}</script></body></html>\n'
+        f'<script>const FIGURES="{figures}";const PLOTLY="{packed(get_plotlyjs() + library)}";{script}{BUTTONS}</script></body></html>\n'
     )
 
 
-def take_pictures(page: Path) -> None:
+def take_pictures(page: Path, out: Path, charts: Sequence[str], trips: Sequence[str]) -> None:  # fmt: skip
     """The charts as PNG, photographed from the page itself."""
     from playwright.sync_api import sync_playwright
 
@@ -1180,13 +1290,13 @@ def take_pictures(page: Path) -> None:
             viewport={"width": 980, "height": 900}, device_scale_factor=2
         )
         tab.goto(page.as_uri())
-        for name in CHARTS:
+        for name in charts:
             spot = tab.locator(f'.plot[data-chart="{name}"]')
             spot.scroll_into_view_if_needed()
             tab.wait_for_selector(f'.plot[data-chart="{name}"][data-drawn="1"]')
             tab.wait_for_timeout(300)
-            spot.screenshot(path=str(OUT / f"{name}.png"))
-        for name in TRIPS:
+            spot.screenshot(path=str(out / f"{name}.png"))
+        for name in trips:
             spot = tab.locator(f'.trip[data-trip="{name}"]')
             spot.scroll_into_view_if_needed()
             for n in range(spot.locator(".plot").count()):
@@ -1194,7 +1304,7 @@ def take_pictures(page: Path) -> None:
                     f'.plot[data-group="{name}"][data-n="{n}"][data-drawn="1"]'
                 )
             tab.wait_for_timeout(300)
-            spot.locator(".grid").screenshot(path=str(OUT / f"{name}.png"))
+            spot.locator(".grid").screenshot(path=str(out / f"{name}.png"))
         browser.close()
 
 
@@ -1213,7 +1323,7 @@ def main() -> int:
     # the drawn formulas leave spaces at line ends, which the repo's whitespace hook would strip later
     page.write_text(re.sub(r"[ \t]+\n", "\n", build(text)), encoding="utf-8")
     if args.pictures:
-        take_pictures(page)
+        take_pictures(page, OUT, list(CHARTS), list(TRIPS))
     print(f"{page.relative_to(HERE)}: {page.stat().st_size / 1024:,.0f} KB")
     return 0
 

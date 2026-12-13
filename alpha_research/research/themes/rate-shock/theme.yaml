@@ -3,11 +3,12 @@
 # the first one, a dash for cash, is theme stress-gate. Also the flat stretch of 2014 to 2016.
 # Episode review: knowledge/studies/2026-12-13_rate_shock_episodes/ (2026-12-13, no screen, no trial).
 # IDEA-092: the EDA ran on 2026-12-13 on the owner's go (都跑), no trial; closed by the lead the same day (DX54):
-# knowledge/studies/2026-12-13_eda_real_yield_gate/eda.md, section 8. The theme stays open until its close memo.
-# Check: python -m alpha_research.lead deliverable IDEA-092 --level eda
+# knowledge/studies/2026-12-13_eda_real_yield_gate/eda.md, section 8. Failure review: section 9 there.
+# Closed 2026-12-13: close_memo.md (English), share_report.md (Chinese, for the owner), figures/ (its charts).
+# Check: python -m alpha_research.lead deliverable --theme rate-shock --level final
 theme: rate-shock
 researcher: event-flows
 opened: 2026-12-12
-status: open  # open | closed
-outcome: ""  # proposal | closed, set with the final deliverable
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable
 cards: [IDEA-092]
