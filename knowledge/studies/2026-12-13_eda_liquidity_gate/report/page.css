@@ -32,6 +32,7 @@ table.alarms{font-size:13px}
 table.alarms td.n,table.alarms th.n{padding-left:11px}
 table.alarms th.n{min-width:62px}
 table.alarms td:nth-child(-n+2){white-space:nowrap;font-variant-numeric:tabular-nums}
+table.alarms td:nth-child(4),table.alarms th:nth-child(4),table.source td:nth-child(3){white-space:nowrap}
 table.source{min-width:640px}
 table:not(.looks):not(.source):not(.alarms) td:first-child{white-space:nowrap}
 table.looks th.n{min-width:66px}
@@ -77,3 +78,14 @@ table.chain td[data-head]::before,table.source td[data-head]:not(:first-child)::
 table.source td:first-child{font-weight:600}
 table.chain td:empty,table.source td:empty{display:none}
 }
+.num{font-size:14px;margin:20px 0 4px;color:var(--ink)}
+.num b{margin-right:.7em;color:#1b63b5;white-space:nowrap}
+.num+.scroll{margin-top:4px}
+.toc{border:1px solid var(--line);padding:12px 16px;margin:22px 0;font-size:14px;line-height:1.5}
+.toc>b{display:block;margin-bottom:4px}
+.toc div{padding:2px 0;break-inside:avoid}
+.toc div>a{color:var(--ink);text-decoration:none}
+.toc div>a:hover{text-decoration:underline}
+.toc span{color:var(--ink2)}
+a[href^="#n-"]{white-space:nowrap}
+@media (min-width:760px){.toc{columns:2;column-gap:36px}.toc>b{column-span:all}}

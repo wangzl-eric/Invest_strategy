@@ -132,11 +132,11 @@ function stretch() {
     yaxis5: {...axis(4), range: [-0.5, gates.length + 0.6], tickvals: gates.map((_, i) => gates.length - i), ticktext: gates.map(([, name]) => name), tickfont: {size: 11, color: '#191919'}},
     shapes, annotations: [
       note(t.on, alarm ? '收盘报警' : '第一天', 'right'), note(t.back, alarm ? '收盘后买回' : '最低收盘', 'left'),
-      head(0, `含分红的价格，${alarm ? '报警日' : '第一天'} = 100`), head(1, `各类资产让替身组合赚或亏了多少，从${alarm ? '退出' : '第一天'}算起`),
-      head(2, 'VIX ÷ VIX3M，到 1 就是倒挂'), head(3, '读数：以往有多大比例的日子更平静'), head(4, '每条规则空仓的日子'),
+      head(0, `A　含分红的价格，${alarm ? '报警日' : '第一天'} = 100`), head(1, `B　各类资产让替身组合赚或亏了多少，从${alarm ? '退出' : '第一天'}算起`),
+      head(2, 'C　VIX ÷ VIX3M，到 1 就是倒挂'), head(3, 'D　读数：以往有多大比例的日子更平静'), head(4, 'E　每条规则空仓的日子'),
     ],
   }, config);
-  $('case-title').textContent = `${t.news}：${x[0]} 到 ${x.at(-1)}，${len} 个日历日，${dots} 个交易日，每条线 ${dots} 个点${missing ? `，交易日缺 ${missing} 个值` : ''}`;
+  $('case-title').textContent = `图 ${VIEW}-${t.no}　${t.news}：${x[0]} 到 ${x.at(-1)}，${len} 个日历日，${dots} 个交易日，每条线 ${dots} 个点${missing ? `，交易日缺 ${missing} 个值` : ''}`;
   if (!alarm) {
     $('case-text').textContent = t.note;
     $('case-table').innerHTML = '';
@@ -154,7 +154,7 @@ function stretch() {
 
 function fill_cases(n) {
   const group = $('which').value, select = $('case');
-  select.replaceChildren(...CASES[group].map((t, i) => new Option(group === 'squeeze' ? `${t.on}　${t.news}` : `${t.on}　${t.kind} ${signed(t.paid.whole)}　${t.news}`, i)));
+  select.replaceChildren(...CASES[group].map((t, i) => new Option(`${VIEW}-${t.no}　${t.on}　${group === 'squeeze' ? '' : `${t.kind} ${signed(t.paid.whole)}　`}${t.news}`, i)));
   select.value = n ?? 0;
   stretch();
 }
@@ -183,6 +183,20 @@ async function start() {
     });
   }
   fill_cases(CASES.pair.length - 1);
+  for (const a of document.querySelectorAll('a[data-case]')) {  // a number in the tables opens that chart
+    a.addEventListener('click', () => {
+      const [group, n] = a.dataset.case.split(':');
+      $('which').value = group;
+      fill_cases(+n);
+    });
+  }
+  const unfold = () => {  // a link may point into a closed block
+    const el = location.hash && $(decodeURIComponent(location.hash.slice(1)));
+    if (!el) return;
+    for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    el.scrollIntoView();
+  };
+  addEventListener('hashchange', unfold);
   signs();
   $('signs').on('plotly_relayout', () => {
     if ($('signs').data[0].connectgaps !== wide()) Plotly.restyle('signs', {connectgaps: wide()});
@@ -196,6 +210,7 @@ async function start() {
   }
   let wait;
   addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(stretch, 200); });
+  unfold();
   document.body.dataset.ready = 'yes';
 }
 start().catch(e => {

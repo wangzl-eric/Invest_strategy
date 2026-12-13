@@ -757,10 +757,19 @@ def daily(ctx) -> dict:
     }
 
 
+def window_numbers(scopes: dict) -> dict[str, int]:
+    """The day-by-day windows are numbered 01, 02, ... through all rules: where each rule's numbers begin."""
+    res, n = {}, 1
+    for g in GATES:
+        res[g], n = n, n + len(scopes["rules"][g]["exits"])
+    return {**res, "squeeze": n}
+
+
 def cases(scopes: dict, looks: dict, squeezes: list) -> dict:
     """The stretches the day-by-day chart can show: every recorded exit of each rule, and the four squeezes. Percentages
     are rounded here as they are printed, so that the viewer and the tables cannot differ in the last digit.
     """
+    first = window_numbers(scopes)
 
     def rounded(v: float, n: int = 1) -> float:
         return float(f"{100 * v:.{n}f}")
@@ -770,6 +779,7 @@ def cases(scopes: dict, looks: dict, squeezes: list) -> dict:
         recorded = {a["on"]: a for a in looks["gates"][g]["alarms"]}
         res[g] = [
             {
+                "no": f"{first[g] + i:02d}",
                 **{k: x[k] for k in ("on", "back", "sessions", "to_low")},
                 "kind": KIND[x["kind"]][0],
                 "news": NEWS[x["on"]],
@@ -782,16 +792,17 @@ def cases(scopes: dict, looks: dict, squeezes: list) -> dict:
                     for b in ("core_after_3x_cost", "trend_after_3x_cost")
                 ],
             }
-            for x in scopes["rules"][g]["exits"]
+            for i, x in enumerate(scopes["rules"][g]["exits"])
         ]  # fmt: skip
     res["squeeze"] = [
         {
+            "no": f"{first['squeeze'] + i:02d}",
             "on": q["first"],
             "back": q["low"],
             "news": SQUEEZE[q["first"]][0],
             "note": SQUEEZE[q["first"]][1],
         }
-        for q in squeezes
+        for i, q in enumerate(squeezes)
     ]
     return res
 
@@ -886,14 +897,16 @@ def compare_table(scopes: dict) -> str:
 
 
 def cases_table(scopes: dict, looks: dict, rule: str) -> str:
-    """Every exit of one rule, with what it did to the mix, to the four funds and to the two recorded books."""
+    """Every exit of one rule, with what it did to the mix, to the four funds and to the two recorded books. The first
+    column is the number of its day-by-day chart and opens it."""
     recorded = {a["on"]: a for a in looks["gates"][rule]["alarms"]}
-    rows = []
-    for x in scopes["rules"][rule]["exits"]:
+    rows, first = [], window_numbers(scopes)[rule]
+    for i, x in enumerate(scopes["rules"][rule]["exits"]):
         r = recorded[x["on"]]
         kind = KIND[x["kind"]][0]
         rows.append(
             [
+                f'<a href="#n-day_by_day" data-case="{rule}:{i}">[[#day_by_day]]-{first + i:02d}</a>',
                 x["on"], NEWS[x["on"]], f"<b>{kind}</b>" if x["kind"] == "in time" else kind, str(x["sessions"]),
                 f"{abs(100 * x['behind']):.1f}%", f"{abs(100 * x['fell']):.1f}%", str(x["to_low"]), f"{100 * x['rose']:.1f}%",
                 f"<b>{pc(x['paid']['whole'])}</b>", pc(x["paid"]["credit_tips"]),
@@ -901,9 +914,9 @@ def cases_table(scopes: dict, looks: dict, rule: str) -> str:
             ]
         )  # fmt: skip
     head = [
-        "收盘报警", "当时的新闻", "报警", "在外几天", "离高点", "又跌", "几天见底", "反弹", "整本", "四只基金", "核心底仓", "趋势底仓",
+        "图", "收盘报警", "当时的新闻", "报警", "在外几天", "离高点", "又跌", "几天见底", "反弹", "整本", "四只基金", "核心底仓", "趋势底仓",
     ]  # fmt: skip
-    return table(head, rows, left=3, cls="alarms")
+    return table(head, rows, left=4, cls="alarms")
 
 
 # --------------------------------------------------------------------------------- tables: the rest of the study
@@ -1295,6 +1308,48 @@ def read(name: str):
     return json.loads((HERE / name).read_text())
 
 
+def numbered(page: str) -> tuple[str, dict[str, int]]:
+    """Number the sections, the charts and the tables in the order of the page, write the contents box, and turn the
+    marks of the template into links. [[图 key|name]] and [[表 key|name]] stand above a chart or a table, [[key]] points
+    to it from the text, [[#key]] is its bare number.
+    """
+    count, numbers, rows = {"图": 0, "表": 0}, {}, [["开头", "top", []]]
+
+    def mark(m: re.Match) -> str:
+        if m["title"]:
+            rows.append([f"{len(rows)}. {m['title']}", f"s{len(rows)}", []])
+            return f'<h2 id="{rows[-1][1]}">{rows[-1][0]}</h2>'
+        key, kind = m["key"], m["kind"]
+        assert key not in numbers, key
+        count[kind] += 1
+        numbers[key] = (kind, count[kind])
+        rows[-1][2].append(key)
+        return f'<p class="num" id="n-{key}"><b>{kind} {count[kind]}</b>{m["name"]}</p>'
+
+    page = re.sub(
+        r"<h2>(?P<title>.*?)</h2>|\[\[(?P<kind>[图表]) (?P<key>\w+)\|(?P<name>.*?)\]\]",
+        mark,
+        page,
+    )
+    link = (
+        lambda k: f'<a href="#n-{k}">{numbers[k][0]} {numbers[k][1]}</a>'
+    )  # noqa: E731
+    toc = "".join(
+        f'<div><a href="#{i}">{name}</a>{"　" if keys else ""}<span>{"、".join(link(k) for k in keys)}</span></div>'
+        for name, i, keys in rows
+    )
+    page = page.replace("{{TOC}}", f'<nav class="toc"><b>目录，图和表都有编号</b>{toc}</nav>')
+    page = re.sub(r"\[\[#(\w+)\]\]", lambda m: str(numbers[m[1]][1]), page)
+    page = re.sub(r"\[\[(\w+)\]\]", lambda m: link(m[1]), page)
+    # every chart and table has its number; the small table under the day-by-day chart belongs to that chart
+    assert (
+        "[[" not in page
+        and len(re.findall(r'class="plot"|<table|id="\w+-table"', page))
+        == sum(count.values()) + 1
+    )
+    return page, {k: n for k, (_, n) in numbers.items()}
+
+
 def build() -> None:
     from plotly.offline import get_plotlyjs
 
@@ -1363,10 +1418,14 @@ def build() -> None:
         "PLOTLY": base64.b64encode(gzip.compress(get_plotlyjs().encode(), 9, mtime=0)).decode(),
     }  # fmt: skip
     template = (OUT / "template.html").read_text()
-    used = set(re.findall(r"{{(\w+)}}", template))
+    used = set(re.findall(r"{{(\w+)}}", template)) - {"TOC", "VIEW"}
     assert used <= set(fill), used - set(fill)
     print("not used by the template:", sorted(set(fill) - used))
-    page = re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], template)
+    body, script = template.split("<script>")
+    body = re.sub(r"{{(\w+)}}", lambda m: fill.get(m[1], m[0]), body)
+    body, numbers = numbered(body)
+    fill["VIEW"] = str(numbers["day_by_day"])
+    page = body + "<script>" + re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], script)
     (OUT / "index.html").write_text(page)
     print("report/index.html", f"{(OUT / 'index.html').stat().st_size / 1024:,.0f} KB")
     print(json.dumps({k: v for k, v in fill.items() if k.islower()}, indent=1, ensure_ascii=False))  # fmt: skip

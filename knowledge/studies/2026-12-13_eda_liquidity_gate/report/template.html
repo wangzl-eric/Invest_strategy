@@ -7,14 +7,16 @@
 <style>{{CSS}}</style>
 </head>
 <body>
-<main>
+<main id="top">
 <h1>换个保护范围救不了这道闸门：毛病在报警，不在保护谁</h1>
 <p class="meta">IDEA-093 的失败复盘，也回答 IDEA-089 留下的问题。2026 年 12 月 13 日晚更新，数据到 2021 年底。没有跑试验，也没有带闸门的回测曲线。</p>
 
-<p class="answer">IDEA-089 只护四只债券基金，没说清为什么是这四只，也没和别的范围比过。这一页把比较补上：同样的报警，分别只护整本底仓、五类资产里的一类、或者那四只基金。三条规则、七种范围，一共 {{cells}} 格。<b>去掉 2008 年秋和 2020 年 3 月两次真事件，{{cells_lose}} 格平均每次退出都亏钱。</b>换范围只改变亏多少。</p>
-<p class="answer"><b>为什么是这四只？数据支持三只，不支持第四只。</b>信用债 LQD、HYG、EMB 平时占组合波动的 {{credit_risk}}，两次真事件里却占了亏损的 {{credit_2008}} 和 {{credit_2020}}。TIP 的亏损没有超过它平时的份额。而且这个理由是现在才看出来的，当初选它们时没有比过。</p>
-<p class="answer"><b>没过的是最后一环：报警之后，市场没有接着跌。</b>真事件以外，“VIX 加美元”退出了 {{pair_outside}} 次，通常 {{false_low}} 个交易日就见底，闸门却在外面待了 {{false_out}} 天，把反弹让掉了。所以我不建议再换范围或者调阈值。该换的是办法：不等报警，平时就按出事时会亏多少来定仓位。</p>
+<p class="answer">IDEA-089 只护四只债券基金，没说清为什么是这四只，也没和别的范围比过。这一页把比较补上：同样的报警，分别只护整本底仓、五类资产里的一类、或者那四只基金。三条规则、七种范围，一共 {{cells}} 格。<b>去掉 2008 年秋和 2020 年 3 月两次真事件，{{cells_lose}} 格平均每次退出都亏钱</b>（[[alarms]]、[[scope]]）。换范围只改变亏多少。</p>
+<p class="answer"><b>为什么是这四只？数据支持三只，不支持第四只。</b>信用债 LQD、HYG、EMB 平时占组合波动的 {{credit_risk}}，两次真事件里却占了亏损的 {{credit_2008}} 和 {{credit_2020}}。TIP 的亏损没有超过它平时的份额（[[why]]、[[class]]）。而且这个理由是现在才看出来的，当初选它们时没有比过。</p>
+<p class="answer"><b>没过的是最后一环：报警之后，市场没有接着跌。</b>真事件以外，“VIX 加美元”退出了 {{pair_outside}} 次，通常 {{false_low}} 个交易日就见底，闸门却在外面待了 {{false_out}} 天，把反弹让掉了（[[paths]]，逐次的在 [[day_by_day]]）。所以我不建议再换范围或者调阈值。该换的是办法：不等报警，平时就按出事时会亏多少来定仓位（[[next]]）。</p>
 <p>把握有多大：次数和赚亏是按事先定好的规则一次一次算出来的。不过“VIX 加美元”的结论只靠 {{pair_outside}} 次退出，“五个信号”只有 {{five_outside}} 次，信用债那条只靠两次真事件。两次能说明亏在哪里，说明不了下一次还会亏在那里。</p>
+
+{{TOC}}
 
 <div class="facts">
 <div><b>{{cells}} 格，{{cells_lose}} 格亏</b><span>三条规则乘七种保护范围，真事件以外平均每次退出的结果。成本只算一倍时，也是 {{cells_lose_1x}} 格亏。</span></div>
@@ -26,6 +28,7 @@
 </div>
 
 <h3>每个数字是什么时候、怎么来的</h3>
+[[表 source|每个数字的来历]]
 <div class="scroll"><table class="source"><thead><tr><th>是什么</th><th>怎么来的</th><th>哪天做的</th><th>数据到</th></tr></thead><tbody>
 <tr><td>按保护范围拆开的退出、每只基金亏多少、逐次复盘</td><td>把已经记账的退出按资产拆开。没有新规则，没有新阈值，信号账本不加行</td><td>2026-12-13 晚</td><td>2021-12-31</td></tr>
 <tr><td>每次退出的赚亏，和两个记录在案的统计量</td><td>两次计数的查看（信号账本第 {{pair_row}}、{{five_row}} 行），经研究主管同意各跑一次</td><td>2026-12-13 16:47</td><td>2021-12-31</td></tr>
@@ -59,18 +62,20 @@
 <label><input type="radio" name="alarms" value="credit">信用债</label>
 <label><input type="radio" name="alarms" value="commodities">商品</label>
 </fieldset>
-<figure><div class="plot" id="alarms"></div><figcaption>每个点是一次退出，从上到下是三条规则。高度是退出比不退出多赚或少赚多少，占整本替身组合的百分比，三倍成本。粉色的底是两次真事件，虚线是两次短的抢现金。七种范围用同一把尺子，切换时可以直接比高低。点住一个点，看日期和当时的新闻。</figcaption></figure>
+<figure>[[图 alarms|每次退出赚了还是亏了，按保护范围切换]]<div class="plot" id="alarms"></div><figcaption>每个点是一次退出，从上到下是三条规则。高度是退出比不退出多赚或少赚多少，占整本替身组合的百分比，三倍成本。粉色的底是两次真事件，虚线是两次短的抢现金。七种范围用同一把尺子，切换时可以直接比高低。点住一个点，看日期和当时的新闻。</figcaption></figure>
+[[表 scope|三条规则、七种保护范围]]
 {{SCOPE_TABLE}}
 <p class="note">“四只基金”就是 IDEA-089 护的 LQD、HYG、EMB、TIP，在替身组合里正好等于信用债加 TIPS，所以这两个范围是同一列。百分比都以整本为 100%，只护一类时数字自然小，要看的是正负号，和最后两行。“隔几年来一次才回本”是一次真事件平均赔回的，除以平常年份一年花的。</p>
-<p><b>怎么读：</b>闸门像保险。平常年份花的是保费，真事件里赔回来的是赔付。2008 到 2021 年的 13.6 年里有两次真事件，平均 6.8 年一次。</p>
+<p><b>[[scope]] 怎么读：</b>闸门像保险。平常年份花的是保费，真事件里赔回来的是赔付。2008 到 2021 年的 13.6 年里有两次真事件，平均 6.8 年一次。</p>
 <ul>
 <li><b>没有一种范围让平时的报警变成赚钱的。</b>{{cells_lose}} 格全是负的。“VIX 加美元”护整本，平均每次 {{pair_whole_exit}}，{{pair_outside}} 次里赚 {{pair_whole_gained}} 次。只护四只基金，{{pair_four_exit}}，也是赚 {{pair_four_gained}} 次。</li>
 <li><b>护得窄一点确实更省，主要是因为不卖国债。</b>报警时只卖国债，“VIX 加美元”和“只看 VIX”全部加起来是 {{pair_treasuries_all}} 和 {{vix_treasuries_all}}，连真事件里都在亏，因为那时国债在涨。</li>
 <li><b>只护四只基金，回头看大约打平。</b>“VIX 加美元”要每 {{pair_four_even}}来一次真事件才回本，实际 6.8 年一次，全部加起来 {{pair_four_all}}，摊到一年大约 0.2%。可是那两次我们事先就知道。放到两本已记录的底仓上也没赚到钱：核心底仓 {{core_four_all}}，趋势底仓 {{trend_four_all}}。</li>
 <li><b>“五个信号”看着最好，其实最说明不了问题。</b>它在真事件以外只响过 {{five_outside}} 次，两次都错。五个信号又是我知道 2008 和 2020 之后挑的。</li>
 </ul>
-<p class="note">以后谁拿这张表挑一个范围再做测试，那是从七种里挑出来的，七次都要算进试验次数。报警时只卖一半，等于每个数字正好减半，没有一个会变号。</p>
+<p class="note">以后谁拿 [[scope]] 挑一个范围再做测试，那是从七种里挑出来的，七次都要算进试验次数。报警时只卖一半，等于每个数字正好减半，没有一个会变号。</p>
 <details><summary>放到两本已记录的底仓上</summary>
+[[表 books|同样的退出，放到两本已记录的底仓上]]
 {{BOOKS_TABLE}}
 <p class="note">两本底仓都是一倍仓位，一年波动约 3%，所以数字比替身组合小。核心底仓的权重从 2012 年 2 月开始，只经历过 2020 年那一次真事件。</p>
 </details>
@@ -78,7 +83,8 @@
 <h2>为什么是这四只基金</h2>
 <p>IDEA-089 的理由是一个故事：它们平时安静，抢现金时大家先卖它们。当时没有拿数据和别的资产比。现在比一下。</p>
 <p>按风险平摊的底仓有个特点：<b>平时越安静的基金，分到的钱越多。</b>雷曼倒下前，EMB 一年只波动 {{emb_vol}}，SPY 是 {{spy_vol}}，所以组合里 EMB 的钱是 SPY 的 {{emb_money}} 倍。之后 EMB 跌了 {{emb_fell}}，SPY 跌了 {{spy_fell}}。所以该比的是：跌幅是它自己一年波动的几倍。</p>
-<figure><div class="plot" id="why"></div><figcaption>从抢现金第一天到替身组合最低的那天。波动用事前 63 个交易日算。粗体是 IDEA-089 的四只。越靠右，按平时波动给它定的仓位就亏得越多。</figcaption></figure>
+<figure>[[图 why|抢现金时，每只基金跌了自己一年波动的几倍]]<div class="plot" id="why"></div><figcaption>从抢现金第一天到替身组合最低的那天。波动用事前 63 个交易日算。粗体是 IDEA-089 的四只。越靠右，按平时波动给它定的仓位就亏得越多。</figcaption></figure>
+[[表 class|五类资产平时占多少波动，抢现金时占多少亏损]]
 {{CLASS_TABLE}}
 <ul>
 <li><b>三只信用债基金：支持。</b>它们跌了自己一年波动的 {{credit_times}} 倍，股票是 {{stock_times}} 倍。</li>
@@ -89,6 +95,7 @@
 <p>所以老实的说法是：护信用债有道理，护这四只没有充分的道理，而且这个道理是事后才有的。就算范围挑对了，这几种报警也护不住它们：只护四只基金，平时每次还是亏掉整本的 {{pair_four_lost}}。</p>
 
 <h2>哪一环没过</h2>
+[[表 chain|这个想法的五个环节，数据各怎么说]]
 <div class="scroll"><table class="chain"><thead><tr><th>环节</th><th>原来怎么想</th><th>数据怎么说</th><th>结果</th></tr></thead><tbody>
 <tr><td>谁在卖</td><td>急着要美元的基金和保证金账户</td><td>抢现金的头十天，四只债券基金的成交额是平时的 2.5 倍，普通日子是 1.15 倍。资产管理机构减了股票期货，却加了国债期货</td><td>大体成立</td></tr>
 <tr><td>压力</td><td>难卖的债跌得比同样久期的国债多</td><td>四次里次次如此。中位数：LQD 多跌 4.7%，HYG 5.2%，EMB 4.7%，TIP 1.6%</td><td>成立</td></tr>
@@ -100,25 +107,26 @@
 <p class="note"><i>t</i> 是差距除以它自己的误差。绝对值不到 2，说明这个差距也可能只是运气。所以我不说“报警后反而赚得更多”，只说“看不到报警后会更差”。IDEA-089 没过的也是这一环：在它自己的尺子上（四只基金等权，成本以前），2020 年 3 月以外的 33 次报警平均每次亏 0.32%，24 次亏钱。</p>
 
 <h2>数据里为什么没过</h2>
-<p>先看一张图。每个点是一次退出。横着看，退出以后整本又跌了多少；竖着看，从最低点到买回反弹了多少。虚线上方的退出亏钱，下方的赚钱。</p>
+<p>先看 [[paths]]。每个点是一次退出。横着看，退出以后整本又跌了多少；竖着看，从最低点到买回反弹了多少。虚线上方的退出亏钱，下方的赚钱。</p>
 <fieldset><legend>规则</legend>
 <label><input type="radio" name="paths" value="pair" checked>VIX 加美元</label>
 <label><input type="radio" name="paths" value="vix">只看 VIX</label>
 <label><input type="radio" name="paths" value="five">五个信号</label>
 </fieldset>
-<figure><div class="plot" id="paths"></div><figcaption>替身组合，每个点一次退出。虚线是不赚不亏，已经算进平均一次的来回成本。</figcaption></figure>
+<figure>[[图 paths|退出以后又跌多少，到买回反弹多少]]<div class="plot" id="paths"></div><figcaption>替身组合，每个点一次退出。虚线是不赚不亏，已经算进平均一次的来回成本。</figcaption></figure>
+[[表 compare|准时的退出和真事件以外的退出，差在哪里]]
 {{COMPARE_TABLE}}
 <p><b>报警响的时候，大部分跌幅已经过去了。</b>真事件以外的 {{pair_outside}} 次，报警那天组合已经比高点低 {{false_behind}}（中位数）。退出以后平均只再跌 {{false_fell}}，然后涨回 {{false_rose}}，再加 {{false_cost}} 的成本，就是平均每次 {{pair_whole_exit}}。{{false_quick}} 次在两个交易日内见底，其中 {{false_never}} 次退出后就没再跌过。</p>
 <p><b>毛病不只在买回太慢。</b>就算每次都正好在最低点买回来（没人做得到），平均每次也只赚 {{best_mean}}，{{pair_outside}} 次里赚 {{best_gained}} 次。真事件里的三次正相反，又跌了 {{hit_fell}}，跌了 {{hit_low}} 个交易日。买回得太快，这三次也就赚不到了。</p>
 <p><b>等几天看清楚再走，也不行。</b>2020 年 2 月 27 日那次退出以后，组合头五个交易日反而涨了 {{week_one}}，看着像又一次误报。到第 {{low_20_on}} 个交易日，它比退出时低了 {{low_20}}。</p>
 
 <h3>报警那天，能不能分出真假</h3>
-<figure><div class="plot" id="strip"></div><figcaption>“VIX 加美元” {{pair_all_alarms}} 次报警当天的读数。蓝点是准时的三次，灰点是误报，为了看清上下错开了一点。</figcaption></figure>
-<p>分不出来，蓝点混在灰点里。最接近的是信用读数，准时的三次是 {{hit_credit}}。可是“只看 VIX”那条规则在 2008-07-07、2010-05-10、2015-08-24 的三次误报，信用读数也有 {{vix_credit}}。我还看了报警前十个交易日的黄金和日元，想知道“连避险资产也被卖”能不能当标志：真事件以外有 {{havens_down}} 次两样都跌，准时的三次里只有 {{hit_havens_down}} 次。也分不开。</p>
+<figure>[[图 strip|报警那天的读数]]<div class="plot" id="strip"></div><figcaption>“VIX 加美元” {{pair_all_alarms}} 次报警当天的读数。蓝点是准时的三次，灰点是误报，为了看清上下错开了一点。</figcaption></figure>
+<p>分不出来，[[strip]] 里蓝点混在灰点里。最接近的是信用读数，准时的三次是 {{hit_credit}}。可是“只看 VIX”那条规则在 2008-07-07、2010-05-10、2015-08-24 的三次误报，信用读数也有 {{vix_credit}}。我还看了报警前十个交易日的黄金和日元，想知道“连避险资产也被卖”能不能当标志：真事件以外有 {{havens_down}} 次两样都跌，准时的三次里只有 {{hit_havens_down}} 次。也分不开。</p>
 <p><b>我的解读：这些信号量的是害怕，不是谁在被迫卖。</b>按当时的新闻归类，真事件以外的 {{pair_outside}} 次里，欧洲债务和政治 {{from_europe}} 次，新兴市场、中国和油价 {{from_emerging}} 次，2008 到 2009 年的美国银行 {{from_banks}} 次，美联储或仓位太挤 {{from_fed}} 次。坏消息一两天就反映完了，没有一群人必须在接下来两周里把东西卖光。真事件里有：2008 年是保证金和货币基金的赎回，2020 年 3 月是债券基金的赎回和对冲基金平仓，一卖就是两三周。美元那一条帮忙有限，也和这个有关：{{pair_outside}} 次里有 {{euro_down}} 次同时是欧元在跌，欧洲出事和全世界缺美元，在美元指数上看起来一样。归类和解读是我做的，没有检验过。</p>
 
 <h3>一次一次看</h3>
-<p>选一条规则，再选一次报警。四次抢现金也在这里。</p>
+<p>选一条规则，再选一次报警。四次抢现金也在这里。每次都有自己的编号，图里五格从上到下是 A 到 E。点 [[cases_pair]] 到 [[cases_vix]] 里的编号，也会跳到这里。</p>
 <div class="steps">
 <select id="which" aria-label="哪一组">
 <option value="pair">VIX 加美元，{{pair_all_alarms}} 次报警</option>
@@ -132,18 +140,22 @@
 <h3 id="case-title"></h3>
 <p id="case-text"></p>
 <div id="case-table"></div>
-<figure><div class="plot" id="day-by-day"></div><figcaption>一个交易日一个点。休市日留在横轴上，是白色的竖条，线在那里断开，不补数。淡红色的底是符合“抢现金”定义的日子。实线是报警的收盘，虚线是买回（第二天开盘成交）。第二格从退出的那个开盘算起，某一天的点是到第二天开盘为止的累计，成本以前。替身组合每天按最新的波动重新定仓，波动一大就自动减，所以抢现金那几段比“什么算一次抢现金”那张表跌得少，那张表中间不调仓。VIX ÷ VIX3M 和读数是闸门当天收盘时看到的，来自前一天的 FRED。价格含分红，不扣成本；60/40 是 60 的 SPY 和 40 的 IEF 拿着不动。来源：Yahoo Finance 和 FRED，两份数据都已签收。新闻是我的归类。2026-12-13 画。</figcaption></figure>
+<figure>[[图 day_by_day|一次一次看，每个交易日一个点]]<div class="plot" id="day-by-day"></div><figcaption>一个交易日一个点。休市日留在横轴上，是白色的竖条，线在那里断开，不补数。淡红色的底是符合“抢现金”定义的日子。实线是报警的收盘，虚线是买回（第二天开盘成交）。B 格从退出的那个开盘算起，某一天的点是到第二天开盘为止的累计，成本以前。替身组合每天按最新的波动重新定仓，波动一大就自动减，所以抢现金那几段比 [[squeeze]] 跌得少，那张表中间不调仓。VIX ÷ VIX3M 和读数是闸门当天收盘时看到的，来自前一天的 FRED。价格含分红，不扣成本；60/40 是 60 的 SPY 和 40 的 IEF 拿着不动。来源：Yahoo Finance 和 FRED，两份数据都已签收。新闻是我的归类。2026-12-13 画。</figcaption></figure>
 <details><summary>“VIX 加美元”的 {{pair_all_alarms}} 次退出，列成表</summary>
+[[表 cases_pair|“VIX 加美元”的每次退出]]
 {{CASES_PAIR}}
 <p class="note">离高点：报警那天收盘，替身组合比近 63 日高点低多少。又跌、几天见底、反弹：退出以后到买回为止。最后四列是三倍成本以后的赚亏。空格：核心底仓的权重从 2012 年 2 月才有。误报有 {{pair_false}} 次，真事件以外的退出也有 {{pair_outside}} 次，这是两批：2008-11-13 的误报落在 2008 年秋里面，2018-02-09 的迟到在真事件以外。</p>
 </details>
 <details><summary>“五个信号”的 {{five_all_alarms}} 次和“只看 VIX”的 {{vix_all_alarms}} 次</summary>
+[[表 cases_five|“五个信号”的每次退出]]
 {{CASES_FIVE}}
+[[表 cases_vix|“只看 VIX”的每次退出]]
 {{CASES_VIX}}
 </details>
 
 <h2>应该加什么</h2>
 <p>报警的毛病调不掉，所以改进要么不靠报警，要么换一种能看见卖家的数据。按先后排：</p>
+[[表 next|三个改进假设]]
 <div class="scroll"><table class="chain"><thead><tr><th>先后</th><th>假设</th><th>为什么可能行</th><th>改了什么</th><th>事前通过概率，粗估</th><th>要什么数据</th></tr></thead><tbody>
 <tr><td>1</td><td><b>按出事时的波动给信用债和 TIPS 定仓。</b>这就是已经有计划的 IDEA-090</td><td>平时越安静的基金分到越多钱，出事时亏得也最多。给它们少一点，每天都生效，不用猜时间</td><td>换定仓的公式，不加信号</td><td>5% 到 8%。当成一条风险限额来定更合适，别指望一次测试能证明它</td><td>数据湖里都有。EDA 计划已经提交，还没跑</td></tr>
 <tr><td>2</td><td><b>用五个信号预测整本两周的波动，</b>按预测慢慢调大小</td><td>信号也许看不准方向，但看得准“接下来会很颠”</td><td>不清仓，连续调整整本的仓位</td><td>3% 到 6%。兆头不好：IDEA-089 报警之后的波动是前一季的 0.91 倍，别的日子也有 0.85 倍</td><td>数据湖里都有</td></tr>
@@ -153,7 +165,7 @@
 <li><b>为什么先做定仓：</b>定仓只需要收益数据，原则上可以用到 2007 年以前，那里还有别的抢现金。报警需要 VIX3M 这类输入，2007 年底才有。要往前推，得补 2007 年以前信用债和新兴市场债的收益，数据湖里没有，下载要先同意。</li>
 <li><b>代价要先讲明：</b>真事件以外，信用债一年给替身组合赚 {{credit_earns}}，TIPS 赚 {{tip_earns}}，比别的三类加在一起（{{rest_earns}}）还多。少拿它们，平时就少赚。值不值，要看底仓最多能亏多少。</li>
 <li><b>先要定一件事：</b>底仓里到底拿不拿这四只。眼下要测的新底仓设计（G127）没有信用债，也没有 TIPS，那样的话第 1 条用不上。</li>
-<li><b>不建议：</b>同样的报警，改成只护信用债再测一次。那是看完这张表才挑的，七种范围都得算进次数，而且它回头看也只是打平。</li>
+<li><b>不建议：</b>同样的报警，改成只护信用债再测一次。那是看完 [[scope]] 才挑的，七种范围都得算进次数，而且它回头看也只是打平。</li>
 </ul>
 
 <h2>什么算一次“抢现金”</h2>
@@ -165,22 +177,27 @@
 而且 Baa 公司债利差的走阔也超过它平常十天的波动
 </div>
 <p>组合一年波动 10%，普通两周大约动 2%，4% 就是平常的两倍。美元那条说明有人要现金，利差那条把它和单纯的利率上行分开。相隔不超过 21 个交易日的算同一次。</p>
+[[表 squeeze|四次抢现金]]
 {{SQUEEZE_TABLE}}
+[[表 sleeve|四次抢现金里，每类资产亏多少]]
 {{SLEEVE_TABLE}}
 <p class="note">亏损从第一天的收盘算到最低收盘，中间不调仓。替身组合要放大到净值的 3 到 5.4 倍才有 10% 的波动，它是尺子，不是真的底仓。新闻是我的归类。</p>
 <p>在平静的假市场里，碰巧凑成的抢现金 {{acc_short}} 只有一两天，14 年里出现一次九天以上的只有 {{acc_long}}。所以 2008 年秋（18 天）和 2020 年 3 月（9 天）很难说是碰巧，另外两次更像运气不好的两周。这一页说的“真事件”就是前面这两次，也正好是大家早就知道的两次。</p>
 
 <h2>次数太少，什么报警都证明不了</h2>
-<figure><div class="plot" id="counts"></div><figcaption>每段时间里抢现金的次数。灰色来自 1,000 段平静的假历史：相关性和肥尾跟真的一样，但没有埋任何抢现金。灰点是平均，粗线盖住十次里的八次。</figcaption></figure>
+<figure>[[图 counts|每段时间里抢现金的次数]]<div class="plot" id="counts"></div><figcaption>每段时间里抢现金的次数。灰色来自 1,000 段平静的假历史：相关性和肥尾跟真的一样，但没有埋任何抢现金。灰点是平均，粗线盖住十次里的八次。</figcaption></figure>
 <p>2008 到 2021 年数到 {{n_seen}} 次，平静的市场碰巧也有 {{p_seen}} 的机会数到这么多。2022 到 2025 年数到 {{n_unseen}} 次，那几年我只许读次数，长短都不知道。</p>
-<figure><div class="plot" id="power"></div><figcaption>最后一次考试通过的机会。考法：准时抓到的次数，有没有比把同样的报警放到随机日期更多。假定好的闸门能准时抓到四成（范围两成到六成），这个假定是数次数之前写下的。线有锯齿，因为次数只能是整数。</figcaption></figure>
+<figure>[[图 power|最后一次考试通过的机会]]<div class="plot" id="power"></div><figcaption>最后一次考试通过的机会。考法：准时抓到的次数，有没有比把同样的报警放到随机日期更多。假定好的闸门能准时抓到四成（范围两成到六成），这个假定是数次数之前写下的。线有锯齿，因为次数只能是整数。</figcaption></figure>
 <p>“VIX 加美元”有 12% 的日子在外面，把报警放到随机日期，碰巧准时抓到一次的机会也有 {{luck_pair}}，所以 {{n_unseen}} 次必须全中，通过的机会 {{pass_pair}}。“五个信号”算出来是 {{pass_five}}，太乐观了：它 13.6 年只响 {{five_all_alarms}} 次，那几年大约只会响 {{five_expected}} 次，却至少要中两次。就算次次都对，机会也只有 {{five_all}}；对一半，{{five_half}}。</p>
 <p>往回找更多历史也不行。1993 到 2007 年只有 {{n_older}} 次，而且那时凑得出来的五个信号，只有一半的报警和现在这一版对得上。</p>
 
 <h2>加上美元，报警少了一半多，还是不够</h2>
+[[表 dollar|只加上美元这一条，报警少了多少]]
 {{DOLLAR_TABLE}}
-<p>VIX 倒挂的日子里，美元有 {{strong_inverted}} 处在最强的五分之一，别的日子是 {{strong_else}}，两件事确实常常一起来。同时要求两样，报警从 {{alone_1}} 次减到 {{pair_1}} 次。可是和 IDEA-089 的规则比，它没有更好：</p>
+<p>VIX 倒挂的日子里，美元有 {{strong_inverted}} 处在最强的五分之一，别的日子是 {{strong_else}}，两件事确实常常一起来。同时要求两样，报警从 {{alone_1}} 次减到 {{pair_1}} 次。可是和 IDEA-089 的规则比，它没有更好（[[gates]]）：</p>
+[[表 gates|三条规则护整本的成绩]]
 {{GATES_TABLE}}
+[[表 year|每年在外面多少天、报警几次]]
 {{YEAR_TABLE}}
 <p class="note">2008 年从 6 月开始，最后一个输入到那时才有足够的历史。没有抢现金的年份里，“VIX 加美元”响了 {{pair_quiet}} 次，“只看 VIX”响了 {{vix_quiet}} 次。“五个信号”在 2014 和 2018 年一声没响。把同样四次报警放到随机日期，大约 {{five_luck}} 回里有一回也能抓到两次。</p>
 <p><label for="group" class="meta">看哪组读数</label><br><select id="group">
@@ -196,27 +213,31 @@
 <label><input type="radio" name="gate" value="pair">VIX 加美元</label>
 <label><input type="radio" name="gate" value="vix">只看 VIX</label>
 </fieldset>
-<figure><div class="plot" id="signs"></div><figcaption id="signs-note"></figcaption></figure>
+<figure>[[图 signs|读数随时间怎么走，规则哪些天在外面]]<div class="plot" id="signs"></div><figcaption id="signs-note"></figcaption></figure>
 
 <h2>被保护的底仓长什么样</h2>
 <p>底仓把风险平摊在五类资产上，不让一个市场决定结果。核心底仓就是这样，别的什么都没有。趋势底仓再看每只基金自己的价格趋势，跌的时候往 0 减，涨的时候加到 1。两本都是一个月调一次。</p>
 <div class="formula"><i>w<sub>i</sub></i> = <i>g<sub>i</sub></i> · <i>L</i> · <i>b</i>(类别) · (1/<i>σ<sub>i</sub></i>) / ∑<sub>类内</sub> (1/<i>σ<sub>j</sub></i>)，核心底仓里 <i>g<sub>i</sub></i> = 1</div>
 <p><b>趋势底仓上，大部分亏损也来自安静的基金。</b>2020 年 3 月，TIPS 和信用债占它的 {{quiet_held}}，占它亏损的 {{quiet_lost}}。2 月 28 日月底调仓时，股票的趋势闸门几乎关死了，TIP 还开着 {{tip_gate}}，LQD 开着 {{lqd_gate}}，因为它们还在涨。等这两个闸门掉到一半以下，已经是 3 月 11 日，两只基金离高点低了 {{tip_late}} 和 {{lqd_late}}，而下一次调仓在 4 月 1 日。</p>
 <p><b>就算走得准时，跌得快也回得快，保住的不多。</b>“VIX 加美元”在 2020 年 2 月 27 日离开，4 月 8 日买回。核心底仓这段时间先跌 {{core_fell}}，又涨 {{core_rose}}，退出只保住 {{core_kept}}。</p>
+[[表 kept|2020 年 3 月，准时的退出保住了多少]]
 {{KEPT_TABLE}}
 <fieldset><legend>时间段</legend>
 <label><input type="radio" name="window" value="since 2012" checked>2012 年 3 月起，有核心底仓</label>
 <label><input type="radio" name="window" value="since 2005">2005 年 9 月起</label>
 </fieldset>
-<div data-window="since 2012">{{RECORDED_12}}<p class="note">{{window_12}}。核心底仓存下的权重从 2012 年 2 月开始。</p></div>
-<div data-window="since 2005">{{RECORDED_05}}<p class="note">{{window_05}}。</p></div>
+<div data-window="since 2012">[[表 recorded_12|按记录的样子，2012 年 3 月起]]{{RECORDED_12}}<p class="note">{{window_12}}。核心底仓存下的权重从 2012 年 2 月开始。</p></div>
+<div data-window="since 2005">[[表 recorded_05|按记录的样子，2005 年 9 月起]]{{RECORDED_05}}<p class="note">{{window_05}}。</p></div>
 <h3>都放到一年 10% 的波动</h3>
-<figure><div class="plot" id="vol10"></div></figure>
+<figure>[[图 vol10|底仓、60/40 和 SPY，都放到一年 10% 的波动]]<div class="plot" id="vol10"></div></figure>
+[[表 vol10_table|放到一年 10% 的波动]]
 <div id="vol10-table"></div>
 <h3>都放到最大回撤 10%</h3>
-<figure><div class="plot" id="dd10"></div></figure>
+<figure>[[图 dd10|底仓、60/40 和 SPY，都放到最大回撤 10%]]<div class="plot" id="dd10"></div></figure>
+[[表 dd10_table|放到最大回撤 10%]]
 <div id="dd10-table"></div>
 <p class="note">这是回测，不是持仓，也不是投资建议。每条线是现金加上固定倍数的超额收益，倍数是事后为了好比较定的，不是定仓规则。放到 10% 波动时，两本底仓都要三倍以上的仓位，而普通保证金账户买 ETF 最多两倍。带闸门的曲线没有画，它只能跟着正式记录的测试出来。这些年股票几乎一路涨，同样波动下 60/40 在收益、夏普和回撤上都比两本底仓好。</p>
+[[表 legs|SPY 跌 10% 以上的那几段]]
 {{LEGS_TABLE}}
 <p class="note">记录在案的趋势底仓在 2006 年 8 月到 2012 年 5 月之间，235 次月度调仓漏掉了 18 次，是 12 月 13 日发现的一个代码问题（G126）。四次抢现金都不受影响。2007 到 2009 年那一段，6.0 个点的收益里有 2.2 个来自没更新的旧目标。</p>
 
@@ -239,13 +260,15 @@
 <h2>补充材料</h2>
 <details><summary>树模型：四个例子学不会</summary>
 <p>树模型能学“VIX 倒挂时美元才重要”这样的规则。让它看真的抢现金以前，先在我知道答案的假市场里考试。最要紧的一项没过。</p>
+[[表 control|树模型的考试]]
 {{CONTROL_TABLE}}
 <p><b>输入全是随机数时，树模型样本内 AUC 有 {{noise_in}}，样本外只有 {{noise_out}}。</b>AUC 是“抢现金的日子得分高于普通日子”的机会，0.50 等于瞎猜。3,408 天里只有 30 天是抢现金，树总能找到一些东西把过去拟合得很漂亮，所以样本内的好成绩什么也说明不了。</p>
-<figure><div class="plot" id="worlds"></div><figcaption>每个点是一个假市场，每种 100 个。黑线是平均。样本外：每两年一段，由没见过这一段的模型来打分。</figcaption></figure>
+<figure>[[图 worlds|树模型在假市场里的成绩]]<div class="plot" id="worlds"></div><figcaption>每个点是一个假市场，每种 100 个。黑线是平均。样本外：每两年一段，由没见过这一段的模型来打分。</figcaption></figure>
 <p>埋进去的规律是：一半以上的抢现金，开始在 VIX 曲线和美元都高的日子，而这种日子只占 2%。树模型在 100 个假市场里学会了 {{planted_hits}} 个，没有规律可学时也会“学会” {{moved_hits}} 个。计划里的线是 50，所以它停在这里，我没有反复调到它通过。题目是公平的：事先知道答案的闸门，在同样的假市场里能过 {{told_control}} 个。树缺的是例子：埋 8 次学会 {{trees_8}} 个，埋 16 次 {{trees_16}} 个。我们只有 4 次。</p>
-<figure><div class="plot" id="lessons"></div><figcaption>同样的规律，埋的次数越多越容易学会。到 24 次时两样都高的日子不够用了，所以最后一点不能和 16 次直接比。这张图是没通过以后加的，用来看为什么，不改变结论。</figcaption></figure>
+<figure>[[图 lessons|要多少个例子才学得会]]<div class="plot" id="lessons"></div><figcaption>同样的规律，埋的次数越多越容易学会。到 24 次时两样都高的日子不够用了，所以最后一点不能和 16 次直接比。[[lessons]] 是没通过以后加的，用来看为什么，不改变结论。</figcaption></figure>
 </details>
 <details><summary>和已有的状态重不重复</summary>
+[[表 redundancy|闸门和已有状态的重合]]
 {{REDUNDANCY_TABLE}}
 <p class="note">只比状态，不看收益。2008 年 6 月到 2021 年底。“趋势闸门关着”数的是 17 只 ETF 自己的趋势闸门。</p>
 </details>
@@ -253,7 +276,7 @@
 <ul>
 <li>按保护范围拆开的算法、要不要记账的判断、准备怎么读这张表，都在看到任何数字之前写好并提交（7a76a5a1）。每次退出和已经存下的记录逐一对上，差距小于一亿分之二；五类加起来等于整本。另外用一套独立的算法重算了一遍，最大差距是十亿分之五。</li>
 <li>我原来以为只护四只基金的回本年数会和护整本差不多，猜错了：是 {{pair_four_even}}对 {{pair_whole_even}}。</li>
-<li>每只基金跌多少、黄金日元和欧元的表现、逐次复盘，是看过第一张表以后加的。只做描述，没有检验，也没有拿来挑规则。</li>
+<li>每只基金跌多少、黄金日元和欧元的表现、逐次复盘，是看过 [[scope]] 以后加的。只做描述，没有检验，也没有拿来挑规则。</li>
 <li>两次记录在案的查看用第二种办法重算过，全部赚亏和两个统计量一致。随机抽二十天，把之后的数据全部删掉重算，模型的每个输入一位不差。</li>
 <li>和计划不同的地方：核心底仓的权重从 2012 年 2 月才有，计划写的是 2004 年。美元指数是美联储每周一公布上一周的，按公布日来读，{{pair_all_alarms}} 次报警里有 9 次会消失或者挪动一周以上。六个货币期货和它的等级相关是 0.88，计划要求 0.90。</li>
 <li>这张卡没有用“训练期随便试”的新办法，没有试过别的规则。</li>
@@ -268,6 +291,7 @@ const CHOICES={{CHOICES}};
 const CURVES={{CURVES}};
 const DAYS={{DAYS}};
 const CASES={{CASES}};
+const VIEW={{VIEW}};
 const PLOTLY="{{PLOTLY}}";
 {{JS}}
 </script>

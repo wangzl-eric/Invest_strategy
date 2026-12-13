@@ -960,7 +960,7 @@ def test_the_page_is_in_chinese():
     page = (FOLDER / "report" / "index.html").read_text()
     assert '<html lang="zh-CN">' in page
     script = page[page.rindex("const FIGS=") :]
-    body = page[page.index("<main>") : page.index("</main>")]
+    body = page[page.index("<main") : page.index("</main>")]
     body = re.sub(r"<(code|select)\b.*?</\1>|<[^>]+>", " ", body, flags=re.S)
     three_words = r"(?:\b[A-Za-z]{2,}\b[ ,]+){2,}[A-Za-z]{2,}"
     assert re.findall(three_words, body) == []
@@ -1027,3 +1027,35 @@ def test_when_a_fund_gate_falls_under_one_half():
         "fallen_at_the_low_pct": -20.0,
     }
     assert got["SHY"]["under_half_on"] is None
+
+
+def test_every_chart_and_table_of_the_page_has_a_number_the_text_can_point_to():
+    """Numbers run 1, 2, 3 in page order, the contents box lists them all, and a window's number opens that window."""
+    import re
+
+    import liq_page as page
+
+    got, numbers = page.numbered(
+        "{{TOC}}<p>见 [[b]]</p>[[表 a|来历]]<table></table><h2>第一节</h2>[[图 b|一张图]]"
+        '<div class="plot"></div>[[表 c|二]]<table><td>[[#b]]-01</td></table><table></table>'
+    )
+    assert numbers == {"a": 1, "b": 1, "c": 2}
+    assert '<h2 id="s1">1. 第一节</h2>' in got and "<td>1-01</td>" in got
+    assert '见 <a href="#n-b">图 1</a>' in got
+    assert re.findall(r"[图表] \d", got[: got.index("</nav>")]) == [
+        "表 1",
+        "图 1",
+        "表 2",
+    ]
+
+    built = (FOLDER / "report" / "index.html").read_text()
+    body = built[built.index("<main") : built.index("</main>")]
+    labels = re.findall(r'<p class="num" id="n-\w+"><b>([图表]) (\d+)</b>', body)
+    for kind in "图表":
+        of_kind = [int(n) for k, n in labels if k == kind]
+        assert of_kind == list(range(1, len(of_kind) + 1)) and len(of_kind) >= 12
+    contents = body[body.index("<nav") : body.index("</nav>")]
+    assert re.findall(r">([图表]) (\d+)</a>", contents) == labels
+    targets = set(re.findall(r'id="([^"]+)"', body))
+    assert set(re.findall(r'href="#([^"]+)"', body)) <= targets
+    assert len(set(re.findall(r">(\d+-\d+)</a>", body))) == 28 + 4 + 31
