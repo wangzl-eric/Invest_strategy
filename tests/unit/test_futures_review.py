@@ -5,7 +5,8 @@
 * per-contract costs in weight space match the native replay's fee and tick slippage;
 * the review refuses a futures manifest it cannot run (mixed book, wrong fill
   convention, EIA-only root, benchmark portfolio);
-* the futures returns index is the held contract's return, flat on a missing session;
+* the futures returns index is the held contract's return, one row per session (never on
+  the Sunday a Friday settle is published, G111), flat on a missing session;
 * ``run_review`` end to end: whole contracts on the micros, fills at settle t+1, the
   replay is the primary stream, the verdict is research-only and the pool keeps the
   book at candidate.
@@ -14,6 +15,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -28,6 +30,7 @@ from alpha_research.quant_data.futures.continuous import ContinuousSeries
 from alpha_research.quant_data.futures.returns import continuous_returns
 from alpha_research.review.engine import run_weights_backtest
 from alpha_research.review.pipeline import (
+    _load_futures_book,
     check_futures_review,
     futures_returns_index,
     run_review,
@@ -52,13 +55,20 @@ def _series(root, idx, seed, drop=None):
     rng = np.random.default_rng(seed)
     px = START[root] * np.exp(np.cumsum(rng.normal(0.0003, 0.012, len(idx))))
     s = pd.DataFrame(
-        {"unadjusted": px, "panama": px, "contract": f"{root}Z2030"}, index=idx
+        {
+            "reference_date": idx,
+            "unadjusted": px,
+            "panama": px,
+            "contract": f"{root}Z2030",
+        },
+        index=idx,
     )
     if drop is not None:
         s = s.drop(index=drop)
     rolls = pd.DataFrame(
         {
             "date": [s.index[0]],
+            "reference_date": [s.index[0]],
             "from_contract": [None],
             "to_contract": [f"{root}Z2030"],
             "from_settle": [np.nan],
@@ -222,6 +232,27 @@ class TestReturnsIndex:
             two_day
         )
         assert set(wide.attrs["futures"]) == {"ES", "CL"}
+
+    def test_the_book_runs_on_sessions_not_publication_days(self):
+        """Friday's settle comes out on Sunday; the book still trades and joins on Friday."""
+        idx = pd.bdate_range("2023-01-02", periods=30)
+        es = _series("ES", idx, 1)
+        out = idx.where(idx.dayofweek != 4, idx + pd.Timedelta(days=2))
+        as_published = replace(es, series=es.series.set_axis(out))
+        fut = futures_returns_index({"ES": as_published})
+        pd.testing.assert_frame_equal(fut, futures_returns_index({"ES": es}))
+        replayed = fut.attrs["futures"]["ES"].series  # what the native replay trades
+        assert replayed.index.equals(idx)
+        etf = pd.DataFrame({"SPY": 100.0}, index=idx)
+        book = _load_futures_book(
+            ["ES"],
+            ["SPY"],
+            "",
+            "",
+            price_loader=lambda *_: etf,
+            futures_loader=lambda *_: fut,
+        )
+        assert book["SPY"].notna().all()  # no Friday close is lost
 
 
 class TestRunReview:

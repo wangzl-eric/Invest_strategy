@@ -148,7 +148,9 @@ def shape():
     core = core_universe()
     fut = {}
     for r in ROOTS:
-        fut[r] = continuous_returns(continuous(r, start="2010-01-01", end=CLOCK))
+        # dated="available": the index this study was recorded on (G111)
+        cs = continuous(r, start="2010-01-01", end=CLOCK)
+        fut[r] = continuous_returns(cs, dated="available")
     fut = pd.DataFrame(fut).loc[:CLOCK]
     fut = fut.where(
         fut.abs() < 0.5

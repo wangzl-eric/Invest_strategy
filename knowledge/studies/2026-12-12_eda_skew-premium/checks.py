@@ -85,9 +85,8 @@ def _root(root: str, when: pd.Timestamp) -> SimpleNamespace:
     prices, liquidity = load_chain(root, START, when)
     spec = get_spec(root)
     cs = build_continuous(prices, liquidity, spec)
-    raw = pd.DataFrame(
-        {"ret": continuous_returns(cs), "session": cs.series["reference_date"]}
-    )
+    by_day = continuous_returns(cs, dated="available")  # compounded by session below
+    raw = pd.DataFrame({"ret": by_day, "session": cs.series["reference_date"]})
     raw = raw[raw.index <= when].dropna()
     # rows of one session compounded: a session the lake repeats carries a zero return in its copy
     ret = (1.0 + raw["ret"]).groupby(raw["session"]).prod() - 1.0

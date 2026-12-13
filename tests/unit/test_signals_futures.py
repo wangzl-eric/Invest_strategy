@@ -239,7 +239,8 @@ class TestFacade:
         idx = pd.DatetimeIndex(pd.bdate_range("2020-01-01", periods=3), name="date")
 
         def fake(root, start, end, *, settings=None):
-            return pd.DataFrame({"ret": [0.01, 0.02, -0.01], "source": "x"}, idx)
+            ret = [0.01, 0.02, -0.01]
+            return pd.DataFrame({"ret": ret, "source": "x", "available": idx}, idx)
 
         monkeypatch.setattr(R, "futures_returns", fake)
         df = research._read_futures_returns(

@@ -1,3 +1,4 @@
+# 2026-12-13: G111 (researcher drawdown-leaders): its feature vrp used the stored ES realised vol, which counted 21 rows, not 21 sessions (IV-KI-1); not run again. See ../2026-12-13_futures_session_dates/README.md
 # 2026-12-04: created by researcher afml-etf-meta, assignment G55 (owner decisions DX72-DX74). Knowledge study: no card, no trial.
 # 2026-12-06: next_step after stage B and the owner's DX87 (lead 11:15).
 # 2026-12-06: stage C read once (look 27); report.md and the DX79 page in; next_step updated.

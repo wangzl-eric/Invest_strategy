@@ -301,6 +301,27 @@ class TestConstantMaturity:
         np.testing.assert_allclose(feats["vrp"], feats["atm_iv_30"] - feats["rv_21"])
         assert feats["rv_21"].notna().all()
 
+    def test_es_realized_vol_counts_sessions(self, monkeypatch):
+        """A row that repeats a session takes no place in the 21-session window (G111)."""
+        from alpha_research.quant_data.futures import continuous as C
+
+        days = pd.bdate_range("2024-01-01", periods=40)  # a Monday
+        px = 5000 * np.exp(np.cumsum(np.tile([0.01, -0.01], 20)))
+        known = days.where(days.dayofweek != 4, days + pd.Timedelta(days=2))
+        rows = pd.DataFrame({"reference_date": days, "ratio": px}, index=known)
+        # Friday brings only another contract's settle: Thursday's session shows again
+        again = rows.iloc[[28]].set_axis([days[29]])
+        rows = pd.concat([rows, again]).sort_index().rename_axis("date")
+        rolls = pd.DataFrame({"date": days[:1], "reference_date": days[:1]})
+        cs = C.ContinuousSeries(root="ES", series=rows, rolls=rolls)
+        monkeypatch.setattr(C, "continuous", lambda *a, **k: cs)
+
+        rv = F.es_realized_vol()
+        assert list(rv.index) == list(known)  # one value per session, when it came out
+        vol = 0.01 * np.sqrt(252)
+        np.testing.assert_allclose(rv.iloc[F.RV_WINDOW :], vol)
+        assert F.realized_vol(rows["ratio"]).iloc[-1] < 0.98 * vol  # the old window
+
 
 class TestTruncationInvariance:
     def test_features_do_not_change_when_history_is_cut(self, chain):

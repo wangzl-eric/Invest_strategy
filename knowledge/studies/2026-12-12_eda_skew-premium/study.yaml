@@ -1,3 +1,4 @@
+# 2026-12-13: G111 (researcher drawdown-leaders): 0 of 126 recorded numbers move. The shared return functions now date by session and drop repeated sessions, which answers the two open data-layer checks in eda.md. See ../2026-12-13_futures_session_dates/README.md
 id: 2026-12-12_eda_skew-premium
 date: 2026-12-12
 title: "EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)"
