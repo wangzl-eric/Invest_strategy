@@ -40,7 +40,7 @@ the card closes. (The first version also left the second look unspent in that ca
 | `trace_early_enough` | trace | The alarm comes while a good part of the jump is ahead | The 29 jumps of 0.40 points or more dated in the review (low to high, with hindsight): sessions from the low to the alarm, share of the rise already gone, jumps never seen. Beside the review's fixed 0.25-point sign (25 of 29 seen, 49% gone) | ≥ 22 of 29 seen, median ≤ 50% gone | < 15 seen, or median > 67% gone | descriptive |
 | `trace_round_trips` | trace | The alarm marks shocks, not every wiggle | Alarms a year, length of the out spells, share of sessions out, new alarms within 10 sessions of a return. The reference is a yield with no memory (§6, simulated): 3.3 a year, 20 sessions, 30% out, 9% | median spell ≥ 24 sessions, ≤ 4 alarms a year | > 6 alarms a year, or out > 45% of sessions | descriptive |
 | P7-1 | returns | The 10-year Treasury earns less than cash after the alarm and until the rise stops, in years no episode came from | §4: score 0 while in, −1 while out; next-session excess return of the 10-year Treasury at constant risk, 1963 to 2002 | slope > 0 | slope ≤ 0 | predictive |
-| P7-2 | returns | The plain core's own bond sleeves do the same, with the real yield as the signal | §4: same score on DFII10; next-session profit of the core's seven bond ETFs over cash, 2004 to 2021. Run only if the slope of P7-1 is above zero (dropped in §9: it runs anyway) | slope > 0 | slope ≤ 0 | predictive |
+| P7-2 | returns | The plain core's own bond sleeves do the same, with the real yield as the signal | §4: same score on DFII10; next-session profit of the core's seven bond ETFs over cash, March 2012 to 2021 (§9). Run only if the slope of P7-1 is above zero (dropped in §9: it runs anyway) | slope > 0 | slope ≤ 0 | predictive |
 | `fail_reversal` | failure:`rates_falling` | An alarm inside a falling trend of yields is the false one | Share of alarms that come within 63 sessions after a `rates_falling` day, by decade. State at the alarm only; the payoff by state is shown with the looks, without a claim | about a quarter | — (reported) | descriptive |
 | `fail_dash_for_cash` | failure:`vol_spike` | In a dash for cash more of the jump is over when the alarm comes | Share of alarms that come while `vol_spike` is on; share of the rise already gone in the 8 jumps that began with the VIX above its three-month value, against the other 19 | a larger share gone in the 8 | — (reported) | descriptive |
 | `fail_fed_buying` | failure:`qe_expanding` | While the Fed buys, jumps are rarer | Alarms a year and share of sessions out, inside and outside `qe_expanding`, from 2003. Signal only | fewer inside | — (reported) | descriptive |
@@ -78,7 +78,7 @@ screens and looks (ledger rows 1, 2, 3 and 47). Each look is one signal-ledger r
 later spec's `n_trials`.
 
 - P7-1: does the 10-year Treasury earn less over cash on the sessions the gate is out than on the sessions it is in, 1963 to 2002, horizon 1 sessions, time_series
-- P7-2: does the plain core's own profit from its seven bond ETFs over cash do the same, 2004 to 2021, horizon 1 sessions, time_series
+- P7-2: does the plain core's own profit from its seven bond ETFs over cash do the same, March 2012 to 2021, horizon 1 sessions, time_series
 
 **Run rule.** P7-1 runs first, before `trace_early_enough` and `trace_round_trips` are read, because the length of an out
 spell already hints at the answer. P7-2 runs only if the slope of P7-1 is above zero *(dropped in §9: both run)*. No
@@ -138,7 +138,7 @@ alarm, and by who led the rise (the 2-year yield, so the Fed, or the 10-year alo
 - **Cost of a round trip.** Two one-way trades. 1x is 2 bp one way (the measured cost of all seven ETFs is below that
   floor); 3x is 6 bp.
 - **Window of the looks.** P7-1 from the first row with 252 changes (January 1963) to 2002-12-31. P7-2 from the core's
-  first saved weights (2004) to 2021-12-31.
+  first saved weights (29 February 2012; the first version said 2004, see §9) to 2021-12-31.
 
 ## 6. Prior and pass probability (written before any look)
 
@@ -279,3 +279,13 @@ within 10 sessions. A rule like this is out almost a third of the time even when
 12. **Proxies before SPY existed.** `rates_falling` and `hiking_cycle` are computed with the same formula on the yield's own
     calendar for 1963 to 2002. `vol_spike` and `qe_expanding` do not exist for most of those years and are left out there.
 13. **Rows marked "reported".** They have no line to pass, so their result reads *undecided* whatever the number is.
+
+**A mistake corrected (10:40 the same day, still before any data of the card was read).**
+
+14. **P7-2 starts in March 2012, not in 2004.** The file of the plain core's saved weights has rows from January 2004, but
+    they are empty until 29 February 2012, the first month-end on which all eighteen ETFs have the year of prices the
+    weights need. §6 already says so (the harness starts in March 2012); §2, §4 and §5 said 2004. I saw it when I listed
+    the dates of the file. The rule "from the core's first saved weights" stays, so the window is March 2012 to
+    December 2021, 9.8 years before the three stretches are left out. Extending it backwards would need a book nobody has
+    recorded. The first look is not affected. The weights of the plain core in `who_weight_at_stake` and
+    `cost_per_round_trip` start on the same date.
