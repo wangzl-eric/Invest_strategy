@@ -1,9 +1,14 @@
 """WP-5.1: portfolio allocator, allocator-book runner and the vol-matched benchmark."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
+from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 from alpha_research.backtests.runners.allocator_book import build_weights
 from alpha_research.backtests.strategies.manifest import load_manifest
 from alpha_research.factory.config import FactoryConfig, load_factory_config
@@ -12,6 +17,7 @@ from alpha_research.portfolio.allocator import (
     AllocatorLimits,
     DrawdownRules,
     _TierState,
+    _without,
     allocate,
     cap_budgets,
     erc_weights,
@@ -230,6 +236,176 @@ class TestAllocate:
         assert first > px.index[400]
 
 
+# ------------------------------------------------------------- a newly listed ETF
+WITH_C2 = {**SLEEVES, "cm": ["C1", "C2"]}
+# C2 lists on 2011-07-05: its returns so far on each month-end while it is young (63 to 125)
+YOUNG = {"2011-09-30": 63, "2011-10-31": 84, "2011-11-30": 106}
+
+
+def _prices_with_c2(listed="2011-07-05"):
+    px = _prices()
+    shocks = np.random.default_rng(7).normal(0.0002, 0.20 / np.sqrt(252), len(px))
+    px["C2"] = 50 * np.cumprod(1 + shocks)
+    px.loc[px.index < listed, "C2"] = np.nan
+    return px
+
+
+def _allocate_c2(rule, px=None, sleeves=WITH_C2, **kw):
+    px = _prices_with_c2() if px is None else px
+    units = {n: inverse_vol_sleeve(px, t, 63) for n, t in sleeves.items()}
+    kw.setdefault("limits", _limits(drawdown_tiers=()))
+    rebal = rebalance_dates(px.index, "monthly")
+    return allocate(
+        units,
+        px,
+        rebal,
+        kw.pop("limits"),
+        cash_instruments=["CASH"],
+        short_history=rule,
+        **kw,
+    )
+
+
+class TestNewEtf:
+    """G126: a sleeve wants an ETF after 63 returns, the covariance needs 126 of them."""
+
+    def test_old_rule_skips_the_whole_book_on_exactly_these_dates(self, caplog):
+        with caplog.at_level("WARNING"):
+            res = _allocate_c2("skip_rebalance")
+        issued = res.weights.dropna(how="all").index
+        rebal = rebalance_dates(res.weights.index, "monthly")
+        later = rebal[rebal > issued[0]]
+        assert [str(d.date()) for d in later.difference(issued)] == list(YOUNG)
+        assert res.short_history["skipped_rebalances"] == list(YOUNG)
+        # it is said out loud, with the ETF and its number of returns
+        assert f"3 of {len(later)} rebalances" in caplog.text
+        assert "2011-10-31 {'C2': 84}" in caplog.text
+
+    def test_new_rule_rebalances_every_time_and_waits_for_the_etf(self, caplog):
+        with caplog.at_level("WARNING"):
+            res = _allocate_c2("leave_out")
+        issued = res.weights.dropna(how="all")
+        rebal = rebalance_dates(res.weights.index, "monthly")
+        assert list(issued.index) == list(rebal[rebal >= issued.index[0]])
+        assert (issued.loc[list(YOUNG), "C2"] == 0.0).all()
+        assert (issued.loc[list(YOUNG), list(VOLS)] > 0).all().all()
+        # it enters on the next month-end, with 128 returns
+        assert issued.loc[:"2011-12-29", "C2"].eq(0.0).all()
+        assert issued.loc["2011-12-30":, "C2"].gt(0.0).all()
+        assert res.short_history["skipped_rebalances"] == [] and not caplog.records
+
+    @pytest.mark.parametrize(
+        "listed, returns, held", [("2011-07-07", 126, True), ("2011-07-08", 125, False)]
+    )
+    def test_126_returns_are_enough_and_125_are_not(self, listed, returns, held):
+        px = _prices_with_c2(listed)
+        assert px["C2"].loc[:"2011-12-30"].notna().sum() - 1 == returns
+        res = _allocate_c2("leave_out", px=px)
+        assert bool(res.weights.at[pd.Timestamp("2011-12-30"), "C2"] > 0) is held
+        left_out = res.short_history["etfs"].get("2011-12-30")
+        assert left_out == (None if held else {"C2": returns})
+
+    def test_where_the_old_rule_rebalanced_nothing_changes(self):
+        old = _allocate_c2("skip_rebalance").weights.dropna(how="all")
+        new = _allocate_c2("leave_out").weights.dropna(how="all")
+        assert len(new) == len(old) + len(YOUNG)
+        pd.testing.assert_frame_equal(new.loc[old.index], old, check_exact=True)
+
+    def test_first_young_date_is_the_book_without_the_etf(self):
+        """Its first weight earns the next day, so until then the two books are the same."""
+        day = "2011-09-30"
+        new = _allocate_c2("leave_out")
+        px = _prices_with_c2()
+        never = _allocate_c2("leave_out", px=px.drop(columns="C2"), sleeves=SLEEVES)
+        cols = [*VOLS, "CASH"]
+        np.testing.assert_allclose(
+            new.weights.loc[day, cols], never.weights.loc[day, cols], atol=1e-12
+        )
+        np.testing.assert_allclose(
+            new.sleeve_weights.loc[day], never.sleeve_weights.loc[day], atol=1e-12
+        )
+
+    def test_the_rest_of_the_sleeve_carries_its_weight(self):
+        px = _prices_with_c2()
+        full = inverse_vol_sleeve(px, ["C1", "C2", "E1"], 63)
+        less = inverse_vol_sleeve(px, ["C1", "E1"], 63)
+        for day in YOUNG:
+            assert full.loc[day, "C2"] > 0.2
+            np.testing.assert_allclose(
+                _without(full.loc[day], ["C2"]), less.loc[day], atol=1e-14
+            )
+        # long and short: gross 0.6 stays 0.6, signs and proportions stay
+        unit = pd.Series({"A": 0.3, "B": -0.1, "NEW": 0.2, "NONE": np.nan})
+        out = _without(unit, ["NEW", "elsewhere"])
+        assert out[["A", "B"]].to_dict() == pytest.approx({"A": 0.45, "B": -0.15})
+        assert np.isnan(out["NONE"]) and "NEW" not in out
+
+    def test_limits_hold_while_the_etf_is_left_out(self):
+        res = _allocate_c2("leave_out", max_weight=0.3)
+        risky = res.weights.loc[list(YOUNG)].drop(columns=["CASH"])
+        assert (risky.abs().sum(axis=1) <= 1.5 + 1e-9).all()
+        assert (risky <= 0.3 + 1e-12).all().all()
+        assert (res.ex_ante_vol.loc[list(YOUNG)] <= 0.10 + 1e-9).all()
+        assert (res.risk_contributions.loc[list(YOUNG)] <= 0.40 + 1e-9).all().all()
+        np.testing.assert_allclose(
+            res.weights.loc[list(YOUNG)].sum(axis=1),
+            np.maximum(1.0, risky.sum(axis=1)),
+        )
+
+    def test_a_sleeve_with_only_the_new_etf_waits_in_cash(self):
+        px = _prices_with_c2()
+        units = {n: inverse_vol_sleeve(px, t, 63) for n, t in SLEEVES.items()}
+        # the commodity sleeve moves from C1 to C2 as soon as it may
+        units["cm"] = units["cm"].assign(C2=0.0)
+        units["cm"].loc["2011-09-30":] = [0.0, 1.0]
+        res = allocate(
+            units,
+            px,
+            rebalance_dates(px.index, "monthly"),
+            _limits(drawdown_tiers=()),
+            cash_instruments=["CASH"],
+        )
+        young = res.weights.loc[list(YOUNG)]
+        assert (young[["C1", "C2"]] == 0.0).all().all()
+        assert (young[["E1", "E2", "B1", "B2"]] > 0).all().all()
+        assert res.weights.loc["2011-12-30", "C2"] > 0
+        # with no other sleeve there is nothing to hold: an error, not a stale book
+        for n in ("eq", "bd"):
+            units[n] = units["cm"] * 0.5
+        with pytest.raises(AllocatorError, match="2011-09-30: no sleeve holds"):
+            allocate(
+                units,
+                px,
+                rebalance_dates(px.index, "monthly"),
+                _limits(),
+                cov_window=252,
+            )
+
+    def test_no_look_ahead_with_a_new_etf(self):
+        px = _prices_with_c2()
+        full = _allocate_c2("leave_out", px=px).weights
+        for cut in ("2011-10-31", "2011-12-30"):
+            future = px.copy()
+            future.loc[future.index > cut, "C2"] *= 1.7
+            alt = _allocate_c2("leave_out", px=future).weights
+            pd.testing.assert_frame_equal(full.loc[:cut], alt.loc[:cut])
+
+    def test_diagnostics_name_the_etf_and_the_recorded_files_keep_their_keys(self):
+        new = _allocate_c2("leave_out").diagnostics()
+        assert new["short_history"] == {
+            "rule": "leave_out",
+            "min_returns": 126,
+            "etfs": {d: {"C2": n} for d, n in YOUNG.items()},
+            "skipped_rebalances": [],
+        }
+        json.dumps(new)
+        # research_pack replays a recorded run and compares the keys of allocator.json
+        old = _allocate_c2("skip_rebalance").diagnostics()
+        assert set(new) - set(old) == {"short_history"}
+        with pytest.raises(AllocatorError, match="short_history must be one of"):
+            _allocate_c2("wait")
+
+
 # ----------------------------------------------------------------- runner + review
 class TestRunner:
     def test_weights_contract_and_attrs(self):
@@ -252,6 +428,46 @@ class TestRunner:
         params = {"sleeves": SLEEVES, "cash_instruments": ["CASH"], "gross_max": 2.1}
         w = build_weights(px, None, params)
         assert w.attrs["allocator"]["diagnostics"]["limits"]["gross_max"] == 1.5
+
+    def test_short_history_default_is_what_the_recorded_runs_did(self):
+        px = _prices_with_c2()
+        params = {"sleeves": WITH_C2, "cash_instruments": ["CASH"]}
+        rows = {
+            rule: build_weights(px, None, {**params, **extra}).dropna(how="all").index
+            for rule, extra in (
+                ("default", {}),
+                ("leave_out", {"short_history": "leave_out"}),
+            )
+        }
+        missed = rows["leave_out"].difference(rows["default"])
+        assert [str(d.date()) for d in missed] == list(YOUNG)
+
+    def test_new_specs_of_this_runner_leave_a_new_etf_out(self):
+        """The default stops the whole book; only the recorded spec may still rely on it."""
+        for path in Path("alpha_research/research/pool").glob("*/manifest.yaml"):
+            spec = yaml.safe_load(path.read_text())
+            if spec["entrypoint"].endswith("allocator_book:build_weights"):
+                if spec["strategy_id"] != "rp_trend_book_v1":
+                    assert spec["params"].get("short_history") == "leave_out", path
+
+    @pytest.mark.skipif(
+        not (Path(DEFAULT_RUN_ROOT) / "d8cba4eb/stages").is_dir(),
+        reason="needs the recorded run folder",
+    )
+    def test_recorded_run_still_replays_its_weights(self):
+        """Run d8cba4eb on its own saved prices: the same targets and the same allocator.json."""
+        from alpha_research.research_pack.stages import StageStore
+        from alpha_research.review.pipeline import review_weights
+
+        run = Path(DEFAULT_RUN_ROOT) / "d8cba4eb"
+        store = StageStore(run)
+        manifest = load_manifest(run / "manifest_snapshot.yaml")
+        prices = store.get("01_data", "prices")
+        weights, _, alloc = review_weights(manifest, prices, None)
+        store.check("03_scores", "target_weights", weights)
+        diag = json.loads(json.dumps(alloc["diagnostics"], default=str))
+        store.check("02_features", "allocator", diag)
+        assert diag["n_rebalances"] == 218
 
     def test_manifest_loads_and_hash_only_moves_when_set(self):
         m = load_manifest("alpha_research/research/pool/rp_trend_book_v1/manifest.yaml")

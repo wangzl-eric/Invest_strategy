@@ -3,11 +3,13 @@
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49; lead decision narrow (wait for breadth)
 # 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
+# 2026-12-13: RF-TEAM G122 (researcher afml-etf-meta, theme one-standard) — the pre-trial line is 10% for priors written from 2026-12-13 01:30 SGT (owner decision DX130); older priors and past scoreboard weeks keep 20%; no gate, trial cap or recorded verdict changes
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 closed by the lead (DX54), no second attempt: close memo, card to graveyard; without each sector's usual level insider buying clusters 1.27x chance, not 2.60x (post hoc)
 # 2026-12-12: RF-TEAM G103 (researcher drawdown-leaders, theme futures-premia-2) — IDEA-061 EDA on the 20 CME commodity roots: producers net short in 19 of 20, managed money absorbs 0.94 of their weekly changes, the lean is not carry or momentum but nearly fixed by root; 7.96 bets, screen 0.059; recommend conditioner (lead decides)
 # 2026-12-12: RF-TEAM G90 (researcher event-flows, theme alt-data) — IDEA-084 EDA run on the signed-off SEC insider data: recommend close; no P7 look spent (pass probability 0.175 < 0.20); the score is mostly each industry's fixed buying level (56%)
 # 2026-12-12: RF-TEAM G90 preparation (researcher event-flows, theme alt-data) — IDEA-084 EDA checks.py written on the committed plan and tested on synthetic data only, while the owner's sign-off of the SEC data is pending
 # 2026-12-12: RF-TEAM G89 (researcher event-flows, theme alt-data) — SEC insider data downloaded on the owner's OK, ingested (83 quarters, 7.35M transaction rows, 20,899 issuers with SIC) and verified WARN (0 FAIL, 9 WARN, read-back 63/63); report for the owner's sign-off
+# 2026-12-13: RF-TEAM G126 (researcher drawdown-leaders) — a newly listed ETF stopped the whole allocator book's monthly rebalance: 18 of 235 skipped in both recorded rp_trend_book_v1 runs (2006-07 to 2012-04); repaired in allocate(), the recorded runs keep the old rule and replay unchanged; nothing re-run, affected results listed
 # 2026-12-12: RF-TEAM G105 (researcher ml-lit-basis, theme tail-hedge, owner exception DX112) — IDEA-086's recorded condition test run once: FAIL (+0.49%/month at matched vol in the 27 worst 60/40 months, t 1.47, BH p 0.154); reads, research pack, fail test; card screened-fail
 # 2026-12-11: UP-21 follow-up G99 (DX106, PP-137) — risk cards from IDEA-063 on need an EDA before their spec, like alpha and conditioner cards (tightening only); before/after gate run on every card: no status changes
 # 2026-12-11: RF-TEAM G98 (researcher ml-lit-basis, theme tail-hedge) — IDEA-086 narrowed spec cond_trend_gate_6040_equity_leg + prior.json (0.350), prepared and pre-checked, not run
@@ -1600,6 +1602,61 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: `alpha_research/research/factory/factory_config.yaml`, `docs/guides/portfolio_construction.md`.
 - Status: COMPLETE
 
+### 2026-12-13 — RF-TEAM G126: a newly listed ETF stopped the whole allocator book's monthly rebalance (researcher drawdown-leaders)
+- **The fault.** A sleeve gives a new ETF weight from its 63rd daily return (`vol_window`); the
+  covariance in `allocate()` needs 126 returns of every ETF together (`min_cov_obs`). While one ETF
+  was in between, the code skipped the month for the whole book: all sleeves, the trend gate
+  included, with no message. The design note wanted the opposite ("an ETF without history does not
+  dilute its class").
+- **Reproduced from the saved files of the two recorded runs, nothing run again.** `d8cba4eb` and
+  `cc1feaca` each skipped the same 18 of the 235 month-end decisions after the first target, exactly
+  the month-ends with an ETF at 63 to 125 returns:
+
+  | decided at the end of | new ETF (returns) |
+  |---|---|
+  | 2006-07, 08, 09 | SLV (64, 87, 107), USO (77, 100, 120) |
+  | 2006-10, 11, 12 | GSG (71, 92, 112) |
+  | 2007-04, 05, 06 | DBA (78, 100, 121) |
+  | 2007-07, 08, 09 | HYG (77, 100, 119) |
+  | 2008-03, 04, 05 | EMB (68, 90, 111) |
+  | 2012-02, 03, 04 | CPER (71, 93, 113) |
+
+- **The repair.** `allocate(short_history="leave_out")`, the new default: the new ETF waits until it
+  has 126 returns, the other ETFs of its sleeve carry its weight, and the book rebalances every
+  month. `allocator.json` then lists the dates and ETFs, and any skipped rebalance is logged as a
+  warning. The `allocator_book` runner keeps `"skip_rebalance"` as its default, so the two recorded
+  runs replay unchanged (weights, diagnostics and sleeve returns identical to main's code, bit for
+  bit, for both runs and six parameter sets). A unit test refuses any other pool manifest of that
+  runner that does not set `leave_out`. On the recorded prices the new rule issues 236 targets
+  instead of 218 and changes none of the 218. Only dates and weights were computed, no return:
+  the repaired book is a new spec and a counted trial.
+- **Recorded results it touches** (383 of 4,921 sessions, August 2006 to May 2012; nothing re-run):
+  - Both runs: every full-sample number, with the packs, `RESEARCH_INDEX.md` and the parameter
+    sensitivity. Not touched: the out-of-sample segments (from 2013-06-28), 2018, 2020, 2022 and the
+    maximum drawdown. Both verdicts are weighed in
+    `strategies/rp_trend_book_2026-11-04/results.md` ("Known problem").
+  - On main: section "Against the recorded base book" of
+    `conditions/cond_trend_gate_6040_equity_leg/reads/reads.md` (G105), the two rows in
+    `docs/plans/2026-11-30_up22_blast_radius.md`, the Sharpe 0.52 in
+    `docs/plans/2026-11-10_research_hub_uplift_plan.md`.
+  - Open work that reads the book's whole history: G101 (PR 272), G104 (276), G109/G113 (278), G108
+    (279), G118 (285; none of its 41 alarms touches a skipped month), G119 (286; three of its 157
+    months), G124 (287), and the branches G114 and G121. Of the book's +6.0% in SPY's fall of
+    October 2007 to March 2009, 2.2 points came on stale targets. In G114 the eleven stretches are
+    clean; the recovery of 2006 and the tenth deepest fall (March to May 2008) are not.
+  - G120 (PR 282): all 16 variants carry the same 18 skips. Its `variants.py` calls `allocate()`
+    itself and needs `short_history="skip_rebalance"` to redraw its recorded curves after this merge.
+- **`base_book_v1` (PR 272, not run)** gets the repaired rule by default. Under the old one it would
+  have skipped 21 month-ends: these 18, and ZROZ's first three in 2010.
+- **Checks.** 14 new known-answer tests (34 in the file); 13 deliberate breaks of the repair, all
+  caught. No other book code skips a date this way: `construct.scale_to_portfolio_vol` uses pairwise
+  covariances.
+- Files: `alpha_research/portfolio/{allocator.py,README.md}`,
+  `alpha_research/backtests/runners/allocator_book.py`, `tests/unit/test_allocator.py`,
+  `docs/guides/portfolio_construction.md` (sections 6 to 8),
+  `strategies/rp_trend_book_2026-11-04/{design,results}.md`.
+- Status: COMPLETE (the lead merges)
+
 ### 2026-11-08 — Research autopilot night 3 (DX11/DX13): SCREEN-048 FAIL; IDEA-051 and IDEA-052 carded and pre-registered
 - Ran (veto window passed 2026-11-08 01:00 SGT, no veto or owner comment): `cond_vol_blend_track_a_rp`
   (spec 1615ca1adcc4, n_trials 4, `--clock 2025-03-25`), exactly as committed at 405a78a. **FAIL**:
@@ -2928,6 +2985,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Process audit: RED — 2 failed, 5 passed (check 5: 6 research packs; check 6: main checkout behind). PR #160 merged on green CI.
 - Files modified: docs/data/ledger.jsonl, docs/data/DATA_TRACKER.md (generated), this tracker
 - Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G122: the pre-trial line is 10% for new priors (researcher afml-etf-meta, theme one-standard)
+- Owner decision DX130 (2026-12-13 01:30 SGT): a written prior needs a pass probability of at least 10%, one line for signals, conditioners and the base book. It was 20% (DX44).
+- The code reads the line off the prior's own `written_at` (`powered_min` in `alpha_research/lead/plan.py`). The five recorded priors keep 20%, and the scoreboard of 2026-10-19 to 2026-12-13 counts the same trials as before.
+- A second copy of the 20% (`POWER_BAR` in `alpha_research/lead/deliverables.py`, the card check) is gone; the card check reads the same constant.
+- Not changed: gates, the trial cap, recorded verdicts, the rule that a recorded FAIL is never run again, the EDA step, the pre-check's hold rules.
+- Eight cards have a written number between the two lines: IDEA-061, 067, 068, 069, 073, 087 (open) and IDEA-076, 084 (closed). None is reopened here.
+- Files: `alpha_research/lead/{plan,prior,scoreboard,deliverables,__main__}.py`, `tests/unit/{test_research_lead,test_lead_deliverables}.py`, `docs/plans/2026-11-30_research_lead_design.md`, `docs/plans/2026-12-01_research_team_design.md`, `.claude/skills/spec-check/SKILL.md`
+- Status: IN PROGRESS (PR open; the lead merges it on the owner's decision)
 
 ### 2026-12-01 — RF-AUTO run 25 pm: plan goal G1, lead power on the 13 open queue cards (triage, non-trial)
 - Wrote a `lead power` clause (test, universe, scope, IC and its source, n_trials, pass probability, call) on the triage line of IDEA-058, 061, 015, 030, 059, 014, 007, 044, 063, 020, 045, 029, 046, with `python -m alpha_research.lead power` (UP-8 screen table). No spec, no trial, no data run.

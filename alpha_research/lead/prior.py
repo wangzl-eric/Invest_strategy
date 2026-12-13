@@ -5,8 +5,9 @@ the spec: the IC it expects in the signal's stated direction, where that number 
 and the pass probability the UP-8 planted-signal study measured at that IC for the same test
 on the nearest studied universe. The file is committed and pushed with the spec, before the
 pre-check (``spec-check``). The weekly scoreboard counts a trial as *powered* when a prior
-for its spec hash, committed before the trial ran, gives a pass probability of at least 20%
-(DX44). Every quarter the lead compares predicted with actual pass rates.
+for its spec hash, committed before the trial ran, gives a pass probability at or above the
+pre-trial line: 10% for a prior written from 2026-12-13 01:30 SGT (DX130), 20% for an older
+one (DX44). Every quarter the lead compares predicted with actual pass rates.
 
 The writer never types the probability. It is read off a generated planted-signal table:
 
@@ -376,10 +377,15 @@ class Prior(BaseModel):
         return self
 
     @property
-    def powered(self) -> bool:
-        from alpha_research.lead.plan import POWERED_MIN
+    def pretrial_line(self) -> float:
+        """The pre-trial line in force when this prior was written (DX130)."""
+        from alpha_research.lead.plan import powered_min
 
-        return self.pass_probability >= POWERED_MIN
+        return powered_min(self.written_at)
+
+    @property
+    def powered(self) -> bool:
+        return self.pass_probability >= self.pretrial_line
 
 
 def prior_path(spec_path: PathLike) -> Path:
