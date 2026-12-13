@@ -1,0 +1,369 @@
+[
+  {
+    "check": "small_traders_hold_positive_skew",
+    "link": "who",
+    "implication": "If lottery buyers are behind it, small traders hold more of the positively skewed commodities",
+    "refuted_if": "the median month-end Spearman across the 10 commodities of skewness with small traders' net long / open interest is 0 or below",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "small_traders": {
+        "median": -0.273,
+        "mean": -0.241,
+        "t_nw12": -2.89,
+        "share_above_0": 0.231,
+        "months": 173,
+        "median_share_by_root": {
+          "GC": 0.046,
+          "SI": 0.082,
+          "HG": 0.006,
+          "PL": 0.072,
+          "PA": 0.018,
+          "CL": 0.01,
+          "NG": 0.024,
+          "ZC": -0.035,
+          "ZS": -0.038,
+          "ZW": -0.021
+        }
+      },
+      "non_commercials": {
+        "median": -0.382,
+        "mean": -0.329,
+        "t_nw12": -4.82,
+        "share_above_0": 0.156,
+        "months": 173,
+        "median_share_by_root": {
+          "GC": 0.352,
+          "SI": 0.196,
+          "HG": 0.02,
+          "PL": 0.343,
+          "PA": 0.325,
+          "CL": 0.176,
+          "NG": -0.088,
+          "ZC": 0.093,
+          "ZS": 0.102,
+          "ZW": -0.062
+        }
+      }
+    },
+    "note": "median -0.273 (t -2.89); non-commercials -0.382",
+    "error": null,
+    "seconds": 0.64
+  },
+  {
+    "check": "oi_grows_after_up_jumps",
+    "link": "pressure",
+    "implication": "Buyers pile in after an upside jump: open interest grows more after up-jumps than after down-jumps",
+    "refuted_if": "mean abnormal 5-session open-interest growth after up-jumps minus after down-jumps is 0 or below",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "diff_pp": 1.45,
+      "welch_t": 2.72,
+      "mean_up_pp": -2.27,
+      "mean_down_pp": -3.72,
+      "n_up": 788,
+      "n_down": 946,
+      "by_class": {
+        "commodity": {
+          "diff_pp": 0.57,
+          "n_up": 419,
+          "n_down": 455
+        },
+        "equity": {
+          "diff_pp": 2.55,
+          "n_up": 99,
+          "n_down": 198
+        },
+        "rates": {
+          "diff_pp": -0.44,
+          "n_up": 122,
+          "n_down": 113
+        },
+        "fx": {
+          "diff_pp": 3.52,
+          "n_up": 148,
+          "n_down": 180
+        }
+      }
+    },
+    "note": "+1.45 pp (Welch t 2.72); 788 up-jumps, 946 down-jumps",
+    "error": null,
+    "seconds": 0.07
+  },
+  {
+    "check": "skew_is_a_lasting_trait",
+    "link": "trace",
+    "implication": "Skew is a lasting trait of each future, so buyers can see and pay for it",
+    "refuted_if": "the mean 12-month within-class rank autocorrelation (non-overlapping windows) is 0.1 or below",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "by_lag": {
+        "1": {
+          "mean": 0.853,
+          "t_nw": 74.97,
+          "pairs": 172
+        },
+        "3": {
+          "mean": 0.67,
+          "t_nw": 28.69,
+          "pairs": 170
+        },
+        "6": {
+          "mean": 0.484,
+          "t_nw": 15.82,
+          "pairs": 167
+        },
+        "12": {
+          "mean": 0.196,
+          "t_nw": 5.54,
+          "pairs": 161
+        },
+        "24": {
+          "mean": 0.061,
+          "t_nw": 1.69,
+          "pairs": 149
+        }
+      }
+    },
+    "note": "12-month +0.196 (t 5.54); 1-month +0.853",
+    "error": null,
+    "seconds": 0.25
+  },
+  {
+    "check": "skew_not_carry_or_momentum",
+    "link": "trace",
+    "implication": "The score is skew, not carry, momentum or volatility under another name (P8, P6)",
+    "refuted_if": "any median within-class rank correlation with carry, momentum or volatility is 0.5 or more in absolute value, or the median residual share 1-R^2 is under 0.4",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rank_corr": {
+        "carry": {
+          "median": 0.236,
+          "mean": 0.235,
+          "months": 173
+        },
+        "momentum_12m": {
+          "median": 0.015,
+          "mean": 0.022,
+          "months": 173
+        },
+        "vol_252": {
+          "median": 0.128,
+          "mean": 0.132,
+          "months": 173
+        }
+      },
+      "residual_share_median": 0.842,
+      "r2_months": 173
+    },
+    "note": "carry +0.24, momentum +0.01, volatility +0.13; residual share 0.84",
+    "error": null,
+    "seconds": 0.25
+  },
+  {
+    "check": "within_class_bets",
+    "link": "returns",
+    "implication": "The 38 roots hold enough separate bets inside their classes for a rank to work",
+    "refuted_if": "weekly within-class bets (G56's count, 2010-07 to 2021-12) are under 5",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "bets": 14.35,
+      "weeks": 601,
+      "first": "2010-07-07",
+      "last": "2022-01-05",
+      "power": {
+        "bets_within_class": 14.35,
+        "months_T_w": 173,
+        "table_periods": 257,
+        "bets_equivalent": 9.66,
+        "table": "equity12",
+        "below_smallest": false,
+        "gate_rules": 3,
+        "n_trials": 4,
+        "power_ic_0.01": 0.043,
+        "method": "UP-29 rule set 3 screen table, equity12, cross_sectional: power_n7 at IC 0.03 = 0.175 (linear between studied ICs)",
+        "power_ic_0.015": 0.059,
+        "power_ic_0.02": 0.075,
+        "power_ic_0.03": 0.175
+      }
+    },
+    "note": "14.35 weekly within-class bets; B_eq 9.66 -> equity12, power at IC 0.015 = 0.059",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "p7_within_class_ic",
+    "link": "returns",
+    "implication": "Inside each class, the most negatively skewed futures earn more over the next month (P7-1)",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": 0.037137088247615704,
+      "t": 2.9674890905268496,
+      "n": 127,
+      "p_value": 0.0015012146862380833,
+      "bh_adjusted_p": 0.0030024293724761667,
+      "n_family_specs": 2,
+      "research_clock": "2021-12-31",
+      "ledger_id": 49
+    },
+    "note": "mean rank IC +0.0371 (t 2.97, 127 month-ends), train to 2021-12-31",
+    "error": null,
+    "seconds": 0.3
+  },
+  {
+    "check": "p7_beyond_carry_momentum",
+    "link": "returns",
+    "implication": "Part of it is not in carry or momentum, so it adds to the base book (P7-2)",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": 0.026128978056990663,
+      "t": 1.3211415866717544,
+      "n": 127,
+      "p_value": 0.09322707944761816,
+      "bh_adjusted_p": 0.13984061917142723,
+      "n_family_specs": 3,
+      "research_clock": "2021-12-31",
+      "ledger_id": 50,
+      "half_of_p7_1": 0.0186
+    },
+    "note": "mean rank IC +0.0261 (t 1.32, 127 month-ends), train to 2021-12-31",
+    "error": null,
+    "seconds": 0.08
+  },
+  {
+    "check": "p7_commodities",
+    "link": "returns",
+    "implication": "Among commodities alone, where the published evidence is strongest, the most negatively skewed earn more (P7-3)",
+    "refuted_if": "mean rank IC <= 0",
+    "tier": "predictive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ic_mean": 0.04087383813865375,
+      "t": 1.7066427314071773,
+      "n": 127,
+      "p_value": 0.04394423881196302,
+      "bh_adjusted_p": 0.08788847762392604,
+      "n_family_specs": 4,
+      "research_clock": "2021-12-31",
+      "ledger_id": 51
+    },
+    "note": "mean rank IC +0.0409 (t 1.71, 127 month-ends), train to 2021-12-31",
+    "error": null,
+    "seconds": 0.08
+  },
+  {
+    "check": "negative_skew_is_crash_exposure",
+    "link": "failure:equity_bear",
+    "implication": "The negatively skewed futures are the ones that fall with an equity crash, so the long side loses together in a bear market (P3)",
+    "refuted_if": "the median month-end within-class Spearman of skewness with tail beta to ES is 0 or above",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "median": -0.089,
+      "mean": -0.095,
+      "share_below_0": 0.607,
+      "months": 173,
+      "median_tail_beta_by_class": {
+        "commodity": 0.2,
+        "equity": 0.987,
+        "fx": 0.121,
+        "rates": -0.065
+      },
+      "rank_autocorr_1m": {
+        "equity_bear_months": 0.469,
+        "other_months": 0.858,
+        "months_inside": 2
+      }
+    },
+    "note": "median -0.089 over 173 month-ends",
+    "error": null,
+    "seconds": 0.74
+  },
+  {
+    "check": "one_day_sets_the_skew",
+    "link": "failure:vol_spike",
+    "implication": "In a volatility shock one day sets the trailing skew, so the ranking is noise",
+    "refuted_if": "the largest-day share, months with a vol_spike day over others, is under 1.1 and the 1-month within-class rank autocorrelation is not lower in those months",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "share_ratio": 1.052,
+      "share_inside": 0.124,
+      "share_outside": 0.118,
+      "share_median_all": 0.116,
+      "months_inside": 61,
+      "rank_autocorr_1m_inside": 0.845,
+      "rank_autocorr_1m_outside": 0.858,
+      "difference": -0.013
+    },
+    "note": "share ratio 1.05; persistence 0.84 inside vs 0.86 outside",
+    "error": null,
+    "seconds": 0.65
+  },
+  {
+    "check": "dispersion_after_2021",
+    "link": "failure:post_2021",
+    "implication": "After publication the effect is traded away: the within-class spread of skew or its persistence falls",
+    "refuted_if": "the within-class IQR ratio, post_2021 over earlier months, is 1 or more and the later 12-month persistence is not lower",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "iqr_ratio_median_over_classes": 0.98,
+      "iqr_ratio_by_class": {
+        "commodity": 1.206,
+        "equity": 0.879,
+        "rates": 0.888,
+        "fx": 1.071
+      },
+      "rank_autocorr_12m_after": 0.269,
+      "rank_autocorr_12m_before": 0.156,
+      "months_post": 57,
+      "pairs_after": 57
+    },
+    "note": "IQR ratio 0.98; 12-month persistence 0.27 after vs 0.16 before",
+    "error": null,
+    "seconds": 0.05
+  },
+  {
+    "check": "not_a_fixed_ordering",
+    "link": "failure:static_allocation",
+    "implication": "The within-class ranking is not a fixed ordering, so a return would not be a static allocation (thesis condition 4, checked on the signal alone)",
+    "refuted_if": "each root's own mean rank explains 50% or more of the variance of the month-end within-class rank",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "fixed_root_share": 0.168,
+      "by_class": {
+        "commodity": 0.198,
+        "equity": 0.039,
+        "fx": 0.16,
+        "rates": 0.222
+      },
+      "commodity_sector_share": 0.106,
+      "root_months": 6574
+    },
+    "note": "fixed per-root share 0.17; commodity sectors 0.11",
+    "error": null,
+    "seconds": 0.01
+  }
+]
