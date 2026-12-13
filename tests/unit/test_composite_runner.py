@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 from alpha_research.backtests.equivalence import compare_engines
-from alpha_research.backtests.runners.composite import build_weights
+from alpha_research.backtests.runners.composite import build_weights, signal_scores
 from alpha_research.backtests.strategies.manifest import (
     COMPOSITE_ENTRYPOINT,
     StrategyManifest,
@@ -161,6 +161,21 @@ class TestRunner:
         common = full.index.intersection(trunc.index)
         assert len(common) > 10
         pd.testing.assert_frame_equal(full.loc[common], trunc.loc[common])
+
+    def test_raw_pit_macro_scores_like_an_aligned_one(self):
+        """The pipeline passes macro series aligned to the sessions. A raw PIT series dates
+        a Friday value Saturday; that row must reach Monday, not be dropped (G123)."""
+        px = _prices().drop(columns="SGOV")
+        steps = np.random.default_rng(11).normal(0, 0.05, len(px) - 1)
+        seen = pd.Series(20 * np.exp(np.cumsum(steps)), index=px.index[1:])
+        raw = seen.set_axis(px.index[:-1] + pd.Timedelta(days=1))
+        assert (~raw.index.isin(px.index)).mean() > 0.15  # the Saturday rows
+        ref = [{"signal": "vol_spike", "params": {"series": "VIXCLS", "window": 60}}]
+        want = signal_scores(px, {"VIXCLS": seen}, ref, {})["vol_spike"]
+        assert want.notna().any().all()
+        pd.testing.assert_frame_equal(
+            signal_scores(px, {"VIXCLS": raw}, ref, {})["vol_spike"], want
+        )
 
     def test_risk_parity_needs_no_signal(self):
         px = _prices()

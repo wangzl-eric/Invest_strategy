@@ -18,7 +18,10 @@ date *t* use only data ≤ *t* and are returned unshifted. It is the first book 
 
 Targets are issued on monthly rebalance dates from the first date on which every sleeve
 is live and the gate is defined for every live ETF, plus any day a drawdown tier changes
-the gross multiplier; other rows are NaN (the engine holds the last target).
+the gross multiplier; other rows are NaN (the engine holds the last target). With
+``params["short_history"]`` at its default a newly listed ETF stops the whole book's
+rebalance while it has 63 to 125 returns (18 month-ends in each recorded run, G126); a new
+spec sets ``leave_out``.
 
 The allocator diagnostics ride on ``weights.attrs["allocator"]`` (``diagnostics`` dict +
 ``sleeve_returns`` frame); the review pops them right after the call and writes
@@ -56,6 +59,9 @@ DEFAULTS: Dict[str, Any] = {
     "gate": None,  # {"signals": [...], "cap": 2.0}; None = ungated
     "drawdown_rules": {},
     "apply_drawdown_tiers": True,
+    # an ETF with too few returns for the covariance (allocator.allocate): a new spec sets
+    # "leave_out"; the default replays the recorded runs of rp_trend_book_v1 (d8cba4eb, cc1feaca)
+    "short_history": "skip_rebalance",
 }
 
 
@@ -139,6 +145,7 @@ def build_weights(
         cash_instruments=cash,
         rules=DrawdownRules.from_dict(p["drawdown_rules"]),
         start=start,
+        short_history=p["short_history"],
     )
     weights = result.weights
     for c in prices.columns:  # every universe column present (zeros never traded)

@@ -10,7 +10,9 @@ data through :func:`load`. Three rules hold here, in one place:
    ``*_available_at`` companions); the day it describes is ``reference_date``.
    ``start``/``end`` bound the reference date; ``research_clock`` (the embargo
    cutoff) hard-truncates by availability, so nothing known after the clock
-   can reach research.
+   can reach research. One kind is *used* by the day it describes: a realized
+   futures return (``futures_returns``) belongs to its session, so :func:`wide`
+   indexes it by ``reference_date`` (G111).
 3. **Verified or refused.** A kind reads from one or more lake datasets; each
    must carry a PASS or WARN sign-off in the data ledger
    (``docs/data/ledger.jsonl``) or :func:`load` raises
@@ -21,8 +23,8 @@ data through :func:`load`. Three rules hold here, in one place:
 Derived kinds (``futures_curve``, ``futures_range_vol``, ``option_features``,
 ``futures_returns``) are computed from or built on signed-off chains; they are gated on
 those source datasets. ``futures_returns`` (UP-6) is the daily return of the contract held
-overnight — CME continuous, with EIA NYMEX history spliced in front for CL/NG and EIA only
-for HO/RB — gated on the CME chain and, for those roots, the EIA dataset.
+overnight — CME continuous, with EIA NYMEX history spliced in front for CL, NG, HO and RB —
+gated on the root's CME chain and, for those roots, the EIA dataset.
 
 Usage::
 
@@ -83,11 +85,14 @@ class Verification:
 
 @dataclass(frozen=True)
 class Kind:
-    """One facade kind: what it reads, which datasets gate it, what it returns."""
+    """One facade kind: what it reads, which datasets gate it, what it returns, and the
+    date its wide frames are indexed by (``date``, the day a value was known, except for
+    a realized return, which sits on its session)."""
 
     reader: Reader
     datasets: Callable[[Sequence[str]], tuple[str, ...]]
     fields: tuple[str, ...]
+    wide_on: str = "date"
 
 
 # ---------------------------------------------------------------------------
@@ -406,14 +411,19 @@ def _read_futures_range_vol(ids, start, end, settings) -> pd.DataFrame:
 
 
 def _read_futures_returns(ids, start, end, settings) -> pd.DataFrame:
-    """Daily held-contract returns per root (UP-6 F4): CME continuous, EIA before it."""
+    """Daily held-contract returns per root (UP-6 F4): CME continuous, EIA before it.
+
+    ``reference_date`` is the session the return was earned in, ``date`` the day its settle
+    was published (Sunday for a Friday), so the clock cuts by what was known.
+    """
     from alpha_research.quant_data.futures.returns import futures_returns
 
     parts = []
     for root in ids:
         df = futures_returns(root, start, end, settings=settings)
         if not df.empty:
-            parts.append(df.rename_axis("date").reset_index().assign(root=root))
+            df = df.rename_axis("reference_date").reset_index()
+            parts.append(df.rename(columns={"available": "date"}).assign(root=root))
     df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
     return _long(df, "root", KINDS["futures_returns"].fields)
 
@@ -474,6 +484,7 @@ KINDS: Dict[str, Kind] = {
         reader=_read_futures_returns,
         datasets=_futures_returns_inputs,
         fields=("ret",),
+        wide_on="reference_date",
     ),
     "events": Kind(
         reader=_read_events,
@@ -624,17 +635,20 @@ def etf_inception(
 
 
 def wide(frame: pd.DataFrame, field: str) -> pd.DataFrame:
-    """One field of a :func:`load` frame as ``DatetimeIndex (availability) x id``.
+    """One field of a :func:`load` frame as ``DatetimeIndex (availability) x id``;
+    ``futures_returns`` by session (:attr:`Kind.wide_on`).
 
     Two reference sessions can become known on the same day (a publication
     backlog after a holiday); the later session wins, as it is the newer
     information.
     """
+    kind = KINDS.get(frame.attrs.get("kind"))
+    on = kind.wide_on if kind else "date"
     if frame.empty:
         out = pd.DataFrame(dtype=float)
     else:
-        last = frame.drop_duplicates(["date", "id"], keep="last")
-        out = last.pivot(index="date", columns="id", values=field).sort_index()
+        last = frame.drop_duplicates([on, "id"], keep="last")
+        out = last.pivot(index=on, columns="id", values=field).sort_index()
         out.index = pd.DatetimeIndex(out.index)
         out.columns.name = None
         out = out.astype(float)

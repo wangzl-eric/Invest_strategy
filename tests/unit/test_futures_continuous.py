@@ -10,6 +10,7 @@ import pytest
 from alpha_research.quant_data.futures.continuous import (
     ROLL_REASONS,
     build_continuous,
+    by_session,
     continuous,
     contract_table,
     label_contracts,
@@ -180,6 +181,76 @@ class TestPointInTime:
             part.series["ratio"].pct_change(),
             full.series["ratio"].pct_change().loc[:cut],
         )
+
+
+@pytest.mark.unit
+class TestBySession:
+    """One row per session, dated on the session, not on the day its settle came out (G111)."""
+
+    @pytest.mark.parametrize("root", sorted(CHAINS))
+    def test_every_settle_sits_on_its_own_session(self, root):
+        raw = CHAINS[root]()
+        cs = _build(root, raw)
+        assert (cs.series.index.dayofweek == 6).any()  # as built: Friday's on Sunday
+        s = by_session(cs).series
+        assert s.index.is_unique and (s.index.dayofweek < 5).all()
+        keys = pd.MultiIndex.from_arrays([s["contract"], s.index])
+        np.testing.assert_array_equal(s["unadjusted"], _session_settles(raw).loc[keys])
+        wait = (s["available"] - s.index).dt.days
+        assert set(wait[s.index.dayofweek == 4]) == {2}
+        assert set(wait[s.index.dayofweek != 4]) == {0}
+
+    def test_a_repeated_session_goes_and_no_money_moves(self):
+        """ESH4's 03-11 settle lands a day late, so the 03-11 row still shows session 03-08."""
+        raw = es_chain()
+        late = (raw["raw_symbol"] == "ESH4") & (raw["session_date"] == "2024-03-11")
+        raw.loc[late, "settle_available_at"] = pd.Timestamp(
+            "2024-03-12 06:00", tz="UTC"
+        )
+        cs = _build("ES", raw)
+        assert cs.series.loc["2024-03-11", "reference_date"] == pd.Timestamp(
+            "2024-03-08"
+        )
+        s = by_session(cs).series
+        assert s.loc["2024-03-08", "available"] == pd.Timestamp("2024-03-10")
+        assert pd.Timestamp("2024-03-11") not in s.index
+        was = cs.series["panama"].diff()
+        assert was.loc["2024-03-11"] == 0.0
+        np.testing.assert_array_equal(
+            s["panama"].diff(), was[was.index != pd.Timestamp("2024-03-11")]
+        )
+
+    def test_a_roll_is_dated_on_the_session_whose_settles_it_uses(self):
+        cs = _build("CL", cl_chain())
+        v = by_session(cs)
+        assert cs.rolls["date"].iloc[1] == pd.Timestamp("2024-02-04")  # a Sunday
+        assert v.rolls["date"].iloc[1] == pd.Timestamp("2024-02-02")
+        assert v.rolls["date"].isin(v.series.index).all()
+        pd.testing.assert_frame_equal(
+            v.rolls.drop(columns="date"), cs.rolls.drop(columns="date")
+        )
+
+    def test_a_roll_on_the_second_copy_of_a_session_keeps_the_new_contract(self):
+        """The next return divides by the settle of the contract held overnight: the new one's."""
+        cs = _build("CL", cl_chain())
+        roll = cs.rolls.iloc[1]
+        before = cs.series.loc[[roll["date"]]].assign(
+            contract=roll["from_contract"], unadjusted=roll["from_settle"]
+        )
+        before.index = before.index - pd.Timedelta(days=1)
+        twice = replace(cs, series=pd.concat([cs.series, before]).sort_index())
+        got, want = (
+            by_session(x).series.drop(columns="available") for x in (twice, cs)
+        )
+        pd.testing.assert_frame_equal(got, want)
+
+    def test_twice_is_once_and_two_rolls_in_a_session_are_refused(self):
+        cs = _build("CL", cl_chain())
+        v = by_session(cs)
+        assert by_session(v) is v and "available" not in cs.series.columns
+        twice = pd.concat([cs.rolls, cs.rolls.tail(1)], ignore_index=True)
+        with pytest.raises(ValueError, match="two rolls within one session"):
+            by_session(replace(cs, rolls=twice))
 
 
 @pytest.mark.unit

@@ -53,6 +53,12 @@ def _num(x: Any, dp: int = 3) -> str:
         return "n/a"
 
 
+def min_length_at(battery: Dict[str, Any]) -> str:
+    """Names the length gate's confidence when the run's rule set reads it by tier (G124)."""
+    c = battery.get("min_backtest_length_confidence")
+    return "" if c is None else f" at {c:.0%} confidence"
+
+
 # ---------------------------------------------------------------------------
 # Charts
 # ---------------------------------------------------------------------------
@@ -318,7 +324,8 @@ def render_backtest_report(
         "|---|---|",
         f"| PSR | {_pct(battery.get('psr'),1)} |",
         f"| DSR (n_trials={battery.get('n_trials_effective','?')}) | {_num(battery.get('dsr'))} |",
-        f"| MinBTL (days) | {battery.get('min_backtest_length_days','n/a')} (have {battery.get('n_days','?')}, "
+        f"| MinBTL (days) | {battery.get('min_backtest_length_days','n/a')}{min_length_at(battery)} "
+        f"(have {battery.get('n_days','?')}, "
         f"{'OK' if battery.get('minbtl_satisfied') else 'FAIL'}) |",
         f"| Sharpe 95% CI | {battery.get('sharpe_ci_95','n/a')} |",
         f"| Walk-forward +windows (OOS) | {battery.get('walkforward_positive_segments','?')}/"

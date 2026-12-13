@@ -28,6 +28,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import pandas as pd
 
+from alpha_research.backtests.reporting.report import min_length_at
 from alpha_research.backtests.stats.paper_split import describe, fixed_split
 from alpha_research.review.engine import (
     BacktestResult,
@@ -333,7 +334,7 @@ def multiple_testing_line(
     return (
         f"**Multiple testing**: n_trials = {battery.get('n_trials_effective')} effective "
         f"({battery.get('n_trials_declared')} declared); DSR = {_f(battery.get('dsr'), '.3f')}{thr}; "
-        f"PSR = {_f(battery.get('psr'), '.3f')}; MinBTL {battery.get('min_backtest_length_days')} days "
+        f"PSR = {_f(battery.get('psr'), '.3f')}; MinBTL {battery.get('min_backtest_length_days')} days{min_length_at(battery)} "
         f"vs {battery.get('n_days')} ({'met' if battery.get('minbtl_satisfied') else 'not met'}). "
         "n_eff, BH p and RAS are screen-family statistics (see the screen report)."
     )

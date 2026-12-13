@@ -37,7 +37,9 @@ THEME104_BETS = 10.49
 def _root(root: str, when: pd.Timestamp) -> SimpleNamespace:
     prices, liquidity = load_chain(root, START, when)
     spec = get_spec(root)
-    ret = continuous_returns(build_continuous(prices, liquidity, spec)).dropna()
+    # dated="available": the index this study was recorded on (G111)
+    cs = build_continuous(prices, liquidity, spec)
+    ret = continuous_returns(cs, dated="available").dropna()
     curve = curve_features(prices, liquidity, spec)
     carry = curve["carry"]
     carry = carry[~carry.index.duplicated(keep="last")].sort_index()
