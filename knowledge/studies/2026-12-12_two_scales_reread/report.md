@@ -1,6 +1,6 @@
 # Recorded strategies on the owner's two scales
 
-*G109, corrected the same evening (G113) · 2026-12-12 · IDEA-086 added 2026-12-13 · researcher afml-etf-meta · saved daily returns read again: no new backtest, no model re-run, no trial*
+*G109, corrected the same evening (G113) · 2026-12-12 · IDEA-086 added and two rows corrected 2026-12-13 · researcher afml-etf-meta · saved daily returns read again: no new backtest, no model re-run, no trial*
 
 ## Conclusion
 
@@ -269,14 +269,14 @@ What I would not repeat: another direction model on the same daily price feature
 
 **Both tables: 10% max drawdown scale.** Not charted. These runs tested one signal or one gate each; their books were never meant as whole portfolios. Two passed their own test: duration carry on each Treasury ETF, and the trend gate on the equity risk-parity book. The other 27 failed theirs.
 
-Those two passed on 2026-10-28 and 2026-10-24. Their files were written again on 2026-11-30 with data to 2025-09-30, and that later version is what is read here.
+Those two passed on 2026-10-28 and 2026-10-24. Until 2026-12-13 this page read a dry run of them made on 2026-11-30, with data to 2025-09-30, because it had overwritten the recorded files. The recorded files are back (goal G4), and both rows now read them, to 2025-04. Duration carry stays at +1.0%. The trend gate goes from +1.3% to +1.1%, and its 60/40 from +2.0% to +1.9%. Both are still behind the 60/40, and nothing else on the page moved.
 
 <!-- BEGIN screens -->
 
 | Recorded test | Spec hash | Made on | Days | k | Excess a year | 60/40, same days |
 |---|---|---|---|---|---|---|
 | Dollar trend<br>`dollar_trend_idea051` | `7c5b5f79` | 2026-11-09 | 2006-01 to 2025-03 | 0.32 | +1.2% | +2.0% |
-| Duration carry, each Treasury ETF on its own<br>`duration_carry_ts_idea049` | `ac9aa969` | 2026-11-30 | 2003-01 to 2025-09 | 0.57 | +1.0% | +2.1% |
+| Duration carry, each Treasury ETF on its own<br>`duration_carry_ts_idea049` | `ac9aa969` | 2026-10-28 | 2003-01 to 2025-04 | 0.57 | +1.0% | +2.0% |
 | Breakout trend, 18 ETFs<br>`breakout_multi_track_a` | `8ac04a8d` | 2026-10-24 | 2005-01 to 2025-04 | 0.41 | +0.9% | +1.9% |
 | Moving-average trend, 18 ETFs<br>`ewmac_multi_track_a` | `95a8b25d` | 2026-10-24 | 2005-01 to 2025-04 | 0.41 | +0.8% | +1.9% |
 | Commodity carry, 5 futures<br>`commodity_carry_xs_idea053` | `b2237c67` | 2026-11-09 | 2010-07 to 2025-03 | 0.14 | +0.7% | +4.0% |
@@ -309,7 +309,7 @@ A gate switches a book on and off. "Without the gate" is the same book left on.
 | Trend gate on a 60/40's stock part (IDEA-086)<br>`cond_trend_gate_6040_equity_leg` | `b536673e` | 2026-12-12 | 2003-05 to 2025-09 | 0.86 | +2.8% | +2.2% | +2.1% |
 | Stock-bond correlation gate on a 60/40's bond part<br>`cond_sbcorr_gate_6040_bond_leg` | `a03fd002` | 2026-10-27 | 2003-08 to 2025-04 | 0.31 | +2.0% | +2.1% | +2.0% |
 | VIX term-structure gate on the equity risk-parity book<br>`cond_vix_term_gate_equity_rp` | `75f68e9a` | 2026-10-25 | 2008-01 to 2025-04 | 0.56 | +1.4% | +0.7% | +2.0% |
-| Trend gate on the equity risk-parity book<br>`cond_trend_gate_equity_rp` | `1466c375` | 2026-11-30 | 2004-07 to 2025-09 | 0.99 | +1.3% | +1.1% | +2.0% |
+| Trend gate on the equity risk-parity book<br>`cond_trend_gate_equity_rp` | `1466c375` | 2026-10-24 | 2004-07 to 2025-04 | 0.99 | +1.1% | +1.0% | +1.9% |
 | Realized-vol stress gate on the equity risk-parity book<br>`cond_rv_stress_gate_equity_rp` | `c761ce2f` | 2026-10-25 | 2008-03 to 2025-04 | 0.35 | +0.8% | +0.8% | +2.1% |
 | Dispersion gate on the 18-ETF risk-parity book<br>`cond_thresh_disp_gate_track_a_rp` | `2e0d5034` | 2026-11-05 | 2012-03 to 2025-03 | 0.85 | +0.4% | +0.5% | +3.6% |
 | Volatility-blend gate on the 18-ETF risk-parity book<br>`cond_vol_blend_track_a_rp` | `1615ca1a` | 2026-11-08 | 2013-02 to 2025-03 | 1.42 | +0.1% | +0.3% | +3.5% |

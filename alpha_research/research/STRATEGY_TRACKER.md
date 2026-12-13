@@ -3905,6 +3905,7 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Not on the page: IDEA-086's recorded test (added 2026-12-13, see below); the episode review (the base book's is G114); a reading over one common window (2012-08 to 2021-12).
 - Files: `knowledge/studies/2026-12-12_two_scales_reread/` (`two_scales.py`, `report.md`, `study.yaml`, `data/`, `scale_10pct_max_drawdown.png`, `scale_10pct_volatility.png`), `knowledge/studies/INDEX.md`
 - 2026-12-13: IDEA-086's recorded test added after PR 275 merged. It is the only one of the 29 recorded tests ahead of the 60/40 at the 10% max-drawdown line, +2.8% a year against +2.1%, at the same Sharpe (0.68 against 0.67). It failed its own test (adjusted p 0.154), so the page does not call it a win. Every other number is unchanged.
+- 2026-12-13: two rows read the recorded files again, after G4 put them back in place of a dry run's: `duration_carry_ts_idea049` +1.0% (unchanged) against +2.0%, `cond_trend_gate_equity_rp` +1.1% (was +1.3%) against +1.9%. Both stay behind the 60/40; nothing else on the page moved.
 - Status: COMPLETE
 
 ### 2026-12-07 — RF-TEAM G70: measured ETF trading costs for the screen (researcher event-flows; build, no screen, no trial)
