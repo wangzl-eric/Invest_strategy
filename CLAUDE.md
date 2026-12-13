@@ -68,6 +68,7 @@ python -m knowledge.shared.eda new IDEA-0NN --slug <topic>          # knowledge/
 python -m knowledge.shared.eda run <folder>                         # the card's @eda_check analyses → eda_results.json + eda.md table
 python -m knowledge.shared.eda fill <folder>                        # eda.md section 2 table from the saved eda_results.json (no check re-run, G7)
 python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]       # spec-check item 7 (plan first, chain covered, P7 looks counted, each inside the training period)
+#   from IDEA-094 a close also needs its failure review: .claude/skills/failure-review/SKILL.md (G132)
 
 # A recorded PASS at a later research clock (DX52): a diagnostic, never a trial; the recorded p-value stays
 python -m alpha_research.signals clock-rerun <signal.yaml | condition.yaml> [--clock D]   # one signal_diagnostics row, files under data/signal_runs/_clock_rerun/
