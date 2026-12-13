@@ -119,6 +119,8 @@ Open `verdict.md`. Before writing anything, answer in the PR / tracker:
 
 A FAIL is a result: record it, leave the card's status as the CLI set it, and do **not** re-run a
 tweaked spec to rescue it. A genuinely different mechanism is a new card.
+A FAIL is also where the work starts: do `/failure-review` (where it failed, why in the data, what to
+add) before recommending that the card be closed.
 
 ## 4. Finish
 
@@ -136,7 +138,7 @@ tweaked spec to rescue it. A genuinely different mechanism is a new card.
    research-pack guard).
 3. `alpha_research/research/STRATEGY_TRACKER.md`: dated entry with spec hash, verdict, the numbers
    above, and the trial count.
-4. PASS → `/adversarial-review` (it reads the native replay). FAIL → the owner picks the next card
+4. PASS → `/adversarial-review` (it reads the native replay). FAIL → `/failure-review` first, then the owner picks the next card
    from `python -m alpha_research.ideas queue`.
 
 Later changes never rewrite the record: exploration goes into the notebook's Exploration section

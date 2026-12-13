@@ -5,7 +5,8 @@
                                                              # (exit 2, nothing read: a script copies blank FRED rows, G129)
     python -m knowledge.shared.eda summary <folder> IDEA-0NN # eda.md from the template if missing, table from saved results
     python -m knowledge.shared.eda fill <folder>             # eda.md section 2 table from eda_results.json (no check re-run)
-    python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]   # spec-check item 7 (exit 1 on hold)
+    python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]   # spec-check item 7 (exit 1 on hold);
+                                                             # a close needs its failure review, IDEA-094+ (G132)
     python -m knowledge.shared.eda looks IDEA-0NN            # P7 looks the ledger holds for a card
     python -m knowledge.shared.eda verify-events             # event anchors vs SPY / TLT / USO moves
 """

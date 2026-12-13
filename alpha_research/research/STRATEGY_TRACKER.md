@@ -4,6 +4,8 @@
 # 2026-12-13: RF-TEAM G118 (researcher etf-pairs-rv, theme stress-gate) — IDEA-089 closed by the lead (DX54), no trial and no second try at another threshold: close memo, card to graveyard; two directions left for later, not tested, no card (a limit on the four funds' combined weight; one VIX hedge)
 # 2026-12-13: RF-TEAM G118 (researcher etf-pairs-rv, theme stress-gate) — IDEA-089 (daily VIX > VIX3M gate on the base book's credit and TIPS sleeves), card and EDA: recommend close; right in March 2020 (+5.0%), the other 33 alarms lost 0.32% each; three looks (ledger 52-54), power 0.108, no trial
 # 2026-12-13: RF-TEAM G129 (researcher etf-pairs-rv, theme stress-gate) — theme closed by the lead: theme close memo (one card, IDEA-089) and the Chinese share report, from saved numbers and charts; no new look, no backtest
+# 2026-12-13: research lead (DX136, DX137) — RESEARCH_PHILOSOPHY §3a: the research loop for one idea (failure review; fit on the training years; compare in the book; confirm once out of sample)
+# 2026-12-13: RF-TEAM G132 (researcher base-book-components) — failure review: new skill, and `eda check` refuses a close without it from IDEA-094 on
 # 2026-12-13: RF-TEAM G120 (researcher base-book-components, theme base-book) — base-book components on and off, 16 variants, exploration only (no trial, nothing in the pool or ledger); no variant reaches the 10% pre-trial line (DX130)
 # 2026-12-13: RF-TEAM DX126 (researcher ml-lit-basis, theme base-book) — base_book_v1's pass probability written before any run: under 0.1% as drafted, at most 0.4% as a documented book, the line is 10%; not run; trial count 29; the runner's cash rate repaired
 # 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
@@ -3197,6 +3199,21 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Before/after: the gate on all 85 cards on main, without a spec and with each of the card's specs (117 runs). The only value that changed is IDEA-085's "required" flag (False → True), the only risk card from IDEA-063 on; its status stays ok, because its EDA is concluded and passes (`lead deliverable IDEA-085 --level eda` exits 0). No card newly holds. The five older risk cards (IDEA-008, 009, 011, 048, 057) predate the step and stay exempt.
 - Files modified: knowledge/shared/eda/gate.py, tests/unit/{test_eda_toolkit,test_lead_deliverables}.py, CLAUDE.md, docs/plans/2026-11-19_eda_step_design.md
 - Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G132: a failed idea gets a failure review before a close (researcher base-book-components)
+- Why: the owner, by voice on 2026-12-13: a failure must be traced in the data (which link, why) and turned into a better hypothesis, not "refuted, next"; scope choices must be compared, not assumed.
+- New skill `.claude/skills/failure-review/`: six steps, three fixed sections (Where it failed / Why, in the data / What to add) and a scope comparison.
+- Enforced: from IDEA-094 on, `python -m knowledge.shared.eda check` holds (exit 1) an `eda.md` that recommends `close` without the three sections, or without a comparison table or a reason why none applies. `lead deliverable --level eda` runs the same gate. Earlier cards are not judged after the fact. No gate value, config or ledger changed.
+- Limit: the check reads the form, not the quality of the diagnosis; a screen, condition or review FAIL has the rule but no command check yet.
+- Files: `knowledge/shared/eda/{failure_review.py, gate.py, __main__.py, templates/eda.md}`, `tests/unit/test_eda_failure_review.py`, skills failure-review, quick-screen, adversarial-review, `docs/plans/2026-11-19_eda_step_design.md`, `docs/guides/strategy_pool_workflow.md`
+- Status: COMPLETE
+
+### 2026-12-13 — DX136, DX137: the research loop for one idea, written into RESEARCH_PHILOSOPHY §3a (research lead)
+- Why: the owner, by voice on 2026-12-13: fit freely on the training years ("训练期你怎么玩都可以的"), then re-run the backtest in the book and compare with the old book on one level, and only if it improves open 2022 to 2025 once as pure out of sample; and asked for it to go into the research constitution.
+- What: a new section 3a (the failure-review habit and three steps: fit to 2021-12-31 with every run logged and uncounted; book-level comparison on the training years at matched volatility and matched drawdown; one frozen design run once on the untouched years). One bullet in zelin-mode and one comment in CLAUDE.md point every session to the failure review (DX137).
+- Not changed: no gate value, config, ledger or recorded verdict. The counting rule and its checks are goal G133, a separate PR that needs the owner's word; until then an idea that used step 1 is not screened.
+- Files: `alpha_research/research/RESEARCH_PHILOSOPHY.md`, `.claude/skills/zelin-mode/SKILL.md`, `CLAUDE.md`
+- Status: COMPLETE (text); IN PROGRESS (G133 rule, G134 first use on the alarm-action candidates)
 
 ### 2026-12-11 — UP-21 follow-up G7 (PP-018, PP-140): the EDA table from saved results; a placeholder table holds a concluded EDA
 - The problem: `eda run` wrote the eda.md section 2 table only when eda.md already existed, and `eda summary` wrote the template with the placeholder, so running them as run → summary left the placeholder in place. Filling it meant running the checks again (PP-018, a card's second and last allowed EDA run). Neither `eda check` nor `lead deliverable` noticed (PP-140, G98: IDEA-086 and IDEA-087).

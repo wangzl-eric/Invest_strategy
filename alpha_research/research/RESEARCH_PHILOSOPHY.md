@@ -1,6 +1,7 @@
 # Investment Research Philosophy & Methodology
 # 2026-10-01: pointer to EXECUTION_PLAN v2 (decisions, tracks and gates revised)
 # 2026-10-23: WP-0.6 — gate tables replaced by a pointer to factory_config.yaml; agent team retired
+# 2026-12-13: §3a — the research loop for one idea (owner decisions DX136, DX137): failure review, fit on the training years, compare in the book, confirm once out of sample
 
 > **2026-10-01 — read with `EXECUTION_PLAN.md` v2.** v2 (owner-approved) revises the strategy
 > mix (§1), the gate values (§4) and the division of labour (§8): tradable = personal-trading
@@ -97,6 +98,40 @@ Data ──► Research ──► Registration ──► Portfolio ──► Pap
 Phase status lives in `EXECUTION_PLAN.md`. Phase 1 (reproducible research loop + pool) is
 implemented; Phases 2–4 (futures data + CTA/factor tracks, paper deployment, go-live +
 refinement) are gated on it.
+
+## 3a. The research loop for one idea
+
+*Owner decisions DX136 and DX137, 2026-12-13.* An idea is worked on until it is understood, not
+tried once and dropped. The loop has three steps and one habit.
+
+**The habit: a failure is traced, not filed.** Start from the idea and why it could work (who,
+pressure, trace, returns). When a check, look, screen or review fails, go into the data and find
+which link missed its line and why, case by case; compare the choices the hypothesis fixed by
+assumption (what is protected, which assets, which action) on the same events; then back out what
+logic is missing and state it as a refined hypothesis. "This signal does not work, next signal" is
+not a result. Procedure: the `failure-review` skill; from IDEA-094 on `eda check` refuses a close
+recommendation without it.
+
+**Step 1 — fit on the training years.** On data up to 2021-12-31 an idea may be refined and
+re-tried as often as the failure review needs. These runs are not trials. Every one is logged
+(`sandbox_log.jsonl` in the study folder) and the report lists all of them, the bad with the good.
+The rule that picks the variant to carry forward is written before the returns are read.
+
+**Step 2 — put it back into the book, on one level.** The chosen variant is run inside the base
+book on the training years and set beside the books it has to beat (the recorded book without it,
+plus 60/40 and SPY), scaled to the same volatility and to the same maximum drawdown. Judged on
+Sharpe together with maximum drawdown, Calmar, the worst month, skew, beta and the crisis months,
+with an interval on the difference. Still no trial.
+
+**Step 3 — confirm once, out of sample.** Only if step 2 shows an improvement: one design is
+frozen and committed, its power on the untouched years (from 2022-01-01) is written down, and it
+is run there once. That run is the trial and the only verdict. One design, not several; the
+untouched years can be opened once for a family of ideas, and nothing from them is read before.
+
+**What does not change.** Thresholds are not loosened. A recorded verdict is never re-run (DX52).
+An idea that used step 1 cannot take its verdict from a test that includes the training years.
+The counting rule and its checks for step 1 and step 3 land as a new versioned rule set (lead goal
+G133) that needs the owner's word; until it is merged, such an idea is not screened.
 
 ## 4. Methodology: the rigor battery
 
