@@ -4544,6 +4544,9 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - **Frozen before any data** in commit 86e0398e: `design.yaml`, `book.py`, `run.py`, with their hashes and those of the nine
   shared functions in `FROZEN.json`. The runner refuses without a committed `go.yaml` (the lead's go, the owner's words on the
   count, the tier, the sign-off of the stock returns), if anything frozen moved, or if a result exists.
+- **How returns are made from the data** is in the plan, as the data session (G130) asked: the Treasury is a par note
+  repriced each week without roll-down (G130 would count it; about half a point a year on the note), a futures return is the
+  change of the spliced price over the held contract's price, a market that moves more than 60% in a week is left out whole.
 - **Where the count of trials starts is the owner's decision;** the plan shows both and takes no side. Chance to pass every
   check, 400 made-up histories per row (documented / novel tier): the papers' numbers in full 38% / 37% counted from 1
   and 24% / 14% from 29; three quarters of them, my estimate, 13% / 12% and 5% / 2%; half 2% / 2% and

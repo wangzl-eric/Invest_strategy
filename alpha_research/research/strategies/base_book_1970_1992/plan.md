@@ -72,6 +72,17 @@ drawdown line (DX108, `base_book_v1` section 5).
 **Timing.** Decided on the close of the month's last Friday, traded at the close a week later, earning from the week after
 that. No weight uses a price it could not have known.
 
+**How the returns are made from the data** (all four were in the frozen code; the data session G130 asked to have them
+written down before anything is read):
+
+- *Treasury:* a par note bought at last week's 10-year yield and priced at this week's, plus the week's interest. The
+  roll-down is **not counted** (section 8 says what that costs).
+- *Futures:* the week's change of the spliced price, divided by last week's price of the contract really held. The spliced
+  price itself is no real price, so a percentage of it would be wrong.
+- *Bills:* the French library's monthly rate spread over the month's sessions. The daily file is printed too coarsely.
+- *Wrong prices:* no price is corrected by hand. A market that moves more than 60% in a week is left out for the whole
+  window and named, before any return of the book is computed.
+
 **Costs.** 0.10% of everything traded, one way, and every futures roll counts as two trades. Rolls alone cost about 1% a
 year on the money in the basket.
 
@@ -216,9 +227,13 @@ tiers, whichever decides. The years 1993 to 2005 are run by the same code and sh
 
 ## 8. Known weak points
 
-- **The note earns only its yield and the change in its yield.** A real 10-year note also gains a little by growing shorter
-  on a rising curve. On 2010 to 2015 our series moved with the fund IEF (correlation 0.99) and earned 0.5 points a year
-  less.
+- **The note's roll-down is not counted.** A real note grows shorter every week. When short yields are below long ones its
+  yield falls a little with age and its price gains; on an inverted curve, as at times in the 1970s and around 1980, it
+  loses. G130 measured the size against the fund IEF from August 2002 to September 2025: our way earns 0.48 points a year
+  less than the fund, the same note with roll-down 0.51 points more, both with a correlation of 0.99. Half a point a year is
+  about 0.06 of the note's Sharpe, and the note is a quarter of the book's risk, so the choice moves the book little. G130
+  would count it, since whoever holds a note gets it. I keep the frozen choice: it errs on the careful side while the curve
+  slopes up, it needs one yield instead of two, and a frozen design should not move for a small effect.
 - **Weekly closes hide the deepest point of a fall.** October 1987 will look milder than it was inside the week.
 - **The 10% drawdown line is harder than the review's own** (30%). A fall of 10% is nearly five times a normal
   year's movement, yet 16% of the full-size books reach it at least once in 22 years: small losses add up over a long
