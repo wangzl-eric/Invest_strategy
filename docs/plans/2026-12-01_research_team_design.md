@@ -117,7 +117,8 @@ the bell task runs a relief shift from the state files.
 
 - The plan's `trial_cap` is the number of screen specs a week across the whole team.
 - The lead gives each slot to a named researcher and spec. Before that: the card's EDA is done where DX42
-  asks for one, the pass probability on file is at least 0.20, and the week's ledger count plus open slots
+  asks for one, the pass probability on file is at least 0.10 (owner decision DX130, for priors written from
+  2026-12-13 01:30 SGT; 0.20 before that), and the week's ledger count plus open slots
   is under the cap.
 - A pre-check hold returns the slot. Unused slots do not carry over.
 - With one allocator there is no race between researchers who each count the budget on their own.
@@ -204,7 +205,7 @@ item goes back to the researcher; the lead does not fix it.
 
 | Level | Deliverable | What the check reads |
 |---|---|---|
-| `card` | the IDEAS card and its EDA plan | thesis (IDEAS integrity), `*card:*` line, written prior with its source, `lead power` at the real breadth (below 0.20: what could raise it), live-source status, "Not a repeat:", the card in `themes/<theme>/theme.yaml`, `eda_plan.md` committed, at most 2 cards of the theme waiting for an EDA |
+| `card` | the IDEAS card and its EDA plan | thesis (IDEAS integrity), `*card:*` line, written prior with its source, `lead power` at the real breadth (below 0.10, the line since DX130: what could raise it), live-source status, "Not a repeat:", the card in `themes/<theme>/theme.yaml`, `eda_plan.md` committed, at most 2 cards of the theme waiting for an EDA |
 | `eda` | the EDA conclusion | the EDA gate (`knowledge.shared.eda check`), `eda.md` section 8 with exactly one recommendation (spec / conditioner / narrow / close), a reason and a date, `study.yaml` complete, the card's `*eda:*` line stating the recommendation |
 | `spec` | a spec ready to screen | the lead's decision in `eda.md` allows it (conditioner means a `condition.yaml`), `idea_ids`, `thesis:`, `gate_rules:`, the EDA gate with the spec, `prior.json`, a `clear` pre-check for the spec as it is |
 | `screen` | the recorded verdict | the ledger row, `research_pack check`, `failtest.json`, the card's `*screen:*` line and status |
