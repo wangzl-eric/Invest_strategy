@@ -34,7 +34,11 @@ import pandas as pd
 
 from alpha_research.quant_data.connectors import yfinance_etf as yfe
 from alpha_research.quant_data.paths import DataLakeConfig, dataset_root
-from alpha_research.quant_data.pipelines.ingest_etf_bars import ACTIONS_ID, BARS_ID
+from alpha_research.quant_data.pipelines.ingest_etf_bars import (
+    BARS_ID,
+    UNIVERSE,
+    dataset_ids,
+)
 from alpha_research.quant_data.qconfig import QuantDataSettings
 from alpha_research.quant_data.spec import DatasetLayer
 
@@ -158,10 +162,12 @@ def check_symbol(
 
 
 def golden(
-    bars: dict[str, pd.DataFrame], actions: dict[str, pd.DataFrame]
+    bars: dict[str, pd.DataFrame],
+    actions: dict[str, pd.DataFrame],
+    values: Optional[list[tuple]] = None,
 ) -> list[dict]:
     out = []
-    for sym, day, field, want in GOLDEN:
+    for sym, day, field, want in GOLDEN if values is None else values:
         frame = actions.get(sym) if field == "split_ratio" else bars.get(sym)
         key = "ex_date" if field == "split_ratio" else "session_date"
         got = None
@@ -184,22 +190,28 @@ def golden(
 
 
 def verify(
-    settings: Optional[QuantDataSettings] = None, today: Optional[str] = None
+    settings: Optional[QuantDataSettings] = None,
+    today: Optional[str] = None,
+    *,
+    universe: str = UNIVERSE,
+    golden_values: Optional[list[tuple]] = None,
 ) -> dict:
+    """L0-L7 for one yfinance universe; ``golden_values`` replaces ``GOLDEN`` (known values are per universe)."""
+    bars_id, actions_id = dataset_ids(universe)
     import exchange_calendars as xcals
 
     settings = settings or QuantDataSettings.from_env()
     today = today or date.today().isoformat()
     lake = DataLakeConfig(root=settings.data_lake_root)
-    raw_root = dataset_root(lake, layer=DatasetLayer.RAW, dataset_id=BARS_ID)
-    bars_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=BARS_ID)
-    actions_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=ACTIONS_ID)
+    raw_root = dataset_root(lake, layer=DatasetLayer.RAW, dataset_id=bars_id)
+    bars_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=bars_id)
+    actions_root = dataset_root(lake, layer=DatasetLayer.CLEAN, dataset_id=actions_id)
     manifest = json.loads((bars_root / "_ingest_manifest.json").read_text())
 
     cal = xcals.get_calendar("XNYS", start="1990-01-01")
     sessions = cal.sessions_in_range(cal.first_session, today).tz_localize(None)
     report: dict[str, Any] = {
-        "dataset": BARS_ID.slug(),
+        "dataset": bars_id.slug(),
         "run_date": today,
         "fail": {},
         "warn": {},
@@ -233,7 +245,7 @@ def verify(
             }
         per_symbol[sym] = res
 
-    gold = golden(all_bars, all_actions)
+    gold = golden(all_bars, all_actions, golden_values)
     if not all(g["pass"] for g in gold):
         report["fail"]["L6_golden"] = [g for g in gold if not g["pass"]]
     report["warn"][
