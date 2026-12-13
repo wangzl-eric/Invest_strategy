@@ -166,6 +166,13 @@ def esc(text: str) -> str:
     return html.escape(text, quote=False)
 
 
+def whole_dates(x: Any) -> str:
+    """A date in a cell never breaks over two lines (text only, not inside a tag)."""
+    return re.sub(
+        r"\d{4}-\d\d(?:-\d\d)?(?![^<]*>)", r'<span class="nb">\g<0></span>', str(x)
+    )
+
+
 def table(
     head: List[str], rows: List[List[str]], marks: Tuple[int, ...] = (), kind: str = ""
 ) -> str:
@@ -174,7 +181,9 @@ def table(
     def cell(x: str) -> str:
         date = re.match(r"^\d{4}-\d\d", x)
         right = not date and re.fullmatch(r"[−+\d.,%→/ ]+|—", x)
-        return f"<td{' class=n' if right else ' class=d' if date else ''}>{x}</td>"
+        if right:  # on a phone a line breaks after a slash or an arrow, not before it
+            return f'<td class=n>{re.sub(r" (?=[/→] )", "&nbsp;", x)}</td>'
+        return f"<td{' class=d' if date else ''}>{whole_dates(x)}</td>"
 
     body = "".join(
         f"<tr{' class=sum' if i in marks else ''}>{''.join(cell(x) for x in row)}</tr>"
@@ -728,7 +737,8 @@ def in_table(e: Dict[str, Any]) -> List[str]:
     was, now = e["weights_before"], e["weights_after"]
     both = {*was, *now} - {"cash"}
     big = [t for t in both if max(was.get(t, 0.0), now.get(t, 0.0)) >= 0.004]
-    return sorted(big, key=lambda t: e["contribution"].get(t, 0.0))
+    # the ticker breaks a tie, so two builds give the same page
+    return sorted(big, key=lambda t: (e["contribution"].get(t, 0.0), t))
 
 
 def stretch(e: Dict[str, Any], text: List[Tuple[str, str]], s: Dict[str, Any]) -> str:
@@ -1086,7 +1096,8 @@ figcaption{font-size:14px;font-weight:600;padding:2px 4px}.plot{width:100%;min-h
 .scroll{overflow-x:auto;margin:8px 0}
 table{border-collapse:collapse;font-size:13.5px;background:#fff}th,td{border:1px solid #e5e7eb;padding:5px 9px;text-align:left}
 th{background:#f1f5f9;font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.d,td a{white-space:nowrap}
-th{min-width:3.6em}.wide th{min-width:9em}
+th{min-width:3.6em}.wide th{min-width:9em}.nb{white-space:nowrap}
+@media(max-width:520px){table{font-size:12.5px}th,td{padding:4px 5px}th,.wide th{min-width:2.7em}td.n,td.d{white-space:normal}}
 tr.sum td{font-weight:700;border-top:2px solid #9ca3af}
 button{font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;cursor:pointer}
 button[aria-pressed=true]{background:#1f2937;border-color:#1f2937;color:#fff}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
