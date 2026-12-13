@@ -44,8 +44,9 @@ STUDIES = HERE.parent
 CARD, FAMILY, TIER = "IDEA-092", "ts_momentum", "novel"
 CUTOFF, TRAIN = cutoff(), train_end()
 OLD_END = pd.Timestamp("2002-12-31")
-#: The commit that froze goal G127's design. Treasury data before 2003 stays closed until it is filled in (plan §9.2).
-G127_DESIGN = ""
+#: The commit that froze goal G127's design (pushed 2026-12-13 11:03 SGT). Until it was filled in, Treasury data before
+#: 2003 stayed closed (plan §9.2).
+G127_DESIGN = "86e0398e878c7ffcae633c124042e2c2405671de"
 
 # the gate (plan §5)
 WINDOW, YEAR, LEAST = 21, 252, 200
