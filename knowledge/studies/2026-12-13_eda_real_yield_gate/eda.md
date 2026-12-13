@@ -860,8 +860,10 @@ screen before the repo rule (goal G133) is in. The recorded rule is not run agai
 - *Needs.* A short TIPS fund, which is not in the lake, and shocks from before 2003 or from abroad. The years from 2022 on, which
   the rule for derived cards names as the judge, are no fair one here: everyone knows what bonds did in 2022, and a book with
   fewer of them had to do better. So it should have to hold on the other shocks as well.
-- *One card, not two.* The stress-gate theme came to sizing from the other side, the rush for cash (IDEA-093, not on main
-  yet). TIPS and credit carry both risks, so one card should set their size for both.
+- *Together with [IDEA-090](../../reports/IDEAS.md#idea-090).* That card (planned, not run) sizes LQD, HYG, EMB and TIP for a rush
+  for cash and names a rate shock as the case it cannot see. These funds carry both risks, so their size should be set once.
+- *Only for a book that holds them.* The book frozen for the years 1970 to 1992 (goal G127) has stocks, a 10-year Treasury,
+  commodities and trend. Without TIPS and credit there is nothing left to decide here.
 
 **Second: act on an alarm only when the curve is flat.**
 

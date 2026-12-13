@@ -169,8 +169,9 @@ settings on the same ten years would not change that; more countries would.
 Nothing from this theme is in hand. The two ideas above need the lead's word and a card number each.
 
 1. **The first one is also a design question for the base book's next version:** count its bond sleeves as one group.
-   `base_book_v1` itself will not run as drafted, because its chance to pass is under 0.1% (DX126). The stress-gate theme came to sizing credit and TIPS from the other side, the rush for cash; one card
-   can set their size for both risks.
+   `base_book_v1` itself will not run as drafted, because its chance to pass is under 0.1% (DX126). IDEA-090 sizes credit and TIPS
+   for the other risk, a rush for cash, so their size should be set once, for both. It only matters to a book that holds them:
+   the one frozen for the years 1970 to 1992 (goal G127) has neither.
 2. **The second starts with data:** the short rates of four countries from FRED, then an EDA.
 
 **What would reopen this card's question,** as a new card with its own plan: evidence from other countries that a jump of yields
