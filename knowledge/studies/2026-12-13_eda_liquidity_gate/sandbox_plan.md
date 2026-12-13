@@ -87,3 +87,9 @@ trades, the sessions between the tenth and the buy-back, and three times the cos
 
 `candidate.py` (the alarm as a function of data to each close, and what is held while it is on) and the dates it gives to
 2021-12-31, in the form the bench of G134 asks for: an alarm, an action, costs.
+
+## Corrections (2026-12-13, after the run; nothing above was changed)
+
+- The table of section 2 holds 19 changes, not 20. The luck check repeats what the table holds, so it is not affected.
+- Section 4 names 14 numbers, not 13. By chance at least one of them separates the three timely alarms about one time in
+  six, as stated. None did.
