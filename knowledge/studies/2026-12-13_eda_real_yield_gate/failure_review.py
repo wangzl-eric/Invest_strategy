@@ -9,6 +9,10 @@ What to add). Post hoc and descriptive. It reads the returns the two looks have 
 round trips: the 10-year par bond of 1963 to 2002 (ledger row 55) and the plain book's seven bond funds of March 2012 to
 2021 (row 56). No look, no trial, no number of either changes, and nothing after 2021-12-31 is opened.
 
+Two parts, so that a reader can tell what was fixed beforehand. STATES and SCOPES were committed (741d18b4) before any of
+their splits was read. ADDED and ``follow_up`` came after that first read, because the first read raised them: none of the
+fixed states told the paying alarms apart, so the follow-up asks what the short rate did next. All of it is in the output.
+
 A payoff is what stepping out made: minus the return over cash of what was sold. Writes ``data/failure_review.json`` and
 two tables of round trips, ``data/failure_trips_{old,new}.csv``.
 """
@@ -74,6 +78,22 @@ STATES = {
     ),
 }
 BOTH_SAMPLES = list(STATES)[:5]
+#: Two more states, tried after the first read. Neither threshold was searched: 4% is the repo's ``high_inflation`` proxy.
+ADDED = {
+    "high_inflation": (
+        "12-month CPI inflation above 4%, as published",
+        "the Fed has to raise rates, so the rise should go on",
+        +1,
+    ),
+    "fed_behind": (
+        "inflation above 4% and above the 3-month bill",
+        "the Fed has the furthest to go, so the rise should go on",
+        +1,
+    ),
+}
+#: The Fed followed when the 3-month bill was at least this much higher 63 sessions after the alarm: one usual step
+#: within a quarter. Known only then. No other pair was tried.
+FOLLOWED, QUARTER = 0.25, 63
 
 #: What the rule could have sold instead. "all bonds" is the recorded choice.
 SCOPES = {
@@ -110,6 +130,49 @@ def moved(y: pd.Series, trips: pd.DataFrame, out: pd.Series) -> pd.DataFrame:
     return pd.DataFrame(
         rows, columns=["change", "further", "top_after"], index=trips.index
     )
+
+
+def by_session(trips: pd.DataFrame, nxt: pd.Series) -> pd.DataFrame:
+    """When in a trip its payoff was earned: one column per stretch of sessions after the alarm, plain sums."""
+    r = nxt.to_numpy()
+    return pd.DataFrame(
+        {
+            f"{low}_{high}": [
+                -np.nansum(r[a + low : b if np.isinf(high) else min(b, a + int(high))])
+                for a, b in zip(trips.a, trips.b)
+            ]
+            for low, high in SPANS
+        },
+        index=trips.index,
+    )
+
+
+def against_random(
+    trips: pd.DataFrame, payoff: pd.Series, nxt: pd.Series, pick: np.ndarray
+) -> Dict[str, float]:
+    """Split the average payoff: what as many days out at random dates of those years would have made, and the rest,
+    which is the timing of the alarm. ``nxt`` is the daily return behind ``payoff``."""
+    r = nxt.to_numpy()
+    days = np.array([np.isfinite(r[a:b]).sum() for a, b in zip(trips.a, trips.b)])
+    use = days > 0
+    random = pd.Series(-np.nanmean(r[pick]) * days, trips.index)[use]
+    timing = payoff[use] - random
+    return {
+        "trips": int(use.sum()),
+        "sessions": float(days[use].mean()),
+        "payoff": float(payoff[use].mean()),
+        "random_days": float(random.mean()),
+        "timing": float(timing.mean()),
+        "timing_t": c.mean_test(timing)["t"],
+    }
+
+
+def kept(trips: pd.DataFrame, flag, out: pd.Series) -> pd.Series:
+    """The rule's own states with only the flagged alarms acted on."""
+    state = out * 0.0
+    for i in trips.index[np.asarray(flag, dtype=bool)]:
+        state.iloc[trips.a[i] : trips.b[i]] = 1.0
+    return state
 
 
 def test(x) -> Dict[str, float]:
@@ -224,6 +287,31 @@ def states_at(
     return flags.reindex(trips.alarm).set_index(trips.index)
 
 
+def policy_at(
+    trips: pd.DataFrame, ten: pd.Series, bill: pd.Series, inflation: pd.Series
+) -> pd.DataFrame:
+    """Inflation, the curve and the bill at the alarm, and what the bill and the 10-year yield did in the 63 sessions after.
+
+    The two ``after`` columns explain a payoff; nobody could trade on them. They stop where the sample stops.
+    """
+    ahead = {"bill_after": bill, "ten_after": ten}
+    got = pd.DataFrame(
+        {
+            "inflation": inflation * 100,
+            "bill": bill,
+            "curve": ten - bill,
+            "bill_before": bill - bill.shift(c.WINDOW),
+            **{name: y.shift(-QUARTER) - y for name, y in ahead.items()},
+        }
+    )
+    got["high_inflation"] = (got.inflation > 4).astype(float)
+    got["fed_behind"] = ((got.inflation > 4) & (got.inflation > got.bill)).astype(float)
+    got["followed"] = (
+        (got.bill_after >= FOLLOWED).astype(float).where(got.bill_after.notna())
+    )
+    return got.reindex(trips.alarm).set_index(trips.index)
+
+
 def inflation_shown(days: pd.DatetimeIndex, end) -> pd.Series:
     """12-month CPI inflation on the day it was public (today's data, not the first print)."""
     raw = research.load("fred", ["CPIAUCSL"], "1958-01-01", end, research_clock=end)
@@ -257,11 +345,7 @@ def old_sample(ctx) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
     bill = c.visible(raw.set_index("date")["value"], o.shown.index)
     inflation = inflation_shown(o.shown.index, c.OLD_END)
     trips = trips.join(states_at(trips, o.shown, o.shown, bill, inflation))
-    trips["bill_change_before"] = (
-        (bill - bill.shift(c.WINDOW)).reindex(trips.alarm).to_numpy()
-    )
-    later = bill.shift(-63) - bill
-    trips["bill_change_after_63"] = later.reindex(trips.alarm).to_numpy()
+    trips = trips.join(policy_at(trips, o.shown, bill, inflation))
     trips["led_by_2y"] = (
         ((o.two - o.two.shift(c.WINDOW)) >= (o.shown - o.shown.shift(c.WINDOW)))
         .where((o.two - o.two.shift(c.WINDOW)).notna())
@@ -270,20 +354,7 @@ def old_sample(ctx) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
         .to_numpy()
     )
 
-    # when in the trip the payoff was earned
-    nxt = c.next_return(out, o.risk_excess).to_numpy()
-    spans = pd.DataFrame(
-        {
-            f"{low}_{high}": [
-                -np.nansum(
-                    nxt[a + int(low) : min(b, a + high if np.isfinite(high) else b)]
-                )
-                for a, b in zip(trips.a, trips.b)
-            ]
-            for low, high in SPANS
-        },
-        index=trips.index,
-    )
+    spans = by_session(trips, c.next_return(out, o.risk_excess))
     everything = pd.Series(True, out.index)
     level = o.yields.reindex(out.index)
     path = after_alarm(level, unit.reindex(out.index), trips, everything)
@@ -347,15 +418,18 @@ def new_sample(ctx) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
     trips["real_rise_before"] = month.reindex(trips.alarm).to_numpy()
     trips["real_at_alarm"] = ctx.dated["DFII10"].asof(trips.alarm).to_numpy()
 
+    inflation = inflation_shown(ctx.sessions, c.TRAIN)
+    ten_shown, bill = (c.cut(ctx.shown[k], c.TRAIN) for k in ("DGS10", "DTB3"))
     trips = trips.join(
-        states_at(
-            trips,
-            ctx.shown["DFII10"],
-            ctx.shown["DGS10"],
-            ctx.shown["DTB3"],
-            inflation_shown(ctx.sessions, c.TRAIN),
-        )
+        states_at(trips, ctx.shown["DFII10"], ten_shown, bill, inflation)
     )
+    trips = trips.join(
+        policy_at(trips, ten_shown, bill, inflation.reindex(ten_shown.index))
+    )
+    part = core["excess"]
+    size = 0.10 / (part.rolling(63).std().shift(1) * np.sqrt(c.YEAR))
+    even_nxt = c.next_return(out, part * size.shift(1), counted)
+    trips["payoff_10_vol"] = c.payoffs(out, even_nxt)
     breakeven = ctx.shown["DGS10"] - ctx.shown["DFII10"]
     spy = (1 + c.cut(ctx.etf["ret"]["SPY"], c.TRAIN).fillna(0)).cumprod()
     late = pd.DataFrame(
@@ -516,6 +590,20 @@ def scope(ctx, core, out, counted, trips) -> dict:
     return got
 
 
+def book_numbers(ctx) -> dict:
+    """What the plain book earned over cash to 2021 and what its bonds added to it: every day, the known stretches too."""
+    core = c.cut(ctx.core, c.TRAIN)
+    net = pd.read_parquet(c._stages() / "05_portfolio/returns_ungated.parquet").iloc[
+        :, 0
+    ]
+    cash = c.visible(c._pivot(ctx._fred, "date")["DTB3"], net.index) / 100 / c.YEAR
+    over = (net - cash).loc[core.index[0] : c.TRAIN]
+    return {
+        "over_cash_a_year": float(over.mean() * c.YEAR),
+        "bonds_a_year_before_cost": float(core["excess"].mean() * c.YEAR),
+    }
+
+
 def funds(core, out, counted, trips) -> dict:
     """Each fund by itself: its price while the rule was out, and its premium on every day."""
     got = {}
@@ -532,6 +620,141 @@ def funds(core, out, counted, trips) -> dict:
             "share_of_the_loss": float(trips[fund].sum() / trips[c.SEVEN].sum().sum()),
         }
     return got
+
+
+# --------------------------------------------------------------------------------------------- after the first read
+def follow_up(ctx, old: pd.DataFrame, new: pd.DataFrame) -> dict:
+    """Did the Fed follow, could anyone tell, and how much of a payoff was timing. Added after the first read."""
+    o = ctx.old
+    out = c.cut(o.out, c.OLD_END)
+    nxt = c.next_return(out, o.risk_excess)
+    early = np.asarray(out.index < "1990")
+    core = c.cut(ctx.core, c.TRAIN)
+    late, counted = ctx.out.reindex(core.index), c.outside_known(core.index)
+    book = c.next_return(late, core["excess"], counted)
+    size = 0.10 / (core["excess"].rolling(63).std().shift(1) * np.sqrt(c.YEAR))
+    even = c.next_return(late, core["excess"] * size.shift(1), counted)
+    calm, seen = new.alarm != "2020-03-18", counted.to_numpy()
+
+    def bill_up(bill: pd.Series, days: pd.DatetimeIndex) -> float:
+        later = (bill.shift(-QUARTER) - bill).reindex(days).dropna()
+        return float((later >= FOLLOWED).mean())
+
+    raw = research.load(
+        "fred", ["DTB3"], "1962-01-01", c.OLD_END, research_clock=c.OLD_END
+    )
+    old_bill = c.visible(raw.set_index("date")["value"], o.shown.index)
+    new_bill = c.cut(ctx.shown["DTB3"], c.TRAIN)
+    stretches = {
+        "1963 to 1989": (old[old.alarm < "1990"], "payoff", old_bill, out.index[early]),
+        "1990 to 2002": (
+            old[old.alarm >= "1990"],
+            "payoff",
+            old_bill,
+            out.index[~early],
+        ),
+        "2012 to 2021": (
+            new[new.payoff.notna()],
+            "payoff_10_vol",
+            new_bill,
+            core.index[counted.to_numpy()],
+        ),
+    }
+    fed = {}
+    for era, (trips, pay, bill, days) in stretches.items():
+        went, stayed = trips[trips.followed == 1], trips[trips.followed == 0]
+        known = trips.dropna(subset=["bill_after"])
+        alike = stats.spearmanr(known.bill_after, known[pay])
+        fed[era] = {
+            # the same question without a line at 0.25: do the two go together, by rank
+            "rank_correlation": float(alike.statistic),
+            "rank_correlation_p": float(alike.pvalue),
+            "alarms": int(trips.followed.notna().sum()),
+            "followed": int((trips.followed == 1).sum()),
+            "share": float(trips.followed.mean()),
+            "share_any_day": bill_up(bill, days),
+            "payoff": {
+                "followed": test(went[pay]) if len(went) else {"n": 0},
+                "not": test(stayed[pay]),
+            },
+            "ten_year_after": {
+                "followed": float(went.ten_after.mean()),
+                "not": float(stayed.ten_after.mean()),
+            },
+            "bill_after": {
+                "followed": float(went.bill_after.mean()),
+                "not": float(stayed.bill_after.mean()),
+            },
+            "at_the_alarm": {
+                k: float(trips[k].mean())
+                for k in ("inflation", "bill", "curve", "bill_before")
+            },
+            # of the alarms with a state on, and of those without it, how many did the Fed follow
+            "told_by": {
+                s: {
+                    word: [int(part.followed.sum()), int(part.followed.notna().sum())]
+                    for word, part in (
+                        ("on", trips[trips[s] == 1]),
+                        ("off", trips[trips[s] == 0]),
+                    )
+                }
+                for s in [*BOTH_SAMPLES, *ADDED]
+            },
+        }
+
+    worth = {}
+    for name, a, b in (
+        ("all alarms", old.payoff.notna(), new.payoff.notna()),
+        ("the Fed followed (hindsight)", old.followed == 1, new.followed == 1),
+        *[(s, old[s] == 1, new[s] == 1) for s in [*BOTH_SAMPLES, *ADDED]],
+        ("nominal_too", None, new.nominal_too == 1),
+    ):
+        row = {}
+        if a is not None:
+            state = kept(old, a, out)
+            row["1963 to 1989"] = c.information_ratio(state[early], nxt[early])["ratio"]
+            row["1990 to 2002"] = c.information_ratio(state[~early], nxt[~early])[
+                "ratio"
+            ]
+        row["2012 to 2021"] = c.information_ratio(kept(new, b, late), book)["ratio"]
+        worth[name] = row
+
+    return {
+        "fed": fed,
+        # on one scale, 10% volatility; the last three states exist for the new sample only
+        "by_era": {
+            s: {
+                era: fed_by(trips[pay], trips[s])
+                for era, (trips, pay, *_) in stretches.items()
+                if s in trips
+            }
+            for s in [*STATES, *ADDED, "followed"]
+        },
+        "information_ratio": worth,
+        "random_days": {
+            "1963 to 1989": against_random(
+                old[old.alarm < "1990"], old.payoff[old.alarm < "1990"], nxt, early
+            ),
+            "1990 to 2002": against_random(
+                old[old.alarm >= "1990"], old.payoff[old.alarm >= "1990"], nxt, ~early
+            ),
+            "2012 to 2021": against_random(new, new.payoff_10_vol, even, seen),
+            "2012 to 2021, without March 2020": against_random(
+                new[calm], new.payoff_10_vol[calm], even, seen
+            ),
+            "2012 to 2021, % of the book": against_random(new, new.payoff, book, seen),
+            "2012 to 2021, % of the book, without March 2020": against_random(
+                new[calm], new.payoff[calm], book, seen
+            ),
+        },
+        "new_by_session": {
+            word: {
+                k: float(v)
+                for k, v in by_session(part, book)[part.payoff.notna()].mean().items()
+            }
+            for word, part in (("all", new), ("without_2020", new[calm]))
+        },
+    }
 
 
 # --------------------------------------------------------------------------------------------- a yield with no memory
@@ -706,8 +929,25 @@ def build(ctx) -> dict:
         "lost": new[~touched & (new.payoff <= 0)],
         "in a known stretch": new[touched],
     }
+    seen = new[new.payoff.notna()]
     return {
         "eras": eras(old, old_path, new, new_path, facts),
+        "while_out": {
+            "trips": len(seen),
+            "paid": int((seen.payoff > 0).sum()),
+            "paid_without_memory": float(blank["share_that_paid"] * len(seen)),
+            "as_few_by_chance": float(
+                stats.binom.cdf(
+                    (seen.payoff > 0).sum(), len(seen), blank["share_that_paid"]
+                )
+            ),
+            "never_higher": int((groups["lost"].further < 0.005).sum()),
+            **{
+                k: float(seen[k].mean())
+                for k in ("change", "nominal_change", "breakeven_change")
+            },
+        },
+        "book": book_numbers(ctx),
         "old_payoff_by_part": income_part,
         "old_payoff_by_session": old_facts["spans"],
         "old_held_a_year": old_facts["held_a_year"],
@@ -732,6 +972,7 @@ def build(ctx) -> dict:
             for word, t in groups.items()
         },
         "jumps_by_part": jumps_by_part(),
+        "follow_up": follow_up(ctx, old, new),
     }
 
 

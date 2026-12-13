@@ -94,9 +94,11 @@ def load(name: str) -> dict:
 
 
 def num(value, digits: int = 1, sign: bool = False) -> str:
-    """A number with a true minus sign; blank stays blank."""
+    """A number with a true minus sign; blank stays blank, and what rounds to zero has no sign."""
     if value is None or pd.isna(value):
         return ""
+    if round(value, digits) == 0:
+        return f"{0:.{digits}f}"
     return f"{value:{'+' if sign else ''},.{digits}f}".replace("-", "−")
 
 
@@ -296,6 +298,226 @@ def table_trips() -> str:
     return grid(head, [*rows, last])
 
 
+# the failure review (failure_review.py), same trips and same returns as the two looks
+ERAS = ("1963 to 1989", "1990 to 2002", "2012 to 2021")
+
+
+def review() -> dict:
+    return load("failure_review.json")
+
+
+def pct(value, digits: int = 2) -> str:
+    return f"{num(value * 100, digits, True)}%"
+
+
+def paid(cell: dict, count: bool = True) -> str:
+    """Mean payoff and how many trips paid."""
+    if not cell.get("n"):
+        return "none"
+    return pct(cell["mean"]) + (f" ({cell['paid']} of {cell['n']})" if count else "")
+
+
+def table_failed() -> str:
+    """The chain link by link: what each link needed and what the data gave. The last but one decided the result."""
+    saved = json.loads((HERE / "eda_results.json").read_text())
+    r, checks = review(), {c["check"]: c["numbers"] for c in saved}
+    old, new = (r["eras"][e]["path"]["21"] for e in (ERAS[0], ERAS[2]))
+    out, look = r["while_out"], load("look_p7_2.json")
+    return grid(
+        ["link", "what it says", "measured as", "needed", "found", ""],
+        [
+            ["who", "holders who follow rules sell late", "Treasury futures of two groups, 8 weeks after an alarm, standard deviations", "below 0", num(checks["who_slow_holders_sell"]["both, 8 weeks"], 2, True), "failed"],
+            ["pressure", "volatility rises and forces more selling", "yield volatility after the alarm against before the rise", "above 1.00", num(checks["pressure_volatility_rises"]["2004 to 2025, median ratio"], 2), "failed"],
+            ["trace", "the alarm comes in time", "share of the jump already gone", "at most 50%", f"{checks['trace_early_enough']['median share of the rise gone']:.0%}", "held"],
+            ["**trace**", "**the rise then goes on**", "change of the yield over the next 21 sessions, in normal months' moves, against any day", "above any day", f"1963 to 1989: {num(old['mean'], 2, True)} against {num(old['any_day'], 2, True)}<br>**2012 to 2021: {num(new['mean'], 2, True)} against {num(new['any_day'], 2, True)}**", "held, then **failed**"],
+            ["returns", "bonds earn less than cash while the rule is out", "round trips that paid, average payoff, 2012 to 2021", "average above 0", f"{out['paid']} of {out['trips']}, {pct(look['round_trips']['mean'])}", "failed"],
+        ],
+    )  # fmt: skip
+
+
+def table_after() -> str:
+    """The yield's path after an alarm at five horizons, with the standard error, beside any day of the same years."""
+    eras = review()["eras"]
+    rows = [
+        [f"{k} sessions", *(f"{num(p['mean'], 2, True)} ± {num(p['se'], 2)} ({num(p['any_day'], 2, True)})" for p in (eras[e]["path"][str(k)] for e in ERAS))]
+        for k in (5, 10, 21, 42, 63)
+    ]  # fmt: skip
+    return grid(["after the alarm", *ERAS], rows)
+
+
+def table_eras() -> str:
+    """The same rule in three stretches: what came after the alarm, and what the payoff was made of."""
+    r = review()
+    eras, fed, random = r["eras"], r["follow_up"]["fed"], r["follow_up"]["random_days"]
+    rows = [
+        ["alarms", *(str(eras[e]["alarms"]) for e in ERAS)],
+        ["10-year yield over the next 21 sessions, normal months' moves (after any day)", *(f"{num(eras[e]['path']['21']['mean'], 2, True)} ({num(eras[e]['path']['21']['any_day'], 2, True)})" for e in ERAS)],
+        ["the Fed followed: 3-month bill at least 0.25 points higher 63 sessions later (after any day)", *(f"{fed[e]['followed']} of {fed[e]['alarms']}, {fed[e]['share']:.0%} ({fed[e]['share_any_day']:.0%})" for e in ERAS)],
+        ["10-year yield over those 63 sessions: the Fed followed / it did not, points", *(f"{num(fed[e]['ten_year_after']['followed'], 2, True)} / {num(fed[e]['ten_year_after']['not'], 2, True)}" for e in ERAS)],
+        ["payoff of a trip when the Fed followed", *(paid(fed[e]["payoff"]["followed"]) for e in ERAS)],
+        ["payoff when it did not", *(paid(fed[e]["payoff"]["not"]) for e in ERAS)],
+        ["**payoff of all trips**", *(f"**{pct(random[e]['payoff'])}**" for e in ERAS)],
+        ["of it: the same number of days out, at random dates", *(pct(random[e]["random_days"]) for e in ERAS)],
+        ["of it: the timing of the alarm (t)", *(f"{pct(random[e]['timing'])} ({num(random[e]['timing_t'], 1)})" for e in ERAS)],
+        ["at the alarm: inflation / 3-month bill / 10-year above the bill, %", *(" / ".join(num(fed[e]["at_the_alarm"][k], 1) for k in ("inflation", "bill", "curve")) for e in ERAS)],
+    ]  # fmt: skip
+    return grid(["", *ERAS], rows)
+
+
+def table_groups() -> str:
+    """The 27 trips in three groups: those that paid, those that lost, and the three that touch a known stretch."""
+    g = review()["winners_and_losers"]
+    names = {"paid": "paid", "lost": "lost", "in a known stretch": "touch a stretch that gave the idea"}  # fmt: skip
+    rows = [
+        ["trips", *(str(g[k]["n"]) for k in names)],
+        ["mean payoff, all days counted, % of the book", *(num(g[k]["payoff"] * 100, 2, True) for k in names)],
+        ["sessions out", *(num(g[k]["sessions"], 0) for k in names)],
+        ["the real yield rose on by, points", *(num(g[k]["further_points"], 2, True) for k in names)],
+        ["sessions from the alarm to its top", *(num(g[k]["top_after"], 0) for k in names)],
+        ["real yield when the rule went back in, against the alarm, points", *(num(g[k]["change_points"], 2, True) for k in names)],
+        ["10-year yield, the same", *(num(g[k]["nominal_change"], 2, True) for k in names)],
+    ]  # fmt: skip
+    return grid(["medians, but for the first two lines", *names.values()], rows)
+
+
+def table_each() -> str:
+    """All 27 trips, one line each."""
+    t = pd.read_csv(DATA / "failure_trips_new.csv", parse_dates=["alarm", "back"])
+    rows = []
+    for r in t.itertuples():
+        part = [
+            num(100 * sum(getattr(r, f"{f}_with_known") for f in names), 2, True)
+            for names in (("SHY", "IEF", "TLT"), ("TIP",), ("LQD", "HYG", "EMB"))
+        ]
+        full = num(r.payoff_with_known * 100, 2, True)
+        known = pd.isna(r.payoff) or abs(r.payoff - r.payoff_with_known) > 1e-6
+        rows.append(
+            [
+                day(r.alarm) + (" *" if known else ""),
+                str(r.sessions),
+                num(r.real_rise_before, 2, True),
+                num(r.nominal_rise_before, 2, True),
+                num(r.further, 2, True),
+                num(r.change, 2, True),
+                num(r.nominal_change, 2, True),
+                num(r.bill_after, 2, True),
+                f"**{full}**" if r.payoff_with_known > 0 else full,
+                *part,
+            ]
+        )
+    head = ["alarm", "sessions out", "real yield, month before", "10-year yield, month before", "real yield rose on by", "real yield at the return", "10-year yield at the return", "3-month bill, 63 sessions later", "payoff", "Treasuries", "TIPS", "credit"]  # fmt: skip
+    return grid(head, rows)
+
+
+STATES = {
+    "inflation_up": "inflation higher than a year earlier",
+    "short_rate_up": "3-month bill up 0.25 points or more in 63 sessions",
+    "thin_premium": "10-year less than 1 point above the bill (flat curve)",
+    "new_high": "yield at its highest in a year",
+    "sudden": "half of the month's rise or more in its last week",
+    "high_inflation": "inflation above 4% (added)",
+    "fed_behind": "inflation above 4% and above the bill (added)",
+}
+NEW_STATES = {
+    "nominal_too": "the rule on the ordinary 10-year yield is out too",
+    "breakeven_down": "expected inflation (breakeven) fell over the month",
+    "stocks_down": "SPY fell over the month",
+}
+
+
+def table_states() -> str:
+    """Payoffs with each state on and off at the alarm, by era: every split tried, in the order it was tried."""
+    r = review()
+    by = r["follow_up"]["by_era"]
+    told = {e: r["follow_up"]["fed"][e]["told_by"] for e in ERAS}
+    rows = []
+    for key, label in STATES.items():
+        told_old = told[ERAS[0]][key]
+        rows.append(
+            [
+                label,
+                *(
+                    f"{paid(by[key][e]['on'])} / {paid(by[key][e]['off'])}"
+                    for e in ERAS
+                ),
+                f"{told_old['on'][0]} of {told_old['on'][1]} / {told_old['off'][0]} of {told_old['off'][1]}",
+            ]
+        )
+    for key, label in NEW_STATES.items():
+        s = by[key][ERAS[2]]
+        rows.append([label, "", "", f"{paid(s['on'])} / {paid(s['off'])}", ""])  # fmt: skip
+    return grid(
+        ["at the alarm: on / off", *(f"payoff, {e}" for e in ERAS), "the Fed followed, 1963 to 1989"], rows
+    )  # fmt: skip
+
+
+def table_holdings() -> str:
+    """What the rule sold fund by fund: how much it has to do with yields, and what holding it paid."""
+    r = review()
+    slope, own = r["new_causes"]["funds"], r["funds"]
+    point = {f: v["weight"] * v["per_point_of_real_yield"] for f, v in slope.items()}
+    all_of_it = sum(point.values())
+    rows = [
+        [
+            fund,
+            f"{own[fund]['weight_at_alarm']:.0%}",
+            num(slope[fund]["per_point_of_real_yield"], 1, True),
+            f"{point[fund] / all_of_it:.0%}".replace("-", "−"),
+            num(own[fund]["premium_a_year"] * 100, 1, True),
+            paid(own[fund]["payoff_of_the_fund"]),
+            f"{own[fund]['share_of_the_loss']:.0%}",
+        ]
+        for fund, _ in FUNDS
+    ]
+    old = pd.read_csv(DATA / "failure_trips_old.csv", parse_dates=["alarm"])
+    for era, pick in ((ERAS[0], old.alarm < "1990"), (ERAS[1], old.alarm >= "1990")):
+        pay = old.payoff_one_bond[pick]
+        held = r["old_held_a_year"][era]["one_bond"]
+        rows.append([f"10-year Treasury, {era}", "", "", "", num(held * 100, 1, True), f"{pct(pay.mean())} ({int((pay > 0).sum())} of {len(pay)})", ""])  # fmt: skip
+    return grid(
+        ["fund", "share of the book at the alarm", "% for +1 point of real yield", "share of the bonds' yield risk", "over cash, % a year", "stepping out of it paid", "share of the loss"], rows
+    )  # fmt: skip
+
+
+def table_scope() -> str:
+    """The same 26 alarms with another choice of what is sold and of what is done."""
+    r = review()["scope"]
+    rows = []
+    for name, label in (
+        ("all bonds", "**all seven bond funds (the rule as recorded)**"),
+        ("Treasuries", "only Treasuries (SHY, IEF, TLT)"),
+        ("TIPS", "only TIPS (TIP)"),
+        ("credit", "only credit (LQD, HYG, EMB)"),
+    ):
+        s = r["what"][name]
+        rows.append(
+            [label, f"{s['weight_at_alarm']:.0%}", paid(s["payoff"]), paid(s["without_2020"], False), pct(s["after_1x"]["mean"]), pct(s["after_3x"]["mean"]), paid(s["at_10_vol"], False), f"{num(s['sharpe_held'], 2)} / {num(s['sharpe_with_rule'], 2)}"]
+        )  # fmt: skip
+    for name, label in (
+        ("half to cash", "all seven, sell only half"),
+        ("keep them, short IEF against them", "keep all seven, sell IEF short against them"),
+    ):  # fmt: skip
+        s = r["how"][name]
+        rows.append([label, f"{s['traded']:.0%}", paid(s["payoff"]), paid(s["without_2020"], False), "", pct(s["after_3x"]["mean"]), "", ""])  # fmt: skip
+    whole = r.get("whole")
+    if whole:
+        rows.append(whole)
+    return grid(["what the rule acts on", "share of the book traded", "payoff a trip (paid)", "without March 2020", "after 1x cost", "after 3x cost", "at 10% volatility", "Sharpe held / with the rule"], rows)  # fmt: skip
+
+
+def table_jumps() -> str:
+    """The review's dated jumps to 2021, split by what the plain book held."""
+    r = review()["jumps_by_part"]
+    parts = ("stocks", "commodities", "Treasuries", "TIPS", "credit")
+    rows = [
+        [f"{day(j['low'])} to {day(j['high'])}", num(j["points"], 2, True), *(num(j[p], 2, True) for p in parts), num(j["book_net"], 1, True)]
+        for j in r["jumps"]
+    ]  # fmt: skip
+    rows.append(["**average**", "", *(f"**{num(r['mean'][p], 2, True)}**" for p in parts), ""])  # fmt: skip
+    rows.append(["jumps with a loss", "", *(f"{r['lost'][p]} of {r['n']}" for p in parts), ""])  # fmt: skip
+    return grid(["jump of the real yield, dated afterwards", "points", *parts, "whole book, after cost"], rows)  # fmt: skip
+
+
 def table_scale(scale: str) -> str:
     perf = json.loads((REVIEW / "data/results.json").read_text())["performance"][scale]
     part = [perf[key] for key, *_ in BOOKS]
@@ -322,6 +544,15 @@ TABLES: Dict[str, Callable[[], str]] = {
     "proxies": table_proxies,
     "overlap": table_overlap,
     "trips": table_trips,
+    "failed": table_failed,
+    "after": table_after,
+    "eras": table_eras,
+    "groups": table_groups,
+    "each": table_each,
+    "states": table_states,
+    "holdings": table_holdings,
+    "scope": table_scope,
+    "jumps": table_jumps,
     "vol_10": lambda: table_scale("vol_10"),
     "maxdd_10": lambda: table_scale("maxdd_10"),
 }
@@ -487,6 +718,131 @@ def chart_trips() -> go.Figure:
     fig.update_xaxes(showgrid=False)
     for note in fig.layout.annotations:
         note.update(font=dict(size=12, color=INK), x=0, xanchor="left", align="left")
+    return fig
+
+
+ERA_COLORS = dict(zip(ERAS, (BLUE, GREEN, ORANGE)))
+#: the words of the charts that the owner's page (in Chinese) shares with eda.md
+WORDS = {
+    "en": {
+        "eras": dict(zip(ERAS, ERAS)),
+        "alarm": "after an alarm",
+        "any": "after any day",
+        "path_x": "trading sessions after the alarm",
+        "path_y": "change of the 10-year yield,<br>in normal months' moves",
+        "fed_x": "change of the 3-month bill in the 63 sessions after the alarm, points",
+        "fed_y": "payoff of stepping out,<br>at 10% volatility",
+        "fed_tip": "alarm {alarm}<br>3-month bill %{{x:+.2f}} points<br>stepping out paid %{{y:+.1f}}%",
+        "fed_title": "{era}<br>the Fed followed {n} of {of}",
+        "follow": "+0.25",
+        "mean": "mean {}",
+        "date": "%-d %b %Y",
+    },
+    "zh": {
+        "eras": dict(zip(ERAS, ("1963–1989 年", "1990–2002 年", "2012–2021 年"))),
+        "alarm": "报警之后",
+        "any": "任意一天之后",
+        "path_x": "报警后第几个交易日",
+        "path_y": "10 年期收益率的变化<br>（1 = 平常一个月的波动）",
+        "fed_x": "报警后 63 个交易日里，3 个月国库券利率的变化（百分点）",
+        "fed_y": "退出一次的盈亏<br>（波动调到 10%）",
+        "fed_tip": "{alarm} 报警<br>短端利率 %{{x:+.2f}} 个百分点<br>退出这一次 %{{y:+.1f}}%",
+        "fed_title": "{era}<br>{of} 次里 {n} 次美联储跟着加息",
+        "follow": "+0.25",
+        "mean": "平均 {}",
+        "date": "%Y-%m-%d",
+    },
+}
+
+
+def chart_path(lang: str = "en") -> go.Figure:
+    """Did the rise go on? The average yield path after an alarm in three stretches; dotted, after any day."""
+    say, eras = WORDS[lang], review()["eras"]
+    fig = go.Figure()
+    for word, dash in ((say["alarm"], "solid"), (say["any"], "dot")):
+        # two entries for the legend; the stretches are named at the line ends
+        fig.add_trace(
+            go.Scatter(x=[None], y=[None], name=word, mode="lines", line=dict(color=INK, width=2, dash=dash))
+        )  # fmt: skip
+    for era, color in ERA_COLORS.items():
+        path, name = eras[era]["mean_path"], say["eras"][era]
+        any_day = {0: 0.0, **{int(k): v["any_day"] for k, v in eras[era]["path"].items()}}  # fmt: skip
+        for word, line, style in (
+            (say["alarm"], dict(enumerate(path)), dict(width=2.4)),
+            (say["any"], any_day, dict(width=1.2, dash="dot")),
+        ):
+            fig.add_trace(
+                go.Scatter(
+                    x=list(line), y=[round(v, 3) for v in line.values()], name=f"{name}, {word}" if lang == "en" else f"{name}{word}",
+                    mode="lines", line=dict(color=color, **style), showlegend=False, hovertemplate="%{y:+.2f}",
+                )
+            )  # fmt: skip
+        fig.add_annotation(
+            x=len(path) - 1, y=path[-1], text=f" {name}", showarrow=False, xanchor="left", font=dict(size=12, color=INK),
+        )  # fmt: skip
+    ticks = (-0.5, 0, 0.5)
+    fig.update_layout(
+        base_layout(
+            400,
+            hovermode="x unified",
+            xaxis=dict(title=say["path_x"], showgrid=False, zeroline=False, tickvals=[0, 5, 10, 21, 42, 63], range=[0, 63]),
+            yaxis=dict(
+                title=say["path_y"], gridcolor=GRID, zerolinecolor="#6b7280", tickvals=ticks, ticktext=[num(v, 1, True) if v else "0" for v in ticks],
+            ),
+            margin={"l": 74, "r": 112, "t": 44, "b": 48},
+        )
+    )  # fmt: skip
+    return fig
+
+
+def chart_fed(lang: str = "en") -> go.Figure:
+    """One dot per alarm: what the short rate did next against what stepping out paid. The same axes in all panels; the
+    short lines are the means on either side of +0.25 points."""
+    say, fed = WORDS[lang], review()["follow_up"]["fed"]
+    old = pd.read_csv(DATA / "failure_trips_old.csv", parse_dates=["alarm"])
+    new = pd.read_csv(DATA / "failure_trips_new.csv", parse_dates=["alarm"])
+    new = new[new.payoff.notna()].assign(payoff=lambda t: t.payoff_10_vol)
+    groups = (old[old.alarm < "1990"], old[old.alarm >= "1990"], new)
+    fig = make_subplots(
+        rows=1, cols=3, shared_yaxes=True, horizontal_spacing=0.03,
+        subplot_titles=[say["fed_title"].format(era=say["eras"][e], n=fed[e]["followed"], of=fed[e]["alarms"]) for e in ERAS],
+    )  # fmt: skip
+    edges = [min(g.bill_after.min() for g in groups) - 0.3, max(g.bill_after.max() for g in groups) + 0.3]  # fmt: skip
+    for col, (era, t) in enumerate(zip(ERAS, groups), 1):
+        t = t.dropna(subset=["bill_after"])
+        fig.add_trace(
+            go.Scatter(
+                x=t.bill_after.round(2), y=(t.payoff * 100).round(2), mode="markers", showlegend=False,
+                marker=dict(color=ERA_COLORS[era], size=8, opacity=0.7, line=dict(color="#ffffff", width=1)),
+                hovertemplate=[say["fed_tip"].format(alarm=format(d, say["date"])) + "<extra></extra>" for d in t.alarm],
+            ),
+            row=1, col=col,
+        )  # fmt: skip
+        fig.add_vline(x=0.25, line=dict(color="#6b7280", dash="dot", width=1), row=1, col=col)  # fmt: skip
+        for side, (x0, x1), anchor in (
+            ("not", (edges[0], 0.25), "left"),
+            ("followed", (0.25, edges[1]), "right"),
+        ):
+            mean = fed[era]["payoff"][side]["mean"] * 100
+            fig.add_shape(type="line", x0=x0, x1=x1, y0=mean, y1=mean, line=dict(color=INK, width=1.4), row=1, col=col)  # fmt: skip
+            fig.add_annotation(
+                x=x0 if anchor == "left" else x1, y=mean, text=say["mean"].format(num(mean, 1, True) + "%"), showarrow=False,
+                xanchor=anchor, yanchor="bottom" if anchor == "left" else "top", font=dict(size=11, color=INK), row=1, col=col,
+            )  # fmt: skip
+    fig.add_annotation(
+        x=0.25, y=1, xref="x", yref="y domain", text=f" {say['follow']}", showarrow=False, xanchor="left", yanchor="top",
+        font=dict(size=10, color="#6b7280"),
+    )  # fmt: skip
+    fig.update_layout(base_layout(430, margin={"l": 74, "r": 16, "t": 56, "b": 56}))
+    ticks = list(range(-4, 4))
+    fig.update_yaxes(gridcolor=GRID, zerolinecolor="#6b7280", ticksuffix="%")
+    fig.update_yaxes(title=say["fed_y"], row=1, col=1)
+    fig.update_xaxes(
+        showgrid=False, zeroline=False, range=edges, tickvals=ticks, ticktext=[num(v, 0, True) if v else "0" for v in ticks],
+    )  # fmt: skip
+    fig.update_xaxes(title=say["fed_x"], row=1, col=2)
+    for note in fig.layout.annotations[:3]:
+        note.update(font=dict(size=12, color=INK))
     return fig
 
 
@@ -663,6 +1019,8 @@ def trip_groups() -> Dict[str, dict]:
 
 CHARTS: Dict[str, Callable[[], go.Figure]] = {
     "trips": chart_trips,
+    "path": chart_path,
+    "fed": chart_fed,
     "positions": chart_positions,
     "alarms_real": lambda: chart_alarms(
         "real",
