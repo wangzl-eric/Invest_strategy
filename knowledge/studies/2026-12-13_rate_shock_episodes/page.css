@@ -1,0 +1,18 @@
+:root{color-scheme:light}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f8fafc;color:#111827}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:26px;line-height:1.25;margin:8px 0 4px}h2{font-size:20px;margin:34px 0 6px}h3{font-size:16px;margin:26px 0 4px}
+p,li{font-size:15px;line-height:1.6}p{margin:8px 0}li{margin:5px 0}ul,ol{padding-left:22px}
+code{font-size:.88em;overflow-wrap:anywhere;background:#eef2f7;border-radius:4px;padding:1px 4px}a{color:#0b61a4}
+figure{background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin:14px 0;padding:8px;min-width:0}
+figcaption{font-size:13px;font-weight:600;padding:2px 4px 4px}.plot{width:100%;min-height:120px}
+.scroll{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;font-size:13px;background:#fff}
+th,td{border:1px solid #e5e7eb;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9;font-weight:600}
+td code{overflow-wrap:normal}.scroll:first-of-type td:nth-child(n+3){min-width:78px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.formula svg{vertical-align:-0.32em;max-width:100%}
+.daily{background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin:12px 0;padding:0 12px}
+.daily summary{cursor:pointer;font-size:14px;font-weight:600;padding:11px 0;color:#0b61a4}
+.daily .note{font-size:13px;color:#4b5563}.daily figure{margin:0;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:10px}
+@media(min-width:1180px){.daily{margin-left:calc((980px - min(1400px,100vw - 32px))/2);margin-right:calc((980px - min(1400px,100vw - 32px))/2)}}

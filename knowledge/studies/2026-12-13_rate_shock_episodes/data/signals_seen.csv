@@ -1,0 +1,7 @@
+signal,shocks,on_at_low,on_later,median_sessions_late,median_share_gone,never,share_of_days_on
+SPY and IEF move together (60-session correlation above 0),29,6,8,66.0,0.578,15,0.208
+real yield higher than 63 sessions ago,29,5,21,29.0,0.348,3,0.47
+real yield up 25 bp in 21 sessions,29,1,24,21.5,0.488,4,0.117
+breakeven inflation higher than 63 sessions ago,29,14,9,26.0,0.394,6,0.522
+VIX above VIX3M,27,8,11,40.0,0.327,8,0.103
+Treasury implied volatility in the top fifth of its year,19,5,11,24.0,0.391,3,0.221

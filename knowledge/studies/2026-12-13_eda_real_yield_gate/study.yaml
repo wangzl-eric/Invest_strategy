@@ -1,0 +1,29 @@
+id: 2026-12-13_eda_real_yield_gate
+date: 2026-12-13
+title: "EDA plan: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092, not run)"
+question: "After the 10-year real yield has risen by more than a normal month's move, do the base book's bond sleeves keep losing against cash, or does the signal come when the loss is over?"
+status: active
+kind: eda
+card: IDEA-092
+data_cutoff: 2025-09-30
+inputs:
+  - name: FRED DGS10, DFII10, DGS2, DTB3 and the regime proxies' series (point-in-time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: ETF daily bars (SHY, IEF, TLT, TIP, LQD, HYG, EMB, MBB, SPY)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: CFTC traders in financial futures, weekly positions in Treasury futures
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+  - name: implied volatility of the front 30-year Treasury bond option
+    dataset: databento/options_chain/cme_ozb/1d
+    check: signed-off
+    note: read from IDEA-080's saved daily series
+  - name: weights of the plain risk-parity core and of the trend-gated book
+    source: recorded runs of 2026-11-05 (cond_thresh_disp_gate_track_a_rp, ungated arm) and 2026-11-04 (d8cba4eb), saved stages (git-ignored)
+    check: spot-checked
+report: eda_plan.md
+ideas: [IDEA-092]
+verdict: ""
+next_step: "the lead decides whether the EDA runs (DX54); it starts with P7-1 on the 10-year Treasury, 1963 to 2002"
