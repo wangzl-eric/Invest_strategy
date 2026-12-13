@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM G120 (researcher base-book-components, theme base-book) — base-book components on and off, 16 variants, exploration only (no trial, nothing in the pool or ledger); no variant reaches the 10% pre-trial line (DX130)
 # 2026-12-13: RF-TEAM DX126 (researcher ml-lit-basis, theme base-book) — base_book_v1's pass probability written before any run: under 0.1% as drafted, at most 0.4% as a documented book, the line is 10%; not run; trial count 29; the runner's cash rate repaired
 # 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
 # 2026-12-13: RF-TEAM G114 (researcher ml-lit-basis, theme base-book) — episode review of the recorded base book's eleven worst stretches from saved stages (no new backtest): interactive page, two kinds of "everything falls"
@@ -4551,6 +4552,15 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
 - Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
 
+### 2026-12-13 — RF-TEAM G120: base-book components on and off, 16 variants (researcher base-book-components)
+- Owner question: what does each component of the base book earn and when does it hurt. Switches: trend gate (T), target volatility (V), drawdown tiers (D), new VIX over VIX3M stress gate on credit and TIPS (S). Same five-sleeve core, engine, dates (2005-09-01 to 2025-09-30) and costs for all. The plan was committed before any variant was run (dda9b9fa); T+D reproduces run `d8cba4eb` day by day.
+- Net results: no switches Sharpe 0.37, max drawdown -24.7%; T 0.52, -7.3%; T+S 0.58, -3.5% (best); 60/40 0.63, -31.5%. T+S against 60/40: -0.05, standard error 0.25. Chance of passing the formal review at 29 trials: best 6.9%, below the 10% line (DX130; 20% before 2026-12-13).
+- Switch effects on Sharpe (mean of 8 pairs, t): T +0.11 (0.7), V -0.10 (-1.8), D -0.00 (-0.2), S +0.04 (0.6). T pays in 2008 and 2022; S pays in February-March 2020 (+1.7 points on T) and loses 1.9 points over its other 40 episodes, mostly switching cost.
+- VIX alignment: the Friday close is known on Monday (calendars joined before the forward fill); 41 gate-on episodes to 2025-09-30, equal day by day to an independent rewrite. The `vix_term_ratio` form (45, 15 of them false) was never used here.
+- Known problem (G126, PR 290): the allocator's old rule skips the whole book's rebalance at 18 month-ends between 2006-07 and 2012-04. All 16 variants skip the same 18, so the comparison holds; the levels carry it. `variants.py` sets `short_history="skip_rebalance"` to stay equal to run `d8cba4eb`: with #290 merged, all 11 result files are byte-identical. Not redrawn under the repaired rule (that would be new looks).
+- Count: 16 looks. If base_book_v1 uses this page, its draft n_trials goes from 13 to 29 (10 distinct curves, one of them already counted). Lead decisions 2026-12-13: record 29, the conservative count; the stress gate stays out of base_book_v1 and IDEA-089 is closed (G118 agrees). base_book_v1 itself was not run; no gate, config or manifest changed.
+- Files: `knowledge/studies/2026-12-12_base_book_components/` (`components.html`, `report.md`, `plan.md`, code, `results/`), `tests/unit/test_base_book_components_study.py`.
+- Status: COMPLETE (exploration). Confirmation needs data after 2025-09-30 or paper trading.
 ### 2026-12-13 — RF-TEAM G125: is each sleeve documented? The base book stays novel as drafted (researcher ml-lit-basis)
 - **Question (DX131):** the DSR and minimum-backtest-length gates follow the evidence tier; `documented` asks for two
   independent out-of-sample studies of the same mechanism per sleeve, with notes in knowledge/papers.
