@@ -552,8 +552,8 @@ round trip cost 3 bp of the book (9 bp at three times the cost) against the 41 b
 ![How far the yield went after an alarm, in three stretches of years](report/path.png)
 
 *Solid: the average path after an alarm, the 10-year yield to 2002 and the 10-year real yield after that. Dotted: after any
-day of the same years. One unit is a normal month's move, $\sigma_t \sqrt{21}$, the alarm's own yardstick. Linear scale. These
-are yields, so there is no cost in them.*
+day of the same years. One unit is a normal month's move, the alarm's own yardstick. Linear scale. These are yields, so
+there is no cost in them.*
 
 <!-- table:after -->
 
