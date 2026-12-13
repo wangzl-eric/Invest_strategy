@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -1078,3 +1079,60 @@ def test_every_chart_and_table_of_the_page_has_a_number_the_text_can_point_to():
     targets = set(re.findall(r'id="([^"]+)"', body))
     assert set(re.findall(r'href="#([^"]+)"', body)) <= targets
     assert len(set(re.findall(r">(\d+-\d+)</a>", body))) == 28 + 4 + 31
+
+
+# ------------------------------------------------------------------------- the page of the 28 exits
+def test_the_low_may_lie_after_the_buy_back():
+    import liq_exits as ex
+
+    days = pd.bdate_range("2010-01-04", periods=60)
+    value = pd.Series(1.0, index=days)
+    value.iloc[10:20] = 0.95
+    value.iloc[25] = 0.90  # below, and after the buy-back on row 20
+    got = ex.around(value, on=8, back=20)
+    assert got["low"] == str(days[25].date())
+    assert (got["low_after_alarm"], got["back_after_low"]) == (17, -5)
+    assert got["fell_to_low"] == pytest.approx(-0.10)
+    assert got["after_10"] == pytest.approx(0.0)
+    # further than 21 sessions after the buy-back is not looked at
+    value.iloc[45] = 0.5
+    assert ex.around(value, on=8, back=20)["low"] == str(days[25].date())
+    # an exit at the lowest close, and one whose buy-back is too close to the end of the data
+    assert ex.around(value, on=45, back=50)["low_after_alarm"] == 0
+    assert ex.around(value, on=45, back=50)["after_10"] is None
+
+
+def test_a_line_starts_from_zero_at_the_alarm():
+    import liq_exits as ex
+
+    r = pd.Series([np.nan, np.nan, 0.10, -0.50, 0.10])
+    got = ex.growth(r, at=2)
+    assert got.isna().tolist() == [True, True, False, False, False]
+    assert got.iloc[2:].tolist() == pytest.approx([0.0, -50.0, -45.0])
+
+
+def test_the_page_of_exits_repeats_the_recorded_ones():
+    """Same 28 exits, same payoffs as in the review; every chart has its number, its date and its kind."""
+    got = json.loads((FOLDER / "data" / "exits.json").read_text())
+    recorded = json.loads((FOLDER / "data" / "scopes.json").read_text())
+    recorded = recorded["rules"]["pair"]["exits"]
+    assert [(x["on"], x["back"], x["paid"]) for x in got["exits"]] == [
+        (x["on"], x["back"], x["paid"]["whole"]) for x in recorded
+    ]
+    assert got["data_to"] == "2021-12-31"
+    page = (FOLDER / "report" / "exits.html").read_text()
+    kinds = {"in time": "准时", "late": "迟到", "false": "误报"}
+    for x in got["exits"]:
+        assert f"<h3>图 5-{x['no']}　{x['on']}　{kinds[x['kind']]}" in page
+
+
+def test_the_sandbox_log_keeps_every_run_once(tmp_path):
+    import sandbox_log
+
+    file = tmp_path / "log.jsonl"
+    sandbox_log.write("a", "b", {"x": 1}, file)
+    sandbox_log.write("a", "b", {"x": 1}, file)
+    sandbox_log.write("a", "b", {"x": 2}, file)
+    assert [x["run"] for x in sandbox_log.rows(file)] == [1, 2]
+    for x in sandbox_log.rows():
+        assert x["data_to"] == "2021-12-31"

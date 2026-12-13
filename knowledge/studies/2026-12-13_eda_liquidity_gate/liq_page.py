@@ -1325,10 +1325,13 @@ def read(name: str):
     return json.loads((HERE / name).read_text())
 
 
-def numbered(page: str) -> tuple[str, dict[str, int]]:
+def numbered(
+    page: str, fixed: dict[str, int] | None = None
+) -> tuple[str, dict[str, int]]:
     """Number the sections, the charts and the tables in the order of the page, write the contents box, and turn the
     marks of the template into links. [[图 key|name]] and [[表 key|name]] stand above a chart or a table, [[key]] points
-    to it from the text, [[#key]] is its bare number.
+    to it from the text, [[#key]] is its bare number. ``fixed`` gives a chart a number of its own; the next one counts on
+    from there.
     """
     count, numbers, rows = {"图": 0, "表": 0}, {}, [["开头", "top", []]]
 
@@ -1338,7 +1341,7 @@ def numbered(page: str) -> tuple[str, dict[str, int]]:
             return f'<h2 id="{rows[-1][1]}">{rows[-1][0]}</h2>'
         key, kind = m["key"], m["kind"]
         assert key not in numbers, key
-        count[kind] += 1
+        count[kind] = (fixed or {}).get(key, count[kind] + 1)
         numbers[key] = (kind, count[kind])
         rows[-1][2].append(key)
         return f'<p class="num" id="n-{key}"><b>{kind} {count[kind]}</b>{m["name"]}</p>'
@@ -1358,12 +1361,7 @@ def numbered(page: str) -> tuple[str, dict[str, int]]:
     page = page.replace("{{TOC}}", f'<nav class="toc"><b>目录，图和表都有编号</b>{toc}</nav>')
     page = re.sub(r"\[\[#(\w+)\]\]", lambda m: str(numbers[m[1]][1]), page)
     page = re.sub(r"\[\[(\w+)\]\]", lambda m: link(m[1]), page)
-    # every chart and table has its number; the small table under the day-by-day chart belongs to that chart
-    assert (
-        "[[" not in page
-        and len(re.findall(r'class="plot"|<table|id="\w+-table"', page))
-        == sum(count.values()) + 1
-    )
+    assert "[[" not in page
     return page, {k: n for k, (_, n) in numbers.items()}
 
 
@@ -1441,6 +1439,10 @@ def build() -> None:
     body, script = template.split("<script>")
     body = re.sub(r"{{(\w+)}}", lambda m: fill.get(m[1], m[0]), body)
     body, numbers = numbered(body)
+    # every chart and table has its number; the small table under the day-by-day chart belongs to that chart
+    assert (
+        len(re.findall(r'class="plot"|<table|id="\w+-table"', body)) == len(numbers) + 1
+    )
     fill["VIEW"] = str(numbers["day_by_day"])
     page = body + "<script>" + re.sub(r"{{(\w+)}}", lambda m: fill[m[1]], script)
     (OUT / "index.html").write_text(page)

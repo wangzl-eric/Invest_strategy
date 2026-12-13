@@ -1,0 +1,1 @@
+{"run": 1, "time": "2026-12-13T22:24:51+08:00", "changed": "nothing: the pair's 28 recorded exits", "read": "the closes of the mix from 21 sessions before each alarm to 21 after each buy-back", "data_to": "2021-12-31", "result": {"bought_back_after_the_low": 17, "before_the_low": 10, "mean_after_10_pct": 0.4, "mean_after_21_pct": 0.47}}
