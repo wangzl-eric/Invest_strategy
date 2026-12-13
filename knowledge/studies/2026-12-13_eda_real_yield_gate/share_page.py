@@ -343,6 +343,8 @@ def build(text: str) -> str:
         text,
         flags=re.S,
     )
+    # the file has a space before such a formula, which GitHub needs to see it; the page does not
+    text = re.sub(r"([：，。（；]) (?=\$)", r"\1", text)
     count = iter(range(1, 100))
     text = re.sub(
         r"^## (.+)$",
