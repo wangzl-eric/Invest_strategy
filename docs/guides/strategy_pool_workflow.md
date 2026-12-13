@@ -237,7 +237,7 @@ an ETF (`SIL`).
   futures book. What the review needs:
   - The universe is futures roots only.
   - `rebalance.execution_convention: t+1_close`: decide on settle *t*, fill at settle *t+1* (DX40).
-  - Every root has a CME chain, so HO and RB (EIA history only) are refused.
+  - Every root has its settlement chain in the lake (HO and RB since the 2026-12 extension).
   - There is no `benchmark_portfolio`.
 
   `review.pipeline.check_futures_review` refuses anything else before data is read. How the
@@ -245,6 +245,10 @@ an ETF (`SIL`).
   - **Prices:** the CME continuous series from the signed-off chain, read as a returns index
     `(1 + r).cumprod()` of the contract held overnight. It is never a back-adjusted level and
     has no EIA splice. The `benchmark` and signal inputs still come from the ETF lake.
+  - **Dates (G111, 2026-12-13):** screen and replay run on trading sessions. Friday's settle is
+    mostly published on Sunday; its return still sits on Friday, where the ETF close is. On the
+    publication days a book of ES lost 518 of SPY's 2,702 closes from 2015 to 2025-09, nearly all
+    Fridays; by session it loses 5.
   - **Vectorized screen:** futures are margined columns, so the cash leg earns the risk-free
     rate on all equity and never borrows. Costs are charged per contract
     (`costs.ibkr.FuturesContractCost`), with the same fee and tick slippage the replay charges.
@@ -262,6 +266,13 @@ clock (the embargo cutoff) cuts by that date. A read is refused unless every sou
 PASS / WARN sign-off in `docs/data/ledger.jsonl`, and the sign-offs used are listed in the run's
 data lineage. Review prices are the lake's total-return index. A ticker that is not in the lake
 fails the review: add it to `config/universe/etf_lake.yaml`, ingest it and sign it off first.
+
+One kind is used on the day it describes: `futures_returns`, the daily return of the futures contract
+held overnight (G111). Its `date` is still the publication day, so the clock cuts by what was known,
+but `wide` and the signal bundle index it by session: Friday's return belongs to Friday, and its settle
+comes out on Sunday, before Monday's trade. `futures_curve` and the FRED series stay on their
+publication days and have no Friday row. Before you combine them with returns, carry them onto the
+sessions: forward-fill over the union of both date sets, then keep the sessions.
 
 A review may trade only the core pool (`config/universe/core_etfs.yaml`, ∩ the local tradable
 list). Since owner decision DX38 (2026-11-16) that is the theme pool: one ETF per theme, 104 picks

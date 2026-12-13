@@ -97,6 +97,10 @@ Every run emits the same comprehensive set:
   weights are exposure / equity.
 - **Fills (DX40):** decide on settle *t*, fill at settle *t+1*: `FuturesBook.engine_kwargs()`
   gives `execution_delay=1` on the settle frame.
+- **Dates (G111):** a review hands the engine one row per trading session, dated on the session
+  (`quant_data.futures.continuous.by_session`), so *t+1* is the next session. `continuous()` itself
+  is dated on publication days, where Friday's settle mostly sits on Sunday and some sessions
+  appear twice; do not pass that frame to the engine.
 - **Rolls:** they follow the point-in-time roll table of `build_continuous` and run before the
   session's fills. The broker settles the old contract at its settle, then makes two `kind="roll"`
   trades, each with the fee and the slippage.

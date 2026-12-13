@@ -14,8 +14,8 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `costs/etf_screen_costs` | — | — | — | — |
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
 | `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 74,219, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | WARN 2026-12-08 | ICE-KI-2, ICE-KI-3, VA-012 |
-| `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, FUT-KI-5, VA-001, VA-003 |
-| `databento/futures_chain/cme_ext/1d` | success 2026-12-06 · rows 357,625, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-6, VA-009 |
+| `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, VA-001, VA-003 |
+| `databento/futures_chain/cme_ext/1d` | success 2026-12-06 · rows 357,625, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-6, FUT-KI-9, VA-009 |
 | `databento/futures_chain/cme_fx/1d` | success 2026-12-06 · rows 132,249, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-8 |
 | `databento/options_chain/cme_e1a/1d` | success 2026-10-26 · rows 19,754, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_e1b/1d` | success 2026-10-26 · rows 20,626, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
@@ -46,7 +46,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ozb/1d` | success 2026-12-07 · rows 3,187,999, sessions 2010-06 → 2026-12 | FAIL 2026-12-07 | WARN 2026-12-08 | VA-010, VA-011 |
 | `eia/futures_chain/nymex_energy_nearby/1d` | success 2026-11-16 · rows 121,719, sessions 1980-01-02 → 2024-04-05 | WARN 2026-11-16 | WARN 2026-11-16 | — |
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
-| `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | — |
+| `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
 | `fred/macro/global/native` | success 2026-11-29 · rows 212,499, sessions 1919-01-01 → 2026-11-30 | WARN 2026-11-29 | WARN 2026-12-01 | FRED-KI-1, FRED-KI-2 |
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
@@ -62,7 +62,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
-## Open known issues (26)
+## Open known issues (27)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -82,9 +82,6 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FUT-KI-3** (`databento/futures_chain/cme/1d`, issue, since 2026-09-30) — 25 NaN settles on the expiring equity-index contract's expiry day (ES/NQ/RTY/SDA 2015-09 → 2019-03, NG 2010-11-24); cause unknown.
   - workaround: roll before expiry (rank 1 on expiry day)
   - fix: inspect raw statistics for those dates
-- **FUT-KI-5** (`databento/futures_chain/cme/1d`, issue, since 2026-12-02) — futures_returns raises TypeError for 13 of the 15 roots a review accepts (GC, SI, HG, ZC, ZS, ZW, ES, NQ, RTY, SDA, ZN, ZQ, SR3): only CL, NG (and EIA-only HO, RB) work. For a root outside the EIA lists the EIA series is empty and splice() compares its empty index with the first CME date. research.py calls it for every root with no guard, so the futures screen path cannot load returns for most of the chain.
-  - workaround: Build held-contract returns with continuous_returns(continuous(root)) from alpha_research/quant_data/futures/returns.py, as the IDEA-065 EDA did.
-  - fix: Handle an empty EIA head in splice() and add a test on a non-EIA root; blast-radius check first (quant_data is shared code); goes to a temp, not this theme.
 - **VA-001** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — Settle record with the wrong trading reference date: CLK0 −37.63 received 2020-04-20 carries ts_ref 2020-04-17.
   - status note: in ticket draft, user to submit
 - **VA-003** (`databento/futures_chain/cme/1d`, vendor, since 2026-09-29) — No settlement statistics on 6 vendor-degraded dates (2014-06-12, 2014-09-23..25, 2020-02-27, 2020-06-30).
@@ -92,6 +89,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **FUT-KI-6** (`databento/futures_chain/cme_ext/1d`, issue, since 2026-12-06) — TN rows from 2010-10-04 to 2012-04 are another CBOT product filed under TN (Feb/May/Aug/Nov Wednesday expiries, mostly NaN settles, no OI); the Ultra 10-Year starts 2016-01-11, so TN has no rows 2012-05 to 2016-01
   - workaround: contracts.yaml TN data_start 2016-01-11: the platform (build_continuous, curve_features) drops the earlier rows
   - status note: open; found by the research lead in the G56 spec check (2026-12-07)
+- **FUT-KI-9** (`databento/futures_chain/cme_ext/1d`, issue, since 2026-12-13) — PL and PA are stored four contracts deep. On the front contract's last trading day the held quarterly contract is the fifth and has no row: 61 sessions per root from 2010-06 to 2025-09, about four a year. The next return of the continuous series then spans two sessions.
+  - workaround: none needed for weekly or slower research: no price is wrong, two daily returns arrive as one
+  - fix: pull PL and PA one contract deeper (a purchase on Databento credits, not priced)
 - **VA-009** (`databento/futures_chain/cme_ext/1d`, vendor, since 2026-12-06) — 6MF7 (MXN, January 2017 serial) final settle 0.004607 on session 2017-01-13 is a factor of ten below its prior settle (about 0.0460); every other move above 25 percent in the chain is a real March-April 2020 move (PA, RB). (Corrects the session date written in this item's first entry.)
   - workaround: 6M holds quarterly months only, so the held series never reads it; the verifier reports it as L3_moves_gt_25pct
   - status note: open; seen 2026-12-07 in the cme_ext verification
@@ -110,6 +110,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - status note: open; seen 2026-12-08 in the OZB verification; to add to the ticket draft
 - **RANGE-KI-1** (`features/futures/range_vol/cme/1d`, issue, since 2026-11-01) — Held contract has no 1-minute bars on some sessions: the bars cover the three nearest expiries (c.0-c.2) and serial months can sit in front of the held active month (FUT-KI-4). Sessions without bars: GC 876, HG 1040, SI 1101, ZS 404, SR3 1235, ZQ 139, SDA 253 (others 0-7). Those rows are NaN. ZQ, SR3 and SDA are also too thin in the day session (under 60 traded minutes on most sessions).
   - workaround: Rows stay NaN, never filled from a thinner contract. Complete roots: CL, NG, ES, NQ, RTY, ZN, ZC, ZW. Check coverage before using GC, HG, SI, ZS; do not use ZQ, SR3, SDA. Cannot be re-pulled: the CME plan ended 2026-10-26.
+- **IV-KI-1** (`features/options/iv_cm/cme_es/1d`, issue, since 2026-12-13) — rv_21 counted 21 rows of the ES continuous series, not 21 sessions, and some rows repeat a session. To 2025-09-30 rv_21 is wrong on 1,417 of 3,830 dates, by -1.1% on average; vrp is then too high, mean 0.867 vol points instead of 0.706.
+  - workaround: recompute both columns from options.features.es_realized_vol, as session_features does in the study's reread.py
+  - fix: es_realized_vol is corrected (G111); rebuild the file with python -m alpha_research.quant_data.options.features build, once the lead says go
 - **FRED-KI-1** (`fred/macro/global/native`, issue, since 2026-10-18) — ICE BofA OAS series (BAMLH0A0HYM2 high yield, BAMLC0A0CM investment grade) are served on FRED as a rolling ~3-year window only (first observation 2023-10-17) under ICE licensing; history before that is not available from FRED. sector_rotation_v1 (retired) used BAMLH0A0HYM2.
   - workaround: no pre-2023 backtest may use these series; use an ETF-based credit proxy (HYG / LQD vs duration-matched Treasuries, total return) or another licensed source
   - fix: owner decision on a credit-spread source with full history
@@ -136,6 +139,13 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-13
+
+- `resolve` `databento/futures_chain/cme/1d` **FUT-KI-5** — Fixed on 2026-12-07 in commit b2ec6cea (G56): a root without EIA history no longer reaches the splice comparison. Checked 2026-12-13 (G111): futures_returns loads all 44 roots in the lake, one row per session and no weekend date.
+- `note` `databento/futures_chain/cme/1d` — Daily futures returns are dated on the trading session since 2026-12-13 (G111); the publication day is in the column available. Before, Friday's return sat on Sunday, the day its settle comes out: 33,194 of 163,679 rows of the 44 continuous series to 2025-09-30. The lake's session_date was right and is unchanged. ([ref](../../knowledge/studies/2026-12-13_futures_session_dates/README.md))
+- `issue` `databento/futures_chain/cme_ext/1d` **FUT-KI-9** — PL and PA are stored four contracts deep. On the front contract's last trading day the held quarterly contract is the fifth and has no row: 61 sessions per root from 2010-06 to 2025-09, about four a year. The next return of the continuous series then spans two sessions. ([ref](../../knowledge/studies/2026-12-13_futures_session_dates/README.md))
+- `issue` `features/options/iv_cm/cme_es/1d` **IV-KI-1** — rv_21 counted 21 rows of the ES continuous series, not 21 sessions, and some rows repeat a session. To 2025-09-30 rv_21 is wrong on 1,417 of 3,830 dates, by -1.1% on average; vrp is then too high, mean 0.867 vol points instead of 0.706. ([ref](../../knowledge/studies/2026-12-13_futures_session_dates/README.md))
 
 ### 2026-12-12
 

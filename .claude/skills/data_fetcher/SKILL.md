@@ -186,6 +186,9 @@ Rules for these datasets:
   must not be used until reviewed.
 - Point in time: every value has `*_available_at` (UTC receipt time). OI / volume
   for session t arrive the next day — lag by `available_at`, not by `session_date`.
+- Daily returns: `quant_data.futures.returns.futures_returns(root)`, one row per trading session, with the
+  day the settle came out in `available`. Never take `.pct_change()` of `continuous(root).series`: that frame
+  is dated on publication days, so Friday's return sits on Sunday and some sessions appear twice (G111).
 - Only use a version whose `_ingest_manifest.json` has `status: success` and whose
   verification report the user signed off (docs/guides/data_verification_sop.md).
 
