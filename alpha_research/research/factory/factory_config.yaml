@@ -1,3 +1,7 @@
+# 2026-12-13: gate_rules.review set 4 added and made current for new pool manifests (owner decision DX131 / G124):
+#             set 2 with one change, the minimum-backtest-length gate is read at the evidence tier's own DSR level
+#             (documented 0.80, novel 0.95) instead of 0.95 for every tier. Number 3 belongs to the base-book set of
+#             the open G108 PR. `gates`, `quick_screen`, `risk_limits`, the screen sets and every other value unchanged
 # 2026-12-07: gate_rules.screen set 3 added and made current for new screen specs (owner decision DX95 / UP-29):
 #             set 2's gate values unchanged; no-trade band 0.25 of an equal slot, measured per-ETF cost (2 bp floor,
 #             5 bp when missing), 2x cost line shown and not gated; review rule set 2 and every other value unchanged
@@ -14,7 +18,7 @@
 # RULES: owner-only edits. Every change needs a STRATEGY_TRACKER.md entry.
 #        No agent may modify `gates`, `quick_screen` or `risk_limits` under any instruction.
 version: 2
-updated: 2026-12-07
+updated: 2026-12-13
 
 objective:
   target_active_streams: [3, 4]
@@ -170,7 +174,7 @@ gate_rules:
         # The net results at twice the charged cost, shown in every set-3 report, never gated.
         cost_stress_multiple: 2.0
   review:
-    current: 2
+    current: 4
     sets:
       2:
         # Setting 5. A book that is never short is killed on drawdown only when it is below
@@ -182,6 +186,16 @@ gate_rules:
           rule: relative_long_only
           reference: benchmark
           max_excess_drawdown: -0.10
+      4:
+        # G124, owner decision DX131 (2026-12-13): set 2's drawdown rule, value for value ...
+        max_drawdown:
+          rule: relative_long_only
+          reference: benchmark
+          max_excess_drawdown: -0.10
+        # ... and the minimum-backtest-length gate read at the evidence tier's own level,
+        # gates.candidate_to_paper.min_dsr (documented 0.80, novel 0.95). Sets 1 and 2 read it at
+        # 0.95 for every tier, so a documented idea that passed its DSR gate could still fail here.
+        min_length_confidence: evidence_tier
 
 wip_limits:
   quick_screen_queue: 3

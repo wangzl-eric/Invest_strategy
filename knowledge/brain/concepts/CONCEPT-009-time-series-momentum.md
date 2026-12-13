@@ -18,8 +18,9 @@ classes. Refinements to the signal add little; **breadth and risk-equalised sizi
 $$w_{i,t} = \operatorname{sign}\!\left(r_{i,t-12 \to t}\right) \cdot \frac{\sigma_{\text{target}}}{\hat{\sigma}_{i,t}}$$
 
 Vol scaling is what makes ~67 weakly-related versions of the same bet combinable into one portfolio.
-Reported: Sharpe ≈ 0.7 over 1880–2012, ≈ 0.9 post-1985, net of estimated costs — and $R^2 > 0.9$
-regressing a CTA index on this single synthetic rule.
+Reported (corrected 2026-12-13 against the papers, G125): Sharpe 0.76 after costs and fees over 1880–2016,
+0.41 in 2010–2016; 0.8 before costs on futures since 1960 from an independent house. Regressing trend funds
+on the rule gives $R^2$ of 0.46 to 0.64, so about half of what they earn, not nine tenths.
 
 ## The latency is the mechanism, and also the limit
 
@@ -60,8 +61,8 @@ whipsaw markets and collects in persistent ones, which is why the payoff is conv
 
 ## Where it fails
 
-- **The sample ends at publication (2013)** and the following decade of weaker trend returns is
-  uncovered — the one genuinely out-of-sample decade is the one missing.
+- **The decade after publication was weak**: 0.41 after costs and fees in 2010–2016, the lowest since the
+  1910s (Hurst et al. 2017). The years after 2016 are still uncovered here.
   → [[CONCEPT-006-point-in-time-information]]
 - **Tested here and rejected**: [VERDICT-001](../VERDICTS.md#verdict-001) — vol-scaled momentum,
   long-only equity, −3.32% alpha vs equal-weight, IS/OOS 0.35, max DD −32%. Note *what* failed: applying
@@ -70,14 +71,17 @@ whipsaw markets and collects in persistent ones, which is why the payoff is conv
   strategy.**
 - Momentum crashes cluster in sharp post-crisis rebounds (Daniel & Moskowitz 2016) — the reversal risk
   being sold.
+- **Holding earns most of it**: on the discovery paper's own 55 markets the rule beats "hold each market by the
+  sign of its average return" by 0.14% a month ($p$ 0.19), and the short side earns nothing (Huang et al. 2020).
+  Our three trend screens on 18 ETFs say the same: positive alpha against holding, $t$ 0.55 to 1.26.
 - The rule is public, cheap and heavily traded; the source's own transaction-cost and capacity
   assumptions are the flagged vulnerability.
 
 ## What it underpins
 
 [IDEA-037](../../reports/IDEAS.md#idea-037) · [IDEA-009](../../reports/IDEAS.md#idea-009) ·
-[IDEA-013](../../reports/IDEAS.md#idea-013) — the fee audit: ~90% of the managed-futures industry is
-this one regression in a 2-and-20 wrapper · [IDEA-018](../../reports/IDEAS.md#idea-018) ·
+[IDEA-013](../../reports/IDEAS.md#idea-013) — the fee audit: about half of the managed-futures industry's
+return is this one regression in a 2-and-20 wrapper · [IDEA-018](../../reports/IDEAS.md#idea-018) ·
 [IDEA-034](../../reports/IDEAS.md#idea-034) · [VERDICT-001](../VERDICTS.md#verdict-001) ·
 [VERDICT-004](../VERDICTS.md#verdict-004) · [VERDICT-006](../VERDICTS.md#verdict-006)
 
@@ -90,6 +94,9 @@ this one regression in a 2-and-20 wrapper · [IDEA-018](../../reports/IDEAS.md#i
 
 [moskowitz_tsmom_2012](../../papers/paper_notes_moskowitz_tsmom_2012.md) ·
 [hurst2013](../../papers/paper_notes_hurst2013.md) ·
+[hurst2017](../../papers/paper_notes_hurst2017.md) ·
+[lemperiere2014](../../papers/paper_notes_lemperiere2014.md) ·
+[huang2020](../../papers/paper_notes_huang2020.md) ·
 [geczy2017](../../papers/paper_notes_geczy2017.md) ·
 [asness_momentum_fact_fiction_2014](../../papers/paper_notes_asness_momentum_fact_fiction_2014.md) ·
 [daniel_moskowitz_crashes_2016](../../papers/paper_notes_daniel_moskowitz_crashes_2016.md) ·

@@ -1,4 +1,5 @@
 """Pytest configuration and shared fixtures."""
+import contextlib
 from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, Mock
 
@@ -12,6 +13,12 @@ from sqlalchemy.pool import StaticPool
 from alpha_research.factory import config as factory_config_module
 from core.config import settings  # noqa: F401  (loads .env early)
 from core.models import Base
+
+# ib_insync asks for the event loop when it is first imported, and raises RuntimeError once a
+# test has run and closed one. Imported here, the order of the test files cannot decide whether
+# the account tests pass (G129).
+with contextlib.suppress(ImportError):
+    import ib_insync  # noqa: F401
 
 # The factory config in the repo, captured before any test redirects it (UP-26).
 LIVE_FACTORY_CONFIG_PATH = factory_config_module.CONFIG_PATH

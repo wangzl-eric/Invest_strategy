@@ -61,7 +61,7 @@ Every run emits the same comprehensive set:
 | `replay_trades.parquet` / `replay_positions.parquet` | every fill, and daily share holdings, at design capital |
 | `timings.json` | wall-clock seconds per stage, and whether parameter reruns ran serially or in processes |
 | `engine_reconciliation.json` | vectorized engine vs an **independent reference loop** — `reconciled: true` corroborates the result; a divergence flags a shift/cost/look-ahead bug |
-| `stats_battery.json` | PSR, DSR (deflated by ledger n_trials), MinBTL, Sharpe CI, walk-forward segments, regime-conditional Sharpe |
+| `stats_battery.json` | PSR, DSR (deflated by ledger n_trials), MinBTL (under review rule set 4 also the confidence it was read at, `min_backtest_length_confidence`), Sharpe CI, walk-forward segments, regime-conditional Sharpe |
 | `sensitivity.json` | cost 1×/2×/3× and every numeric parameter ±20/40% |
 | `correlations.json` | pairwise \|ρ\| vs every active pool strategy |
 | `gates.json` | pre-committed promotion-gate pass/fail |
@@ -70,7 +70,7 @@ Every run emits the same comprehensive set:
 | `verdict.md` | human-readable summary (now includes the rich headline metrics) |
 | `review.json` / `review.md` | standardized review payload |
 | `report.md` + `charts/` | **auto-generated, chart-embedded report** (deliverable artifact `02`): equity+drawdown, rolling Sharpe, monthly heatmap, cost sensitivity, return distribution + all metric/gate/significance/sensitivity tables + engine reconciliation. Re-render into a strategy folder with `python -m alpha_research.review report <run_id> --out <folder>`. |
-| `03_PROFESSIONAL_REPORT.md` + `charts_pro/` | **auto-generated, presentation-grade report** (additive deliverable artifact `03`, alongside — not replacing — the human `03_PM_REVIEW.md`): return-vs-buy&hold with buy/sell markers, drawdown, parameter stability, signal seasonality decomposition, skew/kurtosis distribution, multi-index beta, rolling & vol-adjusted Sharpe + the signal's mathematical rationale, a methodology/rigor section (horizon, win-probability, data source, engine, qualitative process), and a generated PM review. Re-render with `python -m alpha_research.review report-pro <run_id> --out <folder>`. |
+| `03_PROFESSIONAL_REPORT.md` + `charts_pro/` | **auto-generated, presentation-grade report** (additive deliverable artifact `03`, alongside — not replacing — the human `03_PM_REVIEW.md`): return-vs-buy&hold with the 40 largest exposure changes marked (cash ETFs count as cash; the chart says how many changes there were) and, under it, a strip of what was bought plus sold on every trade day, drawdown, parameter stability, signal seasonality decomposition, skew/kurtosis distribution, multi-index beta, rolling & vol-adjusted Sharpe + the signal's mathematical rationale, a methodology/rigor section (horizon, win-probability, data source, engine, qualitative process), and a generated PM review. Re-render with `python -m alpha_research.review report-pro <run_id> --out <folder>`. |
 | `weights.parquet`, `prices.parquet`, `benchmarks.parquet` | support frames for the professional report (effective post-shift weights, universe prices, benchmark price level) — additive; absent → that report degrades gracefully |
 | `quantstats_report.html` | **rich visual tear sheet** (when `quantstats` is installed; degrades gracefully otherwise) |
 

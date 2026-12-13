@@ -2,6 +2,7 @@
 
     python -m knowledge.shared.eda new IDEA-0NN --slug <topic> [--title ...]   # new EDA folder
     python -m knowledge.shared.eda run <folder>              # run the card's checks → eda_results.json + eda.md table
+                                                             # (exit 2, nothing read: a script copies blank FRED rows, G129)
     python -m knowledge.shared.eda summary <folder> IDEA-0NN # eda.md from the template if missing, table from saved results
     python -m knowledge.shared.eda fill <folder>             # eda.md section 2 table from eda_results.json (no check re-run)
     python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]   # spec-check item 7 (exit 1 on hold)
@@ -62,9 +63,21 @@ def main(argv=None) -> int:
         )
         return 0
     if a.cmd == "run":
+        from knowledge.shared.eda.blank_rows import scan
         from knowledge.shared.eda.checks import run_checks
         from knowledge.shared.eda.report import implication_table, write_results
 
+        blank = scan(sorted(a.folder.rglob("*.py")))
+        if blank:
+            for path, lines in blank.items():
+                print(f"{path}: line {', '.join(map(str, lines))}", file=sys.stderr)
+            print(
+                "not run: these lines read a FRED frame of several series with "
+                'reindex(method="ffill"), which leaves days blank (no interest, once filled '
+                "with 0). Use load_cash(days) or load_fred(..., on=days).",
+                file=sys.stderr,
+            )
+            return 2
         mod = _load_checks(a.folder)
         ctx = mod.build_context()
         results = run_checks(mod, ctx, a.only)
