@@ -47,7 +47,7 @@ Each row is one jump: the 10-year real yield rose at least 0.4 points before fal
 
 ## What I would do next
 
-1. **IDEA-092: step out of bonds while a jump of the real yield is under way.** The [card](../../reports/IDEAS.md#idea-092) and its [test plan](../2026-12-13_eda_real_yield_gate/eda_plan.md) are written. *Added later on 2026-12-13:* the plan has been run on the owner's go, and the [result](../2026-12-13_eda_real_yield_gate/eda.md) is to close the card. From 2012 to 2021 stepping out paid on 4 of 26 alarms and cost 0.41% of the book on average. The lead decides.
+1. **IDEA-092: step out of bonds while a jump of the real yield is under way.** The [card](../../reports/IDEAS.md#idea-092) and its [test plan](../2026-12-13_eda_real_yield_gate/eda_plan.md) are written. *Added later on 2026-12-13:* the plan has been run on the owner's go, and the [result](../2026-12-13_eda_real_yield_gate/eda.md) is to close the card. From 2012 to 2021 stepping out paid on 4 of 26 alarms and cost 0.41% of the book on average. The lead closed the card the same day.
 2. **Two design questions for `base_book_v1`, on economic grounds, before it is run.** Cap the four bond sleeves (Treasuries, TIPS, credit, carry) as one group, since they hold four of its seven equal votes. And hold short TIPS instead of `TIP`: they keep the inflation protection with far less of the real yield. Short TIPS funds are not in the lake.
 
 ## How the two books work

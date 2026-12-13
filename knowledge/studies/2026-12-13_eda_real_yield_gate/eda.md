@@ -139,11 +139,12 @@ even. A slow fall like 2022 is also the case a trend rule already covers: the re
 
 ### What happens next
 
-1. **The lead decides on closing the card.** It needs no data, no trial slot and no money.
+1. **The card is closed.** The lead decided it on 2026-12-13 (section 8). Nothing on this rule waits for data, a
+   trial slot or money.
 2. **Two design questions for the rebuilt base book (`base_book_v1`)** come from the review, and this result is one more
    reason for them: cap its four bond sleeves as one group, and hold short TIPS in place of TIP. Neither needs a forecast.
    They belong before that book's first run; short TIPS funds are not in the lake.
-3. If the card closes, the theme rate-shock has no card left, and its close memo is next.
+3. The theme rate-shock has no card left, so its close memo is next.
 
 ## 1. Economic logic
 
@@ -490,4 +491,4 @@ and are not new looks.
 Recommendation: close
 Reason: in the book's own years the rule paid on 4 of 26 alarms and cost 0.41% of the book on average (P7-2 refuted, $t$ −1.98), which closes the card by the rule the plan fixed before any data; the first look held ($t$ 3.78), but on nominal yields and only through alarms before 1990; the late sellers the card relies on are not seen; and the rebuilt base book already holds the idea through its one-month trend (87% overlap).
 Concluded: 2026-12-13
-Lead decision: pending
+Lead decision: close (lead, 2026-12-13). The second look fails in the book's own years ($t$ −1.98, 4 of 26 trips paid); the first look's gain comes only from alarms before 1990 and rests on nominal yields; and the rule cost 0.41% of the book on average.

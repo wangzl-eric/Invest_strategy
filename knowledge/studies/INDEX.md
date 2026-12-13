@@ -57,7 +57,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: After the 10-year real yield has risen by more than a normal month's move, do the base book's bond sleeves keep losing against cash, or does the signal come when the loss is over?
 - **Verdict**: close: in the base book's own years (March 2012 to 2021) stepping out of the bond funds after the alarm paid on 4 of 26 round trips and cost 0.41% of the book on average (P7-2 refuted, t -1.98, 1,997 of 2,000 moved copies did at least as well); on the 10-year Treasury 1963 to 2002 the same rule held (P7-1 t 3.78) but only through alarms before 1990 and on nominal yields; no late selling in Treasury futures after an alarm, bond volatility no higher; on 87% of the days out IEF already trails cash over a month, so the rebuilt book's trend sleeve holds the idea
-- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close, no trial asked for. The EDA ran on the owner's go of 2026-12-13 (都跑). For base_book_v1 before its first run: cap the four bond sleeves as one group, short TIPS in place of TIP
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-13, eda.md section 8), card moved to graveyard; the close memo of theme rate-shock is next. For base_book_v1 before its first run: cap the four bond sleeves as one group, short TIPS in place of TIP
 
 | Input | From | Check |
 |---|---|---|
@@ -73,7 +73,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: What does a rate or inflation shock do to the base book, could it have been seen at the time, and why did the book earn nothing from 2014 to 2016?
 - **Verdict**: The base book is about two bets, stocks and the 10-year real yield: without its trend gate it lost in 16 of 17 jumps of that yield since 2012, 3.1% on average; none of six signs warns reliably before a jump, the best one comes a month after the low with half of it gone; 2014 to 2016 was flat by design (US stocks paid, the gate's timing cost 2.8 points)
-- **Next step**: IDEA-092's EDA has run (2026-12-13_eda_real_yield_gate), recommendation close, the lead decides; two design questions for base_book_v1 in the README
+- **Next step**: IDEA-092 closed by the lead on 2026-12-13 after its EDA (2026-12-13_eda_real_yield_gate); the close memo of theme rate-shock is next; two design questions for base_book_v1 in the README
 
 | Input | From | Check |
 |---|---|---|

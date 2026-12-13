@@ -1,5 +1,5 @@
 # Strategy Tracker
-# 2026-12-13: RF-TEAM G119 (researcher event-flows, theme rate-shock) — IDEA-092 EDA run on the owner's go (都跑): two counted looks, the rule holds on the 10-year Treasury 1963 to 2002 (t 3.78, all before 1990) and is refuted on the plain book's bond funds 2012 to 2021 (t -1.98, 4 of 26 round trips paid); recommend close (lead decides), no trial
+# 2026-12-13: RF-TEAM G119 (researcher event-flows, theme rate-shock) — IDEA-092 EDA run on the owner's go (都跑): two counted looks, the rule holds on the 10-year Treasury 1963 to 2002 (t 3.78, all before 1990) and is refuted on the plain book's bond funds 2012 to 2021 (t -1.98, 4 of 26 round trips paid); closed by the lead the same day (DX54), card to graveyard, no trial
 # 2026-12-13: RF-TEAM G119 (researcher event-flows, theme rate-shock) — rate-shock episode review of the base book (five stretches + 2014 to 2016, re-read of recorded runs, no trial); IDEA-092 card (real-yield gate on the bond sleeves) with its EDA plan committed, EDA not run
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
@@ -4656,4 +4656,5 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Learned: this is the third rule that sells bonds after bad news with the wrong sign (IDEA-086's bond leg, IDEA-089, now IDEA-092). The book's rate exposure is a matter of size, not of timing: the two design questions for `base_book_v1` (cap the four bond sleeves as one group, short TIPS in place of TIP) stand, before its first run.
 - Checked: both looks rebuilt with separate code (same alarms, +6.03 and −2.28 bp a day); the notebook rebuilds all 22 rows and the three panels and matches the saved files.
 - Files: `knowledge/studies/2026-12-13_eda_real_yield_gate/` (checks.py, eda.md, eda.ipynb, eda_results.json, p7_looks.json, report.py, report/, data/, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-092), `alpha_research/research/themes/rate-shock/theme.yaml`, `knowledge/studies/INDEX.md`, this tracker
-- Status: COMPLETE (EDA level; recommendation close, the lead decides, DX54)
+- Decision: **close** (lead, 2026-12-13, DX54; `eda.md` section 8). The card is in graveyard, kept as a record and not as a research input; the close memo of theme rate-shock is next.
+- Status: COMPLETE (EDA level; card closed)
