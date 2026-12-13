@@ -136,8 +136,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 `2026-12-11_eda_tail-hedge` · complete · data to 2025-09-30
 
 - **Question**: Which hedge covers which kind of crash of the 60/40 book, and at what cost in normal times: monthly ES puts for fast crashes, the trend state for slow ones?
-- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes, 43% in slow bears, 36% in bond-led months (bond leg 27% of the loss when stock-bond corr is positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
-- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close
+- **Verdict**: G93: the put is insurance sellers are paid for (payoff 0.34 of premium over 182 monthly rolls, -5.0%/yr of notional, loses in 97% of normal rolls, premium vs VIX rank corr 0.95). The 60/40 tail is not the mix a blend needs: of its 28 worst months 14% fall in fast crashes, 43% in slow bears, 36% outside any SPY fall of 10% or more (first called bond-led here, corrected 2026-12-13 after IDEA-086's EDA: only 4 of 27 months are; the bond leg carried 27% of the loss when stock-bond corr was positive). The static put leg on the 60/40 was worse than de-levering at equal vol (crisis months -0.24%/mo, t -2.32; max DD -20.8% vs -18.2%). Power at the measured sample 0.194 (23 crisis months, 17 episodes); no P7 look; recommend close
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-11, eda.md section 8), card moved to graveyard; theme closed (G107), reopen paths in alpha_research/research/themes/tail-hedge/close_memo.md
 
 | Input | From | Check |
 |---|---|---|
@@ -153,7 +153,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do the 60/40's crisis months sit in persistent declines of the leg that lost, so that a trend gate on each leg (SPY and IEF, each on its own trend) can see them coming?
 - **Verdict**: narrow — the equity half holds (23 of 27 crisis months equity-led; the recorded gate off before the trough in every slow and middle SPY bear); the bond half does not (4 bond-led months; P7-1 IC -0.07, t -0.82; the bond gate removed the cushion in 2015 and 2018-Q4); power 0.350 at n_trials 4
-- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation narrow: the recorded gate on the SPY leg of the 60/40 only, IEF static, a condition spec in the week of 2026-12-14 if a slot is given
+- **Next step**: none: narrowed by the lead (2026-12-11), tested once on 2026-12-12 (G105, cond_trend_gate_6040_equity_leg, FAIL), closed and not kept as a conditioner; theme closed (G107), see alpha_research/research/themes/tail-hedge/close_memo.md
 
 | Input | From | Check |
 |---|---|---|
@@ -166,7 +166,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Does scaling the 60/40's SPY leg by its 21-session realized volatility take risk off before the trough of fast crashes, where the trend gate is late, or does it share the trend rule's latency (IDEA-009)?
 - **Verdict**: close — vol clusters (rank corr 0.65) but in the three fast crashes the trend gate missed (1997-02, 1997-10, 2018-02) the scale also reached 0.5 only at or after the trough; elsewhere the gate was already out; scale ~ rv_stress (-0.88); power 0.104, no look run
-- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-11, eda.md section 8), card moved to graveyard; theme closed (G107), reopen paths in alpha_research/research/themes/tail-hedge/close_memo.md
 
 | Input | From | Check |
 |---|---|---|
