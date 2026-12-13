@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)](2026-12-13_eda_real_yield_gate/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_real_yield_gate/eda_plan.md) | [IDEA-092](../reports/IDEAS.md#idea-092) |
+| [EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)](2026-12-13_eda_real_yield_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_real_yield_gate/eda.md) | [IDEA-092](../reports/IDEAS.md#idea-092) |
 | [Rate shocks and the base book: five episodes and the flat years 2014 to 2016 (G119)](2026-12-13_rate_shock_episodes/) | 2026-12-13 | complete | 2025-09-30 | [index.html](2026-12-13_rate_shock_episodes/report/index.html) | [IDEA-092](../reports/IDEAS.md#idea-092) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
@@ -53,11 +53,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)
 
-`2026-12-13_eda_real_yield_gate` · active · data to 2025-09-30
+`2026-12-13_eda_real_yield_gate` · complete · data to 2025-09-30
 
 - **Question**: After the 10-year real yield has risen by more than a normal month's move, do the base book's bond sleeves keep losing against cash, or does the signal come when the loss is over?
-- **Verdict**: —
-- **Next step**: running on the owner's go of 2026-12-13 (都跑); the looks wait for the design commit of goal G127, which reads the same Treasury years
+- **Verdict**: close: in the base book's own years (March 2012 to 2021) stepping out of the bond funds after the alarm paid on 4 of 26 round trips and cost 0.41% of the book on average (P7-2 refuted, t -1.98, 1,997 of 2,000 moved copies did at least as well); on the 10-year Treasury 1963 to 2002 the same rule held (P7-1 t 3.78) but only through alarms before 1990 and on nominal yields; no late selling in Treasury futures after an alarm, bond volatility no higher; on 87% of the days out IEF already trails cash over a month, so the rebuilt book's trend sleeve holds the idea
+- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close, no trial asked for. The EDA ran on the owner's go of 2026-12-13 (都跑). For base_book_v1 before its first run: cap the four bond sleeves as one group, short TIPS in place of TIP
 
 | Input | From | Check |
 |---|---|---|
@@ -73,7 +73,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: What does a rate or inflation shock do to the base book, could it have been seen at the time, and why did the book earn nothing from 2014 to 2016?
 - **Verdict**: The base book is about two bets, stocks and the 10-year real yield: without its trend gate it lost in 16 of 17 jumps of that yield since 2012, 3.1% on average; none of six signs warns reliably before a jump, the best one comes a month after the low with half of it gone; 2014 to 2016 was flat by design (US stocks paid, the gate's timing cost 2.8 points)
-- **Next step**: the lead decides whether the EDA of IDEA-092 is run (plan committed, 2026-12-13_eda_real_yield_gate); two design questions for base_book_v1 in the README
+- **Next step**: IDEA-092's EDA has run (2026-12-13_eda_real_yield_gate), recommendation close, the lead decides; two design questions for base_book_v1 in the README
 
 | Input | From | Check |
 |---|---|---|

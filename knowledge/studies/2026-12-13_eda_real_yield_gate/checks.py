@@ -77,6 +77,8 @@ COST_1X, COST_3X = 0.0002, 0.0006  # one way
 JUMPS = STUDIES / "2026-12-13_rate_shock_episodes/data/shocks.csv"
 BOND_VOL = STUDIES / "2026-12-08_eda_idea080_treasury_vrp/data/daily_vol.csv"
 #: CFTC market code -> (name, fixed duration in years). All five contracts have a face value of 100,000 dollars.
+#: sessions after an alarm at which the path is shown
+HORIZONS = (5, 10, 21, 42, 63)
 CONTRACTS = {
     "044601": ("5-year", 4.0),
     "043602": ("10-year", 6.0),
@@ -276,7 +278,9 @@ def core_bonds(bills: pd.Series) -> pd.DataFrame:
     ).fillna(0)
     weight = held.sum(axis=1, min_count=1)
     cash = visible(bills, total.index) / 100 / YEAR
-    frame = held.add_prefix("w_")
+    frame = held.add_prefix("w_").join(
+        profit.sub(held.mul(cash, axis=0)).add_prefix("p_")
+    )
     frame["weight"], frame["excess"] = weight, profit.sum(axis=1) - weight * cash
     return frame.loc[target.index[0] :]
 
@@ -795,7 +799,7 @@ def shown_with(
 
     grown = np.log1p(ret.reindex(out.index)).fillna(0).cumsum().to_numpy()
     path = {}
-    for k in (5, 10, 21, 42, 63):
+    for k in HORIZONS:
         got = [
             np.expm1(grown[a + k] - grown[a])
             for a in trips.a[nxt.iloc[trips.a].notna().to_numpy()]
@@ -822,6 +826,14 @@ def _save(name: str, trips: pd.DataFrame, record: dict) -> None:
     (DATA / f"look_{name}.json").write_text(
         json.dumps(record, indent=2, default=float) + "\n"
     )
+
+
+def outside_known(days: pd.DatetimeIndex) -> pd.Series:
+    """False inside the review's three stretches, which gave the idea."""
+    counted = pd.Series(True, days)
+    for start, end in KNOWN:
+        counted.loc[start:end] = False
+    return counted
 
 
 def _look_numbers(r: dict) -> Dict[str, object]:
@@ -876,12 +888,9 @@ def look_old_treasuries(ctx):
 )
 def look_core_bonds(ctx):
     core = cut(ctx.core, TRAIN)
-    out = ctx.out.reindex(core.index)
+    out, counted = ctx.out.reindex(core.index), outside_known(core.index)
     if out.isna().any():
         raise RuntimeError("the gate has no state on some session of the plain core")
-    counted = pd.Series(True, core.index)
-    for start, end in KNOWN:
-        counted.loc[start:end] = False
     rec = _run_once(_look("P7-2"), (-out).where(counted), core["excess"])
     nxt, full = next_return(out, core["excess"], counted), next_return(
         out, core["excess"]
@@ -1218,7 +1227,253 @@ def power_measured(ctx):
     )
 
 
+# --------------------------------------------------------------------------------------------- added after the looks (post hoc)
+@eda_check(
+    link="trace",
+    implication="The daily yields of the 1960s and 1970s are prices one could have traded at",
+    refuted_if="— (reported)",
+    post_hoc=True,
+)
+def old_quotes_are_smooth(ctx):
+    new = ctx.dated["DGS10"].dropna()
+    y = pd.concat([ctx.old.yields, new[new.index > OLD_END]])
+    change = y.diff().dropna()
+    size = ctx.old.scale.reindex(ctx.old.out.index)
+    numbers = {}
+    for ten, part in change.groupby(change.index.year // 10 * 10):
+        month = part.rolling(WINDOW).sum().std() / (part.std() * np.sqrt(WINDOW))
+        numbers[f"{ten}s"] = (
+            f"{part.autocorr(1):.2f}, {(part.abs() < 0.005).mean():.0%} of days unchanged, "
+            f"a month moves {month:.2f} times what its days imply"
+        )
+    for name, years in (
+        ("1963 to 1965", (1963, 1965)),
+        ("1966 to 1989", (1966, 1989)),
+        ("1990 to 2002", (1990, 2002)),
+    ):
+        part = size[(size.index.year >= years[0]) & (size.index.year <= years[1])]
+        numbers[f"bond held for 10% volatility, {name}"] = f"{part.median():.1f} times"
+    return Outcome(
+        "undecided",
+        numbers,
+        "reported: correlation of one day's change of the 10-year yield with the next; a traded price has about none, "
+        "and its month moves about as much as its days imply",
+    )
+
+
+def no_memory_spells(paths: int = 60, years: int = 41) -> Dict[str, float]:
+    """Share of the rule's out spells longer than 42 sessions on a yield whose days are independent (simulated)."""
+    rng = np.random.default_rng(20261213)
+    n = years * YEAR
+    days = pd.bdate_range("1962-01-02", periods=n)
+    got = {}
+    for name, draw in (
+        ("normal days", lambda: rng.standard_normal(n)),
+        ("fat-tailed days", lambda: rng.standard_t(4, n)),
+    ):
+        sessions = pd.concat(
+            round_trips(gate(pd.Series(draw().cumsum(), index=days))).dropna().sessions
+            for _ in range(paths)
+        )
+        got[name] = float((sessions > 42).mean())
+    return got
+
+
+@eda_check(
+    link="trace",
+    implication="Rises that go on for two months were more common when the rule paid",
+    refuted_if="— (reported)",
+    post_hoc=True,
+)
+def long_rises_are_rarer(ctx):
+    old, new = ctx.old.trips, ctx.trips
+    numbers = {}
+    for name, t in (
+        ("1963 to 1989", old[old.alarm < "1990"]),
+        ("1990 to 2002", old[old.alarm >= "1990"]),
+        (
+            "2012 to 2021, real yield",
+            new[(new.alarm >= "2012-02-29") & (new.alarm <= TRAIN)],
+        ),
+        ("2022 to 2025, real yield", new[new.alarm > TRAIN]),
+    ):
+        numbers[
+            name
+        ] = f"{int((t.sessions > 21).sum())} of {len(t)} over 21 sessions, {int((t.sessions > 42).sum())} over 42"
+    chance = no_memory_spells()
+    numbers["a yield with no memory, simulated"] = (
+        " to ".join(f"{share:.0%}" for share in sorted(chance.values()))
+        + " over 42 sessions"
+    )
+    early = old[old.alarm < "1990"].sessions > 42
+    numbers["p of so many in 1963 to 1989 by chance"] = _f(
+        stats.binom.sf(early.sum() - 1, len(early), max(chance.values()))
+    )
+    table = first_alarm(ctx)
+    inside = [bool(((table.low <= a) & (a <= table.high)).any()) for a in new.alarm]
+    numbers[
+        "alarms inside a dated jump, 2004 to 2025"
+    ] = f"{sum(inside)} of {len(inside)}"
+    return Outcome(
+        "undecided", numbers, "reported: length of the out spells; no return is read"
+    )
+
+
+@eda_check(
+    link="returns",
+    implication="What the saved round trips of the two looks say beyond their average (no new look)",
+    refuted_if="— (reported)",
+    tier="predictive",
+    post_hoc=True,
+)
+def round_trips_read_again(ctx):
+    old, whole = (
+        pd.read_csv(DATA / f"round_trips_{k}.csv", parse_dates=["alarm"])
+        for k in ("p7_1", "p7_2")
+    )
+    new = whole.dropna(subset=["payoff"])
+
+    def word(x: pd.Series) -> str:
+        m = mean_test(x)
+        return f"{m['mean'] * 100:+.2f}%, t {m['t']:.2f}, {m['n']} trips"
+
+    def paid(t: pd.DataFrame, least: int, most: float) -> str:
+        part = t.payoff[(t.sessions > least) & (t.sessions <= most)]
+        return f"{int((part > 0).sum())} of {len(part)}"
+
+    early = old.alarm < "1990"
+    return Outcome(
+        "undecided",
+        {
+            "alarms of 1963 to 1989, 10% volatility": word(old.payoff[early]),
+            "alarms of 1990 to 2002, 10% volatility": word(old.payoff[~early]),
+            "alarms of 1963 to 1989, one bond": word(old.payoff_unscaled[early]),
+            "alarms of 1990 to 2002, one bond": word(old.payoff_unscaled[~early]),
+            "ten best trips' share of the total, 1963 to 2002": _f(
+                old.payoff.nlargest(10).sum() / old.payoff.sum()
+            ),
+            "2012 to 2021 without March 2020": word(
+                new.payoff[new.alarm != "2020-03-18"]
+            ),
+            "2012 to 2021, sum of all trips, % of the book": _f(
+                new.payoff.sum() * 100, 1
+            ),
+            "with the three stretches counted in": _f(
+                whole.payoff_with_known.sum() * 100, 1
+            ),
+            **{
+                f"trips of {label} that paid, {years}": paid(t, *span)
+                for t, years in ((old, "1963 to 2002"), (new, "2012 to 2021"))
+                for label, span in (
+                    ("up to 21 sessions", (0, 21)),
+                    ("22 to 42", (21, 42)),
+                    ("more than 42", (42, np.inf)),
+                )
+            },
+        },
+        "reported: read off data/round_trips_p7_1.csv and data/round_trips_p7_2.csv",
+    )
+
+
+@eda_check(
+    link="returns",
+    implication="After the second look a recorded test, which would read March 2012 to September 2025, could still pass",
+    refuted_if="— (reported)",
+    tier="predictive",
+    post_hoc=True,
+)
+def what_a_test_would_need(ctx):
+    """The information ratio the rule must earn after 2021 to lift the whole test to its line (no new look)."""
+    look = json.loads((DATA / "look_p7_2.json").read_text())
+    seen = look["with_the_three_stretches"]["information_ratio"]
+    left = TEST_YEARS - seen["years"]
+
+    def needed(noise: float) -> float:
+        """``noise``: the volatility of the years after 2021 over that of the years read."""
+        total = PASS_T * np.sqrt(seen["years"] + noise**2 * left)
+        return (total - seen["ratio"] * seen["years"]) / (noise * left)
+
+    first = json.loads((DATA / "look_p7_1.json").read_text())["information_ratio"]
+    return Outcome(
+        "undecided",
+        {
+            "years of the test already read": _f(seen["years"], 1),
+            "years left": _f(left, 1),
+            "information ratio in the years read, three stretches counted in": _f(
+                seen["ratio"]
+            ),
+            "t the test asks for": _f(PASS_T, 2),
+            "information ratio needed after 2021": _f(needed(1.0), 1),
+            "needed if those years were 1.5 times as volatile": _f(needed(1.5), 1),
+            "for comparison, the first look": _f(first["ratio"]),
+        },
+        "reported: the bond sleeves stand in for the whole book, as in plan §6; arithmetic on the saved looks",
+    )
+
+
 # --------------------------------------------------------------------------------------------- panels P1, P4, P8
+def any_day(ret: pd.Series, counted: pd.Series) -> Dict[str, Dict[str, float]]:
+    """Return over cash from every session of a look's window: what the path after an alarm is read against."""
+    grown = np.log1p(ret).fillna(0).cumsum().to_numpy()
+    start = np.flatnonzero(counted.to_numpy())
+    got = {}
+    for k in HORIZONS:
+        a = start[start + k < len(grown)]
+        move = np.expm1(grown[a + k] - grown[a])
+        got[str(k)] = {
+            "mean": _f(move.mean(), 5),
+            "share_negative": _f((move < 0).mean()),
+        }
+    return got
+
+
+def unconditional(ctx) -> Dict[str, dict]:
+    """``any_day`` for the windows of the two looks. No signal is read."""
+    old = ctx.old.risk_excess.reindex(cut(ctx.old.out, OLD_END).index)
+    core = cut(ctx.core, TRAIN)["excess"]
+    return {
+        "p7_1": any_day(old, pd.Series(True, old.index)),
+        "p7_2": any_day(core, outside_known(core.index)),
+    }
+
+
+#: round trips of the second look shown day by day: the two worst and the best
+TRIPS = {
+    "2020": ("2020-03-18", "2020-03-02", "2020-04-15"),
+    "2017": ("2017-03-10", "2017-02-21", "2017-04-20"),
+    "2018": ("2018-09-19", "2018-09-04", "2018-12-04"),
+}
+
+
+def trip_frames(ctx) -> tuple[Dict[str, pd.DataFrame], Dict[str, dict]]:
+    """Daily yield and fund prices around each trip of ``TRIPS``, and the trip's result split by holding."""
+    total = pd.read_parquet(_stages() / "01_data/etf_bars.tr_index.parquet")[SEVEN]
+    trips = ctx.trips.set_index("alarm")
+    frames, split = {}, {}
+    for key, (alarm, first, last) in TRIPS.items():
+        alarm, back = pd.Timestamp(alarm), trips.back[alarm]
+        days = total.loc[first:last].index
+        frame = total.loc[days].div(total.loc[alarm]).mul(100).add_prefix("price.")
+        frame.insert(0, "real_yield", ctx.dated["DFII10"].reindex(days))
+        frame.index.name = "date"
+        frames[key] = frame.round(4)
+        held = ctx.core.loc[alarm:back].iloc[1:]  # the sessions the rule was out
+        split[key] = {
+            "alarm": _d(alarm),
+            "back": _d(back),
+            "real_yield": [_f(ctx.dated["DFII10"].asof(d)) for d in (alarm, back)],
+            "by_holding": {
+                t: {
+                    "weight": _f(ctx.core.at[alarm, f"w_{t}"], 4),
+                    "price_change": _f(total.at[back, t] / total.at[alarm, t] - 1, 5),
+                    "left_on_the_table": _f(held[f"p_{t}"].sum(), 5),
+                }
+                for t in SEVEN
+            },
+        }
+    return frames, split
+
+
 def neighbour_states(ctx) -> pd.DataFrame:
     """Off (0) / on (1) states of P8 on the gate's sessions, each in the direction "bonds are in trouble"."""
     days = ctx.out.index
@@ -1401,6 +1656,7 @@ def build_panels(ctx) -> Dict[str, object]:
             },
             "spells": {era: spell_facts(out) for era, out in eras.items()},
             "bond_built_from_yields_against_IEF": bond_against_ief(ctx),
+            "return_over_cash_from_any_day": unconditional(ctx),
         },
         "P4": {
             "alarms": [
@@ -1417,6 +1673,20 @@ def build_panels(ctx) -> Dict[str, object]:
                 name: inside_outside(ctx.out, ctx.regimes[name]) for name in ctx.regimes
             },
             "futures_positions_around_an_alarm": positions_around(ctx),
+            "dated_jumps": [
+                {
+                    "low": _d(j.low),
+                    "high": _d(j.high),
+                    "points": _f(j.real_bp / 100),
+                    "first_day_out": _d(j.alarm),
+                    "sessions_after_the_low": None
+                    if pd.isna(j.after)
+                    else int(j.after),
+                    "share_gone": _f(j.gone),
+                }
+                for j in first_alarm(ctx).itertuples()
+            ],
+            "trips_by_holding": trip_frames(ctx)[1],
             "breaks_of_the_monthly_share_out": table(
                 panels.mean_breaks(monthly, min_size=24)["segments"].astype(str)
             ),
@@ -1449,7 +1719,11 @@ def main() -> None:
         ("old", ctx.old.shown),
     ):
         daily_states(shown).to_csv(DATA / f"daily_{name}.csv.gz", compression=GZIP)
-    print(f"wrote panels.json and three daily files in {DATA.relative_to(HERE)}")
+    for key, frame in trip_frames(ctx)[0].items():
+        frame.to_csv(DATA / f"trip_{key}.csv.gz", compression=GZIP)
+    print(
+        f"wrote panels.json, three daily files and {len(TRIPS)} trips in {DATA.relative_to(HERE)}"
+    )
 
 
 if __name__ == "__main__":

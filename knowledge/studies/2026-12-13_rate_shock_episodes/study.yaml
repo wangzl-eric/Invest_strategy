@@ -29,4 +29,4 @@ inputs:
 report: report/index.html
 ideas: [IDEA-092]
 verdict: "The base book is about two bets, stocks and the 10-year real yield: without its trend gate it lost in 16 of 17 jumps of that yield since 2012, 3.1% on average; none of six signs warns reliably before a jump, the best one comes a month after the low with half of it gone; 2014 to 2016 was flat by design (US stocks paid, the gate's timing cost 2.8 points)"
-next_step: "the lead decides whether the EDA of IDEA-092 is run (plan committed, 2026-12-13_eda_real_yield_gate); two design questions for base_book_v1 in the README"
+next_step: "IDEA-092's EDA has run (2026-12-13_eda_real_yield_gate), recommendation close, the lead decides; two design questions for base_book_v1 in the README"

@@ -2,7 +2,7 @@ id: 2026-12-13_eda_real_yield_gate
 date: 2026-12-13
 title: "EDA: step out of the bond sleeves while the 10-year real yield jumps (IDEA-092)"
 question: "After the 10-year real yield has risen by more than a normal month's move, do the base book's bond sleeves keep losing against cash, or does the signal come when the loss is over?"
-status: active
+status: complete
 kind: eda
 card: IDEA-092
 data_cutoff: 2025-09-30
@@ -23,7 +23,7 @@ inputs:
   - name: weights of the plain risk-parity core and of the trend-gated book
     source: recorded runs of 2026-11-05 (cond_thresh_disp_gate_track_a_rp, ungated arm) and 2026-11-04 (d8cba4eb), saved stages (git-ignored)
     check: spot-checked
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-092]
-verdict: ""
-next_step: "running on the owner's go of 2026-12-13 (都跑); the looks wait for the design commit of goal G127, which reads the same Treasury years"
+verdict: "close: in the base book's own years (March 2012 to 2021) stepping out of the bond funds after the alarm paid on 4 of 26 round trips and cost 0.41% of the book on average (P7-2 refuted, t -1.98, 1,997 of 2,000 moved copies did at least as well); on the 10-year Treasury 1963 to 2002 the same rule held (P7-1 t 3.78) but only through alarms before 1990 and on nominal yields; no late selling in Treasury futures after an alarm, bond volatility no higher; on 87% of the days out IEF already trails cash over a month, so the rebuilt book's trend sleeve holds the idea"
+next_step: "the lead decides on eda.md section 8 (DX54); recommendation close, no trial asked for. The EDA ran on the owner's go of 2026-12-13 (都跑). For base_book_v1 before its first run: cap the four bond sleeves as one group, short TIPS in place of TIP"
