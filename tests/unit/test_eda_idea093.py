@@ -514,3 +514,12 @@ def test_a_world_of_each_kind_runs_for_both_models():
         r = lm.world(kind, 0, d, "linear")
         assert 0 <= r["p"] <= 1 and 0 <= r["auc_out"] <= 1
     assert lm.world("moved", 1, d, "trees")["caught"] >= 0
+
+
+def test_more_planted_squeezes_stay_apart_and_run_through_all_gates():
+    lm, d = made_up_inputs()
+    starts = lm.scatter(16, d, np.random.default_rng(3))
+    assert len(starts) == 16 and lm.apart(starts)
+    rows = lm.lesson(8, 0, d)
+    assert [r["gate"] for r in rows] == ["told", "trees", "linear"]
+    assert all(0 <= r["caught"] <= 1 and 0 <= r["p"] <= 1 for r in rows)

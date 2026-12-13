@@ -223,6 +223,73 @@ def dollar_when_inverted(ctx) -> dict:
     }
 
 
+# --------------------------------------------------------------------------------- added after the first run
+def what_the_dollar_removes(ctx) -> dict[str, dict]:
+    """Post hoc, signal only. The pair differs from IDEA-089's rule in three ways (one close instead of two, another
+    buy-back, and the dollar). One change at a time, so that the dollar's own effect is visible.
+    """
+    curve = (ctx.fred["VIXCLS"] / ctx.fred["VXVCLS"]).reindex(ctx.win)
+    pct = ctx.pct.reindex(ctx.win)
+    calm = pct[["vix_curve", "dollar"]].mean(axis=1) < sq.BACK_AT
+    inverted, strong = curve >= 1, pct["dollar"] >= sq.OUT_AT
+    twice = inverted & inverted.shift(1, fill_value=False)
+    both = inverted & strong
+    rules = {
+        "VIX curve, two closes out, five calm closes back (IDEA-089)": ctx.gates["vix"],
+        "VIX curve, one close out, the pair's buy-back": sq.switch(inverted, calm),
+        "the same and a strong dollar = the owner's pair": ctx.gates["pair"],
+        "VIX curve, two closes out, the pair's buy-back": sq.switch(twice, calm),
+        "the same and a strong dollar on both closes": sq.switch(
+            both & both.shift(1, fill_value=False), calm
+        ),
+    }
+    return {
+        k: {m: f(v) for m, v in ck.alarm_facts(o).items()} for k, o in rules.items()
+    }
+
+
+def what_the_books_lost(ctx) -> list[dict]:
+    """Post hoc, label side only. The recorded books from the close of the first squeeze day to the mix's low."""
+    days, w = ctx.lab["d1"].index, ctx.lab["weights"]
+    level = sq.growth(ctx.bars.ex[sq.UNIVERSE]).reindex(w.index)
+    rows = []
+    for a, z in ctx.squeezes:
+        fall = sq.fall_of(w.index.get_loc(days[a]), w.index.get_loc(days[z]), w, level)
+        row = {"first": str(days[a].date()), "low": str(w.index[fall.low].date())}
+        for name, b in ck.books(ctx).items():
+            e = b.excess.loc[days[a] : w.index[fall.low]].iloc[1:]
+            known = b.excess.index[0] <= days[a]
+            row[f"{name}_pct"] = f(100 * ((1 + e).prod() - 1), 1) if known else None
+        rows.append(row)
+    return rows
+
+
+def how_long_accidents_last(ctx, runs: int = 1000) -> dict:
+    """Post hoc, no market data beyond the measured correlations: squeeze days inside one accidental squeeze."""
+    ch = ck._chance()
+    b = ctx.bars
+    usd, baa = (sq.on_sessions(ctx.outcome[c], b.days) for c in ("DTWEXBGS", "BAA10Y"))
+    w = sq.mix_weights(b.ex[sq.UNIVERSE], sq.SLEEVES)
+    corr, dof = ck.ordinary(ctx, ck.daily_parts(b.ex, w, sq.SLEEVES, usd, baa))
+    rng, root = np.random.default_rng(ch.SEED), np.linalg.cholesky(corr)
+    n = len(ctx.lab["d1"]) + ch.MOVE_WINDOW + ch.H
+    days, worlds = [], 0
+    for _ in range(runs):
+        hit = ch.d1_days(*ch.forward_parts(ch._world(rng, root, n, dof), 5))
+        here = [int(hit[a : z + 1].sum()) for a, z in sq.squeezes(pd.Series(hit))]
+        days += here
+        worlds += any(d >= 9 for d in here)
+    d = np.array(days)
+    return {
+        "accidental_squeezes": len(d),
+        "median_days": f(np.median(d)),
+        "share_with_1_or_2_days": f((d <= 2).mean()),
+        "share_with_9_or_more_days": f((d >= 9).mean()),
+        "share_of_14_year_histories_with_one_of_9_or_more": f(worlds / runs),
+        "longest": int(d.max()),
+    }
+
+
 def main() -> None:
     ctx = ck.build_context()
     out = {
@@ -240,6 +307,11 @@ def main() -> None:
         .corr(method="spearman")
         .round(2)
         .to_dict(),
+        "post_hoc": {
+            "what_the_dollar_removes": what_the_dollar_removes(ctx),
+            "what_the_books_lost": what_the_books_lost(ctx),
+            "how_long_accidents_last": how_long_accidents_last(ctx),
+        },
     }
     (HERE / "data").mkdir(exist_ok=True)
     (HERE / "data" / "panels.json").write_text(json.dumps(out, indent=1) + "\n")

@@ -2,6 +2,7 @@
 """The tree model and its controls (stage B). Real squeezes are never paired with real inputs in this file's runs.
 
     OMP_NUM_THREADS=1 PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_model.py controls
+    OMP_NUM_THREADS=1 PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_model.py lessons   # post hoc
 
 Choices the plan left open, fixed here before the run:
 
@@ -399,6 +400,79 @@ def run_controls(data: dict, workers: int = 8, worlds: int = WORLDS) -> pd.DataF
     return pd.DataFrame(rows)
 
 
+# --------------------------------------------------------------------------------- post hoc: why the planted test failed
+LESSONS = (4, 8, 16, 24)
+
+
+def scatter(count: int, data: dict, rng) -> list[int]:
+    """Start rows of ``count`` planted squeezes, one after the other, at least 64 sessions apart; 60% on a ripe day."""
+    room = len(data["y"]) - max(s.span for s in data["shapes"]) - 1
+    free = np.ones(room, bool)
+    starts: list[int] = []
+    for _ in range(count):
+        ripe = np.flatnonzero(data["ripe"][:room] & free)
+        pool = ripe if rng.random() < 0.6 and len(ripe) else np.flatnonzero(free)
+        s = int(rng.choice(pool))
+        starts.append(s)
+        free[max(0, s - 63) : s + 64] = False
+    return starts
+
+
+def lesson(count: int, seed: int, data: dict) -> list[dict]:
+    """The planted test with more squeezes to learn from. Three gates: one that was told the pattern, the trees, and
+    the linear partner. No retuning: the models are those of plan §5.6."""
+    rng = np.random.default_rng([SEED, 4, count, seed])
+    n, shapes = len(data["y"]), [
+        data["shapes"][i % len(data["shapes"])] for i in range(count)
+    ]
+    y, squeeze, falls = place(shapes, scatter(count, data, rng), n)
+    two = data["x"][:, :2].mean(axis=1)  # the VIX curve's and the dollar's reading
+    told = sq.switch(pd.Series(data["ripe"]), pd.Series(two < sq.BACK_AT)).to_numpy()
+    gates = {"told": told}
+    for which, z, makers in (
+        ("trees", data["x"], [lambda d=d, m=m: trees(d, m) for d, m in CONFIGS]),
+        ("linear", data["five"], [lambda: LogisticRegression(C=1.0, max_iter=2000)]),
+    ):
+        gates[which] = gate(
+            nested(z, y, squeeze, data["block"], data["budget"], makers)
+        )
+    rows = []
+    for k, out in gates.items():
+        hit = int(sq.caught(out, falls).sum())
+        rest = sq.shifted_counts(out, falls, runs=SHIFTS, seed=seed)
+        rows.append(
+            {
+                "squeezes": count,
+                "gate": k,
+                "caught": hit / count,
+                "p": float((rest >= hit).mean()) if hit else 1.0,
+            }
+        )
+    return rows
+
+
+def run_lessons(data: dict, workers: int = 8, worlds: int = WORLDS) -> dict:
+    from joblib import Parallel, delayed
+
+    rows = Parallel(n_jobs=workers, verbose=1)(
+        delayed(lesson)(c, s, data) for c in LESSONS for s in range(worlds)
+    )
+    t = pd.DataFrame([r for part in rows for r in part])
+    t["better"] = t["p"] <= 0.10
+    g = t.groupby(["gate", "squeezes"])
+    return {
+        "worlds": worlds,
+        "better_than_luck": {
+            k: {int(c): int(v) for c, v in s.droplevel(0).items()}
+            for k, s in g["better"].sum().groupby(level=0)
+        },
+        "share_caught": {
+            k: {int(c): round(float(v), 2) for c, v in s.droplevel(0).items()}
+            for k, s in g["caught"].mean().groupby(level=0)
+        },
+    }
+
+
 def summary(t: pd.DataFrame) -> dict:
     out = {}
     for (m, k), g in t.groupby(["model", "kind"]):
@@ -439,6 +513,13 @@ def main() -> None:
     blank = int(np.isnan(data["x"]).sum())
     if blank:
         raise SystemExit(f"{blank} blank inputs")
+    if sys.argv[1:] == ["lessons"]:
+        got = run_lessons(data)
+        (HERE / "data" / "controls_lessons.json").write_text(
+            json.dumps(got, indent=1) + "\n"
+        )
+        print(json.dumps(got, indent=1))
+        return
     leaks = leak_checks(ctx, data)
     print("leaks", leaks, flush=True)
     t = run_controls(data)

@@ -632,5 +632,73 @@
    "failed_hedges": 0.12,
    "tips": 1.0
   }
+ },
+ "post_hoc": {
+  "what_the_dollar_removes": {
+   "VIX curve, two closes out, five calm closes back (IDEA-089)": {
+    "alarms": 31.0,
+    "a_year": 2.285,
+    "median_sessions": 10.0,
+    "share_out": 0.145
+   },
+   "VIX curve, one close out, the pair's buy-back": {
+    "alarms": 65.0,
+    "a_year": 4.79,
+    "median_sessions": 7.0,
+    "share_out": 0.197
+   },
+   "the same and a strong dollar = the owner's pair": {
+    "alarms": 28.0,
+    "a_year": 2.064,
+    "median_sessions": 13.0,
+    "share_out": 0.12
+   },
+   "VIX curve, two closes out, the pair's buy-back": {
+    "alarms": 40.0,
+    "a_year": 2.948,
+    "median_sessions": 8.0,
+    "share_out": 0.143
+   },
+   "the same and a strong dollar on both closes": {
+    "alarms": 17.0,
+    "a_year": 1.253,
+    "median_sessions": 16.0,
+    "share_out": 0.085
+   }
+  },
+  "what_the_books_lost": [
+   {
+    "first": "2008-09-02",
+    "low": "2008-10-28",
+    "core_pct": null,
+    "trend_pct": -1.1
+   },
+   {
+    "first": "2014-11-26",
+    "low": "2014-12-11",
+    "core_pct": -0.8,
+    "trend_pct": -0.3
+   },
+   {
+    "first": "2018-01-26",
+    "low": "2018-02-09",
+    "core_pct": -2.1,
+    "trend_pct": -2.5
+   },
+   {
+    "first": "2020-02-26",
+    "low": "2020-03-18",
+    "core_pct": -9.7,
+    "trend_pct": -6.1
+   }
+  ],
+  "how_long_accidents_last": {
+   "accidental_squeezes": 3782,
+   "median_days": 2.0,
+   "share_with_1_or_2_days": 0.705,
+   "share_with_9_or_more_days": 0.015,
+   "share_of_14_year_histories_with_one_of_9_or_more": 0.054,
+   "longest": 16
+  }
  }
 }
