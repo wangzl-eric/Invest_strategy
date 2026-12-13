@@ -1,65 +1,82 @@
-# Paper Notes: "Trend-Following with Managed Futures" — Hurst, Ooi, Pedersen (2013)
+# Paper Notes: Hurst, Ooi & Pedersen (2013) — Demystifying Managed Futures
 
-**Citation:** Hurst, B., Ooi, Y., Pedersen, L. (2013). Demystifying Managed Futures. *Journal of Investment Management*, 11(3), 42–58. (Also circulated as AQR working paper, SSRN 2324288.)
-**SSRN:** 2324288
-**Scores:** C:5 / R:5 / A:5
+- **Source:** *Journal of Investment Management* 11(3), 42–58, 2013 (SSRN 2324288)
+- **Venue / type:** practitioner journal, authors at an asset manager (AQR) that sells trend funds
+- **Read on:** 2026-03-28, re-read against the paper 2026-12-13. **What was read:** the full article with its tables
+- **Surfaced in:** *Global Macro Trading* (Gliner); re-checked for the base book (`base_book_v1`, goal G125)
+- **One-line claim:** a simple trend rule on 58 markets explains about half of what managed-futures funds earn, and before fees and costs it did much better than they did.
+- **Decision it changes:** buy trend as a rule, not as a manager's skill; and expect the funds' Sharpe ratio, not the rule's.
 
----
+> **Correction, 2026-12-13.** The earlier version of this note mixed this paper with the same authors' [century study](paper_notes_hurst2017.md). It gave "135 years", "67 markets", Sharpe ratios of 0.7 and 0.9 and an R² above 0.9. None of that is in this paper: the sample is 58 markets from 1985 to mid-2012, and the fund regressions have an R² of 0.46 to 0.64. The wrong figures had spread to the report digest, CONCEPT-009 and three idea cards, which now carry a correction too.
 
-## Core Thesis
+## Score (1–5; follow up only if ≥3 on all three)
 
-Managed futures returns are almost entirely explained by a simple time-series momentum (trend-following) strategy applied systematically across asset classes. The premium is robust over 135 years, across all economic environments, and provides genuine crisis-alpha — performing best when equities crash.
+| Credibility | Relevance | Actionability |
+|:-----------:|:---------:|:-------------:|
+| 4 | 5 | 4 |
 
----
+_Rationale:_ transparent rule and a clean regression; the main table is before costs and fees, and the house sells the product.
 
-## Key Findings
+## Core focus & narrative
+Managed-futures funds looked like black boxes. The authors write down a trend rule anyone can run, show that it would
+have earned a lot, and then regress the funds on it.
 
-- **Time-series momentum:** A 1-year lookback signal (long if past 12-month return positive, short if negative) captures the bulk of managed futures returns across all asset classes.
-- **135-year evidence:** Strategy works from 1880 to 2012 across equities, bonds, currencies, and commodities — ruling out data mining in the modern futures era.
-- **Crisis alpha:** TSMOM earns its highest returns during the worst equity drawdowns (e.g., 1929–32, 2000–02, 2008). This is a genuine diversifier, not just a momentum bet.
-- **Sharpe ratio:** ~0.7 across the full 135-year sample; ~0.9 in the modern era (post-1985).
-- **Diversification across asset classes:** Signal works in each of the four asset classes independently; combining them roughly doubles the Sharpe ratio versus any single class.
-- **Simple implementation:** The 12-month return sign is sufficient; more complex signals add marginal improvement.
-- **Managed futures replication:** A regression of CTA returns on TSMOM yields R² > 0.9, confirming trend-following as the primary driver of the CTA industry.
+## Methodology & assumptions
+- **Data / sample:** 58 futures and forwards (24 commodities, 9 equity indices, 13 bonds, 12 currencies), January 1985 to June 2012.
+- **Method:** sign of the past 1, 3 and 12 months; weekly rebalancing; each position scaled to 40% volatility with a volatility estimate whose centre of mass is 60 days.
+- **Key assumption:** the headline figures have no trading cost and no fee.
+- **Alternative not taken:** none shown for long-only; the rule goes long and short.
 
----
+## Key math
 
-## Methodology
+$$w_{i,t} = \mathrm{sign}\left( r_{i,t-h,t} \right) \frac{40\text{ percent}}{\hat{\sigma}_{i,t}}$$
 
-- Universe: 67 markets across equities, bonds, currencies, commodities.
-- Signal: sign of past 12-month return, applied at monthly rebalance.
-- Volatility-scaled positions (target annualized vol of 40% per instrument).
-- Transaction cost adjustment using bid-ask estimates.
-- 135-year sample constructed from cash markets and early futures data.
+where $r_{i,t-h,t}$ is market $i$'s past excess return over $h$ of 1, 3 or 12 months and $\hat{\sigma}_{i,t}$ its
+yearly volatility. Economically: equal risk in every market, in the direction it has been going.
 
----
+## How the result was reached (derivation chain)
 
-## Connection to Gliner (GMT)
+| Link | What the authors did | Why / what breaks it |
+|------|--------------------|----------------------|
+| Economic question | What do trend funds do? | Funds do not say |
+| Observable proxy | A public rule on 58 markets | The rule was chosen after 27 years of data |
+| Construction | Three horizons, equal risk, all classes | Breadth does much of the work |
+| Test statistic & null | Sharpe ratio; regression of fund returns on the rule | Fees and costs sit in the intercept |
+| Result | Before costs and fees 1.79; commodities 1.05, bonds 1.00, currencies 0.87, equities 0.78; by horizon 1.26, 1.43, 1.52 | Near 1 after 2-and-20 fees (about 6% a year) and costs of 1% to 4% a year |
+| Interpretation | Funds are trend plus fees | R² 0.46 to 0.64, so about half is something else |
 
-- Ch3 (back-tests and analogs): Hurst et al. is the gold standard for long-horizon trend-following backtests — the methodology Gliner recommends for validating strategies.
-- Ch5 (technical analysis): TSMOM is the quantitative implementation of Gliner's moving average / trend-following discussion.
-- Ch6 (systematic trading): Managed futures / CTA strategies are the primary institutional form of systematic trend-following.
-- Ch2 (risk management): The crisis-alpha property makes TSMOM a key portfolio hedge — relevant to Gliner's stress-testing discussion.
+## Evidence standard
+- **In-sample vs OOS:** in sample, the same data as [the 2012 paper](paper_notes_moskowitz_tsmom_2012.md), by overlapping authors. It adds no independent evidence that trend pays.
+- **What funds really earned:** BTOP50 index 0.50, Dow Jones Credit Suisse index 0.27, five large funds 0.49 to 0.88.
+- **Regressions on the rule:** R² 0.58 (Dow Jones Credit Suisse), 0.53 (BTOP50), 0.46 to 0.64 over all; correlations 0.66 to 0.78; index intercepts −8.8% and −6.6% a year.
 
----
+## Economic mechanism
+- **Type:** mispricing: slow reaction, then herding. Central banks and hedgers trade against the move for their own reasons.
+- **Why it should persist:** long flat periods scare investors off.
 
-## Implementation Notes
+## Implementation reality
+- **Costs / turnover:** costs and fees take a Sharpe ratio of 1.8 down to about 1 even on the authors' own count.
+- **Decay / crowding:** the sample ends just as the weak decade starts: 0.41 after costs and fees in 2010–2016 (century study).
 
-- **Signal:** Sign of past 12-month return. Simple and robust — refinements add little.
-- **Position sizing:** Scale each position to target a fixed annualized volatility (e.g., 1% per position). This is the volatility-adjusted sizing Gliner emphasizes in Ch2.
-- **Universe:** Apply across equity index futures, bond futures, FX futures/forwards, commodity futures. More instruments = better diversification.
-- **Rebalance:** Monthly is sufficient. Daily rebalancing adds transaction costs with minimal benefit.
-- **Crisis hedging:** Maintain TSMOM allocation as a portfolio offset to equity long book — it earns most during equity crises.
+## What to watch (numbers, not adjectives)
+- The distance between 1.79 (paper rule, no costs) and 0.27 to 0.50 (fund indices): that is the haircut to apply to any trend back-test.
 
----
+## Practitioner mindset captured
+- Replicate the product before you pay for it, and read the intercept.
 
-## Validation Path
+## Connection to our platform (required)
+- **Trend sleeve (`base_book_v1`)** — *validates the rule* — this is its recipe: three horizons, centre of mass 60 days, long and short. Our sleeve runs it on 18 funds instead of 58 markets.
+- **Three recorded trend screens (all FAIL, 2026-10-24)** — *consistent* — our own haircut: positive, and not better than holding.
+- **IDEA-013 (regress the fund first)** — *validates the method, corrects the number* — about half of fund returns, not nine tenths.
 
-1. Build 12-month TSMOM signal on available ETF proxies (SPY, TLT, GLD, UUP).
-2. Apply vol-scaling and measure rolling Sharpe.
-3. Check correlation with equity returns — should be near zero or negative during drawdowns.
-4. Compare performance during 2008, 2020 equity drawdowns as crisis-alpha check.
+### From the first reading (*Global Macro Trading*)
+- Ch2: crisis behaviour makes trend a portfolio hedge. Ch3: long histories for testing a rule (see the century study). Ch5: the moving-average idea in numbers. Ch6: how systematic funds trade.
 
----
+## Critique / anti-patterns
+- **Cost-blind** — in the headline table. **House interest** — yes.
 
-*Notes compiled 2026-03-28 | Global Macro Trading (Gliner) study*
+## Competing perspectives
+- **[huang2020](paper_notes_huang2020.md)** — most of the return comes from holding markets that rose.
+
+## What to do next (learning, not trading)
+- [ ] None. Use the century study for long-run figures and this note for the fund regression.

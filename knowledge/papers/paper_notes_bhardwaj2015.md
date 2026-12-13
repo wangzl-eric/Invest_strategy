@@ -1,77 +1,41 @@
-# Paper Notes: "Commodity Risk Premiums" — Bhardwaj, Gorton, Rouwenhorst (2015)
+# Paper Notes: Bhardwaj, Gorton & Rouwenhorst (2015) — Facts and Fantasies about Commodity Futures Ten Years Later
 
-**Citation:** Bhardwaj, G., Gorton, G., Rouwenhorst, K. (2015). Fooling Some of the People All of the Time: The Inefficient Performance and Persistence of Commodity Trading Advisors. *Review of Financial Studies* / NBER Working Paper. SSRN: 2344848.
-**SSRN:** 2344848
-**Scores:** C:5 / R:5 / A:5
+- **Source:** NBER Working Paper 21243, June 2015
+- **Venue / type:** working paper, university authors with a commodity-index house (SummerHaven)
+- **Read on:** 2026-03-28, re-checked 2026-12-13. **What was read:** the abstract and published summaries only
+- **Surfaced in:** *Global Macro Trading* (Gliner); re-checked for the base book (`base_book_v1`, goal G125)
+- **One-line claim:** in the ten years after the sample of the 2006 paper, the basket of commodity futures paid a premium that did not differ significantly from the old one.
+- **Decision it changes:** the premium of the basket did not die when it became known; ten years are too few to say more.
 
----
+> **Correction, 2026-12-13.** The earlier version cited another paper by the same authors, the one on commodity trading advisors ("Fooling Some of the People All of the Time", SSRN 2344848), and attached return splits (spot 1%, roll 3% to 4%, collateral 4%) that belong to neither text. They are removed. The old advice to go long only when the curve slopes down came from those figures and is withdrawn with them.
 
-## Core Thesis
+## Score (1–5; follow up only if ≥3 on all three)
 
-The positive commodity futures risk premium documented in Gorton & Rouwenhorst (2006) persists through 2013 but is concentrated in the roll yield component. Spot price appreciation contributes negatively in the post-2005 period. The paper updates and extends the original facts, adds granular return decomposition, and examines whether financialization eroded the premium.
+| Credibility | Relevance | Actionability |
+|:-----------:|:---------:|:-------------:|
+| 4 | 4 | 2 |
 
----
+_Rationale:_ the original authors checking themselves; same house, so not independent.
 
-## Key Findings
+## Core focus & narrative
+Were the "facts" of 2006 a product of their sample? The authors add ten years of new data and look again at the size of
+the premium and at its correlations with stocks, bonds and inflation.
 
-- **Roll yield remains dominant:** Even in the post-financialization era (2005–2013), roll yield drives commodity futures returns. Spot returns were negative on average in this period.
-- **Collateral yield matters more in high-rate environments:** In the low-rate post-2008 era, collateral return near zero — making roll yield the only reliable source of return.
-- **Financialization did not eliminate the premium:** Despite the large influx of passive commodity investment (index funds), the risk premium persists — though it became more volatile.
-- **Cross-sectional variation:** Roll yield varies significantly across commodities. Energy (crude oil, nat gas) and metals have different term structure dynamics than agriculture.
-- **Return decomposition (1959–2013):**
-  - Spot return: ~1% annualized (near zero real)
-  - Roll yield: ~3–4% annualized (dominant driver)
-  - Collateral: ~4% annualized (rate-environment dependent)
-- **No alpha from active CTAs:** A parallel finding is that commodity trading advisors (CTAs) do not systematically outperform simple passive roll-yield strategies after fees.
+## Evidence standard
+- **In-sample vs OOS:** the ten years after 2004 are out of sample to the 2006 paper, but by the same authors. The link between the slope of the curve and later returns held as well. For the evidence tier it counts with [gorton2006](paper_notes_gorton2006.md) and [janardanan2026](paper_notes_janardanan2026.md) as one house.
+- **Correlations:** among commodities and with other assets they rose for a while in the financial crisis; the authors call that normal for a business cycle.
 
----
+## Economic mechanism
+- **Type:** risk premium paid by hedgers. It was still there after the wave of index money.
 
-## Methodology
+## Connection to our platform (required)
+- **Commodity sleeve (`base_book_v1`)** — *neutral* — a basket result again; see the weights in [janardanan2026](paper_notes_janardanan2026.md).
 
-- Sample: 1959–2013, extending Gorton & Rouwenhorst's original dataset.
-- Same 36-commodity equal-weighted fully-collateralized portfolio.
-- Decomposition into spot, roll, and collateral components at individual commodity level.
-- Sub-period analysis: pre/post-2005 financialization break.
-- CTA performance comparison using CFTC data.
+### From the first reading (*Global Macro Trading*)
+- Ch10: an update of the numbers behind commodity investing. Ch3: an example of testing a claim on new years.
 
----
+## Competing perspectives
+- **[erb_harvey2006](paper_notes_erb_harvey2006.md)**, which also covers a 2018 study finding single-future premiums of about zero before and after the index wave.
 
-## Connection to Gliner (GMT)
-
-- **Ch10 (commodities):** Directly updates the quantitative underpinning of Gliner's commodity discussion with 9 more years of data.
-- **Ch6 (systematic trading):** Confirms roll yield as the systematic signal to use in commodity factor portfolios.
-- **Ch3 (back-tests):** Sub-period analysis is an example of the regime-aware backtesting Gliner advocates — returns shifted post-2005 and knowing why matters.
-
----
-
-## Key Differences from Gorton & Rouwenhorst (2006)
-
-| Dimension | Gorton 2006 | Bhardwaj 2015 |
-|-----------|-------------|----------------|
-| Sample end | 2004 | 2013 |
-| Spot return | Modest positive | Negative post-2005 |
-| Roll yield | Dominant | Still dominant |
-| Financialization | Pre-event | Includes full episode |
-| CTA analysis | Not included | Included |
-
----
-
-## Implementation Notes
-
-- **Signal:** Same roll yield signal as Gorton 2006: (F1 − F2) / F1.
-- **Regime awareness:** In contango-heavy environments (post-2008 energy glut), passive long exposure destroys value. Only go long commodities in backwardation.
-- **Collateral:** In near-zero rate environments, total return ≈ spot + roll yield only. Model collateral yield explicitly using current T-bill rate.
-- **Cross-commodity:** Sort commodities by roll yield each month — long top tercile, short bottom tercile for a carry-style approach.
-
----
-
-## Validation Path
-
-1. Extend gorton2006 replication to 2013–present with current futures data.
-2. Decompose returns into spot, roll, collateral for energy vs metals vs agriculture.
-3. Verify roll yield dominance persists post-2013.
-4. Build cross-sectional roll yield sort across commodity futures.
-
----
-
-*Notes compiled 2026-03-28 | Global Macro Trading (Gliner) study*
+## What to do next (learning, not trading)
+- [ ] None. The 2026 index paper covers the same ground with more years.

@@ -1904,8 +1904,8 @@ def run_review(
 
     # Optional richer artifacts consumed by the professional report (artifact 03):
     # effective post-shift weights, the universe price frame, and the benchmark price
-    # level. Additive bundle files — they unlock the buy/sell markers, buy-and-hold
-    # overlay, and benchmark beta without altering any existing artifact. Never fail a
+    # level. Additive bundle files — they unlock the exposure markers, the trade strip, the
+    # buy-and-hold overlay, and benchmark beta without altering any existing artifact. Never fail a
     # completed review on writing them.
     def _plain(df: pd.DataFrame) -> pd.DataFrame:
         # pyarrow serialises attrs as JSON; the loader's attrs carry DataFrames (opens)
