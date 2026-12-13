@@ -33,6 +33,8 @@ from **not iterating** — every re-run of a tweaked spec is another trial in th
   (`python -m alpha_research.signals list`). Output: an **unshifted** `date × instrument` score
   that uses only data available at each date — the bundle is truncated at the research clock and
   `tests/unit/test_signals_truncation.py` truncation-tests every registered signal automatically.
+  It also checks that a value dated on a closed day (a Friday FRED close is dated Saturday)
+  reaches the next session: fill over the union of dates, then take the sessions (G123).
 - `alpha_research/research/signals/<signal_id>/signal.yaml` with a dated header comment:
   `signal_id`, `family` (= the card's family), `idea_ids: [IDEA-0NN]`, `evidence_tier`
   (= the card's), `kind`, `scope` (time_series | cross_sectional), **`primary_horizon`** ∈

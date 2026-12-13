@@ -6,7 +6,7 @@ level ends in a fixed deliverable, and the lead only names the next level:
     card → eda → spec → screen → proposal
 
 * ``card``     — the IDEAS card: thesis (DX16), written prior with its source, ``lead power`` at
-  the card's breadth (below 0.20 says what could raise it), live-source status, no repeat, the
+  the card's breadth (below the pre-trial line it says what could raise it), live-source status, no repeat, the
   card listed in its theme record, the EDA plan committed before any data run (DX42), and at most
   :data:`OPEN_CARD_CAP` cards of the theme without an EDA conclusion.
 * ``eda``      — the EDA conclusion: the EDA gate green, ``eda.md`` section 8 with one
@@ -43,6 +43,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
+from alpha_research.lead.plan import POWERED_MIN
 from knowledge.shared.eda.gate import card_block, eda_required
 from knowledge.shared.eda.gate import gate as eda_gate
 
@@ -56,7 +57,6 @@ TEAM_FROM = 64
 OPEN_CARD_CAP = 2
 #: EDA conclusions a researcher hands over each week, at least (DX54).
 WEEKLY_EDA_FLOOR = 1
-POWER_BAR = 0.20
 MIN_FIGURES = 3
 CLOSE_SECTIONS = (
     "Question and thesis",
@@ -348,17 +348,17 @@ def check_card(card: str, paths: Paths = Paths(), ledger=None) -> Report:
         rep.add("lead power", False, "no 'lead power … → **0.xx**' on the card")
     else:
         p = float(m.group(1))
-        low = p < POWER_BAR
+        low = p < POWERED_MIN
         raised = re.search(r"could raise", block, re.I)
         rep.add(
             "lead power",
             not low or raised,
             f"{p:.3f}"
             + (
-                f" (below {POWER_BAR}: the card says what could raise it)"
+                f" (below {POWERED_MIN:.2f}: the card says what could raise it)"
                 if low and raised
                 else (
-                    f" is below {POWER_BAR} and the card does not say what could raise it"
+                    f" is below {POWERED_MIN:.2f} and the card does not say what could raise it"
                     if low
                     else ""
                 )

@@ -27,7 +27,7 @@ Roll rule (per root, from ``contracts.yaml``):
   ``expiry``. This sidesteps FUT-KI-3 (NaN equity-index settles on expiry day).
 * Rolls execute at the settle of the current session and are irreversible.
 
-Outputs, indexed by availability ``date``:
+Outputs, indexed by availability ``date`` (what a reader saw on that day):
 
 * ``unadjusted`` — the held contract's settle (the new contract's on a roll date).
 * ``panama`` — additive back-adjustment: earlier history is shifted by each later
@@ -38,6 +38,12 @@ Outputs, indexed by availability ``date``:
 Back-adjusted *levels* change when a later roll happens; their differences
 (Panama) and returns (ratio) do not, so only translation- or scale-invariant
 transforms of them are point-in-time safe.
+
+**The availability index is not a trading calendar** (G111). Friday's final settle usually
+comes out on Sunday afternoon, so Friday's row is dated Sunday; and a day that brings only
+another contract's settle repeats the held contract's session with a change of exactly 0.
+Daily returns, volatility windows and month ends need :func:`by_session`: the same history,
+one row per session, dated on the session.
 """
 
 from __future__ import annotations
@@ -285,6 +291,32 @@ def _back_adjust(series: pd.DataFrame, rolls: pd.DataFrame) -> None:
     series["ratio"] = series["unadjusted"] * after_factor
 
 
+def by_session(cs: ContinuousSeries) -> ContinuousSeries:
+    """The same held-contract history with one row per session, dated on the session.
+
+    Two things go (44 roots to 2025-09-30): the 20% of rows dated on a weekend move to the
+    session they describe, and the 0.9% that repeat a session (all with a change of 0) are
+    dropped. ``available`` keeps the day the session's settle was first known; a roll is
+    dated on the session whose settles it uses.
+
+    Still point in time for a decision taken after session *t* and traded at the next one:
+    of 162,163 held settles, all but one were out before the next ETF open. A session on
+    which the held contract has no settle, or gets it only after the next session's, has no
+    row; the next change then spans both.
+    """
+    s = cs.series
+    if "available" in s.columns:  # already one row per session
+        return cs
+    available = s.index.to_series().groupby(s["reference_date"].to_numpy()).first()
+    series = s.drop_duplicates("reference_date", keep="last")
+    series = series.set_index(pd.DatetimeIndex(series["reference_date"], name="date"))
+    series["available"] = available.reindex(series.index)
+    rolls = cs.rolls.assign(date=cs.rolls["reference_date"])
+    if rolls["date"].duplicated().any():
+        raise ValueError(f"{cs.root}: two rolls within one session")
+    return ContinuousSeries(root=cs.root, series=series, rolls=rolls)
+
+
 def continuous(
     root: str,
     start: str | pd.Timestamp = "2010-01-01",
@@ -302,6 +334,7 @@ __all__ = [
     "ROLL_REASONS",
     "asof_panel",
     "build_continuous",
+    "by_session",
     "continuous",
     "contract_table",
     "label_contracts",

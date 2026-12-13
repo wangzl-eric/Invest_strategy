@@ -11,9 +11,21 @@ import pandas as pd
 import pytest
 
 from alpha_research.quant_data.futures import returns as R
-from alpha_research.quant_data.futures.continuous import build_continuous
+from alpha_research.quant_data.futures.continuous import (
+    build_continuous,
+    by_session,
+    label_contracts,
+)
 from alpha_research.quant_data.futures.spec import BDAY, get_spec, last_trade_date
-from tests.unit.futures_chain_fixtures import cl_chain, es_chain, gc_chain, pit_views
+from tests.unit.futures_chain_fixtures import (
+    cl_chain,
+    es_chain,
+    gc_chain,
+    pit_views,
+    truncate,
+)
+
+CHAINS = {"ES": es_chain, "CL": cl_chain, "GC": gc_chain}
 
 
 # ----------------------------------------------------------------- EIA fixture
@@ -128,15 +140,15 @@ class TestReconcile:
 # ----------------------------------------------------------------- CME returns
 def _no_cme(root):
     """A continuous series with no sessions (the EIA leg alone)."""
-    cols = ["unadjusted", "panama", "ratio"]
-    return R.ContinuousSeries(
-        root=root, series=pd.DataFrame(columns=cols, dtype=float), rolls=pd.DataFrame()
-    )
+    none = pd.DatetimeIndex([], name="date")
+    series = pd.DataFrame(index=none, columns=["unadjusted", "panama"], dtype=float)
+    series["reference_date"] = none
+    rolls = pd.DataFrame({"date": none, "reference_date": none})
+    return R.ContinuousSeries(root=root, series=series, rolls=rolls)
 
 
 def _cs(root):
-    raw = {"ES": es_chain, "CL": cl_chain, "GC": gc_chain}[root]()
-    prices, liquidity = pit_views(raw)
+    prices, liquidity = pit_views(CHAINS[root]())
     return build_continuous(prices, liquidity, get_spec(root))
 
 
@@ -144,7 +156,7 @@ def _cs(root):
 class TestContinuousReturns:
     @pytest.mark.parametrize("root", ["ES", "CL"])
     def test_held_overnight_return(self, root):
-        cs = _cs(root)
+        cs = by_session(_cs(root))
         ret = R.continuous_returns(cs)
         s = cs.series
         # off roll days the held contract is unchanged: plain settle return
@@ -156,8 +168,39 @@ class TestContinuousReturns:
             ret.iloc[1:], s["ratio"].pct_change().iloc[1:], atol=1e-12
         )
 
+    @pytest.mark.parametrize("root", sorted(CHAINS))
+    def test_a_return_sits_on_the_session_it_was_earned(self, root):
+        """Known answer: what an account holding the contract overnight made each session."""
+        cs = _cs(root)
+        settles = label_contracts(CHAINS[root]().dropna(subset=["settle"])).pivot(
+            index="session_date", columns="contract", values="settle"
+        )
+        change = settles / settles.shift(1) - 1
+        overnight = cs.series.set_index("reference_date")["contract"].shift(1).dropna()
+        want = [change.at[day, held] for day, held in overnight.items()]
+        ret = R.continuous_returns(cs).dropna()
+        assert list(ret.index) == list(overnight.index)
+        np.testing.assert_allclose(ret, want, atol=1e-12)
+        # the index the recorded studies used: no Friday, and Friday's return on Sunday
+        old = R.continuous_returns(cs, dated="available").dropna()
+        assert set(old.index.dayofweek) == {0, 1, 2, 3, 6}
+        np.testing.assert_array_equal(old, ret)  # here no session repeats
+        with pytest.raises(ValueError, match="dated must be"):
+            R.continuous_returns(cs, dated="date")
+
+    @pytest.mark.parametrize("cut", ["2024-03-07", "2024-03-08", "2024-03-10"])
+    def test_later_settles_change_no_return_already_known(self, cut):
+        prices, liquidity = pit_views(cl_chain())
+        spec = get_spec("CL")
+        full = by_session(build_continuous(prices, liquidity, spec))
+        part = build_continuous(truncate(prices, cut), truncate(liquidity, cut), spec)
+        known = full.series["available"] <= pd.Timestamp(cut)
+        pd.testing.assert_series_equal(
+            R.continuous_returns(part), R.continuous_returns(full)[known]
+        )
+
     def test_defined_through_a_negative_settle(self):
-        cs = _cs("CL")
+        cs = by_session(_cs("CL"))
         s = cs.series.copy()
         day = s.index[10]
         shift = s.loc[day, "unadjusted"] + 40.0  # settle at about -40
@@ -207,6 +250,14 @@ class TestSplice:
         first_cme = R.continuous_returns(cs).dropna().index.min()
         assert (out.loc[out.index < first_cme, "source"] == "eia_c2").all()
         assert (out.loc[out.index >= first_cme, "source"] == "cme_continuous").all()
+
+    def test_available_is_the_day_the_settle_came_out(self):
+        frame, _, _ = eia_like("CL", start="2023-06-01", end="2024-03-29")
+        out = R.futures_returns("CL", eia=frame, cme=_cs("CL"))
+        assert (out.index.dayofweek < 5).all() and out.index.is_unique
+        wait = (out["available"] - out.index).dt.days
+        cme_friday = (out["source"] == "cme_continuous") & (out.index.dayofweek == 4)
+        assert set(wait[cme_friday]) == {2} and set(wait[~cme_friday]) == {0}
 
     def test_futures_returns_window(self):
         frame, _, _ = eia_like("HO")

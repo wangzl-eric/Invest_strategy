@@ -26,6 +26,7 @@ IC_TSTAT_METHODS = ("newey_west_lag_h", "newey_west_andrews")
 COST_MODELS = ("flat", "etf_measured")
 DRAWDOWN_RULES = ("absolute", "relative_long_only")
 DRAWDOWN_REFERENCES = ("equal_weight_baseline", "benchmark")
+MIN_LENGTH_CONFIDENCES = ("fixed_95", "evidence_tier")
 
 
 class FactoryConfigError(ValueError):
@@ -154,6 +155,12 @@ class ReviewRules:
     """How the review applies its kill thresholds. The defaults are rule set 1."""
 
     version: int = 1
+    # How sure the minimum-backtest-length gate must be that the Sharpe beats the best of
+    # n_trials lucky tries. ``fixed_95``: 95% whatever the evidence tier (sets 1 and 2).
+    # ``evidence_tier``: the tier's own DSR level (``gates.candidate_to_paper.min_dsr``),
+    # because the two gates ask one question, once as a probability and once as a length
+    # (G124, owner decision DX131).
+    min_length_confidence: str = "fixed_95"
     # absolute: max drawdown below ``max_drawdown_limit`` kills (set 1).
     # relative_long_only: a book that is never short is killed only when its drawdown is
     # below the limit *and* more than ``max_excess_drawdown`` deeper than the reference
@@ -163,6 +170,11 @@ class ReviewRules:
     max_excess_drawdown: Optional[float] = None
 
     def __post_init__(self) -> None:
+        if self.min_length_confidence not in MIN_LENGTH_CONFIDENCES:
+            raise FactoryConfigError(
+                f"min_length_confidence must be one of {MIN_LENGTH_CONFIDENCES}, "
+                f"got {self.min_length_confidence!r}"
+            )
         if self.drawdown_rule not in DRAWDOWN_RULES:
             raise FactoryConfigError(
                 f"max_drawdown.rule must be one of {DRAWDOWN_RULES}, got {self.drawdown_rule!r}"
@@ -359,6 +371,7 @@ class FactoryConfig:
         if version == 1:
             return REVIEW_RULES_V1
         raw = self._rule_set("review", version)
+        min_length = raw.pop("min_length_confidence", "fixed_95")
         dd = raw.pop("max_drawdown", None) or {}
         if not isinstance(dd, dict):
             raise FactoryConfigError(
@@ -372,6 +385,7 @@ class FactoryConfig:
         try:
             return ReviewRules(
                 version=version,
+                min_length_confidence=min_length,
                 drawdown_rule=dd.pop("rule", "absolute"),
                 drawdown_reference=dd.pop("reference", "equal_weight_baseline"),
                 max_excess_drawdown=dd.pop("max_excess_drawdown", None),
