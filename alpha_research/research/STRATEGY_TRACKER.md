@@ -1,6 +1,7 @@
 # Strategy Tracker
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
 # 2026-12-13: RF-TEAM G123 (researcher etf-pairs-rv) — a Friday FRED close was lost on the way to Monday: `vix_term_ratio` fixed, two dormant copies made safe, every registered signal now tested on closed-day dates; IDEA-047's recorded FAIL re-read (0 of 209 month-ends change), four records carry a dated note; nothing re-screened
+# 2026-12-13: RF-TEAM G129 fixes (researcher etf-pairs-rv) — cash earned nothing on the days a frame of several FRED series is blank: `load_cash`, `load_fred(on=)`, a check that refuses the line; three closed EDAs had it, sizes listed, nothing recomputed; two test fixes
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49; lead decision narrow (wait for breadth)
 # 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
@@ -3054,6 +3055,24 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   - `vol_conditioned_reversal_v1` (gates KILL, in the graveyard): not affected. The saved VIX of run 20d2ae78 was aligned by the review loader, and the new code gives its saved weights.
 - Left for the lead: `review/pipeline.py` `_load_futures_book` joins ETF prices onto futures dates and loses 504 Friday closes of SPY in 2015-01 to 2025-09. No recorded run uses it; it needs a calendar decision before the first futures book review.
 - Files modified: alpha_research/signals/{library/stress,bundle}.py, alpha_research/backtests/runners/{composite,vol_conditioned_reversal}.py, knowledge/shared/eda/data.py (docstring), tests/unit/{test_signals_stress (new),test_signals_truncation,test_composite_runner,test_vol_conditioned_reversal_strategy}.py, docs/guides/strategy_pool_workflow.md, .claude/skills/quick-screen/SKILL.md, the four notes with their scripts and JSON, two study.yaml comment lines.
+- Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM G129: cash that earned nothing on some days, and two test fixes (researcher etf-pairs-rv; bug fix; no trial, no ledger row, nothing recomputed)
+- The bug, found during G118. An EDA that loads several FRED series at once gets one row for every date any of them has, and the others are blank there. `fred["DTB3"].reindex(days, method="ffill")` looks rows up by date and copies the blank; the `.fillna(0)` after it makes that day's interest zero: 1 to 11 days a year, around US holidays. The same line is in six scripts. In four of them the bill rate was loaded alone, which leaves no blanks.
+- Fixed in the shared loader (knowledge/shared/eda/data.py): `load_fred(..., on=days)` gives each series' last published value on those days, `load_cash(days)` the interest a day. Both use the new `pit.as_of`. The stub of a new EDA shows them.
+- Check (knowledge/shared/eda/blank_rows.py): `eda run` refuses a folder with such a line before it reads data, and a unit test scans every script in the repo. Only the three closed EDAs below have it; every open PR is clean. The review engines and the screens are not affected: they carry the rate over before they take the trading days.
+- Closed cards with the line. Counted from dates and rates only (`python scripts/g129_blank_rate_days.py`). Their recorded numbers, verdicts and scripts stay as they are:
+
+| Card | Blank | Where it was read | Size |
+|---|---|---|---|
+| IDEA-085, tail hedge | bill rate, 126 of 8,224 sessions (1993 to 2025-09) | cash of its four books; the crash table; the trend rule | 4.1 bp a year of 139 in the books' window (64 of 3,836 sessions from 2010-07). Each Sharpe of about 0.89 is 0.004 to 0.005 too high, and the hedged book's gap to the others (−0.024) moves by less than 0.001. Crash table: at most 0.1 point, in 2007 to 2009. Trend rule: at most 0.21 point of interest over a year, so it matters only where SPY's return was that close to cash |
+| IDEA-087, vol scaling | bill rate, 59 of 7,285 sessions (to 2021) | only the look that never ran | none |
+| IDEA-087, vol scaling | VIX, 13 of 8,224 sessions | redundancy correlations | those days are left out, not zero |
+| IDEA-083, ETF yield carry | ten-year yield 42 of 6,475 sessions, dollar 33 of 4,966 | trailing betas in two failure checks | those days and the next are left out, not zero |
+
+- PR #295 gives 105 and 69 days for IDEA-085 and IDEA-087: the same days, counted where a 60/40 exists (from 2002-07-31) and the rate was above zero.
+- Tests: `test_cross_run_table_puts_labels_side_by_side` is skipped where quantstats or plotly is missing (the old 3.10 env). tests/conftest.py imports `ib_insync` once: its first import asks for the event loop and fails after a test has closed one, so on 3.12 seven account tests failed or passed by the order of the files.
+- Files modified: alpha_research/quant_data/pit.py, knowledge/shared/eda/{data,blank_rows (new),__main__,__init__,scaffold}.py, scripts/g129_blank_rate_days.py (new), tests/conftest.py, tests/unit/{test_eda_toolkit,test_ml_deliverable}.py, docs/guides/strategy_pool_workflow.md, docs/plans/2026-11-19_eda_step_design.md
 - Status: COMPLETE
 
 ### 2026-12-11 — UP-21 follow-up G99 (DX106, PP-137): risk cards need an EDA before their spec

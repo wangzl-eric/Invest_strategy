@@ -9,14 +9,24 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from alpha_research.quant_data.pit import as_of
 from alpha_research.signals.ledger import EDA_LOOK_VERDICT, SignalLedger
 from knowledge.shared.eda import checks as C
 from knowledge.shared.eda import panels as P
 from knowledge.shared.eda import predictive as PR
 from knowledge.shared.eda import report as R
-from knowledge.shared.eda.data import CutoffError, check_clock, cutoff, train_end
+from knowledge.shared.eda.__main__ import main as eda_main
+from knowledge.shared.eda.blank_rows import blank_row_lines, scan
+from knowledge.shared.eda.data import (
+    CutoffError,
+    check_clock,
+    cutoff,
+    load_cash,
+    load_fred,
+    train_end,
+)
 from knowledge.shared.eda.events import load_events
-from knowledge.shared.eda.gate import eda_required, failure_conditions
+from knowledge.shared.eda.gate import REPO, eda_required, failure_conditions
 from knowledge.shared.eda.stats import mean_nw, ols_hac, row_spearman
 
 pytestmark = pytest.mark.unit
@@ -50,6 +60,104 @@ def test_train_end_is_the_fixed_split_date():
     # DX52: a P7 look stops at the train end of the DX43 split, inside the cutoff
     assert train_end() == pd.Timestamp("2021-12-31")
     assert train_end() < cutoff()
+
+
+# ------------------------------------------------------------------ FRED values on trading days (G129)
+
+#: Fri 5 Jan 2024 to Wed 10 Jan
+SESSIONS = pd.DatetimeIndex(["2024-01-05", "2024-01-08", "2024-01-09", "2024-01-10"])
+#: The bill rate and the VIX as the lake dates them, one day after the close: Friday's values
+#: on Saturday the 6th, and on Monday the 8th only the VIX is published (dated the 9th).
+FRED = pd.DataFrame(
+    {"DTB3": [5.0, 5.2, np.nan, 5.3], "VIXCLS": [13.0, 14.0, 15.0, 16.0]},
+    index=pd.DatetimeIndex(["2024-01-05", "2024-01-06", "2024-01-09", "2024-01-10"]),
+)
+KNOWN = [5.0, 5.2, 5.2, 5.3]  # the bill rate an investor knew on each session
+
+#: Closed EDAs with such a line. Their recorded numbers stay; the sizes are in
+#: STRATEGY_TRACKER.md, 2026-12-13, G129.
+RECORDED_WITH_BLANKS = {
+    "knowledge/studies/2026-12-09_eda_etf_yield_carry/checks.py": "IDEA-083",
+    "knowledge/studies/2026-12-11_eda_tail-hedge/checks.py": "IDEA-085",
+    "knowledge/studies/2026-12-11_eda_vol_scale_6040/checks.py": "IDEA-087",
+}
+
+
+@pytest.fixture
+def lake(monkeypatch):
+    """``load_fred`` reads FRED above, only the series it asks for."""
+
+    def load_bundle(inputs, research_clock, start):
+        rows = FRED[inputs[0].ids].dropna(how="all")
+        return types.SimpleNamespace(data={"fred": {"value": rows}})
+
+    monkeypatch.setattr("alpha_research.signals.bundle.load_bundle", load_bundle)
+
+
+def test_as_of_gives_the_last_published_value_where_both_short_forms_lose_one():
+    seen = as_of(FRED, SESSIONS)
+    assert seen["DTB3"].tolist() == KNOWN
+    assert seen["VIXCLS"].tolist() == [13.0, 14.0, 15.0, 16.0]
+    assert as_of(FRED["DTB3"], SESSIONS).tolist() == KNOWN
+    # by label: Tuesday is blank, so fillna(0) pays no interest
+    by_label = FRED["DTB3"].reindex(SESSIONS, method="ffill")
+    assert by_label.isna().tolist() == [False, False, True, False]
+    # sessions first: Friday's 5.2 is lost, Monday and Tuesday show Thursday's 5.0
+    assert FRED["DTB3"].reindex(SESSIONS).ffill().tolist() == [5.0, 5.0, 5.0, 5.3]
+
+
+def test_as_of_is_blank_before_the_first_value():
+    days = pd.DatetimeIndex(["2024-01-03", "2024-01-08"])
+    seen = as_of(FRED["DTB3"], days)
+    assert np.isnan(seen.iloc[0]) and seen.iloc[1] == 5.2
+
+
+def test_load_fred_on_trading_days_and_load_cash(lake):
+    both = ["DTB3", "VIXCLS"]
+    assert load_fred(both)["DTB3"].isna().sum() == 1  # one row a date, as stored
+    assert load_fred(both, on=SESSIONS)["DTB3"].tolist() == KNOWN
+    np.testing.assert_allclose(load_cash(SESSIONS), np.array(KNOWN) / 100 / 252)
+    with pytest.raises(CutoffError, match="after the clock 2024-01-09"):
+        load_cash(SESSIONS, clock="2024-01-09")
+
+
+@pytest.mark.parametrize(
+    "source, lines",
+    [
+        # IDEA-085: no interest on 126 sessions
+        (
+            'fred = load_fred(["VIXCLS", "DTB3"])\n'
+            'cash = (fred["DTB3"].reindex(days, method="ffill") / 100 / 252).fillna(0.0)',
+            [2],
+        ),
+        ('b = D.load_fred(IDS)["DTB3"]\nx = b.reindex(days, method="pad")', [2]),
+        ('x = ctx.fred["VIXCLS"].reindex(days, method="ffill")', [1]),
+        ('x = bundle.macro()["DTB3"].reindex(days, method="ffill")', [1]),
+        # no blank rows: one series, aligned by the loader, blanks dropped, not FRED
+        ('f = load_fred(["DTB3"])\nx = f["DTB3"].reindex(days, method="ffill")', []),
+        ("f = load_fred(IDS, on=days)\nx = f.reindex(me, method='ffill')", []),
+        ('x = ctx.fred["DTB3"].dropna().reindex(days, method="ffill")', []),
+        ('x = prices.reindex(days, method="ffill")', []),
+    ],
+)
+def test_blank_rows_are_found_in_a_script(source, lines):
+    assert blank_row_lines(source) == lines
+
+
+def test_eda_run_refuses_a_folder_that_copies_blank_rows(tmp_path, capsys):
+    (tmp_path / "checks.py").write_text(
+        "raise AssertionError('the checks ran')\n"
+        'x = ctx.fred["DTB3"].reindex(days, method="ffill")\n'
+    )
+    assert eda_main(["run", str(tmp_path)]) == 2
+    err = capsys.readouterr().err
+    assert "checks.py: line 2" in err and "load_cash(days)" in err
+
+
+def test_no_script_copies_blank_rows_but_the_three_recorded_ones():
+    roots = ("alpha_research", "core", "dashboard", "knowledge", "scripts")
+    found = scan(f for root in roots for f in sorted((REPO / root).rglob("*.py")))
+    assert {f.relative_to(REPO).as_posix() for f in found} == set(RECORDED_WITH_BLANKS)
 
 
 def test_events_before_cutoff():
