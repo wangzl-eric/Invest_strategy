@@ -1,0 +1,3198 @@
+{
+ "data_to": "2021-12-31",
+ "scopes": {
+  "whole": [
+   "SPY",
+   "IWM",
+   "EFA",
+   "EEM",
+   "EWJ",
+   "SHY",
+   "IEF",
+   "TLT",
+   "TIP",
+   "LQD",
+   "HYG",
+   "EMB",
+   "GLD",
+   "SLV",
+   "USO",
+   "DBA",
+   "GSG"
+  ],
+  "stocks": [
+   "SPY",
+   "IWM",
+   "EFA",
+   "EEM",
+   "EWJ"
+  ],
+  "treasuries": [
+   "SHY",
+   "IEF",
+   "TLT"
+  ],
+  "inflation": [
+   "TIP"
+  ],
+  "credit": [
+   "LQD",
+   "HYG",
+   "EMB"
+  ],
+  "commodities": [
+   "GLD",
+   "SLV",
+   "USO",
+   "DBA",
+   "GSG"
+  ],
+  "credit_tips": [
+   "LQD",
+   "HYG",
+   "EMB",
+   "TIP"
+  ]
+ },
+ "share_of_ordinary_risk": {
+  "whole": 1.0,
+  "stocks": 0.15310301,
+  "treasuries": 0.1511885,
+  "inflation": 0.22647936,
+  "credit": 0.26809639,
+  "commodities": 0.20113274,
+  "credit_tips": 0.49457575
+ },
+ "funds": {
+  "squeezes": {
+   "2008-09-02": {
+    "SPY": {
+     "weight": 0.04441191,
+     "volatility": 0.20259263,
+     "fell": -0.26444825,
+     "lost": -0.01174465
+    },
+    "IWM": {
+     "weight": 0.03589794,
+     "volatility": 0.2506418,
+     "fell": -0.3435033,
+     "lost": -0.01233106
+    },
+    "EFA": {
+     "weight": 0.04928239,
+     "volatility": 0.18257081,
+     "fell": -0.31910906,
+     "lost": -0.01572646
+    },
+    "EEM": {
+     "weight": 0.031067,
+     "volatility": 0.28961683,
+     "fell": -0.39996671,
+     "lost": -0.01242576
+    },
+    "EWJ": {
+     "weight": 0.0436434,
+     "volatility": 0.20616006,
+     "fell": -0.22405617,
+     "lost": -0.00977857
+    },
+    "SHY": {
+     "weight": 0.57158424,
+     "volatility": 0.02519693,
+     "fell": 0.01420241,
+     "lost": 0.00811787
+    },
+    "IEF": {
+     "weight": 0.19630049,
+     "volatility": 0.07336797,
+     "fell": -0.00866929,
+     "lost": -0.00170179
+    },
+    "TLT": {
+     "weight": 0.1324624,
+     "volatility": 0.10872647,
+     "fell": 0.01239708,
+     "lost": 0.00164215
+    },
+    "TIP": {
+     "weight": 0.50623171,
+     "volatility": 0.07968109,
+     "fell": -0.1147733,
+     "lost": -0.05810188
+    },
+    "LQD": {
+     "weight": 0.33395241,
+     "volatility": 0.06598873,
+     "fell": -0.13385429,
+     "lost": -0.04470096
+    },
+    "HYG": {
+     "weight": 0.29909265,
+     "volatility": 0.07367983,
+     "fell": -0.26529798,
+     "lost": -0.07934867
+    },
+    "EMB": {
+     "weight": 0.61117616,
+     "volatility": 0.03605686,
+     "fell": -0.34176314,
+     "lost": -0.20887748
+    },
+    "GLD": {
+     "weight": 0.03961833,
+     "volatility": 0.24668515,
+     "fell": -0.06966691,
+     "lost": -0.00276009
+    },
+    "SLV": {
+     "weight": 0.02471127,
+     "volatility": 0.39549774,
+     "fell": -0.30164956,
+     "lost": -0.00745415
+    },
+    "USO": {
+     "weight": 0.02299413,
+     "volatility": 0.42503258,
+     "fell": -0.40417809,
+     "lost": -0.00929372
+    },
+    "DBA": {
+     "weight": 0.02700249,
+     "volatility": 0.36193902,
+     "fell": -0.2867627,
+     "lost": -0.00774331
+    },
+    "GSG": {
+     "weight": 0.02693526,
+     "volatility": 0.36284239,
+     "fell": -0.37150371,
+     "lost": -0.01000655
+    }
+   },
+   "2014-11-26": {
+    "SPY": {
+     "weight": 0.06121548,
+     "volatility": 0.12280415,
+     "fell": -0.01662506,
+     "lost": -0.00101771
+    },
+    "IWM": {
+     "weight": 0.04533147,
+     "volatility": 0.16583437,
+     "fell": -0.01968044,
+     "lost": -0.00089214
+    },
+    "EFA": {
+     "weight": 0.05407669,
+     "volatility": 0.13901582,
+     "fell": -0.03612806,
+     "lost": -0.00195369
+    },
+    "EEM": {
+     "weight": 0.04409898,
+     "volatility": 0.17046917,
+     "fell": -0.07958416,
+     "lost": -0.00350958
+    },
+    "EWJ": {
+     "weight": 0.04343801,
+     "volatility": 0.17306308,
+     "fell": -0.01630477,
+     "lost": -0.00070825
+    },
+    "SHY": {
+     "weight": 1.36562995,
+     "volatility": 0.00830161,
+     "fell": -0.0014386,
+     "lost": -0.00196459
+    },
+    "IEF": {
+     "weight": 0.24221279,
+     "volatility": 0.04680563,
+     "fell": 0.00510125,
+     "lost": 0.00123559
+    },
+    "TLT": {
+     "weight": 0.10581821,
+     "volatility": 0.10713584,
+     "fell": 0.027671,
+     "lost": 0.0029281
+    },
+    "TIP": {
+     "weight": 0.69811501,
+     "volatility": 0.04434788,
+     "fell": -0.00530636,
+     "lost": -0.00370445
+    },
+    "LQD": {
+     "weight": 0.31600827,
+     "volatility": 0.04493623,
+     "fell": -0.00482197,
+     "lost": -0.00152378
+    },
+    "HYG": {
+     "weight": 0.23815369,
+     "volatility": 0.05962629,
+     "fell": -0.03423713,
+     "lost": -0.0081537
+    },
+    "EMB": {
+     "weight": 0.3496766,
+     "volatility": 0.04060959,
+     "fell": -0.03796922,
+     "lost": -0.01327695
+    },
+    "GLD": {
+     "weight": 0.05917339,
+     "volatility": 0.1497121,
+     "fell": 0.02195931,
+     "lost": 0.00129941
+    },
+    "SLV": {
+     "weight": 0.04094547,
+     "volatility": 0.21636028,
+     "fell": 0.02897534,
+     "lost": 0.00118641
+    },
+    "USO": {
+     "weight": 0.03887194,
+     "volatility": 0.22790146,
+     "fell": -0.18710499,
+     "lost": -0.00727313
+    },
+    "DBA": {
+     "weight": 0.07731439,
+     "volatility": 0.11458374,
+     "fell": -0.02291346,
+     "lost": -0.00177154
+    },
+    "GSG": {
+     "weight": 0.06057567,
+     "volatility": 0.14624637,
+     "fell": -0.12082952,
+     "lost": -0.00731933
+    }
+   },
+   "2018-01-26": {
+    "SPY": {
+     "weight": 0.11096804,
+     "volatility": 0.06544627,
+     "fell": -0.0880501,
+     "lost": -0.00977075
+    },
+    "IWM": {
+     "weight": 0.06646217,
+     "volatility": 0.10927185,
+     "fell": -0.08092751,
+     "lost": -0.00537862
+    },
+    "EFA": {
+     "weight": 0.10495023,
+     "volatility": 0.06919893,
+     "fell": -0.0890398,
+     "lost": -0.00934475
+    },
+    "EEM": {
+     "weight": 0.05685101,
+     "volatility": 0.12774522,
+     "fell": -0.10920317,
+     "lost": -0.00620831
+    },
+    "EWJ": {
+     "weight": 0.07905088,
+     "volatility": 0.09187051,
+     "fell": -0.08712923,
+     "lost": -0.00688764
+    },
+    "SHY": {
+     "weight": 1.98917022,
+     "volatility": 0.00606057,
+     "fell": 0.0002091,
+     "lost": 0.00041593
+    },
+    "IEF": {
+     "weight": 0.34682053,
+     "volatility": 0.0347601,
+     "fell": -0.01389809,
+     "lost": -0.00482014
+    },
+    "TLT": {
+     "weight": 0.12014386,
+     "volatility": 0.10034233,
+     "fell": -0.04425784,
+     "lost": -0.00531731
+    },
+    "TIP": {
+     "weight": 1.08732861,
+     "volatility": 0.02816331,
+     "fell": -0.01688379,
+     "lost": -0.01835822
+    },
+    "LQD": {
+     "weight": 0.33359317,
+     "volatility": 0.04084474,
+     "fell": -0.02557339,
+     "lost": -0.00853111
+    },
+    "HYG": {
+     "weight": 0.38942419,
+     "volatility": 0.0349889,
+     "fell": -0.02850279,
+     "lost": -0.01109968
+    },
+    "EMB": {
+     "weight": 0.39509197,
+     "volatility": 0.03448697,
+     "fell": -0.03382065,
+     "lost": -0.01336227
+    },
+    "GLD": {
+     "weight": 0.08928758,
+     "volatility": 0.09076707,
+     "fell": -0.02633496,
+     "lost": -0.00235138
+    },
+    "SLV": {
+     "weight": 0.04909828,
+     "volatility": 0.16506428,
+     "fell": -0.06270581,
+     "lost": -0.00307875
+    },
+    "USO": {
+     "weight": 0.04342663,
+     "volatility": 0.18662217,
+     "fell": -0.10475616,
+     "lost": -0.00454921
+    },
+    "DBA": {
+     "weight": 0.1049299,
+     "volatility": 0.07723606,
+     "fell": -0.00428493,
+     "lost": -0.00044962
+    },
+    "GSG": {
+     "weight": 0.06700317,
+     "volatility": 0.12095505,
+     "fell": -0.07979377,
+     "lost": -0.00534644
+    }
+   },
+   "2020-02-26": {
+    "SPY": {
+     "weight": 0.05885083,
+     "volatility": 0.13535335,
+     "fell": -0.22984958,
+     "lost": -0.01352684
+    },
+    "IWM": {
+     "weight": 0.0528537,
+     "volatility": 0.15071143,
+     "fell": -0.35321145,
+     "lost": -0.01866853
+    },
+    "EFA": {
+     "weight": 0.05870648,
+     "volatility": 0.13568617,
+     "fell": -0.27334899,
+     "lost": -0.01604736
+    },
+    "EEM": {
+     "weight": 0.04188021,
+     "volatility": 0.19020099,
+     "fell": -0.25900216,
+     "lost": -0.01084706
+    },
+    "EWJ": {
+     "weight": 0.06313668,
+     "volatility": 0.12616529,
+     "fell": -0.19195112,
+     "lost": -0.01211916
+    },
+    "SHY": {
+     "weight": 1.39163317,
+     "volatility": 0.00901042,
+     "fell": 0.0103267,
+     "lost": 0.01437098
+    },
+    "IEF": {
+     "weight": 0.2332151,
+     "volatility": 0.05376665,
+     "fell": 0.00426295,
+     "lost": 0.00099418
+    },
+    "TLT": {
+     "weight": 0.0987821,
+     "volatility": 0.12693793,
+     "fell": -0.03822448,
+     "lost": -0.00377589
+    },
+    "TIP": {
+     "weight": 0.94594776,
+     "volatility": 0.03834104,
+     "fell": -0.08974745,
+     "lost": -0.0848964
+    },
+    "LQD": {
+     "weight": 0.45105651,
+     "volatility": 0.04009475,
+     "fell": -0.15715695,
+     "lost": -0.07088666
+    },
+    "HYG": {
+     "weight": 0.39843129,
+     "volatility": 0.04539051,
+     "fell": -0.15632507,
+     "lost": -0.0622848
+    },
+    "EMB": {
+     "weight": 0.48482307,
+     "volatility": 0.03730227,
+     "fell": -0.25616068,
+     "lost": -0.12419261
+    },
+    "GLD": {
+     "weight": 0.11709885,
+     "volatility": 0.09776689,
+     "fell": -0.08655528,
+     "lost": -0.01013552
+    },
+    "SLV": {
+     "weight": 0.05990934,
+     "volatility": 0.19109528,
+     "fell": -0.32821335,
+     "lost": -0.01966304
+    },
+    "USO": {
+     "weight": 0.04431687,
+     "volatility": 0.25833032,
+     "fell": -0.53797539,
+     "lost": -0.02384138
+    },
+    "DBA": {
+     "weight": 0.10864951,
+     "volatility": 0.10536992,
+     "fell": -0.11981781,
+     "lost": -0.01301815
+    },
+    "GSG": {
+     "weight": 0.06878822,
+     "volatility": 0.16642954,
+     "fell": -0.32137291,
+     "lost": -0.02210667
+    }
+   }
+  },
+  "everyday": {
+   "SPY": {
+    "share_of_risk": 0.02935304,
+    "earned_a_year": 0.00761278
+   },
+   "IWM": {
+    "share_of_risk": 0.02628906,
+    "earned_a_year": 0.00486028
+   },
+   "EFA": {
+    "share_of_risk": 0.03348853,
+    "earned_a_year": 0.0029447
+   },
+   "EEM": {
+    "share_of_risk": 0.03489303,
+    "earned_a_year": 0.0018314
+   },
+   "EWJ": {
+    "share_of_risk": 0.02907935,
+    "earned_a_year": 0.00278121
+   },
+   "SHY": {
+    "share_of_risk": 0.04986003,
+    "earned_a_year": 0.00348757
+   },
+   "IEF": {
+    "share_of_risk": 0.0549927,
+    "earned_a_year": 0.00499951
+   },
+   "TLT": {
+    "share_of_risk": 0.04633577,
+    "earned_a_year": 0.00500673
+   },
+   "TIP": {
+    "share_of_risk": 0.22647936,
+    "earned_a_year": 0.02489172
+   },
+   "LQD": {
+    "share_of_risk": 0.09396605,
+    "earned_a_year": 0.01619982
+   },
+   "HYG": {
+    "share_of_risk": 0.07472527,
+    "earned_a_year": 0.01098103
+   },
+   "EMB": {
+    "share_of_risk": 0.09940507,
+    "earned_a_year": 0.01291295
+   },
+   "GLD": {
+    "share_of_risk": 0.04797778,
+    "earned_a_year": 0.00318562
+   },
+   "SLV": {
+    "share_of_risk": 0.05070395,
+    "earned_a_year": 0.00189227
+   },
+   "USO": {
+    "share_of_risk": 0.03455927,
+    "earned_a_year": -0.00167449
+   },
+   "DBA": {
+    "share_of_risk": 0.02747936,
+    "earned_a_year": -0.00074957
+   },
+   "GSG": {
+    "share_of_risk": 0.04041239,
+    "earned_a_year": -0.00209528
+   }
+  }
+ },
+ "rules": {
+  "pair": {
+   "mix": {
+    "whole": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.0148746,
+     "gained_outside": 5,
+     "a_year_outside": -0.02757866,
+     "run_2008": 0.14053312,
+     "run_2020": 0.0776895,
+     "pays_with_one_run_every_years": 3.95636716,
+     "all_exits": -0.13876783
+    },
+    "stocks": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00321792,
+     "gained_outside": 8,
+     "a_year_outside": -0.00596628,
+     "run_2008": 0.00932839,
+     "run_2020": 0.01875147,
+     "pays_with_one_run_every_years": 2.353215,
+     "all_exits": -0.04915028
+    },
+    "treasuries": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00402445,
+     "gained_outside": 8,
+     "a_year_outside": -0.00746163,
+     "run_2008": -0.02104907,
+     "run_2020": -0.02852634,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.1461621
+    },
+    "inflation": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00237757,
+     "gained_outside": 7,
+     "a_year_outside": -0.00440819,
+     "run_2008": 0.04254084,
+     "run_2020": 0.01449903,
+     "pays_with_one_run_every_years": 6.46975867,
+     "all_exits": -2.172e-05
+    },
+    "credit": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00466253,
+     "gained_outside": 4,
+     "a_year_outside": -0.00864469,
+     "run_2008": 0.09974126,
+     "run_2020": 0.03861712,
+     "pays_with_one_run_every_years": 8.00250909,
+     "all_exits": 0.0264577
+    },
+    "commodities": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00059214,
+     "gained_outside": 10,
+     "a_year_outside": -0.00109787,
+     "run_2008": 0.0099717,
+     "run_2020": 0.0343482,
+     "pays_with_one_run_every_years": 20.18445844,
+     "all_exits": 0.03010856
+    },
+    "credit_tips": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00704009,
+     "gained_outside": 5,
+     "a_year_outside": -0.01305288,
+     "run_2008": 0.1422821,
+     "run_2020": 0.05311616,
+     "pays_with_one_run_every_years": 7.48487173,
+     "all_exits": 0.02643598
+    }
+   },
+   "mix_after_plain_cost": {
+    "whole": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.01192551,
+     "gained_outside": 7,
+     "a_year_outside": -0.02211083,
+     "run_2008": 0.14495697,
+     "run_2020": 0.08002585,
+     "pays_with_one_run_every_years": 5.08761693,
+     "all_exits": -0.06122953
+    },
+    "stocks": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00305047,
+     "gained_outside": 8,
+     "a_year_outside": -0.00565581,
+     "run_2008": 0.00959296,
+     "run_2020": 0.01887895,
+     "pays_with_one_run_every_years": 2.51705034,
+     "all_exits": -0.0447394
+    },
+    "treasuries": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00272057,
+     "gained_outside": 9,
+     "a_year_outside": -0.00504416,
+     "run_2008": -0.0192659,
+     "run_2020": -0.02759793,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.11215762
+    },
+    "inflation": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00185261,
+     "gained_outside": 9,
+     "a_year_outside": -0.00343488,
+     "run_2008": 0.04353055,
+     "run_2020": 0.01495176,
+     "pays_with_one_run_every_years": 8.51300835,
+     "all_exits": 0.01401971
+    },
+    "credit": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00405867,
+     "gained_outside": 6,
+     "a_year_outside": -0.00752509,
+     "run_2008": 0.100653,
+     "run_2020": 0.03909092,
+     "pays_with_one_run_every_years": 9.2852046,
+     "all_exits": 0.04233587
+    },
+    "commodities": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00024319,
+     "gained_outside": 11,
+     "a_year_outside": -0.0004509,
+     "run_2008": 0.01044636,
+     "run_2020": 0.03470215,
+     "pays_with_one_run_every_years": 50.06539394,
+     "all_exits": 0.03931192
+    },
+    "credit_tips": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00591128,
+     "gained_outside": 6,
+     "a_year_outside": -0.01095996,
+     "run_2008": 0.14418355,
+     "run_2020": 0.05404268,
+     "pays_with_one_run_every_years": 9.04319647,
+     "all_exits": 0.05635557
+    }
+   },
+   "core": {
+    "whole": {
+     "exits_outside": 13,
+     "average_exit_outside": -0.00516448,
+     "gained_outside": 2,
+     "a_year_outside": -0.00703193,
+     "run_2008": null,
+     "run_2020": 0.01689629,
+     "pays_with_one_run_every_years": 2.40279385,
+     "all_exits": -0.05024194
+    },
+    "stocks": {
+     "exits_outside": 13,
+     "average_exit_outside": -0.00143539,
+     "gained_outside": 3,
+     "a_year_outside": -0.00195443,
+     "run_2008": null,
+     "run_2020": 0.0043481,
+     "pays_with_one_run_every_years": 2.22474546,
+     "all_exits": -0.01431201
+    },
+    "treasuries": {
+     "exits_outside": 13,
+     "average_exit_outside": -0.00092747,
+     "gained_outside": 5,
+     "a_year_outside": -0.00126284,
+     "run_2008": null,
+     "run_2020": -0.00749532,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.01955246
+    },
+    "inflation": {
+     "exits_outside": 13,
+     "average_exit_outside": -0.00068512,
+     "gained_outside": 4,
+     "a_year_outside": -0.00093286,
+     "run_2008": null,
+     "run_2020": -0.00080989,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.00971646
+    },
+    "credit": {
+     "exits_outside": 13,
+     "average_exit_outside": -0.00189756,
+     "gained_outside": 2,
+     "a_year_outside": -0.00258371,
+     "run_2008": null,
+     "run_2020": 0.01566415,
+     "pays_with_one_run_every_years": 6.06266735,
+     "all_exits": -0.00900409
+    },
+    "commodities": {
+     "exits_outside": 13,
+     "average_exit_outside": -0.00021894,
+     "gained_outside": 6,
+     "a_year_outside": -0.0002981,
+     "run_2008": null,
+     "run_2020": 0.00518926,
+     "pays_with_one_run_every_years": 17.40757382,
+     "all_exits": 0.00234308
+    },
+    "credit_tips": {
+     "exits_outside": 13,
+     "average_exit_outside": -0.00258268,
+     "gained_outside": 2,
+     "a_year_outside": -0.00351656,
+     "run_2008": null,
+     "run_2020": 0.01485426,
+     "pays_with_one_run_every_years": 4.22408314,
+     "all_exits": -0.01872055
+    }
+   },
+   "trend": {
+    "whole": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.0019367,
+     "gained_outside": 7,
+     "a_year_outside": -0.00359079,
+     "run_2008": 0.0071132,
+     "run_2020": 0.00192588,
+     "pays_with_one_run_every_years": 1.25864739,
+     "all_exits": -0.03744174
+    },
+    "stocks": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00069083,
+     "gained_outside": 5,
+     "a_year_outside": -0.00128086,
+     "run_2008": 1.694e-05,
+     "run_2020": -0.00289456,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.01945758
+    },
+    "treasuries": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.00018575,
+     "gained_outside": 6,
+     "a_year_outside": -0.00034439,
+     "run_2008": -0.00442066,
+     "run_2020": -0.00968986,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.0185685
+    },
+    "inflation": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.0002538,
+     "gained_outside": 7,
+     "a_year_outside": -0.00047057,
+     "run_2008": 0.00427333,
+     "run_2020": -0.00012879,
+     "pays_with_one_run_every_years": 4.40370568,
+     "all_exits": -0.00194678
+    },
+    "credit": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.0007996,
+     "gained_outside": 4,
+     "a_year_outside": -0.00148252,
+     "run_2008": 0.00672732,
+     "run_2020": 0.01471918,
+     "pays_with_one_run_every_years": 7.23313786,
+     "all_exits": 0.00225614
+    },
+    "commodities": {
+     "exits_outside": 24,
+     "average_exit_outside": -6.72e-06,
+     "gained_outside": 8,
+     "a_year_outside": -1.245e-05,
+     "run_2008": 0.00051628,
+     "run_2020": -8.009e-05,
+     "pays_with_one_run_every_years": 17.5126502,
+     "all_exits": 0.00027498
+    },
+    "credit_tips": {
+     "exits_outside": 24,
+     "average_exit_outside": -0.0010534,
+     "gained_outside": 4,
+     "a_year_outside": -0.00195309,
+     "run_2008": 0.01100064,
+     "run_2020": 0.01459039,
+     "pays_with_one_run_every_years": 6.5514204,
+     "all_exits": 0.00030936
+    }
+   },
+   "exits": [
+    {
+     "on": "2008-08-01",
+     "back": "2008-08-25",
+     "known": false,
+     "sessions": 16,
+     "cost": 0.00342249,
+     "kind": "false",
+     "behind": -0.06372743,
+     "fell": -0.01276909,
+     "rose": 0.0064923,
+     "to_low": 7,
+     "paid": {
+      "whole": 0.00293721,
+      "stocks": 0.00459244,
+      "treasuries": -0.00856484,
+      "inflation": -0.0035891,
+      "credit": -0.00227505,
+      "commodities": 0.01277376,
+      "credit_tips": -0.00586415
+     },
+     "readings": {
+      "protection": 0.8,
+      "dollars": 0.54615122,
+      "credit": 0.67945273,
+      "fund_liquidity": 0.62010444,
+      "safe_assets": 0.49781187
+     }
+    },
+    {
+     "on": "2008-09-10",
+     "back": "2008-09-26",
+     "known": true,
+     "sessions": 12,
+     "cost": 0.00336253,
+     "kind": "in time",
+     "behind": -0.04193703,
+     "fell": -0.08906692,
+     "rose": 0.0,
+     "to_low": 12,
+     "paid": {
+      "whole": 0.0857044,
+      "stocks": -0.00019853,
+      "treasuries": -0.00148704,
+      "inflation": 0.01684986,
+      "credit": 0.08208038,
+      "commodities": -0.01154028,
+      "credit_tips": 0.09893024
+     },
+     "readings": {
+      "protection": 0.82291667,
+      "dollars": 0.79616409,
+      "credit": 0.79576417,
+      "fund_liquidity": 0.42410563,
+      "safe_assets": 0.6958026
+     }
+    },
+    {
+     "on": "2008-10-03",
+     "back": "2008-11-05",
+     "known": true,
+     "sessions": 23,
+     "cost": 0.00187,
+     "kind": "in time",
+     "behind": -0.15443218,
+     "fell": -0.10883961,
+     "rose": 0.03066407,
+     "to_low": 16,
+     "paid": {
+      "whole": 0.079643,
+      "stocks": 0.0105851,
+      "treasuries": 0.00379739,
+      "inflation": 0.03015894,
+      "credit": 0.0192859,
+      "commodities": 0.01581566,
+      "credit_tips": 0.04944485
+     },
+     "readings": {
+      "protection": 0.99521531,
+      "dollars": 0.48780878,
+      "credit": 0.99594684,
+      "fund_liquidity": 0.81765359,
+      "safe_assets": 0.58187044
+     }
+    },
+    {
+     "on": "2008-11-13",
+     "back": "2008-12-09",
+     "known": true,
+     "sessions": 17,
+     "cost": 0.00140324,
+     "kind": "false",
+     "behind": -0.21896249,
+     "fell": -0.0088653,
+     "rose": 0.03256503,
+     "to_low": 5,
+     "paid": {
+      "whole": -0.02481428,
+      "stocks": -0.00105819,
+      "treasuries": -0.02335942,
+      "inflation": -0.00446796,
+      "credit": -0.00162503,
+      "commodities": 0.00569631,
+      "credit_tips": -0.00609298
+     },
+     "readings": {
+      "protection": 0.8487395,
+      "dollars": 0.93181548,
+      "credit": 0.01702573,
+      "fund_liquidity": 0.42963632,
+      "safe_assets": 0.4563158
+     }
+    },
+    {
+     "on": "2009-01-21",
+     "back": "2009-01-29",
+     "known": false,
+     "sessions": 6,
+     "cost": 0.00179221,
+     "kind": "false",
+     "behind": -0.02567724,
+     "fell": -0.00654548,
+     "rose": 0.0102003,
+     "to_low": 1,
+     "paid": {
+      "whole": -0.00538026,
+      "stocks": -0.00183259,
+      "treasuries": 0.00616384,
+      "inflation": -0.00266434,
+      "credit": -0.00273532,
+      "commodities": -0.00431184,
+      "credit_tips": -0.00539966
+     },
+     "readings": {
+      "protection": 0.70671378,
+      "dollars": 0.84221771,
+      "credit": 0.48890596,
+      "fund_liquidity": 0.33445003,
+      "safe_assets": 0.51497937
+     }
+    },
+    {
+     "on": "2009-02-03",
+     "back": "2009-02-09",
+     "known": false,
+     "sessions": 4,
+     "cost": 0.00189401,
+     "kind": "false",
+     "behind": -0.03117214,
+     "fell": -0.00287908,
+     "rose": 0.00975868,
+     "to_low": 2,
+     "paid": {
+      "whole": -0.00874551,
+      "stocks": -0.00116431,
+      "treasuries": -0.00076305,
+      "inflation": -0.0041826,
+      "credit": -0.0001711,
+      "commodities": -0.00246446,
+      "credit_tips": -0.0043537
+     },
+     "readings": {
+      "protection": 0.73972603,
+      "dollars": 0.58676821,
+      "credit": 0.015249,
+      "fund_liquidity": 0.40763659,
+      "safe_assets": 0.4009775
+     }
+    },
+    {
+     "on": "2009-02-18",
+     "back": "2009-03-16",
+     "known": false,
+     "sessions": 18,
+     "cost": 0.00198365,
+     "kind": "false",
+     "behind": -0.03659422,
+     "fell": -0.03690165,
+     "rose": 0.0239911,
+     "to_low": 13,
+     "paid": {
+      "whole": 0.01181221,
+      "stocks": 0.00280685,
+      "treasuries": -0.0002697,
+      "inflation": 0.00309066,
+      "credit": 0.00858761,
+      "commodities": -0.00240321,
+      "credit_tips": 0.01167827
+     },
+     "readings": {
+      "protection": 0.79139073,
+      "dollars": 0.64468274,
+      "credit": 0.609087,
+      "fund_liquidity": 0.23843543,
+      "safe_assets": 0.39652104
+     }
+    },
+    {
+     "on": "2009-10-29",
+     "back": "2009-11-10",
+     "known": false,
+     "sessions": 8,
+     "cost": 0.00341269,
+     "kind": "false",
+     "behind": -0.02410462,
+     "fell": -0.00215739,
+     "rose": 0.03079659,
+     "to_low": 2,
+     "paid": {
+      "whole": -0.03198545,
+      "stocks": -0.00554867,
+      "treasuries": -0.00327429,
+      "inflation": -0.00952563,
+      "credit": -0.00711772,
+      "commodities": -0.00651914,
+      "credit_tips": -0.01664335
+     },
+     "readings": {
+      "protection": 0.75574113,
+      "dollars": 0.68678314,
+      "credit": 0.44334696,
+      "fund_liquidity": 0.43692916,
+      "safe_assets": 0.60302989
+     }
+    },
+    {
+     "on": "2010-01-26",
+     "back": "2010-02-16",
+     "known": false,
+     "sessions": 14,
+     "cost": 0.0036528,
+     "kind": "false",
+     "behind": -0.02205807,
+     "fell": -0.03303359,
+     "rose": 0.01887784,
+     "to_low": 11,
+     "paid": {
+      "whole": 0.01112656,
+      "stocks": -0.00097787,
+      "treasuries": 0.00046954,
+      "inflation": 0.00519058,
+      "credit": 0.00834926,
+      "commodities": -0.00190495,
+      "credit_tips": 0.01353984
+     },
+     "readings": {
+      "protection": 0.74349442,
+      "dollars": 0.65854845,
+      "credit": 0.88280487,
+      "fund_liquidity": 0.45967187,
+      "safe_assets": 0.66461476
+     }
+    },
+    {
+     "on": "2010-04-28",
+     "back": "2010-04-30",
+     "known": false,
+     "sessions": 2,
+     "cost": 0.00399481,
+     "kind": "false",
+     "behind": -0.0084817,
+     "fell": 0.0,
+     "rose": 0.0128082,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.016803,
+      "stocks": 0.0008741,
+      "treasuries": -0.00357437,
+      "inflation": -0.00497298,
+      "credit": -0.00487753,
+      "commodities": -0.00425223,
+      "credit_tips": -0.00985051
+     },
+     "readings": {
+      "protection": 0.74418605,
+      "dollars": 0.66822763,
+      "credit": 0.67485236,
+      "fund_liquidity": 0.48474135,
+      "safe_assets": 0.31519992
+     }
+    },
+    {
+     "on": "2010-05-07",
+     "back": "2010-06-11",
+     "known": false,
+     "sessions": 24,
+     "cost": 0.00381406,
+     "kind": "false",
+     "behind": -0.03955008,
+     "fell": -0.02258303,
+     "rose": 0.02036741,
+     "to_low": 11,
+     "paid": {
+      "whole": -0.00113847,
+      "stocks": 0.01071716,
+      "treasuries": -0.0143895,
+      "inflation": -0.00371752,
+      "credit": -5.98e-05,
+      "commodities": 0.00631119,
+      "credit_tips": -0.00377732
+     },
+     "readings": {
+      "protection": 0.97536946,
+      "dollars": 0.81951686,
+      "credit": 0.83779434,
+      "fund_liquidity": 0.67424801,
+      "safe_assets": 0.39273494
+     }
+    },
+    {
+     "on": "2010-11-29",
+     "back": "2010-12-02",
+     "known": false,
+     "sessions": 3,
+     "cost": 0.00323761,
+     "kind": "false",
+     "behind": -0.05522034,
+     "fell": -0.00212113,
+     "rose": 0.0079408,
+     "to_low": 2,
+     "paid": {
+      "whole": -0.00904044,
+      "stocks": -0.00698305,
+      "treasuries": 0.00227026,
+      "inflation": 0.00398476,
+      "credit": -0.00325164,
+      "commodities": -0.00506077,
+      "credit_tips": 0.00073312
+     },
+     "readings": {
+      "protection": 0.82556591,
+      "dollars": 0.72134933,
+      "credit": 0.41934838,
+      "fund_liquidity": 0.53804842,
+      "safe_assets": 0.81416358
+     }
+    },
+    {
+     "on": "2011-06-17",
+     "back": "2011-06-23",
+     "known": false,
+     "sessions": 4,
+     "cost": 0.00524837,
+     "kind": "false",
+     "behind": -0.02773607,
+     "fell": 0.0,
+     "rose": 0.01526368,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.02051205,
+      "stocks": -0.00536788,
+      "treasuries": -0.00312196,
+      "inflation": -0.00442889,
+      "credit": -0.00997624,
+      "commodities": 0.00238294,
+      "credit_tips": -0.01440514
+     },
+     "readings": {
+      "protection": 0.81348315,
+      "dollars": 0.64621736,
+      "credit": 0.81145155,
+      "fund_liquidity": 0.48800427,
+      "safe_assets": 0.48125295
+     }
+    },
+    {
+     "on": "2011-08-05",
+     "back": "2011-10-11",
+     "known": false,
+     "sessions": 46,
+     "cost": 0.00408289,
+     "kind": "false",
+     "behind": -0.03865212,
+     "fell": -0.00219036,
+     "rose": 0.01256742,
+     "to_low": 40,
+     "paid": {
+      "whole": -0.01443242,
+      "stocks": 0.00113683,
+      "treasuries": -0.01218848,
+      "inflation": -0.00679793,
+      "credit": -0.00142439,
+      "commodities": 0.00484155,
+      "credit_tips": -0.00822232
+     },
+     "readings": {
+      "protection": 0.95021645,
+      "dollars": 0.80117262,
+      "credit": 0.74296273,
+      "fund_liquidity": 0.72197392,
+      "safe_assets": 0.26840067
+     }
+    },
+    {
+     "on": "2013-02-26",
+     "back": "2013-03-11",
+     "known": false,
+     "sessions": 9,
+     "cost": 0.01078731,
+     "kind": "false",
+     "behind": -0.03935282,
+     "fell": -0.01713898,
+     "rose": 0.00746346,
+     "to_low": 7,
+     "paid": {
+      "whole": -0.00098389,
+      "stocks": -0.01272053,
+      "treasuries": 0.00347036,
+      "inflation": 0.00608587,
+      "credit": 0.00286918,
+      "commodities": -0.00068876,
+      "credit_tips": 0.00895505
+     },
+     "readings": {
+      "protection": 0.93378995,
+      "dollars": 0.58269089,
+      "credit": 0.69162161,
+      "fund_liquidity": 0.48479035,
+      "safe_assets": 0.63990608
+     }
+    },
+    {
+     "on": "2013-06-21",
+     "back": "2013-07-12",
+     "known": false,
+     "sessions": 14,
+     "cost": 0.00425106,
+     "kind": "false",
+     "behind": -0.18685835,
+     "fell": 0.0,
+     "rose": 0.0535365,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.05778756,
+      "stocks": -0.01433332,
+      "treasuries": -0.00889489,
+      "inflation": -0.01268688,
+      "credit": -0.01517199,
+      "commodities": -0.00670048,
+      "credit_tips": -0.02785887
+     },
+     "readings": {
+      "protection": 0.85089606,
+      "dollars": 0.69744128,
+      "credit": 0.84076228,
+      "fund_liquidity": 0.85102168,
+      "safe_assets": 0.92182701
+     }
+    },
+    {
+     "on": "2014-01-28",
+     "back": "2014-02-12",
+     "known": false,
+     "sessions": 11,
+     "cost": 0.00553766,
+     "kind": "false",
+     "behind": -0.01891694,
+     "fell": 0.0,
+     "rose": 0.0210696,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.02660726,
+      "stocks": -0.00166355,
+      "treasuries": -0.00314537,
+      "inflation": -0.00131712,
+      "credit": -0.00610319,
+      "commodities": -0.01437803,
+      "credit_tips": -0.00742031
+     },
+     "readings": {
+      "protection": 0.88486417,
+      "dollars": 0.66558909,
+      "credit": 0.75316977,
+      "fund_liquidity": 0.51360924,
+      "safe_assets": 0.53361215
+     }
+    },
+    {
+     "on": "2014-08-01",
+     "back": "2014-08-14",
+     "known": false,
+     "sessions": 9,
+     "cost": 0.00634946,
+     "kind": "false",
+     "behind": -0.04253133,
+     "fell": -0.00396468,
+     "rose": 0.02378084,
+     "to_low": 1,
+     "paid": {
+      "whole": -0.02607133,
+      "stocks": -0.00447996,
+      "treasuries": -0.00846598,
+      "inflation": -0.00403861,
+      "credit": -0.01620203,
+      "commodities": 0.00711524,
+      "credit_tips": -0.02024064
+     },
+     "readings": {
+      "protection": 0.91940299,
+      "dollars": 0.60377275,
+      "credit": 0.55914047,
+      "fund_liquidity": 0.65818666,
+      "safe_assets": 0.46092617
+     }
+    },
+    {
+     "on": "2014-12-15",
+     "back": "2014-12-23",
+     "known": false,
+     "sessions": 6,
+     "cost": 0.00456852,
+     "kind": "false",
+     "behind": -0.07418296,
+     "fell": 0.0,
+     "rose": 0.01182992,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.01639844,
+      "stocks": -0.0125761,
+      "treasuries": 0.01084856,
+      "inflation": 0.00892905,
+      "credit": -0.02420976,
+      "commodities": 0.00060981,
+      "credit_tips": -0.01528071
+     },
+     "readings": {
+      "protection": 0.86150367,
+      "dollars": 0.79412499,
+      "credit": 0.87829717,
+      "fund_liquidity": 0.7075396,
+      "safe_assets": 0.66038515
+     }
+    },
+    {
+     "on": "2015-01-15",
+     "back": "2015-01-23",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00480848,
+     "kind": "false",
+     "behind": -0.02285457,
+     "fell": 0.0,
+     "rose": 0.00785127,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.01265976,
+      "stocks": -0.00859018,
+      "treasuries": 0.00016169,
+      "inflation": -0.00047964,
+      "credit": -0.00549203,
+      "commodities": 0.0017404,
+      "credit_tips": -0.00597167
+     },
+     "readings": {
+      "protection": 0.91061453,
+      "dollars": 0.59086201,
+      "credit": 0.89921308,
+      "fund_liquidity": 0.67725096,
+      "safe_assets": 0.26577241
+     }
+    },
+    {
+     "on": "2015-07-09",
+     "back": "2015-07-17",
+     "known": false,
+     "sessions": 6,
+     "cost": 0.00446648,
+     "kind": "false",
+     "behind": -0.05246677,
+     "fell": -0.0063524,
+     "rose": 0.0,
+     "to_low": 6,
+     "paid": {
+      "whole": 0.00188592,
+      "stocks": -0.00507171,
+      "treasuries": -0.00175871,
+      "inflation": -0.00037101,
+      "credit": -0.00070873,
+      "commodities": 0.00979609,
+      "credit_tips": -0.00107974
+     },
+     "readings": {
+      "protection": 0.90890052,
+      "dollars": 0.64830876,
+      "credit": 0.79717264,
+      "fund_liquidity": 0.61522689,
+      "safe_assets": 0.47772718
+     }
+    },
+    {
+     "on": "2015-08-27",
+     "back": "2015-09-21",
+     "known": false,
+     "sessions": 16,
+     "cost": 0.00453855,
+     "kind": "false",
+     "behind": -0.08446316,
+     "fell": -0.01174473,
+     "rose": 0.00717358,
+     "to_low": 12,
+     "paid": {
+      "whole": 0.00011685,
+      "stocks": 0.00491316,
+      "treasuries": -0.00191083,
+      "inflation": 0.0042161,
+      "credit": -0.00338337,
+      "commodities": -0.00371821,
+      "credit_tips": 0.00083273
+     },
+     "readings": {
+      "protection": 0.98508997,
+      "dollars": 0.75992384,
+      "credit": 0.83620004,
+      "fund_liquidity": 0.56757208,
+      "safe_assets": 0.66409142
+     }
+    },
+    {
+     "on": "2016-01-08",
+     "back": "2016-02-01",
+     "known": false,
+     "sessions": 15,
+     "cost": 0.0047446,
+     "kind": "false",
+     "behind": -0.08301811,
+     "fell": -0.02238744,
+     "rose": 0.03932878,
+     "to_low": 7,
+     "paid": {
+      "whole": -0.02080547,
+      "stocks": 0.00288498,
+      "treasuries": -0.01799747,
+      "inflation": -0.01109651,
+      "credit": 0.00464805,
+      "commodities": 0.00075546,
+      "credit_tips": -0.00644845
+     },
+     "readings": {
+      "protection": 0.89887089,
+      "dollars": 0.71584083,
+      "credit": 0.75751629,
+      "fund_liquidity": 0.5332695,
+      "safe_assets": 0.34294242
+     }
+    },
+    {
+     "on": "2016-06-27",
+     "back": "2016-06-30",
+     "known": false,
+     "sessions": 3,
+     "cost": 0.00455998,
+     "kind": "false",
+     "behind": -0.0085064,
+     "fell": 0.0,
+     "rose": 0.03987216,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.04443213,
+      "stocks": -0.00740195,
+      "treasuries": -0.00510228,
+      "inflation": -0.00977522,
+      "credit": -0.01693282,
+      "commodities": -0.00521986,
+      "credit_tips": -0.02670805
+     },
+     "readings": {
+      "protection": 0.96239554,
+      "dollars": 0.73346611,
+      "credit": 0.88880547,
+      "fund_liquidity": 0.55218124,
+      "safe_assets": 0.47573678
+     }
+    },
+    {
+     "on": "2018-02-09",
+     "back": "2018-03-12",
+     "known": false,
+     "sessions": 20,
+     "cost": 0.00542007,
+     "kind": "late",
+     "behind": -0.09947973,
+     "fell": -0.0068221,
+     "rose": 0.02431818,
+     "to_low": 2,
+     "paid": {
+      "whole": -0.02275024,
+      "stocks": -0.01054903,
+      "treasuries": 0.00084545,
+      "inflation": -0.00364547,
+      "credit": -0.00311672,
+      "commodities": -0.00628447,
+      "credit_tips": -0.00676219
+     },
+     "readings": {
+      "protection": 0.99141631,
+      "dollars": 0.5282958,
+      "credit": 0.76337815,
+      "fund_liquidity": 0.73688207,
+      "safe_assets": 0.88874684
+     }
+    },
+    {
+     "on": "2018-10-26",
+     "back": "2019-01-07",
+     "known": false,
+     "sessions": 47,
+     "cost": 0.00560636,
+     "kind": "false",
+     "behind": -0.1022132,
+     "fell": -0.04348751,
+     "rose": 0.06308081,
+     "to_low": 21,
+     "paid": {
+      "whole": -0.02245643,
+      "stocks": 0.00344282,
+      "treasuries": -0.02827727,
+      "inflation": -0.00613191,
+      "credit": -0.00470539,
+      "commodities": 0.01321532,
+      "credit_tips": -0.0108373
+     },
+     "readings": {
+      "protection": 0.96718921,
+      "dollars": 0.54451653,
+      "credit": 0.89156349,
+      "fund_liquidity": 0.65216857,
+      "safe_assets": 0.56150025
+     }
+    },
+    {
+     "on": "2019-08-06",
+     "back": "2019-09-09",
+     "known": false,
+     "sessions": 23,
+     "cost": 0.00399303,
+     "kind": "false",
+     "behind": 0.0,
+     "fell": -0.00673366,
+     "rose": 0.02881371,
+     "to_low": 1,
+     "paid": {
+      "whole": -0.02587907,
+      "stocks": -0.0093378,
+      "treasuries": 0.00088261,
+      "inflation": 0.00086275,
+      "credit": -0.00843995,
+      "commodities": -0.00984668,
+      "credit_tips": -0.0075772
+     },
+     "readings": {
+      "protection": 0.97922343,
+      "dollars": 0.48153025,
+      "credit": 0.73194973,
+      "fund_liquidity": 0.55930628,
+      "safe_assets": 0.52300592
+     }
+    },
+    {
+     "on": "2020-02-27",
+     "back": "2020-04-08",
+     "known": true,
+     "sessions": 29,
+     "cost": 0.00350453,
+     "kind": "in time",
+     "behind": -0.06009051,
+     "fell": -0.15125319,
+     "rose": 0.08254425,
+     "to_low": 14,
+     "paid": {
+      "whole": 0.0776895,
+      "stocks": 0.01875147,
+      "treasuries": -0.02852634,
+      "inflation": 0.01449903,
+      "credit": 0.03861712,
+      "commodities": 0.0343482,
+      "credit_tips": 0.05311616
+     },
+     "readings": {
+      "protection": 0.98602535,
+      "dollars": 0.77694537,
+      "credit": 0.96301042,
+      "fund_liquidity": 0.4975109,
+      "safe_assets": 0.39199475
+     }
+    }
+   ]
+  },
+  "five": {
+   "mix": {
+    "whole": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.02883748,
+     "gained_outside": 0,
+     "a_year_outside": -0.00445558,
+     "run_2008": 0.1300858,
+     "run_2020": 0.05820686,
+     "pays_with_one_run_every_years": 21.13000235,
+     "all_exits": 0.13061771
+    },
+    "stocks": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00708083,
+     "gained_outside": 0,
+     "a_year_outside": -0.00109403,
+     "run_2008": 0.02136238,
+     "run_2020": 0.01393689,
+     "pays_with_one_run_every_years": 16.13263388,
+     "all_exits": 0.02113762
+    },
+    "treasuries": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00289237,
+     "gained_outside": 1,
+     "a_year_outside": -0.00044689,
+     "run_2008": 0.00529532,
+     "run_2020": -0.00199833,
+     "pays_with_one_run_every_years": 3.68881978,
+     "all_exits": -0.00248775
+    },
+    "inflation": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00690062,
+     "gained_outside": 0,
+     "a_year_outside": -0.00106619,
+     "run_2008": 0.04346869,
+     "run_2020": 0.00103683,
+     "pays_with_one_run_every_years": 20.87127367,
+     "all_exits": 0.03070428
+    },
+    "credit": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00806962,
+     "gained_outside": 0,
+     "a_year_outside": -0.00124681,
+     "run_2008": 0.04247687,
+     "run_2020": 0.02541745,
+     "pays_with_one_run_every_years": 27.22726336,
+     "all_exits": 0.05175509
+    },
+    "commodities": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00389404,
+     "gained_outside": 0,
+     "a_year_outside": -0.00060165,
+     "run_2008": 0.01748254,
+     "run_2020": 0.019814,
+     "pays_with_one_run_every_years": 30.99497458,
+     "all_exits": 0.02950846
+    },
+    "credit_tips": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.01497024,
+     "gained_outside": 0,
+     "a_year_outside": -0.002313,
+     "run_2008": 0.08594556,
+     "run_2020": 0.02645429,
+     "pays_with_one_run_every_years": 24.29743094,
+     "all_exits": 0.08245937
+    }
+   },
+   "mix_after_plain_cost": {
+    "whole": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.02592053,
+     "gained_outside": 0,
+     "a_year_outside": -0.00400489,
+     "run_2008": 0.13165351,
+     "run_2020": 0.05959595,
+     "pays_with_one_run_every_years": 23.87699576,
+     "all_exits": 0.13940839
+    },
+    "stocks": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00692552,
+     "gained_outside": 0,
+     "a_year_outside": -0.00107004,
+     "run_2008": 0.02146517,
+     "run_2020": 0.01402432,
+     "pays_with_one_run_every_years": 16.58329381,
+     "all_exits": 0.02163845
+    },
+    "treasuries": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00133246,
+     "gained_outside": 1,
+     "a_year_outside": -0.00020587,
+     "run_2008": 0.00592601,
+     "run_2020": -0.00140415,
+     "pays_with_one_run_every_years": 10.98209211,
+     "all_exits": 0.00185693
+    },
+    "inflation": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00643151,
+     "gained_outside": 0,
+     "a_year_outside": -0.00099371,
+     "run_2008": 0.04381036,
+     "run_2020": 0.00128217,
+     "pays_with_one_run_every_years": 22.68899623,
+     "all_exits": 0.03222951
+    },
+    "credit": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00765664,
+     "gained_outside": 0,
+     "a_year_outside": -0.001183,
+     "run_2008": 0.04280224,
+     "run_2020": 0.02561384,
+     "pays_with_one_run_every_years": 28.91632871,
+     "all_exits": 0.05310279
+    },
+    "commodities": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.0035744,
+     "gained_outside": 0,
+     "a_year_outside": -0.00055227,
+     "run_2008": 0.01764973,
+     "run_2020": 0.02007977,
+     "pays_with_one_run_every_years": 34.15869535,
+     "all_exits": 0.0305807
+    },
+    "credit_tips": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.01408815,
+     "gained_outside": 0,
+     "a_year_outside": -0.00217671,
+     "run_2008": 0.0866126,
+     "run_2020": 0.02689601,
+     "pays_with_one_run_every_years": 26.07343402,
+     "all_exits": 0.0853323
+    }
+   },
+   "core": {
+    "whole": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00716408,
+     "gained_outside": 0,
+     "a_year_outside": -0.0015007,
+     "run_2008": null,
+     "run_2020": 0.01314614,
+     "pays_with_one_run_every_years": 8.75997931,
+     "all_exits": -0.00118201
+    },
+    "stocks": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00178235,
+     "gained_outside": 0,
+     "a_year_outside": -0.00037336,
+     "run_2008": null,
+     "run_2020": 0.00522752,
+     "pays_with_one_run_every_years": 14.00130124,
+     "all_exits": 0.00166282
+    },
+    "treasuries": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00020263,
+     "gained_outside": 1,
+     "a_year_outside": -4.245e-05,
+     "run_2008": null,
+     "run_2020": -0.00249477,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.00290003
+    },
+    "inflation": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00195343,
+     "gained_outside": 0,
+     "a_year_outside": -0.0004092,
+     "run_2008": null,
+     "run_2020": -0.00791069,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.01181755
+    },
+    "credit": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00248488,
+     "gained_outside": 0,
+     "a_year_outside": -0.00052052,
+     "run_2008": null,
+     "run_2020": 0.01360262,
+     "pays_with_one_run_every_years": 26.13258566,
+     "all_exits": 0.00863286
+    },
+    "commodities": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00074079,
+     "gained_outside": 0,
+     "a_year_outside": -0.00015518,
+     "run_2008": null,
+     "run_2020": 0.00472148,
+     "pays_with_one_run_every_years": 30.42600497,
+     "all_exits": 0.00323989
+    },
+    "credit_tips": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00443831,
+     "gained_outside": 0,
+     "a_year_outside": -0.00092972,
+     "run_2008": null,
+     "run_2020": 0.00569192,
+     "pays_with_one_run_every_years": 6.12219083,
+     "all_exits": -0.00318469
+    }
+   },
+   "trend": {
+    "whole": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00211878,
+     "gained_outside": 0,
+     "a_year_outside": -0.00032737,
+     "run_2008": 0.00847725,
+     "run_2020": 0.00245387,
+     "pays_with_one_run_every_years": 16.69560063,
+     "all_exits": 0.00669356
+    },
+    "stocks": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.00159495,
+     "gained_outside": 0,
+     "a_year_outside": -0.00024643,
+     "run_2008": 0.0002619,
+     "run_2020": 0.00058754,
+     "pays_with_one_run_every_years": 1.72348392,
+     "all_exits": -0.00234046
+    },
+    "treasuries": {
+     "exits_outside": 2,
+     "average_exit_outside": -2.684e-05,
+     "gained_outside": 1,
+     "a_year_outside": -4.15e-06,
+     "run_2008": 0.00178919,
+     "run_2020": -0.00322627,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.00149075
+    },
+    "inflation": {
+     "exits_outside": 2,
+     "average_exit_outside": 0.0,
+     "gained_outside": 0,
+     "a_year_outside": 0.0,
+     "run_2008": 0.00310647,
+     "run_2020": -0.00641368,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.00330721
+    },
+    "credit": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.0004189,
+     "gained_outside": 0,
+     "a_year_outside": -6.472e-05,
+     "run_2008": 0.00286494,
+     "run_2020": 0.01077118,
+     "pays_with_one_run_every_years": 105.34150744,
+     "all_exits": 0.01279831
+    },
+    "commodities": {
+     "exits_outside": 2,
+     "average_exit_outside": -7.809e-05,
+     "gained_outside": 0,
+     "a_year_outside": -1.207e-05,
+     "run_2008": 0.00045474,
+     "run_2020": 0.0007351,
+     "pays_with_one_run_every_years": 49.30914813,
+     "all_exits": 0.00103366
+    },
+    "credit_tips": {
+     "exits_outside": 2,
+     "average_exit_outside": -0.0004189,
+     "gained_outside": 0,
+     "a_year_outside": -6.472e-05,
+     "run_2008": 0.00597142,
+     "run_2020": 0.0043575,
+     "pays_with_one_run_every_years": 79.79272207,
+     "all_exits": 0.0094911
+    }
+   },
+   "exits": [
+    {
+     "on": "2008-09-16",
+     "back": "2008-11-10",
+     "known": true,
+     "sessions": 39,
+     "cost": 0.00235156,
+     "kind": "in time",
+     "behind": -0.11014245,
+     "fell": -0.15645714,
+     "rose": 0.02847488,
+     "to_low": 29,
+     "paid": {
+      "whole": 0.1300858,
+      "stocks": 0.02136238,
+      "treasuries": 0.00529532,
+      "inflation": 0.04346869,
+      "credit": 0.04247687,
+      "commodities": 0.01748254,
+      "credit_tips": 0.08594556
+     },
+     "readings": {
+      "protection": 1.0,
+      "dollars": 0.98840603,
+      "credit": 0.99859908,
+      "fund_liquidity": 0.53031343,
+      "safe_assets": 0.62123692
+     }
+    },
+    {
+     "on": "2013-06-21",
+     "back": "2013-07-09",
+     "known": false,
+     "sessions": 11,
+     "cost": 0.00439899,
+     "kind": "false",
+     "behind": -0.18685835,
+     "fell": 0.0,
+     "rose": 0.04011322,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.0445122,
+      "stocks": -0.00996221,
+      "treasuries": -0.00631039,
+      "inflation": -0.01073214,
+      "credit": -0.01162715,
+      "commodities": -0.00588031,
+      "credit_tips": -0.0223593
+     },
+     "readings": {
+      "protection": 0.85089606,
+      "dollars": 0.69744128,
+      "credit": 0.84076228,
+      "fund_liquidity": 0.85102168,
+      "safe_assets": 0.92182701
+     }
+    },
+    {
+     "on": "2015-12-21",
+     "back": "2015-12-28",
+     "known": false,
+     "sessions": 4,
+     "cost": 0.00435184,
+     "kind": "false",
+     "behind": -0.07708563,
+     "fell": 0.0,
+     "rose": 0.00881091,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.01316275,
+      "stocks": -0.00419945,
+      "treasuries": 0.00052566,
+      "inflation": -0.00306911,
+      "credit": -0.00451208,
+      "commodities": -0.00190777,
+      "credit_tips": -0.00758119
+     },
+     "readings": {
+      "protection": 0.79160494,
+      "dollars": 0.92310333,
+      "credit": 0.90729366,
+      "fund_liquidity": 0.61515976,
+      "safe_assets": 0.77358632
+     }
+    },
+    {
+     "on": "2020-03-10",
+     "back": "2020-04-03",
+     "known": true,
+     "sessions": 18,
+     "cost": 0.00208363,
+     "kind": "in time",
+     "behind": -0.11454568,
+     "fell": -0.12077135,
+     "rose": 0.06878855,
+     "to_low": 6,
+     "paid": {
+      "whole": 0.05820686,
+      "stocks": 0.01393689,
+      "treasuries": -0.00199833,
+      "inflation": 0.00103683,
+      "credit": 0.02541745,
+      "commodities": 0.019814,
+      "credit_tips": 0.02645429
+     },
+     "readings": {
+      "protection": 0.99384117,
+      "dollars": 0.70735061,
+      "credit": 0.99707827,
+      "fund_liquidity": 0.88313047,
+      "safe_assets": 0.5989977
+     }
+    }
+   ]
+  },
+  "vix": {
+   "mix": {
+    "whole": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.01080597,
+     "gained_outside": 6,
+     "a_year_outside": -0.02420907,
+     "run_2008": 0.10445602,
+     "run_2020": 0.11049026,
+     "pays_with_one_run_every_years": 4.43937457,
+     "all_exits": -0.09842671
+    },
+    "stocks": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00181184,
+     "gained_outside": 9,
+     "a_year_outside": -0.00405914,
+     "run_2008": 0.01504849,
+     "run_2020": 0.02925445,
+     "pays_with_one_run_every_years": 5.45718745,
+     "all_exits": -0.00824033
+    },
+    "treasuries": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00354589,
+     "gained_outside": 11,
+     "a_year_outside": -0.00794401,
+     "run_2008": -0.01129334,
+     "run_2020": -0.03550064,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.14962473
+    },
+    "inflation": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00203313,
+     "gained_outside": 11,
+     "a_year_outside": -0.00455491,
+     "run_2008": 0.04311438,
+     "run_2020": 0.01063357,
+     "pays_with_one_run_every_years": 5.89999833,
+     "all_exits": -0.00521286
+    },
+    "credit": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00278456,
+     "gained_outside": 7,
+     "a_year_outside": -0.00623836,
+     "run_2008": 0.04331786,
+     "run_2020": 0.05246242,
+     "pays_with_one_run_every_years": 7.67671826,
+     "all_exits": 0.01502816
+    },
+    "commodities": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00063055,
+     "gained_outside": 13,
+     "a_year_outside": -0.00141266,
+     "run_2008": 0.01426862,
+     "run_2020": 0.05364046,
+     "pays_with_one_run_every_years": 24.03597161,
+     "all_exits": 0.04962304
+    },
+    "credit_tips": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00481769,
+     "gained_outside": 9,
+     "a_year_outside": -0.01079327,
+     "run_2008": 0.08643224,
+     "run_2020": 0.06309599,
+     "pays_with_one_run_every_years": 6.92691769,
+     "all_exits": 0.0098153
+    }
+   },
+   "mix_after_plain_cost": {
+    "whole": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00775711,
+     "gained_outside": 8,
+     "a_year_outside": -0.01737859,
+     "run_2008": 0.10621536,
+     "run_2020": 0.11296147,
+     "pays_with_one_run_every_years": 6.3059436,
+     "all_exits": -0.00577938
+    },
+    "stocks": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00164017,
+     "gained_outside": 9,
+     "a_year_outside": -0.00367455,
+     "run_2008": 0.0151515,
+     "run_2020": 0.02939207,
+     "pays_with_one_run_every_years": 6.06109356,
+     "all_exits": -0.00302143
+    },
+    "treasuries": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00220252,
+     "gained_outside": 13,
+     "a_year_outside": -0.00493441,
+     "run_2008": -0.01061907,
+     "run_2020": -0.03455842,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.10905063
+    },
+    "inflation": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00147428,
+     "gained_outside": 11,
+     "a_year_outside": -0.00330289,
+     "run_2008": 0.04344323,
+     "run_2020": 0.01108679,
+     "pays_with_one_run_every_years": 8.25490347,
+     "all_exits": 0.01177599
+    },
+    "credit": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00217987,
+     "gained_outside": 8,
+     "a_year_outside": -0.00488366,
+     "run_2008": 0.04380125,
+     "run_2020": 0.05303951,
+     "pays_with_one_run_every_years": 9.91477733,
+     "all_exits": 0.03362452
+    },
+    "commodities": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00026027,
+     "gained_outside": 13,
+     "a_year_outside": -0.00058309,
+     "run_2008": 0.01443847,
+     "run_2020": 0.05400152,
+     "pays_with_one_run_every_years": 58.68703388,
+     "all_exits": 0.06089217
+    },
+    "credit_tips": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00365415,
+     "gained_outside": 10,
+     "a_year_outside": -0.00818654,
+     "run_2008": 0.08724447,
+     "run_2020": 0.0641263,
+     "pays_with_one_run_every_years": 9.24509613,
+     "all_exits": 0.04540051
+    }
+   },
+   "core": {
+    "whole": {
+     "exits_outside": 19,
+     "average_exit_outside": -0.00294943,
+     "gained_outside": 3,
+     "a_year_outside": -0.00586944,
+     "run_2008": null,
+     "run_2020": 0.02819035,
+     "pays_with_one_run_every_years": 4.80290269,
+     "all_exits": -0.02784883
+    },
+    "stocks": {
+     "exits_outside": 19,
+     "average_exit_outside": -0.00086186,
+     "gained_outside": 6,
+     "a_year_outside": -0.00171513,
+     "run_2008": null,
+     "run_2020": 0.00760594,
+     "pays_with_one_run_every_years": 4.43460949,
+     "all_exits": -0.00876949
+    },
+    "treasuries": {
+     "exits_outside": 19,
+     "average_exit_outside": -0.00062591,
+     "gained_outside": 7,
+     "a_year_outside": -0.00124557,
+     "run_2008": null,
+     "run_2020": -0.01017474,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.022067
+    },
+    "inflation": {
+     "exits_outside": 19,
+     "average_exit_outside": -0.00052415,
+     "gained_outside": 7,
+     "a_year_outside": -0.00104306,
+     "run_2008": null,
+     "run_2020": -0.00217538,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.01213415
+    },
+    "credit": {
+     "exits_outside": 19,
+     "average_exit_outside": -0.00088173,
+     "gained_outside": 4,
+     "a_year_outside": -0.00175466,
+     "run_2008": null,
+     "run_2020": 0.01923241,
+     "pays_with_one_run_every_years": 10.96074323,
+     "all_exits": 0.00247956
+    },
+    "commodities": {
+     "exits_outside": 19,
+     "average_exit_outside": -5.578e-05,
+     "gained_outside": 9,
+     "a_year_outside": -0.00011101,
+     "run_2008": null,
+     "run_2020": 0.01370212,
+     "pays_with_one_run_every_years": 123.43186634,
+     "all_exits": 0.01264224
+    },
+    "credit_tips": {
+     "exits_outside": 19,
+     "average_exit_outside": -0.00140587,
+     "gained_outside": 4,
+     "a_year_outside": -0.00279773,
+     "run_2008": null,
+     "run_2020": 0.01705703,
+     "pays_with_one_run_every_years": 6.09674879,
+     "all_exits": -0.00965459
+    }
+   },
+   "trend": {
+    "whole": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00130353,
+     "gained_outside": 10,
+     "a_year_outside": -0.00292036,
+     "run_2008": 0.00439554,
+     "run_2020": 0.00502517,
+     "pays_with_one_run_every_years": 1.61293623,
+     "all_exits": -0.02838173
+    },
+    "stocks": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.0002823,
+     "gained_outside": 9,
+     "a_year_outside": -0.00063245,
+     "run_2008": 3.67e-06,
+     "run_2020": 0.00055762,
+     "pays_with_one_run_every_years": 0.44374508,
+     "all_exits": -0.00762545
+    },
+    "treasuries": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00064286,
+     "gained_outside": 11,
+     "a_year_outside": -0.00144024,
+     "run_2008": -0.00341167,
+     "run_2020": -0.01218119,
+     "pays_with_one_run_every_years": 0.0,
+     "all_exits": -0.03423593
+    },
+    "inflation": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00029231,
+     "gained_outside": 10,
+     "a_year_outside": -0.00065488,
+     "run_2008": 0.00460343,
+     "run_2020": -0.001116,
+     "pays_with_one_run_every_years": 2.6626508,
+     "all_exits": -0.00498962
+    },
+    "credit": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00020307,
+     "gained_outside": 7,
+     "a_year_outside": -0.00045494,
+     "run_2008": 0.00272567,
+     "run_2020": 0.01700852,
+     "pays_with_one_run_every_years": 21.68872517,
+     "all_exits": 0.01384523
+    },
+    "commodities": {
+     "exits_outside": 29,
+     "average_exit_outside": 0.00011701,
+     "gained_outside": 8,
+     "a_year_outside": 0.00026215,
+     "run_2008": 0.00047443,
+     "run_2020": 0.00075622,
+     "pays_with_one_run_every_years": null,
+     "all_exits": 0.00462404
+    },
+    "credit_tips": {
+     "exits_outside": 29,
+     "average_exit_outside": -0.00049538,
+     "gained_outside": 8,
+     "a_year_outside": -0.00110982,
+     "run_2008": 0.0073291,
+     "run_2020": 0.01589252,
+     "pays_with_one_run_every_years": 10.46187783,
+     "all_exits": 0.00885561
+    }
+   },
+   "exits": [
+    {
+     "on": "2008-07-07",
+     "back": "2008-07-28",
+     "known": false,
+     "sessions": 15,
+     "cost": 0.00321951,
+     "kind": "false",
+     "behind": -0.05011774,
+     "fell": -0.02001438,
+     "rose": 0.00013252,
+     "to_low": 13,
+     "paid": {
+      "whole": 0.01666501,
+      "stocks": -0.00042825,
+      "treasuries": 0.00343668,
+      "inflation": 0.00642078,
+      "credit": -0.00046207,
+      "commodities": 0.00769787,
+      "credit_tips": 0.0059587
+     },
+     "readings": {
+      "protection": 0.84246575,
+      "dollars": 0.56372507,
+      "credit": 0.96607331,
+      "fund_liquidity": 0.56518523,
+      "safe_assets": 0.23437891
+     }
+    },
+    {
+     "on": "2008-09-15",
+     "back": "2009-01-05",
+     "known": true,
+     "sessions": 77,
+     "cost": 0.00263902,
+     "kind": "in time",
+     "behind": -0.0705934,
+     "fell": -0.17718447,
+     "rose": 0.08518244,
+     "to_low": 30,
+     "paid": {
+      "whole": 0.10445602,
+      "stocks": 0.01504849,
+      "treasuries": -0.01129334,
+      "inflation": 0.04311438,
+      "credit": 0.04331786,
+      "commodities": 0.01426862,
+      "credit_tips": 0.08643224
+     },
+     "readings": {
+      "protection": 0.86153846,
+      "dollars": 0.96546019,
+      "credit": 0.96566089,
+      "fund_liquidity": 0.4968002,
+      "safe_assets": 0.61675656
+     }
+    },
+    {
+     "on": "2009-02-03",
+     "back": "2009-04-07",
+     "known": false,
+     "sessions": 44,
+     "cost": 0.00191818,
+     "kind": "false",
+     "behind": -0.03117214,
+     "fell": -0.04452097,
+     "rose": 0.05355616,
+     "to_low": 23,
+     "paid": {
+      "whole": -0.00856899,
+      "stocks": -0.00261084,
+      "treasuries": -0.00494807,
+      "inflation": -0.00835357,
+      "credit": 0.00623211,
+      "commodities": 0.00111137,
+      "credit_tips": -0.00212146
+     },
+     "readings": {
+      "protection": 0.73972603,
+      "dollars": 0.58676821,
+      "credit": 0.015249,
+      "fund_liquidity": 0.40763659,
+      "safe_assets": 0.4009775
+     }
+    },
+    {
+     "on": "2009-11-03",
+     "back": "2009-11-10",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00345335,
+     "kind": "false",
+     "behind": -0.02033074,
+     "fell": 0.0,
+     "rose": 0.02481508,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.02826843,
+      "stocks": -0.0063618,
+      "treasuries": -0.00475748,
+      "inflation": -0.00944094,
+      "credit": -0.00736009,
+      "commodities": -0.00034812,
+      "credit_tips": -0.01680103
+     },
+     "readings": {
+      "protection": 0.79875519,
+      "dollars": 0.72142653,
+      "credit": 0.49446094,
+      "fund_liquidity": 0.51357913,
+      "safe_assets": 0.64471604
+     }
+    },
+    {
+     "on": "2010-01-26",
+     "back": "2010-02-02",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00374756,
+     "kind": "false",
+     "behind": -0.02205807,
+     "fell": -0.00830855,
+     "rose": 0.00661322,
+     "to_low": 2,
+     "paid": {
+      "whole": -0.00199729,
+      "stocks": -0.00126306,
+      "treasuries": 0.00053065,
+      "inflation": -0.001127,
+      "credit": 0.00198031,
+      "commodities": -0.00211819,
+      "credit_tips": 0.00085331
+     },
+     "readings": {
+      "protection": 0.74349442,
+      "dollars": 0.65854845,
+      "credit": 0.88280487,
+      "fund_liquidity": 0.45967187,
+      "safe_assets": 0.66461476
+     }
+    },
+    {
+     "on": "2010-02-08",
+     "back": "2010-02-17",
+     "known": false,
+     "sessions": 6,
+     "cost": 0.003739,
+     "kind": "false",
+     "behind": -0.04633712,
+     "fell": -0.01052709,
+     "rose": 0.01791963,
+     "to_low": 2,
+     "paid": {
+      "whole": -0.0109429,
+      "stocks": -0.00535094,
+      "treasuries": 0.00320952,
+      "inflation": 0.00315365,
+      "credit": -0.00429533,
+      "commodities": -0.0076598,
+      "credit_tips": -0.00114168
+     },
+     "readings": {
+      "protection": 0.72394881,
+      "dollars": 0.67757912,
+      "credit": 0.89981754,
+      "fund_liquidity": 0.61034007,
+      "safe_assets": 0.72240835
+     }
+    },
+    {
+     "on": "2010-05-10",
+     "back": "2010-06-16",
+     "known": false,
+     "sessions": 26,
+     "cost": 0.00384052,
+     "kind": "false",
+     "behind": -0.02532523,
+     "fell": -0.02800256,
+     "rose": 0.04190464,
+     "to_low": 10,
+     "paid": {
+      "whole": -0.01656916,
+      "stocks": 0.0041259,
+      "treasuries": -0.01355688,
+      "inflation": -0.00373198,
+      "credit": -0.00403677,
+      "commodities": 0.00063056,
+      "credit_tips": -0.00776874
+     },
+     "readings": {
+      "protection": 0.93278689,
+      "dollars": 0.78662107,
+      "credit": 0.95576827,
+      "fund_liquidity": 0.73273181,
+      "safe_assets": 0.45384387
+     }
+    },
+    {
+     "on": "2011-03-17",
+     "back": "2011-03-28",
+     "known": false,
+     "sessions": 7,
+     "cost": 0.00407285,
+     "kind": "false",
+     "behind": -0.01296027,
+     "fell": -0.00054701,
+     "rose": 0.0,
+     "to_low": 7,
+     "paid": {
+      "whole": -0.00352584,
+      "stocks": -0.00567438,
+      "treasuries": 0.00404929,
+      "inflation": 0.00536017,
+      "credit": -0.00440325,
+      "commodities": -0.00285767,
+      "credit_tips": 0.00095692
+     },
+     "readings": {
+      "protection": 0.93341404,
+      "dollars": 0.59694604,
+      "credit": 0.90759167,
+      "fund_liquidity": 0.47183121,
+      "safe_assets": 0.39916867
+     }
+    },
+    {
+     "on": "2011-07-29",
+     "back": "2011-09-21",
+     "known": false,
+     "sessions": 37,
+     "cost": 0.00421504,
+     "kind": "false",
+     "behind": 0.0,
+     "fell": -0.04607577,
+     "rose": 0.02957889,
+     "to_low": 5,
+     "paid": {
+      "whole": 0.01364472,
+      "stocks": 0.03371011,
+      "treasuries": -0.03454136,
+      "inflation": -0.01502152,
+      "credit": 0.02227764,
+      "commodities": 0.00721985,
+      "credit_tips": 0.00725612
+     },
+     "readings": {
+      "protection": 0.88574538,
+      "dollars": 0.31220556,
+      "credit": 0.43685508,
+      "fund_liquidity": 0.5509665,
+      "safe_assets": 0.15688429
+     }
+    },
+    {
+     "on": "2011-09-23",
+     "back": "2011-10-12",
+     "known": false,
+     "sessions": 13,
+     "cost": 0.00371848,
+     "kind": "false",
+     "behind": -0.04685219,
+     "fell": -0.00700282,
+     "rose": 0.01708314,
+     "to_low": 6,
+     "paid": {
+      "whole": -0.01367917,
+      "stocks": -0.00583568,
+      "treasuries": 0.00397078,
+      "inflation": 0.00211522,
+      "credit": -0.00573759,
+      "commodities": -0.0081919,
+      "credit_tips": -0.00362237
+     },
+     "readings": {
+      "protection": 0.90709812,
+      "dollars": 0.77311887,
+      "credit": 0.85939554,
+      "fund_liquidity": 0.38600094,
+      "safe_assets": 0.61906493
+     }
+    },
+    {
+     "on": "2011-10-21",
+     "back": "2011-10-28",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00404944,
+     "kind": "false",
+     "behind": -0.0337763,
+     "fell": 0.0,
+     "rose": 0.01871087,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.02276031,
+      "stocks": -0.00255779,
+      "treasuries": -0.0030753,
+      "inflation": -0.00487143,
+      "credit": -0.00797184,
+      "commodities": -0.00428395,
+      "credit_tips": -0.01284327
+     },
+     "readings": {
+      "protection": 0.82617587,
+      "dollars": 0.3174915,
+      "credit": 0.05267143,
+      "fund_liquidity": 0.30970433,
+      "safe_assets": 0.42681592
+     }
+    },
+    {
+     "on": "2013-10-09",
+     "back": "2013-10-23",
+     "known": false,
+     "sessions": 10,
+     "cost": 0.00394368,
+     "kind": "false",
+     "behind": -0.01257768,
+     "fell": 0.0,
+     "rose": 0.02913823,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.03308191,
+      "stocks": -0.00885048,
+      "treasuries": -0.01023536,
+      "inflation": -0.00478937,
+      "credit": -0.01044333,
+      "commodities": 0.00123662,
+      "credit_tips": -0.0152327
+     },
+     "readings": {
+      "protection": 0.8946295,
+      "dollars": 0.42542793,
+      "credit": 0.5656837,
+      "fund_liquidity": 0.20609816,
+      "safe_assets": 0.59491376
+     }
+    },
+    {
+     "on": "2014-01-28",
+     "back": "2014-02-13",
+     "known": false,
+     "sessions": 12,
+     "cost": 0.00549513,
+     "kind": "false",
+     "behind": -0.01891694,
+     "fell": 0.0,
+     "rose": 0.031412,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.03690713,
+      "stocks": -0.00449714,
+      "treasuries": -0.00367257,
+      "inflation": -0.00142939,
+      "credit": -0.00872104,
+      "commodities": -0.018587,
+      "credit_tips": -0.01015043
+     },
+     "readings": {
+      "protection": 0.88486417,
+      "dollars": 0.66558909,
+      "credit": 0.75316977,
+      "fund_liquidity": 0.51360924,
+      "safe_assets": 0.53361215
+     }
+    },
+    {
+     "on": "2014-08-04",
+     "back": "2014-08-11",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00633162,
+     "kind": "false",
+     "behind": -0.03673751,
+     "fell": 0.0,
+     "rose": 0.01327073,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.01960235,
+      "stocks": -0.00043109,
+      "treasuries": -0.00715023,
+      "inflation": -0.00519651,
+      "credit": -0.00773714,
+      "commodities": 0.00091263,
+      "credit_tips": -0.01293366
+     },
+     "readings": {
+      "protection": 0.8902148,
+      "dollars": 0.63227972,
+      "credit": 0.72966269,
+      "fund_liquidity": 0.66680169,
+      "safe_assets": 0.44214815
+     }
+    },
+    {
+     "on": "2014-10-13",
+     "back": "2014-10-27",
+     "known": false,
+     "sessions": 10,
+     "cost": 0.00501371,
+     "kind": "false",
+     "behind": -0.06934053,
+     "fell": -0.00167031,
+     "rose": 0.00517046,
+     "to_low": 2,
+     "paid": {
+      "whole": -0.00850522,
+      "stocks": -0.00930838,
+      "treasuries": -0.00014931,
+      "inflation": 0.00451903,
+      "credit": -0.00880909,
+      "commodities": 0.00524253,
+      "credit_tips": -0.00429005
+     },
+     "readings": {
+      "protection": 0.95304348,
+      "dollars": 0.55221624,
+      "credit": 0.87869344,
+      "fund_liquidity": 0.66150247,
+      "safe_assets": 0.27600473
+     }
+    },
+    {
+     "on": "2015-01-16",
+     "back": "2015-01-26",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00480951,
+     "kind": "false",
+     "behind": -0.02497145,
+     "fell": 0.0,
+     "rose": 0.00780497,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.01261448,
+      "stocks": -0.00354027,
+      "treasuries": -0.00372198,
+      "inflation": -0.00417845,
+      "credit": -0.00466127,
+      "commodities": 0.00348749,
+      "credit_tips": -0.00883971
+     },
+     "readings": {
+      "protection": 0.88442211,
+      "dollars": 0.77739418,
+      "credit": 0.89834449,
+      "fund_liquidity": 0.71559051,
+      "safe_assets": 0.18651646
+     }
+    },
+    {
+     "on": "2015-07-10",
+     "back": "2015-07-17",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00446561,
+     "kind": "false",
+     "behind": -0.05092596,
+     "fell": -0.00274885,
+     "rose": 0.0,
+     "to_low": 5,
+     "paid": {
+      "whole": -0.00171676,
+      "stocks": -0.00290201,
+      "treasuries": -0.00403217,
+      "inflation": -0.00191385,
+      "credit": -0.00098015,
+      "commodities": 0.00811143,
+      "credit_tips": -0.002894
+     },
+     "readings": {
+      "protection": 0.88330717,
+      "dollars": 0.61580211,
+      "credit": 0.72477473,
+      "fund_liquidity": 0.63704322,
+      "safe_assets": 0.54522922
+     }
+    },
+    {
+     "on": "2015-08-24",
+     "back": "2015-09-10",
+     "known": false,
+     "sessions": 12,
+     "cost": 0.0049992,
+     "kind": "false",
+     "behind": -0.10676096,
+     "fell": -0.02047098,
+     "rose": 0.02402708,
+     "to_low": 1,
+     "paid": {
+      "whole": -0.00806343,
+      "stocks": 0.0010165,
+      "treasuries": 0.00224017,
+      "inflation": 0.00136012,
+      "credit": -0.01075718,
+      "commodities": -0.00192304,
+      "credit_tips": -0.00939707
+     },
+     "readings": {
+      "protection": 0.98764161,
+      "dollars": 0.72075882,
+      "credit": 0.96249655,
+      "fund_liquidity": 0.48751772,
+      "safe_assets": 0.57420918
+     }
+    },
+    {
+     "on": "2015-09-30",
+     "back": "2015-10-07",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00437459,
+     "kind": "false",
+     "behind": -0.08109355,
+     "fell": 0.0,
+     "rose": 0.03009253,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.03446712,
+      "stocks": -0.0077642,
+      "treasuries": -0.00072165,
+      "inflation": -0.00438636,
+      "credit": -0.01344386,
+      "commodities": -0.00815105,
+      "credit_tips": -0.01783022
+     },
+     "readings": {
+      "protection": 0.91869919,
+      "dollars": 0.76019364,
+      "credit": 0.91615564,
+      "fund_liquidity": 0.51755046,
+      "safe_assets": 0.58766077
+     }
+    },
+    {
+     "on": "2016-01-11",
+     "back": "2016-01-26",
+     "known": false,
+     "sessions": 10,
+     "cost": 0.00477091,
+     "kind": "false",
+     "behind": -0.09485921,
+     "fell": -0.01538555,
+     "rose": 0.02032353,
+     "to_low": 6,
+     "paid": {
+      "whole": -0.0093962,
+      "stocks": 0.00483155,
+      "treasuries": -0.01092634,
+      "inflation": -0.00367517,
+      "credit": 0.00496053,
+      "commodities": -0.00458678,
+      "credit_tips": 0.00128536
+     },
+     "readings": {
+      "protection": 0.91756624,
+      "dollars": 0.70543803,
+      "credit": 0.82629795,
+      "fund_liquidity": 0.48825966,
+      "safe_assets": 0.39656487
+     }
+    },
+    {
+     "on": "2016-06-28",
+     "back": "2016-07-06",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00440789,
+     "kind": "false",
+     "behind": 0.0,
+     "fell": 0.0,
+     "rose": 0.03048487,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.03489276,
+      "stocks": -0.00275649,
+      "treasuries": -0.00569881,
+      "inflation": -0.009954,
+      "credit": -0.01285869,
+      "commodities": -0.00362477,
+      "credit_tips": -0.02281268
+     },
+     "readings": {
+      "protection": 0.88352668,
+      "dollars": 0.80554402,
+      "credit": 0.71716079,
+      "fund_liquidity": 0.59691103,
+      "safe_assets": 0.37651542
+     }
+    },
+    {
+     "on": "2016-11-04",
+     "back": "2016-11-16",
+     "known": false,
+     "sessions": 8,
+     "cost": 0.00402539,
+     "kind": "false",
+     "behind": -0.03954531,
+     "fell": -0.05298486,
+     "rose": 0.0089431,
+     "to_low": 5,
+     "paid": {
+      "whole": 0.04049021,
+      "stocks": -0.00429771,
+      "treasuries": 0.01640407,
+      "inflation": 0.00939753,
+      "credit": 0.01335048,
+      "commodities": 0.00563584,
+      "credit_tips": 0.02274801
+     },
+     "readings": {
+      "protection": 0.960374,
+      "dollars": 0.4728736,
+      "credit": 0.8751776,
+      "fund_liquidity": 0.40879644,
+      "safe_assets": 0.61805889
+     }
+    },
+    {
+     "on": "2017-04-17",
+     "back": "2017-04-24",
+     "known": false,
+     "sessions": 5,
+     "cost": 0.00426167,
+     "kind": "false",
+     "behind": -0.00026824,
+     "fell": -0.00651498,
+     "rose": 0.0,
+     "to_low": 5,
+     "paid": {
+      "whole": 0.00225332,
+      "stocks": -0.0098014,
+      "treasuries": 0.00215964,
+      "inflation": 0.00204214,
+      "credit": -0.00188462,
+      "commodities": 0.00973755,
+      "credit_tips": 0.00015752
+     },
+     "readings": {
+      "protection": 0.9049236,
+      "dollars": 0.40386893,
+      "credit": 0.72342642,
+      "fund_liquidity": 0.45568729,
+      "safe_assets": 0.24280187
+     }
+    },
+    {
+     "on": "2018-02-06",
+     "back": "2018-02-28",
+     "known": false,
+     "sessions": 15,
+     "cost": 0.00561927,
+     "kind": "late",
+     "behind": -0.06296574,
+     "fell": -0.03942033,
+     "rose": 0.0137814,
+     "to_low": 5,
+     "paid": {
+      "whole": 0.02056293,
+      "stocks": 6.47e-06,
+      "treasuries": 0.00320406,
+      "inflation": 0.00414895,
+      "credit": 0.01064354,
+      "commodities": 0.00255992,
+      "credit_tips": 0.01479249
+     },
+     "readings": {
+      "protection": 0.99609375,
+      "dollars": 0.2402061,
+      "credit": 0.58355814,
+      "fund_liquidity": 0.71521254,
+      "safe_assets": 0.79857782
+     }
+    },
+    {
+     "on": "2018-03-26",
+     "back": "2018-04-18",
+     "known": false,
+     "sessions": 16,
+     "cost": 0.00528254,
+     "kind": "false",
+     "behind": -0.08249681,
+     "fell": 0.0,
+     "rose": 0.01436576,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.0196483,
+      "stocks": -0.00274945,
+      "treasuries": 0.00235876,
+      "inflation": -0.00558298,
+      "credit": -0.00382815,
+      "commodities": -0.00984649,
+      "credit_tips": -0.00941112
+     },
+     "readings": {
+      "protection": 0.96914771,
+      "dollars": 0.67489151,
+      "credit": 0.82997633,
+      "fund_liquidity": 0.48334308,
+      "safe_assets": 0.55468423
+     }
+    },
+    {
+     "on": "2018-10-12",
+     "back": "2018-11-29",
+     "known": false,
+     "sessions": 33,
+     "cost": 0.00598423,
+     "kind": "false",
+     "behind": -0.08982048,
+     "fell": -0.0584319,
+     "rose": 0.01635643,
+     "to_low": 31,
+     "paid": {
+      "whole": 0.03704698,
+      "stocks": 0.0020982,
+      "treasuries": -0.00933893,
+      "inflation": 0.00372899,
+      "credit": 0.01390098,
+      "commodities": 0.02665774,
+      "credit_tips": 0.01762997
+     },
+     "readings": {
+      "protection": 0.98536407,
+      "dollars": 0.42004175,
+      "credit": 0.76154128,
+      "fund_liquidity": 0.68518862,
+      "safe_assets": 0.67286832
+     }
+    },
+    {
+     "on": "2018-12-10",
+     "back": "2019-01-11",
+     "known": false,
+     "sessions": 22,
+     "cost": 0.00529737,
+     "kind": "false",
+     "behind": -0.08344568,
+     "fell": -0.02082527,
+     "rose": 0.05453136,
+     "to_low": 10,
+     "paid": {
+      "whole": -0.03786782,
+      "stocks": 0.00213448,
+      "treasuries": -0.01538599,
+      "inflation": -0.00751204,
+      "credit": -0.01067844,
+      "commodities": -0.00642584,
+      "credit_tips": -0.01819048
+     },
+     "readings": {
+      "protection": 0.93831169,
+      "dollars": 0.48292217,
+      "credit": 0.84108522,
+      "fund_liquidity": 0.66348665,
+      "safe_assets": 0.31382911
+     }
+    },
+    {
+     "on": "2019-05-09",
+     "back": "2019-05-21",
+     "known": false,
+     "sessions": 8,
+     "cost": 0.00529279,
+     "kind": "false",
+     "behind": -0.02805615,
+     "fell": 0.0,
+     "rose": 0.00617021,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.011463,
+      "stocks": 0.00247557,
+      "treasuries": -0.00353356,
+      "inflation": -0.00361999,
+      "credit": -0.00348374,
+      "commodities": -0.00330128,
+      "credit_tips": -0.00710373
+     },
+     "readings": {
+      "protection": 0.93495652,
+      "dollars": 0.41724604,
+      "credit": 0.7458972,
+      "fund_liquidity": 0.63489075,
+      "safe_assets": 0.78777237
+     }
+    },
+    {
+     "on": "2019-08-07",
+     "back": "2019-08-23",
+     "known": false,
+     "sessions": 12,
+     "cost": 0.00407299,
+     "kind": "false",
+     "behind": 0.0,
+     "fell": 0.0,
+     "rose": 0.02561459,
+     "to_low": 0,
+     "paid": {
+      "whole": -0.02968758,
+      "stocks": 0.00226418,
+      "treasuries": -0.01022249,
+      "inflation": -0.00891459,
+      "credit": -0.00759598,
+      "commodities": -0.00521869,
+      "credit_tips": -0.01651057
+     },
+     "readings": {
+      "protection": 0.92236977,
+      "dollars": 0.46433885,
+      "credit": 0.78299266,
+      "fund_liquidity": 0.58708195,
+      "safe_assets": 0.48696394
+     }
+    },
+    {
+     "on": "2020-02-26",
+     "back": "2020-05-01",
+     "known": true,
+     "sessions": 46,
+     "cost": 0.00370682,
+     "kind": "in time",
+     "behind": -0.03833945,
+     "fell": -0.1734848,
+     "rose": 0.07173216,
+     "to_low": 15,
+     "paid": {
+      "whole": 0.11049026,
+      "stocks": 0.02925445,
+      "treasuries": -0.03550064,
+      "inflation": 0.01063357,
+      "credit": 0.05246242,
+      "commodities": 0.05364046,
+      "credit_tips": 0.06309599
+     },
+     "readings": {
+      "protection": 0.9869961,
+      "dollars": 0.73742365,
+      "credit": 0.93188731,
+      "fund_liquidity": 0.42394752,
+      "safe_assets": 0.43687793
+     }
+    },
+    {
+     "on": "2020-10-28",
+     "back": "2020-11-11",
+     "known": false,
+     "sessions": 10,
+     "cost": 0.00820315,
+     "kind": "false",
+     "behind": -0.04543154,
+     "fell": -0.00385106,
+     "rose": 0.03559498,
+     "to_low": 1,
+     "paid": {
+      "whole": -0.03980999,
+      "stocks": -0.01822488,
+      "treasuries": 0.00127409,
+      "inflation": 0.00249176,
+      "credit": -0.0139481,
+      "commodities": -0.01140287,
+      "credit_tips": -0.01145634
+     },
+     "readings": {
+      "protection": 0.91130274,
+      "dollars": 0.39467369,
+      "credit": 0.5752231,
+      "fund_liquidity": 0.43532185,
+      "safe_assets": 0.74329774
+     }
+    }
+   ]
+  }
+ }
+}

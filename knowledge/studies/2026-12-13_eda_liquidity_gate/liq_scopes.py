@@ -144,6 +144,48 @@ def way_of(
     return pd.DataFrame(rows).set_index("on")
 
 
+def class_days(ctx) -> pd.DataFrame:
+    """What each ETF added to the mix from the open of a session to the open of the next, in shares of its value."""
+    b = ctx.bars
+    moves = lk.open_to_open(
+        *(b.panel[k][sq.UNIVERSE] for k in ("ret", "open", "close")), b.cash
+    )
+    weights = sq.mix_weights(b.ex[sq.UNIVERSE], sq.SLEEVES)
+    return (weights.shift(1) * moves).loc[ctx.win[0] :].iloc[:-1]
+
+
+def funds(ctx, falls: list, each: pd.DataFrame) -> dict:
+    """No alarm is used here. Added after the first table, to answer why these four funds. Per squeeze and ETF: its
+    weight in the mix and its volatility over the last 63 sessions on the first squeeze day, how far it then fell to the
+    lowest close of the mix, and what that cost the mix. ``everyday``: its share of the mix's risk and what it earned the
+    mix a year, the two known runs left out."""
+    b, win = ctx.bars, ctx.win
+    ex = b.ex[sq.UNIVERSE]
+    w = sq.mix_weights(ex, sq.SLEEVES).reindex(win)
+    level = sq.growth(ex).reindex(win)
+    wild = (ex.rolling(sq.VOL, min_periods=sq.VOL).std() * np.sqrt(lk.YEAR)).reindex(
+        win
+    )
+    res = {}
+    for f in falls:
+        fell = level.iloc[f.low] / level.iloc[f.first] - 1
+        rows = {
+            "weight": w.iloc[f.first],
+            "volatility": wild.iloc[f.first],
+            "fell": fell,
+            "lost": w.iloc[f.first] * fell,
+        }
+        assert abs(rows["lost"].sum() + f.depth) < 1e-9
+        res[str(win[f.first].date())] = pd.DataFrame(rows).T.to_dict()
+    calm = each[~lk.known_rows(each.index)]
+    whole = calm.sum(axis=1)
+    every = {
+        "share_of_risk": calm.apply(lambda c: c.cov(whole)) / whole.var(),
+        "earned_a_year": calm.mean() * lk.YEAR,
+    }
+    return {"squeezes": res, "everyday": pd.DataFrame(every).T.to_dict()}
+
+
 def measure(ctx) -> dict:
     """Every number of the comparison: the mix at three times the cost and at the cost itself, the recorded books at
     three times, and one row per exit of the mix with the five readings at the alarm."""
@@ -156,7 +198,7 @@ def measure(ctx) -> dict:
     )
     falls = ck.falls(ctx)
     value = (1 + ck.mix_daily(ctx).fillna(0.0)).cumprod()
-    each = (weights["mix"].shift(1) * moves).loc[ctx.win[0] :].iloc[:-1]
+    each = class_days(ctx)
     calm = each[~lk.known_rows(each.index)]  # the mix day by day, the two runs left out
 
     def split(out: pd.Series, book: str, times: float):
@@ -174,6 +216,7 @@ def measure(ctx) -> dict:
             k: float(calm[v].sum(axis=1).cov(calm.sum(axis=1)) / calm.sum(axis=1).var())
             for k, v in SCOPES.items()
         },
+        "funds": funds(ctx, falls, each),
         "rules": {},
     }
     for rule in ("pair", "five", "vix"):
@@ -189,6 +232,8 @@ def measure(ctx) -> dict:
                     "on": str(d.date()),
                     "back": str(whole.loc[d, "back"].date()),
                     "known": bool(whole.loc[d, "known"]),
+                    "sessions": int(whole.loc[d, "sessions"]),
+                    "cost": float(whole.loc[d, "cost"]),
                     **way.loc[d].to_dict(),
                     "paid": paid.loc[d].to_dict(),
                     "readings": ctx.five.loc[d].to_dict(),

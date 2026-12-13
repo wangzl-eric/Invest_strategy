@@ -866,7 +866,40 @@ def test_the_comparison_runs_on_made_up_data_and_adds_up(monkeypatch):
         for x in rule["exits"]:
             p = x["paid"]
             assert p["credit"] + p["inflation"] == pytest.approx(p["credit_tips"])
-            assert (1 + x["fell"]) * (1 + x["rose"]) - 1 <= x["rose"]
+            # fall, way back and cost are the whole payoff
+            missed = (1 + x["fell"]) * (1 + x["rose"]) - 1
+            assert -missed - x["cost"] == pytest.approx(p["whole"])
+    every = pd.DataFrame(res["funds"]["everyday"]).T
+    assert every["share_of_risk"].sum() == pytest.approx(1)
+    for k, v in sq.SLEEVES.items():
+        assert every.loc[v, "share_of_risk"].sum() == pytest.approx(risk[k])
+    falls = checks.falls(ctx)
+    assert len(res["funds"]["squeezes"]) == len(falls)
+    for f, rows in zip(falls, res["funds"]["squeezes"].values()):
+        assert sum(r["lost"] for r in rows.values()) == pytest.approx(-f.depth)
+
+
+def test_the_saved_comparison_matches_the_recorded_looks():
+    """The committed file: the recorded exits, seven scopes that add up, nothing after 2021 and no statistic."""
+    import json
+
+    text = (FOLDER / "data" / "scopes.json").read_text()
+    res = json.loads(text)
+    looks = json.loads((FOLDER / "data" / "looks.json").read_text())["gates"]
+    assert res["data_to"] == "2021-12-31" and "p_value" not in text
+    for rule, e in res["rules"].items():
+        whole, recorded = e["mix"]["whole"], looks[rule]["books"]["mix"]
+        assert whole["average_exit_outside"] == pytest.approx(
+            recorded["mean_payoff_outside"], abs=1e-7
+        )
+        assert whole["a_year_outside"] == pytest.approx(
+            recorded["premium_a_year"], abs=1e-7
+        )
+        assert len(e["exits"]) == len(looks[rule]["alarms"])
+        assert all(x["back"] <= "2021-12-31" for x in e["exits"])
+        for book in ("mix", "mix_after_plain_cost", "core", "trend"):
+            parts = sum(e[book][s]["all_exits"] for s in sq.SLEEVES)
+            assert parts == pytest.approx(e[book]["whole"]["all_exits"], abs=1e-6)
 
 
 # ------------------------------------------------------------------ the page
