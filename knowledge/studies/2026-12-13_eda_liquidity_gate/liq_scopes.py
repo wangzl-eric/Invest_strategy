@@ -1,0 +1,217 @@
+# 2026-12-13: researcher etf-pairs-rv, goal G131 (IDEA-093)
+"""The same alarms, other things protected: every recorded exit split by asset class. Added after the looks.
+
+The owner asked on 2026-12-13 (by voice, passed on by the lead) why IDEA-089 protected four bond funds, and what the same
+alarms would have done for the whole book or for another part of it. This file answers with the exits already on record
+and nothing else: the two looks (ledger rows 57 and 58) and the VIX curve alone, which the plan shows beside every look.
+Same alarms, same days, same yardstick, same cost. No new rule, no threshold, no day after 2021-12-31.
+
+    python liq_scopes.py      # data/scopes.json; records nothing
+
+Written and tested on made-up data, and committed, before any of its numbers was read.
+
+**How an exit is split.** Stepping out pays minus what the mix earned over cash from the next open after the alarm to the
+next open after the buy-back, less the cost. An ETF's part of that is the sum over those days of (value of the mix the
+evening before, 1 at the exit) x (its weight) x (its return over cash), with a minus sign, less its own two trades. The
+parts add up to the recorded payoff exactly, so the five classes are the whole book cut in five, and any other group is
+the sum of its members.
+
+**The ledger.** No new row. The payoffs are those of rows 57 and 58 and of their reference, cut by asset. There is no t,
+no p and no claim about any part. The plan cannot hold this as its third look either: that place belongs to the tree
+model, which failed its controls, and the plan may not change after the first data run. The price is paid later: a spec
+that fixes what it protects because of this table has picked it out of the seven choices shown here and counts all seven.
+
+**How it will be read, written before the numbers.** The four funds were the right part to protect if both hold: (a) they
+carry more of what the two known runs paid than their share of the mix's ordinary risk, and (b) protecting only them pays
+for itself with runs further apart than protecting the whole book does. (a) says where the loss sits, (b) whether these
+alarms avoid it at a better price. I expect (a) to hold, partly by construction, because a squeeze day asks for a wider
+Baa spread, and (b) to come out close to the whole book.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import liq_looks as lk  # noqa: E402
+import liq_rules as sq  # noqa: E402
+
+#: What is protected. The five classes make up the mix; credit with TIPS are the four funds of IDEA-089.
+SCOPES = {
+    "whole": list(sq.UNIVERSE),
+    **{k: list(v) for k, v in sq.SLEEVES.items()},
+    "credit_tips": [*sq.SLEEVES["credit"], *sq.SLEEVES["inflation"]],
+}
+
+
+def exit_parts(
+    out: pd.Series,
+    moves: pd.DataFrame,
+    weights: pd.DataFrame,
+    cost_bp: pd.Series,
+    times: float = lk.HARD,
+) -> pd.DataFrame:
+    """One row per exit, one column per ETF: its part of what stepping out paid. The row sum is ``liq_looks.payoffs``.
+
+    ``moves`` and ``weights`` as in ``liq_looks.held``. Exits of a book that did not exist yet are left out.
+    """
+    days = out.index
+    names = list(weights.columns)
+    book = lk.held(weights, moves).reindex(days).to_numpy(float)
+    each = (weights.shift(1) * moves[names]).reindex(days).fillna(0.0).to_numpy(float)
+    w = weights.reindex(days).fillna(0.0).abs().to_numpy(float)
+    bp = cost_bp.reindex(names).fillna(0.0).to_numpy(float) * times / 1e4
+    rows, dates = [], []
+    for s in sq.spells(out).itertuples():
+        back = s.off if s.off >= 0 else len(days) - 2
+        r = book[s.on + 1 : back + 1]
+        if not len(r) or np.isnan(r).any():
+            continue
+        before = np.concatenate([[1.0], np.cumprod(1 + r)[:-1]])
+        rows.append(-(before @ each[s.on + 1 : back + 1]) - (w[s.on] + w[back]) * bp)
+        dates.append(days[s.on])
+    return pd.DataFrame(rows, columns=names, index=pd.DatetimeIndex(dates, name="on"))
+
+
+def by_scope(parts: pd.DataFrame) -> pd.DataFrame:
+    """What each exit paid on each part of the book, in percent of the whole book."""
+    return pd.DataFrame(
+        {k: parts[[c for c in v if c in parts]].sum(axis=1) for k, v in SCOPES.items()}
+    )
+
+
+def cell(
+    paid: pd.Series, whole: pd.DataFrame, days: pd.DatetimeIndex
+) -> dict[str, float]:
+    """One rule, one scope. Outside the two known runs: the average exit, the exits that gained, the cost a year. Then
+    what each known run paid, and how far apart runs may lie before the gate costs what it saves. ``whole``: the recorded
+    exits (``liq_looks.payoffs``, by date); ``days``: the life of the book."""
+    p = whole.assign(payoff=paid).reset_index()
+    r = lk.insurance(p, days)
+    runs = {
+        f"run_{a[:4]}": (
+            float(p.loc[p["known"] & (p["on"] <= b) & (p["back"] >= a), "payoff"].sum())
+            if days[0] <= pd.Timestamp(a)
+            else None
+        )
+        for a, b in lk.KNOWN
+    }
+    return {
+        "exits_outside": r["alarms_outside"],
+        "average_exit_outside": r["mean_payoff_outside"],
+        "gained_outside": int((p.loc[~p["known"], "payoff"] > 0).sum()),
+        "a_year_outside": r["premium_a_year"],
+        **runs,
+        "pays_with_one_run_every_years": r["break_even_years"],
+        "all_exits": float(paid.sum()),
+    }
+
+
+def way_of(
+    out: pd.Series, falls: list, book: pd.Series, value: pd.Series
+) -> pd.DataFrame:
+    """The path of the book around each exit, before cost. ``behind``: how far it was under its high of the last 63
+    sessions at the exit. ``fell``: how much further it went down while out. ``rose``: from that low to the buy-back.
+    ``to_low``: sessions from the exit to that low. ``value``: the book's value at each close.
+    """
+    days = out.index
+    r = book.reindex(days)
+    under = (value / value.rolling(sq.VOL, min_periods=1).max() - 1).reindex(days)
+    rows = []
+    for a in sq.judge(out, falls).itertuples():
+        back = a.off if a.off >= 0 else len(days) - 2
+        path = (1 + r.iloc[a.on + 1 : back + 1]).cumprod()
+        if not len(path) or path.isna().any():
+            continue
+        low = min(1.0, float(path.min()))
+        rows.append(
+            {
+                "on": days[a.on],
+                "kind": a.kind,
+                "behind": float(under.iloc[a.on]),
+                "fell": low - 1,
+                "rose": float(path.iloc[-1]) / low - 1,
+                "to_low": int(np.argmin(path.to_numpy())) + 1 if low < 1 else 0,
+            }
+        )
+    return pd.DataFrame(rows).set_index("on")
+
+
+def measure(ctx) -> dict:
+    """Every number of the comparison: the mix at three times the cost and at the cost itself, the recorded books at
+    three times, and one row per exit of the mix with the five readings at the alarm."""
+    import checks as ck
+
+    books, weights, cost = lk.read_books(ctx)
+    panel = ctx.bars.panel
+    moves = lk.open_to_open(
+        *(panel[k][sq.UNIVERSE] for k in ("ret", "open", "close")), ctx.bars.cash
+    )
+    falls = ck.falls(ctx)
+    value = (1 + ck.mix_daily(ctx).fillna(0.0)).cumprod()
+    each = (weights["mix"].shift(1) * moves).loc[ctx.win[0] :].iloc[:-1]
+    calm = each[~lk.known_rows(each.index)]  # the mix day by day, the two runs left out
+
+    def split(out: pd.Series, book: str, times: float):
+        whole = lk.payoffs(out, books[book], weights[book], cost, times).set_index("on")
+        parts = exit_parts(out, moves, weights[book], cost, times)
+        off = float((parts.sum(axis=1) - whole["payoff"]).abs().max())
+        assert parts.index.equals(whole.index) and off < 1e-9, (book, off)
+        paid, life = by_scope(parts), books[book].dropna().index
+        return whole, paid, {k: cell(paid[k], whole, life) for k in paid}
+
+    res = {
+        "data_to": str(ctx.win[-1].date()),
+        "scopes": SCOPES,
+        "share_of_ordinary_risk": {
+            k: float(calm[v].sum(axis=1).cov(calm.sum(axis=1)) / calm.sum(axis=1).var())
+            for k, v in SCOPES.items()
+        },
+        "rules": {},
+    }
+    for rule in ("pair", "five", "vix"):
+        out = ctx.gates[rule].astype(bool)
+        whole, paid, mix = split(out, "mix", lk.HARD)
+        way = way_of(out, falls, books["mix"], value)
+        res["rules"][rule] = {
+            "mix": mix,
+            "mix_after_plain_cost": split(out, "mix", 1.0)[2],
+            **{k: split(out, k, lk.HARD)[2] for k in ("core", "trend")},
+            "exits": [
+                {
+                    "on": str(d.date()),
+                    "back": str(whole.loc[d, "back"].date()),
+                    "known": bool(whole.loc[d, "known"]),
+                    **way.loc[d].to_dict(),
+                    "paid": paid.loc[d].to_dict(),
+                    "readings": ctx.five.loc[d].to_dict(),
+                }
+                for d in whole.index
+            ],
+        }
+    return res
+
+
+def main() -> None:
+    import checks as ck
+
+    res = lk.clean(measure(ck.build_context()))
+    recorded = json.loads((HERE / "data" / "looks.json").read_text())["gates"]
+    for rule, entry in res["rules"].items():  # the recorded exits, to the last digit
+        for x, y in zip(entry["exits"], recorded[rule]["alarms"], strict=True):
+            assert (x["on"], x["back"], x["kind"]) == (y["on"], y["back"], y["kind"])
+            assert abs(x["paid"]["whole"] - y["mix_after_3x_cost"]) < 2e-8, x
+    (HERE / "data" / "scopes.json").write_text(json.dumps(res, indent=1) + "\n")
+    for rule, entry in res["rules"].items():
+        print(rule, "\n", pd.DataFrame(entry["mix"]).T.round(4).to_string())
+
+
+if __name__ == "__main__":
+    main()

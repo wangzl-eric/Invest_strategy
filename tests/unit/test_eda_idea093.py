@@ -785,6 +785,90 @@ def test_the_saved_looks_agree_with_the_ledger_file_and_the_split():
                 assert s["kept"] == pytest.approx(-missed[s["on"]], abs=1e-7)
 
 
+# ------------------------------------------------------------------ the same exits, other things protected
+def test_the_scopes_are_the_book_cut_in_five_and_the_four_funds_of_idea_089():
+    import liq_scopes as sc
+
+    five = [c for k in sq.SLEEVES for c in sc.SCOPES[k]]
+    assert sorted(five) == sorted(sc.SCOPES["whole"]) and len(set(five)) == 17
+    assert set(sc.SCOPES["credit_tips"]) == {"LQD", "HYG", "EMB", "TIP"}
+    assert len(sc.SCOPES) == 7  # the number a later spec counts
+
+
+def test_an_exit_is_the_sum_of_its_parts():
+    """Two ETFs, out at the close of row 2, back at the close of row 4: rows 3 and 4 are missed. Each part is the ETF's
+    own return on the value the book had the evening before, less its own two trades."""
+    import liq_looks as lk
+    import liq_scopes as sc
+
+    days = pd.bdate_range("2019-01-01", periods=8)
+    out = pd.Series([0, 0, 1, 1, 0, 0, 0, 0], index=days).astype(bool)
+    w = pd.DataFrame({"SPY": 0.5, "LQD": 2.0}, index=days)
+    moves = pd.DataFrame({"SPY": 0.04, "LQD": -0.01}, index=days)
+    moves.loc[days[4]] = [-0.02, 0.03]
+    cost = pd.Series({"SPY": 2.0, "LQD": 5.0})
+    parts = sc.exit_parts(out, moves, w, cost)
+    # first day +2% and -2%, the book stands still; second day -1% and +6%
+    assert parts["SPY"].iloc[0] == pytest.approx(-(0.02 - 0.01) - 2 * 0.5 * 3 * 2 / 1e4)
+    assert parts["LQD"].iloc[0] == pytest.approx(
+        -(-0.02 + 0.06) - 2 * 2.0 * 3 * 5 / 1e4
+    )
+    whole = lk.payoffs(out, lk.held(w, moves), w, cost)
+    assert parts.sum(axis=1).iloc[0] == pytest.approx(whole["payoff"].iloc[0])
+    paid = sc.by_scope(parts)
+    assert paid["credit_tips"].iloc[0] == paid["credit"].iloc[0] == parts["LQD"].iloc[0]
+
+
+def test_the_path_around_an_exit():
+    import liq_scopes as sc
+
+    days = pd.bdate_range("2012-01-02", periods=40)
+    out = pd.Series(False, index=days)
+    out.iloc[5:11] = out.iloc[25:27] = True
+    book = pd.Series(0.0, index=days)
+    book.iloc[6:10], book.iloc[10:12], book.iloc[26:28] = -0.02, 0.01, 0.01
+    value = pd.Series(1.0, index=days)
+    value.iloc[5] = 0.9  # ten percent under its high at the first exit
+    way = sc.way_of(out, [], book, value)
+    a, b = way.iloc[0], way.iloc[1]
+    assert a["behind"] == pytest.approx(-0.10) and a["to_low"] == 4
+    assert a["fell"] == pytest.approx(0.98**4 - 1)
+    assert a["rose"] == pytest.approx(1.01**2 - 1)
+    assert (b["fell"], b["to_low"]) == (0, 0)  # it only rose
+    assert b["rose"] == pytest.approx(1.01**2 - 1)
+
+
+def test_the_comparison_runs_on_made_up_data_and_adds_up(monkeypatch):
+    import liq_scopes as sc
+
+    checks, ctx = made_up_context(monkeypatch)
+    w = sq.mix_weights(ctx.bars.ex[sq.UNIVERSE], sq.SLEEVES)
+    same = SimpleNamespace(weights=w, excess=None)
+    monkeypatch.setattr(li, "plain_core", lambda: same)
+    monkeypatch.setattr(li, "trend_book", lambda: same)
+    monkeypatch.setitem(sys.modules, "checks", checks)
+    res = sc.measure(ctx)
+    assert set(res["rules"]) == {"pair", "five", "vix"}
+    risk = res["share_of_ordinary_risk"]
+    assert risk["whole"] == pytest.approx(1)
+    assert sum(risk[s] for s in sq.SLEEVES) == pytest.approx(1)
+    for rule in res["rules"].values():
+        assert rule["mix"] == rule["core"] == rule["trend"]
+        for k in (
+            "average_exit_outside",
+            "a_year_outside",
+            "run_2008",
+            "run_2020",
+            "all_exits",
+        ):
+            parts = sum(rule["mix"][s][k] for s in sq.SLEEVES)
+            assert parts == pytest.approx(rule["mix"]["whole"][k])
+        for x in rule["exits"]:
+            p = x["paid"]
+            assert p["credit"] + p["inflation"] == pytest.approx(p["credit_tips"])
+            assert (1 + x["fell"]) * (1 + x["rose"]) - 1 <= x["rose"]
+
+
 # ------------------------------------------------------------------ the page
 def test_days_in_cash_run_from_the_alarm_to_the_buy_back():
     import liq_page as page
