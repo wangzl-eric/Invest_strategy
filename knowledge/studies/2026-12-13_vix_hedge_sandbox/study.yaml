@@ -1,0 +1,33 @@
+id: 2026-12-13_vix_hedge_sandbox
+date: 2026-12-13
+title: "Cut half, or buy VIX, when the VIX curve inverts (training sandbox on IDEA-089)"
+question: "When the VIX closes above the three-month VIX, is it better to cut LQD, HYG, EMB and TIP by half, or to put part of the money (or a small extra position) into VIX futures or VIXY, than to sell everything or do nothing?"
+status: active
+data_cutoff: 2021-12-31
+inputs:
+  - name: yfinance ETF daily bars (LQD, HYG, EMB, TIP, SPY, IEF)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: VIXY and VIXM daily bars
+    dataset: yfinance/bars/vix_etp/1d
+    check: signed-off
+    note: "from 2011-01-04; VXZ is excluded from the sign-off and not read"
+  - name: VIX futures settles (VX1 to VX3)
+    dataset: cboe/futures_chain/vx/1d
+    check: signed-off
+    note: "from 2012-12-19; a settle is used from the next session; values may not be published, so only averages are in this folder"
+  - name: pysystemtrade VIX futures, Friday closes, 2008 to 2010
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+    note: "signed off for weekly and monthly returns only; side evidence, never mixed with the rest"
+  - name: FRED VIXCLS, VXVCLS, DTB3 (point in time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: base book run d8cba4eb (rp_trend_book_v1), saved stages (weights, prices, net returns)
+    source: data/backtest_runs/d8cba4eb, recorded 2026-11-04, read to 2021-12-31
+    check: spot-checked
+    note: "a recorded review run read as saved, not a lake dataset"
+report: null
+ideas: []
+verdict: ""
+next_step: "run the plan's table (plan.md section 4) on data to 2021-12-31 and write the failure review"

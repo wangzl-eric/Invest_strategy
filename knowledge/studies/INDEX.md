@@ -9,6 +9,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
 | [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [Futures returns were dated on the publication day, Friday's on Sunday](2026-12-13_futures_session_dates/) | 2026-12-13 | complete | 2025-09-30 | [README.md](2026-12-13_futures_session_dates/README.md) | — |
+| [Cut half, or buy VIX, when the VIX curve inverts (training sandbox on IDEA-089)](2026-12-13_vix_hedge_sandbox/) | 2026-12-13 | active | 2021-12-31 | — | — |
 | [Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)](2026-12-12_base_book_components/) | 2026-12-12 | complete | 2025-09-30 | [report.md](2026-12-12_base_book_components/report.md) | — |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
@@ -94,6 +95,23 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | CME futures settlements, 23 more roots | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | CME currency futures settlements, 6 roots | lake `databento/futures_chain/cme_fx/1d` | signed-off |
 | ES option implied-volatility features (rv_21, vrp) | lake `features/options/iv_cm/cme_es/1d` | unverified — rv_21 counts 21 rows, not 21 sessions: known issue IV-KI-1, open until the features are rebuilt |
+
+## Cut half, or buy VIX, when the VIX curve inverts (training sandbox on IDEA-089)
+
+`2026-12-13_vix_hedge_sandbox` · active · data to 2021-12-31
+
+- **Question**: When the VIX closes above the three-month VIX, is it better to cut LQD, HYG, EMB and TIP by half, or to put part of the money (or a small extra position) into VIX futures or VIXY, than to sell everything or do nothing?
+- **Verdict**: —
+- **Next step**: run the plan's table (plan.md section 4) on data to 2021-12-31 and write the failure review
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (LQD, HYG, EMB, TIP, SPY, IEF) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| VIXY and VIXM daily bars | lake `yfinance/bars/vix_etp/1d` | signed-off — from 2011-01-04; VXZ is excluded from the sign-off and not read |
+| VIX futures settles (VX1 to VX3) | lake `cboe/futures_chain/vx/1d` | signed-off — from 2012-12-19; a settle is used from the next session; values may not be published, so only averages are in this folder |
+| pysystemtrade VIX futures, Friday closes, 2008 to 2010 | lake `pysystemtrade/futures_chain/pst/native` | signed-off — signed off for weekly and monthly returns only; side evidence, never mixed with the rest |
+| FRED VIXCLS, VXVCLS, DTB3 (point in time) | lake `fred/macro/global/native` | signed-off |
+| base book run d8cba4eb (rp_trend_book_v1), saved stages (weights, prices, net returns) | data/backtest_runs/d8cba4eb, recorded 2026-11-04, read to 2021-12-31 | spot-checked — a recorded review run read as saved, not a lake dataset |
 
 ## Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)
 
