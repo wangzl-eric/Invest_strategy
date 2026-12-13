@@ -24,5 +24,31 @@
     "n_family_specs": 5,
     "n_ledger_specs": 5,
     "n_declared_padding": 0
+  },
+  {
+    "card": "IDEA-092",
+    "look_id": "P7-2",
+    "family": "ts_momentum",
+    "evidence_tier": "novel",
+    "horizon": 1,
+    "question": "does the plain core's own profit from its seven bond ETFs over cash do the same, March 2012 to 2021, horizon 1 sessions, time_series",
+    "scope": "time_series",
+    "pooling": "single",
+    "signal_id": "eda:IDEA-092:P7-2",
+    "spec_hash": "9b35bf5198d3532b7e00cf7f3317ff43e90fc2172666664e1eb718c098a4e9b8",
+    "research_clock": "2021-12-31",
+    "sample": "train",
+    "train_end": "2021-12-31",
+    "ic_mean": -0.030698178141156888,
+    "slope": -0.00021362232417209572,
+    "t": -1.9820990027196526,
+    "n": 2317,
+    "p_value": 0.9762659194218957,
+    "recorded": true,
+    "ledger_id": 56,
+    "bh_adjusted_p": 0.9762659194218957,
+    "n_family_specs": 6,
+    "n_ledger_specs": 6,
+    "n_declared_padding": 0
   }
 ]
