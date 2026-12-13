@@ -1184,6 +1184,23 @@ def review(scopes: dict) -> dict[str, str]:
         "com_earns": pc(earns["commodities"]).lstrip("+"),
         "com_gained": str(pair["commodities"]["gained_outside"]),
         "pair_four_lost": cost(pair["credit_tips"]["average_exit_outside"]),
+        "four_paid_2008": share(
+            pair["credit_tips"]["run_2008"] / pair["whole"]["run_2008"]
+        ),
+        "four_paid_2020": share(
+            pair["credit_tips"]["run_2020"] / pair["whole"]["run_2020"]
+        ),
+    }
+    # what Treasuries earned the mix while the pair was out: the payoff turned round, its cost taken out again
+    once_, thrice = (
+        scopes["rules"]["pair"][b]["treasuries"]
+        for b in ("mix_after_plain_cost", "mix")
+    )
+    free = lambda k: -(1.5 * once_[k] - 0.5 * thrice[k])  # noqa: E731
+    res |= {
+        "bonds_outside": pc(free("average_exit_outside")).lstrip("+"),
+        "bonds_2008": pc(free("run_2008")).lstrip("+"),
+        "bonds_2020": pc(free("run_2020")).lstrip("+"),
     }
     for b in ("core", "trend"):
         c = scopes["rules"]["pair"][b]["credit_tips"]

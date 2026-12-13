@@ -951,6 +951,25 @@ def test_the_viewer_prints_every_recorded_exit_as_the_tables_do():
     text = page.review(scopes)
     assert text["cells"] == text["cells_lose"] == "21"
     assert (text["pair_whole_exit"], text["pair_four_exit"]) == ("−1.49%", "−0.70%")
+    assert (text["four_paid_2008"], text["four_paid_2020"]) == ("101%", "68%")
+    # selling Treasuries in March 2020 paid −2.76% at the cost and −2.85% at three times it: they earned 2.7%
+    assert [text[f"bonds_{k}"] for k in ("outside", "2008", "2020")] == [
+        "0.2%",
+        "1.8%",
+        "2.7%",
+    ]
+
+
+def test_the_record_prints_the_saved_comparison_and_every_exit_of_the_pair():
+    """eda.md carries the two tables as liq_scopes.py writes them from the saved file."""
+    import json
+
+    import liq_scopes as sc
+
+    res = json.loads((FOLDER / "data" / "scopes.json").read_text())
+    record = (FOLDER / "eda.md").read_text()
+    assert sc.markdown(res) in record and sc.markdown_exits(res) in record
+    assert sc.said(-0.00001) == "0.00" and sc.said(-0.0149) == "−1.49"
 
 
 def test_the_page_is_in_chinese():

@@ -1,30 +1,38 @@
 # EDA — IDEA-093 gate the whole base book when everyone needs dollars at once
 
-*2026-12-13 · researcher etf-pairs-rv, goal G131, theme liquidity-gate · all four steps done; my recommendation is
-`close` and the lead decides (section 8) · data of the seen years, 2008 to 2021; from 2022 to 2025-09-30 and from 1993 to
-2007 only the number of squeezes was read · plan: [eda_plan.md](eda_plan.md), committed before any data (2db358b8, changed
-once before the data in 3711ce4f) · interactive page: [report/index.html](report/index.html) (download it to open) · tree
+*2026-12-13 · researcher etf-pairs-rv, goal G131, theme liquidity-gate · all four steps done; scope comparison and
+failure review added the same evening, at the owner's request; my recommendation is `close` and the lead decides
+(section 8) · data of the seen years, 2008 to 2021; from 2022 to 2025-09-30 and from 1993 to 2007 only the number of
+squeezes was read · plan: [eda_plan.md](eda_plan.md), committed before any data (2db358b8, changed
+once before the data in 3711ce4f) · interactive page, in Chinese: [report/index.html](report/index.html) (download it to open) · tree
 model: [eda_ml.md](eda_ml.md), [controls.md](controls.md) · code: [checks.py](checks.py), [liq_rules.py](liq_rules.py),
-[liq_inputs.py](liq_inputs.py), [liq_panels.py](liq_panels.py), [liq_model.py](liq_model.py), [liq_looks.py](liq_looks.py)*
+[liq_inputs.py](liq_inputs.py), [liq_panels.py](liq_panels.py), [liq_model.py](liq_model.py), [liq_looks.py](liq_looks.py), [liq_scopes.py](liq_scopes.py)*
 
 ## Summary
 
 ### Conclusion
 
-**There are too few squeezes to prove any gate: 4 from 2008 to 2021 and 3 from 2022 to 2025.** A final run on those last 3
-would pass 8% of the time for the owner's pair (VIX curve inverted and a strong dollar) if it works as well as I expected
-before I counted. The line is 10%. I advise against that run.
+**Protecting another part of the book does not rescue the gate.** IDEA-089 protected four bond funds and never compared
+them with anything else. Here the recorded alarms are held fixed and only what they protect changes: the whole mix, each
+of its five asset classes, or those four funds. Outside the two known runs (autumn 2008 and March 2020) an exit loses
+money on average under all three rules and for every choice, 21 of 21. The choice changes only how much.
 
-**In the years we have seen, the pair rang falsely most of the time and cost more than it paid.** It stepped out 28 times:
-3 in time, 1 late, 24 false. The three timely exits are autumn 2008 and March 2020, the two runs we knew before the plan.
-The other exits cost the yardstick mix 2.8% a year. A run paid 10.9%. So the pair needs a run every four years to pay for
-itself, and we had two in fourteen.
+**Why those four funds? The data support three of them.** LQD, HYG and EMB took 69% and 52% of the mix's loss in the two
+runs, against 27% of its ordinary risk. TIP lost no more than its share. This reason was found afterwards; nobody had
+checked it when the four were chosen.
 
-**My recommendation is `close`,** by the rule the plan fixed before the data. The lead decides.
+**The link that failed is the last one: after an alarm the market does not keep falling.** Outside the two runs the
+owner's pair (VIX curve inverted and a strong dollar) left 24 times. At the median the mix fell another 0.5%, was at its
+low after two sessions, and had risen 1.7% when the gate came back, ten sessions after it left. There are also too few
+squeezes to prove any gate: 4 from 2008 to 2021 and 3 from 2022 to 2025. A final run on those 3 would pass 8% of the time;
+the line is 10%.
 
-How sure: counts and payoffs are exact for this definition. The verdict on the pair rests on 24 exits outside the two
-known runs. The verdict on the five signs rests on only 2, so read it as "no support", not as "proved useless". The 8%
-rests on my prior that a good gate sees 40% of squeezes in time; at 60% it would be 22%.
+**I recommend `close`, and a next step that needs no alarm:** size the quiet bond funds by what they do in a run. That is
+IDEA-090, whose plan is already written. The lead decides.
+
+How sure: counts and payoffs are exact for this definition. The verdict on the pair rests on 24 exits, the one on the five
+signs on only 2, and the finding about credit on two runs. Two runs show where the loss was, not where the next one will
+be. The 8% rests on my prior that a good gate sees 40% of squeezes in time; at 60% it would be 22%.
 
 ### When each number was made
 
@@ -32,6 +40,7 @@ rests on my prior that a good gate sees 40% of squeezes in time; at 60% it would
 |---|---|---|---|
 | Squeezes, readings, alarms, panels, controls: [eda_results.json](eda_results.json), [panels.json](data/panels.json), [controls.json](data/controls.json) | new analysis | 2026-12-13 | 2021-12-31; counts of squeezes alone for 1993 to 2007 and 2022-01 to 2025-09 |
 | What every alarm paid, and the two recorded statistics: [looks.json](data/looks.json), [p7_looks.json](p7_looks.json) | new analysis, two counted looks (signal ledger rows 57 and 58), run once on the lead's word | 2026-12-13 16:47 SGT | 2021-12-31 |
+| Every recorded exit split by what is protected, what each fund lost, the review case by case: [scopes.json](data/scopes.json) | new analysis of the recorded exits: no new rule, no threshold, no ledger row | 2026-12-13, evening | 2021-12-31 |
 | What a timely exit kept: [looks_split.json](data/looks_split.json) | new analysis, added after the looks to read them | 2026-12-13 | 2021-12-31 |
 | Plain core: the base book without its trend gate, ungated arm of `cond_thresh_disp_gate_track_a_rp` | re-read of a recorded test's saved weights and returns, no new backtest | test of 2026-11-07 | used to 2021-12-31 |
 | Trend book `rp_trend_book_v1`, run `d8cba4eb` | re-read of a recorded run, no new backtest | run of 2026-11-04 | used to 2021-12-31 |
@@ -46,17 +55,169 @@ of slippage, monthly. The 60/40 is reset monthly at 5 bp on what it trades; SPY 
 ### What the rule is
 
 The gate protects the whole book (owner's decision, plan §5.1). The yardstick is a plain stand-in for the book's core:
-five sleeves (stocks, Treasuries, TIPS, credit, commodities) at equal risk, 17 ETFs, sized to 10% volatility.
+five sleeves (stocks, Treasuries, TIPS, credit, commodities) at equal risk, 17 ETFs, calmer funds heavier inside a sleeve,
+sized to 10% volatility.
 
 - **Squeeze day $t$:** over the next ten sessions the mix loses at least 4%, at least four of five sleeves lose, the broad
   dollar rises by at least one ordinary ten-session move, and so does the Baa spread.
 - **The owner's pair:** out when VIX ≥ VIX3M and the dollar's ten-session rise is larger than on 80% of all earlier days.
   **The five signs:** out when the average of five readings reaches 0.80. Both return when the average of their own
   readings falls under 0.50.
+- **VIX alone, for reference (IDEA-089's rule):** out after two closes in a row with VIX above VIX3M, back after five
+  closes below it.
+- **What an exit pays when only the funds $S$ are sold:** $-\sum_{i \in S} \sum_t V_{t-1} w_{i,t} r_{i,t} - c_S$, with
+  $V$ the value of the mix (1 at the exit), $w$ the weight, $r$ the return over cash and $c_S$ the cost of those funds. The
+  five sleeves add up to the whole exactly.
 
 *Intuition:* at 10% volatility an ordinary fortnight moves the book by 2%, so 4% is two of them. The dollar shows that
 cash was wanted; the spread separates a need for cash from a plain rise in yields. Five thermometers that agree are
-rarely all wrong, but they also agree rarely.
+rarely all wrong, but they also agree rarely. An exit is insurance: it pays what the sold funds would have lost, and costs
+what they would have earned.
+
+### Where it failed
+
+The idea was a chain: holders who need dollars (who) sell whatever has a bid (pressure), the signs of it rise together
+(trace), and the whole book goes on falling for about two weeks (returns). The returns link decided the result.
+
+| link | expected | found | result |
+|---|---|---|---|
+| who | funds and margin accounts sell at once | the four bond funds trade 2.5 times their normal volume in a squeeze (1.15 on all days); asset managers cut stock futures but added Treasury futures | half |
+| pressure | bonds that are hard to sell lose more than Treasuries of the same duration | they did in all four squeezes; at the median LQD by 4.7%, HYG 5.2%, EMB 4.7%, TIP 1.6% | holds |
+| trace | signs that are high together mean a squeeze | both known runs were caught in time, neither of the other two squeezes was; 24 of the pair's 28 alarms are false | half |
+| **returns** | **the mix keeps falling after an alarm** | **outside the two runs an exit loses 1.49% on average and 5 of 24 gained** | **failed; this decides it** |
+| proof | unseen years can tell skill from luck | they hold 3 squeezes and all 3 must be caught: 8%, against the line of 10% | failed |
+
+The first three links can all be right and the gate still loses money. It measures that people are afraid now. To earn
+anything it has to know that prices will fall further. The recorded statistic says the same: outside the two runs the mix
+earned 3.6 bp a day over cash while the pair was in and 7.7 bp while it was out, a gap of −4.1 bp with $t$ = −1.08, where
+a useful gate needs a positive one. A $t$ smaller than 2 means the gap may be chance, so the claim is "no sign that it is
+worse after an alarm", not "it is better".
+
+### Why, in the data
+
+**Scope comparison: the same alarms, seven things to protect.** The mix is the yardstick in every cell, and every number
+is a share of the whole mix, so one class alone gives small numbers by itself. What to read is the sign and the last two
+rows of each block. The four funds are exactly the credit and TIPS sleeves of the mix, so that is one column.
+
+| % of the whole mix, after three times the cost | whole mix | four funds: credit + TIPS | stocks | Treasuries | TIPS | credit | commodities |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **VIX and dollar (the owner's pair), 24 exits outside the two runs** |  |  |  |  |  |  |  |
+| average exit | −1.49 | −0.70 | −0.32 | −0.40 | −0.24 | −0.47 | −0.06 |
+| exits that gained | 5 | 5 | 8 | 8 | 7 | 4 | 10 |
+| cost a year | 2.76 | 1.31 | 0.60 | 0.75 | 0.44 | 0.86 | 0.11 |
+| autumn 2008 paid | +14.05 | +14.23 | +0.93 | −2.10 | +4.25 | +9.97 | +1.00 |
+| March 2020 paid | +7.77 | +5.31 | +1.88 | −2.85 | +1.45 | +3.86 | +3.43 |
+| years between runs to break even | 4.0 | 7.5 | 2.4 | never | 6.5 | 8.0 | 20 |
+| all exits added up | −13.9 | +2.6 | −4.9 | −14.6 | 0.0 | +2.6 | +3.0 |
+| **Five signs, 2 exits outside the two runs** |  |  |  |  |  |  |  |
+| average exit | −2.88 | −1.50 | −0.71 | −0.29 | −0.69 | −0.81 | −0.39 |
+| exits that gained | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| cost a year | 0.45 | 0.23 | 0.11 | 0.04 | 0.11 | 0.12 | 0.06 |
+| autumn 2008 paid | +13.01 | +8.59 | +2.14 | +0.53 | +4.35 | +4.25 | +1.75 |
+| March 2020 paid | +5.82 | +2.65 | +1.39 | −0.20 | +0.10 | +2.54 | +1.98 |
+| years between runs to break even | 21 | 24 | 16 | 3.7 | 21 | 27 | 31 |
+| all exits added up | +13.1 | +8.2 | +2.1 | −0.2 | +3.1 | +5.2 | +3.0 |
+| **VIX alone (IDEA-089), 29 exits outside the two runs** |  |  |  |  |  |  |  |
+| average exit | −1.08 | −0.48 | −0.18 | −0.35 | −0.20 | −0.28 | −0.06 |
+| exits that gained | 6 | 9 | 9 | 11 | 11 | 7 | 13 |
+| cost a year | 2.42 | 1.08 | 0.41 | 0.79 | 0.46 | 0.62 | 0.14 |
+| autumn 2008 paid | +10.45 | +8.64 | +1.50 | −1.13 | +4.31 | +4.33 | +1.43 |
+| March 2020 paid | +11.05 | +6.31 | +2.93 | −3.55 | +1.06 | +5.25 | +5.36 |
+| years between runs to break even | 4.4 | 6.9 | 5.5 | never | 5.9 | 7.7 | 24 |
+| all exits added up | −9.8 | +1.0 | −0.8 | −15.0 | −0.5 | +1.5 | +5.0 |
+
+- **No choice makes the ordinary alarms pay.** All 21 averages are negative, also at one time the measured cost.
+- **Narrower is cheaper, mostly because Treasuries are not sold.** Selling only Treasuries on the pair's alarms loses
+  14.6% over all exits, the two runs included, because Treasuries rose in both.
+- **The four funds come out about even in hindsight.** With the pair they need one run every 7.5 years. We had two in
+  13.6 years, one every 6.8, and knew both beforehand. All exits together add 2.6%, about 0.2% a year. On the recorded
+  books the same choice makes −1.9% (plain core, from 2012) and 0.0% (trend book).
+- **The five signs look best and say least.** They rang twice outside the two runs, wrongly both times, and I chose them
+  knowing 2008 and 2020.
+- **The table is not a menu.** A later test that fixes its scope because of it has picked one of seven and counts seven.
+  Selling half instead of all halves every number and flips no sign. A hedge is another instrument; plan §8 leaves it out.
+
+**Why these four funds.** Sizing at equal risk gives most money to what is calm. Before Lehman, EMB moved 3.6% a year and
+SPY 20.3%, so the mix held 14 times as much EMB as SPY. Then EMB fell 34.2% and SPY 26.4%. The fair measure is the fall in
+units of the fund's own yearly volatility before it began:
+
+| first squeeze day to the low | LQD | HYG | EMB | TIP | SPY | EFA | EEM | IEF | GLD | USO |
+|---|---|---|---|---|---|---|---|---|---|---|
+| from 2 September 2008 | 2.0 | 3.6 | 9.5 | 1.4 | 1.3 | 1.7 | 1.4 | 0.1 | 0.3 | 1.0 |
+| from 26 February 2020 | 3.9 | 3.4 | 6.9 | 2.3 | 1.7 | 2.0 | 1.4 | −0.1 | 0.9 | 2.1 |
+
+| share of the mix's | stocks | Treasuries | TIPS | credit | commodities | four funds |
+|---|---|---|---|---|---|---|
+| ordinary risk | 15% | 15% | 23% | 27% | 20% | 49% |
+| loss, autumn 2008 | 13% | −2% | 12% | 69% | 8% | 81% |
+| loss, March 2020 | 15% | −2% | 17% | 52% | 18% | 70% |
+| loss, November 2014 | 17% | −5% | 8% | 49% | 30% | 57% |
+| loss, January 2018 | 33% | 8% | 16% | 29% | 14% | 45% |
+| what it earned a year outside the two runs | 2.0% | 1.3% | 2.5% | 4.0% | 0.1% | 6.5% |
+
+By the reading rule written before the numbers, the four funds as a group pass for the pair and for VIX alone. They carry
+more of what the runs paid than their 49% of ordinary risk (101% and 68% for the pair), and they pay for themselves with
+runs further apart than the whole mix (7.5 against 4.0 years). I had expected the second to come out close, and was wrong.
+Fund by fund, only credit does the work: TIP fell about as far as stocks do for its volatility, and its large loss in
+points comes from holding a whole sleeve alone. In the two short squeezes the four show no excess at all. Part of the
+result is built in, because a squeeze day asks for a wider Baa spread.
+
+**Case by case.** Every exit of the pair is in section 3, and the [page](report/index.html) draws each one day by day
+(prices, what each class made or lost, the readings, the days every rule is out).
+
+| the pair | the 3 timely exits | the 24 exits outside the two runs, median |
+|---|---|---|
+| under the 63-day high on the alarm day | 4.2%, 15.4%, 6.0% | 3.9% |
+| fell further | 8.9%, 10.9%, 15.1% | 0.5% |
+| sessions to the low | 12, 16, 14 | 2 |
+| sessions out | 12, 23, 29 | 10 |
+| rose by the buy-back | 0.0%, 3.1%, 8.3% | 1.7% |
+| paid, after cost | +8.6%, +8.0%, +7.8% | −1.5% (average −1.49%) |
+
+- **The fall is over when the alarm rings.** Seven of the 24 never fell further and 14 were at the low within two sessions.
+  Added up, the 24 exits avoided 24.0%, gave up 49.1% of rebound and paid 10.6% of cost.
+- **Coming back sooner is not enough.** Bought back at the exact low every time, which nobody can do, an exit would make
+  0.56% on average and 13 of 24 would gain.
+- **Waiting for confirmation fails too.** After the exit of 27 February 2020 the mix first rose 7.4% in five sessions, like
+  one more false alarm. On session 14 it stood 15.1% lower.
+- **Nothing tells them apart on the day.** The credit reading comes nearest (0.80, 1.00 and 0.96 at the timely exits), but
+  three false alarms of VIX alone had 0.96 to 0.97. Gold and the yen both fell over the ten sessions before 1 of the 3
+  timely exits and before 7 of the 24 others.
+- **My reading, not tested: the signs measure fear, not who has to sell.** By the news of the day, 9 of the 24 came from
+  European debt and politics, 7 from China, emerging markets and oil, 4 from US banks in 2008 and 2009, 4 from the Fed or
+  crowded positions. Bad news is priced within a day or two. In 2008 and 2020 somebody had to sell for two to three weeks:
+  margin calls and money funds in one, bond-fund redemptions and hedge funds in the other. The dollar helps little because
+  it also rises when Europe is the one in trouble: the euro fell before 21 of the 24 alarms.
+
+### What to add
+
+The alarm cannot be tuned out of this, so an improvement either does without an alarm or uses data that show the seller.
+
+| rank | hypothesis | why it could work | what changes | chance to pass, rough | data |
+|---|---|---|---|---|---|
+| 1 | **Size credit and TIPS by their volatility in a run.** This is IDEA-090, already on file with a committed plan | the calmest funds get the most money and lose the most in a run; a smaller size works every day and needs no timing | the sizing formula, no signal | 5% to 8% | in the lake; its EDA has not been run |
+| 2 | **The five signs predict the volatility of the whole book** over the next two weeks, and the book is scaled smoothly | the signs may not know the direction but may know that it will be rough | size moves by degrees, no exit | 3% to 6%. A bad omen: after IDEA-089's alarms volatility was 0.91 times the past quarter's, on other days 0.85 | in the lake |
+| 3 | **An alarm that sees who has to sell:** large redemptions from bond funds, prices under net asset value | fear passes in two days, redemptions take weeks | one more condition on the alarm | no estimate; with two runs no alarm can pass the final test | daily fund shares and net asset values; the source I know of starts in April 2017 and covers one run |
+
+- **Why sizing first.** It needs returns only, so it could be tried on the years before 2007, which hold other runs. The
+  alarm needs VIX3M, which starts in December 2007. Going back needs older credit and emerging-market bond returns; the
+  lake has none, and a download needs the owner's yes.
+- **How I got the rough chances.** For IDEA-090: 18 crisis months since 2009 (February and March 2020 left out, where the
+  idea was seen), two counted trials, and an effect of 0.05 to 0.10 of a month's noise. If its scope were changed because of
+  the table above, it would count eight trials and fall to about 2%, so its EDA should run exactly as planned. For the
+  volatility forecast: an extra return of 0.10 of its own risk over 17 years and three to five trials. Counted with the
+  trials of the earlier volatility-scaling idea (IDEA-057), 23 in all, it is 1% to 2%.
+- **What it costs.** Outside the two runs credit earns the mix 4.0% a year and TIPS 2.5%, more than the other three
+  sleeves together (3.4%). Holding less of them gives part of that up in every calm year. Whether that is right depends on
+  the loss the base book may take.
+- **What must be settled first:** whether the base book holds these funds. The design now waiting for its test (G127) has
+  neither credit nor TIPS, and then the first hypothesis has nothing to act on.
+- **If the gate is refined in the training years after all** (a logged sandbox, separate from this record), the table points
+  to one thing: do not sell Treasuries on an alarm, and move the money from credit into them rather than into cash. While
+  the pair was out they earned the mix about 0.2% an exit outside the two runs, 1.8% in autumn 2008 and 2.7% in March 2020.
+  Observed, not tested, and yields fell through most of these years.
+- **Not worth another test:** the same alarms on credit only. That scope is picked from this table, and even in hindsight
+  it only breaks even.
 
 ### Key evidence 1: too few squeezes
 
@@ -109,13 +270,10 @@ twice, wrongly both times, and stayed silent in the other two squeezes. On the p
 
 ### What we learned
 
-1. **Count first.** Two real runs in fourteen years mean that no rule for them can be proved on our data, however good the
+1. **Compare the scope before choosing it.** IDEA-089 took "these four funds" as given. The comparison shows that three of
+   them had a reason and one had not, and that no scope saves these alarms.
+2. **Count first.** Two real runs in fourteen years mean that no rule for them can be proved on our data, however good the
    rule is. This holds for the VIX curve, the pair, the five signs and the trees.
-2. **The alarm comes when risk is paid best.** Outside the two known runs the mix earned 7.7 bp a day over cash while the
-   pair was out and 3.6 bp while it was in. The gate sells after a fall and buys back after the rebound. The gap may be
-   chance ($t$ −1.08), but a gate needs the opposite sign. The clearest case is 21 June 2013: yields had jumped, the mix
-   was 19% under its May high, and both gates rang one session before the lowest close. It was the costliest exit of each
-   (−5.8% and −4.5%).
 3. **Adding the dollar did not make a better gate.** With nothing else changed, a strong dollar takes the curve's alarms
    from 65 to 28 (what the 65 would have cost was not read; that would be another look). Against the rule of IDEA-089, which
    waits for two inverted closes, the pair rings about as often (28 against 31), catches the same two runs and costs about
@@ -123,20 +281,17 @@ twice, wrongly both times, and stayed silent in the other two squeezes. On the p
 4. **Even a timely exit keeps little when the run ends fast.** On 27 February 2020 the pair left one day after the squeeze
    began. The plain core then fell 8.8% and rose 7.7% before the pair came back on 8 April. The gate kept 1.8 points of
    the 8.8; on the trend book 0.3 of 5.2. The all-clear matters as much as the alarm.
-5. **A warning light has the same problem.** If nobody acts on it, it changes nothing. If somebody does, it is the gate
-   measured here.
+5. **Sizing by everyday volatility gives most room to the funds that are calm until nobody wants them.** In March 2020 TIPS
+   and credit were 46% of the recorded trend book and made 91% of its loss. This is a matter of the book's design and needs
+   no alarm.
 6. **A tree model is the wrong tool for a handful of events.** On random inputs it scores an AUC of 0.95 in sample and
    0.48 out of fold: with 30 squeeze days among 3,408 it can always fit something. With made-up squeezes it starts to find
    a strong pattern somewhere between 8 and 16 examples. We have 4.
 
 ### Other patterns seen (observed, not tested)
 
-- **The quiet funds did the damage.** Each sleeve has about a fifth of the mix's ordinary risk, but credit took 69% and
-  52% of its loss in the two real runs. In March 2020 TIPS and credit were 46% of the recorded trend book and made 91% of
-  its loss. Sizing by everyday volatility gives most room to funds that are calm until nobody wants them. Part of this is
-  built in, because the label asks for a wider Baa spread.
-- **Treasuries held in three of the four squeezes.** A gate on the whole book sells them too. That costs little: in March
-  2020 they added 1.2 points to the mix while the other four sleeves took 50.
+- **Leaving only commodities on an alarm costs almost nothing** (0.1% a year, 10 of 24 exits gained), the best-looking cell
+  of the comparison. The reason is dull: commodities earned 0.1% a year, so there was nothing to miss.
 - **The two short squeezes began in a calm market,** with the VIX at 12.2 and 11.6. A gate that waits for a frightened
   market comes late there by design. In 2018 the pair rang on the day of the low.
 - **A rate shock is another problem.** When yields jump, the five signs read a little lower than on other days (0.44
@@ -149,14 +304,14 @@ twice, wrongly both times, and stayed silent in the other two squeezes. On the p
 
 ### What happens next
 
-1. **The lead decides: close the card, or keep the five signs as a warning light.** I recommend closing. The light would
-   have rung four times in 13.6 years. It would need the dollar index built from same-day exchange rates, which the lake
-   does not hold, and a written rule for what to do when it rings.
-2. **No final run on 2022 to 2025.** Its chance is under the line and a failed run would teach us nothing. The unseen years
-   stay unseen for an idea that can use them.
-3. **An alternative that needs no alarm, for the base book's design and not for this card:** size credit and TIPS by what
-   they lose in a squeeze instead of by their everyday volatility. That gives up part of their premium in calm years. It
-   was seen on four known episodes, so it needs its own plan.
+1. **The lead decides on the card** (section 8). I recommend closing it: no scope and no action on the recorded alarms
+   changes the result. The other choice is the five signs as a warning light. It would have rung four times in 13.6 years,
+   needs the dollar index built from same-day exchange rates, which the lake does not hold, and a written rule for what to
+   do when it rings. If nobody acts on a light it changes nothing; if somebody does, it is the gate measured here.
+2. **No final run on 2022 to 2025 for these rules.** Its chance is under the line and a failed run would teach us nothing.
+   The unseen years stay unseen for an idea that can use them.
+3. **Next: the EDA of IDEA-090, exactly as its plan is written.** An earlier report of mine offered "size credit and TIPS by
+   what they lose in a squeeze" as a new card. It is not new: IDEA-090 says it.
 
 ## 1. Economic logic
 
@@ -279,6 +434,45 @@ Both come from `data/panels.json` (`trend_gates_march_2020`, `trend_book_deepest
 positions and the loss by holding: `python -m alpha_research.backtests.reporting.event_study d8cba4eb --start 2020-02-18 --end
 2020-03-31 --out data/event_studies/d8cba4eb` (the other three squeezes: change the dates).
 
+*Every exit of the pair* (the mix, after three times the cost; the news is my attribution). There are two groups of 24:
+24 alarms are false, 23 of them outside the two known runs and one, of 13 November 2008, inside autumn 2008; 24 exits lie
+outside the two runs, those 23 and the late one of 9 February 2018. The averages above are over the second group. The gate
+is out for 13 sessions at the median of all 28 exits and for 10 at the median of those 24.
+
+| alarm at the close of | news | alarm | sessions out | under its 63-day high | fell further | low after, sessions | rose by the buy-back | whole mix | four funds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2008-08-01 | Fannie Mae and Freddie Mac | false | 16 | 6.4% | 1.3% | 7 | 0.6% | +0.3% | −0.6% |
+| 2008-09-10 | five days before Lehman | **in time** | 12 | 4.2% | 8.9% | 12 | 0.0% | +8.6% | +9.9% |
+| 2008-10-03 | rescue bill passed, markets still falling | **in time** | 23 | 15.4% | 10.9% | 16 | 3.1% | +8.0% | +4.9% |
+| 2008-11-13 | Citigroup in trouble | false | 17 | 21.9% | 0.9% | 5 | 3.3% | −2.5% | −0.6% |
+| 2009-01-21 | fear of bank nationalisation, UK and US | false | 6 | 2.6% | 0.7% | 1 | 1.0% | −0.5% | −0.5% |
+| 2009-02-03 | fear of bank nationalisation | false | 4 | 3.1% | 0.3% | 2 | 1.0% | −0.9% | −0.4% |
+| 2009-02-18 | US stocks on the way to the March low | false | 18 | 3.7% | 3.7% | 13 | 2.4% | +1.2% | +1.2% |
+| 2009-10-29 | a setback after six months of recovery | false | 8 | 2.4% | 0.2% | 2 | 3.1% | −3.2% | −1.7% |
+| 2010-01-26 | Volcker rule, China tightens, Greece | false | 14 | 2.2% | 3.3% | 11 | 1.9% | +1.1% | +1.4% |
+| 2010-04-28 | Greece cut to junk | false | 2 | 0.8% | 0.0% | 0 | 1.3% | −1.7% | −1.0% |
+| 2010-05-07 | the day after the flash crash | false | 24 | 4.0% | 2.3% | 11 | 2.0% | −0.1% | −0.4% |
+| 2010-11-29 | Ireland asks for help | false | 3 | 5.5% | 0.2% | 2 | 0.8% | −0.9% | +0.1% |
+| 2011-06-17 | second rescue of Greece | false | 4 | 2.8% | 0.0% | 0 | 1.5% | −2.1% | −1.4% |
+| 2011-08-05 | US downgrade, euro crisis | false | 46 | 3.9% | 0.2% | 40 | 1.3% | −1.4% | −0.8% |
+| 2013-02-26 | Italian election | false | 9 | 3.9% | 1.7% | 7 | 0.7% | −0.1% | +0.9% |
+| 2013-06-21 | the Fed plans to buy fewer bonds | false | 14 | 18.7% | 0.0% | 0 | 5.4% | −5.8% | −2.8% |
+| 2014-01-28 | emerging-market currencies fall | false | 11 | 1.9% | 0.0% | 0 | 2.1% | −2.7% | −0.7% |
+| 2014-08-01 | Argentina defaults, high-yield outflows | false | 9 | 4.3% | 0.4% | 1 | 2.4% | −2.6% | −2.0% |
+| 2014-12-15 | oil and the rouble collapse | false | 6 | 7.4% | 0.0% | 0 | 1.2% | −1.6% | −1.5% |
+| 2015-01-15 | Swiss franc floor removed | false | 5 | 2.3% | 0.0% | 0 | 0.8% | −1.3% | −0.6% |
+| 2015-07-09 | Greek referendum, Chinese stocks fall | false | 6 | 5.2% | 0.6% | 6 | 0.0% | +0.2% | −0.1% |
+| 2015-08-27 | after the yuan devaluation | false | 16 | 8.4% | 1.2% | 12 | 0.7% | 0.0% | +0.1% |
+| 2016-01-08 | Chinese trading halts, oil falls | false | 15 | 8.3% | 2.2% | 7 | 3.9% | −2.1% | −0.6% |
+| 2016-06-27 | Brexit vote | false | 3 | 0.9% | 0.0% | 0 | 4.0% | −4.4% | −2.7% |
+| 2018-02-09 | short-volatility funds collapse | late | 20 | 9.9% | 0.7% | 2 | 2.4% | −2.3% | −0.7% |
+| 2018-10-26 | sell-off of the fourth quarter of 2018 | false | 47 | 10.2% | 4.3% | 21 | 6.3% | −2.2% | −1.1% |
+| 2019-08-06 | US tariffs, the yuan passes 7 | false | 23 | 0.0% | 0.7% | 1 | 2.9% | −2.6% | −0.8% |
+| 2020-02-27 | COVID, dash for cash | **in time** | 29 | 6.0% | 15.1% | 14 | 8.3% | +7.8% | +5.3% |
+
+The same list for the five signs and for VIX alone is on the [page](report/index.html) and in
+[scopes.json](data/scopes.json).
+
 **P8 redundancy.** States only, no return.
 
 | gate | other state | other is on | other on while the gate is out | gate out while the other is on | correlation |
@@ -397,13 +591,19 @@ column with them is for information only.
 Reading 2 alone would settle nothing. A gate that catches 40% of squeezes shows 0 of 2 in 36% of cases. The pair is
 refuted by readings 1 and 3. For the five signs all three rest on two alarms and 15 sessions.
 
+**The scope comparison adds no ledger row.** It cuts payoffs that rows 57 and 58 already hold, and those of their
+reference rule, by asset; the parts add up to the recorded payoffs. It gives no $t$, no $p$ and no verdict on a part. The
+plan could not hold it as the third look either: that place belongs to the tree model, and the plan may not change after
+the first data run. The price comes later: a spec that fixes its scope because of the table counts all seven choices. This
+was written in [liq_scopes.py](liq_scopes.py) and committed before any of its numbers was read (7a76a5a1).
+
 *Intuition:* $t$ measures how far the gap between days out and days in stands from zero, in units of its own noise. At
 −1.08 the sign is wrong and the size is ordinary noise.
 
 ## 8. Conclusion
 
 Recommendation: close
-Reason: The signs do rise together in a run (both gates left in autumn 2008 and March 2020), but the return link fails: outside those two known runs the pair's 24 exits lost 1.49% each after cost, the mix earned 7.7 bp a day while it was out against 3.6 while it was in, neither gate caught either of the other two squeezes, so both read refuted and the plan's rule gives close; and 4 squeezes in the seen years and 3 in the unseen ones are too few to prove any gate (pass probability 0.08, line 0.10).
+Reason: The signs do rise together in a run (both gates left in autumn 2008 and March 2020), but the return link fails: outside those two known runs the pair's 24 exits lost 1.49% each after cost, the mix earned 7.7 bp a day while it was out against 3.6 while it was in, neither gate caught either of the other two squeezes, so both read refuted and the plan's rule gives close; no other choice of what to protect changes the sign (21 of 21 averages outside the two runs are negative); and 4 squeezes in the seen years and 3 in the unseen ones are too few to prove any gate (pass probability 0.08, line 0.10).
 Concluded: 2026-12-13
 
 **The other choice, a warning light.** By the plan's rule it would need a gate that is neither refuted nor provable, and
@@ -441,5 +641,14 @@ with its own card. Another threshold on the same signs is not a new idea and is 
   every gate is refuted.
 - **Added after the looks:** what each timely exit kept (`python liq_looks.py split`). It splits payoffs already read and
   reads no new day.
+- **Added in the evening, at the owner's request:** the recorded exits split by what is protected, what each fund lost in
+  the four squeezes, the review of every exit, and what the dollar, the euro, the yen, gold, Treasuries and stocks did in
+  the ten sessions before each alarm. The method, the ledger decision and the reading rule of the split were committed
+  before its numbers; the rest was added after seeing them and is description only. No rule, no threshold and no day after
+  2021-12-31 was added, and the training years were not used to fit anything.
+- **The split was checked twice:** every exit against the saved record (largest difference 2e-8), the parts against the
+  whole (1e-9), and all of it by a separate calculation (5e-9).
+- **The four pictures in this file** come from the first, English version of the page (216f0e0a). Their numbers are
+  unchanged. The page itself is now in Chinese, for the owner.
 - **The looks were recomputed by a second path:** percentiles by brute force, prices from adjusted opens, one explicit loop
   per exit, and statsmodels for the two $t$ values. All 32 payoffs and both statistics agree (largest difference 5e-9).

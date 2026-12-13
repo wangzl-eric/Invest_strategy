@@ -6,7 +6,8 @@ alarms would have done for the whole book or for another part of it. This file a
 and nothing else: the two looks (ledger rows 57 and 58) and the VIX curve alone, which the plan shows beside every look.
 Same alarms, same days, same yardstick, same cost. No new rule, no threshold, no day after 2021-12-31.
 
-    python liq_scopes.py      # data/scopes.json; records nothing
+    python liq_scopes.py          # data/scopes.json; records nothing
+    python liq_scopes.py table    # the two tables of eda.md, from the saved file
 
 Written and tested on made-up data, and committed, before any of its numbers was read.
 
@@ -272,9 +273,141 @@ def measure(ctx) -> dict:
     return res
 
 
+#: What was in the news at each of the pair's alarms. My own attribution.
+EVENTS = {
+    "2008-08-01": "Fannie Mae and Freddie Mac",
+    "2008-09-10": "five days before Lehman",
+    "2008-10-03": "rescue bill passed, markets still falling",
+    "2008-11-13": "Citigroup in trouble",
+    "2009-01-21": "fear of bank nationalisation, UK and US",
+    "2009-02-03": "fear of bank nationalisation",
+    "2009-02-18": "US stocks on the way to the March low",
+    "2009-10-29": "a setback after six months of recovery",
+    "2010-01-26": "Volcker rule, China tightens, Greece",
+    "2010-04-28": "Greece cut to junk",
+    "2010-05-07": "the day after the flash crash",
+    "2010-11-29": "Ireland asks for help",
+    "2011-06-17": "second rescue of Greece",
+    "2011-08-05": "US downgrade, euro crisis",
+    "2013-02-26": "Italian election",
+    "2013-06-21": "the Fed plans to buy fewer bonds",
+    "2014-01-28": "emerging-market currencies fall",
+    "2014-08-01": "Argentina defaults, high-yield outflows",
+    "2014-12-15": "oil and the rouble collapse",
+    "2015-01-15": "Swiss franc floor removed",
+    "2015-07-09": "Greek referendum, Chinese stocks fall",
+    "2015-08-27": "after the yuan devaluation",
+    "2016-01-08": "Chinese trading halts, oil falls",
+    "2016-06-27": "Brexit vote",
+    "2018-02-09": "short-volatility funds collapse",
+    "2018-10-26": "sell-off of the fourth quarter of 2018",
+    "2019-08-06": "US tariffs, the yuan passes 7",
+    "2020-02-27": "COVID, dash for cash",
+}
+
+
+def said(x: float, n: int = 2) -> str:
+    """A share as a signed percentage, with a real minus sign and no sign on a zero."""
+    text = f"{100 * x:+.{n}f}"
+    return text[1:] if float(text) == 0 else text.replace("-", "\u2212")
+
+
+def markdown(res: dict) -> str:
+    """The comparison as eda.md prints it: rules below each other, what is protected side by side."""
+    order = [
+        "whole",
+        "credit_tips",
+        "stocks",
+        "treasuries",
+        "inflation",
+        "credit",
+        "commodities",
+    ]
+    names = [
+        "whole mix",
+        "four funds: credit + TIPS",
+        "stocks",
+        "Treasuries",
+        "TIPS",
+        "credit",
+        "commodities",
+    ]
+    years = (
+        lambda v: "never" if not v else f"{v:.1f}" if v < 10 else f"{v:.0f}"
+    )  # noqa: E731
+    lines = {
+        "average exit": lambda c: said(c["average_exit_outside"]),
+        "exits that gained": lambda c: str(c["gained_outside"]),
+        "cost a year": lambda c: f"{-100 * c['a_year_outside']:.2f}",
+        "autumn 2008 paid": lambda c: said(c["run_2008"]),
+        "March 2020 paid": lambda c: said(c["run_2020"]),
+        "years between runs to break even": lambda c: years(
+            c["pays_with_one_run_every_years"]
+        ),
+        "all exits added up": lambda c: said(c["all_exits"], 1),
+    }
+    rules = {
+        "pair": "VIX and dollar (the owner's pair)",
+        "five": "Five signs",
+        "vix": "VIX alone (IDEA-089)",
+    }
+    rows = [
+        ["% of the whole mix, after three times the cost", *names],
+        ["---"] * (len(order) + 1),
+    ]
+    for rule, name in rules.items():
+        cells = res["rules"][rule]["mix"]
+        rows.append(
+            [
+                f"**{name}, {cells['whole']['exits_outside']} exits outside the two runs**",
+                *[""] * len(order),
+            ]
+        )
+        rows += [[k, *[show(cells[s]) for s in order]] for k, show in lines.items()]
+    return "\n".join("| " + " | ".join(r) + " |" for r in rows)
+
+
+def markdown_exits(res: dict) -> str:
+    """Every exit of the pair as eda.md prints it."""
+    kind = {"in time": "**in time**"}
+    head = [
+        "alarm at the close of",
+        "news",
+        "alarm",
+        "sessions out",
+        "under its 63-day high",
+        "fell further",
+    ]
+    head += ["low after, sessions", "rose by the buy-back", "whole mix", "four funds"]
+    rows = [head, ["---"] * len(head)]
+    for x in res["rules"]["pair"]["exits"]:
+        rows.append(
+            [
+                x["on"],
+                EVENTS[x["on"]],
+                kind.get(x["kind"], x["kind"]),
+                str(x["sessions"]),
+            ]
+            + [
+                f"{abs(100 * x['behind']):.1f}%",
+                f"{abs(100 * x['fell']):.1f}%",
+                str(x["to_low"]),
+            ]
+            + [
+                f"{100 * x['rose']:.1f}%",
+                *[f"{said(x['paid'][k], 1)}%" for k in ("whole", "credit_tips")],
+            ]
+        )
+    return "\n".join("| " + " | ".join(r) + " |" for r in rows)
+
+
 def main() -> None:
     import checks as ck
 
+    if "table" in sys.argv[1:]:
+        res = json.loads((HERE / "data" / "scopes.json").read_text())
+        print(markdown(res), markdown_exits(res), sep="\n\n")
+        return
     res = lk.clean(measure(ck.build_context()))
     recorded = json.loads((HERE / "data" / "looks.json").read_text())["gates"]
     for rule, entry in res["rules"].items():  # the recorded exits, to the last digit
