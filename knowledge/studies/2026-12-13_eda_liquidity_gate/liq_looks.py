@@ -14,6 +14,7 @@ Choices the plan left open, fixed here before the run:
 - an alarm belongs to a known squeeze when any session it is out lies in that squeeze's dates;
 - an alarm still on at the end of 2021 is valued at the last open of 2021;
 - the cost is charged on the weights held at the close of the alarm and of the buy-back.
+- the recorded books are read on the 17 ETFs of the mix; their small CPER position is left out (plan §5.1).
 """
 
 from __future__ import annotations
