@@ -261,7 +261,8 @@ The mandatory path from idea to pool (philosophy & methodology:
    event-driven reconciliation** of the engine (`engine_reconciliation.json`), and a
    QuantStats tear sheet when available; auto-renders both the chart-embedded
    `02_BACKTEST_REPORT.md` and the presentation-grade `03_PROFESSIONAL_REPORT.md`
-   (return-vs-buy&hold with buy/sell markers, drawdown, parameter stability, seasonality
+   (return-vs-buy&hold with the largest exposure changes marked and a strip of every trade day,
+   drawdown, parameter stability, seasonality
    decomposition, skew/kurtosis distribution, multi-index beta, rolling & vol-adjusted
    Sharpe, signal math, methodology/rigor, and a generated PM review); emits the artifact
    bundle under `data/backtest_runs/<run_id>/` and registers the pool entry (`strategy_pool`
