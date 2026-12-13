@@ -646,3 +646,34 @@ def test_step_four_runs_on_made_up_data(monkeypatch, tmp_path):
         assert sum(a.values()) == len(sq.spells(ctx.gates[g].astype(bool)))
         assert r["gates"][g]["books"]["mix"] == r["gates"][g]["books"]["trend"]
     assert "word" not in r["gates"]["vix"]  # a reference, not a look
+
+
+# ------------------------------------------------------------------ the page
+def test_quiet_funds_share_of_the_loss_and_of_the_holdings():
+    """Credit took 6 of the 8 points the mix lost; TIPS and credit were 40% of the book and 5 of its 6 points."""
+    import liq_page as page
+
+    def year(first, credit, fall):
+        return {"first": first, "fall_pct": fall, "by_sleeve_pct": {"credit": credit}}
+
+    book = {
+        "first": "2020-02-26",
+        "book_pct": -6.0,
+        "lost_pct": {"equity": -1.0, "inflation": -2.0, "credit": -3.0},
+        "held_pct": {"equity": 60.0, "inflation": 15.0, "credit": 25.0},
+    }
+    got = page.quiet_funds(
+        {
+            "P4_squeezes": [
+                year("2008-09-02", -6.0, 8.0),
+                year("2020-02-26", -5.0, 10.0),
+            ],
+            "post_hoc": {"trend_book_by_sleeve": [book]},
+        }
+    )
+    assert got == {
+        "credit_2008": "75%",
+        "credit_2020": "50%",
+        "quiet_held": "40%",
+        "quiet_lost": "83%",
+    }

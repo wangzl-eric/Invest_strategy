@@ -612,6 +612,20 @@ def quiet_years(panels: dict, gate: str) -> tuple[int, int]:
     return sum(v for y, v in a.items() if y not in had), sum(a.values())
 
 
+def quiet_funds(panels: dict) -> dict[str, str]:
+    """How much of the loss in the two real runs came from the sleeves that are calm on ordinary days."""
+    mix = {q["first"][:4]: q for q in panels["P4_squeezes"]}
+    book = {q["first"][:4]: q for q in panels["post_hoc"]["trend_book_by_sleeve"]}
+    both = ("inflation", "credit")
+    run = book["2020"]
+    return {
+        "credit_2008": f"{-100 * mix['2008']['by_sleeve_pct']['credit'] / mix['2008']['fall_pct']:.0f}%",
+        "credit_2020": f"{-100 * mix['2020']['by_sleeve_pct']['credit'] / mix['2020']['fall_pct']:.0f}%",
+        "quiet_held": f"{sum(run['held_pct'][s] for s in both):.0f}%",
+        "quiet_lost": f"{100 * sum(run['lost_pct'][s] for s in both) / run['book_pct']:.0f}%",
+    }
+
+
 def facts(results: dict, panels: dict, controls: dict, lessons: dict) -> dict:
     """Every number the page's text uses, as printed."""
     pw = results["power_measured"]["numbers"]
@@ -626,6 +640,7 @@ def facts(results: dict, panels: dict, controls: dict, lessons: dict) -> dict:
     fair = read("data/controls_fairness.json")
     quiet = {g: quiet_years(panels, g) for g in ("vix", "pair", "five")}
     return {
+        **quiet_funds(panels),
         "pair_quiet": str(quiet["pair"][0]),
         "pair_all": str(quiet["pair"][1]),
         "vix_quiet": str(quiet["vix"][0]),

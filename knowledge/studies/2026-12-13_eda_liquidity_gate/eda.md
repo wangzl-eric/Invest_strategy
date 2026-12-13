@@ -77,6 +77,10 @@ and the middle 80% of 1,000 histories.*
 
 ### Other patterns seen (observed, not tested)
 
+- **The quiet funds did the damage.** Each sleeve has about a fifth of the mix's ordinary risk, but credit took 69% and
+  52% of its loss in the two real runs. In March 2020 TIPS and credit were 46% of the recorded trend book and made 91% of
+  its loss. Sizing by everyday volatility gives most room to funds that are calm until nobody wants them. Part of this is
+  built in, because the label asks for a wider Baa spread.
 - **Treasuries held in three of the four squeezes.** A gate on the whole book sells them too. That costs little: in March
   2020 they added 1.2 points to the mix while the other four sleeves took 50.
 - **The two short squeezes began in a calm market,** with the VIX at 12.2 and 11.6. A gate that waits for a frightened
@@ -98,6 +102,9 @@ and the middle 80% of 1,000 histories.*
    rows in the `defensive_vol` family. They cannot lead to a trial, and the word for P7-2 is already known (section 2).
    The code is written and tested on made-up data ([liq_looks.py](liq_looks.py)).
 3. **Then close the card or keep the signs as a warning light,** by the rule of plan §6, which was written before the data.
+4. **An alternative that needs no alarm, for the base book's design and not for this card:** size credit and TIPS by what
+   they lose in a squeeze instead of by their everyday volatility. That gives up part of their premium in calm years. It
+   was seen on four known episodes, so it needs its own plan.
 
 ## 1. Economic logic
 
@@ -191,6 +198,18 @@ The mix is a yardstick, not a book: it needs 3 to 5.4 times gross to reach 10% v
 times gross at about 3% volatility. Their losses are over cash. The trend book's come from its run's integer-share replay,
 as in the curves below; the plain core has only the test's vectorized returns, and its weights start in 2012.
 
+*What the recorded trend book lost, by sleeve* (post hoc, % of the book, from the event-study tool; it splits the run's
+vectorized return, which is up to 0.3 points away from the replay above):
+
+| first squeeze day | stocks | Treasuries | TIPS | credit | commodities | cash, costs | book | largest | TIPS and credit held |
+|---|---|---|---|---|---|---|---|---|---|
+| 2008-09-02 | −0.06 | +0.38 | −0.44 | −0.68 | −0.05 | −0.11 | −0.95 | EMB −0.55, TIP −0.44 | 24% |
+| 2014-11-26 | −0.07 | +0.09 | 0.00 | −0.32 | 0.00 | −0.01 | −0.31 | EMB −0.25 | 18% |
+| 2018-01-26 | −1.64 | −0.01 | −0.05 | −0.36 | −0.39 | −0.01 | −2.45 | SPY −0.44, EFA −0.41 | 34% |
+| 2020-02-26 | −0.40 | +0.17 | −2.11 | −3.40 | −0.36 | +0.02 | −6.07 | TIP −2.11, EMB −1.63, LQD −1.37 | 46% |
+
+On all days of 2008 to 2021 the five sleeves move the mix by 3.5% to 4.1% a year each (credit 4.1%).
+
 **P8 redundancy.** States only, no return.
 
 | gate | other state | other is on | other on while the gate is out | gate out while the other is on | correlation |
@@ -235,6 +254,11 @@ multiple of its return over cash. Backtest, not holdings, not advice.*
 The multiples are set after the fact to compare the lines. They are not a sizing rule: at 10% volatility the recorded
 books need more than three times their size, against the 200% a standard margin account allows in ETFs. The page has the
 same chart since 2005 without the plain core, and on the 10% drawdown scale.
+
+**A known fault of the recorded trend book** (goal G126): it skipped 18 of its 235 monthly rebalances between August 2006
+and May 2012. The four squeezes are not touched. The months March to May 2012 in the table above are, and so are 2.2 of
+the 6.0 points the book made in SPY's fall of 2007 to 2009 (on the page). Its worst stretches were reviewed one by one in
+goal G114.
 
 ## 4. Failure conditions
 
@@ -310,5 +334,5 @@ left to decide is whether to close the card or to keep the signs as a warning li
   alarms fall in calendar years without a squeeze (18 of 28). That uses no day and no return, but it already tells part of
   the answer. The three gates had no free choice left by then.
 - **Added after the first results,** all descriptive: how long accidental squeezes last, the dollar's effect with one change
-  at a time, what the recorded books lost in the four squeezes, the five signs' chance with few alarms, and the planted
+  at a time, what the recorded books lost in the four squeezes and in which sleeves, the five signs' chance with few alarms, and the planted
   test with more squeezes and with a gate that was told the pattern.

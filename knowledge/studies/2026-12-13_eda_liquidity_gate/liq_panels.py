@@ -271,6 +271,49 @@ def what_the_books_lost(ctx) -> list[dict]:
     return rows
 
 
+def ordinary_risk(ctx) -> dict[str, float]:
+    """Post hoc. What each sleeve's part of the mix moves on all days of 2008 to 2021, % a year: the mix gives the five
+    sleeves equal risk, so a sleeve that takes more than a fifth of a squeeze's loss is sized for calm days.
+    """
+    ex = ctx.bars.ex
+    w = sq.mix_weights(ex[sq.UNIVERSE], sq.SLEEVES).shift(1)
+    part = {
+        s: (w[e] * ex[e]).sum(axis=1, min_count=1).loc[li.SEEN[0] : li.SEEN[1]]
+        for s, e in sq.SLEEVES.items()
+    }
+    return {s: f(100 * v.std() * np.sqrt(252), 2) for s, v in part.items()}
+
+
+def trend_book_by_sleeve(ctx) -> list[dict]:
+    """Post hoc, label side only. Where the recorded trend book lost between the first squeeze day and the mix's low: the
+    event-study tool's split (G116) of the run's vectorized return, % of the book, beside what it held on the first day.
+    """
+    from alpha_research.backtests.reporting.event_study import book as es
+
+    run = es.load_run(li.lake_root().parent / "data" / "backtest_runs" / li.BOOK_RUN)
+    rows = []
+    for q in what_the_books_lost(ctx):
+        window = es.Window.of(run, q["first"], q["low"])
+        got = es.profit_by_holding(run, window).iloc[-1]
+        lost = {s: got.reindex(e).sum() for s, e in run.groups().items()}
+        lost["cash and costs"] = got.sum() - sum(lost.values())
+        held = {
+            s: run.weights.loc[q["first"], e].sum() for s, e in run.groups().items()
+        }
+        worst = got.drop(es.RESIDUAL).sort_values().head(4)
+        rows.append(
+            {
+                "first": q["first"],
+                "low": q["low"],
+                "book_pct": f(got.sum(), 2),
+                "lost_pct": {k: f(v, 2) for k, v in lost.items()},
+                "held_pct": {k: f(100 * v, 1) for k, v in held.items()},
+                "largest_pct": {k: f(v, 2) for k, v in worst.items()},
+            }
+        )
+    return rows
+
+
 def how_long_accidents_last(ctx, runs: int = 1000) -> dict:
     """Post hoc, no market data beyond the measured correlations: squeeze days inside one accidental squeeze."""
     ch = ck._chance()
@@ -317,6 +360,8 @@ def main() -> None:
         "post_hoc": {
             "what_the_dollar_removes": what_the_dollar_removes(ctx),
             "what_the_books_lost": what_the_books_lost(ctx),
+            "ordinary_risk_of_the_sleeves": ordinary_risk(ctx),
+            "trend_book_by_sleeve": trend_book_by_sleeve(ctx),
             "how_long_accidents_last": how_long_accidents_last(ctx),
         },
     }

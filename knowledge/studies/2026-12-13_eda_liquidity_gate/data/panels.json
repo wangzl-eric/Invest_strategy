@@ -692,6 +692,119 @@
     "trend_pct": -5.8
    }
   ],
+  "ordinary_risk_of_the_sleeves": {
+   "stocks": 3.66,
+   "treasuries": 3.51,
+   "inflation": 3.58,
+   "credit": 4.13,
+   "commodities": 3.67
+  },
+  "trend_book_by_sleeve": [
+   {
+    "first": "2008-09-02",
+    "low": "2008-10-28",
+    "book_pct": -0.95,
+    "lost_pct": {
+     "equity": -0.06,
+     "rates": 0.38,
+     "inflation": -0.44,
+     "credit": -0.68,
+     "commodity": -0.05,
+     "cash and costs": -0.11
+    },
+    "held_pct": {
+     "equity": 0.8,
+     "rates": 33.7,
+     "inflation": 14.5,
+     "credit": 9.3,
+     "commodity": 0.0
+    },
+    "largest_pct": {
+     "EMB": -0.55,
+     "TIP": -0.44,
+     "LQD": -0.12,
+     "BIL": -0.07
+    }
+   },
+   {
+    "first": "2014-11-26",
+    "low": "2014-12-11",
+    "book_pct": -0.31,
+    "lost_pct": {
+     "equity": -0.07,
+     "rates": 0.09,
+     "inflation": -0.0,
+     "credit": -0.32,
+     "commodity": 0.0,
+     "cash and costs": -0.01
+    },
+    "held_pct": {
+     "equity": 2.2,
+     "rates": 25.1,
+     "inflation": 1.4,
+     "credit": 16.5,
+     "commodity": 0.0
+    },
+    "largest_pct": {
+     "EMB": -0.25,
+     "HYG": -0.05,
+     "SPY": -0.05,
+     "LQD": -0.03
+    }
+   },
+   {
+    "first": "2018-01-26",
+    "low": "2018-02-09",
+    "book_pct": -2.45,
+    "lost_pct": {
+     "equity": -1.64,
+     "rates": -0.01,
+     "inflation": -0.05,
+     "credit": -0.36,
+     "commodity": -0.39,
+     "cash and costs": -0.01
+    },
+    "held_pct": {
+     "equity": 19.0,
+     "rates": 1.1,
+     "inflation": 12.6,
+     "credit": 21.5,
+     "commodity": 4.4
+    },
+    "largest_pct": {
+     "SPY": -0.44,
+     "EFA": -0.41,
+     "EWJ": -0.29,
+     "EEM": -0.26
+    }
+   },
+   {
+    "first": "2020-02-26",
+    "low": "2020-03-18",
+    "book_pct": -6.07,
+    "lost_pct": {
+     "equity": -0.4,
+     "rates": 0.17,
+     "inflation": -2.11,
+     "credit": -3.4,
+     "commodity": -0.36,
+     "cash and costs": 0.02
+    },
+    "held_pct": {
+     "equity": 7.9,
+     "rates": 32.6,
+     "inflation": 22.9,
+     "credit": 23.1,
+     "commodity": 4.3
+    },
+    "largest_pct": {
+     "TIP": -2.11,
+     "EMB": -1.63,
+     "LQD": -1.37,
+     "HYG": -0.4
+    }
+   }
+  ],
   "how_long_accidents_last": {
    "accidental_squeezes": 3782,
    "median_days": 2.0,
