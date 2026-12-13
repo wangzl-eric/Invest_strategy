@@ -773,6 +773,8 @@ def test_the_saved_looks_agree_with_the_ledger_file_and_the_split():
         assert g["label"]["alarms"] == {
             k: kinds.count(k) for k in ("in time", "late", "false")
         }
+        inside = kinds.count("in time") + kinds.count("late")
+        assert len(g["label"]["sessions_from_alarm_to_low"]) == inside
         mix = g["books"]["mix"]
         assert mix["break_even_years"] == pytest.approx(
             mix["payout"] / -mix["premium_a_year"], rel=1e-4

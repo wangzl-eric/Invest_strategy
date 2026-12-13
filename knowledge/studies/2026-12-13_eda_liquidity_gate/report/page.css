@@ -48,6 +48,7 @@ summary{cursor:pointer;font-weight:600}
 footer{margin-top:56px;border-top:1px solid var(--line);padding-top:12px;color:var(--ink2);font-size:13px}
 @media (max-width:560px){main{padding:18px 14px 48px}h1{font-size:23px}h2{font-size:19px;margin-top:42px}.answer{font-size:17px}.facts b{font-size:23px}.formula{font-size:15px;padding:10px 12px}}
 table.years{font-size:13px}
+@media (max-width:560px){table.looks{font-size:12.5px}table.looks td:first-child{min-width:112px}table.looks th.n{min-width:0}table.looks td.n,table.looks th.n{padding-left:9px}}
 table.years td.n,table.years th.n{padding-left:10px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
 table.years td:nth-child(2):not(.n),table.controls td:nth-child(2):not(.n){min-width:140px}

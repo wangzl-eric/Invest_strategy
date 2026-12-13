@@ -546,6 +546,11 @@ def years(x: float) -> str:
     return f"{x:.1f} years" if x < 10 else f"{x:.0f} years"
 
 
+def lead_times(gate: dict) -> str:
+    """Sessions from each alarm inside a squeeze to the lowest close, by date (plan §5.8). Short, for a phone."""
+    return ", ".join(str(n) for n in gate["label"]["sessions_from_alarm_to_low"])
+
+
 def gates_table(looks: dict) -> str:
     """The three gates side by side: alarms, squeezes caught, and stepping out of the mix as an insurance."""
     g = [looks["gates"][k] for k in GATES]
@@ -564,6 +569,7 @@ def gates_table(looks: dict) -> str:
         row("false alarms a year", lambda v: num(lab(v)["false_a_year"], 1 if lab(v)["false_a_year"] > 1 else 2)),
         row("squeezes caught in time, of all 4", lambda v: lab(v)["all"]["caught"]),
         row("squeezes caught in time, of the 2 we did not know", lambda v: lab(v)["outside"]["caught"], "b"),
+        row("sessions from each alarm in a squeeze to the lowest close, by date", lead_times),
         head("stepping out of the mix, after 3× cost"),
         row("average exit outside the two known runs", lambda v: pc(mix(v)["mean_payoff_outside"], 2), "b"),
         row("exits outside them that gained", lambda v: f"{round(mix(v)['share_that_paid_outside'] * mix(v)['alarms_outside'])} of {mix(v)['alarms_outside']}"),

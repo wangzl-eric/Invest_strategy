@@ -87,6 +87,7 @@ lines: the two short squeezes.*
 | false alarms a year | **1.8** | 0.15 | 2.1 |
 | squeezes caught in time, of all 4 | 2 | 2 | 2 |
 | squeezes caught in time, of the 2 we did not know | **0** | 0 | 0 |
+| sessions from the alarm to the lowest close | 34 and 17 in 2008, 0 in 2018, 14 in 2020 | 30 in 2008, 6 in 2020 | 31 in 2008, 3 in 2018, 15 in 2020 |
 | **the mix at 10% volatility, after 3× cost** | | | |
 | average exit outside the two known runs | **−1.49%**, 5 of 24 gained | −2.88%, 0 of 2 gained | −1.08%, 6 of 29 gained |
 | cost a year outside the two known runs | **2.76%** | 0.45% | 2.42% |
