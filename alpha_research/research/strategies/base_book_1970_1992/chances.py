@@ -8,6 +8,8 @@ amount relative to its volatility, so one market, a group and the whole basket t
 
 ``--without`` takes one thing away from the full-size world: the stock, Treasury or commodity premium, or the drifts.
 ``--trend`` lets the trend sleeve trade fewer or more things than the frozen design, for the design's record.
+``--estimate own`` keeps each sleeve's own variance and shrinks only the correlations, and ``--risk-shares N`` measures what
+each sleeve really adds to the book's variance with both estimates (plan section 2, written after the freeze).
 
     PYTHONPATH=. python alpha_research/research/strategies/base_book_1970_1992/chances.py --paths 1000 --workers 8
 """
@@ -83,6 +85,20 @@ def _book() -> Any:
 
 
 B = _book()
+FROZEN_COV = B._cov
+
+
+def own_variances(x: np.ndarray) -> np.ndarray:
+    """The frozen estimator on standardised columns: each keeps its own variance, only the correlations shrink."""
+    x = np.asarray(x, dtype=float)
+    x = x[np.isfinite(x).all(axis=1)]
+    sd = x.std(axis=0)
+    corr = FROZEN_COV((x - x.mean(axis=0)) / sd)
+    d, s = np.sqrt(np.diag(corr)), sd * np.sqrt(B.WEEKS)
+    return corr / np.outer(d, d) * np.outer(s, s)
+
+
+ESTIMATES = {"frozen": FROZEN_COV, "own": own_variances}
 
 
 def group_of(name: str) -> str:
@@ -140,8 +156,9 @@ def design_with(trend: str) -> Dict[str, Any]:
     return design
 
 
-def one(args: Tuple[int, float, str, str]) -> Dict[str, Any]:
-    path, share, without, trend = args
+def one(args: Tuple[int, float, str, str, str]) -> Dict[str, Any]:
+    path, share, without, trend, estimate = args
+    B._cov = ESTIMATES[estimate]
     design = design_with(trend)
     run = B.run_book(world(np.random.default_rng([SEED, path]), share, without), design)
     nets = {m: h.net for m, h in run["book"].items()}
@@ -176,10 +193,44 @@ def one(args: Tuple[int, float, str, str]) -> Dict[str, Any]:
     return out
 
 
+def risk_added(args: Tuple[int, str]) -> Dict[str, float]:
+    """Full-size world: each sleeve's share of the variance the book really had, and its volatility, estimated and seen."""
+    path, estimate = args
+    B._cov = ESTIMATES[estimate]
+    targets = B.build_targets(
+        world(np.random.default_rng([SEED, path]), 1.0), design_with("six")
+    )
+    x, r = targets.sleeve_weights, targets.sleeves
+    part = (x.reindex(r.index).ffill().shift(2) * r).dropna()
+    total = part.sum(axis=1)
+    pasts = [r.loc[:t].tail(52).dropna().to_numpy() for t in x.index[::3]]
+    said = np.mean([np.sqrt(np.diag(B._cov(p))) for p in pasts], axis=0)
+    seen = np.mean([p.std(axis=0) * np.sqrt(B.WEEKS) for p in pasts], axis=0)
+    out = {f"share_{s}": part[s].cov(total) / total.var() for s in B.SLEEVES}
+    out.update({f"estimated_{s}": said[i] for i, s in enumerate(B.SLEEVES)})
+    out.update({f"volatility_{s}": seen[i] for i, s in enumerate(B.SLEEVES)})
+    return out
+
+
+def alike(path: int) -> float:
+    """Full-size world: correlation of the weekly net returns of the book sized with one estimate and with the other."""
+    nets = []
+    for cov in ESTIMATES.values():
+        B._cov = cov
+        history = world(np.random.default_rng([SEED, path]), 1.0)
+        nets.append(B.run_book(history, design_with("six"))["book"][1.0].net)
+    return float(nets[0].corr(nets[1]))
+
+
 def sweep(
-    share: float, without: str, trend: str, paths: int, pool: ProcessPoolExecutor
+    share: float,
+    without: str,
+    trend: str,
+    estimate: str,
+    paths: int,
+    pool: ProcessPoolExecutor,
 ) -> Dict[str, float]:
-    jobs = [(p, share, without, trend) for p in range(paths)]
+    jobs = [(p, share, without, trend, estimate) for p in range(paths)]
     table = pd.DataFrame(pool.map(one, jobs, chunksize=8)).astype(float)
     out = table.mean().round(4).to_dict()
     out["sharpe_5_95"] = [
@@ -198,19 +249,44 @@ def main() -> None:
     ap.add_argument(
         "--trend", nargs="*", default=["six"], choices=("three", "six", "every")
     )
+    ap.add_argument("--estimate", default="frozen", choices=tuple(ESTIMATES))
+    ap.add_argument("--risk-shares", type=int, default=0, metavar="HISTORIES")
     ap.add_argument("--out", type=Path, default=HERE / "chances.json")
     a = ap.parse_args()
-    cases: List[Tuple[str, Tuple[float, str, str]]] = [
-        (f"share {s:g}", (s, "", "six")) for s in a.shares
+    e, tag = a.estimate, "" if a.estimate == "frozen" else ", own variances"
+    cases: List[Tuple[str, Tuple[float, str, str, str]]] = [
+        (f"share {s:g}{tag}", (s, "", "six", e)) for s in a.shares
     ]
-    cases += [(f"share 1 without {w}", (1.0, w, "six")) for w in a.without]
+    cases += [(f"share 1 without {w}{tag}", (1.0, w, "six", e)) for w in a.without]
     cases += [
-        (f"share 1, trend trades {t}", (1.0, "", t)) for t in a.trend if t != "six"
+        (f"share 1, trend trades {t}{tag}", (1.0, "", t, e))
+        for t in a.trend
+        if t != "six"
     ]
     done = json.loads(a.out.read_text()) if a.out.exists() else {}
     with ProcessPoolExecutor(a.workers) as pool:
-        for name, (share, without, trend) in cases:
-            done[name] = sweep(share, without, trend, a.paths, pool)
+        for kind in ESTIMATES if a.risk_shares else ():
+            jobs = [(p, kind) for p in range(a.risk_shares)]
+            mean = pd.DataFrame(pool.map(risk_added, jobs, chunksize=4)).mean()
+            done[f"risk by sleeve, {kind}"] = {
+                **mean.round(4).to_dict(),
+                "paths": a.risk_shares,
+            }
+            a.out.write_text(json.dumps(done, indent=1) + "\n")
+            print(
+                kind,
+                {s: done[f"risk by sleeve, {kind}"][f"share_{s}"] for s in B.SLEEVES},
+            )
+        if a.risk_shares:
+            same = list(pool.map(alike, range(a.risk_shares)))
+            done["frozen against own, correlation of weekly net returns"] = {
+                "mean": round(float(np.mean(same)), 4),
+                "lowest": round(min(same), 4),
+                "paths": a.risk_shares,
+            }
+            a.out.write_text(json.dumps(done, indent=1) + "\n")
+        for name, case in cases:
+            done[name] = sweep(*case, a.paths, pool)
             a.out.write_text(json.dumps(done, indent=1) + "\n")
             row = done[name]
             keys = ("pass_documented_1", "pass_documented_29", "pass_novel_1")

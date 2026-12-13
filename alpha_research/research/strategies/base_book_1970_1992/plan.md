@@ -8,8 +8,11 @@ owner's word on where the count of trials starts, and the lead's go.
 
 **In short**
 
-- **The book** holds four things at equal risk: US stocks, the 10-year Treasury, a basket of up to 21 commodity futures,
-  and the trend of six markets. It is sized to 2.1% volatility and changed once a month.
+- **The book** holds four things, meant to carry equal risk: US stocks, the 10-year Treasury, a basket of up to 21
+  commodity futures, and the trend of six markets. It is sized to 2.1% volatility and changed once a month.
+- **Equal risk is the aim, not what the frozen code delivers.** Found after the freeze, before any data was read: the trend
+  carries about 9% of the risk, not 25%, because the shrunk covariance overstates the calmest sleeve. Every chance in
+  this plan is the frozen code's own, so none of them changes. I recommend keeping the design (section 2).
 - **A pass would say a lot, a fail little.** If nothing pays, the book passes 1 in 400 made-up histories counted from 1 and
   0 in 400 counted from 29. If the papers' numbers hold in full it passes 38% and 24% of the time (documented tier).
   So the test seldom lets an empty book through, and it misses most good ones.
@@ -60,7 +63,8 @@ ask three questions, did it beat cash over one month, one quarter and one year, 
 yes is a full long position, three times no a full short one, two against one a third of a position. A market that moves
 twice as much gets half the money.
 
-**Four sleeves into one book.** The sleeve weights $x$ give every sleeve the same share of the risk:
+**Four sleeves into one book.** The sleeve weights $x$ are set so that, by the estimate $\Sigma$, every sleeve has the same
+share of the risk:
 
 $$x_j (\Sigma x)_j = \tfrac{1}{4} x^\top \Sigma x \quad \text{for each sleeve } j$$
 
@@ -68,6 +72,34 @@ with $\Sigma$ the covariance of the last 52 weeks, shrunk (Ledoit and Wolf 2004)
 of 2.1% a year, with at most 1.5 of gross exposure. *In plain words:* stocks move about twice as much as the note, so they
 get about half the money, and no single bad year of one sleeve can decide the result. The 2.1% comes from the owner's 10%
 drawdown line (DX108, `base_book_v1` section 5).
+
+**What the shrinkage does to the equal risk** (found on 2026-12-13, after the freeze; made-up markets, no data). The
+estimator moves every sleeve's variance toward the average of the four. A calm sleeve then looks wilder than it is and gets
+too little money. The trend moves 3.8% a year and the estimate says 6.4%. *In plain words:* four people are weighed, and
+each reading is pulled toward the group's average. The lightest one always reads too heavy.
+
+| | aimed at | the frozen code | each sleeve's own variance, only the correlations shrunk |
+|---|---|---|---|
+| share of the book's risk: trend | 25% | **9%** | 21% |
+| stocks / Treasury / commodity basket | 25% each | 34% / 26% / 31% | 28% / 27% / 24% |
+| volatility a year, target 2.1% | | 2.0% | 2.3% |
+| Sharpe after costs, the papers' numbers in full / three quarters of them | | 0.63 / 0.42 | 0.69 / 0.44 |
+| chance to pass at three quarters (my estimate), counted from 1 / from 29 | | 13% / 5% | 19% / 6% |
+| the same with the numbers in full | | 38% / 24% | 47% / 32% |
+| the same when nothing pays | | 1 in 400 / 0 in 400 | 0 in 400 / 0 in 400 |
+
+(Shares from 60 histories, good to half a point; chances from 400, documented tier, good to about 2 points. All from
+[`chances.py`](chances.py), options `--estimate own` and `--risk-shares 60`.)
+
+**I recommend keeping the frozen design.** The decision is the lead's. My reasons:
+
+- *The two versions are nearly one book.* Their weekly returns have a correlation of 0.98. The other one passes more often
+  and swings more, but it does not move my estimate across the 10% line: both are above it counted from 1 and below it
+  counted from 29.
+- *A new freeze would be harder to defend now.* I know from Hurst, Ooi and Pedersen that the trend did best in these very
+  years, and this change gives the trend more money. And since the freeze another study here has read the Treasury's returns
+  of 1963 to 2002 (IDEA-092). I have not read its result.
+- *`base_book_v1` uses the same estimator,* so the frozen design does test our book as it stands.
 
 **Timing.** Decided on the close of the month's last Friday, traded at the close a week later, earning from the week after
 that. No weight uses a price it could not have known.
@@ -231,7 +263,7 @@ tiers, whichever decides. The years 1993 to 2005 are run by the same code and sh
   yield falls a little with age and its price gains; on an inverted curve, as at times in the 1970s and around 1980, it
   loses. G130 measured the size against the fund IEF from August 2002 to September 2025: our way earns 0.48 points a year
   less than the fund, the same note with roll-down 0.51 points more, both with a correlation of 0.99. Half a point a year is
-  about 0.06 of the note's Sharpe, and the note is a quarter of the book's risk, so the choice moves the book little. G130
+  about 0.06 of the note's Sharpe, and the note is about a quarter of the book's risk, so the choice moves the book little. G130
   would count it, since whoever holds a note gets it. I keep the frozen choice: it errs on the careful side while the curve
   slopes up, it needs one yield instead of two, and a frozen design should not move for a small effect.
 - **Weekly closes hide the deepest point of a fall.** October 1987 will look milder than it was inside the week.
@@ -255,6 +287,6 @@ tiers, whichever decides. The years 1993 to 2005 are run by the same code and sh
 | [`design.yaml`](design.yaml) | every choice, with its reason (frozen) |
 | [`book.py`](book.py), [`run.py`](run.py) | the book and its one run (frozen) |
 | [`FROZEN.json`](FROZEN.json) | hashes of the three files above and of the nine shared functions they call |
-| [`chances.py`](chances.py), [`chances.json`](chances.json) | the simulation behind sections 3 to 6 |
+| [`chances.py`](chances.py), [`chances.json`](chances.json) | the simulation behind sections 2 to 6 |
 | [`go.example.yaml`](go.example.yaml) | what the lead fills in before the run |
-| `tests/unit/test_g127_base_book_1970_1992.py` | 17 tests on made-up data |
+| `tests/unit/test_g127_base_book_1970_1992.py` | 18 tests on made-up data |

@@ -4555,6 +4555,13 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - **It is above all a test of the trend sleeve:** without trends in the made-up markets the chance (documented, counted from 1)
   falls from 38% to 1 in 200; without the Treasury, commodity or stock premium 31%, 30% and 29% are left. The book and
   the equal mix earn the same premia, so only the trend can set them apart.
+- **Correction, same day, after the freeze:** the plan said the four sleeves carry equal risk. The frozen code does not
+  deliver that. Ledoit-Wolf shrinkage pulls every variance toward the average, so the calmest sleeve looks too wild: on
+  made-up markets the trend carries 9% of the risk instead of 25% (stocks 34%, Treasury 26%, basket 31%). Found through
+  IDEA-091's EDA; `base_book_v1` uses the same estimator. The chances above are the frozen code's own and stand. With each
+  sleeve's own variance kept they would be 19% / 6% instead of 13% / 5% at my estimate (documented, from 1 / from 29), at 2.3%
+  volatility instead of 2.0%; the two versions' weekly returns have a correlation of 0.98. Recommendation: keep the frozen
+  design. No frozen file changed, no data read.
 - **Correction to what was said before:** the table in section 8 of `base_book_v1/proposal.md` (a true Sharpe of 0.4 passes 74%
   from 1 and 12% from 29) reads the luck checks only, as it says. With the alpha check (the book must beat stocks and the
   three markets in equal parts, t at least 1.96) the chance is far lower, and that check decides more than the count.

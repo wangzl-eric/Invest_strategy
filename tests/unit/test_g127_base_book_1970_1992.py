@@ -306,3 +306,17 @@ def test_report_can_be_written():
     shown = json.loads(json.dumps(out, default=str))["shown_not_deciding"]
     assert shown["figures"]["book"]["volatility"] > 0
     assert len(shown["verdict_at_other_counts"]) == 4
+
+
+# ------------------------------------------------------------------ the simulation behind the plan
+def test_the_frozen_estimate_overstates_the_calmest_sleeve_and_the_comparison_does_not():
+    c = _load("chances")
+    x = np.random.default_rng(1).normal(0, [0.020, 0.012, 0.016, 0.005], (52, 4))
+    seen = x.std(axis=0) * np.sqrt(c.B.WEEKS)
+    frozen = np.sqrt(np.diag(c.FROZEN_COV(x)))
+    assert frozen[3] > 1.1 * seen[3] and frozen[0] < seen[0]
+    own = c.own_variances(x)
+    assert np.sqrt(np.diag(own)) == pytest.approx(seen)
+    corr = own / np.outer(seen, seen)
+    off = ~np.eye(4, dtype=bool)
+    assert (np.abs(corr[off]) < np.abs(np.corrcoef(x.T)[off])).all()
