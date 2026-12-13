@@ -1,42 +1,42 @@
-# Paper Notes: "Two Centuries of Multi-Asset Momentum" — Geczy & Samonov (2017)
+# Paper Notes: Geczy & Samonov (2016, 2017) — Two Centuries of Momentum
 
-**Citation:** Geczy, C., Samonov, M. (2017). Two Centuries of Multi-Asset Momentum. *Financial Analysts Journal*, 73(3).
-**DOI:** 10.2469/faj.v73.n3.3
-**Scores:** C:4 / R:4 / A:4
+- **Source:** (a) "Two Centuries of Price-Return Momentum", *Financial Analysts Journal* 72(5), 2016, 32–56, DOI 10.2469/faj.v72.n5.1; (b) "Two Centuries of Multi-Asset Momentum (Equities, Bonds, Currencies, Commodities, Sectors and Stocks)", SSRN working paper 2607730
+- **Venue / type:** (a) journal article, (b) working paper; university author and practitioner
+- **Read on:** 2026-03-28, re-checked 2026-12-13. **What was read:** abstracts and published summaries only
+- **Surfaced in:** *Global Macro Trading* (Gliner); re-checked for the base book (`base_book_v1`, goal G125)
+- **One-line claim:** ranking assets by past return and holding the winners against the losers paid over two centuries, also before 1927, when nobody had the data.
+- **Decision it changes:** none for the base book: the main result is ranking (cross-sectional) momentum, not the trend rule our sleeve runs. A summary of (b) says the trend version is significant too, and weaker.
 
----
+> **Correction, 2026-12-13.** The earlier version cited one paper with volume and pages that do not exist for it (FAJ 73(3)) and gave return figures (4% to 6% and 3% to 5% a year) and statements about every 50-year period that we cannot trace to either text. They are removed. The published article covers US stocks only.
 
-## Core Thesis
+## Score (1–5; follow up only if ≥3 on all three)
 
-Time-series and cross-sectional momentum strategies earn positive returns across equities, bonds, currencies, and commodities from 1800 to 2012 — 212 years of evidence. Momentum is not a product of modern financial markets or data mining in the post-1926 period.
+| Credibility | Relevance | Actionability |
+|:-----------:|:---------:|:-------------:|
+| 4 | 3 | 2 |
 
----
+_Rationale:_ a real out-of-sample century for stocks; abstract level only, and a different rule from ours.
 
-## Key Findings
+## Core focus & narrative
+Momentum in US stocks was found on data from 1926 on. The authors collect prices from 1801 to 1926 and run the same
+ranking on them. A second paper ranks whole asset classes over 215 years.
 
-- **212-year evidence:** Momentum works in every asset class and every 50-year sub-period from 1800 onwards.
-- **Cross-sectional momentum:** Long recent winners, short recent losers within each asset class — earns ~4–6% annualized.
-- **Time-series momentum:** Sign of past 12-month return determines long/short — earns ~3–5% annualized.
-- **Crisis persistence:** Momentum strategies experienced drawdowns in the 1800s and 1900s (e.g., post-WWI reversals) but recovered. No regime permanently kills the premium.
-- **Correlation across asset classes:** Momentum returns co-move across asset classes — suggesting a common liquidity/behavioral driver.
-- **Not explained by risk factors:** Standard market, size, and value factors do not account for momentum returns across the 212-year sample.
+## Evidence standard
+- **In-sample vs OOS:** 1801–1926 is new for the stock result. Momentum's exposure to the market changes with the market's own past return, and hedging that exposure helps.
+- **Missing for us:** every table.
 
----
+## Economic mechanism
+- **Type:** mispricing, the same slow reaction and herding as in trend.
 
-## Connection to Gliner (GMT)
+## Connection to our platform (required)
+- **Trend sleeve (`base_book_v1`)** — *neutral* — must not be counted as one of the two studies behind the sleeve. Ranking and trend share 44% of their variance in the 2012 paper, so it is supporting evidence, not the same mechanism.
+- **Cross-sectional screens on our ETF list** — *neutral* — no figure here we could compare with.
 
-- **Ch3 (back-tests):** 212-year sample provides the deepest available out-of-sample evidence for trend-following — directly relevant to Gliner's historical analogs discussion.
-- **Ch5 (technical analysis):** Confirms that moving average and momentum signals are not modern artifacts but reflect persistent behavioral patterns.
-- **Ch6 (systematic trading):** Supports multi-asset momentum as a robust systematic strategy component.
+### From the first reading (*Global Macro Trading*)
+- Ch3: long samples as a check on a rule. Ch5 and Ch6: momentum as a lasting habit of markets.
 
----
+## Competing perspectives
+- **[daniel_moskowitz_crashes_2016](paper_notes_daniel_moskowitz_crashes_2016.md)** — ranking momentum crashes when markets rebound.
 
-## Implementation Notes
-
-- Use as robustness check: if a momentum signal doesn't work in the 19th century data, be cautious about it in live trading.
-- Sub-period analysis: check that your signal earns positive returns in each 25-year window, not just the full sample.
-- Cross-asset momentum combination: equal vol-weight momentum signals across equity, bond, FX, commodity for maximum diversification.
-
----
-
-*Notes compiled 2026-03-28 | Global Macro Trading (Gliner) study*
+## What to do next (learning, not trading)
+- [ ] Read the tables of (a) if a cross-sectional momentum card ever leans on the pre-1926 evidence.
