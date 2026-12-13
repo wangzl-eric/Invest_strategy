@@ -562,6 +562,67 @@ def _read_vix_etp_bars(ids, start, end, settings) -> pd.DataFrame:
     return out
 
 
+#: Table of the Ken French files each series is read from. The market comes from the 3-factor files only (owner
+#: sign-off of 2026-12-13; the 5-factor monthly file prints another one, FF-KI-2), and so do SMB and HML.
+FRENCH_SOURCE = {
+    "Mkt-RF": "ff3",
+    "SMB": "ff3",
+    "HML": "ff3",
+    "RF": "ff3",
+    "RMW": "ff5",
+    "CMA": "ff5",
+    "Mom": "mom",
+}
+#: A month's French returns count as known at the end of the second month after it. The library publishes weeks
+#: after the month: the one release in the lake printed October 2026 on 2026-12-08. An assumption, not a record.
+FRENCH_LAG_MONTHS = 2
+
+
+def _read_french(freq: str, ids, start, end, settings) -> pd.DataFrame:
+    """Ken French US factor returns (``daily`` or ``monthly``), decimal, dated when the library had published them.
+
+    ``reference_date`` is the day, or the month's last day, the return belongs to: align returns of a book on it,
+    never on ``date``. The library rebuilds its whole history at each release, so old values are today's version.
+    The daily ``RF`` is rebuilt from the monthly file (FF-KI-1).
+    """
+    from alpha_research.quant_data.pipelines.ingest_ken_french import (
+        load_daily_rf,
+        load_french,
+    )
+
+    unknown = sorted(set(ids) - set(FRENCH_SOURCE))
+    if unknown:
+        raise KeyError(f"french: unknown ids {unknown}; have {list(FRENCH_SOURCE)}")
+    parts = []
+    for source in dict.fromkeys(FRENCH_SOURCE[i] for i in ids):
+        table = load_french(f"{source}_{freq}", settings=settings)
+        if table.empty:
+            continue
+        if source == "ff3" and freq == "daily" and "RF" in ids:
+            rate = load_daily_rf(settings=settings)
+            rate = rate.rename("value").rename_axis("date").reset_index()
+            table = pd.concat(
+                [table[table["series"] != "RF"], rate.assign(series="RF")]
+            )
+        wanted = [i for i in ids if FRENCH_SOURCE[i] == source]
+        parts.append(table[table["series"].isin(wanted)])
+    if not parts:
+        return _long(pd.DataFrame(), "series", KINDS["french_monthly"].fields)
+    df = pd.concat(parts, ignore_index=True)
+    df = df[df["date"].between(start, end) & df["value"].notna()]
+    known = df["date"] + pd.offsets.MonthEnd(0) + pd.offsets.MonthEnd(FRENCH_LAG_MONTHS)
+    df = df.assign(reference_date=df["date"], date=known)
+    return _long(df, "series", KINDS["french_monthly"].fields)
+
+
+def _read_french_daily(ids, start, end, settings) -> pd.DataFrame:
+    return _read_french("daily", ids, start, end, settings)
+
+
+def _read_french_monthly(ids, start, end, settings) -> pd.DataFrame:
+    return _read_french("monthly", ids, start, end, settings)
+
+
 KINDS: Dict[str, Kind] = {
     "etf_bars": Kind(
         reader=_read_etf_bars,
@@ -617,6 +678,16 @@ KINDS: Dict[str, Kind] = {
         reader=_read_vix_etp_bars,
         datasets=_vix_etp_inputs,
         fields=("open", "high", "low", "close", "volume", "ret_total", "tr_index"),
+    ),
+    "french_daily": Kind(
+        reader=_read_french_daily,
+        datasets=lambda ids: ("ken_french/factors/us/native",),
+        fields=("value",),
+    ),
+    "french_monthly": Kind(
+        reader=_read_french_monthly,
+        datasets=lambda ids: ("ken_french/factors/us/native",),
+        fields=("value",),
     ),
     "news": Kind(
         reader=_read_news,
@@ -753,6 +824,11 @@ def wide(frame: pd.DataFrame, field: str) -> pd.DataFrame:
     backlog after a holiday); the later session wins, as it is the newer
     information.
     """
+    if frame.attrs.get("kind") == "french_daily":
+        raise ValueError(
+            "french_daily: a month's days become known together, so a pivot on `date` would keep one day a month. "
+            "Pivot the long frame on `reference_date` instead."
+        )
     if frame.empty:
         out = pd.DataFrame(dtype=float)
     else:

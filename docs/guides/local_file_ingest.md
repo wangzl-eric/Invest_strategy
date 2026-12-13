@@ -102,6 +102,21 @@ that were read. The first real drop confirms them or the parser refuses the file
 
 ## Ken French factors (G130)
 
+The owner signed the data off at WARN on 2026-12-13, with the market from the 3-factor files only. Research reads it
+through `quant_data.research.load`, which applies the first two rules below (`load_french` checks no sign-off):
+
+```python
+m = research.load("french_monthly", ["Mkt-RF", "RF"], "1970-01-01", "1992-12-31", research_clock="1993-03-31")
+returns = m.pivot(index="reference_date", columns="id", values="value")
+```
+
+- Kinds `french_daily` and `french_monthly`; ids `Mkt-RF`, `SMB`, `HML`, `RF` (3-factor files), `RMW`, `CMA` (5-factor
+  files), `Mom`; values are decimal returns.
+- **Align returns on `reference_date`, the day they belong to.** `date` is when a value counts as known: the end of the
+  second month after it. That lag is an assumption: the one release we hold printed October 2026 on 2026-12-08.
+- **Pass `research_clock`.** It defaults to `end` and cuts by `date`, so without it the last two months are missing.
+- `wide` and `load_wide` refuse `french_daily`: a month's days become known together, so they would keep one day a month.
+
 First ingest 2026-12-13, which confirmed the layout. The six links are in the connector's docstring: no account, no
 terms to accept. Three rules for using the tables:
 
