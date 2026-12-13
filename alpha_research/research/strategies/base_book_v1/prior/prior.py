@@ -106,7 +106,7 @@ def collect(data: Path, g120: Path) -> None:
             "no_gate_old_sizing": study["none"] - cash,
             "gate_new_sizing": study["TV"] - cash,
             "best_of_16": study["TS"] - cash,
-            # the benchmarks of reread/reread.md and of rule A: total returns, no costs (2.2 bp a year on the 60/40)
+            # the benchmarks of reread/reread.md and of rule A (withdrawn, DX135): total returns, no costs (2.2 bp a year on the 60/40)
             "sixty_forty": mix_monthly_reset(ret["SPY"], ret["IEF"]) - cash,
             "spy": ret["SPY"] - cash,
             "ief": ret["IEF"] - cash,
@@ -374,7 +374,7 @@ def two_changes(f: pd.DataFrame, paths: int = 4000) -> Dict[str, Any]:
 def worst_months(
     f: pd.DataFrame, s: Dict[str, Any], vol: float = 0.021
 ) -> Dict[str, Any]:
-    """Rule A's third line: the mean month over cash in the 60/40's worst tenth of months, at the book's 2.1% target."""
+    """Third line of rule A (withdrawn, DX135): the book's mean month over cash in the 60/40's worst tenth of months."""
     month = f.index.to_period("M")
 
     def monthly(x: pd.Series) -> pd.Series:

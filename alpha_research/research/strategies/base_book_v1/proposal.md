@@ -214,8 +214,8 @@ To that I will add the four measures, read from the run's daily returns exactly 
 - tail: every SPY drawdown of 10% or more, skew, SPY beta, and the 60/40's worst-decile months.
 
 Under rule set 2 the likely verdict is a gate failure on DSR or minimum backtest length, for the reason in section 2.
-That is why the owner note proposes a book-level rule. The review is a counted trial and is not run here. It waits for a
-written pass probability of at least 10% under the rule that will judge it (DX126; 20% until DX130, 2026-12-13). Section 8
+That is why the owner note proposed a book-level rule. The owner chose one (rule A, DX117) and withdrew it on 2026-12-13
+(DX135). The review is a counted trial and is not run here. It waits for a written pass probability of at least 10% under the rule that will judge it (DX126; 20% until DX130, 2026-12-13). Section 8
 is that calculation, and the answer is no.
 
 ## 8. The pass probability, written before any run (DX126)

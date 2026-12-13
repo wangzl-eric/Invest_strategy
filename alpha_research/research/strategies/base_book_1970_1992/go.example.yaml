@@ -1,6 +1,7 @@
 # 2026-12-13: what the lead copies to go.yaml and commits before the one run (lead goal G127). run.py reads go.yaml only.
 lead_go: ""                    # date, time and the lead's words, for example "2026-12-20 09:00 SGT, run it"
-owner_words_on_the_count: ""   # the owner's answer exactly as it was said, with its date
-n_trials:                      # the number those words mean; DX135 (2026-12-13) says 1
+# the owner's answer exactly as it was said, with its date (DX135)
+owner_words_on_the_count: '2026-12-13, about 15:35 SGT. The lead asked: "你说的“都”也包括这四件吗：VIX 数据按 WARN 签收（VXZ 排除）、French 数据按 WARN 签收、1970–1992 年试验从 1 算且只许一次、采用一个标准并撤掉规则 A？" The owner typed: "好的"'
+n_trials: 1                    # the number those words mean: counted from 1, one run only
 evidence_tier: ""              # documented or novel, the lead's decision
-stock_returns_signed_off: ""   # date and place of the sign-off of the French daily file (G130)
+stock_returns_signed_off: ""   # WARN, 2026-12-13 (DX135): fill in once PR 298 has put it in docs/data/ledger.jsonl on main

@@ -3,11 +3,13 @@
 <!-- 2026-12-13: written by researcher ml-lit-basis (lead goal G127, theme base-book, after DX132). Design only. -->
 <!-- 2026-12-13, later: what the frozen code does to the equal risk (section 2); the owner's decision on the count (DX135)
 and the prior measured on 2,000 histories (sections 4 and 5, prior.json). No frozen file changed. -->
+<!-- 2026-12-13, later still (the lead's message on DX135): the owner's question and answer word for word (section 4), the
+frozen commit is not changed any more (sections 2 and 3), what the run still needs (section 7). -->
 
 **Not run.** The design was frozen and pushed in commit `86e0398e` on 2026-12-13, before any price, yield or return of
 1970 to 1992 was read. On the same day the owner decided that the count of trials starts at 1 with one run only, and signed
-off the stock returns (DX135). The run still waits for an independent check of this design, the evidence tier, and the
-lead's go.
+off the stock returns (DX135, word for word in section 4). The run is a recorded trial. It needs a prior (written), an
+independent check that says `clear`, and a slot from the lead. With all three in place it waits for the lead's word.
 
 **In short**
 
@@ -15,7 +17,7 @@ lead's go.
   commodity futures, and the trend of six markets. It is sized to 2.1% volatility and changed once a month.
 - **Equal risk is the aim, not what the frozen code delivers.** Found after the freeze, before any data was read: the trend
   carries about 9% of the risk, not 25%, because the shrunk covariance overstates the calmest sleeve. Every chance in
-  this plan is the frozen code's own, so none of them changes. I recommend keeping the design (section 2).
+  this plan is the frozen code's own, so none of them changes. The design stays as it was frozen (section 2).
 - **A pass would say a lot, a fail little.** If nothing pays, the book passes 1 in 400 made-up histories counted from 1 and
   0 in 400 counted from 29. If the papers' numbers hold in full it passes 38% and 24% of the time (documented tier).
   So the test seldom lets an empty book through, and it misses most good ones.
@@ -96,7 +98,8 @@ each reading is pulled toward the group's average. The lightest one always reads
 (Shares from 60 histories, good to half a point; chances from 400, documented tier, good to about 2 points. All from
 [`chances.py`](chances.py), options `--estimate own` and `--risk-shares 60`.)
 
-**I recommend keeping the frozen design.** The decision is the lead's. My reasons:
+**The frozen design stays.** The lead's word of 2026-12-13 is that commit 86e0398e is not changed any more. It was written
+before this finding was reported. I recommend the same, for three reasons:
 
 - *The two versions are nearly one book.* Their weekly returns have a correlation of 0.98. The other one passes more often
   and swings more, but it does not move my estimate across the 10% line: both are above it counted from 1 and below it
@@ -151,13 +154,23 @@ as often, but they would test a book we could not hold in funds. Its 80% is also
 trend earns 1.34 before costs in that world, and the papers report 0.76 after costs and fees on up to 67 markets. The
 choice was made on simulated markets, before the freeze and before any data.
 
-**It can still be changed, until the data is read.** A version with every market would be a new design with its own freeze,
-and it would take this one's place. Running both would be two tries on the same years. I recommend keeping six.
+**Six stays.** A version with every market would have been a new design with its own freeze, in this one's place: running
+both would be two tries on the same years. The lead closed that on 2026-12-13: commit 86e0398e is not changed any more.
 
 ## 4. Where the count of trials starts: at 1 (the owner's decision)
 
-**Decided on 2026-12-13, after this section was written: from 1, with one run only (DX135).** The section stays, so that a
-reader can see what was known about both answers.
+**Decided on 2026-12-13, after this section was written: from 1, with one run only (DX135).** The lead asked, and the owner
+typed the answer at about 15:35 SGT:
+
+> "你说的“都”也包括这四件吗：VIX 数据按 WARN 签收（VXZ 排除）、French 数据按 WARN 签收、1970–1992 年试验从 1 算且只许一次、采用一个标准并撤掉规则 A？"
+>
+> "好的"
+
+In English: "Does your 'all' also cover these four: the VIX data signed off as WARN (VXZ left out), the French data signed
+off as WARN, the trials on 1970 to 1992 counted from 1 with only one allowed, and one standard adopted with rule A
+withdrawn?" "Yes."
+
+The rest of this section stays as it was, so that a reader can see what was known about both answers.
 
 **What the count does.** Toss 29 coins ten times each and the best one will look like a lucky coin. The count tells the
 test how many coins were tossed, and the bar rises by the luck of the best of them.
@@ -264,12 +277,16 @@ tiers, whichever decides. The years 1993 to 2005 are run by the same code and sh
 
 ## 7. How it is run
 
-1. *Done:* the French daily stock returns are ingested (G130) and signed off as WARN on 2026-12-13 (DX135). The sign-off
-   takes the market from the three-factor file, which is the one `run.py` reads. The frozen run was rehearsed from start to
-   finish on a stand-in lake ([`rehearse.py`](rehearse.py)): the real file names, columns, dates and contract codes, with
-   made-up prices. It finds every input, trades first on 1971-02-05, leaves no figure empty and refuses a second run.
-2. *Done:* the count starts at 1, one run only (DX135). The prior is written ([`prior.json`](prior.json)).
-3. Someone who did not write this design checks it. The lead sets the tier, gives a slot and the go.
+1. *Done:* the French daily stock returns are ingested (G130), and the owner signed them off as WARN on 2026-12-13 (DX135).
+   The sign-off asks two things, and the frozen `run.py` does both: the market comes from the three-factor files only, and
+   the daily bill rate is rebuilt from the monthly file. PR 298 records it in the data ledger. **Until that is on main,
+   nobody reads the files for this study.**
+2. *Done:* the frozen run was rehearsed from start to finish on a stand-in lake ([`rehearse.py`](rehearse.py)): the real
+   file names, columns, dates and contract codes, with made-up prices. It finds every input, trades first on 1971-02-05,
+   leaves no figure empty and refuses a second run.
+3. **Three things come before the run,** because it is a recorded trial. The prior is written ([`prior.json`](prior.json)).
+   An independent check, by someone who did not write this design, has to say `clear`. The lead gives a slot and sets the
+   tier. When all three are there the lead is told, and the run waits for the lead's word.
 4. [`go.yaml`](go.example.yaml) is filled in and committed, with the owner's words as they were said.
 5. `python alpha_research/research/strategies/base_book_1970_1992/run.py --go`, once. It refuses if a frozen file or a
    shared function has changed, if the review's thresholds have moved, if anything is uncommitted, or if a result exists.

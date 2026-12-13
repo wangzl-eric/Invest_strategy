@@ -342,3 +342,25 @@ def test_the_series_the_run_saves_stay_out_of_git():
     )
     ignored = (FOLDER.parents[3] / ".gitignore").read_text().splitlines()
     assert "data/base_book_1970_1992/" in ignored
+
+
+def test_the_go_template_quotes_the_owner_and_still_cannot_start_the_run(tmp_path):
+    """The count is the owner's, word for word as in the plan; the lead's go and the tier stay empty until the lead fills them."""
+    text = (FOLDER / "go.example.yaml").read_text(encoding="utf-8")
+    go = yaml.safe_load(text)
+    words = go["owner_words_on_the_count"]
+    question = words.split('asked: "')[1].split('" The owner')[0]
+    plan = (FOLDER / "plan.md").read_text(encoding="utf-8")
+    assert (
+        question in plan and "\u201c" in question and words.endswith('"\u597d\u7684"')
+    )
+    assert go["n_trials"] == 1
+    assert (
+        not go["lead_go"]
+        and not go["evidence_tier"]
+        and not go["stock_returns_signed_off"]
+    )
+    (tmp_path / "go.yaml").write_text(text, encoding="utf-8")
+    design = yaml.safe_load((FOLDER / "design.yaml").read_text())
+    with pytest.raises(R.NotReady, match="lacks: lead_go, evidence_tier"):
+        R.read_go(design, tmp_path)
