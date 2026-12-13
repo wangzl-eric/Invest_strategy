@@ -280,7 +280,7 @@ within 10 sessions. A rule like this is out almost a third of the time even when
     calendar for 1963 to 2002. `vol_spike` and `qe_expanding` do not exist for most of those years and are left out there.
 13. **Rows marked "reported".** They have no line to pass, so their result reads *undecided* whatever the number is.
 
-**A mistake corrected (10:40 the same day, still before any data of the card was read).**
+**A mistake corrected (10:26 the same day, still before any data of the card was read).**
 
 14. **P7-2 starts in March 2012, not in 2004.** The file of the plain core's saved weights has rows from January 2004, but
     they are empty until 29 February 2012, the first month-end on which all eighteen ETFs have the year of prices the
