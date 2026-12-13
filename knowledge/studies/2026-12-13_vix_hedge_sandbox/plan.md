@@ -110,3 +110,50 @@ knowledge, that the VIX closed above 80 in March 2020, that VIXY multiplied then
 value over years, and that VIXY jumped on 5 February 2018 *before* the alarm of 6 February. My expectation: without
 2020 the hedge loses 5% to 15% of its own value per alarm, so 0.1% to 0.3% of the basket at 2%, and 2020 pays for
 many of those.
+
+## 7. Added at 22:35 the same day, AFTER every result above was read: which variant goes to the base-book bench
+
+**Why.** The owner wants the chosen action run inside the whole base book on the training years and compared with the old
+book on one yardstick (the bench of goal G134). If that is better, one frozen design runs once on 2022 to 2025. The lead
+asked for the choice rule to be written before any return is read. That message came at 22:25 and I had read the returns
+from 21:29 on. **So this rule is not blind.** I know every number it uses. Below: what was fixed before, what is new, and
+what the new part changes.
+
+**Fixed before the results** (commit `07247ada`, 21:26):
+
+1. Only runs of section 4 can be picked. Everything marked `after_results` is out. That includes waiting for a ratio of
+   1.10, which looks best of all: its line comes from IDEA-047, whose study read data to March 2025, so 2022 to 2025 is
+   not unseen for it.
+2. The variant meets all three lines of section 5 on the four funds.
+3. The hedge is VIXY. The futures mix and VIXM are cross-checks (section 3).
+
+**New, written now**, in % of the whole book's NAV:
+
+4. A year without a real event costs at most **0.105%**: a tenth of the 1.05% a year the base book is expected to earn over
+   cash (prior Sharpe 0.50 times its 2.1% volatility target, both in `base_book_v1` since 2026-12-12).
+5. The worst single alarm costs at most **0.61%**: one ordinary month of the same book (2.1% / √12).
+6. Of what is left, the largest payoff in February 2020 at the all clear; a tie goes to the variant with fewer steps.
+
+"A tenth" and "one month" are my round numbers.
+
+**What it gives.** Lines 1 to 3 leave VIXY at 1%, 2% or 5% held to the all clear, and at 2% or 5% held ten sessions. Lines 4
+and 5 leave one: **keep the book as it is, buy VIXY for 1% of NAV at the alarm, sell it at the all clear.** At 2% a quiet
+year costs 0.17% and the worst alarm 0.63%. The pick is not the best-looking row: in the recorded book both 2% VIXY and
+half-selling give a higher return at a 10% deepest fall.
+
+**What I show beside it.** The pick under other limits, and the pick when line 2 is dropped. I know that this changes it:
+inside the recorded trend book the two-step sale (A4) pays 1.74% in February 2020 for 0.06% to 0.09% in a quiet year. On the
+four funds held flat it missed the first line of section 5 (−0.29% to −0.31% an alarm against −0.26%). My explanation, to be
+checked in run d: the trend gate had cut the four funds before most alarms, so there was little left to sell.
+
+**Runs this adds**, training years only, each a line in the log marked `after_results`:
+
+- a. the rule applied to the saved table, with other limits (no new return);
+- b. the candidate written as a module of its own and checked against the saved numbers;
+- c. the same trades at the bench's clock: decided at the close of *t*, done at the open of *t*+1 (here they were done at the
+  close of *t*), and one session later still;
+- d. the book's weight in the four funds at each alarm;
+- e. what one run over the seven later alarms could show, drawn from the training alarms only.
+
+**Status.** `confirmation: holdout_only`. Nothing dated 2022 or later is read. The bench run and the one later run are not
+mine to start.
