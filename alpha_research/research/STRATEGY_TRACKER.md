@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-13: RF-TEAM IDEA-089 follow-up (researcher drawdown-leaders, theme stress-gate) — training sandbox on the owner's question, cut half or put the money into VIX when the VIX curve inverts: not better; half is exactly half, all freed money in VIXY much worse, 2% VIXY cheapest but its gap could be luck; one real event; no trial, no look
 # 2026-12-13: RF-TEAM G120 (researcher base-book-components, theme base-book) — base-book components on and off, 16 variants, exploration only (no trial, nothing in the pool or ledger); no variant reaches the 10% pre-trial line (DX130)
 # 2026-12-13: RF-TEAM DX126 (researcher ml-lit-basis, theme base-book) — base_book_v1's pass probability written before any run: under 0.1% as drafted, at most 0.4% as a documented book, the line is 10%; not run; trial count 29; the runner's cash rate repaired
 # 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
@@ -4242,6 +4243,17 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Dollar addendum (lead amendment 1, received after discovery and confirmation and later voided by the lead; post hoc description): the broad dollar does not move first; all four transforms alarm less often than shifted alarms before onsets (p_S 0.96-1.00, 2007-2013 only).
 - Files: knowledge/studies/2026-12-04_drawdown_leaders/
 - Status: COMPLETE
+
+### 2026-12-13 — RF-TEAM IDEA-089 follow-up: cut half, or buy VIX, when the VIX curve inverts (researcher drawdown-leaders; training sandbox, DX136; no trial, no look, no ledger row)
+- Why: the owner asked by voice whether halving, or halving and putting the money into VIX, would do better than IDEA-089's "sell everything". IDEA-089 (theme stress-gate) was closed the same day: right in March 2020, the other 33 alarms lost 0.32% each.
+- How: rules, sizes and the way to read them committed before any return of a VIX product was read (`07247ada`). IDEA-089's alarm unchanged; its 34 dates and payoffs reproduced within 1e-10. Data to 2021-12-31 only: VIXY and VIXM from 2011, VIX futures from 2012-12 (a settle from the next session, no return across a roll; VXZ not used), pysystemtrade's Friday closes for 2008-2010 as side evidence. 162 log lines, 133 different runs, 81 of them added after the first results and marked.
+- Result, net per ordinary alarm (23 from 2011 without February 2020, % of LQD, HYG, EMB, TIP): sell all −0.52%, sell half −0.26%, half + 2% VIXY −0.36%, half with all the freed money in VIXY −2.82% (deepest fall −50%), keep all + 2% VIXY −0.10% (SE 0.10; February 2020 +2.34%, half-selling +2.49%).
+- Reading: not better. The 2% VIXY variant passes the plan's three lines, but its gap to half-selling is t 1.28 (0.36 with equal protection at the March 2020 low), VIX futures fail one line (4.0 years to break even), and inside the base book it costs more than half-selling (t −0.33). One real event is covered, and the idea comes from it.
+- Where it fails: after the purchase VIXY lost 4.9% on average (7 of 23 up) and 78% of other dates were at least as good. The roll does stop hurting (+7 bp a day against −33), but the futures price falls 107 bp a day.
+- Refined hypotheses, ranked, none carded: (1) VIX instead of selling for stocks only (SPY −0.42% against −0.96%, t 2.57, with futures 0.56; observed, not tested); (2) act only from VIX / VIX3M = 1.10 (the line comes from IDEA-047, so 2022 onward is not blind for it); (3) leave the hedge after two calm closes. Any card is `confirmation: holdout_only`.
+- Missing data that would change this: daily VIX futures of 2004 to 2012 (September 2008, February 2009).
+- Files: `knowledge/studies/2026-12-13_vix_hedge_sandbox/` (plan.md, sandbox.py, sandbox_log.jsonl, results.json, page.py, page/, README.md, study.yaml), `knowledge/studies/INDEX.md`, this tracker. The page itself and everything with single Cboe values stay in the git-ignored `data/event_studies/`.
+- Status: COMPLETE (sandbox; IDEA-089 stays closed)
 
 ## AFML two-model ML (theme afml-etf-meta, G55, DX72-DX74)
 

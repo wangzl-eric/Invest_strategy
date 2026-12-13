@@ -53,7 +53,7 @@ and its three recorded looks stay as they are. Any card that comes out of this i
 - **Payoff of a variant at one alarm**, in % of the basket (or NAV) at the alarm, against doing nothing:
   $(a-1)R + wH - \text{cost}$, where $R$ is the basket's return over cash while the alarm is on, $a$ the share kept, $H$ the
   hedge's return over cash while held, $w$ its size at purchase. Nothing is rebalanced inside an alarm.
-- **Hedges:** VIXY (main: on the exempt list, one to two months of VIX futures, rolled daily). Cross-checks: the same
+- **Hedges:** VIXY (main: one to two months of VIX futures, rolled daily). Cross-checks: the same
   mix built from futures settles (`vix_term.index_returns`, which never takes a change across two contracts), and VIXM
   (four to seven months). Not used: VXZ (excluded), UVXY (VIXY with leverage), VXX (starts in 2018).
 - **Costs, one way:** funds 2 bp (measured, as in IDEA-089); VIXY 10 bp and VIXM 20 bp (assumed, no measured value);
