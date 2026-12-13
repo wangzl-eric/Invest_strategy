@@ -8,6 +8,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 | Dataset | Last ingest | Last verification | Sign-off | Open issues |
 |---|---|---|---|---|
+| `aqr/factors/library/native` | — | — | — | — |
+| `cboe/bars/vol_indices/1d` | — | — | — | — |
+| `cboe/futures_chain/vx/1d` | — | — | — | — |
 | `costs/etf_screen_costs` | — | — | — | — |
 | `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
 | `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 74,219, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | WARN 2026-12-08 | ICE-KI-2, ICE-KI-3, VA-012 |
@@ -49,11 +52,13 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `gdelt/news/gkg_finance/native` | success 2026-11-01 · rows 6,436, sessions 2026-10-31 → 2026-10-31 | — | — | — |
 | `ibkr/account_data` | — | — | — | — |
 | `issuers/etf_median_spread/us/snapshot` | — | — | — | — |
+| `ken_french/factors/us/native` | — | — | — | — |
 | `official/auctions/us_treasury/native` | success 2026-11-03 · rows 11,154, sessions 1979-10-31 → 2026-10-22 | WARN 2026-11-03 | WARN 2026-11-04 | VA-008 |
 | `official/events/us_macro/native` | success 2026-11-01 · rows 885 | WARN 2026-11-01 | WARN 2026-11-03 | — |
 | `official/holdings/soma_treasury/native` | success 2026-11-11 · rows 359,507, sessions 2003-07-09 → 2026-11-04 | WARN 2026-11-11 | WARN 2026-11-17 | — |
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
 | `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
+| `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
@@ -132,6 +137,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 
 ## Log
 
+### 2026-12-12
+
+- `signoff WARN` `pysystemtrade/futures_chain/pst/native` — lead sign-off by default under DX104, 2026-12-12 09:05 SGT, WARN. The verification report was emailed to the owner 2026-12-12 02:41 SGT and the question '期货长历史这份数据签收吗？' asked in the lead's chat; no answer after more than 5 hours. Use is limited to weekly and monthly returns and to the history before our own CME data starts (2010-06); not for daily signals, not as a replacement for our CME settles (daily-change correlation 0.75-0.92, monthly 0.987-0.991). The owner may overturn. ([ref](../../data/verification/pysystemtrade/futures_chain/pst/native/2026-12-12/report.md))
+
 ### 2026-12-11
 
 - `ingest success` `official/positions/sec_insider/native` — rows 7,353,719, sessions 2006-01-03 → 2026-09-30 ([ref](../../data_lake/clean/official/positions/sec_insider/native/_ingest_manifest.json))
@@ -139,7 +148,16 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - `verify FAIL` `official/positions/sec_insider/native` — SEC insider 4,496,561 filings / 7,353,719 Table I rows, quarters 2006q1-2026q3; read-back 63 filings; 1 FAIL, 9 WARN ([ref](../../data/verification/official/positions/sec_insider/2026-12-12/report.json))
 - `verify WARN` `official/positions/sec_insider/native` — SEC insider 4,496,561 filings / 7,353,719 Table I rows, quarters 2006q1-2026q3; read-back 63 filings; 0 FAIL, 9 WARN ([ref](../../data/verification/official/positions/sec_insider/2026-12-12/report.json))
 - `note` `official/positions/sec_insider/native` — First ingest and verification (G89, IDEA-084): 83 quarters 2006q1-2026q3, 7,353,719 Table I rows, 20,899 issuers with SIC lookups; read-back 63/63 after the half-up cents fix; verified WARN (0 FAIL, 9 WARN). Readable report for the owner's sign-off linked. ([ref](history/2026-12-12_sec_insider_verification.md))
+- `note` `pysystemtrade/futures_chain/pst/native` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
+- `note` `ken_french/factors/us/native` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
+- `note` `aqr/factors/library/native` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
+- `note` `cboe/bars/vol_indices/1d` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
+- `note` `cboe/futures_chain/vx/1d` — G106: ingest code and verifier ready, no data yet. Files go to data_lake/inbox/<source>/ after the owner's yes; the lead's go before ingest; first ingest needs the owner's sign-off. ([ref](../guides/local_file_ingest.md))
 - `signoff WARN` `official/positions/sec_insider/native` — owner sign-off 2026-12-12 ("签收", typed in the lead's chat at 00:32 SGT, answering "SEC 内部人数据签收吗？"; DX116) of the 2026-12-12 verification of the SEC insider data sets: 83 quarters 2006q1-2026q3, 4,496,561 filings, 7,353,719 Table I rows, read-back of 63 original filings; 0 FAIL, 9 WARN (12 rows with an empty transaction code; P/S rows with the wrong acquired/disposed mark 0.12% and 0.15%, no or non-positive price 0.79%, price over 100,000 0.04%, shares missing or <= 0 0.17%; 1,673 transactions dated after their filing; 2,068 issuers without a SIC code; no hand-typed golden values, the read-back of original filings stands in). Report: docs/data/history/2026-12-12_sec_insider_verification.md. ([ref](../../data/verification/official/positions/sec_insider/2026-12-12/report.json))
+- `ingest success` `pysystemtrade/futures_chain/pst/native` — rows 14,621,626, sessions 1969-12-01 → 2024-03-29 ([ref](../../data_lake/clean/pysystemtrade/futures_chain/pst/native/_ingest_manifest.json))
+- `verify WARN` `pysystemtrade/futures_chain/pst/native` — WARN: price_not_positive WARN, roll_calendar_agreement WARN, settles_US10_vs_ZN WARN, settles_US5_vs_ZF WARN, settles_US2_vs_ZT WARN, settles_GOLD_vs_GC WARN, settles_CRUDE_W_vs_CL WARN, settles_CORN_vs_ZC WARN, settles_SP500_vs_ES WARN ([ref](../../data/verification/pysystemtrade/futures_chain/pst/native/2026-12-12/report.md))
+- `note` `pysystemtrade/futures_chain/pst/native` — Source: github.com/pst-group/pysystemtrade, branch develop, commit bbf5cf8 (2026-11-02), data menu row 1, DX114; data folders only. Data end 2024-03-29. Download manifest (URL, sha256, size per file): lake raw/pysystemtrade/futures_chain/pst/native/_downloads/20261211T170702Z.json. Daily value = last row of each date (all 252 instruments have intraday rows from 2006-12 on). Owner sign-off pending; research does not read it before.
+- `verify WARN` `pysystemtrade/futures_chain/pst/native` — WARN: price_not_positive WARN, roll_calendar_agreement WARN, settles_US10_vs_ZN WARN, settles_US5_vs_ZF WARN, returns_US5_vs_ZF WARN, settles_US2_vs_ZT WARN, settles_GOLD_vs_GC WARN, returns_GOLD_vs_GC WARN, settles_CRUDE_W_vs_CL WARN, returns_CRUDE_W_vs_CL WARN, settles_CORN_vs_ZC WARN, returns_CORN_vs_ZC WARN, settles_SP500_vs_ES WARN, returns_SP500_vs_ES WARN ([ref](../../data/verification/pysystemtrade/futures_chain/pst/native/2026-12-12/report.md))
 
 ### 2026-12-10
 
