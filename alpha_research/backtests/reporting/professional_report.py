@@ -13,7 +13,8 @@
 ``render_professional_report(run_id, ...)`` turns a saved run bundle into a clean,
 professionally formatted markdown report with a rich visualization deck:
 
-  * cumulative return vs. buy-and-hold, with buy/sell markers
+  * cumulative return vs. buy-and-hold, the largest exposure changes marked (cash ETFs
+    count as cash), and a strip of what was traded each day
   * underwater (drawdown) curve
   * parameter-stability (parameter "volatility") fan
   * signal seasonality decomposition (month-of-year / weekday / trend-seasonal-resid)
@@ -30,12 +31,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 import pandas as pd
 
 from alpha_research.backtests.reporting.raw_sharpe import markdown_from_run
+from alpha_research.backtests.reporting.report import min_length_at
 from alpha_research.backtests.run_manager import DEFAULT_RUN_ROOT
 
 try:  # charts are optional — degrade to tables-only if matplotlib is unavailable
@@ -55,6 +57,7 @@ except Exception:  # pragma: no cover - exercised only when matplotlib is missin
     _MPL = False
 
 TRADING_DAYS = 252
+MAX_MARKERS = 40  # more would hide the curve; the strip under it shows every trade day
 
 # Elegant, restrained palette (colour-blind friendly-ish, print-safe).
 _C = {
@@ -223,34 +226,41 @@ def _engine_sentence(primary_engine: str) -> str:
     )
 
 
-def _buy_sell_markers(
-    weights: pd.DataFrame, max_markers: int = 40
-) -> Tuple[pd.DatetimeIndex, pd.DatetimeIndex]:
-    """Classify rebalance days into buys (risk added) and sells (risk cut) from a
-    post-shift weights frame; thin to the largest moves so the chart stays readable.
+def _exposure_changes(weights: pd.DataFrame, cash: Sequence[str] = ()) -> pd.Series:
+    """Every day the book's exposure changed -> by how much; day one is the entry.
 
-    Uses the change in *net* exposure for directional (e.g. long-only) books. For a
-    dollar-neutral long-short book net exposure is ~0 every day, so it falls back to
-    the change in *gross* exposure (scaling risk in = buy, scaling out = sell) — that
-    way rebalance activity is still surfaced on a market-neutral strategy.
+    Exposure is the sum of the weights without the ``cash`` instruments: a book that
+    parks idle money in a T-bill ETF keeps the sum of *all* its weights flat whatever it
+    trades. For a dollar-neutral long-short book that sum is ~0 every day, so it falls
+    back to *gross* exposure (scaling risk in, scaling it out).
     """
-    net = weights.sum(axis=1)
-    signal = net
-    # Net-flat (dollar-neutral) → switch to gross exposure as the activity signal.
-    if float(net.abs().max()) < 1e-6:
-        signal = weights.abs().sum(axis=1)
-    delta = signal.diff()
-    delta.iloc[0] = signal.iloc[0]
-    moves = delta[delta.abs() > 1e-9]
-    if moves.empty:
-        return pd.DatetimeIndex([]), pd.DatetimeIndex([])
-    if len(moves) > max_markers:
-        moves = moves.reindex(
-            moves.abs().sort_values(ascending=False).index[:max_markers]
-        )
-    buys = moves[moves > 0].index.sort_values()
-    sells = moves[moves < 0].index.sort_values()
-    return pd.DatetimeIndex(buys), pd.DatetimeIndex(sells)
+    risky = weights.drop(columns=[c for c in cash if c in weights.columns])
+    exposure = risky.sum(axis=1).rename("exposure")
+    if float(exposure.abs().max()) < 1e-6:
+        exposure = risky.abs().sum(axis=1).rename("gross exposure, longs plus shorts")
+    delta = exposure.diff()
+    delta.iloc[0] = exposure.iloc[0]
+    return delta[delta.abs() > 1e-9]
+
+
+def _traded(weights: pd.DataFrame) -> pd.Series:
+    """Every day the book traded -> bought plus sold, as a share of the book."""
+    change = weights.diff().abs()
+    change.iloc[0] = weights.iloc[0].abs()
+    total = change.sum(axis=1)
+    return total[total > 1e-9]
+
+
+def _what_is_marked(changes: pd.Series, traded: pd.Series, cash: Sequence[str]) -> str:
+    """What the markers and the strip count, for the chart and its caption."""
+    n = len(changes)
+    which = f"the {MAX_MARKERS} largest of {n:,}" if n > MAX_MARKERS else f"all {n}"
+    which = "the only change" if n == 1 else f"{which} changes"
+    left_out = f" ({' and '.join(cash)} counted as cash)" if cash else ""
+    return (
+        f"Markers: {which} in {changes.name}{left_out}. "
+        f"Strip: all {len(traded):,} days the book traded."
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -267,14 +277,27 @@ def _style(ax) -> None:
 def _chart_return_vs_buyhold(
     strat_equity: pd.Series,
     buyhold_equity: Optional[pd.Series],
-    buys: pd.DatetimeIndex,
-    sells: pd.DatetimeIndex,
     path: Path,
+    *,
+    passive: str = "Buy & hold",
+    changes: Optional[pd.Series] = None,
+    traded: Optional[pd.Series] = None,
+    marked: str = "",
 ) -> bool:
+    """Growth of $1 with the largest exposure changes marked; under it, what was traded each day."""
     if strat_equity is None or len(strat_equity) < 5:
         return False
     base = strat_equity / strat_equity.iloc[0]
-    fig, ax = plt.subplots(figsize=(11, 4.2))
+    if traded is None:
+        fig, ax = plt.subplots(figsize=(11, 4.2))
+    else:
+        fig, (ax, strip) = plt.subplots(
+            2, 1, figsize=(11, 5.6), sharex=True, gridspec_kw={"height_ratios": [4, 1]}
+        )
+        strip.vlines(traded.index, 0, traded.values * 100, color=_C["accent"], lw=1.0)
+        strip.set_ylim(bottom=0)
+        strip.set_ylabel("Bought plus sold,\n% of the book", fontsize=8)
+        _style(strip)
     ax.plot(
         base.index,
         base.values,
@@ -292,14 +315,19 @@ def _chart_return_vs_buyhold(
             color=_C["buyhold"],
             lw=1.4,
             ls="--",
-            label="Buy & hold",
+            label=passive,
             zorder=2,
         )
-    for dts, marker, color, label in (
-        (buys, "^", _C["buy"], "Buy"),
-        (sells, "v", _C["sell"], "Sell"),
+    largest = pd.Series(dtype=float)
+    if changes is not None:
+        largest = changes[
+            changes.abs().rank(method="first", ascending=False) <= MAX_MARKERS
+        ]
+    for days, marker, color, label in (
+        (largest.index[largest > 0], "^", _C["buy"], "Exposure raised"),
+        (largest.index[largest < 0], "v", _C["sell"], "Exposure cut"),
     ):
-        pts = base.reindex(pd.DatetimeIndex(dts)).dropna()
+        pts = base.reindex(days)
         if len(pts):
             ax.scatter(
                 pts.index,
@@ -310,12 +338,14 @@ def _chart_return_vs_buyhold(
                 edgecolor="white",
                 linewidth=0.6,
                 zorder=4,
-                label=label,
+                label=f"{label} ({len(pts)})",
             )
-    ax.set_title(
-        "Cumulative return — strategy vs. buy & hold", fontsize=12, fontweight="bold"
-    )
-    ax.set_ylabel("Growth of $1")
+    title = "Cumulative return"
+    if buyhold_equity is not None:
+        title += f" — strategy vs. {passive}"
+    ax.set_title(title, fontsize=12, fontweight="bold", pad=22 if marked else 6)
+    ax.text(0.5, 1.02, marked, transform=ax.transAxes, ha="center", fontsize=9)
+    ax.set_ylabel("Growth of $1, linear scale")
     ax.legend(frameon=False, fontsize=9, ncol=4, loc="upper left")
     _style(ax)
     fig.tight_layout()
@@ -859,7 +889,8 @@ def _pm_review_section(
         obs.append(
             f"**Statistical significance.** PSR {_pct(psr, 1)}, DSR {_num(dsr)} "
             f"(n_trials={battery.get('n_trials_effective', '?')}), MinBTL "
-            f"{'satisfied' if battery.get('minbtl_satisfied') else 'NOT satisfied'}; "
+            f"{'satisfied' if battery.get('minbtl_satisfied') else 'NOT satisfied'}"
+            f"{min_length_at(battery)}; "
             f"walk-forward positive in {wf} OOS windows — consistency across the sample, "
             "not a single lucky regime."
         )
@@ -994,17 +1025,37 @@ def render_professional_report(
     benchmarks = _frame_from_parquet(run_dir / "benchmarks.parquet")
 
     # Buy-and-hold reference: first benchmark index, else equal-weight of the universe.
-    buyhold_equity = None
+    buyhold_equity, passive = None, ""
     if benchmarks is not None and benchmarks.shape[1] >= 1:
         bh_px = benchmarks.iloc[:, 0]
         buyhold_equity = bh_px / bh_px.dropna().iloc[0]
+        passive = f"{benchmarks.columns[0]} buy & hold"
     elif prices is not None and prices.shape[1] >= 1:
         ew = prices.div(prices.iloc[0]).mean(axis=1)
         buyhold_equity = ew
+        passive = "equal-weight buy & hold of the universe"
 
-    buys, sells = (pd.DatetimeIndex([]), pd.DatetimeIndex([]))
-    if weights is not None and not weights.empty:
-        buys, sells = _buy_sell_markers(weights)
+    trades: Dict[str, Any] = {}
+    if weights is not None and equity is not None:
+        # a composite names its cash in `construction`, an allocator book in `params`
+        cash = (manifest.get("params") or {}).get("cash_instruments") or (
+            manifest.get("construction") or {}
+        ).get("cash_instruments", [])
+        cash = [c for c in cash if c in weights.columns]
+        on_chart = [
+            s[s.index.isin(equity.index)]
+            for s in (_exposure_changes(weights, cash), _traded(weights))
+        ]
+        trades = dict(
+            changes=on_chart[0],
+            traded=on_chart[1],
+            marked=_what_is_marked(*on_chart, cash),
+        )
+    against = (
+        f" against {passive}"
+        if passive
+        else "; the run saved no benchmark prices to draw"
+    )
 
     # Multi-index beta exposures.
     betas: Dict[str, float] = {}
@@ -1042,9 +1093,9 @@ def render_professional_report(
             _chart_return_vs_buyhold(
                 equity,
                 buyhold_equity,
-                buys,
-                sells,
                 charts_dir / "return_vs_buyhold.png",
+                passive=passive,
+                **trades,
             ),
         )
         _do("drawdown", _chart_drawdown(equity, charts_dir / "drawdown.png"))
@@ -1125,8 +1176,7 @@ def render_professional_report(
             (
                 "return_vs_buyhold",
                 "Cumulative Return vs. Buy & Hold",
-                "Strategy growth of $1 against a passive buy-and-hold benchmark; "
-                "▲ buys and ▼ sells mark the largest net-exposure changes.",
+                f"Growth of $1 in the strategy{against}. {trades.get('marked', '')}".strip(),
             ),
             (
                 "drawdown",

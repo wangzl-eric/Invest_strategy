@@ -1,10 +1,12 @@
 # 2026-12-11: created by Claude (researcher ml-lit-basis, goal G92; the lead's theme of 2026-12-11 under DX104,
 # Lead row DX105, on the owner's words of 2026-12-04 "尾部风险更严重"). The researcher adds each new card here in the
 # card's PR. The final deliverables, close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
+# 2026-12-13: all three cards closed by the lead (IDEA-085 and IDEA-087 on 2026-12-11, IDEA-086 on 2026-12-12 after its
+# recorded FAIL); theme closed by researcher ml-lit-basis (goal G107): close_memo.md, share_report.md, share_report.html.
 # Check: python -m alpha_research.lead deliverable --theme tail-hedge --level final
 theme: tail-hedge
 researcher: ml-lit-basis
 opened: 2026-12-11
-status: open  # open | closed
-outcome: ""  # proposal | closed, set with the final deliverable
+status: closed  # open | closed
+outcome: closed  # proposal | closed, set with the final deliverable (G107, 2026-12-13)
 cards: [IDEA-085, IDEA-086, IDEA-087]

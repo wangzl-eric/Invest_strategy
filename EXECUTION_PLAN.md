@@ -201,8 +201,9 @@ L7 Operations (daily paper run → reconciliation → shadow book → health →
   number of distinct signal specs screened in each component signal family (conservative sum).
 - **DSR tiers:** `documented` (≥ 2 independent out-of-sample studies of the same mechanism, with
   notes in `knowledge/papers/`) → DSR ≥ 0.80; `novel` → DSR ≥ 0.95. The tier is written to the
-  ledger at card time and cannot change afterwards. Sharpe needed (15y daily, current DSR
-  implementation):
+  ledger at card time and cannot change afterwards. Since 2026-12-13 (DX131, review rule set 4) the
+  minimum-backtest-length gate of a new book is read at the same tier level; before that it stayed at
+  0.95 for both tiers. Sharpe needed (15y daily, current DSR implementation):
 
   | trials N | DSR ≥ 0.80 | DSR ≥ 0.95 |
   |---|---|---|

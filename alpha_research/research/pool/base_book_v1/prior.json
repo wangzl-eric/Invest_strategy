@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "spec_path": "alpha_research/research/pool/base_book_v1/manifest.yaml",
+  "spec_kind": "pool_manifest",
+  "spec_id": "base_book_v1",
+  "spec_hash": "9f999b18e887cc0419670eb680c22e1e21f2c2ed3424b4302cefd197786d7667",
+  "test": "formal review",
+  "gate_rules": 2,
+  "evidence_tier": "novel",
+  "n_trials": 29,
+  "expected_sharpe": 0.444,
+  "expected_sharpe_error": 0.101,
+  "sharpe_needed": 0.884,
+  "pass_probability": 0.0,
+  "line": 0.1,
+  "run": false,
+  "source": "manual",
+  "method": "The review reads years our recorded tests already cover. The recorded Sharpes of the book's parts (five asset-class sleeves without the gate, the mean of three trend screens, the duration-carry screen), added at risk shares 5:1:1, give the Sharpe the review should measure; the chance is how often that clears the hardest check, given the error of standing in for the book. An upper bound: the alpha and cost checks are not multiplied in. Calculation: proposal section 8 and prior_read.json.",
+  "other_readings": {
+    "documented_tier_at_most": {
+      "n_trials_13": 0.0035,
+      "n_trials_29": 0.0035
+    },
+    "one_standard_g121": {
+      "novel_13": 0.0054,
+      "novel_29": 0.0017,
+      "documented_13": 0.0249,
+      "documented_29": 0.0082
+    },
+    "if_the_years_were_new": {
+      "true_sharpe": "0.50 give or take 0.10",
+      "novel_13": 0.109,
+      "novel_29": 0.068,
+      "documented_13": 0.228,
+      "documented_29": 0.172
+    }
+  },
+  "calculation": "alpha_research/research/strategies/base_book_v1/prior/prior_read.json",
+  "written_at": "2026-12-12T22:50:29+00:00",
+  "written_by": "researcher ml-lit-basis"
+}

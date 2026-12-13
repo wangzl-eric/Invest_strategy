@@ -1,0 +1,113 @@
+{
+ "what": "diagnostic re-read of a recorded condition test; not a trial, no ledger row, verdict unchanged",
+ "condition_id": "cond_vix_term_gate_equity_rp",
+ "spec_hash": "75f68e9a2edb876f217c7d7e7c16e7ba4cf340078f58c9fc56790d2ea3a04c8f",
+ "research_clock": "2025-04-25",
+ "recorded_verdict": "FAIL",
+ "recorded_bh_p": 0.4753377340261816,
+ "stages_rebuilt_equal": 9,
+ "sessions": 4358,
+ "sessions_with_another_ratio": 946,
+ "by_weekday": {
+  "Monday": 816,
+  "Tuesday": 87,
+  "Friday": 25,
+  "Thursday": 10,
+  "Wednesday": 8
+ },
+ "sessions_above_the_threshold": {
+  "old": 121,
+  "new": 118
+ },
+ "sessions_across_the_threshold": [
+  {
+   "date": "2008-11-10",
+   "ratio_as_recorded": 1.1343,
+   "ratio_corrected": 1.0663
+  },
+  {
+   "date": "2010-05-24",
+   "ratio_as_recorded": 1.1215,
+   "ratio_corrected": 1.0722
+  },
+  {
+   "date": "2011-08-01",
+   "ratio_as_recorded": 1.0344,
+   "ratio_corrected": 1.1021
+  },
+  {
+   "date": "2011-08-08",
+   "ratio_as_recorded": 1.1085,
+   "ratio_corrected": 1.0814
+  },
+  {
+   "date": "2014-10-20",
+   "ratio_as_recorded": 1.1028,
+   "ratio_corrected": 1.0348
+  },
+  {
+   "date": "2015-08-24",
+   "ratio_as_recorded": 1.0165,
+   "ratio_corrected": 1.1943
+  },
+  {
+   "date": "2018-10-15",
+   "ratio_as_recorded": 1.1586,
+   "ratio_corrected": 1.0741
+  },
+  {
+   "date": "2019-01-02",
+   "ratio_as_recorded": 1.1572,
+   "ratio_corrected": 1.0712
+  },
+  {
+   "date": "2025-04-07",
+   "ratio_as_recorded": 1.0964,
+   "ratio_corrected": 1.2343
+  }
+ ],
+ "month_ends": 209,
+ "month_ends_with_another_gate": [],
+ "month_ends_in_cash": {
+  "old": 5,
+  "new": 5
+ },
+ "as_recorded": {
+  "delta_crisis_month": 0.0026645265174731177,
+  "t": 0.48379869011671955,
+  "p_one_sided": 0.31689182268411964,
+  "bh_p_rank_2_of_3": 0.47533773402617946,
+  "crisis_months": 21,
+  "crisis_mean_ungated": -0.03826669687881437,
+  "crisis_mean_gated": -0.03560217036134125,
+  "sharpe_ungated": 0.19186470761485916,
+  "sharpe_gated": 0.28305915624695926,
+  "max_drawdown_ungated": -0.2448877987508158,
+  "max_drawdown_gated": -0.1846050235515556,
+  "gate_mean": 0.9760765550239234,
+  "turnover_gated": 1.2206965744314007,
+  "window": [
+   "2008-01-02",
+   "2025-04-25"
+  ]
+ },
+ "corrected": {
+  "delta_crisis_month": 0.0026645265174731177,
+  "t": 0.48379869011671955,
+  "p_one_sided": 0.31689182268411964,
+  "bh_p_rank_2_of_3": 0.47533773402617946,
+  "crisis_months": 21,
+  "crisis_mean_ungated": -0.03826669687881437,
+  "crisis_mean_gated": -0.03560217036134125,
+  "sharpe_ungated": 0.19186470761485916,
+  "sharpe_gated": 0.28305915624695926,
+  "max_drawdown_ungated": -0.2448877987508158,
+  "max_drawdown_gated": -0.1846050235515556,
+  "gate_mean": 0.9760765550239234,
+  "turnover_gated": 1.2206965744314007,
+  "window": [
+   "2008-01-02",
+   "2025-04-25"
+  ]
+ }
+}

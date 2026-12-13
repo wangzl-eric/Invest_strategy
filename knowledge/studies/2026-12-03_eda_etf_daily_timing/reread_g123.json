@@ -1,0 +1,124 @@
+{
+ "what": "diagnostic re-read of recorded input numbers; not a trial, not a look; P7-3 was not run again",
+ "checks": {
+  "vix_term_bursts": {
+   "recorded": {
+    "inverted_share": 0.105,
+    "bursts": 105,
+    "burst_len_median": 2.0,
+    "burst_len_p90": 8.600000000000009,
+    "equity_rv_vix_corr_median": 0.812
+   },
+   "corrected": {
+    "inverted_share": 0.104,
+    "bursts": 123,
+    "burst_len_median": 2.0,
+    "burst_len_p90": 7.0,
+    "equity_rv_vix_corr_median": 0.809
+   },
+   "status": [
+    "holds",
+    "holds"
+   ]
+  },
+  "drift_bar": {
+   "recorded": {
+    "up_share_median": 0.563,
+    "up_share_p10": 0.504,
+    "up_share_p90": 0.624,
+    "mean_excess_bp_per_day_median": 2.78,
+    "by_class_up_share": {
+     "commodities": 0.501,
+     "credit": 0.61,
+     "equity_international": 0.553,
+     "equity_us_broad_style": 0.615,
+     "equity_us_sector_theme": 0.574,
+     "rates": 0.564
+    }
+   },
+   "corrected": {
+    "up_share_median": 0.563,
+    "up_share_p10": 0.504,
+    "up_share_p90": 0.624,
+    "mean_excess_bp_per_day_median": 2.78,
+    "by_class_up_share": {
+     "commodities": 0.501,
+     "credit": 0.61,
+     "equity_international": 0.553,
+     "equity_us_broad_style": 0.615,
+     "equity_us_sector_theme": 0.574,
+     "rates": 0.564
+    }
+   },
+   "status": [
+    "holds",
+    "holds"
+   ]
+  },
+  "failure_post_2021": {
+   "recorded": {
+    "pre": {
+     "fast_flips": 4.288,
+     "slow_flips": 5.198,
+     "vol_persistence": 0.591,
+     "vix_inverted_share": 0.118
+    },
+    "post": {
+     "fast_flips": 5.099,
+     "slow_flips": 6.978,
+     "vol_persistence": 0.523,
+     "vix_inverted_share": 0.058
+    },
+    "relative_change": {
+     "fast_flips": 0.189,
+     "slow_flips": 0.342,
+     "vol_persistence": -0.115
+    }
+   },
+   "corrected": {
+    "pre": {
+     "fast_flips": 4.288,
+     "slow_flips": 5.198,
+     "vol_persistence": 0.591,
+     "vix_inverted_share": 0.117
+    },
+    "post": {
+     "fast_flips": 5.099,
+     "slow_flips": 6.978,
+     "vol_persistence": 0.523,
+     "vix_inverted_share": 0.054
+    },
+    "relative_change": {
+     "fast_flips": 0.189,
+     "slow_flips": 0.342,
+     "vol_persistence": -0.115
+    }
+   },
+   "status": [
+    "holds",
+    "holds"
+   ]
+  }
+ },
+ "vix_bursts_above_30": {
+  "recorded": 20,
+  "corrected": 21
+ },
+ "size_model_inputs_in_the_look_years_2012_2021": {
+  "log_vix": {
+   "sessions": 2517,
+   "differ": 544,
+   "share": 0.2161,
+   "median_gap_where_different": 0.0471,
+   "largest_gap": 0.401
+  },
+  "vix_ratio": {
+   "sessions": 2517,
+   "differ": 548,
+   "share": 0.2177,
+   "median_gap_where_different": 0.02,
+   "largest_gap": 0.1778
+  },
+  "cash_rate_bp_a_year": -0.018
+ }
+}

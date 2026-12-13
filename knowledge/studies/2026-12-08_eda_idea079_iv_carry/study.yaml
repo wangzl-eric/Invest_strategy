@@ -1,3 +1,4 @@
+# 2026-12-13: G111 (researcher drawdown-leaders): the stored ES realised vol counted 21 rows, not 21 sessions (IV-KI-1). Corrected, 76 of 267 recorded numbers move and no check changes its status; looks 2 and 3 used the old values and were not run again. See ../2026-12-13_futures_session_dates/README.md
 id: 2026-12-08_eda_idea079_iv_carry
 date: 2026-12-08
 title: "EDA: IDEA-079 implied-vol carry on E-mini S&P options"

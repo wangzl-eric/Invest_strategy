@@ -3,9 +3,9 @@
 Signals and screens read futures through **returns only** (DX40, UP-6 design §3):
 back-adjusted levels change after every later roll, returns do not.
 
-* :func:`continuous_returns` — the CME continuous series' daily return,
-  ``panama.diff() / unadjusted.shift(1)``. On a roll date ``panama.diff()`` is the
-  old contract's settle change and ``unadjusted`` the day before is the old
+* :func:`continuous_returns` — the CME continuous series' daily return, one per
+  session, ``panama.diff() / unadjusted.shift(1)``. On a roll date ``panama.diff()`` is
+  the old contract's settle change and ``unadjusted`` the session before is the old
   contract's settle, so the return is always the return of the contract held
   overnight. It stays defined through a non-positive settle (CL on 2020-04-20),
   where ``ratio.pct_change()`` is NaN.
@@ -22,11 +22,17 @@ back-adjusted levels change after every later roll, returns do not.
 * :func:`futures_returns` — one daily return series per root: EIA rolled returns
   before the first CME continuous return, CME after (CL, NG, HO, RB; the HO and RB
   chain is the 2026-12 extension, ``cme_ext``); CME only for every other root.
-  ``source`` says which.
+  ``source`` says which, ``available`` the day the settle was first known.
 
-Every return is indexed by availability date: the EIA stamp is 18:00 New York on the
-session date, and the CME chain is read point-in-time, so a return at *t* uses only
-settles known at *t*.
+Every return is dated on the **session it was earned in** (G111), so it lines up with an
+ETF's return of that day, with a calendar month and with a window counted in sessions. It
+is known after that session and before the next one opens: CME's final settles come out the
+same evening, most Friday ones on Sunday afternoon, EIA's are stamped 18:00 New York. A
+decision taken after session *t* and traded at *t+1* may therefore use it; anything that
+needs the publication day reads ``available``. Until 2026-12-13 the CME returns sat on the
+publication day itself, with Friday's return on Sunday and zero returns on repeated
+sessions; ``continuous_returns(cs, dated="available")`` still gives that index, for the
+studies that were recorded on it.
 """
 
 from __future__ import annotations
@@ -36,7 +42,11 @@ from typing import Callable, Optional
 import numpy as np
 import pandas as pd
 
-from alpha_research.quant_data.futures.continuous import ContinuousSeries, continuous
+from alpha_research.quant_data.futures.continuous import (
+    ContinuousSeries,
+    by_session,
+    continuous,
+)
 from alpha_research.quant_data.futures.spec import (
     MONTH_CODES,
     get_spec,
@@ -52,16 +62,23 @@ EIA_SPLICE = ("CL", "NG", "HO", "RB")
 #: holds HO and RB; kept so callers can still ask
 EIA_ONLY: tuple[str, ...] = ()
 HOLD = 2
-RETURN_COLUMNS = ["ret", "source"]
+RETURN_COLUMNS = ["ret", "source", "available"]
 
 EiaReader = Callable[[], pd.DataFrame]
 ChainReader = Callable[[str], pd.DataFrame]
 
 
 # --------------------------------------------------------------------------- CME
-def continuous_returns(cs: ContinuousSeries) -> pd.Series:
-    """Daily return of the contract held overnight, from a continuous series."""
-    s = cs.series
+def continuous_returns(cs: ContinuousSeries, dated: str = "session") -> pd.Series:
+    """Daily return of the contract held overnight, one per session, dated on the session.
+
+    ``dated="available"`` keeps the index of ``cs`` as built (one row per publication day:
+    Friday's return on Sunday, a zero on each repeated session). It exists to replay the
+    studies recorded before G111; do not pair it with anything dated by session.
+    """
+    if dated not in ("session", "available"):
+        raise ValueError(f"dated must be 'session' or 'available', got {dated!r}")
+    s = (by_session(cs) if dated == "session" else cs).series
     prev = s["unadjusted"].shift(1)
     ret = s["panama"].diff() / prev.where(prev != 0)
     return ret.rename(cs.root)
@@ -245,7 +262,8 @@ def futures_returns(
     eia: Optional[pd.DataFrame] = None,
     cme: Optional[ContinuousSeries] = None,
 ) -> pd.DataFrame:
-    """Daily returns (``ret``, ``source``) of one root, point-in-time, in [start, end]."""
+    """Daily returns of one root by session in [start, end]: ``ret``, ``source`` and the
+    day the settle was first known, ``available``."""
     root = root.upper()
     lo = pd.Timestamp(start)
     hi = pd.Timestamp(end) if end is not None else None
@@ -255,11 +273,16 @@ def futures_returns(
         eia_ret = eia_held_returns(root, frame)["ret"]
     if root in EIA_ONLY:
         out = splice(eia_ret, pd.Series(dtype=float))
+        out["available"] = out.index
     else:
         if cme is None:
             cme_start = max(lo, pd.Timestamp("2010-01-01"))
             cme = continuous(root, cme_start, hi, settings=settings)
+        cme = by_session(cme)
         out = splice(eia_ret, continuous_returns(cme))
+        # an EIA settle is stamped the evening of its session
+        known = cme.series["available"].reindex(out.index)
+        out["available"] = out.index.to_series().where(out["source"] == "eia_c2", known)
     out = out[out.index >= lo]
     if hi is not None:
         out = out[out.index <= hi]
