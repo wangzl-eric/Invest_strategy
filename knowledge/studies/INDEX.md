@@ -9,6 +9,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
 | [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [Futures returns were dated on the publication day, Friday's on Sunday](2026-12-13_futures_session_dates/) | 2026-12-13 | complete | 2025-09-30 | [README.md](2026-12-13_futures_session_dates/README.md) | — |
+| [Bench for base book plus an action when the alarm rings (training period only)](2026-12-13_train_bench/) | 2026-12-13 | active | 2021-12-31 | [plan.md](2026-12-13_train_bench/plan.md) | — |
 | [Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)](2026-12-12_base_book_components/) | 2026-12-12 | complete | 2025-09-30 | [report.md](2026-12-12_base_book_components/report.md) | — |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
@@ -94,6 +95,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | CME futures settlements, 23 more roots | lake `databento/futures_chain/cme_ext/1d` | signed-off |
 | CME currency futures settlements, 6 roots | lake `databento/futures_chain/cme_fx/1d` | signed-off |
 | ES option implied-volatility features (rv_21, vrp) | lake `features/options/iv_cm/cme_es/1d` | unverified — rv_21 counts 21 rows, not 21 sessions: known issue IV-KI-1, open until the features are rebuilt |
+
+## Bench for base book plus an action when the alarm rings (training period only)
+
+`2026-12-13_train_bench` · active · data to 2021-12-31
+
+- **Question**: Put on the same volatility and the same deepest fall, does any alarm action improve the base book up to 2021-12-31?
+- **Verdict**: —
+- **Next step**: the lead hands over the real candidates of etf-pairs-rv and drawdown-leaders; then the run and the page
+
+| Input | From | Check |
+|---|---|---|
+| 20 ETF daily bars of the recorded book (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS, VXVCLS (point-in-time) | lake `fred/macro/global/native` | signed-off |
+| VIXY and VIXM daily bars | lake yfinance/bars/vix_etp/1d (DX135, signed off WARN; its ledger rows and loader are in pull request 280, not merged) | unverified — becomes a dataset entry once pull request 280 is merged |
 
 ## Base-book components on and off (trend gate, target volatility, drawdown tiers, stress gate)
 

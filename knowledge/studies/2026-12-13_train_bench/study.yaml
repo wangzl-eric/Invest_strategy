@@ -1,0 +1,22 @@
+# 2026-12-13: created by researcher base-book-components (lead goal G134).
+id: 2026-12-13_train_bench
+date: 2026-12-13
+title: Bench for base book plus an action when the alarm rings (training period only)
+question: Put on the same volatility and the same deepest fall, does any alarm action improve the base book up to 2021-12-31?
+status: active
+data_cutoff: 2021-12-31
+inputs:
+  - name: 20 ETF daily bars of the recorded book (total return, opens)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
+    dataset: fred/macro/global/native
+    check: signed-off
+  - name: VIXY and VIXM daily bars
+    source: lake yfinance/bars/vix_etp/1d (DX135, signed off WARN; its ledger rows and loader are in pull request 280, not merged)
+    check: unverified
+    note: becomes a dataset entry once pull request 280 is merged
+report: plan.md
+ideas: []
+verdict: ""
+next_step: the lead hands over the real candidates of etf-pairs-rv and drawdown-leaders; then the run and the page
