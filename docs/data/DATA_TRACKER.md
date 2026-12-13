@@ -59,10 +59,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `official/positions/cftc_cot/native` | success 2026-12-07 · rows 529,297, sessions 1986-01-15 → 2026-12-01 | WARN 2026-12-07 | WARN 2026-12-07 | — |
 | `official/positions/sec_insider/native` | success 2026-12-11 · rows 7,353,719, sessions 2006-01-03 → 2026-09-30 | WARN 2026-12-11 | WARN 2026-12-11 | — |
 | `pysystemtrade/futures_chain/pst/native` | success 2026-12-11 · rows 14,621,626, sessions 1969-12-01 → 2024-03-29 | WARN 2026-12-11 | WARN 2026-12-12 | — |
-| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
+| `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6, ETF-KI-7 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
-## Open known issues (26)
+## Open known issues (27)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
@@ -128,6 +128,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **ETF-KI-6** (`yfinance/bars/etf_us/1d`, issue, since 2026-12-10) — ret_total = (close + dividend + capital gain) / prior close - 1 is built from the corporate-actions payments, so on the ex-dates of the 11 split windows in ETF-KI-5 (10 funds incl. EEM and EFA) it is wrong by any error in those payments, over the prior close.
   - workaround: As for ETF-KI-5; a result that leans on these funds' total return on those days names it.
   - fix: Resolved with ETF-KI-5.
+- **ETF-KI-7** (`yfinance/bars/etf_us/1d`, issue, since 2026-12-13) — Closes on zero-volume sessions are not traded prices (CPER 329 sessions, the last on 2018-08-23; EMB 1). Reopens the issue filed as ETF-KI-1 on 2026-10-18: it left the open list on 2026-11-07, when a different issue filed under the same number (the --symbols manifest) was resolved. Measured on the core of the base book (IDEA-091 EDA): with CPER's 2014-12-04 print in the 252-session window, the allocator's shrunk covariance makes the core 44% smaller on average for 14 rebalances (2014-12-31 to 2016-01-29), while CPER is 1.3% of the book; the Sharpe hardly moves (0.29 against 0.27), so only the size shows it.
+  - workaround: Carry the last traded close forward (return 0 on an untraded session) before any volatility or covariance is estimated; knowledge/studies/2026-12-13_eda_won_back_falls/clean_prices.py does it
+  - fix: Apply the rule where the books read prices (shared loader or runner) before the first run of base_book_v1; QC preflight only reports such prints
 - **ETF-KI-4** (`yfinance/corporate_actions/etf_us/1d`, issue, since 2026-12-10) — yfinance returns no capital-gains rows, so capital-gains distributions sit inside dividends: 249 payments are over 3x the fund's recent median, 55% of them in December; the share of fund-months whose 12-month window holds one is 12.1% in international, 11.9% in credit and 11.1% in sectors and themes (over the IDEA-083 EDA's 10% line). Return of capital is not marked. Found by the IDEA-083 EDA (G87, PR #259); PP-135.
   - workaround: Read distribution yield with this warning; a card that needs a clean income yield names a paid or issuer source on its blocked-by line.
   - fix: An issuer or paid source that splits income, capital gains and return of capital.
@@ -136,6 +139,10 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-13
+
+- `issue` `yfinance/bars/etf_us/1d` **ETF-KI-7** — Closes on zero-volume sessions are not traded prices (CPER 329 sessions, the last on 2018-08-23; EMB 1). Reopens the issue filed as ETF-KI-1 on 2026-10-18: it left the open list on 2026-11-07, when a different issue filed under the same number (the --symbols manifest) was resolved. Measured on the core of the base book (IDEA-091 EDA): with CPER's 2014-12-04 print in the 252-session window, the allocator's shrunk covariance makes the core 44% smaller on average for 14 rebalances (2014-12-31 to 2016-01-29), while CPER is 1.3% of the book; the Sharpe hardly moves (0.29 against 0.27), so only the size shows it. ([ref](../../knowledge/studies/2026-12-13_eda_won_back_falls/eda.md))
 
 ### 2026-12-12
 

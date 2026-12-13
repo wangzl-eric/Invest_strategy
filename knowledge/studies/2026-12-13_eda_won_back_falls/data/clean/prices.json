@@ -1,0 +1,33 @@
+{
+ "untraded_sessions": {
+  "EMB": 1,
+  "CPER": 329
+ },
+ "last_untraded_session_of_CPER": "2018-08-23",
+ "largest_changes": [
+  {
+   "fund": "CPER",
+   "day": "2014-12-04",
+   "return_as_recorded": -0.3315,
+   "return_carried_forward": 0.0
+  },
+  {
+   "fund": "CPER",
+   "day": "2014-12-05",
+   "return_as_recorded": 0.4989,
+   "return_carried_forward": 0.002
+  },
+  {
+   "fund": "CPER",
+   "day": "2015-02-02",
+   "return_as_recorded": -0.2866,
+   "return_carried_forward": 0.0
+  },
+  {
+   "fund": "CPER",
+   "day": "2015-02-03",
+   "return_as_recorded": 0.4571,
+   "return_carried_forward": 0.0396
+  }
+ ]
+}

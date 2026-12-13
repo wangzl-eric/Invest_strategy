@@ -6,6 +6,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
+| [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_won_back_falls/eda.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
 | [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
@@ -48,6 +50,32 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)
+
+`2026-12-13_eda_stress_vol_sizing` · active · data to 2025-09-30
+
+- **Question**: Do LQD, HYG, EMB and TIP look calmer than they are before a run for cash, and is their own worst 63-session volatility so far a better number to size them on than the last 63 sessions (IDEA-090)?
+- **Verdict**: —
+- **Next step**: plan committed, nothing run; the lead assigns the EDA as its own goal. It can end in close or conditioner; a spec needs a measured pass probability of at least 0.10
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (LQD, HYG, EMB, TIP, SPY, IEF, GLD and the other core ETFs, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED BAA10Y, DGS10, DTB3, VIXCLS (PIT; Baa yield from 1986, cash, regime proxies) | lake `fred/macro/global/native` | signed-off |
+
+## EDA: a fall that is half won back stays out of the risk window (base book)
+
+`2026-12-13_eda_won_back_falls` · complete · data to 2025-09-30
+
+- **Question**: After a month in which the book fell and won back at least half, does its one-year risk window overstate the risk of the next quarter and year, so that the book stays too small (IDEA-091)?
+- **Verdict**: close — after a month that won back half of its fall, leaving it out of the one-year window gave the closer volatility forecast in 22 of 45 cases (20 of 39 in the run as planned); the extra size is worth 2 bp of the book a year against 5; the rule would not have fired in March 2020; power 0.07, no look run
+- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close. Separate from the card: mask untraded closes before the base book's first run (ETF-KI-7)
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (the 18 core ETFs of the draft base book, SGOV, BIL; total-return index, dollar volume) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS, VXVCLS, DGS10 (PIT; cash, regime proxies, the VIX curve of panel P8) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: IDEA-061 hedging pressure across the CME commodity futures
 

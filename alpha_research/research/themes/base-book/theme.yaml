@@ -1,0 +1,10 @@
+# 2026-12-13: created by Claude (researcher ml-lit-basis, goal G114; the lead's theme of 2026-12-11 on the owner's
+# decisions DX107 and DX108). The researcher adds each new card here in the card's PR. The final deliverables,
+# close_memo.md (结题书) and share_report.md (研究过程分享报告), sit beside this file.
+# Check: python -m alpha_research.lead deliverable --theme base-book --level final
+theme: base-book
+researcher: ml-lit-basis
+opened: 2026-12-12
+status: open  # open | closed
+outcome: ""  # proposal | closed, set with the final deliverable
+cards: [IDEA-090, IDEA-091]

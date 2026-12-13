@@ -1,0 +1,387 @@
+{
+ "made_on": "2026-12-13",
+ "recorded": {
+  "from": "2005-09-01",
+  "to": "2025-09-30",
+  "beta_of_the_core": 0.05904480304089486,
+  "stats": {
+   "all": {
+    "core": {
+     "sharpe": 0.28704388729285374,
+     "over_cash_a_year": 0.006552638197344526,
+     "volatility": 0.022828001178298078,
+     "max_drawdown": -0.08163569809838322,
+     "at_10_vol": {
+      "multiple": 4.3805850200790735,
+      "over_cash_a_year": 0.028704388729285372,
+      "max_drawdown": -0.32119243601933056
+     },
+     "at_10_drawdown": {
+      "multiple": 1.232864441988578,
+      "over_cash_a_year": 0.0080785146347222
+     }
+    },
+    "sixty_forty": {
+     "sharpe": 0.6226223766259753,
+     "over_cash_a_year": 0.06749589552401497,
+     "volatility": 0.10840583001494247,
+     "max_drawdown": -0.32616360417697154,
+     "at_10_vol": {
+      "multiple": 0.9224596129766838,
+      "over_cash_a_year": 0.06226223766259753,
+      "max_drawdown": -0.302991067554798
+     },
+     "at_10_drawdown": {
+      "multiple": 0.30129870886018284,
+      "over_cash_a_year": 0.020336426174747506
+     }
+    },
+    "spy": {
+     "sharpe": 0.5459187259021986,
+     "over_cash_a_year": 0.10559184159859351,
+     "volatility": 0.19342044262008024,
+     "max_drawdown": -0.5520142834962478,
+     "at_10_vol": {
+      "multiple": 0.5170084332627742,
+      "over_cash_a_year": 0.054591872590219866,
+      "max_drawdown": -0.31544324346870045
+     },
+     "at_10_drawdown": {
+      "multiple": 0.1710894149960013,
+      "over_cash_a_year": 0.0180656464074538
+     }
+    },
+    "matched": {
+     "sharpe": 0.5459187259021986,
+     "over_cash_a_year": 0.006234649489914322,
+     "volatility": 0.011420471938585341,
+     "max_drawdown": -0.030514427419980006,
+     "at_10_vol": {
+      "multiple": 8.756205569941363,
+      "over_cash_a_year": 0.054591872590219866,
+      "max_drawdown": -0.31544324346870045
+     },
+     "at_10_drawdown": {
+      "multiple": 2.897620216930923,
+      "over_cash_a_year": 0.018065646407453805
+     }
+    }
+   },
+   "to_2021": {
+    "core": {
+     "sharpe": 0.4220973275535211,
+     "over_cash_a_year": 0.009623575745146527,
+     "volatility": 0.022799423537990245,
+     "max_drawdown": -0.08163569809838322,
+     "at_10_vol": {
+      "multiple": 4.386075807283983,
+      "over_cash_a_year": 0.04220973275535211,
+      "max_drawdown": -0.32153663983156244
+     },
+     "at_10_drawdown": {
+      "multiple": 1.232864441988578,
+      "over_cash_a_year": 0.011864564340974885
+     }
+    },
+    "sixty_forty": {
+     "sharpe": 0.7278256477118992,
+     "over_cash_a_year": 0.07736905966926727,
+     "volatility": 0.10630163956504712,
+     "max_drawdown": -0.32616360417697154,
+     "at_10_vol": {
+      "multiple": 0.9407192627429695,
+      "over_cash_a_year": 0.07278256477118993,
+      "max_drawdown": -0.3084979412141261
+     },
+     "at_10_drawdown": {
+      "multiple": 0.30129870886018284,
+      "over_cash_a_year": 0.023311197784076674
+     }
+    },
+    "spy": {
+     "sharpe": 0.5680109208150649,
+     "over_cash_a_year": 0.11116462915648945,
+     "volatility": 0.19570861242768753,
+     "max_drawdown": -0.5520142834962478,
+     "at_10_vol": {
+      "multiple": 0.5109637167191559,
+      "over_cash_a_year": 0.05680109208150649,
+      "max_drawdown": -0.31200995144380994
+     },
+     "at_10_drawdown": {
+      "multiple": 0.1710894149960013,
+      "over_cash_a_year": 0.019019091370631208
+     }
+    },
+    "matched": {
+     "sharpe": 0.5680109208150649,
+     "over_cash_a_year": 0.0065636936336590365,
+     "volatility": 0.011555576474199636,
+     "max_drawdown": -0.030514427419980006,
+     "at_10_vol": {
+      "multiple": 8.653830488100008,
+      "over_cash_a_year": 0.056801092081506493,
+      "max_drawdown": -0.31200995144381016
+     },
+     "at_10_drawdown": {
+      "multiple": 2.897620216930923,
+      "over_cash_a_year": 0.019019091370631215
+     }
+    }
+   },
+   "from_2022": {
+    "core": {
+     "sharpe": -0.30050878394836733,
+     "over_cash_a_year": -0.00689538650612919,
+     "volatility": 0.022945706995752702,
+     "max_drawdown": -0.06082236393197926,
+     "at_10_vol": {
+      "multiple": 4.358113699373491,
+      "over_cash_a_year": -0.030050878394836732,
+      "max_drawdown": -0.270924803473244
+     },
+     "at_10_drawdown": {
+      "multiple": 1.583408190174863,
+      "over_cash_a_year": -0.010918211468226191
+     }
+    },
+    "sixty_forty": {
+     "sharpe": 0.20700127563889423,
+     "over_cash_a_year": 0.024260058500290272,
+     "volatility": 0.11719762801177618,
+     "max_drawdown": -0.20961178148222637,
+     "at_10_vol": {
+      "multiple": 0.8532595897755871,
+      "over_cash_a_year": 0.020700127563889423,
+      "max_drawdown": -0.1794775803143771
+     },
+     "at_10_drawdown": {
+      "multiple": 0.483358258204475,
+      "over_cash_a_year": 0.011726299620638973
+     }
+    },
+    "spy": {
+     "sharpe": 0.4432720296728956,
+     "over_cash_a_year": 0.08118789864005448,
+     "volatility": 0.18315592504215886,
+     "max_drawdown": -0.24497244199288115,
+     "at_10_vol": {
+      "multiple": 0.545982883037947,
+      "over_cash_a_year": 0.04432720296728956,
+      "max_drawdown": -0.13296601530948982
+     },
+     "at_10_drawdown": {
+      "multiple": 0.4171383013655321,
+      "over_cash_a_year": 0.033866582130149314
+     }
+    },
+    "matched": {
+     "sharpe": 0.44327202967289536,
+     "over_cash_a_year": 0.00479372348450615,
+     "volatility": 0.010814405519887172,
+     "max_drawdown": -0.011933968805040718,
+     "at_10_vol": {
+      "multiple": 9.246925299417041,
+      "over_cash_a_year": 0.044327202967289536,
+      "max_drawdown": -0.13296601530948982
+     },
+     "at_10_drawdown": {
+      "multiple": 7.064775896984857,
+      "over_cash_a_year": 0.033866582130149314
+     }
+    }
+   }
+  }
+ },
+ "from": "2005-09-01",
+ "to": "2025-09-30",
+ "beta_of_the_core": 0.06015630259870444,
+ "stats": {
+  "all": {
+   "core": {
+    "sharpe": 0.2733100351287916,
+    "over_cash_a_year": 0.006348503865750683,
+    "volatility": 0.023228213566176173,
+    "max_drawdown": -0.08163569809838311,
+    "at_10_vol": {
+     "multiple": 4.30510937550597,
+     "over_cash_a_year": 0.027331003512879162,
+     "max_drawdown": -0.3164471034691383
+    },
+    "at_10_drawdown": {
+     "multiple": 1.2328644419885788,
+     "over_cash_a_year": 0.00782684467591105
+    }
+   },
+   "sixty_forty": {
+    "sharpe": 0.6226223766259753,
+    "over_cash_a_year": 0.06749589552401497,
+    "volatility": 0.10840583001494247,
+    "max_drawdown": -0.32616360417697154,
+    "at_10_vol": {
+     "multiple": 0.9224596129766838,
+     "over_cash_a_year": 0.06226223766259753,
+     "max_drawdown": -0.302991067554798
+    },
+    "at_10_drawdown": {
+     "multiple": 0.30129870886018284,
+     "over_cash_a_year": 0.020336426174747506
+    }
+   },
+   "spy": {
+    "sharpe": 0.5459187259021986,
+    "over_cash_a_year": 0.10559184159859351,
+    "volatility": 0.19342044262008024,
+    "max_drawdown": -0.5520142834962478,
+    "at_10_vol": {
+     "multiple": 0.5170084332627742,
+     "over_cash_a_year": 0.054591872590219866,
+     "max_drawdown": -0.31544324346870045
+    },
+    "at_10_drawdown": {
+     "multiple": 0.1710894149960013,
+     "over_cash_a_year": 0.0180656464074538
+    }
+   },
+   "matched": {
+    "sharpe": 0.5459187259021987,
+    "over_cash_a_year": 0.006352014775159459,
+    "volatility": 0.011635458675028893,
+    "max_drawdown": -0.03121612020714304,
+    "at_10_vol": {
+     "multiple": 8.594418388903923,
+     "over_cash_a_year": 0.05459187259021987,
+     "max_drawdown": -0.315443243468701
+    },
+    "at_10_drawdown": {
+     "multiple": 2.8440812949778262,
+     "over_cash_a_year": 0.0180656464074538
+    }
+   }
+  },
+  "to_2021": {
+   "core": {
+    "sharpe": 0.4024258061994896,
+    "over_cash_a_year": 0.009372826107773048,
+    "volatility": 0.023290817744244692,
+    "max_drawdown": -0.08163569809838311,
+    "at_10_vol": {
+     "multiple": 4.293537526165677,
+     "over_cash_a_year": 0.04024258061994897,
+     "max_drawdown": -0.31571725051643595
+    },
+    "at_10_drawdown": {
+     "multiple": 1.2328644419885788,
+     "over_cash_a_year": 0.011555424029215602
+    }
+   },
+   "sixty_forty": {
+    "sharpe": 0.7278256477118992,
+    "over_cash_a_year": 0.07736905966926727,
+    "volatility": 0.10630163956504712,
+    "max_drawdown": -0.32616360417697154,
+    "at_10_vol": {
+     "multiple": 0.9407192627429695,
+     "over_cash_a_year": 0.07278256477118993,
+     "max_drawdown": -0.3084979412141261
+    },
+    "at_10_drawdown": {
+     "multiple": 0.30129870886018284,
+     "over_cash_a_year": 0.023311197784076674
+    }
+   },
+   "spy": {
+    "sharpe": 0.5680109208150649,
+    "over_cash_a_year": 0.11116462915648945,
+    "volatility": 0.19570861242768753,
+    "max_drawdown": -0.5520142834962478,
+    "at_10_vol": {
+     "multiple": 0.5109637167191559,
+     "over_cash_a_year": 0.05680109208150649,
+     "max_drawdown": -0.31200995144380994
+    },
+    "at_10_drawdown": {
+     "multiple": 0.1710894149960013,
+     "over_cash_a_year": 0.019019091370631208
+    }
+   },
+   "matched": {
+    "sharpe": 0.5680109208150651,
+    "over_cash_a_year": 0.0066872530698105425,
+    "volatility": 0.011773106510372538,
+    "max_drawdown": -0.03121612020714304,
+    "at_10_vol": {
+     "multiple": 8.493934877077375,
+     "over_cash_a_year": 0.056801092081506514,
+     "max_drawdown": -0.3120099514438097
+    },
+    "at_10_drawdown": {
+     "multiple": 2.8440812949778262,
+     "over_cash_a_year": 0.01901909137063121
+    }
+   }
+  },
+  "from_2022": {
+   "core": {
+    "sharpe": -0.30050878394840197,
+    "over_cash_a_year": -0.006895386506129991,
+    "volatility": 0.022945706995752723,
+    "max_drawdown": -0.060822363931979484,
+    "at_10_vol": {
+     "multiple": 4.3581136993734875,
+     "over_cash_a_year": -0.030050878394840202,
+     "max_drawdown": -0.27092480347324355
+    },
+    "at_10_drawdown": {
+     "multiple": 1.5834081901748536,
+     "over_cash_a_year": -0.010918211468227397
+    }
+   },
+   "sixty_forty": {
+    "sharpe": 0.20700127563889423,
+    "over_cash_a_year": 0.024260058500290272,
+    "volatility": 0.11719762801177618,
+    "max_drawdown": -0.20961178148222637,
+    "at_10_vol": {
+     "multiple": 0.8532595897755871,
+     "over_cash_a_year": 0.020700127563889423,
+     "max_drawdown": -0.1794775803143771
+    },
+    "at_10_drawdown": {
+     "multiple": 0.483358258204475,
+     "over_cash_a_year": 0.011726299620638973
+    }
+   },
+   "spy": {
+    "sharpe": 0.4432720296728956,
+    "over_cash_a_year": 0.08118789864005448,
+    "volatility": 0.18315592504215886,
+    "max_drawdown": -0.24497244199288115,
+    "at_10_vol": {
+     "multiple": 0.545982883037947,
+     "over_cash_a_year": 0.04432720296728956,
+     "max_drawdown": -0.13296601530948982
+    },
+    "at_10_drawdown": {
+     "multiple": 0.4171383013655321,
+     "over_cash_a_year": 0.033866582130149314
+    }
+   },
+   "matched": {
+    "sharpe": 0.4432720296728953,
+    "over_cash_a_year": 0.00488396379794406,
+    "volatility": 0.011017983249581738,
+    "max_drawdown": -0.012210006814782792,
+    "at_10_vol": {
+     "multiple": 9.076071158829924,
+     "over_cash_a_year": 0.044327202967289536,
+     "max_drawdown": -0.13296601530948993
+    },
+    "at_10_drawdown": {
+     "multiple": 6.934241024555853,
+     "over_cash_a_year": 0.03386658213014931
+    }
+   }
+  }
+ }
+}
