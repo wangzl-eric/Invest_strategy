@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_liquidity_gate/eda_plan.md) | [IDEA-093](../reports/IDEAS.md#idea-093) |
+| [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | active | 2025-09-30 | [eda.md](2026-12-13_eda_liquidity_gate/eda.md) | [IDEA-093](../reports/IDEAS.md#idea-093) |
 | [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
@@ -57,7 +57,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 - **Question**: Do several signs of a run for dollars, read together, see a squeeze in time, and can the unseen years tell that from luck?
 - **Verdict**: —
-- **Next step**: commit the plan, then step 1 of it: count the squeezes and measure the pass probability
+- **Next step**: stop 2 of the plan: the lead reads eda_ml.md and controls.md and decides whether P7-1 and P7-2 are run (two ledger rows, data to 2021-12-31); the recommendation follows by the rule of plan section 6. No final run is proposed: its pass probability is 0.08, under the line of 0.10
 
 | Input | From | Check |
 |---|---|---|

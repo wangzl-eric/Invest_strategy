@@ -525,6 +525,19 @@ def test_more_planted_squeezes_stay_apart_and_run_through_all_gates():
     assert all(0 <= r["caught"] <= 1 and 0 <= r["p"] <= 1 for r in rows)
 
 
+def test_fairness_reads_the_same_planted_worlds_as_the_control():
+    lm, d = made_up_inputs()
+    r = lm.fairness(d, worlds=4)
+    assert 0 <= r["told_gate_beats_luck_on_the_control_worlds"] <= 4
+    share = r["share_that_begin_on_a_ripe_day"]
+    starts = [
+        lm.planted_starts(d, np.random.default_rng([lm.SEED, 3, k])) for k in range(4)
+    ]
+    assert share["control"] == pytest.approx(
+        np.mean([d["ripe"][x].mean() for x in starts]), abs=0.0051
+    )
+
+
 # ------------------------------------------------------------------ step 4: the looks, before they are run
 def test_open_to_open_is_what_a_trade_at_the_next_open_earns():
     import liq_looks as lk

@@ -1,0 +1,365 @@
+{
+ "since 2005": {
+  "window": [
+   "2005-09-01",
+   "2021-12-31"
+  ],
+  "days": 4112,
+  "recorded": {
+   "Trend book": {
+    "sharpe": 0.64,
+    "excess_a_year": 0.016,
+    "cagr": 0.027,
+    "vol": 0.0252,
+    "max_drawdown": -0.0703,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.38,
+    "spy_beta": 0.01,
+    "worst_day": -0.0166,
+    "skew_monthly": 0.33
+   },
+   "60/40": {
+    "sharpe": 0.73,
+    "excess_a_year": 0.0774,
+    "cagr": 0.0862,
+    "vol": 0.1063,
+    "max_drawdown": -0.3262,
+    "max_drawdown_on": "2009-03-09",
+    "calmar": 0.26,
+    "spy_beta": 0.53,
+    "worst_day": -0.0552,
+    "skew_monthly": -0.73
+   },
+   "SPY": {
+    "sharpe": 0.57,
+    "excess_a_year": 0.1112,
+    "cagr": 0.1084,
+    "vol": 0.1957,
+    "max_drawdown": -0.552,
+    "max_drawdown_on": "2009-03-09",
+    "calmar": 0.2,
+    "spy_beta": 1.0,
+    "worst_day": -0.1094,
+    "skew_monthly": -0.68
+   }
+  },
+  "vol10": {
+   "Trend book": {
+    "k": 3.98,
+    "sharpe": 0.64,
+    "excess_a_year": 0.0636,
+    "cagr": 0.072,
+    "vol": 0.1,
+    "max_drawdown": -0.2565,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.28,
+    "spy_beta": 0.05,
+    "worst_day": -0.066,
+    "skew_monthly": 0.31
+   },
+   "60/40": {
+    "k": 0.94,
+    "sharpe": 0.73,
+    "excess_a_year": 0.0728,
+    "cagr": 0.0819,
+    "vol": 0.1,
+    "max_drawdown": -0.3085,
+    "max_drawdown_on": "2009-03-09",
+    "calmar": 0.27,
+    "spy_beta": 0.5,
+    "worst_day": -0.052,
+    "skew_monthly": -0.73
+   },
+   "SPY": {
+    "k": 0.51,
+    "sharpe": 0.57,
+    "excess_a_year": 0.0568,
+    "cagr": 0.0648,
+    "vol": 0.1,
+    "max_drawdown": -0.312,
+    "max_drawdown_on": "2009-03-09",
+    "calmar": 0.21,
+    "spy_beta": 0.51,
+    "worst_day": -0.0559,
+    "skew_monthly": -0.66
+   }
+  },
+  "dd10": {
+   "Trend book": {
+    "k": 1.44,
+    "sharpe": 0.64,
+    "excess_a_year": 0.023,
+    "cagr": 0.0339,
+    "vol": 0.0362,
+    "max_drawdown": -0.1,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.34,
+    "spy_beta": 0.02,
+    "worst_day": -0.0239,
+    "skew_monthly": 0.31
+   },
+   "60/40": {
+    "k": 0.3,
+    "sharpe": 0.73,
+    "excess_a_year": 0.0233,
+    "cagr": 0.0343,
+    "vol": 0.032,
+    "max_drawdown": -0.1,
+    "max_drawdown_on": "2009-03-09",
+    "calmar": 0.34,
+    "spy_beta": 0.16,
+    "worst_day": -0.0166,
+    "skew_monthly": -0.8
+   },
+   "SPY": {
+    "k": 0.17,
+    "sharpe": 0.57,
+    "excess_a_year": 0.019,
+    "cagr": 0.0298,
+    "vol": 0.0335,
+    "max_drawdown": -0.1,
+    "max_drawdown_on": "2009-03-09",
+    "calmar": 0.3,
+    "spy_beta": 0.17,
+    "worst_day": -0.0187,
+    "skew_monthly": -0.69
+   }
+  },
+  "crash_legs": [
+   {
+    "peak": "2007-10-09",
+    "trough": "2009-03-09",
+    "Trend book": 0.0604,
+    "60/40": -0.326,
+    "SPY": -0.552
+   },
+   {
+    "peak": "2015-07-20",
+    "trough": "2016-02-11",
+    "Trend book": -0.0029,
+    "60/40": -0.0506,
+    "SPY": -0.1301
+   },
+   {
+    "peak": "2018-01-26",
+    "trough": "2018-02-08",
+    "Trend book": -0.0245,
+    "60/40": -0.0657,
+    "SPY": -0.101
+   },
+   {
+    "peak": "2018-09-20",
+    "trough": "2018-12-24",
+    "Trend book": -0.0018,
+    "60/40": -0.1055,
+    "SPY": -0.1934
+   },
+   {
+    "peak": "2020-02-19",
+    "trough": "2020-03-23",
+    "Trend book": -0.0271,
+    "60/40": -0.1888,
+    "SPY": -0.337
+   }
+  ]
+ },
+ "since 2012": {
+  "window": [
+   "2012-03-01",
+   "2021-12-31"
+  ],
+  "days": 2477,
+  "recorded": {
+   "Plain core": {
+    "sharpe": 0.52,
+    "excess_a_year": 0.0161,
+    "cagr": 0.0218,
+    "vol": 0.031,
+    "max_drawdown": -0.1047,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.21,
+    "spy_beta": 0.09,
+    "worst_day": -0.0261,
+    "skew_monthly": -0.93
+   },
+   "Trend book": {
+    "sharpe": 0.47,
+    "excess_a_year": 0.0107,
+    "cagr": 0.0165,
+    "vol": 0.0226,
+    "max_drawdown": -0.0703,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.24,
+    "spy_beta": 0.04,
+    "worst_day": -0.0166,
+    "skew_monthly": 0.33
+   },
+   "60/40": {
+    "sharpe": 1.11,
+    "excess_a_year": 0.0993,
+    "cagr": 0.1065,
+    "vol": 0.0896,
+    "max_drawdown": -0.1888,
+    "max_drawdown_on": "2020-03-23",
+    "calmar": 0.56,
+    "spy_beta": 0.54,
+    "worst_day": -0.0552,
+    "skew_monthly": -0.21
+   },
+   "SPY": {
+    "sharpe": 0.95,
+    "excess_a_year": 0.1533,
+    "cagr": 0.1572,
+    "vol": 0.162,
+    "max_drawdown": -0.337,
+    "max_drawdown_on": "2020-03-23",
+    "calmar": 0.47,
+    "spy_beta": 1.0,
+    "worst_day": -0.1094,
+    "skew_monthly": -0.49
+   }
+  },
+  "vol10": {
+   "Plain core": {
+    "k": 3.22,
+    "sharpe": 0.52,
+    "excess_a_year": 0.0518,
+    "cagr": 0.0541,
+    "vol": 0.1,
+    "max_drawdown": -0.3066,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.18,
+    "spy_beta": 0.28,
+    "worst_day": -0.0841,
+    "skew_monthly": -1.01
+   },
+   "Trend book": {
+    "k": 4.43,
+    "sharpe": 0.47,
+    "excess_a_year": 0.0473,
+    "cagr": 0.0495,
+    "vol": 0.1,
+    "max_drawdown": -0.2817,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.18,
+    "spy_beta": 0.17,
+    "worst_day": -0.0734,
+    "skew_monthly": 0.33
+   },
+   "60/40": {
+    "k": 1.12,
+    "sharpe": 1.11,
+    "excess_a_year": 0.1108,
+    "cagr": 0.1182,
+    "vol": 0.1,
+    "max_drawdown": -0.2091,
+    "max_drawdown_on": "2020-03-23",
+    "calmar": 0.57,
+    "spy_beta": 0.6,
+    "worst_day": -0.0616,
+    "skew_monthly": -0.21
+   },
+   "SPY": {
+    "k": 0.62,
+    "sharpe": 0.95,
+    "excess_a_year": 0.0946,
+    "cagr": 0.1002,
+    "vol": 0.1,
+    "max_drawdown": -0.2183,
+    "max_drawdown_on": "2020-03-23",
+    "calmar": 0.46,
+    "spy_beta": 0.62,
+    "worst_day": -0.0675,
+    "skew_monthly": -0.45
+   }
+  },
+  "dd10": {
+   "Plain core": {
+    "k": 0.95,
+    "sharpe": 0.52,
+    "excess_a_year": 0.0153,
+    "cagr": 0.0211,
+    "vol": 0.0296,
+    "max_drawdown": -0.1,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.21,
+    "spy_beta": 0.08,
+    "worst_day": -0.0249,
+    "skew_monthly": -0.93
+   },
+   "Trend book": {
+    "k": 1.44,
+    "sharpe": 0.47,
+    "excess_a_year": 0.0154,
+    "cagr": 0.0211,
+    "vol": 0.0326,
+    "max_drawdown": -0.1,
+    "max_drawdown_on": "2020-03-18",
+    "calmar": 0.21,
+    "spy_beta": 0.06,
+    "worst_day": -0.0239,
+    "skew_monthly": 0.32
+   },
+   "60/40": {
+    "k": 0.51,
+    "sharpe": 1.11,
+    "excess_a_year": 0.0511,
+    "cagr": 0.0576,
+    "vol": 0.0461,
+    "max_drawdown": -0.1,
+    "max_drawdown_on": "2020-03-23",
+    "calmar": 0.58,
+    "spy_beta": 0.28,
+    "worst_day": -0.0284,
+    "skew_monthly": -0.19
+   },
+   "SPY": {
+    "k": 0.27,
+    "sharpe": 0.95,
+    "excess_a_year": 0.0417,
+    "cagr": 0.0478,
+    "vol": 0.0441,
+    "max_drawdown": -0.1,
+    "max_drawdown_on": "2020-03-23",
+    "calmar": 0.48,
+    "spy_beta": 0.27,
+    "worst_day": -0.0298,
+    "skew_monthly": -0.41
+   }
+  },
+  "crash_legs": [
+   {
+    "peak": "2015-07-20",
+    "trough": "2016-02-11",
+    "Plain core": -0.0177,
+    "Trend book": -0.0029,
+    "60/40": -0.0506,
+    "SPY": -0.1301
+   },
+   {
+    "peak": "2018-01-26",
+    "trough": "2018-02-08",
+    "Plain core": -0.0195,
+    "Trend book": -0.0245,
+    "60/40": -0.0657,
+    "SPY": -0.101
+   },
+   {
+    "peak": "2018-09-20",
+    "trough": "2018-12-24",
+    "Plain core": -0.0125,
+    "Trend book": -0.0018,
+    "60/40": -0.1055,
+    "SPY": -0.1934
+   },
+   {
+    "peak": "2020-02-19",
+    "trough": "2020-03-23",
+    "Plain core": -0.0712,
+    "Trend book": -0.0271,
+    "60/40": -0.1888,
+    "SPY": -0.337
+   }
+  ]
+ }
+}

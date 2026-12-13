@@ -74,6 +74,7 @@ EPISODE = {
     "EMB": AQUA,
     "TIP": MAGENTA,
 }
+MIXED = "60/40"
 
 
 # --------------------------------------------------------------------------------- baseline: recorded books, to 2021
@@ -292,10 +293,10 @@ def episode_data(ctx, squeezes: list) -> dict:
             first - pd.Timedelta(days=21), low + pd.Timedelta(days=21), freq="D"
         )
         sess = ctx.bars.days[(ctx.bars.days >= days[0]) & (ctx.bars.days <= days[-1])]
-        series = {}
-        for t in EPISODE:
-            g = (1 + ret[t].reindex(sess)).cumprod()
-            series[t] = on_calendar(100 * g / g.loc[first], days, 1)
+        g = (1 + ret[list(EPISODE)].reindex(sess)).cumprod()
+        g = 100 * g / g.loc[first]
+        g[MIXED] = 0.6 * g["SPY"] + 0.4 * g["IEF"]
+        series = {k: on_calendar(g[k], days, 1) for k in g}
         d = usd.reindex(sess)
         base = usd.loc[:first].dropna().iloc[-1]
         series["dollar"] = on_calendar(100 * d / base, days, 2)
@@ -313,7 +314,7 @@ def episode_data(ctx, squeezes: list) -> dict:
                 "note": q["note"],
             }
         )
-    return {"list": out, "colors": EPISODE}
+    return {"list": out, "colors": {**EPISODE, MIXED: INK2}}
 
 
 def fig_worlds(t: pd.DataFrame) -> dict:
@@ -369,30 +370,77 @@ def fig_worlds(t: pd.DataFrame) -> dict:
     }  # fmt: skip
 
 
+def fig_lessons(lessons: dict) -> dict:
+    """Worlds of 100 in which each gate beats luck, by the number of planted squeezes it could learn from."""
+    names = {
+        "told": ("a gate that was told the pattern", GREEN),
+        "linear": ("the linear partner, which has to learn it", ORANGE),
+        "trees": ("the trees, which have to learn it", BLUE),
+    }
+    data = []
+    for k, (name, color) in names.items():
+        v = lessons["better_than_luck"][k]
+        c = lessons["share_caught"][k]
+        data.append(
+            dict(
+                type="scatter", mode="lines+markers", name=name, x=[int(n) for n in v], y=list(v.values()),
+                line=dict(color=color, width=2), marker=dict(size=9, color=color, line=dict(width=2, color="#ffffff")),
+                hovertext=[f"<b>{v[n]}</b> of {lessons['worlds']} worlds with {n} squeezes<br>catches {100 * c[n]:.0f}% of them in time" for n in v],
+                hoverinfo="text",
+            )
+        )  # fmt: skip
+    line, note = refline(50, "the line of the plan, 50")
+    note.update(x=0.01, xanchor="left")
+    return {
+        "data": data,
+        "layout": layout(
+            320,
+            showlegend=True,
+            margin=dict(l=58, r=18, t=52, b=44),
+            xaxis=axis("planted squeezes in 14 years", showgrid=False, tickvals=[4, 8, 16, 24], range=[2, 26]),
+            yaxis=axis("worlds of 100 that beat luck", range=[0, 104]),
+            shapes=[line],
+            annotations=[note],
+        ),
+    }  # fmt: skip
+
+
 # --------------------------------------------------------------------------------- tables
-def squeeze_table(squeezes: list, lost: list) -> str:
+def squeeze_tables(squeezes: list, lost: list) -> tuple[str, str]:
+    """What happened in each squeeze, and the same loss of the mix split by sleeve."""
     sleeves = ["stocks", "treasuries", "inflation", "credit", "commodities"]
-    rows = []
+    what, split = [], []
     for q, b in zip(squeezes, lost):
-        rows.append(
+        what.append(
             [
-                f"{day(q['first'])}",
+                day(q["first"]),
                 q["name"],
                 str(q["squeeze_days"]),
-                f"{day(q['low'])}",
+                day(q["low"]),
                 pc(q["fall_pct"] / -100),
-                *[pc(q["by_sleeve_pct"][s] / 100) for s in sleeves],
                 pc(q["dollar_pct"] / 100),
-                f"{q['spread_points']:+.2f}".replace("-", "−"),
-                "no weights yet" if b["core_pct"] is None else pc(b["core_pct"] / 100),
+                f"{q['spread_points']:+.2f}",
+                "none yet" if b["core_pct"] is None else pc(b["core_pct"] / 100),
                 pc(b["trend_pct"] / 100),
             ]
         )
-    head = [
-        "first squeeze day", "what happened", "squeeze days", "lowest close", "the yardstick mix", "stocks", "Treasuries", "TIPS",
-        "credit", "commodities", "dollar", "Baa spread, points", "plain core", "trend book",
-    ]  # fmt: skip
-    return table(head, rows, left=2, cls="alarms")
+        split.append(
+            [
+                day(q["first"]),
+                *[pc(q["by_sleeve_pct"][s] / 100) for s in sleeves],
+                pc(q["fall_pct"] / -100),
+            ]
+        )
+    return (
+        table(
+            ["first squeeze day", "what happened", "squeeze days", "lowest close", "the mix", "dollar", "Baa spread, points", "plain core", "trend book"],
+            what, left=2, cls="years",
+        ),
+        table(
+            ["the mix's loss, by sleeve", "stocks", "Treasuries", "TIPS", "credit", "commodities", "together"],
+            split, cls="years",
+        ),
+    )  # fmt: skip
 
 
 def year_table(panels: dict) -> str:
@@ -484,7 +532,7 @@ def control_table(c: dict) -> str:
         "made-up world", "line fixed in the plan", "AUC out of fold", "AUC in sample", "worlds that beat luck", "trees",
         "linear partner: AUC, worlds",
     ]  # fmt: skip
-    return table(head, rows, left=2)
+    return table(head, rows, left=2, cls="controls")
 
 
 def recorded_table(r: dict) -> str:
@@ -526,7 +574,7 @@ def redundancy_table(panels: dict) -> str:
         for r in panels["P8_redundancy"]
     ]
     head = ["gate", "other state", "other is on", "while the gate is out", "gate out while the other is on", "correlation"]  # fmt: skip
-    return table(head, rows, left=2)
+    return table(head, rows, left=2, cls="controls")
 
 
 # --------------------------------------------------------------------------------- page
@@ -557,7 +605,14 @@ def extra(power: dict, panels: dict) -> dict:
     }
 
 
-def facts(ctx, results: dict, panels: dict, controls: dict, squeezes: list) -> dict:
+def quiet_years(panels: dict, gate: str) -> tuple[int, int]:
+    """Alarms in calendar years that had no squeeze, and all alarms. Yearly counts only; nothing is matched by day."""
+    had = {q["first"][:4] for q in panels["P4_squeezes"]}
+    a = panels["P1_by_year"][gate]["alarms"]
+    return sum(v for y, v in a.items() if y not in had), sum(a.values())
+
+
+def facts(results: dict, panels: dict, controls: dict, lessons: dict) -> dict:
     """Every number the page's text uses, as printed."""
     pw = results["power_measured"]["numbers"]
     post = panels["post_hoc"]
@@ -567,12 +622,26 @@ def facts(ctx, results: dict, panels: dict, controls: dict, squeezes: list) -> d
     x = extra(pw, panels)
     inv = panels["dollar_when_inverted"]
     c = controls["summary"]
+    learned = lessons["better_than_luck"]["trees"]
+    fair = read("data/controls_fairness.json")
+    quiet = {g: quiet_years(panels, g) for g in ("vix", "pair", "five")}
     return {
+        "pair_quiet": str(quiet["pair"][0]),
+        "pair_all": str(quiet["pair"][1]),
+        "vix_quiet": str(quiet["vix"][0]),
+        "vix_all": str(quiet["vix"][1]),
+        "five_quiet": str(quiet["five"][0]),
+        "five_all_alarms": str(quiet["five"][1]),
+        "told_control": str(fair["told_gate_beats_luck_on_the_control_worlds"]),
+        "trees_4": str(learned["4"]),
+        "trees_8": str(learned["8"]),
+        "trees_16": str(learned["16"]),
+        "trees_24": str(learned["24"]),
         "n_seen": str(results["episode_counts"]["numbers"]["D1_2008_2021"]),
         "n_unseen": str(results["episode_counts"]["numbers"]["D1_2022_2025"]),
         "n_older": str(results["episode_counts"]["numbers"]["D1_1993_2007_older_label"]),
         "d2_seen": str(results["episode_counts"]["numbers"]["D2_2008_2021"]),
-        "p_seen": num(results["more_than_bad_luck"]["numbers"]["chance_of_at_least_the_seen_count"]),
+        "p_seen": f"{100 * results['more_than_bad_luck']['numbers']['chance_of_at_least_the_seen_count']:.0f}%",
         "pass_pair": num(pw["pass_2022_2025_pair"]),
         "pass_five": num(pw["pass_2022_2025_five"]),
         "five_all": num(x["all_alarms_right"]),
@@ -609,6 +678,7 @@ def build() -> None:
     panels, controls = read("data/panels.json"), read("data/controls.json")
     results = {r["check"]: r for r in read("eda_results.json")}
     worlds = pd.read_csv(HERE / "data" / "controls_worlds.csv")
+    lessons = read("data/controls_lessons.json")
     squeezes = [
         {**q, "name": NAMES[q["first"]][0], "note": NAMES[q["first"]][1]}
         for q in panels["P4_squeezes"]
@@ -619,6 +689,7 @@ def build() -> None:
         "counts": fig_counts(results),
         "power": fig_power(results["power_measured"]["numbers"]),
         "worlds": fig_worlds(worlds),
+        "lessons": fig_lessons(lessons),
     }
     sets = {}
     for w in res:
@@ -628,9 +699,11 @@ def build() -> None:
                 "table": old.scale_table(res[w], scale),
             }
     r05, r12 = res["since 2005"], res["since 2012"]
+    what, split = squeeze_tables(squeezes, panels["post_hoc"]["what_the_books_lost"])
     fill = {
-        **facts(ctx, results, panels, controls, squeezes),
-        "SQUEEZE_TABLE": squeeze_table(squeezes, panels["post_hoc"]["what_the_books_lost"]),
+        **facts(results, panels, controls, lessons),
+        "SQUEEZE_TABLE": what,
+        "SLEEVE_TABLE": split,
         "YEAR_TABLE": year_table(panels),
         "DOLLAR_TABLE": dollar_table(panels),
         "CONTROL_TABLE": control_table(controls),
@@ -670,7 +743,7 @@ def pictures() -> None:
         )
         page.goto((OUT / "index.html").as_uri())
         page.wait_for_selector("body[data-ready=yes]", timeout=60_000)
-        for name in ("counts", "power", "worlds", "signs", "vol10"):
+        for name in ("counts", "power", "worlds", "lessons", "signs", "vol10"):
             page.locator(f"#{name}").screenshot(path=HERE / "figures" / f"{name}.png")
         browser.close()
 

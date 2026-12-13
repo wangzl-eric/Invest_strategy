@@ -3,6 +3,7 @@
 
     OMP_NUM_THREADS=1 PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_model.py controls
     OMP_NUM_THREADS=1 PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_model.py lessons   # post hoc
+    OMP_NUM_THREADS=1 PYTHONPATH=. python knowledge/studies/2026-12-13_eda_liquidity_gate/liq_model.py fairness  # post hoc
 
 Choices the plan left open, fixed here before the run:
 
@@ -271,6 +272,20 @@ def apart(starts: Sequence[int], least: int = 64) -> bool:
     return len(s) < 2 or int(np.diff(s).min()) >= least
 
 
+def planted_starts(data: dict, rng) -> list[int]:
+    """Start rows of the planted test: 60% drawn from the ripe days, drawn again until all are 64 sessions apart."""
+    shapes = data["shapes"]
+    room = len(data["y"]) - max(s.span for s in shapes) - 1
+    ripe = np.flatnonzero(data["ripe"][:room])
+    while True:
+        starts = [
+            int(rng.choice(ripe)) if rng.random() < 0.6 else int(rng.integers(0, room))
+            for _ in shapes
+        ]
+        if apart(starts):
+            return starts
+
+
 def world(kind: str, seed: int, data: dict, which: str = "trees") -> dict:
     """One made-up world through the whole pipeline."""
     rng = np.random.default_rng(
@@ -285,18 +300,7 @@ def world(kind: str, seed: int, data: dict, which: str = "trees") -> dict:
         starts = [(f.first + k) % n for f in falls]
         y, squeeze, falls = place(shapes, starts, n)
     else:
-        room = n - max(s.span for s in shapes) - 1
-        ripe = np.flatnonzero(data["ripe"][:room])
-        while True:
-            starts = [
-                int(rng.choice(ripe))
-                if rng.random() < 0.6
-                else int(rng.integers(0, room))
-                for _ in shapes
-            ]
-            if apart(starts):
-                break
-        y, squeeze, falls = place(shapes, starts, n)
+        y, squeeze, falls = place(shapes, planted_starts(data, rng), n)
     if which == "trees":
         makers = [lambda d=d, m=m: trees(d, m) for d, m in CONFIGS]
         z = x
@@ -418,6 +422,46 @@ def scatter(count: int, data: dict, rng) -> list[int]:
     return starts
 
 
+def told_gate(data: dict) -> np.ndarray:
+    """A gate that was told the planted pattern: out on a ripe day, back when the two readings average under 0.50."""
+    two = data["x"][:, :2].mean(axis=1)  # the VIX curve's and the dollar's reading
+    return sq.switch(pd.Series(data["ripe"]), pd.Series(two < sq.BACK_AT)).to_numpy()
+
+
+def fairness(data: dict, worlds: int = WORLDS) -> dict:
+    """Could the planted test be passed at all? The gate that was told the pattern, on the control's own worlds, and the
+    share of planted squeezes that really begin on a ripe day (worlds with squeezes too close together are redrawn, and
+    ripe days cluster). No model is fitted."""
+    told, n = told_gate(data), len(data["y"])
+    wins, share = 0, []
+    for seed in range(worlds):
+        starts = planted_starts(data, np.random.default_rng([SEED, 3, seed]))
+        falls = place(data["shapes"], starts, n)[2]
+        hit = int(sq.caught(told, falls).sum())
+        rest = sq.shifted_counts(told, falls, runs=SHIFTS, seed=seed)
+        wins += bool(hit and (rest >= hit).mean() <= 0.10)
+        share.append(data["ripe"][starts].mean())
+    lessons = {
+        c: np.mean(
+            [
+                data["ripe"][scatter(c, data, np.random.default_rng([SEED, 4, c, s]))].mean()
+                for s in range(worlds)
+            ]
+        )
+        for c in LESSONS
+    }  # fmt: skip
+    return {
+        "worlds": worlds,
+        "ripe_sessions": int(data["ripe"].sum()),
+        "told_gate_beats_luck_on_the_control_worlds": wins,
+        "share_that_begin_on_a_ripe_day": {
+            "planned": 0.6,
+            "control": round(float(np.mean(share)), 2),
+            "diagnostic": {str(c): round(float(v), 2) for c, v in lessons.items()},
+        },
+    }
+
+
 def lesson(count: int, seed: int, data: dict) -> list[dict]:
     """The planted test with more squeezes to learn from. Three gates: one that was told the pattern, the trees, and
     the linear partner. No retuning: the models are those of plan §5.6."""
@@ -426,9 +470,7 @@ def lesson(count: int, seed: int, data: dict) -> list[dict]:
         data["shapes"][i % len(data["shapes"])] for i in range(count)
     ]
     y, squeeze, falls = place(shapes, scatter(count, data, rng), n)
-    two = data["x"][:, :2].mean(axis=1)  # the VIX curve's and the dollar's reading
-    told = sq.switch(pd.Series(data["ripe"]), pd.Series(two < sq.BACK_AT)).to_numpy()
-    gates = {"told": told}
+    gates = {"told": told_gate(data)}
     for which, z, makers in (
         ("trees", data["x"], [lambda d=d, m=m: trees(d, m) for d, m in CONFIGS]),
         ("linear", data["five"], [lambda: LogisticRegression(C=1.0, max_iter=2000)]),
@@ -513,9 +555,10 @@ def main() -> None:
     blank = int(np.isnan(data["x"]).sum())
     if blank:
         raise SystemExit(f"{blank} blank inputs")
-    if sys.argv[1:] == ["lessons"]:
-        got = run_lessons(data)
-        (HERE / "data" / "controls_lessons.json").write_text(
+    extra = {"lessons": run_lessons, "fairness": fairness}
+    if sys.argv[1:] and sys.argv[1] in extra:
+        got = extra[sys.argv[1]](data)
+        (HERE / "data" / f"controls_{sys.argv[1]}.json").write_text(
             json.dumps(got, indent=1) + "\n"
         )
         print(json.dumps(got, indent=1))

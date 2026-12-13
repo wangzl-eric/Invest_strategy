@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A gate for the whole base book when everyone needs dollars (IDEA-093)</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<main>
+<h1>Four squeezes in fourteen years are too few to prove a gate</h1>
+<p class="meta">IDEA-093, goal G131. Exploratory data analysis of 13 December 2026, steps 1 to 3 of 4. No trial and no backtest was run, and no return after an alarm was read.</p>
+
+<p class="answer">The owner's idea: when several signs of a run for dollars show up together, take the whole base book to cash. I wrote down what counts as such a squeeze before opening any data, then counted. There were {{n_seen}} from 2008 to 2021 and {{n_unseen}} from 2022 to September 2025. With {{n_unseen}} squeezes to judge it on, a final test of the owner's pair, an inverted VIX curve and a strong dollar, would pass about 8 times in 100 even if the gate works as well as I expect. Our line is 10. I advise against spending that test.</p>
+<p>How sure: the counts are exact for the definition I fixed. The 8 in 100 rests on my guess, written before the count, that a good gate sees 40% of squeezes in time. At 60% it would be 22 in 100.</p>
+
+<div class="facts">
+<div><b>{{n_seen}} against 3.8</b><span>squeezes counted from 2008 to 2021, against the average that calm markets produce by accident under the same definition.</span></div>
+<div><b>2 of the {{n_seen}}</b><span>lasted long enough to be a run: autumn 2008 with 18 squeeze days and March 2020 with 9. The other two have 1 and 2 days, like {{acc_short}} of accidental ones.</span></div>
+<div><b>{{alone_1}} → {{pair_1}} alarms</b><span>what a strong dollar does to the VIX curve's alarms when nothing else changes. It removes {{cut}} of them, so half of the owner's idea holds.</span></div>
+<div><b>{{pair_quiet}} of {{pair_all}}</b><span>of the pair's alarms still came in years without any squeeze.</span></div>
+<div><b>{{planted_hits}} of 100</b><span>made-up worlds in which the tree model found a pattern I had planted. The plan asked for 50, so the model stops here.</span></div>
+</div>
+
+<h3>Where each number comes from</h3>
+<div class="scroll"><table class="source"><thead><tr><th>what</th><th>kind</th><th>made on</th><th>data to</th></tr></thead><tbody>
+<tr><td>Squeezes, readings, alarms, panels, controls of the tree model</td><td>new analysis for this page</td><td>13 Dec 2026</td><td>31 Dec 2021. From 2022 to 30 Sep 2025, and from 1993 to 2007, only the number of squeezes was read</td></tr>
+<tr><td>Plain core, the base book without its trend gate (ungated arm of <code>cond_thresh_disp_gate_track_a_rp</code>)</td><td>re-read of a recorded test's saved weights and returns, no new backtest</td><td>test of 7 Nov 2026</td><td>shown to 31 Dec 2021</td></tr>
+<tr><td>Trend book (<code>rp_trend_book_v1</code>, run <code>d8cba4eb</code>)</td><td>re-read of a recorded run, no new backtest</td><td>run of 4 Nov 2026</td><td>shown to 31 Dec 2021</td></tr>
+<tr><td>60/40 and SPY</td><td>computed from adjusted closes in the data lake</td><td>13 Dec 2026</td><td>shown to 31 Dec 2021</td></tr>
+<tr><td>What followed the alarms, and the gated book's own curve</td><td><b>not run.</b> The first needs the lead's word (step 4), the second a recorded test</td><td></td><td></td></tr>
+</tbody></table></div>
+<p class="note">Assumptions: a decision is made at the close and traded at the next open. It sees ETF prices up to that close and FRED values up to the day before. Returns are over cash (three-month Treasury bill). The two recorded books are net of IBKR Tiered commission and 5 bp of slippage. The 60/40 is reset monthly and pays 5 bp on what it trades. SPY is buy and hold, without cost.</p>
+
+<h2>What counts as a squeeze</h2>
+<p>When many holders need dollars on the same day they sell what they can, not what they would like to. Stocks, good credit, inflation-linked bonds and commodities then fall together, and a book spread over five kinds of assets stops being spread.</p>
+<p>The owner decided that the gate protects the whole book, so a squeeze is defined by the whole book's loss. The rebuilt book has not been run yet. I measure the loss on a plain stand-in for its core: five sleeves (stocks, Treasuries, TIPS, credit, commodities) at equal risk, 17 ETFs, sized to 10% volatility a year.</p>
+<div class="formula">
+day <i>t</i> is a squeeze day if, over the ten sessions after it,<br>
+the mix loses 4% or more, &nbsp;and at least four of its five sleeves lose,<br>
+and the broad dollar rises by one ordinary ten-session move or more,<br>
+and the Baa corporate spread widens by one ordinary ten-session move or more
+</div>
+<p>At 10% volatility an ordinary fortnight moves the book by 2%, so 4% is two ordinary fortnights. The dollar shows that cash was wanted. The spread separates a need for cash from a plain rise in yields. Squeeze days at most 21 sessions apart are one squeeze.</p>
+<p>The size matters. The looser definition first proposed (SPY, IEF, gold and credit funds all down, the dollar up, no size) gives {{d2_seen}} episodes in the same years. In calm made-up markets it gives 51 by coincidence alone.</p>
+
+<h2>Two look like runs, two look like bad fortnights</h2>
+{{SQUEEZE_TABLE}}
+{{SLEEVE_TABLE}}
+<p class="note">Losses from the close of the first squeeze day to the lowest close, the mix held without resizing. The mix is a yardstick: it needs 3 to 5.4 times gross to reach 10% volatility. The two recorded books hold 1.0 times gross and run at about 3% volatility. Event names are my own attribution.</p>
+<p>I checked how long accidental squeezes last in the calm made-up markets. {{acc_short}} have one or two squeeze days. Only {{acc_long}} of 14-year histories contain one with nine or more. Autumn 2008 and March 2020 are therefore hard to explain by accident, and they are the two the owner and I already knew day by day.</p>
+<p><b>Treasuries held in three of the four.</b> A gate on the whole book also sells the sleeve that helped. That costs little: in March 2020 Treasuries added 1.2 points while the other four sleeves lost 50.</p>
+<p><label for="which" class="meta">See one squeeze day by day</label><br><select id="which"></select></p>
+<h3 id="episode-title"></h3>
+<figure><div class="plot" id="episode"></div><figcaption id="episode-note"></figcaption></figure>
+<p class="note">A dot on each trading day. Closed days stay on the axis as white bands and nothing is drawn across them. Red bands: squeeze days. Prices are total returns before costs; 60/40 is 60 of SPY and 40 of IEF held from the first squeeze day. The broad dollar and the Baa spread are shown on the days they describe. This is the outcome only. No reading and no alarm is on this chart, because the two are not matched before the lead decides on step 4. Sources: Yahoo Finance and FRED, both signed off. Drawn on 13 December 2026.</p>
+
+<h2>As many as calm markets give by accident</h2>
+<p>A definition is worth little if ordinary bad luck meets it. So I drew 1,000 calm histories with the correlations and the fat tails of the real data but no squeeze in them, and counted what the same definition finds.</p>
+<figure><div class="plot" id="counts"></div><figcaption>Number of squeezes in each period. Grey: calm made-up markets. Real markets have quiet and stormy spells, which the made-up ones lack, so the grey numbers are if anything too low.</figcaption></figure>
+<p>From 2008 to 2021 the count is what accident gives: a calm history reaches {{n_seen}} or more in {{p_seen}} of cases. From 2022 to 2025 it is higher than accident, but I may only read the count there. I do not know whether those {{n_unseen}} were long or short.</p>
+
+<h2>A strong dollar removes half of the alarms, not enough of them</h2>
+<div class="formula">
+the owner's pair: <i>out</i> when VIX ≥ VIX3M and the dollar's ten-session rise is larger than on 80% of all earlier days<br>
+the five signs: <i>out</i> when the average of five readings reaches 0.80<br>
+both: <i>back in</i> when the average of the gate's own readings falls under 0.50
+</div>
+<p>A reading is the share of earlier days that were calmer. The five signs are protection (VIX curve), dollars and cash (broad dollar, bills), credit (Baa spread, credit funds), the funds' own liquidity (price impact, daily ranges, volume) and safe assets failing too (share of ETFs falling, Treasuries and gold on bad days, TIPS). One thermometer can be high for its own reasons. Five that agree rarely are.</p>
+{{DOLLAR_TABLE}}
+<p>The dollar is in its top fifth on {{strong_inverted}} of the days the curve is inverted, against {{strong_else}} of other days. The two go together as the owner says, and asking for both cuts the alarms by more than half. My pair acts on one close, while the rule of IDEA-089 waited for two. That is why the headline numbers, {{vix_all}} and {{pair_all}}, look almost the same.</p>
+<p>It is still about two alarms a year for something that happens once in three or four years. {{pair_quiet}} of the pair's {{pair_all}} alarms came in years that had no squeeze. For the VIX curve alone it is {{vix_quiet}} of {{vix_all}}, and for the five signs {{five_quiet}} of {{five_all_alarms}}.</p>
+{{YEAR_TABLE}}
+<p class="note">2008 starts in June, when the last input has enough history. "VIX curve alone" is the rule of IDEA-089: two inverted closes to leave, five calm ones to return.</p>
+<p><label for="group" class="meta">Readings</label><br><select id="group">
+<option value="all">the average of the five signs</option>
+<option value="protection">protection</option>
+<option value="dollars">dollars and cash</option>
+<option value="credit">credit</option>
+<option value="fund_liquidity">the funds' own liquidity</option>
+<option value="safe_assets">safe assets fail too</option>
+</select></p>
+<fieldset><legend>Shade the days out for</legend>
+<label><input type="radio" name="gate" value="five" checked>the five signs</label>
+<label><input type="radio" name="gate" value="pair">the owner's pair</label>
+<label><input type="radio" name="gate" value="vix">the VIX curve alone</label>
+</fieldset>
+<figure><div class="plot" id="signs"></div><figcaption id="signs-note"></figcaption></figure>
+
+<h2>The tree model cannot learn from four squeezes</h2>
+<p>A tree model could learn a rule like "the dollar matters only when the curve is inverted". Before it may see the real squeezes it has to pass tests on made-up ones, where I know the answer. It failed the one that matters.</p>
+{{CONTROL_TABLE}}
+<p><b>On random inputs the trees score an AUC of {{noise_in}} in sample and {{noise_out}} out of fold.</b> AUC is the chance that a squeeze day gets a higher score than an ordinary day; 0.50 is guessing. So a nearly perfect fit on the past tells us nothing here: with 30 squeeze days among 3,408, the trees can always find something that fits.</p>
+<figure><div class="plot" id="worlds"></div><figcaption>One dot per made-up world, 100 of each kind. Black bar: the mean. Out of fold means that each two-year block was scored by a model that had not seen it.</figcaption></figure>
+<p>In the last test more than half of the made-up squeezes began on days when the curve and the dollar were both high, which is true of only 2% of all days. The trees found that in {{planted_hits}} worlds of 100. Where there was nothing to find they claimed it in {{moved_hits}}. The plan's line was 50, so the model stops, and I do not tune it until it passes.</p>
+<p>The test itself was fair: a gate that was told the pattern passes in {{told_control}} of the same 100 worlds. What the trees lack is examples. I planted more squeezes of the same kind to see how many they would need: with 8 they find the pattern in {{trees_8}} worlds, with 16 in {{trees_16}}. We have four.</p>
+<figure><div class="plot" id="lessons"></div><figcaption>The same planted pattern with more squeezes to learn from. At 24 the days with both signs high run out, so fewer squeezes carry the pattern and that point is no fair step up from 16. Added after the failed test to see why it failed; it changes no verdict.</figcaption></figure>
+
+<h2>What a final test would need</h2>
+<p>A final test asks one thing: did the gate catch more squeezes in time than the same alarms placed on random dates? The pair is out 12% of the time, so random dates catch one squeeze in {{luck_pair}} of cases. With three squeezes it has to catch all three.</p>
+<figure><div class="plot" id="power"></div><figcaption>Chance that one final run passes, averaged over my prior for the share of squeezes a gate catches (40%, range 20% to 60%). One-sided test at 0.067 divided by four. The lines zigzag because squeezes come in whole numbers.</figcaption></figure>
+<p>The five signs look better: {{pass_five}}. That number is too kind. This gate fired four times in 13.6 years, so I expect about {{five_expected}} alarms in the unseen years, and it needs two hits to pass. If every alarm were right the chance is {{five_all}}; if half were, {{five_half}}.</p>
+<p><b>More history does not help.</b> The years 1993 to 2007 hold {{n_older}} squeeze, and the version of the five signs that can be built there agrees with the real one on only half of its alarms. The plan asked for 70%.</p>
+
+<h2>What the data say about the economic story</h2>
+<ul>
+<li><b>The bond funds were traded hard.</b> Dollar volume in LQD, HYG, EMB and TIP ran at 2.5 times normal in the ten sessions after the first squeeze day, against 1.15 on all days.</li>
+<li><b>The bonds that are harder to sell fell most,</b> in all four squeezes: LQD 4.7%, HYG 5.2%, EMB 4.7% and TIP 1.6% more than Treasuries of the same duration.</li>
+<li><b>"Everyone sells Treasuries too" is not what I see.</b> IEF rose over the ten sessions in three of the four. In the futures, asset managers cut stocks by 1.7 standard deviations and added Treasuries by 1.3. Futures show only part of the picture: a fund can sell its bonds and buy futures to keep its duration.</li>
+<li><b>The five signs are separate.</b> Their readings correlate 0.22 on average, so an average of them carries more than one piece of news.</li>
+<li><b>The official dollar index arrives too late.</b> The Fed publishes each week's values on the next Monday. Read on those days, 9 of the pair's 28 alarms disappear or move by more than a week. Six currency futures follow the index with a rank correlation of 0.88, just under the 0.90 the plan asked for.</li>
+</ul>
+
+<h2>What the gate would protect</h2>
+<p>The base book spreads its risk evenly over five kinds of assets, so that no single market decides the result. Inside a sleeve, calmer funds get more weight. The plain core is that and nothing else. The trend book also scales each fund by its own price trend, from 0 when it is falling to 1 when it is rising. Both trade once a month.</p>
+<div class="formula"><i>w<sub>i</sub></i> = <i>g<sub>i</sub></i> · <i>L</i> · <i>b<sub>sleeve</sub></i> · (1/<i>σ<sub>i</sub></i>) / ∑<sub>sleeve</sub> (1/<i>σ<sub>j</sub></i>) &nbsp; with <i>g<sub>i</sub></i> = 1 in the plain core</div>
+<p>In the worst squeeze, from 26 February to 18 March 2020, the plain core lost 9.7% and the trend book 6.1%. In the two short ones each lost 0.3% to 2.5%. So three quarters of what the plain core lost in squeezes since 2012 sits in one episode.</p>
+<p>In these years stocks rose almost without a break, and the 60/40 beat both books on return, Sharpe ratio and drawdown at equal volatility. A gate has to be judged next to that, not only next to the ungated book.</p>
+<fieldset><legend>Period</legend>
+<label><input type="radio" name="window" value="since 2012" checked>since March 2012, with the plain core</label>
+<label><input type="radio" name="window" value="since 2005">since September 2005</label>
+</fieldset>
+<div data-window="since 2012">{{RECORDED_12}}<p class="note">{{window_12}}. The plain core's saved weights start in February 2012.</p></div>
+<div data-window="since 2005">{{RECORDED_05}}<p class="note">{{window_05}}.</p></div>
+<h3>Scaled to 10% volatility a year</h3>
+<figure><div class="plot" id="vol10"></div></figure>
+<div id="vol10-table"></div>
+<h3>Scaled to a 10% maximum drawdown</h3>
+<figure><div class="plot" id="dd10"></div></figure>
+<div id="dd10-table"></div>
+<p class="note">Backtest, not holdings, not advice. Each line is cash plus a fixed multiple of its return over cash, set after the fact so that the lines can be compared. It is not a sizing rule: at 10% volatility the recorded books need more than three times their size, against the 200% a standard margin account allows in ETFs. The gate's own curve is not drawn, because it comes with a recorded test.</p>
+{{LEGS_TABLE}}
+
+<h2>What this teaches</h2>
+<ul>
+<li><b>Count first.</b> Two real runs in fourteen years mean that no rule for them can be proved on our data, however clever the rule is. That holds for the VIX curve, the pair, the five signs and the trees.</li>
+<li><b>The pair is a better filter than the curve alone,</b> but it starts from too many alarms. Halving 65 leaves 28 for two runs.</li>
+<li><b>A tree model is the wrong tool for a handful of events.</b> It begins to find even a strong planted pattern somewhere between 8 and 16 squeezes. We have four.</li>
+<li><b>A gate here can only be judged as insurance:</b> what it costs each year against what it pays in a run. That needs the alarms' payoffs, which have not been read.</li>
+</ul>
+
+<h2>What I would do next</h2>
+<ol>
+<li><b>No final test on 2022 to 2025.</b> The pair's chance is {{pass_pair}}, under the line, and a failed test would tell us nothing. The unseen years stay unseen for an idea that can use them.</li>
+<li><b>Read the pair's and the five signs' alarms once, to the end of 2021.</b> This answers the owner's question directly: how many alarms came in time, how many were false, and what stepping out cost a year. It takes two lines in the signal ledger and cannot lead to a trial. The lead decides.</li>
+<li><b>Then close the card or keep the signs as a warning light,</b> by the rule written in the plan before any data was read.</li>
+</ol>
+
+<h2>Other patterns seen, not tested</h2>
+<ul>
+<li>Two of the four squeezes, the two short ones, began with the VIX under 15. Such days are 34% of all days. A gate that waits for a frightened market comes late there by design.</li>
+<li>When yields jump, the average of the five signs is a little lower than on other days (0.44 against 0.47), and no squeeze began in such a spell. A squeeze and a rate shock look like two different problems.</li>
+<li>Twice, in 2008 and 2013, the mix lost as in a squeeze while the dollar fell. A gate that asks for a strong dollar would miss these.</li>
+<li>The pair overlaps little with the real-yield gate of IDEA-092 (correlation 0.06). The two watch different risks.</li>
+</ul>
+
+<details><summary>How the gates overlap with what we have</summary>
+{{REDUNDANCY_TABLE}}
+<p class="note">States only, June 2008 to December 2021. "Trend gates shut" counts the 17 ETFs' own trend gates.</p>
+</details>
+
+<details><summary>How the numbers were checked, and what I got wrong in the plan</summary>
+<ul>
+<li>The definitions, the gates, the model and the code of step 4 ran on made-up data first (32 unit tests).</li>
+<li>Twenty random dates were recomputed with all later data cut away. Every input of the model came out the same to the last digit.</li>
+<li>The plan said the plain core has saved weights from 2004. They start in February 2012, so its correlation with the stand-in mix (0.88 a day) is measured from then.</li>
+<li>The plan's time stamp for its last change says 15:30. The commit is from 15:15, before the first data was read at 15:23.</li>
+<li>The calm made-up markets use the correlations of 2008 to 2021 for all three periods, because only counts may be read in the other two.</li>
+<li>The plan wanted six in ten planted squeezes to begin on a day with both signs high; in the test it was 53%. At the planned share the trees pass in {{trees_4}} worlds of 100, still far under 50.</li>
+<li>The plan keeps squeezes and alarms apart until step 4. I joined them once, by calendar year, to count the alarms in years without a squeeze. No day and no return was used.</li>
+<li>Three things were added after the first results, all marked as such: how long accidental squeezes last, what the dollar removes when nothing else changes, and the planted test with more squeezes.</li>
+</ul>
+</details>
+
+<footer>Plan, code and data: <code>knowledge/studies/2026-12-13_eda_liquidity_gate/</code>. The plan was committed before any data was read (2db358b8, changed once before the data in 3711ce4f). Researcher etf-pairs-rv.</footer>
+</main>
+<script>
+const FIGS={{FIGS}};
+const CURVES={{CURVES}};
+const SIGNS={{SIGNS}};
+const EP={{EPISODES}};
+const PLOTLY="{{PLOTLY}}";
+{{JS}}
+</script>
+</body>
+</html>

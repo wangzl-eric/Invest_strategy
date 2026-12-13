@@ -31,7 +31,7 @@ inputs:
   - name: saved stages of the recorded trend book (run d8cba4eb) and of the plain core (cond_thresh_disp_gate_track_a_rp)
     source: saved stages of two recorded runs, re-read
     check: spot-checked
-report: eda_plan.md
+report: eda.md
 ideas: [IDEA-093]
 verdict: ""
-next_step: "commit the plan, then step 1 of it: count the squeezes and measure the pass probability"
+next_step: "stop 2 of the plan: the lead reads eda_ml.md and controls.md and decides whether P7-1 and P7-2 are run (two ledger rows, data to 2021-12-31); the recommendation follows by the rule of plan section 6. No final run is proposed: its pass probability is 0.08, under the line of 0.10"
