@@ -1,0 +1,6 @@
+# 2026-12-13: what the lead copies to go.yaml and commits before the one run (lead goal G127). run.py reads go.yaml only.
+lead_go: ""                    # date, time and the lead's words, for example "2026-12-20 09:00 SGT, run it"
+owner_words_on_the_count: ""   # the owner's answer exactly as it was said, with its date
+n_trials:                      # the number those words mean: 1, 29, or another whole number
+evidence_tier: ""              # documented or novel, the lead's decision
+stock_returns_signed_off: ""   # date and place of the sign-off of the French daily file (G130)

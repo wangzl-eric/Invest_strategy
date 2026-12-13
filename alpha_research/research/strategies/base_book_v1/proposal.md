@@ -9,6 +9,8 @@ from memory in section 5 replaced by the papers' figures. No component, paramete
 against a line of 10%, so the review is not run. The trial count is 29 (section 6), the review reads to 2025-09-30, and
 section 3 says what dropping the trend gate cost on our years. The runner's cash rate is repaired (one line, found by
 session etf-pairs-rv before any run; section 8, "Two repairs"). No component, parameter or target changes. -->
+<!-- 2026-12-13 (G127): section 8 says that the chances it quotes for 1970 to 1992 leave out the alpha check, the hardest
+one, and points to the plan for those years (base_book_1970_1992/plan.md). No component, parameter or target changes. -->
 # base_book_v1 — documented premia in one book (proposal)
 
 **Status: proposal, draft manifest and runner; this spec has not been run, and as drafted it should not be.** Its written
@@ -281,6 +283,11 @@ documented tier:
 
 The review's own functions, run on 3,000 simulated samples of 23 years, say the same: 57%, 73% and 85% with one trial
 counted, 7%, 16% and 28% with 29 ([`check_untouched_years.py`](prior/check_untouched_years.py)).
+
+**These chances leave out the hardest check (added 2026-12-13, goal G127).** The review also asks the book to beat stocks and
+an equal-weight mix of its own markets (alpha t at least 1.96). With that check in, the frozen simplified book passes 38% of
+the time counted from 1 and 24% from 29 if the papers' numbers hold in full, and 13% and 5% if three quarters of them
+do. Plan, design and simulation: [`base_book_1970_1992/plan.md`](../base_book_1970_1992/plan.md). Not run.
 
 The years 1993 to 2005 are partly used. Three screens and the tail-hedge studies read SPY from 1993, other screens read
 country ETFs from 1996, the remaining stock ETFs from their listings and Treasury ETFs from 2002. No book of this kind was

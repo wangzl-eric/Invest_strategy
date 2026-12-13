@@ -1,0 +1,245 @@
+# A simplified base book on 1970 to 1992: plan (G127)
+
+<!-- 2026-12-13: written by researcher ml-lit-basis (lead goal G127, theme base-book, after DX132). Design only. -->
+
+**Not run.** The design was frozen and pushed in commit `86e0398e` on 2026-12-13, before any price, yield or return of
+1970 to 1992 was read. There will be one run, and it waits for three things: the sign-off of the stock returns, the
+owner's word on where the count of trials starts, and the lead's go.
+
+**In short**
+
+- **The book** holds four things at equal risk: US stocks, the 10-year Treasury, a basket of up to 21 commodity futures,
+  and the trend of six markets. It is sized to 2.1% volatility and changed once a month.
+- **A pass would say a lot, a fail little.** If nothing pays, the book passes 1 in 400 made-up histories counted from 1 and
+  0 in 400 counted from 29. If the papers' numbers hold in full it passes 38% and 24% of the time (documented tier).
+  So the test seldom lets an empty book through, and it misses most good ones.
+- **My estimate is that three quarters of those numbers hold.** Then the chance is 13% counted from 1 and 5% counted
+  from 29. The line for a run is 10% (DX130).
+- **The count is not the tightest check.** Even counted from 1, 62% of the full-size books fail, most of them on the
+  alpha check: the book has to beat the same three markets held in equal parts.
+- **It is above all a test of the trend sleeve.** Take the trends out of the made-up markets and the chance falls from
+  38% to 1 in 200. Take out any one of the three premia and about 30% is left.
+- **Where the count starts is the owner's decision.** Section 4 puts both answers side by side. This plan takes no side.
+
+| what | kind | made on | data to |
+|---|---|---|---|
+| the book on 1970 to 1992 | design only, **not run** | frozen 2026-12-13 | will read to 1992-12-31 |
+| the chances of passing (sections 4 to 6) | simulation on made-up markets, no market data | 2026-12-13 | none |
+| the published Sharpe ratios | read from papers | 2026-12-13 | 1880 to 2016 |
+| names, first dates and number of contract changes of the 21 futures | read from the files, no prices | 2026-12-13 | 1992 |
+
+## 1. The question
+
+`base_book_v1` cannot be judged on 2005 to 2025. Its parts have been seen there, and its chance of passing was under 0.1%
+(DX126), so it is not run (DX132). The years 1970 to 1992 are different: our signal ledger, EDAs and studies were searched
+on 2026-12-13, and none of them used a stock or a Treasury return from before 1993. One read crude oil from 1985, so crude
+is left out.
+
+**What a pass can say.** The papers behind the four sleeves were written on these same years. A pass is therefore no new
+evidence that the premia exist. It says that *our build* (weekly data, 21 markets, equal risk, a 2.1% target, our costs)
+catches what the papers found, on years we did not use to build it.
+
+**What a fail can say.** Either the build loses what the papers found, or 22 years were unlucky. Section 6 says how to tell
+the two apart by the check that failed.
+
+## 2. What the book holds
+
+| sleeve | here | who pays, and for what | in a crash |
+|---|---|---|---|
+| stocks | the US market over bills (French library) | whoever cannot bear losing wealth and income in the same recession | loses |
+| Treasury | a 10-year note, renewed every week at 10 years (from the yield DGS10) | savers who want bills and leave the rate risk to others | usually gains; loses when yields rise, as in the 1970s |
+| commodities | equal amounts of every US futures market on file, 9 at the start and 21 by 1990, gold and silver included | producers who sell ahead to fix their price | loses in a recession, gains in an inflation shock |
+| trend | long what has risen and short what has fallen, in six things: stocks, Treasury, farm goods, silver, gold, energy | investors who react slowly, so prices take months to take in news | gains in long falls, loses in sudden turns |
+
+**The trend position** of one thing $i$ in week $t$ is
+
+$$u_{i,t} = \frac{1}{6} \cdot \frac{0.10}{\sigma_{i,t}} \cdot \frac{1}{3}\sum_{L \in \lbrace 4, 13, 52 \rbrace} \mathrm{sign}\big(R_{i,t}(L)\big)$$
+
+where $R_{i,t}(L)$ is its return over bills in the last $L$ weeks and $\sigma_{i,t}$ its recent volatility. *In plain words:*
+ask three questions, did it beat cash over one month, one quarter and one year, and average the three answers. Three times
+yes is a full long position, three times no a full short one, two against one a third of a position. A market that moves
+twice as much gets half the money.
+
+**Four sleeves into one book.** The sleeve weights $x$ give every sleeve the same share of the risk:
+
+$$x_j (\Sigma x)_j = \tfrac{1}{4} x^\top \Sigma x \quad \text{for each sleeve } j$$
+
+with $\Sigma$ the covariance of the last 52 weeks, shrunk (Ledoit and Wolf 2004). The whole is then scaled to a volatility
+of 2.1% a year, with at most 1.5 of gross exposure. *In plain words:* stocks move about twice as much as the note, so they
+get about half the money, and no single bad year of one sleeve can decide the result. The 2.1% comes from the owner's 10%
+drawdown line (DX108, `base_book_v1` section 5).
+
+**Timing.** Decided on the close of the month's last Friday, traded at the close a week later, earning from the week after
+that. No weight uses a price it could not have known.
+
+**Costs.** 0.10% of everything traded, one way, and every futures roll counts as two trades. Rolls alone cost about 1% a
+year on the money in the basket.
+
+Every number and market is in [`design.yaml`](design.yaml); the code is [`book.py`](book.py) and [`run.py`](run.py); the
+hashes are in [`FROZEN.json`](FROZEN.json).
+
+## 3. Why the trend trades six things
+
+The number of things the trend trades changes the chance more than any other choice in the design. On made-up markets with
+the papers' numbers in full (documented tier):
+
+| the trend trades | Sharpe of the trend sleeve, before costs | chance to pass every check, counted from 1 | from 29 |
+|---|---|---|---|
+| the three classes (the first draft) | 0.70 | 12% | 6% |
+| **six things: stocks, Treasury, farm goods, silver, gold, energy** | 0.87 | **38%** | **24%** |
+| every market on its own, up to 23 | 1.34 | 80% | 47% |
+
+(200 histories for the first and the last row, so each is good to about 3 points.)
+
+*In plain words:* one trend is a weak bet. Many weak bets that fail at different times make a strong one, and the trend is
+the sleeve that sets this book apart from an equal mix.
+
+**Six was chosen because it is our book's rule, not for its chance.** `base_book_v1` gives one vote to each fund it trades;
+farm goods, silver, gold and energy are the counterparts of DBA, SLV, GLD and USO. Twenty-three votes would pass about twice
+as often, but they would test a book we could not hold in funds. Its 80% is also more likely too high than too low: the
+trend earns 1.34 before costs in that world, and the papers report 0.76 after costs and fees on up to 67 markets. The
+choice was made on simulated markets, before the freeze and before any data.
+
+**It can still be changed, until the data is read.** A version with every market would be a new design with its own freeze,
+and it would take this one's place. Running both would be two tries on the same years. I recommend keeping six.
+
+## 4. Where the count of trials starts: the owner's decision
+
+**What the count does.** Toss 29 coins ten times each and the best one will look like a lucky coin. The count tells the
+test how many coins were tossed, and the bar rises by the luck of the best of them.
+
+| | the count starts at **1** | the count starts at **29** |
+|---|---|---|
+| the case for it | Nobody here has read these years, so none of our earlier tries can have been kept because it did well on them. | This book descends from 29 earlier tries. The idea of holding these sleeves this way was chosen by looking, even if on other years. |
+| the case against it | We chose the sleeves from papers that had read these years. That selection is real, and a count of 1 does not see it. | 22 years cannot clear that bar unless the book is very good. A true Sharpe of 0.5 fails about four times in five, so a fail would teach little. |
+| Sharpe the run must show, documented / novel tier | **0.30** / 0.35 | **0.66** / 0.83 |
+| *chance to pass every check, documented / novel* | | |
+| the papers' numbers hold in full | 38% / 37% | 24% / 14% |
+| three quarters of them hold (**my estimate**) | **13% / 12%** | **5% / 2%** |
+| half of them hold | 2% / 2% | 0 in 400 / 0 in 400 |
+| nothing pays | 1 in 400 / 1 in 400 | 0 in 400 / 0 in 400 |
+| share of the numbers that must hold for a 10% chance | 68% / 69% | 82% / 92% |
+
+*How to read it:* 400 made-up histories per row, each run through the frozen code and its own checks, so a number like
+30% carries an error of about 2 points. The last row is read off a straight line between the rows above it.
+
+**What each answer means for the run.** The line for a run is 10% (DX130). At my estimate the chance is above it counted
+from 1 and below it counted from 29. So with 29 the run would not go ahead on my estimate; it would take someone who
+expects 82% of the numbers or more to hold. That is a consequence, not an argument. Where the count starts should follow from which of the two cases above is
+right, not from which answer lets the run happen.
+
+Three facts that hold for both answers:
+
+- **29, not 30.** The 29 already include `base_book_v1` itself as one try. It is not run, and this run takes its place.
+- **Neither count includes the tries of the papers' authors.** The evidence tier is meant to cover that. `documented` asks
+  less (0.80 instead of 0.95) because others have confirmed the effect. Here the same years would then be used twice, once
+  to earn the easier bar and once to clear it. Which tier applies is the lead's to say; stocks, the Treasury and trend meet
+  our definition, a commodity basket is one study short ([`evidence_by_sleeve.md`](../base_book_v1/evidence_by_sleeve.md)).
+- **One run.** Whatever the answer, a second design on these years is a new plan and one more on the count.
+
+## 5. What we expect, written down before the run
+
+**Sharpe after costs: about 0.42, with nine chances in ten that it lands between −0.03 and 0.85.** That is three
+quarters of what the papers report. The quarter off is a round number for what our smaller build loses. It is not the usual
+discount for new data, because these years are the papers' own.
+
+| | in the papers | in the simulation at full size |
+|---|---|---|
+| stocks | 0.38 (1959 to 2004) | 0.36 |
+| Treasury | 0.26 (1959 to 2004) | 0.27 |
+| commodity basket | 0.43 (1959 to 2004) | 0.44 |
+| trend | 0.76 after costs and fees (1880 to 2016, up to 67 markets) | 0.87 before costs, on six |
+| the book | none | **0.63** after costs |
+| 60/40 on the same markets | none | 0.39 |
+| the three markets in equal parts | none | 0.52 |
+
+The first three are Gorton and Rouwenhorst (2006), the fourth Hurst, Ooi and Pedersen (2017); our notes are in
+`knowledge/papers/`.
+
+**What I knew about these decades when I wrote the design.** Hurst, Ooi and Pedersen give trend by decade: 1.70 in the 1970s
+and 0.96 in the 1980s, more than the simulation assumes. Government bonds lost 0.3% a year to cash from 1950 to 1981 and
+earned 3.9% a year over it after that (Baltussen, Martens and Penninga 2021, several countries). So I expect trend to carry
+the first half and the Treasury the second. No rule was set to fit that, but a reader should know that I knew.
+
+## 6. The checks, and what a pass or a fail leads to
+
+The checks are the review's own, unchanged, plus the owner's 10% drawdown line. The last column is for the papers' numbers
+in full.
+
+| check | asks | in plain words | holds |
+|---|---|---|---|
+| alpha over the equal mix and stocks | $t \ge 1.96$ | Owning the three markets in equal parts needs no skill. What is left after that must be more than luck gives one time in forty. | 46% |
+| drawdown | at most 10% | the owner's line | 84% |
+| PSR | $\ge 0.90$ | at most one chance in ten that the true Sharpe is zero or less | 88% |
+| Sharpe | $\ge 0.30$ | below that it is not worth the work | 86% |
+| DSR and length, count 1, documented | $\ge 0.80$ | the same question after allowing for the number of tries, and whether 22 years are enough to ask it | 94% |
+| DSR and length, count 29, documented | $\ge 0.80$ | the same | 44%, PSR included |
+| Sharpe at twice the cost, at three times | $> 0$, $\ge 0$ | the result must not hang on cheap trading | 96%, 94% |
+
+A book has to hold every one of them, which is why 38% pass and not 46%.
+
+Three of the review's checks cannot be applied: correlation with the pool (nothing in it has returns before 1993), the
+years since 2021 against the years before (no year here was used to build anything), and the whole-share replay (there was
+no fund to buy).
+
+**Which sleeve carries the result.** Take one thing away from the full-size world and the chance (count 1, documented, 200
+histories) falls from 38% to 31% without the Treasury premium, 30% without the commodity premium, 29% without the
+stock premium, and 1 in 200 without trends. *In plain words:* the book and the equal mix earn the same three premia, so these
+cancel when one is measured against the other. What can set the book apart is the trend. Equal risk alone does not.
+
+**If it passes.** We have one build of the base book confirmed on years it never saw. No gate changes, nothing is promoted:
+a version in funds and paper trading remain the owner's decision. I would propose that version next, with the sleeves that
+carried the result.
+
+**If it fails, the failed check says why.** A fail is the likelier outcome even if the build is right, so a fail alone closes
+nothing:
+
+- *only the alpha check:* the premia are there and our rule adds nothing to equal parts. Then hold equal parts, which is
+  simpler and cheaper.
+- *only the drawdown:* the size rule is wrong, not the book.
+- *Sharpe or PSR:* the build did not catch the premia on these years. The base book goes back to the question of what to
+  hold at all.
+- *only DSR or length at 29:* 22 years cannot decide. That is "not proven", not "does not work".
+
+The result page follows the report style: the return curve beside stocks and 60/40, both common scales, the three worst
+stretches week by week (the futures file is signed off for weekly returns only), and the verdict at both counts and both
+tiers, whichever decides. The years 1993 to 2005 are run by the same code and shown beside it. They decide nothing.
+
+## 7. How it is run
+
+1. The French daily stock returns are ingested and signed off (G130).
+2. The owner says where the count starts. The lead sets the tier and gives the go.
+3. [`go.yaml`](go.example.yaml) is filled in and committed, with the owner's words as they were said.
+4. `python alpha_research/research/strategies/base_book_1970_1992/run.py --go`, once. It refuses if a frozen file or a
+   shared function has changed, if the review's thresholds have moved, if anything is uncommitted, or if a result exists.
+5. `result.json` is committed as it comes out, before a sentence is written about it.
+
+## 8. Known weak points
+
+- **The note earns only its yield and the change in its yield.** A real 10-year note also gains a little by growing shorter
+  on a rising curve. On 2010 to 2015 our series moved with the fund IEF (correlation 0.99) and earned 0.5 points a year
+  less.
+- **Weekly closes hide the deepest point of a fall.** October 1987 will look milder than it was inside the week.
+- **The 10% drawdown line is harder than the review's own** (30%). A fall of 10% is nearly five times a normal
+  year's movement, yet 16% of the full-size books reach it at least once in 22 years: small losses add up over a long
+  bad stretch.
+- **Costs.** 0.10% is a cost of today. Hurst, Ooi and Pedersen put the cost of 1880 to 1992 at 0.34% for stocks, 0.06% for
+  bonds and 0.58% for commodities. At those costs, rolls included, the simulated book keeps 0.29 of its 0.63. The
+  run shows this line; it does not decide, because the question is whether the rule would work for us.
+- **Only markets that still trade are on file.** Gorton and Rouwenhorst's basket includes contracts that died; ours cannot.
+- **Corn, wheat, soybeans, cattle and hogs change contract about twice a year on file,** so their series hold more distant
+  contracts than a fund would.
+- **An index is not a fund.** No one could buy these sleeves in 1971 at 0.10%.
+- **A market with a weekly move beyond 60% is left out whole and named.** That guards against typing errors in old files
+  and could drop a real move.
+
+## 9. Files
+
+| file | what it is |
+|---|---|
+| [`design.yaml`](design.yaml) | every choice, with its reason (frozen) |
+| [`book.py`](book.py), [`run.py`](run.py) | the book and its one run (frozen) |
+| [`FROZEN.json`](FROZEN.json) | hashes of the three files above and of the nine shared functions they call |
+| [`chances.py`](chances.py), [`chances.json`](chances.json) | the simulation behind sections 3 to 6 |
+| [`go.example.yaml`](go.example.yaml) | what the lead fills in before the run |
+| `tests/unit/test_g127_base_book_1970_1992.py` | 17 tests on made-up data |
