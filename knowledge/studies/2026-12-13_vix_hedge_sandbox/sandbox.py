@@ -20,8 +20,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict, List, Optional, Tuple
 
+import candidate
 import numpy as np
 import pandas as pd
+from candidate import FUNDS as BASKET
+from candidate import gate_state
 
 from knowledge.shared.eda.data import (
     cut,
@@ -35,8 +38,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LOCAL = ROOT / "data" / "event_studies" / HERE.name
 CLOCK = train_end()
-BASKET = ["LQD", "HYG", "EMB", "TIP"]
-ENTRY, EXIT = 2, 5
 EVENT = pd.Timestamp(
     "2020-02-26"
 )  # the alarm of the one real event that VIX products cover
@@ -62,24 +63,8 @@ AFTER_2021 = 7  # alarms from 2022 to 2025-09-30 in IDEA-089's saved list: the c
 
 
 # ------------------------------------------------------------------------------------------------ the alarm
-# gate_state and spells are IDEA-089's (2026-12-13_eda_stress_gate/checks.py, pull request 297, not merged when this
-# was written); control() checks that they give the same 34 alarms and payoffs.
-def gate_state(curve: pd.DataFrame, entry: int = ENTRY, exit_: int = EXIT) -> pd.Series:
-    """True while the alarm is on. ``curve`` holds the last VIXCLS and VXVCLS closes known on each day."""
-    up = (curve["VIXCLS"] > curve["VXVCLS"]).to_numpy()
-    down = (curve["VIXCLS"] < curve["VXVCLS"]).to_numpy()
-    out, state, n_up, n_down = np.zeros(len(curve), bool), False, 0, 0
-    for i in range(len(curve)):
-        n_up = n_up + 1 if up[i] else 0
-        n_down = n_down + 1 if down[i] else 0
-        if not state and n_up >= entry:
-            state = True
-        elif state and n_down >= exit_:
-            state = False
-        out[i] = state
-    return pd.Series(out, index=curve.index)
-
-
+# gate_state (in candidate.py) and spells are IDEA-089's (2026-12-13_eda_stress_gate/checks.py, pull request 297, not
+# merged when this was written); control() checks that they give the same 34 alarms and payoffs.
 def spells(on: pd.Series) -> pd.DataFrame:
     """One row per alarm: positions of its first day and of the all clear."""
     flag = on.to_numpy().astype(int)
@@ -174,8 +159,9 @@ def build() -> SimpleNamespace:
     first = max(ret["EMB"].first_valid_index(), curve.dropna().index[0])
     days = cal[cal >= first]
     cash = load_cash(cal, clock=clock)
-    etp = research.load("vix_etp_bars", ["VIXY", "VIXM"], "2010-01-01", clock)
-    etp = etp.pivot(index="reference_date", columns="id", values="ret_total")
+    bars = research.load("vix_etp_bars", ["VIXY", "VIXM"], "2010-01-01", clock)
+    etp = bars.pivot(index="reference_date", columns="id", values="ret_total")
+    vixy = bars[bars["id"] == "VIXY"].set_index("reference_date")
     vx = research.load("vix_futures", ["VX1", "VX2", "VX3"], "2012-01-01", clock)
     cboe = research.load("vol_indices", ["VIX"], "2007-01-01", clock)
     cboe = cboe.set_index("reference_date")["close"]
@@ -199,6 +185,7 @@ def build() -> SimpleNamespace:
         basket=(ret[BASKET].sub(cash, axis=0)).mean(axis=1, skipna=False).loc[days],
         spy=(ret["SPY"] - cash).loc[days],
         hedge=hedge,
+        vixy_day=(vixy["close"] / vixy["open"]).reindex(days),  # growth, open to close
         mix=mix,
         spot=spot,
         on=on,
@@ -1037,14 +1024,18 @@ def years_needed(ctx, v: Variant, weekly: Optional[List[Dict]] = None) -> Dict:
     }
 
 
-def holdout_power(ctx, v: Variant, draws: int = 20_000) -> Dict:
-    """Chance that the 7 alarms after 2021 show a gain at the 5% level if they are like the training ones (drawn with
-    replacement from the 24, the event included). Uses no later number but the count of alarms.
-    """
+def seven_more(net: np.ndarray, draws: int = 20_000) -> np.ndarray:
+    """The 7 alarms after 2021 as if they were like the training ones: drawn with replacement. Uses no later number but
+    the count of alarms."""
+    return np.random.default_rng(0).choice(net, (draws, AFTER_2021))
+
+
+def holdout_power(ctx, v: Variant, p: Optional[pd.DataFrame] = None) -> Dict:
+    """Chance that 7 such alarms (the event is one of the 24) show a gain at the 5% level."""
     from scipy import stats
 
-    net = payoffs(ctx, v)["net"].to_numpy()
-    x = np.random.default_rng(0).choice(net, (draws, AFTER_2021))
+    net = (payoffs(ctx, v) if p is None else p)["net"].to_numpy()
+    x = seven_more(net)
     t = x.mean(axis=1) / x.std(axis=1, ddof=1) * np.sqrt(AFTER_2021)
     return {
         "chance_of_a_significant_gain": f(
@@ -1052,6 +1043,250 @@ def holdout_power(ctx, v: Variant, draws: int = 20_000) -> Dict:
         ),
         "chance_that_the_seven_hold_no_event": f((1 - 1 / len(net)) ** AFTER_2021, 2),
     }
+
+
+# ------------------------------------------------------------------------------------------------ the bench's candidate
+# Plan section 7, written after the results. In % of the book's NAV, from base_book_v1's prior Sharpe of 0.50 and its
+# volatility target of 2.1%: a tenth of what it should earn in a year, and one ordinary month.
+COST_CAP, WORST_CAP = 0.1 * 0.50 * 0.021, 0.021 / np.sqrt(12)
+PICKED = Variant("C keep all, VIXY 1%, all clear", hedge="VIXY", size=0.01)
+
+
+def three_lines(out: Dict, name: str) -> List[bool]:
+    """Plan section 5's lines, on the four funds."""
+    v, path = out["variants"][name], out["paths"][name]
+    small = out["paths"]["held smaller, as half-selling"]
+    return [
+        v["mean_without_event"] >= out["variants"]["A2 half"]["mean_without_event"],
+        v["ordinary_year"] >= 0 or (v["years_to_break_even"] or 0) >= 5,
+        all(path[k] >= small[k] for k in ("deepest_fall", "calmar")),
+    ]
+
+
+def chosen(rows: Dict, cost_cap: float, worst_cap: float, lines: bool) -> List[str]:
+    """Plan section 7: inside both limits (and past the three lines), the largest payoff in February 2020; all on a tie."""
+    left = {
+        k: r
+        for k, r in rows.items()
+        if -r["quiet_year"] <= cost_cap
+        and -r["worst"] <= worst_cap
+        and (all(r["lines"]) or not lines)
+    }
+    top = max((r["event"] for r in left.values()), default=None)
+    return [k for k, r in left.items() if r["event"] == top]
+
+
+def module_matches(ctx) -> Dict:
+    """candidate.py against this study's own code, and its alarm against the stress gate the bench already has."""
+    import importlib.util
+
+    closes = load_fred(
+        ["VIXCLS", "VXVCLS"], clock=str(CLOCK.date()), start="2002-01-01"
+    )
+    on = candidate.alarm(closes, ctx.days)
+    path = ROOT / "knowledge/studies/2026-12-12_base_book_components/variants.py"
+    spec = importlib.util.spec_from_file_location("g120_variants", path)
+    g120 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g120)
+    gate = g120.on_calendar(
+        g120.stress_state(closes["VIXCLS"], closes["VXVCLS"]), ctx.days
+    )
+    shorter = [
+        candidate.alarm(closes.loc[:d], ctx.days[: n + 1]).equals(on.iloc[: n + 1])
+        for n, d in list(enumerate(ctx.days))[300::400]
+    ]
+    trades = candidate.hedge_trades(on, candidate.ACTIONS[candidate.PICK])
+    kept = candidate.share_kept(
+        on,
+        ctx.curve["VIXCLS"] / ctx.curve["VXVCLS"],
+        candidate.ACTIONS["two_steps"],
+    ).to_numpy()
+    two = Variant("A4", keep=0.5, second="1.10")
+    rest = [
+        int(np.r_[np.flatnonzero(kept[a.i : a.j] == 0) + a.i, a.j][0])
+        == second_step(ctx, two, a)
+        for a in ctx.alarms.itertuples()
+    ]
+    p, size = payoffs(ctx, PICKED, "book"), candidate.ACTIONS[candidate.PICK]["size"]
+    cost = candidate.HEDGE_COST_BP["VIXY"] * 1e-4
+    mine = []
+    for day in p["on"]:
+        t = trades.set_index("alarm_close").loc[day]
+        worth = float(
+            (1 + ctx.hedge["VIXY"].loc[day : t["clear_close"]].iloc[1:]).prod()
+        )
+        mine.append(size * (worth - 1) - size * cost * (1 + worth))
+    return {
+        "sessions": len(on),
+        "sessions_with_the_alarm_on": int(on.sum()),
+        "sessions_unlike_this_study": int((on != ctx.on).sum()),
+        "sessions_unlike_the_g120_gate": int((on != gate.astype(bool)).sum()),
+        "shorter_histories_equal": f"{sum(shorter)} of {len(shorter)}",
+        "trade_days_equal": bool(
+            (trades["alarm_close"].to_numpy() == ctx.alarms["on"].to_numpy()).all()
+            and (trades["clear_close"].to_numpy() == ctx.alarms["off"].to_numpy()).all()
+        ),
+        "two_step_sales_equal": f"{sum(rest)} of {len(rest)}",
+        "largest_payoff_difference": float(np.abs(np.array(mine) - p["net"]).max()),
+    }
+
+
+def at_the_open(ctx, v: Variant, later: int = 0) -> pd.DataFrame:
+    """``payoffs`` of a VIXY-only variant at the bench's clock: bought and sold at the open of the session after the
+    close that decides, or ``later`` more sessions on. In % of the book's NAV. ``total``: VIXY's return, cash included.
+    """
+    hedge, cash = ctx.hedge["VIXY"].reindex(ctx.days).to_numpy(), ctx.cash.to_numpy()
+    day = ctx.vixy_day.to_numpy()
+    rows = []
+    for a in ctx.alarms[ctx.alarms["on"] >= VIX_FROM].itertuples():
+        p, q = a.i + 1 + later, a.j + 1 + later  # bought and sold at these opens
+        night = (1 + hedge[q] + cash[q]) / day[q]  # the last one, into the sale
+        held = day[p] * np.r_[1.0, np.cumprod(1 + hedge[p + 1 : q])]
+        worth = np.r_[np.ones(p - a.i), held, held[-1] * (night - cash[q])]
+        path = growth(ctx.holdings["book"], a.i, a.j)
+        gain, cost = v.size * (worth - 1), v.size * COST["VIXY"] * (1 + worth[-1])
+        rows.append(
+            {
+                "on": a.on,
+                "kind": a.kind,
+                "real": a.real,
+                "event": a.event,
+                "low": min(0.0, path.min() - 1),
+                "H": worth[-1] - 1,
+                "H_best": worth.max() - 1,
+                "H_worst_fall": float((worth / np.maximum.accumulate(worth) - 1).min()),
+                "net": gain[-1] - cost,
+                "net_3x": gain[-1] - 3 * cost,
+                "at_low": gain[int(np.argmin(path))],
+                "cost": cost,
+                "gain": gain.tolist(),
+                "total": day[p]
+                * np.prod(1 + hedge[p + 1 : q] + cash[p + 1 : q])
+                * night
+                - 1,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def limits(out: Dict) -> Tuple[Dict, Dict]:
+    """Plan section 7's rule on the saved table: every VIXY or sale row of section 4, and the pick at other limits."""
+    rows = {
+        v.id: {
+            "lines": three_lines(out, v.id),
+            "quiet_year": out["book"][v.id]["ordinary_year"],
+            "worst": out["book"][v.id]["worst"],
+            "event": out["book"][v.id]["event"],
+        }
+        for v in grid()
+        if v.hedge in (None, "VIXY")
+    }
+    other = {
+        f"{'past the lines' if lines else 'limits only'}, {share:.0%} of a year, {months} months": chosen(
+            rows, share * COST_CAP / 0.1, months * WORST_CAP, lines
+        )
+        for lines in (True, False)
+        for share in (0.05, 0.1, 0.2, 0.5)
+        for months in (0.5, 1, 2, 3)
+    }
+    pick = chosen(rows, COST_CAP, WORST_CAP, True)
+    assert pick == [PICKED.id], pick
+    rule = {"quiet_year": f(-COST_CAP), "worst": f(-WORST_CAP), "pick": pick}
+    log(
+        "candidate, rule of plan section 7",
+        "limits on the saved table, no new return",
+        f"{len(rows)} rows of plan section 4",
+        json.dumps(rule),
+        True,
+    )
+    log(
+        "candidate, other limits",
+        "the same table, no new return",
+        f"{len(other)} pairs of limits",
+        json.dumps(
+            pd.Series([", ".join(x) or "none" for x in other.values()])
+            .value_counts()
+            .to_dict()
+        ),
+        True,
+    )
+    return rows, {**rule, "other_limits": other}
+
+
+def bench_candidate(ctx) -> Dict:
+    """The checks of plan section 7; also writes candidate_alarms.csv, the known answers for the bench."""
+    out = {"module": module_matches(ctx), "clock": {}}
+    assert out["module"]["largest_payoff_difference"] < 1e-12, out["module"]
+    trades = {
+        "close of the alarm": payoffs(ctx, PICKED, "book"),
+        "next open": at_the_open(ctx, PICKED),
+        "open after that": at_the_open(ctx, PICKED, 1),
+    }
+    alone = ctx.book.ex.loc[VIX_FROM:]
+    out["book_to_2019"] = path_stats(alone.loc[:"2019-12-31"], ctx.cash)
+    for name, p in trades.items():
+        s, line = summary(p), curve_returns(ctx, ctx.book.ex, p, VIX_FROM)
+        path = path_stats(line, ctx.cash)
+        out["clock"][name] = {
+            **public(PICKED, s),
+            "path": path,
+            "path_to_2019": path_stats(line.loc[:"2019-12-31"], ctx.cash),
+        }
+        if name == "close of the alarm":
+            continue  # in the log already, as PICKED.id
+        seen = ("mean_without_event", "event", "ordinary_year", "worst")
+        log(
+            f"candidate, traded at the {name}",
+            "VIXY 1% of the book's NAV, to the all clear",
+            f"{len(p)} alarms",
+            json.dumps(
+                {
+                    **{k: s[k] for k in seen},
+                    **{k: path[k] for k in ("sharpe", "deepest_fall")},
+                }
+            ),
+            True,
+        )
+    p = trades["next open"].set_index("on")
+    covered = ctx.alarms[ctx.alarms["on"] >= VIX_FROM]
+    weight, event = ctx.book.weight.to_numpy()[covered["i"]], covered["event"]
+    out["weight_of_the_four_funds"] = {
+        "event": f(weight[event][0], 3),
+        "others_mean": f(weight[~event].mean(), 3),
+        "others_median": f(np.median(weight[~event]), 3),
+    }
+    wait = (p["H"] - trades["close of the alarm"].set_index("on")["H"])[~p["event"]]
+    out["a_night_later"] = {
+        **paired(wait),
+        "mean_without_2011-07-29": f(wait.drop(pd.Timestamp("2011-07-29")).mean()),
+    }
+    quiet = seven_more(p.loc[~p["event"], "net"].to_numpy()).sum(axis=1)
+    out["later_run"] = {
+        **holdout_power(ctx, PICKED, p),
+        "sum_without_an_event_median": f(np.median(quiet)),
+        "sum_without_an_event_1_in_20": f(np.quantile(quiet, 0.05)),
+        "chance_of_a_gain_without_an_event": f((quiet > 0).mean(), 3),
+    }
+    for name in ("weight_of_the_four_funds", "a_night_later", "later_run"):
+        log(f"candidate, {name}", "", "24 alarms", json.dumps(out[name]), True)
+    out["sessions_held"] = {
+        "median": f(covered["sessions"].median(), 1),
+        "longest": int(covered["sessions"].max()),
+    }
+    table = candidate.hedge_trades(ctx.on, candidate.ACTIONS[candidate.PICK])
+    ratio = ctx.curve["VIXCLS"] / ctx.curve["VXVCLS"]
+    kept = candidate.share_kept(ctx.on, ratio, candidate.ACTIONS["two_steps"])
+    table["sessions_held"] = ctx.alarms["sessions"]
+    table["two_steps_rest_close"] = [
+        next(iter(kept.index[a.i : a.j][kept.iloc[a.i : a.j] == 0]), pd.NaT)
+        for a in ctx.alarms.itertuples()
+    ]
+    table["vixy_open_to_open"] = table["alarm_close"].map(p["total"]).round(6)
+    table["pick_net_of_nav"] = table["alarm_close"].map(p["net"]).round(8)
+    table.drop(columns=["ticker", "size"]).to_csv(
+        HERE / "candidate_alarms.csv", index=False, date_format="%Y-%m-%d"
+    )
+    return out
 
 
 def one_line_an_entry(out: Dict) -> str:
@@ -1499,6 +1734,8 @@ def run() -> Dict:
         "days": len(common),
         "correlation": f(common.corr().iloc[0, 1], 4),
     }
+    out["candidate_rule"], out["candidate_limits"] = limits(out)
+    out["candidate"] = bench_candidate(ctx)
     out["runs_logged"] = len(LOG.read_text().splitlines())
     LOCAL.mkdir(parents=True, exist_ok=True)
     (HERE / "results.json").write_text(one_line_an_entry(out))

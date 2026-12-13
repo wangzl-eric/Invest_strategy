@@ -26,7 +26,7 @@ IDEA-089 should stay closed. I recommend no trial and no new card now.
 | number | kind | made on | data to |
 |---|---|---|---|
 | 34 alarm dates and the four funds' payoffs | recomputed with IDEA-089's rule; equal to its saved values within 1e-10 | 2026-12-13 | 2021-12-31 |
-| every variant and curve below | new sandbox runs, 162 log lines, not trials | 2026-12-13, last run 22:16 | 2021-12-31 |
+| every variant and curve below | new sandbox runs, 169 log lines, not trials | 2026-12-13, last run 22:42 | 2021-12-31 |
 | base book `rp_trend_book_v1`, run `d8cba4eb` | saved weights and net returns re-read, no new backtest | recorded 2026-11-04 | read here to 2021-12-31 |
 | VIX futures, 2008 to 2010 | pysystemtrade, Friday closes, one source: side evidence only | 2026-12-13 | 2010-06 |
 
@@ -181,6 +181,38 @@ to normal, or after a 10% loss (−0.06% both); only with the front future under
 when SPY already swings as much as the VIX says (one purchase left, and not February 2020); Simon and Campasano's
 published long rule after their sample (26 trades without 2020, −$565 a contract, 10 won).
 
+## The candidate for the base-book bench (goal G134), added after the results
+
+**Pick: keep the book as it is, buy VIXY for 1% of NAV at the alarm, sell it at the all clear** (median 10 sessions, longest
+46; 10 bp one way, assumed). The rule is in [plan.md](plan.md) section 7, committed at 22:35 (`45f2a847`), after I had read
+every return. The form comes from lines written before the results. The size comes from two limits written after them: a
+quiet year costs at most 0.105% of NAV, the worst alarm at most 0.61%.
+
+| in the recorded trend book, 2011 to 2021 | quiet year | worst alarm | Feb 2020 | Sharpe | deepest fall | return over cash at a 10% fall |
+|---|---|---|---|---|---|---|
+| book alone | – | – | – | 0.48 | −7.3% | +1.6% |
+| pick, traded at the close of the alarm (this study) | −0.09% | −0.31% | +1.17% | 0.49 | −5.4% | +2.2% |
+| pick, traded at the next open (the bench) | −0.02% | −0.29% | +1.06% | 0.52 | −5.5% | +2.2% |
+| pick, one open later still | −0.03% | −0.27% | +0.58% | 0.49 | −5.8% | +2.0% |
+| not picked: half, the rest at ratio 1.10 (close of the alarm) | −0.08% | −0.27% | +1.74% | 0.64 | −3.2% | +3.8% |
+
+- **All of the gain is 2020.** To 2019 the book alone has Sharpe 0.44 and a deepest fall of −3.0%; with the pick (next open)
+  0.43 and −3.4%.
+- **The two-step sale looks better in this book.** It is not picked because it missed the first line on the four funds
+  (−0.29% against −0.26%). It is cheap here because the trend gate had already cut them: 16% of NAV on the average ordinary
+  alarm, 46% in February 2020. I expect it to cost more on a book without that gate (not run).
+- **The size is a budget choice.** Looser limits give 2% or 5%. At the next open 2% also fits both limits (worst −0.58%).
+- **The cheaper quiet year at the next open is not a finding.** VIXY was 3.2 points cheaper a night later (t = 2.19), 2.1
+  without July 2011.
+- **One run on the seven later alarms cannot confirm it:** a significant gain has a chance of 0.4%, and the seven hold no
+  crash with 74%. Without a crash the sum is about −0.40% of NAV, and worse than −0.91% one time in 20.
+
+[candidate.py](candidate.py) has the alarm, the share of the funds kept and the hedge's trade days;
+[candidate_alarms.csv](candidate_alarms.csv) has the 34 alarms and VIXY's return from open to open, to test a loop against.
+The alarm equals the G120 stress gate on all 3,533 training sessions. Size the hedge to the book: the one without timing
+moves about 2.2 times as much, so there it is about 2.2% of NAV. VIXY's opens are not covered by the signed-off check; their
+overnight moves correlate 0.91 with VIXM's. The Chinese page does not have this section yet.
+
 ## Other things seen, not tested
 
 - VIXY held all the time at 2% costs 1.16% in an ordinary year and paid 1.12% in 2020. Holding it only during alarms
@@ -191,7 +223,7 @@ published long rule after their sample (26 trades without 2020, −$565 a contra
 
 ## Guards
 
-- [sandbox_log.jsonl](sandbox_log.jsonl) has 162 lines, 133 different runs: 52 from the plan, 81 added after the first
+- [sandbox_log.jsonl](sandbox_log.jsonl) has 169 lines, 140 different runs: 52 from the plan, 88 added after the first
   results (marked `after_results`). Three lines are notes: one wrong line explained, 31 lines stripped of what would give
   single values from Cboe settles away (before the first commit), one variant renamed.
 - Any card that comes out of this is `confirmation: holdout_only`: one run on data from 2022, with the power estimate
