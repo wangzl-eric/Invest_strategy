@@ -278,7 +278,8 @@ Reviews and signal bundles read data only through the research facade
 the verified lake only, no network. Every row is keyed by the date it became known; the research
 clock (the embargo cutoff) cuts by that date. A read is refused unless every source dataset has a
 PASS / WARN sign-off in `docs/data/ledger.jsonl`, and the sign-offs used are listed in the run's
-data lineage. Review prices are the lake's total-return index. A ticker that is not in the lake
+data lineage. VIX futures, volatility indices and VIX ETPs have their own kinds (`docs/guides/local_file_ingest.md`).
+Review prices are the lake's total-return index. A ticker that is not in the lake
 fails the review: add it to `config/universe/etf_lake.yaml`, ingest it and sign it off first.
 
 A review may trade only the core pool (`config/universe/core_etfs.yaml`, ∩ the local tradable
