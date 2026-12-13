@@ -19,6 +19,9 @@ lost money. While the rule was out, these four funds earned as much as on other 
 How sure: the average of the 33 alarms is two standard errors below zero. A rule that truly broke even would look this
 bad about 3 times in 100.
 
+Added the same evening, after the close: [section 9](#9-failure-review-added-on-2026-12-13-after-the-close) compares what
+the gate protects, goes through every exit and says what could be tried instead. It changes no number and no verdict.
+
 ### When each number was made
 
 | what | kind | made on | data to |
@@ -331,3 +334,85 @@ Lead decision: close (lead, 2026-12-13), no trial. Outside March 2020 the rule l
 The lead's words, 2026-12-13: "IDEA-089 关闭，不花试验。理由按你的证据：2008–2021 另外 33 次报警平均每次亏 0.32%（标准误 0.16%），24 次亏钱；收益集中在 2020 年 3 月一次；G120 按底仓成本独立复算，41 次进出日期一致、逐次盈亏相关 0.99，结论相同。"
 
 Two directions stay on record as not tested and left for later, without a card; the rule is not to be tried again with another threshold ([close memo](../../../alpha_research/research/themes/stress-gate/close_memo.md), Next).
+
+## 9. Failure review, added on 2026-12-13 after the close
+
+*Written the same evening, at the owner's request. The verdict, the three looks and every number above stay as they are.
+New here: a re-read of this study's saved round trips ([looks_display.json](data/looks_display.json),
+[panels.json](data/panels.json)) and a comparison made in [IDEA-093's study](../2026-12-13_eda_liquidity_gate/eda.md).
+Description only: no look, no ledger row, data to 2021-12-31. Round trips are in percent of the four funds in equal
+weight, as above.*
+
+**The idea.** In a run, option traders react within hours and bond funds that owe their investors cash need days to sell.
+So when the VIX curve inverts, leave LQD, HYG, EMB and TIP, and come back once it has been calm for five closes.
+
+### Where it failed
+
+| link | the plan expected | found | result |
+|---|---|---|---|
+| who | the four funds trade 1.5 times their normal volume after an alarm | 1.30 times, and 1.13 on other days | weak |
+| pressure | their volatility rises to 1.5 times that of the past quarter | 0.91 times, and 0.85 on other days | failed |
+| trace | the curve rings first, and only in stress | first or tied with VIX 30 in 10 of 19 cases; in 22 of 41 alarms the VIX never reached 30 | half |
+| **returns** | **the four funds lose after an alarm** | **2.35 bp a day while out, 2.11 bp while in; a round trip loses 0.32% on average and 24 of 33 lost** | **failed; this decided it** |
+
+The returns link decided the close: 0.44% lost per round trip after three times the cost is the plan's own condition. The
+pressure link says why. Volatility did not rise after the alarm, so there is no sign that anyone was still being forced to
+sell, and nothing was left to step out of.
+
+### Why, in the data
+
+**The exits added up.** An exit gains the fall that comes after it and gives up the rise from the low to the buy-back.
+
+| points, added over the exits | the 33 counted exits | without September 2008 too | March 2020 |
+|---|---|---|---|
+| fall avoided | +47.7 | +27.9 | +17.1 |
+| rebound given up | −58.3 | −40.2 | −12.1 |
+| gain before cost | −10.5 | −12.3 | +5.0 |
+| three times the cost | −4.0 | −3.8 | −0.1 |
+
+- **The fall is over when the alarm rings.** The four funds stood 0.8% under their month's high at the median alarm and
+  fell another 0.3%. Nine times they did not fall at all, and in 18 of 33 cases the low came within two sessions. Only
+  two exits saw a fall of more than 3%: 15 September 2008 (19.8%) and 3 February 2009 (8.2%).
+- **In the real runs the way back is too slow.** The rule bought back 46 sessions after the low of 2008 and 30 sessions
+  after the low of 2020. By then the funds had risen 22.6% and 14.6%. That is how a fall of 19.8% became a gain of 1.7%.
+- **A perfect filter for false alarms would not be enough.** Sorted afterwards by the news, 20 scares lost 0.45% each and
+  6 scheduled dates 0.56%. The 7 alarms that did belong to a run or a crisis gained 0.27% each, and only 0.03% without
+  September 2008.
+- **The most a better way back could bring:** bought back at the exact low every time, which nobody can do, an exit makes
+  1.41% after cost, or 0.83% without September 2008.
+- **A higher VIX does not confirm the alarm.** The 13 exits during which it reached 30 lost 0.40% each, the 20 others
+  0.27%.
+
+**Scope comparison: why these four funds?** The card took them as given and compared them with nothing. IDEA-093's study
+did it afterwards, with this rule on a plain stand-in for the book (17 ETFs, five sleeves at equal risk, sized to 10%
+volatility). It starts in June 2008, so three alarms of early 2008 are missing, and it trades at the next open.
+
+| VIX alone, % of the whole mix after three times the cost | whole mix | four funds: credit + TIPS | stocks | Treasuries | TIPS | credit | commodities |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| average exit, 29 outside the two runs | −1.08 | −0.48 | −0.18 | −0.35 | −0.20 | −0.28 | −0.06 |
+| autumn 2008 paid | +10.45 | +8.64 | +1.50 | −1.13 | +4.31 | +4.33 | +1.43 |
+| March 2020 paid | +11.05 | +6.31 | +2.93 | −3.55 | +1.06 | +5.25 | +5.36 |
+| all 31 exits added up | −9.8 | +1.0 | −0.8 | −15.0 | −0.5 | +1.5 | +5.0 |
+
+- **No choice pays outside the two runs.** The four funds lose less than the whole mix, mostly because Treasuries are not
+  sold, and end about even over 13.6 years (+1.0%) with both runs known beforehand.
+- **The data support three of the four.** LQD, HYG and EMB took 69% and 52% of the mix's loss in autumn 2008 and March
+  2020, against 27% of its ordinary risk. TIP took 12% and 17% against 23%.
+- **This reason was found after the fact.** The card named them because such bonds are hard to sell and because they had
+  led the base book's loss of March 2020. It never asked whether another choice would do better.
+
+**Too few events to say more.** Outside March 2020 the counted sample holds one large run. Whatever separates it from the
+other 32 alarms is read from a single case.
+
+### What to add
+
+| rank | hypothesis | why it could work | what changes | chance to pass, rough | data |
+|---|---|---|---|---|---|
+| 1 | **Size these funds by their volatility in a run, with no alarm.** This is IDEA-090, on file with a committed plan | the book held 21% of its value in them at the median alarm and 46% in March 2020; the weight decided the loss, and the weight comes from everyday volatility | the sizing formula | 5% to 8% | in the lake; its EDA has not been run |
+| 2 | **An alarm that sees the seller:** redemptions from bond funds, prices under net asset value | the curve shows fear, which passes in two days; redemptions take weeks | one more condition on the alarm | no estimate | not in the lake; the daily source I know of starts in April 2017 |
+| 3 | **A way back read from the funds themselves,** for instance once they have stopped falling | in both runs the funds turned weeks before the curve was calm again | the buy-back only | under the line of 10%: 2022 to 2025 hold 3 squeezes, and a gate that sees 40% of them in time passes 8% of the time | in the lake |
+
+The first has the best chance and needs no timing. The third belongs in the logged training sandbox only, with the rule for
+choosing written before any return is read: it fits two runs and cannot be proved on our years. How the rough chances were
+reached is in [IDEA-093's record](../2026-12-13_eda_liquidity_gate/eda.md#what-to-add). Another threshold, a shorter list
+of funds or a VIX level on top of the same alarm stays closed.
