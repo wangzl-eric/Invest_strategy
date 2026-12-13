@@ -603,6 +603,75 @@ def test_the_words_of_the_plan():
     assert lk.word(1e-4, 0.05, c, 0.01) == "refuted"
 
 
+def test_one_row_per_alarm_with_its_word_and_its_payoffs():
+    """Two alarms, one inside a fall with all of it ahead, one far from any: in time and false, and each pays what the
+    book lost or earned from the next open on."""
+    import liq_looks as lk
+
+    days = pd.bdate_range("2012-01-02", periods=40)
+    out = pd.Series(False, index=days)
+    out.iloc[5:9] = out.iloc[25:27] = True
+    w = pd.DataFrame({"SPY": 1.0}, index=days)
+    moves = pd.DataFrame({"SPY": 0.01}, index=days)
+    moves.iloc[6:10] = -0.02
+    late = w.copy()
+    late.iloc[:20] = np.nan
+    weights = {"mix": w, "late": late}
+    books = {k: lk.held(v, moves) for k, v in weights.items()}
+    fall = sq.Fall(first=5, last=6, low=12, depth=0.08, in_time=np.arange(5, 9))
+    rows = lk.per_alarm(out, [fall], books, weights, pd.Series({"SPY": 5.0}))
+    assert [r["kind"] for r in rows] == ["in time", "false"]
+    assert rows[0]["squeeze"] == str(days[5].date()) and rows[1]["squeeze"] is None
+    assert rows[0]["mix_missed"] == pytest.approx(0.98**4 - 1)
+    assert rows[0]["mix_after_cost"] == pytest.approx(1 - 0.98**4 - 2 * 5 / 1e4)
+    assert rows[0]["mix_after_3x_cost"] == pytest.approx(1 - 0.98**4 - 6 * 5 / 1e4)
+    assert rows[0]["late_after_3x_cost"] is None  # the book did not exist yet
+    assert rows[1]["late_after_3x_cost"] == pytest.approx(1 - 1.01**2 - 6 * 5 / 1e4)
+
+
+def test_the_days_out_and_in_explain_the_slope():
+    """The look's slope is the mean of the days in minus the mean of the days out."""
+    import liq_looks as lk
+
+    import knowledge.shared.eda.predictive as pr
+
+    days = pd.bdate_range("2011-01-03", periods=500)
+    rng = np.random.default_rng(1)
+    book = pd.Series(rng.normal(0, 0.01, 500), index=days)
+    out = pd.Series(rng.random(500) < 0.2, index=days)
+    d = lk.day_by_day(out, book)
+    look = pr.Look("IDEA-093", "P7-1", "f", "novel", 1, "q", "time_series")
+    s = pr.statistic(look, lk.score(out).to_frame("mix"), book.to_frame("mix"))
+    assert d["bp_a_day_in"] - d["bp_a_day_out"] == pytest.approx(1e4 * s["slope"])
+    assert d["sessions_out"] + d["sessions_in"] == s["n"]
+
+
+def test_the_recommendation_rule_of_the_plan():
+    import liq_looks as lk
+
+    def gate(word, caught, false, years):
+        return {
+            "word": word,
+            "label": {"outside": {"caught": caught}, "false_a_year": false},
+            "books": {"mix": {"break_even_years": years}},
+        }
+
+    chance = {"pair": 0.08, "five": 0.36}
+    none = gate("refuted", 0, 0.2, 99.0)
+    pair = gate("undecided", 1, 1.5, 14.0)
+    r = lk.recommend({"pair": gate("refuted", 0, 1.5, 99.0), "five": none}, chance)
+    assert (r["word"], r["why"]) == ("close", "every gate is refuted")
+    r = lk.recommend({"pair": pair, "five": none}, chance)
+    assert (r["best"], r["word"]) == ("pair", "conditioner")
+    r = lk.recommend({"pair": gate("holds", 2, 1.5, 9.9), "five": none}, chance)
+    assert r["word"] == "close"  # one squeeze in ten years would not pay for it
+    r = lk.recommend({"pair": gate("holds", 2, 1.5, 20.0), "five": none}, chance)
+    assert r["word"] == "conditioner"  # it holds, but the final run cannot tell
+    five = gate("holds", 1, 0.2, 20.0)
+    r = lk.recommend({"pair": pair, "five": five}, chance)
+    assert (r["best"], r["word"]) == ("five", "spec")
+
+
 def test_step_four_needs_the_leads_word():
     import subprocess
 
@@ -636,15 +705,26 @@ def test_step_four_runs_on_made_up_data(monkeypatch, tmp_path):
 
     monkeypatch.setattr(pr, "run_look", look)
     (tmp_path / "data").mkdir()
+    numbers = {"pass_2022_2025_pair": 0.08, "pass_2022_2025_five": 0.36}
+    (tmp_path / "eda_results.json").write_text(
+        json.dumps([{"check": "power_measured", "numbers": numbers}])
+    )
     monkeypatch.setattr(lk, "HERE", tmp_path)
     lk.main("made-up data, no lead")
-    r = json.loads((tmp_path / "data" / "looks.json").read_text())
+    saved = (tmp_path / "data" / "looks.json").read_text()
+    assert "NaN" not in saved and "Infinity" not in saved  # the page reads it
+    lk.main("show")  # the tables again, without a second look
+    assert (tmp_path / "data" / "looks.json").read_text() == saved
+    r = json.loads(saved)
     assert seen == ["P7-1", "P7-2"]
+    assert r["recommendation"]["word"] in ("close", "conditioner", "spec")
     for g in ("pair", "five"):
         assert r["gates"][g]["word"] in ("holds", "refuted", "undecided")
         a = r["gates"][g]["label"]["alarms"]
         assert sum(a.values()) == len(sq.spells(ctx.gates[g].astype(bool)))
         assert r["gates"][g]["books"]["mix"] == r["gates"][g]["books"]["trend"]
+        rows = r["gates"][g]["alarms"]
+        assert {k: sum(x["kind"] == k for x in rows) for k in a} == a
     assert "word" not in r["gates"]["vix"]  # a reference, not a look
 
 

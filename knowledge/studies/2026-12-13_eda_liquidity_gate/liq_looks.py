@@ -3,7 +3,8 @@
 
 Written and tested on made-up data before any return after an alarm was read. It runs only on the lead's word:
 
-    python liq_looks.py "<the lead's words, with the date>"
+    python liq_looks.py "<the lead's words, with the date>"     # once: two ledger rows
+    python liq_looks.py show                                     # the same tables again, nothing recorded
 
 One look is one ledger row (`run_look`, data to 2021-12-31, run once). It has three readings, and the conclusion uses
 the weakest: the recorded t, the squeezes caught in time against the same alarms on random dates, and the mean payoff
@@ -14,7 +15,9 @@ Choices the plan left open, fixed here before the run:
 - an alarm belongs to a known squeeze when any session it is out lies in that squeeze's dates;
 - an alarm still on at the end of 2021 is valued at the last open of 2021;
 - the cost is charged on the weights held at the close of the alarm and of the buy-back.
-- the recorded books are read on the 17 ETFs of the mix; their small CPER position is left out (plan §5.1).
+- the recorded books are read on the 17 ETFs of the mix; their small CPER position is left out (plan §5.1);
+- the best gate (§6) is chosen on the squeezes outside the two known ones, like the three readings, and its break-even
+  is the mix's. The recorded books stand beside it.
 """
 
 from __future__ import annotations
@@ -155,6 +158,74 @@ def catches(out: pd.Series, falls: list, runs: int = 2000) -> dict[str, object]:
     return res
 
 
+def per_alarm(
+    out: pd.Series,
+    falls: list,
+    books: dict[str, pd.Series],
+    weights: dict[str, pd.DataFrame],
+    cost: pd.Series,
+) -> list[dict]:
+    """One row per alarm: in time, late or false (§5.8), the squeeze it met, and what stepping out of each book paid.
+
+    ``missed`` is what the book earned over cash while the gate was out; payoffs are after three times the cost, the
+    mix's also after the cost itself. A book that did not exist yet has no number."""
+    days = out.index
+    three = {k: payoffs(out, books[k], weights[k], cost).set_index("on") for k in books}
+    one = payoffs(out, books["mix"], weights["mix"], cost, times=1.0).set_index("on")
+    rows = []
+    for a in sq.judge(out, falls).itertuples():
+        d = days[a.on]
+        if d not in one.index:
+            continue
+        row = {
+            "on": str(d.date()),
+            "back": str(one.loc[d, "back"].date()),
+            "sessions": int(a.sessions),
+            "kind": a.kind,
+            "squeeze": str(days[falls[a.squeeze].first].date()) if a.squeeze >= 0 else None,
+            "known": bool(one.loc[d, "known"]),
+            "mix_missed": float(one.loc[d, "missed"]),
+            "mix_after_cost": float(one.loc[d, "payoff"]),
+        }  # fmt: skip
+        for k, v in three.items():
+            row[f"{k}_after_3x_cost"] = (
+                float(v.loc[d, "payoff"]) if d in v.index else None
+            )
+        rows.append(row)
+    return rows
+
+
+def day_by_day(out: pd.Series, book: pd.Series) -> dict[str, float]:
+    """Mean next-session return of the book while the gate is out and while it is in, outside the known squeezes."""
+    nxt = book.reindex(out.index).shift(-1)[~known_rows(out.index)].dropna()
+    gone = out.reindex(nxt.index).astype(bool)
+    return {
+        "bp_a_day_out": float(1e4 * nxt[gone].mean()),
+        "bp_a_day_in": float(1e4 * nxt[~gone].mean()),
+        "sessions_out": int(gone.sum()),
+        "sessions_in": int((~gone).sum()),
+    }
+
+
+def recommend(gates: dict, final_run: dict[str, float]) -> dict[str, str]:
+    """The rule of plan §6. The trees are out of it: they failed their controls."""
+    caught = {k: gates[k]["label"]["outside"]["caught"] for k in ("pair", "five")}
+    false = {k: gates[k]["label"]["false_a_year"] for k in ("pair", "five")}
+    best = "pair"
+    if (caught["five"] >= caught["pair"] and false["five"] <= 0.75 * false["pair"]) or (
+        caught["five"] > caught["pair"] and false["five"] <= false["pair"]
+    ):
+        best = "five"
+    years = gates[best]["books"]["mix"]["break_even_years"]
+    if all(gates[k]["word"] == "refuted" for k in ("pair", "five")):
+        return {"best": best, "word": "close", "why": "every gate is refuted"}
+    if years < 10:
+        return {"best": best, "word": "close", "why": "break-even under ten years"}
+    if gates[best]["word"] == "holds" and final_run[best] >= LINE:
+        return {"best": best, "word": "spec", "why": "holds, and the run can tell"}
+    return {"best": best, "word": "conditioner", "why": "neither refuted nor provable"}
+
+
 def word(slope: float, p: float, c: dict, mean_payoff: float) -> str:
     """The plan's words (§4), read outside the two known squeezes."""
     o = c["outside"]
@@ -172,80 +243,122 @@ def score(out: pd.Series, without_known: bool = True) -> pd.Series:
     return s.mask(known_rows(out.index)) if without_known else s
 
 
-def main(words: str) -> None:
+def measure(ctx) -> tuple[dict, pd.Series]:
+    """Every table of step 4 except the recorded statistic, and the daily return of the mix the looks read."""
     import checks as ck
 
     from alpha_research.backtests.costs.screen_costs import etf_costs
-    from knowledge.shared.eda.predictive import (
-        Look,
-        declared_looks,
-        run_look,
-        statistic,
-    )
 
-    ctx = ck.build_context()
     b, win = ctx.bars, ctx.win
     moves = open_to_open(
         b.panel["ret"][sq.UNIVERSE], b.panel["open"][sq.UNIVERSE], b.panel["close"][sq.UNIVERSE], b.cash
     )  # fmt: skip
-    held_books = {"mix": sq.mix_weights(b.ex[sq.UNIVERSE], sq.SLEEVES)}
+    weights = {"mix": sq.mix_weights(b.ex[sq.UNIVERSE], sq.SLEEVES)}
     for k, v in ck.books(ctx).items():
-        held_books[k] = v.weights[[c for c in v.weights.columns if c in moves.columns]]
-    names = sorted({c for w in held_books.values() for c in w.columns})
+        weights[k] = v.weights[[c for c in v.weights.columns if c in moves.columns]]
+    names = sorted({c for w in weights.values() for c in w.columns})
     cost = pd.Series(
         etf_costs(names, capital=100_000, floor_bps=2.0, missing_bps=5.0)[0]
     )
-    books = {k: held(w, moves).loc[win[0] :] for k, w in held_books.items()}
+    books = {k: held(w, moves).loc[win[0] :] for k, w in weights.items()}
     falls = ck.falls(ctx)
-
-    res: dict[str, object] = {
-        "lead": words,
-        "data_to": str(win[-1].date()),
-        "gates": {},
-    }
+    gates = {}
     for gate in (
         "pair",
         "five",
         "vix",
     ):  # the VIX curve alone is a reference, not a look
         out = ctx.gates[gate].astype(bool)
-        c = catches(out, falls)
-        p = {k: payoffs(out, books[k], held_books[k], cost) for k in books}
-        res["gates"][gate] = {
-            "label": c,
-            "books": {k: insurance(v, books[k].dropna().index) for k, v in p.items() if len(v)},
-            "alarms": json.loads(
-                p["mix"].assign(on=p["mix"]["on"].dt.strftime("%Y-%m-%d"), back=p["mix"]["back"].dt.strftime("%Y-%m-%d"))
-                .round(5).to_json(orient="records")
-            ),
+        paid = {
+            n: {k: payoffs(out, books[k], weights[k], cost, times=x) for k in books}
+            for n, x in (("books", HARD), ("books_after_plain_cost", 1.0))
+        }
+        gates[gate] = {
+            "label": catches(out, falls),
+            "day_by_day": day_by_day(out, books["mix"]),
+            **{
+                n: {k: insurance(v, books[k].dropna().index) for k, v in p.items() if len(v)}
+                for n, p in paid.items()
+            },
+            "alarms": per_alarm(out, falls, books, weights, cost),
         }  # fmt: skip
-    declared = declared_looks(PLAN)
-    r = books["mix"].to_frame("mix")
+    return gates, books["mix"]
+
+
+def look_of(look_id: str):
+    import checks as ck
+
+    from knowledge.shared.eda.predictive import Look, declared_looks
+
+    return Look(
+        ck.CARD,
+        look_id,
+        "defensive_vol",
+        "novel",
+        1,
+        declared_looks(PLAN)[look_id],
+        "time_series",
+    )
+
+
+def final_run_chance() -> dict[str, float]:
+    """Pass probability of a final run on 2022 to 2025 for each gate, as the check ``power_measured`` saved it."""
+    saved = json.loads((HERE / "eda_results.json").read_text())
+    n = next(r["numbers"] for r in saved if r["check"] == "power_measured")
+    return {k: n[f"pass_2022_2025_{k}"] for k in ("pair", "five")}
+
+
+def clean(x):
+    """JSON without NaN and infinity: both become null."""
+    if isinstance(x, dict):
+        return {k: clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [clean(v) for v in x]
+    if isinstance(x, (float, np.floating)):
+        return round(float(x), 8) if np.isfinite(x) else None
+    return x
+
+
+def main(words: str) -> None:
+    """With the lead's words: run and record the two looks, once. With ``show``: rebuild the tables and check that the
+    statistic still equals the recorded one."""
+    import checks as ck
+
+    from knowledge.shared.eda.predictive import run_look, statistic
+
+    ctx = ck.build_context()
+    gates, mix = measure(ctx)
+    r = mix.to_frame("mix")
+    old = HERE / "data" / "looks.json"
+    before = json.loads(old.read_text()) if words == "show" else None
     for look_id, gate in LOOKS.items():
-        out = ctx.gates[gate].astype(bool)
-        look = Look(
-            ck.CARD,
-            look_id,
-            "defensive_vol",
-            "novel",
-            1,
-            declared[look_id],
-            "time_series",
-        )
-        rec = run_look(look, score(out).to_frame("mix"), r, plan_path=PLAN)
+        out, look, g = ctx.gates[gate].astype(bool), look_of(look_id), gates[gate]
+        if before:
+            rec = before["gates"][gate]["recorded"]
+            again = statistic(look, score(out).to_frame("mix"), r)
+            assert abs(again["t"] - rec["t"]) < 1e-6, (look_id, again["t"], rec["t"])
+        else:
+            rec = run_look(look, score(out).to_frame("mix"), r, plan_path=PLAN)
         full = statistic(look, score(out, False).to_frame("mix"), r)
-        g = res["gates"][gate]
         g["recorded"] = {k: rec[k] for k in ("slope", "t", "p_value", "n", "ledger_id")}
         g["with_the_known"] = {k: full[k] for k in ("slope", "t", "n")}
         g["word"] = word(
             rec["slope"], rec["p_value"], g["label"], g["books"]["mix"]["mean_payoff_outside"]
         )  # fmt: skip
-    (HERE / "data" / "looks.json").write_text(json.dumps(res, indent=1) + "\n")
-    print(json.dumps(res, indent=1)[:6000])
+    res = {
+        "lead": before["lead"] if before else words,
+        "data_to": str(ctx.win[-1].date()),
+        "recommendation": recommend(gates, final_run_chance()),
+        "gates": gates,
+    }
+    old.write_text(json.dumps(clean(res), indent=1) + "\n")
+    for g, v in gates.items():
+        print(g, json.dumps(clean({k: x for k, x in v.items() if k != "alarms"})))
+    print(json.dumps(res["recommendation"]))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or len(sys.argv[1]) < 10:
+    if len(sys.argv) != 2 or (len(sys.argv[1]) < 10 and sys.argv[1] != "show"):
         sys.exit(
             "Step 4 needs the lead's word (plan, stop 2). Usage: python liq_looks.py \"<the lead's words, date>\""
         )
