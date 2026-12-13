@@ -160,6 +160,13 @@ def test_low_power_needs_what_could_raise_it(tmp_path):
     assert check_card("IDEA-064", paths).ok
 
 
+def test_a_card_at_the_dx130_line_needs_no_such_words(tmp_path):
+    """0.15 was below the old 20% line; a new card is checked against the 10% line."""
+    paths = _repo(tmp_path, [_card(power="0.150")])
+    _eda(paths)
+    assert check_card("IDEA-064", paths).ok
+
+
 def test_a_team_card_must_sit_in_a_theme_and_have_its_plan(tmp_path):
     paths = _repo(tmp_path, [_card()], theme_cards=[])
     rep = {i.name: i for i in check_card("IDEA-064", paths).items}

@@ -755,6 +755,48 @@ def test_powered_needs_a_prior_for_the_hash_committed_before_the_trial():
     assert "a [signal] PASS — powered: registered, p=0.50 (up8_table)" in text
 
 
+def test_the_pretrial_line_is_the_one_in_force_when_the_prior_was_written():
+    """DX130: 10% for priors written from 2026-12-13 01:30 SGT, 20% for every older one."""
+    last_old = datetime(2026, 12, 13, 1, 29, 59, tzinfo=SGT)
+    first_new = datetime(2026, 12, 13, 1, 30, tzinfo=SGT)
+    assert (lp.powered_min(last_old), lp.powered_min(first_new)) == (0.20, 0.10)
+    assert lp.powered_min(datetime(2026, 12, 12, 17, 30)) == 0.10  # naive is UTC
+
+    def prior(p, at):
+        return pr.parse_prior(dict(prior_json("h", p), written_at=at.isoformat()))
+
+    assert not prior(0.15, last_old).powered and prior(0.15, first_new).powered
+    assert not prior(0.0999, first_new).powered and prior(0.10, first_new).powered
+
+
+def test_the_scoreboard_judges_each_trial_by_its_own_prior_s_line():
+    """The same 15% in the same week: powered only when the prior was written under DX130."""
+    old = datetime(2026, 12, 12, 9, tzinfo=SGT)
+    new = old + timedelta(days=1)
+    ran = new + timedelta(hours=2)
+    rows = [LedgerRow(n, f"h-{n}", "FAIL", (), ran) for n in ("old", "new")]
+    priors = index_of(
+        *(
+            (
+                dict(prior_json(f"h-{n}", 0.15, spec_id=n), written_at=at.isoformat()),
+                at,
+            )
+            for n, at in (("old", old), ("new", new))
+        )
+    )
+    trials = sb.build_trials(rows, [], priors)
+    assert {t.signal_id: (t.pretrial_line, t.powered) for t in trials} == {
+        "old": (0.20, False),
+        "new": (0.10, True),
+    }
+    week = sb.summarize(trials, [date(2026, 12, 7)])
+    assert (week[0]["trials"], week[0]["powered"]) == (2, 1)
+    text = sb.render(week, trials, ran)
+    assert "old [signal] FAIL — not powered: registered, p=0.15 (up8_table)" in text
+    assert "line 20%" in text and "line 10%" in text
+    assert ">= 10% (DX130), or 20% for a prior written before 2026-12-13 01:30" in text
+
+
 def test_an_older_prior_for_the_hash_still_counts_after_a_later_rewrite():
     rows = [LedgerRow("a", "h-a", "FAIL", (), T0)]
     specs = [SpecFile("signal", "a", "h-a2", "s/a/signal.yaml")]

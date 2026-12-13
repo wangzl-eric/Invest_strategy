@@ -1,3 +1,4 @@
+# 2026-12-13: G126 — "an ETF without history does not dilute its class" (section 2) was not what the code did: a new ETF stopped the whole book's rebalance until it had 126 returns. Dates and repair in results.md.
 # 2026-11-04: created by Claude (WP-5.1, session wp-5-1-allocator) — design note written BEFORE any code or run.
 
 # WP-5.1 — portfolio allocator and the first paper-candidate book: design
