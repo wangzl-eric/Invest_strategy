@@ -453,7 +453,7 @@ def exits_table(e: pd.DataFrame) -> str:
 def source_table() -> str:
     rows = [
         ["[[labels]]、[[sample]]、[[depth]]、[[cool]]、[[slopes]]、[[auc]]、[[scores]]、[[catch]]", "沙盒新算，按事先写好的计划", "2026-12-14 01:21", "data/model.json"],
-        ["[[by_depth]]、[[by_cooling]]，还有第 6、7 节里 1.10 倍的运气和标签全知道的上限", "看完结果以后补的核对，不改判定", "2026-12-14 01:22 到 01:29", "data/model.json，afterwards"],
+        ["[[by_depth]]、[[by_cooling]]，还有第 6、7 节里 1.10 倍的运气和标签全知道的上限", "看完结果以后补的核对，不改判定", "2026-12-14 01:22 到 01:42", "data/model.json，afterwards"],
         ["[[exits]]、[[exits_all]]", "模型是沙盒新算的；28 次退出是信号账本第 57 行记下的", "2026-12-14；退出是 2026-12-13 16:47", "IDEA-093 的 data/scopes.json"],
         ["[[trade]]、[[curve]]、[[book]]", "沙盒新算，不是正式回测", "2026-12-14 01:21", "data/curves.csv"],
         ["2022 年以后", "没有读", "—", "—"],
@@ -488,6 +488,7 @@ def build() -> None:
         "saved": f"{-100 * false[false['s1'] < 0]['paid'].sum():.1f}", "missed": f"{100 * timely[timely['s1'] < 0]['paid'].sum():.1f}",
         "net": f"{-100 * e[e['s1'] < 0]['paid'].sum():.1f}", "skipped": str(int((e["s1"] < 0).sum())), "at_random": f"{-100 * e['paid'].mean() * (e['s1'] < 0).sum():.1f}",
         "lehman_p": f"{100 * float(e[e['on'] == '2008-09-10']['p1'].iloc[0]):.0f}%", "lehman_avg": f"{100 * float(e[e['on'] == '2008-09-10']['average1'].iloc[0]):.0f}%",
+        "lehman_now": lp.pc(float(d[d["on"] == "2008-09-10"]["paid"].iloc[0])), "lehman_wait": lp.pc(next(x for x in after["at_1.10_exits"] if x["on"] == "2008-09-16")["paid_pct"] / 100),
         "known_all": f"{known['sum_pct']:.1f}%", "known_two": f"{known['two_best_pct']:.1f}%", "known_rest": f"{abs(known['sum_pct'] - known['two_best_pct']):.1f}%",
         "runs": str(len((HERE / "sandbox_log.jsonl").read_text().splitlines())), "SAMPLE": sample_table(r), **{f"{a}_{c}": lp.pc(after["fall_by_class_pct"][k][c] / 100) for a, k in (("two", "two biggest"), ("rest", "other real ones")) for c in after["fall_by_class_pct"][k]},
         "DEPTH": group_table(after["by_depth"], {"under 0.03": "高不到 3%（轻轻碰一下）", "0.03 to 0.10": "高 3% 到 10%", "0.10 or more": "高 10% 以上"}, "报警那天 VIX 比 VIX3M", "真的"),

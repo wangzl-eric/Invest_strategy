@@ -177,6 +177,7 @@ table.alarms td:not(.n){min-width:0;white-space:nowrap}
 <p class="note">盈亏占整个替身组合。F：去掉赚得最多的那一段，剩下的里面，赚的加起来除以亏的加起来。到 1 才算没等到大事件也能养活自己。大事件指 2008 年秋和 2020 年 3 月。昨晚那张表里 1.10 倍的 F 是 2.27，用的是“VIX 加美元”的报警，只剩 9 次；这里单看 VIX 曲线，剩 12 次。</p>
 <p>模型的三种用法里，最好的是第一关单独用，F 只有 0.45，比每次都动的 0.65 还低。把读数和收益错开 500 次，每次重新找报警、重新拟合、重新挑，有 52% 的假世界不比它差。事先定的线是 10%。</p>
 <p>1.10 倍那条线，错开 500 次只有 1% 能做到。这个数不能当真：1.10 是看着同一批数据定的，挑它的功夫没有算进去。大事件之外，它平均每次还是亏 0.07%。</p>
+<p>等一等再看深不深，也要付钱。2008-09-10 那天只碰到 1.013 倍，四个交易日后的 9 月 16 日到了 1.135 倍，这条线才动。报警当天就动，20 天赚 +8.7%；晚这四天，只赚 +1.0%。轻碰一下是不是误报，当天看不出来，等看出来，钱已经走了大半。</p>
 <p class="num" id="n-curve"><b>图 6</b>放进替身组合以后</p>
 <div class="plot" data-fig="curve"></div>
 <p class="note">上面看整本组合，下面看比不动多赚还是少赚。每 5 个交易日一个点。都是超过现金的部分，扣了这个动作的三倍成本，没扣替身组合自己调仓的成本。60/40 乘 0.87，SPY 乘 0.49，把它们的波动调到一年 10%；替身组合按 10% 定仓，实际走出来是 10.8%。模型那两条线用的是没见过那一年的打分。</p>
@@ -205,8 +206,8 @@ table.alarms td:not(.n){min-width:0;white-space:nowrap}
 
 <h2 id="s9">9. 每个数字从哪来</h2>
 <p class="num" id="n-source"><b>表 10</b>来源和时间</p>
-<div class="scroll"><table class="source"><thead><tr><th>哪里</th><th>是什么</th><th>什么时候</th><th>在哪个文件</th></tr></thead><tbody><tr><td><a href="#n-labels">图 1</a>、<a href="#n-sample">表 1</a>、<a href="#n-depth">图 2</a>、<a href="#n-cool">图 3</a>、<a href="#n-slopes">表 4</a>、<a href="#n-auc">图 4</a>、<a href="#n-scores">表 5</a>、<a href="#n-catch">表 6</a></td><td>沙盒新算，按事先写好的计划</td><td>2026-12-14 01:21</td><td>data/model.json</td></tr><tr><td><a href="#n-by_depth">表 2</a>、<a href="#n-by_cooling">表 3</a>，还有第 6、7 节里 1.10 倍的运气和标签全知道的上限</td><td>看完结果以后补的核对，不改判定</td><td>2026-12-14 01:22 到 01:29</td><td>data/model.json，afterwards</td></tr><tr><td><a href="#n-exits">图 5</a>、<a href="#n-exits_all">表 7</a></td><td>模型是沙盒新算的；28 次退出是信号账本第 57 行记下的</td><td>2026-12-14；退出是 2026-12-13 16:47</td><td>IDEA-093 的 data/scopes.json</td></tr><tr><td><a href="#n-trade">表 8</a>、<a href="#n-curve">图 6</a>、<a href="#n-book">表 9</a></td><td>沙盒新算，不是正式回测</td><td>2026-12-14 01:21</td><td>data/curves.csv</td></tr><tr><td>2022 年以后</td><td>没有读</td><td>—</td><td>—</td></tr></tbody></table></div>
-<p class="note">价格来自 Yahoo Finance，VIX、VIX3M、美元、利差和利率来自 FRED，两份数据都已签收。FRED 的数晚一天才用。替身组合是 17 只 ETF、五类资产等风险、一年波动 10%。沙盒一共记了 22 行，在 sandbox_log.jsonl。没有用掉任何一次试验或查看。</p>
+<div class="scroll"><table class="source"><thead><tr><th>哪里</th><th>是什么</th><th>什么时候</th><th>在哪个文件</th></tr></thead><tbody><tr><td><a href="#n-labels">图 1</a>、<a href="#n-sample">表 1</a>、<a href="#n-depth">图 2</a>、<a href="#n-cool">图 3</a>、<a href="#n-slopes">表 4</a>、<a href="#n-auc">图 4</a>、<a href="#n-scores">表 5</a>、<a href="#n-catch">表 6</a></td><td>沙盒新算，按事先写好的计划</td><td>2026-12-14 01:21</td><td>data/model.json</td></tr><tr><td><a href="#n-by_depth">表 2</a>、<a href="#n-by_cooling">表 3</a>，还有第 6、7 节里 1.10 倍的运气和标签全知道的上限</td><td>看完结果以后补的核对，不改判定</td><td>2026-12-14 01:22 到 01:42</td><td>data/model.json，afterwards</td></tr><tr><td><a href="#n-exits">图 5</a>、<a href="#n-exits_all">表 7</a></td><td>模型是沙盒新算的；28 次退出是信号账本第 57 行记下的</td><td>2026-12-14；退出是 2026-12-13 16:47</td><td>IDEA-093 的 data/scopes.json</td></tr><tr><td><a href="#n-trade">表 8</a>、<a href="#n-curve">图 6</a>、<a href="#n-book">表 9</a></td><td>沙盒新算，不是正式回测</td><td>2026-12-14 01:21</td><td>data/curves.csv</td></tr><tr><td>2022 年以后</td><td>没有读</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p class="note">价格来自 Yahoo Finance，VIX、VIX3M、美元、利差和利率来自 FRED，两份数据都已签收。FRED 的数晚一天才用。替身组合是 17 只 ETF、五类资产等风险、一年波动 10%。沙盒一共记了 23 行，在 sandbox_log.jsonl。没有用掉任何一次试验或查看。</p>
 <footer>研究员 etf-pairs-rv，G131/G134。计划在 plan.md，代码是 alarm_model.py 和 page.py。回测，不是持仓，也不是投资建议。</footer>
 </main>
 <script>

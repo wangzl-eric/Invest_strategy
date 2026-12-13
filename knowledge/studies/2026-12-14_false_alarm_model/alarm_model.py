@@ -581,9 +581,8 @@ def afterwards() -> dict:
     )
     one = auc(d["depth"].to_numpy(), y)
     chance = [auc(d["depth"].to_numpy(), rng.permutation(y)) for _ in range(5000)]
-    f, left = sb.without_the_best(sb.pays(deep_rule(s.ratio, d["row"]), m, SOLD, INTO))[
-        :2
-    ]
+    deep = sb.pays(deep_rule(s.ratio, d["row"]), m, SOLD, INTO)
+    f, left = sb.without_the_best(deep)[:2]
     worlds = []
     for k in rng.integers(63, n - 63, size=WORLDS):
         r = np.roll(s.ratio, k)
@@ -616,6 +615,14 @@ def afterwards() -> dict:
             "worlds": WORLDS,
             "as_high": float((np.array(worlds) >= f).mean()),
         },
+        "at_1.10_exits": [
+            {
+                "on": str(x["on"])[:10],
+                "ratio": round(float(s.ratio[x["row"]]), 3),
+                "paid_pct": round(100 * float(x["paid"]), 2),
+            }
+            for x in deep.to_dict("records")
+        ],
         "knowing_the_label": {
             "exits": int(y.sum()),
             "sum_pct": round(100 * float(paid[y].sum()), 2),
