@@ -7,6 +7,10 @@ new ``@feature`` / ``@signal`` is covered the moment it is registered.
 The synthetic sessions skip a weekday right after each cutoff (a market holiday,
 or a closure nobody knew ahead), so a function that finds the sessions after *t*
 among the bar dates after *t* fails here (the G69 pre-check case).
+
+The same registry gets a second guard (2026-12-13, G123): a value that becomes
+available on a day the market is closed must show on the next session. In the lake a
+Friday VIX close is dated Saturday and a Friday futures settlement Sunday.
 """
 
 import numpy as np
@@ -97,6 +101,38 @@ def _synthetic_bundle(n: int = 520, seed: int = 7) -> SignalBundle:
     return SignalBundle(research_clock=idx[-1], data=data)
 
 
+#: kinds the lake dates on days the market is closed: 2010-07 to 2025-09 about a fifth of
+#: the rows of each (a Friday FRED value is dated Saturday, a Friday settlement Sunday)
+OFF_SESSION_KINDS = ("fred", "futures_curve", "option_features")
+
+
+def _available_after_each_session(bundle: SignalBundle, *, on: str) -> SignalBundle:
+    """``bundle`` with each row of OFF_SESSION_KINDS available after its own session: dated
+    the next calendar day (``on="calendar_day"``, as the lake does) or the next session
+    (``on="session"``). No session lies between the two dates, so a signal must give the
+    same scores on both."""
+    sessions = bundle.calendar
+    dates = {
+        "calendar_day": sessions[:-1] + pd.Timedelta(days=1),
+        "session": sessions[1:],
+    }[on]
+    data = {k: dict(v) for k, v in bundle.data.items()}
+    for kind in OFF_SESSION_KINDS:
+        data[kind] = {f: x.iloc[:-1].set_axis(dates) for f, x in data[kind].items()}
+    return SignalBundle(research_clock=bundle.research_clock, data=data)
+
+
+def _assert_closed_days_kept(fn) -> None:
+    """``fn(bundle)`` does not lose a value that became available on a closed day."""
+    bundle = _synthetic_bundle()
+    as_dated = fn(_available_after_each_session(bundle, on="calendar_day"))
+    as_seen = fn(_available_after_each_session(bundle, on="session"))
+    assert int(as_seen.notna().sum().sum()) > 0, "vacuous: no values"
+    pd.testing.assert_frame_equal(
+        as_dated, as_seen, atol=1e-12, rtol=0, check_freq=False
+    )
+
+
 def _assert_prefix_equal(full: pd.DataFrame, trunc: pd.DataFrame, cutoff) -> None:
     assert trunc.index.max() <= cutoff
     common = full.index.intersection(trunc.index)
@@ -180,3 +216,37 @@ def test_guard_catches_sessions_read_from_later_bars():
     trunc = two_sessions_before_each_release(bundle.truncate(cutoff))
     with pytest.raises(AssertionError):
         _assert_prefix_equal(full, trunc, cutoff)
+
+
+@pytest.mark.unit
+def test_closed_day_dates_are_in_the_synthetic_rows():
+    bundle = _available_after_each_session(_synthetic_bundle(), on="calendar_day")
+    for kind in OFF_SESSION_KINDS:
+        frame = next(iter(bundle.data[kind].values()))
+        off = ~frame.index.isin(bundle.calendar)
+        assert 0.15 < off.mean() < 0.25, (kind, off.mean())
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", sorted(SIGNALS))
+def test_signal_keeps_values_available_on_closed_days(name):
+    """Every signal, whatever inputs it declares: ``vix_term_ratio`` read FRED undeclared."""
+    entry: Registered = SIGNALS[name]
+    _assert_closed_days_kept(lambda b: entry.fn(b, dict(entry.example_params)))
+
+
+@pytest.mark.unit
+def test_guard_catches_rows_cut_to_the_calendar_before_they_are_carried():
+    """The check has teeth: the G123 bug. Friday's value is dated Saturday; taking the
+    sessions first drops that row, and Monday shows Thursday's value."""
+
+    def sessions_first(b):
+        return b.macro()[["DTB3"]].reindex(b.calendar).ffill()
+
+    def carry_first(b):
+        m, cal = b.macro()[["DTB3"]], b.calendar
+        return m.reindex(cal.union(m.index)).ffill().reindex(cal)
+
+    _assert_closed_days_kept(carry_first)
+    with pytest.raises(AssertionError):
+        _assert_closed_days_kept(sessions_first)
