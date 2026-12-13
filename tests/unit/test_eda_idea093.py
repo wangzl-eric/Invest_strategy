@@ -438,3 +438,79 @@ def test_weekly_release_shows_a_week_on_the_next_tuesday():
     assert np.isnan(got.loc["2020-03-09"])  # Monday: not out before the close
     assert got.loc["2020-03-10"] == v.loc["2020-03-06"] == got.loc["2020-03-16"]
     assert got.loc["2020-03-17"] == v.loc["2020-03-13"]
+
+
+# ------------------------------------------------------------------ the tree model, on made-up inputs
+def made_up_inputs(n=3400, seed=10):
+    import liq_model as lm
+
+    rng = np.random.default_rng(seed)
+    days = pd.bdate_range("2008-06-06", periods=n)
+    z = np.zeros((n, len(lm.INPUTS)))
+    e = rng.standard_normal(z.shape)
+    for t in range(1, n):
+        z[t] = 0.95 * z[t - 1] + np.sqrt(1 - 0.95**2) * e[t]
+    x = np.round(np.argsort(np.argsort(z, axis=0), axis=0) / n, 2)
+    shapes = [lm.Shape((0, 1, 2, 4), (0, 1, 2, 3, 4, 5), 9)] * 4
+    ripe = (x[:, 0] >= 0.9) & (x[:, 1] >= 0.8)
+    y, squeeze, falls = lm.place(shapes, [300, 1200, 2200, 3000], n)
+    five = np.column_stack([x[:, i] for i in range(5)])
+    return lm, {
+        "days": days,
+        "x": x,
+        "five": five,
+        "y": y,
+        "squeeze": squeeze,
+        "falls": falls,
+        "shapes": shapes,
+        "block": lm.blocks(days),
+        "budget": five.mean(1) >= np.quantile(five.mean(1), 0.97),
+        "ripe": ripe,
+    }
+
+
+def test_no_training_label_reaches_into_a_scored_block():
+    lm, d = made_up_inputs()
+    b = d["block"]
+    assert sorted(np.unique(b)) == list(range(7))
+    rows = np.flatnonzero(lm.train_rows(b, [3], [0, 1, 2, 4, 5, 6]))
+    inside = np.flatnonzero(b == 3)
+    assert not np.isin(rows, np.arange(inside[0] - 10, inside[-1] + 22)).any()
+    assert inside[0] - 11 in rows and inside[-1] + 22 in rows
+
+
+def test_weights_give_every_squeeze_the_same_say():
+    lm, d = made_up_inputs()
+    w = lm.sample_weights(d["y"], d["squeeze"])
+    per = [w[d["squeeze"] == k].sum() for k in range(4)]
+    assert max(per) == pytest.approx(min(per))
+    assert w[d["y"]].sum() == pytest.approx(w[~d["y"]].sum())
+
+
+def test_the_trees_find_a_strong_pattern_and_nothing_in_noise():
+    lm, d = made_up_inputs()
+    ripe = np.flatnonzero(d["ripe"][:-40])
+    starts, last = [], -200
+    for r in ripe:
+        if r - last >= 150:
+            starts.append(int(r))
+            last = r
+    shapes = [d["shapes"][0]] * len(starts)
+    y, squeeze, falls = lm.place(shapes, starts, len(d["y"]))
+    makers = [lambda: lm.trees(2, 50)]
+
+    def auc(x):
+        o = lm.nested(x, y, squeeze, d["block"], d["budget"], makers)
+        return lm.auc_inside(o.score, y, d["block"])
+
+    assert auc(d["x"]) > 0.85
+    noise = [auc(lm.noise_inputs(d["x"], np.random.default_rng(k))) for k in range(6)]
+    assert 0.35 < np.mean(noise) < 0.65
+
+
+def test_a_world_of_each_kind_runs_for_both_models():
+    lm, d = made_up_inputs()
+    for kind in ("noise", "moved", "planted"):
+        r = lm.world(kind, 0, d, "linear")
+        assert 0 <= r["p"] <= 1 and 0 <= r["auc_out"] <= 1
+    assert lm.world("moved", 1, d, "trees")["caught"] >= 0
