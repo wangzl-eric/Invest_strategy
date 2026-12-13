@@ -1,0 +1,406 @@
+[
+  {
+    "check": "who_trade_in_falls",
+    "link": "who",
+    "implication": "Holders rush to sell what the book holds: dollar volume is high from the book's high to its low",
+    "refuted_if": "mean ratio under 1.1 for three or more of the six",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "falls": 50,
+      "ratio": {
+        "SPY": 1.43,
+        "LQD": 1.33,
+        "EMB": 1.45,
+        "TIP": 1.44,
+        "IEF": 1.59,
+        "GLD": 1.43
+      },
+      "ratio_median": {
+        "SPY": 1.21,
+        "LQD": 1.2,
+        "EMB": 1.28,
+        "TIP": 1.33,
+        "IEF": 1.23,
+        "GLD": 1.12
+      },
+      "calm_months_ratio": {
+        "SPY": 1.05,
+        "LQD": 1.13,
+        "EMB": 1.22,
+        "TIP": 1.17,
+        "IEF": 1.22,
+        "GLD": 1.15
+      },
+      "funds_at_1.3_or_more": 6
+    },
+    "note": "weak evidence: every sale has a buyer, so volume shows hurry, not direction",
+    "error": null,
+    "seconds": 7.38
+  },
+  {
+    "check": "pressure_falls_are_broad",
+    "link": "pressure",
+    "implication": "A balanced book falls this much only when most of it falls together",
+    "refuted_if": "under 4 of 6 on average",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "falls": 50,
+      "fell_of_six": 5.18,
+      "fell_of_six_calm_months": 2.31,
+      "by_fund": {
+        "SPY": 0.84,
+        "LQD": 0.94,
+        "EMB": 0.95,
+        "TIP": 0.9,
+        "IEF": 0.78,
+        "GLD": 0.78
+      },
+      "months_with_fewer_than_six_listed": 7
+    },
+    "note": "share of the listed funds that fell from the core's high to its low, times six",
+    "error": null,
+    "seconds": 8.31
+  },
+  {
+    "check": "trace_cut_lasts",
+    "link": "trace",
+    "implication": "The window cuts the book and keeps it small for a year",
+    "refuted_if": "back to the old share within three rebalances in half the cases or more",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "cases": 19,
+      "lower_all_year_share": 0.47,
+      "back_within_three_share": 0.32,
+      "mean_invested_before": 0.537,
+      "mean_invested_after": 0.52
+    },
+    "note": "weights only; month by month in data/months.csv",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "trace_better_forecast",
+    "link": "trace",
+    "implication": "Once half is won back, leaving the month out forecasts risk better; before that, it forecasts worse",
+    "refuted_if": "won-back months: no smaller error in half the cases or more",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "won_back_months": 20,
+      "cases": 39,
+      "better_without_share": 0.51,
+      "by_horizon": {
+        "quarter": 0.5,
+        "rest": 0.53
+      },
+      "mean_error_usual": 0.395,
+      "mean_error_without": 0.389,
+      "other_falls": 30,
+      "other_cases": 59,
+      "other_better_without_share": 0.39,
+      "other_by_horizon": {
+        "quarter": 0.37,
+        "rest": 0.41
+      },
+      "other_mean_error_usual": 0.359,
+      "other_mean_error_without": 0.368,
+      "known_runs_vol_pct": {
+        "2008-09-30": {
+          "usual": 3.11,
+          "without": 2.1,
+          "real_quarter": 9.44,
+          "real_rest": 4.04
+        },
+        "2008-10-31": {
+          "usual": 3.15,
+          "without": 2.1,
+          "real_quarter": 4.2,
+          "real_rest": 2.48
+        },
+        "2020-03-31": {
+          "usual": 5.16,
+          "without": 2.1,
+          "real_quarter": 4.87,
+          "real_rest": 2.82
+        }
+      }
+    },
+    "note": "volatility only; the weights held before the fall, kept fixed",
+    "error": null,
+    "seconds": 0.01
+  },
+  {
+    "check": "returns_at_stake",
+    "link": "returns",
+    "implication": "The extra size is worth having: at least 5 bp of the book a year without the known runs",
+    "refuted_if": "under 5 bp a year",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "bp_a_year": 1.8,
+      "core_excess_return_per_unit_invested_a_year": 0.013,
+      "without_known": {
+        "extra_invested_mean": 0.0137,
+        "bp_a_year": 1.8,
+        "rebalances_changed": 126
+      },
+      "with_known": {
+        "extra_invested_mean": 0.0137,
+        "bp_a_year": 1.8,
+        "rebalances_changed": 126
+      }
+    },
+    "note": "the ordinary premium times the extra size, averaged over all months; no return after a flagged month is read",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_pause",
+    "link": "failure:equity_bear",
+    "implication": "In a bear market the rebound is a pause and the run starts again",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "months_inside": 1,
+      "months_outside": 19,
+      "gain_inside": 0.042,
+      "gain_outside": 0.003,
+      "next_quarter_wilder_than_usual_window": 10,
+      "next_quarter_read": 20
+    },
+    "note": "volatility only",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_rate_shock",
+    "link": "failure:rates_rising",
+    "implication": "A fall on rising yields goes on after a short rebound",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months_inside": 5,
+      "months_outside": 15,
+      "gain_inside": -0.013,
+      "gain_outside": 0.011
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_vol_stays",
+    "link": "failure:high_vol",
+    "implication": "Prices came back but the daily moves did not shrink (VIX above 25 at the rebalance)",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months_inside": 7,
+      "months_outside": 13,
+      "gain_inside": -0.01,
+      "gain_outside": 0.014
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_no_hedge",
+    "link": "failure:stock_bond_corr_positive",
+    "implication": "Stocks and bonds fall together afterwards, so nothing in the core cushions the rest",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months_inside": 5,
+      "months_outside": 15,
+      "gain_inside": 0.001,
+      "gain_outside": 0.007
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "coverage",
+    "link": "failure:coverage",
+    "implication": "The inputs cover the window",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "first_return": {
+        "SPY": "2002-01-02",
+        "IWM": "2002-01-02",
+        "EFA": "2002-01-02",
+        "EEM": "2003-04-15",
+        "EWJ": "2002-01-02",
+        "SHY": "2002-07-31",
+        "IEF": "2002-07-31",
+        "TLT": "2002-07-31",
+        "TIP": "2003-12-08",
+        "LQD": "2002-07-31",
+        "HYG": "2007-04-12",
+        "EMB": "2007-12-20",
+        "GLD": "2004-11-19",
+        "SLV": "2006-05-01",
+        "USO": "2006-04-11",
+        "CPER": "2011-11-16",
+        "DBA": "2007-01-08",
+        "GSG": "2006-07-24",
+        "SGOV": "2020-06-02",
+        "BIL": "2007-05-31"
+      },
+      "fred_first": {
+        "DGS10": "2002-01-03",
+        "DTB3": "2002-01-03",
+        "VIXCLS": "2002-01-03",
+        "VXVCLS": "2007-12-05"
+      },
+      "last_session": "2025-09-30",
+      "first_rebalance": "2005-08-31",
+      "months": 241,
+      "replay_gap": 2.8e-17
+    },
+    "note": "the core equals the repaired allocator's on every rebalance",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "month_list",
+    "link": "failure:month_list",
+    "implication": "Which months the rule touches",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "months": 241,
+      "won_back": 20,
+      "not_won_back": 33,
+      "won_back_months": "2006-03 2006-06 2007-06 2007-12 2008-02 2008-06 2008-07 2008-11 2010-12 2011-08 2011-11 2016-09 2016-12 2017-03 2018-12 2022-02 2022-05 2022-07 2022-10 2025-04",
+      "not_won_back_months": "2005-10 2006-05 2006-12 2008-05 2008-09 2008-10 2009-02 2010-05 2010-11 2011-09 2013-05 2013-06 2013-08 2014-09 2014-12 2015-08 2016-11 2018-02 2018-04 2018-10 2019-09 2020-02 2020-03 2021-09 2021-11 2022-01 2022-03 2022-04 2022-06 2022-08 2022-09 2023-02 2024-12",
+      "flagged_on_the_rules_own_value": 21,
+      "only_there": "2008-08",
+      "only_here": "none"
+    },
+    "note": "nothing after the rebalance is read; each month's facts in data/months.csv",
+    "error": null,
+    "seconds": 2.95
+  },
+  {
+    "check": "definition_sensitivity",
+    "link": "failure:definition_sensitivity",
+    "implication": "The count does not hang on the two round numbers",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "0.75_months_third": 52,
+      "0.75_months_half": 44,
+      "0.75_months_two_thirds": 31,
+      "1_months_third": 26,
+      "1_months_half": 20,
+      "1_months_two_thirds": 15,
+      "1.5_months_third": 11,
+      "1.5_months_half": 7,
+      "1.5_months_two_thirds": 5
+    },
+    "note": "the rule stays at 1 and a half; known runs left out",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "realised_above_target",
+    "link": "failure:realised_above_target",
+    "implication": "Leaving months out makes the book riskier than meant",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "target": 0.021,
+      "usual_window": 0.0229,
+      "with_the_rule": 0.0234,
+      "with_the_rule_known_runs_left_in": 0.0234
+    },
+    "note": "above 2.3% would mean the rule buys its size with more risk; volatility only",
+    "error": null,
+    "seconds": 0.02
+  },
+  {
+    "check": "limits_bind",
+    "link": "failure:limits_bind",
+    "implication": "The risk limits stop the rule",
+    "refuted_if": "- (reported)",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rebalances": 242,
+      "gross_binds_usual": 0,
+      "gross_binds_only_with_rule": 0,
+      "cap_binds_usual": 59,
+      "cap_binds_only_with_rule": 10
+    },
+    "note": "",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "power_measured",
+    "link": "failure:power_measured",
+    "implication": "Pass probability at the unit of analysis (won-back months, those under a year apart as one)",
+    "refuted_if": "under 0.10",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "won_back_months": 20,
+      "independent_groups": 7,
+      "effective_number": 5.1,
+      "pass_probability": 0.072,
+      "pass_probability_if_all_groups_were_equal": 0.085,
+      "groups": [
+        "2006-03 to 2006-06",
+        "2007-06 to 2008-11",
+        "2010-12 to 2011-11",
+        "2016-09 to 2017-03",
+        "2018-12",
+        "2022-02 to 2022-10",
+        "2025-04"
+      ],
+      "extra_size_sum": [
+        0.3,
+        0.54,
+        1.06,
+        0.42,
+        0.02,
+        0.5,
+        0.47
+      ],
+      "prior_d": 0.2,
+      "n_trials": 2
+    },
+    "note": "the plan's table gives 0.071 at five and 0.105 at ten",
+    "error": null,
+    "seconds": 0.0
+  }
+]

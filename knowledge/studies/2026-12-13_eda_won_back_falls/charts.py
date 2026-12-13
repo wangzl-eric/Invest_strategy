@@ -3,8 +3,9 @@
 
     PYTHONPATH=. python knowledge/studies/2026-12-13_eda_won_back_falls/charts.py   # eda_assets/*.png
 
-Reads data/size.csv, data/forecasts.csv and data/baseline.csv. Nothing is computed from prices here, and the core with
-the rule appears as a size only: its return belongs to a recorded test.
+Draws the files of data/clean/ (untraded closes carried forward, see clean_prices.py); the size chart also shows the size
+on the prices as recorded while the false copper price was in the window. Nothing is computed from prices here, and the core
+with the rule appears as a size only: its return belongs to a recorded test.
 """
 
 from __future__ import annotations
@@ -38,21 +39,32 @@ TOP = 120  # a month that ends above its old high has won back more than 100%: d
 
 
 def load(folder: Path = HERE) -> Dict[str, Any]:
-    data = folder / "data"
-    size = pd.read_csv(data / "size.csv", index_col=0, parse_dates=True)
+    data, clean = folder / "data", folder / "data" / "clean"
+    size = pd.read_csv(clean / "size.csv", index_col=0, parse_dates=True)
     size["kind"] = size["kind"].fillna("")
-    fore = pd.read_csv(data / "forecasts.csv", parse_dates=["month"])
+    first = pd.read_csv(data / "size.csv", index_col=0, parse_dates=True)
+    size["recorded"] = first["invested_usual"]
+
+    def by_name(path: Path) -> Dict[str, Any]:
+        return {c["check"]: c for c in json.loads(path.read_text())}
+
     return {
         "size": size,
-        "forecasts": fore,
-        "baseline": pd.read_csv(data / "baseline.csv", index_col=0, parse_dates=True),
+        "forecasts": pd.read_csv(clean / "forecasts.csv", parse_dates=["month"]),
+        "baseline": pd.read_csv(clean / "baseline.csv", index_col=0, parse_dates=True),
         "baseline_stats": json.loads((data / "baseline.json").read_text()),
-        "panels": json.loads((data / "panels.json").read_text()),
-        "months": pd.read_csv(data / "months.csv", index_col=0),
-        "checks": {
-            c["check"]: c for c in json.loads((folder / "eda_results.json").read_text())
-        },
+        "panels": json.loads((clean / "panels.json").read_text()),
+        "months": pd.read_csv(clean / "months.csv", index_col=0),
+        "estimator": json.loads((clean / "estimator.json").read_text()),
+        "checks": by_name(clean / "results.json"),
+        "planned": by_name(folder / "eda_results.json"),
     }
+
+
+def false_stretch(s: pd.DataFrame) -> pd.Series:
+    """The size on recorded prices from the rebalance before it left the true one to the rebalance after it came back."""
+    off = np.flatnonzero((s["recorded"] / s["invested_usual"] - 1).abs() > 0.05)
+    return s["recorded"].iloc[off[0] - 1 : off[-1] + 2]
 
 
 def month(t: pd.Timestamp) -> str:
@@ -126,6 +138,11 @@ def falls(d: Dict[str, Any]) -> go.Figure:
                 hovertemplate="%{customdata[0]}<br>月内跌了 %{x:.2f}%<br>赚回 %{customdata[1]}%<extra></extra>",
             )
         )
+    where = {  # clear of the other months, on a phone too
+        "2008-09": {"ax": 14, "ay": 0, "xanchor": "left"},
+        "2008-10": {"ax": 12, "ay": -20},
+        "2020-03": {"ax": -14, "ay": -24},
+    }
     for t in s.index[[is_known(t) for t in s.index]]:
         fig.add_annotation(
             x=float(np.log10(100 * s.at[t, "fall"])),
@@ -134,9 +151,8 @@ def falls(d: Dict[str, Any]) -> go.Figure:
             showarrow=True,
             arrowhead=0,
             arrowcolor=MUTED,
-            ax=-34,
-            ay=-22,
             font={"size": 11},
+            **where[month(t)],
         )
     line = {"color": INK, "width": 1.2, "dash": "dash"}
     fig.add_vline(x=NORMAL, line=line)
@@ -174,6 +190,17 @@ def size(d: Dict[str, Any]) -> go.Figure:
                 hovertemplate=name + " %{y:.0f}%<extra></extra>",
             )
         )
+    wrong = false_stretch(s)
+    fig.add_trace(
+        go.Scatter(
+            x=wrong.index.strftime("%Y-%m-%d"),
+            y=100 * wrong,
+            mode="lines",
+            line={"color": OTHER, "width": 2, "shape": "hv", "dash": "dot"},
+            name="混进那个错误铜价时",
+            hovertemplate="混进错误铜价时 %{y:.0f}%<extra></extra>",
+        )
+    )
     won = s[s["kind"] == "won back"]
     fig.add_trace(
         go.Scatter(
@@ -190,7 +217,10 @@ def size(d: Dict[str, Any]) -> go.Figure:
             390, hovermode="x unified", margin={"l": 58, "r": 14, "t": 62, "b": 36}
         )
     )
-    fig.update_xaxes(type="date", gridcolor="#f1f5f9", hoverformat="%Y-%m-%d")
+    ends = [f"{t:%Y-%m-%d}" for t in (s.index[0], s.index[-1] + pd.Timedelta(days=60))]
+    fig.update_xaxes(
+        type="date", gridcolor="#f1f5f9", hoverformat="%Y-%m-%d", range=ends
+    )
     fig.update_yaxes(**axis("买了多少，占底仓的 %（普通刻度）", rangemode="tozero"))
     return fig
 
@@ -252,7 +282,7 @@ def forecast(d: Dict[str, Any], horizon: str) -> go.Figure:
     )
     fig.update_xaxes(
         **axis(
-            f"预测的波动 ÷ {HORIZON[horizon][0]}实际的波动（对数刻度，1 = 正好）",
+            f"预测 ÷ {HORIZON[horizon][0]}实际（对数刻度，1 = 正好）",
             type="log",
             tickvals=[0.3, 0.4, 0.5, 0.7, 1, 1.4, 2, 3, 4],
         )
@@ -360,6 +390,16 @@ def png_size(d: Dict[str, Any], folder: Path) -> None:
         lw=1.4,
         label="usual window",
     )
+    wrong = false_stretch(s)
+    ax.step(
+        wrong.index,
+        100 * wrong,
+        where="post",
+        color=OTHER,
+        lw=1.8,
+        ls=":",
+        label="usual window with the false copper price",
+    )
     won = s[s["kind"] == "won back"]
     ax.scatter(
         won.index,
@@ -374,7 +414,7 @@ def png_size(d: Dict[str, Any], folder: Path) -> None:
     ax.set_xlim(s.index[0], s.index[-1])
     ax.set_ylabel("invested, % of the book (linear scale)")
     ax.legend(
-        frameon=False, fontsize=8.5, ncols=3, loc="upper left", bbox_to_anchor=(0, 1.13)
+        frameon=False, fontsize=8.5, ncols=4, loc="upper left", bbox_to_anchor=(0, 1.13)
     )
     tidy(ax)
     save(
@@ -432,7 +472,7 @@ def png_forecast(d: Dict[str, Any], folder: Path) -> None:
     save(
         fig,
         "forecast.png",
-        "Weights held before the fall, kept fixed. Coloured bar: leaving the month out was closer to 1. * read before the plan, left out of the counts.",
+        "Weights held before the fall, kept fixed. Green bar: leaving the month out was closer to 1. Grey bar: it was further away.",
         folder,
     )
 

@@ -1,0 +1,254 @@
+{
+ "P1": {
+  "fall_pct_quantiles": {
+   "0.1": 0.15,
+   "0.25": 0.24,
+   "0.5": 0.38,
+   "0.75": 0.57,
+   "0.9": 0.98,
+   "1.0": 8.11
+  },
+  "months_with_a_normal_fall_share": 0.22,
+  "won_back_share_of_those": 0.38,
+  "won_back_quantiles_when_it_fell": {
+   "0.25": 0.11,
+   "0.5": 0.35,
+   "0.75": 0.71
+  },
+  "invested_quantiles": {
+   "0.05": 0.27,
+   "0.25": 0.37,
+   "0.5": 0.56,
+   "0.75": 0.62,
+   "0.95": 0.79
+  },
+  "unscaled_vol_quantiles": {
+   "0.05": 0.026,
+   "0.5": 0.038,
+   "0.95": 0.079
+  }
+ },
+ "P4": {
+  "won_back_by_year": {
+   "2005": 0,
+   "2006": 2,
+   "2007": 2,
+   "2008": 4,
+   "2009": 0,
+   "2010": 1,
+   "2011": 2,
+   "2012": 0,
+   "2013": 0,
+   "2014": 0,
+   "2015": 0,
+   "2016": 2,
+   "2017": 1,
+   "2018": 1,
+   "2019": 0,
+   "2020": 0,
+   "2021": 0,
+   "2022": 4,
+   "2023": 0,
+   "2024": 0,
+   "2025": 1
+  },
+  "not_won_back_by_year": {
+   "2005": 1,
+   "2006": 2,
+   "2007": 0,
+   "2008": 3,
+   "2009": 1,
+   "2010": 2,
+   "2011": 1,
+   "2012": 0,
+   "2013": 3,
+   "2014": 2,
+   "2015": 1,
+   "2016": 1,
+   "2017": 0,
+   "2018": 3,
+   "2019": 1,
+   "2020": 2,
+   "2021": 2,
+   "2022": 6,
+   "2023": 1,
+   "2024": 1,
+   "2025": 0
+  },
+  "by_state": {
+   "equity_bear": {
+    "share_of_all_months": 0.06,
+    "share_of_won_back": 0.05,
+    "share_of_not_won_back": 0.18
+   },
+   "rates_rising": {
+    "share_of_all_months": 0.12,
+    "share_of_won_back": 0.25,
+    "share_of_not_won_back": 0.3
+   },
+   "high_vol": {
+    "share_of_all_months": 0.17,
+    "share_of_won_back": 0.35,
+    "share_of_not_won_back": 0.39
+   },
+   "stock_bond_corr_positive": {
+    "share_of_all_months": 0.2,
+    "share_of_won_back": 0.25,
+    "share_of_not_won_back": 0.24
+   },
+   "vol_spike": {
+    "share_of_all_months": 0.07,
+    "share_of_won_back": 0.05,
+    "share_of_not_won_back": 0.3
+   }
+  }
+ },
+ "P8": {
+  "overlap": {
+   "vol_spike": {
+    "won_back": {
+     "in_the_month": 0.4,
+     "at_the_rebalance": 0.05
+    },
+    "not_won_back": {
+     "in_the_month": 0.5,
+     "at_the_rebalance": 0.27
+    },
+    "all_months": {
+     "in_the_month": 0.32,
+     "at_the_rebalance": 0.07
+    }
+   },
+   "vix_curve_inverted": {
+    "won_back": {
+     "in_the_month": 0.5,
+     "at_the_rebalance": 0.15
+    },
+    "not_won_back": {
+     "in_the_month": 0.57,
+     "at_the_rebalance": 0.2
+    },
+    "all_months": {
+     "in_the_month": 0.34,
+     "at_the_rebalance": 0.08
+    }
+   },
+   "rv_stress": {
+    "won_back": {
+     "in_the_month": 0.15,
+     "at_the_rebalance": 0.15
+    },
+    "not_won_back": {
+     "in_the_month": 0.03,
+     "at_the_rebalance": 0.0
+    },
+    "all_months": {
+     "in_the_month": 0.05,
+     "at_the_rebalance": 0.03
+    }
+   }
+  },
+  "cut_with_idea_090_sizing": [
+   {
+    "month": "2006-03",
+    "cut": 0.004,
+    "cut_with_idea_090": -0.011
+   },
+   {
+    "month": "2006-06",
+    "cut": 0.033,
+    "cut_with_idea_090": 0.043
+   },
+   {
+    "month": "2007-06",
+    "cut": 0.063,
+    "cut_with_idea_090": -0.033
+   },
+   {
+    "month": "2007-12",
+    "cut": 0.04,
+    "cut_with_idea_090": 0.042
+   },
+   {
+    "month": "2008-02",
+    "cut": 0.022,
+    "cut_with_idea_090": 0.045
+   },
+   {
+    "month": "2008-06",
+    "cut": 0.015,
+    "cut_with_idea_090": 0.012
+   },
+   {
+    "month": "2008-07",
+    "cut": -0.046,
+    "cut_with_idea_090": -0.048
+   },
+   {
+    "month": "2008-11",
+    "cut": -0.011,
+    "cut_with_idea_090": -0.011
+   },
+   {
+    "month": "2010-12",
+    "cut": 0.038,
+    "cut_with_idea_090": 0.019
+   },
+   {
+    "month": "2011-08",
+    "cut": 0.166,
+    "cut_with_idea_090": 0.079
+   },
+   {
+    "month": "2011-11",
+    "cut": -0.035,
+    "cut_with_idea_090": 0.027
+   },
+   {
+    "month": "2016-09",
+    "cut": 0.018,
+    "cut_with_idea_090": 0.021
+   },
+   {
+    "month": "2016-12",
+    "cut": 0.019,
+    "cut_with_idea_090": 0.018
+   },
+   {
+    "month": "2017-03",
+    "cut": 0.015,
+    "cut_with_idea_090": 0.01
+   },
+   {
+    "month": "2018-12",
+    "cut": 0.006,
+    "cut_with_idea_090": -0.014
+   },
+   {
+    "month": "2022-02",
+    "cut": 0.083,
+    "cut_with_idea_090": 0.082
+   },
+   {
+    "month": "2022-05",
+    "cut": 0.062,
+    "cut_with_idea_090": 0.049
+   },
+   {
+    "month": "2022-07",
+    "cut": 0.055,
+    "cut_with_idea_090": 0.034
+   },
+   {
+    "month": "2022-10",
+    "cut": 0.041,
+    "cut_with_idea_090": 0.042
+   },
+   {
+    "month": "2025-04",
+    "cut": 0.139,
+    "cut_with_idea_090": 0.089
+   }
+  ]
+ }
+}

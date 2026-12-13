@@ -1061,17 +1061,24 @@ def saved_series(ctx) -> pd.DataFrame:
     return out
 
 
+def write_panels(ctx, data: Path) -> Dict[str, Any]:
+    """P1, P4 and P8, the size per rebalance, the forecasts and the month list, as files."""
+    data.mkdir(parents=True, exist_ok=True)
+    res = panels(ctx)
+    (data / "panels.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
+    saved_series(ctx).round(5).to_csv(data / "size.csv", index_label="rebalance")
+    both = pd.concat(
+        {"won back": ctx.f_won, "not won back": ctx.f_other}, names=["kind", "month"]
+    )
+    both.astype(float).round(5).to_csv(data / "forecasts.csv")
+    months(ctx).to_csv(data / "months.csv", index_label="month")
+    return res
+
+
 if __name__ == "__main__" and len(sys.argv) > 1:
-    c = build_context()
     if sys.argv[1] == "panels":
-        data = HERE / "data"
-        data.mkdir(exist_ok=True)
-        res = panels(c)
-        (data / "panels.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
-        saved_series(c).round(5).to_csv(data / "size.csv", index_label="rebalance")
-        both = pd.concat(
-            {"won back": c.f_won, "not won back": c.f_other}, names=["kind", "month"]
+        print(
+            json.dumps(
+                write_panels(build_context(), HERE / "data"), indent=1, default=str
+            )
         )
-        both.astype(float).round(5).to_csv(data / "forecasts.csv")
-        months(c).to_csv(data / "months.csv", index_label="month")
-        print(json.dumps(res, indent=1, default=str))

@@ -1,7 +1,7 @@
 # 2026-12-13: written by researcher ml-lit-basis (IDEA-091 EDA, theme base-book).
 """The baselines IDEA-091 would be judged against: the core without the rule, 60/40 and SPY. Not the idea's own curve.
 
-    PYTHONPATH=. python knowledge/studies/2026-12-13_eda_won_back_falls/baseline.py   # data/baseline.csv, baseline.json
+    PYTHONPATH=. python knowledge/studies/2026-12-13_eda_won_back_falls/baseline.py   # data/baseline.json, data/clean/baseline.csv
 
 * **core**: the five asset-class sleeves of the draft ``base_book_v1`` at a 2.1% volatility target, usual one-year window
   (``checks.Core``), weights fixed on the month's last close and held from the next session.
@@ -11,30 +11,24 @@
 All three pay 5 bp on what they trade (``base_book_v1``'s slippage); commissions are not counted. Returns are total returns;
 idle money of the core sits in the cash ETF. Data to 2025-09-30 (DX42). Two common scales are constant multiples of the
 return over cash, after the fact: 10% volatility a year, and a 10% deepest fall.
+
+Numbers are given on the prices as recorded and with untraded closes carried forward (``clean_prices.py``, added after the
+first run); the daily file and the charts use the second. ``matched`` is SPY held at the core's own beta, the rest in cash.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 from pathlib import Path
 from typing import Any, Dict
 
 import numpy as np
 import pandas as pd
+from clean_prices import CLEAN, context, load_checks
 
 HERE = Path(__file__).resolve().parent
 COST = 0.0005
 TRAIN_END = pd.Timestamp("2021-12-31")
-
-
-def checks() -> Any:
-    spec = importlib.util.spec_from_file_location("won_back_checks", HERE / "checks.py")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules["won_back_checks"] = mod
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def monthly_mix(
@@ -98,11 +92,11 @@ def stats(r: pd.Series, cash: pd.Series) -> Dict[str, float]:
     }
 
 
-def main() -> None:
-    m = checks()
-    ctx = m.build_context()
+STREAMS = ("core", "sixty_forty", "spy", "matched")
+
+
+def baselines(m: Any, ctx: Any) -> pd.DataFrame:
     rebal = ctx.weights.index
-    cash = m.cash_return(ctx)
     frame = pd.DataFrame(
         {
             "core": core_net(ctx),
@@ -110,28 +104,57 @@ def main() -> None:
             "spy": monthly_mix(ctx.ret, rebal[:1], {"SPY": 1.0}),
         }
     ).dropna()
-    frame["cash"] = cash.reindex(frame.index)
+    frame["cash"] = m.cash_return(ctx).reindex(frame.index)
     if frame["cash"].isna().any():
         raise ValueError("a day of the baselines has no T-bill rate")
+    over = frame.sub(frame["cash"], axis=0)
+    beta = float(over["core"].cov(over["spy"]) / over["spy"].var())
+    frame["matched"] = frame["cash"] + beta * over["spy"]
+    frame.attrs["beta"] = beta
+    return frame
+
+
+def summary(frame: pd.DataFrame) -> Dict[str, Any]:
     parts = {
         "all": frame,
         "to_2021": frame.loc[:TRAIN_END],
         "from_2022": frame.loc[frame.index > TRAIN_END],
     }
-    out = {
-        "made_on": "2026-12-13",
+    return {
         "from": str(frame.index[0].date()),
         "to": str(frame.index[-1].date()),
+        "beta_of_the_core": frame.attrs["beta"],
         "stats": {
-            p: {k: stats(f[k], f["cash"]) for k in ("core", "sixty_forty", "spy")}
-            for p, f in parts.items()
+            p: {k: stats(f[k], f["cash"]) for k in STREAMS} for p, f in parts.items()
         },
     }
-    data = HERE / "data"
-    data.mkdir(exist_ok=True)
-    frame.round(8).to_csv(data / "baseline.csv", index_label="date")
-    (data / "baseline.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps(out["stats"]["all"], indent=1))
+
+
+def main() -> None:
+    m = load_checks()
+    recorded, clean = baselines(m, m.build_context()), baselines(m, context(m))
+    out = {"made_on": "2026-12-13", "recorded": summary(recorded), **summary(clean)}
+    clean.round(8).to_csv(CLEAN / "baseline.csv", index_label="date")
+    (HERE / "data" / "baseline.json").write_text(json.dumps(out, indent=1) + "\n")
+    for name, x in (("recorded", out["recorded"]), ("clean", out)):
+        for p, part in x["stats"].items():
+            print(
+                name,
+                p,
+                {
+                    k: (
+                        round(v["sharpe"], 2),
+                        round(100 * v["over_cash_a_year"], 2),
+                        round(100 * v["volatility"], 2),
+                        round(100 * v["max_drawdown"], 2),
+                        round(v["at_10_drawdown"]["multiple"], 2),
+                        round(100 * v["at_10_drawdown"]["over_cash_a_year"], 2),
+                        round(100 * v["at_10_vol"]["max_drawdown"], 1),
+                    )
+                    for k, v in part.items()
+                },
+            )
+        print(name, "beta", round(x["beta_of_the_core"], 3))
 
 
 if __name__ == "__main__":

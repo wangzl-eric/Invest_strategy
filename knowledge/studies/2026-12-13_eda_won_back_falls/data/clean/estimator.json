@@ -1,0 +1,118 @@
+{
+ "false_price_day": "2014-12-04",
+ "weight_of_CPER_before_it": 0.0129,
+ "2014-12-31": {
+  "recorded": {
+   "pull": 0.5365,
+   "size_shrunk": 0.354,
+   "shy_shrunk": 0.1407,
+   "size_plain": 0.8051,
+   "shy_plain": 0.0075,
+   "size_own": 0.8228,
+   "shy_own": 0.0075
+  },
+  "clean": {
+   "pull": 0.0587,
+   "size_shrunk": 0.7514,
+   "shy_shrunk": 0.0324,
+   "size_plain": 0.8069,
+   "shy_plain": 0.0075,
+   "size_own": 0.8178,
+   "shy_own": 0.0075
+  }
+ },
+ "2020-02-28": {
+  "pull": 0.0443,
+  "size_shrunk": 0.7103,
+  "shy_shrunk": 0.032,
+  "size_plain": 0.7584,
+  "shy_plain": 0.0125,
+  "size_own": 0.7699,
+  "shy_own": 0.0125
+ },
+ "2020-03-31": {
+  "pull": 0.122,
+  "size_shrunk": 0.314,
+  "shy_shrunk": 0.0849,
+  "size_plain": 0.3497,
+  "shy_plain": 0.0155,
+  "size_own": 0.3721,
+  "shy_own": 0.0155
+ },
+ "rebalances_smaller_by_over_5pct": [
+  14,
+  "2014-12-31",
+  "2016-01-29"
+ ],
+ "average_size_lost_in_them": 0.444,
+ "pull_quantiles": {
+  "0.05": 0.02,
+  "0.5": 0.035,
+  "0.95": 0.077,
+  "1.0": 0.122
+ },
+ "mean_size": {
+  "shrunk": 0.538,
+  "plain": 0.574,
+  "own": 0.583
+ },
+ "errors_all_months": {
+  "quarter": {
+   "shrunk": {
+    "months": 239,
+    "mean_log_ratio": 0.096,
+    "mean_error": 0.324,
+    "closer_than_shrunk": 0.0
+   },
+   "plain": {
+    "months": 239,
+    "mean_log_ratio": 0.018,
+    "mean_error": 0.298,
+    "closer_than_shrunk": 0.56
+   },
+   "own": {
+    "months": 239,
+    "mean_log_ratio": -0.001,
+    "mean_error": 0.294,
+    "closer_than_shrunk": 0.63
+   }
+  },
+  "rest": {
+   "shrunk": {
+    "months": 229,
+    "mean_log_ratio": 0.014,
+    "mean_error": 0.374,
+    "closer_than_shrunk": 0.0
+   },
+   "plain": {
+    "months": 229,
+    "mean_log_ratio": -0.066,
+    "mean_error": 0.376,
+    "closer_than_shrunk": 0.45
+   },
+   "own": {
+    "months": 229,
+    "mean_log_ratio": -0.086,
+    "mean_error": 0.376,
+    "closer_than_shrunk": 0.48
+   }
+  }
+ },
+ "risk_share_by_the_plain_covariance": {
+  "aim": 0.2,
+  "mean": {
+   "equity": 0.22,
+   "rates": 0.143,
+   "inflation": 0.206,
+   "credit": 0.212,
+   "commodity": 0.22
+  },
+  "2020-03-31": {
+   "equity": 0.247,
+   "rates": 0.066,
+   "inflation": 0.208,
+   "credit": 0.24,
+   "commodity": 0.238
+  }
+ }
+}

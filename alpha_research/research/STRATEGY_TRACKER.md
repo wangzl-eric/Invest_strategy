@@ -2,6 +2,7 @@
 # 2026-12-13: RF-TEAM G125 (researcher ml-lit-basis, theme base-book, DX131) — literature behind each sleeve of base_book_v1: 21 new paper notes, 8 old ones corrected; equity, rates, credit, trend documented, inflation and commodity (as built) not, carry contested; the book stays novel; nothing run
 # 2026-12-13: RF-TEAM G114 (researcher ml-lit-basis, theme base-book) — episode review of the recorded base book's eleven worst stretches from saved stages (no new backtest): interactive page, two kinds of "everything falls"
 # 2026-12-13: RF-TEAM G101/G114 (researcher ml-lit-basis, theme base-book) — re-read charts with SPY, the book's costs on both benchmarks and one scale per chart; base_book_v1 proposal and gate note corrected; nothing run
+# 2026-12-13: RF-TEAM IDEA-091 (researcher ml-lit-basis, theme base-book) — EDA of "a won-back fall leaves the risk window": recommend close (closer forecast in 22 of 45 cases, 2 bp a year); one false copper close halves the core for 14 rebalances (ETF-KI-7)
 # 2026-12-12: RF-TEAM G101 (researcher ml-lit-basis, theme base-book, DX107) — base_book_v1 proposal, runner, draft manifest (not run); re-read of rp_trend_book_v1 vs 60/40; target-vol rule; owner note on a book-level gate rule
 # 2026-12-12: RF-TEAM G104 (researcher etf-pairs-rv, theme futures-premia-2) — IDEA-058 EDA, futures form: within-class skew looks positive in training (IC +0.037, t 2.97), lottery 'who' refuted, power 0.059 at the prior; recommend spec, screened once breadth reaches B_eq 10.49; lead decision narrow (wait for breadth)
 # 2026-12-12: RF-TEAM G102 (theme option-structure) — IDEA-088 card + EDA: the ES/OZB option chain as a stress read before spot and VIX; recommend close (no measure leads both in most falls; power 0.023); lead decision close
@@ -4431,6 +4432,18 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   alpha_research/research/pool/base_book_v1/manifest.yaml, alpha_research/backtests/runners/base_book.py,
   tests/unit/test_base_book_runner.py
 - Status: COMPLETE (G101 study and proposal; full unit suite 2691 passed). The review run has not been made: it waits for the owner's book-level gate rule and a slot from the lead.
+
+### 2026-12-13 — RF-TEAM IDEA-091: the EDA of "a won-back fall leaves the risk window": recommend close (researcher ml-lit-basis)
+- The plan was committed under G114 before any price was read. All 15 checks ran as planned, then again with untraded closes
+  carried forward (post hoc: one false CPER close sat in the window for 14 rebalances). Both runs say close.
+- Who and pressure hold (volume 1.3 to 1.6 times usual, 5.1 of six funds falling together). The trace does not: leaving the
+  month out gave the closer volatility forecast in 22 of 45 cases (20 of 39 as planned). Extra size worth 2.1 bp of the book a
+  year against the 5 bp line. March 2020 had won back 49%, so the rule would not have fired. Pass probability 0.07. No P7 look.
+- Observed, not tested: the false close makes the core 44% smaller on average from 2014-12-31 to 2016-01-29 through the
+  allocator's shrinkage, while the Sharpe hardly moves (0.29 against 0.27); the same shrinkage leaves Treasuries with 14% of
+  the risk instead of 20%. The data issue is open again as ETF-KI-7; no shared code was changed.
+- Files: knowledge/studies/2026-12-13_eda_won_back_falls/, knowledge/reports/IDEAS.md, docs/data/{ledger.jsonl, DATA_TRACKER.md}
+- Status: [COMPLETE] for the EDA; the lead decides on the card
 
 ### 2026-12-13 — RF-TEAM G114: cards IDEA-090 and IDEA-091 with EDA plans, nothing run
 - IDEA-090 sizes LQD, HYG, EMB and TIP on their own worst 63-session volatility so far; pass probability 0.110 at a judged

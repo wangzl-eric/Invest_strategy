@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
-| [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
+| [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_won_back_falls/eda.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [EDA: IDEA-061 hedging pressure across the CME commodity futures](2026-12-12_eda_hedging-pressure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_hedging-pressure/eda.md) | [IDEA-061](../reports/IDEAS.md#idea-061) |
 | [EDA: the option chain as a stress read before spot and VIX (IDEA-088)](2026-12-12_eda_option_structure/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_option_structure/eda.md) | [IDEA-088](../reports/IDEAS.md#idea-088) |
 | [EDA: the skewness premium within asset class on the CME futures roots (IDEA-058, futures form)](2026-12-12_eda_skew-premium/) | 2026-12-12 | complete | 2025-09-30 | [eda.md](2026-12-12_eda_skew-premium/eda.md) | [IDEA-058](../reports/IDEAS.md#idea-058) |
@@ -66,11 +66,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: a fall that is half won back stays out of the risk window (base book)
 
-`2026-12-13_eda_won_back_falls` · active · data to 2025-09-30
+`2026-12-13_eda_won_back_falls` · complete · data to 2025-09-30
 
 - **Question**: After a month in which the book fell and won back at least half, does its one-year risk window overstate the risk of the next quarter and year, so that the book stays too small (IDEA-091)?
-- **Verdict**: —
-- **Next step**: plan committed, nothing run; the lead assigns the EDA as its own goal. It can end in close or conditioner; a spec needs a measured pass probability of at least 0.10
+- **Verdict**: close — after a month that won back half of its fall, leaving it out of the one-year window gave the closer volatility forecast in 22 of 45 cases (20 of 39 in the run as planned); the extra size is worth 2 bp of the book a year against 5; the rule would not have fired in March 2020; power 0.07, no look run
+- **Next step**: the lead decides on eda.md section 8 (DX54); recommendation close. Separate from the card: mask untraded closes before the base book's first run (ETF-KI-7)
 
 | Input | From | Check |
 |---|---|---|

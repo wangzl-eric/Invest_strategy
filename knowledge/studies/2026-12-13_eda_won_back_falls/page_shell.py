@@ -37,12 +37,18 @@ def whole_dates(x: Any) -> str:
 
 
 def table(
-    head: Sequence[str], rows: Sequence[Sequence[Any]], bold: Sequence[int] = ()
+    head: Sequence[str],
+    rows: Sequence[Sequence[Any]],
+    bold: Sequence[int] = (),
+    words: bool = False,
 ) -> str:
+    """One table; `words` keeps every cell on the left, for a column that mixes numbers and phrases."""
     cells = "".join(f"<th>{h}</th>" for h in head)
     body = "".join(
         f"<tr{' class=sum' if i in bold else ''}>"
-        + "".join(f'<td class="{kind(c)}">{whole_dates(c)}</td>' for c in r)
+        + "".join(
+            f'<td class="{"" if words else kind(c)}">{whole_dates(c)}</td>' for c in r
+        )
         + "</tr>"
         for i, r in enumerate(rows)
     )
