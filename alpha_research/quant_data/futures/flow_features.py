@@ -635,16 +635,25 @@ def build(
 def read_table(
     roots: Optional[Sequence[str]] = None,
     *,
+    end: Optional[str | pd.Timestamp] = None,
     allow_thin: bool = False,
     settings: Optional[QuantDataSettings] = None,
 ) -> pd.DataFrame:
-    """Read the built tables of ``roots`` (default: every root that is not too thin)."""
+    """Read the built tables of ``roots`` (default: every root that is not too thin).
+
+    ``end``: last trade date to read. Later rows are filtered at the file, so a study of the
+    training period never holds one (DX136).
+    """
     wanted = [r for r in ROOTS if r not in THIN_ROOTS] if roots is None else list(roots)
     thin = [r for r in wanted if r in THIN_ROOTS]
     if thin and not allow_thin:
         raise ValueError(f"{thin}: too thin to use (see THIN_ROOTS); allow_thin=True")
     base = table_root(settings)
-    frames = [pd.read_parquet(base / f"root={r}" / "part-000.parquet") for r in wanted]
+    rows = None if end is None else [("date", "<=", pd.Timestamp(end))]
+    frames = [
+        pd.read_parquet(base / f"root={r}" / "part-000.parquet", filters=rows)
+        for r in wanted
+    ]
     return pd.concat(frames, ignore_index=True)
 
 

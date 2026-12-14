@@ -251,6 +251,19 @@ class TestTable:
         with pytest.raises(ValueError, match="too thin"):
             ff.read_table(["ES", "ZQ"])
 
+    def test_end_stops_the_reader_at_that_trade_date(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("DATA_LAKE_ROOT", str(tmp_path))
+        days = pd.bdate_range("2021-12-27", "2022-01-07")
+        for root in ("ES", "ZN"):
+            folder = ff.table_root() / f"root={root}"
+            folder.mkdir(parents=True)
+            rows = pd.DataFrame({"date": days, "root": root, "ofi": 0.1})
+            rows.to_parquet(folder / "part-000.parquet", index=False)
+        out = ff.read_table(["ES", "ZN"], end="2021-12-31")
+        assert out["date"].max() == pd.Timestamp("2021-12-31")
+        assert list(out["root"].value_counts()) == [5, 5]
+        assert len(ff.read_table(["ES"])) == len(days)
+
 
 def test_the_verifiers_loops_agree_with_the_builder():
     """``hand_day`` shares no code with the builder: both must give the same 17 numbers."""

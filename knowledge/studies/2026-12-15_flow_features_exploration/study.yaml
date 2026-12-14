@@ -1,0 +1,22 @@
+# 2026-12-15: created by researcher base-book-components (lead goal G136).
+id: 2026-12-15_flow_features_exploration
+date: 2026-12-15
+title: Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)
+question: Do daily buying and selling features from CME futures make the base book's trend score, or the VIX-curve alarm, more accurate up to 2021-12-31?
+status: active
+data_cutoff: 2021-12-31
+inputs:
+  - name: daily flow features of ES, ZN, GC, CL (front contract, from 1-minute bars)
+    dataset: features/futures/flow_daily/cme/1d
+    check: signed-off
+    note: WARN, 12 roots signed off by the owner 2026-12-14 (DX139); GC has features on 81% of the sample's rows, nothing filled in
+  - name: 20 ETF daily bars of the recorded book (total return, opens)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: plan.md
+ideas: []
+verdict: ""
+next_step: take the looks of the plan and write the page
