@@ -1,0 +1,272 @@
+{
+ "labels": {
+  "sessions": 3408,
+  "squeeze_days": 30,
+  "share_of_squeeze_days": 0.0088,
+  "squeezes": 4,
+  "separate_ten_session_windows_with_a_squeeze_day": 7,
+  "shape_of_each": [
+   {
+    "days": 18,
+    "span": 31,
+    "rows_in_time": 26
+   },
+   {
+    "days": 1,
+    "span": 1,
+    "rows_in_time": 4
+   },
+   {
+    "days": 2,
+    "span": 2,
+    "rows_in_time": 6
+   },
+   {
+    "days": 9,
+    "span": 9,
+    "rows_in_time": 12
+   }
+  ],
+  "squeeze_days_by_year": {
+   "2008": 18,
+   "2014": 1,
+   "2018": 2,
+   "2020": 9
+  },
+  "by_block": [
+   {
+    "from": "2008-06-06",
+    "to": "2010-05-28",
+    "sessions": 499,
+    "squeeze_days": 18,
+    "squeezes": 1
+   },
+   {
+    "from": "2010-06-01",
+    "to": "2012-05-31",
+    "sessions": 506,
+    "squeeze_days": 0,
+    "squeezes": 0
+   },
+   {
+    "from": "2012-06-01",
+    "to": "2014-05-30",
+    "sessions": 501,
+    "squeeze_days": 0,
+    "squeezes": 0
+   },
+   {
+    "from": "2014-06-02",
+    "to": "2016-05-31",
+    "sessions": 504,
+    "squeeze_days": 1,
+    "squeezes": 1
+   },
+   {
+    "from": "2016-06-01",
+    "to": "2018-05-31",
+    "sessions": 504,
+    "squeeze_days": 2,
+    "squeezes": 1
+   },
+   {
+    "from": "2018-06-01",
+    "to": "2020-05-29",
+    "sessions": 502,
+    "squeeze_days": 9,
+    "squeezes": 1
+   },
+   {
+    "from": "2020-06-01",
+    "to": "2021-12-16",
+    "sessions": 392,
+    "squeeze_days": 0,
+    "squeezes": 0
+   }
+  ]
+ },
+ "inputs": {
+  "alone": {
+   "vix_curve": {
+    "missing": 0,
+    "autocorrelation_1": 0.908,
+    "share_of_unchanged_days": 0.0,
+    "lowest_year": "2017 0.16",
+    "highest_year": "2008 0.67",
+    "share_of_variance_between_years": 0.217
+   },
+   "dollar": {
+    "missing": 0,
+    "autocorrelation_1": 0.891,
+    "share_of_unchanged_days": 0.001,
+    "lowest_year": "2017 0.41",
+    "highest_year": "2008 0.66",
+    "share_of_variance_between_years": 0.055
+   },
+   "bills": {
+    "missing": 0,
+    "autocorrelation_1": 0.768,
+    "share_of_unchanged_days": 0.0,
+    "lowest_year": "2018 0.41",
+    "highest_year": "2019 0.54",
+    "share_of_variance_between_years": 0.028
+   },
+   "baa": {
+    "missing": 0,
+    "autocorrelation_1": 0.931,
+    "share_of_unchanged_days": 0.002,
+    "lowest_year": "2009 0.31",
+    "highest_year": "2008 0.71",
+    "share_of_variance_between_years": 0.088
+   },
+   "credit_funds": {
+    "missing": 0,
+    "autocorrelation_1": 0.88,
+    "share_of_unchanged_days": 0.002,
+    "lowest_year": "2009 0.37",
+    "highest_year": "2008 0.67",
+    "share_of_variance_between_years": 0.054
+   },
+   "impact": {
+    "missing": 0,
+    "autocorrelation_1": 0.949,
+    "share_of_unchanged_days": 0.0,
+    "lowest_year": "2009 0.35",
+    "highest_year": "2013 0.60",
+    "share_of_variance_between_years": 0.113
+   },
+   "range_spread": {
+    "missing": 0,
+    "autocorrelation_1": 0.937,
+    "share_of_unchanged_days": 0.0,
+    "lowest_year": "2009 0.37",
+    "highest_year": "2008 0.60",
+    "share_of_variance_between_years": 0.106
+   },
+   "volume": {
+    "missing": 0,
+    "autocorrelation_1": 0.967,
+    "share_of_unchanged_days": 0.0,
+    "lowest_year": "2013 0.35",
+    "highest_year": "2008 0.55",
+    "share_of_variance_between_years": 0.078
+   },
+   "breadth": {
+    "missing": 0,
+    "autocorrelation_1": 0.83,
+    "share_of_unchanged_days": 0.0,
+    "lowest_year": "2020 0.42",
+    "highest_year": "2008 0.61",
+    "share_of_variance_between_years": 0.064
+   },
+   "failed_hedges": {
+    "missing": 0,
+    "autocorrelation_1": 0.97,
+    "share_of_unchanged_days": 0.001,
+    "lowest_year": "2008 0.24",
+    "highest_year": "2021 0.68",
+    "share_of_variance_between_years": 0.17
+   },
+   "tips": {
+    "missing": 0,
+    "autocorrelation_1": 0.882,
+    "share_of_unchanged_days": 0.001,
+    "lowest_year": "2020 0.39",
+    "highest_year": "2008 0.67",
+    "share_of_variance_between_years": 0.065
+   },
+   "reserves": {
+    "missing": 0,
+    "autocorrelation_1": 0.99,
+    "share_of_unchanged_days": 0.683,
+    "lowest_year": "2018 -0.06",
+    "highest_year": "2008 1.62",
+    "share_of_variance_between_years": 0.427
+   },
+   "size": {
+    "missing": 0,
+    "autocorrelation_1": 0.997,
+    "share_of_unchanged_days": 0.0,
+    "lowest_year": "2009 1.98",
+    "highest_year": "2012 5.70",
+    "share_of_variance_between_years": 0.467
+   },
+   "yield_jump": {
+    "missing": 0,
+    "autocorrelation_1": 0.95,
+    "share_of_unchanged_days": 0.006,
+    "lowest_year": "2008 -0.54",
+    "highest_year": "2013 0.48",
+    "share_of_variance_between_years": 0.09
+   },
+   "stock_bond": {
+    "missing": 0,
+    "autocorrelation_1": 0.994,
+    "share_of_unchanged_days": 0.0,
+    "lowest_year": "2012 -0.61",
+    "highest_year": "2021 -0.02",
+    "share_of_variance_between_years": 0.396
+   }
+  },
+  "closest_pairs": [
+   "baa and credit_funds +0.57",
+   "dollar and breadth +0.56",
+   "failed_hedges and yield_jump +0.55",
+   "breadth and tips +0.49",
+   "credit_funds and breadth +0.48",
+   "dollar and credit_funds +0.47",
+   "failed_hedges and stock_bond +0.44",
+   "baa and yield_jump -0.39"
+  ],
+  "share_of_variance_first_three_factors": [
+   0.204,
+   0.147,
+   0.085
+  ],
+  "independent_directions": 9.8
+ },
+ "power": {
+  "luck_0.03": {
+   "needed_for_p_0.10": 2,
+   "chance_at_40pct": 0.525,
+   "chance_at_60pct": 0.821
+  },
+  "luck_0.10": {
+   "needed_for_p_0.10": 2,
+   "chance_at_40pct": 0.525,
+   "chance_at_60pct": 0.821
+  },
+  "luck_0.15": {
+   "needed_for_p_0.10": 3,
+   "chance_at_40pct": 0.179,
+   "chance_at_60pct": 0.475
+  },
+  "luck_0.20": {
+   "needed_for_p_0.10": 3,
+   "chance_at_40pct": 0.179,
+   "chance_at_60pct": 0.475
+  }
+ },
+ "no_model_references": {
+  "vix": {
+   "alarms": 31.0,
+   "a_year": 2.285,
+   "median_sessions": 10.0,
+   "share_out": 0.145
+  },
+  "pair": {
+   "alarms": 28.0,
+   "a_year": 2.064,
+   "median_sessions": 13.0,
+   "share_out": 0.12
+  },
+  "five": {
+   "alarms": 4.0,
+   "a_year": 0.295,
+   "median_sessions": 14.5,
+   "share_out": 0.021
+  }
+ },
+ "ripe_sessions": 73,
+ "ripe_spells": 25
+}

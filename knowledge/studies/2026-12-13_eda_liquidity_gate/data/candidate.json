@@ -1,0 +1,128 @@
+{
+ "name": "pair_new_low_credit_to_treasuries_20",
+ "status": "missed the line written before the run; not for the holdout",
+ "alarm": "VIX >= VIX3M and dollar reading >= 0.80; on at the first 21-session low of the mix within 10 sessions; 20 sessions",
+ "action": "sell LQD, HYG, EMB; buy IEF of the same 63-session volatility",
+ "costs": "measured ETF cost with a 2 bp floor, shown at 1x and 3x; next open",
+ "alarms": [
+  {
+   "on": "2008-08-06",
+   "back": "2008-09-04",
+   "bought_IEF": 0.468,
+   "sold": 1.057,
+   "paid_pct_of_mix": 0.25
+  },
+  {
+   "on": "2008-09-10",
+   "back": "2008-10-08",
+   "bought_IEF": 0.593,
+   "sold": 1.289,
+   "paid_pct_of_mix": 8.71
+  },
+  {
+   "on": "2008-10-09",
+   "back": "2008-11-06",
+   "bought_IEF": 0.415,
+   "sold": 0.21,
+   "paid_pct_of_mix": -0.5
+  },
+  {
+   "on": "2009-01-21",
+   "back": "2009-02-19",
+   "bought_IEF": 0.339,
+   "sold": 0.225,
+   "paid_pct_of_mix": 0.26
+  },
+  {
+   "on": "2009-02-20",
+   "back": "2009-03-20",
+   "bought_IEF": 0.33,
+   "sold": 0.246,
+   "paid_pct_of_mix": 0.9
+  },
+  {
+   "on": "2010-02-04",
+   "back": "2010-03-05",
+   "bought_IEF": 0.517,
+   "sold": 0.872,
+   "paid_pct_of_mix": -3.02
+  },
+  {
+   "on": "2010-05-07",
+   "back": "2010-06-07",
+   "bought_IEF": 0.581,
+   "sold": 0.523,
+   "paid_pct_of_mix": 1.96
+  },
+  {
+   "on": "2010-12-10",
+   "back": "2011-01-10",
+   "bought_IEF": 0.321,
+   "sold": 0.537,
+   "paid_pct_of_mix": -0.4
+  },
+  {
+   "on": "2011-08-08",
+   "back": "2011-09-06",
+   "bought_IEF": 0.468,
+   "sold": 0.708,
+   "paid_pct_of_mix": -0.57
+  },
+  {
+   "on": "2011-09-23",
+   "back": "2011-10-21",
+   "bought_IEF": 0.341,
+   "sold": 0.467,
+   "paid_pct_of_mix": -1.91
+  },
+  {
+   "on": "2013-06-21",
+   "back": "2013-07-22",
+   "bought_IEF": 0.437,
+   "sold": 0.42,
+   "paid_pct_of_mix": -1.42
+  },
+  {
+   "on": "2014-12-15",
+   "back": "2015-01-14",
+   "bought_IEF": 0.653,
+   "sold": 0.833,
+   "paid_pct_of_mix": -2.32
+  },
+  {
+   "on": "2015-07-09",
+   "back": "2015-08-06",
+   "bought_IEF": 0.454,
+   "sold": 0.825,
+   "paid_pct_of_mix": 1.15
+  },
+  {
+   "on": "2016-01-08",
+   "back": "2016-02-08",
+   "bought_IEF": 0.623,
+   "sold": 0.783,
+   "paid_pct_of_mix": 3.33
+  },
+  {
+   "on": "2018-02-09",
+   "back": "2018-03-12",
+   "bought_IEF": 0.769,
+   "sold": 0.858,
+   "paid_pct_of_mix": -0.31
+  },
+  {
+   "on": "2018-10-29",
+   "back": "2018-11-27",
+   "bought_IEF": 0.882,
+   "sold": 1.024,
+   "paid_pct_of_mix": 1.04
+  },
+  {
+   "on": "2020-02-27",
+   "back": "2020-03-26",
+   "bought_IEF": 0.669,
+   "sold": 1.068,
+   "paid_pct_of_mix": 6.74
+  }
+ ]
+}
