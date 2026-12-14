@@ -98,6 +98,10 @@ def luck(x: float) -> str:
     return "不到 1%" if x < 0.01 else f"{100 * x:.0f}%"
 
 
+def small(x: float) -> str:
+    return "不到 0.01%" if x < 0.01 else f"{n(x)}%"
+
+
 def span(a: float, b: float, d: int = 1, unit: str = "") -> str:
     return f"{s(a, d)} 到 {s(b, d)}{unit}"
 
@@ -767,6 +771,19 @@ def log_row(x: dict) -> list[str]:
     elif run.startswith("table (d)"):
         what = ["表 21：方向还是大小", "方向 / 大小 / 拿掉自己过去的波动之后的大小", f"{count} 个交易日，九只基金"]
         text = each(lambda y: " / ".join(s(z, 3) for z in y))
+    elif run == "count, SPY fall days since 1993":
+        what = ["数一数：SPY 的急跌", "同样的急跌日规则，往前数到 1993 年；只数次数，不看之后的涨跌", "SPY，1993 到 2021 年"]
+        text = "；".join(
+            f"{k.replace('-', ' 到 ')} 年 {d} 天，{m} 次" for k, (d, m) in v.items()
+        )
+    elif run == "table (b), how good a stop has to be":
+        what = ["第三天止损要多准才划算", "拿同样的日子粗算，来回成本 0.10%；看完账本之后加的", f"{count} 个急跌日，五只股票基金"]
+        text = "；".join(
+            {"all": "全部", "no_2020": "去掉 2020"}[k]
+            + "，每个急跌日省 "
+            + "，".join(f"{100 * float(a):.0f}% 时 {small(y)}" for a, y in part.items())
+            for k, part in v.items()
+        )
     elif run.startswith(("table (b)", "check, the stop")):
         own = {"own": "自己的价格", "flow": "压力特征", "both": "两套一起"}
         again = run.startswith("check")
@@ -862,6 +879,11 @@ def main() -> None:
     assert ahead < 0.4 and all(1 <= late[k] <= 5 for k in NAME), late
     assert min(around["spy"][zero + 1 :]) > around["spy"][zero]
     after, copy, stop = tabs["after_a_fall"], tabs["copy"], tabs["stop"]
+    bar, calm = stop["bar"]["all"], stop["bar"]["no_2020"]
+    many, few = (tabs["spy_falls"][k] for k in ("1993-2021", "2011-2021"))
+    own_out = stop["sets"]["own"]["year_left_out"]
+    assert round(own_out, 2) == 0.56 and bar["areas"]["0.56"]["pays"] < 0.01
+    assert many["area_seen"] < 0.65 < few["area_seen"]
     size = tabs["size_or_sign"]["features"]
     assert size["rvjump"]["size_left"]["luck"] == 0 and all(
         size[k]["size_left"]["luck"] > 0.05 for k in NAME if k != "rvjump"
@@ -899,7 +921,7 @@ def main() -> None:
         f"<b>门控更准：没有信息。</b>最强的相关是 {s(gate['features']['sell5']['mean'])}，{100 * gate['luck']:.0f}% 的错位能做到（图 10）。同样动 {line['exits']} 次，没有一个特征比现在的 1.10 线多抓到真警报，最多都是 {line['true']} 次（表 14）。",
         f"<b>更快回来：不清楚，只有“避险”碰到线边。</b>平均相关 {s(flight['mean'])}，运气 {100 * back['luck']:.2f}%，事先定的线是 2.5%；方向和我事先写的相反（图 8）。放进账本没有变好：每年 {s(vol('return_oy|trend'), 1)} 个百分点，95% 区间 {span(vol('return_oy|trend', 1), vol('return_oy|trend', 2))}（表 18）。",
         f"<b>为什么：特征和下跌同一天亮，不提前。</b>SPY 的 {around['falls']} 次急跌，第一天之前六个特征平均都在 0 附近，第一天之后 1 到 5 天才最高，那时 SPY 已经跌完 {n(-around['spy'][zero], 1)}%（图 2、图 3）。",
-        f"<b>顺带看清了一件事：急跌第三天一律卖出，在这本账上是亏的。</b>同样 10% 波动，每年少赚 {n(-vol('every_fall|trend'), 1)} 个百分点（区间 {span(vol('every_fall|trend', 1), vol('every_fall|trend', 2))}）。按原始仓位加起来，五次大跌里省了 {n(got['every_fall'][0], 1)} 个百分点，其余的日子少赚 {n(-got['every_fall'][1], 1)} 个（表 19）。急跌日之后十天，SPY 平均还涨 {n(after['SPY']['mean'], 1)}%，和平常的日子一样。这是主人那个“股票多拿一点，加止损”的想法（卡片 IDEA-095）要先过的一关。",
+        f"<b>顺带看清了一件事：急跌第三天一律卖出，在这本账上是亏的。</b>同样 10% 波动，每年少赚 {n(-vol('every_fall|trend'), 1)} 个百分点（区间 {span(vol('every_fall|trend', 1), vol('every_fall|trend', 2))}）。按原始仓位加起来，五次大跌里省了 {n(got['every_fall'][0], 1)} 个百分点，其余的日子少赚 {n(-got['every_fall'][1], 1)} 个（表 19）。急跌日之后十天，SPY 平均还涨 {n(after['SPY']['mean'], 1)}%，和平常的日子一样。所以止损要会挑：随便拿一个会继续跌的急跌日和一个不会的，读数要有 70% 左右的机会分对，才省得出像样的钱（每个急跌日 {n(bar['areas']['0.70']['pays'])}%）；只看价格自己，现在是 {100 * own_out:.0f}%，抛硬币是 50%。这是主人那个“股票多拿一点，加止损”的想法（卡片 IDEA-095）要先过的一关。",
     ]
     origin = table(
         ["数字", "性质", "哪天跑的", "数据到"],
@@ -1049,7 +1071,7 @@ def main() -> None:
                 f"底仓股票太少。自己的价格在没见过的年份有一点点信息（{100 * stop['sets']['own']['year_left_out']:.0f}% 对 50%）；SPY 从 1993 年就有，多出 18 年的急跌",
                 f"急跌日一律卖，每年 {s(vol('every_fall|trend'), 1)} 个百分点。止损要先胜过“按波动调仓位”，多半胜不过",
                 "多拿股票本身是风险溢价，不靠预测；止损胜过按波动调仓：约 10%",
-                "EDA 的名额。数据都在湖里",
+                f"EDA 的名额，数据都在湖里。样本够：SPY 从 1993 年有 {many['falls']} 次分开的急跌（2011 年以来 {few['falls']} 次），{100 * many['area_seen']:.0f}% 就能和抛硬币分开，而低于 65% 的读数本来就不值钱",
             ],
             [
                 "<b>2. 把时差缩短一天</b>",
@@ -1209,6 +1231,18 @@ def main() -> None:
         "STOPOWN": f"{100 * stop['sets']['own']['year_left_out']:.0f}%",
         "STOPFLOW": f"{100 * stop['sets']['flow']['year_left_out']:.0f}%",
         "STOPBOTH": f"{100 * stop['sets']['both']['year_left_out']:.0f}%",
+        "BAR_L": n(bar["loss"], 1),
+        "BAR_G": n(bar["gain"], 1),
+        "BAR_X": n(bar["right_to_wrong"], 1),
+        "BAR_X0": n(calm["right_to_wrong"], 1),
+        **{
+            f"BAR{a[-2:]}": small(bar["areas"][a]["pays"])
+            for a in ("0.56", "0.65", "0.70")
+        },
+        "BAR70_0": n(calm["areas"]["0.70"]["pays"]),
+        "BARALL": n(bar["areas"]["1.00"]["pays"], 1),
+        "FALLS93": many["falls"],
+        "SEEN93": f"{100 * many['area_seen']:.0f}%",
         "T_SIZE": size_t,
         "RV_LEFT": s(size["rvjump"]["size_left"]["corr"], 3),
         "SIZEW": tabs["size_or_sign"]["worlds"],

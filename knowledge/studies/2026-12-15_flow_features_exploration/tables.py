@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import rankdata
+from scipy.stats import norm, rankdata
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("g136_looks", HERE / "looks.py")
@@ -28,6 +28,7 @@ spec.loader.exec_module(lk)
 fl = lk.fl
 OUT = HERE / "results"
 OWN = ["last day", "day before", "days 3 to 5", "volatility jump", "below 63-day high"]
+AREAS, ROUND_TRIP = [0.56, 0.60, 0.65, 0.70, 0.75, 0.80, 1.0], 0.10
 EXAMPLES = ["2011-08-05", "2017-06-15", "2018-02-05", "2020-02-28"]
 
 
@@ -150,6 +151,70 @@ def own_terms(s, c) -> np.ndarray:
     return np.column_stack([[x.at[d, f] for d, f in zip(at, c.fund)] for x in cols])
 
 
+def what_it_takes(pct: np.ndarray, cost: float = ROUND_TRIP) -> dict:
+    """What a stop saves per fall day, in percent, if its reading orders ``AREAS`` of the pairs rightly.
+
+    Arithmetic, not a model: the readings of the days that go on to lose and of the others are two equal bell curves, the
+    stop sells above the line that pays best, and a sale costs ``cost`` for the round trip.
+    """
+    lost = float((pct < 0).mean())
+    loss, gain = -pct[pct < 0].mean(), pct[pct >= 0].mean()
+    line = np.linspace(-4, 5, 1801)
+    res = {}
+    for a in AREAS:
+        if a == 1:
+            right, wrong = np.ones(1), np.zeros(1)
+        else:
+            right = norm.cdf(np.sqrt(2) * norm.ppf(a) - line)
+            wrong = norm.sf(line)
+        pays = right * lost * (loss - cost) - wrong * (1 - lost) * (gain + cost)
+        i = int(pays.argmax())
+        res[f"{a:.2f}"] = {
+            "pays": float(max(pays[i], 0)),
+            "sold": float(right[i] * lost + wrong[i] * (1 - lost)),
+        }
+    return {
+        "lost": lost,
+        "loss": float(loss),
+        "gain": float(gain),
+        "sell_all": float(-pct.mean() - cost),
+        "right_to_wrong": float((1 - lost) * (gain + cost) / (lost * (loss - cost))),
+        "areas": res,
+    }
+
+
+def area_seen(falls: int, lost: float) -> float:
+    """The smallest share of rightly ordered pairs that ``falls`` separate falls tell from a coin four times in five
+    (one-sided 5%), one case a fall."""
+    bad = falls * lost
+    spread = np.sqrt((falls + 1) / (12 * bad * (falls - bad)))
+    return float(0.5 + (norm.ppf(0.95) + norm.ppf(0.80)) * spread)
+
+
+def falls_of_spy(s, lost: float) -> dict:
+    """SPY's fall days and separate falls since 1993, by the rule of the looks. A count: no return after a fall is read."""
+    from alpha_research.quant_data import research
+
+    bars = research.load(
+        "etf_bars", ["SPY"], "1993-01-01", research_clock=str(s.bench.CLOCK.date())
+    )
+    on = fl.fall_days(research.wide(bars, "tr_index")[["SPY"]])[0]["SPY"]
+    count = {}
+    for a, b in ((1993, 2010), (2011, 2021), (1993, 2021)):
+        x = on.loc[str(a) : str(b)].to_numpy()
+        count[f"{a}-{b}"] = [int(x.sum()), fl.separate(np.flatnonzero(x))]
+    lk.record(
+        "count, SPY fall days since 1993",
+        "the same fall-day rule on the whole ETF history (for card IDEA-095; a count, no return after a fall is read)",
+        "SPY 1993-2021",
+        count,
+    )
+    return {
+        k: {"days": d, "falls": n, "area_seen": area_seen(n, lost)}
+        for k, (d, n) in count.items()
+    }
+
+
 def the_stop(s, step: int = 25) -> dict:
     """On the stock funds' fall days: will the next ten sessions lose money?"""
     c = lk.fall_cases(s)
@@ -188,8 +253,23 @@ def the_stop(s, step: int = 25) -> dict:
             for k, v in res.items()
         },
     )
+    bar = {
+        "all": what_it_takes(c.pct),
+        "no_2020": what_it_takes(c.pct[c.days[c.at].year != 2020]),
+    }
+    lk.record(
+        "table (b), how good a stop has to be",
+        "arithmetic on the same days: what a stop saves per fall day at a given share of rightly ordered pairs, 0.10% a round"
+        " trip (added after the bench was read)",
+        f"{len(c.at)} fall days of five stock funds",
+        {
+            k: {a: round(y["pays"], 3) for a, y in v["areas"].items()}
+            for k, v in bar.items()
+        },
+    )
     falls = sum(fl.separate(c.at[c.fund == f]) for f in np.unique(c.fund))
     return {
+        "bar": bar,
         "cases": len(c.at),
         "falls": falls,
         "lost_share": float((c.pct < 0).mean()),
@@ -408,6 +488,7 @@ def main() -> None:
     )
     res["size_or_sign"] = size_or_sign(s)
     res["stop"] = the_stop(s)
+    res["spy_falls"] = falls_of_spy(s, res["stop"]["lost_share"])
     (OUT / "tables.json").write_text(json.dumps(lk.clean(res), indent=1) + "\n")
 
 

@@ -200,6 +200,33 @@ def test_the_stop_is_scored_on_pairs_of_one_year_only():
     assert tables.auc_in_years(moved, bad, year) == pytest.approx(won / pairs)
 
 
+def test_what_a_stop_has_to_know():
+    tb = _load(HERE / "tables.py", "g136_tables")
+    pct = np.array([-4.0, -2.0, 3.0, 3.0, 3.0])
+    got = tb.what_it_takes(pct, cost=0.5)
+    assert got["lost"] == 0.4 and got["loss"] == 3.0 and got["gain"] == 3.0
+    assert got["sell_all"] == pytest.approx(-0.6 - 0.5)
+    # knowing every fall saves the loss less the cost, on the two days in five that lose
+    assert got["areas"]["1.00"] == {"pays": pytest.approx(0.4 * 2.5), "sold": 0.4}
+    # it must be right 0.6 * 3.5 / (0.4 * 2.5) times as often as wrong
+    assert got["right_to_wrong"] == pytest.approx(2.1)
+    pays = [v["pays"] for v in got["areas"].values()]
+    assert pays == sorted(pays) and 0 <= pays[0] < 0.01
+
+
+def test_more_falls_show_a_smaller_edge():
+    tb = _load(HERE / "tables.py", "g136_tables")
+    few, more = tb.area_seen(61, 0.36), tb.area_seen(165, 0.36)
+    assert 0.5 < more < few < 1
+    # drawn by chance alone, the share of rightly ordered pairs passes the 5% line one time in twenty
+    rng, at = np.random.default_rng(0), int(0.36 * 165)
+    line = 0.5 + (more - 0.5) * 1.6449 / (1.6449 + 0.8416)
+    year = np.zeros(165, int)
+    bad = np.arange(165) < at
+    luck = [tb.auc_in_years(rng.random(165), bad, year) > line for _ in range(2000)]
+    assert np.mean(luck) == pytest.approx(0.05, abs=0.015)
+
+
 def test_the_study_stays_in_the_training_period():
     log = HERE / "sandbox_log.jsonl"
     if not log.exists():
