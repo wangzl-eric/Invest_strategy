@@ -423,6 +423,9 @@ def nights_table(e: dict) -> str:
     rows = []
     for k, v in label.items():
         x = e["cases"][k]
+        if x["days"] < 63:  # under three months of days: no yearly number
+            rows.append([v, f"{x['days']:,}", "天数太少", "天数太少", "—"])
+            continue
         rows.append([v, f"{x['days']:,}", *[f"{s(100 * x[c]['mean'], 1)}%（t {n(x[c]['t'], 1)}）" for c in ("night", "day")], f"{n(100 * x['night']['vol'], 0)}% / {n(100 * x['day']['vol'], 0)}%"])  # fmt: skip
     return table(["前一天收盘已知的状态", "天数", "夜里（前一天收盘到开盘）", "白天（开盘到收盘）", "波动：夜里 / 白天"], rows)
 
@@ -444,7 +447,7 @@ def uso_table(u: dict) -> str:
             "任意一天之后",
             "减去同一年的平均",
             "亏钱的比例：之后 / 任意一天",
-            "把日期错开也有这么极端",
+            "日期随便错开，也会顺着走这么多的比例",
         ],
         rows,
     )
@@ -790,7 +793,7 @@ def main() -> None:
     all10, up10 = uso[("fall", 10, "2007-2021")], uso[("rise", 10, "2007-2021")]
     uso_text = (
         f"昨天看到的“原油急跌之后还会跌”，在昨天没看过的 2007 到 2010 年也在：十天平均 {s(100 * a['after'], 1)}%，和 2011 到 2021 年的 {s(100 * b_['after'], 1)}% 差不多；减去同一年的平均，还剩 {s(100 * all10['over_same_year'], 1)}%。"
-        f"<b>但急涨之后也一样弱</b>（减去同一年的平均 {s(100 * up10['over_same_year'], 1)}%）。所以更像“原油一动荡，之后十天 USO 就弱”，不是“跌了还会跌”。"
+        f"<b>但急涨之后也一样弱</b>（十天平均 {s(100 * up10['after'], 1)}%，随便错开日期，{100 * up10['shifted_worlds_as_far']:.0f}% 的时候都比这高；减去同一年的平均 {s(100 * up10['over_same_year'], 1)}%）。所以更像“原油一动荡，之后十天 USO 就弱”，不是“跌了还会跌”。"
         f"它用的是 USO 自己的价格，不是期货表；书里 USO 平均只有 {pc(cand['weights_by_etf']['USO'])}；十五年才 {all10['separate']} 次。不写卡片，记在这里。"
     )
     assert up10["over_same_year"] < 0 and all10["over_same_year"] < 0
