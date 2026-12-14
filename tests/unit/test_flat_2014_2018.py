@@ -59,7 +59,7 @@ def test_classes_and_steps_both_add_up_to_the_gap(saved):
 
 
 def test_spells_split_a_score_at_each_change_of_state():
-    d = pd.date_range("2010-01-31", periods=6, freq="ME")
+    d = pd.date_range("2010-01-31", periods=6, freq=pd.offsets.MonthEnd())
     s = pd.DataFrame({"X": [0.0, 0.0, 0.4, 0.9, 0.0, 0.2]}, index=d)
     live = pd.DataFrame({"X": [False, True, True, True, True, True]}, index=d)
     assert split.spells_of(s, live) == [
