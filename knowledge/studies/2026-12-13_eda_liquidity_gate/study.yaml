@@ -1,0 +1,37 @@
+# 2026-12-13: created by researcher etf-pairs-rv (goal G131, theme liquidity-gate) with the plan, before any data run.
+id: 2026-12-13_eda_liquidity_gate
+date: 2026-12-13
+title: "EDA: the whole base book steps out when everyone needs dollars at once"
+question: "Do several signs of a run for dollars, read together, see a squeeze in time, and can the unseen years tell that from luck?"
+status: complete
+kind: eda
+card: IDEA-093
+data_cutoff: 2025-09-30
+inputs:
+  - name: US ETF daily bars (the 17 ETFs of the mix)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+    note: WARN, signed off 2026-11-18
+  - name: VIX, VIX3M, broad dollar, Baa spread, fed funds, bills, yields, real yield, breakeven, bank reserves
+    dataset: fred/macro/global/native
+    check: signed-off
+    note: WARN, signed off 2026-12-01
+  - name: futures positions by type of trader
+    dataset: official/positions/cftc_cot/native
+    check: signed-off
+    note: WARN, signed off 2026-12-07
+  - name: long futures histories (S&P 500, Treasuries, gold, copper, crude oil, dollar index), read from 1993
+    dataset: pysystemtrade/futures_chain/pst/native
+    check: signed-off
+    note: WARN, signed off 2026-12-12
+  - name: CME currency futures, to check the dollar index
+    dataset: databento/futures_chain/cme_fx/1d
+    check: signed-off
+    note: WARN, signed off 2026-12-07
+  - name: saved stages of the recorded trend book (run d8cba4eb) and of the plain core (cond_thresh_disp_gate_track_a_rp)
+    source: saved stages of two recorded runs, re-read
+    check: spot-checked
+report: eda.md
+ideas: [IDEA-093]
+verdict: "close — after an alarm the book does not keep falling, whatever part of it is protected: outside autumn 2008 and March 2020 the average exit loses money under all three rules for the whole mix, each of its five classes and IDEA-089's four funds (21 of 21, after 3x cost; the owner's pair on the whole mix -1.49% an exit, 5 of 24 gained, 2.76% a year against 10.9% gained in a run); credit took 69% and 52% of the mix's loss in those two runs against 27% of its ordinary risk, TIP no more than its share; too few squeezes to prove any gate (4 from 2008 to 2021, 3.8 expected by accident; 3 from 2022 to 2025-09; pass probability of a final run 0.08, line 0.10); two looks spent (ledger 57 and 58: t -1.08 and -1.48), none for the comparison of scopes; the tree model failed its planted test (12 of 100, line 50)"
+next_step: "the lead decides on eda.md section 8 (DX54): recommendation close, no trial and no final run on these rules; next the EDA of IDEA-090 (size credit and TIPS by their volatility in a run) as its plan is written; the other choice is to keep the five signs as a warning light without a trading rule"

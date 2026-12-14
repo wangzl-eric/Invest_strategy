@@ -6,6 +6,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_liquidity_gate/eda.md) | [IDEA-093](../reports/IDEAS.md#idea-093) |
+| [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
 | [EDA: a fall that is half won back stays out of the risk window (base book)](2026-12-13_eda_won_back_falls/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_won_back_falls/eda_plan.md) | [IDEA-091](../reports/IDEAS.md#idea-091) |
 | [Futures returns were dated on the publication day, Friday's on Sunday](2026-12-13_futures_session_dates/) | 2026-12-13 | complete | 2025-09-30 | [README.md](2026-12-13_futures_session_dates/README.md) | — |
@@ -53,6 +55,37 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: the whole base book steps out when everyone needs dollars at once
+
+`2026-12-13_eda_liquidity_gate` · complete · data to 2025-09-30
+
+- **Question**: Do several signs of a run for dollars, read together, see a squeeze in time, and can the unseen years tell that from luck?
+- **Verdict**: close — after an alarm the book does not keep falling, whatever part of it is protected: outside autumn 2008 and March 2020 the average exit loses money under all three rules for the whole mix, each of its five classes and IDEA-089's four funds (21 of 21, after 3x cost; the owner's pair on the whole mix -1.49% an exit, 5 of 24 gained, 2.76% a year against 10.9% gained in a run); credit took 69% and 52% of the mix's loss in those two runs against 27% of its ordinary risk, TIP no more than its share; too few squeezes to prove any gate (4 from 2008 to 2021, 3.8 expected by accident; 3 from 2022 to 2025-09; pass probability of a final run 0.08, line 0.10); two looks spent (ledger 57 and 58: t -1.08 and -1.48), none for the comparison of scopes; the tree model failed its planted test (12 of 100, line 50)
+- **Next step**: the lead decides on eda.md section 8 (DX54): recommendation close, no trial and no final run on these rules; next the EDA of IDEA-090 (size credit and TIPS by their volatility in a run) as its plan is written; the other choice is to keep the five signs as a warning light without a trading rule
+
+| Input | From | Check |
+|---|---|---|
+| US ETF daily bars (the 17 ETFs of the mix) | lake `yfinance/bars/etf_us/1d` | signed-off — WARN, signed off 2026-11-18 |
+| VIX, VIX3M, broad dollar, Baa spread, fed funds, bills, yields, real yield, breakeven, bank reserves | lake `fred/macro/global/native` | signed-off — WARN, signed off 2026-12-01 |
+| futures positions by type of trader | lake `official/positions/cftc_cot/native` | signed-off — WARN, signed off 2026-12-07 |
+| long futures histories (S&P 500, Treasuries, gold, copper, crude oil, dollar index), read from 1993 | lake `pysystemtrade/futures_chain/pst/native` | signed-off — WARN, signed off 2026-12-12 |
+| CME currency futures, to check the dollar index | lake `databento/futures_chain/cme_fx/1d` | signed-off — WARN, signed off 2026-12-07 |
+| saved stages of the recorded trend book (run d8cba4eb) and of the plain core (cond_thresh_disp_gate_track_a_rp) | saved stages of two recorded runs, re-read | spot-checked |
+
+## EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)
+
+`2026-12-13_eda_stress_gate` · complete · data to 2025-09-30
+
+- **Question**: Does the VIX closing above the three-month VIX for two sessions come early enough, and rarely enough, to step out of LQD, HYG, EMB and TIP before a run for cash, outside March 2020 where the idea was found?
+- **Verdict**: close — right about March 2020 (stepping out gained 5.0%), but the other 33 alarms of 2008 to 2021 lost 0.32% each (SE 0.16%, 24 of 33 lost money): the four funds earn 2.35 bp a day while the gate is out against 2.11 while it is in; three looks spent (ledger 52 to 54: t 0.79, −0.07, 0.90); pass probability 0.108 at 22 crisis months
+- **Next step**: none: closed on the lead's decision (DX54, 2026-12-13, eda.md section 8), no trial and no second try at another threshold; card moved to graveyard; two directions left for later, not tested and with no card (a limit on the four funds' combined weight, one VIX hedge), are in the close memo (alpha_research/research/themes/stress-gate/close_memo.md)
+
+| Input | From | Check |
+|---|---|---|
+| yfinance ETF daily bars (LQD, HYG, EMB, TIP, TLT, GLD, SPY, IEF) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED VIXCLS, VXVCLS, DTB3 and the regime proxies' series (PIT) | lake `fred/macro/global/native` | signed-off |
+| base book run d8cba4eb (rp_trend_book_v1), saved stages (weights, net returns) | data/backtest_runs/d8cba4eb, recorded 2026-11-04, data to 2025-03-25 | spot-checked — a recorded review run read as saved, not a lake dataset; its net returns rebuild from the saved weights and prices (correlation 0.999) |
 
 ## EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)
 

@@ -1,0 +1,115 @@
+{
+ "leaks": {
+  "dates": 20,
+  "largest_difference": 0.0,
+  "labels_into_a_scored_block": 0
+ },
+ "summary": {
+  "linear_moved": {
+   "worlds": 100,
+   "auc_out_mean": 0.493,
+   "auc_out_se": 0.016,
+   "auc_out_5_95": [
+    0.18,
+    0.77
+   ],
+   "auc_in_mean": 0.756,
+   "better_than_luck": 1,
+   "caught_mean": 0.18,
+   "alarms_mean": 5.2,
+   "share_out_mean": 0.034
+  },
+  "linear_noise": {
+   "worlds": 100,
+   "auc_out_mean": 0.506,
+   "auc_out_se": 0.019,
+   "auc_out_5_95": [
+    0.2,
+    0.79
+   ],
+   "auc_in_mean": 0.762,
+   "better_than_luck": 2,
+   "caught_mean": 0.26,
+   "alarms_mean": 5.6,
+   "share_out_mean": 0.049
+  },
+  "linear_planted": {
+   "worlds": 100,
+   "auc_out_mean": 0.603,
+   "auc_out_se": 0.019,
+   "auc_out_5_95": [
+    0.28,
+    0.9
+   ],
+   "auc_in_mean": 0.811,
+   "better_than_luck": 19,
+   "caught_mean": 0.77,
+   "alarms_mean": 5.1,
+   "share_out_mean": 0.04
+  },
+  "trees_moved": {
+   "worlds": 100,
+   "auc_out_mean": 0.48,
+   "auc_out_se": 0.018,
+   "auc_out_5_95": [
+    0.19,
+    0.79
+   ],
+   "auc_in_mean": 0.944,
+   "better_than_luck": 8,
+   "caught_mean": 0.32,
+   "alarms_mean": 3.5,
+   "share_out_mean": 0.056
+  },
+  "trees_noise": {
+   "worlds": 100,
+   "auc_out_mean": 0.483,
+   "auc_out_se": 0.015,
+   "auc_out_5_95": [
+    0.26,
+    0.69
+   ],
+   "auc_in_mean": 0.952,
+   "better_than_luck": 3,
+   "caught_mean": 0.27,
+   "alarms_mean": 4.3,
+   "share_out_mean": 0.059
+  },
+  "trees_planted": {
+   "worlds": 100,
+   "auc_out_mean": 0.629,
+   "auc_out_se": 0.016,
+   "auc_out_5_95": [
+    0.34,
+    0.88
+   ],
+   "auc_in_mean": 0.96,
+   "better_than_luck": 12,
+   "caught_mean": 0.63,
+   "alarms_mean": 4.0,
+   "share_out_mean": 0.069
+  }
+ },
+ "verdicts": {
+  "leaks": true,
+  "noise": true,
+  "moved_auc": true,
+  "moved_hits": true,
+  "planted": false,
+  "all": false
+ },
+ "rows": 3408,
+ "squeeze_days": 30,
+ "squeezes": 4,
+ "squeezes_by_block": [
+  1,
+  0,
+  0,
+  1,
+  1,
+  1,
+  0
+ ],
+ "ripe_sessions": 73,
+ "sklearn": "1.9.1"
+}
