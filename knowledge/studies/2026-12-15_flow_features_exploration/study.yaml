@@ -3,7 +3,7 @@ id: 2026-12-15_flow_features_exploration
 date: 2026-12-15
 title: Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)
 question: Do daily buying and selling features from CME futures make the base book's trend score, or the VIX-curve alarm, more accurate up to 2021-12-31?
-status: active
+status: complete
 data_cutoff: 2021-12-31
 inputs:
   - name: daily flow features of ES, ZN, GC, CL (front contract, from 1-minute bars)
@@ -16,7 +16,14 @@ inputs:
   - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
     dataset: fred/macro/global/native
     check: signed-off
-report: plan.md
-ideas: []
-verdict: ""
-next_step: take the looks of the plan and write the page
+report: flow.html
+ideas: [IDEA-094, IDEA-095]
+verdict: >-
+  In sample, 2011 to 2021. The six buying-and-selling features do not make the book more accurate. Leaving faster in a fall: no
+  information (best of six 0.03, matched in 98.6% of shifted worlds). Returning faster: unclear, one feature (a move into
+  Treasuries) at 0.08, matched in 2.54% against a line of 2.5%, with the sign opposite to the plan and no gain in the book
+  (-0.1 points a year, 95% range -1.4 to +1.7). The alarm gate: no information (27%), and no feature catches more real alarms
+  than the 1.10 line. The features light up on the day of the fall and after it, not before. A stop on day three: selling
+  every time costs the book 2.2 points a year at 10% volatility; a reading would have to put about 70% of pairs in the right
+  order to save real money, and own returns reach 56% in a year left out.
+next_step: "no further look at these features; next is the EDA of IDEA-095: how much in stocks, then whether a stop on the fund's own returns (SPY from 1993) beats sizing by volatility; under 65% of pairs in a year left out the stop is dropped"

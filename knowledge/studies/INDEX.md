@@ -6,7 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
-| [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | active | 2021-12-31 | [plan.md](2026-12-15_flow_features_exploration/plan.md) | — |
+| [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [A linear model that tells false VIX-curve alarms from real ones (training period only)](2026-12-14_false_alarm_model/) | 2026-12-14 | complete | 2021-12-31 | [index.html](2026-12-14_false_alarm_model/report/index.html) | [IDEA-094](../reports/IDEAS.md#idea-094) |
 | [Why the base book was flat from 2014 to 2018 (attribution, training period only)](2026-12-14_flat_2014_2018/) | 2026-12-14 | complete | 2021-12-31 | [flat.html](2026-12-14_flat_2014_2018/flat.html) | — |
 | [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_liquidity_gate/eda.md) | [IDEA-093](../reports/IDEAS.md#idea-093), [IDEA-094](../reports/IDEAS.md#idea-094) |
@@ -62,11 +62,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)
 
-`2026-12-15_flow_features_exploration` · active · data to 2021-12-31
+`2026-12-15_flow_features_exploration` · complete · data to 2021-12-31
 
 - **Question**: Do daily buying and selling features from CME futures make the base book's trend score, or the VIX-curve alarm, more accurate up to 2021-12-31?
-- **Verdict**: —
-- **Next step**: take the looks of the plan and write the page
+- **Verdict**: In sample, 2011 to 2021. The six buying-and-selling features do not make the book more accurate. Leaving faster in a fall: no information (best of six 0.03, matched in 98.6% of shifted worlds). Returning faster: unclear, one feature (a move into Treasuries) at 0.08, matched in 2.54% against a line of 2.5%, with the sign opposite to the plan and no gain in the book (-0.1 points a year, 95% range -1.4 to +1.7). The alarm gate: no information (27%), and no feature catches more real alarms than the 1.10 line. The features light up on the day of the fall and after it, not before. A stop on day three: selling every time costs the book 2.2 points a year at 10% volatility; a reading would have to put about 70% of pairs in the right order to save real money, and own returns reach 56% in a year left out.
+- **Next step**: no further look at these features; next is the EDA of IDEA-095: how much in stocks, then whether a stop on the fund's own returns (SPY from 1993) beats sizing by volatility; under 65% of pairs in a year left out the stop is dropped
 
 | Input | From | Check |
 |---|---|---|
