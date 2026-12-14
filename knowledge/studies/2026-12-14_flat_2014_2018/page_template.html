@@ -43,7 +43,8 @@ table td{vertical-align:top}table.t td{white-space:normal}.txt table th{text-ali
 <li><a href="#s5">哪一层拖的</a>（图 6、图 7，表 8、表 9）</li>
 <li><a href="#s6">现成的说法，用数据检验</a>（图 8、图 9，表 10）</li>
 <li><a href="#s7">复盘：哪里没过，为什么，加什么</a>（表 11 到表 14）</li>
-<li><a href="#s8">全部跑过的</a>（表 15）</li>
+<li><a href="#s8">最深的五次回撤，刨掉大事件之后</a>（图 10、图 11，表 15 到表 17）</li>
+<li><a href="#s9">全部跑过的</a>（表 18）</li>
 </ol>
 
 <h2 id="s1">1. 数字从哪里来</h2>
@@ -122,8 +123,32 @@ table td{vertical-align:top}table.t td{white-space:normal}.txt table th{text-ali
 <li>底仓平均有 [[CASH]] 的钱在现金里。现金 ETF 比国库券利率每年还少赚一点，2014 到 2018 年最明显。</li>
 </ul>
 
-<h2 id="s8">8. 全部跑过的</h2>
-<p class="cap">表 15　沙盒日志，共 8 个账本</p><div class="txt">[[LOGS]]</div>
+<h2 id="s8">8. 最深的五次回撤，刨掉大事件之后</h2>
+<p>四个账本都调到同样 10% 波动（倍数按整个训练期定一次），再从每个高点量到低点，直到回到原来的高点。“主要亏在”把高点到低点每天的亏损按资产类别加起来，合计正好等于深度。</p>
+<p class="cap">图 10　离高点多远，同样 10% 波动（%，逐日，线性刻度）</p><div id="f10" style="height:430px"></div>
+<p class="cap">表 15　各自最深的五次（[[MADE]] 跑的沙盒回测）</p>[[FIVE]]
+<p class="note">只列亏钱的类别，到占全部亏损八成为止；赚钱的类别会抵掉一部分，所以各项相加可能比深度大。一个月按 30.44 天算。</p>
+<ul>
+<li><b>趋势底仓：</b>最深的一次只用了 8 个交易日，亏在信用债和通胀债，股票几乎没亏。第三深和这次问的横盘重叠：从 2013-05 跌到 2016-03，到 2017-09 才收复，是慢慢磨下去的，交易和资金成本占了一大块。</li>
+<li><b>朴素核心：</b>2008 年股票、信用债、商品一起亏，从低点又用了将近两年才收复。</li>
+<li><b>60/40 和 SPY：</b>每一次都是股票亏的。</li>
+</ul>
+<p class="cap">图 11　最大回撤：全部，和两种刨法（同样 10% 波动；灰带 = 参考的 20% 到 25%）</p><div id="f11" style="height:380px"></div>
+<p class="cap">表 16　刨掉大事件之后的最大回撤（小字 = 剩下最深那次的高点和低点）</p>[[CUTS]]
+<p class="note">刨掉的日子从四个账本里一起剪掉，前后接上，剩下的日子重新调到 10% 波动。刨法二的日子按 SPY 的高点到低点定，四个账本剪同样的日子。最后一列各剪各的，日子不同，只用来核对。</p>
+<p><b>两种刨法差别很大，第二种更公平。</b>金融危机从 2007 年 10 月跌到 2009 年 3 月，刨法一只剪掉中间三个月，60/40 和 SPY 剩下最深的还是同一场危机（[[M1]] 和 [[S1]]）。刨法二剪干净以后，它们只剩 [[M2]] 和 [[S2]]。两本底仓在两种刨法下差不多。所以剪掉两场危机以后，底仓的回撤并不比 60/40 浅；它的好处主要在 2008 年那样慢慢跌的危机里。</p>
+<p class="cap">表 17　刨法二之后，剩下最深的那次是哪一段，为什么</p>
+<div class="txt"><div class="wrap"><table><thead><tr><th>账本</th><th>剩下最深的一次</th><th>为什么</th></tr></thead><tbody>
+<tr><td>趋势底仓</td><td>2006-05 到 2007-06，[[T2]]</td><td>两次小跌接在一起。2006 年 5 月股票和黄金同时下跌，当时两类的趋势分都在 0.8 以上，来不及退；2007 年 5、6 月国债、通胀债、信用债一起跌。新基金历史不够时，已记录的底仓会跳过调仓：2006 年 7 到 12 月都跳过，约 84% 停在现金，只靠利息慢慢涨；2007 年 4 到 9 月又都跳过，债券下跌时一直拿着 3 月底的仓位，减不了。所以这一段有一部分可能是旧规则造成的；我没有换规则重跑来量它占多少</td></tr>
+<tr><td>朴素核心</td><td>2014-06 到 2016-01，[[C2]]</td><td>商品熊市。原来的尺度下深 [[CDEP]]%，商品亏了 [[CCOM]] 个百分点，主要是油和一篮子商品（USO、GSG）。没有趋势分，一直拿着</td></tr>
+<tr><td>60/40</td><td>2018-08 到 2018-12，[[M2]]</td><td>2018 年四季度美股大跌，国债只补回一点</td></tr>
+<tr><td>SPY</td><td>2018-09 到 2018-12，[[S2]]</td><td>同一次美股大跌</td></tr>
+</tbody></table></div></div>
+<p><b>和参考口径比：</b>语音里说的上限是 10% 波动下 20% 到 25%，还没有书面确认，这里只当参考。什么都不刨，四个账本都超过 25%：趋势底仓 [[T0]]，朴素核心 [[C0]]，60/40 [[M0]]，SPY [[S0]]。趋势底仓最接近，只超一点。刨掉两场危机后都在 25% 以内。我的看法是拿不刨的那一列去比上限，因为危机正是回撤上限要管的事；用哪一列由主人定。</p>
+<p class="note">趋势底仓要放大约 [[K]] 倍才有 10% 波动（刨法二之后是 [[K2]] 倍），总仓位会远超 1.5 倍上限，实际做不到。原始仓位下它最深只有 7.3%。</p>
+
+<h2 id="s9">9. 全部跑过的</h2>
+<p class="cap">表 18　沙盒日志，共 8 个账本</p><div class="txt">[[LOGS]]</div>
 <p class="note">拆分用的都是固定定义，没有挑选过参数。</p>
 
 <script>
@@ -150,6 +175,8 @@ Plotly.newPlot('f6',Object.keys(D.p).map(p=>({type:'bar',x:D.ladderOrder.map(b=>
 {const R=[...ORD].reverse(),y=Object.keys(D.year.trend);Plotly.newPlot('f7',[{type:'heatmap',x:y,y:R.map(c=>D.cls[c]),z:R.map(c=>D.score[c]),zmin:0,zmax:1,colorscale:[[0,'#f4f7fb'],[1,'#1c5cab']],xgap:2,ygap:2,texttemplate:innerWidth<700?'':'%{z:.2f}',colorbar:{title:{text:'趋势分'},thickness:12},hovertemplate:'%{x} 年 %{y}：%{z:.2f}<extra></extra>'}],{font:FONT,margin:{l:90,r:10,t:10,b:40},shapes:[{type:'rect',xref:'x',yref:'paper',x0:8.5,x1:13.5,y0:0,y1:1,line:{color:'#eb6834',width:2}}],xaxis:{type:'category'}},CFG)}
 {const s=[...D.share].reverse();Plotly.newPlot('f8',[{type:'bar',orientation:'h',y:s.map(x=>x[0]),x:s.map(x=>x[1]),marker:{color:s.map(x=>x[0].includes('没有')?'#bbb':x[1]>=25?'#2a78d6':'#b9c4d0')},text:s.map(x=>x[1].toFixed(0)+'%'),textposition:'outside',cliponaxis:false,hovertemplate:'%{y}：%{x:.0f}%<extra></extra>'}],{font:FONT,margin:{l:170,r:40,t:10,b:45},showlegend:false,shapes:[{type:'line',x0:25,x1:25,yref:'paper',y0:0,y1:1,line:{color:'#111',dash:'dash',width:1.5}}],xaxis:{title:{text:'占差距的比例（%）'},gridcolor:'#eee'}},CFG)}
 Plotly.newPlot('f9',[{x:D.dates,y:D.usd,name:'美元指数',mode:'lines',line:{color:'#111',width:1.8},yaxis:'y',hovertemplate:'%{y:.1f}'},...ORD.map(c=>({x:D.dates,y:D.cum[c],name:D.cls[c],mode:'lines',line:{color:C[c],width:1.8},yaxis:'y2',hovertemplate:'%{y:+.2f}'}))],L({shapes:SH(),legend:{orientation:'h',y:-.08},xaxis:X({anchor:'y2'}),yaxis:Y('美元指数',{domain:[.68,1]}),yaxis2:Y('累计百分点',{domain:[0,.6]})}),CFG);
+Plotly.newPlot('f10',B4.map(b=>{let p=1;const g=grow(b,D.k[b],0,D.dates.length-1,1);return{x:D.dates,y:g.map(v=>{if(v>p)p=v;return +(100*(v/p-1)).toFixed(2)}),name:D.book[b],mode:'lines',line:{...LINE[b],width:b==='trend'?2:1.3},hovertemplate:'%{y:.1f}%'}}),L({shapes:SH(),xaxis:X(),yaxis:Y('离高点（%）')}),CFG);
+Plotly.newPlot('f11',['什么都不刨','刨法一：2020 全年，2008 年 9 到 11 月','刨法二：两次回撤本身的日子'].map((n,i)=>({type:'bar',name:n,x:['趋势底仓','朴素核心','60/40','SPY'],y:B4.map(b=>D.cuts[b][i]),marker:{color:['#111','#b9c4d0','#2a78d6'][i]},text:B4.map(b=>D.cuts[b][i].toFixed(1)),textposition:'outside',cliponaxis:false,hovertemplate:'%{y:.1f}%'})),L({margin:{l:58,r:12,t:20,b:90},legend:{orientation:'h',y:-.22},shapes:[{type:'rect',xref:'paper',yref:'y',x0:0,x1:1,y0:-25,y1:-20,fillcolor:'#000',opacity:.1,line:{width:0},layer:'below'}],xaxis:{},yaxis:Y('最大回撤（%）',{range:[-44,0]})}),CFG);
 </script>
 </body>
 </html>

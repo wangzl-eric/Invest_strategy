@@ -413,6 +413,73 @@ def main() -> None:
             ["国债", *[s(ct[p]["rates"]) for p in P], "那五年特有，较小"],
         ],
     )
+    dd = json.loads((OUT / "drawdowns.json").read_text())
+    four = ("trend", "core", "60/40", "SPY")
+    loser = {**CLS, "other": "成本等", "cash": "现金利息"}
+
+    def lost(w):  # the classes that lost, worst first, until 80% of all losses is named
+        bad = sorted((v, c) for c, v in w.items() if v < 0)
+        out, seen, whole = [], 0.0, sum(v for v, _ in bad)
+        for v, c in bad:
+            out.append(f"{loser[c]} {v:.1f}")
+            seen += v
+            if seen <= 0.8 * whole:
+                break
+        return "，".join(out)
+
+    five = table(
+        ["账本", "高点", "低点", "收复", "深度，同 10% 波动", "高点到低点", "低点到收复", "全程", "主要亏在（百分点）"],
+        [
+            [
+                f"{BOOK[b]}<br><span class=ci>第 {i + 1} 深</span>",
+                d["high"],
+                d["low"],
+                d["back"] or "到 2021 年底没收复",
+                f"{d['depth']:.1f}%",
+                f"{d['down_months']:.1f} 个月",
+                f"{d['total_months'] - d['down_months']:.1f} 个月",
+                f"{d['total_months']:.1f} 个月",
+                lost(d["who"]),
+            ]
+            for b in four
+            for i, d in enumerate(dd["five"][b])
+        ],
+        lambda x: "b" if "第 1 深" in x[0] else "",
+    )
+    wo = dd["without"]
+    ways = {
+        b: [wo["nothing"][b], wo["calendar"][b], wo["dates"][b], wo["own_dates"][b][b]]
+        for b in four
+    }
+
+    def cell(d, cut=True):
+        mark = "<br>跨过刨掉的日子" if d["crosses_down"] else ""
+        return f"{d['depth']:.1f}%<br><span class=ci>{d['high'][:7]} 到 {d['low'][:7]}{mark}</span>"
+
+    cuts = table(
+        [
+            "最大回撤，同 10% 波动",
+            "什么都不刨",
+            "刨法一：2020 全年，2008 年 9 到 11 月",
+            f"刨法二：回撤本身的日子，{dd['spy_dates']['2008'][0]} 到 {dd['spy_dates']['2008'][1]}，{dd['spy_dates']['2020'][0]} 到 {dd['spy_dates']['2020'][1]}",
+            "核对：每个账本刨自己的高点到收复",
+        ],
+        [[BOOK[b], *[cell(d) for d in ways[b]]] for b in four],
+    )
+    # the reasons written in table 17 belong to these falls
+    assert [wo["dates"][b]["high"][:7] for b in four] == [
+        "2006-05",
+        "2014-06",
+        "2018-08",
+        "2018-09",
+    ]
+    assert all(wo["calendar"][b]["crosses_down"] for b in ("60/40", "SPY"))
+    assert not any(wo["dates"][b]["crosses_down"] for b in four)
+    dt, dc = dd["five"]["trend"], dd["five"]["core"]
+    concl.append(
+        f"<b>最深的回撤：</b>同样 10% 波动，趋势底仓最深 {dt[0]['depth']:.1f}%（2020 年 3 月，8 个交易日），朴素核心 {dc[0]['depth']:.1f}%（2008 年）。"
+        f"把金融危机和 COVID 按回撤本身的日子刨掉，趋势底仓剩 {wo['dates']['trend']['depth']:.1f}%，朴素核心 {wo['dates']['core']['depth']:.1f}%，反而比 60/40 的 {wo['dates']['60/40']['depth']:.1f}% 深（第 8 节）。"
+    )
     logs = table(
         ["时间", "账本", "定义", "结果（每年比现金多赚，净成本）"],
         [
@@ -437,6 +504,21 @@ def main() -> None:
         "LADDER": ladder,
         "FLIPS": flips,
         "CLAIM": claim,
+        "FIVE": five,
+        "CUTS": cuts,
+        "T2": f"{wo['dates']['trend']['depth']:.1f}%",
+        "C2": f"{wo['dates']['core']['depth']:.1f}%",
+        "M2": f"{wo['dates']['60/40']['depth']:.1f}%",
+        "S2": f"{wo['dates']['SPY']['depth']:.1f}%",
+        "M1": f"{wo['calendar']['60/40']['depth']:.1f}%",
+        "S1": f"{wo['calendar']['SPY']['depth']:.1f}%",
+        "T0": f"{dt[0]['depth']:.1f}%",
+        "C0": f"{dc[0]['depth']:.1f}%",
+        "M0": f"{dd['five']['60/40'][0]['depth']:.1f}%",
+        "S0": f"{dd['five']['SPY'][0]['depth']:.1f}%",
+        "K2": f"{wo['dates']['trend']['k']:.1f}",
+        "CCOM": f"{-dc[2]['who']['commodity']:.1f}",
+        "CDEP": f"{-dc[2]['depth']:.1f}",
         "WINS": wins,
         "SCOPE": scope,
         "ALWAYS": always,
@@ -536,6 +618,7 @@ def main() -> None:
         "year": {b: r["class_year"][b] for b in ("trend", "core")},
         "cls_p": {b: {p: r["class"][b][p] for p in P} for b in ("trend", "core")},
         "ladder": {p: r["ladder"][p] for p in P},
+        "cuts": {b: [d["depth"] for d in ways[b][:3]] for b in four},
         "roll": {
             b: {
                 "x": r["unusual"][b]["ends"],

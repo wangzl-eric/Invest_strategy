@@ -76,11 +76,34 @@ def test_slope_finds_a_known_beta():
     assert b == pytest.approx(2) and lo == pytest.approx(2) and hi == pytest.approx(2)
 
 
+def test_falls_of_a_known_path():
+    dd = load("drawdowns")
+    days = pd.bdate_range("2010-01-04", periods=7)
+    r = pd.Series([0.1, -0.1, -0.1, 0.3, 0.0, -0.05, 0.01], index=days)
+    one, two = dd.falls(r)
+    assert (one["high"], one["low"], one["back"]) == (0, 2, 3)
+    assert one["depth"] == pytest.approx(0.81 - 1)
+    assert (two["high"], two["low"], two["back"]) == (4, 5, None)
+    part = pd.DataFrame({"a": r * 0.7, "b": r * 0.3})
+    lost = dd.who(part, r, r * 0, 1.0, one)
+    assert sum(lost.values()) == pytest.approx(-19)
+
+
+def test_the_first_cut_equals_the_bench_page():
+    mine = json.loads((HERE / "results/drawdowns.json").read_text())["without"]
+    path = HERE.parent / "2026-12-13_train_bench/results/score.json"
+    bench = json.loads(path.read_text())["samples"]
+    for b in ("trend", "core", "60/40", "SPY"):
+        for way, name in (("nothing", "all"), ("calendar", "neither")):
+            want = bench[name]["curves"][b]["vol10"]["max_dd"] * 100
+            assert mine[way][b]["depth"] == pytest.approx(want, abs=1e-3)
+
+
 def test_every_logged_book_has_a_curve_and_a_row_on_the_page(saved):
     f, _, _ = saved
     log = (HERE / "sandbox_log.jsonl").read_text().splitlines()
     page = (HERE / "flat.html").read_text()
-    table = page[page.index("表 15　") :]
+    table = page[page.index("表 18　") :]
     names = load("build_page").BOOK
     assert len(log) == len(split.SAID) == 8
     for x in map(json.loads, log):

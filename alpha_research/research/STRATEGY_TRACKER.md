@@ -4601,6 +4601,11 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - **The claims:** commodities (40%, but gold that stopped paying, not oil losses) and the dollar (38%, same-month co-movement,
   overlaps the first) pass the 25% line. Fed hikes (20%) and whipsaw (20%; -0.50 a year against -0.55 in the other years) do not.
 - **Unusual?** At the book's own Sharpe, a five-year stretch this poor shows up somewhere in sixteen years about 47% of the time.
+- **Added the same day (the owner's question): the five deepest falls at 10% volatility, and the deepest without the big events.**
+  Trend book -25.9% (8 sessions in March 2020: credit, TIPS), core -38.6% (2008), 60/40 -29.1%, SPY -31.4%. Cutting calendar 2020
+  and September to November 2008 leaves -13.8 / -20.8 / -21.1 / -23.1%; cutting the falls' own days (SPY's high to low) leaves
+  -15.0 / -21.0 / -12.4 / -12.6%. The first cut leaves most of the 2007-2009 fall in 60/40 and SPY. What is left for the trend book is
+  2006-05 to 2007-06, when the recorded short-history rule skipped twelve month-ends; its share was not measured.
 - Recommendation to the lead: leave the book as it is. Three untested hypotheses on the page (currency trend class, ranking
   inside a class, risk groups by real-rate exposure), rough odds 10%, 10%, 5%.
 - Files: `knowledge/studies/2026-12-14_flat_2014_2018/`, `tests/unit/test_flat_2014_2018.py`
