@@ -12,7 +12,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `cboe/bars/vol_indices/1d` | — | — | — | — |
 | `cboe/futures_chain/vx/1d` | — | — | — | — |
 | `costs/etf_screen_costs` | — | — | — | — |
-| `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007 |
+| `databento/bars/cme_futures/1m` | success 2026-10-26 · rows 88,644,491, sessions 2010-06-06 → 2026-10-26 | WARN 2026-10-26 | WARN 2026-10-28 | BARS-KI-1, VA-007, VA-013 |
 | `databento/futures_bars/ice/1d` | success 2026-12-07 · rows 74,219, sessions 2018-12-26 → 2026-12-04 | WARN 2026-12-07 | WARN 2026-12-08 | ICE-KI-2, ICE-KI-3, VA-012 |
 | `databento/futures_chain/cme/1d` | success 2026-10-26 · rows 261,679, sessions 2010-06-07 → 2026-10-23 | WARN 2026-10-26 | WARN 2026-10-28 | FUT-KI-2, FUT-KI-3, VA-001, VA-003 |
 | `databento/futures_chain/cme_ext/1d` | success 2026-12-06 · rows 357,625, sessions 2010-06-07 → 2026-10-26 | WARN 2026-12-06 | WARN 2026-12-07 | FUT-KI-6, FUT-KI-9, VA-009 |
@@ -45,6 +45,7 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `databento/options_chain/cme_ew4/1d` | success 2026-10-26 · rows 29,714, sessions 2026-09 → 2026-10 | PASS 2026-10-27 | WARN 2026-10-28 | — |
 | `databento/options_chain/cme_ozb/1d` | success 2026-12-07 · rows 3,187,999, sessions 2010-06 → 2026-12 | FAIL 2026-12-07 | WARN 2026-12-08 | VA-010, VA-011 |
 | `eia/futures_chain/nymex_energy_nearby/1d` | success 2026-11-16 · rows 121,719, sessions 1980-01-02 → 2024-04-05 | WARN 2026-11-16 | WARN 2026-11-16 | — |
+| `features/futures/flow_daily/cme/1d` | success 2026-12-14 · derived table (G135) from databento/bars/cme_futures/1m: rows 56,368, 15 roots, 2010-06-07 → 2026-10-23 | WARN 2026-12-14 | — | FLOW-KI-1 |
 | `features/futures/range_vol/cme/1d` | success 2026-11-01 · feature build: rows 56,354, 15 roots, 2010-06-08 → 2026-10-23 | — | — | RANGE-KI-1 |
 | `features/options/iv_cm/cme_es/1d` | success 2026-10-22 · feature build: rows 4,097, 2010-06-07 → 2026-09-25 | — | — | IV-KI-1 |
 | `features/options/iv_expiry/cme_es/1d` | success 2026-10-22 · feature build: rows 107,981, 2010-06-07 → 2026-09-25 | — | — | — |
@@ -62,13 +63,15 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 | `yfinance/bars/etf_us/1d` | success 2026-11-29 · rows 616,324, sessions 1993-01-29 → 2026-11-27 | WARN 2026-11-29 | WARN 2026-11-18 | ETF-KI-2, ETF-KI-3, ETF-KI-6 |
 | `yfinance/corporate_actions/etf_us/1d` | success 2026-11-29 · rows 9,165 (dividends, capital gains, splits; 114 symbols) | — | WARN 2026-12-10 | ETF-KI-4, ETF-KI-5 |
 
-## Open known issues (27)
+## Open known issues (29)
 
 - **BARS-KI-1** (`databento/bars/cme_futures/1m`, issue, since 2026-10-27) — Last trade date 2026-10-26 is partial: the job ends 2026-10-26 00:00 UTC, so it holds only the first Sunday-evening Globex bars of the Monday session (grains/SDA end 2026-10-23). The lake's final complete trade date is 2026-10-23.
   - workaround: Treat trade dates after 2026-10-23 as incomplete; join bars to the settle chain (ends 2026-10-23).
   - fix: None planned: the CME plan has lapsed (DX5); trim if the bars are ever re-ingested.
 - **VA-007** (`databento/bars/cme_futures/1m`, vendor, since 2026-10-27) — Doubled 1-minute bar volume on four UTC days (2011-05-09, 2011-11-28, 2013-05-07, 2013-06-04): every bar's volume was exactly 2x in the 2026-10-02 job; re-published correctly in the 2026-10-26 job (OHLC unchanged). 190/196 month files byte-identical; 2011-12 changed hash with no field change.
   - status note: fixed by the vendor (no ticket)
+- **VA-013** (`databento/bars/cme_futures/1m`, vendor, since 2026-12-14) — No 1-minute bars on three sessions the vendor does not flag: 2012-09-12 (GC), 2014-10-03 (ZN, ZQ, ZC, ZS, ZW), 2014-12-31 (ES, NQ, GC, SI, HG). Confirmed in the raw month files; other roots and the settle chain have the dates.
+  - status note: open, no ticket
 - **ICE-KI-2** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — The ohlcv-1d close is the last exchange trade of the UTC day, not a settlement; a thin contract may have last traded hours before the next one
   - workaround: carry from two traded-cycle contracts on the same date only; never returns against settle-based series
 - **ICE-KI-3** (`databento/futures_bars/ice/1d`, issue, since 2026-12-07) — MFS 0.16, MME 0.24, R 0.48, Z 0.72 carry-ready with every rank pulled: outside the quarterly roll weeks only the front contract trades (MSCI minis and gilt two-contract days cluster in Mar, Jun, Sep, Dec; the FTSE deferred trades a median 14 lots). The volume rank's second contract has no bar on those days, so no further pull adds a close
@@ -108,6 +111,9 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
 - **VA-011** (`databento/options_chain/cme_ozb/1d`, vendor, since 2026-12-07) — no OZB option settlement records for sessions 2014-03-11 and 2014-03-12, which the vendor marks available (ZB futures and ES options have both days)
   - workaround: both sessions are absent from the chain and never filled; research treats them as missing
   - status note: open; seen 2026-12-08 in the OZB verification; to add to the ticket draft
+- **FLOW-KI-1** (`features/futures/flow_daily/cme/1d`, issue, since 2026-12-14) — The contract the market trades has no minute bars on part of the year (bars hold c.0-c.2 only, FUT-KI-4). Blanked rows: GC 806 (late July to September), SI 770 and HG 777 (September, December), ZS 271 (June, July); CL, NG, ZC, ZW 5-6. ZQ, SR3 and SDA are too thin to use at all.
+  - workaround: front_ok is False and every feature is NaN on those rows; read_table refuses ZQ, SR3 and SDA. Complete roots: ES, NQ, RTY, ZN, CL, NG, ZC, ZW.
+  - fix: Minute bars of the missing main months (GC Z, SI and HG Z and H, ZS X), a paid pull: the owner decides.
 - **RANGE-KI-1** (`features/futures/range_vol/cme/1d`, issue, since 2026-11-01) — Held contract has no 1-minute bars on some sessions: the bars cover the three nearest expiries (c.0-c.2) and serial months can sit in front of the held active month (FUT-KI-4). Sessions without bars: GC 876, HG 1040, SI 1101, ZS 404, SR3 1235, ZQ 139, SDA 253 (others 0-7). Those rows are NaN. ZQ, SR3 and SDA are also too thin in the day session (under 60 traded minutes on most sessions).
   - workaround: Rows stay NaN, never filled from a thinner contract. Complete roots: CL, NG, ES, NQ, RTY, ZN, ZC, ZW. Check coverage before using GC, HG, SI, ZS; do not use ZQ, SR3, SDA. Cannot be re-pulled: the CME plan ended 2026-10-26.
 - **IV-KI-1** (`features/options/iv_cm/cme_es/1d`, issue, since 2026-12-13) — rv_21 counted 21 rows of the ES continuous series, not 21 sessions, and some rows repeat a session. To 2025-09-30 rv_21 is wrong on 1,418 of 3,831 dates, by -1.1% on average; vrp is then too high, mean 0.869 vol points instead of 0.706.
@@ -139,6 +145,13 @@ Every data-layer event: ingests and verifications (recorded automatically), sign
   - fix: Compare the 11 windows with the issuers' distribution files; record each as a real change or a data error.
 
 ## Log
+
+### 2026-12-14
+
+- `ingest success` `features/futures/flow_daily/cme/1d` — derived table (G135) from databento/bars/cme_futures/1m: rows 56,368, 15 roots, 2010-06-07 → 2026-10-23 ([ref](../../data_lake/features/futures/flow_daily/cme/1d/_build_manifest.json))
+- `verify WARN` `features/futures/flow_daily/cme/1d` — WARN: sessions_without_a_row WARN, short_days WARN, vendor_degraded_rows WARN, coverage_GC WARN, coverage_HG WARN, coverage_SDA WARN, coverage_SI WARN, coverage_SR3 WARN, coverage_ZQ WARN, coverage_ZS WARN, volume_against_cleared WARN ([ref](../../data/verification/features/futures/flow_daily/cme/1d/2026-12-14/report.md))
+- `vendor` `databento/bars/cme_futures/1m` **VA-013** — No 1-minute bars on three sessions the vendor does not flag: 2012-09-12 (GC), 2014-10-03 (ZN, ZQ, ZC, ZS, ZW), 2014-12-31 (ES, NQ, GC, SI, HG). Confirmed in the raw month files; other roots and the settle chain have the dates. ([ref](vendor_anomalies.md))
+- `issue` `features/futures/flow_daily/cme/1d` **FLOW-KI-1** — The contract the market trades has no minute bars on part of the year (bars hold c.0-c.2 only, FUT-KI-4). Blanked rows: GC 806 (late July to September), SI 770 and HG 777 (September, December), ZS 271 (June, July); CL, NG, ZC, ZW 5-6. ZQ, SR3 and SDA are too thin to use at all. ([ref](history/2026-12-14_cme_daily_flow_verification.md))
 
 ### 2026-12-13
 

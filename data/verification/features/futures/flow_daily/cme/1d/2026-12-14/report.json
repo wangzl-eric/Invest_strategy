@@ -1,0 +1,976 @@
+{
+  "dataset": "features/futures/flow_daily/cme/1d",
+  "run_date": "2026-12-14",
+  "status": "WARN",
+  "counts": {
+    "PASS": 27,
+    "WARN": 11,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "checks": [
+    {
+      "level": "L0",
+      "name": "source_bars",
+      "status": "PASS",
+      "detail": {
+        "rows": 88644491,
+        "jobs": {
+          "ohlcv-1m": "GLBX-20261026-GXEU5UGFN4",
+          "definition": "GLBX-20261026-VWKTDFBBDJ"
+        }
+      }
+    },
+    {
+      "level": "L0",
+      "name": "sha256",
+      "status": "PASS",
+      "detail": {
+        "files": 15,
+        "changed": [],
+        "rows": 56368
+      }
+    },
+    {
+      "level": "L1",
+      "name": "columns",
+      "status": "PASS",
+      "detail": {
+        "columns": 32
+      }
+    },
+    {
+      "level": "L1",
+      "name": "one_row_per_date_and_root",
+      "status": "PASS",
+      "detail": {
+        "rows": 56368,
+        "duplicates": 0
+      }
+    },
+    {
+      "level": "L1",
+      "name": "partial_last_date_dropped",
+      "status": "PASS",
+      "detail": {
+        "last_date": "2026-10-23"
+      }
+    },
+    {
+      "level": "L1",
+      "name": "value_ranges",
+      "status": "PASS",
+      "detail": {
+        "ofi": 0,
+        "vpin": 0,
+        "last_hour_volume_share": 0,
+        "volume_share": 0,
+        "realized_vol": 0,
+        "down_up_volume": 0,
+        "high_below_open_or_close": 0,
+        "low_above_open_or_close": 0,
+        "features_on_blanked_rows": 0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "sessions_without_a_row",
+      "status": "WARN",
+      "detail": {
+        "dates": {
+          "2012-09-12": [
+            "GC"
+          ],
+          "2014-06-11": [
+            "ZC",
+            "ZS",
+            "ZW"
+          ],
+          "2014-06-12": [
+            "ES",
+            "NQ"
+          ],
+          "2014-06-13": [
+            "ES",
+            "NQ"
+          ],
+          "2014-09-23": [
+            "ES",
+            "NQ",
+            "CL",
+            "NG",
+            "GC",
+            "SI",
+            "HG"
+          ],
+          "2014-09-24": [
+            "ES",
+            "NQ",
+            "CL",
+            "NG",
+            "GC",
+            "SI",
+            "HG"
+          ],
+          "2014-09-25": [
+            "ES",
+            "NQ",
+            "CL",
+            "NG",
+            "GC",
+            "SI",
+            "HG"
+          ],
+          "2014-10-03": [
+            "ZN",
+            "ZC",
+            "ZS",
+            "ZW"
+          ],
+          "2014-12-31": [
+            "ES",
+            "NQ",
+            "GC",
+            "SI",
+            "HG"
+          ]
+        },
+        "bars_in_the_raw_files": {},
+        "without_a_vendor_mark": [
+          "2012-09-12",
+          "2014-10-03",
+          "2014-12-31"
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "name": "rows_on_no_session",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "level": "L2",
+      "name": "short_days",
+      "status": "WARN",
+      "detail": {
+        "on_a_normal_day": [
+          "2010-12-31",
+          "2011-07-27",
+          "2014-07-07",
+          "2017-07-10",
+          "2020-03-09",
+          "2020-03-16",
+          "2020-03-17",
+          "2020-03-18",
+          "2022-03-04"
+        ],
+        "per_root": {
+          "CL": {
+            "under_70pct": 0,
+            "on_a_normal_day": []
+          },
+          "ES": {
+            "under_70pct": 14,
+            "on_a_normal_day": [
+              "2020-03-16"
+            ]
+          },
+          "GC": {
+            "under_70pct": 0,
+            "on_a_normal_day": []
+          },
+          "HG": {
+            "under_70pct": 0,
+            "on_a_normal_day": []
+          },
+          "NG": {
+            "under_70pct": 3,
+            "on_a_normal_day": []
+          },
+          "NQ": {
+            "under_70pct": 18,
+            "on_a_normal_day": [
+              "2020-03-16",
+              "2020-03-18"
+            ]
+          },
+          "RTY": {
+            "under_70pct": 9,
+            "on_a_normal_day": [
+              "2017-07-10",
+              "2020-03-09",
+              "2020-03-16",
+              "2020-03-17",
+              "2020-03-18"
+            ]
+          },
+          "SI": {
+            "under_70pct": 1,
+            "on_a_normal_day": []
+          },
+          "ZC": {
+            "under_70pct": 47,
+            "on_a_normal_day": [
+              "2014-07-07"
+            ]
+          },
+          "ZN": {
+            "under_70pct": 15,
+            "on_a_normal_day": [
+              "2010-12-31"
+            ]
+          },
+          "ZS": {
+            "under_70pct": 35,
+            "on_a_normal_day": []
+          },
+          "ZW": {
+            "under_70pct": 50,
+            "on_a_normal_day": [
+              "2010-12-31",
+              "2011-07-27",
+              "2014-07-07",
+              "2022-03-04"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "level": "L2",
+      "name": "vendor_degraded_rows",
+      "status": "WARN",
+      "detail": {
+        "rows": 480,
+        "dates": 44,
+        "blanked_as_partial": {
+          "2014-06-13": [
+            "CL",
+            "GC",
+            "HG",
+            "NG",
+            "SI"
+          ],
+          "2014-06-16": [
+            "ZW"
+          ],
+          "2014-09-22": [
+            "GC",
+            "HG",
+            "NG"
+          ],
+          "2014-09-23": [
+            "ZC",
+            "ZN",
+            "ZS",
+            "ZW"
+          ],
+          "2014-09-25": [
+            "ZS"
+          ],
+          "2014-09-26": [
+            "CL",
+            "ES",
+            "GC",
+            "HG",
+            "NG",
+            "NQ",
+            "SI"
+          ],
+          "2017-11-14": [
+            "ZC",
+            "ZW"
+          ],
+          "2019-01-15": [
+            "ZC",
+            "ZW"
+          ],
+          "2019-03-26": [
+            "ZC"
+          ],
+          "2019-03-27": [
+            "ZW"
+          ],
+          "2020-02-27": [
+            "CL",
+            "GC",
+            "HG",
+            "NG",
+            "SI",
+            "ZC",
+            "ZN",
+            "ZS",
+            "ZW"
+          ],
+          "2020-02-28": [
+            "CL",
+            "GC",
+            "HG",
+            "NG",
+            "SI",
+            "ZC",
+            "ZN",
+            "ZS",
+            "ZW"
+          ],
+          "2020-06-30": [
+            "CL",
+            "GC",
+            "HG",
+            "NG",
+            "SI",
+            "ZC",
+            "ZN",
+            "ZS",
+            "ZW"
+          ],
+          "2020-07-01": [
+            "ZS"
+          ],
+          "2020-07-02": [
+            "ZC",
+            "ZS"
+          ],
+          "2021-12-06": [
+            "HG",
+            "SI"
+          ],
+          "2024-09-18": [
+            "HG",
+            "SI"
+          ],
+          "2024-09-19": [
+            "HG"
+          ],
+          "2025-09-17": [
+            "HG"
+          ],
+          "2025-09-18": [
+            "HG",
+            "SI"
+          ],
+          "2025-09-24": [
+            "SI"
+          ],
+          "2025-09-25": [
+            "SI"
+          ],
+          "2025-11-28": [
+            "HG",
+            "SI",
+            "ZC",
+            "ZS",
+            "ZW"
+          ],
+          "2026-08-31": [
+            "HG",
+            "SI"
+          ]
+        },
+        "under_90pct_of_the_neighbours_but_kept": {
+          "2014-09-22": [
+            "SI"
+          ],
+          "2017-07-10": [
+            "RTY"
+          ],
+          "2024-09-18": [
+            "GC"
+          ],
+          "2024-09-19": [
+            "SI"
+          ],
+          "2025-09-17": [
+            "SI"
+          ],
+          "2025-09-24": [
+            "GC",
+            "HG"
+          ],
+          "2025-09-25": [
+            "GC",
+            "HG"
+          ]
+        }
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_CL",
+      "status": "PASS",
+      "detail": {
+        "rows": 4124,
+        "with_features": 0.9976,
+        "front_not_in_bars": 5,
+        "partial_days": 5,
+        "by_month": {
+          "4": 4,
+          "11": 1
+        },
+        "median_minutes_per_day": 1375.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_ES",
+      "status": "PASS",
+      "detail": {
+        "rows": 4124,
+        "with_features": 0.9981,
+        "front_not_in_bars": 0,
+        "partial_days": 1,
+        "by_month": {},
+        "median_minutes_per_day": 1371.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_GC",
+      "status": "WARN",
+      "detail": {
+        "rows": 4122,
+        "with_features": 0.8035,
+        "front_not_in_bars": 806,
+        "partial_days": 6,
+        "by_month": {
+          "1": 16,
+          "3": 16,
+          "4": 4,
+          "5": 16,
+          "7": 51,
+          "8": 376,
+          "9": 310,
+          "11": 17
+        },
+        "median_minutes_per_day": 1377.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_HG",
+      "status": "WARN",
+      "detail": {
+        "rows": 4123,
+        "with_features": 0.8106,
+        "front_not_in_bars": 777,
+        "partial_days": 13,
+        "by_month": {
+          "2": 18,
+          "4": 22,
+          "6": 20,
+          "8": 51,
+          "9": 311,
+          "11": 49,
+          "12": 306
+        },
+        "median_minutes_per_day": 1275.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_NG",
+      "status": "PASS",
+      "detail": {
+        "rows": 4124,
+        "with_features": 0.9973,
+        "front_not_in_bars": 5,
+        "partial_days": 6,
+        "by_month": {
+          "4": 4,
+          "11": 1
+        },
+        "median_minutes_per_day": 1171.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_NQ",
+      "status": "PASS",
+      "detail": {
+        "rows": 4124,
+        "with_features": 0.9981,
+        "front_not_in_bars": 0,
+        "partial_days": 1,
+        "by_month": {},
+        "median_minutes_per_day": 1365.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_RTY",
+      "status": "PASS",
+      "detail": {
+        "rows": 2340,
+        "with_features": 0.9987,
+        "front_not_in_bars": 0,
+        "partial_days": 0,
+        "by_month": {},
+        "median_minutes_per_day": 1336.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_SDA",
+      "status": "WARN",
+      "detail": {
+        "rows": 2402,
+        "with_features": 0.0112,
+        "front_not_in_bars": 267,
+        "partial_days": 21,
+        "by_month": {
+          "1": 19,
+          "2": 21,
+          "3": 26,
+          "4": 23,
+          "5": 21,
+          "6": 22,
+          "7": 32,
+          "8": 25,
+          "9": 22,
+          "10": 10,
+          "11": 20,
+          "12": 26
+        },
+        "median_minutes_per_day": 6.0,
+        "read_table": "refused"
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_SI",
+      "status": "WARN",
+      "detail": {
+        "rows": 4123,
+        "with_features": 0.8123,
+        "front_not_in_bars": 770,
+        "partial_days": 12,
+        "by_month": {
+          "2": 16,
+          "4": 20,
+          "6": 17,
+          "8": 51,
+          "9": 311,
+          "11": 49,
+          "12": 306
+        },
+        "median_minutes_per_day": 1274.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_SR3",
+      "status": "WARN",
+      "detail": {
+        "rows": 2130,
+        "with_features": 0.0399,
+        "front_not_in_bars": 1862,
+        "partial_days": 8,
+        "by_month": {
+          "1": 149,
+          "2": 131,
+          "3": 149,
+          "4": 146,
+          "5": 158,
+          "6": 162,
+          "7": 160,
+          "8": 182,
+          "9": 158,
+          "10": 174,
+          "11": 145,
+          "12": 148
+        },
+        "median_minutes_per_day": 143.5,
+        "read_table": "refused"
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_ZC",
+      "status": "PASS",
+      "detail": {
+        "rows": 4124,
+        "with_features": 0.9964,
+        "front_not_in_bars": 6,
+        "partial_days": 9,
+        "by_month": {
+          "4": 4,
+          "6": 1,
+          "11": 1
+        },
+        "median_minutes_per_day": 800.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_ZN",
+      "status": "PASS",
+      "detail": {
+        "rows": 4130,
+        "with_features": 0.999,
+        "front_not_in_bars": 0,
+        "partial_days": 4,
+        "by_month": {},
+        "median_minutes_per_day": 1274.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_ZQ",
+      "status": "WARN",
+      "detail": {
+        "rows": 4130,
+        "with_features": 0.3184,
+        "front_not_in_bars": 1630,
+        "partial_days": 13,
+        "by_month": {
+          "1": 182,
+          "2": 129,
+          "3": 121,
+          "4": 170,
+          "5": 134,
+          "6": 105,
+          "7": 184,
+          "8": 125,
+          "9": 93,
+          "10": 167,
+          "11": 106,
+          "12": 114
+        },
+        "median_minutes_per_day": 80.0,
+        "read_table": "refused"
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_ZS",
+      "status": "WARN",
+      "detail": {
+        "rows": 4124,
+        "with_features": 0.9331,
+        "front_not_in_bars": 271,
+        "partial_days": 8,
+        "by_month": {
+          "4": 2,
+          "6": 115,
+          "7": 153,
+          "11": 1
+        },
+        "median_minutes_per_day": 903.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "coverage_ZW",
+      "status": "PASS",
+      "detail": {
+        "rows": 4124,
+        "with_features": 0.9966,
+        "front_not_in_bars": 5,
+        "partial_days": 9,
+        "by_month": {
+          "4": 3,
+          "6": 1,
+          "11": 1
+        },
+        "median_minutes_per_day": 785.0
+      }
+    },
+    {
+      "level": "L2",
+      "name": "rolls_ES",
+      "status": "PASS",
+      "detail": {
+        "rolls": 66,
+        "per_whole_year": [
+          "4"
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "name": "rolls_ZN",
+      "status": "PASS",
+      "detail": {
+        "rolls": 65,
+        "per_whole_year": [
+          "4"
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "name": "va_007_days_not_doubled",
+      "status": "PASS",
+      "detail": {
+        "2011-05-09": {
+          "max": 1.003,
+          "median": 0.934,
+          "count": 11.0
+        },
+        "2011-11-28": {
+          "max": 1.003,
+          "median": 0.929,
+          "count": 8.0
+        },
+        "2013-05-07": {
+          "max": 1.0,
+          "median": 0.941,
+          "count": 11.0
+        },
+        "2013-06-04": {
+          "max": 0.989,
+          "median": 0.951,
+          "count": 11.0
+        }
+      }
+    },
+    {
+      "level": "L3",
+      "name": "volume_against_cleared",
+      "status": "WARN",
+      "detail": {
+        "median": 0.9065,
+        "rows_above_1.5": 1,
+        "which": [
+          "NG 2017-08-31 1.76"
+        ]
+      }
+    },
+    {
+      "level": "L5",
+      "name": "day_close_against_settle_bp",
+      "status": "PASS",
+      "detail": {
+        "median": {
+          "CL": 3.5,
+          "ES": 3.07,
+          "GC": 0.84,
+          "HG": 1.88,
+          "NG": 5.85,
+          "NQ": 3.53,
+          "RTY": 2.32,
+          "SI": 2.44,
+          "ZC": 5.78,
+          "ZN": 1.12,
+          "ZS": 2.84,
+          "ZW": 5.32
+        },
+        "p99": {
+          "CL": 31.2,
+          "ES": 36.4,
+          "GC": 7.0,
+          "HG": 11.5,
+          "NG": 40.8,
+          "NQ": 55.7,
+          "RTY": 44.5,
+          "SI": 15.7,
+          "ZC": 45.8,
+          "ZN": 5.2,
+          "ZS": 37.7,
+          "ZW": 56.5
+        }
+      }
+    },
+    {
+      "level": "L4",
+      "name": "row_complete_by_18_00_new_york",
+      "status": "PASS",
+      "detail": {
+        "later_than_18:00": 0,
+        "latest": "0 days 18:00:00",
+        "share_ending_by_17:01_since_2016": 0.9998,
+        "share_ending_after_16:00": 0.7479
+      }
+    },
+    {
+      "level": "L4",
+      "name": "no_look_ahead_truncation",
+      "status": "PASS",
+      "detail": {
+        "ES": {
+          "rows": 1274,
+          "columns_that_differ": []
+        },
+        "GC": {
+          "rows": 1273,
+          "columns_that_differ": []
+        }
+      }
+    },
+    {
+      "level": "L6",
+      "name": "by_hand_ES_2020-03-12",
+      "status": "PASS",
+      "detail": {
+        "values_compared": 17,
+        "largest_relative_gap": 1.6544431587522346e-14,
+        "in": "realized_vol_ratio",
+        "hand": {
+          "open": 2738.0,
+          "high": 2774.0,
+          "low": 2442.5,
+          "close": 2449.75,
+          "volume": 3661403.0,
+          "n_bars": 1341.0,
+          "signed_volume": -195071.34450096,
+          "ofi": -0.05327776,
+          "vpin": 0.26848218,
+          "down_up_volume": 1.10543593,
+          "vwap_gap": 0.02784804,
+          "last_hour_return": -0.01666371,
+          "last_hour_volume_share": 0.21277224,
+          "overnight_return": -0.06604928,
+          "day_return": -0.03706152,
+          "realized_vol": 0.99789125,
+          "realized_vol_ratio": 3.38211924
+        }
+      }
+    },
+    {
+      "level": "L6",
+      "name": "by_hand_ES_2011-08-08",
+      "status": "PASS",
+      "detail": {
+        "values_compared": 17,
+        "largest_relative_gap": 2.871493756977554e-14,
+        "in": "realized_vol_ratio",
+        "hand": {
+          "open": 1167.25,
+          "high": 1189.0,
+          "low": 1109.25,
+          "close": 1110.5,
+          "volume": 6195756.0,
+          "n_bars": 1395.0,
+          "signed_volume": -487296.62816829,
+          "ofi": -0.07865007,
+          "vpin": 0.36061586,
+          "down_up_volume": 1.27240914,
+          "vwap_gap": 0.0272962,
+          "last_hour_return": -0.00824701,
+          "last_hour_volume_share": 0.20243434,
+          "overnight_return": -0.02628384,
+          "day_return": -0.04121583,
+          "realized_vol": 0.45916003,
+          "realized_vol_ratio": 2.93843404
+        }
+      }
+    },
+    {
+      "level": "L6",
+      "name": "by_hand_ZN_2023-03-13",
+      "status": "PASS",
+      "detail": {
+        "values_compared": 17,
+        "largest_relative_gap": 1.0848476655010918e-13,
+        "in": "realized_vol_ratio",
+        "hand": {
+          "open": 113.1875,
+          "high": 115.40625,
+          "low": 112.65625,
+          "close": 114.3125,
+          "volume": 3897164.0,
+          "n_bars": 1377.0,
+          "signed_volume": 75285.02128912,
+          "ofi": 0.0193179,
+          "vpin": 0.18834862,
+          "down_up_volume": 0.97293656,
+          "vwap_gap": 0.00185997,
+          "last_hour_return": 0.00040897,
+          "last_hour_volume_share": 0.08901445,
+          "overnight_return": 0.01412433,
+          "day_return": -0.00095361,
+          "realized_vol": 0.14585514,
+          "realized_vol_ratio": 2.58303816
+        }
+      }
+    },
+    {
+      "level": "L6",
+      "name": "by_hand_GC_2013-04-15",
+      "status": "PASS",
+      "detail": {
+        "values_compared": 17,
+        "largest_relative_gap": 2.6599418837475767e-14,
+        "in": "realized_vol",
+        "hand": {
+          "open": 1481.0,
+          "high": 1495.0,
+          "low": 1335.1,
+          "close": 1352.3,
+          "volume": 657090.0,
+          "n_bars": 1395.0,
+          "signed_volume": -52455.93800662,
+          "ofi": -0.07983067,
+          "vpin": 0.29057519,
+          "down_up_volume": 1.14967253,
+          "vwap_gap": 0.01901547,
+          "last_hour_return": -0.01429638,
+          "last_hour_volume_share": 0.09758622,
+          "overnight_return": -0.06112861,
+          "day_return": -0.03656965,
+          "realized_vol": 0.36938678,
+          "realized_vol_ratio": 4.24008636
+        }
+      }
+    },
+    {
+      "level": "L6",
+      "name": "by_hand_CL_2020-03-09",
+      "status": "PASS",
+      "detail": {
+        "values_compared": 17,
+        "largest_relative_gap": 8.677812067455517e-15,
+        "in": "vpin",
+        "hand": {
+          "open": 32.87,
+          "high": 34.88,
+          "low": 27.34,
+          "close": 30.24,
+          "volume": 1378315.0,
+          "n_bars": 1374.0,
+          "signed_volume": -38078.78036271,
+          "ofi": -0.02762705,
+          "vpin": 0.19510564,
+          "down_up_volume": 1.11527919,
+          "vwap_gap": 0.0643093,
+          "last_hour_return": -0.04987705,
+          "last_hour_volume_share": 0.26218863,
+          "overnight_return": -0.26977306,
+          "day_return": -0.01468736,
+          "realized_vol": 1.02935117,
+          "realized_vol_ratio": 3.79716396
+        }
+      }
+    },
+    {
+      "level": "L6",
+      "name": "by_hand_ZC_2023-06-30",
+      "status": "PASS",
+      "detail": {
+        "values_compared": 17,
+        "largest_relative_gap": 6.869543695408583e-15,
+        "in": "realized_vol_ratio",
+        "hand": {
+          "open": 532.0,
+          "high": 537.5,
+          "low": 493.0,
+          "close": 495.0,
+          "volume": 275051.0,
+          "n_bars": 941.0,
+          "signed_volume": -49789.91032884,
+          "ofi": -0.18102065,
+          "vpin": 0.5204257,
+          "down_up_volume": 1.37639866,
+          "vwap_gap": 0.04103282,
+          "last_hour_return": -0.02596252,
+          "last_hour_volume_share": 0.28762477,
+          "overnight_return": 0.01035303,
+          "day_return": -0.07735438,
+          "realized_vol": 0.73895121,
+          "realized_vol_ratio": 2.84442841
+        }
+      }
+    }
+  ]
+}
