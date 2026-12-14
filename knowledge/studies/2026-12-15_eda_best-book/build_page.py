@@ -453,6 +453,16 @@ def uso_table(u: dict) -> str:
     )
 
 
+def random_falls(sharpe: float, vol: float, days: int, paths: int = 4000) -> np.ndarray:
+    """The deepest fall of each made-up history: independent normal days at this Sharpe ratio and volatility."""
+    rng, out = np.random.default_rng(137), []
+    for _ in range(paths // 500):
+        level = np.cumprod(1 + rng.normal(sharpe * vol / TD, vol / TD**0.5, (500, days)), axis=1)  # fmt: skip
+        peak = np.maximum.accumulate(np.maximum(level, 1), axis=1)
+        out.append((level / peak - 1).min(axis=1))
+    return np.concatenate(out)
+
+
 # ------------------------------------------------------------------------------------------------ the page
 def main() -> None:
     race, grid, z, cand, reads, p, eda = (
@@ -565,14 +575,19 @@ def main() -> None:
                 "2026-12-13、2026-12-14",
                 "2021-12-31",
             ],
+            ["随机数造的历史（表 5 下面那段）", "算术，不是市场数据，不是回测", "2026-12-15", "—"],
             ["2022 年以后的候选", "没有读，没有跑。第 9 节的机会是用训练期的月份算出来的", "—", "—"],
         ],
     )
     a_dd = cand["numbers"]["candidate"]["dd10"]
+    luck, calmer = (random_falls(0.6, v, len(f)) for v in (0.10, 0.04))
+    assert abs(calmer.mean() + 0.10) < 0.005 and (luck > -0.10).mean() < 0.005
+    none_under = "没有一段" if luck.max() < -0.10 else f"只有 {(luck > -0.10).sum()} 段"
     spoken = (
         f"<b>两条回撤线都摆出来。</b>DX107 的线是最深跌 10%：候选的真实仓位已经跌过 {pc(-c['raw']['max_dd'])}，超了；压到 10% 以内，波动只能有 {pc(a_dd['vol'])}，每年比现金多 {pc(a_dd['excess'])}。"
         f"你口头说过“10% 波动，最大回撤 20% 到 25%，越低越好”（2026-12-14，<b>还没有书面确认</b>）：同样 10% 波动，候选是 {pc(-c['vol10']['max_dd'])}，盖住一年重挑是 {pc(-o['vol10']['max_dd'])}，60/40 是 {pc(-mix['vol10']['max_dd'])}。"
         "另外，现在的规则是“低 20% 清仓”，和“允许 20% 到 25%”不能同时成立。"
+        f"</p><p><b>10% 波动和 10% 最深跌，不能两个都要。</b>用随机数造 {len(luck):,} 段 {len(f) / TD:.0f} 年的历史，夏普都是 0.6（候选的水平），没有一点市场数据。波动 10% 时，最深跌平均 {pc(-luck.mean(), 0)}，{none_under}在 10% 以内，{pc((luck > -0.25).mean(), 0)} 在 25% 以内。平均要守住 10%，波动得降到 4% 左右。真实市场的大跌会连着来，多半比这还深。"
     )
     periods = {k: cand["books"][k]["periods"]["2008-09 to 2008-11"] for k in ("candidate", "candidate_out_of_year")}  # fmt: skip
     y08 = next(x for x in grid["years_left_out"] if x["left_out"] == 2008)["picked"]
@@ -781,7 +796,7 @@ def main() -> None:
     )
     advice = (
         "IDEA-095 关掉，三句话：多拿股票没有让每份险赚得更多；第三天止损分不清真假；期货表把短期波动报得更准，但每月一调的账本用不上。候选写成了可以冻结的规格（candidate.md），<b>不建议现在拿 2022 到 2025 那一次去跑</b>。"
-        "要主人定的有一件：回撤的线到底是 10%（DX107）还是口头说的 20% 到 25%。定了线，才知道底仓能开多大。"
+        "要主人定的有一件：回撤的线到底是 10%（DX107）还是口头说的 20% 到 25%。定了线，才知道底仓能开多大；10% 波动配 10% 的线，随机数造的历史里几乎没有一段守得住（表 5 下面）。"
     )
     night, nloud = (reads["es_nights"]["cases"][k] for k in ("all days", "VIX over 25"))
     night_text = (
