@@ -18,7 +18,7 @@ for months and gives up part of the rebound: insurance, paid for in sharp turns.
 |---|---|---|
 | A bear market in stocks that drags credit and commodities with it | `equity_bear` | 2007-10 to 2009-03 at 10% volatility: candidate +4.7%, recorded book +17.7%, 60/40 -29.0% |
 | The market turns within days and the score is still out | `bear_rebound` | 129 days, a year over cash at 10% volatility: candidate -2.6%, 60/40 +17.9% |
-| Stocks and bonds fall together | `stock_bond_corr_positive` | 505 days: candidate -5.1% a year over cash, +8.0% on the other days; correlation of the stock sleeve with the rest +0.24 against -0.02 |
+| Stocks and bonds fall together | `stock_bond_corr_positive` | 505 days: candidate -5.1% a year over cash, +7.9% on the other days; correlation of the stock sleeve with the rest +0.24 against -0.02 |
 | A one-day shock out of a calm market, before any slow signal moves | `low_vol` | third-worst fall: 9.4% in nine sessions from 2018-01-26 |
 | Credit breaks without the VIX curve turning over first | not measurable: no proxy reads the cause | on the recorded book the line added 1.3% a year from 2011 on, 0.4% without 2020 |
 
@@ -45,7 +45,7 @@ Costs as in the recorded review: IBKR Tiered on $100,000, 5 bp a side, 1.5% a ye
 
 **What changes against the recorded book.** Only steps 3 to 5. The recorded book applied the 1.5 times limit *before* the
 trend score cut the positions, so it held 49% of its capital on average and ran at 2.6% volatility. Applied after the cut, the
-same limits allow 115% and 7.0%.
+same limits allow 115% and 6.9%.
 
 ## Where every parameter comes from
 
@@ -75,7 +75,7 @@ Over cash, after costs, at the book's real size with every limit on.
 | **candidate, picked again without each year** | 0.58 | 4.04% | 6.93% | -18.5% | 0.22 | -6.2% | 0.18 |
 | recorded book | 0.60 | 1.55% | 2.59% | -7.3% | 0.21 | -1.7% | 0.02 |
 | 60/40 | 0.73 | 7.97% | 10.91% | -31.5% | 0.25 | -9.9% | 0.55 |
-| SPY | 0.56 | 10.99% | 19.5% | -55.4% | 0.20 | -16.7% | 1.00 |
+| SPY | 0.56 | 11.00% | 19.54% | -55.4% | 0.20 | -16.7% | 1.00 |
 
 At the same 10% volatility the deepest falls are 17.8% (26.0% picked again), 25.9%, 29.1% and 31.4%. Against 60/40 the Sharpe
 ratio is lower by 0.10 (95% range -0.59 to +0.36) in sample and by 0.15 (-0.53 to +0.20) picked again.
@@ -83,7 +83,7 @@ ratio is lower by 0.10 (95% range -0.59 to +0.36) in sample and by 0.15 (-0.53 t
 Costs twice as high leave a Sharpe ratio of 0.57, three times 0.50. The chance that the in-sample 0.63 is more than luck is
 **52%** once the 54 tries are counted (deflated Sharpe ratio; 99% if it had been the only book tried).
 
-**It does not reach 10% volatility.** With every limit on it stops at 7.0%. Going further means changing a limit, which is the
+**It does not reach 10% volatility.** With every limit on it stops at 6.9%. Going further means changing a limit, which is the
 owner's decision.
 
 ## A simpler book does better in these years
