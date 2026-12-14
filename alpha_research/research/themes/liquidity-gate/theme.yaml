@@ -7,4 +7,4 @@ researcher: etf-pairs-rv
 opened: 2026-12-13
 status: open  # open | closed
 outcome: null  # proposal | closed, set with the final deliverable
-cards: [IDEA-093]
+cards: [IDEA-093, IDEA-094]
