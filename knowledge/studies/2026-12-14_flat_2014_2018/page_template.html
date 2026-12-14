@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>底仓 2014 到 2018 年为什么横盘</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--mute:#5f5f5f;--line:#dedede;--bg:#fff;--soft:#f5f5f3}
+body{margin:0 auto;max-width:1280px;padding:20px 18px 60px;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:20px;margin:40px 0 8px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:16px;margin:18px 0 4px}
+p{margin:8px 0;max-width:900px}.note{color:var(--mute);font-size:13px;max-width:1000px}
+.concl{background:var(--soft);padding:12px 18px;border-radius:8px;max-width:1000px}.concl li{margin:6px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0;align-items:flex-end}
+.ctl div.g{display:flex;flex-direction:column;gap:3px}.ctl span.l{font-size:12.5px;color:var(--mute)}
+.seg{display:inline-flex;align-self:flex-start;justify-self:start;border:1px solid #bdbdbd;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 11px;font:13.5px inherit;font-family:inherit;cursor:pointer;border-right:1px solid #d8d8d8;color:var(--ink)}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:#191919;color:#fff}
+.seg button:focus-visible,select:focus-visible{outline:2px solid #2a78d6;outline-offset:1px}
+select{font:14px inherit;padding:5px 8px;border:1px solid #bdbdbd;border-radius:6px;background:#fff}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ececec;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--soft);font-weight:600;position:sticky;top:0;vertical-align:bottom;white-space:normal;min-width:74px}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:150px;white-space:normal}th:first-child{background:var(--soft);z-index:2}
+tr.b td{background:#f5f5f3}tr.hi td{font-weight:650}table.plain td,table.plain th{position:static;text-align:left;white-space:normal;cursor:default}
+.grid>div{min-width:0;overflow:hidden}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}body{padding:14px 10px 40px}h1{font-size:21px}}
+code{background:#f0f0ee;padding:1px 5px;border-radius:4px;font-size:13px}
+.ci{color:#5f5f5f;font-size:12px}ol.toc{columns:2;max-width:1000px;font-size:14px}@media(max-width:700px){ol.toc{columns:1}}
+table td{vertical-align:top}table.t td{white-space:normal}.txt table th{text-align:left}.txt table td{white-space:normal;text-align:left;min-width:130px}.cap{font-weight:600;margin:20px 0 6px}details{margin:8px 0}summary{cursor:pointer}
+</style>
+<script>/*PLOTLY*/</script>
+</head>
+<body>
+<h1>底仓 2014 到 2018 年为什么横盘</h1>
+<p class="note">训练期沙盒，只读到 2021-12-31，没有读 2022 年以后 · 回测拆分，不是持仓，不是投资建议 · [[MADE]] 跑的，[[DRAWN]] 画的</p>
+<div class="concl"><ul>[[CONCL]]</ul></div>
+<p class="cap">目录</p>
+<ol class="toc">
+<li><a href="#s1">数字从哪里来</a>（表 1）</li>
+<li><a href="#s2">底仓里有什么</a>（图 1，表 2、表 3）</li>
+<li><a href="#s3">那五年长什么样，反常吗</a>（图 2 到图 4，表 4、表 5）</li>
+<li><a href="#s4">哪几类资产拖的</a>（图 5，表 6、表 7）</li>
+<li><a href="#s5">哪一层拖的</a>（图 6、图 7，表 8、表 9）</li>
+<li><a href="#s6">现成的说法，用数据检验</a>（图 8、图 9，表 10）</li>
+<li><a href="#s7">复盘：哪里没过，为什么，加什么</a>（表 11 到表 14）</li>
+<li><a href="#s8">全部跑过的</a>（表 15）</li>
+</ol>
+
+<h2 id="s1">1. 数字从哪里来</h2>
+<p class="cap">表 1　每个数字的性质和日期</p><div class="txt">[[ORIGIN]]</div>
+<p class="note">假设：全部净成本。ETF 按 IBKR 阶梯佣金（10 万美元账户，每单最低 0.35 美元）加单边 5 个基点，月末收盘决定，第二天开盘成交。60/40 和 SPY 用同一套成本。“每年多赚”都是比国库券多赚的平均值，各项能直接相加；总收益才是复利。</p>
+
+<h2 id="s2">2. 底仓里有什么</h2>
+<p>先把钱按<b>风险</b>平分给五类资产：波动大的少拿，波动小的多拿，让每类对总波动的贡献一样。再往 10% 波动放大，总仓位最多 1.5 倍。这就是“朴素核心”。“趋势底仓”再给每只基金乘一个 0 到 1 的趋势分：价格向下是 0，向上才慢慢加到 1，没用掉的钱放现金。</p>
+<p class="cap">表 2　五类资产、基金、平均权重和风险占比（2005-09 到 2021-12 每月末平均）</p>[[HOLD]]
+<p class="note">风险占比 = 这一类对账本波动的贡献。平均权重相差很大而风险差不多，正是“风险均分”的意思：1 元短期国债的波动远小于 1 元新兴市场股票。18 只基金里有 7 只 2006 到 2011 年才上市，之前由同类的其他基金顶上。已记录的底仓在新基金历史不够时会跳过调仓，2006 到 2012 年共 18 个月末，不计入平均；2014 到 2018 年没有跳过。</p>
+<p class="cap">图 1　每月末各类占净值的比例（灰色区 = 2014 到 2018）</p><div class="ctl"><span class="seg" id="c1"></span></div><div id="f1" style="height:430px"></div>
+<p class="cap">表 3　仓位大小</p>[[SIZE]]
+<p>SPY 的路径是这样的：朴素核心给它 [[SPYCORE]]，2014 到 2018 年它的趋势分平均 [[SPYSCORE]]，最后只剩 [[SPYBOOK]]。SPY 涨多少，底仓都只能分到一点点。</p>
+
+<h2 id="s3">3. 那五年长什么样，反常吗</h2>
+<p class="cap">图 2　1 元的增长，全部调到同样 10% 波动（线性刻度；灰色区 = 2014 到 2018）</p><div id="f2" style="height:440px"></div>
+<p class="cap">表 4　三段时期，每个账本</p>[[BOOKS]]
+<p class="note">“同 10% 波动”是把比现金多赚的部分乘一个固定倍数，底仓是 [[K]] 倍。这是事后算的，只用来比较；底仓放大后的仓位超过 1.5 倍上限，实际做不到。放大也治不了横盘：乘完以后那五年每年也只多赚 [[BIG]]。</p>
+<p class="cap">图 3　只看 2014 到 2018，逐日，首日 = 100，原始仓位（线性刻度，含现金利息）</p><div id="f3" style="height:420px"></div>
+<p class="cap">表 5　每年总收益，原始仓位</p>[[YEARS]]
+<p>横盘其实从 2013 年就开始了（[[Y2013]]），2017 年涨过一次（[[Y2017]]）。</p>
+<p class="cap">图 4　往回看五年的夏普（横轴 = 五年的最后一个月）</p><div id="f4" style="height:380px"></div>
+<p>2014 到 2018 这一段的夏普是 [[SEEN]]，还不是最差的；最差的五年从 [[LOWAT]] 开始，[[LOW]]。我把底仓自己的历史按连续三个月一块随机重排 2,000 次：指定某一段五年，出现这么差的机会是 [[FIXED]]；十六年里<b>任何一段</b>出现这么差，机会是 [[ANY]]。这段是先在图上看到再圈出来的，所以该看后一个数。</p>
+
+<h2 id="s4">4. 哪几类资产拖的</h2>
+<p>每一类赚的 = 它的权重 × 它比现金多涨的部分，逐日相加。所有项加起来正好等于底仓的收益。</p>
+<p class="cap">图 5　每年各类资产给账本加了多少（百分点；黑点 = 合计）</p><div class="ctl"><span class="seg" id="c5"></span></div><div id="f5" style="height:450px"></div>
+<p class="cap">表 6　三段时期，各类资产每年贡献</p>[[CLASSES]]
+<p class="cap">表 7　18 只基金逐只看</p>[[ETFS]]
+<p class="note">总差距是 [[GAP]]，误差 ±[[GAPERR]]，大约两个标准误。这段时间是先看图再圈的，实际把握比这个数字显得小。</p>
+
+<h2 id="s5">5. 哪一层拖的</h2>
+<p>从 60/40 出发，每一步只改一件事，走到底仓。每一步的数字相加正好等于最后的底仓。</p>
+<p class="cap">图 6　每一步让每年多赚或少赚多少（百分点）</p><div id="f6" style="height:420px"></div>
+<p class="cap">表 8　每一步的数字（小字 = 1 个标准误）</p>[[LADDER]]
+<p>最大的一步是“换成 18 只等钱”。那五年只有美国大盘股涨得好：SPY 每年 [[SPY2]]，发达市场 EFA [[EFA2]]，新兴市场 EEM [[EEM2]]，商品大跌。分散本身就少赚了。风险均分反而补回一点，因为它少拿商品。这一步的误差也大，别当成精确数。</p>
+<p class="cap">图 7　各类资产每年的平均趋势分（0 = 全部退到现金，1 = 满拿）</p><div id="f7" style="height:300px"></div>
+<p class="cap">表 9　趋势分翻了多少次，花了多少</p>[[FLIPS]]
+<p class="note">翻转 = 一只基金的趋势分从 0 变成大于 0，或者反过来。“赚亏”是和“核心按比例缩小”比，同样大小的账本，只差在什么时候拿、拿哪类；横跨两段时期的按中点归类。短进短出亏的钱，靠更长的段赚回来，三段时期都是这样。</p>
+
+<h2 id="s6">6. 现成的说法，用数据检验</h2>
+<p>讨论时有一个没人验证过的说法：商品跌、美元强、加息、趋势被来回打脸。我在算拆分之前先写好了过线的标准：至少解释差距的四分之一。</p>
+<p class="cap">图 8　各条说法能解释差距的多少（虚线 = 事先定的 25%）</p><div id="f8" style="height:320px"></div>
+<p class="cap">表 10　逐条检验</p><div class="txt">[[CLAIM]]</div>
+<p class="cap">图 9　上：美元指数；下：各类资产在底仓里的累计贡献（百分点，逐日）</p><div id="f9" style="height:560px"></div>
+
+<h2 id="s7">7. 复盘：哪里没过，为什么，加什么</h2>
+<h3>哪里没过（Where it failed）</h3>
+<p>断在“五类资产轮流赚钱”这一环。底仓假设总有几类在赚；2014 到 2018 年，商品黄金和通胀债两类同时停了，合起来占差距的 [[SUM79]]。股票和信用债照常赚，但仓位太小，补不上。</p>
+<h3>数据里为什么（Why, in the data）</h3>
+<ul>
+<li><b>黄金：</b>自己每年比现金多赚从 [[GLDOWN1]] 掉到 [[GLDOWN2]]，[[GLDOUT]] 的月份趋势分是 0。一只基金就少了 [[GLDGAP]] 个百分点。</li>
+<li><b>通胀债：</b>TIP 自己从 [[TIPOWN1]] 掉到 [[TIPOWN2]]，趋势分也跟着降，所以拿得更少。</li>
+<li><b>趋势分在商品上帮了忙：</b>朴素核心的商品每年 [[CORECOM]]，底仓只有 [[BOOKCOM]]。它躲开了下跌，但躲开不等于赚钱。</li>
+<li><b>共同点（看到的，没有检验）：</b>真实利率每升 1 个百分点，当月平均：[[REAL]]。三只都怕真实利率上升，而那五年真实利率没有再降。它们分在三类里，其实有一部分是同一个风险。</li>
+</ul>
+<h3>范围对照（Scope comparison）</h3>
+<p class="cap">表 11　换一段时间，结论还在不在</p>[[WINS]]
+<p>五种圈法里，商品黄金和通胀债都是差距最大的两类。</p>
+<p class="cap">表 12　同样五年，换一种做法</p>[[SCOPE]]
+<p>凡是分散到五类的做法，那五年夏普都不到 0.25。只有 60/40 和 SPY 好，因为它们押的是美国大盘股。</p>
+<p class="cap">表 13　一直要付的代价，还是那五年特有的</p>[[ALWAYS]]
+<h3>加什么可能更好（What to add）：三条假设，都没有检验</h3>
+<p class="cap">表 14　假设和粗略概率（我的估计，不是算出来的）</p>
+<div class="txt"><div class="wrap"><table><thead><tr><th>假设</th><th>为什么可能有用</th><th>反面证据和风险</th><th>过筛选的粗略概率</th></tr></thead><tbody>
+<tr><td><b>1. 加第六类：货币的趋势</b>，美元涨时能拿着美元</td><td>底仓天生怕美元：美元涨 1%，当月平均 [[BETAUSD]]。五类里没有一类能稳定在美元上涨时赚钱。六种货币期货已签收，2010-06 起</td><td>“用美元趋势判断国外资产”已经试过，没过（IDEA-051）。这里是直接持有货币，机制不同，但要算进同一族的次数</td><td>约 10%</td></tr>
+<tr><td><b>2. 同一类里多拿强的</b>，例如股票里 SPY 强就多拿 SPY</td><td>那五年股票这一类里，SPY 和 EFA、EEM 每年差 6 到 8 个百分点，底仓的股票仓位里 SPY 只占 [[SPYPART]]</td><td>已有卡片 IDEA-072，停在主人要定的比较基准上。看完结果再想到“多拿 SPY”，很容易只是事后诸葛</td><td>约 10%</td></tr>
+<tr><td><b>3. 分类时按真实利率看，不按名字看</b>，把黄金、通胀债、国债当成一组来分风险</td><td>三类一起停，说明它们不是三份独立的风险</td><td>少拿它们会让 2019 到 2021 年少赚，那三年正是它们赚得最多。可能只是把好坏年份换个位置</td><td>约 5%</td></tr>
+</tbody></table></div></div>
+<p><b>防止只修这一段：</b>任何一条都要写成新想法，先定规则再跑，三段时期分开报告，不能只看 2014 到 2018 变好了没有。直接加大 SPY 不在名单里，因为那只是把已经知道的赢家放进去。</p>
+<h3>我的建议</h3>
+<p>先不改底仓。这段横盘按它自己的夏普并不反常，为一段五年去改规则，很可能修错地方。如果要往下走，先做第 1 条的 EDA：它针对的是底仓一直都有的弱点，不只是这五年的。</p>
+<h3>其他看到的，没有检验</h3>
+<ul>
+<li>朴素核心平均总仓位 [[COREGROSS]]，其中 [[TWO]] 是短期国债 SHY 和通胀债 TIP，两只都长期顶在单只 25% 的上限。它们波动小，所以底仓达不到 10% 波动的目标。</li>
+<li>底仓平均有 [[CASH]] 的钱在现金里。现金 ETF 比国库券利率每年还少赚一点，2014 到 2018 年最明显。</li>
+</ul>
+
+<h2 id="s8">8. 全部跑过的</h2>
+<p class="cap">表 15　沙盒日志，共 8 个账本</p><div class="txt">[[LOGS]]</div>
+<p class="note">拆分用的都是固定定义，没有挑选过参数。</p>
+
+<script>
+const D=/*DATA*/null;
+const C={equity:'#2a78d6',credit:'#eb6834',rates:'#1baf7a',commodity:'#eda100',inflation:'#8a63d2'},ORD=['equity','credit','rates','commodity','inflation'];
+const LINE={trend:{color:'#111',width:2.4},core:{color:'#2a78d6',width:1.8},'60/40':{color:'#eb6834',width:1.6},SPY:{color:'#999',width:1.5}};
+const PC={p1:'#b9c4d0',p2:'#eb6834',p3:'#5b7ea6'};
+const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
+const CFG={responsive:true,displayModeBar:innerWidth<700?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+const SH=(a,b)=>[{type:'rect',xref:'x',yref:'paper',x0:a||'2014-01-01',x1:b||'2018-12-31',y0:0,y1:1,fillcolor:'#000',opacity:.06,line:{width:0},layer:'below'}];
+const L=(o)=>({font:FONT,margin:{l:58,r:12,t:10,b:40},legend:{orientation:'h',y:-.14},hovermode:'x unified',...o});
+const X=o=>({hoverformat:'%Y-%m-%d',gridcolor:'#eee',...o}),Y=(t,o)=>({title:{text:t},gridcolor:'#eee',zerolinecolor:'#888',...o});
+function seg(id,opts,fn){const e=document.getElementById(id);opts.forEach(([k,n],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{e.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(k)};e.appendChild(b)});fn(opts[0][0])}
+const TWO=[['trend','趋势底仓'],['core','朴素核心']];
+seg('c1',TWO,b=>Plotly.react('f1',ORD.map(c=>({x:D.months,y:D.weight[b][c],name:D.cls[c],stackgroup:'a',mode:'lines',line:{width:.5,color:C[c],shape:'hv'},fillcolor:C[c],hovertemplate:'%{y:.1f}%'})),L({shapes:SH(),xaxis:X(),yaxis:Y('占净值（%）',{range:[0,b==='core'?150:100]})}),CFG));
+const cash=D.cash.map(x=>x/1e8);
+function grow(b,k,i0,i1,v0){let v=v0;const o=[];for(let i=i0;i<=i1;i++){if(!(v0===100&&i===i0))v*=1+cash[i]+k*(D.ret[b][i]/1e7-cash[i]);o.push(+v.toFixed(4))}return o}
+const B4=['trend','core','60/40','SPY'];
+Plotly.newPlot('f2',B4.map(b=>({x:D.dates,y:grow(b,D.k[b],0,D.dates.length-1,1),name:D.book[b],mode:'lines',line:LINE[b],hovertemplate:'%{y:.2f}'})),L({shapes:SH(),xaxis:X(),yaxis:Y('1 元的增长（线性）')}),CFG);
+{const i0=D.dates.findIndex(x=>x>='2014-01-01'),i1=D.dates.findLastIndex(x=>x<='2018-12-31');Plotly.newPlot('f3',B4.map(b=>({x:D.dates.slice(i0,i1+1),y:grow(b,1,i0,i1,100),name:D.book[b],mode:'lines',line:LINE[b],hovertemplate:'%{y:.1f}'})),L({xaxis:X({tickformat:'%Y-%m'}),yaxis:Y('水平，首日 = 100（线性）')}),CFG)}
+Plotly.newPlot('f4',['trend','core','60/40'].map(b=>({x:D.roll[b].x,y:D.roll[b].y,name:D.book[b],mode:'lines',line:LINE[b],hovertemplate:'%{y:.2f}'})),L({shapes:[{type:'line',xref:'x',yref:'paper',x0:'2018-12',x1:'2018-12',y0:0,y1:1,line:{color:'#888',dash:'dot',width:1}}],annotations:[{x:'2018-12',y:1,yref:'paper',text:'2014 到 2018',showarrow:false,xanchor:'left',font:{size:12}}],xaxis:X({hoverformat:'%Y-%m',type:'date'}),yaxis:Y('五年夏普')}),CFG);
+seg('c5',TWO,b=>{const y=Object.keys(D.year[b]);Plotly.react('f5',[...ORD.map(c=>({type:'bar',x:y,y:y.map(k=>D.year[b][k][c]),name:D.cls[c],marker:{color:C[c],line:{color:'#fff',width:1}},hovertemplate:'%{y:+.2f}'})),{type:'bar',x:y,y:y.map(k=>D.year[b][k].cost+D.year[b][k].cash_etf+D.year[b][k].borrow),name:'成本、融资和现金差',marker:{color:'#aaa'},hovertemplate:'%{y:+.2f}'},{x:y,y:y.map(k=>D.year[b][k].total),name:'合计',mode:'markers',marker:{color:'#111',size:9},hovertemplate:'%{y:+.2f}'}],L({barmode:'relative',shapes:SH('2013.5','2018.5').map(s=>({...s,x0:8.5,x1:13.5})),xaxis:{type:'category',gridcolor:'#eee'},yaxis:Y('百分点')}),CFG)});
+Plotly.newPlot('f6',Object.keys(D.p).map(p=>({type:'bar',x:D.ladderOrder.map(b=>D.step[b]),y:D.ladderOrder.map(b=>D.ladder[p][b]),name:D.p[p],marker:{color:PC[p]},hovertemplate:'%{y:+.2f}'})),L({margin:{l:58,r:12,t:innerWidth<700?90:10,b:80},legend:{orientation:'h',y:innerWidth<700?1.02:1.1,yanchor:'bottom'},xaxis:{tickangle:innerWidth<700?-50:0},yaxis:Y('每年百分点')}),CFG);
+{const R=[...ORD].reverse(),y=Object.keys(D.year.trend);Plotly.newPlot('f7',[{type:'heatmap',x:y,y:R.map(c=>D.cls[c]),z:R.map(c=>D.score[c]),zmin:0,zmax:1,colorscale:[[0,'#f4f7fb'],[1,'#1c5cab']],xgap:2,ygap:2,texttemplate:innerWidth<700?'':'%{z:.2f}',colorbar:{title:{text:'趋势分'},thickness:12},hovertemplate:'%{x} 年 %{y}：%{z:.2f}<extra></extra>'}],{font:FONT,margin:{l:90,r:10,t:10,b:40},shapes:[{type:'rect',xref:'x',yref:'paper',x0:8.5,x1:13.5,y0:0,y1:1,line:{color:'#eb6834',width:2}}],xaxis:{type:'category'}},CFG)}
+{const s=[...D.share].reverse();Plotly.newPlot('f8',[{type:'bar',orientation:'h',y:s.map(x=>x[0]),x:s.map(x=>x[1]),marker:{color:s.map(x=>x[0].includes('没有')?'#bbb':x[1]>=25?'#2a78d6':'#b9c4d0')},text:s.map(x=>x[1].toFixed(0)+'%'),textposition:'outside',cliponaxis:false,hovertemplate:'%{y}：%{x:.0f}%<extra></extra>'}],{font:FONT,margin:{l:170,r:40,t:10,b:45},showlegend:false,shapes:[{type:'line',x0:25,x1:25,yref:'paper',y0:0,y1:1,line:{color:'#111',dash:'dash',width:1.5}}],xaxis:{title:{text:'占差距的比例（%）'},gridcolor:'#eee'}},CFG)}
+Plotly.newPlot('f9',[{x:D.dates,y:D.usd,name:'美元指数',mode:'lines',line:{color:'#111',width:1.8},yaxis:'y',hovertemplate:'%{y:.1f}'},...ORD.map(c=>({x:D.dates,y:D.cum[c],name:D.cls[c],mode:'lines',line:{color:C[c],width:1.8},yaxis:'y2',hovertemplate:'%{y:+.2f}'}))],L({shapes:SH(),legend:{orientation:'h',y:-.08},xaxis:X({anchor:'y2'}),yaxis:Y('美元指数',{domain:[.68,1]}),yaxis2:Y('累计百分点',{domain:[0,.6]})}),CFG);
+</script>
+</body>
+</html>

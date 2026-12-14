@@ -3,7 +3,7 @@ id: 2026-12-14_flat_2014_2018
 date: 2026-12-14
 title: Why the base book was flat from 2014 to 2018 (attribution, training period only)
 question: Which asset classes and which layer held the base book back from 2014 to 2018, and is that period different from the rest?
-status: active
+status: complete
 data_cutoff: 2021-12-31
 inputs:
   - name: 20 ETF daily bars of the recorded book (total return, opens)
@@ -12,7 +12,11 @@ inputs:
   - name: FRED DTB3, DTWEXBGS, DGS10, DFF (point-in-time)
     dataset: fred/macro/global/native
     check: signed-off
-report: plan.md
+report: flat.html
 ideas: []
-verdict: ""
-next_step: run the split and write the page
+verdict: >-
+  The trend book earned 0.09% a year over cash in 2014-2018 against 2.20% in the other years. Commodities with gold carry 40%
+  of the gap and inflation-linked bonds 39%; equity and credit none. The drawdown cut never fired and the trend score's
+  timing carries 20%. Of the four claims, commodities and the dollar pass the line set before, hikes and whipsaw do not.
+  A five-year stretch this poor somewhere in sixteen years has a chance of about 47% at the book's own Sharpe.
+next_step: "the lead decides; recommendation: leave the book as it is, and if one idea follows, a currency trend class goes to an EDA first"
