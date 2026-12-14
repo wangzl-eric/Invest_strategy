@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-14: RF-TEAM (researcher base-book-components, theme base-book) — why the base book was flat from 2014 to 2018: commodities with gold and TIPS stopped paying (79% of the gap), not the trend score or the drawdown cut; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM G134 (researcher base-book-components, theme base-book) — training-period bench: two alarm actions on two base books, on one volatility and one deepest fall; neither is shown to be better; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM G131/G134 (researcher etf-pairs-rv, theme liquidity-gate) — IDEA-094 (credit into Treasuries when a VIX-curve alarm is real), card and training sandbox: nineteen changes to IDEA-093's pair give one candidate for the comparison harness (it missed its own line, 10.2% against 10%); the owner's linear model of false alarms does not work out of sample (area 0.50); no look, no trial, nothing read from 2022 on
 # 2026-12-13: RF-TEAM G131, evening (researcher etf-pairs-rv, theme liquidity-gate) — scope comparison and failure review for IDEA-093 and IDEA-089 at the owner's request: the recorded alarms lose on average whatever they protect (21 of 21), the data back three of IDEA-089's four funds, next is sizing without an alarm (IDEA-090); no look, no ledger row, no verdict changed
@@ -4587,6 +4588,28 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
   alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
 - Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
+
+### 2026-12-14 — RF-TEAM: why the base book was flat from 2014 to 2018 (researcher base-book-components)
+- The owner asked it while reading the G134 page. The recorded trend book (d8cba4eb) split by asset class, by ETF and by layer,
+  to 2021-12-31; plan and the line for each claim committed first. Eight fixed books in `sandbox_log.jsonl`; no trial, no
+  ledger row. The parts add up to the book's return; the book equals G134's day by day.
+- **Where:** +0.09% a year over cash in 2014-2018 against +2.20% in the other years. Of the 2.11-point gap (standard error 1.01),
+  commodities with gold carry 40%, TIPS 39%, Treasuries 20%; equity and credit none. SPY earned 8.3% a year over cash, but the
+  book held 2.3% of NAV in it and 59% in cash.
+- **Which layer:** the drawdown cut never fired before 2022. The trend score's timing was -0.17 a year (+0.26 in the other
+  years). The largest step is from 60/40 to the 18 ETFs: -6.31 a year.
+- **The claims:** commodities (40%, but gold that stopped paying, not oil losses) and the dollar (38%, same-month co-movement,
+  overlaps the first) pass the 25% line. Fed hikes (20%) and whipsaw (20%; -0.50 a year against -0.55 in the other years) do not.
+- **Unusual?** At the book's own Sharpe, a five-year stretch this poor shows up somewhere in sixteen years about 47% of the time.
+- **Added the same day (the owner's question): the five deepest falls at 10% volatility, and the deepest without the big events.**
+  Trend book -25.9% (8 sessions in March 2020: credit, TIPS), core -38.6% (2008), 60/40 -29.1%, SPY -31.4%. Cutting calendar 2020
+  and September to November 2008 leaves -13.8 / -20.8 / -21.1 / -23.1%; cutting the falls' own days (SPY's high to low) leaves
+  -15.0 / -21.0 / -12.4 / -12.6%. The first cut leaves most of the 2007-2009 fall in 60/40 and SPY. What is left for the trend book is
+  2006-05 to 2007-06, when the recorded short-history rule skipped twelve month-ends; its share was not measured.
+- Recommendation to the lead: leave the book as it is. Three untested hypotheses on the page (currency trend class, ranking
+  inside a class, risk groups by real-rate exposure), rough odds 10%, 10%, 5%.
+- Files: `knowledge/studies/2026-12-14_flat_2014_2018/`, `tests/unit/test_flat_2014_2018.py`
+- Status: COMPLETE
 
 ### 2026-12-14 — RF-TEAM G134: the training-period bench, base book plus an action at the alarm (researcher base-book-components)
 - Asked by the lead (DX136): put the two candidates of etf-pairs-rv (PR 307) and drawdown-leaders (PR 309) beside the base

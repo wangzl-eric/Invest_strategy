@@ -8,6 +8,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | active | 2021-12-31 | [plan.md](2026-12-15_flow_features_exploration/plan.md) | — |
 | [A linear model that tells false VIX-curve alarms from real ones (training period only)](2026-12-14_false_alarm_model/) | 2026-12-14 | complete | 2021-12-31 | [index.html](2026-12-14_false_alarm_model/report/index.html) | [IDEA-094](../reports/IDEAS.md#idea-094) |
+| [Why the base book was flat from 2014 to 2018 (attribution, training period only)](2026-12-14_flat_2014_2018/) | 2026-12-14 | complete | 2021-12-31 | [flat.html](2026-12-14_flat_2014_2018/flat.html) | — |
 | [EDA: the whole base book steps out when everyone needs dollars at once](2026-12-13_eda_liquidity_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_liquidity_gate/eda.md) | [IDEA-093](../reports/IDEAS.md#idea-093), [IDEA-094](../reports/IDEAS.md#idea-094) |
 | [EDA: VIX-inversion gate on the base book's credit and inflation-linked sleeves (stress-gate)](2026-12-13_eda_stress_gate/) | 2026-12-13 | complete | 2025-09-30 | [eda.md](2026-12-13_eda_stress_gate/eda.md) | [IDEA-089](../reports/IDEAS.md#idea-089) |
 | [EDA: sizing credit, EM debt and TIPS on a stress volatility (base book)](2026-12-13_eda_stress_vol_sizing/) | 2026-12-13 | active | 2025-09-30 | [eda_plan.md](2026-12-13_eda_stress_vol_sizing/eda_plan.md) | [IDEA-090](../reports/IDEAS.md#idea-090) |
@@ -85,6 +86,19 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|
 | US ETF daily bars (the 17 ETFs of the mix) | lake `yfinance/bars/etf_us/1d` | signed-off — WARN, signed off 2026-11-18 |
 | VIX, VIX3M, broad dollar, bills, fed funds, Baa spread, yields | lake `fred/macro/global/native` | signed-off — WARN, signed off 2026-12-01 |
+
+## Why the base book was flat from 2014 to 2018 (attribution, training period only)
+
+`2026-12-14_flat_2014_2018` · complete · data to 2021-12-31
+
+- **Question**: Which asset classes and which layer held the base book back from 2014 to 2018, and is that period different from the rest?
+- **Verdict**: The trend book earned 0.09% a year over cash in 2014-2018 against 2.20% in the other years. Commodities with gold carry 40% of the gap and inflation-linked bonds 39%; equity and credit none. The drawdown cut never fired and the trend score's timing carries 20%. Of the four claims, commodities and the dollar pass the line set before, hikes and whipsaw do not. A five-year stretch this poor somewhere in sixteen years has a chance of about 47% at the book's own Sharpe.
+- **Next step**: the lead decides; recommendation: leave the book as it is, and if one idea follows, a currency trend class goes to an EDA first
+
+| Input | From | Check |
+|---|---|---|
+| 20 ETF daily bars of the recorded book (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, DTWEXBGS, DGS10, DFF (point-in-time) | lake `fred/macro/global/native` | signed-off |
 
 ## EDA: the whole base book steps out when everyone needs dollars at once
 
