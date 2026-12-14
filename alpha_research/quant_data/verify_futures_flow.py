@@ -8,8 +8,8 @@ file; a line is never moved to turn a check green):
 * L0  the build and the bars manifest are ``success``, every file has its recorded sha256.
 * L1  columns, one row per date and root, dates ascending, nothing after the last settled
   session (BARS-KI-1), value ranges that hold by definition.
-* L2  exchange sessions without a row (WARN when every one is a vendor-degraded date, FAIL
-  otherwise); minutes per day against the neighbouring days; share of rows with features per
+* L2  exchange sessions without a row (FAIL if the raw vendor file holds bars for one, WARN
+  otherwise: the gap is the vendor's); minutes per day against the neighbouring days; share of rows with features per
   root (PASS >= 98%, WARN >= 75%, FAIL below); four rolls a year for ES and ZN.
 * L3  VA-007: on the four once-doubled days the front volume over cleared volume is below 1.5.
 * L4  no row ends after 18:00 New York of its date; truncation: ES and GC rebuilt from data
@@ -18,6 +18,10 @@ file; a line is never moved to turn a check green):
   is an average around the close; ES settled 15 minutes later before 2020-10).
 * L6  six days recomputed from the **raw vendor files** by plain loops that share no code with
   the builder (:func:`hand_day`), every feature equal to 1e-9.
+
+Changed after the dry run of 2026-12-14, before any recorded run: the first line of L2 asked
+for the vendor's degraded mark and now asks the raw files, because three real vendor gaps
+carry no mark; :func:`hand_day` keeps the forward-only roll and the blanked days.
 
 ZQ, SR3 and SDA are judged apart: their trading sits in contracts the bars do not hold, or
 barely exists, so ``read_table`` refuses them. They would FAIL the coverage line.
@@ -38,6 +42,8 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from alpha_research.quant_data.futures import flow_features as ff
+from alpha_research.quant_data.paths import DataLakeConfig
+from alpha_research.quant_data.pipelines.ingest_futures_bars import sessions_by_root
 from alpha_research.quant_data.qconfig import QuantDataSettings
 from alpha_research.quant_data.verify_kit import FAIL, PASS, WARN, Checks, band, finish
 
@@ -51,15 +57,31 @@ NY, CHICAGO, UTC = (
     ZoneInfo("UTC"),
 )
 
-#: Hand-checked days: root, date, day session in New York time, and the weekdays of the
-#: preceding weeks that were no session of their own (their bars belong to the next one).
+#: Hand-checked days: root, date, day session in New York time, the weekdays of the preceding
+#: weeks that were no session of their own (their bars belong to the next one), and the days
+#: the builder blanks: part of the day missing at the vendor (CL), or past the April gold
+#: deadline while June has no bars (GC 2013-03-26).
 HAND_DAYS = (
-    ("ES", "2020-03-12", (9, 30), (16, 0), ("2020-01-20", "2020-02-17")),
-    ("ES", "2011-08-08", (9, 30), (16, 0), ("2011-05-30", "2011-07-04")),
-    ("ZN", "2023-03-13", (8, 20), (15, 0), ("2023-01-16", "2023-02-20")),
-    ("GC", "2013-04-15", (8, 20), (13, 30), ("2013-02-18", "2013-03-29")),
-    ("CL", "2020-03-09", (9, 0), (14, 30), ("2020-01-20", "2020-02-17")),
-    ("ZC", "2023-06-30", (9, 30), (14, 15), ("2023-05-29", "2023-06-19")),
+    ("ES", "2020-03-12", (9, 30), (16, 0), ("2020-01-20", "2020-02-17"), ()),
+    ("ES", "2011-08-08", (9, 30), (16, 0), ("2011-05-30", "2011-07-04"), ()),
+    ("ZN", "2023-03-13", (8, 20), (15, 0), ("2023-01-16", "2023-02-20"), ()),
+    (
+        "GC",
+        "2013-04-15",
+        (8, 20),
+        (13, 30),
+        ("2013-02-18", "2013-03-29"),
+        ("2013-03-26",),
+    ),
+    (
+        "CL",
+        "2020-03-09",
+        (9, 0),
+        (14, 30),
+        ("2020-01-20", "2020-02-17"),
+        ("2020-02-27", "2020-02-28"),
+    ),
+    ("ZC", "2023-06-30", (9, 30), (14, 15), ("2023-05-29", "2023-06-19"), ()),
 )
 
 
@@ -99,6 +121,7 @@ def hand_day(
     opens: tuple[int, int],
     settles: tuple[int, int],
     holidays: Sequence[date] = (),
+    blanked: Sequence[date] = (),
 ) -> dict[str, float]:
     """Every feature of one day by plain loops over raw bars (no pandas, no shared code)."""
     sessions: dict[date, dict[int, list[tuple]]] = {}
@@ -113,8 +136,15 @@ def hand_day(
     dates = sorted(d for d in sessions if d <= day)[1:]  # the first can be cut
 
     facts = []
+    held, left = None, set()  # a contract once left is never held again
     for d in dates:
-        front = max(sessions[d], key=lambda k: sum(b[5] for b in sessions[d][k]))
+        open_to_hold = [k for k in sessions[d] if k not in left]
+        front = max(open_to_hold, key=lambda k: sum(b[5] for b in sessions[d][k]))
+        if held not in (None, front):
+            left.add(held)
+        held = front
+        if d in blanked:
+            continue
         bars = sorted(sessions[d][front])
         start = datetime(d.year, d.month, d.day, *opens, tzinfo=NY).astimezone(UTC)
         end = datetime(d.year, d.month, d.day, *settles, tzinfo=NY).astimezone(UTC)
@@ -192,7 +222,7 @@ def hand_day(
 
 
 def check_by_hand(checks: Checks, table: pd.DataFrame, raw_job: Path) -> None:
-    for root, day, opens, settles, holidays in HAND_DAYS:
+    for root, day, opens, settles, holidays, partial in HAND_DAYS:
         d = date.fromisoformat(day)
         hand = hand_day(
             read_raw(raw_job, root, d),
@@ -200,6 +230,7 @@ def check_by_hand(checks: Checks, table: pd.DataFrame, raw_job: Path) -> None:
             opens,
             settles,
             [date.fromisoformat(h) for h in holidays],
+            [date.fromisoformat(h) for h in partial],
         )
         row = table[(table["root"] == root) & (table["date"] == pd.Timestamp(day))]
         code = row.iloc[0]
@@ -289,8 +320,23 @@ def check_structure(checks: Checks, table: pd.DataFrame) -> None:
     checks.add("L1", "value_ranges", FAIL if any(bad.values()) else PASS, bad)
 
 
+def raw_bars_on(raw_job: Path, day: str, roots: Sequence[str]) -> int:
+    """Bars of ``roots`` in the raw vendor file whose trade date is ``day``."""
+    import databento as db
+
+    (path,) = raw_job.glob(f"glbx-mdp3-{day[:7].replace('-', '')}*.ohlcv-1m.dbn.zst")
+    frame = db.DBNStore.from_file(path).to_df()
+    trade = frame.index.tz_convert(str(CHICAGO)).tz_localize(None) + pd.Timedelta("7h")
+    wanted = frame["symbol"].str.split(".").str[0].isin(roots)
+    return int((wanted & (trade.normalize() == pd.Timestamp(day))).sum())
+
+
 def check_sessions(
-    checks: Checks, table: pd.DataFrame, build: dict, settings: QuantDataSettings
+    checks: Checks,
+    table: pd.DataFrame,
+    build: dict,
+    settings: QuantDataSettings,
+    raw_job: Path,
 ) -> None:
     degraded = {
         x["date"] for x in ff._bars_manifest(settings)["condition"]["not_available"]
@@ -301,24 +347,29 @@ def check_sessions(
         if r not in ff.THIN_ROOTS
     }
     every = sorted({d for days in missing.values() for d in days})
-    unexplained = [d for d in every if d not in degraded]
+    lost = {
+        d: n
+        for d in every
+        if (n := raw_bars_on(raw_job, d, [r for r in missing if d in missing[r]]))
+    }
     checks.add(
         "L2",
         "sessions_without_a_row",
-        FAIL if unexplained else WARN if every else PASS,
+        FAIL if lost else WARN if every else PASS,
         {
-            "dates": every,
-            "not_vendor_degraded": unexplained,
-            "per_root": {r: len(d) for r, d in missing.items()},
+            "dates": {d: [r for r in missing if d in missing[r]] for d in every},
+            "bars_in_the_raw_files": lost,
+            "without_a_vendor_mark": [d for d in every if d not in degraded],
         },
     )
-    extra = {}
+    config = DataLakeConfig(root=settings.data_lake_root)
+    request = ff._bars_manifest(settings)["request"]
+    known = sessions_by_root(config, request["start"], request["end"])
+    found = {}
     for root, g in table.groupby("root"):
-        known = pd.DatetimeIndex(ff.exchange_sessions(root, settings=settings))
-        extra[root] = [
-            str(d.date()) for d in pd.DatetimeIndex(g["date"]).difference(known)
-        ]
-    found = {r: d for r, d in extra.items() if d}
+        extra = [str(d.date()) for d in g["date"] if d not in known[root]]
+        if extra:
+            found[root] = extra
     checks.add("L2", "rows_on_no_session", FAIL if found else PASS, found)
 
     import exchange_calendars as xc
@@ -327,7 +378,7 @@ def check_sessions(
     full = set(nyse.sessions) - set(nyse.early_closes)
     holiday_side = {d + pd.Timedelta(days=k) for d in _holidays(nyse) for k in (-1, 1)}
     short = {}
-    for root, g in table[table["front_ok"]].groupby("root"):
+    for root, g in table[table["ofi"].notna()].groupby("root"):
         if root in ff.THIN_ROOTS:
             continue
         n = g.set_index("date")["n_bars"].astype(float)
@@ -351,6 +402,8 @@ def check_sessions(
         lambda s: s.astype(float).rolling(41, center=True, min_periods=10).median()
     )
     thin = flagged[flagged["n_bars"] < 0.9 * usual.loc[flagged.index]]
+    thin = thin[~thin["partial_day"]]
+    blank = flagged[flagged["partial_day"]]
     checks.add(
         "L2",
         "vendor_degraded_rows",
@@ -358,8 +411,12 @@ def check_sessions(
         {
             "rows": len(flagged),
             "dates": int(flagged["date"].nunique()),
-            "rows_under_90pct_of_usual_minutes": len(thin),
-            "on": sorted({str(d.date()) for d in thin["date"]}),
+            "blanked_as_partial": {
+                str(d.date()): sorted(g["root"]) for d, g in blank.groupby("date")
+            },
+            "under_90pct_of_the_neighbours_but_kept": {
+                str(d.date()): sorted(g["root"]) for d, g in thin.groupby("date")
+            },
         },
     )
 
@@ -378,6 +435,7 @@ def check_coverage(checks: Checks, table: pd.DataFrame) -> None:
             "rows": len(g),
             "with_features": round(share, 4),
             "front_not_in_bars": int((~g["front_ok"]).sum()),
+            "partial_days": int(g["partial_day"].sum()),
             "by_month": {int(k): int(v) for k, v in blank.sort_index().items()},
             "median_minutes_per_day": float(g["n_bars"].median()),
         }
@@ -534,13 +592,13 @@ def run(
     checks = Checks(ff.SLUG, run_date or date.today().isoformat())
     build = check_files(checks, s)
     check_structure(checks, table)
-    check_sessions(checks, table, build, s)
+    job = ff._bars_manifest(s)["jobs"]["ohlcv-1m"]
+    raw = s.data_lake_root / "raw/databento/bars/cme_futures/1m" / job
+    check_sessions(checks, table, build, s, raw)
     check_coverage(checks, table)
     check_against_chain(checks, table, s)
     check_clock(checks, table)
     check_truncation(checks, table, s)
-    job = ff._bars_manifest(s)["jobs"]["ohlcv-1m"]
-    raw = s.data_lake_root / "raw/databento/bars/cme_futures/1m" / job
     check_by_hand(checks, table, raw)
     return finish(checks, out=out, record=record)
 

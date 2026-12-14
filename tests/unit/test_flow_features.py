@@ -154,11 +154,10 @@ class TestFrontContract:
 
     def _ok(self, days, leaders, root="GC"):
         front = ff.front_contracts(days)
-        known = pd.DataFrame(leaders, columns=["session_date", "leader"])
-        known["session_date"] = pd.to_datetime(known["session_date"]).astype(
-            "datetime64[ns]"
-        )
-        return list(ff.front_coverage(front, days, known, root)["front_ok"])
+        chain = pd.DataFrame(leaders, columns=["session_date", "contract"])
+        chain["session_date"] = pd.to_datetime(chain["session_date"])
+        chain["cleared_volume"] = range(len(chain), 0, -1)  # the first one listed leads
+        return list(ff.front_coverage(front, days, chain, root)["front_ok"])
 
     def test_a_month_that_never_leads_is_not_a_front(self):
         # December gold is in neither the bars nor the chain: October only looks like it.
@@ -176,8 +175,8 @@ class TestFrontContract:
             ("2025-07-29", "GCQ2025", "2025-08-27", 5_000),
         ]
         assert self._ok(_volumes(rows), [("2025-07-25", "GCQ2025")]) == [True, False]
-        rows.append(("2025-07-29", "GCZ2025", "2025-12-29", 1_000))
-        assert self._ok(_volumes(rows), [("2025-07-25", "GCQ2025")]) == [True, True]
+        both = [*rows, ("2025-07-29", "GCZ2025", "2025-12-29", 1_000)]
+        assert self._ok(_volumes(both), [("2025-07-25", "GCQ2025")]) == [True, True]
 
     def test_todays_chain_leader_is_not_used(self):
         days = _volumes([("2025-06-03", "GCQ2025", "2025-08-27", 5_000)])
@@ -223,9 +222,30 @@ class TestTable:
         bars, chain = _walk(3)
         out = ff.root_features(bars, chain, "ES", degraded=["2024-04-02"])
         assert list(out.columns) == ff.COLUMNS
-        assert list(out["vendor_degraded"]) == [False, True, False]
+        # the date itself and the next one, which holds its evening
+        assert list(out["vendor_degraded"]) == [False, True, True]
+        assert not out["partial_day"].any()
         end = out["last_bar_end"].dt.tz_convert("America/New_York")
         assert set(end.dt.strftime("%H:%M")) == {"17:00"}
+
+    def test_a_partial_degraded_day_is_blanked_and_not_used_later(self):
+        bars, chain = _walk(25)
+        days = list(chain["session_date"])
+        bad = str(days[20].date())
+        half = (bars["trade_date"] == days[20]) & (bars.index % 2 == 0)
+        out = ff.root_features(bars[~half], chain, "ES", degraded=[bad])
+        assert list(out.index[out["partial_day"]]) == [20]
+        assert out.loc[20, ff.FEATURES].isna().all()
+        without = out["volume"].drop(index=20).iloc[-21:-1].mean()
+        assert out.loc[24, "vpin_bucket"] == pytest.approx(without / 50)
+        # the same short day without the vendor's mark is a real short day
+        kept = ff.root_features(bars[~half], chain, "ES")
+        assert not kept["partial_day"].any() and np.isfinite(kept.loc[20, "ofi"])
+
+    def test_degraded_friday_does_not_touch_monday(self):
+        days = pd.DatetimeIndex(["2024-05-09", "2024-05-10", "2024-05-13"])
+        assert list(ff.degraded_dates(days, ["2024-05-10"])) == [days[1]]
+        assert list(ff.degraded_dates(days, ["2024-05-12"])) == [days[2]]
 
     def test_thin_roots_are_refused(self):
         with pytest.raises(ValueError, match="too thin"):

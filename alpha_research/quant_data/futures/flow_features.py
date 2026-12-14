@@ -27,11 +27,15 @@ sessions the contract the market really trades has no bars. ``front_ok`` is Fals
   (:data:`MAIN_MONTHS`: gold's October only looks like the front while December is missing), or
 * the settle chain's volume leader of the previous session (``leader``) has no bars on *t*, or
 * the front contract is past its roll deadline (``contracts.yaml``) and the next main
-  contract has no bars on *t*.
+  contract has no bars on *t*, so the day volume moves over can not be seen.
 
-Those rows keep their contract, prices, volume and bar counts, and every feature is NaN: a
-thin neighbour contract is never used as a stand-in. Sessions with no bars at all (vendor
-gaps) have no row; they are listed in the build manifest.
+``partial_day`` is True when the vendor marks the date as degraded and the row has under
+:data:`PARTIAL_BELOW` of the median minutes of the previous :data:`LOOKBACK` rows (CL
+2020-02-28: a third of its minutes). The mark comes from the vendor's later audit.
+
+Rows with either mark keep their contract, prices, volume and bar counts, and every feature
+is NaN: a thin neighbour contract or half a day is never used as a stand-in. Sessions with no
+bars at all (vendor gaps) have no row; they are listed in the build manifest.
 
 Two windows are used, on purpose:
 
@@ -113,6 +117,7 @@ BUCKETS_PER_DAY = 50
 VPIN_WINDOW = 50
 #: Fewer traded minutes than this: the row's features are NaN.
 MIN_BARS = 60
+PARTIAL_BELOW = 0.9
 LAST_HOUR = pd.Timedelta(minutes=60)
 #: Delivery months that lead their market. Checked against the settle chain 2026-12-14: no
 #: other month leads while the next main month is listed (GC: December above October on
@@ -150,6 +155,7 @@ PLAIN_COLUMNS = [
     "leader",
     "front_ok",
     "vendor_degraded",
+    "partial_day",
     "last_bar_end",
 ]
 FLOW_FEATURES = ["signed_volume", "ofi", "vpin", "down_up_volume"]
@@ -221,13 +227,13 @@ def next_main(contract: str, months: str) -> str:
 
 
 def front_coverage(
-    front: pd.DataFrame, days: pd.DataFrame, leaders: pd.DataFrame, root: str
+    front: pd.DataFrame, days: pd.DataFrame, chain: pd.DataFrame, root: str
 ) -> pd.DataFrame:
     """Add ``leader`` (the chain's, known before *t*) and ``front_ok`` (module docstring)."""
     out = front.assign(trade_date=rf._session_dates(front["trade_date"]))
     out = pd.merge_asof(
         out.sort_values("trade_date"),
-        leaders.sort_values("session_date"),
+        chain_leaders(chain).sort_values("session_date"),
         left_on="trade_date",
         right_on="session_date",
         allow_exact_matches=False,
@@ -246,12 +252,11 @@ def front_coverage(
             return True
         if contract[-5] not in months:
             return False
-        late = day >= deadlines[contract]
-        return not late or (day, next_main(contract, months)) in traded
+        seen = (day, next_main(contract, months)) in traded
+        return seen or day < deadlines[contract]
 
-    out["front_ok"] = [
-        ok(*row) for row in zip(out["trade_date"], out["contract"], out["leader"])
-    ]
+    columns = ["trade_date", "contract", "leader"]
+    out["front_ok"] = [ok(*row) for row in zip(*(out[c] for c in columns))]
     return out
 
 
@@ -379,12 +384,19 @@ def day_session(bars: pd.DataFrame, root: str) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 
-def _degraded_days(bars: pd.DataFrame, degraded: Sequence[str]) -> pd.DatetimeIndex:
-    """Trade dates touching a UTC date the vendor marks as degraded."""
-    bad = pd.DatetimeIndex(pd.to_datetime(list(degraded)))
-    utc_date = bars["ts"].dt.tz_localize(None).dt.normalize()
-    hit = bars.loc[utc_date.isin(bad), "trade_date"].unique()
-    return pd.DatetimeIndex(hit).union(bad)
+def degraded_dates(
+    trade_dates: pd.DatetimeIndex, degraded: Sequence[str]
+) -> pd.DatetimeIndex:
+    """Trade dates touching a UTC date the vendor marks as degraded: the date itself, and
+    the next trade date, which holds its evening (no evening session on Friday)."""
+    hit = []
+    for bad in pd.to_datetime(list(degraded)):
+        later = trade_dates[trade_dates > bad]
+        if bad in trade_dates:
+            hit.append(bad)
+        if bad.dayofweek != 4 and len(later):
+            hit.append(later[0])
+    return pd.DatetimeIndex(hit)
 
 
 def expected_sessions(
@@ -418,7 +430,7 @@ def root_features(
     bars = bars[bars["trade_date"] <= pd.Timestamp(chain["session_date"].max())]
     days = contract_days(bars)
     calendar = expected_sessions(days["trade_date"], sessions)
-    front = front_coverage(front_contracts(days), days, chain_leaders(chain), root)
+    front = front_coverage(front_contracts(days), days, chain, root)
 
     # Day-session prices on the front contract, plus the session before (overnight return).
     previous = pd.Series(calendar[:-1], index=calendar[1:])
@@ -438,11 +450,15 @@ def root_features(
     out["day_open"], out["day_close"] = prices["open"], prices["close"]
     total = days.groupby("trade_date")["volume"].sum()
     out["volume_share"] = out["volume"] / total.reindex(out.index).astype(float)
-    out["vendor_degraded"] = out.index.isin(_degraded_days(bars, degraded))
+    out["vendor_degraded"] = out.index.isin(degraded_dates(out.index, degraded))
+    usual = out["n_bars"].astype(float).shift().rolling(LOOKBACK, min_periods=1)
+    short = out["n_bars"] < PARTIAL_BELOW * usual.median()
+    out["partial_day"] = out["vendor_degraded"] & short
 
-    # Features. Thin dates and dates whose real front contract has no bars are NaN.
-    flow_ok = out["front_ok"] & (out["n_bars"] >= MIN_BARS)
-    day_ok = out["front_ok"] & (out["n_day_bars"] >= MIN_BARS)
+    # Features. Thin or partial dates, and dates without the real front contract, are NaN.
+    whole = out["front_ok"] & ~out["partial_day"]
+    flow_ok = whole & (out["n_bars"] >= MIN_BARS)
+    day_ok = whole & (out["n_day_bars"] >= MIN_BARS)
     covered = out.loc[flow_ok]
     out = out.join(vpin(held[held["trade_date"].isin(covered.index)], covered))
     out = out.join(day_session(held, root))
@@ -516,13 +532,22 @@ def sha256(path: Path) -> str:
 
 
 def exchange_sessions(root: str, *, settings: QuantDataSettings) -> list[pd.Timestamp]:
-    """Sessions of ``root``: the settle chain's, plus vendor-degraded open days."""
+    """Sessions of ``root``: the settle chain's, plus vendor-degraded open days.
+
+    New York Stock Exchange holidays are left out: the chain carries settles on some of them
+    (Good Friday, 2018-12-05) when the product did not trade. Where it did trade, the bars
+    bring the date back (:func:`expected_sessions`).
+    """
+    import exchange_calendars as xc
+
     from alpha_research.quant_data.paths import DataLakeConfig
     from alpha_research.quant_data.pipelines.ingest_futures_bars import sessions_by_root
 
     request = _bars_manifest(settings)["request"]
     config = DataLakeConfig(root=settings.data_lake_root)
-    return sorted(sessions_by_root(config, request["start"], request["end"])[root])
+    known = sessions_by_root(config, request["start"], request["end"])[root]
+    nyse = xc.get_calendar("XNYS", start="2010-01-01")
+    return sorted(set(known) & set(nyse.sessions.tz_localize(None)))
 
 
 def build(
@@ -557,6 +582,7 @@ def build(
             "span": [str(table["date"].min().date()), str(table["date"].max().date())],
             "sessions_without_bars": [str(d.date()) for d in missing],
             "front_missing": int((~table["front_ok"]).sum()),
+            "partial_days": int(table["partial_day"].sum()),
             "with_ofi": int(table["ofi"].notna().sum()),
             "with_day_features": int(table["day_return"].notna().sum()),
             "rolls": int(table["rolled"].sum()),
@@ -582,6 +608,7 @@ def build(
             "buckets_per_day": BUCKETS_PER_DAY,
             "vpin_window": VPIN_WINDOW,
             "min_bars": MIN_BARS,
+            "partial_below": PARTIAL_BELOW,
         },
         "columns": COLUMNS,
         "rows": sum(r["rows"] for r in per_root.values()),
