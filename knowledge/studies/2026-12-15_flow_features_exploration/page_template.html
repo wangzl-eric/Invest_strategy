@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期货里的买卖压力，能让趋势分和门控更准吗</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--mute:#5f5f5f;--line:#dedede;--bg:#fff;--soft:#f5f5f3}
+body{margin:0 auto;max-width:1280px;padding:20px 18px 60px;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:20px;margin:40px 0 8px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:16px;margin:22px 0 4px}
+p{margin:8px 0;max-width:900px}.note{color:var(--mute);font-size:13px;max-width:1000px}
+.concl{background:var(--soft);padding:12px 18px;border-radius:8px;max-width:1000px}.concl li{margin:6px 0}
+ol.steps{max-width:900px}ol.steps li{margin:6px 0}ul.txtlist{max-width:900px}ul.txtlist li{margin:6px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0;align-items:flex-end}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #bdbdbd;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 11px;font-size:13.5px;font-family:inherit;cursor:pointer;border-right:1px solid #d8d8d8;color:var(--ink)}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:#191919;color:#fff}
+.seg button:focus-visible{outline:2px solid #2a78d6;outline-offset:1px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ececec;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top}
+th{background:var(--soft);font-weight:600;vertical-align:bottom;white-space:normal;min-width:74px}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:130px;white-space:normal}th:first-child{background:var(--soft);z-index:2}
+tr.b td{background:#f5f5f3}tr.hi td{font-weight:650}
+.txt table th{text-align:left}.txt table td{white-space:normal;text-align:left;min-width:120px}
+code{background:#f0f0ee;padding:1px 5px;border-radius:4px;font-size:13px}
+.ci{color:#5f5f5f;font-size:12px}ol.toc{columns:2;max-width:1000px;font-size:14px}.cap{font-weight:600;margin:20px 0 6px}
+@media(max-width:700px){ol.toc{columns:1}}@media(max-width:520px){body{padding:14px 10px 40px}h1{font-size:21px}}
+</style>
+<script>/*PLOTLY*/</script>
+</head>
+<body>
+<h1>期货里的买卖压力，能让趋势分和门控更准吗？</h1>
+<!-- 这里留给主管的读法 -->
+<p class="note">训练期沙盒，只读到 2021-12-31，没有读 2022 年以后 · 是探索，不是试验，全部是样本内的数字（写明“别的年份定规则”的除外） · 不是持仓，不是投资建议 · [[MADE]] 跑的，[[DRAWN]] 画的</p>
+<div class="concl"><p><b>一句话：看不出这六个特征能让趋势分或门控更准，也没有一行让账本变好。</b>按事先写好的规则，趋势分这一题记“不清楚”，门控这一题记“没有信息”。</p><ul>[[CONCL]]</ul></div>
+<p class="cap">目录</p>
+<ol class="toc">
+<li><a href="#s1">数字从哪里来</a>（表 1）</li>
+<li><a href="#s2">怎么做的</a>（表 2、表 3）</li>
+<li><a href="#s3">六个特征长什么样</a>（图 1 到图 6，表 4 到表 8）</li>
+<li><a href="#s4">问题一：趋势分能更快离开、更快回来吗</a>（图 7 到图 9，表 9 到表 12）</li>
+<li><a href="#s5">问题二：门控能更准吗</a>（图 10，表 13、表 14）</li>
+<li><a href="#s6">放进账本</a>（图 11 到图 13，表 15 到表 19）</li>
+<li><a href="#s7">两个小问题：第三天止损；方向还是大小</a>（图 14，表 20、表 21）</li>
+<li><a href="#s8">复盘：哪里没过，为什么，加什么</a>（表 22、表 23）</li>
+<li><a href="#s9">其他看到的，没有检验</a></li>
+<li><a href="#s10">全部跑过的</a>（表 24）</li>
+</ol>
+
+<h2 id="s1">1. 数字从哪里来</h2>
+<p class="cap">表 1　每个数字的性质和日期</p><div class="txt">[[ORIGIN]]</div>
+<p class="note">假设：账本全部净成本。ETF 按 IBKR 阶梯佣金（10 万美元账户，每单最低 0.35 美元）加单边 5 个基点；收盘决定，第二天开盘成交；底仓每月末调一次。60/40（SPY 60 / IEF 40，每月调）和 SPY 用同一套成本。</p>
+
+<h2 id="s2">2. 怎么做的</h2>
+<ol class="steps">
+<li><b>要改进的两样东西。</b>趋势分：每只基金每月末读一次，等于 z 夹在 0 和 2 之间再除以 2，所以是 0 到 1，趋势向下就是 0。z 是两种趋势的标准分的平均：快慢均线差（8 到 64 天四档），和突破（20 到 320 天五档）。账本的权重 = 朴素核心（五类资产按风险平分）的权重 × 趋势分。门控（IDEA-094）：VIX 曲线报警以后，等 VIX 除以 VIX3M 到 1.10，再把信用债换成同样波动的国债，拿 20 个交易日。</li>
+<li><b>数据。</b>[[FIRST]] 到 [[LAST]]，[[N]] 个交易日，九只基金分四组：股票五只（SPY、IWM、EFA、EEM、EWJ）看标普期货 ES，国债两只（IEF、TLT）看十年期国债期货 ZN，黄金 GLD 看 GC，原油 USO 看 CL。信用债和通胀债没有对应的期货，所以不在里面。</li>
+<li><b>压力怎么来的。</b>数据里没有真正的买方卖方。做法是看每一分钟：价格涨，这一分钟的成交大部分算买；价格跌，大部分算卖。它是估计，会带着价格本身的影子。</li>
+<li><b>六个特征</b>（表 2）。都取最近五天，再和自己过去一年比：高出几个标准差。数字越大，这只资产受到的卖压越大。</li>
+<li><b>什么时候能用。</b>期货一天的数据要到纽约时间 17:00 才收完，晚于股票收盘。所以某天的读数，到下一个交易日收盘才用，再下一个开盘成交。全页都是这个时差。</li>
+<li><b>看哪些日子。</b>“急跌日”：一只基金三天的跌幅，超过它平常三天波动的 1.5 倍。一只基金一天算一个，一共 [[FALLN]] 个；SPY 有 [[SPYN]] 个，分成 [[SPYF]] 次。“空仓日”：账本上一次月末读到的趋势分是 0，共 [[OUTN]] 个。</li>
+<li><b>预测什么。</b>动作真正交易的那只基金：下一个开盘成交，十个交易日后的开盘再反向，中间比现金多赚多少，除以它平常的波动。</li>
+<li><b>怎么打分。</b>相关系数：把日子按读数排名，再按之后的收益排名，看两个排名有多一致。1 是完全一致，0 是没关系。四组各算各的再平均，五只股票基金合起来只算一票。</li>
+<li><b>和什么比。</b>和运气比。把特征整体错开 126 到 2,643 天，特征和收益就对不上了，再照样从六个里挑最大的。错开 [[WORLDS]] 次，有多少次不比我们的小，就是“运气”那一列。最后的规则放进账本，和原来的账本、和不用期货的简单规则比。</li>
+</ol>
+<p class="cap">表 2　六个特征，每个用标普期货 2018-02-05 那天的数字举例</p><div class="txt">[[FEATS]]</div>
+<p class="note">方向是看数据之前写的：“减” = 读数越高，我预计之后跌得越多。收盘一小时那个我预计会涨回来，所以写“加”。</p>
+<p class="cap">表 3　一个例子，从价格走到“运气”</p><div class="txt">[[EXAMPLE]]</div>
+
+<h2 id="s3">3. 六个特征长什么样</h2>
+<p>先看它们自己，不看之后的收益。</p>
+<p class="cap">图 1　全部日子和急跌日的读数（方框 = 中间一半，横线 = 中位数，须 = 5% 到 95%；单位：标准差）</p><div class="ctl"><span class="seg" id="c1"></span></div><div id="f1" style="height:400px"></div>
+<p class="cap">表 4　同一组的数字</p><div id="t4"></div>
+<p>急跌日的读数确实更高。标普的净卖出，全部日子的中位数是 [[S_ALL]]，急跌日是 [[S_FALL]]。但它和标普自己五天涨跌的相关是 [[S_OWN]]，黄金更高，[[G_OWN]]：估计出来的“卖压”，大半就是价格跌了这件事。</p>
+<p class="cap">图 2　SPY 每次急跌的第一天前后，六个特征的平均读数（[[AROUND]] 次急跌，0 = 第一个急跌日；单位：标准差）</p><div id="f2" style="height:420px"></div>
+<p class="cap">表 5　图 2 的数字</p>[[AROUNDT]]
+<p class="cap">图 3　同样这些急跌里，SPY 平均跌了多少（%，跌之前的收盘 = 0，线性刻度）</p><div id="f3" style="height:300px"></div>
+<p class="cap">表 6　图 3 的数字</p>[[SPYT]]
+<p><b>这两张图是全页的关键。</b>第一天之前的十天，六个特征平均都没有离开 0 多远（最大 [[BEFORE]]）。它们到第一天之后的 1 到 5 天才最高，而 SPY 平均的跌幅在第一天就已经到底：[[SPY0]]，五天后 [[SPY5]]。特征和下跌同时亮，没有提前。</p>
+<h3>五次有名的急跌，逐日看</h3>
+<div class="ctl"><span class="seg" id="c4"></span></div>
+<p class="cap">图 4　SPY，高点 = 100（逐日，日历轴，线性刻度）</p><div id="f4"></div>
+<p class="cap">图 5　标普期货的六个特征（标准差；2 以上算“亮了”）</p><div id="f5"></div>
+<p class="cap">图 6　账本里 SPY 的趋势分（0 = 空仓，1 = 满拿）</p><div id="f6"></div>
+<p class="note" id="foot4"></p>
+<p class="cap">表 7　五次急跌，谁先动（括号里 = 那天收盘时 SPY 离高点已经跌了多少）</p><div class="txt">[[FALLS]]</div>
+<p>[[FALLTEXT]]</p>
+<p class="cap">表 8　趋势分动之前，每个特征最高到过多少（从 SPY 高点，到每天读的趋势分砍半的前一天；标准差）</p>[[T_BEFORE]]
+<p>[[BEFORETEXT]]</p>
+
+<h2 id="s4">4. 问题一：趋势分能更快离开、更快回来吗</h2>
+<h3>更快离开：急跌日，读数越高，之后跌得越多吗？</h3>
+<p class="cap">图 7　急跌日：每个特征和之后十天收益的平均相关（点 = 实际，灰条 = 单看这一个特征时运气的 95% 范围）</p><div id="f7" style="height:320px"></div>
+<p class="cap">表 9　图 7 的数字</p>[[T_LEAVE]]
+<p><b>没有信息。</b>最强的是净卖出，[[L_BEST]]，而且方向和我写的相反。错开的日子里，[[L_LUCK]] 都能挑出一个不比它小的。去掉 2020 年、换成 21 天、换成更急的跌，都没有变。这里要 [[L_SEE]] 左右的相关才有八成机会看出来，所以只能说“没有大的关系”，不能说“完全没有”。</p>
+<h3>更快回来：空仓日，读数能说明它要涨回来吗？</h3>
+<p class="cap">图 8　空仓日：每个特征和之后十天收益的平均相关（画法同图 7）</p><div id="f8" style="height:320px"></div>
+<p class="cap">表 10　图 8 的数字</p>[[T_RETURN]]
+<p class="cap">图 9　运气有多大：[[WORLDS]] 次错位，每次从六个里挑最大的（空仓日）</p><div id="f9" style="height:300px"></div>
+<p class="cap">表 11　图 9 的数字</p>[[T_LUCK]]
+<p><b>不清楚，只有避险这一个碰到线边。</b>它的意思是：股票被卖、国债被买得越厉害，空仓的股票基金之后十天涨得越多；空仓的国债基金反过来，国债被卖时之后涨得越多。四组方向都一样，去掉 2020 年也一样，比三个不用期货的参考都大。但运气是 [[R_LUCK]]，事先定的线是 2.5%，差一点没过；方向也和我事先写的相反。按写好的规则，记“不清楚”。</p>
+<p>它不只是价格的影子：把标普和国债期货自己的五天涨跌拿掉以后，相关还剩 [[COPYLEFT]]。经济上说得通的解释是，急着避险的人愿意让价，接手的人之后收回一点。[[RAREA]]</p>
+<p class="cap">表 12　把最强的特征当成“是或否”，和平常的比例、运气的范围一起看</p>[[T_SIDES]]
+<p class="note">“别的年份定规则”：判断某一年时，特征、方向和分界线都用另外十年定，前后各剪掉 11 天。更快离开那一行，十一年里换了 [[L_USED]] 个不同的特征，说明没有一个是稳定的；更快回来那一行，十一年选的都是避险。运气范围只对一个特征算，没有算“六个里挑一个”，所以偏窄。</p>
+
+<h2 id="s5">5. 问题二：门控能更准吗</h2>
+<p>警报太少，所以先看信用债篮子（LQD、HYG、EMB）全部的急跌日，再看 39 次警报本身。</p>
+<p class="cap">图 10　信用债急跌日：每个特征和“信用债换国债”之后 20 天收益的相关（画法同图 7）</p><div id="f10" style="height:320px"></div>
+<p class="cap">表 13　图 10 的数字（[[G_N]] 个急跌日，[[G_F]] 次急跌）</p>[[T_GATE]]
+<p><b>没有信息。</b>最强的还是净卖出，[[G_BEST]]，[[G_LUCK]] 的错位能做到。方向又是反的：标普被卖得越凶，信用债换国债越不划算，可能是因为那时信用债已经快跌完了。把标普自己的涨跌拿掉，只剩 [[G_LEFT]]。</p>
+<p class="cap">表 14　2011 到 2021 年的 39 次警报，[[A_TRUE]] 次是真的（[[A_BASE]]）：每个特征用同样的等待规则，同样动 [[A_EXITS]] 次</p>[[T_ALARMS]]
+<p>没有一个特征比 1.10 线多抓到真警报。从六个里挑最好的，运气平均也能抓到 [[A_LUCKMEAN]] 次。[[A_PAID]]</p>
+<p class="note">真警报 = 之后 21 天内，那项研究的组合（账本的替身）最深跌超过 2.89%，直接用 IDEA-094 的标签。F = 去掉赚得最多的那一段之后，赚的钱是亏的钱的几倍。1.10 线在这 [[A_EXITS]] 次上，按原研究自己的组合算是 [[A_FREC]]；本表按信用债篮子算，是 [[A_FOURS]]。记录里的 1.60 包含 2008 年，那时期货表还没有数据。</p>
+
+<h2 id="s6">6. 放进账本</h2>
+<p>账本怎么构成，写在第 2 节第一条。直觉：五类资产风险平分，谁也不做主；趋势分让它在长跌里慢慢退出，但八天的急跌躲不开。下面每一行只改一件事。</p>
+<p class="cap">表 15　每一行改了什么</p><div class="txt">[[ROWS]]</div>
+<p class="cap">图 11　1 元的增长，全部调到同样 10% 波动（样本内，净成本，线性刻度；点图例开关）</p><div id="f11" style="height:460px"></div>
+<p class="cap">表 16　两把尺子：同样 10% 波动，和同样最深跌 10%</p>[[T_BOOKS]]
+<p class="note">[[RAW]] 放大倍数是事后算的，只用来比较：底仓要放大 [[K]] 倍才有 10% 波动，总仓位约 [[KGROSS]] 倍，超过 1.5 倍上限，实际做不到。</p>
+<p class="cap">图 12　离高点多远，同样 10% 波动（样本内，%，逐日，线性刻度）</p><div id="f12" style="height:360px"></div>
+<p class="cap">表 17　图 12 的数字：最大回撤，和五次急跌里各亏多少（%，同样 10% 波动）</p>[[T_FIVE]]
+<p class="note">五次急跌从 SPY 的高点算到低点，是这段时间的总收益，不是回撤。</p>
+<p class="cap">表 18　每一行减去原来的账本：每年多赚多少，同样 10% 波动（百分点，括号 = 95% 区间）</p>[[T_DIFF]]
+<p>规则事先写好：用别的年份定规则的那一行，区间要全部在 0 以上，去掉 2020 年仍在 0 以上，还要胜过两个简单参考，才算“让账本更好”。<b>没有一行做到。</b>更快离开明显更差；更快回来和原来一样，而且不如什么都不看、一直留一半；门控那一行几乎没有变化。</p>
+<p class="cap">图 13　累计差：每一行减去原来的账本（样本内，百分点，原始仓位，逐日相加；灰色 = 五次急跌）</p><div id="f13" style="height:400px"></div>
+<p class="cap">表 19　差在哪里：五次急跌里，和其余的日子里（百分点，原始仓位）</p>[[T_WHERE]]
+<p><b>止损在大跌里确实省钱，但平时付的更多。</b>每个急跌日都卖十天：五次大跌（共 [[INN]] 天）省了 [[E_IN]] 个百分点，其余 [[OUTDAYS]] 天少赚 [[E_OUT]] 个。账本自己最深的三次回撤也在表里，2013 到 2016 年那次慢跌，止损反而更深。账本在这些回撤里亏在哪只基金，昨天那页（底仓横盘，它的表 15）已经按类别拆过，这里不重复。</p>
+
+<h2 id="s7">7. 两个小问题</h2>
+<h3>急跌第三天止损：看自己的价格，还是看压力？</h3>
+<p>做法：五只股票基金的 [[STOPN]] 个急跌日，标签是“之后十天亏钱”（[[STOPB]] 会）。逻辑回归，三套输入：自己的价格（昨天、前天、再前三天的涨跌，波动跳升，离 63 天高点多远）；六个压力特征；两套一起。每次留出一年，用另外十年拟合。打分是“猜对次序的比例”：随便拿同一年里一个亏的日子和一个不亏的日子，模型把亏的排在前面的机会。50% 是抛硬币。只在同一年里比，模型就不能靠“哪一年容易跌”得分。</p>
+<p class="cap">表 20　样本内和留出的那一年</p>[[T_STOP]]
+<p>自己的价格有一点点，[[STOPOWN]]，还分不清是不是运气。压力特征在没见过的年份是 [[STOPFLOW]]，比抛硬币差：每年的方向不一样，学到的反而帮倒忙。加进去以后，[[STOPOWN]] 掉到 [[STOPBOTH]]。</p>
+<h3>压力特征说的是方向，还是大小？</h3>
+<p class="cap">图 14　全部日子：特征和之后十天的“方向”“大小”“拿掉自己波动之后的大小”的相关</p><div id="f14" style="height:360px"></div>
+<p class="cap">表 21　图 14 的数字（括号 = 错位里有多少不比它小）</p>[[T_SIZE]]
+<p>只有盘中波动跳升说明之后会动得更大，拿掉过去的波动以后还剩 [[RV_LEFT]]，错位 [[SIZEW]] 次没有一次做到。但它很小：只用基金自己 63 天的波动，相关就有 [[OWN63]]。所以它顶多是风险尺子上的一个小刻度，不是涨跌的预报。</p>
+
+<h2 id="s8">8. 复盘：哪里没过，为什么，加什么</h2>
+<h3>哪里没过（Where it failed）</h3>
+<p>断在“痕迹领先价格”这一环。我事先写的链条是：被迫卖出的人要卖好几天，先在期货里留下痕迹，之后价格继续跌。痕迹有（图 1），但它和下跌同一天出现（图 2），之后也没有继续跌（表 9）。</p>
+<h3>数据里为什么（Why, in the data）</h3>
+<ul class="txtlist">[[WHY]]</ul>
+<p class="cap">表 22　换一个范围，结论还在不在（平均相关）</p>[[T_SCOPE]]
+<h3>加什么可能更好（What to add）：三条假设，都没有检验</h3>
+<p class="cap">表 23　按我的把握排序，概率是粗估，不是算出来的</p><div class="txt">[[T_NEXT]]</div>
+<p><b>我的建议：</b>这六个特征不再用来改趋势分和门控，也不再换窗口、换线去找。数据表留着，以后有新机制再用。下一步做 IDEA-095 的 EDA，先回答“股票多拿多少”，再回答“止损能不能胜过按波动调仓位”。</p>
+
+<h2 id="s9">9. 其他看到的，没有检验</h2>
+<ul class="txtlist">[[SEEN]]</ul>
+
+<h2 id="s10">10. 全部跑过的</h2>
+<p class="cap">表 24　沙盒日志，共 [[LOGN]] 行</p><div class="txt">[[LOGS]]</div>
+<p class="note">方案 plan.md 在提交 <code>92b8ffc6</code>（2026-12-15 00:24）里，早于任何一次把特征和收益放在一起。没有换过特征、窗口和分界线。</p>
+
+<script>
+const D=/*DATA*/null;
+const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'},NARROW=innerWidth<700;
+const CFG={responsive:true,displayModeBar:NARROW?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+const COL={sell5:'#2a78d6',vpin:'#8a63d2',hour5:'#eda100',rvjump:'#d6455d',day5:'#1baf7a',flight5:'#111'},F=Object.keys(COL);
+const BOOK={trend:{color:'#111',width:2.4},return:{color:'#1baf7a',width:2},leave:{color:'#d6455d',width:1.8},gate:{color:'#8a63d2',width:1.6},every_fall:{color:'#f0a5a5',width:1.4},half_always:{color:'#9ad7bf',width:1.4},reread:{color:'#c7a25b',width:1.4},deep:{color:'#b7a3e0',width:1.4},known:{color:'#bbb',width:1.2},'60/40':{color:'#eb6834',width:1.6},SPY:{color:'#999',width:1.5}};
+const L=o=>({font:FONT,margin:{l:58,r:14,t:10,b:40},legend:{orientation:'h',y:-.14},hovermode:'x unified',...o});
+const X=o=>({hoverformat:'%Y-%m-%d',gridcolor:'#eee',...o}),Y=(t,o)=>({title:{text:t},gridcolor:'#eee',zerolinecolor:'#888',...o});
+function seg(id,opts,fn){const e=document.getElementById(id);opts.forEach(([k,n],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{e.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(k)};e.appendChild(b)});fn(opts[0][0])}
+seg('c1',Object.entries(D.group),g=>{const box=(k,n,c)=>({type:'box',name:n,x:F.map(f=>D.name[f]),lowerfence:F.map(f=>D.alone[g][f][k][0]),q1:F.map(f=>D.alone[g][f][k][1]),median:F.map(f=>D.alone[g][f][k][2]),q3:F.map(f=>D.alone[g][f][k][3]),upperfence:F.map(f=>D.alone[g][f][k][4]),marker:{color:c},line:{width:1.5},hoverinfo:'y+name'});Plotly.react('f1',[box('all','全部日子','#9aa4af'),box('fall','急跌日','#d6455d')],L({boxmode:'group',hovermode:'closest',xaxis:{},yaxis:Y('标准差')}),CFG);document.getElementById('t4').innerHTML=D.t4[g]});
+const zero=[{type:'line',x0:0,x1:0,yref:'paper',y0:0,y1:1,line:{color:'#888',dash:'dot',width:1}}];
+Plotly.newPlot('f2',F.map(f=>({x:D.around.steps,y:D.around.mean[f],name:D.name[f],mode:'lines+markers',line:{color:COL[f],width:2},marker:{size:5},hovertemplate:'%{y:+.2f}'})),L({shapes:zero,xaxis:{title:{text:'离第一个急跌日几个交易日'},gridcolor:'#eee',dtick:5},yaxis:Y('标准差'),legend:{orientation:'h',y:-.2}}),CFG);
+Plotly.newPlot('f3',[{x:D.around.steps,y:D.around.spy,name:'SPY',mode:'lines+markers',line:{color:'#111',width:2},marker:{size:5},hovertemplate:'%{y:+.2f}%'}],L({shapes:zero,margin:{l:58,r:14,t:10,b:50},showlegend:false,xaxis:{title:{text:'离第一个急跌日几个交易日'},gridcolor:'#eee',dtick:5},yaxis:Y('累计涨跌（%，线性）')}),CFG);
+const DAY=864e5;
+seg('c4',Object.entries(D.episode).map(([k,v])=>[k,v.name]),k=>{const e=D.episode[k];['f4','f5','f6'].forEach((id,n)=>{const el=document.getElementById(id),{data,layout}=structuredClone(e.fig[n]);layout.margin.r=NARROW?12:160;if(NARROW)data.forEach(t=>{if(t.meta==='label')t.textfont.color='rgba(0,0,0,0)'});const room=(el.clientWidth-layout.margin.l-layout.margin.r)/11;let s=e.days.map((d,i)=>i);if(s.length>room)s=s.filter(i=>e.days[i][2]);const step=Math.ceil(s.length/room);s=s.filter((_,j)=>j%step===0);layout.xaxis.tickvals=s.map(i=>e.days[i][0]);layout.xaxis.ticktext=s.map(i=>e.days[i][1]?e.days[i][0].slice(5):`<span style="color:#b0b0b0">${e.days[i][0].slice(5)}</span>`);Plotly.react(el,data,layout,CFG)});document.getElementById('foot4').innerHTML=e.foot});
+function dots(id,d,what='平均相关'){const o=[...F].reverse();Plotly.newPlot(id,[...o.map(f=>({x:d.band[f],y:[D.name[f],D.name[f]],mode:'lines',line:{color:'#d5d9de',width:16},hoverinfo:'skip',showlegend:false})),{x:o.map(f=>d.mean[f]),y:o.map(f=>D.name[f]),mode:'markers+text',marker:{size:11,color:o.map(f=>f===d.best?'#d6455d':'#2a78d6')},text:o.map(f=>(d.mean[f]>=0?'+':'')+d.mean[f].toFixed(2)),textposition:'top center',textfont:{size:11.5},hovertemplate:'%{y}：%{x:+.3f}<extra></extra>',showlegend:false}],{font:FONT,margin:{l:104,r:16,t:14,b:44},hovermode:'closest',shapes:[{type:'line',x0:0,x1:0,yref:'paper',y0:0,y1:1,line:{color:'#888',width:1}}],xaxis:{title:{text:what+'（红点 = 六个里最大的）'},range:d.range,gridcolor:'#eee'},yaxis:{}},CFG)}
+dots('f7',D.leave);dots('f8',D.return);dots('f10',D.gate,'相关');
+Plotly.newPlot('f9',[{type:'bar',x:D.hist.x,y:D.hist.y,marker:{color:'#b9c4d0'},hovertemplate:'%{x:.3f}：%{y} 次<extra></extra>'}],{font:FONT,margin:{l:58,r:14,t:26,b:44},bargap:.06,shapes:[[D.hist.ours,'#d6455d','solid'],[D.hist.line,'#111','dash']].map(([v,c,s])=>({type:'line',x0:v,x1:v,yref:'paper',y0:0,y1:1,line:{color:c,dash:s,width:2}})),annotations:[{x:D.hist.ours,y:1.0,yref:'paper',yanchor:'bottom',xanchor:'right',text:'实际 '+D.hist.ours.toFixed(4),showarrow:false,font:{color:'#d6455d',size:12}},{x:D.hist.line,y:1.0,yref:'paper',yanchor:'bottom',xanchor:'left',text:' 2.5% 线 '+D.hist.line.toFixed(4),showarrow:false,font:{size:12}}],xaxis:{title:{text:'六个里最大的平均相关（绝对值）'},gridcolor:'#eee'},yaxis:Y('次数')},CFG);
+const cash=D.cash.map(x=>x/1e8),SHOW=['trend','return','leave','60/40','SPY'];
+function path(b){let v=1;return D.ret[b].map((r,i)=>v*=1+cash[i]+D.k[b]*(r/1e7-cash[i]))}
+const G={};Object.keys(BOOK).forEach(b=>G[b]=path(b));
+const line=(b,y,h)=>({x:D.dates,y,name:D.book[b],mode:'lines',line:BOOK[b],visible:SHOW.includes(b)?true:'legendonly',hovertemplate:h});
+Plotly.newPlot('f11',Object.keys(BOOK).map(b=>line(b,G[b].map(v=>+v.toFixed(4)),'%{y:.2f}')),L({legend:{orientation:'h',y:-.1},xaxis:X(),yaxis:Y('1 元的增长（线性）')}),CFG);
+Plotly.newPlot('f12',Object.keys(BOOK).map(b=>{let p=1;return line(b,G[b].map(v=>{if(v>p)p=v;return +(100*(v/p-1)).toFixed(2)}),'%{y:.1f}%')}),L({legend:{orientation:'h',y:-.12},xaxis:X(),yaxis:Y('离高点（%）')}),CFG);
+Plotly.newPlot('f13',Object.keys(BOOK).filter(b=>!['trend','60/40','SPY'].includes(b)).map(b=>{let c=0;return{...line(b,D.ret[b].map((r,i)=>+(c+=(r-D.ret.trend[i])/1e5).toFixed(3)),'%{y:+.2f}'),visible:['return','leave','every_fall','gate'].includes(b)?true:'legendonly'}}),L({legend:{orientation:'h',y:-.12},shapes:D.spans.map(([a,b])=>({type:'rect',xref:'x',yref:'paper',x0:a,x1:b,y0:0,y1:1,fillcolor:'#000',opacity:.09,line:{width:0},layer:'below'})),xaxis:X(),yaxis:Y('累计百分点')}),CFG);
+Plotly.newPlot('f14',[['sign','方向（涨还是跌）','#2a78d6'],['size','大小（动多少）','#eda100'],['size_left','拿掉自己过去的波动之后的大小','#d6455d']].map(([k,n,c])=>({type:'bar',name:n,x:F.map(f=>D.name[f]),y:F.map(f=>D.size[f][k].corr),marker:{color:c},hovertemplate:'%{y:+.3f}'})),L({legend:{orientation:'h',y:-.16},xaxis:{},yaxis:Y('平均相关')}),CFG);
+</script>
+</body>
+</html>

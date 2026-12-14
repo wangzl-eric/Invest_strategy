@@ -183,6 +183,23 @@ class TestGate:
         assert fl.without_the_best(rows, paid) == pytest.approx(1.0)
 
 
+def test_the_stop_is_scored_on_pairs_of_one_year_only():
+    tables = _load(HERE / "tables.py", "g136_tables")
+    rng = np.random.default_rng(3)
+    year, score, bad = (
+        rng.integers(2011, 2015, 200),
+        rng.normal(size=200),
+        rng.random(200) < 0.4,
+    )
+    won = pairs = 0.0
+    for i in np.flatnonzero(bad):
+        for j in np.flatnonzero(~bad & (year == year[i])):
+            won, pairs = won + (score[i] > score[j]), pairs + 1
+    assert tables.auc_in_years(score, bad, year) == pytest.approx(won / pairs)
+    moved = score + 10.0 * (year - 2011)  # knowing which year was bad earns nothing
+    assert tables.auc_in_years(moved, bad, year) == pytest.approx(won / pairs)
+
+
 def test_the_study_stays_in_the_training_period():
     log = HERE / "sandbox_log.jsonl"
     if not log.exists():
