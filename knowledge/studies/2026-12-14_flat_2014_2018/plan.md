@@ -58,3 +58,18 @@ it passes its line, otherwise **not supported**:
 
 Five years are one case. Splits describe; they do not prove a cause. ETFs join over time (18 only from 2011-2012), so the first
 period holds fewer of them.
+
+## Added 2026-12-14, after the page: the five deepest falls (the owner's question, sent by the lead)
+
+Written before the list was made; the deepest fall of each book at 10% volatility was already known from G134.
+
+- Trend book, core, 60/40, SPY, each scaled once to 10% volatility over the whole training period. A **fall** runs from a high to the
+  day that high is passed again; its depth is at its low. Five deepest of each. A fall that has not recovered by 2021-12-31 says so.
+- **Who lost it:** each day's contribution times that day's level over the level at the high, summed from high to low. This adds
+  up exactly to the depth.
+- **Two ways to leave the big events out**, side by side. (1) G134's: calendar 2020 and September to November 2008. (2) The falls'
+  own dates: the same days for every book, from SPY's high to its low, 2007-2009 and 2020. Both ways: the days are cut from all
+  curves, the rest is joined, and the volatility is set to 10% again on what is left. As a check on (2), each book's own
+  high-to-recovery dates.
+- The owner's new wording, deepest fall of at most 20% to 25% at 10% volatility, was said by voice and is not confirmed in
+  writing. It is a reference on the page, not a line.
