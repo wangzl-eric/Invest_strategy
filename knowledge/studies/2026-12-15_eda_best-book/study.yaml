@@ -3,7 +3,7 @@ id: 2026-12-15_eda_best-book
 date: 2026-12-15
 title: "EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)"
 question: How much of the base book should be in stocks, and does intraday volatility from CME futures forecast the ETFs' risk better than daily closes do, up to 2021-12-31?
-status: active
+status: complete
 kind: eda
 card: IDEA-095
 data_cutoff: 2021-12-31
@@ -18,7 +18,12 @@ inputs:
   - name: FRED DTB3, VIXCLS, VXVCLS, WALCL (point-in-time)
     dataset: fred/macro/global/native
     check: signed-off
-report: eda_plan.md
+report: best_book.html
 ideas: [IDEA-095]
-verdict: ""
-next_step: "run the plan: the volatility race, three stock sizes, the 54 books, then one candidate"
+verdict: >-
+  Close (recommended; the lead decides). At 10% volatility none of three larger stock sizes beats the recorded book on both Sharpe
+  and Calmar. The futures table lowers the loss of the stocks' volatility forecast by 7.7% at five sessions (11 of 11 years), not at
+  21, and VIX already holds it. The candidate has Sharpe 0.63 in sample and 0.58 picked again without each year; 60/40 has 0.73.
+next_step: >-
+  No run on 2022 to 2025-09 (chance to pass 1 to 5%). The owner settles the drawdown line (10%, or the 20 to 25% mentioned on
+  2026-12-14); then the base book's next version measures its limits after the trend score, without extra stocks.
