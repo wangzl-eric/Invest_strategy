@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | active | 2021-12-31 | [eda_plan.md](2026-12-15_eda_best-book/eda_plan.md) | [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [A linear model that tells false VIX-curve alarms from real ones (training period only)](2026-12-14_false_alarm_model/) | 2026-12-14 | complete | 2021-12-31 | [index.html](2026-12-14_false_alarm_model/report/index.html) | [IDEA-094](../reports/IDEAS.md#idea-094) |
 | [Why the base book was flat from 2014 to 2018 (attribution, training period only)](2026-12-14_flat_2014_2018/) | 2026-12-14 | complete | 2021-12-31 | [flat.html](2026-12-14_flat_2014_2018/flat.html) | — |
@@ -59,6 +60,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)
+
+`2026-12-15_eda_best-book` · active · data to 2021-12-31
+
+- **Question**: How much of the base book should be in stocks, and does intraday volatility from CME futures forecast the ETFs' risk better than daily closes do, up to 2021-12-31?
+- **Verdict**: —
+- **Next step**: run the plan: the volatility race, three stock sizes, the 54 books, then one candidate
+
+| Input | From | Check |
+|---|---|---|
+| daily realized volatility, overnight and day-session returns of ES, ZN, GC, CL (front contract, from 1-minute bars) | lake `features/futures/flow_daily/cme/1d` | signed-off — WARN, 12 roots signed off by the owner 2026-12-14 (DX139); starts 2010-06-07; GC has features on 81% of the rows, nothing filled in |
+| 20 ETF daily bars of the recorded book (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
+| FRED DTB3, VIXCLS, VXVCLS, WALCL (point-in-time) | lake `fred/macro/global/native` | signed-off |
 
 ## Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)
 
