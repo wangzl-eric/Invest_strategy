@@ -1,0 +1,440 @@
+[
+  {
+    "check": "who_bad_times",
+    "link": "who",
+    "implication": "Stocks lose when credit is tight, so their holders bear a risk others pay to shed",
+    "refuted_if": "the mean month in the tenth of months when LQD loses most against IEF is above -1%",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "mean_month_pct": -5.3,
+      "any_month_pct": 0.6,
+      "months": 20,
+      "negative": 17
+    },
+    "note": "stocks fall with credit: the premium is pay for a real risk",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "pressure_clusters",
+    "link": "pressure",
+    "implication": "A loud month is followed by a loud month",
+    "refuted_if": "rank correlation of ES volatility inside the day with SPY's next month is under 0.3",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "rank_corr_es": 0.48,
+      "own_closes": 0.42,
+      "vix": 0.58,
+      "months": 131
+    },
+    "note": "volatility comes in clusters; daily closes and VIX show it as well",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "trace_stocks",
+    "link": "trace",
+    "implication": "The table improves the volatility forecast of the stock ETFs",
+    "refuted_if": "the loss is not lower at either 5 or 21 sessions",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "5_sessions": {
+        "lower_pct": 7.7,
+        "t": 2.7,
+        "years": "11/11",
+        "no_2020": 6.3,
+        "helps": "yes"
+      },
+      "10_sessions": {
+        "lower_pct": 7.6,
+        "t": 1.9,
+        "years": "11/11",
+        "no_2020": 4.7,
+        "helps": "yes"
+      },
+      "21_sessions": {
+        "lower_pct": -0.7,
+        "t": -0.5,
+        "years": "7/11",
+        "no_2020": 0.3,
+        "helps": "no"
+      }
+    },
+    "note": "yes for the next one to two weeks, in every year; no for the next month, the horizon a monthly book uses",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "trace_others",
+    "link": "trace",
+    "implication": "The same holds for Treasuries, gold and oil",
+    "refuted_if": "the loss is not lower in any of the three groups",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "treasuries_5": {
+        "lower_pct": 1.0,
+        "t": 0.5,
+        "years": "8/11",
+        "no_2020": 1.6,
+        "helps": "in part"
+      },
+      "treasuries_21": {
+        "lower_pct": -6.6,
+        "t": -0.8,
+        "years": "8/11",
+        "no_2020": 2.7,
+        "helps": "no"
+      },
+      "gold_5": {
+        "lower_pct": 2.8,
+        "t": 1.7,
+        "years": "7/11",
+        "no_2020": 1.7,
+        "helps": "yes"
+      },
+      "gold_21": {
+        "lower_pct": 6.8,
+        "t": 2.0,
+        "years": "7/11",
+        "no_2020": 5.8,
+        "helps": "yes"
+      },
+      "oil_5": {
+        "lower_pct": 3.6,
+        "t": 1.2,
+        "years": "8/11",
+        "no_2020": 5.3,
+        "helps": "in part"
+      },
+      "oil_21": {
+        "lower_pct": 9.1,
+        "t": 1.7,
+        "years": "9/11",
+        "no_2020": 10.3,
+        "helps": "yes"
+      }
+    },
+    "note": "gold and oil yes, also for the next month; Treasuries no, because of March 2020",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "returns_size",
+    "link": "returns",
+    "implication": "More in stocks raises the return for the risk taken and does not deepen the fall",
+    "refuted_if": "no size beats the recorded book on both Sharpe and Calmar over 2005 to 2021",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "recorded": [
+        0.6,
+        0.23,
+        -25.9
+      ],
+      "10_pct": [
+        0.61,
+        0.22,
+        -28.1
+      ],
+      "20_pct": [
+        0.56,
+        0.2,
+        -28.6
+      ],
+      "40_pct": [
+        0.49,
+        0.16,
+        -29.5
+      ]
+    },
+    "note": "[Sharpe, Calmar, deepest fall %] at 10% volatility: 10% in stocks ties, 20% and 40% are worse",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "returns_sizing",
+    "link": "returns",
+    "implication": "Sizing by a forecast lowers the deepest fall at the same volatility, the better forecast more",
+    "refuted_if": "the fall is not smaller with any forecast",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "undecided",
+    "numbers": {
+      "rows": 20,
+      "fall_smaller": 14,
+      "best_by_points": 7.8,
+      "range_clear_of_zero": 0,
+      "sharpe_higher": 0,
+      "sharpe_fixed": 0.61,
+      "sharpe_sized": [
+        0.41,
+        0.56
+      ]
+    },
+    "note": "2011 to 2021: some rows fall less, none beyond chance, and every one has a lower Sharpe ratio",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_bear",
+    "link": "failure:equity_bear",
+    "implication": "In a long bear market the larger sleeve loses more than the book can make up",
+    "refuted_if": "reported, no line: candidate against the recorded book and 60/40, 2007-10-09 to 2009-03-09",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "candidate": 4.7,
+      "recorded": 17.7,
+      "60/40": -29.0,
+      "SPY": -31.4
+    },
+    "note": "% at 10% volatility: the trend score had most of the stocks sold",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_rebound",
+    "link": "failure:bear_rebound",
+    "implication": "The market turns within days and a sleeve cut for volatility misses it",
+    "refuted_if": "reported, no line: size of the volatility-sized sleeve on bear_rebound days against the fixed one",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "days": 129,
+      "mean_size": 0.58,
+      "sleeve_return_those_days_pct": 18.1,
+      "missed_pct": 7.3
+    },
+    "note": "cut to under half just when the sleeve earned most",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_qe",
+    "link": "failure:qe_expanding",
+    "implication": "A central bank ends the selling and the forecast stays too high for weeks",
+    "refuted_if": "reported, no line: realized over forecast volatility of SPY, next 21 sessions, inside and outside",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "inside": 0.8,
+      "outside": 0.75,
+      "days_inside": 1152
+    },
+    "note": "median of realized over forecast: too high everywhere, no more so inside",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_calm",
+    "link": "failure:low_vol",
+    "implication": "A shock out of a calm market finds the sleeve at its largest",
+    "refuted_if": "reported, no line: size the close before SPY's ten worst days with VIX under 20",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "mean_size": 1.73,
+      "smallest": 1.06,
+      "largest": 2.24,
+      "mean_day_pct": -3.4,
+      "dates": [
+        "2007-02-27",
+        "2015-08-21",
+        "2015-08-24",
+        "2018-02-05",
+        "2018-10-10",
+        "2018-10-24",
+        "2018-12-04",
+        "2019-08-05",
+        "2020-02-24",
+        "2020-02-25"
+      ]
+    },
+    "note": "1 = the fixed size; the sized sleeve is largest when the shock comes",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "fail_no_hedge",
+    "link": "failure:stock_bond_corr_positive",
+    "implication": "Stocks and bonds fall together, so the rest of the book does not cushion the sleeve",
+    "refuted_if": "reported, no line: correlation of the sleeve and the rest, inside and outside the state",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "inside": 0.24,
+      "outside": -0.02,
+      "days_inside": 505
+    },
+    "note": "the rest as the trend score leaves it, against the stock sleeve",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "coverage",
+    "link": "failure:coverage",
+    "implication": "Point to settle: the inputs cover the years",
+    "refuted_if": "a root misses more than a quarter of its rows, or a curve has a hole",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "ES": {
+        "missing_pct": 0.5,
+        "same_22_days_corr": 0.96
+      },
+      "ZN": {
+        "missing_pct": 0.2,
+        "same_22_days_corr": 0.89
+      },
+      "GC": {
+        "missing_pct": 21.2,
+        "same_22_days_corr": 0.9
+      },
+      "CL": {
+        "missing_pct": 0.5,
+        "same_22_days_corr": 0.93
+      }
+    },
+    "note": "gold misses a fifth of its rows; those days use closes, nothing is filled in",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "faster_lag",
+    "link": "trace",
+    "implication": "Point to settle: what a table row one session fresher would be worth",
+    "refuted_if": "reported, no line",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "holds",
+    "numbers": {
+      "stocks_5": [
+        7.8,
+        12.2
+      ],
+      "stocks_10": [
+        7.6,
+        12.8
+      ],
+      "stocks_21": [
+        -0.8,
+        3.5
+      ]
+    },
+    "note": "[as used, one session fresher] % lower loss: four points more; known at 17:00, before the next open",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "known_vix",
+    "link": "trace",
+    "implication": "Point to settle: the table still adds once VIX is known",
+    "refuted_if": "SPY: the loss is not lower with the table on top of closes and VIX, at 5 or at 21 sessions",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "5_sessions": {
+        "table_adds_pct": 1.4,
+        "t": 0.5,
+        "vix_adds_pct": 13.3
+      },
+      "10_sessions": {
+        "table_adds_pct": -1.5,
+        "t": -0.5,
+        "vix_adds_pct": 14.1
+      },
+      "21_sessions": {
+        "table_adds_pct": -9.2,
+        "t": -1.1,
+        "vix_adds_pct": 8.1
+      }
+    },
+    "note": "VIX, free and daily, already holds what the table knows about stocks",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "limits_at_size",
+    "link": "failure:limits",
+    "implication": "Point to settle: the book reaches 10% volatility inside the limits in force",
+    "refuted_if": "its volatility with all limits on is under 9%",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "no limit": [
+        9.8,
+        6.0,
+        0.62,
+        -14.9,
+        1.85
+      ],
+      "stocks at most 40% of the risk": [
+        9.8,
+        5.7,
+        0.58,
+        -16.5,
+        1.93
+      ],
+      "and 25% per ETF": [
+        7.8,
+        5.1,
+        0.65,
+        -12.7,
+        1.3
+      ],
+      "and 1.5 times the capital": [
+        7.1,
+        4.9,
+        0.7,
+        -12.7,
+        1.19
+      ],
+      "and half at -10%, out at -20%": [
+        6.9,
+        4.4,
+        0.63,
+        -12.4,
+        1.15
+      ]
+    },
+    "note": "[volatility %, over cash % a year, Sharpe, deepest fall %, capital used], one limit more per row",
+    "error": null,
+    "seconds": 0.0
+  },
+  {
+    "check": "power",
+    "link": "failure:power",
+    "implication": "Point to settle: what 2022 to September 2025 can show",
+    "refuted_if": "the chance to pass is under 0.10, the line of DX130",
+    "tier": "descriptive",
+    "post_hoc": false,
+    "status": "refuted",
+    "numbers": {
+      "novel_14_tests": 0.012,
+      "documented_14_tests": 0.047,
+      "novel_1_test": 0.135,
+      "documented_1_test": 0.153,
+      "beats_6040": 0.36
+    },
+    "note": "45 months; the recorded book and its variants have already been read on these years",
+    "error": null,
+    "seconds": 0.0
+  }
+]

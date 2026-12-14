@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-15: RF-TEAM G137 (researcher base-book-components, themes equity-beta-stop and base-book) — IDEA-095's EDA and one candidate book from recorded results, training years only: more stocks do not pay for their risk, the book's idle part is its capital, the futures table forecasts volatility better for one to two weeks but not for a month; recommend close, no holdout run; no look, no trial, nothing after 2021-12-31 read
 # 2026-12-15: RF-TEAM G136 (researcher base-book-components, themes base-book and equity-beta-stop) — six daily buying-and-selling features from CME futures against the trend score and the alarm gate, 2011 to 2021: no information for leaving faster or for the gate, unclear for returning faster, no gain in the book; card IDEA-095 (more stocks, with a stop days into a fall) written, not selected; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM (researcher base-book-components, theme base-book) — why the base book was flat from 2014 to 2018: commodities with gold and TIPS stopped paying (79% of the gap), not the trend score or the drawdown cut; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM G134 (researcher base-book-components, theme base-book) — training-period bench: two alarm actions on two base books, on one volatility and one deepest fall; neither is shown to be better; no trial, nothing after 2021-12-31 read
@@ -4589,6 +4590,32 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
   alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
 - Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
+
+### 2026-12-15 — RF-TEAM G137: the best book from recorded results, IDEA-095's EDA (researcher base-book-components)
+- The owner's two questions of 2026-12-15: what is the best book our results allow, and what is the new futures table good for. Plan
+  pushed before any run (`5942d9b0`). Sandbox to 2021-12-31 (DX136): 207 logged runs, no look, no trial, no ledger row.
+- **More stocks (refuted).** On G134's bench at 10% volatility, 2005-09 to 2021: 10, 20 and 40% of value in stocks give Sharpe 0.61,
+  0.56, 0.49 and Calmar 0.22, 0.20, 0.16; the recorded book 0.60 and 0.23, 60/40 0.73 and 0.25. Ten percent is already 46% of the risk.
+- **What is idle is the capital.** The recorded runner applies the 1.5 times limit before the trend score cuts the positions: 49% in
+  use, 2.6% volatility. The same limits after the cut: 114%, 6.9%, +2.7% a year over cash, same Sharpe ratio (+0.01, 95% range -0.12
+  to +0.12), deepest fall -13.6% for -7.3%. A change to the base book's construction, for the base book theme.
+- **The futures table as a forecast of volatility.** Against a model on daily closes, loss (QLIKE) in a year left out: stocks -7.7% at
+  five sessions (t 2.7, 11 of 11 years), -7.6% at ten, +0.7% at 21; gold -6.8% and oil -9.1% at 21; Treasuries worse at 21 because
+  of March 2020. With VIX known the table adds 1.4% on SPY (t 0.5). Agrees with the literature at one to two weeks, not at a month.
+- **Sizing by a forecast (undecided by the plan's line, not used).** None of 20 ways beats fixed sizes on Sharpe (0.41 to 0.56 against
+  0.61, 2011 to 2021); no smaller fall is clear of zero. Stocks paid most after loud months in those years.
+- **The candidate** ([spec](../../knowledge/studies/2026-12-15_eda_best-book/candidate.md)), picked from 54 books by the plan's rule: 10% in
+  stocks, trend score on all funds, 1.10 VIX line, limits after the score. Sharpe 0.63, 4.4% a year over cash, 6.9% volatility,
+  deepest fall -12.4%; picked again without each year 0.58 and -18.5%. Less 60/40: -0.15 (-0.53 to +0.20).
+- **After the results, not a candidate:** the same book without the extra stocks, 0.75 and -9.7%; the stocks cost 0.11 of Sharpe ratio
+  (-0.232 to -0.003).
+- **Holdout run: not recommended.** Chance to pass on 2022 to 2025-09 4.7% (`documented`) or 1.2% (`novel`) as the 14th trial; the line
+  is 10%.
+- Observed, not tested: ES earned 9.7% a year overnight and 4.6% in the day session; USO is weak for ten sessions after sharp falls and
+  sharp rises alike, which corrects G136's "oil keeps falling after a sharp fall".
+- Files: `knowledge/studies/2026-12-15_eda_best-book/`, `knowledge/reports/IDEAS.md` (IDEA-095), `knowledge/studies/INDEX.md`,
+  `alpha_research/research/themes/equity-beta-stop/theme.yaml`, `tests/unit/test_best_book.py`
+- Status: COMPLETE; IDEA-095 waits for the lead's decision
 
 ### 2026-12-15 — RF-TEAM G136: daily flow features from CME futures against the trend score and the alarm gate (researcher base-book-components)
 - The owner's aim of 2026-12-14: a more accurate trend score and a more accurate gate. Six features from the signed-off daily table
