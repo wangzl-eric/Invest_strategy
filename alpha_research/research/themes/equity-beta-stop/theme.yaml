@@ -1,0 +1,10 @@
+# 2026-12-15: created by Claude (researcher base-book-components, goal G136; the lead's theme of 2026-12-14 on the owner's
+# idea: more stocks in the base book, with a stop a few days into a sharp fall). The researcher adds each new card here in
+# the card's PR.
+# Check: python -m alpha_research.lead deliverable IDEA-095 --level card
+theme: equity-beta-stop
+researcher: base-book-components
+opened: 2026-12-14
+status: open  # open | closed
+outcome: null  # proposal | closed, set with the final deliverable
+cards: [IDEA-095]

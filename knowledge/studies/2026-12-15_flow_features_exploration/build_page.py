@@ -776,6 +776,13 @@ def log_row(x: dict) -> list[str]:
         text = "；".join(
             f"{k.replace('-', ' 到 ')} 年 {d} 天，{m} 次" for k, (d, m) in v.items()
         )
+    elif run == "expected, what one run from 2022 on can show":
+        what = [
+            "2022 年以后能证实多少",
+            "按 1993 年以来的频率估 2022 到 2025 年 9 月的次数；没有读 2022 年以后",
+            "SPY，1993 到 2021 年",
+        ]
+        text = f"约 {v['falls']} 次急跌；真能分对 56% 时 {100 * v['0.56']:.0f}% 过关，65% 时 {100 * v['0.65']:.0f}%；合起来约 {100 * v['weighted']:.0f}%"
     elif run == "table (b), how good a stop has to be":
         what = ["第三天止损要多准才划算", "拿同样的日子粗算，来回成本 0.10%；看完账本之后加的", f"{count} 个急跌日，五只股票基金"]
         text = "；".join(
@@ -881,6 +888,7 @@ def main() -> None:
     after, copy, stop = tabs["after_a_fall"], tabs["copy"], tabs["stop"]
     bar, calm = stop["bar"]["all"], stop["bar"]["no_2020"]
     many, few = (tabs["spy_falls"][k] for k in ("1993-2021", "2011-2021"))
+    later = tabs["spy_falls"]["new_years"]
     own_out = stop["sets"]["own"]["year_left_out"]
     assert round(own_out, 2) == 0.56 and bar["areas"]["0.56"]["pays"] < 0.01
     assert many["area_seen"] < 0.65 < few["area_seen"]
@@ -1069,7 +1077,7 @@ def main() -> None:
             [
                 "<b>1. 股票多拿一点，先按波动调仓位；止损只用价格自己的涨跌</b>（IDEA-095）",
                 f"底仓股票太少。自己的价格在没见过的年份有一点点信息（{100 * stop['sets']['own']['year_left_out']:.0f}% 对 50%）；SPY 从 1993 年就有，多出 18 年的急跌",
-                f"急跌日一律卖，每年 {s(vol('every_fall|trend'), 1)} 个百分点。止损要先胜过“按波动调仓位”，多半胜不过",
+                f"急跌日一律卖，每年 {s(vol('every_fall|trend'), 1)} 个百分点。止损要先胜过“按波动调仓位”，多半胜不过。就算训练期过了，2022 年以后预计只有约 {later['falls']} 次急跌，能证实的机会约 {100 * later['weighted']:.0f}%（线是 10%）",
                 "多拿股票本身是风险溢价，不靠预测；止损胜过按波动调仓：约 10%",
                 f"EDA 的名额，数据都在湖里。样本够：SPY 从 1993 年有 {many['falls']} 次分开的急跌（2011 年以来 {few['falls']} 次），{100 * many['area_seen']:.0f}% 就能和抛硬币分开，而低于 65% 的读数本来就不值钱",
             ],
@@ -1242,6 +1250,7 @@ def main() -> None:
         "BAR70_0": n(calm["areas"]["0.70"]["pays"]),
         "BARALL": n(bar["areas"]["1.00"]["pays"], 1),
         "FALLS93": many["falls"],
+        "LATER": later["falls"],
         "SEEN93": f"{100 * many['area_seen']:.0f}%",
         "T_SIZE": size_t,
         "RV_LEFT": s(size["rvjump"]["size_left"]["corr"], 3),

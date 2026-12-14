@@ -4613,9 +4613,10 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   result for the alarms is also on IDEA-094. `flow_features.read_table` takes an `end` date now, so that a study can stop at its clock.
 - Recommendation to the lead: no further look at these six features. Next the EDA of IDEA-095: how much in stocks, then one test
   of the stop on SPY from 1993 (165 separate falls); under 65% of pairs in a year left out, the stop is dropped and the sleeve is sized
-  by volatility.
+  by volatility. The years from 2022 should hold about 22 such falls, so they can hardly confirm a stop (0.06 against the line of 0.10):
+  the size of the sleeve must not lean on it.
 - Files: `knowledge/studies/2026-12-15_flow_features_exploration/`, `knowledge/reports/IDEAS.md` (IDEA-095, a note on IDEA-094, edges on
-  047, 052, 057, 086, 087), `alpha_research/quant_data/futures/flow_features.py`, `tests/unit/test_flow_exploration.py`, `tests/unit/test_flow_features.py`
+  047, 052, 057, 086, 087), `alpha_research/research/themes/equity-beta-stop/theme.yaml`, `alpha_research/quant_data/futures/flow_features.py`, `tests/unit/test_flow_exploration.py`, `tests/unit/test_flow_features.py`
 - Status: COMPLETE
 
 ### 2026-12-14 — RF-TEAM: why the base book was flat from 2014 to 2018 (researcher base-book-components)

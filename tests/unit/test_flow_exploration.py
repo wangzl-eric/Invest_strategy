@@ -225,6 +225,10 @@ def test_more_falls_show_a_smaller_edge():
     bad = np.arange(165) < at
     luck = [tb.auc_in_years(rng.random(165), bad, year) > line for _ in range(2000)]
     assert np.mean(luck) == pytest.approx(0.05, abs=0.015)
+    later = tb.new_years(22, 0.36)
+    assert 0.067 / 4 < later["passes"]["0.56"] < later["passes"]["0.65"] < 0.5
+    # with the falls of a century in place of 22 the same stop would pass almost always
+    assert tb.new_years(550, 0.36)["passes"]["0.65"] > 0.99
 
 
 def test_the_study_stays_in_the_training_period():

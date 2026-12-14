@@ -183,12 +183,34 @@ def what_it_takes(pct: np.ndarray, cost: float = ROUND_TRIP) -> dict:
     }
 
 
-def area_seen(falls: int, lost: float) -> float:
-    """The smallest share of rightly ordered pairs that ``falls`` separate falls tell from a coin four times in five
-    (one-sided 5%), one case a fall."""
+def spread_by_luck(falls: float, lost: float) -> float:
+    """Standard deviation of the share of rightly ordered pairs when the reading knows nothing, one case a fall."""
     bad = falls * lost
-    spread = np.sqrt((falls + 1) / (12 * bad * (falls - bad)))
-    return float(0.5 + (norm.ppf(0.95) + norm.ppf(0.80)) * spread)
+    return float(np.sqrt((falls + 1) / (12 * bad * (falls - bad))))
+
+
+def area_seen(falls: float, lost: float) -> float:
+    """The smallest share of rightly ordered pairs that ``falls`` falls tell from a coin four times in five
+    (one-sided 5%)."""
+    return 0.5 + float(norm.ppf(0.95) + norm.ppf(0.80)) * spread_by_luck(falls, lost)
+
+
+def new_years(falls: float, lost: float) -> dict:
+    """Chance that one run on the years from 2022 shows a stop that puts 56% or 65% of the pairs in the right order.
+
+    Nothing after 2021 is read: ``falls`` is what the rate of the years before leads one to expect. One-sided at 0.067/4,
+    the level of IDEA-094's read; one chance in ten for the 65% is a judgement.
+    """
+    z = norm.ppf(1 - 0.067 / 4)
+    passes = {
+        f"{a:.2f}": float(norm.sf(z - (a - 0.5) / spread_by_luck(falls, lost)))
+        for a in (0.56, 0.65)
+    }
+    return {
+        "falls": falls,
+        "passes": passes,
+        "weighted": 0.1 * passes["0.65"] + 0.9 * passes["0.56"],
+    }
 
 
 def falls_of_spy(s, lost: float) -> dict:
@@ -198,7 +220,9 @@ def falls_of_spy(s, lost: float) -> dict:
     bars = research.load(
         "etf_bars", ["SPY"], "1993-01-01", research_clock=str(s.bench.CLOCK.date())
     )
-    on = fl.fall_days(research.wide(bars, "tr_index")[["SPY"]])[0]["SPY"]
+    on, depth, _ = (
+        x["SPY"] for x in fl.fall_days(research.wide(bars, "tr_index")[["SPY"]])
+    )
     count = {}
     for a, b in ((1993, 2010), (2011, 2021), (1993, 2021)):
         x = on.loc[str(a) : str(b)].to_numpy()
@@ -209,10 +233,24 @@ def falls_of_spy(s, lost: float) -> dict:
         "SPY 1993-2021",
         count,
     )
-    return {
+    res = {
         k: {"days": d, "falls": n, "area_seen": area_seen(n, lost)}
         for k, (d, n) in count.items()
     }
+    years = (depth.index[-1] - depth.first_valid_index()).days / 365.25
+    later = new_years(round(count["1993-2021"][1] / years * 3.75), lost)
+    lk.record(
+        "expected, what one run from 2022 on can show",
+        "separate falls of SPY expected from 2022 to September 2025 at the rate since 1993, and the chance that a share of"
+        " rightly ordered pairs passes (for card IDEA-095; nothing after 2021 is read)",
+        "SPY 1993-2021",
+        {
+            "falls": later["falls"],
+            **{k: round(v, 3) for k, v in later["passes"].items()},
+            "weighted": round(later["weighted"], 3),
+        },
+    )
+    return {**res, "new_years": later}
 
 
 def the_stop(s, step: int = 25) -> dict:
