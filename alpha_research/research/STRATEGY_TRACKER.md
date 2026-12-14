@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-15: RF-TEAM G136 (researcher base-book-components, themes base-book and equity-beta-stop) — six daily buying-and-selling features from CME futures against the trend score and the alarm gate, 2011 to 2021: no information for leaving faster or for the gate, unclear for returning faster, no gain in the book; card IDEA-095 (more stocks, with a stop days into a fall) written, not selected; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM (researcher base-book-components, theme base-book) — why the base book was flat from 2014 to 2018: commodities with gold and TIPS stopped paying (79% of the gap), not the trend score or the drawdown cut; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM G134 (researcher base-book-components, theme base-book) — training-period bench: two alarm actions on two base books, on one volatility and one deepest fall; neither is shown to be better; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM G131/G134 (researcher etf-pairs-rv, theme liquidity-gate) — IDEA-094 (credit into Treasuries when a VIX-curve alarm is real), card and training sandbox: nineteen changes to IDEA-093's pair give one candidate for the comparison harness (it missed its own line, 10.2% against 10%); the owner's linear model of false alarms does not work out of sample (area 0.50); no look, no trial, nothing read from 2022 on
@@ -4588,6 +4589,35 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
   alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
 - Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
+
+### 2026-12-15 — RF-TEAM G136: daily flow features from CME futures against the trend score and the alarm gate (researcher base-book-components)
+- The owner's aim of 2026-12-14: a more accurate trend score and a more accurate gate. Six features from the signed-off daily table
+  (DX139; ES, ZN, GC, CL), each high when sellers press. A row of date t is complete at 17:00, is used at the close of t+1 and
+  trades at the next open. Plan pushed before any feature met a return (`92b8ffc6`); exploration on 2011 to 2021, all in sample;
+  no trial, no ledger row.
+- **Leave faster (1,735 sharp-fall days of nine funds): no information.** Best of six 0.03, matched in 98.6% of shifted worlds.
+- **Return faster (7,642 days with the score at zero): unclear.** One feature, a move into Treasuries, at 0.08, matched in 2.54%
+  against the 2.5% line set before. Its sign is the opposite of the plan's: prices come back after it. In the book -0.1 points a year
+  (95% range -1.4 to +1.7) at 10% volatility, and -4.3 if its own trades cost three times as much.
+- **The gate (39 recorded alarms from 2011, 9 real): no information.** At the 1.10 line's nine exits the line catches 4 real ones, no
+  feature more than 4. Over 222 sharp-fall days of the credit funds the best of six is matched in 27% of shifted worlds.
+- **Why:** the features light up on the day of the fall and one to five sessions after it. By then SPY is at its low on average, and the
+  ten sessions after a sharp-fall day are like any other (+0.62% against +0.57%). Estimated selling is mostly the price itself
+  (correlation with the contract's own five-day return -0.66 for ES, -0.85 for gold).
+- **A stop on day 3** (949 sharp-fall days of five stock funds): selling after every sharp fall costs the book 2.2 points a year. In a year left
+  out, own returns put 56% of pairs in the right order, the flow features 37%, both 53%. It would take about 70% to save 0.24% per
+  sharp-fall day.
+- Observed, not tested: oil keeps falling after a sharp fall (-1.6% in ten sessions); the jump in intraday volatility goes with
+  larger moves later, in either direction (0.06 after the fund's own volatility).
+- Card IDEA-095 (the owner's idea: more stocks, with a stop days into a sharp fall), thesis first, not selected for screening. The
+  result for the alarms is also on IDEA-094. `flow_features.read_table` takes an `end` date now, so that a study can stop at its clock.
+- Recommendation to the lead: no further look at these six features. Next the EDA of IDEA-095: how much in stocks, then one test
+  of the stop on SPY from 1993 (165 separate falls); under 65% of pairs in a year left out, the stop is dropped and the sleeve is sized
+  by volatility. The years from 2022 should hold about 22 such falls, so they can hardly confirm a stop (0.06 against the line of 0.10):
+  the size of the sleeve must not lean on it.
+- Files: `knowledge/studies/2026-12-15_flow_features_exploration/`, `knowledge/reports/IDEAS.md` (IDEA-095, a note on IDEA-094, edges on
+  047, 052, 057, 086, 087), `alpha_research/research/themes/equity-beta-stop/theme.yaml`, `alpha_research/quant_data/futures/flow_features.py`, `tests/unit/test_flow_exploration.py`, `tests/unit/test_flow_features.py`
+- Status: COMPLETE
 
 ### 2026-12-14 — RF-TEAM: why the base book was flat from 2014 to 2018 (researcher base-book-components)
 - The owner asked it while reading the G134 page. The recorded trend book (d8cba4eb) split by asset class, by ETF and by layer,
