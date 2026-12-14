@@ -773,8 +773,11 @@ def log_row(x: dict) -> list[str]:
         text = each(lambda y: " / ".join(s(z, 3) for z in y))
     elif run == "count, SPY fall days since 1993":
         what = ["数一数：SPY 的急跌", "同样的急跌日规则，往前数到 1993 年；只数次数，不看之后的涨跌", "SPY，1993 到 2021 年"]
-        text = "；".join(
-            f"{k.replace('-', ' 到 ')} 年 {d} 天，{m} 次" for k, (d, m) in v.items()
+        text = (
+            "；".join(
+                f"{k.replace('-', ' 到 ')} 年 {d} 天，{m} 次" for k, (d, m) in v.items()
+            )
+            + "。2011 年以来比图 2 多一次：2021-12-20，它的后十天在数据截止以后，图 2 没有算"
         )
     elif run == "expected, what one run from 2022 on can show":
         what = [
