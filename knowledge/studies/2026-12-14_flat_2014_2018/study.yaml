@@ -1,0 +1,18 @@
+# 2026-12-14: created by researcher base-book-components.
+id: 2026-12-14_flat_2014_2018
+date: 2026-12-14
+title: Why the base book was flat from 2014 to 2018 (attribution, training period only)
+question: Which asset classes and which layer held the base book back from 2014 to 2018, and is that period different from the rest?
+status: active
+data_cutoff: 2021-12-31
+inputs:
+  - name: 20 ETF daily bars of the recorded book (total return, opens)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, DTWEXBGS, DGS10, DFF (point-in-time)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: plan.md
+ideas: []
+verdict: ""
+next_step: run the split and write the page
