@@ -771,6 +771,15 @@ def log_row(x: dict) -> list[str]:
     elif run.startswith("table (d)"):
         what = ["表 21：方向还是大小", "方向 / 大小 / 拿掉自己过去的波动之后的大小", f"{count} 个交易日，九只基金"]
         text = each(lambda y: " / ".join(s(z, 3) for z in y))
+    elif run == "check, the luck shares recomputed":
+        what = ["检查：检验一、二另写代码重算", "把特征表整条往后滚，再用 pandas 算排名相关", "和检验同样的日子"]
+        text = (
+            "；".join(
+                f"{ {'leave': '更快离开', 'return': '更快回来'}[k]} {s(r, 4)}，2,518 个错位里 {m:,} 个不比它小"
+                for k, (r, m) in v.items()
+            )
+            + "，和原来一样"
+        )
     elif run == "count, SPY fall days since 1993":
         what = ["数一数：SPY 的急跌", "同样的急跌日规则，往前数到 1993 年；只数次数，不看之后的涨跌", "SPY，1993 到 2021 年"]
         text = (
