@@ -36,6 +36,9 @@ DAYS, NORMAL, SHARP = 3, 63, 1.5
 HOLD, GATE_HOLD, WAIT, APART = 10, 20, 10, 42
 EDGE = 126  # shifts run from EDGE to n - EDGE
 PURGE = HOLD + 1
+BINS = np.round(
+    np.arange(0, 0.4001, 0.005), 3
+)  # of the best of six in the shifted worlds, for the page
 
 
 # ------------------------------------------------------------------------------------------------ features
@@ -198,6 +201,7 @@ def luck(x: dict[str, np.ndarray], c: Cases, step: int = 1) -> dict:
         "band": np.quantile(worlds, [0.025, 0.975], axis=0),
         "spread": worlds.std(axis=0),
         "worlds": len(worlds),
+        "tops": np.histogram(top, BINS)[0],
     }
 
 

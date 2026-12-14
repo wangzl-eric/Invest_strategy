@@ -3,8 +3,7 @@
 
     DATA_LAKE_ROOT=<main checkout>/data_lake PYTHONPATH=. python <this folder>/looks.py
 
-Writes ``results/looks.json``, ``results/cases.csv.gz``, ``results/falls.csv.gz`` and a line per look in
-``sandbox_log.jsonl``. The flow table is read only through ``flow_features.read_table(end=2021-12-31)``.
+Writes ``results/looks.json``, ``results/falls.csv.gz`` (the five falls only) and a line per look in ``sandbox_log.jsonl``. The flow table is read only through ``flow_features.read_table(end=2021-12-31)``.
 """
 
 from __future__ import annotations
@@ -242,25 +241,34 @@ def look(s, name: str, c, x: dict[str, np.ndarray], wide: dict) -> dict:
     mid = fl.medians(v, c, j)
     flag = fl.bad_side(v, c, j, sign, mid)
     other, used = fl.years_left_out(x, c)
-    fell = (c.y <= -1).astype(float)
+    fell, lost = (c.y <= -1).astype(float), (c.pct < 0).astype(float)
     worlds = []
     for k in fl.shifts(len(c.days), 5):  # the same yes or no on shifted dates
         w = fl.values(x, c, int(k))
         g = fl.bad_side(w, c, j, sign, fl.medians(w, c, j))
-        worlds.append(
+        sides = [
             [
-                100 * fl.by_group_mean(fell, c, g == 1),
-                fl.by_group_mean(c.pct, c, g == 1) - fl.by_group_mean(c.pct, c, g == 0),
+                100 * fl.by_group_mean(fell, c, g == v),
+                100 * fl.by_group_mean(lost, c, g == v),
+                fl.by_group_mean(c.pct, c, g == v),
             ]
-        )
+            for v in (1, 0)
+        ]
+        worlds.append([*sides, np.subtract(*sides)])
     band = np.quantile(np.array(worlds), [0.025, 0.975], axis=0)
+    by_luck = {
+        side: {
+            n: band[:, i, m] for m, n in enumerate(("kept_falling", "lost", "mean_pct"))
+        }
+        for i, side in enumerate(("bad", "good", "gap"))
+    }
     names = list(dict.fromkeys(c.group))
     wider = {k: fl.read(fl.values(x, w), w).mean(axis=0) for k, w in wide.items()}
     each = {}
     for i, f in enumerate(fl.FEATURES):
         each[f] = {
             "mean": got["mean"][i],
-            "expected_sign": fl.EXPECTED[f],
+            "expected_sign": -fl.EXPECTED[f] if names == ["credit"] else fl.EXPECTED[f],
             "groups": dict(zip(names, got["groups"][:, i])),
             "band": got["band"][:, i],
             "alone": got["each_luck"][i],
@@ -285,6 +293,7 @@ def look(s, name: str, c, x: dict[str, np.ndarray], wide: dict) -> dict:
         "luck": got["luck"],
         "lines": {"95": got["line_95"], "97.5": got["line_975"]},
         "worlds": got["worlds"],
+        "tops": got["tops"],
         "would_see": got["line_975"] + 0.84 * float(got["spread"].mean()),
         "luck_without_2020": quiet["luck"],
         "best_without_2020": fl.FEATURES[quiet["best"]],
@@ -298,7 +307,7 @@ def look(s, name: str, c, x: dict[str, np.ndarray], wide: dict) -> dict:
         },
         "medians": mid,
         "sides": fl.hits(flag, c),
-        "sides_band": {"kept_falling": band[:, 0], "gap_pct": band[:, 1]},
+        "sides_band": by_luck,
         "other_years": {
             "sides": fl.hits(other, c),
             "used": [{**u, "feature": fl.FEATURES[u["feature"]]} for u in used],
@@ -322,26 +331,9 @@ def look(s, name: str, c, x: dict[str, np.ndarray], wide: dict) -> dict:
             "all": {f: round(float(m), 3) for f, m in zip(fl.FEATURES, got["mean"])},
         },
     )
-    return res, flag, other
+    return res
 
 
-def table_of(c, v, flag, other, name: str) -> pd.DataFrame:
-    d = pd.DataFrame(
-        {
-            "look": name,
-            "date": c.date,
-            "group": c.group,
-            "fund": c.fund,
-            "y": c.y,
-            "pct": c.pct,
-            "flag": flag,
-            "flag_other_years": other,
-        }
-    )
-    return pd.concat([d, pd.DataFrame(v, columns=fl.FEATURES)], axis=1)
-
-
-# ------------------------------------------------------------------------------------------------ look 4
 def paid_by(s, rows) -> np.ndarray:
     """Payoff of the swap from each row (number in the window), in % of the credit sleeve, after three times the cost."""
     swap, size = (
@@ -544,7 +536,6 @@ def main() -> None:
         "sessions": len(s.window),
     }
     res["alone"] = features_alone(s)
-    tables = []
     fall, out, credit = fall_cases(s), out_cases(s), credit_cases(s)
     es = {"credit": s.x["stocks"].to_numpy()}
     wide = {
@@ -568,8 +559,7 @@ def main() -> None:
             {"2 deviations": credit_cases(s, sharp=2.0)},
         ),
     ):
-        res[key], flag, other = look(s, name, c, x, w)
-        tables.append(table_of(c, fl.values(x, c), flag, other, key))
+        res[key] = look(s, name, c, x, w)
         print(
             key,
             res[key]["best"],
@@ -581,7 +571,7 @@ def main() -> None:
     res["falls"], paths = falls_table(s)
     record(
         "named falls",
-        "dates on which a feature first stood at 2 or more",
+        "the first fall day of each (when each feature first stood at 2: results/looks.json)",
         "five falls of SPY, description",
         {
             k: v["fall_day"]["date"] if v["fall_day"] else None
@@ -589,8 +579,6 @@ def main() -> None:
         },
     )
     var = s.bench.module(s.bench.G120, "variants")
-    d = pd.concat(tables).set_index("date")
-    var.write_gz(d, OUT / "cases.csv.gz")
     paths.index.name = "date"
     var.write_gz(paths, OUT / "falls.csv.gz")
     (OUT / "looks.json").write_text(json.dumps(clean(res), indent=1) + "\n")
