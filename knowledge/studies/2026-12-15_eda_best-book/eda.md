@@ -186,7 +186,8 @@ day before. The futures branch broke at one month: −0.7% where the line was ab
 - **Sizing by volatility sells what pays next.** After a month in the loudest third the sleeve's Sharpe ratio was 1.26 from 2011
   to 2021 and 0.20 after a quiet one; from 2005 to 2010 it was 0.04 and −0.44. The rule itself
   works where it is known to: on SPY alone since 1993 it lifts 0.51 to 0.61, close to the 0.50 to 0.59 of Harvey et al. (2018)
-  on S&P futures. Since 2011 it does not (0.89 and 0.87).
+  on S&P futures. Since 2011 it adds nothing (0.89 and 0.90). Ours uses the paper's
+  half-life of 20 sessions and is sized daily, before costs.
 - **The three worst stretches** differ. In 2008 to 2009 (−12.4%, 320 sessions) the stocks were gone and silver, gold and grains
   turned together. In May 2006 (−11.0%, 24 sessions) and January 2018 (−9.4%, nine sessions) a fast fall met the book at full
   size: the rebalance of 31 January 2018 had just raised stocks from 61% to 79%. A monthly book cannot answer such a fall.

@@ -580,14 +580,14 @@ def main() -> None:
         ],
     )
     a_dd = cand["numbers"]["candidate"]["dd10"]
-    luck, calmer = (random_falls(0.6, v, len(f)) for v in (0.10, 0.04))
+    luck, seven, calmer = (random_falls(0.6, v, len(f)) for v in (0.10, 0.07, 0.04))
     assert abs(calmer.mean() + 0.10) < 0.005 and (luck > -0.10).mean() < 0.005
     none_under = "没有一段" if luck.max() < -0.10 else f"只有 {(luck > -0.10).sum()} 段"
     spoken = (
         f"<b>两条回撤线都摆出来。</b>DX107 的线是最深跌 10%：候选的真实仓位已经跌过 {pc(-c['raw']['max_dd'])}，超了；压到 10% 以内，波动只能有 {pc(a_dd['vol'])}，每年比现金多 {pc(a_dd['excess'])}。"
         f"你口头说过“10% 波动，最大回撤 20% 到 25%，越低越好”（2026-12-14，<b>还没有书面确认</b>）：同样 10% 波动，候选是 {pc(-c['vol10']['max_dd'])}，盖住一年重挑是 {pc(-o['vol10']['max_dd'])}，60/40 是 {pc(-mix['vol10']['max_dd'])}。"
         "另外，现在的规则是“低 20% 清仓”，和“允许 20% 到 25%”不能同时成立。"
-        f"</p><p><b>10% 波动和 10% 最深跌，不能两个都要。</b>用随机数造 {len(luck):,} 段 {len(f) / TD:.0f} 年的历史，夏普都是 0.6（候选的水平），没有一点市场数据。波动 10% 时，最深跌平均 {pc(-luck.mean(), 0)}，{none_under}在 10% 以内，{pc((luck > -0.25).mean(), 0)} 在 25% 以内。平均要守住 10%，波动得降到 4% 左右。真实市场的大跌会连着来，多半比这还深。"
+        f"</p><p><b>10% 波动和 10% 最深跌，不能两个都要。</b>用随机数造 {len(luck):,} 段 {len(f) / TD:.0f} 年的历史，夏普都是 0.6（候选的水平），没有一点市场数据。波动 10% 时，最深跌平均 {pc(-luck.mean(), 0)}，{none_under}在 10% 以内，{pc((luck > -0.25).mean(), 0)} 在 25% 以内。波动 7%（现在的上限只让候选走到这里），平均 {pc(-seven.mean(), 0)}，{pc((seven > -0.25).mean(), 0)} 在 25% 以内。平均要守住 10%，波动得降到 4% 左右，每年大约只比现金多 2.4%。真实市场的大跌会连着来，多半比这还深。"
     )
     periods = {k: cand["books"][k]["periods"]["2008-09 to 2008-11"] for k in ("candidate", "candidate_out_of_year")}  # fmt: skip
     y08 = next(x for x in grid["years_left_out"] if x["left_out"] == 2008)["picked"]
