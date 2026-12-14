@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-14: RF-TEAM G134 (researcher base-book-components, theme base-book) — training-period bench: two alarm actions on two base books, on one volatility and one deepest fall; neither is shown to be better; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM G131/G134 (researcher etf-pairs-rv, theme liquidity-gate) — IDEA-094 (credit into Treasuries when a VIX-curve alarm is real), card and training sandbox: nineteen changes to IDEA-093's pair give one candidate for the comparison harness (it missed its own line, 10.2% against 10%); the owner's linear model of false alarms does not work out of sample (area 0.50); no look, no trial, nothing read from 2022 on
 # 2026-12-13: RF-TEAM G131, evening (researcher etf-pairs-rv, theme liquidity-gate) — scope comparison and failure review for IDEA-093 and IDEA-089 at the owner's request: the recorded alarms lose on average whatever they protect (21 of 21), the data back three of IDEA-089's four funds, next is sizing without an alarm (IDEA-090); no look, no ledger row, no verdict changed
 # 2026-12-13: RF-TEAM G131 (researcher etf-pairs-rv, theme liquidity-gate) — IDEA-093 (several signs of a run for dollars take the whole base book to cash), card and EDA: recommend close (lead decides); 4 squeezes to 2021 and 3 from 2022 are too few to prove a gate (pass probability 0.08, line 0.10); the owner's pair rang 28 times, 3 in time (2008 and 2020 only), 24 falsely, and needs a run every 4 years to pay; two looks (ledger 57-58), no trial
@@ -4586,6 +4587,23 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
   alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
 - Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
+
+### 2026-12-14 — RF-TEAM G134: the training-period bench, base book plus an action at the alarm (researcher base-book-components)
+- Asked by the lead (DX136): put the two candidates of etf-pairs-rv (PR 307) and drawdown-leaders (PR 309) beside the base
+  book on the training period, on the same volatility and on the same deepest fall, before anybody opens 2022 onward.
+- Two baselines (recorded book d8cba4eb, reproduced day by day over 4,112 sessions; the same book without trend and tiers),
+  two candidates, two reference rows that cannot be picked. Eight sandbox runs, all in `sandbox_log.jsonl` and on the page.
+  No trial, no ledger row, nothing in the pool, nothing after 2021-12-31 read (locked in code, tested).
+- **Neither is shown to be better.** At 10% volatility, points a year over the base book with the 95% interval: A (credit
+  into IEF) +0.57 (-0.59 to +1.86) on the trend book, +1.23 (-0.40 to +2.44) on the untimed core; B (1% of NAV in VIXY)
+  +0.21 (-0.52 to +1.00) and +0.19 (-0.18 to +0.69). Without 2020 the trend-book gains are -0.07 and -0.06; without 2020 and
+  autumn 2008 A is -0.22 and -0.10, B -0.06 and +0.05.
+- What is visible is the fall of March 2020: at 10% volatility the trend book's deepest fall goes from -25.9% to -16.8% (A)
+  and -20.6% (B). One event; without 2020 both are slightly deeper than the book alone.
+- Recommendation to the lead: freeze neither. Rough chance that 2022-01 to 2025-09 would show the effect even at its
+  training size: 8% to 20%.
+- Files: `knowledge/studies/2026-12-13_train_bench/`, `tests/unit/test_train_bench.py`
+- Status: COMPLETE
 
 ### 2026-12-13 — RF-TEAM G120: base-book components on and off, 16 variants (researcher base-book-components)
 - Owner question: what does each component of the base book earn and when does it hurt. Switches: trend gate (T), target volatility (V), drawdown tiers (D), new VIX over VIX3M stress gate on credit and TIPS (S). Same five-sleeve core, engine, dates (2005-09-01 to 2025-09-30) and costs for all. The plan was committed before any variant was run (dda9b9fa); T+D reproduces run `d8cba4eb` day by day.
