@@ -58,7 +58,7 @@ close of the same trade date; the first minute uses close minus open):
   mean front volume of the previous :data:`LOOKBACK` covered trade dates; a minute that
   crosses a bucket edge is split pro rata; the incomplete last bucket of a day is dropped.
 * ``down_up_volume`` = volume of minutes with ``dP < 0`` over volume with ``dP > 0``.
-* ``vwap_gap`` = (VWAP - close) / close, VWAP of ``(high + low + close) / 3``. Positive:
+* ``vwap_gap`` = (VWAP - ``day_close``) / ``day_close``, day session only, VWAP of ``(high + low + close) / 3``. Positive:
   the day closed below the average price paid.
 * ``last_hour_return`` = log return of the 60 minutes before settlement, from the last trade
   before them; ``last_hour_volume_share`` = their share of day-session volume.

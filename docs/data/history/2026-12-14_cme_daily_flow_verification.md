@@ -1,6 +1,6 @@
 # Daily flow features from CME 1-minute bars: verification for the owner's sign-off (G135, 2026-12-14)
 
-**Verdict: WARN, not signed off. PASS 27, WARN 11, FAIL 0.** No study may read the table before the
+**Verdict: WARN. PASS 27, WARN 11, FAIL 0. Signed off by the owner on 2026-12-14 ("签收", DX139): 12 roots at WARN; ZQ, SR3 and SDA not signed off.** No study may read the table before the
 owner's sign-off. Recommended sign-off: 12 roots (ES NQ RTY ZN CL NG GC SI HG ZC ZS ZW); ZQ, SR3 and SDA
 stay excluded. Nothing here reads a feature against a return.
 
@@ -87,7 +87,7 @@ that line.** They are held at WARN only because `read_table` refuses them unless
 | `vpin` | mean of abs(buy - sell) / bucket size over the last 50 full volume buckets |
 | `vpin_bucket`, `n_buckets` | bucket size = 1/50 of the mean front volume of the previous 20 covered dates; full buckets on *t* |
 | `down_up_volume` | volume of falling minutes over volume of rising minutes |
-| `vwap_gap` | (day-session VWAP - close) / close |
+| `vwap_gap` | (day-session VWAP - `day_close`) / `day_close`: both from the day session, not the whole-date `close` |
 | `last_hour_return` | log return of the 60 minutes before settlement |
 | `last_hour_volume_share` | those 60 minutes' share of day-session volume |
 | `overnight_return` | log(day open / previous day-session close), same contract |
