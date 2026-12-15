@@ -257,3 +257,16 @@ def test_cli(capsys):
     assert "ledger now:" in capsys.readouterr().out
     assert reg.main(["show", "nope"]) == 1
     assert reg.main(["check"]) == 0
+
+
+def test_literature_kind_needs_reading_list(root):
+    entry = _entry(kind="literature")
+    errs = _errors(root, entry).errors
+    assert any("reading_list.md" in e for e in errs)
+    (root / SID / "reading_list.md").write_text("# Reading list\n")
+    study = reg.load(root / SID)
+    assert reg.validate(study, LINKS, reg.ledger_state(LEDGER)).errors == []
+
+
+def test_unknown_kind_fails(root):
+    assert any("not in" in e for e in _errors(root, _entry(kind="essay")).errors)
