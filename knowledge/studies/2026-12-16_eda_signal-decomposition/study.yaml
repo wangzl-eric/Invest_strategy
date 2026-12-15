@@ -12,7 +12,14 @@ inputs:
   - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
     dataset: fred/macro/global/native
     check: signed-off
-report: null
+report: signals.html
 ideas: []
-verdict: ""
-next_step: "Run the plan (eda_plan.md) on the training years; then the card and the owner page."
+verdict: >-
+  Five to six independent bets (6.5 effective of ten signals). The pre-registered rebuild test fails for both books (daily R²
+  0.21 and -0.82, line 0.90): the plan put volatility timing in both books, which neither has. Post hoc, the six premia plus the
+  trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90; the candidate is 0.98 before its limits and
+  0.68 with them.
+next_step: >-
+  Narrow (recommended; the lead decides): the same rebuild test on training years with the modules in an orthogonal form
+  (premia at their average trend score, TREND as timing only, STRESS on scored credit, TERM and TIPS merged, VOLT at zero) and
+  the limits as constraints; then G140's allocator design.
