@@ -179,9 +179,11 @@ def stats(growth, cash=None) -> "Any":
 
     years = (growth.index[-1] - growth.index[0]).days / 365.25
     ppy = (len(growth) - 1) / years
-    r = growth.pct_change().iloc[1:]
+    r = growth.pct_change(fill_method=None).iloc[1:]
     month_end = growth.groupby(growth.index.to_period("M")).tail(1)
-    months = pd.concat([growth.iloc[:1], month_end]).pct_change().iloc[1:]
+    months = (
+        pd.concat([growth.iloc[:1], month_end]).pct_change(fill_method=None).iloc[1:]
+    )
     rows = {}
     for col in growth.columns:
         g = growth[col]
@@ -197,7 +199,7 @@ def stats(growth, cash=None) -> "Any":
             "worst_month": float(months[col].min()),
         }
         if cash is not None:
-            ex = r[col] - cash.pct_change().iloc[1:]
+            ex = r[col] - cash.pct_change(fill_method=None).iloc[1:]
             row["sharpe"] = float(ex.mean() * ppy / (ex.std(ddof=1) * np.sqrt(ppy)))
         rows[col] = row
     return pd.DataFrame(rows).T
