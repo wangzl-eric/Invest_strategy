@@ -40,8 +40,11 @@ Example::
                       table_label="表 2", caption="两本账，都调到每年 10% 波动")
     html = "<html><head>" + plotly_script() + "</head><body>" + frag + books_table(specs, "表 1")
 
-The numbers are computed from the points drawn: weekly by default (the last trading day of each
-week), which keeps a 20-year page with nine books small; the caption says so.
+Daily by default (owner, 2026-12-15, "改成每日"): weekly points miss lows inside a week, so the
+drawdown read too shallow. Curves and drawdown are drawn on every trading day; the table is always
+computed from daily data (volatility x sqrt 252, worst month = daily returns compounded within the
+calendar month). ``freq="W-FRI"`` draws fewer points and the caption says so; the table stays
+daily. Holdings are embedded only on the days they change and stepped in the browser.
 """
 
 from __future__ import annotations
@@ -125,26 +128,24 @@ def to_growth(frame, kind: str = "returns"):
     return pd.concat([pd.DataFrame(1.0, index=[first], columns=frame.columns), growth])
 
 
-def sample(frame, freq: Optional[str] = "W-FRI"):
-    """The last row of each period (the last trading day of each week by default), dated on
-    that day; ``None`` keeps every row. The first row is always kept so a curve starts at 1.
-    """
+def plot_index(dates: Sequence, freq: Optional[str] = None) -> Optional[List[int]]:
+    """Which daily points a chart draws: ``None`` (the default) draws every trading day; a
+    pandas frequency such as ``"W-FRI"`` draws the first day and the last trading day of each
+    period. The table and the drawdown numbers always use every day."""
     import pandas as pd
 
-    if freq is None:
-        return frame
-    last_days = frame.index.to_series().groupby(pd.Grouper(freq=freq)).last().dropna()
-    keep = (
-        pd.DatetimeIndex([frame.index[0]])
-        .append(pd.DatetimeIndex(last_days.values))
-        .unique()
-    )
-    return frame.loc[keep]
+    if freq in (None, "D", "B"):
+        return None
+    idx = pd.DatetimeIndex(pd.to_datetime(list(dates)))
+    pos = pd.Series(range(len(idx)), index=idx)
+    last = pos.groupby(pd.Grouper(freq=freq)).last().dropna().astype(int).tolist()
+    return sorted(set([0] + last))
 
 
 def start_index(dates: Sequence, start) -> int:
-    """Index of the point a chart restarts from: the last point strictly before ``start``
-    (so the first period shown is the one that contains ``start``); 0 if none."""
+    """Index of the day a chart restarts from: the last trading day strictly before ``start``
+    (its close is the base, so the first return shown is that of ``start``); 0 if none.
+    """
     import pandas as pd
 
     start = pd.Timestamp(start)
@@ -169,16 +170,19 @@ def drawdown(growth):
     return growth / growth.cummax() - 1.0
 
 
+TRADING_DAYS = 252
+
+
 def stats(growth, cash=None) -> "Any":
-    """The table under the figure, from points already rebased (as drawn): total return,
-    return a year, volatility a year, max drawdown, Calmar, worst month, Sharpe over cash.
-    Periods a year = points / years, so weekly points give about 52. Mirrors the page's JS.
-    """
+    """The table under the figure, from DAILY growth already rebased: total return, return a
+    year (compound, calendar years), volatility a year (daily standard deviation x sqrt 252),
+    max drawdown (daily), Calmar, worst month (daily returns compounded within each calendar
+    month; the first month from the start day), Sharpe over cash (daily excess returns, mean x
+    252 over standard deviation x sqrt 252). Mirrors the page's JS."""
     import numpy as np
     import pandas as pd
 
     years = (growth.index[-1] - growth.index[0]).days / 365.25
-    ppy = (len(growth) - 1) / years
     r = growth.pct_change(fill_method=None).iloc[1:]
     month_end = growth.groupby(growth.index.to_period("M")).tail(1)
     months = (
@@ -193,14 +197,16 @@ def stats(growth, cash=None) -> "Any":
         row = {
             "total": total,
             "cagr": cagr,
-            "vol": float(r[col].std(ddof=1) * np.sqrt(ppy)),
+            "vol": float(r[col].std(ddof=1) * np.sqrt(TRADING_DAYS)),
             "max_dd": mdd,
             "calmar": cagr / -mdd if mdd < 0 else float("nan"),
             "worst_month": float(months[col].min()),
         }
         if cash is not None:
             ex = r[col] - cash.pct_change(fill_method=None).iloc[1:]
-            row["sharpe"] = float(ex.mean() * ppy / (ex.std(ddof=1) * np.sqrt(ppy)))
+            row["sharpe"] = float(
+                ex.mean() * TRADING_DAYS / (ex.std(ddof=1) * np.sqrt(TRADING_DAYS))
+            )
         rows[col] = row
     return pd.DataFrame(rows).T
 
@@ -242,10 +248,13 @@ def payload(
     holdings_book: Optional[str] = None,
     sleeves: Optional[Mapping[str, str]] = None,
     cash=None,
-    freq: Optional[str] = "W-FRI",
+    freq: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """The data the page embeds: sampled growth per book (and cash), sleeve sums and the five
-    largest holdings per point."""
+    """The data the page embeds: daily growth per book (and cash), the indices the chart draws
+    (``plot``, None = every day), and the holdings at the days they change (``at``): sleeve
+    sums, each ticker, gross, net and the five largest. The browser steps holdings between
+    change days."""
+    import numpy as np
     import pandas as pd
 
     missing = [c for c in returns.columns if c not in specs]
@@ -258,11 +267,12 @@ def payload(
         )
         growth = growth.join(cash_growth, how="left")
         growth["cash"] = growth["cash"].ffill().fillna(1.0)
-    pts = sample(growth, freq)
+    pts = growth
     dates = [d.strftime("%Y-%m-%d") for d in pts.index]
     data: Dict[str, Any] = {
         "dates": dates,
         "freq": freq or "D",
+        "plot": plot_index(pts.index, freq),
         "books": [
             {
                 "key": k,
@@ -286,7 +296,13 @@ def payload(
             holdings.sort_index()
             .reindex(pd.DatetimeIndex(pts.index), method="ffill")
             .fillna(0.0)
+            .round(6)
         )
+        # Change points: the first day and every day a weight moves.
+        moved = h.diff().abs().max(axis=1).fillna(1.0) > 1e-9
+        moved.iloc[0] = True
+        at = [int(k) for k in np.flatnonzero(moved.to_numpy())]
+        h = h[moved.to_numpy()]
         sleeves = dict(sleeves or {})
         group = {
             c: sleeves.get(c, "other")
@@ -334,6 +350,7 @@ def payload(
             "gross": _round(h.abs().sum(axis=1).tolist(), 5),
             "net": _round(h.sum(axis=1).tolist(), 5),
             "top": top,
+            "at": at,
         }
     return data
 
@@ -343,7 +360,7 @@ var BookChartCore=(function(){
 function startIndex(dates,s){var i=0;for(var j=0;j<dates.length;j++){if(dates[j]<s)i=j;else break;}return i;}
 function days(a,b){return (Date.parse(b)-Date.parse(a))/864e5;}
 function stats(dates,y,cash,i){
-  var x=dates.slice(i),g=y.slice(i).map(function(v){return v/y[i];}),n=g.length,yrs=days(x[0],x[n-1])/365.25,ppy=(n-1)/yrs;
+  var x=dates.slice(i),g=y.slice(i).map(function(v){return v/y[i];}),n=g.length,yrs=days(x[0],x[n-1])/365.25,ppy=252;
   var r=[],pk=g[0],dd=0,j;for(j=1;j<n;j++){r.push(g[j]/g[j-1]-1);pk=Math.max(pk,g[j]);dd=Math.min(dd,g[j]/pk-1);}
   function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
   function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/(a.length-1));}
@@ -364,25 +381,29 @@ var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size
 var CFG={responsive:true,displaylogo:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 var H=!!D.holdings;
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
-var VIS={},HV='sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig');
+var VIS={},HV='sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
+if(H){var a=D.holdings.at,q=0;for(var k=0;k<D.dates.length;k++){while(q+1<a.length&&a[q+1]<=k)q++;HPOS.push(q);}}
+function pick(i){var out=[i];if(!D.plot){for(var k=i+1;k<D.dates.length;k++)out.push(k);}else D.plot.forEach(function(k){if(k>i)out.push(k);});return out;}
+function take(arr,ks){return ks.map(function(k){return arr[k];});}
+function step(arr,ks){return ks.map(function(k){return arr[HPOS[k]];});}
 function remember(){(GD.data||[]).forEach(function(t){if(t.meta)VIS[t.meta]=t.visible===undefined?true:t.visible;});}
 function seen(k){return VIS[k]===undefined?true:VIS[k];}
-function holdTraces(x,i){var h=D.holdings,items=HV==='sleeve'?h.layers:h.tickers,out=[];
-  items.forEach(function(it){var y=it.y.slice(i),key=HV+':'+it.name,lab=HV==='sleeve'?it.name:it.name+'（'+it.sleeve+'）';
+function holdTraces(x,ks){var h=D.holdings,items=HV==='sleeve'?h.layers:h.tickers,out=[];
+  items.forEach(function(it){var y=step(it.y,ks),key=HV+':'+it.name,lab=HV==='sleeve'?it.name:it.name+'（'+it.sleeve+'）';
     var base={x:x,name:it.name,meta:key,visible:seen(key),legend:'legend2',legendgroup:key,yaxis:'y3',mode:'lines',hovertemplate:lab+'：%{y:.1f}%<extra></extra>'};
     if(HM==='stack'){var pos=y.map(function(v){return v==null?null:Math.max(v,0);}),neg=y.map(function(v){return v==null?null:Math.min(v,0);});
       out.push(Object.assign({},base,{y:pos,stackgroup:'pos',line:{width:0.4,color:it.color},fillcolor:it.color}));
       if(neg.some(function(v){return v<0;}))out.push(Object.assign({},base,{y:neg,stackgroup:'neg',showlegend:false,line:{width:0.4,color:it.color},fillcolor:it.color,hovertemplate:lab+' 空头：%{y:.1f}%<extra></extra>'}));}
     else out.push(Object.assign({},base,{y:y,line:{width:1.6,color:it.color}}));});
-  out.push({x:x,y:h.gross.slice(i),name:'总敞口',meta:'gross:'+HM,visible:VIS['gross:'+HM]===undefined?(HM==='stack'?true:'legendonly'):VIS['gross:'+HM],legend:'legend2',mode:'lines',line:{color:'#111',width:1.4},yaxis:'y3',customdata:h.top.slice(i),hovertemplate:'总敞口 %{y:.0f}%，最大五只 %{customdata}<extra></extra>'});
+  out.push({x:x,y:step(h.gross,ks),name:'总敞口',meta:'gross:'+HM,visible:VIS['gross:'+HM]===undefined?(HM==='stack'?true:'legendonly'):VIS['gross:'+HM],legend:'legend2',mode:'lines',line:{color:'#111',width:1.4},yaxis:'y3',customdata:step(h.top,ks),hovertemplate:'总敞口 %{y:.0f}%，最大五只 %{customdata}<extra></extra>'});
   return out;}
 function draw(s,kept){
   S=s;if(!kept)remember();
-  var i=C.startIndex(D.dates,s),x=D.dates.slice(i),tr=[];
-  D.books.forEach(function(b){var g=C.rebased(b.y,i),dd=C.drawdown(g),v=seen('b:'+b.key);
+  var i=C.startIndex(D.dates,s),ks=pick(i),x=take(D.dates,ks),tr=[];
+  D.books.forEach(function(b){var gd=C.rebased(b.y,i),ddd=C.drawdown(gd),k0=ks.map(function(k){return k-i;}),g=take(gd,k0),dd=take(ddd,k0),v=seen('b:'+b.key);
     tr.push({x:x,y:g,customdata:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
     tr.push({x:x,y:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
-  if(H)tr=tr.concat(holdTraces(x,i));
+  if(H)tr=tr.concat(holdTraces(x,ks));
   var shapes=[],ann=[];
   (D.marks||[]).forEach(function(m){if(m[0]<=x[0])return;
     shapes.push({type:'line',x0:m[0],x1:m[0],xref:'x',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.4}});
@@ -422,10 +443,10 @@ _STYLE = """<style>
 </style>"""
 
 _FREQ_WORDS = {
-    "W-FRI": "每周最后一个交易日的值",
-    "D": "每个交易日的值",
-    "ME": "每月最后一个交易日的值",
-    "M": "每月最后一个交易日的值",
+    "W-FRI": "每周最后一个交易日",
+    "W": "每周最后一个交易日",
+    "ME": "每月最后一个交易日",
+    "M": "每月最后一个交易日",
 }
 
 
@@ -440,7 +461,7 @@ def book_chart(
     marks: Sequence[Tuple[str, str]] = (),
     presets: Optional[Sequence[Tuple[str, str]]] = None,
     cash=None,
-    freq: Optional[str] = "W-FRI",
+    freq: Optional[str] = None,
     element_id: str = "bc1",
     fig_label: str = "图 1",
     table_label: str = "表 1",
@@ -479,7 +500,11 @@ def book_chart(
         f'<button type="button" data-s="{_html.escape(str(d)[:10])}">{_html.escape(label)}</button>'
         for label, d in presets
     )
-    when = _FREQ_WORDS.get(data["freq"], f"按 {data['freq']} 取的值")
+    if data["plot"] is None:
+        when = "图上每个交易日一个点"
+    else:
+        every = _FREQ_WORDS.get(data["freq"], f"按 {data['freq']} 取的日子")
+        when = f"图上只画{every}的点（回撤线也是），所以图上看不到期间的最低点；下表的数字仍按每个交易日算"
     hold = ""
     if holdings is not None:
         hold = f"；下：{_html.escape(data['holdings']['book'])}的持仓（% 资本），可按类别或按基金、叠加或分开看，颜色同类同色系；黑线是总敞口（超过 100% 即加杠杆），悬停看最大的五只 ETF"
@@ -492,7 +517,6 @@ def book_chart(
             '<button type="button" data-ha="show">全部显示</button><button type="button" data-ha="hide">全部隐藏</button>'
             '<span class="bc-note">　点持仓图例显示或隐藏一项，双击只看这一项；“分开”把每项画成自己的线，好比较轮动（总敞口线在“分开”里默认隐藏，点图例可打开）。</span></div>'
         )
-    per_year = "约 52" if data["freq"] == "W-FRI" else "按点数和年数推算"
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
         "</", "<\\/"
     )
@@ -502,10 +526,10 @@ def book_chart(
 <div class="bc-ctl">起点：<input type="date" id="{element_id}_start" value="{first}" min="{first}" max="{last}"> {buttons}
 <span class="bc-note">　三块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
 {hold_ctl}<div id="{element_id}_fig"></div>
-<p class="bc-note">上：每本账 1 元的增长（线性刻度）；中：从最高点跌下来多少{hold}。数据点是{when}；起点取所选日期之前的最后一个数据点。</p>
+<p class="bc-note">上：每本账 1 元的增长（线性刻度）；中：从最高点跌下来多少{hold}。{when}；起点取所选日期之前的最后一个交易日，从它的收盘记为 1。</p>
 <p class="bc-cap">{_html.escape(table_label)}　{_html.escape(fig_label)}里每本账的数字，从 <span id="{element_id}_from"></span> 到 {last}（跟着起点变）</p>
 <div class="bc-scroll" id="{element_id}_tab"></div>
-<p class="bc-note">由图上的点算（一年{per_year}个点），所以和按日算的数会略有出入。每年 = 年化复合收益；卡玛 = 每年收益除以最大回撤；最差月份按每月最后一个数据点算{'；夏普 = 每期比现金多赚的平均，年化后除以年化波动' if cash is not None else ''}。</p>
+<p class="bc-note">按日算：每年 = 年化复合收益（按日历年）；每年波动 = 日收益的标准差 × √252；最大回撤按每日收盘；卡玛 = 每年收益除以最大回撤；最差月份 = 每个自然月内的日收益连乘（第一个月从起点算）{'；夏普 = 每日比现金多赚的平均 × 252，除以它的标准差 × √252' if cash is not None else ''}。</p>
 <script>{_CORE_JS}{script}</script></div>"""
 
 

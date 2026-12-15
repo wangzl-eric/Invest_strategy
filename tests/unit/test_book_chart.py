@@ -1,4 +1,4 @@
-"""knowledge.shared.book_chart (G139): numbers, rebasing, holdings, the check, page size."""
+"""knowledge.shared.book_chart (G139): daily numbers, rebasing, holdings, the check, page size."""
 
 from __future__ import annotations
 
@@ -15,11 +15,14 @@ import pytest
 from knowledge.shared import book_chart as bc
 
 ROOT = Path(__file__).resolve().parents[2]
-D = pd.to_datetime(["2020-01-03", "2020-01-10", "2020-01-17", "2020-01-24"])
+D = pd.to_datetime(
+    ["2020-01-13", "2020-01-14", "2020-01-15", "2020-01-16"]
+)  # trading days
+HAS_NODE = shutil.which("node") is not None
 
 
 def growth():
-    # Worked by hand: +10%, +10%, -10% a week.
+    # Worked by hand: +10%, +10%, -10% a day.
     return pd.DataFrame(
         {"a": [1.0, 1.1, 1.21, 1.089], "b": [1.0, 1.0, 1.0, 1.0]}, index=D
     )
@@ -37,22 +40,30 @@ def example_module():
     return mod
 
 
+def node(script: str) -> str:
+    return subprocess.run(
+        ["node", "-e", bc._CORE_JS + script], capture_output=True, text=True, check=True
+    ).stdout
+
+
 def test_drawdown_from_running_peak():
     g = pd.Series([1.0, 1.1, 0.99, 1.21, 1.089])
     assert bc.drawdown(g).round(12).tolist() == [0.0, 0.0, -0.1, 0.0, -0.1]
 
 
-def test_start_index_takes_the_last_point_strictly_before():
-    assert bc.start_index(D, "2020-01-15") == 1  # 01-10 is the last point before 01-15
+def test_start_index_takes_the_last_trading_day_before():
     assert (
-        bc.start_index(D, "2020-01-10") == 0
-    )  # a point on the start date is not before it
+        bc.start_index(D, "2020-01-15") == 1
+    )  # 01-14 is the last trading day before 01-15
+    assert (
+        bc.start_index(D, "2020-01-14") == 0
+    )  # a day on the start date is not before it
     assert bc.start_index(D, "2019-01-01") == 0
     assert bc.start_index(D, "2021-01-01") == 3
 
 
-def test_rebase_known_answer():
-    # Start 2020-01-15: restart from 1.1 on 01-10, so 1.21 -> 1.1 and 1.089 -> 0.99.
+def test_rebase_known_answer_on_daily_data():
+    # Start 2020-01-15: the base is the close of 01-14 (1.1), so 1.21 -> 1.1 and 1.089 -> 0.99.
     r = bc.rebase(growth(), "2020-01-15")
     assert list(r.index) == list(D[1:])
     assert np.allclose(r["a"], [1.0, 1.1, 0.99])
@@ -61,24 +72,44 @@ def test_rebase_known_answer():
 
 def test_stats_known_answer():
     s = bc.stats(bc.rebase(growth(), "2020-01-15")).loc["a"]
-    years = 14 / 365.25
+    years = 2 / 365.25
     assert s["total"] == pytest.approx(-0.01)
     assert s["cagr"] == pytest.approx(0.99 ** (1 / years) - 1)
     assert s["max_dd"] == pytest.approx(-0.1)
-    assert s["worst_month"] == pytest.approx(-0.01)  # one month, 01-10 to 01-24
-    assert s["vol"] == pytest.approx(np.std([0.1, -0.1], ddof=1) * np.sqrt(2 / years))
+    assert s["worst_month"] == pytest.approx(
+        -0.01
+    )  # one month, from the 01-14 close to 01-16
+    assert s["vol"] == pytest.approx(np.std([0.1, -0.1], ddof=1) * np.sqrt(252))
 
 
-def test_to_growth_and_weekly_sample():
+def test_worst_month_compounds_daily_returns_within_the_month():
+    days = pd.to_datetime(
+        [
+            "2020-01-30",
+            "2020-01-31",
+            "2020-02-03",
+            "2020-02-04",
+            "2020-02-28",
+            "2020-03-02",
+        ]
+    )
+    g = pd.DataFrame({"a": [1.0, 0.9, 0.99, 0.891, 0.95, 1.0]}, index=days)
+    s = bc.stats(g).loc["a"]
+    # January: 1.0 -> 0.9 (-10%); February: 0.9 -> 0.95 (+5.6%); March: 0.95 -> 1.0.
+    assert s["worst_month"] == pytest.approx(-0.10)
+    assert s["max_dd"] == pytest.approx(0.891 - 1.0)
+
+
+def test_to_growth_and_plot_index():
     days = pd.bdate_range("2020-01-06", "2020-01-17")  # two full weeks
-    r = pd.DataFrame({"a": 0.01}, index=days)
-    g = bc.to_growth(r)
+    g = bc.to_growth(pd.DataFrame({"a": 0.01}, index=days))
     assert g.iloc[0, 0] == 1.0 and g.index[0] == pd.Timestamp("2020-01-03")
-    w = bc.sample(g)
-    assert list(w.index) == list(
+    assert g.iloc[-1, 0] == pytest.approx(1.01**10)
+    assert bc.plot_index(g.index) is None  # every trading day by default
+    weekly = bc.plot_index(g.index, "W-FRI")
+    assert [g.index[k] for k in weekly] == list(
         pd.to_datetime(["2020-01-03", "2020-01-10", "2020-01-17"])
     )
-    assert w.iloc[-1, 0] == pytest.approx(1.01**10)
 
 
 def test_holdings_sum_per_date_and_both_views_agree():
@@ -93,16 +124,21 @@ def test_holdings_sum_per_date_and_both_views_agree():
         cash=cash,
     )
     h = data["holdings"]
+    at = np.array(h["at"])
+    # Stored only on the 12 rebalance days of 2019, plus the base day before the first return (no holdings).
+    assert list(at[:2]) == [0, 1] and len(at) == 13
     by_sleeve = np.sum([layer["y"] for layer in h["layers"]], axis=0)
     by_ticker = np.sum([t["y"] for t in h["tickers"]], axis=0)
-    weekly = holdings.reindex(pd.DatetimeIndex(data["dates"]), method="ffill").fillna(0)
     assert len(h["tickers"]) == 30
     assert np.allclose(
         by_sleeve, by_ticker, atol=1e-2
     )  # 按类别 and 按基金 carry the same totals
     assert np.allclose(by_sleeve, h["net"], atol=1e-2)
-    assert np.allclose(h["net"], weekly.sum(axis=1), rtol=1e-4)
-    assert np.allclose(h["gross"], weekly.abs().sum(axis=1), rtol=1e-4)
+    # Stepped forward from the change days, the stored holdings give back every day's weights.
+    daily = holdings.reindex(pd.DatetimeIndex(data["dates"]), method="ffill").fillna(0)
+    step = np.searchsorted(at, np.arange(len(data["dates"])), side="right") - 1
+    assert np.allclose(np.array(h["net"])[step], daily.sum(axis=1), rtol=1e-4)
+    assert np.allclose(np.array(h["gross"])[step], daily.abs().sum(axis=1), rtol=1e-4)
     assert {layer["name"] for layer in h["layers"]} >= {
         "股票",
         "利率债",
@@ -123,23 +159,17 @@ def test_ticker_colours_are_shades_of_their_sleeve():
     )  # stays blue: hue kept, only lighter or darker
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
 def test_browser_numbers_match_python():
     g = growth()
     cash = pd.Series([1.0, 1.001, 1.002, 1.003], index=D)
-    script = (
-        bc._CORE_JS + "const d=%s,y=%s,c=%s,i=BookChartCore.startIndex(d,'2020-01-15');"
-        "console.log(JSON.stringify({i:i,g:BookChartCore.rebased(y,i),s:BookChartCore.stats(d,y,c,i)}));"
-        % (
-            json.dumps([x.strftime("%Y-%m-%d") for x in D]),
-            json.dumps(g["a"].tolist()),
-            json.dumps(cash.tolist()),
-        )
-    )
+    dates = json.dumps([x.strftime("%Y-%m-%d") for x in D])
     out = json.loads(
-        subprocess.run(
-            ["node", "-e", script], capture_output=True, text=True, check=True
-        ).stdout
+        node(
+            f"const d={dates},y={json.dumps(g['a'].tolist())},c={json.dumps(cash.tolist())},"
+            "i=BookChartCore.startIndex(d,'2020-01-15');"
+            "console.log(JSON.stringify({i:i,g:BookChartCore.rebased(y,i),s:BookChartCore.stats(d,y,c,i)}));"
+        )
     )
     py = bc.stats(
         bc.rebase(g, "2020-01-15"),
@@ -149,6 +179,29 @@ def test_browser_numbers_match_python():
     assert np.allclose(out["g"], [1.0, 1.1, 0.99])
     for key in ("total", "cagr", "vol", "max_dd", "calmar", "worst_month", "sharpe"):
         assert out["s"][key] == pytest.approx(py[key], rel=1e-9), key
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_table_drawdown_stays_daily_when_the_chart_is_coarser():
+    days = pd.bdate_range("2020-01-06", "2020-01-31")
+    r = pd.Series(0.0, index=days)
+    r[pd.Timestamp("2020-01-08")] = -0.20  # a Wednesday low ...
+    r[pd.Timestamp("2020-01-09")] = 0.25  # ... recovered before Friday
+    data = bc.payload(r.to_frame("a"), specs(("a",)), freq="W-FRI")
+    assert len(data["books"][0]["y"]) == len(days) + 1  # the table's series is daily
+    daily_dd = float(bc.drawdown(bc.to_growth(r.to_frame("a"))["a"]).min())
+    weekly_dd = float(
+        bc.drawdown(pd.Series([data["books"][0]["y"][k] for k in data["plot"]])).min()
+    )
+    assert daily_dd == pytest.approx(-0.20) and weekly_dd == pytest.approx(0.0)
+    out = float(
+        node(
+            f"const D={json.dumps(data)};console.log(BookChartCore.stats(D.dates,D.books[0].y,null,0).max_dd);"
+        )
+    )
+    assert out == pytest.approx(daily_dd)
+    frag = bc.book_chart(r.to_frame("a"), specs(("a",)), freq="W-FRI")
+    assert "图上只画每周最后一个交易日的点" in frag and "按日算" in frag
 
 
 def test_names_must_say_what_the_book_is():
@@ -191,17 +244,20 @@ def test_check_passes_the_module_and_refuses_a_bare_growth_chart(tmp_path):
     assert bc.main(["check", str(good), str(bare)]) == 1
 
 
-def test_twenty_year_weekly_page_is_small():
+def test_twenty_year_daily_page_is_small():
     mod = example_module()
     returns, holdings, sleeves, cash = mod.synthetic("2002-01-01", "2021-12-31")
     assert returns.shape[1] == 9 and holdings.shape[1] == 30
-    frag = bc.book_chart(
-        returns,
-        mod.SPECS,
-        holdings=holdings,
-        holdings_book="main",
-        sleeves=sleeves,
-        cash=cash,
-    )
-    # The fragment without Plotly.js, which a page carries once (about 4.8 MB).
-    assert len(frag.encode("utf-8")) < 2_000_000
+    # Worst case too: weights that move every day (a drifting book), so no day is saved.
+    drifting = holdings * (1 + np.random.default_rng(1).normal(0, 0.01, holdings.shape))
+    for h in (holdings, drifting):
+        frag = bc.book_chart(
+            returns,
+            mod.SPECS,
+            holdings=h,
+            holdings_book="main",
+            sleeves=sleeves,
+            cash=cash,
+        )
+        # The fragment without Plotly.js, which a page carries once (about 4.8 MB).
+        assert len(frag.encode("utf-8")) < 3_000_000

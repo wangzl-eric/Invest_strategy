@@ -70,6 +70,8 @@ def synthetic(start: str = "2002-01-01", end: str = "2021-12-31", seed: int = 7)
     holdings.iloc[:, -1] *= np.where(
         np.arange(n) % 900 < 120, -1, 1
     )  # a short now and then
+    # Target weights change on the first trading day of each month (rebalance days only).
+    holdings = holdings.groupby(holdings.index.to_period("M")).transform("first")
     sleeves = {t: s for s, group in ETFS.items() for t in group}
     cash = pd.Series(0.00005, index=days)
     return returns, holdings, sleeves, cash
