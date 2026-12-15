@@ -111,3 +111,11 @@ The check of section 2 asked for "within 1e-9 a day". G137's saved curves are st
 (`variants.write_gz`, `%.8g`), so a day with a return above 10% is stored only to 1e-8. The first check gave largest gaps
 of 5e-12 (cash) to 4.8e-9 (SPY, a 14% day of October 2008). The check is now: every day within half the last stored digit of
 the saved value. Nothing else changes.
+
+## Addendum after the run (2026-12-15 21:41): positions for the page
+
+Positions exported by re-reading the recorded run for the page; no number of the run changed. The candidate was rebuilt with
+the same frozen code and data path (`holdout.py --weights`), nothing after 2025-09-30 read. Before saving, its daily returns were
+checked against the saved `candidate` column of `results/holdout_daily.csv.gz`: all 5,051 days equal at the stored 8 digits
+(largest gap 5e-10). Saved: `results/holdout_weights.csv.gz` (the engine's held weights by ETF, daily) and
+`results/holdout_sleeves.json`; one `sandbox_log.jsonl` line, kind "re-read", not a look and not a trial.

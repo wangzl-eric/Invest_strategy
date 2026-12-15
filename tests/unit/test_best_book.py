@@ -156,7 +156,10 @@ class TestWhatWasWritten:
 
     def test_nothing_after_the_training_years(self):
         for p in OUT.glob("*.csv.gz"):
-            if p.name == "holdout_daily.csv.gz":  # G138's one run, below
+            if p.name in (
+                "holdout_daily.csv.gz",
+                "holdout_weights.csv.gz",
+            ):  # G138's one run and its re-read, below
                 continue
             dates = pd.to_datetime(pd.read_csv(p, usecols=["date"])["date"])
             assert dates.max() <= pd.Timestamp("2021-12-31"), p.name
@@ -170,7 +173,15 @@ class TestHoldout:
         log = [
             json.loads(y) for y in (HERE / "sandbox_log.jsonl").read_text().splitlines()
         ]
-        late = [x for x in log if x["data_to"] != "2021-12-31"]
+        late = [
+            x
+            for x in log
+            if x["data_to"] != "2021-12-31" and x.get("kind") != "re-read"
+        ]
+        reread = [x for x in log if x.get("kind") == "re-read"]
+        assert len(reread) <= 1 and all(
+            x["number"]["days_over_stored_digit"] == 0 for x in reread
+        )
         assert (
             len(late) == 1
             and late[0]["kind"] == "holdout trial"
