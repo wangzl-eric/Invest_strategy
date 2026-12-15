@@ -54,6 +54,7 @@ COLOR = {
     "60/40": ("#111111", 2.2),
     "SPY": ("#9aa4af", 1.4),
 }
+PP = lambda x: s(x, 2) + "%"  # noqa: E731  # loss by holding is already in % of capital
 SLEEVE = {
     "equity": "股票",
     "rates": "国债",
@@ -283,9 +284,12 @@ def main() -> None:
     )
 
     ep = res["worst_out"]
-    rows6 = [[SLEEVE.get(g, g), pc(x, 2, True)] for g, x in ep["by_sleeve"].items()]
-    rows6 += [[f"单只亏最多：{t}", pc(x, 2, True)] for t, x in ep["largest_losses"].items()]
-    rows6 += [[f"单只赚最多：{t}", pc(x, 2, True)] for t, x in ep["largest_gains"].items()]
+    rows6 = [[SLEEVE.get(g, g), PP(x)] for g, x in ep["by_sleeve"].items()]
+    rows6 += [[f"单只亏最多：{t}", PP(x)] for t, x in ep["largest_losses"].items()]
+    rows6 += [
+        [f"单只{'赚最多' if x > 0 else '亏得最少（没有一只赚钱）'}：{t}", PP(x)]
+        for t, x in ep["largest_gains"].items()
+    ]
     t6 = table(["", f"{ep['peak']} 到 {ep['trough']}"], rows6)
 
     fill = {
@@ -340,9 +344,24 @@ def texts(res: dict, se: float, se_in: float, yrs: float, f: pd.DataFrame) -> di
     ex = out[FIVE].sub(out["cash"], axis=0).corr().to_numpy()
     rho = float(ex[np.triu_indices(5, 1)].mean())
     c10, m10 = O["candidate"]["vol10"], O["60/40"]["vol10"]
+    yr = (1 + out).groupby(out.index.year).prod() - 1
+    years = (
+        "逐年（真实仓位，含现金利息）："
+        + "；".join(
+            f"{y}{'（到 9 月）' if y == 2025 else ''} 候选 {pc(yr.at[y, 'candidate'], 1, True)}，现金 {pc(yr.at[y, 'cash'], 1, True)}，60/40 {pc(yr.at[y, '60/40'], 1, True)}"
+            for y in yr.index
+        )
+        + "。候选 2022 年躲过了股债一起跌，但 2022、2023 两年都没跑赢现金。"
+    )
+    dd = (
+        f"两把回撤尺子：调到 10% 波动，样本外候选最深跌 {pc(c10['max_dd'])}，60/40 {pc(m10['max_dd'])}，都在老板口头的 20% 到 25% 以内；"
+        f"按 DX107 把最深跌调到 10%，样本外候选每年比现金多赚 {pc(O['candidate']['dd10_excess'], 1, True)}，60/40 {pc(O['60/40']['dd10_excess'], 1, True)}。"
+    )
     concl = [
         f"同样调到 10% 波动，样本外候选每年比现金多赚 {pc(c10['excess'], 1, True)}，最深跌 {pc(c10['max_dd'])}；60/40 是 {pc(m10['excess'], 1, True)} 和 {pc(m10['max_dd'])}。",
-        f"三条参照自己从样本内到样本外也变了：60/40 {s(mo - mi)}，原来的账本 {s(ro - ri)}，SPY {s(O['SPY']['raw']['sharpe'] - I['SPY']['raw']['sharpe'])}。2022 年股债一起跌，是所有账本共同的坏年份，不是挑选的问题。",
+        f"三条参照自己从样本内到样本外也变了：60/40 {s(mo - mi)}，原来的账本 {s(ro - ri)}，SPY {s(O['SPY']['raw']['sharpe'] - I['SPY']['raw']['sharpe'])}。参照掉得差不多一样多：这几年对这类账本整体不利，不是只有挑出来的这本变差。",
+        years,
+        dd,
         f"候选的变化减去 60/40 的变化是 {s(sym['a']['60/40']['difference'])}，减去原来账本的变化是 {s(sym['a']['recorded']['difference'])}；要低于约 {s(-1.96 * sym['a']['60/40']['standard_error'])} 和 {s(-1.96 * sym['a']['recorded']['standard_error'])} 才算症状 (a)。",
         f"这次是第 {len(FIVE)} 次看留出期（加在 54 本沙盒账本上），留出期 2022 到 2025-09 对这一族账本已经用掉；2025-09-30 以后没有读，留给以后的正式终跑。",
     ]
@@ -363,11 +382,9 @@ def texts(res: dict, se: float, se_in: float, yrs: float, f: pd.DataFrame) -> di
     by = sorted(ep["by_sleeve"].items(), key=lambda x: x[1])
     episode = (
         f"最深的一段从 {ep['peak']} 到 {ep['trough']}，{ep['sessions']} 个交易日，跌 {n(abs(ep['depth']), 1)}%（真实仓位），{'到 2025-09 还没回到高点' if ep['regained'] in ('None', 'nan', '') else '在 ' + ep['regained'] + ' 回到高点'}。"
-        f"同期 SPY {pc(ep['spy'], 1, True)}，IEF {pc(ep['ief'], 1, True)}。亏得最多的类别是{SLEEVE.get(by[0][0], by[0][0])}（{pc(by[0][1], 2, True)}）和{SLEEVE.get(by[1][0], by[1][0])}（{pc(by[1][1], 2, True)}）；"
+        f"同期 SPY {pc(ep['spy'], 1, True)}，IEF {pc(ep['ief'], 1, True)}。亏得最多的类别是{SLEEVE.get(by[0][0], by[0][0])}（{PP(by[0][1])}）和{SLEEVE.get(by[1][0], by[1][0])}（{PP(by[1][1])}）；"
         f"单只亏最多的是 "
-        + "、".join(
-            f"{t}（{pc(x, 2, True)}）" for t, x in list(ep["largest_losses"].items())[:3]
-        )
+        + "、".join(f"{t}（{PP(x)}）" for t, x in list(ep["largest_losses"].items())[:3])
         + "。"
         f"股票占本金从 {pc(ep['stocks'][0], 0)} 到 {pc(ep['stocks'][1], 0)}，在场的钱从 {pc(ep['gross'][0], 0)} 到 {pc(ep['gross'][1], 0)}。逐日的图在事件研究页 <code>data/event_studies/g138_candidate/{ep['page']}</code>（不进 git）。"
     )
