@@ -43,6 +43,7 @@ TIERS = {"documented": 0.80, "novel": 0.95}
 COUNTS = (1, 14, 18, 29)
 RECORD = ("novel", 18)
 DAILY, RESULT = OUT / "holdout_daily.csv.gz", OUT / "holdout.json"
+WEIGHTS, SLEEVES = OUT / "holdout_weights.csv.gz", OUT / "holdout_sleeves.json"
 
 
 def _load(path: Path, name: str):
@@ -486,6 +487,65 @@ def go() -> None:
     print(json.dumps({"of_record": v, "reading": res["symptoms"]["reading"]}, indent=1))
 
 
+def stored_gap(new: pd.Series, saved: pd.Series) -> tuple[float, int, int]:
+    """Largest gap, days over half the last stored digit (%.8g), and days missing."""
+    got = new.reindex(saved.index)
+    gap = (got - saved).abs()
+    unit = 10.0 ** (np.floor(np.log10(saved.abs().where(saved != 0, 1e-12))) - 7)
+    return float(gap.max()), int((gap > unit / 2 + 1e-15).sum()), int(got.isna().sum())
+
+
+def export_weights() -> None:
+    """A re-read of the recorded run, for the page: the candidate's holdings each day, 2005-09 to 2025-09-30.
+
+    Same frozen code and data path as ``go``; no parameter touched, nothing after 2025-09-30. Saved only if the rebuilt daily
+    returns equal the saved ``candidate`` column at its stored digits. Not a look, not a trial: no number of the run changes.
+    """
+    if not DAILY.exists() or not RESULT.exists():
+        raise SystemExit("no recorded run to re-read")
+    if WEIGHTS.exists():
+        raise SystemExit("the positions were exported already")
+    s = setup(LAST)
+    x = candidate(s, parts(s))
+    saved = pd.read_csv(DAILY, index_col=0, parse_dates=True)["candidate"]
+    gap, over, holes = stored_gap(x.daily_returns, saved)
+    print(
+        json.dumps(
+            {
+                "largest_gap": gap,
+                "days_over_stored_digit": over,
+                "days_missing": holes,
+                "days": len(saved),
+            }
+        )
+    )
+    if over or holes:
+        raise SystemExit(
+            "the re-read does not give back the recorded returns: nothing saved"
+        )
+    w = x.weights.loc[START:LAST]
+    w.index.name = "date"
+    if w.index.max() > LAST or w.index.min() != saved.index.min():
+        raise SystemExit("the positions do not span the run")
+    s.b.module(s.b.G120, "variants").write_gz(w, WEIGHTS)
+    SLEEVES.write_text(
+        json.dumps({"sleeves": s.sleeves, "cash": list(s.ctx.cash)}, indent=1) + "\n"
+    )
+    line = {
+        "time": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "run": "G138 re-read: the candidate's daily positions of the recorded holdout run, for the page",
+        "changed": "nothing; same code and data path as the run; returns match the saved column at its stored digits",
+        "read": "2005-09-01 to 2025-09-30, positions only; a re-read, not a look, not a trial",
+        "data_to": str(LAST.date()),
+        "kind": "re-read",
+        "number": rc.clean(
+            {"largest_gap": gap, "days_over_stored_digit": over, "days": len(saved)}
+        ),
+    }
+    with LOG.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+
 def dry(folder: Path) -> None:
     """Every step of the reading on the training years only: split at 2018, nothing logged, files to ``folder``."""
     global IN_END, OOS, DAILY, RESULT, EVENTS
@@ -513,6 +573,11 @@ if __name__ == "__main__":
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--go", action="store_true")
     ap.add_argument(
+        "--weights",
+        action="store_true",
+        help="re-read the recorded run: the candidate's positions",
+    )
+    ap.add_argument(
         "--dry",
         type=Path,
         help="a folder outside the study: the reading on training years only",
@@ -520,5 +585,8 @@ if __name__ == "__main__":
     args = ap.parse_args()
     if args.dry:
         dry(args.dry)
+        raise SystemExit
+    if args.weights:
+        export_weights()
         raise SystemExit
     check() if args.check else go() if args.go else ap.print_help()
