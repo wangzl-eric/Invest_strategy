@@ -58,8 +58,11 @@ COLOR = {
 GRID = "和候选同样的 18 只、同样的趋势分和 VIX 线；没有单只、总仓位和回撤的上限；按训练期定的倍数调到每年 10% 波动"
 WHAT = {
     "candidate": (
-        "18 只 ETF。5 只股票基金那一块按 10% 的配方放进去（放大后平均占本金 25%，风险最多占 40%），其余 13 只"
-        "（国债、通胀债、信用债、商品）按各自波动分；每只都乘趋势分（往下走就减仓）；VIX/VIX3M 到 1.10 时信用债换成 IEF 20 天；"
+        "18 只 ETF。股票 5 只：SPY 美股大盘、IWM 美股小盘、EFA 发达市场（美加以外）、EEM 新兴市场、EWJ 日本；"
+        "国债 3 只：SHY 1-3 年、IEF 7-10 年、TLT 20 年以上；通胀债：TIP 通胀保值国债；"
+        "信用债 3 只：LQD 投资级、HYG 高收益、EMB 新兴市场美元债；"
+        "商品 6 只：GLD 黄金、SLV 白银、CPER 铜、USO 原油、DBA 农产品、GSG 综合商品。"
+        "股票那一块按 10% 的配方放进去（放大后平均占本金 25%，风险最多占 40%），其余 13 只按各自波动分；每只都乘趋势分（往下走就减仓）；VIX/VIX3M 到 1.10 时信用债换成 IEF 20 天；"
         "每只不超过 25%、总仓位不超过 1.5 倍、回撤 −10% 减半、−20% 清仓，这些上限在趋势分之后量。",
         "就是 G137 写定的候选（真实仓位）",
     ),
@@ -89,7 +92,7 @@ SLEEVE = {
     "rates": "国债",
     "inflation": "通胀债",
     "credit": "信用债",
-    "commodity": "商品",
+    "commodity": "商品（黄金、白银、铜、原油、农产品、综合）",
     "cash and costs": "现金和成本",
 }
 
@@ -174,8 +177,8 @@ const STEP=a=>{const o=new Array(D.dates.length);let k=0;for(let j=0;j<o.length;
 const H={sleeves:D.hold.sleeves.map(h=>({...h,y:STEP(h.y)})),tickers:D.hold.tickers.map(h=>({...h,y:STEP(h.y)})),gross:STEP(D.hold.gross),text:STEP(D.hold.text)},DASH={color:'#d6455d',dash:'dash',width:1.6};
 let HM='sleeve',HS=true,CUR='2005-09-01';
 function holdTraces(i,x){const out=[],cash=H.sleeves[H.sleeves.length-1];
- const items=HM==='sleeve'?H.sleeves.map(h=>({name:h.name,color:h.color,y:h.y})):H.tickers.map(h=>({name:h.name+'（'+h.sleeve+'）',color:h.color,y:h.y})).concat([{name:cash.name,color:cash.color,y:cash.y}]);
- items.forEach(h=>{const t={x:x,y:h.y.slice(i),name:h.name,legend:'legend2',mode:'lines',line:{width:HS?.5:1.7,color:h.color},hovertemplate:'%{y:.1f}%',yaxis:'y3'};
+ const items=HM==='sleeve'?H.sleeves.map(h=>({name:h.name,color:h.color,y:h.y})):H.tickers.map(h=>({name:h.name,sleeve:h.sleeve,color:h.color,y:h.y})).concat([{name:cash.name,color:cash.color,y:cash.y}]);
+ items.forEach(h=>{const t={x:x,y:h.y.slice(i),name:h.name,legend:'legend2',mode:'lines',line:{width:HS?.5:1.7,color:h.color},hovertemplate:(h.sleeve?h.sleeve+' ':'')+'%{y:.1f}%',yaxis:'y3'};
   if(HS){t.stackgroup='h';t.fillcolor=h.color;}out.push(t);});
  out.push({x:x,y:H.gross.slice(i),name:'风险资产合计（在场的钱）',legend:'legend2',mode:'lines',line:{color:'#111',width:1.2,dash:HS?'solid':'dot'},text:H.text.slice(i),hovertemplate:'%{text}',yaxis:'y3'});
  return out;}
@@ -204,9 +207,9 @@ function f1layout(x0){const cut=x0<'2022-01-01';
  else if(x0>='2021-12-25'){ann.push({x:x0,yref:'paper',y:1.035,text:'全部是样本外（没看过的年份）',showarrow:false,xanchor:'left',yanchor:'bottom',font:{color:'#d6455d'}});}
  const shapes=[{type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#111',dash:'dot',width:1}}];
  if(cut)shapes.push({type:'line',x0:'2022-01-01',x1:'2022-01-01',yref:'paper',y0:0,y1:1.03,line:DASH});
- return {font:FONT,height:NARROW?1750:1000,margin:{l:58,r:NARROW?14:190,t:46,b:NARROW?470:30},hovermode:'x unified',
-  legend:{orientation:'h',x:0,y:NARROW?-0.215:-0.04,yanchor:'top',traceorder:'normal',font:{size:NARROW?11:12}},
-  legend2:NARROW?{orientation:'h',x:0,y:-0.035,yanchor:'top',traceorder:'normal',entrywidth:100,entrywidthmode:'pixels',font:{size:10.5}}:{x:1.01,xanchor:'left',y:0.255,yanchor:'top',traceorder:'normal',font:{size:11}},
+ return {font:FONT,height:NARROW?1950:1000,margin:{l:58,r:NARROW?14:250,t:46,b:NARROW?690:30},hovermode:'x unified',
+  legend:{orientation:'h',x:0,y:NARROW?-0.40:-0.04,yanchor:'top',traceorder:'normal',font:{size:NARROW?11:12}},
+  legend2:NARROW?{orientation:'h',x:0,y:-0.035,yanchor:'top',traceorder:'normal',entrywidth:170,entrywidthmode:'pixels',font:{size:10.5}}:{x:1.01,xanchor:'left',y:0.255,yanchor:'top',traceorder:'normal',font:{size:11}},
   xaxis:{hoverformat:'%Y-%m-%d',gridcolor:'#eee',anchor:'y3',range:[x0,D.dates[D.dates.length-1]]},
   yaxis:{domain:[0.565,1],title:{text:'1 元'},gridcolor:'#eee'},
   yaxis2:{domain:[0.31,0.52],title:{text:'回撤 %'},gridcolor:'#eee',zerolinecolor:'#888'},
@@ -223,13 +226,53 @@ f1draw('2005-09-01');
 """
 
 
+# what each fund holds, from its issuer's stated index (checked 2026-12-16)
+LABEL = {
+    "SPY": "美股大盘（标普 500）",
+    "IWM": "美股小盘（罗素 2000）",
+    "EFA": "发达市场股票（美国、加拿大以外）",
+    "EEM": "新兴市场股票",
+    "EWJ": "日本股票",
+    "SHY": "1-3 年国债",
+    "IEF": "7-10 年国债",
+    "TLT": "20 年以上国债",
+    "TIP": "通胀保值国债",
+    "LQD": "投资级公司债",
+    "HYG": "高收益公司债",
+    "EMB": "新兴市场美元债（主权和准主权）",
+    "GLD": "黄金",
+    "SLV": "白银",
+    "CPER": "铜（期货）",
+    "USO": "原油（WTI 期货）",
+    "DBA": "农产品（期货）",
+    "GSG": "综合商品（S&P GSCI 期货）",
+    "SGOV": "短期国库券（现金）",
+    "BIL": "短期国库券（现金）",
+}
+TL = lambda t: f"{t} {LABEL[t]}"  # noqa: E731
+# the page's groups: the recorded sleeves, with commodities split so gold and silver show
+METALS = ["GLD", "SLV"]
 HOLD = {
     "equity": ("股票", "#2a78d6"),
     "rates": ("国债", "#9aa4af"),
     "inflation": ("通胀债", "#8a63d2"),
     "credit": ("信用债", "#1baf7a"),
-    "commodity": ("商品", "#eda100"),
+    "metals": ("贵金属（黄金、白银）", "#b8860b"),
+    "othercom": ("其他商品（铜、原油、农产品、综合）", "#f0a830"),
 }
+
+SHORT = {k: v[0].split("（")[0] for k, v in HOLD.items()}
+
+
+def groups(sleeves: dict) -> dict:
+    """The recorded sleeves with the commodity sleeve split into precious metals and the rest."""
+    com = sleeves["commodity"]
+    if not set(METALS) <= set(com):
+        raise SystemExit("gold or silver is not in the commodity sleeve")
+    g = {k: v for k, v in sleeves.items() if k != "commodity"}
+    g["metals"] = [t for t in com if t in METALS]
+    g["othercom"] = [t for t in com if t not in METALS]
+    return {k: g[k] for k in HOLD}
 
 
 def holdings(
@@ -241,8 +284,9 @@ def holdings(
     if w.index.max() > pd.Timestamp("2025-09-30"):
         raise SystemExit("a position after 2025-09-30")
     w = w.reindex(daily).ffill().fillna(0.0)
-    risky = [t for ts in sl["sleeves"].values() for t in ts]
-    by = pd.DataFrame({g: 100 * w[ts].sum(axis=1) for g, ts in sl["sleeves"].items()})
+    grp = groups(sl["sleeves"])
+    risky = [t for ts in grp.values() for t in ts]
+    by = pd.DataFrame({g: 100 * w[ts].sum(axis=1) for g, ts in grp.items()})
     gross = 100 * w[risky].sum(axis=1)
     by["cash"] = (100 - gross).clip(lower=0)
     # daily, stored at the days something changes at the shown 0.1% (the page steps them out to every day)
@@ -255,13 +299,13 @@ def holdings(
     for d in w.index:
         top = w.loc[d, risky].sort_values(ascending=False).head(5)
         g = gross.at[d]
-        parts = " · ".join(f"{HOLD[s][0]} {by.at[d, s]:.0f}%" for s in HOLD)
+        parts = " · ".join(f"{SHORT[s]} {by.at[d, s]:.0f}%" for s in HOLD)
         lead = f"在场 {g:.0f}%" + (
             f"（借 {g - 100:.0f}%）" if g > 100.5 else f"，现金 {100 - g:.0f}%"
         )
         text.append(
             f"{lead}<br>{parts}<br>最大五只："
-            + "，".join(f"{t} {100 * v:.0f}%" for t, v in top.items() if v > 0.0005)
+            + "，".join(f"{TL(t)} {100 * v:.0f}%" for t, v in top.items() if v > 0.0005)
         )
     sleeves = [
         {"name": HOLD[s][0], "color": HOLD[s][1], "y": [round(v, 1) for v in by[s]]}
@@ -272,12 +316,12 @@ def holdings(
     )
     tickers = [
         {
-            "name": tk,
+            "name": TL(tk),
             "sleeve": HOLD[g][0],
             "color": shade(HOLD[g][1], j, len(ts)),
             "y": [round(100 * v, 1) for v in w[tk]],
         }
-        for g, ts in sl["sleeves"].items()
+        for g, ts in grp.items()
         for j, tk in enumerate(ts)
     ]
     hold = {
@@ -302,7 +346,7 @@ def holdings(
         return w.index[w.index <= d][-1]  # the holdings in force that day
 
     st = (
-        lambda d: f"股票 {by.at[on(d), 'equity']:.0f}%、商品 {by.at[on(d), 'commodity']:.0f}%、信用债 {by.at[on(d), 'credit']:.0f}%，在场 {gross.at[on(d)]:.0f}%"
+        lambda d: f"股票 {by.at[on(d), 'equity']:.0f}%、商品 {by.at[on(d), 'metals'] + by.at[on(d), 'othercom']:.0f}%（其中黄金、白银 {by.at[on(d), 'metals']:.0f}%）、信用债 {by.at[on(d), 'credit']:.0f}%，在场 {gross.at[on(d)]:.0f}%"
     )  # noqa: E731
     panels = [
         f"① 看起点放在 2022 年初（{base.date()}，按“从 2022 年初起”）时各条线的终点：候选 1 元到 2025-09 是 {cand.iloc[-1]:.2f}，60/40 {mix.iloc[-1]:.2f}，SPY {y[NAME['SPY']].iloc[-1]:.2f}（都按 10% 波动）。",
@@ -473,9 +517,9 @@ def main() -> None:
 
     ep = res["worst_out"]
     rows6 = [[SLEEVE.get(g, g), PP(x)] for g, x in ep["by_sleeve"].items()]
-    rows6 += [[f"单只亏最多：{t}", PP(x)] for t, x in ep["largest_losses"].items()]
+    rows6 += [[f"单只亏最多：{TL(t)}", PP(x)] for t, x in ep["largest_losses"].items()]
     rows6 += [
-        [f"单只{'赚最多' if x > 0 else '亏得最少（没有一只赚钱）'}：{t}", PP(x)]
+        [f"单只{'赚最多' if x > 0 else '亏得最少（没有一只赚钱）'}：{TL(t)}", PP(x)]
         for t, x in ep["largest_gains"].items()
     ]
     t6 = table(["", f"{ep['peak']} 到 {ep['trough']}"], rows6)
@@ -587,9 +631,11 @@ def texts(res: dict, se: float, se_in: float, yrs: float, f: pd.DataFrame) -> di
     by = sorted(ep["by_sleeve"].items(), key=lambda x: x[1])
     episode = (
         f"最深的一段从 {ep['peak']} 到 {ep['trough']}，{ep['sessions']} 个交易日，跌 {n(abs(ep['depth']), 1)}%（真实仓位），{'到 2025-09 还没回到高点' if ep['regained'] in ('None', 'nan', '') else '在 ' + ep['regained'] + ' 回到高点'}。"
-        f"同期 SPY {pc(ep['spy'], 1, True)}，IEF {pc(ep['ief'], 1, True)}。亏得最多的类别是{SLEEVE.get(by[0][0], by[0][0])}（{PP(by[0][1])}）和{SLEEVE.get(by[1][0], by[1][0])}（{PP(by[1][1])}）；"
+        f"同期 SPY {pc(ep['spy'], 1, True)}，IEF {pc(ep['ief'], 1, True)}。亏得最多的类别是{SLEEVE.get(by[0][0], by[0][0])}，{PP(by[0][1])}；其次是{SLEEVE.get(by[1][0], by[1][0])}，{PP(by[1][1])}；"
         f"单只亏最多的是 "
-        + "、".join(f"{t}（{PP(x)}）" for t, x in list(ep["largest_losses"].items())[:3])
+        + "、".join(
+            f"{TL(t)} {PP(x)}" for t, x in list(ep["largest_losses"].items())[:3]
+        )
         + "。"
         f"股票占本金从 {pc(ep['stocks'][0], 0)} 到 {pc(ep['stocks'][1], 0)}，在场的钱从 {pc(ep['gross'][0], 0)} 到 {pc(ep['gross'][1], 0)}。逐日的图在事件研究页 <code>data/event_studies/g138_candidate/{ep['page']}</code>（不进 git）。"
     )
