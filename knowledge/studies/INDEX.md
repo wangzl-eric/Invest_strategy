@@ -7,7 +7,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
-| [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2021-12-31 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
+| [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [A linear model that tells false VIX-curve alarms from real ones (training period only)](2026-12-14_false_alarm_model/) | 2026-12-14 | complete | 2021-12-31 | [index.html](2026-12-14_false_alarm_model/report/index.html) | [IDEA-094](../reports/IDEAS.md#idea-094) |
 | [Why the base book was flat from 2014 to 2018 (attribution, training period only)](2026-12-14_flat_2014_2018/) | 2026-12-14 | complete | 2021-12-31 | [flat.html](2026-12-14_flat_2014_2018/flat.html) | — |
@@ -76,11 +76,11 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 ## EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)
 
-`2026-12-15_eda_best-book` · complete · data to 2021-12-31
+`2026-12-15_eda_best-book` · complete · data to 2025-09-30
 
 - **Question**: How much of the base book should be in stocks, and does intraday volatility from CME futures forecast the ETFs' risk better than daily closes do, up to 2021-12-31?
-- **Verdict**: Close (recommended; the lead decides). At 10% volatility none of three larger stock sizes beats the recorded book on both Sharpe and Calmar. The futures table lowers the loss of the stocks' volatility forecast by 7.7% at five sessions (11 of 11 years), not at 21, and VIX already holds it. The candidate has Sharpe 0.63 in sample and 0.58 picked again without each year; 60/40 has 0.73.
-- **Next step**: No run on 2022 to 2025-09 (chance to pass 1 to 5%). The owner settles the drawdown line (10%, or the 20 to 25% mentioned on 2026-12-14); then the base book's next version measures its limits after the trend score, without extra stocks.
+- **Verdict**: Close (recommended; the lead decides). At 10% volatility none of three larger stock sizes beats the recorded book on both Sharpe and Calmar. The futures table lowers the loss of the stocks' volatility forecast by 7.7% at five sessions (11 of 11 years), not at 21, and VIX already holds it. The candidate has Sharpe 0.63 in sample and 0.58 picked again without each year; 60/40 has 0.73. G138 holdout trial (one run, 2022-01 to 2025-09, holdout.html): the candidate 0.15, 60/40 0.23, the recorded book 0.19; FAIL (bar 1.91, novel, 18 tests; alpha t -0.08). Overfitting: cannot tell (the references fell as much; standard error 0.52).
+- **Next step**: The holdout 2022 to 2025-09 is used for this family of books (G138, FAIL). Data after 2025-09-30 is untouched. The owner settles the drawdown line (10%, or the 20 to 25% mentioned on 2026-12-14); then the base book's next version measures its limits after the trend score, without extra stocks.
 
 | Input | From | Check |
 |---|---|---|
