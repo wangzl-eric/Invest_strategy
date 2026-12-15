@@ -1,0 +1,405 @@
+# 2026-12-15: created by researcher base-book-components (lead goal G138).
+"""holdout.html: the one holdout run of G138, from results/holdout.json and results/holdout_daily.csv.gz only.
+
+    PYTHONPATH=. python <this folder>/build_holdout_page.py
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from plotly.offline import get_plotlyjs
+
+HERE = Path(__file__).resolve().parent
+OUT, TD = HERE / "results", 252
+spec = importlib.util.spec_from_file_location(
+    "g136_page", HERE.parent / "2026-12-15_flow_features_exploration" / "build_page.py"
+)
+old = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(old)
+table, s, n = old.table, old.s, old.n
+
+PLAN, OWNER_AT = "a8b1796d", "2026-12-15 约 20:55"
+FIVE = [
+    "10|fixed|all|on",
+    "20|fixed|all|on",
+    "10|stocks|all|on",
+    "10|stocks|rest|on",
+    "10|book|all|on",
+]
+NAME = {
+    "candidate": "候选（主角，真实仓位）",
+    "10|fixed|all|on": "第 1 名：股票 10%，固定，趋势分在，VIX 线",
+    "20|fixed|all|on": "第 2 名：股票 20%，固定，趋势分在，VIX 线",
+    "10|stocks|all|on": "第 3 名：股票 10%，按股票波动，趋势分在，VIX 线",
+    "10|stocks|rest|on": "第 4 名：股票 10%，按股票波动，股票不打趋势分，VIX 线",
+    "10|book|all|on": "第 4 名（并列）：股票 10%，按全账波动，趋势分在，VIX 线",
+    "recorded": "原来的账本",
+    "60/40": "60/40（SPY 60 / IEF 40）",
+    "SPY": "SPY 买入持有",
+}
+COLOR = {
+    "candidate": ("#d6455d", 3.0),
+    "10|fixed|all|on": ("#2a78d6", 1.4),
+    "20|fixed|all|on": ("#1baf7a", 1.4),
+    "10|stocks|all|on": ("#8a63d2", 1.4),
+    "10|stocks|rest|on": ("#eda100", 1.4),
+    "10|book|all|on": ("#4bb3c4", 1.4),
+    "recorded": ("#555555", 1.6),
+    "60/40": ("#111111", 2.2),
+    "SPY": ("#9aa4af", 1.4),
+}
+SLEEVE = {
+    "equity": "股票",
+    "rates": "国债",
+    "inflation": "通胀债",
+    "credit": "信用债",
+    "commodity": "商品",
+    "cash and costs": "现金和成本",
+}
+
+TEMPLATE = """<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前五本账在没看过的年份上跑一次</title>
+<style>
+:root{color-scheme:light;--ink:#191919;--mute:#5f5f5f;--line:#dedede;--soft:#f5f5f3}
+body{margin:0 auto;max-width:1180px;padding:20px 18px 60px;color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:24px;margin:6px 0 4px}h2{font-size:19px;margin:34px 0 8px;border-top:1px solid var(--line);padding-top:18px}
+p{margin:8px 0;max-width:900px}.note{color:var(--mute);font-size:13px;max-width:1000px}
+.concl{background:var(--soft);padding:12px 18px;border-radius:8px;max-width:1000px}.concl li{margin:6px 0}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:6px 9px;border-bottom:1px solid #ececec;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top}
+th{background:var(--soft);font-weight:600;vertical-align:bottom;white-space:normal;min-width:70px}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:150px;white-space:normal}th:first-child{background:var(--soft);z-index:2}
+tr.main td{background:#fdf1f3;font-weight:600}tr.main td:first-child{background:#fdf1f3}
+.txt td{white-space:normal;text-align:left}.txt th{text-align:left}
+code{background:#f0f0ee;padding:1px 5px;border-radius:4px;font-size:13px}.cap{font-weight:600;margin:20px 0 6px}
+blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;max-width:900px}
+@media(max-width:520px){body{padding:14px 10px 40px}h1{font-size:20px}}
+</style>
+<script>/*PLOTLY*/</script>
+</head>
+<body>
+<h1>前五本账在没看过的年份上跑一次：2022-01 到 2025-09</h1>
+<!-- 这里留给主管的读法 -->
+<p class="note">留出期试验，只跑一次（[[RUN_AT]]），用掉了这一族账本的 2022 到 2025-09 · 方案提交 <code>[[PLAN]]</code>（2026-12-15 21:01 推送），早于读任何 2021 年以后的日期 · 2025-09-30 以后一天也没读 · 不进策略池，不是持仓，不是投资建议</p>
+<p>老板的原话（[[OWNER_AT]]，语音转写；“样本外”“样本内”是主管对听错的词的读法）：</p>
+<blockquote>“我觉得现在回测效果已经够好了，样本内的效果已经够好了…为了不再 overfit，我觉得我们可以直接 run 样本外了”</blockquote>
+<blockquote>“你就把那几个挑出来的 top five 都放到样本外里跑一次，看看，然后你画一条线，样本内和样本外，看是不是有 overfitting 的症状”</blockquote>
+<div class="concl"><p><b>[[HEADLINE]]</b></p><ul>[[CONCL]]</ul></div>
+
+<h2>1. 一张图：样本内和样本外</h2>
+<p class="cap">图 1　每本账 1 元的增长，2005-09 到 2025-09，都按训练期定好的倍数调到每年 10% 波动（线性刻度；竖线 = 2022-01-01，右边是没看过的年份）</p>
+<div id="f1" style="height:520px"></div>
+<p class="cap">表 1　图 1 每条线的数字（10% 波动，倍数在 2021 年以前定死；净成本）</p>[[T1]]
+<p class="note">夏普 = 每年比现金多赚的，除以一年的波动。倍数是训练期 2005-09 到 2021 求出来的，样本外没有重算，所以样本外的波动不一定正好是 10%。</p>
+
+<h2>2. 样本内和样本外，并排</h2>
+<p class="cap">表 2　候选（真实仓位）和三条参照，原样不调倍数</p>[[T2]]
+<p class="cap">表 3　两把回撤尺子（10% 波动时的最深跌；最深跌调到 10% 时每年比现金多赚的，DX107）</p>[[T3]]
+<p class="note">第二把尺子“10% 波动、最深跌 20% 到 25%”是老板 2026-12-14 口头说的，没有书面确认。</p>
+
+<h2>3. 这张图能看出什么，看不出什么</h2>
+<ul>[[CAN]]</ul>
+
+<h2>4. 对照方案里写好的三个症状</h2>
+<p class="cap">表 4　三个症状（方案第 4 节，跑之前写定）</p><div class="txt">[[T4]]</div>
+<p>[[READING]]</p>
+
+<h2>5. 判定</h2>
+<p class="cap">表 5　候选样本外的夏普要过的线（PSR 0.90 和按检验次数的 DSR，至少 0.30；对 SPY 和 18 只 ETF 等权的 alpha t ≥ 1.96）</p>[[T5]]
+<p>[[VERDICT]]</p>
+
+<h2>6. 样本外最深的一次下跌</h2>
+<p class="cap">表 6　候选在 2022 年以后最深的一段：按类别和按单只基金的盈亏（占本金 %）</p>[[T6]]
+<p>[[EPISODE]]</p>
+
+<h2>7. 每个数字从哪里来</h2>
+<div class="txt">[[ORIGIN]]</div>
+
+<script>
+const D=/*DATA*/null;
+const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'},NARROW=innerWidth<700;
+const CFG={responsive:true,displayModeBar:NARROW?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+Plotly.newPlot('f1',D.curves.map(c=>({x:D.dates,y:c.y,name:c.name,mode:'lines',line:c.line,hovertemplate:'%{y:.2f}'})),
+ {font:FONT,margin:{l:58,r:14,t:24,b:40},legend:{orientation:'h',y:NARROW?-.5:-.14},hovermode:'x unified',
+  xaxis:{hoverformat:'%Y-%m-%d',gridcolor:'#eee'},yaxis:{title:{text:'1 元的增长（线性）'},gridcolor:'#eee'},
+  shapes:[{type:'line',x0:'2022-01-01',x1:'2022-01-01',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.6}}],
+  annotations:[{x:'2022-01-01',yref:'paper',y:1.03,text:'样本外 →',showarrow:false,xanchor:'left',font:{color:'#d6455d'}},
+               {x:'2022-01-01',yref:'paper',y:1.03,text:'← 样本内（看过）',showarrow:false,xanchor:'right',font:{color:'#5f5f5f'}}]},CFG);
+</script>
+</body>
+</html>
+"""
+
+
+def pc(x: float, d: int = 1, sign: bool = False) -> str:
+    return (s(100 * x, d) if sign else n(100 * x, d)) + "%"
+
+
+def grow(r: pd.Series, cash: pd.Series, k: float) -> pd.Series:
+    return (1 + cash + k * (r - cash)).cumprod()
+
+
+def main() -> None:
+    res = json.loads((OUT / "holdout.json").read_text())
+    f = pd.read_csv(OUT / "holdout_daily.csv.gz", index_col=0, parse_dates=True)
+    if f.index.max() > pd.Timestamp("2025-09-30"):
+        raise SystemExit("a row after 2025-09-30")
+    k, num, sym, v = res["factors"], res["numbers"], res["symptoms"], res["verdict"]
+    books = ["candidate", *FIVE, "recorded", "60/40", "SPY"]
+    I, O = num["in"], num["out"]  # noqa: E741
+
+    weekly = pd.DatetimeIndex(
+        f.index.to_series().groupby(f.index.to_period("W")).last().values
+    )
+    curves = []
+    for c in books:
+        g = grow(f[c], f["cash"], k[c]).reindex(weekly)
+        color, width = COLOR[c]
+        curves.append(
+            {
+                "name": NAME[c],
+                "y": [round(x, 4) for x in g],
+                "line": {"color": color, "width": width},
+            }
+        )
+    data = {"dates": [str(d.date()) for d in weekly], "curves": curves}
+
+    head = ["账本", "倍数", "夏普 样本内", "夏普 样本外", "变化", "每年多赚 样本外", "最深跌 样本外", "1 元到 2025-09"]
+    rows = []
+    for c in books:
+        a, b = I[c]["vol10"], O[c]["vol10"]
+        end = grow(f[c], f["cash"], k[c]).iloc[-1]
+        rows.append(
+            [
+                NAME[c],
+                n(k[c], 2),
+                n(a["sharpe"]),
+                n(b["sharpe"]),
+                s(b["sharpe"] - a["sharpe"]),
+                pc(b["excess"], 1, True),
+                pc(b["max_dd"]),
+                n(end, 2),
+            ]
+        )
+    mark = lambda r: "main" if r[0] == NAME["candidate"] else ""  # noqa: E731
+    t1 = table(head, rows, mark)
+
+    head2 = ["账本"] + [
+        f"{m} {side}"
+        for m in ("夏普", "每年多赚", "波动", "最深跌", "卡玛", "最差一个月")
+        for side in ("内", "外")
+    ]
+    rows2 = []
+    for c in ["candidate", "recorded", "60/40", "SPY"]:
+        a, b = I[c]["raw"], O[c]["raw"]
+        r = [NAME[c]]
+        for m, fmt in (
+            ("sharpe", n),
+            ("excess", lambda x: pc(x, 1, True)),
+            ("vol", pc),
+            ("max_dd", pc),
+            ("calmar", n),
+            ("worst_month", pc),
+        ):
+            r += [fmt(a[m]), fmt(b[m])]
+        rows2.append(r)
+    t2 = table(head2, rows2, mark)
+
+    head3 = ["账本", "10% 波动时最深跌 内", "外", "最深跌调到 10% 时每年多赚 内", "外"]
+    rows3 = [
+        [
+            NAME[c],
+            pc(I[c]["vol10"]["max_dd"]),
+            pc(O[c]["vol10"]["max_dd"]),
+            pc(I[c]["dd10_excess"], 1, True),
+            pc(O[c]["dd10_excess"], 1, True),
+        ]
+        for c in books
+    ]
+    t3 = table(head3, rows3, mark)
+
+    se, se_in, yrs = (
+        sym["standard_error_out"],
+        sym["standard_error_in"],
+        sym["years_out"],
+    )
+    a6, ar = sym["a"]["60/40"], sym["a"]["recorded"]
+    yes = lambda b: "<b>有</b>" if b else "没有"  # noqa: E731
+    order = sorted(sym["b"]["out_mean_rank"].items(), key=lambda x: x[1])
+    t4 = table(
+        ["症状", "方案写的", "量到的", "有没有"],
+        [
+            [
+                "(a) 主角比参照掉得多",
+                "候选（样本外 − 样本内）减去参照的同一变化，低于 −1.96 倍标准误",
+                f"对 60/40：{s(a6['difference'])}（标准误 {n(a6['standard_error'])}，线 {s(-1.96 * a6['standard_error'])}）；对原来的账本：{s(ar['difference'])}（标准误 {n(ar['standard_error'])}，线 {s(-1.96 * ar['standard_error'])}）",
+                yes(a6["symptom"] or ar["symptom"]),
+            ],
+            [
+                "(b) 名次不延续",
+                "五本账样本内名次和样本外名次（同样四个数的平均名次）的秩相关；五个点，只描述",
+                f"秩相关 {n(sym['b']['spearman'])}；样本外的顺序："
+                + "，".join(NAME[c].split("：")[0] for c, _ in order),
+                "只描述，不判",
+            ],
+            [
+                "(c) 低于诚实估计",
+                f"候选样本外夏普低于盖住一年重挑的 0.58 减一个标准误，即低于 {n(sym['c']['line'])}",
+                f"样本外 {n(sym['c']['out'])}",
+                yes(sym["c"]["symptom"]),
+            ],
+        ],
+    )
+    bars = v["bars"]
+    rows5 = []
+    for tier in ("novel", "documented"):
+        for cnt in (1, 14, 18, 29):
+            x = bars[f"{tier}|{cnt}"]
+            rec = tier == "novel" and cnt == 18
+            rows5.append(
+                [
+                    ("<b>判定用：</b>" if rec else "")
+                    + f"{'新' if tier == 'novel' else '有文献'}（{tier}），{cnt} 次检验",
+                    n(x["bar"]),
+                    n(v["sharpe"]),
+                    n(v["alpha_t"]),
+                    "<b>过</b>" if x["pass"] else "没过",
+                ]
+            )
+    t5 = table(
+        ["证据等级和检验次数", "夏普要到", "样本外夏普", "alpha 的 t", "结果"],
+        rows5,
+        lambda r: "main" if r[0].startswith("<b>判定") else "",
+    )
+
+    ep = res["worst_out"]
+    rows6 = [[SLEEVE.get(g, g), pc(x, 2, True)] for g, x in ep["by_sleeve"].items()]
+    rows6 += [[f"单只亏最多：{t}", pc(x, 2, True)] for t, x in ep["largest_losses"].items()]
+    rows6 += [[f"单只赚最多：{t}", pc(x, 2, True)] for t, x in ep["largest_gains"].items()]
+    t6 = table(["", f"{ep['peak']} 到 {ep['trough']}"], rows6)
+
+    fill = {
+        "PLAN": PLAN,
+        "OWNER_AT": OWNER_AT,
+        "RUN_AT": res["run_at"],
+        "T1": t1,
+        "T2": t2,
+        "T3": t3,
+        "T4": t4,
+        "T5": t5,
+        "T6": t6,
+        **texts(res, se, se_in, yrs, f),
+    }
+    html = TEMPLATE
+    for key, val in fill.items():
+        assert f"[[{key}]]" in html, key
+        html = html.replace(f"[[{key}]]", str(val))
+    left = re.findall(r"\[\[[A-Z_0-9]+\]\]", html)
+    if left:
+        raise SystemExit(f"not filled: {left}")
+    html = html.replace(
+        "/*DATA*/null",
+        json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
+            "</", "<\\/"
+        ),
+    )
+    html = html.replace("/*PLOTLY*/", get_plotlyjs())
+    path = HERE / "holdout.html"
+    path.write_text("\n".join(x.rstrip() for x in html.splitlines()) + "\n")
+    print(path.name, f"{path.stat().st_size / 1e6:.1f} MB")
+
+
+def texts(res: dict, se: float, se_in: float, yrs: float, f: pd.DataFrame) -> dict:
+    """The page's sentences, from the run's numbers only."""
+    num, sym, v, ep = res["numbers"], res["symptoms"], res["verdict"], res["worst_out"]
+    I, O = num["in"], num["out"]  # noqa: E741
+    ci, co = I["candidate"]["raw"]["sharpe"], O["candidate"]["raw"]["sharpe"]
+    mi, mo = I["60/40"]["raw"]["sharpe"], O["60/40"]["raw"]["sharpe"]
+    ri, ro = I["recorded"]["raw"]["sharpe"], O["recorded"]["raw"]["sharpe"]
+    rec = v["of_record"]
+    word = {
+        "symptom": "看到了过拟合的症状",
+        "no symptom": "没有看到过拟合的症状",
+        "cannot tell": "看不出有没有过拟合",
+    }[sym["reading"]]
+    head = (
+        f"候选在 2022-01 到 2025-09 的夏普是 {n(co)}（样本内 {n(ci)}，盖住一年重挑 0.58）；60/40 同期 {n(mo)}（样本内 {n(mi)}）。"
+        f"按跑之前写好的三个症状：{word}。正式判定：{'过' if rec['pass'] else '没过'}（夏普要到 {n(rec['bar'])}）。"
+    )
+    out = f.loc["2022-01-01":]
+    ex = out[FIVE].sub(out["cash"], axis=0).corr().to_numpy()
+    rho = float(ex[np.triu_indices(5, 1)].mean())
+    c10, m10 = O["candidate"]["vol10"], O["60/40"]["vol10"]
+    concl = [
+        f"同样调到 10% 波动，样本外候选每年比现金多赚 {pc(c10['excess'], 1, True)}，最深跌 {pc(c10['max_dd'])}；60/40 是 {pc(m10['excess'], 1, True)} 和 {pc(m10['max_dd'])}。",
+        f"三条参照自己从样本内到样本外也变了：60/40 {s(mo - mi)}，原来的账本 {s(ro - ri)}，SPY {s(O['SPY']['raw']['sharpe'] - I['SPY']['raw']['sharpe'])}。2022 年股债一起跌，是所有账本共同的坏年份，不是挑选的问题。",
+        f"候选的变化减去 60/40 的变化是 {s(sym['a']['60/40']['difference'])}，减去原来账本的变化是 {s(sym['a']['recorded']['difference'])}；要低于约 {s(-1.96 * sym['a']['60/40']['standard_error'])} 和 {s(-1.96 * sym['a']['recorded']['standard_error'])} 才算症状 (a)。",
+        f"这次是第 {len(FIVE)} 次看留出期（加在 54 本沙盒账本上），留出期 2022 到 2025-09 对这一族账本已经用掉；2025-09-30 以后没有读，留给以后的正式终跑。",
+    ]
+    can = [
+        f"样本外只有 {yrs:.2f} 年，一个夏普的标准误约 {n(se)}（样本内 16 年约 {n(se_in)}）：真实夏普 0.58 的账，在这么短的时间里量出来落在 {n(0.58 - 1.96 * se)} 到 {n(0.58 + 1.96 * se)} 之间都算正常。",
+        f"所以这张图能看出崩塌（样本外比样本内掉 1.1 以上），看不出挑了 54 本带来的温和缩水（通常 0.3 到 0.5）：后者藏在 {n(se)} 的噪音里。",
+        f"五本账样本外每天的超额收益平均相关 {n(rho)}，它们一起涨跌说明的是这几年市场本身，五个名次的先后多半是噪音，所以症状 (b) 只描述不判。",
+    ]
+    reading = {
+        "symptom": "读法：症状 (a) 或 (c) 出现，按方案算“有症状”。",
+        "no symptom": "读法：(a)、(c) 都没有，样本外夏普也不低于 0.58，按方案算“没有症状”。",
+        "cannot tell": f"读法：(a)、(c) 都没有，但样本外夏普 {n(co)} 落在 {n(sym['c']['line'])} 到 0.58 之间，按方案算“看不出”：数字和“没有过拟合”相容，也和“有中等程度的过拟合”相容。",
+    }[sym["reading"]]
+    verdict = (
+        f"判定按 G137 写好的先验规则（新想法，18 次检验）：样本外夏普 {n(v['sharpe'])}，要到 {n(rec['bar'])}；对 SPY 和等权的 alpha 每年 {pc(v['alpha_a_year'], 2, True)}，t = {n(v['alpha_t'])}，要到 1.96。"
+        f"结果：<b>{'过' if rec['pass'] else '没过'}</b>。三倍成本时样本外夏普 {n(v['cost_3x_sharpe'])}。G137 写下的先验是过的机会 1.2%（新想法，14 次）到 4.7%（有文献，14 次）。"
+    )
+    by = sorted(ep["by_sleeve"].items(), key=lambda x: x[1])
+    episode = (
+        f"最深的一段从 {ep['peak']} 到 {ep['trough']}，{ep['sessions']} 个交易日，跌 {n(abs(ep['depth']), 1)}%（真实仓位），{'到 2025-09 还没回到高点' if ep['regained'] in ('None', 'nan', '') else '在 ' + ep['regained'] + ' 回到高点'}。"
+        f"同期 SPY {pc(ep['spy'], 1, True)}，IEF {pc(ep['ief'], 1, True)}。亏得最多的类别是{SLEEVE.get(by[0][0], by[0][0])}（{pc(by[0][1], 2, True)}）和{SLEEVE.get(by[1][0], by[1][0])}（{pc(by[1][1], 2, True)}）；"
+        f"单只亏最多的是 "
+        + "、".join(
+            f"{t}（{pc(x, 2, True)}）" for t, x in list(ep["largest_losses"].items())[:3]
+        )
+        + "。"
+        f"股票占本金从 {pc(ep['stocks'][0], 0)} 到 {pc(ep['stocks'][1], 0)}，在场的钱从 {pc(ep['gross'][0], 0)} 到 {pc(ep['gross'][1], 0)}。逐日的图在事件研究页 <code>data/event_studies/g138_candidate/{ep['page']}</code>（不进 git）。"
+    )
+    origin = table(
+        ["数字", "什么时候做的", "性质"],
+        [
+            ["表 1 到表 6、图 1 的全部数字", res["run_at"], "这次的新运行：留出期试验，只跑一次"],
+            [
+                "样本内各列",
+                res["run_at"],
+                "同一次运行的 2005-09 到 2021 部分；在 2021 年的时钟下先核对过，和 G137 存下的曲线在存储精度（8 位有效数字）内一样",
+            ],
+            ["盖住一年重挑 0.58、五本账的名次、调到 10% 的倍数", "2026-12-15（G137）", "训练期沙盒的记录，重读，没有重算"],
+            [
+                "要过的线",
+                res["run_at"],
+                "按 base_book_v1/prior/prior.py 的 bar 公式（PSR 0.90，DSR 0.95 新想法 / 0.80 有文献）当场算",
+            ],
+            ["先验 1.2% 和 4.7%", "2026-12-15（G137）", "跑之前写下的先验，重读"],
+        ],
+    )
+    return {
+        "HEADLINE": head,
+        "CONCL": "".join(f"<li>{x}</li>" for x in concl),
+        "CAN": "".join(f"<li>{x}</li>" for x in can),
+        "READING": reading,
+        "VERDICT": verdict,
+        "EPISODE": episode,
+        "ORIGIN": origin,
+    }
+
+
+if __name__ == "__main__":
+    np.seterr(all="ignore")
+    main()

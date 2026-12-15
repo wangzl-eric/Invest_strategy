@@ -24,6 +24,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 OUT, LOG, TD = HERE / "results", HERE / "sandbox_log.jsonl", 252
 TRAIN, LAST, OOS = pd.Timestamp("2021-12-31"), pd.Timestamp("2025-09-30"), "2022-01-01"
+IN_END = (
+    TRAIN  # where the picture splits; only --dry moves it, inside the training years
+)
+EVENTS = ROOT / "data/event_studies/g138_candidate"
 START = "2005-09-01"
 FIVE = [
     "10|fixed|all|on",
@@ -157,7 +161,13 @@ def candidate(s, raw: dict, mult: float = 1.0):
     }
     held = held.mul(pd.Series(f), axis=0)
     base = bk.together(held, raw["rest"]["cut"], s.ctx.risky)
-    return bk.real_run(s, K_CAND * base, True, True, True, True, mult)
+    r = bk.simple(base, s.ret).loc[base.index[0] :].iloc[1:].loc[:TRAIN]
+    k = bk.TARGET / float(
+        r.std() * np.sqrt(TD)
+    )  # books.shaped on the training rows: 3.660399 to 7 digits
+    if abs(k - K_CAND) > 5e-7:
+        raise SystemExit(f"K is {k}, not the frozen {K_CAND}")
+    return bk.real_run(s, k * base, True, True, True, True, mult)
 
 
 def references(s) -> pd.DataFrame:
@@ -188,6 +198,7 @@ def build(clock: pd.Timestamp) -> tuple[SimpleNamespace, pd.DataFrame, dict]:
     f["candidate"] = x.daily_returns
     f["candidate_3x"] = candidate(s, raw, 3.0).daily_returns
     f = f.loc[START:clock]
+    f.index.name = "date"
     if f.isna().any().any() or f.index.max() > clock:
         raise SystemExit("a curve has a hole or a row after the clock")
     return s, f, {"run": x, "scale": raw["scale"]}
@@ -229,7 +240,7 @@ def factors() -> dict:
 
 
 def spans(f: pd.DataFrame) -> dict:
-    return {"in": f.loc[:TRAIN], "out": f.loc[OOS:]}
+    return {"in": f.loc[:IN_END], "out": f.loc[OOS:]}
 
 
 def mean_rank(numbers: dict) -> pd.Series:
@@ -381,7 +392,7 @@ def episode(s, f: pd.DataFrame, x) -> dict:
     )
     page = write(
         panels(b, str(lo.date()), str(hi.date())),
-        ROOT / "data/event_studies/g138_candidate",
+        EVENTS,
         pictures=False,
     )
     return {
@@ -451,6 +462,7 @@ def go() -> None:
         f, DAILY
     )  # saved first: if anything below stops, the run is not repeated
     res = read(s, f, extra)
+    res["run_at"] = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
     RESULT.write_text(json.dumps(rc.clean(res), indent=1) + "\n")
     v, c = res["verdict"]["of_record"], res["numbers"]
     line = {
@@ -474,9 +486,39 @@ def go() -> None:
     print(json.dumps({"of_record": v, "reading": res["symptoms"]["reading"]}, indent=1))
 
 
+def dry(folder: Path) -> None:
+    """Every step of the reading on the training years only: split at 2018, nothing logged, files to ``folder``."""
+    global IN_END, OOS, DAILY, RESULT, EVENTS
+    IN_END, OOS = pd.Timestamp("2017-12-31"), "2018-01-01"
+    DAILY, RESULT, EVENTS = (
+        folder / "holdout_daily.csv.gz",
+        folder / "holdout.json",
+        folder / "events",
+    )
+    s, f, extra = build(TRAIN)
+    s.b.module(s.b.G120, "variants").write_gz(f, DAILY)
+    res = read(s, f, extra)
+    res["run_at"] = "dry"
+    RESULT.write_text(json.dumps(rc.clean(res), indent=1) + "\n")
+    print(
+        json.dumps(
+            {"of_record": res["verdict"]["of_record"], "symptoms": res["symptoms"]},
+            indent=1,
+        )
+    )
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--go", action="store_true")
+    ap.add_argument(
+        "--dry",
+        type=Path,
+        help="a folder outside the study: the reading on training years only",
+    )
     args = ap.parse_args()
+    if args.dry:
+        dry(args.dry)
+        raise SystemExit
     check() if args.check else go() if args.go else ap.print_help()
