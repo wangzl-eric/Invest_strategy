@@ -129,15 +129,15 @@ blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;m
 <div class="concl"><p><b>[[HEADLINE]]</b></p><ul>[[CONCL]]</ul></div>
 
 <h2>1. 一张图：样本内和样本外</h2>
-<p class="cap">图 1　三格共用一条时间轴（缩放和悬停一起动），2005-09 到 2025-09：① 每本账 1 元的增长，按训练期定好的倍数调到每年 10% 波动；② 每本账从所选起点以来离最高点的回撤；③ 候选的持仓，真实仓位，按类别占本金 %（周末值）。线性刻度；竖线 = 2022-01-01，右边是没看过的年份。起点可以调，三格和表 1b 一起变。</p>
+<p class="cap">图 1　三格共用一条时间轴（缩放和悬停一起动），2005-09 到 2025-09：① 每本账 1 元的增长，按训练期定好的倍数调到每年 10% 波动；② 每本账从所选起点以来离最高点的回撤；③ 候选的持仓，真实仓位，按类别或按基金占本金 %（按日）。线性刻度；竖线 = 2022-01-01，右边是没看过的年份。起点可以调，三格和表 1b 一起变。</p>
 <div class="ctl" style="margin:6px 0 4px;font-size:13.5px">起点：<input type="date" id="f1start" value="2005-09-01" min="2005-09-01" max="2025-09-30" style="font-size:13.5px">
  <button type="button" data-s="2005-09-01">全程</button> <button type="button" data-s="2022-01-01">从 2022 年初起（只看样本外）</button> <button type="button" data-s="2020-01-01">从 2020 年初起</button>
- <span style="color:#5f5f5f">　每条线从所选起点重新记为 1 元；数据是周末值，起点取所选日期之前最后一个周末。</span></div>
+ <span style="color:#5f5f5f">　每条线从所选起点重新记为 1 元；数据按日，起点取所选日期之前最后一个交易日。</span></div>
 <div class="ctl2" style="margin:2px 0 6px;font-size:13.5px">第③格的持仓：<button type="button" data-h="sleeve" class="on">按类别</button> <button type="button" data-h="ticker">按基金</button>　<button type="button" data-k="1" class="on">叠加</button> <button type="button" data-k="0">分开（每项一条线，好比轮动）</button>
  <span style="color:#5f5f5f">　点持仓图例里的一项可以显示或隐藏它，双击只看那一项，再双击全部恢复；这些只动第③格。</span></div>
 <div id="f1"></div>
 <ul>[[PANELS]]</ul>
-<p class="cap">表 1b　从所选起点 <b id="f1from"></b> 到 2025-09-30（随上面的起点变化；含现金收益，不扣现金；10% 波动的倍数在 2021 年以前定死；由周末值算，所以和按日算的表 1 略有出入）</p>
+<p class="cap">表 1b　从所选起点 <b id="f1from"></b> 到 2025-09-30（随上面的起点变化；含现金收益，不扣现金；10% 波动的倍数在 2021 年以前定死；按日算；表 1 用固定的 2022-01-01 起点，这里跟着所选起点）</p>
 <div id="f1tab"></div>
 <p class="cap">表 1　图 1 每条线的数字（10% 波动，倍数在 2021 年以前定死；净成本）</p>[[T1]]
 <p class="note">夏普 = 每年比现金多赚的，除以一年的波动。倍数是训练期 2005-09 到 2021 求出来的，样本外没有重算，所以样本外的波动不一定正好是 10%。</p>
@@ -170,7 +170,8 @@ const D=/*DATA*/null;
 const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'},NARROW=innerWidth<700;
 const CFG={responsive:true,displayModeBar:NARROW?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 function f1from(s){let i=0;for(let j=0;j<D.dates.length;j++){if(D.dates[j]<s)i=j;else break;}return D.dates[i]<s||i===0?i:0;}
-const H=D.hold,DASH={color:'#d6455d',dash:'dash',width:1.6};
+const STEP=a=>{const o=new Array(D.dates.length);let k=0;for(let j=0;j<o.length;j++){while(k+1<D.hold.at.length&&D.hold.at[k+1]<=j)k++;o[j]=a[k];}return o;};
+const H={sleeves:D.hold.sleeves.map(h=>({...h,y:STEP(h.y)})),tickers:D.hold.tickers.map(h=>({...h,y:STEP(h.y)})),gross:STEP(D.hold.gross),text:STEP(D.hold.text)},DASH={color:'#d6455d',dash:'dash',width:1.6};
 let HM='sleeve',HS=true,CUR='2005-09-01';
 function holdTraces(i,x){const out=[],cash=H.sleeves[H.sleeves.length-1];
  const items=HM==='sleeve'?H.sleeves.map(h=>({name:h.name,color:h.color,y:h.y})):H.tickers.map(h=>({name:h.name+'（'+h.sleeve+'）',color:h.color,y:h.y})).concat([{name:cash.name,color:cash.color,y:cash.y}]);
@@ -190,9 +191,9 @@ function f1draw(s){CUR=s;const i=f1from(s),x=D.dates.slice(i),yrs=(new Date(x[x.
  Plotly.react('f1',tr,f1layout(x[0]),CFG);
  document.getElementById('f1from').textContent=x[0];
  const pct=v=>(v>=0?'+':'')+(100*v).toFixed(1)+'%';
- let h='<table><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动（周）</th><th>最深跌</th></tr>';
+ let h='<table><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动（按日）</th><th>最深跌</th></tr>';
  D.curves.forEach((c,k)=>{const y=top[k],n=y.length;let pk=y[0],dd=0;const r=[];for(let j=1;j<n;j++){r.push(Math.log(y[j]/y[j-1]));pk=Math.max(pk,y[j]);dd=Math.min(dd,y[j]/pk-1);}
-  const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)*(b-m),0)/(r.length-1))*Math.sqrt(52);
+  const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)*(b-m),0)/(r.length-1))*Math.sqrt(252);
   h+='<tr'+(k===0?' class="main"':'')+'><td>'+c.name+'</td><td>'+pct(y[n-1]-1)+'</td><td>'+pct(Math.pow(y[n-1],1/yrs)-1)+'</td><td>'+(100*sd).toFixed(1)+'%</td><td>'+pct(dd)+'</td></tr>';});
  document.getElementById('f1tab').innerHTML='<div class="wrap">'+h+'</table></div>';}
 function f1layout(x0){const cut=x0<'2022-01-01';
@@ -232,20 +233,26 @@ HOLD = {
 
 
 def holdings(
-    weekly: pd.DatetimeIndex, f: pd.DataFrame, k: dict, curves: list
+    daily: pd.DatetimeIndex, f: pd.DataFrame, k: dict, curves: list
 ) -> tuple[dict, str]:
     """Panel 3 from the re-read positions, and one sentence per panel with a real number."""
     w = pd.read_csv(OUT / "holdout_weights.csv.gz", index_col=0, parse_dates=True)
     sl = json.loads((OUT / "holdout_sleeves.json").read_text())
     if w.index.max() > pd.Timestamp("2025-09-30"):
         raise SystemExit("a position after 2025-09-30")
-    w = w.reindex(weekly).ffill().fillna(0.0)
+    w = w.reindex(daily).ffill().fillna(0.0)
     risky = [t for ts in sl["sleeves"].values() for t in ts]
     by = pd.DataFrame({g: 100 * w[ts].sum(axis=1) for g, ts in sl["sleeves"].items()})
     gross = 100 * w[risky].sum(axis=1)
     by["cash"] = (100 - gross).clip(lower=0)
+    # daily, stored at the days something changes at the shown 0.1% (the page steps them out to every day)
+    shown = pd.concat([(100 * w[risky]).round(1), by.round(1), gross.round(1)], axis=1)
+    keep = shown.ne(shown.shift()).any(axis=1)
+    keep.iloc[0] = True
+    at = [i for i, x in enumerate(keep) if x]
+    w, by, gross = w.iloc[at], by.iloc[at], gross.iloc[at]
     text = []
-    for d in weekly:
+    for d in w.index:
         top = w.loc[d, risky].sort_values(ascending=False).head(5)
         g = gross.at[d]
         parts = " · ".join(f"{HOLD[s][0]} {by.at[d, s]:.0f}%" for s in HOLD)
@@ -274,27 +281,32 @@ def holdings(
         for j, tk in enumerate(ts)
     ]
     hold = {
+        "at": at,
         "sleeves": sleeves,
         "tickers": tickers,
         "gross": [round(v, 1) for v in gross],
         "text": text,
     }
 
-    # the sentences: from 2022 on, as the page draws it (rebased at the last weekly point before 2022-01-01)
-    i = int((weekly < pd.Timestamp("2022-01-01")).sum()) - 1
-    base = weekly[i]
-    y = {c["name"]: pd.Series(c["y"], index=weekly).iloc[i:] for c in curves}
+    # the sentences: from 2022 on, as the page draws it (rebased at the last trading day before 2022-01-01)
+    i = int((daily < pd.Timestamp("2022-01-01")).sum()) - 1
+    base = daily[i]
+    y = {c["name"]: pd.Series(c["y"], index=daily).iloc[i:] for c in curves}
     y = {n_: v / v.iloc[0] for n_, v in y.items()}
     cand, mix = y[NAME["candidate"]], y[NAME["60/40"]]
     dd_c, dd_m = cand / cand.cummax() - 1, mix / mix.cummax() - 1
     low = dd_c.idxmin()
     peak = cand.loc[:low].idxmax()
+
+    def on(d: pd.Timestamp) -> pd.Timestamp:
+        return w.index[w.index <= d][-1]  # the holdings in force that day
+
     st = (
-        lambda d: f"股票 {by.at[d, 'equity']:.0f}%、商品 {by.at[d, 'commodity']:.0f}%、信用债 {by.at[d, 'credit']:.0f}%，在场 {gross.at[d]:.0f}%"
+        lambda d: f"股票 {by.at[on(d), 'equity']:.0f}%、商品 {by.at[on(d), 'commodity']:.0f}%、信用债 {by.at[on(d), 'credit']:.0f}%，在场 {gross.at[on(d)]:.0f}%"
     )  # noqa: E731
     panels = [
         f"① 看起点放在 2022 年初（{base.date()}，按“从 2022 年初起”）时各条线的终点：候选 1 元到 2025-09 是 {cand.iloc[-1]:.2f}，60/40 {mix.iloc[-1]:.2f}，SPY {y[NAME['SPY']].iloc[-1]:.2f}（都按 10% 波动）。",
-        f"② 看 2022 年以后最深的谷：候选在 {low.date()} 离 {peak.date()} 的高点 {100 * dd_c.min():.1f}%，60/40 最深 {100 * dd_m.min():.1f}%（{dd_m.idxmin().date()}）。这是 10% 波动下的周末值；真实仓位、按日算的最深跌是 −9.6%，见第 6 节。",
+        f"② 看 2022 年以后最深的谷：候选在 {low.date()} 离 {peak.date()} 的高点 {100 * dd_c.min():.1f}%，60/40 最深 {100 * dd_m.min():.1f}%（{dd_m.idxmin().date()}）。这是 10% 波动下的按日值；真实仓位的最深跌是 −9.6%，见第 6 节。",
         f"③ 看谷底时拿着什么：{peak.date()} 高点时 {st(peak)}；{low.date()} 谷底时 {st(low)}。2022 年初是 {st(base)}。",
     ]
     return hold, "".join(f"<li>{x}</li>" for x in panels)
@@ -334,12 +346,10 @@ def main() -> None:
     books = ["candidate", *FIVE, "recorded", "60/40", "SPY"]
     I, O = num["in"], num["out"]  # noqa: E741
 
-    weekly = pd.DatetimeIndex(
-        f.index.to_series().groupby(f.index.to_period("W")).last().values
-    )
+    daily = f.index  # every trading day in the recorded run, 2005-09-01 to 2025-09-30
     curves = []
     for c in books:
-        g = grow(f[c], f["cash"], k[c]).reindex(weekly)
+        g = grow(f[c], f["cash"], k[c])
         color, width, dash = COLOR[c]
         curves.append(
             {
@@ -350,8 +360,8 @@ def main() -> None:
         )
     for c in curves:
         c["dd"] = c["name"] in (NAME["candidate"], NAME["60/40"])
-    hold, panels = holdings(weekly, f, k, curves)
-    data = {"dates": [str(d.date()) for d in weekly], "curves": curves, "hold": hold}
+    hold, panels = holdings(daily, f, k, curves)
+    data = {"dates": [str(d.date()) for d in daily], "curves": curves, "hold": hold}
 
     head = ["账本", "倍数", "夏普 样本内", "夏普 样本外", "变化", "每年多赚 样本外", "最深跌 样本外", "1 元到 2025-09"]
     rows = []
