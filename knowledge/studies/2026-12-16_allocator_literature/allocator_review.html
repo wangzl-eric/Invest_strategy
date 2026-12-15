@@ -30,7 +30,14 @@
 </head>
 <body>
 
-<h1>配置器（优化器）文献综述：什么时候听哪个信号</h1>
+<h1>配置器（优化器）文献综述：什么时候听哪个信号</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><div id="lead-note" style="border:2px solid #2a78d6;border-radius:8px;padding:12px 16px;margin:12px 0;background:#f4f8fd;font-size:14.5px;line-height:1.65">
+<b>主管的读法</b>（研究主管，2026-12-16 01:20）
+<p><b>结论：</b>文献里没有可靠证据表明，动态地"什么时候听哪个信号"，在样本外扣掉成本后能稳定跑赢简单的等风险组合。站得住的只有一条：按波动缩放股票和信用的仓位（Harvey 等 2018，夏普 0.40→0.48）。所以我们的优化器从最简单的开始，一级一级往上加，每加一级都要先证明自己更好。</p>
+<p><b>阶梯：</b>R0 用独立信号精确拼回现在的底仓；R1 反波动；R2 按信号族等风险贡献（默认）；R3 重度收缩的夏普倾斜；R4 波动目标和回撤底；R5 收益择时。机器学习先不做。每上一级，必须比下一级多至少 2 个标准误，而且最深回撤和 Calmar 不能变差。只在训练期内逐年滚动检验，每一级算一次试验。</p>
+<p><b>和你目标的关系：</b>拼回现在的收益曲线，是用来检验拆分有没有拆对，不是优化器要追的目标；照着一条已知的曲线去拟合，会把它的运气也一起学进去。主成分没有经济标签，所以保留按经济含义定义的信号；只在两个信号相关超过 0.5 时，按固定顺序去掉重叠部分。</p>
+<p><b>代码里查到两处疑点：</b><code>ic_weighted</code> 向等权收缩 50%，文献推出来约 3%；Ledoit-Wolf 的收缩目标会让波动最低的一块少拿约 5%。这是很多策略都用的共用代码，改之前要先查影响面，我另开一个工作项，这次不改。</p>
+<p><b>主管核对了什么：</b>文献由研究员阅读和打分，主管没有逐条对照原文，引用的数字以页内注明的出处为准。这一步没有读任何数据。</p>
+</div><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 01:03。下面是研究员的原页面，没有改动。</div></section>
 <div class="meta">G140 · 研究员 ml-lit-basis · 2026-12-16 · 文献综述，<b>没有跑任何数据</b>。数字全部来自书和论文（页码、章节或表号已注明），或我按写明的输入做的算术。</div>
 
 <div class="box leadslot">（此处留给主管的读法）</div>
