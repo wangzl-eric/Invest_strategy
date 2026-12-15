@@ -139,13 +139,63 @@ def test_holdings_sum_per_date_and_both_views_agree():
     step = np.searchsorted(at, np.arange(len(data["dates"])), side="right") - 1
     assert np.allclose(np.array(h["net"])[step], daily.sum(axis=1), rtol=1e-4)
     assert np.allclose(np.array(h["gross"])[step], daily.abs().sum(axis=1), rtol=1e-4)
-    assert {layer["name"] for layer in h["layers"]} >= {
+    assert {layer["name"].split("（")[0] for layer in h["layers"]} >= {
         "股票",
         "利率债",
         "其他",
     }  # XYZ* are unmapped
     assert {t["sleeve"] for t in h["tickers"] if t["name"].startswith("XYZ")} == {"其他"}
     assert all(len(t.split("、")) <= 5 for t in h["top"])
+
+
+def test_every_research_etf_has_a_chinese_label():
+    import yaml
+
+    def tickers(x):
+        if isinstance(x, dict):
+            found = {x["ticker"]} if "ticker" in x else set()
+            return found.union(*(tickers(v) for v in x.values()))
+        if isinstance(x, list):
+            return set().union(*(tickers(v) for v in x))
+        return (
+            {x}
+            if isinstance(x, str) and x.isupper() and len(x) <= 5 and x[0] != "^"
+            else set()
+        )
+
+    universe = set()
+    for f in ("config/universe/core_etfs.yaml", "config/universe/etf_lake.yaml"):
+        doc = yaml.safe_load((ROOT / f).read_text())
+        universe |= tickers({k: v for k, v in doc.items() if k != "selection"})
+    labels = bc.etf_labels()
+    assert len(universe) > 100
+    assert sorted(universe - set(labels)) == []
+    assert {v["sleeve"] for v in labels.values()} <= set(bc.SLEEVES)
+    assert (
+        labels["GLD"]["label"] == "黄金" and labels["GDX"]["sleeve"] == "equity"
+    )  # miners are stocks
+
+
+def test_tickers_carry_labels_and_sleeves_name_their_contents():
+    days = pd.bdate_range("2020-01-06", "2020-01-10")
+    hold = pd.DataFrame(
+        {"GLD": 20.0, "SLV": 10.0, "SPY": 60.0, "XYZ9": 5.0}, index=days
+    )
+    r = pd.DataFrame({"a": 0.0}, index=days)
+    with pytest.warns(UserWarning, match="XYZ9"):
+        data = bc.payload(r, specs(("a",)), holdings=hold, holdings_book="a")
+    h = data["holdings"]
+    names = [t["name"] for t in h["tickers"]]
+    assert "GLD 黄金" in names and "SLV 白银" in names and "XYZ9" in names
+    assert "商品（黄金、白银）" in [layer["name"] for layer in h["layers"]]
+    assert h["top"][-1].startswith("SPY 标普 500 60%、GLD 黄金 20%")
+    with pytest.warns(UserWarning):
+        frag = bc.book_chart(
+            r, specs(("a",)), holdings=hold, holdings_book="a", labels={"GLD": "金条"}
+        )
+    assert "GLD 金条" in frag
+    assert bc.sleeve_name("商品", ["黄金", "白银", "铜", "原油", "天然气"]) == "商品（黄金、白银、铜、原油…）"
+    assert bc.sleeve_name("商品", ["黄金", "黄金"]) == "商品（黄金）"
 
 
 def test_ticker_colours_are_shades_of_their_sleeve():

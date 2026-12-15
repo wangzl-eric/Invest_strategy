@@ -85,6 +85,7 @@ def main() -> None:
         holdings=holdings,
         holdings_book="main",
         sleeves=sleeves,
+        labels={"XYZ1": "示例：未分类基金一", "XYZ2": "示例：未分类基金二"},
         marks=[("2015-01-01", "示例分界 →")],
         cash=cash,
         fig_label="图 1",

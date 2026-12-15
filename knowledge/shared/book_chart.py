@@ -54,6 +54,7 @@ import html as _html
 import json
 import re
 import sys
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
@@ -230,6 +231,28 @@ def _round(values, digits: int = 6) -> List[Optional[float]]:
     return out
 
 
+LABELS_FILE = Path(__file__).with_name("etf_labels.yaml")
+
+
+def etf_labels() -> Dict[str, Dict[str, str]]:
+    """ticker -> {label, sleeve} for the research universe (``etf_labels.yaml``)."""
+    import yaml
+
+    return yaml.safe_load(LABELS_FILE.read_text(encoding="utf-8")) or {}
+
+
+def sleeve_name(label: str, contents: Sequence[str], most: int = 4) -> str:
+    """A sleeve named with what is in it, largest first: "商品（黄金、白银、铜、原油…）"."""
+    seen: List[str] = []
+    for c in contents:
+        if c not in seen:
+            seen.append(c)
+    if not seen:
+        return label
+    more = "…" if len(seen) > most else ""
+    return f"{label}（{'、'.join(seen[:most])}{more}）"
+
+
 def shade(color: str, n: int, of: int) -> str:
     """Shade ``n`` of ``of`` of a sleeve colour: darker first, lighter last, same hue, so a
     ticker reads as part of its sleeve."""
@@ -247,6 +270,7 @@ def payload(
     holdings=None,
     holdings_book: Optional[str] = None,
     sleeves: Optional[Mapping[str, str]] = None,
+    labels: Optional[Mapping[str, str]] = None,
     cash=None,
     freq: Optional[str] = None,
 ) -> Dict[str, Any]:
@@ -303,7 +327,17 @@ def payload(
         moved.iloc[0] = True
         at = [int(k) for k in np.flatnonzero(moved.to_numpy())]
         h = h[moved.to_numpy()]
-        sleeves = dict(sleeves or {})
+        known = etf_labels()
+        sleeves = {**{t: v["sleeve"] for t, v in known.items()}, **dict(sleeves or {})}
+        names = {**{t: v["label"] for t, v in known.items()}, **dict(labels or {})}
+        unlabeled = [str(c) for c in h.columns if c not in names]
+        if unlabeled:
+            warnings.warn(
+                f"no Chinese label for {', '.join(unlabeled)}: drawn under the code. Add it to "
+                "knowledge/shared/etf_labels.yaml or pass labels=",
+                stacklevel=3,
+            )
+        display = {c: f"{c} {names[c]}" if c in names else str(c) for c in h.columns}
         group = {
             c: sleeves.get(c, "other")
             if sleeves.get(c, "other") in SLEEVES
@@ -315,18 +349,18 @@ def payload(
             cols = [c for c in h.columns if group[c] == key]
             if not cols:
                 continue
+            cols = sorted(cols, key=lambda c: -float(h[c].abs().mean()))
             layers.append(
                 {
-                    "name": label,
+                    "name": sleeve_name(label, [names.get(c, str(c)) for c in cols]),
                     "color": color,
                     "y": _round(h[cols].sum(axis=1).tolist(), 5),
                 }
             )
-            cols = sorted(cols, key=lambda c: -float(h[c].abs().mean()))
             for n, col in enumerate(cols):
                 tickers.append(
                     {
-                        "name": str(col),
+                        "name": display[col],
                         "sleeve": label,
                         "color": shade(color, n, len(cols)),
                         "y": _round(h[col].tolist(), 5),
@@ -340,7 +374,9 @@ def payload(
                 .head(5)
             )
             top.append(
-                "、".join(f"{t} {v:.0f}%" for t, v in big.items() if abs(v) >= 0.5)
+                "、".join(
+                    f"{display[t]} {v:.0f}%" for t, v in big.items() if abs(v) >= 0.5
+                )
                 or "无持仓"
             )
         data["holdings"] = {
@@ -409,7 +445,7 @@ function draw(s,kept){
     shapes.push({type:'line',x0:m[0],x1:m[0],xref:'x',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.4}});
     ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:12}});});
   if(H&&HM==='stack')shapes.push({type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#999',dash:'dot',width:1}});
-  var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?46:62,r:H&&!NARROW?150:10,t:30,b:30},hovermode:'x unified',showlegend:true,
+  var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?46:62,r:H&&!NARROW?240:10,t:30,b:30},hovermode:'x unified',showlegend:true,
     legend:{orientation:'h',x:0,y:H&&NARROW?-0.24:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
     xaxis:{anchor:H?'y3':'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee',showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#999'},
     yaxis:{domain:H?[0.52,1]:[0.36,1],title:{text:NARROW?'增长':'1 元的增长（起点 = 1）'},gridcolor:'#eee'},
@@ -458,6 +494,7 @@ def book_chart(
     holdings=None,
     holdings_book: Optional[str] = None,
     sleeves: Optional[Mapping[str, str]] = None,
+    labels: Optional[Mapping[str, str]] = None,
     marks: Sequence[Tuple[str, str]] = (),
     presets: Optional[Sequence[Tuple[str, str]]] = None,
     cash=None,
@@ -472,8 +509,10 @@ def book_chart(
 
     ``returns``: date x book, daily simple returns (``kind="returns"``) or levels
     (``kind="growth"``); one :class:`BookSpec` per column. ``holdings``: date x ETF in % of
-    capital for ``holdings_book``; ``sleeves`` maps ETF to one of :data:`SLEEVES` (unknown:
-    other). ``marks``: (date, label) vertical lines. ``presets``: (button label, date); by
+    capital for ``holdings_book``. Each ETF's Chinese label and sleeve come from
+    ``etf_labels.yaml`` (the research universe); ``labels`` and ``sleeves`` add or override
+    (sleeve one of :data:`SLEEVES`, unknown: other). An ETF without a label is drawn under its
+    code with a warning. ``marks``: (date, label) vertical lines. ``presets``: (button label, date); by
     default 全程 and one button per mark. ``cash``: daily cash returns, adds Sharpe over cash.
     Plotly.js is not included: put :func:`plotly_script` once in the page.
     """
@@ -486,6 +525,7 @@ def book_chart(
         holdings=holdings,
         holdings_book=holdings_book,
         sleeves=sleeves,
+        labels=labels,
         cash=cash,
         freq=freq,
     )
