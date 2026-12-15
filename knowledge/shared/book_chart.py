@@ -293,8 +293,8 @@ def payload(
                 {
                     "name": label,
                     "color": color,
-                    "pos": _round(s.clip(lower=0).tolist(), 4),
-                    "neg": _round(s.clip(upper=0).tolist(), 4)
+                    "pos": _round(s.clip(lower=0).tolist(), 5),
+                    "neg": _round(s.clip(upper=0).tolist(), 5)
                     if (s < 0).any()
                     else None,
                 }
@@ -313,8 +313,8 @@ def payload(
         data["holdings"] = {
             "book": specs[holdings_book].name,
             "layers": layers,
-            "gross": _round(h.abs().sum(axis=1).tolist(), 4),
-            "net": _round(h.sum(axis=1).tolist(), 4),
+            "gross": _round(h.abs().sum(axis=1).tolist(), 5),
+            "net": _round(h.sum(axis=1).tolist(), 5),
             "top": top,
         }
     return data

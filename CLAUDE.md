@@ -73,6 +73,10 @@ python -m knowledge.shared.eda check IDEA-0NN [--spec <spec>]       # spec-check
 # A recorded PASS at a later research clock (DX52): a diagnostic, never a trial; the recorded p-value stays
 python -m alpha_research.signals clock-rerun <signal.yaml | condition.yaml> [--clock D]   # one signal_diagnostics row, files under data/signal_runs/_clock_rerun/
 
+# Book chart (G139): every owner page with a return curve draws it with knowledge.shared.book_chart
+#   (growth, drawdown, holdings by sleeve, start-date control, table that follows the start); example docs/examples/
+python -m knowledge.shared.book_chart check <page.html ...>      # exit 1: a growth chart without it (pre-commit, new or changed pages)
+
 # Process audit (UP-18): six checks of the research process, red or green, no model
 python -m alpha_research.audit [--notion-experiments N] [--json]  # exit 0 green · 1 a check failed · 2 a check could not run
 
@@ -163,6 +167,7 @@ knowledge/           Component 3 — learning & study material
   fields/            Field primers only — taxonomy RETIRED (see knowledge/FIELDS.md)
   sources/           Source PDFs of books and papers
   shared/            viz_helpers + notebook templates + study_dashboard/ report template (importable: knowledge.shared.*)
+                     + book_chart (the one growth / drawdown / holdings chart for owner pages, G139)
 bin/                 Entry scripts & launchers (start.sh/.bat, stop.sh, start_scheduler.py, .app/.command)
 scripts/             Automation (PA downloads, data ingestion, backfill, verification, scheduling, hooks)
 config/              App config YAML, ticker universe
