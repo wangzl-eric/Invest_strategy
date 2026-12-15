@@ -424,13 +424,20 @@ def check() -> None:
         "10|fixed|all|on": daily["10|fixed|all|on"],
         "candidate": cand["candidate"],
     }
-    gaps = {c: float((f[c].reindex(v.index) - v).abs().max()) for c, v in pairs.items()}
+    # the saved files keep 8 significant digits (%.8g): a day passes when it is within half its last stored digit
+    gaps, over = {}, {}
+    for c, v in pairs.items():
+        gap = (f[c].reindex(v.index) - v).abs()
+        unit = 10.0 ** (np.floor(np.log10(v.abs().where(v != 0, 1e-12))) - 7)
+        gaps[c] = float(gap.max())
+        over[c] = int((gap > unit / 2 + 1e-15).sum())
+    print("days over half the last stored digit", over)
     holes = {c: int(f[c].reindex(v.index).isna().sum()) for c, v in pairs.items()}
     print("holes", holes, "rows", len(f), f.index[0].date(), f.index[-1].date())
     if any(holes.values()):
         raise SystemExit("a day of G137 is missing: no run")
     print(json.dumps(gaps, indent=1))
-    if max(gaps.values()) > 1e-9:
+    if any(over.values()):
         raise SystemExit("the train-only pass does not give back G137's curves: no run")
     print("check passed")
 

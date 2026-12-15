@@ -104,3 +104,10 @@ size overfitting of a 54-book pick would usually have (the deflated Sharpe ratio
 One small Chinese page: one chart, a line per book from 2005-09 to 2025-09 at 10% volatility on the frozen factors, one scale,
 a vertical line at 2022-01-01; its table under it; in sample beside out of sample; three sentences on what the picture can
 and cannot show, with the standard error; the reading against (a), (b) and (c); the worst out-of-sample stretch.
+
+## Addendum before the run (2026-12-15, after the train-only check, before any later date was read)
+
+The check of section 2 asked for "within 1e-9 a day". G137's saved curves are stored with 8 significant digits
+(`variants.write_gz`, `%.8g`), so a day with a return above 10% is stored only to 1e-8. The first check gave largest gaps
+of 5e-12 (cash) to 4.8e-9 (SPY, a 14% day of October 2008). The check is now: every day within half the last stored digit of
+the saved value. Nothing else changes.
