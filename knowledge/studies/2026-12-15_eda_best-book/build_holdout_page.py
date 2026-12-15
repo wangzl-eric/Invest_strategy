@@ -99,7 +99,12 @@ blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;m
 
 <h2>1. 一张图：样本内和样本外</h2>
 <p class="cap">图 1　每本账 1 元的增长，2005-09 到 2025-09，都按训练期定好的倍数调到每年 10% 波动（线性刻度；竖线 = 2022-01-01，右边是没看过的年份）</p>
+<div class="ctl" style="margin:6px 0 4px;font-size:13.5px">起点：<input type="date" id="f1start" value="2005-09-01" min="2005-09-01" max="2025-09-30" style="font-size:13.5px">
+ <button type="button" data-s="2005-09-01">全程</button> <button type="button" data-s="2022-01-01">从 2022 年初起（只看样本外）</button> <button type="button" data-s="2020-01-01">从 2020 年初起</button>
+ <span style="color:#5f5f5f">　每条线从所选起点重新记为 1 元；数据是周末值，起点取所选日期之前最后一个周末。</span></div>
 <div id="f1" style="height:520px"></div>
+<p class="cap">表 1b　从所选起点 <b id="f1from"></b> 到 2025-09-30（随上面的起点变化；含现金收益，不扣现金；10% 波动的倍数在 2021 年以前定死；由周末值算，所以和按日算的表 1 略有出入）</p>
+<div id="f1tab"></div>
 <p class="cap">表 1　图 1 每条线的数字（10% 波动，倍数在 2021 年以前定死；净成本）</p>[[T1]]
 <p class="note">夏普 = 每年比现金多赚的，除以一年的波动。倍数是训练期 2005-09 到 2021 求出来的，样本外没有重算，所以样本外的波动不一定正好是 10%。</p>
 
@@ -130,12 +135,32 @@ blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;m
 const D=/*DATA*/null;
 const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'},NARROW=innerWidth<700;
 const CFG={responsive:true,displayModeBar:NARROW?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+function f1from(s){let i=0;for(let j=0;j<D.dates.length;j++){if(D.dates[j]<s)i=j;else break;}return D.dates[i]<s||i===0?i:0;}
+function f1draw(s){const i=f1from(s),x=D.dates.slice(i),yrs=(new Date(x[x.length-1])-new Date(x[0]))/(365.25*864e5);
+ const tr=D.curves.map(c=>({x:x,y:c.y.slice(i).map(v=>v/c.y[i]),name:c.name,mode:'lines',line:c.line,hovertemplate:'%{y:.3f}'}));
+ Plotly.react('f1',tr,f1layout(x[0]),CFG);
+ document.getElementById('f1from').textContent=x[0];
+ const pct=v=>(v>=0?'+':'')+(100*v).toFixed(1)+'%';
+ let h='<table><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动（周）</th><th>最深跌</th></tr>';
+ tr.forEach(t=>{const y=t.y,n=y.length;let pk=y[0],dd=0;const r=[];for(let j=1;j<n;j++){r.push(Math.log(y[j]/y[j-1]));pk=Math.max(pk,y[j]);dd=Math.min(dd,y[j]/pk-1);}
+  const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)*(b-m),0)/(r.length-1))*Math.sqrt(52);
+  h+='<tr><td>'+t.name+'</td><td>'+pct(y[n-1]-1)+'</td><td>'+pct(Math.pow(y[n-1],1/yrs)-1)+'</td><td>'+(100*sd).toFixed(1)+'%</td><td>'+pct(dd)+'</td></tr>';});
+ document.getElementById('f1tab').innerHTML=h+'</table>';}
+function f1layout(x0){return {font:FONT,margin:{l:58,r:14,t:24,b:40},legend:{orientation:'h',y:NARROW?-.5:-.14},hovermode:'x unified',
+  xaxis:{hoverformat:'%Y-%m-%d',gridcolor:'#eee'},yaxis:{title:{text:'1 元的增长（线性，从起点记为 1）'},gridcolor:'#eee'},
+  shapes:x0<'2022-01-01'?[{type:'line',x0:'2022-01-01',x1:'2022-01-01',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.6}}]:[],
+  annotations:x0<'2022-01-01'?[{x:'2022-01-01',yref:'paper',y:1.03,text:'样本外 →',showarrow:false,xanchor:'left',font:{color:'#d6455d'}},
+               {x:'2022-01-01',yref:'paper',y:1.03,text:'← 样本内（看过）',showarrow:false,xanchor:'right',font:{color:'#5f5f5f'}}]:
+               [{x:x0,yref:'paper',y:1.03,text:x0>='2021-12-25'?'全部是样本外（没看过的年份）':'',showarrow:false,xanchor:'left',font:{color:'#d6455d'}}]};}
+document.getElementById('f1start').addEventListener('change',e=>f1draw(e.target.value||'2005-09-01'));
+document.querySelectorAll('.ctl button').forEach(b=>b.addEventListener('click',()=>{document.getElementById('f1start').value=b.dataset.s;f1draw(b.dataset.s);}));
 Plotly.newPlot('f1',D.curves.map(c=>({x:D.dates,y:c.y,name:c.name,mode:'lines',line:c.line,hovertemplate:'%{y:.2f}'})),
  {font:FONT,margin:{l:58,r:14,t:24,b:40},legend:{orientation:'h',y:NARROW?-.5:-.14},hovermode:'x unified',
   xaxis:{hoverformat:'%Y-%m-%d',gridcolor:'#eee'},yaxis:{title:{text:'1 元的增长（线性）'},gridcolor:'#eee'},
   shapes:[{type:'line',x0:'2022-01-01',x1:'2022-01-01',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.6}}],
   annotations:[{x:'2022-01-01',yref:'paper',y:1.03,text:'样本外 →',showarrow:false,xanchor:'left',font:{color:'#d6455d'}},
                {x:'2022-01-01',yref:'paper',y:1.03,text:'← 样本内（看过）',showarrow:false,xanchor:'right',font:{color:'#5f5f5f'}}]},CFG);
+f1draw('2005-09-01');
 </script>
 </body>
 </html>
