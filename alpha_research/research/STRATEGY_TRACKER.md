@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
+# 2026-12-15: RF-TEAM G138 (researcher base-book-components) — the top five books of G137 run once on 2022-01 to 2025-09 on the owner's word, a trial: candidate Sharpe 0.15 against 60/40 0.23, FAIL, overfitting cannot tell
 # 2026-12-15: RF-TEAM G137 (researcher base-book-components, themes equity-beta-stop and base-book) — IDEA-095's EDA and one candidate book from recorded results, training years only: more stocks do not pay for their risk, the book's idle part is its capital, the futures table forecasts volatility better for one to two weeks but not for a month; recommend close, no holdout run; no look, no trial, nothing after 2021-12-31 read
 # 2026-12-15: RF-TEAM G136 (researcher base-book-components, themes base-book and equity-beta-stop) — six daily buying-and-selling features from CME futures against the trend score and the alarm gate, 2011 to 2021: no information for leaving faster or for the gate, unclear for returning faster, no gain in the book; card IDEA-095 (more stocks, with a stop days into a fall) written, not selected; no trial, nothing after 2021-12-31 read
 # 2026-12-14: RF-TEAM (researcher base-book-components, theme base-book) — why the base book was flat from 2014 to 2018: commodities with gold and TIPS stopped paying (79% of the gap), not the trend score or the drawdown cut; no trial, nothing after 2021-12-31 read
@@ -4591,6 +4592,26 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Files: alpha_research/research/strategies/base_book_v1/{proposal.md,gate_rule_note.md,reread/},
   alpha_research/research/pool/base_book_v1/manifest.yaml (thesis block and comments only)
 - Status: COMPLETE (text and charts; no component, parameter or target changed, nothing run)
+
+### 2026-12-15 — RF-TEAM G138: the top five books of G137 on 2022-01 to 2025-09, one run (trial) (researcher base-book-components)
+- The owner, by voice about 20:55, relayed by the lead: run the top five of G137 once on the unseen years and draw in sample against
+  out of sample, to look for overfitting. The owner's word for the run overrides the 10% pre-trial line (DX130) for this one run.
+- Plan pushed before any date after 2021 was read (`a8b1796d`): the five by G137's mean rank, the candidate primary, references,
+  measures, three symptoms and the verdict rule fixed. Addendum before the run (`d830d3e1`): the train-only check reads G137's files at
+  their stored 8 digits; it then passed for all six curves. One run at 21:08, nothing after 2025-09-30 read.
+- **Candidate (real size):** Sharpe 0.15 on 2022-01 to 2025-09, against 0.63 in sample and 0.58 picked again without each year;
+  60/40 0.23 (0.73), the recorded book 0.19 (0.60), SPY 0.45 (0.56). By year: -0.5% in 2022 (60/40 -16.4%), -0.3% in 2023 (cash
+  +5.2%), +7.9% in 2024, +12.2% to September 2025.
+- **Verdict: FAIL.** Bar 1.91 (`novel`, 18 tests: the family's 13 and these 5), alpha t -0.08 over SPY and the equal-weight mix.
+- **Overfitting: cannot tell.** (a) the candidate fell as much as the references (+0.02 against 60/40, -0.08 against the recorded
+  book; lines -1.15 and -0.44); (b) the five's order did not carry over (rank correlation 0.26, five points, descriptive); (c) 0.15
+  is above the line 0.06. A Sharpe ratio on 3.7 years has a standard error of 0.52, so a moderate loss from picking cannot be seen.
+- Worst stretch out of sample: 2022-03-08 to 2023-08-17, -9.6%; commodities -5.1% and stocks -3.0% of capital.
+- Logged in `sandbox_log.jsonl` as "holdout trial"; no experiment-ledger row (no repo path for a study-level run, left to the lead).
+- Files: `knowledge/studies/2026-12-15_eda_best-book/` (holdout_plan.md, holdout.py, build_holdout_page.py, holdout.html,
+  results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
+  `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
+- Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
 
 ### 2026-12-16 — RF-TEAM G141: the base book split into independent signals, and the rebuild test (researcher session spare-4)
 - Owner by voice (relayed by the lead, 2026-12-16 ~00:50 and 00:55): split the current strategy into independent signals with a clear economic meaning, as orthogonal as possible, then an optimizer decides which to listen to; fit on in-sample data; the signals filtered by the optimizer must closely fit the base book and the candidate (a PCA view, a reusable framework). This step: the decomposition only.

@@ -156,9 +156,69 @@ class TestWhatWasWritten:
 
     def test_nothing_after_the_training_years(self):
         for p in OUT.glob("*.csv.gz"):
+            if p.name in (
+                "holdout_daily.csv.gz",
+                "holdout_weights.csv.gz",
+            ):  # G138's one run and its re-read, below
+                continue
             dates = pd.to_datetime(pd.read_csv(p, usecols=["date"])["date"])
             assert dates.max() <= pd.Timestamp("2021-12-31"), p.name
         assert all(x["read"] for x in (json.loads(y) for y in (HERE / "sandbox_log.jsonl").read_text().splitlines()))  # fmt: skip
+
+
+class TestHoldout:
+    """G138: one run on 2022-01 to 2025-09, never a second, nothing after 2025-09-30."""
+
+    def test_one_run_and_nothing_after_the_cutoff(self):
+        log = [
+            json.loads(y) for y in (HERE / "sandbox_log.jsonl").read_text().splitlines()
+        ]
+        late = [
+            x
+            for x in log
+            if x["data_to"] != "2021-12-31" and x.get("kind") != "re-read"
+        ]
+        reread = [x for x in log if x.get("kind") == "re-read"]
+        assert len(reread) <= 1 and all(
+            x["number"]["days_over_stored_digit"] == 0 for x in reread
+        )
+        assert (
+            len(late) == 1
+            and late[0]["kind"] == "holdout trial"
+            and late[0]["data_to"] == "2025-09-30"
+        )
+        dates = pd.to_datetime(
+            pd.read_csv(OUT / "holdout_daily.csv.gz", usecols=["date"])["date"]
+        )
+        assert dates.min() == pd.Timestamp(
+            "2005-09-01"
+        ) and dates.max() == pd.Timestamp("2025-09-30")
+
+    def test_a_second_run_is_refused(self):
+        ho = _load(HERE / "holdout.py", "g138_holdout")
+        with pytest.raises(SystemExit, match="never run twice"):
+            ho.go()
+
+    def test_the_card_and_page_quote_the_run(self):
+        r = _json("holdout")
+        out = r["numbers"]["out"]
+        assert (
+            r["verdict"]["of_record"]["pass"] is False
+            and r["symptoms"]["reading"] == "cannot tell"
+        )
+        card = (STUDIES.parent / "reports" / "IDEAS.md").read_text()
+        line = next(
+            x for x in card.splitlines() if x.startswith("*holdout:* 2026-12-15")
+        )
+        for v in (
+            out["candidate"]["raw"]["sharpe"],
+            out["60/40"]["raw"]["sharpe"],
+            r["verdict"]["of_record"]["bar"],
+        ):
+            assert f"{v:.2f}" in line
+        html = (HERE / "holdout.html").read_text()
+        assert "<!-- 这里留给主管的读法 -->" in html and "[[" not in html.split("<script>")[0]
+        assert "x0:'2022-01-01'" in html
 
     def test_the_pick_follows_from_the_saved_ranks(self):
         grid = _json("grid")
