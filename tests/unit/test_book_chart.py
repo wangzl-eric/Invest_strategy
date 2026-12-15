@@ -1,0 +1,313 @@
+"""knowledge.shared.book_chart (G139): daily numbers, rebasing, holdings, the check, page size."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from knowledge.shared import book_chart as bc
+
+ROOT = Path(__file__).resolve().parents[2]
+D = pd.to_datetime(
+    ["2020-01-13", "2020-01-14", "2020-01-15", "2020-01-16"]
+)  # trading days
+HAS_NODE = shutil.which("node") is not None
+
+
+def growth():
+    # Worked by hand: +10%, +10%, -10% a day.
+    return pd.DataFrame(
+        {"a": [1.0, 1.1, 1.21, 1.089], "b": [1.0, 1.0, 1.0, 1.0]}, index=D
+    )
+
+
+def specs(keys=("a", "b")):
+    return {k: bc.BookSpec(f"示例账{k}", "测试用", "#123456", main=(k == "a")) for k in keys}
+
+
+def example_module():
+    path = ROOT / "docs/examples/build_book_chart_example.py"
+    spec = importlib.util.spec_from_file_location("book_chart_example", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def node(script: str) -> str:
+    return subprocess.run(
+        ["node", "-e", bc._CORE_JS + script], capture_output=True, text=True, check=True
+    ).stdout
+
+
+def test_drawdown_from_running_peak():
+    g = pd.Series([1.0, 1.1, 0.99, 1.21, 1.089])
+    assert bc.drawdown(g).round(12).tolist() == [0.0, 0.0, -0.1, 0.0, -0.1]
+
+
+def test_start_index_takes_the_last_trading_day_before():
+    assert (
+        bc.start_index(D, "2020-01-15") == 1
+    )  # 01-14 is the last trading day before 01-15
+    assert (
+        bc.start_index(D, "2020-01-14") == 0
+    )  # a day on the start date is not before it
+    assert bc.start_index(D, "2019-01-01") == 0
+    assert bc.start_index(D, "2021-01-01") == 3
+
+
+def test_rebase_known_answer_on_daily_data():
+    # Start 2020-01-15: the base is the close of 01-14 (1.1), so 1.21 -> 1.1 and 1.089 -> 0.99.
+    r = bc.rebase(growth(), "2020-01-15")
+    assert list(r.index) == list(D[1:])
+    assert np.allclose(r["a"], [1.0, 1.1, 0.99])
+    assert np.allclose(bc.drawdown(r["a"]), [0.0, 0.0, -0.1])
+
+
+def test_stats_known_answer():
+    s = bc.stats(bc.rebase(growth(), "2020-01-15")).loc["a"]
+    years = 2 / 365.25
+    assert s["total"] == pytest.approx(-0.01)
+    assert s["cagr"] == pytest.approx(0.99 ** (1 / years) - 1)
+    assert s["max_dd"] == pytest.approx(-0.1)
+    assert s["worst_month"] == pytest.approx(
+        -0.01
+    )  # one month, from the 01-14 close to 01-16
+    assert s["vol"] == pytest.approx(np.std([0.1, -0.1], ddof=1) * np.sqrt(252))
+
+
+def test_worst_month_compounds_daily_returns_within_the_month():
+    days = pd.to_datetime(
+        [
+            "2020-01-30",
+            "2020-01-31",
+            "2020-02-03",
+            "2020-02-04",
+            "2020-02-28",
+            "2020-03-02",
+        ]
+    )
+    g = pd.DataFrame({"a": [1.0, 0.9, 0.99, 0.891, 0.95, 1.0]}, index=days)
+    s = bc.stats(g).loc["a"]
+    # January: 1.0 -> 0.9 (-10%); February: 0.9 -> 0.95 (+5.6%); March: 0.95 -> 1.0.
+    assert s["worst_month"] == pytest.approx(-0.10)
+    assert s["max_dd"] == pytest.approx(0.891 - 1.0)
+
+
+def test_to_growth_and_plot_index():
+    days = pd.bdate_range("2020-01-06", "2020-01-17")  # two full weeks
+    g = bc.to_growth(pd.DataFrame({"a": 0.01}, index=days))
+    assert g.iloc[0, 0] == 1.0 and g.index[0] == pd.Timestamp("2020-01-03")
+    assert g.iloc[-1, 0] == pytest.approx(1.01**10)
+    assert bc.plot_index(g.index) is None  # every trading day by default
+    weekly = bc.plot_index(g.index, "W-FRI")
+    assert [g.index[k] for k in weekly] == list(
+        pd.to_datetime(["2020-01-03", "2020-01-10", "2020-01-17"])
+    )
+
+
+def test_holdings_sum_per_date_and_both_views_agree():
+    mod = example_module()
+    returns, holdings, sleeves, cash = mod.synthetic("2019-01-01", "2019-12-31")
+    data = bc.payload(
+        returns,
+        mod.SPECS,
+        holdings=holdings,
+        holdings_book="main",
+        sleeves=sleeves,
+        cash=cash,
+    )
+    h = data["holdings"]
+    at = np.array(h["at"])
+    # Stored only on the 12 rebalance days of 2019, plus the base day before the first return (no holdings).
+    assert list(at[:2]) == [0, 1] and len(at) == 13
+    by_sleeve = np.sum([layer["y"] for layer in h["layers"]], axis=0)
+    by_ticker = np.sum([t["y"] for t in h["tickers"]], axis=0)
+    assert len(h["tickers"]) == 30
+    assert np.allclose(
+        by_sleeve, by_ticker, atol=1e-2
+    )  # 按类别 and 按基金 carry the same totals
+    assert np.allclose(by_sleeve, h["net"], atol=1e-2)
+    # Stepped forward from the change days, the stored holdings give back every day's weights.
+    daily = holdings.reindex(pd.DatetimeIndex(data["dates"]), method="ffill").fillna(0)
+    step = np.searchsorted(at, np.arange(len(data["dates"])), side="right") - 1
+    assert np.allclose(np.array(h["net"])[step], daily.sum(axis=1), rtol=1e-4)
+    assert np.allclose(np.array(h["gross"])[step], daily.abs().sum(axis=1), rtol=1e-4)
+    assert {layer["name"].split("（")[0] for layer in h["layers"]} >= {
+        "股票",
+        "利率债",
+        "其他",
+    }  # XYZ* are unmapped
+    assert {t["sleeve"] for t in h["tickers"] if t["name"].startswith("XYZ")} == {"其他"}
+    assert all(len(t.split("、")) <= 5 for t in h["top"])
+
+
+def test_every_research_etf_has_a_chinese_label():
+    import yaml
+
+    def tickers(x):
+        if isinstance(x, dict):
+            found = {x["ticker"]} if "ticker" in x else set()
+            return found.union(*(tickers(v) for v in x.values()))
+        if isinstance(x, list):
+            return set().union(*(tickers(v) for v in x))
+        return (
+            {x}
+            if isinstance(x, str) and x.isupper() and len(x) <= 5 and x[0] != "^"
+            else set()
+        )
+
+    universe = set()
+    for f in ("config/universe/core_etfs.yaml", "config/universe/etf_lake.yaml"):
+        doc = yaml.safe_load((ROOT / f).read_text())
+        universe |= tickers({k: v for k, v in doc.items() if k != "selection"})
+    labels = bc.etf_labels()
+    assert len(universe) > 100
+    assert sorted(universe - set(labels)) == []
+    assert {v["sleeve"] for v in labels.values()} <= set(bc.SLEEVES)
+    assert (
+        labels["GLD"]["label"] == "黄金" and labels["GDX"]["sleeve"] == "equity"
+    )  # miners are stocks
+
+
+def test_tickers_carry_labels_and_sleeves_name_their_contents():
+    days = pd.bdate_range("2020-01-06", "2020-01-10")
+    hold = pd.DataFrame(
+        {"GLD": 20.0, "SLV": 10.0, "SPY": 60.0, "XYZ9": 5.0}, index=days
+    )
+    r = pd.DataFrame({"a": 0.0}, index=days)
+    with pytest.warns(UserWarning, match="XYZ9"):
+        data = bc.payload(r, specs(("a",)), holdings=hold, holdings_book="a")
+    h = data["holdings"]
+    names = [t["name"] for t in h["tickers"]]
+    assert "GLD 黄金" in names and "SLV 白银" in names and "XYZ9" in names
+    assert "商品（黄金、白银）" in [layer["name"] for layer in h["layers"]]
+    assert h["top"][-1].startswith("SPY 标普 500 60%、GLD 黄金 20%")
+    with pytest.warns(UserWarning):
+        frag = bc.book_chart(
+            r, specs(("a",)), holdings=hold, holdings_book="a", labels={"GLD": "金条"}
+        )
+    assert "GLD 金条" in frag
+    assert bc.sleeve_name("商品", ["黄金", "白银", "铜", "原油", "天然气"]) == "商品（黄金、白银、铜、原油…）"
+    assert bc.sleeve_name("商品", ["黄金", "黄金"]) == "商品（黄金）"
+
+
+def test_ticker_colours_are_shades_of_their_sleeve():
+    base = bc.SLEEVES["equity"][1]
+    shades = [bc.shade(base, n, 8) for n in range(8)]
+    assert len(set(shades)) == 8
+    assert bc.shade(base, 0, 1) == base
+    rgb = [tuple(int(c[k : k + 2], 16) for k in (1, 3, 5)) for c in shades]
+    assert all(
+        r[2] >= r[0] for r in rgb
+    )  # stays blue: hue kept, only lighter or darker
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_browser_numbers_match_python():
+    g = growth()
+    cash = pd.Series([1.0, 1.001, 1.002, 1.003], index=D)
+    dates = json.dumps([x.strftime("%Y-%m-%d") for x in D])
+    out = json.loads(
+        node(
+            f"const d={dates},y={json.dumps(g['a'].tolist())},c={json.dumps(cash.tolist())},"
+            "i=BookChartCore.startIndex(d,'2020-01-15');"
+            "console.log(JSON.stringify({i:i,g:BookChartCore.rebased(y,i),s:BookChartCore.stats(d,y,c,i)}));"
+        )
+    )
+    py = bc.stats(
+        bc.rebase(g, "2020-01-15"),
+        cash=bc.rebase(cash.to_frame("c"), "2020-01-15")["c"],
+    ).loc["a"]
+    assert out["i"] == 1
+    assert np.allclose(out["g"], [1.0, 1.1, 0.99])
+    for key in ("total", "cagr", "vol", "max_dd", "calmar", "worst_month", "sharpe"):
+        assert out["s"][key] == pytest.approx(py[key], rel=1e-9), key
+
+
+@pytest.mark.skipif(not HAS_NODE, reason="node not installed")
+def test_table_drawdown_stays_daily_when_the_chart_is_coarser():
+    days = pd.bdate_range("2020-01-06", "2020-01-31")
+    r = pd.Series(0.0, index=days)
+    r[pd.Timestamp("2020-01-08")] = -0.20  # a Wednesday low ...
+    r[pd.Timestamp("2020-01-09")] = 0.25  # ... recovered before Friday
+    data = bc.payload(r.to_frame("a"), specs(("a",)), freq="W-FRI")
+    assert len(data["books"][0]["y"]) == len(days) + 1  # the table's series is daily
+    daily_dd = float(bc.drawdown(bc.to_growth(r.to_frame("a"))["a"]).min())
+    weekly_dd = float(
+        bc.drawdown(pd.Series([data["books"][0]["y"][k] for k in data["plot"]])).min()
+    )
+    assert daily_dd == pytest.approx(-0.20) and weekly_dd == pytest.approx(0.0)
+    out = float(
+        node(
+            f"const D={json.dumps(data)};console.log(BookChartCore.stats(D.dates,D.books[0].y,null,0).max_dd);"
+        )
+    )
+    assert out == pytest.approx(daily_dd)
+    frag = bc.book_chart(r.to_frame("a"), specs(("a",)), freq="W-FRI")
+    assert "图上只画每周最后一个交易日的点" in frag and "按日算" in frag
+
+
+def test_names_must_say_what_the_book_is():
+    for bad in ("第一名", "候选主角", "B2", "base_book_v1", "主角"):
+        with pytest.raises(ValueError):
+            bc.BookSpec(bad, "说明", "#000")
+    with pytest.raises(ValueError):
+        bc.BookSpec("风险平价底仓", "", "#000")
+    assert (
+        bc.BookSpec("风险平价底仓", "说明", "#000", main=True).width
+        > bc.BookSpec("60/40 股债", "说明", "#000").width
+    )
+
+
+def test_check_passes_the_module_and_refuses_a_bare_growth_chart(tmp_path):
+    import plotly.graph_objects as go
+
+    frag = bc.book_chart(
+        growth(), specs(), kind="growth", marks=[("2020-01-15", "样本外 →")]
+    )
+    good = tmp_path / "good.html"
+    good.write_text(
+        "<html><script>Plotly.newPlot</script>" + frag + "</html>", encoding="utf-8"
+    )
+    fig = go.Figure(go.Scatter(x=D, y=[1, 1.1, 1.2, 1.3], name="主账"))
+    fig.update_yaxes(title="1 元的增长")
+    bare = tmp_path / "bare.html"
+    bare.write_text(fig.to_html(include_plotlyjs=False), encoding="utf-8")
+    other = tmp_path / "other.html"
+    other.write_text(
+        go.Figure(go.Bar(x=["a"], y=[1], name="成交量")).to_html(include_plotlyjs=False)
+    )
+    english = tmp_path / "english.html"
+    fig.update_yaxes(title="Growth of $1")
+    english.write_text(fig.to_html(include_plotlyjs=False))
+    assert bc.MARKER in frag
+    assert bc.check([str(good), str(other)]) == 0
+    assert bc.check([str(bare)]) == 1
+    assert bc.check([str(english)]) == 1
+    assert bc.main(["check", str(good), str(bare)]) == 1
+
+
+def test_twenty_year_daily_page_is_small():
+    mod = example_module()
+    returns, holdings, sleeves, cash = mod.synthetic("2002-01-01", "2021-12-31")
+    assert returns.shape[1] == 9 and holdings.shape[1] == 30
+    # Worst case too: weights that move every day (a drifting book), so no day is saved.
+    drifting = holdings * (1 + np.random.default_rng(1).normal(0, 0.01, holdings.shape))
+    for h in (holdings, drifting):
+        frag = bc.book_chart(
+            returns,
+            mod.SPECS,
+            holdings=h,
+            holdings_book="main",
+            sleeves=sleeves,
+            cash=cash,
+        )
+        # The fragment without Plotly.js, which a page carries once (about 4.8 MB).
+        assert len(frag.encode("utf-8")) < 3_000_000

@@ -1,8 +1,7 @@
 # Daily flow features from CME 1-minute bars: verification for the owner's sign-off (G135, 2026-12-14)
 
-**Verdict: WARN. PASS 27, WARN 11, FAIL 0. Signed off by the owner on 2026-12-14 ("签收", DX139): 12 roots at WARN; ZQ, SR3 and SDA not signed off.** No study may read the table before the
-owner's sign-off. Recommended sign-off: 12 roots (ES NQ RTY ZN CL NG GC SI HG ZC ZS ZW); ZQ, SR3 and SDA
-stay excluded. Nothing here reads a feature against a return.
+**Verdict: WARN. PASS 27, WARN 11, FAIL 0. Signed off by the owner on 2026-12-14 ("签收", DX139): 12 roots at WARN; ZQ, SR3 and SDA not signed off.**
+Signed-off roots: ES NQ RTY ZN CL NG GC SI HG ZC ZS ZW. Nothing here reads a feature against a return.
 
 The three points that matter:
 
