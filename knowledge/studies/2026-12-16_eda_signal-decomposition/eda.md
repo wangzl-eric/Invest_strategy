@@ -141,6 +141,9 @@ mean was larger than the recorded book's own mean.
    This is too few independent crises to tell insurance value from luck. Its value is in 2008 (+2.3%) and 2020-03 (+1.0%) at
    ~2% a year of foregone premia.
 
+Predictive looks: 0 (no P7 look was run: this study decomposes a recorded book on training years and predicts nothing; the
+signal ledger has no row for IDEA-096).
+
 ## 8. Conclusion
 
 Recommendation: narrow
