@@ -62,7 +62,9 @@ REQUIRED = (
     "next_step",
 )
 OPTIONAL = ("cutoff_override", "notes", "kind", "card")
-KINDS = ("study", "eda")
+KINDS = ("study", "eda", "literature")
+# A literature folder (G140, 2026-12-16): a review of books and papers, no data run; needs reading_list.md
+# (each source scored on credibility, relevance, actionability) beside its review.
 # An EDA folder (UP-21, DX42): eda_plan.md is committed before the data run, eda.md after.
 INPUT_KEYS = {"name", "dataset", "source", "check", "note"}
 
@@ -271,6 +273,10 @@ def validate(
             r.errors.append(f"{where}: a complete EDA needs eda.md")
     elif card is not None:
         r.errors.append(f"{where}: `card` is only used with `kind: eda`")
+    if kind == "literature" and not (study.folder / "reading_list.md").exists():
+        r.errors.append(
+            f"{where}: a literature folder needs reading_list.md (sources with their scores)"
+        )
 
     report = d.get("report")
     if report and not re.match(r"^https?://", str(report)):

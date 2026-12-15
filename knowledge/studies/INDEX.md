@@ -6,6 +6,7 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
+| [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [EDA: how much of the book in stocks, and the futures table as a risk forecast (training period only)](2026-12-15_eda_best-book/) | 2026-12-15 | complete | 2025-09-30 | [best_book.html](2026-12-15_eda_best-book/best_book.html) | [IDEA-095](../reports/IDEAS.md#idea-095) |
 | [Daily flow features from CME futures against the trend score and the alarm gate (exploration, training period only)](2026-12-15_flow_features_exploration/) | 2026-12-15 | complete | 2021-12-31 | [flow.html](2026-12-15_flow_features_exploration/flow.html) | [IDEA-094](../reports/IDEAS.md#idea-094), [IDEA-095](../reports/IDEAS.md#idea-095) |
@@ -61,6 +62,18 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | [VIX and cross-asset volatility](2026-10-18_vix_cross_asset/) | 2026-10-18 | complete | 2025-03-25 | [dashboard](https://claude.ai/artifact/GGRDXVAFBLHJcBpvArtXRC) | [IDEA-001](../reports/IDEAS.md#idea-001), [IDEA-047](../reports/IDEAS.md#idea-047), [IDEA-048](../reports/IDEAS.md#idea-048), [IDEA-049](../reports/IDEAS.md#idea-049) |
 | [Curve carry vs commodity-ETF returns](2026-10-16_curve_carry_commodity_etf/) | 2026-10-16 | complete | 2025-03-25 | [01_curve_carry_vs_etf.ipynb](2026-10-16_curve_carry_commodity_etf/notebooks/01_curve_carry_vs_etf.ipynb) | — |
 | [Volatility workstation](2026-06-24_volatility_workstation/) | 2026-06-24 | archived | 2026-06-23 (override) | [00_volatility_workstation.ipynb](2026-06-24_volatility_workstation/notebooks/00_volatility_workstation.ipynb) | [IDEA-003](../reports/IDEAS.md#idea-003), [IDEA-020](../reports/IDEAS.md#idea-020), [IDEA-031](../reports/IDEAS.md#idea-031), [IDEA-033](../reports/IDEAS.md#idea-033), [IDEA-045](../reports/IDEAS.md#idea-045) |
+
+## Allocator literature: how to decide how much to listen to each signal
+
+`2026-12-16_allocator_literature` · complete · data to 2025-09-30
+
+- **Question**: How do academia and industry build the allocator that combines 5-10 economic signals, and does any dynamic "when to listen" rule beat a static equal-risk mix out of sample after costs?
+- **Verdict**: Static and risk-based. No checked source shows a return-timing allocator that reliably beats a static equal-risk mix out of sample after costs (Ilmanen et al. 2021: Sharpe 1.48 to 1.51, break-even 1.8 bp; Cederburg et al. 2020: real-time mix worse in 72 of 103). Volatility targeting helps equities and credit only. With 16.3 years, a paired Sharpe gain needs about 0.2 to show in train and about 0.45 in the holdout.
+- **Next step**: When G141's signals exist: rung 0 (rebuild the recorded base book and candidate from the blocks on train, Sharpe style regression), then a committed plan for rungs 1-4 with a fixed promotion rule, nested walk-forward on train and a placebo per dynamic rung; a small build goal for combine.ic_weighted shrinkage and Ledoit-Wolf on the correlation matrix.
+
+| Input | From | Check |
+|---|---|---|
+| books (owner's PDFs, pages cited) and papers (read on the web, section cited) listed in reading_list.md | reading_list.md | spot-checked — no market data; one check on made-up numbers (lw_target_check.py) |
 
 ## The base book split into independent signals, and whether they rebuild it (training period only)
 

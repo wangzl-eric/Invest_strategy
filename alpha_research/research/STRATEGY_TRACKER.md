@@ -1,5 +1,6 @@
 # Strategy Tracker
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
+# 2026-12-16: RF-TEAM G140 (researcher ml-lit-basis, theme base-book) — literature review of the allocator across 5-10 signals: static equal risk with shrinkage, no return-timing rule beats it after costs in the checked sources; a ladder of allocators and a test design; two small flags in alpha_research/portfolio/ (ic_weighted shrinkage, Ledoit-Wolf target); no data run, no trial
 # 2026-12-15: RF-TEAM G138 (researcher base-book-components) — the top five books of G137 run once on 2022-01 to 2025-09 on the owner's word, a trial: candidate Sharpe 0.15 against 60/40 0.23, FAIL, overfitting cannot tell
 # 2026-12-15: RF-TEAM G137 (researcher base-book-components, themes equity-beta-stop and base-book) — IDEA-095's EDA and one candidate book from recorded results, training years only: more stocks do not pay for their risk, the book's idle part is its capital, the futures table forecasts volatility better for one to two weeks but not for a month; recommend close, no holdout run; no look, no trial, nothing after 2021-12-31 read
 # 2026-12-15: RF-TEAM G136 (researcher base-book-components, themes base-book and equity-beta-stop) — six daily buying-and-selling features from CME futures against the trend score and the alarm gate, 2011 to 2021: no information for leaving faster or for the gate, unclear for returning faster, no gain in the book; card IDEA-095 (more stocks, with a stop days into a fall) written, not selected; no trial, nothing after 2021-12-31 read
@@ -4796,6 +4797,30 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   {manifest.yaml (comments, n_trials), prior.json}, alpha_research/backtests/runners/base_book.py,
   tests/unit/test_base_book_runner.py
 - Status: COMPLETE (calculation). No trial, no run of the book.
+
+### 2026-12-16 — RF-TEAM G140: allocator literature review (researcher ml-lit-basis)
+- Owner by voice (2026-12-16 ~00:50, relayed by the lead): a literature review of how academia and industry build the
+  allocator ("优化器") that decides when to listen to which signal; addendum ~00:55: signals as orthogonal as possible
+  with economic meaning, and the allocated result should reproduce the base book and candidate curves.
+- Finding: static, risk-based allocation (equal risk per signal or per economic group, shrunk correlations, heavily
+  shrunk performance tilts). No checked source shows a return-timing allocator that reliably beats it out of sample
+  after costs (Ilmanen et al. 2021: Sharpe 1.48 to 1.51, break-even 1.8 bp; Cederburg et al. 2020: real-time mix
+  worse in 72 of 103; Carver's own test: equal weights 1.02, handcrafted 1.01). Volatility targeting helps equities
+  and credit only (Harvey et al. 2018). With 16.3 years of train, a paired Sharpe gain needs about 0.2 to show; the
+  3.75-year holdout cannot show less than about 0.45.
+- Ladder of seven rungs (0 identity rebuild, 1 inverse vol, 2 ERC or grouped equal risk, 3 shrunk tilt, 4 risk-based
+  dynamic, 5 return timing, 6 ML); test design: rung 0 first, promotion rule fixed in advance, nested walk-forward on
+  train 2010-2021, a placebo per dynamic rung, every rung a trial, one holdout run as a breakdown check.
+- Code flags: `combine.ic_weighted` keeps 50% of a 12-month IC tilt (Grinold-Kahn shrinkage would keep about 3%);
+  `allocator.ledoit_wolf` shrinks the covariance to a scaled identity, which on made-up sleeves cuts the lowest-vol
+  sleeve's ERC weight about 5% (correlation shrinkage does not). Confirmed: ERC across sleeves, `ew_z`,
+  `class_risk_parity`, base_book_v1's static allocator.
+- Process: study registry gains `kind: literature` (needs a scored reading_list.md); TEMPLATE.md, CLAUDE.md and the
+  registry tests updated; six entries added to the intuition list in docs/guides/ml_research_literature.md.
+- Files: knowledge/studies/2026-12-16_allocator_literature/ (review.md, reading_list.md, allocator_review.html,
+  study.yaml, lw_target_check.py), knowledge/shared/study_registry.py, knowledge/studies/{TEMPLATE,INDEX}.md,
+  tests/unit/test_study_registry.py, CLAUDE.md, docs/guides/ml_research_literature.md
+- Status: COMPLETE (no data run, no trial)
 
 ## Futures premia (theme futures-premia, G61, DX90-DX92)
 
