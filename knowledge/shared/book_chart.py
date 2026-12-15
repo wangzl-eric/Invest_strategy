@@ -1,0 +1,568 @@
+"""One chart for every book with a return curve (G139, 2026-12-15).
+
+Owner, by voice, 2026-12-15 (speech transcripts): "每当遇到这种收益图的话，肯定要画回撤的",
+"还有…随着时间的持仓数据", "我可以调整 starting time…starting from 二二年年初", and
+"候选主角、第一名、第二名…这我都分不清哪个是哪个".
+
+So every owner page that shows how books grew uses :func:`book_chart`. It returns one HTML
+fragment with
+
+* a start-date control (a date box and preset buttons) that every part below follows;
+* ONE figure, three panels on one date axis (zoom and hover move together):
+  1. growth of 1 per book, rebased to 1 at the start,
+  2. drawdown from the running peak since the start,
+  3. what one chosen book holds, as a stacked area by sleeve (% of capital; the gross line
+     shows leverage above 100%; hover lists the five largest ETFs that week);
+* a table under the figure, recomputed in the browser for the chosen start: total return,
+  return a year, volatility, max drawdown, Calmar, worst month, and Sharpe over cash when cash
+  returns are given.
+
+Every book has a Chinese name that says what it is, never only a rank or a code
+(:class:`BookSpec` refuses "第一名", "候选主角", "B2" and the like). :func:`books_table`
+writes the matching "每本账是什么" table.
+
+Pages are refused without it: ``python -m knowledge.shared.book_chart check <html...>`` exits 1
+when a page has a growth or cumulative-return chart and no fragment of this module (pre-commit
+runs it on new or changed pages under ``knowledge/studies/`` and ``docs/``).
+
+Example::
+
+    from knowledge.shared.book_chart import BookSpec, book_chart, books_table, plotly_script
+
+    specs = {
+        "rp": BookSpec("风险平价底仓", "股、债、商品按波动配平", "#1f5fbf", main=True,
+                       holds="SPY、IEF、TIP、DBC 等 12 只 ETF", differs="主账"),
+        "6040": BookSpec("60/40 股债", "SPY 60%、IEF 40%，每月再平衡", "#8c8c8c", dash="dash",
+                         holds="SPY、IEF", differs="不配商品和通胀"),
+    }
+    frag = book_chart(daily_returns, specs, holdings=weights_pct, holdings_book="rp",
+                      marks=[("2022-01-01", "样本外 →")], cash=cash_daily, fig_label="图 1",
+                      table_label="表 2", caption="两本账，都调到每年 10% 波动")
+    html = "<html><head>" + plotly_script() + "</head><body>" + frag + books_table(specs, "表 1")
+
+The numbers are computed from the points drawn: weekly by default (the last trading day of each
+week), which keeps a 20-year page with nine books small; the caption says so.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html as _html
+import json
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+VERSION = "v1"
+MARKER = f'data-book-chart="{VERSION}"'
+MARKER_RE = re.compile(r"data-book-chart=[\"']v\d+[\"']")
+
+SLEEVES: Dict[str, Tuple[str, str]] = {
+    "equity": ("股票", "#2f6fd0"),
+    "rates": ("利率债", "#2a9d8f"),
+    "inflation": ("通胀挂钩", "#e9a23b"),
+    "credit": ("信用债", "#8e6bbf"),
+    "commodity": ("商品", "#c8553d"),
+    "cash": ("现金", "#9aa5b1"),
+    "other": ("其他", "#5c5c5c"),
+}
+
+#: Names that only rank or code a book: the owner could not tell them apart.
+_RANK_ONLY = re.compile(
+    r"^\s*(第[一二三四五六七八九十\d]+名?|候选\S*|主角|冠军|亚军|[A-Za-z]{0,3}[-_ ]?\d+|[A-Za-z0-9_\-. ]+)\s*$"
+)
+_CJK = re.compile(r"[一-鿿]")
+
+
+@dataclass
+class BookSpec:
+    """How one book is drawn and described.
+
+    ``name`` says what the book is, in Chinese ("风险平价底仓", "60/40 股债"); ``desc`` is
+    one line on how it is built. ``main`` draws it thickest; give references ``dash="dash"``
+    or a grey colour. ``holds``, ``differs`` and ``extra`` feed :func:`books_table`.
+    """
+
+    name: str
+    desc: str
+    color: str
+    dash: str = "solid"
+    width: Optional[float] = None
+    main: bool = False
+    holds: str = ""
+    differs: str = ""
+    extra: Dict[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not _CJK.search(self.name) or _RANK_ONLY.match(self.name):
+            raise ValueError(
+                f"book name {self.name!r} must say in Chinese what the book is, not only a rank or code"
+            )
+        if not self.desc.strip():
+            raise ValueError(f"book {self.name!r} needs a one-line description")
+        if self.width is None:
+            self.width = 3.2 if self.main else 1.6
+
+
+# --------------------------------------------------------------------------- numbers
+
+
+def to_growth(frame, kind: str = "returns"):
+    """Growth of 1 per column. ``kind="returns"`` compounds simple returns and puts 1 on the
+    day before the first return (one business day earlier); ``kind="growth"`` divides by the
+    first value."""
+    import pandas as pd
+
+    frame = frame.sort_index()
+    if kind == "growth":
+        return frame / frame.iloc[0]
+    if kind != "returns":
+        raise ValueError("kind is 'returns' or 'growth'")
+    growth = (1.0 + frame.fillna(0.0)).cumprod()
+    first = frame.index[0] - pd.offsets.BDay(1)
+    return pd.concat([pd.DataFrame(1.0, index=[first], columns=frame.columns), growth])
+
+
+def sample(frame, freq: Optional[str] = "W-FRI"):
+    """The last row of each period (the last trading day of each week by default), dated on
+    that day; ``None`` keeps every row. The first row is always kept so a curve starts at 1.
+    """
+    import pandas as pd
+
+    if freq is None:
+        return frame
+    last_days = frame.index.to_series().groupby(pd.Grouper(freq=freq)).last().dropna()
+    keep = (
+        pd.DatetimeIndex([frame.index[0]])
+        .append(pd.DatetimeIndex(last_days.values))
+        .unique()
+    )
+    return frame.loc[keep]
+
+
+def start_index(dates: Sequence, start) -> int:
+    """Index of the point a chart restarts from: the last point strictly before ``start``
+    (so the first period shown is the one that contains ``start``); 0 if none."""
+    import pandas as pd
+
+    start = pd.Timestamp(start)
+    idx = 0
+    for i, d in enumerate(pd.to_datetime(list(dates))):
+        if d < start:
+            idx = i
+        else:
+            break
+    return idx
+
+
+def rebase(growth, start):
+    """Growth from the start point on, divided by its value there (every column is 1 at it)."""
+    i = start_index(growth.index, start)
+    cut = growth.iloc[i:]
+    return cut / cut.iloc[0]
+
+
+def drawdown(growth):
+    """Fall from the running peak, as a negative fraction (0 at a new high)."""
+    return growth / growth.cummax() - 1.0
+
+
+def stats(growth, cash=None) -> "Any":
+    """The table under the figure, from points already rebased (as drawn): total return,
+    return a year, volatility a year, max drawdown, Calmar, worst month, Sharpe over cash.
+    Periods a year = points / years, so weekly points give about 52. Mirrors the page's JS.
+    """
+    import numpy as np
+    import pandas as pd
+
+    years = (growth.index[-1] - growth.index[0]).days / 365.25
+    ppy = (len(growth) - 1) / years
+    r = growth.pct_change().iloc[1:]
+    month_end = growth.groupby(growth.index.to_period("M")).tail(1)
+    months = pd.concat([growth.iloc[:1], month_end]).pct_change().iloc[1:]
+    rows = {}
+    for col in growth.columns:
+        g = growth[col]
+        total = g.iloc[-1] / g.iloc[0] - 1
+        cagr = (g.iloc[-1] / g.iloc[0]) ** (1 / years) - 1
+        mdd = float(drawdown(g).min())
+        row = {
+            "total": total,
+            "cagr": cagr,
+            "vol": float(r[col].std(ddof=1) * np.sqrt(ppy)),
+            "max_dd": mdd,
+            "calmar": cagr / -mdd if mdd < 0 else float("nan"),
+            "worst_month": float(months[col].min()),
+        }
+        if cash is not None:
+            ex = r[col] - cash.pct_change().iloc[1:]
+            row["sharpe"] = float(ex.mean() * ppy / (ex.std(ddof=1) * np.sqrt(ppy)))
+        rows[col] = row
+    return pd.DataFrame(rows).T
+
+
+# --------------------------------------------------------------------------- page parts
+
+
+def plotly_script() -> str:
+    """Plotly.js inline, once per page (about 4.8 MB): put it in the page's ``<head>``."""
+    from plotly.offline import get_plotlyjs
+
+    # Trailing spaces stripped: the repo's whitespace hook would rewrite the page otherwise.
+    js = "\n".join(line.rstrip() for line in get_plotlyjs().splitlines())
+    return "<script>" + js + "</script>"
+
+
+def _round(values, digits: int = 6) -> List[Optional[float]]:
+    out = []
+    for v in values:
+        out.append(None if v != v else float(f"{v:.{digits}g}"))
+    return out
+
+
+def payload(
+    returns,
+    specs: Mapping[str, BookSpec],
+    *,
+    kind: str = "returns",
+    holdings=None,
+    holdings_book: Optional[str] = None,
+    sleeves: Optional[Mapping[str, str]] = None,
+    cash=None,
+    freq: Optional[str] = "W-FRI",
+) -> Dict[str, Any]:
+    """The data the page embeds: sampled growth per book (and cash), sleeve sums and the five
+    largest holdings per point."""
+    import pandas as pd
+
+    missing = [c for c in returns.columns if c not in specs]
+    if missing:
+        raise ValueError(f"no BookSpec for {missing}")
+    growth = to_growth(returns, kind)
+    if cash is not None:
+        cash_growth = to_growth(
+            cash.to_frame("cash") if hasattr(cash, "to_frame") else cash, "returns"
+        )
+        growth = growth.join(cash_growth, how="left")
+        growth["cash"] = growth["cash"].ffill().fillna(1.0)
+    pts = sample(growth, freq)
+    dates = [d.strftime("%Y-%m-%d") for d in pts.index]
+    data: Dict[str, Any] = {
+        "dates": dates,
+        "freq": freq or "D",
+        "books": [
+            {
+                "key": k,
+                "name": specs[k].name,
+                "desc": specs[k].desc,
+                "y": _round(pts[k].tolist()),
+                "line": {
+                    "color": specs[k].color,
+                    "dash": specs[k].dash,
+                    "width": specs[k].width,
+                },
+            }
+            for k in returns.columns
+        ],
+        "cash": _round(pts["cash"].tolist()) if cash is not None else None,
+    }
+    if holdings is not None:
+        if holdings_book not in specs:
+            raise ValueError("holdings need holdings_book, one of the books")
+        h = (
+            holdings.sort_index()
+            .reindex(pd.DatetimeIndex(pts.index), method="ffill")
+            .fillna(0.0)
+        )
+        sleeves = dict(sleeves or {})
+        group = {
+            c: sleeves.get(c, "other")
+            if sleeves.get(c, "other") in SLEEVES
+            else "other"
+            for c in h.columns
+        }
+        layers = []
+        for key, (label, color) in SLEEVES.items():
+            cols = [c for c in h.columns if group[c] == key]
+            if not cols:
+                continue
+            s = h[cols].sum(axis=1)
+            layers.append(
+                {
+                    "name": label,
+                    "color": color,
+                    "pos": _round(s.clip(lower=0).tolist(), 4),
+                    "neg": _round(s.clip(upper=0).tolist(), 4)
+                    if (s < 0).any()
+                    else None,
+                }
+            )
+        top = []
+        for _, row in h.iterrows():
+            big = (
+                row[row.abs() > 0]
+                .reindex(row.abs().sort_values(ascending=False).index)
+                .head(5)
+            )
+            top.append(
+                "、".join(f"{t} {v:.0f}%" for t, v in big.items() if abs(v) >= 0.5)
+                or "无持仓"
+            )
+        data["holdings"] = {
+            "book": specs[holdings_book].name,
+            "layers": layers,
+            "gross": _round(h.abs().sum(axis=1).tolist(), 4),
+            "net": _round(h.sum(axis=1).tolist(), 4),
+            "top": top,
+        }
+    return data
+
+
+_CORE_JS = r"""
+var BookChartCore=(function(){
+function startIndex(dates,s){var i=0;for(var j=0;j<dates.length;j++){if(dates[j]<s)i=j;else break;}return i;}
+function days(a,b){return (Date.parse(b)-Date.parse(a))/864e5;}
+function stats(dates,y,cash,i){
+  var x=dates.slice(i),g=y.slice(i).map(function(v){return v/y[i];}),n=g.length,yrs=days(x[0],x[n-1])/365.25,ppy=(n-1)/yrs;
+  var r=[],pk=g[0],dd=0,j;for(j=1;j<n;j++){r.push(g[j]/g[j-1]-1);pk=Math.max(pk,g[j]);dd=Math.min(dd,g[j]/pk-1);}
+  function mean(a){return a.reduce(function(s,v){return s+v;},0)/a.length;}
+  function sd(a){var m=mean(a);return Math.sqrt(a.reduce(function(s,v){return s+(v-m)*(v-m);},0)/(a.length-1));}
+  var cagr=Math.pow(g[n-1],1/yrs)-1,worst=Infinity,prev=g[0];
+  for(j=0;j<n;j++){if(j===n-1||x[j+1].slice(0,7)!==x[j].slice(0,7)){worst=Math.min(worst,g[j]/prev-1);prev=g[j];}}
+  var out={total:g[n-1]-1,cagr:cagr,vol:sd(r)*Math.sqrt(ppy),max_dd:dd,calmar:dd<0?cagr/-dd:NaN,worst_month:worst,ppy:ppy};
+  if(cash){var c=cash.slice(i),ex=[];for(j=1;j<n;j++)ex.push(r[j-1]-(c[j]/c[j-1]-1));out.sharpe=mean(ex)*ppy/(sd(ex)*Math.sqrt(ppy));}
+  return out;}
+function rebased(y,i){return y.slice(i).map(function(v){return v==null?null:v/y[i];});}
+function drawdown(g){var pk=-Infinity;return g.map(function(v){pk=Math.max(pk,v);return v/pk-1;});}
+return {startIndex:startIndex,stats:stats,rebased:rebased,drawdown:drawdown};})();
+"""
+
+_DRAW_JS = r"""
+(function(){
+var D=__DATA__,ID='__ID__',C=BookChartCore,NARROW=window.innerWidth<700;
+var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'};
+var CFG={responsive:true,displaylogo:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
+var H=!!D.holdings;
+function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
+function draw(s){
+  var i=C.startIndex(D.dates,s),x=D.dates.slice(i),tr=[];
+  D.books.forEach(function(b){var g=C.rebased(b.y,i);
+var dd=C.drawdown(g);
+    tr.push({x:x,y:g,customdata:dd,name:b.name,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
+    tr.push({x:x,y:dd,name:b.name,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
+  if(H){var h=D.holdings;
+    h.layers.forEach(function(l){tr.push({x:x,y:l.pos.slice(i),name:l.name,mode:'lines',stackgroup:'pos',line:{width:0.5,color:l.color},fillcolor:l.color,yaxis:'y3',legendgroup:'s_'+l.name,hoverinfo:'skip'});
+      if(l.neg)tr.push({x:x,y:l.neg.slice(i),name:l.name+'（空头）',showlegend:false,mode:'lines',stackgroup:'neg',line:{width:0.5,color:l.color},fillcolor:l.color,yaxis:'y3',legendgroup:'s_'+l.name,hoverinfo:'skip'});});
+    tr.push({x:x,y:h.gross.slice(i),name:'总敞口',mode:'lines',line:{color:'#111',width:1.4},yaxis:'y3',customdata:h.top.slice(i),hovertemplate:'持仓：总敞口 %{y:.0f}%，最大五只 %{customdata}<extra></extra>'});}
+  var shapes=[],ann=[];
+  (D.marks||[]).forEach(function(m){if(m[0]<=x[0])return;
+    shapes.push({type:'line',x0:m[0],x1:m[0],xref:'x',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.4}});
+    ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:12}});});
+  if(H)shapes.push({type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#999',dash:'dot',width:1}});
+  var L={font:FONT,height:H?(NARROW?760:820):(NARROW?600:640),margin:{l:NARROW?46:62,r:10,t:30,b:30},hovermode:'x unified',showlegend:true,
+    legend:{orientation:'h',x:0,y:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
+    xaxis:{anchor:H?'y3':'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee',showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#999'},
+    yaxis:{domain:H?[0.52,1]:[0.36,1],title:{text:NARROW?'增长':'1 元的增长（起点 = 1）'},gridcolor:'#eee'},
+    yaxis2:{domain:H?[0.30,0.48]:[0,0.31],title:{text:'回撤'},tickformat:'.0%',gridcolor:'#eee',rangemode:'tozero'}};
+  if(H)L.yaxis3={domain:[0,0.26],title:{text:NARROW?'持仓':'持仓（% 资本）'},ticksuffix:'%',gridcolor:'#eee'};
+  Plotly.react(ID+'_fig',tr,L,CFG);
+  var t='<table class="bc-table"><thead><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th>'+(D.cash?'<th>夏普（超额现金）</th>':'')+'</tr></thead><tbody>';
+  D.books.forEach(function(b){var q=C.stats(D.dates,b.y,D.cash,i);
+    t+='<tr><td><span class="bc-sw" style="background:'+b.line.color+'"></span>'+b.name+'</td><td>'+pct(q.total)+'</td><td>'+pct(q.cagr)+'</td><td>'+(100*q.vol).toFixed(1)+'%</td><td>'+pct(q.max_dd)+'</td><td>'+(isNaN(q.calmar)?'—':q.calmar.toFixed(2))+'</td><td>'+pct(q.worst_month)+'</td>'+(D.cash?'<td>'+q.sharpe.toFixed(2)+'</td>':'')+'</tr>';});
+  document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';
+  document.getElementById(ID+'_from').textContent=x[0];
+  document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
+document.getElementById(ID+'_start').addEventListener('change',function(e){draw(e.target.value||D.dates[0]);});
+document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
+draw(D.dates[0]);})();
+"""
+
+_STYLE = """<style>
+.bc-ctl{margin:6px 0 4px;font-size:13.5px;line-height:2}.bc-ctl input{font-size:13.5px}
+.bc-ctl button{font-size:13px;margin:0 4px 0 0;padding:2px 8px;border:1px solid #c8c8c8;border-radius:4px;background:#fafafa}
+.bc-table{border-collapse:collapse;width:100%;font-size:13.5px}.bc-table th,.bc-table td{border-bottom:1px solid #e3e3e3;padding:5px 7px;text-align:right}
+.bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.bc-scroll{overflow-x:auto}.bc-cap{font-weight:600;margin:16px 0 4px}.bc-note{color:#5f5f5f;font-size:13px}
+</style>"""
+
+_FREQ_WORDS = {
+    "W-FRI": "每周最后一个交易日的值",
+    "D": "每个交易日的值",
+    "ME": "每月最后一个交易日的值",
+    "M": "每月最后一个交易日的值",
+}
+
+
+def book_chart(
+    returns,
+    specs: Mapping[str, BookSpec],
+    *,
+    kind: str = "returns",
+    holdings=None,
+    holdings_book: Optional[str] = None,
+    sleeves: Optional[Mapping[str, str]] = None,
+    marks: Sequence[Tuple[str, str]] = (),
+    presets: Optional[Sequence[Tuple[str, str]]] = None,
+    cash=None,
+    freq: Optional[str] = "W-FRI",
+    element_id: str = "bc1",
+    fig_label: str = "图 1",
+    table_label: str = "表 1",
+    caption: str = "",
+    include_style: bool = True,
+) -> str:
+    """The HTML fragment: start-date control, the three-panel figure and the table under it.
+
+    ``returns``: date x book, daily simple returns (``kind="returns"``) or levels
+    (``kind="growth"``); one :class:`BookSpec` per column. ``holdings``: date x ETF in % of
+    capital for ``holdings_book``; ``sleeves`` maps ETF to one of :data:`SLEEVES` (unknown:
+    other). ``marks``: (date, label) vertical lines. ``presets``: (button label, date); by
+    default 全程 and one button per mark. ``cash``: daily cash returns, adds Sharpe over cash.
+    Plotly.js is not included: put :func:`plotly_script` once in the page.
+    """
+    if not re.fullmatch(r"[A-Za-z][\w-]*", element_id):
+        raise ValueError("element_id must be a plain HTML id")
+    data = payload(
+        returns,
+        specs,
+        kind=kind,
+        holdings=holdings,
+        holdings_book=holdings_book,
+        sleeves=sleeves,
+        cash=cash,
+        freq=freq,
+    )
+    data["marks"] = [[str(d)[:10], label] for d, label in marks]
+    first, last = data["dates"][0], data["dates"][-1]
+    if presets is None:
+        presets = [("全程", first)] + [
+            (f"从 {str(d)[:10]} 起（{label.strip(' →←')}）", str(d)[:10])
+            for d, label in marks
+        ]
+    buttons = " ".join(
+        f'<button type="button" data-s="{_html.escape(str(d)[:10])}">{_html.escape(label)}</button>'
+        for label, d in presets
+    )
+    when = _FREQ_WORDS.get(data["freq"], f"按 {data['freq']} 取的值")
+    hold = ""
+    if holdings is not None:
+        hold = f"；下：{_html.escape(data['holdings']['book'])}的持仓，按类别叠加，黑线是总敞口（超过 100% 即加杠杆），悬停看最大的五只 ETF"
+    per_year = "约 52" if data["freq"] == "W-FRI" else "按点数和年数推算"
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
+        "</", "<\\/"
+    )
+    script = _DRAW_JS.replace("__DATA__", blob).replace("__ID__", element_id)
+    return f"""{_STYLE if include_style else ''}<div id="{element_id}" class="book-chart" {MARKER}>
+<p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
+<div class="bc-ctl">起点：<input type="date" id="{element_id}_start" value="{first}" min="{first}" max="{last}"> {buttons}
+<span class="bc-note">　三块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
+<div id="{element_id}_fig"></div>
+<p class="bc-note">上：每本账 1 元的增长（线性刻度）；中：从最高点跌下来多少{hold}。数据点是{when}；起点取所选日期之前的最后一个数据点。</p>
+<p class="bc-cap">{_html.escape(table_label)}　{_html.escape(fig_label)}里每本账的数字，从 <span id="{element_id}_from"></span> 到 {last}（跟着起点变）</p>
+<div class="bc-scroll" id="{element_id}_tab"></div>
+<p class="bc-note">由图上的点算（一年{per_year}个点），所以和按日算的数会略有出入。每年 = 年化复合收益；卡玛 = 每年收益除以最大回撤；最差月份按每月最后一个数据点算{'；夏普 = 每期比现金多赚的平均，年化后除以年化波动' if cash is not None else ''}。</p>
+<script>{_CORE_JS}{script}</script></div>"""
+
+
+def books_table(
+    specs: Mapping[str, BookSpec],
+    label: str = "表 1",
+    extra_columns: Sequence[str] = (),
+) -> str:
+    """The "每本账是什么" table: name, how it is built, what it holds, how it differs from the
+    main book, and any ``extra`` columns named in ``extra_columns``."""
+    head = ["账本", "怎么构建", "持有什么", "和主账的区别", *extra_columns]
+    rows = []
+    for spec in specs.values():
+        cells = [
+            spec.name + ("（主账）" if spec.main else ""),
+            spec.desc,
+            spec.holds,
+            spec.differs,
+        ]
+        cells += [spec.extra.get(c, "") for c in extra_columns]
+        swatch = (
+            f'<span class="bc-sw" style="background:{_html.escape(spec.color)}"></span>'
+        )
+        rows.append(
+            "<tr>"
+            + "".join(
+                f"<td>{swatch if j == 0 else ''}{_html.escape(c)}</td>"
+                for j, c in enumerate(cells)
+            )
+            + "</tr>"
+        )
+    th = "".join(f"<th>{_html.escape(h)}</th>" for h in head)
+    return (
+        f'<p class="bc-cap">{_html.escape(label)}　每本账是什么</p><div class="bc-scroll">'
+        f'<table class="bc-table bc-what"><thead><tr>{th}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+    )
+
+
+# --------------------------------------------------------------------------- the check
+
+_GROWTH_WORDS = re.compile(
+    r"增长|累计|growth|cumulative|1\s*元|equity curve|净值", re.IGNORECASE
+)
+_LABELS = re.compile(
+    r"""["']?(?:title|name|text)["']?\s*:\s*(?:\{\s*["']?text["']?\s*:\s*)?(["'])((?:(?!\1).){0,200})\1""",
+    re.DOTALL,
+)
+_UNI = re.compile(r"\\u([0-9a-fA-F]{4})")
+
+
+def _plotly_page(text: str) -> bool:
+    return (
+        "Plotly.newPlot" in text or "Plotly.react" in text or "plotly-graph-div" in text
+    )
+
+
+def growth_labels(text: str) -> List[str]:
+    """Axis titles and trace names on a page that read as a growth / cumulative-return chart."""
+    text = _UNI.sub(lambda m: chr(int(m.group(1), 16)), text)
+    return sorted(
+        {m.group(2) for m in _LABELS.finditer(text) if _GROWTH_WORDS.search(m.group(2))}
+    )
+
+
+def check_page(path: Path) -> Optional[str]:
+    """None if the page is fine, else why it is refused."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if MARKER_RE.search(text) or not _plotly_page(text):
+        return None
+    hits = growth_labels(text)
+    if not hits:
+        return None
+    return f"growth chart without knowledge.shared.book_chart ({', '.join(repr(h[:40]) for h in hits[:3])})"
+
+
+def check(paths: Iterable[str]) -> int:
+    bad = 0
+    for p in paths:
+        path = Path(p)
+        if path.suffix.lower() not in (".html", ".htm") or not path.exists():
+            continue
+        why = check_page(path)
+        if why:
+            bad += 1
+            print(
+                f"{p}: {why}. Draw it with book_chart (growth, drawdown, holdings, start date)."
+            )
+    return 1 if bad else 0
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m knowledge.shared.book_chart")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser(
+        "check", help="refuse pages with a growth chart that does not use book_chart"
+    )
+    c.add_argument("html", nargs="*")
+    args = parser.parse_args(argv)
+    return check(args.html)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
