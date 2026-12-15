@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>底仓拆成独立信号（训练期）</title>
-<!-- book_chart: stacked growth / drawdown / holdings figure built by hand (knowledge.shared.book_chart, PR #317, not on main) -->
+<!-- growth charts: knowledge.shared.book_chart (G139); the page is built by build_page.py from saved results -->
 <script>/*PLOTLY*/</script>
 <style>
 body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;max-width:1180px;margin:0 auto;padding:14px;color:#222;line-height:1.6}
@@ -19,7 +19,7 @@ th{background:#f4f4f4}.tw{overflow-x:auto}.tcap,.fcap{font-weight:bold;margin-to
 
 <div class="box toc"><b>目录</b><br>
 <a href="#s1">1. 结论</a><a href="#s2">2. 关键证据</a><a href="#s3">3. 怎么做的</a><a href="#s4">4. 十个信号（表 1、表 2）</a>
-<a href="#s5">5. 收益曲线（图 1）</a><a href="#s6">6. 相关与合并（图 2、表 3）</a><a href="#s7">7. 主成分与独立下注数（图 3–5、表 4）</a>
+<a href="#s5">5. 收益曲线（图 1a–1d）</a><a href="#s6">6. 相关与合并（图 2、表 3）</a><a href="#s7">7. 主成分与独立下注数（图 3–5、表 4）</a>
 <a href="#s8">8. 重建检验（表 5–8、图 6–8）</a><a href="#s9">9. 学到了什么、其他现象、下一步</a><a href="#s10">10. 对主管描述的更正（表 9）</a></div>
 
 <h2 id="s1">1. 结论</h2>
@@ -60,14 +60,9 @@ th{background:#f4f4f4}.tw{overflow-x:auto}.tcap,.fcap{font-weight:bold;margin-to
 {{T2}}
 <p class="note">覆盖类信号（TREND、STRESS、VOLT、DD）的收益是“作用单位”：加在 10% 波动的溢价上多出来的部分，它们自己的波动见“波动”一列。COMMOD 和 GOLD 从 2006-08 起才都有数据；CPER 2012 年才进入。</p>
 
-<h2 id="s5">5. 收益曲线（图 1）</h2>
-<div class="fcap">图 1　选一个信号或账本：超额收益累计（上）、回撤（中）、持仓（下）；可改起点</div>
-<div class="ctl">选择：<select id="sel"></select> 起点：<input type="date" id="start">
-持仓：<select id="hmode"><option value="etf">按基金</option><option value="class">按类别</option></select>
-<select id="hstack"><option value="stack">叠加</option><option value="line">分开</option></select></div>
-<div id="f1" class="plot" style="height:780px"></div>
-<div class="note">上图：超额收益（超过现金）的累计，1 = 起点，线性刻度，每日一个点；总是同时画 SPY 买入持有和 60/40（SPY 60% + IEF 40%，月末再平衡），选账本时另画它的两个重建。中图：同一条线距前高的回撤（每日）。下图：所选项目每个月末的目标仓位（占资金比例），覆盖信号画的是它在溢价之上加减的仓位；STRESS 只在警报期持仓（卖 LQD、HYG、EMB，买 IEF），DD 只按档位缩放，这两个没有月末仓位图。图例单击隐藏、双击只看一个。</div>
-<div class="tcap">图 1 附表　从所选起点算（随起点变化）</div><div class="tw" id="f1t"></div>
+<h2 id="s5">5. 收益曲线（图 1a–1d）</h2>
+<p>每张图：上为 1 元的增长（只算超过现金的部分），中为回撤，起点可改；两本账的图下方是月末目标持仓。</p>
+{{F1}}
 
 <h2 id="s6">6. 相关与合并</h2>
 {{F2}}
@@ -101,32 +96,4 @@ th{background:#f4f4f4}.tw{overflow-x:auto}.tcap,.fcap{font-weight:bold;margin-to
 {{T9}}
 <p class="note">代码：signals.py（信号、计划的重建、回归、主成分）、diagnose.py（事后诊断）、build_page.py（本页，只读保存的结果）。每次运行都记在 sandbox_log.jsonl。</p>
 
-<script>
-const D={{DATA}};
-const sel=document.getElementById('sel'),start=document.getElementById('start'),hm=document.getElementById('hmode'),hs=document.getElementById('hstack');
-const order=["recorded","candidate","EQ","TERM","TIPS","CREDIT","COMMOD","GOLD","TREND","STRESS","VOLT","DD","SPY","60/40"];
-order.forEach(k=>{const o=document.createElement('option');o.value=k;o.text=D.names[k];sel.add(o);});
-start.value=D.dates[0];start.min=D.dates[0];start.max=D.dates[D.dates.length-1];
-function curve(k,i0){const r=D.r[k];let g=1,pk=1,G=[],DD=[],X=[];for(let i=i0;i<r.length;i++){if(r[i]===null)continue;g*=1+r[i];pk=Math.max(pk,g);G.push(g);DD.push(g/pk-1);X.push(D.dates[i]);}return{X,G,DD};}
-function st(k,i0){const r=D.r[k].slice(i0).filter(x=>x!==null);const n=r.length;if(n<20)return null;const m=r.reduce((a,b)=>a+b,0)/n;const v=Math.sqrt(r.reduce((a,b)=>a+(b-m)*(b-m),0)/(n-1));let g=1,pk=1,dd=0;r.forEach(x=>{g*=1+x;pk=Math.max(pk,g);dd=Math.min(dd,g/pk-1);});return{ex:m*252,vol:v*Math.sqrt(252),sr:m/v*Math.sqrt(252),dd:dd,cal:dd<0?m*252/-dd:null};}
-function p(x){return x===null?'—':(100*x).toFixed(1)+'%';}
-function draw(){const k=sel.value;let i0=D.dates.findIndex(d=>d>=start.value);if(i0<0)i0=0;
- const keys=[k];if(k==='recorded'||k==='candidate'){keys.push(k+'|plan',k+'|supported');}if(k!=='SPY')keys.push('SPY');if(k!=='60/40')keys.push('60/40');
- const tr=[];keys.forEach((q,j)=>{const c=curve(q,i0);const col=D.colors[q.split('|')[0]]||'#888';const dash=q.includes('|plan')?'dot':(q.includes('|supported')?'dash':'solid');
-  const w=j===0?2.2:1.2;tr.push({x:c.X,y:c.G,name:D.names[q],line:{color:(q==='SPY'||q==='60/40')?D.colors[q]:col,dash:dash,width:w},xaxis:'x',yaxis:'y',legendgroup:q,hovertemplate:'%{x}<br>%{y:.3f}<extra>'+D.names[q]+'</extra>'});
-  tr.push({x:c.X,y:c.DD,name:D.names[q],showlegend:false,line:{color:(q==='SPY'||q==='60/40')?D.colors[q]:col,dash:dash,width:w},xaxis:'x',yaxis:'y2',legendgroup:q,hovertemplate:'%{x}<br>%{y:.1%}<extra></extra>'});});
- const h=D.hold[k];if(h){const s0=start.value;let cols=h.cols,W=h.w.map(r=>r.slice());
-  if(hm.value==='class'){const cl=[...new Set(h.cols.map(t=>D.klass[t]))];W=W.map(r=>cl.map(c=>r.reduce((a,v,j)=>a+(D.klass[h.cols[j]]===c?v:0),0)));cols=cl;}
-  cols.forEach((t,j)=>{const X=[],Y=[];h.dates.forEach((d,i)=>{if(d>=s0||i===h.dates.length-1){X.push(d);Y.push(W[i][j]);}});
-   const o={x:X,y:Y,name:(hm.value==='class'?t:(D.tick[t]||t)),line:{shape:'hv',width:1},xaxis:'x',yaxis:'y3',legendgroup:'h'+t,hovertemplate:'%{x}<br>%{y:.3f}<extra>'+(D.tick[t]||t)+'</extra>'};
-   if(hs.value==='stack'){o.stackgroup='one';}tr.push(o);});}
- const L={height:780,template:'plotly_white',margin:{l:70,r:20,t:20,b:40},hovermode:'x unified',legend:{orientation:'h',y:-0.08},
-  xaxis:{anchor:'y3',rangeslider:{visible:false}},yaxis:{domain:[0.55,1],title:'超额收益累计（1=起点）'},yaxis2:{domain:[0.33,0.52],title:'回撤',tickformat:'.0%'},
-  yaxis3:{domain:[0,0.3],title:'月末目标仓位'}};
- Plotly.react('f1',tr,L,{responsive:true});
- let t='<table><thead><tr><th>线</th><th>每年超额</th><th>波动</th><th>夏普</th><th>最深回撤</th><th>Calmar</th></tr></thead><tbody>';
- keys.forEach(q=>{const s=st(q,i0);if(s)t+='<tr><td>'+D.names[q]+'</td><td>'+p(s.ex)+'</td><td>'+p(s.vol)+'</td><td>'+s.sr.toFixed(2)+'</td><td>'+p(s.dd)+'</td><td>'+(s.cal===null?'—':s.cal.toFixed(2))+'</td></tr>';});
- document.getElementById('f1t').innerHTML=t+'</tbody></table><div class="note">起点 '+D.dates[i0]+'，到 2021-12-31，按每日收益算。</div>';}
-[sel,start,hm,hs].forEach(e=>e.addEventListener('change',draw));draw();
-</script>
 </body></html>

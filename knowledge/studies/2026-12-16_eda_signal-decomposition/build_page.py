@@ -13,7 +13,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs
-from plotly.subplots import make_subplots
+
+from knowledge.shared.book_chart import BookSpec, book_chart, etf_labels
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
@@ -29,25 +30,8 @@ PREMIA = {
 OVER = ["TREND", "STRESS", "VOLT", "DD"]
 ORDER = [*PREMIA, *OVER]
 TICK = {
-    "SPY": "SPY 标普500",
-    "IWM": "IWM 美国小盘股",
-    "EFA": "EFA 发达市场股票",
-    "EEM": "EEM 新兴市场股票",
-    "EWJ": "EWJ 日本股票",
-    "SHY": "SHY 1-3年美债",
-    "IEF": "IEF 7-10年美债",
-    "TLT": "TLT 20年以上美债",
-    "TIP": "TIP 通胀保值国债",
-    "LQD": "LQD 投资级公司债",
-    "HYG": "HYG 高收益债",
-    "EMB": "EMB 新兴市场美元债",
-    "GLD": "GLD 黄金",
-    "SLV": "SLV 白银",
-    "USO": "USO 原油",
-    "CPER": "CPER 铜",
-    "DBA": "DBA 农产品",
-    "GSG": "GSG 综合商品",
-}
+    t: f"{t} {v['label']}" for t, v in etf_labels().items()
+}  # Chinese names from knowledge/shared/etf_labels.yaml
 CN = {
     "EQ": "股票风险溢价（SPY、IWM、EFA、EEM、EWJ）",
     "TERM": "期限溢价（美国国债 SHY、IEF、TLT）",
@@ -65,14 +49,6 @@ CN = {
     "60/40": "60/40（SPY 60% + IEF 40%）",
 }
 SHORT = {"recorded": "已记录底仓", "candidate": "候选"}
-CLASS = {
-    "股票": PREMIA["EQ"],
-    "国债": PREMIA["TERM"],
-    "通胀保值": PREMIA["TIPS"],
-    "信用": PREMIA["CREDIT"],
-    "商品（原油、铜、农产品、综合）": PREMIA["COMMOD"],
-    "贵金属（黄金、白银）": PREMIA["GOLD"],
-}
 COLORS = {
     "EQ": "#1f77b4",
     "TERM": "#2ca02c",
@@ -143,70 +119,114 @@ def main() -> None:
     pca = dec["pca"]
     w0, w1 = dec["window"]
 
-    # ---------------------------------------------------------------- holdings per series, month-end, by ETF
-    def piv(what):
-        x = pos[pos["what"] == what].pivot(
-            index="date", columns="ticker", values="value"
-        )
-        return x
-
-    hold = {}
-    for n, ts in PREMIA.items():
-        hold[n] = c[n] * piv(n).reindex(columns=ts).fillna(0.0)
-    tr, vo = [], []
-    for n, ts in PREMIA.items():
-        u, g = piv(n).reindex(columns=ts).fillna(0.0), piv(f"{n}|gate").reindex(
-            columns=ts
-        ).fillna(0.0)
-        tr.append(-c[n] / 6 * u * (1 - g.reindex(u.index).fillna(0.0)))
-        m = piv(f"{n}|m")["m"]
-        vo.append(c[n] / 6 * u.reindex(m.index).mul(m - 1, axis=0))
-    hold["TREND"] = pd.concat(tr, axis=1).fillna(0.0)
-    hold["VOLT"] = pd.concat(vo, axis=1).fillna(0.0)
-    for b in ("recorded", "candidate"):
-        hold[b] = bw.loc[b]
-    first = pd.Timestamp(w0)
-    for k in hold:
-        h = hold[k]
-        h = h[h.index >= first - pd.Timedelta(days=31)]
-        hold[k] = h.loc[:, (h.abs() > 1e-9).any()].round(4)
-
-    # ---------------------------------------------------------------- data for the stacked figure (JS)
-    series = {k: f[k] for k in ORDER}
-    for b in ("recorded", "candidate"):
-        series[b] = f[b]
-        series[f"{b}|plan"] = f[f"{b}_rebuilt"]
-        series[f"{b}|supported"] = sup[f"{b}_supported"].reindex(f.index)
-    series["SPY"], series["60/40"] = f["SPY"], f["60/40"]
-    data = {
-        "dates": [d.strftime("%Y-%m-%d") for d in f.index],
-        "r": {
-            k: [
-                None if not np.isfinite(v) else round(float(v), 7)
-                for v in s.reindex(f.index).to_numpy()
-            ]
-            for k, s in series.items()
-        },
-        "hold": {
-            k: {
-                "dates": [d.strftime("%Y-%m-%d") for d in h.index],
-                "cols": list(h.columns),
-                "w": h.to_numpy().round(4).tolist(),
-            }
-            for k, h in hold.items()
-        },
-        "names": {
-            **CN,
-            **{f"{b}|plan": f"{SHORT[b]}的计划重建（失败）" for b in ("recorded", "candidate")},
-            **{
-                f"{b}|supported": f"{SHORT[b]}的诊断重建（溢价＋趋势）"
-                for b in ("recorded", "candidate")
-            },
-        },
-        "colors": COLORS,
-        "tick": TICK,
-        "klass": {t: k for k, ts in CLASS.items() for t in ts},
+    # ---------------------------------------------------------------- figure 1: growth charts (knowledge.shared.book_chart, G139)
+    ref = {
+        "SPY": BookSpec(
+            "标普500 买入持有", "SPY 买入持有，不调波动", "#8c8c8c", dash="dash", holds="SPY"
+        ),
+        "60/40": BookSpec(
+            "60/40 股债", "SPY 60%、IEF 40%，月末再平衡", "#555555", dash="dot", holds="SPY、IEF"
+        ),
     }
+    book_spec = {
+        "recorded": BookSpec(
+            "已记录底仓（风险平价＋趋势）",
+            "rp_trend_book_v1：18 只 ETF 分五组，组内波动倒数、组间等风险，趋势减仓，回撤分级",
+            "#000000",
+            main=True,
+            holds="18 只 ETF",
+            differs="主账",
+        ),
+        "candidate": BookSpec(
+            "股票加重的风险平价（G137 候选）",
+            "G137 候选：其余按配置器×3.66，股票 1/σ，趋势减仓、25% 单只和 1.5 倍总仓位上限在分数之后，VIX 深度倒挂线，回撤分级",
+            "#d62728",
+            main=True,
+            holds="18 只 ETF",
+            differs="主账",
+        ),
+    }
+    rebuilds = {
+        "plan": (
+            "计划的重建（未通过）",
+            "十个信号乘账本规则算出的常数再相加（含波动率择时，压力切换作用在全部信用上）",
+            "#1f77b4",
+            "dot",
+        ),
+        "supported": ("诊断后的重建（溢价＋趋势）", "事后：六个溢价＋趋势减仓，按账本自己的平均仓位", "#2ca02c", "dash"),
+    }
+
+    def book_fig(b: str, eid: str, label: str, first: bool) -> str:
+        sup_name = rebuilds["supported"][0] + ("＋压力切换" if b == "candidate" else "")
+        specs = {
+            b: book_spec[b],
+            "plan": BookSpec(
+                rebuilds["plan"][0],
+                rebuilds["plan"][1],
+                rebuilds["plan"][2],
+                dash="dot",
+                differs="重建，不是账本",
+            ),
+            "supported": BookSpec(
+                sup_name,
+                rebuilds["supported"][1],
+                rebuilds["supported"][2],
+                dash="dash",
+                differs="重建，不是账本（事后）",
+            ),
+            **ref,
+        }
+        rets = pd.DataFrame(
+            {
+                b: f[b],
+                "plan": f[f"{b}_rebuilt"],
+                "supported": sup[f"{b}_supported"].reindex(f.index),
+                "SPY": f["SPY"],
+                "60/40": f["60/40"],
+            }
+        )
+        return book_chart(
+            rets,
+            specs,
+            holdings=bw.loc[b] * 100.0,
+            holdings_book=b,
+            element_id=eid,
+            fig_label=label,
+            table_label=f"{label} 附表",
+            include_style=first,
+            caption=f"{book_spec[b].name}和它的两个重建：超过现金的收益，每日；" "下方持仓是月末目标（% 资本），次日开盘成交",
+        )
+
+    sig_spec = {
+        k: BookSpec(
+            CN[k], ("收益来源，调到每年10%波动" if k in PREMIA else "风险覆盖，作用在10%波动的溢价上"), COLORS[k]
+        )
+        for k in ORDER
+    }
+    f1 = (
+        book_fig("recorded", "bc1a", "图 1a", True)
+        + book_fig("candidate", "bc1b", "图 1b", False)
+        + book_chart(
+            pd.DataFrame(
+                {**{k: f[k] for k in PREMIA}, "SPY": f["SPY"], "60/40": f["60/40"]}
+            ),
+            {**{k: sig_spec[k] for k in PREMIA}, **ref},
+            element_id="bc1c",
+            fig_label="图 1c",
+            table_label="图 1c 附表",
+            include_style=False,
+            caption="六个收益来源（溢价）：超过现金的收益，每个调到训练期每年10%波动；纯收益流，不画持仓",
+        )
+        + book_chart(
+            pd.DataFrame({k: f[k] for k in OVER}),
+            {k: sig_spec[k] for k in OVER},
+            element_id="bc1d",
+            fig_label="图 1d",
+            table_label="图 1d 附表",
+            include_style=False,
+            caption="四个风险覆盖：“加上这条规则”减“不加”的日收益，作用在10%波动的溢价上；纯收益流，不画持仓",
+        )
+    )
 
     # ---------------------------------------------------------------- tables
     thesis = {
@@ -443,7 +463,7 @@ def main() -> None:
             go.Scatter(
                 x=[f"PC{i + 1}" for i in range(10)],
                 y=pca["cumulative"],
-                name="累计（计划写法）",
+                name="前 n 个合计（计划写法）",
                 mode="lines+markers",
             ),
         ]
@@ -490,33 +510,10 @@ def main() -> None:
         height=360, yaxis=dict(title="账本日收益被前 n 个主成分解释的 R²", range=[0, 1])
     )
 
-    f5 = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, row_heights=[0.7, 0.3], vertical_spacing=0.04
-    )
+    f5 = go.Figure()
     vis = []
     for b in ("recorded", "candidate"):
         y = f[b].dropna()
-        for nm, s_, dash in (
-            (CN[b], y, None),
-            ("计划的重建（失败）", f[f"{b}_rebuilt"].reindex(y.index), "dot"),
-            (
-                "诊断后的重建：溢价＋趋势" + ("＋压力切换" if b == "candidate" else ""),
-                sup[f"{b}_supported"].reindex(y.index),
-                "dash",
-            ),
-        ):
-            f5.add_trace(
-                go.Scatter(
-                    x=y.index,
-                    y=(1 + s_).cumprod(),
-                    name=nm,
-                    line=dict(dash=dash),
-                    legendgroup=b,
-                ),
-                1,
-                1,
-            )
-            vis.append(b)
         for nm, s_ in (
             ("每日差：账本 − 计划重建", y - f[f"{b}_rebuilt"].reindex(y.index)),
             ("每日差：账本 − 诊断重建", y - sup[f"{b}_supported"].reindex(y.index)),
@@ -529,21 +526,20 @@ def main() -> None:
                     mode="lines",
                     line=dict(width=0.7),
                     legendgroup=b,
-                ),
-                2,
-                1,
+                )
             )
             vis.append(b)
     for i, tr_ in enumerate(f5.data):
         tr_.visible = vis[i] == "recorded"
     f5.update_layout(
-        height=620,
+        height=380,
+        yaxis=dict(title="日收益差", tickformat=".2%"),
         updatemenus=[
             dict(
                 type="buttons",
                 direction="right",
                 x=0,
-                y=1.1,
+                y=1.15,
                 buttons=[
                     dict(
                         label=SHORT[b],
@@ -555,8 +551,6 @@ def main() -> None:
             )
         ],
     )
-    f5.update_yaxes(title_text="超额收益累计（1=起点，线性）", row=1, col=1)
-    f5.update_yaxes(title_text="日收益差", tickformat=".2%", row=2, col=1)
     f6 = go.Figure(
         [
             go.Bar(
@@ -733,10 +727,12 @@ def main() -> None:
         "F3": fig_div(f3, "f3", "图 3　主成分：每个方向解释多少方差（两种写法）"),
         "F4": fig_div(f4, "f4", "图 4　前五个主成分的载荷（计划写法）"),
         "F4B": fig_div(pcr, "f4b", "图 5　两本账能被前 n 个主成分解释多少"),
-        "F5": fig_div(f5, "f6", "图 6　重建检验：账本、计划的重建、诊断后的重建（上）和每日差（下）"),
+        "F5": fig_div(
+            f5, "f6", "图 6　重建检验：每天账本减重建的差（按钮切换两本账）", "两本账和两个重建的增长、回撤和持仓见图 1a、图 1b。"
+        ),
         "F6": fig_div(f6, "f7", "图 7　诊断：候选每加一层限额，信号能解释的部分"),
         "F7": fig_div(f7, "f8", "图 8　趋势减仓拆成两部分：静态少持 与 择时"),
-        "DATA": json.dumps(data, ensure_ascii=False, separators=(",", ":")),
+        "F1": f1,
         "WE": worked_example(pos, c),
     }
     html = tmpl
