@@ -298,8 +298,8 @@ AQR's terms forbid redistribution: its files and values stay in the git-ignored 
 
 Daily flow features from the CME 1-minute bars (G135): `python -m alpha_research.quant_data.futures.flow_features build`
 writes `features/futures/flow_daily/cme/1d`, then `python -m alpha_research.quant_data.verify_futures_flow`. Read it with
-`flow_features.read_table` (refuses ZQ, SR3, SDA). Row *t* is complete at 17:00 New York, after the cash close; no study
-reads it before the owner's sign-off. Report: `docs/data/history/2026-12-14_cme_daily_flow_verification.md`.
+`flow_features.read_table` (refuses ZQ, SR3, SDA). Row *t* is complete at 17:00 New York, after the cash close. Signed off WARN
+2026-12-14 (DX139) for 12 roots; ZQ, SR3, SDA not. Report: `docs/data/history/2026-12-14_cme_daily_flow_verification.md`.
 
 ## Project Management (Notion) (MANDATORY)
 
