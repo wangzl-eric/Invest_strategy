@@ -503,11 +503,16 @@ def books_table(
 
 # --------------------------------------------------------------------------- the check
 
+#: Words of a growth or cumulative-return axis or line. English counts only as phrases, so an
+#: event label such as "growth scare" does not; "占净值" (a share of capital) does not either.
 _GROWTH_WORDS = re.compile(
-    r"增长|累计|growth|cumulative|1\s*元|equity curve|净值", re.IGNORECASE
+    r"增长|累计|(?<!占)净值|1\s*元|growth of|cumulative|equity curve|wealth",
+    re.IGNORECASE,
 )
+#: Chart titles, axis titles and trace names (``title: "..."``, ``title: {text: "..."}``,
+#: ``name: "..."``), in JSON or plain JS. Annotations and hover text are not read.
 _LABELS = re.compile(
-    r"""["']?(?:title|name|text)["']?\s*:\s*(?:\{\s*["']?text["']?\s*:\s*)?(["'])((?:(?!\1).){0,200})\1""",
+    r"""["']?(?:title|name)["']?\s*:\s*(?:\{\s*["']?text["']?\s*:\s*)?(["'])((?:(?!\1).){0,200})\1""",
     re.DOTALL,
 )
 _UNI = re.compile(r"\\u([0-9a-fA-F]{4})")

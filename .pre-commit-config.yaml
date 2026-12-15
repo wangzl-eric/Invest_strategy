@@ -90,3 +90,12 @@ repos:
         entry: scripts/research_pack_precommit.sh
         language: system
         files: (^|/)(notebook\.ipynb|report(\.v\d+)?\.md|failtest\.(md|json)|signal\.yaml|condition\.yaml|manifest\.yaml)$
+
+      # G139 (2026-12-15): a page with a growth / cumulative-return chart draws it with
+      # knowledge.shared.book_chart (growth, drawdown, holdings, start date). Only pages a
+      # commit adds or changes are checked; older pages nobody touches are not.
+      - id: check-book-chart
+        name: growth charts use the shared book chart (G139)
+        entry: env PYTHONPATH=. python3 -m knowledge.shared.book_chart check
+        language: system
+        files: ^(knowledge/studies|docs)/.*\.html?$
