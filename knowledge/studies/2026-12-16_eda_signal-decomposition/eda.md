@@ -1,4 +1,4 @@
-# EDA: the base book split into independent signals, and whether they rebuild it (training years only)
+# EDA — IDEA-096 the base book split into independent signals, and whether they rebuild it (training years only)
 
 <!-- 2026-12-16: created by researcher session spare-4 (lead goal G141). Plan: eda_plan.md, committed and pushed first
 (405a6601). Owner page in Chinese: signals.html. Nothing after 2021-12-31 was read. -->
