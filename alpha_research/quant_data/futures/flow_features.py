@@ -73,7 +73,8 @@ sha256 per file, and one tracker event)::
 
     python -m alpha_research.quant_data.futures.flow_features build [--roots ES,ZN]
 
-Not signed off: no study may read the table before the owner's sign-off in the data tracker.
+Signed off WARN by the owner on 2026-12-14 (DX139) for the 12 roots outside :data:`THIN_ROOTS`;
+ZQ, SR3 and SDA are not signed off.
 """
 
 from __future__ import annotations
