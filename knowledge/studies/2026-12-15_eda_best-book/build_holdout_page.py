@@ -98,11 +98,12 @@ blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;m
 <div class="concl"><p><b>[[HEADLINE]]</b></p><ul>[[CONCL]]</ul></div>
 
 <h2>1. 一张图：样本内和样本外</h2>
-<p class="cap">图 1　每本账 1 元的增长，2005-09 到 2025-09，都按训练期定好的倍数调到每年 10% 波动（线性刻度；竖线 = 2022-01-01，右边是没看过的年份）</p>
+<p class="cap">图 1　三格共用一条时间轴（缩放和悬停一起动），2005-09 到 2025-09：① 每本账 1 元的增长，按训练期定好的倍数调到每年 10% 波动；② 每本账从所选起点以来离最高点的回撤；③ 候选的持仓，真实仓位，按类别占本金 %（周末值）。线性刻度；竖线 = 2022-01-01，右边是没看过的年份。起点可以调，三格和表 1b 一起变。</p>
 <div class="ctl" style="margin:6px 0 4px;font-size:13.5px">起点：<input type="date" id="f1start" value="2005-09-01" min="2005-09-01" max="2025-09-30" style="font-size:13.5px">
  <button type="button" data-s="2005-09-01">全程</button> <button type="button" data-s="2022-01-01">从 2022 年初起（只看样本外）</button> <button type="button" data-s="2020-01-01">从 2020 年初起</button>
  <span style="color:#5f5f5f">　每条线从所选起点重新记为 1 元；数据是周末值，起点取所选日期之前最后一个周末。</span></div>
-<div id="f1" style="height:520px"></div>
+<div id="f1"></div>
+<ul>[[PANELS]]</ul>
 <p class="cap">表 1b　从所选起点 <b id="f1from"></b> 到 2025-09-30（随上面的起点变化；含现金收益，不扣现金；10% 波动的倍数在 2021 年以前定死；由周末值算，所以和按日算的表 1 略有出入）</p>
 <div id="f1tab"></div>
 <p class="cap">表 1　图 1 每条线的数字（10% 波动，倍数在 2021 年以前定死；净成本）</p>[[T1]]
@@ -136,35 +137,108 @@ const D=/*DATA*/null;
 const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size:12.5,color:'#191919'},NARROW=innerWidth<700;
 const CFG={responsive:true,displayModeBar:NARROW?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 function f1from(s){let i=0;for(let j=0;j<D.dates.length;j++){if(D.dates[j]<s)i=j;else break;}return D.dates[i]<s||i===0?i:0;}
+const H=D.hold,DASH={color:'#d6455d',dash:'dash',width:1.6};
 function f1draw(s){const i=f1from(s),x=D.dates.slice(i),yrs=(new Date(x[x.length-1])-new Date(x[0]))/(365.25*864e5);
- const tr=D.curves.map(c=>({x:x,y:c.y.slice(i).map(v=>v/c.y[i]),name:c.name,mode:'lines',line:c.line,hovertemplate:'%{y:.3f}'}));
+ const top=D.curves.map(c=>c.y.slice(i).map(v=>v/c.y[i])),tr=[];
+ D.curves.forEach((c,k)=>tr.push({x:x,y:top[k],name:c.name,legendgroup:'b'+k,mode:'lines',line:c.line,hovertemplate:'%{y:.3f}',yaxis:'y'}));
+ D.curves.forEach((c,k)=>{let pk=-1;const dd=top[k].map(v=>{pk=Math.max(pk,v);return +(100*(v/pk-1)).toFixed(2);});
+  const t={x:x,y:dd,name:c.name+'（回撤）',legendgroup:'b'+k,showlegend:false,mode:'lines',line:{color:c.line.color,width:Math.min(c.line.width,1.8)},yaxis:'y2'};
+  if(c.dd)t.hovertemplate='%{y:.1f}%';else t.hoverinfo='skip';tr.push(t);});
+ H.sleeves.forEach(h=>tr.push({x:x,y:h.y.slice(i),name:h.name,legendgroup:'h',mode:'lines',stackgroup:'h',line:{width:.5,color:h.color},fillcolor:h.color,hoverinfo:'skip',yaxis:'y3'}));
+ tr.push({x:x,y:H.gross.slice(i),name:'风险资产合计（在场的钱）',legendgroup:'h',mode:'lines',line:{color:'#111',width:1.2},text:H.text.slice(i),hovertemplate:'%{text}',yaxis:'y3'});
  Plotly.react('f1',tr,f1layout(x[0]),CFG);
  document.getElementById('f1from').textContent=x[0];
  const pct=v=>(v>=0?'+':'')+(100*v).toFixed(1)+'%';
  let h='<table><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动（周）</th><th>最深跌</th></tr>';
- tr.forEach(t=>{const y=t.y,n=y.length;let pk=y[0],dd=0;const r=[];for(let j=1;j<n;j++){r.push(Math.log(y[j]/y[j-1]));pk=Math.max(pk,y[j]);dd=Math.min(dd,y[j]/pk-1);}
+ D.curves.forEach((c,k)=>{const y=top[k],n=y.length;let pk=y[0],dd=0;const r=[];for(let j=1;j<n;j++){r.push(Math.log(y[j]/y[j-1]));pk=Math.max(pk,y[j]);dd=Math.min(dd,y[j]/pk-1);}
   const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)*(b-m),0)/(r.length-1))*Math.sqrt(52);
-  h+='<tr><td>'+t.name+'</td><td>'+pct(y[n-1]-1)+'</td><td>'+pct(Math.pow(y[n-1],1/yrs)-1)+'</td><td>'+(100*sd).toFixed(1)+'%</td><td>'+pct(dd)+'</td></tr>';});
- document.getElementById('f1tab').innerHTML=h+'</table>';}
-function f1layout(x0){return {font:FONT,margin:{l:58,r:14,t:24,b:40},legend:{orientation:'h',y:NARROW?-.5:-.14},hovermode:'x unified',
-  xaxis:{hoverformat:'%Y-%m-%d',gridcolor:'#eee'},yaxis:{title:{text:'1 元的增长（线性，从起点记为 1）'},gridcolor:'#eee'},
-  shapes:x0<'2022-01-01'?[{type:'line',x0:'2022-01-01',x1:'2022-01-01',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.6}}]:[],
-  annotations:x0<'2022-01-01'?[{x:'2022-01-01',yref:'paper',y:1.03,text:'样本外 →',showarrow:false,xanchor:'left',font:{color:'#d6455d'}},
-               {x:'2022-01-01',yref:'paper',y:1.03,text:'← 样本内（看过）',showarrow:false,xanchor:'right',font:{color:'#5f5f5f'}}]:
-               [{x:x0,yref:'paper',y:1.03,text:x0>='2021-12-25'?'全部是样本外（没看过的年份）':'',showarrow:false,xanchor:'left',font:{color:'#d6455d'}}]};}
+  h+='<tr'+(k===0?' class="main"':'')+'><td>'+c.name+'</td><td>'+pct(y[n-1]-1)+'</td><td>'+pct(Math.pow(y[n-1],1/yrs)-1)+'</td><td>'+(100*sd).toFixed(1)+'%</td><td>'+pct(dd)+'</td></tr>';});
+ document.getElementById('f1tab').innerHTML='<div class="wrap">'+h+'</table></div>';}
+function f1layout(x0){const cut=x0<'2022-01-01';
+ const title=(y,t)=>({xref:'paper',x:0,yref:'paper',y:y,text:t,showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:12.5,color:'#333'}});
+ const ann=[title(1.0,'① 1 元的增长（10% 波动，起点记为 1）'),title(0.525,'② 从起点以来离最高点的回撤（%）'),title(0.265,'③ 候选的持仓，真实仓位（占本金 %；点线 = 全部本金，高出的是借来的）')];
+ if(x0<'2021-12-25'){ann.push({x:'2022-01-01',yref:'paper',y:1.035,text:'样本外 →',showarrow:false,xanchor:'left',yanchor:'bottom',font:{color:'#d6455d'}},
+                  {x:'2022-01-01',yref:'paper',y:1.035,text:'← 样本内（看过）',showarrow:false,xanchor:'right',yanchor:'bottom',font:{color:'#5f5f5f'}});}
+ else if(x0>='2021-12-25'){ann.push({x:x0,yref:'paper',y:1.035,text:'全部是样本外（没看过的年份）',showarrow:false,xanchor:'left',yanchor:'bottom',font:{color:'#d6455d'}});}
+ const shapes=[{type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#111',dash:'dot',width:1}}];
+ if(cut)shapes.push({type:'line',x0:'2022-01-01',x1:'2022-01-01',yref:'paper',y0:0,y1:1.03,line:DASH});
+ return {font:FONT,height:NARROW?1180:980,margin:{l:58,r:14,t:46,b:30},hovermode:'x unified',
+  legend:{orientation:'h',x:0,y:-0.04,yanchor:'top',traceorder:'normal',font:{size:NARROW?11:12}},
+  xaxis:{hoverformat:'%Y-%m-%d',gridcolor:'#eee',anchor:'y3',range:[x0,D.dates[D.dates.length-1]]},
+  yaxis:{domain:[0.565,1],title:{text:'1 元'},gridcolor:'#eee'},
+  yaxis2:{domain:[0.31,0.52],title:{text:'回撤 %'},gridcolor:'#eee',zerolinecolor:'#888'},
+  yaxis3:{domain:[0,0.255],title:{text:'占本金 %'},gridcolor:'#eee',rangemode:'tozero'},
+  shapes:shapes,annotations:ann};}
 document.getElementById('f1start').addEventListener('change',e=>f1draw(e.target.value||'2005-09-01'));
 document.querySelectorAll('.ctl button').forEach(b=>b.addEventListener('click',()=>{document.getElementById('f1start').value=b.dataset.s;f1draw(b.dataset.s);}));
-Plotly.newPlot('f1',D.curves.map(c=>({x:D.dates,y:c.y,name:c.name,mode:'lines',line:c.line,hovertemplate:'%{y:.2f}'})),
- {font:FONT,margin:{l:58,r:14,t:24,b:40},legend:{orientation:'h',y:NARROW?-.5:-.14},hovermode:'x unified',
-  xaxis:{hoverformat:'%Y-%m-%d',gridcolor:'#eee'},yaxis:{title:{text:'1 元的增长（线性）'},gridcolor:'#eee'},
-  shapes:[{type:'line',x0:'2022-01-01',x1:'2022-01-01',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.6}}],
-  annotations:[{x:'2022-01-01',yref:'paper',y:1.03,text:'样本外 →',showarrow:false,xanchor:'left',font:{color:'#d6455d'}},
-               {x:'2022-01-01',yref:'paper',y:1.03,text:'← 样本内（看过）',showarrow:false,xanchor:'right',font:{color:'#5f5f5f'}}]},CFG);
 f1draw('2005-09-01');
 </script>
 </body>
 </html>
 """
+
+
+HOLD = {
+    "equity": ("股票", "#2a78d6"),
+    "rates": ("国债", "#9aa4af"),
+    "inflation": ("通胀债", "#8a63d2"),
+    "credit": ("信用债", "#1baf7a"),
+    "commodity": ("商品", "#eda100"),
+}
+
+
+def holdings(
+    weekly: pd.DatetimeIndex, f: pd.DataFrame, k: dict, curves: list
+) -> tuple[dict, str]:
+    """Panel 3 from the re-read positions, and one sentence per panel with a real number."""
+    w = pd.read_csv(OUT / "holdout_weights.csv.gz", index_col=0, parse_dates=True)
+    sl = json.loads((OUT / "holdout_sleeves.json").read_text())
+    if w.index.max() > pd.Timestamp("2025-09-30"):
+        raise SystemExit("a position after 2025-09-30")
+    w = w.reindex(weekly).ffill().fillna(0.0)
+    risky = [t for ts in sl["sleeves"].values() for t in ts]
+    by = pd.DataFrame({g: 100 * w[ts].sum(axis=1) for g, ts in sl["sleeves"].items()})
+    gross = 100 * w[risky].sum(axis=1)
+    by["cash"] = (100 - gross).clip(lower=0)
+    text = []
+    for d in weekly:
+        top = w.loc[d, risky].sort_values(ascending=False).head(5)
+        g = gross.at[d]
+        parts = " · ".join(f"{HOLD[s][0]} {by.at[d, s]:.0f}%" for s in HOLD)
+        lead = f"在场 {g:.0f}%" + (
+            f"（借 {g - 100:.0f}%）" if g > 100.5 else f"，现金 {100 - g:.0f}%"
+        )
+        text.append(
+            f"{lead}<br>{parts}<br>最大五只："
+            + "，".join(f"{t} {100 * v:.0f}%" for t, v in top.items() if v > 0.0005)
+        )
+    sleeves = [
+        {"name": HOLD[s][0], "color": HOLD[s][1], "y": [round(v, 1) for v in by[s]]}
+        for s in HOLD
+    ]
+    sleeves.append(
+        {"name": "现金", "color": "#dcdcdc", "y": [round(v, 1) for v in by["cash"]]}
+    )
+    hold = {"sleeves": sleeves, "gross": [round(v, 1) for v in gross], "text": text}
+
+    # the sentences: from 2022 on, as the page draws it (rebased at the last weekly point before 2022-01-01)
+    i = int((weekly < pd.Timestamp("2022-01-01")).sum()) - 1
+    base = weekly[i]
+    y = {c["name"]: pd.Series(c["y"], index=weekly).iloc[i:] for c in curves}
+    y = {n_: v / v.iloc[0] for n_, v in y.items()}
+    cand, mix = y[NAME["candidate"]], y[NAME["60/40"]]
+    dd_c, dd_m = cand / cand.cummax() - 1, mix / mix.cummax() - 1
+    low = dd_c.idxmin()
+    peak = cand.loc[:low].idxmax()
+    st = (
+        lambda d: f"股票 {by.at[d, 'equity']:.0f}%、商品 {by.at[d, 'commodity']:.0f}%、信用债 {by.at[d, 'credit']:.0f}%，在场 {gross.at[d]:.0f}%"
+    )  # noqa: E731
+    panels = [
+        f"① 看起点放在 2022 年初（{base.date()}，按“从 2022 年初起”）时各条线的终点：候选 1 元到 2025-09 是 {cand.iloc[-1]:.2f}，60/40 {mix.iloc[-1]:.2f}，SPY {y[NAME['SPY']].iloc[-1]:.2f}（都按 10% 波动）。",
+        f"② 看 2022 年以后最深的谷：候选在 {low.date()} 离 {peak.date()} 的高点 {100 * dd_c.min():.1f}%，60/40 最深 {100 * dd_m.min():.1f}%（{dd_m.idxmin().date()}）。这是 10% 波动下的周末值；真实仓位、按日算的最深跌是 −9.6%，见第 6 节。",
+        f"③ 看谷底时拿着什么：{peak.date()} 高点时 {st(peak)}；{low.date()} 谷底时 {st(low)}。2022 年初是 {st(base)}。",
+    ]
+    return hold, "".join(f"<li>{x}</li>" for x in panels)
 
 
 def pc(x: float, d: int = 1, sign: bool = False) -> str:
@@ -198,7 +272,10 @@ def main() -> None:
                 "line": {"color": color, "width": width},
             }
         )
-    data = {"dates": [str(d.date()) for d in weekly], "curves": curves}
+    for c in curves:
+        c["dd"] = c["name"] in (NAME["candidate"], NAME["60/40"])
+    hold, panels = holdings(weekly, f, k, curves)
+    data = {"dates": [str(d.date()) for d in weekly], "curves": curves, "hold": hold}
 
     head = ["账本", "倍数", "夏普 样本内", "夏普 样本外", "变化", "每年多赚 样本外", "最深跌 样本外", "1 元到 2025-09"]
     rows = []
@@ -328,6 +405,7 @@ def main() -> None:
         "T5": t5,
         "T6": t6,
         **texts(res, se, se_in, yrs, f),
+        "PANELS": panels,
     }
     html = TEMPLATE
     for key, val in fill.items():
@@ -416,7 +494,16 @@ def texts(res: dict, se: float, se_in: float, yrs: float, f: pd.DataFrame) -> di
     origin = table(
         ["数字", "什么时候做的", "性质"],
         [
-            ["表 1 到表 6、图 1 的全部数字", res["run_at"], "这次的新运行：留出期试验，只跑一次"],
+            [
+                "表 1 到表 6、图 1 第①②格的全部数字",
+                res["run_at"],
+                "这次的新运行：留出期试验，只跑一次；第②格的回撤在页面里由同一批曲线算",
+            ],
+            [
+                "图 1 第③格的持仓",
+                "2026-12-15 21:41",
+                "对记录运行的重读：同样的代码和数据重建候选，逐日收益和存下的结果在存储精度内一致（5,051 天，最大差 5e-10）；不是一次新的看，不改任何数字",
+            ],
             [
                 "样本内各列",
                 res["run_at"],
