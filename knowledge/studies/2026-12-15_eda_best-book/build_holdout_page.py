@@ -33,26 +33,55 @@ FIVE = [
     "10|book|all|on",
 ]
 NAME = {
-    "candidate": "候选（主角，真实仓位）",
-    "10|fixed|all|on": "第 1 名：股票 10%，固定，趋势分在，VIX 线",
-    "20|fixed|all|on": "第 2 名：股票 20%，固定，趋势分在，VIX 线",
-    "10|stocks|all|on": "第 3 名：股票 10%，按股票波动，趋势分在，VIX 线",
-    "10|stocks|rest|on": "第 4 名：股票 10%，按股票波动，股票不打趋势分，VIX 线",
-    "10|book|all|on": "第 4 名（并列）：股票 10%，按全账波动，趋势分在，VIX 线",
-    "recorded": "原来的账本",
-    "60/40": "60/40（SPY 60 / IEF 40）",
-    "SPY": "SPY 买入持有",
+    "candidate": "候选：股票按 10% 配方，带上限",
+    "10|fixed|all|on": "同候选，不设上限",
+    "20|fixed|all|on": "同候选，不设上限，股票按 20% 配方",
+    "10|stocks|all|on": "同候选，不设上限，股票按自身波动调",
+    "10|stocks|rest|on": "同候选，不设上限，股票按自身波动调、股票不打趋势分",
+    "10|book|all|on": "同候选，不设上限，整本账按自身波动调",
+    "recorded": "原来的底仓",
+    "60/40": "60/40（SPY 60% + IEF 40%）",
+    "SPY": "SPY",
 }
+# (colour, width, dash): the candidate thickest, the three references dashed
 COLOR = {
-    "candidate": ("#d6455d", 3.0),
-    "10|fixed|all|on": ("#2a78d6", 1.4),
-    "20|fixed|all|on": ("#1baf7a", 1.4),
-    "10|stocks|all|on": ("#8a63d2", 1.4),
-    "10|stocks|rest|on": ("#eda100", 1.4),
-    "10|book|all|on": ("#4bb3c4", 1.4),
-    "recorded": ("#555555", 1.6),
-    "60/40": ("#111111", 2.2),
-    "SPY": ("#9aa4af", 1.4),
+    "candidate": ("#d6455d", 3.2, "solid"),
+    "10|fixed|all|on": ("#2a78d6", 1.4, "solid"),
+    "20|fixed|all|on": ("#1baf7a", 1.4, "solid"),
+    "10|stocks|all|on": ("#8a63d2", 1.4, "solid"),
+    "10|stocks|rest|on": ("#eda100", 1.4, "solid"),
+    "10|book|all|on": ("#4bb3c4", 1.4, "solid"),
+    "recorded": ("#555555", 1.6, "dash"),
+    "60/40": ("#111111", 2.0, "dash"),
+    "SPY": ("#9aa4af", 1.6, "dash"),
+}
+GRID = "和候选同样的 18 只、同样的趋势分和 VIX 线；没有单只、总仓位和回撤的上限；按训练期定的倍数调到每年 10% 波动"
+WHAT = {
+    "candidate": (
+        "18 只 ETF。5 只股票基金那一块按 10% 的配方放进去（放大后平均占本金 25%，风险最多占 40%），其余 13 只"
+        "（国债、通胀债、信用债、商品）按各自波动分；每只都乘趋势分（往下走就减仓）；VIX/VIX3M 到 1.10 时信用债换成 IEF 20 天；"
+        "每只不超过 25%、总仓位不超过 1.5 倍、回撤 −10% 减半、−20% 清仓，这些上限在趋势分之后量。",
+        "就是 G137 写定的候选（真实仓位）",
+    ),
+    "10|fixed|all|on": (GRID, "只差上限：不设单只 25%、总仓位 1.5 倍和回撤减仓，也不把股票的风险压到 40%"),
+    "20|fixed|all|on": (GRID, "不设上限；股票那一块按 20% 而不是 10% 的配方"),
+    "10|stocks|all|on": (GRID, "不设上限；股票那一块按 5 只股票基金自己的波动调大小（波动大就少拿）"),
+    "10|stocks|rest|on": (GRID, "不设上限；股票按自身波动调；趋势分只打在其余 13 只上，股票不打"),
+    "10|book|all|on": (GRID, "不设上限；整本账按自己过去的波动调大小"),
+    "recorded": (
+        "同样的 18 只，按风险平价分再乘趋势分；1.5 倍的上限在趋势分之前量，所以平均只有约一半的钱在场、约 5% 在股票",
+        "没有 VIX 线；上限在趋势分之前量；股票少得多",
+    ),
+    "60/40": ("SPY 60%、IEF 40%，每月调回", "参照"),
+    "SPY": ("只拿 SPY，买入持有", "参照"),
+}
+RANK = {
+    "candidate": "1（它的不设上限版排第 1）",
+    "10|fixed|all|on": "1",
+    "20|fixed|all|on": "2",
+    "10|stocks|all|on": "3",
+    "10|stocks|rest|on": "4（并列）",
+    "10|book|all|on": "4（并列）",
 }
 PP = lambda x: s(x, 2) + "%"  # noqa: E731  # loss by holding is already in % of capital
 SLEEVE = {
@@ -82,6 +111,7 @@ th{background:var(--soft);font-weight:600;vertical-align:bottom;white-space:norm
 td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:150px;white-space:normal}th:first-child{background:var(--soft);z-index:2}
 tr.main td{background:#fdf1f3;font-weight:600}tr.main td:first-child{background:#fdf1f3}
 .txt td{white-space:normal;text-align:left}.txt th{text-align:left}
+button.on{font-weight:700;border:2px solid #333;border-radius:4px}
 code{background:#f0f0ee;padding:1px 5px;border-radius:4px;font-size:13px}.cap{font-weight:600;margin:20px 0 6px}
 blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;max-width:900px}
 @media(max-width:520px){body{padding:14px 10px 40px}h1{font-size:20px}}
@@ -91,6 +121,7 @@ blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;m
 <body>
 <h1>前五本账在没看过的年份上跑一次：2022-01 到 2025-09</h1>
 <!-- 这里留给主管的读法 -->
+<p class="cap">每本账是什么（下面所有图表都用这些名字和颜色；候选线最粗，三条参照是虚线）</p>[[WHO]]
 <p class="note">留出期试验，只跑一次（[[RUN_AT]]），用掉了这一族账本的 2022 到 2025-09 · 方案提交 <code>[[PLAN]]</code>（2026-12-15 21:01 推送），早于读任何 2021 年以后的日期 · 2025-09-30 以后一天也没读 · 不进策略池，不是持仓，不是投资建议</p>
 <p>老板的原话（[[OWNER_AT]]，语音转写；“样本外”“样本内”是主管对听错的词的读法）：</p>
 <blockquote>“我觉得现在回测效果已经够好了，样本内的效果已经够好了…为了不再 overfit，我觉得我们可以直接 run 样本外了”</blockquote>
@@ -102,6 +133,8 @@ blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid #ccc;color:#333;m
 <div class="ctl" style="margin:6px 0 4px;font-size:13.5px">起点：<input type="date" id="f1start" value="2005-09-01" min="2005-09-01" max="2025-09-30" style="font-size:13.5px">
  <button type="button" data-s="2005-09-01">全程</button> <button type="button" data-s="2022-01-01">从 2022 年初起（只看样本外）</button> <button type="button" data-s="2020-01-01">从 2020 年初起</button>
  <span style="color:#5f5f5f">　每条线从所选起点重新记为 1 元；数据是周末值，起点取所选日期之前最后一个周末。</span></div>
+<div class="ctl2" style="margin:2px 0 6px;font-size:13.5px">第③格的持仓：<button type="button" data-h="sleeve" class="on">按类别</button> <button type="button" data-h="ticker">按基金</button>　<button type="button" data-k="1" class="on">叠加</button> <button type="button" data-k="0">分开（每项一条线，好比轮动）</button>
+ <span style="color:#5f5f5f">　点持仓图例里的一项可以显示或隐藏它，双击只看那一项，再双击全部恢复；这些只动第③格。</span></div>
 <div id="f1"></div>
 <ul>[[PANELS]]</ul>
 <p class="cap">表 1b　从所选起点 <b id="f1from"></b> 到 2025-09-30（随上面的起点变化；含现金收益，不扣现金；10% 波动的倍数在 2021 年以前定死；由周末值算，所以和按日算的表 1 略有出入）</p>
@@ -138,14 +171,22 @@ const FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',si
 const CFG={responsive:true,displayModeBar:NARROW?false:undefined,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 function f1from(s){let i=0;for(let j=0;j<D.dates.length;j++){if(D.dates[j]<s)i=j;else break;}return D.dates[i]<s||i===0?i:0;}
 const H=D.hold,DASH={color:'#d6455d',dash:'dash',width:1.6};
-function f1draw(s){const i=f1from(s),x=D.dates.slice(i),yrs=(new Date(x[x.length-1])-new Date(x[0]))/(365.25*864e5);
+let HM='sleeve',HS=true,CUR='2005-09-01';
+function holdTraces(i,x){const out=[],cash=H.sleeves[H.sleeves.length-1];
+ const items=HM==='sleeve'?H.sleeves.map(h=>({name:h.name,color:h.color,y:h.y})):H.tickers.map(h=>({name:h.name+'（'+h.sleeve+'）',color:h.color,y:h.y})).concat([{name:cash.name,color:cash.color,y:cash.y}]);
+ items.forEach(h=>{const t={x:x,y:h.y.slice(i),name:h.name,legend:'legend2',mode:'lines',line:{width:HS?.5:1.7,color:h.color},hovertemplate:'%{y:.1f}%',yaxis:'y3'};
+  if(HS){t.stackgroup='h';t.fillcolor=h.color;}out.push(t);});
+ out.push({x:x,y:H.gross.slice(i),name:'风险资产合计（在场的钱）',legend:'legend2',mode:'lines',line:{color:'#111',width:1.2,dash:HS?'solid':'dot'},text:H.text.slice(i),hovertemplate:'%{text}',yaxis:'y3'});
+ return out;}
+function f1draw(s){CUR=s;const i=f1from(s),x=D.dates.slice(i),yrs=(new Date(x[x.length-1])-new Date(x[0]))/(365.25*864e5);
  const top=D.curves.map(c=>c.y.slice(i).map(v=>v/c.y[i])),tr=[];
  D.curves.forEach((c,k)=>tr.push({x:x,y:top[k],name:c.name,legendgroup:'b'+k,mode:'lines',line:c.line,hovertemplate:'%{y:.3f}',yaxis:'y'}));
  D.curves.forEach((c,k)=>{let pk=-1;const dd=top[k].map(v=>{pk=Math.max(pk,v);return +(100*(v/pk-1)).toFixed(2);});
-  const t={x:x,y:dd,name:c.name+'（回撤）',legendgroup:'b'+k,showlegend:false,mode:'lines',line:{color:c.line.color,width:Math.min(c.line.width,1.8)},yaxis:'y2'};
+  const t={x:x,y:dd,name:c.name+'（回撤）',legendgroup:'b'+k,showlegend:false,mode:'lines',line:{color:c.line.color,width:Math.min(c.line.width,1.8),dash:c.line.dash},yaxis:'y2'};
   if(c.dd)t.hovertemplate='%{y:.1f}%';else t.hoverinfo='skip';tr.push(t);});
- H.sleeves.forEach(h=>tr.push({x:x,y:h.y.slice(i),name:h.name,legendgroup:'h',mode:'lines',stackgroup:'h',line:{width:.5,color:h.color},fillcolor:h.color,hoverinfo:'skip',yaxis:'y3'}));
- tr.push({x:x,y:H.gross.slice(i),name:'风险资产合计（在场的钱）',legendgroup:'h',mode:'lines',line:{color:'#111',width:1.2},text:H.text.slice(i),hovertemplate:'%{text}',yaxis:'y3'});
+ holdTraces(i,x).forEach(t=>tr.push(t));
+ const gd=document.getElementById('f1'),vis={};(gd.data||[]).forEach(t=>{if(t.visible!==undefined)vis[t.name]=t.visible;});
+ tr.forEach(t=>{if(vis[t.name]!==undefined)t.visible=vis[t.name];});
  Plotly.react('f1',tr,f1layout(x[0]),CFG);
  document.getElementById('f1from').textContent=x[0];
  const pct=v=>(v>=0?'+':'')+(100*v).toFixed(1)+'%';
@@ -156,19 +197,22 @@ function f1draw(s){const i=f1from(s),x=D.dates.slice(i),yrs=(new Date(x[x.length
  document.getElementById('f1tab').innerHTML='<div class="wrap">'+h+'</table></div>';}
 function f1layout(x0){const cut=x0<'2022-01-01';
  const title=(y,t)=>({xref:'paper',x:0,yref:'paper',y:y,text:t,showarrow:false,xanchor:'left',yanchor:'bottom',font:{size:12.5,color:'#333'}});
- const ann=[title(1.0,'① 1 元的增长（10% 波动，起点记为 1）'),title(0.525,'② 从起点以来离最高点的回撤（%）'),title(0.265,'③ 候选的持仓，真实仓位（占本金 %；点线 = 全部本金，高出的是借来的）')];
+ const ann=[title(1.0,'① 1 元的增长（10% 波动，起点记为 1）'),title(0.525,'② 从起点以来离最高点的回撤（%）'),title(0.265,'③ 候选的持仓，真实仓位，'+(HM==='sleeve'?'按类别':'按基金')+(HS?'叠加':'分开')+'（占本金 %；点线 = 全部本金，高出的是借来的）')];
  if(x0<'2021-12-25'){ann.push({x:'2022-01-01',yref:'paper',y:1.035,text:'样本外 →',showarrow:false,xanchor:'left',yanchor:'bottom',font:{color:'#d6455d'}},
                   {x:'2022-01-01',yref:'paper',y:1.035,text:'← 样本内（看过）',showarrow:false,xanchor:'right',yanchor:'bottom',font:{color:'#5f5f5f'}});}
  else if(x0>='2021-12-25'){ann.push({x:x0,yref:'paper',y:1.035,text:'全部是样本外（没看过的年份）',showarrow:false,xanchor:'left',yanchor:'bottom',font:{color:'#d6455d'}});}
  const shapes=[{type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#111',dash:'dot',width:1}}];
  if(cut)shapes.push({type:'line',x0:'2022-01-01',x1:'2022-01-01',yref:'paper',y0:0,y1:1.03,line:DASH});
- return {font:FONT,height:NARROW?1180:980,margin:{l:58,r:14,t:46,b:30},hovermode:'x unified',
-  legend:{orientation:'h',x:0,y:-0.04,yanchor:'top',traceorder:'normal',font:{size:NARROW?11:12}},
+ return {font:FONT,height:NARROW?1750:1000,margin:{l:58,r:NARROW?14:190,t:46,b:NARROW?470:30},hovermode:'x unified',
+  legend:{orientation:'h',x:0,y:NARROW?-0.215:-0.04,yanchor:'top',traceorder:'normal',font:{size:NARROW?11:12}},
+  legend2:NARROW?{orientation:'h',x:0,y:-0.035,yanchor:'top',traceorder:'normal',entrywidth:100,entrywidthmode:'pixels',font:{size:10.5}}:{x:1.01,xanchor:'left',y:0.255,yanchor:'top',traceorder:'normal',font:{size:11}},
   xaxis:{hoverformat:'%Y-%m-%d',gridcolor:'#eee',anchor:'y3',range:[x0,D.dates[D.dates.length-1]]},
   yaxis:{domain:[0.565,1],title:{text:'1 元'},gridcolor:'#eee'},
   yaxis2:{domain:[0.31,0.52],title:{text:'回撤 %'},gridcolor:'#eee',zerolinecolor:'#888'},
   yaxis3:{domain:[0,0.255],title:{text:'占本金 %'},gridcolor:'#eee',rangemode:'tozero'},
   shapes:shapes,annotations:ann};}
+document.querySelectorAll('.ctl2 button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.h)HM=b.dataset.h;else HS=b.dataset.k==='1';
+ document.querySelectorAll('.ctl2 button').forEach(c=>c.classList.toggle('on',c.dataset.h?c.dataset.h===HM:(c.dataset.k==='1')===HS));f1draw(CUR);}));
 document.getElementById('f1start').addEventListener('change',e=>f1draw(e.target.value||'2005-09-01'));
 document.querySelectorAll('.ctl button').forEach(b=>b.addEventListener('click',()=>{document.getElementById('f1start').value=b.dataset.s;f1draw(b.dataset.s);}));
 f1draw('2005-09-01');
@@ -219,7 +263,22 @@ def holdings(
     sleeves.append(
         {"name": "现金", "color": "#dcdcdc", "y": [round(v, 1) for v in by["cash"]]}
     )
-    hold = {"sleeves": sleeves, "gross": [round(v, 1) for v in gross], "text": text}
+    tickers = [
+        {
+            "name": tk,
+            "sleeve": HOLD[g][0],
+            "color": shade(HOLD[g][1], j, len(ts)),
+            "y": [round(100 * v, 1) for v in w[tk]],
+        }
+        for g, ts in sl["sleeves"].items()
+        for j, tk in enumerate(ts)
+    ]
+    hold = {
+        "sleeves": sleeves,
+        "tickers": tickers,
+        "gross": [round(v, 1) for v in gross],
+        "text": text,
+    }
 
     # the sentences: from 2022 on, as the page draws it (rebased at the last weekly point before 2022-01-01)
     i = int((weekly < pd.Timestamp("2022-01-01")).sum()) - 1
@@ -239,6 +298,23 @@ def holdings(
         f"③ 看谷底时拿着什么：{peak.date()} 高点时 {st(peak)}；{low.date()} 谷底时 {st(low)}。2022 年初是 {st(base)}。",
     ]
     return hold, "".join(f"<li>{x}</li>" for x in panels)
+
+
+def shade(hex_: str, j: int, n: int) -> str:
+    """The j-th of n shades of a sleeve's colour: darker first, lighter last."""
+    rgb = [int(hex_[k : k + 2], 16) for k in (1, 3, 5)]
+    a = 0.0 if n == 1 else -0.35 + 0.95 * j / (n - 1)
+    out = [round(c + (255 - c) * a) if a > 0 else round(c * (1 + a)) for c in rgb]
+    return "#" + "".join(f"{c:02x}" for c in out)
+
+
+def swatch(c: str) -> str:
+    color, width, dash = COLOR[c]
+    dashes = ' stroke-dasharray="5,3"' if dash == "dash" else ""
+    return (
+        '<svg width="30" height="10" style="vertical-align:middle;margin-right:6px">'
+        f'<line x1="0" y1="5" x2="30" y2="5" stroke="{color}" stroke-width="{width}"{dashes}/></svg>'
+    )
 
 
 def pc(x: float, d: int = 1, sign: bool = False) -> str:
@@ -264,12 +340,12 @@ def main() -> None:
     curves = []
     for c in books:
         g = grow(f[c], f["cash"], k[c]).reindex(weekly)
-        color, width = COLOR[c]
+        color, width, dash = COLOR[c]
         curves.append(
             {
                 "name": NAME[c],
                 "y": [round(x, 4) for x in g],
-                "line": {"color": color, "width": width},
+                "line": {"color": color, "width": width, "dash": dash},
             }
         )
     for c in curves:
@@ -294,7 +370,7 @@ def main() -> None:
                 n(end, 2),
             ]
         )
-    mark = lambda r: "main" if r[0] == NAME["candidate"] else ""  # noqa: E731
+    mark = lambda r: "main" if r[0].endswith(NAME["candidate"]) else ""  # noqa: E731
     t1 = table(head, rows, mark)
 
     head2 = ["账本"] + [
@@ -343,16 +419,16 @@ def main() -> None:
         ["症状", "方案写的", "量到的", "有没有"],
         [
             [
-                "(a) 主角比参照掉得多",
+                "(a) 候选比参照掉得多",
                 "候选（样本外 − 样本内）减去参照的同一变化，低于 −1.96 倍标准误",
-                f"对 60/40：{s(a6['difference'])}（标准误 {n(a6['standard_error'])}，线 {s(-1.96 * a6['standard_error'])}）；对原来的账本：{s(ar['difference'])}（标准误 {n(ar['standard_error'])}，线 {s(-1.96 * ar['standard_error'])}）",
+                f"对 60/40：{s(a6['difference'])}（标准误 {n(a6['standard_error'])}，线 {s(-1.96 * a6['standard_error'])}）；对原来的底仓：{s(ar['difference'])}（标准误 {n(ar['standard_error'])}，线 {s(-1.96 * ar['standard_error'])}）",
                 yes(a6["symptom"] or ar["symptom"]),
             ],
             [
                 "(b) 名次不延续",
                 "五本账样本内名次和样本外名次（同样四个数的平均名次）的秩相关；五个点，只描述",
                 f"秩相关 {n(sym['b']['spearman'])}；样本外的顺序："
-                + "，".join(NAME[c].split("：")[0] for c, _ in order),
+                + "；".join(NAME[c] for c, _ in order),
                 "只描述，不判",
             ],
             [
@@ -394,7 +470,23 @@ def main() -> None:
     ]
     t6 = table(["", f"{ep['peak']} 到 {ep['trough']}"], rows6)
 
+    who = table(
+        ["名字", "拿着什么", "和候选差在哪", "样本内名次（54 本，G137 的平均名次）", "夏普 样本内", "夏普 样本外"],
+        [
+            [
+                swatch(c) + NAME[c],
+                WHAT[c][0],
+                WHAT[c][1],
+                RANK.get(c, "—"),
+                n(I[c]["raw"]["sharpe"]),
+                n(O[c]["raw"]["sharpe"]),
+            ]
+            for c in books
+        ],
+        mark,
+    ).replace('<div class="wrap">', '<div class="wrap txt">', 1)
     fill = {
+        "WHO": who,
         "PLAN": PLAN,
         "OWNER_AT": OWNER_AT,
         "RUN_AT": res["run_at"],
@@ -462,10 +554,10 @@ def texts(res: dict, se: float, se_in: float, yrs: float, f: pd.DataFrame) -> di
     )
     concl = [
         f"同样调到 10% 波动，样本外候选每年比现金多赚 {pc(c10['excess'], 1, True)}，最深跌 {pc(c10['max_dd'])}；60/40 是 {pc(m10['excess'], 1, True)} 和 {pc(m10['max_dd'])}。",
-        f"三条参照自己从样本内到样本外也变了：60/40 {s(mo - mi)}，原来的账本 {s(ro - ri)}，SPY {s(O['SPY']['raw']['sharpe'] - I['SPY']['raw']['sharpe'])}。参照掉得差不多一样多：这几年对这类账本整体不利，不是只有挑出来的这本变差。",
+        f"三条参照自己从样本内到样本外也变了：60/40 {s(mo - mi)}，原来的底仓 {s(ro - ri)}，SPY {s(O['SPY']['raw']['sharpe'] - I['SPY']['raw']['sharpe'])}。参照掉得差不多一样多：这几年对这类账本整体不利，不是只有挑出来的这本变差。",
         years,
         dd,
-        f"候选的变化减去 60/40 的变化是 {s(sym['a']['60/40']['difference'])}，减去原来账本的变化是 {s(sym['a']['recorded']['difference'])}；要低于约 {s(-1.96 * sym['a']['60/40']['standard_error'])} 和 {s(-1.96 * sym['a']['recorded']['standard_error'])} 才算症状 (a)。",
+        f"候选的变化减去 60/40 的变化是 {s(sym['a']['60/40']['difference'])}，减去原来底仓的变化是 {s(sym['a']['recorded']['difference'])}；要低于约 {s(-1.96 * sym['a']['60/40']['standard_error'])} 和 {s(-1.96 * sym['a']['recorded']['standard_error'])} 才算症状 (a)。",
         f"这次是第 {len(FIVE)} 次看留出期（加在 54 本沙盒账本上），留出期 2022 到 2025-09 对这一族账本已经用掉；2025-09-30 以后没有读，留给以后的正式终跑。",
     ]
     can = [
