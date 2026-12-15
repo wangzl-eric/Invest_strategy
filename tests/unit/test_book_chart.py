@@ -81,7 +81,7 @@ def test_to_growth_and_weekly_sample():
     assert w.iloc[-1, 0] == pytest.approx(1.01**10)
 
 
-def test_holdings_sum_per_date():
+def test_holdings_sum_per_date_and_both_views_agree():
     mod = example_module()
     returns, holdings, sleeves, cash = mod.synthetic("2019-01-01", "2019-12-31")
     data = bc.payload(
@@ -93,21 +93,34 @@ def test_holdings_sum_per_date():
         cash=cash,
     )
     h = data["holdings"]
-    n = len(data["dates"])
-    stacked = np.zeros(n)
-    for layer in h["layers"]:
-        stacked += np.array(layer["pos"]) + (
-            np.array(layer["neg"]) if layer["neg"] else 0
-        )
-    assert np.allclose(stacked, h["net"], atol=1e-2)
+    by_sleeve = np.sum([layer["y"] for layer in h["layers"]], axis=0)
+    by_ticker = np.sum([t["y"] for t in h["tickers"]], axis=0)
     weekly = holdings.reindex(pd.DatetimeIndex(data["dates"]), method="ffill").fillna(0)
-    assert np.allclose(h["gross"], weekly.abs().sum(axis=1), rtol=1e-3)
+    assert len(h["tickers"]) == 30
+    assert np.allclose(
+        by_sleeve, by_ticker, atol=1e-2
+    )  # 按类别 and 按基金 carry the same totals
+    assert np.allclose(by_sleeve, h["net"], atol=1e-2)
+    assert np.allclose(h["net"], weekly.sum(axis=1), rtol=1e-4)
+    assert np.allclose(h["gross"], weekly.abs().sum(axis=1), rtol=1e-4)
     assert {layer["name"] for layer in h["layers"]} >= {
         "股票",
         "利率债",
         "其他",
     }  # XYZ* are unmapped
+    assert {t["sleeve"] for t in h["tickers"] if t["name"].startswith("XYZ")} == {"其他"}
     assert all(len(t.split("、")) <= 5 for t in h["top"])
+
+
+def test_ticker_colours_are_shades_of_their_sleeve():
+    base = bc.SLEEVES["equity"][1]
+    shades = [bc.shade(base, n, 8) for n in range(8)]
+    assert len(set(shades)) == 8
+    assert bc.shade(base, 0, 1) == base
+    rgb = [tuple(int(c[k : k + 2], 16) for k in (1, 3, 5)) for c in shades]
+    assert all(
+        r[2] >= r[0] for r in rgb
+    )  # stays blue: hue kept, only lighter or darker
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")

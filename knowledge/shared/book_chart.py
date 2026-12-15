@@ -222,6 +222,15 @@ def _round(values, digits: int = 6) -> List[Optional[float]]:
     return out
 
 
+def shade(color: str, n: int, of: int) -> str:
+    """Shade ``n`` of ``of`` of a sleeve colour: darker first, lighter last, same hue, so a
+    ticker reads as part of its sleeve."""
+    rgb = [int(color[k : k + 2], 16) for k in (1, 3, 5)]
+    t = 0.0 if of <= 1 else -0.35 + 0.8 * n / (of - 1)
+    mixed = [round(c * (1 + t)) if t < 0 else round(c + (255 - c) * t) for c in rgb]
+    return "#" + "".join(f"{max(0, min(255, c)):02x}" for c in mixed)
+
+
 def payload(
     returns,
     specs: Mapping[str, BookSpec],
@@ -283,22 +292,28 @@ def payload(
             else "other"
             for c in h.columns
         }
-        layers = []
+        layers, tickers = [], []
         for key, (label, color) in SLEEVES.items():
             cols = [c for c in h.columns if group[c] == key]
             if not cols:
                 continue
-            s = h[cols].sum(axis=1)
             layers.append(
                 {
                     "name": label,
                     "color": color,
-                    "pos": _round(s.clip(lower=0).tolist(), 5),
-                    "neg": _round(s.clip(upper=0).tolist(), 5)
-                    if (s < 0).any()
-                    else None,
+                    "y": _round(h[cols].sum(axis=1).tolist(), 5),
                 }
             )
+            cols = sorted(cols, key=lambda c: -float(h[c].abs().mean()))
+            for n, col in enumerate(cols):
+                tickers.append(
+                    {
+                        "name": str(col),
+                        "sleeve": label,
+                        "color": shade(color, n, len(cols)),
+                        "y": _round(h[col].tolist(), 5),
+                    }
+                )
         top = []
         for _, row in h.iterrows():
             big = (
@@ -313,6 +328,7 @@ def payload(
         data["holdings"] = {
             "book": specs[holdings_book].name,
             "layers": layers,
+            "tickers": tickers,
             "gross": _round(h.abs().sum(axis=1).tolist(), 5),
             "net": _round(h.sum(axis=1).tolist(), 5),
             "top": top,
@@ -346,27 +362,37 @@ var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size
 var CFG={responsive:true,displaylogo:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 var H=!!D.holdings;
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
-function draw(s){
+var VIS={},HV='sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig');
+function remember(){(GD.data||[]).forEach(function(t){if(t.meta)VIS[t.meta]=t.visible===undefined?true:t.visible;});}
+function seen(k){return VIS[k]===undefined?true:VIS[k];}
+function holdTraces(x,i){var h=D.holdings,items=HV==='sleeve'?h.layers:h.tickers,out=[];
+  items.forEach(function(it){var y=it.y.slice(i),key=HV+':'+it.name,lab=HV==='sleeve'?it.name:it.name+'（'+it.sleeve+'）';
+    var base={x:x,name:it.name,meta:key,visible:seen(key),legend:'legend2',legendgroup:key,yaxis:'y3',mode:'lines',hovertemplate:lab+'：%{y:.1f}%<extra></extra>'};
+    if(HM==='stack'){var pos=y.map(function(v){return v==null?null:Math.max(v,0);}),neg=y.map(function(v){return v==null?null:Math.min(v,0);});
+      out.push(Object.assign({},base,{y:pos,stackgroup:'pos',line:{width:0.4,color:it.color},fillcolor:it.color}));
+      if(neg.some(function(v){return v<0;}))out.push(Object.assign({},base,{y:neg,stackgroup:'neg',showlegend:false,line:{width:0.4,color:it.color},fillcolor:it.color,hovertemplate:lab+' 空头：%{y:.1f}%<extra></extra>'}));}
+    else out.push(Object.assign({},base,{y:y,line:{width:1.6,color:it.color}}));});
+  out.push({x:x,y:h.gross.slice(i),name:'总敞口',meta:'gross:'+HM,visible:VIS['gross:'+HM]===undefined?(HM==='stack'?true:'legendonly'):VIS['gross:'+HM],legend:'legend2',mode:'lines',line:{color:'#111',width:1.4},yaxis:'y3',customdata:h.top.slice(i),hovertemplate:'总敞口 %{y:.0f}%，最大五只 %{customdata}<extra></extra>'});
+  return out;}
+function draw(s,kept){
+  S=s;if(!kept)remember();
   var i=C.startIndex(D.dates,s),x=D.dates.slice(i),tr=[];
-  D.books.forEach(function(b){var g=C.rebased(b.y,i);
-var dd=C.drawdown(g);
-    tr.push({x:x,y:g,customdata:dd,name:b.name,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
-    tr.push({x:x,y:dd,name:b.name,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
-  if(H){var h=D.holdings;
-    h.layers.forEach(function(l){tr.push({x:x,y:l.pos.slice(i),name:l.name,mode:'lines',stackgroup:'pos',line:{width:0.5,color:l.color},fillcolor:l.color,yaxis:'y3',legendgroup:'s_'+l.name,hoverinfo:'skip'});
-      if(l.neg)tr.push({x:x,y:l.neg.slice(i),name:l.name+'（空头）',showlegend:false,mode:'lines',stackgroup:'neg',line:{width:0.5,color:l.color},fillcolor:l.color,yaxis:'y3',legendgroup:'s_'+l.name,hoverinfo:'skip'});});
-    tr.push({x:x,y:h.gross.slice(i),name:'总敞口',mode:'lines',line:{color:'#111',width:1.4},yaxis:'y3',customdata:h.top.slice(i),hovertemplate:'持仓：总敞口 %{y:.0f}%，最大五只 %{customdata}<extra></extra>'});}
+  D.books.forEach(function(b){var g=C.rebased(b.y,i),dd=C.drawdown(g),v=seen('b:'+b.key);
+    tr.push({x:x,y:g,customdata:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,mode:'lines',line:b.line,yaxis:'y',hovertemplate:b.name+'：%{y:.3f}　回撤 %{customdata:.1%}<extra></extra>'});
+    tr.push({x:x,y:dd,name:b.name,meta:'b:'+b.key,visible:v,legendgroup:b.key,showlegend:false,mode:'lines',line:{color:b.line.color,dash:b.line.dash,width:Math.min(b.line.width,2)},yaxis:'y2',hoverinfo:'skip'});});
+  if(H)tr=tr.concat(holdTraces(x,i));
   var shapes=[],ann=[];
   (D.marks||[]).forEach(function(m){if(m[0]<=x[0])return;
     shapes.push({type:'line',x0:m[0],x1:m[0],xref:'x',yref:'paper',y0:0,y1:1,line:{color:'#d6455d',dash:'dash',width:1.4}});
     ann.push({x:m[0],xref:'x',yref:'paper',y:1.0,yanchor:'bottom',text:m[1],showarrow:false,xanchor:'left',font:{color:'#d6455d',size:12}});});
-  if(H)shapes.push({type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#999',dash:'dot',width:1}});
-  var L={font:FONT,height:H?(NARROW?760:820):(NARROW?600:640),margin:{l:NARROW?46:62,r:10,t:30,b:30},hovermode:'x unified',showlegend:true,
-    legend:{orientation:'h',x:0,y:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
+  if(H&&HM==='stack')shapes.push({type:'line',xref:'paper',x0:0,x1:1,yref:'y3',y0:100,y1:100,line:{color:'#999',dash:'dot',width:1}});
+  var L={font:FONT,height:H?(NARROW?1000:840):(NARROW?600:640),margin:{l:NARROW?46:62,r:H&&!NARROW?150:10,t:30,b:30},hovermode:'x unified',showlegend:true,
+    legend:{orientation:'h',x:0,y:H&&NARROW?-0.24:-0.06,yanchor:'top'},shapes:shapes,annotations:ann,
     xaxis:{anchor:H?'y3':'y2',hoverformat:'%Y-%m-%d',gridcolor:'#eee',showspikes:true,spikemode:'across',spikethickness:1,spikecolor:'#999'},
     yaxis:{domain:H?[0.52,1]:[0.36,1],title:{text:NARROW?'增长':'1 元的增长（起点 = 1）'},gridcolor:'#eee'},
     yaxis2:{domain:H?[0.30,0.48]:[0,0.31],title:{text:'回撤'},tickformat:'.0%',gridcolor:'#eee',rangemode:'tozero'}};
-  if(H)L.yaxis3={domain:[0,0.26],title:{text:NARROW?'持仓':'持仓（% 资本）'},ticksuffix:'%',gridcolor:'#eee'};
+  if(H){L.yaxis3={domain:[0,0.26],title:{text:NARROW?'持仓':'持仓（% 资本）'},ticksuffix:'%',gridcolor:'#eee'};
+    L.legend2=NARROW?{orientation:'h',x:0,y:-0.05,yanchor:'top',maxheight:0.16,title:{text:'持仓：'}}:{x:1.01,xanchor:'left',y:0.3,yanchor:'top',maxheight:0.36,title:{text:HV==='sleeve'?'持仓类别':'持仓基金'}};}
   Plotly.react(ID+'_fig',tr,L,CFG);
   var t='<table class="bc-table"><thead><tr><th>账本</th><th>累计</th><th>每年</th><th>每年波动</th><th>最大回撤</th><th>卡玛</th><th>最差月份</th>'+(D.cash?'<th>夏普（超额现金）</th>':'')+'</tr></thead><tbody>';
   D.books.forEach(function(b){var q=C.stats(D.dates,b.y,D.cash,i);
@@ -374,6 +400,11 @@ var dd=C.drawdown(g);
   document.getElementById(ID+'_tab').innerHTML=t+'</tbody></table>';
   document.getElementById(ID+'_from').textContent=x[0];
   document.getElementById(ID+'_start').value=s<D.dates[0]?D.dates[0]:s;}
+function press(attr,val){document.querySelectorAll('#'+ID+' button['+attr+']').forEach(function(b){b.classList.toggle('on',b.getAttribute(attr)===val);});}
+if(H){document.querySelectorAll('#'+ID+' button[data-hv]').forEach(function(b){b.addEventListener('click',function(){HV=b.getAttribute('data-hv');press('data-hv',HV);draw(S);});});
+  document.querySelectorAll('#'+ID+' button[data-hm]').forEach(function(b){b.addEventListener('click',function(){HM=b.getAttribute('data-hm');press('data-hm',HM);draw(S);});});
+  document.querySelectorAll('#'+ID+' button[data-ha]').forEach(function(b){b.addEventListener('click',function(){remember();var v=b.getAttribute('data-ha')==='show'?true:'legendonly',h=D.holdings;
+    (HV==='sleeve'?h.layers:h.tickers).forEach(function(it){VIS[HV+':'+it.name]=v;});draw(S,true);});});}
 document.getElementById(ID+'_start').addEventListener('change',function(e){draw(e.target.value||D.dates[0]);});
 document.querySelectorAll('#'+ID+' button[data-s]').forEach(function(b){b.addEventListener('click',function(){draw(b.getAttribute('data-s'));});});
 draw(D.dates[0]);})();
@@ -382,6 +413,7 @@ draw(D.dates[0]);})();
 _STYLE = """<style>
 .bc-ctl{margin:6px 0 4px;font-size:13.5px;line-height:2}.bc-ctl input{font-size:13.5px}
 .bc-ctl button{font-size:13px;margin:0 4px 0 0;padding:2px 8px;border:1px solid #c8c8c8;border-radius:4px;background:#fafafa}
+.bc-ctl button.on{background:#1f5fbf;color:#fff;border-color:#1f5fbf}
 .bc-table{border-collapse:collapse;width:100%;font-size:13.5px}.bc-table th,.bc-table td{border-bottom:1px solid #e3e3e3;padding:5px 7px;text-align:right}
 .bc-table th:first-child,.bc-table td:first-child{text-align:left}.bc-sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
 .bc-scroll{overflow-x:auto}.bc-cap{font-weight:600;margin:16px 0 4px}.bc-note{color:#5f5f5f;font-size:13px}
@@ -448,7 +480,16 @@ def book_chart(
     when = _FREQ_WORDS.get(data["freq"], f"按 {data['freq']} 取的值")
     hold = ""
     if holdings is not None:
-        hold = f"；下：{_html.escape(data['holdings']['book'])}的持仓，按类别叠加，黑线是总敞口（超过 100% 即加杠杆），悬停看最大的五只 ETF"
+        hold = f"；下：{_html.escape(data['holdings']['book'])}的持仓（% 资本），可按类别或按基金、叠加或分开看，颜色同类同色系；黑线是总敞口（超过 100% 即加杠杆），悬停看最大的五只 ETF"
+    hold_ctl = ""
+    if holdings is not None:
+        hold_ctl = (
+            '<div class="bc-ctl">持仓图：<button type="button" data-hv="sleeve" class="on">按类别</button>'
+            '<button type="button" data-hv="ticker">按基金</button>　'
+            '<button type="button" data-hm="stack" class="on">叠加</button><button type="button" data-hm="lines">分开</button>　'
+            '<button type="button" data-ha="show">全部显示</button><button type="button" data-ha="hide">全部隐藏</button>'
+            '<span class="bc-note">　点持仓图例显示或隐藏一项，双击只看这一项；“分开”把每项画成自己的线，好比较轮动（总敞口线在“分开”里默认隐藏，点图例可打开）。</span></div>'
+        )
     per_year = "约 52" if data["freq"] == "W-FRI" else "按点数和年数推算"
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
         "</", "<\\/"
@@ -458,7 +499,7 @@ def book_chart(
 <p class="bc-cap">{_html.escape(fig_label)}　{_html.escape(caption)}</p>
 <div class="bc-ctl">起点：<input type="date" id="{element_id}_start" value="{first}" min="{first}" max="{last}"> {buttons}
 <span class="bc-note">　三块图和下面的表都从所选起点重算：增长在起点记为 1 元，回撤从起点算起。</span></div>
-<div id="{element_id}_fig"></div>
+{hold_ctl}<div id="{element_id}_fig"></div>
 <p class="bc-note">上：每本账 1 元的增长（线性刻度）；中：从最高点跌下来多少{hold}。数据点是{when}；起点取所选日期之前的最后一个数据点。</p>
 <p class="bc-cap">{_html.escape(table_label)}　{_html.escape(fig_label)}里每本账的数字，从 <span id="{element_id}_from"></span> 到 {last}（跟着起点变）</p>
 <div class="bc-scroll" id="{element_id}_tab"></div>
