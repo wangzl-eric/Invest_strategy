@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G156 (researcher base-book-components) — IDEA-101 EDA run + R1 duration-direction overlay (A long/flat, B long/short), train only: recommend close
 # 2026-12-16: RF-TEAM G151 add-on 1 (researcher session spare-4, CTA theme) — IDEA-102 EDA plan amended to CME settles only (DX146/DX147), before any data
 # 2026-12-16: RF-TEAM G151 (researcher session spare-4, CTA theme) — futures data inventory, card IDEA-102 (managed futures, trend plus carry) and its EDA plan, before any data
 # 2026-12-16: RF-TEAM G150 (researcher base-book-components) — IDEA-101 duration direction, long or short (trend, policy path, inflation): card and EDA plan before any data
@@ -4698,6 +4699,14 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
 - Follow-up (lead, same day): CPER's bad prints 2014-12-04 and 2015-02-02 were checked. Each is zero volume with open = high = low = close, the same in all five raw pulls, while COMEX copper moved +1.5% / -0.2%. The direct effect with stored weights, as the engine earns it: recorded base book (d8cba4eb) -1.1 bp, G137 candidate -4.0 bp, both on 2015-02-02. A scan of 114 ETFs + 6 VIX ETPs to 2025-09-30 finds no other bad print. Recorded as ETF-KI-7 (2015-02-02, which had lost its item when ETF-KI-1 was reused and closed) and a note on ETF-KI-2; the data are not changed (owner signs off). bad_prints.py, results/bad_prints.json.
 - Files: `knowledge/studies/2026-12-16_commodity-curves/` (plan.md, curves.py, bad_prints.py, build_page.py, commodity_curves.html, results/, looks.jsonl, study.yaml), `knowledge/studies/INDEX.md`
 - Status: COMPLETE (study level; PR open, not merged)
+### 2026-12-16 — RF-TEAM G156: IDEA-101 EDA run and the R1 duration-direction overlay (researcher base-book-components, train only)
+- The owner, by voice, asked for a layer on the base book that picks long or short duration ("让它很聪明的去 pick up 到底是应该多还是应该空"), then "同意…现在就开始". Plan amendment §8 committed and pushed at 21:34:51 (e921648f), before the first data read at 21:36:31.
+- Looks (ledger 62-64, ts_momentum): trend IC -0.067 (t -0.76), policy path -0.116 (t -1.19), inflation -0.042 (t -1.18). VR12 of IEF's monthly excess return 0.95: no trend in 2008-2021.
+- R1 overlay 2010-2021 (R1 rebuilt exactly at the saved 8 decimals): R1 Sharpe 0.56, max DD -5.8%; A long/flat 0.39, -7.5%; B long/short 0.32, -9.0% (stress fee 0.31). Paired SE 0.063 / 0.077. Guard 2 of 4. Neighbourhood 6-18 months: A 0.39-0.41, B 0.30-0.33; real gains below the median of random directions (luck line q95 +0.14 / +0.11).
+- Recommendation: close, with the failure review in eda.md section 9 (the trace link; the bull between short sell-offs; trend worked only in 1977-81, descriptive). New models M-098, M-099 (children of M-061, rejected).
+- Files: knowledge/studies/2026-12-16_eda_duration-direction/ (eda_plan.md §8, checks.py, run_rest.py, book.py, build_page.py, duration_direction.html, eda.md, eda_results.json, p7_looks.json, results/, sandbox_log.jsonl, study.yaml), alpha_research/research/lineage/models.yaml, knowledge/studies/INDEX.md
+- Status: COMPLETE (lead decides the close)
+
 ### 2026-12-16 — RF-TEAM G148: IDEA-097 EDA run (researcher session spare-4, train only)
 - Owner "先开始吧". Ran IDEA-097's EDA exactly as the plan committed before any data (4fc9307d): eleven checks, panels P1/P2/P3/P4/P8, three counted P7 looks; nothing after 2021-12-31. P6 (futures roll yield) not run, a stated deviation (usage).
 - Result: recommend close by the plan's rule. The slope does not trend over 6 months (VR6 0.93, z -0.29). FRED vs ZT/ZN futures correlation 0.876, below the 0.90 the plan required (0.92 monthly). Beta -0.65 on IEF, so the steepener is not level-neutral. The chain's policy part holds: easing was under-priced at 6 of 7 first cuts, and the curve steepened after all 7.
