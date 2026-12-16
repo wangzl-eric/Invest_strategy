@@ -1,0 +1,24 @@
+# 2026-12-16: created by researcher session spare-4 (lead goal G143, owner by voice). Descriptive, training years only.
+id: 2026-12-16_module-profiles
+date: 2026-12-16
+title: "Module profiles of the base book and what today's optimizer is (training period only)"
+question: What is each module of the base book (holdings, features, behaviour in crises, role in the two books), what rules size the modules today, and do those rules make economic sense on training data?
+status: complete
+data_cutoff: 2021-12-31
+inputs:
+  - name: 20 ETF daily bars of the recorded book (total return, opens)
+    dataset: yfinance/bars/etf_us/1d
+    check: signed-off
+  - name: FRED DTB3, VIXCLS, VXVCLS (point-in-time)
+    dataset: fred/macro/global/native
+    check: signed-off
+report: modules.html
+ideas: []
+verdict: >-
+  Today's books have no optimizer picking modules: fixed rules (inverse vol inside, equal risk across sleeves, the trend
+  score, limits, tiers; for the candidate a 40% stock risk cap, a constant 3.66 and the VIX line) set the weights. The
+  recorded book is on average half cash, 45% of its risk in duration and 14% in stocks; the candidate puts 46% in stocks.
+  Risk parity beat equal money at the same gross (Sharpe 0.56 vs 0.39); trend timing earns about zero but shapes the path;
+  the drawdown tiers cost money in training.
+next_step: >-
+  For the owner and the lead: read section 0 against the ladder R1-R5 of G142 before any rung is run.
