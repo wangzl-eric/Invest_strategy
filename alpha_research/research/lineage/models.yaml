@@ -44,7 +44,6 @@
   prs: [321]
   status: benchmark
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 # ---- The base-book family ------------------------------------------------------------------------------------------
 - id: M-010
@@ -420,7 +419,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-061
   name: 久期模块：期限溢价＋实际利率（G143）
@@ -432,7 +430,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-062
   name: 信用模块（G143）
@@ -444,7 +441,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-063
   name: 商品模块（原油、铜、农产品、综合商品，G143）
@@ -456,7 +452,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-064
   name: 贵金属模块（黄金、白银，G143）
@@ -468,7 +463,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-065
   name: 趋势择时模块（G143）
@@ -480,7 +474,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-066
   name: 压力切换模块（VIX 线，G143）
@@ -492,7 +485,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-067
   name: 回撤规则模块（G143）
@@ -504,7 +496,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-068
   name: 旧底仓的仓位上限（趋势分之前单只 25%，G143）
@@ -516,7 +507,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 - id: M-069
   name: 候选底仓的仓位上限（趋势分之后单只 25%、总仓位 1.5 倍，G143）
@@ -528,7 +518,6 @@
   prs: [321]
   status: tested
   first_seen: 2026-12-16
-  on_branch: claude/rf-team-G143-module-profiles
 
 # ---- G144: the allocator ladder R1-R5 (training years, walk-forward, counted trials) --------------------------------------
 - id: M-070

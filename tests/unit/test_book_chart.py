@@ -330,3 +330,40 @@ def test_curve_names_need_a_registry_id(tmp_path):
     assert bc.curve_names(new.read_text(encoding="utf-8")) == ["M-010 已记录底仓", "示例账b"]
     assert bc.check([str(new)]) == 0
     assert bc.check([str(old)]) == 1
+
+
+def test_one_layer_holdings_open_by_etf_without_the_view_switch():
+    """A single-sleeve book (one module) would show one block in the category view: open it by ETF (G143)."""
+    idx = pd.bdate_range("2019-01-01", "2019-06-28")
+    returns = pd.DataFrame({"main": 0.0003}, index=idx)
+    specs = {"main": bc.BookSpec("M-060 股票模块", "五只股票 ETF", "#2f6fd0", main=True)}
+    w = pd.DataFrame({"SPY": 30.0, "IWM": 20.0, "EFA": 25.0}, index=idx[::21])
+    data = bc.payload(returns, specs, holdings=w, holdings_book="main")
+    assert len(data["holdings"]["layers"]) == 1 and data["holdings"]["view"] == "ticker"
+    frag = bc.book_chart(returns, specs, holdings=w, holdings_book="main")
+    assert 'data-hv="sleeve"' not in frag and 'data-hv="ticker"' not in frag
+    assert '"view":"ticker"' in frag
+    two = w.assign(IEF=10.0)
+    data2 = bc.payload(returns, specs, holdings=two, holdings_book="main")
+    assert data2["holdings"]["view"] == "sleeve"
+    assert 'data-hv="sleeve"' in bc.book_chart(
+        returns, specs, holdings=two, holdings_book="main"
+    )
+
+
+def test_holdings_view_can_be_chosen():
+    idx = pd.bdate_range("2019-01-01", "2019-06-28")
+    returns = pd.DataFrame({"main": 0.0003}, index=idx)
+    specs = {"main": bc.BookSpec("M-061 久期模块", "国债和通胀保值国债", "#2a9d8f", main=True)}
+    w = pd.DataFrame({"SHY": 40.0, "IEF": 20.0, "TIP": 25.0}, index=idx[::21])
+    frag = bc.book_chart(
+        returns, specs, holdings=w, holdings_book="main", holdings_view="ticker"
+    )
+    assert (
+        '"view":"ticker"' in frag
+        and '<button type="button" data-hv="ticker" class="on">' in frag
+    )
+    with pytest.raises(ValueError):
+        bc.book_chart(
+            returns, specs, holdings=w, holdings_book="main", holdings_view="fund"
+        )

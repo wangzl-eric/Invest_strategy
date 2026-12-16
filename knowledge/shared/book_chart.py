@@ -315,6 +315,7 @@ def payload(
     labels: Optional[Mapping[str, str]] = None,
     cash=None,
     freq: Optional[str] = None,
+    holdings_view: Optional[str] = None,
 ) -> Dict[str, Any]:
     """The data the page embeds: daily growth per book (and cash), the indices the chart draws
     (``plot``, None = every day), and the holdings at the days they change (``at``): sleeve
@@ -429,6 +430,8 @@ def payload(
             "net": _round(h.sum(axis=1).tolist(), 5),
             "top": top,
             "at": at,
+            # One layer (a single sleeve, e.g. one module): the category view would be one block, so open by ETF.
+            "view": holdings_view or ("ticker" if len(layers) == 1 else "sleeve"),
         }
     return data
 
@@ -459,7 +462,7 @@ var FONT={family:'-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',size
 var CFG={responsive:true,displaylogo:false,displayModeBar:NARROW?false:'hover',modeBarButtonsToRemove:['lasso2d','select2d','autoScale2d']};
 var H=!!D.holdings;
 function pct(v,d){if(v==null||isNaN(v))return '—';return (v>=0?'+':'')+(100*v).toFixed(d==null?1:d)+'%';}
-var VIS={},HV='sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
+var VIS={},HV=(D.holdings&&D.holdings.view)||'sleeve',HM='stack',S=D.dates[0],GD=document.getElementById(ID+'_fig'),HPOS=[];
 if(H){var a=D.holdings.at,q=0;for(var k=0;k<D.dates.length;k++){while(q+1<a.length&&a[q+1]<=k)q++;HPOS.push(q);}}
 function pick(i){var out=[i];if(!D.plot){for(var k=i+1;k<D.dates.length;k++)out.push(k);}else D.plot.forEach(function(k){if(k>i)out.push(k);});return out;}
 function take(arr,ks){return ks.map(function(k){return arr[k];});}
@@ -541,6 +544,7 @@ def book_chart(
     presets: Optional[Sequence[Tuple[str, str]]] = None,
     cash=None,
     freq: Optional[str] = None,
+    holdings_view: Optional[str] = None,
     element_id: str = "bc1",
     fig_label: str = "图 1",
     table_label: str = "表 1",
@@ -556,8 +560,12 @@ def book_chart(
     (sleeve one of :data:`SLEEVES`, unknown: other). An ETF without a label is drawn under its
     code with a warning. ``marks``: (date, label) vertical lines. ``presets``: (button label, date); by
     default 全程 and one button per mark. ``cash``: daily cash returns, adds Sharpe over cash.
+    ``holdings_view``: the holdings view the chart opens in, "sleeve" (按类别) or "ticker" (按基金); by default
+    按类别, or 按基金 when the holdings fill one sleeve only (then the switch is hidden: one block says nothing).
     Plotly.js is not included: put :func:`plotly_script` once in the page.
     """
+    if holdings_view not in (None, "sleeve", "ticker"):
+        raise ValueError("holdings_view is 'sleeve' (按类别) or 'ticker' (按基金)")
     if not re.fullmatch(r"[A-Za-z][\w-]*", element_id):
         raise ValueError("element_id must be a plain HTML id")
     data = payload(
@@ -570,6 +578,7 @@ def book_chart(
         labels=labels,
         cash=cash,
         freq=freq,
+        holdings_view=holdings_view,
     )
     data["marks"] = [[str(d)[:10], label] for d, label in marks]
     first, last = data["dates"][0], data["dates"][-1]
@@ -588,14 +597,23 @@ def book_chart(
         every = _FREQ_WORDS.get(data["freq"], f"按 {data['freq']} 取的日子")
         when = f"图上只画{every}的点（回撤线也是），所以图上看不到期间的最低点；下表的数字仍按每个交易日算"
     hold = ""
+    one = holdings is not None and len(data["holdings"]["layers"]) == 1
+    by_etf = holdings is not None and data["holdings"]["view"] == "ticker"
+    on, off = ' class="on"', ""
     if holdings is not None:
-        hold = f"；下：{_html.escape(data['holdings']['book'])}的持仓（% 资本），可按类别或按基金、叠加或分开看，颜色同类同色系；黑线是总敞口（超过 100% 即加杠杆），悬停看最大的五只 ETF"
+        views = "按基金" if one else "可按类别或按基金"
+        hold = f"；下：{_html.escape(data['holdings']['book'])}的持仓（% 资本），{views}、叠加或分开看，颜色同类同色系；黑线是总敞口（超过 100% 即加杠杆），悬停看最大的五只 ETF"
     hold_ctl = ""
     if holdings is not None:
         hold_ctl = (
-            '<div class="bc-ctl">持仓图：<button type="button" data-hv="sleeve" class="on">按类别</button>'
-            '<button type="button" data-hv="ticker">按基金</button>　'
-            '<button type="button" data-hm="stack" class="on">叠加</button><button type="button" data-hm="lines">分开</button>　'
+            '<div class="bc-ctl">持仓图：'
+            + (
+                ""
+                if one
+                else f'<button type="button" data-hv="sleeve"{off if by_etf else on}>按类别</button>'
+                f'<button type="button" data-hv="ticker"{on if by_etf else off}>按基金</button>　'
+            )
+            + '<button type="button" data-hm="stack" class="on">叠加</button><button type="button" data-hm="lines">分开</button>　'
             '<button type="button" data-ha="show">全部显示</button><button type="button" data-ha="hide">全部隐藏</button>'
             '<span class="bc-note">　点持仓图例显示或隐藏一项，双击只看这一项；“分开”把每项画成自己的线，好比较轮动（总敞口线在“分开”里默认隐藏，点图例可打开）。</span></div>'
         )
