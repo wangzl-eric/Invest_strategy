@@ -171,6 +171,7 @@ grammar. Guide: [`docs/guides/strategy_thesis.md`](../../docs/guides/strategy_th
 | [090](#idea-090) | `risk` | **size-slow-bonds-on-their-stress-volatility** | 4 | 4 | 3 | **11** |
 | [095](#idea-095) | `structure` | **more-stocks-in-the-book-with-a-stop-days-into-a-fall** | 3 | 4 | 4 | **11** |
 | [098](#idea-098) | `signal` | **bond-carry-and-trend-across-countries-duration-neutral** | 4 | 3 | 4 | **11** |
+| [099](#idea-099) | `signal` | **easing-state-steepener-3m10y** | 4 | 3 | 4 | **11** |
 | [029](#idea-029) | `regime` | **real-rate-buffer-supply-shock-reaction** | 4 | 4 | 2 | **10** |
 | [031](#idea-031) | `regime` | **direction-of-travel-conditioning** | 4 | 3 | 3 | **10** |
 | [032](#idea-032) | `method` | **base-rate-override-tell** | 3 | 4 | 3 | **10** |
@@ -1939,7 +1940,7 @@ The source note evidences the second half without stating it: in its 1-month gri
 *inspired by:* 来源：研究计划 （补记）
 *applies to:* Any policy rate with a listed monthly or meeting-dated strip — fed funds (ZQ) and three-month SOFR (SR3) futures here; ESTR, SONIA and TONA strips abroad — and the duration buckets that load on the front end.
 <!-- edges -->
-*related:* [IDEA-049](#idea-049) the term-premium half of the same yield · [IDEA-038](#idea-038) the strip arithmetic it reads · [IDEA-097](#idea-097) the same easing-cycle forecast error, traded in the slope instead of duration
+*related:* [IDEA-049](#idea-049) the term-premium half of the same yield · [IDEA-038](#idea-038) the strip arithmetic it reads · [IDEA-097](#idea-097) the same easing-cycle forecast error, traded in the slope instead of duration · [IDEA-099](#idea-099) the same easing-cycle forecast error traded in the slope, only while the Fed is cutting
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* ZQ curve slope (front → furthest active month within a year, PIT) = the priced 12-month policy change → long duration when cuts are priced, underweight when hikes are, quarterly horizon
 *screen:* 2026-10-28 · **FAIL** · [`policy_path_zq_idea050`](../../alpha_research/research/signals/policy_path_zq_idea050/signal.yaml) · spec `5baf309c2999` · IC 0.069 (NW t 0.58, BH p 0.704); loses to equal_weight, inverse_vol, momentum_12_1
@@ -3653,7 +3654,7 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 *inspired by:* [IDEA-095](#idea-095) · M-010 · M-030 · 来源：负责人的方向、平台研究、研究计划 （补记）
 *applies to:* the base book's 18 ETFs in six premia (stocks; Treasuries; TIP; credit; commodities; gold and silver) and its three rules (the trend cut, the credit-to-Treasuries switch on a deep VIX-curve inversion, the drawdown tiers), each as a daily return stream at a stated unit of risk, combined later by an allocator with the book's limits as constraints.
 <!-- edges -->
-*related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-100](#idea-100) a duration-hedged credit spread proposed to replace the DURATION module
+*related:* [IDEA-095](#idea-095) the source book: the G137 candidate this card must rebuild, closed FAIL · [IDEA-049](#idea-049) the base book of documented premia whose sleeves are the return modules here · [IDEA-037](#idea-037) the trend gate, here one module, written as timing only · [IDEA-094](#idea-094) the credit-to-Treasuries switch, here the STRESS module acting on credit after the trend score · [IDEA-097](#idea-097) a DV01-neutral steepener proposed to replace the TERM module · [IDEA-099](#idea-099) an easing-state steepener that could stand in for part of the TERM module · [IDEA-100](#idea-100) a duration-hedged credit spread proposed to replace the DURATION module
 *card:* tradable via `etf` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* six inverse-vol premia sleeves held at their average trend score + TREND as timing only + STRESS on scored credit + DD on the combined NAV, each a daily stream at 10% volatility over the training years → an allocator (design after G140) weights them under the 25% per-ETF and 1.5x gross limits → monthly ETF targets, next-open fills; first test: the same rebuild of both books at daily R² ≥ 0.90
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only, every run logged in the [log](../studies/2026-12-16_eda_signal-decomposition/sandbox_log.jsonl), neither looks nor trials · goal G141: [plan](../studies/2026-12-16_eda_signal-decomposition/eda_plan.md) committed before any data run (`405a6601`), [page in Chinese](../studies/2026-12-16_eda_signal-decomposition/signals.html)
@@ -3687,16 +3688,16 @@ No P7 look is run at this prior. A recorded test would need a `condition.yaml` o
 <a id="idea-097"></a>
 ### IDEA-097 · steepener-momentum-replaces-outright-duration
 
-`signal` · **status: unvalidated** · **10/15**
+`signal` · **status: graveyard** · **10/15**
 *source:* the owner by voice on 2026-12-16, passed on by the lead as goal G147: Treasuries should not sit in the base book as outright duration; trade the curve instead ("如果一直在降息…国债的 curve 很可能是从 inverted 到 normal…build 一个 momentum signal on steepening"), and "可以" to a card. Written by researcher session spare-4 after the [literature review](../studies/2026-12-16_duration_strategies/review.md) (Durham 2013, Sihvonen 2024, Hoffstein 2019, Koijen et al. 2018, Cieslak 2018, Hillenbrand 2025).
 *inspired by:* M-061 · 来源：负责人的方向、平台研究
 *applies to:* the 2s10s slope of the US Treasury curve, held DV01-neutral: CME ZT against ZN from 2010-06, and before that a constant-maturity steepener built from FRED yields; the ETF form (SHY against IEF) as a check. Role in the base book: the replacement for the duration module (G141's TERM, about 45% of the candidate's risk).
 <!-- edges -->
-*related:* [IDEA-049](#idea-049) the duration it would replace, and the slope carry that is this trade's carry leg · [IDEA-050](#idea-050) the same easing-cycle forecast error read as a duration signal on the ZQ strip; recorded FAIL · [IDEA-096](#idea-096) the base book's TERM module this card would take the place of · [IDEA-098](#idea-098) the same trade's carry and trend read across countries · [IDEA-001](#idea-001) the stock-bond correlation that made outright duration a hedge, and stopped in 2022
+*related:* [IDEA-049](#idea-049) the duration it would replace, and the slope carry that is this trade's carry leg · [IDEA-050](#idea-050) the same easing-cycle forecast error read as a duration signal on the ZQ strip; recorded FAIL · [IDEA-096](#idea-096) the base book's TERM module this card would take the place of · [IDEA-098](#idea-098) the same trade's carry and trend read across countries · [IDEA-001](#idea-001) the stock-bond correlation that made outright duration a hedge, and stopped in 2022 · [IDEA-099](#idea-099) the refined hypothesis after this card closed: the steepener held only in the easing state
 *card:* tradable via `futures` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
 *sketch:* at each month-end, the 2s10s slope's change over the past 6 months (FRED DGS10 − DGS2, point in time) → its sign → hold a DV01-neutral steepener (long ZT, short ZN, each leg sized to the same DV01) after a steepening, the flattener after a flattening, scaled to 10% volatility on trailing 63-session returns, one-month hold; read against always holding the steepener and against the sign of the slope carry
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only · goal G147
-*eda:* 2026-12-16 · [EDA plan](../studies/2026-12-16_eda_curve-steepener/eda_plan.md) committed and pushed before any data run · not run yet
+*eda:* 2026-12-16 · [EDA plan](../studies/2026-12-16_eda_curve-steepener/eda_plan.md) committed and pushed before any data run (G147) · [EDA](../studies/2026-12-16_eda_curve-steepener/eda.md) and [page](../studies/2026-12-16_eda_curve-steepener/steepener.html) (G148, train only to 2021-12-31): **recommend `close`** by the plan's rule — the slope does not trend over 6 months (VR6 0.93, z −0.29), FRED vs ZT/ZN futures 0.876 (< 0.90), beta −0.65 on IEF (not level-neutral); the curve did steepen after all 7 first cuts and easing was under-priced at 6 of 7; looks P7-1 momentum IC 0.118 t 3.2, P7-2 easing state IC 0.135 t 3.4, P7-3 carry IC −0.015 (ledger 59–61); failure review proposes an easing-state steepener (3m10y front leg) as a new card · **lead decision: close (lead, 2026-12-16, DX54)** — the policy link holds, the 6-month slope-momentum link does not ([eda.md](../studies/2026-12-16_eda_curve-steepener/eda.md) §8–9); refined hypothesis carried on [IDEA-099](#idea-099)
 *triage:* 2026-12-16 (researcher session spare-4; before any data) · **not selected: the EDA comes first (DX42)** · **Live source:** FRED DGS2 and DGS10, free and published daily; CME ZT and ZN settles are frozen in the lake at 2026-10-23 (no free live source checked), so the live form would read FRED or ETF closes · **Written prior (DX23).** (1) *Expected effect:* Durham (2013) reports a duration-neutral long-short information ratio of 1.01 in sample (1996-2013); halved for publication and in-sample choice and again for a single slope instead of the whole curve, a Sharpe ratio near 0.3, a monthly IC near 0.05. (2) *Power:* `lead power --test screen --universe equity12 --scope time_series --ic 0.05 --n-trials 6` (the fifth `rates_curve` spec; equity12 is the nearest table) → **0.575**, over the 0.10 line; the table caps at IC 0.05. *What could lower it:* few independent cycles (about six easing turns since 1976, one in the futures years). · **Not a repeat:** [IDEA-049](#idea-049) holds duration in proportion to carry and [IDEA-050](#idea-050) times duration on the priced path; neither holds the slope without the level.
 
 **Statement.** Holding Treasuries as duration earns the level of rates, which in 2006-2021 was one long policy-driven fall. A position that is long the 2-year and short the 10-year at the same DV01 earns only the change in the slope, and the slope moves with the policy cycle: it flattens into the late hikes and steepens once cuts come. If those moves trend for months, a steepener held in the slope's recent direction earns a return that does not need rates to keep falling.
@@ -3877,6 +3878,72 @@ The checker was extended in the same pass to close that blind spot.
 - [IDEA-045](#idea-045) premium-scales-with-priced-dispersion: durability 3 -> 1 (the new low anchor) and economic rationale 3 -> 2. The extractor's own note conceded it is partly circular and indistinguishable from correct compensation for a real risk; that plus ex-post thresholds and undetectable regime end is the rubric's durability 1.
 - [IDEA-046](#idea-046) calendar-clustered-trigger-resolution: economic rationale 3 -> 1 (the new low anchor), durability 3 -> 2.
 - Testability corrections applied pool-wide from live checks against get_data: WRESBAL, DFII10, SOFR, T5YIE, DGS1, GDPC1, ^N225, ZN, DBMF, USDBRL=X, TIP, DBC, UUP, EFA and EEM all raise ValueError even where the data physically sits in the Parquet lake — a registry gap, not a data gap, and I scored it as a 1-line fix rather than a hard blocker. Confirmed working: BAMLH0A0HYM2, BAMLC0A0CM, TLT, IEF, SHY, GLD, USO, SPY, QQQ, XLB, XLI, DGS2/5/10/30, T10YIE, VIXCLS, IORB, DFF, GDP, CPIAUCSL, all seven G10 FX crosses. Confirmed absent with no substitute: any options pricing or P&L module in alpha_research/backtests (only a VIX notebook), any CFTC connector, any JGB curve, any repo/OIS instrument series.
+
+<a id="idea-099"></a>
+### IDEA-099 · easing-state-steepener-3m10y
+
+`signal` · **status: unvalidated** · **11/15**
+*source:* derived after results from [IDEA-097](#idea-097), closed after its EDA on 2026-12-16 (goal G148; lead decision under DX54: "the policy link holds, the momentum link does not"). The refinement is the first of the three in that EDA's failure review ([eda.md](../studies/2026-12-16_eda_curve-steepener/eda.md) §9). Written by researcher session spare-4 after the training results and before anything from 2022 on. `ideas fork` needs a recorded spec, and IDEA-097 closed before any recorded test, so this card is written by hand in the parent's family (failure-review guard).
+*inspired by:* [IDEA-097](#idea-097) · M-096 · 来源：平台研究、负责人的方向
+*applies to:* the US Treasury curve between the 3-month rate and the 10-year, held DV01-neutral and only while the Fed is in an easing cycle, flat otherwise. Forms:
+- FRED constant-maturity, DTB3 against DGS10, 1976-2021;
+- futures: a 3-month rate future (ZQ from 2010, SR3 from 2018, both in the CME chain) against ZN.
+
+The 3-month leg's DV01 is small, so the position is short 10-year DV01 hedged by a large notional of front-end rate futures. Role: a candidate to stand in for part of the base book's duration module ([IDEA-096](#idea-096) TERM).
+<!-- edges -->
+*related:* [IDEA-097](#idea-097) the parent, closed: same steepener timed by 6-month slope momentum, whose trend link failed · [IDEA-050](#idea-050) the same easing-cycle forecast error read on the ZQ strip as a duration signal; recorded FAIL · [IDEA-096](#idea-096) the TERM module this could partly replace
+*card:* tradable via `futures` · evidence `novel` · family `rates_curve` · data `in_lake` · role `alpha`
+*sketch:* at each month-end, the easing state = the fed funds rate (FRED DFF, point in time) 126 sessions earlier minus today > 0.75 points → if on, hold a DV01-neutral steepener (long the 3-month leg, short the 10-year, each leg sized to the same DV01) scaled to 10% volatility on trailing 63-session returns, one-month hold; if off, flat → read against always holding the 3m10y steepener, against IDEA-097's 2s10s form in the same state, and against outright short 10-year duration of the same volatility (the level part)
+*sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only · derived after results, counted in family `rates_curve` (7 specs so far, IDEA-097's looks P7-1 to P7-3 included)
+*triage:* 2026-12-16 (researcher session spare-4; after IDEA-097's training results, before any 2022+ data) · **not selected: an EDA comes first (DX42)** · blocked by: none · **Live source:** FRED DFF, DTB3 and DGS10 are free and published daily. The CME settles in the lake are frozen at 2026-10-23, so the live form reads FRED or ETF closes (BIL/SGOV against IEF) until a live futures source is bought. · **Sample:**
+- training (1976-2021): about 7 easing cycles, 118 months in the easing state;
+- holdout (2022-01 to 2025-09): one cycle, the cuts of 2024-09 to 2024-12 (public record of the Fed's decisions; no holdout data read), so about half a year in the state;
+- consequence: the single final run on 2022 onward (DX136) rests on one cycle.
+
+**How that run is judged, fixed now:**
+- it is a sign-and-mechanism check, not a significance test;
+- pass on 2022 onward needs all of the following:
+  1. the steepener is flat in every month of 2022-2023 (the hiking years);
+  2. its return over the 2024-25 easing months is positive;
+  3. the 3m10y slope steepens from the first cut (2024-09) to 12 months later;
+- the written power (`lead power`) is stated before the run; if it is below the 10% pre-trial line (DX130) no final run is proposed, and the card waits for another cycle or for cases from other countries (below).
+
+**Statement.** The yield curve steepens after the Fed starts cutting, and the 2-year under-prices how far the cuts go. Holding the steepener only while the Fed is cutting, with the front leg at the 3-month rate (closest to policy), trades that forecast error directly. It does not rely on the slope trending in general, which it does not.
+
+**Thesis.**
+- *Economic rationale:* the front end is priced off the expected policy path, and forecasters under-predict how far an easing cycle runs (Cieslak 2018). In our data the 2-year had priced less easing than came at 6 of 7 first cuts (priced −0.9 to +0.9 points over 12 months, realised −0.1 to −3.9), and the curve steepened in the 12 months after all 7 first cuts (+0.06 to +1.98 points on 2s10s, +1.35 on average on 3m10y). The long end's holders (pensions, insurers, reserve managers) trade on term premium and inflation, not the cycle, so the short end falls faster once cuts run. Outside easing the trade is flat, because in hiking months slope changes revert (one-month autocorrelation −0.25), which is where IDEA-097's momentum lost.
+- *What it earns:* **mispricing** — the depth of an easing cycle is under-priced in front-end rates, by forecasters and positions anchored on the priced path. Arbitrage is limited: the signal is rare (a cycle every 5-7 years), the 3-month leg needs a large notional, and a bull steepener pays in recessions, so it is held as insurance, not harvested as a premium.
+- *When it fails:*
+  - the zero lower bound: once the policy rate is near zero the front leg is pinned and the slope moves only with the 10-year (R² of the front leg in slope changes 0.04 at the bound against 0.50 otherwise; the 2s10s steepener lost 44% in the 2010s) · proxy `zero_rates`
+  - long yields fall faster than short ones in a flight to quality, a bull flattener inside an easing cycle; the 2s10s steepener's beta on IEF was −0.65, so part of its return is a short-duration bet that loses when long bonds rally · not measurable: a level effect, not a state, measured in the EDA as the beta on IEF in the easing months and by the comparison with outright short duration of the same volatility
+  - cuts priced fully or more than fully at the first cut (1998: −0.58 priced, −0.14 realised; the 2s10s slope rose only +0.06) · not measurable: not a regime; read as 3-month yield minus DFF at the first cut against the realised 12-month change
+  - cuts stop and hikes resume within months, so the state switches off late · proxy `hiking_cycle`
+  - easing with high inflation, where the long end sells off for a reason the thesis does not name · proxy `high_inflation`
+
+**Mechanism — who pays, why it persists.** Holders of front-end paper and receivers of fixed rates set to the priced path are paid less than the realised path delivers once cuts run deeper than priced. The forecast error has the same sign in every cycle since 1984 except 1998. It persists because each cycle is priced from the Fed's own projections, which lag in easing. The state rule only acts after about 0.75 points of cuts, so it gives up the first months; that is the price of knowing the state at the time.
+
+| | | |
+|---|:--:|---|
+| Economic rationale | **4/5** | A named forecast error, shown in our data at 6 of 7 cuts and 7 of 7 steepenings; but only 7 cases. |
+| Durability | **3/5** | Policy cycles recur and forecasters keep anchoring; the zero bound and the level loading can take the return away for a decade. |
+| Testability | **4/5** | FRED, ZQ, SR3 and ZN are in the lake and signed off; about 7 cycles in training and one in the holdout. |
+
+**Evidence so far.** Ours, to 2021, read before this card was written (it is derived after results), from IDEA-097's EDA:
+- The easing state as a counted look on the 2s10s steepener (P7-2, ledger row 60): IC 0.135, NW t 3.43, 540 months. On the 3m10y form no look has been run.
+- Steepening after first cuts, described on three slopes: 7 of 7 on 2s10s, 2s5s and 3m10y. The 3m10y slope moved most, +1.35 points on average.
+- None of these numbers is out of sample.
+
+Published: Cieslak (2018) on the forecast error in easings; ING and other practitioner notes on the curve steepening as cuts come.
+
+**To test later.** None is run.
+1. An EDA with its plan committed first. Its checks:
+   - the chain on the 3m10y form, 1976-2021;
+   - the five failure conditions;
+   - the beta on IEF in the easing months;
+   - ZQ/SR3 against ZN from 2010;
+   - at most three counted looks, in family `rates_curve`.
+2. Cases from other countries in the training years, as more independent cycles of the same mechanism: the Bund, gilt and Canada cycles in the pysystemtrade history ([IDEA-098](#idea-098)'s data, now tradable, DX143). This needs a short-rate series per country.
+3. One frozen design for 2022 onward, judged as the triage line states and only with the owner's word.
 
 <a id="idea-100"></a>
 ### IDEA-100 · duration-hedged-credit-spread-premium

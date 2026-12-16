@@ -1,0 +1,335 @@
+"""IDEA-097 EDA page in Chinese (G148): steepener.html from the saved results (no look, no new statistic on returns).
+
+Run: ``PYTHONPATH=. python knowledge/studies/2026-12-16_eda_curve-steepener/build_page.py``.
+Reads eda_results.json, p7_looks.json, results/rest.json and results/daily.csv.gz; the DV01 table re-reads FRED to 2021-12-31.
+"""
+
+from __future__ import annotations
+
+import html
+import importlib.util
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from knowledge.shared.book_chart import BookSpec, book_chart, plotly_script
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("idea097_checks", HERE / "checks.py")
+C = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(C)
+
+CN_CHECK = {
+    "front_end_follows_policy": ("谁在动", "2 年期随政策利率走，10 年期少得多"),
+    "easing_underpriced": ("压力", "首次降息时，2 年期定价的降息少于实际"),
+    "slope_trend_persistence": ("痕迹", "斜率按月有趋势（6 个月方差比 > 1）"),
+    "steepening_in_easing": ("痕迹", "首次降息后 12 个月曲线变陡"),
+    "carry_when_inverted": ("失效：倒挂", "倒挂时陡峭化交易付出 carry"),
+    "hiking_flattens": ("失效：加息", "加息周期里曲线变平"),
+    "policy_turns": ("失效：政策转向", "政策转向时斜率趋势断掉（计数）"),
+    "bear_steepening": ("失效：高通胀", "高通胀时熊陡（斜率随 10 年期上行）"),
+    "zlb_pins_front": ("失效：零利率", "零利率时 2 年期不动，斜率只跟 10 年期"),
+    "fred_vs_futures": ("痕迹", "FRED 构造与 ZT/ZN 期货构造一致"),
+    "level_neutral": ("收益", "按 DV01 中性后，几乎不带利率水平或股票风险"),
+}
+CN_STATUS = {"holds": "成立", "refuted": "<b>被否定</b>", "undecided": "未定"}
+
+
+def tbl(head, rows, label, note=""):
+    h = "".join(f"<th>{x}</th>" for x in head)
+    b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    n = f"<p class='note'>{note}</p>" if note else ""
+    return f"<p class='cap'>{label}</p><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>{n}"
+
+
+def dv01_rows(ctx):
+    y = ctx.y
+    rows = []
+    for d in [
+        "1981-08-31",
+        "2000-05-31",
+        "2007-08-31",
+        "2012-06-29",
+        "2019-07-31",
+        "2021-12-31",
+    ]:
+        t = y.index[y.index <= d][-1]
+        y2, y5, y10 = y.loc[t, "DGS2"], y.loc[t, "DGS5"], y.loc[t, "DGS10"]
+        d2, d10 = float(C.par_duration(2, y2)), float(C.par_duration(10, y10))
+        d7 = float(C.par_duration(7, y5 + 0.4 * (y10 - y5)))
+        zt_dv01 = 200_000 * d2 * 1e-4  # ZT face USD 200k
+        zn_dv01 = 100_000 * d7 * 1e-4  # ZN face USD 100k
+        k = ctx.k.loc[:t].dropna()
+        rows.append(
+            [
+                t.date(),
+                f"{y2 * 100:.2f}% / {y10 * 100:.2f}%",
+                f"{d2:.2f}",
+                f"{d10:.2f}",
+                f"{d10 / d2:.2f}",
+                f"{1e4 / (d2 * 1e-4) / 1e6:.1f} / {1e4 / (d10 * 1e-4) / 1e6:.1f}",
+                f"{zt_dv01:.1f} / {zn_dv01:.1f}",
+                f"{zn_dv01 / zt_dv01:.2f}",
+                f"{k.iloc[-1]:.1f}" if len(k) else "—",
+            ]
+        )
+    return rows
+
+
+def main() -> None:
+    ctx = C.build_context()
+    res = json.loads((HERE / "eda_results.json").read_text())
+    rest = json.loads((HERE / "results" / "rest.json").read_text())
+    looks = rest["looks"]
+    d = pd.read_csv(HERE / "results" / "daily.csv.gz", index_col=0, parse_dates=True)
+    checks = {c["check"]: c for c in res}
+
+    # easing-state curve: the P7-2 object (state at month-end, held the next month); drawn after the look was recorded
+    dff = d["dff"].dropna()
+    me = C.month_ends(dff.index)
+    state = ((dff - dff.shift(126)).loc[me] < -0.75).astype(float)
+    pos2 = state.reindex(d.index).shift(1).ffill()
+    easing = (pos2 * d["steep"]).loc["1977-01-01":]
+    fred1 = pd.DataFrame(
+        {
+            "unsigned": d["steep"].loc["1977-01-01":],
+            "mom": d["steep_signed"].loc["1977-01-01":],
+            "easing": easing,
+        }
+    ).dropna(subset=["unsigned"])
+    marks = [(f"{ym}-01", f"首次降息 {ym}") for ym in C.FIRST_CUTS]
+    specs1 = {
+        "unsigned": BookSpec(
+            "M-094 陡峭化（一直持有）",
+            "做多 2 年、做空 10 年，按 DV01 中性，10% 目标波动",
+            "#7f7f7f",
+            dash="dash",
+        ),
+        "mom": BookSpec(
+            "M-095 陡峭化 × 6 个月斜率动量方向（P7-1）",
+            "月末斜率比 6 个月前高就做陡，低就做平，持有下个月",
+            "#d62728",
+            main=True,
+        ),
+        "easing": BookSpec(
+            "M-096 仅在降息状态做陡（P7-2）",
+            "月末联邦基金利率 126 个交易日下降超过 0.75 个百分点时做陡，否则空仓",
+            "#1f77b4",
+        ),
+    }
+    c1 = book_chart(
+        fred1,
+        specs1,
+        marks=marks,
+        presets=[
+            ("全程", "1977-01-03"),
+            ("2000 年起", "2000-01-03"),
+            ("2010 年起", "2010-06-01"),
+        ],
+        element_id="c1",
+        fig_label="图 1",
+        table_label="表 3",
+        caption="FRED 恒定期限构造，1977-01 至 2021-12-31（训练期），日度，超额收益（相对 3 个月国库券），无交易成本。"
+        "红线和蓝线是 P7-1、P7-2 两次计数查看的对象，在查看记录之后才画出（描述，不是新的检验）。",
+    )
+    fut = (
+        pd.DataFrame({"fut": d["fut_steep"], "fred": d["steep"]})
+        .loc["2010-10-01":]
+        .dropna()
+    )
+    specs2 = {
+        "fut": BookSpec(
+            "M-097 期货陡峭化（ZT 多 / ZN 空）",
+            "CME 实际持有合约收益，按 DV01 配比，10% 目标波动",
+            "#2ca02c",
+            main=True,
+        ),
+        "fred": BookSpec(
+            "M-094 FRED 陡峭化（2 年 / 10 年恒定期限）", "同一时段，同样的波动缩放", "#7f7f7f", dash="dash"
+        ),
+    }
+    c2 = book_chart(
+        fut,
+        specs2,
+        element_id="c2",
+        fig_label="图 2",
+        table_label="表 4",
+        include_style=False,
+        caption="2010-10 至 2021-12-31，两条都不带方向（一直做陡）。期货腿是 7 年名义期限的 ZN，不是 10 年，所以波动只有 FRED 构造的 0.84。",
+    )
+    # figure 3: slope and policy rate (levels, not a growth curve)
+    s = d[["slope", "dff"]].dropna().resample("W").last()
+    fig3 = {
+        "data": [
+            {
+                "x": s.index.strftime("%Y-%m-%d").tolist(),
+                "y": s["slope"].round(3).tolist(),
+                "name": "10 年减 2 年（百分点）",
+                "type": "scatter",
+                "line": {"color": "#d62728", "width": 1.3},
+            },
+            {
+                "x": s.index.strftime("%Y-%m-%d").tolist(),
+                "y": s["dff"].round(3).tolist(),
+                "name": "联邦基金利率（%，右轴）",
+                "type": "scatter",
+                "yaxis": "y2",
+                "line": {"color": "#555", "width": 1},
+            },
+        ],
+        "layout": {
+            "height": 380,
+            "margin": {"l": 50, "r": 50, "t": 20, "b": 40},
+            "yaxis": {"title": {"text": "斜率，百分点"}, "zeroline": True},
+            "yaxis2": {
+                "title": {"text": "联邦基金利率 %"},
+                "overlaying": "y",
+                "side": "right",
+                "showgrid": False,
+            },
+            "shapes": [
+                {
+                    "type": "line",
+                    "x0": f"{ym}-01",
+                    "x1": f"{ym}-01",
+                    "yref": "paper",
+                    "y0": 0,
+                    "y1": 1,
+                    "line": {"color": "#1f77b4", "dash": "dot", "width": 1},
+                }
+                for ym in C.FIRST_CUTS
+            ],
+            "legend": {"orientation": "h", "y": -0.12},
+        },
+    }
+
+    chk_rows = []
+    for name, (link, imp) in CN_CHECK.items():
+        c = checks[name]
+        nums = c.get("numbers", {})
+        keep = {k: v for k, v in nums.items() if not isinstance(v, (list, dict))}
+        chk_rows.append(
+            [
+                link,
+                imp,
+                CN_STATUS[c["status"]],
+                html.escape(", ".join(f"{k} {v}" for k, v in keep.items())),
+            ]
+        )
+    look_rows = [
+        [
+            lid,
+            q,
+            f"{looks[lid]['ic_mean']:.3f}",
+            f"{looks[lid]['t']:.2f}",
+            f"{looks[lid]['p_value']:.4f}",
+            f"{looks[lid]['bh_adjusted_p']:.3f}",
+            looks[lid]["n"],
+            looks[lid]["ledger_id"],
+        ]
+        for lid, q in (
+            ("P7-1", "6 个月斜率变化的方向"),
+            ("P7-2", "降息状态（1 / 0）"),
+            ("P7-3", "陡峭化 carry 的方向"),
+        )
+    ]
+    sc = rest["scope_comparison"]
+    scope_rows = [
+        [
+            k,
+            sc[k]["VR3"],
+            f"{sc[k]['VR6']}（z {sc[k]['z6']}）",
+            f"{sc[k]['steepened_after_first_cut']} / 7",
+            f"{sc[k]['mean_change_12m_after_cut']:+.2f}",
+        ]
+        for k in ("2s10s", "2s5s", "3m10y")
+    ]
+    st_rows = [
+        [
+            {"easing": "降息", "hiking": "加息", "other": "其他"}[k],
+            v["months"],
+            f"{v['autocorr_1m']:+.3f}",
+            f"{v['mean_change_bp']:+.1f}",
+        ]
+        for k, v in sc["slope_change_by_state"].items()
+    ]
+    ep = checks["steepening_in_easing"]["numbers"]["episodes"]
+    eu = checks["easing_underpriced"]["numbers"]["episodes"]
+    ep_rows = [
+        [
+            e["first_cut"],
+            f"{u['dff_before']:.2f}",
+            f"{u['priced_12m']:+.2f}",
+            f"{u['realised_12m']:+.2f}",
+            f"{e['slope_before']:+.2f}",
+            f"{e['change']:+.2f}",
+        ]
+        for e, u in zip(ep, eu)
+    ]
+
+    css = """body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;color:#222;line-height:1.6}
+h1{font-size:24px}h2{font-size:19px;margin-top:32px;border-bottom:1px solid #ddd}table{border-collapse:collapse;font-size:13px;margin:6px 0 4px}
+td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f4f4f4}.cap{font-weight:600;margin:14px 0 2px}.note{font-size:12px;color:#666}
+.verdict{background:#fff4f0;border-left:4px solid #d62728;padding:10px 14px}.formula{background:#f8f8f8;padding:8px 12px;font-family:Menlo,monospace;font-size:13px;white-space:pre-wrap}"""
+    body = f"""
+<h1>IDEA-097 国债曲线陡峭化动量（DV01 中性）：EDA 结果</h1>
+<p class='note'>2026-12-16 · 研究员会话 spare-4 · 目标 G148 · 所有数据只读到 2021-12-31（训练期，DX136）· 计划 <code>eda_plan.md</code> 在读任何数据之前提交（4fc9307d，11:46:39）</p>
+<div class='verdict'><b>结论：建议关闭这张卡（按计划预设的规则）。</b>卡片假设"斜率按月有趋势，用 6 个月动量去做"，这一环在数据里不成立：
+斜率月度变化的 6 个月方差比 0.93（z −0.29），低于 1。另外两个 spec 条件也没过：FRED 与期货日度相关 0.876（线 0.90），对 IEF 的 beta −0.65（线 ±0.5）。
+<br>但收益是真的：P7-1（动量方向）IC 0.118、t 3.2；P7-2（降息状态）IC 0.135、t 3.4。钱来自政策周期——7 次首次降息后曲线全部变陡，其中 6 次实际降息多于 2 年期的定价——
+而不是来自斜率的一般趋势。失败复盘把它变成一张新卡的候选："只在降息状态做陡，前腿用 3 个月"，交给主管决定。</div>
+
+<h2>1. 方法：陡峭化怎么构造</h2>
+<p>斜率 $s_t = y^{{10}}_t - y^{{2}}_t$（FRED DGS10、DGS2，按发布滞后 1 天对齐）。每一条腿用恒定期限的平价债近似，日度超额收益（相对 3 个月国库券 DTB3）：</p>
+<div class='formula'>$$r^n_t = \\frac{{y^n_{{t-1}} - y^{{3m}}_{{t-1}}}}{{252}} - D(n, y^n_{{t-1}})\\,\\Delta y^n_t,\\qquad D(n,y) = \\frac{{1}}{{y}}\\Big(1-(1+y/2)^{{-2n}}\\Big)$$
+$$r^{{\\text{{陡}}}}_t = \\frac{{r^2_t}}{{D_2}} - \\frac{{r^{{10}}_t}}{{D_{{10}}}}\\quad\\text{{（每 1 单位 DV01 做多 2 年、做空 10 年）}}$$</div>
+<p>除以久期就是 DV01 中性：两条腿对利率平行移动 1 bp 的盈亏相同、方向相反，剩下的只是斜率变化。表 1 用真实数字说明：
+2019-07-31（那次首次降息前一天），2 年期久期 1.96、10 年期 9.00，所以每 1 元 10 年期空头要配 4.6 元 2 年期多头。
+期货版本用 ZT（面值 20 万美元，按 2 年久期）和 ZN（面值 10 万美元，按 7 年久期，在 DGS5 与 DGS10 之间线性插值），每一份 ZN 配约 1.6 份 ZT。
+最后整条腿按 $0.10/\\hat\\sigma_{{63}}$ 缩放到 10% 年化波动，在月末定、下个月持有（事前，没有前视）。</p>
+{tbl(["日期", "2 年 / 10 年收益率", "$D_2$", "$D_{10}$", "名义比 $D_{10}/D_2$", "每 1 万美元/bp 的名义（百万美元）2 年 / 10 年", "每份合约 DV01（美元/bp）ZT / ZN", "每份 ZN 配几份 ZT", "波动缩放倍数 k"], dv01_rows(ctx), "表 1 · DV01 权重（真实数字）", "收益率越低，长端久期越大，要配的 2 年期越多：1981 年 3.1 倍，2021 年 4.7 倍。k 是每 1 单位 DV01 收益再乘的倍数，让陡峭化达到 10% 年化波动。")}
+<p>信号：$S_m = \\operatorname{{sign}}(s_m - s_{{m-126}})$，月末看，持有下个月。三次计数查看（P7）都用 FRED 构造、10% 波动、月末打分、下 21 个交易日的收益、1977–2021。</p>
+
+<h2>2. 经济链条与十一项检查</h2>
+{tbl(["环节", "含义", "结果", "关键数字"], chk_rows, "表 2 · 十一项描述性检查（eda_results.json）", "<code>carry_when_inverted</code> 被否定的意思是失效条件没出现：按计划的 carry 定义（不含 roll-down），倒挂时陡峭化相对 3 个月票据仍有 +1.9%/年。这句是看完数据后写的（事后）。")}
+{tbl(["首次降息", "降息前联邦基金利率", "2 年期定价的 12 个月变化", "实际 12 个月变化", "降息前斜率", "之后 12 个月斜率变化"], ep_rows, "表 2a · 七次首次降息，逐个看（7 个独立事件）", "强的三次（1984、2001、2007）实际降息比定价多 3–4 个百分点；弱的（1998 +0.06）实际降息比定价还少。区分强弱的是预期误差的大小，不是动量。")}
+<div id='f3'></div><p class='cap'>图 3 · 10 年减 2 年斜率与联邦基金利率，周度，1976-06 至 2021-12；蓝色虚线是七次首次降息</p>
+
+<h2>3. 收益曲线</h2>
+{c1}
+{c2}
+
+<h2>4. 三次计数查看（P7，训练期，已记入 signal ledger）</h2>
+{tbl(["查看", "问题", "IC", "NW t", "p", "BH 调整 p", "月数", "ledger 行"], look_rows, "表 5 · P7 查看（family rates_curve，第 5–7 个 spec）", "540 个月看起来很多，但降息周期只有 7 个，有效样本小得多。")}
+
+<h2>5. 失败复盘</h2>
+<p><b>哪里失败：</b>决定结果的是"痕迹"这一环——斜率按 6 个月没有趋势（方差比 0.93）。<b>为什么：</b>斜率的持续性短而且看状态：</p>
+{tbl(["状态", "月数", "月度斜率变化的一阶自相关", "平均月度变化（bp）"], st_rows, "表 6 · 斜率变化按政策状态分（描述）", "加息时斜率变化反转（−0.25），其余时间延续一两个月（+0.18 到 +0.27）。6 个月里反转抵消了延续。")}
+{tbl(["斜率", "3 个月方差比", "6 个月方差比（z）", "首次降息后变陡", "之后 12 个月平均变化（百分点）"], scope_rows, "表 7 · 范围对比：同样的七次事件、同样的统计，换斜率", "每条斜率的 6 个月持续性都低于 1；降息后变陡是普遍的，3m10y（最贴近政策利率）最大。")}
+<p><b>要补的逻辑（排序，都是新卡，算在 rates_curve 家族里）：</b>
+① 只在降息状态做陡，前腿用 3 个月（P7-2 的形式）；② 1–3 个月的短期斜率延续，加息周期关掉；③ 按回归 beta 而不是 DV01 配腿，去掉利率水平暴露（现在对 IEF 的 beta −0.65，说明 P7-1 的一部分收益是做空久期的择时）。</p>
+
+<h2>6. 数据来源与时间</h2>
+{tbl(["数字", "种类", "生成时间", "来源"], [
+        ["十一项检查", "新运行", "2026-12-16（G148）", "<code>eda run</code> → eda_results.json"],
+        ["P7-1、P7-2、P7-3", "新运行，计数查看", "2026-12-16（G148）", "signal ledger 第 59–61 行，p7_looks.json"],
+        ["面板、范围对比、曲线", "新运行，描述", "2026-12-16（G148）", "run_rest.py → results/"],
+        ["FRED 收益率、联邦基金利率", "数据", "湖内，读到 2021-12-31", "fred/macro/global/native（已签收 WARN）"],
+        ["ZT、ZN 期货", "数据", "湖内，2010-06 至 2021-12", "databento CME（cme、cme_ext，已签收 WARN）"],
+        ["SHY、IEF、SPY", "数据", "湖内", "ETF 日线"],
+        ["P6 期货 roll yield", "未运行", "—", "偏离计划：用量 85%，用 FRED carry 代替"],
+    ], "表 8 · 每个数字从哪来")}
+"""
+    page = f"""<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>IDEA-097 陡峭化动量 EDA</title>
+<style>{css}</style>{plotly_script()}
+<script>window.MathJax={{tex:{{inlineMath:[['$','$']]}}}};</script><script async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script>
+</head><body>{body}
+<script>Plotly.newPlot('f3',{json.dumps(fig3['data'], ensure_ascii=False)},{json.dumps(fig3['layout'], ensure_ascii=False)},{{responsive:true}});</script>
+</body></html>"""
+    (HERE / "steepener.html").write_text(page)
+    print("wrote", HERE / "steepener.html", len(page) // 1024, "KB")
+
+
+if __name__ == "__main__":
+    main()
