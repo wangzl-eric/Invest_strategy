@@ -4059,15 +4059,15 @@ Written by researcher session spare-4 before any price was read.
 *inspired by:* M-090 · M-091 · M-092 · M-093 · 来源：负责人的方向、论文
 *applies to:* liquid futures in six classes, long or short:
 - equity indices, government bonds and short rates, currencies, energy, metals, and grains, softs and livestock;
-- CME settles from 2010-06 (45 roots);
-- before that, and for non-US markets, pysystemtrade's back-adjusted closes (to 2024-03).
+- **CME settles (Databento) only, 43 roots from 2010-06** (owner DX146, one vendor per test with no splicing across periods; DX147 "用 CME");
+- pysystemtrade appears only in a separate data-quality check on the same roots and dates, never counted.
 
 The data are listed in [the inventory](../studies/2026-12-16_cta_start/data_inventory.md). The book would sit beside the
 base book as its own line, not inside it.
 <!-- edges -->
 *related:* [IDEA-098](#idea-098) carry and trend across countries' bond futures, one class of this book · [IDEA-067](#idea-067) carry ranked across futures classes, the cross-sectional cousin of this carry leg · [IDEA-096](#idea-096) the long-only base book this line would diversify
 *card:* tradable via `futures` · evidence `documented` · family `ts_momentum` · data `in_lake` · role `alpha`
-*sketch:* the book is built daily, its rules fixed before any data:
+*sketch:* on CME settles only (43 roots, chain ranks 1 and 2), the book is built daily, its rules fixed before any data:
 - **Trend:** per instrument, three EWMAC forecasts (16/64, 32/128 and 64/256 sessions) on back-adjusted prices, each divided by the price volatility (EW span 35), times Carver's fixed scalars 7.5, 5.3 and 3.75, capped at ±20.
 - **Carry:** the annualised front-to-second (price-to-carry-contract) spread over the same volatility, smoothed EW 90, times 30, capped at ±20.
 - **Combined forecast:** (0.6 × mean trend + 0.4 × carry) × 1.2, capped at ±20.
@@ -4076,7 +4076,7 @@ base book as its own line, not inside it.
 - **Read against:** trend only, carry only, the base book (R1) and SPY.
 *sandbox:* 2026-12-16 · `confirmation: holdout_only` (DX136) · data to 2021 only · goal G151
 *eda:* 2026-12-16 · [EDA plan](../studies/2026-12-16_eda_managed-futures/eda_plan.md) committed and pushed before any data run (G151) · not run yet
-*triage:* 2026-12-16 (researcher session spare-4; before any price data) · **not selected: an EDA comes first (DX42)** · blocked by: dataset: a daily settle source for the traded roots after 2026-10 (none in the lake; CME chains frozen at 2026-10-23/26, pysystemtrade ends 2024-03-29); code: a pysystemtrade reader (`adjusted`, `multiple`) for history before 2010 and for non-US roots · **Live source:** none yet (see the inventory) · **2022 is a known event:** trend followers' best year in a decade. The parameters above are fixed from the textbook before any data, so 2022 cannot be fitted, and the training years stop at 2021-12-31.
+*triage:* 2026-12-16 (researcher session spare-4; before any price data) · **not selected: an EDA comes first (DX42)** · blocked by: dataset: a daily CME settle source for the 43 roots after 2026-10 (none in the lake; the CME chains are frozen at 2026-10-23/26) · **Live source:** none yet (see the inventory) · **2022 is a known event:** trend followers' best year in a decade. The parameters above are fixed from the textbook before any data, so 2022 cannot be fitted, and the training years stop at 2021-12-31. · **Power (2026-12-16, plan §6):** on CME 2011-06 to 2021-12, about 10.5 years, mostly weak years for trend; P(t ≥ 2.0) about 9-15% at a book Sharpe of 0.2-0.3.
 
 **Statement.** Futures prices trend over weeks to months in every asset class, and the price gap between contracts says what a position earns if prices stay put. A book that is long what has been rising and short what has been falling, tilted to what pays carry, at the same risk in each class, earns a return that has been positive over a century and largest in long equity bear markets. Unlike the base book, it can be short bonds.
 
@@ -4096,7 +4096,7 @@ base book as its own line, not inside it.
 |---|:--:|---|
 | Economic rationale | **5/5** | Published and replicated over a century and across 60+ markets (MOP 2012, HOP 2017, KMPV 2018). |
 | Durability | **4/5** | Hedging demand and slow investors are structural; returns after 2008 were lower, with long flat stretches. |
-| Testability | **4/5** | 45 CME roots from 2010 and pysystemtrade back to the 1970s are in the lake (WARN); no live source yet. |
+| Testability | **4/5** | 43 CME roots from 2010 are in the lake (WARN), about 10.5 years after warm-up, most of them weak years for trend; 2008 is not in the data; no live source yet. |
 
 **Evidence so far.** Ours: none on futures trend or carry as a book.
 - [IDEA-067](#idea-067)'s cross-sectional carry across futures classes was screened.
@@ -4108,6 +4108,6 @@ Published:
 
 **To test later.** None is run.
 1. The EDA ([plan](../studies/2026-12-16_eda_managed-futures/eda_plan.md)), committed before any data: the chain per class; the failure conditions; the book against R1 in R1's down months, in 2008 and in 2020-03; at most three counted looks on the training years.
-2. A pysystemtrade reader and a check of its closes against CME settles on 2010-2021.
+2. A data-quality check of pysystemtrade against CME settles on the same roots and dates (2010-2021), reported apart and never counted (DX146).
 3. A live settle source, the owner's decision.
 4. One frozen design for 2022 onward, only with a written power above 0.10 and the owner's word.
