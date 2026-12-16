@@ -740,6 +740,15 @@ def check(paths: Iterable[str]) -> int:
                 else "Draw it with book_chart (growth, drawdown, holdings, start date)"
             )
             print(f"{p}: {why}. {fix}.")
+        from knowledge.shared.notation import problems as notation_problems
+
+        note = notation_problems(path.read_text(encoding="utf-8", errors="replace"))
+        if note:
+            bad += 1
+            print(
+                f"{p}: {note}. Explain each symbol with knowledge.shared.notation.notation_table "
+                "(符号 | 读法 | 意思（白话） | 单位 | 例子（真实数据）)."
+            )
     return 1 if bad else 0
 
 
@@ -747,7 +756,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m knowledge.shared.book_chart")
     sub = parser.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser(
-        "check", help="refuse pages with a growth chart that does not use book_chart"
+        "check",
+        help="refuse pages with a growth chart that does not use book_chart, or math without a notation table",
     )
     c.add_argument("html", nargs="*")
     args = parser.parse_args(argv)
