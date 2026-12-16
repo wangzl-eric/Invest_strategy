@@ -15,7 +15,7 @@ inputs:
     check: spot-checked
     note: no market data; paywalled full texts not opened, marked per source
 report: duration_review.html
-ideas: [IDEA-097, IDEA-098]
+ideas: [IDEA-097, IDEA-098, IDEA-101]
 verdict: >-
   Treasury momentum is real but sits mostly in the level (Sihvonen 2024, one month); slope momentum has thinner support
   (Durham 2013 duration-neutral IR 0.79 in sample; Newfound 2019 gross, lookback-searched). "Cuts steepen the inverted

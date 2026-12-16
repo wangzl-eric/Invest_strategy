@@ -8,8 +8,9 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 |---|---|---|---|---|---|
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
 | [商品期货的曲线：训练期里商品 ETF 为什么几乎没赚钱](2026-12-16_commodity-curves/) | 2026-12-16 | complete | 2021-12-31 | [commodity_curves.html](2026-12-16_commodity-curves/commodity_curves.html) | — |
-| [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098) |
+| [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098), [IDEA-101](../reports/IDEAS.md#idea-101) |
 | [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_curve-steepener/eda_plan.md) | [IDEA-097](../reports/IDEAS.md#idea-097) |
+| [EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)](2026-12-16_eda_duration-direction/) | 2026-12-16 | active | 2021-12-31 | [eda_plan.md](2026-12-16_eda_duration-direction/eda_plan.md) | [IDEA-101](../reports/IDEAS.md#idea-101) |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
@@ -122,6 +123,20 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | FRED DGS2, DGS5, DGS10, DTB3, DFF (PIT) | lake `fred/macro/global/native` | signed-off |
 | CME ZN settle chain | lake `databento/futures_chain/cme/1d` | signed-off |
 | CME ZT settle chain | lake `databento/futures_chain/cme_ext/1d` | signed-off — nothing after 2021-12-31 is read for any purpose (training sandbox, DX136) |
+
+## EDA: IDEA-101 duration direction, long or short (trend, policy path, inflation)
+
+`2026-12-16_eda_duration-direction` · active · data to 2021-12-31
+
+- **Question**: Do the 10-year's trend, the 2-year against fed funds and the inflation regime set the sign of duration, long or short, across the six rising-rate periods of the training years, and does a long-or-short duration family improve the R1 book (train only, to 2021-12-31)?
+- **Verdict**: —
+- **Next step**: the plan is committed before any data; the lead decides when the EDA runs
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS10, DGS2, DTB3, DFF, CPIAUCSL (point in time) | lake `fred/macro/global/native` | signed-off |
+| CME ZN, ZF, ZB settles (held-contract returns, 2010-06 to 2021) | lake `databento/futures_chain/cme/1d` | signed-off |
+| IEF, TLT, SHY, TIP, SPY daily bars (total return, opens) | lake `yfinance/bars/etf_us/1d` | signed-off |
 
 ## The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)
 
