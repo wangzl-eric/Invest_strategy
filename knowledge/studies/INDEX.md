@@ -7,6 +7,8 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Study | Date | Status | Data to | Report | IDEAS cards |
 |---|---|---|---|---|---|
 | [Allocator literature: how to decide how much to listen to each signal](2026-12-16_allocator_literature/) | 2026-12-16 | complete | 2025-09-30 | [allocator_review.html](2026-12-16_allocator_literature/allocator_review.html) | — |
+| [Treasury strategies that are not outright duration: literature review](2026-12-16_duration_strategies/) | 2026-12-16 | complete | 2025-09-30 | [duration_review.html](2026-12-16_duration_strategies/duration_review.html) | [IDEA-097](../reports/IDEAS.md#idea-097), [IDEA-098](../reports/IDEAS.md#idea-098) |
+| [EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral](2026-12-16_eda_curve-steepener/) | 2026-12-16 | active | 2025-09-30 | [eda_plan.md](2026-12-16_eda_curve-steepener/eda_plan.md) | [IDEA-097](../reports/IDEAS.md#idea-097) |
 | [The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)](2026-12-16_eda_modular-book/) | 2026-12-16 | complete | 2021-12-31 | [modular.html](2026-12-16_eda_modular-book/modular.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [The base book split into independent signals, and whether they rebuild it (training period only)](2026-12-16_eda_signal-decomposition/) | 2026-12-16 | complete | 2021-12-31 | [signals.html](2026-12-16_eda_signal-decomposition/signals.html) | [IDEA-096](../reports/IDEAS.md#idea-096) |
 | [IDEA-096 allocator ladder: rungs R1 to R5 on training years (walk-forward, test years 2010-2021)](2026-12-16_ladder-r1-r2-r4/) | 2026-12-16 | complete | 2021-12-31 | [ladder.html](2026-12-16_ladder-r1-r2-r4/ladder.html) | — |
@@ -77,6 +79,32 @@ Every dated study under `knowledge/studies/`, newest first. Each folder's `study
 | Input | From | Check |
 |---|---|---|
 | books (owner's PDFs, pages cited) and papers (read on the web, section cited) listed in reading_list.md | reading_list.md | spot-checked — no market data; one check on made-up numbers (lw_target_check.py) |
+
+## Treasury strategies that are not outright duration: literature review
+
+`2026-12-16_duration_strategies` · complete · data to 2025-09-30
+
+- **Question**: What do academic and practitioner sources say about Treasury strategies that do not hold the level of rates (slope momentum, curve carry, butterflies, term-premium forecasts, cross-country bond styles, FOMC-cycle effects, the forward rate bias), and which could replace the base book's outright duration module?
+- **Verdict**: Treasury momentum is real but sits mostly in the level (Sihvonen 2024, one month); slope momentum has thinner support (Durham 2013 duration-neutral IR 0.79 in sample; Newfound 2019 gross, lookback-searched). "Cuts steepen the inverted curve" is practitioner regularity, with Cieslak (2018) as mechanism, not a tested rule. Term-premium forecasts fail an investor out of sample (Thornton-Valente 2012, Bauer-Hamilton 2018). Carry is the robust piece (Koijen et al. 2018) and is negative for a steepener on an inverted curve. The base book's duration module rode the policy-driven secular decline (Hillenbrand 2025). Cards: IDEA-097 (asked), IDEA-098 (cross-country carry and momentum, duration-neutral).
+- **Next step**: IDEA-097's EDA (plan committed before any data, knowledge/studies/2026-12-16_eda_curve-steepener/); IDEA-098 is tradable (DX143) and waits on a live daily source for the non-US bond futures.
+
+| Input | From | Check |
+|---|---|---|
+| papers and practitioner notes listed in reading_list.md (web, read 2026-12-16) and earlier repo notes | reading_list.md | spot-checked — no market data; paywalled full texts not opened, marked per source |
+
+## EDA: IDEA-097 Treasury curve steepener momentum, DV01-neutral
+
+`2026-12-16_eda_curve-steepener` · active · data to 2025-09-30
+
+- **Question**: Does the IDEA-097 mechanism hold up in the data, link by link?
+- **Verdict**: —
+- **Next step**: plan committed and pushed before any data (G147); the run waits for the lead
+
+| Input | From | Check |
+|---|---|---|
+| FRED DGS2, DGS5, DGS10, DTB3, DFF (PIT) | lake `fred/macro/global/native` | signed-off |
+| CME ZN settle chain | lake `databento/futures_chain/cme/1d` | signed-off |
+| CME ZT settle chain | lake `databento/futures_chain/cme_ext/1d` | signed-off — nothing after 2021-12-31 is read for any purpose (training sandbox, DX136) |
 
 ## The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)
 
