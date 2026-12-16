@@ -1,0 +1,381 @@
+{
+ "recorded": {
+  "r0": {
+   "r2": 0.99218,
+   "corr": 0.996993,
+   "te": 0.002242,
+   "resid_mean": 0.000802,
+   "book_mean": 0.015092,
+   "resid_share": 0.053137,
+   "n": 3883
+  },
+  "reference": {
+   "r2": 0.987197,
+   "corr": 0.993587,
+   "te": 0.002868,
+   "resid_mean": -0.001678,
+   "book_mean": 0.015092,
+   "resid_share": -0.111217,
+   "n": 3883
+  },
+  "module_form": {
+   "r2": 0.979176,
+   "corr": 0.989956,
+   "te": 0.003629,
+   "resid_mean": 0.00248,
+   "book_mean": 0.01677,
+   "resid_share": 0.147904,
+   "n": 3883
+  },
+  "gbar": {
+   "CPER": 0.138639,
+   "DBA": 0.167711,
+   "EEM": 0.29632,
+   "EFA": 0.371246,
+   "EMB": 0.43787,
+   "EWJ": 0.316101,
+   "GLD": 0.291347,
+   "GSG": 0.21538,
+   "HYG": 0.519371,
+   "IEF": 0.37364,
+   "IWM": 0.413951,
+   "LQD": 0.481055,
+   "SHY": 0.543053,
+   "SLV": 0.198978,
+   "SPY": 0.531843,
+   "TIP": 0.443561,
+   "TLT": 0.30112,
+   "USO": 0.194363
+  },
+  "notional_mean": {
+   "EQ": 0.12381,
+   "TERM": 0.378313,
+   "TIPS": 0.249732,
+   "CREDIT": 0.246592,
+   "COMMOD": 0.079313,
+   "GOLD": 0.045222
+  },
+  "pass": true,
+  "attribution": {
+   "A1 families at their average trend score": {
+    "mean": 0.013044,
+    "vol": 0.022202
+   },
+   "A2 + TREND timing": {
+    "mean": 0.001448,
+    "vol": 0.020465
+   },
+   "A3 + 25% cap before the score": {
+    "mean": -0.000202,
+    "vol": 0.000465
+   },
+   "A5 + DD tiers = R0": {
+    "mean": 0.0,
+    "vol": 0.0
+   },
+   "residual (book - R0)": {
+    "mean": 0.000802,
+    "vol": 0.002242
+   }
+  },
+  "steps_r2": {
+   "A1 families at their average trend score": 0.289701,
+   "A2 + TREND timing": 0.993668,
+   "A3 + 25% cap before the score": 0.99218,
+   "A5 + DD tiers = R0": 0.99218
+  }
+ },
+ "candidate": {
+  "r0": {
+   "r2": 0.982957,
+   "corr": 0.991477,
+   "te": 0.008709,
+   "resid_mean": -0.001745,
+   "book_mean": 0.043776,
+   "resid_share": -0.039873,
+   "n": 3883
+  },
+  "reference": {
+   "r2": 1.0,
+   "corr": 1.0,
+   "te": 0.0,
+   "resid_mean": -0.0,
+   "book_mean": 0.043776,
+   "resid_share": -0.0,
+   "n": 3883
+  },
+  "module_form": {
+   "r2": 0.982957,
+   "corr": 0.991477,
+   "te": 0.008709,
+   "resid_mean": -0.001745,
+   "book_mean": 0.043776,
+   "resid_share": -0.039873,
+   "n": 3883
+  },
+  "gbar": {
+   "CPER": 0.127881,
+   "DBA": 0.160104,
+   "EEM": 0.314442,
+   "EFA": 0.382567,
+   "EMB": 0.41586,
+   "EWJ": 0.303049,
+   "GLD": 0.28637,
+   "GSG": 0.225916,
+   "HYG": 0.494737,
+   "IEF": 0.384539,
+   "IWM": 0.412742,
+   "LQD": 0.481232,
+   "SHY": 0.558377,
+   "SLV": 0.196473,
+   "SPY": 0.53474,
+   "TIP": 0.451379,
+   "TLT": 0.305961,
+   "USO": 0.204071
+  },
+  "notional_mean": {
+   "EQ": 0.651566,
+   "TERM": 1.397471,
+   "TIPS": 0.914214,
+   "CREDIT": 0.909453,
+   "COMMOD": 0.278882,
+   "GOLD": 0.169133
+  },
+  "pass": true,
+  "attribution": {
+   "A1 families at their average trend score": {
+    "mean": 0.043554,
+    "vol": 0.090194
+   },
+   "A2 + TREND timing": {
+    "mean": 0.000751,
+    "vol": 0.079342
+   },
+   "A3 + 25% per ETF and 1.5x gross after the score": {
+    "mean": -0.002118,
+    "vol": 0.032084
+   },
+   "A4 + STRESS (deep VIX line)": {
+    "mean": 0.00518,
+    "vol": 0.02053
+   },
+   "A5 + DD tiers = R0": {
+    "mean": -0.001846,
+    "vol": 0.005778
+   },
+   "residual (book - R0)": {
+    "mean": -0.001745,
+    "vol": 0.008709
+   }
+  },
+  "steps_r2": {
+   "A1 families at their average trend score": -0.366454,
+   "A2 + TREND timing": 0.592998,
+   "A3 + 25% per ETF and 1.5x gross after the score": 0.879071,
+   "A4 + STRESS (deep VIX line)": 0.975038,
+   "A5 + DD tiers = R0": 0.982957
+  }
+ },
+ "chain": {
+  "days": {
+   "equity_drawdown": 611,
+   "stock_bond_corr_positive": 403,
+   "rates_rising": 346,
+   "bear_rebound": 129,
+   "vol_spike": 308
+  },
+  "C1": {
+   "EQ": -0.156907,
+   "TERM": 0.187876,
+   "TIPS": -0.176492,
+   "CREDIT": -0.232256,
+   "COMMOD": -0.241953,
+   "GOLD": -0.03927
+  },
+  "C2": {
+   "EQ": {
+    "on": -0.16024,
+    "off": 0.072352,
+    "t_on": -1.492936,
+    "n_on": 611
+   },
+   "TERM": {
+    "on": 0.258374,
+    "off": 0.037529,
+    "t_on": 2.567017,
+    "n_on": 611
+   },
+   "TIPS": {
+    "on": 0.057021,
+    "off": 0.059809,
+    "t_on": 0.481636,
+    "n_on": 611
+   },
+   "CREDIT": {
+    "on": -0.014921,
+    "off": 0.077878,
+    "t_on": -0.090124,
+    "n_on": 611
+   },
+   "COMMOD": {
+    "on": -0.219391,
+    "off": 0.017673,
+    "t_on": -2.052033,
+    "n_on": 611
+   },
+   "GOLD": {
+    "on": 0.029457,
+    "off": 0.035229,
+    "t_on": 0.294955,
+    "n_on": 611
+   }
+  },
+  "C3": {
+   "score_drawdown": 0.255108,
+   "score_other": 0.379108,
+   "n_drawdown": 27
+  },
+  "C4": {
+   "EQ": {
+    "excess": 0.035753,
+    "t": 1.597643
+   },
+   "TERM": {
+    "excess": 0.07228,
+    "t": 3.054363
+   },
+   "TIPS": {
+    "excess": 0.059371,
+    "t": 2.282608
+   },
+   "CREDIT": {
+    "excess": 0.063276,
+    "t": 2.111492
+   },
+   "COMMOD": {
+    "excess": -0.01963,
+    "t": -0.790104
+   },
+   "GOLD": {
+    "excess": 0.034321,
+    "t": 1.347892
+   },
+   "bundle": {
+    "excess": 0.040895,
+    "t": 2.61098
+   }
+  },
+  "F1": {
+   "corr_on": 0.312421,
+   "corr_off": 0.165944,
+   "bundle_sharpe_on": 0.382951,
+   "bundle_sharpe_off": 0.769273
+  },
+  "F2": {
+   "TERM": {
+    "on": 0.122604,
+    "off": 0.067357,
+    "t_on": 1.532702,
+    "n_on": 346
+   },
+   "TIPS": {
+    "on": 0.180645,
+    "off": 0.047507,
+    "t_on": 1.978129,
+    "n_on": 346
+   },
+   "CREDIT": {
+    "on": 0.141623,
+    "off": 0.055612,
+    "t_on": 2.164246,
+    "n_on": 346
+   }
+  },
+  "F3": {
+   "on": -0.224459,
+   "off": -0.016773,
+   "t_on": -2.632776,
+   "n_on": 129
+  },
+  "F4": {
+   "spike_mean": 0.096729,
+   "spike_t": 1.186556,
+   "slow_drawdown_mean": -0.065336,
+   "slow_t": -1.399958,
+   "n_spike": 308
+  },
+  "F5": {
+   "spells": 8,
+   "starts": [
+    "2008-01-08",
+    "2010-05-20",
+    "2011-08-04",
+    "2015-08-24",
+    "2016-01-13",
+    "2018-02-08",
+    "2018-12-14",
+    "2020-02-27"
+   ]
+  },
+  "P2": {
+   "recorded": {
+    "r2": 0.89092,
+    "beta": {
+     "EQ": 0.174156,
+     "TERM": 0.148425,
+     "TIPS": 0.160714,
+     "CREDIT": 0.163641,
+     "COMMOD": 0.155869,
+     "GOLD": 0.14436,
+     "TREND": 0.935217,
+     "STRESS": 0.003313,
+     "DD": -0.004143
+    },
+    "t": {
+     "EQ": 34.737914,
+     "TERM": 28.162254,
+     "TIPS": 40.251361,
+     "CREDIT": 32.360487,
+     "COMMOD": 39.555768,
+     "GOLD": 49.946551,
+     "TREND": 48.349961,
+     "STRESS": 0.819248,
+     "DD": -0.290013
+    }
+   },
+   "candidate": {
+    "r2": 0.778953,
+    "beta": {
+     "EQ": 0.574412,
+     "TERM": 0.335474,
+     "TIPS": 0.356803,
+     "CREDIT": 0.45531,
+     "COMMOD": 0.389866,
+     "GOLD": 0.415286,
+     "TREND": 2.457635,
+     "STRESS": 0.166433,
+     "DD": 0.34698
+    },
+    "t": {
+     "EQ": 17.901002,
+     "TERM": 19.286013,
+     "TIPS": 13.625145,
+     "CREDIT": 18.125126,
+     "COMMOD": 23.797256,
+     "GOLD": 29.694282,
+     "TREND": 22.848309,
+     "STRESS": 5.554663,
+     "DD": 4.444657
+    }
+   }
+  }
+ },
+ "window": [
+  "2006-08-01",
+  "2021-12-31"
+ ],
+ "pass_line": {
+  "r2": 0.95,
+  "resid_share": 0.25
+ }
+}

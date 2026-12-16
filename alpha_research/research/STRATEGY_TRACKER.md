@@ -1,4 +1,5 @@
 # Strategy Tracker
+# 2026-12-16: RF-TEAM G142 (researcher session spare-4, theme base-book) — IDEA-096 modules: plan of the allocator ladder R0-R5 before any data, and R0 on training years (recorded R² 0.992, candidate 0.983, line 0.95)
 # 2026-12-16: RF-TEAM G141 (researcher session spare-4, theme base-book) — the base book split into ten signals with an economic meaning, training years only: 5 to 6 independent bets (6.5 effective); the pre-registered rebuild test fails for both books (R² 0.21 and -0.82, line 0.90) because the plan put volatility timing in both books; premia plus the trend cut at the book's own sleeve sizes rebuild the recorded book at R² 0.90 (post hoc); the candidate's limits after the score are the rest; no trial, nothing after 2021-12-31 read
 # 2026-12-16: RF-TEAM G140 (researcher ml-lit-basis, theme base-book) — literature review of the allocator across 5-10 signals: static equal risk with shrinkage, no return-timing rule beats it after costs in the checked sources; a ladder of allocators and a test design; two small flags in alpha_research/portfolio/ (ic_weighted shrinkage, Ledoit-Wolf target); no data run, no trial
 # 2026-12-15: RF-TEAM G138 (researcher base-book-components) — the top five books of G137 run once on 2022-01 to 2025-09 on the owner's word, a trial: candidate Sharpe 0.15 against 60/40 0.23, FAIL, overfitting cannot tell
@@ -4613,6 +4614,12 @@ All critical/high bugs fixed as of 2026-03-13. Tests: `tests/unit/test_bugfixes.
   results/holdout.json, results/holdout_daily.csv.gz, sandbox_log.jsonl, study.yaml), `knowledge/reports/IDEAS.md` (IDEA-095),
   `knowledge/studies/INDEX.md`, `tests/unit/test_best_book.py`
 - Status: COMPLETE; the 2022 to 2025-09 holdout is used for this family of books
+
+### 2026-12-16 — RF-TEAM G142: IDEA-096 modules, the allocator ladder plan, and R0 (researcher session spare-4, train only)
+- Plan committed before any data (27980a9e, 09:07 SGT): economic chain per family, five failure tests, TERM and TIPS merged into one DURATION family, overlays TREND / STRESS / DD, VOLT at zero, ladder R0-R5 from G140 with the 2-SE promotion rule, placebos, walk-forward 2010-2021, R0 pass line R² ≥ 0.95.
+- R0 passes: recorded daily R² 0.992 (TE 0.22%), candidate 0.983 (TE 0.87%). Attribution: recorded 1.51% = families 1.30 + TREND timing 0.14 + cap −0.02 + residual 0.08; candidate 4.38% = families 4.36 + timing 0.08 + limits −0.21 + STRESS 0.52 + DD −0.18 − residual 0.17. Chain holds except F2 (rising rates). A first run with a column-sum bug (empty targets) is logged.
+- Files: knowledge/studies/2026-12-16_eda_modular-book/ (eda_plan.md, r0.py, build_page.py, eda.md, modular.html, results/, sandbox_log.jsonl); IDEA-096 eda line.
+- Status: COMPLETE (R0); the ladder waits on the lead
 
 ### 2026-12-16 — RF-TEAM G141: the base book split into independent signals, and the rebuild test (researcher session spare-4)
 - Owner by voice (relayed by the lead, 2026-12-16 ~00:50 and 00:55): split the current strategy into independent signals with a clear economic meaning, as orthogonal as possible, then an optimizer decides which to listen to; fit on in-sample data; the signals filtered by the optimizer must closely fit the base book and the candidate (a PCA view, a reusable framework). This step: the decomposition only.

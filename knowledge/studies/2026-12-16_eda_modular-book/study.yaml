@@ -3,7 +3,7 @@ id: 2026-12-16_eda_modular-book
 date: 2026-12-16
 title: "The base book as orthogonal modules: the signal set, the allocator ladder, and the exact rebuild R0 (training period only)"
 question: Do the six premia modules, written in orthogonal form with TREND, STRESS and DD as overlays, rebuild the recorded base book and the G137 candidate exactly when each book's own construction and limits are applied, and what allocator ladder is then tested?
-status: active
+status: complete
 kind: eda
 card: IDEA-096
 data_cutoff: 2021-12-31
@@ -14,8 +14,11 @@ inputs:
   - name: FRED DTB3, VIXCLS, VXVCLS, DGS10 (point-in-time)
     dataset: fred/macro/global/native
     check: signed-off
-report: eda_plan.md
+report: modular.html
 ideas: [IDEA-096]
-verdict: ""
+verdict: >-
+  R0 passes for both books: built from the five premia families with each book's own sizes, trend score, limits and
+  tiers, no weight fitted, daily R² 0.992 (recorded) and 0.983 (candidate) against a pre-committed 0.95. The chain holds
+  on train except F2 (rising rates), which 2006-2021 does not show.
 next_step: >-
-  R0 on training years under the committed plan; then the lead decides whether the ladder R1-R5 starts.
+  Spec (lead decides): the ladder R1-R5 of the plan as counted trials, R1 first, walk-forward 2010-2021 inside train.
