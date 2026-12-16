@@ -3628,7 +3628,14 @@ table{border-collapse:collapse;font-size:12.5px;margin:6px 0}td,th{border:1px so
 th{background:#f4f4f4}.tw{overflow-x:auto}.cap{font-weight:bold;margin-top:16px}.note{font-size:12px;color:#666}
 .warn{background:#fff6e5;border:1px solid #f0c36d;padding:8px 12px;border-radius:6px}
 </style></head><body>
-<h1>底仓拆成模块：精确重建 R0 通过，配置器阶梯写好待跑（只用训练期 2006-08 到 2021-12）</h1>
+<h1>底仓拆成模块：精确重建 R0 通过，配置器阶梯写好待跑（只用训练期 2006-08 到 2021-12）</h1><section id="lead-note" style="border:1px solid #d0d7de;border-left:4px solid #0969da;background:#f6f8fa;padding:12px 16px;margin:16px 0;border-radius:6px;line-height:1.65"><div style="font-weight:600;font-size:16px;margin-bottom:6px">主管的读法</div><div id="lead-note" style="border:2px solid #2a78d6;border-radius:8px;padding:12px 16px;margin:12px 0;background:#f4f8fd;font-size:14.5px;line-height:1.65">
+<b>主管的读法</b>（研究主管，2026-12-16 09:30，从存档逐日复算）
+<p><b>结论：</b>模块化的底仓能把原来两本账原样拼回来：原底仓 R² 0.992，候选 0.983，预先写定的及格线是 0.95。也就是说，"同一个想法，用更系统的方式表达"这件事成立了，后面的优化器可以在这套积木上搭。</p>
+<p><b>最重要的发现，也是 G138 没过的一个解释：</b>五个失效条件里，只有"利率上升"在训练期（2006–2021）一次都没真正出现过；那段时间国债和通胀债在利率上升的日子里反而赚钱。2022 年恰恰是利率急升，样本外就是在那里掉下去的。所以优化器不能偏向训练期夏普高的信号（阶梯里的 R3），因为那等于押注过去 16 年的降息顺风。R2（按信号族等风险）受这个影响小得多。这是我的读法，还没有专门检验。</p>
+<p><b>其他：</b>期限和通胀债合成一个"久期"族，没有做正交化：把通胀债对国债取残差，会变成"多通胀债、空国债"，经济含义就变了。趋势闸几乎不改变平均收益，但改变路径：去掉它（连同上限和规则），候选的最深回撤从 −13.3% 变成 −34.7%。</p>
+<p><b>主管核对了什么：</b>计划 09:07:28 推送，第一次读数据是 09:09:26；0.95 的及格线在计划里；结果止于 2021-12-31；两本账的 R² 和跟踪误差（0.22%、0.87%）主管从存档逐日复算，一致。第一次运行有个 bug，拼回的仓位全是 0，已记入沙盒日志，修好后重跑，其他什么都没改。这些都是训练期上的新运行，R0 不算试验。</p>
+<p><b>下一步：</b>R1 到 R5 每一级算一次试验，开跑要你一句话。我的建议是只跑 R1、R2、R4，R3 先不跑（理由见上），R5 等前面的结果再说。</p>
+</div><div style="color:#656d76;font-size:12.5px;margin-top:8px">研究主管写于 2026-12-16 09:16。下面是研究员的原页面，没有改动。</div></section>
 <!-- 主管的读法 goes here (lead) -->
 <div class="warn">回测，不是持仓，不是投资建议。只读到 2021-12-31。没有试验、没有拟合权重、没有登记 ledger。研究员 G142，2026-12-16。</div>
 <p class="note">假设：扣成本，IBKR Tiered（按10万美元）＋每边 5bp 滑点；月末收盘决定、次日开盘成交；目标权重持有到下个月末；杠杆按现金＋1.5% 付利息。收益都是超过现金的部分。</p>
